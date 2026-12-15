@@ -411,6 +411,12 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-ball-crunches",
+      "deviceType": "eq-exercise-ball",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-ball-leg-curl",
       "deviceType": "eq-exercise-ball",
       "role": "required",
@@ -5397,6 +5403,12 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-incline-plank-with-alternate-floor-touch",
+      "deviceType": "eq-exercise-ball",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-incline-push-up-depth-jump",
       "deviceType": "eq-plyo-box",
       "role": "required",
@@ -6999,6 +7011,12 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-medicine-ball-booklet-crunch",
+      "deviceType": "eq-medicine-balls",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-medicine-ball-chest-pass",
       "deviceType": "eq-medicine-balls",
       "role": "required",
@@ -7018,7 +7036,7 @@
     },
     {
       "exercise": "ex-medicine-ball-twist",
-      "deviceType": "eq-exercise-ball",
+      "deviceType": "eq-medicine-balls",
       "role": "required",
       "basis": "regel"
     },
@@ -9519,6 +9537,18 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-side-crunch",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-side-crunch",
+      "deviceType": "eq-dumbbells-adjustable",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-side-dumbbell-trunk-flexion",
       "deviceType": "eq-dumbbells",
       "role": "required",
@@ -9580,7 +9610,13 @@
     },
     {
       "exercise": "ex-side-laying-interior-rotation",
-      "deviceType": "eq-barbell-olympic",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-side-laying-interior-rotation",
+      "deviceType": "eq-dumbbells-adjustable",
       "role": "required",
       "basis": "regel"
     },

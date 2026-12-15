@@ -7,7 +7,7 @@ Für diese Übungen mit Gerät greift keine Regel sicher. Sie bekommen keinen Ge
 ohne `deviceType` mit `"role": "none"`, wenn die Übung keinen Typ braucht) und das Skript neu laufen lassen. Bis
 dahin sind sie nur über die Übungen eines Gerätedatensatzes oder eine Anpassung je Gym ausführbar.
 
-Stand: 56 offen, Fassung 2026.12.1.
+Stand: 58 offen, Fassung 2026.12.1.
 
 | Übung | Name | Equipment |
 |---|---|---|
@@ -17,6 +17,8 @@ Stand: 56 offen, Fassung 2026.12.1.
 | `ex-seated-bench-press` | Bankdrücken sitzend | machine |
 | `ex-seated-band-hamstring-curl` | Beinbeuger sitzend mit Widerstandsband | other |
 | `ex-platform-hamstring-slides` | Beinbeuger-Slides auf der Plattform | other |
+| `ex-roman-chair` | Beinheben am Roman Chair | machine |
+| `ex-leg-raises-standing` | Beinheben Aufrecht | machine |
 | `ex-standing-biceps-stretch` | Bizepsdehnung im Stehen | other |
 | `ex-side-to-side-box-shuffle` | Box Shuffle von Seite zu Seite | other |
 | `ex-behind-head-chest-stretch` | Brustdehnung mit Händen hinter dem Kopf | other |

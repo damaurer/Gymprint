@@ -588,15 +588,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Vierfüßlerstand, Hände unter den Schultern, Knie unter den Hüften, Rücken gerade. Den rechten Arm und das linke Bein gleichzeitig gestreckt bis auf Rumpfhöhe heben, kurz halten, absetzen und die Seiten wechseln.",
+   "descriptionEn": "On hands and knees with hands under the shoulders, knees under the hips and a flat back. Raise the right arm and left leg straight to torso height at the same time, hold briefly, lower and switch sides.",
    "aliases": [],
    "source": "wger",
    "sourceId": "80c167b9-3749-48a1-8686-fc2163a1e7fb",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "utkb",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-arm-raises-t-y-i",
@@ -2374,15 +2378,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Knie gebeugt, Füße flach am Boden. Ruhig weiteratmen und den Bauchnabel sanft Richtung Wirbelsäule ziehen, ohne Becken oder Rücken zu bewegen. Einige Sekunden halten und wieder lösen.",
+   "descriptionEn": "Lie on your back with knees bent and feet flat. Keep breathing and gently draw the belly button toward the spine without moving the pelvis or back. Hold for a few seconds, then release.",
    "aliases": [],
    "source": "wger",
    "sourceId": "793b0e5f-8dea-48a6-84c8-9123b59c2721",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "beagle",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-abdominal-stabilization",
@@ -2403,15 +2411,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Knie gebeugt, Füße flach am Boden, Arme neben dem Körper. Die gesamte Bauchwand fest anspannen, als würde gleich ein Stoß kommen, und dabei ruhig weiteratmen; Lendenwirbelsäule bleibt neutral. Spannung einige Sekunden halten und lösen.",
+   "descriptionEn": "Lie on your back with knees bent, feet flat and arms beside the body. Brace the whole abdominal wall as if bracing for a push while breathing calmly; the lower back stays neutral. Hold the tension for a few seconds, then release.",
    "aliases": [],
    "source": "wger",
    "sourceId": "03db11cc-8079-463c-9399-6f346b100ce6",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "andikeller",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-rotary-torso-machine",
@@ -3096,15 +3108,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Hüfte und Knie je 90 Grad gebeugt (Tischposition), Hände auf den Oberschenkeln knapp über den Knien. Mit den Händen kräftig gegen die Knie drücken und gleichzeitig die Knie mit den Bauchmuskeln gegen die Hände ziehen. Etwa 10 Sekunden statisch halten.",
+   "descriptionEn": "Lie on your back with hips and knees bent 90 degrees (tabletop) and the hands on the thighs just above the knees. Push the hands hard into the knees while pulling the knees into the hands with the abs. Hold statically for about 10 seconds.",
    "aliases": [],
    "source": "wger",
    "sourceId": "f0823bb5-3f18-48d4-98de-cbe38f9fd8ff",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "beagle",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-double-leg-calf-raise",
@@ -3515,15 +3531,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Beine gestreckt, Arme neben dem Körper. Die gestreckten Beine bis senkrecht anheben, Lendenwirbelsäule bleibt am Boden, und langsam senken, bis die Fersen knapp über dem Boden schweben.",
+   "descriptionEn": "Lie on your back with straight legs and arms beside the body. Raise the straight legs to vertical, keeping the lower back on the floor, then lower slowly until the heels hover just above the floor.",
    "aliases": [],
    "source": "wger",
    "sourceId": "c2078aac-e4e2-4103-a845-6252a3eb795e",
    "license": "CC0",
    "licenseAuthor": "BFad07",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-leg-lift",
@@ -3573,15 +3593,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "In der Beinhebestation (Captain's Chair) die Unterarme auf die Polster legen, Rücken am Polster, Beine hängen. Die gestreckten Beine nach vorn bis etwa waagrecht heben, kurz halten und langsam senken, ohne zu schwingen.",
+   "descriptionEn": "In the captain's chair, rest the forearms on the pads with the back against the pad and the legs hanging. Raise the straight legs forward to about horizontal, hold briefly and lower slowly without swinging.",
    "aliases": [],
    "source": "gymprint",
    "sourceId": null,
    "license": "eigen",
    "licenseAuthor": null,
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-roman-chair",
@@ -3589,7 +3613,7 @@
    "nameEn": "Roman Chair",
    "category": "core",
    "movementPattern": "core_flexion",
-   "equipment": "bodyweight",
+   "equipment": "machine",
    "muscleGroups": [
     "core"
    ],
@@ -3601,15 +3625,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Am Roman Chair (Beinhebestation) die Unterarme auf die Polster stützen, Rücken am Polster, Beine hängen. Die gestreckten Beine kontrolliert nach vorn bis waagrecht heben und langsam senken.",
+   "descriptionEn": "On the Roman chair (leg raise station), support yourself on the forearm pads with the back against the pad and legs hanging. Raise the straight legs forward to horizontal under control and lower slowly.",
    "aliases": [],
    "source": "wger",
    "sourceId": "af2f774c-296c-4d14-8e4a-fad77175ae37",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "MaddieBeasley",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-leg-raises-pull-up-bar",
@@ -3663,15 +3691,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage auf der Negativbank, Kopf oben, Hände greifen hinter dem Kopf die Bank. Die gestreckten Beine anheben, bis sie fast senkrecht stehen, Becken leicht einrollen, und langsam wieder senken, ohne sie abzulegen.",
+   "descriptionEn": "Lie on your back on a decline bench, head at the high end, hands holding the bench behind the head. Raise the straight legs until almost vertical, curling the pelvis slightly, then lower slowly without resting them.",
    "aliases": [],
    "source": "wger",
    "sourceId": "9ac4813e-79a6-4a4d-ab93-9cfa5bf7b8fa",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "nishant0712",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-leg-raises-standing",
@@ -3679,7 +3711,7 @@
    "nameEn": "Leg Raises, Standing",
    "category": "core",
    "movementPattern": "core_flexion",
-   "equipment": "bodyweight",
+   "equipment": "machine",
    "muscleGroups": [
     "core",
     "chest"
@@ -3692,15 +3724,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "In der Beinhebestation die Unterarme auf die Polster legen, sodass der Körper frei hängt. Die Beine zügig so hoch wie möglich heben, etwa 1 Sekunde halten und langsam senken; der Oberkörper bleibt ruhig.",
+   "descriptionEn": "In a leg raise station, rest the forearms on the pads so the body hangs freely. Raise the legs briskly as high as possible, hold about one second and lower slowly; the torso stays still.",
    "aliases": [],
    "source": "wger",
    "sourceId": "5f514f9e-6bd9-408e-85b2-c25eb04af33b",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "wger.de",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-lying-legraise",
@@ -3750,8 +3786,8 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Hände unter dem Gesäß oder neben dem Körper, Beine gestreckt. Die geschlossenen Beine gestreckt anheben, bis sie senkrecht stehen, und kontrolliert absenken, ohne sie abzulegen.",
+   "descriptionEn": "Lie on your back with the hands under the glutes or beside the body and the legs straight. Raise the legs together until vertical and lower them under control without resting them.",
    "aliases": [
     "Lying Leg Raise"
    ],
@@ -3760,7 +3796,11 @@
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "wger.de",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-rear-leg-raises",
@@ -4007,15 +4047,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Beine mit geschlossenen Knien senkrecht nach oben. Mit beiden Knien gemeinsam kleine Kreise in eine Richtung zeichnen, der untere Rücken bleibt am Boden. Nach den Wiederholungen die Richtung wechseln.",
+   "descriptionEn": "Lie on your back with the legs pointing straight up and the knees together. Draw small circles with both knees in one direction while the lower back stays on the floor. Change direction after the reps.",
    "aliases": [],
    "source": "wger",
    "sourceId": "19d10f51-3e53-4d8f-b283-1d8d9a7d3543",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "cybro",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-scissors",
@@ -4035,15 +4079,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Hände unter dem Gesäß, Schultern leicht angehoben, gestreckte Beine knapp über dem Boden. Die Beine abwechselnd über Kreuz übereinander führen wie eine Schere, ohne den Boden zu berühren; untere Rücken bleibt am Boden.",
+   "descriptionEn": "Lie on your back with the hands under the glutes, shoulders slightly lifted and straight legs just above the floor. Cross the legs over each other alternately like scissors without touching the floor; the lower back stays down.",
    "aliases": [],
    "source": "wger",
    "sourceId": "e28b0685-7a8f-4343-9c0b-63b38386d30b",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "vkylamba",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-crossbody-leg-swings",
@@ -4723,15 +4771,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Hoher Stütz, Hände unter den Schultern. Das linke Knie quer unter dem Körper zum rechten Arm führen und am Unterarm entlang nach oben schieben, Becken eingerollt. Zurück in den Stütz und das rechte Knie zur linken Hand.",
+   "descriptionEn": "High plank, hands under the shoulders. Bring the left knee across under the body toward the right arm and slide it up along the forearm with the pelvis tucked. Return to the plank and bring the right knee to the left hand.",
    "aliases": [],
    "source": "wger",
    "sourceId": "64ebb7a5-15ec-48dd-8f82-47cdb022f215",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Moffi",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-board-press",
@@ -6098,15 +6150,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Vierfüßlerstand, eine Hand an den Hinterkopf. Den Ellbogen unter dem Körper zum Stützarm führen, dann den Oberkörper aufdrehen, bis der Ellbogen zur Decke zeigt; Blick folgt. Becken bleibt ruhig, nach den Wiederholungen Seite wechseln.",
+   "descriptionEn": "On hands and knees, place one hand behind the head. Bring the elbow under the body toward the supporting arm, then rotate the upper body open until the elbow points at the ceiling, eyes following. Keep the pelvis still; switch sides after the reps.",
    "aliases": [],
    "source": "wger",
    "sourceId": "25854f7a-485a-4280-a0fa-f024655733b0",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "tinman",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-thoracic-extension-on-foam-roller",
@@ -6576,15 +6632,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Knie gebeugt, Füße am Boden, Arme vor der Brust gekreuzt. Den Oberkörper mit den Bauchmuskeln aufrichten und dabei die Arme zur Torpfosten-Haltung über den Kopf öffnen. Langsam wieder ablegen.",
+   "descriptionEn": "Lie on your back, knees bent, feet on the floor, arms crossed over the chest. Sit up using the abs while opening the arms overhead into a goal-post position. Lower slowly back down.",
    "aliases": [],
    "source": "wger",
    "sourceId": "1bb3bbaf-2dc2-4651-95db-71faf5304075",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Moffi",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-butterfly-superman",
@@ -7333,7 +7393,7 @@
    "nameEn": "Ball crunches",
    "category": "core",
    "movementPattern": "core_flexion",
-   "equipment": "bodyweight",
+   "equipment": "exercise_ball",
    "muscleGroups": [
     "core"
    ],
@@ -7345,15 +7405,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Mit dem unteren und mittleren Rücken auf einem Gymnastikball liegen, Füße flach und hüftbreit am Boden, Hände an den Schläfen. Den Oberkörper aufrollen und die Rippen Richtung Becken ziehen, kurz halten und langsam über den Ball zurückrollen.",
+   "descriptionEn": "Lie with the lower and mid back on an exercise ball, feet flat and hip-width apart, hands at the temples. Curl the torso up, drawing the ribs toward the pelvis, hold briefly and slowly roll back over the ball.",
    "aliases": [],
    "source": "wger",
    "sourceId": "36391719-d4ad-4e0f-991f-8eafd5947108",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Konsumopfer",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-exercise-ball-crunch",
@@ -7507,15 +7571,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "An der Bauchmaschine sitzen, Füße fest am Boden, Griffe fassen. Den Oberkörper gegen den Widerstand nach vorn einrollen, Wirbel für Wirbel, und langsam in die Ausgangsposition zurück.",
+   "descriptionEn": "Sit in the ab crunch machine with the feet firmly on the floor and grip the handles. Curl the torso forward against the resistance one vertebra at a time and slowly return to the start.",
    "aliases": [],
    "source": "wger",
    "sourceId": "401989e0-64c3-459d-bc47-2c171ab4f41d",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "wger.de",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-negative-crunches",
@@ -7535,15 +7603,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Auf der Negativbank liegen, Beine fixiert, Arme vor der Brust gekreuzt. Den Oberkörper aufrollen und ohne Pause langsam wieder absenken; der Kopf bleibt ruhig.",
+   "descriptionEn": "Lie on a decline bench with the legs secured and the arms crossed over the chest. Curl the torso up and lower it slowly again without pausing; the head stays still.",
    "aliases": [],
    "source": "wger",
    "sourceId": "cbc5fbc9-9bca-4766-941d-4b6903d4a521",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "wger.de",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-incline-crunches",
@@ -7563,15 +7635,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage auf der Schrägbank, Füße am oberen Ende fixiert, Hände hinter dem Kopf. Den Oberkörper durch den Rücken aufrollen, bis die Ellbogen die Knie erreichen, und kontrolliert zurücklegen.",
+   "descriptionEn": "Lie on your back on an incline bench with the feet secured at the top and the hands behind the head. Roll the torso up until the elbows reach the knees, then lower under control.",
    "aliases": [],
    "source": "wger",
    "sourceId": "7de7b8a8-313d-465f-bb22-8527ae45110a",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "wger.de",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-crunches-with-legs-up",
@@ -7592,15 +7668,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Beine gestreckt senkrecht nach oben. Mit den Händen Richtung Zehen greifen und dabei die Schulterblätter vom Boden heben. Kontrolliert wieder ablegen, die Beine bleiben oben.",
+   "descriptionEn": "Lie on your back with the legs straight up. Reach the hands toward the toes, lifting the shoulder blades off the floor. Lower under control while the legs stay up.",
    "aliases": [],
    "source": "wger",
    "sourceId": "b7ff64bc-7a7c-4dbc-af6f-fabc20425f5f",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "krisbbb",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-dumbbell-crunches",
@@ -7619,15 +7699,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Knie gebeugt, Füße flach am Boden, eine Kurzhantel mit beiden Händen vor der Brust. Schultern und oberen Rücken einrollen und vom Boden heben, kurz halten und langsam ablegen.",
+   "descriptionEn": "Lie on your back, knees bent, feet flat, holding a dumbbell with both hands at the chest. Curl the shoulders and upper back off the floor, hold briefly and lower slowly.",
    "aliases": [],
    "source": "wger",
    "sourceId": "b48e4d9d-f7fc-4619-85fb-6dabe5d7c999",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "hpmbala@gmail.com",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-weighted-crunches",
@@ -9500,15 +9584,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Hoher Stütz, Hände unter den Schultern, Füße hüftbreit. Mit beiden Füßen gleichzeitig nach vorn Richtung Hände springen, Knie gebeugt, und sofort wieder zurück in den Stütz springen. Hände bleiben am Platz.",
+   "descriptionEn": "High plank with the hands under the shoulders and the feet hip-width apart. Jump both feet forward toward the hands with bent knees and immediately jump back to the plank. The hands stay in place.",
    "aliases": [],
    "source": "wger",
    "sourceId": "73dbe7a5-e8f3-48fd-814e-bc3378c15be2",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "painDpice",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-dynamic-back-stretch",
@@ -9553,15 +9641,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht stehen, eine Kettlebell hängt seitlich in einer Hand. Auf ein Bein wechseln und halten, dann das Standbein wechseln, ohne dass der Rumpf zur Kettlebell kippt. Danach die Hand wechseln.",
+   "descriptionEn": "Stand tall holding a kettlebell at your side in one hand. Shift onto one leg and hold, then change the standing leg without letting the torso lean toward the kettlebell. Then switch hands.",
    "aliases": [],
    "source": "wger",
    "sourceId": "45d89ca5-f5c7-4e56-9833-fd160cd2666d",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "philip",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-one-knee-to-chest",
@@ -10416,15 +10508,19 @@
     "reps_weight"
    ],
    "unilateral": true,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Hoher Stütz, eine Hand greift eine Kettlebell am Boden, Füße etwas breiter. Die Kettlebell zur Hüfte rudern, Ellbogen nah am Körper, ohne die Hüfte zu drehen, und wieder abstellen. Nach dem Satz die Seite wechseln.",
+   "descriptionEn": "High plank with one hand on a kettlebell on the floor, feet slightly wider. Row the kettlebell to the hip with the elbow close to the body without rotating the hips, then set it back down. Switch sides after the set.",
    "aliases": [],
    "source": "wger",
    "sourceId": "768e0703-a04d-4d97-89ce-a49cd6be2b06",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": null,
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-single-arm-preacher-curl",
@@ -13602,15 +13698,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Knie gebeugt, Füße hüftbreit am Boden, Arme neben dem Körper knapp über dem Boden. Kopf und Schultern leicht anheben und abwechselnd seitlich zur rechten und linken Ferse greifen.",
+   "descriptionEn": "Lie on your back with knees bent, feet hip-width, arms beside the body just off the floor. Lift head and shoulders slightly and reach sideways to the right and left heel alternately.",
    "aliases": [],
    "source": "wger",
    "sourceId": "cfe3f20e-d078-4e6c-91fc-37da62f5ac0a",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "hpmbala@gmail.com",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-alternate-heel-touchers",
@@ -18360,15 +18460,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Hoher Stütz: Hände schulterbreit unter den Schultern, Arme gestreckt, nur Hände und Zehenspitzen am Boden. Kopf, Rumpf und Beine bilden eine gerade Linie, Bauch und Gesäß angespannt. Die Position für die vorgegebene Zeit halten.",
+   "descriptionEn": "High plank: hands shoulder-width under the shoulders, arms straight, only hands and toes on the floor. Head, torso and legs form a straight line with abs and glutes braced. Hold for the set time.",
    "aliases": [],
    "source": "wger",
    "sourceId": "b2b40a54-e42b-49ec-97da-4c929ae41d42",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": null,
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-high-row",
@@ -18471,15 +18575,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitlich zum oberen Kabelzug stehen, Füße schulterbreit, Griff mit beiden Händen über der Schulter. Mit gestreckten Armen diagonal nach unten zur gegenüberliegenden Hüfte ziehen und dabei den Rumpf drehen, hinterer Fuß dreht mit. Kontrolliert zurück; Seite wechseln.",
+   "descriptionEn": "Stand side-on to a high cable, feet shoulder-width, holding the handle with both hands above the shoulder. Pull diagonally down to the opposite hip with straight arms, rotating the torso and pivoting the back foot. Return under control; switch sides.",
    "aliases": [],
    "source": "wger",
    "sourceId": "c867836d-2929-4977-b23c-014bc21ec08d",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "robhoyt",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-standing-cable-wood-chop",
@@ -18622,15 +18730,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "An der Klimmzugstange mit gestreckten Armen hängen. Die Knie kontrolliert zur Brust ziehen, bis die Oberschenkel mindestens waagrecht sind, Becken leicht einrollen, und langsam wieder strecken, ohne zu schwingen.",
+   "descriptionEn": "Hang from a pull-up bar with straight arms. Draw the knees up toward the chest until the thighs are at least horizontal, curling the pelvis slightly, then lower slowly without swinging.",
    "aliases": [],
    "source": "gymprint",
    "sourceId": null,
    "license": "eigen",
    "licenseAuthor": null,
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-hanging-pike",
@@ -19547,7 +19659,7 @@
    "nameEn": "Side-laying interior rotation",
    "category": "core",
    "movementPattern": "rotation",
-   "equipment": "barbell",
+   "equipment": "dumbbell",
    "muscleGroups": [
     "traps"
    ],
@@ -19557,15 +19669,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitlage auf einer Bank, der untere Oberarm liegt am Körper, Ellbogen 90 Grad gebeugt, Kurzhantel in der Hand. Den Unterarm nach unten neben die Bank sinken lassen und durch Innendrehen der Schulter zum Bauch heben; der Ellbogen bleibt gebeugt und am Körper.",
+   "descriptionEn": "Lie on your side on a bench with the bottom upper arm against the body, elbow bent 90 degrees, dumbbell in hand. Let the forearm drop below the bench edge, then raise it toward the belly by rotating the shoulder inward; the elbow stays bent and close.",
    "aliases": [],
    "source": "wger",
    "sourceId": "d9c1f78c-7bf6-4e6a-92e4-7bf4ed4a0a67",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "CptnFatbeard",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-internal-rotation-with-band",
@@ -20557,15 +20673,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Vierfüßlerstand, Hände unter den Schultern, Knie unter den Hüften. Die Knie wenige Zentimeter vom Boden lösen, dann den Rücken wie eine Katze rund nach oben drücken und die Schultern nach hinten schieben. Kurz halten und zurück in den Vierfüßlerstand mit schwebenden Knien.",
+   "descriptionEn": "Start on hands and knees, hands under the shoulders, knees under the hips. Lift the knees a few centimetres off the floor, then round the back up like a cat and push back through the shoulders. Hold briefly and return to the hovering all-fours position.",
    "aliases": [],
    "source": "wger",
    "sourceId": "b02825ca-bbe4-4a07-a162-2b7a6c0a662b",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "cybro",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-cat-stretch",
@@ -21390,7 +21510,7 @@
    "nameEn": "Medicine ball booklet crunch",
    "category": "core",
    "movementPattern": "core_flexion",
-   "equipment": "bodyweight",
+   "equipment": "medicine_ball",
    "muscleGroups": [
     "core"
    ],
@@ -21402,15 +21522,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Beine gestreckt, Medizinball mit gestreckten Armen über dem Kopf. Oberkörper und gestreckte Beine gleichzeitig heben und den Ball über den Schienbeinen zu den Füßen führen, sodass der Körper sich wie ein Buch schließt. Langsam wieder öffnen.",
+   "descriptionEn": "Lie on your back with straight legs, holding a medicine ball overhead with straight arms. Lift the torso and straight legs at the same time and bring the ball to the feet so the body closes like a book. Open slowly again.",
    "aliases": [],
    "source": "wger",
    "sourceId": "346634cf-3896-4c10-bd66-28fb69d02573",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "clafal",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-jackknife-sit-up",
@@ -22067,15 +22191,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Am Boden sitzen, Hände etwas hinter dem Körper abgestützt, Oberkörper leicht zurückgelehnt. Die Beine heben, dann gestreckt nach vorn schieben und die Knie wieder zur Brust ziehen. Die Füße berühren den Boden nicht.",
+   "descriptionEn": "Sit on the floor with the hands placed slightly behind you and the torso leaning back a little. Lift the legs, extend them forward and draw the knees back to the chest. The feet do not touch the floor.",
    "aliases": [],
    "source": "wger",
    "sourceId": "371cfda2-1de6-419a-b40c-fc98fd3f7e41",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "utkb",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-leg-pull-in",
@@ -22653,15 +22781,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "An der Klimmzugstange hängen. Die gebeugten Knie heben, bis Hüfte und Knie etwa 90 Grad gebeugt sind, kurz halten und langsam wieder senken; kein Schwung.",
+   "descriptionEn": "Hang from a pull-up bar. Raise the bent knees until hips and knees are bent about 90 degrees, hold briefly and lower slowly; no swinging.",
    "aliases": [],
    "source": "wger",
    "sourceId": "f4991a98-6422-4884-8ad3-43412f91fac1",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "clafal",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-high-knee-jumps",
@@ -23004,15 +23136,19 @@
     "hold_time"
    ],
    "unilateral": true,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitstütz auf dem Unterarm, der obere Fuß (Innenseite) liegt auf einer Bank, das untere Bein schwebt darunter. Hüfte heben, bis der Körper eine gerade Linie bildet, und halten; die Innenseite des oberen Beins trägt. Dann Seite wechseln.",
+   "descriptionEn": "Side plank on the forearm with the inside of the top foot on a bench and the bottom leg hovering underneath. Lift the hips until the body forms a straight line and hold; the inner thigh of the top leg carries the load. Then switch sides.",
    "aliases": [],
    "source": "gymprint",
    "sourceId": null,
    "license": "eigen",
    "licenseAuthor": null,
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-head-turns",
@@ -23097,15 +23233,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Sitzend, Hände hinter dem Körper abgestützt, Beine angehoben. Die Knie zusammen schräg zu einer Seite heranziehen, wieder nach vorn strecken und dann zur anderen Seite heranziehen.",
+   "descriptionEn": "Seated with the hands placed behind the body and the legs lifted. Draw the knees in together diagonally to one side, extend them forward again and draw them in to the other side.",
    "aliases": [],
    "source": "wger",
    "sourceId": "e9891a94-b1d4-47f4-a82b-c1aa82121abb",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Moffi",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-cossack-squat",
@@ -24397,8 +24537,8 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Mit gestreckten Beinen am Boden sitzen, Hände neben den Hüften. Arme durchdrücken, Schultern nach unten ziehen und den ganzen Körper heben, die gestreckten Beine waagrecht vor dem Körper (L-Form). Halten und absetzen.",
+   "descriptionEn": "Sit on the floor with straight legs, hands beside the hips. Press through straight arms, push the shoulders down and lift the whole body with the straight legs horizontal in front (L shape). Hold, then lower.",
    "aliases": [
     "L Hold",
     "Barrensitz"
@@ -24408,7 +24548,11 @@
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "bizyguy",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-lsit",
@@ -24459,15 +24603,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Mit weit gegrätschten, gestreckten Beinen am Boden sitzen, Hände zwischen den Beinen auf dem Boden. Arme durchdrücken und den ganzen Körper vom Boden heben, die Beine bleiben waagrecht gegrätscht. So lange wie möglich halten, dann absetzen.",
+   "descriptionEn": "Sit on the floor with straight legs spread wide and the hands on the floor between the legs. Press through straight arms to lift the whole body; the legs stay horizontal in the straddle. Hold as long as possible, then lower.",
    "aliases": [],
    "source": "wger",
    "sourceId": "d2cf769a-9271-41ae-90fc-aef813e41740",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Croak6728",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-tuck-l-sit",
@@ -24490,15 +24638,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Im Sitz die Hände neben den Hüften auf Boden oder Parallettes setzen. Arme durchdrücken, Schultern nach unten ziehen, Gesäß heben und die Knie zur Brust ziehen, sodass die Füße schweben. Halten und kontrolliert absetzen.",
+   "descriptionEn": "Seated, place the hands beside the hips on the floor or on parallettes. Press through straight arms, pull the shoulders down, lift the hips and draw the knees to the chest so the feet hover. Hold, then lower under control.",
    "aliases": [],
    "source": "wger",
    "sourceId": "9396a728-3da4-4390-ae4d-882395805008",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "clafal",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-l-sit-foot-supported",
@@ -24520,15 +24672,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Mit gestreckten Beinen auf dem Boden sitzen, Hände neben den Hüften. Die Arme durchdrücken und das Gesäß vom Boden heben, die Fersen bleiben leicht am Boden und tragen einen Teil des Gewichts. Schultern nach unten ziehen, halten und kontrolliert absetzen.",
+   "descriptionEn": "Sit on the floor with straight legs, hands beside the hips. Press through straight arms to lift the hips off the floor while the heels stay lightly on the floor to take some of the weight. Keep the shoulders down, hold, then lower under control.",
    "aliases": [],
    "source": "wger",
    "sourceId": "a092afaf-aa5a-4384-b407-a6b52cf1c008",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Croak6728",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-l-sit-pull-ups",
@@ -24705,15 +24861,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Stehend die Landmine-Stange mit beiden Händen am Ende fassen und mit gestreckten Armen vor dem Körper senkrecht über Kopfhöhe halten. Die Stange im Bogen zu einer Hüfte senken, der Rumpf dreht mit, und zurück über die Mitte zur anderen Seite.",
+   "descriptionEn": "Standing, hold the end of the landmine bar with both hands and press it up in front of you with straight arms above head height. Lower the bar in an arc to one hip while the torso rotates, then back over the centre to the other side.",
    "aliases": [],
    "source": "wger",
    "sourceId": "73c1e130-fba9-473b-a093-a5712e2ae34d",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "aboksz",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-barbell-bench-press-medium-grip",
@@ -26005,15 +26165,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Füße flach am Boden, Hände hinter dem Kopf. Den Oberkörper heben, bis die Schulterblätter vom Boden kommen, oben kurz halten und langsam ablegen; der untere Rumpf bleibt ruhig.",
+   "descriptionEn": "Lie on your back, feet flat, hands behind the head. Lift the upper body until the shoulder blades leave the floor, pause at the top and lower slowly; the lower torso stays still.",
    "aliases": [],
    "source": "wger",
    "sourceId": "9816dc3a-9739-4c70-bce0-4131f889e4f2",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Moffi",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-recumbent-bike",
@@ -26477,8 +26641,8 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Hoher Stütz. Einen Liegestütz ausführen, dann den Körper zur Seite in den Seitstütz drehen und den oberen Arm zur Decke strecken; die untere Hand bleibt unter der Schulter. Zurück in den Stütz, nächster Liegestütz, andere Seite.",
+   "descriptionEn": "High plank. Do a push-up, then rotate the body into a side plank and reach the top arm to the ceiling; the bottom hand stays under the shoulder. Return to the plank, do the next push-up and rotate to the other side.",
    "aliases": [
     "Push up rotations",
     "Pushup rotations"
@@ -26488,7 +26652,11 @@
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": null,
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-weighted-push-ups",
@@ -27735,7 +27903,7 @@
    "nameEn": "Incline Plank With Alternate Floor Touch",
    "category": "core",
    "movementPattern": "anti_extension",
-   "equipment": "bodyweight",
+   "equipment": "exercise_ball",
    "muscleGroups": [
     "core",
     "obliques"
@@ -27748,15 +27916,19 @@
     "hold_time"
    ],
    "unilateral": true,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Hoher Stütz mit den Füßen auf einem Gymnastikball, Hände unter den Schultern. Stabil halten, dann einen Fuß seitlich vom Ball lösen, bis zum Boden absenken und antippen, zurück auf den Ball führen. Danach mit dem anderen Fuß, Rumpf bleibt ruhig.",
+   "descriptionEn": "High plank with the feet on an exercise ball and the hands under the shoulders. Once stable, move one foot sideways off the ball, lower it to tap the floor and bring it back onto the ball. Alternate feet while the torso stays still.",
    "aliases": [],
    "source": "wger",
    "sourceId": "aae91ecf-ffa4-4730-812c-cb00e423f91c",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "Mahoney",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-decline-push-up",
@@ -28812,15 +28984,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Hoher Stütz, Hände unter den Schultern, Füße zusammen. Mit beiden Füßen gleichzeitig seitlich auseinanderspringen und wieder zusammen, wie ein Hampelmann der Beine. Hüfte bleibt auf Höhe der Schultern, Rumpf angespannt.",
+   "descriptionEn": "High plank, hands under the shoulders, feet together. Jump both feet out wide and back together like a jumping jack with the legs. The hips stay level with the shoulders and the core stays braced.",
    "aliases": [],
    "source": "wger",
    "sourceId": "4f5de647-eb73-4394-84a7-469d02a96de8",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "jayninja",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-plank-with-alternating-leg-lift",
@@ -28840,15 +29016,19 @@
     "hold_time"
    ],
    "unilateral": true,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Unterarmstütz, Körper gerade. Ein gestrecktes Bein einige Zentimeter vom Boden heben, kurz halten und ablegen, dann das andere Bein. Das Becken bleibt waagrecht und dreht nicht weg.",
+   "descriptionEn": "Forearm plank, body straight. Lift one straight leg a few centimetres off the floor, hold briefly and lower, then the other leg. Keep the pelvis level without rotating.",
    "aliases": [],
    "source": "wger",
    "sourceId": "94f2dea6-b336-41b2-a438-3ab7b13adbf7",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "hpmbala@gmail.com",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-plank-to-elbow-extension",
@@ -28872,15 +29052,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Unterarmstütz. Zuerst eine Hand unter die Schulter setzen und den Arm strecken, dann die zweite, bis du im hohen Stütz bist. Danach nacheinander wieder auf die Unterarme ablegen. Die Hüfte bleibt ruhig, die führende Seite wechselt.",
+   "descriptionEn": "Forearm plank. Place one hand under the shoulder and straighten the arm, then the other, until you are in a high plank. Lower back down to the forearms one arm at a time. Keep the hips steady and alternate the leading arm.",
    "aliases": [],
    "source": "wger",
    "sourceId": "e75629ed-4991-4a48-984c-b297f3f9fb58",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "clafal",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-exercise-band-plantarflexion",
@@ -30284,15 +30468,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Arme gestreckt über dem Kopf. Bauch anspannen, Oberkörper vom Boden heben und die Arme so hoch wie möglich zur Decke strecken. Langsam wieder ablegen.",
+   "descriptionEn": "Lie on your back with the arms straight overhead. Brace the abs, lift the torso off the floor and reach the arms up toward the ceiling as high as possible. Lower slowly.",
    "aliases": [],
    "source": "wger",
    "sourceId": "6c21c09b-90c8-4e43-a43c-ed566f812784",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "painDpice",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-recruitment-pulls",
@@ -30955,15 +31143,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Mit gestreckten Beinen sitzen, Hände hinter den Hüften, Finger zu den Füßen. Hüfte heben, bis Schultern, Hüfte und Fersen eine gerade Linie bilden, Arme gestreckt, Blick nach oben. Halten, Gesäß angespannt, dann absetzen.",
+   "descriptionEn": "Sit with straight legs, hands behind the hips, fingers pointing to the feet. Lift the hips until shoulders, hips and heels form a straight line, arms straight, eyes up. Hold with the glutes squeezed, then lower.",
    "aliases": [],
    "source": "wger",
    "sourceId": "09349391-375b-42d5-8979-00a5d7196a5b",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "spacetowaste",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-rhomboids-smr",
@@ -31136,15 +31328,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Mit Blick vom Ankerpunkt weg stehen, die Griffe des Schlingentrainers mit gestreckten Armen vor dem Körper, Körper leicht nach vorn geneigt. Die Arme gestreckt über den Kopf nach vorn führen und den Körper gerade nach vorn sinken lassen; mit den Bauchmuskeln zurückziehen.",
+   "descriptionEn": "Stand facing away from the anchor holding the suspension trainer handles with straight arms in front, body leaning slightly forward. Move the straight arms forward overhead and let the straight body lean forward; pull back with the abs.",
    "aliases": [],
    "source": "wger",
    "sourceId": "069711c7-565a-4abb-90a7-614f66dd9dc3",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "cynomops",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-lying-rotator-cuff-exercise",
@@ -31964,15 +32160,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht stehen, Füße schulterbreit, Arme vor der Brust angewinkelt. Den Oberkörper zu einer Seite drehen, das Becken bleibt nach vorn, dann zur anderen Seite.",
+   "descriptionEn": "Stand tall with feet shoulder-width and arms bent in front of the chest. Rotate the torso to one side while the pelvis faces forward, then to the other side.",
    "aliases": [],
    "source": "wger",
    "sourceId": "56a03260-2901-4b28-bd41-a030185f985a",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "brucem",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-plate-twist",
@@ -32008,7 +32208,7 @@
    "nameEn": "Medicine ball twist",
    "category": "core",
    "movementPattern": "rotation",
-   "equipment": "exercise_ball",
+   "equipment": "medicine_ball",
    "muscleGroups": [
     "obliques",
     "core"
@@ -32021,15 +32221,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Am Boden sitzen, Knie gebeugt, Oberkörper etwa 45 Grad zurückgelehnt, Medizinball mit beiden Händen vor der Brust. Den Rumpf abwechselnd nach links und rechts drehen und den Ball neben die Hüfte führen.",
+   "descriptionEn": "Sit on the floor with bent knees, torso leaning back about 45 degrees, holding a medicine ball at the chest. Rotate the torso left and right, bringing the ball beside the hip.",
    "aliases": [],
    "source": "wger",
    "sourceId": "66c7eb38-77b5-4d2f-810f-cddd8d97d5a3",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "clafal",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-seated-barbell-twist",
@@ -32104,15 +32308,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Am Boden sitzen, Oberkörper leicht zurückgelehnt, Knie gebeugt, Füße vom Boden gehoben. Den Rumpf abwechselnd nach links und rechts drehen und dabei mit den Händen jeweils neben der Hüfte den Boden berühren.",
+   "descriptionEn": "Sit on the floor leaning back slightly with bent knees and the feet off the floor. Rotate the torso left and right, touching the floor beside the hip with the hands on each side.",
    "aliases": [],
    "source": "wger",
    "sourceId": "1b140999-e1fa-49b5-9f2b-690bac959db3",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "cybro",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-trunk-rotation-with-cable",
@@ -32131,15 +32339,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitlich zum Kabelzug auf Brusthöhe stehen, Griff mit beiden Händen und gestreckten Armen vor der Brust. Den Rumpf vom Kabelzug weg drehen, die Arme bleiben vor der Brust, und kontrolliert zurück. Seite wechseln.",
+   "descriptionEn": "Stand side-on to a cable at chest height, holding the handle with both hands and straight arms in front of the chest. Rotate the torso away from the machine with the arms staying in front of the chest, and return under control. Switch sides.",
    "aliases": [],
    "source": "wger",
    "sourceId": "90e9f590-7d68-4afb-9f95-8429246ea4aa",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Robertcoop",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-torso-rotation-stretch",
@@ -32910,15 +33122,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "An der Klimmzugstange hängen und die gestreckten Beine bis zur Stange heben. Die Beine wie einen Scheibenwischer kontrolliert zu einer Seite und über die Mitte zur anderen Seite schwenken; der Oberkörper bleibt ruhig.",
+   "descriptionEn": "Hang from a pull-up bar and raise the straight legs to the bar. Swing the legs like a windshield wiper to one side and over the centre to the other under control; the upper body stays still.",
    "aliases": [],
    "source": "wger",
    "sourceId": "026d2939-9156-408b-bf11-21cfa8278851",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Happy",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-scissor-kick",
@@ -33819,15 +34035,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Füße in den Schlaufen des Schlingentrainers, hoher Stütz mit Händen unter den Schultern. Die Knie schräg zum rechten Ellbogen ziehen, zurückstrecken und dann zur linken Seite ziehen.",
+   "descriptionEn": "Feet in the suspension trainer foot cradles, high plank with hands under the shoulders. Pull the knees diagonally toward the right elbow, extend back out, then pull toward the left side.",
    "aliases": [],
    "source": "wger",
    "sourceId": "6679b2ad-91b7-4a75-9230-3ae1101bdd50",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "cynomops",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-leverage-incline-chest-press",
@@ -36196,15 +36416,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht stehen, Hände hinter dem Kopf. Ein Knie seitlich heben und gleichzeitig den Ellbogen derselben Seite seitlich zum Knie senken. Zurück in den Stand und mit der anderen Seite wiederholen.",
+   "descriptionEn": "Stand tall with the hands behind the head. Lift one knee out to the side while bending the same-side elbow down toward it. Return to standing and repeat on the other side.",
    "aliases": [],
    "source": "wger",
    "sourceId": "864b0a80-5d29-4d87-9144-f6ee6f5087b9",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "hpmbala@gmail.com",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-standing-lateral-stretch",
@@ -36516,7 +36740,7 @@
    "nameEn": "Side Crunch",
    "category": "core",
    "movementPattern": "core_flexion",
-   "equipment": "bodyweight",
+   "equipment": "dumbbell",
    "muscleGroups": [
     "obliques",
     "core"
@@ -36529,15 +36753,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitlage auf der Matte, eine Kurzhantel in der oberen Hand. Den Oberkörper mit den seitlichen Bauchmuskeln zur Hüfte hin seitlich anheben, kurz halten und kontrolliert ablegen. Danach Seite wechseln.",
+   "descriptionEn": "Lie on your side on a mat holding a dumbbell in the top hand. Lift the torso sideways toward the hip using the obliques, hold briefly and lower under control. Then switch sides.",
    "aliases": [],
    "source": "wger",
    "sourceId": "2f8ee51b-f493-47f7-8b2a-1da16c128f73",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "kwrindy",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-side-wrist-pull",
@@ -36763,15 +36991,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitlage, unterer Arm am Boden, obere Hand hinter dem Kopf, Beine gestreckt. Oberkörper und gestreckte Beine gleichzeitig seitlich anheben, sodass Ellbogen und Hüfte sich annähern. Langsam ablegen, nach dem Satz Seite wechseln.",
+   "descriptionEn": "Lie on your side, bottom arm on the floor, top hand behind the head, legs straight. Lift the torso and straight legs sideways at the same time, bringing elbow and hip together. Lower slowly and switch sides after the set.",
    "aliases": [],
    "source": "free-exercise-db",
    "sourceId": "Side_Jackknife",
    "license": "Unlicense (Public Domain)",
    "licenseAuthor": null,
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-side-bends-on-machine",
@@ -36790,15 +37022,19 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "An der Seitbeugemaschine stehen oder sitzen, Polster an der Körperseite, Griff fassen. Den Oberkörper gegen den Widerstand seitlich beugen und kontrolliert aufrichten; das Becken bleibt fest. Danach Seite wechseln.",
+   "descriptionEn": "Stand or sit in the side bend machine with the pad against the side of the body and grip the handle. Bend the torso sideways against the resistance and straighten under control; the pelvis stays fixed. Then switch sides.",
    "aliases": [],
    "source": "wger",
    "sourceId": "919bb48a-42fe-4a11-9078-ea2b5087c49f",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "klabautermann",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-side-dumbbell-trunk-flexion",
@@ -36817,8 +37053,8 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht stehen, eine Kurzhantel in einer Hand neben dem Oberschenkel, die andere Hand an der Hüfte. Den Oberkörper zur Hantelseite seitlich beugen und über die Mitte hinaus aufrichten. Nach dem Satz Seite wechseln.",
+   "descriptionEn": "Stand tall holding a dumbbell beside the thigh in one hand, the other hand on the hip. Bend the torso sideways toward the dumbbell and straighten past the centre. Switch sides after the set.",
    "aliases": [
     "Side bends"
    ],
@@ -36827,7 +37063,11 @@
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "GiglioRosso",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-side-slides-squats",
@@ -36913,15 +37153,19 @@
     "hold_time"
    ],
    "unilateral": true,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitstütz auf dem Unterarm, Ellbogen unter der Schulter, Beine gestreckt übereinander. Die Hüfte langsam Richtung Boden senken, ohne abzulegen, und wieder über die gerade Linie hinaus anheben. Nach dem Satz Seite wechseln.",
+   "descriptionEn": "Side plank on the forearm, elbow under the shoulder, legs stacked and straight. Slowly lower the hip towards the floor without touching it, then lift it back up slightly above a straight line. Switch sides after the set.",
    "aliases": [],
    "source": "gymprint",
    "sourceId": null,
    "license": "eigen",
    "licenseAuthor": null,
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-lateral-walk",
@@ -37279,15 +37523,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Knie gebeugt, Füße flach. Aufsitzen und dabei den linken Ellbogen quer über den Körper nach rechts schieben, zur Mitte zurück und wieder ablegen. Beim nächsten Mal die andere Seite.",
+   "descriptionEn": "Lie on your back with knees bent and feet flat. Sit up and drive the left elbow across the body to the right, return to centre and lie back down. Do the other side next.",
    "aliases": [],
    "source": "wger",
    "sourceId": "5af00591-2d77-4ea6-a347-825ad18beff1",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Moffi",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-weighted-sit-ups-with-bands",
@@ -37987,15 +38235,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Bauchlage, Beine gestreckt, Fußrücken am Boden. Unterarme unter die Schultern legen und die Brust durch Drücken der Unterarme heben, Schulterblätter zusammen, Blick nach vorn, unterer Rücken entspannt. Halten.",
+   "descriptionEn": "Lie face down with straight legs and the tops of the feet on the floor. Place the forearms under the shoulders and lift the chest by pressing through the forearms, shoulder blades together, eyes forward, lower back relaxed. Hold.",
    "aliases": [],
    "source": "wger",
    "sourceId": "23d2b2ce-4ae7-441a-a122-9f6784f15aa6",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "Joculari",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-spider-curl",
@@ -38231,15 +38483,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Beine gestreckt, Ellbogen 90 Grad gebeugt. Aufsitzen und den Oberkörper nach rechts drehen, dabei das linke Knie zum rechten Ellbogen ziehen und den linken Arm nach hinten schwingen. Ablegen und zur anderen Seite wiederholen.",
+   "descriptionEn": "Lie on your back with straight legs and elbows bent 90 degrees. Sit up and twist to the right, pulling the left knee to the right elbow while swinging the left arm back. Lie back down and repeat to the other side.",
    "aliases": [],
    "source": "wger",
    "sourceId": "eaf6f39e-d46d-4460-b5a9-71e814b18f89",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "djblitzd",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-sprint",
@@ -39960,15 +40216,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "An der Klimmzugstange mit gestreckten Armen hängen. Die gestreckten Beine kontrolliert heben, bis die Zehen die Stange berühren, Schultern aktiv. Langsam wieder senken, ohne Schwung.",
+   "descriptionEn": "Hang from the pull-up bar with straight arms. Raise the straight legs under control until the toes touch the bar, shoulders engaged. Lower slowly without swinging.",
    "aliases": [],
    "source": "wger",
    "sourceId": "42d09639-a5a6-4aa6-b115-e4c96b1d3735",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "florian.bussmann",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-trail-running-walking",
@@ -41892,15 +42152,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Unterarmstütz, Blick zum Boden, Körper gerade. Einen Arm langsam gestreckt nach vorn heben, kurz halten und wieder ablegen; dann den anderen Arm. Becken und Rumpf bleiben dabei möglichst ruhig.",
+   "descriptionEn": "Forearm plank, eyes on the floor, body straight. Slowly raise one arm straight out in front, hold briefly and set it back down; then the other arm. Keep hips and torso as still as possible.",
    "aliases": [],
    "source": "wger",
    "sourceId": "12418067-6cb5-44db-8973-b5be25c0146b",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": null,
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "quelle"
+   "nameDeSource": "quelle",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-chinup",
@@ -44091,15 +44355,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Arme neben dem Körper, Beine in Tischposition (Knie 90 Grad). Unteren Rücken am Boden halten und einen Fuß langsam absenken, bis die Zehen den Boden antippen, wieder hochführen; Beine abwechseln.",
+   "descriptionEn": "Lie on your back, arms beside the body, legs in tabletop with knees at 90 degrees. Keep the lower back on the floor, slowly lower one foot to tap the toes on the floor and bring it back; alternate legs.",
    "aliases": [],
    "source": "wger",
    "sourceId": "33728393-2b84-4d39-8b68-462222e004e3",
    "license": "CC-BY-SA 4.0",
    "licenseAuthor": "hpmbala@gmail.com",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-zercher-squats",
@@ -44204,15 +44472,19 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "An der Klimmzugstange hängen. Die gebeugten Knie schräg zu einer Schulter heben und den Rumpf dabei seitlich einrollen, langsam senken und zur anderen Seite heben.",
+   "descriptionEn": "Hang from a pull-up bar. Raise the bent knees diagonally toward one shoulder while curling the torso sideways, lower slowly and raise to the other side.",
    "aliases": [],
    "source": "wger",
    "sourceId": "6fc4815a-8852-4e89-a10b-bd36a9029dbb",
    "license": "CC-BY-SA 3.0",
    "licenseAuthor": "http://www.carinatum.com/",
    "reviewStatus": "ungeprueft",
-   "nameDeSource": "uebersetzt"
+   "nameDeSource": "uebersetzt",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15"
   },
   {
    "id": "ex-overhead-cable-curl",
