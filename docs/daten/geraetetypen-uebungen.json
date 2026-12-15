@@ -87,12 +87,6 @@
       "basis": "regel"
     },
     {
-      "exercise": "ex-air-bike",
-      "deviceType": "eq-air-bike",
-      "role": "required",
-      "basis": "regel"
-    },
-    {
       "exercise": "ex-alternate-hammer-curl",
       "deviceType": "eq-dumbbells",
       "role": "required",
@@ -419,6 +413,18 @@
     {
       "exercise": "ex-ball-leg-curl",
       "deviceType": "eq-exercise-ball",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-ball-slams",
+      "deviceType": "eq-medicine-balls",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-ball-slams",
+      "deviceType": "eq-slam-balls",
       "role": "required",
       "basis": "regel"
     },
@@ -8931,6 +8937,12 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-rowing-machine",
+      "deviceType": "eq-rower",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-rowing-machine-intervals",
       "deviceType": "eq-rower",
       "role": "required",
@@ -11927,6 +11939,18 @@
     {
       "exercise": "ex-wide-stance-stiff-legs",
       "deviceType": "eq-barbell-olympic",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-wind-sprints",
+      "deviceType": "eq-power-tower",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-wind-sprints",
+      "deviceType": "eq-pull-up-bar",
       "role": "required",
       "basis": "regel"
     },

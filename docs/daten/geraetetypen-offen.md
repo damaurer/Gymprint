@@ -56,7 +56,6 @@ Stand: 58 offen, Fassung 2026.12.1.
 | `ex-standing-elevated-quad-stretch` | Quadrizepsdehnung stehend mit erhöhtem Fuß | other |
 | `ex-bicycling` | Radfahren | other |
 | `ex-outdoor-cycling` | Radfahren im Freien | other |
-| `ex-rowing-machine` | Rudergerät (Rowing Machine) | machine |
 | `ex-bodyweight-mid-row` | Rudern mit Körpergewicht | other |
 | `ex-backext` | Rückenstrecker (45°) | machine |
 | `ex-quick-leap` | Schneller Sprung | other |
@@ -64,6 +63,7 @@ Stand: 58 offen, Fassung 2026.12.1.
 | `ex-shoulder-dislocates` | Schulter-Dislocates | other |
 | `ex-round-the-world-shoulder-stretch` | Schulterdehnung rund um die Welt | other |
 | `ex-standing-dowel-shoulder-press` | Schulterdrücken stehend mit Stab | other |
+| `ex-jump-rope-basic-jumps` | Seilspringen: Grundsprünge | rope |
 | `ex-side-bends-on-machine` | Seitliches Oberkörperbeugen am Gerät | machine |
 | `ex-side-hop-sprint` | Seitsprung-Sprint | other |
 | `ex-weighted-sit-ups-with-bands` | Sit-ups mit Widerstandsband | other |

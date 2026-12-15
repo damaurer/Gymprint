@@ -6,7 +6,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-MODULES = ['arme', 'mobilitaet', 'druecken', 'schulter', 'beine', 'ziehen']
+MODULES = ['arme', 'mobilitaet', 'druecken', 'schulter', 'beine', 'ziehen', 'rumpf']
 
 
 def motions():

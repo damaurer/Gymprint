@@ -6,8 +6,7 @@
   "motion": "m-kb-swing"
  },
  "ex-3-4-sit-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-situp-34"
  },
  "ex-3d-lunge-warmup": {
   "motion": null,
@@ -21,16 +20,13 @@
   "motion": "m-ham-90-90"
  },
  "ex-ab-crunch-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ab-crunch-machine"
  },
  "ex-abdominal-draw-in": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-draw-in"
  },
  "ex-abdominal-stabilization": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-draw-in"
  },
  "ex-abduction-while-standing": {
   "motion": null,
@@ -41,8 +37,7 @@
   "reason": "Charge noch offen"
  },
  "ex-abwheel": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ab-wheel-kneel"
  },
  "ex-adductor": {
   "motion": null,
@@ -55,8 +50,7 @@
   "motion": "m-adductor-legs-up"
  },
  "ex-advanced-kettlebell-windmill": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-kb-windmill"
  },
  "ex-air-bike": {
   "motion": null,
@@ -73,8 +67,7 @@
   "motion": "m-curl-alternate"
  },
  "ex-alternate-heel-touchers": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-heel-touch"
  },
  "ex-alternate-incline-dumbbell-curl": {
   "motion": "m-curl-incline"
@@ -113,8 +106,7 @@
   "motion": "m-row-kb-alt"
  },
  "ex-alternating-renegade-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-renegade-row"
  },
  "ex-alternative-dumbbell-gorilla-rows": {
   "motion": "m-row-gorilla"
@@ -233,8 +225,7 @@
   "motion": "m-balance-board"
  },
  "ex-ball-crunches": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ball-crunch"
  },
  "ex-ball-leg-curl": {
   "motion": null,
@@ -280,12 +271,10 @@
   "motion": "m-band-shoulder-drill"
  },
  "ex-barbell-ab-rollout": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-barbell-rollout-stand"
  },
  "ex-barbell-ab-rollout-on-knees": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-barbell-rollout-kneel"
  },
  "ex-barbell-bench-press-medium-grip": {
   "motion": "m-bench-press"
@@ -321,8 +310,7 @@
   "motion": "m-wrist-curl-seated"
  },
  "ex-barbell-rollout-from-bench": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-barbell-rollout-bench"
  },
  "ex-barbell-row-overhand": {
   "motion": "m-row-bar"
@@ -340,8 +328,7 @@
   "motion": "m-shrug-behind"
  },
  "ex-barbell-side-bend": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-bb-side-bend"
  },
  "ex-barbell-side-split-squat": {
   "motion": "m-side-split-squat-bar"
@@ -485,8 +472,7 @@
   "motion": "m-row-db-neutral"
  },
  "ex-bent-press": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-bent-press"
  },
  "ex-biceps-close-grip-pull-down": {
   "motion": "m-pulldown-underhand"
@@ -506,15 +492,13 @@
   "reason": "Charge noch offen"
  },
  "ex-birddog": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-bird-dog"
  },
  "ex-bizeps-curls-trifecta": {
   "motion": "m-curl-stand"
  },
  "ex-black-widow-knee-slides": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-knee-slide-cross"
  },
  "ex-blackroll": {
   "motion": "m-roll-lat"
@@ -541,12 +525,10 @@
   "motion": "m-walking-lunge-bw"
  },
  "ex-bosu-ball-cable-crunch-with-side-bends": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-bosu-cable-crunch"
  },
  "ex-bottoms-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-bottoms-up"
  },
  "ex-bottoms-up-clean-from-the-hang-position": {
   "motion": null,
@@ -618,8 +600,7 @@
   "motion": "m-glute-bridge"
  },
  "ex-butt-ups": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-butt-ups"
  },
  "ex-butterfly-narrow-grip": {
   "motion": "m-pec-deck-narrow"
@@ -628,8 +609,7 @@
   "motion": "m-reverse-pec-deck"
  },
  "ex-butterfly-sit-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-situp-butterfly"
  },
  "ex-butterfly-stretch": {
   "motion": "m-butterfly"
@@ -706,8 +686,7 @@
   "motion": "m-cable-iron-cross"
  },
  "ex-cable-judo-flip": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-judo-flip"
  },
  "ex-cable-lateral": {
   "motion": "m-cable-lateral"
@@ -737,8 +716,7 @@
   "motion": "m-cable-rear-fly-one"
  },
  "ex-cable-reverse-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-reverse-crunch"
  },
  "ex-cable-rope-overhead-triceps-extension": {
   "motion": "m-tri-overhead"
@@ -747,12 +725,10 @@
   "motion": "m-cable-row-neck"
  },
  "ex-cable-russian-twists": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ball-cable-twist"
  },
  "ex-cable-seated-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-seated-crunch"
  },
  "ex-cable-seated-lateral-raise": {
   "motion": "m-cable-seat-bent-lateral"
@@ -776,8 +752,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-cable-woodchoppers": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-woodchop"
  },
  "ex-cable-wrist-curl": {
   "motion": "m-wrist-curl-seated"
@@ -786,8 +761,7 @@
   "motion": "m-cable-y-raise"
  },
  "ex-cablecrunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-kneel-cable-crunch"
  },
  "ex-cablerow": {
   "motion": "m-cable-row"
@@ -832,8 +806,7 @@
   "motion": "m-roll-calves"
  },
  "ex-captains-chair-leg-raise": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-captains-leg-raise"
  },
  "ex-car-deadlift": {
   "motion": "m-frame-deadlift"
@@ -847,8 +820,7 @@
   "reason": "Charge noch offen"
  },
  "ex-cat-plank": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cat-plank"
  },
  "ex-cat-stretch": {
   "motion": "m-cat"
@@ -1005,8 +977,7 @@
   "motion": "m-cobra"
  },
  "ex-cocoons": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cocoon"
  },
  "ex-commando-pull-ups": {
   "motion": "m-pullup-commando"
@@ -1022,12 +993,10 @@
   "reason": "Charge noch offen"
  },
  "ex-copenhagen-plank": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-copenhagen"
  },
  "ex-core-rotation": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-core-rotation"
  },
  "ex-cossack-squat": {
   "motion": "m-cossack-squat"
@@ -1045,8 +1014,7 @@
   "motion": "m-cross-body-y"
  },
  "ex-cross-body-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cross-crunch"
  },
  "ex-cross-body-hammer-curl": {
   "axis": "y",
@@ -1068,24 +1036,19 @@
   "motion": "m-crucifix"
  },
  "ex-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-crunch"
  },
  "ex-crunch-hands-overhead": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-crunch-overhead"
  },
  "ex-crunch-legs-on-exercise-ball": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-crunch-ball-legs"
  },
  "ex-crunches-on-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-crunch-machine"
  },
  "ex-crunches-with-legs-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-crunch-legs-up"
  },
  "ex-cuban-press": {
   "motion": "m-cuban-press"
@@ -1131,8 +1094,7 @@
   "motion": "m-squat-db"
  },
  "ex-deadbug": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-dead-bug"
  },
  "ex-deadhang": {
   "motion": "m-dead-hang"
@@ -1153,15 +1115,13 @@
   "motion": "m-decline-press"
  },
  "ex-decline-bench-leg-raise": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-decline-leg-raise"
  },
  "ex-decline-close-grip-bench-to-skull-crusher": {
   "motion": "m-tri-skull-decline"
  },
  "ex-decline-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-decline-crunch"
  },
  "ex-decline-dumbbell-bench-press": {
   "motion": "m-decline-db"
@@ -1176,15 +1136,13 @@
   "motion": "m-tri-skull-decline"
  },
  "ex-decline-oblique-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-decline-oblique"
  },
  "ex-decline-push-up": {
   "motion": "m-pushup-decline"
  },
  "ex-decline-reverse-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-decline-reverse-crunch"
  },
  "ex-decline-smith-press": {
   "motion": "m-smith-decline"
@@ -1259,12 +1217,10 @@
   "reason": "Charge noch offen"
  },
  "ex-double-kettlebell-windmill": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-kb-windmill-double"
  },
  "ex-double-leg-abdominal-press": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-abdominal-press"
  },
  "ex-double-leg-butt-kick": {
   "motion": null,
@@ -1294,8 +1250,7 @@
   "motion": "m-dragon-squat"
  },
  "ex-dragonflag": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-dragon-flag"
  },
  "ex-drop-curl": {
   "motion": "m-curl-stand"
@@ -1334,8 +1289,7 @@
   "motion": "m-curl-concentration"
  },
  "ex-dumbbell-crunches": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-crunch-weight"
  },
  "ex-dumbbell-deadlift": {
   "motion": "m-deadlift-db"
@@ -1427,8 +1381,7 @@
   "motion": "m-rotations-db"
  },
  "ex-dumbbell-side-bend": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-db-side-bend"
  },
  "ex-dumbbell-side-squat": {
   "motion": "m-db-side-squat"
@@ -1482,19 +1435,16 @@
   "motion": "m-chest-swing"
  },
  "ex-dynamic-planche": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-plank-jump-in"
  },
  "ex-dynamic-side-hold": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-dynamic-side-hold"
  },
  "ex-elbow-circles": {
   "motion": "m-elbow-circles"
  },
  "ex-elbow-to-knee": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-elbow-to-knee"
  },
  "ex-elbows-back": {
   "motion": "m-elbows-back"
@@ -1519,12 +1469,10 @@
   "reason": "Charge noch offen"
  },
  "ex-exercise-ball-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ball-crunch"
  },
  "ex-exercise-ball-pull-in": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ball-pull-in"
  },
  "ex-exercise-band-dorsiflexion": {
   "motion": "m-band-dorsiflexion"
@@ -1592,8 +1540,7 @@
   "motion": "m-fly-cable-flat"
  },
  "ex-flat-bench-leg-pull-in": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-bench-leg-pull-in"
  },
  "ex-flat-machine-press": {
   "motion": "m-machine-press"
@@ -1622,8 +1569,7 @@
   "motion": "m-tri-skull-floor"
  },
  "ex-flutter-kicks": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-flutter-kicks"
  },
  "ex-fly": {
   "motion": "m-fly-db"
@@ -1667,8 +1613,7 @@
   "motion": "m-frog-hop"
  },
  "ex-frog-sit-ups": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-situp-frog"
  },
  "ex-frog-stand": {
   "motion": "m-frog-stand"
@@ -1791,8 +1736,7 @@
   "motion": "m-good-morning"
  },
  "ex-gorilla-chin-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-gorilla-chin-crunch"
  },
  "ex-groin-and-back-stretch": {
   "motion": "m-groin-back"
@@ -1860,16 +1804,13 @@
   "motion": "m-good-morning-hanging"
  },
  "ex-hanging-knee-raise": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-hanging-knee-raise"
  },
  "ex-hanging-pike": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-hanging-pike"
  },
  "ex-hanginglegraise": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-hanging-leg-raise"
  },
  "ex-head-tilts": {
   "motion": "m-head-tilts"
@@ -1886,8 +1827,7 @@
   "reason": "Charge noch offen"
  },
  "ex-heel-touches": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-heel-touch"
  },
  "ex-helms-row": {
   "motion": "m-row-helms"
@@ -1920,8 +1860,7 @@
   "reason": "Charge noch offen"
  },
  "ex-high-plank": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-plank-high"
  },
  "ex-high-pull": {
   "motion": "m-high-pull"
@@ -1983,8 +1922,7 @@
   "motion": "m-hip-thrust"
  },
  "ex-hollowhold": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-hollow-hold"
  },
  "ex-horizontal-shoulder-flexion-stretch": {
   "motion": "m-wall-chest-turn"
@@ -2055,8 +1993,7 @@
   "motion": "m-incline-press-close"
  },
  "ex-incline-crunches": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-decline-situp-elbows"
  },
  "ex-incline-dumbbell-bench-with-palms-facing-in": {
   "motion": "m-incline-db-neutral"
@@ -2068,8 +2005,7 @@
   "motion": "m-fly-incline"
  },
  "ex-incline-dumbbell-flyes-with-a-twist": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-fly-incline"
  },
  "ex-incline-dumbbell-y-raise": {
   "motion": "m-y-raise-incline"
@@ -2085,8 +2021,7 @@
   "motion": "m-db-press-incline"
  },
  "ex-incline-plank-with-alternate-floor-touch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-plank-ball-tap"
  },
  "ex-incline-push-up-close-grip": {
   "motion": "m-pushup-bar-close"
@@ -2167,12 +2102,10 @@
   "motion": "m-it-belt-supine"
  },
  "ex-jackknife-sit-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-jackknife"
  },
  "ex-janda-sit-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-situp-janda"
  },
  "ex-jefferson-squats": {
   "motion": "m-jefferson-squat"
@@ -2230,8 +2163,7 @@
   "motion": "m-kb-swing"
  },
  "ex-kb-windmill": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-kb-windmill"
  },
  "ex-keg-load": {
   "motion": null,
@@ -2256,8 +2188,7 @@
   "reason": "Charge noch offen"
  },
  "ex-kettlebell-figure-8": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-kb-figure-8"
  },
  "ex-kettlebell-halo": {
   "motion": "m-kb-halo"
@@ -2276,8 +2207,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-kettlebell-pass-between-the-legs": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-kb-pass-legs"
  },
  "ex-kettlebell-pirate-ships": {
   "motion": "m-pirate-ships"
@@ -2329,8 +2259,7 @@
   "motion": "m-pushup-knee"
  },
  "ex-knee-raises": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-hanging-knee-raise-90"
  },
  "ex-knee-tuck-jump": {
   "motion": null,
@@ -2341,8 +2270,7 @@
   "reason": "Charge noch offen"
  },
  "ex-kneeling-cable-crunch-with-alternating-oblique-twists": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-kneel-cable-crunch-twist"
  },
  "ex-kneeling-cable-triceps-extension": {
   "motion": "m-tri-kneel-cable"
@@ -2382,19 +2310,16 @@
   "motion": "m-row-kroc"
  },
  "ex-l-hold": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-l-sit"
  },
  "ex-l-sit-foot-supported": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-l-sit-feet"
  },
  "ex-l-sit-pull-ups": {
   "motion": "m-pullup-lsit"
  },
  "ex-landmine-180s": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-landmine-rotation"
  },
  "ex-landmine-linear-jammer": {
   "motion": "m-jammer-two"
@@ -2403,8 +2328,7 @@
   "motion": "m-landmine-press"
  },
  "ex-landmine-rotation": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-landmine-rotation"
  },
  "ex-landmine-squat-to-press": {
   "motion": "m-landmine-squat-press"
@@ -2478,8 +2402,7 @@
   "reason": "Charge noch offen"
  },
  "ex-leg-lift": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-standing-leg-curl"
  },
  "ex-leg-over-floor-press": {
   "motion": "m-kb-floor-press-leg-over"
@@ -2500,30 +2423,25 @@
   "motion": "m-leg-press-wide"
  },
  "ex-leg-pull-in": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-leg-pull-in"
  },
  "ex-leg-raise": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-leg-raise"
  },
  "ex-leg-raises-lying": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-leg-raise"
  },
  "ex-leg-raises-pull-up-bar": {
   "motion": "m-hanging-leg-raise"
  },
  "ex-leg-raises-standing": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-captains-leg-raise"
  },
  "ex-leg-up-hamstring-stretch": {
   "motion": "m-leg-up-hands"
  },
  "ex-leg-wheel": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-leg-wheel"
  },
  "ex-legcurl": {
   "motion": null,
@@ -2564,8 +2482,7 @@
   "motion": "m-shrug-lever"
  },
  "ex-levitation-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-crunch-neck"
  },
  "ex-linear-3-part-start-technique": {
   "motion": null,
@@ -2619,8 +2536,7 @@
   "motion": "m-roll-low-back"
  },
  "ex-lsit": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-l-sit"
  },
  "ex-lunge": {
   "motion": "m-lunge-db"
@@ -2693,8 +2609,7 @@
   "motion": "m-knee-to-chest-one"
  },
  "ex-lying-legraise": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-leg-raise"
  },
  "ex-lying-machine-squat": {
   "motion": "m-lying-machine-squat"
@@ -2763,8 +2678,7 @@
   "motion": "m-row-meadows"
  },
  "ex-medicine-ball-booklet-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-booklet-crunch"
  },
  "ex-medicine-ball-chest-pass": {
   "motion": null,
@@ -2779,8 +2693,7 @@
   "reason": "Charge noch offen"
  },
  "ex-medicine-ball-twist": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-russian-twist-ball"
  },
  "ex-middle-back-shrug": {
   "motion": "m-retract-incline"
@@ -2842,8 +2755,7 @@
   "motion": "m-neck-side-tilt"
  },
  "ex-negative-crunches": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-decline-crunch-cross"
  },
  "ex-neutral-grip-lat-pulldown": {
   "axis": "y",
@@ -2854,12 +2766,10 @@
   "reason": "Charge noch offen"
  },
  "ex-oblique-crunches": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-oblique-crunch-raised"
  },
  "ex-oblique-crunches-on-the-floor": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-side-oblique-floor"
  },
  "ex-ohp": {
   "motion": "m-ohp-stand"
@@ -2898,8 +2808,7 @@
   "motion": "m-row-db-hand-bench"
  },
  "ex-one-arm-high-pulley-cable-side-bends": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-high-pulley-side-bend"
  },
  "ex-one-arm-incline-lateral-raise": {
   "motion": "m-lateral-incline-side"
@@ -2953,8 +2862,7 @@
   "motion": "m-row-landmine-side"
  },
  "ex-one-arm-medicine-ball-slam": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-medball-slam-one"
  },
  "ex-one-arm-open-palm-kettlebell-clean": {
   "motion": null,
@@ -3004,8 +2912,7 @@
   "reason": "Charge noch offen"
  },
  "ex-otis-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-otis-up"
  },
  "ex-outdoor-cycling": {
   "motion": null,
@@ -3048,12 +2955,10 @@
   "motion": "m-tri-overhead"
  },
  "ex-pallof": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pallof"
  },
  "ex-pallof-press-with-rotation": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pallof-rotation"
  },
  "ex-palms-down-dumbbell-wrist-curl-over-a-bench": {
   "motion": "m-wrist-curl-bench"
@@ -3137,25 +3042,19 @@
   "motion": "m-pistol-bw"
  },
  "ex-plank": {
-  "legacy": true,
-  "motion": null,
-  "reason": "eigener Clip aus PR #315 bis zur Charge"
+  "motion": "m-plank"
  },
  "ex-plank-jacks": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-plank-jacks"
  },
  "ex-plank-reach": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-plank-reach"
  },
  "ex-plank-to-elbow-extension": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-plank-up-down"
  },
  "ex-plank-with-alternating-leg-lift": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-plank-leg-lift"
  },
  "ex-plantarflexion-stretch-with-band": {
   "motion": "m-plantarflex-band"
@@ -3171,8 +3070,7 @@
   "motion": "m-plate-pinch"
  },
  "ex-plate-twist": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-plate-twist"
  },
  "ex-platform-hamstring-slides": {
   "motion": "m-hamstring-slide"
@@ -3232,8 +3130,7 @@
   "motion": "m-curl-preacher"
  },
  "ex-press-sit-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-press-situp"
  },
  "ex-prisoner-squat": {
   "motion": "m-squat-prisoner"
@@ -3283,12 +3180,10 @@
   "motion": "m-push-press-neck"
  },
  "ex-push-up-rotations": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pushup-side-plank"
  },
  "ex-push-up-to-side-plank": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pushup-side-plank"
  },
  "ex-push-up-wide": {
   "motion": "m-pushup-wide"
@@ -3327,16 +3222,14 @@
   "motion": "m-roll-quads"
  },
  "ex-quadriped-arm-and-leg-raise": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-bird-dog"
  },
  "ex-quadruped-hip-abduction": {
   "motion": null,
   "reason": "Charge noch offen"
  },
  "ex-quadruped-thoracic-rotation": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-thoracic-rot"
  },
  "ex-quick-leap": {
   "motion": null,
@@ -3358,8 +3251,7 @@
   "motion": "m-rdl"
  },
  "ex-reach-ups": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-reach-up"
  },
  "ex-rear-delt-machine-fly": {
   "motion": "m-reverse-pec-deck"
@@ -3381,8 +3273,7 @@
   "reason": "Charge noch offen"
  },
  "ex-renegade-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-renegade-row"
  },
  "ex-return-push-from-stance": {
   "motion": null,
@@ -3413,8 +3304,7 @@
   "motion": "m-curl-stand"
  },
  "ex-reverse-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-reverse-crunch"
  },
  "ex-reverse-curl": {
   "motion": "m-curl-stand"
@@ -3448,8 +3338,7 @@
   "reason": "Charge noch offen"
  },
  "ex-reverse-plank": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-reverse-plank"
  },
  "ex-reverse-plate-curls": {
   "gear": "plate",
@@ -3515,8 +3404,7 @@
   "motion": "m-roll-down"
  },
  "ex-roman-chair": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-captains-leg-raise"
  },
  "ex-romanian-deadlift-from-deficit": {
   "motion": "m-rdl-deficit"
@@ -3528,8 +3416,7 @@
   "motion": "m-rope-climb"
  },
  "ex-rope-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-kneel-cable-crunch"
  },
  "ex-rope-pullover-row": {
   "motion": "m-pullover-row-kneel"
@@ -3589,8 +3476,7 @@
   "reason": "Charge noch offen"
  },
  "ex-russiantwist": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-russian-twist"
  },
  "ex-sandbag-carry": {
   "motion": null,
@@ -3606,8 +3492,7 @@
   "motion": "m-scissor-kick"
  },
  "ex-scissors": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-scissors"
  },
  "ex-scissors-jump": {
   "motion": null,
@@ -3624,8 +3509,7 @@
   "motion": "m-press-neck-seat"
  },
  "ex-seated-barbell-twist": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-seated-bb-twist"
  },
  "ex-seated-bench-press": {
   "motion": "m-machine-press"
@@ -3661,8 +3545,7 @@
   "motion": "m-curl-concentration"
  },
  "ex-seated-corkscrew": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-corkscrew"
  },
  "ex-seated-dip-machine": {
   "motion": "m-tri-dip-machine"
@@ -3689,8 +3572,7 @@
   "motion": "m-figure-four-seated"
  },
  "ex-seated-flat-bench-leg-pull-in": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-bench-leg-tuck"
  },
  "ex-seated-floor-hamstring-stretch": {
   "motion": "m-seated-ham-one"
@@ -3722,16 +3604,14 @@
   "reason": "Charge noch offen"
  },
  "ex-seated-knee-tuck": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-seated-knee-tuck"
  },
  "ex-seated-leg-curl": {
   "motion": null,
   "reason": "Charge noch offen"
  },
  "ex-seated-leg-tucks": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-bench-leg-tuck"
  },
  "ex-seated-one-arm-cable-pulley-rows": {
   "motion": "m-cable-row-one"
@@ -3821,8 +3701,7 @@
   "motion": "m-cross-body"
  },
  "ex-shoulder-taps": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-shoulder-taps"
  },
  "ex-shoulder-width-three-point-push-up": {
   "motion": "m-pushup-three-point"
@@ -3840,27 +3719,23 @@
   "motion": "m-shrug-smith"
  },
  "ex-side-bends-on-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-side-bend-machine"
  },
  "ex-side-bridge": {
   "motion": "m-side-bridge"
  },
  "ex-side-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-side-crunch"
  },
  "ex-side-dumbbell-trunk-flexion": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-db-side-bend"
  },
  "ex-side-hop-sprint": {
   "motion": null,
   "reason": "Charge noch offen"
  },
  "ex-side-jackknife": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-side-jackknife"
  },
  "ex-side-lateral-raise-back-cable": {
   "motion": "m-cable-lateral-behind"
@@ -3872,8 +3747,7 @@
   "motion": "m-lateral-to-front"
  },
  "ex-side-laying-interior-rotation": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ir-side-floor"
  },
  "ex-side-leg-raises": {
   "motion": "m-leg-swing-side"
@@ -3895,8 +3769,7 @@
   "motion": "m-neck-side-tilt"
  },
  "ex-side-plank-hip-dip": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-side-plank-dip"
  },
  "ex-side-slides-squats": {
   "motion": "m-side-slides-squat"
@@ -3928,8 +3801,7 @@
   "motion": "m-side-wrist-pull"
  },
  "ex-sideplank": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-side-bridge"
  },
  "ex-single-arm-cable-crossover": {
   "motion": "m-cable-fly-single"
@@ -3938,8 +3810,7 @@
   "motion": "m-jammer-one"
  },
  "ex-single-arm-plank-to-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-plank-row-one"
  },
  "ex-single-arm-preacher-curl": {
   "motion": "m-curl-preacher-one"
@@ -4013,12 +3884,10 @@
   "motion": "m-sit-squat"
  },
  "ex-sit-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-situp"
  },
  "ex-sit-up-elbow-thrust": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-situp-elbow"
  },
  "ex-sitting-calf-raises": {
   "motion": "m-calf-seated-chair"
@@ -4202,16 +4071,13 @@
   "motion": "m-squat-back"
  },
  "ex-spell-caster": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-spell-caster"
  },
  "ex-sphinx": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-sphinx"
  },
  "ex-spider-crawl": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-spider-crawl"
  },
  "ex-spider-curl": {
   "motion": "m-curl-prone-incline"
@@ -4220,8 +4086,7 @@
   "motion": "m-chair-spinal"
  },
  "ex-splinter-sit-ups": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-situp-splinter"
  },
  "ex-split-clean": {
   "motion": null,
@@ -4317,8 +4182,7 @@
   "motion": "m-cable-press-standing"
  },
  "ex-standing-cable-lift": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-lift"
  },
  "ex-standing-cable-wood-chop": {
   "motion": null,
@@ -4431,15 +4295,13 @@
   "motion": "m-pelvic-tilt-stand"
  },
  "ex-standing-rope-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-standing-rope-crunch"
  },
  "ex-standing-rope-forearm": {
   "motion": "m-wrist-roller"
  },
  "ex-standing-side-crunches": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-standing-side-crunch"
  },
  "ex-standing-soleus-and-achilles-stretch": {
   "motion": "m-soleus-free"
@@ -4488,8 +4350,7 @@
   "motion": "m-stand-vacuum"
  },
  "ex-straddle-l-sit": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-l-sit-straddle"
  },
  "ex-straight-arm-dumbbell-pullover": {
   "motion": "m-pullover-db-straight"
@@ -4564,15 +4425,13 @@
   "motion": "m-calf-wall-straight"
  },
  "ex-suspended-fallout": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-trx-rollout"
  },
  "ex-suspended-push-up": {
   "motion": "m-pushup-suspended"
  },
  "ex-suspended-reverse-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-trx-knee-tuck"
  },
  "ex-suspended-row": {
   "motion": "m-suspension-row"
@@ -4627,8 +4486,7 @@
   "motion": "m-tire-flip"
  },
  "ex-toe-taps": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-toe-taps"
  },
  "ex-toe-touch": {
   "motion": "m-toe-touch"
@@ -4637,8 +4495,7 @@
   "motion": "m-toe-touchers"
  },
  "ex-toes-to-bar": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-toes-to-bar"
  },
  "ex-torso-rotation": {
   "motion": "m-twist-ball"
@@ -4647,8 +4504,7 @@
   "motion": "m-twist-hips"
  },
  "ex-torso-twist": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-torso-twist"
  },
  "ex-towel-superman": {
   "motion": "m-towel-superman"
@@ -4707,8 +4563,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-trunk-rotation-with-cable": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-trunk-rotation-cable"
  },
  "ex-trx-dips": {
   "motion": "m-trx-dip"
@@ -4721,12 +4576,10 @@
   "motion": "m-curl-suspension"
  },
  "ex-trx-obliques": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-trx-oblique"
  },
  "ex-trx-roll-out": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-trx-rollout"
  },
  "ex-trx-single-arm-bicep-curl": {
   "motion": "m-curl-suspension"
@@ -4735,12 +4588,10 @@
   "motion": "m-tri-suspension"
  },
  "ex-tuck-crunch": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-tuck-crunch"
  },
  "ex-tuck-l-sit": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-l-sit-tuck"
  },
  "ex-tuck-planche": {
   "motion": "m-tuck-planche"
@@ -4793,8 +4644,7 @@
   "motion": "m-upper-back-reach"
  },
  "ex-upper-external-oblique": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-hanging-oblique-knee"
  },
  "ex-upright-cable-row": {
   "motion": "m-upright-row-cable"
@@ -4869,15 +4719,13 @@
   "motion": "m-ball-hyperextension"
  },
  "ex-weighted-ball-side-bend": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ball-side-bend"
  },
  "ex-weighted-bench-dip": {
   "motion": "m-bench-dip-weighted"
  },
  "ex-weighted-crunches": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-crunch-weight"
  },
  "ex-weighted-jump-squat": {
   "motion": null,
@@ -4894,8 +4742,7 @@
   "motion": "m-sissy-squat-weighted"
  },
  "ex-weighted-sit-ups-with-bands": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-band-situp"
  },
  "ex-weighted-squat": {
   "motion": "m-squat-belt-benches"
@@ -4941,8 +4788,7 @@
   "motion": "m-windmills"
  },
  "ex-windshield-wipers": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-windshield-wipers"
  },
  "ex-worldgreatest": {
   "motion": "m-worlds-greatest"
@@ -4954,12 +4800,10 @@
   "motion": "m-wrist-curl-seated"
  },
  "ex-wrist-roller": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-wrist-roller"
  },
  "ex-wrist-rotations-with-straight-bar": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-wrist-rotation-bar"
  },
  "ex-yoke-walk": {
   "motion": null,

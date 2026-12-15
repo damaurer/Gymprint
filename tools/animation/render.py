@@ -106,7 +106,7 @@ for p in EX.get('props', []):
         PROPS.append(('hand' + hands if hands else 'hands', root_))
     if t == 'plate':  # Hantelscheibe in den Händen, flach zur Brust; "at": an einem Knochen (Ende) mit Versatz "off"
         root_ = group('plate')
-        o = cyl(p.get('r', .17), .035, plate); o.parent = root_
+        o = cyl(p.get('r', .17), p.get('w', .035), solid('plate' + p['color'], p['color'], .3, .4) if p.get('color') else plate); o.parent = root_
         if not p.get('side'): o.rotation_euler = (math.pi / 2, 0, 0)  # flach zur Brust; seitlich: neben dem Bein
         if p.get('flat'): o.rotation_euler = (0, math.pi / 2, 0)  # waagrecht (auf dem Kopf liegend)
         if p.get('at'):
@@ -117,7 +117,11 @@ for p in EX.get('props', []):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=p.get('r', .12), segments=48, ring_count=24, location=p.get('loc', (0, 0, 0)))
         o = bpy.context.active_object; bpy.ops.object.shade_smooth()
         o.data.materials.append(solid('ball' + str(p.get('r', .12)), p.get('color', '#2B3A55' if p.get('r', .12) > .2 else '#3A2F2B'), 0, .55))
-        if 'loc' not in p: PROPS.append(('hand' + hands if hands else 'hands', o))
+        if p.get('pt'):  # frei bewegt über Pose-Werte (geworfener Ball), siehe point('p:…')
+            PROPS.append(('p:' + p['pt'], o))
+        elif p.get('at'):  # an einem Knochen (Ende) mit Versatz, z. B. Ball unter den Schienbeinen
+            o['off'] = p.get('off', [0, 0, 0]); PROPS.append(('bone:' + p['at'], o))
+        elif 'loc' not in p: PROPS.append(('hand' + hands if hands else 'hands', o))
     if t == 'roller':  # Faszienrolle quer am Boden
         loc = p.get('loc', (0, 0, .075))
         o = cyl(p.get('r', .075), p.get('len', .9), solid('roller', '#20304A', 0, .7), loc)
@@ -217,6 +221,10 @@ def pose(phi, anchor):
     def point(kind):
         if kind == 'hands':
             return (grip('handL') + grip('handR')) / 2
+        if kind.startswith('p:'):  # frei bewegter Punkt aus der Pose (Werte <name>x, <name>y, <name>z), z. B. geworfener Ball, Seil
+            n = kind[2:]; return Vector((phi.get(n + 'x', 0.0), phi.get(n + 'y', 0.0), phi.get(n + 'z', 0.0)))
+        if kind == 'handswap':  # Übergabe: Pose-Wert "swap" 0 = rechte Hand, 1 = linke Hand (Kettlebell-Acht)
+            return grip('handR') + (grip('handL') - grip('handR')) * phi.get('swap', 0.0)
         return grip(kind) if kind in ('handL', 'handR') else tail(posed, kind)  # sonst Ende eines Knochens, z. B. shinL
     for kind, o in PROPS:
         if kind == 'line':  # Zylinder der Länge 1 entlang z, gestreckt zwischen zwei Enden

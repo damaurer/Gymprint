@@ -45,8 +45,8 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 | pull | 284 | | Wiederholungen mit Körpergewicht | 337 |
 | mobility | 176 | | Halten auf Zeit | 213 |
 | legs | 173 | | Ausdauer | 43 |
-| conditioning | 162 | | Gewicht und Strecke | 24 |
-| core | 148 | | Intervall | 16 |
+| conditioning | 158 | | Gewicht und Strecke | 24 |
+| core | 152 | | Intervall | 16 |
 | hinge | 91 | | Wiederholungen mit Unterstützung | 8 |
 | olympic | 62 | | | |
 | kettlebell | 51 | | | |
