@@ -465,6 +465,12 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-banded-ankle-mobility",
+      "deviceType": "eq-resistance-bands",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-banded-clamshell",
       "deviceType": "eq-resistance-bands",
       "role": "required",
@@ -4000,7 +4006,13 @@
     },
     {
       "exercise": "ex-external-rotation-stretch",
-      "deviceType": "eq-barbell-olympic",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-external-rotation-stretch",
+      "deviceType": "eq-dumbbells-adjustable",
       "role": "required",
       "basis": "regel"
     },
@@ -4025,6 +4037,30 @@
     {
       "exercise": "ex-external-rotation-with-cable",
       "deviceType": "eq-functional-trainer",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-extreme-pec-stretch",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-extreme-pec-stretch",
+      "deviceType": "eq-dumbbells-adjustable",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-extreme-shoulder-stretch",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-extreme-shoulder-stretch",
+      "deviceType": "eq-dumbbells-adjustable",
       "role": "required",
       "basis": "regel"
     },
@@ -4260,6 +4296,12 @@
       "exercise": "ex-fly-with-dumbbells-decline-bench",
       "deviceType": "eq-flat-bench",
       "role": "optional",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-foam-roller-gluteus",
+      "deviceType": "eq-foam-roller",
+      "role": "required",
       "basis": "regel"
     },
     {
@@ -10331,12 +10373,6 @@
     {
       "exercise": "ex-standing-inner-biceps-curl",
       "deviceType": "eq-dumbbells-adjustable",
-      "role": "required",
-      "basis": "regel"
-    },
-    {
-      "exercise": "ex-standing-it-band-stretch",
-      "deviceType": "eq-resistance-bands",
       "role": "required",
       "basis": "regel"
     },
