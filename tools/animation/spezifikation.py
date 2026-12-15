@@ -104,10 +104,11 @@ def issue(ex, entry, motion, others):
     table = {p: joints(m['poses'][p]) for p in poses}
     lines.append('| Gelenk | ' + ' | '.join(poses) + ' |')
     lines.append('|---|' + '---|' * len(poses))
-    for i, (label, _, _) in enumerate(table[poses[0]]):
+    labels = list(dict.fromkeys(row[0] for p in poses for row in table[p]))
+    for label in labels:
         cells = []
         for p in poses:
-            _, v, extra = table[p][i]
+            _, v, extra = next((r for r in table[p] if r[0] == label), (label, '–', ''))
             cells.append(v + (f' ({extra})' if extra else ''))
         if len(set(cells)) == 1 and cells[0] in ('0°', '0° ()'):
             continue

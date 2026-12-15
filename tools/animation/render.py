@@ -209,6 +209,7 @@ def pose(phi, anchor):
     # z = 0 liegt; "floor" setzt den tiefsten Punkt genau auf den Boden (liegend, kniend, sitzend am Boden); "none" nie.
     ground = 'none' if CHECK else EX.get('ground', 'clamp')
     low = lowest() if ground != 'none' else 0.0
+    shift = Vector((0, 0, 0))
     if (ground == 'floor' and abs(low) > .002) or low < -.002:
         shift = Vector((0, 0, -low))
         if ground != 'floor':  # im Protokoll sichtbar: diese Pose wäre ohne Korrektur in den Boden gesunken
@@ -222,7 +223,8 @@ def pose(phi, anchor):
         if kind == 'hands':
             return (grip('handL') + grip('handR')) / 2
         if kind.startswith('p:'):  # frei bewegter Punkt aus der Pose (Werte <name>x, <name>y, <name>z), z. B. geworfener Ball, Seil
-            n = kind[2:]; return Vector((phi.get(n + 'x', 0.0), phi.get(n + 'y', 0.0), phi.get(n + 'z', 0.0)))
+            # verschoben wie der Körper bei der Bodenkorrektur (ein gehaltener Ball bleibt in den Händen)
+            n = kind[2:]; return Vector((phi.get(n + 'x', 0.0), phi.get(n + 'y', 0.0), phi.get(n + 'z', 0.0))) + shift
         if kind == 'handswap':  # Übergabe: Pose-Wert "swap" 0 = rechte Hand, 1 = linke Hand (Kettlebell-Acht)
             return grip('handR') + (grip('handL') - grip('handR')) * phi.get('swap', 0.0)
         return grip(kind) if kind in ('handL', 'handR') else tail(posed, kind)  # sonst Ende eines Knochens, z. B. shinL
