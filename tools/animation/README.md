@@ -38,8 +38,8 @@ cd ../../frontend && node tools/exercise-media.mjs adopt /tmp/media && node tool
   Worten (`SPEC`: Ausgangslage, Ziel je Pose, was ruhig bleibt, Bodenkontakt). Daraus schreibt `spezifikation.py` das
   Issue mit Ablauf, Dauer und Gelenkwinkeln je Pose.
 - **Zuordnung** (`zuordnung.py`): Regeln je Bewegungsmuster nach dem englischen Namen, Ausnahmen je Slug nach Prüfung
-  des Ausführungstexts in `FEST` (auch „keine Bewegung“ mit Grund). Kernübungen in `ALT` behalten ihren alten Clip bis
-  zu ihrer Charge.
+  des Ausführungstexts in `FEST` (auch „keine Bewegung“ mit Grund). `ALT` (alte Kernclips als `legacy`) ist seit
+  Abschluss aller Chargen leer: alle 1.520 Übungen haben eine Bewegung und einen eigenen Clip (Stand 16.12.2026).
 - **Fehlender oder unklarer Text:** Hat eine Übung keinen Ausführungstext oder beschreibt er die Bewegung nicht
   eindeutig, wird sie online recherchiert (nicht auf Klärung warten). Den Ablauf in eigenen Worten in
   `docs/daten/uebungen-grundbestand.json` eintragen (`descriptionDe`/`descriptionEn`, Herkunft `generiert` mit Datum,

@@ -30,6 +30,7 @@ Die Übungsbibliothek erklärt die Ausführung nur mit Text. Wer neu im Training
   - Bodenkontakt: Kein Körperteil sinkt in den Boden. `render.py` hebt eine Pose an, die unter den Boden reicht (`ground: clamp`, im Protokoll als `boden`), oder setzt sie für Lagen am Boden genau auf (`floor`); `bin/boden.sh` prüft Bewegungen ohne Rendern.
   - Render-Dienst: wählt die Bewegung aus `zuordnung.json`, für neue Übungen nach denselben Regeln (Auftrag mit englischem Namen); ohne passende Bewegung kein Clip.
 - **Fehlender oder unklarer Text (Maurer, 14.12.2026):** Hat eine Übung keinen Ausführungstext oder ist er unklar, wird sie online recherchiert, statt auf Klärung zu warten. Der Ablauf kommt in eigenen Worten in den Grundbestand (Herkunft `generiert`, ungeprüft bis zur Durchsicht der Administration), Gerät und Muskeln werden nach der Quelle berichtigt, die Quellen stehen in `tools/animation/recherche.json` und im Issue der Übung. Danach entsteht die Bewegung wie bei jeder anderen Übung.
+- **Alle Übungen zuerst (Maurer, 15.12.2026):** Alle Chargen 1 bis 9 werden gebaut und gerendert, bevor Maurer etwas ansieht; abgenommen wird mit einem Kontaktbogen über alle Übungen. Stand 16.12.2026: 1.174 Bewegungen, 1.397 Clips (rund 127 MB in `frontend/public/exercise-media/`), alle 1.520 Übungen des Grundbestands mit eigenem Clip; die alten Kernclips (`ALT`) sind durch Bewegungen ihrer Charge ersetzt. Clips dauern höchstens 6 s.
 - **Sichtbar beim Planen (Maurer, 13.12.2026):** Die Animation ist auch beim Erstellen und Bearbeiten eines Plans sichtbar: kleine Vorschau `gp-exercise-thumb` (stumm, startet sichtbar, höchstens 5 s, WCAG 2.2.2) in der Übungsauswahl und in der Planbearbeitung, die das Sheet `HowToSheet` mit Clip und Beschreibung öffnet, und der Clip in den Einstellungen einer Planübung (`gp-how-to-row` bzw. Abschnitt „Ausführung“).
 
 ## Folgen
@@ -37,4 +38,4 @@ Die Übungsbibliothek erklärt die Ausführung nur mit Text. Wer neu im Training
 - Der CSP bleibt unverändert: Medien kommen vom eigenen Server (`default-src 'self'`), ohne `blob:`.
 - Vorladen der Übungen aus Plan und Programm, Körperkarte und Einbindung im Training (#138) folgen in eigenen Schritten.
 - Neue oder geänderte Bewegungen: `bewegungen/<charge>.py` und `bauen.py`, Zuordnung `zuordnung.py`, Issues mit `issues.py --update`, rendern mit `stapel.py`, `adopt`, Kontaktbogen prüfen. Die alte Fassung eines Clips entfernt `publish` selbst.
-- Bis eine Charge fertig ist, haben ihre Übungen keinen Clip („Animation folgt“). Ohne Render-Dienst haben neue Übungen keinen Clip.
+- Übungen ohne passende Bewegung haben keinen Clip („Animation folgt“). Ohne Render-Dienst haben neue Übungen keinen Clip.
