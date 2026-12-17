@@ -55,6 +55,11 @@ cd ../../frontend && node tools/exercise-media.mjs adopt /tmp/media && node tool
   Protokoll; solche Bewegungen korrigieren. Lagen am Boden setzen `"ground": "floor"`.
 - `exercise-media.mjs check` (auch in `pnpm test:pwa`) verlangt genau die Clips der Zuordnung: jede Übung mit Bewegung
   hat ihren Clip, keine andere Übung hat einen (außer `legacy`).
+- **Neu zu erzeugen** (`neu-erzeugen.json`, Label `clip:neu` am Issue): Übungen, deren Clip nicht mehr zu Text, Gerät
+  oder Muskeln passt (zuletzt nach dem Abgleich der Texte mit Internetquellen am 17.12.2026). `grund` `bewegung`: den
+  Ablauf nach dem neuen Ausführungstext bauen (teilen andere Übungen die Bewegung, eine eigene anlegen und in
+  `zuordnung.py` zuweisen), `issues.py --update`; `geraet`/`muskeln`: nur `stapel.py`, der Schlüssel ändert sich von
+  selbst. Nach `adopt` und `check` den Eintrag und das Label entfernen. Bis dahin zeigt die App den bisherigen Clip.
 
 ## Übungsdatei
 

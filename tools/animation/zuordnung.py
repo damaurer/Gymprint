@@ -1512,6 +1512,17 @@ BEINISOLATION = {
 }
 FEST.update({slug: (m if isinstance(m, tuple) else (m, None)) for slug, m in BEINISOLATION.items()})
 
+# Nach dem Abgleich der Übungstexte mit Internetquellen (17.12.2026) haben diese Übungen ein anderes Bewegungsmuster und
+# fallen nicht mehr unter RULES; sie behalten ihre Bewegung.
+TEXTABGLEICH = {
+    'ex-board-press': 'm-tri-close-press',
+    'ex-deadhang': 'm-dead-hang',
+    'ex-fingerboard-20-mm-edge': 'm-dead-hang',
+    'ex-sloper-hanging': 'm-dead-hang',
+    'ex-wall-slides': 'm-wall-slides',
+}
+FEST.update({slug: (m, None) for slug, m in TEXTABGLEICH.items()})
+
 # Kernübungen mit eigenem Clip aus PR #315, die zum Ausführungstext passen (geprüft am 13.12.2026); sie behalten ihn,
 # bis ihre Charge eine Bewegung nach Spezifikation bringt. Nicht mehr dabei: ex-db-calfraise (ohne Stufe), ex-row
 # (Rumpf zu steil), ex-crunch, ex-lunge, ex-pushup (sanken in den Boden), ex-curl (Charge Arme), ex-bench (Charge Drücken),

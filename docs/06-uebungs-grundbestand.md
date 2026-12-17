@@ -41,18 +41,18 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 
 | Kategorie | Anzahl | | Erfassungsart | Anzahl |
 |---|---|---|---|---|
-| push | 350 | | Wiederholungen mit Gewicht | 879 |
-| pull | 284 | | Wiederholungen mit Körpergewicht | 337 |
-| mobility | 176 | | Halten auf Zeit | 213 |
-| legs | 173 | | Ausdauer | 43 |
-| conditioning | 158 | | Gewicht und Strecke | 24 |
-| core | 152 | | Intervall | 16 |
-| hinge | 91 | | Wiederholungen mit Unterstützung | 8 |
+| push | 344 | | Wiederholungen mit Gewicht | 897 |
+| pull | 281 | | Wiederholungen mit Körpergewicht | 313 |
+| mobility | 194 | | Halten auf Zeit | 219 |
+| legs | 169 | | Ausdauer | 43 |
+| conditioning | 155 | | Gewicht und Strecke | 24 |
+| core | 153 | | Intervall | 16 |
+| hinge | 88 | | Wiederholungen mit Unterstützung | 8 |
 | olympic | 62 | | | |
 | kettlebell | 51 | | | |
 | calisthenics | 23 | | | |
 
-123 Übungen sind als einseitig gekennzeichnet. Runden-Formate (AMRAP, EMOM) und Supersätze sind Planstrukturen und stehen deshalb nicht als eigene Übungen in der Datei.
+285 Übungen sind als einseitig gekennzeichnet. Runden-Formate (AMRAP, EMOM) und Supersätze sind Planstrukturen und stehen deshalb nicht als eigene Übungen in der Datei.
 
 ## 4. Wie der Bestand entstanden ist
 
