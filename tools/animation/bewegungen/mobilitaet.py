@@ -390,6 +390,13 @@ M['m-sleeper'] = side_lying(poses={
     'A': S(L('LR', 45, -20, 0), A('L', [90, 0], [90, 0, -90]), A('R', [10, -6], [10, -6])),
     'B': S(L('LR', 45, -20, 0), A('L', [90, 0], [25, 0, -10]), A('R', [10, -6], [60, -6]))}, seq=HOLD)
 
+# Brezel: rechte Seitlage, oberes Knie vorn am Boden (rechte Hand hält es), linke Hand fasst hinten den rechten Fuß,
+# Oberkörper nach hinten aufgedreht
+M['m-pretzel'] = side_lying(poses={
+    'A': S_R(L('LR', 8, 8, 0), A('R', [60, 15], [60, 15]), A('L', [10, -6])),
+    'B': S_R(T(0, twist=30, head=[0, 0, 45]), L('L', [88, 40, 0], [0, 40, 0], [0, 40, 0]), L('R', -20, -130, -160),
+             A('R', [45, 25], [40, 25]), A('L', [-50, 28], [-60, 28]))}, seq=HOLD)
+
 # ---------- Vierfüßlerstand und Knien ----------
 def quad(**kw):
     return merge(FLOOR_CAM, {'anchor': ['knees', [0, 0.2, 0.06]], 'ground': 'floor', 'target': [0, -0.1, 0.4]}, kw)
@@ -471,8 +478,6 @@ M['m-inchworm'] = merge(SIDE, STAND, {'target': [0, -0.6, 0.5], 'cam': [-3.6, -2
     'seq': [['S', 'F', 16], ['F', 'P', 40, ['F']], ['P', 'P', 6], ['P', 'G', 40], ['G', 'H', 16], ['H', 'H', 6]]})
 SQUAT_HANDS = merge(T(70, head=50), both('thigh', 0.25, -0.85, 0.35), both('shin', 0.05, 0.6, -0.8), both('foot', 0.05, -1, 0),
                     A('LR', [0, -6], [0, -6], [70, -6]))
-M['m-groiners'] = merge(SIDE, {'anchor': ['hands', [0, -0.6, 0.03]], 'ground': 'clamp', 'target': [0, 0, 0.4], 'poses': {
-    'A': PLANK, 'B': SQUAT_HANDS}, 'seq': [['A', 'B', 10], ['B', 'B', 4], ['B', 'A', 10], ['A', 'A', 4]] * 2})
 RUN_LUNGE = merge(T(55, head=40), L('L', 95, 0, 0), L('R', -66, -66, -110),
                   both('upperarm', 0.2, 0, -1), both('forearm', 0.2, 0, -1), both('hand', 0.1, -1, -0.15))
 M['m-runners-lunge'] = merge(SIDE, {'anchor': ['footR', [0, 0.6, 0.02]], 'ground': 'clamp', 'target': [0, -0.1, 0.4], 'poses': {
@@ -485,9 +490,11 @@ LUNGE_KNEE = merge(L('L', 85, 0, 0), L('R', -15, -95, -60))
 M['m-worlds-greatest'] = merge(FRONT, {'anchor': ['footR', None], 'target': [0, -0.4, 0.5], 'poses': {
     'A': DOWN, 'B': merge(LUNGE_KNEE, HIPS),
     'C': merge(T(70, head=55), LUNGE_KNEE, A('L', [0, -6], [10, 10], [90, 10]), A('R', [0, -6], [0, -6], [70, -6])),
+    'R': merge(T(55, twist=45, head=[30, 0, 60]), LUNGE_KNEE, A('L', [0, -170], [0, -170], [0, -170]), A('R', [0, -6], [0, -6], [70, -6])),
     'D': merge(T(95, head=110), L('L', 100, 90, 120), L('R', -20, -80, -60),
                both('upperarm', 0.2, -0.3, -1), both('forearm', 0.2, -0.3, -1), both('hand', 0.1, -1, -0.15))},
-    'seq': [['A', 'B', 18], ['B', 'B', 22], ['B', 'C', 18], ['C', 'C', 22], ['C', 'D', 20], ['D', 'D', 22], ['D', 'A', 22]]})
+    'seq': [['A', 'B', 16], ['B', 'B', 10], ['B', 'C', 16], ['C', 'C', 14], ['C', 'R', 18], ['R', 'R', 16], ['R', 'C', 14],
+            ['C', 'D', 16], ['D', 'D', 14], ['D', 'A', 20]]})
 PIGEON_LEGS = dirs(thighL=(0.3, -1, -0.12), shinL=(-1, 0.1, -0.08), footL=(-0.4, 0, -1), thighR=(-0.05, 1, -0.1), shinR=(0, 1, -0.05),
                    footR=(0, 1, -0.4))
 M['m-pigeon'] = merge(FLOOR_CAM, {'anchor': ['root', [0, 0.1, 0.2]], 'ground': 'floor', 'poses': {
@@ -828,6 +835,7 @@ SPEC = {
     'm-quad-prone-partner': sp('Bauchlage, rechtes Knie gebeugt.' + PARTNER, {'A': 'Anspannen.', 'B': 'Fuß weiter zum Gesäß; gehalten.'}, 'Becken am Boden.', BAUCH),
     'm-iron-cross': sp('Bauchlage, Arme seitlich.', {'A': 'Ausgangslage.', 'L': 'Linkes Bein gebeugt über den Rücken zur rechten Hand.', 'R': 'Rechtes Bein zur linken Hand.'}, 'Arme am Boden.', BAUCH),
     'm-side-lying-reach': sp('Linke Seitlage, linkes Knie vorn, rechtes Bein hinten, rechter Arm über dem Kopf.', {'A': 'Ausgangslage.', 'B': 'Linke Hand zieht am rechten Handgelenk; gehalten.'}, 'Becken ruhig.', SEITE),
+    'm-pretzel': sp('Auf der rechten Seite liegend.', {'A': 'Seitlage, Beine leicht gebeugt.', 'B': 'Oberes (linkes) Knie vorn auf Hüfthöhe am Boden, von der rechten Hand gehalten; linke Hand fasst hinten den rechten Fuß, Oberkörper nach hinten aufgedreht, gehalten.'}, 'Linkes Knie bleibt am Boden, die linke Schulter sinkt nach hinten.', LIEGT),
     'm-side-lying-groin': sp('Rechte Seitlage, rechtes Knie vorn, Kopf auf der Hand.', {'A': 'Linkes Bein liegt.', 'B': 'Linkes Bein gehoben, Knie zur linken Schulter gezogen; gehalten.'}, 'Rechtes Bein ruhig.', SEITE),
     'm-quad-side-belt': sp('Linke Seitlage, Gurt um den rechten Fuß.', {'A': 'Knie gebeugt.', 'B': 'Fuß zum Gesäß gezogen, Hüfte gestreckt; gehalten.'}, 'Becken ruhig.', SEITE),
     'm-quad-side': sp('Rechte Seitlage, rechtes Knie 90° vorn, linke Hand hält den linken Fuß.', {'A': 'Fuß gefasst.', 'B': 'Linke Hüfte nach vorn, Fuß drückt in die Hand; gehalten.'}, 'Rumpf ruhig.', SEITE),
@@ -845,10 +853,9 @@ SPEC = {
     'm-downward-dog': sp('Vierfüßlerstand, Zehen aufgestellt.', {'A': 'Ausgangslage.', 'B': 'Knie gehoben, Hüfte hoch, Beine gestreckt, Fersen zum Boden, Kopf zwischen den Armen; gehalten.'}, 'Hände am Platz.', 'Hände und Füße am Boden.'),
     'm-pyramid': sp('Hüfte auf einem Gymnastikball, Hände und Füße am Boden.', {'A': 'Ausgangslage.', 'B': 'Hüfte als höchster Punkt; gehalten.'}, 'Ball ruhig.', 'Hände und Füße am Boden, Hüfte auf dem Ball.'),
     'm-inchworm': sp('Stehend, Füße zusammen.', {'S': 'Stand.', 'F': 'Hände vor den Füßen am Boden, Beine gestreckt.', 'P': 'Hände nach vorn gelaufen bis zur Liegestützposition.', 'G': 'Füße in kleinen Schritten zu den Händen gelaufen.', 'H': 'Aufgerichtet.'}, 'Beine gestreckt.', 'Hände und Füße am Boden.'),
-    'm-groiners': sp('Liegestützposition.', {'A': 'Liegestütz.', 'B': 'Füße neben die Hände gesprungen, Kopf oben.'}, 'Hände am Platz.', 'Hände und Füße am Boden.'),
     'm-runners-lunge': sp('Liegestützposition.', {'A': 'Liegestütz.', 'B': 'Linker Fuß zwischen die Hände, Knie 90°; gehalten.'}, 'Hände am Boden.', 'Hände, linker Fuß und rechter Fußballen am Boden.'),
     'm-runners-pump': sp('Tiefer Ausfallschritt, Hände beidseits des vorderen Fußes.', {'A': 'Tief.', 'B': 'Gesäß nach oben geschoben.'}, 'Vordere Ferse am Boden.', 'Hände und Füße am Boden.'),
-    'm-worlds-greatest': sp('Stehend.', {'A': 'Stand.', 'B': 'Ausfallschritt, Oberkörper aufrecht.', 'C': 'Linker Ellbogen neben dem vorderen Fuß, rechte Hand am Boden.', 'D': 'Hände beidseits, vorderes Bein gestreckt.'}, 'Hinterer Fuß.', 'Vorderer Fuß, hinterer Fußballen und Hände am Boden.'),
+    'm-worlds-greatest': sp('Stehend.', {'A': 'Stand.', 'B': 'Langer Ausfallschritt, hinterer Fuß auf den Zehen, Oberkörper aufrecht.', 'C': 'Linker Ellbogen innen neben dem vorderen Fuß, rechte Hand am Boden.', 'R': 'Linken Arm aufgedreht, Hand zur Decke, Blick folgt.', 'D': 'Hände beidseits des vorderen Fußes, vorderes Bein gestreckt.'}, 'Jede Stellung kurz halten, hinterer Fuß bleibt auf den Zehen.', 'Vorderer Fuß, hinterer Fußballen und Hände am Boden.'),
     'm-pigeon': sp('Vorderes linkes Knie vorn außen, Schienbein quer, rechtes Bein hinten gestreckt.', {'A': 'Aufrecht auf den Händen.', 'B': 'Oberkörper auf die Unterarme abgelegt; gehalten.'}, 'Becken gerade.', 'Beine und Unterarme am Boden.'),
     'm-couch': sp('Rücken zur Bank, rechter Fußrücken auf der Bank, linker Fuß vorn.', {'A': 'Rechtes Knie am Boden, leicht vorgeneigt.', 'B': 'Oberkörper aufgerichtet, Gesäß angespannt; gehalten.'}, 'Knie am Boden.', 'Rechtes Knie und linker Fuß am Boden.'),
     'm-kneel-hip-flexor': sp('Halbkniestand, linker Fuß vorn, Hände in den Hüften.', {'A': 'Aufrecht.', 'B': 'Hüfte nach vorn geschoben; gehalten.'}, 'Oberkörper aufrecht.', 'Rechtes Knie und linker Fuß am Boden.'),

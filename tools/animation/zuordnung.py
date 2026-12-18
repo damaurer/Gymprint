@@ -1523,6 +1523,44 @@ TEXTABGLEICH = {
 }
 FEST.update({slug: (m, None) for slug, m in TEXTABGLEICH.items()})
 
+# Neu gebaute Bewegungen nach dem Textabgleich (neu-erzeugen.json, 18.12.2026): die Übung bekommt eine passende vorhandene
+# oder eine eigene neue Bewegung.
+NEUBAU = {
+    'ex-assisted-chin-ups': 'm-pullup-machine',
+    'ex-ball-crunches': 'm-ball-pull-in',
+    'ex-bent-over-dumbbell-rows': 'm-row-db',
+    'ex-bent-over-lateral-raises': 'm-rear-raise-seat75',
+    'ex-bretzel-stretch': 'm-pretzel',
+    'ex-cable-woodchoppers': 'm-trunk-rotation-cable',
+    'ex-calf-raises-leg': 'm-calf-step-one-hold',
+    'ex-drop-curl': 'm-curl-drop',
+    'ex-facepull-2': 'm-face-pull-cable',
+    'ex-front-wood-chop': 'm-reach-knee-raise',
+    'ex-high-row': 'm-pulldown-half-kneel-one',
+    'ex-incline-overhead-press-dumbbell': 'm-incline-db-45',
+    'ex-inverted-lat-pull-down': 'm-pulldown-underhand',
+    'ex-jerk': 'm-split-jerk',
+    'ex-leg-raises-lying': 'm-leg-raise-bench',
+    'ex-lunge': 'm-lunge-bar',
+    'ex-modified-pulldown': 'm-pulldown-incline-chest',
+    'ex-overhand-cable-curl': 'm-curl-high-cable',
+    'ex-preacher-curl-externally-rotated': 'm-curl-preacher-one-out',
+    'ex-preacher-curl-internally-rotated': 'm-curl-preacher-one-in',
+    'ex-reverse-fly-standing': 'm-cable-tywl',
+    'ex-roman-chair': 'm-roman-chair-situp',
+    'ex-abdominal-stabilization': 'm-roller-brace',
+    'ex-seated-hip-abduction': 'm-abductor-machine',
+    'ex-seated-w-curl': 'm-curl-incline-w',
+    'ex-single-arm-row': 'm-pulldown-floor-one',
+    'ex-sitting-calf-raises': 'm-calf-seated-machine',
+    'ex-squats-on-multipress': 'm-squat-smith-narrow',
+    'ex-trunk-rotation-with-cable': 'm-trunk-rotation-seated',
+    'ex-trx-roll-out': 'm-trx-fly-out',
+    'ex-w-raise': 'm-leg-w',
+    'ex-wall-squat': 'm-wall-sit',
+}
+FEST.update({slug: (m, None) for slug, m in NEUBAU.items()})
+
 # Kernübungen mit eigenem Clip aus PR #315, die zum Ausführungstext passen (geprüft am 13.12.2026); sie behalten ihn,
 # bis ihre Charge eine Bewegung nach Spezifikation bringt. Nicht mehr dabei: ex-db-calfraise (ohne Stufe), ex-row
 # (Rumpf zu steil), ex-crunch, ex-lunge, ex-pushup (sanken in den Boden), ex-curl (Charge Arme), ex-bench (Charge Drücken),

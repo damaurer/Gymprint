@@ -694,10 +694,6 @@ def sl_mv(mid, poses, start, txt, ruhig, seq=None, hold='none', props=None, bode
 
 SL_LEGS = L('LR', 8, 0, 0)
 SL_BENT = L('LR', 25, -15, 0)
-sl_mv('m-side-crunch', {'A': S(SL_LEGS, BOT_ARM, TOP_HIP), 'B': S(T(0, 26, spine=[0, 20, 0], chest=[0, 32, 0]), SL_LEGS, BOT_ARM, TOP_HIP)},
-      'Seitlage links auf der Matte, Beine gestreckt übereinander, unterer Arm gestreckt über dem Kopf am Boden, Kurzhantel in der oberen rechten Hand am Oberschenkel.',
-      {'A': 'Oberkörper liegt seitlich am Boden.', 'B': 'Oberkörper seitlich zur Hüfte hin angehoben, die Hantel gleitet am Bein entlang.'},
-      'Becken und Beine bleiben liegen; kontrolliert ablegen, danach Seite wechseln.', hold='R')
 _jk_legs = merge(L('L', [0, 24], [0, 24], 0), L('R', [0, -24], [0, -24], 0))
 sl_mv('m-side-jackknife', {'A': S(SL_LEGS, BOT_ARM, NECK_R), 'B': S(T(0, 24, spine=[0, 18, 0], chest=[0, 30, 0]), _jk_legs, BOT_ARM, NECK_R)},
       'Seitlage links, Beine gestreckt übereinander, unterer Arm über dem Kopf am Boden, obere Hand hinter dem Kopf.',
@@ -985,20 +981,11 @@ mv('m-bb-side-bend', {'A': st(0, _neck), 'L': st(0, _neck, side_=22), 'R': st(0,
                   {'A': 'Aufrecht.', 'L': 'Oberkörper nur in der Taille nach links gebeugt.', 'R': 'Nach rechts gebeugt.'}, SB_RUHIG, STEH))
 SBM_P = [B.box([0.28, 0.0, 0.5], [0.06, 0.18, 0.5], DARK), B.box([0.24, 0.0, 1.02], [0.05, 0.12, 0.1], MID)]
 _sbm = lambda: Z.armsf((0.06, 0.32, 0.12), (0, 0, -1), sides='L', hand=(0, 1, 0), rest=Z.hip_rest('R'))
-mv('m-side-bend-machine', {'A': st(0, _sbm()), 'B': st(0, _sbm(), side_=-22)}, ROOT0, ST_CAM, ground='clamp', seq=UP, props=SBM_P,
-   spec=('An der Seitbeugemaschine stehen, Polster an der linken Körperseite, linke Hand am Griff.',
-         {'A': 'Aufrecht am Polster.', 'B': 'Oberkörper gegen den Widerstand seitlich nach rechts gebeugt.'},
-         SB_RUHIG + ' Kontrolliert aufrichten; danach Seite wechseln.', STEH))
 _tt = Z.armsf((0.2, -0.02, 0.18), (0, -0.3, -1), hand=(-0.3, 0, -1))
 mv('m-torso-twist', {'A': st(0, _tt), 'L': st(0, _tt, twist=42), 'R': st(0, _tt, twist=-42)}, ROOT0, ST_CAM, ground='clamp', seq=ALT,
    spec=('Aufrecht stehen, Füße schulterbreit, Arme vor der Brust angewinkelt.', {'A': 'Gerade nach vorn.', 'L': 'Oberkörper nach links gedreht.', 'R': 'Nach rechts gedreht.'},
          'Becken bleibt nach vorn, nur der Oberkörper dreht.', STEH))
 _hd = lambda p, an, near=None: B.arms_c(p, an, B.HEAD[0], B.HEAD[1], near=near)
-mv('m-standing-side-crunch', {'A': st(0, _hd), 'L': st(0, _hd, side_=20, l=(0.36, 0.0, 0.42), pole=(1, -0.3, 0.3)),
-                              'R': st(0, _hd, side_=-20, r=(-0.36, 0.0, 0.42), poler=(-1, -0.3, 0.3))}, ROOT0, ST_CAM, ground='clamp', seq=ALT,
-   spec=('Aufrecht stehen, Hände hinter dem Kopf, Ellbogen seitlich.',
-         {'A': 'Aufrecht.', 'L': 'Linkes Knie seitlich gehoben, der linke Ellbogen senkt sich seitlich zum Knie.', 'R': 'Rechts: Knie hoch, Ellbogen zum Knie.'},
-         'Kontrolliert zurück in den Stand, Seiten im Wechsel.', 'Das Standbein steht flach am Boden; nichts sinkt ein.'))
 _dl = lambda: rest('R')
 mv('m-dynamic-side-hold', {'A': hang_arm(st(0, _dl()), 'L'), 'L': hang_arm(st(0, _dl(), r=(-0.14, -0.2, 0.45), poler=(0, -1, 0.2)), 'L'),
                            'R': hang_arm(st(0, _dl(), l=(0.14, -0.2, 0.45), pole=(0, -1, 0.2)), 'L')}, ROOT0, ST_CAM, hold='L', ground='clamp',
@@ -1399,3 +1386,111 @@ mv('m-standing-leg-curl', {'A': st(6, _ch), 'B': _lc}, ROOT0, ST_CAM, ground='cl
 for _k in ('m-oblique-crunch', 'm-situp-cross', 'm-spider-knee'):
     M.pop(_k)
     SPEC.pop(_k, None)
+
+
+# ---------- Nach dem Abgleich der Texte mit Internetquellen (17.12.2026) ----------
+_head_r = lambda p, an, near=None: B.arms_c(p, an, B.HEAD[0], B.HEAD[1], sides='R', near=near)
+mv('m-side-crunch', {'A': st_hang(0, rest_=_head_r), 'B': st_hang(24, rest_=_head_r)}, ROOT0, ST_CAM, hold='L', ground='clamp', seq=UP,
+   spec=('Aufrecht stehen, Füße hüftbreit, Kurzhantel in der linken Hand neben dem Oberschenkel, rechte Hand hinter dem Kopf, Ellbogen seitlich.',
+         {'A': 'Aufrecht.', 'B': 'Oberkörper zur Hantel (links) seitlich gebeugt, die Hantel sinkt am Bein entlang; danach mit den schrägen Bauchmuskeln der rechten Seite wieder aufgerichtet.'},
+         SB_RUHIG + ' Danach Seite wechseln.', STEH))
+mv('m-standing-side-crunch', {'A': st_hang(0, rest_=_head_r), 'B': st_hang(-24, rest_=_head_r)}, ROOT0, ST_CAM, ground='clamp', seq=UP,
+   spec=('Aufrecht stehen, Füße hüftbreit, rechte Hand hinter dem Kopf, Ellbogen seitlich, linker Arm hängt seitlich (auf Wunsch mit Kurzhantel).',
+         {'A': 'Aufrecht.', 'B': 'Oberkörper nach rechts seitlich gebeugt, der rechte Ellbogen kommt zur Hüfte; mit den seitlichen Bauchmuskeln wieder aufgerichtet.'},
+         SB_RUHIG + ' Danach Seite wechseln.', STEH))
+
+# Seitbeugen am Hyperextensionsgerät: in Seitlage links, Hüfte auf dem Polster, Füße eingehakt, Hände am Kopf
+RC_SIDE_PROPS = [B.box([0, 0.02, 0.8], [0.17, 0.17, 0.05], MID), B.box([0, 0.02, 0.38], [0.06, 0.06, 0.38], DARK),
+                 B.box([0.06, -0.86, 0.86], [0.17, 0.05, 0.05], DARK), B.box([0.06, -0.86, 0.6], [0.17, 0.05, 0.05], DARK),
+                 B.box([0.06, -0.86, 0.36], [0.04, 0.04, 0.36], DARK)]
+RC_SIDE_AN = ['root', [0, 0.12, 1.0]]
+mv('m-side-bend-machine', {'A': _MO.S(T(0, -34, spine=[0, -24, 0], chest=[0, -40, 0]), L('LR', 0, 0, 0), NECK_HANDS),
+                           'B': _MO.S(T(0, 12, spine=[0, 8, 0], chest=[0, 14, 0]), L('LR', 0, 0, 0), NECK_HANDS)},
+   RC_SIDE_AN, {'cam': [2.8, -1.9, 1.6], 'target': [0, -0.1, 0.8], 'lens': 38}, ground='none', props=RC_SIDE_PROPS,
+   seq=[['A', 'B', 22], ['B', 'B', 4], ['B', 'A', 24], ['A', 'A', 4]],
+   spec=('Seitlich auf dem Hyperextensionsgerät (Römischer Stuhl) liegen, linke Seite unten: Hüfte auf dem Polster, Füße zwischen den Fußpolstern eingehakt, Hände am Kopf. Der Oberkörper ragt frei über das Polster.',
+         {'A': 'Oberkörper seitlich zum Boden abgesenkt, bis er etwas unter der Waagrechten ist.', 'B': 'Mit den seitlichen Bauchmuskeln wieder hochgezogen, etwas über die Waagrechte.'},
+         'Beine und Becken bleiben fest auf dem Polster, keine Drehung; nach dem Satz Seite wechseln.',
+         'Hüfte liegt auf dem Polster, Füße sind eingehakt; der Boden wird nicht berührt.'))
+
+
+# Rumpfdrehen sitzend am Kabelzug
+def seat_rot(tw):
+    p, an = B.body((0.0, 0.0, 0.56), 0, head=-4, twist=tw)
+    p = B.feet(p, an, l=(0.2, -0.45), pole=(0.3, -1, 0.2))
+    p = HANDS_MID(0.54, -0.06)(p, an)
+    return dict(p, **B._shift(an))
+
+
+mv('m-trunk-rotation-seated', {'A': seat_rot(30), 'B': seat_rot(-40)}, ROOT0, ST_CAM, ground='clamp', props=SB_SEAT, seq=UP,
+   extra=cable([0.8, -0.05, 0.98], 'hands'),
+   spec=('Seitlich zum Kabelzug auf einer Bank sitzen (Rolle links auf Brusthöhe), Füße flach am Boden, Griff mit beiden Händen und gestreckten Armen vor der Brust.',
+         {'A': 'Rumpf zum Kabelzug gedreht.', 'B': 'Rumpf vom Kabelzug weg nach rechts gedreht, die Arme bleiben vor der Brust.'},
+         'Becken bleibt ruhig auf der Bank; kontrolliert zurück; danach Seite wechseln.', 'Gesäß auf der Bank, Füße flach am Boden.'))
+
+# Schlingentrainer: mit dem Rücken zum Ankerpunkt nach vorn lehnen und die gestreckten Arme seitlich öffnen
+TRX_BACK = [{'t': 'line', 'from': [0.05, 0.7, 2.5], 'to': 'handL', 'r': 0.012}, {'t': 'line', 'from': [-0.05, 0.7, 2.5], 'to': 'handR', 'r': 0.012}]
+WIDE_ARMS = ((0.2, 0.05, 0.6), (0, 0.6, 1))
+mv('m-trx-fly-out', {'A': lean_stand(15, FWD_ARMS), 'B': lean_stand(34, WIDE_ARMS)}, ROOT0,
+   {'cam': [2.8, -1.5, 1.4], 'target': [0, -0.3, 0.9], 'lens': 38}, hold='none', props=TRX_BACK, ground='floor', seq=SLOW,
+   spec=('Mit dem Rücken zum Ankerpunkt stehen, Füße hüftbreit, Griffe des Schlingentrainers mit gestreckten Armen vor dem Körper, Körper leicht nach vorn geneigt.',
+         {'A': 'Arme gestreckt auf Brusthöhe nach vorn, Körper leicht geneigt.', 'B': 'Körper als gerade Linie weiter nach vorn gelehnt, die gestreckten Arme auf Schulterhöhe seitlich geöffnet (nicht über 90 Grad hinaus).'},
+         'Füße bleiben am Platz, Körper bleibt gerade; mit dem Bauch zurück in den Start ziehen.', 'Füße fest am Boden.'))
+
+
+# Bauchspannung in Rückenlage längs auf der Faszienrolle
+def on_roller(trunk, hip_z=0.27):
+    p = sup(trunk, L('LR', 0, 0, 0), A('LR', [0, -40]))
+    r = _fk(p, ROOT0)
+    h = _mid(r['thighL'][0], r['thighR'][0])
+    p['dz'] = p.get('dz', 0) + hip_z - h[2]
+    p['dy'] = p.get('dy', 0) - h[1]
+    for k, sx in (('L', 1), ('R', -1)):
+        p.update(B.stand_on(p, ROOT0, k, [sx * 0.14, -0.5, 0.075], (sx * 0.15, 0, 1), foot=[sx * 0.1, -1, -0.09]))
+    return p
+
+
+mv('m-roller-brace', {'A': on_roller(FLAT), 'B': on_roller(T(0, spine=-3, head=-6))}, ROOT0, SUP_CAM, ground='none',
+   props=[{'t': 'roller', 'loc': [0, 0.42, 0.075], 'r': 0.075, 'len': 0.95, 'axis': 'y'}], seq=HOLD,
+   spec=('Rückenlage längs auf einer Faszienrolle, Kopf und Becken liegen auf der Rolle, Knie gebeugt, Füße flach am Boden, Hände seitlich am Boden.',
+         {'A': 'Entspannt auf der Rolle liegend.', 'B': 'Ganze Bauchwand fest angespannt, ruhig weiteratmen, Gleichgewicht auf der Rolle halten; einige Sekunden gehalten, dann lösen.'},
+         'Unterer Rücken bleibt neutral, Becken und Brustkorb bewegen sich nicht.', 'Rücken, Becken und Kopf liegen auf der Rolle, Füße flach am Boden.'))
+
+
+# Sit-up auf dem Römischen Stuhl: Oberschenkel liegen auf, Füße eingehakt, bis zur Waagrechten zurücklehnen
+def roman(lean, back=None, head=None):
+    p, an = B.body((0.0, 0.0, 0.78), lean, back=back, head=(lean - 6 if head is None else head))
+    for k, sx in (('L', 1), ('R', -1)):
+        p.update(B.stand_on(p, an, k, [sx * 0.12, -0.76, 0.5], (sx * 0.1, 0, 1), foot=[sx * 0.05, -0.4, -1]))
+    p = armsf((0.14, -0.1, -0.06), (0, -1, 0.4), hand=(0, 0, -1))(p, an)
+    return dict(p, **B._shift(an))
+
+
+ROMAN = [B.box([0, -0.25, 0.71], [0.17, 0.3, 0.05], MID), B.box([0, -0.25, 0.33], [0.06, 0.06, 0.33], DARK),
+         B.box([0, -0.82, 0.45], [0.17, 0.05, 0.05], DARK), B.box([0, -0.82, 0.25], [0.04, 0.04, 0.2], DARK)]
+mv('m-roman-chair-situp', {'A': roman(-80, head=-70), 'B': roman(-25, back=10, head=20)}, ROOT0,
+   {'cam': [2.8, -1.9, 1.5], 'target': [0, 0.0, 0.85], 'lens': 40}, ground='none', props=ROMAN, seq=SLOW,
+   spec=('Auf dem Römischen Stuhl sitzen, Oberschenkel liegen auf dem Polster, Füße unter den Fußpolstern eingehakt, Hände vor der Brust gekreuzt.',
+         {'A': 'Zurückgelehnt, bis der Oberkörper etwa waagrecht ist.', 'B': 'Oberkörper eingerollt, Rippen Richtung Becken gezogen.'},
+         'Beine bleiben eingehakt, kein Schwung; langsam zurücklehnen.', 'Gesäß und Oberschenkel auf dem Polster, Füße eingehakt; der Boden wird nicht berührt.'))
+
+
+# W mit den Beinen: Rückenlage, Beine senkrecht; Füße zeichnen ein W (seitlich etwas tiefer, Mitte tiefer, andere Seite)
+WV = sup(FLAT, LEGS_VERT, LR_ARMS)
+WL = sup(FLAT, L('LR', [72, 16], [72, 16], 60), LR_ARMS)
+WM = sup(FLAT, L('LR', 58, 58, 45), LR_ARMS)
+WR = sup(FLAT, L('LR', [72, -16], [72, -16], 60), LR_ARMS)
+sup_mv('m-leg-w', {'A': WV, 'L': WL, 'M': WM, 'R': WR},
+       'Rückenlage, Beine gestreckt senkrecht zur Decke, Arme neben dem Körper.',
+       {'A': 'Beine senkrecht.', 'L': 'Gestreckte Beine etwas zur linken Seite abgesenkt.', 'M': 'Durch die Mitte tiefer geführt.',
+        'R': 'Zur rechten Seite wieder hoch; danach dieselbe Linie rückwärts (die Füße zeichnen ein W).'},
+       'Unterer Rücken bleibt am Boden, Beine bleiben gestreckt und geschlossen.',
+       seq=[['A', 'L', 14], ['L', 'M', 14], ['M', 'R', 14], ['R', 'A', 14], ['A', 'R', 14], ['R', 'M', 14], ['M', 'L', 14], ['L', 'A', 14]])
+
+
+# Beinheben auf der Flachbank: Hände halten die Bank hinter dem Kopf, gestreckte Beine bis etwa 45 Grad
+dec_mv('m-leg-raise-bench', {'A': sup(FLAT, LEGS_HOVER, armsf=GRIP_TOP), 'B': sup(FLAT, L('LR', 45, 45, 30), armsf=GRIP_TOP)},
+       'Rückenlage auf einer Flachbank, Hände halten die Bank hinter dem Kopf, Beine gestreckt und geschlossen.',
+       {'A': 'Beine gestreckt knapp über Bankhöhe, nicht abgelegt.', 'B': 'Geschlossene, gestreckte Beine bis etwa 45 Grad gehoben, eine Sekunde gehalten.'},
+       'Unterer Rücken bleibt auf der Bank; kontrolliert senken, ohne die Beine abzulegen.', deg=0, foot_pad=False,
+       seq=[['A', 'B', 18], ['B', 'B', 24], ['B', 'A', 26], ['A', 'A', 4]], boden='Rücken liegt auf der Bank, die Beine schweben.')

@@ -688,16 +688,16 @@ mv('m-shotgun-row', {'A': sga, 'B': sgb}, ROOT0, S_CAM, extra={'equip': {'cable'
    spec=('Einzelgriff am unteren Kabelzug in der linken Hand; einige Schritte zurück in weiter Schrittstellung (rechter Fuß vorn), Arm gestreckt, Schulter nach vorn.',
          {'A': 'Linker Arm gestreckt nach vorn unten, Schulter vorgeschoben.', 'B': 'Schulter zurückgezogen, Ellbogen gebeugt, Griff zur Hüfte; Handfläche dabei nach oben gedreht; kurz halten.'},
          'Oberkörper bleibt ruhig; danach Seite wechseln.', STEH))
-# Einarmig seitlich auf Schulterhöhe ziehen (Kabelzug rechts, linker Arm zieht quer vor dem Körper nach links hinten)
-LRP = [-0.85, -0.1, 1.35]
-LR_PROPS = [box([-0.97, -0.1, 1.15], [0.07, 0.16, 1.15], DARK), {'t': 'line', 'from': LRP, 'to': 'handL'}, {'t': 'handle', 'hand': 'L'}]
-lra = stand(2, armsf((0.42, -0.05, -0.25), (0, 1, 0.3), sides='L', hand=(0, 0, -1), rest=hip_rest('R')))
-lrb = stand(2, armsf((0.02, -0.05, 0.42), (-0.3, 0.1, 1), sides='L', hand=(0.3, 0, -1), rest=hip_rest('R')))
-mv('m-lateral-row-cable-one', {'A': lra, 'B': lrb}, ROOT0, {'cam': [2.6, -2.8, 1.6], 'target': [0, -0.1, 1.15], 'lens': 40},
+# Einarmig seitlich auf Hüfthöhe ziehen (Kabelzug rechts, linker Arm zieht quer vor dem Bauch nach links außen)
+LRP = [-0.85, -0.12, 1.0]
+LR_PROPS = [box([-0.97, -0.12, 1.15], [0.07, 0.16, 1.15], DARK), {'t': 'line', 'from': LRP, 'to': 'handL'}, {'t': 'handle', 'hand': 'L'}]
+lra = stand(2, armsf((0.36, -0.36, -0.22), (0.2, 0.3, 1), sides='L', hand=(0, 0, -1), rest=hip_rest('R')))
+lrb = stand(2, armsf((0.04, -0.32, 0.5), (-0.6, 0.2, 1), sides='L', hand=(0.2, 0, -1), rest=hip_rest('R')))
+mv('m-lateral-row-cable-one', {'A': lra, 'B': lrb}, ROOT0, {'cam': [2.6, -2.8, 1.6], 'target': [0, -0.1, 1.05], 'lens': 40},
    extra={'equip': {'cable': LR_PROPS}}, seq=SLOW,
-   spec=('Seitlich zum Kabelzug stehen (Turm rechts), Griff auf Schulterhöhe; der äußere, linke Arm gestreckt quer vor dem Körper.',
-         {'A': 'Linker Arm gestreckt quer vor der Brust zum Turm.', 'B': 'Griff waagrecht seitlich nach hinten gezogen, Ellbogen auf Schulterhöhe nach außen, Hand neben der Schulter.'},
-         'Oberkörper dreht nicht mit; danach Seite wechseln.', STEH))
+   spec=('Seitlich zum Kabelzug stehen (Turm rechts), Griff auf Hüfthöhe in der äußeren, linken Hand; der Arm reicht quer vor dem Bauch zum Turm.',
+         {'A': 'Linker Arm quer vor dem Bauch zum Turm.', 'B': 'Griff quer über den Körper nach links außen gezogen, der Ellbogen führt, bis der Arm seitlich neben dem Körper ist.'},
+         'Oberkörper bleibt aufrecht und dreht nicht mit; langsam zurück; danach Seite wechseln.', STEH))
 M['m-upright-row-cable'] = merge(_SCH_UR := __import__('schulter').M['m-upright-row'], {'pull': [0, -0.55, 0.12]})
 sp('m-upright-row-cable', 'Gerade Stange am unteren Kabelzug im Obergriff etwas enger als schulterbreit, Stange liegt auf den Oberschenkeln, Ellbogen leicht gebeugt, Rücken gerade.',
    {'A': 'Arme fast gestreckt, Stange an den Oberschenkeln.', 'B': 'Stange dicht am Körper bis fast ans Kinn gezogen, Ellbogen höher als die Unterarme; 1 s halten.'},
@@ -1273,48 +1273,47 @@ PF_LIFT = tilt(merge(torso(0, head=-12, chest=-14), leg(-9, -9, 70)), gx=90)
 FLV = {'cam': [2.8, -1.9, 1.3], 'target': [0, 0.2, 0.3], 'lens': 42}
 T_DOWN = (0.10, 0.0, 0.72)
 T_UP = (-0.06, 0.03, 0.72)
-mv('m-skydiver-t', {'A': _S.arms(PF, PF_AN, T_DOWN, (0.2, 0.5, 1), hand=(0, 0, 1)), 'B': _S.arms(PF_LIFT, PF_AN, T_UP, (0.2, 0.5, 1), hand=(0, 0, 1))},
-   PF_AN, FLV, ground='floor', seq=[['A', 'B', 18], ['B', 'B', 36], ['B', 'A', 18], ['A', 'A', 6]],
+PF_OPEN = tilt(merge(torso(0, head=-12, chest=-14), leg(-9, -9, 70, spread=-16)), gx=90)
+mv('m-skydiver-t', {'A': _S.arms(PF, PF_AN, T_DOWN, (0.2, 0.5, 1), hand=(0, 0, 1)), 'B': _S.arms(PF_LIFT, PF_AN, T_UP, (0.2, 0.5, 1), hand=(0, 0, 1)),
+                    'O': _S.arms(PF_OPEN, PF_AN, T_UP, (0.2, 0.5, 1), hand=(0, 0, 1))},
+   PF_AN, FLV, ground='floor', seq=[['A', 'B', 16], ['B', 'O', 9], ['O', 'B', 9], ['B', 'O', 9], ['O', 'B', 9], ['B', 'O', 9], ['O', 'B', 9], ['B', 'A', 18], ['A', 'A', 4]],
    spec=('Bauchlage, Arme seitlich in T-Haltung, Daumen nach oben.',
-         {'A': 'Flach am Boden, Arme seitlich.', 'B': 'Brust, Arme und Beine gleichzeitig wenige Zentimeter gehoben, Schulterblätter zusammen, Blick zum Boden; gehalten.'},
-         'Langsam ablegen.', 'Bauch und Becken bleiben am Boden.'))
+         {'A': 'Flach am Boden, Arme seitlich.', 'B': 'Brust, Arme und Beine gleichzeitig wenige Zentimeter gehoben, Schulterblätter zusammen, Blick zum Boden.',
+          'O': 'In der gehaltenen Stellung die Beine geöffnet; danach wieder geschlossen, mehrmals im Wechsel.'},
+         'Brust und Arme bleiben während des Öffnens und Schließens oben; danach langsam ablegen.', 'Bauch und Becken bleiben am Boden.'))
 TW_A = (0.12, 0.55, 0.26)
-TW_B = (-0.12, 0.18, 0.3)
+TW_B = (-0.06, -0.16, 0.3)
 TOWEL2 = [{'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.02, 'band': True}]
-mv('m-towel-superman', {'A': _S.arms(PF_LIFT, PF_AN, TW_A, (0.2, 0.2, 1), hand=(0, 1, 0)), 'B': _S.arms(PF_LIFT, PF_AN, TW_B, (-0.6, -0.4, 1), hand=(0, 1, 0))},
+mv('m-towel-superman', {'A': _S.arms(PF_LIFT, PF_AN, TW_A, (0.2, 0.2, 1), hand=(0, 1, 0)), 'B': _S.arms(PF_LIFT, PF_AN, TW_B, (-0.3, -1, 0.6), hand=(0, 1, 0))},
    PF_AN, FLV, ground='floor', props=TOWEL2, seq=SLOW,
-   spec=('Bauchlage, ein Handtuch mit beiden Händen gespannt, Arme gestreckt über dem Kopf; Brust und Arme leicht angehoben.',
-         {'A': 'Arme gestreckt nach vorn, Handtuch gespannt.', 'B': 'Handtuch hinter den Kopf zum Nacken gezogen, dabei auseinandergezogen, Ellbogen seitlich.'},
-         'Brust bleibt leicht angehoben; wieder nach vorn strecken.', 'Becken und Beine liegen am Boden.'))
-SK_BASE = _S.arms(PF, PF_AN, (0.1, 0.0, 0.72), (0.2, 0.5, 1), hand=(0, 0, 1))
-SK_R = merge(SK_BASE, tilt(merge(torso(0, head=-12), leg(0, 0, 70, sides='L'), {'thighR': [-35, 35, 0], 'shinR': [-130, 50, 0], 'footR': [-100, 30, 0]}), gx=90))
-SK_L = merge(SK_BASE, tilt(merge(torso(0, head=-12), leg(0, 0, 70, sides='R'), {'thighL': [-35, -35, 0], 'shinL': [-130, -50, 0], 'footL': [-100, -30, 0]}), gx=90))
-SK_R = {k: v for k, v in SK_R.items()}
-SK_L = {k: v for k, v in SK_L.items()}
-for P_ in (SK_R, SK_L):
-    for k in ('upperarmL', 'forearmL', 'handL', 'upperarmR', 'forearmR', 'handR', 'clavL', 'clavR'):
-        if k in SK_BASE:
-            P_[k] = SK_BASE[k]
-mv('m-scorpion-kick', {'A': SK_BASE, 'R': SK_R, 'L': SK_L}, PF_AN, {'cam': [-2.6, 2.2, 1.6], 'target': [0, 0.3, 0.2], 'lens': 40}, ground='floor',
-   seq=[['A', 'R', 20], ['R', 'R', 6], ['R', 'A', 18], ['A', 'L', 20], ['L', 'L', 6], ['L', 'A', 18]],
-   spec=('Bauchlage, Arme seitlich gestreckt, Handflächen am Boden.',
-         {'A': 'Flach liegend.', 'R': 'Rechtes Knie gebeugt, Ferse über den Rücken zur linken Hand geführt; Schultern bleiben am Boden.',
-          'L': 'Linkes Bein zur rechten Hand.'}, 'Schultern und Arme bleiben am Boden.', 'Brust und Arme liegen am Boden; nichts sinkt ein.'))
+   spec=('Bauchlage, ein Handtuch mit beiden Händen gespannt, Arme gestreckt über dem Kopf; Brust und Arme leicht vom Boden gehoben.',
+         {'A': 'Arme gestreckt nach vorn, Handtuch gespannt.', 'B': 'Ellbogen gebeugt und nach hinten zum Körper gezogen, das gespannte Handtuch kommt Richtung Bauch.'},
+         'Brust bleibt leicht angehoben, das Handtuch bleibt gespannt; wieder nach vorn strecken.', 'Becken und Beine liegen am Boden.'))
 
-# Open Book in linker Seitlage (oben liegt die rechte Seite)
-OS, OL, OA = _MO.S, _MO.L, _MO.A
-OB_AN = ['root', [0, 0.1, 0.2]]
-_ob0 = OS(OL('LR', 90, 0, 0), OA('LR', [90, 0], [90, 0]), NT(0, head=8))
-_obv = OS(OL('LR', 90, 0, 0), OA('L', [90, 0], [90, 0]), NT(0, twist=20, head=[8, 0, 30]), side('clav', [0, 0, 20]))
-_obv = B.hands_w(_obv, OB_AN, [0, 0, 0], (0, 0, 0), tr=[0.05, 0.47, 0.98], poler=(0, -0.3, 1), sides='R', handr=[0, 0, 1])
-_obb = OS(OL('LR', 90, 0, 0), OA('L', [90, 0], [90, 0]), NT(0, twist=55, head=[8, 0, 70]), side('clav', [0, 0, 55]))
-_obb = B.hands_w(_obb, OB_AN, [0, 0, 0], (0, 0, 0), tr=[-0.62, 0.47, 0.1], poler=(0, -0.3, 1), sides='R', handr=[-1, 0, 0], near=_obv)
-M['m-open-book'] = _MO.side_lying(poses={'A': _ob0, 'V': _obv, 'B': _obb}, cam=[2.0, -2.2, 2.2], target=[0, 0.2, 0.3],
-                                  seq=[['A', 'B', 30, ['V']], ['B', 'B', 24], ['B', 'A', 30, ['V']], ['A', 'A', 6]])
-sp('m-open-book', 'Linke Seitlage, Knie 90 Grad gebeugt übereinander, Arme gestreckt vor der Brust aufeinander.',
-   {'A': 'Arme liegen aufeinander vor der Brust.', 'V': 'Oberer Arm im Bogen nach oben geöffnet, Blick folgt.',
-    'B': 'Oberer Arm nach hinten geöffnet, möglichst auf der anderen Seite am Boden, Brustkorb aufgedreht; gehalten.'},
-   'Knie bleiben aufeinander und am Boden.', 'Die untere Körperseite und die Knie liegen am Boden; nichts sinkt ein.')
+# Open Book im halben Kniestand seitlich zur Wand: rechtes (inneres) Knie am Boden, linker Fuß vorn, Arme nach vorn;
+# der äußere linke Arm öffnet im Bogen nach hinten, der Oberkörper dreht mit
+OB_WALL = [box([-0.55, -0.1, 0.9], [0.03, 0.7, 0.9], '#1E2433')]
+
+
+def ob(tw, left, head=None):
+    p, an = B.body((0.0, 0.02, 0.56), 0, head=-6 if head is None else head, twist=tw)
+    p = B.feet(p, an, l=(0.14, -0.5, 0.062), r=(-0.12, 0.42, 0.11), pole=(0.1, -1, 0.1), poler=(0, -0.3, -1),
+               foot=[0.1, -1, -0.09], footr=[0, 1, -0.55])
+    p = B.hands_w(p, an, [0, 0, 0], (0, 0, 0), tr=[-0.12, -0.6, 1.32], poler=(-0.3, 0, -1), sides='R', handr=[0, -1, 0])
+    p = left(p, an)
+    return dict(p, **B._shift(an))
+
+
+_ob_fwd = lambda p, an: B.hands_w(p, an, [0.12, -0.6, 1.32], (0.3, 0, -1), sides='L', hand=[0, -1, 0])
+_ob_up = lambda p, an: B.hands_w(p, an, [0.3, -0.25, 1.95], (0.3, 0, -1), sides='L', hand=[0, 0, 1])
+_ob_back = lambda p, an: B.hands_w(p, an, [0.45, 0.55, 1.35], (0, 0.3, -1), sides='L', hand=[0, 1, 0])
+OB_CAM = {'cam': [2.6, -2.6, 1.6], 'target': [0, -0.05, 0.85], 'lens': 40}
+mv('m-open-book', {'A': ob(0, _ob_fwd), 'V': ob(30, _ob_up, head=-10), 'B': ob(55, _ob_back, head=-12)}, ROOT0, OB_CAM, ground='floor',
+   props=OB_WALL, seq=[['A', 'B', 30, ['V']], ['B', 'B', 20], ['B', 'A', 30, ['V']], ['A', 'A', 6]],
+   spec=('Halber Kniestand seitlich zur Wand (Wand rechts): das innere, rechte Knie am Boden, das äußere, linke Bein vorn aufgestellt; beide Arme gestreckt nach vorn auf Schulterhöhe.',
+         {'A': 'Beide Arme nach vorn.', 'V': 'Äußerer, linker Arm im weiten Bogen nach oben geöffnet, Blick folgt der Hand.',
+          'B': 'Linker Arm weit nach hinten geöffnet, der obere Rücken dreht mit; danach wieder schließen.'},
+         'Becken und Beine bleiben ruhig, der rechte Arm bleibt vorn; danach Seite wechseln.', 'Rechtes Knie und linker Fuß am Boden; nichts sinkt ein.'))
 
 # ---------- Rotationsmaschine (Bauch-Twist) ----------
 RT_CAM = {'cam': [2.4, -2.6, 1.9], 'target': [0, -0.05, 0.85], 'lens': 40}
@@ -1377,3 +1376,40 @@ mv('m-cable-pullover-incline', {'A': _cia, 'V': _civ, 'B': _cib}, _S.SEAT_AN, {'
          {'A': 'Stange knapp über den Oberschenkeln, Arme gestreckt.', 'V': 'Arme im Halbkreis nach vorn oben geführt.',
           'B': 'Stange senkrecht über dem Kopf, Arme gestreckt.'},
          'Arme bleiben gestreckt, Rücken bleibt am Polster; mit dem Latissimus kontrolliert zurück zu den Oberschenkeln ziehen.', SITZ))
+
+
+# ---------- Nach dem Abgleich der Texte mit Internetquellen (17.12.2026) ----------
+# Einarmig am oberen Kabelzug, am Boden sitzend (Beine gestreckt), Griff zur Seite der Brust ziehen
+FLOOR_P = [-0.15, -0.55, 2.2]
+FLOOR_PROPS = [box([-0.15, -0.68, 1.15], [0.16, 0.08, 1.15], DARK), {'t': 'line', 'from': FLOOR_P, 'to': 'handR'}, {'t': 'handle', 'hand': 'R'}]
+
+
+def floor_sit(arms):
+    p, an = B.body((0.0, 0.0, 0.11), 0, head=-6)
+    p = B.feet(p, an, l=(0.13, -0.88, 0.07), pole=(0, 0, 1), foot=[0.05, -0.3, 1], footr=[-0.05, -0.3, 1])
+    p = arms(p, an)
+    return dict(p, **B._shift(an))
+
+
+_fl_rest = lambda p, an: B.hands_w(p, an, [0.22, 0.02, 0.03], (1, 0.3, 0.2), sides='L', hand=[0, -1, -0.2])
+fsa = floor_sit(armsf((0.2, 0.6, 0.14), (0, -0.4, 1), sides='R', hand=(0.2, 1, 0), rest=_fl_rest))
+fsb = floor_sit(armsf((0.08, 0.02, 0.24), (-0.4, -0.6, 1), sides='R', hand=(0.2, 1, 0), rest=_fl_rest))
+mv('m-pulldown-floor-one', {'A': fsa, 'B': fsb}, ROOT0, {'cam': [2.6, -2.6, 1.5], 'target': [0, -0.25, 0.75], 'lens': 40},
+   extra={'equip': {'cable': FLOOR_PROPS}}, ground='floor', seq=SLOW,
+   spec=('Am Boden vor einem oberen Kabelzug sitzen, Beine gestreckt; Einzelgriff in der rechten Hand, Arm gestreckt nach oben, linke Hand stützt am Boden.',
+         {'A': 'Rechter Arm gestreckt nach oben zur Rolle.', 'B': 'Griff zur Seite der Brust gezogen, Ellbogen nach unten und hinten.'},
+         'Oberkörper bleibt aufrecht; langsam zurück, bis der Arm gestreckt ist; danach Seite wechseln.', 'Gesäß und Beine am Boden.'))
+
+# Latzug mit der Brust auf einer Schrägbank, die zum Latzug zeigt; enger Griff
+IC_AN = ['root', [0, 0.3, 0.74]]
+IC_BODY = merge(torso(45, head=30), leg(-22, -6))
+IC_PROPS = [pad([0, 0.0, 0.8], [0.16, 0.04, 0.34], rot=45), box([0, 0.25, 0.3], [0.16, 0.2, 0.3]),
+            box([0, -1.05, 1.3], [0.16, 0.06, 1.3], DARK), {'t': 'line', 'from': [0, -0.95, 2.45], 'to': 'hands'}, {'t': 'pullbar', 'len': 0.9}]
+ica = B.arms_c(IC_BODY, IC_AN, (0.12, 0.6, 0.14), (0.2, -0.3, 1), hand=(0, 1, 0))
+icb = B.arms_c(IC_BODY, IC_AN, (0.2, 0.03, 0.15), (-0.2, -1, 0.4), hand=(0, 1, 0))
+mv('m-pulldown-incline-chest', {'A': ica, 'B': icb}, IC_AN, {'cam': [2.6, -2.4, 1.6], 'target': [0, -0.3, 1.0], 'lens': 40}, ground='none',
+   extra={'equip': {'cable': IC_PROPS}}, seq=SLOW,
+   spec=('Eine Schrägbank steht mit der Lehne zum Latzug; mit der Brust auf der Lehne liegen, Füße am Boden. Stange eng gefasst, Arme gestreckt nach vorn oben.',
+         {'A': 'Arme gestreckt zur Stange.', 'B': 'Stange zur Brust gezogen, Ellbogen dicht am Körper.'},
+         'Brust bleibt auf der Lehne; langsam zurück, bis die Arme gestreckt sind.', 'Brust auf der Lehne, Fußspitzen am Boden.'))
+
