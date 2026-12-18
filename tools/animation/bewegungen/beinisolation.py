@@ -307,6 +307,7 @@ def catch(z):
 
 
 NO = {'A': pivot(90, NK, N_SHIN, N_FOOT)}
+NO['M'] = pivot(60, NK, N_SHIN, N_FOOT, near=NO['A'])  # Zwischenstand: Knie bleiben beim Absenken auf der Matte
 NO['B'] = pivot(30, NK, N_SHIN, N_FOOT, hands=catch(0.2), near=NO['A'])
 NO['C'] = pivot(14, NK, N_SHIN, N_FOOT, hands=catch(0.072), near=NO['B'])
 ANKLE_BAR = [roller('shinL', 'shinR', w=0.16, r=0.035, off=(0, 0.0, 0.06)), box([0.0, 0.42, 0.06], [0.3, 0.12, 0.06], '#2A3142')]
@@ -317,7 +318,7 @@ mv('m-nordic-curl', NO,
     NO_TXT, 'Keine Beugung in der Hüfte; so langsam wie möglich fallen lassen, mit den Händen leicht abdrücken und zurück in den Kniestand.',
     'Knie und Unterschenkel auf der Matte, Füße fixiert.'),
    props=ANKLE_BAR, cam={'cam': [-3.1, -2.0, 1.3], 'target': [0, -0.3, 0.45], 'lens': 42},
-   seq=[['A', 'A', 4], ['A', 'B', 44], ['B', 'C', 10], ['C', 'C', 4], ['C', 'B', 12], ['B', 'A', 26]])
+   seq=[['A', 'A', 4], ['A', 'B', 44, ['M']], ['B', 'C', 10], ['C', 'C', 4], ['C', 'B', 12], ['B', 'A', 26, ['M']]])
 
 # Natural Glute-Ham-Raise: Knie auf dem Sitz, Knöchel unter dem Beinpolster, ohne Hände
 QK = (0.0, 0.5)

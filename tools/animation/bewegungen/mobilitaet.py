@@ -647,7 +647,7 @@ def roll_on(roller_loc, anchor, poses, axis=None, cam=None, seq=ROLL):
 
 LONG_LEAN = merge(T(-30, head=-15), L('LR', 92, 92, 170), LEAN_HANDS)
 M['m-roll-hamstring'] = roll_on([0, -0.12, 0.075], ['root', [0, 0.1, 0.25]], rolled(LONG_LEAN, 0.16))
-M['m-roll-calves'] = roll_on([0, -0.55, 0.075], ['root', [0, 0.1, 0.2]], rolled(merge(T(-30, head=-15), L('LR', 96, 88, 170), LEAN_HANDS), 0.18))
+M['m-roll-calves'] = roll_on([0, -0.55, 0.075], ['root', [0, 0.1, 0.225]], rolled(merge(T(-30, head=-15), L('LR', 96, 88, 170), LEAN_HANDS), 0.18))
 SIT_ROLL = merge(T(-8), L('LR', 120, 30, 60), LEAN_HANDS)
 M['m-roll-glute'] = roll_on([0, 0.08, 0.075], ['root', [0, 0.1, 0.22]], rolled(SIT_ROLL, 0.1))
 M['m-roll-piriformis'] = roll_on([0, 0.08, 0.075], ['root', [0, 0.1, 0.22]], rolled(merge(T(-8, side_=-10), {'root': [0, -14, 0]}, L('L', 120, 30, 60),
@@ -666,11 +666,11 @@ M['m-roll-peroneals'] = roll_on([0, 0.68, 0.075], ['root', [0.05, 0.05, 0.36]], 
                                 cam={'cam': [-0.6, -3.2, 1.4], 'target': [0, 0.2, 0.3], 'lens': 40})
 CROSS = A('LR', [90, 0, -55], [90, 0, -80])  # Arme vor der Brust verschränkt
 BACK_ROLL = merge(T(-70, head=-55), L('LR', 120, 10, 0))
-M['m-roll-low-back'] = roll_on([0, 0.0, 0.075], ['spine', [0, 0.0, 0.17]], rolled(merge(T(-55, head=-40), L('LR', 115, 10, 0), CROSS), -0.08),
+M['m-roll-low-back'] = roll_on([0, 0.0, 0.075], ['spine', [0, 0.0, 0.2]], rolled(merge(T(-55, head=-40), L('LR', 115, 10, 0), CROSS), -0.08),
                                cam=FLOOR_LONG)
-M['m-roll-upper-back'] = roll_on([0, 0.0, 0.075], ['chest', [0, 0.0, 0.17]], rolled(merge(BACK_ROLL, CROSS), -0.12), cam=FLOOR_LONG)
-M['m-roll-upper-back-hands'] = roll_on([0, 0.0, 0.075], ['chest', [0, 0.0, 0.17]], rolled(merge(BACK_ROLL, NECK_HANDS), -0.12), cam=FLOOR_LONG)
-M['m-roll-thoracic-ext'] = roll_on([0, 0.0, 0.075], ['chest', [0, 0.0, 0.17]], {
+M['m-roll-upper-back'] = roll_on([0, 0.0, 0.075], ['chest', [0, 0.0, 0.185]], rolled(merge(BACK_ROLL, CROSS), -0.12), cam=FLOOR_LONG)
+M['m-roll-upper-back-hands'] = roll_on([0, 0.0, 0.075], ['chest', [0, 0.0, 0.185]], rolled(merge(BACK_ROLL, NECK_HANDS), -0.12), cam=FLOOR_LONG)
+M['m-roll-thoracic-ext'] = roll_on([0, 0.0, 0.075], ['chest', [0, 0.0, 0.185]], {
     'A': merge(BACK_ROLL, CROSS), 'B': merge(BACK_ROLL, CROSS, {'dy': -0.1}),
     'C': merge(T(-70, chest=-105, neck=-115, head=-115), L('LR', 120, 10, 0), CROSS, {'dy': -0.1})},
     cam=FLOOR_LONG, seq=[['A', 'B', 24], ['B', 'C', 18], ['C', 'C', 30], ['C', 'B', 18], ['B', 'A', 24]])

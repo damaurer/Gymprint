@@ -1257,7 +1257,7 @@ mv('m-ball-cable-twist', {'A': bridge_ball(0), 'B': bridge_ball(-40)}, ROOT0, BA
          'Hüfte bleibt oben, langsam zurück; danach Seite wechseln.', 'Schultern auf dem Ball, Füße am Boden.'))
 BOSU = [{'t': 'ball', 'r': 0.32, 'loc': [0, 0.12, -0.08]}]
 KN_ARMS = hands_c((0.58, -0.1, 0.06), (0, -1, 0.2), hand=(1, 0, 0))
-mv('m-bosu-cable-crunch', {'A': on_ball(T(-18, head=-24), armsf=KN_ARMS, hip_z=0.2, feet_y=-0.55, x=0.3), 'B': on_ball(CRUNCH_HI, armsf=KN_ARMS, hip_z=0.2, feet_y=-0.55, x=0.3)},
+mv('m-bosu-cable-crunch', {'A': on_ball(T(-6, head=8), armsf=KN_ARMS, hip_z=0.2, feet_y=-0.55, x=0.3), 'B': on_ball(CRUNCH_HI, armsf=KN_ARMS, hip_z=0.2, feet_y=-0.55, x=0.3)},
    ROOT0, BALL_CAM, props=BOSU, ground='none', seq=UP,
    extra={'equip': {'cable': [B.box([0.6, 1.1, 1.15], [0.08, 0.1, 1.15], DARK), B.box([-0.6, 1.1, 1.15], [0.08, 0.1, 1.15], DARK),
                               {'t': 'line', 'from': [0.55, 1.05, 0.15], 'to': 'handL'}, {'t': 'line', 'from': [-0.55, 1.05, 0.15], 'to': 'handR'},
