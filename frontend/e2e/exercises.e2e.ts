@@ -114,7 +114,7 @@ test.describe('Übungsbibliothek', () => {
     await expect(page.getByRole('link', { name: 'Zurück' })).toHaveAttribute('href', '/exercises');
   });
 
-  test('zeigt die Animation einer Kernübung, auch offline, und sonst den Musterclip (ADR 0118)', async ({
+  test('zeigt nur die passende Animation einer Übung, auch offline, und sonst „Animation folgt“ (ADR 0118)', async ({
     page,
     context,
   }) => {
@@ -149,18 +149,23 @@ test.describe('Übungsbibliothek', () => {
     expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
     await closeDetail();
 
-    // Clip des Stapellaufs: Bewegung der Mustervorlage mit den Muskeln der Übung, mit Hinweis
-    await openExercise('Seitheben', 'Seitheben');
-    await expect(detail.getByTestId('exercise-media-pattern')).toContainText(
-      'Zeigt das Bewegungsmuster „Seit- und Frontheben“',
-    );
+    // Clip aus Bewegung, Gerät und Muskeln (Charge Arme), geteilt von Übungen mit gleichem Inhalt
+    await openExercise('Bizepscurl', 'Bizepscurl');
     await expect
       .poll(() =>
         detail
-          .getByLabel('Animation der Übung Seitheben')
+          .getByLabel('Animation der Übung Bizepscurl')
           .evaluate((v: HTMLVideoElement) => v.currentSrc),
       )
-      .toMatch(/\/exercise-media\/auto-[0-9a-f]{8}-[0-9a-f]{8}\.webm$/);
+      .toMatch(/\/exercise-media\/clip-[0-9a-f]{8}-[0-9a-f]{8}\.webm$/);
+    await closeDetail();
+
+    // Ohne passenden Clip keine fremde Animation, sondern der Hinweis, dass sie folgt
+    await openExercise('Seitheben', 'Seitheben');
+    await expect(detail.getByTestId('exercise-media-missing')).toContainText(
+      'Die Animation dieser Übung folgt',
+    );
+    await expect(detail.locator('video')).toHaveCount(0);
     await closeDetail();
 
     // Einmal angesehen, läuft die Animation auch ohne Netz (Ablage des Service Workers)

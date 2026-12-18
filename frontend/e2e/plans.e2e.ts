@@ -26,7 +26,7 @@ async function pickExercises(page: Page, queries: string[]): Promise<void> {
   const sheet = page.getByRole('dialog', { name: 'Übung hinzufügen' });
   for (const query of queries) {
     await sheet.getByRole('searchbox', { name: 'Übungen suchen' }).fill(query);
-    await sheet.getByTestId('picker-list').getByRole('button').first().click();
+    await sheet.getByTestId('picker-list').getByTestId('picker-row').first().click();
   }
   await expect(sheet.getByTestId('picker-count')).toHaveText(
     queries.length === 1 ? '1 Übung ausgewählt' : `${queries.length} Übungen ausgewählt`,

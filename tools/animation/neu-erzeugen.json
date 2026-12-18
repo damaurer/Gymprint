@@ -1,0 +1,1545 @@
+{
+ "stand": "2026-12-17",
+ "hinweis": "Übungen, deren Clip nach dem Abgleich der Texte mit Internetquellen nicht mehr zu den Daten passt. grund: bewegung = Ausführungstext geändert, Bewegung neu bauen (eigene Bewegung, falls andere Übungen sie teilen); geraet/muskeln = nur neu rendern (stapel.py erzeugt den neuen Schlüssel). Nach Übernahme und check den Eintrag entfernen.",
+ "uebungen": {
+  "ex-2-handed-kettlebell-swing": {
+   "nameDe": "Beidhändiger Kettlebell Swing",
+   "bewegung": "m-kb-swing",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1064
+  },
+  "ex-4-count-burpees": {
+   "nameDe": "Burpees mit 4 Zählzeiten",
+   "bewegung": "m-burpee-4",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1643
+  },
+  "ex-abdominal-stabilization": {
+   "nameDe": "Bauch Stabilisation",
+   "bewegung": "m-draw-in",
+   "grund": [
+    "bewegung",
+    "geraet"
+   ],
+   "neueBewegung": true,
+   "issue": 1457
+  },
+  "ex-alternating-dumbbell-hammer-curl": {
+   "nameDe": "Hammercurl mit Kurzhanteln, abwechselnd",
+   "bewegung": "m-curl-alternate",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 402
+  },
+  "ex-ankle-roll": {
+   "nameDe": "Fußgelenkrollen",
+   "bewegung": "m-ankle-roll",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1117
+  },
+  "ex-assisted-chin-ups": {
+   "nameDe": "Chin-ups mit Unterstützung",
+   "bewegung": "m-chinup-band",
+   "grund": [
+    "bewegung",
+    "geraet"
+   ],
+   "neueBewegung": true,
+   "issue": 1315
+  },
+  "ex-back-bridge": {
+   "nameDe": "Rückenbrücke",
+   "bewegung": "m-back-bridge",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1225
+  },
+  "ex-back-neck-stretch": {
+   "nameDe": "Nackendehnung",
+   "bewegung": "m-neck-flex-chair",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 627
+  },
+  "ex-backward-arm-circles": {
+   "nameDe": "Armkreisen rückwärts",
+   "bewegung": "m-arm-circles",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 329
+  },
+  "ex-backward-shoulder-rotation": {
+   "nameDe": "Rückwärtsdrehung der Schulter",
+   "bewegung": "m-elbow-circles",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 955
+  },
+  "ex-bag-training": {
+   "nameDe": "Sandsacktraining (Boxen)",
+   "bewegung": "m-bag-punch",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1750
+  },
+  "ex-ball-crunches": {
+   "nameDe": "Knieanziehen im Stütz auf Ball oder TRX",
+   "bewegung": "m-ball-crunch",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1482
+  },
+  "ex-banded-ankle-mobility": {
+   "nameDe": "Sprunggelenk-Mobilisation mit Widerstandsband",
+   "bewegung": "m-banded-ankle",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 669
+  },
+  "ex-barbell-reverse-wrist-curl": {
+   "nameDe": "Handgelenkcurl im Obergriff mit Langhantel",
+   "bewegung": "m-wrist-curl-seated",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 406
+  },
+  "ex-barbell-wrist-curl": {
+   "nameDe": "Handgelenkcurl mit Langhantel",
+   "bewegung": "m-wrist-curl-seated",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 416
+  },
+  "ex-bent-leg-hamstring-stretch": {
+   "nameDe": "Dehnung der Oberschenkelrückseite mit gebeugtem Bein",
+   "bewegung": "m-knee-to-chest-one",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 549
+  },
+  "ex-bent-over-dumbbell-rows": {
+   "nameDe": "Vorgebeugtes Rudern mit Kurzhanteln",
+   "bewegung": "m-row-db-bench",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1416
+  },
+  "ex-bent-over-lateral-raises": {
+   "nameDe": "Vorgebeugtes Seitheben",
+   "bewegung": "m-rear-raise-hinge",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1027
+  },
+  "ex-blackroll": {
+   "nameDe": "Faszienrolle (Blackroll)",
+   "bewegung": "m-roll-lat",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1337
+  },
+  "ex-bretzel-stretch": {
+   "nameDe": "Brezel-Dehnung",
+   "bewegung": "m-knee-across",
+   "grund": [
+    "bewegung",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 534
+  },
+  "ex-burpees": {
+   "nameDe": "Burpees",
+   "bewegung": "m-burpee",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1642
+  },
+  "ex-butterfly-stretch": {
+   "nameDe": "Schmetterlings-Dehnung",
+   "bewegung": "m-butterfly",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 652
+  },
+  "ex-cable-seated-lateral-raise": {
+   "nameDe": "Seitheben sitzend am Kabelzug",
+   "bewegung": "m-cable-seat-bent-lateral",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1009
+  },
+  "ex-cable-woodchoppers": {
+   "nameDe": "Holzhacker am Kabelzug",
+   "bewegung": "m-woodchop",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1515
+  },
+  "ex-calf-raises-leg": {
+   "nameDe": "Wadenheben einbeinig mit Halten",
+   "bewegung": "m-calf-step-one",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1287
+  },
+  "ex-chin-tuck": {
+   "nameDe": "Kinn zurückziehen (Chin Tuck)",
+   "bewegung": "m-chin-tuck",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1429
+  },
+  "ex-clockwise-neck-circles": {
+   "nameDe": "Halskreise im Uhrzeigersinn",
+   "bewegung": "m-neck-circles-cw",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1348
+  },
+  "ex-counterclockwise-neck-circles": {
+   "nameDe": "Nackenkreise gegen den Uhrzeigersinn",
+   "bewegung": "m-neck-circles-ccw",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1403
+  },
+  "ex-crossbody-leg-swings": {
+   "nameDe": "Beinschwünge über Kreuz",
+   "bewegung": "m-leg-swing-cross",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1071
+  },
+  "ex-crucifix": {
+   "nameDe": "Crucifix-Halten",
+   "bewegung": "m-crucifix",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 865
+  },
+  "ex-crunch-legs-on-exercise-ball": {
+   "nameDe": "Crunch mit Beinen auf dem Gymnastikball",
+   "bewegung": "m-crunch-ball-legs",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1484
+  },
+  "ex-cycling": {
+   "nameDe": "Fahrrad fahren",
+   "bewegung": "m-bike-road",
+   "grund": [
+    "geraet",
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1668
+  },
+  "ex-deadhang": {
+   "nameDe": "Dead Hang (Aushängen)",
+   "bewegung": "m-dead-hang",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 361
+  },
+  "ex-deadlifts": {
+   "nameDe": "Kreuzheben (Deadlifts)",
+   "bewegung": "m-deadlift",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1180
+  },
+  "ex-delt-stretch": {
+   "nameDe": "Schulterdehnung (Deltamuskel)",
+   "bewegung": "m-cross-body",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 655
+  },
+  "ex-diagonal-shoulder-press": {
+   "nameDe": "Diagonales Schulterdrücken",
+   "bewegung": "m-press-diagonal",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 867
+  },
+  "ex-drop-curl": {
+   "nameDe": "Drop Curl",
+   "bewegung": "m-curl-stand",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 365
+  },
+  "ex-dumbbell-deadlift": {
+   "nameDe": "Kreuzheben mit Kurzhanteln",
+   "bewegung": "m-deadlift-db",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1186
+  },
+  "ex-dumbbell-hang-power-cleans": {
+   "nameDe": "Hang Power Cleans mit Kurzhanteln",
+   "bewegung": "m-db-hang-power-clean",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1685
+  },
+  "ex-dumbbell-scaption": {
+   "nameDe": "Scaption mit Kurzhanteln",
+   "bewegung": "m-scaption",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 956
+  },
+  "ex-dumbbell-sumo-deadlift": {
+   "nameDe": "Sumo-Kreuzheben mit Kurzhantel",
+   "bewegung": "m-sumo-deadlift-db",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1264
+  },
+  "ex-dumbbell-wrist-extension": {
+   "nameDe": "Handgelenkstreckung mit Kurzhantel",
+   "bewegung": "m-wrist-curl-seated",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 417
+  },
+  "ex-external-rotation-stretch": {
+   "nameDe": "Außenrotation sitzend mit Kurzhantel",
+   "bewegung": "m-ext-rot-seated",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 524
+  },
+  "ex-facepull-2": {
+   "nameDe": "Face Pulls (Facepull)",
+   "bewegung": "m-face-pull-band",
+   "grund": [
+    "bewegung",
+    "geraet"
+   ],
+   "neueBewegung": true,
+   "issue": 883
+  },
+  "ex-fast-skipping": {
+   "nameDe": "Schnelles Skipping",
+   "bewegung": "m-skip-fast",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1761
+  },
+  "ex-fingerboard-20-mm-edge": {
+   "nameDe": "Leisten hängen an 20 mm Kante",
+   "bewegung": "m-dead-hang",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 442
+  },
+  "ex-forearm-curls-underhand-grip": {
+   "nameDe": "Unterarmcurls im Untergriff",
+   "bewegung": "m-wrist-curl-seated",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 508
+  },
+  "ex-forward-arm-circles": {
+   "nameDe": "Armkreisen vorwärts",
+   "bewegung": "m-arm-circles",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 330
+  },
+  "ex-forward-shoulder-rotation": {
+   "nameDe": "Vorwärtsdrehung der Schulter",
+   "bewegung": "m-elbow-circles-fwd",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1030
+  },
+  "ex-front-neck-stretch": {
+   "nameDe": "Dehnung der vorderen Halsseite",
+   "bewegung": "m-neck-extend",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 630
+  },
+  "ex-front-squats": {
+   "nameDe": "Front Kniebeuge",
+   "bewegung": "m-squat-front",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1111
+  },
+  "ex-front-wood-chop": {
+   "nameDe": "Holzhacker von oben",
+   "bewegung": "m-chop-down",
+   "grund": [
+    "bewegung",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1817
+  },
+  "ex-frontlever": {
+   "nameDe": "Front Lever",
+   "bewegung": "m-front-lever",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1339
+  },
+  "ex-gironda-sternum-chins": {
+   "nameDe": "Gironda-Brustbein-Klimmzug",
+   "bewegung": "m-pullup-sternum",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1346
+  },
+  "ex-gorilla-chin-crunch": {
+   "nameDe": "Gorilla-Klimmzug mit Crunch",
+   "bewegung": "m-gorilla-chin-crunch",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1509
+  },
+  "ex-groiners": {
+   "nameDe": "Groiners",
+   "bewegung": "m-groiners",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 589
+  },
+  "ex-hammercurl": {
+   "nameDe": "Hammer Curl",
+   "bewegung": "m-curl-stand",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 396
+  },
+  "ex-hammercurls-on-cable": {
+   "nameDe": "Hammercurls am Seil",
+   "bewegung": "m-curl-stand",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 403
+  },
+  "ex-hamstring-stretch": {
+   "nameDe": "Dehnung der Oberschenkelrückseite",
+   "bewegung": "m-leg-up-belt",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 543
+  },
+  "ex-hand-grip": {
+   "nameDe": "Handtrainer (Griffkraft)",
+   "bewegung": "m-grip-squeeze",
+   "grund": [
+    "geraet",
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 418
+  },
+  "ex-head-tilts": {
+   "nameDe": "Kopf neigen",
+   "bewegung": "m-head-tilts",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1372
+  },
+  "ex-high-incline-smith-machine-press": {
+   "nameDe": "Steiles Schrägbankdrücken an der Multipresse",
+   "bewegung": "m-smith-press-incline",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1013
+  },
+  "ex-high-knee-skips": {
+   "nameDe": "Kniehebelauf (Skippings)",
+   "bewegung": "m-skip-high",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1708
+  },
+  "ex-high-plank": {
+   "nameDe": "Hohe Planke",
+   "bewegung": "m-plank-high",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1513
+  },
+  "ex-high-row": {
+   "nameDe": "Hohes Rudern",
+   "bewegung": "m-inverted-row-high",
+   "grund": [
+    "bewegung",
+    "geraet",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1351
+  },
+  "ex-hip-circles": {
+   "nameDe": "Hüftkreisen",
+   "bewegung": "m-hip-circles",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1150
+  },
+  "ex-hip-flexion-with-band": {
+   "nameDe": "Hüftbeugung mit Widerstandsband",
+   "bewegung": "m-hip-flexion-band",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1147
+  },
+  "ex-hyperextensions": {
+   "nameDe": "Hyperextensions",
+   "bewegung": "m-hyperextension",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1145
+  },
+  "ex-ice-scream-maker": {
+   "nameDe": "Ice Cream Maker",
+   "bewegung": "m-ice-cream-maker",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1355
+  },
+  "ex-incline-overhead-press-dumbbell": {
+   "nameDe": "Schräges Überkopfdrücken mit Kurzhanteln",
+   "bewegung": "m-db-press-incline",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 960
+  },
+  "ex-intermediate-groin-stretch": {
+   "nameDe": "Leistendehnung für Fortgeschrittene",
+   "bewegung": "m-groin-belt-supine",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 620
+  },
+  "ex-inverted-lat-pull-down": {
+   "nameDe": "Umgekehrter Latzug",
+   "bewegung": "m-inverted-pulldown",
+   "grund": [
+    "bewegung",
+    "geraet",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1446
+  },
+  "ex-iron-cross": {
+   "nameDe": "Iron Cross mit Kurzhanteln",
+   "bewegung": "m-iron-cross-raise",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 912
+  },
+  "ex-iron-crosses-stretch": {
+   "nameDe": "Iron Cross (Dehnung)",
+   "bewegung": "m-iron-cross",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 605
+  },
+  "ex-jerk": {
+   "nameDe": "Stoßen (Jerk)",
+   "bewegung": "m-jerk",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1798
+  },
+  "ex-kettlebell-deadlifts": {
+   "nameDe": "Kettlebell Kreuzheben",
+   "bewegung": "m-deadlift-kb",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1155
+  },
+  "ex-kipping-muscle-up": {
+   "nameDe": "Kipping Muscle-up",
+   "bewegung": "m-muscle-up-kip",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1360
+  },
+  "ex-kneeling-kickbacks": {
+   "nameDe": "Kniende Rückschläge",
+   "bewegung": "m-kickback-straight",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1176
+  },
+  "ex-kreis-press-dumbbell": {
+   "nameDe": "Kreisdrücken mit Kurzhanteln",
+   "bewegung": "m-circle-press",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 924
+  },
+  "ex-l-sit-pull-ups": {
+   "nameDe": "L-Sit-Klimmzüge",
+   "bewegung": "m-pullup-lsit",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1378
+  },
+  "ex-lat-pull-dumbbell": {
+   "nameDe": "Lat-Zug mit Kurzhantel",
+   "bewegung": "m-lat-pull-db",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1385
+  },
+  "ex-lateral-rows-on-cable-one-armed": {
+   "nameDe": "Seitheben am Kabel, Einarmig",
+   "bewegung": "m-lateral-row-cable-one",
+   "grund": [
+    "bewegung",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1433
+  },
+  "ex-leg-raise": {
+   "nameDe": "Beine heben",
+   "bewegung": "m-leg-raise",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1462
+  },
+  "ex-leg-raises-lying": {
+   "nameDe": "Beinheben Liegend (Leg Raises, Lying)",
+   "bewegung": "m-leg-raise",
+   "grund": [
+    "bewegung",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1469
+  },
+  "ex-leg-raises-pull-up-bar": {
+   "nameDe": "Beinheben an der Klimmzugstange",
+   "bewegung": "m-hanging-leg-raise",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1308
+  },
+  "ex-leg-raises-standing": {
+   "nameDe": "Beinheben Aufrecht",
+   "bewegung": "m-captains-leg-raise",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1467
+  },
+  "ex-levator-scapulae-stretch": {
+   "nameDe": "Dehnung des Schulterblatthebers",
+   "bewegung": "m-levator",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 553
+  },
+  "ex-looking-at-ceiling": {
+   "nameDe": "Kamelhaltung kniend mit Blick zur Decke",
+   "bewegung": "m-looking-ceiling",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 629
+  },
+  "ex-lower-back-curl": {
+   "nameDe": "Rückenstrecken in Bauchlage",
+   "bewegung": "m-lower-back-curl",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 649
+  },
+  "ex-lower-back-extensions": {
+   "nameDe": "Rückenstrecken (unterer Rücken)",
+   "bewegung": "m-hyperextension",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1226
+  },
+  "ex-lunge": {
+   "nameDe": "Ausfallschritt",
+   "bewegung": "m-lunge-db",
+   "grund": [
+    "bewegung",
+    "geraet"
+   ],
+   "neueBewegung": true,
+   "issue": 1046
+  },
+  "ex-lying-figure-four-stretch": {
+   "nameDe": "Vierer-Dehnung liegend",
+   "bewegung": "m-figure-four",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 677
+  },
+  "ex-lying-hamstring-stretch-with-band": {
+   "nameDe": "Dehnung der Oberschenkelrückseite liegend mit Band",
+   "bewegung": "m-leg-up-belt",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 547
+  },
+  "ex-lying-knee-to-chest-stretch": {
+   "nameDe": "Knie-zur-Brust-Dehnung liegend",
+   "bewegung": "m-knee-to-chest-one",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 613
+  },
+  "ex-lying-rotator-cuff-exercise": {
+   "nameDe": "Rotatorenmanschetten-Übung liegend",
+   "bewegung": "m-ir-side-floor",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 952
+  },
+  "ex-lying-t-bar-row": {
+   "nameDe": "T-Bar-Rudern liegend",
+   "bewegung": "m-row-tbar-lying",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1438
+  },
+  "ex-modified-pulldown": {
+   "nameDe": "Modifizierter Latzug",
+   "bewegung": "m-pulldown-kneel",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1399
+  },
+  "ex-neck-half-circles": {
+   "nameDe": "Nacken-Halbkreise",
+   "bewegung": "m-neck-half-circles",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1402
+  },
+  "ex-neck-stretch": {
+   "nameDe": "Seitliche Nackendehnung",
+   "bewegung": "m-neck-side-tilt",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 623
+  },
+  "ex-one-arm-kettlebell-clean-and-jerk": {
+   "nameDe": "Einarmiges Kettlebell-Umsetzen und -Stoßen",
+   "bewegung": "m-kb-clean-jerk",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1661
+  },
+  "ex-one-handed-hang": {
+   "nameDe": "Einarmiges Hängen",
+   "bewegung": "m-hang-one-feet",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 569
+  },
+  "ex-open-book": {
+   "nameDe": "Open Book (Brustwirbelsäulen-Öffner)",
+   "bewegung": "m-open-book",
+   "grund": [
+    "bewegung",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1404
+  },
+  "ex-overhand-cable-curl": {
+   "nameDe": "Curl im Obergriff am Kabelzug stehend",
+   "bewegung": "m-curl-stand",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 355
+  },
+  "ex-overhead-press": {
+   "nameDe": "Überkopfdrücken",
+   "bewegung": "m-ohp-stand",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1042
+  },
+  "ex-pike-push-ups": {
+   "nameDe": "Hecht-Liegestütze",
+   "bewegung": "m-pike-pushup",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 772
+  },
+  "ex-plantarflexion-stretch-with-band": {
+   "nameDe": "Plantarflexions-Dehnung mit Widerstandsband",
+   "bewegung": "m-plantarflex-band",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 636
+  },
+  "ex-power-partials": {
+   "nameDe": "Power Partials",
+   "bewegung": "m-lateral-raise",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 940
+  },
+  "ex-preacher-curl-externally-rotated": {
+   "nameDe": "Preacher Curl außenrotiert",
+   "bewegung": "m-curl-preacher",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 447
+  },
+  "ex-preacher-curl-internally-rotated": {
+   "nameDe": "Preacher Curl innenrotiert",
+   "bewegung": "m-curl-preacher",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 449
+  },
+  "ex-pullup-on-fingerboard": {
+   "nameDe": "Klimmzug an Leiste",
+   "bewegung": "m-pullup-fingerboard",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1361
+  },
+  "ex-push-up-rotations": {
+   "nameDe": "Liegestütz-Drehungen",
+   "bewegung": "m-pushup-side-plank",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1552
+  },
+  "ex-quadriped-arm-and-leg-raise": {
+   "nameDe": "Arm- und Beinheben im Vierfüßlerstand",
+   "bewegung": "m-bird-dog",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1455
+  },
+  "ex-quadruped-thoracic-rotation": {
+   "nameDe": "Brustwirbelsäulen-Rotation im Vierfüßlerstand",
+   "bewegung": "m-thoracic-rot",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1476
+  },
+  "ex-rack-deadlift": {
+   "nameDe": "Kreuzheben aus dem Rack",
+   "bewegung": "m-rack-pull",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1183
+  },
+  "ex-rear-leg-raises": {
+   "nameDe": "Beinheben nach hinten",
+   "bewegung": "m-rear-leg-raise",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 529
+  },
+  "ex-reverse-curl": {
+   "nameDe": "Reverse Curls",
+   "bewegung": "m-curl-stand",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 455
+  },
+  "ex-reverse-ez-bar-cable-curls": {
+   "nameDe": "Curls im Obergriff am Kabelzug mit SZ-Griff",
+   "bewegung": "m-curl-stand",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 360
+  },
+  "ex-reverse-fly-standing": {
+   "nameDe": "Reverse Fly stehend",
+   "bewegung": "m-band-reverse-fly",
+   "grund": [
+    "bewegung",
+    "geraet"
+   ],
+   "neueBewegung": true,
+   "issue": 948
+  },
+  "ex-reverse-preacher-curl-close-grip": {
+   "nameDe": "Preacher Curl im Obergriff (enger Griff)",
+   "bewegung": "m-curl-preacher",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 448
+  },
+  "ex-reverse-snow-angel": {
+   "nameDe": "Umgekehrter Schnee-Engel",
+   "bewegung": "m-reverse-snow-angel",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1022
+  },
+  "ex-reverse-wood-chops": {
+   "nameDe": "Umgekehrter Holzhacker",
+   "bewegung": "m-chop-up",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1818
+  },
+  "ex-roman-chair": {
+   "nameDe": "Crunch am Roman Chair",
+   "bewegung": "m-captains-leg-raise",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1465
+  },
+  "ex-rotary-torso-machine": {
+   "nameDe": "Bauch-Twist Gerät",
+   "bewegung": "m-rotary-torso",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1305
+  },
+  "ex-rowing-machine": {
+   "nameDe": "Rudergerät (Rowing Machine)",
+   "bewegung": "m-rower",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1745
+  },
+  "ex-runners-lunge-stretch": {
+   "nameDe": "Läufer-Ausfallschritt-Dehnung",
+   "bewegung": "m-runners-lunge",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 624
+  },
+  "ex-scorpion-kick": {
+   "nameDe": "Skorpion-Kick",
+   "bewegung": "m-scorpion-kick",
+   "grund": [
+    "bewegung",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1436
+  },
+  "ex-seated-hip-abduction": {
+   "nameDe": "Hüftabduktion sitzend",
+   "bewegung": "m-seated-abduction-band",
+   "grund": [
+    "bewegung",
+    "geraet"
+   ],
+   "neueBewegung": true,
+   "issue": 1845
+  },
+  "ex-seated-pancake-good-morning": {
+   "nameDe": "Pancake Good Morning im Sitzen",
+   "bewegung": "m-pancake-gm-seated",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1200
+  },
+  "ex-seated-w-curl": {
+   "nameDe": "W-Curl sitzend",
+   "bewegung": "m-curl-seated",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 509
+  },
+  "ex-shoulder-raise": {
+   "nameDe": "Schulterheben (Dehnung)",
+   "bewegung": "m-shrug-mob",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 657
+  },
+  "ex-shoulder-stretch": {
+   "nameDe": "Schulterdehnung",
+   "bewegung": "m-cross-body",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 654
+  },
+  "ex-side-bends-on-machine": {
+   "nameDe": "Seitliches Oberkörperbeugen am Gerät",
+   "bewegung": "m-side-bend-machine",
+   "grund": [
+    "bewegung",
+    "geraet"
+   ],
+   "neueBewegung": true,
+   "issue": 1592
+  },
+  "ex-side-bridge": {
+   "nameDe": "Seitbrücke",
+   "bewegung": "m-side-bridge",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1234
+  },
+  "ex-side-crunch": {
+   "nameDe": "Seitlicher Crunch",
+   "bewegung": "m-side-crunch",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1589
+  },
+  "ex-side-laying-interior-rotation": {
+   "nameDe": "Innenrotation in Seitlage",
+   "bewegung": "m-ir-side-floor",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1519
+  },
+  "ex-single-arm-row": {
+   "nameDe": "Einarmiges Rudern",
+   "bewegung": "m-row-db-bench",
+   "grund": [
+    "bewegung",
+    "geraet"
+   ],
+   "neueBewegung": true,
+   "issue": 1329
+  },
+  "ex-single-leg-side-glute-press": {
+   "nameDe": "Einbeiniges seitliches Gesäßdrücken",
+   "bewegung": "m-leg-press-side-glute",
+   "grund": [
+    "geraet",
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1104
+  },
+  "ex-sitting-calf-raises": {
+   "nameDe": "Wadenheben Sitzend (Sitting Calf Raises)",
+   "bewegung": "m-calf-seated-chair",
+   "grund": [
+    "bewegung",
+    "geraet"
+   ],
+   "neueBewegung": true,
+   "issue": 1289
+  },
+  "ex-skydiver-with-arms-in-t-position": {
+   "nameDe": "Fallschirmspringer in T-Position",
+   "bewegung": "m-skydiver-t",
+   "grund": [
+    "bewegung",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1336
+  },
+  "ex-sledgehammer-swings": {
+   "nameDe": "Vorschlaghammer-Schläge",
+   "bewegung": "m-sledgehammer",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 1811
+  },
+  "ex-sleeper-stretch": {
+   "nameDe": "Sleeper Stretch",
+   "bewegung": "m-sleeper",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 668
+  },
+  "ex-sloper-hanging": {
+   "nameDe": "Sloper hängen",
+   "bewegung": "m-dead-hang",
+   "grund": [
+    "geraet",
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 466
+  },
+  "ex-speed-deadlift": {
+   "nameDe": "Speed-Kreuzheben",
+   "bewegung": "m-deadlift",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1250
+  },
+  "ex-sphinx": {
+   "nameDe": "Sphinx",
+   "bewegung": "m-sphinx",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1600
+  },
+  "ex-squats-on-multipress": {
+   "nameDe": "Kniebeuge an der Multipresse (enger Stand)",
+   "bewegung": "m-squat-smith",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1165
+  },
+  "ex-standing-biceps-stretch": {
+   "nameDe": "Bizepsdehnung im Stehen",
+   "bewegung": "m-biceps-behind",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 532
+  },
+  "ex-standing-it-band-stretch": {
+   "nameDe": "IT-Band-Dehnung im Stehen",
+   "bewegung": "m-it-band-stand",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 608
+  },
+  "ex-standing-low-pulley-deltoid-raise": {
+   "nameDe": "Schulterheben stehend am unteren Kabelzug",
+   "bewegung": "m-cable-cross-raise",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 981
+  },
+  "ex-standing-rope-forearm": {
+   "nameDe": "Unterarm-Seilwickeln stehend",
+   "bewegung": "m-wrist-roller",
+   "grund": [
+    "geraet",
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 507
+  },
+  "ex-standing-side-crunches": {
+   "nameDe": "Seitliche Crunches im Stehen",
+   "bewegung": "m-standing-side-crunch",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1588
+  },
+  "ex-thoracic": {
+   "nameDe": "Brustwirbelsäulen-Rotation",
+   "bewegung": "m-thoracic-rot",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 538
+  },
+  "ex-thruster": {
+   "nameDe": "Thruster",
+   "bewegung": "m-thruster",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1269
+  },
+  "ex-towel-superman": {
+   "nameDe": "Superman mit Handtuch",
+   "bewegung": "m-towel-superman",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1437
+  },
+  "ex-triceps-dips-assisted": {
+   "nameDe": "Trizeps-Dips mit Unterstützung",
+   "bewegung": "m-dip-assisted-triceps",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 836
+  },
+  "ex-trunk-rotation-with-cable": {
+   "nameDe": "Rumpfrotation am Kabelzug",
+   "bewegung": "m-trunk-rotation-cable",
+   "grund": [
+    "bewegung",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1575
+  },
+  "ex-trx-roll-out": {
+   "nameDe": "Rollout am TRX",
+   "bewegung": "m-trx-rollout",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1569
+  },
+  "ex-unilateral-cable-row": {
+   "nameDe": "Einarmiges Kabelrudern",
+   "bewegung": "m-cable-row-one",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1323
+  },
+  "ex-unilateral-cross-body-cable-pull-down": {
+   "nameDe": "Einarmiger Kabelzug quer vor dem Körper",
+   "bewegung": "m-cross-body-pulldown",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1318
+  },
+  "ex-w-raise": {
+   "nameDe": "W-Heben",
+   "bewegung": "m-w-raise",
+   "grund": [
+    "bewegung",
+    "muskeln"
+   ],
+   "neueBewegung": true,
+   "issue": 1032
+  },
+  "ex-walking-bridge": {
+   "nameDe": "Raupengang mit Liegestützposition",
+   "bewegung": "m-walking-bridge",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1078
+  },
+  "ex-wall-balls": {
+   "nameDe": "Wall Balls",
+   "bewegung": "m-wall-ball",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1033
+  },
+  "ex-wall-drills": {
+   "nameDe": "Wand-Drills",
+   "bewegung": "m-wall-drill",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1297
+  },
+  "ex-wall-slides": {
+   "nameDe": "Wall Slides",
+   "bewegung": "m-wall-slides",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 510
+  },
+  "ex-wall-squat": {
+   "nameDe": "Wall Squat",
+   "bewegung": "m-wall-squat",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 1296
+  },
+  "ex-weighted-push-ups": {
+   "nameDe": "Liegestütze mit Zusatzgewicht",
+   "bewegung": "m-pushup-weighted",
+   "grund": [
+    "geraet"
+   ],
+   "neueBewegung": false,
+   "issue": 801
+  },
+  "ex-worldgreatest": {
+   "nameDe": "World's Greatest Stretch",
+   "bewegung": "m-worlds-greatest",
+   "grund": [
+    "bewegung"
+   ],
+   "neueBewegung": true,
+   "issue": 687
+  },
+  "ex-wrist-curl-dumbbells": {
+   "nameDe": "Handgelenkcurl mit Kurzhanteln",
+   "bewegung": "m-wrist-curl-seated",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 410
+  },
+  "ex-wrist-roller": {
+   "nameDe": "Handgelenkroller",
+   "bewegung": "m-wrist-roller",
+   "grund": [
+    "muskeln"
+   ],
+   "neueBewegung": false,
+   "issue": 1510
+  }
+ }
+}

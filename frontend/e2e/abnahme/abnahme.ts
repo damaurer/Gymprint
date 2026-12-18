@@ -121,7 +121,7 @@ export async function planAnlegen(
   const sheet = page.getByRole('dialog', { name: 'Übung hinzufügen' });
   for (const begriff of suchbegriffe) {
     await sheet.getByRole('searchbox', { name: 'Übungen suchen' }).fill(begriff);
-    const erster = sheet.getByTestId('picker-list').getByRole('button').first();
+    const erster = sheet.getByTestId('picker-list').getByTestId('picker-row').first();
     await expect(erster).toContainText(begriff);
     await erster.click();
   }

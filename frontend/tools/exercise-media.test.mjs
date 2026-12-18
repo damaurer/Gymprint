@@ -1,14 +1,20 @@
-// Prüft die Animationen der Übungen (ADR 0118): Manifest, Prüfsummen, Größen, Musterclips und Grundbestand.
+// Prüft die Animationen der Übungen (ADR 0118): Manifest, Prüfsummen, Größen, Zuordnung und Grundbestand.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { adopt, checkMedia, publish, readManifest } from './exercise-media.mjs';
+import { adopt, checkMedia, publish, readAssignment, readManifest } from './exercise-media.mjs';
 
-const CURL = [{ id: 'ex-curl', movementPattern: 'elbow_flexion' }];
+const EXERCISES = ['ex-curl', 'ex-hammercurl', 'ex-squat', 'ex-row'].map((id) => ({ id }));
+const ASSIGNMENT = {
+  'ex-curl': { motion: 'm-curl-stand' },
+  'ex-hammercurl': { motion: 'm-curl-stand', axis: 'y' },
+  'ex-squat': { motion: null, legacy: true },
+  'ex-row': { motion: null, reason: 'Charge noch offen' },
+};
 
 function clipSource(id, video) {
   const source = mkdtempSync(join(tmpdir(), 'gp-media-src-'));
@@ -29,146 +35,127 @@ function sharedClip(dir, key, text) {
   ]) {
     const content = `${field} ${text}`;
     const hash = createHash('sha256').update(content).digest('hex').slice(0, 8);
-    entry[field] = `auto-${key}-${hash}.${ext}`;
+    entry[field] = `clip-${key}-${hash}.${ext}`;
     writeFileSync(join(dir, entry[field]), content);
   }
   return entry;
 }
 
+function batch(clips) {
+  const dir = mkdtempSync(join(tmpdir(), 'gp-batch-'));
+  const entries = {};
+  for (const [id, [key, text]] of Object.entries(clips)) entries[id] = sharedClip(dir, key, text);
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ version: 2, clips: entries }));
+  return dir;
+}
+
 describe('Animationen der Übungen', () => {
-  it('Manifest und Dateien in public/exercise-media passen zusammen', () => {
+  it('Manifest und Dateien in public/exercise-media passen zur Zuordnung', () => {
     assert.deepEqual(checkMedia(), []);
   });
 
-  it('hat für jedes Bewegungsmuster einen Musterclip und Clips der Kernübungen', () => {
+  it('zeigt nur Clips von Übungen mit geprüfter Bewegung oder eigenem Kernclip, keine Musterclips', () => {
     const manifest = readManifest();
-    const library = JSON.parse(
-      readFileSync(new URL('../../docs/daten/uebungen-grundbestand.json', import.meta.url), 'utf8'),
-    ).exercises;
-    for (const exercise of library) {
-      assert.ok(manifest.patterns[exercise.movementPattern]?.default, exercise.movementPattern);
+    const assignment = readAssignment();
+    assert.equal(manifest.patterns, undefined);
+    for (const id of Object.keys(manifest.clips)) {
+      assert.ok(assignment[id]?.motion || assignment[id]?.legacy, id);
     }
-    for (const slug of [
-      'ex-squat',
-      'ex-bench',
-      'ex-deadlift',
-      'ex-pullup',
-      'ex-pushup',
-      'ex-curl',
-    ]) {
-      assert.ok(manifest.clips[slug], slug);
-    }
+    assert.ok(manifest.clips['ex-curl'].webm.startsWith('clip-'));
   });
 
-  it('übernimmt Clips mit Prüfsumme im Namen und ersetzt alte Fassungen', () => {
+  it('übernimmt eigene Clips mit Prüfsumme im Namen und ersetzt alte Fassungen', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gp-media-'));
-    publish(clipSource('ex-curl', 'erste'), dir);
-    const manifest = publish(clipSource('ex-curl', 'zweite'), dir);
-    const entry = manifest.clips['ex-curl'];
-    assert.match(entry.video, /^ex-curl-[0-9a-f]{8}\.mp4$/);
+    publish(clipSource('ex-squat', 'erste'), dir);
+    const manifest = publish(clipSource('ex-squat', 'zweite'), dir);
+    const entry = manifest.clips['ex-squat'];
+    assert.match(entry.video, /^ex-squat-[0-9a-f]{8}\.mp4$/);
+    assert.match(entry.webm, /^ex-squat-[0-9a-f]{8}\.webm$/);
     assert.equal(entry.durationMs, 2000);
     assert.equal(entry.bytes, 'zweite'.length);
-    assert.match(entry.webm, /^ex-curl-[0-9a-f]{8}\.webm$/);
-    assert.equal(manifest.patterns, undefined);
     assert.equal(readdirSync(dir).length, 4);
-    assert.deepEqual(checkMedia({ dir, exercises: CURL, builtIn: false }), []);
+    assert.deepEqual(checkMedia({ dir, exercises: EXERCISES, builtIn: false }), []);
   });
 
-  it('schreibt Muster und Geräteklassen ins Manifest der App', () => {
+  it('übernimmt den Stapellauf: neue Clips ersetzen alte, eigene nur für Kernübungen mit legacy', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gp-media-'));
-    const patterns = join(dir, '..', `muster-${Date.now()}.json`);
-    writeFileSync(
-      patterns,
-      JSON.stringify({
-        patterns: { elbow_flexion: { default: 'pattern-elbow_flexion' } },
-        equipmentClasses: { ez_bar: 'barbell' },
+    publish(clipSource('ex-squat', 'kern'), dir);
+    publish(clipSource('ex-row', 'alt'), dir);
+    adopt(batch({ 'ex-curl': ['00000001', 'alt'] }), dir, ASSIGNMENT);
+    const manifest = adopt(
+      batch({
+        'ex-curl': ['00000002', 'neu'],
+        'ex-hammercurl': ['00000003', 'hammer'],
+        // ohne Bewegung in der Zuordnung: nicht übernehmen
+        'ex-row': ['00000004', 'muster'],
       }),
+      dir,
+      ASSIGNMENT,
     );
-    const manifest = publish(clipSource('pattern-elbow_flexion', 'clip'), dir, patterns);
-    assert.deepEqual(manifest.equipmentClasses, { ez_bar: 'barbell' });
-    assert.deepEqual(checkMedia({ dir, exercises: CURL, builtIn: true }), []);
+    assert.deepEqual(Object.keys(manifest.clips), ['ex-curl', 'ex-hammercurl', 'ex-squat']);
+    assert.match(manifest.clips['ex-curl'].webm, /^clip-00000002-/);
+    assert.match(manifest.clips['ex-squat'].webm, /^ex-squat-/);
+    assert.equal(readdirSync(dir).length, 10);
     assert.deepEqual(
-      checkMedia({
-        dir,
-        exercises: [...CURL, { id: 'ex-squat', movementPattern: 'squat' }],
-        builtIn: true,
-      }),
-      ['squat: kein Musterclip (default)'],
+      checkMedia({ dir, exercises: EXERCISES, builtIn: true, assignment: ASSIGNMENT }),
+      [],
     );
   });
 
-  it('erlaubt geteilte Clips, neue Übungen aber nur auf dem Volume', () => {
+  it('erlaubt neue Übungen nur auf dem Volume', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gp-media-'));
     const entry = sharedClip(dir, '1a2b3c4d', 'geteilt');
     const manifest = {
       version: 2,
       clips: { 'ex-curl': entry, 'ex-0b1c2d3e-0000-4000-8000-000000000001': entry },
     };
-    assert.deepEqual(checkMedia({ dir, manifest, exercises: CURL, builtIn: false }), []);
-    const errors = checkMedia({ dir, manifest, exercises: CURL, builtIn: true });
+    assert.deepEqual(checkMedia({ dir, manifest, exercises: EXERCISES, builtIn: false }), []);
+    const errors = checkMedia({
+      dir,
+      manifest,
+      exercises: EXERCISES,
+      builtIn: true,
+      assignment: {},
+    });
     assert.ok(
-      errors.includes(
-        'ex-0b1c2d3e-0000-4000-8000-000000000001: weder Übung des Grundbestands noch Musterclip',
-      ),
+      errors.includes('ex-0b1c2d3e-0000-4000-8000-000000000001: keine Übung des Grundbestands'),
     );
-    assert.ok(!errors.some((e) => e.startsWith('ex-curl:')));
   });
 
-  it('übernimmt den Stapellauf in die App und ersetzt nur dessen frühere Clips', () => {
+  it('meldet Clips ohne Bewegung, fehlende Clips, Musterfelder, fehlende Dateien und falsche Prüfsummen', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gp-media-'));
-    publish(clipSource('ex-curl', 'eigener'), dir);
-    const old = mkdtempSync(join(tmpdir(), 'gp-batch-'));
-    writeFileSync(
-      join(old, 'manifest.json'),
-      JSON.stringify({ version: 2, clips: { 'ex-row': sharedClip(old, '00000001', 'alt') } }),
-    );
-    adopt(old, dir);
-    const batch = mkdtempSync(join(tmpdir(), 'gp-batch-'));
-    const neu = sharedClip(batch, '00000002', 'neu');
-    writeFileSync(
-      join(batch, 'manifest.json'),
-      JSON.stringify({ version: 2, clips: { 'ex-curl': neu, 'ex-row': neu, 'ex-dip': neu } }),
-    );
-    const manifest = adopt(batch, dir);
-    assert.match(manifest.clips['ex-curl'].webm, /^ex-curl-/);
-    assert.deepEqual(manifest.clips['ex-row'], neu);
-    assert.deepEqual(manifest.clips['ex-dip'], neu);
-    assert.equal(readdirSync(dir).filter((n) => n.startsWith('auto-')).length, 3);
-    const exercises = ['ex-curl', 'ex-row', 'ex-dip'].map((id) => ({ id, movementPattern: 'x' }));
-    assert.deepEqual(checkMedia({ dir, exercises, builtIn: false }), []);
-  });
-
-  it('meldet fremde Clips, fehlende Dateien, falsche Prüfsummen und fehlende Musterclips', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gp-media-'));
-    writeFileSync(join(dir, 'ex-curl-00000000.mp4'), 'clip');
+    writeFileSync(join(dir, 'ex-row-00000000.mp4'), 'clip');
     writeFileSync(join(dir, 'übrig.txt'), 'x');
     const manifest = {
       version: 2,
       clips: {
-        'ex-curl': {
-          webm: 'ex-curl-22222222.webm',
-          video: 'ex-curl-00000000.mp4',
-          poster: 'ex-curl-11111111.webp',
+        'ex-row': {
+          webm: 'ex-row-22222222.webm',
+          video: 'ex-row-00000000.mp4',
+          poster: 'ex-row-11111111.webp',
           bytes: 4,
           durationMs: 2000,
           size: 480,
         },
-        'ex-unbekannt': {
-          webm: 'z.webm',
-          video: 'x.mp4',
-          poster: 'y.webp',
-          bytes: 1,
-          durationMs: 0,
-          size: 480,
-        },
+        'ex-squat': sharedClip(dir, '00000009', 'falsch'),
       },
       patterns: { elbow_flexion: { default: 'pattern-elbow_flexion' } },
     };
-    const errors = checkMedia({ dir, manifest, exercises: CURL, builtIn: true });
-    assert.ok(errors.includes('ex-curl: Prüfsumme von ex-curl-00000000.mp4 passt nicht'));
-    assert.ok(errors.includes('ex-curl: ex-curl-11111111.webp fehlt'));
-    assert.ok(errors.includes('ex-unbekannt: weder Übung des Grundbestands noch Musterclip'));
+    const errors = checkMedia({
+      dir,
+      manifest,
+      exercises: EXERCISES,
+      builtIn: true,
+      assignment: ASSIGNMENT,
+    });
+    assert.ok(
+      errors.includes('patterns und equipmentClasses gibt es nicht mehr (keine Musterclips)'),
+    );
+    assert.ok(errors.includes('ex-row: eigener Clip nur für Kernübungen mit legacy'));
+    assert.ok(errors.includes('ex-squat: Clip ohne geprüfte Bewegung in zuordnung.json'));
+    assert.ok(errors.includes('ex-curl: Clip fehlt (m-curl-stand)'));
+    assert.ok(errors.includes('ex-row: Prüfsumme von ex-row-00000000.mp4 passt nicht'));
+    assert.ok(errors.includes('ex-row: ex-row-11111111.webp fehlt'));
     assert.ok(errors.includes('übrig.txt: Datei ohne Eintrag im Manifest'));
-    assert.ok(errors.includes('elbow_flexion.default: Clip pattern-elbow_flexion fehlt in clips'));
   });
 });

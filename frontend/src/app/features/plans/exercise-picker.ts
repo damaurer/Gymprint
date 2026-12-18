@@ -22,10 +22,13 @@ import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { PLAN_LIMITS } from '../../core/plans/plan';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
+import { ExerciseThumb } from '../exercises/exercise-thumb';
+import { HowToSheet, type HowToSheetData, howToData } from '../exercises/how-to-sheet';
 import { AskCoach } from '../../shared/ask-coach/ask-coach';
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
 
 export interface ExercisePickerData {
   /** Übungen, die schon im Plan stehen (Kennzeichen „im Plan“). */
@@ -41,11 +44,21 @@ const ROW_HEIGHT = 72;
  * Bildschirm `UebungAuswahl` (#59, docs/04 §5.5, FA-PLAN-04): Suche und Filter-Chips (Muskelgruppe, Equipment) über den
  * Index auf dem Gerät, also auch offline; Mehrfachauswahl mit Zähler. Schließt mit den gewählten Übungs-IDs in der
  * Reihenfolge der Auswahl. Erster Chip ist „in meinem Gym ausführbar“ (#85, FR-11 über
- * `ExecutabilityService.inMyGym`); ohne festes Gym fehlt er, ein Hinweis sagt warum.
+ * `ExecutabilityService.inMyGym`); ohne festes Gym fehlt er, ein Hinweis sagt warum. Jede Zeile zeigt vorn die
+ * Ausführung als Vorschaubild, das Clip und Beschreibung groß öffnet (ADR 0118).
  */
 @Component({
   selector: 'gp-exercise-picker',
-  imports: [AskCoach, Button, Chip, Icon, NumberPipe, ScrollingModule, TranslatePipe],
+  imports: [
+    AskCoach,
+    Button,
+    Chip,
+    ExerciseThumb,
+    Icon,
+    NumberPipe,
+    ScrollingModule,
+    TranslatePipe,
+  ],
   template: `
     <h2 class="title">{{ 'plans.picker.title' | translate }}</h2>
     <p class="counter" role="status" data-testid="picker-count">
@@ -143,9 +156,20 @@ const ROW_HEIGHT = 72;
               [attr.aria-posinset]="i + 1"
             >
               @let chosen = selected().includes(exercise.id);
+              <!-- Ausführung vor der Wahl ansehen (ADR 0118): Vorschaubild öffnet Clip und Beschreibung groß -->
+              <button
+                type="button"
+                class="thumb"
+                data-testid="picker-how-to"
+                [attr.aria-label]="'workout.howToOpen' | translate: { name: name(exercise) }"
+                (click)="showHowTo(exercise)"
+              >
+                <gp-exercise-thumb [exercise]="exercise" />
+              </button>
               <button
                 type="button"
                 class="row"
+                data-testid="picker-row"
                 [class.chosen]="chosen"
                 [attr.aria-pressed]="chosen"
                 [disabled]="!chosen && left() === 0"
@@ -252,15 +276,32 @@ const ROW_HEIGHT = 72;
     }
 
     .item {
+      display: flex;
+      gap: var(--gp-space-2);
       height: var(--picker-row-height);
       padding-bottom: var(--gp-space-2);
     }
 
+    .thumb {
+      flex: none;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: var(--gp-radius-m);
+      background: none;
+      cursor: pointer;
+      --gp-thumb-size: calc(var(--picker-row-height) - var(--gp-space-2) - 2px);
+    }
+
+    .thumb:hover {
+      border-color: var(--gp-color-outline);
+    }
+
     .row {
       display: flex;
+      flex: 1;
       align-items: center;
       gap: var(--gp-space-3);
-      width: 100%;
+      min-width: 0;
       height: 100%;
       padding: 0 var(--gp-space-3) 0 var(--gp-space-4);
       border: 1px solid transparent;
@@ -337,6 +378,7 @@ export class ExercisePicker {
   private readonly language = inject(PreferencesService).language;
   private readonly translate = inject(TranslateService);
   private readonly executability = inject(ExecutabilityService);
+  private readonly sheets = inject(SheetService);
 
   protected readonly rowHeight = ROW_HEIGHT;
   protected readonly maxExercises = PLAN_LIMITS.exercises;
@@ -403,6 +445,12 @@ export class ExercisePicker {
   protected toggleExercise(id: string): void {
     if (!this.selected().includes(id) && this.left() <= 0) return;
     this.toggle(this.selected, id);
+  }
+
+  /** Ausführung groß mit Beschreibung; die Auswahl bleibt darunter offen. */
+  protected showHowTo(exercise: LibraryExercise): void {
+    const data = howToData(exercise, this.language());
+    this.sheets.open<void, HowToSheetData>(HowToSheet, { data, label: data.name });
   }
 
   protected done(): void {

@@ -17,11 +17,11 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Manifest der Animationen (ADR 0118, Format {@code docs/formate/uebungsmedien.schema.json}): die App bringt Musterclips
- * je Bewegungsmuster, Gerätevarianten und Kernübungen mit ({@code static/exercise-media/manifest.json}); Clips je Übung
- * liegen auf dem Volume ({@code gymprint.exercise-media.location}) mit eigenem Manifest und ergänzen oder ersetzen
- * Einträge unter {@code clips}. Muster und Geräteklassen kommen immer aus der App. Das Ergebnis bleibt im Speicher,
- * bis sich das Manifest auf dem Volume ändert.
+ * Manifest der Animationen (ADR 0118, Format {@code docs/formate/uebungsmedien.schema.json}): die App bringt die Clips
+ * des Grundbestands mit ({@code static/exercise-media/manifest.json}); Clips für später hinzugekommene Übungen liegen
+ * auf dem Volume ({@code gymprint.exercise-media.location}) mit eigenem Manifest und ergänzen oder ersetzen Einträge
+ * unter {@code clips}. Es gibt nur Clips je Übung, keine Musterclips: Übungen ohne Clip zeigen „Animation folgt“. Das
+ * Ergebnis bleibt im Speicher, bis sich das Manifest auf dem Volume ändert.
  */
 @Service
 public class ExerciseMediaManifest {
@@ -67,10 +67,6 @@ public class ExerciseMediaManifest {
         if (volume != null && volume.path("clips").isObject()) {
             clips.setAll((ObjectNode) volume.get("clips"));
         }
-        result.set("patterns", builtIn != null && builtIn.path("patterns").isObject()
-                ? builtIn.get("patterns") : json.createObjectNode());
-        result.set("equipmentClasses", builtIn != null && builtIn.path("equipmentClasses").isObject()
-                ? builtIn.get("equipmentClasses") : json.createObjectNode());
         String text = json.writeValueAsString(result);
         return new Manifest(text, sha256(text));
     }

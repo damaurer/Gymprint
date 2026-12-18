@@ -70,17 +70,6 @@ import { Button } from '../../shared/ui/button/button';
           <figcaption class="hint" role="status">
             {{ 'exercises.media.unavailable' | translate }}
           </figcaption>
-        } @else if (m.pattern) {
-          <figcaption class="hint" data-testid="exercise-media-pattern">
-            {{
-              'exercises.media.pattern'
-                | translate
-                  : {
-                      pattern:
-                        'exercises.value.movementPattern.' + exercise().movementPattern | translate,
-                    }
-            }}
-          </figcaption>
         }
       </figure>
     } @else if (service.loaded() && !compact()) {

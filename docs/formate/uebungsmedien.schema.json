@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://gymprint.app/schema/uebungsmedien.json",
   "title": "Animationen der Übungen (Manifest)",
-  "description": "frontend/public/exercise-media/manifest.json (mit patterns) und manifest.json auf dem Volume (nur clips); der Server führt beide unter /exercise-media/manifest.json zusammen (ADR 0118). Geprüft von frontend/tools/exercise-media.test.mjs.",
+  "description": "frontend/public/exercise-media/manifest.json (Clips des Grundbestands) und manifest.json auf dem Volume (Clips später hinzugekommener Übungen); der Server führt beide unter /exercise-media/manifest.json zusammen (ADR 0118). Nur Clips je Übung, keine Musterclips. Geprüft von frontend/tools/exercise-media.test.mjs gegen tools/animation/zuordnung.json.",
   "type": "object",
   "required": [
     "version",
@@ -14,10 +14,10 @@
       "const": 2
     },
     "clips": {
-      "description": "Clips je Übung des Grundbestands (Slug, z. B. ex-squat) oder Musterclip (pattern-<muster>[-<gerät>]).",
+      "description": "Clip je Übung (Slug, z. B. ex-curl). Dateien heißen clip-<schlüssel>-<prüfsumme> (aus Bewegung, Gerät und Muskeln, von Übungen mit gleichem Schlüssel geteilt) oder <slug>-<prüfsumme> (eigener Clip einer Kernübung).",
       "type": "object",
       "propertyNames": {
-        "pattern": "^(?:ex|pattern)-[a-z0-9_-]+$"
+        "pattern": "^ex-[a-z0-9-]+$"
       },
       "additionalProperties": {
         "type": "object",
@@ -32,19 +32,19 @@
         "additionalProperties": false,
         "properties": {
           "webm": {
-            "description": "VP9 in WebM (erste Quelle, frei von Lizenzgebühren), <id>-<prüfsumme>.webm",
+            "description": "VP9 in WebM (erste Quelle, frei von Lizenzgebühren), <clip>-<prüfsumme>.webm",
             "type": "string",
-            "pattern": "^(?:ex|pattern)-[a-z0-9_-]+-[0-9a-f]{8}\\.webm$"
+            "pattern": "^(?:ex-[a-z0-9-]+|clip-[0-9a-f]{8})-[0-9a-f]{8}\\.webm$"
           },
           "video": {
-            "description": "H.264 in MP4 (Rückfall, z. B. ältere Safari), Dateiname <id>-<erste 8 Zeichen SHA-256>.mp4",
+            "description": "H.264 in MP4 (Rückfall, z. B. ältere Safari), <clip>-<erste 8 Zeichen SHA-256>.mp4",
             "type": "string",
-            "pattern": "^(?:ex|pattern)-[a-z0-9_-]+-[0-9a-f]{8}\\.mp4$"
+            "pattern": "^(?:ex-[a-z0-9-]+|clip-[0-9a-f]{8})-[0-9a-f]{8}\\.mp4$"
           },
           "poster": {
-            "description": "Standbild aus der Arbeitsphase als WebP, <id>-<prüfsumme>.webp",
+            "description": "Standbild aus der Arbeitsphase als WebP, <clip>-<prüfsumme>.webp",
             "type": "string",
-            "pattern": "^(?:ex|pattern)-[a-z0-9_-]+-[0-9a-f]{8}\\.webp$"
+            "pattern": "^(?:ex-[a-z0-9-]+|clip-[0-9a-f]{8})-[0-9a-f]{8}\\.webp$"
           },
           "bytes": {
             "description": "Größe des MP4-Clips",
@@ -63,26 +63,6 @@
             "const": 480
           }
         }
-      }
-    },
-    "patterns": {
-      "description": "Nur im Manifest der App: je Bewegungsmuster der Clip für Übungen ohne eigenen (default) und abweichende je Gerät oder Geräteklasse.",
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "required": [
-          "default"
-        ],
-        "additionalProperties": {
-          "type": "string"
-        }
-      }
-    },
-    "equipmentClasses": {
-      "description": "Nur im Manifest der App: Gerät → Geräteklasse für die Wahl des Musterclips (z. B. ez_bar → barbell).",
-      "type": "object",
-      "additionalProperties": {
-        "type": "string"
       }
     }
   }
