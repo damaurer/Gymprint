@@ -9,6 +9,7 @@ Slug `geraet-baelle-rollen`
 | Faszienrolle | Zylinder 33 cm lang, Ø 14 cm, Schaumstoff mit Noppen bzw. glatt | schwarz |
 | Massagekugel | Ø 8 cm (Fußsohle, Nacken: Duoball 2 × Ø 8 cm) | hart |
 | Bauchroller | Rad Ø 18 cm, 6 cm breit, mittig auf einer Achse; zwei Griffe je 13 cm beidseits, Ø 3 cm | Rad gummiert |
+| Bosu-Ball | Halbkugel Ø 63 cm, 25 cm hoch, auf einer festen Kunststoffplatte; Kuppe gibt bei Belastung 5–8 cm nach, Plattenseite unten | Kuppe blau-grau gummiert |
 | Balance-Board | runde Platte Ø 40 cm, 2 cm dick, unten Halbkugel Ø 15 cm, 6 cm hoch; neigt bis 15° in jede Richtung | Holz/Kunststoff |
 
 ## In der Animation
