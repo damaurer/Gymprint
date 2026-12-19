@@ -423,3 +423,8 @@ html.login-pf {
   align-items: center;
   justify-content: center;
 }
+
+/* „Mit Passkey anmelden“ unter „Anmelden“ (ADR 0120): Abstand wie zwischen Formularfeldern, auch auf dem Smartphone */
+.login-pf #authenticateWebAuthnButton {
+  margin-top: var(--gp-space-3);
+}

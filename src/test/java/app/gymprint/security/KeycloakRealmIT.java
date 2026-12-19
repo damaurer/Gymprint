@@ -159,6 +159,39 @@ class KeycloakRealmIT {
         assertThat(get(css.replace("/css/gymprint.css", "/fonts/inter-latin-wght-normal.woff2")).statusCode()).isEqualTo(200);
     }
 
+    /** ADR 0120: Passkeys mit Prüfung der Person am Gerät, auffindbar; RS256 für Windows Hello. */
+    @Test
+    void passkeysAreEnabledWithUserVerification() {
+        assertThat(centralRealm.getWebAuthnPolicyPasswordlessPasskeysEnabled()).isTrue();
+        assertThat(centralRealm.getWebAuthnPolicyPasswordlessUserVerificationRequirement()).isEqualTo("required");
+        assertThat(centralRealm.getWebAuthnPolicyPasswordlessRequireResidentKey()).isEqualTo("Yes");
+        assertThat(centralRealm.getWebAuthnPolicyPasswordlessRpEntityName()).isEqualTo("Gymprint");
+        assertThat(centralRealm.getWebAuthnPolicyPasswordlessSignatureAlgorithms()).containsExactlyInAnyOrder("ES256", "RS256");
+        var flows = KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).flows();
+        assertThat(flows.getRequiredAction("webauthn-register-passwordless").isEnabled()).isTrue();
+    }
+
+    /** ADR 0120: Das Feld „E-Mail oder Benutzername“ bietet gespeicherte Passkeys an, dazu eine eigene Schaltfläche. */
+    @Test
+    void loginPageOffersPasskeys() throws Exception {
+        String page = get(realmUrl() + "/protocol/openid-connect/auth?" + authorizationQuery()).body();
+        assertThat(page).contains("autocomplete=\"username webauthn\"", "Mit Passkey anmelden");
+    }
+
+    /** ADR 0120: TOTP für Administratoren nur, wenn die Anmeldung nicht per Passkey lief. */
+    @Test
+    void adminSecondFactorIsSkippedOnlyAfterPasskey() {
+        var flows = KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).flows();
+        var executions = flows.getExecutions("gymprint-admin-second-factor");
+        assertThat(executions)
+            .extracting(execution -> execution.getProviderId() + ":" + execution.getRequirement())
+            .containsExactly("conditional-user-role:REQUIRED", "conditional-credential:REQUIRED", "auth-otp-form:REQUIRED");
+        String config = executions.get(1).getAuthenticationConfig();
+        assertThat(flows.getAuthenticatorConfig(config).getConfig())
+            .containsEntry("credentials", "webauthn-passwordless")
+            .containsEntry("included", "false");
+    }
+
     @Test
     void registrationIsNotReachable() throws Exception {
         HttpResponse<String> registration = get(realmUrl() + "/protocol/openid-connect/registrations?" + authorizationQuery());

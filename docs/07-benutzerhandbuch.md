@@ -171,7 +171,9 @@ Wurde der Server aus einer Sicherung wiederhergestellt, sendet die App beim näc
 - **Erstes Passwort setzen:** Der Einladungslink führt auf **„Passwort setzen“** („Lege ein neues Passwort fest, um dein Konto zu aktivieren.“). Danach bestätigst du deine E-Mail-Adresse. Der Link gilt 7 Tage und nur einmal. Ist er abgelaufen („Der Link ist abgelaufen. …“), bittest du die einladende Person um eine neue Einladung.
 - **Zweiter Faktor:** Verlangt der Betreiber ihn (für Administratoren immer), richtest du ihn beim ersten Anmelden unter **„Zweiten Faktor einrichten“** mit einer Authenticator-App ein und gibst danach bei jeder Anmeldung den **„Einmalcode“** ein.
 
-Name, Passwort und zweiter Faktor lassen sich später unter Einstellungen → Konto → **„Konto bei der Anmeldung verwalten“** ändern.
+- **„Mit Passkey anmelden“:** Hast du einen Passkey eingerichtet (Einstellungen → Konto → **„Passkey einrichten“**), tippst du auf diese Schaltfläche oder wählst den Passkey direkt im Feld **„E-Mail oder Benutzername“**. Dein Gerät fragt nach Fingerabdruck, Face ID oder der Displaysperre; ein Passwort brauchst du dann nicht. Als Administrator entfällt damit auch der Einmalcode.
+
+Name, Passwort, zweiter Faktor und Passkeys lassen sich später unter Einstellungen → Konto → **„Konto bei der Anmeldung verwalten“** ändern.
 
 ### 2.3 Datenschutzhinweise
 
@@ -937,7 +939,8 @@ Das neue Gerät ist sofort nutzbar. Die Administration prüft neue Gerätedatens
 | | Speicher auf diesem Gerät | Belegung, „Dauerhaft speichern“ und „Offline-Daten löschen“ (nur online) |
 | | Daten exportieren | Lädt alle deine Daten als JSON-Datei herunter (Datenauskunft); offline aus den Daten des Geräts |
 | | Daten importieren | Gymprint- oder LOCALlift-Sicherung wählen. Eine Vorschau zeigt „Übernommen werden“, „Schon vorhanden“, „Abweichend, dein Stand bleibt“ und „Nicht übernommen“ (Kontrahenten-Verbindungen, Einwilligungen); mehrfaches Importieren erzeugt keine Doppelten. Nur online |
-| Konto | „Angemeldet als …“ | **„Konto bei der Anmeldung verwalten“** (Name, Passwort, zweiter Faktor). Dein Name erscheint im Kontrahenten-Modus |
+| Konto | „Angemeldet als …“ | **„Konto bei der Anmeldung verwalten“** (Name, Passwort, zweiter Faktor, Passkeys). Dein Name erscheint im Kontrahenten-Modus |
+| Konto | **„Mit Fingerabdruck oder Face ID anmelden“** | **„Passkey einrichten“** (nur online) führt zur Anmeldeseite: Namen für den Passkey eingeben, dann Fingerabdruck, Face ID oder Displaysperre bestätigen. Danach zeigt die Karte „Passkey eingerichtet.“ bzw. „Einrichtung abgebrochen.“. Kann der Browser keine Passkeys, steht dort ein Hinweis statt der Schaltfläche |
 | | Lokale Daten beim Abmelden löschen | Sinnvoll auf fremden Geräten; geht erst, wenn alle Änderungen übertragen sind |
 | | **Abmelden** | Beendet die Sitzung auf diesem Gerät und beim Anmeldedienst |
 | | Administration | Nur für Administratoren sichtbar (Teil IV) |

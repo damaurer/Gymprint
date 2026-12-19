@@ -4,6 +4,7 @@ import app.gymprint.account.service.ProfileSyncOidcUserService;
 import app.gymprint.account.service.UserProfileService;
 import app.gymprint.security.AuthoritiesConstants;
 import app.gymprint.security.ContentSecurityPolicyHeaderWriter;
+import app.gymprint.security.KeycloakActions;
 import app.gymprint.security.KeycloakAuthoritiesMapper;
 import app.gymprint.security.LoginMetrics;
 import app.gymprint.security.SessionBackChannelLogoutHandler;
@@ -92,7 +93,9 @@ public class SecurityConfiguration {
             )
             .oauth2Login(login ->
                 login
-                    .successHandler(logins.successHandler())
+                    // Passkey einrichten (ADR 0120): kc_action an Keycloak, danach zurück zu den Einstellungen
+                    .authorizationEndpoint(authorization -> authorization.authorizationRequestResolver(KeycloakActions.requestResolver(clientRegistrations)))
+                    .successHandler(KeycloakActions.successHandler(logins.successHandler()))
                     .failureHandler(logins.failureHandler())
                     // Token-Abfrage über den ausgehenden Proxy (#123, OidcClientConfiguration)
                     .tokenEndpoint(token -> token.accessTokenResponseClient(authorizationCodeTokens))

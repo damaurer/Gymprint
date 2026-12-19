@@ -119,6 +119,45 @@ class KeycloakLoginIT {
         assertThat(get("/api/account").statusCode()).isEqualTo(401);
     }
 
+    /**
+     * ADR 0120: „Passkey einrichten“ führt angemeldet direkt zur Einrichtung in Keycloak; Abbrechen führt mit Ergebnis
+     * zurück zu den Einstellungen, die Sitzung bleibt. Andere Aktionen reicht der Server nicht weiter.
+     */
+    @Test
+    void passkeySetupStartsInKeycloakAndReturnsToSettings() throws Exception {
+        signIn("sportler1", "sportler1");
+
+        HttpResponse<String> other = get("/oauth2/authorization/keycloak?kc_action=delete_account");
+        assertThat(location(other)).doesNotContain("kc_action");
+
+        HttpResponse<String> toKeycloak = get("/oauth2/authorization/keycloak?kc_action=webauthn-register-passwordless");
+        assertThat(toKeycloak.statusCode()).isEqualTo(302);
+        assertThat(location(toKeycloak)).contains("kc_action=webauthn-register-passwordless");
+        // Keycloak leitet mit bestehender Sitzung auf die Seite der Aktion weiter
+        HttpResponse<String> register = http.send(HttpRequest.newBuilder(URI.create(location(toKeycloak))).build(), HttpResponse.BodyHandlers.ofString());
+        while (register.statusCode() == 302 && location(register).startsWith(keycloak.getAuthServerUrl())) {
+            register = http.send(HttpRequest.newBuilder(URI.create(location(register))).build(), HttpResponse.BodyHandlers.ofString());
+        }
+        assertThat(register.statusCode()).as("Einrichtung in Keycloak, Weiterleitung: %s", register.headers().firstValue("Location")).isEqualTo(200);
+        assertThat(register.body()).contains("Passkey einrichten").contains("cancel-aia");
+
+        Matcher action = FORM_ACTION.matcher(register.body());
+        assertThat(action.find()).as("Formular der Einrichtung").isTrue();
+        HttpResponse<String> cancelled = http.send(
+            HttpRequest.newBuilder(URI.create(action.group(1).replace("&amp;", "&")))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString("cancel-aia=true"))
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        );
+        assertThat(cancelled.statusCode()).isEqualTo(302);
+        assertThat(location(cancelled)).contains("kc_action_status=cancelled");
+        HttpResponse<String> back = http.send(HttpRequest.newBuilder(URI.create(location(cancelled))).build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(back.statusCode()).isEqualTo(302);
+        assertThat(location(back)).endsWith("/settings?passkey=cancelled");
+        assertThat(get("/api/account").statusCode()).isEqualTo(200);
+    }
+
     @Test
     void wrongPasswordDoesNotSignIn() throws Exception {
         HttpResponse<String> loginPage = followToLoginPage();
