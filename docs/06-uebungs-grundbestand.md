@@ -71,7 +71,7 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 | Abgeleitete Zuordnungen | regelbasiert, mit Fehlern ist zu rechnen, vor allem bei wger-Einträgen ohne Muskelangabe | Stichproben, Korrektur in der Prüfung (E-57) |
 | Schwierigkeit | bei 645 Einträgen leer | in der Prüfung ergänzen |
 | Ähnliche Übungen | nahe Varianten sind bewusst getrennt geblieben; echte Dubletten mit sehr unterschiedlichen Namen können noch enthalten sein | Zusammenführen in der Prüfung |
-| Animationen | alle 1.520 Übungen mit eigenem Clip nach ihrem Ausführungstext: 1.174 Bewegungen in 9 Chargen, 1.397 Clips (Bewegung + Gerät + Muskeln), Spezifikation je Übung als Issue (Epic #327) | gerendert mit `tools/animation`, Format und Ablage nach ADR 0118 (FA-EXER-16); ohne passende Bewegung „Animation folgt“ |
+| Animationen | alle 1.520 Übungen mit eigenem Clip nach ihrem Ausführungstext: 1.189 Bewegungen in 9 Chargen, 1.395 Clips (Bewegung + Gerät + Muskeln), Spezifikation je Übung als Issue (Epic #327) | gerendert mit `tools/animation`, Format und Ablage nach ADR 0118 (FA-EXER-16); ohne passende Bewegung „Animation folgt“ |
 
 ## 6. Gerätetypen
 

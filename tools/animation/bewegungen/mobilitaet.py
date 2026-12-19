@@ -493,8 +493,8 @@ M['m-worlds-greatest'] = merge(FRONT, {'anchor': ['footR', None], 'target': [0, 
     'R': merge(T(55, twist=45, head=[30, 0, 60]), LUNGE_KNEE, A('L', [0, -170], [0, -170], [0, -170]), A('R', [0, -6], [0, -6], [70, -6])),
     'D': merge(T(95, head=110), L('L', 100, 90, 120), L('R', -20, -80, -60),
                both('upperarm', 0.2, -0.3, -1), both('forearm', 0.2, -0.3, -1), both('hand', 0.1, -1, -0.15))},
-    'seq': [['A', 'B', 16], ['B', 'B', 10], ['B', 'C', 16], ['C', 'C', 14], ['C', 'R', 18], ['R', 'R', 16], ['R', 'C', 14],
-            ['C', 'D', 16], ['D', 'D', 14], ['D', 'A', 20]]})
+    'seq': [['A', 'B', 16], ['B', 'B', 6], ['B', 'C', 16], ['C', 'C', 10], ['C', 'R', 18], ['R', 'R', 14], ['R', 'C', 14],
+            ['C', 'D', 16], ['D', 'D', 12], ['D', 'A', 18]]})
 PIGEON_LEGS = dirs(thighL=(0.3, -1, -0.12), shinL=(-1, 0.1, -0.08), footL=(-0.4, 0, -1), thighR=(-0.05, 1, -0.1), shinR=(0, 1, -0.05),
                    footR=(0, 1, -0.4))
 M['m-pigeon'] = merge(FLOOR_CAM, {'anchor': ['root', [0, 0.1, 0.2]], 'ground': 'floor', 'poses': {
