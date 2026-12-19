@@ -10,6 +10,8 @@ halten und ohne Absetzen des Gewichts zurück; das linke Bein bleibt ruhig häng
 
 ## Gerät und Aufbau
 
+Gerät: [Beinstrecker-Maschine](../geraete/beinstrecker.md).
+
 - Wie beim Beinstrecker: Sitz 50 cm hoch, Rückenlehne 10° zurückgeneigt, Drehachse in Flucht des rechten Kniegelenks.
 - Fußpolster (Ø 12 cm) vor dem unteren Drittel des rechten Schienbeins, Mitte 33 cm unter der Achse, 7 cm über dem
   Sprunggelenk, also nicht auf dem Knöchel.

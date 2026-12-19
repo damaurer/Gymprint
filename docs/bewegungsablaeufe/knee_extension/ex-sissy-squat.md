@@ -10,6 +10,8 @@ Oberschenkelvorderseiten zurück in den Stand drücken.
 
 ## Gerät und Aufbau
 
+Gerät: [Power Rack (Kniebeugenständer)](../geraete/rack.md).
+
 Senkrechter Pfosten oder Rackstrebe 45 cm links neben der Körpermitte, auf Höhe der Fußspitzen. Kein Gewicht.
 
 ## Ausgangsposition

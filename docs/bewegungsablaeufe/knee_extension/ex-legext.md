@@ -9,6 +9,8 @@ vollständigen Streckung nach vorn oben schwenken, 1 s halten, langsam zurück b
 
 ## Gerät und Aufbau
 
+Gerät: [Beinstrecker-Maschine](../geraete/beinstrecker.md).
+
 - Sitzfläche waagerecht, Oberkante 50 cm über dem Boden, Sitztiefe so, dass die Kniekehlen an der Vorderkante des
   Sitzes liegen und zwischen Kniekehle und Sitzkante zwei Finger (3 cm) frei bleiben.
 - Rückenlehne 10° nach hinten geneigt (Winkel zwischen Sitz und Lehne 100°), lückenlos am Rücken vom Becken bis zu den

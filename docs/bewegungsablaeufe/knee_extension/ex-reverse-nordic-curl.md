@@ -10,6 +10,8 @@ indem sich nur die Knie öffnen, und mit den Oberschenkelvorderseiten zurück in
 
 ## Gerät und Aufbau
 
+Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md).
+
 Matte (1 cm dick) auf dem Boden. Kein Gewicht.
 
 ## Ausgangsposition
