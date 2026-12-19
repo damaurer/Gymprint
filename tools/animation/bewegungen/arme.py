@@ -48,6 +48,12 @@ M['m-curl-stand-one'] = merge(FRONT, STAND, {'hold': 'R', 'pull': [-0.2, -0.6, 0
                                              'poses': {'A': down('LR'), 'B': merge(down('L'), curl(sides='R'))}, 'seq': SEQ})
 M['m-curl-wide'] = merge(FRONT, STAND, {'hold': 'both', 'pull': LOW_FRONT,
                                         'poses': {'A': down(spread=-14), 'B': curl(spread=-14)}, 'seq': SEQ})
+# Drop-Curl: beide Unterarme oben vor der Brust, ein Arm senkt sich und kommt zurück, dann der andere
+UP_CHEST = arm(-4, 105, 110, spread=4)
+M['m-curl-drop'] = merge(FRONT, STAND, {'hold': 'both', 'poses': {
+    'A': UP_CHEST, 'L': merge(arm(-4, 105, 110, spread=4, sides='R'), arm(-2, 8, 12, spread=-4, sides='L')),
+    'R': merge(arm(-4, 105, 110, spread=4, sides='L'), arm(-2, 8, 12, spread=-4, sides='R'))},
+    'seq': [['A', 'L', 22], ['L', 'L', 2], ['L', 'A', 16], ['A', 'A', 4], ['A', 'R', 22], ['R', 'R', 2], ['R', 'A', 16], ['A', 'A', 4]]})
 M['m-curl-drag'] = merge(FRONT, STAND, {'hold': 'both', 'poses': {
     'A': down(), 'B': arm(-55, 85, 90, spread=-8)}, 'seq': SEQ})
 M['m-curl-to-press'] = merge(FRONT, STAND, {'hold': 'both', 'poses': {
@@ -59,6 +65,12 @@ M['m-curl-incline'] = merge(LOW, {
     'props': [seat(y=0.12, top=0.43), pad([0, 0.43, 0.68], [0.16, 0.04, 0.36], rot=-45)],
     'poses': {'A': merge(torso(-45, head=-35), SEAT_LEGS, arm(0, spread=-4)),
               'B': merge(torso(-45, head=-35), SEAT_LEGS, arm(0, 130, 140, spread=-4))}, 'seq': SLOW})
+# W-Curl: Schrägbank etwa 60 Grad, Arme hängen leicht abgespreizt, Handflächen nach außen gedreht
+M['m-curl-incline-w'] = merge(LOW, {
+    'anchor': ['root', [0, 0.1, 0.5]], 'ground': 'none', 'hold': 'both',
+    'props': [seat(y=0.12, top=0.43), pad([0, 0.32, 0.74], [0.16, 0.04, 0.36], rot=-30)],
+    'poses': {'A': merge(torso(-30, head=-22), SEAT_LEGS, arm(0, spread=-16)),
+              'B': merge(torso(-30, head=-22), SEAT_LEGS, arm(0, 130, 140, spread=-16))}, 'seq': SLOW})
 # Scott-Curl: Oberarme liegen schräg auf dem Pult vor der Brust
 PREACHER_PAD = pad([0, -0.1, 0.84], [0.22, 0.17, 0.03], rot=45)
 M['m-curl-preacher'] = merge(LOW, {
@@ -69,6 +81,11 @@ M['m-curl-preacher'] = merge(LOW, {
 M['m-curl-preacher-one'] = merge(M['m-curl-preacher'], {
     'hold': 'R', 'poses': {'A': merge(torso(10), SEAT_LEGS, arm(0, spread=-6, sides='L'), arm(45, 50, 55, spread=-4, sides='R')),
                            'B': merge(torso(10), SEAT_LEGS, arm(0, spread=-6, sides='L'), arm(45, 170, 175, spread=-4, sides='R'))}})
+# Scott-Curl einarmig mit gedrehtem Körper (Textabgleich 17.12.2026): Schulter nach außen bzw. innen rotiert
+for _mid, _tw in (('m-curl-preacher-one-out', 18), ('m-curl-preacher-one-in', -18)):
+    M[_mid] = merge(M['m-curl-preacher'], {
+        'hold': 'R', 'poses': {'A': merge(torso(10, twist=_tw), SEAT_LEGS, arm(0, spread=-6, sides='L'), arm(45, 50, 55, spread=-4, sides='R')),
+                               'B': merge(torso(10, twist=_tw), SEAT_LEGS, arm(0, spread=-6, sides='L'), arm(45, 170, 175, spread=-4, sides='R'))}})
 # Konzentrationscurl: sitzend vorgebeugt, Ellbogen an der Innenseite des Oberschenkels
 CONC_LEGS = leg(85, 0, spread=22)
 M['m-curl-concentration'] = seated(hold='R', poses={
@@ -365,6 +382,22 @@ SPEC = {
         'start': 'Wie am Scott-Pult, nur der rechte Oberarm liegt auf dem Polster, der linke hängt locker.',
         'pose': {'A': 'Rechter Arm fast gestreckt auf dem Polster.', 'B': 'Rechter Ellbogen gebeugt bis etwa 125°.'},
         'ruhig': 'Rumpf, Beine, linker Arm, rechter Oberarm auf dem Polster.', 'boden': 'Becken auf dem Sitz, Füße am Boden.'},
+    'm-curl-preacher-one-out': {
+        'start': 'Sitzend am Scott-Pult, Kurzhantel in der rechten Hand, rechter Oberarm auf dem Polster; der Oberkörper ist leicht vom arbeitenden Arm weg nach links gedreht, sodass die rechte Schulter nach außen rotiert ist. Der linke Arm hängt locker.',
+        'pose': {'A': 'Rechter Arm fast gestreckt auf dem Polster.', 'B': 'Rechter Ellbogen gebeugt bis etwa 125°, Hantel vor der Schulter.'},
+        'ruhig': 'Gedrehter Rumpf, Beine, linker Arm, rechter Oberarm auf dem Polster.', 'boden': 'Becken auf dem Sitz, Füße am Boden.'},
+    'm-curl-preacher-one-in': {
+        'start': 'Sitzend am Scott-Pult, Kurzhantel in der rechten Hand, rechter Oberarm auf dem Polster; der Oberkörper ist leicht zum arbeitenden Arm hin nach rechts gedreht, sodass die rechte Schulter nach innen rotiert ist. Der linke Arm hängt locker.',
+        'pose': {'A': 'Rechter Arm fast gestreckt auf dem Polster.', 'B': 'Rechter Ellbogen gebeugt bis etwa 125°, Hantel vor der Schulter.'},
+        'ruhig': 'Gedrehter Rumpf, Beine, linker Arm, rechter Oberarm auf dem Polster.', 'boden': 'Becken auf dem Sitz, Füße am Boden.'},
+    'm-curl-drop': {
+        'start': 'Aufrecht stehend, in jeder Hand eine Kurzhantel; beide Unterarme sind vor der Brust angehoben (Ellbogen etwa 105° gebeugt) und zeigen leicht zueinander, Oberarme am Rumpf.',
+        'pose': {'A': 'Beide Unterarme oben auf Brusthöhe.', 'L': 'Linke Hantel langsam abgesenkt, bis der Arm fast gestreckt ist; die rechte bleibt oben.', 'R': 'Linke Hantel wieder oben, nun die rechte langsam abgesenkt; die linke bleibt oben.'},
+        'ruhig': 'Rumpf, Beine, Oberarme; der jeweils andere Unterarm bleibt oben.', 'boden': 'Beide Füße ganz am Boden.'},
+    'm-curl-incline-w': {
+        'start': 'Rücklings auf einer etwa 60° steilen Schrägbank, Kopf an der Lehne, Füße am Boden; in jeder Hand eine Kurzhantel, Arme hängen gestreckt und leicht abgespreizt, Handflächen nach außen gedreht, sodass die Arme ein W bilden.',
+        'pose': {'A': 'Arme gestreckt hängend, leicht nach außen.', 'B': 'Ellbogen gebeugt bis etwa 130°, Hanteln außen vor den Schultern; Oberarme bleiben, kein Schwung.'},
+        'ruhig': 'Rumpf an der Lehne, Beine, Oberarme.', 'boden': 'Rücken an der Lehne, Becken auf dem Sitz, Füße am Boden.'},
     'm-curl-concentration': {
         'start': 'Auf der Bankkante sitzend, Beine weit gegrätscht, Oberkörper etwa 40° vorgebeugt. Rechter Ellbogen an der Innenseite des rechten Oberschenkels, Arm hängt gestreckt nach unten. Der linke Arm hängt locker vor dem linken Bein.',
         'pose': {'A': 'Rechter Arm gestreckt zwischen den Beinen.', 'B': 'Rechter Ellbogen gebeugt bis etwa 140°, Hantel vor der Schulter.'},

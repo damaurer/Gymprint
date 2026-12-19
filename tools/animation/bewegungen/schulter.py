@@ -250,10 +250,14 @@ INC70_PROPS = [seat(y=0.1, top=0.44), pad([0, 0.36, 0.98], [0.18, 0.05, 0.44], r
                {'t': 'box', 'loc': [0, 0.3, 0.22], 'scale': [0.12, 0.2, 0.22], 'color': '#252B3A'}]
 press('m-db-press-incline', INC70, SEAT_AN, DB_SH, DB_OV, P_OUT, props=INC70_PROPS, **SEAT_KW, spec=(
     'Steile Schrägbank (etwa 70 Grad), Kurzhanteln vor den Schultern.', PRESS_TXT, 'Rücken bleibt an der Lehne.', SITZ))
-press('m-smith-press-incline', INC70, SEAT_AN, (0.14, -0.06, 0.22), (0.05, 0.56, 0.22), P_RACK,
-      hold='none', props=INC70_PROPS + BAR + [dict(p, loc=[p['loc'][0], 0.18, p['loc'][2]]) for p in SMITH], **SEAT_KW, spec=(
-          'Steile Schrägbank (60 bis 70 Grad) unter der Stange der Multipresse, Griff schulterbreit.',
-          {'A': 'Stange an der oberen Brust.', 'B': 'Arme gestreckt.'}, 'Stange läuft in der Führung.', SITZ))
+INC55 = merge(torso(-35, head=-27), leg(85, 0, spread=10))
+INC55 = both_stand(INC55, SEAT_AN, [0.18, -0.42, 0.09], [0.3, -1, 0.4])
+INC55_PROPS = [seat(y=0.1, top=0.44), pad([0, 0.43, 0.92], [0.18, 0.05, 0.44], rot=-35),
+               {'t': 'box', 'loc': [0, 0.32, 0.22], 'scale': [0.12, 0.22, 0.22], 'color': '#252B3A'}]
+press('m-smith-press-incline', INC55, SEAT_AN, (0.14, -0.06, 0.22), (0.05, 0.56, 0.22), P_RACK,
+      hold='none', props=INC55_PROPS + BAR + [dict(p, loc=[p['loc'][0], 0.12, p['loc'][2]]) for p in SMITH], **SEAT_KW, spec=(
+          'Schrägbank, etwa 45 bis 60 Grad steil, unter der Stange der Multipresse; Griff etwas weiter als schulterbreit.',
+          {'A': 'Stange an der oberen Brust.', 'B': 'Stange nach oben gedrückt, Arme gestreckt.'}, 'Rücken bleibt an der Lehne, die Stange läuft in der Führung.', SITZ))
 press('m-press-diagonal', INC70, SEAT_AN, (0.18, -0.06, 0.22), (0.30, 0.48, 0.22), P_RACK, hold='both', props=INC70_PROPS, **SEAT_KW,
       spec=('Sitzend an der Schulterpresse, Lehne leicht nach hinten geneigt, Stange etwa 20 cm vor dem Körper.',
             {'A': 'Stange an der oberen Brust.', 'B': 'Stange schräg nach vorn oben gedrückt, Arme gestreckt.'}, 'Rücken bleibt an der Lehne.', SITZ))
@@ -279,15 +283,6 @@ SPEC['m-smith-incline-protraction'] = dict(SPEC['m-incline-protraction'], start=
 # ---------- Weitere Drückbewegungen ----------
 STAGGER = merge(torso(8, head=-6), leg(18, 0, spread=4, sides='L'), leg(-14, -14, 12, spread=4, sides='R'))
 HIP_L = merge(side('upperarm', [-20, -40, 0], 'L'), side('forearm', [-20, 75, 0], 'L'), side('hand', [-20, 75, 0], 'L'))
-_a = arms(STAND, STAND_AN, DB_SH, P_OUT)
-_v1 = arms(STAND, STAND_AN, (0.05, 0.38, 0.52), (-0.1, -0.6, 1), near=_a)
-_b = arms(STAND, STAND_AN, (0.04, 0.56, 0.10), (0.2, -0.3, 1), near=_v1)
-_v2 = arms(STAND, STAND_AN, (0.30, 0.30, 0.15), (0.3, -1, 0.6), near=_b)
-mv('m-circle-press', {'A': _a, 'V1': _v1, 'B': _b, 'V2': _v2}, STAND_AN, hold='both',
-   seq=[['A', 'B', 22, ['V1']], ['B', 'B', 4], ['B', 'A', 22, ['V2']], ['A', 'A', 4]],
-   spec=('Aufrecht, Kurzhanteln vor den Schultern.', {'A': 'Hanteln vor den Schultern.', 'V1': 'Arme seitlich nach außen und oben im Bogen.',
-                                                      'B': 'Arme gestreckt, Hanteln über dem Kopf fast zusammen.', 'V2': 'Hanteln vor dem Körper auf dem Weg zurück zu den Schultern.'},
-         'Hände beschreiben einen Kreis: außen hoch, vorn herunter; Rumpf ruhig.'))
 _a = arms(STAND, STAND_AN, (0.14, 0.0, 0.17), (1, -1, -0.2))
 _l = arms(merge(STAND, tside(-14)), STAND_AN, DB_OV, (0.2, -0.3, 1), tr=(0.14, 0.0, 0.17), poler=(1, -1, -0.2), near=_a)
 _r = arms(merge(STAND, tside(14)), STAND_AN, (0.14, 0.0, 0.17), (1, -1, -0.2), tr=DB_OV, poler=(0.2, -0.3, 1), near=_a)
@@ -382,13 +377,6 @@ mv('m-car-drivers', {'A': _a, 'L': _l, 'R': _r}, STAND_AN, props=[{'t': 'plate'}
    spec=('Aufrecht, Hantelscheibe bei 3 und 9 Uhr gegriffen, Arme gestreckt nach vorn.',
          {'A': 'Scheibe gerade vor der Brust.', 'L': 'Scheibe wie ein Lenkrad nach rechts gedreht (linke Hand oben).', 'R': 'Scheibe nach links gedreht (rechte Hand oben).'},
          'Arme bleiben gestreckt auf Schulterhöhe; Rumpf ruhig.'))
-_a = arms(STAND, STAND_AN, THIGH, (-0.2, -0.3, 1))
-_t = arms(STAND, STAND_AN, LAT, P_BACK, near=_a)
-_f = arms(STAND, STAND_AN, FRT, (-0.5, 0.2, 1), near=_t)
-mv('m-iron-cross-raise', {'A': _a, 'T': _t, 'F': _f}, STAND_AN, hold='both',
-   seq=[['A', 'T', 18], ['T', 'T', 4], ['T', 'F', 14], ['F', 'F', 4], ['F', 'A', 18], ['A', 'A', 4]],
-   spec=('Aufrecht, Kurzhanteln vor den Oberschenkeln.', {'A': 'Arme vor den Oberschenkeln.', 'T': 'Arme seitlich auf Schulterhöhe (T).',
-                                                          'F': 'Arme auf Schulterhöhe nach vorn zusammengeführt.'}, 'Arme bleiben gestreckt.'))
 FLOOR_SIT_AN = ['root', [0, 0.0, 0.13]]
 FLOOR_SIT = merge(torso(-4, head=-2), leg(90, 90, -10, spread=22), LEFT_DOWN)
 press('m-kb-press-floor-seat', FLOOR_SIT, FLOOR_SIT_AN, (0.13, 0.0, 0.18), (0.04, 0.55, 0.30), (1, -1, 0.3), sides='R', hold='R',
@@ -860,13 +848,6 @@ _b = arms(merge(UPPER, RETR), PF_AN, (-0.05, -0.02, 0.44), (0.3, 0, 1), near=_a)
 mv('m-upper-back-lift', {'A': _a, 'B': _b}, PF_AN, cam=FLOORV, ground='floor', seq=UPH,
    spec=('Bauchlage, Ellbogen 90 Grad gebeugt seitlich neben dem Körper, Unterarme zeigen nach vorn.',
          {'A': 'Arme und Brust liegen.', 'B': 'Brust und Arme angehoben, Schulterblätter zusammengezogen; kurz gehalten.'}, 'Becken bleibt liegen.', PF_BODEN))
-_a = arms(PRONE_FLOOR, PF_AN, (0.10, -0.18, 0.40), (0.3, -0.5, 1))
-_b = arms(merge(PRONE_FLOOR, RETR), PF_AN, (-0.08, -0.12, 0.44), (0.3, -0.5, 1), near=_a)
-mv('m-w-raise', {'A': _a, 'B': _b}, PF_AN, cam=FLOORV, ground='floor', seq=UPH,
-   spec=('Bauchlage, Ellbogen gebeugt neben dem Körper (W), Daumen nach oben.', {'A': 'Arme liegen in W-Haltung.',
-         'B': 'Arme und Hände angehoben, Schulterblätter zusammen, Hände nach außen gedreht; kurz gehalten.'}, 'Stirn bleibt nah am Boden.', PF_BODEN))
-
-
 def ytw(mid, hold, l_turn=True, txt=''):
     a = arms(HINGE, STAND_AN, H_HANG, P_H)
     y = arms(HINGE, STAND_AN, (0.20, 0.45, 0.40), (0.3, 0.2, 1), near=a)
@@ -1222,3 +1203,33 @@ mv('m-dislocates', DISL, STAND_AN, cam=HIGH, props=STICK, seq=[['A', 'B', 26, ['
          {'A': 'Stab vor den Oberschenkeln.', 'V1': 'Stab vor dem Körper nach oben geführt.', 'B': 'Stab über dem Kopf.',
           'V2': 'Stab hinter den Kopf weitergeführt.', 'C': 'Stab hinter dem Rücken unten am Gesäß.'},
          'Arme bleiben gestreckt, Rumpf aufrecht; auf demselben Weg zurück nach vorn.'))
+
+
+# ---------- Nach dem Abgleich der Texte mit Internetquellen (17.12.2026) ----------
+# Kreisdrücken auf der 45-Grad-Schrägbank: von oben seitlich im weiten Bogen nach unten, vorn auf Brusthöhe zusammen, zurück
+_o = arms(INC_PROT, SEAT_AN, (0.12, 0.54, 0.14), (0.2, -0.3, 1))
+_s = arms(INC_PROT, SEAT_AN, (0.08, 0.02, 0.72), (0.2, -0.6, 1), near=_o)
+_f = arms(INC_PROT, SEAT_AN, (0.56, -0.04, 0.1), (-0.3, -0.4, 1), near=_s)
+mv('m-circle-press', {'O': _o, 'S': _s, 'F': _f}, SEAT_AN, cam=SEAT_CAM, hold='both', props=INC45_PROPS, ground='none',
+   seq=[['O', 'S', 20], ['S', 'F', 18], ['F', 'F', 4], ['F', 'S', 18], ['S', 'O', 20], ['O', 'O', 4]],
+   spec=('Auf einer etwa 45 Grad steilen Schrägbank sitzen, in jeder Hand eine Kurzhantel, Arme über dem Kopf gestreckt.',
+         {'O': 'Arme gestreckt über dem Kopf.', 'S': 'Gestreckte Arme im weiten Bogen seitlich nach unten geführt, Handflächen nach oben gedreht.',
+          'F': 'Arme vor dem Körper auf Brusthöhe zusammengeführt; danach den Kreis rückwärts zurück nach oben.'},
+         'Arme bleiben fast gestreckt, Rücken an der Lehne.', SCHRAEG))
+
+# Reverse Fly am Kabelzug mit gekreuzten Seilen: T, Y, W und L nacheinander
+TY_X = (0.48, -0.06, -0.1)
+TY = {'X': arms(STAND, STAND_AN, TY_X, (-0.3, -0.5, 1)),
+      'T': arms(STAND, STAND_AN, (0.06, -0.02, 0.72), P_BACK),
+      'Y': arms(STAND, STAND_AN, (0.12, 0.44, 0.56), (-0.3, 0.2, 1)),
+      'W': arms(merge(STAND, RETR), STAND_AN, (-0.04, -0.1, 0.42), (-1, -0.3, 0.6)),
+      'L': arms(merge(STAND, RETR), STAND_AN, (-0.02, 0.26, 0.44), (-0.3, -0.6, 1))}
+TY_CABLE = [{'t': 'box', 'loc': [sx * 1.0, -0.25, 1.1], 'scale': [0.07, 0.12, 1.1], 'color': '#252B3A'} for sx in (-1, 1)] + [
+    {'t': 'line', 'from': [0.92, -0.25, 1.3], 'to': 'handR'}, {'t': 'line', 'from': [-0.92, -0.25, 1.3], 'to': 'handL'}] + HANDLES
+mv('m-cable-tywl', TY, STAND_AN, cam=HIGH, extra={'equip': {'cable': TY_CABLE}},
+   seq=[['X', 'T', 14], ['T', 'X', 12], ['X', 'Y', 14], ['Y', 'X', 12], ['X', 'W', 14], ['W', 'X', 12], ['X', 'L', 14], ['L', 'X', 12]],
+   spec=('Zwischen zwei Kabelzügen auf Brusthöhe stehen; der linke Griff in der rechten Hand, der rechte Griff in der linken Hand, Arme vor dem Körper gekreuzt.',
+         {'X': 'Arme gekreuzt vor dem Körper.', 'T': 'Fast gestreckte Arme seitlich auseinander zum T gezogen.', 'Y': 'Arme schräg nach oben außen zum Y.',
+          'W': 'Ellbogen gebeugt und nach unten hinten gezogen (W).', 'L': 'Oberarme seitlich waagrecht, Unterarme nach oben (L).'},
+         'Rumpf bleibt aufrecht, Schultern unten; nach jeder Figur zurück in die gekreuzte Stellung.'))
+

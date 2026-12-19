@@ -1188,11 +1188,6 @@ def chop(k):
 
 
 CH = {'H': chop('H'), 'L': chop('L')}
-mv('m-chop-down', CH, [['H', 'L', 12], ['L', 'L', 4], ['L', 'H', 18], ['H', 'H', 4]] * 3,
-   ('Schulterbreit stehend, Hände gefaltet.',
-    {'H': 'Gestreckte Arme diagonal über der rechten Schulter, Rumpf nach rechts gedreht.',
-     'L': 'Hände wie mit einer Axt diagonal vor dem Körper nach unten zur Außenseite des linken Knies gezogen, Knie gebeugt, Rumpf nach links gedreht.'},
-    'Arme bleiben gestreckt, die Bewegung kommt aus Rumpf und Beinen; danach Seite wechseln.'), cam=FRONT, anchor=ROOT0)
 mv('m-chop-up', CH, [['L', 'H', 14], ['H', 'H', 4], ['H', 'L', 16], ['L', 'L', 4]] * 3,
    ('Schulterbreit stehend, Hände gefaltet.',
     {'L': 'Leicht in den Knien, gestreckte Arme an der Außenseite des linken Knies, Rumpf nach links gedreht.',
@@ -2441,3 +2436,103 @@ mv('m-kb-clean-open-palm', open_palm(), [['G', 'G', 3], ['G', 'H', 9], ['H', 'E'
      'C': 'Am Griff wieder gefangen, Arm vor dem Körper.'},
     'Rücken gerade; die Kettlebell bleibt nah am Körper.' + ONE, OL_BODEN), cam=KB_CAM, anchor=ROOT0, hold='none',
    extra={'equip': {'kettlebell': OPEN_KB}})
+
+
+# ======================================================================================================================
+# Nach dem Abgleich der Texte mit Internetquellen (17.12.2026)
+# ======================================================================================================================
+# Arme mit Ball über den Kopf, dabei ein Knie auf Hüfthöhe (Front Wood Chop)
+def reach_knee(arms_up, knee=None):
+    if arms_up:
+        load = lambda p, an, near: B.arm_dirs(p, an, (0.12, 1, 0.08), (0.12, 1, 0.02), (0.1, 1, 0))
+    else:
+        load = lambda p, an, near: B.hands_w(p, an, [0.06, -0.34, 0.82], (0.5, 0.4, -0.1), hand=(-0.3, -0.5, -1), near=near)
+    l, r, pole, poler = (0.14, 0.0, 0.062), (-0.14, 0.0, 0.062), B.knees(8), None
+    if knee == 'L':
+        l, pole = (0.12, -0.2, 0.42), (0, -1, 0.2)
+    if knee == 'R':
+        r, poler = (-0.12, -0.2, 0.42), (0, -1, 0.2)
+    return B.pose2((0.02, 0.9), 0, l, r, pole=pole, poler=poler, foot=B.stance(0.14, 8)[1], load=load, head=-4)
+
+
+RK = {'A': reach_knee(False), 'L': reach_knee(True, 'L'), 'R': reach_knee(True, 'R')}
+mv('m-reach-knee-raise', RK, [['A', 'L', 16], ['L', 'L', 4], ['L', 'A', 16], ['A', 'A', 4], ['A', 'R', 16], ['R', 'R', 4], ['R', 'A', 16], ['A', 'A', 4]],
+   ('Aufrecht stehend, einen Ball zwischen den Händen (oder ein gespanntes Handtuch), Arme gestreckt vor der Hüfte.',
+    {'A': 'Arme gestreckt vor der Hüfte, beide Füße am Boden.', 'L': 'Gestreckte Arme über den Kopf gehoben, gleichzeitig das linke Knie auf Hüfthöhe angehoben.',
+     'R': 'Arme und Bein wieder gesenkt, nun mit dem rechten Knie: Arme über dem Kopf, rechtes Knie auf Hüfthöhe.'},
+    'Rumpf bleibt aufrecht, die Arme bleiben gestreckt; Beine im Wechsel.', 'Das Standbein steht flach am Boden; nichts sinkt ein.'),
+   cam=FRONT, anchor=ROOT0, props=[{'t': 'ball', 'r': 0.11}])
+
+
+# Groiners: aus dem hohen Stütz einen Fuß außen neben die gleichseitige Hand stellen, Hüfte sinkt
+def groiner(k, near=None):
+    hy = HAND_Y
+    ext = (0.12, hy + 1.25, 0.125)
+    step = (0.34, hy + 0.02, 0.062)
+    if k == 'L':
+        l, r = step, (-ext[0], ext[1], ext[2])
+        return support((0.0, hy + 0.55, 0.36), 58, l, r, near=near, pole=(1, -0.6, 0.3), foot=[0.2, -1, -0.09], head=20)
+    l, r = ext, (-step[0], step[1], step[2])
+    return support((0.0, hy + 0.55, 0.36), 58, l, r, near=near, pole=(0, -1, -0.6), footr=[-0.2, -1, -0.09], head=20)
+
+
+GR = {'A': plank_top(), 'L': groiner('L'), 'R': groiner('R')}
+mv('m-groiners', GR, [['A', 'L', 18], ['L', 'L', 10], ['L', 'A', 16], ['A', 'A', 4], ['A', 'R', 18], ['R', 'R', 10], ['R', 'A', 16], ['A', 'A', 4]],
+   ('Hoher Stütz (Liegestützposition), Hände unter den Schultern, Körper gerade.',
+    {'A': 'Hoher Stütz.', 'L': 'Linker Fuß nach vorn außen neben die linke Hand gesetzt, die Hüfte sinkt und dehnt die Leiste, Kopf oben.',
+     'R': 'Linker Fuß zurück, dann der rechte Fuß außen neben die rechte Hand, Hüfte sinkt.'},
+    'Hände bleiben am Boden; Beine im Wechsel, 10 bis 20 Wiederholungen.', 'Hände und Füße auf dem Boden; nichts sinkt ein.'),
+   cam=B.HIGH, anchor=ROOT0)
+
+
+# Scorpion Kick aus dem Liegestütz: Knie zur Brust, dann das Bein unter dem anderen hindurch zur Gegenseite schwingen
+def scorpion(k, phase, near=None):
+    hy = HAND_Y
+    ext = (0.12, hy + 1.25, 0.125)
+    tuck = (0.1, hy + 0.55, 0.15)
+    cross = (0.42, hy + 1.05, 0.1)
+    sx = 1 if k == 'L' else -1
+    if phase == 'tuck':
+        mv_, kp, hip, lean = (sx * tuck[0], tuck[1], tuck[2]), (0, -1, -0.6), (0.0, hy + 0.47, 0.47), 70
+    else:
+        mv_, kp, hip, lean = (-sx * cross[0], cross[1], cross[2]), (-sx, -0.3, -0.7), (0.0, hy + 0.5, 0.44), 66
+    oth = (-sx * ext[0], ext[1], ext[2])
+    if k == 'L':
+        return _support2(hip, lean, mv_, oth, kp, (0, -1, -0.6), near)
+    return _support2(hip, lean, oth, mv_, (0, -1, -0.6), kp, near)
+
+
+def _support2(hip, lean, l, r, pole, poler, near):
+    p, an = B.body(hip, lean, head=lean - 18)
+    p = B.feet(p, an, l, r=r, pole=pole, poler=poler, foot=B.TOE_PLANK, footr=B.TOE_PLANK)
+    p = B.hands_w(p, an, [0.17, HAND_Y, 0.072], (0.2, 0.3, 1), hand=FL, near=near)
+    return dict(p, **B._shift(an))
+
+
+SK = {'A': plank_top(), 'RK': scorpion('R', 'tuck'), 'RX': scorpion('R', 'cross'), 'LK': scorpion('L', 'tuck'), 'LX': scorpion('L', 'cross')}
+mv('m-scorpion-kick', SK, [['A', 'RK', 12], ['RK', 'RX', 14], ['RX', 'RX', 4], ['RX', 'A', 14], ['A', 'LK', 12], ['LK', 'LX', 14], ['LX', 'LX', 4],
+                           ['LX', 'A', 14]],
+   ('Hoher Stütz (Liegestützposition), Hände unter den Schultern, Körper gerade.',
+    {'A': 'Hoher Stütz.', 'RK': 'Rechtes Knie zur Brust gezogen.', 'RX': 'Rechtes Bein nach hinten unter dem linken Bein hindurch zur linken Seite geschwungen, die Hüfte dreht mit.',
+     'LK': 'Zurück im Stütz, dann das linke Knie zur Brust.', 'LX': 'Linkes Bein unter dem rechten hindurch zur rechten Seite geschwungen.'},
+    'Hände bleiben am Boden, Schultern über den Händen; Beine im Wechsel.', 'Hände und Füße auf dem Boden; nichts sinkt ein.'),
+   cam=B.HIGH, anchor=ROOT0)
+
+
+# Iron Cross: Kurzhanteln in T-Haltung, beim Absenken in die Kniebeuge die gestreckten Arme vorn zusammenführen
+def iron(hip, lean, front, near=None):
+    t = (0.55, -0.02, 0.14) if front else (0.06, -0.02, 0.72)
+    pole = (-0.4, -0.3, 1) if front else (-0.6, 0.2, 0.6)
+    load = lambda p, an, near_: B.arms_c(p, an, t, pole, near=near_)
+    l, f = B.stance(0.16, 14)
+    return B.pose2(hip, lean, (l[0], l[1], 0.05), None, pole=B.knees(14), foot=f, load=load, near=near, head=lean - 12)
+
+
+IC_T = iron((0.02, 0.92), 2, False)
+IC = {'T': IC_T, 'D': iron((0.17, 0.56), 28, True, near=IC_T)}
+mv('m-iron-cross-raise', IC, [['T', 'D', 24], ['D', 'D', 4], ['D', 'T', 22], ['T', 'T', 6]],
+   ('Aufrecht, Füße schulterbreit, in jeder Hand eine Kurzhantel, Arme gestreckt seitlich auf Schulterhöhe (T).',
+    {'T': 'Aufrecht in T-Haltung.', 'D': 'In die Kniebeuge abgesenkt, die gestreckten Arme dabei vorn auf Schulterhöhe zusammengeführt; beim Aufstehen wieder zum T geöffnet.'},
+    'Arme bleiben gestreckt und auf Schulterhöhe, Rücken gerade.', 'Beide Füße stehen flach am Boden; nichts sinkt ein.'),
+   cam=FRONT_WIDE, anchor=ROOT0, hold='both')
+

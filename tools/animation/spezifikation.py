@@ -97,7 +97,8 @@ def issue(ex, entry, motion, others):
     total = sum(s[2] for s in m['seq'])
     lines += ['', f'Eine Wiederholung dauert {total / FPS:.2f} s und läuft als Endlosschleife.', '', '### Posen', '']
     for p in m['poses']:
-        lines.append(f"- **{p}:** {spec['pose'].get(p, '')}")
+        text = spec['pose'].get(p) or ('Zwischenstand der Überblendung, damit nichts in den Boden reicht.' if '~' in p else '')
+        lines.append(f"- **{p}:** {text}")
     lines += ['', '### Gelenkwinkel je Pose', '', '_Absolute Winkel aus der Bewegungsdatei, umgerechnet in Gelenkbeugung '
               '(0° = gestreckt bzw. aufrecht, positiv = Beugung bzw. nach vorn)._', '']
     poses = list(m['poses'])

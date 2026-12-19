@@ -53,6 +53,11 @@ cd ../../frontend && node tools/exercise-media.mjs adopt /tmp/media && node tool
   Bewegung ändert den Schlüssel, `stapel.py` rendert dann neu.
 - **Boden:** `render.py` hebt eine Pose an, die unter den Boden reicht, und schreibt `boden <clip> <tiefe>` ins
   Protokoll; solche Bewegungen korrigieren. Lagen am Boden setzen `"ground": "floor"`.
+- **Ohne Bodenkorrektur** (`"ground": "none"`, Bank, Maschine, Rolle) stellt `bauen.py` Füße und Hände, die unter den
+  Boden reichen, über das Knie bzw. den Ellbogen auf den Boden (`feet_on_floor`, `hands_on_floor`) und gibt einer
+  Überblendung, die unterwegs in den Boden reicht, eine Zwischenpose (`floor_vias`). Für alle Bewegungen wählt
+  `continuous` je Knochen die Winkel, deren Überblendung den kürzesten Drehweg nimmt (sonst dreht z. B. ein Bein
+  einmal durch den Boden). Prüfen mit `bin/boden.sh`.
 - `exercise-media.mjs check` (auch in `pnpm test:pwa`) verlangt genau die Clips der Zuordnung: jede Übung mit Bewegung
   hat ihren Clip, keine andere Übung hat einen (außer `legacy`).
 - **Neu zu erzeugen** (`neu-erzeugen.json`, Label `clip:neu` am Issue): Übungen, deren Clip nicht mehr zu Text, Gerät

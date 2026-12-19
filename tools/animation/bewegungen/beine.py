@@ -370,6 +370,11 @@ M['m-squat-pins-revbands']['props'] = rack(pins=bar_z('m-squat-pins-revbands') -
 
 # Multipresse
 SMITH_EQ = {'machine': smith_bar(), 'barbell': smith_bar()}
+squat2('m-squat-smith-narrow', dict(hip=(-0.04, 0.87), lean=0, x=0.09, out=8), dict(hip=(0.12, 0.42), lean=18, x=0.09, out=8), 'back',
+       hold='both', props=SMITH, extra={'equip': SMITH_EQ},
+       spec=('Stange der Multipresse auf dem oberen Rücken, Füße eng (etwa hüftbreit) und etwas vor der Stange.',
+             {'A': 'Aufrecht, Stange auf dem Rücken.', 'B': 'Unten: Oberschenkel waagrecht, Stange senkrecht in der Führung.'},
+             'Stange läuft senkrecht, Knie zeigen in Richtung der Zehen.'))
 squat2('m-squat-smith', dict(hip=(-0.04, 0.87), lean=0), dict(hip=(0.12, 0.42), lean=20), 'back', hold='both',
        props=SMITH, extra={'equip': SMITH_EQ},
        spec=('Stange der Multipresse auf dem oberen Rücken, Füße schulterbreit etwas vor der Stange.',
@@ -834,31 +839,35 @@ mv('m-wall-sit', {'A': wa, 'B': wb}, ROOT0, props=WALL, cam=WCAM, seq=HOLD,
          'Rücken flach an der Wand, in der Haltung bewegt sich nichts.'))
 
 
-# Wand-Drills: 45 Grad an die Wand gelehnt, Knie im Wechsel hoch
-def wall_lean(lift=None, near=None):
-    a = math.radians(45)
-    hip = (0.0, -0.58, 0.67)
-    p, an = body(hip, 45, head=30)
-    for s, sx in (('L', 1), ('R', -1)):
-        if lift == s:
-            h = fk(p, an)['thigh' + s][0]
-            p['thigh' + s] = point('thigh' + s, [0, -1, 0])
-            p['shin' + s] = point('shin' + s, [0, 0, -1])
-            p['foot' + s] = point('foot' + s, [0, -1, 0.3])
-        else:
-            p.update(stand_on(p, an, s, [sx * 0.1, 0.0, 0.14], (0, -1, 0.2), foot=TOE_DOWN))
+# Wand-Drills: seitlich zur Wand (Wand links), linke Hand auf Schulterhöhe an der Wand, das äußere (rechte) Knie
+# marschiert, öffnet zur Seite und kreuzt vor den Körper
+WD_LIFT = {None: None, 'M': [0, -1, 0], 'O': [-0.75, -0.66, 0], 'X': [0.45, -0.89, 0]}
+
+
+def wall_side(knee=None, near=None):
+    p, an = body((-0.03, 0.0, 0.89), 2, side_=-5, head=2)
+    p.update(stand_on(p, an, 'L', [0.11, 0.0, 0.066], (0.1, -1, 0), foot=[0.12, -1, -0.09]))
+    d = WD_LIFT[knee]
+    if d:
+        p['thighR'] = point('thighR', d)
+        p['shinR'] = point('shinR', [0, -0.05, -1])
+        p['footR'] = point('footR', [0, -1, -0.35])
+    else:
+        p.update(stand_on(p, an, 'R', [-0.11, 0.0, 0.066], (-0.1, -1, 0), foot=[-0.12, -1, -0.09]))
+    p = carry('hips')(p, an, near=near)
     sl, _ = shoulders(p, an)
-    p = hands_w(p, an, [0.2, -1.47, sl[2] + 0.02], (0, 1, -0.3), hand=[0, -0.1, 1], near=near)
+    p = hands_w(p, an, [0.6, sl[1] - 0.02, sl[2] + 0.02], (0.2, 0.3, -1), hand=[0, 0.1, 1], sides='L', near=near)
     return dict(p, **_shift(an))
 
 
-w0 = wall_lean()
-mv('m-wall-drill', {'A': w0, 'B': wall_lean('L', near=w0), 'C': wall_lean('R', near=w0)}, ROOT0,
-   props=[box([0, -1.58, 1.1], [0.9, 0.08, 1.1], '#2A3142')], cam={'cam': [3.0, -0.6, 1.4], 'target': [0, -0.7, 0.8], 'lens': 40},
-   seq=[['A', 'B', 6], ['B', 'A', 6], ['A', 'C', 6], ['C', 'A', 6]] * 3,
-   spec=('Hände auf Schulterhöhe an der Wand, Körper gerade und etwa 45 Grad geneigt, auf den Fußballen.',
-         {'A': 'Beide Füße hinten auf den Ballen.', 'B': 'Linkes Knie schnell hoch, Oberschenkel waagrecht.', 'C': 'Rechtes Knie hoch.'},
-         'Körper bleibt eine gerade Linie, nur die Beine wechseln.', 'Fußballen am Boden, Hände an der Wand.'))
+w0 = wall_side()
+mv('m-wall-drill', {'A': w0, 'M': wall_side('M', near=w0), 'O': wall_side('O', near=w0), 'X': wall_side('X', near=w0)}, ROOT0,
+   props=[box([0.68, 0.0, 1.1], [0.06, 0.8, 1.1], '#2A3142')], cam={'cam': [-1.2, -3.3, 2.0], 'target': [0.1, 0, 0.8], 'lens': 42},
+   seq=[['A', 'M', 9], ['M', 'A', 9]] * 2 + [['A', 'O', 11], ['O', 'A', 11]] * 2 + [['A', 'X', 11], ['X', 'A', 11]] * 2,
+   spec=('Seitlich zur Wand stehen (Wand links), linke Hand auf Schulterhöhe an der Wand, leicht hineingelehnt.',
+         {'A': 'Auf beiden Füßen.', 'M': 'Marschieren: rechtes Knie auf Hüfthöhe gehoben.', 'O': 'Öffnen: Knie gehoben und zur Seite geöffnet.',
+          'X': 'Kreuzen: Knie gehoben und quer vor den Körper geführt.'},
+         'Oberkörper bleibt aufrecht, das Standbein ruhig; danach Seite wechseln.', 'Linker Fuß am Boden, linke Hand an der Wand.'))
 
 # Hüftkreisen: Becken zieht Kreise, Füße und Oberkörper ruhig
 HC = {k: pose2((x, 0.02 + y, 0.86), 2 - y * 60, (0.16, 0.0), None, pole=knees(8), load='hips', head=-2)
@@ -2256,11 +2265,11 @@ CALF_SEQ = [['A', 'B', 18], ['B', 'B', 10], ['B', 'A', 24], ['A', 'A', 6]]
 
 
 def calf_mv(mid, start, txt, load='hips', h=0.12, props=None, hold='none', one=False, extra=None, step=True, cam=None, low='low',
-            hand_wall=False, ruhig=CALF_RUHIG, boden=None, knee=0.83, lean=2, ground='clamp'):
+            hand_wall=False, ruhig=CALF_RUHIG, boden=None, knee=0.83, lean=2, ground='clamp', seq=None):
     a = calf(low if step else 'flat', h if step else 0.0, load, one=one, hand_wall=hand_wall, knee=knee, lean=lean)
     b = calf('high', h if step else 0.0, load, one=one, near=a, hand_wall=hand_wall, knee=knee, lean=lean)
     mv(mid, {'A': a, 'B': b}, ROOT0, cam=cam or {'cam': [2.6, -2.4, 1.0], 'target': [0, 0, 0.55], 'lens': 40}, hold=hold,
-       props=(CALF_STEP if step else []) + (props or []), extra=extra, seq=CALF_SEQ, ground=ground,
+       props=(CALF_STEP if step else []) + (props or []), extra=extra, seq=seq or CALF_SEQ, ground=ground,
        spec=(start, txt, ruhig, boden or ('Fußballen auf der Stufe, die Fersen hängen frei; nichts sinkt in die Stufe.' if step else
                                           'Fußballen bleiben am Boden.')))
 
@@ -2271,6 +2280,9 @@ calf_mv('m-calf-step-bw', 'Mit den Fußballen auf einer Stufe stehen, die Fersen
         load='hips', hand_wall=True, props=WALL_L)
 calf_mv('m-calf-step-one', 'Auf dem linken Fußballen auf einer Stufe stehen, Ferse frei, rechte Hand an der Wand, der rechte Fuß hinter dem Standbein eingehakt.',
         STEP_TXT, load='hips', hand_wall=True, one=True, props=WALL_L)
+calf_mv('m-calf-step-one-hold', 'Auf dem linken Fußballen auf einer Stufe stehen, Ferse frei, rechte Hand an der Wand, der rechte Fuß angehoben.',
+        {'A': 'Ferse langsam unter die Stufenkante abgesenkt.', 'B': 'So hoch wie möglich auf die Zehenspitze gedrückt und etwa 3 Sekunden gehalten.'},
+        load='hips', hand_wall=True, one=True, props=WALL_L, seq=[['A', 'B', 18], ['B', 'B', 72], ['B', 'A', 30], ['A', 'A', 6]])
 calf_mv('m-calf-step-db', 'Mit den Fußballen auf einer Stufe stehen, je eine Kurzhantel seitlich in den Händen, Fersen frei.', STEP_TXT,
         load='hang', hold='both')
 calf_mv('m-calf-floor', 'Hüftbreit aufrecht stehen, Hände an den Hüften.', FLOOR_TXT, step=False)
