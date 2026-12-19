@@ -6,6 +6,7 @@ Slug `geraet-kleingeraete`
 |---|---|
 | Matte | 180 × 60 cm, 1 cm dick, grau |
 | Landmine | Bodenhülse mit Drehgelenk, nimmt ein Ende der Langhantel auf; Stange dreht in alle Richtungen, Drehpunkt 5 cm über dem Boden |
+| Parallettes | zwei kleine Barren aus Holz oder Stahl, Holm Ø 3,5 cm, 50 cm lang, 20 cm hoch, Füße 40 cm breit |
 | Hütchen | Kegel 23 cm hoch, Ø unten 15 cm, orange |
 | Hürde | zwei Füße 50 cm auseinander, Querlatte 30 cm hoch (verstellbar 15–60), Kunststoff |
 | Boxsack | Zylinder Ø 35 cm, 120 cm lang, 35 kg, an Ketten von der Decke, Unterkante 75 cm hoch |

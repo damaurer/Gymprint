@@ -23,6 +23,7 @@ Geraden; Sitzhöhe und Startposition sind einstellbar.
 | Gerät | Lage der Person | Bewegliches Teil und Bahn |
 |---|---|---|
 | Brustpresse | sitzend, Lehne 10° zurück, Griffe auf Höhe der Brustwarzen (Sitz so, dass Griffe 2 cm darunter) | zwei Griffe (waagerecht und senkrecht) an konvergierenden Armen: 45 cm nach vorn, enden 30 cm auseinander |
+| Schrägbrustpresse | sitzend, Lehne 30° zurück, Griffe auf Höhe der oberen Brust | zwei Griffe an konvergierenden Armen nach vorn oben (30° über der Waagrechten), Weg 45 cm |
 | Butterfly (Pec Deck) | sitzend, Rücken an der senkrechten Lehne | zwei Arme mit senkrechten Griffen oder Unterarmpolstern drehen um senkrechte Achsen über den Schultern; Griffe von 20° hinter der Schulterebene bis vor die Brust (10 cm auseinander) |
 | Reverse Butterfly | sitzend, Brust am Polster (gleiches Gerät umgestellt) | Griffe von vorn (vor der Brust, 15 cm auseinander) auf Bögen nach außen hinten bis in die Schulterebene |
 | Schulterpresse | sitzend, Lehne 80°, Griffe 5 cm über Schulterhöhe | Griffe senkrecht bzw. leicht nach vorn nach oben, Weg 45 cm |
