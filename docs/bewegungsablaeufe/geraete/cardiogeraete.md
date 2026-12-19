@@ -13,6 +13,8 @@ Slug `geraet-cardiogeraete`
 | Ski-Ergometer | Turm 210 cm hoch, an der Wand oder auf Fuß, zwei Griffe an Seilen oben (Ruhelage 170 cm hoch, 40 cm auseinander), Schwungrad oben | Arme ziehen beide Griffe gleichzeitig von über Kopf bis neben die Oberschenkel, Hüfte beugt mit |
 | Treppensteiger (Stepper) | zwei Trittplatten 35 × 20 cm, die gegeneinander auf und ab schwingen, Weg 20 cm; Handläufe | Steigen am Platz |
 | Stepmill (Treppenlaufband) | Endlostreppe mit 4 sichtbaren Stufen, Stufenhöhe 20 cm, Tiefe 25 cm, Breite 55 cm; Handläufe 100 cm hoch | Stufen fahren nach unten, die Person steigt am Ort |
+| Fahrrad (Straße/Trekking) | Rahmenhöhe 56 cm, Laufräder Ø 70 cm (Achsen 100 cm auseinander), Sattel 95 cm hoch, Tretlager 28 cm hoch, Kurbel 17 cm; Lenker 100 cm hoch, Griffe 45 cm auseinander, 55 cm vor der Sattelspitze | fährt vorwärts, Räder drehen sich (1 Kurbelumdrehung = 2,8 Radumdrehungen), Figur sitzt, Rumpf 35° vorgeneigt |
+| Inlineskates | Schuh mit Schaft bis über den Knöchel, Schiene mit 4 Rollen Ø 8 cm in einer Reihe, Länge 30 cm; Sohle 10 cm über dem Boden | Gleiten auf den Rollen |
 
 ## In der Animation
 
