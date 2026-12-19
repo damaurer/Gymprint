@@ -137,8 +137,23 @@ users:
     clientRoles:
       realm-management: [manage-users, view-users, query-users]
 
+# Passkeys (ADR 0120): Anmelden mit Fingerabdruck, Face ID oder der Displaysperre statt Passwort. Das Anmeldeformular
+# bietet gespeicherte Passkeys im Feld „E-Mail oder Benutzername“ an (Conditional UI) und hat dazu eine eigene Schaltfläche.
+# Einrichten aus der App (Einstellungen → Konto) über die Aktion webauthn-register-passwordless, verwalten auf der Kontoseite.
+# Nur mit Prüfung der Person am Gerät (Biometrie oder PIN) und als auffindbarer Schlüssel; RS256 für Windows Hello.
+# Ohne RP-ID gilt der Hostname des Keycloak (je Umgebung eigene Passkeys).
+webAuthnPolicyPasswordlessRpEntityName: Gymprint
+webAuthnPolicyPasswordlessSignatureAlgorithms: [ES256, RS256]
+webAuthnPolicyPasswordlessAttestationConveyancePreference: not specified
+webAuthnPolicyPasswordlessAuthenticatorAttachment: not specified
+webAuthnPolicyPasswordlessRequireResidentKey: 'Yes'
+webAuthnPolicyPasswordlessUserVerificationRequirement: required
+webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister: true
+webAuthnPolicyPasswordlessPasskeysEnabled: true
+
 # Administratoren brauchen einen zweiten Faktor (TOTP): Browser-Ablauf mit bedingtem Schritt für ROLE_ADMIN.
 # Ist noch kein Faktor eingerichtet, verlangt Keycloak die Einrichtung bei der nächsten Anmeldung.
+# Ein Passkey zählt selbst als zwei Faktoren (Gerät plus Biometrie oder PIN): nach einer Anmeldung damit entfällt TOTP.
 browserFlow: gymprint-browser
 authenticationFlows:
   - alias: gymprint-browser
@@ -174,7 +189,7 @@ authenticationFlows:
         requirement: CONDITIONAL
         priority: 20
   - alias: gymprint-admin-second-factor
-    description: Nur für ROLE_ADMIN
+    description: Nur für ROLE_ADMIN, nicht nach einer Anmeldung per Passkey
     providerId: basic-flow
     topLevel: false
     builtIn: false
@@ -184,6 +199,12 @@ authenticationFlows:
         requirement: REQUIRED
         authenticatorConfig: gymprint-admin-role
         priority: 10
+      # Bedingung „nicht per Passkey angemeldet“ (credentials = webauthn-passwordless, included = false)
+      - authenticator: conditional-credential
+        authenticatorFlow: false
+        requirement: REQUIRED
+        authenticatorConfig: gymprint-admin-not-passkey
+        priority: 15
       - authenticator: auth-otp-form
         authenticatorFlow: false
         requirement: REQUIRED
@@ -193,6 +214,10 @@ authenticatorConfig:
     config:
       condUserRole: ROLE_ADMIN
       negate: 'false'
+  - alias: gymprint-admin-not-passkey
+    config:
+      credentials: webauthn-passwordless
+      included: 'false'
 
 # Externe Anmeldung (FA-AUTH-05) vorbereitet, aber abgeschaltet; Einschalten nur nach Entscheidung
 identityProviders:
