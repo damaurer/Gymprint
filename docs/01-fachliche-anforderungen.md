@@ -122,6 +122,7 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-AUTH-09 | Einladungen sind einmalig verwendbar, laufen nach 7 Tagen ab, können widerrufen und erneut versendet werden. Administratoren sehen den Status (offen, angenommen, abgelaufen, widerrufen). | M | N |
 | FA-AUTH-10 | Optional können Mitglieder eine begrenzte Zahl eigener Einladungen versenden (Kontingent durch Administratoren einstellbar, Standard 0). | K | N |
 | FA-AUTH-11 | Die Identitäten werden von einem **zentralen Keycloak** verwaltet, der auch für andere Anwendungen genutzt werden kann. Gymprint betreibt keine eigene Benutzerverwaltung. | M | N |
+| FA-AUTH-12 | **Anmelden mit Passkey:** Mitglieder können in den Einstellungen einen Passkey einrichten und sich danach ohne Passwort mit Fingerabdruck, Face ID oder der Displaysperre des Geräts anmelden. Das Passwort bleibt als Rückfall. Passkeys werden auf der Kontoseite von Keycloak verwaltet (ADR 0120). | S | N |
 | FA-AUTH-03 | Abmelden beendet die Sitzung in Gymprint und in Keycloak (Single Logout). | M | N |
 | FA-AUTH-04 | Beim ersten Login wird ein Gymprint-Benutzerprofil aus den Keycloak-Angaben angelegt (Name, E-Mail, Sprache). | M | N |
 | FA-AUTH-05 | Optional kann die Anmeldung über externe Identitätsanbieter (z. B. Google, Apple) in Keycloak freigeschaltet werden. | K | N |

@@ -10,6 +10,8 @@ import { rememberSession } from './session-hint';
 
 /** Seiten des Servers für Anmeldung und Abmeldung (Spring Security, #42). */
 export const LOGIN_URL = '/oauth2/authorization/keycloak';
+/** Passkey einrichten (ADR 0120): Aktion in Keycloak, danach leitet der Server auf `/settings?passkey=<Ergebnis>`. */
+export const PASSKEY_SETUP_URL = `${LOGIN_URL}?kc_action=webauthn-register-passwordless`;
 export const LOGOUT_URL = '/logout';
 /** Schlüssel im `sessionStorage` für das Ziel nach der Anmeldung. */
 export const LOGIN_RETURN_KEY = 'gymprint.loginReturn';
@@ -118,6 +120,11 @@ export class AccountService {
     // Nach der Anmeldung leitet der Server auf `/`: dessen Bausteine schon beim Start laden (#258)
     rememberSession(true);
     globalThis.location.assign(LOGIN_URL);
+  }
+
+  /** Passkey einrichten (ADR 0120): Keycloak fragt nach Fingerabdruck, Face ID oder Displaysperre und kehrt zurück. */
+  setUpPasskey(): void {
+    globalThis.location.assign(PASSKEY_SETUP_URL);
   }
 
   /** Ziel nach der Anmeldung, einmalig; danach ist es gelöscht. */

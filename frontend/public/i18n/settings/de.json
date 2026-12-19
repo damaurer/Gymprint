@@ -87,6 +87,17 @@
       "deleteLocalDataPending": "Noch nicht übertragene Änderungen: {{count}}. Löschen geht erst, wenn sie beim Server sind.",
       "manage": "Konto bei der Anmeldung verwalten"
     },
+    "passkey": {
+      "title": "Mit Fingerabdruck oder Face ID anmelden",
+      "hint": "Richte einen Passkey ein. Danach meldest du dich ohne Passwort an: mit Fingerabdruck, Face ID oder der Displaysperre deines Geräts. Je Gerät oder Passwortmanager ein Passkey.",
+      "setUp": "Passkey einrichten",
+      "offline": "Passkeys lassen sich nur online einrichten.",
+      "unsupported": "Dieser Browser kann keine Passkeys. Probiere es in einem aktuellen Browser auf deinem Smartphone oder Computer.",
+      "manage": "Passkeys umbenennen oder entfernen kannst du unter „Konto bei der Anmeldung verwalten“.",
+      "success": "Passkey eingerichtet. Beim nächsten Anmelden tippst du einfach auf „Mit Passkey anmelden“ oder wählst ihn im Feld für E-Mail oder Benutzername.",
+      "cancelled": "Einrichtung abgebrochen. Es wurde kein Passkey gespeichert.",
+      "error": "Der Passkey ließ sich nicht einrichten. Versuch es noch einmal."
+    },
     "invitations": {
       "title": "Einladungen",
       "quota": "{{used}} von {{quota}} Einladungen verwendet.",

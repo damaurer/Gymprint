@@ -10,7 +10,8 @@ Der Realm `gymprint` liegt als Code im Repository (`keycloak/realm/gymprint.yaml
 | Rollen | `ROLE_USER` (Standardrolle neuer Konten), `ROLE_ADMIN` |
 | Client `gymprint-web` | Vertraulich, Authorization Code mit PKCE S256, kein Direct Access Grant, kein Implicit Flow, Redirect nur auf `<Adresse>/login/oauth2/code/keycloak`, Back-Channel-Logout auf Gymprint, Front-Channel-Logout aus, Mapper `roles` (Realm-Rollen) in ID- und Access-Token |
 | Client `gymprint-admin-client` | Nur Service-Account, keine Anmeldung; Rollen `manage-users`, `view-users`, `query-users` aus `realm-management`, Scope `kc-admin-api` (Keycloak ab 26.8). Damit kann Gymprint Benutzer anlegen, lesen, suchen, Aktions-E-Mails (Einladung) auslösen und löschen, aber keine Realm-Einstellungen oder Clients lesen oder ändern |
-| Anmeldeablauf | `gymprint-browser`: Benutzername oder E-Mail und Passwort; für `ROLE_ADMIN` zusätzlich TOTP. Wer noch keinen zweiten Faktor hat, muss ihn bei der nächsten Anmeldung einrichten |
+| Anmeldeablauf | `gymprint-browser`: Benutzername oder E-Mail und Passwort oder Passkey; für `ROLE_ADMIN` nach einer Anmeldung mit Passwort zusätzlich TOTP. Wer noch keinen zweiten Faktor hat, muss ihn bei der nächsten Anmeldung mit Passwort einrichten |
+| Passkeys | WebAuthn ohne Passwort (ADR 0120): Passkeys an, Prüfung der Person am Gerät Pflicht, auffindbarer Schlüssel, ES256 und RS256. RP-ID ist der Hostname des Keycloak: Ein Umzug auf einen anderen Hostnamen macht alle Passkeys ungültig. Einrichten aus der App (Aktion `webauthn-register-passwordless`), Entfernen auf der Kontoseite oder in der Konsole unter Benutzer → Anmeldedaten |
 | Externe Anbieter | Google vorbereitet, aber abgeschaltet (FA-AUTH-05) |
 
 Nicht im Realm-Code: Benutzer (sie entstehen über Einladungen, #46) und der erste Administrator (B3 Schritt 9 im Betriebshandbuch).
@@ -81,7 +82,7 @@ Anmeldeseiten und E-Mails kommen im Gymprint-Design (#47, ADR 0022). Das Theme m
 2. Nach `/opt/keycloak/providers/` kopieren und Keycloak neu bauen und starten (`kc.sh build`, bei Images mit eigenem Dockerfile `COPY` in diesen Ordner).
 3. Realm anwenden; `loginTheme` und `emailTheme` stehen auf `gymprint`.
 
-Das Theme ändert nur Stil und Texte, alle Seiten kommen aus `keycloak.v2` bzw. `base`. Nach einem Keycloak-Update deshalb nur kurz Anmeldung, Passwort setzen und zweiten Faktor ansehen; Seiten und ihre Logik muss niemand nachziehen. Schriften und Bilder liefert Keycloak selbst aus, das Theme lädt nichts von fremden Servern.
+Das Theme ändert nur Stil und Texte, alle Seiten kommen aus `keycloak.v2` bzw. `base`. Nach einem Keycloak-Update deshalb nur kurz Anmeldung, Passwort setzen, zweiten Faktor und Passkey einrichten ansehen; Seiten und ihre Logik muss niemand nachziehen. Schriften und Bilder liefert Keycloak selbst aus, das Theme lädt nichts von fremden Servern.
 
 ### Absprung aus der Administration
 

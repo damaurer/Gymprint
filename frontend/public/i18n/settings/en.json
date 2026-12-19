@@ -87,6 +87,17 @@
       "deleteLocalDataPending": "Changes not sent yet: {{count}}. Deleting is only possible once they have reached the server.",
       "manage": "Manage sign-in account"
     },
+    "passkey": {
+      "title": "Sign in with fingerprint or Face ID",
+      "hint": "Set up a passkey. After that you sign in without a password: with your fingerprint, Face ID or your device's screen lock. One passkey per device or password manager.",
+      "setUp": "Set up passkey",
+      "offline": "Passkeys can only be set up online.",
+      "unsupported": "This browser can't use passkeys. Try a current browser on your phone or computer.",
+      "manage": "You can rename or remove passkeys under \"Manage sign-in account\".",
+      "success": "Passkey set up. Next time, tap \"Sign in with passkey\" or pick it in the email or username field.",
+      "cancelled": "Setup cancelled. No passkey was saved.",
+      "error": "The passkey couldn't be set up. Please try again."
+    },
     "invitations": {
       "title": "Invitations",
       "quota": "{{used}} of {{quota}} invitations used.",
