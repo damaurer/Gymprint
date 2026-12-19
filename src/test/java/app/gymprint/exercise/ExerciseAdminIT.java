@@ -433,6 +433,8 @@ class ExerciseAdminIT extends AbstractRepositoryIT {
         UUID discarded = Exercise.libraryId("ex-90-90-hamstring");
         UUID generated = Exercise.libraryId("ex-3d-lunge-warmup");
         UUID ambiguous = Exercise.libraryId("ex-abduction-while-standing");
+        // Der Grundbestand bringt selbst generierte Texte mit (#327); nach dem Test muss wieder genau dieser Stand gelten
+        long automaticBefore = automaticDescriptions();
         try {
             ObjectNode file = withDescriptions(original, "2026-12-02", "Leg dich auf den Rücken.", "Setz dich in die 90-90-Position.", "Mach einen Ausfallschritt.", "Step into a lunge.");
             JsonNode preview = read(
@@ -546,8 +548,15 @@ class ExerciseAdminIT extends AbstractRepositoryIT {
             );
             mockMvc.perform(post(BASE + "/imports/{id}/execute", restore.get("id").asString()).with(admin(admin)).with(csrf())).andExpect(status().isOk());
             assertThat(library.version().dataVersion()).isEqualTo("2026-11-13");
-            assertThat(jdbc.queryForObject("select count(*) from exercise where description_de_origin in ('translated', 'generated', 'edited') or description_en_origin in ('translated', 'generated', 'edited')", Long.class)).isZero();
+            assertThat(automaticDescriptions()).isEqualTo(automaticBefore);
         }
+    }
+
+    private long automaticDescriptions() {
+        return jdbc.queryForObject(
+            "select count(*) from exercise where description_de_origin in ('translated', 'generated', 'edited') or description_en_origin in ('translated', 'generated', 'edited')",
+            Long.class
+        );
     }
 
     /** Übungsdatei mit Texten des Stapellaufs für vier Übungen (#104). */
@@ -564,7 +573,10 @@ class ExerciseAdminIT extends AbstractRepositoryIT {
                     .put("descriptionDeSource", "generiert")
                     .put("descriptionEn", lungeEn)
                     .put("descriptionEnSource", "generiert");
-                case "ex-abduction-while-standing" -> exercise.put("descriptionGap", "unsicher");
+                // Der Grundbestand hat inzwischen für jede Übung einen Text (#327): hier ohne Texte, damit die Lücke gilt
+                case "ex-abduction-while-standing" -> exercise
+                    .put("descriptionGap", "unsicher")
+                    .remove(List.of("descriptionDe", "descriptionDeSource", "descriptionDeDate", "descriptionEn", "descriptionEnSource", "descriptionEnDate"));
                 default -> {}
             }
         }
