@@ -428,3 +428,168 @@ def at(frame, front=0.0, up=0.0, side=0.0):
 def frame_dir(frame, front=0.0, up=0.0, side=0.0):
     O, u, n, x = frame
     return _add(_add(_scale(n, front), _scale(u, up)), _scale(x, side))
+
+
+LEG_ANCHORS = ('ankles', 'toes', 'knees', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR')
+
+
+def feet_on_floor(pose, anchor, ankle=0.088, toe=0.045):
+    """Hebt Füße, die unter den Boden reichen, über ein Strecken bzw. Beugen des Knies auf den Boden (Hüfte bleibt);
+    für Bewegungen ohne Bodenkorrektur ("ground": "none", z. B. Bank, Maschine, Rolle). Sprunggelenk mindestens bei
+    ankle, Zehengelenk bei toe (die Sohle liegt bis rund 4 cm unter dem Gelenk)."""
+    if anchor and anchor[0] in LEG_ANCHORS:
+        return pose
+    out = dict(pose)
+    for s in 'LR':
+        r = fk(out, anchor)
+        H, K, A, T = r['thigh' + s][0], r['shin' + s][0], r['shin' + s][1], r['foot' + s][1]
+        lift = max(ankle - A[2], toe - T[2])
+        if lift <= 0.002:
+            continue
+        pole = _sub(K, _scale(_add(H, A), 0.5))
+        out.update(stand_on(out, anchor, s, [A[0], A[1], A[2] + lift], pole, foot=_sub(T, A), near=pose))
+    return out
+
+
+def hands_on_floor(pose, anchor, wrist=0.05, tip=0.025, elbow=0.06):
+    """Wie feet_on_floor für die Arme: Hand bzw. Unterarm unter dem Boden wird auf den Boden gelegt (Schulter bleibt,
+    Ellbogen nach oben ausweichend, Hand flach)."""
+    if anchor and anchor[0] in ('hands', 'elbows', 'handL', 'handR', 'forearmL', 'forearmR', 'upperarmL', 'upperarmR'):
+        return pose
+    out = dict(pose)
+    for s in 'LR':
+        r = fk(out, anchor)
+        S, E, W, T = r['upperarm' + s][0], r['forearm' + s][0], r['forearm' + s][1], r['hand' + s][1]
+        if W[2] >= wrist - 0.002 and T[2] >= tip - 0.002 and E[2] >= elbow - 0.002:
+            continue
+        hd = _sub(T, W)
+        if T[2] < tip:
+            hd = [hd[0], hd[1], 0.0] if abs(hd[0]) + abs(hd[1]) > 1e-3 else [0, -1, 0]
+        W2 = [W[0], W[1], max(W[2], wrist)]
+        pole = _sub(E, _scale(_add(S, W2), 0.5)); pole = [pole[0], pole[1], abs(pole[2]) + 0.3]
+        E2, W3 = _two_bone(S, W2, _blen('upperarm' + s), _blen('forearm' + s), pole)
+        nb = lambda b: pose.get(b + s)
+        out.update({'upperarm' + s: point('upperarm' + s, _sub(E2, S), near=nb('upperarm')),
+                    'forearm' + s: point('forearm' + s, _sub(W3, E2), near=nb('forearm')),
+                    'hand' + s: point('hand' + s, hd, near=nb('hand'))})
+    return out
+
+
+def _equivalents(n, v):
+    """Gleichwertige Winkel eines Knochens (gleiche Drehung): ±360 je Achse und die zweite Euler-Lösung."""
+    fx, fy, fz = (list(v) + [0.0, 0.0])[:3] if isinstance(v, (list, tuple)) else (v, 0.0, 0.0)
+    sx, sy, sz = _signs(n)
+    out = []
+    for a, b, c in ((fx, fy, fz), (fx + 180 * sx, 180 * sy - fy, fz + 180 * sz)):
+        for i in (-360, 0, 360):
+            for j in (-360, 0, 360):
+                for k in (-360, 0, 360):
+                    out.append([a + i, b + j, c + k])
+    return out
+
+
+def _quat(R):
+    t = R[0][0] + R[1][1] + R[2][2]
+    if t > 0:
+        S = _m.sqrt(t + 1.0) * 2
+        q = [0.25 * S, (R[2][1] - R[1][2]) / S, (R[0][2] - R[2][0]) / S, (R[1][0] - R[0][1]) / S]
+    elif R[0][0] > R[1][1] and R[0][0] > R[2][2]:
+        S = _m.sqrt(1.0 + R[0][0] - R[1][1] - R[2][2]) * 2
+        q = [(R[2][1] - R[1][2]) / S, 0.25 * S, (R[0][1] + R[1][0]) / S, (R[0][2] + R[2][0]) / S]
+    elif R[1][1] > R[2][2]:
+        S = _m.sqrt(1.0 + R[1][1] - R[0][0] - R[2][2]) * 2
+        q = [(R[0][2] - R[2][0]) / S, (R[0][1] + R[1][0]) / S, 0.25 * S, (R[1][2] + R[2][1]) / S]
+    else:
+        S = _m.sqrt(1.0 + R[2][2] - R[0][0] - R[1][1]) * 2
+        q = [(R[1][0] - R[0][1]) / S, (R[0][2] + R[2][0]) / S, (R[1][2] + R[2][1]) / S, 0.25 * S]
+    return q
+
+
+def _qangle(a, b):
+    return 2 * _m.degrees(_m.acos(min(1.0, abs(sum(a[i] * b[i] for i in range(4))))))
+
+
+def _detour(n, a, b):
+    """Größte Abweichung (Grad) der Überblendung der Winkel a → b vom kürzesten Drehweg (bei 1/4, 1/2, 3/4)."""
+    qa, qb = _quat(_matrix(n, a)), _quat(_matrix(n, b))
+    if sum(qa[i] * qb[i] for i in range(4)) < 0:
+        qb = [-x for x in qb]
+    om = _m.acos(max(-1.0, min(1.0, sum(qa[i] * qb[i] for i in range(4)))))
+    worst = 0.0
+    for t in (0.25, 0.5, 0.75):
+        if om < 1e-6:
+            qs = qa
+        else:
+            wa, wb = _m.sin((1 - t) * om) / _m.sin(om), _m.sin(t * om) / _m.sin(om)
+            qs = [wa * qa[i] + wb * qb[i] for i in range(4)]
+        v = [a[i] + (b[i] - a[i]) * t for i in range(3)]
+        worst = max(worst, _qangle(qs, _quat(_matrix(n, v))))
+    return worst
+
+
+def continuous(poses, seq):
+    """Wählt je Knochen unter den gleichwertigen Darstellungen der Winkel die, deren Überblendung von der vorigen Pose im
+    Ablauf dem kürzesten Drehweg folgt; sonst dreht ein Knochen über einen Umweg (z. B. Hand oder Bein einmal durch den
+    Boden)."""
+    order = []
+    for s in seq:
+        for k in [s[0]] + list(s[3] if len(s) > 3 else []) + [s[1]]:
+            if k not in order:
+                order.append(k)
+    prev = {}
+    for s in seq:
+        keys = [s[0]] + list(s[3] if len(s) > 3 else []) + [s[1]]
+        for a, b in zip(keys, keys[1:]):
+            prev.setdefault(b, a)
+    out = {k: dict(v) for k, v in poses.items()}
+    for k in order:
+        p = prev.get(k)
+        if p is None or p == k or order.index(p) > order.index(k):
+            continue
+        for n in BONES:
+            if n not in out[k] and n not in out[p]:
+                continue
+            ref = (list(out[p].get(n, 0.0)) + [0.0, 0.0])[:3] if isinstance(out[p].get(n, 0.0), (list, tuple)) else [out[p].get(n, 0.0), 0.0, 0.0]
+            cur = out[k].get(n, 0.0)
+            curl = (list(cur) + [0.0, 0.0])[:3] if isinstance(cur, (list, tuple)) else [cur, 0.0, 0.0]
+            now = _detour(n, ref, curl)
+            if now < 15:
+                continue
+            best = min(_equivalents(n, cur), key=lambda c: (round(_detour(n, ref, c)), sum(abs(c[i] - ref[i]) for i in range(3))))
+            if _detour(n, ref, best) < now - 10:
+                out[k][n] = [round(x, 2) for x in best]
+    return out
+
+
+def _lerp_pose(a, b, t):
+    out = {}
+    for k in set(a) | set(b):
+        x, y = a.get(k, 0.0), b.get(k, 0.0)
+        if isinstance(x, (list, tuple)) or isinstance(y, (list, tuple)):
+            x = (list(x) if isinstance(x, (list, tuple)) else [x]) + [0.0, 0.0]
+            y = (list(y) if isinstance(y, (list, tuple)) else [y]) + [0.0, 0.0]
+            out[k] = [round(x[i] + (y[i] - x[i]) * t, 2) for i in range(3)]
+        else:
+            out[k] = round(x + (y - x) * t, 4)
+    return out
+
+
+def floor_vias(m, fix):
+    """Ohne Bodenkorrektur: reicht ein Fuß oder eine Hand in der Überblendung zweier Posen unter den Boden, bekommt der
+    Abschnitt eine Zwischenpose (Mitte der Überblendung, mit fix auf den Boden gestellt)."""
+    def low(p):
+        r = fk(p, m.get('anchor'))
+        return min(min(r[n][1][2] for n in ('footL', 'footR', 'handL', 'handR')), min(r[n][1][2] for n in ('shinL', 'shinR')) - 0.04)
+    poses, seq = dict(m['poses']), []
+    for s in m['seq']:
+        if len(s) > 3 or s[0] == s[1]:
+            seq.append(s)
+            continue
+        a, b = poses[s[0]], poses[s[1]]
+        if min(low(_lerp_pose(a, b, t)) for t in (0.25, 0.5, 0.75)) >= min(low(a), low(b), 0.02) - 0.005:
+            seq.append(s)
+            continue
+        name = f'{s[0]}~{s[1]}'
+        poses.setdefault(name, fix(_lerp_pose(a, b, 0.5)))
+        seq.append([s[0], s[1], s[2], [name]])
+    return {**m, 'poses': poses, 'seq': seq}
