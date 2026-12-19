@@ -19,7 +19,7 @@ test('AK 19: Intervalle und Sitzhöhe beim nächsten Training vorbelegt', async 
   const picker = page.getByRole('dialog', { name: 'Übung hinzufügen' });
   for (const begriff of ['Beinpresse', 'Rudergerät-Intervalle']) {
     await picker.getByRole('searchbox', { name: 'Übungen suchen' }).fill(begriff);
-    const erster = picker.getByTestId('picker-list').getByRole('button').first();
+    const erster = picker.getByTestId('picker-list').getByTestId('picker-row').first();
     await expect(erster).toContainText(begriff);
     await erster.click();
   }

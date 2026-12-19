@@ -17,15 +17,13 @@ const MANIFEST = {
       video: 'ex-squat-1.mp4',
       poster: 'ex-squat-1.webp',
     },
-    'pattern-hinge': {
+    'ex-rdl': {
       ...CLIP,
-      webm: 'pattern-hinge-2.webm',
-      video: 'pattern-hinge-2.mp4',
-      poster: 'pattern-hinge-2.webp',
+      webm: 'clip-2.webm',
+      video: 'clip-2.mp4',
+      poster: 'clip-2.webp',
     },
   },
-  patterns: { hinge: { default: 'pattern-hinge' } },
-  equipmentClasses: {},
 };
 
 function setup() {
@@ -55,12 +53,13 @@ async function next(http: HttpTestingController, url: string) {
 describe('ExerciseMediaService', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lädt Standbild und Clip jeder Übung eines Trainings einmal vorab, auch über den Musterclip', async () => {
+  it('lädt Standbild und Clip jeder Übung eines Trainings einmal vorab, Übungen ohne Clip übergeht es', async () => {
     const { service, http } = setup();
     const done = service.preload([
-      { slug: 'ex-squat', movementPattern: 'squat', equipment: 'barbell' },
-      { slug: 'ex-rdl', movementPattern: 'hinge', equipment: 'barbell' },
-      { slug: 'ex-squat', movementPattern: 'squat', equipment: 'barbell' },
+      { slug: 'ex-squat' },
+      { slug: 'ex-rdl' },
+      { slug: 'ex-front-squat' },
+      { slug: 'ex-squat' },
       undefined,
     ]);
     http.expectOne(EXERCISE_MEDIA_MANIFEST).flush(MANIFEST);
@@ -68,8 +67,8 @@ describe('ExerciseMediaService', () => {
     for (const url of [
       '/exercise-media/ex-squat-1.webp',
       '/exercise-media/ex-squat-1.mp4',
-      '/exercise-media/pattern-hinge-2.webp',
-      '/exercise-media/pattern-hinge-2.mp4',
+      '/exercise-media/clip-2.webp',
+      '/exercise-media/clip-2.mp4',
     ]) {
       const request = await next(http, url);
       expect(request.request.responseType).toBe('blob');
@@ -79,13 +78,13 @@ describe('ExerciseMediaService', () => {
     http.verify();
 
     // Ein zweites Training mit denselben Übungen lädt nichts noch einmal
-    await service.preload([{ slug: 'ex-squat', movementPattern: 'squat', equipment: 'barbell' }]);
+    await service.preload([{ slug: 'ex-squat' }]);
     http.verify();
   });
 
   it('übergeht Fehler und lädt die Datei beim nächsten Training erneut', async () => {
     const { service, http } = setup();
-    const subject = { slug: 'ex-squat', movementPattern: 'squat', equipment: 'barbell' };
+    const subject = { slug: 'ex-squat' };
     const first = service.preload([subject]);
     http.expectOne(EXERCISE_MEDIA_MANIFEST).flush(MANIFEST);
     (await next(http, '/exercise-media/ex-squat-1.webp')).error(new ProgressEvent('offline'));
@@ -100,7 +99,7 @@ describe('ExerciseMediaService', () => {
   it('lädt im Datensparmodus nichts vorab', async () => {
     vi.stubGlobal('navigator', { ...navigator, connection: { saveData: true } });
     const { service, http } = setup();
-    await service.preload([{ slug: 'ex-squat', movementPattern: 'squat', equipment: 'barbell' }]);
+    await service.preload([{ slug: 'ex-squat' }]);
     http.verify();
   });
 });

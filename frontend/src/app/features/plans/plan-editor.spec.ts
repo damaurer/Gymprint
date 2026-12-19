@@ -7,6 +7,7 @@ import { ExerciseLibraryService } from '../../core/exercises/exercise-library.se
 import type { Plan } from '../../core/plans/plan';
 import { PlanService } from '../../core/plans/plan.service';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { HowToSheet } from '../exercises/how-to-sheet';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
@@ -128,6 +129,16 @@ describe('PlanEditor', () => {
         .getAttribute('href'),
     ).toBe('/plans/p1/exercise/x1');
     await expectNoA11yViolations(container);
+  });
+
+  it('shows the technique of every exercise and opens it large (ADR 0118)', async () => {
+    const { open } = await setup('p1');
+    expect(screen.getAllByTestId('plan-how-to')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Ausführung ansehen: Rudern am Kabel' }));
+    expect(open).toHaveBeenCalledWith(HowToSheet, {
+      data: expect.objectContaining({ name: 'Rudern am Kabel', exercise: ROW }),
+      label: 'Rudern am Kabel',
+    });
   });
 
   it('reorders with the arrow keys on the handle and with Alt+arrow in the row', async () => {

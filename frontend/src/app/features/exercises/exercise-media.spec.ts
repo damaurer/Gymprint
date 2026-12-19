@@ -12,7 +12,6 @@ const SQUAT: ExerciseMedia = {
   video: '/exercise-media/ex-squat-1a2b3c4d.mp4',
   poster: '/exercise-media/ex-squat-5e6f7a8b.webp',
   durationMs: 2083,
-  pattern: false,
 };
 
 async function setup(
@@ -39,7 +38,7 @@ async function setup(
   });
   const view = await render(ExerciseMediaView, {
     inputs: {
-      exercise: { slug: 'ex-goblet-squat', movementPattern: 'squat', equipment: 'kettlebell' },
+      exercise: { slug: 'ex-goblet-squat' },
       name: 'Kniebeuge',
     },
     providers: [
@@ -78,14 +77,14 @@ describe('ExerciseMediaView', () => {
   it('loads the new clip when the exercise changes in the same view', async () => {
     const load = vi.fn();
     Object.defineProperty(HTMLMediaElement.prototype, 'load', { configurable: true, value: load });
-    const lateral = { ...SQUAT, webm: '/exercise-media/pattern-shoulder_raise-00000000.webm' };
+    const lateral = { ...SQUAT, webm: '/exercise-media/clip-00000000-00000000.webm' };
     const { container, rerender } = await setup((slug) =>
       slug === 'ex-lateral' ? lateral : SQUAT,
     );
     expect(load).not.toHaveBeenCalled();
     await rerender({
       inputs: {
-        exercise: { slug: 'ex-lateral', movementPattern: 'shoulder_raise' },
+        exercise: { slug: 'ex-lateral' },
         name: 'Seitheben',
       },
     });
@@ -101,19 +100,6 @@ describe('ExerciseMediaView', () => {
     expect(play).toHaveBeenCalledTimes(2);
   });
 
-  it('says when the clip shows the movement pattern instead of the exercise', async () => {
-    const { container } = await setup({ ...SQUAT, pattern: true });
-    expect(screen.getByTestId('exercise-media-pattern').textContent).toContain(
-      'Zeigt das Bewegungsmuster „Kniebeuge“',
-    );
-    await expectNoA11yViolations(container);
-  });
-
-  it('has no pattern hint for the own clip of the exercise', async () => {
-    await setup(SQUAT);
-    expect(screen.queryByTestId('exercise-media-pattern')).toBeNull();
-  });
-
   it('shows only the still image with reduced motion or data saver', async () => {
     const { container, play } = await setup(SQUAT, { autoplay: false });
     expect(play).not.toHaveBeenCalled();
@@ -121,9 +107,11 @@ describe('ExerciseMediaView', () => {
     expect(screen.getByRole('button', { name: 'Animation abspielen' })).toBeTruthy();
   });
 
-  it('shows a short hint without animation', async () => {
+  it('says that the animation follows instead of showing another one', async () => {
     const { container } = await setup(null);
-    expect(screen.getByText(/Für diese Übung gibt es noch keine Vorschau/)).toBeTruthy();
+    expect(screen.getByTestId('exercise-media-missing').textContent).toContain(
+      'Die Animation dieser Übung folgt',
+    );
     expect(container.querySelector('video')).toBeNull();
     await expectNoA11yViolations(container);
   });

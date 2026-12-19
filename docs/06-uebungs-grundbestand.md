@@ -41,18 +41,18 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 
 | Kategorie | Anzahl | | Erfassungsart | Anzahl |
 |---|---|---|---|---|
-| push | 349 | | Wiederholungen mit Gewicht | 863 |
-| pull | 285 | | Wiederholungen mit Körpergewicht | 353 |
-| mobility | 176 | | Halten auf Zeit | 213 |
-| legs | 173 | | Ausdauer | 43 |
-| conditioning | 162 | | Gewicht und Strecke | 24 |
-| core | 148 | | Intervall | 16 |
-| hinge | 91 | | Wiederholungen mit Unterstützung | 8 |
+| push | 344 | | Wiederholungen mit Gewicht | 897 |
+| pull | 281 | | Wiederholungen mit Körpergewicht | 313 |
+| mobility | 194 | | Halten auf Zeit | 219 |
+| legs | 169 | | Ausdauer | 43 |
+| conditioning | 155 | | Gewicht und Strecke | 24 |
+| core | 153 | | Intervall | 16 |
+| hinge | 88 | | Wiederholungen mit Unterstützung | 8 |
 | olympic | 62 | | | |
 | kettlebell | 51 | | | |
 | calisthenics | 23 | | | |
 
-123 Übungen sind als einseitig gekennzeichnet. Runden-Formate (AMRAP, EMOM) und Supersätze sind Planstrukturen und stehen deshalb nicht als eigene Übungen in der Datei.
+285 Übungen sind als einseitig gekennzeichnet. Runden-Formate (AMRAP, EMOM) und Supersätze sind Planstrukturen und stehen deshalb nicht als eigene Übungen in der Datei.
 
 ## 4. Wie der Bestand entstanden ist
 
@@ -71,7 +71,7 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 | Abgeleitete Zuordnungen | regelbasiert, mit Fehlern ist zu rechnen, vor allem bei wger-Einträgen ohne Muskelangabe | Stichproben, Korrektur in der Prüfung (E-57) |
 | Schwierigkeit | bei 645 Einträgen leer | in der Prüfung ergänzen |
 | Ähnliche Übungen | nahe Varianten sind bewusst getrennt geblieben; echte Dubletten mit sehr unterschiedlichen Namen können noch enthalten sein | Zusammenführen in der Prüfung |
-| Animationen | alle Übungen: 16 eigene Clips (14 Kernübungen, Rumänisches Kreuzheben, Kniebeuge ohne Gewicht), alle übrigen über den Musterclip ihres Bewegungsmusters (26 Muster, 21 eigene Musterclips mit Gerätevarianten) | Clips je Übung in Chargen auf dem Volume, gerendert mit `tools/animation`, Format und Ablage nach ADR 0118 (FA-EXER-16) |
+| Animationen | alle 1.520 Übungen mit eigenem Clip nach ihrem Ausführungstext: 1.189 Bewegungen in 9 Chargen, 1.395 Clips (Bewegung + Gerät + Muskeln), Spezifikation je Übung als Issue (Epic #327) | gerendert mit `tools/animation`, Format und Ablage nach ADR 0118 (FA-EXER-16); ohne passende Bewegung „Animation folgt“ |
 
 ## 6. Gerätetypen
 

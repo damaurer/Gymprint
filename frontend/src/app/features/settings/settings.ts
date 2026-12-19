@@ -13,6 +13,7 @@ import { InstallHint } from '../../shared/install/install-hint';
 import { Card } from '../../shared/ui/card/card';
 import { Switch } from '../../shared/ui/form/switch';
 import { AccountSettings } from './account';
+import { PasskeySettings } from './passkey';
 import { AppearanceSettings } from './appearance';
 import { ChoiceOption, ChoiceRow } from './choice';
 import { DangerSettings } from './danger';
@@ -47,6 +48,7 @@ import { VoiceSettings } from './voice';
     ImportSettings,
     InstallHint,
     InvitationSettings,
+    PasskeySettings,
     ReminderSettings,
     RouterLink,
     StatisticsSettings,
@@ -181,6 +183,7 @@ import { VoiceSettings } from './voice';
           {{ 'settings.groups.account' | translate }}
         </h2>
         <gp-account-settings />
+        <gp-passkey-settings />
         <gp-invitation-settings />
       </section>
 

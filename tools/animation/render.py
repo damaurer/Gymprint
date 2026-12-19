@@ -11,6 +11,7 @@ from exfile import load  # noqa: E402
 VARIANTS = [load(p) for p in os.environ['EXES'].split(':')] if os.environ.get('EXES') else None
 EX = VARIANTS[0] if VARIANTS else load(os.environ['EX'])
 OUT = os.environ['OUTDIR']; RES = int(os.environ.get('RES', 540)); SAMPLES = int(os.environ.get('SAMPLES', 24))
+CHECK = bool(os.environ.get('CHECK'))
 sc = bpy.context.scene
 arm = bpy.data.objects['rig']; body = bpy.data.objects['body']
 
@@ -66,39 +67,75 @@ def cyl(r, depth, mat_, loc=(0, 0, 0)):
     bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, vertices=48, location=loc, rotation=(0, math.pi / 2, 0))
     o = bpy.context.active_object; o.data.materials.append(mat_); bpy.ops.object.shade_smooth(); return o
 steel = mkmat('steel', '#B8BEC9', 1.0, .3); plate = mkmat('plate', '#1A1F2B', 0.0, .5)
-PROPS = []
+PROPS = []  # (Befestigung, Objekt): hands, handL, handR, line:<Ziel> oder None (fest im Raum)
+def group(name):
+    o = bpy.data.objects.new(name, None); sc.collection.objects.link(o); return o
+def solid(mat_name, col, metal=0.0, rough=.45):
+    return bpy.data.materials.get(mat_name) or mkmat(mat_name, col, metal, rough)
 for p in EX.get('props', []):
-    if p['t'] == 'barbell':
-        root_ = bpy.data.objects.new('barbell', None); sc.collection.objects.link(root_)
-        for o in [cyl(.014, 1.8, steel)] + [cyl(.225, .05, plate, (sx * x, 0, 0)) for sx in (-1, 1) for x in (.62, .68)]:
+    t = p['t']; hands = p.get('hand')
+    if t == 'barbell':
+        root_ = group('barbell')
+        pr = p.get('plates', .225)  # Radius der Scheiben; klein für Handgelenk-Übungen
+        for o in [cyl(.014, 1.8 if pr > .15 else 1.3, steel)] + [cyl(pr, .05, plate, (sx * x, 0, 0)) for sx in (-1, 1) for x in ((.62, .68) if pr > .15 else (.5,))]:
             o.parent = root_
-        PROPS.append(('barbell', root_))
-    if p['t'] == 'dumbbells':
-        for side in 'LR':
-            root_ = bpy.data.objects.new('db' + side, None); sc.collection.objects.link(root_)
+        PROPS.append(('hands', root_))
+    if t == 'dumbbells':  # beide Hände; "hand": "L"/"R" nur eine
+        for side in (hands or 'LR'):
+            root_ = group('db' + side)
             for o in [cyl(.015, .34, steel)] + [cyl(.075, .045, plate, (sx * .12, 0, 0)) for sx in (-1, 1)]:
                 o.parent = root_
-            PROPS.append(('db' + side, root_))
-for p in EX.get('props', []):  # Achse der Kurzhanteln: x (Standard, quer) oder y (längs, Neutralgriff)
-    if p['t'] == 'dumbbells' and p.get('axis') == 'y':
-        for kind, o in PROPS:
-            if kind.startswith('db'): o.rotation_euler = (0, 0, math.pi / 2)
-for p in EX.get('props', []):
-    if p['t'] == 'kettlebell':
-        root_ = bpy.data.objects.new('kb', None); sc.collection.objects.link(root_)
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=.105, segments=48, ring_count=24, location=(0, 0, -.16))
-        o = bpy.context.active_object; o.data.materials.append(plate); bpy.ops.object.shade_smooth(); o.parent = root_
-        bpy.ops.mesh.primitive_torus_add(major_radius=.07, minor_radius=.013, location=(0, 0, -.04), rotation=(0, math.pi / 2, 0))
-        o = bpy.context.active_object; o.data.materials.append(steel); bpy.ops.object.shade_smooth(); o.parent = root_
-        PROPS.append(('kb', root_))
-    if p['t'] == 'pullbar':  # Stange ohne Scheiben in den Händen, z. B. Klimmzug (Hände verankert)
-        root_ = bpy.data.objects.new('pullbar', None); sc.collection.objects.link(root_)
-        cyl(.016, p.get('len', 1.3), steel).parent = root_
-        PROPS.append(('pullbar', root_))
-    if p['t'] == 'box':
+            if p.get('axis') == 'y': root_.rotation_euler = (0, 0, math.pi / 2)  # Neutralgriff
+            if p.get('axis') == 'z': root_.rotation_euler = (0, math.pi / 2, 0)  # senkrecht, z. B. Goblet
+            if p.get('yaw'):  # zwischen Ober- und Neutralgriff gedreht, Grad (links und rechts gespiegelt)
+                root_.rotation_euler = (0, 0, math.radians(p['yaw'] if side == 'L' else -p['yaw']))
+            PROPS.append(('hands' if side == 'M' else 'hand' + side, root_))
+    if t == 'kettlebell':  # beide Hände am Griff; "hand": "L"/"R" nur eine
+        for side in ([hands] if hands else ['']):
+            root_ = group('kb' + side)
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=.105, segments=48, ring_count=24, location=(0, 0, -.16))
+            o = bpy.context.active_object; o.data.materials.append(plate); bpy.ops.object.shade_smooth(); o.parent = root_
+            bpy.ops.mesh.primitive_torus_add(major_radius=.07, minor_radius=.013, location=(0, 0, -.04), rotation=(0, math.pi / 2, 0))
+            o = bpy.context.active_object; o.data.materials.append(steel); bpy.ops.object.shade_smooth(); o.parent = root_
+            if p.get('flip'): root_.rotation_euler = (math.pi, 0, 0)  # Kugel oben (Bottoms-up, Goblet)
+            PROPS.append((('hand' + side) if side else 'hands', root_))
+    if t in ('pullbar', 'handle'):  # Stange ohne Scheiben (Klimmzug, Kabelstange); handle: kurzer Griff einer Hand
+        root_ = group(t)
+        cyl(.016, p.get('len', 1.3 if t == 'pullbar' else .16), steel).parent = root_
+        if p.get('axis') == 'y': root_.rotation_euler = (0, 0, math.pi / 2)
+        PROPS.append(('hand' + hands if hands else 'hands', root_))
+    if t == 'plate':  # Hantelscheibe in den Händen, flach zur Brust; "at": an einem Knochen (Ende) mit Versatz "off"
+        root_ = group('plate')
+        o = cyl(p.get('r', .17), p.get('w', .035), solid('plate' + p['color'], p['color'], .3, .4) if p.get('color') else plate); o.parent = root_
+        if not p.get('side'): o.rotation_euler = (math.pi / 2, 0, 0)  # flach zur Brust; seitlich: neben dem Bein
+        if p.get('flat'): o.rotation_euler = (0, math.pi / 2, 0)  # waagrecht (auf dem Kopf liegend)
+        if p.get('at'):
+            root_['off'] = p.get('off', [0, 0, 0]); PROPS.append(('bone:' + p['at'], root_))
+        else:
+            PROPS.append(('hand' + hands if hands else 'hands', root_))
+    if t == 'ball':  # Gymnastik- oder Medizinball: fest (loc) oder in den Händen
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=p.get('r', .12), segments=48, ring_count=24, location=p.get('loc', (0, 0, 0)))
+        o = bpy.context.active_object; bpy.ops.object.shade_smooth()
+        o.data.materials.append(solid('ball' + str(p.get('r', .12)), p.get('color', '#2B3A55' if p.get('r', .12) > .2 else '#3A2F2B'), 0, .55))
+        if p.get('pt'):  # frei bewegt über Pose-Werte (geworfener Ball), siehe point('p:…')
+            PROPS.append(('p:' + p['pt'], o))
+        elif p.get('at'):  # an einem Knochen (Ende) mit Versatz, z. B. Ball unter den Schienbeinen
+            o['off'] = p.get('off', [0, 0, 0]); PROPS.append(('bone:' + p['at'], o))
+        elif 'loc' not in p: PROPS.append(('hand' + hands if hands else 'hands', o))
+    if t == 'roller':  # Faszienrolle quer am Boden
+        loc = p.get('loc', (0, 0, .075))
+        o = cyl(p.get('r', .075), p.get('len', .9), solid('roller', '#20304A', 0, .7), loc)
+        if p.get('axis') == 'y': o.rotation_euler = (math.pi / 2, 0, 0)
+    if t == 'line':  # Seil eines Kabelzugs oder Band: von einem festen Punkt zur Hand bzw. Handmitte
+        o = cyl(p.get('r', .006), 1.0, solid('band' if p.get('band') else 'cable', '#C8354F' if p.get('band') else '#9AA3B2', 0 if p.get('band') else .8, .4))
+        o.rotation_euler = (0, 0, 0)
+        o['ends'] = json.dumps([p['from'], p.get('to', 'hands')])  # Ende: Punkt, Knochen/Hand oder {"at": …, "off": […]}
+        PROPS.append(('line', o))
+    if t == 'box':  # Bank, Polster, Kasten, Kabelturm; "rot" kippt um die Querachse (Schrägbank), in Grad
         bpy.ops.mesh.primitive_cube_add(location=p['loc'], scale=p['scale'])
-        b = bpy.context.active_object; pm = bpy.data.materials.new('prop'); pm.use_nodes = True
-        pm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = hexc('#2A3142'); b.data.materials.append(pm)
+        b = bpy.context.active_object
+        b.rotation_euler = (math.radians(p.get('rot', 0)), 0, 0)
+        b.data.materials.append(solid('prop' + p.get('color', ''), p.get('color', '#2A3142')))
 
 cam_d = bpy.data.cameras.new('cam'); cam_d.lens = EX.get('lens', 50)
 cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
@@ -123,6 +160,15 @@ ALIAS = {'ankles': ['shinL', 'shinR'], 'hands': ['handL', 'handR'], 'toes': ['fo
          'elbows': ['upperarmL', 'upperarmR'], 'knees': ['thighL', 'thighR']}
 UP = {'root', 'spine', 'chest', 'upperchest', 'neck', 'head'}
 order = [b.name for b in arm.data.bones]  # Eltern stehen vor Kindern
+def lowest():
+    """Tiefster Punkt des verformten Körpers (jeder vierte Punkt reicht auf einen Millimeter)."""
+    import numpy as np
+    dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg); me = ev.to_mesh()
+    co = np.empty(len(me.vertices) * 3, dtype=np.float32); me.vertices.foreach_get('co', co); ev.to_mesh_clear()
+    co = co.reshape(-1, 3)[::4]
+    M = np.array(body.matrix_world, dtype=np.float32)
+    return float((co @ M[:3, :3].T + M[:3, 3])[:, 2].min())
+POINTS = {}
 def pose(phi, anchor):
     def solve(off):
         posed = {}
@@ -154,14 +200,47 @@ def pose(phi, anchor):
         cur = sum((tail(posed, n) for n in bones), Vector()) / len(bones)
         ref = sum((arm.data.bones[n].tail_local for n in bones), Vector()) / len(bones)
         tv = Vector(target) if target else ref
-        posed = solve(tv - cur + Vector((0, phi.get('dy', 0.0), phi.get('dz', 0.0))))
-    for n in order:
-        pb = arm.pose.bones[n]; pb.matrix = posed[n]; bpy.context.view_layer.update()
+        posed = solve(tv - cur + Vector((phi.get('dx', 0.0), phi.get('dy', 0.0), phi.get('dz', 0.0))))
+    def apply(posed):
+        for n in order:
+            pb = arm.pose.bones[n]; pb.matrix = posed[n]; bpy.context.view_layer.update()
+    apply(posed)
+    # Bodenkontakt: Kein Teil des Körpers darf in den Boden sinken. "clamp" (Standard) hebt nur an, wenn etwas unter
+    # z = 0 liegt; "floor" setzt den tiefsten Punkt genau auf den Boden (liegend, kniend, sitzend am Boden); "none" nie.
+    ground = 'none' if CHECK else EX.get('ground', 'clamp')
+    low = lowest() if ground != 'none' else 0.0
+    shift = Vector((0, 0, 0))
+    if (ground == 'floor' and abs(low) > .002) or low < -.002:
+        shift = Vector((0, 0, -low))
+        if ground != 'floor':  # im Protokoll sichtbar: diese Pose wäre ohne Korrektur in den Boden gesunken
+            print('boden', EX.get('id', ''), round(low, 3), flush=True)
+        posed = {n: Matrix.Translation(shift) @ m for n, m in posed.items()}
+        apply(posed)
     def grip(n):
-        b = arm.data.bones[n]; h = posed[n].translation; t = tail(posed, n); return h + (t - h) * .45
+        # "grip" in der Pose: Lage des Griffs entlang der Hand (0,45 Handfläche, bis 0,9 Fingerspitzen, z. B. Fingercurls)
+        b = arm.data.bones[n]; h = posed[n].translation; t = tail(posed, n); return h + (t - h) * phi.get('grip', .45)
+    def point(kind):
+        if kind == 'hands':
+            return (grip('handL') + grip('handR')) / 2
+        if kind.startswith('p:'):  # frei bewegter Punkt aus der Pose (Werte <name>x, <name>y, <name>z), z. B. geworfener Ball, Seil
+            # verschoben wie der Körper bei der Bodenkorrektur (ein gehaltener Ball bleibt in den Händen)
+            n = kind[2:]; return Vector((phi.get(n + 'x', 0.0), phi.get(n + 'y', 0.0), phi.get(n + 'z', 0.0))) + shift
+        if kind == 'handswap':  # Übergabe: Pose-Wert "swap" 0 = rechte Hand, 1 = linke Hand (Kettlebell-Acht)
+            return grip('handR') + (grip('handL') - grip('handR')) * phi.get('swap', 0.0)
+        return grip(kind) if kind in ('handL', 'handR') else tail(posed, kind)  # sonst Ende eines Knochens, z. B. shinL
     for kind, o in PROPS:
-        if kind in ('barbell', 'kb', 'pullbar'): o.location = (grip('handL') + grip('handR')) / 2
-        else: o.location = grip('hand' + kind[-1])
+        if kind == 'line':  # Zylinder der Länge 1 entlang z, gestreckt zwischen zwei Enden
+            def end(e):  # fester Punkt, Hand bzw. Handmitte, Knochen (Ende, z. B. Band um den Fuß "footR") oder mit Versatz
+                if isinstance(e, dict): return end(e['at']) + Vector(e.get('off', (0, 0, 0)))
+                return point(e) if isinstance(e, str) else Vector(e)
+            f, t_ = json.loads(o['ends']); a = end(f); b = end(t_); d = b - a
+            o.location = (a + b) / 2; o.scale = (1, 1, d.length)
+            o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+        elif kind.startswith('bone:'):  # am Ende eines Knochens, z. B. Scheibe am Kopf
+            o.location = tail(posed, kind[5:]) + Vector(o['off'])
+        else:
+            o.location = point(kind)
+    POINTS.update(hands=point('hands'), handL=grip('handL'), handR=grip('handR'), ankles=(tail(posed, 'shinL') + tail(posed, 'shinR')) / 2)
 
 def ease(t): return 4 * t ** 3 if t < .5 else 1 - (-2 * t + 2) ** 3 / 2
 def lerpd(a, b, t):
@@ -177,10 +256,16 @@ def lerpd(a, b, t):
     return o
 
 # Ablauf: Liste [von, nach, Frames]
+# Optional als vierter Wert Zwischenposen ("via"), durch die der Abschnitt ohne Halt läuft: nötig, wenn Hände und Füße
+# fest bleiben (Stange, Boden) und eine gerade Überblendung der Winkel sie unterwegs verschieben würde.
 timeline = []
 for seg in EX['seq']:
-    a, b, n = seg
-    for i in range(n): timeline.append((a, b, ease(i / n)))
+    a, b, n = seg[:3]
+    keys = [a] + list(seg[3] if len(seg) > 3 else []) + [b]
+    for i in range(n):
+        u = ease(i / n) * (len(keys) - 1)
+        j = min(int(u), len(keys) - 2)
+        timeline.append((keys[j], keys[j + 1], u - j))
 P = EX['poses']
 os.makedirs(OUT, exist_ok=True)
 fr = os.environ.get('FRAMES', 'all')
@@ -192,6 +277,12 @@ for i in idx:
     key = json.dumps(phi, sort_keys=True)
     if key != last:
         pose(phi, EX.get('anchor'))
+    if CHECK:  # Prüfung ohne Rendern: tiefster Punkt je Bild (ohne Bodenkorrektur), siehe bin/boden.sh
+        print('low', i, round(lowest(), 4), flush=True)
+        if os.environ.get('POINTS'):  # Lage fester Punkte (Hände, Knöchel) je Bild, für Übungen mit Stange und Füßen
+            q = {k: [round(x, 3) for x in pos] for k, pos in POINTS.items()}
+            print('points', i, json.dumps(q), flush=True)
+        continue
     for v in VARIANTS or [EX]:
         out = f'{OUT}/{v["id"]}' if VARIANTS else OUT
         os.makedirs(out, exist_ok=True)

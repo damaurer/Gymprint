@@ -20,7 +20,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Planerzeugung in einem Schritt (#100, docs/02 §3.7.4, Port von LOCALlift {@code src/ai/plan-generator.ts}), ohne
+ * Planerzeugung in einem Schritt (#100, docs/02 §3.7.4), ohne
  * Datenbank und Modell, damit jede Regel für sich testbar ist:
  *
  * <ol>

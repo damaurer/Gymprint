@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Regeln der Planerzeugung (#100, docs/02 §3.7.4), Vorlage LOCALlift {@code src/tests/plan-generator.test.ts}. */
+/** Regeln der Planerzeugung (#100, docs/02 §3.7.4). */
 class PlanGeneratorTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

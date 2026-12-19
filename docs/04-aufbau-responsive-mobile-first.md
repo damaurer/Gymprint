@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | Textuelle Beschreibung des geplanten Oberflächenaufbaus |
 | Stand | 12.11.2026, Entwurf 0.1 |
-| Grundlage | Eigenes Gymprint-Designsystem (zu erstellen), Erfahrungen aus LOCALlift, [Fachliche Anforderungen](01-fachliche-anforderungen.md) |
+| Grundlage | Eigenes Gymprint-Designsystem (zu erstellen), [Fachliche Anforderungen](01-fachliche-anforderungen.md) |
 
 Dieses Dokument beschreibt den Aufbau ausschließlich in Worten. Es enthält bewusst keine Bilder, Wireframes, HTML-Vorlagen oder Code.
 
@@ -17,14 +17,14 @@ Gymprint wird zuerst für das Smartphone in der Hand im Studio entworfen: eine H
 Drei Grundsätze:
 
 1. **Eine Hauptaufgabe pro Bildschirm.** Auf dem Smartphone steht immer die eine Sache im Mittelpunkt, die jetzt zu tun ist (der aktive Satz, die verbleibenden Kalorien, der nächste Plan).
-2. **Daumenzone zuerst.** Alle primären Aktionen liegen im unteren Viertel des Bildschirms (Erfahrung aus LOCALlift).
+2. **Daumenzone zuerst.** Alle primären Aktionen liegen im unteren Viertel des Bildschirms.
 3. **Progressive Erweiterung.** Mit mehr Platz kommen Nebenspalten, Detailbereiche und Tastaturkürzel hinzu. Inhalte werden nie nur auf großen Bildschirmen angeboten, wenn sie fachlich auch mobil gebraucht werden.
 
 ---
 
 ## 2. Gestaltungsgrundlage (eigenes Gymprint-Design)
 
-Gymprint erhält ein **eigenes Designsystem**. Das LOCALlift-Design „The Locallift Monolith“ wird nicht übernommen. Das Design wird mit **Claude Design** erstellt und dort **vollständig generiert**: Farben, Schriften, Symbole, Logo, Tokens, Komponenten und alle Bildschirme. Grundlage der Generierung sind ausschließlich die in diesen Planungsdokumenten festgelegten Funktionen (fachliche Anforderungen, Bildschirme in Abschnitt 5, Bausteine in Abschnitt 6) und die folgenden Gestaltungsregeln. Es gibt keine von Hand erstellten Vorlagen. Übernommen werden nur die Erfahrungen, die sich im Studio bewährt haben, als **verbindliche Gestaltungsregeln**:
+Gymprint erhält ein **eigenes Designsystem**. Das Design wird mit **Claude Design** erstellt und dort **vollständig generiert**: Farben, Schriften, Symbole, Logo, Tokens, Komponenten und alle Bildschirme. Grundlage der Generierung sind ausschließlich die in diesen Planungsdokumenten festgelegten Funktionen (fachliche Anforderungen, Bildschirme in Abschnitt 5, Bausteine in Abschnitt 6) und die folgenden Gestaltungsregeln. Es gibt keine von Hand erstellten Vorlagen. Übernommen werden nur die Erfahrungen, die sich im Studio bewährt haben, als **verbindliche Gestaltungsregeln**:
 
 | Regel | Vorgabe |
 |---|---|

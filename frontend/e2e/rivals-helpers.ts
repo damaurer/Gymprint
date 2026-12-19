@@ -64,7 +64,7 @@ export async function benchPlan(page: Page): Promise<string> {
   await page.getByTestId('plan-add-exercise').click();
   const sheet = page.getByRole('dialog', { name: 'Übung hinzufügen' });
   await sheet.getByRole('searchbox', { name: 'Übungen suchen' }).fill(BENCH);
-  const first = sheet.getByTestId('picker-list').getByRole('button').first();
+  const first = sheet.getByTestId('picker-list').getByTestId('picker-row').first();
   await expect(first).toContainText(BENCH);
   await first.click();
   await sheet.getByTestId('picker-done').click();

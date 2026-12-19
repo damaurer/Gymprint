@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Textprotokoll (#99), Fälle aus LOCALlift {@code src/tests/agent.test.ts} („extractToolCall“) und mehr. */
+/** Textprotokoll (#99): Tags, Codeblöcke, nacktes JSON und Ende-Markierungen. */
 class ToolCallTextTest {
 
     private final JsonMapper json = JsonMapper.builder().build();

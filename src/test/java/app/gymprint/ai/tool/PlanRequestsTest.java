@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Testtabelle der Weiche für Planwünsche (#100, docs/02 §3.7.3), Vorlage LOCALlift {@code agent.test.ts}. */
+/** Testtabelle der Weiche für Planwünsche (#100, docs/02 §3.7.3). */
 class PlanRequestsTest {
 
     @ParameterizedTest

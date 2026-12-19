@@ -204,8 +204,8 @@ import type { PhaseIntensityChange } from './set-timers';
 import { ValueInputs } from './value-inputs';
 import { VoiceIndicator, VoiceRow } from './voice-control';
 import { CoachAnswer } from './coach-answer';
-import { HowToRow } from './how-to-row';
-import { HowToSheet, type HowToSheetData } from './how-to-sheet';
+import { HowToRow } from '../exercises/how-to-row';
+import { HowToSheet, type HowToSheetData } from '../exercises/how-to-sheet';
 import { VoiceCommandsSheet } from './voice-commands-sheet';
 
 /** Höchstzahl der Übungen einer Einheit wie `WorkoutSession.MAX_EXERCISES` auf dem Server. */

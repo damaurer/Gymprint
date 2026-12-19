@@ -1,7 +1,8 @@
 /**
- * Animationen der Übungen (ADR 0118): eigene Renderings mit Blender (`tools/animation`) unter `/exercise-media/`:
- * Musterclips je Bewegungsmuster und Kernübungen kommen mit der App, Clips je Übung vom Volume des Servers, der beide
- * Manifeste zusammenführt. Dateinamen tragen eine Inhaltsprüfsumme und ändern sich mit jedem neuen Rendering. Format in
+ * Animationen der Übungen (ADR 0118): eigene Renderings mit Blender (`tools/animation`) unter `/exercise-media/`, je
+ * Übung ein Clip, der genau ihrem Ausführungstext folgt. Die Clips des Grundbestands kommen mit der App, Clips später
+ * hinzugekommener Übungen vom Volume des Servers, der beide Manifeste zusammenführt. Ohne Clip keine Ersatzanimation:
+ * die Ansicht sagt, dass die Animation folgt. Dateinamen tragen eine Inhaltsprüfsumme und ändern sich mit jedem neuen Rendering. Format in
  * `docs/formate/uebungsmedien.schema.json`, Prüfung in `tools/exercise-media.test.mjs`.
  */
 
@@ -9,7 +10,7 @@
 export const EXERCISE_MEDIA_BASE = '/exercise-media/';
 export const EXERCISE_MEDIA_MANIFEST = EXERCISE_MEDIA_BASE + 'manifest.json';
 
-/** Clip im Manifest (Übung oder Musterclip). */
+/** Clip im Manifest; Übungen mit gleicher Bewegung, gleichem Gerät und gleichen Muskeln teilen sich die Dateien. */
 export interface ExerciseMediaEntry {
   /** VP9 in WebM, erste Quelle. */
   readonly webm: string;
@@ -22,63 +23,42 @@ export interface ExerciseMediaEntry {
   readonly size: number;
 }
 
-/**
- * Manifest (Version 2): `clips` je Übung (Slug) oder Musterclip (`pattern-…`); `patterns` ordnet jedem
- * Bewegungsmuster einen Clip zu (`default`, abweichend je Gerät oder Geräteklasse aus `equipmentClasses`).
- */
+/** Manifest (Version 2): `clips` je Übung (Slug). Ältere Felder (`patterns`, `equipmentClasses`) gelten nicht mehr. */
 export interface ExerciseMediaManifest {
   readonly version: number;
   readonly clips: Readonly<Record<string, ExerciseMediaEntry>>;
-  readonly patterns: Readonly<Record<string, Readonly<Record<string, string>>>>;
-  readonly equipmentClasses: Readonly<Record<string, string>>;
 }
 
-/** Was eine Übung zur Wahl ihres Clips beiträgt; eigene Übungen haben keinen Slug. */
+/** Was eine Übung zur Wahl ihres Clips beiträgt; eigene Übungen haben keinen Slug und damit keinen Clip. */
 export interface ExerciseMediaSubject {
   readonly slug?: string | null;
-  readonly movementPattern?: string | null;
-  readonly equipment?: string | null;
 }
 
-/** Adressen der Medien einer Übung; `pattern` = Bewegung der Mustervorlage statt eigener Animation. */
+/** Adressen der Medien einer Übung. */
 export interface ExerciseMedia {
   readonly webm: string;
   readonly video: string;
   readonly poster: string;
   readonly durationMs: number;
-  readonly pattern: boolean;
 }
 
 /**
- * Medien einer Übung: eigener Clip über den Slug, sonst der Musterclip ihres Bewegungsmusters (passend zum Gerät, zur
- * Geräteklasse oder `default`). Damit hat jede Übung mit Bewegungsmuster eine Vorschau, auch eigene und neue.
+ * Medien einer Übung: nur ihr eigener Clip über den Slug. Ohne Clip `null`, nie eine Animation einer anderen Übung oder
+ * eines Bewegungsmusters, denn jede Animation muss dem Ausführungstext der Übung gleichen.
  */
 export function mediaFor(
   manifest: ExerciseMediaManifest | null,
   subject: ExerciseMediaSubject | null | undefined,
 ): ExerciseMedia | null {
-  if (!manifest || !subject) return null;
-  const own = subject.slug ? manifest.clips[subject.slug] : undefined;
-  // Clips des Render-Dienstes (`auto-…`) zeigen die Mustervorlage mit den Muskeln der Übung
-  if (own) return media(own, own.webm.startsWith('auto-'));
-  const variants = subject.movementPattern ? manifest.patterns[subject.movementPattern] : undefined;
-  if (!variants) return null;
-  const equipment = subject.equipment ?? '';
-  const id =
-    variants[equipment] ??
-    variants[manifest.equipmentClasses[equipment] ?? ''] ??
-    variants['default'];
-  const entry = id ? manifest.clips[id] : undefined;
-  return entry ? media(entry, true) : null;
-}
-
-function media(entry: ExerciseMediaEntry, pattern: boolean): ExerciseMedia {
+  const clips = manifest?.clips;
+  const entry =
+    clips && subject?.slug && Object.hasOwn(clips, subject.slug) ? clips[subject.slug] : undefined;
+  if (!entry) return null;
   return {
     webm: EXERCISE_MEDIA_BASE + entry.webm,
     video: EXERCISE_MEDIA_BASE + entry.video,
     poster: EXERCISE_MEDIA_BASE + entry.poster,
     durationMs: entry.durationMs,
-    pattern,
   };
 }
 
@@ -93,12 +73,7 @@ export function parseManifest(value: unknown): ExerciseMediaManifest | null {
   const candidate = value as Partial<ExerciseMediaManifest>;
   if (candidate.version !== 2) return null;
   if (!isRecord(candidate.clips)) return null;
-  return {
-    version: 2,
-    clips: candidate.clips,
-    patterns: isRecord(candidate.patterns) ? candidate.patterns : {},
-    equipmentClasses: isRecord(candidate.equipmentClasses) ? candidate.equipmentClasses : {},
-  };
+  return { version: 2, clips: candidate.clips };
 }
 
 function isRecord<T>(value: T | undefined): value is T {

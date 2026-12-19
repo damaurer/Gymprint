@@ -76,7 +76,7 @@ async function createPlan(page: Page, name: string, queries: string[]): Promise<
   const sheet = page.getByRole('dialog', { name: 'Übung hinzufügen' });
   for (const query of queries) {
     await sheet.getByRole('searchbox', { name: 'Übungen suchen' }).fill(query);
-    await sheet.getByTestId('picker-list').getByRole('button').first().click();
+    await sheet.getByTestId('picker-list').getByTestId('picker-row').first().click();
   }
   await sheet.getByTestId('picker-done').click();
   await expect(sheet).toBeHidden();

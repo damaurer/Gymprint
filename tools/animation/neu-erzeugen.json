@@ -1,0 +1,5 @@
+{
+ "stand": "2026-12-19",
+ "hinweis": "Übungen, deren Clip nach dem Abgleich der Texte mit Internetquellen nicht mehr zu den Daten passt. grund: bewegung = Ausführungstext geändert, Bewegung neu bauen (eigene Bewegung, falls andere Übungen sie teilen); geraet/muskeln = nur neu rendern (stapel.py erzeugt den neuen Schlüssel). Nach Übernahme und check den Eintrag entfernen.",
+ "uebungen": {}
+}

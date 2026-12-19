@@ -114,10 +114,17 @@ test.describe('Übungsbibliothek', () => {
     await expect(page.getByRole('link', { name: 'Zurück' })).toHaveAttribute('href', '/exercises');
   });
 
-  test('zeigt die Animation einer Kernübung, auch offline, und sonst den Musterclip (ADR 0118)', async ({
+  test('zeigt nur die passende Animation einer Übung, auch offline, und sonst „Animation folgt“ (ADR 0118)', async ({
     page,
     context,
   }) => {
+    // Der Grundbestand hat für jede Übung einen Clip (#327): für den Hinweis fehlt hier der Clip von Seitheben
+    await context.route('**/exercise-media/manifest.json', async (route) => {
+      const response = await route.fetch();
+      const manifest = (await response.json()) as { clips: Record<string, unknown> };
+      delete manifest.clips['ex-lateral'];
+      await route.fulfill({ response, json: manifest });
+    });
     await openLibrary(page);
     await waitForServiceWorker(page);
     const list = page.getByTestId('exercise-list');
@@ -140,7 +147,7 @@ test.describe('Übungsbibliothek', () => {
     // Chromium nimmt die erste Quelle (VP9) und spielt stumm in Schleife
     await expect
       .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentSrc))
-      .toMatch(/\/exercise-media\/ex-squat-[0-9a-f]{8}\.webm$/);
+      .toMatch(/\/exercise-media\/clip-[0-9a-f]{8}-[0-9a-f]{8}\.webm$/);
     await expect
       .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
       .toBeGreaterThan(0);
@@ -149,18 +156,23 @@ test.describe('Übungsbibliothek', () => {
     expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
     await closeDetail();
 
-    // Clip des Stapellaufs: Bewegung der Mustervorlage mit den Muskeln der Übung, mit Hinweis
-    await openExercise('Seitheben', 'Seitheben');
-    await expect(detail.getByTestId('exercise-media-pattern')).toContainText(
-      'Zeigt das Bewegungsmuster „Seit- und Frontheben“',
-    );
+    // Clip aus Bewegung, Gerät und Muskeln (Charge Arme), geteilt von Übungen mit gleichem Inhalt
+    await openExercise('Bizepscurl', 'Bizepscurl');
     await expect
       .poll(() =>
         detail
-          .getByLabel('Animation der Übung Seitheben')
+          .getByLabel('Animation der Übung Bizepscurl')
           .evaluate((v: HTMLVideoElement) => v.currentSrc),
       )
-      .toMatch(/\/exercise-media\/auto-[0-9a-f]{8}-[0-9a-f]{8}\.webm$/);
+      .toMatch(/\/exercise-media\/clip-[0-9a-f]{8}-[0-9a-f]{8}\.webm$/);
+    await closeDetail();
+
+    // Ohne passenden Clip keine fremde Animation, sondern der Hinweis, dass sie folgt
+    await openExercise('Seitheben', 'Seitheben');
+    await expect(detail.getByTestId('exercise-media-missing')).toContainText(
+      'Die Animation dieser Übung folgt',
+    );
+    await expect(detail.locator('video')).toHaveCount(0);
     await closeDetail();
 
     // Einmal angesehen, läuft die Animation auch ohne Netz (Ablage des Service Workers)

@@ -12,6 +12,7 @@ import { EXERCISE_HISTORY, type HistorySession } from '../../core/history/exerci
 import type { Plan, PlanExercise } from '../../core/plans/plan';
 import { PlanService } from '../../core/plans/plan.service';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { HowToSheet } from '../exercises/how-to-sheet';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
@@ -156,7 +157,7 @@ const duration = () => screen.getByTestId('config-duration').textContent?.trim()
 
 describe('PlanExerciseConfig', () => {
   it('shows name, chips, tracking type, insight and the sets as cards', async () => {
-    const { container } = await setup();
+    const { container, open } = await setup();
     expect(screen.getByRole('heading', { level: 2, name: 'Latzug breit' })).toBeTruthy();
     const tags = screen.getByRole('list', { name: 'Muskelgruppen und Equipment' });
     expect(
@@ -174,6 +175,12 @@ describe('PlanExerciseConfig', () => {
     expect(spin('Satz 1: Wiederholungen').value).toBe('10');
     expect(spin('Satz 1: Pause').value).toBe('2:00');
     expect(screen.getByTestId('config-description').textContent).toContain('Stange breit');
+    // Ausführung jederzeit sichtbar (ADR 0118): kleiner Clip mit Schaltfläche für die große Ansicht
+    fireEvent.click(screen.getByRole('button', { name: 'Ausführung ansehen: Latzug breit' }));
+    expect(open).toHaveBeenCalledWith(
+      HowToSheet,
+      expect.objectContaining({ label: 'Latzug breit' }),
+    );
     // 2 × (45 s + 120 s) = 5:30 → ca. 6 Min
     expect(duration()).toBe('Geschätzte Plandauer: ca. 6 Min');
     await expectNoA11yViolations(container);
@@ -377,6 +384,7 @@ describe('PlanExerciseConfig', () => {
 
   it('edits cells directly in the table on tablets', async () => {
     const { container, saved } = await setup({ wide: true });
+    expect(screen.getByTestId('config-how-to').textContent).toContain('Ausführung');
     const table = screen.getByRole('table');
     expect(
       within(table)

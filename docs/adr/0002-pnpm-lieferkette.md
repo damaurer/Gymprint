@@ -14,7 +14,7 @@ docs/02 §2 verlangt für das Frontend ausschließlich pnpm mit gesperrter Lockd
 
 ### pnpm-Version
 
-pnpm **10.34.9**, die neueste Version der Reihe 10 (veröffentlicht am 25.10.2026, LOCALlift nutzt 10.34.6). Festgeschrieben in `frontend/package.json` (`packageManager`, `engines.pnpm` `>=10.34.9 <11`) und `pom.xml` (`pnpm.version`). Lokal über Corepack (`corepack enable`), im Maven-Build über `install-node-and-pnpm`. pnpm 11 und 12 sind erschienen; der Wechsel auf eine neue Hauptversion ist eine eigene Entscheidung mit eigenem PR (Dependabot schlägt ihn nicht vor, `packageManager` pflegen wir von Hand).
+pnpm **10.34.9**, die neueste Version der Reihe 10 (veröffentlicht am 25.10.2026). Festgeschrieben in `frontend/package.json` (`packageManager`, `engines.pnpm` `>=10.34.9 <11`) und `pom.xml` (`pnpm.version`). Lokal über Corepack (`corepack enable`), im Maven-Build über `install-node-and-pnpm`. pnpm 11 und 12 sind erschienen; der Wechsel auf eine neue Hauptversion ist eine eigene Entscheidung mit eigenem PR (Dependabot schlägt ihn nicht vor, `packageManager` pflegen wir von Hand).
 
 ### Einstellungen in `frontend/pnpm-workspace.yaml`
 
