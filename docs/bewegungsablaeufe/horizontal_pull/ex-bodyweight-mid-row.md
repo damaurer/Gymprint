@@ -4,8 +4,8 @@ Slug `ex-bodyweight-mid-row` · Bodyweight Mid Row · Muster `horizontal_pull` �
 
 ## Kurzbild
 
-Rudern mit Körpergewicht an der Klimmzugstange: aus dem Hang die Knie zur Brust und die Beine über die Stange auf deine
-Seite legen, Körper hängt schräg; mit gestreckten Armen beginnend die Brust zur Stange ziehen.
+Rudern mit Körpergewicht an der Klimmzugstange: aus dem Hang die Knie zur Brust und die Kniekehlen über die Stange
+hängen, Körper hängt schräg; mit gestreckten Armen beginnend die Brust zur Stange ziehen.
 
 ## Gerät und Aufbau
 
