@@ -1,0 +1,40 @@
+# Latzug Breit
+
+Slug `ex-wide-grip-pulldown` · Wide-grip Pulldown · Muster `vertical_pull` · Gerät Kabelzug (Seil vom Zugpunkt zur Hand) · beidseitig · Muskeln: Latissimus, vordere Schulter, Bizeps, Brust, Trapez
+
+## Kurzbild
+
+Latzug breit: Stange deutlich weiter als schulterbreit, Ellbogen ziehen nach unten und außen, Stange zur oberen Brust.
+
+## Gerät und Aufbau
+
+[Latzugstation](../geraete/latzug.md).
+
+## Ausgangsposition
+
+Wie [Lat-Pulldown](ex-latpull.md), Hände ganz außen an den gekröpften Enden (Handmitten 95 cm).
+
+## Ablauf (eine Wiederholung 3,6 s)
+
+1. **Ziehen (0,0–1,3 s):** Ellbogen in der Seitenebene nach unten, bis 90° gebeugt; Stange 198 → 130 cm.
+2. **Unten (1,3–1,6 s).**
+3. **Zurück (1,6–3,6 s).**
+
+## Wege
+
+| Punkt | Anfang | Umkehrpunkt | Bahn |
+|---|---|---|---|
+| Stange | 198 cm | 130 cm | senkrecht |
+| Ellbogen | 170 cm, 40 cm außen | 112 cm, 30 cm außen | Bogen seitlich |
+
+## Bleibt ruhig
+
+Oberkörper 15° zurück, Beine.
+
+## Nicht zeigen
+
+Hände rutschen nach innen.
+
+## Kamera
+
+Von vorn, Höhe 140 cm.
