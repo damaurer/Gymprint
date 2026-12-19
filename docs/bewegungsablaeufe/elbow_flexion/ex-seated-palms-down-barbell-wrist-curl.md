@@ -1,0 +1,40 @@
+# Handgelenkcurl sitzend im Obergriff mit Langhantel
+
+Slug `ex-seated-palms-down-barbell-wrist-curl` · Seated Palms-Down Barbell Wrist Curl · Muster `elbow_flexion` · Gerät Langhantel · beidseitig · Muskeln: Unterarme
+
+## Kurzbild
+
+Handgelenkcurl sitzend im Obergriff mit Langhantel: Handrücken nach oben; Handgelenke strecken.
+
+## Gerät und Aufbau
+
+[Langhantel](../geraete/langhantel.md) 15 kg; [Flachbank](../geraete/flachbank.md).
+
+## Ausgangsposition
+
+Sitz am Bankende, Füße 30 cm auseinander, Oberschenkel waagrecht (55 cm); Oberkörper 30° vor. Unterarme liegen der Länge nach auf den Oberschenkeln, die Handgelenke ragen 3 cm über die Knie hinaus. Obergriff 40 cm.
+
+## Ablauf (eine Wiederholung 3,0 s)
+
+1. **Senken (0,0–1,0 s):** Handgelenke beugen nach unten 0 → 60°, Last 48 cm.
+2. **Heben (1,0–2,0 s):** Handgelenke strecken 60° unten → 50° oben; Handrücken zeigen zum Rumpf; Last 61 cm.
+3. **Halten (2,0–2,4 s).**
+4. **Zurück (2,4–3,0 s).**
+
+## Wege
+
+| Punkt | Anfang | Umkehrpunkt | Bahn |
+|---|---|---|---|
+| Stange | 55 cm, vor den Knien | 48 cm unten, 61 cm oben | Viertelkreis um die Handgelenke, Radius 8 cm |
+
+## Bleibt ruhig
+
+Unterarme auf den Oberschenkeln.
+
+## Nicht zeigen
+
+Unterarme heben ab; Finger öffnen sich.
+
+## Kamera
+
+Von der Seite rechts, Höhe 70 cm, nah an den Händen.
