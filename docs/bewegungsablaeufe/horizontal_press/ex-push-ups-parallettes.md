@@ -8,7 +8,7 @@ Liegestütz auf Parallettes: Hände auf den Holmen; Körper mit Ellbogen nah am 
 
 ## Gerät und Aufbau
 
-[Parallettes](../geraete/kleingeraete.md) 20 cm hoch(../geraete/kleingeraete.md).
+[Parallettes](../geraete/kleingeraete.md) 20 cm hoch.
 
 ## Ausgangsposition
 

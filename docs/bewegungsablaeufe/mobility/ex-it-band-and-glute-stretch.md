@@ -1,0 +1,39 @@
+# Dehnung von Tractus iliotibialis und Gesäß
+
+Slug `ex-it-band-and-glute-stretch` · IT Band and Glute Stretch · Muster `mobility` · Gerät anderes Gerät · einseitig (rechts arbeitet) · Muskeln: Abduktoren
+
+## Kurzbild
+
+Dehnung von Tractus und Gesäß: Rückenlage, rechtes Bein gestreckt mit Gurt quer über den Körper nach links ziehen.
+
+## Gerät und Aufbau
+
+Gurt; Matte.
+
+## Ausgangsposition
+
+Rückenlage; rechtes Bein gestreckt hoch (70°), Gurt um die Sohle, Enden in der linken Hand; rechter Arm seitlich.
+
+## Ablauf (ein Halten 30 s; im Clip 6 s)
+
+1. **Einnehmen (0,0–1,5 s):** Bein kippt quer über den Körper nach links, Fuß 40 cm links der Mittellinie.
+2. **Halten (1,5–5,0 s):** Dehnung außen an Hüfte und Oberschenkel.
+3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
+
+## Wege
+
+| Punkt | Anfang | Umkehrpunkt | Bahn |
+|---|---|---|---|
+| Rechter Fuß | über der Hüfte | 40 cm links | Bogen quer |
+
+## Bleibt ruhig
+
+Schultern am Boden.
+
+## Nicht zeigen
+
+Rechte Schulter hebt.
+
+## Kamera
+
+Von oben, Höhe 200 cm.
