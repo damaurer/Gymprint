@@ -118,7 +118,8 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
 
         inRolledBackTransaction(connection -> {
             ExerciseLibraryImporter.Result result = new ExerciseLibraryImporter().importFile(connection, next);
-            assertThat(result).isEqualTo(new ExerciseLibraryImporter.Result(1, 1, 1, 1518));
+            // Die neue Übung übernimmt die Beschreibung des Bankdrückens (#327) und zählt deshalb als Übung mit Text
+            assertThat(result).isEqualTo(new ExerciseLibraryImporter.Result(1, 1, 1, 1518, 0, 1, 0));
             assertThat(revision(connection)).isGreaterThan(revision);
             assertThat(text(connection, "select data_version from exercise_library")).isEqualTo("2026-12-01");
             assertThat(text(connection, "select name_de from exercise where slug = 'ex-bench-press'")).isEqualTo("Bankdrücken mit der Langhantel");
