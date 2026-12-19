@@ -138,6 +138,9 @@ class KeycloakRealmIT {
         assertThat(centralRealm.getDefaultLocale()).isEqualTo("de");
         assertThat(centralRealm.getSupportedLocales()).containsExactlyInAnyOrder("de", "en");
         assertThat(centralRealm.getBrowserFlow()).isEqualTo("gymprint-browser");
+        assertThat(centralRealm.getWebAuthnPolicyPasswordlessPasskeysEnabled()).isTrue();
+        assertThat(centralRealm.getWebAuthnPolicyPasswordlessResidentKey()).isEqualTo("required");
+        assertThat(centralRealm.getWebAuthnPolicyPasswordlessUserVerificationRequirement()).isEqualTo("required");
         assertThat(centralRealm.getLoginTheme()).isEqualTo("gymprint");
         assertThat(centralRealm.getEmailTheme()).isEqualTo("gymprint");
         assertThat(KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).identityProviders().findAll())
@@ -198,6 +201,20 @@ class KeycloakRealmIT {
             assertThat(example.statusCode()).isEqualTo(200);
             assertThat((List<Object>) JsonSerialization.readValue(example.body(), Map.class).get("roles")).contains("ROLE_USER", "ROLE_ADMIN");
         }
+    }
+
+    /** ADR 0120: Nach einem Passkey entfällt TOTP für Administratoren, nach einem Passwort nicht. */
+    @Test
+    void secondFactorIsSkippedOnlyAfterAPasskey() {
+        var flows = KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).flows();
+        var condition = flows.getExecutions("gymprint-admin-second-factor").stream()
+            .filter(execution -> "conditional-credential".equals(execution.getProviderId()))
+            .findFirst()
+            .orElseThrow();
+        assertThat(condition.getRequirement()).isEqualTo("REQUIRED");
+        assertThat(flows.getAuthenticatorConfig(condition.getAuthenticationConfig()).getConfig())
+            .containsEntry("credentials", "webauthn-passwordless")
+            .containsEntry("included", "false");
     }
 
     @Test

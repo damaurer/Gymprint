@@ -19,6 +19,13 @@ editUsernameAllowed: false
 # Mindestens 12 Zeichen, nicht gleich Benutzername oder E-Mail
 passwordPolicy: length(12) and notUsername(undefined) and notEmail(undefined)
 
+# Passkeys (ADR 0120): Anmeldung ohne Passwort mit Fingerabdruck, Gesicht oder PIN des Geräts (Keycloak ab 26.4).
+# Eingerichtet in der Kontoverwaltung (Anmeldung → Passwortlos); die Anmeldeseite bietet sie von selbst an.
+webAuthnPolicyPasswordlessPasskeysEnabled: true
+webAuthnPolicyPasswordlessRpEntityName: $(env:GYMPRINT_KC_DISPLAY_NAME:-Gymprint)
+webAuthnPolicyPasswordlessResidentKey: required
+webAuthnPolicyPasswordlessUserVerificationRequirement: required
+
 # Brute-Force-Schutz: nach 5 Fehlversuchen wachsende Wartezeit bis 15 Minuten, keine Dauersperre
 bruteForceProtected: true
 permanentLockout: false
@@ -139,6 +146,7 @@ users:
 
 # Administratoren brauchen einen zweiten Faktor (TOTP): Browser-Ablauf mit bedingtem Schritt für ROLE_ADMIN.
 # Ist noch kein Faktor eingerichtet, verlangt Keycloak die Einrichtung bei der nächsten Anmeldung.
+# Nach einer Anmeldung mit Passkey entfällt der Schritt (ADR 0120): Ein Passkey ist schon Gerät plus Fingerabdruck oder PIN.
 browserFlow: gymprint-browser
 authenticationFlows:
   - alias: gymprint-browser
@@ -174,7 +182,7 @@ authenticationFlows:
         requirement: CONDITIONAL
         priority: 20
   - alias: gymprint-admin-second-factor
-    description: Nur für ROLE_ADMIN
+    description: Nur für ROLE_ADMIN und nur nach Anmeldung mit Passwort
     providerId: basic-flow
     topLevel: false
     builtIn: false
@@ -184,6 +192,11 @@ authenticationFlows:
         requirement: REQUIRED
         authenticatorConfig: gymprint-admin-role
         priority: 10
+      - authenticator: conditional-credential
+        authenticatorFlow: false
+        requirement: REQUIRED
+        authenticatorConfig: gymprint-admin-no-passkey
+        priority: 15
       - authenticator: auth-otp-form
         authenticatorFlow: false
         requirement: REQUIRED
@@ -193,6 +206,10 @@ authenticatorConfig:
     config:
       condUserRole: ROLE_ADMIN
       negate: 'false'
+  - alias: gymprint-admin-no-passkey
+    config:
+      credentials: webauthn-passwordless
+      included: 'false'
 
 # Externe Anmeldung (FA-AUTH-05) vorbereitet, aber abgeschaltet; Einschalten nur nach Entscheidung
 identityProviders:
