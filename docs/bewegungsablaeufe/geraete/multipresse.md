@@ -1,46 +1,27 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900,
- "geraet-kurzhantel": 1901,
- "geraet-langhantel": 1902,
- "geraet-latzug": 1903,
- "geraet-multipresse": 1904
-}
+# Multipresse (Smith-Maschine)
+
+Slug `geraet-multipresse`
+
+## Zweck
+
+Langhantelstange, die in zwei senkrechten Führungen nur auf- und abgleiten kann; einhaken an jeder Höhe durch
+Drehen der Stange.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Rahmen | zwei Säulenpaare 210 cm hoch, Innenbreite 140 cm, Tiefe 120 cm, schwarz |
+| Führungsstangen | je Seite eine Chromstange Ø 30 mm, senkrecht (bei manchen Geräten 7° geneigt; hier senkrecht) |
+| Hantelstange | 200 cm, Ø 28 mm Griff mit Rändelung, sitzt in zwei Lagerbuchsen auf den Führungen; Hülsen Ø 50 mm, je 25 cm; Eigengewicht durch Gegengewicht auf 10 kg ausgeglichen |
+| Einhakhaken | an jeder Lagerbuchse ein Haken nach hinten; Haltezapfen an den Säulen alle 7,5 cm; Einhaken: Stange um 20° nach vorn drehen (Handgelenke nach vorn kippen) |
+| Sicherheitsstopper | je Seite ein einstellbarer Anschlag an der Führung |
+
+## Lage der Person
+
+Je nach Übung unter der Stange stehend, auf einer Bank unter der Stange liegend oder sitzend. Die Stange bewegt sich
+nur senkrecht; Bahnen, die frei einen Bogen ergäben, werden durch Fußstellung bzw. Banklage ausgeglichen.
+
+## In der Animation
+
+Rahmen schwarz, Führungen silbern; Stange gleitet sichtbar exakt senkrecht.

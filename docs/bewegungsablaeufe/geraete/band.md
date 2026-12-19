@@ -1,27 +1,19 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885
-}
+# Widerstandsbänder
+
+Slug `geraet-band`
+
+| Ausführung | Form und Maße | Befestigung |
+|---|---|---|
+| Langes Loop-Band (Standard) | geschlossene Schlaufe aus Latex, Umfang 208 cm (flach 104 cm lang), 2,2 cm breit, 4,5 mm dick; Farben nach Stärke (rot leicht, schwarz mittel, violett stark) | um einen Pfosten, unter die Füße, um die Stange |
+| Miniband | Schlaufe Umfang 60 cm (flach 30 cm), 5 cm breit, 1 mm dick | um beide Oberschenkel über den Knien oder um die Knöchel |
+| Tube mit Griffen | Schlauch Ø 12 mm, 120 cm, an beiden Enden Griffe 13 cm mit Gurtschlaufe, Mitte mit Türanker | Türanker in der Tür auf Fuß-, Hüft- oder Kopfhöhe |
+
+## Verhalten
+
+Das Band dehnt sich geradlinig zwischen Befestigung und Hand bzw. Gliedmaß; Spannung steigt mit der Dehnung. In der
+Ausgangslage ist es gerade und leicht gespannt (nicht durchhängend). Breite verjüngt sich bei voller Dehnung auf
+etwa 60 %.
+
+## In der Animation
+
+Band als farbiges, flaches Band, das immer gerade zwischen seinen Enden läuft und sich sichtbar dehnt.

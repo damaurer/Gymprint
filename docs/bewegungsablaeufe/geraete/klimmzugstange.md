@@ -1,42 +1,26 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900
-}
+# Klimmzugstange
+
+Slug `geraet-klimmzugstange`
+
+## Zweck
+
+Waagerechte Stange zum Hängen, für Klimmzüge, Beinheben und Hängen.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Stange | gerades Rohr Ø 32 mm (Spanne 28–35), 120 cm breit, gerändelt oder pulverbeschichtet schwarz |
+| Höhe | Oberkante 225 cm; die Figur erreicht mit gestreckten Armen 230 cm (Griffmitte), steht darunter also auf Zehenspitzen bzw. springt 5 cm hoch, und hängt mit den Füßen 12 cm über dem Boden, Knie leicht gebeugt; ohne Kniebeugung: Fußsohlen 5 cm über dem Boden |
+| Zusatzgriffe | bei Multistationen: zwei Neutralgriffe 55 cm auseinander, 10 cm vor der Stange, 20 cm tiefer schräg; Weitgriff-Enden um 30° nach unten gekröpft, 150 cm Gesamtbreite |
+| Klimmzugleiste (Fingerboard) | Holzleiste 60 cm breit, 2 cm tiefe Kante für die Fingerkuppen |
+
+## Griffe
+
+Obergriff (Handflächen nach vorn), Untergriff (Handflächen zum Gesicht), Neutralgriff an Parallelgriffen, Kreuzgriff
+(eine Hand oben, eine unten). Schulterbreit = Handmitten 50 cm auseinander, weit = 75 cm, eng = 25 cm.
+
+## In der Animation
+
+Schwarze Stange 225 cm hoch, Pfosten seitlich außerhalb des Bildausschnitts oder als schlanke Ständer 70 cm neben
+der Mitte.

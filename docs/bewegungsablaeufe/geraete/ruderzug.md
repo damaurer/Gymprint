@@ -1,49 +1,26 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900,
- "geraet-kurzhantel": 1901,
- "geraet-langhantel": 1902,
- "geraet-latzug": 1903,
- "geraet-multipresse": 1904,
- "geraet-pendel-squat": 1905,
- "geraet-rack": 1906,
- "geraet-ruderzug": 1907
-}
+# Ruderzug sitzend (Kabel)
+
+Slug `geraet-ruderzug`
+
+## Zweck
+
+Bodennahe Seilzugstation für Rudern im Sitzen mit Fußplatte.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Sitzbank | Polster 100 × 30 cm, 45 cm hoch, in Zugrichtung |
+| Fußplatte | schräge Stützplatte 40 × 25 cm, 25° nach hinten geneigt, Unterkante 10 cm hoch, 70 cm vor dem vorderen Bankende |
+| Umlenkrolle | zwischen den Füßen, 20 cm hoch, Seil läuft waagerecht über die Fußplatte zur Person |
+| Griff | V-Griff (zwei Neutralgriffe 15 cm auseinander) |
+| Gewichtsstapel | 20 × 5 kg, 1:1 |
+
+## Lage der Person
+
+Sitzend auf der Bank, Fußballen an der Platte, Knie 20° gebeugt, Rumpf aufrecht; Griff auf Höhe des Bauchnabels
+(Handmitte 68 cm hoch), Seil waagerecht.
+
+## In der Animation
+
+Station schwarz, Seil waagerecht, Stapel hinter der Fußplatte.

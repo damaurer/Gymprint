@@ -1,31 +1,21 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889
-}
+# Belt-Squat-Maschine
+
+Slug `geraet-belt-squat`
+
+## Zweck
+
+Kniebeuge mit dem Gewicht an einem Hüftgurt statt auf dem Rücken; der Gurt hängt an einem Hebelarm bzw. Seil unter
+der Person.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Plattform | 120 × 80 cm, 20 cm hoch, mit Schlitz in der Mitte für Gurtkette |
+| Hebelarm | unter der Plattform, Drehachse hinten, Gurtkette senkrecht in der Mitte |
+| Hüftgurt | Ledergurt 10 cm breit um die Hüften, zwei Ketten vorn und hinten zum Karabiner zwischen den Beinen |
+| Haltegriffe | Bügel vorn, 105 cm über der Plattform |
+
+## In der Animation
+
+Gurt sichtbar auf Hüfthöhe, Kette senkrecht zwischen den Beinen nach unten; der Rumpf bleibt nahezu aufrecht.

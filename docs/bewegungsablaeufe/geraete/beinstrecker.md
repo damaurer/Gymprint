@@ -1,30 +1,29 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888
-}
+# Beinstrecker-Maschine
+
+Slug `geraet-beinstrecker`
+
+## Zweck
+
+Sitzgerät, in dem ein Hebelarm mit Fußpolster vor den Unterschenkeln um eine Achse in Kniehöhe schwenkt.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Sitz | 40 × 38 cm, Oberkante 50 cm hoch, Sitztiefe über die verschiebbare Lehne einstellbar (6 Stufen à 4 cm) |
+| Rückenlehne | 60 × 38 cm, 10° nach hinten geneigt (Sitz–Lehne 100°) |
+| Drehachse | waagerecht quer, auf Höhe der Kniegelenke (52 cm hoch), seitlich rechts am Gerät mit rotem Punkt markiert |
+| Hebelarm | rechts neben dem Bein von der Achse nach unten, Länge zum Polster 35 cm (verstellbar 25–42 cm) |
+| Fußpolster | Rolle Ø 12 cm, 40 cm breit, quer vor beiden Schienbeinen |
+| Startwinkel | Rastscheibe an der Achse: Start bei 90° Kniebeugung (einstellbar 70–110°) |
+| Haltegriffe | waagerecht neben dem Sitz, 50 cm hoch |
+| Gewichtsstapel | 15 × 5 kg links hinter dem Sitz, über Seil und Exzenterscheibe am Hebel |
+
+## Bewegung
+
+Polster schwenkt mit dem Unterschenkel um die Achse von senkrecht unten bis waagerecht vorn (90°); der Stapel hebt
+sich dabei 30 cm.
+
+## In der Animation
+
+Gerät schwarz, Polster schwarz, Achse mit dem Knie in einer Flucht.

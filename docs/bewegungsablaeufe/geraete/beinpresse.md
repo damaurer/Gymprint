@@ -1,29 +1,35 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887
-}
+# Beinpresse 45°
+
+Slug `geraet-beinpresse`
+
+## Zweck
+
+Schlitten mit Fußplatte auf einer 45° geneigten Schiene; die Person liegt zurückgelehnt darunter und drückt den
+Schlitten mit den Beinen schräg nach oben. Plattenbeladen.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Sitz | Sitzfläche 45 × 40 cm, 40 cm hoch, 10° nach hinten abfallend |
+| Rückenlehne | 80 × 45 cm, 45° gegen den Boden (Spanne 35–60°, verstellbar) |
+| Schiene | zwei Gleitschienen unter 45° gegen den Boden, 180 cm lang |
+| Schlitten | Rahmen mit Fußplatte und zwei schrägen Scheibenhörnern Ø 50 mm, je 30 cm; Eigengewicht 50 kg |
+| Fußplatte | 75 cm breit, 60 cm hoch, mit Gummibelag, senkrecht zur Schiene (also 45° gegen den Boden) |
+| Sicherung | zwei Griffhebel rechts und links am Sitz, schwenken Sperrhaken unter den Schlitten |
+| Haltegriffe | seitlich am Sitz, waagerecht |
+
+## Bewegung des Schlittens
+
+Der Schlitten gleitet geradlinig auf der Schiene. Tiefste Stellung: Fußplatte so nah, dass die Knie 90–100° gebeugt
+sind; oberste Stellung: Knie 5° gebeugt. Weg zwischen beiden: 50 cm entlang der Schiene (je 35 cm hoch und nach vorn).
+
+## Fußstellungen
+
+Mitte: Füße schulterbreit (Fußmitten 35 cm), Mitte der Platte. Eng: 15 cm. Breit: 60 cm, Fußspitzen 30° außen. Hoch:
+Fersen 10 cm vom oberen Plattenrand. Wadendrücken: nur die Fußballen am unteren Plattenrand.
+
+## In der Animation
+
+Gerät schwarz/silber, beladen mit je zwei 20-kg-Scheiben. Füße bleiben flach auf der Platte; der Schlitten gleitet
+sichtbar auf der Schiene.

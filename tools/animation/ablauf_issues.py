@@ -38,9 +38,9 @@ def main():
         text = open(f).read()
         title = text.split('\n', 1)[0].removeprefix('# ').strip()
         rest = re.sub(r'\[([^\]]+)\]\(\.\./geraete/([a-z0-9-]+)\.md\)', link, text.split('\n', 2)[2])
-        path = f'docs/bewegungsablaeufe/{pattern}/{os.path.basename(f)}'
+        rel = f'docs/bewegungsablaeufe/{pattern}/{os.path.basename(f)}'
         ref = '' if device else f' · Animation: #{old[slug]}'
-        body = f'Epic: #{epic}{ref} · Datei [`{path}`](https://github.com/{REPO}/blob/{BRANCH}/{path})\n\n' + rest + FOOTER
+        body = f'Epic: #{epic}{ref} · Datei [`{rel}`](https://github.com/{REPO}/blob/{BRANCH}/{rel})\n\n' + rest + FOOTER
         labels = ['bewegungsablauf', 'geraet' if device else f'muster:{pattern}']
         title = f'Gerät: {title}' if device else f'Bewegungsablauf: {title}'
         if slug in numbers:

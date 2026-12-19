@@ -1,55 +1,13 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900,
- "geraet-kurzhantel": 1901,
- "geraet-langhantel": 1902,
- "geraet-latzug": 1903,
- "geraet-multipresse": 1904,
- "geraet-pendel-squat": 1905,
- "geraet-rack": 1906,
- "geraet-ruderzug": 1907,
- "geraet-rueckenstrecker": 1908,
- "geraet-schlingentrainer": 1909,
- "geraet-schlitten": 1910,
- "geraet-schraegbank": 1911,
- "geraet-scott-bank": 1912,
- "geraet-seile": 1913
-}
+# Seile (Springseil, Battle Rope, Kletterseil)
+
+Slug `geraet-seile`
+
+| Gerät | Form und Maße | Bewegung |
+|---|---|---|
+| Springseil | Stahlseil Ø 3 mm, kunststoffummantelt, Länge 275 cm (Achsel–Boden–Achsel der Figur); Griffe 15 cm, Ø 2,5 cm, Kugellager am Seilaustritt | Hände auf Hüfthöhe 20 cm neben dem Körper, Unterarme fast waagerecht nach vorn unten; Seil dreht aus den Handgelenken; unten schlägt es 20 cm vor den Füßen auf, oben läuft es 25 cm über dem Kopf |
+| Battle Rope | Hanf- oder Polyester-Tau Ø 38 mm, 15 m lang (zur Hälfte gefaltet um einen Bodenanker, je Ende 7,5 m), 12 kg; Enden mit Gummihülse 20 cm als Griff | Wellen laufen vom Griff zum Anker, Amplitude 30–40 cm |
+| Kletterseil | Naturfaserseil Ø 40 mm, von einem Deckenhaken 5 m hoch, unteres Ende 20 cm über dem Boden | hängt senkrecht, schwingt beim Klettern 10–20 cm |
+
+## In der Animation
+
+Springseil als dünne Linie mit gleichmäßigem Bogen; Battle Rope sichtbar dick mit laufenden Wellen.

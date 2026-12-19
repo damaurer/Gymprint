@@ -1,58 +1,31 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900,
- "geraet-kurzhantel": 1901,
- "geraet-langhantel": 1902,
- "geraet-latzug": 1903,
- "geraet-multipresse": 1904,
- "geraet-pendel-squat": 1905,
- "geraet-rack": 1906,
- "geraet-ruderzug": 1907,
- "geraet-rueckenstrecker": 1908,
- "geraet-schlingentrainer": 1909,
- "geraet-schlitten": 1910,
- "geraet-schraegbank": 1911,
- "geraet-scott-bank": 1912,
- "geraet-seile": 1913,
- "geraet-stapelmaschine-oberkoerper": 1914,
- "geraet-strongman": 1915,
- "geraet-sz-stange": 1916
-}
+# SZ-Stange (Curlstange)
+
+Slug `geraet-sz-stange`
+
+## Zweck
+
+Kurze Stange mit gewellter Griffstrecke für Bizeps- und Trizepsübungen; die Wellen drehen die Handgelenke in eine
+Zwischenstellung zwischen Ober- und Untergriff.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Gesamtlänge | 120 cm, Gewicht 10 kg (Olympia-SZ; einfache Ausführung Ø 30 mm Hülsen, 7 kg) |
+| Griffstrecke | 70 cm zwischen den Innenbünden, Ø 28 mm, in der Ebene der Stange zweimal W-förmig gekröpft |
+| Wellen | zur Mitte hin zwei Knicke: innere Griffpunkte 30 cm auseinander, äußere 52 cm; die Griffabschnitte sind gegen die Stangenachse um 25° geneigt, die Kröpfung ist 6 cm tief |
+| Rändelung | auf den vier schrägen Griffabschnitten, je 10 cm lang |
+| Innenbünde | Ø 75 mm, 2,5 cm breit |
+| Hülsen | Ø 50 mm, je 20 cm lang |
+
+## Griffe
+
+- **Enger Untergriff:** Hände auf den inneren, nach außen ansteigenden Abschnitten (30 cm), Handflächen nach oben, durch
+  die Neigung 25° einwärts gedreht (Kleinfinger höher als Daumen).
+- **Weiter Untergriff:** auf den äußeren Abschnitten (52 cm), gleiche Drehung.
+- **Obergriff (Trizeps, Reverse Curl):** auf den inneren Abschnitten, Handflächen nach unten bzw. zueinander geneigt.
+
+## In der Animation
+
+Standardlast 30 kg (je Seite eine 10-kg-Scheibe Ø 45 cm Bumper grün). Die W-Form muss erkennbar sein; die Hände liegen
+auf den schrägen Abschnitten, nicht auf dem geraden Mittelstück.

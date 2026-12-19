@@ -1,26 +1,17 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884
-}
+# Bälle, Rollen und Bauchroller
+
+Slug `geraet-baelle-rollen`
+
+| Gerät | Form und Maße | Oberfläche |
+|---|---|---|
+| Medizinball | Ø 30 cm, 6 kg (Standard der Clips); Wall Ball Ø 35 cm, weich, 6 kg; Slam Ball Ø 25 cm, 8 kg, prallt nicht zurück | Gummi strukturiert bzw. Kunstleder |
+| Gymnastikball | Ø 65 cm, aufgepumpt 63 cm hoch, gibt bei Belastung 5 cm nach | glatt, grau |
+| Faszienrolle | Zylinder 33 cm lang, Ø 14 cm, Schaumstoff mit Noppen bzw. glatt | schwarz |
+| Massagekugel | Ø 8 cm (Fußsohle, Nacken: Duoball 2 × Ø 8 cm) | hart |
+| Bauchroller | Rad Ø 18 cm, 6 cm breit, mittig auf einer Achse; zwei Griffe je 13 cm beidseits, Ø 3 cm | Rad gummiert |
+| Balance-Board | runde Platte Ø 40 cm, 2 cm dick, unten Halbkugel Ø 15 cm, 6 cm hoch; neigt bis 15° in jede Richtung | Holz/Kunststoff |
+
+## In der Animation
+
+Gymnastikball verformt sich sichtbar dort, wo der Körper aufliegt; Rollen rollen ohne zu rutschen
+(Weg = Drehwinkel × Radius).

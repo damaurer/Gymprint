@@ -1,33 +1,26 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891
-}
+# Dip-Barren (Barren, Power Tower, Captain's Chair)
+
+Slug `geraet-dip-barren`
+
+## Zweck
+
+Zwei parallele Holme zum Stützen für Dips, Knie- und Beinheben im Stütz; beim Captain's Chair zusätzlich Rücken- und
+Unterarmpolster.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Holme | zwei Rohre Ø 45 mm, je 60 cm lang, parallel 55 cm auseinander (Innenmaß 50 cm; Spanne 45–60), Oberkante 125 cm hoch, gummiert schwarz |
+| Captain's Chair | Holme als Unterarmpolster (60 × 10 cm, 125 cm hoch) mit Handgriffen am vorderen Ende (senkrecht, 15 cm), Rückenpolster senkrecht 55 × 30 cm von 110 bis 165 cm Höhe; Fußtritte 40 cm hoch zum Aufsteigen |
+
+## Lage der Person
+
+- **Stütz (Dips):** Hände auf den Holmen neben der Hüfte, Arme gestreckt, Schultergelenke 158 cm hoch, Füße hängen
+  frei (Unterschenkel nach hinten angewinkelt, Knie 90°, Füße gekreuzt) oder gerade 25 cm über dem Boden.
+- **Captain's Chair:** Unterarme liegen auf den Polstern, Hände an den Griffen, Rücken am Polster, Beine hängen frei
+  gestreckt, Füße 40 cm über dem Boden.
+
+## In der Animation
+
+Holme schwarz, Gestell schwarz, nur so weit dargestellt, wie die Hände und Unterarme es berühren.

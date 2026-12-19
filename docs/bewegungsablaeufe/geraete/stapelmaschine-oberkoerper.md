@@ -1,56 +1,45 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900,
- "geraet-kurzhantel": 1901,
- "geraet-langhantel": 1902,
- "geraet-latzug": 1903,
- "geraet-multipresse": 1904,
- "geraet-pendel-squat": 1905,
- "geraet-rack": 1906,
- "geraet-ruderzug": 1907,
- "geraet-rueckenstrecker": 1908,
- "geraet-schlingentrainer": 1909,
- "geraet-schlitten": 1910,
- "geraet-schraegbank": 1911,
- "geraet-scott-bank": 1912,
- "geraet-seile": 1913,
- "geraet-stapelmaschine-oberkoerper": 1914
-}
+# Oberkörper-Maschinen mit Gewichtsstapel
+
+Slug `geraet-stapelmaschine-oberkoerper`
+
+## Zweck
+
+Geführte Sitzgeräte mit Gewichtsstapel für Brust, Schultern, Rücken und Arme. Die Griffe laufen auf festen Bögen oder
+Geraden; Sitzhöhe und Startposition sind einstellbar.
+
+## Gemeinsame Bauteile
+
+| Bauteil | Form und Maße |
+|---|---|
+| Rahmen | schwarz/silber, Grundfläche 120 × 140 cm, 160–200 cm hoch |
+| Sitz | 40 × 38 cm, Höhe 40–60 cm in 8 Stufen (Rastbolzen mit Zugknopf vorn) |
+| Rückenlehne / Brustpolster | 60 × 35 cm, 6 cm dick |
+| Gewichtsstapel | 20 × 5 kg in Abdeckung mit Sichtfenster, Steckbolzen |
+| Griffe | Ø 32 mm, gummiert |
+| Last der Clips | 6 Platten (30 kg) |
+
+## Geräte im Einzelnen
+
+| Gerät | Lage der Person | Bewegliches Teil und Bahn |
+|---|---|---|
+| Brustpresse | sitzend, Lehne 10° zurück, Griffe auf Höhe der Brustwarzen (Sitz so, dass Griffe 2 cm darunter) | zwei Griffe (waagerecht und senkrecht) an konvergierenden Armen: 45 cm nach vorn, enden 30 cm auseinander |
+| Butterfly (Pec Deck) | sitzend, Rücken an der senkrechten Lehne | zwei Arme mit senkrechten Griffen oder Unterarmpolstern drehen um senkrechte Achsen über den Schultern; Griffe von 20° hinter der Schulterebene bis vor die Brust (10 cm auseinander) |
+| Reverse Butterfly | sitzend, Brust am Polster (gleiches Gerät umgestellt) | Griffe von vorn (vor der Brust, 15 cm auseinander) auf Bögen nach außen hinten bis in die Schulterebene |
+| Schulterpresse | sitzend, Lehne 80°, Griffe 5 cm über Schulterhöhe | Griffe senkrecht bzw. leicht nach vorn nach oben, Weg 45 cm |
+| Seitheben | sitzend, Brust am Polster oder Rücken an der Lehne | zwei Arme mit Polstern außen an den Oberarmen, Achsen auf Schulterhöhe vorn/hinten; Ellbogen von seitlich unten bis Schulterhöhe (90°) |
+| Rudermaschine | sitzend, Brust am senkrechten Polster | Griffe (waagerecht, senkrecht) von gestreckten Armen vorn auf Brusthöhe nach hinten, Weg 40 cm |
+| Brustgestütztes Rudern | wie Rudermaschine, Polster 20° vorgeneigt | Griffe nach hinten oben |
+| Überzug-Maschine | sitzend, Rücken an der Lehne, Gurt über der Hüfte | Hebel mit Ellbogenpolstern dreht um eine Achse in Schulterhöhe seitlich: Ellbogen von über dem Kopf nach unten vor den Bauch |
+| Bizepsmaschine | sitzend, Oberarme auf schrägem Pult (45°) | Griffe an einem Hebel mit Achse in Flucht der Ellbogen, Bogen 120° |
+| Trizepsmaschine | sitzend, Oberarme auf Pult bzw. am Polster | Griffe/Polster mit Achse in Flucht der Ellbogen, Streckung von 90° auf 0° |
+| Dip-Maschine sitzend | sitzend, Rücken an der Lehne | zwei Griffe neben dem Körper auf Brusthöhe, Drücken nach unten bis zur Streckung, Weg 35 cm |
+| Unterstützte Klimmzug-/Dip-Maschine | kniend auf einer Plattform, die das Stapelgewicht nach oben drückt | Plattform 40 × 30 cm, gleitet senkrecht mit; Klimmzuggriffe oben 210 cm, Dipgriffe 120 cm |
+| Bauchmaschine (Crunch) | sitzend, Brust- oder Schulterpolster, Füße unter Rollen | Polster dreht um eine Achse in Höhe des Bauchnabels nach vorn unten, 45° |
+| Rotationsmaschine | sitzend, Beine/Becken auf drehbarer Sitzplatte, Brustpolster fest | Sitzplatte dreht um eine senkrechte Achse ±45° |
+| Rückenstrecker-Maschine | sitzend, Gurt über den Oberschenkeln, Rückenpolster an den Schulterblättern | Lehne dreht um eine Achse in Hüfthöhe nach hinten, 45° |
+| Glute-Kickback-Maschine | kniend/stehend vorgebeugt auf Brust- und Unterarmpolster | Fußplatte bzw. Polster an der Sohle, Bein drückt nach hinten oben auf einem Bogen um die Hüftachse |
+| Hip-Thrust-Maschine | Rücken an einem Schulterpolster auf 40 cm Höhe, Füße auf Plattform | Hüftpolster (Gurt) über dem Becken an einem Hebel, Weg 25 cm nach oben |
+
+## In der Animation
+
+Rahmen und Stapel sichtbar, Stapel hebt sich mit; Polster liegen sichtbar an, nichts durchdringt sie.

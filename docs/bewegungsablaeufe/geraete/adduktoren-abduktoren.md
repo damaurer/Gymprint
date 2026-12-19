@@ -1,25 +1,25 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883
-}
+# Adduktoren- und Abduktoren-Maschine
+
+Slug `geraet-adduktoren-abduktoren`
+
+## Zweck
+
+Sitzgerät mit zwei Beinpolstern, die auf waagerechten Bögen um senkrechte Achsen unter den Hüftgelenken schwenken;
+für Adduktion Polster innen an den Knien, für Abduktion außen (meist ein Kombigerät mit umsteckbaren Polstern).
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Sitz | 40 × 38 cm, 48 cm hoch |
+| Rückenlehne | 65 × 40 cm, 15° nach hinten geneigt |
+| Beinarme | zwei Arme, Drehachsen senkrecht, 8 cm vor und senkrecht unter den Hüftgelenken |
+| Beinpolster | je 25 × 10 cm, senkrecht stehend, an den Knien: Adduktion innen, Abduktion außen; Polstermitte 5 cm (Knie) bzw. 12 cm (Oberschenkel) über dem Kniegelenk |
+| Fußstützen | Rasten an den Beinarmen, 40 cm unter der Kniehöhe; schwenken mit |
+| Öffnungswinkel | einstellbar über Hebel rechts am Sitz: 0° bis 50° je Seite |
+| Haltegriffe | rechts und links neben dem Sitz, waagerecht, 50 cm hoch |
+| Gewichtsstapel | 15 × 5 kg hinter der Lehne |
+
+## In der Animation
+
+Gerät schwarz, Polster schwarz. Die Polster bleiben an derselben Stelle der Beine; Füße auf den Rasten.

@@ -1,52 +1,21 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900,
- "geraet-kurzhantel": 1901,
- "geraet-langhantel": 1902,
- "geraet-latzug": 1903,
- "geraet-multipresse": 1904,
- "geraet-pendel-squat": 1905,
- "geraet-rack": 1906,
- "geraet-ruderzug": 1907,
- "geraet-rueckenstrecker": 1908,
- "geraet-schlingentrainer": 1909,
- "geraet-schlitten": 1910
-}
+# Schlitten (Prowler, Zugschlitten)
+
+Slug `geraet-schlitten`
+
+| Bauteil | Form und Maße |
+|---|---|
+| Kufen | zwei Stahlkufen 100 cm lang, 40 cm auseinander, vorn hochgebogen |
+| Hohe Stangen | zwei senkrechte Rohre Ø 38 mm, 110 cm hoch, vorn auf dem Schlitten, 55 cm auseinander |
+| Tiefe Griffe | an den Stangen auf 50 cm Höhe |
+| Scheibenhorn | Ø 50 mm, 35 cm, mittig |
+| Zugöse | hinten, für Gurt oder Seil |
+| Zubehör | Zuggurt 3 m mit Hüftgürtel oder Schultergeschirr; Zugseil 15 m, Ø 3 cm mit Griffen |
+| Eigengewicht | 40 kg, Last der Clips + 40 kg (zwei 20-kg-Scheiben) |
+
+Bewegung: Schlitten gleitet geradlinig auf dem Kunstrasen; schieben = Hände an den Stangen, Arme gestreckt, Körper
+45° geneigt; ziehen = Seil oder Gurt gespannt, Schlitten 3 m hinter bzw. vor der Person.
+
+## In der Animation
+
+Schlitten schwarz, Untergrund Kunstrasen; Seil gespannt; der Schlitten bewegt sich in jedem Schritt um die
+Schrittlänge mit.

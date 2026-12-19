@@ -1,51 +1,22 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900,
- "geraet-kurzhantel": 1901,
- "geraet-langhantel": 1902,
- "geraet-latzug": 1903,
- "geraet-multipresse": 1904,
- "geraet-pendel-squat": 1905,
- "geraet-rack": 1906,
- "geraet-ruderzug": 1907,
- "geraet-rueckenstrecker": 1908,
- "geraet-schlingentrainer": 1909
-}
+# Schlingentrainer und Turnringe
+
+Slug `geraet-schlingentrainer`
+
+## Schlingentrainer
+
+| Bauteil | Form und Maße |
+|---|---|
+| Ankerpunkt | Schlaufe an einer Stange oder Decke, 230 cm hoch |
+| Hauptgurt | Nylongurt 3,8 cm breit, schwarz/gelb; Länge vom Anker bis Griff 90–160 cm (Schnallen verstellbar) |
+| Griffe | zwei Griffrohre 13 cm, Ø 32 mm, gummiert, darunter Fußschlaufen (Gummi) |
+
+Standard-Länge: Griffe 120 cm über dem Boden (Mitte Wade für Fußübungen: Fußschlaufen 35 cm hoch).
+
+## Turnringe
+
+Holzringe Ø innen 18 cm, Ringquerschnitt 2,8 cm; an Gurten 3,8 cm breit, je Ring ein Gurt; Ringe 50 cm auseinander
+aufgehängt, Höhe nach Übung (Dips/Stütz 120 cm, Rudern 100 cm, Hängen 230 cm). Ringe sind frei drehbar und schwingen.
+
+## In der Animation
+
+Gurte gerade gespannt vom Ankerpunkt zum Griff; Ringe bzw. Griffe folgen den Händen.

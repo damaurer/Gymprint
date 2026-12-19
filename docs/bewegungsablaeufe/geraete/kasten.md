@@ -1,39 +1,21 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897
-}
+# Kasten (Plyo-Box)
+
+Slug `geraet-kasten`
+
+## Zweck
+
+Stabile Kiste zum Aufspringen, Aufsteigen, Absprung (Tiefsprung) und als Erhöhung für Hände oder Füße.
+
+## Aufbau und Maße
+
+| Ausführung | Maße |
+|---|---|
+| Holzbox 3-in-1 (Standard der Clips) | 76 × 61 × 51 cm; je nach Kipplage 51, 61 oder 76 cm hoch; Seiten Sperrholz hell, Kanten gefast, an zwei Seiten Grifflöcher 15 × 4 cm |
+| Schaumstoffbox | 60 × 75 × 90 cm, 30 cm hohe Segmente, schwarz/rot |
+| Niedrige Stufe | 30 cm hoch (für Step-ups, Wadenheben, Tiefsprung niedrig) |
+
+Für Sprünge ist die Standard-Höhe 61 cm, für Step-ups 51 cm, für erhöhte Füße 51 cm.
+
+## In der Animation
+
+Helle Holzkiste mit sichtbaren Kanten; Füße landen vollflächig auf der Oberseite, Fersen nicht über der Kante.

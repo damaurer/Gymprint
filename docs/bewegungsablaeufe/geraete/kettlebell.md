@@ -1,40 +1,30 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898
-}
+# Kettlebell
+
+Slug `geraet-kettlebell`
+
+## Zweck
+
+Kugelhantel mit Henkel für Swings, Umsetzen, Snatch, Goblet Squat, Türkisches Aufstehen und Tragen.
+
+## Aufbau und Maße (Wettkampf-Kettlebell 16 kg, Standard der Clips)
+
+| Bauteil | Form und Maße |
+|---|---|
+| Gesamthöhe | 28 cm |
+| Kugel | Ø 21 cm, unten 9 cm breit abgeflacht als Standfläche |
+| Henkel | Bügel aus Rundstahl Ø 33 mm, Innenbreite (Fenster) 19 cm, lichte Höhe über der Kugel 9 cm |
+| Hörner | die beiden senkrechten Henkelteile, 6 cm hoch |
+| Farbe | 16 kg gelb, 12 kg blau, 20 kg violett, 24 kg grün (Wettkampf); gusseisern schwarz bei Studio-Kettlebells (dann mit Gewicht wachsender Kugel: 8 kg Ø 16 cm, 16 kg Ø 19 cm, 24 kg Ø 22 cm) |
+
+## Halte- und Ablagepositionen
+
+- **Henkel, Swing:** beide Hände nebeneinander auf dem waagerechten Bügel, Obergriff, Kugel hängt unter dem Griff.
+- **Hörner (Goblet):** beide Hände umfassen die Hörner, Kugel nach unten vor der Brust, Ellbogen unter dem Bügel.
+- **Rack:** Henkel diagonal in der Hand (vom Zeigefingergrundgelenk zur Handwurzel), Kugel liegt außen auf dem Unterarm
+  und am Oberarm, Unterarm senkrecht vor der Brust, Handgelenk gerade.
+- **Überkopf (Lockout):** Arm gestreckt, Kugel liegt hinten auf dem Unterarm, Handgelenk gerade.
+- **Am Boden:** steht auf der Standfläche, Henkel oben, Bügelmitte 28 cm hoch.
+
+## In der Animation
+
+16-kg-Kettlebell, gelb oder schwarz. Im Rack und über Kopf liegt die Kugel am Unterarm an und klappt nicht dagegen.

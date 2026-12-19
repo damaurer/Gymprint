@@ -1,47 +1,27 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900,
- "geraet-kurzhantel": 1901,
- "geraet-langhantel": 1902,
- "geraet-latzug": 1903,
- "geraet-multipresse": 1904,
- "geraet-pendel-squat": 1905
-}
+# Pendel-Kniebeuge (Pendulum Squat)
+
+Slug `geraet-pendel-squat`
+
+## Zweck
+
+Kniebeugemaschine, bei der Rücken- und Schulterpolster an einem langen Pendelarm hängen und auf einem Kreisbogen um
+eine Drehachse vor und über der Person nach unten und hinten schwingen.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße |
+|---|---|
+| Drehachse | waagerecht quer, 200 cm hoch, 60 cm vor der Fußplatte |
+| Pendelarm | 170 cm von der Achse bis zur Mitte des Rückenpolsters |
+| Rückenpolster | 80 × 30 cm, Schulterpolster oben |
+| Fußplatte | 60 × 50 cm, 15° geneigt (Zehen höher), 25 cm hoch, fest |
+| Scheibenhorn | am oberen Ende des Arms hinter der Achse |
+
+## Bewegung
+
+Der Rücken schwingt auf einem Bogen um die Achse: oben steht der Rumpf 15° nach hinten geneigt, unten 30°; Weg der
+Schultern 65 cm (vor allem nach unten, zuletzt 20 cm nach hinten).
+
+## In der Animation
+
+Gerät schwarz; Pendelarm und Achse müssen sichtbar sein, damit die Bogenbahn erkennbar ist.

@@ -1,43 +1,36 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895,
- "geraet-kabelzug": 1896,
- "geraet-kasten": 1897,
- "geraet-kettlebell": 1898,
- "geraet-kleingeraete": 1899,
- "geraet-klimmzugstange": 1900,
- "geraet-kurzhantel": 1901
-}
+# Kurzhanteln
+
+Slug `geraet-kurzhantel`
+
+## Zweck
+
+Paar fester Hanteln für ein- oder beidarmige Übungen; jede Hand führt ihre Hantel frei.
+
+## Aufbau und Maße (Sechskant-Gummihantel, Standard im Studio)
+
+| Gewicht | Gesamtlänge | Kopf (Sechskant, Schlüsselweite × Länge) | Griff |
+|---|---|---|---|
+| 5 kg | 28 cm | 8,5 × 6,5 cm | 13 cm lang, Ø 32 mm |
+| 10 kg | 33 cm | 10,5 × 9 cm | 13,5 cm lang, Ø 33 mm |
+| 12,5 kg (Standard der Clips) | 34 cm | 11 × 10 cm | 13,5 cm, Ø 33 mm |
+| 20 kg | 38 cm | 13 × 12 cm | 14 cm, Ø 34 mm |
+| 30 kg | 42 cm | 15 × 13,5 cm | 14 cm, Ø 35 mm |
+
+- Griff: Stahl verchromt, gerändelt, an beiden Enden ein Bund in den Kopf eingelassen; gerade (bei Rundhanteln oft
+  leicht ergonomisch).
+- Köpfe: sechseckig, schwarz gummiert, damit die Hantel nicht wegrollt; Gewicht in weißer Schrift auf der Stirnseite.
+
+## Griffarten
+
+Neutralgriff (Handflächen zueinander), Obergriff (Handrücken nach oben bzw. vorn), Untergriff (Handflächen nach oben
+bzw. vorn). Die Hand umfasst den Griff mittig, Daumen geschlossen; bei einhändigen Übungen am Ende (Goblet: Kopf in
+beiden Händen, Handflächen unter dem oberen Kopf).
+
+## Lage
+
+Beim Stehen mit hängenden Armen liegt die Griffmitte 80 cm hoch, der untere Kopf 5 cm über dem Oberschenkel bzw.
+neben dem Oberschenkel. Am Boden liegt die Hantel auf zwei Sechskantflächen, Griffmitte 5,5 cm hoch.
+
+## In der Animation
+
+Ein Paar 12,5-kg-Sechskanthanteln. Griffe liegen quer in der Hand, Köpfe stehen beidseitig gleich weit über.

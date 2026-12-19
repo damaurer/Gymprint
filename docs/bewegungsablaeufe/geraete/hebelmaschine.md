@@ -1,37 +1,38 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892,
- "geraet-hackenschmidt": 1893,
- "geraet-hantelscheibe": 1894,
- "geraet-hebelmaschine": 1895
-}
+# Hebelmaschinen mit Scheiben (Plate-loaded)
+
+Slug `geraet-hebelmaschine`
+
+## Zweck
+
+Maschinen mit zwei unabhängigen Hebelarmen (je Seite einer), die um feste Achsen schwenken; jeder Arm hat einen Griff
+und ein Scheibenhorn. Die Griffe beschreiben deshalb Kreisbögen, keine Geraden. Dazu gehören Brustpresse (flach,
+schräg, negativ), Schulterpresse, Rudern (Iso Row, High Row), Latzug, Kreuzheben, Shrugs, Kniebeuge.
+
+## Gemeinsame Bauteile
+
+| Bauteil | Form und Maße |
+|---|---|
+| Rahmen | Vierkantrohr schwarz, Sitz 45 cm hoch verstellbar, Polster schwarz |
+| Hebelarme | Rohr Ø 6 cm, Länge von der Achse zum Griff 80–110 cm, je Arm eigenes Lager, Arme bewegen sich unabhängig |
+| Griffe | je Arm zwei Griffe: waagerecht (Obergriff) und senkrecht (Neutralgriff), Ø 32 mm, gummiert |
+| Scheibenhörner | Ø 50 mm, 25 cm lang, am hinteren Ende jedes Arms |
+| Beladung der Clips | je Arm eine 20-kg-Scheibe |
+
+## Geräte im Einzelnen
+
+| Gerät | Sitz/Polster | Achse | Griffbahn |
+|---|---|---|---|
+| Brustpresse flach | Sitz 45 cm, Lehne 10° zurück | über und hinter dem Kopf, 180 cm hoch | Griffe auf Brusthöhe, Bogen nach vorn, leicht nach unten und zur Mitte (Endabstand 30 cm) |
+| Brustpresse schräg | Lehne 30° zurück | hinter dem Kopf, 200 cm hoch | Bogen nach vorn oben, 30° steigend |
+| Brustpresse negativ | Lehne 10° zurück, Oberschenkelpolster | über dem Kopf | Bogen nach vorn unten, 20° fallend |
+| Schulterpresse | Lehne 80° (fast senkrecht) | hinter dem Rücken, 100 cm hoch | Bogen nach oben und leicht vor, Griffe von Schulterhöhe bis gestreckt über Kopf |
+| Rudern (Iso Row) | Brustpolster senkrecht, Sitz 45 cm | vorn unten | Griffe von gestreckten Armen vorn auf Bauchhöhe nach hinten an die Rippen |
+| Hohes Rudern | Sitz mit Knierollen | vorn oben | Griffe von schräg oben vorn (45°) nach unten hinten an die Schultern |
+| Latzug | Sitz mit Knierollen | oben vorn | Griffe von gestreckt über Kopf nach unten auf Schulterhöhe, Bogen |
+| Kreuzheben | Standplattform | hinten am Boden | Griffe seitlich der Füße von 30 cm auf 75 cm Höhe, Bogen leicht nach hinten |
+| Shrug | Standplattform | hinten am Boden | Griffe seitlich, Weg 8–10 cm senkrecht |
+| T-Bar-Rudern liegend | Brustpolster 45° geneigt, Fußplatte | vorn am Boden | Griffe unter der Brust, Weg 35 cm nach oben |
+
+## In der Animation
+
+Arme und Achsen sichtbar, Griffe laufen auf den Bögen um die Achse; Scheiben bewegen sich mit den Armen.

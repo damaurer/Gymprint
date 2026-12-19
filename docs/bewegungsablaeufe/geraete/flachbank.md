@@ -1,34 +1,29 @@
-{
- "epic": 1861,
- "ex-abduction-while-standing": 1862,
- "ex-abductor": 1863,
- "ex-adductor": 1873,
- "ex-band-hip-adductions": 1874,
- "ex-banded-clamshell": 1864,
- "ex-cable-hip-adduction": 1875,
- "ex-clamshell": 1865,
- "ex-copenhagen-adduction-exercise": 1876,
- "ex-hip-abduction-cable": 1866,
- "ex-legext": 1879,
- "ex-machine-hip-abduction": 1867,
- "ex-monster-walk": 1868,
- "ex-quadruped-hip-abduction": 1869,
- "ex-reverse-nordic-curl": 1880,
- "ex-seated-hip-abduction": 1870,
- "ex-seated-hip-adduction": 1877,
- "ex-side-lying-hip-abduction": 1871,
- "ex-single-leg-leg-extension": 1881,
- "ex-sissy-squat": 1882,
- "ex-standing-adduction-cable": 1878,
- "ex-supine-hip-abduction": 1872,
- "geraet-adduktoren-abduktoren": 1883,
- "geraet-baelle-rollen": 1884,
- "geraet-band": 1885,
- "geraet-beinbeuger": 1886,
- "geraet-beinpresse": 1887,
- "geraet-beinstrecker": 1888,
- "geraet-belt-squat": 1889,
- "geraet-cardiogeraete": 1890,
- "geraet-dip-barren": 1891,
- "geraet-flachbank": 1892
-}
+# Flachbank
+
+Slug `geraet-flachbank`
+
+## Zweck
+
+Waagerechte gepolsterte Bank für Drücken, Rudern, Dips, Step-ups, Hip Thrusts (Rücken an der Längsseite) und als
+Ablage.
+
+## Aufbau und Maße
+
+| Bauteil | Form und Maße | Oberfläche |
+|---|---|---|
+| Polster | 122 cm lang, 29 cm breit, 6 cm dick, Kanten mit 2 cm Radius gerundet | Kunstleder schwarz, matt |
+| Polsteroberkante | 44 cm über dem Boden (Spanne 42–45 cm) | |
+| Gestell | Rechteckrohr 8 × 5 cm schwarz; vorn ein T-Fuß 60 cm breit, hinten ein T-Fuß 55 cm breit, je mit Gummikappen | |
+| Lichte Höhe unter dem Polster | 30 cm (Füße passen nicht darunter) | |
+
+## Lage der Person
+
+- **Rückenlage (Drücken):** Kopf am einen Polsterende auf dem Polster, Augen genau unter der Stange; Gesäß 30 cm vom
+  anderen Ende; Füße flach am Boden beidseits der Bank, Knie 80–90° gebeugt.
+- **Knien (einarmiges Rudern):** linkes Knie und linke Hand auf dem Polster, Hand 50 cm vor dem Knie.
+- **Sitz am Ende:** Gesäß auf dem letzten Drittel, Füße flach vor der Bank.
+
+## In der Animation
+
+Schwarzes Polster, Gestell schwarz. Die Figur liegt sichtbar auf (Polster wird 1 cm eingedrückt), nichts durchdringt
+das Polster.
