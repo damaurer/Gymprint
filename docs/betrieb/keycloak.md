@@ -10,7 +10,8 @@ Der Realm `gymprint` liegt als Code im Repository (`keycloak/realm/gymprint.yaml
 | Rollen | `ROLE_USER` (Standardrolle neuer Konten), `ROLE_ADMIN` |
 | Client `gymprint-web` | Vertraulich, Authorization Code mit PKCE S256, kein Direct Access Grant, kein Implicit Flow, Redirect nur auf `<Adresse>/login/oauth2/code/keycloak`, Back-Channel-Logout auf Gymprint, Front-Channel-Logout aus, Mapper `roles` (Realm-Rollen) in ID- und Access-Token |
 | Client `gymprint-admin-client` | Nur Service-Account, keine Anmeldung; Rollen `manage-users`, `view-users`, `query-users` aus `realm-management`, Scope `kc-admin-api` (Keycloak ab 26.8). Damit kann Gymprint Benutzer anlegen, lesen, suchen, Aktions-E-Mails (Einladung) auslösen und löschen, aber keine Realm-Einstellungen oder Clients lesen oder ändern |
-| Anmeldeablauf | `gymprint-browser`: Benutzername oder E-Mail und Passwort; für `ROLE_ADMIN` zusätzlich TOTP. Wer noch keinen zweiten Faktor hat, muss ihn bei der nächsten Anmeldung einrichten |
+| Anmeldeablauf | `gymprint-browser`: Benutzername oder E-Mail und Passwort oder ein Passkey; für `ROLE_ADMIN` nach Passwort zusätzlich TOTP (nach Passkey nicht, ADR 0120). Wer noch keinen zweiten Faktor hat, muss ihn bei der nächsten Anmeldung mit Passwort einrichten |
+| Passkeys | WebAuthn-Passwordless-Policy mit Passkeys, Discoverable Credential und Benutzerprüfung Pflicht. Einrichten in der Kontoverwaltung (Anmeldung → Passwortlos → Passkey einrichten), die Anmeldeseite zeigt „Anmelden mit Passkey“ |
 | Externe Anbieter | Google vorbereitet, aber abgeschaltet (FA-AUTH-05) |
 
 Nicht im Realm-Code: Benutzer (sie entstehen über Einladungen, #46) und der erste Administrator (B3 Schritt 9 im Betriebshandbuch).

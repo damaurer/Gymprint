@@ -29,7 +29,7 @@
 | Zweiter Faktor | Eigener Browser-Ablauf `gymprint-browser`. Ein bedingter Teilablauf verlangt für `ROLE_ADMIN` TOTP. Ohne eingerichteten Faktor erzwingt Keycloak die Einrichtung (`CONFIGURE_TOTP`). Das gilt auch für jeden später ernannten Administrator, ohne Zutun. |
 | Externe Anbieter | Google vorbereitet, abgeschaltet |
 
-Passkeys als Alternative zu TOTP sind bewusst noch nicht drin. Mit zwei alternativen Faktoren ist nicht belegt, dass Keycloak die Einrichtung ebenso zuverlässig erzwingt; das prüfen wir mit dem Anmelde-Theme (#47), wenn die Einrichtung dort geführt werden kann. Bis dahin ist TOTP Pflicht.
+Passkeys als Alternative zu TOTP sind bewusst noch nicht drin. Mit zwei alternativen Faktoren ist nicht belegt, dass Keycloak die Einrichtung ebenso zuverlässig erzwingt; das prüfen wir mit dem Anmelde-Theme (#47), wenn die Einrichtung dort geführt werden kann. Bis dahin ist TOTP Pflicht. Nachtrag 19.12.2026: Passkeys sind mit ADR 0120 drin, als Anmeldung statt Passwort; nach einem Passwort bleibt TOTP für Administratoren Pflicht.
 
 ### Lokal und Tests
 

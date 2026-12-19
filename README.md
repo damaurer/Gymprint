@@ -178,7 +178,7 @@ Alle Befehle und die Arbeitsregeln stehen in [CLAUDE.md](CLAUDE.md).
 | [Entscheidungen](docs/05-offene-entscheidungen.md) | Alle Entscheidungen mit Datum |
 | [Übungs-Grundbestand](docs/06-uebungs-grundbestand.md) | Herkunft und Lizenzen der 1.520 Übungen |
 | [Benutzerhandbuch](docs/07-benutzerhandbuch.md) | Alle Bildschirme und Funktionen aus Sicht der Nutzer |
-| [Architekturentscheidungen (ADRs)](docs/adr/) | 119 ADRs, vom Projektgerüst bis zu den Übungsanimationen |
+| [Architekturentscheidungen (ADRs)](docs/adr/) | 120 ADRs, vom Projektgerüst bis zu den Übungsanimationen und Passkeys |
 | [Betrieb](docs/betrieb/) | [Produktion](docs/betrieb/produktion.md), [Testumgebung](docs/betrieb/testumgebung.md), [Keycloak](docs/betrieb/keycloak.md), [Überwachung](docs/betrieb/ueberwachung.md), [Leistung](docs/betrieb/leistung.md), [Start](docs/betrieb/start.md) |
 | [Datenschutz](docs/datenschutz/) | Datenschutzhinweise (de, en), Verarbeitungsverzeichnis, Schwellwertanalyse |
 | [Qualität](docs/qualitaet/) | [Barrierefreiheit](docs/qualitaet/barrierefreiheit.md), [Tastaturkürzel](docs/qualitaet/tastaturkuerzel.md), [Abnahme](docs/abnahme.md) |
