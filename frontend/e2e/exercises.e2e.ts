@@ -118,6 +118,13 @@ test.describe('Übungsbibliothek', () => {
     page,
     context,
   }) => {
+    // Der Grundbestand hat für jede Übung einen Clip (#327): für den Hinweis fehlt hier der Clip von Seitheben
+    await context.route('**/exercise-media/manifest.json', async (route) => {
+      const response = await route.fetch();
+      const manifest = (await response.json()) as { clips: Record<string, unknown> };
+      delete manifest.clips['ex-lateral'];
+      await route.fulfill({ response, json: manifest });
+    });
     await openLibrary(page);
     await waitForServiceWorker(page);
     const list = page.getByTestId('exercise-list');
@@ -140,7 +147,7 @@ test.describe('Übungsbibliothek', () => {
     // Chromium nimmt die erste Quelle (VP9) und spielt stumm in Schleife
     await expect
       .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentSrc))
-      .toMatch(/\/exercise-media\/ex-squat-[0-9a-f]{8}\.webm$/);
+      .toMatch(/\/exercise-media\/clip-[0-9a-f]{8}-[0-9a-f]{8}\.webm$/);
     await expect
       .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
       .toBeGreaterThan(0);
