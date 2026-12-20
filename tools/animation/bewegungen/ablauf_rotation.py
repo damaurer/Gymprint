@@ -1510,3 +1510,57 @@ mv('ex-plate-twist', _PT,
           __import__('geraete').matte((0.0, -0.10), laengs='y')],
    soll={'M': {'ellbogenR': (30, 8), 'ellbogenL': (30, 8), 'knieR': (29, 3), 'knoechelL': (None, None, 20)},
          'R': {'knoechelL': (None, None, 20)}})
+
+
+# ---------- #2127 Liegestütz mit Drehung ----------
+# Wie #2047 (ablauf_anti_rotation ps_*), aber unten tiefer: Brust 8 cm über dem Boden (Schultergelenke 30 cm, Brustkorb
+# mit Muskeln 22 cm tief, PR_BOTTOM); die zweite Wiederholung dreht zur anderen Seite (mirror).
+PR_BOTTOM = 9.74                        # Neigung: Schultergelenke 30 cm, Brust (22 cm tiefer) 8 cm über dem Boden
+_UPB = ('root', 'spine', 'chest', 'upperchest', 'neck', 'head')
+
+
+def mirror(p):
+    """Pose an der Mittelebene spiegeln: Seitenknochen tauschen, Seitneigung und Drehung des Rumpfs umkehren."""
+    from lib import BONES
+    q = dict(p)
+    for n in BONES:
+        if n in _UPB:
+            v = p.get(n, 0.0)
+            if isinstance(v, (list, tuple)):
+                v = list(v) + [0.0] * (3 - len(v))
+                q[n] = [v[0], -v[1], -v[2]]
+        elif n.endswith('L'):
+            q[n], q[n[:-1] + 'R'] = p.get(n[:-1] + 'R', 0.0), p.get(n, 0.0)
+    q['dx'] = -p.get('dx', 0.0)
+    return q
+
+
+def push_up_rotation():
+    import ablauf_anti_rotation as AR
+    from ablauf_lib import turn
+    P = {'T': AR.ps_top(), 'B': turn(AR.ps_bottom(PR_BOTTOM), ['neck', 'head'], -15.0, 'x'),   # Kopf hoch: Helm frei
+         'Q1': AR.ps_side(30), 'Q2': AR.ps_side(60),
+         'SP': AR.ps_side(90, True, 45)}
+    for k in ('Q1', 'Q2', 'SP'):
+        P[k + 'L'] = mirror(P[k])
+    return P
+
+
+_PR = push_up_rotation()
+mv('ex-push-up-rotations', _PR,
+   ('Hoher Stütz auf den Zehen, Hände flach 40 cm auseinander unter den Schultern, Füße hüftbreit, Körper gerade '
+    '(Schultergelenke 59 cm).',
+    {'B': 'Liegestütz: der gerade Körper sinkt, bis die Brust 8 cm über dem Boden ist (Schultergelenke 30 cm, '
+          'Ellbogen 123°, 45° vom Rumpf weg); hoch.',
+     'SP': 'Der Körper dreht als Brett 90° nach rechts auf die linke Hand und die Fußaußenkanten, rechter Arm '
+           'senkrecht zur Decke (Hand 150 cm), Blick zur Hand; zurück.',
+     'SPL': 'Nach dem nächsten Liegestütz zur anderen Seite: auf die rechte Hand, linker Arm nach oben.'},
+    'Stützhand, Körperlinie.',
+    'Hüfte knickt.'),
+   [['T', 'B', s(0.7)], ['B', 'T', s(0.6)], ['T', 'SP', s(0.8), ['Q1', 'Q2']], ['SP', 'T', s(0.9), ['Q2', 'Q1']],
+    ['T', 'B', s(0.7)], ['B', 'T', s(0.6)], ['T', 'SPL', s(0.8), ['Q1L', 'Q2L']], ['SPL', 'T', s(0.9), ['Q2L', 'Q1L']]],
+   {'cam': [-2.3, -2.8, 0.80], 'target': [0.0, -0.70, 0.45], 'lens': 32}, ground='floor',
+   props=[__import__('geraete').matte((0.05, -0.65), laengs='y')],
+   soll={'T': {'ellbogenR': (2, 3), 'schulterR': (None, None, 59)},
+         'B': {'schulterR': (None, None, 30), 'huefteR': (5, 4)},
+         'SP': {'ellbogenR': (2, 4)}, 'SPL': {'ellbogenL': (2, 4)}})
