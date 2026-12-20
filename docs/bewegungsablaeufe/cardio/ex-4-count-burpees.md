@@ -17,8 +17,8 @@ Stand hüftbreit.
 
 ## Ablauf (eine Wiederholung 2,0 s, je Zählzeit 0,5 s)
 
-1. **Eins (0,0–0,5 s):** Hocke, Hände flach 30 cm vor den Füßen.
-2. **Zwei (0,5–1,0 s):** Füße springen 110 cm zurück, hoher Stütz, Körper gerade (Schultern 59 cm).
+1. **Eins (0,0–0,5 s):** Hocke, Füße flach, Hände flach 30 cm vor den Sprunggelenken, Arme gestreckt (Knie 133°, Hüfte 141°, Becken 41 cm).
+2. **Zwei (0,5–1,0 s):** Füße springen 98 cm zurück, hoher Stütz, Körper gerade (Schultern 59 cm, Hände bleiben, Handgelenke unter den Schultern).
 3. **Drei (1,0–1,5 s):** Füße springen zurück in die Hocke.
 4. **Vier (1,5–2,0 s):** aufrichten in den Stand (ohne Sprung).
 
@@ -26,7 +26,8 @@ Stand hüftbreit.
 
 | Punkt | Bahn |
 |---|---|
-| Becken | 90 → 40 → 40 → 40 → 90 cm |
+| Becken | 94 → 41 → 44 → 41 → 94 cm |
+| Sprunggelenke | 0 → 0 → 98 cm zurück → 0 → 0 |
 
 ## Bleibt ruhig
 

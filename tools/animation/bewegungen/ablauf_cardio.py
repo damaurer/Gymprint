@@ -165,3 +165,61 @@ mv('ex-3d-lunge-warmup', lunge3d_poses(),
    soll={'F': {'knieR': (90, 2), 'knieL': (15, 2), 'becken': (None, None, 68)},
          'D': {'knieR': (90, 2), 'huefteR': (80, 2), 'knieL': (2, 3), 'becken': (None, None, 67)},
          'B': {'knieR': (90, 2), 'knieL': (15, 2), 'becken': (None, None, 62)}})
+
+
+# ---------- #2147 Burpees mit 4 Zählzeiten ----------
+# Hocke: Füße flach hüftbreit am Platz, Becken BP_SQ hoch und hinter den Sprunggelenken, Rumpf vorgeneigt, Hände flach
+# BP_HAND vor den Sprunggelenken (ablauf_carry.palm). Hoher Stütz wie #2026 (anti_extension.hands_flat + pike), so
+# verschoben, dass die Hände dort bleiben.
+BP_HAND = 0.34                       # Griffpunkt 30 cm vor den Sprunggelenken
+BP_SQ = (0.10, 0.40, 65.0)           # Becken 10 cm hinter den Sprunggelenken, 41 cm hoch, Rumpf 65° vor
+
+
+def bp_squat(hy, hz, lean, hand=BP_HAND):
+    from ablauf_carry import palm
+    p = body((0.0, hy, hz), lean, head=lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * LG_X, 0.0, LG_ANK], pole=(sx * 0.3, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+        p = palm(p, sd, sx * 0.16, hand)
+    return p
+
+
+def bp_plank():
+    import ablauf_anti_extension as A
+    import messung
+    q = messung.winkel(bp_squat(*BP_SQ), ROOT0)[1]['griffR']
+    p = A.hands_flat(A.pike(A.HP_ALPHA, 0, head=90 - A.HP_ALPHA + 12))
+    g = messung.winkel(p, ROOT0)[1]['griffR']
+    return shift(p, (0.0, (g[1] - q[1]) / 100.0, 0.0))
+
+
+def bp_air(hy, hz, lean, ay, az):
+    """Füße in der Luft (Sprunggelenke ay hinter dem Start, az hoch), Hände am Platz."""
+    from ablauf_carry import palm
+    p = body((0.0, hy, hz), lean, head=lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * LG_X, ay, az], pole=(sx * 0.2, -1.0, -0.3))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.5, -0.87])
+        p = palm(p, sd, sx * 0.16, BP_HAND)
+    return p
+
+
+_BS = lg_pose((0.0, LG_STAND), 'R', hands=False)
+_BQ = bp_squat(*BP_SQ)
+_BP = bp_plank()
+mv('ex-4-count-burpees', {'S': _BS, 'Q': _BQ, 'P': _BP, 'J': bp_air(0.30, 0.55, 75, 0.50, 0.30)},
+   ('Stand hüftbreit, Arme hängen.',
+    {'S': 'Stand hüftbreit.',
+     'Q': 'Eins und Drei: Hocke, Füße flach, Hände flach 30 cm vor den Sprunggelenken, Arme gestreckt; Knie 133°, '
+          'Hüfte 141°, Becken 41 cm.',
+     'P': 'Zwei: hoher Stütz wie #2026, Hände am selben Platz, Füße 98 cm weiter hinten (Sprunggelenk 10, Hüfte 44, '
+          'Schulter 59 cm).'},
+    'Hände in Zwei und Drei; kein Liegestütz, kein Sprung am Ende.',
+    'Füße am Boden (im Stütz auf den Ballen), Hände flach in Eins bis Drei.'),
+   [['S', 'Q', s(0.5)], ['Q', 'P', s(0.5), ['J']], ['P', 'Q', s(0.5), ['J']], ['Q', 'S', s(0.5)]] * 2,
+   {'cam': [-3.4, 0.30, 0.90], 'target': [0.0, 0.30, 0.50], 'lens': 32},
+   soll={'Q': {'knieR': (133, 2), 'huefteR': (141, 2), 'ellbogenR': (2, 3), 'becken': (None, None, 41),
+               'griffR': (None, 30, None)},
+         'P': {'huefteR': (0, 4), 'knieR': (0, 3), 'ellbogenR': (0, 4), 'schulterR': (None, None, 59),
+               'knoechelR': (None, -98, 10), 'griffR': (None, 30, None)}})
