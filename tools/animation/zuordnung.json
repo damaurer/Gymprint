@@ -3776,7 +3776,7 @@
   "motion": "m-row-smith"
  },
  "ex-smith-machine-calf-raise": {
-  "motion": "m-calf-smith"
+  "motion": "a-smith-machine-calf-raise"
  },
  "ex-smith-machine-close-grip-bench-press": {
   "motion": "m-smith-bench-close"

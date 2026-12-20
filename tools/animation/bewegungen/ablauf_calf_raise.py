@@ -1039,40 +1039,43 @@ RK_OUT = 15.0
 RK_X = 0.175
 
 
-def _foot_dir(a_f, sgn):
+def _foot_dir(a_f, sgn, out=RK_OUT):
     c, s_ = _sag(a_f)
-    o = math.radians(RK_OUT)
+    o = math.radians(out)
     return [sgn * math.sin(o) * c, -math.cos(o) * c, s_]
 
 
-def rock(d, pivot='ball', knee=5.0):
+def rock(d, pivot='ball', knee=5.0, x=RK_X, out=RK_OUT, lift=0.0, hip_back=0.15):
+    """Stand mit Stange auf dem Trapez. pivot 'ball': Fußballen fest bei vorn 0, Höhe FLOOR_BALL + lift;
+    'ankle': Sprunggelenk fest über der Ferse (Ferse auf dem Boden bzw. einem Block der Höhe lift). Hüfte hip_back
+    hinter den Fußballen, Rumpf aufrecht; Pose-Punkt BAR = Stangenmitte zwischen den Händen."""
     a_f = -90 + 90 - FUSS0 + d                          # Unterschenkel praktisch senkrecht
     ank = {}
     for side, sgn in (('L', 1), ('R', -1)):
         if pivot == 'ball':
-            fd = _foot_dir(a_f, sgn)
-            ball = [sgn * RK_X, 0.0, FLOOR_BALL]
+            fd = _foot_dir(a_f, sgn, out)
+            ball = [sgn * x, 0.0, FLOOR_BALL + lift]
             ank[side] = ([ball[i] - FOOT * fd[i] for i in range(3)], fd)
         else:
-            fd0 = _foot_dir(-FUSS0, sgn)
-            a0 = [sgn * RK_X - FOOT * fd0[0], -FOOT * fd0[1], 0.088]
-            ank[side] = (a0, _foot_dir(a_f, sgn))
+            fd0 = _foot_dir(-FUSS0, sgn, out)
+            a0 = [sgn * x - FOOT * fd0[0], -FOOT * fd0[1], 0.088 + lift]
+            ank[side] = (a0, _foot_dir(a_f, sgn, out))
     T_, S_ = BONE['R']
     dist = math.sqrt(T_ * T_ + S_ * S_ + 2 * T_ * S_ * math.cos(math.radians(knee)))
-    hy = ank['R'][0][1] + 0.0
-    p = body((0.0, 0.15, 0.9), 0, head=0)
+    p = body((0.0, hip_back, 0.9), 0, head=0)
     h = joint(p, 'thighR')
     a = ank['R'][0]
-    hz = a[2] + math.sqrt(dist ** 2 - (a[0] - h[0]) ** 2 - (hy - h[1] + p['dy'] - p['dy']) ** 2)
-    p = body((0.0, 0.15, 0.9 + hz - h[2]), 0, head=0)
+    hz = a[2] + math.sqrt(dist ** 2 - (a[0] - h[0]) ** 2 - (a[1] - h[1]) ** 2)
+    p = body((0.0, hip_back, 0.9 + hz - h[2]), 0, head=0)
     for side, sgn in (('L', 1), ('R', -1)):
         a, fd = ank[side]
         p = ankle_to(p, side, a, pole=(sgn * 0.3, -1.0, 0.0), foot=fd)
         p['foot' + side] = dir_to('foot' + side, fd)
     sh = joint(p, 'upperarmR')
-    for side, out in (('L', 1), ('R', -1)):
-        p = hand_to(p, side, [out * 0.25, sh[1] + 0.07, sh[2] + 0.03], (out * 0.6, 0.6, -1.0), hand=[0.0, -0.2, 1.0])
-    return p
+    bar = [0.0, sh[1] + 0.07, sh[2] + 0.03]
+    for side, o in (('L', 1), ('R', -1)):
+        p = hand_to(p, side, [o * 0.25, bar[1], bar[2]], (o * 0.6, 0.6, -1.0), hand=[0.0, -0.2, 1.0])
+    return dict(p, BARx=0.0, BARy=bar[1], BARz=bar[2])
 
 
 mv('ex-rocking-standing-calf-raise', {'A': rock(0), 'B': rock(-40), 'C': rock(20, 'ankle')},
@@ -1207,3 +1210,29 @@ mv('ex-sitting-calf-raises', sr,
    props=wadenmaschine_sitzend(sr['A'], SR_HIPF),
    soll={'A': {'knieR': (90, 3), 'knieL': (90, 3), 'rumpf': (0, 3)},
          'B': {'rumpf': (0, 3)}, 'C': {'rumpf': (0, 3)}})
+
+
+# ---------- ex-smith-machine-calf-raise (#1967): Multipresse, Block 11 cm unter der Stange, Fußballen unter der Stange ----------
+# Wie #1955: bei 15° Dorsalflexion liegt die Ferse 11 cm unter dem Fußballen, ein 7-cm-Block reicht nicht.
+SM_LIFT = DC_H + 0.02 - FLOOR_BALL                  # Fußballen 2 cm über der Blockkante
+SM_HB = 0.15 - rock(0, lift=SM_LIFT, x=0.10, out=0)['BARy']          # Stange senkrecht über den Fußballen
+
+
+def sm_pose(d):
+    return rock(d, lift=SM_LIFT, x=0.10, out=0, hip_back=SM_HB)
+
+
+sm_a, sm_b = sm_pose(15), sm_pose(-35)
+SM_RISE = round((sm_b['BARz'] - sm_a['BARz']) * 100)
+mv('ex-smith-machine-calf-raise', {'A': sm_a, 'B': sm_b},
+   ('In der Multipresse: Fußballen auf der Kante eines 11 cm hohen Blocks genau unter der Stange, Fersen frei, hüftbreit, '
+    'Fußspitzen nach vorn; Knie 5°, Rumpf aufrecht; Stange ausgehakt auf dem oberen Trapez, Hände 50 cm im Obergriff.',
+    {'A': 'Sprunggelenke 15° Dorsalflexion, Fersen unter der Blockkante.',
+     'B': f'Sprunggelenke 35° Plantarflexion, Stange {SM_RISE} cm höher (senkrecht in den Führungen); 0,5 s gehalten.'},
+    'Knie, Hüfte, Rumpf, Stange auf dem Trapez.', 'Fußballen auf dem Block.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.5)], ['B', 'A', s(2.0)]],
+   cam={'cam': [-3.6, -0.40, 0.50], 'target': [0.0, 0.0, 0.85], 'lens': 36}, ground='none',
+   props=G.multipresse(0.0) + [step_box(0.0, DC_H, breit=0.60, tief=0.30)],
+   soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'rumpf': (0, 3)},
+         'B': {'knieR': (5, 3), 'rumpf': (0, 3)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0)), 'griffR': ('A', 'B', (0, 0, SM_RISE))}})

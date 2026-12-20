@@ -278,3 +278,37 @@ def beinpresse(hip, sled_u, sled_pt='SLED', rail_u=-0.32, rail_lo=0.55, rail_hi=
             out.append({'t': 'line', 'from': rel(0.22, du + 0.15, xx - 0.022), 'to': rel(0.22, du + 0.15, xx + 0.022),
                         'r': 0.225, 'color': '#24272F'})
     return out
+
+
+def multipresse(bar_y, bar_pt='BAR', scheiben=1):
+    """Multipresse (#1904): Rahmen aus zwei Säulenpaaren 210 cm hoch, Innenbreite 140 cm, Tiefe 120 cm; senkrechte
+    Führungsstangen (Chrom, Ø 30 mm) bei x = ±62 cm in der Ebene der Stange (vorn/hinten bei y = bar_y). Die
+    Hantelstange (200 cm, Hülsen je 25 cm, scheiben × 20 kg je Seite) mit Lagerbuchsen und Haken hängt am Pose-Punkt
+    bar_pt (Stangenmitte)."""
+    out = []
+    for x in (-0.72, 0.72):
+        for y in (bar_y - 0.60, bar_y + 0.60):
+            out.append(quader(x - 0.04, x + 0.04, y - 0.04, y + 0.04, 0.0, 2.10, SCHWARZ))
+        out.append(quader(x - 0.04, x + 0.04, bar_y - 0.64, bar_y + 0.64, 2.06, 2.14, SCHWARZ))   # oben
+        out.append(quader(x - 0.05, x + 0.05, bar_y - 0.64, bar_y + 0.64, 0.0, 0.05, SCHWARZ))   # unten
+        out.append(quader(x - 0.03, x + 0.03, bar_y - 0.03, bar_y + 0.03, 0.05, 0.12, SCHWARZ))  # Lager unten
+        out.append(quader(x - 0.03, x + 0.03, bar_y - 0.03, bar_y + 0.03, 1.99, 2.06, SCHWARZ))  # Lager oben
+        g = x * 0.62 / 0.72
+        out.append(rohr([g, bar_y, 0.12], [g, bar_y, 1.99], 0.015, METALL, 0.9))                 # Führung
+    for y in (bar_y - 0.60, bar_y + 0.60):
+        out.append(quader(-0.72, 0.72, y - 0.03, y + 0.03, 2.07, 2.13, SCHWARZ))
+
+    def rel(x, y=0.0, z=0.0):
+        return {'at': 'p:' + bar_pt, 'off': [x, y, z]}
+    out.append(rohr(rel(-0.75), rel(0.75), 0.014, METALL, 0.9))                       # Griffteil
+    for s in (-1, 1):
+        out.append({'t': 'box', 'loc': [s * 0.62, 0.0, 0.0], 'scale': [0.03, 0.035, 0.06], 'color': SCHWARZ,
+                    'pt': bar_pt})                                                          # Lagerbuchse
+        out.append(rohr(rel(s * 0.62, 0.03, 0.03), rel(s * 0.62, 0.08, 0.04), 0.008, SCHWARZ))   # Haken nach hinten
+        out.append(rohr(rel(s * 0.75), rel(s * 1.00), 0.025, METALL, 0.9))                  # Hülse
+        out.append(rohr(rel(s * 0.75), rel(s * 0.77), 0.035, METALL, 0.9))                  # Bund
+        for k in range(scheiben):
+            xx = s * (0.80 + 0.055 * k)
+            out.append({'t': 'line', 'from': rel(xx - s * 0.022), 'to': rel(xx + s * 0.022), 'r': 0.225,
+                        'color': '#24272F'})
+    return out

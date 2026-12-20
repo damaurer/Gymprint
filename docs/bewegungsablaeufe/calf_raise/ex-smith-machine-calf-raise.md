@@ -9,8 +9,8 @@ Rücken: Fersen so hoch wie möglich, kurz halten, langsam tief absenken.
 
 ## Gerät und Aufbau
 
-Geräte: [Multipresse (Smith-Maschine)](../geraete/multipresse.md); Block 7 cm hoch (oder 20-kg-Stahlscheibe 3 cm +
-Holzbrett) genau unter der Stange.
+Geräte: [Multipresse (Smith-Maschine)](../geraete/multipresse.md); Block 11 cm hoch genau unter der Stange (bei 15°
+Dorsalflexion liegt die Ferse 11 cm unter dem Fußballen; ein 7-cm-Block reicht nicht).
 
 ## Ausgangsposition (Fersen unten)
 
@@ -21,7 +21,7 @@ Holzbrett) genau unter der Stange.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Stange gleitet senkrecht 10 cm nach oben.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Stange gleitet senkrecht 15 cm nach oben.
 2. **Halten (1,0–1,5 s).**
 3. **Absenken (1,5–3,5 s):** langsam in die Dehnung.
 
@@ -29,8 +29,8 @@ Holzbrett) genau unter der Stange.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 152 cm | 162 cm | senkrecht in den Führungen |
-| Fersen | 3 cm über dem Boden | 17 cm | Bogen |
+| Stange | 156 cm | 171 cm | senkrecht in den Führungen |
+| Fersen | 3 cm über dem Boden | 19 cm | Bogen |
 
 ## Bleibt ruhig
 
