@@ -476,3 +476,64 @@ mv('ex-bodyweight-walking-lunge', _BW,
    {'cam': [-3.6, 0.0, 0.90], 'target': [0.0, 0.0, 0.62], 'lens': 46},
    soll={'LOWR': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49)},
          'UPR': {'knieL': (60, 1)}, 'LOWL': {'knieL': (90, 1)}})
+
+
+def turned(p, deg):
+    """Ganze Figur um die Senkrechte durch die Hüftmitte drehen (Füße drehen auf der Stelle mit)."""
+    from ablauf_lib import turn
+    from lib import BONES
+    c0 = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    q = turn(p, BONES, deg, 'z')
+    c1 = [(joint(q, 'thighL')[i] + joint(q, 'thighR')[i]) / 2 for i in range(3)]
+    q['dx'] += c0[0] - c1[0]
+    q['dy'] += c0[1] - c1[1]
+    return q
+
+
+# ---------- #2061 Box Step-over ----------
+# Holzbox liegend 51 cm hoch, 61 cm tief (Vorderkante 37 cm vor den Sprunggelenken). Oben stehen die Sprunggelenke über
+# der Mitte (64 cm vor dem Start), unten hinter der Box 20 cm hinter der Hinterkante (Fersen), Sprunggelenke 125 cm vor
+# dem Start.
+SO_BOX, SO_EDGE, SO_DEPTH = 0.51, -0.37, 0.61
+SO_TOP, SO_END = -0.64, -1.25
+
+
+def step_over_poses():
+    P = step_up_poses(SO_BOX, SO_TOP)
+    za = SO_BOX + LG_ANK
+    on_l = ((LG_X, SO_TOP, za), FOOT_STAND)
+    on_r = ((-LG_X, SO_TOP, za), FOOT_STAND)
+    end_l = ((LG_X, SO_END, LG_ANK), FOOT_STAND)
+    end_r = ((-LG_X, SO_END, LG_ANK), FOOT_STAND)
+    P['DA1'] = feet_pose((SO_TOP - 0.10, za + 0.80), 4, {'L': on_l, 'R': ((-LG_X, -1.03, za + 0.07), _deg_foot(0))})
+    P['D1'] = feet_pose((-1.00, 0.88), 8, {'L': on_l, 'R': end_r})
+    P['DA2'] = feet_pose((-1.12, 0.90), 4, {'R': end_r, 'L': ((LG_X, -1.06, za - 0.02), _deg_foot(0))})
+    P['E'] = feet_pose((SO_END, LG_STAND), 0, {'L': end_l, 'R': end_r})
+    for i, d in ((1, 60), (2, 120), (3, 180)):
+        P['Q%d' % i] = turned(P['E'], d)
+    return {k: hands_free(p) for k, p in P.items()}
+
+
+def hands_free(p):
+    """Arme hängen locker, leicht vor dem Körper (Hände neben den Oberschenkeln)."""
+    from ablauf_lib import hand_body
+    p = hand_body(p, 'L', (0.04, -0.62, 0.20), (-0.3, -0.2, 1.0), hand=(0.0, -1.0, 0.0))
+    return hand_body(p, 'R', (0.04, -0.62, 0.20), (-0.3, -0.2, 1.0), hand=(0.0, -1.0, 0.0))
+
+
+_SO = step_over_poses()
+mv('ex-box-step-over', _SO,
+   ('Stand hüftbreit, Fußspitzen 20 cm vor der 51 cm hohen Holzbox (61 cm tief), Arme hängen locker.',
+    {'R1': 'Rechter Fuß auf der Mitte der Box.',
+     'T': 'Oben: beide Füße auf der Mitte, Becken 145 cm.',
+     'D1': 'Rechter Fuß hinter der Box am Boden (Fersen 20 cm hinter der Hinterkante), linker noch oben.',
+     'E': 'Stand hinter der Box, Sprunggelenke 125 cm vor dem Start.',
+     'Q3': 'Halbe Drehung auf der Stelle, Blick zurück zur Box.'},
+    'Rumpf aufrecht.',
+    'Füße flach auf Boden bzw. Box, Fersen nicht über der Kante.'),
+   [['A', 'R1', s(0.6), ['RA1', 'RA2']], ['R1', 'T', s(0.8), ['M', 'UA2', 'UA1']],
+    ['T', 'D1', s(0.7), ['DA1']], ['D1', 'E', s(0.7), ['DA2']], ['E', 'Q3', s(1.2), ['Q1', 'Q2']]],
+   {'cam': [-4.2, -0.62, 1.00], 'target': [0.0, -0.62, 0.75], 'lens': 40},
+   props=G.kasten(0.0, SO_EDGE, SO_BOX, tief=SO_DEPTH),
+   soll={'T': {'knieR': (0, 3), 'knieL': (0, 3), 'becken': (None, None, 145)},
+         'E': {'knieR': (0, 3), 'becken': (None, 124, None)}})

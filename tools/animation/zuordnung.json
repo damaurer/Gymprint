@@ -523,7 +523,7 @@
   "motion": "m-box-squat-chains"
  },
  "ex-box-step-over": {
-  "motion": "m-box-step-over"
+  "motion": "a-box-step-over"
  },
  "ex-boxjump": {
   "motion": "m-box-jump"
