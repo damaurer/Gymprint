@@ -871,3 +871,98 @@ mv('ex-swimming-50m-sprints', _SW,
    {'cam': [-2.4, -2.2, 2.00], 'target': [0.0, 0.25, 0.85], 'lens': 38},
    props=[{'t': 'box', 'loc': [0.0, 0.3, SW_WATER], 'scale': [1.6, 2.2, 0.004], 'color': '#3A8FD0', 'alpha': 0.15}],
    soll={'K2': {'ellbogenR': (90, 12)}, 'K5': {'ellbogenR': (100, 15)}})
+
+
+# ---------- #2101 Laufband-Intervalle ----------
+# Laufband (Cardiogeräte #1890): Lauffläche 20 cm hoch, Figur in der vorderen Hälfte (Sprunggelenk im Stütz hinter
+# der Vorderkante, 70 cm). Traben: Rumpf 5° vor, Schwungknie mit Hüftbeugung 40° (Knie 60 cm über dem Band), Ferse hinten bis
+# Kniehöhe, Hand vorn 125 cm über dem Band (Brust); schnell: Rumpf 8° vor, Hüftbeugung 65° (Knie 72 cm), Fersen unter das
+# Gesäß, Hand vorn auf Kinnhöhe, hinten 10 cm hinter der Hüfte. Alles 20 cm höher (Band).
+TM_DECK = 0.20
+TM_GAIT = {
+    'T': dict(lean=5.0, td=(-0.20, 15.0), ms=35.0, to=(0.30, 10.0, 45.0), sw_td=(-15.0, 90.0), sw_ms=(10.0, 100.0),
+              sw_to=(35.0, 95.0), fl_front=(40.0, 95.0), fl_back=(-15.0, 90.0), fl_z=0.95, hand=1.25, back=-35.0),
+    'S': dict(lean=8.0, td=(-0.15, 20.0), ms=40.0, to=(0.30, 10.0, 55.0), sw_td=(-10.0, 120.0), sw_ms=(20.0, 130.0),
+              sw_to=(55.0, 125.0), fl_front=(65.0, 125.0), fl_back=(-20.0, 125.0), fl_z=0.97, hand=1.50, back=-55.0),
+}
+
+
+def gait_pose(g, stance, phase, arm_front):
+    import messung
+    G_ = TM_GAIT[g]
+    sw = 'R' if stance == 'L' else 'L'
+    lean = G_['lean']
+    if phase == 'FL':
+        p = body((0.0, 0.0, G_['fl_z']), lean, head=lean)
+        p = _leg(p, stance, G_['fl_front'][0] - lean, G_['fl_front'][1], _deg_foot(10.0))
+        p = _leg(p, sw, G_['fl_back'][0], G_['fl_back'][1], _deg_foot(40.0))
+    else:
+        if phase == 'TD':
+            (y, kn), swing = G_['td'], G_['sw_td']
+            st = ((_sx(stance), y, LG_ANK + 0.01), _deg_foot(5.0))
+        elif phase == 'MS':
+            kn, swing = G_['ms'], G_['sw_ms']
+            st = ((_sx(stance), 0.0, LG_ANK), _deg_foot(8.5))
+        else:
+            y, kn, fd = G_['to']
+            swing = G_['sw_to']
+            a = math.radians(fd)
+            st = ((_sx(stance), y, 0.046 + 0.173 * math.sin(a)), _deg_foot(fd))
+        at = lambda z: stance_body((0.0, z), lean, lean, {stance: st})
+        p = at(_bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knie' + stance] - kn, 0.70, 1.00))
+        p = _leg(p, sw, swing[0], swing[1], _deg_foot(10.0))
+    if arm_front is None:
+        p = arms_mid(p)
+    else:
+        other = 'R' if arm_front == 'L' else 'L'
+        p = arm_to_z(p, arm_front, 90.0, G_['hand'], 10.0, 120.0)
+        p = arm(p, other, G_['back'], 90.0)
+    p = dict(p)
+    p['dz'] += TM_DECK
+    return p
+
+
+def gait(g):
+    """Doppelschritt: rechts Aufsatz, Mitte, Abdruck, Flug (linkes Bein vorn), dann links."""
+    return {g + 'TDR': gait_pose(g, 'R', 'TD', 'L'), g + 'MSR': gait_pose(g, 'R', 'MS', None),
+            g + 'TOR': gait_pose(g, 'R', 'TO', 'R'), g + 'FLR': gait_pose(g, 'L', 'FL', 'R'),
+            g + 'TDL': gait_pose(g, 'L', 'TD', 'R'), g + 'MSL': gait_pose(g, 'L', 'MS', None),
+            g + 'TOL': gait_pose(g, 'L', 'TO', 'L'), g + 'FLL': gait_pose(g, 'R', 'FL', 'L')}
+
+
+_TM = dict(gait('T'), **gait('S'))
+
+
+def _gait_seq(g, fr):
+    n = [g + k for k in ('TDR', 'MSR', 'TOR', 'FLR', 'TDL', 'MSL', 'TOL', 'FLL')]
+    return [[n[i], n[(i + 1) % 8], fr[i]] for i in range(8)]
+
+
+def _tm_seq():
+    slow = [2, 2, 2, 3, 2, 2, 2, 3]                     # 18 Bilder = 0,75 s
+    fast = [2, 2, 1, 2, 2, 2, 1, 2]                     # 14 Bilder = 0,58 s
+    seq = _gait_seq('T', slow) * 2
+    mid = _gait_seq('T', [2, 2, 2, 2, 2, 2, 2, 2])      # Übergang 16 Bilder
+    mid[-1] = ['TFLL', 'STDR', 2]
+    seq += mid
+    seq += _gait_seq('S', fast) * 5
+    last = _gait_seq('S', fast)
+    last[-1] = ['SFLL', 'TTDR', 2]
+    return seq + last
+
+
+mv('ex-treadmill-intervals', _TM,
+   ('Laufband (Lauffläche 20 cm hoch, Handläufe 100 cm), Figur in der vorderen Hälfte; ruhiges Traben: Rumpf 5° vor, '
+    'Arme 90° locker.',
+    {'TFLR': 'Traben: Schwungknie mit Hüftbeugung 40° (Knie 60 cm über dem Band), Ferse hinten bis Kniehöhe; Hand vorn '
+             'auf Brusthöhe (125 cm über dem Band), hinten an der Hüfte.',
+     'SFLR': 'Schnell: Rumpf 8° vor, Hüftbeugung 65° (Knie 72 cm), Ferse unter dem Gesäß; Hand vorn auf Kinnhöhe '
+             '(150 cm über dem Band), hinten 10 cm hinter der Hüfte.',
+     'STDR': 'Aufsatz auf dem Mittelfuß unter dem Knie; die Figur bleibt auf derselben Stelle des Bands.'},
+    'Stelle auf dem Band, Kopf; Hände berühren die Handläufe nie.',
+    'Nur Fußkontakt mit dem Band.'),
+   _tm_seq(),
+   {'cam': [-4.6, 0.10, 1.20], 'target': [0.0, 0.05, 0.85], 'lens': 36},
+   props=G.laufband(-0.70),
+   soll={'TFLR': {'huefteL': (40, 4)}, 'SFLR': {'huefteL': (65, 4), 'knieL': (125, 3)}, 'TMSR': {'knieR': (35, 2)},
+         'SMSR': {'knieR': (40, 2)}})

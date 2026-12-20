@@ -4293,7 +4293,7 @@
   "motion": "m-trap-press"
  },
  "ex-treadmill-intervals": {
-  "motion": "m-run-treadmill"
+  "motion": "a-treadmill-intervals"
  },
  "ex-tri": {
   "motion": "m-tri-pushdown"

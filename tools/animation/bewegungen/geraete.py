@@ -582,3 +582,25 @@ def huetchen(x, y, hoehe=0.23, r=0.075, color='#F07A1A'):
         rr = r * (1.0 - (k + 0.5) / n) + 0.006
         out.append(rohr([x, y, z0], [x, y, z1], rr, color))
     return out
+
+
+# ---------- Laufband (cardiogeraete.md, #1890) ----------
+def laufband(y_front, hoehe=0.20, laenge=1.50, breit=0.50):
+    """Laufband: Lauffläche laenge × breit, Oberkante hoehe, Gummiband schwarz mit Seitenleisten 10 cm (grau);
+    y_front = Vorderkante der Lauffläche (intern, vorn = −y), Fläche reicht nach +y. Motorhaube vorn, zwei Säulen zur
+    Konsole (140 cm), Handläufe seitlich 100 cm hoch."""
+    y1 = y_front + laenge
+    w = breit / 2
+    out = [quader(-w - 0.12, w + 0.12, y_front - 0.02, y1 + 0.03, 0.03, hoehe - 0.03, '#2B2E36'),      # Rahmen
+           quader(-w, w, y_front, y1, hoehe - 0.03, hoehe, '#111317'),                              # Band
+           quader(-w - 0.10, -w, y_front, y1, hoehe - 0.03, hoehe + 0.01, '#6B707B'),              # Leisten
+           quader(w, w + 0.10, y_front, y1, hoehe - 0.03, hoehe + 0.01, '#6B707B'),
+           quader(-w - 0.12, w + 0.12, y_front - 0.30, y_front, 0.0, hoehe + 0.12, '#2B2E36')]     # Motorhaube
+    for sx in (-1, 1):
+        x = sx * (w + 0.06)
+        out.append(rohr([x, y_front - 0.15, hoehe + 0.10], [x, y_front - 0.10, 1.30], 0.03, '#3A3E48'))   # Säule
+        out.append(rohr([x, y_front - 0.10, 1.00], [x, y_front + 0.45, 1.00], 0.018, '#9AA0AB', 0.6))     # Handlauf
+        out.append(rohr([x, y_front + 0.45, 1.00], [x, y_front + 0.45, 0.94], 0.018, '#9AA0AB', 0.6))
+    out.append(kipp_quader([0.0, y_front - 0.10, 1.36], [w + 0.10, 0.12, 0.05], 35, '#1E2128'))           # Konsole
+    out.append(quader(-0.20, 0.20, y_front - 0.03, y_front + 0.0, 1.30, 1.42, '#0F7FA8'))
+    return out
