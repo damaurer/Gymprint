@@ -1708,3 +1708,47 @@ mv('ex-step-up-with-knee-raise', _KR,
    props=G.kasten(0.0, SU_EDGE, KR_BOX),
    soll={'KL': {'knieL': (0, 3), 'huefteR': (110, 2), 'rumpf': (0, 2), 'becken': (None, None, 139)},
          'KR': {'knieR': (0, 3), 'huefteL': (110, 2), 'rumpf': (0, 2), 'becken': (None, None, 139)}})
+
+
+# ---------- #2087 Step-up mit Kurzhanteln (Box 45 cm, im Wechsel) ----------
+# Ferse 10 cm hinter der Vorderkante (Sprunggelenk 54 cm vor dem Start). Fuß aufgesetzt: Becken 13 cm vor dem Start auf
+# 92,5 cm, Rumpf aufrecht: Knie 95°, Hüfte 92°. Clip in 6 s statt 7 s (Clips höchstens 6 s).
+ST_ANK = -0.54
+
+
+def stepup_poses(lead):
+    sl = -1 if lead == 'R' else 1
+    tr = 'L' if lead == 'R' else 'R'
+    P = step_up_poses(KR_BOX, ST_ANK, lead)
+    P['R1'] = feet_pose((-0.13, 0.925), 0, {lead: ((sl * LG_X, ST_ANK, KR_BOX + LG_ANK), FOOT_STAND),
+                                           tr: ((-sl * LG_X, 0.0, LG_ANK), FOOT_STAND)})
+    return {k: hanging_dumbbells(p) for k, p in P.items()}
+
+
+_ST = {}
+for _ld in 'RL':
+    _ST.update({k + _ld: p for k, p in stepup_poses(_ld).items()})
+_ST['A'] = _ST.pop('AR')
+del _ST['AL']
+
+
+def _st_seq(x):
+    return [['A', 'R1' + x, s(0.5), ['RA1' + x, 'RA2' + x]], ['R1' + x, 'T' + x, s(1.0), ['M' + x, 'UA2' + x, 'UA1' + x]],
+            ['T' + x, 'R1' + x, s(0.8), ['UA1' + x, 'UA2' + x, 'M' + x]], ['R1' + x, 'A', s(0.7), ['RA2' + x, 'RA1' + x]]]
+
+
+mv('ex-stepup', _ST,
+   ('Stand hüftbreit, Fußspitzen 20 cm vor der 45 cm hohen Box; Kurzhanteln 2 × 10 kg hängen seitlich (Neutralgriff).',
+    {'R1R': 'Rechter Fuß ganz auf der Box (Ferse 10 cm hinter der Vorderkante), rechtes Knie 95°, Hüfte 92°.',
+     'MR': 'Rumpf 15° vor, Becken über dem rechten Fuß, linker Fuß löst sich ohne Abdruck.',
+     'TR': 'Oben: beide Füße auf der Box, Knie gestreckt, Becken 139 cm, 54 cm vor dem Start.',
+     'R1L': 'Gespiegelt: linker Fuß führt.'},
+    'Arme hängen, Knie in Fußlinie.',
+    'Füße flach auf Boden bzw. Box, Fersen nicht über der Kante.'),
+   _st_seq('R') + _st_seq('L'),
+   {'cam': [-4.6, -1.6, 1.00], 'target': [0.0, -0.25, 0.90], 'lens': 44},
+   props=G.kasten(0.0, SU_EDGE, KR_BOX) + [o for sd in 'LR' for o in db_in_hand(sd, 0.33, 0.0975, 0.0525, 0.0165)],
+   soll={'R1R': {'knieR': (95, 1), 'huefteR': (92, 2), 'rumpf': (0, 2)},
+         'R1L': {'knieL': (95.5, 1), 'huefteL': (92, 2), 'rumpf': (0, 2)},
+         'MR': {'rumpf': (15, 1)},
+         'TR': {'knieR': (2, 3), 'knieL': (2, 3), 'becken': (None, 54, 139)}})

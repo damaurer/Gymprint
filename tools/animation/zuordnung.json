@@ -4113,7 +4113,7 @@
   "motion": "a-step-up-with-knee-raise"
  },
  "ex-stepup": {
-  "motion": "m-step-up-db"
+  "motion": "a-stepup"
  },
  "ex-stiff-leg-barbell-good-morning": {
   "motion": "m-good-morning-stiff"

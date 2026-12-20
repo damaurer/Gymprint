@@ -19,18 +19,20 @@ Stand hüftbreit vor der Box, Hanteln seitlich (Neutralgriff).
 ## Ablauf (eine Wiederholung beidseitig 7,0 s)
 
 1. **Fuß auf die Box (0,0–0,6 s):** rechter Fuß ganz auf die Box (Ferse 10 cm hinter der Vorderkante), rechtes Knie 95°,
-   Hüfte 90°.
-2. **Hochsteigen (0,6–1,8 s):** über die rechte Ferse; Rumpf neigt sich anfangs 15° vor, das Becken steigt 90 → 135 cm;
+   Hüfte 92°, Rumpf aufrecht, Becken 13 cm vor dem Start auf 92,5 cm.
+2. **Hochsteigen (0,6–1,8 s):** über die rechte Ferse; Rumpf neigt sich anfangs 15° vor, das Becken (Hüftgelenke) steigt 92,5 → 139 cm;
    rechtes Knie streckt auf 0°; linker Fuß löst sich ohne Abdruck und setzt neben dem rechten auf der Box auf.
 3. **Absteigen (1,8–3,5 s):** linker Fuß zurück auf den Boden (Ballen, dann Ferse), dann rechter.
 4. **Links führt (3,5–7,0 s).**
+
+Der Clip (höchstens 6 s) zeigt beide Seiten in 6 s.
 
 ## Wege
 
 | Punkt | Unten | Oben | Bahn |
 |---|---|---|---|
-| Becken | 90 cm | 135 cm, 30 cm weiter vorn | schräg nach vorn oben |
-| Hanteln | 70 cm | 115 cm | mit dem Becken |
+| Becken (Hüftgelenke) | 94 cm | 139 cm, 54 cm weiter vorn (über den Sprunggelenken) | schräg nach vorn oben |
+| Hanteln (Griff) | 84 cm | 129 cm | mit dem Becken |
 
 ## Bleibt ruhig
 
