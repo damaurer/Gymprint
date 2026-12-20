@@ -730,7 +730,7 @@ LS_ANK = 0.075
 LS_HX = 0.19
 
 
-def lsit_support(lift, legs_ank=LS_ANK, lean=0.0, legs=None):
+def lsit_support(lift, legs_ank=LS_ANK, lean=0.0, legs=None, foot=(0.0, -0.45, 0.89)):
     """Becken lift über dem Sitz; Beine gestreckt zu den Fersen am Boden (bzw. Erhebung legs über der Waagerechten)."""
     hip = (0.0, 0.0, LS_SIT + lift)
     p = body(hip, lean, head=lean)
@@ -744,7 +744,7 @@ def lsit_support(lift, legs_ank=LS_ANK, lean=0.0, legs=None):
             v = [sx * 0.045 - h[0], -LEG * math.cos(e), LEG * math.sin(e)]
         p['thigh' + side] = dir_to('thigh' + side, v)
         p['shin' + side] = dir_to('shin' + side, v)
-        p['foot' + side] = dir_to('foot' + side, [0.0, -0.45, 0.89])          # Fußspitzen locker nach oben
+        p['foot' + side] = dir_to('foot' + side, list(foot))       # Standard: Fußspitzen locker nach oben
     return p
 
 
@@ -777,4 +777,47 @@ mv('ex-l-sit-foot-supported', {'S': _LS_S, 'U': lsit_arms(lsit_support(LS_LIFT),
    props=[G.matte((0.0, -0.40), laengs='y')] + G.stuetzgriffe(LS_HX, joint(_LS_S, 'upperarmR')[1], LS_GZ),
    soll={'U': {'ellbogenR': (0, 3), 'ellbogenL': (0, 5), 'huefteR': (85, 2), 'knieR': (0, 2), 'rumpf': (0, 2),
                'becken': (None, None, 16)},
+         'S': {'becken': (None, None, 10)}})
+
+
+# ---------- #2030 L-Sit auf Parallettes ----------
+# Holme 30 cm hoch, 45 cm auseinander (Mitte x ±22,5 cm), Neutralgriff; Griffmitte in der Holmmitte. Rumpf senkrecht,
+# Arme gestreckt senkrecht unter den Schultern, Beine waagerecht (Hüfte 90°), Fußspitzen gestreckt.
+PL_TOP = 0.30
+PL_X = 0.225
+PL_GZ = PL_TOP - 0.0175
+
+
+def pl_lift(solve=False):
+    """Hub des Beckens über den Sitz, bei dem die Arme gestreckt senkrecht auf die Holme reichen."""
+    if not solve:
+        return PL_LIFT
+    S = joint(lsit_support(0.0, legs=0), 'upperarmR')
+    return PL_GZ + math.sqrt((_arm_len('R') - 1e-4) ** 2 - (PL_X - abs(S[0])) ** 2) - S[2]
+
+
+PL_LIFT = 0.2792                        # pl_lift(True)
+
+
+def pl_arms(p):
+    S = joint(p, 'upperarmR')
+    for side, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, side, [sx * PL_X, S[1], PL_GZ], [sx * 0.3, 1.0, 0.0])
+    return p
+
+
+_PL_S = pl_arms(lsit_support(0.0))
+mv('ex-lsit', {'S': _PL_S, 'U': pl_arms(lsit_support(PL_LIFT, legs=0, foot=(0.0, -1.0, 0.05)))},
+   ('Sitz am Boden zwischen zwei niedrigen Parallettes (Holme 30 cm hoch, 45 cm auseinander), Hände im Neutralgriff '
+    'auf den Holmen neben den Hüften.',
+    {'S': 'Sitz: Gesäß am Boden, Beine gestreckt am Boden, Ellbogen gebeugt.',
+     'U': 'L-Sit: Arme gestreckt senkrecht, Schultern tief, Rumpf senkrecht, Becken 28 cm gehoben zwischen den Händen '
+          '(Hüftgelenke 38 cm), Beine gestreckt waagerecht nach vorn (Hüfte 90°), Fußspitzen gestreckt; halten.'},
+    'Alles; die Beine sinken nicht.',
+    'Nur die Hände auf den Holmen.'),
+   [['S', 'U', 24], ['U', 'U', 120]],
+   {'cam': [-2.8, -0.35, 0.60], 'target': [0.0, -0.35, 0.50], 'lens': 34}, ground='none',
+   props=G.parallettes(PL_X, joint(_PL_S, 'upperarmR')[1], PL_TOP),
+   soll={'U': {'ellbogenR': (0, 3), 'ellbogenL': (0, 6), 'huefteR': (90, 2), 'knieR': (0, 2), 'rumpf': (0, 2),
+               'becken': (None, None, 38), 'knoechelR': (None, None, 38)},
          'S': {'becken': (None, None, 10)}})

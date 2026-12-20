@@ -2416,7 +2416,7 @@
   "motion": "m-roll-low-back"
  },
  "ex-lsit": {
-  "motion": "m-l-sit"
+  "motion": "a-lsit"
  },
  "ex-lunge": {
   "motion": "m-lunge-bar"

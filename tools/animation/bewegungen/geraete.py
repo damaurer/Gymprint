@@ -475,3 +475,19 @@ def stuetzgriffe(x, y, z=0.06, breit=0.12):
             out.append(rohr([fx, y - 0.05, 0.01], [fx, y, z], 0.012, SCHWARZ))
             out.append(rohr([fx, y + 0.05, 0.01], [fx, y, z], 0.012, SCHWARZ))
     return out
+
+
+def parallettes(x, y, oben=0.30, lang=0.50):
+    """Niedrige Parallettes bei x = ±x, Mitte y (intern), längs y: Holm Ø 3,5 cm mit Oberkante oben, je zwei
+    schräge Beine auf Fußrohren (40 cm quer), schwarz gummiert."""
+    out = []
+    zc = oben - 0.0175
+    for sx in (-1, 1):
+        cx = sx * x
+        out.append(rohr([cx, y - lang / 2, zc], [cx, y + lang / 2, zc], 0.0175, SCHWARZ))
+        for e in (-1, 1):
+            fy = y + e * (lang / 2 - 0.04)
+            out.append(rohr([cx - 0.20, fy, 0.015], [cx + 0.20, fy, 0.015], 0.015, SCHWARZ))
+            out.append(rohr([cx - 0.12, fy, 0.015], [cx, fy, zc], 0.015, SCHWARZ))
+            out.append(rohr([cx + 0.12, fy, 0.015], [cx, fy, zc], 0.015, SCHWARZ))
+    return out

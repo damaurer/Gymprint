@@ -15,15 +15,17 @@ niedrige Parallettes (Holme 30 cm hoch, 45 cm auseinander).
 ## Position (gehalten)
 
 - **Kontakt:** nur die Hände auf den Holmen neben den Hüften, Neutralgriff.
-- **Arme:** gestreckt, senkrecht; Schultern tief gezogen (Abstand Ohr–Schulter groß), leicht vor den Händen.
-- **Rumpf:** senkrecht bis 5° zurück; Becken zwischen den Händen, Hüftgelenk 5 cm hinter den Handgelenken.
+- **Arme:** gestreckt, senkrecht; Schultern tief gezogen (Abstand Ohr–Schulter groß), genau über den Händen.
+- **Rumpf:** senkrecht bis 5° zurück; Becken zwischen den Händen, Hüftgelenke auf Höhe der Handgelenke
+  (längs), 38 cm über dem Boden.
 - **Beine:** gestreckt, geschlossen, waagerecht nach vorn (Hüfte 90° gebeugt), Knie 0°, Fußspitzen gestreckt; Fersen
   auf Hüfthöhe.
 - **Kopf:** Blick geradeaus.
 
 ## Ablauf (Haltedauer im Clip 6 s)
 
-1. **Hochstützen (0,0–1,0 s):** aus dem Sitz zwischen den Holmen Arme durchdrücken, Gesäß hebt 10 cm, Beine heben sich
+1. **Hochstützen (0,0–1,0 s):** aus dem Sitz zwischen den Holmen Arme durchdrücken, Gesäß hebt 28 cm (gestreckte Arme auf
+   30 cm hohen Holmen), Beine heben sich
    gestreckt bis waagerecht.
 2. **Halten (1,0–6,0 s).**
 
