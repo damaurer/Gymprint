@@ -130,7 +130,7 @@ def atlas_props():
 
 
 mv('ex-atlas-stones', atlas(),
-   ('Breit stehend (Fußmitten 55 cm), Atlas-Stein (Ø 40 cm) zwischen den Füßen, Plattform 120 cm hoch 60 cm vor den '
+   ('Breit stehend (Fußmitten 55 cm), Atlas-Stein (Ø 40 cm) zwischen den Füßen, Plattform 120 cm hoch 85 cm vor den '
     'Fußspitzen.',
     {'A': 'Rücken gerundet über dem Stein, Arme umfassen ihn seitlich, Hände unter dem Äquator.',
      'B': 'Stein an den Rumpf gezogen und über die Knie gerollt (Mitte 55 cm).',
@@ -138,7 +138,7 @@ mv('ex-atlas-stones', atlas(),
      'C': 'Stein auf den Oberschenkeln, Unterarme oben, Handflächen auf der Rückseite der Kugel.',
      'D': 'Aufgerichtet, Stein fest an der Brust (Mitte 120 cm).',
      'E1': 'Rechter Fuß 25 cm vor.', 'E2': 'Linker Fuß zieht nach.', 'E3': 'Zweiter Schritt rechts.',
-     'E4': 'Linker Fuß zieht nach, Füße 10 cm vor der Plattform.',
+     'E4': 'Linker Fuß zieht nach, der Stein berührt die Plattform.',
      'F': 'Hüfte schiebt nach vorn, Stein rollt an der Plattformkante hoch.',
      'G': 'Hüfte vor, Rumpf 20° zurück, Fersen hoch: Stein rollt über die Plattformkante.',
      'H': 'Stein liegt auf der Plattform, Stand aufrecht, Arme gelöst.'},
