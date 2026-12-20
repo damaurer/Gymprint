@@ -482,3 +482,44 @@ mv('ex-deadbug', {'S': deadbug_pose(0, 0), 'R1': deadbug_pose(0.5, 0), 'R2': dea
    soll={'S': {'huefteL': (90, 3), 'knieL': (90, 3), 'huefteR': (90, 3), 'ellbogenR': (0, 3), 'griffR': (None, None, 70)},
          'R2': {'huefteL': (10, 3), 'knieL': (0, 3), 'huefteR': (90, 3), 'knieR': (90, 3), 'griffR': (None, None, 5)},
          'L2': {'huefteR': (10, 3), 'knieR': (0, 3), 'huefteL': (90, 3), 'griffL': (None, None, 5)}})
+
+
+# ---------- #2025 Dragon Flag ----------
+# Rücklings auf der Flachbank (Polster 44 cm), Schultergelenke 9,5 cm über dem Polster wie in der Rückenlage; der
+# gestreckte Körper dreht starr um die Schultergelenke (theta über der Waagerechten), Kopf bleibt auf dem Polster.
+# Hände greifen die Bank seitlich am Kopfende, Ellbogen zeigen nach oben.
+DF_SH_Z = 0.44 + 0.095
+DF_GRIP = (0.15, 0.385, 0.45)            # (x, y hinter den Schultern, z), Griff seitlich am Polsterende
+
+
+def dragon(theta):
+    from lib import tilt
+    p = body((0.0, 0.0, 0.9), 0, head=theta)
+    for side in 'LR':
+        for b in ('thigh', 'shin'):
+            p[b + side] = dir_to(b + side, [0.0, 0.0, -1.0])
+        p['foot' + side] = dir_to('foot' + side, [0.0, -0.30, -1.0])        # Fußspitzen gestreckt
+    p = dict(tilt(p, gx=-90 - theta), dx=0.0, dy=0.0, dz=0.0)
+    sh = joint(p, 'upperarmR')
+    p = dict(p, dy=-sh[1], dz=DF_SH_Z - sh[2])
+    gx, gy, gz = DF_GRIP
+    for side, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, side, [sx * gx, gy, gz], [sx * 0.3, -0.3, 1.0])
+    return p
+
+
+mv('ex-dragonflag', {'P%d' % i: dragon(th) for i, th in enumerate((90, 70, 50, 30, 10))},
+   ('Rücklings auf der Flachbank, Hände greifen die Bank seitlich am Kopfende, Ellbogen 100° nach oben; Körper von den '
+    'Schultern bis zu den Füßen gestreckt senkrecht (Sprunggelenke 136 cm über den Schultern), Fußspitzen gestreckt.',
+    {'P0': 'Oben: Körper senkrecht, nur obere Schulterblätter und Kopf auf der Bank.',
+     'P2': 'Der gerade Körper dreht langsam um die Schultern nach unten.',
+     'P4': 'Unten: 10° über der Waagerechten, Sprunggelenke 24 cm über den Schultern, Becken 9 cm; kurz halten, '
+           'dann gerade zurück nach oben.'},
+    'Körper gerade (Hüfte und Knie 0°), Schultern auf der Bank, Hände.',
+    'Schultern und Kopf auf dem Polster; das Becken legt sich nicht ab.'),
+   [['P0', 'P1', 21], ['P1', 'P2', 21], ['P2', 'P3', 21], ['P3', 'P4', 21], ['P4', 'P4', 12],
+    ['P4', 'P3', 12], ['P3', 'P2', 12], ['P2', 'P1', 12], ['P1', 'P0', 12]],
+   {'cam': [-3.3, -0.55, 0.80], 'target': [0.0, -0.55, 1.0], 'lens': 38},
+   props=G.flachbank(0.0, DF_GRIP[1] + 0.015 - 0.61),
+   soll={'P0': {'huefteR': (0, 3), 'knieR': (0, 3), 'ellbogenR': (100, 4), 'knoechelR': (None, 0, 190)},
+         'P4': {'huefteR': (0, 3), 'knieR': (0, 3), 'knoechelR': (None, 134, 77), 'becken': (None, 50, 62)}})
