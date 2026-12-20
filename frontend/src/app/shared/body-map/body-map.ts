@@ -15,7 +15,7 @@ import { BODY_MAP_GROUPS, type MuscleRole } from '../../core/workout/trained-mus
 export const BODY_MAP_VIEWS = ['front', 'back'] as const;
 export type BodyMapView = (typeof BODY_MAP_VIEWS)[number];
 
-const WIDTH = 280;
+const WIDTH = 500;
 const HEIGHT = 960;
 /** Werte im Rotkanal neben den Muskelgruppen (1 bis 23): Körper ohne Muskelgruppe und Fuge zwischen Flächen. */
 export const BODY_CODE = 30;
@@ -160,9 +160,9 @@ export function paintBodyMap(
     .canvas {
       display: block;
       width: 100%;
-      max-width: 7.5rem;
+      max-width: 12rem;
       height: auto;
-      aspect-ratio: 280 / 960;
+      aspect-ratio: 500 / 960;
     }
 
     .caption {

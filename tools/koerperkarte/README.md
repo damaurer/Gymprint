@@ -6,6 +6,11 @@ Braucht Pillow, NumPy und SciPy (`pip install scipy`).
 
 ```bash
 tools/animation/bin/rig.sh /tmp/anim
-OSC=2.02 CZ=0.93 RIG=/tmp/anim/rig_oa.blend OUTDIR=/tmp/anim/maps python3 tools/animation/render_maps.py
+OSC=2.02 CZ=0.93 RIG=/tmp/anim/rig_oa.blend OUTDIR=/tmp/anim/maps python3 tools/koerperkarte/render.py
 python3 tools/koerperkarte/bauen.py /tmp/anim/maps   # schreibt frontend/public/body-map/
 ```
+
+`render.py` nimmt `tools/animation/render_maps.py` unverändert und tauscht nur die Armhaltung: Die Oberarme sind um
+`ARMS` Grad (Standard −18, negativ = vom Körper weg) abgespreizt, damit Arme und Rumpf in der Karte getrennt stehen.
+Unter den abgespreizten Armen zieht das Modell Latissimus und Rippen auseinander; `bauen.py` glättet deshalb die
+Flanken des Rumpfs, füllt Lücken mit der nächsten Muskelgruppe und beruhigt die Grenzen im Rumpf.

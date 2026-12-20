@@ -17,8 +17,11 @@ Körperkarte von vorn und hinten samt ID-Karte je Muskelgruppe aus demselben Mod
 - **Vorbild (Maurer, 20.12.2026):** flache, stilisierte Figur von vorn und hinten nebeneinander auf dunkler Fläche,
   Muskeln als einzelne graue Flächen, trainierte Muskeln farbig gefüllt. Nur der Stil ist übernommen; Formen und
   Flächen stammen aus unserem Modell.
-- **Bilder:** `render_maps.py` (unverändert, ohne `BLOOM`) rendert vorn und hinten samt ID-Karte; `tools/koerperkarte/bauen.py`
-  schneidet auf 280 × 960 zu, glättet die Flächen (Mehrheit im 5 × 5-Fenster, kleine Inseln weg), ersetzt Helm und
+- **Bilder:** `tools/koerperkarte/render.py` rendert über `render_maps.py` (unverändert, ohne `BLOOM`) vorn und hinten
+  samt ID-Karte, mit seitlich abgespreizten Armen (Oberarme 18°, Maurer: „Die Arme sind viel zu nah am Körper“), damit
+  Arme und Rumpf getrennt stehen. `tools/koerperkarte/bauen.py` schneidet auf 500 × 960 zu, glättet die Flächen
+  (Mehrheit im 5 × 5-Fenster, kleine Inseln weg; im Rumpf geglättete Flanken, Lücken unter den Armen mit der nächsten
+  Muskelgruppe gefüllt, ruhigere Grenzen), ersetzt Helm und
   Kiefer durch einen schlichten Kopf mit Hals und schreibt je Ansicht ein PNG nach `frontend/public/body-map/`:
   Rotkanal = Fläche (Index + 1 in `BODY_MAP_GROUPS`, 30 = Körper ohne Muskelgruppe, 31 = Fuge), Grünkanal = leichte
   Schattierung in 16 Stufen. Zusammen rund 60 KB; der Service Worker legt sie vorab ab, das Ergebnis funktioniert
@@ -39,5 +42,5 @@ Körperkarte von vorn und hinten samt ID-Karte je Muskelgruppe aus demselben Mod
 
 ## Folgen
 
-- Wechselt der Kopf der Figur (`koepfe.DEFAULT`) oder das Rig, die Karte mit `render_maps.py` und `bauen.py` neu erzeugen.
+- Wechselt der Kopf der Figur (`koepfe.DEFAULT`) oder das Rig, die Karte mit `tools/koerperkarte/render.py` und `bauen.py` neu erzeugen.
 - Die Karte ist für die Wiederverwendung im Übungsdetail (Issue #138) vorbereitet; antippbare Muskeln folgen dort.
