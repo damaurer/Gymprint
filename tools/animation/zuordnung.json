@@ -321,7 +321,7 @@
   "motion": "m-squat-bench"
  },
  "ex-barbell-step-back-lunge": {
-  "motion": "m-reverse-lunge-bar"
+  "motion": "a-barbell-step-back-lunge"
  },
  "ex-barbell-step-ups": {
   "motion": "m-step-up-bar"

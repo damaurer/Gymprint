@@ -53,29 +53,29 @@ def lg_bottom_geo(front='L'):
     return hip_y, hip_z, ank_y, ank_z
 
 
-def lg_pose(hip, front='L', back=None, hands=True, exact=False, fy=0.0):
+def lg_pose(hip, front='L', back=None, hands=True, exact=False, fy=0.0, x=LG_X, lean=0.0):
     """Aufrecht, Hüftmitte bei hip = (y, z); vorderes Sprunggelenk am Startplatz (y 0), hinteres bei back = (y, z)
     auf dem Ballen (None = neben dem vorderen, Fuß flach)."""
     sf = 1 if front == 'L' else -1
     rear = 'R' if front == 'L' else 'L'
-    p = body((0.0, hip[0], hip[1]), 0, head=0)
+    p = body((0.0, hip[0], hip[1]), lean, head=lean)
     if exact:
         # Oberschenkel waagerecht nach vorn, Schienbein senkrecht; Pose so verschieben, dass das Sprunggelenk am Platz steht
         h = joint(p, 'thigh' + front)
-        out = sf * LG_X - h[0]
+        out = sf * x - h[0]
         p['thigh' + front] = dir_to('thigh' + front, [out, -math.sqrt(LG_THIGH ** 2 - out * out), 0.0])
         p['shin' + front] = dir_to('shin' + front, [0.0, 0.0, -1.0])
         a = joint(p, 'foot' + front)
-        for k, t in (('dx', sf * LG_X - a[0]), ('dy', fy - a[1]), ('dz', LG_ANK - a[2])):
+        for k, t in (('dx', sf * x - a[0]), ('dy', fy - a[1]), ('dz', LG_ANK - a[2])):
             p[k] += t
     else:
-        p = ankle_to(p, front, [sf * LG_X, fy, LG_ANK], pole=(0.0, -1.0, 0.0))
+        p = ankle_to(p, front, [sf * x, fy, LG_ANK], pole=(0.0, -1.0, 0.0))
     p['foot' + front] = dir_to('foot' + front, FOOT_STAND)
     if back is None:
-        p = ankle_to(p, rear, [-sf * LG_X, fy, LG_ANK], pole=(0.0, -1.0, 0.0))
+        p = ankle_to(p, rear, [-sf * x, fy, LG_ANK], pole=(0.0, -1.0, 0.0))
         p['foot' + rear] = dir_to('foot' + rear, FOOT_STAND)
     else:
-        p = ankle_to(p, rear, [-sf * LG_X, back[0], back[1]], pole=(0.0, -1.0, -0.3))
+        p = ankle_to(p, rear, [-sf * x, back[0], back[1]], pole=(0.0, -1.0, -0.3))
         p['foot' + rear] = dir_to('foot' + rear, _foot_back())
     if hands:
         p = hand_body(p, 'L', *BECKENKAMM)
@@ -83,11 +83,11 @@ def lg_pose(hip, front='L', back=None, hands=True, exact=False, fy=0.0):
     return p
 
 
-def _leg_reach(front, back, hip_y, reach=0.845):
+def _leg_reach(front, back, hip_y, reach=0.845, x=LG_X):
     """Hüfthöhe, bei der das hintere Bein (fast gestreckt) den Ballen erreicht."""
     sf = 1 if front == 'L' else -1
     hx = -sf * 0.072
-    dx, dy = -sf * LG_X - hx, back[0] - hip_y
+    dx, dy = -sf * x - hx, back[0] - hip_y
     return back[1] + math.sqrt(reach ** 2 - dx * dx - dy * dy)
 
 
@@ -151,13 +151,13 @@ def lg_forward(front='L', hands=True):
 BB_UP, BB_BACK, BB_HX = 0.04, 0.05, 0.40
 
 
-def with_back_bar(p, pt='BB'):
+def with_back_bar(p, pt='BB', hx=BB_HX):
     sl, sr = joint(p, 'upperarmL'), joint(p, 'upperarmR')
     c = [(sl[i] + sr[i]) / 2 for i in range(3)]
     bar = [c[0], c[1] + BB_BACK, c[2] + BB_UP]
     p = dict(p, **{pt + 'x': bar[0], pt + 'y': bar[1], pt + 'z': bar[2]})
     for side, sx in (('L', 1), ('R', -1)):
-        p = hand_to(p, side, [bar[0] + sx * BB_HX, bar[1], bar[2]], (sx * 0.3, 0.6, -1.0), hand=[sx * 0.1, 0.8, 0.6])
+        p = hand_to(p, side, [bar[0] + sx * hx, bar[1], bar[2]], (sx * 0.3, 0.6, -1.0), hand=[sx * 0.1, 0.8, 0.6])
     return p
 
 
@@ -260,3 +260,84 @@ mv('ex-barbell-side-split-squat', {'A': ss_pose(SS_START, 0), 'B': ss_pose(SS_LO
    props=G.langhantel('BB', scheibe=SCHEIBE_10),
    soll={'A': {'knieR': (5, 1), 'knieL': (5, 1), 'rumpf': (0, 2)},
          'B': {'knieR': (95, 1), 'knieL': (10, 1), 'huefteR': (80, 1), 'rumpf': (20, 1), 'becken': (-20, None, 59)}})
+
+
+# ---------- Ausfallschritt mit vorgeneigtem Unterschenkel (#2057 und folgende) ----------
+def _circle_meet(c1, r1, c2, r2, up=True):
+    """Schnittpunkt zweier Kreise in der Ebene (y, z); up wählt den oberen."""
+    dy, dz = c2[0] - c1[0], c2[1] - c1[1]
+    d = math.hypot(dy, dz)
+    a = (r1 * r1 - r2 * r2 + d * d) / (2 * d)
+    h = math.sqrt(max(0.0, r1 * r1 - a * a))
+    my, mz = c1[0] + a * dy / d, c1[1] + a * dz / d
+    o = [(my + h * dz / d, mz - h * dy / d), (my - h * dz / d, mz + h * dy / d)]
+    return max(o, key=lambda q: q[1]) if up else min(o, key=lambda q: q[1])
+
+
+def lunge_low(front, shin=10.0, knee=90.0, lean=20.0, gap=0.08, ball=0.85, x=0.075, fy=0.0):
+    """Unten: vorderes Sprunggelenk bei y = fy; Schienbein shin Grad vor, Knie knee Grad; Rumpf lean vor; hinteres Knie
+    gap über dem Boden (Gelenk 6 cm + gap), hinterer Ballen (Zehengelenk 4,6 cm) ball hinter dem vorderen
+    Sprunggelenk. Gibt Pose und hintere Sprunggelenkslage (y, z) zurück."""
+    sf = 1 if front == 'L' else -1
+    rear = 'R' if front == 'L' else 'L'
+    rs, rt = math.radians(shin), math.radians(knee - shin)       # Oberschenkel gegen die Waagerechte (hinten hoch)
+    hip_z = LG_ANK + LG_SHIN * math.cos(rs) + LG_THIGH * math.sin(math.radians(90 - knee + shin))
+    p = body((0.0, 0.3, hip_z), lean, head=lean)
+    h = joint(p, 'thigh' + front)
+    out = sf * x - h[0]
+    tf = math.radians(90 - knee + shin)                            # Oberschenkel: vom Knie zur Hüfte so steil
+    p['thigh' + front] = dir_to('thigh' + front, [out, -LG_THIGH * math.cos(tf), -LG_THIGH * math.sin(tf)])
+    p['shin' + front] = dir_to('shin' + front, [0.0, math.sin(rs), -math.cos(rs)])
+    p['foot' + front] = dir_to('foot' + front, FOOT_STAND)
+    a = joint(p, 'foot' + front)
+    for k, t in (('dx', 0.0), ('dy', fy - a[1]), ('dz', LG_ANK - a[2])):
+        p[k] += t
+    hr = joint(p, 'thigh' + rear)
+    kz = 0.06 + gap
+    ky = hr[1] + math.sqrt(LG_THIGH ** 2 - (hr[2] - kz) ** 2 - (hr[0] + sf * x) ** 2)
+    toe = (fy + ball, LG_BALL)
+    ank = _circle_meet((ky, kz), LG_SHIN, toe, 0.173)
+    p = ankle_to(p, rear, [-sf * x, ank[0], ank[1]], pole=(0.0, -1.0, -0.3))
+    p['foot' + rear] = dir_to('foot' + rear, [0.0, toe[0] - ank[0], toe[1] - ank[1]])
+    return p, ank
+
+
+def lunge_back(front, lean=20.0, x=0.075, lift=0.03, stand_fwd=0.0, **kw):
+    """Ausfallschritt rückwärts mit lunge_low: Stand, Fuß in der Luft (lift hoch, flach), Ballen aufgesetzt, unten."""
+    low, ank = lunge_low(front, lean=lean, x=x, **kw)
+    rear = 'R' if front == 'L' else 'L'
+    c = [(joint(low, 'thighL')[i] + joint(low, 'thighR')[i]) / 2 for i in range(3)]
+    stand = lg_pose((-stand_fwd, LG_STAND), front, hands=False, x=x)
+    step = lg_pose((c[1], _leg_reach(front, ank, c[1], x=x)), front, ank, hands=False, x=x, lean=lean)
+    step['foot' + rear] = low['foot' + rear]
+    hz = 0.5 * (LG_STAND + _leg_reach(front, ank, c[1], x=x))
+    air = lg_pose((0.5 * c[1], hz), front, (0.5 * ank[0], LG_ANK + lift), hands=False, x=x, lean=0.5 * lean)
+    air['foot' + rear] = dir_to('foot' + rear, FOOT_STAND)
+    return stand, air, step, low
+
+
+# ---------- #2057 Ausfallschritt rückwärts mit Langhantel ----------
+# Unten: vorderes Schienbein 10° vor, Knie 90°, Rumpf 20° vor, hinteres Knie 8 cm über dem Boden, hinterer Ballen
+# 85 cm hinter dem vorderen Sprunggelenk; Fersen 15 cm auseinander; Hände je 10 cm außerhalb der Schultern.
+# Damit die Stange im Stand über dem Fuß (Sprunggelenk) steht, steht die Hüfte 5 cm vor den Sprunggelenken (Beine 3° vor).
+SB_FWD = 0.06
+_SB_R = [with_back_bar(p, hx=0.275) for p in lunge_back('L', stand_fwd=SB_FWD)]      # rechter Fuß hinten
+_SB_L = [with_back_bar(p, hx=0.275) for p in lunge_back('R', stand_fwd=SB_FWD)]
+mv('ex-barbell-step-back-lunge',
+   {'A': _SB_R[0], 'VR': _SB_R[1], 'TR': _SB_R[2], 'BR': _SB_R[3], 'VL': _SB_L[1], 'TL': _SB_L[2], 'BL': _SB_L[3]},
+   ('Langhantel 40 kg auf dem oberen Trapez (149 cm, senkrecht über den Sprunggelenken; Hüfte 5 cm davor), Obergriff 55 cm breit; '
+    'Fersen 15 cm auseinander, Knie gestreckt, Rumpf aufrecht.',
+    {'VR': 'Rechter Fuß 3 cm über dem Boden auf dem Weg nach hinten.',
+     'TR': 'Rechter Ballen 85 cm hinter dem linken Sprunggelenk aufgesetzt, Ferse hoch.',
+     'BR': 'Unten: linkes Schienbein 10° vor, Knie 90°; Rumpf 20° vor; Hüftgelenke 56 cm, 38 cm hinter dem linken '
+           'Sprunggelenk; rechter Oberschenkel fast senkrecht (Knie 16 cm hinter der Hüfte, 8 cm über dem Boden); '
+           'Stange 106 cm, 26 cm hinter dem linken Sprunggelenk.',
+     'BL': 'Gespiegelt: linker Fuß hinten.'},
+    'Vorderer Fuß ganz am Boden, Stange waagerecht, Kopf in Verlängerung des Rumpfs.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   fw_seq(('A', 'VR', 'TR', 'BR'), 0.6, 1.0, 1.4) + fw_seq(('A', 'VL', 'TL', 'BL'), 0.6, 1.0, 1.4),
+   {'cam': [-5.0, -1.6, 1.20], 'target': [0.0, 0.35, 0.80], 'lens': 58},
+   props=G.langhantel('BB', scheibe=SCHEIBE_10),
+   soll={'BR': {'knieL': (90, 1), 'rumpf': (20, 1), 'becken': (None, -37.5, 56)},
+         'BL': {'knieR': (90, 1), 'rumpf': (20, 1), 'becken': (None, -37.5, 56)},
+         'A': {'knieL': (0, 3), 'knieR': (0, 3), 'rumpf': (0, 2)}})
