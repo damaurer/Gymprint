@@ -19,7 +19,7 @@ Sitz am Bankende, Füße schulterbreit flach, Knie 90°; Stange auf dem oberen T
 ## Ablauf (eine Wiederholung beidseitig 4,0 s)
 
 1. **Rechts (0,0–1,0 s):** Brustkorb dreht 45° nach rechts; die Stange schwenkt waagerecht mit, rechtes Stangenende
-   wandert 70 cm nach hinten.
+      wandert 76 cm nach hinten.
 2. **Halten (1,0–1,3 s); Mitte (1,3–2,0 s).**
 3. **Links (2,0–4,0 s).**
 

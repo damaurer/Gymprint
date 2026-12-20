@@ -1860,3 +1860,32 @@ mv('ex-scorpion-kick', _SK,
    {'cam': [-1.9, -2.4, 1.10], 'target': [0.0, -0.45, 0.35], 'lens': 32}, ground='floor',
    props=[__import__('geraete').matte((0.05, -0.60), laengs='y')],
    soll={'P': {'ellbogenR': (2, 3)}, 'K': {'huefteR': (110, 4)}, 'S': {'knieR': (2, 4), 'ellbogenR': (2, 4)}})
+
+
+# ---------- #2133 Sitzende Drehung mit Langhantel ----------
+# Sitz am Ende einer Flachbank (44 cm, ablauf_chest_fly.seated_upright: Oberschenkel waagerecht, Knie 90°), Füße
+# schulterbreit; Stange ohne Scheiben auf dem oberen Trapez (back_bar_tilted), Hände breit; der Oberkörper dreht um die
+# Senkrechte, das Becken bleibt.
+def seated_bar_twist(deg):
+    from ablauf_chest_fly import seated_upright
+    from ablauf_lib import turn_about
+    p = seated_upright(0.44, 0.17)
+    if deg:
+        p = turn_about(p, UPPER, [0.0, 0.0, 1.0], deg)
+    return back_bar_tilted(p, hx=0.45, plate=None)
+
+
+_SB = {'M': seated_bar_twist(0.0), 'R': seated_bar_twist(-45.0), 'L': seated_bar_twist(45.0)}
+mv('ex-seated-barbell-twist', _SB,
+   ('Sitz am Ende einer Flachbank (44 cm), Füße schulterbreit flach, Knie 90°; Langhantel 20 kg ohne Scheiben auf dem '
+    'oberen Trapez (108 cm über dem Boden), Obergriff mit Handmitten 90 cm auseinander, Ellbogen unter der Stange.',
+    {'R': 'Brustkorb dreht 45° nach rechts, die Stange schwenkt waagerecht mit; das rechte Stangenende wandert 76 cm '
+          'nach hinten.', 'L': 'Gespiegelt nach links.'},
+    'Becken auf der Bank, Füße.',
+    'Stangenenden auf einem waagerechten Bogen 108 cm hoch, ±45°.'),
+   [['M', 'R', s(1.0)], ['R', 'R', s(0.3)], ['R', 'M', s(0.7)],
+    ['M', 'L', s(1.0)], ['L', 'L', s(0.3)], ['L', 'M', s(0.7)]],
+   {'cam': [0.9, -2.3, 2.30], 'target': [0.0, 0.05, 0.80], 'lens': 32},
+   props=bar_props(None) + __import__('geraete').flachbank(0.0, 0.47),
+   soll={'M': {'knieR': (90, 3), 'ellbogenR': (117, 4)},
+         'R': {'knieR': (90, 3)}})

@@ -3337,7 +3337,7 @@
   "motion": "m-press-neck-seat"
  },
  "ex-seated-barbell-twist": {
-  "motion": "m-seated-bb-twist"
+  "motion": "a-seated-barbell-twist"
  },
  "ex-seated-bench-press": {
   "motion": "m-machine-press"
