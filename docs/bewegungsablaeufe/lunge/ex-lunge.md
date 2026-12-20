@@ -14,15 +14,17 @@ J-Haken 137 cm. Ausführung 1,5 m vor dem Rack.
 
 ## Ausgangsposition
 
-- Stange auf dem oberen Trapez unter dem 7. Halswirbel (145 cm hoch), Hände im Obergriff je 8 cm außerhalb der
+- Stange auf dem oberen Trapez unter dem 7. Halswirbel (149 cm hoch), Hände im Obergriff je 8 cm außerhalb der
   Schultern, Ellbogen zeigen nach unten hinten, Brust hoch.
-- Stand hüftbreit, Hüftgelenke 90 cm.
+- Stand hüftbreit, Hüftgelenke 94 cm. J-Haken des Racks 1,5 m hinter den Sprunggelenken.
 
 ## Ablauf (eine Wiederholung 3,0 s; alle Wiederholungen rechts)
 
-1. **Schritt rechts vor (0,0–0,6 s):** rechter Fuß 90 cm vor, Ferse zuerst, Spur 18 cm.
-2. **Absenken (0,6–1,6 s):** Becken 90 → 50 cm; Stange sinkt senkrecht 40 cm (auf 105 cm) über der Mitte zwischen den
-   Füßen; vorderes Knie 90°, hinteres 5 cm über dem Boden; Rumpf 5° vor.
+1. **Schritt rechts vor (0,0–0,6 s):** rechter Fuß 108 cm vor (Sprunggelenk zu Sprunggelenk; mit
+   senkrechtem vorderem Schienbein, Knie 90° und hinterem Knie 5 cm über dem Boden geht es nicht kürzer), Ferse zuerst,
+   Spur 18 cm.
+2. **Absenken (0,6–1,6 s):** Becken (Hüftgelenke) 94 → 49 cm; Stange sinkt 46 cm (auf 103 cm), unten 9 cm vor der
+   Mitte zwischen den Füßen; vorderes Knie 90°, Schienbein senkrecht, hinteres 5 cm über dem Boden; Rumpf 5° vor.
 3. **Zurück (1,6–3,0 s):** Druck über die vordere Ferse, Becken steigt und wandert zurück, rechter Fuß zurück neben den
    linken.
 
@@ -30,8 +32,8 @@ J-Haken 137 cm. Ausführung 1,5 m vor dem Rack.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm, über der Fußmitte | 105 cm, 40 cm weiter vorn | vor und senkrecht |
-| Hinteres Knie | 45 cm | 5 cm | Bogen |
+| Stange | 149 cm, über den Sprunggelenken | 103 cm, 68 cm weiter vorn | schräg vor und abwärts |
+| Hinteres Knie | 49 cm (Gelenk) | 5 cm über dem Boden | Bogen |
 
 ## Bleibt ruhig
 

@@ -2419,7 +2419,7 @@
   "motion": "a-lsit"
  },
  "ex-lunge": {
-  "motion": "m-lunge-bar"
+  "motion": "a-lunge"
  },
  "ex-lunge-pass-through": {
   "motion": "a-lunge-pass-through"

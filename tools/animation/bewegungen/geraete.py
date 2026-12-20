@@ -544,3 +544,29 @@ def stepper(cx, y0, hoehe=0.15, breit=0.60, tief=0.40):
     for yy in (y0 - 0.06, y1 + 0.06):
         out.append(quader(cx - breit / 2 + 0.02, cx + breit / 2 - 0.02, yy - 0.05, yy + 0.05, 0.0, hoehe - 0.03, '#5A5F6B'))
     return out
+
+
+# ---------- Power Rack (rack.md, #1906) ----------
+def rack(cx, y0, haken=1.37, ablage=0.85):
+    """Power Rack, schwarz: vier Pfosten 7,5 × 7,5 cm, 230 cm hoch, innen 120 cm breit und 110 cm tief; y0 ist die
+    vordere Pfostenreihe (mit den J-Haken, intern, zur Figur hin), das Rack reicht nach +y. J-Haken haken hoch (10 cm
+    nach innen), Sicherheitsablagen ablage hoch über die ganze Tiefe, Klimmzugstange vorn oben in 225 cm."""
+    t, w, d = 0.075, 0.60, 1.10
+    xs = [cx - w - t / 2, cx + w + t / 2]
+    ys = [y0, y0 + d + t]
+    out = []
+    for x in xs:
+        for y in ys:
+            out.append(quader(x - t / 2, x + t / 2, y - t / 2, y + t / 2, 0.0, 2.30, SCHWARZ))
+            out.append(quader(x - 0.05, x + 0.05, y - 0.05, y + 0.05, 0.0, 0.012, SCHWARZ))      # Fußplatte
+        out.append(rohr([x, ys[0], 2.28], [x, ys[1], 2.28], 0.03))                                # oben längs
+        out.append(rohr([x - (t / 2 + 0.02 if x > cx else -(t / 2 + 0.02)), ys[0] - 0.02, ablage],
+                        [x - (t / 2 + 0.02 if x > cx else -(t / 2 + 0.02)), ys[1] + 0.02, ablage], 0.02))  # Ablage
+        sx = -1 if x > cx else 1                                                                  # nach innen
+        hx0, hx1 = x + sx * t / 2, x + sx * (t / 2 + 0.10)
+        out.append(quader(min(hx0, hx1), max(hx0, hx1), y0 - 0.035, y0 + 0.035, haken - 0.03, haken, SCHWARZ))
+        out.append(quader(min(hx0, hx1) if sx > 0 else hx1, (hx1 if sx > 0 else hx1 + 0.015), y0 - 0.035, y0 + 0.035,
+                          haken, haken + 0.05, SCHWARZ))                                          # Haken vorn hoch
+    out.append(rohr([xs[0], ys[0], 2.25], [xs[1], ys[0], 2.25], 0.016, METALL, 0.6))              # Klimmzugstange
+    out.append(rohr([xs[0], ys[1], 2.28], [xs[1], ys[1], 2.28], 0.03))                            # oben hinten quer
+    return out

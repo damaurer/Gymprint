@@ -1297,3 +1297,27 @@ mv('ex-lunge-pass-through', _PT,
    soll={'AR': {'knieR': (2, 2), 'rumpf': (0, 2)},
          'BL': {'knieL': (90, 1), 'rumpf': (15, 1), 'becken': (None, None, 52), 'ellbogenR': (20, 3)},
          'BR': {'knieR': (90, 1), 'rumpf': (15, 1), 'becken': (None, None, 52), 'ellbogenL': (20, 3)}})
+
+
+# ---------- #2075 Ausfallschritt mit Langhantel ----------
+# Vorderes Schienbein senkrecht, Knie 90° und hinteres Knie 5 cm über dem Boden verlangen einen Schritt von 108 cm
+# (hinterer Ballen 100 cm hinter dem vorderen Sprunggelenk, Fuß 64° steil); mit 90 cm erreicht das hintere Schienbein
+# den Ballen nicht. Vorderes Knie 90°, Rumpf 5° vor, hinteres Knie 5 cm über dem Boden; Stange auf dem oberen Trapez
+# (149 cm), Obergriff je 8 cm außerhalb der Schultern. Das Rack steht mit den J-Haken (137 cm) 1,5 m hinter der Figur.
+_LU = [with_back_bar(p, hx=0.245) for p in fw_lunge('R', hands=False, shin=0.0, knee=90.0, lean=5.0, gap=0.05,
+                                                   ball=1.0)[0]]
+_LU_ANK = fw_lunge('R', hands=False, shin=0.0, knee=90.0, lean=5.0, gap=0.05, ball=1.0)[1]
+mv('ex-lunge', {'A': _LU[0], 'V': _LU[1], 'T': _LU[2], 'B': _LU[3]},
+   ('Langhantel 40 kg auf dem oberen Trapez (149 cm), Obergriff je 8 cm außerhalb der Schultern; Stand hüftbreit, '
+    'Hüftgelenke 94 cm; Rack mit den J-Haken 1,5 m hinter der Figur.',
+    {'V': 'Rechter Fuß in der Luft auf dem Weg nach vorn.',
+     'T': 'Rechter Fuß 108 cm vor dem linken aufgesetzt, Spur 18 cm.',
+     'B': 'Unten: rechtes Knie 90° senkrecht über dem Sprunggelenk, Becken 49 cm, Rumpf 5° vor, linkes Knie 5 cm über '
+          'dem Boden; Stange 103 cm, 9 cm vor der Mitte zwischen den Füßen.'},
+    'Stange waagerecht auf dem Rücken, Hände, Rumpf.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   fw_seq(('A', 'V', 'T', 'B'), 0.6, 1.0, 1.4) * 2,
+   {'cam': [-4.6, -2.6, 1.15], 'target': [0.0, 0.95, 0.90], 'lens': 34},
+   props=G.langhantel('BB', scheibe=SCHEIBE_10) + G.rack(0.0, _LU_ANK[0] + 1.5),
+   soll={'B': {'knieR': (90, 1), 'rumpf': (5, 1), 'becken': (None, None, 49), 'griffR': (None, None, 105)},
+         'A': {'knieL': (2, 2), 'knieR': (2, 2), 'griffR': (None, None, 149)}})
