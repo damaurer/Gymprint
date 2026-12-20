@@ -4342,7 +4342,7 @@
   "motion": "m-curl-suspension"
  },
  "ex-trx-obliques": {
-  "motion": "m-trx-oblique"
+  "motion": "a-trx-obliques"
  },
  "ex-trx-roll-out": {
   "motion": "m-trx-fly-out"

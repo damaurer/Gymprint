@@ -2248,3 +2248,97 @@ mv('ex-trunk-rotation-with-cable', {k: v[0] for k, v in _TR.items()},
    props=wc_props(_TR['A'][1], TR_ROLLE, last=2) + __import__('geraete').flachbank(0.0, 0.03, laengs='x'),
    soll={'A': {'knieR': (90, 3), 'ellbogenR': (2, 4), 'griffR': (None, None, 100)},
          'B': {'ellbogenL': (9, 3), 'griffL': (None, None, 100)}})
+
+
+# ---------- #2142 Schräge Bauchmuskeln am Schlingentrainer ----------
+# Hoher Stütz wie #2026 (anti_extension.pike + hands_flat), Fußrücken in den Schlaufen: Sprunggelenke TX_ANK hoch, Füße
+# nach unten hinten gestreckt; Beinwinkel so, dass die Arme gestreckt sind (TX_ALPHA). Anziehen: Brust und Arme bleiben,
+# Becken und Beine drehen um die Lende (Beugen um die Querachse, Drehen um die Rumpfachse TX_TURN), Sprunggelenke
+# pendeln TX_SWING vor und steigen auf dem Bogen um den Anker; die Knie beugen sich, bis der Abstand Hüfte–Sprunggelenk
+# zu 100° Kniebeugung passt.
+TX_ANK = 0.41                                  # Schlaufe 35 cm, Sprunggelenk 6 cm über dem Fußrücken
+TX_FOOT = [0.0, 0.45, -0.89]
+TX_TURN = 38.0                                 # gemessen Becken 35°
+TX_SWING = 0.40
+TX_STRAP = 1.95                                # Anker 230 cm über der Schlaufe
+
+
+def tx_plank(alpha):
+    import ablauf_anti_extension as AE
+    return AE.hands_flat(AE.pike(alpha, 0, head=90 - alpha + 12, ank=TX_ANK, foot=TX_FOOT))
+
+
+def tx_alpha():
+    from lib import _blen
+    L = _blen('upperarmR') + _blen('forearmR') - 2e-4
+    return _bisect(lambda m: math.dist(joint(tx_plank(m), 'upperarmR'), joint(tx_plank(m), 'handR')) - L, 0.0, 30.0)
+
+
+TX_ALPHA = 8.8126                              # tx_alpha(): Schultern 59 cm
+
+
+def tx_tuck(sign, phi, fx=0.10):
+    """sign −1 = zum rechten Ellbogen; phi = Beugung von Becken und Beinen um die Querachse durch die Lende."""
+    from ablauf_lib import turn_about
+    p = tx_plank(TX_ALPHA)
+    legs = ['root'] + [b + sd for sd in 'LR' for b in ('thigh', 'shin', 'foot')]
+    p = turn_about(p, legs, [1.0, 0.0, 0.0], phi)
+    c, sm = _hip_mid(p), _sh_mid(p)
+    p = turn_about(p, legs, [sm[i] - c[i] for i in range(3)], -sign * TX_TURN)
+    rise = TX_STRAP - math.sqrt(TX_STRAP ** 2 - TX_SWING ** 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        A0 = joint(tx_plank(TX_ALPHA), 'foot' + sd)
+        p = ankle_to(p, sd, [sign * fx + sx * 0.05, A0[1] - TX_SWING, A0[2] + rise], pole=[sign * 0.6, -1.0, -1.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, 0.2, -1.0])
+    return p
+
+
+TX_PHI = 53.24                                 # Knie im Mittel 100°
+
+
+def tx_cradles(p):
+    """Pose-Punkte der Fußschlaufen: C<s> (Mitte vor dem Fußrücken), C<s>a/b (Enden quer)."""
+    from lib import fk
+    q = dict(p)
+    F = fk(p, ROOT0)
+    for sd in 'LR':
+        a, t = F['foot' + sd]
+        d = _unit([t[i] - a[i] for i in range(3)])
+        c = [a[i] + 0.06 * d[i] for i in range(3)]
+        c[1] -= 0.035
+        q.update({'C%s%s' % (sd, ax): c[i] for i, ax in enumerate('xyz')})
+        for k, dx in (('a', 0.05), ('b', -0.05)):
+            q.update({'C%s%s%s' % (sd, k, ax): c[i] + (dx if i == 0 else 0.0) for i, ax in enumerate('xyz')})
+    return q
+
+
+_TX = {'A': tx_cradles(tx_plank(TX_ALPHA)), 'R': tx_cradles(tx_tuck(-1, TX_PHI)), 'L': tx_cradles(tx_tuck(1, TX_PHI))}
+TX_ANCHOR = [0.0, _TX['A']['CRy'], TX_STRAP + _TX['A']['CRz']]
+
+
+def tx_props():
+    import geraete as G
+    ax, ay, az = TX_ANCHOR
+    out = [G.rohr([ax - 0.6, ay, az + 0.03], [ax + 0.6, ay, az + 0.03], 0.016, G.METALL, 0.8),
+           G.rohr([ax, ay, az + 0.03], [ax, ay, az - 0.05], 0.012, G.SCHWARZ)]
+    for sd in 'LR':
+        out += [G.rohr([ax, ay, az - 0.05], 'p:C%sa' % sd, 0.008, G.SCHWARZ),
+                G.rohr([ax, ay, az - 0.05], 'p:C%sb' % sd, 0.008, G.SCHWARZ),
+                G.rohr('p:C%sa' % sd, 'p:C%sb' % sd, 0.022, '#1C1F26')]
+    return out
+
+
+mv('ex-trx-obliques', _TX,
+   ('Hoher Stütz, Hände flach unter den Schultern, Arme gestreckt; Fußrücken in den Fußschlaufen des '
+    'Schlingentrainers (Schlaufen 35 cm über dem Boden, Anker 230 cm direkt darüber); Körper gerade, fast waagerecht '
+    '(Sprunggelenke 41 cm, Schultern 59 cm).',
+    {'R': 'Hüften beugen auf 80°, Knie auf 100°, das Becken dreht 35° nach rechts; die Knie ziehen schräg Richtung '
+          'rechter Ellbogen (rechtes Knie 11 cm außen, 52 cm hinter dem Ellbogen); die Füße pendeln in den Schlaufen '
+          '40 cm vor und 4 cm höher.', 'L': 'Gespiegelt nach links.'},
+    'Hände, Schultern, Arme gestreckt.',
+    'Hände flach am Boden; Füße pendeln um den Anker.'),
+   [['A', 'R', s(0.8)], ['R', 'A', s(0.7)], ['A', 'L', s(0.8)], ['L', 'A', s(0.7)]] * 2,
+   {'cam': [-2.9, -1.6, 1.00], 'target': [0.0, -0.55, 0.45], 'lens': 32},
+   props=tx_props(),
+   soll={'A': {'ellbogenR': (3, 4), 'schulterR': (None, None, 59)},
+         'R': {'knieR': (105, 4), 'knieL': (95, 4), 'becken_quer': (-36, 3), 'ellbogenR': (3, 4)}})
