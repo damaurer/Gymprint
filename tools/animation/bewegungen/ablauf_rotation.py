@@ -1434,3 +1434,37 @@ mv('ex-oblique-crunches', _OB,
           *__import__('geraete').flachbank(0.0, -0.45, laengs='x')],
    soll={'A': {'becken': (None, None, 10), 'knieR': (62, 3)},
          'B': {'becken': (None, None, 10), 'knieR': (62, 3)}})
+
+
+# ---------- #2125 Einarmige Seitbeugen am oberen Kabel ----------
+# Stand hüftbreit (Füße ±10 cm), Turm rechts (Rolle 200 cm); rechte Hand im Untergriff neben der rechten Schulter,
+# Ellbogen an der Seite, Arm fest im Rahmen der Brust; linke Hand am Beckenkamm. Seitbeuge nur der Wirbelsäule.
+HC_ROLLE = (-0.40, 0.0, 2.00)
+
+
+def high_cable_bend(side):
+    from ablauf_lib import BECKENKAMM, hand_body
+    p = stand_trunk(side, x=0.10)
+    p = hand_body(p, 'R', (0.11, -0.03, 0.21), (-0.1, -1.0, 0.3), hand=(0.2, 1.0, -0.2))
+    return hand_body(p, 'L', *BECKENKAMM)
+
+
+def hc_props(start):
+    import geraete as G
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm(HC_ROLLE, 'rechts', 'handR', last=3), round(math.dist(HC_ROLLE, _grip(start, 'R')), 4)) + [
+        {'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+_HC = {'A': high_cable_bend(0.0), 'R': high_cable_bend(-20.0), 'L': high_cable_bend(10.0)}
+mv('ex-one-arm-high-pulley-cable-side-bends', _HC,
+   ('Stand hüftbreit 40 cm links vom Kabelturm (Rolle oben 200 cm, Einhandgriff, 15 kg); rechte Hand im Untergriff neben '
+    'der rechten Schulter (Griff 141 cm), Ellbogen an der Seite; linke Hand an der linken Hüfte.',
+    {'R': 'Rumpf beugt sich 20° nach rechts, der Arm bleibt fest am Körper: der Griff sinkt 9 cm.',
+     'L': 'Zurück bis 10° nach links (Dehnung), Griff 144 cm.'},
+    'Arm am Körper, Becken.',
+    'Zug mit dem Arm.'),
+   [['A', 'R', s(1.0)], ['R', 'L', s(2.0)], ['L', 'R', s(1.0)], ['R', 'A', s(1.5)]],
+   {'cam': [0.0, -3.4, 1.30], 'target': [-0.10, 0.0, 1.10], 'lens': 32},
+   props=hc_props(_HC['A']),
+   soll={'A': {'griffR': (None, None, 141)}, 'R': {'schultern_quer': (-20, 2), 'becken_quer': (0, 1)}})

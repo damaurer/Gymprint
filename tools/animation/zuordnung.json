@@ -2675,7 +2675,7 @@
   "motion": "m-row-db-hand-bench"
  },
  "ex-one-arm-high-pulley-cable-side-bends": {
-  "motion": "m-high-pulley-side-bend"
+  "motion": "a-one-arm-high-pulley-cable-side-bends"
  },
  "ex-one-arm-incline-lateral-raise": {
   "motion": "m-lateral-incline-side"

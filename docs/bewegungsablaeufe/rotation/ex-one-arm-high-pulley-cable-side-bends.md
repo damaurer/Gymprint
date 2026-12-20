@@ -20,14 +20,15 @@ Seite; linke Hand an der linken Hüfte.
 
 ## Ablauf (eine Wiederholung 3,0 s, nach dem Satz wechseln)
 
-1. **Seitbeuge (0,0–1,0 s):** Rumpf beugt sich 20° nach rechts; Arm bleibt fest; Griff sinkt 25 cm.
-2. **Zurück (1,0–3,0 s):** bis 10° nach links (Dehnung).
+1. **Seitbeuge (0,0–1,0 s):** Rumpf beugt sich 20° nach rechts; Arm bleibt fest; Griff sinkt 9 cm (von 141
+   auf 132 cm; der Griff neben der Schulter liegt nur 40 cm über dem Drehpunkt der Seitbeuge).
+2. **Zurück (1,0–3,0 s):** bis 10° nach links (Dehnung), Griff 144 cm.
 
 ## Wege
 
 | Punkt | Umkehrpunkte | Bahn |
 |---|---|---|
-| Griff | 145 cm / 120 cm | Bogen um die Taille |
+| Griff | 144 cm (10° links) / 132 cm (20° rechts) | Bogen um die Taille |
 
 ## Bleibt ruhig
 
