@@ -1,25 +1,27 @@
-import { paintBodyMap } from './body-map';
+import { BODY_CODE, GAP_CODE, paintBodyMap } from './body-map';
+
+const COLORS = {
+  base: [40, 40, 40],
+  muscle: [80, 80, 80],
+  line: [10, 10, 10],
+  primary: [0, 200, 250],
+  secondary: [0, 100, 125],
+} as const;
 
 describe('paintBodyMap', () => {
-  it('färbt nur Flächen mit Rolle ein, Hauptmuskel kräftiger als mitbeteiligt', () => {
-    // drei Bildpunkte: Fläche 1 (Hauptmuskel), Fläche 2 (mitbeteiligt), Fläche 3 (ohne Rolle)
-    const shade = new Uint8ClampedArray([
-      100, 100, 100, 255, 100, 100, 100, 255, 100, 100, 100, 255,
-    ]);
-    const ids = new Uint8ClampedArray([1, 1, 1, 255, 2, 2, 2, 255, 3, 3, 3, 255]);
-    const out = new Uint8ClampedArray(12);
-    paintBodyMap(
-      shade,
-      ids,
-      [undefined, 'primary', 'secondary', undefined],
-      { primary: [0, 200, 255], secondary: [0, 200, 255] },
-      out,
-    );
-    expect([...out.slice(8, 12)]).toEqual([100, 100, 100, 255]);
-    // Rot nimmt ab, Blau zu; der Hauptmuskel stärker
-    expect(out[0]).toBeLessThan(out[4]);
-    expect(out[2]).toBeGreaterThan(out[6]);
-    expect(out[6]).toBeGreaterThan(100);
-    expect(out[3]).toBe(255);
+  it('lässt den Hintergrund durchsichtig, malt Körper und Fugen flach und färbt Muskeln nach ihrer Rolle', () => {
+    // Bildpunkte: Hintergrund, Körper, Fuge, Fläche 1 (Hauptmuskel), Fläche 2 (mitbeteiligt), Fläche 3 (neutral)
+    const codes = [0, BODY_CODE, GAP_CODE, 1, 2, 3];
+    const source = new Uint8ClampedArray(codes.flatMap((code) => [code, 128, 0, 255]));
+    const out = new Uint8ClampedArray(source.length);
+    paintBodyMap(source, [undefined, 'primary', 'secondary', undefined], COLORS, out);
+    const pixel = (index: number) => [...out.slice(index * 4, index * 4 + 4)];
+    expect(pixel(0)[3]).toBe(0);
+    expect(pixel(1)).toEqual([40, 40, 40, 255]);
+    expect(pixel(2)).toEqual([10, 10, 10, 255]);
+    // Hauptmuskel heller als mitbeteiligt, beide farbig; ohne Rolle grau
+    expect(pixel(3)[2]).toBeGreaterThan(pixel(4)[2]);
+    expect(pixel(3)[0]).toBe(0);
+    expect(pixel(5)[0]).toBe(pixel(5)[2]);
   });
 });

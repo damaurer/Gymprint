@@ -14,17 +14,22 @@ Körperkarte von vorn und hinten samt ID-Karte je Muskelgruppe aus demselben Mod
 
 ## Entscheidung
 
-- **Bilder:** `render_maps.py` (unverändert, Kopf aus `koepfe.DEFAULT`) rendert vorn und hinten; `tools/koerperkarte/bauen.py`
-  schneidet sie auf 280 × 960 zu und schreibt nach `frontend/public/body-map/` je Ansicht ein schattiertes Bild
-  (`<ansicht>.webp`) und eine ID-Karte (`<ansicht>-ids.png`, Grauwert = Index + 1 in `BODY_MAP_GROUPS`, 0 = keine
-  Fläche). Zusammen rund 60 KB; der Service Worker legt sie vorab ab, das Ergebnis funktioniert auch offline.
+- **Vorbild (Maurer, 20.12.2026):** flache, stilisierte Figur von vorn und hinten nebeneinander auf dunkler Fläche,
+  Muskeln als einzelne graue Flächen, trainierte Muskeln farbig gefüllt. Nur der Stil ist übernommen; Formen und
+  Flächen stammen aus unserem Modell.
+- **Bilder:** `render_maps.py` (unverändert, ohne `BLOOM`) rendert vorn und hinten samt ID-Karte; `tools/koerperkarte/bauen.py`
+  schneidet auf 280 × 960 zu, glättet die Flächen (Mehrheit im 5 × 5-Fenster, kleine Inseln weg), ersetzt Helm und
+  Kiefer durch einen schlichten Kopf mit Hals und schreibt je Ansicht ein PNG nach `frontend/public/body-map/`:
+  Rotkanal = Fläche (Index + 1 in `BODY_MAP_GROUPS`, 30 = Körper ohne Muskelgruppe, 31 = Fuge), Grünkanal = leichte
+  Schattierung in 16 Stufen. Zusammen rund 60 KB; der Service Worker legt sie vorab ab, das Ergebnis funktioniert
+  auch offline.
 - **Regeln:** nur in `core/workout/trained-muscles.ts`: `trainedMuscles` zählt je Übung mit Arbeitssätzen die erste
   Muskelgruppe als Hauptmuskel, die übrigen als mitbeteiligt, je mit den Sätzen; eine Gruppe ist Hauptmuskel, sobald
   eine Übung sie so führt. `bodyMapHighlights` färbt bei „Ganzkörper“ alle Flächen mindestens als mitbeteiligt.
   `BODY_MAP_GROUPS` muss der Reihenfolge in `render_maps.py` entsprechen (`bauen.py` prüft das).
-- **Darstellung:** `gp-body-map` (`shared/body-map/`) färbt die Flächen im Canvas über die ID-Karte ein, Helligkeit aus
-  der Schattierung, Farben aus den Tokens `--gp-body-primary` und `--gp-body-secondary` (wie in den Clips), Bühne
-  `--gp-body-stage` in beiden Designs dunkel. Die Bilder sind Schmuck (`aria-hidden`); dieselben Muskeln stehen als
+- **Darstellung:** `gp-body-map` (`shared/body-map/`) malt die Flächen im Canvas flach in den Farben der Tokens
+  `--gp-body-base`, `-muscle`, `-line`, `-primary`, `-secondary` auf der Bühne `--gp-body-stage` (in beiden Designs
+  dunkel), Muskeln mit leichter Schattierung. Die Bilder sind Schmuck (`aria-hidden`); dieselben Muskeln stehen als
   Liste daneben bzw. darunter (`gp-trained-muscles`, Überschriften mit Farbpunkt = Legende). Lädt ein Bild nicht,
   verschwindet die Karte ohne Lücke, die Liste bleibt.
 - **Ergebnis:** Karte „Trainierte Muskeln“ nach den Kacheln, nur wenn mindestens eine Übung Muskelgruppen hat; die

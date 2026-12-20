@@ -16,7 +16,7 @@ const DEFAULT_OUT = resolve(root, '../target/classes/static');
 const HASHED = /^(?:media\/)?[\w.-]+-[A-Za-z0-9_-]{8}\.(?:js|css|woff2?|png|svg|jpg|webp)$/;
 /** Was offline gebraucht wird: Shell, Code, Stile, Schriften, Übersetzungen, Symbole, Manifest, Körperkarte (ADR 0121). */
 const INCLUDE =
-  /^(?:index\.html|manifest\.webmanifest|favicon\.svg|[^/]+\.(?:js|css)|media\/.+|fonts\/.+\.woff2|i18n\/.+\.json|icons\/sprite\.svg|icons\/icon-192\.png|brand\/.+\.svg|body-map\/.+\.(?:webp|png))$/;
+  /^(?:index\.html|manifest\.webmanifest|favicon\.svg|[^/]+\.(?:js|css)|media\/.+|fonts\/.+\.woff2|i18n\/.+\.json|icons\/sprite\.svg|icons\/icon-192\.png|brand\/.+\.svg|body-map\/.+\.png)$/;
 
 /** Liste der vorab zu speichernden Dateien, sortiert und mit Prüfsumme bei Dateien ohne Hash. */
 export function precacheEntries(outDir) {

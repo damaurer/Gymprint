@@ -84,7 +84,10 @@
   --gp-chart-2: #6da6ff;
   --gp-chart-3: #b65cff;
   --gp-chart-muted: #2a3142;
-  --gp-body-stage: #06070c;
+  --gp-body-stage: #0b0e16;
+  --gp-body-base: #252c3b;
+  --gp-body-muscle: #434e65;
+  --gp-body-line: #121620;
   --gp-body-primary: #22e6ff;
   --gp-body-secondary: #1784a0;
   --gp-glow-action: 0 0 26px rgba(34, 230, 255, 0.5);

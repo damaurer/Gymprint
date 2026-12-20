@@ -56,9 +56,12 @@
   --gp-chart-3: #b65cff;
   --gp-chart-muted: #2a3142;
 
-  /* Körperkarte (ADR 0121): Bühne der gerenderten Figur (in beiden Designs dunkel wie die Clips), Hauptmuskel und
-     mitbeteiligte Muskeln wie in den Clips (ADR 0118); zusätzlich immer Legende und Liste */
-  --gp-body-stage: #06070c;
+  /* Körperkarte (ADR 0121): flache Figur auf dunkler Bühne (in beiden Designs wie die Clips); Körper, Muskeln,
+     Fugen, Hauptmuskel und mitbeteiligte Muskeln; zusätzlich immer Legende und Liste */
+  --gp-body-stage: #0b0e16;
+  --gp-body-base: #252c3b;
+  --gp-body-muscle: #434e65;
+  --gp-body-line: #121620;
   --gp-body-primary: #22e6ff;
   --gp-body-secondary: #1784a0;
 
