@@ -14,13 +14,14 @@ seitlich.
 
 ## Ausgangsposition
 
-- Rücken zur Bank; linker Fußrücken auf dem Polster (Zehen 5 cm hinter der Vorderkante), rechter Fuß flach 75 cm vor der
-  Bankkante.
-- Hanteln hängen seitlich; Becken 85 cm hoch; Rumpf 10° vor.
+- Rücken zur Bank; linker Fußrücken auf dem Polster (Zehen 5 cm hinter der Vorderkante), rechte Ferse flach 101 cm vor der
+  Bankkante (das linke Sprunggelenk hängt 18 cm vor der Kante; mit 75 cm passten Knie 95° vorn und 110° hinten nicht
+  zusammen).
+- Hanteln hängen seitlich; Becken 82 cm hoch (rechtes Knie 5°, höher reicht das vordere Bein nicht); Rumpf 10° vor.
 
 ## Ablauf (eine Wiederholung 3,0 s, nach dem Satz wechseln)
 
-1. **Absenken (0,0–1,5 s):** Becken sinkt senkrecht 85 → 50 cm; rechtes Knie 95°, Knie 3 cm vor dem Sprunggelenk;
+1. **Absenken (0,0–1,5 s):** Becken sinkt senkrecht 82 → 49 cm; rechtes Knie 95°, Knie 3,5 cm vor dem Sprunggelenk;
    linkes Knie sinkt bis 8 cm über den Boden (Knie 110°); Hüfte links gestreckt (Hüftbeuger gedehnt).
 2. **Hochdrücken (1,5–3,0 s):** über die rechte Ferse.
 
@@ -28,8 +29,8 @@ seitlich.
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Becken | 85 cm | 50 cm | senkrecht |
-| Linkes Knie | 45 cm | 8 cm | Bogen um den Fuß auf der Bank |
+| Becken | 82 cm | 49 cm | senkrecht |
+| Linkes Knie | 38 cm | 8 cm über dem Boden (Gelenk 14 cm) | Bogen um den Fuß auf der Bank |
 
 ## Bleibt ruhig
 

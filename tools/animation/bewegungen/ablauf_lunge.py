@@ -546,7 +546,7 @@ BG_ANK_Z = 0.50                 # Sprunggelenk 6 cm über dem Polster, wenn der 
 BG_FOOT = [0.0, 0.966, -0.26]  # Fuß vom Sprunggelenk nach hinten, Zehengelenk 1,5 cm über dem Polster
 
 
-def bulgarian_low(front='R', knee=95.0, gap=0.08, x=LG_X, lean=0.0):
+def bulgarian_low(front='R', knee=95.0, gap=0.08, x=LG_X, lean=0.0, ank_z=BG_ANK_Z, foot=BG_FOOT):
     """Unten: vorderer Oberschenkel waagerecht, Knie knee (Schienbein knee−90 Grad vor), vorderes Sprunggelenk bei y 0;
     hinteres Knie gap über dem Boden, hinteres Sprunggelenk auf der Bank. Gibt Pose und hinteres Sprunggelenk zurück."""
     sf = 1 if front == 'L' else -1
@@ -566,14 +566,14 @@ def bulgarian_low(front='R', knee=95.0, gap=0.08, x=LG_X, lean=0.0):
     hr = joint(p, 'thigh' + rear)
     kz = 0.06 + gap
     ky = hr[1] + math.sqrt(LG_THIGH ** 2 - (hr[2] - kz) ** 2 - (hr[0] + sf * x) ** 2)
-    ay = ky + math.sqrt(LG_SHIN ** 2 - (BG_ANK_Z - kz) ** 2)
-    ank = (-sf * x, ay, BG_ANK_Z)
+    ay = ky + math.sqrt(LG_SHIN ** 2 - (ank_z - kz) ** 2)
+    ank = (-sf * x, ay, ank_z)
     p = ankle_to(p, rear, list(ank), pole=(0.0, -1.0, -0.3))
-    p['foot' + rear] = dir_to('foot' + rear, BG_FOOT)
+    p['foot' + rear] = dir_to('foot' + rear, foot)
     return p, ank
 
 
-def bulgarian_top(low, front='R', knee_top=5.0):
+def bulgarian_top(low, front='R', knee_top=5.0, lean=0.0):
     """Oben: gleiche Füße, Becken senkrecht über der unteren Lage, so hoch, dass das vordere Knie knee_top hat."""
     import messung
     sf = 1 if front == 'L' else -1
@@ -584,7 +584,7 @@ def bulgarian_top(low, front='R', knee_top=5.0):
     lo, hi = c[2], c[2] + 0.45
     for _ in range(40):
         m = (lo + hi) / 2
-        p = body((0.0, c[1], m), 0, head=0)
+        p = body((0.0, c[1], m), lean, head=lean)
         p = ankle_to(p, front, ank_f, pole=(0.0, -1.0, 0.0))
         p['foot' + front] = low['foot' + front]
         p = ankle_to(p, rear, ank_r, pole=(0.0, -1.0, -0.3))
@@ -621,3 +621,25 @@ mv('ex-bulgarian-squat-with-dumbbells', {'A': hanging_dumbbells(_BG_TOP), 'B': h
    soll={'A': {'knieR': (5, 1), 'rumpf': (0, 2), 'becken': (None, None, 82)},
          'B': {'knieR': (95, 1), 'huefteR': (90, 2), 'rumpf': (0, 2), 'becken': (None, None, 49),
                }})
+
+
+# ---------- #2063 Bulgarische Kniebeuge ----------
+# Linker Fußrücken liegt nur vorn auf: Zehenspitzen 5 cm hinter der Polsterkante, das Sprunggelenk hängt 18 cm vor der
+# Kante auf 48,6 cm; so ergibt hinteres Knie 8 cm über dem Boden genau Knie 110°. Rumpf 10° vor, 2 × 10 kg.
+BS_FOOT = [0.0, 0.985, -0.17]
+_BS_LOW, _BS_ANK = bulgarian_low('R', lean=10.0, ank_z=0.486, foot=BS_FOOT)
+_BS_TOP = bulgarian_top(_BS_LOW, lean=10.0)
+_BS_EDGE = _BS_ANK[1] + (0.173 + 0.06) * BS_FOOT[1] - 0.05
+mv('ex-bulgariansplit', {'A': hanging_dumbbells(_BS_TOP), 'B': hanging_dumbbells(_BS_LOW)},
+   ('Rücken zur Flachbank (44 cm): linker Fußrücken liegt vorn auf dem Polster (Zehen 5 cm hinter der Kante), rechte '
+    'Ferse 101 cm vor der Polsterkante; Kurzhanteln 2 × 10 kg hängen seitlich; Rumpf 10° vor, Becken 82 cm '
+    '(rechtes Knie 5°).',
+    {'B': 'Unten: Becken senkrecht auf 49 cm, rechtes Knie 95° (3,5 cm vor dem Sprunggelenk), linkes Knie 110°, '
+          '8 cm über dem Boden; linke Hüfte gestreckt.'},
+    'Fuß auf der Bank, Rumpf, Hanteln senkrecht.',
+    'Rechter Fuß flach am Boden, linker Fußrücken auf dem Polster.'),
+   [['A', 'B', s(1.5)], ['B', 'A', s(1.5)], ['A', 'B', s(1.5)], ['B', 'A', s(1.5)]],
+   {'cam': [-3.8, 0.50, 0.85], 'target': [0.0, 0.50, 0.60], 'lens': 42},
+   props=G.flachbank(0.0, _BS_EDGE + 0.61, BANK) + [o for sd in 'LR' for o in db_in_hand(sd, 0.33, 0.0975, 0.0525, 0.0165)],
+   soll={'A': {'knieR': (5, 1), 'rumpf': (10, 1), 'becken': (None, None, 82)},
+         'B': {'knieR': (95, 1), 'knieL': (110, 1.5), 'rumpf': (10, 1), 'becken': (None, None, 49)}})
