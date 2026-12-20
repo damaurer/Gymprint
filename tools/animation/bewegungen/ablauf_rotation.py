@@ -1381,3 +1381,56 @@ mv('ex-oblique-crunches-on-the-floor', _OC,
    props=[__import__('geraete').matte((-0.05, -0.05))],
    soll={'A': {'hueftR': (None, None, 10), 'schulterR': (None, None, 12)},
          'B': {'hueftR': (None, None, 10), 'ellbogenR': (93, 6)}})
+
+
+# ---------- #2124 Schräge Crunches (Füße auf der Bank) ----------
+# Rückenlage (Kopf +y) wie heel_touch, Hüftgelenke 10 cm; Unterschenkel waagerecht flach auf dem Polster einer quer
+# stehenden Flachbank (44 cm): das Kniegelenk liegt 5,5 cm über dem Polster, also 49,5 cm hoch, der Oberschenkel steigt
+# OB_HIP (Hüfte und Knie je 62° gebeugt; 90/90 brauchte eine 49 cm hohe Fläche). Einrollen um c° (Brustkorb) und Drehung um die Rumpfachse;
+# rechte Fingerspitzen am rechten Ohr, linker Arm gestreckt 45° vom Körper am Boden.
+OB_HIP = math.asin((0.44 + 0.055 - HT_HIP) / 0.449)
+OB_KNEE = [0.0, -0.449 * math.cos(OB_HIP), HT_HIP + 0.449 * math.sin(OB_HIP)]
+
+
+def oblique_crunch(c, turn=0.0, elbow=(0.0, 0.3, 1.0)):
+    from ablauf_lib import hand_body, turn_about
+    from ablauf_carry import _arm_len
+    from lib import torso
+    p = dict(torso(-90.0, spine=-90.0 + c * 0.4, chest=-90.0 + c, head=-90.0 + c + 15.0), dx=0.0, dy=0.0, dz=0.0)
+    p['upperchest'] = -90.0 + c * 1.1
+    h = _hip_mid(p)
+    p.update(dx=-h[0], dy=-h[1], dz=HT_HIP - h[2])
+    if turn:
+        cm, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, UPPER, [sm[i] - cm[i] for i in range(3)], turn)
+    shin = [0.0, -1.0, 0.0]
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.cos(OB_HIP), math.sin(OB_HIP)])
+        p['shin' + sd] = dir_to('shin' + sd, shin)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.2, 1.0])
+    p = hand_body(p, 'R', (0.0, 0.16, 0.08), elbow, hand=(0.0, 1.0, 0.3))
+    S = joint(p, 'upperarmL')
+    r = _arm_len('L') - 1e-3
+    a = math.radians(45.0)
+    hz = 0.05
+    d = math.sqrt(max(r * r - (S[2] - hz) ** 2, 0.0))
+    return hand_to(p, 'L', [S[0] + d * math.sin(a), S[1] - d * math.cos(a), hz], (1.0, 0.0, 0.5), hand=[0.7, -0.7, 0.0])
+
+
+OB_CURL = 43.91                       # rechtes Schultergelenk 25 cm über der Ausgangslage (bei 35° Drehung)
+_OB = {'A': oblique_crunch(0.0), 'B': oblique_crunch(OB_CURL, 35.0, (0.8, 0.0, -0.6))}
+mv('ex-oblique-crunches', _OB,
+   ('Rückenlage auf der Matte, Unterschenkel waagerecht auf einer quer stehenden Flachbank (Polster 44 cm), Hüfte und '
+    'Knie 62° gebeugt; rechte Fingerspitzen am rechten Ohr, Ellbogen zur Seite; linker Arm gestreckt 45° vom Körper am '
+    'Boden.',
+    {'B': 'Rumpf rollt ein (Brustkorb 44°) und dreht 35° nach links: die rechte Schulter hebt sich 25 cm, der rechte '
+          'Ellbogen zeigt zum linken Knie (61 cm davor).'},
+    'Becken, Beine auf der Bank, linke Schulter und linker Arm am Boden.',
+    'Hand zieht den Kopf.'),
+   [['A', 'B', s(1.0)], ['B', 'B', s(0.4)], ['B', 'A', s(1.0)]] * 2,
+   {'cam': [-1.9, 1.0, 1.10], 'target': [0.0, -0.05, 0.30], 'lens': 30}, ground='floor',
+   props=[__import__('geraete').matte((0.0, 0.25), laengs='y'),
+          *__import__('geraete').flachbank(0.0, -0.45, laengs='x')],
+   soll={'A': {'becken': (None, None, 10), 'knieR': (62, 3)},
+         'B': {'becken': (None, None, 10), 'knieR': (62, 3)}})
