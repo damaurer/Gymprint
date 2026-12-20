@@ -1564,3 +1564,37 @@ mv('ex-push-up-rotations', _PR,
    soll={'T': {'ellbogenR': (2, 3), 'schulterR': (None, None, 59)},
          'B': {'schulterR': (None, None, 30), 'huefteR': (5, 4)},
          'SP': {'ellbogenR': (2, 4)}, 'SPL': {'ellbogenL': (2, 4)}})
+
+
+# ---------- #2128 Brustwirbel-Rotation im Vierfüßlerstand ----------
+# Vierfüßlerstand (ablauf_hip_abduction.quad_stance); Brustkorb, Kopf, Schultergürtel und Arme drehen um die Achse
+# Lende–linke Schulter (rot > 0: rechte Schulter nach oben), so bleibt die Stützschulter über der Hand; Becken bleibt; die linke Hand bleibt am Boden stehen,
+# die rechten Fingerspitzen am Hinterkopf (Ellbogen nach außen oder beim Einfädeln unter die Brust).
+def thoracic_rotation(rot, thread=False):
+    from ablauf_hip_abduction import quad_stance
+    from ablauf_lib import hand_body, turn_about
+    p = quad_stance(0)
+    sh = joint(p, 'upperarmL')
+    LH = [sh[0], sh[1] - 0.07, 0.045]
+    o = joint(p, 'spine')                       # Lende: fester Punkt der Kette; Achse durch die linke Schulter
+    p = turn_about(p, UPPER, [sh[i] - o[i] for i in range(3)], -rot)
+    p = hand_to(p, 'L', LH, (0.3, 1.0, 0.0), hand=[0.0, -1.0, 0.0])
+    pole = (1.0, -0.2, -0.9) if thread else (-0.2, 0.2, 1.0)
+    return hand_body(p, 'R', (-0.06, 0.20, 0.08), pole, hand=(0.6, 0.6, -0.6))
+
+
+_TQ = {'A': thoracic_rotation(0.0), 'T': thoracic_rotation(-30.0, True), 'V': thoracic_rotation(15.0),
+       'O': thoracic_rotation(70.0)}
+mv('ex-quadruped-thoracic-rotation', _TQ,
+   ('Vierfüßlerstand auf der Matte: linke Hand flach unter der Schulter, Knie unter den Hüften, Rücken waagerecht; rechte '
+    'Fingerspitzen am Hinterkopf, Ellbogen nach rechts außen.',
+    {'T': 'Einfädeln: Brustkorb dreht 30° nach links unten, der rechte Ellbogen wandert unter die Brust bis 7 cm an den '
+          'linken Oberarm.',
+     'O': 'Aufdrehen: Brustkorb dreht bis 70° nach rechts oben, der rechte Ellbogen zeigt zur Decke (112 cm hoch); der '
+          'Kopf dreht mit.'},
+    'Becken waagerecht, Knie, linke Hand.',
+    'Becken dreht mit; Gesäß zu den Fersen.'),
+   [['A', 'T', s(1.5)], ['T', 'O', s(1.5), ['V']], ['O', 'A', s(1.0)]],
+   {'cam': [-1.7, -1.7, 1.10], 'target': [0.0, -0.15, 0.45], 'lens': 32}, ground='floor',
+   props=[__import__('geraete').matte((0.0, -0.15), laengs='y')],
+   soll={'A': {'ellbogenL': (2, 6)}, 'O': {'ellbogenL': (2, 6), 'becken_quer': (0, 2)}})

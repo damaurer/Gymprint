@@ -3074,7 +3074,7 @@
   "motion": "a-quadruped-hip-abduction"
  },
  "ex-quadruped-thoracic-rotation": {
-  "motion": "m-thoracic-rot"
+  "motion": "a-quadruped-thoracic-rotation"
  },
  "ex-quick-leap": {
   "motion": "m-box-quick-leap"

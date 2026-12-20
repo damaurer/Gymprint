@@ -21,14 +21,14 @@ zeigt nach rechts außen.
 1. **Einfädeln (0,0–1,5 s):** Brustkorb dreht 30° nach links unten; rechter Ellbogen wandert unter die Brust bis an den
    linken Oberarm.
 2. **Aufdrehen (1,5–3,0 s):** Brustkorb dreht 70° nach rechts oben (über die Mitte hinaus), rechter Ellbogen zeigt zur
-   Decke (90 cm hoch); Kopf dreht mit, Blick zum Ellbogen.
+   Decke (112 cm hoch: die rechte Schulter steigt bei 70° Drehung um die Stützschulter auf 83 cm); Kopf dreht mit, Blick zum Ellbogen.
 3. **Zurück (3,0–4,0 s).**
 
 ## Wege
 
 | Punkt | Umkehrpunkte | Bahn |
 |---|---|---|
-| Rechter Ellbogen | unter der Brust / 90 cm über dem Boden | Halbkreis um die Wirbelsäule |
+| Rechter Ellbogen | unter der Brust (50 cm hoch) / 112 cm über dem Boden | Halbkreis um die Wirbelsäule |
 
 ## Bleibt ruhig
 
@@ -40,4 +40,4 @@ Becken dreht mit; Gesäß zu den Fersen.
 
 ## Kamera
 
-Von vorn (Kopfseite) erhöht, Kamerahöhe 110 cm.
+Von vorn rechts (Kopfseite, 45°) erhöht, Kamerahöhe 110 cm; genau von vorn verdeckt der Helm den Rumpf.
