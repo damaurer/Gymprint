@@ -4329,7 +4329,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-trunk-rotation-with-cable": {
-  "motion": "m-trunk-rotation-seated"
+  "motion": "a-trunk-rotation-with-cable"
  },
  "ex-trx-dips": {
   "motion": "m-trx-dip"

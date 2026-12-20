@@ -26,7 +26,7 @@ der Brust zum Turm, Hände am Griff 100 cm hoch.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 55 cm vor der Brust, nach rechts | nach links | waagerechter Bogen 100 cm hoch |
+| Hände | 58 cm vor der Schulterlinie (gestreckte Arme), nach rechts | nach links | waagerechter Bogen 100 cm hoch |
 
 ## Bleibt ruhig
 

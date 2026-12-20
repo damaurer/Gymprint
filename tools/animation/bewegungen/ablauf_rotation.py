@@ -2219,3 +2219,32 @@ mv('ex-torso-twist', _TT,
    {'cam': [0.6, -2.6, 2.20], 'target': [0.0, 0.0, 1.10], 'lens': 34},
    soll={'M': {'knieR': (10, 3), 'ellbogenR': (90, 4), 'ellbogenL': (90, 4), 'becken_quer': (0, 2)},
          'R': {'becken_quer': (0, 2), 'ellbogenR': (90, 4)}})
+
+
+# ---------- #2141 Rumpfrotation am Kabelzug (sitzend) ----------
+# Sitz quer auf der Flachbank (ablauf_chest_fly.seated_upright 44 cm, Becken nach vorn); Brustkorb um die Senkrechte
+# gedreht, gestreckte Arme in der Mittelebene der Brust mit dem Griff 100 cm hoch (arms_folded); Kabelturm rechts.
+TR_ROLLE = (-0.90, -0.10, 1.00)
+
+
+def trunk_rotation(deg):
+    from ablauf_chest_fly import seated_upright
+    from ablauf_lib import turn_about
+    p = seated_upright(0.44, 0.17)
+    p = turn_about(p, UPPER, [0.0, 0.0, 1.0], deg)
+    return arms_folded(p, 1.00)
+
+
+_TR = {k: trunk_rotation(d) for k, d in (('A', -45.0), ('B', 45.0))}
+mv('ex-trunk-rotation-with-cable', {k: v[0] for k, v in _TR.items()},
+   ('Sitz quer auf einer Flachbank (44 cm), Becken nach vorn, Füße flach, Knie 90°; Brustkorb 45° nach rechts zum '
+    'Kabelturm (Rolle 100 cm, 10 kg); Arme gestreckt vor dem Brustbein, Hände am Einhandgriff 100 cm hoch.',
+    {'B': 'Brustkorb dreht 90° nach links (auf 45° links); die gestreckten Arme bleiben vor dem Brustbein, die Hände '
+          'ziehen einen waagerechten Bogen in 100 cm Höhe.'},
+    'Becken auf der Bank, Arme gestreckt.',
+    'Füße flach am Boden.'),
+   [['A', 'B', s(1.0)], ['B', 'A', s(2.0)]] * 2,
+   {'cam': [0.5, -2.6, 2.00], 'target': [-0.20, -0.10, 0.85], 'lens': 34},
+   props=wc_props(_TR['A'][1], TR_ROLLE, last=2) + __import__('geraete').flachbank(0.0, 0.03, laengs='x'),
+   soll={'A': {'knieR': (90, 3), 'ellbogenR': (2, 4), 'griffR': (None, None, 100)},
+         'B': {'ellbogenL': (9, 3), 'griffL': (None, None, 100)}})
