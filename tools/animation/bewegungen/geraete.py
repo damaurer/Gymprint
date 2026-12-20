@@ -86,3 +86,143 @@ def adduktoren_maschine(hip, beinarme, fussrasten, polster):
         out.append(quader(x0 - 0.16, x0 + 0.16, sy - 0.06, sy + 0.06, z, z + 0.024, '#22262F'))
     out.append(quader(x0 - 0.16, x0 + 0.16, hinten + 0.12, sy - 0.08, 0.06, 0.40, SCHWARZ))          # Verkleidung
     return out + beinarme + fussrasten + polster
+
+
+# ---------- Matte (kleingeraete.md): 180 × 60 cm, 1 cm dick, grau ----------
+def matte(mitte, laengs='x'):
+    """Matte flach am Boden, Mitte (x, y); laengs: Richtung der langen Seite."""
+    x, y = mitte
+    hx, hy = (0.90, 0.30) if laengs == 'x' else (0.30, 0.90)
+    return quader(x - hx, x + hx, y - hy, y + hy, -0.01, 0.0, '#3C4250')
+
+
+# ---------- Kabelzug (kabelzug.md, #1896) ----------
+TURM = '#16181E'
+GRIFF_AUS = 0.14   # Haltegriff ragt 14 cm vor die Schiene
+
+
+def kabelturm(rolle, seite, ziel, last=4, griff=None):
+    """Kabelturm mit Gewichtsstapel und Seil. rolle = (x, y, z) Austritt des Seils an der Rolle; seite: wo der Turm
+    von der Figur aus steht, 'links' (+x, Vorderseite mit der Schiene zur Figur) oder 'rechts';
+    ziel: Ende des Seils (Griff oder Manschette, z. B. {'at': 'shinR', 'rest': …}); last: Platten am Seil (je 5 kg);
+    griff: Haltegriff am Turm, Höhe in m oder (Höhe, Versatz nach vorn als −y), ragt GRIFF_AUS zur Figur. Der Stapel hebt sich halb so weit, wie das Seil
+    länger wird (2:1); l0 ist die Seillänge der Ausgangslage, die bauen über ziel_a mitgibt."""
+    x, y, z = rolle
+    d = 1 if seite == 'links' else -1       # Richtung von der Schiene in den Turm hinein
+    front = x + d * 0.025                   # Schiene
+    tx0, tx1 = sorted([front, front + d * 0.60])
+    out = []
+    for yy in (y - 0.25, y + 0.25):         # vier Ecksäulen 5 × 5 cm, 220 cm
+        for xx in (tx0, tx1):
+            out.append(quader(xx - 0.025, xx + 0.025, yy - 0.025, yy + 0.025, 0.0, 2.20, TURM))
+    out.append(quader(tx0 - 0.025, tx1 + 0.025, y - 0.275, y + 0.275, 2.17, 2.22, TURM))   # Deckel
+    out.append(quader(tx0 - 0.025, tx1 + 0.025, y - 0.275, y + 0.275, 0.0, 0.04, TURM))    # Fußplatte
+    out.append(quader(front - 0.02, front + 0.02, y - 0.03, y + 0.03, 0.10, 2.10, '#2B2F38'))  # Führungsschiene
+    for i in range(41):                      # Lochraster alle 5 cm
+        zz = 0.10 + i * 0.05
+        out.append(quader(front - d * 0.021 - 0.002, front - d * 0.021 + 0.002, y - 0.006, y + 0.006, zz - 0.006, zz + 0.006, '#05060A'))
+    # Rollenschlitten an der Schiene: Gehäuse und Rolle Ø 10 cm, Austritt mittig vor der Schiene
+    out.append(quader(min(x, front) - 0.01, max(x, front) + 0.01, y - 0.05, y + 0.05, z - 0.06, z + 0.07, '#2B2F38'))
+    out.append({'t': 'line', 'from': [x - 0.0, y - 0.015, z], 'to': [x, y + 0.015, z], 'r': 0.05, 'color': '#3A3F4A', 'metal': 0.6})
+    # Gewichtsstapel 20 × 5 kg (30 × 20 × 2,5 cm) zwischen zwei Führungsstangen, Mitte im Turm
+    sx = (tx0 + tx1) / 2
+    for sy_ in (-0.12, 0.12):
+        out.append(rohr([sx, y + sy_, 0.04], [sx, y + sy_, 2.17], 0.0125, METALL, 0.8))
+    seil = {'t': 'line', 'from': [x, y, z], 'to': ziel, 'r': 0.0025 * 2, 'color': '#0E0F12', 'id': 'seil'}
+    platten = []
+    for i in range(20):
+        z0 = 0.06 + i * 0.026
+        pl = quader(sx - 0.10, sx + 0.10, y - 0.15, y + 0.15, z0, z0 + 0.025, '#24272F')
+        if i >= 20 - last:                   # oberste Platten hängen am Bolzen und heben sich mit dem Seil
+            pl = dict(pl, follow={'line': 'seil', 'ratio': 0.5, 'l0': None})
+        platten.append(pl)
+    # Abdeckung mit Sichtfenster zur Figur hin: Seitenwände hinten und an den Seiten, vorn ein Rahmen
+    back = tx1 if d > 0 else tx0
+    out.append(quader(back - 0.01, back + 0.01, y - 0.25, y + 0.25, 0.04, 2.17, '#1D2027'))
+    if griff:
+        gz, gy = griff if isinstance(griff, (tuple, list)) else (griff, -0.25)
+        out.append(rohr([front, y + gy, gz], [front - d * GRIFF_AUS, y + gy, gz], 0.016, '#2A2E37'))
+        out.append(rohr([front, y + gy, gz], [front, y + gy * 0.6, gz - 0.12], 0.016, '#2A2E37'))
+    return out, seil, platten
+
+
+def mit_seil(turm, l0):
+    """Requisiten des Kabelturms in der richtigen Reihenfolge (Seil vor den Platten) mit der Seillänge der
+    Ausgangslage."""
+    out, seil, platten = turm
+    return out + [seil] + [dict(p, follow=dict(p['follow'], l0=l0)) if 'follow' in p else p for p in platten]
+
+
+BANK_LICHT = 0.30   # lichte Höhe unter dem Polster (Mittelrohr)
+
+
+def flachbank(mitte_x, mitte_y, oben=0.44, laengs='y'):
+    """Flachbank (flachbank.md): Polster 122 × 29 × 6 cm, lang in y; Mittelrohr 8 × 5 cm darunter
+    (lichte Höhe 30 cm), T-Füße 60 bzw. 55 cm breit an den Enden, alles schwarz."""
+    x, y = mitte_x, mitte_y
+    out = [quader(x - 0.145, x + 0.145, y - 0.61, y + 0.61, oben - 0.06, oben, POLSTER)]
+    out.append(quader(x - 0.025, x + 0.025, y - 0.50, y + 0.50, BANK_LICHT, oben - 0.06, SCHWARZ))
+    for yy, w in ((y - 0.50, 0.30), (y + 0.50, 0.275)):
+        out.append(quader(x - 0.025, x + 0.025, yy - 0.04, yy + 0.04, 0.05, BANK_LICHT + 0.08, SCHWARZ))
+        out.append(quader(x - w, x + w, yy - 0.04, yy + 0.04, 0.0, 0.05, SCHWARZ))
+    if laengs == 'x':                     # um die Hochachse durch die Mitte gedreht: lang in x
+        out = [dict(b, loc=[x + (b['loc'][1] - y), y + (b['loc'][0] - x), b['loc'][2]],
+                    scale=[b['scale'][1], b['scale'][0], b['scale'][2]]) for b in out]
+    return out
+
+
+def stuhl_vorn(lehne):
+    """Stuhl vor der Figur, Lehne ihr zugewandt (quer, von links nach rechts), Sitz weiter vorn (−y); lehne = (x, y)
+    der Mitte der Lehnenoberkante."""
+    x, y = lehne
+    b, t = STUHL_B, 0.025
+    ys = [y, y - b]
+    xs = [x - b / 2, x + b / 2]
+    out = []
+    for xi in xs:
+        for yi in ys:
+            out.append(quader(xi - t / 2, xi + t / 2, yi - t / 2, yi + t / 2, 0.0, STUHL_SITZ - 0.03, NEUTRAL_D))
+    out.append(quader(xs[0] - t / 2, xs[1] + t / 2, min(ys) - t / 2, max(ys) + t / 2, STUHL_SITZ - 0.03, STUHL_SITZ))
+    for xi in xs:
+        out.append(quader(xi - t / 2, xi + t / 2, y - t / 2, y + t / 2, STUHL_SITZ, STUHL_LEHNE - 0.06, NEUTRAL_D))
+    out.append(quader(xs[0] - t / 2, xs[1] + t / 2, y - 0.015, y + 0.015, STUHL_LEHNE - 0.08, STUHL_LEHNE))
+    out.append(quader(xs[0], xs[1], y - 0.012, y + 0.012, STUHL_SITZ + 0.14, STUHL_SITZ + 0.19, NEUTRAL_D))
+    return out
+
+
+# ---------- Latzugstation (latzug.md, #1903) ----------
+LATZUG_SITZ_T = 0.35      # Sitz 40 cm breit, 35 cm tief
+
+
+def latzug(vorn_y, sitz=0.48, rolle_u=None):
+    """Latzugstation, Blick der sitzenden Person nach vorn (−y). vorn_y = Sitzvorderkante, sitz = Sitzhöhe
+    (verstellbar 40–55 cm); rolle_u = Unterkante der Knierollen (sonst 3 cm über dem Oberschenkel einer sitzenden
+    Figur, sitz + 0,18). Knierollen Ø 12 × 20 cm quer, 13 cm hinter der Sitzvorderkante; Säule mit Stapel
+    hinter dem Sitz, Ausleger bis zur Umlenkrolle 230 cm hoch über der Sitzvorderkante, Stange 120 cm in Ruhe 185 cm."""
+    y0, y1 = vorn_y, vorn_y + LATZUG_SITZ_T
+    ru = sitz + 0.18 if rolle_u is None else rolle_u
+    ry, rz = y0 + 0.13, ru + 0.06
+    sy = y1 + 0.45                                   # Säule (Mitte) hinter dem Sitz
+    out = [quader(-0.20, 0.20, y0, y1, sitz - 0.07, sitz, POLSTER),                   # Sitz
+           quader(-0.03, 0.03, y0 + 0.12, y0 + 0.20, 0.04, sitz - 0.07, SCHWARZ),     # Sitzstütze
+           quader(-0.04, 0.04, y0 + 0.12, sy, 0.0, 0.06, SCHWARZ),                    # Längsträger am Boden
+           quader(-0.35, 0.35, y0 + 0.10, y0 + 0.22, 0.0, 0.05, SCHWARZ),             # Fuß quer vorn
+           quader(-0.35, 0.35, sy - 0.20, sy + 0.25, 0.0, 0.05, SCHWARZ)]             # Grundplatte Säule
+    for x in (-0.11, 0.11):                                                            # Knierollen
+        out.append({'t': 'line', 'from': [x - 0.10, ry, rz], 'to': [x + 0.10, ry, rz], 'r': 0.06, 'color': POLSTER})
+    out.append(rohr([-0.01, ry, rz], [0.01, ry, rz], 0.02))
+    out.append(rohr([0.0, ry, rz], [0.0, ry + 0.05, sitz - 0.07], 0.03))             # Rollenstütze (verstellbar)
+    # Säule mit Gewichtsstapel (20 × 5 kg) und Abdeckung, Ausleger nach vorn zur Umlenkrolle
+    out.append(quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 2.20, '#16181E'))
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, sy - 0.13, 0.05], [x, sy - 0.13, 2.10], 0.0125, METALL, 0.8))
+    for i in range(20):
+        z0 = 0.08 + i * 0.026
+        out.append(quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z0, z0 + 0.025, '#24272F'))
+    out.append(quader(-0.04, 0.04, y0, sy, 2.26, 2.34, SCHWARZ))                       # Ausleger
+    out.append({'t': 'line', 'from': [-0.015, y0, 2.30], 'to': [0.015, y0, 2.30], 'r': 0.05, 'color': '#3A3F4A', 'metal': 0.6})
+    out.append({'t': 'line', 'from': [0.0, y0, 2.25], 'to': [0.0, y0, 1.85], 'r': 0.005, 'color': '#0E0F12'})  # Seil
+    out.append(rohr([-0.45, y0, 1.85], [0.45, y0, 1.85], 0.014, METALL, 0.8))           # Stange, Enden 30° gekröpft
+    for d in (-1, 1):
+        out.append(rohr([d * 0.45, y0, 1.85], [d * 0.58, y0, 1.85 - 0.075], 0.014, METALL, 0.8))
+    return out

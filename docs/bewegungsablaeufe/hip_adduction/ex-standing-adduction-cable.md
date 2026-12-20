@@ -11,22 +11,21 @@ Bein wird vor dem linken Standbein vorbei nach links gezogen, kurz gehalten und 
 
 Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md).
 
-Untere Rolle 10 cm hoch, 85 cm rechts der Körpermitte. Manschette am rechten Knöchel. Haltegriff am Turm in 110 cm
+Untere Rolle 10 cm hoch, 77 cm rechts der Körpermitte (weiter weg erreicht die Hand den Haltegriff nicht mit 20° Ellbogenbeugung). Manschette am rechten Knöchel. Haltegriff am Turm in 110 cm
 Höhe.
 
 ## Ausgangsposition
 
-- **Kontakt:** linker Fuß flach am Boden, rechter Fuß schwebt 3 cm hoch.
+- **Kontakt:** linker Fuß flach am Boden, rechter Fuß schwebt 11 cm hoch.
 - **Standbein links:** Fuß unter dem Hüftgelenk, Knie 5° gebeugt, Fußspitze vorn.
-- **Rechtes Bein:** gestreckt, 30° zur Rolle hin abgespreizt (Knöchel 47 cm rechts des linken).
+- **Rechtes Bein:** gestreckt, 30° zur Rolle hin abgespreizt (Knöchel 57 cm rechts des linken und 11 cm höher; Hüftgelenke 14 cm auseinander, Bein 85 cm).
 - **Becken, Rumpf, Kopf:** waagerecht, aufrecht, Blick geradeaus.
 - **Arme:** rechte Hand am Haltegriff (Ellbogen 20°), linke Hand an der linken Hüfte.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Über die Mitte ziehen (0,0–1,2 s):** Rechte Hüfte von 30° Abspreizung auf 15° Adduktion bei 10° Hüftbeugung; der
-   rechte Knöchel läuft auf flachem Bogen 65 cm nach links und 8 cm nach vorn, 3 cm vor dem linken Schienbein vorbei,
-   bis 18 cm links des linken Knöchels (6 cm hoch). Bein bleibt gestreckt, Fußspitze nach vorn.
+   rechte Knöchel läuft auf flachem Bogen 65 cm nach links und 15 cm nach vorn, knapp vor dem linken Schienbein vorbei, bis 8 cm links und 15 cm vor dem linken Knöchel (4 cm höher als dieser). Bein bleibt gestreckt, Fußspitze nach vorn.
 2. **Halten (1,2–1,7 s):** kurz halten.
 3. **Zurück (1,7–4,0 s):** langsam dieselbe Bahn zurück.
 
@@ -34,7 +33,7 @@ Höhe.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Knöchel | 47 cm rechts des linken, 3 cm hoch | 18 cm links, 8 cm vor dem linken, 6 cm hoch | Bogen, 66 cm |
+| Rechter Knöchel | 57 cm rechts des linken, 11 cm hoch | 8 cm links, 15 cm vor dem linken, 4 cm hoch | Bogen, 67 cm |
 | Becken, Rumpf | Mitte | unverändert | stehen |
 
 ## Bleibt ruhig
