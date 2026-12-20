@@ -27,7 +27,7 @@
   "motion": "m-roller-brace"
  },
  "ex-abduction-while-standing": {
-  "motion": "m-hip-abduction-standing"
+  "motion": "a-abduction-while-standing"
  },
  "ex-abductor": {
   "motion": "m-abductor-machine"

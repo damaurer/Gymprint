@@ -1,4 +1,5 @@
-"""Schreibt alle Bewegungen als uebungen/m-*.json. Aufruf: python3 tools/animation/bewegungen/bauen.py"""
+"""Schreibt alle Bewegungen als uebungen/m-*.json bzw. a-*.json. Aufruf: python3 tools/animation/bewegungen/bauen.py
+[modul ...] (ohne Module alle)."""
 import importlib
 import json
 import os
@@ -8,11 +9,32 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from lib import continuous, feet_on_floor, floor_vias, hands_on_floor  # noqa: E402
 MODULES = ['arme', 'mobilitaet', 'druecken', 'schulter', 'beine', 'ziehen', 'rumpf', 'kondition', 'beinisolation']
+# Neubau nach den Bewegungsabläufen (Epic #1861): je Übung eine Bewegung a-<slug> mit Messprüfung (SOLL, messung.py)
+ABLAUF = ['ablauf_hip_abduction']
 
 
-def motions():
+def soll_pruefen(mid, m, soll):
+    """Posen gegen die Werte der Beschreibung messen; 'Weg': {Punkt: (von, nach, (dx, dy, dz))} in cm."""
+    from messung import pruefe, punkte
+    fehler = []
+    for name, werte in soll.items():
+        if name == 'Weg':
+            for k, (a, b, d) in werte.items():
+                pa, _ = punkte(m['poses'][a], m['anchor'])
+                pb, _ = punkte(m['poses'][b], m['anchor'])
+                for i, axis in enumerate('xyz'):
+                    ist = pb[k][i] - pa[k][i]
+                    if d[i] is not None and abs(ist - d[i]) > 2.0:
+                        fehler.append(f'{mid} Weg {k}.{axis} {a}→{b}: {ist:.1f} cm statt {d[i]} cm')
+        else:
+            fehler += pruefe(mid, name, m['poses'][name], m['anchor'], werte)
+    return fehler
+
+
+def motions(only=None):
     out = {}
-    for name in MODULES:
+    fehler = []
+    for name in only or MODULES + ABLAUF:
         module = importlib.import_module(name)
         spec = getattr(module, 'SPEC', {})
         for mid, m in module.M.items():
@@ -26,13 +48,17 @@ def motions():
             m = {**m, 'poses': continuous(m['poses'], m['seq'])}  # Überblendung ohne Umweg über ±180 Grad
             if m.get('ground') == 'none':
                 m = floor_vias(m, fix)
+            if name in ABLAUF:
+                fehler += soll_pruefen(mid, m, module.SOLL[mid])
             out[mid] = {**m, 'spec': spec[mid]}
+    if fehler:
+        raise SystemExit('Abweichung von der Beschreibung:\n' + '\n'.join(fehler))
     return out
 
 
 def main():
     target = os.path.join(os.path.dirname(HERE), 'uebungen')
-    all_motions = motions()
+    all_motions = motions(sys.argv[1:] or None)  # nur diese Module, z. B. ablauf_hip_abduction
     for mid, m in all_motions.items():
         with open(os.path.join(target, mid + '.json'), 'w') as f:
             json.dump({'id': mid, **m}, f, separators=(',', ':'))

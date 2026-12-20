@@ -231,6 +231,8 @@ def pose(phi, anchor):
     for kind, o in PROPS:
         if kind == 'line':  # Zylinder der Länge 1 entlang z, gestreckt zwischen zwei Enden
             def end(e):  # fester Punkt, Hand bzw. Handmitte, Knochen (Ende, z. B. Band um den Fuß "footR") oder mit Versatz
+                if isinstance(e, dict) and 'rest' in e:  # Punkt, der in der Ruhepose bei "rest" liegt und starr mit dem Knochen geht
+                    return posed[e['at']] @ (arm.data.bones[e['at']].matrix_local.inverted() @ Vector(e['rest']))
                 if isinstance(e, dict): return end(e['at']) + Vector(e.get('off', (0, 0, 0)))
                 return point(e) if isinstance(e, str) else Vector(e)
             f, t_ = json.loads(o['ends']); a = end(f); b = end(t_); d = b - a
