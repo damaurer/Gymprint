@@ -1264,7 +1264,7 @@
   "motion": "m-lunge-db"
  },
  "ex-dumbbell-lunges-standing": {
-  "motion": "m-lunge-db"
+  "motion": "a-dumbbell-lunges-standing"
  },
  "ex-dumbbell-lunges-walking": {
   "motion": "m-walking-lunge-db"
