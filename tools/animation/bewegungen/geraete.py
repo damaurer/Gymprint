@@ -327,3 +327,20 @@ def doppelkabelzug(rolle_z, rolle_y, ziele, l0, last=4, mitte_x=0.0):
     for sx in (-1, 1):
         out.append(rohr([mitte_x + sx * 1.20, rolle_y - 0.20, 2.25], [mitte_x + sx * 1.20, rolle_y, 2.25], 0.02, TURM))
     return out
+
+
+def sz_stange(pt, achse='y', scheiben=True):
+    """SZ-Stange (#1916, sz-stange.md) am Pose-Punkt pt (Mitte der Griffstrecke), Achse 'x' oder 'y'. Griffstrecke 70 cm
+    mit W-Kröpfung (6 cm tief in der Ebene der Stange, waagerecht), Innenbünde Ø 75 mm, Hülsen Ø 50 mm bis 60 cm;
+    je Seite eine 10-kg-Bumper-Scheibe Ø 45 cm (grün)."""
+    def rel(a, q=0.0, z=0.0):
+        off = [q, a, z] if achse == 'y' else [a, q, z]
+        return {'at': 'p:' + pt, 'off': off}
+    w = [(-0.35, 0.0), (-0.28, 0.0), (-0.15, 0.06), (-0.08, 0.0), (0.08, 0.0), (0.15, 0.06), (0.28, 0.0), (0.35, 0.0)]
+    out = [rohr(rel(a0, q0), rel(a1, q1), 0.014, METALL, 0.9) for (a0, q0), (a1, q1) in zip(w, w[1:])]
+    for sg in (-1, 1):
+        out.append(rohr(rel(sg * 0.35), rel(sg * 0.375), 0.0375, METALL, 0.9))       # Innenbund
+        out.append(rohr(rel(sg * 0.375), rel(sg * 0.60), 0.025, METALL, 0.9))       # Hülse
+        if scheiben:
+            out.append({'t': 'line', 'from': rel(sg * 0.38), 'to': rel(sg * 0.43), 'r': 0.225, 'color': '#2E6B45'})
+    return out

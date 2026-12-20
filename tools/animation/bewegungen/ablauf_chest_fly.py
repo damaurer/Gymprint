@@ -137,3 +137,67 @@ mv('ex-bent-over-cable-flye', {'A': bo_a, 'B': bo_b},
    soll={'A': {'knieR': (15, 2), 'knieL': (15, 3), 'rumpf': (45, 2), 'ellbogenR': (20, 2), 'ellbogenL': (20, 2)},
          'B': {'rumpf': (45, 2), 'ellbogenR': (20, 2), 'ellbogenL': (20, 2)},
          'Weg': {'schulterR': ('A', 'B', (0, 0, 0)), 'griffR': ('A', 'B', (75, 0, -58))}})
+
+
+# ---------- ex-bodyweight-flyes (#1973): Liegestütz auf zwei SZ-Stangen, die nach außen rollen ----------
+# Die Stangen liegen in Blickrichtung (sie rollen quer zu ihrer Achse nach außen), Stangenmitte 22,5 cm hoch.
+BW_BAR_Z = 0.225
+BW_ANK = (0.0, 0.13)                 # Sprunggelenke (hinten, hoch); Fußballen am Boden davor
+
+
+def plank(theta, hip_x=0.0):
+    """Körper als Gerade vom Sprunggelenk bis zum Kopf, theta Grad über der Waagerechten, Zehen aufgestellt."""
+    a = math.radians(theta)
+    L = 0.849
+    hip = (hip_x, BW_ANK[0] - L * math.cos(a), BW_ANK[1] + L * math.sin(a))
+    p = body(hip, 90 - theta, head=90 - theta)
+    for side, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, side, [sx * 0.09, BW_ANK[0], BW_ANK[1]], pole=(0.0, 0.0, -1.0))
+        h = joint(p, 'thigh' + side)
+        v = [sx * 0.09 - h[0], BW_ANK[0] - h[1], BW_ANK[1] - h[2]]
+        p['thigh' + side] = dir_to('thigh' + side, v)
+        p['shin' + side] = dir_to('shin' + side, v)
+        dz = BW_ANK[1] - 0.047
+        p['foot' + side] = dir_to('foot' + side, [0.0, -math.sqrt(0.173 ** 2 - dz ** 2), -dz])
+    return p
+
+
+def bw_fly(t, hand_y=None):
+    """t = 0: Hände unter den Schultern (33 cm); t = 1: je Stange 25 cm nach außen; Ellbogen 10°."""
+    r = reach_len('R', 10)
+    lo, hi = 5.0, 60.0
+    for _ in range(50):
+        th = (lo + hi) / 2
+        p = plank(th)
+        S = joint(p, 'upperarmR')
+        want = BW_BAR_Z + math.sqrt(r * r - (0.165 + 0.25 * t - abs(S[0])) ** 2)
+        if S[2] > want:
+            hi = th
+        else:
+            lo = th
+    hy = joint(p, 'upperarmR')[1] if hand_y is None else hand_y
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        H = [sx * (0.165 + 0.25 * t), hy, BW_BAR_Z]
+        p = fly_arm(p, side, [H[i] - S[i] for i in range(3)], 10, (sx * 1.0, 0.6, 0.0))
+        p = dict(p, **{'BAR' + side + 'x': H[0], 'BAR' + side + 'y': hy, 'BAR' + side + 'z': BW_BAR_Z})
+    return p, th
+
+
+bw_a, th_a = bw_fly(0)
+bw_b, th_b = bw_fly(1, hand_y=bw_a['BARRy'])
+BW_SH = [round(joint(p, 'upperarmR')[2] * 100) for p in (bw_a, bw_b)]
+mv('ex-bodyweight-flyes', {'A': bw_a, 'B': bw_b},
+   ('Liegestütz auf zwei SZ-Stangen mit je zwei 10-kg-Bumper-Scheiben (Ø 45 cm), die Stangen liegen in Blickrichtung '
+    'nebeneinander unter den Schultern (Stangenmitte 22,5 cm hoch) und rollen frei; Fußspitzen hüftbreit am Boden, '
+    'Arme gestreckt (Ellbogen 10°), Körper von Kopf bis Ferse gerade, Blick zum Boden.',
+    {'A': f'Hände unter den Schultern, 33 cm auseinander, Schultergelenke {BW_SH[0]} cm hoch.',
+     'B': f'Stangen je 25 cm nach außen gerollt, Hände 83 cm auseinander, Schultergelenke {BW_SH[1]} cm hoch; kurz '
+          'gehalten.'},
+    'Körperlinie, Füße, Ellbogen 10°.', 'Fußspitzen am Boden, Hände auf den Stangen.'),
+   seq=[['A', 'B', s(2.5)], ['B', 'B', s(0.3)], ['B', 'A', s(2.2)]],
+   cam={'cam': [-2.2, -2.6, 1.00], 'target': [0.0, -0.80, 0.45], 'lens': 36}, ground='none',
+   props=G.sz_stange('BARL') + G.sz_stange('BARR'),
+   soll={'A': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'knieR': (0, 3)},
+         'B': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'knieR': (0, 3)},
+         'Weg': {'griffR': ('A', 'B', (-25, 0, 0)), 'griffL': ('A', 'B', (25, 0, 0))}})

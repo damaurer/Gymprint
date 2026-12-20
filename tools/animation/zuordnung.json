@@ -490,7 +490,7 @@
   "motion": "m-curl-body-bar"
  },
  "ex-bodyweight-flyes": {
-  "motion": "m-pushup-roll-fly"
+  "motion": "a-bodyweight-flyes"
  },
  "ex-bodyweight-mid-row": {
   "motion": "m-row-inverted-hang"
