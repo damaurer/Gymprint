@@ -605,7 +605,7 @@
   "motion": "a-cable-cross-over"
  },
  "ex-cable-crossover": {
-  "motion": "m-cable-cross-high"
+  "motion": "a-cable-crossover"
  },
  "ex-cable-crossover-high-to-low": {
   "motion": "a-cable-crossover-high-to-low"

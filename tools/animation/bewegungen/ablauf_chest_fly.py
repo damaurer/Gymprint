@@ -420,3 +420,26 @@ mv('ex-cable-crossover-high-to-low', {'A': hl_a, 'B': hl_b},
    soll={'A': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (5, 2)},
          'B': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (5, 2), 'griffR': (None, None, 90)},
          'Weg': {'schulterR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- ex-cable-crossover (#1977): Rollen 210 cm, Rumpf 15° vor, von oben seitlich vor den Bauchnabel ----------
+SPLIT_L40 = {'L': (0.10, -0.20), 'R': (-0.10, 0.20)}
+cc_base = stand(15, SPLIT_L40, 10, knee_leg='L')
+CC_SH = joint(cc_base, 'upperarmR')
+CC_EPS = {side: solve_eps(cc_base, side, -10, 20, CC_SH[2] + 0.30) for side in 'LR'}
+cc_a = set_arms(cc_base, {side: (-10, CC_EPS[side]) for side in 'LR'}, 20)
+CC = {side: solve_both(cc_base, side, 20, sx * 0.025, 1.00, -40) for side, sx in (('L', 1), ('R', -1))}
+cc_b = set_arms(cc_base, CC, 20)
+mv('ex-cable-crossover', {'A': cc_a, 'B': cc_b},
+   ('Zwischen zwei Kabeltürmen (Rollen 210 cm, Einhandgriffe, je 10 kg): Schrittstellung, linker Fuß 40 cm vor dem '
+    'rechten, Körpermitte 50 cm vor der Rollenlinie; Rumpf 15° aus der Hüfte vorgeneigt, Kopf in Verlängerung; Arme '
+    'seitlich 30° über der Waagerechten, leicht hinter der Schulterebene, Ellbogen 20°.',
+    {'A': 'Hände je 52 cm seitlich und 30 cm über Schulterhöhe.',
+     'B': 'Hände treffen sich vor dem Bauchnabel, 40 cm vor dem Körper, 5 cm Abstand, 100 cm hoch; 0,5 s gehalten.'},
+    'Rumpf 15°, Beine, Ellbogen 20°.', 'Füße flach am Boden.'),
+   seq=[['A', 'B', s(1.3)], ['B', 'B', s(0.5)], ['B', 'A', s(2.2)]],
+   cam={'cam': [-1.6, -2.8, 1.50], 'target': [0.0, -0.20, 1.15], 'lens': 30}, ground='none',
+   props=cable_props(cc_a, 2.10, 0.50, last=2),
+   soll={'A': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (15, 2)},
+         'B': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (15, 2), 'griffR': (None, None, 100)},
+         'Weg': {'schulterR': ('A', 'B', (0, 0, 0))}})

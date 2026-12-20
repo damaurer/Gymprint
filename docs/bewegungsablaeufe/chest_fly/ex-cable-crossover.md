@@ -29,7 +29,7 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 2
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | je 70 cm seitlich, 30 cm über Schulterhöhe | vor dem Bauchnabel, 100 cm hoch | schräge Kreisbögen nach vorn unten |
+| Hände | je 52 cm seitlich, 30 cm über Schulterhöhe | vor dem Bauchnabel, 100 cm hoch | schräge Kreisbögen nach vorn unten |
 
 ## Bleibt ruhig
 
