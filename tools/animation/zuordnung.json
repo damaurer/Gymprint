@@ -2560,7 +2560,7 @@
   "motion": "m-chest-pass"
  },
  "ex-medicine-ball-full-twist": {
-  "motion": "m-ball-twist-pass"
+  "motion": "a-medicine-ball-full-twist"
  },
  "ex-medicine-ball-scoop-throw": {
   "motion": "m-ball-scoop-throw"

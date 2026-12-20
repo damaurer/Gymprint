@@ -1164,3 +1164,135 @@ mv('ex-landmine-rotation', _LM,
    props=__import__('geraete').landmine(LM_P),
    soll={'M': {'knieR': (15, 3), 'ellbogenR': (0, 4), 'griffR': (None, None, 133)},
          'R': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'griffR': (None, None, 88)}})
+
+
+# ---------- #2121 Medizinball-Übergabe Rücken an Rücken ----------
+# Figur und Partner (neutrale graue Gliederpuppe aus Pose-Punkten) stehen Rücken an Rücken, Hüftmitten MB_GAP
+# auseinander, Stand wie die Landmine-Rotation (Knie 15°). Gedreht wird je zur Hälfte im Becken und im Brustkorb.
+# Übergabe seitlich auf halbem Weg: der Gebende hält den Ball an den Seiten (quer zur eigenen Brust), der Nehmende
+# greift oben und unten. Höhe und Abstand der Übergabe folgen aus der Armlänge (MB_HAND).
+MB_GAP = 0.65                                  # 75 cm: die Hände erreichen die Übergabe nicht
+MB_R = 0.15                                    # Medizinball Ø 30 cm
+MB_HAND = (0.30, 1.15)                         # Übergabe: 30 cm seitlich (x), 115 cm hoch
+MB_FRONT = (0.26, 1.13)                        # gehaltener Ball: 26 cm vor der Hüftmitte, Ellbogen 90°
+PARTNER = '#8A8F99'
+PARTNER_R = {'thigh': 0.065, 'shin': 0.048, 'foot': 0.035, 'spine': 0.11, 'chest': 0.12, 'upperchest': 0.12,
+             'neck': 0.05, 'clav': 0.04, 'upperarm': 0.045, 'forearm': 0.038, 'hand': 0.03}
+
+
+def mb_body(total):
+    """Stand, Becken total/2 und Brust total gedreht (links +); Hüftmitte über (0, 0)."""
+    from ablauf_lib import body, turn_about
+    from lib import BONES
+    pd = total / 2.0
+    p = body((0.0, 0.0, WC_HIP), 0, head=0)
+    up = [b for b in BONES if not b.startswith(('thigh', 'shin', 'foot'))]
+    p = turn_about(p, up, [0.0, 0.0, 1.0], pd)
+    p = turn_about(p, UPPER, [0.0, 0.0, 1.0], total - pd)
+    c = _hip_mid(p)
+    p['dx'] -= c[0]
+    p['dy'] -= c[1]
+    p['dz'] += WC_HIP - c[2]
+    for sd, sx in (('L', 1), ('R', -1)):
+        spin = pd if (sd == 'L') == (pd < 0) else 0.0
+        p = ankle_to(p, sd, [sx * 0.17, 0.0, LG_ANK], pole=_rotz([sx * 0.15, -1.0, 0.0], pd * 0.6))
+        p['foot' + sd] = dir_to('foot' + sd, _rotz(FOOT_STAND, spin))
+    return p
+
+
+def mb_hold(p, total, B, grip):
+    """Hände an den Ball mit Mitte B (Weltpunkt): grip 'side' = links und rechts quer zur Brust, 'top' = rechte Hand
+    oben, linke unten; ohne B Hände locker vor dem Bauch."""
+    a = math.radians(total)
+    f, lat = [math.sin(a), -math.cos(a), 0.0], [math.cos(a), math.sin(a), 0.0]
+    if B is None:
+        B, grip = [MB_FRONT[0] * f[0], MB_FRONT[0] * f[1], MB_FRONT[1]], 'side'
+    for sd, sx in (('L', 1), ('R', -1)):
+        if grip == 'side':
+            t = [B[i] + sx * (MB_R + 0.02) * lat[i] for i in range(3)]
+            pole = [sx * lat[0] - 0.2 * f[0], sx * lat[1] - 0.2 * f[1], -1.0]
+            hand = [f[0] - sx * 0.6 * lat[0], f[1] - sx * 0.6 * lat[1], 0.3]
+        else:
+            t = [B[0], B[1], B[2] + (-sx) * (MB_R + 0.02)]
+            pole = [sx * lat[0], sx * lat[1], -0.6]
+            hand = [f[0], f[1], 0.0]
+        p = hand_to(p, sd, t, pole, hand=hand)
+    return p
+
+
+def mb_side(sign):
+    """Ballmitte der Übergabe: links (sign +1, x positiv) oder rechts, auf halbem Weg zum Partner."""
+    return [sign * MB_HAND[0], MB_GAP / 2.0, MB_HAND[1]]
+
+
+def partner_points(q, pt='Q'):
+    """Pose-Punkte der Partnerfigur: Anfang und Ende jedes Knochens (<pt><Knochen>0/1)."""
+    from lib import fk
+    out = {}
+    for n, (h, e) in fk(q, ROOT0).items():
+        for k, v in (('0', h), ('1', e)):
+            out.update({pt + n + k + ax: v[i] for i, ax in enumerate('xyz')})
+    return out
+
+
+def partner_props(pt='Q'):
+    from geraete import rohr
+    out = []
+    for n in ('thigh', 'shin', 'foot', 'clav', 'upperarm', 'forearm', 'hand'):
+        for sd in 'LR':
+            r = PARTNER_R[n]
+            out.append(rohr('p:%s%s%s0' % (pt, n, sd), 'p:%s%s%s1' % (pt, n, sd), r, PARTNER))
+            out.append({'t': 'ball', 'r': r, 'pt': '%s%s%s1' % (pt, n, sd), 'color': PARTNER})
+    for n in ('spine', 'chest', 'upperchest', 'neck'):
+        out.append(rohr('p:%s%s0' % (pt, n), 'p:%s%s1' % (pt, n), PARTNER_R[n], PARTNER))
+    out.append(rohr('p:%sthighL0' % pt, 'p:%sthighR0' % pt, 0.09, PARTNER))          # Becken
+    out.append(rohr('p:%sthighL0' % pt, 'p:%sspine0' % pt, 0.10, PARTNER))
+    out.append(rohr('p:%sthighR0' % pt, 'p:%sspine0' % pt, 0.10, PARTNER))
+    out.append({'t': 'ball', 'r': 0.11, 'pt': '%shead1' % pt, 'color': PARTNER})
+    return out
+
+
+def mb_front(total, partner=False):
+    """Weltpunkt des vor dem Bauch gehaltenen Balls."""
+    a = math.radians(total)
+    if partner:
+        return [-MB_FRONT[0] * math.sin(a), MB_GAP + MB_FRONT[0] * math.cos(a), MB_FRONT[1]]
+    return [MB_FRONT[0] * math.sin(a), -MB_FRONT[0] * math.cos(a), MB_FRONT[1]]
+
+
+def mb_frame(tf, tq, f_grip=None, q_grip=None, ball=None):
+    """tf, tq: Drehung von Figur und Partner (je im eigenen Rahmen, links +); f_grip/q_grip: Griff am Ball ('side',
+    'top') oder None (Hände frei vor dem Bauch); ball: Weltpunkt der Ballmitte, sonst vor dem Bauch des Haltenden."""
+    if ball is None:
+        ball = mb_front(tf) if f_grip else mb_front(tq, True)
+    p = mb_hold(mb_body(tf), tf, ball if f_grip else None, f_grip)
+    q = mb_hold(mb_body(tq), tq, [-ball[0], MB_GAP - ball[1], ball[2]] if q_grip else None, q_grip)
+    q = turned(q, 180.0)
+    q['dy'] += MB_GAP
+    p.update(partner_points(q))
+    return dict(p, BALLx=ball[0], BALLy=ball[1], BALLz=ball[2])
+
+
+_MB = {'A': mb_frame(0.0, 0.0, 'side'),
+       'G1': mb_frame(45.0, -45.0, 'side'),
+       'G': mb_frame(90.0, -90.0, 'side', 'top', mb_side(1)),
+       'M1': mb_frame(45.0, -45.0, None, 'side'),
+       'M': mb_frame(0.0, 0.0, None, 'side'),
+       'M2': mb_frame(-45.0, 45.0, None, 'side'),
+       'E': mb_frame(-90.0, 90.0, 'top', 'side', mb_side(-1)),
+       'T1': mb_frame(-45.0, 45.0, 'side')}
+mv('ex-medicine-ball-full-twist', _MB,
+   ('Rücken an Rücken mit einem Partner (graue Figur, Hüftmitten 65 cm auseinander), Stand schulterbreit, Knie 15°; '
+    'Medizinball 6 kg (Ø 30 cm) an den Seiten gefasst vor dem Bauch (Mitte 113 cm hoch), Ellbogen 90°.',
+    {'G': 'Becken 45°, Brust weitere 45° nach links (90°): Ball neben der linken Seite auf halbem Weg zum Partner '
+          '(115 cm hoch); der Partner hat sich nach seiner rechten Seite gedreht und greift oben und unten.',
+     'M': 'Beide zur Mitte: der Partner hält den Ball, die Figur hat die Hände frei vor dem Bauch.',
+     'E': 'Beide 90° zur anderen Seite: der Partner reicht den Ball an der rechten Seite, die Figur greift oben und '
+          'unten und dreht mit ihm zur Mitte.'},
+    'Füße am Platz.',
+    'Nur Armarbeit ohne Drehung.'),
+   [['A', 'G', s(1.0), ['G1']], ['G', 'E', s(1.0), ['M1', 'M', 'M2']], ['E', 'A', s(1.0), ['T1']]] * 2,
+   {'cam': [2.4, -1.4, 2.60], 'target': [0.0, 0.32, 0.85], 'lens': 30},
+   props=[{'t': 'ball', 'r': MB_R, 'pt': 'BALL', 'color': '#3A2F2B'}] + partner_props(),
+   soll={'A': {'knieR': (15, 3), 'ellbogenR': (90, 6), 'ellbogenL': (90, 6)},
+         'G': {'ellbogenL': (10, 8)}, 'M': {'knieR': (15, 3)}})
