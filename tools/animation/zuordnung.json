@@ -312,7 +312,7 @@
   "motion": "m-bb-side-bend"
  },
  "ex-barbell-side-split-squat": {
-  "motion": "m-side-split-squat-bar"
+  "motion": "a-barbell-side-split-squat"
  },
  "ex-barbell-silverback-shrug": {
   "motion": "m-silverback-shrug"

@@ -154,10 +154,10 @@ BB_UP, BB_BACK, BB_HX = 0.04, 0.05, 0.40
 def with_back_bar(p, pt='BB'):
     sl, sr = joint(p, 'upperarmL'), joint(p, 'upperarmR')
     c = [(sl[i] + sr[i]) / 2 for i in range(3)]
-    bar = [0.0, c[1] + BB_BACK, c[2] + BB_UP]
+    bar = [c[0], c[1] + BB_BACK, c[2] + BB_UP]
     p = dict(p, **{pt + 'x': bar[0], pt + 'y': bar[1], pt + 'z': bar[2]})
     for side, sx in (('L', 1), ('R', -1)):
-        p = hand_to(p, side, [sx * BB_HX, bar[1], bar[2]], (sx * 0.3, 0.6, -1.0), hand=[sx * 0.1, 0.2, 1.0])
+        p = hand_to(p, side, [bar[0] + sx * BB_HX, bar[1], bar[2]], (sx * 0.3, 0.6, -1.0), hand=[sx * 0.1, 0.8, 0.6])
     return p
 
 
@@ -188,3 +188,75 @@ mv('ex-barbell-lunges-standing',
    soll={'BR': {'knieR': (90, 2), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 104)},
          'BL': {'knieL': (90, 2), 'rumpf': (0, 2), 'becken': (None, None, 49)},
          'A': {'knieL': (0, 3), 'knieR': (0, 3), 'griffR': (None, None, 149)}})
+
+
+# ---------- #2056 Seitlicher Split Squat mit Langhantel ----------
+# Sprunggelenke 110 cm auseinander, rechter Fuß 45° nach außen (Knie folgt dem Fuß), linker nach vorn.
+SS_X = 0.55
+SS_OUT = 45.0
+
+
+def ss_pose(hip, lean):
+    """Hüftmitte hip = (x, y, z) (x rechts negativ), Rumpf lean vor; Füße fest, Stange hinten auf den Schultern."""
+    a = math.radians(SS_OUT)
+    p = body(hip, lean, head=0)
+    p = ankle_to(p, 'R', [-SS_X, 0.0, LG_ANK], pole=(-math.sin(a), -math.cos(a), 0.0))
+    p['footR'] = dir_to('footR', [-math.sin(a) * math.cos(math.radians(8.5)), -math.cos(a) * math.cos(math.radians(8.5)),
+                                  -math.sin(math.radians(8.5))])
+    p = ankle_to(p, 'L', [SS_X, 0.0, LG_ANK], pole=(0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', FOOT_STAND)
+    return with_back_bar(p)
+
+
+def ss_solve(target, lean, guess, steps=40):
+    """Hüftmitte (x, y, z) so, dass die Winkel target = {Name: Grad} erreicht sind (gedämpftes Newton-Verfahren mit
+    Rückschritt; bei zwei Winkeln bleibt y fest)."""
+    import messung
+    import numpy as np
+    names = list(target)
+    free = [0, 1, 2] if len(names) == 3 else [0, 2]
+
+    def err(h):
+        w = messung.winkel(ss_pose(h, lean), ROOT0)[0]
+        return np.array([w[n] - target[n] for n in names])
+
+    h = np.array(guess, dtype=float)
+    f = err(h)
+    for _ in range(steps):
+        if np.max(np.abs(f)) < 0.05:
+            break
+        J = np.zeros((len(names), len(free)))
+        for c, k in enumerate(free):
+            g = h.copy()
+            g[k] += 1e-3
+            J[:, c] = (err(g) - f) / 1e-3
+        d = np.linalg.lstsq(J, -f, rcond=None)[0]
+        d = d * min(1.0, 0.03 / max(1e-9, np.max(np.abs(d))))
+        t = 1.0
+        while t > 1e-3:
+            g = h.copy()
+            g[free] += t * d
+            fg = err(g)
+            if np.linalg.norm(fg) < np.linalg.norm(f):
+                h, f = g, fg
+                break
+            t /= 2
+        else:
+            break
+    return [float(v) for v in h]
+
+
+SS_START = (-0.00188, 0.0, 0.79071)         # ss_solve({'knieR': 5, 'knieL': 5}, 0, …)
+SS_LOW = (-0.20463, 0.01826, 0.58853)         # ss_solve({'knieR': 95, 'knieL': 10, 'huefteR': 80}, 20, …)
+mv('ex-barbell-side-split-squat', {'A': ss_pose(SS_START, 0), 'B': ss_pose(SS_LOW, 20)},
+   ('Langhantel 40 kg hinten auf dem oberen Trapez (134 cm), Obergriff 80 cm breit; Sprunggelenke 110 cm auseinander, '
+    'rechter Fuß 45° nach außen, linker nach vorn; Knie 5°, Becken 79 cm.',
+    {'B': 'Unten: rechtes Knie 95° in Richtung des Fußes, rechte Hüfte 80°, linkes Knie 10°, Rumpf 20° vor; Becken '
+          '59 cm, 20 cm nach rechts; Stange 110 cm.'},
+    'Stange waagerecht, Füße.',
+    'Beide Füße flach.'),
+   [['A', 'B', s(1.4)], ['B', 'A', s(1.6)], ['A', 'B', s(1.4)], ['B', 'A', s(1.6)]],
+   {'cam': [-0.1, -4.6, 1.10], 'target': [-0.1, 0.0, 0.80], 'lens': 40},
+   props=G.langhantel('BB', scheibe=SCHEIBE_10),
+   soll={'A': {'knieR': (5, 1), 'knieL': (5, 1), 'rumpf': (0, 2)},
+         'B': {'knieR': (95, 1), 'knieL': (10, 1), 'huefteR': (80, 1), 'rumpf': (20, 1), 'becken': (-20, None, 59)}})
