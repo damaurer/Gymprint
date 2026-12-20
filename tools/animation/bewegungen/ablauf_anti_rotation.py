@@ -6,7 +6,7 @@ import math
 import geraete as G
 from ablauf_anti_extension import pike
 from ablauf_carry import KB_COLOR, KF_DROP, _arm_len, arm_exact, kb_rack_props
-from ablauf_lib import ROOT0, joint
+from ablauf_lib import ROOT0, hand_to, joint
 
 M = {}
 SPEC = {}
@@ -75,3 +75,97 @@ mv('ex-alternating-renegade-row', {'B': rr_pose(), 'R': rr_pose('R', RR_ROW), 'L
                'griffR': (-16.5, None, 31.5)},
          'R': {'ellbogenR': (100, 3), 'ellbogenL': (0, 4), 'griffR': (None, 81.4, 59.5), 'becken_quer': (0, 5)},
          'L': {'ellbogenL': (100, 3), 'ellbogenR': (0, 4), 'becken_quer': (0, 5)}})
+
+
+# ---------- #2042 Pull-Through im Bärenstand ----------
+# Bärenstand wie #2023 (Hüftgelenke 55 cm, Kniegelenke 10 cm, also Knie 5 cm über dem Boden, Unterschenkel waagerecht,
+# Arme gestreckt). Die ziehende Hand reicht nur dann unter dem Körper hindurch zur Hantel (Griffmitte 5,5 cm hoch),
+# wenn die Brust zu ihr hin rollt (20°) und die Schultern tiefer sinken, bis der Stützarm wieder gestreckt den Boden
+# erreicht. Neben der Hüfte (50 cm hinter den Schultern) läge die Hantel außer Reichweite: sie liegt 15 cm hinter den
+# Händen, Mitte 20 cm neben der Körpermitte.
+PT_X = 0.20
+PT_BACK = 0.15
+PT_GZ = 0.055
+PT_ROLL = 20.0
+PT_SH = {'B': 0.5848, 'L1': 0.5263, 'L2': 0.5703, 'R1': 0.5274, 'R2': 0.5720}   # pt_sh(rho, Seite)
+
+
+def _pt_trunk(sh_z, rho):
+    from ablauf_anti_extension import roll_chest
+    from ablauf_carry import BW_HIP, bear_trunk
+    t = bear_trunk(BW_HIP, sh_z)
+    return roll_chest(t, rho) if rho else dict(t)
+
+
+def _pt_sh_y():
+    import messung
+    return messung.winkel(_pt_trunk(PT_SH['B'], 0.0), ROOT0)[1]['schulterR'][1] / 100
+
+
+def pt_pose(sh_z, rho, reach=None, db_x=-PT_X):
+    """Bärenstand; rho > 0 rollt die Brust nach rechts (linke Schulter sinkt). reach = Seite, deren Hand am Hantelgriff
+    bei db_x liegt; die andere Hand stützt flach unter ihrer Schulter."""
+    from ablauf_carry import BC_FX, BC_HX, BW_KNEE_Z, ball_foot, palm
+    from lib import _blen
+    p = _pt_trunk(sh_z, rho)
+    sh = _pt_sh_y()
+    for side, sx in (('L', 1), ('R', -1)):
+        p = ball_foot(p, side, sx * BC_FX, -_blen('shinR'), ank=BW_KNEE_Z)
+    g = [db_x, -(sh - PT_BACK), PT_GZ]
+    for side, sx in (('L', 1), ('R', -1)):
+        if side == reach:
+            p = hand_to(p, side, g, [sx * 1.0, 0.3, 0.6], hand=[0.0, 0.98, -0.18])  # Finger zu den Füßen, um den Griff
+        else:
+            p = palm(p, side, sx * BC_HX, sh + 0.04)
+    return dict(p, DBx=g[0], DBy=g[1], DBz=g[2])
+
+
+def pt_sh(rho, reach='L'):
+    """Schulterhöhe, bei der der Stützarm (Gegenseite von reach) gestreckt flach den Boden erreicht."""
+    import messung
+    other = 'R' if reach == 'L' else 'L'
+    lo, hi = 0.45, 0.62
+    for _ in range(25):
+        m = (lo + hi) / 2
+        z = messung.winkel(pt_pose(m, rho, reach), ROOT0)[1]['handgelenk' + other][2]
+        lo, hi = (lo, m) if z > 5.3 else (m, hi)
+    return lo
+
+
+def dumbbell_props(pt, total=0.33, head=0.0975, r_head=0.0525, r_grip=0.0165, color='#24272F'):
+    """Kurzhantel (10 kg: 33 cm, Köpfe 10,5 × 9 cm) quer (Achse x) am Pose-Punkt pt (Griffmitte)."""
+    a = total / 2
+
+    def at(d):
+        return {'at': 'p:' + pt, 'off': [d, 0.0, 0.0]}
+    return [G.rohr(at(-a + head), at(a - head), r_grip, '#8A8F99', 1.0),
+            G.rohr(at(-a), at(-a + head), r_head, color), G.rohr(at(a - head), at(a), r_head, color)]
+
+
+def pull_through():
+    X, S = PT_X, PT_SH
+    return {'B': pt_pose(S['B'], 0.0, None, -X), 'L1': pt_pose(S['L1'], PT_ROLL, 'L', -X),
+            'L2': pt_pose(S['L2'], 5.0, 'L', X), 'B2': pt_pose(S['B'], 0.0, None, X),
+            'R1': pt_pose(S['R1'], -PT_ROLL, 'R', X), 'R2': pt_pose(S['R2'], -5.0, 'R', -X)}
+
+
+mv('ex-bear-crawl-pull-through', pull_through(),
+   ('Bärenstand: Hände flach unter den Schultern (33 cm), Arme gestreckt, Fußballen hüftbreit, Knie unter den Hüften '
+    '5 cm über dem Boden, Rücken flach; Kurzhantel 10 kg quer am Boden, 15 cm hinter den Händen, Mitte 20 cm rechts.',
+    {'B': 'Bärenstand, Hantel rechts.',
+     'L1': 'Linke Hand greift unter dem Rumpf durch zur Hantel; die Brust rollt 20° nach rechts, die Schultern sinken '
+           '6 cm, der rechte Arm stützt gestreckt.',
+     'L2': 'Die linke Hand zieht die Hantel flach 40 cm nach links.',
+     'B2': 'Linke Hand wieder flach unter der linken Schulter.',
+     'R1': 'Gespiegelt: die rechte Hand greift unter dem Rumpf durch.',
+     'R2': 'Die rechte Hand zieht die Hantel zurück nach rechts.'},
+    'Knie in der Luft, Becken waagerecht, Rücken flach.',
+    'Hände und Fußballen am Boden, Knie nie; die Hantel gleitet am Boden.'),
+   [['B', 'L1', 12], ['L1', 'L2', 14], ['L2', 'B2', 12], ['B2', 'R1', 12], ['R1', 'R2', 14], ['R2', 'B', 12],
+    ['B', 'B', 20]],
+   {'cam': [-2.0, -2.4, 0.90], 'target': [0.0, -0.25, 0.30], 'lens': 34},
+   props=[G.matte((0.0, -0.20), laengs='y')] + dumbbell_props('DB'),
+   soll={'B': {'ellbogenR': (2, 3), 'ellbogenL': (2, 4), 'becken': (None, None, 55)},
+         'L1': {'griffL': (-20, None, 5.5), 'ellbogenR': (2, 3), 'becken_quer': (0, 5)},
+         'R1': {'griffR': (20, None, 5.5), 'ellbogenL': (2, 3), 'becken_quer': (0, 5)},
+         'Weg': {'griffL': ('L1', 'L2', (40.0, None, 0.0))}})
