@@ -38,9 +38,9 @@ for L in [o for o in sc.objects if o.type == 'LIGHT']: L.data.energy *= .9
 sc.cycles.samples = 48
 for v in ('front', 'back'): shoot(v, False)
 
-# 2) ID-Karte: flache Emission, kein Licht, kein Filter (Helm und Ring ausblenden)
+# 2) ID-Karte: flache Emission, kein Licht, kein Filter (Kopfmaske ausblenden)
 for o in sc.objects:
-    if o.name in ('helmet', 'orbit'): o.hide_render = True
+    if 'head' in o: o.hide_render = True
 for m in body.data.materials:
     nt = m.node_tree
     for n in list(nt.nodes): nt.nodes.remove(n)

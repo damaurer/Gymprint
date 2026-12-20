@@ -9,7 +9,7 @@ daraus mit Gerät und Muskeln der Übung einen Clip, `ffmpeg` kodiert ihn.
 
 - Modell: [Open Anatomy 3D](https://github.com/MervinR07/open-anatomy-3d), `anatomy-male.glb`, CC BY 4.0;
   Anatomie aus BodyParts3D © The Database Center for Life Science, CC BY 4.0.
-- Wir ändern das Modell (Skelett, Posen, Farben je Muskelgruppe, Helm „Marshmallow mit Orbit“ mit Gymprint-Logo).
+- Wir ändern das Modell (Skelett, Posen, Farben je Muskelgruppe, eigene Maske statt des Schädels, siehe „Kopf“).
   Die Clips stehen damit ebenfalls unter Namensnennungspflicht; sie steht in der App unter „Über Gymprint“.
 - Keine anderen Modelle oder Texturen in die Pipeline holen, ohne ihre Lizenz in ADR 0118 zu ergänzen.
 
@@ -18,6 +18,18 @@ daraus mit Gerät und Muskeln der Übung einen Clip, `ffmpeg` kodiert ihn.
 - Python 3.13 mit `pip install bpy` (Blender 5.3), unter Linux zusätzlich `libegl1` und `libgl1`.
 - `ffmpeg` mit `libx264` und `libwebp`, Node (für `npx @gltf-transform/cli`), git.
 - Skripte nicht `inspect.py` o. ä. nennen, sonst bricht `import bpy` ab.
+
+## Kopf
+
+Der Schädel des Modells ist ausgeblendet; den Kopf bildet eine Maske aus `koepfe.py`, gebaut aus Grundformen und
+Schattierung (keine fremden Modelle oder Texturen), am Kopfknochen befestigt. Zur Wahl stehen `marshmallow` (Helm mit
+Orbit-Ring und Logo, bisher), `luchador`, `fuchs` (Origami), `fechten`, `visier`, `gasmaske`, `taucher` und `disco`
+(Spiegelkugel). `bin/rig.sh` baut `koepfe.DEFAULT`, `HEAD=<name> bin/rig.sh …` einen anderen. Der Kopf geht nicht in den
+Clip-Schlüssel ein: nach einem Wechsel von `DEFAULT` alle Clips neu rendern (leeres `MEDIA`).
+
+```bash
+python3 bin/koepfe.py /tmp/anim /tmp/koepfe.png [kopf ...]  # Vergleichsbogen: vorn, links vorn, Kniebeuge (etwa 20 s je Kopf)
+```
 
 ## Ablauf je Charge (Epic #327)
 
