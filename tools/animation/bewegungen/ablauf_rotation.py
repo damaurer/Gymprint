@@ -2017,3 +2017,109 @@ mv('ex-side-dumbbell-trunk-flexion', _DR,
    soll={'A': {'knieR': (2, 3), 'becken_quer': (0, 2), 'griffR': (None, None, 85)},
          'R': {'becken_quer': (0, 2), 'ellbogenR': (2, 3), 'griffR': (None, None, 75)},
          'L': {'griffR': (None, None, 88)}})
+
+
+# ---------- #2137 Vorschlaghammer-Schläge ----------
+# Versetzter Stand (linker Fuß vorn, Sprunggelenke SH_FEET), Rumpf über body(hz, lean), Brust dreht um die Rumpfachse.
+# Hammer: Stiel 90 cm vom Ende E zum Kopf, Kopfmitte 87 cm vom Ende, Kopf 20 × 6 × 6 cm quer zum Stiel in der
+# Schwungebene. Die linke Hand greift am Stielende (4 cm), die rechte gleitet zwischen 14 cm (unten) und SH_SLIDE.
+SH_FEET = {'L': (0.12, -0.25), 'R': (-0.12, 0.25)}
+SH_HEAD = 0.87
+SH_SLIDE = 0.62
+SH_WOOD = '#8A6A45'
+SH_STEEL = '#3A3E48'
+
+
+def sh_body(hz, lean, chest=0.0):
+    from ablauf_lib import body, turn_about
+    p = body((0.0, 0.0, hz), lean, head=lean * 0.4)
+    if chest:
+        cm, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, UPPER, [sm[i] - cm[i] for i in range(3)], chest)
+    for sd, sx in (('L', 1), ('R', -1)):
+        fx, fy = SH_FEET[sd]
+        p = ankle_to(p, sd, [fx, fy, LG_ANK], pole=[sx * 0.2, -1.0, 0.0])
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+    return p
+
+
+def sh_hammer(p, g, u, slide):
+    """Hammer mit linker Griffmitte g (4 cm vom Ende) in Richtung u; rechte Hand slide m vom Ende. Pose-Punkte HE
+    (Ende), HK (Kopfmitte), HA/HB (Kopfenden)."""
+    u = _unit(u)
+    E = [g[i] - 0.04 * u[i] for i in range(3)]
+    K = [E[i] + SH_HEAD * u[i] for i in range(3)]
+    side = _unit(_cross(u, [1.0, 0.0, 0.0]))
+    if side[2] < 0:
+        side = [-v for v in side]
+    q = dict(p)
+    for nm, v in (('HE', E), ('HS', [E[i] + 0.92 * u[i] for i in range(3)]), ('HK', K),
+                  ('HA', [K[i] + 0.10 * side[i] for i in range(3)]), ('HB', [K[i] - 0.10 * side[i] for i in range(3)])):
+        q.update({nm + ax: v[i] for i, ax in enumerate('xyz')})
+    gr = [E[i] + slide * u[i] for i in range(3)]
+    q = hand_to(q, 'L', g, [0.6, 0.0, -0.8], hand=u)
+    q = hand_to(q, 'R', gr, [-0.6, 0.0, -0.8], hand=u)
+    return q
+
+
+def sh_props():
+    return [{'t': 'line', 'from': 'p:HE', 'to': 'p:HS', 'r': 0.017, 'color': SH_WOOD, 'metal': 0.0},
+            {'t': 'line', 'from': 'p:HA', 'to': 'p:HB', 'r': 0.034, 'color': SH_STEEL, 'metal': 0.7}]
+
+
+def tire(cx, cy, r=0.565, tube=0.20, n=90):
+    import geraete as G
+    out = []
+    for k in range(n):
+        a0, a1 = 2 * math.pi * (k - 0.3) / n, 2 * math.pi * (k + 1.3) / n
+        out.append(G.rohr([cx + r * math.cos(a0), cy + r * math.sin(a0), tube],
+                          [cx + r * math.cos(a1), cy + r * math.sin(a1), tube], tube, '#15171C'))
+    return out
+
+
+SH_A = (0.84, 8.0, 18.0, (0.0, -0.4166, 0.9283), 36.896)   # Schlag: Knie 40°, vordere Hüfte 46°, Arme gestreckt
+SH_TIRE = -1.545                                            # Reifenmitte: Kopf trifft 30 cm hinter der Kante
+
+
+def _sag_u(th):
+    """Richtung nach vorn, th° unter der Waagerechten (negativ = darüber)."""
+    a = math.radians(th)
+    return [0.0, -math.cos(a), -math.sin(a)]
+
+
+def _toward(g, k):
+    return [k[i] - g[i] for i in range(3)]
+
+
+def sledge():
+    hz, lean, c, g, th = SH_A
+    A = sh_hammer(sh_body(hz, lean, c), list(g), _sag_u(th), 0.12)
+    B = sh_hammer(sh_body(0.85, 6.0, 12.0), [0.0, -0.36, 1.04], _toward([0.0, -0.36, 1.04], [0.0, -1.08, 0.63]), 0.22)
+    E = sh_hammer(sh_body(0.89, 3.0, -5.0), [-0.06, -0.32, 1.15], [0.0, 0.15, 1.0], 0.55)
+    C = sh_hammer(sh_body(0.895, 0.0, -15.0), [-0.12, -0.20, 1.50], _toward([-0.12, -0.20, 1.50], [-0.12, 0.25, 2.20]),
+                  SH_SLIDE)
+    D = sh_hammer(sh_body(0.88, 3.0, 5.0), [-0.03, -0.37, 1.74], [0.0, -0.30, 0.95], 0.14)
+    return {'A': A, 'B': B, 'E': E, 'C': C, 'D': D}
+
+
+_SH = sledge()
+mv('ex-sledgehammer-swings', _SH,
+   ('Versetzter Stand, linker Fuß vorn (Füße 50 cm versetzt), die vorderen Zehen 36 cm vor der Kante eines liegenden '
+    'Traktorreifens (Oberseite 40 cm hoch); Vorschlaghammer (Stiel 90 cm, Kopf 5 kg), linke Hand am Stielende.',
+    {'B': 'Rückprall: der Hammerkopf federt 20 cm hoch, die Hände ziehen den Stiel an den Bauch, die rechte Hand '
+          'rutscht am Stiel nach oben.',
+     'E': 'Ausholen: Hammer steht senkrecht vor der rechten Schulter, die rechte Hand gleitet zum Kopf.',
+     'C': 'Oben: Hammer über der rechten Schulter, Kopf 220 cm hoch und 25 cm hinter der Schulter; Rumpf aufgerichtet '
+          'und 15° nach rechts gedreht; rechte Hand nahe am Hammerkopf, linke vor dem Kinn.',
+     'D': 'Schlag: die rechte Hand gleitet zur linken herunter, die Arme strecken sich nach vorn oben, der Hammer '
+          'schwingt in einem großen Bogen über den Kopf.',
+     'A': 'Treffer: Knie 40°, vordere Hüfte 46°, Arme gestreckt, Hände 93 cm hoch; der Kopf trifft den Reifen 30 cm '
+          'hinter der Kante.'},
+    'Füße.',
+    'Füße flach am Boden; Hammerkopf auf einem großen Bogen Reifen → 220 cm hinter der Schulter → Reifen.'),
+   [['B', 'C', s(0.9), ['E']], ['C', 'A', s(0.4), ['D']], ['A', 'B', s(0.9)]] * 2,
+   {'cam': [3.4, -0.80, 1.20], 'target': [0.0, -0.75, 1.15], 'lens': 30},
+   props=sh_props() + tire(0.0, SH_TIRE),
+   soll={'A': {'knieL': (40, 3), 'huefteL': (46, 4), 'ellbogenR': (2, 4), 'ellbogenL': (4, 4),
+               'griffL': (None, None, 93)},
+         'C': {'knieR': (16, 4)}})

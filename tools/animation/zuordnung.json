@@ -3752,7 +3752,7 @@
  },
  "ex-sledgehammer-swings": {
   "axis": "y",
-  "motion": "m-sledgehammer"
+  "motion": "a-sledgehammer-swings"
  },
  "ex-sleeper-stretch": {
   "motion": "m-sleeper"
