@@ -14,14 +14,15 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 12 kg, Henkel in der rechten Hand
 
 ## Ausgangsposition
 
-Stand hüftbreit, Kettlebell hängt rechts neben dem Bein (Kugelmitte 60 cm hoch).
+Stand hüftbreit, Kettlebell hängt rechts neben dem Bein (Kugelmitte 63 cm hoch: Griff 84 cm bei gestrecktem Arm).
 
 ## Ablauf (eine Wiederholung beidseitig 6,0 s)
 
-1. **Schritt links (0,0–0,6 s):** linker Fuß 90 cm vor.
-2. **Absenken und Übergeben (0,6–1,8 s):** Becken 90 → 50 cm; die rechte Hand führt die Kettlebell innen am linken
-   Oberschenkel vorbei unter ihm hindurch (Kugel 20 cm über dem Boden), die linke Hand greift von außen unter dem
-   Oberschenkel den Henkel; die rechte lässt los. Rumpf neigt 15° vor.
+1. **Schritt links (0,0–0,6 s):** linker Fuß 90 cm vor den rechten Ballen.
+2. **Absenken und Übergeben (0,6–1,8 s):** Becken (Hüftgelenke) 94 → 52 cm, linkes Knie 90°; die rechte Hand führt die
+   Kettlebell innen am linken Oberschenkel vorbei unter ihn (Griffmitte 43 cm dicht unter der Mitte des Oberschenkels,
+   7 cm innen, weiter reichen die Arme bei 15° Rumpfneigung nicht; Kugelmitte 22 cm), die linke Hand greift von außen
+   unter dem Oberschenkel den Henkel; die rechte lässt los. Rumpf neigt 15° vor.
 3. **Zurück (1,8–3,0 s):** Kettlebell hängt jetzt links.
 4. **Gespiegelt (3,0–6,0 s):** rechter Fuß vor, Übergabe von links nach rechts unter dem rechten Oberschenkel.
 
@@ -29,7 +30,7 @@ Stand hüftbreit, Kettlebell hängt rechts neben dem Bein (Kugelmitte 60 cm hoch
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kettlebell | rechts neben dem Bein, 60 cm | unter dem linken Oberschenkel, 20 cm | Bogen von rechts nach links unter dem Bein |
+| Kettlebell (Kugelmitte) | rechts neben dem Bein, 63 cm | unter dem linken Oberschenkel, 22 cm | Bogen von rechts nach links unter dem Bein |
 
 ## Bleibt ruhig
 

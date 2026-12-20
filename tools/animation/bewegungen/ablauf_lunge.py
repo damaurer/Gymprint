@@ -1226,3 +1226,74 @@ mv('ex-lateral-lunge', {'A': _LR[0], 'VR': _LR[1], 'TR': _LR[2], 'BR': _LR[3], '
                 'fussabstand': (113, 2)},
          'BL': {'knieL': (90, 1), 'knieR': (0, 1), 'huefteL': (94, 2), 'rumpf': (35, 1), 'becken': (66, -8, 60)},
          'A': {'knieR': (2, 2), 'rumpf': (0, 2), 'becken': (None, None, 94)}})
+
+
+# ---------- Kettlebell frei am Pose-Punkt (Übergabe zwischen den Händen) ----------
+KB_DROP = 0.21       # Kugelmitte unter der Griffmitte (Fenster 9 cm, Kugel Ø 21 cm, halber Henkel)
+KB_HALF = 0.095      # halbe Henkelbreite
+
+
+def kb_at(p, g, axis):
+    """Kettlebell mit Griffmitte g, Henkel in Richtung axis (waagerecht); Pose-Punkte KG1/KG2 (Henkelenden), KB."""
+    n = math.sqrt(sum(v * v for v in axis))
+    a = [v / n * KB_HALF for v in axis]
+    q = dict(p, KBx=g[0], KBy=g[1], KBz=g[2] - KB_DROP)
+    for k, sg in (('KG1', 1), ('KG2', -1)):
+        q.update({k + 'x': g[0] + sg * a[0], k + 'y': g[1] + sg * a[1], k + 'z': g[2] + sg * a[2]})
+    return q
+
+
+def kb_props(color=TG_KB_COLOR):
+    c = '#2A2E37'
+    return [{'t': 'ball', 'r': 0.105, 'pt': 'KB', 'color': color},
+            G.rohr('p:KG1', 'p:KG2', 0.0165, c), G.rohr('p:KG1', 'p:KB', 0.0165, c), G.rohr('p:KG2', 'p:KB', 0.0165, c)]
+
+
+def kb_hanging(p, side):
+    """Arme hängen gestreckt; die Kettlebell hängt in der Hand side (Neutralgriff, Henkel von vorn nach hinten)."""
+    from ablauf_carry import _grip
+    p = hanging_dumbbells(p)
+    return kb_at(p, _grip(p, side), [0.0, 1.0, 0.0])
+
+
+def kb_under_thigh(p, front, inward=0.07, z=0.43):
+    """Beide Hände am Henkel unter dem vorderen Oberschenkel (Mitte, inward nach innen, Griffmitte z hoch), Henkel quer:
+    die Hand der anderen Seite innen, die der vorderen Seite außen."""
+    sf = 1 if front == 'L' else -1
+    m = [(joint(p, 'thigh' + front)[i] + joint(p, 'shin' + front)[i]) / 2 for i in range(3)]
+    g = [m[0] - sf * inward, m[1], z]
+    for side, sx in (('L', 1), ('R', -1)):
+        t = [g[0] + sx * 0.045, g[1], g[2]]
+        p = hand_to(p, side, t, (sx * 1.0, 0.4, 0.3), hand=(0.0, 0.0, -1.0))
+    return kb_at(p, g, [1.0, 0.0, 0.0])
+
+
+# ---------- #2074 Ausfallschritt mit Durchreichen ----------
+# Linker Fuß 90 cm vor (hinterer Ballen 90 cm hinter dem vorderen Sprunggelenk), Schienbein 5° vor, Knie 90°, Rumpf
+# 15° vor: Becken 52 cm. Übergabe mit Griffmitte 43 cm hoch dicht unter dem Oberschenkel, 7 cm innen (weiter
+# reichen die Arme bei 15° Rumpfneigung nicht), Kugelmitte 22 cm.
+_PT = {}
+for _f in 'LR':
+    (_st, _air, _step, _low), _ = fw_lunge(_f, hands=False, shin=5.0, knee=90.0, lean=15.0, gap=0.04, ball=0.90)
+    _from, _to = ('R', 'L') if _f == 'L' else ('L', 'R')
+    _PT.update({'V' + _f: kb_hanging(_air, _from), 'T' + _f: kb_hanging(_step, _from),
+                'B' + _f: kb_under_thigh(_low, _f), 'Z' + _f: kb_hanging(_step, _to)})
+    _PT['A' + _from] = kb_hanging(_st, _from)
+mv('ex-lunge-pass-through', _PT,
+   ('Stand hüftbreit, Kettlebell 12 kg hängt in der rechten Hand neben dem Bein (Kugelmitte 63 cm), Rumpf aufrecht.',
+    {'VL': 'Linker Fuß in der Luft auf dem Weg nach vorn.',
+     'TL': 'Linker Fuß 90 cm vor dem rechten Ballen aufgesetzt.',
+     'BL': 'Unten: Becken 52 cm, linkes Knie 90°, Rumpf 15° vor; beide Hände am Henkel dicht unter der Mitte des linken '
+           'Oberschenkels (Griffmitte 43 cm, Kugelmitte 22 cm), rechte innen, linke außen.',
+     'ZL': 'Zurück: Kettlebell hängt in der linken Hand.',
+     'AL': 'Stand, Kettlebell links.',
+     'BR': 'Gespiegelt: rechter Fuß vorn, Übergabe zurück in die rechte Hand.'},
+    'Vorderer Fuß, Becken ohne Drehung.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   [['AR', 'VL', 7], ['VL', 'TL', 7], ['TL', 'BL', 29], ['BL', 'ZL', 14], ['ZL', 'AL', 15],
+    ['AL', 'VR', 7], ['VR', 'TR', 7], ['TR', 'BR', 29], ['BR', 'ZR', 14], ['ZR', 'AR', 15]],
+   {'cam': [-3.0, -3.2, 0.80], 'target': [0.0, -0.40, 0.55], 'lens': 42},
+   props=kb_props(),
+   soll={'AR': {'knieR': (2, 2), 'rumpf': (0, 2)},
+         'BL': {'knieL': (90, 1), 'rumpf': (15, 1), 'becken': (None, None, 52), 'ellbogenR': (20, 3)},
+         'BR': {'knieR': (90, 1), 'rumpf': (15, 1), 'becken': (None, None, 52), 'ellbogenL': (20, 3)}})

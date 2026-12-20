@@ -2422,7 +2422,7 @@
   "motion": "m-lunge-bar"
  },
  "ex-lunge-pass-through": {
-  "motion": "m-lunge-pass-through"
+  "motion": "a-lunge-pass-through"
  },
  "ex-lunge-sprint": {
   "motion": "m-smith-split-jump"
