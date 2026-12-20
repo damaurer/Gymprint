@@ -30,14 +30,14 @@ Matte (1 cm dick) auf dem Boden. Kein Gewicht.
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
-1. **Nach hinten neigen (0,0–3,0 s):** Nur die Kniegelenke öffnen sich, von 90° auf 150° (Oberschenkel neigen sich
+1. **Nach hinten neigen (0,0–3,0 s):** Nur die Kniegelenke bewegen sich: die Kniebeugung nimmt von 90° auf 150° zu (Oberschenkel neigen sich
    60° aus der Senkrechten nach hinten). Hüfte bleibt 0°, Wirbelsäule und Kopf bleiben in einer Linie mit den
    Oberschenkeln: Knie, Hüftgelenk, Schultergelenk und Ohr liegen die ganze Zeit auf einer Geraden. Die Hüftgelenke
    wandern auf einem Kreisbogen (Radius 47 cm um die Knie) 41 cm nach hinten und 24 cm nach unten (von 47 auf 23 cm
    über der Matte); die Schultergelenke auf einem Bogen (Radius 98 cm) 85 cm nach hinten und 49 cm nach unten (von
    98 auf 49 cm Höhe). Gleichmäßig langsam, am Ende 0,3 s abbremsen.
 2. **Umkehrpunkt (3,0–3,3 s):** Körper 60° nach hinten geneigt, kurz halten; Bauch und Gesäß fest.
-3. **Aufrichten (3,3–5,0 s):** Die Knie beugen sich von 150° zurück auf 90°, gleiche Bahn rückwärts, Hüfte bleibt
+3. **Aufrichten (3,3–5,0 s):** Die Kniebeugung geht von 150° zurück auf 90°, gleiche Bahn rückwärts, Hüfte bleibt
    gestreckt, bis Oberschenkel und Rumpf wieder senkrecht stehen.
 
 ## Wege

@@ -42,7 +42,7 @@ Gerät: [Beinstrecker-Maschine](../geraete/beinstrecker.md).
 1. **Strecken (0,0–1,0 s):** Beide Knie strecken sich gleichzeitig und gleichmäßig von 90° auf 5° (nicht ganz
    durchgedrückt). Die Unterschenkel schwenken als starre Hebel um die Kniegelenke nach vorn oben: Die Sprunggelenke
    bewegen sich auf einem Viertelkreis mit Radius 40 cm von 40 cm unter dem Knie nach 40 cm vor dem Knie und enden
-   3 cm unter Kniehöhe (Weg 62 cm). Das Fußpolster läuft mit und bleibt auf derselben Stelle des Schienbeins. Die
+   3 cm unter Kniehöhe (Weg 59 cm: 85° auf dem Kreis mit 40 cm). Das Fußpolster läuft mit und bleibt auf derselben Stelle des Schienbeins. Die
    Füße bleiben in 0° zum Schienbein, Fußspitzen zeigen am Ende senkrecht nach oben. Die Oberschenkel heben sich nicht
    vom Sitz (höchstens 1 cm an der Sitzvorderkante), das Becken rutscht nicht nach vorn.
 2. **Halten (1,0–2,0 s):** Knie 5° gebeugt, Unterschenkel nahezu waagerecht, Quadrizeps fest angespannt; nichts bewegt
@@ -55,7 +55,7 @@ Gerät: [Beinstrecker-Maschine](../geraete/beinstrecker.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Sprunggelenk | 40 cm unter dem Knie, senkrecht darunter | 40 cm vor dem Knie, 3 cm tiefer als das Knie | Viertelkreis um das Knie, 62 cm |
+| Sprunggelenk | 40 cm unter dem Knie, senkrecht darunter | 40 cm vor dem Knie, 3 cm tiefer als das Knie | Viertelkreis um das Knie, 59 cm |
 | Fußpolster | 35 cm unter der Drehachse | 35 cm vor der Drehachse | Viertelkreis um die Achse |
 | Knie | auf der Drehachse | unverändert | steht |
 | Hüfte, Schultern, Kopf | an der Lehne | unverändert | stehen |
