@@ -1,0 +1,167 @@
+"""Neubau nach den Bewegungsabläufen (Epic #1861), Muster cardio. Je Übung eine Bewegung a-<slug> nach
+docs/bewegungsablaeufe/cardio/<slug>.md; SOLL hält die Werte der Beschreibung fest, bauen.py misst nach.
+"""
+import math
+
+from ablauf_carry import db_in_hand
+from ablauf_lunge import (FOOT_STAND, LG_ANK, LG_BALL, LG_STAND, LG_X, _foot_back, hanging_dumbbells, lg_pose,
+                          turned)
+
+from ablauf_lib import ROOT0, ankle_to, body, dir_to, joint, s
+
+M = {}
+SPEC = {}
+SOLL = {}
+
+
+def mv(slug, poses, spec, seq, cam, props=(), ground='none', soll=None):
+    mid = 'a-' + slug[3:]
+    M[mid] = dict(cam, anchor=ROOT0, ground=ground, hold='none', props=list(props), poses=poses, seq=seq, slug=slug)
+    SPEC[mid] = {'start': spec[0], 'pose': spec[1], 'ruhig': spec[2], 'boden': spec[3]}
+    SOLL[mid] = soll or {}
+
+
+def newton(pose, target, guess, steps=40, free=None):
+    """Parameter von pose(*h) so, dass die Winkel target = {Name: Grad} erreicht sind (gedämpftes Newton-Verfahren
+    mit Rückschritt); free = Indizes der freien Parameter."""
+    import messung
+    import numpy as np
+    names = list(target)
+    free = list(range(len(guess))) if free is None else free
+
+    def err(h):
+        w = messung.winkel(pose(*h), ROOT0)[0]
+        return np.array([w[n] - target[n] for n in names])
+
+    h = np.array(guess, dtype=float)
+    f = err(h)
+    for _ in range(steps):
+        if np.max(np.abs(f)) < 0.05:
+            break
+        J = np.zeros((len(names), len(free)))
+        for c, k in enumerate(free):
+            g = h.copy()
+            g[k] += 1e-3
+            J[:, c] = (err(g) - f) / 1e-3
+        d = np.linalg.lstsq(J, -f, rcond=None)[0]
+        d = d * min(1.0, 0.03 / max(1e-9, np.max(np.abs(d))))
+        t = 1.0
+        while t > 1e-3:
+            g = h.copy()
+            g[free] += t * d
+            fg = err(g)
+            if np.linalg.norm(fg) < np.linalg.norm(f):
+                h, f = g, fg
+                break
+            t /= 2
+        else:
+            break
+    return [round(float(v), 5) for v in h]
+
+
+def shift(p, d):
+    return dict(p, dx=p['dx'] + d[0], dy=p['dy'] + d[1], dz=p['dz'] + d[2])
+
+
+# ---------- #2146 3D-Ausfallschritt-Aufwärmen ----------
+# Linker Fuß bleibt am Platz (Sprunggelenk x 9 cm, y 0). Nach vorn: rechtes Sprunggelenk L3_FWD vor; das hintere linke
+# Bein steht auf dem Ballen (der Ballen bleibt, wo er im Stand war; Fuß 60° steil), Rumpf L3_LEAN vor. Zur Seite:
+# rechtes Sprunggelenk L3_SIDE rechts, beide Füße flach, Rumpf so weit vor, dass die rechte Hüfte 80° gebeugt ist.
+# Schräg hinten: wie nach vorn mit L3_BACK Schritt, dann die ganze Figur 135° nach rechts um den linken Ballen gedreht.
+L3_FWD = 0.90
+L3_SIDE = 0.80
+L3_BACK = 1.10                                 # rechtes Sprunggelenk landet 71 cm schräg hinter seinem Start
+L3_LEAN = 10.0
+L3_BALL0 = -0.173 * math.cos(math.radians(8.5))       # linker Ballen im Stand vor dem Sprunggelenk
+
+
+def l3_forward(step, hy, hz, lean=L3_LEAN):
+    """Ausfallschritt nach vorn im Rahmen des linken Fußes: vorderes rechtes Sprunggelenk step vor dem Start."""
+    fa = math.radians(60.0)
+    ball = L3_BALL0 + step                            # Ballen relativ zum vorderen Sprunggelenk (lg_pose: vorn y 0)
+    back = (ball + 0.173 * math.cos(fa), LG_BALL + 0.173 * math.sin(fa))
+    p = lg_pose((hy, hz), 'R', back, hands=False, lean=lean)
+    return shift(p, (0.0, -step, 0.0))
+
+
+def l3_side(hx, hy, hz, lean):
+    p = body((hx, hy, hz), lean, head=0)
+    p = ankle_to(p, 'R', [-LG_X - L3_SIDE, 0.0, LG_ANK], pole=(-0.3, -1.0, 0.0))
+    p['footR'] = dir_to('footR', FOOT_STAND)
+    p = ankle_to(p, 'L', [LG_X, 0.0, LG_ANK], pole=(0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', FOOT_STAND)
+    return p
+
+
+def l3_turned(p, deg):
+    """Figur deg° um die Senkrechte durch den linken Ballen drehen."""
+    a = joint(p, 'footL')
+    q = turned(p, deg)
+    b = joint(q, 'footL')
+    # Ballen = Sprunggelenk + Fuß; nach der Drehung zurück an seine Stelle (Sprunggelenk wandert auf dem Kreis um ihn)
+    fa, fb = _ball(p), _ball(q)
+    return shift(q, (fa[0] - fb[0], fa[1] - fb[1], 0.0)) if a and b else q
+
+
+def _ball(p):
+    from lib import fk
+    h, t = fk(p, ROOT0)['footL']
+    return [h[i] + (t[i] - h[i]) * 0.173 / math.dist(h, t) for i in range(3)]
+
+
+L3_F = (0.11093, 0.67479)                      # lunge3d(True): knieR 90, knieL 15
+L3_S = (-0.6643, 0.04591, 0.66157, 30.0)        # knieR 90, huefteR 80, knieL 2
+L3_B = (0.27313, 0.61521)                       # knieR 90, knieL 15
+
+
+def lunge3d(solve=False):
+    F, S_, B = L3_F, L3_S, L3_B
+    if solve:
+        F = newton(lambda y, z: l3_forward(L3_FWD, y, z), {'knieR': 90, 'knieL': 15}, F)
+        S_ = newton(lambda x, y, z, l: l3_side(x, y, z, l), {'knieR': 90, 'huefteR': 80, 'knieL': 2}, S_,
+                    free=[0, 1, 2])
+        B = newton(lambda y, z: l3_forward(L3_BACK, y, z), {'knieR': 90, 'knieL': 15}, B)
+    return F, S_, B
+
+
+def l3_air(hip, lean, ank, foot=FOOT_STAND):
+    """Zwischenpose: rechter Fuß in der Luft bei ank, linker flach am Platz."""
+    p = body(hip, lean, head=0)
+    p = ankle_to(p, 'R', list(ank), pole=(-0.1, -1.0, 0.0))
+    p['footR'] = dir_to('footR', foot)
+    p = ankle_to(p, 'L', [LG_X, 0.0, LG_ANK], pole=(0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', FOOT_STAND)
+    return p
+
+
+def lunge3d_poses():
+    F, S_, B = lunge3d()
+    st = lg_pose((0.0, LG_STAND), 'R', hands=False)
+    fwd = l3_forward(L3_FWD, *F)
+    side = l3_side(*S_)
+    back = l3_turned(l3_forward(L3_BACK, *B), -135.0)
+    a_f = l3_air((0.0, -0.25, 0.86), 5.0, (-LG_X, -0.45, 0.20))
+    a_s = l3_air((-0.30, 0.0, 0.86), 10.0, (-LG_X - 0.40, 0.0, 0.20))
+    a_b = l3_turned(l3_air((0.0, -0.25, 0.86), 5.0, (-LG_X, -0.55, 0.20)), -67.5)
+    return {k: hanging_dumbbells(v, out=0.06) for k, v in
+            (('S', st), ('F', fwd), ('AF', a_f), ('D', side), ('AD', a_s), ('B', back), ('AB', a_b))}
+
+
+mv('ex-3d-lunge-warmup', lunge3d_poses(),
+   ('Stand hüftbreit, Kurzhanteln 2 × 4 kg hängen seitlich; der linke Fuß bleibt die ganze Runde am Platz.',
+    {'F': 'Nach vorn: rechter Fuß 90 cm vor, rechtes Knie 90°, linkes Knie 15° (Ballen am Boden, Ferse hoch), Rumpf '
+          '10° vor; Becken 68 cm.',
+     'D': 'Zur Seite: rechter Fuß 80 cm nach rechts, rechtes Knie 90°, rechte Hüfte 80° (Gesäß nach hinten, Rumpf 30° '
+          'vor), linkes Bein gestreckt; Becken 67 cm.',
+     'B': 'Schräg nach hinten mit Drehung: Körper dreht 135° nach rechts auf dem linken Ballen, der rechte Fuß setzt 71 '
+          'cm schräg rechts hinter seinem Start auf (Fußspitze in die neue Richtung); rechtes Knie 90°, linkes 15°; '
+          'Becken 62 cm.'},
+    'Linker Fuß am Platz, Hanteln hängen.',
+    'Linker Fuß am Boden (im Ausfallschritt auf dem Ballen).'),
+   [['S', 'F', s(1.0), ['AF']], ['F', 'S', s(1.0), ['AF']], ['S', 'D', s(1.0), ['AD']], ['D', 'S', s(1.0), ['AD']],
+    ['S', 'B', s(1.0), ['AB']], ['B', 'S', s(1.0), ['AB']]],
+   {'cam': [0.3, -3.6, 2.20], 'target': [-0.25, 0.0, 0.70], 'lens': 30},
+   props=[o for sd in 'LR' for o in db_in_hand(sd, 0.27, 0.07, 0.045, 0.0165)],
+   soll={'F': {'knieR': (90, 2), 'knieL': (15, 2), 'becken': (None, None, 68)},
+         'D': {'knieR': (90, 2), 'huefteR': (80, 2), 'knieL': (2, 3), 'becken': (None, None, 67)},
+         'B': {'knieR': (90, 2), 'knieL': (15, 2), 'becken': (None, None, 62)}})
