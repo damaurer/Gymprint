@@ -24,8 +24,7 @@ Block 15 cm. Last 40 kg.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke von 20° Dorsal- auf 35° Plantarflexion; Becken und Polster steigen senkrecht
-   13 cm, der Rumpf bleibt waagerecht (Schultern steigen mit, Arme folgen).
+1. **Hoch (0,0–1,0 s):** Sprunggelenke von 20° Dorsal- auf 35° Plantarflexion; Becken und Polster steigen senkrecht 11 cm, der Rumpf bleibt waagerecht (Schultern steigen mit, Arme folgen).
 2. **Halten (1,0–2,0 s).**
 3. **Absenken (2,0–3,5 s):** langsam in die Dehnung.
 
@@ -33,8 +32,8 @@ Block 15 cm. Last 40 kg.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Becken / Polster | 95 cm | 108 cm | senkrecht |
-| Fersen | 6 cm unter der Kante | 14 cm über der Kante | Bogen |
+| Becken / Polster | 95 cm | 106 cm | senkrecht |
+| Fersen | 6 cm unter der Kante | 10 cm über der Kante | Bogen |
 
 ## Bleibt ruhig
 

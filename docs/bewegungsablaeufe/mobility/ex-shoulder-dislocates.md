@@ -16,7 +16,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Nach hinten (0,0–2,0 s):** Arme gestreckt über den Kopf (215 cm) bis hinter das Gesäß.
+1. **Nach hinten (0,0–2,0 s):** Arme gestreckt über den Kopf (Stab 190 cm, breiter Griff) bis hinter das Gesäß.
 2. **Zurück (2,0–4,0 s).**
 
 ## Wege

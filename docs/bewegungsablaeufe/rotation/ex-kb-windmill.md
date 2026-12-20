@@ -14,7 +14,7 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 12 kg, rechte Hand, Kugel auf dem
 ## Ausgangsposition
 
 Stand etwas breiter als schulterbreit; beide Füße 45° nach links gedreht (von der Kettlebellseite weg); rechter Arm
-senkrecht gestreckt, Kettlebell 225 cm hoch; linker Arm hängt vor dem linken Oberschenkel; Blick zur Kettlebell.
+senkrecht gestreckt, Kettlebell 205 cm hoch; linker Arm hängt vor dem linken Oberschenkel; Blick zur Kettlebell.
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
@@ -29,7 +29,7 @@ senkrecht gestreckt, Kettlebell 225 cm hoch; linker Arm hängt vor dem linken Ob
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Kettlebell | 225 cm | 160 cm | senkrecht |
+| Kettlebell | 205 cm | 160 cm | senkrecht |
 | Linke Hand | Oberschenkel | linker Fuß | am Bein entlang |
 | Becken | Mitte | 15 cm nach rechts hinten | — |
 

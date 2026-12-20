@@ -7,13 +7,11 @@ Slug `geraet-rueckenstrecker`
 | Bauteil | Form und Maße |
 |---|---|
 | Hüftpolster | zwei Polster nebeneinander je 30 × 15 cm (zusammen 40 cm breit), Oberkante liegt unter der Leiste, Polster 45° geneigt; Höhe verstellbar in 8 Stufen |
-| Fußplatte | 45 × 30 cm, Riffelblech, 45° geneigt, 20 cm über dem Boden |
+| Fußplatte | 45 × 30 cm, Riffelblech, 45° geneigt, Mitte 30 cm über dem Boden |
 | Fersenrollen | zwei Rollen Ø 10 cm hinter den Achillessehnen, 5 cm über den Fersen |
 | Haltegriffe | seitlich vor den Polstern |
 
-Lage: Körper gestreckt in einer Linie 45° gegen den Boden (Kopf vorn oben), Hüftgelenk 3 cm über der Polsteroberkante,
-damit die Hüfte frei beugen kann. Bewegung: Rumpf beugt in der Hüfte bis 90° (Kopf zeigt senkrecht nach unten,
-Scheitel 40 cm über dem Boden).
+Lage: Körper gestreckt in einer Linie 45° gegen den Boden (Kopf vorn oben), Hüftgelenk 3 cm über der Polsteroberkante, damit die Hüfte frei beugen kann; Sprunggelenke 37 cm, Hüftgelenke 97 cm, Scheitel 161 cm über dem Boden. Bewegung: Rumpf beugt in der Hüfte bis 85° gegen die Beinlinie (Rumpf zeigt dann 40° unter die Waagrechte nach vorn unten, Scheitel 39 cm über dem Boden); weiter geht es nicht, ohne dass der Kopf zu tief kommt.
 
 ## Roman Chair (90°)
 

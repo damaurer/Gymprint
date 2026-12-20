@@ -19,15 +19,15 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 ## Ablauf (Haltedauer im Clip 6 s)
 
-1. **Anheben (0,0–1,0 s):** Becken hebt sich von 10 auf 32 cm (Körperlinie Fuß–Schulter gerade, 15° steigend).
+1. **Anheben (0,0–1,0 s):** Hüftgelenke heben sich von 10 auf 23 cm (Körperlinie Fuß–Schulter gerade, 11° steigend).
 2. **Halten (1,0–6,0 s):** Becken nicht nach vorn oder hinten gedreht, Kopf in Verlängerung.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Linke Hüftseite | am Boden | 22 cm angehoben | senkrecht |
-| Schultergelenk | 34 cm, über dem Ellbogen | unverändert | steht |
+| Linke Hüftseite | am Boden | 13 cm angehoben | senkrecht |
+| Schultergelenk | 33 cm, über dem Ellbogen | unverändert | steht |
 
 ## Bleibt ruhig
 

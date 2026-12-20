@@ -14,11 +14,11 @@ der Griff neben der Schulter ist.
 ## Ausgangsposition
 
 Halber Kniestand 60 cm vor dem Turm, rechtes Knie am Boden, linker Fuß vorn (Knie 90°); Rumpf senkrecht; rechter Arm
-gestreckt schräg nach oben vorn, Griff 180 cm.
+gestreckt schräg nach oben vorn, Griff 158 cm (Hüftgelenke 50 cm, Schultergelenke 101 cm).
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Ziehen (0,0–1,2 s):** rechter Ellbogen nach unten an die Hüfte, Griff 180 → 110 cm neben der rechten Schulter.
+1. **Ziehen (0,0–1,2 s):** rechter Ellbogen nach unten an die Hüfte, Griff 158 → 100 cm neben der rechten Schulter.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,4 s).** Danach linkes Knie unten, linker Arm.
 
@@ -26,7 +26,7 @@ gestreckt schräg nach oben vorn, Griff 180 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 180 cm | 110 cm | schräg nach unten |
+| Griff | 158 cm | 100 cm | schräg nach unten |
 
 ## Bleibt ruhig
 

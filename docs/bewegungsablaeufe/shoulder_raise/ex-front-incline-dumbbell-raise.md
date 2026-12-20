@@ -12,11 +12,11 @@ Frontheben auf der Schrägbank: Rücken an der Lehne, Arme hängen; gestreckt na
 
 ## Ausgangsposition
 
-Sitz an der Lehne, Schultern 105 cm; Arme hängen senkrecht, Neutralgriff, Hanteln 46 cm.
+Sitz an der Lehne, Schultergelenke 93 cm; Arme hängen senkrecht, Neutralgriff, Hanteln 31 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Heben (0,0–1,2 s):** Arme gestreckt 0 → 135° nach vorn, bis senkrecht über den Schultern (Hanteln 165 cm).
+1. **Heben (0,0–1,2 s):** Arme gestreckt 0 → 135° nach vorn, bis senkrecht über den Schultern (Hanteln 155 cm).
 2. **Oben (1,2–1,4 s).**
 3. **Senken (1,4–3,4 s).**
 
@@ -24,7 +24,7 @@ Sitz an der Lehne, Schultern 105 cm; Arme hängen senkrecht, Neutralgriff, Hante
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 46 cm | 165 cm, über den Schultern | Dreiviertelkreis vorn |
+| Hanteln | 31 cm | 155 cm, über den Schultern | Dreiviertelkreis vorn |
 
 ## Bleibt ruhig
 

@@ -24,7 +24,7 @@ Liegestütz, Arme gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | hinten, 110 cm hinter den Händen | neben der rechten Hand, 8 cm außen | flach nach vorn |
+| Rechter Fuß | hinten, 140 cm hinter den Händen | neben der rechten Hand, 8 cm außen | flach nach vorn |
 
 ## Bleibt ruhig
 

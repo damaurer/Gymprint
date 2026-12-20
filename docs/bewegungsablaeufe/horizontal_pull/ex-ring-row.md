@@ -13,7 +13,7 @@ eine Linie.
 
 ## Ausgangsposition
 
-Ringe im Neutralgriff, Fersen 50 cm vor der Hängelinie am Boden; Körper gestreckt, 30° zum Boden; Arme gestreckt.
+Ringe im Neutralgriff, Fersen 130 cm vor der Hängelinie am Boden; Körper gestreckt, 16° zum Boden (Schultergelenke 38 cm, senkrecht unter den Ringen); Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -26,7 +26,7 @@ Ringe im Neutralgriff, Fersen 50 cm vor der Hängelinie am Boden; Körper gestre
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Brustbein | 55 cm | 90 cm, zwischen den Ringen | Bogen um die Fersen |
+| Brustbein | 45 cm | 90 cm, zwischen den Ringen | Bogen um die Fersen |
 
 ## Bleibt ruhig
 

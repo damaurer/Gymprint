@@ -24,7 +24,7 @@ Vierfüßlerstand, Hände schulterbreit, Zehen aufgestellt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 62 cm | 120 cm, 30 cm weiter hinten | schräg nach oben hinten |
+| Hüfte | 50 cm | 120 cm, 30 cm weiter hinten | schräg nach oben hinten |
 
 ## Bleibt ruhig
 

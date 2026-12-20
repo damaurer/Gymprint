@@ -26,7 +26,7 @@ Stand schulterbreit, Arme am Körper.
 
 | Punkt | Bahn |
 |---|---|
-| Hände | seitlich am Körper → schräg oben außen 230 cm |
+| Hände | seitlich am Körper → schräg oben außen 205 cm (im Flug, Körper 20 cm über dem Stand) |
 | Füße | 30 → 100 → 30 cm auseinander |
 
 ## Bleibt ruhig

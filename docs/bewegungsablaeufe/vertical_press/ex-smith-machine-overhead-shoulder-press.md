@@ -13,11 +13,11 @@ etwas hinter der Stange; Stange bis vor das Kinn senken und hochdrücken.
 
 ## Ausgangsposition
 
-Sitz, Stange 5 cm vor dem Gesicht in der Führung; Obergriff 60 cm; Arme gestreckt, Stange 176 cm.
+Sitz, Stange 5 cm vor dem Gesicht in der Führung; Obergriff 60 cm; Arme gestreckt, Stange 170 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Stange 176 → 122 cm vor das Kinn.
+1. **Senken (0,0–1,4 s):** Stange 170 → 122 cm vor das Kinn.
 2. **Drücken (1,4–2,6 s).**
 3. **Oben (2,6–3,0 s).**
 
@@ -25,7 +25,7 @@ Sitz, Stange 5 cm vor dem Gesicht in der Führung; Obergriff 60 cm; Arme gestrec
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 176 cm | 122 cm | senkrecht in der Führung |
+| Stange | 170 cm | 122 cm | senkrecht in der Führung |
 
 ## Bleibt ruhig
 

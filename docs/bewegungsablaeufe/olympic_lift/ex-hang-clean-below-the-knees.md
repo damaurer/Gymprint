@@ -14,12 +14,12 @@ Gerät: [Langhantel](../geraete/langhantel.md) mit Bumpern.
 
 ## Ausgangsposition
 
-Stand hüftbreit; Griff 55 cm; Stange 40 cm hoch (knapp unter den Knien), Knie 45°, Hüfte 80°, Rücken 40° über der
+Stand hüftbreit; Griff 55 cm; Stange 38 cm hoch (3 cm unter den Kniescheiben, Knie 43 cm hoch), Knie 45°, Hüfte 80°, Rücken 40° über der
 Waagerechten; Schultern 5 cm vor der Stange.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Zug (0,0–0,35 s):** Knie unter die Stange, Stange gleitet an den Oberschenkeln bis 70 cm; volle Streckung.
+1. **Zug (0,0–0,35 s):** Knie schieben unter die Stange, die Stange gleitet an den Oberschenkeln nach oben; in der vollen Streckung (Hüfte und Knie gestreckt, Fersen 8 cm hoch, Schultern 5 cm hochgezogen) liegt sie an der Leiste bzw. am oberen Oberschenkel, 90 cm hoch, und steigt mit Schwung weiter bis 105 cm.
 2. **Unter die Stange (0,35–0,6 s):** Füße schulterbreit, Ellbogen hoch und herum.
 3. **Fang (0,6–0,9 s):** tiefe Frontkniebeuge, Stange 92 cm.
 4. **Aufstehen (0,9–2,5 s).**
@@ -29,7 +29,7 @@ Waagerechten; Schultern 5 cm vor der Stange.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 40 cm | 105 cm, Fang 92 cm | nah am Körper |
+| Stange | 38 cm | volle Streckung 90 cm, höchster Punkt 105 cm, Fang 92 cm | nah am Körper, leicht S-förmig |
 
 ## Bleibt ruhig
 

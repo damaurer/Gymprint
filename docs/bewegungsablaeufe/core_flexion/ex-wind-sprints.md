@@ -13,7 +13,7 @@ in der Luft).
 
 ## Ausgangsposition
 
-Hang im Obergriff 55 cm, Arme und Beine gestreckt, Füße 5 cm über dem Boden.
+Hang im Obergriff 55 cm, Arme und Beine gestreckt, Fußsohlen 22 cm über dem Boden (Schultergelenke 164 cm, Hüftgelenke 113 cm).
 
 ## Ablauf (ein Zyklus 1,2 s)
 
@@ -24,7 +24,7 @@ Hang im Obergriff 55 cm, Arme und Beine gestreckt, Füße 5 cm über dem Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Knie | 50 cm | 105 cm, 40 cm vor | schneller Bogen |
+| Knie | 67 cm | 128 cm, 42 cm vor | schneller Bogen |
 
 ## Bleibt ruhig
 

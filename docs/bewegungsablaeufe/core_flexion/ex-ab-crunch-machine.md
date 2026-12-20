@@ -28,7 +28,7 @@ neben dem Kopf.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 120 cm über dem Boden | 105 cm, 25 cm vor | Bogen um die Achse |
+| Schultern | 104 cm über dem Boden (Sitz 45, Hüftgelenk 53, Rumpf 51) | 89 cm, 25 cm weiter vorn | Bogen nach vorn unten |
 | Stapel | unten | 20 cm | senkrecht |
 
 ## Bleibt ruhig

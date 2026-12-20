@@ -16,7 +16,7 @@ Sitz, Untergriff Handmitten 25 cm, Arme gestreckt; Oberkörper 10° zurück.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen beugen bis 140°, zeigen nach vorn unten; Stange 196 → 130 cm.
+1. **Ziehen (0,0–1,3 s):** Ellbogen beugen bis 140°, zeigen nach vorn unten; Stange 173 → 110 cm.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,7 +24,7 @@ Sitz, Untergriff Handmitten 25 cm, Arme gestreckt; Oberkörper 10° zurück.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | über dem Kopf | 100 cm, 15 cm vor den Rippen | Bogen nach vorn unten |
+| Ellbogen | über dem Kopf | 85 cm, 15 cm vor den Rippen | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 

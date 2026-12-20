@@ -23,7 +23,7 @@ Stand, Füße 40 cm, Knie 15°; Arme gestreckt über dem Kopf.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 210 cm | 20 cm, hinter den Fersen | großer Bogen |
+| Hände | 200 cm | 20 cm, hinter den Fersen | großer Bogen |
 
 ## Bleibt ruhig
 

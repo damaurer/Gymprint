@@ -24,7 +24,7 @@ unteren Brustkorb), Rückweg 0,8–2,5 s.
 
 | Punkt | Bahn |
 |---|---|
-| Griff | gerade, 55 → 75 cm hoch |
+| Griff | gerade, 55 → 70 cm hoch |
 
 ## Bleibt ruhig
 

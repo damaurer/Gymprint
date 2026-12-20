@@ -22,7 +22,7 @@ Fußballen, gleiche Länge zu beiden Händen (je 60 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Hoch (0,0–0,8 s):** Sprunggelenke 0° → 40° Plantarflexion, Fersen 11 cm hoch, Körper und Hände steigen 9 cm,
+1. **Hoch (0,0–0,8 s):** Sprunggelenke 0° → 40° Plantarflexion, Fersen 11 cm hoch, Körper und Hände steigen 7 cm,
    Band dehnt sich entsprechend.
 2. **Halten (0,8–1,8 s):** 1 s.
 3. **Absenken (1,8–3,0 s):** langsam bis zum Bodenkontakt der Fersen.
@@ -32,7 +32,7 @@ Fußballen, gleiche Länge zu beiden Händen (je 60 cm).
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Fersen | am Boden | 11 cm hoch | Bogen |
-| Hände | 151 cm | 160 cm | senkrecht |
+| Hände | 151 cm | 158 cm | senkrecht |
 
 ## Bleibt ruhig
 

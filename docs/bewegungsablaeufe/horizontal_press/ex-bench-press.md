@@ -8,7 +8,7 @@ Bankdrücken mit Langhantel: Stange über den Augen, Füße fest; weiter als sch
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md) 60 kg; [Rack](../geraete/rack.md) mit Ablage auf 100 cm
+[Langhantel](../geraete/langhantel.md) 60 kg; [Rack](../geraete/rack.md) mit Ablagen auf 105 cm (7 cm unter der Stange bei gestreckten Armen)
 
 ## Ausgangsposition
 

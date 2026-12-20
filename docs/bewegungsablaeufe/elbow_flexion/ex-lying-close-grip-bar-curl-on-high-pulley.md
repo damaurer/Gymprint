@@ -13,8 +13,7 @@ Stange im engen Untergriff zur Stirn beugen.
 
 ## Ausgangsposition
 
-Rückenlage, Kopf 30 cm vor dem Turm; Oberarme senkrecht nach oben, Ellbogen 85 cm; Arme gestreckt, Untergriff 20 cm, Stange
-110 cm; Seil senkrecht nach oben.
+Rückenlage, Kopf 30 cm vor dem Turm; Oberarme senkrecht nach oben, Ellbogen 85 cm; Arme gestreckt, Untergriff 20 cm, Stange 118 cm; Seil senkrecht nach oben.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -26,7 +25,7 @@ Rückenlage, Kopf 30 cm vor dem Turm; Oberarme senkrecht nach oben, Ellbogen 85 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 110 cm | 65 cm, über der Stirn | Bogen um die Ellbogen |
+| Stange | 118 cm | 65 cm, über der Stirn | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 

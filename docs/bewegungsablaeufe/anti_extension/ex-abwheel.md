@@ -14,7 +14,7 @@ Geräte: [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md) (Bauchrol
 ## Ausgangsposition
 
 - **Kontakt:** beide Knie (hüftbreit) auf der Matte, Fußspitzen aufgestellt; Rad am Boden unter den Schultern.
-- **Hände:** Obergriff an beiden Griffen, Arme gestreckt senkrecht, Schultergelenke 65 cm hoch.
+- **Hände:** Obergriff an beiden Griffen, Arme gestreckt senkrecht, Schultergelenke 71 cm hoch (Radachse 9 cm plus Arm 62 cm).
 - **Hüfte:** 90° gebeugt (Oberschenkel senkrecht), Rücken leicht gerundet (Becken nach hinten gekippt).
 - **Kopf:** in Verlängerung, Blick zum Rad.
 
@@ -32,7 +32,7 @@ Geräte: [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md) (Bauchrol
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Rad | unter den Schultern | 100 cm weiter vorn | rollt geradeaus |
-| Schultern | 65 cm hoch | 22 cm hoch, 60 cm weiter vorn | Bogen nach vorn unten |
+| Schultern | 71 cm hoch | 22 cm hoch, 60 cm weiter vorn | Bogen nach vorn unten |
 | Hüfte | 50 cm hoch über den Knien | 15 cm hoch | Bogen |
 
 ## Bleibt ruhig

@@ -16,7 +16,7 @@ Wie [Rudern mit Langhantel](ex-row.md), Obergriff schulterbreit (50 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Ziehen (0,0–0,9 s):** Stange 62 → 86 cm an den unteren Bauch; Ellbogen 10 cm am Rumpf vorbei.
+1. **Ziehen (0,0–0,9 s):** Stange 56 → 86 cm an den unteren Bauch; Ellbogen 10 cm am Rumpf vorbei.
 2. **Oben (0,9–1,2 s).**
 3. **Absenken (1,2–3,0 s).**
 
@@ -24,7 +24,7 @@ Wie [Rudern mit Langhantel](ex-row.md), Obergriff schulterbreit (50 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 62 cm | 86 cm | senkrecht |
+| Stange | 56 cm | 86 cm | senkrecht |
 
 ## Bleibt ruhig
 

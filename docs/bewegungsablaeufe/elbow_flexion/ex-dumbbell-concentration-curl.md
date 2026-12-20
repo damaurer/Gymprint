@@ -18,7 +18,7 @@ Oberschenkelinnenseite 8 cm vor dem Knie (52 cm); Arm hängt gestreckt, Hantel 2
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Unterarm hoch, Hantel bis 90 cm, vor die rechte Schulter; Handfläche zeigt zur Schulter.
+1. **Beugen (0,0–1,0 s):** Unterarm hoch, Ellbogen 0 → 140°, Hantel bis 77 cm, Richtung rechte Schulter (Schultergelenk 92 cm); Handfläche zeigt zur Schulter.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -26,7 +26,7 @@ Oberschenkelinnenseite 8 cm vor dem Knie (52 cm); Arm hängt gestreckt, Hantel 2
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 25 cm | 90 cm | Halbkreis um den Ellbogen |
+| Hantel | 25 cm | 77 cm | Halbkreis um den Ellbogen |
 | Ellbogen | 52 cm am Oberschenkel | 52 cm | ruhig |
 
 ## Bleibt ruhig

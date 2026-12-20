@@ -27,7 +27,7 @@ Gerät: [Schlitten (Prowler, Zugschlitten)](../geraete/schlitten.md) mit 40 kg; 
 | Punkt | Anfang | Je Doppelschritt | Bahn |
 |---|---|---|---|
 | Hände/Schlitten | 100 cm | 90 cm vorwärts | gerade |
-| Becken | 80 cm | 90 cm vorwärts, ±2 cm | gerade |
+| Becken | 67 cm | 90 cm vorwärts, ±2 cm | gerade |
 
 ## Bleibt ruhig
 

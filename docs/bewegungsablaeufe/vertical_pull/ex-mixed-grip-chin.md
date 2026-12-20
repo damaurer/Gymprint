@@ -13,12 +13,12 @@ das Kinn über der Stange ist.
 
 ## Ausgangsposition
 
-Toter Hang, Handmitten 55 cm, rechts Obergriff, links Untergriff; Schultergelenke 146 cm.
+Toter Hang, Handmitten 55 cm, rechts Obergriff, links Untergriff; Schultergelenke 164 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
 1. **Zug (0,0–1,3 s):** rechter Ellbogen nach unten außen, linker Ellbogen nach vorn unten nah am Körper; Schultergelenke
-   146 → 205 cm; Rumpf bleibt gerade zur Stange.
+   164 → 214 cm, Kinn 3 cm über der Stange; Rumpf bleibt gerade zur Stange.
 2. **Oben (1,3–1,7 s).**
 3. **Absenken (1,7–3,6 s).** Im nächsten Satz Griffe tauschen.
 
@@ -26,7 +26,7 @@ Toter Hang, Handmitten 55 cm, rechts Obergriff, links Untergriff; Schultergelenk
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 146 cm | 205 cm | senkrecht |
+| Schultergelenke | 164 cm | 214 cm | senkrecht |
 
 ## Bleibt ruhig
 

@@ -14,12 +14,12 @@ und den Oberkörper bis in die Linie der Beine heben, nicht höher.
 ## Ausgangsposition
 
 Fersen unter der Rolle, Beine gestreckt; Oberkante der Polster in der Leiste; Rumpf hängt nach vorn unten (Hüfte 90°
-gebeugt gegen die Beinlinie, Kopf 35 cm über dem Boden); Arme vor der Brust gekreuzt.
+gebeugt gegen die Beinlinie, Scheitel 39 cm über dem Boden); Arme vor der Brust gekreuzt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
 1. **Heben (0,0–1,4 s):** Hüfte streckt 90 → 0°, Rumpf schwenkt um die Polsterkante bis in die Verlängerung der Beine
-   (45° zum Boden); Kopf steigt 35 → 120 cm.
+   (45° zum Boden); Scheitel steigt 39 → 161 cm.
 2. **Oben (1,4–1,8 s).**
 3. **Senken (1,8–3,6 s).**
 
@@ -27,7 +27,7 @@ gebeugt gegen die Beinlinie, Kopf 35 cm über dem Boden); Arme vor der Brust gek
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 35 cm | 120 cm | Viertelkreis um die Polsterkante |
+| Kopf | 39 cm | 161 cm | Viertelkreis um die Polsterkante |
 
 ## Bleibt ruhig
 

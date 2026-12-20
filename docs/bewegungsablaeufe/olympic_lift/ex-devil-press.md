@@ -23,7 +23,7 @@ Stand hüftbreit hinter den Hanteln.
 3. **Hoch und Füße vor (1,6–2,4 s):** hochdrücken, Füße springen 25 cm hinter die Hanteln, breit.
 4. **Schwung (2,4–3,0 s):** Rumpf 70° vor, Hüfte 100°; Hanteln schwingen zwischen den Beinen 20 cm nach hinten.
 5. **Hoch (3,0–3,6 s):** Hüfte streckt explosiv, Arme schwingen fast gestreckt nach vorn oben bis über den Kopf (Hanteln
-   225 cm), Ellbogen am Ende gestreckt.
+   203 cm), Ellbogen am Ende gestreckt.
 6. **Zurück (3,6–5,0 s):** Hanteln vor den Körper zum Boden.
 
 ## Wege

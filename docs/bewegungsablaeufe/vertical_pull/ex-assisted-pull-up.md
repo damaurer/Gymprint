@@ -15,12 +15,12 @@ Stange gelegt und durchgezogen; Schlaufe hängt unten 75 cm unter der Stange.
 ## Ausgangsposition
 
 Obergriff etwas weiter als schulterbreit (60 cm); rechtes Knie 90° gebeugt in der Schlaufe (Band unter dem Schienbein
-direkt unter dem Knie), linkes Bein gestreckt; Arme gestreckt, Schultergelenke 146 cm; Band 70 cm gedehnt.
+direkt unter dem Knie), linkes Bein gestreckt; Arme gestreckt, Schultergelenke 164 cm, Hüftgelenke 113 cm, rechtes Knie 68 cm hoch; Band 82 cm gedehnt (Schlaufe 157 statt 75 cm unter der Stange).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen zu den Rippen, Schultergelenke 146 → 205 cm, Kinn über der Stange; Band zieht sich
-   zusammen (Dehnung 70 → 15 cm).
+1. **Zug (0,0–1,3 s):** Ellbogen zu den Rippen, Schultergelenke 164 → 214 cm, Kinn 3 cm über der Stange; Band zieht sich
+   zusammen (Dehnung 82 → 32 cm).
 2. **Oben (1,3–1,6 s).**
 3. **Absenken (1,6–3,6 s):** Band dehnt sich wieder.
 
@@ -28,8 +28,8 @@ direkt unter dem Knie), linkes Bein gestreckt; Arme gestreckt, Schultergelenke 1
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Knie im Band | 100 cm | 155 cm | senkrecht |
-| Schultergelenke | 146 cm | 205 cm | senkrecht |
+| Knie im Band | 68 cm | 118 cm | senkrecht |
+| Schultergelenke | 164 cm | 214 cm | senkrecht |
 
 ## Bleibt ruhig
 

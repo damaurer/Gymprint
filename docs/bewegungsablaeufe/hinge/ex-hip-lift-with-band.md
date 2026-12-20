@@ -17,7 +17,7 @@ Rückenlage mittig im Rack, Band liegt über den Hüftbeugen; Knie 90°, Füße 
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Heben (0,0–1,0 s):** Becken 10 → 42 cm gegen das Band, Band dehnt sich und wird zum Dreieck.
+1. **Heben (0,0–1,0 s):** Becken 10 → 28 cm gegen das Band, Band dehnt sich und wird zum Dreieck.
 2. **Pause (1,0–1,4 s).**
 3. **Senken (1,4–3,0 s).**
 
@@ -25,8 +25,8 @@ Rückenlage mittig im Rack, Band liegt über den Hüftbeugen; Knie 90°, Füße 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 10 cm | 42 cm | Bogen |
-| Band (Mitte) | 22 cm | 55 cm | Spitze des Dreiecks |
+| Hüftgelenk | 10 cm | 28 cm | Bogen |
+| Band (Mitte) | 22 cm | 40 cm | Spitze des Dreiecks |
 
 ## Bleibt ruhig
 

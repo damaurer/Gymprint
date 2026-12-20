@@ -9,19 +9,18 @@ Hände halten die seitlichen Pfosten.
 
 ## Gerät und Aufbau
 
-Gerät: [Strongman-Geräte](../geraete/strongman.md), Yoke mit Querbalken 140 cm hoch (gepolstert), Pfosten 120 cm
+Gerät: [Strongman-Geräte](../geraete/strongman.md), Yoke mit Querbalken 137 cm hoch (gepolstert), Pfosten 120 cm
 auseinander, je Seite 2 × 20 kg; Gesamtlast 155 kg.
 
 ## Ausgangsposition
 
-- Unter dem Balken stehend, Balken auf dem oberen Trapez (wie Kniebeuge, 3 cm unter dem 7. Halswirbel), Füße
-  hüftbreit, Knie 15°.
+- Unter dem Balken stehend, Balken auf dem oberen Trapez (wie Kniebeuge, 3 cm unter dem 7. Halswirbel), Füße hüftbreit, Knie 25° gebeugt (Balken auf dem Trapez 137 cm).
 - Hände greifen die Pfosten seitlich auf Schulterhöhe (141 cm), Arme 60° abgespreizt, Ellbogen 30°.
 - Rücken gerade, Blick nach vorn.
 
 ## Ablauf
 
-1. **Anheben (0,0–0,8 s):** Knie strecken von 15° auf 5°, das Yoke hebt sich 6 cm von den Böcken (Füße der Pfosten
+1. **Anheben (0,0–0,8 s):** Knie strecken von 25° auf 5°, das Yoke hebt sich 6 cm von den Böcken (Füße der Pfosten
    heben 6 cm vom Boden).
 2. **Gehen (ein Doppelschritt 0,8 s):** Schritte je 35 cm, Füße heben nur 3 cm, schnelle Frequenz (2,5 Schritte je
    Sekunde); Becken bleibt fast auf gleicher Höhe (±1 cm), das Yoke schwingt seitlich höchstens 3 cm; Knie bleiben

@@ -18,7 +18,7 @@ rechten Hüfte.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Ausholen (0,0–0,7 s):** rechter Arm führt den Ball nach oben über den Kopf und 20 cm hinter den Kopf (Hand 215 cm),
+1. **Ausholen (0,0–0,7 s):** rechter Arm führt den Ball nach oben über den Kopf und 20 cm hinter den Kopf (Hand 200 cm),
    Körper streckt, Fersen 3 cm hoch.
 2. **Schlag (0,7–1,1 s):** Rumpf beugt explosiv (Wirbelsäule 40°, Hüfte 50°), Arm zieht gestreckt nach vorn unten,
    Ball verlässt die Hand bei 120 cm und trifft 30 cm vor dem linken Fuß auf.
@@ -28,7 +28,7 @@ rechten Hüfte.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ball | 90 cm, rechts | 215 cm hinter dem Kopf, dann Boden vor dem linken Fuß | großer Bogen über den Kopf |
+| Ball | 90 cm, rechts | 200 cm hinter dem Kopf, dann Boden vor dem linken Fuß | großer Bogen über den Kopf |
 
 ## Bleibt ruhig
 

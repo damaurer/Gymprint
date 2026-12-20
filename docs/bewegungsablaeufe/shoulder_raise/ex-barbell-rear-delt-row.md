@@ -12,11 +12,11 @@ Langhantelrudern für die hintere Schulter: weiter Obergriff, Oberkörper fast w
 
 ## Ausgangsposition
 
-Stand, Knie 20°; Oberkörper 80° vor; Obergriff 80 cm; Stange hängt (45 cm).
+Stand, Knie 20°; Oberkörper 80° vor; Obergriff 80 cm; Stange hängt (38 cm; Hüftgelenke 87, Schultergelenke 100 cm).
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Ellbogen seitlich 90°; Stange bis 5 cm unter die obere Brust (95 cm).
+1. **Ziehen (0,0–1,0 s):** Ellbogen seitlich 90°; Stange bis 5 cm unter die obere Brust (88 cm).
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,2 s).**
 
@@ -24,7 +24,7 @@ Stand, Knie 20°; Oberkörper 80° vor; Obergriff 80 cm; Stange hängt (45 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 45 cm | 95 cm | senkrecht unter den Schultern |
+| Stange | 38 cm | 88 cm | senkrecht unter den Schultern |
 
 ## Bleibt ruhig
 

@@ -18,7 +18,7 @@ Toter Hang, Handmitten 90 cm; Oberkörper senkrecht, Kopf 15° vor.
 ## Ablauf (eine Wiederholung 3,8 s)
 
 1. **Zug (0,0–1,5 s):** Ellbogen beugen bis 90°, gerade nach unten unter die Hände; Körper steigt unter der Stange senkrecht;
-   Stange 5 cm hinter dem Nacken (Schultergelenke 196 cm).
+   Stange 5 cm hinter dem Nacken (Schultergelenke 212 cm).
 2. **Oben (1,5–1,8 s).**
 3. **Absenken (1,8–3,8 s).**
 
@@ -26,7 +26,7 @@ Toter Hang, Handmitten 90 cm; Oberkörper senkrecht, Kopf 15° vor.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 150 cm | 196 cm | senkrecht, 5 cm vor der Stange |
+| Schultergelenke | 170 cm | 212 cm | senkrecht, 5 cm vor der Stange |
 
 ## Bleibt ruhig
 

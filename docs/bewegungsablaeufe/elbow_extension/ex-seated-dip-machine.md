@@ -13,11 +13,11 @@ Schultern unten.
 
 ## Ausgangsposition
 
-Sitz, Gurt über den Oberschenkeln; Griffe neben dem Rumpf auf Brusthöhe (115 cm), Ellbogen 90° nach hinten.
+Sitz, Gurt über den Oberschenkeln; Griffe neben dem Rumpf auf Höhe der unteren Brust (95 cm, Sitz 48 cm), Ellbogen 90° nach hinten.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** Griffe 115 → 70 cm neben der Hüfte, Arme gestreckt.
+1. **Drücken (0,0–1,0 s):** Griffe 95 → 55 cm neben der Hüfte, Arme gestreckt.
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Sitz, Gurt über den Oberschenkeln; Griffe neben dem Rumpf auf Brusthöhe (115 c
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 115 cm | 70 cm | Bogen um die Achse hinter dem Sitz |
+| Griffe | 95 cm | 55 cm | Bogen um die Achse hinter dem Sitz |
 
 ## Bleibt ruhig
 

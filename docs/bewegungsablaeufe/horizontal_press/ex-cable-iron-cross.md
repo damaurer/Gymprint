@@ -24,7 +24,7 @@ Stand mittig, Schrittstellung; Arme seitlich 45° über Schulterhöhe gestreckt,
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 170 cm, seitlich außen | 95 cm, vor der Hüfte gekreuzt | Viertelkreise seitlich nach unten innen |
+| Griffe | 183 cm, seitlich außen | 95 cm, vor der Hüfte gekreuzt | Viertelkreise seitlich nach unten innen |
 
 ## Bleibt ruhig
 

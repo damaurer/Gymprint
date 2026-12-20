@@ -8,7 +8,7 @@ Inverted Row an Schlingen: Gurte am Rack, Körper liegt fast waagrecht mit den F
 
 ## Gerät und Aufbau
 
-[Schlingentrainer](../geraete/schlingentrainer.md) am [Rack](../geraete/rack.md), Griffe 75 cm hoch.
+[Schlingentrainer](../geraete/schlingentrainer.md) am [Rack](../geraete/rack.md), Griffe 110 cm hoch.
 
 ## Ausgangsposition
 

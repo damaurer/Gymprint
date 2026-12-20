@@ -17,7 +17,7 @@ Stand, Fersen 25 cm; rechter Arm gestreckt waagrecht nach vorn (Hand 141 cm), li
 
 ## Ablauf (eine Wiederholung 2,0 s je Seite)
 
-1. **Kick (0,0–0,7 s):** rechtes Bein gestreckt nach vorn oben, Hüfte 0 → 90°, Zehen zur Hand gezogen (Fuß 125 cm).
+1. **Kick (0,0–0,7 s):** rechtes Bein gestreckt nach vorn oben, Hüfte 0 → 110°, Zehen zur Hand gezogen (Fuß 120 cm, 30 cm unter der Hand).
 2. **Senken (0,7–1,4 s).**
 3. **Stand (1,4–2,0 s).** Danach linkes Bein mit linkem Arm.
 
@@ -25,7 +25,7 @@ Stand, Fersen 25 cm; rechter Arm gestreckt waagrecht nach vorn (Hand 141 cm), li
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | Boden | 125 cm | Viertelkreis um die Hüfte |
+| Rechter Fuß | Boden | 120 cm | Viertelkreis um die Hüfte |
 
 ## Bleibt ruhig
 

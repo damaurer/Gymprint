@@ -24,7 +24,7 @@ Rückenlage, beide Beine gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | Boden | 40 cm, über der Brust | Bogen |
+| Rechtes Knie | Boden | 50 cm, über der Brust | Bogen |
 
 ## Bleibt ruhig
 

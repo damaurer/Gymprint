@@ -24,7 +24,7 @@ Bauchlage auf der Lehne; Arme hängen, Daumen vorn.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 40 cm | vor dem Kopf, 130 cm | Bogen nach vorn außen |
+| Hanteln | 25 cm | vor dem Kopf, 115 cm | Bogen nach vorn außen |
 
 ## Bleibt ruhig
 

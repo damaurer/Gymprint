@@ -16,7 +16,7 @@ Wie [Spider Curl](ex-spider-curl.md), gerade Stange, Untergriff 48 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** 61 → 100 cm.
+1. **Beugen (0,0–1,0 s):** 53 → 109 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -24,7 +24,7 @@ Wie [Spider Curl](ex-spider-curl.md), gerade Stange, Untergriff 48 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 61 cm | 100 cm | Halbkreis |
+| Stange | 53 cm | 109 cm | Halbkreis |
 
 ## Bleibt ruhig
 

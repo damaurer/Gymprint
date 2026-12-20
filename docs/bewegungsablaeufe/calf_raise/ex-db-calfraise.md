@@ -21,8 +21,7 @@ Geräte: [Kurzhanteln](../geraete/kurzhantel.md) (2 × 12,5 kg), Brett bzw. Stuf
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke von 15° Dorsal- auf 35° Plantarflexion; Körper und Hanteln steigen senkrecht
-   11 cm. Hanteln bleiben neben den Oberschenkeln und pendeln nicht.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke von 15° Dorsal- auf 35° Plantarflexion; Körper und Hanteln steigen senkrecht 10 cm. Hanteln bleiben neben den Oberschenkeln und pendeln nicht.
 2. **Halten (1,0–1,5 s).**
 3. **Absenken (1,5–3,5 s):** langsam, bis die Fersen den Boden berühren.
 
@@ -30,8 +29,8 @@ Geräte: [Kurzhanteln](../geraete/kurzhantel.md) (2 × 12,5 kg), Brett bzw. Stuf
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fersen | am Boden (Brett 7 cm) | 14 cm über der Brettoberkante | Bogen |
-| Hanteln | 87 cm | 98 cm | senkrecht |
+| Fersen | am Boden (Brett 7 cm) | 10 cm über der Brettoberkante | Bogen |
+| Hanteln | 87 cm | 97 cm | senkrecht |
 
 ## Bleibt ruhig
 

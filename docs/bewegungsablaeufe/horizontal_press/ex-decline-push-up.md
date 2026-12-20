@@ -27,7 +27,7 @@ Wie [Liegestütz mit erhöhten Füßen](ex-push-ups-decline.md).
 |---|---|---|---|
 | Schultern | 62 cm | 17 cm | Bogen um die Füße, 3 cm nach vorn |
 | Brustbein | 52 cm | 8 cm über dem Boden | senkrecht zum Boden |
-| Hüfte | 45 cm | 12 cm | in Körperlinie |
+| Hüfte | 57 cm | 29 cm | in Körperlinie |
 
 ## Bleibt ruhig
 

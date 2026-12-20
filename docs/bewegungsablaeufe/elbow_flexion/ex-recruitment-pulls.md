@@ -9,11 +9,11 @@ leicht gebeugt; 3–5 s mit aller Kraft nach unten ziehen, ohne dass sich der K�
 
 ## Gerät und Aufbau
 
-[Fingerboard](../geraete/klimmzugstange.md) an der Wand, Leiste 205 cm.
+[Fingerboard](../geraete/klimmzugstange.md) an der Wand, Leiste 185 cm.
 
 ## Ausgangsposition
 
-Stand unter dem Brett; rechte Hand an der Leiste, Ellbogen 135°; linker Arm hängt.
+Stand unter dem Brett; rechte Hand an der Leiste, Ellbogen 90° gebeugt, Oberarm 40° über der Waagrechten nach vorn oben (Ellbogen 160 cm, 22 cm vor der Schulter), Unterarm schräg nach oben; linker Arm hängt.
 
 ## Ablauf (ein Zug je Seite 6,0 s)
 
@@ -24,7 +24,7 @@ Stand unter dem Brett; rechte Hand an der Leiste, Ellbogen 135°; linker Arm hä
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | 205 cm | 205 cm | keine Bewegung |
+| Rechte Hand | 185 cm | 185 cm | keine Bewegung |
 
 ## Bleibt ruhig
 

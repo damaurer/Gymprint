@@ -17,11 +17,11 @@ Toter Hang, Handmitten 85 cm, Oberkörper 20° zurück, Brust raus.
 
 ## Ablauf (zwei Wiederholungen 8,0 s)
 
-1. **Vor (0,0–1,5 s):** Ellbogen nach unten hinten, obere Brust an die Stange (Schultergelenke 200 cm, 12 cm hinter der
+1. **Vor (0,0–1,5 s):** Ellbogen nach unten hinten, obere Brust an die Stange (Schultergelenke 220 cm, 12 cm hinter der
    Stange).
 2. **Absenken (1,5–4,0 s).**
 3. **Hinter (4,0–5,5 s):** Oberkörper senkrecht, Kopf leicht vor; Ellbogen nach unten außen; Stange 5 cm hinter dem
-   Nacken (Schultergelenke 198 cm, 8 cm vor der Stange).
+   Nacken (Schultergelenke 215 cm, 8 cm vor der Stange).
 4. **Absenken (5,5–8,0 s).**
 
 ## Wege

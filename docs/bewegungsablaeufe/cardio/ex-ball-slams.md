@@ -17,7 +17,7 @@ Stand schulterbreit, Ball mit beiden Händen vor den Hüften (80 cm).
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Hoch (0,0–0,6 s):** Arme gestreckt über den Kopf, Ball 235 cm hoch; Fersen heben 5 cm; Körper gestreckt.
+1. **Hoch (0,0–0,6 s):** Arme gestreckt über den Kopf, Ball 212 cm hoch (Griffmitte über Kopf 207 cm plus 5 cm auf den Ballen); Fersen heben 5 cm; Körper gestreckt.
 2. **Schlagen (0,6–0,9 s):** Rumpf beugt sich schnell (Hüfte 80°, Knie 40°), Arme schlagen gestreckt nach unten; Ball
    trifft den Boden 30 cm vor den Füßen, bleibt liegen.
 3. **Aufnehmen (0,9–1,8 s):** Hocke (Knie 100°), Hände greifen den Ball seitlich.
@@ -27,7 +27,7 @@ Stand schulterbreit, Ball mit beiden Händen vor den Hüften (80 cm).
 
 | Punkt | Bahn |
 |---|---|
-| Ball | 80 → 235 → Boden 30 cm vor den Füßen → 80 cm |
+| Ball | 80 → 212 → Boden 30 cm vor den Füßen → 80 cm |
 
 ## Bleibt ruhig
 

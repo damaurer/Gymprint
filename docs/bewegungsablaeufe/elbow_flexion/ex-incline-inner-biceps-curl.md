@@ -17,7 +17,7 @@ Wie [Kurzhantelcurl auf der Schrägbank](ex-incline-dumbbell-curl.md), Arme 15°
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Hanteln bis 98 cm, 25 cm außerhalb der Schultern.
+1. **Beugen (0,0–1,0 s):** Hanteln bis 86 cm, 25 cm außerhalb der Schultern.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -25,7 +25,7 @@ Wie [Kurzhantelcurl auf der Schrägbank](ex-incline-dumbbell-curl.md), Arme 15°
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 51 cm, außen | 98 cm, außen | Bogen |
+| Hanteln | 33 cm, außen | 86 cm, außen | Bogen |
 
 ## Bleibt ruhig
 

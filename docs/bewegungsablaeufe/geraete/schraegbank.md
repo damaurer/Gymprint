@@ -20,8 +20,8 @@ Bank mit verstellbarer Rückenlehne und Sitz für Schrägbank-, Negativbank- und
 
 | Stellung | Lehne | Sitz | Lage der Person |
 |---|---|---|---|
-| Schrägbank | 30° (leicht 15°, steil 45°) | 15° | Gesäß in der Ecke, Schultergelenke 98 cm hoch, Füße flach am Boden |
-| Schulterdrücken | 85° | 15° | aufrecht, Rücken an der Lehne, Schultergelenke 122 cm hoch |
+| Schrägbank | 30° (leicht 15°, steil 45°) | 15° | Gesäß in der Ecke (Hüftgelenke 53 cm), Schultergelenke 82 cm hoch (bei 45°: 92 cm), Füße flach am Boden |
+| Schulterdrücken | 85° | 15° | aufrecht, Rücken an der Lehne, Schultergelenke 104 cm hoch (Sitz 44 cm plus 60 cm) |
 | Negativbank | −15° (Kopf tiefer) | 0° | Beine hinter den Fußrollen eingehakt, Kopf 30 cm tiefer als das Becken |
 | Flachbank | 0° | 0° | wie Flachbank, Polsterspalt 2 cm |
 

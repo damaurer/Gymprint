@@ -14,7 +14,7 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 2 × 12 kg; eine liegt 10 cm vor 
 
 ## Ausgangsposition
 
-Füße 45° nach links gedreht, etwas breiter als schulterbreit; rechte Kettlebell gestreckt über dem Kopf (225 cm).
+Füße 45° nach links gedreht, etwas breiter als schulterbreit; rechte Kettlebell gestreckt über dem Kopf (205 cm).
 
 ## Ablauf (eine Wiederholung 6,0 s)
 
@@ -28,7 +28,7 @@ Füße 45° nach links gedreht, etwas breiter als schulterbreit; rechte Kettlebe
 
 | Punkt | Bahn |
 |---|---|
-| Obere Kettlebell | senkrecht 225 ↔ 155 cm |
+| Obere Kettlebell | senkrecht 205 ↔ 155 cm |
 | Untere Kettlebell | Boden ↔ 60 cm am linken Bein |
 
 ## Bleibt ruhig

@@ -24,7 +24,7 @@ Stand, Knie 20°; Oberkörper 70° vor; linke Hand auf dem linken Knie; rechter 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hand | 45 cm unter der Schulter | vor dem Kopf, schräg außen | Viertelkreis |
+| Hand | 60 cm unter der Schulter | vor dem Kopf, schräg außen | Viertelkreis |
 
 ## Bleibt ruhig
 

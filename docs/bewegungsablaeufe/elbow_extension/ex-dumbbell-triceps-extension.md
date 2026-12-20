@@ -16,7 +16,7 @@ Wie [Trizeps-Überkopfstrecken](ex-trioverhead.md) (stehend oder sitzend).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** 207 → 152 cm.
+1. **Senken (0,0–1,4 s):** 203 → 152 cm.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -24,7 +24,7 @@ Wie [Trizeps-Überkopfstrecken](ex-trioverhead.md) (stehend oder sitzend).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 207 cm | 152 cm | Halbkreis um die Ellbogen |
+| Hantel | 203 cm | 152 cm | Halbkreis um die Ellbogen |
 
 ## Bleibt ruhig
 

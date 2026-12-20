@@ -13,18 +13,18 @@ strecken und kontrolliert zurück.
 
 ## Ausgangsposition
 
-Stand über der Bank mit dem Rücken zum Anker; Hände hinter dem Kopf (150 cm), Ellbogen 175 cm nach oben.
+Stand über der Bank mit dem Rücken zum Anker; Hände hinter dem Kopf (150 cm), Ellbogen 170 cm nach oben.
 
 ## Ablauf (eine Wiederholung 1,2 s)
 
-1. **Strecken (0,0–0,3 s):** schnell bis 207 cm.
+1. **Strecken (0,0–0,3 s):** schnell bis 203 cm.
 2. **Zurück (0,3–1,2 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 150 cm | 207 cm | Halbkreis |
+| Hände | 150 cm | 203 cm | Halbkreis |
 
 ## Bleibt ruhig
 

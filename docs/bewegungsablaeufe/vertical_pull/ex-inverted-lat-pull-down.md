@@ -16,7 +16,7 @@ Sitz, Untergriff Handmitten 50 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Stange 196 → 128 cm; Ellbogen hinter die Körperlinie.
+1. **Ziehen (0,0–1,3 s):** Stange 173 → 112 cm; Ellbogen hinter die Körperlinie.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,7 +24,7 @@ Sitz, Untergriff Handmitten 50 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 196 cm | 128 cm | senkrecht |
+| Stange | 173 cm | 112 cm | senkrecht |
 
 ## Bleibt ruhig
 

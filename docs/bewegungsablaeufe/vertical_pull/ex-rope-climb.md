@@ -13,7 +13,7 @@ nach oben umgreifen, Füße lösen, Knie zur Brust ziehen, wieder klemmen und au
 
 ## Ausgangsposition
 
-Stand am Seil, beide Hände über dem Kopf am Seil (rechte Hand 210 cm, linke 190 cm).
+Stand am Seil, beide Hände über dem Kopf am Seil (rechte Hand 200 cm, linke 180 cm).
 
 ## Ablauf (ein Zug 4,0 s)
 

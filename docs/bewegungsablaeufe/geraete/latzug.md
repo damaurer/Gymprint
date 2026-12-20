@@ -19,7 +19,7 @@ Sitzstation mit Seilzug von oben für Latziehen; die Oberschenkel werden unter P
 ## Lage der Person
 
 Sitz, Füße flach am Boden, Knie 90°, Oberschenkel unter den Rollen. Gestreckte Arme greifen die Stange über Kopf
-(Griffmitte 196 cm hoch bei sitzender Figur, Schultergelenke 115 cm).
+(Griffmitte 170 cm hoch bei sitzender Figur: Hüftgelenke 57 cm, Schultergelenke 108 cm, mit hochgezogenen Schultern 112 cm, Arm bis Griffmitte 62 cm; im Stand greift die Figur die Stange in der Ruhelage 185 cm und setzt sich mit ihr).
 
 ## In der Animation
 

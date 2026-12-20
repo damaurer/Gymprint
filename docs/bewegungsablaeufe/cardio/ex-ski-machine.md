@@ -14,7 +14,7 @@ Gerät: [Cardiogeräte](../geraete/cardiogeraete.md), Ski-Ergometer, Griffe in R
 
 ## Ausgangsposition
 
-Stand hüftbreit, Knie 10°; Arme gestreckt nach oben vorn (Schulter 150° gebeugt), Hände an den Griffen 200 cm hoch, 30 cm
+Stand hüftbreit, Knie 10°; Arme gestreckt nach oben vorn (Schulter 150° gebeugt), Hände an den Griffen 192 cm hoch, 30 cm
 vor dem Kopf; Ellbogen 15°.
 
 ## Ablauf (ein Zug 1,5 s)
@@ -27,7 +27,7 @@ vor dem Kopf; Ellbogen 15°.
 
 | Punkt | Bahn |
 |---|---|
-| Hände | Bogen von 200 cm vor dem Kopf bis 55 cm neben den Oberschenkeln |
+| Hände | Bogen von 192 cm vor dem Kopf bis 55 cm neben den Oberschenkeln |
 | Becken | 90 ↔ 80 cm, 10 cm zurück |
 
 ## Bleibt ruhig

@@ -12,7 +12,7 @@ Dips mit Unterstützung: Knie auf dem Polster, das Gegengewicht hilft; Ellbogen 
 
 ## Ausgangsposition
 
-Stütz auf den Holmen, Neutralgriff, Arme gestreckt; Schultern 179 cm, tief und weg von den Ohren; Knie 90° gebeugt, Füße hinten gekreuzt, 40 cm über dem Boden; Knie auf dem Polster, Griffe 55 cm; Oberkörper leicht vor; Polster drückt nach oben.
+Stütz auf den Holmen, Neutralgriff, Arme gestreckt; Schultern 179 cm, tief und weg von den Ohren; Knie 90° gebeugt, Unterschenkel liegen waagrecht auf dem Kniepolster (95 cm), Füße hinten gekreuzt, Griffe 55 cm; Oberkörper leicht vor; Polster drückt nach oben.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,7 +25,7 @@ Stütz auf den Holmen, Neutralgriff, Arme gestreckt; Schultern 179 cm, tief und 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 170 cm | 142 cm | senkrecht |
+| Schultern | 179 cm | 151 cm | senkrecht |
 | Kniepolster | 95 cm | 67 cm | senkrecht, folgt dem Körper |
 
 ## Bleibt ruhig

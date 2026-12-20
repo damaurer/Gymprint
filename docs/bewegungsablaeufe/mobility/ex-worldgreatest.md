@@ -26,7 +26,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Linker Ellbogen | 90 cm | 12 cm, neben dem linken Fuß | nach unten |
-| Linke Hand | am Boden | 190 cm | Halbkreis nach oben |
+| Linke Hand | am Boden | 140 cm, senkrecht über der linken Schulter | Halbkreis nach oben |
 
 ## Bleibt ruhig
 

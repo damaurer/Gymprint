@@ -22,7 +22,7 @@ Gerät: [Flachbank](../geraete/flachbank.md).
 ## Ablauf (eine Wiederholung 6,0 s)
 
 1. **Absenken (0,0–3,5 s):** Der gerade Körper dreht um die Schultern langsam nach unten, bis er 10° über der
-   Waagerechten liegt (Füße 24 cm über Bankhöhe); Hüfte bleibt 0°, kein Abknicken. Die Ellbogen ziehen fest.
+   Waagerechten liegt (Füße 24 cm über den Schultergelenken); Hüfte bleibt 0°, kein Abknicken. Die Ellbogen ziehen fest.
 2. **Unten (3,5–4,0 s).**
 3. **Hochheben (4,0–6,0 s):** zurück in die Senkrechte.
 
@@ -30,7 +30,7 @@ Gerät: [Flachbank](../geraete/flachbank.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 136 cm über den Schultern | 134 cm weit, 24 cm über der Bank | Kreisbogen 80° um die Schultern |
+| Füße | 136 cm über den Schultern | 134 cm weit, 24 cm über den Schultern | Kreisbogen 80° um die Schultern |
 | Becken | 51 cm über den Schultern | 50 cm weit, 9 cm hoch | Kreisbogen |
 
 ## Bleibt ruhig

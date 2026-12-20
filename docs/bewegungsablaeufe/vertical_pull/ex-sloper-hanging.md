@@ -9,11 +9,11 @@ halten, absteigen.
 
 ## Gerät und Aufbau
 
-[Klimmzugleiste (Fingerboard)](../geraete/klimmzugstange.md) mit runden Slopern (Wölbung 20°); Stuhl darunter.
+[Klimmzugleiste (Fingerboard)](../geraete/klimmzugstange.md) mit runden Slopern (Wölbung 20°); darunter ein Tritt 20 cm hoch; Sloper-Oberkante 220 cm.
 
 ## Ausgangsposition
 
-Auf dem Stuhl, Hände offen auf den Slopern, 45 cm auseinander, Finger gestreckt nebeneinander.
+Auf dem Tritt stehend, Arme gestreckt, Hände offen auf den Slopern, 45 cm auseinander, Finger gestreckt nebeneinander.
 
 ## Ablauf (Clip 6,0 s)
 

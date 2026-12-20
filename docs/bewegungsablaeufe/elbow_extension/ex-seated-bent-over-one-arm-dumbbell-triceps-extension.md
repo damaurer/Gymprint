@@ -26,7 +26,7 @@ auf dem Oberschenkel.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 50 cm | 78 cm | Viertelkreis |
+| Hantel | 37 cm | 70 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

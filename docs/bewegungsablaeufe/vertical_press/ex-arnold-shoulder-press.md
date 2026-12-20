@@ -25,7 +25,7 @@ Wie [Arnold Press](ex-arnold.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 125 cm | 170 cm | Spirale |
+| Hanteln | 125 cm | 168 cm | Spirale |
 
 ## Bleibt ruhig
 

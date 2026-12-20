@@ -13,11 +13,11 @@ hinter den Kopf senken und strecken.
 
 ## Ausgangsposition
 
-Stand; Obergriff 30 cm; Stange 207 cm.
+Stand; Obergriff 30 cm; Stange 203 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** 207 → 155 cm.
+1. **Senken (0,0–1,4 s):** 203 → 155 cm.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +25,7 @@ Stand; Obergriff 30 cm; Stange 207 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 207 cm | 155 cm | Halbkreis |
+| Stange | 203 cm | 155 cm | Halbkreis |
 
 ## Bleibt ruhig
 

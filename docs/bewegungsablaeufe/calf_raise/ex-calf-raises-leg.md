@@ -22,7 +22,7 @@ Stufe 15 cm hoch ([Kasten (Plyo-Box)](../geraete/kasten.md)), Wand rechts.
 ## Ablauf (eine Wiederholung 6,0 s)
 
 1. **Hochdrücken (0,0–1,2 s):** rechtes Sprunggelenk von 15° Dorsalflexion auf 35° Plantarflexion; Ferse steigt auf
-   14 cm über die Kante, Körper hebt sich senkrecht um 11 cm.
+   10 cm über die Kante, Körper hebt sich senkrecht um 10 cm.
 2. **Halten (1,2–4,2 s):** 3 s oben halten.
 3. **Absenken (4,2–6,0 s):** langsam bis 4 cm unter die Kante.
 
@@ -30,8 +30,8 @@ Stufe 15 cm hoch ([Kasten (Plyo-Box)](../geraete/kasten.md)), Wand rechts.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Ferse | 4 cm unter der Kante | 14 cm über der Kante | Bogen um die Zehengrundgelenke |
-| Becken | — | 11 cm höher | senkrecht, waagerecht |
+| Rechte Ferse | 4 cm unter der Kante | 10 cm über der Kante | Bogen um die Zehengrundgelenke |
+| Becken | — | 10 cm höher | senkrecht, waagerecht |
 
 ## Bleibt ruhig
 

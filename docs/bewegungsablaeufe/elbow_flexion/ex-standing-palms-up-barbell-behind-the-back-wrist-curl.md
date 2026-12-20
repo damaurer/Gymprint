@@ -13,13 +13,13 @@ Finger abrollen und durch Beugen der Handgelenke nach oben hinten ziehen.
 
 ## Ausgangsposition
 
-Stand, Fersen 30 cm; Arme hängen gestreckt; Stange hinter dem Gesäß, 75 cm; Griff schulterbreit, Handflächen zeigen nach
+Stand, Fersen 30 cm; Arme hängen gestreckt; Stange hinter dem Gesäß, 80 cm (Handgelenke 88 cm); Griff schulterbreit, Handflächen zeigen nach
 hinten.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Abrollen (0,0–1,0 s):** Finger öffnen, Stange sinkt bis an die Fingerspitzen (69 cm).
-2. **Beugen (1,0–2,0 s):** Finger schließen, Handgelenke beugen nach hinten oben; Stange 80 cm, 6 cm hinter dem Gesäß.
+1. **Abrollen (0,0–1,0 s):** Finger öffnen, Stange sinkt bis an die Fingerspitzen (73 cm).
+2. **Beugen (1,0–2,0 s):** Finger schließen, Handgelenke beugen nach hinten oben; Stange 86 cm, 6 cm hinter dem Gesäß.
 3. **Halten (2,0–2,4 s).**
 4. **Zurück (2,4–3,0 s).**
 
@@ -27,7 +27,7 @@ hinten.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 75 cm | 69 cm unten, 80 cm oben | kleiner Bogen hinter dem Gesäß |
+| Stange | 80 cm | 73 cm unten, 86 cm oben | kleiner Bogen hinter dem Gesäß |
 
 ## Bleibt ruhig
 

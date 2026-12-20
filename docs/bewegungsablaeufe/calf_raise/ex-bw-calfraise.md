@@ -25,8 +25,7 @@ rechts neben der Figur zum Abstützen.
 ## Ablauf (eine Wiederholung 3,5 s)
 
 1. **Hochdrücken (0,0–1,0 s):** Beide Sprunggelenke strecken sich von 15° Dorsalflexion auf 35° Plantarflexion
-   (50° Weg); die Ferse steigt auf einem Kreisbogen um die Zehengrundgelenke von 4 cm unter auf 14 cm über die
-   Stufenoberkante. Der ganze Körper hebt sich senkrecht um 11 cm (Hüftgelenk von 101 auf 112 cm über dem Boden). Das
+   (50° Weg); die Ferse steigt auf einem Kreisbogen um die Zehengrundgelenke von 4 cm unter auf 10 cm über die Stufenoberkante. Der ganze Körper hebt sich senkrecht um 10 cm (Hüftgelenk von 101 auf 111 cm über dem Boden). Das
    Gewicht bleibt über den Großzehenballen, die Knöchel kippen nicht nach außen.
 2. **Halten (1,0–1,5 s):** oben, Waden fest.
 3. **Absenken (1,5–3,5 s):** langsam zurück, bis die Fersen 4 cm unter der Kante sind und die Wade gedehnt ist.
@@ -35,8 +34,8 @@ rechts neben der Figur zum Abstützen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ferse | 4 cm unter der Stufenkante | 14 cm über der Stufenkante | Kreisbogen um die Zehengrundgelenke |
-| Hüftgelenk, Schultern, Kopf | — | 11 cm höher | senkrecht |
+| Ferse | 4 cm unter der Stufenkante | 10 cm über der Stufenkante | Kreisbogen um die Zehengrundgelenke |
+| Hüftgelenk, Schultern, Kopf | — | 10 cm höher | senkrecht |
 | Fußballen | auf der Kante | unverändert | stehen |
 
 ## Bleibt ruhig

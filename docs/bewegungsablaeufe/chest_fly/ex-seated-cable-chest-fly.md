@@ -9,13 +9,13 @@ gebeugten Arme im Bogen vor der Brust zusammenführen, kurz halten, langsam öff
 
 ## Gerät und Aufbau
 
-Geräte: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md) Rollen 110 cm, Einhandgriffe;
+Geräte: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md) Rollen 104 cm, Einhandgriffe;
 [Verstellbare Hantelbank](../geraete/schraegbank.md) Lehne 85°, mittig auf der Rollenlinie. Je 10 kg.
 
 ## Ausgangsposition
 
 - **Kontakt:** Gesäß und Rücken an Sitz und Lehne, Füße flach, 40 cm auseinander, Knie 90°.
-- **Arme:** in der Schulterebene seitlich geöffnet, waagerecht auf Schulterhöhe (Schultergelenke 110 cm hoch), Ellbogen
+- **Arme:** in der Schulterebene seitlich geöffnet, waagerecht auf Schulterhöhe (Schultergelenke 104 cm hoch: Bank 44 cm plus 60 cm), Ellbogen
   15°, Neutralgriff.
 
 ## Ablauf (eine Wiederholung 4,0 s)

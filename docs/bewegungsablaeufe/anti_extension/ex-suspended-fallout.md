@@ -30,7 +30,7 @@ hängendem Gurt), Anker 230 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 75 cm hoch, 50 cm vor den Schultern | vor dem Kopf, 105 cm hoch | Bogen um den Anker |
+| Hände | 75 cm hoch, 56 cm vor den Schultern | vor dem Kopf, 86 cm hoch, 56 cm vor den Schultern | Bogen um den Anker |
 | Schultern | 100 cm | 60 cm | Bogen um die Füße |
 
 ## Bleibt ruhig

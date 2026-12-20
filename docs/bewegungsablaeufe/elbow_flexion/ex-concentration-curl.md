@@ -23,7 +23,7 @@ Wie [Konzentrationscurl](ex-dumbbell-concentration-curl.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 25 cm | 90 cm | Halbkreis |
+| Hantel | 25 cm | 77 cm | Halbkreis |
 
 ## Bleibt ruhig
 

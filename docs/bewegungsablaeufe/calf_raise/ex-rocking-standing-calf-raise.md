@@ -19,7 +19,7 @@ Geräte: [Langhantel](../geraete/langhantel.md) aus dem [Power Rack](../geraete/
 
 ## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Fersen heben (0,0–1,0 s):** Sprunggelenke auf 40° Plantarflexion, Körper und Stange steigen 9 cm.
+1. **Fersen heben (0,0–1,0 s):** Sprunggelenke auf 40° Plantarflexion, Körper und Stange steigen 7 cm.
 2. **Halten (1,0–2,0 s).**
 3. **Absenken (2,0–3,0 s):** Fersen zurück auf den Boden.
 4. **Zehen heben (3,0–4,0 s):** Gewicht auf die Fersen; Sprunggelenke ziehen auf 20° Dorsalflexion, die Fußspitzen
@@ -34,7 +34,7 @@ Geräte: [Langhantel](../geraete/langhantel.md) aus dem [Power Rack](../geraete/
 |---|---|---|---|
 | Fersen | Boden | 11 cm hoch / Boden | Bogen |
 | Fußspitzen | Boden | Boden / 8 cm hoch | Bogen um die Ferse |
-| Stange | 145 cm | 154 cm / 145 cm | senkrecht |
+| Stange | 145 cm | 152 cm / 145 cm | senkrecht |
 
 ## Bleibt ruhig
 

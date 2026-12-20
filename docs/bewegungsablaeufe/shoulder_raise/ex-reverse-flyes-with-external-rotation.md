@@ -24,7 +24,7 @@ Wie [Hintere Schulter Fliegende](ex-rearfly.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 45 cm | 105 cm | Viertelkreis, oben Drehung |
+| Hanteln | 38 cm | 100 cm | Viertelkreis, oben Drehung |
 
 ## Bleibt ruhig
 

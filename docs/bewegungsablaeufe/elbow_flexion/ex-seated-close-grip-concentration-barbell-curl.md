@@ -18,7 +18,7 @@ dem Boden.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Stange bis 90 cm, vor die Brust.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 140°, Stange bis 77 cm, Richtung Brust.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -26,7 +26,7 @@ dem Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 25 cm | 90 cm | Halbkreis |
+| Stange | 25 cm | 77 cm | Halbkreis |
 
 ## Bleibt ruhig
 

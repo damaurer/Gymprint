@@ -18,7 +18,7 @@ Gerät: [Flachbank](../geraete/flachbank.md) (Polster 44 cm hoch) quer vor den F
 
 ## Ablauf (Haltedauer im Clip 6 s)
 
-1. **Anheben (0,0–1,2 s):** Becken hebt sich 30 cm; Körper gerade vom Ellbogen zur Bank (25° steigend); linkes Bein
+1. **Anheben (0,0–1,2 s):** Becken hebt sich 30 cm; Körper gerade von der Schulter zur Bank, nur 6° steigend (Schultergelenk 33 cm, Hüftgelenke 39 cm, oberer Fuß auf 44 cm); linkes Bein
    hebt sich gestreckt und schwebt 10 cm unter der Bank (Innenknöchel 34 cm hoch).
 2. **Halten (1,2–6,0 s).**
 

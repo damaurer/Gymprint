@@ -13,12 +13,12 @@ Schultern beugen, Oberarme bleiben senkrecht.
 
 ## Ausgangsposition
 
-Sitz, Rücken und Hinterkopf an der Lehne, Füße flach; Schultern 105 cm; Arme hängen senkrecht, Handflächen nach vorn,
-Hanteln 51 cm.
+Sitz, Rücken und Hinterkopf an der Lehne, Füße flach; Schultergelenke 93 cm (Sitz 48 cm, Lehne 45°); Arme hängen senkrecht, Handflächen nach vorn,
+Ellbogen 64 cm, Hanteln 31 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 135°; Hanteln im Bogen nach vorn oben bis 100 cm, vor die Schultern.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 135°; Hanteln im Bogen nach vorn oben bis 87 cm, vor die Schultern.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s):** bis zur vollen Streckung, Bizeps gedehnt.
 
@@ -26,8 +26,8 @@ Hanteln 51 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 51 cm | 100 cm | Halbkreis um die Ellbogen |
-| Ellbogen | 76 cm | 77 cm | ruhig |
+| Hanteln | 31 cm | 87 cm | Halbkreis um die Ellbogen |
+| Ellbogen | 64 cm | 65 cm | ruhig |
 
 ## Bleibt ruhig
 

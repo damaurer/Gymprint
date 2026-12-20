@@ -17,7 +17,7 @@ vor.
 
 ## Ablauf (eine Kurbelumdrehung 0,8 s, 75/min)
 
-1. **Rechts oben (0,0 s):** Kurbel senkrecht oben, rechtes Knie 110°, Hüfte 100°, Knie 60 cm vor dem Sattel.
+1. **Rechts oben (0,0 s):** Kurbel senkrecht oben, rechtes Knie 110°, Hüfte 100°, Knie 40 cm vor der Sattelspitze.
 2. **Druckphase (0,0–0,4 s):** rechtes Knie streckt sich bis 25°; Fuß wandert auf dem Kurbelkreis (Radius 17 cm) nach vorn
    unten; Sprunggelenk bleibt 10–20° gestreckt.
 3. **Zugphase (0,4–0,8 s):** Fuß kommt hinten hoch.

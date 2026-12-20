@@ -11,7 +11,7 @@ Waagerechte Stange zum Hängen, für Klimmzüge, Beinheben und Hängen.
 | Bauteil | Form und Maße |
 |---|---|
 | Stange | gerades Rohr Ø 32 mm (Spanne 28–35), 120 cm breit, gerändelt oder pulverbeschichtet schwarz |
-| Höhe | Oberkante 225 cm; die Figur erreicht mit gestreckten Armen 230 cm (Griffmitte), steht darunter also auf Zehenspitzen bzw. springt 5 cm hoch, und hängt mit den Füßen 12 cm über dem Boden, Knie leicht gebeugt; ohne Kniebeugung: Fußsohlen 5 cm über dem Boden |
+| Höhe | Oberkante 225 cm. Die Figur erreicht im Stand mit gestreckten Armen 203 cm (Griffmitte), auf Zehenspitzen 213 cm; sie springt also aus dem Stand 12–15 cm hoch oder steigt auf eine 25 cm hohe Stufe, um die Stange zu greifen. Im ruhigen Hang mit gestreckten Armen: Hände 225, Schultergelenke 163, Hüftgelenke 112, Knie 67, Sprunggelenke 27 cm, Fußsohlen 22 cm über dem Boden, Beine gestreckt. Für das Kinn über der Stange (Kinn 228, 3 cm über der Oberkante, Kopf leicht im Nacken) liegen die Schultergelenke bei 214 cm |
 | Zusatzgriffe | bei Multistationen: zwei Neutralgriffe 55 cm auseinander, 10 cm vor der Stange, 20 cm tiefer schräg; Weitgriff-Enden um 30° nach unten gekröpft, 150 cm Gesamtbreite |
 | Klimmzugleiste (Fingerboard) | Holzleiste 60 cm breit, 2 cm tiefe Kante für die Fingerkuppen |
 

@@ -20,14 +20,14 @@ Knie 50°.
 
 1. **Rückschwung (0,0–0,5 s).**
 2. **Hüftstreckung und Durchstoßen (0,5–1,0 s):** beide steigen nah am Körper und werden gestreckt über dem Kopf gefangen
-   (225 cm), Arme neben den Ohren.
+   (205 cm), Arme neben den Ohren.
 3. **Halten (1,0–1,5 s); zurück (1,5–3,5 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebells | parallel, zwischen den Beinen → 225 cm |
+| Kettlebells | parallel, zwischen den Beinen → 205 cm |
 
 ## Bleibt ruhig
 

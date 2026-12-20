@@ -20,7 +20,7 @@ Gerät: [Adduktoren- und Abduktoren-Maschine](../geraete/adduktoren-abduktoren.m
 ## Ausgangsposition
 
 - **Kontakt:** Gesäß und Oberschenkelrückseiten auf dem Sitz, Rücken flach an der Lehne, Fußsohlen auf den Stützen.
-- **Beine:** Hüfte 90° gebeugt und je 40° abgespreizt: Kniemitten 64 cm auseinander (je 32 cm neben der Körpermitte).
+- **Beine:** Hüfte 90° gebeugt und je 40° abgespreizt: Kniemitten 72 cm auseinander (je 36 cm neben der Körpermitte: Hüftgelenk 7 cm plus 29 cm durch die Abspreizung).
   Knie 90° gebeugt, Unterschenkel senkrecht, Füße stehen unter den Knien auf den Stützen, Fußspitzen zeigen leicht
   nach außen (15°), in Richtung der Knie.
 - **Becken:** aufgerichtet, beide Sitzbeinhöcker gleich belastet.
@@ -29,9 +29,10 @@ Gerät: [Adduktoren- und Abduktoren-Maschine](../geraete/adduktoren-abduktoren.m
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Schließen (0,0–1,2 s):** Beide Hüften führen gleichzeitig von 40° Abspreizung auf 5° zurück. Die Knie
-   bewegen sich auf waagerechten Kreisbögen um die Hüftgelenke (Radius 45 cm) zur Mitte: jedes Knie 27 cm, bis die
-   Kniemitten noch 22 cm auseinander sind und die Polster sich mit 6 cm Abstand gegenüberstehen. Unterschenkel und
+1. **Schließen (0,0–1,2 s):** Beide Hüften führen gleichzeitig von 40° Abspreizung auf 8° zurück. Die Knie
+   bewegen sich auf waagerechten Kreisbögen um die Hüftgelenke (Radius 45 cm) zur Mitte: jedes Knie 25 cm, bis die
+   Kniemitten noch 26 cm auseinander sind und sich die beiden 8 cm dicken Polster zwischen den Knien in der Mitte
+   berühren (Knieinnenseiten je 8 cm neben der Mitte). Unterschenkel und
    Füße schwenken mit und bleiben unter den Knien. Hüftbeugung (90°) und Kniebeugung (90°) bleiben gleich.
 2. **Halten (1,2–2,0 s):** Knie innen zusammengedrückt, nichts bewegt sich.
 3. **Öffnen (2,0–4,0 s):** Gleiche Bahn zurück bis 40° Abspreizung, gleichmäßig langsam; das Gewicht wird nicht
@@ -41,8 +42,8 @@ Gerät: [Adduktoren- und Abduktoren-Maschine](../geraete/adduktoren-abduktoren.m
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | 32 cm rechts der Mitte | 11 cm rechts der Mitte | waagerechter Bogen, 27 cm |
-| Linkes Knie | 32 cm links der Mitte | 11 cm links der Mitte | gespiegelt |
+| Rechtes Knie | 36 cm rechts der Mitte | 13 cm rechts der Mitte | waagerechter Bogen, 25 cm |
+| Linkes Knie | 36 cm links der Mitte | 13 cm links der Mitte | gespiegelt |
 | Füße | unter den Knien | unter den Knien | folgen den Knien |
 | Becken, Rumpf | Sitz, Lehne | unverändert | stehen |
 

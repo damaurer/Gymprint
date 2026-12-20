@@ -17,7 +17,7 @@ Langsitz, linkes Bein gestreckt; rechtes Knie gebeugt (130°) an der Brust, Hän
 
 ## Ablauf (eine Wiederholung 3,6 s je Seite)
 
-1. **Strecken (0,0–1,6 s):** rechtes Knie 130 → 10°, Fuß zeigt nach oben (110 cm über dem Boden); Oberschenkel bleibt an
+1. **Strecken (0,0–1,6 s):** rechtes Knie 130 → 10°, Fuß zeigt nach oben (95 cm über dem Boden; Oberschenkel 70° aufgerichtet); Oberschenkel bleibt an
    der Brust.
 2. **Halten (1,6–2,0 s).**
 3. **Beugen (2,0–3,6 s).**
@@ -26,7 +26,7 @@ Langsitz, linkes Bein gestreckt; rechtes Knie gebeugt (130°) an der Brust, Hän
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | 15 cm | 110 cm | Bogen um das Knie |
+| Rechter Fuß | 15 cm | 95 cm | Bogen um das Knie |
 
 ## Bleibt ruhig
 

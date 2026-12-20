@@ -19,7 +19,7 @@ Fersen 35 cm vor dem Gesäß; Hände halten die Stange 60 cm auseinander.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Heben (0,0–1,0 s):** Becken 10 → 42 cm, Stange hebt mit; Scheiben verlassen den Boden um 20 cm.
+1. **Heben (0,0–1,0 s):** Becken 10 → 28 cm, Stange hebt mit; Scheiben verlassen den Boden um 17,5 cm.
 2. **Oben (1,0–1,4 s).**
 3. **Senken (1,4–3,2 s):** Scheiben setzen weich auf.
 
@@ -27,8 +27,8 @@ Fersen 35 cm vor dem Gesäß; Hände halten die Stange 60 cm auseinander.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 42 cm | senkrecht |
-| Hüftgelenk | 10 cm | 42 cm | Bogen |
+| Stange | 22,5 cm | 40 cm | senkrecht |
+| Hüftgelenk | 10 cm | 28 cm | Bogen |
 
 ## Bleibt ruhig
 

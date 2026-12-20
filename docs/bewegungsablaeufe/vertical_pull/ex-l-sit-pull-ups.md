@@ -12,11 +12,11 @@ L-Sit-Klimmzug: gestreckte Beine waagrecht vorn halten und in dieser L-Haltung h
 
 ## Ausgangsposition
 
-Hang, Obergriff 55 cm; Hüfte 90° gebeugt, Beine gestreckt geschlossen waagrecht (Füße 95 cm hoch, 90 cm vor dem Körper).
+Hang, Obergriff 55 cm; Hüfte 90° gebeugt, Beine gestreckt geschlossen waagrecht (Füße 113 cm hoch, auf Hüfthöhe, 90 cm vor dem Körper).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Zug (0,0–1,5 s):** Schultergelenke 146 → 203 cm, Kinn über der Stange; Beine bleiben waagrecht (Füße 95 → 152 cm).
+1. **Zug (0,0–1,5 s):** Schultergelenke 164 → 214 cm, Kinn 3 cm über der Stange; Beine bleiben waagrecht (Füße 113 → 163 cm).
 2. **Oben (1,5–2,0 s).**
 3. **Absenken (2,0–4,0 s).**
 
@@ -24,7 +24,7 @@ Hang, Obergriff 55 cm; Hüfte 90° gebeugt, Beine gestreckt geschlossen waagrech
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 95 cm | 152 cm | senkrecht, 90 cm vor der Stange |
+| Füße | 113 cm | 163 cm | senkrecht, 90 cm vor der Stange |
 
 ## Bleibt ruhig
 

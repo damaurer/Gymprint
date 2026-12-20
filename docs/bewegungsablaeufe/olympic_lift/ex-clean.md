@@ -21,7 +21,7 @@ Boden); Heberboden.
 - **Beine:** Knie 100° gebeugt, über den Zehen; Schienbeine 20° vorgeneigt.
 - **Hüfte:** 110° gebeugt, Hüftgelenke 62 cm über dem Boden (höher als die Knie).
 - **Rücken:** gerade und fest (Lendenwirbelsäule leicht hohl), 30° über der Waagerechten; Schultergelenke 3 cm vor der
-  Stange, 92 cm hoch; Brust hoch, Blick geradeaus.
+  Stange, 87 cm hoch; Brust hoch, Blick geradeaus.
 - **Gewicht:** über dem Mittelfuß bis zur Ferse.
 
 ## Ablauf (eine Wiederholung 5,0 s)

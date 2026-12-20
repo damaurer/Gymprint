@@ -24,7 +24,7 @@ Wie [Kurzhantelcurl auf der Schrägbank](ex-incline-dumbbell-curl.md), Handfläc
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 51 cm | 100 cm | Halbkreis |
+| Hanteln | 31 cm | 87 cm | Halbkreis |
 
 ## Bleibt ruhig
 

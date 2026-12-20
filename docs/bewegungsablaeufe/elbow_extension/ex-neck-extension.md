@@ -17,7 +17,7 @@ Schrittstellung mit dem Rücken zum Turm; rechter Oberarm neben dem Kopf, Ellbog
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Strecken (0,0–1,0 s):** Hand nach vorn oben bis 205 cm, 40 cm vor dem Kopf.
+1. **Strecken (0,0–1,0 s):** Hand nach vorn oben bis 195 cm, 40 cm vor dem Kopf (Arm 60° über der Waagrechten).
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Schrittstellung mit dem Rücken zum Turm; rechter Oberarm neben dem Kopf, Ellbog
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hand | 155 cm, hinter dem Kopf | 205 cm, vor dem Kopf | Halbkreis |
+| Hand | 155 cm, hinter dem Kopf | 195 cm, vor dem Kopf | Halbkreis |
 
 ## Bleibt ruhig
 

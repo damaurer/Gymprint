@@ -24,7 +24,7 @@ Bauchlage auf der Lehne, Kinn über der Kante; Arme hängen senkrecht, Neutralgr
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 30 cm | 36 cm | senkrecht |
+| Hanteln | 25 cm | 31 cm | senkrecht |
 
 ## Bleibt ruhig
 

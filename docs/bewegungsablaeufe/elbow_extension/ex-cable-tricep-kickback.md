@@ -14,12 +14,11 @@ hinten strecken, bis der Arm gerade ist.
 ## Ausgangsposition
 
 Stand 70 cm vor dem Turm, mit Blick zum Turm; Oberkörper 70° vor, linke Hand auf dem linken Knie; rechter Oberarm
-waagrecht am Rumpf, Ellbogen 90°, Unterarm hängt (Griff 60 cm).
+waagrecht am Rumpf, Ellbogen 90°, Unterarm hängt (Schultergelenke und Ellbogen 104 cm, Griff 71 cm).
 
 ## Ablauf (eine Wiederholung je Seite 2,8 s)
 
-1. **Strecken (0,0–0,9 s):** Unterarm schwenkt nach hinten bis waagrecht, Griff neben der Hüfte (85 cm, 25 cm hinter dem
-   Ellbogen).
+1. **Strecken (0,0–0,9 s):** Unterarm schwenkt nach hinten bis waagrecht, Griff auf Ellbogenhöhe (104 cm, 33 cm hinter dem Ellbogen).
 2. **Halten (0,9–1,3 s).**
 3. **Zurück (1,3–2,8 s).**
 
@@ -27,7 +26,7 @@ waagrecht am Rumpf, Ellbogen 90°, Unterarm hängt (Griff 60 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 60 cm, unter dem Ellbogen | 85 cm, hinter dem Ellbogen | Viertelkreis um den Ellbogen |
+| Griff | 71 cm, unter dem Ellbogen | 104 cm, 33 cm hinter dem Ellbogen | Viertelkreis um den Ellbogen |
 
 ## Bleibt ruhig
 

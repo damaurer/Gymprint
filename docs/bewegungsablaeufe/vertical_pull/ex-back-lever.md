@@ -18,8 +18,8 @@ Toter Hang, Obergriff schulterbreit.
 ## Ablauf (Clip 6,0 s)
 
 1. **Einrollen (0,0–1,4 s):** Knie zur Brust, Beine zwischen den Armen hindurch nach hinten oben, Körper hängt kopfüber
-   (Skin the Cat), Füße 260 cm.
-2. **Absenken (1,4–2,6 s):** Hüfte streckt, Körper senkt sich gestreckt hinter die Hände bis waagrecht in 200 cm Höhe,
+   (Skin the Cat), Füße rund 300 cm (über der Stange).
+2. **Absenken (1,4–2,6 s):** Hüfte streckt, Körper senkt sich gestreckt hinter die Hände bis waagrecht in 168 cm Höhe (Schultergelenke),
    Bauch nach unten; Arme gestreckt 30° hinter dem Körper, Schultern 25 cm hinter der Stange.
 3. **Halten (2,6–4,6 s).**
 4. **Zurück (4,6–6,0 s):** Hüfte beugen, Beine durch die Arme zurück, Hang.
@@ -28,7 +28,7 @@ Toter Hang, Obergriff schulterbreit.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 5 cm | 260 cm über Kopf, dann 200 cm, 150 cm hinter der Stange | Kreis nach vorn oben über die Stange |
+| Füße | 22 cm | kopfüber rund 300 cm, dann 168 cm, 166 cm hinter der Stange | Kreis nach vorn oben über die Stange |
 
 ## Bleibt ruhig
 

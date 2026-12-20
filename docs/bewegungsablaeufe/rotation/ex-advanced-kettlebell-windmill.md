@@ -26,7 +26,7 @@ Wie die [Kettlebell Windmill](ex-kb-windmill.md), aber linke Hand auf dem Rücke
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Kettlebell | 225 cm | 150 cm | senkrecht |
+| Kettlebell | 205 cm | 150 cm | senkrecht |
 
 ## Bleibt ruhig
 

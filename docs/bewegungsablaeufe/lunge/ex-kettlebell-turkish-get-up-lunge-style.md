@@ -30,14 +30,14 @@ am Boden.
    Hand ab, 50 cm hinter dem rechten Fuß.
 5. **Aufrichten (5,4–6,6 s):** Rumpf hebt sich, linke Hand vom Boden; Knie dreht, bis Halbkniestand frontal (linker
    Unterschenkel nach hinten).
-6. **Aufstehen (6,6–8,0 s):** aus dem Ausfallschritt hoch, linker Fuß neben den rechten; Kettlebell 225 cm hoch.
+6. **Aufstehen (6,6–8,0 s):** aus dem Ausfallschritt hoch, linker Fuß neben den rechten; Kettlebell 205 cm hoch.
 7. **Zurück (8,0–12,0 s):** umgekehrte Reihenfolge, schneller im Clip.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebell | bleibt senkrecht über der rechten Schulter, steigt von 70 auf 225 cm |
+| Kettlebell | bleibt senkrecht über der rechten Schulter, steigt von 70 auf 205 cm |
 | Becken | Boden → 30 cm (Brücke) → Knien → 90 cm |
 
 ## Bleibt ruhig

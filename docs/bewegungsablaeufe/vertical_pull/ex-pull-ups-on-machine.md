@@ -17,7 +17,7 @@ Kniend auf dem Polster, Obergriff 75 cm, Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen nach unten außen, Polster steigt 55 cm.
+1. **Zug (0,0–1,3 s):** Ellbogen nach unten außen, Polster steigt 47 cm (67 → 114 cm), Kinn 3 cm über den Griffen.
 2. **Oben (1,3–1,6 s).**
 3. **Absenken (1,6–3,6 s).**
 
@@ -25,7 +25,7 @@ Kniend auf dem Polster, Obergriff 75 cm, Arme gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 155 cm | 210 cm | senkrecht |
+| Schultergelenke | 172 cm | 219 cm | senkrecht |
 
 ## Bleibt ruhig
 

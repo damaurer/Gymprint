@@ -28,7 +28,7 @@ Rumpf 25° vor; Schultern knapp vor der Stange; Arme gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 60 cm vor den Oberschenkeln | 128 cm | senkrecht nah am Körper |
+| Stange | 65 cm, an den Oberschenkeln | 128 cm | senkrecht nah am Körper |
 
 ## Bleibt ruhig
 

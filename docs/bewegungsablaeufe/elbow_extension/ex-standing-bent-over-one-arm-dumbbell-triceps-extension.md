@@ -25,7 +25,7 @@ Wie [Kurzhantel-Kickback](ex-db-kickback.md), linke Hand auf dem linken Knie.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 65 cm | 90 cm | Viertelkreis |
+| Hantel | 67 cm | 100 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

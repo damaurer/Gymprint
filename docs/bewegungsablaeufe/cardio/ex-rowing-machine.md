@@ -27,7 +27,7 @@ Arme gestreckt, Griff im Obergriff 10 cm vor den Fußspitzen auf Kniehöhe; Sitz
 
 | Punkt | Bahn |
 |---|---|
-| Griff | gerade Linie auf Kniehöhe (55 cm) → unterer Brustkorb (75 cm), 120 cm Weg |
+| Griff | gerade Linie auf Kniehöhe (55 cm) → unterer Brustkorb (70 cm), 120 cm Weg |
 | Sitz | 50 cm auf der Schiene |
 
 ## Bleibt ruhig

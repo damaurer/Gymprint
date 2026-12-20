@@ -13,7 +13,7 @@ Gerät: [Klimmzugstange](../geraete/klimmzugstange.md), 225 cm hoch.
 
 ## Ausgangsposition
 
-Hang im Obergriff schulterbreit, Arme gestreckt, Schultern aktiv; Füße 30 cm über dem Boden, Beine geschlossen.
+Hang im Obergriff schulterbreit, Arme gestreckt, Schultern aktiv; Fußsohlen 22 cm über dem Boden, Beine gestreckt geschlossen.
 
 ## Ablauf (eine Wiederholung beidseitig 4,0 s)
 
@@ -26,7 +26,7 @@ Hang im Obergriff schulterbreit, Arme gestreckt, Schultern aktiv; Füße 30 cm �
 
 | Punkt | Unten | Oben | Bahn |
 |---|---|---|---|
-| Knie | 75 cm unter der Hüfte | 40 cm unter der rechten Schulter | schräger Bogen |
+| Knie | 45 cm unter der Hüfte | 40 cm unter der rechten Schulter | schräger Bogen |
 
 ## Bleibt ruhig
 

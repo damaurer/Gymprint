@@ -13,8 +13,7 @@ Gerät: [Seile](../geraete/seile.md), Springseil 275 cm.
 
 ## Ausgangsposition
 
-Stand mit geschlossenen Füßen auf den Ballen; Oberarme am Körper, Ellbogen 80°, Hände 20 cm neben den Hüften auf 90 cm
-Höhe; Seil hinter den Fersen.
+Stand mit geschlossenen Füßen auf den Ballen; Oberarme am Körper, Ellbogen 45° gebeugt, Hände 20 cm neben den Hüften auf 90 cm Höhe; Seil hinter den Fersen.
 
 ## Ablauf (eine Wiederholung 0,5 s, 120/min)
 

@@ -12,12 +12,12 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 12,5 kg.
 
 ## Ausgangsposition
 
-Stand, Fersen 25 cm, Knie 10°; Hanteln seitlich an den Oberschenkeln, Neutralgriff, Griffe 72 cm.
+Stand, Fersen 25 cm, Knie 10°; Hanteln seitlich an den Oberschenkeln, Neutralgriff, Griffmitten 79 cm hoch (Arme hängen gestreckt).
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
 1. **Absenken (0,0–2,2 s):** Hüfte beugt 0 → 90°, 15 cm zurück; Hanteln wandern beim Senken vor die Schienbeine bis über
-   die Fußrücken (Griffe 25 cm). Knie bleiben 10°.
+   die Fußrücken (Griffmitten 26 cm: Rumpf waagrecht, Schultergelenke 88 cm, Arme hängen 62 cm). Knie bleiben 10°.
 2. **Aufrichten (2,2–4,0 s).**
 3. **Oben (4,0–4,4 s).**
 
@@ -25,7 +25,7 @@ Stand, Fersen 25 cm, Knie 10°; Hanteln seitlich an den Oberschenkeln, Neutralgr
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 72 cm, seitlich | 25 cm, über den Zehen | Bogen nach vorn unten |
+| Hanteln | 79 cm, seitlich | 25 cm, über den Zehen | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 

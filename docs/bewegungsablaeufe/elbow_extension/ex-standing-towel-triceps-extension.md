@@ -13,7 +13,7 @@ Handtuch 100 cm.
 
 ## Ausgangsposition
 
-Stand; rechte Hand hält das obere Ende über dem Kopf (Arm gestreckt, 207 cm), linke Hand hält das untere Ende hinter dem
+Stand; rechte Hand hält das obere Ende über dem Kopf (Arm gestreckt, 203 cm), linke Hand hält das untere Ende hinter dem
 Rücken auf Hüfthöhe und zieht nach unten.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
@@ -25,7 +25,7 @@ Rücken auf Hüfthöhe und zieht nach unten.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | 207 cm | 150 cm | Halbkreis |
+| Rechte Hand | 203 cm | 150 cm | Halbkreis |
 
 ## Bleibt ruhig
 

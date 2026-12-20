@@ -20,8 +20,7 @@ Zwischenstellung zwischen Ober- und Untergriff.
 
 ## Griffe
 
-- **Enger Untergriff:** Hände auf den inneren, nach außen ansteigenden Abschnitten (30 cm), Handflächen nach oben, durch
-  die Neigung 25° einwärts gedreht (Kleinfinger höher als Daumen).
+- **Enger Untergriff:** Hände auf den inneren, nach außen ansteigenden Abschnitten (30 cm), Handflächen nach oben, durch die Neigung 25° aus dem vollen Untergriff Richtung Neutralgriff gedreht (Daumen höher als Kleinfinger).
 - **Weiter Untergriff:** auf den äußeren Abschnitten (52 cm), gleiche Drehung.
 - **Obergriff (Trizeps, Reverse Curl):** auf den inneren Abschnitten, Handflächen nach unten bzw. zueinander geneigt.
 

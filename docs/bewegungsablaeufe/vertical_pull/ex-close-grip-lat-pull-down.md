@@ -16,7 +16,7 @@ Sitz, Obergriff Handmitten 35 cm, Arme gestreckt; Brust hoch, Oberkörper 15° z
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten, 10 cm neben dem Rumpf; Stange 196 → 130 cm.
+1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten, 10 cm neben dem Rumpf; Stange 172 → 110 cm.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,7 +24,7 @@ Sitz, Obergriff Handmitten 35 cm, Arme gestreckt; Brust hoch, Oberkörper 15° z
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 196 cm | 130 cm | senkrecht |
+| Stange | 172 cm | 110 cm | senkrecht |
 
 ## Bleibt ruhig
 

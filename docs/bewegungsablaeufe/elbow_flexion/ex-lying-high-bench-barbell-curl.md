@@ -13,7 +13,7 @@ Hohe [Flachbank](../geraete/flachbank.md) 80 cm (oder Flachbank auf Kästen); [L
 
 ## Ausgangsposition
 
-Bauchlage, Kopf über dem Bankende; Schultergelenke 86 cm; Arme hängen senkrecht, Untergriff 48 cm, Stange 32 cm.
+Bauchlage, Kopf über dem Bankende; Schultergelenke 86 cm; Arme hängen senkrecht, Untergriff 48 cm, Stange 24 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -25,7 +25,7 @@ Bauchlage, Kopf über dem Bankende; Schultergelenke 86 cm; Arme hängen senkrech
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 32 cm | 80 cm | Halbkreis um die Ellbogen |
+| Stange | 24 cm | 80 cm | Halbkreis um die Ellbogen |
 
 ## Bleibt ruhig
 

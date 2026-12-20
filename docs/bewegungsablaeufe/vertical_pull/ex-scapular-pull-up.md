@@ -18,7 +18,7 @@ Toter Hang, Obergriff 55 cm, Schultern an den Ohren.
 ## Ablauf (eine Wiederholung 3,0 s)
 
 1. **Ziehen (0,0–0,8 s):** Schultergürtel senkt sich, Schulterblätter rücken zusammen; Arme bleiben gestreckt; Körper
-   steigt 7 cm (Schultergelenke 146 → 153 cm), Brust hebt sich leicht.
+   steigt 7 cm (Schultergelenke 164 → 171 cm), Brust hebt sich leicht.
 2. **Halten (0,8–1,4 s).**
 3. **Lösen (1,4–3,0 s).**
 
@@ -26,7 +26,7 @@ Toter Hang, Obergriff 55 cm, Schultern an den Ohren.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 146 cm | 153 cm | senkrecht |
+| Schultergelenke | 164 cm | 171 cm | senkrecht |
 | Ellbogen | gestreckt | gestreckt | keine Beugung |
 
 ## Bleibt ruhig

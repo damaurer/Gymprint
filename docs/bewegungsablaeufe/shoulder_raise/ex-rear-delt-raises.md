@@ -24,7 +24,7 @@ Sitz am Bankende; Oberkörper 45° vor; Hanteln neben den Füßen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | hängen 45 cm unter den Schultern | auf Schulterhöhe, seitlich | Viertelkreis seitlich um die Schultern |
+| Hanteln | hängen 58 cm unter den Schultern (31 cm über dem Boden) | auf Schulterhöhe, seitlich | Viertelkreis seitlich um die Schultern |
 
 ## Bleibt ruhig
 

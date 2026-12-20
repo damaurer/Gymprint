@@ -19,8 +19,7 @@ Ohne Gerät, ebener Boden.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Hochdrücken (0,0–0,8 s):** Sprunggelenke von 0° auf 40° Plantarflexion; Fersen heben sich 11 cm vom Boden, der
-   Körper steigt senkrecht um 9 cm.
+1. **Hochdrücken (0,0–0,8 s):** Sprunggelenke von 0° auf 40° Plantarflexion; Fersen heben sich 11 cm vom Boden, der Körper steigt senkrecht um 7 cm (das Sprunggelenk liegt 13 cm hinter und 7 cm über dem Ballen).
 2. **Halten (0,8–1,3 s):** oben halten.
 3. **Absenken (1,3–3,0 s):** langsam, bis die Fersen den Boden berühren (ohne Aufschlagen).
 
@@ -29,7 +28,7 @@ Ohne Gerät, ebener Boden.
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Fersen | am Boden | 11 cm hoch | Bogen um die Zehengrundgelenke |
-| Hüftgelenk | 90 cm | 99 cm | senkrecht |
+| Hüftgelenk | 90 cm | 97 cm | senkrecht |
 
 ## Bleibt ruhig
 

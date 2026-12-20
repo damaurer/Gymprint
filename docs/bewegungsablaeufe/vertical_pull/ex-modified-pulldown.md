@@ -18,7 +18,7 @@ vorn (45°).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten an den Rumpf; Stange 190 → 130 cm, vor der Brust an der Lehnenkante.
+1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten an den Rumpf; Stange 165 → 112 cm, vor der Brust an der Lehnenkante.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -26,7 +26,7 @@ vorn (45°).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 190 cm | 130 cm | schräg nach unten zur Brust |
+| Stange | 165 cm | 112 cm | schräg nach unten zur Brust |
 
 ## Bleibt ruhig
 

@@ -15,7 +15,7 @@ Geräte: [Langhantel](../geraete/langhantel.md) 20 kg, [Rack](../geraete/rack.md
 ## Ausgangsposition
 
 Kniestand auf der Matte, Unterschenkel flach am Boden, Fußrücken am Boden; Gesäß auf den Fersen (Becken 30 cm hoch);
-Stange auf dem oberen Trapez (95 cm über dem Boden), Rumpf aufrecht.
+Stange auf dem oberen Trapez (85 cm über dem Boden: Hüftgelenke 30, Schultergelenke 81 cm), Rumpf aufrecht.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 

@@ -17,7 +17,7 @@ Sitz, Obergriff Handmitten 55 cm, Oberkörper 30° zurück.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Stange 190 → 118 cm, Ellbogen 15 cm hinter dem Rumpf.
+1. **Ziehen (0,0–1,3 s):** Stange 166 → 105 cm (an der oberen Brust), Ellbogen 15 cm hinter dem Rumpf.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -25,7 +25,7 @@ Sitz, Obergriff Handmitten 55 cm, Oberkörper 30° zurück.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 190 cm | 118 cm | schräg nach unten hinten |
+| Stange | 166 cm | 105 cm | schräg nach unten hinten |
 
 ## Bleibt ruhig
 

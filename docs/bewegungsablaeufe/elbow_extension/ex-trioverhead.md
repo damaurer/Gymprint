@@ -18,7 +18,7 @@ Arme gestreckt senkrecht, Hantel 207 cm über dem Hinterkopf; Ellbogen 15 cm aus
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Ellbogen beugen 0 → 130°, Oberarme bleiben senkrecht (Ellbogen 175 cm neben den Ohren);
+1. **Senken (0,0–1,4 s):** Ellbogen beugen 0 → 130°, Oberarme bleiben senkrecht (Ellbogen 170 cm neben den Ohren);
    Hantel beschreibt einen Bogen hinter den Kopf bis 152 cm, 12 cm hinter dem Nacken.
 2. **Unten (1,4–1,6 s):** Dehnung im Trizeps.
 3. **Strecken (1,6–2,8 s).**
@@ -29,7 +29,7 @@ Arme gestreckt senkrecht, Hantel 207 cm über dem Hinterkopf; Ellbogen 15 cm aus
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Hantel | 207 cm, über dem Kopf | 152 cm, hinter dem Nacken | Halbkreis um die Ellbogen, Radius 32 cm |
-| Ellbogen | 175 cm | 175 cm | ruhig, höchstens 3 cm nach außen |
+| Ellbogen | 170 cm | 170 cm | ruhig, höchstens 3 cm nach außen |
 
 ## Bleibt ruhig
 

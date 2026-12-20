@@ -24,7 +24,7 @@ Wie [Schrägbank-Curls für die Beuger](ex-flexor-incline-dumbbell-curls.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 51 cm | 100 cm | Halbkreis |
+| Hanteln | 31 cm | 87 cm | Halbkreis |
 
 ## Bleibt ruhig
 

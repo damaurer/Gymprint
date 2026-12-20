@@ -8,7 +8,7 @@ Bankdrücken mit Ketten: an jedem Stangenende eine Kette; unten liegt mehr Kette
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md) 50 kg; je Seite eine [Kette](../geraete/strongman.md) 10 kg; [Rack](../geraete/rack.md) mit Ablage auf 100 cm
+[Langhantel](../geraete/langhantel.md) 50 kg; je Seite eine [Kette](../geraete/strongman.md) 10 kg; [Rack](../geraete/rack.md) mit Ablagen auf 105 cm (7 cm unter der Stange bei gestreckten Armen)
 
 ## Ausgangsposition
 

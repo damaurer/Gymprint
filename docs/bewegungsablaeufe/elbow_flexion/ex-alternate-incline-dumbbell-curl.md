@@ -23,7 +23,7 @@ Wie [Kurzhantelcurl auf der Schrägbank](ex-incline-dumbbell-curl.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Arbeitende Hantel | 51 cm | 100 cm | Halbkreis |
+| Arbeitende Hantel | 31 cm | 87 cm | Halbkreis |
 
 ## Bleibt ruhig
 

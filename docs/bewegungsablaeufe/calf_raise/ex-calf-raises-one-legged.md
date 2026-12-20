@@ -20,7 +20,7 @@ Stufe 15 cm ([Kasten (Plyo-Box)](../geraete/kasten.md)), Wand rechts.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** rechtes Sprunggelenk auf 35° Plantarflexion, Körper hebt sich 11 cm; der linke Fuß bleibt
+1. **Hoch (0,0–1,0 s):** rechtes Sprunggelenk auf 35° Plantarflexion, Körper hebt sich 10 cm; der linke Fuß bleibt
    eingehakt und geht mit.
 2. **Halten (1,0–1,3 s).**
 3. **Absenken (1,3–3,5 s):** langsam bis 4 cm unter die Kante.
@@ -29,8 +29,8 @@ Stufe 15 cm ([Kasten (Plyo-Box)](../geraete/kasten.md)), Wand rechts.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Ferse | 4 cm unter der Kante | 14 cm über der Kante | Bogen |
-| Becken | — | 11 cm höher | senkrecht |
+| Rechte Ferse | 4 cm unter der Kante | 10 cm über der Kante | Bogen |
+| Becken | — | 10 cm höher | senkrecht |
 
 ## Bleibt ruhig
 

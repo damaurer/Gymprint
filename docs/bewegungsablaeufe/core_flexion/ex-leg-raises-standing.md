@@ -16,7 +16,7 @@ Wie [Beinheben am Captain's Chair](ex-captains-chair-leg-raise.md).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Heben (0,0–0,8 s):** zügig, Hüfte 0 → 110°, Becken rollt 10 cm vom Polster ein; Füße 120 cm.
+1. **Heben (0,0–0,8 s):** zügig, Hüfte 0 → 110°, Becken rollt 10 cm vom Polster ein; Füße 143 cm (Beine 20° über der Waagrechten).
 2. **Halten (0,8–1,8 s).**
 3. **Senken (1,8–3,6 s).**
 
@@ -24,7 +24,7 @@ Wie [Beinheben am Captain's Chair](ex-captains-chair-leg-raise.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | unten | 120 cm | Bogen |
+| Füße | 13 cm | 143 cm | Bogen |
 
 ## Bleibt ruhig
 

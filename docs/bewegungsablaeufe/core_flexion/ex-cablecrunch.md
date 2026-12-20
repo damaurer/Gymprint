@@ -20,7 +20,7 @@ Rumpf 10° vor.
 ## Ablauf (eine Wiederholung 3,2 s)
 
 1. **Einrollen (0,0–1,2 s):** Wirbelsäule beugt (Brust 40°, Lende 20°), Hüfte bleibt bei 10–20°; Ellbogen kommen zu
-   den Oberschenkeln, Kopf sinkt 101 → 60 cm. Stapel hebt 30 cm.
+   den Oberschenkeln, Kopf (Mitte) sinkt 125 → 70 cm. Stapel hebt 30 cm.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,2 s).**
 
@@ -28,7 +28,7 @@ Rumpf 10° vor.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 110 cm | 70 cm, 15 cm vor | Bogen nach vorn unten |
+| Hände | 122 cm | 72 cm, 15 cm vor | Bogen nach vorn unten |
 | Hüftgelenk | 50 cm | 50 cm | fest |
 
 ## Bleibt ruhig

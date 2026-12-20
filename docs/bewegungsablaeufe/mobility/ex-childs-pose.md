@@ -24,7 +24,7 @@ Kniestand, Knie hüftbreit, Fußrücken am Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | Kniestand 150 cm | Stirn auf der Matte, 45 cm vor den Knien | Bogen nach vorn unten |
+| Kopf | Kniestand 135 cm | Stirn auf der Matte, 45 cm vor den Knien | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 

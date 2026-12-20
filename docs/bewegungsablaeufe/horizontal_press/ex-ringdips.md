@@ -12,7 +12,7 @@ Ring Dips: Stütz auf den Ringen, senken bis die Schultern auf Ringhöhe sind, h
 
 ## Ausgangsposition
 
-Stütz auf den Holmen, Neutralgriff, Arme gestreckt; Schultern 179 cm, tief und weg von den Ohren; Knie 90° gebeugt, Füße hinten gekreuzt, 40 cm über dem Boden; Stütz in den Ringen, Arme an den Seiten, Ringe leicht nach außen gedreht.
+Stütz in den Ringen, Neutralgriff, Arme gestreckt; Schultern 179 cm, tief und weg von den Ohren; Knie 90° gebeugt, Füße hinten gekreuzt, 80 cm über dem Boden (Knie 84 cm); Arme an den Seiten, Ringe leicht nach außen gedreht.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 

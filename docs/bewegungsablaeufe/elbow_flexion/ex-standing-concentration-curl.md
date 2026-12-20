@@ -13,11 +13,11 @@ Eine [Kurzhantel](../geraete/kurzhantel.md).
 
 ## Ausgangsposition
 
-Stand, Füße 50 cm; Knie 20°; Oberkörper 70° vor, Schultern 105 cm; rechter Arm hängt, Hantel 51 cm.
+Stand, Füße 50 cm; Knie 20°; Oberkörper 70° vor, Schultern 105 cm; rechter Arm hängt, Ellbogen 76 cm, Hantel 43 cm.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Hantel 51 → 100 cm, zur Schulter.
+1. **Beugen (0,0–1,0 s):** Hantel 43 → 100 cm, zur Schulter.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -25,7 +25,7 @@ Stand, Füße 50 cm; Knie 20°; Oberkörper 70° vor, Schultern 105 cm; rechter 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 51 cm | 100 cm | Halbkreis |
+| Hantel | 43 cm | 100 cm | Halbkreis |
 
 ## Bleibt ruhig
 

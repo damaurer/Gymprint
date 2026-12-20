@@ -24,7 +24,7 @@ Kniegelenk). Füße auf den Fußstützen. Griffe beidseitig.
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Nach außen drücken (0,0–1,2 s):** beide Hüften von 3° auf 40° Abspreizung; Knie wandern je 29 cm nach außen
-   (Abstand 64 cm), Unterschenkel bleiben senkrecht und schwenken mit.
+   (Abstand 72 cm: Hüftgelenk 7 cm plus 29 cm Abspreizung je Seite), Unterschenkel bleiben senkrecht und schwenken mit.
 2. **Halten (1,2–2,0 s):** außen halten.
 3. **Zurück (2,0–4,0 s):** langsam bis 3°.
 
@@ -32,8 +32,8 @@ Kniegelenk). Füße auf den Fußstützen. Griffe beidseitig.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | 10 cm rechts der Mitte | 32 cm rechts der Mitte | Bogen, 29 cm |
-| Linkes Knie | 10 cm links der Mitte | 32 cm links der Mitte | gespiegelt |
+| Rechtes Knie | 10 cm rechts der Mitte | 36 cm rechts der Mitte | Bogen, 29 cm |
+| Linkes Knie | 10 cm links der Mitte | 36 cm links der Mitte | gespiegelt |
 | Rücken | an der Lehne | unverändert | steht |
 
 ## Bleibt ruhig

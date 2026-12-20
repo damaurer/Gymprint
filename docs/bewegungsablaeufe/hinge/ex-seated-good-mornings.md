@@ -10,16 +10,16 @@ Ablagen beugen, wieder aufrichten.
 ## Gerät und Aufbau
 
 [Langhantel](../geraete/langhantel.md) 2 × 10 kg; [Box](../geraete/kasten.md) 45 cm im [Power Rack](../geraete/rack.md),
-Sicherheitsablagen 75 cm.
+Sicherheitsablagen 65 cm.
 
 ## Ausgangsposition
 
 Sitz auf der Box, Füße breit (Fersen 70 cm), Knie 90°, Schienbeine senkrecht; Stange auf den hinteren Schultern (Low
-Bar), Sitzhöhe Stange 118 cm; Rumpf aufrecht.
+Bar), Hüftgelenke 54 cm, Schultergelenke 105 cm, Stange 102 cm (3 cm unter und 5 cm hinter den Schultergelenken); Rumpf aufrecht.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Beugen (0,0–2,0 s):** Rumpf 0 → 70° vor, zwischen die Knie; Stange 118 → 80 cm (5 cm über den Ablagen).
+1. **Beugen (0,0–2,0 s):** Rumpf 0 → 70° vor, zwischen die Knie; Stange 102 → 70 cm (5 cm über den Ablagen), Kreisbogen mit 48 cm Radius um die Hüftgelenke.
 2. **Pause (2,0–2,4 s).**
 3. **Aufrichten (2,4–4,0 s).**
 
@@ -27,7 +27,7 @@ Bar), Sitzhöhe Stange 118 cm; Rumpf aufrecht.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 118 cm | 80 cm | Bogen um das Hüftgelenk |
+| Stange | 102 cm | 70 cm | Bogen um das Hüftgelenk |
 
 ## Bleibt ruhig
 

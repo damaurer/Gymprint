@@ -20,18 +20,18 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 ## Ablauf (Haltedauer im Clip 6 s)
 
-1. **Anheben (0,0–1,2 s):** Hüfte streckt sich von 70° auf 0°; das Becken hebt sich vom Boden auf 45 cm; Fersen sind
+1. **Anheben (0,0–1,2 s):** Hüfte streckt sich von 70° auf 0°; das Becken hebt sich vom Boden, die Hüftgelenke steigen auf 39 cm; Fersen sind
    Drehpunkte, die Fußspitzen strecken sich (Sohlen zum Boden geneigt, 40° Plantarflexion); Arme bleiben gestreckt,
    Schultern stehen senkrecht über den Händen (Schultergelenke 60 cm hoch). Kopf in Verlängerung, Blick schräg nach
    oben.
-2. **Halten (1,2–5,0 s):** Ferse – Hüfte – Schulter gerade (15° steigend).
+2. **Halten (1,2–5,0 s):** Ferse – Hüfte – Schulter gerade (22° steigend: Sprunggelenke 7 cm, Hüftgelenke 39 cm, Schultergelenke 60 cm).
 3. **Absetzen (5,0–6,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Becken | am Boden | 45 cm hoch | Bogen nach oben |
+| Hüftgelenke | 10 cm (Gesäß am Boden) | 39 cm hoch | Bogen nach oben |
 | Schultern | 55 cm | 60 cm, über den Händen | wenig |
 
 ## Bleibt ruhig

@@ -28,7 +28,7 @@ Rückenlage, Beine gestreckt am Boden, Arme neben dem Körper.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | am Boden | 110 cm, senkrecht über den Schultern | Bogen, dann senkrecht |
+| Füße | am Boden | 110 cm, senkrecht über der Brust | Bogen, dann senkrecht |
 | Gesäß | am Boden | 15 cm | senkrecht |
 
 ## Bleibt ruhig

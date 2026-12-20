@@ -19,7 +19,7 @@ nah beieinander, Unterarme senkrecht.
 ## Ablauf (eine Wiederholung 3,6 s)
 
 1. **Öffnen und Drücken (0,0–1,4 s):** Ellbogen schwenken nach außen auf Schulterhöhe; Unterarme drehen 180°, Handflächen
-   nach vorn; Hanteln steigen 125 → 174 cm.
+   nach vorn; Hanteln steigen 125 → 168 cm.
 2. **Oben (1,4–1,7 s).**
 3. **Zurück (1,7–3,6 s):** Hanteln senken, Ellbogen schwenken nach vorn, Handflächen drehen zum Gesicht.
 
@@ -28,7 +28,7 @@ nah beieinander, Unterarme senkrecht.
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Ellbogen | vor der Brust, 20 cm auseinander | seitlich, dann gestreckt | Bogen nach außen und oben |
-| Hanteln | 125 cm, vor dem Gesicht | 174 cm | Spirale |
+| Hanteln | 125 cm, vor dem Gesicht | 168 cm | Spirale |
 
 ## Bleibt ruhig
 

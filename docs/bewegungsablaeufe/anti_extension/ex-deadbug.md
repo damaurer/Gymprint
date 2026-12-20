@@ -16,8 +16,8 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 - **Kontakt:** Hinterkopf, Schulterblätter, ganzer Rücken bis Kreuzbein; die Lendenwirbelsäule liegt flach auf
   (Becken leicht nach hinten gekippt, Rippen unten).
-- **Arme:** senkrecht über den Schultern, gestreckt, Hände 62 cm über dem Boden, Handflächen zueinander.
-- **Beine:** Hüfte 90°, Knie 90°, Oberschenkel senkrecht, Unterschenkel waagerecht, Knie hüftbreit, Füße 45 cm hoch,
+- **Arme:** senkrecht über den Schultern, gestreckt, Hände 72 cm über dem Boden (Schultergelenke 10 cm plus Arm 62 cm), Handflächen zueinander.
+- **Beine:** Hüfte 90°, Knie 90°, Oberschenkel senkrecht, Unterschenkel waagerecht, Knie hüftbreit und 55 cm hoch, Unterschenkel auf Kniehöhe,
   Sprunggelenke 0°.
 - **Kopf:** liegt auf, Blick zur Decke.
 
@@ -34,8 +34,8 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | 62 cm über der Schulter | 5 cm über dem Boden hinter dem Kopf | Viertelkreis |
-| Linke Ferse | 45 cm hoch über der Hüfte | 8 cm hoch, 95 cm weit | Bogen nach unten außen |
+| Rechte Hand | 72 cm hoch, über der Schulter | 5 cm über dem Boden hinter dem Kopf | Viertelkreis |
+| Linke Ferse | 55 cm hoch, 40 cm vor der Hüfte | 8 cm hoch, 95 cm weit | Bogen nach unten außen |
 | Lendenwirbelsäule | am Boden | am Boden | bleibt |
 
 ## Bleibt ruhig

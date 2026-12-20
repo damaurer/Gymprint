@@ -24,7 +24,7 @@ Halbkniestand: rechtes Knie am Boden 10 cm vor der Bank, rechter Unterschenkel s
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | vor dem Knie, 100 cm | über der Hüfte, 120 cm | Bogen nach oben hinten |
+| Schultern | vor dem Knie, 90 cm | über der Hüfte, 101 cm | Bogen nach oben hinten |
 
 ## Bleibt ruhig
 

@@ -21,8 +21,7 @@ Geräte: [Flachbank](../geraete/flachbank.md), [Kurzhanteln](../geraete/kurzhant
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** rechtes Sprunggelenk von 15° Dorsal- auf 35° Plantarflexion, rechtes Knie und Hantel 11 cm
-   höher.
+1. **Hoch (0,0–1,0 s):** rechtes Sprunggelenk von 15° Dorsal- auf 35° Plantarflexion, rechtes Knie und Hantel 10 cm höher.
 2. **Halten (1,0–2,0 s).**
 3. **Senken (2,0–3,5 s):** langsam in die Dehnung.
 
@@ -30,7 +29,7 @@ Geräte: [Flachbank](../geraete/flachbank.md), [Kurzhanteln](../geraete/kurzhant
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie, Hantel | Ausgangshöhe | 11 cm höher | senkrecht |
+| Rechtes Knie, Hantel | Ausgangshöhe | 10 cm höher | senkrecht |
 
 ## Bleibt ruhig
 

@@ -27,7 +27,7 @@ Aufrecht, Ellbogen 90°.
 | Punkt | Bahn |
 |---|---|
 | Becken | Welle ±6 cm, 1 m Vortrieb je Doppelschritt |
-| Knie | bis 90 cm hoch |
+| Knie | bis 100 cm hoch (Oberschenkel waagrecht, Becken 10 cm gehoben) |
 
 ## Bleibt ruhig
 

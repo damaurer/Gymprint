@@ -24,7 +24,7 @@ Halbkniestand mit der rechten Seite zur Wand: rechtes Knie am Boden, linker Fuß
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Linke Hand | vorn, 110 cm | hinten links, 110 cm | waagrechter Halbkreis |
+| Linke Hand | vorn, 101 cm | hinten links, 101 cm | waagrechter Halbkreis |
 
 ## Bleibt ruhig
 

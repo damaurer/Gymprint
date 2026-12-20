@@ -13,12 +13,12 @@ Rippen, bis das Kinn über der Stange ist.
 
 ## Ausgangsposition
 
-Toter Hang im Untergriff, Handmitten 45 cm auseinander; Schultergelenke 146 cm; Brust leicht vor, Beine gestreckt.
+Toter Hang im Untergriff, Handmitten 45 cm auseinander; Schultergelenke 163 cm, Fußsohlen 22 cm über dem Boden; Brust leicht vor, Beine gestreckt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
 1. **Zug (0,0–1,3 s):** Ellbogen beugen 0 → 130°, zeigen nach vorn unten, 10 cm vor den Rippen; Schultergelenke
-   146 → 207 cm; Kinn 5 cm über der Stange.
+   163 → 214 cm; Kinn 3 cm über der Stange.
 2. **Oben (1,3–1,8 s):** 1 s Bizeps fest.
 3. **Absenken (1,8–3,6 s):** bis zur vollen Armstreckung.
 
@@ -26,8 +26,8 @@ Toter Hang im Untergriff, Handmitten 45 cm auseinander; Schultergelenke 146 cm; 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 146 cm | 207 cm | senkrecht |
-| Ellbogen | 175 cm | 182 cm, vor den Rippen | Bogen nach vorn unten |
+| Schultergelenke | 163 cm | 214 cm | senkrecht |
+| Ellbogen | 192 cm, über den Schultern | 191 cm, vor den Rippen | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 

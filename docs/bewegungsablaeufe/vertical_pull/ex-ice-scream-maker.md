@@ -19,7 +19,7 @@ Toter Hang, Obergriff schulterbreit.
 
 1. **Schwenken (0,0–1,2 s):** gestreckte Arme drücken nach unten, Körper gestreckt hoch bis waagrecht (180 cm).
 2. **Klimmzug (1,2–2,6 s):** Ellbogen beugen, Körper richtet sich dabei auf, bis die Brust an der Stange ist
-   (Schultergelenke 200 cm, senkrecht).
+   (Schultergelenke 218 cm, senkrecht).
 3. **Zurück in die Waagrechte (2,6–4,4 s):** Ellbogen strecken, Körper kippt wieder waagrecht.
 4. **Hang (4,4–6,0 s):** gestreckt nach unten schwenken.
 
@@ -27,7 +27,7 @@ Toter Hang, Obergriff schulterbreit.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 5 cm | 180 cm vorn, dann unter der Stange 140 cm | Viertelkreis, Rückweg |
+| Füße | 22 cm | 180 cm vorn, dann unter der Stange 140 cm | Viertelkreis, Rückweg |
 
 ## Bleibt ruhig
 

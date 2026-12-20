@@ -13,11 +13,11 @@ Seil hinter den Kopf senken und wieder strecken.
 
 ## Ausgangsposition
 
-Wie [Trizeps-Überkopfstrecken mit Seil](ex-triceps-overhead-extension-with-rope.md), Arme gestreckt (207 cm).
+Wie [Trizeps-Überkopfstrecken mit Seil](ex-triceps-overhead-extension-with-rope.md), Arme gestreckt (203 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** 207 → 148 cm.
+1. **Senken (0,0–1,4 s):** 203 → 148 cm.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +25,7 @@ Wie [Trizeps-Überkopfstrecken mit Seil](ex-triceps-overhead-extension-with-rope
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 207 cm | 148 cm | Halbkreis |
+| Hände | 203 cm | 148 cm | Halbkreis |
 
 ## Bleibt ruhig
 

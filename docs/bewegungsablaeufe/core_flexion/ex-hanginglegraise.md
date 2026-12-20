@@ -12,12 +12,12 @@ An der Klimmzugstange hängen und die Beine bis auf Hüfthöhe oder darüber heb
 
 ## Ausgangsposition
 
-Hang im Obergriff, Hände 55 cm auseinander, Arme gestreckt, Schultern aktiv nach unten gezogen; Schultergelenke 146 cm,
-Hüftgelenk 95 cm; Beine gestreckt geschlossen, Füße 5 cm über dem Boden.
+Hang im Obergriff, Hände 55 cm auseinander, Arme gestreckt, Schultern aktiv nach unten gezogen; Schultergelenke 167 cm,
+Hüftgelenk 116 cm; Beine gestreckt geschlossen, Fußsohlen 25 cm über dem Boden.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Heben (0,0–1,4 s):** Hüfte 0 → 100°, Knie gestreckt; Füße steigen bis 105 cm (über Hüfthöhe), 95 cm vor der
+1. **Heben (0,0–1,4 s):** Hüfte 0 → 100°, Knie gestreckt; Füße steigen bis 124 cm (über Hüfthöhe), 95 cm vor der
    Hüfte. Becken rollt am Ende 10° ein. Rumpf neigt 10° zurück (Schultern bleiben unter der Stange).
 2. **Oben (1,4–1,6 s).**
 3. **Senken (1,6–3,6 s):** langsam; die Beine bremsen unten ab, kein Pendeln.
@@ -26,8 +26,8 @@ Hüftgelenk 95 cm; Beine gestreckt geschlossen, Füße 5 cm über dem Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 5 cm | 105 cm, 95 cm vor | Viertelkreis um die Hüfte |
-| Becken | 95 cm | 100 cm, 8 cm hinter der Stangenlinie | fast fest |
+| Füße | 25 cm | 124 cm, 95 cm vor | Viertelkreis um die Hüfte |
+| Becken | 116 cm | 121 cm, 8 cm hinter der Stangenlinie | fast fest |
 
 ## Bleibt ruhig
 

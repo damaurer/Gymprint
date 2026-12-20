@@ -25,7 +25,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 30 cm vor den Füßen | 130 cm vor den Füßen | am Boden nach vorn |
+| Hände | 30 cm vor den Füßen | 140 cm vor den Füßen | am Boden nach vorn |
 | Hüfte | 90 cm | 45 cm | Bogen |
 
 ## Bleibt ruhig

@@ -25,7 +25,7 @@ Wie [Bizepscurl liegend](ex-lying-bicep-curl.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 5 cm | 56 cm | Halbkreis |
+| Hanteln | 5 cm | 68 cm | Halbkreis |
 
 ## Bleibt ruhig
 

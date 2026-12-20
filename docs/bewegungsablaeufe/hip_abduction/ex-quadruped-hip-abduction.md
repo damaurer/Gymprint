@@ -20,7 +20,7 @@ Matte. Miniband 5 cm über beiden Kniegelenken.
   überstreckt.
 - **Knie:** genau unter den Hüftgelenken, hüftbreit (18 cm), Knie 90°, Hüfte 90°; Unterschenkel liegen parallel nach
   hinten.
-- **Rumpf:** waagerecht, Wirbelsäule neutral, Rücken 70 cm über dem Boden (Hüfthöhe 50 cm, Schulterhöhe 58 cm).
+- **Rumpf:** waagerecht, Wirbelsäule neutral, Rückenoberfläche 62 cm über dem Boden (Hüftgelenke 50 cm, Schultergelenke 58 cm).
 - **Kopf:** in Verlängerung, Blick senkrecht nach unten auf die Matte.
 
 ## Ablauf (eine Wiederholung 4,0 s)

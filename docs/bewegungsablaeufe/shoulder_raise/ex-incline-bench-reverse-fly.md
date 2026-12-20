@@ -12,7 +12,7 @@ Reverse Fly auf der Schrägbank: bäuchlings, Hanteln hängen; leicht gebeugte A
 
 ## Ausgangsposition
 
-Bauchlage auf der Lehne, Kinn über der Kante; Schultern 95 cm; Arme hängen, Neutralgriff.
+Bauchlage auf der Lehne, Kinn über der Kante; Schultergelenke 85 cm; Arme hängen, Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -24,7 +24,7 @@ Bauchlage auf der Lehne, Kinn über der Kante; Schultern 95 cm; Arme hängen, Ne
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 40 cm | 95 cm, seitlich | Viertelkreis |
+| Hanteln | 25 cm | 85 cm, seitlich | Viertelkreis |
 
 ## Bleibt ruhig
 

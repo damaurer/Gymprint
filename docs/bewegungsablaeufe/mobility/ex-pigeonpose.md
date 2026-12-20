@@ -24,7 +24,7 @@ Vierfüßlerstand.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 62 cm | 20 cm | nach unten |
+| Hüfte | 50 cm | 20 cm | nach unten |
 
 ## Bleibt ruhig
 

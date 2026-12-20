@@ -17,7 +17,7 @@ Gerät: [Langhantel](../geraete/langhantel.md) mit Bumpern (Stange 22,5 cm).
 - **Griff:** breiter Hakengriff, Handmitten 120 cm (Stange liegt bei gestreckten Armen in der Leiste); Ellbogen nach außen
   gedreht.
 - **Beine:** Knie 110°, Hüfte 120°; Hüftgelenke 55 cm (tiefer als beim Umsetzen).
-- **Rücken:** gerade, 25° über der Waagerechten; Schultern 4 cm vor der Stange (86 cm hoch); Blick geradeaus.
+- **Rücken:** gerade, 25° über der Waagerechten; Schultern 4 cm vor der Stange (77 cm hoch); Blick geradeaus.
 
 ## Ablauf (eine Wiederholung 5,0 s)
 

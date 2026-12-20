@@ -17,7 +17,7 @@ Stand hüftbreit; Ball mit gestreckten Armen vor den Hüften (80 cm hoch).
 
 ## Ablauf (eine Wiederholung beidseitig 3,2 s)
 
-1. **Hoch rechts (0,0–0,8 s):** Arme heben gestreckt bis über den Kopf (Schulter 170°, Ball 230 cm hoch); rechtes Knie
+1. **Hoch rechts (0,0–0,8 s):** Arme heben gestreckt bis über den Kopf (Schulter 170°, Ball 203 cm hoch); rechtes Knie
    hebt bis Oberschenkel waagerecht (Knie 90 cm hoch).
 2. **Hacken (0,8–1,6 s):** Arme schlagen gestreckt nach unten, Ball kommt vor das Knie, Bein senkt sich.
 3. **Links (1,6–3,2 s).**
@@ -26,7 +26,7 @@ Stand hüftbreit; Ball mit gestreckten Armen vor den Hüften (80 cm hoch).
 
 | Punkt | Unten | Oben | Bahn |
 |---|---|---|---|
-| Ball | 80 cm vor der Hüfte | 230 cm über dem Kopf | Halbkreis vor dem Körper |
+| Ball | 80 cm vor der Hüfte | 203 cm über dem Kopf | Halbkreis vor dem Körper |
 | Knie | 45 cm | 90 cm | Bogen |
 
 ## Bleibt ruhig

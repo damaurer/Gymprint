@@ -22,7 +22,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | vorn 112 cm | oben 175 cm | Kreis in der Seitenebene |
+| Ellbogen | vorn 112 cm | oben 170 cm | Kreis in der Seitenebene |
 
 ## Bleibt ruhig
 

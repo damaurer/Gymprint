@@ -24,7 +24,7 @@ aufrichten, zurück ins Rack.
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebells | 140 → 225 cm |
+| Kettlebells | 140 → 205 cm |
 
 ## Bleibt ruhig
 

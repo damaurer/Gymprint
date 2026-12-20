@@ -13,11 +13,11 @@ Bank mit Lehne; eine [Kurzhantel](../geraete/kurzhantel.md).
 
 ## Ausgangsposition
 
-Sitz an der Lehne; rechter Arm senkrecht gestreckt (174 cm).
+Sitz an der Lehne; rechter Arm senkrecht gestreckt (170 cm).
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Senken (0,0–1,4 s):** 174 → 118 cm.
+1. **Senken (0,0–1,4 s):** 170 → 118 cm.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +25,7 @@ Sitz an der Lehne; rechter Arm senkrecht gestreckt (174 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 174 cm | 118 cm | Halbkreis |
+| Hantel | 170 cm | 118 cm | Halbkreis |
 
 ## Bleibt ruhig
 

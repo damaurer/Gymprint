@@ -12,7 +12,7 @@ Liegestütz mit erhöhten Füßen: Füße auf der Bank, Hände am Boden; Körper
 
 ## Ausgangsposition
 
-Wie [Liegestütz](ex-pushup.md); Fußspitzen auf der Bank; Körper 15° nach unten geneigt; Hüfte 70 cm.
+Wie [Liegestütz](ex-pushup.md); Fußspitzen auf der Bank; Schultergelenke 62 cm, Sprunggelenke 49 cm: der Körper liegt oben fast waagrecht (Schultern 13 cm höher als die Sprunggelenke), Hüftgelenke 57 cm; unten (Schultern 17 cm) steigt er 13° zu den Füßen an, Hüftgelenke 29 cm.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
@@ -26,7 +26,7 @@ Wie [Liegestütz](ex-pushup.md); Fußspitzen auf der Bank; Körper 15° nach unt
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Schultern | 62 cm | 17 cm | Bogen um die Füße |
-| Hüfte | 70 cm | 45 cm | Bogen |
+| Hüfte | 57 cm | 29 cm | Bogen |
 
 ## Bleibt ruhig
 

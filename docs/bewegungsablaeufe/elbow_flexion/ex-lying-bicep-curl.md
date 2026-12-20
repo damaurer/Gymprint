@@ -13,14 +13,13 @@ Oberarme zeigen weiter zum Boden, langsam zurück in die Dehnung.
 
 ## Ausgangsposition
 
-Rückenlage, Füße flach am Boden; Schultergelenke 56 cm, am Bankrand; Oberarme hängen 60° nach unten seitlich neben der
-Bank, Ellbogen 31 cm; Arme gestreckt, Handflächen nach oben (zur Decke gedreht, Richtung Kopfende), Hanteln 12 cm über dem
+Rückenlage, Füße flach am Boden; Schultergelenke 56 cm, am Bankrand; Oberarme hängen 45° nach unten seitlich neben der
+Bank, Ellbogen 35 cm; Arme gestreckt, Handflächen nach oben (zur Decke gedreht, Richtung Kopfende), Hanteln 12 cm über dem
 Boden.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Unterarme drehen um die Ellbogen nach oben, bis sie senkrecht zur Decke zeigen; Hanteln 12 →
-   56 cm, neben den Schultern.
+1. **Beugen (0,0–1,0 s):** Unterarme drehen um die Ellbogen nach oben, bis sie senkrecht zur Decke zeigen; Hanteln 12 → 68 cm, senkrecht über den Ellbogen.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s):** zurück bis zur Streckung, Bizeps gedehnt.
 
@@ -28,8 +27,8 @@ Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 12 cm | 56 cm | Halbkreis um die Ellbogen |
-| Ellbogen | 31 cm | 31 cm | ruhig |
+| Hanteln | 12 cm | 68 cm | Halbkreis um die Ellbogen |
+| Ellbogen | 35 cm | 35 cm | ruhig |
 
 ## Bleibt ruhig
 

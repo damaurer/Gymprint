@@ -24,7 +24,7 @@ Rückenlage, linkes Bein gestreckt am Boden; rechter Oberschenkel senkrecht, Kni
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Ferse | 48 cm, über dem Knie | 85 cm, über der Hüfte | Viertelkreis um das Knie |
+| Rechte Ferse | 48 cm, über dem Knie | 95 cm, über der Hüfte | Viertelkreis um das Knie |
 
 ## Bleibt ruhig
 

@@ -22,7 +22,7 @@ Wie [Vorwärtsdrehung](ex-forward-shoulder-rotation.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | vorn | oben 175 cm | Kreis rückwärts |
+| Ellbogen | vorn | oben 170 cm | Kreis rückwärts |
 
 ## Bleibt ruhig
 

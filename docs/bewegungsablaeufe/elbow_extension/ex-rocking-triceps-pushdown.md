@@ -13,7 +13,7 @@ zurücklehnen, die Hände enden hinter den Hüften; vorwippen und zurück.
 
 ## Ausgangsposition
 
-Schrittstellung 40 cm vor dem Turm, rechter Fuß 50 cm zurück; Körper 10° zum Kabel geneigt; Ellbogen 100°, Hände 128 cm.
+Schrittstellung 40 cm vor dem Turm, rechter Fuß 50 cm zurück; Körper 10° zum Kabel geneigt; Ellbogen 125° gebeugt, Hände 128 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 

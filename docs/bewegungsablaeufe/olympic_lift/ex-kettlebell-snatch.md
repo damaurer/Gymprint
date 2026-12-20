@@ -22,14 +22,14 @@ Kettlebell 30 cm vor den Füßen, Hüfte 90°, Rücken 20°.
 2. **Hüftstreckung (0,5–0,8 s):** Kettlebell schwingt nach vorn oben; Ellbogen beugt und zieht hoch, Kettlebell steigt nah
    am Körper (vor dem Gesicht vorbei).
 3. **Durchstoßen (0,8–1,0 s):** die Hand stößt durch den Henkel nach oben, Kettlebell legt sich weich auf die Unterarm-
-   rückseite; Arm gestreckt über der Schulter (225 cm).
+   rückseite; Arm gestreckt über der Schulter (205 cm).
 4. **Halten (1,0–1,6 s); zurück (1,6–3,0 s):** Kettlebell fällt vor dem Körper, Hüfte beugt, zwischen die Beine.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebell | hinter den Fersen → nah am Körper hoch → 225 cm |
+| Kettlebell | hinter den Fersen → nah am Körper hoch → 205 cm |
 
 ## Bleibt ruhig
 

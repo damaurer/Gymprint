@@ -16,7 +16,7 @@ dass die Oberarme waagerecht auf Schulterhöhe liegen; Drehachsen senkrecht übe
 
 - **Kontakt:** Rücken flach an der Lehne, Gesäß hinten im Sitz, Füße flach am Boden, 40 cm auseinander.
 - **Arme:** Oberarme 90° abgespreizt, waagerecht, 15° hinter der Schulterebene (Dehnung); Ellbogen 20° gebeugt,
-  Hände an den senkrechten Griffen auf Schulterhöhe (141 − 30 = 111 cm über dem Boden bei Sitzhöhe 48 cm), Neutralgriff.
+  Hände an den senkrechten Griffen auf Schulterhöhe (Sitz 48 cm plus 60 cm = 108 cm über dem Boden), Neutralgriff.
 - **Kopf:** an der Lehne, Blick geradeaus.
 
 ## Ablauf (eine Wiederholung 4,5 s)

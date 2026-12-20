@@ -25,7 +25,7 @@ Wie [Kurzhantel-Kickback](ex-db-kickback.md), Handflächen zum Körper.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 65 cm | 90 cm | Viertelkreis |
+| Hanteln | 67 cm | 100 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

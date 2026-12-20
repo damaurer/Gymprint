@@ -13,7 +13,7 @@ Geräte: [Flachbank](../geraete/flachbank.md), [Langhantel](../geraete/langhante
 
 ## Ausgangsposition
 
-Sitz am Bankende, Füße schulterbreit flach, Knie 90°; Stange auf dem oberen Trapez (115 cm über dem Boden), Hände breit
+Sitz am Bankende, Füße schulterbreit flach, Knie 90°; Stange auf dem oberen Trapez (108 cm über dem Boden), Hände breit
 (Handmitten 90 cm), Ellbogen unter der Stange.
 
 ## Ablauf (eine Wiederholung beidseitig 4,0 s)
@@ -27,7 +27,7 @@ Sitz am Bankende, Füße schulterbreit flach, Knie 90°; Stange auf dem oberen T
 
 | Punkt | Bahn |
 |---|---|
-| Stangenenden | waagerechter Bogen 115 cm hoch, ±45° |
+| Stangenenden | waagerechter Bogen 108 cm hoch, ±45° |
 
 ## Bleibt ruhig
 

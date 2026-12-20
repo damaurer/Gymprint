@@ -13,9 +13,9 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 16 kg unter der rechten Schulter.
 
 ## Ausgangsposition
 
-- Linke Hand flach unter der linken Schulter, rechte Hand am Henkel (Neutralgriff) unter der rechten Schulter, Arme
-  gestreckt (rechte Schulter durch den Henkel 28 cm höher abgestützt: Schultern auf 80 cm durch die Kettlebell; die
-  linke Hand auf einer gleich hohen Erhöhung oder der Körper leicht schräg).
+- Hoher Stütz: linke Hand flach unter der linken Schulter, Arm gestreckt (Schultergelenke 59 cm); die Kettlebell steht
+  senkrecht unter der rechten Schulter, die rechte Hand greift den Henkel im Neutralgriff (Griffmitte 22 cm hoch),
+  der rechte Ellbogen ist dafür 60° gebeugt und zeigt nach hinten; das Gewicht liegt auf der linken Hand.
 - Füße 60 cm auseinander auf den Zehen, Körper gerade.
 
 ## Ablauf (eine Wiederholung 3,0 s)

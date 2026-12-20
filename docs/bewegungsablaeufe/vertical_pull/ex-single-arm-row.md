@@ -13,11 +13,11 @@ Ellbogen nach unten hinten, Oberkörper aufrecht.
 
 ## Ausgangsposition
 
-Schneidersitz 50 cm vor dem Turm, Rumpf aufrecht (Schultergelenke 75 cm); rechter Arm gestreckt nach oben, Griff 140 cm.
+Schneidersitz 50 cm vor dem Turm, Rumpf aufrecht (Schultergelenke 62 cm); rechter Arm gestreckt schräg nach oben vorn zum Turm, Griff 122 cm.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Ziehen (0,0–1,2 s):** Ellbogen nach unten hinten; Griff 140 → 75 cm, neben der rechten Brust.
+1. **Ziehen (0,0–1,2 s):** Ellbogen nach unten hinten; Griff 122 → 55 cm, neben der rechten Brust.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,4 s).**
 
@@ -25,7 +25,7 @@ Schneidersitz 50 cm vor dem Turm, Rumpf aufrecht (Schultergelenke 75 cm); rechte
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 140 cm | 75 cm | schräg nach unten hinten |
+| Griff | 122 cm | 55 cm | schräg nach unten hinten |
 
 ## Bleibt ruhig
 

@@ -22,7 +22,7 @@ Stange), Block 7 cm hoch 30 cm vor der Bankkante.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke von 15° Dorsal- auf 35° Plantarflexion, Knie und Stange steigen 11 cm.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke von 15° Dorsal- auf 35° Plantarflexion, Knie und Stange steigen 10 cm.
 2. **Halten (1,0–2,0 s).**
 3. **Absenken (2,0–3,5 s):** langsam in die Dehnung.
 
@@ -30,7 +30,7 @@ Stange), Block 7 cm hoch 30 cm vor der Bankkante.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | Ausgangshöhe | 11 cm höher | senkrecht |
+| Stange | Ausgangshöhe | 10 cm höher | senkrecht |
 
 ## Bleibt ruhig
 

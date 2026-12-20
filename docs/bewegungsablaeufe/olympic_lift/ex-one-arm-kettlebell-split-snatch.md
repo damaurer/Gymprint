@@ -19,14 +19,14 @@ Stand hüftbreit, Kettlebell hängt vor dem Becken.
 
 1. **Hocke (0,0–0,5 s):** Knie 90°, Kettlebell zwischen die Füße (20 cm hoch).
 2. **Streckung (0,5–0,8 s).**
-3. **Ausfallschritt-Fang (0,8–1,1 s):** linker Fuß 45 cm vor, rechter 45 cm zurück; Arm gestreckt (210 cm).
+3. **Ausfallschritt-Fang (0,8–1,1 s):** linker Fuß 45 cm vor, rechter 45 cm zurück; Arm gestreckt (185 cm, Becken 70 cm).
 4. **Füße zusammen (1,1–2,0 s); zurück (2,0–3,5 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebell | 20 cm → 210 cm nah am Körper |
+| Kettlebell | 20 cm → 185 cm (Fang) → 205 cm (Stand), nah am Körper |
 
 ## Bleibt ruhig
 

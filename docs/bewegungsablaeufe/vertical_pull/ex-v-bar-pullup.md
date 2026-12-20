@@ -15,12 +15,12 @@ Griffe hängen 12 cm unter der Stange, quer zur Stange.
 ## Ausgangsposition
 
 Seitlich unter der Stange, beide Hände am V-Griff (Neutralgriff, Hände 15 cm auseinander); Arme gestreckt,
-Schultergelenke 134 cm; Knie 90°, Füße gekreuzt; Oberkörper 20° zurückgelehnt, Brust raus.
+Schultergelenke 151 cm; Knie 90°, Füße gekreuzt; Oberkörper 20° zurückgelehnt, Brust raus.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
 1. **Zug (0,0–1,4 s):** Ellbogen beugen 0 → 125° nah am Körper; Brust kommt bis 5 cm an die Griffe; Kopf neben der
-   Stange; Schultergelenke 134 → 190 cm.
+   Stange; Schultergelenke 151 → 205 cm.
 2. **Oben (1,4–1,8 s).**
 3. **Absenken (1,8–3,6 s).**
 
@@ -28,7 +28,7 @@ Schultergelenke 134 cm; Knie 90°, Füße gekreuzt; Oberkörper 20° zurückgele
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Brustbein | 120 cm | 205 cm, an den Griffen | leicht schräg nach oben |
+| Brustbein | 136 cm | 210 cm, an den Griffen | leicht schräg nach oben |
 
 ## Bleibt ruhig
 

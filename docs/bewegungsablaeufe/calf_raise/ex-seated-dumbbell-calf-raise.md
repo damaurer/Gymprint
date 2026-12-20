@@ -22,7 +22,7 @@ Geräte: [Flachbank](../geraete/flachbank.md), [Kurzhanteln](../geraete/kurzhant
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke von 15° Dorsal- auf 35° Plantarflexion, Knie und Hanteln steigen 11 cm.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke von 15° Dorsal- auf 35° Plantarflexion, Knie und Hanteln steigen 10 cm.
 2. **Halten (1,0–1,5 s).**
 3. **Absenken (1,5–3,5 s):** langsam, Fersen unter Stufenniveau.
 
@@ -30,7 +30,7 @@ Geräte: [Flachbank](../geraete/flachbank.md), [Kurzhanteln](../geraete/kurzhant
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Knie, Hanteln | Ausgangshöhe | 11 cm höher | senkrecht |
+| Knie, Hanteln | Ausgangshöhe | 10 cm höher | senkrecht |
 
 ## Bleibt ruhig
 

@@ -24,7 +24,7 @@ Wie [Kurzhantelcurl sitzend](ex-seated-dumbbell-curl.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 51 cm | 100 cm, außen | Bogen |
+| Hanteln | 43 cm | 100 cm, außen | Bogen |
 
 ## Bleibt ruhig
 

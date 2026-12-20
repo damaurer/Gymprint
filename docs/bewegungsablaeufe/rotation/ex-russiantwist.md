@@ -15,7 +15,7 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 - **Kontakt:** Gesäß (Sitzbeinhöcker und Kreuzbein) und Fersen am Boden; Füße hüftbreit 45 cm vor dem Gesäß.
 - **Beine:** Knie 90°, Knie 45 cm hoch.
-- **Rumpf:** gerade, 45° zurückgelehnt (Schultergelenke 36 cm über dem Boden, 36 cm hinter dem Becken).
+- **Rumpf:** gerade, 45° zurückgelehnt (Schultergelenke 46 cm über dem Boden, 36 cm hinter dem Becken).
 - **Arme:** gestreckt nach vorn, Hände gefaltet über der Körpermitte 50 cm vor dem Brustbein, Ellbogen 10° gebeugt.
 
 ## Ablauf (eine Wiederholung beidseitig 2,4 s)

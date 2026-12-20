@@ -14,11 +14,11 @@ Oberarme bleiben senkrecht.
 ## Ausgangsposition
 
 Bauchlage auf der Lehne, Füße am Boden hinter der Bank; Schultern 115 cm, vor der Lehnenoberkante; Arme hängen senkrecht,
-Stange 61 cm.
+Ellbogen 86 cm, Stange 53 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Stange im Bogen nach vorn oben bis 100 cm, 20 cm vor den Schultern.
+1. **Beugen (0,0–1,0 s):** Stange im Bogen nach vorn oben bis 109 cm, 20 cm vor den Schultern.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -26,7 +26,7 @@ Stange 61 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 61 cm | 100 cm | Halbkreis um die Ellbogen |
+| Stange | 53 cm | 109 cm | Halbkreis um die Ellbogen |
 
 ## Bleibt ruhig
 

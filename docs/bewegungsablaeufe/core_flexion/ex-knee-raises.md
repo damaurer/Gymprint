@@ -12,7 +12,7 @@ Hängendes Knieheben bis Hüfte und Knie 90°, kurz halten, langsam senken.
 
 ## Ausgangsposition
 
-Hang, Obergriff 55 cm, Füße 12 cm über dem Boden, Knie 20°.
+Hang, Obergriff 55 cm, Schultergelenke 164 cm, Hüftgelenke 113 cm, Knie 20° gebeugt (Knie 67 cm), Fußsohlen 25 cm über dem Boden.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -24,7 +24,7 @@ Hang, Obergriff 55 cm, Füße 12 cm über dem Boden, Knie 20°.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Knie | 50 cm | 95 cm, 45 cm vor | Bogen |
+| Knie | 67 cm | 113 cm, 45 cm vor | Bogen |
 
 ## Bleibt ruhig
 

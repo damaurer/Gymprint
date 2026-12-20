@@ -25,7 +25,7 @@ Vierfüßlerstand, Band leicht gespannt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Ferse | unter der Hüfte | 70 cm hoch, hinten | Bogen |
+| Rechte Ferse | unter der Hüfte | 50 cm hoch (Hüfthöhe), hinten | Bogen |
 
 ## Bleibt ruhig
 

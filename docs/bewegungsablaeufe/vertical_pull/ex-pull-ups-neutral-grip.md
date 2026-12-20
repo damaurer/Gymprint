@@ -13,12 +13,12 @@ Griffen ist.
 
 ## Ausgangsposition
 
-Hang an den Neutralgriffen, Arme gestreckt, Schultergelenke 126 cm; Knie 90° gebeugt, Füße hinten gekreuzt (sonst
+Hang an den Neutralgriffen, Arme gestreckt, Schultergelenke 143 cm; Knie 90° gebeugt, Füße hinten gekreuzt (sonst
 stehen die Füße am Boden).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen beugen 0 → 125°, ziehen eng neben dem Körper nach unten; Schultergelenke 126 → 185 cm;
+1. **Zug (0,0–1,3 s):** Ellbogen beugen 0 → 125°, ziehen eng neben dem Körper nach unten; Schultergelenke 143 → 194 cm;
    Kinn über den Griffen.
 2. **Oben (1,3–1,7 s).**
 3. **Absenken (1,7–3,6 s).**
@@ -27,7 +27,7 @@ stehen die Füße am Boden).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 126 cm | 185 cm | senkrecht |
+| Schultergelenke | 143 cm | 194 cm | senkrecht |
 | Ellbogen | über den Schultern | neben den Rippen | Bogen nach unten |
 
 ## Bleibt ruhig

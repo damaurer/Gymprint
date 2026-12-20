@@ -18,7 +18,7 @@ Mittelstange, Hände 45 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen nach vorn unten, Polster 95 → 152 cm.
+1. **Zug (0,0–1,3 s):** Ellbogen nach vorn unten, Polster 67 → 118 cm; Kinn 3 cm über den Griffen.
 2. **Oben (1,3–1,6 s).**
 3. **Absenken (1,6–3,6 s).**
 
@@ -26,7 +26,7 @@ Mittelstange, Hände 45 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 155 cm | 212 cm | senkrecht |
+| Schultergelenke | 168 cm | 219 cm | senkrecht |
 
 ## Bleibt ruhig
 

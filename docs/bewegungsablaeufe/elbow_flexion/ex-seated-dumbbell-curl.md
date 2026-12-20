@@ -12,11 +12,11 @@ Kurzhantelcurl sitzend: aufrecht am Bankende, Arme hängen neben der Bank; Hante
 
 ## Ausgangsposition
 
-Sitz am Bankende, Füße flach; Schultern 105 cm; Arme hängen, Handflächen nach vorn, Hanteln 51 cm neben der Bank.
+Sitz am Bankende, Füße flach; Schultern 105 cm; Arme hängen, Handflächen nach vorn, Hanteln 43 cm neben der Bank.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Beugen (0,0–1,0 s):** 51 → 104 cm.
+1. **Beugen (0,0–1,0 s):** 43 → 101 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,0 s).**
 
@@ -24,7 +24,7 @@ Sitz am Bankende, Füße flach; Schultern 105 cm; Arme hängen, Handflächen nac
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 51 cm | 104 cm | Halbkreis |
+| Hanteln | 43 cm | 101 cm | Halbkreis |
 
 ## Bleibt ruhig
 

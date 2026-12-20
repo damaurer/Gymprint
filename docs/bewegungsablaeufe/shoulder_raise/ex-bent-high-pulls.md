@@ -12,7 +12,7 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 8 kg.
 
 ## Ausgangsposition
 
-Stand, Knie 15°; Oberkörper 30° vor; Hanteln hängen vor den Knien (55 cm), Obergriff.
+Stand, Knie 15°; Oberkörper 30° vor; Hanteln hängen vor den Oberschenkeln (70 cm), Obergriff.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
@@ -24,7 +24,7 @@ Stand, Knie 15°; Oberkörper 30° vor; Hanteln hängen vor den Knien (55 cm), O
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 55 cm | 115 cm | senkrecht nahe am Körper |
+| Hanteln | 70 cm | 115 cm | senkrecht nahe am Körper |
 
 ## Bleibt ruhig
 

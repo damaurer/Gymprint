@@ -20,16 +20,16 @@ der um 20° geneigten Plattform, Fersen frei. Last 40 kg.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke strecken sich 50°; der Schlitten gleitet 12 cm entlang der Schiene nach oben.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke strecken sich 50°; der Schlitten gleitet 11 cm entlang der Schiene nach oben.
 2. **Halten (1,0–1,5 s).**
-3. **Absenken (1,5–3,5 s):** Schlitten gleitet langsam 12 cm zurück.
+3. **Absenken (1,5–3,5 s):** Schlitten gleitet langsam 11 cm zurück.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schlitten | untere Stellung | 12 cm weiter oben | entlang der 45°-Schiene |
-| Fersen | unter dem Plattformrand | 12 cm darüber | Bogen um die Fußballen |
+| Schlitten | untere Stellung | 11 cm weiter oben | entlang der 45°-Schiene |
+| Fersen | 8 cm unter dem Plattformrand | 8 cm darüber | Bogen um die Fußballen |
 
 ## Bleibt ruhig
 

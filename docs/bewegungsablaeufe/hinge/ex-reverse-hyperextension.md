@@ -17,7 +17,7 @@ Bauchlage auf dem Polster, Becken an der Kante, Hände an den Griffen vorn; Fü�
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Heben (0,0–0,9 s):** Hüfte streckt 90 → 0°, Beine gestreckt bis waagrecht (Füße 110 cm), Pendel schwingt mit.
+1. **Heben (0,0–0,9 s):** Hüfte streckt 90 → 0°, Beine gestreckt bis waagrecht (Füße 118 cm, Hüftgelenke 118 cm: 8 cm über dem Polster), Pendel schwingt mit.
 2. **Oben (0,9–1,1 s):** nicht überstrecken.
 3. **Zurück (1,1–2,4 s):** Beine schwingen unter das Polster, Hüfte bis 100° gebeugt.
 
@@ -25,7 +25,7 @@ Bauchlage auf dem Polster, Becken an der Kante, Hände an den Griffen vorn; Fü�
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 15 cm, unter dem Polster | 110 cm, hinten | Viertelkreis um die Hüfte |
+| Füße | 28 cm, unter dem Polster | 118 cm, hinten | Viertelkreis um die Hüfte |
 
 ## Bleibt ruhig
 

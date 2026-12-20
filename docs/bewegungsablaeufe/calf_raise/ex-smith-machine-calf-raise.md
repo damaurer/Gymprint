@@ -21,7 +21,7 @@ Holzbrett) genau unter der Stange.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Stange gleitet senkrecht 11 cm nach oben.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Stange gleitet senkrecht 10 cm nach oben.
 2. **Halten (1,0–1,5 s).**
 3. **Absenken (1,5–3,5 s):** langsam in die Dehnung.
 
@@ -29,8 +29,8 @@ Holzbrett) genau unter der Stange.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 152 cm | 163 cm | senkrecht in den Führungen |
-| Fersen | 3 cm über dem Boden | 21 cm | Bogen |
+| Stange | 152 cm | 162 cm | senkrecht in den Führungen |
+| Fersen | 3 cm über dem Boden | 17 cm | Bogen |
 
 ## Bleibt ruhig
 

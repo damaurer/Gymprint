@@ -20,7 +20,7 @@ unten; Griffe 145 cm. Fersen 40 cm.
 
 1. **Absenken (0,0–1,2 s):** Hüftgelenk 90 → 46 cm, Knie 120°, Rumpf 18°; Hanteln 145 → 101 cm.
 2. **Aufstehen (1,2–1,9 s):** explosiv.
-3. **Drücken (1,9–2,4 s):** Hanteln senkrecht über die Schultern, Arme gestreckt, Griffe 222 cm, 40 cm auseinander,
+3. **Drücken (1,9–2,4 s):** Hanteln senkrecht über die Schultern, Arme gestreckt, Griffe 203 cm, 40 cm auseinander,
    Neutralgriff.
 4. **Zurück (2,4–3,4 s):** auf die Schultern, direkt in die nächste Hocke.
 
@@ -28,7 +28,7 @@ unten; Griffe 145 cm. Fersen 40 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantelgriffe | 145 cm | unten 101 cm, oben 222 cm | senkrecht |
+| Hantelgriffe | 145 cm | unten 101 cm, oben 203 cm | senkrecht |
 | Hüftgelenk | 90 cm | 46 cm | Bogen |
 
 ## Bleibt ruhig

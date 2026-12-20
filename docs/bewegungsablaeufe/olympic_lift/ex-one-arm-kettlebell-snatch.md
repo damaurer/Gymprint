@@ -17,13 +17,13 @@ Wie [Kettlebell Snatch](ex-kettlebell-snatch.md).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-Wie Kettlebell Snatch: Rückschwung 0,5 s, Hüftstreckung, Durchstoßen bis 225 cm, Halten, zurück.
+Wie Kettlebell Snatch: Rückschwung 0,5 s, Hüftstreckung, Durchstoßen bis 205 cm, Halten, zurück.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebell | zwischen den Beinen → 225 cm |
+| Kettlebell | zwischen den Beinen → 205 cm |
 
 ## Bleibt ruhig
 

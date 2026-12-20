@@ -28,14 +28,14 @@ Bein gestreckt 30° abgespreizt, linker Arm 45° seitlich am Boden.
    (Halbkniestand), Rumpf richtet sich auf, linke Hand löst sich.
 5. **Kniebeuge-Stand (3,4–4,2 s):** linker Fuß dreht nach vorn, setzt neben den rechten (Fersen 40 cm); tiefe Hocke:
    Hüftgelenk 40 cm, Rumpf 20° vor.
-6. **Aufstehen (4,2–5,0 s):** aus der Hocke in den Stand; Kettlebell bleibt senkrecht über der Schulter (225 cm).
+6. **Aufstehen (4,2–5,0 s):** aus der Hocke in den Stand; Kettlebell bleibt senkrecht über der Schulter (205 cm).
 7. **Zurück (5,0–6,0 s, gerafft):** alle Stufen rückwärts bis in die Rückenlage.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kettlebell | 57 cm | 225 cm | immer senkrecht über der rechten Schulter |
+| Kettlebell | 57 cm | 205 cm | immer senkrecht über der rechten Schulter |
 | Becken | Boden | 90 cm | Bogen über Seitsitz, Brücke, Hocke |
 
 ## Bleibt ruhig

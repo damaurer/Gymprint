@@ -17,7 +17,7 @@ Wie [Klimmzug mit Unterstützung](ex-assisted-pull-up.md), Griff 70 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen seitlich nach unten an die Flanken; Schultergelenke 147 → 204 cm.
+1. **Zug (0,0–1,3 s):** Ellbogen seitlich nach unten an die Flanken; Schultergelenke 166 → 214 cm.
 2. **Oben (1,3–1,7 s).**
 3. **Zurück (1,7–3,6 s).**
 
@@ -25,7 +25,7 @@ Wie [Klimmzug mit Unterstützung](ex-assisted-pull-up.md), Griff 70 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 147 cm | 204 cm | senkrecht |
+| Schultergelenke | 166 cm | 214 cm | senkrecht |
 
 ## Bleibt ruhig
 

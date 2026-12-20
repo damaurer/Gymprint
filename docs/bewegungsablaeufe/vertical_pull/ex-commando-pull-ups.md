@@ -14,11 +14,11 @@ Seite neben der Stange; bei der nächsten Wiederholung zur anderen Seite.
 ## Ausgangsposition
 
 Körper quer zur Stange; rechte Hand vorn im Untergriff, linke Hand dahinter im Obergriff, Hände berühren sich (Abstand
-der Handmitten 10 cm); Arme gestreckt, Schultergelenke 146 cm.
+der Handmitten 10 cm); Arme gestreckt, Schultergelenke 165 cm.
 
 ## Ablauf (eine Wiederholung beidseitig 7,2 s)
 
-1. **Hoch links (0,0–1,4 s):** Ellbogen beugen, Kopf geht links an der Stange vorbei; Schultergelenke 146 → 200 cm;
+1. **Hoch links (0,0–1,4 s):** Ellbogen beugen, Kopf geht links an der Stange vorbei; Schultergelenke 165 → 214 cm;
    rechte Schulter an der Stange.
 2. **Oben (1,4–1,7 s).**
 3. **Absenken (1,7–3,6 s).**
@@ -28,7 +28,7 @@ der Handmitten 10 cm); Arme gestreckt, Schultergelenke 146 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 160 cm, unter der Stange | 232 cm, 15 cm neben der Stange | senkrecht mit Seitversatz |
+| Kopf (Mitte) | 185 cm, unter der Stange | 234 cm, 15 cm neben der Stange | senkrecht mit Seitversatz |
 
 ## Bleibt ruhig
 

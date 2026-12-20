@@ -17,7 +17,7 @@ Rücken zum Schlitten, Seil gespannt über die Schulter; Hände zusammen hinter 
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Strecken (0,0–0,8 s):** Arme nach vorn oben bis 200 cm; Schlitten gleitet 40 cm.
+1. **Strecken (0,0–0,8 s):** Arme nach vorn oben bis 192 cm; Schlitten gleitet 40 cm.
 2. **Zurück (0,8–1,6 s).**
 3. **Schritt (1,6–2,4 s):** ein Schritt nach vorn.
 
@@ -25,7 +25,7 @@ Rücken zum Schlitten, Seil gespannt über die Schulter; Hände zusammen hinter 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 150 cm | 200 cm, vor dem Kopf | Halbkreis |
+| Hände | 150 cm | 192 cm, vor dem Kopf | Halbkreis |
 
 ## Bleibt ruhig
 

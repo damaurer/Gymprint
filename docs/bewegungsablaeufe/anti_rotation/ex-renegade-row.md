@@ -14,7 +14,7 @@ auseinander.
 
 ## Ausgangsposition
 
-- Hände an den Hantelgriffen (Neutralgriff), Arme gestreckt; Schultergelenke 65 cm hoch (Griffe 5,5 cm über dem Boden).
+- Hände an den Hantelgriffen (Neutralgriff), Arme gestreckt; Schultergelenke 70 cm hoch (Griffmitten der Sechskanthanteln 8 cm über dem Boden).
 - Füße 60 cm auseinander auf den Zehen; Körper gerade.
 
 ## Ablauf (eine Wiederholung beidseitig 3,5 s)

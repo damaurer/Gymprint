@@ -12,7 +12,7 @@ Einarmiges Hängen: mit einer Hand an der Stange hängen, Arm gestreckt, Schulte
 
 ## Ausgangsposition
 
-Hang mit der rechten Hand im Obergriff; Körper senkrecht, Füße 5 cm über dem Boden; linke Hand 20 cm neben der Stange.
+Hang mit der rechten Hand im Obergriff; Körper senkrecht, Fußsohlen 20 cm über dem Boden (rechtes Schultergelenk 162 cm); linke Hand 20 cm neben der Stange.
 
 ## Ablauf (ein Halten 10 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Hang mit der rechten Hand im Obergriff; Körper senkrecht, Füße 5 cm über dem
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 5 cm | 5 cm | leichte Drehung |
+| Fußsohlen | 20 cm | 20 cm | leichte Drehung |
 
 ## Bleibt ruhig
 

@@ -14,12 +14,12 @@ Klimmzuggriffe oben 230 cm (Obergriff außen 75 cm, Neutralgriffe innen 55 cm).
 
 ## Ausgangsposition
 
-Beide Knie auf dem Polster (Knie 90°, Unterschenkel nach hinten), Polster unten 95 cm hoch; Obergriff außen; Arme
-gestreckt, Schultergelenke 155 cm; Rumpf senkrecht.
+Beide Knie auf dem Polster (Knie 90°, Unterschenkel nach hinten), Polster unten 67 cm hoch (Knie 72 cm, Hüftgelenke 117 cm); Obergriff außen; Arme
+gestreckt, Schultergelenke 172 cm; Rumpf senkrecht.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen zu den Rippen; Körper und Polster steigen 55 cm (Polster 95 → 150 cm); Kinn über den
+1. **Zug (0,0–1,3 s):** Ellbogen zu den Rippen; Körper und Polster steigen 47 cm (Polster 67 → 114 cm); Kinn 3 cm über den
    Griffen; Gegengewicht senkt sich im Stapel.
 2. **Oben (1,3–1,6 s).**
 3. **Absenken (1,6–3,6 s).**
@@ -28,8 +28,8 @@ gestreckt, Schultergelenke 155 cm; Rumpf senkrecht.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kniepolster | 95 cm | 150 cm | Bogen am Hebel, fast senkrecht |
-| Schultergelenke | 155 cm | 210 cm | senkrecht |
+| Kniepolster | 67 cm | 114 cm | Bogen am Hebel, fast senkrecht |
+| Schultergelenke | 172 cm | 219 cm | senkrecht |
 
 ## Bleibt ruhig
 

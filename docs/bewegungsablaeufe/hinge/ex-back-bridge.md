@@ -18,7 +18,7 @@ Ellbogen zeigen nach oben.
 
 ## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Hüfte hoch (0,0–1,0 s):** Becken 10 → 45 cm.
+1. **Hüfte hoch (0,0–1,0 s):** Becken 10 → 28 cm.
 2. **Auf den Kopf (1,0–1,6 s):** Hände drücken, Scheitel setzt kurz ab.
 3. **Strecken (1,6–3,0 s):** Arme strecken, Knie strecken auf 45°; Becken 75 cm, Brustkorb bogenförmig, Schultern über
    den Händen.

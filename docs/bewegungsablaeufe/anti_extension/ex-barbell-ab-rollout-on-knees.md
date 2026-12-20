@@ -29,7 +29,7 @@ Bumper Ø 45 cm, 22,5 cm), Matte.
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Stange | unter den Schultern | 100 cm weiter vorn | rollt geradeaus |
-| Schultern | 65 cm | 25 cm | Bogen |
+| Schultern | 74 cm (Stange 11,5 cm plus Arm 62 cm) | 25 cm | Bogen |
 
 ## Bleibt ruhig
 

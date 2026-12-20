@@ -16,7 +16,7 @@ Sitz mit Knierollen, Obergriff in der Mitte (Handmitten 30 cm), Arme gestreckt; 
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen beugen bis 130°, nach unten vorn; Stange 196 → 130 cm.
+1. **Ziehen (0,0–1,3 s):** Ellbogen beugen bis 130°, nach unten vorn; Stange 172 → 110 cm.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,7 +24,7 @@ Sitz mit Knierollen, Obergriff in der Mitte (Handmitten 30 cm), Arme gestreckt; 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | über dem Kopf | 105 cm, vor den Rippen | Bogen nach vorn unten |
+| Ellbogen | über dem Kopf | 85 cm, vor den Rippen | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 

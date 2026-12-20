@@ -19,14 +19,14 @@ Wie beim [beidarmigen Kettlebell-Clean](ex-two-arm-kettlebell-clean.md).
 ## Ablauf (eine Wiederholung 4,5 s)
 
 1. **Clean (0,0–1,0 s):** beide ins Rack.
-2. **Drücken (1,0–2,0 s):** beide senkrecht bis 225 cm, Arme neben den Ohren.
+2. **Drücken (1,0–2,0 s):** beide senkrecht bis 205 cm, Arme neben den Ohren.
 3. **Zurück (2,0–4,5 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebells | Rack → 225 cm, parallel |
+| Kettlebells | Rack → 205 cm, parallel |
 
 ## Bleibt ruhig
 

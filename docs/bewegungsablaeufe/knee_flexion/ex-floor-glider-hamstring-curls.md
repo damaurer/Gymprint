@@ -22,11 +22,11 @@ glatter Boden).
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
-1. **Brücke (0,0–1,0 s):** Hüfte streckt sich, Becken hebt sich 25 cm, bis Schultern, Hüfte und Knie in einer Linie
+1. **Brücke (0,0–1,0 s):** Hüfte streckt sich, Becken hebt sich 18 cm (Hüftgelenke 10 → 28 cm), bis Schultern, Hüfte und Knie in einer Linie
    sind (Knie 90°).
 2. **Hinausgleiten (1,0–3,0 s):** Die Fersen gleiten geradeaus 50 cm nach vorn, Knie öffnen sich von 90° auf 10°.
-   Das Becken sinkt dabei von 45 auf 15 cm, bleibt aber vom Boden abgehoben; Hüfte bleibt gestreckt.
-3. **Heranziehen (3,0–4,5 s):** Fersen ziehen 50 cm zurück, Knie auf 90°, Becken steigt wieder auf 45 cm.
+   Das Becken sinkt dabei von 28 auf 15 cm, bleibt aber vom Boden abgehoben; Hüfte bleibt gestreckt.
+3. **Heranziehen (3,0–4,5 s):** Fersen ziehen 50 cm zurück, Knie auf 90°, Becken steigt wieder auf 28 cm.
 4. **Absenken (4,5–5,0 s):** Becken legt sich ab (am Ende des Satzes; im Clip Schleife ab Schritt 2).
 
 ## Wege
@@ -34,7 +34,7 @@ glatter Boden).
 | Punkt | Anfang (Brücke) | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Fersen | 40 cm vor dem Gesäß | 90 cm vor dem Gesäß | gleiten geradeaus am Boden |
-| Becken | 45 cm hoch | 15 cm hoch | Bogen nach unten |
+| Becken | 28 cm hoch | 15 cm hoch | Bogen nach unten |
 
 ## Bleibt ruhig
 

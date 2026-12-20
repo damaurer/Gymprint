@@ -17,7 +17,7 @@ Sitz an der Lehne; rechte Hantel neben dem rechten Ohr (118 cm), Handfläche nac
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** 118 → 174 cm.
+1. **Drücken (0,0–1,0 s):** 118 → 168 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Absenken (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Sitz an der Lehne; rechte Hantel neben dem rechten Ohr (118 cm), Handfläche nac
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hantel | 118 cm | 174 cm | senkrecht |
+| Rechte Hantel | 118 cm | 168 cm | senkrecht |
 
 ## Bleibt ruhig
 

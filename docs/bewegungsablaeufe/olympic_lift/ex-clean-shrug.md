@@ -25,7 +25,7 @@ Stand hüftbreit; Griff 55 cm; Stange 68 cm (Oberschenkelmitte); Knie 20°, Hüf
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Stange | 68 cm | 76 cm | senkrecht |
-| Schultern | 141 cm | 149 cm | senkrecht |
+| Schultern | 136 cm | 144 cm | senkrecht |
 
 ## Bleibt ruhig
 

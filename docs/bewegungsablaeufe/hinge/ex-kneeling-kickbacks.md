@@ -18,7 +18,7 @@ Vierfüßlerstand: Hände unter den Schultern, Knie unter der Hüfte, Rücken wa
 ## Ablauf (eine Wiederholung beidseitig 4,4 s)
 
 1. **Rechts strecken (0,0–1,0 s):** Knie zieht zur Brust (Hüfte 120°), dann streckt das Bein nach hinten bis waagrecht
-   gestreckt (Fuß 70 cm hoch).
+   gestreckt (Hüftgelenke 50 cm, Fuß 50 cm hoch).
 2. **Halten (1,0–1,6 s).**
 3. **Zurück (1,6–2,2 s).**
 4. **Links (2,2–4,4 s).**
@@ -27,7 +27,7 @@ Vierfüßlerstand: Hände unter den Schultern, Knie unter der Hüfte, Rücken wa
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | 10 cm hinter dem Knie | 70 cm hoch, 90 cm hinter der Hüfte | Bogen über die Brust nach hinten |
+| Rechter Fuß | 10 cm hinter dem Knie | 50 cm hoch, 90 cm hinter der Hüfte | Bogen über die Brust nach hinten |
 
 ## Bleibt ruhig
 

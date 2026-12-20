@@ -13,11 +13,11 @@ Schulterdrücken sitzend im Rack: Stange knapp über dem Kopf aus den Haken hebe
 
 ## Ausgangsposition
 
-Sitz, Rücken an der Lehne; Obergriff 65 cm; Stange mit gestreckten Armen über dem Kopf (178 cm).
+Sitz, Rücken an der Lehne; Obergriff 65 cm; Stange mit gestreckten Armen über dem Kopf (170 cm: Schultergelenke 105 cm, Griff 65 cm breit).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Stange 178 → 120 cm vor die Schultern.
+1. **Senken (0,0–1,4 s):** Stange 170 → 120 cm vor die Schultern.
 2. **Unten (1,4–1,6 s).**
 3. **Drücken (1,6–2,6 s).**
 4. **Oben (2,6–3,0 s).**
@@ -26,7 +26,7 @@ Sitz, Rücken an der Lehne; Obergriff 65 cm; Stange mit gestreckten Armen über 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 178 cm | 120 cm | senkrecht |
+| Stange | 170 cm | 120 cm | senkrecht |
 
 ## Bleibt ruhig
 

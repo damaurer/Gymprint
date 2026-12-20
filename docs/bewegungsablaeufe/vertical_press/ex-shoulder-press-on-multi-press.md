@@ -18,14 +18,14 @@ Wie [Schulterdrücken an der Multipresse](ex-smith-machine-overhead-shoulder-pre
 ## Ablauf (eine Wiederholung 3,0 s)
 
 1. **Senken (0,0–1,4 s):** Stange 172 → 120 cm.
-2. **Drücken (1,4–2,6 s):** bis 172 cm (Ellbogen 10° gebeugt).
+2. **Drücken (1,4–2,6 s):** bis 170 cm (Ellbogen 10° gebeugt).
 3. **Oben (2,6–3,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 172 cm | 120 cm | senkrecht |
+| Stange | 170 cm | 120 cm | senkrecht |
 
 ## Bleibt ruhig
 

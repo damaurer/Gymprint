@@ -16,7 +16,7 @@ Stand, Fersen 35 cm; Arme hängen seitlich.
 
 ## Ablauf (eine Wiederholung 1,6 s)
 
-1. **Hoch (0,0–0,7 s):** gestreckte Arme seitlich in der Körperebene nach oben, Hände treffen sich über dem Kopf (215 cm).
+1. **Hoch (0,0–0,7 s):** gestreckte Arme seitlich in der Körperebene nach oben, Hände treffen sich über dem Kopf (200 cm).
 2. **Klatsch (0,7–0,8 s).**
 3. **Ab (0,8–1,6 s).**
 
@@ -24,7 +24,7 @@ Stand, Fersen 35 cm; Arme hängen seitlich.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 75 cm, neben der Hüfte | 215 cm, über dem Kopf | Halbkreis seitlich |
+| Hände | 75 cm, neben der Hüfte | 200 cm, über dem Kopf | Halbkreis seitlich |
 
 ## Bleibt ruhig
 

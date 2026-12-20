@@ -25,7 +25,7 @@ Wie [Trizeps-Überkopfstrecken](ex-trioverhead.md), Füße schulterbreit.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 207 cm | 148 cm | Halbkreis |
+| Hantel | 203 cm | 148 cm | Halbkreis |
 
 ## Bleibt ruhig
 

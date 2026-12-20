@@ -18,9 +18,9 @@ Toter Hang, Obergriff schulterbreit (falscher Griff: Handgelenke etwas über der
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Explosiver Zug (0,0–0,7 s):** Ellbogen beugen schnell, Körper zieht Richtung Stange, Hüfte leicht gebeugt
-   (20°); Brust erreicht die Stange (Schultergelenke 210 cm, 15 cm hinter der Stange).
+   (20°); die untere Brust erreicht die Stange (Schultergelenke 240 cm, 15 cm hinter der Stange).
 2. **Übergang (0,7–1,1 s):** Oberkörper kippt nach vorn über die Stange, Ellbogen schwingen nach hinten oben, Hände drehen
-   über die Stange; Schultergelenke 235 cm vor der Stange.
+   über die Stange; Schultergelenke 245 cm, vor der Stange.
 3. **Drücken (1,1–1,8 s):** Ellbogen strecken, Stütz mit Hüfte an der Stange; Schultergelenke 280 cm.
 4. **Oben (1,8–2,2 s).**
 5. **Zurück (2,2–4,0 s):** Ellbogen beugen, Oberkörper zurück hinter die Stange, Hang.
@@ -29,8 +29,8 @@ Toter Hang, Obergriff schulterbreit (falscher Griff: Handgelenke etwas über der
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 146 cm, unter der Stange | 280 cm, 10 cm vor der Stange | Bogen nach hinten oben, dann nach vorn über die Stange |
-| Füße | 5 cm | 140 cm | folgt |
+| Schultergelenke | 163 cm, unter der Stange | 280 cm, 10 cm vor der Stange | Bogen nach hinten oben, dann nach vorn über die Stange |
+| Füße | 22 cm | 135 cm | folgt |
 
 ## Bleibt ruhig
 

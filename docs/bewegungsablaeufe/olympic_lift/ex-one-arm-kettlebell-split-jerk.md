@@ -18,14 +18,14 @@ Rack rechts, Stand hüftbreit.
 ## Ablauf (eine Wiederholung 3,5 s)
 
 1. **Dip und Drive (0,0–0,4 s).**
-2. **Ausfallschritt (0,4–0,7 s):** linker Fuß 45 cm vor, rechter 45 cm zurück; Arm gestreckt (Kettlebell 210 cm).
+2. **Ausfallschritt (0,4–0,7 s):** linker Fuß 45 cm vor, rechter 45 cm zurück; Arm gestreckt (Kettlebell 188 cm).
 3. **Füße zusammen (0,7–1,6 s); zurück ins Rack (1,6–3,5 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebell | 140 → 210 → 225 cm |
+| Kettlebell | 140 → 188 → 205 cm |
 
 ## Bleibt ruhig
 

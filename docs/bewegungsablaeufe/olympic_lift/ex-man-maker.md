@@ -25,14 +25,14 @@ Stand hüftbreit, Hanteln 30 cm vor den Füßen.
 5. **Umsetzen (4,5–5,5 s):** Hanteln aus der Hocke mit Hüftstreckung auf die Schultern (Griffe parallel, Hanteln vor den
    Schultern 145 cm).
 6. **Thruster (5,5–7,0 s):** Kniebeuge (Becken 55 cm) und aus der Aufwärtsbewegung die Hanteln gestreckt über den Kopf
-   (225 cm).
+   (203 cm).
 7. **Zurück (7,0–8,0 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Hanteln | Boden → Rudern 30 cm → Schultern → 225 cm |
+| Hanteln | Boden → Rudern 30 cm → Schultern → 203 cm |
 
 ## Bleibt ruhig
 

@@ -13,13 +13,12 @@ die Stirn zur Stange ziehen.
 
 ## Ausgangsposition
 
-Fersen 90 cm vor der Stange; Körper gerade, 45° zurückgelehnt; Untergriff 48 cm; Arme gestreckt waagrecht nach vorn oben;
-Schultern 70 cm.
+Fersen 107 cm waagrecht vor der Stange, Kopf zur Stange; Körper gerade, 18° zum Boden, unter der Stange hängend; Untergriff 48 cm; Arme gestreckt, senkrecht zum Körper; Schultergelenke 42 cm, Hüftgelenke 27 cm über dem Boden.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
 1. **Ziehen (0,0–1,2 s):** Ellbogen beugen 0 → 120°, Oberarme bleiben fast in Zuglinie; Körper dreht um die Fersen, bis die
-   Stirn vor der Stange ist (Kopf 98 cm, Schultern 85 cm).
+   Stirn vor der Stange ist (Körper 31° zum Boden, Kopf 84 cm, Schultergelenke 71 cm, Hände 31 cm vor den Schultern).
 2. **Oben (1,2–1,5 s).**
 3. **Senken (1,5–3,4 s).**
 
@@ -27,8 +26,8 @@ Schultern 70 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 70 cm | 85 cm | Bogen um die Fersen |
-| Hüfte | 50 cm | 58 cm | Bogen |
+| Schultergelenke | 42 cm | 71 cm | Bogen um die Fersen |
+| Hüfte | 27 cm | 45 cm | Bogen |
 
 ## Bleibt ruhig
 

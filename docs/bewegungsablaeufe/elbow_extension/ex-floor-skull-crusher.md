@@ -13,7 +13,7 @@ kurz absetzen und strecken.
 
 ## Ausgangsposition
 
-Rückenlage, Knie 90°, Füße flach; Arme senkrecht, Stange 68 cm über den Schultern.
+Rückenlage, Knie 90°, Füße flach; Arme senkrecht, Stange 72 cm über dem Boden, senkrecht über den Schultern.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
@@ -26,7 +26,7 @@ Rückenlage, Knie 90°, Füße flach; Arme senkrecht, Stange 68 cm über den Sch
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 68 cm | 12,5 cm, 25 cm hinter dem Kopf | Bogen |
+| Stange | 72 cm | 12,5 cm, 25 cm hinter dem Kopf | Bogen |
 
 ## Bleibt ruhig
 

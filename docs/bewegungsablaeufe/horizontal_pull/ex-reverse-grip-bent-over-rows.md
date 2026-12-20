@@ -13,7 +13,7 @@ oben 1 s halten.
 
 ## Ausgangsposition
 
-Knie 20°, Hüftgelenk 80 cm, Oberkörper 75° vor (Schultergelenke 93 cm), Blick nach vorn; Untergriff 50 cm, Stange hängt
+Knie 20°, Hüftgelenk 87 cm, Oberkörper 75° vor (Schultergelenke 100 cm), Blick nach vorn; Untergriff 50 cm, Stange hängt
 senkrecht unter den Schultern bei 37 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)

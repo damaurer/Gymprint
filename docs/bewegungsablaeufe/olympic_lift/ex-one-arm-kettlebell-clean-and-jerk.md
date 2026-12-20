@@ -25,7 +25,7 @@ Wie beim [Kettlebell Clean](ex-kb-clean.md).
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebell | Boden → Rack → 225 cm |
+| Kettlebell | Boden → Rack → 205 cm |
 
 ## Bleibt ruhig
 

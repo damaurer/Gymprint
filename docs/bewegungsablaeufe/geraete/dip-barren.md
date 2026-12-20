@@ -16,8 +16,7 @@ Unterarmpolster.
 
 ## Lage der Person
 
-- **Stütz (Dips):** Hände auf den Holmen neben der Hüfte, Arme gestreckt, Schultergelenke 158 cm hoch, Füße hängen
-  frei (Unterschenkel nach hinten angewinkelt, Knie 90°, Füße gekreuzt) oder gerade 25 cm über dem Boden.
+- **Stütz (Dips):** Hände auf den Holmen neben der Hüfte, Arme gestreckt, Schultern tief, Schultergelenke 180 cm hoch (Handgelenke 133 cm), Hüftgelenke 129 cm, Knie 84 cm; Füße hängen frei (Unterschenkel nach hinten angewinkelt, Knie 90°, Füße gekreuzt, 80 cm hoch) oder gestreckt, Fußsohlen 39 cm über dem Boden.
 - **Captain's Chair:** Unterarme liegen auf den Polstern, Hände an den Griffen, Rücken am Polster, Beine hängen frei
   gestreckt, Füße 40 cm über dem Boden.
 

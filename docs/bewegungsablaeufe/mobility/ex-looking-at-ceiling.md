@@ -24,7 +24,7 @@ Kniestand, Knie hüftbreit, Zehen aufgestellt; Hände am unteren Rücken.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 145 cm | 110 cm, 25 cm hinter den Knien | Bogen nach hinten |
+| Kopf | 135 cm | 110 cm, 25 cm hinter den Knien | Bogen nach hinten |
 
 ## Bleibt ruhig
 

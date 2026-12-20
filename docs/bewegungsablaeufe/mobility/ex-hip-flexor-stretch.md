@@ -24,7 +24,7 @@ Halbkniestand: rechtes Knie auf der Matte, linker Fuß 60 cm vor, linkes Knie 90
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 70 cm, über dem rechten Knie | 65 cm, 10 cm vor dem Knie | waagrecht nach vorn |
+| Hüfte | 50 cm, über dem rechten Knie | 47 cm, 10 cm vor dem Knie | waagrecht nach vorn |
 
 ## Bleibt ruhig
 

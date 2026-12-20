@@ -13,7 +13,7 @@ Stange bringen, Gesicht nach oben; halten, zurück in den Hang.
 
 ## Ausgangsposition
 
-Toter Hang, Obergriff schulterbreit (50 cm), Schultergelenke 146 cm.
+Toter Hang, Obergriff schulterbreit (50 cm), Schultergelenke 163 cm.
 
 ## Ablauf (Clip 6,0 s)
 
@@ -28,8 +28,8 @@ Toter Hang, Obergriff schulterbreit (50 cm), Schultergelenke 146 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 146 cm, unter der Stange | 185 cm, 45 cm vor | Bogen um die Hände |
-| Becken | 95 cm | 185 cm, 85 cm vor der Stange | Viertelkreis |
+| Schultergelenke | 163 cm, unter der Stange | 185 cm, 45 cm vor | Bogen um die Hände |
+| Becken | 112 cm | 185 cm, 85 cm vor der Stange | Viertelkreis |
 
 ## Bleibt ruhig
 

@@ -13,11 +13,11 @@ rechten, dann zur linken Hand schieben, zurück zur Mitte und absenken.
 
 ## Ausgangsposition
 
-Toter Hang, Handmitten 110 cm; Schultergelenke 158 cm.
+Toter Hang, Handmitten 110 cm; Schultergelenke 176 cm.
 
 ## Ablauf (eine Wiederholung 7,0 s)
 
-1. **Hoch (0,0–1,5 s):** beide Arme beugen, Brust an die Stange (Schultergelenke 205 cm).
+1. **Hoch (0,0–1,5 s):** beide Arme beugen, Brust an die Stange (Schultergelenke 218 cm).
 2. **Nach rechts (1,5–2,7 s):** rechter Ellbogen beugt weiter, linker Arm streckt sich fast; Körper gleitet 35 cm nach
    rechts, Kinn über der rechten Hand.
 3. **Nach links (2,7–5,0 s):** 70 cm zur linken Hand.

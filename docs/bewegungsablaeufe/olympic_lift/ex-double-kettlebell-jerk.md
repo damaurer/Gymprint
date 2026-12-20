@@ -26,7 +26,7 @@ Beide im Rack (140 cm), Ellbogen auf den Beckenkämmen.
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebells | parallel senkrecht 140 → 225 cm |
+| Kettlebells | parallel senkrecht 140 → 205 cm |
 
 ## Bleibt ruhig
 

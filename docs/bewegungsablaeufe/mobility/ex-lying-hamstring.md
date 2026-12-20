@@ -24,7 +24,7 @@ Rückenlage, linkes Bein gestreckt am Boden; rechtes Bein gestreckt hoch, Hände
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Ferse | 80 cm | 98 cm | Bogen zum Kopf |
+| Rechte Ferse | 80 cm (Bein 55°) | 94 cm (Bein 10° über die Senkrechte zum Kopf) | Bogen zum Kopf |
 
 ## Bleibt ruhig
 

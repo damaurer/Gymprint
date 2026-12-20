@@ -17,7 +17,7 @@ Wie [Kurzhantel Schulterdrücken](ex-db-ohp.md).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** Hanteln 118 → 174 cm, oben 5 cm auseinander.
+1. **Drücken (0,0–1,0 s):** Hanteln 118 → 168 cm, oben 5 cm auseinander.
 2. **Oben (1,0–1,3 s).**
 3. **Absenken (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Wie [Kurzhantel Schulterdrücken](ex-db-ohp.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 118 cm | 174 cm | Λ |
+| Hanteln | 118 cm | 168 cm | Λ |
 
 ## Bleibt ruhig
 

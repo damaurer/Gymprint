@@ -12,7 +12,7 @@ Einarmiges Trizepsdrücken im Untergriff: Einzelgriff am hohen Kabelzug, Oberarm
 
 ## Ausgangsposition
 
-Stand vor dem Stapel; rechte Hand im Untergriff am Griff, Oberarm senkrecht am Körper, Ellbogen 100°, Griff 128 cm.
+Stand vor dem Stapel; rechte Hand im Untergriff am Griff, Oberarm senkrecht am Körper, Ellbogen 125° gebeugt, Griff 128 cm.
 
 ## Ablauf (eine Wiederholung je Seite 2,8 s)
 

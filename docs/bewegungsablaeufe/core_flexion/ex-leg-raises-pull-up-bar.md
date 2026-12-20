@@ -12,11 +12,11 @@ Wie [Hängendes Beinheben](ex-hanginglegraise.md): gestreckte Beine ohne Schwung
 
 ## Ausgangsposition
 
-Hang, Obergriff 55 cm, Arme gestreckt, Füße 5 cm über dem Boden.
+Hang, Obergriff 55 cm, Arme gestreckt, Schultergelenke 164 cm, Hüftgelenke 113 cm, Fußsohlen 22 cm über dem Boden.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Heben (0,0–1,4 s):** Hüfte 0 → 90°, Füße auf Hüfthöhe (95 cm).
+1. **Heben (0,0–1,4 s):** Hüfte 0 → 90°, Füße auf Hüfthöhe (113 cm), 90 cm vor der Hüfte.
 2. **Oben (1,4–1,6 s).**
 3. **Senken (1,6–3,4 s).**
 
@@ -24,7 +24,7 @@ Hang, Obergriff 55 cm, Arme gestreckt, Füße 5 cm über dem Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 5 cm | 95 cm | Viertelkreis |
+| Füße | 22 cm | 113 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

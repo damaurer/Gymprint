@@ -17,7 +17,7 @@ Sitz; Griffe neben dem Kopf (118 cm), Oberarme waagrecht seitlich.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** 118 → 174 cm.
+1. **Drücken (0,0–1,0 s):** 118 → 168 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Sitz; Griffe neben dem Kopf (118 cm), Oberarme waagrecht seitlich.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 118 cm | 174 cm | Λ |
+| Griffe | 118 cm | 168 cm | Λ |
 
 ## Bleibt ruhig
 

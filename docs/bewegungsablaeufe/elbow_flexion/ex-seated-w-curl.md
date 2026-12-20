@@ -13,11 +13,11 @@ schräg nach außen hochbeugen.
 
 ## Ausgangsposition
 
-Sitz an der Lehne; Schultern 112 cm; Arme hängen 20° abgespreizt, Handflächen nach vorn außen; Hanteln 58 cm.
+Sitz an der Lehne; Schultergelenke 101 cm (Sitz 48 cm, Lehne 60°); Arme hängen 20° abgespreizt, Handflächen nach vorn außen; Hanteln 43 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Hanteln schräg nach außen oben bis 105 cm, 35 cm außerhalb der Schultern (W-Form).
+1. **Beugen (0,0–1,0 s):** Hanteln schräg nach außen oben bis 96 cm, 35 cm außerhalb der Schultern (W-Form).
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -25,7 +25,7 @@ Sitz an der Lehne; Schultern 112 cm; Arme hängen 20° abgespreizt, Handflächen
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 58 cm | 105 cm, außen | Bogen |
+| Hanteln | 43 cm | 96 cm, außen | Bogen |
 
 ## Bleibt ruhig
 

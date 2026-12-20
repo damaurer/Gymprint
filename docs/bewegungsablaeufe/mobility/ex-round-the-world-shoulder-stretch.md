@@ -23,7 +23,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | 215 cm | hinter der Schulter, 130 cm | Bogen nach hinten unten |
+| Rechte Hand | 203 cm | hinter der Schulter, 130 cm | Bogen nach hinten unten |
 
 ## Bleibt ruhig
 

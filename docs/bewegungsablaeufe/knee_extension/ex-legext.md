@@ -15,22 +15,21 @@ Gerät: [Beinstrecker-Maschine](../geraete/beinstrecker.md).
   Sitzes liegen und zwischen Kniekehle und Sitzkante zwei Finger (3 cm) frei bleiben.
 - Rückenlehne 10° nach hinten geneigt (Winkel zwischen Sitz und Lehne 100°), lückenlos am Rücken vom Becken bis zu den
   Schulterblättern.
-- Drehachse des Hebelarms auf Höhe und in Flucht der Kniegelenke (Kniegelenk 2 cm über der Sitzfläche, Achse seitlich
+- Drehachse des Hebelarms auf Höhe und in Flucht der Kniegelenke (Kniegelenk 6 cm über der Sitzfläche, also 56 cm über dem Boden, Achse seitlich
   neben dem Knie in derselben Höhe).
-- Fußpolster (Rolle, Ø 12 cm) quer vor beiden Schienbeinen, Mitte der Rolle 35 cm unter der Drehachse, also 5 cm über
-  den Sprunggelenken, auf der Vorderseite der Schienbeine knapp oberhalb des Fußrists.
+- Fußpolster (Rolle, Ø 12 cm) quer vor beiden Schienbeinen, Mitte der Rolle 35 cm unter der Drehachse, also 5 cm über den Sprunggelenken (Sprunggelenke 16 cm, Fußsohlen 10 cm über dem Boden), auf der Vorderseite der Schienbeine knapp oberhalb des Fußrists.
 - Haltegriffe rechts und links neben dem Sitz, auf Sitzhöhe, je 25 cm seitlich der Körpermitte.
 
 ## Ausgangsposition
 
 - **Kontakt:** Gesäß und Oberschenkelrückseiten liegen voll auf dem Sitz, Rücken an der Lehne, Hinterkopf frei
   (2–3 cm vor dem Kopfpolster, falls vorhanden).
-- **Füße:** hängen frei, Fußsohlen 8 cm über dem Boden. Fußspitzen zeigen nach vorn, Sprunggelenke in 0° (Fuß im rechten
+- **Füße:** hängen frei, Fußsohlen 10 cm über dem Boden. Fußspitzen zeigen nach vorn, Sprunggelenke in 0° (Fuß im rechten
   Winkel zum Schienbein, Zehen weder angezogen noch gestreckt). Fußabstand: Innenkanten 12 cm auseinander, die Füße
   stehen genau unter den Knien.
 - **Knie:** 90° gebeugt, Unterschenkel senkrecht, Knie zeigen gerade nach vorn, Abstand der Kniescheiben 18 cm
   (hüftbreit).
-- **Hüfte und Becken:** Hüfte 100° gebeugt (Oberschenkel waagerecht, Rumpf 10° zurückgelehnt), Becken aufgerichtet,
+- **Hüfte und Becken:** Hüfte 80° gebeugt (Oberschenkel waagerecht, Rumpf 10° zurückgelehnt öffnet den Hüftwinkel auf 100°), Becken aufgerichtet,
   nicht gekippt; beide Sitzbeinhöcker belasten den Sitz gleich.
 - **Wirbelsäule:** neutral an der Lehne, Lendenbereich liegt an.
 - **Schultern:** entspannt tief, Schulterblätter liegen an der Lehne.

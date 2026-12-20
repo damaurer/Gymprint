@@ -13,11 +13,11 @@ Kopf senken, Ellbogen bleiben vorn.
 
 ## Ausgangsposition
 
-Stand oder Sitz; Obergriff an den inneren Knicken (25 cm); Arme gestreckt, Stange 207 cm.
+Stand oder Sitz; Obergriff an den inneren Knicken (25 cm); Arme gestreckt, Stange 203 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Ellbogen 90°; Stange 207 → 175 cm, hinter dem Scheitel.
+1. **Senken (0,0–1,4 s):** Ellbogen 90°; Stange 203 → 170 cm, hinter dem Scheitel.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +25,7 @@ Stand oder Sitz; Obergriff an den inneren Knicken (25 cm); Arme gestreckt, Stang
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 207 cm | 175 cm, 30 cm hinter den Ellbogen | Viertelkreis |
+| Stange | 203 cm | 170 cm, 30 cm hinter den Ellbogen | Viertelkreis |
 
 ## Bleibt ruhig
 

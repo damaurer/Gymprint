@@ -24,7 +24,7 @@ Wie [Reverse Fly auf der Schrägbank](ex-incline-bench-reverse-fly.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 40 cm | 95 cm | Viertelkreis |
+| Hanteln | 25 cm | 85 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

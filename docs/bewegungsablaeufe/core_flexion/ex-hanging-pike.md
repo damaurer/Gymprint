@@ -28,8 +28,8 @@ geschlossen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 50 cm, 45 cm vor | 205 cm, 10 cm vor der Stange | großer Bogen nach oben |
-| Becken | 95 cm | 150 cm, 40 cm vor | Bogen |
+| Füße | 73 cm, 45 cm vor | 205 cm, 10 cm vor der Stange | großer Bogen nach oben |
+| Becken | 113 cm | 168 cm, 40 cm vor | Bogen |
 
 ## Bleibt ruhig
 

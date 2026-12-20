@@ -12,7 +12,7 @@ Seitheben sitzend: aufrecht am Bankende, Hanteln neben der Bank; Arme seitlich b
 
 ## Ausgangsposition
 
-Sitz am Bankende, Füße flach; Schultern 105 cm; Arme hängen neben der Bank, Hanteln 46 cm.
+Sitz am Bankende, Füße flach; Schultergelenke 104 cm; Arme hängen neben der Bank, Hanteln 42 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -24,7 +24,7 @@ Sitz am Bankende, Füße flach; Schultern 105 cm; Arme hängen neben der Bank, H
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 46 cm, neben der Bank | 103 cm, seitlich der Schultern | Viertelkreis seitlich |
+| Hanteln | 42 cm, neben der Bank | 103 cm, seitlich der Schultern | Viertelkreis seitlich |
 
 ## Bleibt ruhig
 

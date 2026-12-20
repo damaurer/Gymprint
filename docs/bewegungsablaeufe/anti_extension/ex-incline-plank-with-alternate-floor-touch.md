@@ -13,8 +13,7 @@ Gerät: [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md), Gymnastik
 
 ## Ausgangsposition
 
-- Hände flach unter den Schultern, Arme gestreckt; Fußrücken bzw. Schienbeine vorn auf der Ballkuppe (Sprunggelenke
-  60 cm hoch); Körper gerade, nahezu waagerecht (Schultern 59 cm, Hüfte 60 cm).
+- Hände flach unter den Schultern, Arme gestreckt; Fußrücken bzw. Schienbeine vorn auf der Ballkuppe (Sprunggelenke 70 cm hoch); Körper gerade, fällt leicht zu den Schultern ab (Hüftgelenke 65 cm, Schultergelenke 59 cm).
 
 ## Ablauf (eine Wiederholung beidseitig 4,0 s)
 
@@ -27,7 +26,7 @@ Gerät: [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md), Gymnastik
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | auf dem Ball, 60 cm | Boden, 40 cm rechts | Bogen seitlich nach unten |
+| Rechter Fuß | auf dem Ball, 70 cm | Boden, 40 cm rechts | Bogen seitlich nach unten |
 | Ball | unter den Füßen | rollt höchstens 3 cm | — |
 
 ## Bleibt ruhig

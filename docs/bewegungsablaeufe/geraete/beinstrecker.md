@@ -12,7 +12,7 @@ Sitzgerät, in dem ein Hebelarm mit Fußpolster vor den Unterschenkeln um eine A
 |---|---|
 | Sitz | 40 × 38 cm, Oberkante 50 cm hoch, Sitztiefe über die verschiebbare Lehne einstellbar (6 Stufen à 4 cm) |
 | Rückenlehne | 60 × 38 cm, 10° nach hinten geneigt (Sitz–Lehne 100°) |
-| Drehachse | waagerecht quer, auf Höhe der Kniegelenke (52 cm hoch), seitlich rechts am Gerät mit rotem Punkt markiert |
+| Drehachse | waagerecht quer, auf Höhe der Kniegelenke (56 cm hoch: Sitz 50 cm, Kniegelenk 6 cm über der Sitzfläche; die Achse liegt 5–7 cm über dem Sitz), seitlich rechts am Gerät mit rotem Punkt markiert |
 | Hebelarm | rechts neben dem Bein von der Achse nach unten, Länge zum Polster 35 cm (verstellbar 25–42 cm) |
 | Fußpolster | Rolle Ø 12 cm, 40 cm breit, quer vor beiden Schienbeinen |
 | Startwinkel | Rastscheibe an der Achse: Start bei 90° Kniebeugung (einstellbar 70–110°) |

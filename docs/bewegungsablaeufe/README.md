@@ -23,7 +23,22 @@ Alle Maße gelten für die Figur der Animation (Open Anatomy 3D, männlich), auf
 | Sprunggelenke | 5 cm | |
 
 Längen: Oberarm 29 cm, Unterarm 25 cm, Hand 16 cm, Oberschenkel 45 cm, Unterschenkel 40 cm, Fuß 17 cm (Ferse bis
-Zehenspitze 25 cm), Rumpf Hüftgelenk bis Schultergelenk 51 cm.
+Zehenspitze 25 cm), Rumpf Hüftgelenk bis Schultergelenk 51 cm. Schultergelenk bis Griffmitte bei gestrecktem Arm
+62 cm, bis Handgelenk 54 cm.
+
+### Abgeleitete Maße (für alle Beschreibungen verbindlich)
+
+| Lage | Werte |
+|---|---|
+| Stand, Arme gestreckt über Kopf | Griffmitte 203 cm, mit hochgezogenen Schultern 207 cm; auf Zehenspitzen 213 cm |
+| Sitz auf Höhe s (Flachbank 44 cm, Maschinen meist 45–48 cm) | Hüftgelenke s + 9 cm, Schultergelenke s + 60 cm, Augen s + 85 cm, Griffmitte über Kopf s + 122 cm (Sitz 48: Hüfte 57, Schultern 108, Griff 170) |
+| Kniestand (Oberschenkel senkrecht) | Hüftgelenke 50 cm, Schultergelenke 101 cm, Kinn 113 cm |
+| Hang an der Klimmzugstange (Oberkante 225 cm), schulterbreit | Schultergelenke 163 cm (aktiv 167), Hüftgelenke 112 cm, Knie 67 cm, Fußsohlen 22 cm über dem Boden; breiter Griff hebt die Schultern (Handmitten 80 cm: 168, 120 cm: 181) |
+| Klimmzug oben (Kinn 3 cm über der Stange) | Schultergelenke 214 cm |
+| Stütz auf gestreckten Armen (Liegestütz) | Schultergelenke 59 cm; Unterarmstütz 33–34 cm |
+| Rückenlage am Boden | Schultergelenke 8–10 cm, Hände bei senkrechten Armen 72 cm |
+| Rückenlage auf der Flachbank (44 cm) | Schultergelenke 56–60 cm; Kurzhanteln bei senkrechten Armen 118–121 cm; Langhantel beim Bankdrücken (Schulterblätter zurückgezogen, Ellbogen gestreckt) 112 cm |
+| Wadenheben | Sprunggelenk 13 cm hinter und 7 cm über dem Fußballen: von flach bis 40° Streckung hebt sich der Körper 7 cm, die Ferse 11 cm; von 15° Dorsalflexion bis 35° Plantarflexion hebt er sich 10 cm, die Ferse steigt von 4 cm unter auf 10 cm über die Kante |
 
 ## Richtungen und Winkel
 

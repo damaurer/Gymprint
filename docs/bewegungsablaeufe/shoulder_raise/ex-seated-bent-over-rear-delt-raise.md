@@ -24,7 +24,7 @@ Wie [Vorgebeugtes Seitheben](ex-bent-over-lateral-raises.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | hängen 45 cm unter den Schultern | auf Schulterhöhe, seitlich | Viertelkreis seitlich um die Schultern |
+| Hanteln | hängen 58 cm unter den Schultern (12 cm über dem Boden) | auf Schulterhöhe, seitlich | Viertelkreis seitlich um die Schultern |
 
 ## Bleibt ruhig
 

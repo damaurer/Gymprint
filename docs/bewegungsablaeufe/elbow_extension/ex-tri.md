@@ -14,11 +14,11 @@ Armstreckung drücken, kontrolliert zurück; Ellbogen zeigen immer nach unten.
 ## Ausgangsposition
 
 Stand 35 cm vor dem Turm, Fersen 30 cm, Knie 10°; Oberkörper 10° vor; Obergriff Handmitten 25 cm; Oberarme senkrecht an
-den Rippen, Ellbogen 108 cm; Ellbogen 100° gebeugt, Stange 128 cm, 15 cm vor der Brust; Seil fast senkrecht.
+den Rippen, Ellbogen 108 cm; Ellbogen 125° gebeugt (Unterarm 35° über der Waagrechten), Stange 128 cm, 15 cm vor der Brust; Seil fast senkrecht.
 
 ## Ablauf (eine Wiederholung 2,6 s)
 
-1. **Drücken (0,0–0,8 s):** nur das Ellbogengelenk streckt 100 → 0°; Stange beschreibt einen Bogen um den Ellbogen nach
+1. **Drücken (0,0–0,8 s):** nur das Ellbogengelenk streckt 125 → 0°; Stange beschreibt einen Bogen um den Ellbogen nach
    unten bis 80 cm, 8 cm vor den Oberschenkeln; Stapel hebt sich 25 cm (Übersetzung 2:1).
 2. **Unten (0,8–1,1 s):** Arme gestreckt, Trizeps fest.
 3. **Zurück (1,1–2,6 s):** gleicher Bogen bis 128 cm.

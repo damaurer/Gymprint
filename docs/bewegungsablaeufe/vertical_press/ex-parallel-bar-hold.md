@@ -9,7 +9,7 @@ Armen frei schwebt; halten.
 
 ## Gerät und Aufbau
 
-[Dip-Barren](../geraete/dip-barren.md), Holme 120 cm hoch, 50 cm auseinander.
+[Dip-Barren](../geraete/dip-barren.md), Holme 125 cm hoch, 50 cm auseinander.
 
 ## Ausgangsposition
 
@@ -17,7 +17,7 @@ Stand zwischen den Holmen, Hände auf den Holmen neben der Hüfte.
 
 ## Ablauf (Clip 6,0 s)
 
-1. **Hochdrücken (0,0–0,8 s):** Arme strecken, Füße lösen sich, Knie 90° nach hinten gebeugt; Schultergelenke 170 cm,
+1. **Hochdrücken (0,0–0,8 s):** Arme strecken, Füße lösen sich, Knie 90° nach hinten gebeugt; Schultergelenke 180 cm,
    Schultern nach unten gedrückt.
 2. **Halten (0,8–5,2 s):** Körper senkrecht ruhig.
 3. **Absteigen (5,2–6,0 s).**
@@ -26,7 +26,7 @@ Stand zwischen den Holmen, Hände auf den Holmen neben der Hüfte.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 141 cm | 170 cm | senkrecht |
+| Schultergelenke | 141 cm | 180 cm | senkrecht |
 
 ## Bleibt ruhig
 

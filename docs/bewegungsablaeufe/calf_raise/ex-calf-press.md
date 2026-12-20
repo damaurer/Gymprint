@@ -20,7 +20,7 @@ Ausgangslage 10° gebeugt sind. Last 50 kg.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Wegdrücken (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Platte bewegt sich 13 cm nach vorn.
+1. **Wegdrücken (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Platte bewegt sich 11 cm nach vorn.
 2. **Pause (1,0–1,5 s).**
 3. **Zurück (1,5–3,5 s):** langsam in die Dehnung.
 
@@ -28,7 +28,7 @@ Ausgangslage 10° gebeugt sind. Last 50 kg.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Platte | nah | 13 cm weiter vorn | Bogen um die Hebelachse |
+| Platte | nah | 11 cm weiter vorn | Bogen um die Hebelachse |
 
 ## Bleibt ruhig
 

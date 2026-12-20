@@ -22,8 +22,7 @@ dass die Knie in der unteren Stellung 5° gebeugt sind. Last 40 kg.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke von 20° Dorsal- auf 35° Plantarflexion; Körper und Schlitten steigen
-   senkrecht 13 cm.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke von 20° Dorsal- auf 35° Plantarflexion; Körper und Schlitten steigen senkrecht 11 cm.
 2. **Halten (1,0–1,5 s).**
 3. **Absenken (1,5–3,5 s):** langsam in die volle Dehnung.
 
@@ -31,8 +30,8 @@ dass die Knie in der unteren Stellung 5° gebeugt sind. Last 40 kg.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schulterpolster | Ausgangshöhe | 13 cm höher | senkrecht |
-| Fersen | 6 cm unter der Kante | 14 cm über der Kante | Bogen |
+| Schulterpolster | Ausgangshöhe | 11 cm höher | senkrecht |
+| Fersen | 6 cm unter der Kante | 10 cm über der Kante | Bogen |
 
 ## Bleibt ruhig
 

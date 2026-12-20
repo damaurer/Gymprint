@@ -17,7 +17,7 @@ Sitz, Rücken an der Lehne; Stange vor den Schultern 120 cm, Obergriff 70 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** Stange 120 → 178 cm.
+1. **Drücken (0,0–1,0 s):** Stange 120 → 170 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Absenken (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Sitz, Rücken an der Lehne; Stange vor den Schultern 120 cm, Obergriff 70 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 120 cm | 178 cm | senkrecht |
+| Stange | 120 cm | 170 cm | senkrecht |
 
 ## Bleibt ruhig
 

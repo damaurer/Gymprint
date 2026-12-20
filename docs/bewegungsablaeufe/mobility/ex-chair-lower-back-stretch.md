@@ -24,7 +24,7 @@ Sitz, Füße 60 cm auseinander, Knie 90°.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 120 cm | 30 cm | Bogen nach vorn unten |
+| Kopf | 140 cm | 30 cm | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 

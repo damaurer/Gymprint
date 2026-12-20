@@ -13,12 +13,12 @@ Oberarme am Körper, Unterarme nach hinten strecken.
 
 ## Ausgangsposition
 
-Sitz am Bankende, Füße flach; Oberkörper 70° vor (Brust über den Knien, Schultergelenke 80 cm); Oberarme waagrecht am
-Rumpf, Unterarme hängen, Hanteln 50 cm.
+Sitz am Bankende, Füße flach; Oberkörper 70° vor (Brust über den Knien, Schultergelenke 70 cm: Hüftgelenke 53 cm plus 51 cm × cos 70°); Oberarme waagrecht am
+Rumpf, Unterarme hängen, Griffmitten 37 cm, neben den Knöcheln.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Strecken (0,0–0,9 s):** Hanteln 50 → 78 cm, hinter den Ellbogen.
+1. **Strecken (0,0–0,9 s):** Hanteln 37 → 70 cm (Ellbogenhöhe), hinter den Ellbogen.
 2. **Halten (0,9–1,4 s).**
 3. **Zurück (1,4–3,0 s).**
 
@@ -26,7 +26,7 @@ Rumpf, Unterarme hängen, Hanteln 50 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 50 cm | 78 cm | Viertelkreis |
+| Hanteln | 37 cm | 70 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

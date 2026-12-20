@@ -17,14 +17,14 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 ## Ablauf (ein Durchgang 6,0 s)
 
 1. **T (0,0–2,0 s):** seitlich bis 141 cm und zurück.
-2. **Y (2,0–4,0 s):** schräg bis 180 cm und zurück.
-3. **I (4,0–6,0 s):** vorn über den Kopf bis 210 cm, Arme dicht beieinander, und zurück.
+2. **Y (2,0–4,0 s):** schräg bis 185 cm und zurück.
+3. **I (4,0–6,0 s):** vorn über den Kopf bis 203 cm, Arme dicht beieinander, und zurück.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 80 cm | 141 / 180 / 210 cm | drei Bögen |
+| Hände | 80 cm | 141 / 185 / 203 cm | drei Bögen |
 
 ## Bleibt ruhig
 

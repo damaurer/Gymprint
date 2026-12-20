@@ -17,8 +17,7 @@ Rückenlage, Kopf an der Bankkante; Obergriff 30 cm; Arme 15° hinter der Senkre
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Stange hinter den Kopf bis 50 cm (unter Polsterhöhe neben der Bank vorbei, 25 cm hinter dem
-   Scheitel).
+1. **Senken (0,0–1,4 s):** Stange hinter den Kopf bis 50 cm (6 cm über Polsterhöhe, hinter dem Bankende, 25 cm hinter dem Scheitel).
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 

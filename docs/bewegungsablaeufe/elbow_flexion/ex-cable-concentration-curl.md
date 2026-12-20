@@ -25,7 +25,7 @@ Wie [Konzentrationscurl](ex-dumbbell-concentration-curl.md); Seil läuft schräg
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 25 cm | 90 cm | Halbkreis |
+| Griff | 25 cm | 77 cm | Halbkreis |
 
 ## Bleibt ruhig
 
