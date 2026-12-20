@@ -1114,3 +1114,41 @@ mv('ex-plank-with-alternating-leg-lift',
    soll={'S': {'ellbogenR': (90, 3), 'schulterR': (None, None, 35), 'becken': (None, None, 29)},
          'R': {'knieR': (0, 2), 'zehenR': (None, None, 16.5), 'knoechelL': (None, None, 10), 'becken_quer': (0, 2)},
          'L': {'knieL': (0, 2), 'zehenL': (None, None, 16.5), 'knoechelR': (None, None, 10)}})
+
+
+# ---------- #2035 Unterarmstütz ----------
+# Halten wie ll_base (Füße hüftbreit). Einnehmen aus der Bauchlage mit aufgestellten Unterarmen: Beine liegen
+# waagerecht (Becken 11 cm, Hüfte überstreckt), Oberarme senkrecht; die Ellbogen liegen an derselben Stelle wie im
+# Stütz, die Fußspitzen rollen beim Anheben 4 cm vor.
+def prone_on_forearms(solve=False):
+    from lib import _blen
+    h = PL_PRONE_H
+    if solve:
+        want = FP_EZ + _blen('upperarmR')
+        lo, hi = -70.0, 0.0
+        for _ in range(40):
+            h = (lo + hi) / 2
+            lo, hi = (lo, h) if joint(pike(0, h, ax=LL_AX), 'upperarmR')[2] < want else (h, hi)
+        return h
+    p = forearms(pike(0, h, ax=LL_AX, head=90 + h + 25))
+    p['dy'] += joint(ll_base(), 'upperarmR')[1] - joint(p, 'upperarmR')[1]
+    return p
+
+
+PL_PRONE_H = -33.33                      # prone_on_forearms(True)
+
+
+mv('ex-plank', {'B': prone_on_forearms(), 'P': ll_base()},
+   ('Unterarmstütz auf der Matte: Unterarme parallel nach vorn, Ellbogen senkrecht unter den Schultergelenken (33 cm '
+    'auseinander), Füße hüftbreit auf den Zehenballen.',
+    {'B': 'Bauchlage mit aufgestellten Unterarmen, Becken 11 cm.',
+     'P': 'Brett: Sprunggelenk 10 – Hüfte 29 – Schulter 35 cm auf einer Geraden, 12° zum Boden, Knie und Hüfte '
+          'gestreckt, Kopf in Verlängerung; halten.'},
+    'Alles.',
+    'Unterarme und Zehenballen auf der Matte.'),
+   [['B', 'P', 24], ['P', 'P', 120]],
+   {'cam': [-3.0, -0.65, 0.30], 'target': [0.0, -0.65, 0.25], 'lens': 34},
+   props=[G.matte((0.0, -0.70), laengs='y')],
+   soll={'P': {'ellbogenR': (90, 3), 'schulterR': (None, None, 35), 'becken': (None, None, 29),
+               'knoechelR': (None, None, 10), 'knieR': (0, 2), 'fussabstand': (18, 2)},
+         'B': {'becken': (None, None, 11)}})

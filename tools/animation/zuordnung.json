@@ -2897,7 +2897,7 @@
   "motion": "m-pistol-bw"
  },
  "ex-plank": {
-  "motion": "m-plank"
+  "motion": "a-plank"
  },
  "ex-plank-jacks": {
   "motion": "a-plank-jacks"
