@@ -17,8 +17,9 @@ Wie die [Kettlebell Windmill](ex-kb-windmill.md), aber linke Hand auf dem Rücke
 
 ## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Absenken (0,0–2,5 s):** Hüfte 15 cm nach rechts hinten; Rumpf neigt nach links unten bis 85°; Kettlebell senkrecht
-   von 225 auf 150 cm.
+1. **Absenken (0,0–2,5 s):** Hüfte 10 cm nach rechts hinten, Becken kippt zur linken Seite (linke Hüfte 4 cm tiefer,
+   linkes Knie 15°, rechtes gestreckt); Rumpf neigt nach links unten bis 85°, Brust dreht auf; Griff der Kettlebell
+   senkrecht von 205 auf 171 cm.
 2. **Pause (2,5–3,5 s).**
 3. **Hoch (3,5–6,0 s).**
 
@@ -26,7 +27,7 @@ Wie die [Kettlebell Windmill](ex-kb-windmill.md), aber linke Hand auf dem Rücke
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Kettlebell | 205 cm | 150 cm | senkrecht |
+| Kettlebell (Griff) | 205 cm | 171 cm | senkrecht |
 
 ## Bleibt ruhig
 
