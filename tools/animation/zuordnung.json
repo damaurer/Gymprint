@@ -3703,7 +3703,7 @@
   "motion": "m-situp-elbow"
  },
  "ex-sitting-calf-raises": {
-  "motion": "m-calf-seated-machine"
+  "motion": "a-sitting-calf-raises"
  },
  "ex-sitting-calf-stretch-dorsiflexion": {
   "motion": "m-seated-calf"

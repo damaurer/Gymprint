@@ -19,8 +19,8 @@ Gerät: [Wadenmaschinen (stehend, sitzend)](../geraete/wadenmaschine.md), sitzen
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Tief (0,0–1,2 s):** Sprunggelenke auf 20° Dorsalflexion, Knie und Polster sinken 5 cm.
-2. **Hoch (1,2–2,4 s):** Sprunggelenke auf 35° Plantarflexion, Knie steigen 11 cm (6 cm über die Ausgangslage).
+1. **Tief (0,0–1,2 s):** Sprunggelenke auf 20° Dorsalflexion, Knie und Polster sinken 6 cm.
+2. **Hoch (1,2–2,4 s):** Sprunggelenke auf 35° Plantarflexion, Knie steigen 12 cm (6 cm über die Ausgangslage).
 3. **Halten (2,4–3,0 s).**
 4. **Zurück (3,0–4,0 s):** auf 0°.
 
@@ -28,7 +28,7 @@ Gerät: [Wadenmaschinen (stehend, sitzend)](../geraete/wadenmaschine.md), sitzen
 
 | Punkt | Anfang | Umkehrpunkte | Bahn |
 |---|---|---|---|
-| Knie / Polster | Ausgangshöhe | −5 cm / +6 cm | senkrecht |
+| Knie / Polster | Ausgangshöhe | −6 cm / +6 cm | senkrecht |
 
 ## Bleibt ruhig
 

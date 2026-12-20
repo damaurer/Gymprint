@@ -1105,8 +1105,8 @@ SC_HIPF = SC_BALL[0] - FOOT * math.cos(_scf) - THIGH                 # Kniegelen
 SC_PIV = (SC_BALL[0] + 0.30, SC_BLOCK + 0.04)                        # Drehachse vorn am Block (vorn, hoch)
 
 
-def sc_pose(d):
-    p = seated((SC_HIPF, SC_HIPZ), SC_BALL, d, x=0.10, lean=10)
+def sc_pose(d, hipf=SC_HIPF, lean=10):
+    p = seated((hipf, SC_HIPZ), SC_BALL, d, x=0.10, lean=lean)
     pad = [(thigh_point(p, 'R', 0.04, 0.115)[i] + thigh_point(p, 'L', 0.04, 0.115)[i]) / 2 for i in range(3)]
     p = dict(p, PADx=0.0, PADy=pad[1], PADz=pad[2])
     for side, out in (('L', 1), ('R', -1)):
@@ -1114,12 +1114,12 @@ def sc_pose(d):
     return p
 
 
-def wadenmaschine_sitzend(p0):
+def wadenmaschine_sitzend(p0, hipf=SC_HIPF):
     """Sitz, Trittblock, Hebel mit Achse vorn am Block bis zu den Kniepolstern (Pose-Punkt PAD), Scheibenhorn am
     Hebel, Sperrhebel rechts."""
     def rel(x, y, z):
         return {'at': 'p:PAD', 'off': [x, y, z]}
-    sy = -SC_HIPF + 0.12                                 # Sitzmitte (Hüftgelenk 3 cm vor der Mitte)
+    sy = -hipf + 0.12                                 # Sitzmitte (Hüftgelenk 3 cm vor der Mitte)
     out = [G.quader(-0.175, 0.175, sy - 0.175, sy + 0.175, SC_SEAT - 0.07, SC_SEAT, G.POLSTER),
            G.rohr([0.0, sy, 0.0], [0.0, sy, SC_SEAT - 0.07], 0.04),
            G.quader(-0.25, 0.25, sy - 0.20, sy + 0.30, 0.0, 0.04),
@@ -1187,3 +1187,23 @@ mv('ex-seated-dumbbell-calf-raise', {'A': sdb(15), 'B': sdb(-35)},
    soll={'A': {'knieR': (90, 3), 'knieL': (90, 3), 'rumpf': (10, 3)},
          'B': {'rumpf': (10, 3)},
          'Weg': {'griffR': ('A', 'B', (0, -6, 10))}})
+
+
+# ---------- ex-sitting-calf-raises (#1966): sitzende Wadenmaschine, aus 0° erst tief, dann hoch ----------
+SR_HIPF = hip_for_knee(SC_HIPZ, SC_BALL, 0, 90)
+sr = {k: sc_pose(d, SR_HIPF, 0) for k, d in (('A', 0), ('B', 20), ('C', -35))}
+SR_DOWN = round((sr['A']['PADz'] - sr['B']['PADz']) * 100)
+SR_UP = round((sr['C']['PADz'] - sr['B']['PADz']) * 100)
+mv('ex-sitting-calf-raises', sr,
+   ('In der sitzenden Wadenmaschine: Gesäß auf dem Sitz, Kniepolster 3 cm hinter den Kniescheiben auf den '
+    'Oberschenkeln, Fußballen auf der Kante des Trittblocks, Fersen frei, hüftbreit; Knie 90°, Rumpf aufrecht, Hände '
+    'auf dem Polster; Last 30 kg.',
+    {'A': 'Sprunggelenke 0° (Ausgangslage).',
+     'B': f'Sprunggelenke 20° Dorsalflexion, Knie und Polster {SR_DOWN} cm tiefer.',
+     'C': f'Sprunggelenke 35° Plantarflexion, Knie und Polster {SR_UP} cm über dem tiefsten Punkt; 0,6 s gehalten.'},
+    'Gesäß, Rumpf, Hände.', 'Gesäß auf dem Sitz, Fußballen auf dem Block.'),
+   seq=[['A', 'B', s(1.2)], ['B', 'C', s(1.2)], ['C', 'C', s(0.6)], ['C', 'A', s(1.0)]],
+   cam={'cam': [-3.0, -0.70, 0.60], 'target': [0.0, -0.30, 0.55], 'lens': 40}, ground='none',
+   props=wadenmaschine_sitzend(sr['A'], SR_HIPF),
+   soll={'A': {'knieR': (90, 3), 'knieL': (90, 3), 'rumpf': (0, 3)},
+         'B': {'rumpf': (0, 3)}, 'C': {'rumpf': (0, 3)}})
