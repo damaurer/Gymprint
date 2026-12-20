@@ -344,3 +344,39 @@ def sz_stange(pt, achse='y', scheiben=True):
         if scheiben:
             out.append({'t': 'line', 'from': rel(sg * 0.38), 'to': rel(sg * 0.43), 'r': 0.225, 'color': '#2E6B45'})
     return out
+
+
+def hantelbank(lehne, sitz=0.0, dreh=(0.0, 0.44), mitte_x=0.0, rollen=None):
+    """Verstellbare Hantelbank (#1911, schraegbank.md): Rückenpolster 85 × 29 × 6 cm mit Drehpunkt am unteren Ende
+    (Oberfläche bei dreh = (hinten, hoch)), steigt unter lehne Grad nach hinten (+y) an (negativ: Kopf tiefer);
+    Sitzpolster 35 × 33 × 6 cm vor dem Drehpunkt, sitz Grad nach hinten ansteigend, 2 cm Spalt; Gestell aus
+    Rechteckrohr, Leiterraster hinter der Lehne. rollen = (vorn, hoch): Fußhalter (zwei Polsterrollen Ø 12 cm quer)
+    am Bügel."""
+    import math
+    y0, z0 = dreh
+    x = mitte_x
+    a, b = math.radians(lehne), math.radians(sitz)
+    out = []
+    d, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+    c = (y0 + 0.01 * d[0] + 0.425 * d[0] - 0.03 * n[0], z0 + 0.425 * d[1] - 0.03 * n[1])
+    out.append(kipp_quader([x, c[0], c[1]], [0.145, 0.425, 0.03], lehne, POLSTER))
+    ds, ns = (math.cos(b), math.sin(b)), (-math.sin(b), math.cos(b))
+    cs = (y0 - 0.01 - 0.175 * ds[0] - 0.03 * ns[0], z0 - 0.175 * ds[1] - 0.03 * ns[1])
+    out.append(kipp_quader([x, cs[0], cs[1]], [0.165, 0.175, 0.03], sitz, POLSTER))
+    # Gestell: Längsrohr am Boden, Stütze unter dem Drehpunkt, Stütze unter dem oberen Lehnenende, Füße
+    end = (y0 + 0.85 * d[0] - 0.08 * n[0], z0 + 0.85 * d[1] - 0.08 * n[1])
+    yl0, yl1 = min(y0 - 0.45, end[0]) - 0.05, max(y0 + 0.75, end[0]) + 0.05
+    out.append(quader(x - 0.03, x + 0.03, yl0, yl1, 0.03, 0.10, SCHWARZ))
+    out.append(quader(x - 0.03, x + 0.03, y0 - 0.03, y0 + 0.03, 0.10, z0 - 0.08, SCHWARZ))
+    for yy, w in ((yl0 + 0.04, 0.28), (yl1 - 0.04, 0.25)):
+        out.append(quader(x - w, x + w, yy - 0.04, yy + 0.04, 0.0, 0.06, SCHWARZ))
+    lz = max(end[1] - 0.04, 0.12)
+    out.append(rohr([x, end[0], 0.10], [x, end[0] - 0.02 * n[0], lz], 0.025))                 # Leiterraster-Stütze
+    out.append(rohr([x, y0 + 0.30 * d[0], z0 + 0.30 * d[1] - 0.08], [x, end[0], lz], 0.02))
+    if rollen:
+        ry, rz = rollen
+        out.append(rohr([x, y0 - 0.20, 0.10], [x, ry, rz], 0.025))                             # Bügel
+        out.append(rohr([x - 0.03, ry, rz], [x + 0.03, ry, rz], 0.02))
+        for sx in (-1, 1):
+            out.append(rohr([x + sx * 0.03, ry, rz], [x + sx * 0.18, ry, rz], 0.06, POLSTER))
+    return out

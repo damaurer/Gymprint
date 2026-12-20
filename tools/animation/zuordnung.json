@@ -1076,7 +1076,7 @@
   "motion": "m-decline-db"
  },
  "ex-decline-dumbbell-flyes": {
-  "motion": "m-fly-decline"
+  "motion": "a-decline-dumbbell-flyes"
  },
  "ex-decline-dumbbell-triceps-extension": {
   "motion": "m-tri-skull-decline"

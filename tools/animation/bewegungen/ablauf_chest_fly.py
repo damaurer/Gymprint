@@ -523,3 +523,93 @@ uc_a, uc_b = cable_fly(
      'Hände 3 cm auseinander vor dem Hals zwischen Kinn und Schlüsselbein, 145 cm hoch; 1,5 s gehalten.'),
     (1.5, 1.5, 2.0), {'cam': [-1.6, -2.8, 1.30], 'target': [0.0, -0.20, 1.00], 'lens': 30},
     soll_b={'griffR': (None, None, 145)})
+
+
+# ---------- Rückenlage auf der Hantelbank: Fliegende mit Kurzhanteln ----------
+PAD_OFF = 0.11                      # Hüft- und Schultergelenke über der Polsteroberfläche (README: Flachbank 44 → 56–60 cm)
+
+
+def lean_for(rumpf):
+    """Neigung für body(), bei der messung den Rumpfwinkel rumpf misst (Linie Hüfte–Schultern)."""
+    import messung
+    lo, hi = -170.0, 170.0
+    for _ in range(50):
+        m = (lo + hi) / 2
+        if messung.winkel(body((0.0, 0.0, 0.5), m, head=m), ROOT0)[0]['rumpf'] < rumpf:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def lying(incline, pivot, feet='floor', feet_y=0.45, feet_x=0.20):
+    """Rückenlage auf einem Polster, das von pivot = (hinten, hoch) (Oberfläche an der Hüfte) unter incline Grad
+    zum Kopf hin ansteigt (negativ: Kopf tiefer); Kopf zeigt nach hinten (+y). feet 'floor': Füße flach am Boden
+    feet_y vor der Hüfte; 'hook': Oberschenkel waagerecht nach vorn, Knie 90°, Unterschenkel senkrecht."""
+    a = math.radians(incline)
+    hip = (0.0, pivot[0] + PAD_OFF * math.sin(a), pivot[1] + PAD_OFF * math.cos(a))
+    lean = lean_for(-90 + incline)
+    p = body(hip, lean, head=lean)
+    for side, sx in (('L', 1), ('R', -1)):
+        if feet == 'floor':
+            p = ankle_to(p, side, [sx * feet_x, hip[1] - feet_y, 0.088], pole=(sx * 0.2, -1.0, 0.6))
+            p['foot' + side] = dir_to('foot' + side, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+        else:
+            h = joint(p, 'thigh' + side)
+            p['thigh' + side] = dir_to('thigh' + side, [sx * 0.03, -1.0, 0.0])
+            p['shin' + side] = dir_to('shin' + side, [0.0, 0.0, -1.0])
+            p['foot' + side] = dir_to('foot' + side, [0.0, -1.0, -0.35])
+    return p
+
+
+def lying_arms(p, alpha, elbow, side=None, base=None):
+    """Oberarm aus der Senkrechten (alpha = 0) um alpha Grad nach außen (Ebene quer zum Körper); Unterarm in
+    Schließrichtung gebeugt."""
+    for sd, sx in (('L', 1), ('R', -1)):
+        if side and sd != side:
+            continue
+        a = math.radians(alpha)
+        lat = [sx * 1.0, 0.0, 0.0]
+        up = [0.0, 0.0, 1.0]
+        u = [math.cos(a) * up[i] + math.sin(a) * lat[i] for i in range(3)]
+        b = [math.sin(a) * up[i] - math.cos(a) * lat[i] for i in range(3)]
+        p = fly_upper(p, sd, u, elbow, b)
+    return p
+
+
+def solve_alpha(p, elbow, gap=None, z=None):
+    """alpha so, dass die Griffe gap auseinander stehen bzw. die Griffmitte auf Höhe z (m) liegt."""
+    lo, hi = -40.0, 130.0
+    for _ in range(50):
+        m = (lo + hi) / 2
+        q = lying_arms(p, m, elbow)
+        g = griff_punkt(q, 'R')
+        val = (-2 * g[0] / 100 < gap) if gap is not None else (g[2] / 100 > z)
+        if val:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+# ---------- ex-decline-dumbbell-flyes (#1981): Negativbank −15°, Beine eingehakt, Kurzhanteln 2 × 12,5 kg ----------
+DD_PIVOT = (0.05, 0.44)
+dd_base = lying(-15, DD_PIVOT, feet='hook')
+DD_A0 = solve_alpha(dd_base, 15, gap=0.10)
+dd_a = lying_arms(dd_base, DD_A0, 15)
+DD_A1 = solve_alpha(dd_base, 15, z=joint(dd_base, 'upperarmR')[2])
+dd_b = lying_arms(dd_base, DD_A1, 15)
+_ank = joint(dd_base, 'footR')
+DD_ROLLE = (_ank[1] - 0.075, _ank[2] + 0.07)
+mv('ex-decline-dumbbell-flyes', {'A': dd_a, 'B': dd_b},
+   ('Auf der Hantelbank in Negativstellung (−15°, Kopf tiefer): Rücken und Kopf auf dem Polster, Becken im Sitzwinkel, '
+    'Unterschenkel hinter den Fußrollen eingehakt (Knie 90°); Kurzhanteln 2 × 12,5 kg im Neutralgriff, Schulterblätter '
+    'zusammen.',
+    {'A': 'Arme senkrecht zum Boden, Ellbogen 15°, Hanteln 10 cm auseinander.',
+     'B': 'Arme waagerecht nach außen, Hanteln auf Höhe der Schultern, 154 cm auseinander; kurz gedehnt.'},
+    'Rumpf auf dem Polster, Beine, Ellbogen 15°.', 'Rücken, Kopf und Becken auf der Bank, Beine eingehakt.'),
+   seq=[['A', 'B', s(2.0)], ['B', 'B', s(0.3)], ['B', 'A', s(2.2)]],
+   cam={'cam': [-2.4, 1.9, 1.50], 'target': [0.0, 0.10, 0.55], 'lens': 32}, ground='none',
+   props=G.hantelbank(-15, 0.0, (DD_PIVOT[0], DD_PIVOT[1]), rollen=DD_ROLLE) + [{'t': 'dumbbells', 'axis': 'y'}],
+   soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-105, 2), 'knieR': (90, 3)},
+         'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-105, 2)}})
