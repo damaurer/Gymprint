@@ -641,3 +641,90 @@ mv('ex-side-hop-sprint', _SH,
    soll={'S': {'knieL': (30, 3), 'knieR': (30, 3), 'rumpf': (15, 2)},
          'L1': {'knieL': (40, 3), 'knieR': (40, 3), 'zehenL': (55, None, None)},
          'U': {'zehenL': (None, None, 34)}})
+
+
+# ---------- #2098 Sprint-Drill mit einem Hütchen ----------
+# Hütchen 23 cm (Kleingeräte #1899) 40 cm links der Figur. Trippeln am Platz (8 Kontakte je Sekunde, Füße 5 cm hoch),
+# dann drei Runden um das Hütchen gegen den Uhrzeigersinn: Becken auf einem Kreis mit 50 cm Radius, 8 Schritte je Runde
+# (1,5 s), Rumpf 10° vor und mit dem ganzen Körper 10° zur Kreismitte geneigt, Schwungknie mit Hüftbeugung 60°.
+SC_CONE = (0.40, 0.0)
+SC_R = 0.50
+
+
+def _hip_c(p):
+    from ablauf_lunge import joint
+    return [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+
+
+def trip_pose(up, arm_front):
+    """Trippeln: Fuß up 5 cm über dem Boden, der andere auf dem Ballen; Knie 25°, Rumpf 10° vor."""
+    a = math.radians(SH_FOOT)
+    az = 0.046 + 0.173 * math.sin(a)
+    b, h = hip_over_ankle(26.0, 29.0, 10.0)
+    feet = {s_: ((_sx(s_), 0.0, az + (0.05 if s_ == up else 0.0)), _deg_foot(SH_FOOT)) for s_ in 'LR'}
+    p = stance_body((-b, az + h), 10.0, 0.0, feet)
+    other = 'R' if arm_front == 'L' else 'L'
+    return arm(arm(p, arm_front, 30.0, 90.0), other, -25.0, 90.0)
+
+
+def circle_pose(stance, phi):
+    """Laufpose (Standbein stance unter der Hüfte, anderes Knie hoch), um das Hütchen bei Winkel phi (Grad)."""
+    from ablauf_lib import turn
+    from ablauf_lunge import joint, turned
+    from lib import BONES
+    sw = 'R' if stance == 'L' else 'L'
+    a = math.radians(SH_FOOT)
+    st = ((_sx(stance), 0.0, 0.046 + 0.173 * math.sin(a)), _deg_foot(SH_FOOT))
+    p = stance_body((0.03, 0.85), 10.0, 0.0, {stance: st})
+    p = _leg(p, sw, 60.0 - 10.0, 90.0, _deg_foot(20.0))
+    p = arm(arm(p, sw, -35.0, 90.0), stance, 45.0, 90.0)
+    a0 = joint(p, 'foot' + stance)
+    q = turn(p, BONES, 10.0, 'y')
+    a1 = joint(q, 'foot' + stance)
+    for k, i in (('dx', 0), ('dy', 1), ('dz', 2)):
+        q[k] += a0[i] - a1[i]
+    q = turned(q, phi - 180.0)
+    c = _hip_c(q)
+    f = math.radians(phi)
+    q['dx'] += SC_CONE[0] + SC_R * math.cos(f) - c[0]
+    q['dy'] += SC_CONE[1] + SC_R * math.sin(f) - c[1]
+    return q
+
+
+def cone_poses():
+    P = {'TL': trip_pose('L', 'R'), 'TR': trip_pose('R', 'L')}
+    for k in range(8):
+        P['C%d' % k] = circle_pose('R' if k % 2 == 0 else 'L', 180.0 + 45.0 * k)
+    return P
+
+
+_SC = cone_poses()
+
+
+def _sc_seq():
+    seq = []
+    for i in range(12):
+        seq.append(['TL', 'TR', 3] if i % 2 == 0 else ['TR', 'TL', 3])
+    seq[-1] = ['TR', 'C0', 3]
+    for lap in range(3):
+        for k in range(8):
+            if lap == 2 and k == 7:
+                break
+            seq.append(['C%d' % k, 'C%d' % ((k + 1) % 8), 4 if k % 2 == 0 else 5])
+    seq.append(['C7', 'TL', 5])
+    return seq
+
+
+mv('ex-single-cone-sprint-drill', _SC,
+   ('Hütchen (23 cm) 40 cm links der Figur; Füße hüftbreit auf den Ballen, Knie 25°, Rumpf 10° vor; rechter Arm vorn '
+    '(Ellbogen 90°), linker hinten.',
+    {'TL': 'Trippeln: Füße wechseln mit 8 Kontakten je Sekunde, 5 cm hoch; Arme schlagen kurz mit.',
+     'C0': 'Lauf um das Hütchen gegen den Uhrzeigersinn, Becken auf einem Kreis mit 50 cm Radius; Schwungknie mit '
+           'Hüfte 60° (Knie 55 cm hoch); Körper 10° zur Kreismitte geneigt.',
+     'C4': 'Gegenüber dem Start, Blick zum Hütchen.'},
+    'Kopf, Blick zum Hütchen.',
+    'Nur die Ballen am Boden, kurze Kontakte.'),
+   _sc_seq(),
+   {'cam': [-2.8, -2.8, 1.60], 'target': [0.40, 0.0, 0.50], 'lens': 32},
+   props=G.huetchen(*SC_CONE),
+   soll={'TL': {'knieR': (25, 3), 'rumpf': (10, 2)}, 'C0': {'huefteL': (60, 4)}})

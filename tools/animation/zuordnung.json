@@ -3643,7 +3643,7 @@
   "motion": "m-pulldown-floor-one"
  },
  "ex-single-cone-sprint-drill": {
-  "motion": "m-cone-chop"
+  "motion": "a-single-cone-sprint-drill"
  },
  "ex-single-dumbbell-raise": {
   "motion": "m-front-raise-one-db"

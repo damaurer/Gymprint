@@ -9,7 +9,7 @@ blocken mit, dann mit hohen Knien und schnellen Füßen eng um das Hütchen lauf
 
 ## Gerät und Aufbau
 
-Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md), ein Hütchen 25 cm hoch.
+Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md), ein Hütchen 23 cm hoch (wie in der Gerätebeschreibung).
 
 ## Ausgangsposition
 
@@ -19,7 +19,7 @@ Steht 40 cm rechts neben dem Hütchen, Füße hüftbreit auf den Ballen, Knie 25
 ## Ablauf (Clip 6 s)
 
 1. **Trippeln (0,0–1,5 s):** Füße wechseln mit 8 Kontakten pro Sekunde, Füße heben 5 cm; Arme schlagen kurz mit.
-2. **Um das Hütchen (1,5–6,0 s):** Laufkreis mit 50 cm Radius gegen den Uhrzeigersinn, 1,5 s je Runde (drei Runden);
+2. **Um das Hütchen (1,5–6,0 s):** Laufkreis mit 50 cm Radius gegen den Uhrzeigersinn, 1,5 s und 8 Schritte je Runde (drei Runden);
    Knie heben bis Hüftbeugung 60°, Bodenkontakte kurz auf den Ballen, Körper neigt 10° zur Kreismitte.
 
 ## Wege
