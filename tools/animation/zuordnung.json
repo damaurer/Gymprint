@@ -602,7 +602,7 @@
   "motion": "m-curl-concentration"
  },
  "ex-cable-cross-over": {
-  "motion": "m-cable-cross-over"
+  "motion": "a-cable-cross-over"
  },
  "ex-cable-crossover": {
   "motion": "m-cable-cross-high"

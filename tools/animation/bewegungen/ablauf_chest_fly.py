@@ -314,3 +314,79 @@ mv('ex-butterfly-narrow-grip', {'A': bn_a, 'B': bn_b},
    soll={'A': {'ellbogenR': (25, 2), 'ellbogenL': (25, 2), 'rumpf': (0, 2), 'knieR': (90, 3)},
          'B': {'ellbogenR': (25, 2), 'ellbogenL': (25, 2), 'rumpf': (0, 2)},
          'Weg': {'schulterR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- Stehend am Doppelkabelzug: Arme über Oberarmwinkel (phi waagerecht, eps Höhe) ----------
+def arm_ue(side, phi, eps=0.0):
+    """Oberarm: phi = 0 seitlich in der Schulterebene, + nach vorn; eps Grad über der Waagerechten; dazu die
+    Bewegungsrichtung (nach vorn innen, waagerecht)."""
+    sx = 1 if side == 'L' else -1
+    a, e = math.radians(phi), math.radians(eps)
+    return ([sx * math.cos(a) * math.cos(e), -math.sin(a) * math.cos(e), math.sin(e)],
+            [-sx * math.sin(a), -math.cos(a), 0.0])
+
+
+def set_arms(p, arms, elbow):
+    """arms = {Seite: (phi, eps)}."""
+    for side, (phi, eps) in arms.items():
+        u, b = arm_ue(side, phi, eps)
+        p = fly_upper(p, side, u, elbow, b)
+    return p
+
+
+def solve_phi(p, side, eps, elbow, x_target):
+    """Oberarmwinkel phi, bei dem die Griffmitte bei x = x_target (Welt, m) steht."""
+    lo, hi = 0.0, 170.0
+    sx = 1 if side == 'L' else -1
+    for _ in range(50):
+        m = (lo + hi) / 2
+        g = griff_punkt(set_arms(p, {side: (m, eps)}, elbow), side)[0] / 100
+        if sx * g > sx * x_target:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def solve_eps(p, side, phi, elbow, z_target):
+    lo, hi = -80.0, 80.0
+    for _ in range(50):
+        m = (lo + hi) / 2
+        g = griff_punkt(set_arms(p, {side: (phi, m)}, elbow), side)[2] / 100
+        if g < z_target:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+SPLIT_L = {'L': (0.10, -0.175), 'R': (-0.10, 0.175)}     # linker Fuß 35 cm vor dem rechten
+
+
+# ---------- ex-cable-cross-over (#1975): Rollen 145 cm, Schrittstellung, waagerechte Bögen bis über Kreuz ----------
+cx_base = stand(10, SPLIT_L, 10, knee_leg='L')
+CX_SH_Z = joint(cx_base, 'upperarmR')[2]
+cx_a = set_arms(cx_base, {'L': (-10, 0), 'R': (-10, 0)}, 15)
+CX_PHI_R = solve_phi(cx_base, 'R', 0, 15, 0.06)
+CX_PHI_L = solve_phi(cx_base, 'L', 0, 15, -0.06)
+_zr = griff_punkt(set_arms(cx_base, {'R': (CX_PHI_R, 0)}, 15), 'R')[2] / 100
+CX_EPS_R = solve_eps(cx_base, 'R', CX_PHI_R, 15, _zr + 0.02)
+CX_EPS_L = solve_eps(cx_base, 'L', CX_PHI_L, 15, _zr - 0.02)
+CX_PHI_R = solve_phi(cx_base, 'R', CX_EPS_R, 15, 0.06)
+CX_PHI_L = solve_phi(cx_base, 'L', CX_EPS_L, 15, -0.06)
+cx_b = set_arms(cx_base, {'L': (CX_PHI_L, CX_EPS_L), 'R': (CX_PHI_R, CX_EPS_R)}, 15)
+CX_ARC = round(CX_PHI_R + 10)
+mv('ex-cable-cross-over', {'A': cx_a, 'B': cx_b},
+   ('Zwischen zwei Kabeltürmen (Rollen 145 cm, Einhandgriffe, je 10 kg): Schrittstellung, linker Fuß 35 cm vor dem '
+    'rechten, Körpermitte 60 cm vor der Rollenlinie; Rumpf 10° vorgeneigt; Oberarme 90° abgespreizt, 10° hinter der '
+    'Schulterebene, Ellbogen 15°.',
+    {'A': 'Arme seitlich, 10° hinter der Schulterebene.',
+     'B': f'Waagerechte Bögen {CX_ARC}° nach vorn über die Mitte: rechter Griff 6 cm links, linker 6 cm rechts der '
+          'Mitte, rechte Hand 4 cm höher, 48 cm vor dem Brustbein; 0,5 s gehalten.'},
+    'Rumpf 10°, Beine, Ellbogen 15°.', 'Füße flach am Boden.'),
+   seq=[['A', 'B', s(1.3)], ['B', 'B', s(0.5)], ['B', 'A', s(2.2)]],
+   cam={'cam': [-0.8, -3.0, 2.20], 'target': [0.0, -0.20, 1.10], 'lens': 30}, ground='none',
+   props=cable_props(cx_a, 1.45, 0.60, last=2),
+   soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (10, 2)},
+         'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (10, 2)},
+         'Weg': {'schulterR': ('A', 'B', (0, 0, 0))}})
