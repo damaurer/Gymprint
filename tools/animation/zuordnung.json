@@ -2903,7 +2903,7 @@
   "motion": "a-plank-jacks"
  },
  "ex-plank-reach": {
-  "motion": "m-plank-reach"
+  "motion": "a-plank-reach"
  },
  "ex-plank-to-elbow-extension": {
   "motion": "m-plank-up-down"

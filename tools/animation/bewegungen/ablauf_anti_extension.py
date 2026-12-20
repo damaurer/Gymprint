@@ -867,3 +867,95 @@ mv('ex-plank-jacks', {'C': jack(PJ_CLOSED), 'J': jack((PJ_CLOSED + PJ_OPEN) / 2,
    soll={'C': {'fussabstand': (9, 2), 'ellbogenR': (0, 4), 'becken': (None, None, 44)},
          'O': {'abduktionR': (20, 2), 'abduktionL': (20, 2.5), 'fussabstand': (71, 2), 'becken': (None, None, 44)},
          'J': {'becken': (None, None, 45)}})
+
+
+# ---------- #2032 Unterarmstütz mit Armheben ----------
+# Unterarmstütz: Ellbogengelenke 6 cm über dem Boden genau unter den Schultern (Oberarm senkrecht), Unterarme flach
+# nach vorn, Hände als lockere Faust; Körper gerade von den Sprunggelenken (10 cm, Füße ax auseinander) zu den Schultern.
+FP_EZ = 0.06
+
+
+def forearm_plank_alpha(ax):
+    from lib import _blen
+    want = FP_EZ + _blen('upperarmR')
+    lo, hi = 0.0, 30.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if joint(pike(m, 0, ax=ax), 'upperarmR')[2] < want else (lo, m)
+    return (lo + hi) / 2
+
+
+def forearms(p, sides='LR'):
+    for side in sides:
+        sx = 1 if side == 'L' else -1
+        p['upperarm' + side] = dir_to('upperarm' + side, [0.0, 0.0, -1.0])
+        p['forearm' + side] = dir_to('forearm' + side, [-sx * 0.12, -1.0, 0.0])
+        p['hand' + side] = dir_to('hand' + side, [-sx * 0.12, -1.0, -0.12])
+    return p
+
+
+def shift_support(p, base, dx, keep_arms='LR'):
+    """Rumpf um dx seitlich verschoben; Füße (Sprunggelenke) und Ellbogen der Arme keep_arms bleiben am Platz."""
+    from lib import fk
+    f0 = fk(base, ROOT0)
+    q = dict(p, dx=p['dx'] + dx)
+    for side in 'LR':
+        H = joint(q, 'thigh' + side)
+        A_ = f0['shin' + side][1]
+        v = [A_[i] - H[i] for i in range(3)]
+        q['thigh' + side] = dir_to('thigh' + side, v)
+        q['shin' + side] = dir_to('shin' + side, v)
+    for side in keep_arms:
+        S = joint(q, 'upperarm' + side)
+        E = f0['forearm' + side][0]
+        q['upperarm' + side] = dir_to('upperarm' + side, [E[i] - S[i] for i in range(3)])
+    return q
+
+
+PR_AX = 0.15                             # Füße 30 cm auseinander
+PR_ALPHA = 11.98                         # forearm_plank_alpha(PR_AX)
+
+
+def reach_arm(p, side, f):
+    """Arm side vom Unterarm am Boden (f 0) gestreckt waagerecht nach vorn (f 1)."""
+    sx = 1 if side == 'L' else -1
+    q = dict(p)
+    if f >= 1:
+        for b in ('upperarm', 'forearm', 'hand'):
+            q[b + side] = dir_to(b + side, [0.0, -1.0, 0.0])
+    else:
+        q['upperarm' + side] = dir_to('upperarm' + side, [0.0, -0.75, -0.66])
+        q['forearm' + side] = dir_to('forearm' + side, [-sx * 0.05, -1.0, 0.12])
+        q['hand' + side] = dir_to('hand' + side, [-sx * 0.05, -1.0, 0.05])
+    return q
+
+
+def plank_reach():
+    S = forearms(pike(PR_ALPHA, 0, ax=PR_AX, head=90 - PR_ALPHA + 25))
+    out = {'S': S}
+    for side, other, dx in (('R', 'L', 0.03), ('L', 'R', -0.03)):
+        W = shift_support(S, S, dx)
+        out['W' + side] = W
+        out[side + '1'] = reach_arm(shift_support(S, S, dx, keep_arms=other), side, 0.5)
+        out[side + '2'] = reach_arm(W, side, 1)
+    return out
+
+
+mv('ex-plank-reach', plank_reach(),
+   ('Unterarmstütz auf der Matte: Ellbogen unter den Schultern (33 cm), Schultern 35 cm hoch, Körper gerade 12° zum '
+    'Boden (Becken 29 cm), Füße auf den Zehenballen 30 cm auseinander, Blick zum Boden.',
+    {'S': 'Unterarmstütz.',
+     'WR': 'Schwerpunkt 3 cm nach links.',
+     'R2': 'Rechter Arm gestreckt waagerecht nach vorn (Schulter 168°), Hand 35 cm hoch, 61 cm vor der Schulter; '
+           'halten, ablegen.',
+     'L2': 'Gespiegelt: Schwerpunkt nach rechts, linker Arm vor.'},
+    'Becken waagerecht ohne Drehung, Körperlinie, Füße.',
+    'Füße und der stützende Unterarm am Boden.'),
+   [['S', 'WR', 12], ['WR', 'R1', 12], ['R1', 'R2', 12], ['R2', 'R2', 24], ['R2', 'WR', 6], ['WR', 'S', 6],
+    ['S', 'WL', 12], ['WL', 'L1', 12], ['L1', 'L2', 12], ['L2', 'L2', 24], ['L2', 'WL', 6], ['WL', 'S', 6]],
+   {'cam': [-1.9, -2.9, 0.80], 'target': [0.0, -0.75, 0.25], 'lens': 32},
+   props=[G.matte((0.0, -0.70), laengs='y')],
+   soll={'S': {'ellbogenR': (90, 3), 'schulterR': (None, None, 35), 'becken': (None, None, 29),
+               'fussabstand': (30, 2)},
+         'R2': {'ellbogenR': (0, 3), 'griffR': (None, None, 35), 'ellbogenL': (90, 6)},
+         'L2': {'ellbogenL': (0, 3), 'griffL': (None, None, 35)}})

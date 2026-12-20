@@ -13,15 +13,15 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 ## Ausgangsposition
 
-Unterarmstütz wie beim Plank: Ellbogen unter den Schultern (33 cm), Schultern 34 cm hoch, Körperlinie 10°, Füße auf den
+Unterarmstütz wie beim Plank: Ellbogen unter den Schultern (33 cm), Schultern 35 cm hoch (Ellbogengelenk 6 cm plus Oberarm), Körperlinie 12°, Füße auf den
 Zehenballen, für mehr Stabilität 30 cm auseinander.
 
 ## Ablauf (eine Wiederholung beidseitig 6,0 s)
 
 1. **Gewicht verlagern (0,0–0,5 s):** Schwerpunkt 3 cm nach links, ohne das Becken zu drehen.
 2. **Rechter Arm vor (0,5–1,5 s):** rechter Unterarm hebt ab, der Arm streckt sich (Ellbogen 90° → 0°) und hebt sich
-   gestreckt nach vorn, bis er waagerecht in Verlängerung des Körpers zeigt (Schulter 170° gebeugt), Daumen oben, Hand
-   34 cm hoch, 62 cm vor der Schulter.
+   gestreckt nach vorn, bis er waagerecht in Verlängerung des Körpers zeigt (Schulter 168° gebeugt), Daumen oben, Hand
+   35 cm hoch, 61 cm vor der Schulter.
 3. **Halten (1,5–2,5 s).**
 4. **Ablegen (2,5–3,0 s):** zurück auf den Unterarm, Ellbogen unter die Schulter.
 5. **Links (3,0–6,0 s):** gespiegelt.
@@ -30,8 +30,8 @@ Zehenballen, für mehr Stabilität 30 cm auseinander.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | am Boden 25 cm vor der Schulter | 62 cm vor der Schulter, 34 cm hoch | Bogen nach vorn oben |
-| Becken | 25 cm hoch, waagerecht | höchstens 2 cm verschoben, nicht gedreht | — |
+| Rechte Hand | am Boden 25 cm vor der Schulter | 61 cm vor der Schulter, 35 cm hoch | Bogen nach vorn oben |
+| Becken | 29 cm hoch, waagerecht | höchstens 2 cm verschoben, nicht gedreht | — |
 
 ## Bleibt ruhig
 
