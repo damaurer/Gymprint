@@ -869,3 +869,78 @@ mv('ex-elevated-back-lunge',
    props=G.stepper(0.0, 0.17, EB_H) + G.langhantel('BB', scheibe=SCHEIBE_10),
    soll={'BR': {'knieL': (105, 1), 'rumpf': (0, 2), 'becken': (None, None, 52), 'griffR': (None, None, 107)},
          'BL': {'knieR': (105, 1)}, 'A': {'knieR': (0, 3)}})
+
+
+# ---------- Pistol Squat (einbeinig, rechts steht) ----------
+PS_X = -0.05          # rechtes Sprunggelenk 5 cm rechts der Mitte, Becken über dem Standfuß
+
+
+def pistol(knee, shin, lean, free, ank_x=PS_X):
+    """Auf dem rechten Bein: Schienbein shin Grad vor, Knie knee Grad, Rumpf lean vor, rechter Fuß flach am Boden
+    (Sprunggelenk bei y 0); linkes Bein gestreckt free Grad aus der Senkrechten nach vorn."""
+    rs = math.radians(shin)
+    tf = math.radians(knee - 90.0 - shin)          # Oberschenkel Hüfte → Knie gegen die Waagerechte (nach oben +)
+    hip_z = LG_ANK + LG_SHIN * math.cos(rs) - LG_THIGH * math.sin(tf)
+    p = body((0.0, 0.3, hip_z), lean, head=lean)
+    h = joint(p, 'thighR')
+    out = ank_x - h[0] - 0.0
+    hor = math.sqrt(max(LG_THIGH ** 2 * math.cos(tf) ** 2 - out * out, 0.0))
+    p['thighR'] = dir_to('thighR', [out, -hor, LG_THIGH * math.sin(tf)])
+    p['shinR'] = dir_to('shinR', [0.0, math.sin(rs), -math.cos(rs)])
+    p['footR'] = dir_to('footR', FOOT_STAND)
+    a = joint(p, 'footR')
+    p['dx'] += ank_x - a[0]
+    p['dy'] += -a[1]
+    p['dz'] += LG_ANK - a[2]
+    f = math.radians(free)
+    d = [0.0, -math.sin(f), -math.cos(f)]
+    p['thighL'] = dir_to('thighL', d)
+    p['shinL'] = dir_to('shinL', d)
+    fd = math.radians(free - 10.0)                  # Fuß fast rechtwinklig zum Schienbein (10° gestreckt)
+    p['footL'] = dir_to('footL', [0.0, -math.cos(fd), math.sin(fd)])
+    return p
+
+
+KB8_R = 0.08          # Kettlebell 8 kg (Guss): Kugel Ø 16 cm, Fenster 15 cm, Hörner 6 cm
+KB8_COLOR = '#30343C'
+
+
+def horns(p, fwd, z, half=0.085, pole=(0.6, 0.0, -1.0)):
+    """Beide Hände an den Hörnern einer Kettlebell: Griffmitten fwd vor der Schultermitte auf Höhe z, half neben der
+    Mitte; Kugel hängt darunter (Pose-Punkte KB Kugelmitte, HL/HR Hornspitzen, BL/BR Hornfuß)."""
+    sm = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    y = sm[1] - fwd
+    for side, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, side, [sx * half, y, z], (sx * pole[0], -pole[1], pole[2]))
+    q = dict(p, KBx=0.0, KBy=y, KBz=z - 0.03 - KB8_R + 0.01)
+    for side, sx in (('L', 1), ('R', -1)):
+        q.update({'H' + side + 'x': sx * half, 'H' + side + 'y': y, 'H' + side + 'z': z + 0.035,
+                  'B' + side + 'x': sx * half * 0.8, 'B' + side + 'y': y, 'B' + side + 'z': z - 0.035})
+    return q
+
+
+def horns_props():
+    c = '#2A2E37'
+    return [{'t': 'ball', 'r': KB8_R, 'pt': 'KB', 'color': KB8_COLOR},
+            G.rohr('p:HL', 'p:HR', 0.0165, c), G.rohr('p:HL', 'p:BL', 0.0165, c), G.rohr('p:HR', 'p:BR', 0.0165, c)]
+
+
+# ---------- #2071 Pistol Squat mit Kettlebell ----------
+# Unten Knie 150°, Schienbein 35° vor (Sprunggelenk 35° Dorsalflexion), Rumpf 35° vor: Hüftgelenke 23 cm, 18 cm hinter
+# dem Sprunggelenk, rechtes Knie 23 cm vor dem Sprunggelenk; damit beträgt die Hüftbeugung 150°.
+_KP_A = horns(pistol(2.0, 1.0, 0.0, 30.0), 0.35, 1.20, pole=(0.5, 0.0, -1.0))
+_KP_B = horns(pistol(150.0, 35.0, 35.0, 90.0), 0.55, 0.70, pole=(0.6, -0.3, -1.0))
+mv('ex-kettlebell-pistol-squat', {'A': _KP_A, 'B': _KP_B},
+   ('Stand auf dem rechten Bein (Hüftgelenke 94 cm), linkes Bein gestreckt 30° vor (Sprunggelenk 20 cm über dem '
+    'Boden); Kettlebell 8 kg an den Hörnern, Kugel unten, Hände 35 cm vor den Schultern auf 120 cm, Ellbogen 90°.',
+    {'B': 'Unten: rechtes Knie 150°, Schienbein 35° vor (Knie 23 cm vor dem Sprunggelenk), Hüftgelenke 23 cm, 18 cm '
+          'hinter dem Sprunggelenk; Rumpf 35° vor; linkes Bein waagerecht; Hände 55 cm vor den Schultern auf 70 cm.'},
+    'Rechte Ferse am Boden, linkes Bein gestreckt, Kettlebell senkrecht.',
+    'Rechter Fuß flach am Boden, linker Fuß in der Luft.'),
+   [['A', 'B', s(2.0)], ['B', 'B', s(1.0)], ['B', 'A', s(2.0)]],
+   {'cam': [-3.6, 0.25, 0.70], 'target': [0.0, 0.20, 0.70], 'lens': 46},
+   props=horns_props(),
+   soll={'A': {'knieR': (3, 2), 'rumpf': (0, 2), 'becken': (None, None, 94), 'ellbogenR': (90, 5),
+               'griffR': (None, None, 120)},
+         'B': {'knieR': (150, 1), 'huefteR': (150, 2), 'rumpf': (35, 1), 'becken': (None, -17.5, 23),
+               'griffR': (None, None, 70)}})

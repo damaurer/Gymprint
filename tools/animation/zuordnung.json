@@ -2107,7 +2107,7 @@
   "motion": "m-pirate-ships"
  },
  "ex-kettlebell-pistol-squat": {
-  "motion": "m-pistol-kb"
+  "motion": "a-kettlebell-pistol-squat"
  },
  "ex-kettlebell-seated-press": {
   "motion": "m-kb-press-floor-seat"

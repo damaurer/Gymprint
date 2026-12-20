@@ -9,16 +9,18 @@ hinten, Kettlebell vor dem Körper; 1 s unten halten, über die Ferse hoch, Kopf
 
 ## Gerät und Aufbau
 
-Gerät: [Kettlebell](../geraete/kettlebell.md) 8 kg, an den Henkelseiten (Horns) gehalten, Kugel unten.
+Gerät: [Kettlebell](../geraete/kettlebell.md) 8 kg (Guss, Kugel Ø 16 cm), an den Henkelseiten (Horns) gehalten, Kugel unten.
 
 ## Ausgangsposition
 
-Stand auf dem rechten Bein, linkes Bein gestreckt 30° vor; Kettlebell 25 cm vor der Brust, 120 cm hoch, Ellbogen 90°.
+Stand auf dem rechten Bein (Hüftgelenke 94 cm), linkes Bein gestreckt 30° vor (Sprunggelenk 20 cm über dem Boden);
+Hände an den Hörnern 35 cm vor den Schultergelenken (etwa 25 cm vor der Brust), 120 cm hoch, Ellbogen 90°.
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
-1. **Absenken (0,0–2,0 s):** wie [Pistol Squat](ex-pistolsq.md): Becken 90 → 20 cm, Knie 150°, Rumpf 35° vor; Arme
-   strecken sich nach vorn, die Kettlebell wandert auf 40 cm vor die Brust (Gegengewicht), 70 cm hoch.
+1. **Absenken (0,0–2,0 s):** wie [Pistol Squat](ex-pistolsq.md): Hüftgelenke 94 → 23 cm (18 cm hinter dem
+   Sprunggelenk), Knie 150°, Schienbein 35° vor, Rumpf 35° vor (Hüftbeugung damit 150°); Arme strecken sich nach vorn
+   (Ellbogen 45°), die Hände wandern auf 55 cm vor die Schultergelenke (Gegengewicht), 70 cm hoch.
 2. **Halten (2,0–3,0 s).**
 3. **Hoch (3,0–5,0 s):** Kettlebell zurück vor die Brust.
 
@@ -26,8 +28,8 @@ Stand auf dem rechten Bein, linkes Bein gestreckt 30° vor; Kettlebell 25 cm vor
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Becken | 90 cm | 20 cm | fast senkrecht |
-| Kettlebell | 120 cm, 25 cm vor | 70 cm, 40 cm vor | schräg nach vorn unten |
+| Becken (Hüftgelenke) | 94 cm | 23 cm, 18 cm hinter dem Sprunggelenk | fast senkrecht |
+| Hände an den Hörnern | 120 cm, 35 cm vor den Schultern | 70 cm, 55 cm vor den Schultern | schräg nach vorn unten |
 
 ## Bleibt ruhig
 
