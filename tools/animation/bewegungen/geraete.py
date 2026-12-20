@@ -433,3 +433,14 @@ def _spiegel_y(o):
 
 def schlitten_oese(nah_y, mitte_x=0.0, hinten=False):
     return [mitte_x, (nah_y - 0.05) if hinten else (-nah_y + 0.05), 0.10]
+
+
+# ---------- Bauchroller (baelle-rollen.md) ----------
+def bauchroller(pt):
+    """Rad Ø 18 cm, 6 cm breit, Achse quer (x) am Pose-Punkt pt (Radmitte); Griffe je 13 cm beidseits, Ø 3 cm."""
+    def at(x):
+        return {'at': 'p:' + pt, 'off': [x, 0.0, 0.0]}
+    return [{'t': 'line', 'from': at(-0.03), 'to': at(0.03), 'r': 0.09, 'color': '#2A2E37'},
+            {'t': 'line', 'from': at(-0.012), 'to': at(0.012), 'r': 0.093, 'color': '#C0392B'},
+            {'t': 'line', 'from': at(-0.16), 'to': at(-0.03), 'r': 0.015, 'color': '#1A1C22'},
+            {'t': 'line', 'from': at(0.03), 'to': at(0.16), 'r': 0.015, 'color': '#1A1C22'}]

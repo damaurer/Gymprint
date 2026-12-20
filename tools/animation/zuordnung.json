@@ -33,7 +33,7 @@
   "motion": "a-abductor"
  },
  "ex-abwheel": {
-  "motion": "m-ab-wheel-kneel"
+  "motion": "a-abwheel"
  },
  "ex-adductor": {
   "motion": "a-adductor"
