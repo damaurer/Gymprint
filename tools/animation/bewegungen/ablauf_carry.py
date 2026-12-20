@@ -755,3 +755,128 @@ mv('ex-front-rack-carry', front_rack(),
    props=kb_rack_props('L') + kb_rack_props('R'),
    soll={'A': {'ellbogenR': (120, 3), 'ellbogenL': (120, 3), 'griffR': (-7.5, None, 138), 'rumpf': (0, 3)},
          'B': {'griffR': {'xyz': (None, None, 141), 'tol': 2.0}}})
+
+
+# ---------- #2005 Fass laden ----------
+# Fass Ø 40 cm, 55 cm hoch, 60 kg (Linie zwischen den Pose-Punkten KEGA = Deckel, KEGB = Boden). Weltkoordinaten
+# hier (x, y_vorn, z); die Figur geht 5 Schritte zu 50 cm zur Plattform 3 m vor dem Start.
+KG_R, KG_H = 0.20, 0.55
+KG_FX = 0.18
+KG_Y0 = 0.55                         # Fassmitte steht 55 cm vor den Knöcheln
+KG_TILT = 60
+KG_STEP = 0.50
+KG_EDGE = 3.05                       # Plattformkante (vorn) vom Start
+
+
+def _w(v):
+    return [v[0], -v[1], v[2]]
+
+
+def keg(p, top, bottom):
+    t, b = _w(top), _w(bottom)
+    return dict(p, KEGAx=t[0], KEGAy=t[1], KEGAz=t[2], KEGBx=b[0], KEGBy=b[1], KEGBz=b[2])
+
+
+def keg_chest(p, by, hold=True):
+    """Fass quer vor der Brust (Achse x), Mitte 125 cm hoch, an den Körper gezogen; Unterarme darunter."""
+    S = joint(p, 'upperarmR')
+    cy = -S[1] + 0.26
+    c = (0.0, cy, 1.25)
+    p = keg(p, (KG_H / 2, cy, 1.25), (-KG_H / 2, cy, 1.25))
+    if hold:
+        for side, sx in (('L', 1), ('R', -1)):
+            p = arm_exact(p, side, _w((sx * 0.13, cy + 0.10, 1.25 - 0.17)), [sx * 1.0, 0.4, -0.6])
+    return p, c
+
+
+def keg_load():
+    f0 = {'L': (KG_FX, 0.0), 'R': (-KG_FX, 0.0)}
+    sq = figure((0.0, 0.0381, 0.6677), 60, 60, f0, head=35)             # Knie 90°, Hüfte 100°
+    # Greifen: rechte Hand oben am Rand, linke Hand frei über dem Fass
+    g0 = arm_exact(sq, 'R', _w((-0.04, KG_Y0 - 0.15, KG_H + 0.01)), [-1.0, 0.3, 0.2])
+    g0 = arm_exact(g0, 'L', _w((0.10, KG_Y0 + 0.05, KG_H + 0.06)), [1.0, 0.3, 0.2])
+    g0 = keg(g0, (0, KG_Y0, KG_H), (0, KG_Y0, 0.0))
+    # 60° gekippt um die nahe Bodenkante: Deckel zur Person, linke Hand unter der fernen Bodenkante
+    a = math.radians(KG_TILT)
+    piv = KG_Y0 - KG_R
+    bot = (0.0, piv + KG_R * math.cos(a), KG_R * math.sin(a))
+    ax = (0.0, -math.sin(a), math.cos(a))
+    top = tuple(bot[i] + KG_H * ax[i] for i in range(3))
+    far = (0.03, piv + 2 * KG_R * math.cos(a) - 0.03, 2 * KG_R * math.sin(a) - 0.02)
+    rim = tuple(top[i] + 0.15 * (0.0, math.cos(a), math.sin(a))[i] for i in range(3))
+    g1 = arm_exact(sq, 'R', _w((-0.04, rim[1], rim[2])), [-1.0, 0.3, 0.2])
+    g1 = arm_exact(g1, 'L', _w(far), [1.0, 0.3, 0.2])
+    g1 = keg(g1, top, bot)
+    # an der Brust: Rumpf 5° zurück, aufrecht
+    up = figure((0.0, 0.03, 0.93), -5, -5, f0)
+    ch, _ = keg_chest(up, 0.0)
+
+    def walk(n, front, swing=False):
+        """Nach n Schritten: Becken n·50 cm vor; front = Seite des vorderen Fußes."""
+        y = n * KG_STEP
+        if swing:
+            p = figure((0.0, y + 0.03, 0.95), -5, -5, {})
+            st = 'L' if front == 'R' else 'R'
+            p = legs(p, {st: ((KG_FX if st == 'L' else -KG_FX) * 0.6, y)}, 0)
+            x = (KG_FX if front == 'L' else -KG_FX) * 0.6
+            p = ankle_to(p, front, [x, -y, ANKLE_Z + 0.07], pole=(0.0, -1.0, 0.0))
+            p['foot' + front] = dir_to('foot' + front, foot_dir(0.0, out=0.0, down=0))
+        else:
+            back = 'L' if front == 'R' else 'R'
+            p = figure((0.0, y + 0.03, 0.91), -5, -5, {})
+            p = legs(p, {front: ((KG_FX if front == 'L' else -KG_FX) * 0.6, y + 0.25)}, 0)
+            p = legs(p, {back: ((KG_FX if back == 'L' else -KG_FX) * 0.6, y - 0.25)}, 20)
+        return keg_chest(p, y)[0]
+    w = {}
+    for n in range(5):
+        side = 'R' if n % 2 == 0 else 'L'
+        w['W%d' % n] = walk(n + 0.5, side)            # Fuß vorn aufgesetzt (n + 1 Schritte)
+        w['M%d' % n] = walk(n, side, swing=True)      # Mitte: Standfuß unter dem Becken, Schwungbein
+    yb = 5 * KG_STEP
+    fe = {'L': (KG_FX, yb), 'R': (-KG_FX, yb)}
+    dip, _ = keg_chest(figure((0.0, yb + 0.05, 0.918), -5, -5, fe), yb)         # Knie 20°
+    push = figure((0.0, yb + 0.10, 1.03), -8, -8, fe, heel=35)
+    ky = KG_EDGE + 0.12
+    push = keg(push, (KG_H / 2, ky, 1.44), (-KG_H / 2, ky, 1.44))
+    for side, sx in (('L', 1), ('R', -1)):
+        push = arm_exact(push, side, _w((sx * 0.14, ky - 0.15, 1.40)), [sx * 1.0, 0.3, -0.6])
+    land = figure((0.0, yb + 0.03, 0.93), 0, 0, fe)
+    from lib import arm
+    land.update(arm(2, 2, 2))
+    land = keg(land, (KG_H / 2, KG_EDGE + 0.30, 1.40), (-KG_H / 2, KG_EDGE + 0.30, 1.40))
+    from lib import _skeleton
+    from ablauf_lib import turn
+    turn_ = turn(dict(land), [k for k in _skeleton() if k in land or k in ('root',)], 179)
+    turn_ = dict(turn_, KEGAx=land['KEGAx'], KEGAy=land['KEGAy'], KEGAz=land['KEGAz'], KEGBx=land['KEGBx'],
+                 KEGBy=land['KEGBy'], KEGBz=land['KEGBz'])
+    return dict(w, G0=g0, G1=g1, CH=ch, DIP=dip, PUSH=push, LAND=land, TURN=turn_)
+
+
+def keg_props():
+    return [{'t': 'line', 'from': 'p:KEGA', 'to': 'p:KEGB', 'r': KG_R, 'color': '#8C96A6', 'metal': 0.7},
+            G.quader(-0.30, 0.30, -(KG_EDGE + 0.60), -KG_EDGE, 0.0, 1.20, '#5E5A52')]
+
+
+_KG = keg_load()
+_KG_WALK = []
+for _n in range(5):
+    _KG_WALK += [['W%d' % (_n - 1) if _n else 'CH', 'M%d' % _n, 5], ['M%d' % _n, 'W%d' % _n, 5 if _n < 4 else 4]]
+mv('ex-keg-load', _KG,
+   ('Fass (Ø 40 cm, 55 cm, 60 kg) steht 55 cm vor den Knöcheln, Füße schulterbreit; Plattform 120 cm hoch 3 m vor dem '
+    'Start.',
+    {'G0': 'Knie 90°, Hüfte 100°, Rücken gerade; rechte Hand am oberen Rand.',
+     'G1': 'Fass 60° zur Person auf die Kante gekippt, linke Hand unter der fernen Bodenkante.',
+     'CH': 'Aufgerichtet, Fass quer vor der Brust (Mitte 125 cm), Unterarme darunter, Rumpf 5° zurück.',
+     'M0': 'Schritte je 50 cm zur Plattform.', 'W0': 'Rechter Fuß vorn.',
+     'DIP': 'An der Plattform: Knie beugen 20°.',
+     'PUSH': 'Hüfte, Knie und Sprunggelenke strecken (Zehenspitzen), das Fass geht nach vorn oben über die Kante.',
+     'LAND': 'Fass liegt auf der Plattform (Mitte 140 cm), Arme lösen sich.', 'TURN': 'Umdrehen.'},
+    'Rücken beim Anheben gerade, Fass am Körper.',
+    'Füße am Boden, beim Laden auf den Zehenspitzen.'),
+   [['G0', 'G0', 4], ['G0', 'G1', 20], ['G1', 'CH', 29]] + _KG_WALK +
+   [['W4', 'DIP', 10], ['DIP', 'PUSH', 8], ['PUSH', 'LAND', 6], ['LAND', 'TURN', 19]],
+   {'cam': [-5.4, -1.75, 1.20], 'target': [0.0, -1.75, 0.80], 'lens': 26},
+   props=keg_props(),
+   soll={'G0': {'knieR': (90, 3), 'huefteR': (100, 3)},
+         'CH': {'rumpf': (-5, 3)},
+         'DIP': {'knieR': (20, 4), 'knieL': (20, 4)}})

@@ -2065,7 +2065,7 @@
   "motion": "m-kb-windmill"
  },
  "ex-keg-load": {
-  "motion": "m-keg-load"
+  "motion": "a-keg-load"
  },
  "ex-kettlebell-arnold-press": {
   "motion": "m-kb-arnold-one"
