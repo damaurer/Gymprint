@@ -19,7 +19,8 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 1
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Umarmen (0,0–1,3 s):** Bögen 90° nach vorn, Hände treffen sich 52 cm vor dem Brustbein auf Schulterhöhe.
+1. **Umarmen (0,0–1,3 s):** Bögen 97° nach vorn (bei 90° stünden die Hände wegen der Ellbogenbeugung
+   noch 16 cm auseinander), Hände treffen sich 52 cm vor dem Brustbein auf Schulterhöhe.
 2. **Anspannen (1,3–1,8 s).**
 3. **Öffnen (1,8–4,0 s):** zurück in die T-Form.
 
