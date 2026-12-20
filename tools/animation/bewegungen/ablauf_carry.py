@@ -1187,3 +1187,83 @@ mv('ex-power-stairs', power_stairs(),
    soll={'S': {'knieR': (110, 3), 'huefteR': (103, 4), 'rumpf': (30, 3), 'ellbogenR': (0, 4)},
          'T': {'rumpf': (-20, 3), 'ellbogenR': (0, 4)},
          'C1': {'knieR': (90, 5)}})
+
+
+# ---------- #2010 Schlitten rückwärts ziehen (Kniestrecker) ----------
+# Wie #1998 mit mitgeführter Ansicht, aber immer auf den Fußballen (Fersen 2 cm hoch), Rumpf 10° zurück, Becken tiefer;
+# das vordere Knie streckt sich je halben Doppelschritt von 50° auf 20°, der hintere Fuß setzt 30 cm dahinter auf.
+RS_FX = 0.10
+RS_STEP = 0.30
+RS_HEEL = 8                           # Ferse um den Ballen gedreht: 2 cm hoch
+RS_HAND_Z = 0.80
+
+
+def rs_arms(p):
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        r = _arm_len(side) - 1e-4
+        dx, dz = sx * 0.12 - S[0], RS_HAND_Z - S[2]
+        dy = math.sqrt(r * r - dx * dx - dz * dz)
+        p = arm_exact(p, side, [S[0] + dx, S[1] - dy, RS_HAND_Z], [sx * 0.6, 0.3, -1.0])
+    return p
+
+
+def rs_pose(h, feet, swing=None):
+    p = figure((0.0, 0.0, h), -10, -10, {}, 0, head=0)
+    for side, yv in feet.items():
+        p = legs(p, {side: (RS_FX if side == 'L' else -RS_FX, yv)}, RS_HEEL)
+    if swing:
+        side, yv, up = swing
+        x = RS_FX if side == 'L' else -RS_FX
+        p = ankle_to(p, side, [x, -yv, ANKLE_Z + up], pole=(0.0, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, foot_dir(0.0, out=0.0, down=-10))
+    return rs_arms(p)
+
+
+def rs_foot(h, side, knee, sign):
+    import messung
+    lo, hi = 0.0, 0.6
+    for _ in range(30):
+        y = (lo + hi) / 2
+        k = messung.winkel(rs_pose(h, {side: sign * y}), ROOT0)[0]['knie' + side]
+        lo, hi = (lo, y) if k < knee else (y, hi)
+    return sign * y
+RS_H, RS_F50, RS_F20 = 0.80, 0.345, 0.474      # rs_foot(0.80, 'L', 50, 1) bzw. 20°
+
+
+def reverse_sled():
+    a, k, b = RS_F50, RS_F20 - RS_F50, RS_F50 - RS_STEP
+    out = {}
+    for n, (fr, bk) in (('A', ('L', 'R')), ('C', ('R', 'L'))):
+        out[n] = rs_pose(RS_H, {fr: a, bk: b})
+        out[n + 'p'] = rs_pose(RS_H, {fr: a + k, bk: b + k})
+        out[n + 'w'] = rs_pose(RS_H, {bk: b + k + 0.09}, (fr, b + k + 0.05, 0.06))
+    return out
+
+
+RS_SLED = 2.5      # Gurte 2,5 m
+
+
+def rs_props(poses):
+    from lib import fk
+    hy = -_grip(poses['A'], 'L')[1]
+    eye = G.schlitten_oese(hy + RS_SLED)
+    return G.schlitten(hy + RS_SLED) + [{'t': 'line', 'from': h, 'to': eye, 'r': 0.012, 'color': '#2A2E37'}
+                                        for h in ('handL', 'handR')]
+
+
+_RS = reverse_sled()
+mv('ex-reverse-sled-drag', _RS,
+   ('Gesicht zum Schlitten (40 kg), Zuggurte 2,5 m, Hände an den Griffen auf 80 cm, Arme gestreckt, Rumpf 10° '
+    'zurückgelehnt, auf den Fußballen (Fersen 2 cm hoch).',
+    {'A': 'Rechter Fuß hat 30 cm hinter dem linken aufgesetzt; linkes Knie 50°, Hüfte 40°, Becken 80 cm.',
+     'Ap': 'Linkes Knie streckt auf 20°, Körper und Schlitten gehen zurück.',
+     'Aw': 'Linker Fuß schwingt nach hinten.', 'C': 'Linker Fuß setzt 30 cm hinter dem rechten auf.',
+     'Cp': 'Rechtes Knie streckt auf 20°.', 'Cw': 'Rechter Fuß schwingt nach hinten.'},
+    'Arme gestreckt, Rumpf; Becken auf gleicher Höhe.',
+    'Nur die Fußballen am Boden; Ansicht geht mit der Person mit.'),
+   [['A', 'Ap', 4], ['Ap', 'Aw', 3], ['Aw', 'C', 3], ['C', 'Cp', 4], ['Cp', 'Cw', 3], ['Cw', 'A', 3]] * 7,
+   {'cam': [-4.6, -1.45, 0.90], 'target': [0.0, -1.45, 0.60], 'lens': 26},
+   props=rs_props(_RS),
+   soll={'A': {'knieL': (50, 3), 'huefteL': (40, 3), 'rumpf': (-10, 3), 'becken': (None, None, 80)},
+         'Ap': {'knieL': (20, 3)}, 'C': {'knieR': (50, 3)}, 'Cp': {'knieR': (20, 3)}})

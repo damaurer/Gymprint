@@ -3189,7 +3189,7 @@
   "motion": "m-curl-preacher"
  },
  "ex-reverse-sled-drag": {
-  "motion": "m-sled-drag-back"
+  "motion": "a-reverse-sled-drag"
  },
  "ex-reverse-snow-angel": {
   "motion": "m-reverse-snow-angel"
