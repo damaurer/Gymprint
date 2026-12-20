@@ -2909,7 +2909,7 @@
   "motion": "a-plank-to-elbow-extension"
  },
  "ex-plank-with-alternating-leg-lift": {
-  "motion": "m-plank-leg-lift"
+  "motion": "a-plank-with-alternating-leg-lift"
  },
  "ex-plantarflexion-stretch-with-band": {
   "motion": "m-plantarflex-band"

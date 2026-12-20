@@ -1071,3 +1071,46 @@ mv('ex-plank-to-elbow-extension', {'F': _UE_F, 'R': _UE_R, 'H': _UE_H, 'L': _UE_
                'becken_quer': (0, 5)},
          'H': {'ellbogenR': (0, 4), 'schulterR': (None, None, 59), 'becken': (None, None, 44)},
          'L': {'ellbogenL': (0, 4), 'schulterL': (None, None, 59), 'schulterR': (None, None, 35)}})
+
+
+# ---------- #2034 Unterarmstütz mit Beinheben im Wechsel ----------
+LL_AX = 0.09                             # Füße hüftbreit
+
+
+def leg_lift(p, side, deg):
+    """Gestrecktes Bein starr um das Hüftgelenk deg Grad über die Körperlinie heben (Fuß dreht mit)."""
+    from lib import fk
+    f = fk(p, ROOT0)
+    q = dict(p)
+    for b in ('thigh', 'shin', 'foot'):
+        h, t = f[b + side]
+        v = [t[i] - h[i] for i in range(3)]
+        q[b + side] = dir_to(b + side, _rot_back(v, -deg))
+    return q
+
+
+def ll_base():
+    a = LL_ALPHA
+    return forearms(pike(a, 0, ax=LL_AX, head=90 - a + 25))
+
+
+LL_ALPHA = 11.98                         # forearm_plank_alpha(LL_AX)
+
+
+_LL = ll_base()
+mv('ex-plank-with-alternating-leg-lift',
+   {'S': _LL, 'R': leg_lift(_LL, 'R', 10), 'L': leg_lift(_LL, 'L', 10)},
+   ('Unterarmstütz auf der Matte: Ellbogen unter den Schultern, Schultern 35 cm, Becken 29 cm, Füße hüftbreit auf den '
+    'Zehenballen, Körper gerade.',
+    {'S': 'Unterarmstütz.',
+     'R': 'Rechtes Bein gestreckt 10° über die Körperlinie gehoben, Zehen 15 cm hoch, Fußspitze nach unten; halten, '
+          'ablegen.',
+     'L': 'Gespiegelt mit dem linken Bein.'},
+    'Becken waagerecht ohne Drehung, Rumpf, Arme, Standbein.',
+    'Unterarme und Fußballen des Standbeins am Boden.'),
+   [['S', 'R', 17], ['R', 'R', 19], ['R', 'S', 12], ['S', 'L', 17], ['L', 'L', 19], ['L', 'S', 12]],
+   {'cam': [-2.8, -0.65, 0.30], 'target': [0.0, -0.65, 0.25], 'lens': 34},
+   props=[G.matte((0.0, -0.70), laengs='y')],
+   soll={'S': {'ellbogenR': (90, 3), 'schulterR': (None, None, 35), 'becken': (None, None, 29)},
+         'R': {'knieR': (0, 2), 'zehenR': (None, None, 16.5), 'knoechelL': (None, None, 10), 'becken_quer': (0, 2)},
+         'L': {'knieL': (0, 2), 'zehenL': (None, None, 16.5), 'knoechelR': (None, None, 10)}})

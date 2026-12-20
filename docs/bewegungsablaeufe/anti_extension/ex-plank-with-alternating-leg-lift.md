@@ -13,7 +13,7 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 ## Ausgangsposition
 
-Unterarmstütz: Ellbogen unter den Schultern, Schultern 34 cm, Hüfte 25 cm, Füße hüftbreit auf den Zehenballen.
+Unterarmstütz: Ellbogen unter den Schultern, Schultern 35 cm, Hüfte 29 cm, Füße hüftbreit auf den Zehenballen.
 
 ## Ablauf (eine Wiederholung beidseitig 4,0 s)
 
