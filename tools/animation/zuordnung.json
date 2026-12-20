@@ -690,7 +690,7 @@
   "motion": "m-cable-row-neck"
  },
  "ex-cable-russian-twists": {
-  "motion": "m-ball-cable-twist"
+  "motion": "a-cable-russian-twists"
  },
  "ex-cable-seated-crunch": {
   "motion": "m-cable-seated-crunch"

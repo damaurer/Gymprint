@@ -311,3 +311,69 @@ mv('ex-bosu-ball-cable-crunch-with-side-bends', _BC,
    {'cam': [-0.10, 2.3, 0.80], 'target': [0.18, 0.0, 0.32], 'lens': 32},
    props=bosu_props(_BC['A']),
    soll={'A': {'knieR': (90, 3), 'becken': (None, None, 17)}, 'R': {'knieR': (90, 3), 'becken': (None, None, 17)}})
+
+
+# ---------- #2106 Russian Twists am Kabelzug ----------
+# Brücke auf dem Gymnastikball: Hüftgelenke 60 cm, Rumpf und Oberschenkel auf einer Linie (rt_tilt° zum Kopf hin
+# steigend), Knie 90°, Schienbein senkrecht zum Oberschenkel bis zum Sprunggelenk am Boden. Die Drehung dreht alles
+# oberhalb des Beckens um die Rumpfachse (Becken bleibt waagerecht).
+RT_HIP = 0.60
+UPPER = ['spine', 'chest', 'upperchest', 'neck', 'head'] + [b + sd for sd in 'LR'
+                                                            for b in ('clav', 'upperarm', 'forearm', 'hand')]
+
+
+def ball_bridge(turn=0.0):
+    from ablauf_lib import hand_body, turn_about
+    th = _bisect(lambda t: RT_HIP - 0.449 * math.sin(t) - 0.402 * math.cos(t) - LG_ANK, 0.0, 0.8)
+    p = tg_trunk((0.0, 0.0, RT_HIP), -(90 - math.degrees(th)), 0.0, 0.0, -(90 - math.degrees(th)) + 15)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_body(p, sd, (0.62, -0.02, 0.025), (0.0, -0.3, 1.0), hand=(1.0, 0.0, -0.4))
+        H = joint(p, 'thigh' + sd)
+        K = [H[0], H[1] - 0.449 * math.cos(th), H[2] - 0.449 * math.sin(th)]
+        p = ankle_to(p, sd, [sx * 0.17, K[1] + 0.402 * math.sin(th), LG_ANK], pole=(0.0, -1.0, 0.6))
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+    if turn:
+        c, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, UPPER, [sm[i] - c[i] for i in range(3)], turn)
+    return p, th
+
+
+def ball_under(p, th, r=0.325, at=0.40, depth=0.10):
+    """Mitte des Gymnastikballs unter dem oberen Rücken: Punkt der Rumpflinie at m vor den Hüftgelenken, Rücken depth
+    darunter, Ball r senkrecht zur Rumpflinie darunter."""
+    c = _hip_mid(p)
+    t = [0.0, math.cos(th), math.sin(th)]
+    n = [0.0, -math.sin(th), math.cos(th)]
+    return [c[i] + at * t[i] - (depth + r) * n[i] for i in range(3)]
+
+
+def rt_props(start, th):
+    """Gymnastikball unter dem oberen Rücken; Kabelturm rechts, Rolle auf Griffhöhe 100 cm rechts der Hände (Seil
+    waagerecht), Einhandgriff in beiden Händen."""
+    import geraete as G
+    from messung import winkel
+    _, pt = winkel(start, ROOT0)
+    g = [(pt['griffL'][i] + pt['griffR'][i]) / 200 for i in range(3)]
+    g[1] = -g[1]
+    rolle = (g[0] - 1.00, g[1], g[2])
+    c = ball_under(start, th)
+    return [{'t': 'ball', 'loc': c, 'r': 0.325, 'color': '#2B3A55'}] + G.mit_seil(
+        G.kabelturm(rolle, 'rechts', 'hands', last=2), round(math.dist(rolle, g), 4)) + [
+        {'t': 'handle', 'len': 0.13}]
+
+
+_RT0, _RT_TH = ball_bridge()
+_RT = {'A': _RT0, 'T': ball_bridge(60.0)[0]}
+mv('ex-cable-russian-twists', _RT,
+   ('Brücke mit dem oberen Rücken auf dem Gymnastikball (Ø 65 cm), quer zum Kabelzug (Turm rechts, 10 kg): '
+    'Hüftgelenke 60 cm, Rumpf und Oberschenkel auf einer Linie, Füße schulterbreit, Knie 90°; Arme gestreckt senkrecht '
+    'über der Brust, beide Hände am Einhandgriff, Kabel waagerecht nach rechts (100 cm).',
+    {'T': 'Brustkorb und Schultern rollen 60° auf dem Ball nach links (linke Schulter tiefer), die gestreckten Arme '
+          'folgen schräg nach links oben: Hände 50 cm nach links, 26 cm tiefer.'},
+    'Becken waagerecht, Füße; Arme gestreckt.',
+    'Füße flach am Boden, oberer Rücken auf dem Ball.'),
+   [['A', 'T', s(1.2)], ['T', 'A', s(1.8)]] * 2,
+   {'cam': [0.0, -2.9, 0.90], 'target': [-0.25, 0.20, 0.75], 'lens': 30},
+   props=rt_props(_RT0, _RT_TH),
+   soll={'A': {'knieR': (90, 3), 'ellbogenR': (0, 4), 'becken': (None, None, 60), 'griffR': (None, None, 135)},
+         'T': {'becken_quer': (0, 2), 'ellbogenL': (0, 4), 'griffL': (51, None, 107)}})

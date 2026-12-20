@@ -9,7 +9,7 @@ Armen über der Brust in Linie mit der Rolle: Rumpf vom Kabelzug weg drehen, Arm
 
 ## Gerät und Aufbau
 
-Geräte: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rolle auf 80 cm, Einhandgriff, 10 kg, Turm
+Geräte: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rolle auf Griffhöhe (135 cm, damit das Kabel waagerecht läuft), Einhandgriff, 10 kg, Turm
 rechts; [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md) Gymnastikball Ø 65 cm.
 
 ## Ausgangsposition
@@ -20,14 +20,14 @@ Schultern und oberer Rücken auf dem Ball, Becken in Brückenhöhe (Hüfte gestr
 ## Ablauf (eine Wiederholung 3,0 s, nach dem Satz wechseln)
 
 1. **Drehen nach links (0,0–1,2 s):** Brustkorb und Schultern rollen 60° auf dem Ball nach links (linke Schulter tiefer),
-   die gestreckten Arme folgen und zeigen schräg nach links oben; die Hände wandern 60 cm nach links.
+   die gestreckten Arme folgen und zeigen schräg nach links oben; die Hände wandern 50 cm nach links und 26 cm tiefer (Kreisbogen um die Rumpfachse).
 2. **Zurück (1,2–3,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 65 cm über der Brust | 60 cm nach links, 30 cm tiefer | Bogen |
+| Hände | 65 cm über der Brust (135 cm hoch) | 50 cm nach links, 26 cm tiefer | Bogen |
 
 ## Bleibt ruhig
 
