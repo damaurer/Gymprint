@@ -3676,7 +3676,7 @@
   "motion": "m-leg-press-one"
  },
  "ex-single-leg-lunge-with-kettlebell": {
-  "motion": "m-lunge-kb-goblet"
+  "motion": "a-single-leg-lunge-with-kettlebell"
  },
  "ex-single-leg-push-off": {
   "motion": "m-box-push-off"

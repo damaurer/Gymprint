@@ -905,23 +905,23 @@ KB8_R = 0.08          # Kettlebell 8 kg (Guss): Kugel Ø 16 cm, Fenster 15 cm, H
 KB8_COLOR = '#30343C'
 
 
-def horns(p, fwd, z, half=0.085, pole=(0.6, 0.0, -1.0)):
+def horns(p, fwd, z, half=0.085, pole=(0.6, 0.0, -1.0), r=KB8_R):
     """Beide Hände an den Hörnern einer Kettlebell: Griffmitten fwd vor der Schultermitte auf Höhe z, half neben der
     Mitte; Kugel hängt darunter (Pose-Punkte KB Kugelmitte, HL/HR Hornspitzen, BL/BR Hornfuß)."""
     sm = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
     y = sm[1] - fwd
     for side, sx in (('L', 1), ('R', -1)):
         p = hand_to(p, side, [sx * half, y, z], (sx * pole[0], -pole[1], pole[2]))
-    q = dict(p, KBx=0.0, KBy=y, KBz=z - 0.03 - KB8_R + 0.01)
+    q = dict(p, KBx=0.0, KBy=y, KBz=z - 0.03 - r + 0.01)
     for side, sx in (('L', 1), ('R', -1)):
         q.update({'H' + side + 'x': sx * half, 'H' + side + 'y': y, 'H' + side + 'z': z + 0.035,
                   'B' + side + 'x': sx * half * 0.8, 'B' + side + 'y': y, 'B' + side + 'z': z - 0.035})
     return q
 
 
-def horns_props():
+def horns_props(r=KB8_R, color=KB8_COLOR):
     c = '#2A2E37'
-    return [{'t': 'ball', 'r': KB8_R, 'pt': 'KB', 'color': KB8_COLOR},
+    return [{'t': 'ball', 'r': r, 'pt': 'KB', 'color': color},
             G.rohr('p:HL', 'p:HR', 0.0165, c), G.rohr('p:HL', 'p:BL', 0.0165, c), G.rohr('p:HR', 'p:BR', 0.0165, c)]
 
 
@@ -1431,3 +1431,34 @@ mv('ex-side-split-squats', {'A': _SSQ_A, 'BR': side_squat('R'), 'BL': side_squat
    soll={'BR': {'knieR': (95, 1), 'knieL': (0, 1), 'rumpf': (30, 1), 'becken': (-21, -11, 57), 'fussabstand': (110, 1)},
          'BL': {'knieL': (95, 1), 'knieR': (0, 1), 'rumpf': (30, 1), 'becken': (21, -11, 57), 'fussabstand': (110, 1)},
          'A': {'knieL': (0, 2), 'knieR': (0, 2), 'becken': (None, None, 80), 'fussabstand': (110, 1)}})
+
+
+# ---------- #2080 Einbeiniger Ausfallschritt mit Kettlebell (Goblet) ----------
+# Beide Knie 90° bei aufrechtem Rumpf: vorderes Schienbein 9° vor, hinteres Knie 5 cm über dem Boden, Schritt 83 cm,
+# Becken 55,5 cm (tiefer geht es mit zwei 90°-Knien nicht). Kettlebell 12 kg an den Hörnern, Kugelmitte 22 cm vor den
+# Schultergelenken (an der Brust) auf 125 cm, Hände 12,5 cm darüber.
+GB_FWD, GB_Z = 0.22, 1.25
+
+
+def goblet(p):
+    """Kettlebell im Goblet-Griff an der Brust, folgt dem Rumpf (Höhe relativ zu den Schultern im Stand, 145 cm)."""
+    sz = _sh_mid(p)[2]
+    return horns(p, GB_FWD, GB_Z + 0.125 + (sz - 1.447), half=0.075, pole=(0.3, 0.0, -1.0), r=0.105)
+
+
+_GL, _GL_ANK = fw_lunge('R', x=0.075, hands=False, shin=9.0, knee=90.0, lean=0.0, gap=0.05, ball=0.69)
+_GL = [goblet(q) for q in [lg_pose((_GL_ANK[0], LG_STAND), 'R', hands=False, x=0.025, fy=_GL_ANK[0])] + _GL[1:]]
+mv('ex-single-leg-lunge-with-kettlebell', {'A': _GL[0], 'V': _GL[1], 'T': _GL[2], 'B': _GL[3]},
+   ('Füße geschlossen (Sprunggelenke 5 cm auseinander), Kettlebell 12 kg im Goblet-Griff vor dem Brustbein (Kugelmitte '
+    '125 cm, an der Brust), Ellbogen unten; Hüftgelenke 94 cm.',
+    {'V': 'Rechter Fuß in der Luft auf dem Weg nach vorn.',
+     'T': 'Rechter Fuß 83 cm vor dem linken aufgesetzt, Spur 15 cm.',
+     'B': 'Unten: beide Knie 90° (rechtes Schienbein 9° vor, linkes Knie 5 cm über dem Boden), Becken 55,5 cm, Rumpf '
+          'aufrecht; Kugelmitte 87 cm.'},
+    'Kettlebell am Körper, Rumpf.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   fw_seq(('A', 'V', 'T', 'B'), 0.6, 1.0, 1.4) * 2,
+   {'cam': [-4.4, 0.40, 0.90], 'target': [0.0, 0.40, 0.80], 'lens': 46},
+   props=horns_props(0.105, TG_KB_COLOR),
+   soll={'B': {'knieR': (90, 1), 'knieL': (90, 1.5), 'rumpf': (0, 2), 'becken': (None, None, 55.5)},
+         'A': {'knieL': (2, 2), 'knieR': (2, 2), 'rumpf': (0, 2)}})
