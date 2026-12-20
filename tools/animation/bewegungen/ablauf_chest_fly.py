@@ -390,3 +390,33 @@ mv('ex-cable-cross-over', {'A': cx_a, 'B': cx_b},
    soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (10, 2)},
          'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (10, 2)},
          'Weg': {'schulterR': ('A', 'B', (0, 0, 0))}})
+
+
+def solve_both(p, side, elbow, x_t, z_t, eps0=0.0):
+    """Oberarm (phi, eps) so, dass die Griffmitte bei x = x_t und z = z_t steht."""
+    eps = eps0
+    for _ in range(8):
+        phi = solve_phi(p, side, eps, elbow, x_t)
+        eps = solve_eps(p, side, phi, elbow, z_t)
+    return solve_phi(p, side, eps, elbow, x_t), eps
+
+
+# ---------- ex-cable-crossover-high-to-low (#1976): Rollen 175 cm, von Schulterhöhe nach innen unten vor die Hüfte ----------
+hl_base = stand(5, SPLIT_L, 10, knee_leg='L')
+hl_a = set_arms(hl_base, {'L': (0, 0), 'R': (0, 0)}, 20)
+HL = {side: solve_both(hl_base, side, 20, sx * 0.025, 0.90, -50) for side, sx in (('L', 1), ('R', -1))}
+hl_b = set_arms(hl_base, HL, 20)
+mv('ex-cable-crossover-high-to-low', {'A': hl_a, 'B': hl_b},
+   ('Zwischen zwei Kabeltürmen (Rollen 175 cm, Einhandgriffe, je 10 kg): Schrittstellung, linker Fuß 35 cm vor dem '
+    'rechten, Körpermitte 50 cm vor der Rollenlinie; Rumpf 5° vorgeneigt; Oberarme seitlich auf Schulterhöhe in der '
+    'Schulterebene, Ellbogen 20°.',
+    {'A': 'Arme seitlich auf Schulterhöhe.',
+     'B': 'Hände auf schrägen Bögen nach vorn, innen und unten vor die Hüfte: 5 cm auseinander, 30 cm vor dem Becken, '
+          '90 cm hoch; 0,5 s gehalten.'},
+    'Rumpf, Beine, Ellbogen 20°.', 'Füße flach am Boden.'),
+   seq=[['A', 'B', s(1.3)], ['B', 'B', s(0.5)], ['B', 'A', s(2.2)]],
+   cam={'cam': [-1.6, -2.8, 1.40], 'target': [0.0, -0.20, 1.10], 'lens': 30}, ground='none',
+   props=cable_props(hl_a, 1.75, 0.50, last=2),
+   soll={'A': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (5, 2)},
+         'B': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (5, 2), 'griffR': (None, None, 90)},
+         'Weg': {'schulterR': ('A', 'B', (0, 0, 0))}})
