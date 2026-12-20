@@ -3068,7 +3068,7 @@
   "motion": "m-roll-quads"
  },
  "ex-quadriped-arm-and-leg-raise": {
-  "motion": "m-bird-dog"
+  "motion": "a-quadriped-arm-and-leg-raise"
  },
  "ex-quadruped-hip-abduction": {
   "motion": "a-quadruped-hip-abduction"

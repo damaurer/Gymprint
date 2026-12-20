@@ -483,3 +483,20 @@ mv('ex-push-up-to-side-plank',
          'B': {'ellbogenR': (90, 3), 'ellbogenL': (90, 3), 'schulterR': (None, None, 43), 'huefteR': (0, 5)},
          'SP': {'ellbogenL': (0, 10), 'ellbogenR': (2, 3), 'schulterL': (None, None, 59), 'griffR': (None, None, 150),
                 'knoechelL': (None, None, 5.4), 'huefteR': (0, 5)}})
+
+
+# ---------- #2048 Arm- und Beinheben im Vierfüßlerstand ----------
+# Haltung wie Bird Dog (#2043), im Clip eine Seite mit 3 s Halten.
+mv('ex-quadriped-arm-and-leg-raise', {'A': bird_dog(), 'R': bird_dog('R', 'L')},
+   ('Vierfüßlerstand auf der Matte: Hände flach unter den Schultern, Knie unter den Hüften, Fußrücken am Boden, Rücken '
+    'waagerecht (Schultergelenke 58 cm, Hüftgelenke 50 cm), Bauch angespannt, Blick zum Boden.',
+    {'A': 'Vierfüßlerstand.',
+     'R': 'Rechter Arm gestreckt waagerecht nach vorn (Hand 58 cm hoch, 61 cm vor der Schulter), linkes Bein gestreckt '
+          'in Verlängerung des Rumpfs (Sprunggelenk 38 cm hoch); 3 s halten, absetzen.'},
+    'Becken, Rücken.',
+    'Stützhand, Stützknie und Fußrücken des Stützbeins am Boden.'),
+   [['A', 'R', 29], ['R', 'R', 72], ['R', 'A', 19]],
+   {'cam': [-2.6, -0.20, 0.60], 'target': [0.0, -0.20, 0.45], 'lens': 32}, ground='floor',
+   props=[G.matte((0.0, -0.15), laengs='y')],
+   soll={'R': {'griffR': (None, None, 58), 'ellbogenR': (0, 3), 'knieL': (0, 2), 'huefteL': (0, 4),
+               'knoechelL': (None, None, 37.5), 'becken_quer': (0, 2)}})
