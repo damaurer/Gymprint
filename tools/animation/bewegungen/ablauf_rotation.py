@@ -2155,3 +2155,34 @@ mv('ex-standing-cable-lift', _CL,
    props=wc_props(_CL_B, CL_ROLLE, last=2),
    soll={'B': {'knieR': (80, 3), 'huefteR': (80, 4), 'ellbogenR': (2, 4)},
          'T': {'ellbogenR': (2, 4), 'griffL': (None, None, 185)}})
+
+
+# ---------- #2139 Holzhacker stehend am Kabelzug ----------
+# Umkehrung von #2138 mit oberer Rolle (200 cm): oben Beine gestreckt, Brustkorb 45° nach rechts, Hände 185 cm; unten
+# Knie 35° (CW_LOW: Höhe bisektiert bei 40° Rumpfneigung), Becken und Brust je 22,5° nach links, gestreckte Arme 30°
+# unter der Brustnormalen (Hände außen neben dem linken Knie).
+CW_LOW = (0.8844, 40.0)
+CW_ROLLE = (-0.80, -0.20, 2.00)
+
+
+def cable_chop():
+    T, Pt = arms_folded(squat_turn(RW_TOP, 0.0, 0.0, -45.0), 1.85)
+    M, Pm = arms_folded(squat_turn(0.90, 15.0, 10.0, 0.0), 1.20)
+    B, Pb = arms_folded(squat_turn(*CW_LOW, 22.5, 22.5), None, -30.0)
+    return {'T': T, 'M': M, 'B': B}, Pt, Pb
+
+
+_CW, _CW_T, _CW_B = cable_chop()
+mv('ex-standing-cable-wood-chop', _CW,
+   ('Stand schulterbreit, Standmitte 80 cm links vom Kabelturm (Rolle oben, 200 cm, 10 kg); Beine gestreckt, '
+    'Brustkorb 45° zum Turm gedreht; Arme gestreckt nach rechts oben, Hände am Einhandgriff 185 cm hoch.',
+    {'M': 'Auf halbem Weg: Hände vor der Brust, Knie beugen sich.',
+     'B': 'Unten: Knie 35°, Rumpf 40° vorgeneigt (Hüfte 68°), Becken und Brustkorb je 22,5° nach links (Brust 90° '
+          'gegenüber oben); Hände 18 cm außen neben dem linken Knie, 71 cm hoch; rechte Ferse dreht ein.'},
+    'Arme gestreckt.',
+    'Füße flach (nur die rechte Ferse dreht unten ein).'),
+   [['T', 'B', s(1.0), ['M']], ['B', 'T', s(2.0), ['M']]] * 2,
+   {'cam': [0.0, -3.6, 1.20], 'target': [-0.25, 0.0, 1.0], 'lens': 36},
+   props=wc_props(_CW_T, CW_ROLLE, last=2),
+   soll={'B': {'knieL': (35, 3), 'huefteL': (68, 4), 'ellbogenR': (2, 4), 'griffL': (None, None, 71)},
+         'T': {'ellbogenR': (2, 4), 'griffR': (None, None, 185)}})

@@ -3971,7 +3971,7 @@
   "motion": "a-standing-cable-lift"
  },
  "ex-standing-cable-wood-chop": {
-  "motion": "m-woodchop"
+  "motion": "a-standing-cable-wood-chop"
  },
  "ex-standing-calf-raise-machine": {
   "motion": "a-standing-calf-raise-machine"

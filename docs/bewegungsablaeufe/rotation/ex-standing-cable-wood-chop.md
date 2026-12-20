@@ -19,16 +19,17 @@ Stand schulterbreit 80 cm links vom Turm; Rumpf 45° zum Turm gedreht; Arme gest
 
 ## Ablauf (eine Wiederholung 3,0 s, nach dem Satz wechseln)
 
-1. **Hacken (0,0–1,0 s):** Brustkorb dreht 90° nach links, Knie beugen sich auf 35°, Gewicht wandert auf den linken Fuß
-   (rechte Ferse dreht leicht ein); die gestreckten Arme ziehen den Griff diagonal bis 20 cm außen neben das linke Knie
-   (55 cm hoch).
+1. **Hacken (0,0–1,0 s):** Brustkorb dreht 90° nach links, Knie beugen sich auf 35°, Rumpf neigt sich 40° vor (Hüfte
+   68°), Gewicht wandert auf den linken Fuß
+   (rechte Ferse dreht leicht ein); die gestreckten Arme ziehen den Griff diagonal bis 18 cm außen neben das linke Knie
+   (71 cm hoch; tiefer reichen gestreckte Arme bei Knie 35° nicht).
 2. **Zurück (1,0–3,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 185 cm, rechts oben | 55 cm, links unten | diagonale Gerade vor dem Körper |
+| Hände | 185 cm, rechts oben | 71 cm, links unten | diagonale Gerade vor dem Körper |
 
 ## Bleibt ruhig
 
