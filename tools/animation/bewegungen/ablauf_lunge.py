@@ -643,3 +643,55 @@ mv('ex-bulgariansplit', {'A': hanging_dumbbells(_BS_TOP), 'B': hanging_dumbbells
    props=G.flachbank(0.0, _BS_EDGE + 0.61, BANK) + [o for sd in 'LR' for o in db_in_hand(sd, 0.33, 0.0975, 0.0525, 0.0165)],
    soll={'A': {'knieR': (5, 1), 'rumpf': (10, 1), 'becken': (None, None, 82)},
          'B': {'knieR': (95, 1), 'knieL': (110, 1.5), 'rumpf': (10, 1), 'becken': (None, None, 49)}})
+
+
+def fw_lunge(front, x=LG_X, hands=True, swing_knee=60.0, **kw):
+    """Ausfallschritt vorwärts mit lunge_low: Stand (über dem hinteren Fuß), Schwungbein in der Luft (Knie swing_knee,
+    Fuß 8 cm über dem Boden), aufgesetzt, unten. Vorderes Sprunggelenk bei y 0."""
+    import messung
+    low, ank = lunge_low(front, x=x, **kw)
+    sf = 1 if front == 'L' else -1
+    rear = 'R' if front == 'L' else 'L'
+    c = [(joint(low, 'thighL')[i] + joint(low, 'thighR')[i]) / 2 for i in range(3)]
+    stand = lg_pose((ank[0], LG_STAND), front, hands=False, x=x, fy=ank[0])
+    sy = c[1] + 0.12 * (ank[0] - c[1])
+    sz = min(_leg_reach(front, ank, sy, x=x), LG_ANK + math.sqrt(0.845 ** 2 - sy ** 2))
+    step = lg_pose((sy, sz), front, ank, hands=False, x=x)
+    step['foot' + rear] = low['foot' + rear]
+    # Luft: Standbein hinten flach, Schwungbein vorn auf halbem Weg, Knie swing_knee
+    hy = ank[0] - 0.08
+    lo_, hi_ = 0.12, 0.45
+    for _ in range(30):
+        m = (lo_ + hi_) / 2
+        air = lg_pose((hy, LG_STAND - 0.01), front, (ank[0], LG_ANK), hands=False, x=x, fy=0.55 * ank[0])
+        air = ankle_to(air, front, [sf * x, hy - 0.02, m], pole=(0.0, -1.0, 0.0))
+        air['foot' + rear] = dir_to('foot' + rear, FOOT_STAND)
+        air['foot' + front] = dir_to('foot' + front, _deg_foot(-5))
+        k = messung.winkel(air, ROOT0)[0]['knie' + front]
+        lo_, hi_ = (lo_, m) if k > swing_knee else (m, hi_)
+    out = [stand, air, step, low]
+    if hands:
+        out = [hands_on_hips(p) for p in out]
+    return out, ank
+
+
+# ---------- #2064 Ausfallschritt (Körpergewicht) ----------
+# Unten: vorderes Schienbein 5° vor, Knie 90°; Kniescheibe hinten 4 cm über dem Boden (Gelenk 10 cm); hinterer
+# Zehenballen 86 cm hinter dem vorderen Sprunggelenk: hinteres Knie 85°, Oberschenkel 19° hinter der Senkrechten,
+# Sprunggelenke 93 cm auseinander.
+_BL_R, _ = fw_lunge('R', shin=5.0, knee=90.0, lean=0.0, gap=0.04, ball=0.86)
+_BL_L, _ = fw_lunge('L', shin=5.0, knee=90.0, lean=0.0, gap=0.04, ball=0.86)
+mv('ex-bw-lunge',
+   {'A': _BL_R[0], 'VR': _BL_R[1], 'TR': _BL_R[2], 'BR': _BL_R[3], 'VL': _BL_L[1], 'TL': _BL_L[2], 'BL': _BL_L[3]},
+   ('Stand, Füße hüftbreit (18 cm), Hände an den Hüften, Rumpf senkrecht.',
+    {'VR': 'Rechtes Bein schwingt vor: Knie 60°, Fuß 10 cm über dem Boden.',
+     'TR': 'Rechter Fuß 93 cm vor dem linken aufgesetzt, linke Ferse hebt sich, Gewicht vorn.',
+     'BR': 'Unten: rechtes Knie 90°, Schienbein 5° vor; linkes Knie 85°, Kniescheibe 4 cm über dem Boden; Becken 53 cm.',
+     'BL': 'Gespiegelt.'},
+    'Rumpf senkrecht, Hände an den Hüften, Kopf.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   [['A', 'TR', s(0.6), ['VR']], ['TR', 'BR', s(1.0)], ['BR', 'TR', s(0.6)], ['TR', 'A', s(0.3), ['VR']],
+    ['A', 'TL', s(0.6), ['VL']], ['TL', 'BL', s(1.0)], ['BL', 'TL', s(0.6)], ['TL', 'A', s(0.3), ['VL']]],
+   {'cam': [-3.6, 0.45, 0.90], 'target': [0.0, 0.45, 0.62], 'lens': 46},
+   soll={'BR': {'knieR': (90, 1), 'knieL': (85, 3), 'rumpf': (0, 2), 'becken': (None, None, 53)},
+         'VR': {'knieR': (60, 1)}, 'BL': {'knieL': (90, 1)}})

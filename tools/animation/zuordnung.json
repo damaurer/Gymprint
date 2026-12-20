@@ -587,7 +587,7 @@
   "motion": "a-bw-calfraise"
  },
  "ex-bw-lunge": {
-  "motion": "m-lunge-bw"
+  "motion": "a-bw-lunge"
  },
  "ex-bw-squat": {
   "motion": "m-squat-bw"

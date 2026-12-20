@@ -18,13 +18,13 @@ Stand, Füße hüftbreit (Fußmitten 18 cm), parallel; Hände an den Hüften (Da
 
 ## Ablauf (eine Wiederholung beidseitig 5,0 s)
 
-1. **Schritt rechts (0,0–0,6 s):** rechtes Bein hebt (Knie 60° gebeugt, Fuß 8 cm über dem Boden) und setzt mit der
-   Ferse zuerst 90 cm vor dem linken Fuß auf (Abstand der Sprunggelenke längs 90 cm, seitlich bleiben 18 cm); der Fuß
+1. **Schritt rechts (0,0–0,6 s):** rechtes Bein hebt (Knie 60° gebeugt, Fuß 10 cm über dem Boden, unter der Hüfte) und setzt mit der
+   Ferse zuerst 93 cm vor dem linken Fuß auf (Abstand der Sprunggelenke längs 93 cm, seitlich bleiben 18 cm); der Fuß
    rollt flach ab. Die linke Ferse hebt sich, das Gewicht steht 60 % vorn.
-2. **Absenken (0,6–1,6 s):** beide Knie beugen sich; das Becken sinkt senkrecht von 90 auf 50 cm. Unten: vorderes Knie
+2. **Absenken (0,6–1,6 s):** beide Knie beugen sich; das Becken sinkt senkrecht von 79 cm (Landung) auf 53 cm. Unten: vorderes Knie
    90°, Schienbein senkrecht bis 5° vorgeneigt (Knie über dem Sprunggelenk, höchstens 3 cm davor), vorderer Oberschenkel
-   waagerecht; hinteres Knie 95°, Oberschenkel 25° hinter der Senkrechten, Kniescheibe 4 cm über dem Boden, hinterer Fuß
-   auf dem Ballen (Ferse 12 cm hoch). Rumpf senkrecht (bis 5° vor).
+   5° über der Waagerechten (Knie 90° bei 5° Schienbeinneigung); hinteres Knie 88°, Oberschenkel 19° hinter der Senkrechten, Kniescheibe 4 cm über dem Boden, hinterer Fuß
+   auf dem Ballen (Ferse 20 cm hoch; mit Knie 95° und 25° erreichte der Fuß den Boden nicht). Rumpf senkrecht (bis 5° vor).
 3. **Hochdrücken (1,6–2,2 s):** über die vordere Ferse; Becken steigt, beide Knie strecken.
 4. **Zurücktreten (2,2–2,5 s):** rechter Fuß zurück neben den linken.
 5. **Links (2,5–5,0 s):** gespiegelt.
@@ -33,9 +33,9 @@ Stand, Füße hüftbreit (Fußmitten 18 cm), parallel; Hände an den Hüften (Da
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Becken | 90 cm, über den Füßen | 50 cm, 40 cm vor dem Startpunkt (zwischen den Füßen) | erst vor, dann senkrecht |
+| Becken | 90 cm, über den Füßen | 53 cm, 52 cm vor dem Startpunkt (zwischen den Füßen) | erst vor, dann senkrecht |
 | Hinteres Knie | 45 cm | 4 cm über dem Boden | Bogen nach unten |
-| Vorderes Knie | — | über dem Sprunggelenk, 47 cm hoch | bleibt in Linie mit dem Fuß |
+| Vorderes Knie | — | 3,5 cm vor dem Sprunggelenk, 49 cm hoch | bleibt in Linie mit dem Fuß |
 
 ## Bleibt ruhig
 
