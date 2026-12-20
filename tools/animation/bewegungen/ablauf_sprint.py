@@ -6,7 +6,7 @@ import math
 import geraete as G
 from ablauf_lunge import LG_ANK, LG_X, _bisect, _deg_foot, feet_pose, swing_arms
 
-from ablauf_lib import ROOT0, dir_to, s
+from ablauf_lib import ROOT0, ankle_to, body, dir_to, s
 
 M = {}
 SPEC = {}
@@ -104,3 +104,104 @@ mv('ex-bench-sprint', _BS,
    soll={'AR': {'knieR': (95, 1), 'huefteR': (85, 2), 'rumpf': (10, 1), 'becken': (None, None, 103)},
          'TR': {'knieR': (10, 2), 'huefteR': (10, 2), 'rumpf': (10, 1), 'becken': (None, None, 138)},
          'AL': {'knieL': (95, 1), 'huefteL': (85, 2), 'rumpf': (10, 1)}})
+
+
+# ---------- Laufarme ----------
+def arm(p, side, flex, elbow, out=0.06):
+    """Arm in der Laufebene: Oberarm flex Grad vor der Senkrechten (negativ = zurück), Ellbogen elbow gebeugt."""
+    sx = 1 if side == 'L' else -1
+    a, b = math.radians(flex), math.radians(flex + elbow)
+    p = dict(p)
+    p['upperarm' + side] = dir_to('upperarm' + side, [sx * out, -math.sin(a), -math.cos(a)])
+    p['forearm' + side] = dir_to('forearm' + side, [0.0, -math.sin(b), -math.cos(b)])
+    p['hand' + side] = dir_to('hand' + side, [0.0, -math.sin(b), -math.cos(b)])
+    return p
+
+
+def arm_to_z(p, side, elbow, z, lo, hi):
+    """Arm mit Ellbogen elbow so weit vor bzw. zurück, dass der Griff auf Höhe z (m) liegt (flex zwischen lo und hi)."""
+    import messung
+    g = lambda f: messung.winkel(arm(p, side, f, elbow), ROOT0)[1]['griff' + side][2] / 100.0 - z
+    return arm(p, side, _bisect(g, lo, hi) if g(lo) < g(hi) else _bisect(lambda f: -g(f), lo, hi), elbow)
+
+
+def arm_to_y(p, side, elbow, dy, lo, hi):
+    """Arm mit Ellbogen elbow so, dass der Griff dy (m, vorn +) vor den Hüftgelenken liegt."""
+    import messung
+
+    def g(f):
+        w, pt = messung.winkel(arm(p, side, f, elbow), ROOT0)
+        return (pt['griff' + side][1] - pt['becken'][1]) / 100.0 - dy
+    return arm(p, side, _bisect(g, lo, hi) if g(lo) < g(hi) else _bisect(lambda f: -g(f), lo, hi), elbow)
+
+
+# ---------- #2092 Armschwung-Drill im Knien ----------
+# Halbknien: rechtes Knie am Boden (Kniegelenk 6 cm) senkrecht unter dem Hüftgelenk, Zehen aufgestellt (Fuß 75° steil),
+# Hüftgelenke 50,9 cm; linker Fuß flach, Schienbein senkrecht, Oberschenkel 2° nach vorn unten (Knie 88°).
+def half_kneel(front='L'):
+    sx = 1 if front == 'L' else -1
+    back = 'R' if front == 'L' else 'L'
+    hz = 0.06 + THIGH
+    p = body((0.0, 0.0, hz), 0.0, head=0.0)
+    p['thigh' + back] = dir_to('thigh' + back, [0.0, 0.0, -1.0])
+    p['shin' + back] = dir_to('shin' + back, [0.0, math.sqrt(SHIN ** 2 - 0.153 ** 2), 0.153])
+    a = math.radians(75.0)
+    p['foot' + back] = dir_to('foot' + back, [0.0, math.cos(a), -math.sin(a)])
+    dy = math.sqrt(THIGH ** 2 - (hz - LG_ANK - SHIN) ** 2)
+    p = ankle_to(p, front, [sx * LG_X, -dy + 0.03, LG_ANK], pole=(0.0, -1.0, 0.0))
+    p['foot' + front] = dir_to('foot' + front, _deg_foot(8.5))
+    return p
+
+
+def kneel_arms(kind, front):
+    """Arme gegengleich, Arm front vorn: Pendel (Ellbogen 15°, vorn Schulter 70°, hinten 40°), Joggen (Ellbogen 90°,
+    vorn Hand auf Brusthöhe 86 cm, hinten neben der Hüfte), Sprint (Ellbogen 85°, vorn Kinnhöhe 113 cm, hinten 10 cm
+    hinter der Hüfte auf 70 cm)."""
+    other = 'R' if front == 'L' else 'L'
+    p = half_kneel()
+    if kind == 'P':
+        return arm(arm(p, front, 70.0, 15.0), other, -40.0, 15.0)
+    if kind == 'J':
+        p = arm_to_z(p, front, 90.0, 0.86, 0.0, 60.0)
+        return arm(p, other, -50.0, 90.0)
+    p = arm_to_z(p, front, 85.0, 1.13, 10.0, 80.0)
+    return arm_to_y(p, other, 85.0, -0.10, -80.0, -30.0)
+
+
+_KA = {'H': half_kneel()}
+for _k in 'PJS':
+    for _f in 'LR':
+        _KA[_k + _f] = kneel_arms(_k, _f)
+
+
+def _ka_seq():
+    seq = [['H', 'PL', s(0.25)], ['PL', 'PR', s(0.5)], ['PR', 'PL', s(0.5)], ['PL', 'PR', s(0.5)], ['PR', 'JL', s(0.25)]]
+    for a, b in (('JL', 'JR'), ('JR', 'JL'), ('JL', 'JR'), ('JR', 'JL')):
+        seq.append([a, b, 8])                                  # 1,5 Zyklen je Sekunde
+    seq.append(['JL', 'SR', 4])
+    cur = 'SR'
+    for _ in range(11):                                        # 2,4 Zyklen je Sekunde (5 Bilder je Halbzyklus)
+        nxt = 'SL' if cur == 'SR' else 'SR'
+        seq.append([cur, nxt, 5])
+        cur = nxt
+    seq.append([cur, 'H', 5])
+    return seq
+
+
+mv('ex-kneeling-arm-drill', _KA,
+   ('Halbknien: linker Fuß flach vorn, Knie 90° über dem Sprunggelenk; rechtes Knie am Boden senkrecht unter dem '
+    'Hüftgelenk, Zehen aufgestellt; Rumpf aufrecht, Hüftgelenke 51 cm, Schultergelenke 102 cm; Arme hängen.',
+    {'PL': 'Pendel: Ellbogen 15°, linke Schulter 70° vor (Hand 89 cm), rechte 40° zurück.',
+     'JL': 'Joggen: Ellbogen 90°, linke Hand vorn auf Brusthöhe (86 cm), rechte neben der Hüfte.',
+     'SL': 'Sprint: Ellbogen 85°, linke Hand vorn auf Kinnhöhe (113 cm), rechte 10 cm hinter der Hüfte (58 cm hoch).',
+     'PR': 'Gegengleich.'},
+    'Rumpf aufrecht ohne Drehung, Becken, Beine.',
+    'Linker Fuß flach, rechtes Knie und rechte Zehen am Boden.'),
+   _ka_seq(),
+   {'cam': [-3.4, -0.25, 0.90], 'target': [0.0, -0.15, 0.70], 'lens': 40},
+   soll={'H': {'knieL': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 51), 'schulterL': (None, None, 102),
+               },
+         'PL': {'ellbogenL': (15, 1), 'ellbogenR': (15, 1)},
+         'JL': {'ellbogenL': (90, 1), 'griffL': (None, None, 86)},
+         'SL': {'ellbogenL': (85, 1), 'ellbogenR': (85, 1), 'griffL': (None, None, 113)},
+         'SR': {'ellbogenR': (85, 1), 'griffR': (None, None, 113)}})

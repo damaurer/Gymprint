@@ -2158,7 +2158,7 @@
   "motion": "m-tuck-jump"
  },
  "ex-kneeling-arm-drill": {
-  "motion": "m-kneeling-arm-drill"
+  "motion": "a-kneeling-arm-drill"
  },
  "ex-kneeling-cable-crunch-with-alternating-oblique-twists": {
   "motion": "m-kneel-cable-crunch-twist"

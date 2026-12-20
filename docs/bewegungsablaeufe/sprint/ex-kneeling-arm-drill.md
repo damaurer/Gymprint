@@ -16,7 +16,7 @@ Ohne Gerät (Matte unter dem Knie).
 
 - Linker Fuß flach vorn, Knie 90° über dem Sprunggelenk; rechtes Knie am Boden senkrecht unter dem Hüftgelenk (rechter Oberschenkel senkrecht), Zehen aufgestellt;
   Druck über die linke Ferse.
-- Rumpf aufrecht, Hüftgelenke 50 cm, Schultergelenke 101 cm hoch; Arme hängen.
+- Rumpf aufrecht, Hüftgelenke 51 cm, Schultergelenke 102 cm hoch; Arme hängen.
 
 ## Ablauf (Clip 6 s)
 
@@ -30,7 +30,7 @@ Ohne Gerät (Matte unter dem Knie).
 
 | Punkt | Hinten | Vorn | Bahn |
 |---|---|---|---|
-| Hand (Sprint) | 10 cm hinter der Hüfte, 70 cm hoch | Kinnhöhe (113 cm im Knien: Hüftgelenk 50, Schultern 101, Kinn 113), 15 cm vor | Bogen in Laufrichtung |
+| Hand (Sprint) | 10 cm hinter der Hüfte, 58 cm hoch | Kinnhöhe (113 cm im Knien: Hüftgelenk 51, Schultern 102, Kinn 113), 44 cm vor den Hüftgelenken | Bogen in Laufrichtung |
 
 ## Bleibt ruhig
 
