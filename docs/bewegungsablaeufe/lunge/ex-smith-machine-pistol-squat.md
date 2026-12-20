@@ -14,21 +14,23 @@ Gerät: [Multipresse (Smith-Maschine)](../geraete/multipresse.md), ohne Zusatzla
 
 ## Ausgangsposition
 
-Stange auf dem oberen Trapez (145 cm), Obergriff; rechter Fuß 30 cm vor dem Stangenlot; linkes Bein gestreckt vor,
-Ferse 10 cm über dem Boden.
+Stange auf dem oberen Trapez (147 cm), Obergriff 55 cm breit; rechtes Sprunggelenk 30 cm vor dem Stangenlot, der
+Körper lehnt dadurch als Linie 10° zurück; linkes Bein gestreckt 25° vor, Sprunggelenk 15 cm (Ferse etwa 10 cm) über
+dem Boden.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Stange senkrecht 145 → 85 cm; rechtes Knie 120°, Hüfte 105°; da die Stange senkrecht läuft
-   und der Fuß vor ihr steht, bleibt der Rumpf mit 15° Neigung aufrechter als frei; Becken 90 → 38 cm; linkes Bein hebt
-   sich bis waagerecht (Ferse 38 cm).
+1. **Absenken (0,0–2,0 s):** Stange senkrecht 147 → 80,5 cm; rechtes Knie 120°, Schienbein 3° vor; da die Stange
+   senkrecht läuft und der Fuß vor ihr steht, bleibt der Rumpf mit 15° Neigung aufrechter als frei; die Hüfte ist damit
+   132° gebeugt (105° ginge mit Knie 120° und 15° Rumpf nur, wenn die Stange nach hinten wanderte); Becken
+   (Hüftgelenke) 92 → 28,5 cm; linkes Bein hebt sich bis waagerecht (Sprunggelenk 29 cm).
 2. **Hoch (2,0–4,0 s).**
 
 ## Wege
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 85 cm | senkrecht |
+| Stange | 147 cm | 80,5 cm | senkrecht |
 
 ## Bleibt ruhig
 

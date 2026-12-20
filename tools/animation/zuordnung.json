@@ -3803,7 +3803,7 @@
   "motion": "m-smith-press-seat"
  },
  "ex-smith-machine-pistol-squat": {
-  "motion": "m-pistol-smith"
+  "motion": "a-smith-machine-pistol-squat"
  },
  "ex-smith-machine-reverse-calf-raises": {
   "motion": "a-smith-machine-reverse-calf-raises"

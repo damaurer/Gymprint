@@ -1525,3 +1525,36 @@ mv('ex-sliding-lateral-lunge', {'A': _SLD_A, 'B': _SLD_B},
    soll={'B': {'knieL': (95, 1), 'knieR': (0, 1), 'rumpf': (30, 1), 'becken': (None, -15, 63.6), 'huefteL': (90, 2),
                'fussabstand': (88, 1.5)},
          'A': {'knieL': (2, 2), 'knieR': (9, 3), 'rumpf': (0, 2)}})
+
+
+# ---------- #2082 Pistol Squat an der Multipresse ----------
+# Rechtes Sprunggelenk 30 cm vor dem Stangenlot; die Neigung des Schienbeins ist so gelöst, dass die Stange (oberes
+# Trapez, Pose-Punkt BAR) senkrecht über demselben Lot bleibt: oben lehnt der Körper als Linie 10° zurück, unten
+# Knie 120°, Rumpf 15° vor, Schienbein 3° vor; Hüfte damit 132°, Becken 28,5 cm, Stange 147 → 80,5 cm.
+SM_BAR = 0.30
+
+
+def smith_pistol(knee, lean, free, hx=0.275, straight=False):
+    """straight: Körper als gerade Linie (Rumpf so geneigt wie das Schienbein)."""
+    def pose(sh):
+        return with_back_bar(pistol(knee, sh, sh if straight else lean, free), 'BAR', hx)
+    sh = _bisect(lambda a: pose(a)['BARy'] - SM_BAR, -30.0, 60.0)
+    return pose(sh), sh
+
+
+_SM_A, _SM_SA = smith_pistol(2.0, 0.0, 25.0, straight=True)
+_SM_B, _SM_SB = smith_pistol(120.0, 15.0, 90.0)
+mv('ex-smith-machine-pistol-squat', {'A': _SM_A, 'B': _SM_B},
+   ('Stange der Multipresse (ohne Zusatzlast) auf dem oberen Trapez (147 cm), Obergriff 55 cm breit; rechtes '
+    'Sprunggelenk 30 cm vor dem Stangenlot, Körper als Linie 10° zurückgelehnt; linkes Bein gestreckt 25° vor '
+    '(Sprunggelenk 15 cm).',
+    {'B': 'Unten: Stange senkrecht auf 80,5 cm; rechtes Knie 120°, Schienbein 3° vor, Hüfte 132°, Rumpf 15° vor; '
+          'Becken 28,5 cm; linkes Bein waagerecht (Sprunggelenk 29 cm).'},
+    'Rechter Fuß, Rücken neutral, Stange senkrecht über demselben Lot.',
+    'Rechter Fuß flach am Boden, linker Fuß in der Luft.'),
+   [['A', 'B', s(2.0)], ['B', 'A', s(2.0)], ['A', 'A', s(0.5)]],
+   {'cam': [-4.4, -0.60, 0.90], 'target': [0.0, 0.15, 0.95], 'lens': 40},
+   props=G.multipresse(SM_BAR, 'BAR', scheiben=0),
+   soll={'A': {'knieR': (3, 2), 'griffR': (None, None, 147.4), 'becken': (None, None, 92.3)},
+         'B': {'knieR': (120, 1), 'rumpf': (15, 1), 'huefteR': (132, 2), 'becken': (None, None, 28.5),
+               'griffR': (None, None, 80.5)}})
