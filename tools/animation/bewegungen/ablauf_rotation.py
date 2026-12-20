@@ -1296,3 +1296,44 @@ mv('ex-medicine-ball-full-twist', _MB,
    props=[{'t': 'ball', 'r': MB_R, 'pt': 'BALL', 'color': '#3A2F2B'}] + partner_props(),
    soll={'A': {'knieR': (15, 3), 'ellbogenR': (90, 6), 'ellbogenL': (90, 6)},
          'G': {'ellbogenL': (10, 8)}, 'M': {'knieR': (15, 3)}})
+
+
+# ---------- #2122 Medizinball-Twist ----------
+# Sitz wie die Rumpfrotation (#2108), aber Fersen am Boden und Rumpf 45° zurück; der Ball (Ø 30 cm) wird an den Seiten
+# gehalten (Hände quer zur Brust), vorn 30 cm vor dem Brustbein, an den Umkehrpunkten neben der Hüfte knapp über dem Boden.
+MT_LEAN = -45.0
+
+
+def ball_sides(p, B, r=0.15):
+    """Hände an den Seiten eines Balls mit Mitte B, quer zur Brust; Ball-Punkt BALL."""
+    from lib import chest_frame
+    x = chest_frame(p, ROOT0)[3]
+    lat = _unit([x[0], x[1], 0.0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [B[i] + sx * (r + 0.02) * lat[i] for i in range(3)]
+        p = hand_to(p, sd, t, [sx * lat[0], sx * lat[1], -1.0], hand=[-sx * lat[0] * 0.5, -sx * lat[1] * 0.5 - 0.5, 0.4])
+    return dict(p, BALLx=B[0], BALLy=B[1], BALLz=B[2])
+
+
+def mt_pose(turn=0.0, B=None):
+    from lib import at, chest_frame
+    p = v_sit(MT_LEAN, turn, ank=LG_ANK)
+    if B is None:
+        B = at(chest_frame(p, ROOT0), 0.38, -0.19, 0.0)
+    return ball_sides(p, B)
+
+
+_MT = {'M': mt_pose(), 'R': mt_pose(-50.0, [-0.30, 0.0, 0.20]), 'L': mt_pose(50.0, [0.30, 0.0, 0.20])}
+mv('ex-medicine-ball-twist', _MT,
+   ('Sitz auf dem Gesäß auf der Matte, Rumpf 45° zurück, Knie 90°, Fersen am Boden; Medizinball 6 kg (Ø 30 cm) an den '
+    'Seiten gehalten, 30 cm vor dem Brustbein (Mitte 63 cm hoch), Ellbogen 90°.',
+    {'R': 'Schultern drehen 50° nach rechts; der Ball liegt neben der rechten Hüfte, 30 cm rechts der Mitte, 5 cm über dem '
+          'Boden.', 'L': 'Gespiegelt nach links.'},
+    'Becken, Füße, Rumpfneigung.',
+    'Gesäß und Fersen am Boden.'),
+   [['M', 'R', s(0.7)], ['R', 'M', s(0.7)], ['M', 'L', s(0.7)], ['L', 'M', s(0.7)]] * 2,
+   {'cam': [0.0, -2.4, 0.70], 'target': [0.0, -0.05, 0.35], 'lens': 34},
+   props=[{'t': 'ball', 'r': 0.15, 'pt': 'BALL', 'color': '#3A2F2B'},
+          __import__('geraete').matte((0.0, 0.0), laengs='y')],
+   soll={'M': {'knieR': (90, 3), 'ellbogenR': (91, 6), 'ellbogenL': (91, 6)},
+         'R': {'ellbogenL': (2, 4)}, 'L': {'ellbogenR': (2, 4)}})

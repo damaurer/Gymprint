@@ -14,7 +14,7 @@ Gerät: [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md), Medizinba
 ## Ausgangsposition
 
 Sitz wie beim Russian Twist (Fersen am Boden, Knie 90°, Rumpf 45° zurück); Ball mit beiden Händen seitlich gehalten,
-30 cm vor dem Brustbein, Ellbogen 90°.
+30 cm vor dem Brustbein (Mitte 63 cm hoch), Ellbogen 90°.
 
 ## Ablauf (eine Wiederholung beidseitig 2,8 s)
 
@@ -27,7 +27,7 @@ Sitz wie beim Russian Twist (Fersen am Boden, Knie 90°, Rumpf 45° zurück); Ba
 
 | Punkt | Mitte | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ball | 30 cm vor der Brust, 55 cm hoch | 5 cm über dem Boden neben der Hüfte | Bogen |
+| Ball | 30 cm vor der Brust, 63 cm hoch | 5 cm über dem Boden neben der Hüfte | Bogen |
 
 ## Bleibt ruhig
 

@@ -2566,7 +2566,7 @@
   "motion": "m-ball-scoop-throw"
  },
  "ex-medicine-ball-twist": {
-  "motion": "m-russian-twist-ball"
+  "motion": "a-medicine-ball-twist"
  },
  "ex-middle-back-shrug": {
   "motion": "m-retract-incline"
