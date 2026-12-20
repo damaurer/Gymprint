@@ -1793,3 +1793,70 @@ mv('ex-russiantwist', _RU,
    props=[__import__('geraete').matte((0.0, 0.0), laengs='y')],
    soll={'M': {'knieR': (90, 3), 'ellbogenR': (10, 4), 'becken': (None, None, 10)},
          'R': {'ellbogenR': (10, 4)}})
+
+
+# ---------- #2132 Scorpion Kick ----------
+# Hoher Stütz wie #2047 (ablauf_anti_rotation.ps_top). Knie zur Brust: rechte Hüfte und rechtes Knie je SK_FLEX gebeugt
+# in der Mittelebene. Durchschwingen: Becken und Beine drehen um die Rumpfachse durch die Lende 60° nach links, der linke
+# Fuß bleibt stehen, das rechte Bein streckt sich unter dem linken hindurch zum Ziel SK_FOOT neben dem linken Fuß.
+SK_FLEX = 110.0
+SK_KNEE = 140.0                                # Unterschenkel unter dem Oberschenkel, Sprunggelenk 16 cm hoch
+SK_TURN = 60.0                                 # rechte Beckenseite sinkt, das Becken öffnet sich nach links
+
+
+def _rot_about(v, k, deg):
+    a = math.radians(deg)
+    k = _unit(k)
+    c, s_ = math.cos(a), math.sin(a)
+    d = sum(v[i] * k[i] for i in range(3))
+    cr = _cross(k, v)
+    return [v[i] * c + cr[i] * s_ + k[i] * d * (1 - c) for i in range(3)]
+
+
+def scorpion(stage):
+    import ablauf_anti_rotation as AR
+    from ablauf_lib import turn_about
+    P = AR.ps_top()
+    H = _hip_mid(P)
+    S = _sh_mid(P)
+    t = _unit([S[i] - H[i] for i in range(3)])              # Rumpfachse (zum Kopf)
+    lat = [1.0, 0.0, 0.0]
+    if stage == 'K':
+        a = math.radians(SK_FLEX)
+        down = _unit(_cross(t, lat))
+        if down[2] > 0:
+            down = [-v for v in down]
+        th = [-math.cos(a) * t[i] + math.sin(a) * down[i] for i in range(3)]
+        P['thighR'] = dir_to('thighR', th)
+        P['shinR'] = dir_to('shinR', _rot_about(th, lat, SK_KNEE))
+        P['footR'] = dir_to('footR', _rot_about(th, lat, SK_KNEE + 15.0))
+        return P
+    LA = joint(P, 'footL')
+    o = joint(P, 'spine')
+    q = turn_about(P, ['root', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'], t, SK_TURN)
+    q = ankle_to(q, 'L', LA, pole=_rot_about([0.0, 0.0, -1.0], t, SK_TURN))
+    q['footL'] = dir_to('footL', [0.4, 0.3, -1.0])
+    return ankle_to(q, 'R', [LA[0] + 0.40, LA[1] - 0.05, 0.20], pole=(1.0, 0.0, 1.0))
+
+
+def scorpion_kick():
+    import ablauf_anti_rotation as AR
+    P = {'P': AR.ps_top(), 'K': scorpion('K'), 'S': scorpion('S')}
+    P['KL'], P['SL'] = mirror(P['K']), mirror(P['S'])
+    return P
+
+
+_SK = scorpion_kick()
+mv('ex-scorpion-kick', _SK,
+   ('Hoher Stütz auf den Zehen, Hände flach unter den Schultern, Füße hüftbreit, Körper gerade.',
+    {'K': 'Rechtes Knie bis unter die Brust (Hüfte 110°, Knie 140°, Knie 9 cm über dem Boden).',
+     'S': 'Durchschwingen: das Becken dreht 60° (rechte Seite sinkt, Bauch öffnet nach links), das rechte Bein streckt '
+          'sich unter dem linken hindurch nach links außen: Sprunggelenk 22 cm hoch, 40 cm links neben dem linken Fuß.',
+     'KL': 'Linkes Knie zur Brust.', 'SL': 'Gespiegelt: linkes Bein unter dem rechten nach rechts.'},
+    'Hände, Schultern über den Händen.',
+    'Hände bleiben flach am Boden.'),
+   [['P', 'K', s(0.5)], ['K', 'S', s(0.5)], ['S', 'P', s(0.6)], ['P', 'KL', s(0.5)], ['KL', 'SL', s(0.5)],
+    ['SL', 'P', s(0.6)]],
+   {'cam': [-1.9, -2.4, 1.10], 'target': [0.0, -0.45, 0.35], 'lens': 32}, ground='floor',
+   props=[__import__('geraete').matte((0.05, -0.60), laengs='y')],
+   soll={'P': {'ellbogenR': (2, 3)}, 'K': {'huefteR': (110, 4)}, 'S': {'knieR': (2, 4), 'ellbogenR': (2, 4)}})

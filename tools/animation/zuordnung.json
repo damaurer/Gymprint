@@ -3328,7 +3328,7 @@
   "motion": "m-split-jump"
  },
  "ex-scorpion-kick": {
-  "motion": "m-scorpion-kick"
+  "motion": "a-scorpion-kick"
  },
  "ex-seated-band-hamstring-curl": {
   "motion": "a-seated-band-hamstring-curl"
