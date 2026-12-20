@@ -212,3 +212,55 @@ mv('ex-birddog', {'A': bird_dog(), 'R': bird_dog('R', 'L'), 'L': bird_dog('L', '
                'knoechelL': (None, None, 37.5), 'becken_quer': (0, 2), 'knieR': (90, 4)},
          'L': {'griffL': (None, None, 58), 'ellbogenL': (0, 3), 'knieR': (0, 2), 'huefteR': (0, 4),
                'knoechelR': (None, None, 37.5), 'becken_quer': (0, 2)}})
+
+
+# ---------- #2044 Kopenhagener Plank ----------
+# Haltung wie die Kopenhagener Adduktion #1876 (ablauf_hip_adduction: linker Unterarmstütz, Schultergelenk 33,5 cm über
+# dem Ellbogen, rechter Innenknöchel auf dem Polster, oben Schulter–Becken–rechter Knöchel in einer Linie), hier mit
+# der Flachbank in Standardhöhe (Polster 44 cm, Sprunggelenk 48,5 cm). Das untere Bein schwebt gestreckt mit dem
+# Innenknöchel an der Unterseite des Mittelrohrs (lichte Höhe 30 cm): höher stieße es an die Bank.
+CH_BANK = 0.44
+
+
+def copenhagen_plank(bank=CH_BANK):
+    """Posen A (Hüftseite liegt), V1, V2, B (gehalten) und die Lage des rechten Sprunggelenks auf der Bank. Rechnet mit
+    den Helfern aus #1876 und deren Werten für die Banklage (danach zurückgesetzt)."""
+    import ablauf_hip_adduction as HA
+    saved = (HA.CP_ANK, HA.CP_A, HA.CP_E, HA.CP_BANK)
+    try:
+        HA.CP_ANK, HA.CP_BANK = bank + 0.045, bank
+        _, b0, HA.CP_A = HA._cp_top()
+        HA.CP_E = [0.0, joint(b0, 'upperarmL')[1], HA.CP_ELB]
+        u_a = HA._cp_u(0.11)
+        hl_b, hl_a = joint(b0, 'thighL'), joint(HA._cp_place(0.11, u_a), 'thighL')
+        leg = HA.CP_LEG
+        ank_a = [hl_a[0] - math.sqrt(leg ** 2 - (0.11 - 0.047) ** 2), hl_a[1], 0.047]
+        z_b = G.BANK_LICHT - 0.045
+        ank_b = [hl_b[0] - math.sqrt(leg ** 2 - (hl_b[2] - z_b) ** 2), hl_b[1], z_b]
+
+        def at(t):
+            hz = 0.11 + (hl_b[2] - 0.11) * t
+            u = u_a if t == 0 else 0.0 if t == 1 else HA._cp_u(hz)
+            return HA.cph(hz, u, [ank_a[i] + (ank_b[i] - ank_a[i]) * t for i in range(3)])
+        return {'A': at(0.0), 'V1': at(0.35), 'V2': at(0.7), 'B': at(1.0)}, list(HA.CP_A)
+    finally:
+        HA.CP_ANK, HA.CP_A, HA.CP_E, HA.CP_BANK = saved
+
+
+_CH, _CH_A = copenhagen_plank()
+mv('ex-copenhagen-plank', _CH,
+   ('Linke Seitlage auf der Matte im Unterarmstütz (Ellbogen unter der Schulter, Unterarm nach vorn), rechter Fuß mit '
+    'der Innenseite auf einer quer stehenden Flachbank (Polster 44 cm hoch), linkes Bein gestreckt am Boden unter der '
+    'Bank, rechte Hand an der Hüfte.',
+    {'A': 'Linke Hüftseite liegt auf, rechtes Bein gestreckt schräg hinauf zur Bank.',
+     'B': 'Becken 28 cm gehoben: Schulter, Becken und rechtes Bein in einer Linie (Schultergelenk 33,5 cm, linkes '
+          'Hüftgelenk 39 cm); linkes Bein gestreckt schwebend, Innenknöchel an der Unterseite der Bank (Sprunggelenk '
+          '25,5 cm); halten.'},
+    'Linker Unterarm, rechter Fuß auf der Bank, Körperlinie.',
+    'Linker Unterarm am Boden, rechter Fuß auf der Bank.'),
+   [['A', 'B', 29, ['V1', 'V2']], ['B', 'B', 115]],
+   {'cam': [-0.45, -2.9, 0.40], 'target': [-0.45, 0.0, 0.30], 'lens': 30}, ground='floor',
+   props=[G.matte((-0.10, -0.05))] + G.flachbank(_CH_A[0] + 0.02, _CH_A[1] - 0.06, CH_BANK),
+   soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'hueftL': (None, None, 11)},
+         'B': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (0, 5), 'hueftL': (None, None, 39),
+               'knoechelR': (None, None, 48.5), 'knoechelL': (None, None, 25.5), 'schulterL': (0.0, None, 33.5)}})
