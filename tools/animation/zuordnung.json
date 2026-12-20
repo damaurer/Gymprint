@@ -1893,7 +1893,7 @@
   "motion": "m-cable-press-incline"
  },
  "ex-incline-cable-flye": {
-  "motion": "m-fly-cable-incline"
+  "motion": "a-incline-cable-flye"
  },
  "ex-incline-chest-press-machine": {
   "motion": "m-machine-press-incline"
@@ -1914,10 +1914,10 @@
   "motion": "m-curl-incline"
  },
  "ex-incline-dumbbell-flyes": {
-  "motion": "m-fly-incline"
+  "motion": "a-incline-dumbbell-flyes"
  },
  "ex-incline-dumbbell-flyes-with-a-twist": {
-  "motion": "m-fly-incline"
+  "motion": "a-incline-dumbbell-flyes-with-a-twist"
  },
  "ex-incline-dumbbell-y-raise": {
   "motion": "m-y-raise-incline"

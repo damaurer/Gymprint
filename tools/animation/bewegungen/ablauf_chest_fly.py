@@ -547,7 +547,7 @@ def lying(incline, pivot, feet='floor', feet_y=0.45, feet_x=0.20):
     zum Kopf hin ansteigt (negativ: Kopf tiefer); Kopf zeigt nach hinten (+y). feet 'floor': Füße flach am Boden
     feet_y vor der Hüfte; 'hook': Oberschenkel waagerecht nach vorn, Knie 90°, Unterschenkel senkrecht."""
     a = math.radians(incline)
-    hip = (0.0, pivot[0] + PAD_OFF * math.sin(a), pivot[1] + PAD_OFF * math.cos(a))
+    hip = (0.0, pivot[0] - PAD_OFF * math.sin(a), pivot[1] + PAD_OFF * math.cos(a))      # senkrecht über dem Polster
     lean = lean_for(-90 + incline)
     p = body(hip, lean, head=lean)
     for side, sx in (('L', 1), ('R', -1)):
@@ -562,27 +562,26 @@ def lying(incline, pivot, feet='floor', feet_y=0.45, feet_x=0.20):
     return p
 
 
-def lying_arms(p, alpha, elbow, side=None, base=None):
-    """Oberarm aus der Senkrechten (alpha = 0) um alpha Grad nach außen (Ebene quer zum Körper); Unterarm in
-    Schließrichtung gebeugt."""
+def lying_arms(p, alpha, elbow, side=None, up=(0.0, 0.0, 1.0)):
+    """Oberarm aus der Richtung up (Standard senkrecht; sonst z. B. senkrecht zur Lehne) um alpha Grad nach außen
+    (Ebene quer zum Körper); Unterarm in Schließrichtung gebeugt."""
     for sd, sx in (('L', 1), ('R', -1)):
         if side and sd != side:
             continue
         a = math.radians(alpha)
         lat = [sx * 1.0, 0.0, 0.0]
-        up = [0.0, 0.0, 1.0]
         u = [math.cos(a) * up[i] + math.sin(a) * lat[i] for i in range(3)]
         b = [math.sin(a) * up[i] - math.cos(a) * lat[i] for i in range(3)]
         p = fly_upper(p, sd, u, elbow, b)
     return p
 
 
-def solve_alpha(p, elbow, gap=None, z=None):
+def solve_alpha(p, elbow, gap=None, z=None, up=(0.0, 0.0, 1.0)):
     """alpha so, dass die Griffe gap auseinander stehen bzw. die Griffmitte auf Höhe z (m) liegt."""
     lo, hi = -40.0, 130.0
     for _ in range(50):
         m = (lo + hi) / 2
-        q = lying_arms(p, m, elbow)
+        q = lying_arms(p, m, elbow, up=up)
         g = griff_punkt(q, 'R')
         val = (-2 * g[0] / 100 < gap) if gap is not None else (g[2] / 100 > z)
         if val:
@@ -697,3 +696,61 @@ mv('ex-fly', {'A': fl_a, 'B': fl_b},
    props=G.flachbank(0.0, 0.30) + [{'t': 'dumbbells', 'axis': 'y'}],
    soll={'A': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (-90, 2), 'knieR': (85, 3)},
          'B': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (-90, 2)}})
+
+
+def pad_normal(incline):
+    a = math.radians(incline)
+    return (0.0, -math.sin(a), math.cos(a))
+
+
+def twist(p, deg):
+    """Unterarme und Hände um die Unterarmachse drehen (+ = nach außen, Handflächen Richtung Decke)."""
+    from ablauf_lib import turn_about
+    from lib import fk
+    for side, sx in (('L', 1), ('R', -1)):
+        e, w = fk(p, ROOT0)['forearm' + side]
+        p = turn_about(p, ['forearm' + side, 'hand' + side], [w[i] - e[i] for i in range(3)], sx * deg)
+    return p
+
+
+# ---------- ex-incline-cable-flye (#1986): Hantelbank 45° mittig zwischen den Türmen, Rollen 10 cm ----------
+IC_PIVOT = (0.0, 0.44)
+ic_base = lying(45, IC_PIVOT, feet_x=0.22)
+IC_N = pad_normal(45)
+IC_A0 = solve_alpha(ic_base, 15, gap=0.03, up=IC_N)
+ic_a, ic_b = lying_arms(ic_base, IC_A0, 15, up=IC_N), lying_arms(ic_base, 90, 15, up=IC_N)
+IC_SH = joint(ic_base, 'upperarmR')
+mv('ex-incline-cable-flye', {'A': ic_a, 'B': ic_b},
+   ('Hantelbank mit Lehne 45° mittig zwischen zwei Kabeltürmen (Rollen 10 cm, Einhandgriffe, je 7,5 kg): Gesäß in der '
+    'Ecke, Rücken und Kopf an der Lehne, Füße flach; Neutralgriff.',
+    {'A': 'Arme senkrecht zur Lehne vor dem Gesicht, Ellbogen 15°, Hände 3 cm auseinander; 1 s gehalten.',
+     'B': 'Arme auf Bögen seitlich bis in die Ebene der Lehne, Hände 59 cm seitlich der Schultern; kurz gedehnt.'},
+    'Rumpf an der Lehne, Beine, Ellbogen 15°.', 'Gesäß im Sitz, Rücken an der Lehne, Füße am Boden.'),
+   seq=[['A', 'B', s(2.0)], ['B', 'B', s(0.3)], ['B', 'A', s(1.2)], ['A', 'A', s(1.0)]],
+   cam={'cam': [-1.6, -2.6, 1.70], 'target': [0.0, 0.0, 0.95], 'lens': 30}, ground='none',
+   props=G.hantelbank(45, 15, IC_PIVOT) + cable_props(ic_a, 0.10, IC_SH[1], last=2),
+   soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-45, 2)},
+         'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-45, 2)}})
+
+
+# ---------- Schrägbank 30° mit Kurzhanteln (#1987, #1988): senkrecht über den Schlüsselbeinen, Drehung 90° nach außen ----------
+ID_PIVOT = (0.0, 0.44)
+id_base = lying(30, ID_PIVOT, feet_x=0.25)
+ID_SH = joint(id_base, 'upperarmR')
+ID_A0 = solve_alpha(id_base, 15, gap=0.10)
+ID_A1 = solve_alpha(id_base, 15, z=ID_SH[2] - 0.05)
+id_a, id_b = lying_arms(id_base, ID_A0, 15), twist(lying_arms(id_base, ID_A1, 15), 90)
+ID_TEXT = ('Hantelbank Lehne 30°, Sitz 15°: Gesäß in der Ecke, Rücken und Kopf an der Lehne, Füße flach am Boden 50 cm '
+           'auseinander; Kurzhanteln 2 × 10 kg.')
+ID_A = 'Arme senkrecht über der oberen Brust, Ellbogen 15°, Handflächen zum Gesicht, Kleinfinger nebeneinander.'
+ID_B = ('Hanteln auf Bögen (Radius 60 cm) bis 5 cm unter Schulterhöhe, 154 cm auseinander, Unterarme 90° nach außen '
+        'gedreht (Handflächen nach oben); kurz gehalten.')
+for _slug, _seq in (('ex-incline-dumbbell-flyes-with-a-twist',
+                     [['A', 'B', s(2.0)], ['B', 'B', s(0.3)], ['B', 'A', s(1.7)], ['A', 'A', s(0.5)]]),
+                    ('ex-incline-dumbbell-flyes', [['A', 'B', s(2.0)], ['B', 'B', s(0.3)], ['B', 'A', s(2.2)]])):
+    mv(_slug, {'A': id_a, 'B': id_b}, (ID_TEXT, {'A': ID_A, 'B': ID_B}, 'Rumpf an der Lehne, Beine, Ellbogen 15°.',
+                                       'Gesäß im Sitz, Rücken an der Lehne, Füße am Boden.'),
+       seq=_seq, cam={'cam': [-1.6, -2.6, 1.70], 'target': [0.0, -0.10, 0.90], 'lens': 30}, ground='none',
+       props=G.hantelbank(30, 15, ID_PIVOT) + [{'t': 'dumbbells', 'axis': 'y'}],
+       soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-60, 2)},
+             'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-60, 2)}})
