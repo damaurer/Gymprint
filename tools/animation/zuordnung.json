@@ -2894,7 +2894,7 @@
   "motion": "m-roll-piriformis"
  },
  "ex-pistolsq": {
-  "motion": "m-pistol-bw"
+  "motion": "a-pistolsq"
  },
  "ex-plank": {
   "motion": "a-plank"

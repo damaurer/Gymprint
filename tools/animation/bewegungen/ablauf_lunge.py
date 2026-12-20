@@ -1343,3 +1343,30 @@ mv('ex-lunges', {'A': _LS_R[0], 'VR': _LS_R[1], 'TR': _LS_R[2], 'BR': _LS_R[3], 
    soll={'BR': {'knieR': (90, 1), 'knieL': (95, 1.5), 'rumpf': (0, 2), 'becken': (None, -38, 55.5)},
          'BL': {'knieL': (90, 1), 'knieR': (95, 1.5), 'rumpf': (0, 2), 'becken': (None, -38, 55.5)},
          'A': {'knieL': (2, 2), 'knieR': (2, 2), 'rumpf': (0, 2), 'becken': (None, None, 94)}})
+
+
+def arms_forward(p):
+    """Beide Arme gestreckt waagerecht nach vorn auf Schulterhöhe."""
+    for side in 'LR':
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + side] = dir_to(b + side, [0.0, -1.0, 0.0])
+    return p
+
+
+# ---------- #2077 Pistol Squat ----------
+# Knie 150°, Sprunggelenk 35° (Schienbein 35° vor) und Rumpf 40° vor: Hüftgelenke 23 cm, 18 cm hinter dem
+# Sprunggelenk, rechtes Knie 23 cm vor dem Sprunggelenk; Hüftbeugung gegen die Rumpflinie 155°.
+_PS_A = arms_forward(pistol(2.0, 1.0, 0.0, 30.0))
+_PS_B = arms_forward(pistol(150.0, 35.0, 40.0, 90.0))
+mv('ex-pistolsq', {'A': _PS_A, 'B': _PS_B},
+   ('Stand auf dem rechten Bein (Fuß flach, Hüftgelenke 94 cm), linkes Bein gestreckt 30° vor (Sprunggelenk 20 cm über '
+    'dem Boden), Arme gestreckt waagerecht nach vorn auf Schulterhöhe.',
+    {'B': 'Unten: rechtes Knie 150°, Schienbein 35° vor (Knie 23 cm vor dem Sprunggelenk), Hüftgelenke 23 cm, 18 cm '
+          'hinter dem Sprunggelenk; Rumpf 40° vor; linkes Bein waagerecht (Sprunggelenk 23 cm); Arme waagerecht vor.'},
+    'Rechte Ferse am Boden, linkes Bein gestreckt, Arme waagerecht.',
+    'Rechter Fuß flach am Boden, linker Fuß in der Luft.'),
+   [['A', 'B', s(2.0)], ['B', 'B', s(0.3)], ['B', 'A', s(1.7)], ['A', 'A', s(0.5)]],
+   {'cam': [-3.6, 0.25, 0.70], 'target': [0.0, 0.20, 0.70], 'lens': 46},
+   soll={'A': {'knieR': (3, 2), 'rumpf': (0, 2), 'becken': (None, None, 94), 'ellbogenR': (0, 1)},
+         'B': {'knieR': (150, 1), 'huefteR': (155, 2), 'rumpf': (40, 1), 'becken': (None, -17.5, 23),
+               'knoechelL': (None, None, 23)}})
