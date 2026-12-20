@@ -2900,7 +2900,7 @@
   "motion": "m-plank"
  },
  "ex-plank-jacks": {
-  "motion": "m-plank-jacks"
+  "motion": "a-plank-jacks"
  },
  "ex-plank-reach": {
   "motion": "m-plank-reach"

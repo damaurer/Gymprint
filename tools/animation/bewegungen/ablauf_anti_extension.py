@@ -177,7 +177,7 @@ PK_ANK = 0.10
 LEG = 0.849
 
 
-def pike(alpha, h, head=None, ank=PK_ANK, foot=None):
+def pike(alpha, h, head=None, ank=PK_ANK, foot=None, ax=None):
     """Beine alpha Grad über der Waagerechten (Hüfte vor den Füßen), Rumpf um h Grad zur Beinlinie gebeugt;
     Sprunggelenke ank hoch; foot = Weltrichtung des Fußes (sonst Zehen aufgestellt am Boden)."""
     a = math.radians(alpha)
@@ -186,7 +186,11 @@ def pike(alpha, h, head=None, ank=PK_ANK, foot=None):
     p = body(hip, lean, head=lean if head is None else head)
     for side, sx in (('L', 1), ('R', -1)):
         h0 = joint(p, 'thigh' + side)
-        v = [sx * 0.09 - h0[0], -h0[1], ank - h0[2]]
+        if ax is None:                                    # Sprunggelenke hüftbreit bei y 0
+            v = [sx * 0.09 - h0[0], -h0[1], ank - h0[2]]
+        else:                                             # Sprunggelenke bei x ±ax, Bein gestreckt (LEG)
+            dx = sx * ax - h0[0]
+            v = [dx, math.sqrt(max(0.0, LEG * LEG - dx * dx - (ank - h0[2]) ** 2)), ank - h0[2]]
         p['thigh' + side] = dir_to('thigh' + side, v)
         p['shin' + side] = dir_to('shin' + side, v)
         if foot is None:
@@ -821,3 +825,45 @@ mv('ex-lsit', {'S': _PL_S, 'U': pl_arms(lsit_support(PL_LIFT, legs=0, foot=(0.0,
    soll={'U': {'ellbogenR': (0, 3), 'ellbogenL': (0, 6), 'huefteR': (90, 2), 'knieR': (0, 2), 'rumpf': (0, 2),
                'becken': (None, None, 38), 'knoechelR': (None, None, 38)},
          'S': {'becken': (None, None, 10)}})
+
+
+# ---------- #2031 Plank Jacks ----------
+# Hohe Planke wie #2026; die Füße springen 3 cm hoch zwischen geschlossen (Sprunggelenke 9 cm auseinander) und
+# Abspreizung 20° (Sprunggelenke 71 cm auseinander). Schultern und Hände bleiben stehen; in der Luft dreht der gerade
+# Körper um die Schultern (Becken 2 cm höher).
+PJ_CLOSED, PJ_OPEN = 0.045, 0.355
+
+
+def jack(ax, ank=PK_ANK, solve_alpha=None):
+    from lib import _blen
+    L = _blen('upperarmR') + _blen('forearmR') - 2e-4
+    alpha = solve_alpha
+    if alpha is None:
+        lo, hi = 5.0, 40.0
+        for _ in range(30):
+            alpha = (lo + hi) / 2
+            p = hands_flat(pike(alpha, 0, head=90 - alpha + 12, ank=ank, ax=ax))
+            lo, hi = (alpha, hi) if math.dist(joint(p, 'upperarmR'), joint(p, 'handR')) < L else (lo, alpha)
+        alpha = hi
+    p = pike(alpha, 0, head=90 - alpha + 12, ank=ank, ax=ax)
+    p['dy'] += PJ_SH_Y - joint(p, 'upperarmR')[1]
+    return hands_flat(p)
+
+
+PJ_SH_Y = joint(hands_flat(pike(HP_ALPHA, 0)), 'upperarmR')[1]
+
+
+mv('ex-plank-jacks', {'C': jack(PJ_CLOSED), 'J': jack((PJ_CLOSED + PJ_OPEN) / 2, PK_ANK + 0.03), 'O': jack(PJ_OPEN)},
+   ('Hoher Stütz: Hände flach unter den Schultern, Arme gestreckt, Füße geschlossen auf den Zehenballen, Körper gerade '
+    '(22° zum Boden, Becken 44 cm).',
+    {'C': 'Füße geschlossen.',
+     'J': 'Beide Füße in der Luft (3 cm), Becken 1 cm höher.',
+     'O': 'Landung auf den Ballen mit 20° Abspreizung je Bein, Sprunggelenke 71 cm auseinander; zurück springen.'},
+    'Hände, Schultern, Rumpflinie.',
+    'Hände am Boden; Füße nur bei der Landung.'),
+   [['C', 'J', 5], ['J', 'O', 5], ['O', 'J', 5], ['J', 'C', 5]] * 7,
+   {'cam': [-1.6, 1.9, 1.20], 'target': [0.0, -0.55, 0.30], 'lens': 32},
+   props=[G.matte((0.0, -0.60), laengs='y')],
+   soll={'C': {'fussabstand': (9, 2), 'ellbogenR': (0, 4), 'becken': (None, None, 44)},
+         'O': {'abduktionR': (20, 2), 'abduktionL': (20, 2.5), 'fussabstand': (71, 2), 'becken': (None, None, 44)},
+         'J': {'becken': (None, None, 45)}})
