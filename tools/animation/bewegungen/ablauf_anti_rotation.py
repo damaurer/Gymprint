@@ -29,32 +29,39 @@ RR_HX = 0.165
 RR_AX = 0.30
 
 
-def rr_alpha(solve=False):
-    """Neigung des geraden Körpers, bei der die Arme gestreckt senkrecht auf die Griffe reichen."""
+def rr_alpha(solve=False, gz=None):
+    """Neigung des geraden Körpers, bei der die Arme gestreckt senkrecht auf Griffe in Höhe gz reichen."""
     if not solve:
         return RR_ALPHA
+    gz = RR_GZ if gz is None else gz
     lo, hi = 20.0, 60.0
     for _ in range(40):
         m = (lo + hi) / 2
         S = joint(pike(m, 0, ax=RR_AX), 'upperarmR')
-        lo, hi = (m, hi) if S[2] - RR_GZ < _arm_len('R') - 1e-4 else (lo, m)
+        lo, hi = (m, hi) if S[2] - gz < _arm_len('R') - 1e-4 else (lo, m)
     return m
 
 
 RR_ALPHA = 38.78                        # rr_alpha(True)
 
 
-def rr_pose(row=None, grip=(0.0, 0.0)):
-    """Stütz auf beiden Kettlebells; row = rudernde Seite, Griff grip = (nach hinten, nach oben) gegenüber dem Boden."""
-    a = rr_alpha()
+def rr_pose(row=None, grip=(0.0, 0.0), gz=None, alpha=None, drop=KF_DROP, pt='KB', inward=None):
+    """Stütz auf zwei Griffen in Höhe gz (Standard Kettlebell-Henkel) unter den Schultern; row = rudernde Seite, Griff
+    grip = (nach hinten, nach oben) gegenüber dem Boden. Pose-Punkte <pt><Seite> für das Gerät (Griff minus drop).
+    inward: Hand zeigt so weit zur Mitte (Finger um einen bodennahen Griff, sonst lägen die Fingerspitzen im Boden)."""
+    gz = RR_GZ if gz is None else gz
+    a = rr_alpha() if alpha is None else alpha
     p = pike(a, 0, ax=RR_AX, head=90 - a + 15)
     S = joint(p, 'upperarmR')
     for side, sx in (('L', 1), ('R', -1)):
         back, up = grip if side == row else (0.0, 0.0)
-        g = [sx * RR_HX, S[1] + back, RR_GZ + up]
+        g = [sx * RR_HX, S[1] + back, gz + up]
         pole = [sx * 0.2, 0.6, 1.0] if side == row else [sx * 0.3, 1.0, 0.3]
-        p = arm_exact(p, side, g, pole)
-        p['KB%sx' % side], p['KB%sy' % side], p['KB%sz' % side] = g[0], g[1], g[2] - KF_DROP
+        if inward is None or side == row:
+            p = arm_exact(p, side, g, pole)
+        else:
+            p = hand_to(p, side, g, pole, hand=[-sx * inward, 0.0, -math.sqrt(1 - inward * inward)])
+        p['%s%sx' % (pt, side)], p['%s%sy' % (pt, side)], p['%s%sz' % (pt, side)] = g[0], g[1], g[2] - drop
     return p
 
 
@@ -132,12 +139,12 @@ def pt_sh(rho, reach='L'):
     return lo
 
 
-def dumbbell_props(pt, total=0.33, head=0.0975, r_head=0.0525, r_grip=0.0165, color='#24272F'):
-    """Kurzhantel (10 kg: 33 cm, Köpfe 10,5 × 9 cm) quer (Achse x) am Pose-Punkt pt (Griffmitte)."""
+def dumbbell_props(pt, total=0.33, head=0.0975, r_head=0.0525, r_grip=0.0165, color='#24272F', axis='x'):
+    """Kurzhantel (10 kg: 33 cm, Köpfe 10,5 × 9 cm) quer (Achse x) bzw. längs (axis 'y') am Pose-Punkt pt (Griffmitte)."""
     a = total / 2
 
     def at(d):
-        return {'at': 'p:' + pt, 'off': [d, 0.0, 0.0]}
+        return {'at': 'p:' + pt, 'off': [d, 0.0, 0.0] if axis == 'x' else [0.0, d, 0.0]}
     return [G.rohr(at(-a + head), at(a - head), r_grip, '#8A8F99', 1.0),
             G.rohr(at(-a), at(-a + head), r_head, color), G.rohr(at(a - head), at(a), r_head, color)]
 
@@ -500,3 +507,34 @@ mv('ex-quadriped-arm-and-leg-raise', {'A': bird_dog(), 'R': bird_dog('R', 'L')},
    props=[G.matte((0.0, -0.15), laengs='y')],
    soll={'R': {'griffR': (None, None, 58), 'ellbogenR': (0, 3), 'knieL': (0, 2), 'huefteL': (0, 4),
                'knoechelL': (None, None, 37.5), 'becken_quer': (0, 2)}})
+
+
+# ---------- #2049 Renegade Row ----------
+# Liegestütz auf zwei 12,5-kg-Sechskanthanteln (Köpfe 11 cm Schlüsselweite: Griffmitte 5,5 cm über dem Boden),
+# parallel unter den Schultern 33 cm auseinander, Füße 60 cm. Die Hand liegt fast waagerecht nach innen um den Griff
+# (sonst lägen die Fingerspitzen im Boden), das Handgelenk steht außen höher: gestreckte Arme lassen die Schultergelenke
+# auf 60 cm. Rudern: Ellbogen 100°, Hantel 30 cm gehoben, Griff 30 cm hinter der Schulter neben den Rippen.
+RW_GZ = 0.055
+RW_ALPHA = 23.12                        # Bisektion: Griffe genau 5,5 cm mit inward 0,98
+RW_ROW = (0.30, 0.30)
+
+
+def renegade_db(row=None):
+    return rr_pose(row, RW_ROW, gz=RW_GZ, alpha=RW_ALPHA, drop=0.0, pt='DB', inward=0.98)
+
+
+mv('ex-renegade-row', {'B': renegade_db(), 'R': renegade_db('R'), 'L': renegade_db('L')},
+   ('Liegestütz auf zwei 12,5-kg-Sechskanthanteln (Neutralgriff, parallel unter den Schultern, 33 cm auseinander), '
+    'Arme gestreckt, Schultergelenke 60 cm; Füße 60 cm auseinander auf den Zehen, Körper gerade.',
+    {'B': 'Stütz auf beiden Hanteln.',
+     'R': 'Gewicht auf links, rechts rudern: Ellbogen 100° nah am Rumpf, Hantel 30 cm gehoben neben den Rippen; ablegen.',
+     'L': 'Gespiegelt: links rudern.'},
+    'Becken, Stützarm, Füße.',
+    'Fußspitzen am Boden, die stützende Hantel bleibt liegen.'),
+   [['B', 'R', 19], ['R', 'B', 19], ['B', 'L', 19], ['L', 'B', 19], ['B', 'B', 8]],
+   {'cam': [-2.3, -2.6, 0.70], 'target': [0.0, -0.65, 0.40], 'lens': 34},
+   props=[G.matte((0.0, -0.60), laengs='y')] + [o for sd in 'LR' for o in dumbbell_props('DB' + sd, 0.34, 0.10, 0.055, axis='y')],
+   soll={'B': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'schulterR': (None, None, 60.3), 'fussabstand': (60, 2),
+               'griffR': (-16.5, None, 5.5)},
+         'R': {'ellbogenR': (100, 3), 'ellbogenL': (2, 3), 'griffR': (None, None, 35.5), 'becken_quer': (0, 5)},
+         'L': {'ellbogenL': (100, 3), 'ellbogenR': (2, 3), 'becken_quer': (0, 5)}})

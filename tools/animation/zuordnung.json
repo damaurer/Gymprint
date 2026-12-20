@@ -3116,7 +3116,7 @@
   "motion": "m-bike-recumbent"
  },
  "ex-renegade-row": {
-  "motion": "m-renegade-row"
+  "motion": "a-renegade-row"
  },
  "ex-return-push-from-stance": {
   "motion": "m-chest-pass"
