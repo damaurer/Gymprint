@@ -784,7 +784,7 @@
   "motion": "m-carioca"
  },
  "ex-cat-plank": {
-  "motion": "m-cat-plank"
+  "motion": "a-cat-plank"
  },
  "ex-cat-stretch": {
   "motion": "m-cat"

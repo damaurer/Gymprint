@@ -311,3 +311,103 @@ mv('ex-barbell-rollout-from-bench', bench_rollout(),
    props=G.flachbank(0.0, 0.145 - RB_EDGE, laengs='x') + G.langhantel('RB', scheibe=(0.225, 0.065, '#2F5DA8')),
    soll={'P0': {'huefteR': (90, 3), 'ellbogenR': (0, 3), 'schulterR': (None, None, 83)},
          'P4': {'huefteR': (9, 4), 'ellbogenR': (0, 3), 'schulterR': (None, None, 30)}})
+
+
+# ---------- #2023 Katzen-Plank ----------
+# Vierfüßlerstand mit gehobenen Knien wie im Bärengang (#2000): Kniegelenke 10 cm hoch unter den Hüftgelenken,
+# Unterschenkel waagerecht, Fußballen und Hände fest; Schultergelenke so hoch, dass die Arme gestreckt sind. Katze: das Becken weicht um die Knie nach hinten (Oberschenkel
+# dreht um das ruhende Knie), Lende und Brust runden sich, die Arme bleiben gestreckt auf den festen Händen.
+CAT_SH = 0.585
+
+
+def _cat_parts():
+    from ablauf_carry import BC_FX, BC_HX, BW_HIP, BW_KNEE_Z, BW_SH, ball_foot, bear_trunk, palm
+    from lib import _blen
+    import messung
+    t = bear_trunk(BW_HIP, CAT_SH)
+    sh = messung.winkel(t, ROOT0)[1]['schulterR'][1] / 100
+    ank_y = -_blen('shinR')
+
+    def limbs(p):
+        for side, sx in (('L', 1), ('R', -1)):
+            p = ball_foot(p, side, sx * BC_FX, ank_y, ank=BW_KNEE_Z)
+            p = palm(p, side, sx * BC_HX, sh + 0.04)          # Griffmitte genau unter dem Schultergelenk
+        return p
+    return t, limbs
+
+
+def _rot_back(v, deg):
+    r = math.radians(deg)
+    return [v[0], v[1] * math.cos(r) + v[2] * math.sin(r), -v[1] * math.sin(r) + v[2] * math.cos(r)]
+
+
+def shoulder_flex(p, side='R'):
+    """Schulterbeugung: Winkel zwischen Schultergelenk→Griff und Schultergelenk→Becken."""
+    import messung
+    pt = messung.winkel(p, ROOT0)[1]
+    S, g, b = pt['schulter' + side], pt['griff' + side], pt['becken']
+    u, v = [g[i] - S[i] for i in range(3)], [b[i] - S[i] for i in range(3)]
+    c = sum(u[i] * v[i] for i in range(3)) / math.sqrt(sum(x * x for x in u) * sum(x * x for x in v))
+    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
+def cat_pose(f, d1=None, a1=None):
+    """f = 0 Vierfüßlerstand, f = 1 Katze: Oberschenkel um d1 Grad um das Knie nach hinten, Becken a1 (Lende
+    45° weniger), Brust so geneigt, dass die Arme gestreckt bleiben; Kopf zur Brust."""
+    from lib import fk
+    t, limbs = _cat_parts()
+    p0 = limbs(dict(t))
+    f0 = fk(p0, ROOT0)
+    knee, hj, root = f0['thighR'][1], f0['thighR'][0], f0['root'][0]
+    wrist = f0['handR'][0]
+    reach = math.dist(f0['upperarmR'][0], wrist)
+    d1 = CAT_D if d1 is None else d1
+    a1 = CAT_A if a1 is None else a1
+    a0 = t['root']
+    v = _rot_back([hj[i] - knee[i] for i in range(3)], d1 * f)
+    hip = (0.0, knee[1] + v[1], knee[2] + v[2] + root[2] - hj[2])
+    a, k, uo, ho = a0 + (a1 - a0) * f, 45 * f, 15 * f, -15 + 5 * f
+
+    def trunk(c):
+        p = body(hip, a)
+        p.update(spine=a - k, chest=c, upperchest=c + uo, neck=c + uo + ho, head=c + uo + ho)
+        return p
+    lo, hi = 60.0, 150.0
+    for _ in range(40):
+        c = (lo + hi) / 2
+        lo, hi = (lo, c) if math.dist(fk(trunk(c), ROOT0)['upperarmR'][0], wrist) < reach else (c, hi)
+    return limbs(trunk((lo + hi) / 2))
+
+
+def cat_solve():
+    import messung
+    lo, hi = 0.0, 40.0
+    for _ in range(30):
+        d = (lo + hi) / 2
+        lo, hi = (d, hi) if messung.winkel(cat_pose(1, d, 70), ROOT0)[0]['knieR'] < 110 else (lo, d)
+    target = shoulder_flex(cat_pose(0)) + 30
+    lo2, hi2 = 60.0, 84.0
+    for _ in range(30):
+        a = (lo2 + hi2) / 2
+        lo2, hi2 = (lo2, a) if shoulder_flex(cat_pose(1, d, a)) < target else (a, hi2)
+    return d, (lo2 + hi2) / 2
+
+
+CAT_D, CAT_A = 23.28, 67.90         # cat_solve()
+
+
+mv('ex-cat-plank', {'P0': cat_pose(0), 'P1': cat_pose(0.5), 'P2': cat_pose(1)},
+   ('Vierfüßlerstand mit gehobenen Knien: Hände unter den Schultern (33 cm), Fußballen hüftbreit, Knie unter den '
+    'Hüften 5 cm über dem Boden; Rücken flach, Hüfte 57 cm, Schultern 58 cm, Kopf in Verlängerung.',
+    {'P0': 'Rücken flach, Arme gestreckt senkrecht, Knie 90°.',
+     'P1': 'Die Wirbelsäule rundet sich, das Becken weicht um die Knie nach hinten.',
+     'P2': 'Katzenbuckel: Rückenmitte 6 cm höher, Becken 18 cm und Schultern 31 cm weiter hinten (Knie 110°, '
+           'Schulter 120° gebeugt), Kinn zur Brust; Knie weiter 5 cm über dem Boden; kurz halten, dann zurück.'},
+    'Hände, Fußballen, Knie in der Luft, Arme gestreckt.',
+    'Hände und Fußballen am Boden, Knie nie.'),
+   [['P0', 'P1', s(0.6)], ['P1', 'P2', s(0.6)], ['P2', 'P2', s(0.6)], ['P2', 'P1', s(0.6)], ['P1', 'P0', s(0.6)]],
+   {'cam': [-2.6, -0.20, 0.50], 'target': [0.0, -0.20, 0.33], 'lens': 35},
+   props=[G.matte((0.0, -0.10), laengs='y')],
+   soll={'P0': {'knieR': (90, 5), 'ellbogenR': (0, 3), 'schulterR': (None, 45, 58), 'becken': (None, 0, 57)},
+         'P2': {'knieR': (110, 3), 'ellbogenR': (0, 3), 'schulterR': (None, 14, None), 'becken': (None, -18, None),
+                'knieL': (110, 3)}})
