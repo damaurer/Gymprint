@@ -15,19 +15,21 @@ Geräte: [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md) Gymnastik
 
 ## Ausgangsposition
 
-Linke Seite über dem Ball (Ballkuppe unter der linken Taille); Beine gestreckt, rechter Fuß vor dem linken am Boden
-(gekreuzt); Rumpf folgt der Rundung des Balls (10° seitlich nach unten); Scheibe an der rechten Kopfseite.
+Linke Seite über dem Ball (Ballkuppe unter der linken Hüfte und Taille, Lende 91 cm hoch); Beine gestreckt, rechter
+Fuß vor dem linken am Boden (gekreuzt), die Beinlinie steigt dadurch 49° zum Ball an; Rumpf folgt der Rundung des Balls
+nach unten (65° Seitbeuge gegen die Beinlinie, Kopf 74 cm hoch); Scheibe an der rechten Kopfseite.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Seitlich hoch (0,0–1,2 s):** Rumpf beugt seitlich 35° nach oben (rechte Schulter Richtung rechte Hüfte).
+1. **Seitlich hoch (0,0–1,2 s):** Rumpf beugt seitlich 35° nach oben (rechte Schulter Richtung rechte Hüfte; Kopf
+   112 cm hoch).
 2. **Zurück (1,2–3,0 s):** in die Dehnung über den Ball.
 
 ## Wege
 
 | Punkt | Unten | Oben | Bahn |
 |---|---|---|---|
-| Kopf | 55 cm hoch | 95 cm hoch | Bogen um den Ball |
+| Kopf | 74 cm hoch | 112 cm hoch | Bogen um den Ball |
 
 ## Bleibt ruhig
 

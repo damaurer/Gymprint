@@ -2405,3 +2405,73 @@ mv('ex-upper-external-oblique', _UE,
    props=__import__('geraete').klimmzugstange(0.0),
    soll={'A': {'ellbogenR': (2, 4), 'schulterR': (None, None, 163), 'knoechelR': (None, None, 27)},
          'R': {'huefteR': (110, 3), 'knieR': (100, 3), 'becken_quer': (-15, 3)}})
+
+
+# ---------- #2144 Seitbeugen auf dem Gymnastikball mit Gewicht ----------
+# Aus dem Stand gebaut: Beine gestreckt, rechter Fuß vor dem linken (gekreuzt), rechte Hand mit der Scheibe an der
+# rechten Kopfseite, linke Hand quer an den rechten Rippen; Seitbeuge der Wirbelsäule (side_bend, rechts positiv);
+# dann linke Seitlage (tilt gy 90) und um BS_INCL geneigt, bis die Füße am Boden stehen; linke Hüfte und Taille liegen
+# auf der Ballkuppe (Ball Ø 65 cm senkrecht unter der Lende); unten liegt der Rumpf auf dem Ball (Seitbeuge −65°).
+BS_BALL_R = 0.325
+BS_INCL = -49.11                               # linkes Sprunggelenk 8,8 cm (Fuß am Boden)
+BS_CROSS = 0.20
+BS_LIFT = 0.913                                # Lende; linkes Hüftgelenk 41 cm von der Ballmitte
+
+
+def bs_pose(bend, incl=None):
+    from ablauf_lib import body, hand_body, turn_about
+    from lib import BONES, tilt
+    p = body((0.0, 0.0, 0.9), 0, head=0)
+    for sd, d in (('L', [0.0, 0.08, -1.0]), ('R', [BS_CROSS, -0.10, -1.0])):
+        p['thigh' + sd] = dir_to('thigh' + sd, d)
+        p['shin' + sd] = dir_to('shin' + sd, d)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -1.0, -0.15])
+    import messung
+    K = messung.winkel(p, ROOT0)[1]['kopf']
+    p = hand_to(p, 'R', [K[0] / 100 - 0.21, -K[1] / 100, K[2] / 100 - 0.02], [-1.0, 0.2, -0.2], hand=[0.0, 0.0, 1.0])
+    p = hand_body(p, 'L', (0.12, -0.02, -0.10), (0.3, -0.6, 0.6), hand=(0.2, 0.0, -1.0))
+    if bend:
+        p = side_bend(p, bend)
+    p = tilt(p, gy=90)
+    p = dict(p, dx=0.0, dy=0.0, dz=0.0)
+    L = joint(p, 'spine')
+    p = turn_about(p, BONES, [0.0, 1.0, 0.0], BS_INCL if incl is None else incl)
+    L2 = joint(p, 'spine')
+    # Ballkuppe senkrecht unter der Lende, die Lende BS_LIFT über dem Boden (linkes Hüftgelenk 41 cm von der Ballmitte)
+    return dict(p, dx=-L2[0], dy=-L2[1], dz=BS_LIFT - L2[2])
+
+
+BS_BALL_X = 0.0
+
+
+def bs_ball():
+    return [BS_BALL_X, 0.0, BS_BALL_R]
+
+
+def bs_plate(p):
+    """Pose-Punkte PL0/PL1 der Scheibe (5 kg, Ø 23 cm, 2 cm) in der rechten Hand, flach an der rechten Kopfseite."""
+    from lib import fk
+    F = fk(p, ROOT0)
+    h, t = F['handR']
+    g = [h[i] + 0.45 * (t[i] - h[i]) for i in range(3)]
+    lat = _unit([joint(p, 'upperarmR')[i] - joint(p, 'upperarmL')[i] for i in range(3)])
+    q = dict(p)
+    for k, sg in (('0', -1), ('1', 1)):
+        q.update({'PL%s%s' % (k, ax): g[i] - 0.025 * lat[i] + sg * 0.01 * lat[i] for i, ax in enumerate('xyz')})
+    return q
+
+
+_BS = {'A': bs_plate(bs_pose(-65.0)), 'B': bs_plate(bs_pose(-30.0))}
+mv('ex-weighted-ball-side-bend', _BS,
+   ('Linke Seite über dem Gymnastikball (Ø 65 cm, linke Hüfte auf der Kuppe, Lende 91 cm hoch); Beine gestreckt, '
+    'rechter Fuß vor dem linken am Boden, Beinlinie 49° ansteigend; der Rumpf liegt der Rundung des Balls nach 65° '
+    'seitlich nach unten (Kopf 74 cm); Hantelscheibe 5 kg mit der rechten Hand an der rechten Kopfseite, linker Arm '
+    'quer über dem Rumpf.',
+    {'B': 'Rumpf beugt seitlich 35° nach oben (rechte Schulter Richtung rechte Hüfte), Kopf 112 cm hoch.'},
+    'Füße, Ball, Becken.',
+    'Füße am Boden.'),
+   [['A', 'B', s(1.2)], ['B', 'A', s(1.8)]] * 2,
+   {'cam': [0.2, -2.8, 0.70], 'target': [0.05, 0.0, 0.70], 'lens': 32},
+   props=[{'t': 'ball', 'loc': bs_ball(), 'r': BS_BALL_R, 'color': '#2B3A55'},
+          {'t': 'line', 'from': 'p:PL0', 'to': 'p:PL1', 'r': 0.115, 'color': '#24272F'}],
+   soll={'A': {'knoechelL': (None, None, 9), 'kopf': (None, None, 74)}, 'B': {'kopf': (None, None, 112)}})
