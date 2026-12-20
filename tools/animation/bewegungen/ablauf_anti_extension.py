@@ -604,3 +604,41 @@ mv('ex-high-plank', {'K': _K, 'H': one_leg_back(_K, _P, 'R'), 'P': _P},
    props=[G.matte((0.0, -0.60), laengs='y')],
    soll={'P': {'huefteR': (0, 4), 'knieR': (0, 3), 'knieL': (0, 3), 'ellbogenR': (0, 4),
           'schulterR': (None, None, 59), 'hueftR': (None, None, 44), 'knoechelR': (None, None, 10)}})
+
+
+# ---------- #2027 Hollow Hold ----------
+# Rückenlage (supine), Becken und Lende bleiben liegen; Brust, Hals und Kopf heben sich als Bogen (Brustkorb chest°
+# gegen den Boden), Arme in Verlängerung des Brustkorbs, Beine gestreckt mit der Erhebung leg° über dem Boden.
+def hollow(chest, leg, head_extra=25.0, arm=None):
+    from ablauf_knee_flexion import supine
+    p = supine(0)
+    for b, a in (('chest', chest), ('upperchest', chest), ('neck', chest + head_extra * 0.5),
+                 ('head', chest + head_extra)):
+        r = math.radians(a)
+        p[b] = dir_to(b, [0.0, math.cos(r), math.sin(r)])
+    r = math.radians(chest if arm is None else arm)
+    for side, sx in (('L', 1), ('R', -1)):
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + side] = dir_to(b + side, [sx * 0.04, math.cos(r), math.sin(r)])
+        e = math.radians(leg)
+        for b in ('thigh', 'shin'):
+            p[b + side] = dir_to(b + side, [sx * 0.005, -math.cos(e), math.sin(e)])
+        f = math.radians(leg - 25)                                 # Fußspitzen gestreckt
+        p['foot' + side] = dir_to('foot' + side, [0.0, -math.cos(f), math.sin(f)])
+    return p
+
+
+HH_LEG = 15.41                            # Hüfte 25° (gemessen gegen die angehobene Rumpflinie)
+mv('ex-hollowhold', {'F': hollow(0, 0, 0, arm=-4), 'H': hollow(20, HH_LEG)},
+   ('Rückenlage auf der Matte, Arme gestreckt über dem Kopf, Beine gestreckt und geschlossen.',
+    {'F': 'Flach: Arme über dem Kopf am Boden, Beine am Boden.',
+     'H': 'Hollow: Brustkorb 20° angehoben (Schultergelenke 8 cm höher), Arme in Verlängerung (Hände 39 cm hoch), '
+          'Beine gestreckt mit Hüfte 25° (Sprunggelenke 32 cm, Fersen rund 30 cm), Fußspitzen gestreckt; Lende und '
+          'Becken liegen; halten.'},
+    'Alles; Lende und Becken am Boden.',
+    'Becken und Lende auf der Matte, sonst nichts.'),
+   [['F', 'H', 24], ['H', 'H', 120]],
+   {'cam': [-3.4, -0.45, 0.30], 'target': [0.0, -0.45, 0.22], 'lens': 36}, ground='floor',
+   props=[G.matte((0.0, -0.45), laengs='y')],
+   soll={'H': {'huefteR': (25, 2), 'knieR': (0, 2), 'ellbogenR': (0, 3), 'schulterR': (None, None, 17.5),
+               'griffR': (None, None, 39), 'becken': (None, None, 9.5)}})

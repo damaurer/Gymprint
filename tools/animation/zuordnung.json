@@ -1835,7 +1835,7 @@
   "motion": "m-hip-thrust"
  },
  "ex-hollowhold": {
-  "motion": "m-hollow-hold"
+  "motion": "a-hollowhold"
  },
  "ex-horizontal-shoulder-flexion-stretch": {
   "motion": "m-wall-chest-turn"

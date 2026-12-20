@@ -15,8 +15,9 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 - **Kontakt:** nur die Lendenwirbelsäule und das Becken bis zur unteren Brustwirbelsäule liegen auf.
 - **Rumpf:** Schulterblätter 8 cm vom Boden abgehoben (Brustkorb 20° gegen den Boden gebeugt), Rippen unten.
-- **Arme:** gestreckt über dem Kopf in Verlängerung des Rumpfs, Oberarme neben den Ohren, Hände 25 cm über dem Boden.
-- **Beine:** gestreckt, geschlossen, Hüfte 25° gebeugt, Fersen 30 cm über dem Boden, Fußspitzen gestreckt.
+- **Arme:** gestreckt über dem Kopf in Verlängerung des Rumpfs, Oberarme neben den Ohren, Hände 39 cm über dem Boden
+  (20° wie der Brustkorb).
+- **Beine:** gestreckt, geschlossen, Hüfte 25° gebeugt, Sprunggelenke 32 cm, Fersen rund 30 cm über dem Boden, Fußspitzen gestreckt.
 - **Kopf:** mit dem Rumpf angehoben, Blick zu den Füßen.
 
 ## Ablauf (Haltedauer im Clip 6 s)
@@ -28,7 +29,7 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 | Punkt | Lage | Bahn |
 |---|---|---|
-| Hände | 25 cm hoch hinter dem Kopf | stehen |
+| Hände | 39 cm hoch hinter dem Kopf | stehen |
 | Fersen | 30 cm hoch | stehen |
 | Lendenwirbelsäule | am Boden | steht |
 
