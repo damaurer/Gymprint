@@ -1986,3 +1986,34 @@ mv('ex-side-bends-on-machine', _RC,
    props=__import__('geraete').roman_chair(0.0, [(0.80, 0.93), (0.80, 1.22)]),
    soll={'A': {'hueftR': (0, 0, 99), 'kopf': (None, None, 106)},
          'D': {'kopf': (None, None, 74)}, 'U': {'kopf': (None, None, 123)}})
+
+
+# ---------- #2136 Seitbeugen mit Kurzhantel rechts ----------
+# Wie #2111 (db_side_bend) gespiegelt: Stand hüftbreit, Hantel in der rechten Hand außen am Oberschenkel, linke Hand an
+# der Taille; Seitbeuge nur der Wirbelsäule (stand_trunk, side < 0 nach rechts).
+def db_side_bend_r(side):
+    from ablauf_lib import BECKENKAMM, hand_body
+    from ablauf_carry import _arm_len, arm_exact
+    p = stand_trunk(side, x=0.09, hz=0.945, head=0.0)
+    S = joint(p, 'upperarmR')
+    x = min(-DS_X, S[0] - 0.03)
+    r = _arm_len('R') - 1e-4
+    p = arm_exact(p, 'R', [x, S[1], S[2] - math.sqrt(r * r - (x - S[0]) ** 2)], [-1.0, 0.3, 0.0])
+    return hand_body(p, 'L', *BECKENKAMM)
+
+
+_DR = {'A': db_side_bend_r(0.0), 'R': db_side_bend_r(-25.0), 'L': db_side_bend_r(10.0)}
+mv('ex-side-dumbbell-trunk-flexion', _DR,
+   ('Stand hüftbreit, Kurzhantel 15 kg in der rechten Hand (Handfläche zum Körper), Arm hängt außen neben dem '
+    'Oberschenkel (Griff 85 cm hoch); linke Hand an der Taille.',
+    {'R': 'Seitliche Beugung 25° nach rechts; die Hantel hängt senkrecht unter der Schulter, sinkt 10 cm auf 75 cm und '
+          'rückt 12 cm nach außen.',
+     'L': 'Aufrichten über die Mitte bis 10° nach links; die Hantel steigt auf 88 cm.'},
+    'Becken, Beine; kein Vorbeugen.',
+    'Füße flach am Boden.'),
+   [['A', 'R', s(1.2)], ['R', 'L', s(1.2)], ['L', 'A', s(0.6)]] * 2,
+   {'cam': [0.0, -3.4, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 34},
+   props=__import__('ablauf_carry').db_in_hand('R', total=0.355, head=0.11, r_head=0.0575),
+   soll={'A': {'knieR': (2, 3), 'becken_quer': (0, 2), 'griffR': (None, None, 85)},
+         'R': {'becken_quer': (0, 2), 'ellbogenR': (2, 3), 'griffR': (None, None, 75)},
+         'L': {'griffR': (None, None, 88)}})

@@ -13,19 +13,20 @@ Gerät: [Kurzhanteln](../geraete/kurzhantel.md) 1 × 15 kg.
 
 ## Ausgangsposition
 
-Stand hüftbreit; Hantel rechts neben dem Oberschenkel.
+Stand hüftbreit; Hantel rechts außen neben dem Oberschenkel (Griff 85 cm hoch).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Zur Hantel (0,0–1,2 s):** seitliche Beugung 25° nach rechts; Hantel sinkt 20 cm am Bein entlang.
-2. **Über die Mitte (1,2–2,4 s):** Aufrichten bis 10° nach links.
+1. **Zur Hantel (0,0–1,2 s):** seitliche Beugung 25° nach rechts; Hantel hängt senkrecht unter der
+   Schulter, sinkt 10 cm auf 75 cm und rückt 12 cm nach außen.
+2. **Über die Mitte (1,2–2,4 s):** Aufrichten bis 10° nach links (Hantel 88 cm).
 3. **Zurück zur Mitte (2,4–3,0 s).**
 
 ## Wege
 
 | Punkt | Umkehrpunkte | Bahn |
 |---|---|---|
-| Hantel | 55 cm / 82 cm | senkrecht am Bein |
+| Hantel | 75 cm / 88 cm | flacher Bogen außen am Bein, senkrecht unter der Schulter |
 
 ## Bleibt ruhig
 

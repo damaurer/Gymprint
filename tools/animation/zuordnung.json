@@ -3553,7 +3553,7 @@
   "motion": "m-side-crunch"
  },
  "ex-side-dumbbell-trunk-flexion": {
-  "motion": "m-db-side-bend"
+  "motion": "a-side-dumbbell-trunk-flexion"
  },
  "ex-side-hop-sprint": {
   "motion": "a-side-hop-sprint"
