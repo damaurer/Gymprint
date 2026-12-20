@@ -1337,3 +1337,47 @@ mv('ex-medicine-ball-twist', _MT,
           __import__('geraete').matte((0.0, 0.0), laengs='y')],
    soll={'M': {'knieR': (90, 3), 'ellbogenR': (91, 6), 'ellbogenL': (91, 6)},
          'R': {'ellbogenL': (2, 4)}, 'L': {'ellbogenR': (2, 4)}})
+
+
+# ---------- #2123 Seitliche Crunches am Boden ----------
+# Rechte Seitlage (aus dem Stand über tilt gy −90: Kopf −x, Füße +x, Bauch −y): Beine übereinander, Hüfte 20°, Knie 30°
+# gebeugt; das rechte Hüftgelenk liegt OC_HIP über der Matte und bleibt. Die Seitbeuge nach links hebt den Brustkorb;
+# linke Hand am Hinterkopf (Ellbogen zur Decke), rechte Hand flach vor der Brust auf der Matte.
+OC_HIP = 0.10
+OC_HAND = (-0.42, -0.30)                       # rechte Hand am Boden (x, y)
+
+
+def oblique_floor(bend):
+    from ablauf_lib import body, hand_body
+    from lib import tilt
+    p = body((0.0, 0.0, 0.9), 0, head=0)
+    a, k = math.radians(20.0), math.radians(50.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [-sx * 0.02, -math.sin(a), -math.cos(a)])
+        p['shin' + sd] = dir_to('shin' + sd, [-sx * 0.02, math.sin(k - a), -math.cos(k - a)])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.95, -0.1])
+    if bend:
+        p = side_bend(p, -bend)
+    p = hand_body(p, 'L', (-0.06, 0.20, 0.08), (0.0, 0.3, 1.0), hand=(0.6, 0.6, -0.6))
+    p = tilt(p, gy=-90)
+    p = dict(p, dx=0.0, dy=0.0, dz=0.0)
+    H = joint(p, 'thighR')
+    p = dict(p, dx=-H[0], dy=-H[1], dz=OC_HIP - H[2])
+    return hand_to(p, 'R', [OC_HAND[0], OC_HAND[1], 0.05], (0.0, -0.3, 1.0), hand=[-0.3, -1.0, -0.1])
+
+
+OC_BEND = (18.64, 50.83)    # Seitbeuge: rechtes Schultergelenk 12 cm über der Matte; Schultermitte 15 cm höher
+_OC = {'A': oblique_floor(OC_BEND[0]), 'B': oblique_floor(OC_BEND[1])}
+mv('ex-oblique-crunches-on-the-floor', _OC,
+   ('Rechte Seitlage auf der Matte, Beine übereinander, Hüfte 20°, Knie 30° gebeugt; rechte Hand flach vor der Brust '
+    'am Boden, linke Hand am Hinterkopf, Ellbogen zur Decke.',
+    {'B': 'Seitbeuge nach links um 32°: der Brustkorb hebt sich 15 cm, der linke Ellbogen wandert 34 cm Richtung '
+          'Becken und 12 cm höher; halten.'},
+    'Becken, Beine.',
+    'Rechte Beckenseite und Beine auf der Matte.'),
+   [['A', 'B', s(1.0)], ['B', 'B', s(1.0)], ['B', 'A', s(1.0)]] * 2,
+   {'cam': [-0.25, -2.6, 0.50], 'target': [-0.25, 0.0, 0.25], 'lens': 32}, ground='floor',
+   props=[__import__('geraete').matte((-0.05, -0.05))],
+   soll={'A': {'hueftR': (None, None, 10), 'schulterR': (None, None, 12)},
+         'B': {'hueftR': (None, None, 10), 'ellbogenR': (93, 6)}})

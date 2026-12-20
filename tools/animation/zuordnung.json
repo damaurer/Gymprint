@@ -2636,7 +2636,7 @@
   "motion": "m-oblique-crunch-raised"
  },
  "ex-oblique-crunches-on-the-floor": {
-  "motion": "m-side-oblique-floor"
+  "motion": "a-oblique-crunches-on-the-floor"
  },
  "ex-ohp": {
   "motion": "m-ohp-stand"

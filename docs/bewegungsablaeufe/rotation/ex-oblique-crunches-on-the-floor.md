@@ -18,8 +18,8 @@ Ellbogen zeigt zur Decke.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Hoch (0,0–1,0 s):** seitliche Rumpfbeugung nach links; Brustkorb hebt sich 15 cm, linker Ellbogen wandert 20 cm
-   Richtung Becken.
+1. **Hoch (0,0–1,0 s):** seitliche Rumpfbeugung nach links um 32°; Brustkorb hebt sich 15 cm, linker Ellbogen wandert
+   34 cm Richtung Becken und 12 cm höher.
 2. **Halten (1,0–2,0 s).**
 3. **Senken (2,0–3,0 s).**
 
@@ -27,7 +27,7 @@ Ellbogen zeigt zur Decke.
 
 | Punkt | Unten | Oben | Bahn |
 |---|---|---|---|
-| Linker Ellbogen | über der Schulter | 20 cm näher an der Hüfte, 15 cm höher | Bogen |
+| Linker Ellbogen | über der Schulter | 34 cm näher an der Hüfte, 12 cm höher | Bogen |
 
 ## Bleibt ruhig
 
