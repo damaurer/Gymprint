@@ -993,6 +993,13 @@
         "whichTitleRemoved": "Welches Gerät fehlte?",
         "whichText": "Du hast {{name}} übersprungen. Mehrere Geräte passen; wähle das, an dem du trainieren wolltest.",
         "whichThanks": "{{name}} gemeldet. Für dich gilt das sofort."
+      },
+      "muscles": {
+        "title": "Trainierte Muskeln",
+        "primary": "Hauptsächlich trainiert",
+        "secondary": "Mitbeteiligt",
+        "set": "{{count}} Satz",
+        "sets": "{{count}} Sätze"
       }
     },
     "completeSide": "Seite abschließen",
@@ -1942,5 +1949,9 @@
     "partialOne": "1 Foto ließ sich nicht auswerten.",
     "savedMany": "{{count}} Geräte hinzugefügt",
     "queuedMany": "{{count}} Geräte gespeichert, sie werden übertragen, sobald eine Verbindung besteht."
+  },
+  "bodyMap": {
+    "front": "Vorne",
+    "back": "Hinten"
   }
 }

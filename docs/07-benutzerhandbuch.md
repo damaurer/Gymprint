@@ -436,6 +436,7 @@ Das Training läuft im **Vollbild ohne Navigation**. Der Bildschirm bleibt einge
 
 - **Kopf:** „Tag B Pull · gespeichert“ und die „Gesamtdauer“ groß, darunter aktive Zeit und Pausen.
 - **Kacheln:** Sätze, Volumen (bei Intervall und Ausdauer Arbeitszeit und Distanz) und **„Plan erfüllt“** in Prozent mit Balken (ohne Plan „ohne Plan“). Darunter „Übersprungen: …“ und „Ersetzt: …“.
+- **„Trainierte Muskeln“:** dein Körper von vorn und hinten; die Muskeln, die du trainiert hast, leuchten. Hauptsächlich trainierte Muskeln leuchten kräftig, mitbeteiligte schwächer. Daneben (auf dem Smartphone darunter) stehen dieselben Muskeln als Liste mit der Zahl der Sätze. Grundlage sind die Muskelgruppen jeder Übung, bei der du mindestens einen Arbeitssatz erfasst hast.
 - **„Neue Bestleistung“:** je Bestwert eine hervorgehobene Karte mit Übung, Art (z. B. „Schwerstes Gewicht“, „Längste Haltezeit“) und Wert.
 - **„Im Vergleich zum letzten Mal“:** je Übung eine Zeile mit Pfeil und Text („besser“, „gleich“, „schlechter“ mit dem Unterschied), verglichen mit dem letzten Mal an diesem Plan. Beim ersten Mal steht dort, dass der Vergleich beim nächsten Mal kommt.
 - **„Übungen“:** je Übung Sätze, Volumen, bestes Set, bei AMRAP und EMOM „Runden je Zeitfenster“.

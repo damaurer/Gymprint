@@ -993,6 +993,13 @@
         "whichTitleRemoved": "Which device was missing?",
         "whichText": "You skipped {{name}}. Several devices fit; pick the one you wanted to use.",
         "whichThanks": "{{name}} reported. It applies to you right away."
+      },
+      "muscles": {
+        "title": "Muscles worked",
+        "primary": "Mainly worked",
+        "secondary": "Also involved",
+        "set": "{{count}} set",
+        "sets": "{{count}} sets"
       }
     },
     "completeSide": "Complete side",
@@ -1942,5 +1949,9 @@
     "partialOne": "1 photo could not be analyzed.",
     "savedMany": "{{count}} machines added",
     "queuedMany": "{{count}} machines saved; they will be uploaded once you are online."
+  },
+  "bodyMap": {
+    "front": "Front",
+    "back": "Back"
   }
 }
