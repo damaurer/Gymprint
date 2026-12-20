@@ -689,3 +689,69 @@ mv('ex-forward-drag-with-press', forward_drag(),
    props=fd_props(),
    soll={'A': {'rumpf': (30, 3), 'ellbogenR': (100, 3)},
          'Cp': {'rumpf': (30, 3), 'ellbogenL': (0, 5)}})
+
+
+# ---------- Kettlebell (#1898, kettlebell.md): 16 kg, Kugel Ø 21 cm, Henkel Rundstahl Ø 33 mm, Fenster 19 cm ----------
+KB_COLOR = '#C9A227'      # Wettkampf 16 kg gelb
+
+
+def kb_rack(p, side):
+    """Pose-Punkt KB<Seite> der Kugelmitte im Rack: außen am Unterarm kurz vor dem Handgelenk anliegend."""
+    from lib import fk
+    sx = 1 if side == 'L' else -1
+    e, w = fk(p, ROOT0)['forearm' + side]
+    f = _norm([w[i] - e[i] for i in range(3)])
+    out = _norm([sx * 1.0 - f[0] * sx * f[0], -f[1] * sx * f[0], -f[2] * sx * f[0]])   # quer zum Unterarm nach außen
+    c = [w[i] - 0.09 * f[i] + 0.11 * out[i] + (0.08 if i == 1 else 0.0) for i in range(3)]   # 8 cm zum Körper
+    return dict(p, **{'KB' + side + 'x': c[0], 'KB' + side + 'y': c[1], 'KB' + side + 'z': c[2]})
+
+
+def kb_rack_props(side):
+    """Kugel am Pose-Punkt, Henkel diagonal in der Faust (Achse der Hand), Hörner zur Kugel."""
+    from lib import _skeleton
+    sk = _skeleton()['hand' + side]
+    h = [sk['m'][i][3] for i in range(3)]
+    g = [h[i] + 0.45 * (sk['tail'][i] - h[i]) for i in range(3)]
+    ax = [sk['m'][i][2] for i in range(3)]
+    a = on('hand' + side, [g[i] - 0.095 * ax[i] for i in range(3)])
+    b = on('hand' + side, [g[i] + 0.095 * ax[i] for i in range(3)])
+    return [{'t': 'ball', 'r': 0.105, 'pt': 'KB' + side, 'color': KB_COLOR},
+            G.rohr(a, b, 0.0165, '#2A2E37'), G.rohr(a, 'p:KB' + side, 0.0165, '#2A2E37'),
+            G.rohr(b, 'p:KB' + side, 0.0165, '#2A2E37')]
+
+
+# ---------- #2004 Front-Rack-Tragen ----------
+FR_UP = 20          # Oberarm 20° nach vorn (Ellbogen 10 cm vor dem Schultergelenk, 5 cm vor den Rippen)
+FR_ELBOW = 120
+
+
+def rack_arms(p):
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        a = math.radians(FR_UP)
+        e = [S[0] - sx * 0.01, S[1] - 0.29 * math.sin(a), S[2] - 0.29 * math.cos(a)]
+        # Unterarm in der Ebene nach vorn oben gebeugt; Hand zur Mitte (Hände 15 cm auseinander)
+        b = math.radians(FR_UP + FR_ELBOW)
+        g = [sx * 0.075, e[1] - 0.317 * math.sin(b), e[2] - 0.317 * math.cos(b)]
+        p = arm_exact(p, side, g, [sx * 0.25, -0.3, -1.0])
+        p = kb_rack(p, side)
+    return p
+
+
+def front_rack():
+    return walk4(0.0, 0.45, 0.900, 0.930, 0.05, 0.10, head=0, arms=rack_arms)
+
+
+mv('ex-front-rack-carry', front_rack(),
+   ('Zwei Kettlebells (2 × 16 kg) im Front Rack: Oberarme am Rumpf, Ellbogen 120°, Hände vor der Brust auf 138 cm, '
+    '15 cm auseinander, Kugeln außen auf den Unterarmen.',
+    {'A': 'Rechte Ferse setzt 45 cm vor dem linken Fuß auf, linke Ferse hebt sich.',
+     'B': 'Linkes Bein schwingt 5 cm hoch vor, Becken 3 cm höher.',
+     'C': 'Linke Ferse setzt auf.', 'D': 'Rechtes Bein schwingt vor.'},
+    'Rack-Haltung, Rumpf senkrecht; die Hände bewegen sich nicht gegen den Brustkorb. Ansicht geht mit.',
+    'Füße am Boden, beim Abdruck auf dem Ballen.'),
+   [['A', 'B', 6], ['B', 'C', 7], ['C', 'D', 6], ['D', 'A', 7]] * 5,
+   {'cam': [-2.3, -2.4, 1.20], 'target': [0.0, 0.0, 0.95], 'lens': 32},
+   props=kb_rack_props('L') + kb_rack_props('R'),
+   soll={'A': {'ellbogenR': (120, 3), 'ellbogenL': (120, 3), 'griffR': (-7.5, None, 138), 'rumpf': (0, 3)},
+         'B': {'griffR': {'xyz': (None, None, 141), 'tol': 2.0}}})

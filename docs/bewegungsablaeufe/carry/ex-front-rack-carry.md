@@ -13,7 +13,8 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 2 × 16 kg.
 
 ## Haltung
 
-- **Arme:** Oberarme am Rumpf, Ellbogen 120° gebeugt, unter den Handgelenken, 5 cm vor den Rippen; Hände vor der
+- **Arme:** Oberarme am Rumpf, 20° nach vorn, Ellbogen 120° gebeugt, 5 cm vor den Rippen (die
+  Unterarme stehen dabei 40° nach vorn geneigt, die Ellbogen liegen nicht unter den Handgelenken); Hände vor der
   Brust auf Höhe der Schlüsselbeine (138 cm), 15 cm auseinander, Henkel diagonal in der Hand; Kugeln liegen außen auf
   den Unterarmen und an den Oberarmen.
 - **Rumpf:** senkrecht, Bauch fest, kein Zurücklehnen.
@@ -28,7 +29,7 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 2 × 16 kg.
 
 | Punkt | Anfang | Je Doppelschritt | Bahn |
 |---|---|---|---|
-| Becken | 90 cm | 90 cm vorwärts | gerade |
+| Becken | 90–93 cm | 90 cm vorwärts | gerade, ±1,5 cm |
 | Hände | 138 cm, vor der Brust | gehen mit | gerade |
 
 ## Bleibt ruhig
