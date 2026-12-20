@@ -3974,7 +3974,7 @@
   "motion": "m-woodchop"
  },
  "ex-standing-calf-raise-machine": {
-  "motion": "m-calf-machine"
+  "motion": "a-standing-calf-raise-machine"
  },
  "ex-standing-calf-stretch": {
   "motion": "m-calf-wall-straight"

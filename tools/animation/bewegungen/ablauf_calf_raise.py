@@ -1278,3 +1278,23 @@ mv('ex-standing-barbell-calf-raise', {'A': rock(0, bar_back=0.05), 'B': rock(-40
    soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'huefteR': (3, 4), 'rumpf': (0, 3)},
          'B': {'knieR': (5, 3), 'rumpf': (0, 3)},
          'Weg': {'zehenR': ('A', 'B', (0, 0, 0)), 'griffR': ('A', 'B', (0, 0, 10))}})
+
+
+# ---------- ex-standing-calf-raise-machine (#1970): stehende Wadenmaschine, aus 0° hoch, dann tief, zurück zur Mitte ----------
+scm = {k: calfrise(d) for k, d in (('A', 0), ('B', -35), ('C', 20))}
+SCM_UP = round((scm['B']['PADz'] - scm['A']['PADz']) * 100)
+SCM_DOWN = round((scm['A']['PADz'] - scm['C']['PADz']) * 100)
+mv('ex-standing-calf-raise-machine', scm,
+   ('Stehende Wadenmaschine: Fußballen auf der Kante des 15 cm hohen Blocks, Fersen frei, hüftbreit, Fußspitzen nach '
+    'vorn; Schultern unter den Polstern, Hände an den Griffen; Knie 5°, Rumpf aufrecht; Last 40 kg.',
+    {'A': 'Sprunggelenke 0°, Fersen auf Kantenhöhe.',
+     'B': f'Sprunggelenke 35° Plantarflexion, Körper und Polster {SCM_UP} cm höher; 0,3 s gehalten.',
+     'C': f'Sprunggelenke 20° Dorsalflexion, Körper und Polster {SCM_DOWN} cm unter der Ausgangslage.'},
+    'Knie, Hüfte, Rumpf, Hände.', 'Fußballen auf dem Block.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.3)], ['B', 'C', s(2.0)], ['C', 'A', s(0.7)]],
+   cam={'cam': [-3.2, -0.80, 0.50], 'target': [0.0, 0.0, 0.95], 'lens': 40}, ground='none',
+   props=[step_box(WS_BALL[0], 0.15, breit=0.50, tief=0.15)] + waden_stehend(scm['A']),
+   soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'huefteR': (0, 5), 'rumpf': (0, 3)},
+         'B': {'knieR': (5, 3), 'huefteR': (0, 5), 'rumpf': (0, 3)},
+         'C': {'knieR': (5, 3), 'rumpf': (0, 3)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})

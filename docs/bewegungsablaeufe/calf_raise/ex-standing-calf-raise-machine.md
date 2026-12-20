@@ -19,9 +19,9 @@ Gerät: [Wadenmaschinen (stehend, sitzend)](../geraete/wadenmaschine.md), stehen
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke 0° → 35° Plantarflexion, Körper steigt 6 cm.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke 0° → 35° Plantarflexion, Körper steigt 9 cm.
 2. **Halten (1,0–1,3 s).**
-3. **Tief (1,3–3,3 s):** langsam auf 20° Dorsalflexion, Fersen 6 cm unter der Kante, Körper 5 cm unter der Ausgangslage.
+3. **Tief (1,3–3,3 s):** langsam auf 20° Dorsalflexion, Fersen 6 cm unter der Kante, Körper 6 cm unter der Ausgangslage.
 4. **Zurück zur Mitte (3,3–4,0 s):** auf 0°.
 
 ## Wege
@@ -29,7 +29,7 @@ Gerät: [Wadenmaschinen (stehend, sitzend)](../geraete/wadenmaschine.md), stehen
 | Punkt | Anfang | Umkehrpunkte | Bahn |
 |---|---|---|---|
 | Fersen | auf Kantenhöhe | 10 cm über / 6 cm unter der Kante | Bogen |
-| Schulterpolster | Ausgangshöhe | +6 cm / −5 cm | senkrecht |
+| Schulterpolster | Ausgangshöhe | +9 cm / −6 cm | senkrecht |
 
 ## Bleibt ruhig
 
