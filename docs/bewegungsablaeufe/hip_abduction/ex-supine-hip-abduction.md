@@ -16,7 +16,7 @@ Matte. Widerstandsband um beide Unterschenkel knapp über den Sprunggelenken, be
 ## Ausgangsposition
 
 - **Kontakt:** Hinterkopf, Schulterblätter, Rücken, Becken, Beinrückseiten und Fersen liegen auf.
-- **Beine:** gestreckt, geschlossen (Fersen 10 cm auseinander), Zehen zeigen senkrecht nach oben, Sprunggelenke 0°.
+- **Beine:** gestreckt, geschlossen (3° Abspreizung, Fersen 24 cm auseinander), Zehen zeigen senkrecht nach oben, Sprunggelenke 0°.
 - **Becken und Wirbelsäule:** neutral, Lendenwirbelsäule mit natürlicher kleiner Lücke zum Boden.
 - **Arme:** gestreckt neben dem Körper, Handflächen auf dem Boden, 10 cm neben dem Becken.
 - **Kopf:** liegt auf, Blick zur Decke.
@@ -24,7 +24,8 @@ Matte. Widerstandsband um beide Unterschenkel knapp über den Sprunggelenken, be
 ## Ablauf (eine Wiederholung 3,5 s)
 
 1. **Öffnen (0,0–1,0 s):** Beide Hüften spreizen gleichzeitig von 3° auf 30° ab. Jede Ferse gleitet auf dem Boden auf
-   einem Bogen (Radius 90 cm um das Hüftgelenk) 40 cm nach außen und 5 cm Richtung Kopf; Fersenabstand am Ende 90 cm.
+   einem Bogen (Radius 90 cm um das Hüftgelenk) 40 cm nach außen und 12 cm Richtung Kopf; Fersenabstand am Ende
+   104 cm (Hüftgelenk 7 cm plus 45 cm je Seite).
    Die Zehen bleiben senkrecht nach oben gerichtet, die Knie gestreckt.
 2. **Halten (1,0–1,5 s):** außen halten, Band gespannt.
 3. **Schließen (1,5–3,5 s):** langsam zurück bis zum Ausgangsabstand.
@@ -33,8 +34,8 @@ Matte. Widerstandsband um beide Unterschenkel knapp über den Sprunggelenken, be
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Ferse | 5 cm rechts der Mitte | 45 cm rechts der Mitte | gleitet auf dem Boden, Bogen |
-| Linke Ferse | 5 cm links der Mitte | 45 cm links der Mitte | gespiegelt |
+| Rechte Ferse | 12 cm rechts der Mitte | 52 cm rechts der Mitte | gleitet auf dem Boden, Bogen |
+| Linke Ferse | 12 cm links der Mitte | 52 cm links der Mitte | gespiegelt |
 | Becken, Oberkörper | liegen | unverändert | stehen |
 
 ## Bleibt ruhig

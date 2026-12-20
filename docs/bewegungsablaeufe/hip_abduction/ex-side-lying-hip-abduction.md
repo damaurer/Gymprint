@@ -25,7 +25,7 @@ Matte, kein Gewicht.
 ## Ablauf (eine Wiederholung 3,5 s)
 
 1. **Anheben (0,0–1,0 s):** Die rechte Hüfte spreizt von 0° auf 40° ab. Der rechte Knöchel hebt sich auf einem Bogen
-   (Radius 85 cm um das Hüftgelenk) 55 cm über den linken Knöchel und rückt 7 cm Richtung Kopf. Das Bein bleibt
+   (Radius 85 cm um das Hüftgelenk) 55 cm über den linken Knöchel und rückt 20 cm Richtung Kopf. Das Bein bleibt
    gestreckt und genau in der Körperebene (weder vor noch hinter dem Körper), Zehen zeigen nach vorn, nicht zur Decke.
 2. **Halten (1,0–1,5 s):** oben halten.
 3. **Absenken (1,5–3,5 s):** langsam zurück, bis der rechte Fuß auf dem linken liegt.

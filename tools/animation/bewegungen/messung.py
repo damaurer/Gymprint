@@ -14,10 +14,13 @@ Winkel (Beugung aus der Neutralstellung wie in der README der Beschreibungen):
 
   knieL/R, ellbogenL/R: Winkel zwischen den Knochen (0 = gestreckt)
   rumpf: Neigung Hüftgelenkmitte → Schultermitte gegen die Senkrechte, nach vorn positiv, zurück negativ
-  abduktionL/R: Winkel des Oberschenkels aus der Sagittalebene heraus, nach außen positiv (im Stand gegen die
-  Senkrechte in der Frontalebene, im Sitz in der Waagerechten)
+  abduktionL/R: Winkel des Oberschenkels aus der Sagittalebene des Beckens heraus (Ebene senkrecht zur Linie der
+  Hüftgelenke), nach außen positiv; gilt im Stand, Sitz und Liegen
   beugungL/R: Oberschenkel gegen die Senkrechte in der Sagittalebene, nach vorn positiv (Hüftbeugung bei aufrechtem
   Rumpf)
+  huefteL/R: Winkel zwischen Oberschenkel und Rumpflinie nach unten (Hüftbeugung in jeder Lage, ohne Richtung)
+  knieabstand, fussabstand: Abstand der Kniegelenke bzw. Sprunggelenke in cm (Mitte zu Mitte)
+  schenkel: Winkel zwischen den Oberschenkeln (Öffnung, z. B. Clamshell)
   becken_quer: Neigung der Linie der Hüftgelenke gegen die Waagerechte, rechts höher positiv
   schultern_quer: dasselbe für die Schultergelenke
 
@@ -77,8 +80,18 @@ def winkel(pose, anchor):
         w['ellbogen' + s] = _ang(ua, fa)
         out = 1 if s == 'L' else -1  # nach außen: links +x, rechts −x
         lt = math.sqrt(sum(x * x for x in th))
-        w['abduktion' + s] = math.degrees(math.asin(max(-1.0, min(1.0, out * th[0] / lt))))
+        lat = _sub(r['thighL'][0], r['thighR'][0])            # Querachse des Beckens (nach links)
+        ll = math.sqrt(sum(x * x for x in lat))
+        c = sum(th[i] * lat[i] for i in range(3)) / (lt * ll)
+        w['abduktion' + s] = math.degrees(math.asin(max(-1.0, min(1.0, (1 if s == 'L' else -1) * c))))
         w['beugung' + s] = math.degrees(math.atan2(-th[1], -th[2]))
+    w['schenkel'] = _ang(_sub(r['thighL'][1], r['thighL'][0]), _sub(r['thighR'][1], r['thighR'][0]))
+    up = _sub([(r['upperarmL'][0][i] + r['upperarmR'][0][i]) / 2 for i in range(3)],
+              [(r['thighL'][0][i] + r['thighR'][0][i]) / 2 for i in range(3)])
+    for s in 'LR':  # Hüftbeugung gegen die Rumpflinie (in jeder Lage)
+        w['huefte' + s] = _ang(_sub(r['thigh' + s][1], r['thigh' + s][0]), [-x for x in up])
+    w['knieabstand'] = math.dist(pt['knieL'], pt['knieR'])            # cm, Mitte zu Mitte
+    w['fussabstand'] = math.dist(pt['knoechelL'], pt['knoechelR'])     # cm, Sprunggelenk zu Sprunggelenk
     sm = [(pt['schulterL'][i] + pt['schulterR'][i]) / 2 for i in range(3)]
     hm = pt['becken']
     d = _sub(sm, hm)

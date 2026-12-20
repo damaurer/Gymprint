@@ -23,7 +23,7 @@ Sitz 48 cm hoch, Lehne 15° zurück; Polster außen an den Knien, Achsen unter d
 ## Ablauf (eine Wiederholung 4,5 s)
 
 1. **Auseinanderdrücken (0,0–1,5 s):** beide Hüften von 3° auf 45° Abspreizung; Knie wandern je 33 cm auf
-   waagerechtem Bogen nach außen, bis 70 cm Abstand.
+   waagerechtem Bogen (Radius 45 cm um das Hüftgelenk) nach außen, bis 78 cm Abstand.
 2. **Halten (1,5–2,5 s):** außen halten.
 3. **Schließen (2,5–4,5 s):** kontrolliert zurück.
 
@@ -31,8 +31,8 @@ Sitz 48 cm hoch, Lehne 15° zurück; Polster außen an den Knien, Achsen unter d
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | 10 cm rechts der Mitte | 35 cm rechts der Mitte | Bogen, 33 cm |
-| Linkes Knie | 10 cm links der Mitte | 35 cm links der Mitte | gespiegelt |
+| Rechtes Knie | 10 cm rechts der Mitte | 39 cm rechts der Mitte | Bogen, 33 cm |
+| Linkes Knie | 10 cm links der Mitte | 39 cm links der Mitte | gespiegelt |
 | Becken, Rumpf | Sitz, Lehne | unverändert | stehen |
 
 ## Bleibt ruhig

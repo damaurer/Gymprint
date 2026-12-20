@@ -22,7 +22,7 @@ Matte. Miniband 5 cm oberhalb beider Kniegelenke um beide Oberschenkel; in der A
 - **Rumpf:** gerade, Wirbelsäule neutral, Schultern übereinander.
 - **Becken:** senkrecht gestapelt (rechter Beckenkamm genau über dem linken).
 - **Beine:** Hüften 45° gebeugt, Knie 90° gebeugt, Beine übereinander; Fersen übereinander, Füße liegen aneinander, in
-  Verlängerung der Wirbelsäule nach hinten. Knie 50 cm vor der Rumpflinie.
+  Verlängerung der Wirbelsäule nach hinten. Knie 32 cm vor der Rumpflinie.
 - **Rechter Arm:** rechte Hand flach auf dem Boden vor der Brust, Ellbogen 90° gebeugt.
 
 ## Ablauf (eine Wiederholung 4,0 s)

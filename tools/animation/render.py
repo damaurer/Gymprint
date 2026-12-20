@@ -133,13 +133,16 @@ for p in EX.get('props', []):
             mat_ = solid('band' if p.get('band') else 'cable', '#C8354F' if p.get('band') else '#9AA3B2', 0 if p.get('band') else .8, .4)
         o = cyl(p.get('r', .006), 1.0, mat_)
         o.rotation_euler = (0, 0, 0)
-        o['ends'] = json.dumps([p['from'], p.get('to', 'hands')])  # Ende: Punkt, Knochen/Hand oder {"at": …, "off": […]}
+        o['ends'] = json.dumps([p['from'], p.get('to', 'hands')])
+        if p.get('id'): o['lid'] = p['id']  # Länge für Requisiten, die dem Seil folgen ('follow')  # Ende: Punkt, Knochen/Hand oder {"at": …, "off": […]}
         PROPS.append(('line', o))
     if t == 'box':  # Bank, Polster, Kasten, Kabelturm; "rot" kippt um die Querachse (Schrägbank), in Grad
         bpy.ops.mesh.primitive_cube_add(location=p['loc'], scale=p['scale'])
         b = bpy.context.active_object
         b.rotation_euler = (math.radians(p.get('rot', 0)), 0, 0)
         b.data.materials.append(solid('prop' + p.get('color', ''), p.get('color', '#2A3142')))
+        if p.get('follow'):  # hebt sich mit einem Seil: z + ratio × (Länge − l0), z. B. Gewichtsstapel bei 2:1
+            b['follow'] = json.dumps(p['follow']); b['base'] = list(p['loc']); PROPS.append(('follow', b))
 
 cam_d = bpy.data.cameras.new('cam'); cam_d.lens = EX.get('lens', 50)
 cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
@@ -173,6 +176,7 @@ def lowest():
     M = np.array(body.matrix_world, dtype=np.float32)
     return float((co @ M[:3, :3].T + M[:3, 3])[:, 2].min())
 POINTS = {}
+LENGTHS = {}
 def pose(phi, anchor):
     def solve(off):
         posed = {}
@@ -216,8 +220,8 @@ def pose(phi, anchor):
     shift = Vector((0, 0, 0))
     if (ground == 'floor' and abs(low) > .002) or low < -.002:
         shift = Vector((0, 0, -low))
-        if ground != 'floor':  # im Protokoll sichtbar: diese Pose wäre ohne Korrektur in den Boden gesunken
-            print('boden', EX.get('id', ''), round(low, 3), flush=True)
+        # im Protokoll sichtbar: diese Pose wäre ohne Korrektur in den Boden gesunken (bei "floor": Abstand zum Boden)
+        print('boden' if ground != 'floor' else 'boden-floor', EX.get('id', ''), round(low, 3), flush=True)
         posed = {n: Matrix.Translation(shift) @ m for n, m in posed.items()}
         apply(posed)
     def grip(n):
@@ -242,6 +246,10 @@ def pose(phi, anchor):
             f, t_ = json.loads(o['ends']); a = end(f); b = end(t_); d = b - a
             o.location = (a + b) / 2; o.scale = (1, 1, d.length)
             o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+            if o.get('lid'): LENGTHS[o['lid']] = d.length
+        elif kind == 'follow':  # nach den Seilen (Seile stehen in PROPS davor)
+            fo = json.loads(o['follow']); base = Vector(o['base'])
+            o.location = base + Vector((0, 0, fo.get('ratio', .5) * (LENGTHS.get(fo['line'], fo['l0']) - fo['l0'])))
         elif kind.startswith('bone:'):  # am Ende eines Knochens, z. B. Scheibe am Kopf
             o.location = tail(posed, kind[5:]) + Vector(o['off'])
         else:

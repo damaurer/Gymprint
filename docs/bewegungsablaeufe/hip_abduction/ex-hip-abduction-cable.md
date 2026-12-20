@@ -11,11 +11,11 @@ seitlich vom Körper weg angehoben, das Kabel läuft dabei vor dem Standbein vor
 
 Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md).
 
-Untere Rolle 10 cm hoch, 70 cm links der Körpermitte. Manschette am rechten Knöchel. Haltegriff am Turm 110 cm hoch.
+Untere Rolle 10 cm hoch, 70 cm links der Körpermitte und 8 cm vor der Körperebene (Seil läuft vor dem linken Schienbein). Manschette am rechten Knöchel. Haltegriff am Turm 110 cm hoch.
 
 ## Ausgangsposition
 
-- **Kontakt:** linker Fuß flach, rechter Fuß schwebt 2 cm über dem Boden, 5 cm links neben dem linken Fuß und 3 cm
+- **Kontakt:** linker Fuß flach, rechter Fuß schwebt 1 cm über dem Boden, 5 cm links neben dem linken Fuß und 3 cm
   davor (vom Kabel über die Mitte gezogen, 10° Adduktion).
 - **Standbein links:** Knie 5° gebeugt, Fußspitze nach vorn.
 - **Rechtes Bein:** gestreckt, Fußspitze nach vorn.
@@ -25,8 +25,8 @@ Untere Rolle 10 cm hoch, 70 cm links der Körpermitte. Manschette am rechten Kn�
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Abspreizen (0,0–1,2 s):** Rechte Hüfte von 10° Adduktion auf 35° Abspreizung (45° Weg); der Knöchel läuft auf
-   einem Bogen (Radius 85 cm) 70 cm nach rechts und 15 cm nach oben, bis er 65 cm rechts des linken Knöchels und 17 cm
-   hoch steht. Das Kabel läuft vor dem linken Schienbein vorbei zum rechten Knöchel.
+   einem Bogen (Radius 85 cm) 64 cm nach rechts und 14 cm nach oben, bis er 59 cm rechts des linken Knöchels steht
+   (Fuß 15 cm über dem Boden). Das Kabel läuft vor dem linken Schienbein vorbei zum rechten Knöchel.
 2. **Halten (1,2–1,7 s):** Bein außen halten.
 3. **Zurück (1,7–4,0 s):** langsam bis 10° Adduktion zurück.
 
@@ -34,7 +34,7 @@ Untere Rolle 10 cm hoch, 70 cm links der Körpermitte. Manschette am rechten Kn�
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Knöchel | 5 cm links des linken Knöchels, 2 cm hoch | 65 cm rechts, 17 cm hoch | Bogen, 72 cm |
+| Rechter Knöchel | 5 cm links des linken Knöchels, Fuß 1 cm über dem Boden | 59 cm rechts, Fuß 15 cm über dem Boden | Bogen, 67 cm |
 | Becken, Schultern | waagerecht | unverändert | stehen |
 
 ## Bleibt ruhig
@@ -47,4 +47,4 @@ Oberkörper kippt zur Gegenseite; Bein dreht nach außen; Becken zieht hoch; Sch
 
 ## Kamera
 
-Von vorn, Kamerahöhe 70 cm; Turm links im Bild.
+Von vorn, Kamerahöhe 70 cm; Turm rechts im Bild (links der Figur).

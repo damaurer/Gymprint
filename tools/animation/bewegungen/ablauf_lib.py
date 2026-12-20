@@ -106,3 +106,43 @@ def turn(p, bones, deg, axis='z'):
     for n in bones:
         out[n] = _angles(n, _mul(G, _matrix(n, p.get(n, 0.0))))
     return out
+
+
+def turn_about(p, bones, axis, deg):
+    """Knochen starr um eine Achse in Richtung axis (Welt) drehen; liegt der Kopf des ersten Knochens auf der Achse,
+    bleibt er stehen (z. B. Bein um die Achse Hüfte–Ferse)."""
+    import math as _mm
+    from lib import _angles, _matrix, _mul
+    n = _mm.sqrt(sum(x * x for x in axis))
+    x, y, z = (v / n for v in axis)
+    a = _mm.radians(deg)
+    c, s_, t = _mm.cos(a), _mm.sin(a), 1 - _mm.cos(a)
+    G = [[t * x * x + c, t * x * y - s_ * z, t * x * z + s_ * y],
+         [t * x * y + s_ * z, t * y * y + c, t * y * z - s_ * x],
+         [t * x * z - s_ * y, t * y * z + s_ * x, t * z * z + c]]
+    out = dict(p)
+    for b in bones:
+        out[b] = _angles(b, _mul(G, _matrix(b, p.get(b, 0.0))))
+    return out
+
+
+def dir_to(n, d):
+    """Winkel, mit denen Knochen n genau in Weltrichtung d zeigt: kürzeste Drehung aus der Ruherichtung (drei Winkel,
+    anders als point immer exakt, auch wo die Ruherichtung schräg liegt, z. B. Schienbein waagerecht)."""
+    import math as _mm
+    from lib import _angles, _norm, _rest_dir
+    r = _rest_dir(n)
+    d = _norm(d)
+    c = sum(r[i] * d[i] for i in range(3))
+    ax = [r[1] * d[2] - r[2] * d[1], r[2] * d[0] - r[0] * d[2], r[0] * d[1] - r[1] * d[0]]
+    sn = _mm.sqrt(sum(x * x for x in ax))
+    if sn < 1e-9:
+        G = [[1, 0, 0], [0, 1, 0], [0, 0, 1]] if c > 0 else [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]
+    else:
+        x, y, z = (v / sn for v in ax)
+        a = _mm.atan2(sn, c)
+        cc, s_, t = _mm.cos(a), _mm.sin(a), 1 - _mm.cos(a)
+        G = [[t * x * x + cc, t * x * y - s_ * z, t * x * z + s_ * y],
+             [t * x * y + s_ * z, t * y * y + cc, t * y * z - s_ * x],
+             [t * x * z - s_ * y, t * y * z + s_ * x, t * z * z + cc]]
+    return _angles(n, G)
