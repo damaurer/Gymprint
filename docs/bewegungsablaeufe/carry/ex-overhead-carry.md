@@ -19,21 +19,21 @@ gedrückt.
 ## Haltung
 
 - **Rechter Arm:** Schulter 180° gebeugt, Arm senkrecht, Ellbogen 0°, Bizeps neben dem Ohr; Hantel längs zur
-  Gehrichtung (Neutralgriff), Griffmitte senkrecht über dem rechten Schultergelenk, 203 cm hoch.
+  Gehrichtung (Neutralgriff), Griffmitte senkrecht über dem rechten Schultergelenk, 205 cm hoch.
 - **Linker Arm:** hängt seitlich, 15° abgespreizt.
 - **Rumpf:** senkrecht, Rippen unten (kein Hohlkreuz), Becken waagerecht; Blick nach vorn.
 
 ## Ablauf (ein Doppelschritt 1,1 s)
 
-1. Schritte je 45 cm, Fuß hebt 5 cm, Ferse–Ballen; Becken ±1,5 cm.
+1. Schritte je 45 cm, Fuß hebt 5 cm, Ferse–Ballen; Becken 90–93 cm.
 2. Die Hantel bleibt senkrecht über der Schulter, schwankt höchstens 3 cm.
 
 ## Wege
 
 | Punkt | Anfang | Je Doppelschritt | Bahn |
 |---|---|---|---|
-| Hantel | 203 cm über der rechten Schulter | geht mit | gerade |
-| Becken | 90 cm | 90 cm vorwärts | gerade |
+| Hantel | 205 cm über der rechten Schulter | geht mit | gerade |
+| Becken | 90–93 cm | 90 cm vorwärts | gerade |
 
 ## Bleibt ruhig
 

@@ -2786,7 +2786,7 @@
   "motion": "m-curl-high-cable"
  },
  "ex-overhead-carry": {
-  "motion": "m-overhead-carry-one"
+  "motion": "a-overhead-carry"
  },
  "ex-overhead-lat": {
   "motion": "m-seated-overhead-partner"

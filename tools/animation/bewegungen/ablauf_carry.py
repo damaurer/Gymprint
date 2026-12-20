@@ -910,3 +910,53 @@ mv('ex-kettlebell-farmers-walk', kb_farmer(),
    {'cam': [-2.3, -2.4, 1.00], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=kb_rack_props('L', '#2F6B3A') + kb_rack_props('R', '#2F6B3A'),
    soll={'A': {'becken': (None, None, 89)}, 'B': {'becken': (None, None, 93)}})
+
+
+# ---------- #2007 Überkopf-Tragen ----------
+OH_TWIST = {0: -38, 1: -54}       # Unterarm so gedreht, dass die Hantel längs zur Gehrichtung liegt
+
+
+def _arm_len(side):
+    return _blen('upperarm' + side) + _blen('forearm' + side) + 0.45 * _blen('hand' + side)
+
+
+def oh_arms(press, twist=None):
+    """Rechter Arm: press 0 = Hantel an der Schulter (Griff auf Schulterhöhe, Neutralgriff), 1 = senkrecht über dem
+    Schultergelenk; linker Arm hängt 15° abgespreizt."""
+    tw = OH_TWIST[press] if twist is None else twist
+
+    def f(p):
+        S = joint(p, 'upperarmR')
+        if press:
+            p = arm_exact(p, 'R', [S[0], S[1], S[2] + _arm_len('R') - 1e-4], [-1.0, 0.0, 0.0])
+        else:
+            p = arm_exact(p, 'R', [S[0] - 0.02, S[1] - 0.07, S[2] + 0.02], [-0.3, -0.6, -1.0])
+        p = twist_arms(p, tw, 'R')
+        L = joint(p, 'upperarmL')
+        a = math.radians(15)
+        p = arm_exact(p, 'L', [L[0] + 0.607 * math.sin(a), L[1], L[2] - 0.607 * math.cos(a)], [0.3, 1.0, 0.0])
+        return p
+    return f
+
+
+def overhead_carry():
+    f0 = {'L': (0.10, 0.0), 'R': (-0.10, 0.0)}
+    u = figure((0.0, 0.0, 0.935), 0, 0, f0, head=0)
+    w = walk4(0.0, 0.45, 0.900, 0.930, 0.05, 0.10, head=0, arms=oh_arms(1))
+    return dict(w, R=oh_arms(0)(u), O=oh_arms(1)(u))
+
+
+mv('ex-overhead-carry', overhead_carry(),
+   ('Aufrecht, Füße hüftbreit, Kurzhantel (15 kg) mit der rechten Hand auf der Schulter (Neutralgriff).',
+    {'R': 'Hantel an der rechten Schulter, Griff auf Schulterhöhe.',
+     'O': 'In 1 s über Kopf gedrückt: Arm senkrecht, Ellbogen 0°, Griffmitte über dem Schultergelenk (205 cm), '
+          'linker Arm hängt 15° abgespreizt.',
+     'A': 'Rechte Ferse setzt 45 cm vor dem linken Fuß auf, linke Ferse hebt sich.',
+     'B': 'Linkes Bein schwingt 5 cm hoch vor.', 'C': 'Linke Ferse setzt auf.', 'D': 'Rechtes Bein schwingt vor.'},
+    'Arm senkrecht über der Schulter, Rumpf ohne Seitneigung. Ansicht geht mit.',
+    'Füße am Boden, beim Abdruck auf dem Ballen.'),
+   [['R', 'R', 6], ['R', 'O', 24], ['O', 'A', 6]] + [['A', 'B', 6], ['B', 'C', 7], ['C', 'D', 6], ['D', 'A', 7]] * 4,
+   {'cam': [-1.6, -2.8, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 30},
+   props=db_in_hand('R', total=0.35, head=0.105, r_head=0.0575, r_grip=0.0165),
+   soll={'O': {'ellbogenR': (0, 3), 'griffR': (None, None, 205)},
+         'A': {'ellbogenR': (0, 3), 'becken': (None, None, 90)}})
