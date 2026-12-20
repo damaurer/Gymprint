@@ -42,15 +42,15 @@ def _foot_back():
     return [0.0, -math.cos(a), -math.sin(a)]
 
 
-def lg_bottom_geo(front='L'):
+def lg_bottom_geo(front='L', knee_back=LG_KNEE_BACK):
     """Lage unten: Hüftmitte (y hinter dem vorderen Sprunggelenk, z), hinteres Sprunggelenk (y, z)."""
     hip_z = LG_ANK + LG_SHIN
     hip_y = LG_THIGH
-    drop = hip_z - LG_KNEE_BACK
+    drop = hip_z - knee_back
     knee_y = hip_y + math.sqrt(LG_THIGH ** 2 - drop ** 2)
     fa = math.radians(LG_FOOT_DEG)
     ank_z = LG_BALL + 0.173 * math.sin(fa)
-    ank_y = knee_y + math.sqrt(LG_SHIN ** 2 - (ank_z - LG_KNEE_BACK) ** 2)
+    ank_y = knee_y + math.sqrt(LG_SHIN ** 2 - (ank_z - knee_back) ** 2)
     return hip_y, hip_z, ank_y, ank_z
 
 
@@ -92,9 +92,9 @@ def _leg_reach(front, back, hip_y, reach=0.845, x=LG_X):
     return back[1] + math.sqrt(reach ** 2 - dx * dx - dy * dy)
 
 
-def lg_poses(front='L', hands=True):
+def lg_poses(front='L', hands=True, knee_back=LG_KNEE_BACK):
     """Stand, Schritt aufgesetzt (Ballen hinten, Hüfte etwas zurück), unten."""
-    hy, hz, by, bz = lg_bottom_geo(front)
+    hy, hz, by, bz = lg_bottom_geo(front, knee_back)
     back = (by, bz)               # Weltlage: vorderes Sprunggelenk bleibt bei y 0, Hüfte geht hy zurück
     stand = lg_pose((0.0, LG_STAND), front, hands=hands)
     step = lg_pose((hy, _leg_reach(front, back, hy)), front, back, hands=hands)
@@ -131,14 +131,14 @@ mv('ex-alternate-back-lunges',
          'A': {'knieL': (0, 3), 'knieR': (0, 3)}})
 
 
-def lg_forward(front='L', hands=True):
+def lg_forward(front='L', hands=True, knee_back=LG_KNEE_BACK):
     """Ausfallschritt nach vorn: der hintere Fuß bleibt stehen, der vordere tritt nach vorn. Gleiche Lage unten wie
     rückwärts; Stand und Schritt in der Luft über dem hinteren Fuß. Gibt Stand, Luft, aufgesetzt, unten zurück."""
-    _, _, step, low, back = lg_poses(front, hands)
+    _, _, step, low, back = lg_poses(front, hands, knee_back)
     sf = 1 if front == 'L' else -1
     stand = lg_pose((back[0], LG_STAND), front, hands=hands, fy=back[0])
     rear = 'R' if front == 'L' else 'L'
-    hy = 0.5 * (back[0] + lg_bottom_geo()[0])
+    hy = 0.5 * (back[0] + lg_bottom_geo(front, knee_back)[0])
     flat = (back[0], LG_ANK)
     air = lg_pose((hy, _leg_reach(front, flat, hy, 0.83)), front, flat, hands=hands, fy=0.45 * back[0])
     air['foot' + rear] = dir_to('foot' + rear, FOOT_STAND)
@@ -761,3 +761,23 @@ mv('ex-dumbbell-lunges-walking', _DW,
    props=[o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
    soll={'LOWR': {'knieR': (90, 1), 'knieL': (90, 1.5), 'rumpf': (0, 2), 'becken': (None, None, 53)},
          'UPR': {'knieL': (60, 1)}, 'LOWL': {'knieL': (90, 1), 'knieR': (90, 1.5)}})
+
+
+# ---------- #2067 Ausfallschritte mit Kurzhanteln ----------
+# Vorderes Schienbein senkrecht, Knie 90° (Becken 49 cm); hinteres Knie 6 cm über dem Boden (Gelenk 12 cm).
+_DK_R = [hanging_dumbbells(p) for p in lg_forward('R', hands=False, knee_back=0.12)[:4]]
+_DK_L = [hanging_dumbbells(p) for p in lg_forward('L', hands=False, knee_back=0.12)[:4]]
+mv('ex-dumbbell-lunges',
+   {'A': _DK_R[0], 'VR': _DK_R[1], 'TR': _DK_R[2], 'BR': _DK_R[3], 'VL': _DK_L[1], 'TL': _DK_L[2], 'BL': _DK_L[3]},
+   ('Stand hüftbreit, Kurzhanteln 2 × 12,5 kg hängen seitlich im Neutralgriff (84 cm), Rumpf senkrecht.',
+    {'TR': 'Rechter Fuß vor dem linken aufgesetzt.',
+     'BR': 'Unten: rechtes Knie 90°, Schienbein senkrecht, Becken 49 cm, linkes Knie 6 cm über dem Boden; Hanteln '
+           '40 cm.',
+     'BL': 'Gespiegelt.'},
+    'Arme hängen gestreckt, Rumpf.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   fw_seq(('A', 'VR', 'TR', 'BR'), 0.6, 1.0, 0.9) + fw_seq(('A', 'VL', 'TL', 'BL'), 0.6, 1.0, 0.9),
+   {'cam': [-3.8, 0.55, 0.90], 'target': [0.0, 0.55, 0.65], 'lens': 44},
+   props=[o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
+   soll={'BR': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 40)},
+         'A': {'griffR': (None, None, 84)}, 'BL': {'knieL': (90, 1)}})

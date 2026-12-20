@@ -1261,7 +1261,7 @@
   "motion": "m-incline-protraction"
  },
  "ex-dumbbell-lunges": {
-  "motion": "m-lunge-db"
+  "motion": "a-dumbbell-lunges"
  },
  "ex-dumbbell-lunges-standing": {
   "motion": "a-dumbbell-lunges-standing"
