@@ -15,13 +15,13 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 2
 
 - **Kontakt:** Füße parallel hüftbreit (oder kleine Schrittstellung), 40 cm vor der Rollenlinie, Knie 15° gebeugt.
 - **Rumpf:** 45° aus der Hüfte vorgeneigt, Wirbelsäule neutral; Kopf in Verlängerung.
-- **Arme:** seitlich ausgebreitet, senkrecht zum Rumpf (also schräg nach oben außen), Ellbogen 20°, Handflächen nach
+- **Arme:** seitlich ausgebreitet, senkrecht zum Rumpf (also waagerecht zur Seite), Ellbogen 20°, Handflächen nach
   unten.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Zusammenführen (0,0–1,3 s):** Arme schwenken in Richtung Boden und zur Mitte, bis sich die Hände senkrecht unter
-   den Schultern treffen (60 cm unter den Schultern, 3 cm Abstand).
+   den Schultern treffen (58 cm unter den Schultern, 3 cm Abstand).
 2. **Halten (1,3–1,8 s).**
 3. **Öffnen (1,8–4,0 s):** zurück.
 
@@ -29,7 +29,7 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 2
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | seitlich, je 70 cm neben der Schulter | unter den Schultern | Viertelkreise um die Schultern |
+| Hände | seitlich, je 60 cm neben der Schulter | unter den Schultern | Viertelkreise um die Schultern |
 
 ## Bleibt ruhig
 

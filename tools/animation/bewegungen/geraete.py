@@ -101,7 +101,7 @@ TURM = '#16181E'
 GRIFF_AUS = 0.14   # Haltegriff ragt 14 cm vor die Schiene
 
 
-def kabelturm(rolle, seite, ziel, last=4, griff=None):
+def kabelturm(rolle, seite, ziel, last=4, griff=None, seil_id='seil'):
     """Kabelturm mit Gewichtsstapel und Seil. rolle = (x, y, z) Austritt des Seils an der Rolle; seite: wo der Turm
     von der Figur aus steht, 'links' (+x, Vorderseite mit der Schiene zur Figur) oder 'rechts';
     ziel: Ende des Seils (Griff oder Manschette, z. B. {'at': 'shinR', 'rest': …}); last: Platten am Seil (je 5 kg);
@@ -128,13 +128,13 @@ def kabelturm(rolle, seite, ziel, last=4, griff=None):
     sx = (tx0 + tx1) / 2
     for sy_ in (-0.12, 0.12):
         out.append(rohr([sx, y + sy_, 0.04], [sx, y + sy_, 2.17], 0.0125, METALL, 0.8))
-    seil = {'t': 'line', 'from': [x, y, z], 'to': ziel, 'r': 0.0025 * 2, 'color': '#0E0F12', 'id': 'seil'}
+    seil = {'t': 'line', 'from': [x, y, z], 'to': ziel, 'r': 0.0025 * 2, 'color': '#0E0F12', 'id': seil_id}
     platten = []
     for i in range(20):
         z0 = 0.06 + i * 0.026
         pl = quader(sx - 0.10, sx + 0.10, y - 0.15, y + 0.15, z0, z0 + 0.025, '#24272F')
         if i >= 20 - last:                   # oberste Platten hängen am Bolzen und heben sich mit dem Seil
-            pl = dict(pl, follow={'line': 'seil', 'ratio': 0.5, 'l0': None})
+            pl = dict(pl, follow={'line': seil_id, 'ratio': 0.5, 'l0': None})
         platten.append(pl)
     # Abdeckung mit Sichtfenster zur Figur hin: Seitenwände hinten und an den Seiten, vorn ein Rahmen
     back = tx1 if d > 0 else tx0
@@ -311,4 +311,19 @@ def multipresse(bar_y, bar_pt='BAR', scheiben=1):
             xx = s * (0.80 + 0.055 * k)
             out.append({'t': 'line', 'from': rel(xx - s * 0.022), 'to': rel(xx + s * 0.022), 'r': 0.225,
                         'color': '#24272F'})
+    return out
+
+
+def doppelkabelzug(rolle_z, rolle_y, ziele, l0, last=4, mitte_x=0.0):
+    """Doppelkabelzug (#1896, kabelzug.md): zwei Türme gegenüber, Innenkanten 300 cm auseinander (Schienen bei
+    x = ±1,50 um mitte_x), Rollen auf rolle_z, Rollenlinie bei rolle_y; oben eine Querstrebe 230 cm hoch mit
+    Klimmzugstange. ziele = (Ende links, Ende rechts), l0 = Seillängen der Ausgangslage (links, rechts)."""
+    out = []
+    for i, (seite, sx) in enumerate((('links', 1), ('rechts', -1))):
+        rolle = (mitte_x + sx * 1.475, rolle_y, rolle_z)
+        out += mit_seil(kabelturm(rolle, seite, ziele[i], last=last, seil_id='seil' + 'LR'[i]), l0[i])
+    out.append(quader(mitte_x - 1.50, mitte_x + 1.50, rolle_y - 0.04, rolle_y + 0.04, 2.20, 2.30, TURM))     # Querstrebe
+    out.append(rohr([mitte_x - 1.20, rolle_y - 0.20, 2.25], [mitte_x + 1.20, rolle_y - 0.20, 2.25], 0.016, '#2A2E37'))
+    for sx in (-1, 1):
+        out.append(rohr([mitte_x + sx * 1.20, rolle_y - 0.20, 2.25], [mitte_x + sx * 1.20, rolle_y, 2.25], 0.02, TURM))
     return out
