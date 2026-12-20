@@ -9,7 +9,7 @@ anheben, während das linke Bein gestreckt bleibt; langsam zurück auf den Boden
 
 ## Gerät und Aufbau
 
-Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md) (Stuhl). Stuhllehne 90 cm hoch, 40 cm vor der Figur.
+Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md) (Stuhl). Stuhllehne 90 cm hoch, 31 cm vor der Hüfte (so erreichen die Hände sie mit 20° gebeugten Ellbogen).
 Ohne Gewicht (optional Gewichtsmanschette 1 kg am Knöchel).
 
 ## Ausgangsposition

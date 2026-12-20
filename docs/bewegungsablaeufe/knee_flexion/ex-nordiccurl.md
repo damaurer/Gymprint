@@ -22,10 +22,10 @@ Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md) (weiche Matte, Fer
 
 ## Ablauf (eine Wiederholung 6,5 s)
 
-1. **Sinken (0,0–4,0 s):** Knie öffnen sich gleichmäßig langsam von 90° auf 160°; der Körper bleibt eine Gerade von
+1. **Sinken (0,0–4,0 s):** Knie öffnen sich gleichmäßig langsam, die Kniebeugung geht von 90° auf 20° zurück (Kniewinkel innen 160°); der Körper bleibt eine Gerade von
    Knie bis Kopf und kippt nach vorn; Schultern auf einem Bogen (Radius 98 cm) bis 92 cm vor und 33 cm über die Knie.
    Ab 150° fällt der Körper das letzte Stück (0,3 s) in die Hände.
-2. **Abfangen (4,0–4,5 s):** Hände landen schulterbreit 88 cm vor den Knien, Ellbogen geben auf 90° nach, Brust
+2. **Abfangen (4,0–4,5 s):** Hände landen etwas breiter als schulterbreit 80 cm vor den Knien, Ellbogen geben auf 130° Beugung nach (bei Brust 8 cm über der Matte reicht 90° nicht), Brust
    8 cm über der Matte.
 3. **Zurück (4,5–6,5 s):** kurzer Abdruck der Hände, dann ziehen die Beinbeuger den gestreckten Körper zurück in
    den Kniestand.

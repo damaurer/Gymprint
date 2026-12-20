@@ -16,7 +16,7 @@ Bank quer zum Zug, Person sitzt am Bankende, Blick zum Pfosten.
 ## Ausgangsposition
 
 - **Kontakt:** Gesäß auf der Bank (Vorderkante unter der Oberschenkelmitte), Hände halten seitlich die Bank.
-- **Beine:** gestreckt nach vorn, Knie 0°, Fersen 12 cm über dem Boden in der Bandschlaufe; Band leicht gespannt.
+- **Beine:** gestreckt nach vorn, Knie 0°, Beine waagerecht in Verlängerung der Oberschenkel, Fersen 46 cm über dem Boden in der Bandschlaufe; Band leicht gespannt.
 - **Rumpf:** 10° zurückgelehnt, Wirbelsäule neutral; Kopf in Verlängerung, Blick zum Pfosten.
 - **Arme:** gestreckt, Hände greifen die Bankkanten neben dem Gesäß.
 
@@ -32,7 +32,7 @@ Bank quer zum Zug, Person sitzt am Bankende, Blick zum Pfosten.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fersen | 42 cm vor dem Knie, 12 cm hoch | 14 cm hinter dem Knie, 6 cm über dem Boden | Kreisbogen |
+| Fersen | 42 cm vor dem Knie, 46 cm hoch | 10 cm hinter dem Knie, 11 cm über dem Boden | Kreisbogen |
 | Schultern | 10° hinter den Hüften | 20° hinter den Hüften | kleiner Bogen nach hinten |
 
 ## Bleibt ruhig

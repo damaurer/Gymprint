@@ -20,7 +20,7 @@ Last 20 kg.
 - **Kontakt:** Linker Fuß flach auf der Standplatte; Vorderseite des rechten Oberschenkels am Polster; Unterarme bzw.
   Brust auf dem Brustpolster.
 - **Standbein links:** Knie 10° gebeugt, unter der Hüfte.
-- **Rechtes Bein:** Hüfte 30° gebeugt (Oberschenkel 10° vor der Senkrechten), Knie 0°, Fuß frei hängend 8 cm über der
+- **Rechtes Bein:** Hüfte 50° gebeugt (Oberschenkel 10° vor der Senkrechten, Rumpf 40° vorgeneigt), Knie 0°, Fuß frei hängend 8 cm über der
   Platte, Zehen nach unten.
 - **Rumpf:** 40° vorgeneigt, Wirbelsäule neutral.
 - **Kopf:** in Verlängerung, Blick schräg nach unten.

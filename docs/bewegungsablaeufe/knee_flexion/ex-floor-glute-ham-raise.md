@@ -23,11 +23,11 @@ beladenen Langhantel, 10 cm über dem Boden).
 
 ## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Absenken (0,0–3,0 s):** Knie öffnen sich von 90° auf 165°, der gestreckte Körper (Knie–Hüfte–Schulter–Kopf
+1. **Absenken (0,0–3,0 s):** Knie öffnen sich, die Kniebeugung geht von 90° auf 15° zurück (Kniewinkel innen 165°), der gestreckte Körper (Knie–Hüfte–Schulter–Kopf
    eine Linie) kippt nach vorn. Hüftgelenk wandert auf einem Bogen (Radius 47 cm) bis 45 cm vor und 12 cm über die
    Knie, die Schultern auf Radius 98 cm bis 95 cm vor die Knie. Ab 60° Neigung (1,8 s) wird die Abwärtsbewegung
-   schneller; die Hände strecken sich vor und fangen die Brust auf, Handflächen landen 85 cm vor den Knien schulterbreit.
-2. **Unten (3,0–3,5 s):** Brust 8 cm über der Matte, Arme gebeugt (Ellbogen 90°) wie im unteren Liegestütz.
+   schneller; die Hände strecken sich vor und fangen die Brust auf, Handflächen landen 80 cm vor den Knien, etwas breiter als schulterbreit.
+2. **Unten (3,0–3,5 s):** Brust 8 cm über der Matte, Arme gebeugt (Ellbogen 130°; bei Brust 8 cm über der Matte reicht 90° nicht) wie im unteren Liegestütz.
 3. **Hochziehen (3,5–6,0 s):** Hände stoßen kurz ab (Ellbogen strecken sich in 0,4 s); Oberschenkelrückseiten
    ziehen den gestreckten Körper zurück in den senkrechten Kniestand.
 

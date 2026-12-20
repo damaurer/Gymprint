@@ -36,7 +36,7 @@
   "motion": "m-ab-wheel-kneel"
  },
  "ex-adductor": {
-  "motion": "m-adductor-machine"
+  "motion": "a-adductor"
  },
  "ex-adductor-2": {
   "motion": "m-roll-adductor"
@@ -213,7 +213,7 @@
   "motion": "m-ball-pull-in"
  },
  "ex-ball-leg-curl": {
-  "motion": "m-ball-leg-curl"
+  "motion": "a-ball-leg-curl"
  },
  "ex-ball-slams": {
   "motion": "m-ball-slam"
@@ -228,7 +228,7 @@
   "motion": "m-good-morning-band-post"
  },
  "ex-band-hip-adductions": {
-  "motion": "m-hip-adduction-standing"
+  "motion": "a-band-hip-adductions"
  },
  "ex-band-pull-apart": {
   "motion": "m-band-pull-apart"
@@ -243,7 +243,7 @@
   "motion": "m-banded-ankle"
  },
  "ex-banded-clamshell": {
-  "motion": "m-clamshell"
+  "motion": "a-banded-clamshell"
  },
  "ex-banded-scapular-retraction": {
   "motion": "m-retract-band-arm"
@@ -636,7 +636,7 @@
   "motion": "m-curl-stand"
  },
  "ex-cable-hip-adduction": {
-  "motion": "m-hip-adduction-standing"
+  "motion": "a-cable-hip-adduction"
  },
  "ex-cable-incline-pushdown": {
   "motion": "m-cable-pullover-incline"
@@ -865,7 +865,7 @@
   "motion": "m-circus-bell"
  },
  "ex-clamshell": {
-  "motion": "m-clamshell"
+  "motion": "a-clamshell"
  },
  "ex-clap-push-up": {
   "motion": "m-pushup-clap"
@@ -940,7 +940,7 @@
   "motion": "m-curl-concentration"
  },
  "ex-copenhagen-adduction-exercise": {
-  "motion": "m-copenhagen"
+  "motion": "a-copenhagen-adduction-exercise"
  },
  "ex-copenhagen-plank": {
   "motion": "m-copenhagen"
@@ -1486,10 +1486,10 @@
   "motion": "m-floor-dip"
  },
  "ex-floor-glider-hamstring-curls": {
-  "motion": "m-slider-hamstring-curl"
+  "motion": "a-floor-glider-hamstring-curls"
  },
  "ex-floor-glute-ham-raise": {
-  "motion": "m-nordic-curl"
+  "motion": "a-floor-glute-ham-raise"
  },
  "ex-floor-press": {
   "motion": "m-floor-press"
@@ -1639,7 +1639,7 @@
   "motion": "m-hip-thrust-machine"
  },
  "ex-glute-ham-raise": {
-  "motion": "m-glute-ham-raise"
+  "motion": "a-glute-ham-raise"
  },
  "ex-glute-kickback": {
   "motion": "m-kickback-bent"
@@ -1793,7 +1793,7 @@
   "motion": "m-hindu-squat"
  },
  "ex-hip-abduction-cable": {
-  "motion": "m-hip-abduction-standing"
+  "motion": "a-hip-abduction-cable"
  },
  "ex-hip-circles": {
   "motion": "m-hip-circles"
@@ -2281,13 +2281,13 @@
   "motion": "m-pulldown-wide"
  },
  "ex-leg-curl": {
-  "motion": "m-leg-curl-lying"
+  "motion": "a-leg-curl"
  },
  "ex-leg-curls-laying": {
-  "motion": "m-leg-curl-lying"
+  "motion": "a-leg-curls-laying"
  },
  "ex-leg-lift": {
-  "motion": "m-standing-leg-curl"
+  "motion": "a-leg-lift"
  },
  "ex-leg-over-floor-press": {
   "motion": "m-kb-floor-press-leg-over"
@@ -2329,10 +2329,10 @@
   "motion": "m-leg-wheel"
  },
  "ex-legcurl": {
-  "motion": "m-leg-curl-lying"
+  "motion": "a-legcurl"
  },
  "ex-legext": {
-  "motion": "m-leg-extension"
+  "motion": "a-legext"
  },
  "ex-legpress": {
   "motion": "m-leg-press"
@@ -2527,7 +2527,7 @@
   "motion": "m-pec-deck"
  },
  "ex-machine-hip-abduction": {
-  "motion": "m-abductor-machine"
+  "motion": "a-machine-hip-abduction"
  },
  "ex-machine-ohp": {
   "motion": "m-machine-press-seat"
@@ -2581,7 +2581,7 @@
   "motion": "m-pulldown-incline-chest"
  },
  "ex-monster-walk": {
-  "motion": "m-monster-walk"
+  "motion": "a-monster-walk"
  },
  "ex-mountainclimber": {
   "motion": "m-mountain-climber"
@@ -2605,7 +2605,7 @@
   "motion": "m-squat-narrow"
  },
  "ex-natural-glute-ham-raise": {
-  "motion": "m-natural-ghr"
+  "motion": "a-natural-glute-ham-raise"
  },
  "ex-neck-extension": {
   "motion": "m-tri-overhead-cable-one"
@@ -2630,7 +2630,7 @@
   "motion": "m-pulldown-neutral"
  },
  "ex-nordiccurl": {
-  "motion": "m-nordic-curl"
+  "motion": "a-nordiccurl"
  },
  "ex-oblique-crunches": {
   "motion": "m-oblique-crunch-raised"
@@ -2983,7 +2983,7 @@
   "motion": "m-squat-prisoner"
  },
  "ex-prone-manual-hamstring": {
-  "motion": "m-prone-hamstring"
+  "motion": "a-prone-manual-hamstring"
  },
  "ex-prone-scapular-retraction-arms-at-side": {
   "motion": "m-prone-retract"
@@ -3071,7 +3071,7 @@
   "motion": "m-bird-dog"
  },
  "ex-quadruped-hip-abduction": {
-  "motion": "m-fire-hydrant"
+  "motion": "a-quadruped-hip-abduction"
  },
  "ex-quadruped-thoracic-rotation": {
   "motion": "m-thoracic-rot"
@@ -3176,7 +3176,7 @@
   "motion": "m-reverse-pec-deck"
  },
  "ex-reverse-nordic-curl": {
-  "motion": "m-reverse-nordic"
+  "motion": "a-reverse-nordic-curl"
  },
  "ex-reverse-plank": {
   "motion": "m-reverse-plank"
@@ -3331,7 +3331,7 @@
   "motion": "m-scorpion-kick"
  },
  "ex-seated-band-hamstring-curl": {
-  "motion": "m-leg-curl-band-seated"
+  "motion": "a-seated-band-hamstring-curl"
  },
  "ex-seated-barbell-military-press": {
   "motion": "m-press-neck-seat"
@@ -3424,16 +3424,16 @@
   "motion": "m-neck-harness"
  },
  "ex-seated-hip-abduction": {
-  "motion": "m-abductor-machine"
+  "motion": "a-seated-hip-abduction"
  },
  "ex-seated-hip-adduction": {
-  "motion": "m-adductor-machine"
+  "motion": "a-seated-hip-adduction"
  },
  "ex-seated-knee-tuck": {
   "motion": "m-seated-knee-tuck"
  },
  "ex-seated-leg-curl": {
-  "motion": "m-leg-curl-seated"
+  "motion": "a-seated-leg-curl"
  },
  "ex-seated-leg-tucks": {
   "motion": "m-bench-leg-tuck"
@@ -3586,7 +3586,7 @@
   "motion": "m-side-lying-groin"
  },
  "ex-side-lying-hip-abduction": {
-  "motion": "m-side-lying-abduction"
+  "motion": "a-side-lying-hip-abduction"
  },
  "ex-side-neck-stretch": {
   "motion": "m-neck-side-tilt"
@@ -3670,7 +3670,7 @@
   "motion": "m-hop-lateral-one"
  },
  "ex-single-leg-leg-extension": {
-  "motion": "m-leg-extension-one"
+  "motion": "a-single-leg-leg-extension"
  },
  "ex-single-leg-leg-press": {
   "motion": "m-leg-press-one"
@@ -3688,7 +3688,7 @@
   "motion": "m-box-stride-jump"
  },
  "ex-sissy-squat": {
-  "motion": "m-sissy-squat"
+  "motion": "a-sissy-squat"
  },
  "ex-sit-reach": {
   "motion": "m-sit-reach"
@@ -3935,7 +3935,7 @@
   "motion": "m-stairmaster"
  },
  "ex-standing-adduction-cable": {
-  "motion": "m-hip-adduction-standing"
+  "motion": "a-standing-adduction-cable"
  },
  "ex-standing-alternating-dumbbell-press": {
   "motion": "m-press-alt-stand"
@@ -4028,10 +4028,10 @@
   "motion": "m-side-bend-head"
  },
  "ex-standing-leg-curl": {
-  "motion": "m-leg-curl-standing"
+  "motion": "a-standing-leg-curl"
  },
  "ex-standing-leg-curl-machine": {
-  "motion": "m-leg-curl-standing"
+  "motion": "a-standing-leg-curl-machine"
  },
  "ex-standing-long-jump": {
   "motion": "m-long-jump"
@@ -4182,7 +4182,7 @@
   "motion": "m-supine-chest-throw"
  },
  "ex-supine-hip-abduction": {
-  "motion": "m-supine-abduction"
+  "motion": "a-supine-hip-abduction"
  },
  "ex-supine-one-arm-overhead-throw": {
   "motion": "m-supine-overhead-throw-one"

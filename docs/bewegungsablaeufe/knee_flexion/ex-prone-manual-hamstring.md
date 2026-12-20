@@ -16,7 +16,7 @@ Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md) (Matte). Kein Gewi
 
 - **Kontakt:** ganze Körpervorderseite liegt auf der Matte: Stirn auf den übereinandergelegten Händen, Brust, Bauch,
   Becken, Oberschenkel, Knie, Schienbeine; Fußspitzen aufgestellt bzw. gestreckt.
-- **Beine:** gestreckt, hüftbreit, Sprunggelenke 30° gestreckt (Fußrücken Richtung Boden).
+- **Beine:** gestreckt, hüftbreit, Sprunggelenke rund 60° gestreckt, Zehenspitzen auf der Matte (Fußrücken Richtung Boden).
 - **Becken:** liegt flach, Gesäß angespannt.
 - **Arme:** Hände unter der Stirn übereinander, Ellbogen seitlich am Boden.
 

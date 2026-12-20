@@ -23,10 +23,10 @@ gestreckten Beinen satt anliegen.
 ## Ablauf (eine Wiederholung 5,0 s)
 
 1. **Hochziehen (0,0–2,0 s):** Die Knie beugen sich von 0° auf 90°; der gestreckte Körper (Knie–Hüfte–Schulter eine
-   Linie) dreht über das Polster nach oben, bis er senkrecht kniet. Die Knie rollen dabei über die Polsterkante nach
+   Linie) dreht über das Polster nach oben, bis er fast senkrecht kniet (7° vor der Senkrechten: die Füße stehen fest, die Knie sinken 5 cm, die Unterschenkel fallen deshalb 7° zum Knie hin ab). Die Knie rollen dabei über die Polsterkante nach
    unten vorn (Polster liegt am Ende an den Kniescheiben). Schultern steigen auf einem Bogen (Radius 98 cm um die
    Knie) von Kniehöhe auf 98 cm über die Knie. Die Zehen drücken gegen die Platte.
-2. **Oben (2,0–2,4 s):** Körper senkrecht.
+2. **Oben (2,0–2,4 s):** Knie 90°, Körper 7° vor der Senkrechten, Hüfte gestreckt.
 3. **Absenken (2,4–5,0 s):** kontrolliert zurück in die Waagerechte.
 
 ## Wege
