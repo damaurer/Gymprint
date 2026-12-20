@@ -13,7 +13,8 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 2 × 16 kg, schulterbreit (Henkel
 
 ## Ausgangsposition
 
-- Hände an den Henkeln (Neutralgriff), Arme gestreckt, Schultergelenke 85 cm hoch.
+- Hände an den Henkeln (Neutralgriff), Arme gestreckt senkrecht, Schultergelenke 92 cm hoch
+  (Griffmitte 31,5 cm: Kugelmitte 10,5 cm plus 21 cm bis zum Henkel, dazu 61 cm Arm).
 - Füße 60 cm auseinander auf den Zehen, Körper gerade.
 
 ## Ablauf (eine Wiederholung beidseitig 3,5 s)
