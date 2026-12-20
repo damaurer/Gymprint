@@ -22,7 +22,7 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 2
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Rechts öffnen (0,0–1,5 s):** rechter Arm schwenkt auf einem Bogen nach außen und oben, bis er seitlich auf
-   Schulterhöhe senkrecht zum Rumpf steht (Hand 70 cm rechts der Schulter). Der linke Arm bleibt vorn.
+   Schulterhöhe senkrecht zum Rumpf steht (Hand 60 cm rechts der Schulter). Der linke Arm bleibt vorn.
 2. **Zurück zur Mitte (1,5–2,7 s):** gleicher Bogen zurück.
 3. **Halten (2,7–3,7 s):** 1 s mit beiden Händen vorn.
 
@@ -30,7 +30,7 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 2
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | vor dem Bauch | 70 cm rechts der Schulter, Schulterhöhe | Bogen |
+| Rechte Hand | vor dem Bauch | 60 cm rechts der Schulter, Schulterhöhe | Bogen |
 | Linke Hand | vor dem Bauch | unverändert | steht |
 
 ## Bleibt ruhig
