@@ -1598,3 +1598,81 @@ mv('ex-quadruped-thoracic-rotation', _TQ,
    {'cam': [-1.7, -1.7, 1.10], 'target': [0.0, -0.15, 0.45], 'lens': 32}, ground='floor',
    props=[__import__('geraete').matte((0.0, -0.15), laengs='y')],
    soll={'A': {'ellbogenL': (2, 6)}, 'O': {'ellbogenL': (2, 6), 'becken_quer': (0, 2)}})
+
+
+# ---------- #2129 Holzhacker von unten (Band) ----------
+# Stand schulterbreit (Sprunggelenke ±17 cm, RW_AY vor der Hüfte), Hände gefaltet. Unten Kniebeuge (Knie und Hüfte 70°)
+# mit Brust 50° nach links, oben gestreckte Beine, Becken 25° und Brust 50° nach rechts, linke Ferse dreht ein. Die
+# Arme sind gestreckt und zeigen in der Mittelebene der Brust (arms_folded) nach unten bzw. oben.
+RW_AY = -0.10
+
+
+def squat_turn(hz, lean, pelvis, chest):
+    from ablauf_lib import body, turn_about
+    from lib import BONES
+    p = body((0.0, 0.0, hz), lean, head=lean * 0.5)
+    up = [b for b in BONES if not b.startswith(('thigh', 'shin', 'foot'))]
+    if pelvis:
+        p = turn_about(p, up, [0.0, 0.0, 1.0], pelvis)
+    if chest:
+        cm, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, UPPER, [sm[i] - cm[i] for i in range(3)], chest)
+    c = _hip_mid(p)
+    p['dx'] -= c[0]
+    p['dy'] -= c[1]
+    p['dz'] += hz - c[2]
+    for sd, sx in (('L', 1), ('R', -1)):
+        spin = pelvis if (sd == 'L') == (pelvis < 0) else 0.0
+        p = ankle_to(p, sd, [sx * 0.17, RW_AY, LG_ANK], pole=_rotz([sx * 0.25, -1.0, 0.0], pelvis * 0.6))
+        p['foot' + sd] = dir_to('foot' + sd, _rotz(FOOT_STAND, spin))
+    return p
+
+
+def arms_folded(p, z, elev=None):
+    """Gestreckte Arme, Hände gefaltet in der Mittelebene der Brust auf der Höhe z (unerreichbar tief: so tief es geht)
+    oder elev° gegen die Brustnormale (nach unten negativ); Pose und Handmitte."""
+    from ablauf_carry import _arm_len, arm_exact
+    from lib import chest_frame
+    O, u, n, x = chest_frame(p, ROOT0)
+    d = math.dist(joint(p, 'upperarmL'), joint(p, 'upperarmR')) / 2.0
+    Lr = math.sqrt((_arm_len('R') - 1e-4) ** 2 - (d - 0.015) ** 2)
+    e_low = math.atan2(-u[2], -n[2])                    # tiefste Lage der Hände in der Mittelebene
+    if elev is not None:                                # fester Winkel der Arme gegen die Brustnormale (Grad)
+        e = math.radians(elev)
+    elif z <= O[2] - Lr * math.hypot(n[2], u[2]):
+        e = e_low
+    else:
+        e = _bisect(lambda e: O[2] + Lr * (math.cos(e) * n[2] + math.sin(e) * u[2]) - z, e_low, e_low + math.pi)
+    P = [O[i] + Lr * (math.cos(e) * n[i] + math.sin(e) * u[i]) for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [P[i] + sx * 0.015 * x[i] for i in range(3)]
+        p = arm_exact(p, sd, g, [sx * x[0] - 0.3 * u[0], sx * x[1] - 0.3 * u[1], sx * x[2] - 0.3 * u[2]])
+    return p, P
+
+
+RW_LOW = (0.7706, 28.04)              # Knie 70°, Hüfte 70° (bisektiert)
+RW_TOP = 0.9268                       # Beine gestreckt
+
+
+def reverse_chop():
+    B, Pb = arms_folded(squat_turn(*RW_LOW, 0.0, 50.0), None, -40.0)
+    M, Pm = arms_folded(squat_turn(0.85, 14.0, -12.0, 0.0), 1.27)
+    T, Pt = arms_folded(squat_turn(RW_TOP, 0.0, -25.0, -25.0), 1.80)
+    return {'B': B, 'M': M, 'T': T}, Pb, Pt
+
+
+_RW, _RW_B, _RW_T = reverse_chop()
+mv('ex-reverse-wood-chops', _RW,
+   ('Stand schulterbreit; langes Band unter dem linken Fuß, Enden in den gefalteten Händen; Arme gestreckt.',
+    {'B': 'Tief links: Knie 70°, Hüfte 70°, Brustkorb 50° nach links; die gestreckten Arme bringen die Hände 16 cm außen '
+          'vor das linke Knie (73 cm hoch).',
+     'M': 'Auf halbem Weg: Hände vor dem Körper, Beine strecken sich.',
+     'T': 'Hoch rechts: Beine gestreckt, Becken 25°, Brustkorb 50° nach rechts; Hände 30 cm über und 25 cm rechts der '
+          'rechten Schulter (180 cm); linke Ferse dreht ein.'},
+    'Arme gestreckt.',
+    'Füße flach (nur die linke Ferse dreht oben ein).'),
+   [['B', 'T', s(0.8), ['M']], ['T', 'B', s(0.8), ['M']]] * 3,
+   {'cam': [0.0, -3.4, 1.10], 'target': [0.0, 0.0, 1.0], 'lens': 37},
+   props=[{'t': 'line', 'from': [0.17, RW_AY, 0.01], 'to': 'hands', 'band': True, 'r': 0.006}],
+   soll={'B': {'knieR': (70, 3), 'huefteR': (70, 4), 'ellbogenR': (2, 4)},
+         'T': {'ellbogenR': (2, 4), 'griffR': (None, None, 180)}})

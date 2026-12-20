@@ -3198,7 +3198,7 @@
   "motion": "m-bench-press-reverse-close"
  },
  "ex-reverse-wood-chops": {
-  "motion": "m-chop-up"
+  "motion": "a-reverse-wood-chops"
  },
  "ex-rhomboids-smr": {
   "motion": "m-roll-upper-back"
