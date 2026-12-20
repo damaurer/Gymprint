@@ -472,7 +472,7 @@
   "motion": "m-curl-stand"
  },
  "ex-black-widow-knee-slides": {
-  "motion": "m-knee-slide-cross"
+  "motion": "a-black-widow-knee-slides"
  },
  "ex-blackroll": {
   "motion": "m-roll-lat"

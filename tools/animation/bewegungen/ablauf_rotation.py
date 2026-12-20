@@ -174,3 +174,68 @@ mv('ex-barbell-side-bend', _SB,
    {'cam': [0.0, -3.8, 1.30], 'target': [0.0, 0.0, 1.05], 'lens': 32},
    props=bar_props(None) + __import__('geraete').rack(0.0, 0.55),
    soll={'A': {'knieR': (2, 3), 'griffR': (None, None, 149)}, 'R': {'becken_quer': (0, 1)}})
+
+
+# ---------- #2104 Black Widow Knee Slides ----------
+# Aus der hohen Planke (ablauf_anti_extension) bleiben Hände und Schultern stehen. Becken samt Lende kippt um die
+# Brustwirbelsäule (rollt ein, Gesäß steigt nur so weit, wie das Knie es verlangt) und dreht twist° um die Rumpfachse;
+# das Knie der Gegenseite liegt innen am Unterarm (dz unter dem Ellbogen), das Schienbein zeigt nach außen hinten.
+def widow(side, dz, twist=25.0):
+    from ablauf_anti_extension import HP_ALPHA, hands_flat, pike
+    from ablauf_lib import turn_about
+    P = hands_flat(pike(HP_ALPHA, 0, head=90 - HP_ALPHA + 12))
+    if side is None:
+        return P
+    arm = 'R' if side == 'L' else 'L'                 # Knie links → rechter Arm
+    sx = 1 if side == 'L' else -1
+    E, H = joint(P, 'forearm' + arm), joint(P, 'hand' + arm)
+    K = [H[0] + sx * 0.085, H[1], E[2] - dz]          # Kniegelenk innen neben dem Unterarm
+    S0 = _sh_mid(P)
+    ank = {sd: joint(P, 'foot' + sd) for sd in 'LR'}
+    low = ['root', 'spine'] + [b + sd for sd in 'LR' for b in ('thigh', 'shin', 'foot')]
+    thigh = 0.449
+
+    def build(flex, roll=15.0):
+        q = turn_about(dict(P), low, [1.0, 0.0, 0.0], -flex)            # Lende beugt: Becken nach vorn und tiefer
+        q = turn_about(q, ['root'] + low[2:], [1.0, 0.0, 0.0], roll)    # Becken rollt ein
+        c, sm = _hip_mid(q), _sh_mid(q)
+        q = turn_about(q, ['root'] + low[2:], [sm[i] - c[i] for i in range(3)], sx * twist)
+        sm = _sh_mid(q)
+        for i, k in enumerate(('dx', 'dy', 'dz')):
+            q[k] = q.get(k, 0.0) + S0[i] - sm[i]
+        return q
+
+    lo, hi = 0.0, 70.0                                # kleinste Beugung, bei der das Knie den Unterarm erreicht
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if math.dist(joint(build(m), 'thigh' + side), K) > thigh else (lo, m)
+    q = build(hi)
+    Hp = joint(q, 'thigh' + side)
+    q['thigh' + side] = dir_to('thigh' + side, [K[i] - Hp[i] for i in range(3)])
+    q['shin' + side] = dir_to('shin' + side, [sx * 0.85, 0.45, 0.12])
+    q['foot' + side] = dir_to('foot' + side, [sx * 0.3, 0.45, -0.85])
+    other = 'R' if side == 'L' else 'L'
+    q = ankle_to(q, other, ank[other], pole=(0.0, -1.0, -0.3))
+    q['foot' + other] = P['foot' + other]
+    q = hands_flat(q, -joint(P, 'upperarmR')[1])
+    return q
+
+
+_BW = {'P': widow(None, 0), 'L1': widow('L', 0.10), 'L2': widow('L', 0.05), 'R1': widow('R', 0.10),
+       'R2': widow('R', 0.05)}
+mv('ex-black-widow-knee-slides', _BW,
+   ('Hoher Stütz: Hände flach 33 cm auseinander unter den Schultergelenken (Schultern 59 cm), Arme gestreckt, Füße '
+    'hüftbreit auf den Zehen.',
+    {'L1': 'Linkes Knie unter dem Körper schräg nach rechts vorn, Becken rollt ein und dreht 25° nach rechts: das Knie '
+           'liegt innen am rechten Unterarm, 10 cm unter dem Ellbogen (Becken 35 cm).',
+     'L2': 'Das Knie schiebt sich 5 cm am Unterarm nach oben.',
+     'R1': 'Gespiegelt: rechtes Knie zum linken Unterarm.', 'R2': 'Gespiegelt 5 cm nach oben.'},
+    'Hände und Schultern; das Standbein bleibt gestreckt.',
+    'Handflächen und Zehen des Standbeins am Boden.'),
+   [['P', 'L1', s(0.3)], ['L1', 'L2', s(0.3)], ['L2', 'P', s(0.6)], ['P', 'R1', s(0.3)], ['R1', 'R2', s(0.3)],
+    ['R2', 'P', s(0.6)]] * 2,
+   {'cam': [-1.9, -2.5, 0.80], 'target': [0.0, -0.65, 0.30], 'lens': 34},
+   props=[__import__('geraete').matte((0.0, -0.60), laengs='y')],
+   soll={'P': {'knieR': (0, 3), 'schulterR': (None, None, 59)},
+         'L1': {'knieR': (2, 3), 'knieL': (138, 5), 'becken': (None, None, 35), 'schulterR': (-16, 121, 59)},
+         'R1': {'knieL': (2, 3), 'knieR': (137, 5), 'becken': (None, None, 35)}})

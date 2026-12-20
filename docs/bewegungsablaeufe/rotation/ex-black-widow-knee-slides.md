@@ -18,10 +18,11 @@ Hoher Stütz, Füße hüftbreit, Schultern 59 cm.
 ## Ablauf (eine Wiederholung beidseitig 2,4 s)
 
 1. **Links zum rechten Arm (0,0–0,6 s):** linkes Knie zieht unter dem Körper schräg nach rechts vorn, Becken rollt ein und
-   dreht 25° nach rechts; die linke Knieaußenseite berührt den rechten Unterarm 10 cm unter dem Ellbogen und schiebt sich
-   5 cm daran nach oben.
+   dreht 25° nach rechts; die Lende beugt sich, das Becken sinkt dabei von 44 auf 35 cm (sonst reicht der
+   Oberschenkel nicht bis zum Arm). Das linke Knie liegt innen am rechten Unterarm 10 cm unter dem Ellbogen (Kniegelenk
+   20 cm hoch), das Schienbein zeigt nach außen hinten; das Knie schiebt sich 5 cm daran nach oben.
 2. **Zurück (0,6–1,2 s).**
-3. **Rechts zur linken Hand (1,2–2,4 s).**
+3. **Rechts zum linken Unterarm (1,2–2,4 s):** gespiegelt, dann zurück.
 
 ## Wege
 
