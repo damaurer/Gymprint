@@ -13,12 +13,12 @@ Gerät: [Schlingentrainer und Turnringe](../geraete/schlingentrainer.md), Fußsc
 
 ## Ausgangsposition
 
-Linker Fußrücken in der Schlaufe hinter dem Körper (60 cm hinter der Hüfte), rechter Fuß flach 50 cm vor dem Ankerlot;
-rechtes Knie 10°; Hände an den Hüften.
+Linker Fußrücken in der Schlaufe hinter dem Körper (Sprunggelenk 20 cm hinter dem Becken, Schlaufe 55 cm), rechter Fuß
+flach 142 cm vor dem Ankerlot (Gurt 190 cm); rechtes Knie 10°, Becken 82 cm; Hände an den Hüften.
 
 ## Ablauf (eine Wiederholung 3,0 s, nach dem Satz wechseln)
 
-1. **Absenken (0,0–1,5 s):** Becken 85 → 48 cm; rechtes Knie 95°; das linke Bein schwingt in der Schlaufe nach hinten
+1. **Absenken (0,0–1,5 s):** Becken 82 → 49 cm; rechtes Knie 95° (Oberschenkel waagerecht); das linke Bein schwingt in der Schlaufe nach hinten
    (Fuß 30 cm zurück, 10 cm tiefer), linkes Knie 10 cm über dem Boden.
 2. **Hoch (1,5–3,0 s).**
 
@@ -26,7 +26,7 @@ rechtes Knie 10°; Hände an den Hüften.
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Becken | 85 cm | 48 cm | senkrecht |
+| Becken | 82 cm | 49 cm | senkrecht |
 | Linker Fuß | 55 cm | 45 cm, 30 cm weiter hinten | Bogen um den Anker |
 
 ## Bleibt ruhig

@@ -1752,3 +1752,70 @@ mv('ex-stepup', _ST,
          'R1L': {'knieL': (95.5, 1), 'huefteL': (92, 2), 'rumpf': (0, 2)},
          'MR': {'rumpf': (15, 1)},
          'TR': {'knieR': (2, 3), 'knieL': (2, 3), 'becken': (None, 54, 139)}})
+
+
+# ---------- #2088 Split Squat im Schlingentrainer ----------
+# Linker Fußrücken in der Fußschlaufe: Sprunggelenk 6 cm über der Schlaufe. Unten rechtes Knie 95° (Oberschenkel
+# waagerecht), linkes Knie 10 cm über dem Boden, Schlaufe 45 cm. Oben (rechtes Knie 10°) schwingt der Fuß um den Anker
+# 30 cm vor und 10 cm höher (Schlaufe 55 cm). Becken senkrecht.
+SU_FOOT = [0.0, 0.966, -0.26]
+
+
+def suspended_split():
+    low, ank = bulgarian_low('R', knee=95.0, gap=0.10, ank_z=0.51, foot=SU_FOOT)
+    c = _hip_mid(low)
+    ank_f = joint(low, 'footR')
+    top_ank = [ank[0], ank[1] - 0.30, ank[2] + 0.10]
+
+    def top(z):
+        p = body((0.0, c[1], z), 0.0, head=0.0)
+        p = ankle_to(p, 'R', ank_f, pole=(0.0, -1.0, 0.0))
+        p['footR'] = low['footR']
+        p = ankle_to(p, 'L', top_ank, pole=(0.0, -1.0, -0.3))
+        p['footL'] = low['footL']
+        return p
+    import messung
+    z = _bisect(lambda m: messung.winkel(top(m), ROOT0)[0]['knieR'] - 10.0, c[2] + 0.05, c[2] + 0.45)
+    return top(z), low, top_ank, list(ank)
+
+
+def with_cradle(p):
+    """Pose-Punkte der Fußschlaufe: CR (Mitte unter dem Fußrücken), CR1/CR2 (Enden quer)."""
+    a = joint(p, 'footL')
+    q = dict(p, CRx=a[0], CRy=a[1] + 0.06, CRz=a[2] - 0.06)
+    for k, dx in (('CR1', 0.05), ('CR2', -0.05)):
+        q.update({k + 'x': a[0] + dx, k + 'y': a[1] + 0.06, k + 'z': a[2] - 0.06})
+    return q
+
+
+_SU_TOP, _SU_LOW, _SU_AT, _SU_AL = suspended_split()
+# Bogen um den Anker: Schlaufe oben 55 cm, unten 45 cm und 30 cm weiter hinten → Anker (230 cm) 75 cm hinter der oberen
+# Lage der Schlaufe, Gurt 190 cm.
+_SU_A = with_cradle(hands_on_hips(_SU_TOP))
+_SU_B = with_cradle(hands_on_hips(_SU_LOW))
+_SU_V = (1.85 ** 2 - 1.75 ** 2 + 0.30 ** 2) / (2 * 0.30)
+SU_ANCHOR = [0.09, _SU_A['CRy'] + _SU_V, 2.30]
+
+
+def suspended_props():
+    c = '#1C1F26'
+    return [G.rohr([SU_ANCHOR[0] - 0.6, SU_ANCHOR[1], 2.33], [SU_ANCHOR[0] + 0.6, SU_ANCHOR[1], 2.33], 0.016, G.METALL, 0.8),
+            G.rohr([SU_ANCHOR[0], SU_ANCHOR[1], 2.33], [SU_ANCHOR[0], SU_ANCHOR[1], 2.25], 0.012, G.SCHWARZ),
+            G.rohr([SU_ANCHOR[0], SU_ANCHOR[1], 2.25], 'p:CR1', 0.010, G.SCHWARZ),
+            G.rohr([SU_ANCHOR[0], SU_ANCHOR[1], 2.25], 'p:CR2', 0.010, G.SCHWARZ),
+            G.rohr('p:CR1', 'p:CR', 0.022, c), G.rohr('p:CR', 'p:CR2', 0.022, c)]
+
+
+mv('ex-suspended-split-squat', {'A': _SU_A, 'B': _SU_B},
+   ('Rücken zum Schlingentrainer (Anker 230 cm), linker Fußrücken in der Fußschlaufe 55 cm über dem Boden, linkes '
+    'Sprunggelenk 20 cm hinter dem Becken; rechter Fuß flach, 142 cm vor dem Ankerlot; rechtes Knie 10°, Becken 82 cm; '
+    'Hände an den Hüften.',
+    {'B': 'Unten: Becken 49 cm, rechtes Knie 95°, Oberschenkel waagerecht; der linke Fuß schwingt in der Schlaufe 30 cm '
+          'zurück und 10 cm tiefer (Schlaufe 45 cm), linkes Knie 10 cm über dem Boden.'},
+    'Rumpf aufrecht, rechter Fuß flach am Boden, Becken senkrecht.',
+    'Rechter Fuß flach am Boden, linker Fuß in der Schlaufe.'),
+   [['A', 'B', s(1.5)], ['B', 'A', s(1.5)]],
+   {'cam': [-3.4, 0.45, 0.90], 'target': [0.0, 0.45, 0.80], 'lens': 40},
+   props=suspended_props(),
+   soll={'A': {'knieR': (10, 1), 'rumpf': (0, 2), 'becken': (None, None, 82), 'knoechelL': (None, None, 61)},
+         'B': {'knieR': (95, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'knoechelL': (None, None, 51)}})

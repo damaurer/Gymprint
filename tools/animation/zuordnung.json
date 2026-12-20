@@ -4209,7 +4209,7 @@
   "motion": "m-suspension-row"
  },
  "ex-suspended-split-squat": {
-  "motion": "m-split-squat-suspended"
+  "motion": "a-suspended-split-squat"
  },
  "ex-svend-press": {
   "motion": "m-svend-press"
