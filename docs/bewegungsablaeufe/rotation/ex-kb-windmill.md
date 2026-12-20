@@ -14,14 +14,15 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 12 kg, rechte Hand, Kugel auf dem
 ## Ausgangsposition
 
 Stand etwas breiter als schulterbreit; beide Füße 45° nach links gedreht (von der Kettlebellseite weg); rechter Arm
-senkrecht gestreckt, Kettlebell 205 cm hoch; linker Arm hängt vor dem linken Oberschenkel; Blick zur Kettlebell.
+senkrecht gestreckt, Kettlebell (Kugelmitte) 188 cm hoch; linker Arm hängt vor dem linken Oberschenkel; Blick zur Kettlebell.
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
 1. **Absenken (0,0–2,2 s):** Hüfte schiebt 15 cm nach rechts hinten (in Richtung der Kettlebellseite), rechtes Knie
    gestreckt, linkes Knie 15° gebeugt; Rumpf neigt sich aus der Hüfte nach links unten, bis 70° aus der Senkrechten; die
-   linke Hand gleitet am linken Bein nach unten bis zum Fuß; der rechte Arm bleibt senkrecht (Kettlebell wandert senkrecht
-   auf 160 cm); Brust bleibt zur Seite geöffnet.
+   linke Hand gleitet am linken Bein nach unten bis zur Mitte des Schienbeins (35 cm hoch; den Fuß erreicht der
+   gestreckte Arm erst bei rund 85° Neigung); das Becken kippt dabei zur linken Seite, sonst beugt das linke Knie nicht;
+   der rechte Arm bleibt senkrecht (Kettlebell wandert senkrecht auf 161 cm); Brust bleibt zur Seite geöffnet.
 2. **Unten (2,2–2,6 s).**
 3. **Hoch (2,6–5,0 s).**
 
@@ -29,8 +30,8 @@ senkrecht gestreckt, Kettlebell 205 cm hoch; linker Arm hängt vor dem linken Ob
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Kettlebell | 205 cm | 160 cm | senkrecht |
-| Linke Hand | Oberschenkel | linker Fuß | am Bein entlang |
+| Kettlebell | 188 cm | 161 cm | senkrecht (Kugelmitte) |
+| Linke Hand | Oberschenkel | Mitte des linken Schienbeins | am Bein entlang |
 | Becken | Mitte | 15 cm nach rechts hinten | — |
 
 ## Bleibt ruhig

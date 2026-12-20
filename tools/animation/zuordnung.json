@@ -2062,7 +2062,7 @@
   "motion": "m-kb-swing"
  },
  "ex-kb-windmill": {
-  "motion": "m-kb-windmill"
+  "motion": "a-kb-windmill"
  },
  "ex-keg-load": {
   "motion": "a-keg-load"

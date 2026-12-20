@@ -92,6 +92,16 @@ def windmill(lean, roll, shift, left_arm, head=None, tilt=0.0):
     if left_arm == 'hang':                             # linker Arm hängt gestreckt neben dem Oberschenkel
         for b in ('upperarmL', 'forearmL', 'handL'):
             p[b] = dir_to(b, [0.12, 0.0, -1.0])
+    elif left_arm[0] == 'shin':                        # linke Hand so tief am linken Schienbein, wie der Arm reicht
+        from ablauf_carry import _arm_len
+        S, K, A_ = joint(p, 'upperarmL'), joint(p, 'shinL'), joint(p, 'footL')
+        r = _arm_len('L') - 1e-3
+        off = [0.0, -0.06, 0.0]                        # vor dem Schienbein
+
+        def pt(t):
+            return [K[i] + t * (A_[i] - K[i]) + off[i] for i in range(3)]
+        t = 1.0 if math.dist(S, pt(1.0)) <= r else _bisect(lambda t: math.dist(S, pt(t)) - r, 0.0, 1.0)
+        p = hand_to(p, 'L', pt(t), [0.6, 0.0, 0.4], hand=[0.0, -0.3, -1.0])
     elif left_arm[0] == 'grip':                        # linke Hand am Henkel einer Kettlebell am Boden
         p = hand_to(p, 'L', left_arm[1], [0.6, 0.0, 0.4], hand=[0.0, 0.0, -1.0])
     return tg_kb(p)
@@ -978,3 +988,22 @@ mv('ex-hip-crossover', _HX,
    props=[__import__('geraete').matte((0.0, 0.25), laengs='y')],
    soll={'M': {'knieR': (90, 3), 'huefteR': (90, 8)}, 'R': {'knieR': (90, 3), 'becken_quer': (-75, 3)},
          'L': {'becken_quer': (75, 3)}})
+
+
+# ---------- #2118 Kettlebell Windmill ----------
+# Wie #2102, Neigung 70°, Becken 15 cm nach rechts hinten, Becken zur Neigeseite gekippt, bis das linke Knie 15°
+# gebeugt ist (tilt −24,05°); linke Hand gleitet am Schienbein so tief, wie der gestreckte Arm reicht.
+_KW = {'A': windmill(0.0, 0.0, 0.0, 'hang', head=20.0),
+       'B': windmill(70.0, 50.0, 0.15, ('shin',), head=55.0, tilt=-24.05)}
+mv('ex-kb-windmill', _KW,
+   ('Kettlebell 12 kg mit gestrecktem rechtem Arm senkrecht über der Schulter, Kugel auf dem Unterarm (Kugelmitte '
+    '188 cm); Füße 40 cm auseinander, beide 45° nach links gedreht; linker Arm hängt; Blick zur Kettlebell.',
+    {'B': 'Unten: Becken 15 cm nach rechts hinten, Rumpf 70° aus der Hüfte nach links unten, Brust zur Seite geöffnet; '
+          'rechtes Knie gestreckt, linkes 15°; linke Hand am Schienbein (35 cm hoch); Kettlebell senkrecht auf 161 cm.'},
+    'Rechter Arm senkrecht und gestreckt, Blick zur Kettlebell.',
+    'Füße flach am Boden.'),
+   [['A', 'B', s(2.2)], ['B', 'B', s(0.4)], ['B', 'A', s(2.4)]],
+   {'cam': [0.0, -3.6, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 36},
+   props=kb_rack_props('R', '#2F6FD0'),
+   soll={'A': {'knieR': (2, 3), 'ellbogenR': (0, 3)},
+         'B': {'knieR': (3, 3), 'knieL': (15, 3), 'ellbogenR': (0, 3), 'ellbogenL': (2, 4)}})
