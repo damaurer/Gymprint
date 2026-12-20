@@ -16,14 +16,14 @@ Geräte: [Langhantel](../geraete/langhantel.md) aus dem [Power Rack](../geraete/
 - **Kontakt:** Füße flach, Fußmitten 35 cm auseinander, Fußspitzen 15° nach außen.
 - **Knie:** 5° gebeugt, über den Fußspitzen.
 - **Hüfte, Rumpf:** aufrecht, Wirbelsäule neutral.
-- **Stange:** liegt auf dem oberen Trapez (Stangenmitte 145 cm hoch, 3 cm hinter den Schultergelenken).
+- **Stange:** liegt auf dem oberen Trapez (Stangenmitte 145 cm hoch, 5 cm hinter den Schultergelenken).
 - **Arme:** Hände greifen die Stange je 8 cm außerhalb der Schultern (Handmitten 50 cm), Ellbogen zeigen nach unten
   hinten, Daumen um die Stange.
 - **Kopf:** Blick geradeaus.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke 0° → 40° Plantarflexion, Fersen 11 cm vom Boden, Körper und Stange steigen senkrecht 7 cm (Stange 145 → 152 cm).
+1. **Hoch (0,0–1,0 s):** Sprunggelenke 0° → 40° Plantarflexion, Fersen 13 cm vom Boden, Körper und Stange steigen senkrecht 10 cm (Stange 145 → 155 cm).
 2. **Halten (1,0–2,0 s):** 1 s.
 3. **Absenken (2,0–3,5 s):** langsam, bis die Fersen den Boden berühren.
 
@@ -31,8 +31,8 @@ Geräte: [Langhantel](../geraete/langhantel.md) aus dem [Power Rack](../geraete/
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 152 cm | senkrecht |
-| Fersen | Boden | 11 cm | Bogen |
+| Stange | 145 cm | 155 cm | senkrecht |
+| Fersen | Boden | 13 cm | Bogen |
 
 ## Bleibt ruhig
 

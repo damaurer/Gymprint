@@ -3941,7 +3941,7 @@
   "motion": "m-press-alt-stand"
  },
  "ex-standing-barbell-calf-raise": {
-  "motion": "m-calf-bar"
+  "motion": "a-standing-barbell-calf-raise"
  },
  "ex-standing-barbell-press-behind-neck": {
   "motion": "m-press-neck-stand"

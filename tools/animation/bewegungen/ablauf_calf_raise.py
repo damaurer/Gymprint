@@ -1045,7 +1045,7 @@ def _foot_dir(a_f, sgn, out=RK_OUT):
     return [sgn * math.sin(o) * c, -math.cos(o) * c, s_]
 
 
-def rock(d, pivot='ball', knee=5.0, x=RK_X, out=RK_OUT, lift=0.0, hip_back=0.15):
+def rock(d, pivot='ball', knee=5.0, x=RK_X, out=RK_OUT, lift=0.0, hip_back=0.15, bar_back=0.07):
     """Stand mit Stange auf dem Trapez. pivot 'ball': Fußballen fest bei vorn 0, Höhe FLOOR_BALL + lift;
     'ankle': Sprunggelenk fest über der Ferse (Ferse auf dem Boden bzw. einem Block der Höhe lift). Hüfte hip_back
     hinter den Fußballen, Rumpf aufrecht; Pose-Punkt BAR = Stangenmitte zwischen den Händen."""
@@ -1072,7 +1072,7 @@ def rock(d, pivot='ball', knee=5.0, x=RK_X, out=RK_OUT, lift=0.0, hip_back=0.15)
         p = ankle_to(p, side, a, pole=(sgn * 0.3, -1.0, 0.0), foot=fd)
         p['foot' + side] = dir_to('foot' + side, fd)
     sh = joint(p, 'upperarmR')
-    bar = [0.0, sh[1] + 0.07, sh[2] + 0.03]
+    bar = [0.0, sh[1] + bar_back, sh[2] + 0.03]
     for side, o in (('L', 1), ('R', -1)):
         p = hand_to(p, side, [o * 0.25, bar[1], bar[2]], (o * 0.6, 0.6, -1.0), hand=[0.0, -0.2, 1.0])
     return dict(p, BARx=0.0, BARy=bar[1], BARz=bar[2])
@@ -1264,3 +1264,17 @@ mv('ex-smith-machine-reverse-calf-raises', {'A': smr_a, 'B': smr_b},
    soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'rumpf': (0, 3)},
          'B': {'knieR': (5, 3), 'rumpf': (0, 3)},
          'Weg': {'knoechelR': ('A', 'B', (0, 0, 0)), 'griffR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- ex-standing-barbell-calf-raise (#1969): Langhantel auf dem Trapez, Fersen heben ----------
+mv('ex-standing-barbell-calf-raise', {'A': rock(0, bar_back=0.05), 'B': rock(-40, bar_back=0.05)},
+   ('Stand auf ebenem Boden, Füße flach, Fußmitten 35 cm, Fußspitzen 15° außen; Knie 5° gebeugt, Rumpf aufrecht; '
+    'Langhantel auf dem oberen Trapez, Hände 50 cm, Ellbogen nach unten hinten, Blick geradeaus.',
+    {'A': 'Füße flach.', 'B': 'Sprunggelenke 40° Plantarflexion, Körper und Stange 10 cm höher; 1 s gehalten.'},
+    'Knie, Hüfte, Rumpf, Stange auf dem Trapez.', 'Fußballen am Boden.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(1.0)], ['B', 'A', s(1.5)]],
+   cam={'cam': [-3.2, -0.80, 0.50], 'target': [0.0, 0.0, 0.85], 'lens': 40}, ground='none',
+   props=[{'t': 'barbell'}],
+   soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'huefteR': (3, 4), 'rumpf': (0, 3)},
+         'B': {'knieR': (5, 3), 'rumpf': (0, 3)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0)), 'griffR': ('A', 'B', (0, 0, 10))}})
