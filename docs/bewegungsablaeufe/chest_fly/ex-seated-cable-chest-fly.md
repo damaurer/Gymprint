@@ -20,7 +20,7 @@ Geräte: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md) Rollen 1
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Zusammenführen (0,0–1,3 s):** waagerechte Bögen 90° nach vorn, Hände 52 cm vor dem Brustbein, 3 cm auseinander.
+1. **Zusammenführen (0,0–1,3 s):** waagerechte Bögen 97° nach vorn, Hände 52 cm vor dem Brustbein, 3 cm auseinander.
 2. **Halten (1,3–1,8 s).**
 3. **Öffnen (1,8–4,0 s):** langsam zurück.
 
