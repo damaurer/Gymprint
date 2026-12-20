@@ -15,10 +15,10 @@ Ohne Gerät.
 
 - **Kontakt:** nur die Hände, flach am Boden vor dem Becken zwischen den Oberschenkeln, 30 cm auseinander, Finger nach
   vorn außen.
-- **Arme:** gestreckt; Schultern weit nach vorn über den Händen, tief gezogen.
-- **Rumpf:** 20° vorgeneigt.
-- **Beine:** je 45° abgespreizt, gestreckt, waagerecht nach vorn außen (Hüfte 90° gebeugt), Fersen 5 cm über dem Boden,
-  Fußspitzen gestreckt.
+- **Arme:** gestreckt; Schultern senkrecht über den Händen (Schultergelenke 59 cm), tief gezogen.
+- **Rumpf:** 26° vorgeneigt (weniger geht nicht: die gestreckten Arme reichen sonst nicht flach bis zum Boden).
+- **Beine:** je 45° abgespreizt, gestreckt, waagerecht nach vorn außen (Hüfte 108° gebeugt, weil der Rumpf vorgeneigt
+  ist), Sprunggelenke 15 cm, Fersen 10 cm über dem Boden, Fußspitzen gestreckt.
 
 ## Ablauf
 

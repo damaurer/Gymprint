@@ -1289,3 +1289,78 @@ mv('ex-single-arm-plank-to-row', _SR,
    props=[G.matte((0.0, -0.70), laengs='y')] + _SR_PROPS,
    soll={'S': {'ellbogenL': (0, 4), 'ellbogenR': (126, 3), 'schulterR': (None, None, 59), 'fussabstand': (60, 2)},
          'T': {'ellbogenR': (100, 3), 'griffR': (None, None, 47), 'becken_quer': (0, 2)}})
+
+
+# ---------- #2038 L-Sit gegrätscht ----------
+# Hände flach am Boden 30 cm auseinander, Beine je 45° abgespreizt waagerecht, Becken 5 cm über dem Sitz. Mit 20°
+# Vorneigung lägen die Schultergelenke 63 cm hoch, der gestreckte Arm reicht aber nur 54 cm bis zum Handgelenk (5 cm über
+# dem Boden): der Rumpf neigt sich so weit vor, bis die gestreckten Arme senkrecht unter den Schultern den Boden erreichen.
+SL_LIFT = 0.05
+SL_HX = 0.15
+SL_ANK = 0.075
+
+
+def sl_legs(p, legs_ank):
+    for side, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + side)
+        dz = legs_ank - h[2]
+        r = math.sqrt(LEG * LEG - dz * dz)
+        v = [sx * r * math.sin(math.radians(45)), -r * math.cos(math.radians(45)), dz]
+        p['thigh' + side] = dir_to('thigh' + side, v)
+        p['shin' + side] = dir_to('shin' + side, v)
+        p['foot' + side] = dir_to('foot' + side, [sx * 0.68, -0.68, 0.05])
+    return p
+
+
+def sl_body(lift, lean, legs_ank=None):
+    p = body((0.0, 0.0, LS_SIT + lift), lean, head=lean - 15)
+    return sl_legs(p, LS_SIT + lift if legs_ank is None else legs_ank)
+
+
+def sl_hands(p, sh_y):
+    from ablauf_carry import palm
+    for side, sx in (('L', 1), ('R', -1)):
+        q = palm(p, side, sx * SL_HX, -sh_y + 0.04)
+        off = joint(q, 'hand' + side)[1] - sh_y
+        p = palm(p, side, sx * SL_HX, -sh_y + 0.04 + off)
+    return p
+
+
+def sl_lean(solve=False):
+    """Kleinste Vorneigung, bei der die gestreckten Arme senkrecht unter den Schultern flach den Boden erreichen."""
+    if not solve:
+        return SL_LEAN
+    import messung
+    lo, hi = 20.0, 60.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        p = sl_body(SL_LIFT, m)
+        p = sl_hands(p, joint(p, 'upperarmR')[1])
+        z = messung.winkel(p, ROOT0)[1]['handgelenkR'][2]
+        lo, hi = (m, hi) if z > 5.2 else (lo, m)
+    return hi
+
+
+SL_LEAN = 26.2                           # sl_lean(True) = 26.7 rechts; links reicht schon bei 26,2
+
+
+def straddle_lsit():
+    u = sl_body(SL_LIFT, SL_LEAN)
+    sh_y = joint(u, 'upperarmR')[1]
+    return {'S': sl_hands(sl_body(0.0, SL_LEAN, SL_ANK), sh_y), 'U': sl_hands(u, sh_y)}
+
+
+mv('ex-straddle-l-sit', straddle_lsit(),
+   ('Grätschsitz am Boden, Beine gestreckt je 45° abgespreizt, Rumpf 26° vorgeneigt; Hände flach am Boden zwischen den '
+    'Oberschenkeln, 30 cm auseinander, senkrecht unter den Schultern.',
+    {'S': 'Sitz: Gesäß und Fersen am Boden, Ellbogen 49° gebeugt.',
+     'U': 'Arme durchgedrückt, Gesäß 5 cm gehoben, Beine waagerecht gegrätscht, Fußspitzen gestreckt; halten, absetzen.'},
+    'Alles; die Beine sinken nicht.',
+    'Nur die Hände am Boden.'),
+   [['S', 'U', 24], ['U', 'U', 96], ['U', 'S', 24]],
+   {'cam': [-0.9, -2.7, 1.00], 'target': [0.0, -0.35, 0.22], 'lens': 32}, ground='floor',
+   props=[G.matte((0.0, -0.30), laengs='x')],
+   soll={'U': {'ellbogenR': (2, 3), 'ellbogenL': (4, 4), 'rumpf': (26, 2), 'abduktionR': (45, 2),
+               'abduktionL': (45, 2), 'knieR': (0, 2), 'becken': (None, None, 15), 'knoechelR': (None, None, 15),
+               'handgelenkR': (None, None, 5)},
+         'S': {'becken': (None, None, 10)}})
