@@ -14,7 +14,7 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 2 × 12 kg; eine liegt 10 cm vor 
 
 ## Ausgangsposition
 
-Füße 45° nach links gedreht, etwas breiter als schulterbreit; rechte Kettlebell gestreckt über dem Kopf (205 cm).
+Füße 45° nach links gedreht, etwas breiter als schulterbreit; rechte Kettlebell gestreckt über dem Kopf (Kugelmitte 188 cm, Kugel auf dem Unterarm); linker Arm hängt.
 
 ## Ablauf (eine Wiederholung 6,0 s)
 
@@ -22,13 +22,13 @@ Füße 45° nach links gedreht, etwas breiter als schulterbreit; rechte Kettlebe
    unteren Kettlebell.
 2. **Aufrichten mit Kettlebell (2,2–4,0 s):** die linke Kettlebell hängt am gestreckten Arm und steigt bis neben den
    linken Oberschenkel (60 cm).
-3. **Wieder absenken und abstellen (4,0–6,0 s).**
+3. **Wieder absenken und abstellen (4,0–5,0 s), ohne Kettlebell aufrichten (5,0–6,0 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Obere Kettlebell | senkrecht 205 ↔ 155 cm |
+| Obere Kettlebell | senkrecht, Kugelmitte 188 ↔ 160 cm (Rumpf 73° geneigt, so weit, dass die gestreckte linke Hand den Henkel unten erreicht) |
 | Untere Kettlebell | Boden ↔ 60 cm am linken Bein |
 
 ## Bleibt ruhig

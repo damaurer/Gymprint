@@ -1160,7 +1160,7 @@
   "motion": "m-kb-snatch-two"
  },
  "ex-double-kettlebell-windmill": {
-  "motion": "m-kb-windmill-double"
+  "motion": "a-double-kettlebell-windmill"
  },
  "ex-double-leg-abdominal-press": {
   "motion": "m-abdominal-press"

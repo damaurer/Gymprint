@@ -89,6 +89,11 @@ def windmill(lean, roll, shift, left_arm, head=None, tilt=0.0):
     w = [-shift * s45, shift * c45]                    # Becken in der Ansicht nach rechts hinten
     p['dx'] += w[0] - c[0]
     p['dy'] += w[1] - c[1]
+    if left_arm == 'hang':                             # linker Arm hängt gestreckt neben dem Oberschenkel
+        for b in ('upperarmL', 'forearmL', 'handL'):
+            p[b] = dir_to(b, [0.12, 0.0, -1.0])
+    elif left_arm[0] == 'grip':                        # linke Hand am Henkel einer Kettlebell am Boden
+        p = hand_to(p, 'L', left_arm[1], [0.6, 0.0, 0.4], hand=[0.0, 0.0, -1.0])
     return tg_kb(p)
 
 
@@ -557,3 +562,39 @@ mv('ex-decline-oblique-crunch', _DC,
    {'cam': [-1.45, -1.55, 1.10], 'target': [0.0, 0.05, 0.70], 'lens': 32}, ground='none',
    props=dc_props(),
    soll={'A': {'knieR': (90, 3), 'rumpf': (-75, 3)}, 'T': {'knieR': (90, 3), 'becken': (0, -8, 53)}})
+
+
+# ---------- #2110 Windmill mit zwei Kettlebells ----------
+# Untere Kettlebell (12 kg) 10 cm vor den linken Zehen in Fußrichtung; die Neigung ist so tief, dass der gestreckte
+# linke Arm den Henkel (31,5 cm) erreicht (windmill(lean, …), Drehung und Becken anteilig wie bei #2102).
+DK_DIR = (math.sin(math.radians(WM_TURN)), -math.cos(math.radians(WM_TURN)))      # Fußrichtung (vorn links)
+DK_GRIP = [0.47, -0.26, 0.105 + 0.21]
+DK_LEAN = 72.9
+
+
+def dk_poses():
+    from ablauf_carry import _grip
+    from ablauf_lunge import kb_at
+    l = DK_LEAN
+    ax = [DK_DIR[0], DK_DIR[1], 0.0]
+    a0 = kb_at(windmill(0.0, 0.0, 0.0, 'hang'), DK_GRIP, ax)
+    b = kb_at(windmill(l, 55.0 * l / 80, 0.10, ('grip', DK_GRIP), head=60.0 * l / 80, tilt=-15.0 * l / 80), DK_GRIP, ax)
+    a1 = windmill(0.0, 0.0, 0.0, 'hang')
+    a1 = kb_at(a1, _grip(a1, 'L'), ax)
+    return {'A0': a0, 'B': b, 'A1': a1}
+
+
+_DK = dk_poses()
+mv('ex-double-kettlebell-windmill', _DK,
+   ('Zwei Kettlebells 12 kg: die rechte mit gestrecktem Arm senkrecht über der Schulter (Kugel auf dem Unterarm), die '
+    'linke liegt 10 cm vor den linken Zehen; Füße 40 cm auseinander, beide 45° nach links gedreht; linker Arm hängt.',
+    {'B': 'Unten: Becken nach rechts hinten, Rumpf aus der Hüfte nach links unten, Brust aufgedreht; die gestreckte '
+          'linke Hand greift den Henkel der unteren Kettlebell (31,5 cm).',
+     'A1': 'Aufgerichtet: die linke Kettlebell hängt am gestreckten Arm neben dem linken Oberschenkel.'},
+    'Rechter Arm gestreckt und senkrecht.',
+    'Füße flach am Boden.'),
+   [['A0', 'B', s(2.2)], ['B', 'A1', s(1.8)], ['A1', 'B', s(1.0)], ['B', 'A0', s(1.0)]],
+   {'cam': [0.0, -3.6, 1.20], 'target': [0.0, 0.0, 0.95], 'lens': 36},
+   props=kb_rack_props('R', '#2F6FD0') + __import__('ablauf_lunge').kb_props('#2F6FD0'),
+   soll={'A0': {'knieR': (2, 3), 'ellbogenR': (0, 3)},
+         'B': {'knieR': (3, 3), 'ellbogenR': (0, 3), 'ellbogenL': (5, 3), 'griffL': (None, None, 32)}})
