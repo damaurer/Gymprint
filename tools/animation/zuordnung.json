@@ -3968,7 +3968,7 @@
   "motion": "m-cable-press-standing"
  },
  "ex-standing-cable-lift": {
-  "motion": "m-cable-lift"
+  "motion": "a-standing-cable-lift"
  },
  "ex-standing-cable-wood-chop": {
   "motion": "m-woodchop"

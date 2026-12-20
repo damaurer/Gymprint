@@ -16,11 +16,13 @@ rechts.
 ## Ausgangsposition
 
 Stand schulterbreit 80 cm links vom Turm; Hocke (Knie 80°, Hüfte 80°), Rumpf 45° nach rechts gedreht; Arme gestreckt,
-Hände am Griff außen neben dem rechten Knie (45 cm hoch).
+Hände am Griff 12 cm außen neben dem rechten Knie (63 cm hoch;
+tiefer reichen gestreckte Arme bei Knie und Hüfte 80° nicht).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Heben (0,0–1,0 s):** Beine strecken sich, Brustkorb dreht 90° nach links; der Griff wandert diagonal bis 40 cm über
+1. **Heben (0,0–1,0 s):** Beine strecken sich, Brustkorb dreht 90° nach links (Becken 22,5°,
+   Brust 45° gegenüber vorn); der Griff wandert diagonal bis 40 cm über
    die linke Schulter (185 cm); Gewicht auf links, rechte Ferse dreht ein.
 2. **Zurück (1,0–3,0 s).**
 
@@ -28,7 +30,7 @@ Hände am Griff außen neben dem rechten Knie (45 cm hoch).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 45 cm, rechts unten | 185 cm, links oben | diagonale Gerade |
+| Hände | 63 cm, rechts unten | 185 cm, links oben | diagonale Gerade |
 
 ## Bleibt ruhig
 

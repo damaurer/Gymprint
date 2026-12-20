@@ -2123,3 +2123,35 @@ mv('ex-sledgehammer-swings', _SH,
    soll={'A': {'knieL': (40, 3), 'huefteL': (46, 4), 'ellbogenR': (2, 4), 'ellbogenL': (4, 4),
                'griffL': (None, None, 93)},
          'C': {'knieR': (16, 4)}})
+
+
+# ---------- #2138 Diagonales Heben am Kabelzug (stehend) ----------
+# Wie #2129 gespiegelt, mit Kabelzug rechts (Rolle unten 15 cm): Hocke mit Knie und Hüfte 80° (CL_LOW, bisektiert),
+# Brustkorb 45° nach rechts, gestreckte Arme 40° unter der Brustnormalen (die Hände stehen dann außen neben dem rechten
+# Knie); oben Beine gestreckt, Becken und Brust je 22,5° nach links, Hände 185 cm hoch.
+CL_LOW = (0.7245, 32.54)
+CL_ROLLE = (-0.80, -0.20, 0.15)
+
+
+def cable_lift():
+    B, Pb = arms_folded(squat_turn(*CL_LOW, 0.0, -45.0), None, -40.0)
+    M, Pm = arms_folded(squat_turn(0.85, 14.0, 12.0, 0.0), 1.27)
+    T, Pt = arms_folded(squat_turn(RW_TOP, 0.0, 22.5, 22.5), 1.85)
+    return {'B': B, 'M': M, 'T': T}, Pb, Pt
+
+
+_CL, _CL_B, _CL_T = cable_lift()
+mv('ex-standing-cable-lift', _CL,
+   ('Stand schulterbreit, Standmitte 80 cm links vom Kabelturm (Rolle unten, 15 cm, 10 kg); Hocke mit Knie '
+    '80° und Hüfte 80°, Brustkorb 45° nach rechts; Arme gestreckt, Hände am Einhandgriff 12 cm außen neben dem '
+    'rechten Knie (63 cm hoch).',
+    {'M': 'Auf halbem Weg: Hände vor dem Körper, Beine strecken sich.',
+     'T': 'Oben: Beine gestreckt, Becken 22,5° und Brustkorb weitere 22,5° nach links (zusammen 90° gegenüber unten); '
+          'Hände 40 cm über der linken Schulter (185 cm); rechte Ferse dreht ein.'},
+    'Arme gestreckt.',
+    'Füße flach (nur die rechte Ferse dreht oben ein).'),
+   [['B', 'T', s(1.0), ['M']], ['T', 'B', s(2.0), ['M']]] * 2,
+   {'cam': [0.0, -3.6, 1.20], 'target': [-0.25, 0.0, 1.0], 'lens': 36},
+   props=wc_props(_CL_B, CL_ROLLE, last=2),
+   soll={'B': {'knieR': (80, 3), 'huefteR': (80, 4), 'ellbogenR': (2, 4)},
+         'T': {'ellbogenR': (2, 4), 'griffL': (None, None, 185)}})
