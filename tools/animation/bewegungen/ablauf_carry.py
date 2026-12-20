@@ -1735,3 +1735,30 @@ mv('ex-sled', _PU,
    props=pu_props(_PU),
    soll={'A': {'knieR': (100, 3), 'huefteR': (90, 3), 'knieL': (15, 3), 'rumpf': (45, 3), 'ellbogenR': (0, 3),
                'becken': (None, None, 71)}})
+
+
+# ---------- #2017 Suitcase Carry ----------
+def suitcase_arms(p):
+    p = farmer_arms(0.27, 0.79)(p)
+    S = joint(p, 'upperarmL')
+    r = _arm_len('L') - 1e-4
+    d = _norm([0.05, 0.0, -1.0])
+    return arm_exact(p, 'L', [S[i] + r * d[i] for i in range(3)], [0.2, 1.0, 0.0])
+
+
+def suitcase():
+    return walk4(0.0, 0.50, 0.893, 0.932, 0.05, FW_FX, head=0, arms=suitcase_arms)
+
+
+mv('ex-suitcase-carry', suitcase(),
+   ('Aufrecht, Kurzhantel (30 kg) nur in der rechten Hand, Neutralgriff, längs neben dem Oberschenkel; linker Arm hängt '
+    'locker, Hand 3 cm neben dem Oberschenkel.',
+    {'A': 'Rechte Ferse setzt 50 cm vor dem linken Fuß auf.', 'B': 'Linkes Bein schwingt 5 cm hoch vor.',
+     'C': 'Linke Ferse setzt auf.', 'D': 'Rechtes Bein schwingt vor.'},
+    'Schulter- und Beckenlinie waagerecht, Rumpf ohne Seitneigung, rechter Arm gestreckt. Ansicht geht mit.',
+    'Füße am Boden, beim Abdruck auf dem Ballen.'),
+   [['A', 'B', 6], ['B', 'C', 7], ['C', 'D', 6], ['D', 'A', 7]] * 5,
+   {'cam': [-0.5, -3.4, 1.10], 'target': [0.0, 0.0, 0.85], 'lens': 35},
+   props=db_in_hand('R'),
+   soll={'A': {'becken': (None, None, 89), 'schultern_quer': (0, 2), 'becken_quer': (0, 2)},
+         'B': {'becken': (None, None, 93), 'schultern_quer': (0, 2)}})
