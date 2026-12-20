@@ -800,3 +800,19 @@ mv('ex-dumbbell-rear-lunge',
    props=[o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
    soll={'BR': {'knieL': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 39)},
          'A': {'griffR': (None, None, 84)}, 'BL': {'knieR': (90, 1)}})
+
+
+# ---------- #2069 Step-ups mit Kurzhanteln ----------
+_SD = {k: hanging_dumbbells(p) for k, p in step_up_poses(SU_BOX, SU_ANK).items()}
+mv('ex-dumbbell-step-ups', _SD,
+   ('Kurzhanteln 2 × 10 kg hängen seitlich (Neutralgriff); Stand hüftbreit, Fußspitzen 20 cm vor der 51 cm hohen '
+    'Holzbox.',
+    {'R1': 'Rechter Fuß ganz auf der Box (Sprunggelenk 46 cm vor dem Start), rechtes Knie 103°.',
+     'M': 'Hüfte über dem rechten Fuß, linker Fuß drückt kaum ab.',
+     'T': 'Oben: beide Füße auf der Box, Knie und Hüfte gestreckt, Becken 145 cm.'},
+    'Hanteln senkrecht.',
+    'Füße flach auf Boden bzw. Box, Fersen nicht über der Kante.'),
+   step_seq(0.5, 1.0, 1.1, 0.9),
+   {'cam': [-4.6, -1.6, 1.00], 'target': [0.0, -0.25, 0.90], 'lens': 46},
+   props=G.kasten(0.0, SU_EDGE, SU_BOX) + [o for sd in 'LR' for o in db_in_hand(sd, 0.33, 0.0975, 0.0525, 0.0165)],
+   soll={'R1': {'knieR': (103, 3)}, 'T': {'knieR': (0, 3), 'knieL': (0, 3), 'becken': (None, None, 145)}})

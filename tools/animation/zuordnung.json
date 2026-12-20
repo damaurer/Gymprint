@@ -1333,7 +1333,7 @@
   "motion": "m-squat-db-bench"
  },
  "ex-dumbbell-step-ups": {
-  "motion": "m-step-up-db"
+  "motion": "a-dumbbell-step-ups"
  },
  "ex-dumbbell-sumo-deadlift": {
   "motion": "m-sumo-deadlift-db"
