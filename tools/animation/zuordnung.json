@@ -4357,7 +4357,7 @@
   "motion": "m-tuck-crunch"
  },
  "ex-tuck-l-sit": {
-  "motion": "m-l-sit-tuck"
+  "motion": "a-tuck-l-sit"
  },
  "ex-tuck-planche": {
   "motion": "m-tuck-planche"

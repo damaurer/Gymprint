@@ -17,12 +17,13 @@ Gerät: [Dip-Barren (Barren, Power Tower, Captain's Chair)](../geraete/dip-barre
 - **Kontakt:** nur die Hände.
 - **Arme:** gestreckt senkrecht, Schultern tief.
 - **Rumpf:** 10° vorgeneigt, Rücken leicht gerundet.
-- **Beine:** Hüfte 120° gebeugt, Knie 140° gebeugt, Knie vor der Brust (15 cm Abstand), Füße unter dem Gesäß, 8 cm über
-  dem Boden.
+- **Beine:** Hüfte 120° gebeugt, Knie 140° gebeugt, Knie 25 cm vor der Brust, Sprunggelenke 22 cm vor den Hüftgelenken
+  und 20 cm hoch, Fußspitzen locker nach vorn unten 9 cm über dem Boden.
 
 ## Ablauf
 
-1. **Hochstützen (0,0–1,0 s):** Arme strecken, Gesäß hebt 8 cm, Knie ziehen zur Brust, Füße lösen sich.
+1. **Hochstützen (0,0–1,0 s):** Arme strecken, Gesäß hebt 30 cm (Hüftgelenke auf 40 cm), Knie ziehen zur Brust,
+   Füße lösen sich.
 2. **Halten (1,0–5,0 s).**
 3. **Absetzen (5,0–6,0 s).**
 

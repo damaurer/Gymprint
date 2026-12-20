@@ -5,7 +5,7 @@ import math
 
 import geraete as G
 from ablauf_carry import _arm_len, _norm, arm_exact
-from ablauf_lib import ROOT0, body, dir_to, joint, s
+from ablauf_lib import ROOT0, ankle_to, body, dir_to, joint, s
 
 M = {}
 SPEC = {}
@@ -1419,3 +1419,46 @@ mv('ex-suspended-fallout', _SF,
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 5), 'huefteR': (0, 3), 'knieR': (0, 2),
                'griffR': (None, 107.7, 44.5)},
          'D': {'ellbogenR': (0, 3), 'huefteR': (0, 4), 'knieR': (0, 2), 'griffR': (None, 178.1, 77.5), 'schulterR': (None, None, 64.4)}})
+
+
+# ---------- #2040 L-Sit gehockt ----------
+# Parallettes wie #2030 (Holme 30 cm, 45 cm auseinander). Arme gestreckt senkrecht auf den Holmen, Rumpf 10°
+# vorgeneigt mit leicht rundem Rücken, Hüfte 120°, Knie 140° gebeugt.
+TL_ROOT, TL_BACK = 4.0, 13.5
+TL_THIGH, TL_KNEE = 20.0, 140.0
+
+
+def tl_body(hip_z, thigh=TL_THIGH, knee=TL_KNEE, feet=None):
+    p = body((0.0, 0.0, hip_z), TL_ROOT, back=TL_BACK, head=5.0)
+    for side, sx in (('L', 1), ('R', -1)):
+        if feet is None:
+            p = _limb(p, side, thigh, knee)
+            p['foot' + side] = dir_to('foot' + side, [0.0, -0.75, -0.66])       # Fußspitzen locker nach vorn unten
+        else:
+            p = ankle_to(p, side, [sx * 0.09, -feet, 0.09], pole=(0.0, -1.0, 1.0))
+    return p
+
+
+def tl_hip_z():
+    """Hüfthöhe, bei der die gestreckten Arme senkrecht auf die Holme reichen."""
+    p = tl_body(0.0)
+    S = joint(p, 'upperarmR')
+    return PL_GZ + math.sqrt((_arm_len('R') - 1e-4) ** 2 - (PL_X - abs(S[0])) ** 2) - S[2]
+
+
+_TL_S = pl_arms(tl_body(LS_SIT, feet=0.42))
+_TL_U = pl_arms(tl_body(tl_hip_z()))
+mv('ex-tuck-l-sit', {'S': _TL_S, 'U': _TL_U},
+   ('Sitz am Boden zwischen zwei niedrigen Parallettes (Holme 30 cm hoch, 45 cm auseinander), Knie gebeugt, Füße am '
+    'Boden; Hände im Neutralgriff auf den Holmen neben den Hüften.',
+    {'S': 'Sitz: Gesäß und Füße am Boden, Ellbogen gebeugt.',
+     'U': 'Arme gestreckt senkrecht, Schultern tief, Rumpf 10° vorgeneigt mit leicht rundem Rücken, Gesäß gehoben, '
+          'Hüfte 120° und Knie 140° gebeugt, Knie vor der Brust, Füße schweben; halten, absetzen.'},
+    'Arme gestreckt, Knie an der Brust.',
+    'Nur die Hände auf den Holmen.'),
+   [['S', 'U', 24], ['U', 'U', 96], ['U', 'S', 24]],
+   {'cam': [-2.8, -0.30, 0.50], 'target': [0.0, -0.30, 0.45], 'lens': 34}, ground='none',
+   props=G.parallettes(PL_X, joint(_TL_U, 'upperarmR')[1], PL_TOP),
+   soll={'U': {'ellbogenR': (0, 3), 'ellbogenL': (0, 7), 'huefteR': (120, 3), 'knieR': (140, 2), 'rumpf': (10, 2),
+               'becken': (None, None, 40), 'zehenR': (None, None, 9)},
+         'S': {'becken': (None, None, 10)}})
