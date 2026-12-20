@@ -706,8 +706,8 @@ def kb_rack(p, side):
     return dict(p, **{'KB' + side + 'x': c[0], 'KB' + side + 'y': c[1], 'KB' + side + 'z': c[2]})
 
 
-def kb_rack_props(side):
-    """Kugel am Pose-Punkt, Henkel diagonal in der Faust (Achse der Hand), Hörner zur Kugel."""
+def kb_rack_props(side, color=KB_COLOR):
+    """Kugel am Pose-Punkt, Henkel in der Faust (Achse der Hand), Hörner zur Kugel."""
     from lib import _skeleton
     sk = _skeleton()['hand' + side]
     h = [sk['m'][i][3] for i in range(3)]
@@ -715,7 +715,7 @@ def kb_rack_props(side):
     ax = [sk['m'][i][2] for i in range(3)]
     a = on('hand' + side, [g[i] - 0.095 * ax[i] for i in range(3)])
     b = on('hand' + side, [g[i] + 0.095 * ax[i] for i in range(3)])
-    return [{'t': 'ball', 'r': 0.105, 'pt': 'KB' + side, 'color': KB_COLOR},
+    return [{'t': 'ball', 'r': 0.105, 'pt': 'KB' + side, 'color': color},
             G.rohr(a, b, 0.0165, '#2A2E37'), G.rohr(a, 'p:KB' + side, 0.0165, '#2A2E37'),
             G.rohr(b, 'p:KB' + side, 0.0165, '#2A2E37')]
 
@@ -880,3 +880,33 @@ mv('ex-keg-load', _KG,
    soll={'G0': {'knieR': (90, 3), 'huefteR': (100, 3)},
          'CH': {'rumpf': (-5, 3)},
          'DIP': {'knieR': (20, 4), 'knieL': (20, 4)}})
+
+
+# ---------- #2006 Farmer's Walk mit Kettlebells ----------
+KF_DROP = 0.21        # Kugelmitte unter der Griffmitte: Fenster 9 cm + Radius 10,5 + halber Henkel
+
+
+def kb_hang(arms):
+    def f(p):
+        p = arms(p)
+        for side in 'LR':
+            g = _grip(p, side)
+            p = dict(p, **{'KB' + side + 'x': g[0], 'KB' + side + 'y': g[1], 'KB' + side + 'z': g[2] - KF_DROP})
+        return p
+    return f
+
+
+def kb_farmer():
+    return walk4(0.0, 0.50, 0.893, 0.932, 0.05, 0.10, head=0, arms=kb_hang(farmer_arms(0.28, 0.80)))
+
+
+mv('ex-kettlebell-farmers-walk', kb_farmer(),
+   ('Aufrecht, je Hand eine Kettlebell (2 × 24 kg) am Henkel, Kugel hängt neben dem Oberschenkel.',
+    {'A': 'Rechte Ferse setzt 50 cm vor dem linken Fuß auf, linke Ferse hebt sich.',
+     'B': 'Linkes Bein schwingt 5 cm hoch vor.', 'C': 'Linke Ferse setzt auf.', 'D': 'Rechtes Bein schwingt vor.'},
+    'Rumpf, Schultern und Arme ruhig, die Kettlebells schwingen nicht. Ansicht geht mit.',
+    'Füße am Boden, beim Abdruck auf dem Ballen.'),
+   [['A', 'B', 6], ['B', 'C', 7], ['C', 'D', 6], ['D', 'A', 7]] * 5,
+   {'cam': [-2.3, -2.4, 1.00], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=kb_rack_props('L', '#2F6B3A') + kb_rack_props('R', '#2F6B3A'),
+   soll={'A': {'becken': (None, None, 89)}, 'B': {'becken': (None, None, 93)}})

@@ -2080,7 +2080,7 @@
   "motion": "m-deadlift-kb"
  },
  "ex-kettlebell-farmers-walk": {
-  "motion": "m-farmers-walk"
+  "motion": "a-kettlebell-farmers-walk"
  },
  "ex-kettlebell-figure-8": {
   "motion": "m-kb-figure-8"
