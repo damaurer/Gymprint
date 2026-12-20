@@ -1509,3 +1509,62 @@ mv('ex-sled-drag-harness', sled_harness(),
    props=sh_props(),
    soll={'A': {'knieL': (45, 3), 'rumpf': (35, 3), 'ellbogenL': (90, 3), 'becken': (None, None, 80)},
          'Ap': {'knieL': (5, 3)}, 'C': {'knieR': (45, 3)}, 'Cp': {'knieR': (5, 3)}})
+
+
+# ---------- #2014 Schlitten rückwärts gehen mit Armen über Kopf ----------
+SO_FX = 0.10
+SO_STEP = 0.40
+SO_TWIST = {'L': -16, 'R': -54}     # Neutralgriff: Handachse längs (Griffe an den Seilen)
+
+
+def so_arms(p):
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        p = arm_exact(p, side, [S[0], S[1], S[2] + _arm_len(side) - 1e-4], [sx * 1.0, 0.0, 0.0])
+        p = twist_arms(p, SO_TWIST[side], side)
+    return p
+
+
+def so_pose(h, feet, swing=None):
+    p = figure((0.0, 0.0, h), -3, -3, {}, head=0)
+    for side, (yv, heel) in feet.items():
+        p = legs(p, {side: (SO_FX if side == 'L' else -SO_FX, yv)}, heel)
+    if swing:
+        side, yv, up = swing
+        x = SO_FX if side == 'L' else -SO_FX
+        p = ankle_to(p, side, [x, -yv, ANKLE_Z + up], pole=(0.0, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, foot_dir(0.0, out=0.0, down=-10))
+    return so_arms(p)
+
+SO_H, SO_FRONT = 0.905, 0.15
+
+
+def sled_overhead():
+    f, b = SO_FRONT, SO_FRONT - SO_STEP
+    m = (f + b) / 2
+    return {'A': so_pose(SO_H, {'L': (f, 0), 'R': (b, 12)}),
+            'B': so_pose(SO_H + 0.01, {'R': (m, 0)}, ('L', m, 0.06)),
+            'C': so_pose(SO_H, {'R': (f, 0), 'L': (b, 12)}),
+            'D': so_pose(SO_H + 0.01, {'L': (m, 0)}, ('R', m, 0.06))}
+
+
+SO_SLED = 2.37        # Seile 3 m von den Händen (200 cm hoch) zur Öse
+
+
+def so_props():
+    eye = G.schlitten_oese(SO_SLED)
+    return G.schlitten(SO_SLED, scheiben=0) + [{'t': 'line', 'from': h, 'to': eye, 'r': 0.012, 'color': '#2A2E37'}
+                                               for h in ('handL', 'handR')]
+
+
+mv('ex-sled-overhead-backward-walk', sled_overhead(),
+   ('Gesicht zum Schlitten (10 kg), zwei Griffe an 3-m-Seilen; Arme senkrecht über dem Kopf, Ellbogen 0°, '
+    'Neutralgriff, Griffmitten 202 cm; Rumpf 3° zurück, Knie 20–30°.',
+    {'A': 'Rechter Fuß setzt 40 cm hinter dem linken auf dem Ballen auf.', 'B': 'Linkes Bein schwingt nach hinten.',
+     'C': 'Linker Fuß setzt 40 cm hinter dem rechten auf.', 'D': 'Rechtes Bein schwingt nach hinten.'},
+    'Arme senkrecht über dem Kopf, Rumpf ruhig.',
+    'Füße am Boden, Landefuß zuerst auf dem Ballen; Ansicht geht mit der Person mit.'),
+   [['A', 'B', 6], ['B', 'C', 6], ['C', 'D', 6], ['D', 'A', 6]] * 6,
+   {'cam': [-4.4, -1.10, 1.30], 'target': [0.0, -1.10, 1.00], 'lens': 28},
+   props=so_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': (None, None, 202), 'rumpf': (-3, 3)}})
