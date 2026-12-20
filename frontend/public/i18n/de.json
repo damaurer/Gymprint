@@ -1953,5 +1953,54 @@
   "bodyMap": {
     "front": "Vorne",
     "back": "Hinten"
+  },
+  "planPhoto": {
+    "title": "Trainingsplan vom Foto",
+    "action": "Trainingsplan vom Foto übernehmen",
+    "tile": {
+      "title": "Plan vom Foto",
+      "text": "Fotografiere deinen Trainingsplan und übernimm ihn in die App."
+    },
+    "intro": "Fotografiere einen Trainingsplan, etwa einen Ausdruck, eine handschriftliche Liste oder einen Bildschirm einer anderen App. Der Trainer liest die Übungen und Sätze, du prüfst alles, bevor ein Plan angelegt wird.",
+    "privacy": "Das Bild geht ohne Standort und Metadaten an das Sprachmodell, wird nicht gespeichert und nach der Antwort verworfen. Decke Namen und Telefonnummern auf dem Blatt am besten ab.",
+    "offline": "Das Lesen des Fotos braucht eine Verbindung.",
+    "camera": "Foto aufnehmen",
+    "gallery": "Aus Galerie wählen",
+    "working": "Trainingsplan wird gelesen …",
+    "failure": {
+      "invalid": "Das Foto ließ sich nicht lesen. Versuche ein anderes Bild.",
+      "limit": "Für heute sind keine Fotos mehr frei. Versuche es morgen wieder oder lege den Plan von Hand an.",
+      "unavailable": "Das Lesen von Fotos steht gerade nicht zur Verfügung. Versuche es später noch einmal.",
+      "offline": "Keine Verbindung. Versuche es später noch einmal."
+    },
+    "retry": "Anderes Foto",
+    "close": "Schließen",
+    "none": "Auf dem Foto wurde kein Trainingsplan erkannt. Achte auf gutes Licht und fotografiere das Blatt möglichst gerade.",
+    "foundOne": "1 Plan erkannt. Prüfe die Übungen und übernimm ihn.",
+    "found": "{{count}} Pläne erkannt. Prüfe die Übungen und wähle, welche du übernimmst.",
+    "planNumber": "Plan {{number}}",
+    "adopt": "Diesen Plan übernehmen",
+    "name": "Name des Plans",
+    "defaultName": "Plan vom Foto",
+    "defaultNameNumber": "Plan vom Foto {{number}}",
+    "written": "Auf dem Foto: {{text}}",
+    "notFound": "Keine passende Übung gefunden",
+    "left": "Wird nicht übernommen",
+    "check": "Bitte prüfen: nur ähnlicher Name",
+    "change": "Ändern",
+    "choose": "Übung wählen",
+    "remove": "Weglassen",
+    "skipped": "{{count}} Übungen ohne Zuordnung werden nicht übernommen.",
+    "afterwards": "Du kannst den Plan danach wie jeden anderen bearbeiten.",
+    "confirm": "Übernehmen",
+    "adoptedOne": "Plan übernommen",
+    "adopted": "{{count}} Pläne übernommen",
+    "sets": {
+      "none": "Sätze nach Standard",
+      "countOne": "1 Satz",
+      "count": "{{count}} Sätze",
+      "reps": "{{reps}} Wdh.",
+      "rest": "{{rest}} Pause"
+    }
   }
 }

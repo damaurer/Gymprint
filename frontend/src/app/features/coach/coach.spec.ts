@@ -112,7 +112,7 @@ const ANSWER: CoachMessage = {
 };
 
 describe('Coach', () => {
-  it('shows the welcome with four quick actions that each send a request (KiTrainerLeer)', async () => {
+  it('shows the welcome with four quick actions that each send a request and the plan photo (KiTrainerLeer)', async () => {
     const { container, coach } = await setup();
     expect(screen.getByRole('heading', { name: 'Woran arbeiten wir heute?' })).toBeTruthy();
     expect(screen.getByTestId('coach-status').textContent?.trim()).toBe('Bereit');
@@ -122,7 +122,10 @@ describe('Coach', () => {
       'Trainingstipp',
       'Regeneration',
       'Neuer Plan',
+      'Plan vom Foto',
     ]);
+    // Plan vom Foto (ADR 0122) öffnet ein Sheet statt eine Nachricht zu senden; im Eingabefeld gibt es denselben Weg
+    expect(screen.getByRole('button', { name: 'Trainingsplan vom Foto übernehmen' })).toBeTruthy();
     fireEvent.click(tiles[3]);
     expect(coach.send).toHaveBeenCalledWith(
       'Erstelle mir einen neuen Trainingsplan, passend zu meinem Ziel und den Geräten in meinem Gym.',

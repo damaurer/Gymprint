@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ConnectivityService } from '../offline/connectivity.service';
 import { SettingsService } from '../settings/settings.service';
-import { PHOTO_QUALITY, type PhotoResult, scaledSize } from './equipment-photo';
+import { PHOTO_MAX_EDGE, PHOTO_QUALITY, type PhotoResult, scaledSize } from './equipment-photo';
 
 /** Warum eine Erkennung nicht ging: für den passenden Hinweis. */
 export type PhotoFailure = 'invalid' | 'limit' | 'unavailable' | 'offline';
@@ -45,8 +45,8 @@ export class EquipmentPhotoService {
     }
   }
 
-  /** Verkleinert und kodiert neu; ohne lesbares Bild `invalid`. */
-  async prepare(file: Blob): Promise<Blob> {
+  /** Verkleinert und kodiert neu; ohne lesbares Bild `invalid`. Auch für den Plan vom Foto (größere Kante). */
+  async prepare(file: Blob, maxEdge = PHOTO_MAX_EDGE): Promise<Blob> {
     let bitmap: ImageBitmap;
     try {
       bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -54,7 +54,7 @@ export class EquipmentPhotoService {
       throw new PhotoRecognitionError('invalid');
     }
     try {
-      const size = scaledSize(bitmap.width, bitmap.height);
+      const size = scaledSize(bitmap.width, bitmap.height, maxEdge);
       const canvas = document.createElement('canvas');
       canvas.width = size.width;
       canvas.height = size.height;

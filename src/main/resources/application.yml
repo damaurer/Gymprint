@@ -582,6 +582,10 @@ gymprint:
     equipment-photo:
       capacity: 100
       period: 1d
+    # Trainingsplan vom Foto (ADR 0122): 20 Fotos am Tag je Person, zählt nicht zum Chat-Kontingent
+    plan-photo:
+      capacity: 20
+      period: 1d
     # Programmvorschlag anfordern (#107); fachlich zusätzlich höchstens 10 je Tag (FR-32)
     program-proposal:
       capacity: 20

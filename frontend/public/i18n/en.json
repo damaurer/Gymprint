@@ -1953,5 +1953,54 @@
   "bodyMap": {
     "front": "Front",
     "back": "Back"
+  },
+  "planPhoto": {
+    "title": "Workout plan from a photo",
+    "action": "Import a workout plan from a photo",
+    "tile": {
+      "title": "Plan from a photo",
+      "text": "Take a photo of your workout plan and add it to the app."
+    },
+    "intro": "Take a photo of a workout plan, such as a printout, a handwritten list or a screen of another app. The coach reads the exercises and sets, and you check everything before a plan is created.",
+    "privacy": "The image goes to the language model without location or metadata, is not stored and is discarded after the answer. Best cover names and phone numbers on the sheet.",
+    "offline": "Reading the photo needs a connection.",
+    "camera": "Take photo",
+    "gallery": "Choose from gallery",
+    "working": "Reading the workout plan …",
+    "failure": {
+      "invalid": "The photo could not be read. Try another image.",
+      "limit": "No more photos left for today. Try again tomorrow or create the plan by hand.",
+      "unavailable": "Reading photos is not available right now. Try again later.",
+      "offline": "No connection. Try again later."
+    },
+    "retry": "Another photo",
+    "close": "Close",
+    "none": "No workout plan was found on the photo. Use good light and take the photo as straight as possible.",
+    "foundOne": "1 plan found. Check the exercises and import it.",
+    "found": "{{count}} plans found. Check the exercises and choose which ones to import.",
+    "planNumber": "Plan {{number}}",
+    "adopt": "Import this plan",
+    "name": "Plan name",
+    "defaultName": "Plan from photo",
+    "defaultNameNumber": "Plan from photo {{number}}",
+    "written": "On the photo: {{text}}",
+    "notFound": "No matching exercise found",
+    "left": "Will not be imported",
+    "check": "Please check: similar name only",
+    "change": "Change",
+    "choose": "Choose exercise",
+    "remove": "Leave out",
+    "skipped": "{{count}} exercises without a match will not be imported.",
+    "afterwards": "You can edit the plan afterwards like any other.",
+    "confirm": "Import",
+    "adoptedOne": "Plan imported",
+    "adopted": "{{count}} plans imported",
+    "sets": {
+      "none": "Default sets",
+      "countOne": "1 set",
+      "count": "{{count}} sets",
+      "reps": "{{reps}} reps",
+      "rest": "{{rest}} rest"
+    }
   }
 }
