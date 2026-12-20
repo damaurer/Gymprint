@@ -16,7 +16,8 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 1
 - **Kontakt:** Schrittstellung, 40 cm vor der Rollenlinie, Knie 10°.
 - **Rumpf:** aufrecht.
 - **Arme:** hängen seitlich 30° abgespreizt und 10° hinter dem Körper, Ellbogen 15°, Handflächen nach vorn; Hände
-  75 cm hoch.
+  
+  91 cm hoch (Oberarm 30° aus der Senkrechten, Unterarm 15° nach vorn gebeugt).
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
@@ -29,7 +30,7 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 1
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 75 cm hoch, seitlich hinter dem Körper | 145 cm hoch vor dem Hals | schräge Bögen nach oben innen |
+| Hände | 91 cm hoch, seitlich hinter dem Körper | 145 cm hoch vor dem Hals | schräge Bögen nach oben innen |
 
 ## Bleibt ruhig
 
