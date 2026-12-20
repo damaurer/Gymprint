@@ -1943,3 +1943,46 @@ mv('ex-seated-corkscrew', _CS,
    props=[__import__('geraete').matte((0.0, 0.0), laengs='y')],
    soll={'A': {'knieR': (0, 4), 'ellbogenR': (2, 4), 'knoechelR': (None, None, 21)},
          'R': {'knieR': (110, 3), 'huefteR': (112, 4), 'becken_quer': (-20, 3), 'knieL': (110, 3)}})
+
+
+# ---------- #2135 Seitbeugen am Gerät (Roman Chair) ----------
+# Rechte Seitlage wie oblique_floor (tilt gy −90: Kopf −x, Füße +x, Bauch −y), Beine gestreckt übereinander; der
+# rechte Beckenkamm liegt auf dem Polster (90 cm), die Polsterkante unter dem Hüftgelenk (Hüftgelenk RC_HIP hoch, wie
+# knapp 9 cm über der Auflage). Die Wirbelsäule beugt seitlich um die Achse senkrecht zur Brust (side_bend):
+# positiv zur rechten Seite = zum Boden. Hände an den Schläfen, Ellbogen zur Seite.
+RC_TOP = 0.90
+RC_HIP = RC_TOP + 0.0875                      # Körper liegt im Bereich des Polsters genau auf (Mesh geprüft)
+
+
+def rc_side(bend):
+    from ablauf_lib import body, hand_body
+    from lib import tilt
+    p = body((0.0, 0.0, 0.9), 0, head=0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, [-sx * 0.03, 0.0, -1.0])
+        p['shin' + sd] = dir_to('shin' + sd, [-sx * 0.03, 0.0, -1.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.95, -0.1])
+    for sd in 'LR':
+        p = hand_body(p, sd, (0.02, 0.24, 0.09), (-0.1, 0.1, 1.0), hand=(0.3, 0.8, -0.4))
+    if bend:
+        p = side_bend(p, bend)
+    p = tilt(p, gy=-90)
+    p = dict(p, dx=0.0, dy=0.0, dz=0.0)
+    H = joint(p, 'thighR')
+    return dict(p, dx=-H[0], dy=-H[1], dz=RC_HIP - H[2])
+
+
+_RC = {'A': rc_side(0.0), 'D': rc_side(30.0), 'U': rc_side(-15.0)}
+mv('ex-side-bends-on-machine', _RC,
+   ('Rechte Seitlage auf dem Roman Chair: rechter Beckenkamm auf dem Polster (90 cm hoch, Kante unter dem '
+    'Hüftgelenk), Körper gerade und waagerecht, Beine gestreckt übereinander zwischen den Fersenrollen; Hände an den '
+    'Schläfen, Ellbogen zur Seite.',
+    {'D': 'Rumpf beugt seitlich 30° nach unten (Kopf 74 cm über dem Boden).',
+     'U': 'Rumpf hebt bis 15° über die Waagerechte (Kopf 123 cm über dem Boden).'},
+    'Becken auf dem Polster, Beine, Füße.',
+    'Kopf auf einem Bogen um das Polster zwischen 74 und 123 cm Höhe.'),
+   [['A', 'D', s(1.2)], ['D', 'U', s(1.2)], ['U', 'A', s(0.6)]] * 2,
+   {'cam': [-0.30, -2.7, 0.90], 'target': [0.05, 0.0, 0.85], 'lens': 30},
+   props=__import__('geraete').roman_chair(0.0, [(0.80, 0.93), (0.80, 1.22)]),
+   soll={'A': {'hueftR': (0, 0, 99), 'kopf': (None, None, 106)},
+         'D': {'kopf': (None, None, 74)}, 'U': {'kopf': (None, None, 123)}})

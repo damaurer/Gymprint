@@ -643,3 +643,27 @@ def laufband(y_front, hoehe=0.20, laenge=1.50, breit=0.50):
     out.append(kipp_quader([0.0, y_front - 0.10, 1.36], [w + 0.10, 0.12, 0.05], 35, '#1E2128'))           # Konsole
     out.append(quader(-0.20, 0.20, y_front - 0.03, y_front + 0.0, 1.30, 1.42, '#0F7FA8'))
     return out
+
+
+# ---------- Rückenstrecker, Roman Chair 90° (rueckenstrecker.md, #1908) ----------
+def roman_chair(kante_x, rollen, mitte_y=0.0, oben=0.90):
+    """Roman Chair waagerecht: Hüftpolster 40 cm lang (von kante_x nach +x) × 35 cm breit, Oberkante oben;
+    Fersenrollen Ø 10 cm, 24 cm breit, Achse quer (y), Mitten rollen = [(x, z), …] an einem Pfosten 6 cm weiter +x;
+    Gestell schwarz: Längsholm 30 cm hoch vom Polster zum Rollenpfosten, T-Füße 60 cm breit."""
+    y = mitte_y
+    out = [quader(kante_x, kante_x + 0.40, y - 0.175, y + 0.175, oben - 0.08, oben, POLSTER),
+           quader(kante_x + 0.02, kante_x + 0.38, y - 0.12, y + 0.12, oben - 0.11, oben - 0.08, SCHWARZ)]
+    px = kante_x + 0.20
+    rx = max(x for x, _ in rollen) + 0.06
+    top = max(z for _, z in rollen)
+    out.append(rohr([px, y, 0.04], [px, y, oben - 0.11], 0.035))                         # Pfosten unter dem Polster
+    out.append(rohr([rx, y + 0.16, 0.04], [rx, y + 0.16, top + 0.06], 0.03))             # Rollenpfosten (hinten)
+    out.append(rohr([px, y, 0.30], [rx, y, 0.30], 0.035))                                # Längsholm
+    out.append(rohr([rx, y, 0.30], [rx, y + 0.16, 0.30], 0.03))
+    for xx in (px, rx):
+        out.append(quader(xx - 0.03, xx + 0.03, y - 0.30, y + 0.30, 0.0, 0.05, SCHWARZ))   # T-Füße
+    for x, z in rollen:                                                                  # Fersenrollen am Arm
+        out.append(rohr([rx, y + 0.16, z], [x, y + 0.16, z], 0.015))
+        out.append(rohr([x, y + 0.12, z], [x, y + 0.20, z], 0.012, METALL, 0.6))
+        out.append(rohr([x, y - 0.12, z], [x, y + 0.12, z], 0.05, POLSTER))
+    return out

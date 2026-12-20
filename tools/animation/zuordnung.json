@@ -3544,7 +3544,7 @@
   "motion": "m-shrug-smith"
  },
  "ex-side-bends-on-machine": {
-  "motion": "m-side-bend-machine"
+  "motion": "a-side-bends-on-machine"
  },
  "ex-side-bridge": {
   "motion": "a-side-bridge"
