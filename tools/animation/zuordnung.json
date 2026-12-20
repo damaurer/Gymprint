@@ -3228,7 +3228,7 @@
   "motion": "m-rocket-jump"
  },
  "ex-rocking-standing-calf-raise": {
-  "motion": "m-calf-rocking"
+  "motion": "a-rocking-standing-calf-raise"
  },
  "ex-rocking-triceps-pushdown": {
   "gear": "cable",

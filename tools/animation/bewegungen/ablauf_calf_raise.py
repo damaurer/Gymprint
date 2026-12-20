@@ -1030,3 +1030,63 @@ def lp_variant(slug, d0, t_hold, text0):
 
 LPC_MOVE = lp_variant('ex-leg-press-calf-raise', 20, 0.5, 'Sprunggelenke 20° Dorsalflexion, Fersen unter dem Rand.')
 LPT_MOVE = lp_variant('ex-leg-press-toe-press', 15, 0.5, 'Sprunggelenke 15° Dorsalflexion.')
+
+
+# ---------- ex-rocking-standing-calf-raise (#1963): Langhantel auf dem Trapez, Fersen heben, dann Zehen heben ----------
+# Füße 15° nach außen, Fußmitten 35 cm. Fersen heben: Drehung um den Fußballen; Zehen heben: Drehung um das
+# Sprunggelenk (es bleibt stehen), der Fußballen hebt sich 6 cm.
+RK_OUT = 15.0
+RK_X = 0.175
+
+
+def _foot_dir(a_f, sgn):
+    c, s_ = _sag(a_f)
+    o = math.radians(RK_OUT)
+    return [sgn * math.sin(o) * c, -math.cos(o) * c, s_]
+
+
+def rock(d, pivot='ball', knee=5.0):
+    a_f = -90 + 90 - FUSS0 + d                          # Unterschenkel praktisch senkrecht
+    ank = {}
+    for side, sgn in (('L', 1), ('R', -1)):
+        if pivot == 'ball':
+            fd = _foot_dir(a_f, sgn)
+            ball = [sgn * RK_X, 0.0, FLOOR_BALL]
+            ank[side] = ([ball[i] - FOOT * fd[i] for i in range(3)], fd)
+        else:
+            fd0 = _foot_dir(-FUSS0, sgn)
+            a0 = [sgn * RK_X - FOOT * fd0[0], -FOOT * fd0[1], 0.088]
+            ank[side] = (a0, _foot_dir(a_f, sgn))
+    T_, S_ = BONE['R']
+    dist = math.sqrt(T_ * T_ + S_ * S_ + 2 * T_ * S_ * math.cos(math.radians(knee)))
+    hy = ank['R'][0][1] + 0.0
+    p = body((0.0, 0.15, 0.9), 0, head=0)
+    h = joint(p, 'thighR')
+    a = ank['R'][0]
+    hz = a[2] + math.sqrt(dist ** 2 - (a[0] - h[0]) ** 2 - (hy - h[1] + p['dy'] - p['dy']) ** 2)
+    p = body((0.0, 0.15, 0.9 + hz - h[2]), 0, head=0)
+    for side, sgn in (('L', 1), ('R', -1)):
+        a, fd = ank[side]
+        p = ankle_to(p, side, a, pole=(sgn * 0.3, -1.0, 0.0), foot=fd)
+        p['foot' + side] = dir_to('foot' + side, fd)
+    sh = joint(p, 'upperarmR')
+    for side, out in (('L', 1), ('R', -1)):
+        p = hand_to(p, side, [out * 0.25, sh[1] + 0.07, sh[2] + 0.03], (out * 0.6, 0.6, -1.0), hand=[0.0, -0.2, 1.0])
+    return p
+
+
+mv('ex-rocking-standing-calf-raise', {'A': rock(0), 'B': rock(-40), 'C': rock(20, 'ankle')},
+   ('Stand auf ebenem Boden, Füße flach, Fußmitten 35 cm, Fußspitzen 15° außen; Knie 5° gebeugt, Rumpf aufrecht; '
+    'Langhantel auf dem oberen Trapez, Hände 50 cm, Blick geradeaus.',
+    {'A': 'Füße flach (Ausgangsstellung).',
+     'B': 'Sprunggelenke 40° Plantarflexion, Körper und Stange 10 cm höher; 1 s gehalten.',
+     'C': 'Sprunggelenke 20° Dorsalflexion, Fußballen 6 cm über dem Boden, Becken über den Fersen; 1 s gehalten.'},
+    'Knie, Hüfte, Rumpf, Stange auf dem Trapez.', 'Fußballen (A, B) bzw. Fersen (C) am Boden.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(1.0)], ['B', 'A', s(1.0)], ['A', 'C', s(1.0)], ['C', 'C', s(1.0)],
+        ['C', 'A', s(1.0)]],
+   cam={'cam': [-3.2, -0.80, 0.40], 'target': [0.0, 0.0, 0.85], 'lens': 40}, ground='none',
+   props=[{'t': 'barbell'}],
+   soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'huefteR': (3, 4), 'rumpf': (0, 3)},
+         'B': {'knieR': (5, 3), 'rumpf': (0, 3)},
+         'C': {'knieR': (5, 3), 'rumpf': (0, 3)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0)), 'griffR': ('A', 'C', (0, 0, 0))}})
