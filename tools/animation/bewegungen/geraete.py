@@ -381,3 +381,17 @@ def hantelbank(lehne, sitz=0.0, dreh=(0.0, 0.44), mitte_x=0.0, rollen=None):
         for sx in (-1, 1):
             out.append(rohr([x + sx * 0.03, ry, rz], [x + sx * 0.18, ry, rz], 0.06, POLSTER))
     return out
+
+
+# ---------- Strongman-Geräte (#1915, strongman.md) ----------
+BETON = '#7D7A73'
+
+
+def atlas_stein(pt, r=0.20):
+    """Atlas-Stein: Betonkugel Ø 40 cm (80 kg) am Pose-Punkt pt (Kugelmitte)."""
+    return {'t': 'ball', 'r': r, 'pt': pt, 'color': BETON}
+
+
+def abwurf_plattform(kante_y, hoehe=1.20, mitte_x=0.0):
+    """Abwurf-Plattform 60 × 60 cm, hoehe hoch; Vorderkante kante_y m vor dem Ursprung (vorn = −y)."""
+    return quader(mitte_x - 0.30, mitte_x + 0.30, -(kante_y + 0.60), -kante_y, 0.0, hoehe, '#5E5A52')

@@ -1,0 +1,156 @@
+"""Neubau nach den Bewegungsabläufen (Epic #1861), Muster carry. Je Übung eine Bewegung a-<slug> nach
+docs/bewegungsablaeufe/carry/<slug>.md; SOLL hält die Werte der Beschreibung fest, bauen.py misst nach.
+"""
+import math
+
+import geraete as G
+from ablauf_lib import ROOT0, ankle_to, body, dir_to, hand_to, s
+
+M = {}
+SPEC = {}
+SOLL = {}
+
+
+def mv(slug, poses, spec, seq, cam, props=(), ground='none', soll=None):
+    mid = 'a-' + slug[3:]
+    M[mid] = dict(cam, anchor=ROOT0, ground=ground, hold='none', props=list(props), poses=poses, seq=seq, slug=slug)
+    SPEC[mid] = {'start': spec[0], 'pose': spec[1], 'ruhig': spec[2], 'boden': spec[3]}
+    SOLL[mid] = soll or {}
+
+
+def _norm(v):
+    n = math.sqrt(sum(c * c for c in v))
+    return [c / n for c in v]
+
+
+ANKLE_Z = 0.088
+FUSS0 = 8.5   # Fuß flach: Ferse am Boden, Sohle waagerecht
+
+
+def foot_dir(x, out=0.6, down=FUSS0):
+    """Richtung des Fußknochens: Zehen nach vorn und um out·x nach außen gedreht, um down Grad nach unten."""
+    d = _norm([x * out, -1.0, 0.0])
+    a = math.radians(down)
+    return [d[0] * math.cos(a), d[1] * math.cos(a), -math.sin(a)]
+
+
+def legs(p, feet, heel=0.0):
+    """Beine zu den Sprunggelenken feet = {Seite: (x, y_vorn)}; heel: Ferse um so viele Grad gehoben (Drehung um den
+    Fußballen, die Zehen bleiben am Boden)."""
+    for side, (x, yv) in feet.items():
+        a = math.radians(FUSS0 + heel)
+        lift = 0.173 * (math.sin(a) - math.sin(math.radians(FUSS0)))
+        back = 0.173 * (math.cos(a) - math.cos(math.radians(FUSS0)))
+        p = ankle_to(p, side, [x, -yv - back, ANKLE_Z + lift], pole=(x * 2.2, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, foot_dir(x, down=FUSS0 + heel))
+    return p
+
+
+def figure(hip, lean, back, feet, heel=0.0):
+    """Körper mit Mitte der Hüftgelenke bei hip = (x, y_vorn, z), Becken lean, Rücken back (Rundrücken: back > lean)."""
+    p = body((hip[0], -hip[1], hip[2]), lean, back=back, head=back - 20)
+    return legs(p, feet, heel)
+
+
+def stone_hands(p, c, normals, hand, pole, r=0.225):
+    """Hände am Stein (Mitte c, Welt intern): Griffmitte bei c + r·n je Seite (n für links, rechts gespiegelt)."""
+    for side, sx in (('L', 1), ('R', -1)):
+        n = _norm([normals[0] * sx, normals[1], normals[2]])
+        t = [c[i] + r * n[i] for i in range(3)]
+        hd = None if hand is None else [hand[0] * sx, hand[1], hand[2]]
+        p = hand_to(p, side, t, [pole[0] * sx, pole[1], pole[2]], hand=hd)
+    return p
+
+
+def stone(p, name, c):
+    return dict(p, **{name + 'x': c[0], name + 'y': c[1], name + 'z': c[2]})
+
+
+# ---------- #1997 Atlas-Steine heben ----------
+AT_FX = 0.275                       # Fußmitten 55 cm
+AT_STEP = 0.25                      # zwei Schritte je 25 cm
+AT_TOE = 0.169                      # Zehen 17 cm vor dem Sprunggelenk (Fuß 20° nach außen)
+AT_EDGE = AT_TOE + 0.85             # Plattformkante 85 cm vor den Fußspitzen der Ausgangslage
+AT_R = 0.20
+
+
+def atlas():
+    f0 = {'L': (AT_FX, 0.0), 'R': (-AT_FX, 0.0)}
+
+    def fs(yl, yr):
+        return {'L': (AT_FX, yl), 'R': (-AT_FX, yr)}
+
+    # Ausgangslage: Knie 80°, Hüfte 135°, Rundrücken, Rumpflinie 70° vorgeneigt; Stein Mitte 20 cm, 5 cm vor den Knöcheln
+    ca = [0.0, -0.05, AT_R]
+    a = figure((0.0, -0.366, 0.570), 50, 75, f0)
+    a = stone_hands(a, ca, (1.0, 0.0, -0.25), (-0.45, 0.0, -0.9), (1.0, 0.6, 0.6))
+    # vom Boden: Knie 50°, Hüfte 100°, Stein über die Knie gerollt (Mitte 55 cm)
+    cb = [0.0, -0.30, 0.55]
+    b = figure((0.0, -0.228, 0.783), 45, 65, f0)
+    b = stone_hands(b, cb, (1.0, 0.25, -0.25), (-0.45, 0.0, -0.9), (1.0, 0.6, 0.4))
+    # Schoß: Knie 100°, Hüfte 100°, Stein auf den Oberschenkeln nahe dem Becken; Hände über den Stein umgegriffen
+    cc = [0.0, -0.16, 0.66]
+    c0 = figure((0.0, -0.198, 0.546), 20, 30, f0)
+    c1 = stone_hands(c0, cc, (1.0, 0.1, 0.5), None, (1.0, 0.2, 0.6))                 # Umgreifen: Hände oben
+    c = stone_hands(c0, cc, (0.45, -0.85, 0.1), (0.0, -0.3, -1.0), (1.0, 0.0, 1.0))
+    # Brust: aufrecht, Steinmitte 120 cm
+    cd = [0.0, -0.30, 1.20]
+    d = figure((0.0, 0.0, 0.93), 0, 0, f0)
+    d = stone_hands(d, cd, (0.45, -0.8, -0.3), (0.0, -0.3, -1.0), (1.0, 0.0, 0.6))
+
+    def carry(yl, yr, by):
+        p = figure((0.0, by, 0.93), 0, 0, fs(yl, yr))
+        c = [cd[0], cd[1] - by, cd[2]]
+        return stone(stone_hands(p, c, (0.45, -0.8, -0.3), (0.0, -0.3, -1.0), (1.0, 0.0, 0.6)), 'STONE', c)
+
+    e1 = carry(0.0, AT_STEP, AT_STEP / 2)
+    e2 = carry(AT_STEP, AT_STEP, AT_STEP)
+    e3 = carry(AT_STEP, 2 * AT_STEP, 1.5 * AT_STEP)
+    e4 = carry(2 * AT_STEP, 2 * AT_STEP, 2 * AT_STEP)
+    # Ablegen: Hüfte vor, Rumpf 20° zurück, Fersen hoch; Steinunterseite 3 cm über der Plattform
+    f2 = fs(2 * AT_STEP, 2 * AT_STEP)
+    cf = [0.0, -(AT_EDGE - 0.12), 1.36]                 # rollt über die Kante (Abstand Mitte–Kante 20 cm)
+    fp = figure((0.0, 2 * AT_STEP + 0.13, 0.94), -10, -10, f2, heel=15)
+    fp = stone_hands(fp, cf, (0.7, -0.3, 0.1), (0.0, -0.4, -0.5), (1.0, 0.2, 0.2))
+    cg = [0.0, -(AT_EDGE + 0.02), 1.43]
+    g = figure((0.0, 2 * AT_STEP + 0.26, 0.945), -20, -20, f2, heel=30)
+    g = stone_hands(g, cg, (0.85, 0.3, 0.4), (0.0, -0.5, 0.0), (1.0, 0.4, -0.2))
+    # Lösen: Stein liegt auf der Plattform (Mitte 140 cm), Stand aufrecht, Arme hängen
+    ch = [0.0, -(AT_EDGE + 0.25), 1.40]
+    h = figure((0.0, 2 * AT_STEP, 0.93), 0, 0, f2)
+    from lib import arm
+    h.update(arm(2, 2, 2))
+    return {'A': stone(a, 'STONE', ca), 'B': stone(b, 'STONE', cb), 'C1': stone(c1, 'STONE', cc),
+            'C': stone(c, 'STONE', cc), 'D': stone(d, 'STONE', cd), 'E1': e1, 'E2': e2, 'E3': e3, 'E4': e4,
+            'F': stone(fp, 'STONE', cf), 'G': stone(g, 'STONE', cg), 'H': stone(h, 'STONE', ch)}
+
+
+def atlas_props():
+    return [G.atlas_stein('STONE', AT_R), G.abwurf_plattform(AT_EDGE)]
+
+
+mv('ex-atlas-stones', atlas(),
+   ('Breit stehend (Fußmitten 55 cm), Atlas-Stein (Ø 40 cm) zwischen den Füßen, Plattform 120 cm hoch 60 cm vor den '
+    'Fußspitzen.',
+    {'A': 'Rücken gerundet über dem Stein, Arme umfassen ihn seitlich, Hände unter dem Äquator.',
+     'B': 'Stein an den Rumpf gezogen und über die Knie gerollt (Mitte 55 cm).',
+     'C1': 'Im Schoß: Hände greifen über den Stein um.',
+     'C': 'Stein auf den Oberschenkeln, Unterarme oben, Handflächen auf der Rückseite der Kugel.',
+     'D': 'Aufgerichtet, Stein fest an der Brust (Mitte 120 cm).',
+     'E1': 'Rechter Fuß 25 cm vor.', 'E2': 'Linker Fuß zieht nach.', 'E3': 'Zweiter Schritt rechts.',
+     'E4': 'Linker Fuß zieht nach, Füße 10 cm vor der Plattform.',
+     'F': 'Hüfte schiebt nach vorn, Stein rollt an der Plattformkante hoch.',
+     'G': 'Hüfte vor, Rumpf 20° zurück, Fersen hoch: Stein rollt über die Plattformkante.',
+     'H': 'Stein liegt auf der Plattform, Stand aufrecht, Arme gelöst.'},
+    'Arme umklammern den Stein, Stein bleibt am Körper; Knie fallen nicht nach innen.',
+    'Füße am Boden, beim Ablegen nur auf den Fußballen.'),
+   [['A', 'A', s(0.2)], ['A', 'B', s(1.0)], ['B', 'C1', s(0.6)], ['C1', 'C', s(0.4)], ['C', 'D', s(1.2)],
+    ['D', 'E1', s(0.25)], ['E1', 'E2', s(0.25)], ['E2', 'E3', s(0.25)], ['E3', 'E4', s(0.25)],
+    ['E4', 'F', s(0.5)], ['F', 'G', s(0.5)], ['G', 'H', s(0.6)]],
+   {'cam': [-3.4, -0.45, 1.10], 'target': [0.0, -0.45, 0.80], 'lens': 30},
+   props=atlas_props(),
+   soll={'A': {'knieR': (80, 4), 'huefteR': (135, 5), 'rumpf': (70, 4)},
+         'B': {'knieR': (50, 4), 'huefteR': (100, 5)},
+         'C': {'knieR': (100, 4), 'huefteR': (100, 5)},
+         'D': {'rumpf': (0, 4)},
+         'G': {'rumpf': (-20, 4)}})

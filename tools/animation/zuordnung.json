@@ -164,7 +164,7 @@
   "motion": "m-atlas-stone"
  },
  "ex-atlas-stones": {
-  "motion": "m-atlas-stone"
+  "motion": "a-atlas-stones"
  },
  "ex-axe-hold": {
   "motion": "m-axe-hold"
