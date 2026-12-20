@@ -10,18 +10,20 @@ mit schnellen, kontrollierten Schritten gehen; am Ziel absetzen.
 ## Gerät und Aufbau
 
 Gerät: [Strongman-Geräte](../geraete/strongman.md), Rickshaw: Rahmen 200 × 60 cm, Griffstangen seitlich in 25 cm
-Höhe, 60 cm auseinander; vorn zwei Räder bzw. Kufen; Last 100 kg.
+Höhe, 60 cm auseinander; die Person steht vorn zwischen den Griffen, 1,7 m dahinter die Achse mit zwei
+Rädern (Ø 50 cm) und der Last (100 kg).
 
 ## Ausgangsposition
 
 - Füße hüftbreit zwischen den Griffen, Griffe neben den Knöcheln.
-- Knie 90°, Hüfte 90°, Rücken gerade 45°, Arme gestreckt, Neutralgriff.
+- Knie 103°, Hüfte 128°, Rücken gerade 45°, Becken 51 cm hoch und 30 cm hinter den Knöcheln, Arme gestreckt,
+  Neutralgriff.
 - Blick 2 m nach vorn.
 
 ## Ablauf
 
-1. **Anheben (0,0–1,0 s):** Hüfte und Knie strecken, Griffe steigen von 25 auf 75 cm, Rumpf aufrecht.
-2. **Gehen (Doppelschritt 0,9 s):** Schritte je 50 cm, Arme gestreckt, Griffe bleiben auf 75 cm; die Rickshaw rollt
+1. **Anheben (0,0–1,0 s):** Hüfte und Knie strecken, Griffe steigen von 25 auf 85 cm, Rumpf aufrecht.
+2. **Gehen (Doppelschritt 0,9 s):** Schritte je 50 cm, Arme gestreckt, Griffe bleiben auf 83–87 cm; die Rickshaw rollt
    mit.
 3. **Absetzen (1,0 s).**
 
@@ -29,8 +31,8 @@ Höhe, 60 cm auseinander; vorn zwei Räder bzw. Kufen; Last 100 kg.
 
 | Punkt | Anfang | Umkehr | Bahn |
 |---|---|---|---|
-| Griffe | 25 cm | 75 cm | senkrecht, dann waagerecht mitgehen |
-| Becken | 55 cm | 90 cm | senkrecht hoch, dann vorwärts |
+| Griffe | 25 cm | 85 cm | senkrecht, dann waagerecht mitgehen |
+| Becken | 51 cm | 89–93 cm | senkrecht hoch, dann vorwärts |
 
 ## Bleibt ruhig
 

@@ -3204,7 +3204,7 @@
   "motion": "m-roll-upper-back"
  },
  "ex-rickshaw-carry": {
-  "motion": "m-rickshaw-carry"
+  "motion": "a-rickshaw-carry"
  },
  "ex-rickshaw-deadlift": {
   "motion": "m-frame-deadlift"

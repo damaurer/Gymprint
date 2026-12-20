@@ -1267,3 +1267,83 @@ mv('ex-reverse-sled-drag', _RS,
    props=rs_props(_RS),
    soll={'A': {'knieL': (50, 3), 'huefteL': (40, 3), 'rumpf': (-10, 3), 'becken': (None, None, 80)},
          'Ap': {'knieL': (20, 3)}, 'C': {'knieR': (50, 3)}, 'Cp': {'knieR': (20, 3)}})
+
+
+# ---------- #2011 Rickshaw Carry ----------
+# Rahmen 200 × 60 cm: Griffstangen seitlich (x ±30 cm) an der Person, Rahmen 2 m nach hinten bis zur Achse mit zwei
+# Rädern (r 25 cm) und der Last (100 kg) hinten. Die Griffe heben den Rahmen um die Achse. Gehen mit mitgeführter
+# Ansicht (Rahmen bleibt bei der Person, Räder stehen im Bild).
+RK_X = 0.30
+RK_AXLE = -1.70                       # Achse 1,7 m hinter den Griffen (y_vorn)
+RK_R = 0.25
+RK_TWIST = {'L': 0, 'R': 0}
+
+
+def rk_arms(z, y=0.0, straight=False):
+    def f(p):
+        for side, sx in (('L', 1), ('R', -1)):
+            S = joint(p, 'upperarm' + side)
+            t = [sx * RK_X, -y, z]
+            if straight:   # Arm ganz gestreckt: Griff dort, wo die Hand ankommt (Höhe folgt der Schulter)
+                r = _arm_len(side) - 1e-4
+                dx, dy = t[0] - S[0], t[1] - S[1]
+                t = [t[0], t[1], S[2] - math.sqrt(r * r - dx * dx - dy * dy)]
+            p = arm_exact(p, side, t, [sx * 0.6, 0.3, 0.0])
+            p = twist_arms(p, RK_TWIST[side], side)
+        g = _grip(p, 'R')
+        return rk_frame(p, g[2], -g[1])
+    return f
+
+
+def rk_frame(p, hz, hy):
+    """Rahmen als Pose-Punkte: vorn (an den Griffen, y_vorn hy + 0,30) bis zur Achse, gerade durch den Griff."""
+    p = dict(p)
+    ay, az = RK_AXLE + hy, RK_R
+    k = (hz - az) / (hy - ay)
+    for n, yv in (('F', hy + 0.30), ('A', ay)):
+        z = az + k * (yv - ay)
+        for side, sx in (('L', 1), ('R', -1)):
+            p.update({'RK%s%sx' % (n, side): sx * RK_X, 'RK%s%sy' % (n, side): -yv, 'RK%s%sz' % (n, side): z})
+    return p
+
+
+RK_S = (0.30, 45, 0.5057)         # Aufnehmen: Becken 30 cm hinter den Knöcheln, Rumpf 45°, Hüfthöhe für gestreckte Arme
+
+
+def rickshaw():
+    f0 = {'L': (0.10, 0.0), 'R': (-0.10, 0.0)}
+    hold = rk_arms(0.0, straight=True)
+    s = rk_arms(0.25)(figure((0.0, -RK_S[0], RK_S[2]), RK_S[1], RK_S[1], f0, head=25))
+    u = hold(figure((0.0, 0.0, 0.935), 0, 0, f0, head=0))
+    w = walk4(0.0, 0.50, 0.893, 0.932, 0.05, 0.10, head=0, arms=hold)
+    return dict(w, S=s, U=u)
+
+
+def rk_props():
+    out = []
+    for n in 'LR':
+        out.append({'t': 'line', 'from': 'p:RKF' + n, 'to': 'p:RKA' + n, 'r': 0.02, 'color': '#2A2E37', 'metal': 0.6})
+    out.append({'t': 'line', 'from': 'p:RKAL', 'to': 'p:RKAR', 'r': 0.025, 'color': '#2A2E37', 'metal': 0.6})
+    ay = -RK_AXLE
+    for sx in (1, -1):
+        out.append(G.rohr([sx * 0.36, ay, RK_R], [sx * 0.42, ay, RK_R], RK_R, '#1A1C22'))
+        out.append(G.rohr([sx * 0.30, ay, RK_R], [sx * 0.62, ay, RK_R], 0.02, '#8A8F99', 0.8))
+        out.append(G.rohr([sx * 0.45, ay, RK_R], [sx * 0.55, ay, RK_R], 0.225, '#2A2E37'))
+    return out
+
+
+mv('ex-rickshaw-carry', rickshaw(),
+   ('Rickshaw (Rahmen 200 × 60 cm, Griffstangen seitlich 25 cm hoch, hinten Achse mit zwei Rädern und 100 kg Last); '
+    'Füße hüftbreit zwischen den Griffen, Griffe neben den Knöcheln.',
+    {'S': 'Knie 103°, Hüfte 128°, Rücken gerade 45°, Arme gestreckt, Neutralgriff, Blick 2 m nach vorn.',
+     'U': 'In 1 s aufgerichtet, Griffe auf 85 cm, Arme gestreckt.',
+     'A': 'Rechte Ferse setzt 50 cm vor dem linken Fuß auf.', 'B': 'Linkes Bein schwingt vor.',
+     'C': 'Linke Ferse setzt auf.', 'D': 'Rechtes Bein schwingt vor.'},
+    'Rücken gerade, Arme gestreckt; der Rahmen geht mit (Ansicht geht mit), am Ende absetzen.',
+    'Füße am Boden, beim Abdruck auf dem Ballen.'),
+   [['S', 'S', 3], ['S', 'U', 24], ['U', 'A', 6]] + [['A', 'B', 5], ['B', 'C', 6], ['C', 'D', 5], ['D', 'A', 6]] * 3 +
+   [['A', 'U', 6], ['U', 'S', 24], ['S', 'S', 3]],
+   {'cam': [-2.6, -2.2, 1.00], 'target': [0.0, 0.4, 0.55], 'lens': 28},
+   props=rk_props(),
+   soll={'S': {'knieR': (103, 3), 'huefteR': (128, 4), 'rumpf': (45, 3), 'griffR': (-30, 0, 25)},
+         'U': {'griffR': (-30, 0, 85)}})
