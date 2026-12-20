@@ -99,6 +99,21 @@
                 </button>
               </li>
             }
+            @if (planPhoto.enabled()) {
+              <li>
+                <button
+                  type="button"
+                  class="tile"
+                  data-testid="coach-plan-photo-tile"
+                  [disabled]="!online()"
+                  (click)="planFromPhoto()"
+                >
+                  <gp-icon name="camera" class="tile-icon" />
+                  <span class="tile-title">{{ 'planPhoto.tile.title' | translate }}</span>
+                  <span class="tile-text">{{ 'planPhoto.tile.text' | translate }}</span>
+                </button>
+              </li>
+            }
           </ul>
         }
       </div>
@@ -234,6 +249,19 @@
         (input)="onInput($event)"
         (keydown)="onKeydown($event)"
       ></textarea>
+      @if (planPhoto.enabled()) {
+        <button
+          gpButton="icon"
+          type="button"
+          class="photo"
+          data-testid="coach-plan-photo"
+          [disabled]="!online()"
+          [attr.aria-label]="'planPhoto.action' | translate"
+          (click)="planFromPhoto()"
+        >
+          <gp-icon name="camera" />
+        </button>
+      }
       <gp-voice-input
         #mic="gpVoiceInput"
         [context]="dictationContext()"

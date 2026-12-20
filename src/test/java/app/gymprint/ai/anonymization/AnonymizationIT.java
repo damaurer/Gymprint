@@ -407,7 +407,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     }
 
     /**
-     * Bilder (#253): nur die Geräteerkennung darf sie senden und nur, wenn der Lauf sie selbst angemeldet hat; ein
+     * Bilder (#253): nur die Geräteerkennung und der Plan vom Foto (ADR 0122) dürfen sie senden und nur, wenn der Lauf sie selbst angemeldet hat; ein
      * fremdes Bild (z. B. ungeprüft aus der Anfrage) oder Ton sperrt die Anfrage, bevor etwas hinausgeht.
      */
     @Test
@@ -443,6 +443,23 @@ class AnonymizationIT extends AbstractRepositoryIT {
         try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
             org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.run().image(jpeg)).isInstanceOf(IllegalStateException.class);
         }
+
+        // Trainingsplan vom Foto (ADR 0122): über das Modell des Chats, sonst dieselben Regeln
+        try (AiGateway.Client client = gateway.client(owner, AiTask.PLAN_PHOTO)) {
+            org.springframework.ai.content.Media foreign = org.springframework.ai.content.Media.builder().mimeType(org.springframework.util.MimeTypeUtils.IMAGE_JPEG).data(jpeg.clone()).build();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.prompt().user(user -> user.text("Welcher Plan?").media(foreign)).call().content())
+                .isInstanceOf(app.gymprint.ai.service.AiUnavailableException.class);
+        }
+        assertThat(sentWith(model + "-chat")).isEmpty();
+        try (AiGateway.Client client = gateway.client(owner, AiTask.PLAN_PHOTO)) {
+            org.springframework.ai.content.Media image = client.run().image(jpeg);
+            client.prompt().system(profile(client.run())).user(user -> user.text(AiCanary.prompt(client.run())).media(image)).call().content();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.run().image(jpeg)).as("höchstens ein Bild je Lauf").isInstanceOf(IllegalStateException.class);
+        }
+        List<String> planSent = sentWith(model + "-chat");
+        assertThat(planSent).hasSize(1);
+        assertThat(planSent.getFirst()).contains("data:image/jpeg;base64,");
+        assertThat(AiCanary.leaks(planSent, today())).isEmpty();
     }
 
     /** {@code stream()} durchläuft nur Stream-Advisor: auch dort darf keine Markierung hinaus. */
