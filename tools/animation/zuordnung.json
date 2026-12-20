@@ -2922,7 +2922,7 @@
   "motion": "m-grip-hold"
  },
  "ex-plate-pinch-hold": {
-  "motion": "m-plate-pinch"
+  "motion": "a-plate-pinch-hold"
  },
  "ex-plate-twist": {
   "motion": "m-plate-twist"

@@ -960,3 +960,91 @@ mv('ex-overhead-carry', overhead_carry(),
    props=db_in_hand('R', total=0.35, head=0.105, r_head=0.0575, r_grip=0.0165),
    soll={'O': {'ellbogenR': (0, 3), 'griffR': (None, None, 205)},
          'A': {'ellbogenR': (0, 3), 'becken': (None, None, 90)}})
+
+
+# ---------- #2008 Scheiben-Kneifgriff halten ----------
+# Zwei 10-kg-Scheiben (Ø 33 cm, zusammen 5 cm) senkrecht neben dem rechten Oberschenkel, Flächen parallel zu ihm.
+# Handfläche zum Körper: vier Finger außen, Daumen innen zwischen Scheiben und Oberschenkel; Fingerspitzen 6 cm unter
+# dem oberen Rand. Am Boden stehen die Scheiben auf dem Rand neben dem rechten Fuß.
+PP_R = 0.165
+PP_X = 0.265          # Handachse 26,5 cm rechts der Mitte (Scheiben 3 cm neben dem Oberschenkel)
+PP_IN = 0.04          # Scheibenmitte 4 cm innen von der Handachse (Finger 1,5 cm, halbe Dicke 2,5 cm)
+
+
+def pinch_arms(twist=None):
+    def f(p):
+        for side, sx in (('L', 1), ('R', -1)):
+            S = joint(p, 'upperarm' + side)
+            x = PP_X if side == 'R' else 0.20
+            d = _norm([sx * x - S[0], 0.0, -0.6])
+            r = _arm_len(side) - 1e-4
+            p = arm_exact(p, side, [S[i] + r * d[i] for i in range(3)], [sx * 0.2, 1.0, 0.0])
+            p = twist_arms(p, PP_TWIST[side] if twist is None else twist, side)
+        return p
+    return f
+
+
+PP_TWIST = {'L': 0, 'R': 0}
+
+
+def plates(p, slip=0.0):
+    from lib import fk
+    t = fk(p, ROOT0)['handR'][1]
+    c = [t[0] + PP_IN, t[1], t[2] - (PP_R - 0.06) - slip]
+    p = dict(p)
+    for k, dx in (('PLA', -0.025), ('PLM', 0.0), ('PLB', 0.025)):
+        p.update({k + 'x': c[0] + dx, k + 'y': c[1], k + 'z': c[2]})
+    return p
+
+
+def pinch_pose(hz, lean, hy, slip=0.0):
+    f0 = {'L': (0.10, 0.0), 'R': (-0.10, 0.0)}
+    return plates(pinch_arms()(figure((0.0, hy, hz), lean, lean, f0, head=lean - 15 if lean else 0)), slip)
+
+
+def pinch_floor(lean, hy, solve=False):
+    """Hüfthöhe, bei der die Scheiben (gestreckter Arm) auf dem Boden stehen."""
+    if not solve:
+        return PP_FLOOR_Z
+    lo, hi = 0.40, 0.90
+    for _ in range(30):
+        m = (lo + hi) / 2
+        if pinch_pose(m, lean, hy)['PLMz'] > PP_R:
+            hi = m
+        else:
+            lo = m
+    return (lo + hi) / 2
+
+
+PP_LEAN, PP_HY = 45, -0.25
+PP_FLOOR_Z = 0.6226       # pinch_floor(PP_LEAN, PP_HY, solve=True)
+
+
+def plate_pinch():
+    zs = pinch_floor(PP_LEAN, PP_HY)
+    return {'S': pinch_pose(zs, PP_LEAN, PP_HY),
+            'M': pinch_pose((zs + 0.935) / 2, PP_LEAN / 2, PP_HY / 2),
+            'U': pinch_pose(0.935, 0, 0.0),
+            'H': pinch_pose(0.935, 0, 0.0, slip=0.01)}
+
+
+def plate_props():
+    return [{'t': 'line', 'from': 'p:PLA', 'to': 'p:PLM', 'r': PP_R, 'color': '#1E2128', 'metal': 0.4},
+            {'t': 'line', 'from': 'p:PLM', 'to': 'p:PLB', 'r': PP_R, 'color': '#2A2E37', 'metal': 0.4}]
+
+
+mv('ex-plate-pinch-hold', plate_pinch(),
+   ('Zwei 10-kg-Stahlscheiben (Ø 33 cm, zusammen 5 cm) stehen aneinander auf dem Rand neben dem rechten Fuß, glatte '
+    'Seiten außen.',
+    {'S': 'Aufnehmen: Knie 90°, Hüfte 112°, Rücken gerade 46° vor; rechte Hand fasst die Scheiben oben am Rand, '
+          'Finger außen, Daumen innen, Fingerspitzen 6 cm unter dem Rand.',
+     'M': 'Aufrichten mit gestrecktem Arm.',
+     'U': 'Halten: aufrecht, rechter Arm hängt gestreckt, Scheiben senkrecht 3 cm neben dem Oberschenkel, Mitte 65 cm.',
+     'H': 'Gegen Ende rutschen die Scheiben 1 cm nach unten.'},
+    'Arm gestreckt, Schulter tief, Rumpf senkrecht; außer dem Rutschen keine Bewegung.',
+    'Füße flach am Boden.'),
+   [['S', 'S', 3], ['S', 'M', 18], ['M', 'U', 18], ['U', 'H', 72], ['H', 'M', 15], ['M', 'S', 15], ['S', 'S', 3]],
+   {'cam': [-1.9, -1.6, 0.80], 'target': [-0.1, 0.0, 0.62], 'lens': 32},
+   props=plate_props(),
+   soll={'S': {'knieR': (90, 4), 'huefteR': (112, 4), 'rumpf': (46, 3), 'ellbogenR': (0, 4)},
+         'U': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}})

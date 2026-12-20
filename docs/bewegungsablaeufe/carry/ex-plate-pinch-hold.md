@@ -14,16 +14,18 @@ dick, glatte Seiten außen.
 
 ## Ausgangsposition und Haltung
 
-- **Aufnehmen (1,5 s):** Knie 60° und Hüfte 50° beugen, Rücken gerade, rechte Hand greift die Scheiben oben am Rand:
-  Daumen auf der äußeren Fläche, vier Finger auf der inneren, 6 cm tief vom Rand; aufrichten.
+- **Aufnehmen (1,5 s):** Die Scheiben stehen aneinander auf dem Rand neben dem rechten Fuß (oberer Rand 33 cm hoch).
+  Knie 90° und Hüfte 112° beugen, Rücken gerade 46° vorgeneigt, rechter Arm gestreckt; die rechte Hand greift die
+  Scheiben oben am Rand: Handfläche zum Körper, vier Finger auf der äußeren Fläche, Daumen auf der inneren (zwischen
+  Scheiben und Oberschenkel), Fingerspitzen 6 cm unter dem Rand; aufrichten.
 - **Halten:** Füße hüftbreit, Rumpf aufrecht; rechter Arm hängt gestreckt neben dem Körper, Scheiben senkrecht, Fläche
   parallel zum Oberschenkel, 3 cm daneben; Scheibenmitte 65 cm hoch (Unterkante 48 cm). Finger gestreckt, nur die
   Fingerglieder drücken.
 - Linker Arm hängt, Blick nach vorn.
 
-## Ablauf (Haltedauer 6 s im Clip)
+## Ablauf (Haltedauer 3 s im Clip)
 
-1. **Halten (0,0–6,0 s):** keine Bewegung außer ruhiger Atmung (Brustkorb hebt sich 1 cm). Gegen Ende rutschen die
+1. **Halten (0,0–3,0 s):** keine Bewegung außer ruhiger Atmung (Brustkorb hebt sich 1 cm). Gegen Ende rutschen die
    Scheiben 1 cm nach unten.
 2. **Absetzen:** Gegenbewegung zum Aufnehmen.
 
