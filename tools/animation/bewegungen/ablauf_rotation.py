@@ -629,3 +629,41 @@ mv('ex-dumbbell-side-bend', _DS,
    {'cam': [0.0, -3.4, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 34},
    props=__import__('ablauf_carry').db_in_hand('L', total=0.355, head=0.11, r_head=0.0575),
    soll={'A': {'knieR': (2, 3), 'becken_quer': (0, 1)}, 'R': {'becken_quer': (0, 1), 'ellbogenL': (0, 3)}})
+
+
+# ---------- #2112 Einbeinstand mit seitlicher Kettlebell ----------
+# Stand hüftbreit (Sprunggelenke ±9 cm); auf einem Bein verschiebt sich das Becken 5 cm über den Standfuß, Becken und
+# Schultern bleiben waagerecht; das freie Bein: Hüfte 70° gebeugt, Unterschenkel senkrecht (Sohle 30 cm hoch).
+# Kettlebell 16 kg hängt am gestreckten rechten Arm (kb_hanging).
+def side_hold(stance=None, hz=0.938):
+    from ablauf_lib import body
+    from ablauf_lunge import kb_hanging
+    shift = {None: 0.0, 'L': 0.05, 'R': -0.05}[stance]
+    p = body((shift, 0.0, hz), 0, head=0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        if sd == stance or stance is None:
+            p = ankle_to(p, sd, [sx * 0.09, 0.0, LG_ANK], pole=(0.0, -1.0, 0.0))
+            p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+        else:
+            a = math.radians(70.0)
+            p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.sin(a), -math.cos(a)])
+            p['shin' + sd] = dir_to('shin' + sd, [0.0, 0.0, -1.0])
+            p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.95, -0.3])
+    return kb_hanging(p, 'R')
+
+
+_SH = {'A': side_hold(), 'L': side_hold('L'), 'R': side_hold('R')}
+mv('ex-dynamic-side-hold', _SH,
+   ('Stand hüftbreit, Kettlebell 16 kg hängt am gestreckten rechten Arm neben dem Oberschenkel (Neutralgriff); linker '
+    'Arm hängt.',
+    {'L': 'Stand auf links (Becken 5 cm über dem Standfuß): rechte Hüfte 70° gebeugt, Unterschenkel senkrecht, Sohle '
+          '30 cm hoch; Becken und Schultern waagerecht.',
+     'R': 'Stand auf rechts: linkes Knie hoch, gespiegelt.'},
+    'Rumpf senkrecht, Schultern waagerecht, Arme hängen.',
+    'Fuß des Standbeins flach am Boden.'),
+   [['A', 'L', s(0.6)], ['L', 'L', s(1.9)], ['L', 'R', s(0.8)], ['R', 'R', s(1.7)], ['R', 'A', s(1.0)]],
+   {'cam': [-1.1, -3.2, 1.10], 'target': [0.0, 0.0, 0.90], 'lens': 34},
+   props=__import__('ablauf_lunge').kb_props('#C9A227'),
+   soll={'A': {'knieR': (2, 3), 'schultern_quer': (0, 2)},
+         'L': {'huefteR': (70, 3), 'knieL': (2, 3), 'becken_quer': (0, 1), 'schultern_quer': (0, 2)},
+         'R': {'huefteL': (70, 3), 'knieR': (2, 3), 'becken_quer': (0, 1), 'schultern_quer': (0, 2)}})

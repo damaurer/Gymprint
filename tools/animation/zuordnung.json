@@ -1375,7 +1375,7 @@
   "motion": "m-plank-jump-in"
  },
  "ex-dynamic-side-hold": {
-  "motion": "m-dynamic-side-hold"
+  "motion": "a-dynamic-side-hold"
  },
  "ex-elbow-circles": {
   "motion": "m-elbow-circles"
