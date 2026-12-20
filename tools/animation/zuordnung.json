@@ -1933,7 +1933,7 @@
   "motion": "m-incline-db-45"
  },
  "ex-incline-plank-with-alternate-floor-touch": {
-  "motion": "m-plank-ball-tap"
+  "motion": "a-incline-plank-with-alternate-floor-touch"
  },
  "ex-incline-push-up-close-grip": {
   "motion": "m-pushup-bar-close"

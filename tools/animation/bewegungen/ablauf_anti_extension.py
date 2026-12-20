@@ -177,19 +177,23 @@ PK_ANK = 0.10
 LEG = 0.849
 
 
-def pike(alpha, h, head=None):
-    """Beine alpha Grad über der Waagerechten (Hüfte vor den Füßen), Rumpf um h Grad zur Beinlinie gebeugt."""
+def pike(alpha, h, head=None, ank=PK_ANK, foot=None):
+    """Beine alpha Grad über der Waagerechten (Hüfte vor den Füßen), Rumpf um h Grad zur Beinlinie gebeugt;
+    Sprunggelenke ank hoch; foot = Weltrichtung des Fußes (sonst Zehen aufgestellt am Boden)."""
     a = math.radians(alpha)
-    hip = (0.0, -LEG * math.cos(a), PK_ANK + LEG * math.sin(a))
+    hip = (0.0, -LEG * math.cos(a), ank + LEG * math.sin(a))
     lean = 90 - alpha + h
     p = body(hip, lean, head=lean if head is None else head)
     for side, sx in (('L', 1), ('R', -1)):
         h0 = joint(p, 'thigh' + side)
-        v = [sx * 0.09 - h0[0], -h0[1], PK_ANK - h0[2]]
+        v = [sx * 0.09 - h0[0], -h0[1], ank - h0[2]]
         p['thigh' + side] = dir_to('thigh' + side, v)
         p['shin' + side] = dir_to('shin' + side, v)
-        dz = PK_ANK - 0.047
-        p['foot' + side] = dir_to('foot' + side, [0.0, -math.sqrt(0.173 ** 2 - dz ** 2), -dz])
+        if foot is None:
+            dz = ank - 0.047
+            p['foot' + side] = dir_to('foot' + side, [0.0, -math.sqrt(0.173 ** 2 - dz ** 2), -dz])
+        else:
+            p['foot' + side] = dir_to('foot' + side, foot)
     return p
 
 
@@ -642,3 +646,75 @@ mv('ex-hollowhold', {'F': hollow(0, 0, 0, arm=-4), 'H': hollow(20, HH_LEG)},
    props=[G.matte((0.0, -0.45), laengs='y')],
    soll={'H': {'huefteR': (25, 2), 'knieR': (0, 2), 'ellbogenR': (0, 3), 'schulterR': (None, None, 17.5),
                'griffR': (None, None, 39), 'becken': (None, None, 9.5)}})
+
+
+# ---------- #2028 Negativ-Planke mit abwechselndem Bodenkontakt ----------
+# Hoher Stütz, Fußrücken auf der Kuppe eines Gymnastikballs (Ø 65 cm): Sprunggelenke 70 cm, Füße gestreckt nach
+# hinten; Arme gestreckt auf flachen Händen (Beinwinkel ip_alpha). Ein Bein senkt sich gestreckt seitlich neben den
+# Ball, bis die Zehenspitze (Fuß in Verlängerung) 50 cm neben der Mitte den Boden antippt.
+IP_ANK = 0.70
+IP_FOOT = [0.0, 1.0, -0.2]
+IP_BALL = (0.0, 0.06, 0.325)
+IP_TOE_X = 0.505                      # Abspreizung 25°
+
+
+def ip_alpha(solve=False):
+    if not solve:
+        return IP_ALPHA
+    from lib import _blen
+    L = _blen('upperarmR') + _blen('forearmR') - 2e-4
+    lo, hi = -20.0, 10.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        p = hands_flat(pike(m, 0, ank=IP_ANK, foot=IP_FOOT))
+        lo, hi = (m, hi) if math.dist(joint(p, 'upperarmR'), joint(p, 'handR')) < L else (lo, m)
+    return hi
+
+
+IP_ALPHA = -3.54                      # ip_alpha(True)
+
+
+def ip_base():
+    p = hands_flat(pike(IP_ALPHA, 0, ank=IP_ANK, foot=IP_FOOT))
+    return dict(p, BALLx=IP_BALL[0], BALLy=IP_BALL[1], BALLz=IP_BALL[2])
+
+
+def ip_leg(p, side, f):
+    """Bein side zu f (0 auf dem Ball, 1 Zehenspitze am Boden) auf einem Bogen seitlich nach unten."""
+    from lib import _blen
+    sx = 1 if side == 'L' else -1
+    H = joint(p, 'thigh' + side)
+    A0 = joint(p, 'foot' + side)
+    d0 = _norm([A0[i] - H[i] for i in range(3)])
+    L = _blen('thigh' + side) + _blen('shin' + side) + _blen('foot' + side)
+    dx, dz = sx * IP_TOE_X - H[0], 0.046 - H[2]          # Zehengelenk 4,6 cm: Zehenspitze am Boden
+    d1 = _norm([dx, math.sqrt(L * L - dx * dx - dz * dz), dz])
+    d = _norm([d0[i] * (1 - f) + d1[i] * f for i in range(3)])
+    q = dict(p)
+    q['thigh' + side] = dir_to('thigh' + side, d)
+    q['shin' + side] = dir_to('shin' + side, d)
+    fd = _norm([IP_FOOT[i] * (1 - f) + d[i] * f for i in range(3)])     # Fuß streckt sich in die Beinlinie
+    q['foot' + side] = dir_to('foot' + side, fd)
+    return q
+
+
+_IP = ip_base()
+mv('ex-incline-plank-with-alternate-floor-touch',
+   {'S': _IP, 'R1': ip_leg(_IP, 'R', 0.5), 'R2': ip_leg(_IP, 'R', 1), 'L1': ip_leg(_IP, 'L', 0.5),
+    'L2': ip_leg(_IP, 'L', 1)},
+   ('Hoher Stütz mit den Fußrücken auf der Kuppe eines Gymnastikballs (Ø 65 cm): Hände flach unter den Schultern, '
+    'Arme gestreckt, Sprunggelenke 70 cm, Hüfte 66 cm, Schultern 59 cm.',
+    {'S': 'Beide Füße auf dem Ball, Körper gerade.',
+     'R2': 'Rechtes Bein gestreckt seitlich neben den Ball gesenkt (Abspreizung 25°, Hüfte 55° gebeugt), die '
+           'Zehenspitze tippt 50 cm rechts der Mitte auf den Boden; zurück auf den Ball.',
+     'L2': 'Gespiegelt mit dem linken Bein.'},
+    'Rumpf, Arme, Ball, das andere Bein.',
+    'Hände am Boden, Fuß auf dem Ball; die Zehen berühren den Boden nur kurz.'),
+   [['S', 'R1', 12], ['R1', 'R2', 12], ['R2', 'R1', 12], ['R1', 'S', 12],
+    ['S', 'L1', 12], ['L1', 'L2', 12], ['L2', 'L1', 12], ['L1', 'S', 12]],
+   {'cam': [-0.6, 1.6, 2.40], 'target': [0.0, -0.55, 0.20], 'lens': 30},
+   props=[G.matte((0.0, -0.90), laengs='y'), {'t': 'ball', 'r': 0.325, 'pt': 'BALL', 'color': '#3B4A6B'}],
+   soll={'S': {'ellbogenR': (0, 4), 'schulterR': (None, None, 59), 'hueftR': (None, None, 66),
+               'knoechelR': (None, None, 70)},
+         'R2': {'abduktionR': (25, 2), 'huefteR': (55, 3), 'knieR': (0, 2), 'zehenR': (-50.5, None, 4.6)},
+         'L2': {'abduktionL': (25, 2), 'zehenL': (50.5, None, 4.6)}})
