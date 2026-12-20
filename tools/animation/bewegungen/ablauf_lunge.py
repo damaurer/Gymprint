@@ -577,7 +577,7 @@ def bulgarian_low(front='R', knee=95.0, gap=0.08, x=LG_X, lean=0.0, ank_z=BG_ANK
     return p, ank
 
 
-def bulgarian_top(low, front='R', knee_top=5.0, lean=0.0):
+def bulgarian_top(low, front='R', knee_top=5.0, lean=0.0, dy=0.0):
     """Oben: gleiche Füße, Becken senkrecht über der unteren Lage, so hoch, dass das vordere Knie knee_top hat."""
     import messung
     sf = 1 if front == 'L' else -1
@@ -588,7 +588,7 @@ def bulgarian_top(low, front='R', knee_top=5.0, lean=0.0):
     lo, hi = c[2], c[2] + 0.45
     for _ in range(40):
         m = (lo + hi) / 2
-        p = body((0.0, c[1], m), lean, head=lean)
+        p = body((0.0, c[1] + dy, m), lean, head=lean)
         p = ankle_to(p, front, ank_f, pole=(0.0, -1.0, 0.0))
         p['foot' + front] = low['foot' + front]
         p = ankle_to(p, rear, ank_r, pole=(0.0, -1.0, -0.3))
@@ -1558,3 +1558,46 @@ mv('ex-smith-machine-pistol-squat', {'A': _SM_A, 'B': _SM_B},
    soll={'A': {'knieR': (3, 2), 'griffR': (None, None, 147.4), 'becken': (None, None, 92.3)},
          'B': {'knieR': (120, 1), 'rumpf': (15, 1), 'huefteR': (132, 2), 'becken': (None, None, 28.5),
                'griffR': (None, None, 80.5)}})
+
+
+# ---------- #2083 Split Squat an der Multipresse ----------
+# Unten vorderes Knie 90°, Oberschenkel waagerecht (Schienbein senkrecht), Rumpf senkrecht: die Hüftgelenke stehen 45 cm
+# hinter dem vorderen Sprunggelenk, die Stange (oberes Trapez) 50 cm dahinter. Hinteres Knie 6 cm über dem Boden,
+# hinterer Ballen 50 cm hinter dem Stangenlot. Oben dieselben Füße, Becken senkrecht darüber, so hoch, dass das hintere
+# Knie 5° gebeugt bleibt (vorderes Knie dann 43°: beide Beine strecken lässt die Schrittweite nicht zu).
+def smith_split(front='R', rear_knee=5.0):
+    """Unten und oben; oben steht das Becken senkrecht über der unteren Lage (Stange in derselben Führung) so hoch, dass
+    das hintere Knie rear_knee gebeugt ist (die weite Schrittstellung lässt beide Beine nicht gestreckt zu)."""
+    import messung
+    rear = 'R' if front == 'L' else 'L'
+    low, _ = lunge_low(front, shin=0.0, knee=90.0, lean=0.0, gap=0.06, ball=1.0, x=LG_X)
+    lb = with_back_bar(low, 'BAR', 0.25)
+    ank_f, ank_r = joint(low, 'foot' + front), joint(low, 'foot' + rear)
+    c = _hip_mid(low)
+
+    def top(z, dy=0.0):
+        p = body((0.0, c[1] + dy, z), 0.0, head=0.0)
+        p = ankle_to(p, front, ank_f, pole=(0.0, -1.0, 0.0))
+        p['foot' + front] = low['foot' + front]
+        p = ankle_to(p, rear, ank_r, pole=(0.0, -1.0, -0.3))
+        p['foot' + rear] = low['foot' + rear]
+        return p
+    dy = lb['BARy'] - with_back_bar(top(c[2] + 0.25), 'BAR', 0.25)['BARy']     # Stange senkrecht über der unteren Lage
+    z = _bisect(lambda m: messung.winkel(top(m, dy), ROOT0)[0]['knie' + rear] - rear_knee, c[2] + 0.05, c[2] + 0.40)
+    return with_back_bar(top(z, dy), 'BAR', 0.25), lb
+
+
+_SS_TOP, _SS_LOW = smith_split('R')
+mv('ex-smith-machine-split-squat', {'A': _SS_TOP, 'B': _SS_LOW},
+   ('Stange der Multipresse ausgehakt auf dem oberen Trapez (129 cm), Hände je 8 cm außerhalb der Schultern; rechtes '
+    'Sprunggelenk 50 cm vor dem Stangenlot, linker Ballen 50 cm dahinter (Sprunggelenke 109 cm auseinander); hinteres '
+    'Knie 5°, vorderes 43°; Rumpf senkrecht.',
+    {'B': 'Unten: Stange senkrecht auf 104 cm; rechtes Knie 90°, Oberschenkel waagerecht, Schienbein senkrecht; Becken '
+          '49 cm; linkes Knie 6 cm über dem Boden.'},
+    'Füße, Rumpf senkrecht, Stange in der Führung.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   [['A', 'B', s(1.5)], ['B', 'A', s(1.5)], ['A', 'B', s(1.5)], ['B', 'A', s(1.5)]],
+   {'cam': [-4.4, -1.4, 1.10], 'target': [0.0, 0.45, 0.85], 'lens': 40},
+   props=G.multipresse(_SS_LOW['BARy'], 'BAR', scheiben=0),
+   soll={'A': {'knieL': (5, 1), 'knieR': (43, 2), 'rumpf': (0, 2), 'griffR': (None, None, 129)},
+         'B': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 104)}})
