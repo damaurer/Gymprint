@@ -316,11 +316,12 @@ def multipresse(bar_y, bar_pt='BAR', scheiben=1):
 
 def doppelkabelzug(rolle_z, rolle_y, ziele, l0, last=4, mitte_x=0.0):
     """Doppelkabelzug (#1896, kabelzug.md): zwei Türme gegenüber, Innenkanten 300 cm auseinander (Schienen bei
-    x = ±1,50 um mitte_x), Rollen auf rolle_z, Rollenlinie bei rolle_y; oben eine Querstrebe 230 cm hoch mit
+    x = ±1,50 um mitte_x), Rollen auf rolle_z (oder (links, rechts)), Rollenlinie bei rolle_y; oben eine Querstrebe 230 cm hoch mit
     Klimmzugstange. ziele = (Ende links, Ende rechts), l0 = Seillängen der Ausgangslage (links, rechts)."""
     out = []
+    zs = rolle_z if isinstance(rolle_z, (tuple, list)) else (rolle_z, rolle_z)
     for i, (seite, sx) in enumerate((('links', 1), ('rechts', -1))):
-        rolle = (mitte_x + sx * 1.475, rolle_y, rolle_z)
+        rolle = (mitte_x + sx * 1.475, rolle_y, zs[i])
         out += mit_seil(kabelturm(rolle, seite, ziele[i], last=last, seil_id='seil' + 'LR'[i]), l0[i])
     out.append(quader(mitte_x - 1.50, mitte_x + 1.50, rolle_y - 0.04, rolle_y + 0.04, 2.20, 2.30, TURM))     # Querstrebe
     out.append(rohr([mitte_x - 1.20, rolle_y - 0.20, 2.25], [mitte_x + 1.20, rolle_y - 0.20, 2.25], 0.016, '#2A2E37'))

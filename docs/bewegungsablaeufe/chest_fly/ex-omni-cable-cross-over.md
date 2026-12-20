@@ -16,8 +16,10 @@ Einhandgriffe, je 7,5 kg.
 ## Ausgangsposition
 
 - **Kontakt:** Schrittstellung, linker Fuß 35 cm vorn, 50 cm vor der Rollenlinie.
-- **Rechter Arm:** unten seitlich, Hand 75 cm hoch, 40 cm rechts neben dem Oberschenkel, Ellbogen 15°.
-- **Linker Arm:** oben seitlich, Hand 185 cm hoch, 50 cm links außen, Ellbogen 15°.
+- **Rechter Arm:** unten seitlich (Oberarm 35° aus der Senkrechten), Hand 93 cm hoch, 33 cm rechts neben dem
+  Oberschenkel, Ellbogen 15° (75 cm Höhe erreicht der Arm von der Schulter aus nicht).
+- **Linker Arm:** oben seitlich (Oberarm 45° über der Waagerechten), Hand 185 cm hoch, 42 cm links außerhalb
+  der Schulter, Ellbogen 15°.
 - **Rumpf:** aufrecht.
 
 ## Ablauf (eine Wiederholung 4,0 s)
@@ -32,7 +34,7 @@ Einhandgriffe, je 7,5 kg.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | rechts unten, 75 cm | vor der linken Schulter, 145 cm | Diagonale, Bogen |
+| Rechte Hand | rechts unten, 93 cm | vor der linken Schulter, 145 cm | Diagonale, Bogen |
 | Linke Hand | links oben, 185 cm | vor der rechten Hüfte, 95 cm | Diagonale, Bogen |
 
 ## Bleibt ruhig
