@@ -1149,7 +1149,7 @@ def chest_hands(p):
     return p
 
 
-def lat_low(side='R', back=0.10, shin=15.0, lean=35.0, x=LG_X):
+def lat_low(side='R', back=0.10, shin=15.0, lean=35.0, x=LG_X, knee=90.0):
     """Unten: Schrittbein side mit Knie 90°, Schienbein shin Grad vor, Oberschenkel waagerecht-seitlich so, dass das
     Becken back hinter den Sprunggelenken steht; das andere Bein gestreckt zu seinem Sprunggelenk (x neben der Mitte,
     bleibt am Startplatz). Gibt Pose und x des Schrittbein-Sprunggelenks zurück."""
@@ -1157,7 +1157,7 @@ def lat_low(side='R', back=0.10, shin=15.0, lean=35.0, x=LG_X):
     other = 'L' if side == 'R' else 'R'
     sn, cs = math.sin(math.radians(shin)), math.cos(math.radians(shin))
     ty = LG_SHIN * sn + back                         # Knie → Hüfte nach hinten
-    tz = ty * sn / cs                                # Oberschenkel senkrecht zum Schienbein
+    tz = (ty * sn + LG_THIGH * math.cos(math.radians(knee))) / cs     # Kniewinkel knee zum Schienbein
     tx = math.sqrt(LG_THIGH ** 2 - ty * ty - tz * tz)
     hz = LG_ANK + LG_SHIN * cs + tz
     p = body((0.0, back, hz), lean, head=0.0)
@@ -1392,3 +1392,42 @@ mv('ex-reverse-lunge', {'A': _RL_R[0], 'VR': _RL_R[1], 'TR': _RL_R[2], 'BR': _RL
    soll={'BR': {'knieL': (90, 1), 'knieR': (70, 2.5), 'rumpf': (7.5, 1), 'becken': (None, -45, 49)},
          'BL': {'knieR': (90, 1), 'knieL': (70, 2.5), 'rumpf': (7.5, 1), 'becken': (None, -45, 49)},
          'A': {'knieL': (2, 2), 'knieR': (2, 2), 'rumpf': (0, 2), 'becken': (None, None, 94)}})
+
+
+# ---------- #2079 Seitliche Kniebeugen (Seitwechsel) ----------
+# Sprunggelenke 110 cm auseinander, Füße 10° auswärts. Mit Knie 95°, Rumpf 30° vor und gestrecktem anderem Bein steht
+# das Becken unten 21 cm seitlich, 11 cm hinter den Sprunggelenken, 57 cm hoch (Schienbein 30° vor); Hüfte 95°.
+SSQ_X = 0.55
+
+
+def _out_foot(side, deg=10.0):
+    a = math.radians(deg)
+    sx = 1 if side == 'L' else -1
+    return [sx * math.sin(a) * math.cos(math.radians(8.5)), -math.cos(a) * math.cos(math.radians(8.5)),
+            -math.sin(math.radians(8.5))]
+
+
+def side_squat(side):
+    b = _bisect(lambda y: abs(lat_low(side, y, 30.0, 30.0, SSQ_X, 95.0)[1]) - SSQ_X, 0.0, 0.2)
+    p, _ = lat_low(side, b, 30.0, 30.0, SSQ_X, 95.0)
+    for sd in 'LR':
+        p['foot' + sd] = dir_to('foot' + sd, _out_foot(sd))
+    return p
+
+
+_SSQ_Z = LG_ANK + math.sqrt(0.849 ** 2 - (SSQ_X - LG_X) ** 2) - 0.002
+_SSQ_A = lat_pose((0.0, 0.0, _SSQ_Z), 0.0, {sd: ((sx * SSQ_X, 0.0, LG_ANK), _out_foot(sd), (sx * 0.5, -1.0, 0.0))
+                                            for sd, sx in (('L', 1), ('R', -1))})
+mv('ex-side-split-squats', {'A': _SSQ_A, 'BR': side_squat('R'), 'BL': side_squat('L')},
+   ('Breiter Stand: Sprunggelenke 110 cm auseinander, Füße 10° auswärts, Knie gestreckt (Hüftgelenke 80 cm), Hände vor '
+    'der Brust gefaltet.',
+    {'BR': 'Rechts: rechtes Knie 95° (Schienbein 30° vor), Hüfte 95°; Becken 57 cm, 21 cm rechts, 11 cm zurück; linkes '
+           'Bein gestreckt; Rumpf 30° vor.',
+     'BL': 'Gespiegelt nach links.'},
+    'Füße am Platz, Rücken gerade.',
+    'Beide Füße flach am Boden.'),
+   [['A', 'BR', s(1.0)], ['BR', 'A', s(1.0)], ['A', 'BL', s(1.0)], ['BL', 'A', s(1.0)]],
+   {'cam': [-0.3, -4.6, 0.90], 'target': [0.0, 0.0, 0.65], 'lens': 40},
+   soll={'BR': {'knieR': (95, 1), 'knieL': (0, 1), 'rumpf': (30, 1), 'becken': (-21, -11, 57), 'fussabstand': (110, 1)},
+         'BL': {'knieL': (95, 1), 'knieR': (0, 1), 'rumpf': (30, 1), 'becken': (21, -11, 57), 'fussabstand': (110, 1)},
+         'A': {'knieL': (0, 2), 'knieR': (0, 2), 'becken': (None, None, 80), 'fussabstand': (110, 1)}})

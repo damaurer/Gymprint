@@ -3598,7 +3598,7 @@
   "motion": "m-side-slides-squat"
  },
  "ex-side-split-squats": {
-  "motion": "m-side-split-squat"
+  "motion": "a-side-split-squats"
  },
  "ex-side-standing-long-jump": {
   "motion": "m-long-jump-side"
