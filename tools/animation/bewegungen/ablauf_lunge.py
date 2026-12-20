@@ -714,3 +714,50 @@ mv('ex-dumbbell-lunges-standing',
    props=[o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
    soll={'BR': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 40)},
          'A': {'griffR': (None, None, 84)}, 'BL': {'knieL': (90, 1)}})
+
+
+def walking_lunge_low(front, swing_knee=60.0, up_hip=0.93, x=LG_X, **kw):
+    """Wie walking_lunge, aber mit der Lage unten aus lunge_low (über fw_lunge): Becken bei y 0, Füße gleiten."""
+    import messung
+    (_, _, land, low), ank = fw_lunge(front, x=x, hands=False, **kw)
+    rear = 'R' if front == 'L' else 'L'
+    c = [(joint(low, 'thighL')[i] + joint(low, 'thighR')[i]) / 2 for i in range(3)]
+    for p in (land, low):
+        p['dy'] -= c[1]
+    lo, hi = 0.10, 0.40
+    for _ in range(30):
+        m = (lo + hi) / 2
+        up = lg_pose((0.0, up_hip), front, (0.06, m), hands=False, x=x)
+        up['foot' + rear] = dir_to('foot' + rear, _deg_foot(-5))
+        k = messung.winkel(up, ROOT0)[0]['knie' + rear]
+        lo, hi = (lo, m) if k > swing_knee else (m, hi)
+    sw = lg_pose((0.0, up_hip - 0.04), front, (-0.24, m - 0.02), hands=False, x=x, fy=0.20)
+    sw['foot' + rear] = dir_to('foot' + rear, _deg_foot(-10))
+    return {'LAND': land, 'LOW': low, 'UP': up, 'SW': sw}
+
+
+# ---------- #2066 Ausfallschritte im Gehen mit Kurzhanteln ----------
+# Beide Knie 90°: vorderes Schienbein 5° vor (Becken 53 cm), hinterer Oberschenkel 15° hinter der Senkrechten,
+# Kniescheibe 3 cm über dem Boden (Gelenk 9 cm), hinterer Ballen 80–83,5 cm hinter dem vorderen Sprunggelenk.
+# (Das Modell ist nicht ganz symmetrisch: rechts vorn reicht ein Ballenabstand von 80 cm für Knie 90°.)
+DW_KW = dict(shin=5.0, knee=90.0, lean=0.0, gap=0.032)
+_DW = {k + 'R': hanging_dumbbells(p) for k, p in walking_lunge_low('R', ball=0.80, **DW_KW).items()}
+_DW.update({k + 'L': hanging_dumbbells(p) for k, p in walking_lunge_low('L', ball=0.835, **DW_KW).items()})
+_DW['A'] = hanging_dumbbells(lg_pose((0.0, LG_STAND), 'L', hands=False))
+mv('ex-dumbbell-lunges-walking', _DW,
+   ('Stand hüftbreit, Kurzhanteln 2 × 12,5 kg hängen seitlich (84 cm); mitgeführte Ansicht (Becken bleibt im Bild, '
+    'der Boden zieht nach hinten).',
+    {'LANDR': 'Rechter Fuß 92 cm vor dem linken aufgesetzt.',
+     'LOWR': 'Unten: beide Knie 90°, rechtes Schienbein 5° vor, Becken 53 cm, linkes Knie 3 cm über dem Boden; '
+             'Hanteln 43 cm.',
+     'UPR': 'Über der rechten Ferse aufgerichtet; linkes Bein schwingt mit Knie 60° vor.',
+     'LOWL': 'Gespiegelt.'},
+    'Arme hängen, Rumpf.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen; Schwungfuß in der Luft.'),
+   [['A', 'LANDR', s(0.5)], ['LANDR', 'LOWR', s(0.7)], ['LOWR', 'UPR', s(0.8)],
+    ['UPR', 'LANDL', s(0.5), ['SWR']], ['LANDL', 'LOWL', s(0.7)], ['LOWL', 'UPL', s(0.8)],
+    ['UPL', 'LANDR', s(0.5), ['SWL']], ['LANDR', 'LOWR', s(0.7)], ['LOWR', 'UPR', s(0.8)]],
+   {'cam': [-3.6, 0.0, 0.90], 'target': [0.0, 0.0, 0.62], 'lens': 46},
+   props=[o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
+   soll={'LOWR': {'knieR': (90, 1), 'knieL': (90, 1.5), 'rumpf': (0, 2), 'becken': (None, None, 53)},
+         'UPR': {'knieL': (60, 1)}, 'LOWL': {'knieL': (90, 1), 'knieR': (90, 1.5)}})

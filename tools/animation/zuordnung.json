@@ -1267,7 +1267,7 @@
   "motion": "a-dumbbell-lunges-standing"
  },
  "ex-dumbbell-lunges-walking": {
-  "motion": "m-walking-lunge-db"
+  "motion": "a-dumbbell-lunges-walking"
  },
  "ex-dumbbell-lying-one-arm-rear-lateral-raise": {
   "motion": "m-rear-raise-prone15-one"

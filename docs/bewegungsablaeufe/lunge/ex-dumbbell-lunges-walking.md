@@ -17,15 +17,15 @@ Stand hüftbreit, Hanteln seitlich.
 
 ## Ablauf (ein Schritt 2,0 s, im Clip drei Schritte)
 
-1. **Schritt (0,0–0,5 s):** 90 cm vor.
-2. **Absenken (0,5–1,2 s):** Becken 90 → 50 cm, beide Knie 90°, hinteres 5 cm über dem Boden; Hanteln 75 → 35 cm.
+1. **Schritt (0,0–0,5 s):** 91 cm vor (Sprunggelenke).
+2. **Absenken (0,5–1,2 s):** Becken 90 → 53 cm, beide Knie 90° (vorderes Schienbein 5° vor, hinterer Oberschenkel 15° hinter der Senkrechten), hinteres Knie 3 cm über dem Boden (mehr Platz bleibt bei zwei rechten Winkeln nicht); Hanteln 84 → 43 cm.
 3. **Hoch und durch (1,2–2,0 s):** hinteres Bein schwingt vor in den nächsten Schritt.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Hanteln | Welle 75 ↔ 35 cm, je Schritt 90 cm vor |
+| Hanteln | Welle 84 ↔ 43 cm, je Schritt 91 cm vor |
 
 ## Bleibt ruhig
 
