@@ -264,3 +264,93 @@ mv('ex-copenhagen-plank', _CH,
    soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'hueftL': (None, None, 11)},
          'B': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (0, 5), 'hueftL': (None, None, 39),
                'knoechelR': (None, None, 48.5), 'knoechelL': (None, None, 25.5), 'schulterL': (0.0, None, 33.5)}})
+
+
+# ---------- Pallof Press (#2045, #2046) ----------
+# Stand seitlich zum Kabelturm (rechts), Füße hüftbreit, Knie 15°, Einhandgriff in beiden Händen vor dem Brustbein,
+# Kabel waagerecht zur Rolle. Drehen: Brustkorb und Schultern drehen um die Hochachse, das Becken bleibt.
+PF_ANK = 0.088
+PF_HIP = 0.9309                                  # pf_hip(): Hüftgelenke bei Knie 15°
+PF_TWIST = ('spine', 'chest', 'upperchest', 'neck', 'head', 'clavL', 'clavR')
+
+
+def pf_stand(hip=PF_HIP):
+    from ablauf_lib import ankle_to, body
+    p = body((0.0, 0.0, hip), 0, head=0)
+    for side, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, side, [sx * 0.09, 0.0, PF_ANK], pole=(0.0, -1.0, 0.0))
+    return p
+
+
+def pf_hip():
+    import messung
+    lo, hi = 0.88, 0.94
+    for _ in range(30):
+        m = (lo + hi) / 2
+        k = messung.winkel(pf_stand(m), ROOT0)[0]['knieR']
+        lo, hi = (m, hi) if k > 15 else (lo, m)
+    return m
+
+
+def pf_twist(p, deg):
+    """Rumpf ab der Lende um deg (links +) drehen: Lende 1/3, Brust 2/3, ab der oberen Brust ganz."""
+    from ablauf_lib import turn
+    p = turn(p, PF_TWIST, deg / 3)
+    p = turn(p, PF_TWIST[1:], deg / 3)
+    return turn(p, PF_TWIST[2:], deg / 3)
+
+
+def pf_pose(press, deg=0.0, grip_z=None):
+    """press 0 = Griff 5 cm vor dem Brustbein (15 cm vor der Schulterlinie), 1 = Arme gestreckt; Rumpf um deg gedreht.
+    Griff in der Körpermitte (bzw. in der gedrehten Brustmitte), linke Hand 2 cm über der rechten; gibt Pose und
+    Griffmitte zurück."""
+    p = pf_twist(pf_stand(), deg) if deg else pf_stand()
+    S = {'L': joint(p, 'upperarmL'), 'R': joint(p, 'upperarmR')}
+    M_ = [(S['L'][i] + S['R'][i]) / 2 for i in range(3)]
+    gz = M_[2] - 0.09 if grip_z is None else grip_z
+    a = math.radians(deg)
+    f = [math.sin(a), -math.cos(a)]                  # Blickrichtung der Brust (vorn = −y)
+    lat = [math.cos(a), math.sin(a)]                 # nach links
+    grips = {}
+    for s_, sx in (('L', 1), ('R', -1)):
+        off = [sx * 0.012 * lat[0], sx * 0.012 * lat[1], (0.01 if s_ == 'L' else -0.01)]
+        d = [M_[i] + off[i] - S[s_][i] for i in range(3)]           # Schulter → Griff ohne Vorschub
+        L = _arm_len(s_) - 1e-4
+        side_d = d[0] * lat[0] + d[1] * lat[1]
+        reach = math.sqrt(L * L - side_d ** 2 - (S[s_][2] - gz - off[2]) ** 2) - (d[0] * f[0] + d[1] * f[1])
+        fwd = 0.15 + press * (reach - 0.15)
+        gg = [M_[0] + off[0] + f[0] * fwd, M_[1] + off[1] + f[1] * fwd, gz + off[2]]
+        pole = [sx * lat[0] * 0.6, sx * lat[1] * 0.6 + 0.4 * (1 - press), -1.0]
+        p = arm_exact(p, s_, gg, pole)
+        grips[s_] = gg
+    g = [(grips['L'][i] + grips['R'][i]) / 2 for i in range(3)]
+    return p, g
+
+
+def pf_props(start_grip, rolle_x=-0.70):
+    """Kabelturm rechts, Rolle auf Griffhöhe waagerecht neben dem Startgriff, Seil zur rechten Hand, Einhandgriff."""
+    rolle = (rolle_x, start_grip[1], start_grip[2])
+    l0 = math.dist(rolle, start_grip)
+    return G.mit_seil(G.kabelturm(rolle, 'rechts', 'handR', last=2), round(l0, 4)) + [
+        {'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+# ---------- #2045 Pallof Press mit Rotation ----------
+PR_GZ = 1.30
+_PR = {k: pf_pose(*a, grip_z=PR_GZ) for k, a in (('S', (0,)), ('P', (1,)), ('H', (1, 22.5)), ('T', (1, 45.0)))}
+mv('ex-pallof-press-with-rotation', {k: v[0] for k, v in _PR.items()},
+   ('Seitlich zum Kabelturm (rechts, Rolle 130 cm hoch, 70 cm rechts der Körpermitte, 10 kg), Füße hüftbreit, Knie '
+    '15°, Rumpf aufrecht; Einhandgriff in beiden Händen 5 cm vor dem Brustbein (130 cm hoch), Kabel waagerecht nach '
+    'rechts.',
+    {'S': 'Hände an der Brust, Ellbogen gebeugt an den Rippen.',
+     'P': 'Arme gestreckt, Griff 56 cm vor der Schulterlinie in der Körpermitte.',
+     'H': 'Brustkorb halb gedreht.',
+     'T': 'Brustkorb und Schultern 45° nach links (vom Turm weg) gedreht, Becken nach vorn; Hände 41 cm links der Mitte.'},
+    'Becken nach vorn, Beine, Arme gestreckt in der Drehung.',
+    'Füße flach am Boden.'),
+   [['S', 'P', 19], ['P', 'T', 29, ['H']], ['T', 'P', 36, ['H']], ['P', 'S', 36]],
+   {'cam': [-0.9, -3.2, 2.20], 'target': [-0.15, -0.20, 1.00], 'lens': 34},
+   props=pf_props(_PR['S'][1]),
+   soll={'S': {'knieR': (15, 2), 'griffR': (None, None, 129)},
+         'P': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'griffR': (None, 55.8, 129)},
+         'T': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'griffR': (39.6, None, 129), 'becken_quer': (0, 2)}})

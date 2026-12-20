@@ -2813,7 +2813,7 @@
   "motion": "m-pallof"
  },
  "ex-pallof-press-with-rotation": {
-  "motion": "m-pallof-rotation"
+  "motion": "a-pallof-press-with-rotation"
  },
  "ex-palms-down-dumbbell-wrist-curl-over-a-bench": {
   "motion": "m-wrist-curl-bench"
