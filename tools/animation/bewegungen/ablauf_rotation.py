@@ -929,3 +929,52 @@ mv('ex-heel-touches', _HT,
    props=[__import__('geraete').matte((0.0, 0.05), laengs='y')],
    soll={'M': {'knieR': (90, 3), 'ellbogenR': (2, 4), 'becken': (None, None, 10)},
          'R': {'knieR': (90, 3), 'ellbogenR': (2, 4)}})
+
+
+# ---------- #2117 Hüft-Crossover ----------
+# Rückenlage flach (Kopf nach +y), Hüftgelenke HX_HIP hoch; Beine in der Tischposition (Oberschenkel senkrecht,
+# Unterschenkel waagerecht zu den Füßen, Knie geschlossen); Arme 90° abgespreizt flach am Boden. Die Drehung dreht
+# Becken und Beine (Lende zu einem Drittel) um die Längsachse des Rumpfs; rechts negativ.
+HX_HIP = 0.10
+
+
+def hip_cross(deg=0.0):
+    from ablauf_lib import turn_about
+    from lib import torso
+    p = dict(torso(-90.0, head=-90.0), dx=0.0, dy=0.0, dz=0.0)
+    h = _hip_mid(p)
+    p.update(dx=-h[0], dy=-h[1], dz=HX_HIP - h[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [-sx * 0.10, 0.0, 1.0])        # Knie geschlossen
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, -1.0, 0.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.4, 1.0])
+        for b in ('upperarm', 'forearm'):
+            p[b + sd] = dir_to(b + sd, [sx * 1.0, 0.0, -0.08])
+        p['hand' + sd] = dir_to('hand' + sd, [sx * 1.0, 0.0, -0.10])
+    if deg:
+        legs = [b + sd for sd in 'LR' for b in ('thigh', 'shin', 'foot')]
+        p = turn_about(p, ['spine'], [0.0, 1.0, 0.0], deg / 3)
+        p = turn_about(p, ['root'] + legs, [0.0, 1.0, 0.0], deg)
+        # Das Becken rollt auf die Seite und hebt sich dabei; der Brustkorb bleibt liegen (Wirbelsäule neigt zurück)
+        lift = 0.06 * abs(math.sin(math.radians(deg)))
+        p['dz'] += lift
+        S0 = _sh_mid(p)
+        p = turn_about(p, UPPER, [1.0, 0.0, 0.0], -math.degrees(math.asin(lift / math.dist(S0, joint(p, 'spine')))))
+    return p
+
+
+_HX = {'M': hip_cross(), 'R': hip_cross(-75.0), 'L': hip_cross(75.0)}
+mv('ex-hip-crossover', _HX,
+   ('Rückenlage auf der Matte, Arme 90° abgespreizt flach am Boden; Knie geschlossen, Hüfte 90°, Knie 90°, '
+    'Unterschenkel waagerecht in der Luft.',
+    {'R': 'Die geschlossenen Knie sinken nach rechts: Becken (mit den Beinen) dreht 75° und rollt auf die rechte Seite, '
+          'linke Gesäßhälfte hebt ab; Knie 26 cm hoch, 43 cm seitlich.', 'L': 'Gespiegelt nach links.'},
+    'Schulterblätter und Arme am Boden, Knie geschlossen, Knie- und Hüftwinkel.',
+    'Schultern, Arme und Hände am Boden.'),
+   [['M', 'R', s(1.5)], ['R', 'R', s(0.5)], ['R', 'M', s(1.0)], ['M', 'L', s(1.5)], ['L', 'L', s(0.5)],
+    ['L', 'M', s(1.0)]],
+   {'cam': [0.0, -1.8, 1.20], 'target': [0.0, 0.10, 0.15], 'lens': 30},
+   props=[__import__('geraete').matte((0.0, 0.25), laengs='y')],
+   soll={'M': {'knieR': (90, 3), 'huefteR': (90, 8)}, 'R': {'knieR': (90, 3), 'becken_quer': (-75, 3)},
+         'L': {'becken_quer': (75, 3)}})

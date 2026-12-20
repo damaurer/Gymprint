@@ -1802,7 +1802,7 @@
   "motion": "m-hip-circle-quad"
  },
  "ex-hip-crossover": {
-  "motion": "m-hip-crossover"
+  "motion": "a-hip-crossover"
  },
  "ex-hip-extension-with-bands": {
   "motion": "m-hip-extension-band"
