@@ -13,8 +13,8 @@ Gerät: [Strongman-Geräte](../geraete/strongman.md), Sandsack 60 kg, Ø 40 cm, 
 
 ## Aufnehmen (2,5 s)
 
-Füße schulterbreit hinter dem Sack, Knie 100°, Hüfte 100°, Rücken leicht gerundet 50° vorgeneigt; Arme umfassen den
-Sack von unten, Hände greifen ineinander oder in den Stoff; Hüfte und Knie strecken, den Sack auf die Oberschenkel
+Füße schulterbreit hinter dem Sack, Knie 130°, Hüfte 120°, Becken 43 cm hoch, Rücken leicht gerundet 50° vorgeneigt;
+Arme umfassen den Sack bis an die ferne Seite, Hände greifen ineinander oder in den Stoff; Hüfte und Knie strecken, den Sack auf die Oberschenkel
 rollen, dann hoch an die Brust ziehen.
 
 ## Haltung beim Gehen
@@ -25,14 +25,14 @@ rollen, dann hoch an die Brust ziehen.
 
 ## Ablauf (ein Doppelschritt 1,2 s)
 
-1. Kurze Schritte je 40 cm, Fuß hebt 4 cm, Füße etwas breiter (Spurbreite 25 cm); Becken ±2 cm.
+1. Kurze Schritte je 40 cm, Fuß hebt 4 cm, Füße etwas breiter (Spurbreite 25 cm); Becken 90–92 cm.
 
 ## Wege
 
 | Punkt | Anfang | Je Doppelschritt | Bahn |
 |---|---|---|---|
 | Sack | 128 cm hoch an der Brust | geht mit, ±2 cm | gerade |
-| Becken | 88 cm | 80 cm vorwärts | gerade |
+| Becken | 90–92 cm | 80 cm vorwärts | gerade |
 
 ## Bleibt ruhig
 

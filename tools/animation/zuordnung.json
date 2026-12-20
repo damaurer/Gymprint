@@ -3310,7 +3310,7 @@
   "motion": "m-russian-twist"
  },
  "ex-sandbag-carry": {
-  "motion": "m-sandbag-carry"
+  "motion": "a-sandbag-carry"
  },
  "ex-sandbag-load": {
   "motion": "m-sandbag-load"

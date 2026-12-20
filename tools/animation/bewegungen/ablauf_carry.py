@@ -1347,3 +1347,69 @@ mv('ex-rickshaw-carry', rickshaw(),
    props=rk_props(),
    soll={'S': {'knieR': (103, 3), 'huefteR': (128, 4), 'rumpf': (45, 3), 'griffR': (-30, 0, 25)},
          'U': {'griffR': (-30, 0, 85)}})
+
+
+# ---------- #2012 Sandsack tragen ----------
+# Sack Ø 40 cm, 70 cm lang (Linie zwischen den Pose-Punkten SBA/SBB, Achse quer). Aufnehmen vom Boden, auf die
+# Oberschenkel rollen, an die Brust; dann gehen mit mitgeführter Ansicht.
+SB_R, SB_L = 0.20, 0.70
+SB_Y0 = 0.39                          # liegt quer 2 cm vor den Fußspitzen (Mitte 39 cm vor den Knöcheln)
+SB_FX = 0.17                          # Füße schulterbreit
+SB_CH = 1.28
+SB_HIP = (0.905, 0.920)             # Becken beim Aufsetzen bzw. über dem Standbein (Knie 15°)
+
+
+def sandbag(p, c):
+    a, b = _w((SB_L / 2, c[1], c[2])), _w((-SB_L / 2, c[1], c[2]))
+    return dict(p, SBAx=a[0], SBAy=a[1], SBAz=a[2], SBBx=b[0], SBBy=b[1], SBBz=b[2])
+
+
+def sb_hug(p, c, under=0.03, fwd=0.02, pole=(1.0, 0.3, -0.6)):
+    """Unterarme unter dem Sack gekreuzt: linke Hand rechts, rechte Hand links."""
+    for side, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, side, _w((-sx * 0.10, c[1] + fwd, c[2] - SB_R - under)), [sx * pole[0], pole[1], pole[2]])
+    return sandbag(p, c)
+
+
+def sb_chest(p):
+    S = joint(p, 'upperarmR')
+    return sb_hug(p, (0.0, -S[1] + 0.27, SB_CH))
+
+
+def sandbag_carry():
+    f0 = {'L': (SB_FX, 0.0), 'R': (-SB_FX, 0.0)}
+    s = figure((0.0, -0.05, 0.418), 40, 55, f0, head=35)
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(s, 'upperarm' + side)
+        t = _w((sx * 0.12, SB_Y0 + 0.10, 0.15))
+        d = _norm([t[i] - S[i] for i in range(3)])
+        s = arm_exact(s, side, [S[i] + 0.60 * d[i] for i in range(3)], [sx * 1.0, 0.0, -0.3])
+    s = sandbag(s, (0.0, SB_Y0, SB_R))
+    lap = figure((0.0, -0.05, 0.66), 25, 35, f0, head=10)
+    from lib import fk
+    k = fk(lap, ROOT0)['thighR'][1]
+    lap = sb_hug(lap, (0.0, -k[1] - 0.04, k[2] + 0.20), under=0.0, fwd=0.06)
+    ch = sb_chest(figure((0.0, 0.0, SB_HIP[1]), -3, -3, f0, head=-5))
+    w = walk4(0.0, 0.40, SB_HIP[0], SB_HIP[1], 0.04, 0.125, lean=-3, head=-5, arms=sb_chest)
+    return dict(w, S=s, L=lap, CH=ch)
+
+
+def sb_props():
+    return [{'t': 'line', 'from': 'p:SBA', 'to': 'p:SBB', 'r': SB_R, 'color': '#7A6A4C'}]
+
+
+mv('ex-sandbag-carry', sandbag_carry(),
+   ('Sandsack (60 kg, Ø 40 cm, 70 cm) liegt quer vor den Füßen; Füße schulterbreit.',
+    {'S': 'Knie 130°, Hüfte 120°, Rücken leicht gerundet 50° vor; Arme umfassen den Sack bis an die ferne Seite.',
+     'L': 'Hüfte und Knie strecken, der Sack rollt auf die Oberschenkel.',
+     'CH': 'Hoch an die Brust: Mitte 128 cm, Unterarme darunter gekreuzt, Rumpf 3° zurück, Knie 15°.',
+     'A': 'Rechte Ferse setzt 40 cm vor dem linken Fuß auf (Spurbreite 25 cm).', 'B': 'Linkes Bein schwingt 4 cm hoch vor.',
+     'C': 'Linke Ferse setzt auf.', 'D': 'Rechtes Bein schwingt vor.'},
+    'Sack an der Brust, Rumpf fest. Ansicht geht beim Gehen mit.',
+    'Füße am Boden, beim Abdruck auf dem Ballen.'),
+   [['S', 'S', 2], ['S', 'L', 20], ['L', 'CH', 30], ['CH', 'A', 5]] +
+   [['A', 'B', 7], ['B', 'C', 7], ['C', 'D', 7], ['D', 'A', 8]] * 3,
+   {'cam': [-2.4, -2.4, 1.10], 'target': [0.0, -0.15, 0.80], 'lens': 32},
+   props=sb_props(),
+   soll={'S': {'knieR': (130, 3), 'huefteR': (120, 4), 'rumpf': (50, 3)},
+         'CH': {'rumpf': (-3, 3)}, 'A': {'knieR': (15, 4)}})
