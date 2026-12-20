@@ -22,8 +22,8 @@ der Figur, Rolle 70 cm rechts der Körpermitte.
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
-1. **Drücken (0,0–1,0 s):** Ellbogen strecken; Hände wandern gerade 50 cm nach vorn in Brustmitte (nicht nach rechts
-   gezogen).
+1. **Drücken (0,0–1,0 s):** Ellbogen strecken; Hände wandern gerade 42 cm nach vorn in Brustmitte (nicht nach rechts
+   gezogen); der Griff steht dann 56 cm vor der Schulterlinie (weiter reichen die gestreckten Arme nicht).
 2. **Halten (1,0–3,5 s):** Arme gestreckt vor der Brust, Rumpf widersteht der Drehung nach rechts.
 3. **Zurück (3,5–5,0 s):** Hände zurück an die Brust.
 
@@ -31,7 +31,7 @@ der Figur, Rolle 70 cm rechts der Körpermitte.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 5 cm vor dem Brustbein | 55 cm vor dem Brustbein | gerade nach vorn |
+| Hände | 5 cm vor dem Brustbein | 56 cm vor der Schulterlinie (42 cm Weg) | gerade nach vorn |
 | Schulterlinie | parallel zum Kabel | parallel | dreht nicht |
 
 ## Bleibt ruhig

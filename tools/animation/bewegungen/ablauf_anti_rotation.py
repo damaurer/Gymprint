@@ -354,3 +354,23 @@ mv('ex-pallof-press-with-rotation', {k: v[0] for k, v in _PR.items()},
    soll={'S': {'knieR': (15, 2), 'griffR': (None, None, 129)},
          'P': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'griffR': (None, 55.8, 129)},
          'T': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'griffR': (39.6, None, 129), 'becken_quer': (0, 2)}})
+
+
+# ---------- #2046 Pallof Press ----------
+PP_GZ = 1.25
+_PP = {k: pf_pose(a, grip_z=PP_GZ) for k, a in (('S', 0), ('P', 1))}
+mv('ex-pallof', {k: v[0] for k, v in _PP.items()},
+   ('Seitlich zum Kabelturm (rechts, Rolle 125 cm hoch, 70 cm rechts der Körpermitte, 10 kg), Füße hüftbreit parallel, '
+    'Knie 15°, Rumpf aufrecht; Einhandgriff in beiden Händen (rechte innen, linke darüber) 5 cm vor dem Brustbein, '
+    '125 cm hoch, Ellbogen an den Rippen; Kabel waagerecht nach rechts.',
+    {'S': 'Hände an der Brust.',
+     'P': 'Arme gestreckt, Griff 42 cm gerade nach vorn (56 cm vor der Schulterlinie) in der Körpermitte; halten, '
+          'zurück.'},
+    'Rumpf, Becken, Beine; Hände bleiben auf der Körpermitte.',
+    'Füße flach am Boden.'),
+   [['S', 'P', 24], ['P', 'P', 60], ['P', 'S', 36]],
+   {'cam': [-0.6, -3.3, 1.30], 'target': [-0.25, -0.20, 1.00], 'lens': 32},
+   props=pf_props(_PP['S'][1]),
+   soll={'S': {'knieR': (15, 2), 'griffR': (None, None, 124)},
+         'P': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'griffR': (-1.0, None, 124), 'becken_quer': (0, 2)},
+         'Weg': {'griffR': ('S', 'P', (0.0, 42.0, 0.0))}})

@@ -2810,7 +2810,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-pallof": {
-  "motion": "m-pallof"
+  "motion": "a-pallof"
  },
  "ex-pallof-press-with-rotation": {
   "motion": "a-pallof-press-with-rotation"
