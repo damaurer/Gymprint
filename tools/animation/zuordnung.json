@@ -3902,7 +3902,7 @@
   "motion": "m-split-jump"
  },
  "ex-sprint": {
-  "motion": "m-sprint"
+  "motion": "a-sprint"
  },
  "ex-squat": {
   "motion": "m-squat-back"

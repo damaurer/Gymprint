@@ -21,7 +21,7 @@ Laufend bei Höchsttempo (Beschleunigungsphase vorbei): Rumpf 10° vorgeneigt, K
    über dem Boden), Knie 20° gebeugt, gibt bis 40° nach und streckt sich dann bis 10°; Hüfte streckt sich von 30°
    Beugung auf 15° Streckung; Abdruck über die Zehen (Sprunggelenk 25° gestreckt).
 2. **Flug (0,10–0,28 s):** beide Füße in der Luft, Schwerpunkt steigt 5 cm; das linke Knie zieht nach vorn oben bis der
-   Oberschenkel 75° gebeugt ist (Knie 70 cm hoch), Unterschenkel hängt, Ferse kommt dicht unter das Gesäß (Knie 130°);
+   Oberschenkel 75° gebeugt ist (Knie 78 cm hoch), Unterschenkel hängt, Ferse kommt dicht unter das Gesäß (Knie 130°);
    rechtes Bein schwingt hinten mit Ferse zum Gesäß (Knie 120° gebeugt) nach vorn.
 3. **Stütz links (0,28–0,38 s) und Flug (0,38–0,55 s):** gespiegelt.
 4. **Arme durchgehend:** Ellbogen 85–95° gebeugt; die Hand des Gegenarms schwingt vor bis auf Kinnhöhe (150 cm, 15 cm vor
@@ -32,10 +32,10 @@ Laufend bei Höchsttempo (Beschleunigungsphase vorbei): Rumpf 10° vorgeneigt, K
 
 | Punkt | Hinterster Punkt | Vorderster/oberster Punkt | Bahn |
 |---|---|---|---|
-| Knie | 30 cm hinter der Hüfte | 70 cm hoch, 45 cm vor der Hüfte | Bogen |
+| Knie | 30 cm hinter der Hüfte | 78 cm hoch, 40 cm vor der Hüfte | Bogen |
 | Ferse | Gesäßhöhe (75 cm) hinter dem Körper | Aufsatz 25 cm vor dem Schwerpunkt | Rad-Bahn |
 | Hand | 10 cm hinter der Hüfte | 150 cm, vor dem Kinn | Bogen in Laufrichtung |
-| Becken | — | hebt und senkt sich ±3 cm | — |
+| Becken | — | hebt und senkt sich zwischen 90 cm (Nachgeben) und 99 cm (Abdruck) | — |
 
 ## Bleibt ruhig
 

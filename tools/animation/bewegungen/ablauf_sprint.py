@@ -728,3 +728,67 @@ mv('ex-single-cone-sprint-drill', _SC,
    {'cam': [-2.8, -2.8, 1.60], 'target': [0.40, 0.0, 0.50], 'lens': 32},
    props=G.huetchen(*SC_CONE),
    soll={'TL': {'knieR': (25, 3), 'rumpf': (10, 2)}, 'C0': {'huefteL': (60, 4)}})
+
+
+# ---------- #2099 Sprint ----------
+# Laufband-Darstellung (Becken fest, Standfuß gleitet zurück), Rumpf 10° vor. Je Halbschritt: Aufsatz auf dem Ballen
+# 25 cm vor der Hüfte (Knie 20°, Hüftgelenke 92 cm), Nachgeben (Knie 40°, Fuß unter der Hüfte), Abdruck (Knie 10°,
+# Sprunggelenk 25° gestreckt, Bein 20° hinter der Senkrechten), Flug (Becken 5 cm höher, Schwungoberschenkel mit
+# Hüftbeugung 75°, Knie 130°; hinteres Bein Ferse zum Gesäß, Knie 120°).
+SP_LEAN = 10.0
+
+
+def sprint_pose(stance, phase, arm_front):
+    sw = 'R' if stance == 'L' else 'L'
+    if phase == 'TD':
+        kn, st, swing = 20.0, ((_sx(stance), -0.25, 0.11), _deg_foot(12.0)), (-10.0, 120.0)
+    elif phase == 'MS':
+        kn, st, swing = 40.0, ((_sx(stance), 0.0, 0.10), _deg_foot(10.0)), (20.0, 130.0)
+    else:
+        a = math.radians(55.0)
+        kn, st, swing = 10.0, ((_sx(stance), 0.28, 0.046 + 0.173 * math.sin(a)), _deg_foot(55.0)), (60.0, 125.0)
+    import messung
+    at = lambda z: stance_body((0.0, z), SP_LEAN, SP_LEAN, {stance: st})
+    p = at(_bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knie' + stance] - kn, 0.70, 1.00))
+    p = _leg(p, sw, swing[0], swing[1], _deg_foot(10.0))
+    return sprint_arms(p, arm_front)
+
+
+def sprint_flight(front, arm_front):
+    """Flug: Bein front vorn (Hüftbeugung 75°, Knie 130°), das andere hinten (Oberschenkel 20° zurück, Knie 120°)."""
+    back = 'R' if front == 'L' else 'L'
+    p = body((0.0, 0.0, 0.97), SP_LEAN, head=SP_LEAN)
+    p = _leg(p, front, 75.0 - SP_LEAN, 130.0, _deg_foot(10.0))
+    p = _leg(p, back, -20.0, 120.0, _deg_foot(40.0))
+    return sprint_arms(p, arm_front)
+
+
+def sprint_arms(p, front):
+    if front is None:
+        return arms_mid(p)
+    other = 'R' if front == 'L' else 'L'
+    p = arm_to_z(p, front, 90.0, 1.50, 30.0, 120.0)
+    return arm(p, other, -55.0, 90.0)
+
+
+_SPR = {'TDR': sprint_pose('R', 'TD', 'L'), 'MSR': sprint_pose('R', 'MS', None), 'TOR': sprint_pose('R', 'TO', 'R'),
+        'FLR': sprint_flight('L', 'R'),
+        'TDL': sprint_pose('L', 'TD', 'R'), 'MSL': sprint_pose('L', 'MS', None), 'TOL': sprint_pose('L', 'TO', 'L'),
+        'FLL': sprint_flight('R', 'L')}
+_SPR_SEQ = [['TDR', 'MSR', 1], ['MSR', 'TOR', 1], ['TOR', 'FLR', 2], ['FLR', 'TDL', 2],
+            ['TDL', 'MSL', 1], ['MSL', 'TOL', 2], ['TOL', 'FLL', 2], ['FLL', 'TDR', 2]] * 8
+mv('ex-sprint', _SPR,
+   ('Laufen bei Höchsttempo (Laufband-Darstellung, die Figur läuft auf der Stelle): Rumpf 10° vor, Kopf in Verlängerung, '
+    'Ellbogen 90°.',
+    {'TDR': 'Rechter Fuß setzt 25 cm vor der Hüfte auf dem Ballen auf (Ferse 2 cm hoch), Knie 20°.',
+     'MSR': 'Rechtes Knie gibt bis 40° nach, Fuß unter der Hüfte.',
+     'TOR': 'Abdruck über die Zehen: rechtes Knie 10°, Sprunggelenk gestreckt; linkes Knie zieht vor.',
+     'FLR': 'Flug: Becken 5 cm höher, linker Oberschenkel 75° gebeugt (Knie 80 cm hoch), Ferse unter dem Gesäß '
+            '(Knie 130°); rechtes Bein hinten, Ferse zum Gesäß (Knie 120°); rechte Hand vorn auf Kinnhöhe (150 cm), '
+            'linke 10 cm hinter der Hüfte.'},
+    'Kopf ruhig, Schultern ohne Drehung.',
+    'Nur der Ballen am Boden, Ferse 2 cm hoch.'),
+   _SPR_SEQ,
+   {'cam': [-4.2, -0.10, 1.00], 'target': [0.0, -0.10, 0.85], 'lens': 40},
+   soll={'TDR': {'knieR': (20, 3), 'rumpf': (10, 2)}, 'MSR': {'knieR': (40, 3)}, 'TOR': {'knieR': (10, 4)},
+         'FLR': {'huefteL': (75, 3), 'knieL': (130, 2), 'knieR': (120, 2), 'griffR': (None, None, 150)}})
