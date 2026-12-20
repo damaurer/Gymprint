@@ -1007,3 +1007,59 @@ mv('ex-kb-windmill', _KW,
    props=kb_rack_props('R', '#2F6FD0'),
    soll={'A': {'knieR': (2, 3), 'ellbogenR': (0, 3)},
          'B': {'knieR': (3, 3), 'knieL': (15, 3), 'ellbogenR': (0, 3), 'ellbogenL': (2, 4)}})
+
+
+# ---------- #2119 Kabel-Crunch kniend mit schrägen Drehungen ----------
+# Kniestand (ablauf_anti_extension.kneel, Oberschenkel senkrecht), Becken root°; Wirbelsäule rollt ein (c = Einrollen
+# des Brustkorbs gegen die Ausgangslage), Drehung turn° um die Rumpfachse; Hände an den Ohren, Ellbogen nach vorn
+# unten. Gebaut mit Blick nach −y, danach um 90° gedreht: Blick nach +x, Turm dahinter bei −x.
+KC_ROOT0, KC_ROOT1 = 20.0, 30.0
+
+
+def kneel_crunch(c, turn=0.0):
+    from ablauf_anti_extension import KN_X, KN_Z, TUCK_FOOT, TUCK_SHIN
+    from ablauf_lib import hand_body, turn_about
+    from lib import torso
+    root = KC_ROOT0 + (KC_ROOT1 - KC_ROOT0) * c / 90.0
+    p = dict(torso(root, spine=root + c * 0.5, chest=root + c, head=root + c + 10), dx=0.0, dy=0.0, dz=0.0)
+    p['upperchest'] = root + c * 1.1
+    h = _hip_mid(p)
+    p.update(dx=-h[0], dy=-h[1], dz=KN_Z + 0.449 - h[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * KN_X - H[0], -H[1], KN_Z - H[2]])
+        p['shin' + sd] = dir_to('shin' + sd, TUCK_SHIN)
+        p['foot' + sd] = dir_to('foot' + sd, TUCK_FOOT)
+    if turn:
+        cm, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, UPPER, [sm[i] - cm[i] for i in range(3)], turn)
+    for sd in 'LR':
+        p = hand_body(p, sd, (0.05, 0.20, 0.10), (1.0, -0.6, 0.2), hand=(0.0, 1.0, -0.3))
+    return turned(p, 90.0)
+
+
+def kc_props(start, rolle=(-0.60, 0.0, 2.00)):
+    import geraete as G
+    from ablauf_carry import _grip
+    g = [(_grip(start, 'L')[i] + _grip(start, 'R')[i]) / 2 for i in range(3)]
+    return G.mit_seil(G.kabelturm(rolle, 'rechts', 'hands', last=4), round(math.dist(rolle, g), 4)) + [
+        G.matte((0.10, 0.0), laengs='x')]
+
+
+KC_CURL = 58.0                        # Ellbogen sinken 45 cm
+_KC = {'A': kneel_crunch(0.0), 'D': kneel_crunch(KC_CURL), 'DR': kneel_crunch(KC_CURL, -30.0),
+       'DL': kneel_crunch(KC_CURL, 30.0)}
+mv('ex-kneeling-cable-crunch-with-alternating-oblique-twists', _KC,
+   ('Kniestand 60 cm vor dem Kabelturm (Rücken zum Turm), Knie hüftbreit, Oberschenkel senkrecht, Hüfte 20° gebeugt; '
+    'Seil vom oberen Kabel (Rolle 200 cm, 20 kg), Seilenden neben den Ohren, Ellbogen nach vorn unten.',
+    {'D': 'Eingerollt: Wirbelsäule beugt sich, Becken 30° vor, die Ellbogen sinken 45 cm vor die Knie.',
+     'DR': 'Eingerollt mit 30° Drehung nach rechts: linker Ellbogen vor dem rechten Knie.',
+     'DL': 'Gespiegelt nach links.'},
+    'Hände an den Ohren, Oberschenkel senkrecht.',
+    'Knie, Schienbeine und Zehen auf der Matte.'),
+   [['A', 'D', s(0.75)], ['D', 'D', s(0.25)], ['D', 'A', s(1.0)],
+    ['A', 'DR', s(0.75)], ['DR', 'DR', s(0.25)], ['DR', 'A', s(1.0)],
+    ['A', 'DL', s(0.75)], ['DL', 'DL', s(0.25)], ['DL', 'A', s(1.0)]],
+   {'cam': [2.0, -2.0, 0.80], 'target': [0.20, 0.0, 0.65], 'lens': 30},
+   props=kc_props(_KC['A']),
+   soll={'A': {'knieR': (108, 4), 'ellbogenR': (150, 8)}, 'D': {'knieR': (108, 4)}})

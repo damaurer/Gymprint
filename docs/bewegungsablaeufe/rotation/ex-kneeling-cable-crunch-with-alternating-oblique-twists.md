@@ -5,7 +5,7 @@ Slug `ex-kneeling-cable-crunch-with-alternating-oblique-twists` · Kneeling Cabl
 ## Kurzbild
 
 Kniend 60 cm vor dem Kabelturm, Seil am oberen Kabel, Hände an den Ohren: mit dem Bauch nach unten einrollen, bis die
-Ellbogen die Knie erreichen, kurz halten, zurück; in den folgenden Wiederholungen beim Einrollen abwechselnd nach rechts
+Ellbogen auf 46 cm Höhe sinken, kurz halten, zurück; in den folgenden Wiederholungen beim Einrollen abwechselnd nach rechts
 und links drehen.
 
 ## Gerät und Aufbau
@@ -17,11 +17,11 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), obere Ro
 Kniestand 60 cm vor dem Turm, Knie hüftbreit; Hüfte 20° gebeugt; Seilenden neben den Ohren, Ellbogen nach vorn unten;
 Seil läuft schräg nach oben hinten.
 
-## Ablauf (Clip: mittig, rechts, links, je 2,4 s)
+## Ablauf (Clip: mittig, rechts, links, je 2,0 s)
 
-1. **Einrollen (0,0–0,9 s):** Wirbelsäule beugt sich (Brustkorb Richtung Becken), Hüfte bleibt 20–30° gebeugt; die
-   Ellbogen sinken 45 cm bis vor die Knie.
-2. **Halten (0,9–1,2 s); zurück (1,2–2,4 s).**
+1. **Einrollen (0,0–0,75 s):** Wirbelsäule beugt sich um 40° (Brustkorb Richtung Becken), das Becken kippt nur von 20°
+   auf 30°; die Ellbogen sinken 47 cm von 93 auf 46 cm und enden 51 cm vor den Knien.
+2. **Halten (0,75–1,0 s); zurück (1,0–2,0 s).**
 3. **Rechts:** beim Einrollen dreht der Brustkorb 30° nach rechts, der linke Ellbogen kommt vor das rechte Knie.
 4. **Links:** gespiegelt.
 
@@ -29,7 +29,7 @@ Seil läuft schräg nach oben hinten.
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Hände/Seil | an den Ohren, 125 cm | 80 cm vor den Knien, 40 cm | Bogen nach vorn unten |
+| Hände/Seil | an den Ohren, 114 cm, 28 cm vor den Knien | 73 cm, 54 cm vor den Knien | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 
