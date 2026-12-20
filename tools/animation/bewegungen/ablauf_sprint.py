@@ -321,3 +321,89 @@ mv('ex-linear-3-part-start-technique', _LS,
    props=[G.rohr({'at': 'p:LINE', 'off': [-0.6, 0.0, 0.002]}, {'at': 'p:LINE', 'off': [0.6, 0.0, 0.002]}, 0.025, '#E8E8E8')],
    soll={'S': {'knieL': (100, 3), 'knieR': (110, 3), 'rumpf': (84, 2), 'becken': (None, None, 64)},
          'P': {'rumpf': (45, 2)}, 'R3': {'rumpf': (30, 2)}})
+
+
+# ---------- #2094 Ausfallschritt-Sprint an der Multipresse ----------
+# Schrittstellung 90 cm (hinterer Ballen hinter dem vorderen Sprunggelenk), Spur 20 cm. Unten vorderes Knie 90°, hinteres
+# Knie 8 cm über dem Boden: bei 90 cm steht das vordere Schienbein 5° vor, Becken 53 cm; die Stange (oberes Trapez)
+# steht dann 46 cm hinter dem vorderen Sprunggelenk, also über der Mitte der Füße. Oben (hinteres Knie 5°) und im Sprung
+# bleibt die Stange in derselben Führung.
+LP_X = 0.10
+
+
+def lunge_jump(front):
+    from ablauf_lunge import _hip_mid, joint, lunge_low, with_back_bar
+    import messung
+    rear = 'R' if front == 'L' else 'L'
+    low, _ = lunge_low(front, shin=5.0, knee=90.0, lean=0.0, gap=0.08, ball=0.90, x=LP_X)
+    lb = with_back_bar(low, 'BAR', 0.25)
+    ank_f, ank_r = joint(low, 'foot' + front), joint(low, 'foot' + rear)
+    c = _hip_mid(low)
+
+    def top(z, dy=0.0):
+        p = body((0.0, c[1] + dy, z), 0.0, head=0.0)
+        p = ankle_to(p, front, ank_f, pole=(0.0, -1.0, 0.0))
+        p['foot' + front] = low['foot' + front]
+        p = ankle_to(p, rear, ank_r, pole=(0.0, -1.0, -0.3))
+        p['foot' + rear] = low['foot' + rear]
+        return p
+    dy = lb['BARy'] - with_back_bar(top(c[2] + 0.30), 'BAR', 0.25)['BARy']
+    z = _bisect(lambda m: messung.winkel(top(m, dy), ROOT0)[0]['knie' + rear] - 5.0, c[2] + 0.05, c[2] + 0.40)
+    lt = with_back_bar(top(z, dy), 'BAR', 0.25)
+    # Sprung: dieselbe Haltung 8 cm höher, Füße gestreckt (Zehen unten)
+    j = top(z, dy)
+    j['foot' + front] = dir_to('foot' + front, _deg_foot(55.0))
+    j['foot' + rear] = dir_to('foot' + rear, _deg_foot(70.0))
+    j['dz'] += 0.176
+    lj = with_back_bar(j, 'BAR', 0.25)
+    return lt, lb, lj, c, z, dy
+
+
+def lunge_switch(c, z, dy):
+    """Mitte des Wechsels in der Luft: Beine schwingen aneinander vorbei, Füße 15 cm über dem Boden."""
+    from ablauf_lunge import with_back_bar
+    p = body((0.0, c[1] + dy, z + 0.12), 0.0, head=0.0)
+    for side, sx, fy in (('L', 1, -0.12), ('R', -1, 0.12)):
+        p = ankle_to(p, side, [sx * LP_X, c[1] + dy + fy, 0.23], pole=(0.0, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, _deg_foot(50.0))
+    return with_back_bar(p, 'BAR', 0.25)
+
+
+def plates_5kg(pt='BAR'):
+    out = []
+    for sx in (-1, 1):
+        out.append({'t': 'line', 'from': {'at': 'p:' + pt, 'off': [sx * 0.785, 0.0, 0.0]},
+                    'to': {'at': 'p:' + pt, 'off': [sx * 0.815, 0.0, 0.0]}, 'r': 0.14, 'color': '#C23A3A'})
+    return out
+
+
+_LJ_A, _LJ_B, _LJ_J, _LJ_C, _LJ_Z, _LJ_DY = lunge_jump('R')
+_LJL_A, _LJL_B, _LJL_J, _, _, _ = lunge_jump('L')
+_LJ = {'AR': _LJ_A, 'BR': _LJ_B, 'JR': _LJ_J, 'X': lunge_switch(_LJ_C, _LJ_Z, _LJ_DY),
+       'AL': _LJL_A, 'BL': _LJL_B, 'JL': _LJL_J}
+
+
+def _lj_seq():
+    out = []
+    for f, o in (('R', 'L'), ('L', 'R')):
+        out += [['A' + f, 'B' + f, s(0.6)], ['B' + f, 'J' + f, s(0.3)], ['J' + f, 'X', s(0.1)], ['X', 'J' + o, s(0.1)],
+                ['J' + o, 'A' + o, s(0.5)]]
+    return out
+
+
+mv('ex-lunge-sprint', _LJ,
+   ('Multipresse, Stange (15 kg + 2 × 5 kg) auf dem oberen Trapez, Obergriff außerhalb der Schultern; Schrittstellung '
+    'rechts vorn, linker Ballen 90 cm hinter dem rechten Sprunggelenk, Spur 20 cm; hinteres Knie 5°, vorderes 49°, Stange 129 cm, senkrecht '
+    'über der Mitte zwischen den Füßen.',
+    {'BR': 'Unten: rechtes Knie 90°, Schienbein 5° vor; linkes Knie 8 cm über dem Boden; Becken 53 cm, Stange 108 cm.',
+     'JR': 'Absprung: Beine gestreckt, Füße 8 cm über dem Boden, Stange steigt mit.',
+     'X': 'Wechsel in der Luft: die Beine schwingen aneinander vorbei.',
+     'AL': 'Gelandet: links vorn, rechts hinten; weiter in die nächste Absenkung.'},
+    'Rumpf aufrecht, Hände an der Stange, Stange in der Führung.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen; im Sprung kein Fuß am Boden.'),
+   _lj_seq(),
+   {'cam': [-4.6, -1.2, 1.10], 'target': [0.0, 0.40, 0.85], 'lens': 40},
+   props=G.multipresse(_LJ_B['BARy'], 'BAR', scheiben=0) + plates_5kg(),
+   soll={'AR': {'knieL': (5, 1), 'rumpf': (0, 2)},
+         'BR': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 53), 'zehenL': (None, -90, None)},
+         'BL': {'knieL': (90, 1), 'rumpf': (0, 2)}})

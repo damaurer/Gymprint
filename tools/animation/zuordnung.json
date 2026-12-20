@@ -2425,7 +2425,7 @@
   "motion": "a-lunge-pass-through"
  },
  "ex-lunge-sprint": {
-  "motion": "m-smith-split-jump"
+  "motion": "a-lunge-sprint"
  },
  "ex-lunge-with-twist-stretch": {
   "motion": "m-lunge-twist"
