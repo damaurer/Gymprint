@@ -722,3 +722,94 @@ mv('ex-front-wood-chop', _FC,
    soll={'A': {'knieR': (2, 3), 'ellbogenR': (0, 3)},
          'R': {'huefteR': (90, 3), 'knieR': (90, 3), 'knieL': (2, 3), 'ellbogenR': (0, 3)},
          'L': {'huefteL': (90, 3), 'knieL': (90, 3)}})
+
+
+# ---------- #2114 Full Sit Outs ----------
+# Bärenstand: Hüftgelenke 55 cm über den Knien (Oberschenkel senkrecht, Kniegelenk 10 cm = Knie 5 cm über dem Boden),
+# Füße auf den Ballen, Hände flach unter den Schultern. Sit-out: Stütz auf der linken Hand wie ein einarmiger
+# Krebsgang, im eigenen Rahmen (Blick nach −y) gebaut, dann um SO_TURN gedreht und so verschoben, dass die linke Hand
+# auf ihrem Platz aus dem Bärenstand bleibt.
+SO_HIP = 0.55
+SO_FOOT = (0.28, 0.25)                # Fuß der Stützseite neben und hinter dem Becken (fast am Platz)
+
+
+def bear_stand():
+    from ablauf_carry import bear_trunk, palm
+    p = bear_trunk(SO_HIP, 0.60)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        K = [H[0], H[1], 0.10]
+        A_ = [sx * 0.10, K[1] + math.sqrt(0.402 ** 2 - 0.04 ** 2), 0.14]
+        p = ankle_to(p, sd, A_, pole=(0.0, -1.0, -1.2))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sqrt(0.173 ** 2 - 0.093 ** 2), -0.093])
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p = palm(p, sd, sx * 0.165, -S[1])
+    return p
+
+
+def sit_out(lean=35.0, roll=-70.0, side=15.0, theta=20.0, pelvis=(-0.08, -0.05, 0.33), bear=None, hand='L',
+            tuck=None):
+    """Sit-out zur Stützhand hand (bei 'L' geht das rechte Bein durch): Becken tief (Hüftgelenke pelvis), Rumpf lean°
+    nach vorn, side° zur Stützhand, roll° aufgedreht (freie Schulter hoch), um theta zur Stützseite gewendet; Stützhand
+    auf ihrem Platz aus dem Bärenstand, freies Bein gestreckt nach vorn zur Stützseite (Ferse 10 cm über dem Boden),
+    Fuß der Stützseite flach neben dem Becken, freier Arm senkrecht. tuck: Sprunggelenk des freien Beins dort (Knie
+    gebeugt, Zwischenpose beim Durchschieben)."""
+    k = 1 if hand == 'L' else -1
+    leg = 'R' if hand == 'L' else 'L'
+    bear = bear or bear_stand()
+    H = _grip_pt(bear, hand)
+    p = turned(tg_trunk((0.0, 0.0, pelvis[2]), lean, k * side, k * roll, lean - 40), k * theta)
+    c = _hip_mid(p)
+    p['dx'] += k * pelvis[0] - c[0]
+    p['dy'] += pelvis[1] - c[1]
+    hip = joint(p, 'thigh' + leg)
+    if tuck is None:
+        heel = [H[0] + k * 0.10, H[1] - 0.50, 0.15]
+        v = [heel[i] - hip[i] for i in range(3)]
+        for b in ('thigh', 'shin'):
+            p[b + leg] = dir_to(b + leg, v)
+        p['foot' + leg] = dir_to('foot' + leg, [0.3 * v[0], 0.3 * v[1], 1.0])
+    else:
+        p = ankle_to(p, leg, [k * tuck[0], tuck[1], tuck[2]], pole=(k * 0.6, -1.0, 0.3))
+        p['foot' + leg] = dir_to('foot' + leg, [0.0, 0.3, -1.0])
+    p = ankle_to(p, hand, [k * (pelvis[0] + SO_FOOT[0]), pelvis[1] + SO_FOOT[1], LG_ANK], pole=(k * 0.6, -0.4, 1.0))
+    p['foot' + hand] = dir_to('foot' + hand, [k * 0.5, -0.85, -0.15])
+    p = hand_to(p, hand, H, [k * 1.0, 0.3, 0.3], hand=[k * 0.3, -1.0, -0.02])
+    for b in ('upperarm', 'forearm', 'hand'):
+        p[b + leg] = dir_to(b + leg, [0.0, 0.0, 1.0])
+    return p
+
+
+def _grip_pt(p, side):
+    from ablauf_carry import _grip
+    return _grip(p, side)
+
+
+def sit_outs():
+    B = bear_stand()
+    out = {'B': B}
+    for h, x in (('L', 'R'), ('R', 'L')):
+        out['S' + x] = sit_out(bear=B, hand=h)
+        out['M' + x] = sit_out(55.0, -35.0, 10.0, 10.0, (-0.04, 0.0, 0.45), B, hand=h, tuck=(0.05, -0.05, 0.18))
+    return out
+
+
+_SO = sit_outs()
+mv('ex-full-sit-outs', _SO,
+   ('Bärenstand: Hände flach unter den Schultern, Füße auf den Ballen, Oberschenkel senkrecht, Knie 5 cm über dem '
+    'Boden.',
+    {'MR': 'Rechte Hand löst sich, das rechte Bein zieht gebeugt unter dem Körper durch (Sprunggelenk unter dem Becken).',
+     'SR': 'Sit-out: Stütz auf der linken Hand, Becken tief (Hüftgelenke 33 cm) und aufgedreht, rechtes Bein gestreckt '
+           'nach vorn links (Ferse knapp über dem Boden, 36 cm vor der linken Hand), linker Fuß flach neben dem Becken; '
+           'rechter Arm senkrecht zur Decke (Hand 142 cm), Blick nach oben.',
+     'ML': 'Gespiegelt: linkes Bein zieht durch.', 'SL': 'Sit-out zur rechten Hand.'},
+    'Stützhand am Boden.',
+    'Stützhand und Fuß der Stützseite am Boden; Gesäß über dem Boden.'),
+   [['B', 'MR', s(0.4)], ['MR', 'SR', s(0.4)], ['SR', 'MR', s(0.35)], ['MR', 'B', s(0.35)],
+    ['B', 'ML', s(0.4)], ['ML', 'SL', s(0.4)], ['SL', 'ML', s(0.35)], ['ML', 'B', s(0.35)]] * 2,
+   {'cam': [-1.9, -2.2, 1.10], 'target': [0.0, -0.25, 0.40], 'lens': 32},
+   props=[__import__('geraete').matte((0.0, -0.20), laengs='y')],
+   soll={'B': {'knieR': (94, 4), 'ellbogenR': (0, 4)},
+         'SR': {'knieR': (0, 3), 'ellbogenL': (8, 5), 'becken': (None, None, 33), 'griffR': (None, None, 142)},
+         'SL': {'knieL': (0, 3), 'ellbogenR': (2, 5), 'becken': (None, None, 33)}})

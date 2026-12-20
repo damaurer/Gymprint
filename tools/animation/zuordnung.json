@@ -1627,7 +1627,7 @@
   "motion": "m-pulldown-cross"
  },
  "ex-full-sit-outs": {
-  "motion": "m-full-sit-out"
+  "motion": "a-full-sit-outs"
  },
  "ex-gironda-sternum-chins": {
   "motion": "m-pullup-sternum"
