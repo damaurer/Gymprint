@@ -1413,3 +1413,99 @@ mv('ex-sandbag-carry', sandbag_carry(),
    props=sb_props(),
    soll={'S': {'knieR': (130, 3), 'huefteR': (120, 4), 'rumpf': (50, 3)},
          'CH': {'rumpf': (-3, 3)}, 'A': {'knieR': (15, 4)}})
+
+
+# ---------- #2013 Schlittenziehen mit Geschirr ----------
+# Rücken zum Schlitten, Gurt 3 m vom Geschirr zwischen den Schulterblättern; Rumpf 35° vor, Laufarme (Ellbogen 90°).
+# Mitgeführte Ansicht: Landefuß 50 cm vor dem hinteren, das hintere Bein streckt von 45° auf 5° und schiebt ab.
+SH_FX = 0.10
+SH_LEAN = 35
+SH_FRONT = 0.08                       # Landefuß (Sprunggelenk) 8 cm vor dem Becken, unter dem Schwerpunkt
+SH_STEP = 0.50
+SH_HEEL = (15, 25, 45)                # Ferse: Landefuß, hinterer Fuß zu Beginn, beim Abdruck
+
+
+def run_arm(p, side, phi):
+    """Laufarm, Ellbogen 90°: Oberarm phi Grad vor der Rumpflinie (negativ = hinten), Unterarm nach vorn oben."""
+    S = joint(p, 'upperarm' + side)
+    sx = 1 if side == 'L' else -1
+
+    def v(a):
+        a = math.radians(a)
+        return [0.0, -math.sin(a), -math.cos(a)]
+    au = -SH_LEAN + phi
+    e = [S[i] + _blen('upperarm' + side) * v(au)[i] for i in range(3)]
+    e[0] += sx * 0.02
+    w = [e[i] + (_blen('forearm' + side) + 0.45 * _blen('hand' + side)) * v(au + 90)[i] for i in range(3)]
+    w[0] -= sx * 0.04
+    return arm_exact(p, side, w, [e[i] - S[i] + sx * 0.0 for i in range(3)] if False else [sx * 0.3, -v(au + 90)[1], -v(au + 90)[2]])
+
+
+def sh_pose(h, feet, swing=None, arms=(0, 0)):
+    """feet = {Seite: (y_vorn, Fersenwinkel)}; arms = (phi links, phi rechts)."""
+    p = figure((0.0, 0.0, h), SH_LEAN, SH_LEAN, {}, head=SH_LEAN - 25)
+    for side, (yv, heel) in feet.items():
+        p = legs(p, {side: (SH_FX if side == 'L' else -SH_FX, yv)}, heel)
+    if swing:
+        side, yv, up = swing
+        x = SH_FX if side == 'L' else -SH_FX
+        p = ankle_to(p, side, [x, -yv, ANKLE_Z + up], pole=(0.0, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, foot_dir(0.0, out=0.0, down=-5))
+    p = run_arm(p, 'L', arms[0])
+    return run_arm(p, 'R', arms[1])
+
+
+def sh_foot(h, knee, heel, start):
+    """y_vorn des hinteren Fußes (ab start nach hinten), bei dem sein Knie knee hat."""
+    import messung
+    lo, hi = 0.0, 0.6
+    for _ in range(30):
+        y = (lo + hi) / 2
+        k = messung.winkel(sh_pose(h, {'L': (start - y, heel)}), ROOT0)[0]['kneeL' if False else 'knieL']
+        lo, hi = (lo, y) if k < knee else (y, hi)
+    return start - y
+SH_H, SH_BACK5 = 0.80, -0.538        # Becken für Knie 45° hinten; hinterer Fuß bei Knie 5° (sh_foot)
+SH_ARM = (60, -20)
+
+
+def sled_harness():
+    f, b = SH_FRONT, SH_FRONT - SH_STEP
+    d = b - SH_BACK5
+    out = {}
+    for n, fr, bk, arms in (('A', 'R', 'L', SH_ARM), ('C', 'L', 'R', SH_ARM[::-1])):
+        out[n] = sh_pose(SH_H, {fr: (f, SH_HEEL[0]), bk: (b, SH_HEEL[1])}, arms=arms)
+        out[n + 'p'] = sh_pose(SH_H, {fr: (f - d, 0), bk: (SH_BACK5, SH_HEEL[2])}, arms=arms)
+        out[n + 'w'] = sh_pose(SH_H, {fr: ((f - d + b) / 2, 0)}, (bk, -0.12, 0.10), arms=(20, 20))
+    return out
+
+
+def sh_props():
+    from lib import _skeleton
+    sk = _skeleton()
+    hl, hr = [sk['upperarm' + s]['m'][i][3] for s in 'LR' for i in range(3)][:3], \
+        [sk['upperarmR']['m'][i][3] for i in range(3)]
+    mid = [(hl[i] + hr[i]) / 2 for i in range(3)]
+    back = on('upperchest', [mid[0], mid[1] + 0.12, mid[2] - 0.10])
+    eye = G.schlitten_oese(3.0, hinten=True)
+    out = G.schlitten(3.0, hinten=True, scheiben=1)
+    out.append({'t': 'line', 'from': back, 'to': eye, 'r': 0.015, 'color': '#2A2E37'})
+    for h, sx in ((hl, 1), (hr, -1)):
+        top = on('upperchest', [h[0] - sx * 0.05, h[1], h[2] + 0.07])
+        front = on('upperchest', [h[0] - sx * 0.07, h[1] - 0.13, h[2] - 0.14])
+        out += [{'t': 'line', 'from': back, 'to': top, 'r': 0.02, 'color': '#2A2E37'},
+                {'t': 'line', 'from': top, 'to': front, 'r': 0.02, 'color': '#2A2E37'}]
+    return out
+
+
+mv('ex-sled-drag-harness', sled_harness(),
+   ('Rücken zum Schlitten (40 kg), Schultergeschirr, Zuggurt 3 m vom Rücken schräg nach hinten unten, gespannt.',
+    {'A': 'Rechter Fuß setzt 50 cm vor dem linken auf dem Ballen auf; linkes Knie 45°, Rumpf 35° vor; linker Arm vorn.',
+     'Ap': 'Linkes Bein streckt Hüfte und Knie (Knie 5°) und schiebt ab.', 'Aw': 'Linkes Bein schwingt vor.',
+     'C': 'Linker Fuß setzt auf, rechter Arm vorn.', 'Cp': 'Rechtes Bein schiebt ab.', 'Cw': 'Rechtes Bein schwingt vor.'},
+    'Rumpfneigung 35°, Gurt gespannt; Laufarme mit Ellbogen 90°.',
+    'Fußballen am Boden; Ansicht geht mit der Person mit.'),
+   [['A', 'Ap', 5], ['Ap', 'Aw', 4], ['Aw', 'C', 3], ['C', 'Cp', 5], ['Cp', 'Cw', 4], ['Cw', 'A', 3]] * 6,
+   {'cam': [-4.4, 1.15, 0.90], 'target': [0.0, 1.15, 0.65], 'lens': 28},
+   props=sh_props(),
+   soll={'A': {'knieL': (45, 3), 'rumpf': (35, 3), 'ellbogenL': (90, 3), 'becken': (None, None, 80)},
+         'Ap': {'knieL': (5, 3)}, 'C': {'knieR': (45, 3)}, 'Cp': {'knieR': (5, 3)}})

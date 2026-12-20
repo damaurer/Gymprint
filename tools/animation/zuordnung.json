@@ -3733,7 +3733,7 @@
   "motion": "m-sled-push"
  },
  "ex-sled-drag-harness": {
-  "motion": "m-sled-drag-harness"
+  "motion": "a-sled-drag-harness"
  },
  "ex-sled-overhead-backward-walk": {
   "motion": "m-sled-overhead-walk"
