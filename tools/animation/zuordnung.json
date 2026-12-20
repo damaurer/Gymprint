@@ -2925,7 +2925,7 @@
   "motion": "a-plate-pinch-hold"
  },
  "ex-plate-twist": {
-  "motion": "m-plate-twist"
+  "motion": "a-plate-twist"
  },
  "ex-platform-hamstring-slides": {
   "motion": "m-hamstring-slide"

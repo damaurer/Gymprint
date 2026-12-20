@@ -1468,3 +1468,45 @@ mv('ex-one-arm-high-pulley-cable-side-bends', _HC,
    {'cam': [0.0, -3.4, 1.30], 'target': [-0.10, 0.0, 1.10], 'lens': 32},
    props=hc_props(_HC['A']),
    soll={'A': {'griffR': (None, None, 141)}, 'R': {'schultern_quer': (-20, 2), 'becken_quer': (0, 1)}})
+
+
+# ---------- #2126 Scheiben-Twist ----------
+# Sitz wie v_sit, Rumpf 30° zurück, Knie 30°, Fersen 15 cm über dem Boden, Knöchel gekreuzt (rechts oben); Hantelscheibe
+# 10 kg (Ø 33 cm, 2,5 cm dick) senkrecht, an beiden Rändern gefasst, Fläche zur Brust (Pose-Punkte PL0/PL1).
+PT_R = 0.165
+PT_KNEE = 38.0                                 # Knie rechts 29°, links 36° (Knöchel gekreuzt)
+
+
+def plate_twist(turn, C):
+    p = v_sit(-30.0, turn, knee=PT_KNEE, ank=0.20)
+    for sd, x, z in (('L', -0.03, 0.20), ('R', 0.03, 0.265)):
+        A_ = joint(p, 'foot' + sd)
+        p = ankle_to(p, sd, [x, A_[1], z], pole=(0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.9, 0.3])
+    a = math.radians(turn)
+    n, lat = [math.sin(a), -math.cos(a), 0.0], [math.cos(a), math.sin(a), 0.0]
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [C[i] + sx * (PT_R + 0.01) * lat[i] for i in range(3)]
+        p = hand_to(p, sd, t, [sx * lat[0], sx * lat[1], -1.0], hand=[n[0] * 0.3 - sx * lat[0], n[1] * 0.3 - sx * lat[1], 0.0])
+    q = dict(p)
+    for k, sg in (('0', -1), ('1', 1)):
+        q.update({'PL' + k + ax: C[i] + sg * 0.0125 * n[i] for i, ax in enumerate('xyz')})
+    return q
+
+
+_PT = {'M': plate_twist(0.0, [0.0, -0.25, 0.40]), 'R': plate_twist(-60.0, [-0.30, 0.0, 0.265]),
+       'L': plate_twist(60.0, [0.30, 0.0, 0.265])}
+mv('ex-plate-twist', _PT,
+   ('Sitz auf dem Gesäß auf der Matte, Rumpf 30° zurück, Beine gekreuzt (rechter Knöchel über dem linken), Knie 30° '
+    'gebeugt, Fersen 15 cm über dem Boden; Hantelscheibe 10 kg (Ø 33 cm) senkrecht an beiden Rändern gefasst, Mitte 40 cm '
+    'hoch vor dem Bauch, Ellbogen 30°.',
+    {'R': 'Schultern drehen 60° nach rechts, die Scheibe steht neben der rechten Hüfte, Unterkante 10 cm über dem Boden.',
+     'L': 'Gespiegelt nach links.'},
+    'Beine in der Luft, Becken.',
+    'Fersen setzen ab.'),
+   [['M', 'R', s(0.8)], ['R', 'M', s(0.8)], ['M', 'L', s(0.8)], ['L', 'M', s(0.8)]],
+   {'cam': [0.0, -2.4, 0.70], 'target': [0.0, -0.10, 0.35], 'lens': 34},
+   props=[{'t': 'line', 'from': 'p:PL0', 'to': 'p:PL1', 'r': PT_R, 'color': '#24272F'},
+          __import__('geraete').matte((0.0, -0.10), laengs='y')],
+   soll={'M': {'ellbogenR': (30, 8), 'ellbogenL': (30, 8), 'knieR': (29, 3), 'knoechelL': (None, None, 20)},
+         'R': {'knoechelL': (None, None, 20)}})
