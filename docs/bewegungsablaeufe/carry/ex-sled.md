@@ -18,16 +18,17 @@ Gerät: [Schlitten (Prowler, Zugschlitten)](../geraete/schlitten.md) mit 40 kg; 
 
 ## Ablauf (ein Doppelschritt 0,8 s)
 
-1. **Rechts (0,0–0,4 s):** rechtes Knie zieht unter den Körper (Hüfte 90°, Knie 100°), Fuß setzt auf dem Ballen 45 cm
-   weiter vorn auf; das linke Bein streckt Hüfte und Knie fast vollständig und drückt ab; der Schlitten gleitet 45 cm.
+1. **Rechts (0,0–0,4 s):** rechtes Knie zieht unter den Körper (Hüfte 90°, Knie 100°), Fuß setzt auf dem Ballen unter
+   dem Becken auf; das linke Bein streckt Hüfte und Knie fast vollständig (Knie 15°, Fuß 60 cm hinter dem rechten)
+   und drückt ab; der Schlitten gleitet 60 cm.
 2. **Links (0,4–0,8 s):** gespiegelt.
 
 ## Wege
 
 | Punkt | Anfang | Je Doppelschritt | Bahn |
 |---|---|---|---|
-| Hände/Schlitten | 100 cm | 90 cm vorwärts | gerade |
-| Becken | 67 cm | 90 cm vorwärts, ±2 cm | gerade |
+| Hände/Schlitten | 100 cm | 120 cm vorwärts | gerade |
+| Becken | 71 cm | 120 cm vorwärts, ±2 cm | gerade |
 
 ## Bleibt ruhig
 

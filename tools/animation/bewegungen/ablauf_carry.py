@@ -1651,3 +1651,87 @@ mv('ex-sled-pull', sled_pull(),
    props=sp_props(),
    soll={'P0': {'knieR': (40, 3), 'huefteR': (50, 3), 'rumpf': (30, 3), 'ellbogenR': (0, 4)},
          'P1': {'ellbogenR': (110, 5)}})
+
+
+# ---------- #2016 Schlitten schieben ----------
+# Körper 45° vor, Arme gestreckt an den hohen Stangen (100 cm, 55 cm auseinander). Mitgeführte Ansicht: der Landefuß
+# setzt 45 cm vor dem anderen auf dem Ballen auf (Knie 100°), das hintere Bein streckt fast ganz und drückt ab.
+PU_FX = 0.10
+PU_LEAN = 45
+PU_HAND_Z = 1.00
+PU_TWIST = {'L': -14, 'R': -28}     # Hand an der senkrechten Stange: Handachse senkrecht
+
+
+def pu_arms(p):
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        r = _arm_len(side) - 1e-4
+        dx, dz = sx * 0.275 - S[0], PU_HAND_Z - S[2]
+        p = arm_exact(p, side, [S[0] + dx, S[1] - math.sqrt(r * r - dx * dx - dz * dz), PU_HAND_Z],
+                      [sx * 1.0, 0.0, -0.4])
+        p = twist_arms(p, PU_TWIST[side], side)
+    return p
+
+
+def pu_pose(h, feet, swing=None):
+    p = figure((0.0, 0.0, h), PU_LEAN, PU_LEAN, {}, head=PU_LEAN - 10)
+    for side, (yv, heel) in feet.items():
+        p = legs(p, {side: (PU_FX if side == 'L' else -PU_FX, yv)}, heel)
+    if swing:
+        side, yv, up = swing
+        x = PU_FX if side == 'L' else -PU_FX
+        p = ankle_to(p, side, [x, -yv, ANKLE_Z + up], pole=(0.0, -1.0, 0.3))
+        p['foot' + side] = dir_to('foot' + side, foot_dir(0.0, out=0.0, down=20))
+    return pu_arms(p)
+
+
+def pu_foot(h, side, knee, heel, sign):
+    import messung
+    lo, hi = 0.0, 0.9
+    for _ in range(30):
+        y = (lo + hi) / 2
+        k = messung.winkel(pu_pose(h, {side: (sign * y, heel)}), ROOT0)[0]['knie' + side]
+        lo, hi = (lo, y) if k < knee else (y, hi)
+    return sign * y
+
+PU_H, PU_BACK = 0.70, -0.61           # Becken für Knie 100°/Hüfte 90° vorn; hinterer Fuß bei Knie 15° (pu_foot)
+PU_HEEL = (30, 45)
+
+
+def sled_push():
+    m = PU_BACK / 2
+    return {'A': pu_pose(PU_H, {'R': (0.0, PU_HEEL[0]), 'L': (PU_BACK, PU_HEEL[1])}),
+            'B': pu_pose(PU_H, {'R': (m, PU_HEEL[0])}, ('L', -0.12, 0.12)),
+            'C': pu_pose(PU_H, {'L': (0.0, PU_HEEL[0]), 'R': (PU_BACK, PU_HEEL[1])}),
+            'D': pu_pose(PU_H, {'L': (m, PU_HEEL[0])}, ('R', -0.12, 0.12))}
+
+
+def pu_props(poses):
+    hy = -_grip(poses['A'], 'R')[1]
+    n = hy - 0.08
+    c = -(n + 0.5)
+    out = []
+    for o in G.schlitten(n):           # Stangen zur Person: Schlitten um seine Mitte spiegeln
+        o = dict(o)
+        for k in ('loc', 'from', 'to'):
+            if isinstance(o.get(k), list):
+                o[k] = [o[k][0], 2 * c - o[k][1], o[k][2]]
+        out.append(o)
+    return out
+
+
+_PU = sled_push()
+mv('ex-sled', _PU,
+   ('Schlitten (40 kg) vor der Person, Hände an den hohen Stangen auf 100 cm, 55 cm auseinander, Arme gestreckt; '
+    'Körper 45° vorgeneigt, Rücken gerade, Kopf in Verlängerung.',
+    {'A': 'Rechter Fuß setzt unter dem Becken auf dem Ballen auf (Hüfte 90°, Knie 100°); das linke Bein hat Hüfte und '
+          'Knie fast ganz gestreckt (Knie 15°), Fuß 60 cm dahinter.',
+     'B': 'Linkes Knie zieht unter den Körper, das rechte Bein schiebt; Schlitten gleitet.',
+     'C': 'Linker Fuß setzt auf, rechtes Bein gestreckt.', 'D': 'Rechtes Knie zieht vor.'},
+    'Arme gestreckt, Rumpfneigung 45°, Rücken gerade; Ansicht geht mit.',
+    'Nur die Fußballen am Boden.'),
+   [['A', 'B', 5], ['B', 'C', 5], ['C', 'D', 5], ['D', 'A', 5]] * 7,
+   {'cam': [-3.4, -0.60, 0.90], 'target': [0.0, -0.60, 0.60], 'lens': 28},
+   props=pu_props(_PU),
+   soll={'A': {'knieR': (100, 3), 'huefteR': (90, 3), 'knieL': (15, 3), 'rumpf': (45, 3), 'ellbogenR': (0, 3),
+               'becken': (None, None, 71)}})

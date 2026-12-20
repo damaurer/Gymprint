@@ -3730,7 +3730,7 @@
   "motion": "m-skydiver-t"
  },
  "ex-sled": {
-  "motion": "m-sled-push"
+  "motion": "a-sled"
  },
  "ex-sled-drag-harness": {
   "motion": "a-sled-drag-harness"
