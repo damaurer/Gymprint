@@ -374,3 +374,112 @@ mv('ex-pallof', {k: v[0] for k, v in _PP.items()},
    soll={'S': {'knieR': (15, 2), 'griffR': (None, None, 124)},
          'P': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'griffR': (-1.0, None, 124), 'becken_quer': (0, 2)},
          'Weg': {'griffR': ('S', 'P', (0.0, 42.0, 0.0))}})
+
+
+# ---------- #2047 Liegestütz in den Seitstütz ----------
+# Hoher Stütz, Hände flach 40 cm auseinander (Handgelenke unter den Schultern in Längsrichtung). Unten Ellbogen 90°
+# (45° vom Rumpf weg), der gerade Körper dreht um die Sprunggelenke. Seitstütz: der Körper rollt als Brett um die
+# Achse linke Schulter – linkes Sprunggelenk 90° nach rechts (der linke Arm bleibt senkrecht auf der Hand), der rechte
+# Arm zeigt senkrecht nach oben.
+PS_HX = 0.20
+
+
+def ps_hands(p, hand_y=None, pole_back=None):
+    """Hände flach bei x ±PS_HX; hand_y = Lage der Handgelenke (intern), sonst genau unter den Schultern."""
+    from ablauf_carry import palm
+    from ablauf_lib import hand_to
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        y = S[1] if hand_y is None else hand_y
+        q = palm(p, side, sx * PS_HX, -y + 0.04)
+        off = joint(q, 'hand' + side)[1] - y
+        if pole_back is None:
+            p = palm(p, side, sx * PS_HX, -y + 0.04 + off)
+        else:
+            p = hand_to(p, side, [sx * PS_HX, y - off, 0.05], [sx * 1.0, pole_back, 1.0],
+                        hand=[0.0, -1.0, -0.02])
+    return p
+
+
+def ps_top(alpha=None):
+    from ablauf_anti_extension import pike
+    a = PS_ALPHA if alpha is None else alpha
+    return ps_hands(pike(a, 0, head=90 - a + 12))
+
+
+def ps_alpha():
+    """Neigung, bei der die Arme auf den Händen 40 cm auseinander gestreckt sind (Handgelenk 5 cm hoch)."""
+    import messung
+    lo, hi = 15.0, 30.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        z = messung.winkel(ps_top(m), ROOT0)[1]['handgelenkR'][2]
+        lo, hi = (lo, m) if z > 5.2 else (m, hi)
+    return hi
+
+
+PS_ALPHA = 22.39                         # ps_alpha()
+
+
+def ps_bottom(alpha):
+    from ablauf_anti_extension import pike
+    hy = joint(ps_top(), 'handR')[1]                      # Handgelenke bleiben, wo sie oben stehen
+    return ps_hands(pike(alpha, 0, head=90 - alpha + 12), hand_y=hy, pole_back=1.0)
+
+
+PS_BOTTOM = 15.35                        # Neigung bei Ellbogen 90°
+PS_EDGE = 0.05                           # Sprunggelenk des unteren Fußes auf der Außenkante
+
+
+def ps_side(gamma, arm_up=False, look=0.0):
+    """Hoher Stütz, als Brett um die Achse linke Schulter – linkes Sprunggelenk um gamma nach rechts gerollt; der linke
+    Arm bleibt senkrecht auf seiner Hand, der rechte geht mit (arm_up: senkrecht nach oben); look dreht den Kopf zur
+    rechten Hand."""
+    from ablauf_carry import palm
+    from ablauf_lib import turn_about
+    from lib import BONES
+    P = ps_top()
+    S = joint(P, 'upperarmL')
+    A = joint(P, 'footL')                                  # linkes Sprunggelenk (Kopf des Fußknochens)
+    axis = [A[i] - S[i] for i in range(3)]
+    q = turn_about(P, BONES, axis, gamma)                   # auch clavL/R (Schultern hängen daran)
+    S2 = joint(q, 'upperarmL')
+    q = dict(q, dx=q['dx'] + S[0] - S2[0], dy=q['dy'] + S[1] - S2[1], dz=q['dz'] + S[2] - S2[2])
+    if gamma >= 90:                                        # auf den Außenkanten: linkes Sprunggelenk 5 cm hoch
+        from ablauf_lib import dir_to
+        drop = math.degrees(math.asin((joint(q, 'footL')[2] - PS_EDGE) / math.dist(S, joint(q, 'footL'))))
+        q = turn_about(q, BONES, [1.0, 0.0, 0.0], -drop)
+        S2 = joint(q, 'upperarmL')
+        q = dict(q, dx=q['dx'] + S[0] - S2[0], dy=q['dy'] + S[1] - S2[1], dz=q['dz'] + S[2] - S2[2])
+        for side in 'LR':
+            q['foot' + side] = dir_to('foot' + side, [-1.0, 0.0, 0.0])         # Fuß auf der Außenkante, Zehen nach rechts
+    W = joint(P, 'handL')
+    q = palm(q, 'L', W[0], -W[1] + 0.04 + (joint(palm(dict(q), 'L', W[0], -W[1] + 0.04), 'handL')[1] - W[1]))
+    if arm_up:
+        R_ = joint(q, 'upperarmR')
+        q = arm_exact(q, 'R', [R_[0], R_[1], R_[2] + _arm_len('R') - 1e-4], [0.0, -1.0, 0.0])
+    if look:
+        from ablauf_lib import turn
+        q = turn(q, ['neck', 'head'], look, axis='y')
+    return q
+
+
+mv('ex-push-up-to-side-plank',
+   {'T': ps_top(), 'B': ps_bottom(PS_BOTTOM), 'Q1': ps_side(30), 'Q2': ps_side(60), 'SP': ps_side(90, True, 45)},
+   ('Hoher Stütz auf den Zehen, Hände flach 40 cm auseinander unter den Schultern, Körper gerade (Schultergelenke '
+    '59 cm).',
+    {'T': 'Hoher Stütz.',
+     'B': 'Ellbogen 90° (45° vom Rumpf weg), der gerade Körper sinkt um die Sprunggelenke: Schultergelenke 43 cm.',
+     'Q1': 'Nach dem Hochdrücken rollt der Körper als Brett um die Linie linke Schulter – linker Fuß nach rechts.',
+     'Q2': 'Zwei Drittel der Drehung, die rechte Hand ist abgehoben.',
+     'SP': 'Seitstütz auf der linken Hand (Arm senkrecht), Füße auf den Außenkanten übereinander, rechter Arm gestreckt '
+           'senkrecht nach oben (Hand 150 cm), Blick zur Hand; dann zurück in den Stütz.'},
+    'Körperlinie, linke Hand.',
+    'Hände und Füße am Boden; im Seitstütz nur die linke Hand und die Außenkanten der Füße.'),
+   [['T', 'B', 24], ['B', 'T', 19], ['T', 'SP', 24, ['Q1', 'Q2']], ['SP', 'T', 29, ['Q2', 'Q1']]],
+   {'cam': [-2.3, -2.8, 0.80], 'target': [0.0, -0.70, 0.45], 'lens': 32}, ground='floor',
+   props=[G.matte((0.05, -0.65), laengs='y')],
+   soll={'T': {'ellbogenR': (2, 3), 'schulterR': (None, None, 59)},
+         'B': {'ellbogenR': (90, 3), 'ellbogenL': (90, 3), 'schulterR': (None, None, 43), 'huefteR': (0, 5)},
+         'SP': {'ellbogenL': (0, 10), 'ellbogenR': (2, 3), 'schulterL': (None, None, 59), 'griffR': (None, None, 150),
+                'knoechelL': (None, None, 5.4), 'huefteR': (0, 5)}})

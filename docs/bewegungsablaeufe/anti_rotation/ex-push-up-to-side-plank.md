@@ -18,20 +18,21 @@ Hoher Stütz auf den Zehen, Hände 40 cm auseinander unter bzw. knapp außerhalb
 
 ## Ablauf (eine Wiederholung 4,0 s, nächste zur anderen Seite)
 
-1. **Absenken (0,0–1,0 s):** Ellbogen beugen auf 90° (45° vom Rumpf weg), Körper sinkt gerade, Brust 8 cm über dem
-   Boden (Schultern 15 cm).
+1. **Absenken (0,0–1,0 s):** Ellbogen beugen auf 90° (45° vom Rumpf weg), Körper sinkt gerade um die Sprunggelenke bis
+   Schultergelenke 43 cm (tiefer geht es mit Ellbogen 90° und Händen unter den Schultern nicht).
 2. **Hochdrücken (1,0–1,8 s):** zurück auf gestreckte Arme.
 3. **Drehen (1,8–2,8 s):** Gewicht auf die linke Hand; der ganze Körper dreht als Brett 90° nach rechts auf die
    Außenkanten der Füße (rechter Fuß auf den linken bzw. davor); der rechte Arm hebt sich gestreckt senkrecht zur Decke,
-   Hand 120 cm hoch; Becken bleibt in der Linie (40 cm hoch), Blick zur rechten Hand.
+   Hand 150 cm hoch (rechte Schulter 30 cm über der linken, Arm 61 cm); Becken bleibt in der Linie (linkes
+   Hüftgelenk 46 cm hoch), Blick zur rechten Hand.
 4. **Zurück (2,8–4,0 s):** Arm zurück, Körper dreht zurück in den Stütz.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 59 cm | 15 cm / 59 cm | senkrecht |
-| Rechte Hand | Boden | 120 cm, über der linken Schulter | Bogen nach oben |
+| Schultern | 59 cm | 43 cm / 59 cm | senkrecht |
+| Rechte Hand | Boden | 150 cm, senkrecht über der rechten Schulter | Bogen nach oben |
 | Körper | Bauch nach unten | 90° gedreht | Drehung um die Längsachse |
 
 ## Bleibt ruhig

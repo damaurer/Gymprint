@@ -3029,7 +3029,7 @@
   "motion": "m-pushup-side-plank"
  },
  "ex-push-up-to-side-plank": {
-  "motion": "m-pushup-side-plank"
+  "motion": "a-push-up-to-side-plank"
  },
  "ex-push-up-wide": {
   "motion": "m-pushup-wide"
