@@ -324,7 +324,7 @@
   "motion": "a-barbell-step-back-lunge"
  },
  "ex-barbell-step-ups": {
-  "motion": "m-step-up-bar"
+  "motion": "a-barbell-step-ups"
  },
  "ex-barbell-triceps-extension": {
   "motion": "m-tri-overhead"

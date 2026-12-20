@@ -341,3 +341,64 @@ mv('ex-barbell-step-back-lunge',
    soll={'BR': {'knieL': (90, 1), 'rumpf': (20, 1), 'becken': (None, -37.5, 56)},
          'BL': {'knieR': (90, 1), 'rumpf': (20, 1), 'becken': (None, -37.5, 56)},
          'A': {'knieL': (0, 3), 'knieR': (0, 3), 'rumpf': (0, 2)}})
+
+
+# ---------- Aufsteigen (Step-ups) ----------
+def feet_pose(hip, lean, feet):
+    """Hüftmitte hip = (y, z), Rumpf lean vor; feet = {Seite: ((x, y, z) Sprunggelenk, Fußrichtung)}."""
+    p = body((0.0, hip[0], hip[1]), lean, head=0)
+    for side, (ank, fd) in feet.items():
+        p = ankle_to(p, side, list(ank), pole=(0.0, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, fd)
+    return p
+
+
+def _deg_foot(deg):
+    a = math.radians(deg)
+    return [0.0, -math.cos(a), -math.sin(a)]
+
+
+def step_up_poses(box_h, ank_y, lead='R', x=LG_X, hip0=LG_STAND):
+    """Stand vor der Box, führendes Bein auf die Box, hinauf, Stand oben; Sprunggelenke oben bei y = ank_y.
+    Gibt Posen A (unten), R1/RA1/RA2 (führender Fuß hoch), M/UA2/UA1 (hinauf), T (oben) zurück."""
+    sl = -1 if lead == 'R' else 1                    # x-Vorzeichen der führenden Seite
+    tr = 'L' if lead == 'R' else 'R'
+    za = box_h + LG_ANK
+    floor = {lead: ((sl * x, 0.0, LG_ANK), FOOT_STAND), tr: ((-sl * x, 0.0, LG_ANK), FOOT_STAND)}
+    top_lead = ((sl * x, ank_y, za), FOOT_STAND)
+    top_tr = ((-sl * x, ank_y, za), FOOT_STAND)
+    P = {'A': feet_pose((0.0, hip0), 0, floor)}
+    P['RA1'] = feet_pose((-0.01, hip0 - 0.01), 3, dict(floor, **{lead: ((sl * x, -0.10, 0.40), _deg_foot(0))}))
+    P['RA2'] = feet_pose((-0.03, hip0 - 0.02), 6, dict(floor, **{lead: ((sl * x, ank_y + 0.17, za + 0.13), _deg_foot(0))}))
+    P['R1'] = feet_pose((-0.05, hip0 - 0.02), 8, dict(floor, **{lead: top_lead}))
+    P['M'] = feet_pose((ank_y + 0.22, za + 0.38), 15, {lead: top_lead, tr: ((-sl * x, 0.02, 0.19), _deg_foot(60))})
+    P['UA2'] = feet_pose((ank_y + 0.14, za + 0.50), 12, {lead: top_lead, tr: ((-sl * x, -0.12, 0.36), _deg_foot(10))})
+    P['UA1'] = feet_pose((ank_y + 0.04, za + 0.74), 6, {lead: top_lead, tr: ((-sl * x, ank_y + 0.20, za + 0.13), _deg_foot(0))})
+    P['T'] = feet_pose((ank_y, za + hip0 - LG_ANK), 0, {lead: top_lead, tr: top_tr})
+    return P
+
+
+def step_seq(t_up1, t_up2, t_down1, t_down2):
+    return [['A', 'R1', s(t_up1), ['RA1', 'RA2']], ['R1', 'T', s(t_up2), ['M', 'UA2', 'UA1']],
+            ['T', 'R1', s(t_down1), ['UA1', 'UA2', 'M']], ['R1', 'A', s(t_down2), ['RA2', 'RA1']]]
+
+
+# ---------- #2058 Step-ups mit Langhantel ----------
+# Holzbox 51 cm (Step-up-Höhe des Kastens), Fußspitzen 20 cm vor der Box (Vorderkante 37 cm vor den Sprunggelenken);
+# oben stehen die Sprunggelenke 46 cm weiter vorn (Ferse 2 cm hinter der Kante auf der Box).
+SU_BOX, SU_EDGE, SU_ANK = 0.51, -0.37, -0.46
+_SU = {k: with_back_bar(p) for k, p in step_up_poses(SU_BOX, SU_ANK).items()}
+mv('ex-barbell-step-ups', _SU,
+   ('Langhantel 40 kg auf dem oberen Trapez (149 cm), Obergriff 80 cm breit; Stand hüftbreit, Fußspitzen 20 cm vor '
+    'der 51 cm hohen Holzbox.',
+    {'R1': 'Rechter Fuß ganz auf der Box (Sprunggelenk 46 cm vor dem Start), rechtes Knie 103°, Rumpf 8° vor.',
+     'M': 'Hüfte über dem rechten Fuß, linker Fuß drückt vom Ballen ab.',
+     'T': 'Oben: beide Füße auf der Box, Knie und Hüfte gestreckt; Stange 200 cm, 46 cm vor dem Start.'},
+    'Stange waagerecht.',
+    'Füße flach auf Boden bzw. Box, Fersen nicht über der Kante.'),
+   step_seq(0.6, 1.2, 1.1, 1.1),
+   {'cam': [-5.0, -2.2, 1.30], 'target': [0.0, -0.25, 0.95], 'lens': 52},
+   props=G.kasten(0.0, SU_EDGE, SU_BOX) + G.langhantel('BB', scheibe=SCHEIBE_10),
+   soll={'A': {'knieR': (0, 3), 'griffR': (None, None, 149)},
+         'R1': {'knieR': (103, 3), 'rumpf': (8, 1)},
+         'T': {'knieR': (0, 3), 'knieL': (0, 3), 'griffR': (None, 40, 200)}})

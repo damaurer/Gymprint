@@ -512,3 +512,25 @@ def schlingentrainer(anker, seiten='LR', stange=1.2):
         out.append(rohr([ax_, ay, az - 0.05], end(0.0), 0.012, SCHWARZ))
         out.append(rohr(end(-0.065), end(0.065), 0.016, '#1C1F26'))
     return out
+
+
+# ---------- Kasten (Plyo-Box, kasten.md, #1897): Holzbox 3-in-1 76 × 61 × 51 cm ----------
+HOLZ = '#C8A577'
+HOLZ_KANTE = '#9C7B50'
+
+
+def kasten(cx, y0, hoehe=0.51, breit=0.76, tief=0.61):
+    """Holzbox (Sperrholz hell) mit der Vorderkante bei y0 (intern, nach vorn = −y), Mitte cx; je Kipplage 51, 61 oder
+    76 cm hoch. Kanten gefast (dunklere Leisten), Grifflöcher 15 × 4 cm in beiden Seitenwänden."""
+    x0, x1, y1 = cx - breit / 2, cx + breit / 2, y0 - tief
+    out = [quader(x0, x1, y1, y0, 0.0, hoehe, HOLZ)]
+    e = 0.006
+    for (a, b) in (([x0, y0, hoehe], [x1, y0, hoehe]), ([x0, y1, hoehe], [x1, y1, hoehe]),
+                   ([x0, y0, hoehe], [x0, y1, hoehe]), ([x1, y0, hoehe], [x1, y1, hoehe]),
+                   ([x0, y0, 0.0], [x0, y0, hoehe]), ([x1, y0, 0.0], [x1, y0, hoehe]),
+                   ([x0, y1, 0.0], [x0, y1, hoehe]), ([x1, y1, 0.0], [x1, y1, hoehe])):
+        out.append(rohr(a, b, e, HOLZ_KANTE))
+    ym = (y0 + y1) / 2
+    for x in (x0, x1):
+        out.append(quader(x - 0.003, x + 0.003, ym - 0.075, ym + 0.075, hoehe - 0.12, hoehe - 0.08, '#2A2118'))
+    return out
