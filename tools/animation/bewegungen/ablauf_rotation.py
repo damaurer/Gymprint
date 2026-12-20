@@ -445,3 +445,61 @@ mv('ex-cable-woodchoppers', {k: v[0] for k, v in _WC.items()},
    props=wc_props(_WC['A'][1]),
    soll={'A': {'knieR': (15, 3), 'ellbogenR': (0, 4), 'griffR': (-47, None, 119)},
          'E': {'ellbogenL': (0, 4), 'griffR': (37, None, 119)}})
+
+
+# ---------- #2108 Rumpfrotation (Core) ----------
+# Sitz auf dem Gesäß (Hüftgelenke VS_HIP hoch), Rumpf lean° zurück, Knie 90°, Sprunggelenke VS_ANK über dem Boden und
+# geschlossen; Drehung: alles oberhalb des Beckens um die Rumpfachse (rechts negativ).
+VS_HIP = 0.10
+VS_ANK = 0.13                          # Fußsohlen 10 cm über dem Boden
+
+
+def v_sit(lean=-40.0, turn=0.0, knee=90.0, ank=VS_ANK, head=None):
+    from ablauf_lib import turn_about
+    p = tg_trunk((0.0, 0.0, VS_HIP), lean, 0.0, 0.0, lean + 25 if head is None else head)
+    k = math.radians(knee)
+    # Oberschenkel th über der Waagerechten, Unterschenkel um knee weiter gedreht bis zur Höhe ank
+    th = _bisect(lambda t: VS_HIP + 0.449 * math.sin(t) - 0.402 * math.sin(k - t) - ank, -0.5, 1.5)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        K = [H[0] + sx * 0.03, H[1] - 0.449 * math.cos(th), H[2] + 0.449 * math.sin(th)]
+        A_ = [sx * 0.05, K[1] - 0.402 * math.cos(k - th), ank]
+        p = ankle_to(p, sd, A_, pole=(sx * 0.1, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.95, -0.05])
+    if turn:
+        c, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, UPPER, [sm[i] - c[i] for i in range(3)], turn)
+    return p
+
+
+def hands_belly(p, front=0.30, up=-0.38):
+    from ablauf_lib import hand_body
+    for sd in 'LR':
+        p = hand_body(p, sd, (front, up, 0.03), (-0.3, -0.5, 1.0), hand=(1.0, 0.0, -0.5))
+    return p
+
+
+def hands_floor(p, x, y, z=0.10):
+    """Beide Hände nebeneinander um (x, y), Finger schräg nach unten zur Seite des Tippens: die Fingerspitzen tippen
+    auf den Boden (Griffmitte z hoch)."""
+    out = -1.0 if x < 0 else 1.0
+    for sd, dy in (('R', 0.04 * out), ('L', -0.04 * out)):
+        p = hand_to(p, sd, [x, y + dy, z], [0.0, 0.5, 1.0], hand=[out, -0.2, -0.9])
+    return p
+
+
+_CR = {'M': hands_belly(v_sit()), 'R': hands_floor(v_sit(turn=-50.0), -0.18, 0.20),
+       'L': hands_floor(v_sit(turn=50.0), 0.18, 0.20)}
+mv('ex-core-rotation', _CR,
+   ('Sitz auf dem Gesäß auf der Matte, Rumpf 40° zurück, Knie 90°, Füße geschlossen 10 cm über dem Boden '
+    '(Unterschenkel 46° zum Boden); Hände gefaltet vor dem Bauch.',
+    {'R': 'Schultern drehen 50° nach rechts, beide Hände tippen 18 cm rechts neben und 20 cm hinter den Hüftgelenken '
+          'auf den Boden.', 'L': 'Gespiegelt nach links.'},
+    'Füße in der Luft, Rumpfneigung, Becken.',
+    'Gesäß am Boden, Füße in der Luft.'),
+   [['M', 'R', s(0.6)], ['R', 'M', s(0.6)], ['M', 'L', s(0.6)], ['L', 'M', s(0.6)]] * 2,
+   {'cam': [0.0, -2.4, 0.70], 'target': [0.0, -0.05, 0.30], 'lens': 34},
+   props=[__import__('geraete').matte((0.0, 0.0), laengs='y')],
+   soll={'M': {'knieR': (90, 3), 'becken': (None, None, 10), 'knoechelR': (None, None, 13)},
+         'R': {'griffL': (None, None, 10), 'griffR': (None, None, 10)},
+         'L': {'griffL': (None, None, 10), 'griffR': (None, None, 10)}})

@@ -13,13 +13,14 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 ## Ausgangsposition
 
-Sitz auf dem Gesäß; Rumpf 40° zurück; Knie 90°, Füße geschlossen 10 cm über dem Boden (Unterschenkel fast waagerecht);
+Sitz auf dem Gesäß; Rumpf 40° zurück; Knie 90°, Füße geschlossen 10 cm über dem Boden (bei Knie 90° und Hüftgelenken 10 cm hoch zeigen die Unterschenkel 46° schräg zum Boden);
 Hände gefaltet vor dem Bauch.
 
 ## Ablauf (eine Wiederholung beidseitig 2,4 s)
 
-1. **Rechts (0,0–0,6 s):** Schultern drehen 50° nach rechts, beide Hände tippen 25 cm rechts neben der Hüfte auf den
-   Boden.
+1. **Rechts (0,0–0,6 s):** Schultern drehen 50° nach rechts, beide Hände tippen mit den Fingerspitzen 18 cm rechts neben und 20 cm hinter den
+   Hüftgelenken auf den Boden (weiter reicht die linke Hand bei 50° Drehung und 40° Rücklage nicht; ihr Ellbogen beugt
+   sich dabei etwa 30°).
 2. **Mitte (0,6–1,2 s).**
 3. **Links (1,2–2,4 s).**
 
