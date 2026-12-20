@@ -1504,13 +1504,13 @@
   "motion": "m-flutter-kicks"
  },
  "ex-fly": {
-  "motion": "m-fly-db"
+  "motion": "a-fly"
  },
  "ex-fly-with-cable": {
-  "motion": "m-cable-fly-middle"
+  "motion": "a-fly-with-cable"
  },
  "ex-fly-with-dumbbells-decline-bench": {
-  "motion": "m-fly-decline"
+  "motion": "a-fly-with-dumbbells-decline-bench"
  },
  "ex-foam-roller-gluteus": {
   "motion": "m-roll-glute"

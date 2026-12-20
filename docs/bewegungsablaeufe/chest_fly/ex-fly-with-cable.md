@@ -22,7 +22,7 @@ Einhandgriffe. Last je Seite 10 kg.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Zusammenführen (0,0–1,3 s):** waagerechte Bögen um die Schultern 100° nach vorn, bis sich die Hände 50 cm vor dem
+1. **Zusammenführen (0,0–1,3 s):** waagerechte Bögen um die Schultern 103° nach vorn, bis sich die Hände 50 cm vor dem
    Brustbein auf Schulterhöhe treffen (Abstand 5 cm). Handflächen zeigen am Ende zueinander.
 2. **Halten (1,3–1,8 s).**
 3. **Öffnen (1,8–4,0 s):** langsam zurück; Stapel senken sich, setzen nicht auf.
@@ -32,7 +32,7 @@ Einhandgriffe. Last je Seite 10 kg.
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Hände | 150 cm auseinander, 10° hinter der Schulterebene | 5 cm auseinander, 50 cm vor der Brust | waagerechte Bögen |
-| Stapel | unten | 30 cm angehoben (2:1) | senkrecht |
+| Stapel | unten | 47 cm angehoben (2:1; jedes Seil wird 94 cm länger) | senkrecht |
 
 ## Bleibt ruhig
 

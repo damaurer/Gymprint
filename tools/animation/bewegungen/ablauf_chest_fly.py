@@ -635,3 +635,65 @@ mv('ex-flat-bench-cable-flyes', {'A': fb_a, 'B': fb_b},
    props=G.flachbank(0.0, 0.30) + cable_props(fb_a, 0.10, FB_ROLLE_Y, last=2),
    soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-90, 2), 'griffR': (None, None, 60)},
          'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-90, 2)}})
+
+
+# ---------- ex-fly-with-cable (#1983): Rollen 145 cm, 60 cm vor der Rollenlinie, waagerechte Bögen bis 5 cm ----------
+wc_base = stand(10, SPLIT_L30, 10, knee_leg='L')
+WC_PHI = {side: solve_phi(wc_base, side, 0, 20, sx * 0.025) for side, sx in (('L', 1), ('R', -1))}
+wc_a, wc_b = cable_fly(
+    'ex-fly-with-cable', wc_base, {'L': (-10, 0), 'R': (-10, 0)}, {s_: (WC_PHI[s_], 0) for s_ in 'LR'}, 20,
+    1.45, 0.60, 10,
+    ('Zwischen zwei Kabeltürmen (Rollen 145 cm, Einhandgriffe, je 10 kg): Schrittstellung in der Mitte, 60 cm vor der '
+     'Rollenlinie, linker Fuß 30 cm vor dem rechten, Knie 10°; Rumpf 10° vorgeneigt; Arme 90° abgespreizt, waagerecht, '
+     '10° hinter der Schulterebene, Ellbogen 20°, Handflächen nach vorn.',
+     'Arme seitlich, 10° hinter der Schulterebene, Seile gespannt.',
+     f'Waagerechte Bögen {WC_PHI["R"] + 10:.0f}° nach vorn, Hände 5 cm auseinander auf Schulterhöhe vor der Brust; '
+     '0,5 s gehalten.'),
+    (1.3, 0.5, 2.2), {'cam': [-1.5, 2.2, 2.30], 'target': [0.0, -0.10, 1.10], 'lens': 30})
+
+
+# ---------- ex-fly-with-dumbbells-decline-bench (#1984): wie #1981, fließend ohne Halt ----------
+mv('ex-fly-with-dumbbells-decline-bench', {'A': dd_a, 'B': dd_b},
+   ('Auf der Hantelbank −15° (Kopf tiefer): Rücken flach auf dem Polster, Beine hinter den Rollen eingehakt; '
+    'Kurzhanteln 2 × 12,5 kg im Neutralgriff.',
+    {'A': 'Arme senkrecht über der unteren Brust, Ellbogen 15°, Hanteln 10 cm auseinander.',
+     'B': 'Hanteln auf Bögen (Radius 60 cm) seitlich bis Schulterhöhe, 154 cm auseinander.'},
+    'Rumpf auf dem Polster, Beine, Ellbogen 15°.', 'Rücken auf der Bank, Beine eingehakt.'),
+   seq=[['A', 'B', s(2.0)], ['B', 'A', s(2.0)]],
+   cam={'cam': [-1.6, 2.4, 1.50], 'target': [0.0, 0.10, 0.55], 'lens': 32}, ground='none',
+   props=G.hantelbank(-15, 0.0, (DD_PIVOT[0], DD_PIVOT[1]), rollen=DD_ROLLE) + [{'t': 'dumbbells', 'axis': 'y'}],
+   soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-105, 2), 'knieR': (90, 3)},
+         'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-105, 2)}})
+
+
+# ---------- ex-fly (#1985): Flachbank, Kurzhanteln 2 × 12,5 kg, Oberarme bis 5° unter die Waagerechte ----------
+def fly_base(knee=85.0):
+    lo, hi = 0.20, 0.75
+    import messung
+    for _ in range(40):
+        m = (lo + hi) / 2
+        k = messung.winkel(lying(0, (0.0, FB_TOP), feet_y=m, feet_x=0.25), ROOT0)[0]['knieR']
+        if k > knee:
+            lo = m
+        else:
+            hi = m
+    return lying(0, (0.0, FB_TOP), feet_y=(lo + hi) / 2, feet_x=0.25)
+
+
+fl_base = fly_base(85)
+fl_a, fl_b = lying_arms(fl_base, 0, 20), lying_arms(fl_base, 95, 20)
+FL = [griff_punkt(p, 'R') for p in (fl_a, fl_b)]
+FL_SH = joint(fl_base, 'upperarmR')
+mv('ex-fly', {'A': fl_a, 'B': fl_b},
+   ('Rückenlage auf der Flachbank: Hinterkopf, Schulterblätter und Gesäß auf dem Polster, Füße flach beidseits der '
+    'Bank, 50 cm auseinander, Knie 85°; Schulterblätter zusammen, Brustbein angehoben; Kurzhanteln 2 × 12,5 kg im '
+    'Neutralgriff, Ellbogenspitzen nach außen.',
+    {'A': f'Arme senkrecht über den Schultergelenken, Ellbogen 20°, Hanteln 10 cm auseinander, {FL[0][2]:.0f} cm hoch.',
+     'B': f'Oberarme 5° unter der Waagerechten, Griffmitten {FL_SH[2] * 100 - FL[1][2]:.0f} cm unter Schulterhöhe, '
+          f'{-2 * FL[1][0]:.0f} cm auseinander; kurz gedehnt.'},
+    'Schultern und Rumpf auf der Bank, Beine, Ellbogen 20°.', 'Kopf, Schulterblätter, Gesäß auf der Bank, Füße am Boden.'),
+   seq=[['A', 'B', s(2.0)], ['B', 'B', s(0.3)], ['B', 'A', s(1.2)], ['A', 'A', s(1.0)]],
+   cam={'cam': [-0.9, 2.2, 1.80], 'target': [0.0, -0.30, 0.65], 'lens': 30}, ground='none',
+   props=G.flachbank(0.0, 0.30) + [{'t': 'dumbbells', 'axis': 'y'}],
+   soll={'A': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (-90, 2), 'knieR': (85, 3)},
+         'B': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (-90, 2)}})
