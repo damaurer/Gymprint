@@ -3179,7 +3179,7 @@
   "motion": "a-reverse-nordic-curl"
  },
  "ex-reverse-plank": {
-  "motion": "m-reverse-plank"
+  "motion": "a-reverse-plank"
  },
  "ex-reverse-plate-curls": {
   "gear": "plate",

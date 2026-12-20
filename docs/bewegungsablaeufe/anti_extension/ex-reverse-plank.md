@@ -15,24 +15,25 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 - **Kontakt:** Gesäß und Beinrückseiten am Boden, Fersen am Boden.
 - **Beine:** gestreckt, geschlossen; Fußspitzen nach oben.
-- **Arme:** gestreckt, Hände flach 15 cm hinter dem Gesäß, schulterbreit, Finger zeigen zu den Füßen.
-- **Rumpf:** 25° zurückgelehnt.
+- **Arme:** gestreckt, Hände flach 35 cm hinter dem Gesäß (Handgelenke 44 cm hinter den Hüftgelenken, genau unter den
+  Schultern des Bretts), schulterbreit, Finger zeigen zu den Füßen.
+- **Rumpf:** 30° zurückgelehnt (so weit, dass die Arme gestreckt die Hände erreichen), Hüfte 60° gebeugt.
 
 ## Ablauf (Haltedauer im Clip 6 s)
 
-1. **Anheben (0,0–1,2 s):** Hüfte streckt sich von 70° auf 0°; das Becken hebt sich vom Boden, die Hüftgelenke steigen auf 39 cm; Fersen sind
+1. **Anheben (0,0–1,2 s):** Hüfte streckt sich von 60° auf 0°; das Becken hebt sich vom Boden, die Hüftgelenke steigen auf 36 cm; Fersen sind
    Drehpunkte, die Fußspitzen strecken sich (Sohlen zum Boden geneigt, 40° Plantarflexion); Arme bleiben gestreckt,
-   Schultern stehen senkrecht über den Händen (Schultergelenke 60 cm hoch). Kopf in Verlängerung, Blick schräg nach
+   Schultern stehen senkrecht über den Händen (Schultergelenke 59 cm hoch). Kopf in Verlängerung, Blick schräg nach
    oben.
-2. **Halten (1,2–5,0 s):** Ferse – Hüfte – Schulter gerade (22° steigend: Sprunggelenke 7 cm, Hüftgelenke 39 cm, Schultergelenke 60 cm).
+2. **Halten (1,2–5,0 s):** Ferse – Hüfte – Schulter gerade (21° steigend: Sprunggelenke 7 cm, Hüftgelenke 36 cm, Schultergelenke 59 cm).
 3. **Absetzen (5,0–6,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenke | 10 cm (Gesäß am Boden) | 39 cm hoch | Bogen nach oben |
-| Schultern | 55 cm | 60 cm, über den Händen | wenig |
+| Hüftgelenke | 10 cm (Gesäß am Boden) | 36 cm hoch | Bogen nach oben |
+| Schultern | 56 cm | 59 cm, über den Händen | 18 cm zurück |
 
 ## Bleibt ruhig
 

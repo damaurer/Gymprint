@@ -1152,3 +1152,84 @@ mv('ex-plank', {'B': prone_on_forearms(), 'P': ll_base()},
    soll={'P': {'ellbogenR': (90, 3), 'schulterR': (None, None, 35), 'becken': (None, None, 29),
                'knoechelR': (None, None, 10), 'knieR': (0, 2), 'fussabstand': (18, 2)},
          'B': {'becken': (None, None, 11)}})
+
+
+# ---------- #2036 Reverse Plank ----------
+# Fersen als Drehpunkt (Sprunggelenke 7 cm, geschlossen); Beine gestreckt. Halten: Sprunggelenk – Hüfte – Schulter
+# gerade mit 22° steigend, Arme gestreckt, Handgelenke senkrecht unter den Schultern, Finger zu den Füßen. Start:
+# Langsitz (Hüftgelenke 10 cm) mit denselben Händen, Rumpf so weit zurückgelehnt, dass die Arme gestreckt bleiben.
+RP_ANK = 0.075
+RP_AX = 0.045
+
+
+def rp_body(hip_z, lean, foot_up):
+    """Hüfte hip_z hoch auf dem Kreis um die Sprunggelenke (bei y 0), Rumpf lean Grad zurück."""
+    dz = hip_z - RP_ANK
+    hy = math.sqrt(LEG * LEG - dz * dz)
+    p = body((0.0, hy, hip_z), -lean, head=-lean + 15)
+    for side, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + side)
+        v = [sx * RP_AX - h[0], -h[1], RP_ANK - h[2]]
+        p['thigh' + side] = dir_to('thigh' + side, v)
+        p['shin' + side] = dir_to('shin' + side, v)
+        e = math.radians(foot_up)
+        p['foot' + side] = dir_to('foot' + side, [0.0, -math.cos(e), math.sin(e)])
+    return p
+
+
+def rp_hold_lean(solve=False):
+    """Rumpf in der Verlängerung der Beine (Hüfte gemessen 0°), Hüftgelenke so hoch, dass die Arme gestreckt senkrecht
+    auf die Hände reichen."""
+    if not solve:
+        return RP_HOLD
+    from lib import _blen
+    L = _blen('upperarmR') + _blen('forearmR') - 2e-4
+
+    def lean_for(z):                                       # Rumpf in Verlängerung der Beine
+        return 90 - math.degrees(math.asin((z - RP_ANK) / LEG))
+    lo, hi = 0.25, 0.50
+    for _ in range(30):
+        z = (lo + hi) / 2
+        S = joint(rp_body(z, lean_for(z), 28), 'upperarmR')
+        lo, hi = (z, hi) if S[2] - 0.051 < L else (lo, z)
+    return z, lean_for(z)
+
+
+RP_HOLD = (0.3679, 69.82)                # rp_hold_lean(True)
+
+
+def reverse_plank():
+    from lib import _blen, fk
+    L = _blen('upperarmR') + _blen('forearmR') - 2e-4
+    z, lean = rp_hold_lean()
+    H = hands_flat(rp_body(z, lean, 28))
+    f = fk(H, ROOT0)
+    W = f['handR'][0]
+    grips = {s: -(f['hand' + s][0][1] + 0.45 * (f['hand' + s][1][1] - f['hand' + s][0][1])) for s in 'LR'}
+    lo, hi = 10.0, 60.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        S = joint(rp_body(0.10, m, 60), 'upperarmR')
+        lo, hi = (m, hi) if math.dist(S, W) > L else (lo, m)
+    from ablauf_carry import palm
+    Sp = rp_body(0.10, (lo + hi) / 2, 60)
+    for side, sx in (('L', 1), ('R', -1)):
+        Sp = palm(Sp, side, sx * 0.165, grips[side] + 0.04)
+    return Sp, H, (lo + hi) / 2
+
+
+_RP_S, _RP_H, _ = reverse_plank()
+mv('ex-reverse-plank', {'S': _RP_S, 'H': _RP_H},
+   ('Langsitz auf der Matte, Beine gestreckt und geschlossen, Fersen am Boden; Hände flach hinter dem Gesäß, '
+    'schulterbreit, Finger zu den Füßen, Arme gestreckt, Rumpf 30° zurückgelehnt.',
+    {'S': 'Sitz: Gesäß am Boden, Hüfte 60° gebeugt.',
+     'H': 'Brett rücklings: Sprunggelenk 7 – Hüfte 36 – Schulter 59 cm auf einer Geraden (21° steigend), '
+          'Schultern senkrecht über den Händen, Fußspitzen 40° gestreckt, Blick schräg nach oben; halten, absetzen.'},
+    'Fersen, Hände, gestreckte Arme.',
+    'Fersen und Hände am Boden.'),
+   [['S', 'H', 29], ['H', 'H', 91], ['H', 'S', 24]],
+   {'cam': [-2.8, 0.65, 0.40], 'target': [0.0, 0.65, 0.32], 'lens': 34},
+   ground='floor', props=[G.matte((0.0, 0.70), laengs='y')],
+   soll={'S': {'huefteR': (60, 3), 'rumpf': (-30, 2), 'ellbogenR': (0, 4), 'hueftR': (None, None, 9.5)},
+         'H': {'huefteR': (6, 3), 'knieR': (0, 2), 'ellbogenR': (0, 6), 'ellbogenL': (0, 6),
+               'hueftR': (None, None, 36), 'schulterR': (None, None, 59)}})
