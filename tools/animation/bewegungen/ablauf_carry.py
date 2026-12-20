@@ -1568,3 +1568,86 @@ mv('ex-sled-overhead-backward-walk', sled_overhead(),
    {'cam': [-4.4, -1.10, 1.30], 'target': [0.0, -1.10, 1.00], 'lens': 28},
    props=so_props(),
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': (None, None, 202), 'rumpf': (-3, 3)}})
+
+
+# ---------- #2015 Schlitten ziehen (Hand über Hand) ----------
+# Beine und Rumpf stehen still; je Zug (0,4 s) zieht eine Hand 70 cm Seil, der Schlitten kommt 70 cm näher (Pose-Punkt
+# SL = Öse des Schlittens; die Teile des Schlittens gehen über moving() mit).
+SP_FX = 0.275
+SP_HIP = (0.02, 0.855)                # Knie 40°, Hüfte 50°, Rumpf 30°
+SP_PULL = 0.70
+SP_SLED0 = 5.0                        # Öse 5 m vor den Knöcheln
+
+
+def moving(props, base, pt):
+    """Requisiten starr mit dem Pose-Punkt pt mitführen (base = Lage des Punkts, für den sie gebaut sind)."""
+    out = []
+    for o in props:
+        o = dict(o)
+        if o['t'] == 'line':
+            for k in ('from', 'to'):
+                if isinstance(o[k], list):
+                    o[k] = {'at': 'p:' + pt, 'off': [o[k][i] - base[i] for i in range(3)]}
+        elif o['t'] == 'box':
+            o['loc'] = [o['loc'][i] - base[i] for i in range(3)]
+            o['pt'] = pt
+        out.append(o)
+    return out
+
+
+def sp_arms(p, front):
+    """front: Seite, deren Hand gestreckt vorn auf Brusthöhe greift; die andere Hand an der Hüfte (Ellbogen 110°)
+    bzw. am Bauchnabel."""
+    hip = [0.0, -SP_HIP[0], SP_HIP[1]]
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        if side == front:
+            r = _arm_len(side) - 1e-4
+            dz = -0.15
+            p = arm_exact(p, side, [sx * 0.06, S[1] - math.sqrt(r * r - dz * dz - (S[0] - sx * 0.06) ** 2), S[2] + dz],
+                          [sx * 1.0, 0.0, -0.5])
+        else:
+            p = arm_exact(p, side, [sx * 0.10, hip[1] - 0.08, hip[2] + 0.12], [sx * 0.5, 1.0, 0.0])
+    return p
+
+
+def sled_pull():
+    f0 = {'L': (SP_FX, 0.0), 'R': (-SP_FX, 0.0)}
+    base = figure((0.0, SP_HIP[0], SP_HIP[1]), 30, 30, f0, head=10)
+    out = {}
+    for i in range(7):
+        p = sp_arms(base, 'R' if i % 2 == 0 else 'L')
+        y = SP_SLED0 - SP_PULL * i
+        fr, bk = ('R', 'L') if i % 2 == 0 else ('L', 'R')
+        a, b = _grip(p, fr), _grip(p, bk)
+        out['P%d' % i] = dict(p, SLx=0.0, SLy=-(y - 0.05), SLz=0.10, RAx=a[0], RAy=a[1], RAz=a[2], RBx=b[0], RBy=b[1],
+                              RBz=b[2])
+    return out
+
+
+def sp_props():
+    eye = G.schlitten_oese(SP_SLED0)
+    out = moving(G.schlitten(SP_SLED0), eye, 'SL')
+    pile = [0.0, -0.32, 0.02]
+    out += [{'t': 'line', 'from': 'p:SL', 'to': 'p:RA', 'r': 0.015, 'color': '#C8B27A'},
+            {'t': 'line', 'from': 'p:RA', 'to': 'p:RB', 'r': 0.015, 'color': '#C8B27A'},
+            {'t': 'line', 'from': 'p:RB', 'to': pile, 'r': 0.015, 'color': '#C8B27A'},
+            {'t': 'line', 'from': [-0.10, -0.25, 0.02], 'to': [0.12, -0.40, 0.02], 'r': 0.04, 'color': '#C8B27A'}]
+    return out
+
+
+mv('ex-sled-pull', sled_pull(),
+   ('Gesicht zum Schlitten (40 kg) 5 m entfernt, Zugseil Ø 3 cm; Füße breit (Fußmitten 55 cm), Knie 40°, Hüfte 50°, '
+    'Rumpf 30° vor, Rücken gerade.',
+    {'P0': 'Rechte Hand gestreckt vorn auf Brusthöhe (55 cm vor der Brust), linke Hand an der Hüfte.',
+     'P1': 'Rechte Hand hat 70 cm Seil zur Hüfte gezogen (Ellbogen 110°), linke Hand greift vorn neu; Schlitten 70 cm '
+           'näher.',
+     'P2': 'Linke Hand zieht, rechte greift vorn.', 'P3': 'Rechts zieht.', 'P4': 'Links zieht.', 'P5': 'Rechts zieht.',
+     'P6': 'Der Schlitten ist 80 cm vor den Füßen.'},
+    'Beine und Rumpfneigung bleiben; das eingezogene Seil fällt vor die Füße.',
+    'Füße flach am Boden.'),
+   [['P0', 'P0', 6]] + [['P%d' % i, 'P%d' % (i + 1), 10] for i in range(6)] + [['P6', 'P6', 18]],
+   {'cam': [-4.6, -2.3, 1.00], 'target': [0.0, -2.3, 0.60], 'lens': 24},
+   props=sp_props(),
+   soll={'P0': {'knieR': (40, 3), 'huefteR': (50, 3), 'rumpf': (30, 3), 'ellbogenR': (0, 4)},
+         'P1': {'ellbogenR': (110, 5)}})

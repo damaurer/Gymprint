@@ -3742,7 +3742,7 @@
   "motion": "m-sled-overhead-triceps"
  },
  "ex-sled-pull": {
-  "motion": "m-sled-rope-pull"
+  "motion": "a-sled-pull"
  },
  "ex-sled-reverse-flye": {
   "motion": "m-sled-reverse-fly"
