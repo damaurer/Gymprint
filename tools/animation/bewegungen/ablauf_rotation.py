@@ -667,3 +667,58 @@ mv('ex-dynamic-side-hold', _SH,
    soll={'A': {'knieR': (2, 3), 'schultern_quer': (0, 2)},
          'L': {'huefteR': (70, 3), 'knieL': (2, 3), 'becken_quer': (0, 1), 'schultern_quer': (0, 2)},
          'R': {'huefteL': (70, 3), 'knieR': (2, 3), 'becken_quer': (0, 1), 'schultern_quer': (0, 2)}})
+
+
+# ---------- #2113 Holzhacker von oben ----------
+# Stand wie side_hold (ohne Kettlebell); freies Bein mit waagerechtem Oberschenkel, Knie 90°. Beide Arme gestreckt in
+# der Körperebene um phi° aus dem Hängen nach vorn oben gehoben, Hände ±14 cm an einem Medizinball Ø 30 cm (BALL).
+def chop(stance, phi, knee_hip=90.0):
+    from ablauf_carry import _arm_len, arm_exact
+    from ablauf_lib import body
+    shift = {None: 0.0, 'L': 0.05, 'R': -0.05}[stance]
+    p = body((shift, 0.0, 0.938), 0, head=0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        if sd == stance or stance is None:
+            p = ankle_to(p, sd, [sx * 0.09, 0.0, LG_ANK], pole=(0.0, -1.0, 0.0))
+            p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+        else:
+            a = math.radians(knee_hip)
+            p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.sin(a), -math.cos(a)])
+            p['shin' + sd] = dir_to('shin' + sd, [0.0, 0.0, -1.0])
+            p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.95, -0.3])
+    f = math.radians(phi)
+    g = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        r = _arm_len(sd) - 1e-4
+        h = math.sqrt(r * r - (sx * 0.14 + shift - S[0]) ** 2)
+        g[sd] = [sx * 0.14 + shift, S[1] - h * math.sin(f), S[2] - h * math.cos(f)]
+        p = arm_exact(p, sd, g[sd], [sx * 1.0, 0.3, 0.0])
+    b = [(g['L'][i] + g['R'][i]) / 2 for i in range(3)]
+    return dict(p, BALLx=b[0], BALLy=b[1], BALLz=b[2])
+
+
+def chop_phi(z):
+    """Winkel, bei dem die Ballmitte im Stand z hoch liegt."""
+    return _bisect(lambda f: chop(None, f)['BALLz'] - z, 0.0, 90.0)
+
+
+_FC = {'A': chop(None, 25.0), 'R': chop('L', 170.0), 'L': chop('R', 170.0), 'MR': chop('L', 95.0, 45.0),
+       'ML': chop('R', 95.0, 45.0)}
+mv('ex-front-wood-chop', _FC,
+   ('Stand hüftbreit; Medizinball 3 kg (Ø 30 cm) zwischen den Händen, Arme gestreckt 25° vor dem Körper, Ball vor den '
+    'Hüften (Mitte 90 cm hoch, 25 cm vor dem Körper).',
+    {'R': 'Arme gestreckt über den Kopf (Schulter 170°, Ball 205 cm); rechtes Knie hoch, Oberschenkel waagerecht, Knie '
+          '90°; Stand auf links.',
+     'L': 'Gespiegelt: linkes Knie hoch.',
+     'MR': 'Auf halbem Weg: Arme waagerecht nach vorn, Ball vor der Brust; Hüfte 45° gebeugt.',
+     'ML': 'Auf halbem Weg, linkes Bein.'},
+    'Standbein, Rumpf aufrecht, Arme gestreckt.',
+    'Fuß des Standbeins flach am Boden.'),
+   [['A', 'MR', s(0.4)], ['MR', 'R', s(0.4)], ['R', 'MR', s(0.4)], ['MR', 'A', s(0.4)],
+    ['A', 'ML', s(0.4)], ['ML', 'L', s(0.4)], ['L', 'ML', s(0.4)], ['ML', 'A', s(0.4)]] * 2,
+   {'cam': [-1.65, -2.86, 1.10], 'target': [0.0, 0.0, 1.10], 'lens': 32},
+   props=[{'t': 'ball', 'r': 0.15, 'pt': 'BALL', 'color': '#3A2F2B'}],
+   soll={'A': {'knieR': (2, 3), 'ellbogenR': (0, 3)},
+         'R': {'huefteR': (90, 3), 'knieR': (90, 3), 'knieL': (2, 3), 'ellbogenR': (0, 3)},
+         'L': {'huefteL': (90, 3), 'knieL': (90, 3)}})

@@ -1612,7 +1612,7 @@
   "motion": "m-front-raise"
  },
  "ex-front-wood-chop": {
-  "motion": "m-reach-knee-raise"
+  "motion": "a-front-wood-chop"
  },
  "ex-frontlever": {
   "motion": "m-front-lever"
