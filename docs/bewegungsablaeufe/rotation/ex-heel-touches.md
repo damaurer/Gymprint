@@ -13,13 +13,14 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 ## Ausgangsposition
 
-Rückenlage; Knie 90°, Fersen 35 cm vor dem Gesäß, 25 cm auseinander; Kopf und Schultern abgehoben (Schulterblätter 6 cm
+Rückenlage; Knie 90°, Fersen 45 cm vor dem Gesäß (Sprunggelenke 60 cm vor den Hüftgelenken; mit Knie 90° und flachen Füßen nicht näher), 25 cm auseinander; Kopf und Schultern abgehoben (Schulterblätter 6 cm
 über dem Boden), Kinn eine Faust vor der Brust; Arme gestreckt neben dem Körper 5 cm über dem Boden, Handflächen innen.
 
 ## Ablauf (eine Wiederholung beidseitig 1,6 s)
 
-1. **Rechts (0,0–0,4 s):** Rumpf beugt sich seitlich nach rechts (Brustkorb 15° zur Seite), rechte Hand gleitet 15 cm nach
-   unten und tippt an die rechte Ferse außen.
+1. **Rechts (0,0–0,4 s):** Rumpf beugt sich seitlich nach rechts (Brustkorb 15° zur Seite), rechte Hand gleitet 15 cm seitlich
+   nach unten zur rechten Ferse (bei Knie 90° bleibt sie rund 45 cm vor der Ferse; nur mit enger gestellten Füßen
+   erreicht sie sie).
 2. **Mitte (0,4–0,8 s).**
 3. **Links (0,8–1,6 s).**
 
@@ -27,7 +28,7 @@ Rückenlage; Knie 90°, Fersen 35 cm vor dem Gesäß, 25 cm auseinander; Kopf un
 
 | Punkt | Mitte | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | neben der Hüfte | rechte Ferse | Bogen 15 cm nach unten seitlich |
+| Rechte Hand | neben der Hüfte | Richtung rechte Ferse | Bogen 15 cm nach unten seitlich |
 
 ## Bleibt ruhig
 

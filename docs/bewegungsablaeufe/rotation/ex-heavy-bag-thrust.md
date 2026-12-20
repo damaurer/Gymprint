@@ -13,7 +13,7 @@ Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md), Boxsack Ø 35 cm,
 
 ## Ausgangsposition
 
-Rechte Seite zum Sack; Füße versetzt 70 cm auseinander (links vorn), Knie 20°; Rumpf 45° zum Sack gedreht; rechte Hand
+Rechte Seite zum Sack; Füße versetzt 67 cm auseinander (links vorn), Knie 20°; Rumpf 45° zum Sack gedreht; rechte Hand
 flach am Sack auf Brusthöhe (130 cm), Ellbogen 100°.
 
 ## Ablauf (eine Wiederholung 2,0 s)

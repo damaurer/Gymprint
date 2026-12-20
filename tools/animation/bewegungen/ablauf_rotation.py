@@ -883,3 +883,49 @@ mv('ex-heavy-bag-thrust', _HB,
    props=__import__('geraete').boxsack(_HB_ANCHOR),
    soll={'A': {'knieR': (20, 3), 'ellbogenR': (100, 6), 'griffR': (None, None, 130)},
          'B': {'ellbogenR': (2, 4), 'griffR': (None, None, 130)}})
+
+
+# ---------- #2116 Fersenberühren ----------
+# Rückenlage (Kopf nach +y), Becken am Boden (Hüftgelenke 10 cm), Knie 90°, Füße flach; Brust und Kopf abgehoben
+# (Lende liegt, Brustkorb HT_CHEST° gegen die Waagerechte), Seitbeuge über side_bend; Arme gestreckt 5 cm über dem
+# Boden neben dem Körper bzw. die Hand der Beugeseite an der Ferse außen.
+HT_HIP = 0.10
+HT_CHEST = 5.0
+
+
+def heel_touch(side=0.0, reach=None):
+    from ablauf_carry import _arm_len
+    from lib import torso
+    p = dict(torso(-90.0, spine=-85.0, chest=-90.0 + HT_CHEST, head=-90.0 + HT_CHEST + 30.0), dx=0.0, dy=0.0, dz=0.0)
+    h = _hip_mid(p)
+    p.update(dx=-h[0], dy=-h[1], dz=HT_HIP - h[2])
+    if side:
+        p = side_bend(p, side)
+    th = _bisect(lambda t: HT_HIP + 0.449 * math.sin(t) - 0.402 * math.cos(t) - LG_ANK, 0.0, 1.5)
+    fwd = 0.449 * math.cos(th) + 0.402 * math.sin(th)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.125, -fwd, LG_ANK], pole=(0.0, -1.0, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        r = _arm_len(sd) - 1e-3
+        out = 0.12 if reach == sd else 0.06             # Hand der Beugeseite weiter außen, zur Ferse hin
+        hy = math.sqrt(max(r * r - (S[2] - 0.08) ** 2 - out ** 2, 0.0))
+        t = [S[0] + sx * out, S[1] - hy, 0.08]
+        p = hand_to(p, sd, t, [sx * 1.0, 0.0, 0.3], hand=[0.0, -1.0, 0.0])
+    return p
+
+
+_HT = {'M': heel_touch(), 'R': heel_touch(15.0, 'R'), 'L': heel_touch(-15.0, 'L')}
+mv('ex-heel-touches', _HT,
+   ('Rückenlage auf der Matte, Knie 90°, Füße flach (Sprunggelenke 25 cm auseinander); Kopf und Schultern abgehoben, '
+    'Lende am Boden; Arme gestreckt neben dem Körper 5 cm über dem Boden.',
+    {'R': 'Rumpf beugt seitlich nach rechts (Brustkorb 15°), die rechte Hand gleitet 15 cm seitlich nach unten zur '
+          'rechten Ferse.', 'L': 'Gespiegelt nach links.'},
+    'Schultern abgehoben, Becken, Füße.',
+    'Becken, Lende und Füße am Boden.'),
+   [['M', 'R', s(0.4)], ['R', 'M', s(0.4)], ['M', 'L', s(0.4)], ['L', 'M', s(0.4)]] * 3,
+   {'cam': [0.0, -1.9, 1.20], 'target': [0.0, 0.05, 0.12], 'lens': 30},
+   props=[__import__('geraete').matte((0.0, 0.05), laengs='y')],
+   soll={'M': {'knieR': (90, 3), 'ellbogenR': (2, 4), 'becken': (None, None, 10)},
+         'R': {'knieR': (90, 3), 'ellbogenR': (2, 4)}})
