@@ -545,7 +545,7 @@
   "motion": "m-run"
  },
  "ex-bulgarian-squat-with-dumbbells": {
-  "motion": "m-bulgarian-db"
+  "motion": "a-bulgarian-squat-with-dumbbells"
  },
  "ex-bulgariansplit": {
   "motion": "m-bulgarian-db"

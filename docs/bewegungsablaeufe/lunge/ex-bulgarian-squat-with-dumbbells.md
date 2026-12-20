@@ -13,11 +13,11 @@ Geräte: [Flachbank](../geraete/flachbank.md), [Kurzhanteln](../geraete/kurzhant
 
 ## Ausgangsposition
 
-Linker Spann auf der Bank, rechter Fuß 75 cm vor der Bank; Hanteln seitlich (Neutralgriff); Rumpf aufrecht, Becken 85 cm.
+Linker Spann auf der Bank, rechter Fuß 75 cm vor der Bank; Hanteln seitlich (Neutralgriff); Rumpf aufrecht, Becken 82 cm (rechtes Knie 5°; höher reicht das vordere Bein bei senkrechtem Weg nicht).
 
 ## Ablauf (eine Wiederholung 3,0 s, rechts arbeitet)
 
-1. **Absenken (0,0–1,5 s):** Becken senkrecht 85 → 48 cm, rechter Oberschenkel waagerecht (Knie 95°), linkes Knie 8 cm
+1. **Absenken (0,0–1,5 s):** Becken senkrecht 82 → 49 cm, rechter Oberschenkel waagerecht (Knie 95°), linkes Knie 8 cm
    über dem Boden; Hanteln sinken neben den Hüften mit.
 2. **Hoch (1,5–3,0 s).**
 
@@ -25,8 +25,8 @@ Linker Spann auf der Bank, rechter Fuß 75 cm vor der Bank; Hanteln seitlich (Ne
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Becken | 85 cm | 48 cm | senkrecht |
-| Hanteln | 70 cm | 33 cm | senkrecht |
+| Becken | 82 cm | 49 cm | senkrecht |
+| Hanteln | 73 cm | 39 cm | senkrecht |
 
 ## Bleibt ruhig
 

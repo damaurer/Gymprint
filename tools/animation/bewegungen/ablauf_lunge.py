@@ -4,6 +4,7 @@ docs/bewegungsablaeufe/lunge/<slug>.md; SOLL hält die Werte der Beschreibung fe
 import math
 
 import geraete as G
+from ablauf_carry import db_in_hand
 
 from ablauf_lib import BECKENKAMM, ROOT0, ankle_to, body, dir_to, hand_body, hand_to, joint, s
 
@@ -537,3 +538,86 @@ mv('ex-box-step-over', _SO,
    props=G.kasten(0.0, SO_EDGE, SO_BOX, tief=SO_DEPTH),
    soll={'T': {'knieR': (0, 3), 'knieL': (0, 3), 'becken': (None, None, 145)},
          'E': {'knieR': (0, 3), 'becken': (None, 124, None)}})
+
+
+# ---------- Bulgarische Kniebeuge (hinterer Spann auf der Bank) ----------
+BANK = 0.44
+BG_ANK_Z = 0.50                 # Sprunggelenk 6 cm über dem Polster, wenn der Spann aufliegt
+BG_FOOT = [0.0, 0.966, -0.26]  # Fuß vom Sprunggelenk nach hinten, Zehengelenk 1,5 cm über dem Polster
+
+
+def bulgarian_low(front='R', knee=95.0, gap=0.08, x=LG_X, lean=0.0):
+    """Unten: vorderer Oberschenkel waagerecht, Knie knee (Schienbein knee−90 Grad vor), vorderes Sprunggelenk bei y 0;
+    hinteres Knie gap über dem Boden, hinteres Sprunggelenk auf der Bank. Gibt Pose und hinteres Sprunggelenk zurück."""
+    sf = 1 if front == 'L' else -1
+    rear = 'R' if front == 'L' else 'L'
+    sh = math.radians(knee - 90.0)
+    hip_z = LG_ANK + LG_SHIN * math.cos(sh)
+    p = body((0.0, 0.3, hip_z), lean, head=lean)
+    h = joint(p, 'thigh' + front)
+    out = sf * x - h[0]
+    p['thigh' + front] = dir_to('thigh' + front, [out, -math.sqrt(LG_THIGH ** 2 - out * out), 0.0])
+    p['shin' + front] = dir_to('shin' + front, [0.0, math.sin(sh), -math.cos(sh)])
+    p['foot' + front] = dir_to('foot' + front, FOOT_STAND)
+    a = joint(p, 'foot' + front)
+    p['dx'] += sf * x - a[0]
+    p['dy'] += -a[1]
+    p['dz'] += LG_ANK - a[2]
+    hr = joint(p, 'thigh' + rear)
+    kz = 0.06 + gap
+    ky = hr[1] + math.sqrt(LG_THIGH ** 2 - (hr[2] - kz) ** 2 - (hr[0] + sf * x) ** 2)
+    ay = ky + math.sqrt(LG_SHIN ** 2 - (BG_ANK_Z - kz) ** 2)
+    ank = (-sf * x, ay, BG_ANK_Z)
+    p = ankle_to(p, rear, list(ank), pole=(0.0, -1.0, -0.3))
+    p['foot' + rear] = dir_to('foot' + rear, BG_FOOT)
+    return p, ank
+
+
+def bulgarian_top(low, front='R', knee_top=5.0):
+    """Oben: gleiche Füße, Becken senkrecht über der unteren Lage, so hoch, dass das vordere Knie knee_top hat."""
+    import messung
+    sf = 1 if front == 'L' else -1
+    rear = 'R' if front == 'L' else 'L'
+    ank_f = joint(low, 'foot' + front)
+    ank_r = joint(low, 'foot' + rear)
+    c = [(joint(low, 'thighL')[i] + joint(low, 'thighR')[i]) / 2 for i in range(3)]
+    lo, hi = c[2], c[2] + 0.45
+    for _ in range(40):
+        m = (lo + hi) / 2
+        p = body((0.0, c[1], m), 0, head=0)
+        p = ankle_to(p, front, ank_f, pole=(0.0, -1.0, 0.0))
+        p['foot' + front] = low['foot' + front]
+        p = ankle_to(p, rear, ank_r, pole=(0.0, -1.0, -0.3))
+        p['foot' + rear] = low['foot' + rear]
+        k = messung.winkel(p, ROOT0)[0]['knie' + front]
+        lo, hi = (m, hi) if k > knee_top else (lo, m)
+    return p
+
+
+def hanging_dumbbells(p, out=0.045):
+    """Arme hängen gestreckt neben dem Körper, Griffmitte senkrecht unter dem Schultergelenk, out nach außen;
+    Neutralgriff (farmer_arms)."""
+    from ablauf_carry import _arm_len, farmer_arms
+    S = joint(p, 'upperarmL')
+    r = min(_arm_len('L'), _arm_len('R')) - 1e-4
+    return farmer_arms(S[0] + out, S[2] - math.sqrt(r * r - out * out), -S[1])(p)
+
+
+# ---------- #2062 Bulgarische Kniebeuge mit Kurzhanteln ----------
+_BG_LOW, _BG_ANK = bulgarian_low('R')
+_BG_TOP = bulgarian_top(_BG_LOW)
+_BG_EDGE = _BG_ANK[1] - 0.04          # Vorderkante des Polsters 4 cm vor dem linken Sprunggelenk
+mv('ex-bulgarian-squat-with-dumbbells', {'A': hanging_dumbbells(_BG_TOP), 'B': hanging_dumbbells(_BG_LOW)},
+   ('Rücken zur Flachbank (44 cm): linker Spann auf dem Polster (Sprunggelenk 50 cm), rechte Ferse 76 cm vor der '
+    'Polsterkante; Kurzhanteln 2 × 12,5 kg hängen seitlich im Neutralgriff; Rumpf aufrecht, Becken 82 cm '
+    '(rechtes Knie 5°).',
+    {'B': 'Unten: Becken senkrecht auf 49 cm, rechter Oberschenkel waagerecht (Knie 95°), linkes Knie 8 cm über dem '
+          'Boden; Hanteln sinken neben den Hüften mit.'},
+    'Rumpf, hinterer Fuß.',
+    'Rechter Fuß flach am Boden, linker Spann auf dem Polster.'),
+   [['A', 'B', s(1.5)], ['B', 'A', s(1.5)], ['A', 'B', s(1.5)], ['B', 'A', s(1.5)]],
+   {'cam': [-3.8, 0.45, 0.85], 'target': [0.0, 0.45, 0.60], 'lens': 44},
+   props=G.flachbank(0.0, _BG_EDGE + 0.61, BANK) + [o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
+   soll={'A': {'knieR': (5, 1), 'rumpf': (0, 2), 'becken': (None, None, 82)},
+         'B': {'knieR': (95, 1), 'huefteR': (90, 2), 'rumpf': (0, 2), 'becken': (None, None, 49),
+               }})
