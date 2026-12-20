@@ -2989,7 +2989,7 @@
   "motion": "m-prone-retract"
  },
  "ex-prowler-sprint": {
-  "motion": "m-sled-push"
+  "motion": "a-prowler-sprint"
  },
  "ex-pseudo-planche-push-up": {
   "motion": "m-pushup-planche"

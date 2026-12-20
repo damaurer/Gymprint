@@ -484,3 +484,67 @@ mv('ex-moving-claw-series', _MC,
    {'cam': [-3.8, -0.2, 0.90], 'target': [0.0, -0.1, 0.85], 'lens': 40},
    soll={'P2': {'knieR': (140, 2), 'rumpf': (0, 2)}, 'P3': {'knieR': (140, 2), 'becken': (None, None, 92)},
          'P4': {'knieR': (30, 6)}})
+
+
+# ---------- #2096 Prowler-Sprint ----------
+# Mitgeführte Ansicht (Becken fest, Schlitten fest, Füße gleiten). Körper als Linie von der hinteren Ferse zum Kopf 45°:
+# das Druckbein liegt gestreckt in der Rumpflinie, Ballen am Boden → Hüftgelenke 80 cm, Sprunggelenk hinten 59 cm hinter
+# der Hüfte; Schultern 113 cm. Hände gestreckt an den hohen Stangen auf 110 cm (60 cm vor den Schultern). Der Landefuß
+# setzt unter der Hüfte auf dem Ballen auf; Schwungknie mit Hüfte 80° (Knie 42 cm hoch).
+PS_LEAN = 45.0
+
+
+def prowler_pose(front, stance_y, swing):
+    """front: Seite am Boden mit Sprunggelenk bei stance_y (intern, Ballen); swing: 'push' (anderes Bein gestreckt in
+    der Rumpflinie) oder 'drive' (Hüfte 80°, Knie 90°)."""
+    import ablauf_carry as C
+    other = 'R' if front == 'L' else 'L'
+    a = math.radians(PS_LEAN)
+    leg = 0.845
+    hz = 0.046 + 0.173 * math.sin(math.radians(60.0)) + leg * math.cos(a)
+    fa = math.radians(60.0)
+    st = ((_sx(front), stance_y, 0.046 + 0.173 * math.sin(fa)), _deg_foot(60.0))
+    p = stance_body((0.0, hz), PS_LEAN, PS_LEAN - 10.0, {front: st})
+    if swing == 'push':
+        from ablauf_lunge import joint
+        h = joint(p, 'thigh' + other)
+        p = ankle_to(p, other, [_sx(other), h[1] + 0.847 * math.sin(a), h[2] - 0.847 * math.cos(a)], pole=(0.0, -1.0, 0.0))
+        p['foot' + other] = dir_to('foot' + other, _deg_foot(60.0))
+    else:
+        p = _leg(p, other, 80.0 - PS_LEAN, 90.0, _deg_foot(20.0))
+    old = C.PU_HAND_Z
+    C.PU_HAND_Z = 1.10
+    try:
+        p = C.pu_arms(p)
+    finally:
+        C.PU_HAND_Z = old
+    return p
+
+
+def prowler_poses():
+    return {'A': prowler_pose('L', 0.0, 'push'), 'B': prowler_pose('L', 0.30, 'drive'),
+            'C': prowler_pose('R', 0.0, 'push'), 'D': prowler_pose('R', 0.30, 'drive')}
+
+
+_PS = prowler_poses()
+
+
+def ps_props():
+    import ablauf_carry as C
+    return C.pu_props(_PS)
+
+
+mv('ex-prowler-sprint', _PS,
+   ('Hände an den hohen Stangen des Prowlers (40 kg + 2 × 20 kg) auf 110 cm, Neutralgriff, Arme gestreckt, Schultern '
+    '113 cm, 60 cm hinter den Händen; Körper als Linie von der hinteren Ferse zum Kopf 45° vor; linker Fuß unter der '
+    'Hüfte auf dem Ballen, rechter 59 cm dahinter gestreckt.',
+    {'A': 'Rechtes Bein hat abgedrückt (Knie gestreckt), linker Fuß unter der Hüfte.',
+     'B': 'Rechtes Knie zieht vor (Hüfte 80°, Knie 43 cm hoch), linkes Bein schiebt.',
+     'C': 'Gespiegelt: rechter Fuß unter der Hüfte, linkes Bein gestreckt.', 'D': 'Linkes Knie zieht vor.'},
+    'Arme gestreckt, Rumpf 45°, Hände an den Stangen; Ansicht geht mit.',
+    'Nur die Fußballen am Boden.'),
+   [['A', 'B', 4], ['B', 'C', 3], ['C', 'D', 4], ['D', 'A', 3]] * 8,
+   {'cam': [-3.4, -0.60, 0.80], 'target': [0.0, -0.40, 0.65], 'lens': 28},
+   props=ps_props(),
+   soll={'A': {'rumpf': (45, 3), 'knieR': (5, 5), 'ellbogenR': (0, 4), 'griffR': (None, None, 110)},
+         'B': {'huefteR': (80, 3), 'ellbogenL': (0, 4)}})
