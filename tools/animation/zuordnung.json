@@ -934,7 +934,7 @@
   "motion": "m-pullup-commando"
  },
  "ex-conans-wheel": {
-  "motion": "m-conans-wheel"
+  "motion": "a-conans-wheel"
  },
  "ex-concentration-curl": {
   "motion": "m-curl-concentration"

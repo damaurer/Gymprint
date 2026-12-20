@@ -4,7 +4,7 @@ docs/bewegungsablaeufe/carry/<slug>.md; SOLL hält die Werte der Beschreibung fe
 import math
 
 import geraete as G
-from ablauf_lib import ROOT0, ankle_to, body, dir_to, hand_to, s
+from ablauf_lib import ROOT0, ankle_to, body, dir_to, hand_to, joint, s
 from lib import _blen
 
 M = {}
@@ -389,3 +389,100 @@ mv('ex-bear-crawl', bear_crawl(),
    {'cam': [-2.0, -2.3, 0.70], 'target': [0.0, -0.15, 0.32], 'lens': 34},
    soll={'A': {'knieR': (90, 10), 'knieL': (90, 10), 'becken': (None, None, 55), 'schulterR': (None, None, 57)},
          'B': {'knieR': (90, 4), 'knieL': (90, 5), 'huefteR': (90, 3), 'rumpf': (90, 3)}})
+
+
+# ---------- #2001 Conan's Wheel ----------
+# Balken in den Armbeugen (Zercher-Halt, Ellbogen 110°), Hände ineinander über dem Balken. Gehen im Kreis mit
+# mitgeführter Ansicht: die Drehachse bleibt links neben der Figur, die Füße gleiten je Schritt 40 cm zurück.
+CW_FX = 0.10
+CW_ELBOW = 110
+CW_R = 0.05                          # Balken Ø 10 cm
+CW_AXIS = 2.70                       # Drehachse 2,7 m links des Beckens (Balken 3 m, rechte Hand 30 cm vor dem Ende)
+CW_STEP = 0.40
+
+
+def zercher(p, fwd=0.25):
+    """Arme im Zercher-Halt: Hände fwd vor den Schultern in der Mitte, Abstand Schulter–Griff für Ellbogen 110°."""
+    S = joint(p, 'upperarmR')
+    l1 = _blen('upperarmR')
+    l2 = _blen('forearmR') + 0.45 * _blen('handR')
+    e = math.radians(CW_ELBOW)
+    d = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(e))
+    dx = abs(S[0]) - 0.03
+    dz = math.sqrt(max(0.0, d * d - fwd * fwd - dx * dx))
+    for side, sx in (('L', 1), ('R', -1)):
+        Sx = joint(p, 'upperarm' + side)
+        p = hand_to(p, side, [sx * 0.03, Sx[1] - fwd, Sx[2] - dz], [sx * 0.6, 0.15, -1.0])
+    return p
+
+
+def beam_at(p):
+    """Balkenmitte (Welt, intern) in den Armbeugen: Mitte der Ellbogen, 3 cm davor und 5 cm darüber."""
+    a, b = joint(p, 'forearmL'), joint(p, 'forearmR')
+    return [0.0, (a[1] + b[1]) / 2 - 0.03, (a[2] + b[2]) / 2 + 0.05]
+
+
+def conan():
+    f0 = {'L': (CW_FX, 0.0), 'R': (-CW_FX, 0.0)}
+    s0 = zercher(figure((0.0, -0.0751, 0.8773), 20, 20, f0, head=5))     # Knie 40°, Hüfte 45°, Rumpf 20°
+    u = zercher(figure((0.0, 0.07, 0.935), 0, 0, f0, head=-15))          # Knie 10°, Hüfte 5°, Blick nach oben
+
+    def walk(front, back, hip_z, swing=None):
+        p = figure((0.0, 0.07, hip_z), 0, 0, {}, head=-15)
+        for side, (yv, heel) in {**front, **back}.items():
+            p = legs(p, {side: (CW_FX if side == 'L' else -CW_FX, yv)}, heel)
+        if swing:
+            side, yv = swing
+            x = CW_FX if side == 'L' else -CW_FX
+            p = ankle_to(p, side, [x, -yv, ANKLE_Z + 0.08], pole=(0.0, -1.0, 0.0))
+            p['foot' + side] = dir_to('foot' + side, foot_dir(0.0, out=0.0, down=0))
+        return zercher(p)
+    h = CW_STEP / 2
+    a = walk({'R': (0.07 + h, 0)}, {'L': (0.07 - h, 15)}, 0.905)
+    b = walk({'R': (0.07, 0)}, {}, 0.925, ('L', 0.07))
+    c = walk({'L': (0.07 + h, 0)}, {'R': (0.07 - h, 15)}, 0.905)
+    d = walk({'L': (0.07, 0)}, {}, 0.925, ('R', 0.07))
+    poses = {'S': s0, 'U': u, 'A': a, 'B': b, 'C': c, 'D': d}
+    for k, p in poses.items():
+        c_ = beam_at(p)
+        poses[k] = dict(p, BEAMx=c_[0], BEAMy=c_[1], BEAMz=c_[2])
+    return poses
+
+
+def conan_props(poses):
+    y = poses['U']['BEAMy']
+    zc = poses['U']['BEAMz']                                 # Drehpunkt auf Tragehöhe: beim Gehen waagerecht
+    zs = poses['S']['BEAMz']
+    ax = CW_AXIS
+    out = [G.rohr([ax, y, 0.0], [ax, y, zc + 0.08], 0.06, G.SCHWARZ),                       # Pfosten mit Achse
+           G.quader(ax - 0.30, ax + 0.30, y - 0.30, y + 0.30, 0.0, 0.03, G.SCHWARZ),         # Fußplatte
+           G.rohr([ax, y, zc], {'at': 'p:BEAM', 'off': [-0.30, 0.0, 0.0]}, CW_R, '#3A3F4C'),   # Balken bis zur Person
+           G.rohr({'at': 'p:BEAM', 'off': [-0.30, 0.0, 0.0]}, {'at': 'p:BEAM', 'off': [-0.70, 0.0, 0.0]}, CW_R,
+                  '#3A3F4C'),
+           G.rohr({'at': 'p:BEAM', 'off': [-0.62, 0.0, 0.0]}, {'at': 'p:BEAM', 'off': [-0.62, 0.0, -0.30]}, 0.015,
+                  G.METALL, 0.9)]                                                              # Lastkette
+    for k in range(2):                                                                         # 2 × 50 kg, hängend
+        out.append({'t': 'line', 'from': {'at': 'p:BEAM', 'off': [-0.62, -0.03 + 0.06 * k, -0.52]},
+                    'to': {'at': 'p:BEAM', 'off': [-0.62, 0.02 + 0.06 * k, -0.52]}, 'r': 0.225, 'color': '#24272F'})
+    zb = zc + (zs - zc) * (ax - 1.40) / (ax + 0.30)                                         # Balken über dem Bock
+    out.append(G.quader(1.25, 1.55, y - 0.15, y + 0.15, 0.0, zb - CW_R, G.SCHWARZ))          # Bock unter dem Balken
+    return out
+
+
+_CW = conan()
+mv('ex-conans-wheel', _CW,
+   ("Am äußeren Ende des Conan's Wheel (Balken 3 m, Achse 2,7 m links, 100 kg am Ende), Balken quer vor dem Bauch "
+    'in beiden Armbeugen, Hände ineinander über dem Balken.',
+    {'S': 'Knie 40°, Hüfte 45°, Rumpf 20° vorgeneigt, Rücken gerade; Balken auf dem Bock.',
+     'U': 'Aufgerichtet (Knie 10°, Hüfte 5°), Balken auf Bauchhöhe, Blick nach oben.',
+     'A': 'Rechter Fuß vorn aufgesetzt, linke Ferse hebt sich (Schritt 40 cm).',
+     'B': 'Linkes Bein schwingt vor.', 'C': 'Linker Fuß vorn aufgesetzt.', 'D': 'Rechtes Bein schwingt vor.'},
+    'Rumpf aufrecht, Balken waagerecht in den Armbeugen; Ansicht geht mit der Person im Kreis.',
+    'Füße am Boden, beim Abdruck auf dem Ballen.'),
+   [['S', 'S', 5], ['S', 'U', 24], ['U', 'U', 4], ['U', 'A', 6]] + [['A', 'B', 5], ['B', 'C', 6], ['C', 'D', 5],
+                                                                    ['D', 'A', 6]] * 3 +
+   [['A', 'U', 6], ['U', 'S', 24], ['S', 'S', 5]],
+   {'cam': [-2.3, -2.9, 1.50], 'target': [0.3, 0.0, 0.85], 'lens': 30},
+   props=conan_props(_CW),
+   soll={'S': {'knieR': (40, 3), 'huefteR': (45, 3), 'rumpf': (20, 3), 'ellbogenR': (110, 3)},
+         'U': {'knieR': (10, 5), 'huefteR': (5, 4), 'rumpf': (0, 3), 'ellbogenL': (110, 3)}})
