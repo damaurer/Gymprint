@@ -1393,7 +1393,7 @@
   "motion": "m-elephant-walk"
  },
  "ex-elevated-back-lunge": {
-  "motion": "m-elevated-back-lunge"
+  "motion": "a-elevated-back-lunge"
  },
  "ex-elevated-cable-rows": {
   "motion": "m-cable-row-elevated"

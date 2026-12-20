@@ -534,3 +534,13 @@ def kasten(cx, y0, hoehe=0.51, breit=0.76, tief=0.61):
     for x in (x0, x1):
         out.append(quader(x - 0.003, x + 0.003, ym - 0.075, ym + 0.075, hoehe - 0.12, hoehe - 0.08, '#2A2118'))
     return out
+
+
+def stepper(cx, y0, hoehe=0.15, breit=0.60, tief=0.40):
+    """Stepper-Plattform: Trittfläche mit schwarzer Gummiauflage (3 cm), darunter zwei graue Füße über die ganze
+    Breite; y0 ist die hintere Kante (intern, nach vorn = −y), die Fläche reicht tief nach vorn."""
+    y1 = y0 - tief
+    out = [quader(cx - breit / 2, cx + breit / 2, y1, y0, hoehe - 0.03, hoehe, '#1E2026')]
+    for yy in (y0 - 0.06, y1 + 0.06):
+        out.append(quader(cx - breit / 2 + 0.02, cx + breit / 2 - 0.02, yy - 0.05, yy + 0.05, 0.0, hoehe - 0.03, '#5A5F6B'))
+    return out

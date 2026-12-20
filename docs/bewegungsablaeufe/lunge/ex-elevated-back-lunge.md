@@ -18,14 +18,15 @@ Geräte: [Langhantel](../geraete/langhantel.md) 40 kg, [Rack](../geraete/rack.md
 Beide Füße hüftbreit auf der Plattform (Fersen 10 cm vor der Hinterkante); Stange auf dem oberen Trapez (160 cm durch
 die Plattform), Rücken fest.
 
-## Ablauf (eine Wiederholung beidseitig 7,0 s)
+## Ablauf (eine Wiederholung beidseitig 6,0 s; Clips dauern höchstens 6 s)
 
-1. **Rechts zurück (0,0–0,7 s):** rechter Fuß tritt 95 cm nach hinten hinunter auf den Boden (Ballen).
-2. **Absenken (0,7–1,9 s):** Becken sinkt von 105 auf 52 cm über dem Boden (vorderes Knie 105° wegen der Erhöhung, tiefer
-   als beim normalen Ausfallschritt); rechtes Knie setzt leicht auf dem Boden auf.
-3. **Pause (1,9–2,3 s).**
-4. **Zurück (2,3–3,5 s):** über die linke Ferse, rechter Fuß zurück auf die Plattform.
-5. **Links (3,5–7,0 s).**
+1. **Rechts zurück (0,0–0,6 s):** rechter Fuß tritt 87 cm nach hinten hinunter auf den Boden (Ballen 77 cm hinter dem linken Sprunggelenk).
+2. **Absenken (0,6–1,6 s):** Becken sinkt von 105 auf 52 cm über dem Boden (vorderes Knie 105° wegen der Erhöhung, tiefer
+   als beim normalen Ausfallschritt; Schienbein senkrecht, Oberschenkel 15° zur Hüfte hin abwärts); rechter Oberschenkel
+   fast senkrecht, die Kniescheibe setzt leicht auf (tiefer reicht das Bein nicht).
+3. **Pause (1,6–1,95 s).**
+4. **Zurück (1,95–3,0 s):** über die linke Ferse, rechter Fuß zurück auf die Plattform.
+5. **Links (3,0–6,0 s).**
 
 ## Wege
 

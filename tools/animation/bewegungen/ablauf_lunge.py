@@ -275,14 +275,14 @@ def _circle_meet(c1, r1, c2, r2, up=True):
     return max(o, key=lambda q: q[1]) if up else min(o, key=lambda q: q[1])
 
 
-def lunge_low(front, shin=10.0, knee=90.0, lean=20.0, gap=0.08, ball=0.85, x=0.075, fy=0.0):
+def lunge_low(front, shin=10.0, knee=90.0, lean=20.0, gap=0.08, ball=0.85, x=0.075, fy=0.0, front_z=LG_ANK):
     """Unten: vorderes Sprunggelenk bei y = fy; Schienbein shin Grad vor, Knie knee Grad; Rumpf lean vor; hinteres Knie
     gap über dem Boden (Gelenk 6 cm + gap), hinterer Ballen (Zehengelenk 4,6 cm) ball hinter dem vorderen
     Sprunggelenk. Gibt Pose und hintere Sprunggelenkslage (y, z) zurück."""
     sf = 1 if front == 'L' else -1
     rear = 'R' if front == 'L' else 'L'
     rs, rt = math.radians(shin), math.radians(knee - shin)       # Oberschenkel gegen die Waagerechte (hinten hoch)
-    hip_z = LG_ANK + LG_SHIN * math.cos(rs) + LG_THIGH * math.sin(math.radians(90 - knee + shin))
+    hip_z = front_z + LG_SHIN * math.cos(rs) + LG_THIGH * math.sin(math.radians(90 - knee + shin))
     p = body((0.0, 0.3, hip_z), lean, head=lean)
     h = joint(p, 'thigh' + front)
     out = sf * x - h[0]
@@ -291,11 +291,15 @@ def lunge_low(front, shin=10.0, knee=90.0, lean=20.0, gap=0.08, ball=0.85, x=0.0
     p['shin' + front] = dir_to('shin' + front, [0.0, math.sin(rs), -math.cos(rs)])
     p['foot' + front] = dir_to('foot' + front, FOOT_STAND)
     a = joint(p, 'foot' + front)
-    for k, t in (('dx', 0.0), ('dy', fy - a[1]), ('dz', LG_ANK - a[2])):
+    for k, t in (('dx', 0.0), ('dy', fy - a[1]), ('dz', front_z - a[2])):
         p[k] += t
     hr = joint(p, 'thigh' + rear)
     kz = 0.06 + gap
-    ky = hr[1] + math.sqrt(LG_THIGH ** 2 - (hr[2] - kz) ** 2 - (hr[0] + sf * x) ** 2)
+    rem = LG_THIGH ** 2 - (hr[2] - kz) ** 2 - (hr[0] + sf * x) ** 2
+    if rem < 0.02 ** 2:          # Knie reicht nicht so tief: Oberschenkel fast senkrecht (2 cm zurück)
+        rem = 0.02 ** 2
+        kz = hr[2] - math.sqrt(LG_THIGH ** 2 - rem - (hr[0] + sf * x) ** 2)
+    ky = hr[1] + math.sqrt(rem)
     toe = (fy + ball, LG_BALL)
     ank = _circle_meet((ky, kz), LG_SHIN, toe, 0.173)
     p = ankle_to(p, rear, [-sf * x, ank[0], ank[1]], pole=(0.0, -1.0, -0.3))
@@ -816,3 +820,52 @@ mv('ex-dumbbell-step-ups', _SD,
    {'cam': [-4.6, -1.6, 1.00], 'target': [0.0, -0.25, 0.90], 'lens': 46},
    props=G.kasten(0.0, SU_EDGE, SU_BOX) + [o for sd in 'LR' for o in db_in_hand(sd, 0.33, 0.0975, 0.0525, 0.0165)],
    soll={'R1': {'knieR': (103, 3)}, 'T': {'knieR': (0, 3), 'knieL': (0, 3), 'becken': (None, None, 145)}})
+
+
+# ---------- #2070 Erhöhter Ausfallschritt rückwärts ----------
+# Vorderer Fuß auf einer Stepper-Plattform 15 cm (60 × 40 cm, Fersen 10 cm vor der Hinterkante). Unten: vorderes
+# Schienbein senkrecht, Knie 105° (Oberschenkel 15° zur Hüfte hin abwärts): Becken 52 cm. Hinterer Oberschenkel fast
+# senkrecht, Kniegelenk 7,5 cm (Kniescheibe setzt fast auf), Ballen 77 cm hinter dem vorderen Sprunggelenk.
+EB_H = 0.15
+
+
+def elevated_back(front):
+    sf = 1 if front == 'L' else -1
+    rear = 'R' if front == 'L' else 'L'
+    za = EB_H + LG_ANK
+    low, ank = lunge_low(front, shin=0.0, knee=105.0, lean=0.0, gap=0.015, ball=0.77, x=LG_X, front_z=za)
+    c = [(joint(low, 'thighL')[i] + joint(low, 'thighR')[i]) / 2 for i in range(3)]
+    f_on = ((sf * LG_X, 0.0, za), FOOT_STAND)
+    stand = feet_pose((0.0, LG_STAND + EB_H), 0, {front: f_on, rear: ((-sf * LG_X, 0.0, za), FOOT_STAND)})
+    air = feet_pose((0.18, LG_STAND + EB_H - 0.05), 0, {front: f_on, rear: ((-sf * LG_X, 0.45, 0.20), _deg_foot(10))})
+    sy = 0.9 * c[1]
+    reach = _leg_reach(front, ank, sy)
+    step = feet_pose((sy, min(reach, LG_STAND + EB_H - 0.06)), 0, {front: f_on, rear: ((-sf * LG_X, ank[0], ank[1]), _deg_foot(0))})
+    step['foot' + rear] = low['foot' + rear]
+    return [with_back_bar(p) for p in (stand, air, step, low)]
+
+
+_EB_R = elevated_back('L')
+_EB_L = elevated_back('R')
+
+
+def eb_seq(n):
+    a, v, t, b = n
+    return [[a, t, s(0.6), [v]], [t, b, s(1.0)], [b, b, s(0.35)], [b, t, s(0.45)], [t, a, s(0.6), [v]]]
+
+
+mv('ex-elevated-back-lunge',
+   {'A': _EB_R[0], 'VR': _EB_R[1], 'TR': _EB_R[2], 'BR': _EB_R[3], 'VL': _EB_L[1], 'TL': _EB_L[2], 'BL': _EB_L[3]},
+   ('Beide Füße hüftbreit auf einer 15 cm hohen Stepper-Plattform (Fersen 10 cm vor der Hinterkante); Langhantel 40 kg '
+    'auf dem oberen Trapez (164 cm über dem Boden), Obergriff 80 cm breit.',
+    {'TR': 'Rechter Fuß 87 cm hinter dem linken auf dem Boden (Ballen).',
+     'BR': 'Unten: linkes Schienbein senkrecht, Knie 105°; Becken 52 cm über dem Boden; rechter Oberschenkel fast '
+           'senkrecht, die Kniescheibe setzt fast auf; Stange 107 cm; kurz halten.',
+     'BL': 'Gespiegelt.'},
+    'Vorderer Fuß auf der Plattform, Stange, Rumpf.',
+    'Vorderer Fuß flach auf der Plattform, hinterer auf dem Ballen am Boden.'),
+   eb_seq(('A', 'VR', 'TR', 'BR')) + eb_seq(('A', 'VL', 'TL', 'BL')),
+   {'cam': [-5.0, -1.4, 1.10], 'target': [0.0, 0.35, 0.80], 'lens': 52},
+   props=G.stepper(0.0, 0.17, EB_H) + G.langhantel('BB', scheibe=SCHEIBE_10),
+   soll={'BR': {'knieL': (105, 1), 'rumpf': (0, 2), 'becken': (None, None, 52), 'griffR': (None, None, 107)},
+         'BL': {'knieR': (105, 1)}, 'A': {'knieR': (0, 3)}})
