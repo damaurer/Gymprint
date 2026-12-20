@@ -1630,3 +1630,20 @@ mv('ex-smith-single-leg-split-squat', {'A': _SB_TOP, 'B': _SB_LOW},
    props=G.multipresse(_SB_LOW['BARy'], 'BAR', scheiben=0) + G.flachbank(0.0, _SB_EDGE + 0.61, BANK),
    soll={'A': {'knieR': (5, 1), 'rumpf': (0, 2), 'griffR': (None, None, 138)},
          'B': {'knieR': (95, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 104)}})
+
+
+# ---------- #2085 Split Squat mit Kurzhanteln (hinterer Fuß auf der Bank) ----------
+# Gleiche Lage wie #2062: rechtes Knie 95°, Oberschenkel waagerecht, linkes Knie 8 cm über dem Boden; Ferse 76 cm vor der
+# Polsterkante; Becken 82 → 49 cm.
+mv('ex-split-squat-with-dumbbells', {'A': hanging_dumbbells(_BG_TOP), 'B': hanging_dumbbells(_BG_LOW)},
+   ('Rücken zur Flachbank (44 cm): linker Spann auf dem Polster (Sprunggelenk 50 cm), rechte Ferse 76 cm vor der '
+    'Polsterkante; Kurzhanteln 2 × 12,5 kg hängen seitlich; Rumpf aufrecht, Becken 82 cm (rechtes Knie 5°).',
+    {'B': 'Unten: Becken senkrecht auf 49 cm, rechtes Knie 95° (Oberschenkel waagerecht), linkes Knie 8 cm über dem '
+          'Boden.'},
+    'Rumpf aufrecht, Hanteln.',
+    'Rechter Fuß flach am Boden, linker Spann auf dem Polster.'),
+   [['A', 'B', s(1.5)], ['B', 'A', s(1.5)], ['A', 'B', s(1.5)], ['B', 'A', s(1.5)]],
+   {'cam': [-3.8, 0.45, 0.85], 'target': [0.0, 0.45, 0.60], 'lens': 44},
+   props=G.flachbank(0.0, _BG_EDGE + 0.61, BANK) + [o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
+   soll={'A': {'knieR': (5, 1), 'rumpf': (0, 2), 'becken': (None, None, 82)},
+         'B': {'knieR': (95, 1), 'rumpf': (0, 2), 'becken': (None, None, 49)}})
