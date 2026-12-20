@@ -496,7 +496,7 @@
   "motion": "m-row-inverted-hang"
  },
  "ex-bodyweight-walking-lunge": {
-  "motion": "m-walking-lunge-bw"
+  "motion": "a-bodyweight-walking-lunge"
  },
  "ex-bosu-ball-cable-crunch-with-side-bends": {
   "motion": "m-bosu-cable-crunch"

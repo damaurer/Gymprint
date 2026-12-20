@@ -14,7 +14,7 @@ Gerät: [Langhantel](../geraete/langhantel.md) 40 kg. Freie Bahn 10 m.
 
 ## Ausgangsposition
 
-Stange auf dem oberen Trapez (145 cm), Obergriff außerhalb der Schultern; Stand schulterbreit.
+Stange auf dem oberen Trapez (145 cm), Obergriff außerhalb der Schultern; Stand hüftbreit (Sprunggelenke 18 cm auseinander, dieselbe Spur wie die Schritte).
 
 ## Ablauf (ein Schritt 2,2 s, im Clip zwei Schritte)
 

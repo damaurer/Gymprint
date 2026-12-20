@@ -14,19 +14,19 @@ Ohne Gerät; freie Bahn.
 
 ## Ausgangsposition
 
-Stand schulterbreit, Hände an den Hüften.
+Stand hüftbreit (Sprunggelenke 18 cm auseinander, dieselbe Spur wie die Schritte), Hände an den Hüften.
 
 ## Ablauf (ein Schritt 2,0 s, im Clip drei Schritte)
 
-1. **Schritt (0,0–0,5 s):** rechter Fuß 90 cm vor.
-2. **Absenken (0,5–1,2 s):** Becken 90 → 50 cm, vorderes Knie 90°, hinteres 5 cm über dem Boden.
-3. **Hoch und durch (1,2–2,0 s):** hinteres Bein schwingt mit 60° Knie vor zum nächsten Schritt.
+1. **Schritt (0,0–0,5 s):** rechter Fuß 108 cm vor den linken (Sprunggelenke), die Hüfte sinkt dabei auf 76 cm.
+2. **Absenken (0,5–1,2 s):** Becken 76 → 49 cm, vorderes Knie 90° über dem Sprunggelenk, hinteres 5 cm über dem Boden (Gelenk 11 cm).
+3. **Hoch und durch (1,2–2,0 s):** hinteres Bein schwingt mit 60° Knie (Fuß 10 cm über dem Boden) vor zum nächsten Schritt.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Becken | Welle 90 ↔ 50 cm, je Schritt 90 cm vor |
+| Becken | Welle 93 ↔ 49 cm, je Schritt 108 cm vor |
 
 ## Bleibt ruhig
 

@@ -451,3 +451,28 @@ mv('ex-barbell-walking-lunge', _W,
    props=G.langhantel('BB', scheibe=SCHEIBE_10),
    soll={'LOWR': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49)},
          'UPR': {'knieL': (60, 1)}, 'LOWL': {'knieL': (90, 1)}})
+
+
+def hands_on_hips(p):
+    p = hand_body(p, 'L', *BECKENKAMM)
+    return hand_body(p, 'R', *BECKENKAMM)
+
+
+# ---------- #2060 Ausfallschritte im Gehen (Körpergewicht) ----------
+_BW = {k + 'R': hands_on_hips(p) for k, p in walking_lunge('R', up_hip=0.93).items()}
+_BW.update({k + 'L': hands_on_hips(p) for k, p in walking_lunge('L', up_hip=0.93).items()})
+_BW['A'] = lg_pose((0.0, LG_STAND), 'L')
+mv('ex-bodyweight-walking-lunge', _BW,
+   ('Stand hüftbreit, Hände an den Hüften; mitgeführte Ansicht (Becken bleibt im Bild, der Boden zieht nach hinten).',
+    {'LANDR': 'Rechter Fuß 108 cm vor dem linken aufgesetzt, Becken 76 cm.',
+     'LOWR': 'Unten: rechtes Knie 90° über dem Sprunggelenk, Becken 49 cm, linkes Knie 5 cm über dem Boden.',
+     'UPR': 'Über der rechten Ferse aufgerichtet; linkes Bein schwingt mit Knie 60° vor (Fuß 10 cm hoch).',
+     'LOWL': 'Gespiegelt: links vorn.'},
+    'Rumpf aufrecht, Hände an den Hüften.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen; Schwungfuß in der Luft.'),
+   [['A', 'LANDR', s(0.5)], ['LANDR', 'LOWR', s(0.7)], ['LOWR', 'UPR', s(0.8)],
+    ['UPR', 'LANDL', s(0.5), ['SWR']], ['LANDL', 'LOWL', s(0.7)], ['LOWL', 'UPL', s(0.8)],
+    ['UPL', 'LANDR', s(0.5), ['SWL']], ['LANDR', 'LOWR', s(0.7)], ['LOWR', 'UPR', s(0.8)]],
+   {'cam': [-3.6, 0.0, 0.90], 'target': [0.0, 0.0, 0.62], 'lens': 46},
+   soll={'LOWR': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49)},
+         'UPR': {'knieL': (60, 1)}, 'LOWL': {'knieL': (90, 1)}})
