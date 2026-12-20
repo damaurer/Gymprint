@@ -3622,7 +3622,7 @@
   "motion": "m-side-wrist-pull"
  },
  "ex-sideplank": {
-  "motion": "m-side-bridge"
+  "motion": "a-sideplank"
  },
  "ex-single-arm-cable-crossover": {
   "motion": "a-single-arm-cable-crossover"

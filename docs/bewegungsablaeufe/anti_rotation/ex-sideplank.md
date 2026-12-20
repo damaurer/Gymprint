@@ -15,14 +15,14 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 - **Kontakt:** linker Unterarm (Ellbogen unter der Schulter, Unterarm nach vorn) und Außenkante des linken Fußes; rechter
   Fuß liegt auf dem linken.
-- Körperlinie Fuß – Knie – Hüfte – Schulter – Kopf gerade, 11° steigend: Sprunggelenke 6 cm, Knie 14 cm, Hüftgelenke 23 cm, Schultergelenke 33 cm über der Matte (Oberarm 29 cm senkrecht plus 4 cm Unterarm), Unterkante des Beckens 15 cm über der Matte; Becken und Schultern
+- Körperlinie Fuß – Knie – Hüfte – Schulter – Kopf gerade, 12° steigend: linkes Sprunggelenk 5 cm, Knie 15,5 cm, Hüftgelenk 27,5 cm, Schultergelenk 33,5 cm über der Matte (Oberarm 29 cm senkrecht plus 4,5 cm Unterarm), Unterkante des Beckens 17,5 cm über der Matte; Becken und Schultern
   senkrecht übereinander (nicht nach vorn gekippt).
 - Rechter Arm an der Hüfte oder gestreckt zur Decke.
 - Kopf in Verlängerung, Blick nach vorn.
 
 ## Ablauf
 
-1. **Anheben (0,0–1,0 s):** Hüftgelenk von 10 cm (Becken liegt auf der Matte) auf 23 cm.
+1. **Anheben (0,0–1,0 s):** Hüftgelenk von 10 cm (Becken liegt auf der Matte) auf 27,5 cm.
 2. **Halten (1,0–6,0 s).**
 
 ## Bleibt ruhig

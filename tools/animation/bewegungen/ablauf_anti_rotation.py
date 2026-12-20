@@ -679,3 +679,20 @@ mv('ex-side-plank-hip-dip', {'A': _SB_B, 'B': _HD_LOW, 'C': _HD_HIGH},
    soll={'A': {'hueftL': (None, None, 27.5)},
          'B': {'hueftL': (None, None, 13), 'schulterL': (0, None, 33.5)},
          'C': {'hueftL': (None, None, 34.5), 'schulterL': (0, None, 33.5), 'knoechelL': (None, None, 5)}})
+
+
+# #2053 Seitlicher Unterarmstütz: dieselbe Haltung wie #2051
+mv('ex-sideplank', {'A': _SB_A, 'B': _SB_B},
+   ('Seitlage links im Unterarmstütz: Ellbogen unter dem linken Schultergelenk, Unterarm nach vorn, '
+    'rechter Fuß auf dem linken, rechte Hand an der Hüfte.',
+    {'A': 'Becken liegt auf der Matte (Hüftgelenk 10 cm).',
+     'B': 'Körperlinie Fuß–Knie–Hüfte–Schulter–Kopf gerade, 12° steigend: Sprunggelenk 5, Knie 15,5, '
+          'Hüftgelenk 27,5, Schultergelenk 33,5 cm; Becken und Schultern senkrecht übereinander; halten.'},
+    'Alles während des Haltens.',
+    'Linker Unterarm und Außenkante des linken Fußes am Boden.'),
+   [['A', 'B', 24], ['B', 'B', 120]],
+   {'cam': [-0.55, -2.9, 0.40], 'target': [-0.55, 0.0, 0.22], 'lens': 30}, ground='floor',
+   props=[G.matte((-0.55, -0.05))],
+   soll={'A': {'hueftL': (None, None, 10)},
+         'B': {'huefteL': (0, 4), 'knieL': (0, 2), 'hueftL': (None, None, 27.5), 'schulterL': (0, None, 33.5),
+               'knoechelL': (None, None, 5)}})
