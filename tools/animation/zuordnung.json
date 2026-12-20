@@ -466,7 +466,7 @@
   "motion": "m-bike-stationary"
  },
  "ex-birddog": {
-  "motion": "m-bird-dog"
+  "motion": "a-birddog"
  },
  "ex-bizeps-curls-trifecta": {
   "motion": "m-curl-stand"

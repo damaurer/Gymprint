@@ -169,3 +169,46 @@ mv('ex-bear-crawl-pull-through', pull_through(),
          'L1': {'griffL': (-20, None, 5.5), 'ellbogenR': (2, 3), 'becken_quer': (0, 5)},
          'R1': {'griffR': (20, None, 5.5), 'ellbogenL': (2, 3), 'becken_quer': (0, 5)},
          'Weg': {'griffL': ('L1', 'L2', (40.0, None, 0.0))}})
+
+
+# ---------- #2043 Bird Dog ----------
+# Vierfüßlerstand wie #1869 (quad_stance: Hüftgelenke 50 cm, Schultergelenke 58 cm, Hüfte und Knie 90°, Fußrücken am
+# Boden, Hände flach unter den Schultern). Arm gestreckt waagerecht nach vorn (Griffmitte 61 cm vor dem Schultergelenk),
+# Bein gestreckt in Verlängerung der Linie Schulter–Hüfte (Hüfte 0°; der Rumpf steigt zu den Schultern 8 cm an, das
+# Bein liegt daher 9° unter der Waagerechten), Fußspitze nach unten.
+def bird_dog(arm=None, leg=None):
+    from ablauf_hip_abduction import quad_stance
+    from ablauf_lib import dir_to
+    p = quad_stance(0)
+    if arm:
+        S = joint(p, 'upperarm' + arm)
+        sx = 1 if arm == 'L' else -1
+        p = arm_exact(p, arm, [S[0], S[1] - (_arm_len(arm) - 1e-4), S[2]], [sx * 0.3, 0.0, -1.0])
+    if leg:                                            # Hüfte 0°: Bein in Verlängerung der Linie Schulter–Hüfte
+        import messung
+        pt = messung.winkel(p, ROOT0)[1]
+        d = [0.0, (pt['schulterR'][1] - pt['becken'][1]), pt['becken'][2] - pt['schulterR'][2]]
+        for b in ('thigh', 'shin'):
+            p[b + leg] = dir_to(b + leg, d)
+        p['foot' + leg] = dir_to('foot' + leg, [0.0, 0.25, -1.0])
+    return p
+
+
+mv('ex-birddog', {'A': bird_dog(), 'R': bird_dog('R', 'L'), 'L': bird_dog('L', 'R')},
+   ('Vierfüßlerstand auf der Matte: Hände flach unter den Schultern, Knie unter den Hüften (18 cm), Fußrücken am Boden, '
+    'Rücken waagerecht (Schultergelenke 58 cm, Hüftgelenke 50 cm), Blick zum Boden.',
+    {'A': 'Vierfüßlerstand.',
+     'R': 'Rechter Arm gestreckt waagerecht nach vorn (Hand 58 cm hoch, 61 cm vor der Schulter), linkes Bein gestreckt '
+          'in Verlängerung des Rumpfs (Hüfte 0°, Sprunggelenk 38 cm hoch, 84 cm hinter der Hüfte), Fußspitze nach '
+          'unten; halten.',
+     'L': 'Gespiegelt: linker Arm und rechtes Bein.'},
+    'Becken waagerecht, Rücken flach, Stützhand und Stützknie.',
+    'Stützhand, Stützknie und Fußrücken des Stützbeins am Boden.'),
+   [['A', 'R', 29], ['R', 'R', 24], ['R', 'A', 19], ['A', 'L', 29], ['L', 'L', 24], ['L', 'A', 19]],
+   {'cam': [-2.6, -0.20, 0.60], 'target': [0.0, -0.20, 0.45], 'lens': 32}, ground='floor',
+   props=[G.matte((0.0, -0.15), laengs='y')],
+   soll={'A': {'becken': (0, None, 50), 'schulterR': (None, None, 58), 'knieR': (90, 4), 'ellbogenR': (0, 6)},
+         'R': {'griffR': (None, None, 58), 'ellbogenR': (0, 3), 'knieL': (0, 2), 'huefteL': (0, 4),
+               'knoechelL': (None, None, 37.5), 'becken_quer': (0, 2), 'knieR': (90, 4)},
+         'L': {'griffL': (None, None, 58), 'ellbogenL': (0, 3), 'knieR': (0, 2), 'huefteR': (0, 4),
+               'knoechelR': (None, None, 37.5), 'becken_quer': (0, 2)}})
