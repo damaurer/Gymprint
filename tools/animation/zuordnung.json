@@ -54,7 +54,7 @@
   "motion": "m-quad-all-fours"
  },
  "ex-alternate-back-lunges": {
-  "motion": "m-reverse-lunge-bw"
+  "motion": "a-alternate-back-lunges"
  },
  "ex-alternate-hammer-curl": {
   "axis": "y",
