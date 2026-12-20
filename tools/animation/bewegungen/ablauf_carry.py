@@ -1762,3 +1762,66 @@ mv('ex-suitcase-carry', suitcase(),
    props=db_in_hand('R'),
    soll={'A': {'becken': (None, None, 89), 'schultern_quer': (0, 2), 'becken_quer': (0, 2)},
          'B': {'becken': (None, None, 93), 'schultern_quer': (0, 2)}})
+
+
+# ---------- #2018 Yoke Walk ----------
+# Querbalken auf dem oberen Trapez (3 cm über und 7 cm hinter dem Schultergelenk, wie rock() in ablauf_calf_raise),
+# Pfosten 120 cm auseinander; das Yoke geht über moving() mit dem Pose-Punkt YK (Balkenmitte) mit.
+YK_X = 0.60
+YK_H = 1.439                          # Balken über den Füßen der Pfosten (= Trapez bei Knie 35°)
+YK_ELBOW = 30
+
+
+def yk_arms(p):
+    l1, l2 = _blen('upperarmR'), _blen('forearmR') + 0.45 * _blen('handR')
+    d = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(YK_ELBOW)))
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        dx = sx * (YK_X - 0.04) - S[0]
+        p = arm_exact(p, side, [S[0] + dx, S[1], S[2] - math.sqrt(d * d - dx * dx)], [sx * 1.0, 0.6, 0.2])
+    S = joint(p, 'upperarmR')
+    return dict(p, YKx=0.0, YKy=S[1] + 0.07, YKz=S[2] + 0.03)
+
+
+def yoke():
+    f0 = {'L': (0.10, 0.0), 'R': (-0.10, 0.0)}
+    s = yk_arms(figure((0.0, -0.04, 0.90), 0, 0, f0, head=0))
+    u = yk_arms(figure((0.0, -0.04, 0.94), 0, 0, f0, head=0))
+    w = walk4(0.0, 0.35, 0.912, 0.930, 0.03, 0.10, head=0, arms=yk_arms, heel=5)
+    return dict(w, S=s, U=u)
+
+
+def yk_props(poses):
+    yb = poses['S']['YKy']
+    base = [0.0, yb, YK_H]
+    out = []
+    for sx in (1, -1):
+        x = sx * YK_X
+        out += [G.rohr([x, yb, 0.0], [x, yb, 1.50], 0.04, '#2A2E37', 0.4),
+                G.rohr([x, yb - 0.30, 0.03], [x, yb + 0.30, 0.03], 0.035, '#2A2E37', 0.4),
+                G.rohr([x, yb, 0.30], [sx * 0.84, yb, 0.30], 0.025, '#8A8F99', 0.9)]
+        for k in range(2):
+            out.append(G.rohr([sx * (0.66 + 0.05 * k), yb, 0.30], [sx * (0.70 + 0.05 * k), yb, 0.30], 0.225,
+                              '#24272F'))
+    out += [G.rohr([-YK_X, yb, YK_H], [YK_X, yb, YK_H], 0.03, '#2A2E37', 0.4),
+            G.rohr([-0.25, yb, YK_H], [0.25, yb, YK_H], 0.055, '#3A2F2B')]
+    return moving(out, base, 'YK')
+
+
+_YK = yoke()
+mv('ex-yoke-walk', _YK,
+   ('Unter dem Yoke (Pfosten 120 cm auseinander, je Seite 2 × 20 kg), gepolsterter Balken auf dem oberen Trapez; '
+    'Füße hüftbreit, Knie 35°; Hände an den Pfosten, Arme seitlich, Ellbogen 30°.',
+    {'S': 'Balken auf dem Trapez (144 cm), Pfosten stehen am Boden.',
+     'U': 'Knie strecken auf 5°, das Yoke hebt sich 4 cm.',
+     'A': 'Rechter Fuß setzt 35 cm vor dem linken auf (Knie 12°).', 'B': 'Linker Fuß schwingt 3 cm hoch vor.',
+     'C': 'Linker Fuß setzt auf.', 'D': 'Rechter Fuß schwingt vor.'},
+    'Rumpf, Balken auf dem Rücken, Arme an den Pfosten; die Pfostenfüße bleiben 1–3 cm über dem Boden. Ansicht geht '
+    'mit, am Ende absetzen.',
+    'Füße am Boden, beim Abdruck auf dem Ballen.'),
+   [['S', 'S', 5], ['S', 'U', 19], ['U', 'A', 4]] + [['A', 'B', 5], ['B', 'C', 5], ['C', 'D', 5], ['D', 'A', 5]] * 5 +
+   [['A', 'U', 4], ['U', 'S', 12]],
+   {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, 0.0, 0.90], 'lens': 30},
+   props=yk_props(_YK),
+   soll={'S': {'knieR': (35, 3), 'ellbogenR': (30, 3)}, 'U': {'knieR': (5, 4)},
+         'A': {'knieR': (12, 4)}, 'B': {'knieR': (15, 4)}})

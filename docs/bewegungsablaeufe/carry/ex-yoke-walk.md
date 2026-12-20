@@ -9,30 +9,31 @@ Hände halten die seitlichen Pfosten.
 
 ## Gerät und Aufbau
 
-Gerät: [Strongman-Geräte](../geraete/strongman.md), Yoke mit Querbalken 137 cm hoch (gepolstert), Pfosten 120 cm
+Gerät: [Strongman-Geräte](../geraete/strongman.md), Yoke mit Querbalken 144 cm hoch (gepolstert), Pfosten 120 cm
 auseinander, je Seite 2 × 20 kg; Gesamtlast 155 kg.
 
 ## Ausgangsposition
 
-- Unter dem Balken stehend, Balken auf dem oberen Trapez (wie Kniebeuge, 3 cm unter dem 7. Halswirbel), Füße hüftbreit, Knie 25° gebeugt (Balken auf dem Trapez 137 cm).
-- Hände greifen die Pfosten seitlich auf Schulterhöhe (141 cm), Arme 60° abgespreizt, Ellbogen 30°.
+- Unter dem Balken stehend, Balken auf dem oberen Trapez (wie Kniebeuge, 3 cm unter dem 7. Halswirbel), Füße hüftbreit, Knie 35° gebeugt (Balken auf dem Trapez 144 cm).
+- Hände greifen die Pfosten seitlich auf Hüfthöhe (100 cm): Pfosten 60 cm neben der Mitte, Ellbogen 30°, Arme
+  seitlich abgespreizt.
 - Rücken gerade, Blick nach vorn.
 
 ## Ablauf
 
-1. **Anheben (0,0–0,8 s):** Knie strecken von 25° auf 5°, das Yoke hebt sich 6 cm von den Böcken (Füße der Pfosten
-   heben 6 cm vom Boden).
+1. **Anheben (0,0–0,8 s):** Knie strecken von 35° auf 5°, das Yoke hebt sich 4 cm (Füße der Pfosten heben 4 cm
+   vom Boden).
 2. **Gehen (ein Doppelschritt 0,8 s):** Schritte je 35 cm, Füße heben nur 3 cm, schnelle Frequenz (2,5 Schritte je
-   Sekunde); Becken bleibt fast auf gleicher Höhe (±1 cm), das Yoke schwingt seitlich höchstens 3 cm; Knie bleiben
+   Sekunde); Becken 91–93 cm, die Pfostenfüße bleiben 1–3 cm über dem Boden, das Yoke schwingt seitlich höchstens 3 cm; Knie bleiben
    10–15° gebeugt.
-3. **Absetzen am Ende (0,5 s):** Knie beugen 6 cm, Pfosten stehen auf.
+3. **Absetzen am Ende (0,5 s):** Knie beugen auf 35°, Pfosten stehen auf.
 
 ## Wege
 
 | Punkt | Anfang | Je Doppelschritt | Bahn |
 |---|---|---|---|
-| Yoke-Füße | am Boden / 6 cm hoch | gehen mit | gerade |
-| Becken | 89 cm | 70 cm vorwärts | gerade |
+| Yoke-Füße | am Boden / 4 cm hoch, beim Gehen 1–3 cm | gehen mit | gerade |
+| Becken | 90 cm, beim Gehen 91–93 cm | 70 cm vorwärts | gerade |
 
 ## Bleibt ruhig
 

@@ -4565,7 +4565,7 @@
   "motion": "m-wrist-rotation-bar"
  },
  "ex-yoke-walk": {
-  "motion": "m-yoke-walk"
+  "motion": "a-yoke-walk"
  },
  "ex-ytw": {
   "motion": "m-ytw"
