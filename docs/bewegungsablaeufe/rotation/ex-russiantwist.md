@@ -21,7 +21,8 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 ## Ablauf (eine Wiederholung beidseitig 2,4 s)
 
 1. **Nach rechts (0,0–0,6 s):** Brustkorb und Schultern drehen sich 45° nach rechts um die Längsachse des Rumpfs; die
-   Hände wandern mit auf einem Bogen bis 20 cm über dem Boden neben die rechte Hüfte (35 cm rechts der Mitte). Becken und
+   Hände wandern mit auf einem Bogen neben die rechte Hüfte, 35 cm über dem Boden und 27 cm rechts der Mitte (mit 45°
+   Drehung und fast gestreckten Armen liegen sie tiefer auf dem rechten Oberschenkel). Becken und
    Knie bleiben gerade.
 2. **Zur Mitte (0,6–1,2 s).**
 3. **Nach links (1,2–2,4 s):** gespiegelt, zurück zur Mitte.
@@ -30,7 +31,7 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 | Punkt | Mitte | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 50 cm vor dem Brustbein | 20 cm über dem Boden, 35 cm seitlich | Bogen |
+| Hände | 50 cm vor dem Brustbein, 50 cm hoch | 35 cm über dem Boden, 27 cm seitlich | Bogen |
 | Schulterlinie | quer | 45° gedreht | Drehung um die Rumpfachse |
 
 ## Bleibt ruhig

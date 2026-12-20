@@ -3307,7 +3307,7 @@
   "motion": "m-run-treadmill"
  },
  "ex-russiantwist": {
-  "motion": "m-russian-twist"
+  "motion": "a-russiantwist"
  },
  "ex-sandbag-carry": {
   "motion": "a-sandbag-carry"

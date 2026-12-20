@@ -1628,14 +1628,14 @@ def squat_turn(hz, lean, pelvis, chest):
     return p
 
 
-def arms_folded(p, z, elev=None):
+def arms_folded(p, z, elev=None, reach=1.0):
     """Gestreckte Arme, Hände gefaltet in der Mittelebene der Brust auf der Höhe z (unerreichbar tief: so tief es geht)
     oder elev° gegen die Brustnormale (nach unten negativ); Pose und Handmitte."""
     from ablauf_carry import _arm_len, arm_exact
     from lib import chest_frame
     O, u, n, x = chest_frame(p, ROOT0)
     d = math.dist(joint(p, 'upperarmL'), joint(p, 'upperarmR')) / 2.0
-    Lr = math.sqrt((_arm_len('R') - 1e-4) ** 2 - (d - 0.015) ** 2)
+    Lr = math.sqrt(((_arm_len('R') - 1e-4) * reach) ** 2 - (d - 0.015) ** 2)
     e_low = math.atan2(-u[2], -n[2])                    # tiefste Lage der Hände in der Mittelebene
     if elev is not None:                                # fester Winkel der Arme gegen die Brustnormale (Grad)
         e = math.radians(elev)
@@ -1763,3 +1763,33 @@ mv('ex-rotary-torso-machine', _RT,
    {'cam': [0.9, -2.3, 2.20], 'target': [0.0, 0.0, 0.60], 'lens': 30},
    props=rotary_machine(_RT['A']),
    soll={'A': {'knieR': (90, 3)}, 'B': {'knieR': (90, 3)}})
+
+
+# ---------- #2131 Russian Twist ----------
+# Sitz wie der Medizinball-Twist (v_sit, Fersen am Boden, Rumpf 45° zurück), Füße hüftbreit; Arme fast gestreckt
+# (Ellbogen 10°, reach), Hände gefaltet in der Mittelebene der Brust.
+RT_REACH = 0.9962
+
+
+def russian_twist(turn, z=None, elev=0.0):
+    p = v_sit(-45.0, turn, ank=LG_ANK)
+    for sd, sx in (('L', 1), ('R', -1)):
+        A_ = joint(p, 'foot' + sd)
+        p = ankle_to(p, sd, [sx * 0.10, A_[1], A_[2]], pole=(sx * 0.1, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.95, -0.05])
+    return arms_folded(p, z, None if z is not None else elev, RT_REACH)
+
+
+_RU = {'M': russian_twist(0.0, 0.50)[0], 'R': russian_twist(-45.0, 0.35)[0], 'L': russian_twist(45.0, 0.35)[0]}
+mv('ex-russiantwist', _RU,
+   ('Sitz auf dem Gesäß auf der Matte, Fersen am Boden, Füße hüftbreit, Knie 90° (45 cm hoch); Rumpf gerade 45° '
+    'zurück; Arme nach vorn gestreckt (Ellbogen 10°), Hände gefaltet über der Körpermitte, 50 cm hoch.',
+    {'R': 'Brustkorb und Schultern drehen 45° nach rechts um die Rumpfachse; die Hände wandern auf einem Bogen neben '
+          'die rechte Hüfte (27 cm rechts der Mitte, 35 cm hoch).', 'L': 'Gespiegelt nach links.'},
+    'Becken, Knie, Füße, Rumpfneigung 45°.',
+    'Gesäß und Fersen am Boden.'),
+   [['M', 'R', s(0.6)], ['R', 'M', s(0.6)], ['M', 'L', s(0.6)], ['L', 'M', s(0.6)]] * 2,
+   {'cam': [0.0, -2.4, 0.70], 'target': [0.0, -0.05, 0.35], 'lens': 34},
+   props=[__import__('geraete').matte((0.0, 0.0), laengs='y')],
+   soll={'M': {'knieR': (90, 3), 'ellbogenR': (10, 4), 'becken': (None, None, 10)},
+         'R': {'ellbogenR': (10, 4)}})
