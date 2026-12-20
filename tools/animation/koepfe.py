@@ -6,7 +6,7 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-DEFAULT = 'marshmallow'  # Kopf der gerenderten Clips; Wechsel heißt: alle Clips neu rendern
+DEFAULT = 'visier_schwarz'  # Kopf der gerenderten Clips (Maurer, 20.12.2026); Wechsel heißt: alle Clips neu rendern
 NAMES = ['marshmallow', 'luchador', 'fuchs', 'fechten', 'visier', 'gasmaske', 'taucher', 'disco',
          'visier_schwarz', 'visier_gold', 'visier_augen', 'visier_logo', 'visier_scanner', 'visier_katze', 'visier_kuppel',
          'schwarz_cyan', 'schwarz_streifen', 'schwarz_verlauf', 'schwarz_welle',

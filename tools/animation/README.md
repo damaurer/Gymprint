@@ -9,7 +9,7 @@ daraus mit Gerät und Muskeln der Übung einen Clip, `ffmpeg` kodiert ihn.
 
 - Modell: [Open Anatomy 3D](https://github.com/MervinR07/open-anatomy-3d), `anatomy-male.glb`, CC BY 4.0;
   Anatomie aus BodyParts3D © The Database Center for Life Science, CC BY 4.0.
-- Wir ändern das Modell (Skelett, Posen, Farben je Muskelgruppe, eigene Maske statt des Schädels, siehe „Kopf“).
+- Wir ändern das Modell (Skelett, Posen, Farben je Muskelgruppe, Visierhelm statt des Schädels, siehe „Kopf“).
   Die Clips stehen damit ebenfalls unter Namensnennungspflicht; sie steht in der App unter „Über Gymprint“.
 - Keine anderen Modelle oder Texturen in die Pipeline holen, ohne ihre Lizenz in ADR 0118 zu ergänzen.
 
@@ -25,7 +25,7 @@ Der Schädel des Modells ist ausgeblendet; den Kopf bildet eine Maske aus `koepf
 Schattierung (keine fremden Modelle oder Texturen), am Kopfknochen befestigt. Zur Wahl stehen `marshmallow` (Helm mit
 Orbit-Ring und Logo, bisher), `luchador`, `fuchs` (Origami), `fechten`, `visier`, `gasmaske`, `taucher` und `disco`
 (Spiegelkugel), dazu Visier-Varianten (`VISIERE`: `visier_schwarz`, `_gold`, `_augen`, `_logo`, `_scanner`, `_katze`,
-`_kuppel`). `bin/rig.sh` baut `koepfe.DEFAULT`, `HEAD=<name> bin/rig.sh …` einen anderen. Der Kopf geht nicht in den
+`_kuppel`). `bin/rig.sh` baut `koepfe.DEFAULT` (seit 20.12.2026 `visier_schwarz`: schwarzer Visierhelm mit Equalizer in Magenta), `HEAD=<name> bin/rig.sh …` einen anderen. Der Kopf geht nicht in den
 Clip-Schlüssel ein: nach einem Wechsel von `DEFAULT` alle Clips neu rendern (leeres `MEDIA`).
 
 ```bash
