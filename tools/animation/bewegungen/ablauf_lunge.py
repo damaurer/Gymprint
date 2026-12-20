@@ -1819,3 +1819,33 @@ mv('ex-suspended-split-squat', {'A': _SU_A, 'B': _SU_B},
    props=suspended_props(),
    soll={'A': {'knieR': (10, 1), 'rumpf': (0, 2), 'becken': (None, None, 82), 'knoechelL': (None, None, 61)},
          'B': {'knieR': (95, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'knoechelL': (None, None, 51)}})
+
+
+# ---------- #2089 Einseitige Ausfallschritte ----------
+# Feste Schrittstellung, linker Ballen 90 cm hinter dem rechten Sprunggelenk. Unten rechtes Knie 90°, linkes Knie 5 cm
+# über dem Boden: bei dieser Schrittweite steht das rechte Schienbein 5° vor, Becken 53 cm. Oben beide Knie 10°: Becken
+# 84 cm, 1,6 cm weiter vorn (fast senkrecht). Lage oben fest eingetragen (Bisektion über Höhe und Lage des Beckens).
+def fixed_split(front='R', z=0.8367, dy=-0.0285):
+    rear = 'R' if front == 'L' else 'L'
+    low, _ = lunge_low(front, shin=5.0, knee=90.0, lean=0.0, gap=0.05, ball=0.90, x=LG_X)
+    af, ar = joint(low, 'foot' + front), joint(low, 'foot' + rear)
+    c = _hip_mid(low)
+    p = body((0.0, c[1] + dy, z), 0.0, head=0.0)
+    p = ankle_to(p, front, af, pole=(0.0, -1.0, 0.0))
+    p['foot' + front] = low['foot' + front]
+    p = ankle_to(p, rear, ar, pole=(0.0, -1.0, -0.3))
+    p['foot' + rear] = low['foot' + rear]
+    return hands_on_hips(p), hands_on_hips(low)
+
+
+_UL_A, _UL_B = fixed_split('R')
+mv('ex-unilateral-lunges', {'A': _UL_A, 'B': _UL_B},
+   ('Feste Schrittstellung: rechter Fuß flach vorn, linker Ballen 90 cm hinter dem rechten Sprunggelenk, Spur 18 cm; '
+    'beide Knie 10°, Becken 84 cm; Rumpf senkrecht; Hände an den Hüften.',
+    {'B': 'Unten: Becken 53 cm; rechtes Knie 90°, Schienbein 5° vor; linkes Knie 5 cm über dem Boden.'},
+    'Füße, Rumpf senkrecht, Becken fast senkrecht.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   [['A', 'B', s(1.2)], ['B', 'A', s(1.2)], ['A', 'B', s(1.2)], ['B', 'A', s(1.2)]],
+   {'cam': [-3.6, 0.45, 0.90], 'target': [0.0, 0.45, 0.75], 'lens': 40},
+   soll={'A': {'knieL': (10, 1), 'knieR': (10, 1), 'rumpf': (0, 2), 'becken': (None, None, 84)},
+         'B': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 53), 'zehenL': (None, -90, None)}})

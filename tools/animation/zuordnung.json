@@ -4396,7 +4396,7 @@
   "motion": "m-hip-thrust-one-floor"
  },
  "ex-unilateral-lunges": {
-  "motion": "m-split-squat-pulse"
+  "motion": "a-unilateral-lunges"
  },
  "ex-upper-back": {
   "motion": "m-upper-back-lift"
