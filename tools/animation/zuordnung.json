@@ -352,7 +352,7 @@
   "motion": "m-bear-pull-through"
  },
  "ex-bear-crawl-sled-drags": {
-  "motion": "m-bear-crawl-sled"
+  "motion": "a-bear-crawl-sled-drags"
  },
  "ex-bear-walk-2": {
   "motion": "m-bear-walk"

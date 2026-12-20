@@ -15,22 +15,22 @@ Gürtelrückseite zum Schlitten.
 
 ## Ausgangsposition
 
-- Hände schulterbreit am Boden 60 cm vor den Füßen, Arme gestreckt; Füße hüftbreit; Knie 70°, Hüfte 100°, Rücken
-  flach, Becken etwas höher als die Schultern (Hüfte 70 cm, Schultern 60 cm).
+- Hände schulterbreit am Boden unter den Schultern, 75 cm vor den Fußspitzen, Arme gestreckt; Füße hüftbreit auf den
+  Ballen; Knie 70°, Hüfte 100°, Rücken flach, Becken etwas höher als die Schultern (Hüfte 70 cm, Schultern 60 cm).
 - Kette läuft vom Gürtel am Kreuzbein schräg nach hinten unten zum Schlitten.
 
 ## Ablauf (ein Doppelschritt 1,4 s)
 
-1. **Rechts (0,0–0,7 s):** rechter Fuß setzt 35 cm nach vorn, Bein streckt sich stoßend (Knie 70° → 30°), Körper schiebt
-   35 cm vor, Schlitten folgt; rechte Hand und linke Hand tappen je 35 cm vor.
+1. **Rechts (0,0–0,7 s):** rechter Fuß steht vorn (Knie 70°), das Bein streckt sich stoßend (Knie 70° → 30°), Körper
+   schiebt 19 cm vor, Schlitten folgt; linker Fuß und rechte Hand setzen je 38 cm vor (über Kreuz).
 2. **Links (0,7–1,4 s):** gespiegelt.
 
 ## Wege
 
 | Punkt | Anfang | Je Doppelschritt | Bahn |
 |---|---|---|---|
-| Becken | 70 cm hoch | 70 cm vorwärts | ±3 cm |
-| Schlitten | 3 m hinter dem Becken | 70 cm vorwärts | gleitet |
+| Becken | 70 cm hoch | 38 cm vorwärts | ±3 cm |
+| Schlitten | 3 m hinter dem Becken | 38 cm vorwärts | gleitet |
 
 ## Bleibt ruhig
 

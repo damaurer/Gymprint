@@ -236,3 +236,109 @@ mv('ex-backward-drag', backward_drag(),
    props=drag_props(),
    soll={'A': {'knieL': (40, 3), 'knieR': (10, 3), 'rumpf': (-15, 3)},
          'C': {'knieR': (40, 3), 'knieL': (10, 3), 'rumpf': (-15, 3)}})
+
+
+# ---------- #1999 Schlittenziehen im Bärengang ----------
+# Bärenstellung: Hüfte 70 cm, Schultern 60 cm, Arme senkrecht, Fußballen am Boden. Gehen mit mitgeführter Ansicht:
+# Becken bleibt, Hände und Füße am Boden gleiten je halben Doppelschritt 20 cm nach hinten.
+BC_HIP = 0.70
+BC_SH = 0.60
+BC_ANK = 0.14                         # Sprunggelenk über dem Boden (Fußballen, Zehen aufgestellt)
+BC_FX = 0.10
+BC_HX = 0.165                         # Hände schulterbreit
+
+
+def bear_trunk(hip_z=BC_HIP, sh_z=BC_SH):
+    """Rumpf fast waagerecht: Neigung so, dass die Schultergelenke auf sh_z liegen; Kopf in Verlängerung."""
+    import messung
+    lo, hi = 60.0, 130.0
+    for _ in range(30):
+        lean = (lo + hi) / 2
+        p = body((0.0, 0.0, hip_z), lean, head=lean - 15)
+        z = messung.winkel(p, ROOT0)[1]['schulterR'][2] / 100
+        lo, hi = (lean, hi) if z > sh_z else (lo, lean)
+    return p
+
+
+def ball_foot(p, side, x, yv, up=0.0):
+    """Fuß auf dem Ballen: Sprunggelenk BC_ANK (+ up) hoch, Zehen 4,7 cm über dem Boden (bzw. mit angehoben)."""
+    p = ankle_to(p, side, [x, -yv, BC_ANK + up], pole=(0.0, -1.0, -1.2))
+    dz = BC_ANK - 0.047
+    p['foot' + side] = dir_to('foot' + side, [0.0, -math.sqrt(0.173 ** 2 - dz ** 2), -dz])
+    return p
+
+
+def palm(p, side, x, yv, up=0.0):
+    """Hand flach am Boden (Handgelenk 5 cm hoch), Finger nach vorn, Ellbogen nach hinten."""
+    sx = 1 if side == 'L' else -1
+    return hand_to(p, side, [x, -yv + 0.04, 0.05 + up], [sx * 0.3, 1.0, 0.0], hand=[0.0, -1.0, -0.02])
+
+
+def _knee_foot(p0, side, x, knee, lo=0.15, hi=0.75):
+    """Abstand des Sprunggelenks hinter dem Becken, bei dem das Bein den Kniewinkel knee hat."""
+    import messung
+    for _ in range(30):
+        y = (lo + hi) / 2
+        k = messung.winkel(ball_foot(p0, side, x, -y), ROOT0)[0]['knie' + side]
+        lo, hi = (lo, y) if k < knee else (y, hi)
+    return y
+
+
+def bear_poses(knee_front, knee_back, sh_y=None):
+    """Vier Posen eines Doppelschritts (A: rechts vorn aufgesetzt, links hinten; C gespiegelt; B/D Mitte mit
+    Schwungbein und Schwunghand 4 cm angehoben). Gibt Posen und die Lage des Beckens zurück."""
+    import messung
+    t = bear_trunk()
+    sh = messung.winkel(t, ROOT0)[1]['schulterR'][1] / 100 if sh_y is None else sh_y
+    front = -_knee_foot(t, 'R', -BC_FX, knee_front)
+    back = -_knee_foot(t, 'R', -BC_FX, knee_back)
+    step = front - back                # Schrittlänge = Weg des Körpers je halben Doppelschritt
+    mid = (front + back) / 2
+
+    def pose(feet, hands, swing_foot=None, swing_hand=None):
+        p = dict(t)
+        for side, yv in feet.items():
+            p = ball_foot(p, side, BC_FX if side == 'L' else -BC_FX, yv, 0.05 if side == swing_foot else 0.0)
+        for side, yv in hands.items():
+            p = palm(p, side, BC_HX if side == 'L' else -BC_HX, yv, 0.04 if side == swing_hand else 0.0)
+        return p
+    h0, h1 = sh + step / 2, sh - step / 2
+    return {'A': pose({'R': front, 'L': back}, {'R': h1, 'L': h0}),
+            'B': pose({'R': mid, 'L': mid}, {'R': sh, 'L': sh}, 'L', 'R'),
+            'C': pose({'R': back, 'L': front}, {'R': h0, 'L': h1}),
+            'D': pose({'R': mid, 'L': mid}, {'R': sh, 'L': sh}, 'R', 'L')}
+
+
+BC_SLED = 3.0
+
+
+def bear_sled():
+    return bear_poses(70, 30)
+
+
+def bear_sled_props(poses):
+    import messung
+    pt = messung.winkel(poses['A'], ROOT0)[1]
+    belt = [0.0, -pt['becken'][1] / 100 + 0.10, pt['becken'][2] / 100 + 0.06]      # Gürtel am Kreuzbein
+    eye = G.schlitten_oese(BC_SLED - 0.10, hinten=True)
+    return G.schlitten(BC_SLED - 0.10, hinten=True) + [
+        {'t': 'line', 'from': belt, 'to': eye, 'r': 0.008, 'color': '#8C93A0', 'metal': 0.9},
+        G.quader(-0.17, 0.17, belt[1] - 0.06, belt[1] + 0.01, belt[2] - 0.05, belt[2] + 0.02, '#1A1D24')]
+
+
+_BS = bear_sled()
+mv('ex-bear-crawl-sled-drags', _BS,
+   ('Bärenstellung mit Hüftgürtel, Kette 3 m zum Schlitten (40 kg) hinter der Person: Hände schulterbreit unter den '
+    'Schultern, Arme gestreckt, Fußballen hüftbreit, Hüfte 70 cm, Schultern 60 cm.',
+    {'A': 'Rechter Fuß vorn aufgesetzt (Knie 70°), linkes Bein gestreckt (Knie 30°).',
+     'B': 'Rechtes Bein stößt, linker Fuß und rechte Hand setzen nach vorn.',
+     'C': 'Linker Fuß vorn aufgesetzt, rechtes Bein gestreckt.',
+     'D': 'Linkes Bein stößt, rechter Fuß und linke Hand setzen nach vorn.'},
+    'Rücken flach, Becken auf gleicher Höhe; Kette gespannt.',
+    'Hände und Fußballen am Boden, Knie nie am Boden; Ansicht geht mit der Person mit.'),
+   [['A', 'B', 8], ['B', 'C', 9], ['C', 'D', 8], ['D', 'A', 9]] * 4,
+   {'cam': [-4.8, 1.55, 0.80], 'target': [0.0, 1.55, 0.40], 'lens': 30},
+   props=bear_sled_props(_BS),
+   soll={'A': {'knieR': (70, 3), 'knieL': (30, 3), 'huefteR': (100, 5), 'becken': (None, None, 70),
+               'schulterR': (None, None, 60)},
+         'C': {'knieL': (70, 3), 'knieR': (30, 3), 'huefteL': (100, 5)}})

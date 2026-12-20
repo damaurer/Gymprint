@@ -398,8 +398,8 @@ def abwurf_plattform(kante_y, hoehe=1.20, mitte_x=0.0):
 
 
 # ---------- Schlitten (#1910, schlitten.md) ----------
-def schlitten(nah_y, mitte_x=0.0, scheiben=2):
-    """Prowler: zwei Kufen 100 cm (40 cm auseinander, vorn hochgebogen) ab nah_y m vor dem Ursprung (vorn = −y),
+def schlitten(nah_y, mitte_x=0.0, scheiben=2, hinten=False):
+    """hinten: Schlitten hinter dem Ursprung (nah_y m nach hinten), sonst davor. Prowler: zwei Kufen 100 cm (40 cm auseinander, vorn hochgebogen) ab nah_y m vor dem Ursprung (vorn = −y),
     zwei senkrechte Stangen Ø 38 mm, 110 cm hoch, 55 cm auseinander am fernen Ende, tiefe Griffe auf 50 cm,
     Scheibenhorn mittig mit scheiben × 20 kg, Zugöse am nahen Ende (Punkt schlitten_oese)."""
     y0, y1 = -nah_y, -(nah_y + 1.0)
@@ -420,8 +420,16 @@ def schlitten(nah_y, mitte_x=0.0, scheiben=2):
         out.append({'t': 'line', 'from': [mitte_x, ym, z], 'to': [mitte_x, ym, z + 0.04], 'r': 0.225,
                     'color': '#24272F'})
     out.append(rohr([mitte_x, y0 + 0.01, 0.10], [mitte_x, y0 + 0.05, 0.10], 0.02, SCHWARZ))        # Zugöse
-    return out
+    return [_spiegel_y(o) for o in out] if hinten else out
 
 
-def schlitten_oese(nah_y, mitte_x=0.0):
-    return [mitte_x, -nah_y + 0.05, 0.10]
+def _spiegel_y(o):
+    o = dict(o)
+    for k in ('loc', 'from', 'to'):
+        if isinstance(o.get(k), list):
+            o[k] = [o[k][0], -o[k][1], o[k][2]]
+    return o
+
+
+def schlitten_oese(nah_y, mitte_x=0.0, hinten=False):
+    return [mitte_x, (nah_y - 0.05) if hinten else (-nah_y + 0.05), 0.10]
