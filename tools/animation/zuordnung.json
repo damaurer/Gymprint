@@ -1085,7 +1085,7 @@
   "motion": "m-tri-skull-decline"
  },
  "ex-decline-oblique-crunch": {
-  "motion": "m-decline-oblique"
+  "motion": "a-decline-oblique-crunch"
  },
  "ex-decline-push-up": {
   "motion": "m-pushup-decline"

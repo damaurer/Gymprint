@@ -503,3 +503,57 @@ mv('ex-core-rotation', _CR,
    soll={'M': {'knieR': (90, 3), 'becken': (None, None, 10), 'knoechelR': (None, None, 13)},
          'R': {'griffL': (None, None, 10), 'griffR': (None, None, 10)},
          'L': {'griffL': (None, None, 10), 'griffR': (None, None, 10)}})
+
+
+# ---------- #2109 Schräger Negativ-Crunch ----------
+# Negativbank −20° (Beine eingehakt wie ablauf_chest_fly.lying 'hook'); der Rumpf ab der Lende hebt sich um lift° von
+# der Bankfläche (Becken bleibt liegen) und dreht turn° um die Rumpfachse (links +).
+DC_PIVOT = (0.05, 0.44)
+DC_INCL = -20.0
+
+
+def decline_crunch(lift, turn=0.0, solve=False):
+    """lift = Winkel der Rumpflinie (Hüft- zu Schultermitte) gegen die Bankfläche."""
+    from ablauf_chest_fly import lying
+    from ablauf_lib import hand_body, turn_about
+    p0 = lying(DC_INCL, DC_PIVOT, feet='hook')
+    if solve:
+        def elev(a):
+            q = turn_about(p0, UPPER, [1.0, 0.0, 0.0], a)
+            c, sm = _hip_mid(q), _sh_mid(q)
+            return math.degrees(math.atan2(sm[2] - c[2], sm[1] - c[1])) - DC_INCL - lift
+        return _bisect(elev, 0.0, 120.0)
+    p = turn_about(p0, UPPER, [1.0, 0.0, 0.0], DC_LIFT[lift])
+    if turn:
+        c, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, UPPER, [sm[i] - c[i] for i in range(3)], turn)
+    p = hand_body(p, 'R', (0.02, 0.24, 0.13), (1.0, -0.6, -0.3), hand=(0.0, 1.0, -0.3))     # Ellbogen nach vorn
+    K, H = joint(p, 'shinL'), joint(p, 'thighL')
+    p = hand_to(p, 'L', [0.6 * K[0] + 0.4 * H[0], 0.6 * K[1] + 0.4 * H[1], 0.6 * K[2] + 0.4 * H[2] + 0.08],
+                [1.0, 0.3, 0.2], hand=[0.0, -1.0, -0.2])
+    return p
+
+
+DC_LIFT = {35.0: 51.0, 70.0: 95.84}      # decline_crunch(l, solve=True): Drehung der Lende für l° gegen die Bank
+
+
+def dc_props():
+    import geraete as G
+    from ablauf_chest_fly import lying
+    a = joint(lying(DC_INCL, DC_PIVOT, feet='hook'), 'footR')
+    return G.hantelbank(DC_INCL, 0.0, DC_PIVOT, rollen=(a[1] - 0.075, a[2] + 0.07))
+
+
+_DC = {'A': decline_crunch(35.0), 'T': decline_crunch(70.0, 35.0)}
+mv('ex-decline-oblique-crunch', _DC,
+   ('Hantelbank als Negativbank (−20°, Kopf tiefer), Unterschenkel hinter den Fußrollen eingehakt, Knie 90°; Becken '
+    'auf dem Polster, Rumpf 35° von der Bankfläche angehoben; rechte Hand neben dem rechten Ohr, Ellbogen nach vorn, '
+    'linke Hand auf dem linken Oberschenkel.',
+    {'T': 'Rumpf beugt weiter auf 70° zur Bankfläche und dreht 35° nach links; der rechte Ellbogen zeigt zum linken '
+          'Knie.'},
+    'Füße unter den Rollen, Becken auf der Bank.',
+    'Becken auf dem Polster, Unterschenkel an den Rollen.'),
+   [['A', 'T', s(1.2)], ['T', 'T', s(0.4)], ['T', 'A', s(1.4)]] * 2,
+   {'cam': [-1.45, -1.55, 1.10], 'target': [0.0, 0.05, 0.70], 'lens': 32}, ground='none',
+   props=dc_props(),
+   soll={'A': {'knieR': (90, 3), 'rumpf': (-75, 3)}, 'T': {'knieR': (90, 3), 'becken': (0, -8, 53)}})

@@ -15,12 +15,13 @@ Gerät: [Schrägbank](../geraete/schraegbank.md) als Negativbank (−20°), Fuß
 ## Ausgangsposition
 
 Rückenlage kopfabwärts, Füße unter den Rollen, Knie 90°; Rumpf gegen die Bankfläche 35° angehoben; rechte Hand neben dem
-rechten Ohr, linke Hand auf dem linken Oberschenkel.
+rechten Ohr (Ellbogen nach vorn), linke Hand auf dem linken Oberschenkel.
 
 ## Ablauf (eine Wiederholung 3,0 s, nach dem Satz wechseln)
 
 1. **Hoch mit Drehung (0,0–1,2 s):** Rumpf beugt weiter auf 70° zur Bankfläche und dreht 35° nach links; der rechte
-   Ellbogen kommt 10 cm vor das linke Knie.
+   Ellbogen zeigt zum linken Knie (bei 70° zur Bank bleibt er noch rund 80 cm davor; 10 cm erreicht er erst bei fast
+   ganz eingerolltem Rumpf).
 2. **Halten (1,2–1,6 s).**
 3. **Zurück (1,6–3,0 s):** auf 35°, nicht ablegen.
 
@@ -28,7 +29,7 @@ rechten Ohr, linke Hand auf dem linken Oberschenkel.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Ellbogen | über der rechten Schulter | 10 cm vor dem linken Knie | Bogen schräg |
+| Rechter Ellbogen | vor der rechten Schulter | zeigt zum linken Knie, rund 80 cm davor | Bogen schräg |
 
 ## Bleibt ruhig
 
