@@ -3758,7 +3758,7 @@
   "motion": "m-sleeper"
  },
  "ex-sliding-lateral-lunge": {
-  "motion": "m-lateral-lunge-slide"
+  "motion": "a-sliding-lateral-lunge"
  },
  "ex-sloper-hanging": {
   "motion": "m-dead-hang"

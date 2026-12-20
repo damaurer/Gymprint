@@ -1462,3 +1462,66 @@ mv('ex-single-leg-lunge-with-kettlebell', {'A': _GL[0], 'V': _GL[1], 'T': _GL[2]
    props=horns_props(0.105, TG_KB_COLOR),
    soll={'B': {'knieR': (90, 1), 'knieL': (90, 1.5), 'rumpf': (0, 2), 'becken': (None, None, 55.5)},
          'A': {'knieL': (2, 2), 'knieR': (2, 2), 'rumpf': (0, 2)}})
+
+
+# ---------- #2081 Seitlicher Ausfallschritt mit Gleiten ----------
+# Linkes Knie 95°, Rumpf 30° vor, Becken 15 cm zurück, rechter Fuß 70 cm gleitend: das linke Schienbein steht 35° vor
+# (Knie über den Zehen), das Becken bleibt auf 64 cm, Hüfte 90°. Gleitscheibe Ø 18 cm, 1 cm hoch; im Stand gleicht das
+# rechte Knie die Scheibe mit 9° Beugung aus.
+SL_DISC = 0.01
+
+
+def _straight_to_z(p, side, z):
+    """Bein gestreckt in derselben Richtung um die Hochachse, bis das Sprunggelenk auf Höhe z liegt."""
+    H = joint(p, 'thigh' + side)
+    A = joint(p, 'foot' + side)
+    h = math.hypot(A[0] - H[0], A[1] - H[1])
+    L_ = math.dist(H, A)
+    hn = math.sqrt(L_ * L_ - (H[2] - z) ** 2)
+    d = [(A[0] - H[0]) * hn / h, (A[1] - H[1]) * hn / h, z - H[2]]
+    fd = p['foot' + side]
+    p['thigh' + side] = dir_to('thigh' + side, d)
+    p['shin' + side] = dir_to('shin' + side, d)
+    p['foot' + side] = fd
+    return p
+
+
+def with_disc(p, side='R'):
+    """Pose-Punkt DISC: Mitte der Gleitscheibe unter dem Fuß (zwischen Sprunggelenk und Zehen) am Boden."""
+    a, t = joint(p, 'foot' + side), fk_end(p, 'foot' + side)
+    return dict(p, DISCx=(a[0] + t[0]) / 2, DISCy=(a[1] + t[1]) / 2 + 0.02, DISCz=0.0)
+
+
+def fk_end(p, bone):
+    from lib import fk
+    return fk(p, ROOT0)[bone][1]
+
+
+def sliding_low():
+    sh = _bisect(lambda a: math.dist(joint(lat_low('L', 0.15, a, 30.0, LG_X, 95.0)[0], 'footL'),
+                                     joint(lat_low('L', 0.15, a, 30.0, LG_X, 95.0)[0], 'footR')) - 0.88, 30.0, 37.0)
+    p, _ = lat_low('L', 0.15, sh, 30.0, LG_X, 95.0)
+    a = joint(p, 'footL')
+    p['dx'] += LG_X - a[0]
+    p = _straight_to_z(p, 'R', LG_ANK + SL_DISC)
+    return with_disc(goblet(p))
+
+
+_SLD_A = with_disc(goblet(lat_pose((0.0, 0.0, LG_STAND + 0.0065), 0.0,
+                                   {'L': ((LG_X, 0.0, LG_ANK), FOOT_STAND, (0.0, -1.0, 0.0)),
+                                    'R': ((-LG_X, 0.0, LG_ANK + SL_DISC), FOOT_STAND, (0.0, -1.0, 0.0))})))
+_SLD_B = sliding_low()
+mv('ex-sliding-lateral-lunge', {'A': _SLD_A, 'B': _SLD_B},
+   ('Stand hüftbreit (Hüftgelenke 94 cm), Kettlebell 12 kg im Goblet-Griff vor dem Brustbein (Kugelmitte 125 cm), '
+    'rechter Fuß auf der Gleitscheibe (Ø 18 cm, 1 cm).',
+    {'B': 'Rechter Fuß 70 cm nach rechts geglitten, Bein gestreckt; linkes Knie 95° (Schienbein 35° vor, Knie über den '
+          'Zehen), Hüfte 90°; Becken 64 cm, 15 cm zurück; Rumpf 30° vor.'},
+    'Linker Fuß, Kettlebell am Körper.',
+    'Linker Fuß flach, rechter Fuß flach auf der Scheibe.'),
+   [['A', 'B', s(1.6)], ['B', 'A', s(1.9)], ['A', 'A', s(0.4)]],
+   {'cam': [0.3, -4.6, 0.90], 'target': [-0.25, 0.0, 0.70], 'lens': 42},
+   props=horns_props(0.105, TG_KB_COLOR) + [G.rohr({'at': 'p:DISC', 'off': [0.0, 0.0, 0.0]},
+                                                   {'at': 'p:DISC', 'off': [0.0, 0.0, SL_DISC]}, 0.09, G.NEUTRAL)],
+   soll={'B': {'knieL': (95, 1), 'knieR': (0, 1), 'rumpf': (30, 1), 'becken': (None, -15, 63.6), 'huefteL': (90, 2),
+               'fussabstand': (88, 1.5)},
+         'A': {'knieL': (2, 2), 'knieR': (9, 3), 'rumpf': (0, 2)}})

@@ -14,12 +14,15 @@ Gleitscheibe Ø 18 cm unter dem rechten Fuß.
 
 ## Ausgangsposition
 
-Stand hüftbreit, Kettlebell vor dem Brustbein (125 cm), rechter Fuß auf der Scheibe.
+Stand hüftbreit (Hüftgelenke 94 cm), Kettlebell vor dem Brustbein (Kugelmitte 125 cm), rechter Fuß auf der Scheibe
+(rechtes Knie gleicht die 1 cm mit 9° Beugung aus).
 
 ## Ablauf (eine Wiederholung 3,5 s, alle rechts gleitend)
 
-1. **Gleiten (0,0–1,6 s):** rechter Fuß gleitet 70 cm nach rechts, Bein gestreckt; linkes Knie beugt auf 95°, linke Hüfte
-   80°; Becken sinkt 90 → 55 cm, schiebt 15 cm nach hinten; Rumpf 30° vor.
+1. **Gleiten (0,0–1,6 s):** rechter Fuß gleitet 70 cm nach rechts, Bein gestreckt; linkes Knie beugt auf 95° (Schienbein
+   35° vor, Knie über den Zehen), linke Hüfte 90°; Becken (Hüftgelenke) sinkt 94 → 64 cm, schiebt 15 cm nach hinten;
+   Rumpf 30° vor. Mit 70 cm Gleitweg, Knie 95° und gestrecktem rechtem Bein steht das Becken nicht tiefer; Hüfte 80°
+   ginge bei 30° Rumpfneigung nur mit dem Becken vor den Füßen.
 2. **Zurück (1,6–3,5 s):** linkes Bein streckt, der rechte Fuß wird zurückgezogen.
 
 ## Wege
@@ -27,7 +30,7 @@ Stand hüftbreit, Kettlebell vor dem Brustbein (125 cm), rechter Fuß auf der Sc
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Gleitscheibe | unter der Hüfte rechts | 70 cm weiter rechts | gerade am Boden |
-| Becken | 90 cm | 55 cm | nach unten links hinten |
+| Becken (Hüftgelenke) | 94 cm | 64 cm, 15 cm zurück | nach unten hinten, über das linke Bein |
 
 ## Bleibt ruhig
 
