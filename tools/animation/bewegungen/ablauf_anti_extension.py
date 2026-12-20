@@ -718,3 +718,63 @@ mv('ex-incline-plank-with-alternate-floor-touch',
                'knoechelR': (None, None, 70)},
          'R2': {'abduktionR': (25, 2), 'huefteR': (55, 3), 'knieR': (0, 2), 'zehenR': (-50.5, None, 4.6)},
          'L2': {'abduktionL': (25, 2), 'zehenL': (50.5, None, 4.6)}})
+
+
+# ---------- #2029 L-Sit mit Fußstütze ----------
+# Langsitz, Rumpf senkrecht, Beine gestreckt geschlossen, Fersen am Boden (Sprunggelenke 7,5 cm). Mit flachen Händen
+# reichen die gestreckten Arme des Modells nicht unter das Gesäß (Schultergelenke im Sitz 61 cm, Arm bis zum Handgelenk
+# 54 cm): die Hände stützen auf niedrigen Griffen (Griffmitte 6 cm), dann hebt das Strecken der Arme das Becken 6 cm.
+LS_SIT = 0.10
+LS_LIFT = 0.06
+LS_ANK = 0.075
+LS_HX = 0.19
+
+
+def lsit_support(lift, legs_ank=LS_ANK, lean=0.0, legs=None):
+    """Becken lift über dem Sitz; Beine gestreckt zu den Fersen am Boden (bzw. Erhebung legs über der Waagerechten)."""
+    hip = (0.0, 0.0, LS_SIT + lift)
+    p = body(hip, lean, head=lean)
+    for side, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + side)
+        if legs is None:
+            dz = legs_ank - h[2]
+            v = [sx * 0.045 - h[0], -math.sqrt(LEG * LEG - dz * dz), dz]
+        else:
+            e = math.radians(legs)
+            v = [sx * 0.045 - h[0], -LEG * math.cos(e), LEG * math.sin(e)]
+        p['thigh' + side] = dir_to('thigh' + side, v)
+        p['shin' + side] = dir_to('shin' + side, v)
+        p['foot' + side] = dir_to('foot' + side, [0.0, -0.45, 0.89])          # Fußspitzen locker nach oben
+    return p
+
+
+def ls_grip_z():
+    """Griffhöhe, bei der die Arme mit gehobenem Becken genau gestreckt senkrecht sind."""
+    p = lsit_support(LS_LIFT)
+    S = joint(p, 'upperarmR')
+    return S[2] - math.sqrt((_arm_len('R') - 1e-4) ** 2 - (LS_HX - abs(S[0])) ** 2)
+
+
+def lsit_arms(p, gz):
+    S = joint(p, 'upperarmR')
+    for side, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, side, [sx * LS_HX, S[1], gz], [sx * 0.2, 1.0, 0.0])
+    return p
+
+
+LS_GZ = 0.0608                       # ls_grip_z()
+_LS_S = lsit_arms(lsit_support(0.0), LS_GZ)
+mv('ex-l-sit-foot-supported', {'S': _LS_S, 'U': lsit_arms(lsit_support(LS_LIFT), LS_GZ)},
+   ('Langsitz am Boden, Beine gestreckt und geschlossen, Fersen am Boden; Hände auf niedrigen Stützgriffen (Griffmitte '
+    '6 cm) neben den Hüften, Finger nach vorn.',
+    {'S': 'Sitz: Gesäß am Boden, Ellbogen gebeugt.',
+     'U': 'Arme gestreckt senkrecht, Schultern tief, Becken 6 cm gehoben zwischen den Händen, Beine gestreckt leicht '
+          'abfallend (Hüfte 85°), Fersen tragen mit; Rumpf senkrecht; halten, dann absetzen.'},
+    'Arme, Beine, Rumpf senkrecht.',
+    'Fersen am Boden, Hände auf den Griffen.'),
+   [['S', 'U', 24], ['U', 'U', 96], ['U', 'S', 24]],
+   {'cam': [-2.6, -0.35, 0.40], 'target': [0.0, -0.35, 0.33], 'lens': 36}, ground='floor',
+   props=[G.matte((0.0, -0.40), laengs='y')] + G.stuetzgriffe(LS_HX, joint(_LS_S, 'upperarmR')[1], LS_GZ),
+   soll={'U': {'ellbogenR': (0, 3), 'ellbogenL': (0, 5), 'huefteR': (85, 2), 'knieR': (0, 2), 'rumpf': (0, 2),
+               'becken': (None, None, 16)},
+         'S': {'becken': (None, None, 10)}})

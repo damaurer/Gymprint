@@ -460,3 +460,18 @@ def langhantel(pt, achse='x', scheibe=(0.115, 0.02, '#24272F')):
             r, d, c = scheibe
             out.append({'t': 'line', 'from': rel(sg * 0.69), 'to': rel(sg * (0.69 + d)), 'r': r, 'color': c})
     return out
+
+
+def stuetzgriffe(x, y, z=0.06, breit=0.12):
+    """Niedrige Stützgriffe (Liegestützgriffe) bei x = ±x, Mitte y (intern): Griffrohr Ø 3 cm quer bei Höhe z,
+    zwei Füße 4 × 14 cm."""
+    out = []
+    for sx in (-1, 1):
+        cx = sx * x
+        out.append(rohr([cx - breit / 2, y, z], [cx + breit / 2, y, z], 0.015, SCHWARZ))
+        for e in (-1, 1):
+            fx = cx + e * breit / 2
+            out.append(quader(fx - 0.01, fx + 0.01, y - 0.07, y + 0.07, 0.0, 0.015, SCHWARZ))
+            out.append(rohr([fx, y - 0.05, 0.01], [fx, y, z], 0.012, SCHWARZ))
+            out.append(rohr([fx, y + 0.05, 0.01], [fx, y, z], 0.012, SCHWARZ))
+    return out

@@ -2203,7 +2203,7 @@
   "motion": "m-l-sit"
  },
  "ex-l-sit-foot-supported": {
-  "motion": "m-l-sit-feet"
+  "motion": "a-l-sit-foot-supported"
  },
  "ex-l-sit-pull-ups": {
   "motion": "m-pullup-lsit"

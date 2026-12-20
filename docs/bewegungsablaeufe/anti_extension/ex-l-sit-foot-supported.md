@@ -9,11 +9,12 @@ während die Fersen leicht am Boden bleiben und einen Teil des Gewichts tragen; 
 
 ## Gerät und Aufbau
 
-Ohne Gerät (Hände flach am Boden oder auf niedrigen Griffen).
+Niedrige Stützgriffe (Griffmitte 6 cm hoch) neben den Hüften. Flach am Boden reichen gestreckte senkrechte Arme nicht:
+im Sitz liegen die Schultergelenke 61 cm hoch, der Arm bis zum Handgelenk misst 54 cm.
 
 ## Position (gehalten)
 
-- **Kontakt:** Hände flach neben den Hüften (Finger nach vorn), Fersen am Boden.
+- **Kontakt:** Hände auf den Griffen neben den Hüften (Finger nach vorn), Fersen am Boden.
 - **Arme:** gestreckt, senkrecht; Schultern tief.
 - **Becken:** 6 cm über dem Boden, zwischen den Händen.
 - **Beine:** gestreckt, geschlossen, nach vorn, leicht abfallend zum Boden (Hüfte 85°), Fersen tragen.
