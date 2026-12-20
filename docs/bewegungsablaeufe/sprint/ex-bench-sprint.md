@@ -22,7 +22,7 @@ Zehen.
 ## Ablauf (ein Wechsel 0,6 s, im Clip 8 Wechsel)
 
 1. **Abdruck (0,0–0,2 s):** rechte Hüfte und rechtes Knie strecken sich (bis 10°), der Körper steigt 35 cm; der linke
-   Fuß löst sich.
+   Fuß löst sich und hängt am Umkehrpunkt 55 cm über dem Boden (das Bein reicht nicht weiter).
 2. **Wechsel in der Luft (0,2–0,35 s):** linkes Knie zieht nach oben vorn, rechtes Bein senkt sich.
 3. **Landung (0,35–0,6 s):** linker Fuß landet flach auf der Box (Ferse 5 cm hinter der Kante), rechter Fuß gleichzeitig
    auf dem Ballen am Boden vor der Box; Arme haben gewechselt.
@@ -31,7 +31,7 @@ Zehen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Becken | 92 cm hoch | 127 cm | auf und ab |
+| Becken | 103 cm hoch | 138 cm | auf und ab, dabei 37 cm vor über den oberen Fuß und zurück |
 | Füße | einer oben, einer unten | gewechselt | Bögen 50 cm hoch |
 
 ## Bleibt ruhig

@@ -394,7 +394,7 @@
   "motion": "m-bench-press-chains"
  },
  "ex-bench-sprint": {
-  "motion": "m-bench-sprint"
+  "motion": "a-bench-sprint"
  },
  "ex-bent-arm-barbell-pullover": {
   "motion": "m-pullover-bar-bent"
