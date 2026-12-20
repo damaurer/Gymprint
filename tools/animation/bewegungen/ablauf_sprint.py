@@ -407,3 +407,80 @@ mv('ex-lunge-sprint', _LJ,
    soll={'AR': {'knieL': (5, 1), 'rumpf': (0, 2)},
          'BR': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 53), 'zehenL': (None, -90, None)},
          'BL': {'knieL': (90, 1), 'rumpf': (0, 2)}})
+
+
+# ---------- #2095 Krallen-Laufdrill ----------
+# Kamera läuft mit (Becken fest bei y 0, Hüftgelenke 92 cm), der Standfuß gleitet unter dem Körper zurück: Aufsatz 10 cm
+# vor der Hüfte, Abdruck 22 cm dahinter. Schwungbein: Ferse zum Gesäß (Oberschenkel senkrecht, Knie 140°), Vorbringen
+# (Oberschenkel waagerecht, Knie 140°: Knie auf Hüfthöhe 92 cm), Krallen (Knie 30°, Aufsatz auf dem Ballen).
+MC_HIP = 0.92
+
+
+def _leg(p, side, thigh_deg, knee, foot):
+    """Schwungbein über Winkel: Oberschenkel thigh_deg vor der Senkrechten, Knie knee gebeugt, Fußrichtung foot."""
+    a, b = math.radians(thigh_deg), math.radians(thigh_deg - knee)
+    p['thigh' + side] = dir_to('thigh' + side, [0.0, -math.sin(a), -math.cos(a)])
+    p['shin' + side] = dir_to('shin' + side, [0.0, -math.sin(b), -math.cos(b)])
+    p['foot' + side] = dir_to('foot' + side, foot)
+    return p
+
+
+def claw_pose(stance, ank_y, swing, phase, arm_front):
+    """stance: Seite am Boden (Sprunggelenk bei ank_y; 'E' = Abdruck auf dem Ballen, 'C' = Aufsatz auf dem Ballen),
+    swing: (Seite, Phase H|K)."""
+    sx = LS_X if stance == 'L' else -LS_X
+    if ank_y == 'E':
+        a = math.radians(60.0)
+        st = ((sx, 0.22, 0.046 + 0.173 * math.sin(a)), _deg_foot(60.0))
+    elif ank_y == 'C':
+        a = math.radians(30.0)
+        st = ((sx, -0.10, 0.046 + 0.173 * math.sin(a)), _deg_foot(30.0))
+    else:
+        st = ((sx, ank_y, LG_ANK), _deg_foot(8.5))
+    p = stance_body((0.0, MC_HIP), 0.0, 0.0, {stance: st})
+    if phase == 'H':
+        p = _leg(p, swing, -5.0, 140.0, [0.0, 0.5, -0.87])
+    else:
+        p = _leg(p, swing, 90.0, 140.0, [0.0, 0.3, -0.95])
+    if arm_front is None:
+        return arms_mid(p)
+    other = 'R' if arm_front == 'L' else 'L'
+    p = arm_to_z(p, arm_front, 90.0, 1.50, 30.0, 120.0)
+    return arm(p, other, -55.0, 90.0)
+
+
+def claw_poses():
+    P = {}
+    P['P0'] = claw_pose('R', 0.079, 'L', 'K', 'R')
+    P['P2'] = claw_pose('L', 0.007, 'R', 'H', None)
+    P['P3'] = claw_pose('L', 0.079, 'R', 'K', 'L')
+    P['P5'] = claw_pose('R', 0.007, 'L', 'H', None)
+    # Abdruck des einen und Aufsatz des anderen Beins zugleich
+    for name, a, b, front in (('P1', 'R', 'L', 'R'), ('P4', 'L', 'R', 'L')):
+        p = claw_pose(a, 'E', b, 'K', front)
+        sx = LS_X if b == 'L' else -LS_X
+        ca = math.radians(18.0)
+        p = ankle_to(p, b, [sx, -0.10, 0.046 + 0.173 * math.sin(ca)], pole=(0.0, -1.0, 0.0))
+        p['foot' + b] = dir_to('foot' + b, _deg_foot(18.0))
+        P[name] = p
+    return P
+
+
+_MC = claw_poses()
+_MC_SEQ = []
+for _i in range(4):
+    _MC_SEQ += [['P0', 'P1', 2], ['P1', 'P2', 4], ['P2', 'P3', 3], ['P3', 'P4', 2], ['P4', 'P5', 4], ['P5', 'P0', 2]]
+mv('ex-moving-claw-series', _MC,
+   ('Lockerer Lauf, Rumpf aufrecht, Hüftgelenke 92 cm, Arme 90°; die Kamera läuft mit.',
+    {'P1': 'Rechts Abdruck (Hüfte gestreckt, Ballen 22 cm hinter der Hüfte), links krallt der Fuß von oben auf den '
+           'Ballen 10 cm vor der Hüfte (Knie 30°).',
+     'P2': 'Rechte Ferse zum Gesäß: Oberschenkel senkrecht, Knie 140°, Ferse 80 cm hoch.',
+     'P3': 'Rechtes Knie vor bis Oberschenkel waagerecht (Knie 92 cm hoch), Ferse bleibt unter dem Gesäß; linker Arm '
+           'vorn auf Kinnhöhe, rechter hinter der Hüfte.',
+     'P4': 'Rechts krallt der Fuß auf den Boden, links Abdruck.'},
+    'Rumpf aufrecht, Kopf.',
+    'Aufsatz auf dem Ballen unter dem Körper, nie weit vorn.'),
+   _MC_SEQ,
+   {'cam': [-3.8, -0.2, 0.90], 'target': [0.0, -0.1, 0.85], 'lens': 40},
+   soll={'P2': {'knieR': (140, 2), 'rumpf': (0, 2)}, 'P3': {'knieR': (140, 2), 'becken': (None, None, 92)},
+         'P4': {'knieR': (30, 6)}})

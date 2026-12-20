@@ -2587,7 +2587,7 @@
   "motion": "m-mountain-climber"
  },
  "ex-moving-claw-series": {
-  "motion": "m-claw-run"
+  "motion": "a-moving-claw-series"
  },
  "ex-muscle-snatch": {
   "motion": "m-muscle-snatch"
