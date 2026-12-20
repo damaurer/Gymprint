@@ -46,9 +46,9 @@ def legs(p, feet, heel=0.0):
     return p
 
 
-def figure(hip, lean, back, feet, heel=0.0):
+def figure(hip, lean, back, feet, heel=0.0, head=None):
     """Körper mit Mitte der Hüftgelenke bei hip = (x, y_vorn, z), Becken lean, Rücken back (Rundrücken: back > lean)."""
-    p = body((hip[0], -hip[1], hip[2]), lean, back=back, head=back - 20)
+    p = body((hip[0], -hip[1], hip[2]), lean, back=back, head=back - 20 if head is None else head)
     return legs(p, feet, heel)
 
 
@@ -154,3 +154,85 @@ mv('ex-atlas-stones', atlas(),
          'C': {'knieR': (100, 4), 'huefteR': (100, 5)},
          'D': {'rumpf': (0, 4)},
          'G': {'rumpf': (-20, 4)}})
+
+
+# ---------- #1998 Schlitten rückwärts ziehen ----------
+# Gehen wie mit mitgeführter Kamera: das Becken bleibt an seiner Stelle, der Standfuß gleitet je halben Doppelschritt
+# 35 cm zum Schlitten (= Körper 35 cm zurück), Schlitten und Gurte gehen mit.
+BD_FX = 0.10                          # Füße hüftbreit
+BD_STEP = 0.35
+BD_HEEL = 10                          # Landefuß auf dem Ballen
+BD_HANDS = (0.12, 0.24, 0.85)         # Griffe: 12 cm seitlich, 24 cm vor dem Becken, 85 cm hoch
+BD_SLED = 2.25                        # Schlitten (Zugöse) 2 m vor den Händen
+
+
+def bd_pose(hip_z, feet, heels, swing=None):
+    """feet = {Seite: y_vorn des Sprunggelenks}; heels = {Seite: Grad}; swing = (Seite, y_vorn, Höhe)."""
+    p = figure((0.0, 0.0, hip_z), -15, -15, {}, 0, head=0)
+    for side, yv in feet.items():
+        x = BD_FX if side == 'L' else -BD_FX
+        p = legs(p, {side: (x, yv)}, heels.get(side, 0.0))
+    if swing:
+        side, yv, up = swing
+        x = BD_FX if side == 'L' else -BD_FX
+        p = ankle_to(p, side, [x, -yv, ANKLE_Z + up], pole=(0.0, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, foot_dir(0.0, out=0.0, down=-10))
+    for side, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, side, [sx * BD_HANDS[0], -BD_HANDS[1], BD_HANDS[2]], [sx * 0.6, 0.3, -1.0])
+    return p
+
+
+def _foot_for_knee(h, side, knee, heel, sign):
+    """y_vorn des Sprunggelenks, bei dem das Bein auf Hüfthöhe h den Kniewinkel knee hat (sign +1 vorn, −1 hinten)."""
+    import messung
+    lo, hi = 0.0, 0.6
+    for _ in range(30):
+        y = (lo + hi) / 2
+        k = messung.winkel(bd_pose(h, {side: sign * y}, {side: heel}), ROOT0)[0]['knie' + side]
+        lo, hi = (lo, y) if k < knee else (y, hi)   # weiter weg = gestreckter
+    return sign * y
+
+
+def backward_drag(solve=False):
+    """Hüfthöhe und Landefuß: Landebein (Ballen) Knie 40°, Stoßbein Knie 10°, Füße 35 cm auseinander; mit solve neu
+    gerechnet (40 s), sonst die so gerechneten Werte."""
+    h, back = 0.9081, -0.1391
+    if solve:
+        lo, hi = 0.84, 0.95
+        for _ in range(25):
+            h = (lo + hi) / 2
+            step = _foot_for_knee(h, 'R', 10, 0, 1) - _foot_for_knee(h, 'L', 40, BD_HEEL, -1)
+            lo, hi = (h, hi) if step > BD_STEP else (lo, h)
+        back = _foot_for_knee(h, 'L', 40, BD_HEEL, -1)
+    front = back + BD_STEP
+    mid = (back + front) / 2
+    p0 = bd_pose(h, {'L': back, 'R': front}, {'L': BD_HEEL})
+    m0 = bd_pose(h, {'L': mid}, {}, ('R', mid + 0.03, 0.09))
+    p1 = bd_pose(h, {'R': back, 'L': front}, {'R': BD_HEEL})
+    m1 = bd_pose(h, {'R': mid}, {}, ('L', mid + 0.03, 0.09))
+    return {'A': p0, 'B': m0, 'C': p1, 'D': m1}
+
+
+BD_SEG = [['A', 'B', 6], ['B', 'C', 5], ['C', 'D', 6], ['D', 'A', 5]]
+
+
+def drag_props():
+    eye = G.schlitten_oese(BD_SLED)
+    return G.schlitten(BD_SLED) + [{'t': 'line', 'from': h, 'to': eye, 'r': 0.012, 'color': '#2A2E37'}
+                                   for h in ('handL', 'handR')]
+
+
+mv('ex-backward-drag', backward_drag(),
+   ('Gesicht zum Schlitten (40 kg), Zuggurte 2 m, Hände an den Griffen auf 85 cm, Arme gestreckt, Rumpf 15° '
+    'zurückgelehnt.',
+    {'A': 'Linker Fuß landet 35 cm hinter dem rechten auf dem Ballen (Knie 40°), das rechte Knie ist gestreckt.',
+     'B': 'Linkes Bein stößt den Körper nach hinten, rechter Fuß schwingt zurück.',
+     'C': 'Rechter Fuß landet auf dem Ballen, linkes Knie auf 10° gestreckt.',
+     'D': 'Rechtes Bein stößt, linker Fuß schwingt zurück.'},
+    'Arme gestreckt, Rumpfneigung; Becken auf gleicher Höhe.',
+    'Stand- und Landefuß am Boden; Ansicht geht mit der Person mit.'),
+   BD_SEG * 6,
+   {'cam': [-3.6, -1.30, 0.90], 'target': [0.0, -1.30, 0.70], 'lens': 30},
+   props=drag_props(),
+   soll={'A': {'knieL': (40, 3), 'knieR': (10, 3), 'rumpf': (-15, 3)},
+         'C': {'knieR': (40, 3), 'knieL': (10, 3), 'rumpf': (-15, 3)}})

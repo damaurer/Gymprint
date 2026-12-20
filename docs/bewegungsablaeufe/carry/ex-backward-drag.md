@@ -13,8 +13,9 @@ Gerät: [Schlitten (Prowler, Zugschlitten)](../geraete/schlitten.md) mit 40 kg; 
 
 ## Ausgangsposition
 
-- Gesicht zum Schlitten, 2 m davor; Füße hüftbreit, Knie 40°, Hüfte 30° gebeugt; Rumpf 15° zurückgelehnt gegen den Zug.
-- Arme gestreckt nach vorn unten, Hände an den Griffen auf Hüfthöhe (85 cm), Gurte gespannt.
+- Gesicht zum Schlitten, 2 m davor; Füße hüftbreit, Knie 40°, Hüfte 8° gebeugt (Becken 91 cm hoch); Rumpf 15°
+  zurückgelehnt gegen den Zug.
+- Arme gestreckt nach vorn unten, Hände an den Griffen auf 85 cm, Gurte gespannt.
 
 ## Ablauf (ein Doppelschritt 0,9 s)
 
@@ -26,7 +27,7 @@ Gerät: [Schlitten (Prowler, Zugschlitten)](../geraete/schlitten.md) mit 40 kg; 
 
 | Punkt | Anfang | Je Doppelschritt | Bahn |
 |---|---|---|---|
-| Becken | 85 cm hoch | 70 cm rückwärts, ±2 cm | gerade |
+| Becken | 91 cm hoch | 70 cm rückwärts, ±2 cm | gerade |
 | Hände | 85 cm, gestreckt | gehen mit | gerade |
 | Schlitten | 2 m vor der Figur | 70 cm | gleitet |
 

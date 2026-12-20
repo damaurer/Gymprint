@@ -195,7 +195,7 @@
   "motion": "m-arm-circles"
  },
  "ex-backward-drag": {
-  "motion": "m-sled-drag-back"
+  "motion": "a-backward-drag"
  },
  "ex-backward-medicine-ball-throw": {
   "motion": "m-ball-throw-back"

@@ -395,3 +395,33 @@ def atlas_stein(pt, r=0.20):
 def abwurf_plattform(kante_y, hoehe=1.20, mitte_x=0.0):
     """Abwurf-Plattform 60 × 60 cm, hoehe hoch; Vorderkante kante_y m vor dem Ursprung (vorn = −y)."""
     return quader(mitte_x - 0.30, mitte_x + 0.30, -(kante_y + 0.60), -kante_y, 0.0, hoehe, '#5E5A52')
+
+
+# ---------- Schlitten (#1910, schlitten.md) ----------
+def schlitten(nah_y, mitte_x=0.0, scheiben=2):
+    """Prowler: zwei Kufen 100 cm (40 cm auseinander, vorn hochgebogen) ab nah_y m vor dem Ursprung (vorn = −y),
+    zwei senkrechte Stangen Ø 38 mm, 110 cm hoch, 55 cm auseinander am fernen Ende, tiefe Griffe auf 50 cm,
+    Scheibenhorn mittig mit scheiben × 20 kg, Zugöse am nahen Ende (Punkt schlitten_oese)."""
+    y0, y1 = -nah_y, -(nah_y + 1.0)
+    out = []
+    for sx in (-1, 1):
+        x = mitte_x + sx * 0.20
+        out.append(rohr([x, y0 + 0.06, 0.10], [x, y0, 0.02], 0.02, SCHWARZ))           # hochgebogen
+        out.append(rohr([x, y0, 0.02], [x, y1, 0.02], 0.02, SCHWARZ))                    # Kufe
+        out.append(rohr([x, y1, 0.02], [x, y1 - 0.06, 0.10], 0.02, SCHWARZ))
+        px = mitte_x + sx * 0.275
+        out.append(rohr([px, y1 + 0.08, 0.04], [px, y1 + 0.08, 1.10], 0.019, SCHWARZ))   # hohe Stange
+        out.append(rohr([px, y1 + 0.08, 0.50], [px, y1 + 0.24, 0.50], 0.017, SCHWARZ))   # tiefer Griff
+    out.append(quader(mitte_x - 0.28, mitte_x + 0.28, y1 + 0.02, y0 - 0.02, 0.03, 0.08, SCHWARZ))   # Plattform
+    ym = (y0 + y1) / 2
+    out.append(rohr([mitte_x, ym, 0.08], [mitte_x, ym, 0.43], 0.025, METALL, 0.9))                  # Scheibenhorn
+    for k in range(scheiben):
+        z = 0.10 + 0.05 * k
+        out.append({'t': 'line', 'from': [mitte_x, ym, z], 'to': [mitte_x, ym, z + 0.04], 'r': 0.225,
+                    'color': '#24272F'})
+    out.append(rohr([mitte_x, y0 + 0.01, 0.10], [mitte_x, y0 + 0.05, 0.10], 0.02, SCHWARZ))        # Zugöse
+    return out
+
+
+def schlitten_oese(nah_y, mitte_x=0.0):
+    return [mitte_x, -nah_y + 0.05, 0.10]
