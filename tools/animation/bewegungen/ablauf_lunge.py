@@ -4,7 +4,7 @@ docs/bewegungsablaeufe/lunge/<slug>.md; SOLL hält die Werte der Beschreibung fe
 import math
 
 import geraete as G
-from ablauf_carry import db_in_hand
+from ablauf_carry import db_in_hand, kb_rack_props
 
 from ablauf_lib import BECKENKAMM, ROOT0, ankle_to, body, dir_to, hand_body, hand_to, joint, s
 
@@ -944,3 +944,197 @@ mv('ex-kettlebell-pistol-squat', {'A': _KP_A, 'B': _KP_B},
                'griffR': (None, None, 120)},
          'B': {'knieR': (150, 1), 'huefteR': (150, 2), 'rumpf': (35, 1), 'becken': (None, -17.5, 23),
                'griffR': (None, None, 70)}})
+
+
+# ---------- Turkish Get-up (Ausfallschritt-Variante) ----------
+def _hip_mid(p):
+    return [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+
+
+def _sh_mid(p):
+    return [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+
+
+def tg_trunk(pelvis, lean, side=0.0, roll=0.0, head=None):
+    """Rumpf: lean Grad vor (negativ zurück), dann side Grad zur linken Seite gekippt (um die Längsachse des Bodens),
+    dann roll Grad um die eigene Längsachse (positiv: rechte Schulter hoch); Mitte der Hüftgelenke bei pelvis."""
+    from ablauf_lib import turn_about
+    from lib import BONES
+    p = body((0.0, 0.0, 1.0), lean, head=lean if head is None else head)
+    if roll:
+        c, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, BONES, [sm[i] - c[i] for i in range(3)], roll)
+    if side:                     # Seitneigung nur in der Wirbelsäule: das Becken bleibt
+        p = turn_about(p, [b for b in BONES if b != 'root' and not b.startswith(('thigh', 'shin', 'foot'))],
+                       [0.0, 1.0, 0.0], side)
+    c = _hip_mid(p)
+    return dict(p, dx=p['dx'] + pelvis[0] - c[0], dy=p['dy'] + pelvis[1] - c[1], dz=p['dz'] + pelvis[2] - c[2])
+
+
+def tg_arm_up(p):
+    """Rechter Arm senkrecht über dem Schultergelenk gestreckt."""
+    for b in ('upperarmR', 'forearmR', 'handR'):
+        p[b] = dir_to(b, [0.0, 0.0, 1.0])
+    return p
+
+
+def tg_elbow(p, hdir, fdir, ez=0.05):
+    """Linker Unterarm am Boden: Ellbogen ez hoch in waagerechter Richtung hdir vom Schultergelenk, Unterarm und Hand
+    flach in Richtung fdir."""
+    from lib import _blen
+    S = joint(p, 'upperarmL')
+    l1 = _blen('upperarmL')
+    dz = ez - S[2]
+    h = math.sqrt(max(l1 * l1 - dz * dz, 0.0))
+    n = math.hypot(hdir[0], hdir[1])
+    p['upperarmL'] = dir_to('upperarmL', [h * hdir[0] / n, h * hdir[1] / n, dz])
+    p['forearmL'] = dir_to('forearmL', [fdir[0], fdir[1], -0.03])
+    p['handL'] = dir_to('handL', [fdir[0], fdir[1], -0.06])
+    return p
+
+
+def _bisect(f, lo, hi, n=40):
+    """Nullstelle von f zwischen lo und hi (Vorzeichenwechsel)."""
+    flo = f(lo)
+    for _ in range(n):
+        m = (lo + hi) / 2
+        fm = f(m)
+        lo, hi, flo = (m, hi, fm) if (fm > 0) == (flo > 0) else (lo, m, flo)
+    return (lo + hi) / 2
+
+
+TG_FOOT_R = (-0.20, -0.45)       # rechtes Sprunggelenk: 45 cm fußwärts der Hüftgelenke, 20 cm rechts der Mitte
+TG_HAND_L = (0.42, 0.0)          # linke Hand flach neben der Hüfte, 42 cm links der Mitte
+TG_KNEE_L = (0.08, 0.05)         # linkes Knie am Boden, 50 cm hinter dem rechten Sprunggelenk
+
+
+def tg_legs(p, left, foot_r=TG_FOOT_R):
+    """Rechter Fuß flach an seinem Platz (Knie nach oben/vorn); linkes Bein: ('dir', Richtung, Fuß) gestreckt oder
+    ('knee', Kniepunkt, Unterschenkelrichtung, Fuß)."""
+    p = ankle_to(p, 'R', [foot_r[0], foot_r[1], LG_ANK], pole=(-0.2, -0.4, 1.0))
+    p['footR'] = dir_to('footR', FOOT_STAND)
+    if left[0] == 'ank':                 # gestreckt bis zum Sprunggelenk am Punkt left[1]
+        H = joint(p, 'thighL')
+        left = ('dir', [left[1][i] - H[i] for i in range(3)], left[2])
+    if left[0] == 'dir':
+        p['thighL'] = dir_to('thighL', left[1])
+        p['shinL'] = dir_to('shinL', left[1])
+        p['footL'] = dir_to('footL', left[2])
+    else:
+        H = joint(p, 'thighL')
+        p['thighL'] = dir_to('thighL', [left[1][i] - H[i] for i in range(3)])
+        p['shinL'] = dir_to('shinL', left[2])
+        p['footL'] = dir_to('footL', left[3])
+    return p
+
+
+def tg_hand(p, hand=TG_HAND_L):
+    """Linke Hand flach am Boden, Finger nach links hinten, Arm gestreckt (Ellbogen nach hinten)."""
+    from ablauf_carry import _arm_len
+    return hand_to(p, 'L', [hand[0], hand[1], 0.05], [0.3, 1.0, 0.0], hand=[0.6, 0.8, -0.02])
+
+
+def _hand_gap(p, hand=TG_HAND_L):
+    """Abstand Schultergelenk – Handgelenkziel minus Armlänge ohne Hand (gestreckter Arm: 0)."""
+    from lib import _blen
+    hd = [0.6, 0.8, -0.02]
+    n = math.sqrt(sum(v * v for v in hd))
+    lh = 0.45 * _blen('handL')
+    W = [hand[0] - lh * hd[0] / n, hand[1] - lh * hd[1] / n, 0.05 - lh * hd[2] / n]
+    return math.dist(joint(p, 'upperarmL'), W) - (_blen('upperarmL') + _blen('forearmL')) + 0.0005
+
+
+TG_KB_COLOR = '#2F6FD0'          # 12 kg blau (Wettkampf)
+
+
+def tg_kb(p):
+    """Kettlebell auf der Außenseite des senkrechten rechten Unterarms (Pose-Punkt KBR), Henkel in der Faust."""
+    w = joint(p, 'handR')
+    return dict(p, KBRx=w[0] - 0.11, KBRy=w[1], KBRz=w[2] - 0.09)
+
+
+def tg_pose(pelvis, lean, side, roll, left, arm, head=None):
+    """Turkish-Get-up-Pose: Rumpf (tg_trunk), Beine (tg_legs), linker Arm ('hand' gestreckt zur Hand am Boden,
+    ('elbow', hdir, fdir) Unterarm am Boden, ('dir', d) gestreckt in Richtung d, ('hang',) hängt), rechter Arm oben."""
+    p = tg_trunk(pelvis, lean, side, roll, head)
+    p = tg_legs(p, left)
+    if arm[0] == 'hand':
+        p = tg_hand(p)
+    elif arm[0] == 'elbow':
+        p = tg_elbow(p, arm[1], arm[2])
+    elif arm[0] == 'dir':
+        for b in ('upperarmL', 'forearmL', 'handL'):
+            p[b] = dir_to(b, arm[1])
+    else:
+        for b in ('upperarmL', 'forearmL', 'handL'):
+            p[b] = dir_to(b, [0.12, 0.0, -1.0])
+    return tg_kb(tg_arm_up(p))
+
+
+def _tg_side(pelvis, lean, roll):
+    return _bisect(lambda a: _hand_gap(tg_trunk(pelvis, lean, side=a, roll=roll)), 0.0, 80.0)
+
+
+TG_LEG_OUT = ('dir', [0.70, -0.71, -0.012], [0.25, -0.35, 1.0])     # linkes Bein gestreckt 45° zur Seite am Boden
+TG_A_LEAN = _bisect(lambda a: _sh_mid(tg_trunk((0.0, 0.0, 0.10), a))[2] - 0.095, -110.0, -90.0)
+TG_E_LEAN = _bisect(lambda a: _sh_mid(tg_trunk((0.0, 0.0, 0.10), a, roll=25.0))[2] - 0.35, -89.0, -40.0)
+TG_H_SIDE = _tg_side((0.0, 0.0, 0.10), -20.0, 15.0)
+TG_B_PELVIS = (0.0, -0.20, 0.40)
+TG_B_SIDE = _tg_side(TG_B_PELVIS, -60.0, 30.0)
+_TG_KZ = 0.06 + math.sqrt(LG_THIGH ** 2 - 0.05 ** 2)
+TG_K_PELVIS = (-0.01, 0.0, _TG_KZ)
+TG_K_SIDE = _tg_side(TG_K_PELVIS, 15.0, 0.0)
+TG_KNEE = ('knee', [TG_KNEE_L[0], TG_KNEE_L[1], 0.06], [0.55, 0.83, 0.06], [0.5, 0.75, -0.42])
+TG_KNEE_BACK = ('knee', [TG_KNEE_L[0], TG_KNEE_L[1], 0.06], [0.0, 0.985, 0.17], [0.0, 0.88, -0.47])
+
+
+def tg_poses():
+    A = tg_pose((0.0, 0.0, 0.10), TG_A_LEAN, 0.0, 0.0, TG_LEG_OUT, ('dir', [0.70, -0.70, -0.06]), head=TG_A_LEAN + 20)
+    E = tg_pose((0.0, 0.0, 0.10), TG_E_LEAN, 0.0, 25.0, TG_LEG_OUT, ('elbow', [0.75, 0.0], [0.5, -0.86]),
+                head=TG_E_LEAN + 30)
+    H = tg_pose((0.0, 0.0, 0.10), -20.0, TG_H_SIDE, 15.0, TG_LEG_OUT, ('hand',), head=-30.0)
+    B = tg_pose(TG_B_PELVIS, -60.0, TG_B_SIDE, 30.0, ('ank', [0.66, -0.80, LG_ANK], [0.25, -0.35, 1.0]), ('hand',),
+                head=-60.0)
+    V = tg_pose(TG_B_PELVIS, -60.0, TG_B_SIDE, 30.0, ('knee', [0.12, -0.05, 0.30], [0.3, 0.9, 0.2], [0.3, 0.6, -0.7]),
+                ('hand',), head=-60.0)
+    K = tg_pose(TG_K_PELVIS, 15.0, TG_K_SIDE, 0.0, TG_KNEE, ('hand',), head=-10.0)
+    U = tg_pose(TG_K_PELVIS, 0.0, 0.0, 0.0, TG_KNEE_BACK, ('hang',), head=-15.0)
+    S = tg_trunk((TG_FOOT_R[0] + 0.09, TG_FOOT_R[1], LG_STAND), 0.0, head=-10.0)
+    for side, x in (('R', TG_FOOT_R[0]), ('L', TG_FOOT_R[0] + 0.18)):
+        S = ankle_to(S, side, [x, TG_FOOT_R[1], LG_ANK], pole=(0.0, -1.0, 0.0))
+        S['foot' + side] = dir_to('foot' + side, FOOT_STAND)
+    for b in ('upperarmL', 'forearmL', 'handL'):
+        S[b] = dir_to(b, [0.12, 0.0, -1.0])
+    S = tg_kb(tg_arm_up(S))
+    return {'A': A, 'E': E, 'H': H, 'B': B, 'V': V, 'K': K, 'U': U, 'S': S}
+
+
+# ---------- #2072 Turkish Get-up (Ausfallschritt-Variante) ----------
+# Die Beschreibung braucht 12 s; Clips dauern höchstens 6 s, der Clip läuft daher doppelt so schnell (Aufstehen 4 s,
+# zurück 2 s). Die linke Hand stützt 42 cm links neben dem Becken, das Knie setzt 5 cm dahinter und 50 cm hinter dem
+# rechten Sprunggelenk ab.
+_TG = tg_poses()
+mv('ex-kettlebell-turkish-get-up-lunge-style', _TG,
+   ('Rückenlage (Hüftgelenke 10 cm, Schultern 9,5 cm); rechter Arm senkrecht gestreckt, Kettlebell 12 kg auf der '
+    'Außenseite des Unterarms (Griff 70 cm über dem Boden); rechtes Knie aufgestellt, Fuß flach 45 cm fußwärts und 20 cm '
+    'rechts; linkes Bein gestreckt 45° zur Seite; linker Arm 45° vom Körper am Boden.',
+    {'E': 'Auf dem linken Unterarm: Rumpf 25° nach links gerollt, Schultern 35 cm hoch.',
+     'H': 'Auf der linken Hand (42 cm links neben dem Becken), Arm gestreckt, Sitz; Griff 125 cm.',
+     'B': 'Hohe Brücke: Hüftgelenke 40 cm (Becken 30 cm angehoben), Stütz auf linker Hand, rechtem Fuß und linker Ferse.',
+     'V': 'Linkes Bein zieht gebeugt unter dem Körper nach hinten.',
+     'K': 'Linkes Knie am Boden, 50 cm hinter dem rechten Sprunggelenk; linke Hand noch am Boden.',
+     'U': 'Halbkniestand frontal: Rumpf aufrecht, linker Unterschenkel nach hinten, Zehen aufgestellt; Griff 162 cm.',
+     'S': 'Stand, Füße 18 cm auseinander; Griff 205 cm.'},
+    'Rechter Arm senkrecht gestreckt, Kettlebell über der rechten Schulter; Blick zur Kettlebell bis zum Knien.',
+    'Rücken, Unterarm, Hand, Fuß und Knie liegen jeweils auf dem Boden auf.'),
+   [['A', 'E', 18], ['E', 'H', 14], ['H', 'B', 14], ['B', 'K', 18, ['V']], ['K', 'U', 14], ['U', 'S', 17],
+    ['S', 'U', 9], ['U', 'K', 8], ['K', 'B', 8, ['V']], ['B', 'H', 8], ['H', 'E', 8], ['E', 'A', 8]],
+   {'cam': [-2.6, -2.4, 1.00], 'target': [0.0, -0.15, 0.60], 'lens': 40},
+   props=kb_rack_props('R', TG_KB_COLOR),
+   soll={'A': {'griffR': (None, None, 70), 'becken': (None, None, 10), 'ellbogenR': (0, 1)},
+         'E': {'schulterL': (None, None, 29), 'schulterR': (None, None, 41), 'ellbogenR': (0, 1)},
+         'H': {'griffR': (None, None, 125.6), 'ellbogenL': (5, 3), 'ellbogenR': (0, 1)},
+         'B': {'becken': (None, 20, 40), 'knieL': (0, 1), 'knoechelL': (None, None, 10.5), 'ellbogenR': (0, 1)},
+         'K': {'knieL': (91, 3), 'knieR': (85, 3), 'ellbogenR': (0, 1), 'becken': (None, 0, 50.6)},
+         'U': {'rumpf': (0, 2), 'becken': (None, 0, 50.6), 'knieL': (93, 3), 'griffR': (None, None, 162.4)},
+         'S': {'knieR': (2, 3), 'griffR': (None, None, 205)}})

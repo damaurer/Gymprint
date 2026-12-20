@@ -2128,7 +2128,7 @@
   "motion": "m-thruster-db"
  },
  "ex-kettlebell-turkish-get-up-lunge-style": {
-  "motion": "m-turkish-get-up"
+  "motion": "a-kettlebell-turkish-get-up-lunge-style"
  },
  "ex-kettlebell-turkish-get-up-squat-style": {
   "motion": "m-turkish-get-up-squat"
