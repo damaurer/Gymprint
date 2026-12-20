@@ -446,6 +446,15 @@ def bauchroller(pt):
             {'t': 'line', 'from': at(0.03), 'to': at(0.16), 'r': 0.015, 'color': '#1A1C22'}]
 
 
+def bosu(x, y, hoehe=0.25, d=0.63):
+    """Bosu-Ball (baelle-rollen.md, #1884): Kuppe Ø 63 cm, 25 cm hoch (mit Platte), blau-grau gummiert, auf einer
+    schwarzen Kunststoffplatte 3 cm; Plattenseite unten."""
+    r0, h = d / 2, hoehe - 0.03
+    R = (r0 * r0 + h * h) / (2 * h)
+    return [{'t': 'line', 'from': [x, y, 0.0], 'to': [x, y, 0.03], 'r': r0, 'color': '#1A1C22'},
+            {'t': 'ball', 'loc': [x, y, hoehe - R], 'r': R, 'color': '#4A5A72'}]
+
+
 # ---------- Langhantel (langhantel.md) ----------
 def langhantel(pt, achse='x', scheibe=(0.115, 0.02, '#24272F')):
     """Olympiastange am Pose-Punkt pt (Stangenmitte): Griffstange Ø 28 mm, 131 cm zwischen den Innenbünden

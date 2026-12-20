@@ -239,3 +239,75 @@ mv('ex-black-widow-knee-slides', _BW,
    soll={'P': {'knieR': (0, 3), 'schulterR': (None, None, 59)},
          'L1': {'knieR': (2, 3), 'knieL': (138, 5), 'becken': (None, None, 35), 'schulterR': (-16, 121, 59)},
          'R1': {'knieL': (2, 3), 'knieR': (137, 5), 'becken': (None, None, 35)}})
+
+
+# ---------- #2105 Kabel-Crunch mit Seitbeugen auf dem Bosu-Ball ----------
+# Gebaut mit dem Kopf nach +y (Rücken über dem Ball), danach um −90° gedreht: Kopf zum Kabelzug bei +x.
+BC_HIP = 0.17                      # Hüftgelenke 17 cm hoch: Gesäß 5 cm über dem Boden
+BC_TOWER = 0.80                    # Mitte des Bosu-Balls bis zur Schiene der Türme
+
+
+def side_bend(p, deg):
+    """Wirbelsäule (ohne Becken und Beine) um die Achse senkrecht zur Brust drehen; deg > 0 zur rechten Seite."""
+    from ablauf_lib import turn_about
+    from lib import BONES
+    c, sm = _hip_mid(p), _sh_mid(p)
+    t = _unit([sm[i] - c[i] for i in range(3)])
+    lat = _unit([joint(p, 'upperarmL')[i] - joint(p, 'upperarmR')[i] for i in range(3)])
+    n = _cross(lat, t)
+    return turn_about(p, [b for b in BONES if b != 'root' and not b.startswith(('thigh', 'shin', 'foot'))], n, deg)
+
+
+def bosu_crunch(c, side=0.0):
+    """Becken fest (Hüftgelenke 17 cm), Lende steigt auf die Kuppe, Brust und Kopf hängen nach hinten über den Ball;
+    c = Einrollen des Brustkorbs in Grad (0 = über der Kuppe gewölbt)."""
+    from ablauf_lib import hand_body
+    from lib import torso
+    p = dict(torso(BC_ROOT, spine=BC_SPINE + c * 0.5, chest=BC_CHEST + c, head=BC_CHEST + 20 + c * 1.5), dx=0.0,
+             dy=0.0, dz=0.0)
+    p['upperchest'] = BC_CHEST - 10 + c
+    h = _hip_mid(p)
+    p.update(dx=-h[0], dy=-h[1], dz=BC_HIP - h[2])
+    if side:
+        p = side_bend(p, side)
+    th = _bisect(lambda t: BC_HIP + 0.449 * math.sin(t) - 0.402 * math.cos(t) - LG_ANK, 0.0, 1.5)   # Knie 90°
+    fwd = 0.449 * math.cos(th) + 0.402 * math.sin(th)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.17, -fwd, LG_ANK], pole=(0.0, -1.0, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+        p = hand_body(p, sd, (0.02, 0.24, 0.13), (-0.2, 0.2, 1.0), hand=(0.0, 1.0, -0.3))
+    return turned(p, -90.0)
+
+
+BC_ROOT, BC_SPINE, BC_CHEST = -45.0, -70.0, -95.0
+
+
+def bosu_props(start, bx=0.17):
+    """Bosu-Ball unter der Lende, zwei Kabeltürme nebeneinander hinter dem Kopf (Rollen 15 cm hoch, 80 cm auseinander,
+    je 5 kg), Seile zu den Einhandgriffen."""
+    import geraete as G
+    from messung import winkel
+    _, pt = winkel(start, ROOT0)
+    out = G.bosu(bx, 0.0)
+    for sd, y in (('L', -0.40), ('R', 0.40)):
+        rolle = (bx + BC_TOWER, y, 0.15)
+        g = pt['griff' + sd]
+        l0 = math.dist(rolle, (g[0] / 100, -g[1] / 100, g[2] / 100))
+        out += G.mit_seil(G.kabelturm(rolle, 'links', 'hand' + sd, last=1, seil_id='seil' + sd), round(l0, 4))
+        out.append({'t': 'handle', 'hand': sd, 'len': 0.13})
+    return out
+
+
+_BC = {'A': bosu_crunch(0.0), 'R': bosu_crunch(30.0, 15.0), 'L': bosu_crunch(30.0, -15.0)}
+mv('ex-bosu-ball-cable-crunch-with-side-bends', _BC,
+   ('Rückenlage über dem Bosu-Ball (Kuppe oben, 80 cm vor zwei Kabeltürmen, Rollen unten 15 cm, je 5 kg): Becken '
+    'fest, Gesäß 5 cm über dem Boden, die Lende auf der Kuppe, Brust und Kopf nach hinten über den Ball gewölbt; Füße '
+    'schulterbreit flach, Knie 90°; Einhandgriffe neben den Ohren, Kabel schräg nach hinten unten.',
+    {'R': 'Brustkorb rollt 30° nach vorn ein und beugt sich zugleich 15° nach rechts; Ellbogen bleiben neben dem Kopf.',
+     'L': 'Gespiegelt nach links.'},
+    'Becken, Füße, Hände am Kopf.',
+    'Füße flach am Boden, Gesäß über dem Boden.'),
+   [['A', 'R', s(1.0)], ['R', 'A', s(1.0)], ['A', 'L', s(1.0)], ['L', 'A', s(1.0)]],
+   {'cam': [-0.10, 2.3, 0.80], 'target': [0.18, 0.0, 0.32], 'lens': 32},
+   props=bosu_props(_BC['A']),
+   soll={'A': {'knieR': (90, 3), 'becken': (None, None, 17)}, 'R': {'knieR': (90, 3), 'becken': (None, None, 17)}})

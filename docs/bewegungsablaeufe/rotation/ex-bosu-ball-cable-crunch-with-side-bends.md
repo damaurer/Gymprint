@@ -9,12 +9,12 @@ Händen hinter dem Kopf: Crunch nach oben und dabei abwechselnd zur Seite beugen
 
 ## Gerät und Aufbau
 
-Geräte: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), beide Rollen unten (15 cm), Einhandgriffe je
+Geräte: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), zwei Türme nebeneinander, beide Rollen unten (15 cm, 80 cm auseinander), Einhandgriffe je
 5 kg; [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md) Bosu-Ball, Kuppe nach oben, 80 cm vor dem Turm.
 
 ## Ausgangsposition
 
-Lendenwirbelsäule über der Kuppe gewölbt (Rücken folgt der Rundung, Kopf zum Turm), Gesäß 5 cm über dem Boden, Füße
+Lendenwirbelsäule über der Kuppe gewölbt (Rücken folgt der Rundung, Kopf zum Turm), Gesäß 5 cm über dem Boden (Hüftgelenke 17 cm), Füße
 schulterbreit flach am Boden, Knie 90°; Hände mit den Griffen neben den Ohren, Kabel laufen schräg nach hinten unten.
 
 ## Ablauf (eine Wiederholung beidseitig 4,0 s)
@@ -28,7 +28,7 @@ schulterbreit flach am Boden, Knie 90°; Hände mit den Griffen neben den Ohren,
 
 | Punkt | Unten | Oben | Bahn |
 |---|---|---|---|
-| Kopf | 40 cm hoch, hinter der Kuppe | 70 cm hoch, 15 cm zur Seite | Bogen |
+| Kopf | 33 cm hoch, hinter der Kuppe | 66 cm hoch, 16 cm zur Seite | Bogen |
 
 ## Bleibt ruhig
 
