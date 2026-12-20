@@ -1364,3 +1364,58 @@ mv('ex-straddle-l-sit', straddle_lsit(),
                'abduktionL': (45, 2), 'knieR': (0, 2), 'becken': (None, None, 15), 'knoechelR': (None, None, 15),
                'handgelenkR': (None, None, 5)},
          'S': {'becken': (None, None, 10)}})
+
+
+# ---------- #2039 Fallout am Schlingentrainer ----------
+# Gerader Körper auf den Fußballen, Arme gestreckt, Griffe an gespannten Gurten. Mit Schulterbeugung 60° bei 45°
+# Körperneigung liegen die Griffe 45 cm hoch (nicht 75), am Ende (170°, 25°) 78 cm hoch und 70 cm weiter vorn. Beide
+# Griffe liegen nur dann auf einem Kreis um den Anker, wenn er 200 cm hoch hängt (Gurt 160 cm, längste Einstellung)
+# und sein Lot 61 cm vor den Fußballen liegt; dazwischen folgt die Neigung der Gurtlänge.
+SF_H = 2.00
+SF_D = 0.777                              # Ankerlot vor den Sprunggelenken
+SF_R = 1.584                              # Gurt in der Seitenebene
+SF_ALPHA = {60: 45.0, 100: 40.92, 140: 32.91, 170: 25.0}    # sf_alpha(phi)
+
+
+def sf_pose(phi, alpha):
+    import messung
+    p = pike(alpha, 0, ax=0.09, head=90 - alpha + 10)
+    S = joint(p, 'upperarmR')
+    pt = messung.winkel(p, ROOT0)[1]
+    b = math.atan2(pt['becken'][2] - pt['schulterR'][2], pt['becken'][1] - pt['schulterR'][1])
+    a = b + math.radians(phi)                      # Schulterbeugung wie shoulder_flex: Winkel zu Schulter→Becken
+    for side, sx in (('L', 1), ('R', -1)):
+        Sx = joint(p, 'upperarm' + side)
+        g = [Sx[0], S[1] - (_arm_len(side) - 1e-4) * math.cos(a), S[2] + (_arm_len(side) - 1e-4) * math.sin(a)]
+        p = arm_exact(p, side, g, [sx * 1.0, 0.0, -0.3])
+    return p
+
+
+def sf_alpha(phi):
+    """Körperneigung, bei der die Griffe bei Schulterbeugung phi genau am Gurt liegen."""
+    import messung
+    lo, hi = 15.0, 60.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        g = messung.winkel(sf_pose(phi, m), ROOT0)[1]['griffR']
+        d = math.hypot(g[1] / 100 - SF_D, g[2] / 100 - SF_H)
+        lo, hi = (m, hi) if d > SF_R else (lo, m)
+    return m
+
+
+_SF = {k: sf_pose(ph, SF_ALPHA[ph]) for k, ph in zip('ABCD', (60, 100, 140, 170))}
+mv('ex-suspended-fallout', _SF,
+   ('Schlingentrainer, Anker 200 cm hoch, Gurte 160 cm; Füße hüftbreit auf den Ballen 61 cm hinter dem Ankerlot, '
+    'Körper gerade 45° geneigt, Arme gestreckt nach unten vorn (Schulter 60° gebeugt), Griffe im Obergriff.',
+    {'A': 'Ausgang: Schultergelenke 104 cm, Griffe 45 cm hoch.',
+     'B': 'Arme gehen gestreckt nach vorn, der Körper sinkt (Schulter 100°).',
+     'C': 'Schulter 140°, Körper 33°, Griffe 72 cm hoch.',
+     'D': 'Arme über dem Kopf (Schulter 170°), Körper 25° über dem Boden, Schultergelenke 64 cm; halten, zurück.'},
+    'Körper gerade, Ellbogen gestreckt.',
+    'Fußballen am Boden, Hände an den Griffen.'),
+   [['A', 'B', 20], ['B', 'C', 20], ['C', 'D', 20], ['D', 'D', 12], ['D', 'C', 16], ['C', 'B', 16], ['B', 'A', 16]],
+   {'cam': [-3.2, -0.75, 0.90], 'target': [0.0, -0.75, 0.85], 'lens': 30},
+   props=G.schlingentrainer([0.0, -SF_D, SF_H]),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 5), 'huefteR': (0, 3), 'knieR': (0, 2),
+               'griffR': (None, 107.7, 44.5)},
+         'D': {'ellbogenR': (0, 3), 'huefteR': (0, 4), 'knieR': (0, 2), 'griffR': (None, 178.1, 77.5), 'schulterR': (None, None, 64.4)}})

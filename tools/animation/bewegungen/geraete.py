@@ -491,3 +491,24 @@ def parallettes(x, y, oben=0.30, lang=0.50):
             out.append(rohr([cx - 0.12, fy, 0.015], [cx, fy, zc], 0.015, SCHWARZ))
             out.append(rohr([cx + 0.12, fy, 0.015], [cx, fy, zc], 0.015, SCHWARZ))
     return out
+
+
+def schlingentrainer(anker, seiten='LR', stange=1.2):
+    """Schlingentrainer (#1909): Ankerschlaufe an einer Stange (quer, Länge stange, 0 = ohne) bei anker (intern),
+    je Hand ein Gurt (3,8 cm, schwarz) gerade gespannt vom Anker zum Griff und ein Griffrohr 13 cm, Ø 32 mm, gummiert,
+    in der Faust (Achse der Hand)."""
+    from lib import _skeleton
+    ax_, ay, az = anker
+    out = []
+    if stange:
+        out.append(rohr([ax_ - stange / 2, ay, az + 0.03], [ax_ + stange / 2, ay, az + 0.03], 0.016, METALL, 0.8))
+        out.append(rohr([ax_, ay, az + 0.03], [ax_, ay, az - 0.05], 0.012, SCHWARZ))
+    for side in seiten:
+        sk = _skeleton()['hand' + side]
+        h = [sk['m'][i][3] for i in range(3)]
+        g = [h[i] + 0.45 * (sk['tail'][i] - h[i]) for i in range(3)]
+        a = [sk['m'][i][2] for i in range(3)]
+        end = lambda d: {'at': 'hand' + side, 'rest': [round(g[i] + d * a[i], 4) for i in range(3)]}
+        out.append(rohr([ax_, ay, az - 0.05], end(0.0), 0.012, SCHWARZ))
+        out.append(rohr(end(-0.065), end(0.065), 0.016, '#1C1F26'))
+    return out
