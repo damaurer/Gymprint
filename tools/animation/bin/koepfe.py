@@ -14,9 +14,11 @@ here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(here, 'bin'))
 from kontaktbogen import font  # noqa: E402
 
-NAMES = ['marshmallow', 'luchador', 'fuchs', 'fechten', 'visier', 'gasmaske', 'taucher', 'disco']
 TITLE = {'marshmallow': 'Marshmallow mit Orbit', 'luchador': 'Luchador', 'fuchs': 'Origami-Fuchs', 'fechten': 'Fechtmaske',
-         'visier': 'Visierhelm', 'gasmaske': 'Gasmaske', 'taucher': 'Taucherhelm', 'disco': 'Spiegelkugel'}
+         'visier': 'Visierhelm', 'gasmaske': 'Gasmaske', 'taucher': 'Taucherhelm', 'disco': 'Spiegelkugel',
+         'visier_schwarz': 'Visier schwarz', 'visier_gold': 'Visier Gold', 'visier_augen': 'Visier Pixelaugen',
+         'visier_logo': 'Visier Logo', 'visier_scanner': 'Visier Scanner', 'visier_katze': 'Visier Katze',
+         'visier_kuppel': 'Visier Kuppel'}
 VIEWS = [('vorn', 'ex-curl', {'cam': [.75, -1.45, 1.78], 'target': [0, .01, 1.63], 'lens': 70}, 0),
          ('links', 'ex-curl', {'cam': [-1.1, -1.2, 1.8], 'target': [0, .01, 1.63], 'lens': 70}, 0),
          ('kniebeuge', 'ex-squat', {}, 22)]
@@ -24,7 +26,7 @@ VIEWS = [('vorn', 'ex-curl', {'cam': [.75, -1.45, 1.78], 'target': [0, .01, 1.63
 
 def main():
     work, out = sys.argv[1], sys.argv[2]
-    heads = sys.argv[3:] or NAMES
+    heads = sys.argv[3:] or list(TITLE)
     tmp = os.path.join(work, 'koepfe'); os.makedirs(tmp, exist_ok=True)
     for name, base, over, _ in VIEWS:
         ex = {**json.load(open(os.path.join(here, 'uebungen', base + '.json'))), **over}
@@ -43,7 +45,7 @@ def main():
     sheet = Image.new('RGB', (cols * W, rows * th), (6, 7, 12)); d = ImageDraw.Draw(sheet); f = font(28)
     for i, h in enumerate(heads):
         x, y = (i % cols) * W, (i // cols) * th
-        d.text((x + 14, y + 10), f'{NAMES.index(h)} {TITLE[h]}', fill=(34, 230, 255), font=f)
+        d.text((x + 14, y + 10), f'{i + 1} {TITLE[h]}', fill=(34, 230, 255), font=f)
         img = lambda v, fr: Image.open(os.path.join(tmp, h, v, f'f{fr:03d}.png'))  # noqa: E731
         sheet.paste(img('vorn', 0), (x, y + 50))
         sheet.paste(img('links', 0).resize((240, 240)), (x, y + 530))

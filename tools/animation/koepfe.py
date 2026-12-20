@@ -7,7 +7,8 @@ import bpy
 from mathutils import Vector
 
 DEFAULT = 'marshmallow'  # Kopf der gerenderten Clips; Wechsel heißt: alle Clips neu rendern
-NAMES = ['marshmallow', 'luchador', 'fuchs', 'fechten', 'visier', 'gasmaske', 'taucher', 'disco']
+NAMES = ['marshmallow', 'luchador', 'fuchs', 'fechten', 'visier', 'gasmaske', 'taucher', 'disco',
+         'visier_schwarz', 'visier_gold', 'visier_augen', 'visier_logo', 'visier_scanner', 'visier_katze', 'visier_kuppel']
 
 
 def hexc(h, k=1.0):
@@ -223,25 +224,89 @@ def fechten(c, logo):
         egg('auge', (c.x + sx * .045, c.y - .145, c.z + .025), (.022, .008, .011), glow('auge', CYAN, 18), seg=16, sub=0)
 
 
-def visier(c, logo):
-    """Helm mit Visier: weiße Schale, schwarzes Glas mit Equalizer aus Leuchtpunkten, Ohrringe in Cyan."""
-    egg('schale', c, (.15, .16, .172), mat('schale', 'F2F4F8', .22, coat=1))
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1, location=c); v = bpy.context.object; v.name = 'visier'
-    keep(v, lambda p: p.y < -.25 and -.42 < p.z < .42); v.scale = (.155, .166, .175)
-    v.modifiers.new('s', 'SOLIDIFY').thickness = .02
-    m = mat('glas', '04050A', .06, coat=1); nt = m.node_tree; x, y, z = coords(nt)
-    # Punktraster und Balkenhöhe je Spalte
-    gx, gz = (x * 26 + .5).fract() - .5, (z * 26 + .5).fract() - .5
+def _anzeige(nt, x, z, art, logo):
+    """Leuchtpunkte im Visier (Objektmaß der Einheitskugel): Stärke 0 oder 1 je Punkt."""
+    n = 26
+    cx, cz = (x * n + .5), (z * n + .5)
+    gx, gz = cx.fract() - .5, cz.fract() - .5
     dot = (gx * gx + gz * gz) < .09
-    col = ((x * 26 + .5) - (x * 26 + .5).fract())
-    h = (col * 1.7).sin().abs() * .22 + (col * .63).sin().abs() * .12 + .04
-    bar = z.abs() < h
-    bsdf(m).inputs['Emission Color'].default_value = hexc(CYAN)
-    nt.links.new((dot * bar * 9).s, bsdf(m).inputs['Emission Strength'])
+    qx, qz = (cx - cx.fract()) / n, (cz - cz.fract()) / n  # Mitte des Punkts
+    if art == 'equalizer':  # Balken wie ein Equalizer
+        col = qx * n
+        h = (col * 1.7).sin().abs() * .22 + (col * .63).sin().abs() * .12 + .04
+        return dot * (qz.abs() < h)
+    if art == 'augen':  # zwei Pixelaugen mit Lidstrich
+        ax = qx.abs()
+        e = ((ax - .3) / .14) * ((ax - .3) / .14) + ((qz - .04) / .2) * ((qz - .04) / .2)
+        return dot * (e < 1)
+    if art == 'scanner':  # Lauflicht: ein Streifen, zur Seite hin auslaufend
+        fall = (1 - ((qx + .25).abs() / .55)).max(0)
+        return dot * (qz.abs() < .05) * fall
+    if art == 'logo':  # Gymprint-Logo als Punktraster
+        img = nt.nodes.new('ShaderNodeTexImage'); img.image = bpy.data.images.load(logo); img.image.pack(); img.extension = 'CLIP'
+        cmb = nt.nodes.new('ShaderNodeCombineXYZ')
+        nt.links.new((qx / .74 + .5).s, cmb.inputs[0]); nt.links.new((qz / .74 + .5).s, cmb.inputs[1]); nt.links.new(cmb.outputs[0], img.inputs[0])
+        return dot * (E(nt, img.outputs['Alpha']) > .5)
+    if art == 'gesicht':  # Augen und lächelnder Mund (Kuppel)
+        ax = qx.abs()
+        eye = (((ax - .26) / .08) * ((ax - .26) / .08) + ((qz - .2) / .12) * ((qz - .2) / .12)) < 1
+        r = (qx * qx + (qz - .12) * (qz - .12)).sqrt()
+        mouth = (r > .32) * (r < .4) * (qz < -.05) * (ax < .3)
+        return dot * (eye + mouth).min(1)
+    return dot * 0
+
+
+VISIERE = {  # Schale, Glas, Anzeige, Farbe der Punkte, Ohren, Form
+    'visier': dict(shell='F2F4F8', glass='04050A', art='equalizer', dots=CYAN, ear=VIOLET),
+    'visier_schwarz': dict(shell='15171F', glass='04050A', art='equalizer', dots=MAGENTA, ear=CYAN, metal=.2),
+    'visier_gold': dict(shell='F2F4F8', glass='E0A93A', art=None, ear=CYAN, gold=True),
+    'visier_augen': dict(shell='F2F4F8', glass='04050A', art='augen', dots=CYAN, ear=CYAN),
+    'visier_logo': dict(shell='1B1F2A', glass='04050A', art='logo', dots=CYAN, ear=CYAN, metal=.6),
+    'visier_scanner': dict(shell='C9CED8', glass='050205', art='scanner', dots=MAGENTA, ear=MAGENTA, metal=.9, slit=True),
+    'visier_katze': dict(shell='F2F4F8', glass='04050A', art='augen', dots=MAGENTA, ear=None, cat=True),
+    'visier_kuppel': dict(shell='7C4DFF', glass='04050A', art='gesicht', dots=CYAN, ear=CYAN, dome=True),
+}
+
+
+def _visier(c, logo, shell, glass, art, ear, dots=CYAN, metal=0., gold=False, slit=False, cat=False, dome=False):
+    egg('schale', c, (.15, .16, .172), mat('schale', shell, .22, metal, coat=1))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1, location=c); v = bpy.context.object; v.name = 'visier'
+    if dome: keep(v, lambda p: p.y < -.2 and -.62 < p.z < .55)
+    elif slit: keep(v, lambda p: p.y < -.3 and -.14 < p.z < .14)
+    else: keep(v, lambda p: p.y < -.25 and -.42 < p.z < .42)
+    v.scale = (.155, .166, .175)
+    v.modifiers.new('s', 'SOLIDIFY').thickness = .02
+    m = mat('glas', glass, .12 if gold else .32, 1. if gold else 0., coat=1 if gold else 0); nt = m.node_tree; x, y, z = coords(nt)
+    if art:
+        bsdf(m).inputs['Emission Color'].default_value = hexc(dots)
+        nt.links.new((_anzeige(nt, x, z, art, logo) * 9).s, bsdf(m).inputs['Emission Strength'])
     add(v, m)
-    for sx in (-1, 1):
-        cyl('ohr', (c.x + sx * .15, c.y, c.z), .05, .03, mat('ohr', '1B1F2A', .3, .8), rot=(0, math.pi / 2, 0))
-        torus('ohrring', (c.x + sx * .166, c.y, c.z), .04, .004, glow('ohrring', VIOLET, 12), rot=(0, math.pi / 2, 0))
+    if ear:
+        for sx in (-1, 1):
+            cyl('ohr', (c.x + sx * .15, c.y, c.z), .05, .03, mat('ohr', '1B1F2A', .3, .8), rot=(0, math.pi / 2, 0))
+            torus('ohrring', (c.x + sx * .166, c.y, c.z), .04, .004, glow('ohrring', ear, 12), rot=(0, math.pi / 2, 0))
+    if cat:  # Katzenohren mit leuchtender Innenseite
+        for sx in (-1, 1):
+            bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=.05, radius2=.004, depth=.09, location=(c.x + sx * .085, c.y + .01, c.z + .165), rotation=(0, math.radians(sx * 22), 0))
+            add(bpy.context.object, mat('katzohr', shell, .22, coat=1))
+            bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=.03, radius2=.002, depth=.06, location=(c.x + sx * .083, c.y - .03, c.z + .162), rotation=(math.radians(-8), math.radians(sx * 22), 0))
+            o = bpy.context.object; o.scale = (1, .35, 1); add(o, glow('katzinnen', dots, 4))
+    if slit:  # Grat über dem Schlitz
+        torus('grat', (c.x, c.y, c.z + .03), .158, .008, mat('grat', '2A2F3A', .3, .9), rot=(0, 0, 0))
+
+
+def visier(c, logo):
+    """Helm mit Visier: weiße Schale, schwarzes Glas mit Equalizer aus Leuchtpunkten, Ohrringe in Violett."""
+    _visier(c, logo, **VISIERE['visier'])
+
+
+def visier_schwarz(c, logo): _visier(c, logo, **VISIERE['visier_schwarz'])  # mattschwarz, Equalizer in Magenta
+def visier_gold(c, logo): _visier(c, logo, **VISIERE['visier_gold'])  # verspiegeltes Goldvisier, keine Anzeige
+def visier_augen(c, logo): _visier(c, logo, **VISIERE['visier_augen'])  # zwei Pixelaugen
+def visier_logo(c, logo): _visier(c, logo, **VISIERE['visier_logo'])  # Gymprint-Logo als Punktraster
+def visier_scanner(c, logo): _visier(c, logo, **VISIERE['visier_scanner'])  # schmaler Schlitz mit Lauflicht
+def visier_katze(c, logo): _visier(c, logo, **VISIERE['visier_katze'])  # Katzenohren, Pixelaugen in Magenta
+def visier_kuppel(c, logo): _visier(c, logo, **VISIERE['visier_kuppel'])  # große Kuppel mit Pixelgesicht
 
 
 def gasmaske(c, logo):

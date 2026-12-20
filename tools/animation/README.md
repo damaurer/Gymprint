@@ -24,7 +24,8 @@ daraus mit Gerät und Muskeln der Übung einen Clip, `ffmpeg` kodiert ihn.
 Der Schädel des Modells ist ausgeblendet; den Kopf bildet eine Maske aus `koepfe.py`, gebaut aus Grundformen und
 Schattierung (keine fremden Modelle oder Texturen), am Kopfknochen befestigt. Zur Wahl stehen `marshmallow` (Helm mit
 Orbit-Ring und Logo, bisher), `luchador`, `fuchs` (Origami), `fechten`, `visier`, `gasmaske`, `taucher` und `disco`
-(Spiegelkugel). `bin/rig.sh` baut `koepfe.DEFAULT`, `HEAD=<name> bin/rig.sh …` einen anderen. Der Kopf geht nicht in den
+(Spiegelkugel), dazu Visier-Varianten (`VISIERE`: `visier_schwarz`, `_gold`, `_augen`, `_logo`, `_scanner`, `_katze`,
+`_kuppel`). `bin/rig.sh` baut `koepfe.DEFAULT`, `HEAD=<name> bin/rig.sh …` einen anderen. Der Kopf geht nicht in den
 Clip-Schlüssel ein: nach einem Wechsel von `DEFAULT` alle Clips neu rendern (leeres `MEDIA`).
 
 ```bash
