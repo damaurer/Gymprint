@@ -1,5 +1,5 @@
 #!/bin/bash
-# Baut das Rig aus Open Anatomy 3D (CC BY 4.0). Aufruf: bin/rig.sh <arbeitsordner>
+# Baut das Rig aus Open Anatomy 3D (CC BY 4.0). Aufruf: [HEAD=<kopf>] bin/rig.sh <arbeitsordner> (Köpfe: koepfe.py)
 # Braucht git, Node (npx) und Python 3.13 mit bpy (pip install bpy).
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)

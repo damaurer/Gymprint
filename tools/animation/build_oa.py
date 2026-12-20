@@ -1,5 +1,5 @@
 # Baut aus Open Anatomy 3D (CC BY 4.0, github MervinR07/open-anatomy-3d) eine riggbare Muskelfigur
-# mit Marshmallow-Helm und Orbit-Ring (Gymprint-Logo). Ergebnis: rig_oa.blend
+# mit einer Maske als Kopf (koepfe.py, Umgebungsvariable HEAD). Ergebnis: rig_oa.blend
 import bpy, os, re, math, numpy as np
 from mathutils import Vector, Matrix
 SRC = os.environ['OA']; OUT = os.environ['OUT']; LOGO = os.environ['LOGO']
@@ -211,39 +211,12 @@ body.parent = arm
 bpy.ops.object.shade_smooth()
 print('groups', [g.name for g in body.vertex_groups]); print('body verts', N)
 
-# ---------- Marshmallow-Helm mit Orbit-Ring, am Kopfknochen ----------
-def hexc(h): h = h.lstrip('#'); return tuple((int(h[i:i+2], 16) / 255) ** 2.2 for i in (0, 2, 4)) + (1,)
-def sat(c): return (c[0] * .2, c[1] * .9, c[2], 1)
-K = .2323 / .2140 ; K = 1 / K   # Maße aus der Vorschau (normiert) zurück auf Modellgröße
+# ---------- Kopf: Maske am Kopfknochen (koepfe.py, Auswahl über HEAD) ----------
+import sys  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import koepfe  # noqa: E402
+K = .2140 / .2323  # Maße aus der Vorschau (normiert) zurück auf Modellgröße
 c0 = Vector(HC) + Vector((0, 0, (.03 + .01) * K))
-bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=.18 * K, depth=.32 * K, location=c0); H = bpy.context.object; H.name = 'helmet'
-bv = H.modifiers.new('b', 'BEVEL'); bv.width = .075 * K; bv.segments = 10; bv.limit_method = 'ANGLE'; H.modifiers.new('s', 'SUBSURF').levels = 1
-bpy.ops.object.shade_smooth(); L = .115 * K
-m = bpy.data.materials.new('helm'); nt = m.node_tree if m.node_tree else None
-m.use_nodes = True; nt = m.node_tree; N = nt.nodes; bs = N['Principled BSDF']
-bs.inputs['Base Color'].default_value = hexc('0E1119'); bs.inputs['Roughness'].default_value = .18; bs.inputs['Coat Weight'].default_value = 1
-def mth(op, a, bb):
-    n = N.new('ShaderNodeMath'); n.operation = op
-    for i, x in enumerate((a, bb)):
-        if isinstance(x, (int, float)): n.inputs[i].default_value = x
-        else: nt.links.new(x, n.inputs[i])
-    return n.outputs[0]
-tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sp.inputs[0])
-u = mth('ADD', mth('DIVIDE', sp.outputs[0], 2 * L), .5); v = mth('ADD', mth('DIVIDE', sp.outputs[2], 2 * L), .5)
-cmb = N.new('ShaderNodeCombineXYZ'); nt.links.new(u, cmb.inputs[0]); nt.links.new(v, cmb.inputs[1])
-img = N.new('ShaderNodeTexImage'); img.image = bpy.data.images.load(LOGO); img.image.pack(); img.extension = 'CLIP'; nt.links.new(cmb.outputs[0], img.inputs[0])
-mask = mth('MULTIPLY', img.outputs['Alpha'], mth('LESS_THAN', sp.outputs[1], -.05 * K))
-lw = N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35
-rim = mth('POWER', lw.outputs['Facing'], 4)
-bs.inputs['Emission Color'].default_value = sat(hexc('22E6FF'))
-nt.links.new(mth('ADD', mth('MULTIPLY', mask, 3.0), mth('MULTIPLY', mth('MULTIPLY', rim, 2.0), mth('SUBTRACT', 1, mask))), bs.inputs['Emission Strength'])
-H.data.materials.append(m)
-em = bpy.data.materials.new('ring'); em.use_nodes = True; n_ = em.node_tree.nodes; n_.remove(n_['Principled BSDF'])
-e = n_.new('ShaderNodeEmission'); e.inputs[0].default_value = sat(hexc('22E6FF')); e.inputs[1].default_value = 12
-em.node_tree.links.new(e.outputs[0], n_['Material Output'].inputs[0])
-bpy.ops.mesh.primitive_torus_add(major_radius=.27 * K, minor_radius=.006 * K, major_segments=160, location=c0, rotation=(math.radians(72), math.radians(-14), 0))
-R = bpy.context.object; R.name = 'orbit'; R.data.materials.append(em)
-for o in (H, R):
-    mw = o.matrix_world.copy(); o.parent = arm; o.parent_type = 'BONE'; o.parent_bone = 'head'; o.matrix_world = mw
+koepfe.build(os.environ.get('HEAD', koepfe.DEFAULT), arm, c0, LOGO)
 
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
