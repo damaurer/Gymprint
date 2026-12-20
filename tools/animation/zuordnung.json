@@ -2666,7 +2666,7 @@
   "motion": "m-curl-preacher-one"
  },
  "ex-one-arm-flat-bench-dumbbell-flye": {
-  "motion": "m-fly-db-one"
+  "motion": "a-one-arm-flat-bench-dumbbell-flye"
  },
  "ex-one-arm-floor-press": {
   "motion": "m-floor-press-one"
@@ -2843,7 +2843,7 @@
   "motion": "m-reverse-pec-deck"
  },
  "ex-pecdeck": {
-  "motion": "m-pec-deck"
+  "motion": "a-pecdeck"
  },
  "ex-pelvic-tilt-into-bridge": {
   "motion": "m-pelvic-bridge"
@@ -3355,7 +3355,7 @@
   "motion": "m-seated-biceps-partner"
  },
  "ex-seated-cable-chest-fly": {
-  "motion": "m-fly-cable-seated"
+  "motion": "a-seated-cable-chest-fly"
  },
  "ex-seated-cable-mid-trap-shrug": {
   "motion": "m-cable-retract-seat"
@@ -3625,7 +3625,7 @@
   "motion": "m-side-bridge"
  },
  "ex-single-arm-cable-crossover": {
-  "motion": "m-cable-fly-single"
+  "motion": "a-single-arm-cable-crossover"
  },
  "ex-single-arm-linear-jammer": {
   "motion": "m-jammer-one"

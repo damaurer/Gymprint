@@ -4,7 +4,7 @@ docs/bewegungsablaeufe/chest_fly/<slug>.md; SOLL hält die Werte der Beschreibun
 import math
 
 import geraete as G
-from ablauf_lib import ROOT0, ankle_to, body, carried, dir_to, joint, on, s
+from ablauf_lib import ROOT0, ankle_to, body, carried, dir_to, hand_to, joint, on, s
 from lib import _blen, _skeleton, _two_bone
 
 M = {}
@@ -548,7 +548,9 @@ def lying(incline, pivot, feet='floor', feet_y=0.45, feet_x=0.20):
     zum Kopf hin ansteigt (negativ: Kopf tiefer); Kopf zeigt nach hinten (+y). feet 'floor': Füße flach am Boden
     feet_y vor der Hüfte; 'hook': Oberschenkel waagerecht nach vorn, Knie 90°, Unterschenkel senkrecht."""
     a = math.radians(incline)
-    hip = (0.0, pivot[0] - PAD_OFF * math.sin(a), pivot[1] + PAD_OFF * math.cos(a))      # senkrecht über dem Polster
+    # Hüfte PAD_OFF vor der Lehne und mindestens 9 cm über dem Sitz (in der Ecke einer steilen Lehne rutscht sie hoch)
+    t2 = max(0.0, (0.09 - PAD_OFF * math.cos(a)) / math.sin(a)) if incline > 0 else 0.0
+    hip = (0.0, pivot[0] - PAD_OFF * math.sin(a) + t2 * math.cos(a), pivot[1] + PAD_OFF * math.cos(a) + t2 * math.sin(a))
     lean = lean_for(-90 + incline)
     p = body(hip, lean, head=lean)
     for side, sx in (('L', 1), ('R', -1)):
@@ -838,3 +840,95 @@ mv('ex-omni-cable-cross-over', {'A': om_a, 'B': om_b},
    soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (0, 2), 'griffL': (None, None, 185)},
          'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (0, 2), 'griffR': (None, None, 145),
                'griffL': (None, None, 95)}})
+
+
+# ---------- ex-one-arm-flat-bench-dumbbell-flye (#1993): wie #1985 nur rechts, linke Hand an der Bankkante ----------
+def one_arm(alpha):
+    p = lying_arms(fl_base, alpha, 20, side='R')
+    h = joint(p, 'thighL')
+    return hand_to(p, 'L', [0.16, h[1] + 0.02, FB_TOP - 0.03], (1.0, 0.3, 0.2), hand=[-0.3, 0.0, -1.0])
+
+
+oa_a, oa_b = one_arm(0), one_arm(95)
+OA = [griff_punkt(p, 'R') for p in (oa_a, oa_b)]
+mv('ex-one-arm-flat-bench-dumbbell-flye', {'A': oa_a, 'B': oa_b},
+   ('Rückenlage auf der Flachbank: Kopf, Schulterblätter und Gesäß auf dem Polster, Füße flach 50 cm auseinander; '
+    'Kurzhantel 12,5 kg rechts im Neutralgriff; die linke Hand greift die Bankkante neben der Hüfte.',
+    {'A': f'Rechter Arm senkrecht über der rechten Schulter, Ellbogen 20°, Griff {OA[0][2]:.0f} cm hoch; 1 s angespannt.',
+     'B': f'Rechter Oberarm 5° unter der Waagerechten, Hantel {-OA[1][0] - 16.5:.0f} cm rechts der Schulter, '
+          f'{OA[1][2]:.0f} cm hoch; kurz gehalten.'},
+    'Rumpf ohne Drehung auf der Bank, linker Arm, Beine, Ellbogen 20°.',
+    'Kopf, Schulterblätter, Gesäß auf der Bank, Füße am Boden.'),
+   seq=[['A', 'B', s(2.0)], ['B', 'B', s(0.3)], ['B', 'A', s(1.2)], ['A', 'A', s(1.0)]],
+   cam={'cam': [-1.4, 2.2, 1.70], 'target': [0.0, -0.30, 0.65], 'lens': 30}, ground='none',
+   props=G.flachbank(0.0, 0.30) + [{'t': 'dumbbells', 'axis': 'y', 'hand': 'R'}],
+   soll={'A': {'ellbogenR': (20, 2), 'rumpf': (-90, 2), 'knieR': (85, 3)},
+         'B': {'ellbogenR': (20, 2), 'rumpf': (-90, 2)}})
+
+
+# ---------- ex-pecdeck (#1994): Butterfly, Sitz 48 cm, von 15° hinter der Schulterebene bis 10 cm Griffabstand ----------
+PD_SEAT = 0.48
+PD_PHI = bf_phi_gap(PD_SEAT, 20, 0.10)
+pd_a, pd_b = butterfly(PD_SEAT, -15, 20, feet_x=0.20), butterfly(PD_SEAT, PD_PHI, 20, feet_x=0.20)
+mv('ex-pecdeck', {'A': pd_a, 'B': pd_b},
+   ('Im Butterfly (Sitz 48 cm, Drehachsen senkrecht über den Schultergelenken): Rücken flach an der Lehne, Gesäß hinten '
+    'im Sitz, Füße flach 40 cm auseinander; Oberarme waagerecht, Ellbogen 20°, Hände an den senkrechten Griffen im '
+    'Neutralgriff; Last 30 kg.',
+    {'A': 'Oberarme 15° hinter der Schulterebene (Dehnung).',
+     'B': f'Waagerechte Bögen {PD_PHI + 15:.0f}° nach vorn, Griffe 10 cm auseinander vor der Brust; 1 s angespannt.'},
+    'Rücken an der Lehne, Kopf, Ellbogen 20°.', 'Gesäß im Sitz, Rücken an der Lehne, Füße am Boden.'),
+   seq=[['A', 'B', s(1.3)], ['B', 'B', s(1.0)], ['B', 'A', s(2.2)]],
+   cam={'cam': [-0.9, -2.2, 2.20], 'target': [0.0, -0.20, 1.00], 'lens': 32}, ground='none',
+   props=butterfly_machine(pd_a, PD_SEAT),
+   soll={'A': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (0, 2)},
+         'B': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (0, 2)}})
+
+
+# ---------- ex-seated-cable-chest-fly (#1995): Hantelbank Lehne 85° mittig auf der Rollenlinie, Rollen 104 cm ----------
+def sit85(knee=90.0):
+    import messung
+    lo, hi = 0.20, 0.80
+    for _ in range(40):
+        m = (lo + hi) / 2
+        k = messung.winkel(lying(85, (0.0, 0.44), feet_y=m, feet_x=0.20), ROOT0)[0]['knieR']
+        if k > knee:
+            lo = m
+        else:
+            hi = m
+    return lying(85, (0.0, 0.44), feet_y=(lo + hi) / 2, feet_x=0.20)
+
+
+sc_base = sit85()
+SC_SH = joint(sc_base, 'upperarmR')
+SC_PHI = {side: solve_phi(sc_base, side, 0, 15, sx * 0.015) for side, sx in (('L', 1), ('R', -1))}
+sc_a, sc_b = set_arms(sc_base, {'L': (0, 0), 'R': (0, 0)}, 15), set_arms(sc_base, {s_: (SC_PHI[s_], 0) for s_ in 'LR'}, 15)
+mv('ex-seated-cable-chest-fly', {'A': sc_a, 'B': sc_b},
+   ('Hantelbank mit Lehne 85° mittig auf der Rollenlinie eines Doppelkabelzugs (Rollen auf Schulterhöhe, Einhandgriffe, '
+    'je 10 kg): Gesäß und Rücken an Sitz und Lehne, Füße flach 40 cm auseinander, Knie 90°; Neutralgriff.',
+    {'A': 'Arme waagerecht seitlich in der Schulterebene, Ellbogen 15°, Hände 150 cm auseinander.',
+     'B': f'Waagerechte Bögen {SC_PHI["R"]:.0f}° nach vorn, Hände 3 cm auseinander vor der Brust; 0,5 s gehalten.'},
+    'Rumpf an der Lehne, Beine, Ellbogen 15°.', 'Gesäß im Sitz, Rücken an der Lehne, Füße am Boden.'),
+   seq=[['A', 'B', s(1.3)], ['B', 'B', s(0.5)], ['B', 'A', s(2.2)]],
+   cam={'cam': [-0.9, -2.6, 2.00], 'target': [0.0, -0.10, 0.95], 'lens': 30}, ground='none',
+   props=G.hantelbank(85, 15, (0.0, 0.44)) + cable_props(sc_a, round(SC_SH[2], 2), SC_SH[1], last=2),
+   soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-5, 2), 'knieR': (90, 3)},
+         'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-5, 2)}})
+
+
+# ---------- ex-single-arm-cable-crossover (#1996): Rollen 210 cm, beide Hände vorn, rechts öffnet seitlich ----------
+sa_base = stand(15, SPLIT_L40, 10, knee_leg='L')
+SA_B = meet(sa_base, 15, 1.05, 0.03, -40)
+sa_a = set_arms(sa_base, SA_B, 15)
+sa_b = set_arms(sa_base, {'L': SA_B['L'], 'R': (0.0, 0.0)}, 15)
+mv('ex-single-arm-cable-crossover', {'A': sa_a, 'B': sa_b},
+   ('Zwischen zwei Kabeltürmen (Rollen 210 cm, Einhandgriffe, je 10 kg): Schrittstellung, linker Fuß 40 cm vorn, 50 cm '
+    'vor der Rollenlinie; Rumpf 15° vorgeneigt, Kopf und Brust hoch; Ellbogen 15°.',
+    {'A': 'Beide Hände vor dem Bauch, 105 cm hoch, 3 cm Abstand.',
+     'B': 'Rechter Arm seitlich auf Schulterhöhe, senkrecht zum Rumpf; der linke bleibt vorn.'},
+    'Rumpf, Beine, linker Arm, Ellbogen 15°.', 'Füße flach am Boden.'),
+   seq=[['A', 'B', s(1.5)], ['B', 'A', s(1.2)], ['A', 'A', s(1.0)]],
+   cam={'cam': [-0.6, -3.2, 1.40], 'target': [0.0, -0.10, 1.15], 'lens': 30}, ground='none',
+   props=cable_props(sa_a, 2.10, 0.50, last=2),
+   soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (15, 2), 'griffR': (None, None, 105)},
+         'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (15, 2)},
+         'Weg': {'griffL': ('A', 'B', (0, 0, 0))}})

@@ -15,13 +15,14 @@ Geräte: [Flachbank](../geraete/flachbank.md), [Kurzhanteln](../geraete/kurzhant
 ## Ausgangsposition
 
 - **Kontakt:** wie Kurzhantel-Fliegende: Kopf, Schulterblätter, Gesäß auf der Bank, Füße flach, 50 cm auseinander.
-- **Rechter Arm:** senkrecht über der rechten Schulter, Ellbogen 20° gebeugt, Neutralgriff; Griff 121 cm hoch.
+- **Rechter Arm:** senkrecht über der rechten Schulter, Ellbogen 20° gebeugt, Neutralgriff; Griff 112 cm hoch.
 - **Linker Arm:** seitlich hängend, linke Hand greift die Bankkante neben der Hüfte.
 
 ## Ablauf (eine Wiederholung 4,5 s)
 
 1. **Senken (0,0–2,0 s):** rechte Schulter waagerecht abgespreizt bis 5° unter die Waagerechte; Hantel auf Kreisbogen
-   (Radius 59 cm) bis 59 cm rechts der Schulter, 54 cm hoch. Ellbogen bleibt 20°.
+   (Radius 59 cm) bis 60 cm rechts der Schulter, 59 cm hoch (der gebeugte
+   Unterarm zeigt schräg nach oben). Ellbogen bleibt 20°.
 2. **Halten (2,0–2,3 s).**
 3. **Zurück (2,3–4,5 s):** gleicher Bogen, oben 1 s anspannen.
 
@@ -29,7 +30,7 @@ Geräte: [Flachbank](../geraete/flachbank.md), [Kurzhanteln](../geraete/kurzhant
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | über der rechten Schulter, 121 cm | 59 cm rechts, 54 cm | Kreisbogen, 98 cm |
+| Hantel | über der rechten Schulter, 112 cm | 60 cm rechts, 59 cm | Kreisbogen, 98 cm |
 | Rumpf | auf der Bank | unverändert | dreht nicht zur rechten Seite |
 
 ## Bleibt ruhig
