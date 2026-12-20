@@ -4,7 +4,7 @@ docs/bewegungsablaeufe/carry/<slug>.md; SOLL hält die Werte der Beschreibung fe
 import math
 
 import geraete as G
-from ablauf_lib import ROOT0, ankle_to, body, dir_to, hand_to, joint, s
+from ablauf_lib import ROOT0, ankle_to, body, dir_to, hand_to, joint, on, s
 from lib import _blen
 
 M = {}
@@ -486,3 +486,115 @@ mv('ex-conans-wheel', _CW,
    props=conan_props(_CW),
    soll={'S': {'knieR': (40, 3), 'huefteR': (45, 3), 'rumpf': (20, 3), 'ellbogenR': (110, 3)},
          'U': {'knieR': (10, 5), 'huefteR': (5, 4), 'rumpf': (0, 3), 'ellbogenL': (110, 3)}})
+
+
+# ---------- Gehen (gemeinsam) ----------
+def walk4(hip_y, step, z_ds, z_mid, lift, fx, lean=0, head=0, arms=None, heel=15, swing_knee_y=0.0):
+    """Vier Posen eines Doppelschritts mit mitgeführter Ansicht (Becken bleibt bei hip_y, Füße gleiten): A rechter Fuß
+    vorn (step/2 vor dem Becken), linker hinten mit gehobener Ferse, Becken auf z_ds; B Mitte, linker Fuß schwingt lift
+    hoch, Becken z_mid; C, D gespiegelt. arms(p) setzt danach die Arme."""
+    h = step / 2
+
+    def pose(front, back, z, swing=None):
+        p = figure((0.0, hip_y, z), lean, lean, {}, head=head)
+        if front:
+            side, yv = front
+            p = legs(p, {side: (fx if side == 'L' else -fx, yv)}, 0)
+        if back:
+            side, yv = back
+            p = legs(p, {side: (fx if side == 'L' else -fx, yv)}, heel)
+        if swing:
+            side, yv = swing
+            x = fx if side == 'L' else -fx
+            p = ankle_to(p, side, [x, -yv, ANKLE_Z + lift], pole=(0.0, -1.0, 0.0))
+            p['foot' + side] = dir_to('foot' + side, foot_dir(0.0, out=0.0, down=0))
+        return arms(p) if arms else p
+    return {'A': pose(('R', hip_y + h), ('L', hip_y - h), z_ds),
+            'B': pose(('R', hip_y), None, z_mid, ('L', hip_y + swing_knee_y)),
+            'C': pose(('L', hip_y + h), ('R', hip_y - h), z_ds),
+            'D': pose(('L', hip_y), None, z_mid, ('R', hip_y + swing_knee_y))}
+
+
+def twist_arms(p, deg, sides='LR'):
+    """Unterarme und Hände um die Unterarmachse drehen (+ = nach außen)."""
+    from ablauf_lib import turn_about
+    for side in sides:
+        sx = 1 if side == 'L' else -1
+        e, w = joint(p, 'forearm' + side), joint(dict(p), 'hand' + side)
+        p = turn_about(p, ['forearm' + side, 'hand' + side], [w[i] - e[i] for i in range(3)], sx * deg)
+    return p
+
+
+def db_in_hand(side, total=0.42, head=0.135, r_head=0.08, r_grip=0.0175, color='#24272F'):
+    """Kurzhantel (30 kg: 42 cm, Köpfe 15 × 13,5 cm) in der Faust, Achse von Zeigefinger zu kleinem Finger; geht starr
+    mit der Hand."""
+    from lib import _skeleton
+    sk = _skeleton()['hand' + side]
+    h = [sk['m'][i][3] for i in range(3)]
+    g = [h[i] + 0.45 * (sk['tail'][i] - h[i]) for i in range(3)]
+    ax = [sk['m'][i][2] for i in range(3)]
+
+    def at(d):
+        return on('hand' + side, [g[i] + d * ax[i] for i in range(3)])
+    a = total / 2
+    return [G.rohr(at(-a + head), at(a - head), r_grip, '#8A8F99', 1.0),
+            G.rohr(at(-a), at(-a + head), r_head, color), G.rohr(at(a - head), at(a), r_head, color)]
+
+
+# ---------- #2002 Farmer's Walk ----------
+FW_FX = 0.10
+FW_GRIP0 = (0.32, 0.075)             # Griffmitte am Boden: 32 cm seitlich, 7,5 cm hoch (30-kg-Hantel liegt auf dem Kopf)
+
+
+def farmer_arms(x, z, y=0.0, outward=0.05, twist=0):
+    """Arme zu den Griffen; outward: Hand zeigt so weit nach außen (am Boden 0,8: Handfläche innen am Griff, Finger
+    greifen außen herum, sonst lägen die Fingerspitzen unter dem Boden)."""
+    def f(p):
+        for side, sx in (('L', 1), ('R', -1)):
+            hd = [sx * outward, 0.0, -math.sqrt(1 - outward * outward)]
+            if outward > 0.5:   # am Boden: Hand um ihre eigene Achse drehen (Griff bleibt an seiner Stelle)
+                from ablauf_lib import turn_about
+                p = hand_to(p, side, [sx * x, -y, z], [sx * 0.3, 0.6, 0.0], hand=hd)
+                p = turn_about(p, ['hand' + side], hd, sx * twist)
+                continue
+            tgt = [sx * x, -y, z]
+            for _ in range(4):   # Neutralgriff: Hand um die Unterarmachse drehen, Versatz des Griffs ausgleichen
+                q = twist_arms(hand_to(p, side, tgt, [sx * 0.3, 0.6, 0.0], hand=hd), twist, side)
+                g = _grip(q, side)
+                tgt = [tgt[i] + [sx * x, -y, z][i] - g[i] for i in range(3)]
+            p = q
+        return p
+    return f
+
+
+def _grip(p, side):
+    from lib import fk
+    h, t = fk(p, ROOT0)['hand' + side]
+    return [h[i] + 0.45 * (t[i] - h[i]) for i in range(3)]
+
+
+def farmerswalk():
+    f0 = {'L': (FW_FX, 0.0), 'R': (-FW_FX, 0.0)}
+    s0 = farmer_arms(*FW_GRIP0, outward=0.8)(figure((0.0, -0.38, 0.398), 55, 55, f0, head=30))    # Knie 110°, Hüfte 150°
+    u = farmer_arms(0.27, 0.79)(figure((0.0, 0.0, 0.935), 0, 0, f0, head=10))
+    w = walk4(0.0, 0.50, 0.893, 0.932, 0.05, FW_FX, head=10, arms=farmer_arms(0.27, 0.79))
+    return dict(w, S=s0, U=u)
+
+
+mv('ex-farmerswalk', farmerswalk(),
+   ("Füße hüftbreit zwischen zwei Kurzhanteln (2 × 30 kg), die längs neben den Füßen liegen; Griffmitten 32 cm "
+    'seitlich, 7,5 cm hoch.',
+    {'S': 'Aufnehmen: Knie 110°, Hüfte 150°, Rücken gerade 55° vorgeneigt, Arme gestreckt, Neutralgriff.',
+     'U': 'Aufrecht, Hanteln längs neben den Oberschenkeln, Griffmitte 84 cm, Schultern tief.',
+     'A': 'Rechte Ferse setzt 50 cm vor dem linken Fuß auf (Knie 10°), linke Ferse hebt sich.',
+     'B': 'Linkes Bein schwingt 5 cm hoch vor (Knie 40°), Becken 3 cm höher.',
+     'C': 'Linke Ferse setzt auf.', 'D': 'Rechtes Bein schwingt vor.'},
+    'Rumpf senkrecht, Schultern waagerecht, Arme gestreckt; die Hanteln pendeln kaum. Ansicht geht mit.',
+    'Füße am Boden, beim Abdruck auf dem Ballen.'),
+   [['S', 'S', 3], ['S', 'U', 36], ['U', 'A', 6]] + [['A', 'B', 6], ['B', 'C', 6], ['C', 'D', 6], ['D', 'A', 6]] * 2 +
+   [['A', 'U', 6], ['U', 'U', 6], ['U', 'S', 36], ['S', 'S', 3]],
+   {'cam': [-2.3, -2.4, 1.00], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=db_in_hand('L') + db_in_hand('R'),
+   soll={'S': {'knieR': (110, 4), 'huefteR': (150, 4), 'rumpf': (55, 3), 'griffR': (-32, 0, 8)},
+         'A': {'knieR': (10, 3), 'becken': (None, None, 89)},
+         'B': {'knieL': (40, 4), 'becken': (None, None, 93)}})

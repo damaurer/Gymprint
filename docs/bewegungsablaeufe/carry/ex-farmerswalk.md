@@ -15,15 +15,15 @@ gleichwertig). Hanteln stehen zu Beginn längs neben den Füßen.
 ## Ausgangsposition (Aufnehmen)
 
 - **Kontakt:** Füße hüftbreit zwischen den Hanteln, Griffmitten neben den Fußknöcheln, 32 cm seitlich der Körpermitte.
-- **Aufnehmen (vor dem Gehen, 1,5 s):** Hüfte 80° und Knie 70° gebeugt, Rücken gerade 45° vorgeneigt, Arme gestreckt
-  senkrecht, Hände greifen die Griffe mittig im Neutralgriff. Hüfte und Knie strecken sich gleichzeitig, Hanteln
-  steigen senkrecht von 15 cm auf 78 cm (Griffmitte), Rumpf richtet sich auf.
+- **Aufnehmen (vor dem Gehen, 1,5 s):** Hüfte 150° und Knie 110° gebeugt, Rücken gerade 55° vorgeneigt (die Griffmitte der
+  30-kg-Hantel liegt nur 7,5 cm hoch), Arme gestreckt senkrecht, Hände greifen die Griffe mittig im Neutralgriff.
+  Hüfte und Knie strecken sich gleichzeitig, Hanteln steigen senkrecht von 7,5 cm auf 84 cm (Griffmitte), Rumpf richtet sich auf.
 
 ## Haltung beim Gehen
 
 - **Rumpf:** senkrecht, Wirbelsäule neutral, Brust hoch, Schultern tief und 2 cm zurückgezogen (Schulterblätter
   zusammen).
-- **Arme:** hängen gestreckt neben dem Körper, Hanteln längs zur Gehrichtung, Griffmitte 78 cm hoch, 3 cm Abstand der
+- **Arme:** hängen gestreckt neben dem Körper, Hanteln längs zur Gehrichtung, Griffmitte 80–84 cm hoch, 3 cm Abstand der
   inneren Köpfe zu den Oberschenkeln.
 - **Kopf:** Blick 5 m nach vorn auf den Boden.
 
@@ -31,7 +31,7 @@ gleichwertig). Hanteln stehen zu Beginn längs neben den Füßen.
 
 1. **Schritt rechts (0,0–0,5 s):** Der rechte Fuß hebt 5 cm ab, schwingt 50 cm nach vorn (kurzer Schritt) und setzt
    mit der Ferse zuerst, dann flach auf; Knie dabei 40° gebeugt in der Schwungphase, 10° beim Aufsetzen. Das Becken
-   bleibt waagerecht (kippt höchstens 3° zur Schwungseite), hebt und senkt sich je Schritt um 3 cm.
+   bleibt waagerecht (kippt höchstens 3° zur Schwungseite), hebt und senkt sich je Schritt um 4 cm.
 2. **Schritt links (0,5–1,0 s):** gespiegelt.
 3. Die Hanteln pendeln höchstens 5 cm vor und zurück, nicht seitlich; die Arme schwingen nicht.
 4. **Abstellen am Ende (1,5 s):** Gegenbewegung zum Aufnehmen, Hanteln setzen neben den Füßen auf.
@@ -40,8 +40,8 @@ gleichwertig). Hanteln stehen zu Beginn längs neben den Füßen.
 
 | Punkt | Anfang | Je Doppelschritt | Bahn |
 |---|---|---|---|
-| Becken | 90 cm hoch | 100 cm weiter, ±1,5 cm Höhe | fast gerade |
-| Hanteln | 78 cm hoch neben den Oberschenkeln | gehen mit, ±3 cm | gerade, kaum Pendeln |
+| Becken | 89–93 cm hoch | 100 cm weiter, ±2 cm Höhe | fast gerade |
+| Hanteln | 84 cm hoch neben den Oberschenkeln | gehen mit, ±3 cm | gerade, kaum Pendeln |
 | Füße | nebeneinander | je 50 cm Schritt | flache Bögen 5 cm hoch |
 
 ## Bleibt ruhig

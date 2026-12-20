@@ -1456,7 +1456,7 @@
   "motion": "m-face-pull-cable"
  },
  "ex-farmerswalk": {
-  "motion": "m-farmers-walk"
+  "motion": "a-farmerswalk"
  },
  "ex-fast-skipping": {
   "motion": "m-skip-fast"
