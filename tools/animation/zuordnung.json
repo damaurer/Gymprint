@@ -3526,7 +3526,7 @@
   "motion": "m-cross-body"
  },
  "ex-shoulder-taps": {
-  "motion": "m-shoulder-taps"
+  "motion": "a-shoulder-taps"
  },
  "ex-shoulder-width-three-point-push-up": {
   "motion": "m-pushup-three-point"

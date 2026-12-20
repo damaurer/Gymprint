@@ -538,3 +538,47 @@ mv('ex-renegade-row', {'B': renegade_db(), 'R': renegade_db('R'), 'L': renegade_
                'griffR': (-16.5, None, 5.5)},
          'R': {'ellbogenR': (100, 3), 'ellbogenL': (2, 3), 'griffR': (None, None, 35.5), 'becken_quer': (0, 5)},
          'L': {'ellbogenL': (100, 3), 'ellbogenR': (2, 3), 'becken_quer': (0, 5)}})
+
+
+# ---------- #2050 Shoulder Taps ----------
+# Hoher Stütz wie #2026 (hands_flat, Planke des Modells: Schultergelenke 59, Hüftgelenke 44 cm), Füße 50 cm. Beim
+# Tippen verlagert sich der Rumpf 4 cm zur Stützhand; die Hände bleiben an ihrem Platz, die Füße auch.
+ST_AX = 0.25
+ST_SHIFT = 0.04
+
+
+def st_pose(tap=None, tap_grip=(0.07, 0.05, 0.03)):
+    """tap = tippende Hand; ihre Griffmitte liegt tap_grip = (zur Mitte, nach vorn, nach unten) neben dem Gelenk der
+    Gegenschulter, die Finger zeigen über die Schulter."""
+    from ablauf_anti_extension import HP_ALPHA, hands_flat, pike, shift_support
+    from ablauf_carry import palm
+    a = HP_ALPHA
+    base = hands_flat(pike(a, 0, ax=ST_AX, head=90 - a + 12))
+    if tap is None:
+        return base
+    sx = 1 if tap == 'L' else -1                         # tippende Seite
+    other = 'R' if tap == 'L' else 'L'
+    p = shift_support(base, base, -sx * ST_SHIFT, keep_arms='')
+    W = joint(base, 'hand' + other)
+    q = palm(dict(p), other, W[0], -W[1] + 0.04)
+    p = palm(p, other, W[0], -W[1] + 0.04 + (joint(q, 'hand' + other)[1] - W[1]))
+    S = joint(p, 'upperarm' + other)
+    g = [S[0] + sx * tap_grip[0], S[1] - tap_grip[1], S[2] - tap_grip[2]]
+    return hand_to(p, tap, g, [sx * 1.0, 0.6, -0.6], hand=[-sx * 1.0, -0.3, 0.25])
+
+
+mv('ex-shoulder-taps', {'B': st_pose(), 'R': st_pose('R'), 'L': st_pose('L')},
+   ('Hoher Stütz, Hände flach unter den Schultern, Füße 50 cm auseinander, Körper gerade (Schultergelenke 59 cm, '
+    'Hüftgelenke 44 cm).',
+    {'B': 'Hoher Stütz.',
+     'R': 'Rumpf 4 cm nach links über die Stützhand, rechte Hand tippt mit den Fingerspitzen vorn oben auf die linke '
+          'Schulter (Ellbogen 137°, Hand in Verlängerung des Unterarms); zurück unter die rechte Schulter.',
+     'L': 'Gespiegelt: linke Hand tippt auf die rechte Schulter.'},
+    'Becken, Füße, Stützarm.',
+    'Füße und Stützhand am Boden.'),
+   [['B', 'R', 10], ['R', 'B', 9], ['B', 'L', 10], ['L', 'B', 9], ['B', 'B', 10]],
+   {'cam': [-2.3, -2.8, 0.70], 'target': [0.0, -0.70, 0.40], 'lens': 32}, ground='floor',
+   props=[G.matte((0.0, -0.65), laengs='y')],
+   soll={'B': {'ellbogenR': (2, 3), 'schulterR': (None, None, 59), 'fussabstand': (50, 2), 'becken': (0, None, 43.5)},
+         'R': {'ellbogenR': (137, 4), 'ellbogenL': (2, 4), 'becken': (4, None, 43.5), 'becken_quer': (0, 3)},
+         'L': {'ellbogenL': (137, 4), 'ellbogenR': (2, 4), 'becken': (-4, None, 43.5), 'becken_quer': (0, 3)}})
