@@ -18,15 +18,15 @@ Gerät: [Beinpresse 45°](../geraete/beinpresse.md). Last 80 kg.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Drücken (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Plattform gleitet 10 cm weg.
+1. **Drücken (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Plattform gleitet 15 cm weg.
 2. **Halten (1,0–1,5 s).**
-3. **Zurück (1,5–3,5 s):** langsam 10 cm zurück.
+3. **Zurück (1,5–3,5 s):** langsam 15 cm zurück.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Plattform | Ausgangslage | 10 cm weiter weg | entlang der Schiene |
+| Plattform | Ausgangslage | 15 cm weiter weg | entlang der Schiene |
 
 ## Bleibt ruhig
 

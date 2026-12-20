@@ -577,7 +577,7 @@ mv('ex-calf-raise-using-hack-squat-machine', {'A': hs_a, 'B': hs_b},
 
 
 # ---------- Einbeinig auf der Stufe (#1950, #1952): rechter Fußballen auf der Kante, linkes Bein frei ----------
-def stand_one(d, ball, knee=5.0, x=0.10, shift=0.05, hip_fwd=None):
+def stand_one(d, ball, knee=5.0, x=0.10, shift=0.05, hip_fwd=None, legs='R', lean=0, head=0):
     """Rechtes Bein auf dem Fußballen (Knie knee°), Becken shift m nach rechts über dem Standbein; Rumpf aufrecht.
     Das linke Bein setzen die Aufrufer."""
     if hip_fwd is None:
@@ -587,14 +587,16 @@ def stand_one(d, ball, knee=5.0, x=0.10, shift=0.05, hip_fwd=None):
     dist = math.sqrt(T_ * T_ + S_ * S_ + 2 * T_ * S_ * math.cos(math.radians(knee)))
     hx = -shift - HIP_X
     hz = ank[1] + math.sqrt(dist ** 2 - (-x - hx) ** 2 - (hip_fwd - ank[0]) ** 2)
-    p = body((-shift, -hip_fwd, hz), 0, head=0)
+    p = body((-shift, -hip_fwd, hz), lean, head=head)
     h = joint(p, 'thighR')                               # Hüftgelenk genau auf Abstand zum Sprunggelenk setzen
     ah = [-x, -ank[0], ank[1]]
     need = ah[2] + math.sqrt(dist ** 2 - (ah[0] - h[0]) ** 2 - (ah[1] - h[1]) ** 2)
     p = dict(p, dz=p['dz'] + need - h[2])
     c, s_ = _sag(a_f)
-    p = ankle_to(p, 'R', ah, pole=(0.0, -1.0, 0.0), foot=[0.0, -c, s_])
-    p['footR'] = dir_to('footR', [0.0, -c, s_])          # ankle_to stellt den Fuß nur ungefähr (lib.point)
+    for side, sgn in (('L', 1), ('R', -1)):
+        if side in legs:
+            p = ankle_to(p, side, [sgn * x, ah[1], ah[2]], pole=(0.0, -1.0, 0.0), foot=[0.0, -c, s_])
+            p['foot' + side] = dir_to('foot' + side, [0.0, -c, s_])   # ankle_to stellt den Fuß nur ungefähr
     return p
 
 
@@ -736,3 +738,295 @@ mv('ex-calf-raises-with-bands', {'A': bc_a, 'B': bc_b},
    soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'rumpf': (0, 5), 'ellbogenR': (90, 6), 'ellbogenL': (90, 6)},
          'B': {'knieR': (0, 3), 'rumpf': (0, 5), 'ellbogenR': (90, 6)},
          'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- Wadenmaschine stehend (Gerät #1917): Block 15 cm, Schulterpolster am senkrechten Schlitten ----------
+def waden_stehend(p0, last=8):
+    """Gestell hinter der Figur mit Führungen, Schlitten mit zwei Schulterpolstern am Pose-Punkt PAD (Mitte über den
+    Schultern), Griffe vorn an den Polstern, Stapel 20 × 5 kg (die oberen last Platten heben sich mit)."""
+    sh = joint(p0, 'upperarmR')
+    gy = sh[1] + 0.32                                   # Führungen hinter dem Rücken
+
+    def rel(x, y, z):
+        return {'at': 'p:PAD', 'off': [x, y, z]}
+    out = []
+    for x in (-0.22, 0.22):
+        out.append(G.rohr([x, gy, 0.0], [x, gy, 2.25], 0.035))
+        out.append(G.rohr(rel(x * 0.55, -0.15, 0.0), rel(x * 0.55, 0.12, 0.0), 0.06, G.POLSTER))        # Polster
+        out.append(G.rohr(rel(x * 0.55, 0.10, 0.04), rel(x, gy - p0['PADy'], 0.04), 0.03))              # Arm zum Schlitten
+        out.append(G.rohr(rel(x * 0.55, -0.15, 0.0), rel(x * 0.80, -0.20, -0.12), 0.016, '#2A2E37'))     # Griff
+    out.append({'t': 'box', 'loc': [0.0, gy - p0['PADy'], 0.04], 'scale': [0.24, 0.04, 0.12], 'color': G.SCHWARZ,
+                'pt': 'PAD'})
+    out.append(G.rohr([-0.22, gy, 2.25], [0.22, gy, 2.25], 0.035))
+    out.append(G.quader(-0.30, 0.30, gy - 0.05, gy + 0.55, 0.0, 0.05, G.SCHWARZ))
+    sy = gy + 0.30
+    out.append(G.quader(-0.20, 0.20, sy - 0.12, sy + 0.14, 0.05, 2.20, '#16181E'))
+    for i in range(20):
+        z0 = 0.08 + i * 0.026
+        if i >= 20 - last:
+            out.append({'t': 'box', 'loc': [0.0, sy - 0.20 - p0['PADy'], z0 + 0.0125 - p0['PADz']],
+                        'scale': [0.12, 0.06, 0.0125], 'color': '#24272F', 'pt': 'PAD'})
+        else:
+            out.append(G.quader(-0.12, 0.12, sy - 0.26, sy - 0.14, z0, z0 + 0.025, '#24272F'))
+    return out
+
+
+def with_pad(p):
+    sh = [(joint(p, 'upperarmR')[i] + joint(p, 'upperarmL')[i]) / 2 for i in range(3)]
+    return dict(p, PADx=0.0, PADy=sh[1], PADz=sh[2] + 0.13)
+
+
+def pad_hands(p):
+    sh = joint(p, 'upperarmR')
+    for side, out in (('L', 1), ('R', -1)):
+        p = hand_to(p, side, [out * 0.17, sh[1] - 0.20, sh[2] + 0.02], (out * 0.6, 0.6, -0.6), hand=[0.0, -0.3, -1.0])
+    return p
+
+
+# ---------- ex-calfrise (#1954): stehende Wadenmaschine ----------
+WS_BALL = (0.0, 0.15 + 0.02)
+
+
+def calfrise(d):
+    p = stand_one(d, WS_BALL, knee=5.0, shift=0.0, hip_fwd=-0.12, legs='LR')
+    return with_pad(pad_hands(p))
+
+
+cm_a, cm_b = calfrise(20), calfrise(-35)
+mv('ex-calfrise', {'A': cm_a, 'B': cm_b},
+   ('Stehende Wadenmaschine: Fußballen auf der Kante des 15 cm hohen Blocks, Fersen frei, hüftbreit; Schultern unter '
+    'den Polstern, Hände an den Griffen; Knie 5°, Hüfte gestreckt, Rumpf aufrecht; Last 40 kg.',
+    {'A': 'Sprunggelenke 20° Dorsalflexion, Fersen unter der Kante.',
+     'B': 'Sprunggelenke 35° Plantarflexion, Körper und Schlitten höher.'},
+    'Knie, Hüfte, Rumpf, Hände.', 'Fußballen auf dem Block.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.5)], ['B', 'A', s(2.0)]],
+   cam={'cam': [-3.2, -0.80, 0.60], 'target': [0.0, 0.0, 0.95], 'lens': 40}, ground='none',
+   props=[step_box(WS_BALL[0], 0.15, breit=0.50, tief=0.15)] + waden_stehend(cm_a),
+   soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'huefteR': (0, 5), 'rumpf': (0, 3)},
+         'B': {'knieR': (5, 3), 'huefteR': (0, 5), 'rumpf': (0, 3)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- ex-db-calfraise (#1955): Stufe 11 cm, Kurzhanteln hängend im Neutralgriff ----------
+# Bei 15° Dorsalflexion liegt die Ferse 11 cm unter dem Fußballen: auf einem 7-cm-Brett stünde sie im Boden.
+DC_H = 0.11
+DC_BALL = (0.0, DC_H + 0.02)
+
+
+def db_stand(d):
+    p = stand_calf(d, DC_BALL)
+    for side, out in (('L', 1), ('R', -1)):
+        sh = joint(p, 'upperarm' + side)
+        p = hand_to(p, side, [sh[0] + out * 0.07, sh[1] + 0.01, sh[2] - 0.60], (out * 0.2, 1.0, 0.0),
+                    hand=[0.0, 0.0, -1.0])
+    return p
+
+
+mv('ex-db-calfraise', {'A': db_stand(15), 'B': db_stand(-35)},
+   ('Fußballen auf der Kante einer 11 cm hohen Stufe, Fersen berühren gerade den Boden, hüftbreit; Knie gestreckt, '
+    'Rumpf aufrecht; Arme hängen gestreckt, Kurzhanteln (2 × 12,5 kg) im Neutralgriff neben den Oberschenkeln.',
+    {'A': 'Sprunggelenke 15° Dorsalflexion, Fersen am Boden.',
+     'B': 'Sprunggelenke 35° Plantarflexion, Körper und Hanteln 13 cm höher.'},
+    'Arme hängen, Knie, Rumpf.', 'Fußballen auf dem Brett.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.5)], ['B', 'A', s(2.0)]],
+   cam={'cam': [-3.2, -0.80, 0.40], 'target': [0.0, 0.0, 0.85], 'lens': 40}, ground='none',
+   props=[step_box(DC_BALL[0], DC_H, breit=0.60, tief=0.25), {'t': 'dumbbells', 'axis': 'y'}],
+   soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (0, 4), 'rumpf': (0, 5)},
+         'B': {'knieR': (0, 3), 'huefteR': (0, 4), 'rumpf': (0, 5)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- ex-donkey-calf-raises (#1956): Donkey-Wadenmaschine, Rumpf waagerecht, Polster auf dem Kreuzbein ----------
+DK_GRIFF = (-0.80, 1.00)            # (y, z): 80 cm vor den Fußballen, 100 cm hoch
+DK_PIV = (-0.55, 0.30)             # Drehachse des Hebels vorn unten
+
+
+def donkey(d):
+    p = stand_one(d, WS_BALL, knee=5.0, shift=0.0, hip_fwd=-0.12, legs='LR', lean=84, head=84)
+    for side, out in (('L', 1), ('R', -1)):
+        p = hand_to(p, side, [out * 0.22, DK_GRIFF[0], DK_GRIFF[1]], (out * 0.6, 0.2, -1.0), hand=[0.0, -1.0, -0.3])
+    h = [(joint(p, 'thighR')[i] + joint(p, 'thighL')[i]) / 2 for i in range(3)]
+    return dict(p, PADx=0.0, PADy=h[1] + 0.04, PADz=h[2] + 0.16)
+
+
+def donkey_props(p0):
+    def rel(x, y, z):
+        return {'at': 'p:PAD', 'off': [x, y, z]}
+    out = [{'t': 'box', 'loc': [0.0, 0.0, 0.0], 'scale': [0.15, 0.10, 0.04], 'color': G.POLSTER, 'pt': 'PAD'}]
+    for x in (-0.18, 0.18):
+        out.append(G.rohr([x, DK_PIV[0], DK_PIV[1]], rel(x, 0.0, -0.03), 0.03))                    # Hebelarme
+        out.append(G.rohr([x, DK_PIV[0], 0.0], [x, DK_PIV[0], DK_PIV[1]], 0.035))
+        out.append(G.rohr([x, DK_GRIFF[0] - 0.05, 0.0], [x, DK_GRIFF[0] - 0.05, DK_GRIFF[1] - 0.05], 0.035))
+        out.append(G.rohr([x * 1.2, DK_GRIFF[0], DK_GRIFF[1]], [x * 1.2, DK_GRIFF[0] - 0.08, DK_GRIFF[1] - 0.05],
+                          0.016, '#2A2E37'))
+    out.append(G.rohr([-0.18, DK_PIV[0], DK_PIV[1]], [0.18, DK_PIV[0], DK_PIV[1]], 0.03, G.METALL, 0.7))
+    out.append(G.rohr([-0.27, DK_GRIFF[0], DK_GRIFF[1]], [0.27, DK_GRIFF[0], DK_GRIFF[1]], 0.02, '#2A2E37'))
+    out.append(G.quader(-0.30, 0.30, DK_GRIFF[0] - 0.12, 0.10, 0.0, 0.04, G.SCHWARZ))
+    hy, hz = [(DK_PIV[0] - p0['PADy']) * 0.75, (DK_PIV[1] - p0['PADz']) * 0.75]                   # Horn am Hebel unten
+    for sx in (-1, 1):                                                                              # mit je 20 kg
+        out.append(G.rohr(rel(sx * 0.18, hy, hz), rel(sx * 0.40, hy, hz), 0.025, G.METALL, 0.8))
+        out.append({'t': 'line', 'from': rel(sx * 0.25, hy, hz), 'to': rel(sx * 0.30, hy, hz), 'r': 0.225,
+                    'color': '#24272F'})
+    return out
+
+
+dk_a, dk_b = donkey(20), donkey(-35)
+mv('ex-donkey-calf-raises', {'A': dk_a, 'B': dk_b},
+   ('Donkey-Wadenmaschine: Fußballen auf der Kante des 15 cm hohen Blocks, Fersen frei, hüftbreit, Knie 5°; Hüfte 90° '
+    'gebeugt, Rumpf waagerecht (Schultern 5 cm unter dem Becken), Polster auf dem Kreuzbein, Hände an den Griffen.',
+    {'A': 'Sprunggelenke 20° Dorsalflexion, Fersen unter der Kante.',
+     'B': 'Sprunggelenke 35° Plantarflexion, Becken und Polster höher, Rumpf bleibt waagerecht; 1 s gehalten.'},
+    'Hüftwinkel 90°, Knie, Rücken.', 'Fußballen auf dem Block.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(1.0)], ['B', 'A', s(1.5)]],
+   cam={'cam': [-3.4, -0.45, 0.80], 'target': [0.0, -0.40, 0.80], 'lens': 38}, ground='none',
+   props=[step_box(WS_BALL[0], 0.15, breit=0.50, tief=0.15)] + donkey_props(dk_a),
+   soll={'A': {'knieR': (5, 3), 'knieL': (5, 8), 'huefteR': (90, 4), 'rumpf': (90, 3)},   # links: Becken bei 84° Neigung leicht schief
+         'B': {'knieR': (5, 3), 'huefteR': (90, 4), 'rumpf': (90, 3)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- ex-double-leg-calf-raise (#1957): ebener Boden, Hände an den Oberschenkeln ----------
+def thigh_hands(p):
+    for side, out in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + side)
+        p = hand_to(p, side, [h[0] + out * 0.09, h[1] - 0.02, h[2] - 0.18], (out * 0.3, 1.0, 0.0), hand=[0.0, 0.0, -1.0])
+    return p
+
+
+def floor_calf(d):
+    return thigh_hands(stand_calf(d, (0.0, FLOOR_BALL), hip_fwd=-0.15))
+
+
+fl_a, fl_b = floor_calf(0), floor_calf(-40)
+mv('ex-double-leg-calf-raise', {'A': fl_a, 'B': fl_b},
+   ('Stand auf ebenem Boden, Füße flach und hüftbreit (Fußmitten 20 cm), Knie gestreckt, Rumpf aufrecht, Arme hängen, '
+    'Hände an den Oberschenkeln.',
+    {'A': 'Fersen am Boden, Sprunggelenke 0°.',
+     'B': 'Sprunggelenke 40° Plantarflexion, Fersen und Körper höher; kurz gehalten.'},
+    'Knie gestreckt, Rumpf aufrecht, Arme.', 'Fußballen am Boden.'),
+   seq=[['A', 'B', s(0.8)], ['B', 'B', s(0.5)], ['B', 'A', s(1.7)]],
+   cam={'cam': [-3.2, -0.80, 0.40], 'target': [0.0, 0.0, 0.85], 'lens': 40}, ground='none',
+   soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (0, 4), 'rumpf': (0, 5)},
+         'B': {'knieR': (0, 3), 'huefteR': (0, 4), 'rumpf': (0, 5)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- ex-dumbbell-seated-one-leg-calf-raise (#1958): Flachbank, rechter Fuß auf dem Block, Hantel auf dem Knie ----------
+def seated_one(d):
+    hip = (BS_HIPF, BS_HIPZ)
+    p = body((0.0, -hip[0], hip[1]), 0, head=0)
+    p = set_leg(p, 'R', -0.09, leg_chain(hip, BS_BALL, d))
+    lb = (BS_HIPF + 0.449 + FOOT * math.cos(math.radians(FUSS0)), FLOOR_BALL)
+    p = set_leg(p, 'L', 0.11, leg_chain(hip, lb, 0.0))
+    bar = thigh_point(p, 'R', 0.08, 0.085)
+    p = hand_to(p, 'R', bar, (-0.7, 0.4, -0.4), hand=[0.0, -0.3, -1.0])
+    h = joint(p, 'thighL')
+    return hand_to(p, 'L', [h[0] + 0.08, h[1] - 0.25, h[2] + 0.07], (0.7, 0.5, -0.3), hand=[0.0, -1.0, -0.3])
+
+
+so_a, so_b = seated_one(15), seated_one(-35)
+mv('ex-dumbbell-seated-one-leg-calf-raise', {'A': so_a, 'B': so_b},
+   ('Sitz vorn auf der Flachbank, rechter Fußballen auf der Kante eines 7 cm hohen Blocks 30 cm vor der Bank, linker '
+    'Fuß flach daneben, beide Knie 90°; Kurzhantel (20 kg) quer auf dem rechten Oberschenkel 8 cm hinter dem Knie, '
+    'rechte Hand hält sie; Rumpf aufrecht.',
+    {'A': 'Rechtes Sprunggelenk 15° Dorsalflexion.',
+     'B': 'Rechtes Sprunggelenk 35° Plantarflexion, rechtes Knie und Hantel 10 cm höher; 1 s gehalten.'},
+    'Linkes Bein, Rumpf.', 'Gesäß auf der Bank, Füße am Block bzw. Boden.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(1.0)], ['B', 'A', s(1.5)]],
+   cam={'cam': [-3.0, -0.60, 0.60], 'target': [0.0, -0.20, 0.55], 'lens': 40}, ground='none',
+   props=G.flachbank(0.0, 0.145, laengs='x') + [block(BS_BALL[0])] + [{'t': 'dumbbells', 'hand': 'R'}],
+   soll={'A': {'knieR': (90, 3), 'knieL': (90, 6), 'rumpf': (0, 3)},
+         'B': {'knieL': (90, 6), 'rumpf': (0, 3)},
+         'Weg': {'griffR': ('A', 'B', (0, -2.6, 10))}})
+
+
+# ---------- Langsitz am Boden (#1959, #1960): Beine gestreckt, Fersen am Boden ----------
+LS_HIP = (0.0, 0.10)                # Hüftgelenke (y, z) im Sitz am Boden
+LS_ANK_Z = 0.07                     # Sprunggelenk über dem Boden (Ferse liegt auf)
+
+
+def long_sit(d, lean=0.0):
+    p = body((0.0, -LS_HIP[0], LS_HIP[1]), lean, head=lean)
+    L = THIGH + SHIN
+    a_s = -math.degrees(math.asin((LS_HIP[1] - LS_ANK_Z) / L))
+    a_f = a_s + 90 - FUSS0 + d
+    c, s_ = _pl(a_s)
+    for side, sgn in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + side)
+        v = [sgn * 0.10 - h[0], -L * c, LS_ANK_Z - h[2]]
+        p['thigh' + side] = dir_to('thigh' + side, v)
+        p['shin' + side] = dir_to('shin' + side, v)
+        cf, sf = _pl(a_f)
+        p['foot' + side] = dir_to('foot' + side, [0.0, -cf, sf])
+    return p
+
+
+# ---------- ex-exercise-band-dorsiflexion (#1959): Band vom Pfosten über die Fußrücken, Hände stützen hinten ----------
+def dorsi(d):
+    p = long_sit(d, lean=-15)
+    for side, out in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + side)
+        p = hand_to(p, side, [out * 0.20, h[1] + 0.28, 0.035], (out * 0.3, 1.0, 0.2), hand=[0.0, -1.0, -0.05])
+    return p
+
+
+_ank_y = -(LS_HIP[0] + THIGH + SHIN)
+BD_POST = (_ank_y - 0.70, 0.10)
+mv('ex-exercise-band-dorsiflexion', {'A': dorsi(-30), 'B': dorsi(20)},
+   ('Langsitz am Boden, Beine gestreckt und hüftbreit, Fersen am Boden; Loop-Band von einem Pfosten (10 cm hoch, 70 cm '
+    'vor den Füßen) um beide Fußrücken; Rumpf 15° zurückgelehnt, Hände stützen gestreckt hinter dem Gesäß.',
+    {'A': 'Sprunggelenke 30° Plantarflexion (das Band zieht die Fußspitzen nach vorn).',
+     'B': 'Sprunggelenke 20° Dorsalflexion, Fußspitzen zum Schienbein gezogen, Band gedehnt.'},
+    'Beine gestreckt, Fersen am Boden, Rumpf.', 'Gesäß, Beinrückseiten, Fersen und Hände am Boden.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.3)], ['B', 'A', s(1.7)]],
+   cam={'cam': [-2.8, -0.55, 0.40], 'target': [0.0, -0.55, 0.25], 'lens': 40}, ground='floor',
+   props=[G.rohr([0.0, BD_POST[0], 0.0], [0.0, BD_POST[0], 0.60], 0.03, '#2B2F38'),
+          {'t': 'line', 'from': [0.0, BD_POST[0] + 0.03, BD_POST[1]], 'to': 'footL', 'r': 0.008, 'color': '#2E7D5B'},
+          {'t': 'line', 'from': [0.0, BD_POST[0] + 0.03, BD_POST[1]], 'to': 'footR', 'r': 0.008, 'color': '#2E7D5B'},
+          {'t': 'line', 'from': 'footL', 'to': 'footR', 'r': 0.008, 'color': '#2E7D5B'}],
+   soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'rumpf': (-15, 3)}, 'B': {'knieR': (0, 3), 'rumpf': (-15, 3)}})
+
+
+# ---------- ex-exercise-band-plantarflexion (#1960): Band um die Fußballen, Enden in den Händen ----------
+def plantar(d):
+    p = long_sit(d)
+    for side, out in (('L', 1), ('R', -1)):
+        sh = joint(p, 'upperarm' + side)
+        p = hand_to(p, side, [sh[0] + out * 0.02, sh[1] - 0.31, sh[2] - 0.29], (out * 0.3, 1.0, -0.6),
+                    hand=[0.0, -1.0, 0.0])
+    return p
+
+
+mv('ex-exercise-band-plantarflexion', {'A': plantar(10), 'B': plantar(-45)},
+   ('Langsitz am Boden, Beine gestreckt und hüftbreit, Rumpf aufrecht; Loop-Band um beide Fußballen, die Hände halten '
+    'die Enden auf Bauchhöhe, Ellbogen 90° neben den Rippen, Band gespannt.',
+    {'A': 'Sprunggelenke 10° Dorsalflexion.', 'B': 'Sprunggelenke 45° Plantarflexion, Band gedehnt; kurz gehalten.'},
+    'Beine, Rumpf, Arme.', 'Gesäß, Beinrückseiten und Fersen am Boden.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.3)], ['B', 'A', s(1.7)]],
+   cam={'cam': [-2.8, -0.55, 0.40], 'target': [0.0, -0.45, 0.30], 'lens': 40}, ground='floor',
+   props=[{'t': 'line', 'from': 'footL', 'to': 'handL', 'r': 0.008, 'color': '#2E7D5B'},
+          {'t': 'line', 'from': 'footR', 'to': 'handR', 'r': 0.008, 'color': '#2E7D5B'},
+          {'t': 'line', 'from': 'footL', 'to': 'footR', 'r': 0.008, 'color': '#2E7D5B'}],
+   soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'rumpf': (0, 3), 'ellbogenR': (90, 10)},
+         'B': {'knieR': (0, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- ex-leg-press-calf-raise (#1961) und ex-leg-press-toe-press (#1962): Beinpresse 45°, hüftbreit ----------
+def lp_variant(slug, d0, t_hold, text0):
+    a, b = lp_pose(d0, x=0.10), lp_pose(-35, x=0.10)
+    mv_ = sled_move(a, b)
+    mv(slug, {'A': a, 'B': b},
+       ('In der Beinpresse 45°: Rücken an der Lehne, Gesäß im Sitz, Hände an den Seitengriffen, Fußballen am unteren '
+        'Plattformrand, Fersen frei, hüftbreit; Knie 5°, Hüfte 90°; Last 80 kg.',
+        {'A': text0, 'B': f'Sprunggelenke 35° Plantarflexion, Plattform {mv_:.0f} cm entlang der Schiene weiter weg.'},
+        'Knie, Hüfte, Rücken.', 'Gesäß im Sitz, Rücken an der Lehne.'),
+       seq=[['A', 'B', s(1.0)], ['B', 'B', s(t_hold)], ['B', 'A', s(2.0)]],
+       cam={'cam': [-3.6, -0.75, 0.80], 'target': [0.0, -0.75, 0.80], 'lens': 36}, ground='none',
+       props=G.beinpresse(LP_HIP, sled_u(a)),
+       soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'huefteR': (90, 4), 'rumpf': (-45, 3)},
+             'B': {'knieR': (5, 3), 'huefteR': (90, 4)}})
+    return mv_
+
+
+LPC_MOVE = lp_variant('ex-leg-press-calf-raise', 20, 0.5, 'Sprunggelenke 20° Dorsalflexion, Fersen unter dem Rand.')
+LPT_MOVE = lp_variant('ex-leg-press-toe-press', 15, 0.5, 'Sprunggelenke 15° Dorsalflexion.')

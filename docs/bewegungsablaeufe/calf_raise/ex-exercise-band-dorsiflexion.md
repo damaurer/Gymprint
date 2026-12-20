@@ -16,12 +16,11 @@ um beide Fußrücken (über den Zehengrundgelenken).
 
 - **Kontakt:** Gesäß und Beinrückseiten am Boden, Fersen am Boden.
 - **Beine:** gestreckt, hüftbreit; Sprunggelenke 30° Plantarflexion (Band zieht die Fußspitzen nach vorn).
-- **Rumpf:** aufrecht, Hände stützen hinter dem Becken am Boden (Arme gestreckt, 20 cm hinter dem Gesäß).
+- **Rumpf:** 15° zurückgelehnt (aufrecht erreichen die gestreckten Arme den Boden 20 cm hinter dem Gesäß nicht), Hände stützen hinter dem Becken am Boden.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Anziehen (0,0–1,0 s):** Sprunggelenke von 30° Plantar- auf 20° Dorsalflexion; Fußspitzen wandern auf einem Bogen
-   um die Ferse 18 cm zum Körper; das Band dehnt sich.
+1. **Anziehen (0,0–1,0 s):** Sprunggelenke von 30° Plantar- auf 20° Dorsalflexion; Fußballen wandern auf einem Bogen um das Sprunggelenk 15 cm zum Körper; das Band dehnt sich.
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s):** langsam.
 

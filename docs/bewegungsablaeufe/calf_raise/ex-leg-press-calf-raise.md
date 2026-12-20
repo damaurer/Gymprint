@@ -20,15 +20,15 @@ Gerät: [Beinpresse 45°](../geraete/beinpresse.md). Sicherung bleibt geschlosse
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Wegdrücken (0,0–1,0 s):** Sprunggelenke von 20° Dorsal- auf 35° Plantarflexion; die Plattform gleitet 11 cm entlang der Schiene weg.
+1. **Wegdrücken (0,0–1,0 s):** Sprunggelenke von 20° Dorsal- auf 35° Plantarflexion; die Plattform gleitet 16 cm entlang der Schiene weg (Fußballen 17 cm vor dem Sprunggelenk, 55° Drehung).
 2. **Halten (1,0–1,5 s).**
-3. **Zurück (1,5–3,5 s):** langsam 11 cm zurück in die Dehnung.
+3. **Zurück (1,5–3,5 s):** langsam 16 cm zurück in die Dehnung.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Plattform | Ausgangslage | 11 cm weiter weg | entlang der 45°-Schiene |
+| Plattform | Ausgangslage | 16 cm weiter weg | entlang der 45°-Schiene |
 | Knie, Hüfte | — | unverändert | stehen |
 
 ## Bleibt ruhig

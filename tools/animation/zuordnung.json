@@ -765,7 +765,7 @@
   "motion": "m-calf-wall-straight"
  },
  "ex-calfrise": {
-  "motion": "m-calf-machine"
+  "motion": "a-calfrise"
  },
  "ex-calves-smr": {
   "motion": "m-roll-calves"
@@ -1022,7 +1022,7 @@
   "motion": "m-db-bench"
  },
  "ex-db-calfraise": {
-  "motion": "m-calf-step-db"
+  "motion": "a-db-calfraise"
  },
  "ex-db-kickback": {
   "motion": "m-tri-kickback-bench"
@@ -1139,7 +1139,7 @@
   "motion": "m-dip-triceps"
  },
  "ex-donkey-calf-raises": {
-  "motion": "m-calf-donkey"
+  "motion": "a-donkey-calf-raises"
  },
  "ex-doorway-pectoral-stretch": {
   "motion": "m-doorway-pec"
@@ -1169,7 +1169,7 @@
   "motion": "m-butt-kick-jump"
  },
  "ex-double-leg-calf-raise": {
-  "motion": "m-calf-floor"
+  "motion": "a-double-leg-calf-raise"
  },
  "ex-double-unders": {
   "motion": "m-double-under"
@@ -1312,7 +1312,7 @@
   "motion": "m-box-jump-seated"
  },
  "ex-dumbbell-seated-one-leg-calf-raise": {
-  "motion": "m-calf-seated-db-one"
+  "motion": "a-dumbbell-seated-one-leg-calf-raise"
  },
  "ex-dumbbell-shoulder-rotations": {
   "motion": "m-rotations-db"
@@ -1411,10 +1411,10 @@
   "motion": "m-ball-pull-in"
  },
  "ex-exercise-band-dorsiflexion": {
-  "motion": "m-band-dorsiflexion"
+  "motion": "a-exercise-band-dorsiflexion"
  },
  "ex-exercise-band-plantarflexion": {
-  "motion": "m-band-plantarflexion"
+  "motion": "a-exercise-band-plantarflexion"
  },
  "ex-extended-range-one-arm-kettlebell-floor-press": {
   "motion": "m-kb-floor-press-extended"
@@ -2293,13 +2293,13 @@
   "motion": "m-kb-floor-press-leg-over"
  },
  "ex-leg-press-calf-raise": {
-  "motion": "m-leg-press-calf"
+  "motion": "a-leg-press-calf-raise"
  },
  "ex-leg-press-on-hackenschmidt-machine": {
   "motion": "m-hack-squat"
  },
  "ex-leg-press-toe-press": {
-  "motion": "m-leg-press-calf"
+  "motion": "a-leg-press-toe-press"
  },
  "ex-leg-presses-narrow": {
   "motion": "m-leg-press-narrow"

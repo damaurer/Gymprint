@@ -20,8 +20,7 @@ Gerät: [Widerstandsbänder](../geraete/band.md), Loop-Band um beide Fußballen,
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Strecken (0,0–1,0 s):** Sprunggelenke von 10° Dorsal- auf 45° Plantarflexion; Fußspitzen wandern 22 cm nach
-   vorn unten; Band dehnt sich.
+1. **Strecken (0,0–1,0 s):** Sprunggelenke von 10° Dorsal- auf 45° Plantarflexion; Fußballen wandern auf einem Bogen um das Sprunggelenk 16 cm nach vorn unten; Band dehnt sich.
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s):** langsam.
 

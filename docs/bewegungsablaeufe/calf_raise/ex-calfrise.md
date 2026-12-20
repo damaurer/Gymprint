@@ -14,15 +14,14 @@ dass die Knie in der unteren Stellung 5° gebeugt sind. Last 40 kg.
 
 ## Ausgangsposition (Fersen unten)
 
-- **Kontakt:** Fußballen auf der Blockkante (Kante 4 cm hinter den Zehengrundgelenken), Fersen 6 cm unter der
-  Kante (Dorsalflexion 20°); Schultern unter den Polstern.
+- **Kontakt:** Fußballen auf der Blockkante (Kante 4 cm hinter den Zehengrundgelenken), Fersen 8 cm unter der Kante (Dorsalflexion 20°); Schultern unter den Polstern.
 - **Füße:** hüftbreit, Fußspitzen nach vorn.
 - **Knie:** 5°; Hüfte gestreckt, Rumpf aufrecht.
 - **Arme:** Hände an den Griffen der Polster.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke von 20° Dorsal- auf 35° Plantarflexion; Körper und Schlitten steigen senkrecht 11 cm.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke von 20° Dorsal- auf 35° Plantarflexion; Körper und Schlitten steigen senkrecht 15 cm (Fußballen 17 cm vor dem Sprunggelenk, 55° Drehung).
 2. **Halten (1,0–1,5 s).**
 3. **Absenken (1,5–3,5 s):** langsam in die volle Dehnung.
 
@@ -30,8 +29,8 @@ dass die Knie in der unteren Stellung 5° gebeugt sind. Last 40 kg.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schulterpolster | Ausgangshöhe | 11 cm höher | senkrecht |
-| Fersen | 6 cm unter der Kante | 10 cm über der Kante | Bogen |
+| Schulterpolster | Ausgangshöhe | 15 cm höher | senkrecht |
+| Fersen | 8 cm unter der Kante | 13 cm über der Kante | Bogen |
 
 ## Bleibt ruhig
 
