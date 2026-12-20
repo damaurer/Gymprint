@@ -255,7 +255,7 @@
   "motion": "m-barbell-rollout-stand"
  },
  "ex-barbell-ab-rollout-on-knees": {
-  "motion": "m-barbell-rollout-kneel"
+  "motion": "a-barbell-ab-rollout-on-knees"
  },
  "ex-barbell-bench-press-medium-grip": {
   "motion": "m-bench-press"

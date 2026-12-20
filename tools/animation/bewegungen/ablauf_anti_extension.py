@@ -119,3 +119,53 @@ mv('ex-abwheel', abwheel(),
    props=[G.matte((0.0, -0.55), laengs='y')] + G.bauchroller('AW'),
    soll={'P0': {'huefteR': (65, 4), 'ellbogenR': (0, 3), 'schulterR': (None, None, 70)},
          'P4': {'huefteR': (7, 4), 'ellbogenR': (0, 3), 'schulterR': (None, None, 22)}})
+
+
+# ---------- Rollout allgemein (Kniestand, gestreckte Arme, Gerät rollt) ----------
+def rollout_start(axle, hx):
+    lo, hi = 20.0, 89.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        S = joint(kneel(0, m), 'upperarmR')
+        lo, hi = (m, hi) if S[2] - axle > math.sqrt((_arm_len('R') - 1e-4) ** 2 - (hx - abs(S[0])) ** 2) else (lo, m)
+    return (lo + hi) / 2
+
+
+def rollout_end(sh_z):
+    lo, hi = 50.0, 89.9
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if joint(kneel(m, m), 'upperarmR')[2] > sh_z else (lo, m)
+    return (lo + hi) / 2
+
+
+def rollout(axle, hx, sh_end, pt, n=5):
+    b0, t1 = rollout_start(axle, hx), rollout_end(sh_end)
+    out = {}
+    for i in range(n):
+        f = i / (n - 1)
+        a, b = t1 * f, b0 + (t1 - b0) * f
+        p, y = straight_to(kneel(a, b, head=b - 10 + 10 * f), axle, hx)
+        out['P%d' % i] = dict(p, **{pt + 'x': 0.0, pt + 'y': -y, pt + 'z': axle})
+    return out
+
+
+# ---------- #2020 Langhantel-Rollout auf Knien ----------
+BB_AXLE = 0.115                       # je eine 5-kg-Scheibe Ø 23 cm
+
+
+mv('ex-barbell-ab-rollout-on-knees', rollout(BB_AXLE, 0.225, 0.25, 'BB'),
+   ('Kniestand auf der Matte (Knie hüftbreit, Zehen aufgestellt), Langhantel mit je einer 5-kg-Scheibe (Ø 23 cm) unter '
+    'den Schultern, Hände 45 cm im Obergriff.',
+    {'P0': 'Oberschenkel senkrecht, Hüfte 65° gebeugt, Rücken leicht gerundet; Arme gestreckt senkrecht, Schultern '
+           '72 cm hoch, Blick zur Stange.',
+     'P2': 'Die Stange rollt geradeaus nach vorn, Hüfte und Schultern öffnen sich.',
+     'P4': 'Körper gestreckt von den Knien zu den Händen, Schultern 25 cm über der Matte, Stange 106 cm weiter vorn; '
+           '1 s halten, dann zurück.'},
+    'Arme gestreckt, Knie, Becken ohne Durchhängen.',
+    'Knie und Zehen auf der Matte, Scheiben am Boden.'),
+   _there_and_back(5, 15, 24, 12),
+   {'cam': [-2.8, -0.75, 0.40], 'target': [0.0, -0.75, 0.32], 'lens': 32},
+   props=[G.matte((0.0, -0.55), laengs='y')] + G.langhantel('BB'),
+   soll={'P0': {'huefteR': (65, 4), 'ellbogenR': (0, 3), 'schulterR': (None, None, 72)},
+         'P4': {'huefteR': (6, 4), 'ellbogenR': (0, 3), 'schulterR': (None, None, 25)}})

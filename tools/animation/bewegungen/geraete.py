@@ -444,3 +444,19 @@ def bauchroller(pt):
             {'t': 'line', 'from': at(-0.012), 'to': at(0.012), 'r': 0.093, 'color': '#C0392B'},
             {'t': 'line', 'from': at(-0.16), 'to': at(-0.03), 'r': 0.015, 'color': '#1A1C22'},
             {'t': 'line', 'from': at(0.03), 'to': at(0.16), 'r': 0.015, 'color': '#1A1C22'}]
+
+
+# ---------- Langhantel (langhantel.md) ----------
+def langhantel(pt, achse='x', scheibe=(0.115, 0.02, '#24272F')):
+    """Olympiastange am Pose-Punkt pt (Stangenmitte): Griffstange Ø 28 mm, 131 cm zwischen den Innenbünden
+    (Ø 75 mm, 3 cm), Hülsen Ø 50 mm, 41,5 cm; je Seite eine Scheibe (Radius, Dicke, Farbe) innen an der Hülse."""
+    def rel(a):
+        return {'at': 'p:' + pt, 'off': [a, 0.0, 0.0] if achse == 'x' else [0.0, a, 0.0]}
+    out = [rohr(rel(-0.655), rel(0.655), 0.014, METALL, 0.9)]
+    for sg in (-1, 1):
+        out.append(rohr(rel(sg * 0.655), rel(sg * 0.685), 0.0375, METALL, 0.9))
+        out.append(rohr(rel(sg * 0.685), rel(sg * 1.10), 0.025, METALL, 0.9))
+        if scheibe:
+            r, d, c = scheibe
+            out.append({'t': 'line', 'from': rel(sg * 0.69), 'to': rel(sg * (0.69 + d)), 'r': r, 'color': c})
+    return out
