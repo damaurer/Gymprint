@@ -19,7 +19,7 @@ Ohne Gerät (Matte möglich).
 - **Arme:** gestreckt (Ellbogen 0°, nicht überstreckt), Ellbogenbeugen zeigen nach vorn innen; Schultergelenke 59 cm
   hoch; Schulterblätter leicht auseinander geschoben.
 - **Füße:** hüftbreit, auf den Zehenballen, Fersen 14 cm hoch.
-- **Körperlinie:** Sprunggelenk (10 cm) – Knie (25 cm) – Hüfte (40 cm) – Schulter (59 cm) – Ohr gerade, 21° zum Boden;
+- **Körperlinie:** Sprunggelenk (10 cm) – Knie (26 cm) – Hüfte (44 cm) – Schulter (59 cm) – Ohr gerade, 22° zum Boden;
   Knie 0°, Hüfte 0°.
 - **Kopf:** in Verlängerung, Blick 30 cm vor die Hände.
 
@@ -33,7 +33,7 @@ Ohne Gerät (Matte möglich).
 | Punkt | Lage | Bahn |
 |---|---|---|
 | Schultergelenke | 59 cm, über den Händen | stehen |
-| Hüftgelenke | 40 cm | stehen |
+| Hüftgelenke | 44 cm | stehen |
 
 ## Bleibt ruhig
 

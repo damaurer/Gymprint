@@ -523,3 +523,84 @@ mv('ex-dragonflag', {'P%d' % i: dragon(th) for i, th in enumerate((90, 70, 50, 3
    props=G.flachbank(0.0, DF_GRIP[1] + 0.015 - 0.61),
    soll={'P0': {'huefteR': (0, 3), 'knieR': (0, 3), 'ellbogenR': (100, 4), 'knoechelR': (None, 0, 190)},
          'P4': {'huefteR': (0, 3), 'knieR': (0, 3), 'knoechelR': (None, 134, 77), 'becken': (None, 50, 62)}})
+
+
+# ---------- #2026 Hohe Planke ----------
+# Gerader Körper wie pike(alpha, 0) (Sprunggelenke 10 cm, Zehen aufgestellt), Hände flach genau unter den
+# Schultergelenken (Handgelenk 5 cm hoch), Arme gestreckt: alpha so, dass die Schultern die Armlänge hoch liegen.
+def plank_alpha(solve=False):
+    """Beinwinkel, bei dem die Arme auf den flachen Händen (hands_flat) gerade gestreckt sind."""
+    if not solve:
+        return HP_ALPHA
+    from lib import _blen
+    L = _blen('upperarmR') + _blen('forearmR') - 2e-4
+    lo, hi = 5.0, 40.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        p = hands_flat(pike(m, 0))
+        lo, hi = (m, hi) if math.dist(joint(p, 'upperarmR'), joint(p, 'handR')) < L else (lo, m)
+    return hi
+
+
+HP_ALPHA = 22.42                      # plank_alpha(True)
+
+
+def hands_flat(p, sh_y=None):
+    """Hände flach unter den Schultergelenken (33 cm), Finger nach vorn, Arme gestreckt."""
+    from ablauf_carry import palm
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        y = -S[1] if sh_y is None else sh_y
+        q = palm(p, side, sx * 0.165, y + 0.04)
+        off = joint(q, 'hand' + side)[1] - S[1]                # Handgelenk liegt hinter der Griffmitte
+        p = palm(p, side, sx * 0.165, y + 0.04 + off)           # Handgelenk genau unter dem Schultergelenk
+    return p
+
+
+def knee_plank(solve=False):
+    """Kniestütz unter denselben Schultern wie die Planke: Linie Knie–Hüfte–Schulter, Knie am Boden."""
+    P = hands_flat(pike(HP_ALPHA, 0, head=90 - HP_ALPHA + 12))   # Blick 30 cm vor die Hände
+    S = joint(P, 'upperarmR')
+    a = HP_KNEE
+    if solve:
+        lo, hi = 40.0, 70.0
+        for _ in range(40):
+            a = (lo + hi) / 2
+            lo, hi = (a, hi) if joint(kneel(a, a), 'upperarmR')[2] > S[2] else (lo, a)
+    k = kneel(a, a, head=a + 12)
+    k['dy'] += S[1] - joint(k, 'upperarmR')[1]
+    return hands_flat(k, -S[1]), P
+
+
+HP_KNEE = 54.6
+
+
+def one_leg_back(k, P, side):
+    """Aus dem Kniestütz ein Bein gestreckt auf den Platz der Planke (Zehen aufgestellt)."""
+    from lib import fk
+    f = fk(P, ROOT0)
+    A_, T = f['shin' + side][1], f['foot' + side][1]
+    q = dict(k)
+    for _ in range(3):
+        H = joint(q, 'thigh' + side)
+        v = [A_[i] - H[i] for i in range(3)]
+        q['thigh' + side] = dir_to('thigh' + side, v)
+        q['shin' + side] = dir_to('shin' + side, v)
+        q['foot' + side] = dir_to('foot' + side, [T[i] - A_[i] for i in range(3)])
+    return q
+
+
+_K, _P = knee_plank()
+mv('ex-high-plank', {'K': _K, 'H': one_leg_back(_K, _P, 'R'), 'P': _P},
+   ('Hoher Stütz: Hände flach 33 cm auseinander, Handgelenke genau unter den Schultergelenken, Arme gestreckt, '
+    'Füße hüftbreit auf den Zehenballen (Sprunggelenke 10 cm).',
+    {'K': 'Kniestütz unter denselben Schultern.',
+     'H': 'Das rechte Bein streckt sich nach hinten auf die Zehen.',
+     'P': 'Planke: Sprunggelenk 10 – Knie 26 – Hüfte 44 – Schulter 59 cm auf einer Linie, 22° zum Boden; halten.'},
+    'Alles in der Planke: Körperlinie, Hände, Füße.',
+    'Handflächen und Zehenballen am Boden (im Kniestütz auch die Knie).'),
+   [['K', 'H', 12], ['H', 'P', 12], ['P', 'P', 120]],
+   {'cam': [-2.8, -0.62, 0.40], 'target': [0.0, -0.62, 0.32], 'lens': 34},
+   props=[G.matte((0.0, -0.60), laengs='y')],
+   soll={'P': {'huefteR': (0, 4), 'knieR': (0, 3), 'knieL': (0, 3), 'ellbogenR': (0, 4),
+          'schulterR': (None, None, 59), 'hueftR': (None, None, 44), 'knoechelR': (None, None, 10)}})
