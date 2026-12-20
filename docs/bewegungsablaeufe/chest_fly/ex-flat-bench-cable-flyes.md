@@ -22,7 +22,7 @@ Geräte: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md) Rollen 1
 ## Ablauf (eine Wiederholung 4,5 s)
 
 1. **Hoch (0,0–1,5 s):** Halbkreise um die Schultern nach oben, bis die Arme senkrecht stehen und sich die Hände 3 cm
-   voneinander über der Brust treffen (121 cm hoch).
+   voneinander über der Brust treffen (112 cm hoch).
 2. **Halten (1,5–2,5 s).**
 3. **Zurück (2,5–4,5 s):** langsam bis waagerecht.
 
@@ -30,7 +30,7 @@ Geräte: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md) Rollen 1
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | je 59 cm seitlich, 60 cm hoch | über der Brust, 121 cm hoch | Viertelkreise |
+| Hände | je 59 cm seitlich, 60 cm hoch | über der Brust, 112 cm hoch | Viertelkreise |
 
 ## Bleibt ruhig
 

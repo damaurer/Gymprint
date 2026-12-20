@@ -613,3 +613,25 @@ mv('ex-decline-dumbbell-flyes', {'A': dd_a, 'B': dd_b},
    props=G.hantelbank(-15, 0.0, (DD_PIVOT[0], DD_PIVOT[1]), rollen=DD_ROLLE) + [{'t': 'dumbbells', 'axis': 'y'}],
    soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-105, 2), 'knieR': (90, 3)},
          'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-105, 2)}})
+
+
+# ---------- ex-flat-bench-cable-flyes (#1982): Flachbank quer zwischen den Türmen, Rollen 10 cm ----------
+FB_TOP = 0.44
+fb_base = lying(0, (0.0, FB_TOP), feet_y=0.45)
+FB_SH = joint(fb_base, 'upperarmR')
+FB_A0 = solve_alpha(fb_base, 15, z=0.60)
+FB_A1 = solve_alpha(fb_base, 15, gap=0.03)
+fb_a, fb_b = lying_arms(fb_base, FB_A0, 15), lying_arms(fb_base, FB_A1, 15)
+FB_ROLLE_Y = FB_SH[1] - 0.04                         # Brustbein auf der Rollenlinie
+mv('ex-flat-bench-cable-flyes', {'A': fb_a, 'B': fb_b},
+   ('Flachbank quer zwischen zwei Kabeltürmen (Rollen 10 cm, Einhandgriffe, je 7,5 kg), Brustbein auf der Rollenlinie; '
+    'Kopf, Schulterblätter und Gesäß auf der Bank, Füße flach am Boden.',
+    {'A': f'Arme seitlich ausgestreckt auf Schulterhöhe, Hände 60 cm über dem Boden, Ellbogen 15°.',
+     'B': f'Arme senkrecht, Hände 3 cm auseinander über der Brust, '
+          f'{griff_punkt(fb_b, "R")[2]:.0f} cm hoch; 1 s gehalten.'},
+    'Rumpf auf der Bank, Beine, Ellbogen 15°.', 'Kopf, Schulterblätter, Gesäß auf der Bank, Füße am Boden.'),
+   seq=[['A', 'B', s(1.5)], ['B', 'B', s(1.0)], ['B', 'A', s(2.0)]],
+   cam={'cam': [-0.8, 2.6, 1.80], 'target': [0.0, 0.20, 0.70], 'lens': 30}, ground='none',
+   props=G.flachbank(0.0, 0.30) + cable_props(fb_a, 0.10, FB_ROLLE_Y, last=2),
+   soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-90, 2), 'griffR': (None, None, 60)},
+         'B': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'rumpf': (-90, 2)}})

@@ -1471,7 +1471,7 @@
   "motion": "m-dead-hang"
  },
  "ex-flat-bench-cable-flyes": {
-  "motion": "m-fly-cable-flat"
+  "motion": "a-flat-bench-cable-flyes"
  },
  "ex-flat-bench-leg-pull-in": {
   "motion": "m-bench-leg-pull-in"
