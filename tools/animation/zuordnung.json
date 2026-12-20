@@ -252,7 +252,7 @@
   "motion": "m-band-shoulder-drill"
  },
  "ex-barbell-ab-rollout": {
-  "motion": "m-barbell-rollout-stand"
+  "motion": "a-barbell-ab-rollout"
  },
  "ex-barbell-ab-rollout-on-knees": {
   "motion": "a-barbell-ab-rollout-on-knees"

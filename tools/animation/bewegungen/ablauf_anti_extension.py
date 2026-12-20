@@ -169,3 +169,67 @@ mv('ex-barbell-ab-rollout-on-knees', rollout(BB_AXLE, 0.225, 0.25, 'BB'),
    props=[G.matte((0.0, -0.55), laengs='y')] + G.langhantel('BB'),
    soll={'P0': {'huefteR': (65, 4), 'ellbogenR': (0, 3), 'schulterR': (None, None, 72)},
          'P4': {'huefteR': (6, 4), 'ellbogenR': (0, 3), 'schulterR': (None, None, 25)}})
+
+
+# ---------- #2021 Langhantel-Rollout (aus dem Liegestütz, Hecht) ----------
+# Füße fest auf den Zehen (Sprunggelenke 10 cm, y_vorn 0), Beine gestreckt; Hüftbeugung h, Arme senkrecht zur Stange.
+PK_ANK = 0.10
+LEG = 0.849
+
+
+def pike(alpha, h, head=None):
+    """Beine alpha Grad über der Waagerechten (Hüfte vor den Füßen), Rumpf um h Grad zur Beinlinie gebeugt."""
+    a = math.radians(alpha)
+    hip = (0.0, -LEG * math.cos(a), PK_ANK + LEG * math.sin(a))
+    lean = 90 - alpha + h
+    p = body(hip, lean, head=lean if head is None else head)
+    for side, sx in (('L', 1), ('R', -1)):
+        h0 = joint(p, 'thigh' + side)
+        v = [sx * 0.09 - h0[0], -h0[1], PK_ANK - h0[2]]
+        p['thigh' + side] = dir_to('thigh' + side, v)
+        p['shin' + side] = dir_to('shin' + side, v)
+        dz = PK_ANK - 0.047
+        p['foot' + side] = dir_to('foot' + side, [0.0, -math.sqrt(0.173 ** 2 - dz ** 2), -dz])
+    return p
+
+
+def pike_on(h, axle, hx, head=None):
+    """Hüftbeugung h; Beinwinkel so, dass die gestreckten Arme senkrecht auf die Stange reichen."""
+    lo, hi = 0.0, 89.0
+    want = None
+    for _ in range(40):
+        m = (lo + hi) / 2
+        S = joint(pike(m, h, head), 'upperarmR')
+        if want is None:
+            want = axle + math.sqrt((_arm_len('R') - 1e-4) ** 2 - (hx - abs(S[0])) ** 2)
+        lo, hi = (lo, m) if S[2] > want else (m, hi)
+    p = pike(m, h, head)
+    S = joint(p, 'upperarmR')
+    for side, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, side, [sx * hx, S[1], axle], [sx * 1.0, 0.0, 0.3])
+    return p, -S[1]
+BR_AXLE = 0.225                       # 20-kg-Bumper Ø 45 cm
+
+
+def barbell_pike():
+    out = {}
+    for i, h in enumerate((-2.0, 27.0, 56.0, 84.0)):
+        p, y = pike_on(h, BR_AXLE, 0.225)
+        out['P%d' % i] = dict(p, BRx=0.0, BRy=-y, BRz=BR_AXLE)
+    return out
+
+
+mv('ex-barbell-ab-rollout', barbell_pike(),
+   ('Liegestütz mit den Händen schulterbreit im Obergriff auf einer Langhantel mit 20-kg-Bumpern (Ø 45 cm), Arme '
+    'gestreckt senkrecht, Füße hüftbreit auf den Zehen, Körper gerade (Schultern 83 cm, Hüfte 57 cm).',
+    {'P0': 'Gestreckter Liegestütz auf der Stange.',
+     'P2': 'Die Hüfte beugt sich, das Gesäß steigt, die Stange rollt zu den Füßen; Arme senkrecht, Knie gestreckt.',
+     'P3': 'Hecht: Hüfte 90°, Hüftgelenk 94 cm, Stange 45 cm näher an den Füßen; 1 s halten, dann langsam zurück.'},
+    'Arme senkrecht, Knie gestreckt, Füße.',
+    'Zehen am Boden, Scheiben am Boden.'),
+   [['P0', 'P1', 14], ['P1', 'P2', 14], ['P2', 'P3', 15], ['P3', 'P3', 24],
+    ['P3', 'P2', 18], ['P2', 'P1', 18], ['P1', 'P0', 17]],
+   {'cam': [-2.9, -0.55, 1.20], 'target': [0.0, -0.55, 0.50], 'lens': 32},
+   props=G.langhantel('BR', scheibe=(0.225, 0.065, '#2F5DA8')),
+   soll={'P0': {'huefteR': (0, 3), 'ellbogenR': (0, 3), 'knieR': (0, 3)},
+         'P3': {'huefteR': (90, 3), 'ellbogenR': (0, 3), 'knieR': (0, 3)}})

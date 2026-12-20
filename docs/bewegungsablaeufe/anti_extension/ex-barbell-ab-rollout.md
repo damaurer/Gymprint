@@ -14,21 +14,21 @@ Gerät: [Langhantel](../geraete/langhantel.md) mit 20-kg-Bumpern (Ø 45 cm, Stan
 ## Ausgangsposition (gestreckt)
 
 - Hände im Obergriff schulterbreit an der Stange, Arme gestreckt, senkrecht unter den Schultern; Füße auf den Zehen
-  hüftbreit; Körper gerade (Schultergelenke 85 cm hoch: Stange 22,5 cm plus Arm 62 cm; Hüftgelenke 57 cm, Sprunggelenke 10 cm).
+  hüftbreit; Körper gerade (Schultergelenke 83 cm hoch: Stange 22,5 cm plus Arm 61 cm; Hüftgelenke 57 cm, Sprunggelenke 10 cm).
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
-1. **Einrollen (0,0–1,8 s):** Die Hüfte beugt sich von 0° auf 90°, das Gesäß steigt nach oben (Hüftgelenk von 57 auf 110 cm); die Stange rollt 60 cm zu den Füßen. Die Arme bleiben senkrecht zum Boden (die Schultern wandern mit der
+1. **Einrollen (0,0–1,8 s):** Die Hüfte beugt sich von 0° auf 90°, das Gesäß steigt nach oben (Hüftgelenk von 57 auf 94 cm); die Stange rollt 45 cm zu den Füßen. Die Arme bleiben senkrecht zum Boden (die Schultern wandern mit der
    Stange), Knie gestreckt, Rücken neutral.
-2. **Oben (1,8–2,8 s):** Hecht, Stange 75 cm vor den Füßen.
+2. **Oben (1,8–2,8 s):** Hecht, Stange 64 cm vor den Sprunggelenken.
 3. **Ausrollen (2,8–5,0 s):** langsam zurück in den Liegestütz.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | unter den Schultern | 60 cm näher an den Füßen | rollt geradeaus |
-| Hüftgelenk | 57 cm | 110 cm | Bogen nach oben |
+| Stange | unter den Schultern | 45 cm näher an den Füßen | rollt geradeaus |
+| Hüftgelenk | 57 cm | 94 cm | Bogen nach oben |
 
 ## Bleibt ruhig
 
