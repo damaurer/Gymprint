@@ -18,17 +18,17 @@ Stange auf dem oberen Trapez (145 cm), Obergriff außerhalb der Schultern; Stand
 
 ## Ablauf (ein Schritt 2,2 s, im Clip zwei Schritte)
 
-1. **Schritt rechts (0,0–0,6 s):** rechter Fuß 90 cm vor.
-2. **Absenken (0,6–1,4 s):** Becken 90 → 50 cm; vorderes Knie 90°, hinteres 5 cm über dem Boden.
-3. **Hochdrücken und Durchschwingen (1,4–2,2 s):** über die rechte Ferse; das linke Bein schwingt mit 60° Knie, Fuß 8 cm
-   über dem Boden, an der rechten Wade vorbei direkt 90 cm vor den rechten Fuß; ohne Zwischenstand beginnt der nächste
+1. **Schritt rechts (0,0–0,6 s):** rechter Fuß 108 cm vor den linken (Sprunggelenke), die Hüfte sinkt dabei auf 76 cm.
+2. **Absenken (0,6–1,4 s):** Becken 76 → 49 cm; vorderes Knie 90° über dem Sprunggelenk, hinteres 5 cm über dem Boden (Gelenk 11 cm).
+3. **Hochdrücken und Durchschwingen (1,4–2,2 s):** über die rechte Ferse; das linke Bein schwingt mit 60° Knie, Fuß 10 cm
+   über dem Boden (Knie 60° bei aufgerichtetem Standbein), an der rechten Wade vorbei direkt 108 cm vor den rechten Fuß; ohne Zwischenstand beginnt der nächste
    Schritt.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Stange | 145 ↔ 105 cm, wandert je Schritt 90 cm vor (Wellenlinie) |
+| Stange | 145 ↔ 104 cm, wandert je Schritt 108 cm vor (Wellenlinie) |
 | Hinteres Knie | 5 cm über dem Boden am tiefsten Punkt |
 
 ## Bleibt ruhig

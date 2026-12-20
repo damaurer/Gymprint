@@ -330,7 +330,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-barbell-walking-lunge": {
-  "motion": "m-walking-lunge-bar"
+  "motion": "a-barbell-walking-lunge"
  },
  "ex-barbell-wrist-curl": {
   "motion": "m-wrist-curl-seated"

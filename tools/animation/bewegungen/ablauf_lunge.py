@@ -402,3 +402,52 @@ mv('ex-barbell-step-ups', _SU,
    soll={'A': {'knieR': (0, 3), 'griffR': (None, None, 149)},
          'R1': {'knieR': (103, 3), 'rumpf': (8, 1)},
          'T': {'knieR': (0, 3), 'knieL': (0, 3), 'griffR': (None, 40, 200)}})
+
+
+# ---------- Ausfallschritte im Gehen (mitgeführte Ansicht: Becken bleibt bei y 0, Füße gleiten) ----------
+def walking_lunge(front, swing_knee=60.0, up_hip=0.925, x=LG_X):
+    """Posen eines Schritts mit dem Bein front vorn: LAND (aufgesetzt), LOW (unten), UP (über dem vorderen Fuß
+    aufgerichtet, das hintere Bein schwingt mit swing_knee neben der Wade vorbei), SW (Schwungbein vorn in der Luft)."""
+    import messung
+    sf = 1 if front == 'L' else -1
+    rear = 'R' if front == 'L' else 'L'
+    hy, hz, by, bz = lg_bottom_geo(front)
+    # Weltlage aus lg_poses um hy verschoben: Becken bei y 0
+    _, _, step, low, back = lg_poses(front, hands=False)
+    for p in (step, low):
+        p['dy'] -= hy
+    land, low = step, low
+    lo, hi = 0.10, 0.40
+    for _ in range(30):
+        m = (lo + hi) / 2
+        up = lg_pose((0.0, up_hip), front, (0.06, m), hands=False, x=x)
+        up['foot' + rear] = dir_to('foot' + rear, _deg_foot(-5))
+        k = messung.winkel(up, ROOT0)[0]['knie' + rear]
+        lo, hi = (lo, m) if k > swing_knee else (m, hi)
+    sw = lg_pose((0.0, up_hip - 0.04), front, (-0.24, m - 0.02), hands=False, x=x, fy=0.20)
+    sw['foot' + rear] = dir_to('foot' + rear, _deg_foot(-10))
+    # Schwungbein vorn: vorderes Bein ist hier das Standbein (hinten), Schwungbein zielt nach vorn
+    return {'LAND': land, 'LOW': low, 'UP': up, 'SW': sw}
+
+
+# ---------- #2059 Ausfallschritte im Gehen mit Langhantel ----------
+_WR = {k: with_back_bar(p) for k, p in walking_lunge('R', up_hip=0.93).items()}
+_WL = {k: with_back_bar(p) for k, p in walking_lunge('L', up_hip=0.93).items()}
+_W = {k + 'R': p for k, p in _WR.items()}
+_W.update({k + 'L': p for k, p in _WL.items()})
+mv('ex-barbell-walking-lunge', _W,
+   ('Langhantel 40 kg auf dem oberen Trapez, Obergriff 80 cm breit; mitgeführte Ansicht (Becken bleibt im Bild, der '
+    'Boden zieht nach hinten), Spur hüftbreit.',
+    {'LANDR': 'Rechter Fuß 108 cm vor dem linken aufgesetzt, Becken 76 cm.',
+     'LOWR': 'Unten: rechtes Knie 90° über dem Sprunggelenk, Becken 49 cm, linkes Knie 5 cm über dem Boden.',
+     'UPR': 'Über der rechten Ferse aufgerichtet; linkes Bein schwingt mit Knie 60° neben der rechten Wade vorbei, '
+            'Fuß 10 cm über dem Boden.',
+     'SWR': 'Linker Fuß auf dem Weg nach vorn, dann wie oben gespiegelt.'},
+    'Stange waagerecht, Rumpf aufrecht.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen; Schwungfuß in der Luft.'),
+   [['LANDR', 'LOWR', s(0.8)], ['LOWR', 'UPR', s(0.8)], ['UPR', 'LANDL', s(0.6), ['SWR']],
+    ['LANDL', 'LOWL', s(0.8)], ['LOWL', 'UPL', s(0.8)], ['UPL', 'LANDR', s(0.6), ['SWL']]],
+   {'cam': [-5.0, -1.6, 1.10], 'target': [0.0, 0.0, 0.80], 'lens': 52},
+   props=G.langhantel('BB', scheibe=SCHEIBE_10),
+   soll={'LOWR': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49)},
+         'UPR': {'knieL': (60, 1)}, 'LOWL': {'knieL': (90, 1)}})
