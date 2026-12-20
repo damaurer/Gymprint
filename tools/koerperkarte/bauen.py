@@ -1,11 +1,14 @@
-"""Flache Körperkarte für die App aus den Bildern von tools/koerperkarte/render.py (ADR 0121).
+"""Körperkarte für die App aus den Bildern von tools/koerperkarte/render.py (ADR 0121).
 
 Aufruf: python3 tools/koerperkarte/bauen.py <ordner von render.py>   (render.py ohne BLOOM)
 
-Schreibt je Ansicht frontend/public/body-map/<ansicht>.png mit zwei Kanälen: Rot = Fläche (0 = Hintergrund,
-1 bis 23 = Muskelgruppe als Index + 1 in BODY_MAP_GROUPS aus frontend/src/app/core/workout/trained-muscles.ts,
-30 = Körper ohne Muskelgruppe, 31 = Fuge zwischen zwei Flächen), Grün = Helligkeit aus dem schattierten Bild. Die
-Farben setzt die App aus den Tokens. Statt des Helms steht ein schlichter Kopf. Braucht Pillow, NumPy und SciPy.
+Schreibt je Ansicht frontend/public/body-map/<ansicht>.webp (schattierte Figur mit Helm wie in den Clips, Hintergrund
+durchsichtig) und <ansicht>-ids.png (Graustufen: Index + 1 der Muskelgruppe in BODY_MAP_GROUPS aus
+frontend/src/app/core/workout/trained-muscles.ts, 0 = keine). Die App färbt die Muskeln über der Schattierung ein.
+Unter den abgespreizten Armen zieht das Modell Latissimus und Rippen auseinander: Die Flanken des Rumpfs werden
+geglättet, Lücken und dunkle Spalten im Rumpf bekommen die nächste Muskelgruppe bzw. eine weich aufgefüllte
+Schattierung.
+Braucht Pillow, NumPy und SciPy.
 """
 import json
 import os
@@ -19,17 +22,11 @@ from scipy import ndimage
 SRC = sys.argv[1]
 HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, '..', '..', 'frontend', 'public', 'body-map')
-# Ausschnitt aus 640 × 1000: ganze Figur mit abgespreizten Armen, wenig Rand
+# Ausschnitt aus 640 × 1000: ganze Figur mit Helm und abgespreizten Armen, wenig Rand
 BOX = (70, 10, 570, 970)
-BODY, GAP = 30, 31
-# Kopf als Ellipse (Mitte, Halbachsen) im Ausschnitt; oberhalb von HEAD_CUT gilt nur Kopf und Hals
-HEAD = (250, 128, 33, 44)
-HEAD_CUT = 170
-# Hals: oberhalb von NECK_CUT nur eine schlichte Säule (Kiefer, Ohren und Fransen des Modells fallen weg)
-NECK_CUT, NECK_HALF = 186, 21
-# Rumpf zwischen Hals und Hüfte: Lücken der Haut (unter den abgespreizten Armen spannt das Modell Latissimus und
-# Rippen auf) bekommen die nächste Muskelgruppe; die Mitte (Brustbein, Wirbelsäule) bleibt frei
-TORSO = (NECK_CUT, 470, 105, 10)  # oben, unten, halbe Breite, halbe Breite der Mitte
+MIDDLE = 250  # Körpermitte im Ausschnitt
+# Rumpf zwischen Hals und Hüfte: Lücken (Rippen, Fugen) füllen; die Mitte (Brustbein, Wirbelsäule) bleibt
+TORSO = (186, 470, 105, 10)  # oben, unten, halbe Breite, halbe Breite der Mitte
 # Flanken unterhalb der Achseln: Rand des Rumpfs je Zeile über FLANK_ROWS Zeilen geglättet (Zacken der Muskeln weg)
 FLANKS, FLANK_ROWS = (290, 470), 41
 
@@ -68,7 +65,7 @@ def regions(raw):
 
 def run_around_middle(row):
     """Anfang und Ende des zusammenhängenden Laufs einer Zeile, der die Mitte enthält."""
-    left = right = HEAD[0]
+    left = right = MIDDLE
     while left > 0 and row[left - 1]:
         left -= 1
     while right < len(row) - 1 and row[right + 1]:
@@ -88,39 +85,40 @@ def smooth_flanks(body):
     return result
 
 
+def inpaint(rgb, hole, steps=400):
+    """Füllt die Löcher weich aus ihrer Umgebung (Mittelwert der Nachbarn, wiederholt)."""
+    out = rgb.astype(np.float32)
+    nearest = ndimage.distance_transform_edt(hole, return_distances=False, return_indices=True)
+    out[hole] = out[nearest[0][hole], nearest[1][hole]]
+    for _ in range(steps):
+        mean = (np.roll(out, 1, 0) + np.roll(out, -1, 0) + np.roll(out, 1, 1) + np.roll(out, -1, 1)) / 4
+        out[hole] = mean[hole]
+    return out
+
+
 os.makedirs(OUT, exist_ok=True)
 for view in ('front', 'back'):
-    shade = np.asarray(Image.open(os.path.join(SRC, f'{view}.png')).convert('RGB').crop(BOX)).max(axis=2)
+    shade = np.asarray(Image.open(os.path.join(SRC, f'{view}.png')).convert('RGBA').crop(BOX)).astype(np.float32)
     raw = np.asarray(Image.open(os.path.join(SRC, f'{view}_id.png')).convert('RGB').crop(BOX))[:, :, 0]
     ids = regions(raw.astype(np.float32))
-    body = (shade > 16) | (ids > 0)
-    body = ndimage.binary_fill_holes(ndimage.binary_closing(body, iterations=2))
-    body = ndimage.binary_opening(body, structure=np.ones((7, 7)))  # Ohrringe, Finger, Fransen weg
+    body = shade[:, :, 3] > 128
     yy, xx = np.mgrid[0:ids.shape[0], 0:ids.shape[1]]
     body = smooth_flanks(body)
     ids[~body] = 0
-    torso = (yy >= TORSO[0]) & (yy < TORSO[1]) & (np.abs(xx - HEAD[0]) <= TORSO[2])
-    hole = body & (ids == 0) & torso & (np.abs(xx - HEAD[0]) > TORSO[3])
+    torso = (yy >= TORSO[0]) & (yy < TORSO[1]) & (np.abs(xx - MIDDLE) <= TORSO[2])
+    hole = body & (ids == 0) & torso & (np.abs(xx - MIDDLE) > TORSO[3])
     nearest = ndimage.distance_transform_edt(ids == 0, return_distances=False, return_indices=True)
     ids[hole] = ids[nearest[0][hole], nearest[1][hole]]
     calm = majority(ids, 13)  # Grenzen im Rumpf ruhiger (gezackte Muskelränder am Rücken)
     inner = torso & (ids > 0) & (calm > 0)
     ids[inner] = calm[inner]
-    shade = shade.copy()
-    shade[hole] = shade[nearest[0][hole], nearest[1][hole]]
-    head = ((xx - HEAD[0]) / HEAD[2]) ** 2 + ((yy - HEAD[1]) / HEAD[3]) ** 2 <= 1
-    neck = (yy < NECK_CUT) & (np.abs(xx - HEAD[0]) <= NECK_HALF) & (yy > HEAD[1])
-    top = yy < NECK_CUT
-    ids[top & ~neck] = 0
-    body[top] = False
-    body |= head | neck
-    code = np.where(body, BODY, 0).astype(np.uint8)
-    code[ids > 0] = ids[ids > 0]
-    gap = (ndimage.maximum_filter(ids, 3) != ndimage.minimum_filter(ids, 3)) & (ids > 0)
-    code[gap] = GAP
-    # Helligkeit weich und in 16 Stufen: reicht für die leichte Form und hält die Datei klein
-    soft = ndimage.gaussian_filter(shade.astype(np.float32), 1.5)
-    light = np.where(code > 0, np.round(soft / 16) * 16, 0).clip(0, 255).astype(np.uint8)
-    image = np.stack([code, light, np.zeros_like(code)], axis=2)
-    Image.fromarray(image, 'RGB').save(os.path.join(OUT, f'{view}.png'), optimize=True)
+    # Dunkle Spalten zwischen auseinandergezogenen Muskeln (Schatten bis auf die Rippen) gelten auch als Loch
+    lum = shade[:, :, :3].mean(axis=2)
+    dark = torso & body & (lum < 0.55 * ndimage.median_filter(lum, 21))
+    rgb = inpaint(shade[:, :, :3], hole | dark | (torso & body & (shade[:, :, 3] < 250)))
+    alpha = np.where(body, np.maximum(shade[:, :, 3], np.where(torso, 255, 0)), 0)
+    alpha = ndimage.gaussian_filter(alpha, 0.6)  # weiche Kante, wo die Flanke geglättet ist
+    image = np.dstack([rgb, alpha]).clip(0, 255).astype(np.uint8)
+    Image.fromarray(image, 'RGBA').save(os.path.join(OUT, f'{view}.webp'), quality=82, method=6)
+    Image.fromarray(ids, 'L').save(os.path.join(OUT, f'{view}-ids.png'), optimize=True)
     print(view, image.shape[1], '×', image.shape[0])

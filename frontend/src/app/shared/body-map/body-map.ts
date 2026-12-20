@@ -11,33 +11,31 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { BODY_MAP_GROUPS, type MuscleRole } from '../../core/workout/trained-muscles';
 
-/** Ansichten der Körperkarte; je Ansicht ein Bild `/body-map/<ansicht>.png` (ADR 0121). */
+/** Ansichten der Körperkarte; je Ansicht `/body-map/<ansicht>.webp` und `<ansicht>-ids.png` (ADR 0121). */
 export const BODY_MAP_VIEWS = ['front', 'back'] as const;
 export type BodyMapView = (typeof BODY_MAP_VIEWS)[number];
 
 const WIDTH = 500;
 const HEIGHT = 960;
-/** Werte im Rotkanal neben den Muskelgruppen (1 bis 23): Körper ohne Muskelgruppe und Fuge zwischen Flächen. */
-export const BODY_CODE = 30;
-export const GAP_CODE = 31;
+/** Deckkraft der Farbe über der Schattierung: Hauptmuskel kräftig, mitbeteiligt schwächer (wie in den Clips). */
+const STRENGTH: Record<MuscleRole, number> = { primary: 0.9, secondary: 0.6 };
 
 type Rgb = readonly [number, number, number];
 
-/** Farben der Karte aus den Tokens `--gp-body-*`. */
-export interface BodyMapColors {
-  readonly base: Rgb;
-  readonly muscle: Rgb;
-  readonly line: Rgb;
-  readonly primary: Rgb;
-  readonly secondary: Rgb;
+/** Farben der Rollen aus den Tokens `--gp-body-primary` und `--gp-body-secondary`. */
+export type BodyMapColors = Readonly<Record<MuscleRole, Rgb>>;
+
+interface ViewPixels {
+  readonly shade: Uint8ClampedArray;
+  readonly ids: Uint8ClampedArray;
 }
 
-const loaded = new Map<BodyMapView, Promise<Uint8ClampedArray>>();
+const loaded = new Map<BodyMapView, Promise<ViewPixels>>();
 
-async function viewPixels(view: BodyMapView): Promise<Uint8ClampedArray> {
+async function pixels(src: string): Promise<Uint8ClampedArray> {
   const image = new Image();
   image.decoding = 'async';
-  image.src = `/body-map/${view}.png`;
+  image.src = src;
   await image.decode();
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
@@ -48,11 +46,14 @@ async function viewPixels(view: BodyMapView): Promise<Uint8ClampedArray> {
   return context.getImageData(0, 0, WIDTH, HEIGHT).data;
 }
 
-/** Bild einer Ansicht einmal je Sitzung laden (der Service Worker hält es offline bereit). */
-function cachedPixels(view: BodyMapView): Promise<Uint8ClampedArray> {
+/** Bilder einer Ansicht einmal je Sitzung laden (der Service Worker hält sie offline bereit). */
+function viewPixels(view: BodyMapView): Promise<ViewPixels> {
   let promise = loaded.get(view);
   if (!promise) {
-    promise = viewPixels(view);
+    promise = Promise.all([
+      pixels(`/body-map/${view}.webp`),
+      pixels(`/body-map/${view}-ids.png`),
+    ]).then(([shade, ids]) => ({ shade, ids }));
     // Fehlgeschlagenes Laden beim nächsten Mal erneut versuchen
     promise.catch(() => loaded.delete(view));
     loaded.set(view, promise);
@@ -67,44 +68,36 @@ function rgb(context: CanvasRenderingContext2D, color: string): Rgb {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(context.fillStyle));
   return match
     ? [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)]
-    : [128, 128, 128];
+    : [255, 255, 255];
 }
 
 /**
- * Malt eine Ansicht: Rotkanal = Fläche, Grünkanal = Helligkeit für eine leichte Form der Muskeln. Hintergrund bleibt
- * durchsichtig, der Körper flach, Muskeln in ihrer Rolle (`roles` nach Fläche indiziert) oder neutral.
+ * Färbt die Muskelgruppen einer Ansicht über der gerenderten Figur ein: Helligkeit aus der Schattierung, Farbe aus dem
+ * Token der Rolle. `roles` ist nach dem Wert der ID-Karte indiziert (0 = keine Fläche); Durchsichtigkeit bleibt.
  */
 export function paintBodyMap(
-  source: Uint8ClampedArray,
+  shade: Uint8ClampedArray,
+  ids: Uint8ClampedArray,
   roles: readonly (MuscleRole | undefined)[],
   colors: BodyMapColors,
   out: Uint8ClampedArray,
 ): void {
-  for (let i = 0; i < source.length; i += 4) {
-    const code = source[i];
-    if (code === 0) {
-      out[i + 3] = 0;
-      continue;
-    }
-    let color: Rgb;
-    let light = 1;
-    if (code === GAP_CODE) color = colors.line;
-    else if (code === BODY_CODE) color = colors.base;
-    else {
-      const role = roles[code];
-      color = role ? colors[role] : colors.muscle;
-      light = (role ? 0.82 : 0.78) + (role ? 0.3 : 0.45) * (source[i + 1] / 255);
-    }
-    out[i] = Math.min(255, color[0] * light);
-    out[i + 1] = Math.min(255, color[1] * light);
-    out[i + 2] = Math.min(255, color[2] * light);
-    out[i + 3] = 255;
+  out.set(shade);
+  for (let i = 0; i < ids.length; i += 4) {
+    const role = roles[ids[i]];
+    if (!role) continue;
+    const strength = STRENGTH[role];
+    const color = colors[role];
+    const light = 0.25 + (1.4 * (shade[i] + shade[i + 1] + shade[i + 2])) / 765;
+    for (let c = 0; c < 3; c++)
+      out[i + c] = shade[i + c] * (1 - strength) + Math.min(255, color[c] * light) * strength;
   }
 }
 
 /**
- * Körperkarte von vorn und hinten (ADR 0121): flache Figur aus den Flächen der Muskelgruppen von Open Anatomy 3D (wie
- * die Clips, ADR 0118). Trainierte Muskeln sind farbig gefüllt, Hauptmuskeln kräftig, mitbeteiligte schwächer.
+ * Körperkarte von vorn und hinten (ADR 0121): gerenderte Figur aus Open Anatomy 3D mit Helm wie in den Clips (ADR 0118),
+ * Arme abgespreizt. Trainierte Muskeln färbt der Client über die ID-Karte ein, Hauptmuskeln kräftig, mitbeteiligte
+ * schwächer.
  * Die Bilder sind Schmuck (`aria-hidden`); den Inhalt muss die umgebende Seite als Text zeigen (Liste der Muskeln).
  * Ohne Bilder (Laden gescheitert) verschwindet die Karte ohne Lücke.
  */
@@ -205,20 +198,14 @@ export class BodyMap {
       for (const canvas of canvases) {
         const context = canvas.getContext('2d');
         if (!context) return; // ohne Canvas (Tests, sehr alte Browser) bleibt die Fläche leer
-        const source = await cachedPixels(canvas.dataset['view'] as BodyMapView);
+        const source = await viewPixels(canvas.dataset['view'] as BodyMapView);
         if (run !== this.run) return;
         const style = getComputedStyle(canvas);
         const token = (name: string) =>
           rgb(context, style.getPropertyValue(`--gp-body-${name}`).trim());
-        const colors: BodyMapColors = {
-          base: token('base'),
-          muscle: token('muscle'),
-          line: token('line'),
-          primary: token('primary'),
-          secondary: token('secondary'),
-        };
+        const colors: BodyMapColors = { primary: token('primary'), secondary: token('secondary') };
         const target = context.createImageData(WIDTH, HEIGHT);
-        paintBodyMap(source, roles, colors, target.data);
+        paintBodyMap(source.shade, source.ids, roles, colors, target.data);
         context.putImageData(target, 0, 0);
       }
     } catch {

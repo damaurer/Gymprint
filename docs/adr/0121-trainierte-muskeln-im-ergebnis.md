@@ -14,25 +14,23 @@ Körperkarte von vorn und hinten samt ID-Karte je Muskelgruppe aus demselben Mod
 
 ## Entscheidung
 
-- **Vorbild (Maurer, 20.12.2026):** flache, stilisierte Figur von vorn und hinten nebeneinander auf dunkler Fläche,
-  Muskeln als einzelne graue Flächen, trainierte Muskeln farbig gefüllt. Nur der Stil ist übernommen; Formen und
-  Flächen stammen aus unserem Modell.
+- **Vorbild (Maurer, 20.12.2026):** Figur von vorn und hinten nebeneinander auf dunkler Fläche, trainierte Muskeln
+  farbig gefüllt. Eine flache, stilisierte Fassung hat Maurer verworfen („nehme das richtige Modell“): Die Karte zeigt
+  die echte Figur der Clips (Open Anatomy 3D mit Visierhelm, ADR 0118).
 - **Bilder:** `tools/koerperkarte/render.py` rendert über `render_maps.py` (unverändert, ohne `BLOOM`) vorn und hinten
-  samt ID-Karte, mit seitlich abgespreizten Armen (Oberarme 18°, Maurer: „Die Arme sind viel zu nah am Körper“), damit
-  Arme und Rumpf getrennt stehen. `tools/koerperkarte/bauen.py` schneidet auf 500 × 960 zu, glättet die Flächen
-  (Mehrheit im 5 × 5-Fenster, kleine Inseln weg; im Rumpf geglättete Flanken, Lücken unter den Armen mit der nächsten
-  Muskelgruppe gefüllt, ruhigere Grenzen), ersetzt Helm und
-  Kiefer durch einen schlichten Kopf mit Hals und schreibt je Ansicht ein PNG nach `frontend/public/body-map/`:
-  Rotkanal = Fläche (Index + 1 in `BODY_MAP_GROUPS`, 30 = Körper ohne Muskelgruppe, 31 = Fuge), Grünkanal = leichte
-  Schattierung in 16 Stufen. Zusammen rund 60 KB; der Service Worker legt sie vorab ab, das Ergebnis funktioniert
-  auch offline.
+  samt ID-Karte, mit durchsichtigem Hintergrund und seitlich abgespreizten Armen (Oberarme 18°, Maurer: „Die Arme sind
+  viel zu nah am Körper“). Unter den abgespreizten Armen zieht das Modell Latissimus und Rippen auseinander;
+  `tools/koerperkarte/bauen.py` schneidet auf 500 × 960 zu, glättet die Flanken des Rumpfs, füllt Lücken und dunkle
+  Spalten im Rumpf weich auf (Muskelgruppe der Nachbarschaft) und schreibt je Ansicht `<ansicht>.webp` (Figur) und
+  `<ansicht>-ids.png` (Index + 1 in `BODY_MAP_GROUPS`, 0 = keine) nach `frontend/public/body-map/`. Zusammen rund
+  110 KB; der Service Worker legt sie vorab ab, das Ergebnis funktioniert auch offline.
 - **Regeln:** nur in `core/workout/trained-muscles.ts`: `trainedMuscles` zählt je Übung mit Arbeitssätzen die erste
   Muskelgruppe als Hauptmuskel, die übrigen als mitbeteiligt, je mit den Sätzen; eine Gruppe ist Hauptmuskel, sobald
   eine Übung sie so führt. `bodyMapHighlights` färbt bei „Ganzkörper“ alle Flächen mindestens als mitbeteiligt.
   `BODY_MAP_GROUPS` muss der Reihenfolge in `render_maps.py` entsprechen (`bauen.py` prüft das).
-- **Darstellung:** `gp-body-map` (`shared/body-map/`) malt die Flächen im Canvas flach in den Farben der Tokens
-  `--gp-body-base`, `-muscle`, `-line`, `-primary`, `-secondary` auf der Bühne `--gp-body-stage` (in beiden Designs
-  dunkel), Muskeln mit leichter Schattierung. Die Bilder sind Schmuck (`aria-hidden`); dieselben Muskeln stehen als
+- **Darstellung:** `gp-body-map` (`shared/body-map/`) färbt die Muskelgruppen im Canvas über der Figur ein
+  (Helligkeit aus der Schattierung, Farbe aus `--gp-body-primary` bzw. `--gp-body-secondary`, Hauptmuskeln kräftiger)
+  auf der Bühne `--gp-body-stage` (in beiden Designs dunkel). Die Bilder sind Schmuck (`aria-hidden`); dieselben Muskeln stehen als
   Liste daneben bzw. darunter (`gp-trained-muscles`, Überschriften mit Farbpunkt = Legende). Lädt ein Bild nicht,
   verschwindet die Karte ohne Lücke, die Liste bleibt.
 - **Ergebnis:** Karte „Trainierte Muskeln“ nach den Kacheln, nur wenn mindestens eine Übung Muskelgruppen hat; die

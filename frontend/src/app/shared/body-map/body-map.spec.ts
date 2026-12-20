@@ -1,27 +1,26 @@
-import { BODY_CODE, GAP_CODE, paintBodyMap } from './body-map';
+import { paintBodyMap } from './body-map';
 
-const COLORS = {
-  base: [40, 40, 40],
-  muscle: [80, 80, 80],
-  line: [10, 10, 10],
-  primary: [0, 200, 250],
-  secondary: [0, 100, 125],
-} as const;
+const COLORS = { primary: [0, 200, 250], secondary: [0, 100, 125] } as const;
 
 describe('paintBodyMap', () => {
-  it('lässt den Hintergrund durchsichtig, malt Körper und Fugen flach und färbt Muskeln nach ihrer Rolle', () => {
-    // Bildpunkte: Hintergrund, Körper, Fuge, Fläche 1 (Hauptmuskel), Fläche 2 (mitbeteiligt), Fläche 3 (neutral)
-    const codes = [0, BODY_CODE, GAP_CODE, 1, 2, 3];
-    const source = new Uint8ClampedArray(codes.flatMap((code) => [code, 128, 0, 255]));
-    const out = new Uint8ClampedArray(source.length);
-    paintBodyMap(source, [undefined, 'primary', 'secondary', undefined], COLORS, out);
+  it('übernimmt die Figur und färbt nur Muskeln mit Rolle ein, Hauptmuskeln kräftiger', () => {
+    // Bildpunkte: Hintergrund (durchsichtig), Fläche 1 (Hauptmuskel), Fläche 2 (mitbeteiligt), Fläche 3 (ohne Rolle)
+    const shade = new Uint8ClampedArray([
+      0,
+      0,
+      0,
+      0,
+      ...[1, 2, 3].flatMap(() => [120, 120, 120, 255]),
+    ]);
+    const ids = new Uint8ClampedArray([0, 1, 2, 3].flatMap((id) => [id, id, id, 255]));
+    const out = new Uint8ClampedArray(shade.length);
+    paintBodyMap(shade, ids, [undefined, 'primary', 'secondary', undefined], COLORS, out);
     const pixel = (index: number) => [...out.slice(index * 4, index * 4 + 4)];
-    expect(pixel(0)[3]).toBe(0);
-    expect(pixel(1)).toEqual([40, 40, 40, 255]);
-    expect(pixel(2)).toEqual([10, 10, 10, 255]);
-    // Hauptmuskel heller als mitbeteiligt, beide farbig; ohne Rolle grau
-    expect(pixel(3)[2]).toBeGreaterThan(pixel(4)[2]);
-    expect(pixel(3)[0]).toBe(0);
-    expect(pixel(5)[0]).toBe(pixel(5)[2]);
+    expect(pixel(0)).toEqual([0, 0, 0, 0]);
+    expect(pixel(3)).toEqual([120, 120, 120, 255]);
+    // farbig: Blau über Rot, Hauptmuskel näher an der Farbe als mitbeteiligt
+    expect(pixel(1)[2]).toBeGreaterThan(pixel(1)[0]);
+    expect(pixel(1)[0]).toBeLessThan(pixel(2)[0]);
+    expect(pixel(1)[3]).toBe(255);
   });
 });
