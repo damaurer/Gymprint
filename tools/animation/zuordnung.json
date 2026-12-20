@@ -3364,7 +3364,7 @@
   "motion": "m-machine-press-seat"
  },
  "ex-seated-calf": {
-  "motion": "m-calf-seated-machine"
+  "motion": "a-seated-calf"
  },
  "ex-seated-calf-stretch": {
   "motion": "m-seated-calf"

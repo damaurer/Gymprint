@@ -22,8 +22,8 @@ Kniescheibe auf den Oberschenkeln. Last 30 kg (Scheiben).
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Heben (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion; die Knie und das Polster steigen senkrecht 11 cm
-   (Unterschenkel bleiben senkrecht).
+1. **Heben (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion; die Knie und das Polster steigen 11 cm; die Hüfte
+   bleibt, daher öffnen sich die Knie auf 99° und die Unterschenkel kippen etwa 7° (Knie 2 cm zurück).
 2. **Halten (1,0–1,5 s).**
 3. **Senken (1,5–3,5 s):** langsam in die Dehnung.
 
