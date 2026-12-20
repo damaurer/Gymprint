@@ -1318,7 +1318,7 @@
   "motion": "m-rotations-db"
  },
  "ex-dumbbell-side-bend": {
-  "motion": "m-db-side-bend"
+  "motion": "a-dumbbell-side-bend"
  },
  "ex-dumbbell-side-squat": {
   "motion": "m-db-side-squat"

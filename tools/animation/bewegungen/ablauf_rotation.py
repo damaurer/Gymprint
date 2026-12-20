@@ -598,3 +598,34 @@ mv('ex-double-kettlebell-windmill', _DK,
    props=kb_rack_props('R', '#2F6FD0') + __import__('ablauf_lunge').kb_props('#2F6FD0'),
    soll={'A0': {'knieR': (2, 3), 'ellbogenR': (0, 3)},
          'B': {'knieR': (3, 3), 'ellbogenR': (0, 3), 'ellbogenL': (5, 3), 'griffL': (None, None, 32)}})
+
+
+# ---------- #2111 Seitbeugen mit Kurzhantel ----------
+# Stand schulterbreit (stand_trunk), Seitbeuge nur in der Wirbelsäule; linker Arm hängt senkrecht (Hantel 15 kg im
+# Neutralgriff am Oberschenkel entlang), rechte Hand am Beckenkamm.
+def db_side_bend(side):
+    from ablauf_lib import BECKENKAMM, hand_body
+    from ablauf_carry import _arm_len, arm_exact
+    p = stand_trunk(side, head=0.0)
+    S = joint(p, 'upperarmL')
+    x = max(DS_X, S[0] + 0.03)                         # Hantel bleibt außen am Oberschenkel
+    r = _arm_len('L') - 1e-4
+    p = arm_exact(p, 'L', [x, S[1], S[2] - math.sqrt(r * r - (x - S[0]) ** 2)], [1.0, 0.3, 0.0])
+    return hand_body(p, 'R', *BECKENKAMM)
+
+
+DS_X = 0.20
+
+
+_DS = {'A': db_side_bend(0.0), 'R': db_side_bend(-25.0), 'L': db_side_bend(10.0)}
+mv('ex-dumbbell-side-bend', _DS,
+   ('Stand schulterbreit, Kurzhantel 15 kg in der linken Hand (Handfläche zum Körper), Arm hängt neben dem '
+    'Oberschenkel; rechte Hand an der Taille.',
+    {'R': 'Seitliche Rumpfbeugung 25° nach rechts aus der Taille; die Hantel steigt am linken Oberschenkel entlang.',
+     'L': 'Zurück bis 10° über die Mitte nach links; die Hantel sinkt.'},
+    'Becken, Beine; kein Vorbeugen oder Drehen.',
+    'Füße flach am Boden.'),
+   [['A', 'R', s(1.0)], ['R', 'R', s(0.4)], ['R', 'L', s(1.1)], ['L', 'A', s(0.5)]] * 2,
+   {'cam': [0.0, -3.4, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 34},
+   props=__import__('ablauf_carry').db_in_hand('L', total=0.355, head=0.11, r_head=0.0575),
+   soll={'A': {'knieR': (2, 3), 'becken_quer': (0, 1)}, 'R': {'becken_quer': (0, 1), 'ellbogenL': (0, 3)}})
