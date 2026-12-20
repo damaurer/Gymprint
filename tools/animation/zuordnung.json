@@ -2958,7 +2958,7 @@
   "motion": "m-power-snatch-blocks"
  },
  "ex-power-stairs": {
-  "motion": "m-power-stairs"
+  "motion": "a-power-stairs"
  },
  "ex-powersnatch": {
   "motion": "m-power-snatch"

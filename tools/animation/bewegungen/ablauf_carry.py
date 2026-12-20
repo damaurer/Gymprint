@@ -1048,3 +1048,142 @@ mv('ex-plate-pinch-hold', plate_pinch(),
    props=plate_props(),
    soll={'S': {'knieR': (90, 4), 'huefteR': (112, 4), 'rumpf': (46, 3), 'ellbogenR': (0, 4)},
          'U': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}})
+
+
+# ---------- #2009 Power Stairs ----------
+# Rücken zur Treppe; Kiste 40 × 30 × 30 cm (80 kg) mit zwei Längsgriffen oben zwischen den Füßen. Stufen 45 cm hoch,
+# 40 cm tief, Vorderkante der ersten 25 cm hinter dem Sprunggelenk. Die Person bewegt sich in der Welt (feste Kamera).
+PS_FX = 0.30
+PS_OUT = math.tan(math.radians(30)) / PS_FX      # Fußspitzen 30° außen
+PS_STEP_H, PS_STEP_D, PS_EDGE = 0.45, 0.40, 0.25
+PS_BOX = (0.20, 0.15, 0.30)                      # halbe Breite, halbe Tiefe, Höhe
+PS_HANDLE = 0.02                                 # Griffe 2 cm über der Oberseite, 8 cm links und rechts der Mitte
+
+
+def ps_legs(p, feet, level=0.0, heel=0.0):
+    for side, (x, yv) in feet.items():
+        a = math.radians(FUSS0 + heel)
+        lift = 0.173 * (math.sin(a) - math.sin(math.radians(FUSS0)))
+        p = ankle_to(p, side, [x, -yv, level + ANKLE_Z + lift], pole=(x * 2.2, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, foot_dir(x, out=PS_OUT, down=FUSS0 + heel))
+    return p
+
+
+def ps_box(p, c):
+    """Kiste mit Mitte c = (x, y_vorn, z) als Pose-Punkte BOX, Griffe GLA/GLB/GRA/GRB (links, rechts; vorn, hinten)."""
+    top = c[2] + PS_BOX[2] / 2 + PS_HANDLE
+    p = dict(p, BOXx=c[0], BOXy=-c[1], BOXz=c[2])
+    for k, sx in (('L', 1), ('R', -1)):
+        for e, dy in (('A', 0.08), ('B', -0.08)):
+            p.update({'G%s%sx' % (k, e): c[0] + sx * 0.08, 'G%s%sy' % (k, e): -(c[1] + dy), 'G%s%sz' % (k, e): top})
+    return p
+
+
+def ps_grip(p, c, twist=None):
+    top = c[2] + PS_BOX[2] / 2 + PS_HANDLE
+    for side, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, side, [c[0] + sx * 0.08, -c[1], top], [sx * 0.6, -0.3, 0.0])
+        p = twist_arms(p, PS_TWIST if twist is None else twist, side)
+    return ps_box(p, c)
+
+
+PS_TWIST = 0
+
+
+def ps_pose(hip, lean, feet, level=0.0, box=None, head=None, heel=0.0):
+    p = figure(hip, lean, lean, {}, head=head)
+    p = ps_legs(p, feet, level, heel)
+    return p
+
+
+def ps_hang(p):
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        r = _arm_len(side) - 1e-4
+        d = _norm([sx * 0.06, 0.0, -1.0])
+        p = arm_exact(p, side, [S[i] + r * d[i] for i in range(3)], [sx * 0.2, 1.0, 0.0])
+    return p
+
+
+def ps_reach(p, c):
+    """Arme gestreckt Richtung der Griffe einer Kiste bei c; die Kiste hängt dort, wo die Hände ankommen."""
+    top = c[2] + PS_BOX[2] / 2 + PS_HANDLE
+    g = []
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        d = _norm([c[0] + sx * 0.08 - S[0], -c[1] - S[1], top - S[2]])
+        r = _arm_len(side) - 1e-4
+        p = twist_arms(arm_exact(p, side, [S[i] + r * d[i] for i in range(3)], [sx * 0.6, -0.3, 0.0]), PS_TWIST, side)
+        g.append(_grip(p, side))
+    m = [(g[0][i] + g[1][i]) / 2 for i in range(3)]
+    return ps_box(p, (0.0, -m[1], m[2] - PS_HANDLE - PS_BOX[2] / 2))
+
+
+def power_stairs():
+    F0 = {'L': (PS_FX, 0.0), 'R': (-PS_FX, 0.0)}
+
+    def box_c(y, z, lvl=0.0):
+        return (0.0, y, z + lvl)
+
+    def phase(dy, lvl, nxt):
+        """Aufnehmen und Hochschwingen auf die Stufe nxt (Oberkante), Person auf Höhe lvl, Sprunggelenke bei dy."""
+        F = {'L': (PS_FX, dy), 'R': (-PS_FX, dy)}
+        s = ps_grip(ps_pose((0.0, dy - 0.12, lvl + 0.498), 30, F, lvl), box_c(dy, PS_BOX[2] / 2, lvl))
+        m1 = ps_reach(ps_pose((0.0, dy + 0.08, lvl + 0.72), 10, F, lvl, head=0), box_c(dy - 0.02, 0.32, lvl))
+        m2 = ps_grip(ps_pose((0.0, dy + 0.17, lvl + 0.88), -20, F, lvl, head=-5), box_c(dy - 0.10, 0.62, lvl))
+        tt = ps_grip(ps_pose((0.0, dy - 0.13, lvl + 0.88), -20, F, lvl, head=-5),
+                     box_c(dy - PS_EDGE - PS_BOX[1], nxt + PS_BOX[2] / 2))
+        return s, m1, m2, tt
+
+    s, m1, m2, tt = phase(0.0, 0.0, PS_STEP_H)
+    b1 = box_c(-PS_EDGE - PS_BOX[1], PS_STEP_H + PS_BOX[2] / 2)
+    y1 = b1[1]
+    u = ps_box(ps_hang(ps_pose((0.0, -0.05, 0.935), 0, F0, head=0)), b1)
+    c1 = ps_pose((0.0, -0.06, 0.95), 15, {'L': (PS_FX, 0.0), 'R': (-PS_FX, y1)}, head=5)
+    c1 = ps_legs(c1, {'R': (-PS_FX, y1)}, PS_STEP_H)
+    c1 = ps_box(ps_hang(c1), b1)
+    c2 = ps_pose((0.0, y1 + 0.08, PS_STEP_H + 0.86), 15, {'R': (-PS_FX, y1)}, PS_STEP_H, head=5)
+    c2 = ankle_to(c2, 'L', [PS_FX, -(y1 + 0.18), PS_STEP_H + 0.20], pole=(0.0, -1.0, 0.0))
+    c2['footL'] = dir_to('footL', foot_dir(PS_FX, out=PS_OUT, down=0))
+    c2 = ps_box(ps_hang(c2), b1)
+    c3 = ps_box(ps_hang(ps_pose((0.0, y1 - 0.05, PS_STEP_H + 0.935), 0,
+                                {'L': (PS_FX, y1), 'R': (-PS_FX, y1)}, PS_STEP_H, head=0)), b1)
+    s1, n1, n2, t1 = phase(y1, PS_STEP_H, 2 * PS_STEP_H)
+    return {'S': s, 'M1': m1, 'M2': m2, 'T': tt, 'U': u, 'C1': c1, 'C2': c2, 'C3': c3,
+            'S1': s1, 'N1': n1, 'N2': n2, 'T1': t1}
+
+
+def ps_props():
+    out = []
+    for i in range(3):
+        y0 = PS_EDGE + i * PS_STEP_D
+        out.append(G.quader(-0.55, 0.55, y0, y0 + PS_STEP_D, 0.0, (i + 1) * PS_STEP_H, '#C8A97E'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, 0.0], 'scale': list(PS_BOX[:2]) + [PS_BOX[2] / 2], 'pt': 'BOX',
+                'color': '#2A2E37', 'rot': 0})
+    for k in 'LR':
+        out.append({'t': 'line', 'from': 'p:G%sA' % k, 'to': 'p:G%sB' % k, 'r': 0.017, 'color': '#8A8F99', 'metal': 1.0})
+    return out
+
+
+mv('ex-power-stairs', power_stairs(),
+   ('Rücken zur Treppe (Stufen 45 cm hoch, 40 cm tief, erste Vorderkante 25 cm hinter den Sprunggelenken); Kiste '
+    '40 × 30 × 30 cm (80 kg) mit zwei Längsgriffen zwischen den Füßen (Fußmitten 60 cm, Spitzen 30° außen).',
+    {'S': 'Knie 110°, Hüfte 103°, Rücken gerade 30° vor, Kopf und Brust hoch, Arme gestreckt an den Griffen.',
+     'M1': 'Knie und Hüfte strecken, die Kiste schwingt zwischen den Beinen nach hinten oben.',
+     'M2': 'Hüfte nach vorn, Rumpf 20° zurück; die Kiste ist über der Stufenkante.',
+     'T': 'Kiste landet auf der ersten Stufe (Unterkante 45 cm, 25 cm hinter den Sprunggelenken); Knie stoßen mit '
+          '(24°).',
+     'U': 'Loslassen, aufrichten.',
+     'C1': 'Rechter Fuß rückwärts auf die Stufe neben der Kiste (Knie 90°).',
+     'C2': 'Hochdrücken, linker Fuß folgt.', 'C3': 'Beide Füße auf der Stufe, Kiste zwischen den Füßen.',
+     'S1': 'Von der neuen Höhe aus wieder fassen.', 'T1': 'Kiste landet auf der zweiten Stufe.'},
+    'Rücken gerade, Arme gestreckt beim Schwingen.',
+    'Füße flach auf Boden bzw. Stufe.'),
+   [['S', 'S', 12], ['S', 'M1', 8], ['M1', 'M2', 8], ['M2', 'T', 8], ['T', 'U', 6], ['U', 'C1', 10],
+    ['C1', 'C2', 10], ['C2', 'C3', 10], ['C3', 'S1', 10], ['S1', 'N1', 5], ['N1', 'N2', 5], ['N2', 'T1', 4],
+    ['T1', 'T1', 12]],
+   {'cam': [-4.4, 0.2, 1.20], 'target': [0.0, 0.5, 0.95], 'lens': 36},
+   props=ps_props(),
+   soll={'S': {'knieR': (110, 3), 'huefteR': (103, 4), 'rumpf': (30, 3), 'ellbogenR': (0, 4)},
+         'T': {'rumpf': (-20, 3), 'ellbogenR': (0, 4)},
+         'C1': {'knieR': (90, 5)}})
