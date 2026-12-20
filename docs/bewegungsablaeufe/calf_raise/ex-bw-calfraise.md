@@ -9,33 +9,31 @@ und die Fersen langsam unter Stufenniveau absenken.
 
 ## Gerät und Aufbau
 
-Gerät: [Kasten (Plyo-Box)](../geraete/kasten.md), niedrige Stufe 15 cm (alternativ Treppenstufe). Wand bzw. Geländer
-rechts neben der Figur zum Abstützen.
+Gerät: Stufe 15 cm hoch (Treppenstufe oder Steppbrett; der niedrigste [Kasten](../geraete/kasten.md) hat 30 cm). Geländerpfosten rechts knapp hinter der Figur zum Abstützen.
 
 ## Ausgangsposition (Fersen unten)
 
 - **Kontakt:** Fußballen (Zehengrundgelenke) beider Füße auf der Stufenkante, die Kante liegt 4 cm hinter den
   Zehengrundgelenken unter dem Mittelfuß; Fersen ragen 15 cm über die Kante hinaus nach hinten.
-- **Füße:** hüftbreit (Fußmitten 20 cm), Fußspitzen gerade nach vorn; Sprunggelenk 15° Dorsalflexion (Fersen 4 cm
-  unter der Stufenoberkante).
+- **Füße:** hüftbreit (Fußmitten 20 cm), Fußspitzen gerade nach vorn; Sprunggelenk 15° Dorsalflexion (Fersen 6 cm unter der Stufenoberkante).
 - **Knie:** gestreckt (0–5°), nicht durchgedrückt.
 - **Hüfte, Rumpf, Kopf:** aufrecht, Blick geradeaus; Körper in einer Senkrechten über den Fußballen.
-- **Arme:** rechte Fingerspitzen leicht an der Wand auf Schulterhöhe, linker Arm hängt.
+- **Arme:** rechte Hand leicht am Geländerpfosten auf Schulterhöhe, linker Arm hängt.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
 1. **Hochdrücken (0,0–1,0 s):** Beide Sprunggelenke strecken sich von 15° Dorsalflexion auf 35° Plantarflexion
-   (50° Weg); die Ferse steigt auf einem Kreisbogen um die Zehengrundgelenke von 4 cm unter auf 10 cm über die Stufenoberkante. Der ganze Körper hebt sich senkrecht um 10 cm (Hüftgelenk von 101 auf 111 cm über dem Boden). Das
+   (50° Weg); die Ferse steigt auf einem Kreisbogen um die Zehengrundgelenke von 6 cm unter auf 13 cm über die Stufenoberkante. Der ganze Körper hebt sich senkrecht um 13 cm (Hüftgelenk von 101 auf 114 cm über dem Boden). Das
    Gewicht bleibt über den Großzehenballen, die Knöchel kippen nicht nach außen.
 2. **Halten (1,0–1,5 s):** oben, Waden fest.
-3. **Absenken (1,5–3,5 s):** langsam zurück, bis die Fersen 4 cm unter der Kante sind und die Wade gedehnt ist.
+3. **Absenken (1,5–3,5 s):** langsam zurück, bis die Fersen 6 cm unter der Kante sind und die Wade gedehnt ist.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ferse | 4 cm unter der Stufenkante | 10 cm über der Stufenkante | Kreisbogen um die Zehengrundgelenke |
-| Hüftgelenk, Schultern, Kopf | — | 10 cm höher | senkrecht |
+| Ferse | 6 cm unter der Stufenkante | 13 cm über der Stufenkante | Kreisbogen um die Zehengrundgelenke |
+| Hüftgelenk, Schultern, Kopf | — | 13 cm höher | senkrecht |
 | Fußballen | auf der Kante | unverändert | stehen |
 
 ## Bleibt ruhig

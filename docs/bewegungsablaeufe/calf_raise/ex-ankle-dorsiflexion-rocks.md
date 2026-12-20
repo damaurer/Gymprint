@@ -14,7 +14,7 @@ Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md) (Matte unter dem l
 ## Ausgangsposition
 
 - **Kontakt:** rechter Fuß flach am Boden, linkes Knie und linker Fußrücken auf der Matte.
-- **Rechtes Bein:** Knie 90°, Unterschenkel senkrecht, Fuß 45 cm vor dem linken Knie, Fußspitze nach vorn.
+- **Rechtes Bein:** Knie 85° (Oberschenkel fällt zum Knie 3 cm ab, weil das linke Knie auf der Matte die Hüfte auf 51 cm hält), Unterschenkel senkrecht, Fuß 45 cm vor dem linken Knie, Fußspitze nach vorn.
 - **Linkes Bein:** Knie 90°, Oberschenkel senkrecht.
 - **Rumpf:** aufrecht über dem linken Knie, Hände auf dem rechten Knie.
 
@@ -22,7 +22,7 @@ Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md) (Matte unter dem l
 
 1. **Nach vorn (0,0–1,2 s):** Das rechte Sprunggelenk beugt sich von 0° auf 35° Dorsalflexion; das rechte Knie wandert
    auf einem Bogen um das Sprunggelenk 23 cm nach vorn über die Zehen hinaus und 7 cm tiefer; der Rumpf schiebt sich
-   mit (Becken 20 cm nach vorn, linkes Knie bleibt, Hüfte links streckt sich weiter). Die rechte Ferse bleibt am Boden.
+   mit (Becken 23 cm nach vorn und 7 cm tiefer, linkes Knie bleibt, Hüfte links streckt sich weiter auf 30°). Die rechte Ferse bleibt am Boden.
 2. **Halten (1,2–2,7 s):** 1,5 s.
 3. **Zurück (2,7–4,0 s):** Knie zurück über das Sprunggelenk.
 

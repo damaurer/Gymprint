@@ -20,7 +20,7 @@ Gerät: [Beinpresse 45°](../geraete/beinpresse.md); Sicherungshebel geöffnet. 
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Drücken (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Plattform gleitet 10 cm weg.
+1. **Drücken (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion, Plattform gleitet 15 cm weg (Fußballen 17 cm vor dem Sprunggelenk, 50° Drehung).
 2. **Halten (1,0–2,0 s):** 1 s.
 3. **Zurück (2,0–4,0 s):** langsam, bis die Waden so weit wie möglich gedehnt sind.
 
@@ -28,7 +28,7 @@ Gerät: [Beinpresse 45°](../geraete/beinpresse.md); Sicherungshebel geöffnet. 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Plattform | Ausgangslage | 10 cm weiter weg | entlang der Schiene |
+| Plattform | Ausgangslage | 15 cm weiter weg | entlang der Schiene |
 
 ## Bleibt ruhig
 

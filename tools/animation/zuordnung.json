@@ -107,7 +107,7 @@
   "motion": "m-ankle-circles"
  },
  "ex-ankle-dorsiflexion-rocks": {
-  "motion": "m-ankle-rocks"
+  "motion": "a-ankle-dorsiflexion-rocks"
  },
  "ex-ankle-on-the-knee": {
   "motion": "m-figure-four"
@@ -300,7 +300,7 @@
   "motion": "m-row-bar-under"
  },
  "ex-barbell-seated-calf-raise": {
-  "motion": "m-calf-seated-bar"
+  "motion": "a-barbell-seated-calf-raise"
  },
  "ex-barbell-shoulder-press": {
   "motion": "m-ohp-seat"
@@ -584,7 +584,7 @@
   "motion": "m-butterfly-superman"
  },
  "ex-bw-calfraise": {
-  "motion": "m-calf-step-bw"
+  "motion": "a-bw-calfraise"
  },
  "ex-bw-lunge": {
   "motion": "m-lunge-bw"
@@ -735,10 +735,10 @@
   "motion": "m-calf-machine-shrug"
  },
  "ex-calf-press": {
-  "motion": "m-leg-press-calf"
+  "motion": "a-calf-press"
  },
  "ex-calf-press-on-the-leg-press-machine": {
-  "motion": "m-leg-press-calf"
+  "motion": "a-calf-press-on-the-leg-press-machine"
  },
  "ex-calf-raise-on-a-dumbbell": {
   "motion": "m-calf-on-db"

@@ -143,6 +143,8 @@ for p in EX.get('props', []):
         b.data.materials.append(solid('prop' + p.get('color', ''), p.get('color', '#2A3142')))
         if p.get('follow'):  # hebt sich mit einem Seil: z + ratio × (Länge − l0), z. B. Gewichtsstapel bei 2:1
             b['follow'] = json.dumps(p['follow']); b['base'] = list(p['loc']); PROPS.append(('follow', b))
+        if p.get('pt'):  # bewegt mit einem Punkt aus der Pose (Werte <pt>x/y/z), "loc" ist dann der Versatz, z. B. Schlitten
+            b['pt'] = p['pt']; b['off'] = list(p['loc']); PROPS.append(('pt', b))
 
 cam_d = bpy.data.cameras.new('cam'); cam_d.lens = EX.get('lens', 50)
 cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
@@ -250,6 +252,8 @@ def pose(phi, anchor):
         elif kind == 'follow':  # nach den Seilen (Seile stehen in PROPS davor)
             fo = json.loads(o['follow']); base = Vector(o['base'])
             o.location = base + Vector((0, 0, fo.get('ratio', .5) * (LENGTHS.get(fo['line'], fo['l0']) - fo['l0'])))
+        elif kind == 'pt':
+            o.location = point('p:' + o['pt']) + Vector(o['off'])
         elif kind.startswith('bone:'):  # am Ende eines Knochens, z. B. Scheibe am Kopf
             o.location = tail(posed, kind[5:]) + Vector(o['off'])
         else:

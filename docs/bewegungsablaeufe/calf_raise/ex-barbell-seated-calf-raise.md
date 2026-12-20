@@ -30,7 +30,7 @@ Stange), Block 7 cm hoch 30 cm vor der Bankkante.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | Ausgangshöhe | 10 cm höher | senkrecht |
+| Stange | Ausgangshöhe | 10 cm höher, 3 cm weiter hinten | fast senkrecht (liegt auf den Oberschenkeln, die sich mit dem Knie heben) |
 
 ## Bleibt ruhig
 
@@ -42,4 +42,4 @@ Stange rollt; Arme heben die Stange.
 
 ## Kamera
 
-Von der rechten Seite, Kamerahöhe 60 cm.
+Von rechts vorn (45°), Kamerahöhe 75 cm; rein seitlich verdeckt die Hantelscheibe die Beine.

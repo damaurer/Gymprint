@@ -226,3 +226,55 @@ def latzug(vorn_y, sitz=0.48, rolle_u=None):
     for d in (-1, 1):
         out.append(rohr([d * 0.45, y0, 1.85], [d * 0.58, y0, 1.85 - 0.075], 0.014, METALL, 0.8))
     return out
+
+
+# ---------- Beinpresse 45° (beinpresse.md, #1885) ----------
+def beinpresse(hip, sled_u, sled_pt='SLED', rail_u=-0.32, rail_lo=0.55, rail_hi=2.35):
+    """Beinpresse 45° um die Hüftgelenke hip = (y, z) einer Figur mit Blick nach vorn (−y). Schienen 45° parallel
+    zur Linie Hüfte–Fuß, 45 cm unter ihr; Sitz 45 × 40 cm, 40 cm hoch, 10° nach hinten abfallend; Lehne 80 × 45 cm
+    unter 45°. Der Schlitten (Fußplatte 75 × 60 cm senkrecht zur Schiene, Hörner mit je zwei 20-kg-Scheiben) hängt am
+    Pose-Punkt sled_pt = Mitte der Fußplatte; seine Teile sind relativ dazu angegeben. sled_u: Lage der Plattenmitte
+    quer zur Schiene (nach hinten oben) gegenüber der Linie durch die Hüfte; die Schienen liegen bei rail_u."""
+    import math
+    hy, hz = hip
+    c = math.sqrt(0.5)
+    r = (0.0, -c, c)                      # Schiene: vorn oben
+    u = (0.0, c, c)                       # in der Plattenebene nach oben (hinten oben)
+
+    def at(sv, uv, x=0.0):                # Punkt im Schienenrahmen ab der Hüfte
+        return [x, hy + r[1] * sv + u[1] * uv, hz + r[2] * sv + u[2] * uv]
+    out = [kipp_quader([0.0, hy + 0.02, hz - 0.12], [0.20, 0.225, 0.04], 10, POLSTER),       # Sitz (fällt nach hinten)
+           kipp_quader([0.0, hy + 0.10 + 0.40 * c, hz - 0.02 + 0.40 * c], [0.225, 0.04, 0.40], -45, POLSTER),
+           quader(-0.04, 0.04, hy - 0.05, hy + 0.10, 0.04, hz - 0.16, SCHWARZ)]                # Sitzstütze
+    lehne_fuss = [0.0, hy + 0.10 + 0.70 * c, hz - 0.02 + 0.70 * c - 0.10]
+    out.append(rohr(lehne_fuss, [0.0, lehne_fuss[1], 0.04], 0.03))
+    for x in (-0.30, 0.30):                                                                      # Haltegriffe seitlich
+        out.append(rohr([x * 0.85, hy - 0.08, hz - 0.08], [x, hy - 0.08, hz - 0.08], 0.016, '#2A2E37'))
+        out.append(rohr([x, hy - 0.16, hz - 0.08], [x, hy + 0.02, hz - 0.08], 0.016, '#2A2E37'))
+    for x in (-0.30, 0.30):                                                                      # Gleitschienen 180 cm
+        a, b = at(rail_lo, rail_u, x), at(rail_hi, rail_u, x)
+        out.append(rohr(a, b, 0.03, METALL, 0.7))
+        out.append(rohr(a, [x, a[1], 0.03], 0.035))
+        out.append(rohr([x, b[1], b[2] - 0.02], [x, b[1], 0.03], 0.04))
+    out.append(rohr([-0.30, hy + 0.10, 0.03], [0.30, hy + 0.10, 0.03], 0.035))                  # Grundrahmen
+    out.append(rohr([0.0, hy + 0.10, 0.03], [0.0, at(rail_hi, rail_u)[1], 0.03], 0.035))
+    out.append(rohr([-0.30, at(rail_hi, rail_u)[1], 0.03], [0.30, at(rail_hi, rail_u)[1], 0.03], 0.035))
+    # Schlitten am Punkt sled_pt: Fußplatte, Rahmen bis auf die Schienen, Hörner mit Scheiben
+    out.append({'t': 'box', 'loc': [0.0, 0.0, 0.0], 'scale': [0.375, 0.025, 0.30], 'rot': -45, 'color': '#3A3F4A',
+                'pt': sled_pt})
+    p = 'p:' + sled_pt
+
+    def rel(sv, uv, x=0.0):
+        return {'at': p, 'off': [x, r[1] * sv + u[1] * uv, r[2] * sv + u[2] * uv]}
+    du = rail_u - sled_u + 0.04                                              # Gleitschuh auf der Schiene
+    for x in (-0.30, 0.30):
+        out.append(rohr(rel(0.03, -0.28, x), rel(0.06, du, x), 0.03))           # Rahmen zur Schiene
+        out.append(rohr(rel(0.03, 0.28, x), rel(0.06, du + 0.30, x), 0.03))
+        out.append(rohr(rel(0.06, du, x), rel(0.06, du + 0.30, x), 0.035, METALL, 0.6))
+    for sx in (-1, 1):
+        out.append(rohr(rel(0.22, du + 0.15, sx * 0.30), rel(0.22, du + 0.15, sx * 0.70), 0.025, METALL, 0.8))   # Horn
+        for k in (0, 1):
+            xx = sx * (0.47 + 0.055 * k)
+            out.append({'t': 'line', 'from': rel(0.22, du + 0.15, xx - 0.022), 'to': rel(0.22, du + 0.15, xx + 0.022),
+                        'r': 0.225, 'color': '#24272F'})
+    return out

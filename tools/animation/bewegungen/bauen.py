@@ -10,7 +10,7 @@ sys.path.insert(0, HERE)
 from lib import continuous, feet_on_floor, floor_vias, hands_on_floor  # noqa: E402
 MODULES = ['arme', 'mobilitaet', 'druecken', 'schulter', 'beine', 'ziehen', 'rumpf', 'kondition', 'beinisolation']
 # Neubau nach den Bewegungsabläufen (Epic #1861): je Übung eine Bewegung a-<slug> mit Messprüfung (SOLL, messung.py)
-ABLAUF = ['ablauf_hip_abduction', 'ablauf_hip_adduction', 'ablauf_knee_extension', 'ablauf_knee_flexion']
+ABLAUF = ['ablauf_hip_abduction', 'ablauf_hip_adduction', 'ablauf_knee_extension', 'ablauf_knee_flexion', 'ablauf_calf_raise']
 
 
 def soll_pruefen(mid, m, soll):
