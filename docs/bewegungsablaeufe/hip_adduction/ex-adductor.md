@@ -14,7 +14,7 @@ Gerät: [Adduktoren- und Abduktoren-Maschine](../geraete/adduktoren-abduktoren.m
 - Sitz waagerecht, Oberkante 48 cm hoch; Rückenlehne 15° nach hinten geneigt.
 - Zwei Beinpolster (je 25 cm lang, Ø 8 cm), senkrecht stehend, liegen an den Innenseiten der Knie und des unteren
   Oberschenkeldrittels. Drehachsen der Polsterarme senkrecht unter den Hüftgelenken.
-- Fußstützen je 40 cm unter der Kniehöhe, mit den Polsterarmen verbunden, schwenken mit.
+- Fußstützen je 47 cm unter der Kniehöhe (unter dem Mittelfuß), mit den Polsterarmen verbunden, schwenken mit.
 - Haltegriffe beidseitig neben dem Sitz.
 
 ## Ausgangsposition

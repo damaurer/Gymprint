@@ -30,7 +30,7 @@
   "motion": "a-abduction-while-standing"
  },
  "ex-abductor": {
-  "motion": "m-abductor-machine"
+  "motion": "a-abductor"
  },
  "ex-abwheel": {
   "motion": "m-ab-wheel-kneel"

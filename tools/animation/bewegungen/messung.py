@@ -13,8 +13,9 @@ Maße wie in der Beschreibung: cm und Grad. Koordinaten der Welt: x nach links d
 Winkel (Beugung aus der Neutralstellung wie in der README der Beschreibungen):
 
   knieL/R, ellbogenL/R: Winkel zwischen den Knochen (0 = gestreckt)
-  rumpf: Neigung Hüftgelenkmitte → Schultermitte gegen die Senkrechte
-  abduktionL/R: Oberschenkel gegen die Senkrechte in der Frontalebene, nach außen positiv
+  rumpf: Neigung Hüftgelenkmitte → Schultermitte gegen die Senkrechte, nach vorn positiv, zurück negativ
+  abduktionL/R: Winkel des Oberschenkels aus der Sagittalebene heraus, nach außen positiv (im Stand gegen die
+  Senkrechte in der Frontalebene, im Sitz in der Waagerechten)
   beugungL/R: Oberschenkel gegen die Senkrechte in der Sagittalebene, nach vorn positiv (Hüftbeugung bei aufrechtem
   Rumpf)
   becken_quer: Neigung der Linie der Hüftgelenke gegen die Waagerechte, rechts höher positiv
@@ -75,12 +76,13 @@ def winkel(pose, anchor):
         w['knie' + s] = _ang(th, sh)
         w['ellbogen' + s] = _ang(ua, fa)
         out = 1 if s == 'L' else -1  # nach außen: links +x, rechts −x
-        w['abduktion' + s] = math.degrees(math.atan2(out * th[0], -th[2]))
+        lt = math.sqrt(sum(x * x for x in th))
+        w['abduktion' + s] = math.degrees(math.asin(max(-1.0, min(1.0, out * th[0] / lt))))
         w['beugung' + s] = math.degrees(math.atan2(-th[1], -th[2]))
     sm = [(pt['schulterL'][i] + pt['schulterR'][i]) / 2 for i in range(3)]
     hm = pt['becken']
     d = _sub(sm, hm)
-    w['rumpf'] = math.degrees(math.atan2(math.sqrt(d[0] ** 2 + d[1] ** 2), d[2]))
+    w['rumpf'] = math.copysign(math.degrees(math.atan2(math.sqrt(d[0] ** 2 + d[1] ** 2), d[2])), d[1] if abs(d[1]) > 1e-9 else 1)
     hl, hr = pt['hueftL'], pt['hueftR']
     w['becken_quer'] = math.degrees(math.atan2(hr[2] - hl[2], hl[0] - hr[0]))
     sl, sr = pt['schulterL'], pt['schulterR']

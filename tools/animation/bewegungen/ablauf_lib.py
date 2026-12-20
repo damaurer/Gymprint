@@ -62,3 +62,47 @@ def joint(p, name):
 
 # Hand am Beckenkamm (im Rahmen des Oberkörpers)
 BECKENKAMM = ((0.0, -0.36, 0.17), (-0.5, 0, 1), (0.2, -1, -0.2))
+
+
+def _rest_head(bone):
+    from lib import _skeleton
+    m = _skeleton()[bone]['m']
+    return [m[i][3] for i in range(3)]
+
+
+def carried(p, bone, rest):
+    """Weltlage eines Punktes, der in der Ruhepose bei rest liegt und starr mit dem Knochen geht (wie render.py
+    {'at': Knochen, 'rest': …})."""
+    from lib import _matrix
+    R = _matrix(bone, p.get(bone, 0.0))
+    h0 = _rest_head(bone)
+    head = fk(p, ROOT0)[bone][0]
+    d = [rest[i] - h0[i] for i in range(3)]
+    return [sum(R[i][k] * d[k] for k in range(3)) + head[i] for i in range(3)]
+
+
+def rest_of(p, bone, world):
+    """Umkehrung von carried: Punkt der Ruhepose, der in Pose p bei world liegt."""
+    from lib import _matrix
+    R = _matrix(bone, p.get(bone, 0.0))
+    h0 = _rest_head(bone)
+    head = fk(p, ROOT0)[bone][0]
+    d = [world[i] - head[i] for i in range(3)]
+    return [sum(R[k][i] * d[k] for k in range(3)) + h0[i] for i in range(3)]
+
+
+def on(bone, rest):
+    """Ende einer Requisite, das mit dem Knochen geht."""
+    return {'at': bone, 'rest': [round(x, 4) for x in rest]}
+
+
+def turn(p, bones, deg, axis='z'):
+    """Knochen starr um eine Weltachse drehen (Grad); die Gelenke folgen über fk. Anders als ein neues point() behält
+    das die Drehung um die eigene Achse, so bleiben Polster und Griffe, die mit dem Knochen gehen, an ihrer Stelle."""
+    from lib import _angles, _matrix, _mul, _rx, _ry, _rz
+    import math as _mm
+    G = {'x': _rx, 'y': _ry, 'z': _rz}[axis](_mm.radians(deg))
+    out = dict(p)
+    for n in bones:
+        out[n] = _angles(n, _mul(G, _matrix(n, p.get(n, 0.0))))
+    return out

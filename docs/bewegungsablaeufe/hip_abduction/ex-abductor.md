@@ -28,8 +28,8 @@ Gerät: [Adduktoren- und Abduktoren-Maschine](../geraete/adduktoren-abduktoren.m
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Öffnen (0,0–1,2 s):** Beide Hüften spreizen gleichzeitig von 3° auf 40° ab; jedes Knie wandert auf einem
-   waagerechten Bogen (Radius 45 cm) 29 cm nach außen, bis die Kniemitten 64 cm auseinander sind. Füße folgen unter
-   den Knien.
+   waagerechten Bogen (Radius 45 cm um das Hüftgelenk, Bogenlänge 29 cm) 27 cm nach außen, bis die Kniemitten 72 cm
+   auseinander sind. Füße folgen unter den Knien.
 2. **Halten (1,2–2,0 s):** Knie außen halten.
 3. **Schließen (2,0–4,0 s):** langsam zurück bis 3°, Gewicht setzt nicht auf.
 
@@ -37,8 +37,8 @@ Gerät: [Adduktoren- und Abduktoren-Maschine](../geraete/adduktoren-abduktoren.m
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | 10 cm rechts der Mitte | 32 cm rechts der Mitte | waagerechter Bogen, 29 cm |
-| Linkes Knie | 10 cm links der Mitte | 32 cm links der Mitte | gespiegelt |
+| Rechtes Knie | 10 cm rechts der Mitte | 36 cm rechts der Mitte | waagerechter Bogen, 29 cm |
+| Linkes Knie | 10 cm links der Mitte | 36 cm links der Mitte | gespiegelt |
 | Becken, Rumpf | Sitz, Lehne | unverändert | stehen |
 
 ## Bleibt ruhig

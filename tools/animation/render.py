@@ -127,7 +127,11 @@ for p in EX.get('props', []):
         o = cyl(p.get('r', .075), p.get('len', .9), solid('roller', '#20304A', 0, .7), loc)
         if p.get('axis') == 'y': o.rotation_euler = (math.pi / 2, 0, 0)
     if t == 'line':  # Seil eines Kabelzugs oder Band: von einem festen Punkt zur Hand bzw. Handmitte
-        o = cyl(p.get('r', .006), 1.0, solid('band' if p.get('band') else 'cable', '#C8354F' if p.get('band') else '#9AA3B2', 0 if p.get('band') else .8, .4))
+        if p.get('color'):  # Rohr, Polster oder Griff in eigener Farbe (Geräte nach geraete.py)
+            mat_ = solid('line' + p['color'] + str(p.get('metal', 0)), p['color'], p.get('metal', 0), p.get('rough', .5))
+        else:
+            mat_ = solid('band' if p.get('band') else 'cable', '#C8354F' if p.get('band') else '#9AA3B2', 0 if p.get('band') else .8, .4)
+        o = cyl(p.get('r', .006), 1.0, mat_)
         o.rotation_euler = (0, 0, 0)
         o['ends'] = json.dumps([p['from'], p.get('to', 'hands')])  # Ende: Punkt, Knochen/Hand oder {"at": …, "off": […]}
         PROPS.append(('line', o))
