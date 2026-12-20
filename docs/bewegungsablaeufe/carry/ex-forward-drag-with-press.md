@@ -13,8 +13,8 @@ Gerät: [Schlitten (Prowler, Zugschlitten)](../geraete/schlitten.md) mit 30 kg, 
 
 ## Ausgangsposition
 
-- Rücken zum Schlitten; Hände an den Griffen neben der Brust (Ellbogen 100° hinter dem Körper, Hände auf
-  Schulterhöhe −10 cm), Seile laufen unter den Achseln nach hinten.
+- Rücken zum Schlitten; Hände an den Griffen vor der Brust (Ellbogen 100°, Oberarme an der Rumpflinie, Hände 10 cm
+  unter und 38 cm vor den Schultergelenken), Seile laufen unter den Achseln nach hinten.
 - Schrittstellung, Rumpf 30° vorgeneigt.
 
 ## Ablauf (ein Zyklus 1,6 s)
@@ -27,7 +27,7 @@ Gerät: [Schlitten (Prowler, Zugschlitten)](../geraete/schlitten.md) mit 30 kg, 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | neben der Brust | 60 cm vor der Schulter | gerade vor und zurück |
+| Hände | vor der Brust, 38 cm vor der Schulter | 60 cm vor der Schulter | gerade vor und zurück |
 | Schlitten | 3 m hinten | je Zyklus 60 cm | gleitet |
 
 ## Bleibt ruhig

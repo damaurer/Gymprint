@@ -1528,7 +1528,7 @@
   "motion": "m-arm-circles"
  },
  "ex-forward-drag-with-press": {
-  "motion": "m-sled-drag-press"
+  "motion": "a-forward-drag-with-press"
  },
  "ex-forward-shoulder-rotation": {
   "motion": "m-elbow-circles-fwd"

@@ -598,3 +598,94 @@ mv('ex-farmerswalk', farmerswalk(),
    soll={'S': {'knieR': (110, 4), 'huefteR': (150, 4), 'rumpf': (55, 3), 'griffR': (-32, 0, 8)},
          'A': {'knieR': (10, 3), 'becken': (None, None, 89)},
          'B': {'knieL': (40, 4), 'becken': (None, None, 93)}})
+
+
+# ---------- #2003 Schlittenziehen vorwärts mit Drücken ----------
+# Rücken zum Schlitten (3 m Seil, Doppelgriff), Schrittstellung, Rumpf 30° vor. Je Zyklus ein Schritt 60 cm (das
+# hintere Bein schwingt nach vorn), dann in der Schrittstellung drücken. Ansicht geht mit: der Standfuß gleitet 60 cm.
+FD_FX = 0.10
+FD_FRONT, FD_BACK = 0.27, -0.33       # Füße in der Schrittstellung (vor bzw. hinter dem Becken)
+FD_HIP = 0.86
+
+
+def arm_exact(p, side, target, pole):
+    """Arm mit Griffmitte bei target (Welt), Ellbogen Richtung pole; Knochenrichtungen exakt (dir_to), Hand in
+    Verlängerung des Unterarms."""
+    from lib import _two_bone
+    S = joint(p, 'upperarm' + side)
+    l1, l2 = _blen('upperarm' + side), _blen('forearm' + side) + 0.45 * _blen('hand' + side)
+    E, W = _two_bone(S, list(target), l1, l2, list(pole))
+    fd = [W[i] - E[i] for i in range(3)]
+    return dict(p, **{'upperarm' + side: dir_to('upperarm' + side, [E[i] - S[i] for i in range(3)]),
+                      'forearm' + side: dir_to('forearm' + side, fd), 'hand' + side: dir_to('hand' + side, fd)})
+
+
+def fd_arms(p, press):
+    import messung
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        if press:   # Arme gestreckt nach vorn auf Schulterhöhe
+            p = arm_exact(p, side, [sx * 0.17, S[1] - 0.62, S[2]], [sx * 0.6, 0.0, -1.0])
+        else:       # Ellbogen 100°, Hände 10 cm unter den Schultern vor der Brust, Ellbogen hinter dem Körper
+            l1, l2 = _blen('upperarm' + side), _blen('forearm' + side) + 0.45 * _blen('hand' + side)
+            d = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(100)))
+            f = math.sqrt(d * d - 0.10 ** 2 - 0.045 ** 2)
+            p = arm_exact(p, side, [sx * 0.21, S[1] - f, S[2] - 0.10], [sx * 0.3, 1.0, -0.6])
+    return p
+
+
+def fd_pose(feet, swing=None, press=False, hip_z=FD_HIP):
+    p = figure((0.0, 0.0, hip_z), 30, 30, {}, head=22)
+    for side, (yv, heel) in feet.items():
+        p = legs(p, {side: (FD_FX if side == 'L' else -FD_FX, yv)}, heel)
+    if swing:
+        side, yv = swing
+        x = FD_FX if side == 'L' else -FD_FX
+        p = ankle_to(p, side, [x, -yv, ANKLE_Z + 0.08], pole=(0.0, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, foot_dir(0.0, out=0.0, down=0))
+    return fd_arms(p, press)
+
+
+def forward_drag():
+    mid = (FD_FRONT + FD_BACK) / 2
+    a = fd_pose({'R': (FD_FRONT, 0), 'L': (FD_BACK, 20)})
+    b = fd_pose({'R': (mid, 0)}, ('L', mid + 0.05), hip_z=FD_HIP + 0.03)
+    c = fd_pose({'L': (FD_FRONT, 0), 'R': (FD_BACK, 20)})
+    d = fd_pose({'L': (mid, 0)}, ('R', mid + 0.05), hip_z=FD_HIP + 0.03)
+    return {'A': a, 'B': b, 'C': c, 'D': d,
+            'Ap': fd_pose({'R': (FD_FRONT, 0), 'L': (FD_BACK, 20)}, press=True),
+            'Cp': fd_pose({'L': (FD_FRONT, 0), 'R': (FD_BACK, 20)}, press=True)}
+
+
+FD_SLED = 2.75
+
+
+def fd_props():
+    from lib import _skeleton
+    eye = G.schlitten_oese(FD_SLED, hinten=True)
+    out = G.schlitten(FD_SLED, hinten=True, scheiben=1)
+    for side, sx in (('L', 1), ('R', -1)):
+        sk = _skeleton()['upperarm' + side]
+        h = [sk['m'][i][3] for i in range(3)]
+        arm_pit = on('chest', [h[0] - sx * 0.02, h[1] + 0.04, h[2] - 0.12])     # unter der Achsel, hinten
+        out += [{'t': 'line', 'from': 'hand' + side, 'to': arm_pit, 'r': 0.012, 'color': '#2A2E37'},
+                {'t': 'line', 'from': arm_pit, 'to': eye, 'r': 0.012, 'color': '#2A2E37'}]
+    return out
+
+
+mv('ex-forward-drag-with-press', forward_drag(),
+   ('Rücken zum Schlitten (30 kg), Doppelgriff-Seil 3 m unter den Achseln nach hinten; Schrittstellung, Rumpf 30° '
+    'vorgeneigt, Hände neben der Brust.',
+    {'A': 'Rechter Fuß vorn, linkes Bein hinten gestreckt; Hände neben der Brust, Ellbogen hinter dem Körper.',
+     'B': 'Linkes Bein schwingt vor, das rechte Bein schiebt den Körper.',
+     'C': 'Schritt 60 cm vollendet, linker Fuß vorn.',
+     'Cp': 'Arme nach vorn gestreckt auf Schulterhöhe, Seile gespannt.',
+     'D': 'Rechtes Bein schwingt vor.', 'Ap': 'Drücken in der anderen Schrittstellung.'},
+    'Rumpfneigung 30° auch beim Drücken.',
+    'Füße am Boden, hinterer Fuß auf dem Ballen; Ansicht geht mit der Person mit.'),
+   [['A', 'B', 7], ['B', 'C', 7], ['C', 'Cp', 12], ['Cp', 'C', 12],
+    ['C', 'D', 7], ['D', 'A', 7], ['A', 'Ap', 12], ['Ap', 'A', 12]],
+   {'cam': [-4.6, 1.45, 1.10], 'target': [0.0, 1.45, 0.65], 'lens': 26},
+   props=fd_props(),
+   soll={'A': {'rumpf': (30, 3), 'ellbogenR': (100, 3)},
+         'Cp': {'rumpf': (30, 3), 'ellbogenL': (0, 5)}})
