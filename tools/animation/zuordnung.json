@@ -3547,7 +3547,7 @@
   "motion": "m-side-bend-machine"
  },
  "ex-side-bridge": {
-  "motion": "m-side-bridge"
+  "motion": "a-side-bridge"
  },
  "ex-side-crunch": {
   "motion": "m-side-crunch"

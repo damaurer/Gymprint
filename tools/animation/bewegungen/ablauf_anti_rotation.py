@@ -582,3 +582,81 @@ mv('ex-shoulder-taps', {'B': st_pose(), 'R': st_pose('R'), 'L': st_pose('L')},
    soll={'B': {'ellbogenR': (2, 3), 'schulterR': (None, None, 59), 'fussabstand': (50, 2), 'becken': (0, None, 43.5)},
          'R': {'ellbogenR': (137, 4), 'ellbogenL': (2, 4), 'becken': (4, None, 43.5), 'becken_quer': (0, 3)},
          'L': {'ellbogenL': (137, 4), 'ellbogenR': (2, 4), 'becken': (-4, None, 43.5), 'becken_quer': (0, 3)}})
+
+
+# ---------- #2051 Seitstütz (Side Bridge) ----------
+# Linke Seitlage im Unterarmstütz wie #1876 (_side_base: Kopf +x, Füße −x, Bauch zur Kamera −y): Ellbogen 4,5 cm hoch
+# senkrecht unter dem linken Schultergelenk (33,5 cm), Unterarm nach vorn; Füße auf der Außenkante übereinander
+# (linkes Sprunggelenk 5 cm, das rechte darüber). Oben ist der Körper vom Sprunggelenk zur Schulter gerade; unten liegt
+# die linke Hüftseite auf (Hüftgelenk 10 cm), die Füße bleiben.
+SB_SH, SB_ELB, SB_ANK = 0.335, 0.045, 0.05
+
+
+def _sb_base(phi, legs_x=0.045):
+    from ablauf_hip_adduction import _side_base
+    from ablauf_lib import body
+    from lib import tilt
+    p = body((0.0, 0.0, 0.9), 0, head=0)
+    for side, sx in (('L', 1), ('R', -1)):                # Beine geschlossen: Sprunggelenke 9 cm auseinander
+        h = joint(p, 'thigh' + side)
+        from ablauf_lib import dir_to
+        v = [sx * legs_x - h[0], 0.0, -0.85]
+        p['thigh' + side], p['shin' + side] = dir_to('thigh' + side, v), dir_to('shin' + side, v)
+    p = tilt(p, gy=90 + phi)
+    p = dict(p, dx=0.0, dy=0.0, dz=0.0)
+    S = joint(p, 'upperarmL')
+    return dict(p, dx=-S[0], dy=-S[1], dz=SB_SH - S[2])
+
+
+def _sb_bis(f, lo, hi):
+    from ablauf_hip_adduction import _bis
+    return _bis(f, lo, hi)
+
+
+def sb_straight():
+    """Gerader Körper: Neigung, bei der das linke Sprunggelenk 5 cm hoch liegt."""
+    from ablauf_lib import joint as J
+    ph = _sb_bis(lambda ph: J(_sb_base(ph), 'footL')[2] - SB_ANK, -20.0, 0.0)
+    return _sb_base(ph)
+
+
+def sb_arms(p, hand_on_hip=True):
+    from ablauf_lib import dir_to
+    S = joint(p, 'upperarmL')
+    p['upperarmL'] = dir_to('upperarmL', [0.0, 0.0, SB_ELB - S[2]])
+    p['forearmL'] = dir_to('forearmL', [0.0, -1.0, 0.0])
+    p['handL'] = dir_to('handL', [0.0, -1.0, -0.02])
+    hr = joint(p, 'thighR')
+    return hand_to(p, 'R', [hr[0] + 0.04, hr[1] - 0.05, hr[2] + 0.10], (0.2, 0.3, 1.0), hand=[-0.3, -0.3, -1.0])
+
+
+def sb_low(B, hip_z=0.10):
+    """Linke Hüftseite liegt auf: Rumpf flacher, Schulter bleibt über dem Ellbogen, Beine zu den Sprunggelenken von B."""
+    from ablauf_lib import dir_to
+    ank = {s: joint(B, 'foot' + s) for s in 'LR'}
+    ph = _sb_bis(lambda ph: joint(_sb_base(ph), 'thighL')[2] - hip_z, -45.0, -1.0)
+    p = _sb_base(ph)
+    for s in 'LR':
+        h = joint(p, 'thigh' + s)
+        v = [ank[s][i] - h[i] for i in range(3)]
+        p['thigh' + s], p['shin' + s] = dir_to('thigh' + s, v), dir_to('shin' + s, v)
+        p['foot' + s] = B['foot' + s]
+    return p
+
+
+_SB_B = sb_arms(sb_straight())
+_SB_A = sb_arms(sb_low(_SB_B))
+mv('ex-side-bridge', {'A': _SB_A, 'B': _SB_B},
+   ('Linke Seitlage auf der Matte im Unterarmstütz: Ellbogen senkrecht unter dem linken Schultergelenk (33,5 cm), '
+    'Unterarm nach vorn, Beine gestreckt übereinander (Füße auf der Außenkante), rechte Hand an der Hüfte.',
+    {'A': 'Linke Hüftseite liegt auf (Hüftgelenk 10 cm).',
+     'B': 'Hüfte gehoben: Körper vom Sprunggelenk bis zur Schulter gerade, 12° steigend (linkes Hüftgelenk 27,5 cm); '
+          'halten, Kopf in Verlängerung.'},
+    'Ellbogen, Füße, Kopf, Körperlinie.',
+    'Linker Unterarm und Außenkante des linken Fußes am Boden.'),
+   [['A', 'B', 24], ['B', 'B', 120]],
+   {'cam': [-0.55, -2.9, 0.40], 'target': [-0.55, 0.0, 0.22], 'lens': 30}, ground='floor',
+   props=[G.matte((-0.55, -0.05))],
+   soll={'A': {'hueftL': (None, None, 10)},
+         'B': {'huefteL': (0, 4), 'knieL': (0, 2), 'hueftL': (None, None, 27.5), 'schulterL': (0, None, 33.5),
+               'knoechelL': (None, None, 5)}})
