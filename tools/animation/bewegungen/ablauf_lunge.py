@@ -1370,3 +1370,25 @@ mv('ex-pistolsq', {'A': _PS_A, 'B': _PS_B},
    soll={'A': {'knieR': (3, 2), 'rumpf': (0, 2), 'becken': (None, None, 94), 'ellbogenR': (0, 1)},
          'B': {'knieR': (150, 1), 'huefteR': (155, 2), 'rumpf': (40, 1), 'becken': (None, -17.5, 23),
                'knoechelL': (None, None, 23)}})
+
+
+# ---------- #2078 Rückwärts-Ausfallschritt ----------
+# Vorderes Schienbein senkrecht, Knie 90°, Rumpf 7,5° vor, hinteres Knie 5 cm über dem Boden: der Rückschritt beträgt
+# 108 cm (hinterer Ballen 100 cm hinter dem vorderen Sprunggelenk), das hintere Knie ist 70° gebeugt.
+_RL_R = [hands_on_hips(p) for p in lunge_back('L', lean=7.5, x=LG_X, shin=0.0, knee=90.0, gap=0.05, ball=1.0)]
+_RL_L = [hands_on_hips(p) for p in lunge_back('R', lean=7.5, x=LG_X, shin=0.0, knee=90.0, gap=0.05, ball=1.0)]
+mv('ex-reverse-lunge', {'A': _RL_R[0], 'VR': _RL_R[1], 'TR': _RL_R[2], 'BR': _RL_R[3], 'VL': _RL_L[1], 'TL': _RL_L[2],
+                        'BL': _RL_L[3]},
+   ('Stand hüftbreit, Hände an den Hüften, Rumpf senkrecht, Hüftgelenke 94 cm.',
+    {'VR': 'Gewicht ganz auf links, rechter Fuß 3 cm über dem Boden auf dem Weg nach hinten.',
+     'TR': 'Rechter Ballen 100 cm hinter dem linken Sprunggelenk aufgesetzt, Ferse hoch.',
+     'BR': 'Unten: linkes Schienbein senkrecht, Knie 90°; Becken 49 cm, 45 cm hinter dem linken Sprunggelenk; rechtes '
+           'Knie 70°, 5 cm über dem Boden; Rumpf 7,5° vor.',
+     'BL': 'Gespiegelt: linker Fuß hinten.'},
+    'Vorderer Fuß ganz am Boden, Rumpf.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   fw_seq(('A', 'VR', 'TR', 'BR'), 0.6, 0.9, 1.0) + fw_seq(('A', 'VL', 'TL', 'BL'), 0.6, 0.9, 1.0),
+   {'cam': [-4.4, -0.40, 0.90], 'target': [0.0, -0.40, 0.75], 'lens': 46},
+   soll={'BR': {'knieL': (90, 1), 'knieR': (70, 2.5), 'rumpf': (7.5, 1), 'becken': (None, -45, 49)},
+         'BL': {'knieR': (90, 1), 'knieL': (70, 2.5), 'rumpf': (7.5, 1), 'becken': (None, -45, 49)},
+         'A': {'knieL': (2, 2), 'knieR': (2, 2), 'rumpf': (0, 2), 'becken': (None, None, 94)}})

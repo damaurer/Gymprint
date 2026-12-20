@@ -3170,7 +3170,7 @@
   "motion": "m-reverse-hyper"
  },
  "ex-reverse-lunge": {
-  "motion": "m-reverse-lunge-bw"
+  "motion": "a-reverse-lunge"
  },
  "ex-reverse-machine-flyes": {
   "motion": "m-reverse-pec-deck"
