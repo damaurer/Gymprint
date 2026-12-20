@@ -3,7 +3,9 @@ docs/bewegungsablaeufe/lunge/<slug>.md; SOLL hält die Werte der Beschreibung fe
 """
 import math
 
-from ablauf_lib import BECKENKAMM, ROOT0, ankle_to, body, dir_to, hand_body, joint, s
+import geraete as G
+
+from ablauf_lib import BECKENKAMM, ROOT0, ankle_to, body, dir_to, hand_body, hand_to, joint, s
 
 M = {}
 SPEC = {}
@@ -51,7 +53,7 @@ def lg_bottom_geo(front='L'):
     return hip_y, hip_z, ank_y, ank_z
 
 
-def lg_pose(hip, front='L', back=None, hands=True, exact=False):
+def lg_pose(hip, front='L', back=None, hands=True, exact=False, fy=0.0):
     """Aufrecht, Hüftmitte bei hip = (y, z); vorderes Sprunggelenk am Startplatz (y 0), hinteres bei back = (y, z)
     auf dem Ballen (None = neben dem vorderen, Fuß flach)."""
     sf = 1 if front == 'L' else -1
@@ -64,13 +66,13 @@ def lg_pose(hip, front='L', back=None, hands=True, exact=False):
         p['thigh' + front] = dir_to('thigh' + front, [out, -math.sqrt(LG_THIGH ** 2 - out * out), 0.0])
         p['shin' + front] = dir_to('shin' + front, [0.0, 0.0, -1.0])
         a = joint(p, 'foot' + front)
-        for k, t in (('dx', sf * LG_X - a[0]), ('dy', -a[1]), ('dz', LG_ANK - a[2])):
+        for k, t in (('dx', sf * LG_X - a[0]), ('dy', fy - a[1]), ('dz', LG_ANK - a[2])):
             p[k] += t
     else:
-        p = ankle_to(p, front, [sf * LG_X, 0.0, LG_ANK], pole=(0.0, -1.0, 0.0))
+        p = ankle_to(p, front, [sf * LG_X, fy, LG_ANK], pole=(0.0, -1.0, 0.0))
     p['foot' + front] = dir_to('foot' + front, FOOT_STAND)
     if back is None:
-        p = ankle_to(p, rear, [-sf * LG_X, 0.0, LG_ANK], pole=(0.0, -1.0, 0.0))
+        p = ankle_to(p, rear, [-sf * LG_X, fy, LG_ANK], pole=(0.0, -1.0, 0.0))
         p['foot' + rear] = dir_to('foot' + rear, FOOT_STAND)
     else:
         p = ankle_to(p, rear, [-sf * LG_X, back[0], back[1]], pole=(0.0, -1.0, -0.3))
@@ -89,16 +91,16 @@ def _leg_reach(front, back, hip_y, reach=0.845):
     return back[1] + math.sqrt(reach ** 2 - dx * dx - dy * dy)
 
 
-def lg_poses(front='L'):
+def lg_poses(front='L', hands=True):
     """Stand, Schritt aufgesetzt (Ballen hinten, Hüfte etwas zurück), unten."""
     hy, hz, by, bz = lg_bottom_geo(front)
     back = (by, bz)               # Weltlage: vorderes Sprunggelenk bleibt bei y 0, Hüfte geht hy zurück
-    stand = lg_pose((0.0, LG_STAND), front)
-    step = lg_pose((hy, _leg_reach(front, back, hy)), front, back)
-    air = lg_pose((0.5 * hy, 0.5 * (LG_STAND + step['dz'] - LG_R)), front, (0.55 * back[0], 0.16))
+    stand = lg_pose((0.0, LG_STAND), front, hands=hands)
+    step = lg_pose((hy, _leg_reach(front, back, hy)), front, back, hands=hands)
+    air = lg_pose((0.5 * hy, 0.5 * (LG_STAND + step['dz'] - LG_R)), front, (0.55 * back[0], 0.16), hands=hands)
     rear = 'R' if front == 'L' else 'L'
     air['foot' + rear] = dir_to('foot' + rear, [0.0, -math.cos(math.radians(25)), -math.sin(math.radians(25))])
-    low = lg_pose((hy, hz), front, back, exact=True)
+    low = lg_pose((hy, hz), front, back, exact=True, hands=hands)
     return stand, air, step, low, back
 
 
@@ -126,3 +128,63 @@ mv('ex-alternate-back-lunges',
    soll={'BR': {'knieL': (90, 2), 'rumpf': (0, 2), 'becken': (None, None, 49), 'knieR': (70, 3)},
          'BL': {'knieR': (90, 2), 'rumpf': (0, 2), 'becken': (None, None, 49)},
          'A': {'knieL': (0, 3), 'knieR': (0, 3)}})
+
+
+def lg_forward(front='L', hands=True):
+    """Ausfallschritt nach vorn: der hintere Fuß bleibt stehen, der vordere tritt nach vorn. Gleiche Lage unten wie
+    rückwärts; Stand und Schritt in der Luft über dem hinteren Fuß. Gibt Stand, Luft, aufgesetzt, unten zurück."""
+    _, _, step, low, back = lg_poses(front, hands)
+    sf = 1 if front == 'L' else -1
+    stand = lg_pose((back[0], LG_STAND), front, hands=hands, fy=back[0])
+    rear = 'R' if front == 'L' else 'L'
+    hy = 0.5 * (back[0] + lg_bottom_geo()[0])
+    flat = (back[0], LG_ANK)
+    air = lg_pose((hy, _leg_reach(front, flat, hy, 0.83)), front, flat, hands=hands, fy=0.45 * back[0])
+    air['foot' + rear] = dir_to('foot' + rear, FOOT_STAND)
+    air = ankle_to(air, front, [sf * LG_X, 0.45 * back[0], 0.16], pole=(0.0, -1.0, 0.0))
+    air['foot' + front] = dir_to('foot' + front, [0.0, -math.cos(math.radians(10)), -math.sin(math.radians(10))])
+    return stand, air, step, low, back
+
+
+# ---------- Langhantel hinten auf den Schultern (Nackenablage) ----------
+# Stange auf dem oberen Trapez: 4 cm über und 5 cm hinter den Schultergelenken; Obergriff je 40 cm neben der Mitte.
+BB_UP, BB_BACK, BB_HX = 0.04, 0.05, 0.40
+
+
+def with_back_bar(p, pt='BB'):
+    sl, sr = joint(p, 'upperarmL'), joint(p, 'upperarmR')
+    c = [(sl[i] + sr[i]) / 2 for i in range(3)]
+    bar = [0.0, c[1] + BB_BACK, c[2] + BB_UP]
+    p = dict(p, **{pt + 'x': bar[0], pt + 'y': bar[1], pt + 'z': bar[2]})
+    for side, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, side, [sx * BB_HX, bar[1], bar[2]], (sx * 0.3, 0.6, -1.0), hand=[sx * 0.1, 0.2, 1.0])
+    return p
+
+
+def fw_seq(names, t_step, t_down, t_back):
+    """Folge für eine Seite nach vorn: Stand → Schritt (über Luft) → unten → zurück über Schritt und Luft."""
+    a, air, step, low = names
+    b1 = s(t_back) * 2 // 5
+    return [[a, step, s(t_step), [air]], [step, low, s(t_down)], [low, step, b1], [step, a, s(t_back) - b1, [air]]]
+
+
+# ---------- #2055 Ausfallschritte stehend mit Langhantel ----------
+# 40 kg: Stange 20 kg + je eine 10-kg-Bumperscheibe (Ø 45 cm, 4,5 cm, grün).
+SCHEIBE_10 = (0.225, 0.045, '#2E7D4F')
+_F_R = [with_back_bar(p) for p in lg_forward('R', hands=False)[:4]]
+_F_L = [with_back_bar(p) for p in lg_forward('L', hands=False)[:4]]
+mv('ex-barbell-lunges-standing',
+   {'A': _F_R[0], 'VR': _F_R[1], 'TR': _F_R[2], 'BR': _F_R[3], 'VL': _F_L[1], 'TL': _F_L[2], 'BL': _F_L[3]},
+   ('Langhantel 40 kg hinten auf dem oberen Trapez (149 cm), Obergriff 80 cm breit; Stand hüftbreit, Rumpf aufrecht.',
+    {'TR': 'Rechter Fuß 108 cm vor dem linken aufgesetzt, Becken 76 cm.',
+     'BR': 'Unten: rechtes Knie 90° senkrecht über dem Sprunggelenk, Becken 49 cm, Stange 104 cm, linkes Knie 5 cm '
+           'über dem Boden.',
+     'BL': 'Gespiegelt: links vorn.'},
+    'Stange waagerecht, Rumpf senkrecht, hinterer Fuß.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   fw_seq(('A', 'VR', 'TR', 'BR'), 0.6, 1.0, 1.4) + fw_seq(('A', 'VL', 'TL', 'BL'), 0.6, 1.0, 1.4),
+   {'cam': [-5.0, -1.9, 1.20], 'target': [0.0, 0.55, 0.80], 'lens': 58},
+   props=G.langhantel('BB', scheibe=SCHEIBE_10),
+   soll={'BR': {'knieR': (90, 2), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 104)},
+         'BL': {'knieL': (90, 2), 'rumpf': (0, 2), 'becken': (None, None, 49)},
+         'A': {'knieL': (0, 3), 'knieR': (0, 3), 'griffR': (None, None, 149)}})

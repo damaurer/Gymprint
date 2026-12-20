@@ -282,7 +282,7 @@
   "motion": "m-incline-protraction"
  },
  "ex-barbell-lunges-standing": {
-  "motion": "m-lunge-bar"
+  "motion": "a-barbell-lunges-standing"
  },
  "ex-barbell-rear-delt-row": {
   "motion": "m-rear-delt-row-wide"
