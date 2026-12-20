@@ -667,3 +667,17 @@ def roman_chair(kante_x, rollen, mitte_y=0.0, oben=0.90):
         out.append(rohr([x, y + 0.12, z], [x, y + 0.20, z], 0.012, METALL, 0.6))
         out.append(rohr([x, y - 0.12, z], [x, y + 0.12, z], 0.05, POLSTER))
     return out
+
+
+# ---------- Klimmzugstange (klimmzugstange.md, #1900) ----------
+def klimmzugstange(y, oben=2.25, mitte_x=0.0, breit=1.20):
+    """Schwarze Stange Ø 32 mm, 120 cm breit, Oberkante oben (225 cm); schlanke Ständer 70 cm neben der Mitte mit
+    Fußplatten."""
+    z = oben - 0.016
+    x = mitte_x
+    out = [rohr([x - breit / 2, y, z], [x + breit / 2, y, z], 0.016, SCHWARZ, 0.3)]
+    for sx in (-1, 1):
+        out.append(rohr([x + sx * 0.70, y, 0.03], [x + sx * 0.70, y, z + 0.05], 0.03, SCHWARZ))
+        out.append(rohr([x + sx * (breit / 2 - 0.02), y, z], [x + sx * 0.70, y, z], 0.02, SCHWARZ))
+        out.append(quader(x + sx * 0.70 - 0.05, x + sx * 0.70 + 0.05, y - 0.30, y + 0.30, 0.0, 0.03, SCHWARZ))
+    return out

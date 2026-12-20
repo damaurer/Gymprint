@@ -2342,3 +2342,66 @@ mv('ex-trx-obliques', _TX,
    props=tx_props(),
    soll={'A': {'ellbogenR': (3, 4), 'schulterR': (None, None, 59)},
          'R': {'knieR': (105, 4), 'knieL': (95, 4), 'becken_quer': (-36, 3), 'ellbogenR': (3, 4)}})
+
+
+# ---------- #2143 Äußere schräge Bauchmuskeln (Hang an der Klimmzugstange) ----------
+# Ruhiger Hang (klimmzugstange.md): Hüftgelenke 112, Hände an der Stange (Mitte 223,4 cm), Obergriff schulterbreit.
+# Heben: Becken und Beine rollen um die Lende ein (UE_CURL um die Querachse) und kippen (UE_TILT um die Vorwärtsachse,
+# rechte Beckenseite hoch); die Oberschenkel stehen 110° zur Rumpflinie, um die Rumpflinie UE_SWING nach rechts
+# geschwenkt; Knie 100°.
+UE_BAR = 2.234
+UE_CURL = 20.0
+UE_TILT = 15.0
+UE_SWING = 41.0                                # Knie 25 cm rechts der Mitte, 40 cm unter der rechten Schulter
+
+
+def hang_pose():
+    from ablauf_lib import body
+    p = body((0.0, 0.0, 1.12), 0, head=0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, [-sx * 0.02, 0.0, -1.0])
+        p['shin' + sd] = dir_to('shin' + sd, [-sx * 0.02, 0.0, -1.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.5, -0.87])
+        p = hand_to(p, sd, [sx * 0.25, 0.0, UE_BAR], [sx * 1.0, 0.3, 0.0], hand=[0.0, 0.0, 1.0])
+    return p
+
+
+def ue_tuck(sign, swing, curl=UE_CURL, tilt=UE_TILT):
+    """sign −1 = Knie zur rechten Schulter."""
+    from ablauf_lib import turn_about
+    p = hang_pose()
+    legs = ['root'] + [b + sd for sd in 'LR' for b in ('thigh', 'shin', 'foot')]
+    p = turn_about(p, legs, [1.0, 0.0, 0.0], curl)
+    p = turn_about(p, legs, [0.0, 1.0, 0.0], sign * tilt)
+    c, sm = _hip_mid(p), _sh_mid(p)
+    t = _unit([sm[i] - c[i] for i in range(3)])
+    f = _unit(_cross(t, [1.0, 0.0, 0.0]))
+    if f[1] > 0:
+        f = [-v for v in f]
+    a = math.radians(110.0)
+    th = [math.cos(a) * -t[i] + math.sin(a) * f[i] for i in range(3)]
+    th = _rot_about(th, t, sign * swing)
+    k = _unit(_cross(th, t))
+    sh = _rot_about(th, k, 100.0)
+    if sh[2] > _rot_about(th, k, -100.0)[2]:
+        sh = _rot_about(th, k, -100.0)
+    for sd in 'LR':
+        p['thigh' + sd] = dir_to('thigh' + sd, th)
+        p['shin' + sd] = dir_to('shin' + sd, sh)
+        p['foot' + sd] = dir_to('foot' + sd, _rot_about(sh, k, -60.0))
+    return p
+
+
+_UE = {'A': hang_pose(), 'R': ue_tuck(-1, UE_SWING), 'L': ue_tuck(1, UE_SWING)}
+mv('ex-upper-external-oblique', _UE,
+   ('Hang im Obergriff schulterbreit an der Klimmzugstange (225 cm), Arme gestreckt; Schultergelenke 163, '
+    'Hüftgelenke 112 cm; Beine gestreckt geschlossen, Fußsohlen 22 cm über dem Boden.',
+    {'R': 'Hüfte 110°, Knie 100°; das Becken rollt 20° ein und kippt 15° (rechte Seite hoch); die Knie wandern 25 cm '
+          'nach rechts bis 40 cm unter die rechte Schulter.', 'L': 'Gespiegelt nach links.'},
+    'Arme, Schultern, Rumpf ohne Pendeln.',
+    'Hände an der Stange.'),
+   [['A', 'R', s(1.0)], ['R', 'A', s(1.0)], ['A', 'L', s(1.0)], ['L', 'A', s(1.0)]],
+   {'cam': [0.4, -3.4, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=__import__('geraete').klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 4), 'schulterR': (None, None, 163), 'knoechelR': (None, None, 27)},
+         'R': {'huefteR': (110, 3), 'knieR': (100, 3), 'becken_quer': (-15, 3)}})
