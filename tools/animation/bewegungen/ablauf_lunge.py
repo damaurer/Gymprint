@@ -1601,3 +1601,32 @@ mv('ex-smith-machine-split-squat', {'A': _SS_TOP, 'B': _SS_LOW},
    props=G.multipresse(_SS_LOW['BARy'], 'BAR', scheiben=0),
    soll={'A': {'knieL': (5, 1), 'knieR': (43, 2), 'rumpf': (0, 2), 'griffR': (None, None, 129)},
          'B': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 104)}})
+
+
+# ---------- #2084 Bulgarische Kniebeuge an der Multipresse ----------
+# Unten rechtes Knie 95° mit waagerechtem Oberschenkel (Schienbein 5° vor), Rumpf senkrecht, linkes Knie 8 cm über dem
+# Boden, linker Spann auf der Flachbank (Sprunggelenk 50 cm): die Stange steht 46 cm hinter dem rechten Sprunggelenk.
+# Oben dieselben Füße, Becken so, dass die Stange in derselben Führung bleibt, rechtes Knie 5°.
+def smith_bulgarian():
+    low, ank = bulgarian_low('R')
+    lb = with_back_bar(low, 'BAR', 0.275)
+    t0 = with_back_bar(bulgarian_top(low, 'R', 5.0), 'BAR', 0.275)
+    top = with_back_bar(bulgarian_top(low, 'R', 5.0, dy=lb['BARy'] - t0['BARy']), 'BAR', 0.275)
+    return top, lb, ank
+
+
+_SB_TOP, _SB_LOW, _SB_ANK = smith_bulgarian()
+_SB_EDGE = _SB_ANK[1] - 0.04          # Vorderkante des Polsters 4 cm vor dem linken Sprunggelenk
+mv('ex-smith-single-leg-split-squat', {'A': _SB_TOP, 'B': _SB_LOW},
+   ('Stange der Multipresse auf dem oberen Trapez (138 cm), Obergriff 55 cm breit; rechtes Sprunggelenk 46 cm vor dem '
+    'Stangenlot; linker Spann auf der Flachbank (Polsterkante 37 cm hinter dem Stangenlot); rechtes Knie 5°, Rumpf '
+    'senkrecht.',
+    {'B': 'Unten: Stange senkrecht auf 104 cm; rechtes Knie 95°, Oberschenkel waagerecht; Becken 49 cm; linkes Knie 8 cm '
+          'über dem Boden.'},
+    'Hinterer Fuß, Rumpf, Stange in der Führung.',
+    'Rechter Fuß flach am Boden, linker Spann auf dem Polster.'),
+   [['A', 'B', s(1.5)], ['B', 'A', s(1.5)], ['A', 'B', s(1.5)], ['B', 'A', s(1.5)]],
+   {'cam': [-4.4, -1.4, 1.00], 'target': [0.0, 0.50, 0.80], 'lens': 40},
+   props=G.multipresse(_SB_LOW['BARy'], 'BAR', scheiben=0) + G.flachbank(0.0, _SB_EDGE + 0.61, BANK),
+   soll={'A': {'knieR': (5, 1), 'rumpf': (0, 2), 'griffR': (None, None, 138)},
+         'B': {'knieR': (95, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 104)}})

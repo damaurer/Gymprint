@@ -9,23 +9,26 @@ Fußrücken auf der Bank; senkrecht absenken, bis der vordere Oberschenkel waage
 
 ## Gerät und Aufbau
 
-Geräte: [Multipresse (Smith-Maschine)](../geraete/multipresse.md), [Flachbank](../geraete/flachbank.md) 75 cm hinter
-dem Stangenlot.
+Geräte: [Multipresse (Smith-Maschine)](../geraete/multipresse.md), [Flachbank](../geraete/flachbank.md), Polsterkante
+37 cm hinter dem Stangenlot.
 
 ## Ausgangsposition
 
-Stange auf dem oberen Trapez (145 cm), Obergriff; rechter Fuß 15 cm vor dem Stangenlot; linker Spann auf der Bank.
+Stange auf dem oberen Trapez (138 cm), Obergriff 55 cm breit; rechtes Sprunggelenk 46 cm vor dem Stangenlot (mit
+waagerechtem Oberschenkel unten und senkrechtem Rumpf geht es nicht näher); linker Spann auf der Bank (Sprunggelenk
+50 cm); rechtes Knie 5°.
 
 ## Ablauf (eine Wiederholung 3,0 s, rechts arbeitet)
 
-1. **Absenken (0,0–1,5 s):** Stange 140 → 102 cm in der Führung; rechtes Knie 95°; linkes Knie 8 cm über dem Boden.
+1. **Absenken (0,0–1,5 s):** Stange 138 → 104 cm in der Führung; rechtes Knie 95°, Oberschenkel waagerecht; Becken
+   49 cm; linkes Knie 8 cm über dem Boden.
 2. **Hoch (1,5–3,0 s).**
 
 ## Wege
 
 | Punkt | Oben | Unten | Bahn |
 |---|---|---|---|
-| Stange | 140 cm | 102 cm | senkrecht |
+| Stange | 138 cm | 104 cm | senkrecht |
 
 ## Bleibt ruhig
 
