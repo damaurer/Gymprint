@@ -617,13 +617,13 @@
   "motion": "m-cable-deadlift"
  },
  "ex-cable-fly-lower-chest": {
-  "motion": "m-cable-fly-lower"
+  "motion": "a-cable-fly-lower-chest"
  },
  "ex-cable-fly-middle-chest": {
-  "motion": "m-cable-fly-middle"
+  "motion": "a-cable-fly-middle-chest"
  },
  "ex-cable-fly-upper-chest": {
-  "motion": "m-cable-fly-upper"
+  "motion": "a-cable-fly-upper-chest"
  },
  "ex-cable-front-raise-with-a-small-bar": {
   "motion": "m-cable-front-raise"

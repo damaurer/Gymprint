@@ -443,3 +443,83 @@ mv('ex-cable-crossover', {'A': cc_a, 'B': cc_b},
    soll={'A': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (15, 2)},
          'B': {'ellbogenR': (20, 2), 'ellbogenL': (20, 2), 'rumpf': (15, 2), 'griffR': (None, None, 100)},
          'Weg': {'schulterR': ('A', 'B', (0, 0, 0))}})
+
+
+def cable_fly(slug, base, a, b, elbow, rolle_z, rolle_y, lean, text, dur, cam, soll_b=None, last=2, ruhig=None):
+    """Bewegung am Doppelkabelzug: a, b = {Seite: (phi, eps)} der Oberarme; dur = (hin, halten, zurück) in s."""
+    pa, pb = set_arms(base, a, elbow), set_arms(base, b, elbow)
+    sb = {'ellbogenR': (elbow, 2), 'ellbogenL': (elbow, 2), 'rumpf': (lean, 2)}
+    sb.update(soll_b or {})
+    mv(slug, {'A': pa, 'B': pb}, (text[0], {'A': text[1], 'B': text[2]}, ruhig or f'Rumpf, Beine, Ellbogen {elbow}°.',
+                                  'Füße flach am Boden.'),
+       seq=[['A', 'B', s(dur[0])], ['B', 'B', s(dur[1])], ['B', 'A', s(dur[2])]],
+       cam=cam, ground='none', props=cable_props(pa, rolle_z, rolle_y, last=last),
+       soll={'A': {'ellbogenR': (elbow, 2), 'ellbogenL': (elbow, 2), 'rumpf': (lean, 2)}, 'B': sb,
+             'Weg': {'schulterR': ('A', 'B', (0, 0, 0))}})
+    return pa, pb
+
+
+def meet(base, elbow, z, gap, eps0=0.0):
+    return {side: solve_both(base, side, elbow, sx * gap / 2, z, eps0) for side, sx in (('L', 1), ('R', -1))}
+
+
+def gp(p, side='R'):
+    return [round(v, 1) for v in griff_punkt(p, side)]
+
+
+# ---------- ex-cable-fly-lower-chest (#1978): Rollen 210 cm, aus der Y-Form vor die untere Brust ----------
+SPLIT_L35 = SPLIT_L
+lc_base = stand(0, SPLIT_L35, 10, knee_leg='L')
+LC_SH = joint(lc_base, 'upperarmR')
+LC_B = meet(lc_base, 15, 1.15, 0.03, -20)
+lc_a0 = set_arms(lc_base, {'L': (0, 45), 'R': (0, 45)}, 15)
+LC_A = [round(griff_punkt(lc_a0, 'R')[2] - LC_SH[2] * 100), round(-griff_punkt(lc_a0, 'R')[0] - abs(LC_SH[0]) * 100),
+        round(griff_punkt(lc_a0, 'R')[2])]
+lc_a, lc_b = cable_fly(
+    'ex-cable-fly-lower-chest', lc_base, {'L': (0, 45), 'R': (0, 45)}, LC_B, 15, 2.10, 0.50, 0,
+    ('Zwischen zwei Kabeltürmen (Rollen 210 cm, Einhandgriffe, je 10 kg): Schrittstellung 50 cm vor der Rollenlinie, '
+     'Rumpf aufrecht; Arme in Y-Form 45° über der Waagerechten in der Schulterebene, Ellbogen 15°.',
+     f'Y-Form: Hände {LC_A[0]} cm über Schulterhöhe ({LC_A[2]} cm hoch), je {LC_A[1]} cm seitlich der Schultern.',
+     'Hände treffen sich vor der unteren Brust: 115 cm hoch, 3 cm Abstand; 1,5 s angespannt.'),
+    (1.5, 1.5, 2.0), {'cam': [-1.6, -2.8, 1.50], 'target': [0.0, -0.20, 1.15], 'lens': 30},
+    soll_b={'griffR': (None, None, 115)})
+
+
+# ---------- ex-cable-fly-middle-chest (#1979): Rollen 145 cm, aus der T-Form, Hände treffen sich auf Schulterhöhe ----------
+SPLIT_L30 = {'L': (0.10, -0.15), 'R': (-0.10, 0.15)}
+mc_base = stand(0, SPLIT_L30, 10, knee_leg='L')
+MC_SH = joint(mc_base, 'upperarmR')
+MC_PHI = {side: solve_phi(mc_base, side, 0, 15, sx * 0.015) for side, sx in (('L', 1), ('R', -1))}
+mc_a, mc_b = cable_fly(
+    'ex-cable-fly-middle-chest', mc_base, {'L': (0, 0), 'R': (0, 0)}, {s_: (MC_PHI[s_], 0) for s_ in 'LR'}, 15,
+    1.45, 0.50, 0,
+    ('Zwischen zwei Kabeltürmen (Rollen 145 cm, Einhandgriffe, je 10 kg): Schrittstellung, linker Fuß 30 cm vor dem '
+     'rechten, 50 cm vor der Rollenlinie; Rumpf aufrecht; Arme in T-Form waagerecht in der Schulterebene, Ellbogen 15°, '
+     'Handflächen nach vorn.',
+     'T-Form, Hände 150 cm auseinander.',
+     f'Waagerechte Bögen {MC_PHI["R"]:.0f}° nach vorn, Hände 3 cm auseinander auf Schulterhöhe vor der Brust; kurz '
+     'angespannt.'),
+    (1.3, 0.5, 2.2), {'cam': [-1.5, 2.2, 2.30], 'target': [0.0, -0.10, 1.10], 'lens': 30})
+
+
+# ---------- ex-cable-fly-upper-chest (#1980): Rollen 10 cm, von unten hinten nach vorn oben vor den Hals ----------
+uc_base = stand(0, {'L': (0.10, -0.20), 'R': (-0.10, 0.20)}, 10, knee_leg='L')
+
+
+def uc_low(side):
+    """Oberarm hängt 30° abgespreizt und 10° hinter dem Körper."""
+    sx = 1 if side == 'L' else -1
+    u = [sx * math.sin(math.radians(30)), math.sin(math.radians(10)), -math.cos(math.radians(30))]
+    return math.degrees(math.atan2(-u[1], abs(u[0]))), math.degrees(math.asin(u[2] / math.sqrt(sum(c * c for c in u))))
+
+
+UC_A = {side: uc_low(side) for side in 'LR'}
+UC_B = meet(uc_base, 15, 1.45, 0.03, 20)
+uc_a, uc_b = cable_fly(
+    'ex-cable-fly-upper-chest', uc_base, UC_A, UC_B, 15, 0.10, 0.40, 0,
+    ('Zwischen zwei Kabeltürmen (Rollen unten 10 cm, Einhandgriffe, je 7,5 kg): Schrittstellung 40 cm vor der '
+     'Rollenlinie, Knie 10°, Rumpf aufrecht; Arme hängen 30° abgespreizt und 10° hinter dem Körper, Ellbogen 15°.',
+     f'Hände seitlich hinter dem Körper, {griff_punkt(set_arms(uc_base, UC_A, 15), "R")[2]:.0f} cm hoch.',
+     'Hände 3 cm auseinander vor dem Hals zwischen Kinn und Schlüsselbein, 145 cm hoch; 1,5 s gehalten.'),
+    (1.5, 1.5, 2.0), {'cam': [-1.6, -2.8, 1.30], 'target': [0.0, -0.20, 1.00], 'lens': 30},
+    soll_b={'griffR': (None, None, 145)})

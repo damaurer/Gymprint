@@ -15,7 +15,7 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 2
 
 - **Kontakt:** Schrittstellung, 50 cm vor der Rollenlinie.
 - **Rumpf:** aufrecht.
-- **Arme:** Y-Form: 135° abgespreizt (45° über der Waagerechten), in der Schulterebene, Ellbogen 15°; Hände 40 cm
+- **Arme:** Y-Form: 135° abgespreizt (45° über der Waagerechten), in der Schulterebene, Ellbogen 15°; Hände 42 cm
   über Schulterhöhe, je 42 cm seitlich der Schultergelenke.
 
 ## Ablauf (eine Wiederholung 5,0 s)
@@ -29,7 +29,7 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 2
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | Y über Kopf, 181 cm hoch | vor der unteren Brust, 115 cm | schräge Bögen |
+| Hände | Y über Kopf, 185 cm hoch | vor der unteren Brust, 115 cm | schräge Bögen |
 
 ## Bleibt ruhig
 
