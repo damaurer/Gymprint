@@ -455,6 +455,16 @@ def bosu(x, y, hoehe=0.25, d=0.63):
             {'t': 'ball', 'loc': [x, y, hoehe - R], 'r': R, 'color': '#4A5A72'}]
 
 
+def boxsack(anker, pt='BAG'):
+    """Boxsack (kleingeraete.md, #1899): Zylinder Ø 35 cm, 120 cm lang, Leder schwarz, mit oberem Ring; hängt an einer
+    Kette vom Deckenhaken anker (fest) zum oberen Ende (Pose-Punkt <pt>a), unteres Ende <pt>b; Deckenplatte am Haken."""
+    x, y, z = anker
+    return [quader(x - 0.10, x + 0.10, y - 0.10, y + 0.10, z, z + 0.03, SCHWARZ),
+            {'t': 'line', 'from': [x, y, z], 'to': 'p:%sc' % pt, 'r': 0.008, 'color': '#8C93A0', 'metal': 0.9},
+            rohr('p:%sc' % pt, 'p:%sa' % pt, 0.03, '#3A3F4A', 0.6),
+            rohr('p:%sa' % pt, 'p:%sb' % pt, 0.175, '#1C1A1A')]
+
+
 # ---------- Langhantel (langhantel.md) ----------
 def langhantel(pt, achse='x', scheibe=(0.115, 0.02, '#24272F')):
     """Olympiastange am Pose-Punkt pt (Stangenmitte): Griffstange Ø 28 mm, 131 cm zwischen den Innenbünden

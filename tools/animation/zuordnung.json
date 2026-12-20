@@ -1742,7 +1742,7 @@
   "motion": "m-snatch-balance-heave"
  },
  "ex-heavy-bag-thrust": {
-  "motion": "m-bag-thrust"
+  "motion": "a-heavy-bag-thrust"
  },
  "ex-heel-touches": {
   "motion": "m-heel-touch"

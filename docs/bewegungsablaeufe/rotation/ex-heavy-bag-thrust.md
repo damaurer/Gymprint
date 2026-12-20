@@ -18,8 +18,8 @@ flach am Sack auf Brusthöhe (130 cm), Ellbogen 100°.
 
 ## Ablauf (eine Wiederholung 2,0 s)
 
-1. **Stoßen (0,0–0,4 s):** Becken und Brustkorb drehen schnell 60° nach links, rechtes Bein drückt ab (Ferse dreht), der
-   Arm streckt sich; der Sack schwingt 40 cm weg.
+1. **Stoßen (0,0–0,4 s):** Becken (30°) und Brustkorb (60°, von 45° rechts auf 15° links) drehen schnell nach links, rechtes Bein drückt ab (Ferse dreht), der
+   Arm streckt sich; die Hand schiebt den Sack 68 cm weg (Drehung und Armstreckung zusammen).
 2. **Abfangen (0,8–1,5 s):** der Sack kommt zurück, die Hand empfängt ihn, Arm beugt, Rumpf dreht zurück.
 3. **Bereit (1,5–2,0 s).**
 
@@ -27,8 +27,8 @@ flach am Sack auf Brusthöhe (130 cm), Ellbogen 100°.
 
 | Punkt | Bahn |
 |---|---|
-| Sack | Pendel 40 cm weg und zurück |
-| Rechte Hand | 130 cm hoch, 45 cm nach vorn |
+| Sack | Pendel 68 cm weg und zurück (an der Kette, Haken 280 cm hoch) |
+| Rechte Hand | 130 cm hoch, 68 cm schräg nach vorn links |
 
 ## Bleibt ruhig
 

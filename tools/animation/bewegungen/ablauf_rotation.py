@@ -813,3 +813,73 @@ mv('ex-full-sit-outs', _SO,
    soll={'B': {'knieR': (94, 4), 'ellbogenR': (0, 4)},
          'SR': {'knieR': (0, 3), 'ellbogenL': (8, 5), 'becken': (None, None, 33), 'griffR': (None, None, 142)},
          'SL': {'knieL': (0, 3), 'ellbogenR': (2, 5), 'becken': (None, None, 33)}})
+
+
+# ---------- #2115 Stoß am Boxsack ----------
+# Versetzter Stand (links vorn, Sprunggelenke ±15 cm seitlich, 60 cm in Laufrichtung auseinander), Knie 20°; Becken
+# und Brust drehen um die Senkrechte durch die Hüftmitte (Füße bleiben); rechte Hand flach am Sack auf 130 cm.
+HB_FEET = {'L': (0.15, -0.30), 'R': (-0.15, 0.30)}
+HB_HZ = 0.8727                         # Knie 20° in der Ausgangslage
+HB_ANCHOR_Z = 2.80
+
+
+def hb_pose(pelvis_deg, chest_deg, reach):
+    """Becken pelvis_deg, Brust zusätzlich chest_deg gedreht (rechts negativ); rechte Hand reach m vor dem rechten
+    Schultergelenk in Blickrichtung der Brust auf 130 cm."""
+    from ablauf_lib import body, hand_body, turn_about
+    from lib import BONES
+    p = body((0.0, 0.0, HB_HZ), 10, head=0)
+    up = [b for b in BONES if not b.startswith(('thigh', 'shin', 'foot'))]
+    p = turn_about(p, up, [0.0, 0.0, 1.0], pelvis_deg)
+    p = turn_about(p, UPPER, [0.0, 0.0, 1.0], chest_deg)
+    c = _hip_mid(p)
+    p['dx'] -= c[0]
+    p['dy'] -= c[1]
+    for sd in 'LR':
+        p = ankle_to(p, sd, [HB_FEET[sd][0], HB_FEET[sd][1], LG_ANK], pole=(0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+    a = math.radians(pelvis_deg + chest_deg)
+    f = [math.sin(a), -math.cos(a), 0.0]               # Blickrichtung der Brust
+    S = joint(p, 'upperarmR')
+    t = [S[0] + reach * f[0], S[1] + reach * f[1], 1.30]
+    p = hand_to(p, 'R', t, [-0.4 * f[1] - 0.5, 0.4 * f[0], -1.0], hand=[f[0], f[1], 0.25])
+    p = hand_body(p, 'L', (0.28, -0.12, 0.08), (-0.2, -1.0, 0.6), hand=(0.3, 1.0, -0.4))
+    return p, t, f
+
+
+def with_bag(p, contact, d, anchor):
+    """Boxsack, dessen Oberfläche den Punkt contact berührt (Mitte 17,5 cm weiter in Richtung d), hängt am Haken
+    anchor: Pose-Punkte BAGc (Ring über dem Sack), BAGa/BAGb (Achse oben/unten)."""
+    c = [contact[0] + 0.175 * d[0], contact[1] + 0.175 * d[1]]
+    h = math.hypot(c[0] - anchor[0], c[1] - anchor[1])
+    L = anchor[2] - 1.35                                # Haken bis Sackmitte (Unterkante 75 cm in Ruhe)
+    u = [(c[0] - anchor[0]) / L, (c[1] - anchor[1]) / L, -math.sqrt(max(L * L - h * h, 0.0)) / L]
+    q = dict(p)
+    for k, r in (('c', L - 0.70), ('a', L - 0.60), ('b', L + 0.60)):
+        q.update({'BAG' + k + ax: anchor[i] + r * u[i] for i, ax in enumerate('xyz')})
+    return q
+
+
+def heavy_bag():
+    p0, t0, _ = hb_pose(-20.0, -25.0, 0.41)
+    p1, t1, _ = hb_pose(10.0, 5.0, 0.62)
+    d = _unit([t1[0] - t0[0], t1[1] - t0[1], 0.0])
+    c0 = [t0[0] + 0.175 * d[0], t0[1] + 0.175 * d[1]]
+    anchor = (c0[0], c0[1], HB_ANCHOR_Z)
+    return {'A': with_bag(p0, t0, d, anchor), 'B': with_bag(p1, t1, d, anchor)}, anchor
+
+
+_HB, _HB_ANCHOR = heavy_bag()
+mv('ex-heavy-bag-thrust', _HB,
+   ('Rechte Seite zum Boxsack (Ø 35 cm, 120 cm, Unterkante 75 cm, an einer Kette vom Deckenhaken); Füße versetzt 67 cm '
+    'auseinander (links vorn), Knie 20°; Becken 20°, Brust 45° zum Sack gedreht; rechte Hand flach am Sack auf '
+    '130 cm, Ellbogen 100°; linke Hand vor der Brust.',
+    {'B': 'Becken und Brustkorb drehen 30° bzw. 60° nach links, das rechte Bein drückt ab, der Arm streckt sich: die '
+          'Hand schiebt den Sack 68 cm weg.'},
+    'Kopf; Hand flach am Sack.',
+    'Füße am Boden.'),
+   [['A', 'B', s(0.4)], ['B', 'B', s(0.4)], ['B', 'A', s(0.7)], ['A', 'A', s(0.5)]] * 2,
+   {'cam': [1.8, 2.4, 1.60], 'target': [-0.15, -0.25, 1.05], 'lens': 30},
+   props=__import__('geraete').boxsack(_HB_ANCHOR),
+   soll={'A': {'knieR': (20, 3), 'ellbogenR': (100, 6), 'griffR': (None, None, 130)},
+         'B': {'ellbogenR': (2, 4), 'griffR': (None, None, 130)}})
