@@ -8,7 +8,9 @@ from mathutils import Vector
 
 DEFAULT = 'marshmallow'  # Kopf der gerenderten Clips; Wechsel heißt: alle Clips neu rendern
 NAMES = ['marshmallow', 'luchador', 'fuchs', 'fechten', 'visier', 'gasmaske', 'taucher', 'disco',
-         'visier_schwarz', 'visier_gold', 'visier_augen', 'visier_logo', 'visier_scanner', 'visier_katze', 'visier_kuppel']
+         'visier_schwarz', 'visier_gold', 'visier_augen', 'visier_logo', 'visier_scanner', 'visier_katze', 'visier_kuppel',
+         'schwarz_cyan', 'schwarz_streifen', 'schwarz_verlauf', 'schwarz_welle',
+         'scanner_cyan', 'scanner_gold', 'scanner_doppel', 'scanner_kamm']
 
 
 def hexc(h, k=1.0):
@@ -242,6 +244,11 @@ def _anzeige(nt, x, z, art, logo):
     if art == 'scanner':  # Lauflicht: ein Streifen, zur Seite hin auslaufend
         fall = (1 - ((qx + .25).abs() / .55)).max(0)
         return dot * (qz.abs() < .05) * fall
+    if art == 'scanner2':  # zwei Lauflichter gegeneinander versetzt
+        fa = (1 - ((qx + .3).abs() / .5)).max(0); fb = (1 - ((qx - .3).abs() / .5)).max(0)
+        return dot * ((qz - .085).abs() < .03) * fa + dot * ((qz + .085).abs() < .03) * fb
+    if art == 'welle':  # Wellenform statt Balken
+        return dot * ((qz - (qx * 9).sin() * .16 * (1 - qx.abs())).abs() < .05)
     if art == 'logo':  # Gymprint-Logo als Punktraster
         img = nt.nodes.new('ShaderNodeTexImage'); img.image = bpy.data.images.load(logo); img.image.pack(); img.extension = 'CLIP'
         cmb = nt.nodes.new('ShaderNodeCombineXYZ')
@@ -265,13 +272,25 @@ VISIERE = {  # Schale, Glas, Anzeige, Farbe der Punkte, Ohren, Form
     'visier_scanner': dict(shell='C9CED8', glass='050205', art='scanner', dots=MAGENTA, ear=MAGENTA, metal=.9, slit=True),
     'visier_katze': dict(shell='F2F4F8', glass='04050A', art='augen', dots=MAGENTA, ear=None, cat=True),
     'visier_kuppel': dict(shell='7C4DFF', glass='04050A', art='gesicht', dots=CYAN, ear=CYAN, dome=True),
+    # Varianten von „schwarz“
+    'schwarz_cyan': dict(shell='15171F', glass='04050A', art='equalizer', dots=CYAN, ear=MAGENTA, metal=.2),
+    'schwarz_streifen': dict(shell='0B0C10', glass='04050A', art='equalizer', dots=VIOLET, ear=CYAN, metal=1., stripe=CYAN),
+    'schwarz_verlauf': dict(shell='15171F', glass='04050A', art='equalizer', dots=CYAN, dots2=MAGENTA, ear=VIOLET, metal=.2),
+    'schwarz_welle': dict(shell='15171F', glass='04050A', art='welle', dots=MAGENTA, ear=MAGENTA, metal=.2, crest=MAGENTA),
+    # Varianten von „Scanner“
+    'scanner_cyan': dict(shell='101218', glass='050205', art='scanner', dots=CYAN, ear=CYAN, metal=1., slit=1),
+    'scanner_gold': dict(shell='D9A441', glass='050205', art='scanner', dots=MAGENTA, ear=MAGENTA, metal=1., slit=1),
+    'scanner_doppel': dict(shell='C9CED8', glass='050205', art='scanner2', dots=VIOLET, ear=VIOLET, metal=.9, slit=2),
+    'scanner_kamm': dict(shell='F2F4F8', glass='050205', art='scanner', dots=CYAN, ear=CYAN, slit=1, crest=CYAN),
 }
 
 
-def _visier(c, logo, shell, glass, art, ear, dots=CYAN, metal=0., gold=False, slit=False, cat=False, dome=False):
+def _visier(c, logo, shell, glass, art, ear, dots=CYAN, dots2=None, metal=0., gold=False, slit=0, cat=False, dome=False,
+            stripe=None, crest=None):
     egg('schale', c, (.15, .16, .172), mat('schale', shell, .22, metal, coat=1))
     bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1, location=c); v = bpy.context.object; v.name = 'visier'
     if dome: keep(v, lambda p: p.y < -.2 and -.62 < p.z < .55)
+    elif slit == 2: keep(v, lambda p: p.y < -.3 and .04 < abs(p.z) < .13)
     elif slit: keep(v, lambda p: p.y < -.3 and -.14 < p.z < .14)
     else: keep(v, lambda p: p.y < -.25 and -.42 < p.z < .42)
     v.scale = (.155, .166, .175)
@@ -279,6 +298,8 @@ def _visier(c, logo, shell, glass, art, ear, dots=CYAN, metal=0., gold=False, sl
     m = mat('glas', glass, .12 if gold else .32, 1. if gold else 0., coat=1 if gold else 0); nt = m.node_tree; x, y, z = coords(nt)
     if art:
         bsdf(m).inputs['Emission Color'].default_value = hexc(dots)
+        if dots2:  # Farbverlauf der Punkte von links nach rechts
+            nt.links.new(mix(nt, (x * .8 + .5).max(0).min(1), hexc(dots), hexc(dots2)), bsdf(m).inputs['Emission Color'])
         nt.links.new((_anzeige(nt, x, z, art, logo) * 9).s, bsdf(m).inputs['Emission Strength'])
     add(v, m)
     if ear:
@@ -292,7 +313,22 @@ def _visier(c, logo, shell, glass, art, ear, dots=CYAN, metal=0., gold=False, sl
             bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=.03, radius2=.002, depth=.06, location=(c.x + sx * .083, c.y - .03, c.z + .162), rotation=(math.radians(-8), math.radians(sx * 22), 0))
             o = bpy.context.object; o.scale = (1, .35, 1); add(o, glow('katzinnen', dots, 4))
     if slit:  # Grat über dem Schlitz
-        torus('grat', (c.x, c.y, c.z + .03), .158, .008, mat('grat', '2A2F3A', .3, .9), rot=(0, 0, 0))
+        torus('grat', (c.x, c.y, c.z + .03 + (.01 if slit == 2 else 0)), .158, .008, mat('grat', '2A2F3A', .3, .9), rot=(0, 0, 0))
+    if stripe:  # Leuchtstreifen über den Scheitel von vorn nach hinten
+        t = torus('streifen', c, 1, .035, glow('streifen', stripe, 8), rot=(0, math.pi / 2, 0)); t.scale = (.1735, .1735, .1735)
+        keep(t, lambda p: p.x < -.2)  # nur über dem Visier und dem Hinterkopf
+    if crest:  # Kamm über den Scheitel, Kante leuchtet
+        bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1, depth=1, location=c, rotation=(0, math.pi / 2, 0)); k = bpy.context.object
+        keep(k, lambda p: True); k.scale = (.235, .2, .012)
+        sub = k.modifiers.new('b', 'BEVEL'); sub.width = .003; sub.segments = 2
+        add(k, mat('kamm', '15171F', .3, .8, crest, 1.5))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1, location=c); cut = bpy.context.object
+        cut.scale = (.149, .159, .171); cut.display_type = 'WIRE'; cut.hide_render = True
+        bo = k.modifiers.new('cut', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut
+        lo = k.modifiers.new('lo', 'BOOLEAN'); lo.operation = 'INTERSECT'
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(c.x, c.y + .03, c.z + .15)); box = bpy.context.object
+        box.scale = (.1, .36, .2); box.hide_render = True; box.display_type = 'WIRE'; lo.object = box
+        PARTS.extend([cut, box])
 
 
 def visier(c, logo):
@@ -307,6 +343,10 @@ def visier_logo(c, logo): _visier(c, logo, **VISIERE['visier_logo'])  # Gymprint
 def visier_scanner(c, logo): _visier(c, logo, **VISIERE['visier_scanner'])  # schmaler Schlitz mit Lauflicht
 def visier_katze(c, logo): _visier(c, logo, **VISIERE['visier_katze'])  # Katzenohren, Pixelaugen in Magenta
 def visier_kuppel(c, logo): _visier(c, logo, **VISIERE['visier_kuppel'])  # große Kuppel mit Pixelgesicht
+
+
+for _n in VISIERE:  # jede Variante als Kopf ansprechbar (HEAD=<name>)
+    globals().setdefault(_n, (lambda n: lambda c, logo: _visier(c, logo, **VISIERE[n]))(_n))
 
 
 def gasmaske(c, logo):

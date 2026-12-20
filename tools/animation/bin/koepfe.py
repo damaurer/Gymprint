@@ -18,7 +18,9 @@ TITLE = {'marshmallow': 'Marshmallow mit Orbit', 'luchador': 'Luchador', 'fuchs'
          'visier': 'Visierhelm', 'gasmaske': 'Gasmaske', 'taucher': 'Taucherhelm', 'disco': 'Spiegelkugel',
          'visier_schwarz': 'Visier schwarz', 'visier_gold': 'Visier Gold', 'visier_augen': 'Visier Pixelaugen',
          'visier_logo': 'Visier Logo', 'visier_scanner': 'Visier Scanner', 'visier_katze': 'Visier Katze',
-         'visier_kuppel': 'Visier Kuppel'}
+         'visier_kuppel': 'Visier Kuppel', 'schwarz_cyan': 'Schwarz Cyan', 'schwarz_streifen': 'Schwarz Streifen',
+         'schwarz_verlauf': 'Schwarz Verlauf', 'schwarz_welle': 'Schwarz Welle', 'scanner_cyan': 'Scanner Cyan',
+         'scanner_gold': 'Scanner Gold', 'scanner_doppel': 'Scanner Doppel', 'scanner_kamm': 'Scanner Kamm'}
 VIEWS = [('vorn', 'ex-curl', {'cam': [.75, -1.45, 1.78], 'target': [0, .01, 1.63], 'lens': 70}, 0),
          ('links', 'ex-curl', {'cam': [-1.1, -1.2, 1.8], 'target': [0, .01, 1.63], 'lens': 70}, 0),
          ('kniebeuge', 'ex-squat', {}, 22)]
@@ -41,7 +43,7 @@ def main():
             subprocess.run([sys.executable, os.path.join(here, 'render.py')], env=env, check=True, capture_output=True)
         print(h, flush=True)
     W, th = 480, 480 + 240 + 50
-    cols = min(4, len(heads)); rows = (len(heads) + cols - 1) // cols
+    cols = 5 if len(heads) % 5 == 0 else min(4, len(heads)); rows = (len(heads) + cols - 1) // cols
     sheet = Image.new('RGB', (cols * W, rows * th), (6, 7, 12)); d = ImageDraw.Draw(sheet); f = font(28)
     for i, h in enumerate(heads):
         x, y = (i % cols) * W, (i // cols) * th
