@@ -20,7 +20,7 @@ eingestellt, dass die Arme in der Ausgangslage in der Schulterebene stehen (kein
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Zusammenführen (0,0–1,3 s):** waagerechte Bögen um die Schultern 90° nach vorn, bis die Griffe 3 cm voneinander
+1. **Zusammenführen (0,0–1,3 s):** waagerechte Bögen um die Schultern 90° nach vorn, bis die Griffe 6 cm voneinander
    vor der Brust stehen (50 cm vor dem Brustbein).
 2. **Halten (1,3–1,8 s).**
 3. **Öffnen (1,8–4,0 s):** zurück bis in die Schulterebene; Gewicht setzt nicht auf.
@@ -29,7 +29,7 @@ eingestellt, dass die Arme in der Ausgangslage in der Schulterebene stehen (kein
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | je 57 cm seitlich der Schultern | 3 cm auseinander vor der Brust | waagerechte Viertelkreise |
+| Griffe | je 57 cm seitlich der Schultern | 6 cm auseinander vor der Brust | waagerechte Viertelkreise |
 
 ## Bleibt ruhig
 

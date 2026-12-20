@@ -46,6 +46,18 @@ def fly_arm(p, side, d, elbow, pole, hand=None):
                       'hand' + side: dir_to('hand' + side, hand or fd)})
 
 
+def fly_upper(p, side, u, elbow, bend, hand=None):
+    """Arm über die Richtung des Oberarms u (Welt): der Unterarm ist um elbow Grad in Richtung bend gebeugt
+    (Umarmung: bend = Bewegungsrichtung), die Hand in Verlängerung des Unterarms."""
+    u = _norm(u)
+    b = [bend[i] - sum(bend[k] * u[k] for k in range(3)) * u[i] for i in range(3)]
+    b = _norm(b)
+    e = math.radians(elbow)
+    f = [math.cos(e) * u[i] + math.sin(e) * b[i] for i in range(3)]
+    return dict(p, **{'upperarm' + side: dir_to('upperarm' + side, u), 'forearm' + side: dir_to('forearm' + side, f),
+                      'hand' + side: dir_to('hand' + side, hand or f)})
+
+
 def trunk(lean):
     """Richtungen des Rumpfs bei Neigung lean (vorn +): (oben, vorn aus der Brust) in Weltkoordinaten (y hinten +)."""
     a = math.radians(lean)
@@ -201,3 +213,104 @@ mv('ex-bodyweight-flyes', {'A': bw_a, 'B': bw_b},
    soll={'A': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'knieR': (0, 3)},
          'B': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'knieR': (0, 3)},
          'Weg': {'griffR': ('A', 'B', (-25, 0, 0)), 'griffL': ('A', 'B', (25, 0, 0))}})
+
+
+# ---------- Butterfly (#1974, #1991, #1994): Sitz, senkrechte Lehne, Griffe an Armen um senkrechte Achsen über den Schultern ----------
+def seated_upright(seat, feet_x=0.12, lean=0.0):
+    """Sitz auf der Höhe seat (Hüftgelenke 9 cm darüber, bei hinten 0), Oberschenkel waagerecht nach vorn,
+    Unterschenkel senkrecht, Füße flach (Fußmitten 2 × feet_x)."""
+    hz = seat + 0.09
+    p = body((0.0, 0.0, hz), lean, head=lean)
+    for side, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + side)
+        T = 0.449
+        k = [sx * feet_x, h[1] - T, hz]
+        p['thigh' + side] = dir_to('thigh' + side, [k[0] - h[0], k[1] - h[1], 0.0])
+        p['shin' + side] = dir_to('shin' + side, [0.0, 0.0, -1.0])
+        p['foot' + side] = dir_to('foot' + side, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    return p
+
+
+def bf_upper(side, phi):
+    """Waagerechter Oberarm: phi = 0 seitlich in der Schulterebene, + nach vorn, − nach hinten (Grad); dazu die
+    Bewegungsrichtung nach vorn innen."""
+    sx = 1 if side == 'L' else -1
+    a = math.radians(phi)
+    return [sx * math.cos(a), -math.sin(a), 0.0], [-sx * math.sin(a), -math.cos(a), 0.0]
+
+
+def butterfly(seat, phi, elbow, feet_x=0.12):
+    p = seated_upright(seat, feet_x)
+    for side in 'LR':
+        u, bend = bf_upper(side, phi)
+        p = fly_upper(p, side, u, elbow, bend)
+        g = griff_punkt(p, side)
+        p = dict(p, **{'G' + side + 'x': g[0] / 100, 'G' + side + 'y': -g[1] / 100, 'G' + side + 'z': g[2] / 100})
+    return p
+
+
+def butterfly_machine(p0, seat, top=1.80, last=6):
+    """Butterfly (#1914): Sitz 40 × 38 cm, senkrechte Lehne 60 × 35 cm, oben Querträger mit zwei senkrechten Achsen
+    über den Schultergelenken; je Arm ein waagerechter Hebel auf Höhe top bis über den Griff und eine Stange hinab zum
+    senkrechten Griff (20 cm, Ø 32 mm) an den Pose-Punkten GL/GR. Gewichtsstapel 20 × 5 kg hinten links, die oberen
+    last Platten heben sich mit den Griffen (unsichtbare Zuglinie)."""
+    out = []
+    hy = 0.0
+    back_y = hy + 0.15                                      # Vorderseite der Lehne
+    out.append(G.quader(-0.20, 0.20, hy - 0.30, hy + 0.08, seat - 0.06, seat, G.POLSTER))            # Sitz
+    out.append(G.quader(-0.175, 0.175, back_y, back_y + 0.06, seat + 0.05, seat + 0.65, G.POLSTER))  # Lehne
+    out.append(G.quader(-0.05, 0.05, back_y + 0.06, back_y + 0.14, 0.0, top + 0.10, G.SCHWARZ))      # Säule
+    out.append(G.quader(-0.05, 0.05, hy - 0.15, back_y + 0.14, seat - 0.12, seat - 0.06, G.SCHWARZ))
+    out.append(G.quader(-0.04, 0.04, hy - 0.15, hy - 0.07, 0.0, seat - 0.06, G.SCHWARZ))
+    out.append(G.quader(-0.60, 0.60, back_y + 0.06, back_y + 0.14, 0.0, 0.05, G.SCHWARZ))           # Fuß
+    out.append(G.quader(-0.05, 0.05, -0.60, back_y + 0.60, 0.0, 0.05, G.SCHWARZ))
+    l0 = []
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p0, 'upperarm' + side)
+        gx, gy, gz = p0['G' + side + 'x'], p0['G' + side + 'y'], p0['G' + side + 'z']
+        ax = [S[0], S[1], top]
+        out.append(G.rohr([S[0], S[1], top - 0.05], [S[0], S[1], top + 0.10], 0.035, G.SCHWARZ))   # Achse
+        out.append(G.quader(min(0.0, S[0]), max(0.0, S[0]), S[1] - 0.04, back_y + 0.14, top + 0.04, top + 0.12,
+                            G.SCHWARZ))                                                             # Querträger
+
+        def rel(x, y, z, side=side):
+            return {'at': 'p:G' + side, 'off': [x, y, z]}
+        out.append(G.rohr(ax, rel(0.0, 0.0, top - gz), 0.025, '#2A2E37'))                         # Hebel
+        out.append(G.rohr(rel(0.0, 0.0, top - gz), rel(0.0, 0.0, 0.10), 0.02, '#2A2E37'))           # Stange
+        out.append(G.rohr(rel(0.0, 0.0, -0.10), rel(0.0, 0.0, 0.10), 0.016, G.POLSTER))           # Griff
+        anchor = [sx * 0.05, back_y + 0.80, gz]
+        l0.append(round(math.dist(anchor, [gx, gy, gz]), 4))
+        out.append({'t': 'line', 'from': anchor, 'to': 'p:G' + side, 'r': 0.0005, 'color': '#000000',
+                    'id': 'zug' + side})
+    sx_, sy_ = 0.55, back_y + 0.30                           # Stapel hinten links
+    out.append(G.quader(sx_ - 0.20, sx_ + 0.20, sy_ - 0.14, sy_ + 0.14, 0.0, 0.04, G.SCHWARZ))
+    for y in (sy_ - 0.12, sy_ + 0.12):
+        out.append(G.rohr([sx_, y, 0.04], [sx_, y, 1.60], 0.0125, G.METALL, 0.8))
+    out.append(G.quader(sx_ - 0.20, sx_ + 0.20, sy_ + 0.14, sy_ + 0.16, 0.04, 1.60, '#1D2027'))
+    out.append(G.quader(sx_ - 0.20, sx_ + 0.20, sy_ - 0.14, sy_ + 0.16, 1.60, 1.65, G.SCHWARZ))
+    for i in range(20):
+        z0 = 0.06 + i * 0.026
+        pl = G.quader(sx_ - 0.15, sx_ + 0.15, sy_ - 0.10, sy_ + 0.10, z0, z0 + 0.025, '#24272F')
+        if i >= 20 - last:
+            pl = dict(pl, follow={'line': 'zugL', 'ratio': 0.5, 'l0': l0[0]})
+        out.append(pl)
+    return out
+
+
+# ---------- ex-butterfly-narrow-grip (#1974) ----------
+BN_SEAT = 0.45
+bn_a = butterfly(BN_SEAT, 0.0, 25)
+bn_b = butterfly(BN_SEAT, 90.0, 25)
+BN_GAP = round(math.dist(griff_punkt(bn_b, 'L'), griff_punkt(bn_b, 'R')))
+mv('ex-butterfly-narrow-grip', {'A': bn_a, 'B': bn_b},
+   ('Im Butterfly: Rücken an der senkrechten Lehne, Gesäß hinten im Sitz (45 cm), Füße flach; Oberarme waagerecht, '
+    '90° abgespreizt in der Schulterebene, Ellbogen 25°; Hände an den senkrechten Griffen; Last 30 kg.',
+    {'A': 'Oberarme in der Schulterebene, Griffe 57 cm seitlich der Schultern.',
+     'B': f'Oberarme 90° nach vorn geschwenkt, Griffe {BN_GAP} cm auseinander vor der Brust; 0,5 s gehalten.'},
+    'Rücken an der Lehne, Schultern, Ellbogen 25°.', 'Gesäß im Sitz, Rücken an der Lehne, Füße am Boden.'),
+   seq=[['A', 'B', s(1.3)], ['B', 'B', s(0.5)], ['B', 'A', s(2.2)]],
+   cam={'cam': [-0.9, -2.4, 2.20], 'target': [0.0, -0.20, 0.95], 'lens': 32}, ground='none',
+   props=butterfly_machine(bn_a, BN_SEAT),
+   soll={'A': {'ellbogenR': (25, 2), 'ellbogenL': (25, 2), 'rumpf': (0, 2), 'knieR': (90, 3)},
+         'B': {'ellbogenR': (25, 2), 'ellbogenL': (25, 2), 'rumpf': (0, 2)},
+         'Weg': {'schulterR': ('A', 'B', (0, 0, 0))}})
