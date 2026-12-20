@@ -1676,3 +1676,90 @@ mv('ex-reverse-wood-chops', _RW,
    props=[{'t': 'line', 'from': [0.17, RW_AY, 0.01], 'to': 'hands', 'band': True, 'r': 0.006}],
    soll={'B': {'knieR': (70, 3), 'huefteR': (70, 4), 'ellbogenR': (2, 4)},
          'T': {'ellbogenR': (2, 4), 'griffR': (None, None, 180)}})
+
+
+# ---------- #2130 Rotationsmaschine ----------
+# Sitz 48 cm (ablauf_chest_fly.seated_upright), Unterschenkel senkrecht, Füße auf der Fußstütze der drehbaren Sitzplatte.
+# Die Platte dreht mit Becken und Beinen um die Senkrechte durch die Hüftmitte (turned), der Oberkörper dreht gleich weit
+# zurück (Brust bleibt am festen Polster); die Hände halten die festen Griffe neben dem Polster.
+RT_SEAT = 0.48
+RT_GRIP = (0.25, -0.17, 0.98)                  # linker Griff (der rechte gespiegelt), senkrecht neben dem Polster
+
+
+def rotary(phi):
+    from ablauf_chest_fly import seated_upright
+    from ablauf_lib import turn_about
+    p = turned(seated_upright(RT_SEAT, 0.10), phi)
+    p = turn_about(p, UPPER, [0.0, 0.0, 1.0], -phi)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * RT_GRIP[0], RT_GRIP[1], RT_GRIP[2]], (sx * 1.0, 0.3, -1.0), hand=[0.0, -0.3, 1.0])
+    a = math.radians(phi)
+    lat, fw = [math.cos(a), math.sin(a), 0.0], [-math.sin(a), -math.cos(a), 0.0]
+    q = dict(p)
+
+    def put(k, v):
+        q.update({k + ax: v[i] for i, ax in enumerate('xyz')})
+    put('RIM', [0.283 * fw[0], 0.283 * fw[1], RT_SEAT - 0.10])          # Rand der Platte: Zug zum Stapel
+    for sd, sx in (('L', 1), ('R', -1)):                                 # Kniepolster außen an den Knien
+        K = joint(p, 'shin' + sd)
+        put('KP%sa' % sd, [K[0] + sx * 0.11 * lat[0], K[1] + sx * 0.11 * lat[1], K[2] - 0.08])
+        put('KP%sb' % sd, [K[0] + sx * 0.11 * lat[0], K[1] + sx * 0.11 * lat[1], K[2] + 0.06])
+    A_ = [(joint(p, 'footL')[i] + joint(p, 'footR')[i]) / 2 for i in range(3)]
+    put('FRa', [A_[0] + 0.22 * lat[0], A_[1] + 0.22 * lat[1], A_[2] - 0.08])   # Fußstütze unter den Sprunggelenken
+    put('FRb', [A_[0] - 0.22 * lat[0], A_[1] - 0.22 * lat[1], A_[2] - 0.08])
+    put('FRm', [A_[0], A_[1], A_[2] - 0.08])
+    return q
+
+
+def rotary_machine(p0, last=5):
+    """Rotationsmaschine (#1914): runde Sitzplatte Ø 42 cm auf einer Säule, drehbar mit Kniepolstern (Rollen außen an
+    den Knien) und Fußstütze (Pose-Punkte); Brustpolster 35 × 6 × 35 cm fest auf einem Ständer vorn, senkrechte Griffe
+    links und rechts daneben; Gewichtsstapel 20 × 5 kg hinten links, die oberen last Platten folgen dem Drehweg der
+    Platte (unsichtbarer Zug am Rand, 2:1)."""
+    import geraete as G
+    out = [G.quader(-0.45, 0.45, -0.75, 0.45, 0.0, 0.05, G.SCHWARZ),
+           G.rohr([0.0, 0.0, 0.05], [0.0, 0.0, RT_SEAT - 0.06], 0.05, G.SCHWARZ),
+           {'t': 'line', 'from': [0.0, 0.0, RT_SEAT - 0.06], 'to': [0.0, 0.0, RT_SEAT], 'r': 0.21, 'color': G.POLSTER},
+           G.rohr([0.0, 0.0, 0.25], 'p:FRm', 0.025, '#2A2E37'),
+           G.rohr('p:FRa', 'p:FRb', 0.03, '#2A2E37')]
+    for sd in 'LR':
+        out.append(G.rohr('p:KP%sa' % sd, 'p:KP%sb' % sd, 0.045, G.POLSTER))
+        out.append(G.rohr([0.0, 0.0, RT_SEAT - 0.08], 'p:KP%sa' % sd, 0.015, '#2A2E37'))
+    gx, gy, gz = RT_GRIP
+    out += [G.quader(-0.175, 0.175, gy - 0.02, gy + 0.04, 0.80, 1.15, G.POLSTER),               # Brustpolster
+            G.quader(-0.04, 0.04, -0.70, -0.62, 0.05, 1.00, G.SCHWARZ),                         # Ständer
+            G.quader(-0.04, 0.04, -0.70, gy - 0.02, 0.92, 1.00, G.SCHWARZ)]
+    for sx in (1, -1):
+        out.append(G.rohr([sx * gx, gy, gz - 0.10], [sx * gx, gy, gz + 0.10], 0.016, G.POLSTER))     # Griff
+        out.append(G.rohr([sx * gx, gy, gz - 0.10], [sx * 0.15, gy - 0.01, gz - 0.10], 0.014, '#2A2E37'))
+        out.append(G.rohr([sx * gx, gy, gz + 0.10], [sx * 0.15, gy - 0.01, gz + 0.10], 0.014, '#2A2E37'))
+    anchor = [3.0, -0.20, RT_SEAT - 0.10]
+    R0 = [p0['RIMx'], p0['RIMy'], p0['RIMz']]
+    out.append({'t': 'line', 'from': anchor, 'to': 'p:RIM', 'r': 0.0005, 'color': '#000000', 'id': 'zug'})
+    sx_, sy_ = 0.60, 0.25
+    out.append(G.quader(sx_ - 0.20, sx_ + 0.20, sy_ - 0.14, sy_ + 0.14, 0.0, 0.04, G.SCHWARZ))
+    for y in (sy_ - 0.12, sy_ + 0.12):
+        out.append(G.rohr([sx_, y, 0.04], [sx_, y, 1.60], 0.0125, G.METALL, 0.8))
+    out.append(G.quader(sx_ - 0.20, sx_ + 0.20, sy_ + 0.14, sy_ + 0.16, 0.04, 1.60, '#1D2027'))
+    out.append(G.quader(sx_ - 0.20, sx_ + 0.20, sy_ - 0.14, sy_ + 0.16, 1.60, 1.65, G.SCHWARZ))
+    for i in range(20):
+        z0 = 0.06 + i * 0.026
+        pl = G.quader(sx_ - 0.15, sx_ + 0.15, sy_ - 0.10, sy_ + 0.10, z0, z0 + 0.025, '#24272F')
+        if i >= 20 - last:
+            pl = dict(pl, follow={'line': 'zug', 'ratio': 0.5, 'l0': round(math.dist(anchor, R0), 4)})
+        out.append(pl)
+    return out
+
+
+_RT = {'A': rotary(-45.0), 'B': rotary(45.0)}
+mv('ex-rotary-torso-machine', _RT,
+   ('In der Rotationsmaschine: Sitz 48 cm, Knie zwischen den Polstern, Füße auf der Fußstütze; Brust am festen Polster, '
+    'Hände an den senkrechten Griffen daneben; Sitzplatte 45° nach rechts gedreht (Rumpf gegenüber Becken 45°).',
+    {'B': 'Die Sitzplatte dreht mit Becken und Beinen 90° auf 45° links, der Brustkorb bleibt am Polster; der '
+          'Gewichtsstapel hebt sich 20 cm.'},
+    'Brustkorb und Kopf.',
+    'Ruck am Ende.'),
+   [['A', 'B', s(1.2)], ['B', 'A', s(2.3)]],
+   {'cam': [0.9, -2.3, 2.20], 'target': [0.0, 0.0, 0.60], 'lens': 30},
+   props=rotary_machine(_RT['A']),
+   soll={'A': {'knieR': (90, 3)}, 'B': {'knieR': (90, 3)}})

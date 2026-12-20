@@ -3262,7 +3262,7 @@
   "motion": "m-straight-arm-rope-lean"
  },
  "ex-rotary-torso-machine": {
-  "motion": "m-rotary-torso"
+  "motion": "a-rotary-torso-machine"
  },
  "ex-round-the-world-shoulder-stretch": {
   "motion": "m-stick-behind"
