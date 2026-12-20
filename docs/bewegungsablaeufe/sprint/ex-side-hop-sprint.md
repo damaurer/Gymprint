@@ -9,18 +9,18 @@ möglichst schnell mehrfach, nach dem letzten Sprung aus der Landung nach vorn l
 
 ## Gerät und Aufbau
 
-Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md), Hütchen 25 cm hoch, 20 cm links der Figur.
+Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md), Hütchen 23 cm hoch (wie im Gerät beschrieben), 20 cm links der Figur.
 
 ## Ausgangsposition
 
 Füße geschlossen (10 cm), Knie und Hüfte 30° gebeugt, auf den Ballen, Arme 90° vor dem Körper.
 
-## Ablauf (Clip 5 s: 6 Sprünge, dann Sprint)
+## Ablauf (Clip 4,9 s: 6 Sprünge zu je 0,33 s, dann Sprint)
 
-1. **Sprung links (0,0–0,35 s):** beidbeinig abdrücken, Füße heben 30 cm (Knie ziehen an), seitlich 50 cm über das
+1. **Sprung links (0,0–0,33 s):** beidbeinig abdrücken, Füße heben 30 cm (Knie ziehen an), seitlich 50 cm über das
    Hütchen; Landung auf den Ballen 30 cm links des Hütchens, Knie federn auf 40°.
-2. **Zurück (0,35–0,7 s):** sofort gespiegelt zurück. Wiederholung bis 2,1 s.
-3. **Sprint (2,1–5,0 s):** aus der letzten Landung dreht der Körper nicht, Rumpf neigt 40° vor, erster Schritt nach vorn
+2. **Zurück (0,33–0,67 s):** sofort gespiegelt zurück. Wiederholung bis 2,0 s.
+3. **Sprint (2,0–4,9 s):** aus der letzten Landung dreht der Körper nicht, Rumpf neigt 40° vor (bis 15° nach 4 m), erster Schritt nach vorn
    (Laufrichtung), Sprint wie [Sprint](../sprint/ex-sprint.md) 4 m.
 
 ## Wege

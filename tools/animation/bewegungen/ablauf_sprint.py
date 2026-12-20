@@ -548,3 +548,96 @@ mv('ex-prowler-sprint', _PS,
    props=ps_props(),
    soll={'A': {'rumpf': (45, 3), 'knieR': (5, 5), 'ellbogenR': (0, 4), 'griffR': (None, None, 110)},
          'B': {'huefteR': (80, 3), 'ellbogenL': (0, 4)}})
+
+
+# ---------- #2097 Seitsprung-Sprint ----------
+# Hütchen 23 cm (Kleingeräte #1899) 20 cm links der Figur. Stand auf den Ballen (Fuß 25° steil), Knie und Hüfte 30°,
+# Rumpf 15° vor; Sprung 50 cm seitlich, Füße 30 cm hoch, Becken 5 cm höher; Landung Knie 40°. Nach sechs Sprüngen
+# Sprint 4 m nach vorn (Rumpf 40° → 15°).
+SH_FOOT = 25.0
+SH_FX = 0.05
+
+
+def _shift(p, dx=0.0, dy=0.0):
+    p = dict(p)
+    p['dx'] += dx
+    p['dy'] += dy
+    return p
+
+
+def hop_crouch(x, knee, lean, arms=True):
+    a = math.radians(SH_FOOT)
+    az = 0.046 + 0.173 * math.sin(a)
+    b, h = hip_over_ankle(knee, knee, lean)
+    feet = {s_: ((sx * SH_FX, 0.0, az), _deg_foot(SH_FOOT)) for s_, sx in (('L', 1), ('R', -1))}
+    p = stance_body((-b, az + h), lean, 0.0, feet)
+    p = arm(arm(p, 'L', 35.0, 90.0, out=0.1), 'R', 35.0, 90.0, out=0.1)
+    return _shift(p, dx=x), az + h
+
+
+def hop_air(x, hz):
+    a = math.radians(40.0)
+    p = stance_body((0.0, hz), 15.0, 0.0, {s_: ((sx * SH_FX, 0.0, 0.30 + 0.046 + 0.173 * math.sin(a)), _deg_foot(40.0))
+                                           for s_, sx in (('L', 1), ('R', -1))})
+    p = arm(arm(p, 'L', 35.0, 90.0, out=0.1), 'R', 35.0, 90.0, out=0.1)
+    return _shift(p, dx=x)
+
+
+def world_run(hip, lean, stance, swing, arm_front):
+    p = run_pose(hip, lean, stance, swing, arm_front)
+    p = _shift(p, dy=hip[0])
+    for k in ('LINEx', 'LINEy', 'LINEz'):
+        p.pop(k, None)
+    return p
+
+
+def side_hop_poses():
+    S, hz = hop_crouch(0.0, 30.0, 15.0)
+    P = {'S': S, 'L0': hop_crouch(0.0, 40.0, 20.0)[0], 'L1': hop_crouch(0.50, 40.0, 20.0)[0],
+         'U': hop_air(0.25, hz + 0.05)}
+    runs = [('P', (-0.40, 0.80), 40.0, toe_off('L', -0.171), drive('R', (-0.40, 0.80)), 'L'),
+            ('R1', (-0.70, 0.82), 38.0, land('R', -0.55), trail('L', (-0.70, 0.82)), 'L'),
+            ('Q1', (-1.15, 0.85), 35.0, toe_off('R', -0.72), drive('L', (-1.15, 0.85)), 'R'),
+            ('L2', (-1.50, 0.87), 32.0, land('L', -1.35), trail('R', (-1.50, 0.87)), 'R'),
+            ('Q2', (-1.98, 0.89), 28.0, toe_off('L', -1.52), drive('R', (-1.98, 0.89)), 'L'),
+            ('R3', (-2.40, 0.90), 25.0, land('R', -2.25), trail('L', (-2.40, 0.90)), 'L'),
+            ('Q3', (-2.90, 0.91), 22.0, toe_off('R', -2.42), drive('L', (-2.90, 0.91)), 'R'),
+            ('L4', (-3.30, 0.92), 20.0, land('L', -3.15), trail('R', (-3.30, 0.92)), 'R'),
+            ('Q4', (-3.80, 0.92), 18.0, toe_off('L', -3.32), drive('R', (-3.80, 0.92)), 'L'),
+            ('R5', (-4.20, 0.92), 15.0, land('R', -4.05), trail('L', (-4.20, 0.92)), 'L')]
+    for name, hip, lean, st, sw, af in runs:
+        P[name] = world_run(hip, lean, st, sw, af)
+    return P
+
+
+_SH = side_hop_poses()
+
+
+def _sh_seq():
+    seq = [['S', 'U', 4], ['U', 'L1', 4]]
+    for i in range(5):
+        a, b = ('L1', 'L0') if i % 2 == 0 else ('L0', 'L1')
+        seq += [[a, 'U', 4], ['U', b, 4]]
+    # nach der letzten Landung (L0, 2,0 s) der Sprint bis 5,0 s
+    names = ['L0', 'P', 'R1', 'Q1', 'L2', 'Q2', 'R3', 'Q3', 'L4', 'Q4', 'R5']
+    frames = [7, 6, 8, 6, 8, 6, 8, 6, 8, 6]
+    for i, f in enumerate(frames):
+        seq.append([names[i], names[i + 1], f])
+    return seq
+
+
+mv('ex-side-hop-sprint', _SH,
+   ('Hütchen (23 cm) 20 cm links der Figur; Füße geschlossen (10 cm), auf den Ballen, Knie und Hüfte 30°, Arme 90° vor '
+    'dem Körper.',
+    {'U': 'Über dem Hütchen: Füße 30 cm hoch, Knie angezogen, Becken 5 cm höher.',
+     'L1': 'Landung 30 cm links des Hütchens (50 cm seitlich) auf den Ballen, Knie 40°.',
+     'L0': 'Zurück an den Start; nach sechs Sprüngen Sprint nach vorn.',
+     'R1': 'Erster Schritt nach vorn, Rumpf 38°.', 'R5': 'Nach 4 m: Rumpf 15°.'},
+    'Rumpf frontal, Blick geradeaus.',
+    'Landung auf den Ballen, Hütchen nie berührt.'),
+   _sh_seq(),
+   {'cam': [-5.0, -7.5, 1.10], 'target': [0.0, -2.0, 0.75], 'lens': 42},
+   props=G.huetchen(0.20, 0.0),
+   soll={'S': {'knieL': (30, 3), 'knieR': (30, 3), 'rumpf': (15, 2)},
+         'L1': {'knieL': (40, 3), 'knieR': (40, 3), 'zehenL': (55, None, None)},
+         'U': {'zehenL': (None, None, 34)}})

@@ -570,3 +570,15 @@ def rack(cx, y0, haken=1.37, ablage=0.85):
     out.append(rohr([xs[0], ys[0], 2.25], [xs[1], ys[0], 2.25], 0.016, METALL, 0.6))              # Klimmzugstange
     out.append(rohr([xs[0], ys[1], 2.28], [xs[1], ys[1], 2.28], 0.03))                            # oben hinten quer
     return out
+
+
+# ---------- Kleingeräte (kleingeraete.md, #1899) ----------
+def huetchen(x, y, hoehe=0.23, r=0.075, color='#F07A1A'):
+    """Hütchen: Kegel 23 cm hoch, Ø unten 15 cm, orange, auf einem flachen Fuß; aus gestapelten Scheiben."""
+    out = [quader(x - r - 0.02, x + r + 0.02, y - r - 0.02, y + r + 0.02, 0.0, 0.008, color)]
+    n = 8
+    for k in range(n):
+        z0, z1 = 0.008 + (hoehe - 0.008) * k / n, 0.008 + (hoehe - 0.008) * (k + 1) / n
+        rr = r * (1.0 - (k + 0.5) / n) + 0.006
+        out.append(rohr([x, y, z0], [x, y, z1], rr, color))
+    return out
