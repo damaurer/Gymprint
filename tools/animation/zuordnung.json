@@ -3373,7 +3373,7 @@
   "motion": "m-curl-concentration"
  },
  "ex-seated-corkscrew": {
-  "motion": "m-corkscrew"
+  "motion": "a-seated-corkscrew"
  },
  "ex-seated-dip-machine": {
   "motion": "m-tri-dip-machine"

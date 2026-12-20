@@ -1889,3 +1889,57 @@ mv('ex-seated-barbell-twist', _SB,
    props=bar_props(None) + __import__('geraete').flachbank(0.0, 0.47),
    soll={'M': {'knieR': (90, 3), 'ellbogenR': (117, 4)},
          'R': {'knieR': (90, 3)}})
+
+
+# ---------- #2134 Korkenzieher im Sitzen ----------
+# Sitz wie v_sit (Hüftgelenke VS_HIP hoch), Rumpf 40° zurück; Hände flach hinter dem Körper, Arme gestreckt: bei
+# 40° Rumpfneigung liegen die Schultergelenke 53 cm hoch, der gestreckte Arm erreicht den Boden erst CS_HAND hinter
+# den Hüftgelenken. Beine in der Mittelebene als Winkel ab der Senkrechten nach unten zur Vorderseite: gestreckt bis
+# zum Sprunggelenk CS_ANK hoch; angezogen Hüfte und Knie je 110°. Dann drehen Becken und Beine um die Rumpfachse, bis
+# die Knie CS_SIDE seitlich stehen; rechts negativ.
+CS_HAND = (0.25, -0.46)                       # (seitlich, palm-y): Handgelenk 57 cm hinter den Hüftgelenken
+CS_ANK = 0.21                                 # Fersen 15 cm über dem Boden
+CS_SIDE = 0.20
+CS_TURN = 29.0                                # Drehung für CS_SIDE (Knie 20 cm seitlich, Becken 20°)
+
+
+def _sag(a):
+    a = math.radians(a)
+    return [0.0, -math.sin(a), -math.cos(a)]
+
+
+def cs_pose(tuck, turn=0.0):
+    from ablauf_lib import turn_about
+    from ablauf_carry import palm
+    p = tg_trunk((0.0, 0.0, VS_HIP), -40.0, 0.0, 0.0, -15.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * CS_HAND[0], CS_HAND[1])
+    if tuck:
+        at_, as_ = 40.0 + 110.0, 40.0
+    else:
+        H = joint(p, 'thighR')
+        as_ = at_ = 90.0 + math.degrees(math.asin((CS_ANK - H[2]) / 0.849))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, _sag(at_))
+        p['shin' + sd] = dir_to('shin' + sd, _sag(as_))
+        p['foot' + sd] = dir_to('foot' + sd, _sag(as_ + 60.0))
+    if turn:
+        legs = [b + sd for sd in 'LR' for b in ('thigh', 'shin', 'foot')]
+        c, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, ['root'] + legs, [sm[i] - c[i] for i in range(3)], turn)
+    return p
+
+
+_CS = {'A': cs_pose(False), 'R': cs_pose(True, -CS_TURN), 'L': cs_pose(True, CS_TURN)}
+mv('ex-seated-corkscrew', _CS,
+   ('Gesäß auf der Matte, Rumpf 40° zurück; Arme gestreckt, Hände flach 45 cm hinter dem Gesäß und 50 cm '
+    'auseinander, Finger nach vorn; Beine gestreckt und geschlossen nach vorn, Fersen 15 cm über dem Boden.',
+    {'R': 'Hüften und Knie beugen auf 110°, die geschlossenen Knie wandern 20 cm nach rechts (44 cm hoch, 15 cm vor '
+          'den Hüftgelenken); das Becken dreht 20° mit.', 'L': 'Gespiegelt nach links.'},
+    'Hände, Arme, Rumpfneigung.',
+    'Füße setzen nicht ab.'),
+   [['A', 'R', s(0.8)], ['R', 'A', s(0.7)], ['A', 'L', s(0.8)], ['L', 'A', s(0.7)]] * 2,
+   {'cam': [1.3, -2.1, 0.60], 'target': [0.0, -0.15, 0.25], 'lens': 34},
+   props=[__import__('geraete').matte((0.0, 0.0), laengs='y')],
+   soll={'A': {'knieR': (0, 4), 'ellbogenR': (2, 4), 'knoechelR': (None, None, 21)},
+         'R': {'knieR': (110, 3), 'huefteR': (112, 4), 'becken_quer': (-20, 3), 'knieL': (110, 3)}})
