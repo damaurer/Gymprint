@@ -316,12 +316,13 @@ def _pl(a):
     return math.cos(r), math.sin(r)
 
 
-def leg_line(d, knee, x, line, hip, lean, head, griff):
+def leg_line(d, knee, x, line, hip, lean, head, griff, pole=None):
     """Sitzend oder angelehnt: Hüftgelenke bei hip = (y, z), Rumpf lean (negativ = zurück), Linie Hüfte–Sprunggelenk
     line Grad über der Waagerechten nach vorn, Knie knee°, Sprunggelenk d; Hände an Griffen griff = (x, y, z) (links
     gespiegelt). Liefert Pose und Ballenpunkt rechts."""
     p = body((0.0, -hip[0], hip[1]), lean, head=head)
-    a_f = line - knee / 2 + 90 - FUSS0 + d          # Unterschenkel liegt knee/2 unter der Linie (fast gestreckt)
+    kn_s = -1 if pole else 1                        # Knie zeigt nach oben (1) bzw. nach vorn (−1)
+    a_f = line - kn_s * knee / 2 + 90 - FUSS0 + d  # Unterschenkel liegt knee/2 unter (über) der Linie
     c, s_ = _pl(a_f)
     fd = [0.0, -c, s_]
     balls = []
@@ -332,7 +333,9 @@ def leg_line(d, knee, x, line, hip, lean, head, griff):
         c, s_ = _pl(line)
         dp = math.sqrt(dist ** 2 - (sgn * x - h[0]) ** 2)
         an = [sgn * x, h[1] - dp * c, h[2] + dp * s_]
-        p = ankle_to(p, side, an, pole=(0.0, -math.sin(math.radians(line)), math.cos(math.radians(line))), foot=fd)
+        pl = pole or (0.0, -math.sin(math.radians(line)), math.cos(math.radians(line)))
+        p = ankle_to(p, side, an, pole=pl, foot=fd)
+        p['foot' + side] = dir_to('foot' + side, fd)
         balls.append([an[0], an[1] + FOOT * fd[1], an[2] + FOOT * fd[2]])
     for side, sgn in (('L', 1), ('R', -1)):
         p = hand_to(p, side, [sgn * griff[0], griff[1], griff[2]], (sgn * 0.6, 0.6, -0.3), hand=[0.0, -1.0, 0.0])
@@ -450,3 +453,286 @@ mv('ex-calf-press', {'A': cp_a, 'B': cp_b},
    props=_cp_props,
    soll={'A': {'knieR': (10, 3), 'knieL': (10, 3), 'rumpf': (-20, 3)},
          'B': {'knieR': (10, 3), 'rumpf': (-20, 3)}})
+
+
+# ---------- ex-calf-raise-on-a-dumbbell (#1948): Fußballen auf dem Griff einer quer liegenden Kurzhantel ----------
+# Scheiben Ø 20 cm: Griffmitte 10 cm hoch, Ballen 2 cm darüber. Die Hantel rollt unter dem Fuß 2 cm vor → 2 cm hinter
+# ihre Mittellage; die Hüfte bleibt über der Mittellage 12 cm hinter dem Ballen.
+DB_Z = 0.10
+DB_POST = (-0.45, 0.30)
+
+
+def hantel_am_boden(pt):
+    """Kurzhantel quer (x) am Pose-Punkt pt (Griffmitte): Griff 34 cm, zwei Scheiben Ø 20 cm."""
+    def at(x):
+        return {'at': 'p:' + pt, 'off': [x, 0.0, 0.0]}
+    out = [G.rohr(at(-0.17), at(0.17), 0.015, G.METALL, 0.8)]
+    for sx in (-1, 1):
+        out.append({'t': 'line', 'from': at(sx * 0.10), 'to': at(sx * 0.145), 'r': DB_Z, 'color': '#24272F'})
+    return out
+
+
+def db_calf(d, roll):
+    ball = (roll, DB_Z + 0.02)
+    p = stand_calf(d, ball, hip_fwd=-0.12)
+    sh = joint(p, 'upperarmR')
+    p = hand_to(p, 'R', [DB_POST[0] + 0.03, DB_POST[1] - 0.03, sh[2] - 0.15], (-0.6, 0.3, -0.8), hand=[-0.3, 0.9, 0.1])
+    h = joint(p, 'thighL')
+    p = hand_to(p, 'L', [h[0] + 0.10, h[1] + 0.02, h[2] + 0.10], (1.0, 0.6, 0.0), hand=[0.2, 0.2, -1.0])
+    return dict(p, DBx=0.0, DBy=-roll, DBz=DB_Z)
+
+
+mv('ex-calf-raise-on-a-dumbbell', {'A': db_calf(15, 0.02), 'B': db_calf(-35, -0.02)},
+   ('Fußballen beider Füße auf dem Griff einer quer liegenden Kurzhantel (Scheiben Ø 20 cm), Fersen frei, Knie '
+    'gestreckt, Rumpf aufrecht; rechte Hand am Pfosten, linke Hand an der Hüfte.',
+    {'A': 'Sprunggelenke 15° Dorsalflexion, Hantel 2 cm vor ihrer Mittellage.',
+     'B': 'Sprunggelenke 35° Plantarflexion, Hantel 4 cm nach hinten gerollt, Körper höher; 1 s gehalten.'},
+    'Knie, Rumpf, Halt am Pfosten.', 'Fußballen auf dem Hantelgriff, Hantel am Boden.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(1.0)], ['B', 'A', s(1.5)]],
+   cam={'cam': [-3.2, -0.35, 0.30], 'target': [0.0, 0.0, 0.80], 'lens': 40}, ground='none',
+   props=hantel_am_boden('DB') + [G.rohr([DB_POST[0], DB_POST[1], 0.0], [DB_POST[0], DB_POST[1], 2.0], 0.04, '#2B2F38')],
+   soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (0, 4), 'rumpf': (0, 5)},
+         'B': {'knieR': (0, 3), 'huefteR': (0, 4), 'rumpf': (0, 5)}})
+
+
+# ---------- ex-calf-raise-using-hack-squat-machine (#1949): Hackenschmidt (Gerät #1902) ----------
+# Körper als Gerade 45° nach hinten an der Schiene; Fußballen auf dem unteren (hinteren) Rand der um 20° ansteigenden
+# Fußplatte, Fersen hängen frei dahinter. Bei 25° Dorsalflexion zeigt der Fuß 59° nach oben, die Ferse liegt 20 cm
+# unter dem Ballen: der Rand muss dafür 26 cm hoch liegen (Platte auf dem Grundrahmen erhöht).
+# Der Körper gleitet mit dem Schlitten entlang seiner Linie.
+HS_EDGE = 0.26
+HS_BALL = (0.0, HS_EDGE + 0.02)
+HS_X = 0.10
+HS_KNEE = 5.0
+HS_LINE = -48.0                     # Linie Hüfte–Sprunggelenk: Oberschenkel dann in Flucht des Rumpfs (45°)
+
+
+def _hs_hip(d):
+    """Hüfte so, dass der Fußballen bei Sprunggelenk d auf dem Rand liegt (Linie Hüfte–Sprunggelenk 45° nach vorn unten)."""
+    T_, S_ = BONE['R']
+    dist = math.sqrt(T_ * T_ + S_ * S_ + 2 * T_ * S_ * math.cos(math.radians(HS_KNEE)))
+    dp = math.sqrt(dist ** 2 - (HS_X - HIP_X) ** 2)
+    a_f = HS_LINE + HS_KNEE / 2 + 90 - FUSS0 + d
+    c, s_ = _pl(a_f)
+    an = (HS_BALL[0] - FOOT * c, HS_BALL[1] - FOOT * s_)
+    c, s_ = _pl(HS_LINE)
+    return (an[0] - dp * c, an[1] - dp * s_)                     # (vorn, hoch) der Hüfte
+
+
+def hs_pose(d):
+    hip = _hs_hip(d)
+    t = (math.sqrt(0.5), math.sqrt(0.5))                         # Rumpf nach hinten oben (y, z)
+    sh = (-hip[0] + t[0] * 0.53, hip[1] + t[1] * 0.53)          # Schulter (y, z)
+    p, b = leg_line(d, HS_KNEE, HS_X, HS_LINE, hip, -45, -45, (0.30, sh[0] - 0.02, sh[1] + 0.02), pole=(0.0, -0.7, 0.7))
+    return dict(p, SLEDx=0.0, SLEDy=-hip[0], SLEDz=hip[1])
+
+
+def hackenschmidt(hip0):
+    """Schienen 45° hinter dem Rücken, Schlitten (Rückenpolster, Schulterpolster, Griffe) am Pose-Punkt SLED
+    (Hüftgelenke), Fußplatte 70 × 60 cm 20° ansteigend mit dem hinteren Rand bei HS_BALL."""
+    c = math.sqrt(0.5)
+    t, n = (c, c), (c, -c)                                       # längs (hinten oben), quer zum Rücken hin nach hinten unten
+
+    def rel(a, b, x=0.0):
+        return {'at': 'p:SLED', 'off': [x, t[0] * a + n[0] * b, t[1] * a + n[1] * b]}
+    out = [{'t': 'box', 'loc': [0.0, t[0] * 0.35 + n[0] * 0.14, t[1] * 0.35 + n[1] * 0.14], 'scale': [0.175, 0.03, 0.45],
+            'rot': -45, 'color': G.POLSTER, 'pt': 'SLED'}]
+    for x in (-0.11, 0.11):
+        out.append(G.rohr(rel(0.62, 0.06, x), rel(0.62, -0.10, x), 0.06, G.POLSTER))       # Schulterpolster
+        out.append(G.rohr(rel(0.62, 0.12, x), rel(0.62, 0.06, x), 0.03))
+    for x in (-0.30, 0.30):
+        out.append(G.rohr(rel(0.52, -0.06, x), rel(0.52, 0.17, x), 0.016, '#2A2E37'))     # Griffe
+        out.append(G.rohr(rel(0.52, 0.17, x), rel(0.52, 0.17, x * 0.55), 0.016, '#2A2E37'))
+    for x in (-0.20, 0.20):
+        out.append(G.rohr(rel(-0.05, 0.20, x), rel(0.85, 0.20, x), 0.03, G.METALL, 0.6))  # Gleitschuhe
+        out.append(G.rohr(rel(0.30, 0.17, x), rel(0.30, 0.24, x), 0.03))
+    hy, hz = hip0
+    for x in (-0.20, 0.20):                                                                 # Schienen 160 cm
+        a = [x, hy + t[0] * -0.35 + n[0] * 0.26, hz + t[1] * -0.35 + n[1] * 0.26]
+        b = [x, a[1] + t[0] * 1.60, a[2] + t[1] * 1.60]
+        out.append(G.rohr(a, b, 0.03, G.METALL, 0.7))
+        out.append(G.rohr(a, [x, a[1], 0.03], 0.035))
+        out.append(G.rohr(b, [x, b[1], 0.03], 0.04))
+    by = -HS_BALL[0]
+    out.append({'t': 'box', 'loc': [0.0, by - 0.30 * math.cos(math.radians(20)), HS_EDGE + 0.30 * math.sin(math.radians(20)) - 0.02],
+                'scale': [0.35, 0.30, 0.02], 'rot': -20, 'color': '#3A3F4A'})
+    out.append(G.quader(-0.35, 0.35, by - 0.58, by - 0.02, 0.0, HS_EDGE - 0.03, G.SCHWARZ))
+    out.append(G.rohr([0.0, by, 0.03], [0.0, a[1], 0.03], 0.04))
+    return out
+
+
+hs_a, hs_b = hs_pose(25), hs_pose(-25)
+HS_MOVE = round(math.dist([hs_a['SLEDy'], hs_a['SLEDz']], [hs_b['SLEDy'], hs_b['SLEDz']]) * 100, 1)
+mv('ex-calf-raise-using-hack-squat-machine', {'A': hs_a, 'B': hs_b},
+   ('In der Hackenschmidt-Maschine: Rücken flach am Schlitten, Schultern unter den Polstern, Hände an den Griffen, '
+    'Fußballen auf dem unteren Rand der Fußplatte, Fersen frei; Körper 45° wie die Schiene, Knie 5°; Last 40 kg.',
+    {'A': 'Sprunggelenke 25° Dorsalflexion (Dehnung), Schlitten unten.',
+     'B': f'Sprunggelenke 25° Plantarflexion, Schlitten {HS_MOVE:.0f} cm weiter oben.'},
+    'Knie, Hüfte, Rücken am Polster.', 'Fußballen auf dem Plattenrand.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.5)], ['B', 'A', s(2.0)]],
+   cam={'cam': [-3.8, 0.20, 0.70], 'target': [0.0, 0.20, 0.90], 'lens': 38}, ground='none',
+   props=hackenschmidt((hs_a['SLEDy'], hs_a['SLEDz'])),
+   soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'huefteR': (0, 5), 'rumpf': (-45, 3)},
+         'B': {'knieR': (5, 3), 'huefteR': (0, 5), 'rumpf': (-45, 3)}})
+
+
+# ---------- Einbeinig auf der Stufe (#1950, #1952): rechter Fußballen auf der Kante, linkes Bein frei ----------
+def stand_one(d, ball, knee=5.0, x=0.10, shift=0.05, hip_fwd=None):
+    """Rechtes Bein auf dem Fußballen (Knie knee°), Becken shift m nach rechts über dem Standbein; Rumpf aufrecht.
+    Das linke Bein setzen die Aufrufer."""
+    if hip_fwd is None:
+        hip_fwd = ball[0] - 0.12
+    ank, a_s, a_f = straight_leg(ball, d, hip_fwd)
+    T_, S_ = BONE['R']
+    dist = math.sqrt(T_ * T_ + S_ * S_ + 2 * T_ * S_ * math.cos(math.radians(knee)))
+    hx = -shift - HIP_X
+    hz = ank[1] + math.sqrt(dist ** 2 - (-x - hx) ** 2 - (hip_fwd - ank[0]) ** 2)
+    p = body((-shift, -hip_fwd, hz), 0, head=0)
+    h = joint(p, 'thighR')                               # Hüftgelenk genau auf Abstand zum Sprunggelenk setzen
+    ah = [-x, -ank[0], ank[1]]
+    need = ah[2] + math.sqrt(dist ** 2 - (ah[0] - h[0]) ** 2 - (ah[1] - h[1]) ** 2)
+    p = dict(p, dz=p['dz'] + need - h[2])
+    c, s_ = _sag(a_f)
+    p = ankle_to(p, 'R', ah, pole=(0.0, -1.0, 0.0), foot=[0.0, -c, s_])
+    p['footR'] = dir_to('footR', [0.0, -c, s_])          # ankle_to stellt den Fuß nur ungefähr (lib.point)
+    return p
+
+
+def left_knee_back(p, knee=90.0):
+    """Linker Oberschenkel senkrecht, Unterschenkel knee° nach hinten gebeugt, Fuß locker gestreckt."""
+    p['thighL'] = dir_to('thighL', [0.0, 0.0, -1.0])
+    r = math.radians(knee)
+    p['shinL'] = dir_to('shinL', [0.0, math.sin(r), -math.cos(r)])
+    p['footL'] = dir_to('footL', [0.0, math.sin(r) * 0.4, -1.0])
+    return p
+
+
+def wall_hand(p, post):
+    sh = joint(p, 'upperarmR')
+    return hand_to(p, 'R', [post[0] + 0.03, post[1] - 0.03, sh[2] - 0.05], (-0.6, 0.3, -0.8), hand=[-0.3, 0.9, 0.1])
+
+
+def hip_hand(p):
+    h = joint(p, 'thighL')
+    return hand_to(p, 'L', [h[0] + 0.10, h[1] + 0.02, h[2] + 0.10], (1.0, 0.6, 0.0), hand=[0.2, 0.2, -1.0])
+
+
+def step_box(edge_fwd, hoch, breit=0.60, tief=0.30):
+    """Stufe, deren hintere Kante 4 cm hinter dem Fußballen liegt (vorn = edge_fwd), reicht tief nach vorn."""
+    return G.quader(-breit / 2, breit / 2, -edge_fwd + 0.04, -edge_fwd + 0.04 - tief, 0.0, hoch, '#3A3F4A')
+
+
+# ---------- ex-calf-raises-leg (#1950): einbeinig, Stufe 15 cm, Wand bzw. Pfosten rechts ----------
+def cr_leg(d):
+    p = stand_one(d, BW_BALL)
+    p = left_knee_back(p)
+    return hip_hand(wall_hand(p, BW_POST))
+
+
+mv('ex-calf-raises-leg', {'A': cr_leg(15), 'B': cr_leg(-35)},
+   ('Nur der rechte Fußballen auf der Kante einer 15 cm hohen Stufe, Ferse frei, rechtes Knie 5°; linkes Knie 90° '
+    'gebeugt, Oberschenkel senkrecht, Fuß hinter dem Körper; Rumpf aufrecht, rechte Hand am Pfosten, linke Hand an '
+    'der Hüfte.',
+    {'A': 'Rechtes Sprunggelenk 15° Dorsalflexion, Ferse unter der Kante.',
+     'B': 'Rechtes Sprunggelenk 35° Plantarflexion, Körper 13 cm höher; 3 s gehalten.'},
+    'Rechtes Knie, linkes Bein, Rumpf, Hand am Pfosten.', 'Rechter Fußballen auf der Stufe.'),
+   seq=[['A', 'B', s(1.2)], ['B', 'B', s(3.0)], ['B', 'A', s(1.8)]],
+   cam={'cam': [-3.2, -0.35, 0.30], 'target': [0.0, 0.0, 0.85], 'lens': 40}, ground='none',
+   props=[step_box(BW_BALL[0], 0.15)]
+   + [G.rohr([BW_POST[0], BW_POST[1], 0.0], [BW_POST[0], BW_POST[1], 1.60], 0.025, '#2B2F38')],
+   soll={'A': {'knieR': (5, 3), 'knieL': (90, 4), 'rumpf': (0, 3)},
+         'B': {'knieR': (5, 3), 'knieL': (90, 4), 'rumpf': (0, 3)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- ex-calf-raises-on-hackenschmitt-machine (#1951): Mitte → oben → tief → Mitte ----------
+hh_a, hh_b, hh_c = hs_pose(0), hs_pose(-35), hs_pose(20)
+HH_UP, HH_DN = (round(math.dist([hh_a['SLEDy'], hh_a['SLEDz']], [q['SLEDy'], q['SLEDz']]) * 100, 1) for q in (hh_b, hh_c))
+mv('ex-calf-raises-on-hackenschmitt-machine', {'A': hh_a, 'B': hh_b, 'C': hh_c},
+   ('In der Hackenschmidt-Maschine: Rücken am Schlitten, Schultern unter den Polstern, Hände an den Griffen, '
+    'Fußballen am unteren Plattenrand, Fersen frei, hüftbreit, Knie 5°; Last 40 kg.',
+    {'A': 'Sprunggelenke 0°.',
+     'B': f'Sprunggelenke 35° Plantarflexion, Schlitten {HH_UP:.0f} cm höher.',
+     'C': f'Sprunggelenke 20° Dorsalflexion, Schlitten {HH_DN:.0f} cm unter der Ausgangslage.'},
+    'Knie, Rücken am Polster.', 'Fußballen auf dem Plattenrand.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.3)], ['B', 'C', s(2.0)], ['C', 'A', s(0.7)]],
+   cam={'cam': [-3.8, 0.20, 0.70], 'target': [0.0, 0.20, 0.90], 'lens': 38}, ground='none',
+   props=hackenschmidt((hh_a['SLEDy'], hh_a['SLEDz'])),
+   soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'huefteR': (0, 5), 'rumpf': (-45, 3)},
+         'B': {'knieR': (5, 3), 'rumpf': (-45, 3)}, 'C': {'knieR': (5, 3), 'rumpf': (-45, 3)}})
+
+
+# ---------- ex-calf-raises-one-legged (#1952): linker Fußrist hinter der rechten Wade eingehakt (Knie links 40°) ----------
+def hook_left(p, knee=40.0):
+    """Linkes Sprunggelenk hinter der rechten Wade (8 cm dahinter, Mitte zwischen den Beinen); die Höhe entlang der
+    Wade so, dass das linke Knie knee° gebeugt ist."""
+    from lib import fk
+    import messung
+    f = fk(p, ROOT0)
+    k, a = f['shinR'][0], f['shinR'][1]
+
+    def at(t):
+        tgt = [a[0] + (k[0] - a[0]) * t + 0.04, a[1] + (k[1] - a[1]) * t + 0.08, a[2] + (k[2] - a[2]) * t]
+        q = ankle_to(dict(p), 'L', tgt, pole=(0.0, -1.0, 0.0), foot=[0.0, 0.6, -1.0])
+        return q, messung.winkel(q, ROOT0)[0]['knieL']
+    lo, hi = 0.0, 0.9
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (lo, m) if at(m)[1] > knee else (m, hi)
+    return at((lo + hi) / 2)[0]
+
+
+def cr_one(d):
+    p = stand_one(d, BW_BALL)
+    p = hook_left(p)
+    return hip_hand(wall_hand(p, BW_POST))
+
+
+mv('ex-calf-raises-one-legged', {'A': cr_one(15), 'B': cr_one(-35)},
+   ('Rechter Fußballen auf der Kante einer 15 cm hohen Stufe, Ferse frei, rechtes Knie 5°; linker Fußrist hinter der '
+    'rechten Wade eingehakt (linkes Knie 40°); Rumpf aufrecht, rechte Hand am Pfosten, linke Hand an der Hüfte.',
+    {'A': 'Rechtes Sprunggelenk 15° Dorsalflexion, Ferse unter der Kante.',
+     'B': 'Rechtes Sprunggelenk 35° Plantarflexion, Körper 13 cm höher, der linke Fuß geht mit.'},
+    'Knie, Becken, eingehakter Fuß, Rumpf.', 'Rechter Fußballen auf der Stufe.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.3)], ['B', 'A', s(2.2)]],
+   cam={'cam': [-3.2, -0.35, 0.30], 'target': [0.0, 0.0, 0.85], 'lens': 40}, ground='none',
+   props=[step_box(BW_BALL[0], 0.15)]
+   + [G.rohr([BW_POST[0], BW_POST[1], 0.0], [BW_POST[0], BW_POST[1], 1.60], 0.025, '#2B2F38')],
+   soll={'A': {'knieR': (5, 3), 'knieL': (40, 4), 'rumpf': (0, 3)},
+         'B': {'knieR': (5, 3), 'knieL': (40, 4), 'rumpf': (0, 3)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- ex-calf-raises-with-bands (#1953): Tube unter den Fußballen, Griffe neben dem Kopf ----------
+# Oberarme 80° abgespreizt, Ellbogen 90°, Unterarme senkrecht: die Griffe stehen 27 cm über den Schultergelenken.
+FLOOR_BALL = 0.088 - FOOT * math.sin(math.radians(FUSS0))      # Fußballen über dem Boden bei flachem Fuß
+
+
+def guard_arms(p):
+    for side, out in (('L', 1), ('R', -1)):
+        sh = joint(p, 'upperarm' + side)
+        a = math.radians(80)
+        el = [sh[0] + out * 0.292 * math.sin(a), sh[1], sh[2] - 0.292 * math.cos(a)]
+        p = hand_to(p, side, [el[0], el[1], el[2] + 0.245 + 0.11], (out * 0.3, 0.3, -1.0), hand=[0.0, 0.0, 1.0])
+    return p
+
+
+def band_calf(d):
+    return guard_arms(stand_calf(d, (0.0, FLOOR_BALL), hip_fwd=-0.15))
+
+
+bc_a, bc_b = band_calf(0), band_calf(-40)
+mv('ex-calf-raises-with-bands', {'A': bc_a, 'B': bc_b},
+   ('Stand, Füße flach und hüftbreit, die Mitte einer Tube unter beiden Fußballen; Knie gestreckt, Rumpf aufrecht; '
+    'Oberarme 80° abgespreizt, Ellbogen 90°, Unterarme senkrecht, Griffe neben dem Kopf, Band außen am Körper gespannt.',
+    {'A': 'Fersen am Boden, Sprunggelenke 0°.',
+     'B': 'Sprunggelenke 40° Plantarflexion, Körper und Hände höher, Band gedehnt; 1 s gehalten.'},
+    'Armhaltung, Knie, Rumpf.', 'Fußballen am Boden.'),
+   seq=[['A', 'B', s(0.8)], ['B', 'B', s(1.0)], ['B', 'A', s(1.2)]],
+   cam={'cam': [-2.6, -2.4, 0.9], 'target': [0.0, 0.0, 0.95], 'lens': 40}, ground='none',
+   props=[{'t': 'line', 'from': 'footL', 'to': 'footR', 'r': 0.008, 'color': '#2E7D5B'},
+          {'t': 'line', 'from': 'footL', 'to': 'handL', 'r': 0.008, 'color': '#2E7D5B'},
+          {'t': 'line', 'from': 'footR', 'to': 'handR', 'r': 0.008, 'color': '#2E7D5B'}],
+   soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'rumpf': (0, 5), 'ellbogenR': (90, 6), 'ellbogenL': (90, 6)},
+         'B': {'knieR': (0, 3), 'rumpf': (0, 5), 'ellbogenR': (90, 6)},
+         'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})

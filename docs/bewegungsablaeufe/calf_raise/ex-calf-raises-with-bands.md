@@ -16,13 +16,12 @@ Fußballen, gleiche Länge zu beiden Händen (je 60 cm).
 
 - **Kontakt:** Füße flach, hüftbreit, Band unter den Fußballen.
 - **Knie:** gestreckt; Rumpf aufrecht.
-- **Arme:** Oberarme 80° abgespreizt, Ellbogen 90° gebeugt, Unterarme senkrecht, Hände neben dem Kopf auf
-  Schulterhöhe +10 cm (151 cm), Handflächen nach vorn; Band läuft von den Füßen außen am Körper zu den Griffen,
+- **Arme:** Oberarme 80° abgespreizt, Ellbogen 90° gebeugt, Unterarme senkrecht, Hände neben dem Kopf 27 cm über den Schultergelenken (168 cm; mit 80° Abspreizung und senkrechtem Unterarm liegt der Ellbogen 5 cm unter der Schulter), Handflächen nach vorn; Band läuft von den Füßen außen am Körper zu den Griffen,
   gespannt.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Hoch (0,0–0,8 s):** Sprunggelenke 0° → 40° Plantarflexion, Fersen 11 cm hoch, Körper und Hände steigen 7 cm,
+1. **Hoch (0,0–0,8 s):** Sprunggelenke 0° → 40° Plantarflexion, Fersen 13 cm hoch, Körper und Hände steigen 10 cm,
    Band dehnt sich entsprechend.
 2. **Halten (0,8–1,8 s):** 1 s.
 3. **Absenken (1,8–3,0 s):** langsam bis zum Bodenkontakt der Fersen.
@@ -31,8 +30,8 @@ Fußballen, gleiche Länge zu beiden Händen (je 60 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fersen | am Boden | 11 cm hoch | Bogen |
-| Hände | 151 cm | 158 cm | senkrecht |
+| Fersen | am Boden | 13 cm hoch | Bogen |
+| Hände | 168 cm | 178 cm | senkrecht |
 
 ## Bleibt ruhig
 

@@ -23,8 +23,8 @@ quer vor der Figur liegend. Pfosten bzw. Rack zum Festhalten rechts ([Power Rack
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch und rollen (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion; Fersen steigen auf 18 cm über den Boden;
-   der Fuß rollt über den Griff, die Hantel rollt 4 cm nach hinten (Drehung 45°). Körper hebt sich 10 cm.
+1. **Hoch und rollen (0,0–1,0 s):** Sprunggelenke auf 35° Plantarflexion; Fersen steigen auf 24 cm über den Boden;
+   der Fuß rollt über den Griff, die Hantel rollt 4 cm nach hinten (Drehung 45°). Körper hebt sich 13 cm.
 2. **Halten (1,0–2,0 s):** oben 1 s.
 3. **Absenken und vorrollen (2,0–3,5 s):** Ferse senkt sich, Hantel rollt 4 cm vor in die Dehnung.
 
@@ -33,7 +33,7 @@ quer vor der Figur liegend. Pfosten bzw. Rack zum Festhalten rechts ([Power Rack
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Hantelgriff | 2 cm vor der Mittellage | 2 cm hinter der Mittellage | rollt am Boden |
-| Fersen | 2 cm hoch | 18 cm hoch | Bogen |
+| Fersen | 2 cm hoch | 24 cm hoch | Bogen |
 
 ## Bleibt ruhig
 

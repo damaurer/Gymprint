@@ -741,22 +741,22 @@
   "motion": "a-calf-press-on-the-leg-press-machine"
  },
  "ex-calf-raise-on-a-dumbbell": {
-  "motion": "m-calf-on-db"
+  "motion": "a-calf-raise-on-a-dumbbell"
  },
  "ex-calf-raise-using-hack-squat-machine": {
-  "motion": "m-calf-hack"
+  "motion": "a-calf-raise-using-hack-squat-machine"
  },
  "ex-calf-raises-leg": {
-  "motion": "m-calf-step-one-hold"
+  "motion": "a-calf-raises-leg"
  },
  "ex-calf-raises-on-hackenschmitt-machine": {
-  "motion": "m-calf-hack"
+  "motion": "a-calf-raises-on-hackenschmitt-machine"
  },
  "ex-calf-raises-one-legged": {
-  "motion": "m-calf-step-one"
+  "motion": "a-calf-raises-one-legged"
  },
  "ex-calf-raises-with-bands": {
-  "motion": "m-calf-bands"
+  "motion": "a-calf-raises-with-bands"
  },
  "ex-calf-stretch-elbows-against-wall": {
   "motion": "m-calf-wall-elbows"

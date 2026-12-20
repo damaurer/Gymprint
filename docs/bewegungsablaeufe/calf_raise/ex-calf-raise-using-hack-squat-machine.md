@@ -9,8 +9,7 @@ gestreckt: auf die Zehenspitzen drücken und den Schlitten mit den Waden heben, 
 
 ## Gerät und Aufbau
 
-Gerät: [Hackenschmidt-Maschine (Hack Squat)](../geraete/hackenschmidt.md); Fußballen auf dem unteren (vorderen) Rand
-der um 20° geneigten Plattform, Fersen frei. Last 40 kg.
+Gerät: [Hackenschmidt-Maschine (Hack Squat)](../geraete/hackenschmidt.md); Fußballen auf dem unteren (hinteren) Rand der um 20° ansteigenden Plattform, Fersen frei dahinter. Der Rand liegt dafür 26 cm hoch (Platte auf dem Grundrahmen erhöht): in der Dehnung zeigt der Fuß 60° nach oben, die Ferse hängt 18 cm unter dem Rand. Last 40 kg.
 
 ## Ausgangsposition
 
@@ -20,16 +19,16 @@ der um 20° geneigten Plattform, Fersen frei. Last 40 kg.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hoch (0,0–1,0 s):** Sprunggelenke strecken sich 50°; der Schlitten gleitet 11 cm entlang der Schiene nach oben.
+1. **Hoch (0,0–1,0 s):** Sprunggelenke strecken sich 50°; der Schlitten gleitet 15 cm entlang der Schiene nach oben.
 2. **Halten (1,0–1,5 s).**
-3. **Absenken (1,5–3,5 s):** Schlitten gleitet langsam 11 cm zurück.
+3. **Absenken (1,5–3,5 s):** Schlitten gleitet langsam 15 cm zurück.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schlitten | untere Stellung | 11 cm weiter oben | entlang der 45°-Schiene |
-| Fersen | 8 cm unter dem Plattformrand | 8 cm darüber | Bogen um die Fußballen |
+| Schlitten | untere Stellung | 15 cm weiter oben | entlang der 45°-Schiene |
+| Fersen | 18 cm unter dem Plattformrand | 6 cm darunter | Bogen um die Fußballen |
 
 ## Bleibt ruhig
 
