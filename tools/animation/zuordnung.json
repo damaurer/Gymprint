@@ -3806,7 +3806,7 @@
   "motion": "m-pistol-smith"
  },
  "ex-smith-machine-reverse-calf-raises": {
-  "motion": "m-calf-smith-reverse"
+  "motion": "a-smith-machine-reverse-calf-raises"
  },
  "ex-smith-machine-slight-incline-press": {
   "motion": "m-smith-incline-slight"

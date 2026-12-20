@@ -14,14 +14,15 @@ Geräte: [Multipresse (Smith-Maschine)](../geraete/multipresse.md); Block 10 cm 
 ## Ausgangsposition
 
 - **Kontakt:** Fersen auf dem Block, die Blockvorderkante liegt unter der Fußmitte; Vorfuß ragt 12 cm über, Fußspitzen
-  hängen nach unten (Sprunggelenk 30° Plantarflexion, Zehen 7 cm unter der Blockoberkante).
+  hängen nach unten (Sprunggelenk 30° Plantarflexion, Zehen 5 cm unter der Blockoberkante).
 - **Füße:** schulterbreit (Fußmitten 35 cm), Fußspitzen nach vorn.
 - **Knie:** 5°; Rumpf aufrecht; Stange auf dem oberen Trapez, Hände 50 cm.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
 1. **Zehen hoch (0,0–1,0 s):** Sprunggelenke von 30° Plantar- auf 20° Dorsalflexion; die Fußspitzen heben sich auf
-   einem Bogen um die Fersen von 7 cm unter auf 6 cm über die Blockoberkante.
+   einem Bogen um die Fersen von 5 cm unter auf 13 cm über die Blockoberkante (50° um
+   die Ferse bei 20 cm Hebel).
 2. **Halten (1,0–2,0 s).**
 3. **Senken (2,0–3,5 s):** langsam zurück.
 
@@ -29,7 +30,7 @@ Geräte: [Multipresse (Smith-Maschine)](../geraete/multipresse.md); Block 10 cm 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fußspitzen | 7 cm unter der Blockkante | 6 cm darüber | Bogen um die Ferse, 13 cm |
+| Fußspitzen | 5 cm unter der Blockkante | 13 cm darüber | Bogen um die Ferse, 18 cm |
 | Stange, Körper | — | unverändert | stehen |
 
 ## Bleibt ruhig

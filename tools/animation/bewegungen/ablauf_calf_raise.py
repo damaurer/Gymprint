@@ -1236,3 +1236,31 @@ mv('ex-smith-machine-calf-raise', {'A': sm_a, 'B': sm_b},
    soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'rumpf': (0, 3)},
          'B': {'knieR': (5, 3), 'rumpf': (0, 3)},
          'Weg': {'zehenR': ('A', 'B', (0, 0, 0)), 'griffR': ('A', 'B', (0, 0, SM_RISE))}})
+
+
+# ---------- ex-smith-machine-reverse-calf-raises (#1968): Multipresse, Fersen auf einem 10 cm hohen Block ----------
+# Sprunggelenk fest über der Ferse, Vorfuß ragt über die Blockvorderkante (unter der Fußmitte) und dreht nach oben.
+SR2_H = 0.10
+_ank_back = FOOT * math.cos(math.radians(FUSS0))          # Sprunggelenk hinter dem Fußballen bei flachem Fuß
+SR2_HB = _ank_back + 0.02                                 # Hüfte über dem Sprunggelenk
+
+
+def smr_pose(d):
+    return rock(d, pivot='ankle', x=0.175, out=0, lift=SR2_H, hip_back=SR2_HB)
+
+
+smr_a, smr_b = smr_pose(-30), smr_pose(20)
+SR2_BAR = smr_a['BARy']
+mv('ex-smith-machine-reverse-calf-raises', {'A': smr_a, 'B': smr_b},
+   ('In der Multipresse: Fersen auf einem 10 cm hohen Block, die Blockvorderkante liegt unter der Fußmitte, der Vorfuß '
+    'ragt über; Fußmitten 35 cm, Fußspitzen nach vorn; Knie 5°, Rumpf aufrecht; Stange auf dem oberen Trapez, '
+    'Hände 50 cm.',
+    {'A': 'Sprunggelenke 30° Plantarflexion, Fußspitzen hängen unter die Blockoberkante.',
+     'B': 'Sprunggelenke 20° Dorsalflexion, Fußspitzen über der Blockoberkante; 1 s gehalten.'},
+    'Knie, Hüfte, Rumpf, Stange.', 'Fersen auf dem Block.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(1.0)], ['B', 'A', s(1.5)]],
+   cam={'cam': [-3.6, SR2_BAR - 0.40, 0.30], 'target': [0.0, SR2_BAR, 0.85], 'lens': 36}, ground='none',
+   props=G.multipresse(SR2_BAR) + [G.quader(-0.30, 0.30, _ank_back - 0.07, _ank_back + 0.25, 0.0, SR2_H, '#3A3F4A')],
+   soll={'A': {'knieR': (5, 3), 'knieL': (5, 3), 'rumpf': (0, 3)},
+         'B': {'knieR': (5, 3), 'rumpf': (0, 3)},
+         'Weg': {'knoechelR': ('A', 'B', (0, 0, 0)), 'griffR': ('A', 'B', (0, 0, 0))}})
