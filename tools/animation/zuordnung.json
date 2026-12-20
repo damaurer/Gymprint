@@ -2251,7 +2251,7 @@
   "motion": "m-cone-hops-lateral-row"
  },
  "ex-lateral-lunge": {
-  "motion": "m-lateral-lunge"
+  "motion": "a-lateral-lunge"
  },
  "ex-lateral-push-off": {
   "motion": "m-lateral-push-off"

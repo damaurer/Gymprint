@@ -1138,3 +1138,91 @@ mv('ex-kettlebell-turkish-get-up-lunge-style', _TG,
          'K': {'knieL': (91, 3), 'knieR': (85, 3), 'ellbogenR': (0, 1), 'becken': (None, 0, 50.6)},
          'U': {'rumpf': (0, 2), 'becken': (None, 0, 50.6), 'knieL': (93, 3), 'griffR': (None, None, 162.4)},
          'S': {'knieR': (2, 3), 'griffR': (None, None, 205)}})
+
+
+# ---------- Seitlicher Ausfallschritt ----------
+def chest_hands(p):
+    """Hände vor der Brust gefaltet: Griffmitten 25 cm vor und 15 cm unter der Schultermitte (Rahmen des Rumpfs)."""
+    from ablauf_lib import hand_body
+    for side in 'LR':
+        p = hand_body(p, side, (0.25, -0.15, -0.035), (0.0, -1.0, 1.0), hand=(0.4, 0.5, -0.7))
+    return p
+
+
+def lat_low(side='R', back=0.10, shin=15.0, lean=35.0, x=LG_X):
+    """Unten: Schrittbein side mit Knie 90°, Schienbein shin Grad vor, Oberschenkel waagerecht-seitlich so, dass das
+    Becken back hinter den Sprunggelenken steht; das andere Bein gestreckt zu seinem Sprunggelenk (x neben der Mitte,
+    bleibt am Startplatz). Gibt Pose und x des Schrittbein-Sprunggelenks zurück."""
+    sf = -1 if side == 'R' else 1
+    other = 'L' if side == 'R' else 'R'
+    sn, cs = math.sin(math.radians(shin)), math.cos(math.radians(shin))
+    ty = LG_SHIN * sn + back                         # Knie → Hüfte nach hinten
+    tz = ty * sn / cs                                # Oberschenkel senkrecht zum Schienbein
+    tx = math.sqrt(LG_THIGH ** 2 - ty * ty - tz * tz)
+    hz = LG_ANK + LG_SHIN * cs + tz
+    p = body((0.0, back, hz), lean, head=0.0)
+    p['thigh' + side] = dir_to('thigh' + side, [sf * tx, -ty, -tz])
+    p['shin' + side] = dir_to('shin' + side, [0.0, LG_SHIN * sn, -LG_SHIN * cs])
+    p['foot' + side] = dir_to('foot' + side, FOOT_STAND)
+    a = joint(p, 'foot' + side)
+    p['dy'] -= a[1]
+    p['dz'] += LG_ANK - a[2]
+    H = joint(p, 'thigh' + other)
+    lx = math.sqrt(0.849 ** 2 - (H[2] - LG_ANK) ** 2 - H[1] ** 2)
+    p['dx'] += (-sf * x + sf * lx) - H[0]
+    H = joint(p, 'thigh' + other)
+    d = [-sf * x - H[0], -H[1], LG_ANK - H[2]]
+    p['thigh' + other] = dir_to('thigh' + other, d)
+    p['shin' + other] = dir_to('shin' + other, d)
+    p['foot' + other] = dir_to('foot' + other, FOOT_STAND)
+    return chest_hands(p), joint(p, 'foot' + side)[0]
+
+
+def lat_pose(pelvis, lean, feet):
+    """Becken (x, y vorn, z), Rumpf lean vor; feet = {Seite: ((x, y vorn, z) Sprunggelenk, Fußrichtung, Knie-Pol)}."""
+    p = body((pelvis[0], -pelvis[1], pelvis[2]), lean, head=0.0)
+    for side, (ank, fd, pole) in feet.items():
+        p = ankle_to(p, side, [ank[0], -ank[1], ank[2]], pole=pole)
+        p['foot' + side] = dir_to('foot' + side, fd)
+    return chest_hands(p)
+
+
+def lat_poses(side='R', back=0.08, shin=30.0):
+    """Stand, Fuß in der Luft, aufgesetzt, unten; side = Schrittbein."""
+    sf = -1 if side == 'R' else 1
+    other = 'L' if side == 'R' else 'R'
+    B, ax = lat_low(side, back, shin)
+    flat = FOOT_STAND
+    stand_f = ((-sf * LG_X, 0.0, LG_ANK), flat, (0.0, -1.0, 0.0))
+    A = lat_pose((0.0, 0.0, LG_STAND), 0.0, {other: stand_f, side: ((sf * LG_X, 0.0, LG_ANK), flat, (0.0, -1.0, 0.0))})
+    span = abs(ax + sf * LG_X)
+    tz = LG_ANK + math.sqrt(0.849 ** 2 - ((span - 2 * LG_X) / 2) ** 2) - 0.003
+    T = lat_pose((sf * (span / 2 - LG_X), 0.0, tz), 10.0,
+                 {other: stand_f, side: ((ax, 0.0, LG_ANK), flat, (sf * 0.6, -1.0, 0.0))})
+    V = lat_pose((sf * 0.05, 0.0, LG_STAND - 0.03), 5.0,
+                 {other: stand_f, side: ((sf * (LG_X + 0.45), 0.0, LG_ANK + 0.07), flat, (sf * 0.5, -1.0, 0.0))})
+    return A, V, T, B
+
+
+# ---------- #2073 Seitlicher Ausfallschritt ----------
+# Knie 90°, Rumpf 35° vor und gestrecktes linkes Bein mit flachem Fuß: Schienbein 30° vor (Knie 20 cm vor dem
+# Sprunggelenk, über den Zehen), Becken 8 cm hinter den Sprunggelenken auf 60 cm; daraus folgen Hüfte 94°, Schritt
+# 95 cm (Sprunggelenke 113 cm auseinander) und Becken 66 cm rechts der Mitte.
+_LR = lat_poses('R')
+_LL = lat_poses('L')
+mv('ex-lateral-lunge', {'A': _LR[0], 'VR': _LR[1], 'TR': _LR[2], 'BR': _LR[3], 'VL': _LL[1], 'TL': _LL[2], 'BL': _LL[3]},
+   ('Stand hüftbreit (Sprunggelenke 18 cm auseinander), Hände vor der Brust gefaltet, Rumpf aufrecht.',
+    {'VR': 'Rechter Fuß 7 cm über dem Boden auf dem Weg zur Seite.',
+     'TR': 'Rechter Fuß 95 cm rechts vom Startplatz aufgesetzt (Sprunggelenke 113 cm auseinander), Fuß zeigt nach vorn.',
+     'BR': 'Unten: rechtes Knie 90°, Schienbein 30° vor (Knie über den Zehen), Hüfte 94°; Becken 60 cm hoch, 66 cm '
+           'rechts, 8 cm hinter den Sprunggelenken; linkes Bein gestreckt, Fuß flach; Rumpf 35° vor.',
+     'BL': 'Gespiegelt nach links.'},
+    'Linker Fuß flach, linkes Knie gestreckt, Rücken gerade, Füße zeigen nach vorn.',
+    'Beide Füße flach am Boden.'),
+   [['A', 'VR', s(0.25)], ['VR', 'TR', s(0.25)], ['TR', 'BR', s(1.0)], ['BR', 'TR', s(0.6)], ['TR', 'A', s(0.4)],
+    ['A', 'VL', s(0.25)], ['VL', 'TL', s(0.25)], ['TL', 'BL', s(1.0)], ['BL', 'TL', s(0.6)], ['TL', 'A', s(0.4)]],
+   {'cam': [-0.3, -4.6, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 40},
+   soll={'BR': {'knieR': (90, 1), 'knieL': (0, 1), 'huefteR': (94, 2), 'rumpf': (35, 1), 'becken': (-66, -8, 60),
+                'fussabstand': (113, 2)},
+         'BL': {'knieL': (90, 1), 'knieR': (0, 1), 'huefteL': (94, 2), 'rumpf': (35, 1), 'becken': (66, -8, 60)},
+         'A': {'knieR': (2, 2), 'rumpf': (0, 2), 'becken': (None, None, 94)}})
