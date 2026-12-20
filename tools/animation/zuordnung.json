@@ -1303,7 +1303,7 @@
   "motion": "m-rear-delt-row"
  },
  "ex-dumbbell-rear-lunge": {
-  "motion": "m-reverse-lunge-db"
+  "motion": "a-dumbbell-rear-lunge"
  },
  "ex-dumbbell-scaption": {
   "motion": "m-scaption"

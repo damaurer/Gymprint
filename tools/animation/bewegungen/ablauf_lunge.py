@@ -781,3 +781,22 @@ mv('ex-dumbbell-lunges',
    props=[o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
    soll={'BR': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 40)},
          'A': {'griffR': (None, None, 84)}, 'BL': {'knieL': (90, 1)}})
+
+
+# ---------- #2068 Ausfallschritt rückwärts mit Kurzhanteln ----------
+_DR_R = [hanging_dumbbells(p) for p in lg_poses('L', hands=False, knee_back=0.12)[:4]]     # rechter Fuß hinten
+_DR_L = [hanging_dumbbells(p) for p in lg_poses('R', hands=False, knee_back=0.12)[:4]]
+mv('ex-dumbbell-rear-lunge',
+   {'A': _DR_R[0], 'VR': _DR_R[1], 'TR': _DR_R[2], 'BR': _DR_R[3], 'VL': _DR_L[1], 'TL': _DR_L[2], 'BL': _DR_L[3]},
+   ('Stand hüftbreit, Kurzhanteln 2 × 12,5 kg hängen seitlich (84 cm), Rumpf aufrecht.',
+    {'TR': 'Rechter Fuß 110 cm hinter dem linken auf dem Ballen.',
+     'BR': 'Unten: linkes Knie 90°, Schienbein senkrecht, Becken 49 cm, rechtes Knie 6 cm über dem Boden; Hanteln '
+           '39 cm.',
+     'BL': 'Gespiegelt.'},
+    'Vorderer Fuß, Arme.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   lg_seq(('A', 'VR', 'TR', 'BR'), 0.6, 1.0, 0.9) + lg_seq(('A', 'VL', 'TL', 'BL'), 0.6, 1.0, 0.9),
+   {'cam': [-3.8, 0.45, 0.90], 'target': [0.0, 0.45, 0.65], 'lens': 44},
+   props=[o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
+   soll={'BR': {'knieL': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 49), 'griffR': (None, None, 39)},
+         'A': {'griffR': (None, None, 84)}, 'BL': {'knieR': (90, 1)}})
