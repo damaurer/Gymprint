@@ -4547,7 +4547,7 @@
   "motion": "m-windmills"
  },
  "ex-windshield-wipers": {
-  "motion": "m-windshield-wipers"
+  "motion": "a-windshield-wipers"
  },
  "ex-worldgreatest": {
   "motion": "m-worlds-greatest"

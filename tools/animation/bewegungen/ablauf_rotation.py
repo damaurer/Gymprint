@@ -2475,3 +2475,46 @@ mv('ex-weighted-ball-side-bend', _BS,
    props=[{'t': 'ball', 'loc': bs_ball(), 'r': BS_BALL_R, 'color': '#2B3A55'},
           {'t': 'line', 'from': 'p:PL0', 'to': 'p:PL1', 'r': 0.115, 'color': '#24272F'}],
    soll={'A': {'knoechelL': (None, None, 9), 'kopf': (None, None, 74)}, 'B': {'kopf': (None, None, 112)}})
+
+
+# ---------- #2145 Scheibenwischer ----------
+# Hang an der Klimmzugstange (UE_BAR), Rumpf 30° nach hinten geneigt, Schultergelenke WW_SH unter der Stange; Beine
+# gestreckt geschlossen, Hüfte 150° gebeugt (Beine zeigen senkrecht nach oben, Füße gestreckt). Wischen: Becken und
+# Beine drehen um die Rumpfachse durch die Lende (rechts negativ).
+WW_SH = (0.0, 0.04, 1.625)
+WW_TURN = 75.0
+
+
+def wiper(deg):
+    from ablauf_lib import body, turn_about
+    p = body((0.0, 0.0, 1.20), -30.0, head=-10.0)
+    S = _sh_mid(p)
+    p.update(dx=p['dx'] + WW_SH[0] - S[0], dy=p['dy'] + WW_SH[1] - S[1], dz=p['dz'] + WW_SH[2] - S[2])
+    th = _sag(30.0 + 150.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [-sx * 0.02 + th[0], th[1], th[2]]
+        p['thigh' + sd] = dir_to('thigh' + sd, d)
+        p['shin' + sd] = dir_to('shin' + sd, d)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, 0.25, 1.0])
+        p = hand_to(p, sd, [sx * 0.25, 0.0, UE_BAR], [sx * 1.0, 0.3, 0.0], hand=[0.0, 0.0, 1.0])
+    if deg:
+        legs = ['root'] + [b + s_ for s_ in 'LR' for b in ('thigh', 'shin', 'foot')]
+        c, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, legs, [sm[i] - c[i] for i in range(3)], deg)
+    return p
+
+
+_WW = {'M': wiper(0.0), 'R': wiper(-WW_TURN), 'L': wiper(WW_TURN)}
+mv('ex-windshield-wipers', _WW,
+   ('Hang im Obergriff schulterbreit an der Klimmzugstange (225 cm), Arme gestreckt, Rumpf 30° nach hinten geneigt; '
+    'Beine gestreckt geschlossen senkrecht nach oben (Hüfte 150° gebeugt), Sprunggelenke 201 cm, Zehen 6 cm unter der '
+    'Stange und 32 cm vor dem Gesicht.',
+    {'R': 'Becken und Beine drehen 75° um die Rumpfachse nach rechts; die Füße schwenken auf einem Bogen um die '
+          'Rumpfachse 39 cm nach rechts und 14 cm tiefer.', 'L': 'Gespiegelt nach links.'},
+    'Schultern, Arme, Rumpf ohne Pendeln; Beine gestreckt.',
+    'Hände an der Stange.'),
+   [['M', 'R', s(1.0)], ['R', 'M', s(1.0)], ['M', 'L', s(1.0)], ['L', 'M', s(1.0)]],
+   {'cam': [0.3, -3.8, 1.60], 'target': [0.0, 0.0, 1.55], 'lens': 32},
+   props=__import__('geraete').klimmzugstange(0.0),
+   soll={'M': {'huefteR': (151, 3), 'knieR': (0, 3), 'ellbogenR': (2, 4)},
+         'R': {'huefteR': (152, 3), 'knieR': (0, 3)}})
