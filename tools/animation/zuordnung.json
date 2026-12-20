@@ -4218,7 +4218,7 @@
   "motion": "m-swim-crawl"
  },
  "ex-swimming-50m-sprints": {
-  "motion": "m-swim-crawl"
+  "motion": "a-swimming-50m-sprints"
  },
  "ex-t-bar-row-with-handle": {
   "motion": "m-row-tbar"

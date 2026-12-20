@@ -792,3 +792,82 @@ mv('ex-sprint', _SPR,
    {'cam': [-4.2, -0.10, 1.00], 'target': [0.0, -0.10, 0.85], 'lens': 40},
    soll={'TDR': {'knieR': (20, 3), 'rumpf': (10, 2)}, 'MSR': {'knieR': (40, 3)}, 'TOR': {'knieR': (10, 4)},
          'FLR': {'huefteL': (75, 3), 'knieL': (130, 2), 'knieR': (120, 2), 'griffR': (None, None, 150)}})
+
+
+# ---------- #2100 Schwimmen 50-m-Sprints (Kraul) ----------
+# Gebaut in Standhaltung und dann auf den Bauch gekippt (tilt gx 90): oben = vorn im Wasser, vorn = Wassertiefe. Je
+# Armzyklus (1,08 s) sechs Lagen: Eintauchen, Fassen, Zugmitte (Ellbogen 90°), Druckende am Oberschenkel, Austauchen,
+# Rückholen (Ellbogen hoch, 100°); links eine halbe Periode versetzt. Rollen 35–40° zur Seite des ziehenden Arms,
+# sechs Beinschläge je Zyklus (Füße 30 cm auf und ab). Wasseroberfläche durchscheinend auf 1,00 m (Beckenboden = Boden).
+SW_WATER = 1.00
+SW_ARM = {  # (Oberarm, Unterarm) in Standhaltung, rechte Seite (x nach außen negativ)
+    0: ([-0.10, -0.15, 1.0], [-0.08, -0.25, 1.0]),
+    1: ([-0.12, -0.55, 0.85], [-0.05, -0.95, 0.30]),
+    2: ([-0.15, -0.60, 0.80], [0.0, -0.80, -0.60]),
+    3: ([-0.08, -0.15, -1.0], [-0.05, -0.10, -1.0]),
+    4: ([-0.35, 0.80, -0.45], [-0.10, -0.10, -1.0]),
+    5: ([-0.30, 0.90, 0.25], [0.0, -0.60, 0.80]),
+}
+
+
+def swim_pose(k, head_turn=0.0):
+    from ablauf_lib import turn
+    from lib import BONES, tilt
+    from ablauf_lunge import joint
+    p = body((0.0, 0.0, 0.94), 0.0, head=0.0)
+    for side, sx, ph in (('R', 1, k % 6), ('L', -1, (k + 3) % 6)):
+        ua, fa = SW_ARM[ph]
+        p['upperarm' + side] = dir_to('upperarm' + side, [sx * ua[0], ua[1], ua[2]])
+        p['forearm' + side] = dir_to('forearm' + side, [sx * fa[0], fa[1], fa[2]])
+        p['hand' + side] = dir_to('hand' + side, [sx * fa[0], fa[1], fa[2]])
+    down = 'R' if k % 2 == 0 else 'L'
+    for side, sx in (('L', 1), ('R', -1)):
+        d = -0.17 if side == down else 0.17
+        p['thigh' + side] = dir_to('thigh' + side, [sx * 0.03, d * 0.6, -1.0])
+        p['shin' + side] = dir_to('shin' + side, [sx * 0.03, d * (1.6 if side == down else 0.6), -1.0])
+        p['foot' + side] = dir_to('foot' + side, [0.0, 0.25, -1.0])
+    p = turn(p, BONES, 35.0 * math.sin(math.radians(60.0 * k)), 'z')
+    if head_turn:
+        p = turn(p, ['neck', 'head'], head_turn, 'z')
+    q = tilt(p, gx=90)
+    c = _hip_c(q)
+    q['dx'] -= c[0]
+    q['dy'] -= c[1]
+    q['dz'] += SW_WATER - 0.12 - c[2]
+    return q
+
+
+_SW = {'K%d' % k: swim_pose(k) for k in range(6)}
+_SW.update({'H1': swim_pose(1, 50.0), 'H2': swim_pose(2, 60.0), 'H4': swim_pose(4, -50.0), 'H5': swim_pose(5, -60.0)})
+
+
+def _sw_seq():
+    fr = [4, 5, 4, 4, 5, 4]
+    names = []
+    for cyc in range(3):
+        for k in range(6):
+            n = 'K%d' % k
+            if cyc == 1 and k in (1, 2):
+                n = 'H%d' % k
+            if cyc == 2 and k in (4, 5):
+                n = 'H%d' % k
+            names.append(n)
+    names.append('K0')
+    return [[names[i], names[i + 1], fr[i % 6]] for i in range(len(names) - 1)]
+
+
+mv('ex-swimming-50m-sprints', _SW,
+   ('Kraul in Bauchlage, Körper waagerecht gestreckt, Hüfte knapp unter der Wasseroberfläche, Gesicht im Wasser, '
+    'Blick zum Beckenboden; Darstellung am Platz.',
+    {'K0': 'Rechte Hand taucht vor der rechten Schulter ein, Arm fast gestreckt; linke Hand am Oberschenkel.',
+     'K2': 'Zugmitte rechts: Ellbogen hoch, 90°, Unterarm senkrecht nach unten unter der Brust; Körper rollt nach '
+           'rechts.',
+     'K3': 'Rechte Hand am Oberschenkel, Arm gestreckt; linke Hand taucht ein.',
+     'K5': 'Rechts rückholen: Ellbogen voran über Wasser (100°), Hand nah am Wasser nach vorn.',
+     'H2': 'Atmung (jeder dritte Zug): Kopf dreht mit, Mund an der Oberfläche.'},
+    'Kopf in der Längsachse (außer Atmung), Körper waagerecht.',
+    'Im Wasser, kein Bodenkontakt.'),
+   _sw_seq(),
+   {'cam': [-2.4, -2.2, 2.00], 'target': [0.0, 0.25, 0.85], 'lens': 38},
+   props=[{'t': 'box', 'loc': [0.0, 0.3, SW_WATER], 'scale': [1.6, 2.2, 0.004], 'color': '#3A8FD0', 'alpha': 0.15}],
+   soll={'K2': {'ellbogenR': (90, 12)}, 'K5': {'ellbogenR': (100, 15)}})

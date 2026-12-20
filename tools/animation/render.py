@@ -140,7 +140,12 @@ for p in EX.get('props', []):
         bpy.ops.mesh.primitive_cube_add(location=p['loc'], scale=p['scale'])
         b = bpy.context.active_object
         b.rotation_euler = (math.radians(p.get('rot', 0)), 0, 0)
-        b.data.materials.append(solid('prop' + p.get('color', ''), p.get('color', '#2A3142')))
+        if p.get('alpha') is not None:  # durchscheinende Fläche, z. B. Wasseroberfläche
+            wm = mkmat('alpha' + p.get('color', '') + str(p['alpha']), p.get('color', '#2A3142'), 0.0, .6)
+            wm.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = p['alpha']
+            b.data.materials.append(wm)
+        else:
+            b.data.materials.append(solid('prop' + p.get('color', ''), p.get('color', '#2A3142')))
         if p.get('follow'):  # hebt sich mit einem Seil: z + ratio × (Länge − l0), z. B. Gewichtsstapel bei 2:1
             b['follow'] = json.dumps(p['follow']); b['base'] = list(p['loc']); PROPS.append(('follow', b))
         if p.get('pt'):  # bewegt mit einem Punkt aus der Pose (Werte <pt>x/y/z), "loc" ist dann der Versatz, z. B. Schlitten

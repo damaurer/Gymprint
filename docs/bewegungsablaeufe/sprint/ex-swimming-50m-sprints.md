@@ -16,7 +16,7 @@ Ohne Gerät; Schwimmbecken. Im Clip Wasserlinie als Fläche auf Rückenhöhe, Fi
 Bauchlage, Körper waagerecht gestreckt, Wasserlinie an der Stirn, Hüfte knapp unter der Oberfläche; Gesicht im Wasser,
 Blick zum Beckenboden.
 
-## Ablauf (ein Armzyklus 1,1 s, sechs Beinschläge)
+## Ablauf (ein Armzyklus 1,1 s, sechs Beinschläge; im Clip 1,08 s, drei Zyklen)
 
 1. **Rechte Hand taucht ein (0,0 s):** vor der rechten Schulter, 60 cm vor dem Kopf, Arm fast gestreckt.
 2. **Zug rechts (0,0–0,55 s):** Ellbogen bleibt hoch, Unterarm senkrecht nach unten (Ellbogen 90° in der Mitte, unter der
@@ -24,7 +24,7 @@ Blick zum Beckenboden.
 3. **Rückholen rechts (0,55–1,1 s):** Ellbogen voran über Wasser (Ellbogen 100° gebeugt, 20 cm über dem Wasser), Hand
    nah am Wasser nach vorn.
 4. **Links:** phasenversetzt um eine halbe Periode.
-5. **Rollen:** Schultern und Becken rollen je 40° zur Seite des ziehenden Arms; Atmung bei jedem dritten Zug: Kopf dreht
+5. **Rollen:** Schultern und Becken rollen je 35–40° zur Seite des ziehenden Arms; Atmung bei jedem dritten Zug: Kopf dreht
    mit, Mund an der Oberfläche.
 6. **Beine:** gestreckt mit lockeren Knien (bis 20° Beugung), Fußspitzen gestreckt, auf und ab 30 cm, 6 Schläge je
    Zyklus.
