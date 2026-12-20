@@ -4272,7 +4272,7 @@
   "motion": "m-twist-hips"
  },
  "ex-torso-twist": {
-  "motion": "m-torso-twist"
+  "motion": "a-torso-twist"
  },
  "ex-towel-superman": {
   "motion": "m-towel-superman"

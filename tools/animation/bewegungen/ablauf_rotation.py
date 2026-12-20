@@ -2186,3 +2186,36 @@ mv('ex-standing-cable-wood-chop', _CW,
    props=wc_props(_CW_T, CW_ROLLE, last=2),
    soll={'B': {'knieL': (35, 3), 'huefteL': (68, 4), 'ellbogenR': (2, 4), 'griffL': (None, None, 71)},
          'T': {'ellbogenR': (2, 4), 'griffR': (None, None, 185)}})
+
+
+# ---------- #2140 Rumpfdrehen ----------
+# Stand schulterbreit (squat_turn, Knie 10°: TT_HZ bisektiert), Oberarme waagerecht nach vorn (Schulter 90°), Ellbogen
+# 90°, Unterarme waagerecht übereinander vor der Brust (rechter oben); der Oberkörper dreht um die Rumpfachse.
+TT_HZ = 0.9238                                 # Knie 10°
+
+
+def torso_twist(deg, hz=None):
+    from ablauf_lib import turn_about
+    p = squat_turn(TT_HZ if hz is None else hz, 0.0, 0.0, 0.0)
+    for sd, sx, dz in (('L', 1, -0.07), ('R', -1, 0.07)):
+        p['upperarm' + sd] = dir_to('upperarm' + sd, [-sx * 0.12, -1.0, dz])
+        p['forearm' + sd] = dir_to('forearm' + sd, [-sx * 1.0, 0.12, 0.0])
+        p['hand' + sd] = dir_to('hand' + sd, [-sx * 1.0, 0.10, -0.05])
+    if deg:
+        cm, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, UPPER, [sm[i] - cm[i] for i in range(3)], deg)
+    return p
+
+
+_TT = {'M': torso_twist(0.0), 'R': torso_twist(-50.0), 'L': torso_twist(50.0)}
+mv('ex-torso-twist', _TT,
+   ('Stand schulterbreit, Knie 10°; Oberarme waagerecht nach vorn (Schulter 90°), Ellbogen 90°, Unterarme waagerecht '
+    'übereinander vor der Brust (rechter oben).',
+    {'R': 'Brustkorb dreht 50° nach rechts; die Arme bleiben vor der Brust, die Ellbogen ziehen einen waagerechten '
+          'Bogen.', 'L': 'Gespiegelt nach links.'},
+    'Becken nach vorn, Knie, Füße.',
+    'Füße flach am Boden.'),
+   [['M', 'R', s(0.6)], ['R', 'M', s(0.6)], ['M', 'L', s(0.6)], ['L', 'M', s(0.6)]] * 2,
+   {'cam': [0.6, -2.6, 2.20], 'target': [0.0, 0.0, 1.10], 'lens': 34},
+   soll={'M': {'knieR': (10, 3), 'ellbogenR': (90, 4), 'ellbogenL': (90, 4), 'becken_quer': (0, 2)},
+         'R': {'becken_quer': (0, 2), 'ellbogenR': (90, 4)}})
