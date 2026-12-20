@@ -4110,7 +4110,7 @@
   "motion": "m-stepmill"
  },
  "ex-step-up-with-knee-raise": {
-  "motion": "m-step-up-knee"
+  "motion": "a-step-up-with-knee-raise"
  },
  "ex-stepup": {
   "motion": "m-step-up-db"

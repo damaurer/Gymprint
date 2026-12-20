@@ -1647,3 +1647,64 @@ mv('ex-split-squat-with-dumbbells', {'A': hanging_dumbbells(_BG_TOP), 'B': hangi
    props=G.flachbank(0.0, _BG_EDGE + 0.61, BANK) + [o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)],
    soll={'A': {'knieR': (5, 1), 'rumpf': (0, 2), 'becken': (None, None, 82)},
          'B': {'knieR': (95, 1), 'rumpf': (0, 2), 'becken': (None, None, 49)}})
+
+
+# ---------- #2086 Step-up mit Knieheben ----------
+# Box 45 cm, Fußspitzen 20 cm davor (Vorderkante 37 cm vor den Sprunggelenken), oben Sprunggelenke 46 cm vor dem Start.
+# Oben: Hüftbeugung 110° (Oberschenkel 20° über der Waagerechten), das Knie steht damit 15 cm über den Hüftgelenken.
+KR_BOX = 0.45
+
+
+def swing_arms(p, front):
+    """Arme gegengleich im Laufschwung: Arm front 40° vor, der andere 30° zurück, Ellbogen 90°."""
+    for side, deg in ((front, 40.0), ('R' if front == 'L' else 'L', -30.0)):
+        sx = 1 if side == 'L' else -1
+        a = math.radians(deg)
+        u = [sx * 0.08, -math.sin(a), -math.cos(a)]
+        f = [0.0, -math.cos(a), math.sin(a)]
+        p['upperarm' + side] = dir_to('upperarm' + side, u)
+        p['forearm' + side] = dir_to('forearm' + side, f)
+        p['hand' + side] = dir_to('hand' + side, f)
+    return p
+
+
+def knee_raise_poses(lead):
+    """Step-up mit dem Bein lead, oben das andere Knie bis Hüfte 110° (Unterschenkel hängt)."""
+    tr = 'L' if lead == 'R' else 'R'
+    P = {k: hands_free(p) for k, p in step_up_poses(KR_BOX, SU_ANK, lead).items()}
+    K = dict(P['T'])
+    a = math.radians(20.0)
+    H = joint(K, 'thigh' + tr)
+    K['thigh' + tr] = dir_to('thigh' + tr, [0.0, -math.cos(a), math.sin(a)])
+    K['shin' + tr] = dir_to('shin' + tr, [0.0, 0.0, -1.0])
+    K['foot' + tr] = dir_to('foot' + tr, _deg_foot(-40))
+    P['K'] = swing_arms(K, lead)
+    del P['T']
+    return P
+
+
+_KR = {}
+for _ld, _sfx in (('L', 'L'), ('R', 'R')):
+    _KR.update({k + _sfx: p for k, p in knee_raise_poses(_ld).items()})
+_KR['A'] = _KR.pop('AL')
+del _KR['AR']
+
+
+def _kr_seq(x):
+    return [['A', 'R1' + x, s(0.5), ['RA1' + x, 'RA2' + x]], ['R1' + x, 'K' + x, s(1.0), ['M' + x, 'UA2' + x, 'UA1' + x]],
+            ['K' + x, 'R1' + x, s(0.9), ['UA1' + x, 'UA2' + x, 'M' + x]], ['R1' + x, 'A', s(0.6), ['RA2' + x, 'RA1' + x]]]
+
+
+mv('ex-step-up-with-knee-raise', _KR,
+   ('Stand hüftbreit, Fußspitzen 20 cm vor der 45 cm hohen Box (Vorderkante 37 cm vor den Sprunggelenken), Arme hängen.',
+    {'R1L': 'Linker Fuß ganz auf der Box (Sprunggelenk 46 cm vor dem Start).',
+     'KL': 'Oben auf dem gestreckten linken Bein (Hüftgelenke 139 cm); rechte Hüfte 110° gebeugt, Knie 154 cm, '
+           'Unterschenkel hängt; linker Arm 40° vor, rechter 30° zurück, Ellbogen 90°.',
+     'KR': 'Gespiegelt: rechtes Bein führt, linkes Knie hoch.'},
+    'Standbein oben gestreckt, Rumpf aufrecht.',
+    'Füße flach auf Boden bzw. Box, Fersen nicht über der Kante.'),
+   _kr_seq('L') + _kr_seq('R'),
+   {'cam': [-5.0, -2.2, 1.20], 'target': [0.0, -0.25, 1.00], 'lens': 46},
+   props=G.kasten(0.0, SU_EDGE, KR_BOX),
+   soll={'KL': {'knieL': (0, 3), 'huefteR': (110, 2), 'rumpf': (0, 2), 'becken': (None, None, 139)},
+         'KR': {'knieR': (0, 3), 'huefteL': (110, 2), 'rumpf': (0, 2), 'becken': (None, None, 139)}})
