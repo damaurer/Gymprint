@@ -5,6 +5,7 @@ import math
 
 import geraete as G
 from ablauf_lib import ROOT0, ankle_to, body, dir_to, hand_to, s
+from lib import _blen
 
 M = {}
 SPEC = {}
@@ -260,10 +261,11 @@ def bear_trunk(hip_z=BC_HIP, sh_z=BC_SH):
     return p
 
 
-def ball_foot(p, side, x, yv, up=0.0):
-    """Fuß auf dem Ballen: Sprunggelenk BC_ANK (+ up) hoch, Zehen 4,7 cm über dem Boden (bzw. mit angehoben)."""
-    p = ankle_to(p, side, [x, -yv, BC_ANK + up], pole=(0.0, -1.0, -1.2))
-    dz = BC_ANK - 0.047
+def ball_foot(p, side, x, yv, up=0.0, ank=None):
+    """Fuß auf dem Ballen: Sprunggelenk ank (Standard BC_ANK, + up) hoch, Zehen 4,7 cm über dem Boden."""
+    ank = BC_ANK if ank is None else ank
+    p = ankle_to(p, side, [x, -yv, ank + up], pole=(0.0, -1.0, -1.2))
+    dz = ank - 0.047
     p['foot' + side] = dir_to('foot' + side, [0.0, -math.sqrt(0.173 ** 2 - dz ** 2), -dz])
     return p
 
@@ -342,3 +344,48 @@ mv('ex-bear-crawl-sled-drags', _BS,
    soll={'A': {'knieR': (70, 3), 'knieL': (30, 3), 'huefteR': (100, 5), 'becken': (None, None, 70),
                'schulterR': (None, None, 60)},
          'C': {'knieL': (70, 3), 'knieR': (30, 3), 'huefteL': (100, 5)}})
+
+
+# ---------- #2000 Bärengang ----------
+# Knie 90° unter den Hüftgelenken, Kniegelenk 10 cm hoch (Kniescheibe 5 cm über dem Boden), Unterschenkel waagerecht;
+# Hüfte 55 cm, Schultern 57 cm. Gang über Kreuz mit mitgeführter Ansicht: Kontakte gleiten je halben Doppelschritt
+# 10 cm nach hinten, Hand und Fuß in der Luft setzen 20 cm (am Boden gemessen) vor.
+BW_HIP, BW_SH, BW_KNEE_Z = 0.55, 0.57, 0.10
+
+
+def bear_crawl():
+    import messung
+    t = bear_trunk(BW_HIP, BW_SH)
+    sh = messung.winkel(t, ROOT0)[1]['schulterR'][1] / 100
+    knee_y = 0.0                                           # Knie unter den Hüftgelenken
+    ank_y = knee_y - _blen('shinR')                        # Unterschenkel waagerecht
+    half = 0.05
+
+    def pose(feet, hands, swing_foot=None, swing_hand=None):
+        p = dict(t)
+        for side, yv in feet.items():
+            p = ball_foot(p, side, BC_FX if side == 'L' else -BC_FX, yv, 0.03 if side == swing_foot else 0.0,
+                          ank=BW_KNEE_Z)
+        for side, yv in hands.items():
+            p = palm(p, side, BC_HX if side == 'L' else -BC_HX, yv, 0.03 if side == swing_hand else 0.0)
+        return p
+    f0, f1, h0, h1 = ank_y + half, ank_y - half, sh + half, sh - half
+    return {'A': pose({'R': f0, 'L': f1}, {'R': h1, 'L': h0}),
+            'B': pose({'R': ank_y, 'L': ank_y}, {'R': sh, 'L': sh}, 'L', 'R'),
+            'C': pose({'R': f1, 'L': f0}, {'R': h0, 'L': h1}),
+            'D': pose({'R': ank_y, 'L': ank_y}, {'R': sh, 'L': sh}, 'R', 'L')}
+
+
+mv('ex-bear-crawl', bear_crawl(),
+   ('Vierfüßlerstand mit gehobenen Knien: Hände unter den Schultern (33 cm), Fußballen hüftbreit, Knie 90° unter den '
+    'Hüftgelenken 5 cm über dem Boden, Rücken waagerecht (Hüfte 55 cm, Schultern 57 cm).',
+    {'A': 'Rechter Fuß und linke Hand vorn, linker Fuß und rechte Hand hinten.',
+     'B': 'Rechte Hand und linker Fuß heben 3 cm ab und setzen 20 cm vor, der Rumpf schiebt 10 cm vor.',
+     'C': 'Linker Fuß und rechte Hand vorn.',
+     'D': 'Linke Hand und rechter Fuß setzen vor.'},
+    'Rücken flach, Hüfte auf Schulterhöhe, Knie 3–7 cm über dem Boden; Becken dreht höchstens 5°.',
+    'Hände und Fußballen am Boden, Knie nie; Ansicht geht mit der Person mit.'),
+   [['A', 'B', 7], ['B', 'C', 7], ['C', 'D', 7], ['D', 'A', 8]] * 4,
+   {'cam': [-2.0, -2.3, 0.70], 'target': [0.0, -0.15, 0.32], 'lens': 34},
+   soll={'A': {'knieR': (90, 10), 'knieL': (90, 10), 'becken': (None, None, 55), 'schulterR': (None, None, 57)},
+         'B': {'knieR': (90, 4), 'knieL': (90, 5), 'huefteR': (90, 3), 'rumpf': (90, 3)}})

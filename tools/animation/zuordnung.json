@@ -346,7 +346,7 @@
   "motion": "m-curl-bayesian"
  },
  "ex-bear-crawl": {
-  "motion": "m-bear-crawl"
+  "motion": "a-bear-crawl"
  },
  "ex-bear-crawl-pull-through": {
   "motion": "m-bear-pull-through"
