@@ -13,7 +13,7 @@ Geräte: [Langhantel](../geraete/langhantel.md) 20 kg, [Rack](../geraete/rack.md
 
 ## Ausgangsposition
 
-Stange auf dem oberen Trapez (145 cm), Obergriff breit; Stand schulterbreit, Knie gestreckt.
+Stange auf dem oberen Trapez (149 cm), Obergriff breit; Stand schulterbreit, Knie gestreckt.
 
 ## Ablauf (eine Wiederholung beidseitig 5,0 s)
 
@@ -26,7 +26,7 @@ Stange auf dem oberen Trapez (145 cm), Obergriff breit; Stand schulterbreit, Kni
 
 | Punkt | Mitte | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | über dem Becken | 25 cm seitlich | Bogen um die Taille |
+| Kopf | über dem Becken | 27 cm seitlich | Bogen um die Taille |
 
 ## Bleibt ruhig
 

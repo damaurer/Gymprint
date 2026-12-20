@@ -106,3 +106,71 @@ mv('ex-advanced-kettlebell-windmill', {'A': _AW_A, 'B': _AW_B},
    {'cam': [0.0, -3.6, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 36},
    props=kb_rack_props('R', KB_COLOR),
    soll={'A': {'knieR': (2, 3), 'ellbogenR': (0, 3)}, 'B': {'knieR': (2, 3), 'ellbogenR': (0, 3)}})
+
+
+# ---------- Langhantel auf dem Rücken, mit dem Oberkörper gekippt ----------
+BAR_SEGS = ((-0.655, 0.655, 0.014, '#B8BEC9'), (0.655, 0.685, 0.0375, '#B8BEC9'), (-0.685, -0.655, 0.0375, '#B8BEC9'),
+            (0.685, 1.10, 0.025, '#B8BEC9'), (-1.10, -0.685, 0.025, '#B8BEC9'))
+
+
+def back_bar_tilted(p, hx=0.40, plate=(0.225, 0.045, '#2E7D4F')):
+    """Stange auf dem oberen Trapez quer zur Schulterlinie (kippt mit dem Rumpf): 4 cm über und 5 cm hinter der
+    Schultermitte (im Rumpfrahmen); Hände im Obergriff hx neben der Mitte. Pose-Punkte BB (Mitte) und BB<i>a/b."""
+    from ablauf_lunge import BB_BACK, BB_UP
+    sm, c = _sh_mid(p), _hip_mid(p)
+    up = _unit([sm[i] - c[i] for i in range(3)])
+    u = _unit([joint(p, 'upperarmL')[i] - joint(p, 'upperarmR')[i] for i in range(3)])
+    b = back_dir(p)
+    m = [sm[i] + BB_UP * up[i] + BB_BACK * b[i] for i in range(3)]
+    q = dict(p, BBx=m[0], BBy=m[1], BBz=m[2])
+    pts = list(BAR_SEGS)
+    if plate:
+        pts += [(0.69, 0.69 + plate[1], plate[0], plate[2]), (-0.69 - plate[1], -0.69, plate[0], plate[2])]
+    for i, (a, e, r, col) in enumerate(pts):
+        for k, t in (('a', a), ('b', e)):
+            q.update({'BB%d%s%s' % (i, k, ax): m[j] + t * u[j] for j, ax in enumerate('xyz')})
+    for side, sx in (('L', 1), ('R', -1)):
+        t = [m[i] + sx * hx * u[i] for i in range(3)]
+        q = hand_to(q, side, t, [sx * 0.3 * u[0] + 0.6 * b[0] - up[0], sx * 0.3 * u[1] + 0.6 * b[1] - up[1],
+                                  sx * 0.3 * u[2] + 0.6 * b[2] - up[2]],
+                    hand=[0.1 * b[0] + 0.8 * up[0] + 0.6 * b[0], 0.8 * up[1] + 0.6 * b[1], 0.8 * up[2] + 0.6 * b[2]])
+    return q
+
+
+def bar_props(plate=(0.225, 0.045, '#2E7D4F')):
+    import geraete as G
+    pts = list(BAR_SEGS) + ([(0, 0, plate[0], plate[2]), (0, 0, plate[0], plate[2])] if plate else [])
+    return [G.rohr('p:BB%da' % i, 'p:BB%db' % i, r, col, 0.9 if col == '#B8BEC9' else 0.0)
+            for i, (_, _, r, col) in enumerate(pts)]
+
+
+def stand_trunk(side=0.0, lean=0.0, roll=0.0, x=0.16, hz=0.935, head=None):
+    """Stand mit Füßen x neben der Mitte, Rumpf mit Seitneigung (side > 0 nach links, nur Wirbelsäule)."""
+    p = tg_trunk((0.0, 0.0, hz), lean, side, 0.0, head)
+    if roll:
+        from ablauf_lib import turn_about
+        from lib import BONES
+        c, sm = _hip_mid(p), _sh_mid(p)
+        p = turn_about(p, [b for b in BONES if b != 'root' and not b.startswith(('thigh', 'shin', 'foot'))],
+                       [sm[i] - c[i] for i in range(3)], -roll)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * x, 0.0, LG_ANK], pole=(0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+    return p
+
+
+# ---------- #2103 Seitbeugen mit Langhantel ----------
+_SB = {'A': back_bar_tilted(stand_trunk(), plate=None), 'R': back_bar_tilted(stand_trunk(-25.0), plate=None),
+       'L': back_bar_tilted(stand_trunk(25.0), plate=None)}
+mv('ex-barbell-side-bend', _SB,
+   ('Langhantel 20 kg (Stange ohne Scheiben) auf dem oberen Trapez (149 cm), Obergriff breit; Stand '
+    'schulterbreit, Knie gestreckt; Rack dahinter.',
+    {'R': 'Rumpf 25° seitlich nach rechts aus der Taille, Becken waagerecht; die Stange kippt mit (rechtes Ende 45 cm '
+          'tiefer).', 'L': 'Gespiegelt nach links.'},
+    'Becken, Beine; kein Vor- oder Zurückneigen.',
+    'Füße flach am Boden.'),
+   [['A', 'R', s(1.2)], ['R', 'R', s(0.4)], ['R', 'A', s(0.9)], ['A', 'L', s(1.2)], ['L', 'L', s(0.4)],
+    ['L', 'A', s(0.9)]],
+   {'cam': [0.0, -3.8, 1.30], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+   props=bar_props(None) + __import__('geraete').rack(0.0, 0.55),
+   soll={'A': {'knieR': (2, 3), 'griffR': (None, None, 149)}, 'R': {'becken_quer': (0, 1)}})
