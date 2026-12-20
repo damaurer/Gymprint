@@ -1233,3 +1233,59 @@ mv('ex-reverse-plank', {'S': _RP_S, 'H': _RP_H},
    soll={'S': {'huefteR': (60, 3), 'rumpf': (-30, 2), 'ellbogenR': (0, 4), 'hueftR': (None, None, 9.5)},
          'H': {'huefteR': (6, 3), 'knieR': (0, 2), 'ellbogenR': (0, 6), 'ellbogenL': (0, 6),
                'hueftR': (None, None, 36), 'schulterR': (None, None, 59)}})
+
+
+# ---------- #2037 Einarmiger Plank mit Rudern ----------
+# Hoher Stütz auf der linken flachen Hand (Arm gestreckt), Füße 60 cm auseinander; rechte Hand am Henkel einer
+# 16-kg-Kettlebell senkrecht unter der rechten Schulter (Kugel am Boden, Griffmitte 21 cm über der Kugelmitte).
+SR_AX = 0.30
+
+
+def sr_alpha(solve=False):
+    if not solve:
+        return SR_ALPHA
+    from lib import _blen
+    L = _blen('upperarmL') + _blen('forearmL') - 2e-4
+    lo, hi = 5.0, 40.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        p = hands_flat(pike(m, 0, ax=SR_AX))
+        lo, hi = (m, hi) if math.dist(joint(p, 'upperarmL'), joint(p, 'handL')) < L else (lo, m)
+    return hi
+
+
+SR_ALPHA = 22.50                         # sr_alpha(True)
+
+
+def sr_pose(grip_back, grip_z, pole):
+    from ablauf_carry import KF_DROP
+    a = sr_alpha()
+    p = hands_flat(pike(a, 0, ax=SR_AX, head=90 - a + 12))
+    S = joint(p, 'upperarmR')
+    g = [S[0] - 0.02, S[1] + grip_back, grip_z]
+    p = arm_exact(p, 'R', g, pole)
+    return dict(p, KBRx=g[0], KBRy=g[1], KBRz=grip_z - KF_DROP)
+
+
+def single_arm_row():
+    from ablauf_carry import KB_COLOR, kb_rack_props
+    poses = {'S': sr_pose(0.0, 0.315, [-0.3, 1.0, 0.3]), 'M': sr_pose(0.20, 0.40, [-0.25, 0.8, 0.7]),
+             'T': sr_pose(0.37, 0.47, [-0.2, 0.6, 1.0])}
+    return poses, kb_rack_props('R', KB_COLOR)
+
+
+_SR, _SR_PROPS = single_arm_row()
+mv('ex-single-arm-plank-to-row', _SR,
+   ('Hoher Stütz: linke Hand flach unter der linken Schulter, Arm gestreckt (Schultergelenke 59 cm), Füße 60 cm '
+    'auseinander; rechte Hand am Henkel einer 16-kg-Kettlebell senkrecht unter der rechten Schulter (Griffmitte 31 cm, '
+    'Ellbogen 126°).',
+    {'S': 'Kettlebell am Boden, Gewicht auf der linken Hand.',
+     'M': 'Der rechte Ellbogen zieht nah am Rumpf nach oben hinten.',
+     'T': 'Kettlebell 15 cm gehoben neben der Hüfte (Ellbogen 100°), Becken waagerecht; halten, langsam abstellen.'},
+    'Becken ohne Drehung, linker Arm, Beine.',
+    'Linke Hand und Fußballen am Boden.'),
+   [['S', 'M', 12], ['M', 'T', 12], ['T', 'T', 12], ['T', 'M', 18], ['M', 'S', 18]] * 2,
+   {'cam': [-1.9, -2.9, 0.70], 'target': [0.0, -0.75, 0.35], 'lens': 32},
+   props=[G.matte((0.0, -0.70), laengs='y')] + _SR_PROPS,
+   soll={'S': {'ellbogenL': (0, 4), 'ellbogenR': (126, 3), 'schulterR': (None, None, 59), 'fussabstand': (60, 2)},
+         'T': {'ellbogenR': (100, 3), 'griffR': (None, None, 47), 'becken_quer': (0, 2)}})

@@ -3631,7 +3631,7 @@
   "motion": "m-jammer-one"
  },
  "ex-single-arm-plank-to-row": {
-  "motion": "m-plank-row-one"
+  "motion": "a-single-arm-plank-to-row"
  },
  "ex-single-arm-preacher-curl": {
   "motion": "m-curl-preacher-one"
