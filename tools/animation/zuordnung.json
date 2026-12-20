@@ -3379,7 +3379,7 @@
   "motion": "m-tri-dip-machine"
  },
  "ex-seated-dumbbell-calf-raise": {
-  "motion": "m-calf-seated-db"
+  "motion": "a-seated-dumbbell-calf-raise"
  },
  "ex-seated-dumbbell-curl": {
   "motion": "m-curl-seated"

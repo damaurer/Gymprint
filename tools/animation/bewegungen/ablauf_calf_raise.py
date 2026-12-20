@@ -1154,3 +1154,36 @@ mv('ex-seated-calf', {'A': sc_a, 'B': sc_b},
    soll={'A': {'knieR': (90, 3), 'knieL': (90, 3), 'rumpf': (10, 3)},
          'B': {'rumpf': (10, 3)},
          'Weg': {'griffR': ('A', 'B', (0, -5, SC_RISE))}})
+
+
+# ---------- ex-seated-dumbbell-calf-raise (#1965): Flachbank, Stufe 7 cm, Kurzhanteln hochkant auf den Knien ----------
+def upright_db(name, color='#24272F'):
+    """Kurzhantel hochkant am Pose-Punkt name (Mitte des Griffs), Köpfe Ø 15 cm 12 cm über und unter der Mitte."""
+    def rel(z):
+        return {'at': 'p:' + name, 'off': [0.0, 0.0, z]}
+    return [G.rohr(rel(-0.12), rel(0.12), 0.015, '#8A8F99', metal=1.0),
+            G.rohr(rel(-0.145), rel(-0.10), 0.075, color), G.rohr(rel(0.10), rel(0.145), 0.075, color)]
+
+
+def sdb(d):
+    p = seated((BS_HIPF, BS_HIPZ), BS_BALL, d, x=0.10, lean=10)
+    for side, out in (('L', 1), ('R', -1)):
+        c = thigh_point(p, side, 0.05, 0.07 + 0.145)
+        p = dict(p, **{'DB' + side + 'x': c[0], 'DB' + side + 'y': c[1], 'DB' + side + 'z': c[2]})
+        p = hand_to(p, side, [c[0], c[1], c[2] + 0.13], (out * 0.7, 0.4, -0.5), hand=[0.0, -0.3, -1.0])
+    return p
+
+
+mv('ex-seated-dumbbell-calf-raise', {'A': sdb(15), 'B': sdb(-35)},
+   ('Sitz im vorderen Drittel der Flachbank, Fußballen auf der Kante einer 7 cm hohen Stufe 30 cm vor der Bank, Fersen '
+    'frei, hüftbreit; Knie 90°, Unterschenkel senkrecht; Kurzhanteln (2 × 20 kg) stehen hochkant auf den Oberschenkeln '
+    'direkt hinter den Knien, die Hände halten die oberen Köpfe; Rumpf 10° vorgeneigt.',
+    {'A': 'Sprunggelenke 15° Dorsalflexion.',
+     'B': 'Sprunggelenke 35° Plantarflexion, Knie und Hanteln 10 cm höher; 0,5 s gehalten.'},
+    'Gesäß, Rumpf, Hände an den Hanteln.', 'Gesäß auf der Bank, Fußballen auf der Stufe.'),
+   seq=[['A', 'B', s(1.0)], ['B', 'B', s(0.5)], ['B', 'A', s(2.0)]],
+   cam={'cam': [-3.0, -0.60, 0.60], 'target': [0.0, -0.20, 0.55], 'lens': 40}, ground='none',
+   props=G.flachbank(0.0, 0.145, laengs='x') + [block(BS_BALL[0])] + upright_db('DBL') + upright_db('DBR'),
+   soll={'A': {'knieR': (90, 3), 'knieL': (90, 3), 'rumpf': (10, 3)},
+         'B': {'rumpf': (10, 3)},
+         'Weg': {'griffR': ('A', 'B', (0, -6, 10))}})
