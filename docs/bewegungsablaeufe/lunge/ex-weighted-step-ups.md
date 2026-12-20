@@ -13,11 +13,12 @@ Geräte: [Langhantel](../geraete/langhantel.md) 40 kg, [Plyo-Box und Stepper (Ka
 
 ## Ausgangsposition
 
-Stange auf dem oberen Trapez (145 cm); Stand hüftbreit vor der Box.
+Stange auf dem oberen Trapez (149 cm); Stand hüftbreit, Fußspitzen 20 cm vor der Box.
 
-## Ablauf (eine Wiederholung beidseitig 8,0 s)
+## Ablauf (eine Wiederholung beidseitig 8,0 s; im Clip auf 6,0 s gerafft)
 
-1. **Rechts hoch (0,0–1,8 s):** rechter Fuß auf die Box, Becken 90 → 135 cm, linker Fuß dazu.
+1. **Rechts hoch (0,0–1,8 s):** rechter Fuß auf die Box (Ferse 10 cm hinter der Vorderkante, rechtes
+   Knie 95°), Becken 94 → 139 cm, linker Fuß dazu.
 2. **Hinunter (1,8–4,0 s).**
 3. **Links führt (4,0–8,0 s).**
 
@@ -25,7 +26,7 @@ Stange auf dem oberen Trapez (145 cm); Stand hüftbreit vor der Box.
 
 | Punkt | Unten | Oben | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 190 cm | schräg hoch |
+| Stange | 149 cm | 194 cm, 54 cm weiter vorn | schräg hoch |
 
 ## Bleibt ruhig
 

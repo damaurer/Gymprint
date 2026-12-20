@@ -1849,3 +1849,39 @@ mv('ex-unilateral-lunges', {'A': _UL_A, 'B': _UL_B},
    {'cam': [-3.6, 0.45, 0.90], 'target': [0.0, 0.45, 0.75], 'lens': 40},
    soll={'A': {'knieL': (10, 1), 'knieR': (10, 1), 'rumpf': (0, 2), 'becken': (None, None, 84)},
          'B': {'knieR': (90, 1), 'rumpf': (0, 2), 'becken': (None, None, 53), 'zehenL': (None, -90, None)}})
+
+
+# ---------- #2090 Step-ups mit Langhantel im Wechsel (Box 45 cm) ----------
+# Füße wie #2087 (Ferse 10 cm hinter der Vorderkante), Stange 40 kg auf dem oberen Trapez. Clip in 6 s statt 8 s.
+def stepup_bar_poses(lead):
+    P = stepup_poses(lead)
+    return {k: with_back_bar(p) for k, p in P.items()}
+
+
+_WS = {}
+for _ld in 'RL':
+    _WS.update({k + _ld: p for k, p in stepup_bar_poses(_ld).items()})
+_WS['A'] = _WS.pop('AR')
+del _WS['AL']
+
+
+def _ws_seq(x):
+    return [['A', 'R1' + x, s(0.45), ['RA1' + x, 'RA2' + x]], ['R1' + x, 'T' + x, s(0.9), ['M' + x, 'UA2' + x, 'UA1' + x]],
+            ['T' + x, 'R1' + x, s(0.9), ['UA1' + x, 'UA2' + x, 'M' + x]], ['R1' + x, 'A', s(0.75), ['RA2' + x, 'RA1' + x]]]
+
+
+mv('ex-weighted-step-ups', _WS,
+   ('Langhantel 40 kg auf dem oberen Trapez (149 cm); Stand hüftbreit, Fußspitzen 20 cm vor der 45 cm hohen Box.',
+    {'R1R': 'Rechter Fuß ganz auf der Box (Ferse 10 cm hinter der Vorderkante), rechtes Knie 95°.',
+     'MR': 'Rumpf 15° vor, Becken über dem rechten Fuß, linker Fuß löst sich ohne Abdruck.',
+     'TR': 'Oben: beide Füße auf der Box, Knie gestreckt, Becken 139 cm; Stange 194 cm, 54 cm vor dem Start.',
+     'R1L': 'Gespiegelt: linker Fuß führt.'},
+    'Stange waagerecht auf dem Trapez.',
+    'Füße flach auf Boden bzw. Box, Fersen nicht über der Kante.'),
+   _ws_seq('R') + _ws_seq('L'),
+   {'cam': [-5.0, -2.0, 1.20], 'target': [0.0, -0.25, 1.00], 'lens': 48},
+   props=G.kasten(0.0, SU_EDGE, KR_BOX) + G.langhantel('BB', scheibe=SCHEIBE_10),
+   soll={'A': {'knieR': (0, 3), 'griffR': (None, -6, 149)},
+         'R1R': {'knieR': (95, 1), 'rumpf': (0, 2)},
+         'MR': {'rumpf': (15, 1)},
+         'TR': {'knieR': (2, 3), 'knieL': (2, 3), 'becken': (None, 54, 139), 'griffR': (None, 48, 194)}})

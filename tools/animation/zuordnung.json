@@ -4508,7 +4508,7 @@
   "motion": "m-squat-belt-benches"
  },
  "ex-weighted-step-ups": {
-  "motion": "m-step-up-bar"
+  "motion": "a-weighted-step-ups"
  },
  "ex-wide-grip-barbell-bench-press": {
   "motion": "m-bench-press-wide"
