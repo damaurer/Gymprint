@@ -28,16 +28,16 @@ TUCK_SHIN = [0.0, 1.0, 0.10]          # Schienbein steigt nach hinten leicht an 
 TUCK_FOOT = [0.0, -0.45, -0.89]       # Fuß vom Sprunggelenk schräg nach vorn unten auf die Zehen
 
 
-def kneel(a, b, head=None):
-    """Oberschenkel a Grad aus der Senkrechten nach vorn, Rumpf b Grad vorgeneigt."""
+def kneel(a, b, head=None, kz=KN_Z, shin=TUCK_SHIN, foot=TUCK_FOOT):
+    """Oberschenkel a Grad aus der Senkrechten nach vorn, Rumpf b Grad vorgeneigt; Kniegelenke kz hoch."""
     r = math.radians(a)
-    hip = (0.0, -THIGH * math.sin(r), KN_Z + THIGH * math.cos(r))
+    hip = (0.0, -THIGH * math.sin(r), kz + THIGH * math.cos(r))
     p = body(hip, b, head=b if head is None else head)
     for side, sx in (('L', 1), ('R', -1)):
         h = joint(p, 'thigh' + side)
-        p['thigh' + side] = dir_to('thigh' + side, [sx * KN_X - h[0], -h[1], KN_Z - h[2]])
-        p['shin' + side] = dir_to('shin' + side, TUCK_SHIN)
-        p['foot' + side] = dir_to('foot' + side, TUCK_FOOT)
+        p['thigh' + side] = dir_to('thigh' + side, [sx * KN_X - h[0], -h[1], kz - h[2]])
+        p['shin' + side] = dir_to('shin' + side, shin)
+        p['foot' + side] = dir_to('foot' + side, foot)
     return p
 
 
@@ -233,3 +233,81 @@ mv('ex-barbell-ab-rollout', barbell_pike(),
    props=G.langhantel('BR', scheibe=(0.225, 0.065, '#2F5DA8')),
    soll={'P0': {'huefteR': (0, 3), 'ellbogenR': (0, 3), 'knieR': (0, 3)},
          'P3': {'huefteR': (90, 3), 'ellbogenR': (0, 3), 'knieR': (0, 3)}})
+
+
+# ---------- #2022 Langhantel-Rollout von der Bank ----------
+# Quer auf der Flachbank kniend: Kniegelenke 6 cm über dem Polster (44 cm), Schienbeine waagerecht nach hinten,
+# Füße hängen hinter der Bank, Bankkante 10 cm vor den Knien.
+RB_KZ = 0.50
+RB_SHIN = [0.0, 1.0, 0.0]
+RB_FOOT = [0.0, 0.8, -0.6]
+RB_EDGE = 0.10
+
+
+def rb_kneel(a, b, head=None):
+    return kneel(a, b, head, kz=RB_KZ, shin=RB_SHIN, foot=RB_FOOT)
+
+
+def rb_hip90(a):
+    """Rumpfneigung, bei der die Hüfte (gemessen) 90° gebeugt ist."""
+    from messung import winkel
+    lo, hi = 40.0, 170.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if winkel(rb_kneel(a, m), ROOT0)[0]['huefteR'] < 90 else (lo, m)
+    return (lo + hi) / 2
+
+
+def rb_start(solve=False):
+    """Oberschenkelwinkel, bei dem die Arme mit Hüfte 90° senkrecht auf die Stange reichen."""
+    if not solve:
+        return RB_A0, RB_B0
+    lo, hi = 0.0, 40.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        S = joint(rb_kneel(m, rb_hip90(m)), 'upperarmR')
+        reach = math.sqrt((_arm_len('R') - 1e-4) ** 2 - (0.225 - abs(S[0])) ** 2)
+        lo, hi = (m, hi) if S[2] - BR_AXLE > reach else (lo, m)
+    return m, rb_hip90(m)
+
+
+def rb_end(solve=False):
+    """Körper gestreckt (Oberschenkel und Rumpf gleich geneigt), Schultergelenke 30 cm hoch."""
+    if not solve:
+        return RB_T1
+    lo, hi = 80.0, 110.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if joint(rb_kneel(m, m), 'upperarmR')[2] > 0.30 else (lo, m)
+    return (lo + hi) / 2
+
+
+RB_A0, RB_B0 = 14.93, 98.57      # rb_start(True)
+RB_T1 = 100.44                    # rb_end(True)
+
+
+def bench_rollout():
+    (a0, b0), t1 = rb_start(), rb_end()
+    out = {}
+    for i, f in enumerate((0.0, 0.12, 0.28, 0.5, 1.0)):      # Stange etwa gleichmäßig schnell
+        a, b = a0 + (t1 - a0) * f, b0 + (t1 - b0) * f
+        p, y = straight_to(rb_kneel(a, b, head=b - 15 + 5 * f), BR_AXLE, 0.225)
+        out['P%d' % i] = dict(p, RBx=0.0, RBy=-y, RBz=BR_AXLE)
+    return out
+
+
+mv('ex-barbell-rollout-from-bench', bench_rollout(),
+   ('Quer auf einer Flachbank kniend (Kniegelenke 10 cm hinter der Kante, Schienbeine auf dem Polster, Füße hängen '
+    'hinten über), Hände 45 cm im Obergriff an einer Langhantel mit 20-kg-Bumpern (Ø 45 cm) vor der Bank.',
+    {'P0': 'Hüfte 90°, Arme gestreckt senkrecht über der Stange, Schultergelenke 83 cm hoch, Stange 46 cm vor der '
+           'Bankkante.',
+     'P2': 'Die Hüfte streckt sich, die Schultern beugen sich, die Stange rollt geradeaus nach vorn.',
+     'P4': 'Körper als Linie von den Knien zur Stange, Arme in Verlängerung, Schultergelenke 30 cm über dem Boden, '
+           'Stange 91 cm weiter vorn; kurz halten, dann zurück.'},
+    'Knie auf der Bank, Arme gestreckt, Becken ohne Durchhängen.',
+    'Knie und Schienbeine auf dem Polster, Scheiben am Boden.'),
+   _there_and_back(5, 18, 12, 15),
+   {'cam': [-4.4, -0.75, 0.60], 'target': [0.0, -0.75, 0.45], 'lens': 48},
+   props=G.flachbank(0.0, 0.145 - RB_EDGE, laengs='x') + G.langhantel('RB', scheibe=(0.225, 0.065, '#2F5DA8')),
+   soll={'P0': {'huefteR': (90, 3), 'ellbogenR': (0, 3), 'schulterR': (None, None, 83)},
+         'P4': {'huefteR': (9, 4), 'ellbogenR': (0, 3), 'schulterR': (None, None, 30)}})

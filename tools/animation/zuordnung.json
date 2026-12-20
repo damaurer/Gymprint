@@ -291,7 +291,7 @@
   "motion": "m-wrist-curl-seated"
  },
  "ex-barbell-rollout-from-bench": {
-  "motion": "m-barbell-rollout-bench"
+  "motion": "a-barbell-rollout-from-bench"
  },
  "ex-barbell-row-overhand": {
   "motion": "m-row-bar"
