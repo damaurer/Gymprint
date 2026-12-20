@@ -4248,7 +4248,7 @@
   "motion": "m-thruster"
  },
  "ex-tibialis-raises": {
-  "motion": "m-tibialis-raise"
+  "motion": "a-tibialis-raises"
  },
  "ex-tire-flip": {
   "motion": "m-tire-flip"

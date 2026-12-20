@@ -1298,3 +1298,43 @@ mv('ex-standing-calf-raise-machine', scm,
          'B': {'knieR': (5, 3), 'huefteR': (0, 5), 'rumpf': (0, 3)},
          'C': {'knieR': (5, 3), 'rumpf': (0, 3)},
          'Weg': {'zehenR': ('A', 'B', (0, 0, 0))}})
+
+
+# ---------- ex-tibialis-raises (#1971): an die Wand gelehnt, Füße kippen um die Fersen nach oben ----------
+# Körper vom Sprunggelenk bis zum Kopf eine Gerade, 10° nach hinten an die Wand gelehnt (Sprunggelenke 30 cm vor der
+# Wand). Die Füße drehen im Sprunggelenk; damit die Ferse (5 cm hinter, 8,8 cm unter dem Sprunggelenk) am Boden
+# bleibt, gleitet der Körper oben 1 cm an der Wand hoch.
+TB_WALL = 0.31
+TB_LEAN = -10.0
+TB_X = 0.075
+TB_HIP = (0.0, (THIGH + SHIN) * math.sin(math.radians(-TB_LEAN)),
+          0.088 + (THIGH + SHIN) * math.cos(math.radians(TB_LEAN)))      # (x, hinten, hoch) über dem Sprunggelenk 0
+
+
+def tib(theta):
+    t = math.radians(theta)
+    az = 0.05 * math.sin(t) + 0.088 * math.cos(t)
+    p = body((TB_HIP[0], TB_HIP[1], TB_HIP[2] + az - 0.088), TB_LEAN, head=TB_LEAN)
+    c, s_ = _sag(-FUSS0 + theta)
+    for side, sgn in (('L', 1), ('R', -1)):
+        a = [sgn * TB_X, 0.0, az]
+        p = ankle_to(p, side, a, pole=(0.0, -1.0, 0.0), foot=[0.0, -c, s_])
+        p['foot' + side] = dir_to('foot' + side, [0.0, -c, s_])
+    for side, out in (('L', 1), ('R', -1)):
+        p = hang_arm(p, side, out)
+    return p
+
+
+mv('ex-tibialis-raises', {'A': tib(0), 'B': tib(25)},
+   ('Gesäß und Schulterblätter an der Wand, Fersen 30 cm vor der Wand, Füße flach, hüftbreit (Fersen 15 cm), '
+    'Fußspitzen nach vorn; Beine gestreckt, der Körper ist eine Gerade, 10° nach hinten an die Wand gelehnt; Arme '
+    'hängen seitlich.',
+    {'A': 'Sprunggelenke 10° Plantarflexion, Füße flach.',
+     'B': 'Sprunggelenke 15° Dorsalflexion (25° um die Fersen), Fußballen 9 cm über dem Boden; kurz gehalten.'},
+    'Körper an der Wand, Beine gestreckt, Fersen.', 'Fersen am Boden, Gesäß und Schulterblätter an der Wand.'),
+   seq=[['A', 'B', s(0.8)], ['B', 'B', s(0.2)], ['B', 'A', s(1.5)]],
+   cam={'cam': [-2.2, 0.0, 0.30], 'target': [0.0, 0.02, 0.40], 'lens': 40}, ground='none',
+   props=[G.quader(-1.0, 1.0, TB_WALL, TB_WALL + 0.10, 0.0, 2.20, '#2B2F38')],
+   soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'rumpf': (-10, 3)},
+         'B': {'knieR': (0, 3), 'rumpf': (-10, 3)},
+         'Weg': {'knoechelR': ('A', 'B', (0, 0, 1))}})
