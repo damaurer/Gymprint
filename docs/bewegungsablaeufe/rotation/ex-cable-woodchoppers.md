@@ -15,7 +15,7 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rolle 12
 ## Ausgangsposition
 
 Stand schulterbreit 90 cm links vom Turm, Knie 15°; Rumpf 60° zum Turm gedreht; Arme gestreckt nach rechts, Hände am
-Griff 120 cm hoch, 60 cm rechts vor der Brust.
+Griff 120 cm hoch, mit gestreckten Armen 54 cm vor der gedrehten Brust (47 cm rechts der Körpermitte, 26 cm vor dem Körper).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -28,7 +28,7 @@ Griff 120 cm hoch, 60 cm rechts vor der Brust.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 60 cm rechts vor der Brust | 60 cm links vor der Brust | waagerechter Bogen 120 cm hoch |
+| Hände | 47 cm rechts, 26 cm vor dem Körper | 38 cm links, 37 cm vor dem Körper | waagerechter Bogen 120 cm hoch, 54 cm um die Brustmitte |
 
 ## Bleibt ruhig
 

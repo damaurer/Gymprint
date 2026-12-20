@@ -377,3 +377,71 @@ mv('ex-cable-russian-twists', _RT,
    props=rt_props(_RT0, _RT_TH),
    soll={'A': {'knieR': (90, 3), 'ellbogenR': (0, 4), 'becken': (None, None, 60), 'griffR': (None, None, 135)},
          'T': {'becken_quer': (0, 2), 'ellbogenL': (0, 4), 'griffL': (51, None, 107)}})
+
+
+# ---------- #2107 Holzhacker am Kabelzug ----------
+# Stand schulterbreit (Sprunggelenke ±17 cm), Knie 15°; Rumpf ab der Lende gedreht wie beim Pallof Press mit Rotation
+# (Lende 1/3, Brust 2/3, obere Brust ganz), Arme gestreckt vor dem Brustbein, Griff WC_GZ hoch.
+WC_TWIST = ('spine', 'chest', 'upperchest', 'neck', 'head', 'clavL', 'clavR')
+WC_GZ = 1.20
+
+
+def wc_stand(hip):
+    from ablauf_lib import body
+    p = body((0.0, 0.0, hip), 0, head=0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.17, 0.0, LG_ANK], pole=(sx * 0.15, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+    return p
+
+
+def wc_hip():
+    import messung
+    return _bisect(lambda h: messung.winkel(wc_stand(h), ROOT0)[0]['knieR'] - 15.0, 0.85, 0.94)
+
+
+WC_HIP = 0.9253                       # wc_hip()
+
+
+def wc_pose(deg, gz=WC_GZ):
+    """Rumpf um deg gedreht (links +), Arme gestreckt in Blickrichtung der Brust, Griff gz hoch; Pose und Griffmitte."""
+    from ablauf_carry import _arm_len, arm_exact
+    from ablauf_lib import turn
+    p = wc_stand(WC_HIP)
+    for part in (WC_TWIST, WC_TWIST[1:], WC_TWIST[2:]):
+        p = turn(p, part, deg / 3)
+    S = {'L': joint(p, 'upperarmL'), 'R': joint(p, 'upperarmR')}
+    M_ = [(S['L'][i] + S['R'][i]) / 2 for i in range(3)]
+    a = math.radians(deg)
+    f, lat = [math.sin(a), -math.cos(a)], [math.cos(a), math.sin(a)]
+    g = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        off = [sx * 0.012 * lat[0], sx * 0.012 * lat[1], 0.01 if sd == 'L' else -0.01]
+        d = [M_[i] + off[i] - S[sd][i] for i in range(3)]
+        L = _arm_len(sd) - 1e-4
+        sd_ = d[0] * lat[0] + d[1] * lat[1]
+        reach = math.sqrt(L * L - sd_ ** 2 - (S[sd][2] - gz - off[2]) ** 2) - (d[0] * f[0] + d[1] * f[1])
+        g[sd] = [M_[0] + off[0] + f[0] * reach, M_[1] + off[1] + f[1] * reach, gz + off[2]]
+        p = arm_exact(p, sd, g[sd], [sx * lat[0] * 0.6, sx * lat[1] * 0.6, -1.0])
+    return p, [(g['L'][i] + g['R'][i]) / 2 for i in range(3)]
+
+
+def wc_props(start_grip, rolle=(-0.90, -0.10, WC_GZ), last=3):
+    import geraete as G
+    return G.mit_seil(G.kabelturm(rolle, 'rechts', 'hands', last=last), round(math.dist(rolle, start_grip), 4)) + [
+        {'t': 'handle', 'len': 0.13}]
+
+
+_WC = {k: wc_pose(d) for k, d in (('A', -60.0), ('M', 0.0), ('E', 45.0))}
+mv('ex-cable-woodchoppers', {k: v[0] for k, v in _WC.items()},
+   ('Seitlich zum Kabelzug (Turm rechts, Rolle 120 cm, 12,5 kg), Stand schulterbreit 90 cm links vom Turm, Knie 15°; '
+    'Rumpf 60° zum Turm gedreht, Arme gestreckt, beide Hände am Einhandgriff 120 cm hoch, 54 cm vor der Brust.',
+    {'M': 'Der Brustkorb dreht, die gestreckten Arme schwenken waagerecht vor dem Brustbein mit.',
+     'E': 'Brustkorb 45° nach links (105° Drehung); Becken und Füße bleiben.'},
+    'Arme gestreckt, Füße, Becken.',
+    'Füße flach am Boden.'),
+   [['A', 'M', s(0.5)], ['M', 'E', s(0.5)], ['E', 'E', s(0.3)], ['E', 'M', s(0.85)], ['M', 'A', s(0.85)]] * 2,
+   {'cam': [0.6, -2.8, 2.20], 'target': [-0.15, 0.0, 1.00], 'lens': 32},
+   props=wc_props(_WC['A'][1]),
+   soll={'A': {'knieR': (15, 3), 'ellbogenR': (0, 4), 'griffR': (-47, None, 119)},
+         'E': {'ellbogenL': (0, 4), 'griffR': (37, None, 119)}})

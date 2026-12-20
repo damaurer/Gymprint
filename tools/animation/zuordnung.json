@@ -717,7 +717,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-cable-woodchoppers": {
-  "motion": "m-trunk-rotation-cable"
+  "motion": "a-cable-woodchoppers"
  },
  "ex-cable-wrist-curl": {
   "motion": "m-wrist-curl-seated"
