@@ -15,7 +15,8 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 1
 ## Ausgangsposition
 
 - **Kontakt:** Schrittstellung, linker Fuß 30 cm vorn, 40 cm vor der Rollenlinie.
-- **Arme:** 35° abgespreizt nach unten, gestreckt (Ellbogen 10°), Handflächen nach vorn, Hände 72 cm hoch.
+- **Arme:** 35° abgespreizt nach unten, gestreckt (Ellbogen 10°), Handflächen nach vorn, Hände 93 cm hoch
+  (Schultergelenke 142 cm, Arm 35° aus der Senkrechten).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
@@ -27,7 +28,7 @@ Gerät: [Kabelzug (Kabelturm, Doppelkabelzug)](../geraete/kabelzug.md), Rollen 1
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 72 cm hoch, seitlich | vor der Brust, 130 cm | schräge Bögen |
+| Hände | 93 cm hoch, seitlich | vor der Brust, 130 cm | schräge Bögen |
 
 ## Bleibt ruhig
 

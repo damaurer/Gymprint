@@ -2395,13 +2395,13 @@
   "motion": "m-box-squat-low-wide"
  },
  "ex-low-cable-crossover": {
-  "motion": "m-cable-fly-upper"
+  "motion": "a-low-cable-crossover"
  },
  "ex-low-cable-triceps-extension": {
   "motion": "m-tri-skull"
  },
  "ex-low-pulley-cable-fly": {
-  "motion": "m-cable-fly-low"
+  "motion": "a-low-pulley-cable-fly"
  },
  "ex-low-pulley-row-to-neck": {
   "motion": "m-cable-row-neck"
@@ -2524,7 +2524,7 @@
   "motion": "m-curl-preacher"
  },
  "ex-machine-chest-fly": {
-  "motion": "m-pec-deck"
+  "motion": "a-machine-chest-fly"
  },
  "ex-machine-hip-abduction": {
   "motion": "a-machine-hip-abduction"
@@ -2645,7 +2645,7 @@
   "motion": "m-squat-olympic"
  },
  "ex-omni-cable-cross-over": {
-  "motion": "m-cable-omni"
+  "motion": "a-omni-cable-cross-over"
  },
  "ex-on-your-back-quad-stretch": {
   "motion": "m-quad-bench-hang"
