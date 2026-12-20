@@ -2368,7 +2368,7 @@
   "motion": "m-crunch-neck"
  },
  "ex-linear-3-part-start-technique": {
-  "motion": "m-sprint-start"
+  "motion": "a-linear-3-part-start-technique"
  },
  "ex-linear-acceleration-wall-drill": {
   "motion": "m-wall-drill-accel"

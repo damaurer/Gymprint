@@ -6,7 +6,7 @@ import math
 import geraete as G
 from ablauf_lunge import LG_ANK, LG_X, _bisect, _deg_foot, feet_pose, swing_arms
 
-from ablauf_lib import ROOT0, ankle_to, body, dir_to, s
+from ablauf_lib import ROOT0, ankle_to, body, dir_to, hand_to, s
 
 M = {}
 SPEC = {}
@@ -205,3 +205,119 @@ mv('ex-kneeling-arm-drill', _KA,
          'JL': {'ellbogenL': (90, 1), 'griffL': (None, None, 86)},
          'SL': {'ellbogenL': (85, 1), 'ellbogenR': (85, 1), 'griffL': (None, None, 113)},
          'SR': {'ellbogenR': (85, 1), 'griffR': (None, None, 113)}})
+
+
+# ---------- #2093 Linearer Start in drei Phasen ----------
+# Startstellung: linker Fuß flach (Sprunggelenk y 0, Zehen 5 cm hinter der Linie), rechter Fuß auf dem Ballen 51° steil,
+# Zehen 12 cm hinter der linken Ferse, Spur 15 cm. Mit Knie 100° (links) und 110° (rechts) stehen die Hüftgelenke auf
+# 64 cm, 9,5 cm hinter dem linken Sprunggelenk; das rechte Knie liegt neben dem linken Fuß 18 cm über dem Boden. Damit die
+# gestreckte rechte Hand die Linie erreicht, ist der Rumpf 84° vorgeneigt (bei 60° fehlen 16 cm).
+# Laufen: die Kamera läuft mit (Becken bleibt bei y 0, die Linie gleitet zurück). Aufsätze: rechts 70 cm vor dem
+# linken Startfuß, links 90 cm weiter, rechts 110 cm weiter; Fuß jeweils hinter dem Knie (Becken 15 cm vor dem Fuß).
+LS_X = 0.075
+LS_TOE = -0.171
+LS_LINE = LS_TOE - 0.05
+
+
+def stance_body(hip, lean, head, feet, x=LS_X):
+    """Wie feet_pose, aber mit eigener Kopfhaltung (head = Neigung des Kopfes)."""
+    p = body((0.0, hip[0], hip[1]), lean, head=head)
+    for side, (ank, fd) in feet.items():
+        p = ankle_to(p, side, list(ank), pole=(0.0, -1.0, 0.0))
+        p['foot' + side] = dir_to('foot' + side, fd)
+    return p
+
+
+def _follow(p, hy, line=True):
+    """Kamera läuft mit: Pose um die Beckenlage hy zurückschieben, Linie als Pose-Punkt LINE."""
+    p = dict(p)
+    p['dy'] -= hy
+    if line:
+        p.update(LINEx=0.0, LINEy=LS_LINE - hy, LINEz=0.0)
+    return p
+
+
+def start_stance():
+    import messung
+    from ablauf_lunge import fk_end
+    f = math.radians(51.0)
+    feet = {'L': ((LS_X, 0.0, LG_ANK), _deg_foot(8.5)),
+            'R': ((-LS_X, 0.19 + 0.173 * math.cos(f), 0.046 + 0.173 * math.sin(f)), _deg_foot(51.0))}
+    go = (1 - messung.GRIP) * 0.161
+
+    def at(th):
+        p = stance_body((0.095, 0.628), th, th + 25.0, feet)
+        p = hand_to(p, 'R', [-0.16, LS_LINE, 0.005 + go], (0.0, -0.3, 1.0), hand=[0.0, 0.0, -1.0])
+        for b in ('upperarmL', 'forearmL', 'handL'):
+            p[b] = dir_to(b, [0.15, 1.0, 0.0])
+        return p
+    th = _bisect(lambda t: fk_end(at(t), 'handR')[2] - 0.006, 70.0, 88.0)
+    return _follow(at(th), 0.095)
+
+
+def run_pose(hip, lean, stance, swing, arm_front):
+    """Laufpose: stance/swing = (Seite, Sprunggelenk, Fußwinkel); Arm arm_front 50° vor, der andere 45° zurück,
+    Ellbogen 90°."""
+    p = stance_body(hip, lean, lean - 10.0, {stance[0]: (stance[1], _deg_foot(stance[2])),
+                                              swing[0]: (swing[1], _deg_foot(swing[2]))})
+    other = 'R' if arm_front == 'L' else 'L'
+    return _follow(arm(arm(p, arm_front, 50.0, 90.0), other, -45.0, 90.0), hip[0])
+
+
+def _sx(side):
+    return LS_X if side == 'L' else -LS_X
+
+
+def toe_off(side, toe_y):
+    a = math.radians(60.0)
+    return (side, (_sx(side), toe_y + 0.173 * math.cos(a), 0.046 + 0.173 * math.sin(a)), 60.0)
+
+
+def drive(side, hip):
+    return (side, (_sx(side), hip[0] - 0.22, hip[1] - 0.50), 10.0)
+
+
+def land(side, ank_y):
+    return (side, (_sx(side), ank_y, LG_ANK), 8.5)
+
+
+def trail(side, hip):
+    return (side, (_sx(side), hip[0] + 0.32, hip[1] - 0.46), 40.0)
+
+
+def linear_start():
+    P = {'S': start_stance()}
+    h = (-0.62, 0.80)
+    P['P'] = run_pose(h, 45.0, toe_off('L', LS_TOE), drive('R', h), 'L')
+    h = (-0.85, 0.80)
+    P['R1'] = run_pose(h, 42.0, land('R', -0.70), trail('L', h), 'L')
+    h = (-1.30, 0.84)
+    P['L1'] = run_pose(h, 40.0, toe_off('R', -0.70 - 0.171), drive('L', h), 'R')
+    h = (-1.75, 0.86)
+    P['L2'] = run_pose(h, 37.0, land('L', -1.60), trail('R', h), 'R')
+    h = (-2.15, 0.88)
+    P['R2'] = run_pose(h, 34.0, toe_off('L', -1.60 - 0.171), drive('R', h), 'L')
+    h = (-2.80, 0.90)
+    P['R3'] = run_pose(h, 30.0, land('R', -2.70), trail('L', h), 'L')
+    return P
+
+
+_LS = linear_start()
+mv('ex-linear-3-part-start-technique', _LS,
+   ('Startstellung an der Linie: linker Fuß flach, Zehen 5 cm hinter der Linie; rechter Fuß auf dem Ballen, Zehen 12 cm '
+    'hinter der linken Ferse, Spur 15 cm; linkes Knie 100°, rechtes 110°, rechtes Knie 18 cm über dem Boden neben dem '
+    'linken Fuß; Hüftgelenke 64 cm; Rumpf 84° vor (Kopf gesenkt, 67 cm); rechte Hand gestreckt, Fingerspitzen auf der Linie; '
+    'linker Arm gestreckt waagerecht nach hinten.',
+    {'P': 'Abdruck: linkes Bein streckt sich bis auf die Zehen, rechtes Knie schnellt vor; linker Arm vor, rechter '
+          'zurück; Rumpf 45°.',
+     'R1': 'Erster Schritt: rechter Fuß setzt 70 cm vor dem linken Startfuß auf, hinter dem Knie; Rumpf 42°.',
+     'L2': 'Zweiter Schritt: linker Fuß 90 cm weiter; Rumpf 37°.',
+     'R3': 'Dritter Schritt: rechter Fuß 110 cm weiter; Rumpf 30°, Hüftgelenke 91 cm, 2,9 m vor dem Start.'},
+    'In der Startstellung alles.',
+    'Füße flach bzw. auf dem Ballen; in der Flugphase kein Fuß am Boden.'),
+   [['S', 'S', s(1.0)], ['S', 'P', s(0.25)], ['P', 'R1', s(0.25)], ['R1', 'L1', s(0.2)], ['L1', 'L2', s(0.3)],
+    ['L2', 'R2', s(0.2)], ['R2', 'R3', s(0.3)]],
+   {'cam': [-4.4, -0.2, 0.80], 'target': [0.0, -0.2, 0.60], 'lens': 40},
+   props=[G.rohr({'at': 'p:LINE', 'off': [-0.6, 0.0, 0.002]}, {'at': 'p:LINE', 'off': [0.6, 0.0, 0.002]}, 0.025, '#E8E8E8')],
+   soll={'S': {'knieL': (100, 3), 'knieR': (110, 3), 'rumpf': (84, 2), 'becken': (None, None, 64)},
+         'P': {'rumpf': (45, 2)}, 'R3': {'rumpf': (30, 2)}})
