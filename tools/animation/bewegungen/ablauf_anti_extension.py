@@ -959,3 +959,115 @@ mv('ex-plank-reach', plank_reach(),
                'fussabstand': (30, 2)},
          'R2': {'ellbogenR': (0, 3), 'griffR': (None, None, 35), 'ellbogenL': (90, 6)},
          'L2': {'ellbogenL': (0, 3), 'griffL': (None, None, 35)}})
+
+
+# ---------- #2033 Plank mit Wechsel in den Liegestütz ----------
+# Füße fest (30 cm auseinander). Unterarmstütz (forearms, PR_ALPHA) ↔ hoher Stütz (hands_flat, UE_HIGH). Dazwischen
+# stützt ein Arm gestreckt auf der Hand, der andere noch auf dem Unterarm: der Brustkorb rollt um die Längsachse
+# (tilt um y nur für Brust, Hals, Kopf, Schlüsselbeine; Lende halb, Becken nicht).
+def high_alpha(ax):
+    from lib import _blen
+    L = _blen('upperarmR') + _blen('forearmR') - 2e-4
+    lo, hi = 5.0, 40.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        p = hands_flat(pike(m, 0, ax=ax))
+        lo, hi = (m, hi) if math.dist(joint(p, 'upperarmR'), joint(p, 'handR')) < L else (lo, m)
+    return hi
+
+
+UE_HIGH = 22.42                          # high_alpha(PR_AX)
+
+
+def roll_chest(p, rho):
+    from lib import tilt
+    t = tilt(p, gy=rho)
+    th = tilt(p, gy=rho / 2)
+    q = dict(p)
+    for b in ('chest', 'upperchest', 'neck', 'head', 'clavL', 'clavR'):
+        q[b] = t[b]
+    q['spine'] = th['spine']
+    return q
+
+
+def ue_ends():
+    from lib import fk
+    F = forearms(pike(PR_ALPHA, 0, ax=PR_AX, head=90 - PR_ALPHA + 25))
+    H = hands_flat(pike(UE_HIGH, 0, ax=PR_AX, head=90 - UE_HIGH + 15))
+    fF, fH = fk(F, ROOT0), fk(H, ROOT0)
+    elbows = {s: fF['forearm' + s][0] for s in 'LR'}
+    grips = {s: [fH['handR' if s == 'R' else 'handL'][0][i] + 0.45 * (fH['hand' + s][1][i] - fH['hand' + s][0][i])
+                 for i in range(3)] for s in 'LR'}
+    return F, H, elbows, grips
+
+
+def ue_mid(up, solve=False, x0=None):
+    """Arm up gestreckt auf der Hand, der andere auf dem Unterarm."""
+    from lib import _blen
+    F, H, elbows, grips = ue_ends()
+    down = 'L' if up == 'R' else 'R'
+    sgn = 1 if up == 'R' else -1
+    L = _blen('upperarm' + up) + _blen('forearm' + up) - 2e-4
+
+    def build(alpha, rho):
+        p = roll_chest(pike(alpha, 0, ax=PR_AX, head=90 - alpha + 20), sgn * rho)
+        return p
+
+    def res(x):
+        p = build(*x)
+        S_up, S_dn = joint(p, 'upperarm' + up), joint(p, 'upperarm' + down)
+        W = H_wrist[up]
+        return [math.dist(S_up, W) - L, math.dist(S_dn, elbows[down]) - _blen('upperarm' + down)]
+    from lib import fk
+    fH = fk(H, ROOT0)
+    H_wrist = {s: fH['hand' + s][0] for s in 'LR'}
+    x = list(x0 or UE_MID[up])
+    if solve:
+        for _ in range(25):
+            r = res(x)
+            J = []
+            for j in range(2):
+                xx = list(x)
+                xx[j] += 0.01
+                rr = res(xx)
+                J.append([(rr[i] - r[i]) / 0.01 for i in range(2)])
+            det = J[0][0] * J[1][1] - J[1][0] * J[0][1]
+            dx0 = (-r[0] * J[1][1] + r[1] * J[1][0]) / det
+            dx1 = (-r[1] * J[0][0] + r[0] * J[0][1]) / det
+            x = [x[0] + dx0, x[1] + dx1]
+    p = build(*x)
+    S_dn = joint(p, 'upperarm' + down)
+    p['upperarm' + down] = dir_to('upperarm' + down, [elbows[down][i] - S_dn[i] for i in range(3)])
+    sx = 1 if down == 'L' else -1
+    p['forearm' + down] = dir_to('forearm' + down, [-sx * 0.12, -1.0, 0.0])
+    p['hand' + down] = dir_to('hand' + down, [-sx * 0.12, -1.0, -0.12])
+    from ablauf_carry import palm
+    sxu = 1 if up == 'L' else -1
+    p = palm(p, up, sxu * 0.165, -grips[up][1] + 0.04)
+    return p, x
+
+
+UE_MID = {'R': (17.50, 43.57), 'L': (17.48, 44.36)}      # ue_mid(Seite, True)
+
+
+_UE_F, _UE_H, _, _ = ue_ends()
+_UE_R, _UE_L = ue_mid('R')[0], ue_mid('L')[0]
+mv('ex-plank-to-elbow-extension', {'F': _UE_F, 'R': _UE_R, 'H': _UE_H, 'L': _UE_L},
+   ('Unterarmstütz auf der Matte: Ellbogen unter den Schultern, Schultern 35 cm, Füße 30 cm auseinander auf den '
+    'Zehenballen.',
+    {'F': 'Unterarmstütz (Becken 29 cm).',
+     'R': 'Rechte Hand flach unter dem rechten Schultergelenk, Arm gestreckt, rechte Schulter 59 cm, linke noch 35 cm '
+          '(Brustkorb rollt, Becken bleibt waagerecht).',
+     'H': 'Hoher Stütz: Schultern 59 cm, Hüfte 44 cm; kurz halten, dann rechts zuerst zurück auf die Unterarme.',
+     'L': 'Gespiegelt: links oben, rechts auf dem Unterarm (auch Zwischenstand beim Zurückgehen).'},
+    'Becken (dreht höchstens 1°), Füße, Körperlinie.',
+    'Füße am Boden, Unterarme bzw. Hände.'),
+   [['F', 'R', 14], ['R', 'H', 14], ['H', 'H', 10], ['H', 'L', 14], ['L', 'F', 14], ['F', 'F', 6],
+    ['F', 'L', 14], ['L', 'H', 14], ['H', 'H', 10], ['H', 'R', 14], ['R', 'F', 14], ['F', 'F', 6]],
+   {'cam': [-1.9, -2.9, 0.60], 'target': [0.0, -0.75, 0.30], 'lens': 32},
+   props=[G.matte((0.0, -0.70), laengs='y')],
+   soll={'F': {'ellbogenR': (90, 3), 'schulterR': (None, None, 35), 'becken': (None, None, 29)},
+         'R': {'ellbogenR': (0, 4), 'schulterR': (None, None, 59), 'schulterL': (None, None, 35),
+               'becken_quer': (0, 5)},
+         'H': {'ellbogenR': (0, 4), 'schulterR': (None, None, 59), 'becken': (None, None, 44)},
+         'L': {'ellbogenL': (0, 4), 'schulterL': (None, None, 59), 'schulterR': (None, None, 35)}})
