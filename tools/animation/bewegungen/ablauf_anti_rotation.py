@@ -630,11 +630,11 @@ def sb_arms(p, hand_on_hip=True):
     return hand_to(p, 'R', [hr[0] + 0.04, hr[1] - 0.05, hr[2] + 0.10], (0.2, 0.3, 1.0), hand=[-0.3, -0.3, -1.0])
 
 
-def sb_low(B, hip_z=0.10):
+def sb_low(B, hip_z=0.10, lo=-45.0, hi=-1.0):
     """Linke Hüftseite liegt auf: Rumpf flacher, Schulter bleibt über dem Ellbogen, Beine zu den Sprunggelenken von B."""
     from ablauf_lib import dir_to
     ank = {s: joint(B, 'foot' + s) for s in 'LR'}
-    ph = _sb_bis(lambda ph: joint(_sb_base(ph), 'thighL')[2] - hip_z, -45.0, -1.0)
+    ph = _sb_bis(lambda ph: joint(_sb_base(ph), 'thighL')[2] - hip_z, lo, hi)
     p = _sb_base(ph)
     for s in 'LR':
         h = joint(p, 'thigh' + s)
@@ -660,3 +660,22 @@ mv('ex-side-bridge', {'A': _SB_A, 'B': _SB_B},
    soll={'A': {'hueftL': (None, None, 10)},
          'B': {'huefteL': (0, 4), 'knieL': (0, 2), 'hueftL': (None, None, 27.5), 'schulterL': (0, None, 33.5),
                'knoechelL': (None, None, 5)}})
+
+
+# #2052 Seitstütz mit Hüftsenken: Linie 27,5 cm, unten 13 cm (Beckenseite 3 cm über der Matte), oben 7 cm über der Linie
+_HD_LOW = sb_arms(sb_low(_SB_B, 0.13))
+_HD_HIGH = sb_arms(sb_low(_SB_B, 0.345, -12.0, 25.0))
+mv('ex-side-plank-hip-dip', {'A': _SB_B, 'B': _HD_LOW, 'C': _HD_HIGH},
+   ('Seitstütz auf dem linken Unterarm: Ellbogen unter dem linken Schultergelenk (33,5 cm), Körper gerade '
+    '(linkes Hüftgelenk 27,5 cm), Beine gestreckt übereinander, rechte Hand an der Hüfte.',
+    {'A': 'Gerade Linie Sprunggelenk–Schulter.',
+     'B': 'Hüfte gesenkt: Hüftgelenk 13 cm, linke Beckenseite 3 cm über der Matte.',
+     'C': 'Hüfte gehoben: Hüftgelenk 34,5 cm, 7 cm über der Linie.'},
+    'Ellbogen, Füße, Schultern.',
+    'Linker Unterarm und Außenkante des linken Fußes am Boden.'),
+   [['A', 'B', 29], ['B', 'C', 29], ['C', 'A', 14]],
+   {'cam': [-0.55, -2.9, 0.40], 'target': [-0.55, 0.0, 0.22], 'lens': 30}, ground='floor',
+   props=[G.matte((-0.55, -0.05))],
+   soll={'A': {'hueftL': (None, None, 27.5)},
+         'B': {'hueftL': (None, None, 13), 'schulterL': (0, None, 33.5)},
+         'C': {'hueftL': (None, None, 34.5), 'schulterL': (0, None, 33.5), 'knoechelL': (None, None, 5)}})

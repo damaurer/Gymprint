@@ -13,20 +13,20 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 ## Ausgangsposition
 
-Seitstütz: Ellbogen unter der linken Schulter, Hüftgelenke 23 cm hoch (gerade Linie Fuß–Schulter, 11° steigend, Schultergelenk 33 cm), rechte Hand an der Hüfte.
+Seitstütz: Ellbogen unter der linken Schulter, Hüftgelenke 27,5 cm hoch (gerade Linie Fuß–Schulter, 12° steigend, Schultergelenk 33,5 cm), rechte Hand an der Hüfte.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,2 s):** Hüftgelenke sinken 11 cm auf 12 cm, die linke Beckenseite bleibt 3 cm über der Matte (seitliche Beugung des Rumpfs, Becken bleibt in
+1. **Senken (0,0–1,2 s):** Hüftgelenke sinken 14,5 cm auf 13 cm, die linke Beckenseite bleibt 3 cm über der Matte (seitliche Beugung des Rumpfs, Becken bleibt in
    der Ebene).
-2. **Heben (1,2–2,4 s):** Hüftgelenke steigen bis 7 cm über die Linie (30 cm), Rumpf leicht nach oben gebogen.
+2. **Heben (1,2–2,4 s):** Hüftgelenke steigen bis 7 cm über die Linie (34,5 cm), Rumpf leicht nach oben gebogen.
 3. **Zurück zur Linie (2,4–3,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkte | Bahn |
 |---|---|---|---|
-| Hüftgelenke | 23 cm | 12 cm / 30 cm | senkrecht, leichter Bogen um die Füße |
+| Hüftgelenke | 27,5 cm | 13 cm / 34,5 cm | senkrecht, leichter Bogen um die Füße |
 
 ## Bleibt ruhig
 

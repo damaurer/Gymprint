@@ -3592,7 +3592,7 @@
   "motion": "m-neck-side-tilt"
  },
  "ex-side-plank-hip-dip": {
-  "motion": "m-side-plank-dip"
+  "motion": "a-side-plank-hip-dip"
  },
  "ex-side-slides-squats": {
   "motion": "m-side-slides-squat"
