@@ -1043,7 +1043,7 @@
   "motion": "m-squat-db"
  },
  "ex-deadbug": {
-  "motion": "m-dead-bug"
+  "motion": "a-deadbug"
  },
  "ex-deadhang": {
   "motion": "m-dead-hang"

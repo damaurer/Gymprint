@@ -16,7 +16,7 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 - **Kontakt:** Hinterkopf, Schulterblätter, ganzer Rücken bis Kreuzbein; die Lendenwirbelsäule liegt flach auf
   (Becken leicht nach hinten gekippt, Rippen unten).
-- **Arme:** senkrecht über den Schultern, gestreckt, Hände 72 cm über dem Boden (Schultergelenke 10 cm plus Arm 62 cm), Handflächen zueinander.
+- **Arme:** senkrecht über den Schultern, gestreckt, Hände 70 cm über dem Boden (Schultergelenke 9,5 cm plus Arm 61 cm), Handflächen zueinander.
 - **Beine:** Hüfte 90°, Knie 90°, Oberschenkel senkrecht, Unterschenkel waagerecht, Knie hüftbreit und 55 cm hoch, Unterschenkel auf Kniehöhe,
   Sprunggelenke 0°.
 - **Kopf:** liegt auf, Blick zur Decke.
@@ -24,8 +24,9 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 ## Ablauf (eine Wiederholung beidseitig 6,0 s)
 
 1. **Rechter Arm, linkes Bein (0,0–1,5 s):** der rechte Arm senkt sich gestreckt nach hinten über den Kopf, bis er 5 cm
-   über dem Boden waagerecht hinter dem Kopf liegt (Schulter 175°); gleichzeitig streckt sich das linke Bein: Hüfte
-   90° → 10°, Knie 90° → 0°; die linke Ferse senkt sich auf einem Bogen auf 8 cm über dem Boden, 95 cm vom Becken.
+   über dem Boden waagerecht hinter dem Kopf liegt (Schulter 176°); gleichzeitig streckt sich das linke Bein: Hüfte
+   90° → 10°, Knie 90° → 0°; das linke Sprunggelenk senkt sich auf einem Bogen auf 24 cm über dem Boden, 84 cm vor dem Becken (Ferse rund
+   19 cm hoch; bei Hüfte 10° und gestrecktem Bein nicht tiefer).
 2. **Halten (1,5–2,0 s).**
 3. **Zurück (2,0–3,0 s):** Arm senkrecht, Bein 90/90.
 4. **Linker Arm, rechtes Bein (3,0–6,0 s):** gespiegelt.
@@ -34,8 +35,8 @@ Matte ([Kleingeräte und Hilfen](../geraete/kleingeraete.md)).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | 72 cm hoch, über der Schulter | 5 cm über dem Boden hinter dem Kopf | Viertelkreis |
-| Linke Ferse | 55 cm hoch, 40 cm vor der Hüfte | 8 cm hoch, 95 cm weit | Bogen nach unten außen |
+| Rechte Hand | 70 cm hoch, über der Schulter | 5 cm über dem Boden hinter dem Kopf | Viertelkreis |
+| Linkes Sprunggelenk | 55 cm hoch, 40 cm vor der Hüfte | 24 cm hoch, 84 cm weit | Bogen nach unten |
 | Lendenwirbelsäule | am Boden | am Boden | bleibt |
 
 ## Bleibt ruhig

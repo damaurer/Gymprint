@@ -411,3 +411,74 @@ mv('ex-cat-plank', {'P0': cat_pose(0), 'P1': cat_pose(0.5), 'P2': cat_pose(1)},
    soll={'P0': {'knieR': (90, 5), 'ellbogenR': (0, 3), 'schulterR': (None, 45, 58), 'becken': (None, 0, 57)},
          'P2': {'knieR': (110, 3), 'ellbogenR': (0, 3), 'schulterR': (None, 14, None), 'becken': (None, -18, None),
                 'knieL': (110, 3)}})
+
+
+# ---------- #2024 Dead Bug ----------
+# Rückenlage wie ablauf_knee_flexion.supine (Kopf +y, Füße −y, Schultergelenke 9,5 cm hoch). Winkel als Erhebung
+# über die Bodenlinie zu den Füßen hin (Beine) bzw. aus der Senkrechten zum Kopf hin (Arme).
+def _limb(p, side, thigh_elev, knee):
+    sx = 1 if side == 'L' else -1
+    e, k = math.radians(thigh_elev), math.radians(thigh_elev - knee)
+    p['thigh' + side] = dir_to('thigh' + side, [sx * 0.0, -math.cos(e), math.sin(e)])
+    p['shin' + side] = dir_to('shin' + side, [0.0, -math.cos(k), math.sin(k)])
+    f = math.radians(thigh_elev - knee + 81.5)                # Sprunggelenk 0°: Fuß rechtwinklig zum Schienbein
+    p['foot' + side] = dir_to('foot' + side, [0.0, -math.cos(f), math.sin(f)])
+    return p
+
+
+def _arm_up(p, side, phi):
+    sx = 1 if side == 'L' else -1
+    r = math.radians(phi)
+    d = [sx * 0.0, math.sin(r), math.cos(r)]
+    for b in ('upperarm', 'forearm', 'hand'):
+        p[b + side] = dir_to(b + side, d)
+    return p
+
+
+def deadbug_pose(f_r, f_l, leg_end=None, arm_end=None):
+    """f_r: rechter Arm und linkes Bein strecken (0..1), f_l: linker Arm und rechtes Bein."""
+    from ablauf_knee_flexion import supine
+    e1 = DB_LEG if leg_end is None else leg_end
+    a1 = DB_ARM if arm_end is None else arm_end
+    p = supine(0)
+    for arm, leg, f in (('R', 'L', f_r), ('L', 'R', f_l)):
+        p = _arm_up(p, arm, a1 * f)
+        p = _limb(p, leg, 90 + (e1 - 90) * f, 90 * (1 - f))
+    return p
+
+
+def db_solve():
+    """Erhebung des Oberschenkels für Hüfte 10°, Armwinkel für die Hand 5 cm über dem Boden."""
+    import messung
+    lo, hi = 0.0, 40.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if messung.winkel(deadbug_pose(1, 0, m, 90), ROOT0)[0]['huefteL'] < 10 else (lo, m)
+    e = (lo + hi) / 2
+    lo, hi = 80.0, 110.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if messung.winkel(deadbug_pose(1, 0, e, m), ROOT0)[1]['griffR'][2] > 5 else (lo, m)
+    return e, (lo + hi) / 2
+
+
+DB_LEG, DB_ARM = 9.96, 94.23           # db_solve()
+
+
+mv('ex-deadbug', {'S': deadbug_pose(0, 0), 'R1': deadbug_pose(0.5, 0), 'R2': deadbug_pose(1, 0),
+                  'L1': deadbug_pose(0, 0.5), 'L2': deadbug_pose(0, 1)},
+   ('Rückenlage auf der Matte, Lendenwirbelsäule flach am Boden; Arme gestreckt senkrecht (Hände 70 cm hoch), Hüfte und '
+    'Knie 90° (Knie hüftbreit 55 cm hoch, Unterschenkel waagerecht).',
+    {'S': 'Ausgangslage 90/90, Arme senkrecht.',
+     'R2': 'Rechter Arm gestreckt über den Kopf, Hand 5 cm über dem Boden (Schulter 176°); linkes Bein gestreckt, '
+           'Hüfte 10°, Sprunggelenk 24 cm hoch, 84 cm vor dem Becken; kurz halten, zurück.',
+     'L2': 'Gespiegelt: linker Arm und rechtes Bein.'},
+    'Rücken und Becken am Boden, die beiden anderen Gliedmaßen.',
+    'Rücken, Becken und Kopf auf der Matte; Ferse und Hand berühren den Boden nicht.'),
+   [['S', 'R1', 18], ['R1', 'R2', 18], ['R2', 'R2', 12], ['R2', 'R1', 12], ['R1', 'S', 12],
+    ['S', 'L1', 18], ['L1', 'L2', 18], ['L2', 'L2', 12], ['L2', 'L1', 12], ['L1', 'S', 12]],
+   {'cam': [-3.4, -0.30, 0.40], 'target': [0.0, -0.30, 0.28], 'lens': 36}, ground='floor',
+   props=[G.matte((0.0, -0.40), laengs='y')],
+   soll={'S': {'huefteL': (90, 3), 'knieL': (90, 3), 'huefteR': (90, 3), 'ellbogenR': (0, 3), 'griffR': (None, None, 70)},
+         'R2': {'huefteL': (10, 3), 'knieL': (0, 3), 'huefteR': (90, 3), 'knieR': (90, 3), 'griffR': (None, None, 5)},
+         'L2': {'huefteR': (10, 3), 'knieR': (0, 3), 'huefteL': (90, 3), 'griffL': (None, None, 5)}})
