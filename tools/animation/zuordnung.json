@@ -2431,7 +2431,7 @@
   "motion": "m-lunge-twist"
  },
  "ex-lunges": {
-  "motion": "m-lunge-bw"
+  "motion": "a-lunges"
  },
  "ex-lying-bent-leg-groin": {
   "motion": "m-groin-bent-supine"

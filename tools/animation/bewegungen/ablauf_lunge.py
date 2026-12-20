@@ -1321,3 +1321,25 @@ mv('ex-lunge', {'A': _LU[0], 'V': _LU[1], 'T': _LU[2], 'B': _LU[3]},
    props=G.langhantel('BB', scheibe=SCHEIBE_10) + G.rack(0.0, _LU_ANK[0] + 1.5),
    soll={'B': {'knieR': (90, 1), 'rumpf': (5, 1), 'becken': (None, None, 49), 'griffR': (None, None, 105)},
          'A': {'knieL': (2, 2), 'knieR': (2, 2), 'griffR': (None, None, 149)}})
+
+
+# ---------- #2076 Ausfallschritte (Körpergewicht, Hände an den Hüften) ----------
+# Vorderes Knie 90° (Schienbein 9° vor), hinteres Knie 95° und 5 cm über dem Boden: der hintere Oberschenkel steht
+# fast senkrecht, Becken 55,5 cm, 38 cm hinter dem vorderen Sprunggelenk; Schritt 82 cm (Sprunggelenk zu
+# Sprunggelenk), hinterer Ballen 72 cm hinter dem vorderen Sprunggelenk, hinteres Sprunggelenk 19 cm hoch.
+_LS_R, _ = fw_lunge('R', shin=9.0, knee=90.0, lean=0.0, gap=0.05, ball=0.72)
+_LS_L, _ = fw_lunge('L', shin=9.0, knee=90.0, lean=0.0, gap=0.05, ball=0.78)   # Modell links etwas anders
+mv('ex-lunges', {'A': _LS_R[0], 'VR': _LS_R[1], 'TR': _LS_R[2], 'BR': _LS_R[3], 'VL': _LS_L[1], 'TL': _LS_L[2],
+                 'BL': _LS_L[3]},
+   ('Stand hüftbreit, Hände an den Hüften, Rumpf senkrecht, Hüftgelenke 94 cm.',
+    {'TR': 'Rechter Fuß 82 cm vor dem linken aufgesetzt (Ferse zuerst), Spur hüftbreit.',
+     'BR': 'Unten: Becken 55,5 cm, 38 cm hinter dem rechten Sprunggelenk; rechtes Knie 90° (Schienbein 9° vor), '
+           'linkes Knie 95°, 5 cm über dem Boden, linkes Sprunggelenk 19 cm hoch.',
+     'BL': 'Gespiegelt: links vorn.'},
+    'Rumpf, Hände an den Hüften, Knie in Fußlinie.',
+    'Vorderer Fuß flach, hinterer auf dem Ballen.'),
+   fw_seq(('A', 'VR', 'TR', 'BR'), 0.6, 1.0, 0.9) + fw_seq(('A', 'VL', 'TL', 'BL'), 0.6, 1.0, 0.9),
+   {'cam': [-4.4, 0.40, 0.90], 'target': [0.0, 0.40, 0.75], 'lens': 46},
+   soll={'BR': {'knieR': (90, 1), 'knieL': (95, 1.5), 'rumpf': (0, 2), 'becken': (None, -38, 55.5)},
+         'BL': {'knieL': (90, 1), 'knieR': (95, 1.5), 'rumpf': (0, 2), 'becken': (None, -38, 55.5)},
+         'A': {'knieL': (2, 2), 'knieR': (2, 2), 'rumpf': (0, 2), 'becken': (None, None, 94)}})
