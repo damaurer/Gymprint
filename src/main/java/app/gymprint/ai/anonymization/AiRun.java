@@ -51,7 +51,7 @@ import tools.jackson.databind.node.ObjectNode;
  *       {@link #health} (nur mit Einwilligung).
  *   <li><b>Freitext:</b> {@link #text} maskiert, was eine Person schreibt.
  *   <li><b>Bilder:</b> {@link #image} meldet ein Bild an, das der Server selbst neu kodiert hat (nur
- *       {@link AiTask#EQUIPMENT_PHOTO}, #253); nur angemeldete Bilder lässt {@link AnonymizationAdvisor} hinaus.
+ *       {@link AiTask#EQUIPMENT_PHOTO}, #253, und {@link AiTask#PLAN_PHOTO}, ADR 0122); nur angemeldete Bilder lässt {@link AnonymizationAdvisor} hinaus.
  * </ul>
  *
  * Unabhängig davon geht jede Nachricht beim Senden noch einmal durch {@link #scrub}: Angaben zur Person, Kontaktdaten,
@@ -65,6 +65,9 @@ public final class AiRun implements AutoCloseable {
 
     /** Höchstens so viele Bilder je Lauf (#253: ein Foto je Erkennung). */
     static final int MAX_IMAGES = 1;
+
+    /** Aufgaben, die ein Bild senden dürfen: Geräteerkennung (#253) und Trainingsplan vom Foto (ADR 0122). */
+    static final java.util.Set<AiTask> IMAGE_TASKS = java.util.EnumSet.of(AiTask.EQUIPMENT_PHOTO, AiTask.PLAN_PHOTO);
 
     /** So viele gesendete Fassungen behält ein Lauf für die Debug-Ansicht (#103). */
     static final int MAX_SENT = 50;
@@ -146,12 +149,12 @@ public final class AiRun implements AutoCloseable {
     // --- Bilder ----------------------------------------------------------------------------------------------------
 
     /**
-     * Bild für diesen Lauf (#253, docs/02 §3.7.16 „Bilder“): nur für {@link AiTask#EQUIPMENT_PHOTO}, nur JPEG und nur
+     * Bild für diesen Lauf (#253, docs/02 §3.7.16 „Bilder“): nur für {@link #IMAGE_TASKS}, nur JPEG und nur
      * Bytes, die der Aufrufer selbst ohne Metadaten neu kodiert hat. Höchstens {@link #MAX_IMAGES} je Lauf.
      */
     public synchronized Media image(byte[] jpeg) {
         open();
-        if (task != AiTask.EQUIPMENT_PHOTO) {
+        if (!IMAGE_TASKS.contains(task)) {
             throw new IllegalStateException("task may not send images: " + task.wire());
         }
         if (jpeg == null || jpeg.length == 0 || images.size() >= MAX_IMAGES) {
@@ -163,7 +166,7 @@ public final class AiRun implements AutoCloseable {
 
     /** Darf dieses Bild hinaus: angemeldet über {@link #image}, JPEG und dieselben Bytes (Identität). */
     synchronized boolean allowsImage(Media media) {
-        return !closed && task == AiTask.EQUIPMENT_PHOTO && MimeTypeUtils.IMAGE_JPEG.equalsTypeAndSubtype(media.getMimeType()) && images.contains(media.getData());
+        return !closed && IMAGE_TASKS.contains(task) && MimeTypeUtils.IMAGE_JPEG.equalsTypeAndSubtype(media.getMimeType()) && images.contains(media.getData());
     }
 
     // --- Ersetzen ---------------------------------------------------------------------------------------------------
