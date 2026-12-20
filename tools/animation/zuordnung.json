@@ -2218,7 +2218,7 @@
   "motion": "m-landmine-press"
  },
  "ex-landmine-rotation": {
-  "motion": "m-landmine-rotation"
+  "motion": "a-landmine-rotation"
  },
  "ex-landmine-squat-to-press": {
   "motion": "m-landmine-squat-press"

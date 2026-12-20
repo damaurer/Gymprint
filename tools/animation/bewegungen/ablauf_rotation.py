@@ -1063,3 +1063,104 @@ mv('ex-kneeling-cable-crunch-with-alternating-oblique-twists', _KC,
    {'cam': [2.0, -2.0, 0.80], 'target': [0.20, 0.0, 0.65], 'lens': 30},
    props=kc_props(_KC['A']),
    soll={'A': {'knieR': (108, 4), 'ellbogenR': (150, 8)}, 'D': {'knieR': (108, 4)}})
+
+
+# ---------- #2120 Landmine-Rotation ----------
+# Stand schulterbreit (Knie 15°), Hände übereinander am Hülsenende der Langhantel (LM_R vom Drehpunkt der Landmine,
+# 5 cm über dem Boden). Mitte: Arme gestreckt, Griff 135 cm vor dem Brustbein, Stange 40° steigend; daraus der Abstand
+# des Drehpunkts LM_D. Umkehr: Becken 30°, Brustkorb 60° gedreht, Arme gestreckt; der Griff bleibt auf der Kugel um den
+# Drehpunkt. Mit gestreckten Armen erreicht er sie nur, wenn der Rumpf aus der Hüfte vorneigt (lm_lean).
+LM_R = 2.10                                    # Drehpunkt bis Griffmitte (Hülse 1,785–2,20 m)
+LM_Z = 0.05                                    # Drehpunkt über dem Boden
+LM_MID_Z = 1.35
+
+
+def _rotz(v, deg):
+    a = math.radians(deg)
+    return [v[0] * math.cos(a) - v[1] * math.sin(a), v[0] * math.sin(a) + v[1] * math.cos(a), v[2]]
+
+
+def lm_pose(total, gz, lean=0.0):
+    """Becken total/2, Brust total gedreht (rechts negativ), Rumpf lean° vorgeneigt; Arme gestreckt in Blickrichtung
+    der Brust, Hände übereinander (links oben) mit der Griffmitte gz hoch. Pose und Griffmitte."""
+    from ablauf_carry import _arm_len, arm_exact
+    from ablauf_lib import body, turn_about
+    from lib import BONES
+    pd = total / 2.0
+    p = body((0.0, 0.0, WC_HIP), lean, head=0)
+    up = [b for b in BONES if not b.startswith(('thigh', 'shin', 'foot'))]
+    p = turn_about(p, up, [0.0, 0.0, 1.0], pd)
+    p = turn_about(p, UPPER, [0.0, 0.0, 1.0], total - pd)
+    c = _hip_mid(p)
+    p['dx'] -= c[0]
+    p['dy'] -= c[1]
+    p['dz'] += WC_HIP - c[2]
+    for sd, sx in (('L', 1), ('R', -1)):
+        spin = pd if (sd == 'L') == (pd < 0) else 0.0      # die Ferse des anderen Fußes dreht ein
+        p = ankle_to(p, sd, [sx * 0.17, 0.0, LG_ANK], pole=_rotz([sx * 0.15, -1.0, 0.0], pd * 0.6))
+        p['foot' + sd] = dir_to('foot' + sd, _rotz(FOOT_STAND, spin))
+    S = {'L': joint(p, 'upperarmL'), 'R': joint(p, 'upperarmR')}
+    M_ = [(S['L'][i] + S['R'][i]) / 2 for i in range(3)]
+    a = math.radians(total)
+    f, lat = [math.sin(a), -math.cos(a)], [math.cos(a), math.sin(a)]
+    g = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        off = [sx * 0.012 * lat[0], sx * 0.012 * lat[1], 0.02 if sd == 'L' else -0.02]
+        d = [M_[i] + off[i] - S[sd][i] for i in range(3)]
+        L = _arm_len(sd) - 1e-4
+        sd_ = d[0] * lat[0] + d[1] * lat[1]
+        reach = math.sqrt(L * L - sd_ ** 2 - (S[sd][2] - gz - off[2]) ** 2) - (d[0] * f[0] + d[1] * f[1])
+        g[sd] = [M_[0] + off[0] + f[0] * reach, M_[1] + off[1] + f[1] * reach, gz + off[2]]
+        p = arm_exact(p, sd, g[sd], [sx * lat[0] * 0.6, sx * lat[1] * 0.6, -1.0])
+    return p, [(g['L'][i] + g['R'][i]) / 2 for i in range(3)]
+
+
+def lm_pivot():
+    g = lm_pose(0.0, LM_MID_Z)[1]
+    return (0.0, g[1] - math.sqrt(LM_R ** 2 - (LM_MID_Z - LM_Z) ** 2), LM_Z)
+
+
+def with_landmine(p, g, P):
+    """Pose-Punkte der Stange vom Drehpunkt P durch die Griffmitte g: LM0 Drehpunkt, LM1 Ende der Hülse der Landmine,
+    LM2/LM3 Innenbund, LM4/LM5 äußerer Bund, LM6/LM7 Scheibe 5 kg, LM8 Stangenende."""
+    u = _unit([g[i] - P[i] for i in range(3)])
+    q = dict(p)
+    for k, r in enumerate((0.0, 0.30, 0.415, 0.445, 1.755, 1.785, 1.79, 1.81, 2.20)):
+        q.update({'LM%d%s' % (k, ax): P[i] + r * u[i] for i, ax in enumerate('xyz')})
+    return q
+
+
+def lm_solve(total, gz, P):
+    """Neigung des Rumpfs, mit der die Griffmitte gz hoch auf der Kugel um den Drehpunkt liegt."""
+    return _bisect(lambda l: math.dist(lm_pose(total, gz, l)[1], P) - LM_R, -15.0, 45.0)
+
+
+LM_P = (0.0, -2.2332, 0.05)                   # lm_pivot(): 223 cm vor der Figur
+LM_LEAN = {0.25: -3.57, 0.5: 1.28, 0.75: 13.84, 1.0: 36.80}   # lm_solve(−60 t, 1,35 − 0,45 t, LM_P)
+
+
+def landmine_rotation():
+    out = {'M': with_landmine(*lm_pose(0.0, LM_MID_Z), LM_P)}
+    for sg, x in ((-1, 'R'), (1, 'L')):
+        for k, (t, l) in enumerate(sorted(LM_LEAN.items()), 1):
+            name = x if t == 1.0 else x + str(k)
+            out[name] = with_landmine(*lm_pose(sg * 60.0 * t, LM_MID_Z - 0.45 * t, l), LM_P)
+    return out
+
+
+_LM = landmine_rotation()
+mv('ex-landmine-rotation', _LM,
+   ('Stand schulterbreit, Knie 15°, 223 cm vor dem Drehpunkt der Landmine (5 cm über dem Boden); Langhantel 20 kg mit '
+    '5-kg-Scheibe, beide Hände übereinander am Hülsenende, Arme gestreckt, Griff 135 cm hoch vor dem Brustbein, Stange '
+    '40° steigend.',
+    {'R': 'Becken 30°, Brustkorb 60° nach rechts gedreht, linke Ferse dreht ein; die gestreckten Arme führen das '
+          'Stangenende im Bogen neben die rechte Hüfte (90 cm hoch), der Rumpf neigt sich dabei 37° aus der Hüfte vor.',
+     'L': 'Gespiegelt nach links.'},
+    'Arme gestreckt; Füße am Platz.',
+    'Ellbogen beugen.'),
+   [['M', 'R', s(1.0), ['R1', 'R2', 'R3']], ['R', 'M', s(1.0), ['R3', 'R2', 'R1']],
+    ['M', 'L', s(1.0), ['L1', 'L2', 'L3']], ['L', 'M', s(1.0), ['L3', 'L2', 'L1']]],
+   {'cam': [-2.4, -2.9, 1.60], 'target': [-0.10, -0.90, 0.85], 'lens': 31},
+   props=__import__('geraete').landmine(LM_P),
+   soll={'M': {'knieR': (15, 3), 'ellbogenR': (0, 4), 'griffR': (None, None, 133)},
+         'R': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'griffR': (None, None, 88)}})

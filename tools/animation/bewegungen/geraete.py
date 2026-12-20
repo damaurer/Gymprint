@@ -481,6 +481,26 @@ def langhantel(pt, achse='x', scheibe=(0.115, 0.02, '#24272F')):
     return out
 
 
+def landmine(pivot, pt='LM', scheibe=(0.115, 0.02, '#24272F')):
+    """Landmine (kleingeraete.md): Bodenplatte 30 × 30 cm, Drehgelenk 5 cm über dem Boden, Aufnahmehülse Ø 7 cm, 30 cm
+    lang, in der die Langhantel steckt. Die Stange folgt den Pose-Punkten <pt>0 (Drehpunkt) bis <pt>8 (Ende): Hülse,
+    Innenbund, Griffstange, äußerer Bund, Hülse mit einer Scheibe (Radius, Dicke, Farbe)."""
+    def q(k):
+        return 'p:%s%d' % (pt, k)
+    x, y, z = pivot
+    return [
+        quader(x - 0.15, x + 0.15, y - 0.15, y + 0.15, 0.0, 0.015, SCHWARZ),
+        quader(x - 0.04, x + 0.04, y - 0.04, y + 0.04, 0.015, z - 0.02, '#2B2F38'),
+        {'t': 'line', 'from': [x - 0.045, y, z], 'to': [x + 0.045, y, z], 'r': 0.03, 'color': '#3A3F4A', 'metal': 0.6},
+        rohr(q(0), q(1), 0.035, SCHWARZ, 0.3),
+        rohr(q(0), q(2), 0.025, METALL, 0.9),
+        rohr(q(2), q(3), 0.0375, METALL, 0.9),
+        rohr(q(3), q(4), 0.014, METALL, 0.9),
+        rohr(q(4), q(5), 0.0375, METALL, 0.9),
+        rohr(q(5), q(8), 0.025, METALL, 0.9),
+        {'t': 'line', 'from': q(6), 'to': q(7), 'r': scheibe[0], 'color': scheibe[2]}]
+
+
 def stuetzgriffe(x, y, z=0.06, breit=0.12):
     """Niedrige Stützgriffe (Liegestützgriffe) bei x = ±x, Mitte y (intern): Griffrohr Ø 3 cm quer bei Höhe z,
     zwei Füße 4 × 14 cm."""
