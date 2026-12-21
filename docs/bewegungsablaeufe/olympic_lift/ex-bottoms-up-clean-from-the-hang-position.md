@@ -13,13 +13,14 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 12 kg, rechte Hand.
 
 ## Ausgangsposition
 
-Stand hüftbreit, Kettlebell hängt am gestreckten Arm vor dem Becken.
+Stand etwas breiter als hüftbreit (Sprunggelenke 48 cm auseinander, Fußspitzen 15° außen; hüftbreit passt die Kugel nicht zwischen die Knie), Kettlebell hängt am gestreckten Arm vor dem Becken.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
 1. **Rückschwung (0,0–0,5 s):** Hüfte 70°, Kettlebell zwischen die Beine nach hinten.
-2. **Hoch (0,5–0,9 s):** Hüftstreckung, der Ellbogen beugt auf 90°, Unterarm senkrecht, Faust auf Schulterhöhe vor der
-   rechten Schulter (140 cm), Kettlebell steht kopfüber (Kugel oben, 160 cm).
+2. **Hoch (0,5–0,9 s):** Hüftstreckung, der Ellbogen beugt auf 90°, Unterarm senkrecht, damit Oberarm waagerecht nach vorn und
+   Faust vor der rechten Schulter auf 175 cm (auf Schulterhöhe ginge sie nur mit hängendem Oberarm), Kettlebell steht
+   kopfüber (Kugelmitte 196 cm).
 3. **Halten (0,9–1,8 s); zurück (1,8–3,0 s).**
 
 ## Wege

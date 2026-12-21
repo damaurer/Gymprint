@@ -505,7 +505,7 @@
   "motion": "m-bottoms-up"
  },
  "ex-bottoms-up-clean-from-the-hang-position": {
-  "motion": "m-kb-clean-bottoms-up"
+  "motion": "a-bottoms-up-clean-from-the-hang-position"
  },
  "ex-box-jump-multiple-response": {
   "motion": "a-box-jump-multiple-response"

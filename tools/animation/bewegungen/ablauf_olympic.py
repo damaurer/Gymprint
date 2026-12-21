@@ -114,10 +114,16 @@ AC_OUT = 25.0
 AC_LEAN, AC_KNEE = 39.0, 20.0     # Hüfte 60°
 
 
-def ac_body(knee, lean, hy=None):
-    legs = {sd: ('g', 0.0, 0.0, 0.0, 0.0, AC_X, AC_OUT) for sd in 'LR'}
+def st_body(knee, lean, x, out, hy=None, heel=0.0):
+    """Stand mit Sprunggelenken x neben der Mitte, Fußspitzen out° außen; Becken hy hinter den Füßen (Standard mit der
+    Rumpfneigung wachsend), Höhe über den Kniewinkel."""
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, x, out) for sd in 'LR'}
     hy = 0.14 * lean / 45.0 if hy is None else hy
     return knee_at(lambda z: gs_pose(hy, z, lean, legs, head=-lean * 0.6), knee, 'R', 0.45, 1.10)[0]
+
+
+def ac_body(knee, lean, hy=None):
+    return st_body(knee, lean, AC_X, AC_OUT, hy)
 
 
 def ac_half(rack, hang):
@@ -157,3 +163,69 @@ mv('ex-alternating-hang-clean', _AC,
    {'cam': [-2.0, -3.5, 1.10], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    props=kb_rack_props('L', KB_BLUE) + kb_rack_props('R', KB_BLUE),
    soll={'H': {'huefteR': (60, 3)}})
+
+
+# ---------- #2258 Bottoms-up Clean aus dem Hang ----------
+# Kettlebell 12 kg rechts. Stand mit Sprunggelenken 24 cm neben der Mitte (hüftbreit passt die Kugel nicht zwischen die
+# Knie). Rückschwung mit Hüfte 70°, Kugel zwischen den Knien hinten; Hüftstreckung, Zug dicht am Körper, die Kugel
+# kippt vorn über die Faust; oben Ellbogen 90°, Unterarm senkrecht (Oberarm damit waagerecht nach vorn), Kugel steht
+# senkrecht über der Faust. Halten, dann zurück vor das Becken.
+BU_X, BU_OUT = 0.24, 15.0
+
+
+def kb_bottoms_up(p, side, elbow=90.0, up=0.0):
+    """Oberarm up Grad über (+) bzw. unter (−) der Waagerechten nach vorn, Ellbogen elbow, Unterarm in der Ebene;
+    Kugel über der Faust in Richtung des Unterarms."""
+    from lib import _blen
+    sx = 1 if side == 'L' else -1
+    S = joint(p, 'upperarm' + side)
+    a = math.radians(up)
+    u = [0.0, -math.cos(a), math.sin(a)]
+    l1 = _blen('upperarm' + side)
+    l2 = _blen('forearm' + side) + 0.45 * _blen('hand' + side)
+    E = [S[0] - sx * 0.04, S[1] + l1 * u[1], S[2] + l1 * u[2]]
+    b = a + math.radians(elbow)
+    f = [0.0, -math.cos(b), math.sin(b)]
+    g = [E[0], E[1] + l2 * f[1], E[2] + l2 * f[2]]
+    q = arm_exact(p, side, g, [sx * 0.3, -1.0, -0.2])
+    g = _grip(q, side)
+    return dict(q, **{'KB' + side + k: g[i] + KB_DROP * f[i] for i, k in enumerate('xyz')})
+
+
+def kb_front_of(p, side, up, fwd):
+    """Zug, Kugel vor der Faust (kippt nach vorn über)."""
+    q = kb_pull_arm(p, side, up, fwd=fwd, gx=0.06)
+    g = _grip(q, side)
+    return dict(q, **{'KB' + side + 'x': g[0], 'KB' + side + 'y': g[1] - KB_DROP, 'KB' + side + 'z': g[2]})
+
+
+def bu_poses():
+    S = kb_hang_arm(st_body(4.0, 3.0, BU_X, BU_OUT), 'R', 14.0, 0.02)
+    M = kb_hang_arm(st_body(12.0, 25.0, BU_X, BU_OUT), 'R', 6.0, 0.0)
+    H = kb_hang_arm(st_body(25.0, 48.0, BU_X, BU_OUT), 'R', -14.0, 0.0)
+    I = kb_hang_arm(st_body(14.0, 16.0, BU_X, BU_OUT), 'R', 20.0, 0.03)
+    P = kb_pull_arm(st_body(8.0, 6.0, BU_X, BU_OUT), 'R', 0.28, fwd=0.20, gx=0.06)
+    Q = kb_front_of(st_body(6.0, 3.0, BU_X, BU_OUT), 'R', 0.50, 0.24)
+    U = kb_bottoms_up(st_body(5.0, 2.0, BU_X, BU_OUT), 'R')
+    D = kb_front_of(st_body(6.0, 3.0, BU_X, BU_OUT), 'R', 0.40, 0.26)
+    keys = [(0, 'S', S), (6, 'M', M), (12, 'H', H), (15, 'I', I), (18, 'P', P), (20, 'Q', Q), (22, 'U', U),
+            (43, 'U1', U), (52, 'D', D), (60, 'Dl', kb_hang_arm(st_body(6.0, 4.0, BU_X, BU_OUT), 'R', 22.0, 0.02))]
+    return timed(keys, 72)
+
+
+_BU, _BU_KEYS = bu_poses()
+mv('ex-bottoms-up-clean-from-the-hang-position', _BU,
+   ('Stand etwas breiter als hüftbreit (Sprunggelenke 48 cm auseinander, Fußspitzen 15° außen), Kettlebell 12 kg hängt '
+    'am gestreckten rechten Arm vor dem Becken.',
+    {'H': 'Rückschwung: Hüfte 70°, Kettlebell zwischen die Beine nach hinten (Kugelmitte 41 cm).',
+     'P': 'Hüftstreckung, der Ellbogen zieht hoch, die Kugel bleibt dicht am Körper.',
+     'Q': 'Die Kugel kippt vorn über die Faust.',
+     'U': 'Ellbogen 90°, Unterarm senkrecht, Oberarm waagerecht nach vorn; Faust 175 cm, Kugel steht senkrecht über '
+          'der Faust (196 cm); der Henkel wird fest gedrückt.',
+     'D': 'Zurück: die Kugel kippt nach vorn, Kettlebell senkt sich vor das Becken.'},
+    'Unterarm senkrecht, Handgelenk gerade.',
+    'Kettlebell kippt.'),
+   seq_of(_BU_KEYS),
+   {'cam': [-2.0, -3.5, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+   props=kb_rack_props('R', KB_BLUE),
+   soll={'H': {'huefteR': (70, 4)}, 'U': {'ellbogenR': (90, 3)}})
