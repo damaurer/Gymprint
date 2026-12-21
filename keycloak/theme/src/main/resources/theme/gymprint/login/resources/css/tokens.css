@@ -84,6 +84,9 @@
   --gp-chart-2: #6da6ff;
   --gp-chart-3: #b65cff;
   --gp-chart-muted: #2a3142;
+  --gp-body-stage: #0b0e16;
+  --gp-body-primary: #22e6ff;
+  --gp-body-secondary: #1784a0;
   --gp-glow-action: 0 0 26px rgba(34, 230, 255, 0.5);
   --gp-glow-action-soft: 0 0 0 1px rgba(34, 230, 255, 0.3), 0 0 18px rgba(34, 230, 255, 0.18);
   --gp-glow-action-strong: 0 0 0 1px rgba(34, 230, 255, 0.55), 0 0 36px rgba(34, 230, 255, 0.4);

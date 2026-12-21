@@ -670,6 +670,12 @@ test.describe('Ergebnis (#67)', () => {
     await expect(page.getByTestId('result-sets')).toHaveText('1');
     await expect(page.getByTestId('result-first')).toBeVisible();
     await expect(page.getByTestId('result-record')).toHaveCount(0);
+    // Trainierte Muskeln auf der Körperkarte (ADR 0121), erst sichtbar geladen
+    const muscles = page.getByTestId('result-muscles');
+    await muscles.scrollIntoViewIfNeeded();
+    await expect(muscles.getByTestId('body-map')).toBeVisible();
+    // Bankdrücken: Brust bzw. Trizeps hauptsächlich, je nach erstem Suchtreffer
+    await expect(muscles.getByTestId('trained-muscles-primary')).toContainText(/Brust|Trizeps/);
     const ratings = page.getByRole('group', { name: 'Wie war das Training?' });
     await ratings.getByRole('button', { name: 'Gut', exact: true }).click();
     await page.getByRole('textbox', { name: 'Notiz' }).fill('Schulter frei');

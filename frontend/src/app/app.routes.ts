@@ -30,7 +30,8 @@ export const routes: Routes = [
   {
     // Ergebnis nach dem Training (#67) im Vollbild, wie das Training ohne Kopfzeile und Navigation
     path: 'result/:id',
-    canMatch: [signedInGuard, consentGuard],
+    // Namen der Muskelgruppen für die Körperkarte (ADR 0121) stehen im Bereich der Übungsbibliothek
+    canMatch: [signedInGuard, consentGuard, withAreaTranslations('exercises')],
     loadComponent: () => import('./features/workout/result/result').then((m) => m.Result),
     data: { title: 'workout.result.title' } satisfies PageData,
   },

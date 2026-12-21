@@ -148,6 +148,19 @@
             </div>
           </dl>
 
+          @if (muscles().length > 0) {
+            <!-- Trainierte Muskeln auf der Körperkarte (ADR 0121); Bilder erst, wenn die Karte sichtbar wird -->
+            <section class="card" aria-labelledby="result-muscles" data-testid="result-muscles">
+              <h2 id="result-muscles" class="card-title">
+                {{ 'workout.result.muscles.title' | translate }}
+              </h2>
+              @defer (on viewport) {
+                <gp-trained-muscles [muscles]="muscles()" />
+              } @placeholder {
+                <div class="muscles-placeholder"></div>
+              }
+            </section>
+          }
           @if (result.groups.length > 0) {
             <!-- Runden je Zeitfenster (#70): AMRAP mit angefangener Runde, EMOM mit erfassten Minuten -->
             <section class="card" aria-labelledby="result-groups">
