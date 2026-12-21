@@ -2642,3 +2642,40 @@ mv('ex-snatch-deadlift', _SDL,
    {'cam': [-4.2, -1.5, 0.90], 'target': [0.0, -0.05, 0.70], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (105, 2)}})
+
+
+# ---------- #2306 Reißen von Blöcken ----------
+# Start wie #2300 (Stange 52 cm auf den Blöcken, Knie 65°, Rumpf 62° vor), Zug, unter die Stange (Kopf zurück, Stange
+# vor der Stirn vorbei), Fang in der Überkopfkniebeuge (Knie 115°, Stange 141 cm), aufstehen (186 cm), zurück auf die
+# Blöcke.
+def sfb_poses():
+    x0 = (5.0, -5.0, 0.02, 0.08)
+    S = lb_pull(*SB_START[:3], gx=SN_GX)
+    U, V = sn_turnover()
+    C = sn_over(*SN_CATCH)
+    O = sn_over(4.0, 0.0, 0.0)
+    F, G2 = sn_lower()
+    h0 = (8.0, 6.0, 0.02, 0.0)
+    keys = [(0, 'S', S), (3, 'S1', S)] + lb_path(3, 9, SB_START, x0, step=2, gx=SN_GX, name='E') + \
+        [(9, 'X', lb_pull(*x0[:3], gx=SN_GX, heel=x0[3])), (12, 'U', U), (15, 'V', V), (19, 'C', C), (22, 'C1', C)] + \
+        sn_over_path(25, 57, SN_CATCH, (4.0, 0.0, 0.0), step=4, name='R') + \
+        [(57, 'O', O), (62, 'O1', O), (68, 'F', F), (73, 'G', G2), (81, 'H', lb_pull(*h0[:3], gx=SN_GX))] + \
+        lb_path(85, 103, h0, SB_START, step=6, gx=SN_GX, name='M') + [(103, 'S2', S)]
+    return timed(keys, 108)
+
+
+_SFB, _SFB_KEYS = sfb_poses()
+mv('ex-snatch-from-blocks', _SFB,
+   ('Langhantel mit Bumpern auf Heberblöcken (30 cm), Stange 52 cm; Reißgriff 120 cm, Arme gestreckt; Füße hüftbreit; '
+    'Knie 65°, Rumpf 62° vor (Hüfte 115°), Schultern vor der Stange.',
+    {'X': 'Zug: Stange an den Oberschenkeln zur Leiste, volle Streckung, Fersen 8 cm.',
+     'V': 'Unter die Stange: Ellbogen hoch, Kopf zurück, die Stange geht vor der Stirn vorbei; Füße schulterbreit.',
+     'C': 'Fang in der Überkopfkniebeuge (Knie 115°), Arme gestreckt, Stange 141 cm über der Fußmitte.',
+     'O': 'Aufstehen: Stange 186 cm.',
+     'F': 'Zurück: vor dem Gesicht vorbei, über die Oberschenkel auf die Blöcke.'},
+    'Rücken.',
+    'Stange rollt vom Block.'),
+   seq_of(_SFB_KEYS),
+   {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CL_PLATE) + blocks(),
+   soll={'S': {'knieR': (65, 2)}, 'C': {'knieR': (115, 3)}})

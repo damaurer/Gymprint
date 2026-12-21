@@ -14,19 +14,19 @@ Stange 52 cm.
 
 ## Ausgangsposition
 
-Griff 120 cm; Stange 52 cm; Knie 50°, Hüfte 90°, Rücken 35°.
+Griff 120 cm, Arme gestreckt; Stange 52 cm; Knie 65°, Hüfte 115°, Rumpf 62° vor (Rücken 28°). Mit Knie 50° und Hüfte 90° hinge die Stange an den gestreckten Armen 58 cm hoch.
 
 ## Ablauf (eine Wiederholung 4,5 s)
 
 1. **Zug (0,0–0,35 s).**
-2. **Fang (0,35–0,8 s):** Stange 140 cm in der Hocke.
-3. **Aufstehen (0,8–2,4 s); zurück auf die Blöcke (2,4–4,5 s).**
+2. **Fang (0,35–0,8 s):** Füße springen auf Schulterbreite, Stange 141 cm in der Überkopfkniebeuge (Knie 115°).
+3. **Aufstehen (0,8–2,4 s):** Stange 186 cm; **zurück auf die Blöcke (2,4–4,5 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 52 cm | 140 cm im Fang | S-Kurve |
+| Stange | 52 cm | 141 cm im Fang, 186 cm im Stand | S-Kurve |
 
 ## Bleibt ruhig
 
