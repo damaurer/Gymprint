@@ -557,7 +557,7 @@
   "motion": "m-burpee-box-over"
  },
  "ex-burpees": {
-  "motion": "m-burpee"
+  "motion": "a-burpees"
  },
  "ex-butchers-block-stretch": {
   "motion": "m-prayer-bench"

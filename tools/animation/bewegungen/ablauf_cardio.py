@@ -1018,7 +1018,8 @@ def burpee_poses():
             'L': bu_stand(BU_LAND, 0.04, False)}
 
 
-mv('ex-burpee', burpee_poses(),
+_BU = burpee_poses()
+mv('ex-burpee', _BU,
    ('Stand hüftbreit, Arme hängen.',
     {'Q': 'Hocke: Hände flach 40 cm auseinander, 30 cm vor den Sprunggelenken; Knie 133°, Hüfte 141°, Becken 41 cm.',
      'J': 'Füße springen nach hinten (in der Luft).',
@@ -1037,3 +1038,9 @@ mv('ex-burpee', burpee_poses(),
          'B': {'schulterR': (None, None, 30)},
          'F': {'griffR': (None, None, 233), 'knieR': (2, 3)},
          'L': {'knieR': (40, 2)}})
+
+
+# ---------- #2158 Burpees (gleich wie #2157) ----------
+mv('ex-burpees', dict(_BU), (M['a-burpee']['slug'] and SPEC['a-burpee']['start'], SPEC['a-burpee']['pose'],
+                             SPEC['a-burpee']['ruhig'], SPEC['a-burpee']['boden']),
+   M['a-burpee']['seq'], {k: M['a-burpee'][k] for k in ('cam', 'target', 'lens')}, soll=SOLL['a-burpee'])
