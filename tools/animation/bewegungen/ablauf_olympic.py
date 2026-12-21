@@ -2613,3 +2613,32 @@ mv('ex-snatch-balance', _SBL,
    {'cam': [-4.2, -1.0, 1.10], 'target': [0.0, -0.05, 1.05], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=HL_PLATE),
    soll={'D': {'knieR': (25, 2)}, 'C': {'knieR': (115, 3)}})
+
+
+# ---------- #2305 Reißkreuzheben ----------
+# Start und erster Zug wie beim Power Snatch (#2301): Stange 22,6 → 52 cm bei gleichem Rückenwinkel, dann aufrichten in
+# den Stand; mit dem Reißgriff liegt die Stange dort 102 cm hoch in der Hüftbeuge. Senken auf demselben Weg.
+def sdl_poses():
+    top = (4.0, 2.0, 0.0, 0.0)
+    S = lb_pull(*SN_START[:3], gx=SN_GX)
+    T = lb_pull(*top[:3], gx=SN_GX)
+    keys = [(0, 'S', S), (4, 'S1', S)] + lb_path(4, 28, SN_START, SN_K, step=4, gx=SN_GX, name='A') + \
+        lb_path(28, 48, SN_K, top, step=5, gx=SN_GX, name='B') + [(48, 'T', T), (52, 'T1', T)] + \
+        lb_path(52, 70, top, SN_K, step=6, gx=SN_GX, name='L') + lb_path(70, 90, SN_K, SN_START, step=5, gx=SN_GX, name='M') + \
+        [(90, 'S2', S)]
+    return timed(keys, 96)
+
+
+_SDL, _SDL_KEYS = sdl_poses()
+mv('ex-snatch-deadlift', _SDL,
+   ('Langhantel 60 kg (Bumper Ø 45 cm) auf dem Heberboden; Füße hüftbreit, Hakengriff 120 cm, Arme gestreckt; Knie 105°, '
+    'Rumpf 65° vor (Rücken gerade 25° über der Waagerechten), Hüftgelenke 48 cm, Kopf geradeaus.',
+    {'A24': 'Bis über die Knie: Rückenwinkel bleibt, Knie gehen nach hinten; Stange 52 cm.',
+     'T': 'Aufgerichtet: Stange 102 cm in der Hüftbeuge, Arme gestreckt.',
+     'M75': 'Senken auf demselben Weg zum Boden.'},
+    'Rückenwinkel bis über die Knie.',
+    'Hüfte steigt zuerst.'),
+   seq_of(_SDL_KEYS),
+   {'cam': [-4.2, -1.5, 0.90], 'target': [0.0, -0.05, 0.70], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (105, 2)}})

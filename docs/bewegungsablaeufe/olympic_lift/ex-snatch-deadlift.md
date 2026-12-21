@@ -13,19 +13,19 @@ Gerät: [Langhantel](../geraete/langhantel.md) mit Bumpern.
 
 ## Ausgangsposition
 
-Wie beim [Reißen](ex-snatch.md): Griff 120 cm, Hüfte 55 cm, Rücken 25°.
+Wie beim [Power Snatch](ex-powersnatch.md): Hakengriff 120 cm, Arme gestreckt; Knie 105°, Rumpf 65° vor (Rücken 25°), Hüftgelenke 48 cm. Mit dem Reißgriff liegt die Stange (22,5 cm) erst so tief in den Händen; Hüftgelenke 55 cm sind damit nicht erreichbar.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Bis über die Knie (0,0–1,2 s):** Rückenwinkel 25° bleibt, Stange 22,5 → 52 cm.
-2. **Aufrichten (1,2–2,0 s):** Stange bis zur Leiste (85 cm).
+2. **Aufrichten (1,2–2,0 s):** Stange bis in die Hüftbeuge (102 cm; mit 120 cm Griff hängt sie im Stand so hoch).
 3. **Senken (2,0–4,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 85 cm | senkrecht über dem Mittelfuß |
+| Stange | 22,5 cm | 102 cm | senkrecht über dem Mittelfuß |
 
 ## Bleibt ruhig
 

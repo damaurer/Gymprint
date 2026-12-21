@@ -3836,7 +3836,7 @@
   "motion": "a-snatch-balance"
  },
  "ex-snatch-deadlift": {
-  "motion": "m-snatch-deadlift"
+  "motion": "a-snatch-deadlift"
  },
  "ex-snatch-from-blocks": {
   "motion": "m-snatch-blocks"
