@@ -762,3 +762,44 @@ mv('ex-bear-walk-2', bw_poses(),
    {'cam': [-3.0, -0.10, 0.80], 'target': [0.0, -0.10, 0.45], 'lens': 32},
    soll={'A': {'knieL': (6, 4), 'knieR': (53, 3), 'griffR': (None, None, 4)},
          'B': {'becken': (None, None, 78), 'schulterR': (None, None, 56)}})
+
+
+# ---------- #2154 Fahrradergometer ----------
+# Beine wie am Air Bike (ab_legs: Tretlager 30 cm, Kurbel 17 cm, Knie unten 25°, oben 110°), Hände am Lenker ER_BAR
+# (Griffe außen, 40 cm vor der Sattelspitze, 100 cm hoch), Rumpf ER_LEAN vor.
+ER_BAR = (-0.20, 1.00)
+ER_LEAN = 24.0                 # Ellbogen 15° am Lenker
+ER_GX = 0.30
+
+
+def er_pose(phi, lean=ER_LEAN, bar=ER_BAR):
+    from ablauf_lib import hand_to
+    p = ab_legs(phi, lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * ER_GX, bar[0], bar[1]], [sx * 0.6, 0.6, -0.6], hand=[sx * 0.4, -1.0, -0.3])
+    return p
+
+
+def crank_props():
+    import geraete as G
+    out = []
+    for sd, sx in (('R', -1), ('L', 1)):
+        out.append(G.rohr([sx * 0.075, AB_BB[0], AB_BB[1]], 'p:K%s' % sd, 0.014, '#9AA0AB', 0.6))
+        out.append(G.rohr('p:K%s' % sd, 'p:Q%s' % sd, 0.012, '#9AA0AB', 0.6))
+        out.append(G.rohr('p:P%s' % sd, 'p:Q%s' % sd, 0.022, '#1B1E24'))
+    return out
+
+
+_ER = {'A%d' % k: er_pose(45.0 * k) for k in range(8)}
+mv('ex-bicycling-stationary', _ER,
+   ('Sitz auf dem Fahrradergometer (Sattel 96 cm, Knie unten 25°), Ballen über der Pedalachse; Hände außen am Lenker '
+    '(100 cm hoch, 40 cm vor der Sattelspitze), Ellbogen 15°; Rumpf 24° vor.',
+    {'A0': 'Rechte Kurbel oben: rechtes Knie 108°, Hüfte 91°.',
+     'A4': 'Rechte Kurbel unten: rechtes Knie 25°.'},
+    'Becken auf dem Sattel, Oberkörper, Hände am Lenker.',
+    'Becken auf dem Sattel, Füße auf den Pedalen.'),
+   ab_seq('A', [2, 3, 2, 3, 2, 3, 2, 2], 7),
+   {'cam': [-3.2, -0.05, 1.00], 'target': [0.0, -0.05, 0.80], 'lens': 32},
+   props=__import__('geraete').ergometer(AB_BB, AB_SADDLE, ER_BAR) + crank_props(),
+   soll={'A0': {'knieR': (108, 3), 'huefteR': (91, 3), 'ellbogenR': (15, 3)},
+         'A4': {'knieR': (25, 3)}})

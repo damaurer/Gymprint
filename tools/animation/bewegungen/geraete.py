@@ -729,3 +729,32 @@ def air_bike(bb, sattel, drehpunkt, luefter, r_luefter=0.325):
         yy, zz = fy + r_luefter * math.cos(a), fz + r_luefter * math.sin(a)
         out.append(rohr([-0.11, yy, zz], [0.11, yy, zz], 0.008, '#2A2E37'))
     return out
+
+
+# ---------- Fahrradergometer aufrecht (cardiogeraete.md, #1890) ----------
+def ergometer(bb, sattel, lenker, breit=0.46):
+    """Aufrechtes Fahrradergometer: Tretlager bb = (y, z), Sattel 26 × 16 cm mit Oberseite bei sattel = (y, z),
+    Lenker quer (Rohr breit) bei lenker = (y, z); Schwungrad vorn in einer Verkleidung. Kurbeln und Pedale aus den
+    Pose-Punkten der Bewegung."""
+    by, bz = bb
+    sy, sz = sattel
+    ly, lz = lenker
+    dunkel, grau, hell = '#1B1E24', '#3A3E48', '#2B2E36'
+    return [quader(-0.28, 0.28, sy + 0.25, sy + 0.32, 0.0, 0.06, dunkel),                   # hinterer Standfuß
+            quader(-0.28, 0.28, by - 0.60, by - 0.53, 0.0, 0.06, dunkel),                   # vorderer Standfuß
+            rohr([0.0, sy + 0.28, 0.07], [0.0, by - 0.56, 0.07], 0.035, dunkel),             # Bodenholm
+            rohr([0.0, sy + 0.10, 0.07], [0.0, sy + 0.02, sz - 0.12], 0.035, grau),         # Sattelstütze
+            rohr([0.0, sy + 0.06, 0.35], [0.0, by, bz], 0.035, grau),
+            # Verkleidung des Schwungrads: Halbschale vor dem Tretlager
+            quader(-0.06, 0.06, by - 0.56, by - 0.24, 0.10, 0.60, hell),
+            kipp_quader([0.0, by - 0.40, 0.62], [0.06, 0.17, 0.04], -20, hell),
+            rohr([0.0, by - 0.24, 0.30], [0.0, by, bz], 0.035, grau),                        # Tretlager zur Verkleidung
+            rohr([-0.07, by, bz], [0.07, by, bz], 0.045, dunkel),                           # Tretlager
+            rohr([0.0, by - 0.36, 0.62], [0.0, ly + 0.02, lz - 0.08], 0.035, grau),         # Lenkersäule
+            rohr([0.0, ly + 0.02, lz - 0.08], [0.0, ly, lz], 0.03, grau),
+            rohr([-breit / 2, ly, lz], [breit / 2, ly, lz], 0.016, grau),                   # Lenker
+            rohr([-breit / 2 - 0.10, ly, lz], [-breit / 2, ly, lz], 0.02, '#15171C'),       # Griffe
+            rohr([breit / 2, ly, lz], [breit / 2 + 0.10, ly, lz], 0.02, '#15171C'),
+            kipp_quader([0.0, ly + 0.02, lz + 0.10], [0.10, 0.07, 0.02], -35, '#1E2128'),    # Konsole
+            quader(-0.08, 0.08, sy - 0.01, sy + 0.13, sz - 0.06, sz, '#20232A'),            # Sattel
+            quader(-0.04, 0.04, sy - 0.13, sy - 0.01, sz - 0.055, sz - 0.005, '#20232A')]

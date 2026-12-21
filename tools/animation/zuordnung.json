@@ -463,7 +463,7 @@
   "motion": "m-bike-road"
  },
  "ex-bicycling-stationary": {
-  "motion": "m-bike-stationary"
+  "motion": "a-bicycling-stationary"
  },
  "ex-birddog": {
   "motion": "a-birddog"
