@@ -253,11 +253,12 @@ def _grip(psi):
     return AB_PIV[0] - AB_LEV * math.sin(a), AB_PIV[1] + AB_LEV * math.cos(a)
 
 
-def ab_legs(phi, lean, swing=None, bb=AB_BB):
+def ab_legs(phi, lean, swing=None, bb=AB_BB, head=None):
     """Beine auf den Pedalen (Tretlager bb, Hüfte relativ zum Tretlager wie AB_HIP zu AB_BB)."""
     from ablauf_carry import _blen, arm_exact
     fl = _blen('footR')
-    p = body((0.0, AB_HIP[0] + bb[0] - AB_BB[0], AB_HIP[1] + bb[1] - AB_BB[1]), lean, head=lean * 0.5)
+    p = body((0.0, AB_HIP[0] + bb[0] - AB_BB[0], AB_HIP[1] + bb[1] - AB_BB[1]), lean,
+             head=lean * 0.5 if head is None else head)
     th = math.radians(AB_FOOT)
     f = [0.0, -math.cos(th), math.sin(th)]
     for sd, sx, ph in (('R', -1, phi), ('L', 1, phi + 180)):
@@ -821,9 +822,10 @@ BI_SADDLE = (AB_SADDLE[0], AB_SADDLE[1] + BI_BB[1] - AB_BB[1])
 RD_D, RD_N, RD_X, RD_Y0 = 1.54, 6, -0.70, -4.6
 
 
-def bi_pose(k, lean=BI_LEAN):
+def bi_pose(k, lean=BI_LEAN, head=None, road=0.77, rd=(RD_D, RD_N)):
+    """Phase k (je 45°); road = Weg der Fahrbahn je Phase, rd = (Abstand, Zahl) der Fahrbahnstriche."""
     from ablauf_lib import hand_to
-    p = ab_legs(45.0 * k, lean, bb=BI_BB)
+    p = ab_legs(45.0 * k, lean, bb=BI_BB, head=head)
     for sd, sx in (('L', 1), ('R', -1)):
         p = hand_to(p, sd, [sx * BI_GX, BI_BAR[0], BI_BAR[1]], [sx * 0.6, 0.6, -0.6], hand=[sx * 0.2, -1.0, -0.3])
     for w, cy in (('H', BI_REAR), ('V', BI_FRONT)):
@@ -831,9 +833,9 @@ def bi_pose(k, lean=BI_LEAN):
             a = math.radians(36 * j + 18 * k)
             p['W%s%dx' % (w, j)], p['W%s%dy' % (w, j)], p['W%s%dz' % (w, j)] = (
                 0.0, cy + (BI_RAD - 0.04) * math.cos(a), BI_RAD + (BI_RAD - 0.04) * math.sin(a))
-    span = RD_D * RD_N
-    for i in range(RD_N):
-        y = RD_Y0 + (i * RD_D + k * 0.77) % span
+    span = rd[0] * rd[1]
+    for i in range(rd[1]):
+        y = RD_Y0 + (i * rd[0] + k * road) % span
         hide = y > RD_Y0 + span - 0.80 or y < RD_Y0 + 0.78
         z = -0.30 if hide else 0.0
         p['RD%dax' % i], p['RD%day' % i], p['RD%daz' % i] = RD_X, y, z
@@ -841,13 +843,13 @@ def bi_pose(k, lean=BI_LEAN):
     return p
 
 
-def bi_props():
+def bi_props(n=RD_N):
     import geraete as G
     out = G.fahrrad(BI_BB, BI_SADDLE, BI_BAR, BI_REAR, BI_FRONT, BI_RAD, 2 * BI_GX) + crank_props(BI_BB)
     for w, cy in (('H', BI_REAR), ('V', BI_FRONT)):
         for j in range(10):
             out.append(G.rohr([0.0, cy, BI_RAD], 'p:W%s%d' % (w, j), 0.003, '#9AA0AB', 0.8))
-    for i in range(RD_N):
+    for i in range(n):
         out.append(G.rohr('p:RD%da' % i, 'p:RD%db' % i, 0.04, '#C8CCD4'))
     return out
 
@@ -1943,3 +1945,21 @@ mv('ex-mountainclimber', _MC,
    [['R', 'X', 4], ['X', 'L', 4], ['L', 'X', 4], ['X', 'R', 5]] * 6,
    {'cam': [-3.2, 0.25, 0.90], 'target': [0.0, 0.25, 0.40], 'lens': 32},
    soll={'R': {'huefteR': (110, 2), 'knieR': (120, 2), 'becken': (None, None, 54)}})
+
+
+
+# ---------- #2175 Radfahren draußen ----------
+# Wie #2155; Kopf gehoben (Blick 15 m voraus), Kurbelumdrehung 0,7 s (17 Bilder), 22 km/h: Fahrbahn 4,28 m je
+# Umdrehung (Striche alle 1,07 m, damit die Schleife nahtlos schließt).
+OC_RD = (1.07, 9)
+_OC = {'A%d' % k: bi_pose(k, head=0.0, road=4.28 / 8, rd=OC_RD) for k in range(8)}
+mv('ex-outdoor-cycling', _OC,
+   ('Wie Radfahren: Sitz auf dem Fahrrad, Hände an den Lenkergriffen, Rumpf 35° vor; Kopf gehoben, Blick 15 m voraus.',
+    {'A0': 'Rechte Kurbel oben: Knie 108°, Hüfte 102°.',
+     'A4': 'Rechte Kurbel unten: Knie 23°.'},
+    'Oberkörper, Becken, Kopf; das Fahrrad bleibt in der Ansicht, die Fahrbahn läuft mit 22 km/h durch.',
+    'Becken auf dem Sattel, Füße auf den Pedalen, Räder auf dem Boden.'),
+   ab_seq('A', [2, 2, 2, 2, 2, 2, 2, 3], 8),
+   {'cam': [-3.6, -0.05, 1.10], 'target': [0.0, -0.05, 0.75], 'lens': 30},
+   props=bi_props(OC_RD[1]),
+   soll={'A0': {'knieR': (108, 3), 'huefteR': (102, 3)}, 'A4': {'knieR': (23, 3)}})

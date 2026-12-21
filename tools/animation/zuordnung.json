@@ -2774,7 +2774,7 @@
   "motion": "m-otis-up"
  },
  "ex-outdoor-cycling": {
-  "motion": "m-bike-road"
+  "motion": "a-outdoor-cycling"
  },
  "ex-outdoor-running": {
   "motion": "m-run"
