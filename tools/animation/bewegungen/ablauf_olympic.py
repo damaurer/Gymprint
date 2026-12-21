@@ -1870,3 +1870,42 @@ mv('ex-man-maker', _MM,
    {'cam': [-2.3, -2.4, 1.00], 'target': [0.0, -0.35, 0.70], 'lens': 30},
    props=[o for sd in 'LR' for o in _MM_DB('DB' + sd)],
    soll={'D': {'knieR': (112, 3)}, 'O': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2288 Muscle Snatch ----------
+# Reißgriff 120 cm, Füße bleiben hüftbreit. Stange in der Oberschenkelmitte (72 cm) erst mit Knie 28°, Rumpf 56° vor
+# (Hüfte 84°); mit Knie 20° und Rumpf 25° hinge sie 93 cm hoch. Streckung (Fersen 4 cm), Zug mit hohen Ellbogen bis
+# zum Brustbein (125 cm), Ellbogen drehen unter die Stange, die vor der Stirn vorbei bis 186 cm geht; ohne Kniebeuge.
+MS_START = (28.0, 56.0, 0.18, 0.0)
+
+
+def ms_poses():
+    x0 = (4.0, -4.0, 0.02, 0.04)
+    S = lb_pull(*MS_START[:3], gx=SN_GX)
+    P = lb_bar(lb_body(4.0, 0.0, 0.0, heel=0.03), [0.0, LB_Y - 0.03, 1.25], SN_GX, 'high')
+    V = lb_bar(lb_body(4.0, 0.0, 0.0, head=-18.0), [0.0, LB_Y - 0.09, 1.55], SN_GX, 'high')
+    O = lb_over(lb_body(4.0, 0.0, 0.0), bar_y=LB_Y, gx=SN_GX)
+    F = lb_bar(lb_body(4.0, 0.0, 0.0, head=-15.0), [0.0, LB_Y - 0.08, 1.55], SN_GX, 'out')
+    G2 = lb_bar(lb_body(4.0, 0.0, 0.0, head=-8.0), [0.0, LB_Y - 0.10, 1.25], SN_GX, 'out')
+    keys = [(0, 'S', S), (3, 'S1', S)] + lb_path(4, 10, MS_START, x0, step=3, gx=SN_GX, name='E') + \
+        [(10, 'X', lb_pull(*x0[:3], gx=SN_GX, heel=x0[3])), (16, 'P', P), (21, 'V', V), (28, 'O', O), (36, 'O1', O),
+         (44, 'F', F), (52, 'G', G2), (58, 'H', lb_pull(8.0, 6.0, 0.02, gx=SN_GX))] + \
+        lb_path(62, 76, (8.0, 6.0, 0.02, 0.0), MS_START, step=4, gx=SN_GX, name='M') + [(76, 'S2', S)]
+    return timed(keys, 84)
+
+
+_MS, _MS_KEYS = ms_poses()
+mv('ex-muscle-snatch', _MS,
+   ('Langhantel 25 kg: Stand hüftbreit, Reißgriff 120 cm, Arme gestreckt; Knie 28°, Rumpf 56° vor (Hüfte 84°), Stange '
+    'in der Oberschenkelmitte 72 cm; Schultern knapp vor der Stange.',
+    {'X': 'Streckung: Hüfte und Knie strecken, Fersen 4 cm.',
+     'P': 'Zug: Ellbogen hoch und nach außen über die Stange, Stange 125 cm am Brustbein.',
+     'V': 'Drehen: Ellbogen nach hinten unter die Stange, Kopf zurück, die Stange geht vor der Stirn vorbei.',
+     'O': 'Ausdrücken: Arme gestreckt, Stange 186 cm leicht hinter dem Kopf; Knie bleiben gestreckt.',
+     'F': 'Senken vor dem Gesicht vorbei zurück in die Oberschenkelmitte.'},
+    'Füße; Knie nach der Streckung gestreckt.',
+    'Erneutes Einbeugen der Knie.'),
+   seq_of(_MS_KEYS),
+   {'cam': [-4.4, -1.5, 1.20], 'target': [0.0, -0.05, 1.05], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=HL_PLATE),
+   soll={'S': {'knieR': (28, 2)}, 'O': {'knieR': (4, 2), 'ellbogenR': (2, 3)}})
