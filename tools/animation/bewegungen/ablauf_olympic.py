@@ -2416,3 +2416,44 @@ mv('ex-power-jerk', _PJ,
    {'cam': [-4.2, -1.5, 1.10], 'target': [0.0, -0.05, 1.05], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CN_PLATE),
    soll={'P': {'knieR': (55, 3)}})
+
+
+# ---------- #2300 Power Snatch von Blöcken ----------
+# Stange auf Heberblöcken (52 cm) im Reißgriff: an den gestreckten Armen erst mit Knie 65°, Rumpf 62° vor (Hüfte 115°);
+# mit Knie 50° und Hüfte 90° hinge sie 58 cm hoch. Zug, Fang in der Viertelkniebeuge (Knie 65°, Stange 172 cm),
+# aufrichten (186 cm), vor dem Gesicht vorbei zurück auf die Blöcke.
+SB_START = (65.0, 62.0, 0.256, 0.0)     # Reißgriff, Stange 52 cm auf den Blöcken
+PS_CATCH = (65.0, 6.0, 0.03)            # Viertelkniebeuge: Stange 172 cm
+
+
+def psb_poses():
+    x0 = (5.0, -5.0, 0.02, 0.08)
+    S = lb_pull(*SB_START[:3], gx=SN_GX)
+    U, _ = sn_turnover()
+    C = sn_over(*PS_CATCH)
+    O = sn_over(4.0, 0.0, 0.0)
+    F, G2 = sn_lower()
+    h0 = (8.0, 6.0, 0.02, 0.0)
+    keys = [(0, 'S', S), (4, 'S1', S)] + lb_path(4, 10, SB_START, x0, step=2, gx=SN_GX, name='E') + \
+        [(10, 'X', lb_pull(*x0[:3], gx=SN_GX, heel=x0[3])), (13, 'U', U), (17, 'C', C), (20, 'C1', C)] + \
+        sn_over_path(23, 39, PS_CATCH, (4.0, 0.0, 0.0), step=4, name='R') + \
+        [(39, 'O', O), (45, 'O1', O), (51, 'F', F), (56, 'G', G2), (64, 'H', lb_pull(*h0[:3], gx=SN_GX))] + \
+        lb_path(68, 88, h0, SB_START, step=5, gx=SN_GX, name='M') + [(88, 'S2', S)]
+    return timed(keys, 96)
+
+
+_PSB, _PSB_KEYS = psb_poses()
+mv('ex-power-snatch-from-blocks', _PSB,
+   ('Langhantel mit Bumpern auf Heberblöcken (30 cm), Stange 52 cm; Reißgriff 120 cm, Arme gestreckt; Füße hüftbreit; '
+    'Knie 65°, Rumpf 62° vor (Hüfte 115°), Schultern vor der Stange.',
+    {'X': 'Zug: Stange an den Oberschenkeln zur Leiste, volle Streckung, Fersen 8 cm.',
+     'U': 'Unter die Stange: Ellbogen hoch, Kopf zurück, Füße springen auf Schulterbreite.',
+     'C': 'Fang in der Viertelkniebeuge: Knie 65°, Arme gestreckt, Stange 172 cm.',
+     'O': 'Aufrichten: Stange 186 cm.',
+     'F': 'Zurück: Stange vor dem Gesicht vorbei über die Oberschenkel auf die Blöcke.'},
+    'Rücken.',
+    'Fang tief.'),
+   seq_of(_PSB_KEYS),
+   {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CL_PLATE) + blocks(),
+   soll={'S': {'knieR': (65, 2)}, 'C': {'knieR': (65, 3)}})

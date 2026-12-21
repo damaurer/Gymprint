@@ -13,19 +13,19 @@ Stange 52 cm.
 
 ## Ausgangsposition
 
-Wie [Reißen von Blöcken](ex-snatch-from-blocks.md).
+Wie [Reißen von Blöcken](ex-snatch-from-blocks.md): Reißgriff 120 cm, Stange 52 cm auf den Blöcken, Arme gestreckt; Knie 65°, Rumpf 62° vor (Hüfte 115°), Schultern vor der Stange. Mit Knie 50° und Hüfte 90° hinge die Stange an den gestreckten Armen 58 cm hoch.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Zug (0,0–0,35 s).**
-2. **Fang (0,35–0,7 s):** Viertelkniebeuge, Stange 172 cm.
-3. **Aufrichten (0,7–1,5 s); zurück (1,5–4,0 s).**
+1. **Zug (0,0–0,4 s):** Stange an den Oberschenkeln zur Leiste, volle Streckung, Fersen 8 cm.
+2. **Fang (0,4–0,7 s):** Füße springen auf Schulterbreite, Viertelkniebeuge (Knie 65°), Arme gestreckt, Stange 172 cm.
+3. **Aufrichten (0,7–1,6 s):** Stange 186 cm; **zurück (1,6–4,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 52 cm | 172 cm | S-Kurve |
+| Stange | 52 cm | 172 cm (Fang), 186 cm (Stand) | S-Kurve |
 
 ## Bleibt ruhig
 
