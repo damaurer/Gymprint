@@ -460,7 +460,7 @@
   "motion": "m-curl-stand"
  },
  "ex-bicycling": {
-  "motion": "m-bike-road"
+  "motion": "a-bicycling"
  },
  "ex-bicycling-stationary": {
   "motion": "a-bicycling-stationary"

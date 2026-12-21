@@ -9,15 +9,17 @@ gebeugten Ellbogen, Oberkörper leicht vorgeneigt, rund treten.
 
 ## Gerät und Aufbau
 
-Gerät: [Cardiogeräte](../geraete/cardiogeraete.md), Fahrrad (Straße/Trekking), Sattel 95 cm.
+Gerät: [Cardiogeräte](../geraete/cardiogeraete.md), Fahrrad (Straße/Trekking), Sattel 93,5 cm (Tretlager 28 cm,
+Kurbel 17 cm, Knie unten 23°).
 
 ## Ausgangsposition
 
-Sitz, Hände am Lenker (Griffe 45 cm auseinander), Ellbogen 15°; Rumpf 35° vorgeneigt; Ballen auf den Pedalen.
+Sitz, Hände am Lenker (Griffe 45 cm auseinander, 100 cm hoch, 55 cm vor der Sattelspitze), Ellbogen 42° (bei 35°
+Rumpfneigung liegt der Lenker so nah); Rumpf 35° vorgeneigt; Ballen auf den Pedalen.
 
 ## Ablauf (eine Kurbelumdrehung 0,75 s, 80/min)
 
-Kurbel Radius 17 cm; Knie oben 110°, unten 25°; Fuß bleibt waagerecht bis 15° Spitze nach unten; Räder drehen mit
+Kurbel Radius 17 cm; Knie oben 108°, unten 23° (Hüfte oben 102°); Fuß bleibt waagerecht bis 15° Spitze nach unten; Räder drehen mit
 (2,8 Umdrehungen je Kurbelumdrehung); Fahrrad fährt geradeaus.
 
 ## Wege

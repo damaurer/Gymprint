@@ -243,9 +243,9 @@ AB_FAN = (-0.62, 0.55)
 AB_SADDLE = (0.33, 0.955)          # Oberseite unter dem tiefsten Punkt des Gesäßes (Netz geprüft)
 
 
-def _ped(phi):
+def _ped(phi, bb=AB_BB):
     a = math.radians(phi)
-    return AB_BB[0] - AB_R * math.sin(a), AB_BB[1] + AB_R * math.cos(a)
+    return bb[0] - AB_R * math.sin(a), bb[1] + AB_R * math.cos(a)
 
 
 def _grip(psi):
@@ -253,14 +253,15 @@ def _grip(psi):
     return AB_PIV[0] - AB_LEV * math.sin(a), AB_PIV[1] + AB_LEV * math.cos(a)
 
 
-def ab_legs(phi, lean, swing=None):
+def ab_legs(phi, lean, swing=None, bb=AB_BB):
+    """Beine auf den Pedalen (Tretlager bb, Hüfte relativ zum Tretlager wie AB_HIP zu AB_BB)."""
     from ablauf_carry import _blen, arm_exact
     fl = _blen('footR')
-    p = body((0.0, AB_HIP[0], AB_HIP[1]), lean, head=lean * 0.5)
+    p = body((0.0, AB_HIP[0] + bb[0] - AB_BB[0], AB_HIP[1] + bb[1] - AB_BB[1]), lean, head=lean * 0.5)
     th = math.radians(AB_FOOT)
     f = [0.0, -math.cos(th), math.sin(th)]
     for sd, sx, ph in (('R', -1, phi), ('L', 1, phi + 180)):
-        y, z = _ped(ph)
+        y, z = _ped(ph, bb)
         p = ankle_to(p, sd, [sx * 0.10, y - f[1] * fl, z + 0.045 - f[2] * fl], pole=(sx * 0.1, -1.0, 0.3))
         p['foot' + sd] = dir_to('foot' + sd, f)
         p['P%sx' % sd], p['P%sy' % sd], p['P%sz' % sd] = sx * 0.10, y, z
@@ -780,11 +781,11 @@ def er_pose(phi, lean=ER_LEAN, bar=ER_BAR):
     return p
 
 
-def crank_props():
+def crank_props(bb=AB_BB):
     import geraete as G
     out = []
     for sd, sx in (('R', -1), ('L', 1)):
-        out.append(G.rohr([sx * 0.075, AB_BB[0], AB_BB[1]], 'p:K%s' % sd, 0.014, '#9AA0AB', 0.6))
+        out.append(G.rohr([sx * 0.075, bb[0], bb[1]], 'p:K%s' % sd, 0.014, '#9AA0AB', 0.6))
         out.append(G.rohr('p:K%s' % sd, 'p:Q%s' % sd, 0.012, '#9AA0AB', 0.6))
         out.append(G.rohr('p:P%s' % sd, 'p:Q%s' % sd, 0.022, '#1B1E24'))
     return out
@@ -803,3 +804,64 @@ mv('ex-bicycling-stationary', _ER,
    props=__import__('geraete').ergometer(AB_BB, AB_SADDLE, ER_BAR) + crank_props(),
    soll={'A0': {'knieR': (108, 3), 'huefteR': (91, 3), 'ellbogenR': (15, 3)},
          'A4': {'knieR': (25, 3)}})
+
+
+# ---------- #2155 Fahrrad ----------
+# Tretlager 28 cm, Achsen 45 cm dahinter und 55 cm davor (Radstand 100 cm), Räder Ø 70 cm drehen 2,8-mal je
+# Kurbelumdrehung (126° je Schritt von 45°; 10 Speichen, also sichtbar 18° weiter). Mitlaufende Ansicht: Fahrrad
+# bleibt, Fahrbahnstriche RD<i> (alle 1,54 m) laufen je Schritt 77 cm nach hinten; wer über das Ende läuft, taucht
+# unter den Boden.
+BI_BB = (0.0, 0.28)
+BI_REAR, BI_FRONT = 0.45, -0.55
+BI_RAD = 0.35
+BI_BAR = (-0.35, 1.00)
+BI_GX = 0.225
+BI_LEAN = 35.0
+BI_SADDLE = (AB_SADDLE[0], AB_SADDLE[1] + BI_BB[1] - AB_BB[1])
+RD_D, RD_N, RD_X, RD_Y0 = 1.54, 6, -0.70, -4.6
+
+
+def bi_pose(k, lean=BI_LEAN):
+    from ablauf_lib import hand_to
+    p = ab_legs(45.0 * k, lean, bb=BI_BB)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * BI_GX, BI_BAR[0], BI_BAR[1]], [sx * 0.6, 0.6, -0.6], hand=[sx * 0.2, -1.0, -0.3])
+    for w, cy in (('H', BI_REAR), ('V', BI_FRONT)):
+        for j in range(10):
+            a = math.radians(36 * j + 18 * k)
+            p['W%s%dx' % (w, j)], p['W%s%dy' % (w, j)], p['W%s%dz' % (w, j)] = (
+                0.0, cy + (BI_RAD - 0.04) * math.cos(a), BI_RAD + (BI_RAD - 0.04) * math.sin(a))
+    span = RD_D * RD_N
+    for i in range(RD_N):
+        y = RD_Y0 + (i * RD_D + k * 0.77) % span
+        hide = y > RD_Y0 + span - 0.80 or y < RD_Y0 + 0.78
+        z = -0.30 if hide else 0.0
+        p['RD%dax' % i], p['RD%day' % i], p['RD%daz' % i] = RD_X, y, z
+        p['RD%dbx' % i], p['RD%dby' % i], p['RD%dbz' % i] = RD_X, y + 0.45, z
+    return p
+
+
+def bi_props():
+    import geraete as G
+    out = G.fahrrad(BI_BB, BI_SADDLE, BI_BAR, BI_REAR, BI_FRONT, BI_RAD, 2 * BI_GX) + crank_props(BI_BB)
+    for w, cy in (('H', BI_REAR), ('V', BI_FRONT)):
+        for j in range(10):
+            out.append(G.rohr([0.0, cy, BI_RAD], 'p:W%s%d' % (w, j), 0.003, '#9AA0AB', 0.8))
+    for i in range(RD_N):
+        out.append(G.rohr('p:RD%da' % i, 'p:RD%db' % i, 0.04, '#C8CCD4'))
+    return out
+
+
+_BI = {'A%d' % k: bi_pose(k) for k in range(8)}
+mv('ex-bicycling', _BI,
+   ('Sitz auf dem Fahrrad (Sattel 93,5 cm, Tretlager 28 cm), Hände an den Lenkergriffen (100 cm hoch, 45 cm '
+    'auseinander, 55 cm vor der Sattelspitze), Ellbogen 42°; Rumpf 35° vor; Ballen auf den Pedalen.',
+    {'A0': 'Rechte Kurbel oben: Knie 108°, Hüfte 102°.',
+     'A4': 'Rechte Kurbel unten: Knie 23°.'},
+    'Oberkörper, Becken; das Fahrrad bleibt in der Ansicht, die Fahrbahn läuft durch.',
+    'Becken auf dem Sattel, Füße auf den Pedalen, Räder auf dem Boden.'),
+   ab_seq('A', [2, 2, 3, 2, 2, 3, 2, 2], 8),
+   {'cam': [-3.6, -0.05, 1.10], 'target': [0.0, -0.05, 0.75], 'lens': 30},
+   props=bi_props(),
+   soll={'A0': {'knieR': (108, 3), 'huefteR': (102, 3), 'ellbogenR': (42, 3)},
+         'A4': {'knieR': (23, 3)}})

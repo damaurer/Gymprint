@@ -758,3 +758,40 @@ def ergometer(bb, sattel, lenker, breit=0.46):
             kipp_quader([0.0, ly + 0.02, lz + 0.10], [0.10, 0.07, 0.02], -35, '#1E2128'),    # Konsole
             quader(-0.08, 0.08, sy - 0.01, sy + 0.13, sz - 0.06, sz, '#20232A'),            # Sattel
             quader(-0.04, 0.04, sy - 0.13, sy - 0.01, sz - 0.055, sz - 0.005, '#20232A')]
+
+
+# ---------- Fahrrad Straße/Trekking (cardiogeraete.md, #1890) ----------
+def fahrrad(bb, sattel, lenker, hinten_y, vorn_y, r_rad=0.35, breit=0.45):
+    """Fahrrad: Tretlager bb = (y, z), Sattel mit Oberseite bei sattel = (y, z) (Mitte der Sitzfläche), Lenker quer
+    bei lenker = (y, z) (Griffe breit auseinander), Achsen bei hinten_y/vorn_y auf r_rad Höhe; Reifen Ø 70 cm,
+    Rahmen grau. Speichen kommen aus Pose-Punkten der Bewegung."""
+    by, bz = bb
+    sy, sz = sattel
+    ly, lz = lenker
+    rahmen, dunkel, reifen = '#3A3F4A', '#1B1E24', '#15171C'
+    sc = (sy + 0.10, sz - 0.12)                       # Sitzknoten
+    ht, hb = (vorn_y + 0.16, lz - 0.12), (vorn_y + 0.11, 0.62)   # Steuerrohr oben/unten
+    out = []
+    for cy in (hinten_y, vorn_y):
+        out += _ring_yz(0.0, cy, r_rad, r_rad - 0.015, 0.016, 90, reifen)
+        out += _ring_yz(0.0, cy, r_rad, r_rad - 0.04, 0.006, 60, '#6B707B')        # Felge
+        out.append(rohr([-0.05, cy, r_rad], [0.05, cy, r_rad], 0.02, METALL, 0.6))
+    out += [rohr([0.0, by, bz], [0.0, sc[0], sc[1]], 0.018, rahmen),                 # Sitzrohr
+            rohr([0.0, sc[0], sc[1]], [0.0, sy + 0.02, sz - 0.05], 0.012, METALL, 0.6),   # Sattelstütze
+            rohr([0.0, sc[0], sc[1]], [0.0, ht[0], ht[1]], 0.017, rahmen),           # Oberrohr
+            rohr([0.0, by, bz], [0.0, hb[0], hb[1]], 0.02, rahmen),                  # Unterrohr
+            rohr([0.0, ht[0], ht[1]], [0.0, hb[0], hb[1]], 0.022, rahmen),           # Steuerrohr
+            rohr([0.0, hb[0], hb[1]], [0.0, vorn_y, r_rad], 0.014, rahmen),          # Gabel
+            rohr([0.0, ht[0], ht[1]], [0.0, ly, lz], 0.014, METALL, 0.6),           # Vorbau
+            rohr([-breit / 2, ly, lz], [breit / 2, ly, lz], 0.012, METALL, 0.6),    # Lenker
+            rohr([-breit / 2 - 0.05, ly, lz], [-breit / 2 + 0.06, ly, lz], 0.016, dunkel),
+            rohr([breit / 2 - 0.06, ly, lz], [breit / 2 + 0.05, ly, lz], 0.016, dunkel)]
+    for sx in (-1, 1):
+        out.append(rohr([sx * 0.04, by, bz], [sx * 0.05, hinten_y, r_rad], 0.011, rahmen))       # Kettenstreben
+        out.append(rohr([sx * 0.03, sc[0], sc[1]], [sx * 0.05, hinten_y, r_rad], 0.010, rahmen))  # Sitzstreben
+    out += _ring_yz(-0.07, by, bz, 0.10, 0.008, 40, '#6B707B')                       # Kettenblatt
+    out.append(rohr([-0.07, by, bz + 0.10], [-0.07, hinten_y, r_rad + 0.04], 0.005, '#4A4F5A'))   # Kette
+    out.append(rohr([-0.07, by, bz - 0.10], [-0.07, hinten_y, r_rad - 0.04], 0.005, '#4A4F5A'))
+    out += [quader(-0.075, 0.075, sy - 0.01, sy + 0.12, sz - 0.05, sz, '#20232A'),       # Sattel
+            quader(-0.035, 0.035, sy - 0.14, sy - 0.01, sz - 0.045, sz - 0.005, '#20232A')]
+    return out
