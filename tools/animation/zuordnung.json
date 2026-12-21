@@ -1739,7 +1739,7 @@
   "motion": "m-head-turns"
  },
  "ex-heaving-snatch-balance": {
-  "motion": "m-snatch-balance-heave"
+  "motion": "a-heaving-snatch-balance"
  },
  "ex-heavy-bag-thrust": {
   "motion": "a-heavy-bag-thrust"

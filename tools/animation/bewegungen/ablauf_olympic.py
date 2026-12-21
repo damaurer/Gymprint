@@ -1405,3 +1405,62 @@ mv('ex-hangclean', _HG,
    {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.90], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
    soll={'S': {'knieR': (20, 2)}, 'C': {'knieR': (80, 3)}})
+
+
+# ---------- Stange hinten auf den Schultern (Reißgriff) ----------
+def lb_back(p, gx=SN_GX, back=0.05, up=0.04):
+    """Stange auf dem oberen Trapez: back hinter und up über der Mitte der Schultergelenke; Ellbogen unten hinten."""
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    return lb_set(p, [m[0], m[1] + back, m[2] + up], gx, pole=lambda sx: [sx * 0.5, 0.6, -1.0])
+
+
+def lb_back_at(knee, lean, gx=SN_GX, heel=0.0, head=None, **kw):
+    """Stange hinten über der Fußmitte: Becken so weit zurück, dass die Stange über LB_Y liegt."""
+    kw = dict(CP_WIDE, **kw)
+    hy = _bisect(lambda h: lb_back(lb_body(knee, lean, h, heel=heel, head=head, **kw), gx)['BBy'] - LB_Y, -0.3, 0.4, 30)
+    return lb_back(lb_body(knee, lean, hy, heel=heel, head=head, **kw), gx)
+
+
+# ---------- #2277 Heaving Snatch Balance ----------
+# Leere Stange 20 kg hinten auf dem Trapez (147 cm), Reißgriff 120 cm, Füße schulterbreit 20° auswärts. Dip (Knie 30°),
+# Anstoß: die Stange springt 8 cm von den Schultern; die Arme drücken sich darunter, der Kopf geht vor, der Körper
+# sinkt in die Überkopfkniebeuge (Stange 141 cm); die Füße bleiben stehen. Aufstehen, zurück auf den Rücken.
+HB_HEAD = 22.0
+
+
+def hb_bar(p, z, back=0.15):
+    """Stange frei hinter dem Kopf: back hinter dem Kopfgelenk, Höhe z."""
+    return lb_bar(p, [0.0, joint(p, 'head')[1] + back, z], SN_GX, 'out')
+
+
+def hb_poses(v2=(60.0, 14.0, 0.0, 1.70, 22.0), back=0.15):
+    S = lb_back_at(4.0, 6.0)
+    D = lb_back_at(30.0, 8.0, head=12.0)
+    m = S['BBy']
+    V = hb_bar(lb_body(3.0, 4.0, -0.06, heel=0.03, head=HB_HEAD, **CP_WIDE), S['BBz'] + 0.08)
+    V2 = hb_bar(lb_body(v2[0], v2[1], v2[2], head=v2[4], **CP_WIDE), v2[3], back)
+    C = sn_over(*SN_CATCH)
+    O = sn_over(4.0, 0.0, 0.0)
+    B0 = hb_bar(lb_body(4.0, 6.0, -0.06, head=22.0, **CP_WIDE), 1.82, 0.16)
+    B1 = hb_bar(lb_body(4.0, 8.0, -0.06, head=22.0, **CP_WIDE), 1.66)
+    keys = [(0, 'S', S), (6, 'D', D), (10, 'V', V), (15, 'V2', V2), (22, 'C', C), (26, 'C1', C)] + \
+        sn_over_path(30, 60, SN_CATCH, (4.0, 0.0, 0.0), step=4, name='R') + \
+        [(60, 'O', O), (66, 'O1', O), (71, 'B0', B0), (77, 'B1', B1), (84, 'S2', S)]
+    return timed(keys, 108)
+
+
+_HB, _HB_KEYS = hb_poses()
+mv('ex-heaving-snatch-balance', _HB,
+   ('Leere Langhantel 20 kg hinten auf dem oberen Trapez (147 cm), Reißgriff 120 cm; Füße schulterbreit, 20° auswärts.',
+    {'D': 'Dip: Knie 30°, Rumpf aufrecht.',
+     'V': 'Anstoß: die Stange springt 8 cm von den Schultern (155 cm), der Kopf geht vor.',
+     'C': 'Darunter: Arme strecken, der Körper sinkt in die Überkopfkniebeuge (Knie 115°), Stange 141 cm; die Füße '
+          'bleiben stehen.',
+     'O': 'Aufstehen (186 cm), Stange hinter dem Kopf zurück auf den Rücken.'},
+    'Füße.',
+    'Füße springen (das ist Snatch Balance).'),
+   seq_of(_HB_KEYS),
+   {'cam': [-4.2, -1.0, 1.10], 'target': [0.0, -0.05, 1.05], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=None),
+   soll={'D': {'knieR': (30, 2)}, 'C': {'knieR': (115, 3)}})

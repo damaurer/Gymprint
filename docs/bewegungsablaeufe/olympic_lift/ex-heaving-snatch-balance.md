@@ -14,20 +14,22 @@ Gerät: [Langhantel](../geraete/langhantel.md) 20 kg.
 
 ## Ausgangsposition
 
-Stange auf dem oberen Trapez, Griff 120 cm; Füße bereits schulterbreit, 20° auswärts.
+Stange auf dem oberen Trapez (147 cm), Griff 120 cm; Füße bereits schulterbreit, 20° auswärts.
 
 ## Ablauf (eine Wiederholung 4,5 s)
 
-1. **Dip (0,0–0,25 s):** Knie 30°.
-2. **Anstoß (0,25–0,4 s):** Stange springt 8 cm hoch.
-3. **Darunter (0,4–0,9 s):** Arme strecken, Körper sinkt in die tiefe Hocke; Stange 140 cm.
-4. **Aufstehen (0,9–2,5 s); zurück (2,5–4,5 s).**
+1. **Dip (0,0–0,25 s):** Knie 30° (Stange 144 cm), Kopf leicht vor.
+2. **Anstoß (0,25–0,4 s):** Stange springt 8 cm von den Schultern (155 cm); der Kopf geht vor, damit die Stange
+   hinter ihm vorbeikommt.
+3. **Darunter (0,4–0,9 s):** Arme strecken, Körper sinkt in die Überkopfkniebeuge (Knie 115°); Stange 141 cm.
+4. **Aufstehen (0,9–2,5 s):** Stange 186 cm; **zurück (2,5–4,5 s):** hinter dem Kopf zurück auf den Rücken (bis 3,5 s),
+   halten.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 153 → 140 cm | senkrecht |
+| Stange | 147 cm | 144 → 155 → 141 → 186 cm | fast senkrecht, beim Anstoß bis 13 cm nach hinten (hinter dem Kopf) |
 
 ## Bleibt ruhig
 
