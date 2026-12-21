@@ -2542,3 +2542,40 @@ mv('ex-stair-climbing', _ST,
    {'cam': [-4.4, -0.15, 1.75], 'target': [0.0, -0.15, 1.35], 'lens': 35},
    props=st_props(),
    soll={'TR0': {'knieR': (70, 2), 'huefteR': (60, 2)}, 'PR0': {'knieL': (80, 2)}})
+
+
+# ---------- #2189 Treppensteiger ----------
+# Treppensteiger (#1890): Platten 35 × 20 cm (Mitten x ±12 cm), oben 40 cm. Füße ganz auf den Platten, Sprunggelenke
+# 6 cm hinter der Plattenmitte. Oben Knie 60°, unten Knie 5° (Rumpf 5° vor): damit liegt die untere Platte 11,4 cm
+# tiefer (28,6 cm); ein tieferer Weg ginge nur mit stärker gebeugtem oberem Knie. Doppelschritt 1,17 s (28 Bilder).
+TS_FRONT = -0.45
+TS_HI, TS_LO = 0.40, (0.2863, 0.2877)      # untere Platte links, rechts (Knie 5°)
+TS_HZ = (1.2221, 1.2100, 1.2226)                # Becken: rechts oben, Platten gleich hoch, links oben
+
+
+def ts_pose(r_plate, l_plate, hz, sw):
+    p = gs_pose(0.0, hz, 5.0, {'R': ('g', 0.0, 0.0, r_plate, 0.0, 0.12, 0.0),
+                                'L': ('g', 0.0, 0.0, l_plate, 0.0, 0.12, 0.0)},
+                arms={'L': (sw, 60.0), 'R': (-sw, 60.0)})
+    for sd, sx, z in (('L', 1, l_plate), ('R', -1, r_plate)):
+        p.update({'TP%sx' % sd: sx * 0.12, 'TP%sy' % sd: -0.06, 'TP%sz' % sd: z,
+                  'TP%sfx' % sd: sx * 0.12, 'TP%sfy' % sd: -0.06 - 0.17, 'TP%sfz' % sd: z - 0.04})
+    return p
+
+
+_TM = (TS_HI + TS_LO[0]) / 2
+_TS = {'A': ts_pose(TS_HI, TS_LO[0], TS_HZ[0], 10.0), 'AB': ts_pose(_TM, _TM, TS_HZ[1], 0.0),
+       'B': ts_pose(TS_LO[1], TS_HI, TS_HZ[2], -10.0), 'BA': ts_pose(_TM, _TM, TS_HZ[1], 0.0)}
+mv('ex-stairmaster', _TS,
+   ('Treppensteiger: beide Füße ganz auf den Platten (hüftbreit), rechte Platte oben (40 cm), linke unten (28,6 cm); '
+    'Rumpf 5° vor; Hände frei, Ellbogen 60°.',
+    {'A': 'Rechte Platte oben, rechtes Knie 60°, linkes Knie 5°.',
+     'AB': 'Platten gleich hoch (34 cm).',
+     'B': 'Linke Platte oben, linkes Knie 60°, rechtes Knie 5°.',
+     'BA': 'Platten gleich hoch.'},
+    'Rumpf, Kopf; Becken am Platz (±1 cm).',
+    'Füße flach auf den Platten; Platten schlagen nicht an.'),
+   [['A', 'AB', 7], ['AB', 'B', 7], ['B', 'BA', 7], ['BA', 'A', 7]] * 5,
+   {'cam': [-3.4, -0.40, 1.50], 'target': [0.0, -0.10, 1.15], 'lens': 36},
+   props=__import__('geraete').treppensteiger(TS_FRONT),
+   soll={'A': {'knieR': (60, 2), 'knieL': (5, 2)}, 'B': {'knieL': (60, 2), 'knieR': (5, 2)}})

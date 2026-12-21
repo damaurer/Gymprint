@@ -3932,7 +3932,7 @@
   "motion": "a-stair-climbing"
  },
  "ex-stairmaster": {
-  "motion": "m-stairmaster"
+  "motion": "a-stairmaster"
  },
  "ex-standing-adduction-cable": {
   "motion": "a-standing-adduction-cable"

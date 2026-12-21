@@ -937,3 +937,23 @@ def ski_erg(front_y, pt='SE', mitte_x=0.0):
         out.append(rohr(rolle, 'p:%s%sb' % (pt, sd), 0.004, '#8A909B'))
         out.append(rohr('p:%s%sa' % (pt, sd), 'p:%s%sb' % (pt, sd), 0.017, '#1E2128'))
     return out
+
+
+# ---------- Treppensteiger (cardiogeraete.md, #1890): Trittplatten 35 × 20 cm an Hebeln, gegenläufig, Handläufe ----------
+def treppensteiger(front_y, platte='TP', mitte_x=0.0, breit=0.12):
+    """Säule mit Konsole vorn bei front_y (intern, vorn = −y), Hebel vom Drehpunkt unten an der Säule zu den Platten;
+    die Platten folgen den Pose-Punkten <platte>L/R (Mitte der Oberseite, Plattenmitte bei x ±breit), die Hebel enden
+    an <platte>L/R f (Vorderkante unten). Handläufe 100 cm hoch beidseits."""
+    out = [quader(mitte_x - 0.38, mitte_x + 0.38, front_y - 0.10, front_y + 0.75, 0.0, 0.05, SCHWARZ),
+           quader(mitte_x - 0.14, mitte_x + 0.14, front_y - 0.18, front_y, 0.05, 1.05, SCHWARZ),
+           kipp_quader([mitte_x, front_y - 0.05, 1.15], [0.22, 0.04, 0.13], -30.0, '#2A2E36')]
+    for sd, sx in (('L', 1), ('R', -1)):
+        x = mitte_x + sx * breit
+        out.append({'t': 'box', 'loc': [0.0, 0.0, -0.02], 'scale': [0.10, 0.175, 0.02], 'color': '#2E323B',
+                    'pt': '%s%s' % (platte, sd)})
+        out.append(rohr([x, front_y + 0.02, 0.22], 'p:%s%sf' % (platte, sd), 0.03, '#4A505C'))
+        hx = mitte_x + sx * 0.36
+        out += [rohr([mitte_x + sx * 0.14, front_y - 0.05, 1.00], [hx, front_y - 0.05, 1.00], 0.017, '#9AA3B2', 0.6),
+                rohr([hx, front_y - 0.05, 1.00], [hx, front_y + 0.55, 1.00], 0.017, '#9AA3B2', 0.6),
+                rohr([hx, front_y + 0.55, 1.00], [hx, front_y + 0.70, 0.05], 0.02, SCHWARZ)]
+    return out

@@ -13,21 +13,22 @@ Gerät: [Cardiogeräte](../geraete/cardiogeraete.md), Treppensteiger, Trittplatt
 
 ## Ausgangsposition
 
-Beide Füße ganz auf den Platten (hüftbreit), rechte Platte oben (40 cm), linke unten (20 cm); rechtes Knie 60°, linkes 5°;
+Beide Füße ganz auf den Platten (hüftbreit), rechte Platte oben (40 cm), linke unten (28,6 cm); rechtes Knie 60°, linkes 5°
+(mit diesen Kniewinkeln liegen die Platten 11,4 cm auseinander);
 Rumpf 5° vor; Hände locker an den Handläufen oder frei.
 
-## Ablauf (ein Doppelschritt 1,2 s)
+## Ablauf (ein Doppelschritt 1,17 s)
 
-1. **Rechts drücken (0,0–0,6 s):** rechte Platte sinkt 18 cm (bis 2 cm vor dem Anschlag), rechtes Knie streckt sich auf
-   5°; die linke Platte steigt 18 cm, linkes Knie beugt auf 60°.
-2. **Links drücken (0,6–1,2 s).**
+1. **Rechts drücken (0,0–0,58 s):** rechte Platte sinkt 11,4 cm (bis 8,6 cm über dem Anschlag), rechtes Knie streckt sich
+   auf 5°; die linke Platte steigt 11,4 cm, linkes Knie beugt auf 60°; in der Mitte beide Platten 34 cm, Knie 47°.
+2. **Links drücken (0,58–1,17 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Platten | gegenläufig 18 cm auf und ab |
-| Becken | ±2 cm, bleibt am Platz |
+| Platten | gegenläufig 11,4 cm auf und ab (40 ↔ 28,6 cm) |
+| Becken | ±1 cm, bleibt am Platz |
 
 ## Bleibt ruhig
 
