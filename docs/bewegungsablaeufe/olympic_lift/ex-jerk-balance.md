@@ -18,17 +18,19 @@ Stange in der Frontposition; Füße in kleiner Schrittstellung: linker Fuß 15 c
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Dip (0,0–0,3 s):** beide Knie beugen, Becken 10 cm tiefer.
-2. **Drive und Schritt (0,3–0,7 s):** linker Fuß springt 35 cm weiter vor (auf 50 cm), Knie 70°, Stange mit gestreckten
-   Armen über dem Kopf (195 cm); hinterer Fuß bleibt stehen.
-3. **Halten (0,7–1,5 s); zurück (1,5–3,5 s).**
+1. **Dip (0,0–0,3 s):** beide Knie beugen (vorn 55°), Becken 10 cm tiefer (89 → 79 cm).
+2. **Drive und Schritt (0,3–0,7 s):** linker Fuß springt 35 cm weiter vor (auf 50 cm), Schienbein senkrecht, Knie 70°, Stange
+   mit gestreckten Armen über dem Becken (176 cm); hinterer Fuß bleibt stehen, sein Knie beugt sich dabei 89°
+   (Becken 65 cm), weil der Schritt nur 85 cm lang ist.
+3. **Halten (0,7–1,5 s); zurück (1,5–3,5 s):** Stange vor dem Gesicht vorbei auf die Schultern, linker Fuß zurück
+   auf 15 cm.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Linker Fuß | 15 cm vor | 50 cm vor | flach nach vorn |
-| Stange | 142 cm | 195 cm | senkrecht |
+| Stange | 143 cm | 176 cm | senkrecht |
 
 ## Bleibt ruhig
 

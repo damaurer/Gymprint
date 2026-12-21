@@ -2023,7 +2023,7 @@
   "motion": "m-split-jerk"
  },
  "ex-jerk-balance": {
-  "motion": "m-jerk-balance"
+  "motion": "a-jerk-balance"
  },
  "ex-jerk-dip-squat": {
   "motion": "m-jerk-dip-squat"

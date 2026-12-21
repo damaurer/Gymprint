@@ -635,13 +635,13 @@ mv('ex-clean', _CN,
 JK_LOW = 0.6           # Ellbogen tiefer als beim Umsetzen (Oberarme etwa 30° unter der Waagerechten)
 
 
-def lb_split(front='L', fy=0.50, by=0.50, knee=70.0, back_heel=0.12, x=0.125, vertical=True):
+def lb_split(front='L', fy=0.50, by=0.50, knee=70.0, back_heel=0.12, x=0.125, vertical=True, up=0.0):
     """Ausfallschritt: vorderes Sprunggelenk fy vor, hinteres by zurück (auf dem Ballen), Knie vorn knee; vorderes
-    Schienbein senkrecht (vertical) bzw. Becken mittig zwischen den Füßen; Rumpf senkrecht."""
+    Schienbein senkrecht (vertical) bzw. Becken mittig zwischen den Füßen; Rumpf senkrecht; up hebt den vorderen Fuß."""
     bk = 'R' if front == 'L' else 'L'
 
     def build(hy, z):
-        legs = {front: ('g', -fy, 0.0, 0.0, 0.0, x, 10.0), bk: ('g', by, back_heel, 0.0, 0.0, x, 10.0)}
+        legs = {front: ('g', -fy, 0.0, up, 0.0, x, 10.0), bk: ('g', by, back_heel, 0.0, 0.0, x, 10.0)}
         return gs_pose(hy, z, 0.0, legs, head=0.0)
 
     def at(hy):
@@ -1502,3 +1502,48 @@ mv('ex-high-pull', _HL,
    {'cam': [-3.4, -2.2, 1.20], 'target': [0.0, -0.05, 0.90], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=HL_PLATE),
    soll={'S': {'knieR': (57, 2)}})
+
+
+# ---------- #2279 Jerk Balance ----------
+# Stange 30 kg vorn auf den Schultern, Schrittstellung: links 15 cm vor, rechts 35 cm zurück auf dem Ballen. Dip (vorn
+# Knie 55°: Becken 10 cm tiefer), Drive, der linke Fuß springt flach auf 50 cm vor (Schienbein senkrecht, Knie 70°),
+# die Stange geht mit gestreckten Armen über das Becken; der hintere Fuß bleibt stehen, sein Knie beugt sich 89°.
+# Halten, Stange zurück auf die Schultern, linker Fuß zurück.
+def jb_mid(p):
+    return (joint(p, 'thighL')[1] + joint(p, 'thighR')[1]) / 2
+
+
+def jb_poses():
+    from ablauf_lib import turn
+    S = lb_rack(lb_split(fy=0.15, by=0.35, knee=8.0, vertical=False), low=JK_LOW)
+    D = lb_rack(lb_split(fy=0.15, by=0.35, knee=55.0, vertical=False), low=JK_LOW)
+    v = lb_split(fy=0.15, by=0.35, knee=5.0, vertical=False, back_heel=0.14)
+    V = lb_bar(turn(v, ['neck', 'head'], -20.0, 'x'), [0.0, S['BBy'] - 0.04, S['BBz'] + 0.10], LB_GX, 'front')
+    w = lb_split(fy=0.32, by=0.35, knee=35.0, vertical=False, up=0.05)
+    W = lb_bar(turn(w, ['neck', 'head'], -20.0, 'x'), [0.0, jb_mid(w) - 0.06, 1.62], LB_GX, 'out')
+    k = lb_split(fy=0.50, by=0.35, knee=70.0)
+    K = lb_over(k, bar_y=jb_mid(k))
+    L = lb_bar(turn(k, ['neck', 'head'], -20.0, 'x'), [0.0, jb_mid(k) - 0.10, 1.40], LB_GX, 'front')
+    R = lb_rack(k, low=JK_LOW)
+    f = lb_split(fy=0.32, by=0.35, knee=40.0, vertical=False, up=0.05)
+    F = lb_rack(f, low=JK_LOW)
+    keys = [(0, 'S', S), (7, 'D', D), (10, 'V', V), (13, 'W', W), (17, 'K', K), (36, 'K1', K), (44, 'L', L),
+            (50, 'R', R), (58, 'F', F), (64, 'S2', S)]
+    return timed(keys, 84)
+
+
+_JB, _JB_KEYS = jb_poses()
+mv('ex-jerk-balance', _JB,
+   ('Langhantel 30 kg in der Frontposition (Stange 143 cm), Griff 55 cm; Schrittstellung: linker Fuß 15 cm vor, '
+    'rechter 35 cm zurück auf dem Ballen; Rumpf senkrecht.',
+    {'D': 'Dip: beide Knie beugen (vorn 55°), Becken 10 cm tiefer.',
+     'K': 'Drive und Schritt: der linke Fuß springt flach auf 50 cm vor (Schienbein senkrecht, Knie 70°), die Stange '
+          'geht mit gestreckten Armen über das Becken (176 cm); der hintere Fuß bleibt stehen, sein Knie beugt sich '
+          '89° (Becken 65 cm).',
+     'R': 'Halten; Stange zurück auf die Schultern, linker Fuß zurück auf 15 cm.'},
+    'Hinterer Fuß, Rumpf senkrecht.',
+    'Körper wandert nach hinten.'),
+   seq_of(_JB_KEYS),
+   {'cam': [-4.2, -1.2, 1.30], 'target': [0.0, -0.05, 1.05], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=HL_PLATE),
+   soll={'D': {'knieL': (55, 2)}, 'K': {'knieL': (70, 2)}})
