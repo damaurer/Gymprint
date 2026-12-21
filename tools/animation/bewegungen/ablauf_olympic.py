@@ -573,3 +573,58 @@ mv('ex-clean-shrug', _CS,
    {'cam': [-2.4, -3.2, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
    props=_GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (20, 2), 'rumpf': (20, 2)}, 'U': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2264 Umsetzen ----------
+# Langhantel 60 kg (blaue 20-kg-Bumper) auf dem Heberboden. Start wie #2259 (Stange 23 cm über der Fußmitte, Knie 100°,
+# Rücken 38° über der Waagerechten), erster Zug bis knapp über die Knie (Knie 40°, Rücken gleich), Übergang (Knie unter
+# die Stange, Rumpf 52° über der Waagerechten), Streckung auf die Ballen (Rumpf 5° zurück), unter die Stange mit hohen
+# Ellbogen, Füße springen auf Schulterbreite, Fang in der tiefen Frontkniebeuge (Knie 140°, Rumpf 15° vor), aufstehen,
+# Stange über die Oberschenkel zurück zum Boden.
+CN_PLATE = (0.225, 0.055, '#1F4FBF')
+
+
+def platform():
+    """Heberboden 2,4 × 2,4 m, Mitte Holz, Seiten Gummi."""
+    G_ = __import__('geraete')
+    return [G_.quader(-1.2, 1.2, -1.2, 1.2, -0.02, 0.0, '#2B2F36'),
+            G_.quader(-0.5, 0.5, -1.2, 1.2, -0.019, 0.001, '#B08B5A')]
+
+
+def cn_poses():
+    s0 = CP_START + (0.0,)
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*CP_START)
+    U = lb_bar(lb_body(40.0, 6.0, 0.04, **CP_WIDE), [0.0, LB_Y - 0.02, 1.05], LB_GX, 'high')
+    C = lb_rack_at(*FB_LOW, **CP_WIDE)
+    T = lb_rack_at(4.0, 2.0, **CP_WIDE)
+    h0 = (20.0, 25.0, 0.12, 0.0)
+    keys = [(0, 'S', S), (3, 'S1', S)] + lb_path(3, 15, s0, CD_K, step=3, name='A') + \
+        lb_path(15, 18, CD_K, t0, step=3, name='B') + lb_path(18, 21, t0, x0, step=3, name='E') + \
+        [(21, 'X', lb_pull(*x0[:3], heel=x0[3])), (25, 'U', U), (30, 'C', C), (34, 'C1', C)] + \
+        lb_rack_path(37, 70, FB_LOW, (4.0, 2.0), step=4, name='R', **CP_WIDE) + \
+        [(70, 'T', T), (76, 'T1', T), (88, 'H', lb_pull(*h0[:3]))] + \
+        lb_path(94, 104, h0, CD_K, step=5, name='L') + lb_path(104, 114, CD_K, s0, step=3, name='M') + \
+        [(114, 'S2', S)]
+    return timed(keys, 120)
+
+
+_CN, _CN_KEYS = cn_poses()
+mv('ex-clean', _CN,
+   ('Langhantel 60 kg (Bumper Ø 45 cm) auf dem Heberboden, Stange 23 cm über der Fußmitte, knapp vor den '
+    'Schienbeinen; Füße hüftbreit, Fußspitzen 10° außen, Hakengriff 55 cm; Knie 100°, Hüfte 130°, Rücken gerade 38° '
+    'über der Waagerechten, Schultern über der Stange.',
+    {'A12': 'Erster Zug: Knie strecken auf 40° und weichen zurück, Rückenwinkel bleibt; Stange knapp über den Knien.',
+     'E18': 'Übergang: Knie unter die Stange, Rumpf richtet sich auf, Stange an den Oberschenkeln.',
+     'X': 'Zweiter Zug: Hüfte und Knie gestreckt, Fersen 6 cm hoch, Rumpf 5° zurück, Stange an der Leiste.',
+     'U': 'Unter die Stange: Ellbogen hoch über der Stange, Füße springen auf Schulterbreite; Stange 105 cm.',
+     'C': 'Fang in der tiefen Frontkniebeuge: Knie 140°, Hüfte 110°, Rumpf 15° vor, Becken 33 cm, Stange 84 cm.',
+     'T': 'Aufgestanden, Stange 147 cm, Ellbogen hoch.',
+     'H': 'Ablegen: Stange über die Oberschenkel zum Boden.'},
+    'Rücken gerade, Stange nah am Körper.',
+    'Armzug vor der Streckung, Stange schwingt weg.'),
+   seq_of(_CN_KEYS),
+   {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
+   soll={'S': {'knieR': (100, 2)}, 'C': {'knieR': (140, 2), 'rumpf': (15, 2)}})

@@ -874,7 +874,7 @@
   "motion": "m-claps-overhead"
  },
  "ex-clean": {
-  "motion": "m-clean"
+  "motion": "a-clean"
  },
  "ex-clean-and-press": {
   "motion": "a-clean-and-press"
