@@ -1537,7 +1537,7 @@
   "motion": "m-squat-frankenstein"
  },
  "ex-freehand-jump-squat": {
-  "motion": "m-jump-squat-cross"
+  "motion": "a-freehand-jump-squat"
  },
  "ex-frog-hops": {
   "motion": "m-frog-hop"

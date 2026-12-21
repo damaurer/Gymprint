@@ -1346,3 +1346,69 @@ mv('ex-dumbbell-seated-box-jump', _SB,
    props=__import__('geraete').flachbank(0.0, SB_SEAT - 0.08 + 0.145, laengs='x') +
          __import__('geraete').kasten(0.0, SB_EDGE, hoehe=SB_H) + sb_props(),
    soll={'S': {'knieR': (90, 2)}, 'V': {'rumpf': (40, 2)}, 'L': {'knieR': (80, 2)}})
+
+
+# ---------- #2215 Sprungkniebeuge ohne Gewicht ----------
+# Stand schulterbreit (Sprunggelenke ±15 cm, Spitzen 10° außen), Unterarme vor der Brust gekreuzt (Hände an den
+# gegenüberliegenden Schultern). Beuge bis Knie 110° mit waagerechten Oberschenkeln, Rumpf 30° vor; explosive
+# Streckung über die Ballen, Flug 8 Bilder, Landung auf den Ballen und gleich in die nächste Beuge; nach zwei Sprüngen
+# aufrichten.
+JS_X = 0.15
+
+
+def js_arms(p):
+    from ablauf_lib import hand_body
+    for sd, front in (('L', 0.10), ('R', 0.15)):
+        p = hand_body(p, sd, (front, -0.05, -0.14), (1.0, -0.7, 0.3), hand=(0.0, 0.3, -1.0))
+    return p
+
+
+def js_stand(hy, knee, lean, heel=0.0):
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, JS_X, 10.0) for sd in 'LR'}
+    p, z = knee_at(lambda z: gs_pose(hy, z, lean, legs, head=-lean * 0.6), knee, 'R', 0.40, 1.10)
+    return js_arms(p), z
+
+
+def js_low(solve=False):
+    """Becken so weit hinter den Sprunggelenken, dass die Oberschenkel bei Knie 110° waagerecht liegen."""
+    from ablauf_lib import joint
+    if not solve:
+        return JS_LOW
+
+    def tilt(hy):
+        p, _ = js_stand(hy, 110.0, 30.0)
+        return joint(p, 'thighR')[2] - joint(p, 'shinR')[2]
+    return _bisect(tilt, 0.05, 0.40)
+
+
+JS_LOW = 0.2897                # js_low(True)
+
+
+def js_poses():
+    S, zs = js_stand(0.02, 5.0, 2.0)
+    Q, zq = js_stand(js_low(), 110.0, 30.0)
+    T, zt = js_stand(-0.02, 5.0, 8.0, heel=0.15)
+    D, zd = js_stand(0.0, 20.0, 10.0, heel=0.05)
+    zf, apex = ballistic(zt, zd, 8)
+    A = js_arms(gs_pose(-0.01, zf(4), 5.0, {sd: ('t', 5.0, 10.0, -30.0) for sd in 'LR'}, head=-3.0))
+    keys = [(0, 'S', S)]
+    for k, f0 in enumerate((19, 42)):
+        keys += [(f0, 'Q%d' % k, Q), (f0 + 3, 'T%d' % k, T), (f0 + 7, 'A%d' % k, A), (f0 + 11, 'D%d' % k, D)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 72) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zq, apex, zd)
+
+
+_JS, _JS_KEYS, _JS_Z = js_poses()
+mv('ex-freehand-jump-squat', _JS,
+   ('Stand schulterbreit, Spitzen leicht außen; Unterarme vor der Brust gekreuzt, Hände an den gegenüberliegenden '
+    'Schultern; Becken 93 cm.',
+    {'Q0': 'Kniebeuge: Knie 110°, Oberschenkel waagerecht, Becken 46 cm, Rumpf 30° vor.',
+     'T0': 'Explosive Streckung über die Ballen; Arme bleiben gekreuzt.',
+     'A0': 'Flug: Becken 114 cm, Zehen 20 cm über dem Boden.',
+     'D0': 'Weiche Landung auf den Ballen, Knie 20°, gleich in die nächste Beuge.',
+     'D1': 'Nach dem zweiten Sprung aufrichten.'},
+    'Arme gekreuzt, Kopf hoch.',
+    'Kein Armschwung.'),
+   bt_seq(_JS_KEYS),
+   {'cam': [-1.9, -3.3, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   soll={'Q0': {'knieR': (110, 2), 'rumpf': (30, 2), 'becken': (None, None, 46)}, 'D0': {'knieR': (20, 2)}})

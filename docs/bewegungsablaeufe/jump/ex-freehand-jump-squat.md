@@ -17,15 +17,15 @@ Stand schulterbreit; Unterarme vor der Brust gekreuzt, Hände an den gegenüberl
 
 ## Ablauf (eine Wiederholung 1,8 s)
 
-1. **Kniebeuge (0,0–0,8 s):** Knie 110°, Oberschenkel waagerecht, Becken 90 → 48 cm, Rumpf 30° vor.
-2. **Sprung (0,8–1,3 s):** explosive Streckung, Füße 25 cm hoch; Arme bleiben gekreuzt.
+1. **Kniebeuge (0,0–0,8 s):** Knie 110°, Oberschenkel waagerecht, Becken 93 → 46 cm, Rumpf 30° vor.
+2. **Sprung (0,8–1,3 s):** explosive Streckung, Zehen 20 cm hoch (Becken 114 cm); Arme bleiben gekreuzt.
 3. **Landung (1,3–1,8 s):** weich auf den Ballen, gleich in die nächste Beuge.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Becken | 90 → 48 → 115 → 48 cm |
+| Becken | 93 → 46 → 114 → 46 cm |
 
 ## Bleibt ruhig
 
