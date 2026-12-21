@@ -2,7 +2,7 @@
 aus ablauf_cardio herausgelöst, damit andere Muster sie ohne dessen langen Import nutzen."""
 import math
 
-from ablauf_lunge import LG_ANK
+from ablauf_lunge import FOOT_STAND, LG_ANK, LG_STAND, LG_X, lg_pose
 
 from ablauf_lib import ROOT0, ankle_to, body, dir_to, joint
 
@@ -178,3 +178,79 @@ def partner_props(pt='Q'):
     out.append(rohr('p:%sthighR0' % pt, 'p:%sspine0' % pt, 0.10, PARTNER))
     out.append({'t': 'ball', 'r': 0.11, 'pt': '%shead1' % pt, 'color': PARTNER})
     return out
+
+
+BP_HAND = 0.34                       # Griffpunkt 30 cm vor den Sprunggelenken
+
+
+BP_SQ = (0.10, 0.40, 65.0)           # Becken 10 cm hinter den Sprunggelenken, 41 cm hoch, Rumpf 65° vor
+
+
+def bp_squat(hy, hz, lean, hand=BP_HAND, hx=0.16):
+    from ablauf_carry import palm
+    p = body((0.0, hy, hz), lean, head=lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * LG_X, 0.0, LG_ANK], pole=(sx * 0.3, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+        p = palm(p, sd, sx * hx, hand)
+    return p
+
+
+def bp_plank():
+    import ablauf_anti_extension as A
+    import messung
+    q = messung.winkel(bp_squat(*BP_SQ), ROOT0)[1]['griffR']
+    p = A.hands_flat(A.pike(A.HP_ALPHA, 0, head=90 - A.HP_ALPHA + 12))
+    g = messung.winkel(p, ROOT0)[1]['griffR']
+    return shift(p, (0.0, (g[1] - q[1]) / 100.0, 0.0))
+
+
+def bp_air(hy, hz, lean, ay, az):
+    """Füße in der Luft (Sprunggelenke ay hinter dem Start, az hoch), Hände am Platz."""
+    from ablauf_carry import palm
+    p = body((0.0, hy, hz), lean, head=lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * LG_X, ay, az], pole=(sx * 0.2, -1.0, -0.3))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.5, -0.87])
+        p = palm(p, sd, sx * 0.16, BP_HAND)
+    return p
+
+
+BU_LAND = 0.92075              # Hüftmitte bei der Landung auf den Ballen: Knie 40° (newton)
+
+
+BU_UP = 1.005                  # auf den Ballen (Fersen 8 cm), Beine gestreckt
+
+
+def bu_stand(hz, heel, arms_up):
+    p = body((0.0, 0.0, hz), 0.0, head=0.0)
+    fl = 0.174
+    for sd, sx in (('L', 1), ('R', -1)):
+        f = _fdir(0.0, 8.5 + math.degrees(math.asin(heel / 0.20)))
+        a0 = _fdir(0.0, 8.5)
+        ball = [sx * LG_X + a0[0] * fl, a0[1] * fl, LG_ANK + a0[2] * fl]
+        p = ankle_to(p, sd, [ball[i] - f[i] * fl for i in range(3)], pole=(sx * 0.1, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, f)
+    if arms_up:
+        p = sl_straight(p, [0.0, 0.0, 1.0], hold=False)
+    return p
+
+
+def burpee_poses():
+    import ablauf_anti_rotation as AR
+    import messung
+    from ablauf_lib import turn
+    q = bp_squat(*BP_SQ, hx=0.20)
+    gq = messung.winkel(q, ROOT0)[1]['griffR']
+    T = AR.ps_top()
+    B = turn(AR.ps_bottom(9.74), ['neck', 'head'], -15.0, 'x')
+    gt = messung.winkel(T, ROOT0)[1]['griffR']
+    d = (0.0, (gt[1] - gq[1]) / 100.0, 0.0)
+    air = bp_air(0.30, 0.55, 75, 0.50, 0.30)
+    from ablauf_carry import palm
+    for sd, sx in (('L', 1), ('R', -1)):
+        air = palm(air, sd, sx * 0.20, BP_HAND)
+    U = bu_stand(BU_UP, 0.08, True)
+    return {'S': lg_pose((0.0, LG_STAND), 'R', hands=False), 'Q': q, 'J': air, 'T': shift(T, d), 'B': shift(B, d),
+            'U': U, 'F': shift(bu_stand(BU_UP, 0.08, True), (0.0, 0.0, 0.20)),
+            'L': bu_stand(BU_LAND, 0.04, False)}

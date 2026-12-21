@@ -554,7 +554,7 @@
   "motion": "a-burpee"
  },
  "ex-burpee-box-jump-over": {
-  "motion": "m-burpee-box-over"
+  "motion": "a-burpee-box-jump-over"
  },
  "ex-burpees": {
   "motion": "a-burpees"

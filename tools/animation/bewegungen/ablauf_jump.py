@@ -3,7 +3,7 @@ docs/bewegungsablaeufe/jump/<slug>.md; SOLL hält die Werte der Beschreibung fes
 """
 import math
 
-from ablauf_gang import gs_pose, shift, sl_body, sl_hold, sl_straight
+from ablauf_gang import BP_SQ, bp_air, bp_squat, burpee_poses, gs_pose, shift, sl_body, sl_hold, sl_straight
 from ablauf_lib import ROOT0
 
 M = {}
@@ -564,3 +564,69 @@ mv('ex-boxjump', _BJX,
    props=__import__('geraete').kasten(0.0, BJX_EDGE, hoehe=BJX_H),
    soll={'S': {'knieR': (15, 2)}, 'C': {'knieR': (70, 2), 'huefteR': (80, 3)}, 'A19': {'huefteR': (100, 5)},
          'Q': {'knieR': (90, 2)}})
+
+
+# ---------- #2204 Burpee mit Box-Sprung ----------
+# Kasten 50 cm (#1897), Vorderkante 40 cm vor den Zehen (Sprunggelenke bei y 0). Burpee wie #2157 (Hocke, Füße 98 cm
+# zurück in den Stütz, Brust 8 cm über den Boden, zurück in die Hocke), dann beidbeinig auf den Kasten (Landung Knie
+# 30°, Abfangen Knie 80°), aufrichten, über die hintere Kante hinunter (Landung 40 cm hinter der Kiste auf den Ballen,
+# Knie 40°), umdrehen. 4,5 s; nach dem Umdrehen beginnt der Clip von vorn.
+BB_H = 0.50
+BB_EDGE = -0.60
+BB_TOP = -0.90
+BB_DEPTH = 0.61
+BB_DOWN = BB_EDGE - BB_DEPTH - 0.40 + 0.20     # Sprunggelenke nach der Landung hinter der Kiste (Zehen 40 cm dahinter)
+
+
+def bb_poses():
+    from ablauf_lunge import LG_X, turned
+    X = LG_X
+    bu = burpee_poses()
+    from ablauf_carry import palm
+    J = bp_air(0.30, 0.55, 75, 0.50, 0.30)
+    for sd, sx in (('L', 1), ('R', -1)):
+        J = palm(J, sd, sx * 0.20, 0.34)
+    C, _ = bj_stand(0.08, 0.0, 70.0, 37.0, (-55.0, 5.0), x=X)
+    T, zt = bj_stand(-0.22, 0.0, 5.0, 15.0, (110.0, 10.0), heel=0.15, x=X)
+    D, zd = bj_stand(BB_TOP + 0.10, BB_TOP, 30.0, 20.0, (90.0, 10.0), up=BB_H, x=X)
+    Dl, _ = bj_stand(BB_TOP + 0.05, BB_TOP, 80.0, 30.0, (70.0, 15.0), up=BB_H, x=X)
+    U, _ = bj_stand(BB_TOP + 0.02, BB_TOP, 5.0, 3.0, (0.0, 10.0), up=BB_H, x=X)
+    P, zp = bj_stand(BB_TOP - 0.20, BB_TOP, 5.0, 10.0, (60.0, 10.0), heel=0.15, up=BB_H, x=X)
+    G, zg = bj_stand(BB_DOWN + 0.08, BB_DOWN, 20.0, 15.0, (50.0, 10.0), heel=0.04, x=X)
+    Gl, _ = bj_stand(BB_DOWN + 0.08, BB_DOWN, 40.0, 25.0, (30.0, 15.0), heel=0.03, x=X)
+    E, _ = bj_stand(BB_DOWN + 0.02, BB_DOWN, 5.0, 3.0, (0.0, 10.0), x=X)
+    keys = [(0, 'S', bu['S']), (10, 'Q', bu['Q']), (13, 'J', J), (17, 'T', bu['T']), (30, 'B', bu['B']),
+            (43, 'T1', bu['T']), (47, 'J1', J), (52, 'Q1', bu['Q']), (55, 'C', C), (58, 'U0', T)]
+    zf, _ = ballistic(zt, zd, 8)
+    for f, legs in ((60, ('t', 70.0, 110.0, -10.0)), (63, ('t', 75.0, 100.0, -10.0))):
+        u = (f - 58) / 8
+        keys.append((f, 'A%d' % f, bj_air(-0.22 + (BB_TOP + 0.10 + 0.22) * u, zf(f - 58), legs, (100.0, 15.0), 25.0)))
+    keys += [(66, 'D', D), (72, 'Dl', Dl), (84, 'U', U), (88, 'P', P)]
+    zf, _ = ballistic(zp, zg, 8)
+    for f, legs in ((91, ('t', 40.0, 80.0, -15.0)), (94, ('t', 30.0, 40.0, -10.0))):
+        u = (f - 88) / 8
+        y = BB_TOP - 0.20 + (BB_DOWN + 0.08 - BB_TOP + 0.20) * u
+        keys.append((f, 'H%d' % f, bj_air(y, zf(f - 88), legs, (60.0, 15.0), 12.0)))
+    keys += [(96, 'G', G), (99, 'Gl', Gl), (102, 'E', E), (104, 'W', turned(E, 90.0)), (107, 'X', turned(E, 180.0))]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 108) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys]
+
+
+_BB, _BB_KEYS = bb_poses()
+mv('ex-burpee-box-jump-over', _BB,
+   ('Kasten 50 cm, Vorderkante 40 cm vor den Zehen; Stand hüftbreit.',
+    {'Q': 'Burpee: Hocke, Hände flach 30 cm vor den Sprunggelenken.',
+     'T': 'Füße 98 cm zurück in den hohen Stütz.',
+     'B': 'Brust bis 8 cm über den Boden.',
+     'Q1': 'Füße springen zurück in die Hocke.',
+     'U0': 'Absprung beidbeinig über die Ballen.',
+     'D': 'Landung auf der Kiste, Knie 30°, dann Abfangen mit Knie 80°.',
+     'U': 'Aufrichten: Hüfte und Knie gestreckt.',
+     'P': 'Sprung über die hintere Kante.',
+     'G': 'Landung 40 cm hinter der Kiste auf den Ballen, Knie 20°, dann 40°; umdrehen.'},
+    'Rumpf im Stütz.',
+    'Springen, nicht steigen.'),
+   bt_seq(_BB_KEYS),
+   {'cam': [-4.2, -0.70, 1.10], 'target': [0.0, -0.70, 0.70], 'lens': 30},
+   props=__import__('geraete').kasten(0.0, BB_EDGE, hoehe=BB_H),
+   soll={'D': {'knieR': (30, 2)}, 'Dl': {'knieR': (80, 2)}, 'U': {'knieR': (5, 2)}, 'Gl': {'knieR': (40, 2)}})
