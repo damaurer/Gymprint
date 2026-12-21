@@ -22,7 +22,7 @@ Wie [Laufen im Freien](ex-outdoor-running.md); Fuß gleitet im Stütz mit dem Ba
 
 | Punkt | Bahn |
 |---|---|
-| Becken | am Platz, ±4 cm |
+| Becken | am Platz; Höhe 108 ↔ 118 cm über dem Studioboden (Bandoberfläche 20 cm), wie im Freien 87 ↔ 98 cm über dem Band |
 
 ## Bleibt ruhig
 

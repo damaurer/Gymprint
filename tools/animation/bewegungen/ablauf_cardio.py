@@ -2007,6 +2007,24 @@ mv('ex-run-treadmill', _RT,
    soll={'tR0': {'knieR': (18, 2)}, 'mR0': {'knieR': (42, 2)}, 'oR0': {'huefteL': (45, 3)}})
 
 
+# ---------- #2183 Laufen auf dem Laufband mit 1 % ----------
+RS_SL = math.degrees(math.atan(0.01))
+RS = dict(RT, sl=RS_SL, base=0.20 + (JT_FRONT + 1.50) * 0.01)
+_RS, _RS_SEQ = rn_poses(RS, 6)
+mv('ex-running-treadmill', _RS,
+   ('Laufband 11 km/h, 1 % Steigung (Vorderende 1,5 cm höher); Becken 55 cm hinter der Konsole, Rumpf 6° vor, '
+    'Ellbogen 90°.',
+    {'tR0': 'Aufsatz rechts auf dem Mittelfuß 12 cm vor dem Becken, Knie 18°.',
+     'mR0': 'Stütz: Knie federt auf 42°; linke Ferse hinten 55 cm hoch.',
+     'oR0': 'Abdruck, Knie 8°; der Fuß gleitet mit dem Band zurück; linkes Knie vor bis Hüfte 45°.',
+     'fR0': 'Flug: beide Füße über dem Band.'},
+    'Lage auf dem Band; Hände berühren die Handläufe nicht.',
+    'Nur Fußkontakt mit dem Band.'),
+   _RS_SEQ,
+   {'cam': [-4.6, 0.10, 1.20], 'target': [0.0, 0.10, 0.95], 'lens': 36},
+   props=__import__('geraete').laufband(JT_FRONT, steigung=RS_SL) + uw_marks(RS, '#3A3E48'),
+   soll={'tR0': {'knieR': (18, 2)}, 'mR0': {'knieR': (42, 2)}, 'oR0': {'huefteL': (45, 3)}})
+
 # ---------- #2177 Liegeergometer ----------
 # Liegeergometer (#1890): Sitzoberseite 50 cm, Lehne 30° zurück, Tretlager 45 cm hoch, 80 cm vor dem Sitz; Kurbel
 # 17 cm. Becken hinten im Sitz (Hüftgelenk 9 cm über der Sitzfläche), Rücken an der Lehne; Ballen auf den Pedalen,

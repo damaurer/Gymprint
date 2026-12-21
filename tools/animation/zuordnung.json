@@ -3304,7 +3304,7 @@
   "motion": "m-runners-pump"
  },
  "ex-running-treadmill": {
-  "motion": "m-run-treadmill"
+  "motion": "a-running-treadmill"
  },
  "ex-russiantwist": {
   "motion": "a-russiantwist"
