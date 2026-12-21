@@ -400,3 +400,107 @@ mv('ex-box-jump-multiple-response', _BX,
    {'cam': [-4.0, -0.55, 1.10], 'target': [0.0, -0.55, 0.85], 'lens': 32},
    props=__import__('geraete').kasten(0.0, BX_EDGE, hoehe=BX_H),
    soll={'B0': {'knieR': (20, 2)}, 'L0': {'knieR': (60, 2)}, 'H0': {'knieR': (50, 2)}})
+
+
+# ---------- #2202 Box-Skip ----------
+# Drei Kästen 45 cm (#1897), je 240 cm Lücke (Vorderkanten bei y −1,00, −4,01, −7,02; 61 cm tief). Start im
+# Schrittstand: rechtes Sprunggelenk bei y 0 (Zehen 80 cm vor der ersten Kiste), linkes 40 cm dahinter. Kontakte im
+# Wechsel: Abdruck links → rechts auf Kiste 1 → Abdruck rechts, Flug 120 cm → links am Boden → Laufschritt rechts →
+# Abdruck rechts → links auf Kiste 2 → … → rechts auf Kiste 3. Aufsatz mit Knie 20° (Sprunggelenk 25 cm vor dem
+# Becken), Abdruck gestreckt über den Ballen mit dem freien Knie vor bis Hüfte 100°. Feste Kamera, 4,0 s.
+SK_H = 0.45
+SK_EDGES = (-1.00, -4.01, -7.02)
+SK_DEPTH = 0.61
+SK_OFF = 3.6                        # alles um 3,6 m zurück: die Mitte der Strecke liegt im Licht der Bühne
+
+
+def sk_stance(sd, fy, up, rel, knee, heel, free, lean=8.0):
+    """Einbeinstand auf sd (Sprunggelenk fy auf Höhe up), Becken rel hinter dem Fuß (negativ: davor)."""
+    o = _o(sd)
+    fwd = free[1] > 30.0
+    arms = {o: (60.0, 90.0), sd: (-40.0, 90.0)} if fwd else {sd: (40.0, 90.0), o: (-30.0, 90.0)}
+    legs = {sd: ('g', fy, heel, up, 0.0, 0.10), o: free}
+    return knee_at(lambda z: gs_pose(fy + rel, z, lean, legs, arms, head=0.0), knee, sd, 0.55 + up, 1.15 + up)
+
+
+def sk_fly(sd, hy, hz, u):
+    """Flug nach dem Abdruck von sd (u 0 … 1 bis zum Aufsatz der Gegenseite)."""
+    o = _o(sd)
+    legs = {sd: ('t', -20.0 + 15.0 * u, 50.0 + 40.0 * u, -30.0), o: ('t', 90.0 - 50.0 * u, 90.0 - 70.0 * u, -5.0)}
+    return gs_pose(hy, hz, 8.0, legs, {sd: (60.0, 90.0), o: (-40.0, 90.0)}, head=0.0)
+
+
+def sk_poses():
+    sx = {'L': 1, 'R': -1}
+    P, keys = {}, []
+
+    def put(name, f, p):
+        P[name] = shift(p, (0.0, SK_OFF, 0.0))
+        keys.append((name, f))
+    # Start: Schrittstand
+    legs = {'R': ('g', 0.0, 0.0, 0.0, 0.0, 0.10), 'L': ('g', 0.40, 0.06, 0.0, 0.0, 0.10)}
+    S, _ = knee_at(lambda z: gs_pose(0.22, z, 5.0, legs, {'L': (-20.0, 60.0), 'R': (20.0, 60.0)}, head=0.0),
+                   10.0, 'R', 0.80, 1.00)
+    put('S', 0, S)
+    # Kontakte: (Seite, Sprunggelenk y, Höhe, Aufsatzbild, Abdruckbild, Flugbilder bis zum nächsten Aufsatz)
+    top = lambda e: e - SK_DEPTH / 2 + 0.05
+    contacts = [('L', 0.40, 0.0, None, 6),
+                ('R', top(SK_EDGES[0]), SK_H, 15, 19),
+                ('L', -2.50, 0.0, 31, 37),
+                ('R', -3.30, 0.0, 40, 43),
+                ('L', top(SK_EDGES[1]), SK_H, 52, 56),
+                ('R', -5.55, 0.0, 68, 74),
+                ('L', -6.35, 0.0, 77, 80),
+                ('R', top(SK_EDGES[2]), SK_H, 89, None)]
+    prev = None
+    for i, (sd, fy, up, t_on, t_off) in enumerate(contacts):
+        o = _o(sd)
+        if t_on is not None:
+            # nach dem Sprung von der Kiste hängt das hintere Bein angezogen über der Kante
+            trail = ('t', 0.0, 110.0, -10.0) if i and contacts[i - 1][2] > 0 else ('t', -15.0, 80.0, -20.0)
+            T, zt = sk_stance(sd, fy, up, 0.25, 20.0, 0.03, trail)
+            if prev is not None:                       # Flug vom vorigen Abdruck bis hierher
+                psd, pf, py, pz = prev
+                n = t_on - pf
+                zf, _ = ballistic(pz, zt, n)
+                for f in range(pf + 4, t_on - 1, 4):
+                    u = (f - pf) / n
+                    hy = py + (fy + 0.25 - py) * u
+                    put('F%d' % f, f, sk_fly(psd, hy, zf(f - pf), u))
+            put('T%d' % i, t_on, T)
+        if t_off is not None:
+            if t_on is not None and t_off - t_on > 4:  # Abfangen auf dem Boden
+                M, _ = sk_stance(sd, fy, up, 0.02, 40.0, 0.0, ('t', 10.0, 100.0, -20.0))
+                put('M%d' % i, t_on + 3, M)
+            Pp, zp = sk_stance(sd, fy, up, -0.32, 5.0, 0.12, ('t', 100.0, 100.0, 0.0))
+            put('P%d' % i, t_off, Pp)
+            prev = (sd, t_off, fy - 0.32, zp)
+    put('E', 94, sk_stance('R', top(SK_EDGES[2]), SK_H, 0.05, 60.0, 0.0, ('t', 10.0, 90.0, -20.0))[0])
+    keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else 96) - f) for i, (n, f) in enumerate(keys)]
+    return P, keys
+
+
+def sk_props():
+    import geraete as G_
+    out = []
+    for e in SK_EDGES:
+        out += G_.kasten(0.0, e + SK_OFF, hoehe=SK_H)
+    return out
+
+
+_SK, _SK_KEYS = sk_poses()
+mv('ex-box-skip', _SK,
+   ('Drei Kästen 45 cm, je 240 cm Lücke; Start im Schrittstand 80 cm vor der ersten Kiste, linker Fuß 40 cm hinten. '
+    'Feste Kamera.',
+    {'P0': 'Abdruck über links, rechtes Knie vor bis Hüfte 100°.',
+     'T1': 'Rechter Fuß landet mitten auf der Kiste, Knie 20°.',
+     'P1': 'Sofort über rechts nach vorn oben, linkes Knie hoch.',
+     'F23': 'Flug von der Kiste, Becken bis 154 cm.',
+     'T2': 'Landung links am Boden 120 cm weiter, Knie 20°, dann 40°.',
+     'T3': 'Laufschritt rechts, Abdruck auf die nächste Kiste (Landung links).'},
+    'Rumpf aufrecht (8° vor).',
+    'Nicht auf der Kiste stehen bleiben.'),
+   bt_seq(_SK_KEYS),
+   {'cam': [-9.0, 0.0, 1.20], 'target': [0.0, 0.0, 0.80], 'lens': 30},
+   props=sk_props(),
+   soll={'P0': {'huefteR': (100, 10)}, 'T1': {'knieR': (20, 2)}, 'P1': {'huefteL': (100, 10)}, 'T2': {'knieL': (20, 2)}})

@@ -18,9 +18,10 @@ Vor der ersten Box (80 cm Abstand), linker Fuß hinten.
 ## Ablauf (Clip 4,0 s)
 
 1. **Hinauf (0,0–0,7 s):** Abdruck über links, rechtes Knie hoch (Hüfte 100°), rechter Fuß landet auf der Box.
-2. **Abspringen von der Box (0,7–1,4 s):** sofort über rechts nach vorn oben, linkes Knie hoch; Flug 240 cm, Becken 160 cm
-   am höchsten Punkt.
-3. **Landung am Boden (1,4–1,8 s):** auf links, dann Schritt rechts und auf die nächste Box (1,8–4,0 s).
+2. **Abspringen von der Box (0,7–1,4 s):** sofort über rechts nach vorn oben, linkes Knie hoch; Flug 120 cm (bei 240 cm
+   Lücke zwischen den Kisten bleibt so Platz für Landung und Laufschritt), Becken 155 cm am höchsten Punkt.
+3. **Landung am Boden (1,4–1,8 s):** auf links, dann Laufschritt rechts und mit Abdruck rechts auf die nächste Box
+   (Landung links); so weiter im Wechsel bis auf die dritte Box (1,8–4,0 s).
 
 ## Wege
 

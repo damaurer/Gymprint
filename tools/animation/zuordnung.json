@@ -511,7 +511,7 @@
   "motion": "a-box-jump-multiple-response"
  },
  "ex-box-skip": {
-  "motion": "m-box-skip"
+  "motion": "a-box-skip"
  },
  "ex-box-squat": {
   "motion": "m-box-squat"
