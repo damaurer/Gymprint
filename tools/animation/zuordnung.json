@@ -877,7 +877,7 @@
   "motion": "m-clean"
  },
  "ex-clean-and-press": {
-  "motion": "m-clean-press"
+  "motion": "a-clean-and-press"
  },
  "ex-clean-deadlift": {
   "motion": "m-clean-deadlift"

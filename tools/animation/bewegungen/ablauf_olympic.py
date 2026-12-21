@@ -229,3 +229,170 @@ mv('ex-bottoms-up-clean-from-the-hang-position', _BU,
    {'cam': [-2.0, -3.5, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 32},
    props=kb_rack_props('R', KB_BLUE),
    soll={'H': {'huefteR': (70, 4)}, 'U': {'ellbogenR': (90, 3)}})
+
+
+# ---------- Langhantel: Zug mit gestreckten Armen, Rack, Drücken (Umsetzen, Reißen) ----------
+LB_Y = -0.10           # Stange über der Fußmitte (10 cm vor den Sprunggelenken; Ferse 6 hinter, Zehen 22 vor)
+LB_GX = 0.275          # halber Griffabstand (Handmitten 55 cm)
+
+
+def lb_body(knee, lean, hy, x=0.125, out=10.0, heel=0.0, head=None):
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, x, out) for sd in 'LR'}
+    h = -lean * 0.6 if head is None else head
+    return knee_at(lambda z: gs_pose(hy, z, lean, legs, head=h), knee, 'R', 0.30, 1.20)[0]
+
+
+def lb_set(p, bar, gx=LB_GX, pole=None):
+    """Hände an der Stange (Mitte bar), Pose-Punkt BB."""
+    for sd, sx in (('L', 1), ('R', -1)):
+        pl = pole(sx) if pole else [sx * 0.6, 0.3, 0.0]
+        p = arm_exact(p, sd, [bar[0] + sx * gx, bar[1], bar[2]], pl)
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+def lb_hang(p, bar_y=LB_Y, gx=LB_GX):
+    """Arme gestreckt, Stange auf der Höhe, die die Arme bei bar_y erreichen."""
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    dx = gx - abs(S[0][0] - m[0])
+    L = _arm_len('L') - 1e-4
+    dy = bar_y - m[1]
+    z = m[2] - math.sqrt(max(L * L - dx * dx - dy * dy, 0.0))
+    return lb_set(p, [m[0], bar_y, z], gx)
+
+
+def lb_rack(p, fwd=0.11, up=0.03, gx=LB_GX):
+    """Stange auf den vorderen Schultern (fwd vor, up über den Schultergelenken), Ellbogen hoch vorn."""
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    return lb_set(p, [m[0], m[1] - fwd, m[2] + up], gx, pole=lambda sx: [sx * 0.25, -1.0, -0.15])
+
+
+def lb_bar(p, bar, gx=LB_GX, elbows='out'):
+    """Stange frei an bar; Ellbogen 'out' (seitlich, Drücken), 'high' (über der Stange, Zug)."""
+    pl = {'out': lambda sx: [sx * 1.0, 0.25, -0.4], 'high': lambda sx: [sx * 0.7, 0.2, 0.9],
+          'front': lambda sx: [sx * 0.4, -1.0, -0.2]}[elbows]
+    return lb_set(p, bar, gx, pole=pl)
+
+
+def lb_over(p, bar_y=LB_Y, gx=LB_GX):
+    """Arme gestreckt über dem Kopf, Stange bei bar_y."""
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    dx = gx - abs(S[0][0] - m[0])
+    L = _arm_len('L') - 1e-4
+    dy = bar_y - m[1]
+    z = m[2] + math.sqrt(max(L * L - dx * dx - dy * dy, 0.0))
+    return lb_bar(p, [m[0], bar_y, z], gx, 'out')
+
+
+def lb_find_hy(knee, lean, z, lo=-0.10, hi=0.40, **kw):
+    """Beckenlage hinter den Füßen, bei der die gestreckten Arme die Stange über der Fußmitte auf Höhe z halten."""
+    hy = _bisect(lambda h: lb_hang(lb_body(knee, lean, h, **kw))['BBz'] - z, lo, hi)
+    return hy
+
+
+LB_R = {'shin': 0.045, 'thigh': 0.075}
+
+
+def lb_hang_clear(p, bar_y=LB_Y, gx=LB_GX):
+    """Wie lb_hang, aber die Stange bleibt vor Schienbeinen und Oberschenkeln (liegt an, wenn sie im Weg sind)."""
+    from lib import fk
+    f = fk(p, ROOT0)
+    y = bar_y
+    for _ in range(6):
+        q = lb_hang(p, y, gx)
+        z = q['BBz']
+        lim = y
+        for b, r in LB_R.items():
+            for sd in 'LR':
+                a, e = f[b + sd]
+                lo, hi = min(a[2], e[2]), max(a[2], e[2])
+                if lo <= z <= hi and hi > lo:
+                    t = (z - a[2]) / (e[2] - a[2])
+                    lim = min(lim, a[1] + (e[1] - a[1]) * t - r - 0.02)
+        if abs(lim - y) < 1e-4:
+            break
+        y = min(bar_y, lim)
+    return q
+
+
+def lb_pull(knee, lean, hy, gx=LB_GX, **kw):
+    return lb_hang_clear(lb_body(knee, lean, hy, **kw), gx=gx)
+
+
+def lb_hip_bar(knee, lean, hy, heel=0.0, **kw):
+    """Stange an der Leiste: gestreckte Arme, Stange 12 cm vor den Hüftgelenken."""
+    p = lb_body(knee, lean, hy, heel=heel, **kw)
+    h = (joint(p, 'thighL')[1] + joint(p, 'thighR')[1]) / 2
+    return lb_hang(p, bar_y=h - 0.12)
+
+
+# ---------- #2259 Umsetzen und Drücken ----------
+# Langhantel 20 kg + 2 Bumper 10 kg (Ø 45 cm, grün), Griff 60 cm. Start wie #2265 Umsetzen: Stange 22,5 cm über der
+# Fußmitte, Knie 100°; mit Stange über der Fußmitte und Schienbein knapp dahinter steht der Rumpf 38° über der
+# Waagerechten (Hüfte 130°, Becken 55 cm). Erster Zug bis knapp über die Knie (Knie 40°, Rücken gleich), Übergang
+# (Knie 50°, Stange 70 cm an den Oberschenkeln), Streckung auf die Ballen, unter die Stange mit hohen Ellbogen, Füße
+# springen auf Schulterbreite; Fang in der Viertelkniebeuge (Knie 70°, Stange 131 cm), aufrichten; Drücken mit
+# zurückweichendem Kopf bis die Arme gestreckt sind (Stange 203 cm), zurück auf die Schultern, ablegen.
+CP_GX = 0.30
+CP_FEET = dict(x=0.125, out=10.0)
+CP_WIDE = dict(x=0.175, out=20.0)
+CP_PLATE = (0.225, 0.045, '#2E8B57')
+CP_START = (100.0, 52.0, 0.28)          # Knie, Rumpf, Becken hinter den Sprunggelenken: Stange 22,6 cm
+
+
+def lb_path(f0, f1, a, b, step=2, gx=LB_GX, name='Z'):
+    """Zwischenposen alle step Bilder: Körperwerte (Knie, Rumpf, Becken, Ferse) linear von a nach b, Stange frei an
+    den Beinen (lb_pull)."""
+    out = []
+    for f in range(f0, f1, step):
+        t = (f - f0) / (f1 - f0)
+        v = [a[i] + (b[i] - a[i]) * t for i in range(4)]
+        out.append((f, '%s%d' % (name, f), lb_pull(v[0], v[1], v[2], gx=gx, heel=v[3])))
+    return out
+
+
+def cp_poses():
+    s0, k0, t0, x0 = CP_START + (0.0,), (40.0, 52.0, 0.244, 0.0), (46.0, 38.0, -0.04, 0.0), (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*CP_START, gx=CP_GX)
+    U = lb_bar(lb_body(25.0, 4.0, 0.02, heel=0.03, **CP_WIDE), [0.0, LB_Y - 0.02, 1.26], CP_GX, 'high')
+    C = lb_rack(lb_body(70.0, 10.0, 0.08, **CP_WIDE), gx=CP_GX)
+    R = lb_rack(lb_body(4.0, 2.0, 0.0, **CP_WIDE), gx=CP_GX)
+    rz = R['BBz']
+    P1 = lb_bar(lb_body(4.0, -3.0, 0.02, head=-12.0, **CP_WIDE), [0.0, LB_Y - 0.03, rz + 0.17], CP_GX, 'front')
+    P2 = lb_bar(lb_body(4.0, -1.0, 0.01, head=0.0, **CP_WIDE), [0.0, LB_Y + 0.02, rz + 0.36], CP_GX, 'out')
+    O = lb_over(lb_body(4.0, 0.0, 0.0, head=0.0, **CP_WIDE), bar_y=LB_Y + 0.08, gx=CP_GX)
+    keys = [(0, 'S', S)] + lb_path(4, 14, s0, k0, gx=CP_GX, name='A') + lb_path(14, 18, k0, t0, gx=CP_GX, name='B') + \
+        lb_path(18, 22, t0, x0, gx=CP_GX, name='E') + [(22, 'X', lb_pull(*x0[:3], gx=CP_GX, heel=x0[3])), (25, 'U', U), (28, 'C', C),
+            (40, 'R', R), (50, 'P1', P1), (56, 'P2', P2), (62, 'O', O), (72, 'O1', O), (86, 'P2b', P2),
+            (94, 'P1b', P1), (101, 'R1', R)]
+    h0 = (20.0, 25.0, 0.12, 0.0)
+    keys += [(112, 'H', lb_pull(*h0[:3], gx=CP_GX))] + lb_path(116, 124, h0, k0, gx=CP_GX, step=4, name='L') + \
+        lb_path(124, 134, k0, s0, gx=CP_GX, name='M') + [(134, 'S2', S)]
+    keys = [k for i, k in enumerate(keys) if i == 0 or k[0] != keys[i - 1][0]]
+    return timed(keys, 144)
+
+
+_CP, _CP_KEYS = cp_poses()
+_GR = __import__('geraete')
+mv('ex-clean-and-press', _CP,
+   ('Langhantel 40 kg (Bumper Ø 45 cm), Stange 23 cm über der Fußmitte, knapp vor den Schienbeinen; Füße hüftbreit, '
+    'Griff 60 cm; Knie 100°, Hüfte 130°, Rücken gerade 38° über der Waagerechten.',
+    {'B14': 'Erster Zug: Knie strecken auf 40° und weichen nach hinten, Rücken bleibt gleich; Stange knapp über den '
+            'Knien (53 cm).',
+     'E18': 'Übergang: Knie unter die Stange, Rumpf richtet sich auf, Stange an den Oberschenkeln.',
+     'X': 'Streckung: Hüfte und Knie gestreckt, Fersen 6 cm hoch, Rumpf leicht zurück.',
+     'U': 'Unter die Stange: hohe Ellbogen, Füße springen auf Schulterbreite.',
+     'C': 'Fang in der Viertelkniebeuge (Knie 70°), Stange auf den vorderen Schultern (129 cm).',
+     'R': 'Aufgerichtet, Stange 147 cm, Ellbogen vorn.',
+     'P1': 'Drücken: der Kopf weicht zurück, die Stange steigt senkrecht vor dem Gesicht.',
+     'O': 'Arme gestreckt, Stange 204 cm über dem Mittelfuß, Kopf wieder vorn.',
+     'R1': 'Zurück auf die Schultern.',
+     'H': 'Ablegen: Stange an den Oberschenkeln vorbei zum Boden.'},
+    'Beine beim Drücken, Rumpf ohne Hohlkreuz.',
+    'Beinschwung beim Drücken.'),
+   seq_of(_CP_KEYS),
+   {'cam': [-4.0, -1.5, 1.20], 'target': [0.0, -0.05, 1.00], 'lens': 30},       # rechts, leicht von vorn (Scheiben)
+   props=_GR.langhantel('BB', scheibe=CP_PLATE),
+   soll={'S': {'knieR': (100, 2)}, 'C': {'knieR': (70, 2)}, 'O': {'ellbogenR': (2, 3)}})
