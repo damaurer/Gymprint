@@ -2705,7 +2705,7 @@
   "motion": "m-row-kb-one"
  },
  "ex-one-arm-kettlebell-snatch": {
-  "motion": "m-kb-snatch"
+  "motion": "a-one-arm-kettlebell-snatch"
  },
  "ex-one-arm-kettlebell-split-jerk": {
   "motion": "m-kb-split-jerk"

@@ -2017,3 +2017,21 @@ mv('ex-one-arm-kettlebell-jerk', _OJ,
    {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 1.10], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'D': {'knieR': (56, 3)}, 'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #2292 Einarmiger Kettlebell Snatch (rechts) ----------
+# Laut Beschreibung wie der Kettlebell Snatch (#2286): dieselben Posen und Zeiten.
+_ON, _ON_KEYS = kn_poses()
+mv('ex-one-arm-kettlebell-snatch', _ON,
+   ('Wie beim Kettlebell Snatch: 16 kg 30 cm vor den Sprunggelenken, Knie 55°, Rumpf 75° vor (Hüfte 127°), rechte '
+    'Hand am Henkel.',
+    {'B': 'Rückschwung zwischen den Beinen: Kugel hinter den Fersen.',
+     'P': 'Hüftstreckung: Ellbogen beugt und zieht hoch, die Kettlebell steigt nah am Körper.',
+     'O': 'Durchstoßen: Kugel liegt weich hinten auf dem Unterarm; Arm gestreckt, Griff 205 cm; halten.',
+     'F': 'Zurück: über die Faust und vor dem Körper zwischen die Beine.'},
+    'Rumpf.',
+    'Schlag auf den Unterarm.'),
+   seq_of(_ON_KEYS),
+   {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 0.95], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'O': {'ellbogenR': (0, 4)}})
