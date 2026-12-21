@@ -876,3 +876,35 @@ mv('ex-devil-press', _DV,
    props=[o for sd in 'LR' for o in _GR_DB('DB' + sd)],
    soll={'Q': {'griffR': (-16.5, 36.0, 5.5)}, 'B': {'ellbogenR': (137, 4)}, 'K': {'huefteR': (100, 3), 'rumpf': (70, 3)},
          'O': {'griffR': (None, None, 203), 'ellbogenR': (0, 4)}})
+
+
+# ---------- #2267 Hang Clean mit zwei Kettlebells im Wechsel (16 kg) ----------
+# Wie #2257, mit 16 kg etwas langsamer: Hüftbeuge 0,45 s (11 Bilder), Streckung bis zum nächsten Wechsel 0,75 s.
+KB_YELLOW = '#E8C020'   # 16 kg gelb (Wettkampf, Kugel Ø 21 cm wie 12 kg)
+
+
+def dk_poses():
+    out = []
+    for f0, (rack, hang), sfx in ((0, ('R', 'L'), ''), (29, ('L', 'R'), '2')):
+        T, M, H, Hb, I, P, Q, C = ac_half(rack, hang)
+        out += [(f0, 'T' + sfx, T), (f0 + 6, 'M' + sfx, M), (f0 + 11, 'H' + sfx, H), (f0 + 13, 'Hb' + sfx, Hb),
+                (f0 + 16, 'I' + sfx, I), (f0 + 19, 'P' + sfx, P), (f0 + 22, 'Q' + sfx, Q), (f0 + 25, 'C' + sfx, C)]
+    return timed(out, 58)
+
+
+_DK, _DK_KEYS = dk_poses()
+mv('ex-double-kettlebell-alternating-hang-clean', _DK,
+   ('Stand breit (Sprunggelenke 60 cm auseinander), Fußspitzen 25° außen; rechte Kettlebell (16 kg) im Rack, Kugel '
+    'außen auf dem Unterarm (Mitte 130 cm); linke hängt am gestreckten Arm vor den Oberschenkeln.',
+    {'H': 'Hüftbeuge 60° in 0,45 s (Rumpf 39° vor, Knie 20°): die rechte fällt aus dem Rack vor die Knie, die linke '
+          'schwingt zwischen den Knien zurück (Kugelmitten 44–46 cm, hintereinander).',
+     'P': 'Streckung (0,75 s): Hüfte und Knie strecken, der linke Ellbogen zieht hoch und außen, die Kugel bleibt dicht '
+          'am Körper.',
+     'C': 'Links im Rack, rechts hängt.',
+     'H2': 'Gespiegelt: die linke fällt, die rechte wird umgesetzt.'},
+    'Rumpf ohne Drehung.',
+    'Kettlebells kollidieren; Pause zwischen den Seiten.'),
+   seq_of(_DK_KEYS),
+   {'cam': [-2.0, -3.5, 1.10], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=kb_rack_props('L', KB_YELLOW) + kb_rack_props('R', KB_YELLOW),
+   soll={'H': {'huefteR': (60, 3)}})

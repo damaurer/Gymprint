@@ -1145,7 +1145,7 @@
   "motion": "m-doorway-pec"
  },
  "ex-double-kettlebell-alternating-hang-clean": {
-  "motion": "m-kb-alt-hang-clean"
+  "motion": "a-double-kettlebell-alternating-hang-clean"
  },
  "ex-double-kettlebell-clean-and-press": {
   "motion": "m-kb-clean-press-two"

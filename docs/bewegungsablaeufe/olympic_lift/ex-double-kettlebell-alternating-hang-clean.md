@@ -17,13 +17,14 @@ Wie [Hang Clean im Wechsel](ex-alternating-hang-clean.md).
 
 ## Ablauf (ein Wechsel 1,2 s)
 
-Wie Hang Clean im Wechsel, mit 16 kg etwas langsamer (Hüftbeuge 0,45 s, Streckung 0,75 s).
+Wie Hang Clean im Wechsel, mit 16 kg etwas langsamer (Hüftbeuge 0,45 s, Streckung 0,75 s). Unten hängen die Kugeln
+mit den Mitten 44–46 cm hoch hintereinander, oben liegt die Kugel im Rack mit der Mitte 130 cm.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebells | gegenläufig 25 ↔ 140 cm |
+| Kettlebells | gegenläufig 44–46 ↔ 130 cm (Kugelmitte) |
 
 ## Bleibt ruhig
 
