@@ -2791,3 +2791,48 @@ mv('ex-snatch', _SNF,
    {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (105, 2)}, 'C': {'knieR': (115, 3)}})
+
+
+# ---------- #2310 Umsetzen mit Ausfallschritt ----------
+# Züge wie beim Umsetzen (#2264); Fang im Ausfallschritt: linker Fuß 55 cm vor (Schienbein senkrecht, Knie 90°),
+# rechter Fuß auf dem Ballen zurück, bis das hintere Knie 45° hat (Sprunggelenk 60 cm hinter dem Start, Schritt 115 cm);
+# Stange auf den Schultern 104 cm. Vorderer Fuß 25 cm zurück, hinterer nach, Stand; ablegen.
+SCL_BY = 0.655
+
+
+def scl_poses():
+    s0 = CP_START + (0.0,)
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*CP_START)
+    U = lb_bar(lb_body(40.0, 6.0, 0.04), [0.0, LB_Y - 0.02, 1.05], LB_GX, 'high')
+    C = lb_rack(lb_split(fy=0.55, by=SCL_BY, knee=90.0))
+    F1 = lb_rack(lb_split(fy=0.30, by=SCL_BY, knee=12.0, vertical=False))
+    T = lb_rack_at(4.0, 2.0)
+    h0 = (20.0, 25.0, 0.12, 0.0)
+    keys = [(0, 'S', S)] + lb_path(3, 15, s0, CD_K, step=3, name='A') + \
+        lb_path(15, 18, CD_K, t0, step=3, name='B') + \
+        [(21, 'X', lb_pull(*x0[:3], heel=x0[3])), (25, 'U', U), (31, 'C', C), (36, 'C1', C), (45, 'F', F1),
+         (55, 'T', T), (60, 'T1', T), (72, 'H', lb_pull(*h0[:3]))] + \
+        lb_path(78, 90, h0, CD_K, step=4, name='L') + lb_path(90, 102, CD_K, s0, step=4, name='M') + \
+        [(102, 'S2', S)]
+    return timed(keys, 108)
+
+
+_SCL, _SCL_KEYS = scl_poses()
+mv('ex-split-clean', _SCL,
+   ('Langhantel 60 kg (Bumper Ø 45 cm) auf dem Heberboden, Stange 23 cm über der Fußmitte, knapp vor den '
+    'Schienbeinen; Füße hüftbreit, Hakengriff 55 cm; Knie 100°, Rücken gerade 38° über der Waagerechten, Schultern über '
+    'der Stange.',
+    {'A9': 'Erster und zweiter Zug wie beim Umsetzen.',
+     'X': 'Streckung: Fersen 6 cm, Stange an der Leiste.',
+     'C': 'Ausfallschritt-Fang: links 55 cm vor (Schienbein senkrecht, Knie 90°), rechts auf dem Ballen 60 cm zurück '
+          '(Knie 45°); Ellbogen herum, Stange auf den Schultern 104 cm; Rumpf senkrecht.',
+     'F': 'Vorderer Fuß 25 cm zurück, dann der hintere nach; Stand.',
+     'H': 'Ablegen: Stange über die Oberschenkel zum Boden.'},
+    'Rumpf senkrecht im Fang.',
+    'Vorderes Knie weit vor den Zehen.'),
+   seq_of(_SCL_KEYS),
+   {'cam': [-4.2, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
+   soll={'S': {'knieR': (100, 2)}, 'C': {'knieL': (90, 2), 'knieR': (45, 3)}})

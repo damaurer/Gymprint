@@ -18,8 +18,9 @@ Wie beim [Umsetzen](ex-clean.md).
 ## Ablauf (eine Wiederholung 4,5 s)
 
 1. **Erster und zweiter Zug (0,0–0,9 s):** wie beim Umsetzen.
-2. **Ausfallschritt-Fang (0,9–1,3 s):** linker Fuß springt 55 cm vor (Schienbein senkrecht, Knie 90°), rechter Fuß 55 cm
-   zurück auf den Ballen (Knie 45°); Ellbogen herum, Stange auf den Schultern bei 112 cm; Rumpf senkrecht.
+2. **Ausfallschritt-Fang (0,9–1,3 s):** linker Fuß springt 55 cm vor (Schienbein senkrecht, Knie 90°), rechter Fuß 60 cm
+   zurück auf den Ballen (Knie 45°; bei 55 cm bliebe es stärker gebeugt); Ellbogen herum, Stange auf den Schultern bei 104 cm
+   (Becken 50 cm); Rumpf senkrecht.
 3. **Füße zusammen (1,3–2,3 s):** vorderer Fuß 25 cm zurück, hinterer Fuß nachziehen.
 4. **Ablegen (2,3–4,5 s).**
 
@@ -27,8 +28,8 @@ Wie beim [Umsetzen](ex-clean.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 112 cm im Fang | nah am Körper |
-| Füße | hüftbreit | 110 cm Schrittstellung | flach über den Boden |
+| Stange | 22,5 cm | 104 cm im Fang | nah am Körper |
+| Füße | hüftbreit | 115 cm Schrittstellung | flach über den Boden |
 
 ## Bleibt ruhig
 

@@ -3884,7 +3884,7 @@
   "motion": "m-situp-splinter"
  },
  "ex-split-clean": {
-  "motion": "m-split-clean"
+  "motion": "a-split-clean"
  },
  "ex-split-jerk": {
   "motion": "m-split-jerk"
