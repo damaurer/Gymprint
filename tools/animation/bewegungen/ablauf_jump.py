@@ -4106,3 +4106,110 @@ mv('ex-supine-chest-throw', _SU,
    {'cam': [-3.6, 0.10, 0.80], 'target': [0.0, -0.30, 0.80], 'lens': 30},
    props=[{'t': 'ball', 'r': SU_R, 'pt': 'BALL', 'color': '#3B4A6B'}, _GR.matte((0.0, -0.35), 'y')],
    soll={'C': {'knieR': (90, 2)}, 'R': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2253 Einarmiger Überkopfwurf in Rückenlage ----------
+# Rückenlage wie #2252 (Knie 90°, Füße flach). Rechter Arm gestreckt hinter dem Kopf, Medizinball 2 kg (Ø 25 cm) auf der
+# Handfläche; linker Arm neben dem Körper. Der rechte Arm schwingt gestreckt über die Schulter nach vorn, der Rumpf rollt
+# auf 60° auf (Hüftgelenke bleiben liegen, Beine ruhig), die linke Hand stützt neben der Hüfte; Abwurf über dem rechten
+# Knie, der Ball fliegt nach vorn aus dem Bild. Zurückrollen in die Rückenlage, Arm wieder hinter den Kopf.
+SO_R = 0.125
+SO_UP = 60.0
+SO_REL = 158.0                     # Armwinkel beim Abwurf (0 = hinter dem Kopf am Boden, 90 = senkrecht)
+SO_V = (-6.0, 1.5)                 # Abwurfgeschwindigkeit nach vorn, nach oben (m/s)
+
+
+def su_sit(theta, head=None):
+    """Rückenlage mit um theta aufgerolltem Rumpf (Hüftgelenke und Beine wie su_body)."""
+    from lib import tilt
+    from ablauf_lib import body, joint
+    base = su_body()
+    hb = [(joint(base, 'thighL')[i] + joint(base, 'thighR')[i]) / 2 for i in range(3)]
+    p = body((0.0, 0.0, 0.9), theta, head=theta + 8.0 if head is None else head)
+    p = dict(tilt(p, gx=-90), dx=0.0, dy=0.0, dz=0.0)
+    h = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    p = dict(p, dx=hb[0] - h[0], dy=hb[1] - h[1], dz=hb[2] - h[2])
+    for b in ('thigh', 'shin', 'foot'):
+        for sd in 'LR':
+            p[b + sd] = base[b + sd]
+    for sd in 'LR':                                         # Arme vorerst wie in su_body
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = base[b + sd]
+    return p
+
+
+def so_arm(p, phi, sd='R'):
+    """Arm gestreckt im Winkel phi (0 = hinter dem Kopf, 90 = senkrecht, 180 = zu den Füßen); Ball auf der Handfläche
+    (Seite der Schwungrichtung)."""
+    from ablauf_carry import _arm_len, arm_exact
+    from ablauf_lib import joint
+    sx = 1 if sd == 'L' else -1
+    s = joint(p, 'upperarm' + sd)
+    a = math.radians(phi)
+    d = [sx * 0.06, math.cos(a), math.sin(a)]
+    n = math.sqrt(sum(c * c for c in d))
+    d = [c / n for c in d]
+    L = _arm_len(sd) - 1e-4
+    g = [s[i] + L * d[i] for i in range(3)]
+    q = arm_exact(p, sd, g, [sx * 0.5, 0.0, -0.3])
+    b = min(a, math.radians(100.0))                          # nach vorn liegt der Ball vor der Hand, nicht darunter
+    nv = [0.0, -math.sin(b), math.cos(b)]
+    off = SO_R + 0.035
+    return dict(q, BALLx=g[0], BALLy=g[1] + off * nv[1], BALLz=g[2] + off * nv[2])
+
+
+def so_left(p, k):
+    """Linke Hand: k = 0 Arm neben dem Körper, 1 Hand stützt neben der Hüfte."""
+    from ablauf_lib import joint, hand_to
+    h = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    sh = joint(p, 'upperarmL')
+    t0 = [sh[0] + 0.12, sh[1] - 0.58, 0.05]
+    t1 = [h[0] + 0.30, h[1] + 0.08, 0.05]
+    t = [t0[i] + (t1[i] - t0[i]) * k for i in range(3)]
+    return hand_to(p, 'L', t, [1.0, 0.6, 0.2], hand=[0.0, -0.2, -1.0])
+
+
+def so_pose(theta, phi, k):
+    return so_left(so_arm(su_sit(theta), phi), k)
+
+
+def so_poses():
+    e = lambda s: 0.5 - 0.5 * math.cos(math.pi * s)
+    n_t = 12                                                  # Wurf 0,5 s
+    fig = []
+    for f in range(n_t + 1):
+        s = f / n_t
+        th = SO_UP * e(min(1.0, s * 1.15))
+        phi = SO_REL * (s ** 1.4)
+        fig.append((f, 'S' if f == 0 else ('R' if f == n_t else 'W%d' % f), so_pose(th, phi, e(s))))
+    rel = fig[-1][2]
+    r0 = (rel['BALLx'], rel['BALLy'], rel['BALLz'])
+    nb = lambda p: {k: v for k, v in p.items() if not k.startswith('BALL')}
+    fig.append((18, 'F', nb(so_pose(SO_UP, 175.0, 1.0))))
+    for f, th, phi, k in ((26, 45.0, 120.0, 0.8), (34, 22.0, 60.0, 0.4), (40, 0.0, 0.0, 0.0)):
+        fig.append((f, 'Z%d' % f, nb(so_pose(th, phi, k)) if f < 40 else nb(fig[0][2])))
+
+    def ball(f):
+        if f <= n_t:
+            return None
+        t = (f - n_t) / FPS
+        y = r0[1] + SO_V[0] * t
+        return (r0[0], y, max(r0[2] + SO_V[1] * t - G * t * t / 2, SO_R)) if y > -4.4 else (0.0, -4.4, -1.0)
+    P, ks = ball_frames(fig, ball, 48, step=1)
+    return P, ks, r0
+
+
+_SO, _SO_KEYS, _SO_REL = so_poses()
+mv('ex-supine-one-arm-overhead-throw', _SO,
+   ('Rückenlage auf der Matte, Knie 90°, Füße flach; rechter Arm gestreckt hinter dem Kopf, Medizinball 2 kg (Ø 25 cm) '
+    'auf der rechten Handfläche; linker Arm neben dem Körper.',
+    {'W6': 'Rechter Arm schwingt gestreckt über die Schulter nach vorn, der Rumpf rollt auf.',
+     'R': 'Abwurf über dem rechten Knie: Rumpf 60° aufgerollt, linke Hand stützt neben der Hüfte.',
+     'F': 'Arm schwingt nach, Ball fliegt nach vorn.',
+     'Z34': 'Zurück in die Rückenlage, Arm wieder hinter den Kopf.'},
+    'Füße.',
+    'Ball fällt hinter dem Kopf.'),
+   bt_seq(_SO_KEYS),
+   {'cam': [-3.6, -0.70, 0.80], 'target': [0.0, -0.70, 0.50], 'lens': 30},
+   props=[{'t': 'ball', 'r': SO_R, 'pt': 'BALL', 'color': '#3B4A6B'}, _GR.matte((0.0, -0.35), 'y')],
+   soll={'S': {'knieR': (90, 2)}, 'R': {'rumpf': (-30, 3), 'ellbogenR': (2, 3)}})
