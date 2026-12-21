@@ -2857,3 +2857,50 @@ mv('ex-split-jerk', _SPJ,
    {'cam': [-4.2, -1.5, 1.30], 'target': [0.0, -0.05, 1.10], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CN_PLATE),
    soll={'K': {'knieL': (70, 2), 'knieR': (25, 3)}, 'D': {'knieR': (30, 2)}})
+
+
+# ---------- #2312 Reißen mit Ausfallschritt ----------
+# Züge wie beim Reißen (#2309); Fang im Ausfallschritt wie #2310 (vorn 55 cm, Knie 90°, Schienbein senkrecht; hinten
+# auf dem Ballen, Knie 45°), Arme gestreckt, Stange 144 cm über dem Becken; vorderer Fuß 25 cm zurück, hinterer nach,
+# Stand (Stange 186 cm); ablegen.
+def ssn_poses():
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*SN_START[:3], gx=SN_GX)
+    U, V = sn_turnover()
+
+    def split_over(**kw):
+        K = lb_split(**kw)
+        return lb_over(K, bar_y=(joint(K, 'thighL')[1] + joint(K, 'thighR')[1]) / 2, gx=SN_GX)
+    C = split_over(fy=0.55, by=SCL_BY, knee=90.0)
+    F1 = split_over(fy=0.30, by=SCL_BY, knee=12.0, vertical=False)
+    O = lb_over(lb_body(4.0, 0.0, 0.0), gx=SN_GX)
+    F = lb_bar(lb_body(4.0, 0.0, 0.0, head=-15.0), [0.0, LB_Y - 0.08, 1.55], SN_GX, 'out')
+    G2 = lb_bar(lb_body(4.0, 0.0, 0.0, head=-8.0), [0.0, LB_Y - 0.10, 1.25], SN_GX, 'out')
+    h0 = (8.0, 6.0, 0.02, 0.0)
+    keys = [(0, 'S', S)] + lb_path(2, 17, SN_START, SN_K, step=3, gx=SN_GX, name='A')[1:] + \
+        lb_path(17, 21, SN_K, t0, step=2, gx=SN_GX, name='B') + \
+        [(24, 'X', lb_pull(*x0[:3], gx=SN_GX, heel=x0[3])), (27, 'U', U), (30, 'V', V), (34, 'C', C), (38, 'C1', C),
+         (47, 'F1', F1), (57, 'O', O), (61, 'O1', O), (67, 'F', F), (72, 'G', G2), (79, 'H', lb_pull(*h0[:3], gx=SN_GX))] + \
+        lb_path(82, 92, h0, SN_K, step=5, gx=SN_GX, name='L') + lb_path(92, 104, SN_K, SN_START, step=4, gx=SN_GX, name='M') + \
+        [(104, 'S2', S)]
+    return timed(keys, 108)
+
+
+_SSN, _SSN_KEYS = ssn_poses()
+mv('ex-split-snatch', _SSN,
+   ('Langhantel 60 kg (Bumper Ø 45 cm) auf dem Heberboden, Stange 22,5 cm über dem Mittelfuß; Füße hüftbreit, '
+    'Hakengriff 120 cm, Arme gestreckt; Knie 105°, Rumpf 65° vor (Rücken gerade 25° über der Waagerechten), Hüftgelenke '
+    '48 cm, Schultern vor der Stange.',
+    {'A11': 'Erster Zug: Rückenwinkel bleibt, Stange 52 cm; dann Übergang und Streckung auf die Ballen.',
+     'V': 'Unter die Stange: Ellbogen hoch, Kopf zurück, die Stange geht vor der Stirn vorbei.',
+     'C': 'Ausfallschritt-Fang: links 55 cm vor (Schienbein senkrecht, Knie 90°), rechts 60 cm zurück auf dem Ballen '
+          '(Knie 45°); Arme gestreckt, Stange 144 cm über dem Becken; Rumpf senkrecht.',
+     'F1': 'Füße zusammen: vorderer Fuß 25 cm zurück, dann der hintere vor; Stand, Stange 186 cm.',
+     'F': 'Ablegen: vor dem Gesicht vorbei, über die Oberschenkel zum Boden.'},
+    'Rumpf senkrecht im Fang.',
+    'Stange vor dem Kopf.'),
+   seq_of(_SSN_KEYS),
+   {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (105, 2)}, 'C': {'knieL': (90, 2), 'knieR': (45, 3)}})
