@@ -1132,12 +1132,12 @@ def dc_pull(p, up, fwd=0.08, gx=0.20):
     return dv_db(p)
 
 
-def dc_shoulder(p, fwd=0.17, up=0.07):
+def dc_shoulder(p, fwd=0.17, up=0.07, gx=None):
     """Hanteln auf den vorderen Schultern: Griffmitte fwd vor und up über dem Schultergelenk, Ellbogen vorn unten;
     der hintere Kopf liegt auf dem Deltamuskel."""
     for sd, sx in (('L', 1), ('R', -1)):
         S = joint(p, 'upperarm' + sd)
-        g = [S[0] - sx * 0.01, S[1] - fwd, S[2] + up]
+        g = [S[0] - sx * 0.01 if gx is None else sx * gx, S[1] - fwd, S[2] + up]
         p = arm_exact(p, sd, g, [sx * 0.3, -1.0, -0.6])
         p = dict(p, **{'DB%sx' % sd: g[0], 'DB%sy' % sd: g[1], 'DB%sz' % sd: g[2]})
     return p
@@ -1172,3 +1172,44 @@ mv('ex-dumbbell-clean', _DC,
    {'cam': [-2.4, -2.8, 1.10], 'target': [0.0, 0.0, 0.85], 'lens': 30},
    props=[o for sd in 'LR' for o in _GR_DB('DB' + sd)],
    soll={'S': {'knieR': (117, 3)}, 'C': {'knieR': (45, 3)}})
+
+
+# ---------- #2272 Power Clean mit Kurzhanteln aus dem Hang ----------
+# Zwei 12,5-kg-Kurzhanteln quer im Obergriff vor den Oberschenkeln (Griffmitten 19 cm neben der Mitte, sonst stoßen
+# die inneren Köpfe zusammen). Hüfte zurück bis knapp über die Knie (Knie 25°), Streckung mit Fersen hoch, Ellbogen
+# hoch, dann nach vorn herum: Hanteln quer auf den vorderen Schultern, kleine Kniebeuge; aufrichten, zurück.
+HP_GX = 0.19
+
+
+def hp_poses():
+    T = dv_arms(dc_body(4.0, 2.0, 0.0), 15.0, HP_GX)
+    H = dv_arms(dc_body(25.0, 60.0), 5.0, HP_GX)
+    X = shrug(dv_arms(dc_body(4.0, -3.0, 0.0, heel=0.05), 15.0, HP_GX), 0.04)
+    P = dc_pull(dc_body(8.0, 0.0, 0.0, heel=0.03), 0.40, 0.16, HP_GX)
+    C = dc_shoulder(dc_body(40.0, 4.0), 0.10, 0.05, HP_GX)
+    R = dc_shoulder(dc_body(4.0, 2.0), 0.10, 0.05, HP_GX)
+    keys = [(0, 'T', T), (12, 'H', H), (18, 'X', X), (21, 'P', P), (26, 'C', C), (36, 'R', R), (44, 'R1', R),
+            (58, 'T2', T)]
+    return timed(keys, 72)
+
+
+def _GR_DBX(pt):
+    from ablauf_anti_rotation import dumbbell_props
+    return dumbbell_props(pt, 0.34, 0.10, 0.055, axis='x')        # 12,5 kg: 34 cm, Köpfe 11 × 10 cm, quer
+
+
+_HP, _HP_KEYS = hp_poses()
+mv('ex-dumbbell-hang-power-cleans', _HP,
+   ('Stand hüftbreit; zwei 12,5-kg-Kurzhanteln quer im Obergriff vor den Oberschenkeln (Griffmitten 19 cm neben der '
+    'Mitte, 85 cm hoch), Arme gestreckt.',
+    {'H': 'Senken: Hüfte zurück, Knie 25°, Rumpf 60° vor; Hanteln 50 cm, knapp über den Knien.',
+     'X': 'Streckung: Hüfte und Knie explosiv gestreckt, Fersen 5 cm hoch, Schultern hoch.',
+     'C': 'Fang: Ellbogen nach vorn, Hanteln quer auf den vorderen Schultern (Griffe 144 cm), Viertelkniebeuge '
+          '(Knie 40°).',
+     'R': 'Aufrichten (Griffe 149 cm), dann zurück vor die Oberschenkel.'},
+    'Rücken.',
+    'Curl.'),
+   seq_of(_HP_KEYS),
+   {'cam': [-3.2, -1.5, 1.10], 'target': [0.0, -0.05, 0.95], 'lens': 30},
+   props=[o for sd in 'LR' for o in _GR_DBX('DB' + sd)],
+   soll={'H': {'knieR': (25, 3)}, 'C': {'knieR': (40, 3)}})

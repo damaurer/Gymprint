@@ -14,20 +14,22 @@ Gerät: [Kurzhanteln](../geraete/kurzhantel.md) 2 × 12,5 kg.
 
 ## Ausgangsposition
 
-Stand hüftbreit; Hanteln vor den Oberschenkeln (Obergriff, Griffe quer), 70 cm.
+Stand hüftbreit; Hanteln vor den Oberschenkeln (Obergriff, Griffe quer, Griffmitten 19 cm neben der Mitte, damit die
+inneren Köpfe nicht zusammenstoßen), Arme gestreckt: Griffe 85 cm (70 cm erreichen gestreckte Arme im Stand nicht).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–0,5 s):** Hüfte zurück, Hanteln 50 cm, Knie 25°.
-2. **Streckung (0,5–0,75 s).**
-3. **Fang (0,75–1,1 s):** Ellbogen nach vorn, Hanteln auf den Schultern, Viertelkniebeuge.
+1. **Senken (0,0–0,5 s):** Hüfte zurück, Knie 25°, Rumpf 60° vor (Hüfte 87°): Hanteln 50 cm, knapp über den Knien.
+2. **Streckung (0,5–0,75 s):** Hüfte und Knie explosiv, Fersen 5 cm hoch, Schultern hoch.
+3. **Fang (0,75–1,1 s):** Ellbogen nach vorn, Hanteln quer auf den vorderen Schultern (Griffe 144 cm),
+   Viertelkniebeuge (Knie 40°).
 4. **Aufrichten und zurück (1,1–3,0 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Hanteln | 50 cm vor den Knien → Schultern 145 cm |
+| Hanteln (Griffe) | 85 → 50 cm vor den Knien → Schultern 144 cm (stehend 149 cm) |
 
 ## Bleibt ruhig
 
