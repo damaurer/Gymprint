@@ -727,3 +727,152 @@ mv('ex-cleanjerk', _CE,
    {'cam': [-4.2, -1.5, 1.10], 'target': [0.0, -0.05, 0.95], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
    soll={'S': {'knieR': (100, 2)}, 'K': {'knieL': (70, 2), 'knieR': (25, 3)}, 'D': {'knieR': (30, 2)}})
+
+
+# ---------- #2266 Devil Press ----------
+# Zwei 15-kg-Sechskanthanteln längs (Neutralgriff), Griffmitten 33 cm auseinander, 36 cm vor den Sprunggelenken des
+# Ausgangsstands. Hocke mit den Händen an den Griffen, Füße springen in den Stütz auf den Hanteln, Brust zum Boden,
+# hochdrücken, Füße springen breit vor; aus der Hüftbeuge schwingen die Hanteln zwischen den Beinen zurück und mit
+# gestreckten Armen in einem Bogen über den Kopf; zurück vor den Körper und ab in die Hocke, aufstehen, Füße
+# hüftbreit.
+DV_GY = -0.36            # Griffmitte vor den Sprunggelenken (Welt −y = vorn)
+DV_GX = 0.165
+DV_GZ = 0.055
+DV_W = (0.25, 20.0, 0.06)    # Landung: Sprunggelenke 25 cm neben der Mitte, Fußspitzen 20° außen, 6 cm hinter dem Start
+
+
+def dv_db(p, sides='LR'):
+    """Pose-Punkte DBL/DBR an den Griffen der Hände (Griffmitte)."""
+    from ablauf_carry import _grip
+    for sd in sides:
+        g = _grip(p, sd)
+        p = dict(p, **{'DB%sx' % sd: g[0], 'DB%sy' % sd: g[1], 'DB%sz' % sd: g[2]})
+    return p
+
+
+def dv_floor_hands(p, pole_back=0.3):
+    """Hände an den Griffen der Hanteln am Boden (Finger um den Griff zur Mitte)."""
+    from ablauf_lib import hand_to
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [sx * DV_GX, DV_GY, DV_GZ]
+        p = hand_to(p, sd, g, [sx * 0.6, pole_back, 0.4], hand=[-sx * 0.98, 0.0, -math.sqrt(1 - 0.98 ** 2)])
+        p = dict(p, **{'DB%sx' % sd: g[0], 'DB%sy' % sd: g[1], 'DB%sz' % sd: g[2]})
+    return p
+
+
+def dv_foot(out, sx):
+    from ablauf_lunge import FOOT_STAND
+    a = math.radians(out)
+    return [sx * math.sin(a) * -FOOT_STAND[1], FOOT_STAND[1] * math.cos(a), FOOT_STAND[2]]
+
+
+def dv_squat(hy, hz, lean, wide=False):
+    """Hocke mit den Händen an den Hanteln; wide = Landestand DV_W."""
+    from ablauf_lib import ankle_to, body, dir_to
+    from ablauf_lunge import LG_ANK, LG_X
+    x, out, ay = DV_W if wide else (LG_X, 0.0, 0.0)
+    p = body((0.0, ay + hy, hz), lean, head=lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * x, ay, LG_ANK], pole=(sx * (0.3 + 0.6 * wide), -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, dv_foot(out, sx))
+    return dv_floor_hands(p)
+
+
+def dv_plank(alpha):
+    """Stütz auf den Hanteln (wie #2049): Beine alpha° über der Waagerechten, Füße 60 cm auseinander; die Pose wird so
+    verschoben, dass die Hände an den Griffen liegen (Bezug: Schultern über den Griffen bei RW_ALPHA)."""
+    from ablauf_anti_extension import pike
+    from ablauf_anti_rotation import RR_AX, RW_ALPHA
+    T = pike(RW_ALPHA, 0, ax=RR_AX, head=90 - RW_ALPHA + 15)
+    dy = DV_GY - joint(T, 'upperarmR')[1]
+    p = pike(alpha, 0, ax=RR_AX, head=90 - alpha + 15)
+    p = shift(p, (0.0, dy, 0.0))
+    return dv_floor_hands(p, pole_back=1.0)
+
+
+def dv_air(hy, hz, lean, ay, az):
+    """Füße in der Luft (Sprunggelenke bei ay, az; 30 cm auseinander), Hände an den Griffen."""
+    from ablauf_lib import ankle_to, body, dir_to
+    p = body((0.0, hy, hz), lean, head=lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.15, ay, az], pole=(sx * 0.2, -1.0, -0.3))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.5, -0.87])
+    return dv_floor_hands(p)
+
+
+def dv_stand(knee, lean, wide=True, hy=None, heel=0.0):
+    x, out, ay = DV_W if wide else (0.09, 0.0, 0.0)
+    p = st_body(knee, lean, x, out, hy, heel)
+    return shift(p, (0.0, ay, 0.0))
+
+
+def dv_arms(p, phi, gx=DV_GX):
+    """Beide Arme gestreckt phi° vor der Senkrechten (180 = über dem Kopf), Hanteln an den Griffen."""
+    for sd in 'LR':
+        q = kb_hang_arm(p, sd, phi, gx)
+        p = {k: v for k, v in q.items() if not k.startswith('KB')}
+    return dv_db(p)
+
+
+def dv_free(p, gx=0.20):
+    """Arme hängen ohne Hanteln; die Hanteln liegen an ihrem Platz am Boden."""
+    for sd in 'LR':
+        q = kb_hang_arm(p, sd, 0.0, gx)
+        p = {k: v for k, v in q.items() if not k.startswith('KB')}
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = dict(p, **{'DB%sx' % sd: sx * DV_GX, 'DB%sy' % sd: DV_GY, 'DB%sz' % sd: DV_GZ})
+    return p
+
+
+DV_LEAN, DV_KNEE = 67.0, 30.0      # Schwung: Rumpf 70° vor, Hüfte 100°
+
+
+def dv_poses():
+    S = dv_free(dv_stand(4.0, 2.0, wide=False))
+    Q = dv_squat(0.10, 0.40, 65.0)
+    J1 = dv_air(0.28, 0.52, 74.0, 0.45, 0.28)
+    T = dv_plank(23.12)
+    B = dv_plank(7.0)
+    J2 = dv_air(0.22, 0.52, 72.0, 0.42, 0.30)
+    W = dv_squat(0.10, 0.38, 66.0, True)
+    H = dv_arms(dv_stand(DV_KNEE, DV_LEAN), 12.0, 0.10)
+    K = dv_arms(dv_stand(DV_KNEE, DV_LEAN), -35.0, 0.07)
+    K2 = dv_arms(dv_stand(28.0, 60.0), -15.0, 0.065)                    # Hanteln zwischen den Knien
+    U1 = dv_arms(dv_stand(14.0, 34.0, heel=0.03), 45.0, 0.10)
+    U2 = dv_arms(dv_stand(5.0, 6.0, heel=0.02), 100.0, DV_GX)
+    O = dv_arms(dv_stand(4.0, 2.0), 180.0, DV_GX)
+    F = dv_arms(dv_stand(6.0, 4.0), 90.0, DV_GX)
+    H2 = dv_arms(dv_stand(DV_KNEE, DV_LEAN), 12.0, 0.12)
+    SW = dv_free(dv_stand(4.0, 2.0))
+    m = dv_free(shift(st_body(4.0, 2.0, 0.17, 10.0), (0.0, 0.03, 0.04)))
+    keys = [(0, 'S', S), (12, 'Q', Q), (15, 'J1', J1), (19, 'T', T), (38, 'B', B), (48, 'T2', T), (52, 'J2', J2),
+            (58, 'W', W), (64, 'H', H), (72, 'K', K), (75, 'K2', K2), (78, 'U1', U1), (82, 'U2', U2), (86, 'O', O), (92, 'O1', O),
+            (100, 'F', F), (106, 'H2', H2), (114, 'W2', W), (122, 'SW', SW), (127, 'M', m)]
+    return timed(keys, 132)
+
+
+def _GR_DB(pt):
+    from ablauf_anti_rotation import dumbbell_props
+    return dumbbell_props(pt, 0.35, 0.105, 0.055, axis='y')       # 15 kg: 35 cm, Köpfe 11 × 10,5 cm
+
+
+_DV, _DV_KEYS = dv_poses()
+mv('ex-devil-press', _DV,
+   ('Zwei 15-kg-Sechskanthanteln längs am Boden (Neutralgriff), Griffmitten 33 cm auseinander, 36 cm vor den '
+    'Sprunggelenken; Stand hüftbreit hinter den Hanteln.',
+    {'Q': 'Hocke: Becken 41 cm, Rumpf 67° vor, Hände an den Griffen.',
+     'T': 'Füße springen 81 cm zurück in den Stütz auf den Hanteln (Füße 60 cm auseinander), Arme gestreckt.',
+     'B': 'Ellbogen beugen (137°), Schultergelenke 24 cm: die Brust berührt den Boden.',
+     'W': 'Hochdrücken, Füße springen breit vor (Sprunggelenke 50 cm auseinander, 25 cm hinter den Hanteln); '
+          'Hocke, Hände an den Griffen.',
+     'K': 'Schwung: Rumpf 70° vor, Hüfte 100°, Knie 30°; die Hanteln schwingen zwischen den Beinen 19 cm hinter den '
+          'Start, hinter die Knie.',
+     'O': 'Hüfte streckt explosiv, die gestreckten Arme schwingen in einem Bogen über den Kopf (Hanteln 203 cm).',
+     'W2': 'Hanteln vor dem Körper zurück zum Boden; aufstehen, Füße hüftbreit.'},
+    'Rücken gerade beim Schwung, Arme gestreckt.',
+    'Hanteln liegen am Boden, solange die Hände stützen.'),
+   seq_of(_DV_KEYS),
+   {'cam': [-3.4, -0.6, 1.00], 'target': [0.0, 0.15, 0.80], 'lens': 30},
+   props=[o for sd in 'LR' for o in _GR_DB('DB' + sd)],
+   soll={'Q': {'griffR': (-16.5, 36.0, 5.5)}, 'B': {'ellbogenR': (137, 4)}, 'K': {'huefteR': (100, 3), 'rumpf': (70, 3)},
+         'O': {'griffR': (None, None, 203), 'ellbogenR': (0, 4)}})
