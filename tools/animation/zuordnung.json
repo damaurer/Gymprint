@@ -832,7 +832,7 @@
   "motion": "a-chest-push-multiple-response"
  },
  "ex-chest-push-single-response": {
-  "motion": "m-kneel-chest-push"
+  "motion": "a-chest-push-single-response"
  },
  "ex-chest-push-with-run-release": {
   "motion": "a-chest-push-with-run-release"

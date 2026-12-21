@@ -1016,3 +1016,14 @@ mv('ex-chest-push-multiple-response', _KM,
           {'t': 'box', 'loc': [0.0, KP_OFF - 0.25, 0.006], 'scale': [0.45, 0.85, 0.006], 'color': '#2E3A4F'},
           {'t': 'box', 'loc': [0.0, KP_OFF - KP_WALL - 0.10, 1.5], 'scale': [0.9, 0.10, 1.5], 'color': '#5A5F6B'}],
    soll=_KP_SOLL)
+
+_KS, _KS_KEYS = kp_single()
+mv('ex-chest-push-single-response', _KS,
+   (_KP_SPEC,
+    dict(_KP_POSES, S='Zurück in den Kniestand (Abdruck aus den Händen), Ball wieder an der Brust.'),
+    'Knie am Boden.',
+    'Gesicht schlägt nicht auf.'),
+   bt_seq(_KS_KEYS),
+   {'cam': [-3.6, -0.25, 0.80], 'target': [0.0, -0.25, 0.55], 'lens': 32},
+   props=_KP_PROPS,
+   soll=_KP_SOLL)
