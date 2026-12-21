@@ -13,21 +13,23 @@ Gerät: [Cardiogeräte](../geraete/cardiogeraete.md), Air Bike (Armhebel, Lüfte
 
 ## Ausgangsposition
 
-Sitz, Füße auf den Pedalen; Hände an den Hebelgriffen (120 cm hoch), Ellbogen 60°; Rumpf 15° vor.
+Sitz (Sattel 96 cm, so dass das Knie unten 25° gebeugt bleibt), Füße auf den Pedalen; Hände an den Hebelgriffen
+(120 cm hoch, 50 cm auseinander), Rumpf 15° vor. Bei waagerechten Kurbeln stehen beide Griffe in der Mitte
+(Ellbogen 84°); der Clip beginnt mit der rechten Kurbel oben (rechter Griff ganz vorn, Ellbogen 15°, linker hinten 106°).
 
-## Ablauf (eine Kurbelumdrehung 0,9 s, 65/min)
+## Ablauf (eine Kurbelumdrehung 0,92 s, 65/min)
 
-1. **Rechts tritt (0,0–0,45 s):** rechtes Bein drückt die Kurbel nach vorn unten (Knie 110° → 25°); gleichzeitig drückt
-   die linke Hand ihren Hebel 35 cm nach vorn (Ellbogen 60° → 15°), die rechte Hand zieht ihren Hebel zur Brust (Ellbogen
-   60° → 110°).
-2. **Links tritt (0,45–0,9 s):** gespiegelt.
+1. **Rechts tritt (0,0–0,46 s):** rechtes Bein drückt die Kurbel nach vorn unten (Knie 110° → 25°); gleichzeitig drückt
+   die linke Hand ihren Hebel 35 cm nach vorn (Ellbogen 106° → 15°), die rechte Hand zieht ihren Hebel zur Brust
+   (Ellbogen 15° → 106°; mehr lässt der Griff 120 cm hoch nicht zu).
+2. **Links tritt (0,46–0,92 s):** gespiegelt.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
 | Hebelgriffe | Bögen 35 cm vor und zurück, gegenläufig |
-| Pedale | Kreis 17 cm |
+| Pedale | Kreis mit 17 cm Radius um das Tretlager (30 cm hoch) |
 | Lüfterrad | dreht sichtbar |
 
 ## Bleibt ruhig

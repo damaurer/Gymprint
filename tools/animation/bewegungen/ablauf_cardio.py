@@ -348,3 +348,19 @@ mv('ex-assault-bike-intervals', _AI,
    props=ab_props(),
    soll={'A0': {'knieR': (110, 3), 'ellbogenR': (15, 2), 'ellbogenL': (106, 2)},
          'A4': {'knieR': (26, 3), 'ellbogenR': (106, 2), 'ellbogenL': (15, 2)}})
+
+
+mv('ex-assault-bike', {k: v for k, v in _AI.items() if k[0] == 'A'},
+   ('Sitz auf dem Air Bike (Sattel 96 cm), Füße auf den Pedalen, Hände an den Hebelgriffen (120 cm hoch, 50 cm '
+    'auseinander), Rumpf 15° vor; rechte Kurbel oben.',
+    {'A0': 'Rechte Kurbel oben (Knie 110°), rechter Griff ganz vorn (Ellbogen 15°), linker hinten (106°).',
+     'A2': 'Kurbeln waagerecht, rechte vorn; beide Ellbogen 84°.',
+     'A4': 'Rechte Kurbel unten (Knie 25°), Griffe getauscht.'},
+    'Becken und Rumpf; die Hebel laufen 35 cm, mit der Kurbel gekoppelt.',
+    'Becken auf dem Sattel, Füße auf den Pedalen, Hände an den Griffen.'),
+   ab_seq('A', [3, 3, 3, 2] * 2, 6),
+   {'cam': [-3.4, -0.10, 1.10], 'target': [0.0, -0.10, 0.85], 'lens': 32},
+   props=ab_props(),
+   soll={'A0': {'knieR': (110, 3), 'ellbogenR': (15, 2), 'ellbogenL': (106, 2)},
+         'A2': {'ellbogenR': (84, 3), 'ellbogenL': (84, 3)},
+         'A4': {'knieR': (26, 3), 'ellbogenR': (106, 2), 'ellbogenL': (15, 2)}})
