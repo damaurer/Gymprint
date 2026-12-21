@@ -1907,10 +1907,10 @@ def _lb_arms(swing, to_sd):
             o: (30.0 + 20.0 * swing, 90.0, 0.06 - 0.45 * swing)}
 
 
-def lb_stand(sd, fx, knee, lean, heel, swing, to_sd):
-    """Einbeinstand auf sd, Sprunggelenk fx seitlich der Beckenmitte; freies Bein neben dem Standfuß."""
+def lb_stand(sd, fx, knee, lean, heel, swing, to_sd, free=('t', 35.0, 95.0, -15.0)):
+    """Einbeinstand auf sd, Sprunggelenk fx seitlich der Beckenmitte; freies Bein (free) neben dem Standfuß."""
     o = _o(sd)
-    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, fx), o: ('t', 35.0, 95.0, -15.0)}
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, fx), o: free}
     return knee_at(lambda z: gs_pose(0.0, z, lean, legs, _lb_arms(swing, to_sd), head=-lean * 0.6), knee, sd,
                    0.45, 1.10)
 
@@ -2101,3 +2101,59 @@ mv('ex-lateral-cone-hops', _LC,
    {'cam': [0.0, -4.2, 0.90], 'target': [0.0, 0.0, 0.75], 'lens': 32},
    props=lc_props(),
    soll={'C0': {'knieR': (45, 1)}, 'L0': {'knieR': (45, 1)}, 'B0': {'knieR': (25, 1)}})
+
+
+# ---------- #2227 Seitlicher Abdruck ----------
+# Einbeinstand (Knie 30°, freier Fuß 5 cm über dem Boden), Abdruck 80 cm seitlich, Füße bis 15 cm hoch, Landung auf
+# dem anderen Bein mit Knie 40°, 1 s halten, gespiegelt zurück (3,0 s, 72 Bilder).
+PX_FREE = ('t', 40.0, 80.0, -15.0)            # freier Fuß 5 cm über dem Boden (Standknie 30°)
+PX_FREE_L = ('t', 40.0, 85.0, -15.0)          # dasselbe bei Standknie 40°
+PX_IN, PX_OUT, PX_X = 0.05, 0.25, 0.40
+
+
+def px_side(sd, x0):
+    o = _o(sd)
+    d = -1 if sd == 'L' else 1
+    xf = x0 - d * PX_IN
+    S, zs = lb_stand(sd, PX_IN, 30.0, 10.0, 0.0, 0.0, o, PX_FREE)
+    T, zt = lb_stand(sd, PX_OUT, 10.0, 8.0, 0.15, 1.0, o, PX_FREE)
+    D, zd = lb_stand(o, PX_OUT - 0.05, 20.0, 8.0, 0.05, 0.5, o, PX_FREE_L)
+    L, zl = lb_stand(o, PX_IN, 40.0, 10.0, 0.0, 0.0, o, PX_FREE_L)
+    x1 = x0 + d * 2 * PX_X
+    xt, xd = xf + d * PX_OUT, x1 - d * (PX_OUT - 0.05 - PX_IN)
+    f0, f1 = 3, 7
+    zf, apex = ballistic(zt, zd, f1 - f0)
+    out = [(0, sd + 'S', shift(S, (x0, 0.0, 0.0))), (f0, sd + 'T', shift(T, (xt, 0.0, 0.0)))]
+    for f in range(f0 + 1, f1):
+        u = (f - f0) / (f1 - f0)
+        s = math.sin(math.pi * u)
+        legs = {sd: ('t', 5.0 + 35.0 * u, 10.0 + 25.0 * s + 75.0 * u, -30.0 + 15.0 * u),
+                o: ('t', 40.0 + 5.0 * s - 25.0 * u, 80.0 + 10.0 * s - 60.0 * u, -15.0)}
+        p = gs_pose(0.0, zf(f - f0), 8.0, legs, _lb_arms(1.0 - 0.5 * u, o), head=-5.0)
+        out.append((f, sd + 'F%d' % f, shift(p, (xt + (xd - xt) * u, 0.0, 0.0))))
+    out += [(f1, sd + 'D', shift(D, (xd, 0.0, 0.0))), (12, sd + 'L', shift(L, (x1, 0.0, 0.0))),
+            (36, sd + 'H', shift(L, (x1, 0.0, 0.0)))]
+    return out, (zs, zt, apex, zl)
+
+
+def px_poses():
+    a, z = px_side('L', PX_X)
+    b, _ = px_side('R', -PX_X)
+    keys = a[:-1] + [(f + 36, n, p) for f, n, p in b[1:-1]]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 72) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], z
+
+
+_PX, _PX_KEYS, _PX_Z = px_poses()
+mv('ex-lateral-push-off', _PX,
+   ('Stand auf dem linken Bein, Knie 30°, Becken 91 cm; rechter Fuß 5 cm über dem Boden; Ellbogen 90°.',
+    {'LT': 'Abdruck: das linke Bein streckt sich auf den Ballen, die Arme schwingen nach rechts.',
+     'LF5': 'Seitlicher Sprung: Füße bis 15 cm über dem Boden.',
+     'LD': 'Aufsatz auf dem rechten Fuß.',
+     'LL': 'Becken 80 cm weiter rechts: rechtes Knie 40°, linker Fuß 5 cm über dem Boden; gut 1 s ruhig halten.',
+     'RT': 'Zurück: gespiegelt auf das linke Bein.'},
+    'Rumpf frontal; in der Haltephase ruhig.',
+    'Der freie Fuß setzt nicht auf.'),
+   bt_seq(_PX_KEYS),
+   {'cam': [0.0, -4.2, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 34},
+   soll={'LS': {'knieL': (30, 1)}, 'LL': {'knieR': (40, 1)}})
