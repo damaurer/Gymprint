@@ -4155,7 +4155,7 @@
   "motion": "m-straight-arm-rope"
  },
  "ex-stride-jump-crossover": {
-  "motion": "m-box-shuffle"
+  "motion": "a-stride-jump-crossover"
  },
  "ex-suitcase-carry": {
   "motion": "a-suitcase-carry"

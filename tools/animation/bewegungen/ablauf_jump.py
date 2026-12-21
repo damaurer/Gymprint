@@ -3922,3 +3922,106 @@ mv('ex-star-jump', _SR,
    bt_seq(_SR_KEYS),
    {'cam': [0.0, -4.2, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 30},
    soll={'Q': {'knieR': (90, 2)}, 'L': {'knieR': (60, 2)}, 'F3': {'knieR': (0, 3), 'abduktionR': (35, 2)}})
+
+
+# ---------- #2251 Schrittsprung über Kreuz ----------
+# Kasten 40 cm hoch, 40 cm breit (x 0 … 0,40). Start rechts neben der Box: linkes Sprunggelenk 8 cm innerhalb der
+# rechten Kante auf der Box, rechtes 40 cm rechts davon am Boden (Knie links 120°, wie #2245). Absprung über links mit
+# Armschwung, rechtes Knie zieht hoch, Flug 64 cm nach links über die Box (Becken 38 cm über dem Stand), Landung
+# gespiegelt: rechter Fuß 8 cm innerhalb der linken Kante auf der Box, linker Fuß am Boden. Zweite Wiederholung
+# spiegelbildlich zurück, damit die Schleife schließt.
+CR_H = 0.40
+CR_W = 0.40
+CR_IN = 0.08                      # Sprunggelenk innerhalb der Kante
+CR_GAP = 0.40                     # Abstand der Sprunggelenke
+CR_KNEE = 120.0
+CR_N = 8                          # Flugbilder
+CR_Y0 = 0.225
+
+
+def cr_out(sd, wx, cx):
+    return (wx - cx) if sd == 'L' else (cx - wx)
+
+
+def cr_pose(cx, hz, lean, feet, arms, hy=0.0):
+    """feet = {Seite: ('g', Welt-x, Abstand zum Boden, Ferse) | ('t', Oberschenkel, Knie, Fuß)}; arms Beugung."""
+    legs = {}
+    for sd, f in feet.items():
+        legs[sd] = ('g', 0.0, f[3], f[2], 0.0, cr_out(sd, f[1], cx)) if f[0] == 'g' else f
+    p = gs_pose(hy, hz, lean, legs, {sd: (arms, 40.0) for sd in 'LR'}, head=0.0)
+    return shift(p, (cx, 0.0, 0.0))
+
+
+def cr_rep(go):
+    """go = +1: von rechts nach links (Standfuß links auf der Box); −1 gespiegelt zurück."""
+    from ablauf_lib import joint
+    X = (lambda x: x) if go > 0 else (lambda x: CR_W - x)
+    B, F = ('L', 'R') if go > 0 else ('R', 'L')
+    xb0, xf0 = X(CR_IN), X(CR_IN - CR_GAP)                      # Start: B auf der Box, F am Boden
+    xf1, xb1 = X(CR_W - CR_IN), X(CR_W - CR_IN + CR_GAP)        # Ende: F auf der Box, B am Boden
+    c0, c1 = (xb0 + xf0) / 2, (xf1 + xb1) / 2
+    hz = lambda p: (joint(p, 'thighL')[2] + joint(p, 'thighR')[2]) / 2
+
+    def stand(cx, box_sd, xbox, xfloor, knee, lean, arms, heel=0.0):
+        fl = 'L' if box_sd == 'R' else 'R'
+        feet = {box_sd: ('g', xbox, CR_H, heel), fl: ('g', xfloor, 0.0, 0.0)}
+        return knee_at(lambda z: cr_pose(cx, z, lean, feet, arms), knee, box_sd, 0.60, 1.40)[0]
+
+    def drive(cx, knee, lean, arms, heel, th):
+        feet = {B: ('g', xb0, CR_H, heel), F: ('t', th, 90.0, -20.0)}
+        return knee_at(lambda z: cr_pose(cx, z, lean, feet, arms), knee, B, 0.70, 1.60)[0]
+
+    S = stand(c0, B, xb0, xf0, CR_KNEE, 12.0, 10.0)
+    C = stand(c0, B, xb0, xf0, CR_KNEE + 6.0, 18.0, -40.0)
+    U = drive(c0 + go * 0.05, 70.0, 12.0, 60.0, 0.02, 40.0)
+    T = drive(xb0 - go * 0.01, 60.0, 6.0, 160.0, 0.10, 90.0)
+    D = stand(c1 - go * 0.02, F, xf1, xb1, 108.0, 8.0, 60.0, 0.0)
+    L = stand(c1, F, xf1, xb1, CR_KNEE, 12.0, 10.0)
+    zf, apex = ballistic(hz(T), hz(D), CR_N)
+    cxT, cxD = xb0 - go * 0.01, c1 - go * 0.02
+    fly = []
+    for i in range(1, CR_N):
+        s = i / CR_N
+        cx = cxT + (cxD - cxT) * s
+        xF = X(-0.12 + (CR_W - CR_IN + 0.12) * s)              # Schwungfuß zur Box
+        uF = CR_H + 0.14 * math.cos(math.pi * s / 2) + 0.06 * math.sin(math.pi * s)
+        xB = X(CR_IN + (CR_W - CR_IN + CR_GAP - CR_IN) * s)
+        uB = CR_H + 0.03 + 0.10 * math.sin(math.pi * s / 0.62) if s < 0.62 else \
+            (CR_H + 0.03) * 0.5 * (1 + math.cos(math.pi * (s - 0.62) / 0.38))
+        feet = {F: ('g', xF, uF, 0.04), B: ('g', xB, uB, 0.06)}
+        arm = 160.0 - 110.0 * s
+        fly.append(('F%d' % i, cr_pose(cx, zf(i), 6.0, feet, arm)))
+    return [('S', 3, S), ('C', 3, C), ('U', 2, U), ('T', 1, T)] + [(n, 1, p) for n, p in fly] + \
+        [('D', 4, D), ('L', 6, L)], (hz(S), hz(T), apex, hz(D), c1 - c0)
+
+
+def cr_poses():
+    a, za = cr_rep(+1)
+    b, _ = cr_rep(-1)
+    keys, P = [], {}
+    for pre, seq in (('', a), ('b', b)):
+        for n, d, p in seq:
+            if pre and n == 'S':
+                continue                                           # Start der Rückkehr = Landung davor
+            P[pre + n] = p
+            keys.append((pre + n, d))
+    keys[-1] = (keys[-1][0], keys[-1][1] + 3)
+    return P, keys, za
+
+
+_CR, _CR_KEYS, _CR_Z = cr_poses()
+mv('ex-stride-jump-crossover', _CR,
+   ('Kasten 40 cm hoch, 40 cm breit, links neben der Figur; linker Fuß flach auf der Box, 8 cm innerhalb der rechten '
+    'Kante; rechter Fuß 40 cm rechts davon am Boden; linkes Knie 120°, Becken 90 cm.',
+    {'C': 'Kurz tiefer, Arme zurück.',
+     'T': 'Absprung über links, Arme schwingen hoch, rechtes Knie zieht hoch.',
+     'F3': 'Über der Box: Becken rund 40 cm über dem Stand, beide Füße über der Boxfläche.',
+     'D': 'Landung: rechter Fuß auf der Box nahe der linken Kante, linker Fuß links neben der Box am Boden.',
+     'L': 'Rechts abbremsen bis Knie 120°; Becken 64 cm weiter links.',
+     'bT': 'Zurück spiegelbildlich: Absprung über rechts.'},
+    'Blick nach vorn.',
+    'Fuß verfehlt die Box.'),
+   bt_seq(_CR_KEYS),
+   {'cam': [0.20, -4.0, 1.00], 'target': [0.20, 0.0, 0.85], 'lens': 30},
+   props=_GR.kasten(CR_W / 2, CR_Y0, hoehe=CR_H, breit=CR_W),
+   soll={'S': {'knieL': (120, 2)}, 'L': {'knieR': (120, 2)}})
