@@ -14,11 +14,12 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Hoher Stütz, Hände 40 cm auseinander, Körper gerade (Schultern 59 cm).
+Hoher Stütz, Hände 40 cm auseinander, Körper gerade (Schultergelenke 58 cm).
 
 ## Ablauf (eine Wiederholung 1,4 s)
 
-1. **Absenken (0,0–0,6 s):** Ellbogen 90° (45° vom Rumpf), Brust 8 cm über dem Boden.
+1. **Absenken (0,0–0,6 s):** Ellbogen 90° (45° vom Rumpf), Schultergelenke 40 cm, Brust 18 cm über
+   dem Boden (mit Ellbogen 90° nicht tiefer).
 2. **Abdruck (0,6–0,8 s):** Arme strecken explosiv; die Hände heben 10 cm ab; Körper bleibt gerade, Füße bleiben am Boden.
 3. **Landung (0,8–1,0 s):** Hände setzen an derselben Stelle auf, Ellbogen 20° und federn in die nächste Absenkung.
 
@@ -26,7 +27,7 @@ Hoher Stütz, Hände 40 cm auseinander, Körper gerade (Schultern 59 cm).
 
 | Punkt | Bahn |
 |---|---|
-| Schultern | 15 → 69 cm (Flug) → 59 cm |
+| Schultern | 58 → 40 → 68 cm (Flug) → 57 cm |
 | Hände | 10 cm Luft |
 
 ## Bleibt ruhig

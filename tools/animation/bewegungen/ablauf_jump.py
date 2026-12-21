@@ -2653,3 +2653,44 @@ mv('ex-plyo-kettlebell-pushups', _PK,
    {'cam': [-2.4, -2.9, 0.70], 'target': [0.0, -0.75, 0.40], 'lens': 30},
    props=pk_props(),
    soll={'R14': {'ellbogenL': (90, 3)}, 'R0': {'ellbogenL': (10, 3), 'ellbogenR': (40, 3)}})
+
+
+# ---------- #2234 Plyo-Liegestütz ----------
+# Hoher Stütz, Hände flach 40 cm auseinander (Griffmitten ±20 cm) unter den Schultern, Körper gerade; absenken bis
+# Ellbogen 90°, explosiv hoch, die Hände heben 10 cm ab (Füße bleiben), Landung an derselben Stelle mit Ellbogen 20°.
+PP_X = 0.20
+
+
+def pp_solve():
+    return (_bisect(lambda a: dp_elbow(a, PP_X, 0.0) - 3.0, 10.0, 40.0),
+            _bisect(lambda a: dp_elbow(a, PP_X, 0.0) - 90.0, 0.0, 30.0),
+            _bisect(lambda a: dp_elbow(a, PP_X, 0.10) - 3.0, 10.0, 45.0),
+            _bisect(lambda a: dp_elbow(a, PP_X, 0.0) - 20.0, 10.0, 40.0))
+
+
+PP_A = (21.98, 14.11, 26.87, 21.58)   # pp_solve(): oben, unten (90°), Flug (Hände 10 cm), Landung (20°)
+
+
+def pp_poses():
+    top, low, fly, land = PP_A
+    keys = [(0, 'S', dp_pose(top, PP_X, 0.0)), (14, 'D', dp_pose(low, PP_X, 0.0)),
+            (18, 'U', dp_pose((top + fly) / 2, PP_X, 0.04)), (20, 'F', dp_pose(fly, PP_X, 0.10)),
+            (22, 'E', dp_pose((top + fly) / 2, PP_X, 0.04)), (24, 'L', dp_pose(land, PP_X, 0.0))]
+    return {n: p for _, n, p in keys}, [(n, (keys[i + 1][0] if i + 1 < len(keys) else 34) - f)
+                                        for i, (f, n, _) in enumerate(keys)]
+
+
+_PP, _PP_KEYS = pp_poses()
+mv('ex-plyo-push-up', _PP,
+   ('Hoher Stütz: Hände flach 40 cm auseinander unter den Schultern, Arme gestreckt, Füße auf den Zehen, Körper gerade; '
+    'Schultergelenke 58 cm.',
+    {'D': 'Absenken bis Ellbogen 90°: Schultergelenke 40 cm, Brust 18 cm über dem Boden.',
+     'U': 'Explosiv hochdrücken, die Hände lösen sich.',
+     'F': 'Hände 10 cm in der Luft, Schultergelenke 68 cm; Körper gerade, Füße bleiben am Boden.',
+     'L': 'Landung an derselben Stelle mit Ellbogen 20°, dann in die nächste Absenkung.'},
+    'Körperlinie, Füße.',
+    'Hüfte knickt nicht; keine Landung auf gestreckten Armen.'),
+   bt_seq(_PP_KEYS),
+   {'cam': [-3.0, -0.75, 0.50], 'target': [0.0, -0.75, 0.40], 'lens': 32},
+   soll={'S': {'ellbogenR': (3, 3), 'schulterR': (None, None, 58)}, 'D': {'ellbogenR': (90, 3)},
+         'F': {'schulterR': (None, None, 68)}, 'L': {'ellbogenR': (20, 3)}})

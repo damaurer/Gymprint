@@ -2937,7 +2937,7 @@
   "motion": "a-plyo-kettlebell-pushups"
  },
  "ex-plyo-push-up": {
-  "motion": "m-plyo-pushup"
+  "motion": "a-plyo-push-up"
  },
  "ex-posterior-tibialis-stretch": {
   "motion": "m-foot-belt-evert"
