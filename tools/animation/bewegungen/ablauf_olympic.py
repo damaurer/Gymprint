@@ -908,3 +908,86 @@ mv('ex-double-kettlebell-alternating-hang-clean', _DK,
    {'cam': [-2.0, -3.5, 1.10], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    props=kb_rack_props('L', KB_YELLOW) + kb_rack_props('R', KB_YELLOW),
    soll={'H': {'huefteR': (60, 3)}})
+
+
+# ---------- #2268 Clean and Press mit zwei Kettlebells ----------
+# Zwei 12-kg-Kettlebells zwischen den Füßen (Kugelmitten 24 cm auseinander: bei 20 cm träfen sich die Kugeln Ø 21).
+# Stand breit (Sprunggelenke 64 cm auseinander, Fußspitzen 25° außen), damit beide Kugeln nebeneinander zwischen den
+# Knien zurückschwingen. Hände an den Henkeln am Boden geht erst mit Hüfte 117° (Knie 60°, Rumpf 70° vor).
+# Kurzer Rückschwung, Umsetzen ins Rack, Drücken bis über den Kopf (Kugel liegt hinten auf dem Unterarm), zurück ins
+# Rack, zwischen die Beine und auf den Boden.
+KP_X, KP_OUT = 0.32, 25.0
+KP_GX = 0.12
+KP_SWING = 0.08
+
+
+def kp_body(knee, lean, hy=None, heel=0.0):
+    return st_body(knee, lean, KP_X, KP_OUT, hy, heel)
+
+
+def kb_floor_arm(p, side, gx=KP_GX, y=0.0):
+    """Hand am Henkel der Kettlebell am Boden (Kugelmitte 10,5 cm hoch, y vor den Sprunggelenken)."""
+    sx = 1 if side == 'L' else -1
+    g = [sx * gx, -y, 0.105 + KB_DROP]
+    q = arm_exact(p, side, g, [sx * 0.6, 0.3, 0.0])
+    return dict(q, **{'KB' + side + 'x': g[0], 'KB' + side + 'y': g[1], 'KB' + side + 'z': 0.105})
+
+
+def kb_up_arm(p, side, up, out=0.03, fwd=0.0):
+    """Griff up m über dem Schultergelenk (out nach außen, fwd nach vorn), Ellbogen außen; Kugel liegt hinten auf dem
+    Unterarm (Lockout bzw. Drücken)."""
+    from lib import fk
+    sx = 1 if side == 'L' else -1
+    S = joint(p, 'upperarm' + side)
+    L = _arm_len(side) - 1e-4
+    up = min(up, math.sqrt(max(L * L - out * out - fwd * fwd, 0.0)))
+    q = arm_exact(p, side, [S[0] + sx * out, S[1] - fwd, S[2] + up], [sx * 1.0, 0.1, -0.2])
+    e, w = fk(q, ROOT0)['forearm' + side]
+    f = [(w[i] - e[i]) for i in range(3)]
+    n = math.sqrt(sum(v * v for v in f))
+    f = [v / n for v in f]
+    c = [w[i] - 0.09 * f[i] + (0.11 if i == 1 else 0.0) for i in range(3)]
+    return dict(q, **{'KB' + side + 'x': c[0], 'KB' + side + 'y': c[1], 'KB' + side + 'z': c[2]})
+
+
+def kp_both(p, fn, *a, **kw):
+    for sd in 'LR':
+        p = fn(p, sd, *a, **kw)
+    return p
+
+
+def kp_poses():
+    S = kp_both(kp_body(60.0, 70.0), kb_floor_arm)
+    L = kp_both(kp_body(40.0, 60.0), kb_hang_arm, 0.0, KP_GX)           # Kugeln knapp über dem Boden
+    B = kp_both(kp_body(35.0, 58.0), kb_hang_arm, -28.0, KP_GX)         # Rückschwung zwischen den Knien
+    H = kp_both(kp_body(15.0, 22.0), kb_hang_arm, 10.0, KP_GX)
+    P = kp_both(kp_body(8.0, 6.0, heel=0.03), kb_pull_arm, 0.32, fwd=0.14, gx=0.14)
+    R = kp_both(kp_body(4.0, 2.0), kb_rack_arm)
+    M1 = kp_both(kp_body(4.0, 0.0), kb_up_arm, 0.15)
+    M2 = kp_both(kp_body(4.0, 0.0), kb_up_arm, 0.35)
+    O = kp_both(kp_body(4.0, 0.0), kb_up_arm, 0.70)
+    X = lerp_pose(R, M1, 0.5)                                           # Kugel dreht außen um den Unterarm
+    for sd, sx in (('L', 1), ('R', -1)):
+        X['KB%sx' % sd] += sx * KP_SWING
+    keys = [(0, 'S', S), (4, 'L', L), (10, 'B', B), (15, 'H', H), (19, 'P', P), (24, 'R', R), (30, 'R1', R), (33, 'X', X),
+            (36, 'M1', M1), (42, 'M2', M2), (48, 'O', O), (54, 'O1', O), (60, 'N2', M2), (66, 'N1', M1), (69, 'X2', X),
+            (72, 'R2', R), (78, 'P2', P), (84, 'H2', H), (90, 'B2', B), (97, 'L2', L), (102, 'S2', S)]
+    return timed(keys, 108)
+
+
+_KP, _KP_KEYS = kp_poses()
+mv('ex-double-kettlebell-clean-and-press', _KP,
+   ('Zwei 12-kg-Kettlebells zwischen den Füßen, Kugelmitten 24 cm auseinander; Stand breit (Sprunggelenke 64 cm '
+    'auseinander, Fußspitzen 25° außen); Hüfte 117°, Knie 60°, Rumpf 70° vor, Hände an den Henkeln.',
+    {'B': 'Kurzer Rückschwung: beide Kugeln zwischen den Knien nach hinten (Kugelmitten 32 cm).',
+     'R': 'Hüftstreckung, Zug dicht am Körper, Einwickeln: beide im Rack, Griffe vor der Brust (138 cm), Kugeln außen '
+          'auf den Unterarmen (Mitte 130 cm), Ellbogen an den Rippen.',
+     'O': 'Beide senkrecht drücken, Arme gestreckt neben den Ohren: Griffe 202 cm, Kugeln liegen hinten auf den '
+          'Unterarmen (Mitte 185 cm).',
+     'R2': 'Zurück ins Rack, zwischen die Beine und auf den Boden.'},
+    'Beine beim Drücken.',
+    'Hohlkreuz; Kettlebells stoßen zusammen.'),
+   seq_of(_KP_KEYS),
+   {'cam': [-1.9, -3.3, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 30},
+   props=kb_rack_props('L', KB_BLUE) + kb_rack_props('R', KB_BLUE),
+   soll={'S': {'knieR': (60, 3)}, 'O': {'ellbogenR': (0, 4), 'griffR': (None, None, 202)}})
