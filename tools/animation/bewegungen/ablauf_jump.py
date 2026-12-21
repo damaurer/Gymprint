@@ -2529,3 +2529,127 @@ mv('ex-overhead-slam', _OS,
    {'cam': [-4.0, -0.2, 1.10], 'target': [0.0, -0.2, 1.05], 'lens': 32},
    props=[{'t': 'ball', 'r': OS_R, 'pt': 'BALL', 'color': '#3B4A6B'}],
    soll={'C': {'knieR': (40, 1)}, 'D': {'knieR': (30, 1)}})
+
+
+# ---------- #2233 Plyo-Liegestütz auf Kettlebells ----------
+# Kettlebell 16 kg steht unter der Brustmitte (Griffmitte 27 cm, Henkel längs = Neutralgriff). Hoher Stütz auf den
+# Zehen (Sprunggelenke bei y 0, fest): eine Hand auf dem Henkel, die andere flach 45 cm daneben; der gerade Körper ist
+# um die Senkrechte durch die Füße gedreht (Brustmitte zwischen den Händen) und um die Längsachse gerollt, sodass beide
+# Arme gestreckt sind. Absenken bis Ellbogen 90°, explosiv ab, in der Luft 45 cm zur Seite, die andere Hand landet am
+# Henkel; Arme federn. Zwei Wiederholungen (nach rechts, zurück nach links) = Schleife.
+PK_KB_Y = 1.20                   # Henkelmitte vor den Sprunggelenken (unter der Brustmitte, pk_solve)
+PK_GRIP = 0.27
+PK_W = 0.45
+PK_UP = PK_GRIP - 0.02           # palm: Handgelenk 5 cm über der Henkeloberkante
+
+
+def pk_hands(kb_side):
+    other = 'L' if kb_side == 'R' else 'R'
+    return {kb_side: (0.0, PK_UP), other: ((1 if other == 'L' else -1) * PK_W, 0.0)}
+
+
+def pk_pose(alpha, roll, yaw, hands, head=None):
+    """Gerader Körper (Beinwinkel alpha), Brust um roll gerollt, um yaw um die Senkrechte durch die Füße gedreht;
+    hands = {Seite: (x, Höhe über dem Boden-Stütz)}."""
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    from ablauf_lib import joint, turn
+    from lib import BONES
+    p0 = A.pike(alpha, 0, head=90 - alpha + 12 if head is None else head)
+    p = dict(A.roll_chest(p0, roll), head=p0['head'])          # Kopf bleibt waagerecht (Blick zum Boden)
+    q = turn(p, BONES, yaw, 'z')
+    a0 = [(joint(p, 'footL')[i] + joint(p, 'footR')[i]) / 2 for i in range(3)]
+    a1 = [(joint(q, 'footL')[i] + joint(q, 'footR')[i]) / 2 for i in range(3)]
+    q['dx'] += a0[0] - a1[0]
+    q['dy'] += a0[1] - a1[1]
+    for sd in 'LR':
+        q = palm(q, sd, hands[sd][0], PK_KB_Y, up=hands[sd][1])
+    return q
+
+
+def pk_solve(elbow, kb_side='R', kb_elbow=None):
+    """(alpha, roll, yaw): beide Ellbogen elbow, Schultermitte über der Mitte zwischen den Händen."""
+    import messung
+    from ablauf_lib import joint
+    so = 1 if kb_side == 'R' else -1
+    v = [28.0, so * 45.0, so * 7.0]
+
+    def err(v_):
+        p = pk_pose(*v_, pk_hands(kb_side))
+        w = messung.winkel(p, ROOT0)[0]
+        sl, sr = joint(p, 'upperarmL'), joint(p, 'upperarmR')
+        ke = elbow if kb_elbow is None else kb_elbow
+        el = {kb_side: ke, 'L' if kb_side == 'R' else 'R': elbow}
+        return [w['ellbogenL'] - el['L'], w['ellbogenR'] - el['R'], ((sl[0] + sr[0]) / 2 - so * PK_W / 2) * 100]
+    for _ in range(25):
+        e = err(v)
+        J = []
+        for k in range(3):
+            d = [0.0] * 3
+            d[k] = 0.2
+            e2 = err([v[i] + d[i] for i in range(3)])
+            J.append([(e2[i] - e[i]) / 0.2 for i in range(3)])
+        # J[k][i] = d e_i / d v_k  → löse J^T dv = -e
+        import numpy as np
+        dv = np.linalg.lstsq(np.array(J).T, -np.array(e), rcond=None)[0]
+        v = [v[i] + 0.6 * dv[i] for i in range(3)]
+    return v, err(v)
+
+
+PK_S = (27.93, 39.77, 7.84)          # pk_solve(10, kb_elbow=40): Bodenarm gestreckt, Henkelarm Ellbogen 40°
+PK_D = (17.95, 26.06, 9.25)          # pk_solve(90, kb_elbow=110): unten
+PK_L = (26.26, 34.21, 8.35)          # pk_solve(30, kb_elbow=60): Landung
+
+
+def pk_rep(sd):
+    """Eine Wiederholung von der Hand sd auf dem Henkel zur Gegenseite (Bilder relativ)."""
+    o = 'L' if sd == 'R' else 'R'
+    sg = 1 if sd == 'R' else -1
+    m = lambda v, s=1: (v[0], s * v[1], s * v[2])
+    h0, h1 = pk_hands(sd), pk_hands(o)
+    keys = [(0, pk_pose(*m(PK_S, sg), h0)), (14, pk_pose(*m(PK_D, sg), h0)), (17, pk_pose(*m(PK_L, sg), h0))]
+    lift = {k: (x, u + 0.05) for k, (x, u) in h0.items()}
+    keys.append((20, pk_pose(PK_S[0] + 3.0, sg * PK_S[1] * 0.8, sg * PK_S[2] * 0.8, lift)))
+    for f, u in ((22, 0.4), (24, 0.75)):
+        hh = {k: (h0[k][0] + (h1[k][0] - h0[k][0]) * u, h0[k][1] + (h1[k][1] - h0[k][1]) * u + 0.10 * math.sin(math.pi * u) + 0.05 * (1 - u))
+              for k in 'LR'}
+        keys.append((f, pk_pose(PK_S[0] + 7.0 - 4.0 * u, sg * PK_S[1] * (1 - 2 * u), sg * PK_S[2] * (1 - 2 * u), hh)))
+    keys += [(26, pk_pose(*m(PK_L, -sg), h1)), (31, pk_pose(*m(PK_D, -sg), h1) if False else pk_pose(*m(PK_L, -sg), h1)),
+             (38, pk_pose(*m(PK_S, -sg), h1))]
+    return keys
+
+
+def pk_poses():
+    a = pk_rep('R')
+    b = pk_rep('L')
+    seq = [(f, 'R%d' % f, p) for f, p in a[:-1]] + [(f + 38, 'L%d' % f, p) for f, p in b[:-1]]
+    keys = [(n, (seq[i + 1][0] if i + 1 < len(seq) else 76) - f, p) for i, (f, n, p) in enumerate(seq)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys]
+
+
+def pk_props():
+    c, y = '#2A2E37', -PK_KB_Y + 0.04
+    a, b = [0.0, y - 0.095, PK_GRIP], [0.0, y + 0.095, PK_GRIP]
+    return [{'t': 'ball', 'r': 0.10, 'loc': [0.0, y, 0.10], 'color': KB_COLOR_PK},
+            _GR.rohr(a, b, 0.017, c), _GR.rohr(a, [0.0, y - 0.07, 0.15], 0.017, c),
+            _GR.rohr(b, [0.0, y + 0.07, 0.15], 0.017, c)]
+
+
+KB_COLOR_PK = '#2A2E37'
+_PK, _PK_KEYS = pk_poses()
+mv('ex-plyo-kettlebell-pushups', _PK,
+   ('Kettlebell 16 kg unter der Brustmitte (Griff 27 cm hoch, Henkel längs). Hoher Stütz auf den Zehen: rechte Hand am '
+    'Henkel, linke flach 45 cm links davon; der gerade Körper ist leicht um die Füße gedreht (Brustmitte zwischen den '
+    'Händen) und um die Längsachse gekippt; der Arm am Boden ist gestreckt, der am Henkel 40° gebeugt (der Henkel liegt '
+    '27 cm höher).',
+    {'R14': 'Absenken: Ellbogen am Boden 90°, am Henkel 110°.',
+     'R20': 'Explosiv hoch, beide Hände lösen sich.',
+     'R22': 'In der Luft: Schultern 15 cm höher, der Körper schiebt sich nach rechts.',
+     'R26': 'Landung 45 cm weiter rechts: linke Hand am Henkel, rechte flach 45 cm rechts davon; Arme federn.',
+     'L0': 'Dann zurück nach links.'},
+    'Füße.',
+    'Die Hand verfehlt den Henkel nicht.'),
+   bt_seq(_PK_KEYS),
+   {'cam': [-2.4, -2.9, 0.70], 'target': [0.0, -0.75, 0.40], 'lens': 30},
+   props=pk_props(),
+   soll={'R14': {'ellbogenL': (90, 3)}, 'R0': {'ellbogenL': (10, 3), 'ellbogenR': (40, 3)}})

@@ -2934,7 +2934,7 @@
   "motion": "m-squat-plie"
  },
  "ex-plyo-kettlebell-pushups": {
-  "motion": "m-plyo-kb-pushup"
+  "motion": "a-plyo-kettlebell-pushups"
  },
  "ex-plyo-push-up": {
   "motion": "m-plyo-pushup"
