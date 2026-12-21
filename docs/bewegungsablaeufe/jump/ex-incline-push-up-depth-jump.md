@@ -15,7 +15,7 @@ Geräte: [Plyo-Box und Stepper (Kasten)](../geraete/kasten.md) 30 cm unter den F
 
 ## Ausgangsposition
 
-Füße auf der Box, Hände schulterbreit am Boden zwischen den Plattformen; Körper gerade, Kopf tiefer als die Füße.
+Füße auf der Box, Hände schulterbreit am Boden zwischen den Plattformen; Körper gerade, Arme gestreckt (Schultergelenke 58 cm), Kopf etwa auf Höhe der Füße; in der Absenkung tiefer als die Füße.
 
 ## Ablauf (eine Wiederholung 1,8 s)
 

@@ -1619,3 +1619,67 @@ mv('ex-hurdle-hops', _HH,
    {'cam': [-3.6, 0.0, 1.00], 'target': [0.0, 0.0, 0.75], 'lens': 32},
    props=hop_props(HH),
    soll={'B0': {'knieR': (45, 2)}, 'F90': {'huefteR': (90, 2)}})
+
+
+# ---------- #2220 Liegestütz mit Füßen auf der Box und Handsprüngen auf Plattformen ----------
+# Füße mit den Zehen auf einem Kasten (30 cm), Körper gerade, Kopf tiefer als die Füße; Hände flach schulterbreit
+# (±17,5 cm) am Boden zwischen zwei Stepper-Plattformen (15 cm, Innenkanten 10 cm außerhalb der Hände). Absenken bis
+# die Brust 8 cm über dem Boden ist, explosiver Abdruck, die Hände landen je 25 cm weiter außen auf den Plattformen und
+# federn, springen zurück auf den Boden und fangen gleich die nächste Absenkung ab.
+DS_BOX = 0.30
+DS_ANK = DS_BOX + 0.088
+DS_XI, DS_XO = 0.175, 0.425
+DS_PL = (0.275, 0.30)          # Innenkante, Breite der Plattformen
+DS_HY = 1.33                   # palm: Hände unter den Schultern (fest)
+
+
+def ds_pose(alpha, hx, up, hands=True):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    dz = 0.088 - 0.047
+    p = A.pike(alpha, 0, head=90 - alpha + 12, ank=DS_ANK, foot=[0.0, -math.sqrt(0.173 ** 2 - dz * dz), -dz])
+    if hands:
+        for sd, sx in (('L', 1), ('R', -1)):
+            p = palm(p, sd, sx * hx, DS_HY, up=up)
+    return p
+
+
+def ds_solve():
+    import messung
+    w = lambda a, hx, up: messung.winkel(ds_pose(a, hx, up), ROOT0)
+    return (_bisect(lambda a: w(a, DS_XI, 0.0)[0]['ellbogenR'] - 3.0, -30.0, 20.0),
+            _bisect(lambda a: w(a, DS_XI, 0.0)[1]['schulterR'][2] - 30.0, -30.0, 20.0),
+            _bisect(lambda a: w(a, DS_XO, 0.15)[0]['ellbogenR'] - 30.0, 5.0, 40.0),
+            _bisect(lambda a: w(a, DS_XI, 0.0)[0]['ellbogenR'] - 30.0, -10.0, 20.0))
+
+
+DS_A = (9.58, -2.51, 12.28, 8.79)  # ds_solve(): gestreckt, Brust 8 cm, Plattform Ellbogen 30°, Boden Ellbogen 30°
+
+
+def ds_poses():
+    top, low, plat, floor = DS_A
+    keys = [(0, 'D', ds_pose(low, DS_XI, 0.0)), (5, 'P', ds_pose(top + 3.0, (DS_XI + DS_XO) / 2, 0.06)),
+            (10, 'H', ds_pose(plat, DS_XO, 0.15)), (16, 'U', ds_pose(plat + 3.0, (DS_XI + DS_XO) / 2, 0.20)),
+            (21, 'G', ds_pose(floor, DS_XI, 0.0))]
+    return {n: p for _, n, p in keys}, [(n, (keys[i + 1][0] if i + 1 < len(keys) else 36) - f)
+                                        for i, (f, n, _) in enumerate(keys)]
+
+
+_DS, _DS_KEYS = ds_poses()
+mv('ex-incline-push-up-depth-jump', _DS,
+   ('Füße mit den Zehen auf einem Kasten (30 cm), Hände flach schulterbreit am Boden zwischen zwei Stepper-Plattformen '
+    '(15 cm, je 10 cm außerhalb der Hände); Körper gerade, Arme gestreckt: Schultergelenke 58 cm, Kopf etwa auf Höhe '
+    'der Füße.',
+    {'D': 'Absenken: Brust 8 cm über dem Boden (Schultergelenke 30 cm), Kopf tiefer als die Füße.',
+     'P': 'Explosiver Abdruck: die Hände lösen sich und wandern nach außen.',
+     'H': 'Landung je 25 cm weiter außen auf den Plattformen, Ellbogen federn bis 30°.',
+     'U': 'Abdruck von den Plattformen: die Hände springen zurück nach innen.',
+     'G': 'Landung zwischen den Plattformen (Ellbogen 30°) und gleich in die nächste Absenkung.'},
+    'Füße auf der Box, Körperlinie.',
+    'Hüfte knickt nicht.'),
+   bt_seq(_DS_KEYS),
+   {'cam': [-2.4, -2.8, 0.70], 'target': [0.0, -0.80, 0.35], 'lens': 30},
+   props=__import__('geraete').kasten(0.0, 0.40, hoehe=DS_BOX) +
+         [q for sx in (1, -1) for q in __import__('geraete').stepper(sx * (DS_PL[0] + DS_PL[1] / 2), -(DS_HY - 0.04) + 0.25,
+                                                                       hoehe=0.15, breit=DS_PL[1], tief=0.50)],
+   soll={'D': {'schulterR': (None, None, 30)}, 'H': {'ellbogenR': (30, 3)}, 'G': {'ellbogenR': (30, 3)}})
