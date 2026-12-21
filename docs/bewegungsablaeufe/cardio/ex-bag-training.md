@@ -10,12 +10,12 @@ schnell zurück zum Kinn.
 
 ## Gerät und Aufbau
 
-Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md), Boxsack (Ø 35 cm, Unterkante 75 cm), Figur 60 cm vor dem
-Sack (Führhand erreicht ihn gestreckt).
+Gerät: [Kleingeräte und Hilfen](../geraete/kleingeraete.md), Boxsack (Ø 35 cm, Unterkante 75 cm), Vorderseite des Sacks
+75 cm vor der Hüftmitte und 12 cm rechts davon (Führhand und Schlaghand erreichen ihn gestreckt).
 
 ## Ausgangsposition
 
-Linker Fuß vorn, rechter 45 cm dahinter und 25 cm rechts, rechte Ferse 3 cm hoch; Knie 15°; Rumpf 30° nach rechts
+Linker Fuß vorn, rechter 45 cm dahinter und 25 cm rechts, rechte Ferse 3 cm hoch; vorderes Knie 15°, hinteres 32° (Ferse hoch); Rumpf 30° nach rechts
 gedreht; Fäuste vor dem Kinn (linke 15 cm vorn, rechte an der rechten Wange); Ellbogen am Körper; Kinn gesenkt.
 
 ## Ablauf (Jab-Cross 1,2 s)
@@ -30,7 +30,7 @@ gedreht; Fäuste vor dem Kinn (linke 15 cm vorn, rechte an der rechten Wange); E
 
 | Punkt | Bahn |
 |---|---|
-| Fäuste | gerade Linien vom Kinn zum Sack, 50 bzw. 65 cm |
+| Fäuste | gerade Linien vom Kinn zum Sack, Jab 46 cm, Cross 61 cm |
 | Sack | schwingt 5 cm |
 
 ## Bleibt ruhig

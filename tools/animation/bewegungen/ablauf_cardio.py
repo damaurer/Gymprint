@@ -364,3 +364,144 @@ mv('ex-assault-bike', {k: v for k, v in _AI.items() if k[0] == 'A'},
    soll={'A0': {'knieR': (110, 3), 'ellbogenR': (15, 2), 'ellbogenL': (106, 2)},
          'A2': {'ellbogenR': (84, 3), 'ellbogenL': (84, 3)},
          'A4': {'knieR': (26, 3), 'ellbogenR': (106, 2), 'ellbogenL': (15, 2)}})
+
+
+# ---------- #2150 Sandsacktraining (Jab-Cross) ----------
+# Boxstellung: linkes Sprunggelenk vorn, rechtes BX_BACK dahinter und BX_SIDE rechts, beide Ballen am Boden, rechte
+# Ferse 3 cm hoch; Becken und Brust um die Senkrechte durch die Hüftmitte gedreht (rechts negativ). Fäuste über
+# hand_to auf Punkte relativ zum Kinn (Pose-Punkt-frei); Jab und Cross treffen den Sack auf 150 cm.
+BX_BACK = 0.45
+BX_SIDE = 0.25
+BX_UPPER = ['spine', 'chest', 'upperchest', 'neck', 'head'] + [b + sd for sd in 'LR'
+                                                               for b in ('clav', 'upperarm', 'forearm', 'hand')]
+BX_HIT = 1.50
+
+
+def _fdir(yaw, pitch):
+    """Fußrichtung: yaw Grad nach rechts gedreht (von vorn = −y), pitch Grad Zehen abwärts."""
+    a, b = math.radians(yaw), math.radians(pitch)
+    return [-math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), -math.sin(b)]
+
+
+def bx_pose(hz, pelvis, chest, r_yaw=45.0, heel=0.03, lean=8.0):
+    from ablauf_lib import turn_about
+    from ablauf_lunge import _hip_mid
+    from lib import BONES
+    p = body((0.0, 0.0, hz), lean, head=-4.0)
+    up = [b for b in BONES if not b.startswith(('thigh', 'shin', 'foot'))]
+    p = turn_about(p, up, [0.0, 0.0, 1.0], pelvis)
+    p = turn_about(p, BX_UPPER, [0.0, 0.0, 1.0], chest)
+    c = _hip_mid(p)
+    p['dx'] -= c[0]
+    p['dy'] -= c[1]
+    fl = 0.174
+    for sd, sx, bx, by, yaw, h in (('L', 1, BX_SIDE / 2, -BX_BACK / 2, 15.0, 0.0),
+                                    ('R', -1, -BX_SIDE / 2, BX_BACK / 2, r_yaw, heel)):
+        f = _fdir(yaw, 8.5 + math.degrees(math.asin(h / 0.20)))
+        a0 = _fdir(yaw, 8.5)
+        ball = [bx + a0[0] * fl, by + a0[1] * fl, LG_ANK + a0[2] * fl]          # Ballen bleibt am Platz
+        ank = [ball[i] - f[i] * fl for i in range(3)]
+        p = ankle_to(p, sd, ank, pole=(-math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)), 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, f)
+    return p
+
+
+def bx_fists(p, left='guard', right='guard', yaw=None):
+    """Fäuste: 'guard' (links 15 cm vor dem Kinn, rechts an der rechten Wange) oder ein Weltpunkt (Schlag)."""
+    from ablauf_lib import hand_to
+    H = joint(p, 'head')
+    a = math.radians(yaw)
+    fw, rt = [math.sin(a), -math.cos(a), 0.0], [-math.cos(a), -math.sin(a), 0.0]   # vorn, rechts (Brust)
+    chin = [H[0] + 0.06 * fw[0], H[1] + 0.06 * fw[1], H[2] - 0.02]
+    for sd, t in (('L', left), ('R', right)):
+        sx = 1 if sd == 'L' else -1
+        if t == 'guard':
+            if sd == 'L':
+                g = [chin[i] + 0.15 * fw[i] - 0.04 * rt[i] for i in range(2)] + [chin[2] - 0.02]
+            else:
+                g = [chin[i] + 0.04 * fw[i] + 0.08 * rt[i] for i in range(2)] + [chin[2] + 0.02]
+            p = hand_to(p, sd, g, [sx * 0.2 - 0.1 * fw[0], -fw[1] * 0.3 + 0.3, -1.0],
+                        hand=[fw[0] * 0.3, fw[1] * 0.3, 1.0])
+        else:
+            from ablauf_carry import arm_exact
+            p = arm_exact(p, sd, t, [sx * 0.3, 0.2, -1.0])
+    return p
+
+
+BX_HZ = 0.905                # vorderes Knie 15°
+BX_GUARD = (-25.0, -5.0)     # Becken, Brust zusätzlich (zusammen 30° nach rechts)
+BX_CROSS = (10.0, 5.0)       # zusammen 15° nach links (45° Drehung)
+BX_HZ_C = 0.895              # im Cross sinkt die Hüfte 1 cm, vorderes Knie bleibt leicht gebeugt
+BX_ANCHOR_Z = 2.80
+
+
+def bx_bag():
+    """Sackmitte so, dass der gestreckte linke Arm (Stellung) und der gestreckte rechte Arm (Cross) die Oberfläche
+    auf 150 cm treffen (Faust 4 cm vor der Oberfläche)."""
+    from ablauf_carry import _arm_len
+    sl = joint(bx_pose(BX_HZ, *BX_GUARD), 'upperarmL')
+    sr = joint(bx_pose(BX_HZ_C, *BX_CROSS, r_yaw=0.0), 'upperarmR')
+    rr = [math.sqrt(max(_arm_len(sd) ** 2 - (BX_HIT - s_[2]) ** 2, 0.0)) for sd, s_ in (('L', sl), ('R', sr))]
+    R = rr[0] + 0.175 + 0.04
+    mx, my = (sl[0] + sr[0]) / 2, (sl[1] + sr[1]) / 2
+    dx, dy = sr[0] - sl[0], sr[1] - sl[1]
+    d = math.hypot(dx, dy)
+    h = math.sqrt(R * R - (d / 2) ** 2)
+    nx, ny = dy / d, -dx / d                          # senkrecht, nach vorn (−y)
+    if ny > 0:
+        nx, ny = -nx, -ny
+    c = (mx + h * nx, my + h * ny)
+
+    def hit(s_, r):
+        u = [c[0] - s_[0], c[1] - s_[1]]
+        n = math.hypot(*u)
+        return [s_[0] + (r - 1e-4) * u[0] / n, s_[1] + (r - 1e-4) * u[1] / n, BX_HIT]
+    return c, hit(sl, rr[0]), hit(sr, rr[1])
+
+
+def bx_bag_pts(p, c, push=0.0, toward=(0.0, -1.0)):
+    """Pose-Punkte des Sacks (BAGc Ring, BAGa/BAGb Achse oben/unten); Mitte um push in Richtung toward ausgelenkt."""
+    a = (c[0], c[1], BX_ANCHOR_Z)
+    cx, cy = c[0] + push * toward[0], c[1] + push * toward[1]
+    L = BX_ANCHOR_Z - 1.35
+    h = math.hypot(cx - a[0], cy - a[1])
+    u = [(cx - a[0]) / L, (cy - a[1]) / L, -math.sqrt(L * L - h * h) / L]
+    q = dict(p)
+    for k, r in (('c', L - 0.70), ('a', L - 0.60), ('b', L + 0.60)):
+        q.update({'BAG' + k + ax: a[i] + r * u[i] for i, ax in enumerate('xyz')})
+    return q
+
+
+def boxing():
+    c, jab, cross = bx_bag()
+    yg, yc = sum(BX_GUARD), sum(BX_CROSS)
+    g = bx_fists(bx_pose(BX_HZ, *BX_GUARD), yaw=yg)
+    j = bx_fists(bx_pose(BX_HZ, *BX_GUARD), left=jab, yaw=yg)
+    k = bx_fists(bx_pose(BX_HZ_C, *BX_CROSS, r_yaw=0.0), right=cross, yaw=yc)
+    dr = bx_fists(bx_pose(BX_HZ_C, *BX_CROSS, r_yaw=0.0), yaw=yc)
+    u = [c[0] - cross[0], c[1] - cross[1]]
+    n = math.hypot(*u)
+    u = (u[0] / n, u[1] / n)
+    return ({'G': bx_bag_pts(g, c), 'J': bx_bag_pts(j, c), 'C': bx_bag_pts(k, c), 'D': bx_bag_pts(dr, c, 0.05, u)},
+            (c[0], c[1], BX_ANCHOR_Z))
+
+
+_BX, _BX_ANCHOR = boxing()
+mv('ex-bag-training', _BX,
+   ('Boxstellung vor dem Sack (Ø 35 cm, Unterkante 75 cm): linkes Sprunggelenk vorn, rechtes 45 cm dahinter und 25 cm '
+    'rechts, rechte Ferse 3 cm hoch; vorderes Knie 15°; Becken 25°, Brust 30° nach rechts gedreht; Fäuste vor dem '
+    'Kinn (linke 15 cm vorn, rechte an der Wange).',
+    {'G': 'Deckung.',
+     'J': 'Jab: linker Arm gestreckt, Faust trifft den Sack auf 150 cm.',
+     'C': 'Cross: rechte Ferse dreht nach außen, Becken und Brust 45° nach links, rechter Arm gestreckt, Faust trifft '
+          'auf 150 cm; linke Faust am Kinn.',
+     'D': 'Rechte Faust zurück am Kinn, Sack schwingt 5 cm.'},
+    'Kopf, Deckung der anderen Hand.',
+    'Füße am Boden (rechts auf dem Ballen).'),
+   [['G', 'J', s(0.15)], ['J', 'G', s(0.15)], ['G', 'G', s(0.1)], ['G', 'C', s(0.2)], ['C', 'D', s(0.2)],
+    ['D', 'G', s(0.4)]] * 4,
+   {'cam': [-2.3, 2.4, 1.50], 'target': [0.0, -0.30, 1.05], 'lens': 30},
+   props=__import__('geraete').boxsack(_BX_ANCHOR),
+   soll={'G': {'knieL': (15, 2)},
+         'J': {'ellbogenL': (1, 3), 'griffL': (None, None, 150)},
+         'C': {'ellbogenR': (1, 3), 'griffR': (None, None, 150)}})

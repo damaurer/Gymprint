@@ -204,7 +204,7 @@
   "motion": "m-elbow-circles"
  },
  "ex-bag-training": {
-  "motion": "m-bag-punch"
+  "motion": "a-bag-training"
  },
  "ex-balance-board": {
   "motion": "m-balance-board"
