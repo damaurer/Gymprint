@@ -3685,7 +3685,7 @@
   "motion": "m-leg-press-side-glute"
  },
  "ex-single-leg-stride-jump": {
-  "motion": "m-box-stride-jump"
+  "motion": "a-single-leg-stride-jump"
  },
  "ex-sissy-squat": {
   "motion": "a-sissy-squat"

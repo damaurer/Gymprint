@@ -3522,3 +3522,64 @@ mv('ex-single-leg-push-off', _PO,
    {'cam': [-3.4, -0.2, 1.00], 'target': [0.0, -0.2, 0.90], 'lens': 32},
    props=_GR.kasten(0.0, PO_EDGE, hoehe=PO_H),
    soll={'S': {'knieR': (102, 2)}, 'D': {'knieR': (35, 2)}})
+
+
+# ---------- #2245 Einbeiniger Schrittsprung ----------
+# Kasten 40 cm links neben der Figur (rechte Kante x −0,10); linkes Sprunggelenk 10 cm innerhalb der Kante auf der Box,
+# rechtes 25 cm rechts der Box am Boden. Absprung über links mit Armschwung, rechtes Knie zieht hoch (Hüfte 90°), Flug,
+# Landung in derselben Stellung, links abbremsen.
+SZ_H = 0.40
+SZ_EDGE = -0.10
+SZ_L = 0.0
+SZ_R = SZ_EDGE - 0.25
+SZ_CX = (SZ_L + SZ_R) / 2
+SZ_Y0 = 0.225
+
+
+def sz_pose(cx, hz, lean, right, arms, heel_l=0.0, up_l=SZ_H, hy=0.0):
+    """right: ('g', …) am Boden (x über SZ_R) oder ('t', …)."""
+    legs = {'L': ('g', 0.0, heel_l, up_l, 0.0, SZ_L - cx), 'R': right}
+    return shift(gs_pose(hy, hz, lean, legs, {sd: (arms, 60.0) for sd in 'LR'}, head=0.0), (cx, 0.0, 0.0))
+
+
+def sz_stand(knee, lean, arms, heel_l=0.0):
+    right = ('g', 0.0, 0.0, 0.0, 0.0, -(SZ_R - SZ_CX))
+    return knee_at(lambda z: sz_pose(SZ_CX, z, lean, right, arms, heel_l), knee, 'L', 0.60, 1.40)
+
+
+SZ_KNEE = 120.0                  # Knie links unten: erst ab 115° erreicht der rechte Fuß den Boden (Becken 90 cm)
+
+
+def sz_poses():
+    from ablauf_lib import joint
+    hz = lambda p: (joint(p, 'thighL')[2] + joint(p, 'thighR')[2]) / 2
+    S, _ = sz_stand(SZ_KNEE, 12.0, 10.0)
+    C, _ = sz_stand(SZ_KNEE + 6.0, 18.0, -40.0)
+    lift = lambda k, lean, right, arms, heel: knee_at(lambda z: sz_pose(SZ_CX + 0.03, z, lean, right, arms, heel), k,
+                                                      'L', 0.70, 1.60)[0]
+    U = lift(70.0, 12.0, ('t', 30.0, 70.0, -20.0), 60.0, 0.02)
+    T = lift(55.0, 6.0, ('t', 90.0, 90.0, -20.0), 160.0, 0.04)
+    A = sz_pose(SZ_CX + 0.04, hz(T) + 0.02, 4.0, ('t', 90.0, 90.0, -20.0), 170.0, up_l=SZ_H + 0.03)
+    A['footL'] = T['footL']
+    D = lift(40.0, 8.0, ('t', 60.0, 70.0, -20.0), 90.0, 0.03)
+    V = lift(85.0, 12.0, ('t', 20.0, 40.0, -15.0), 40.0, 0.0)
+    keys = [(0, 'S', S), (3, 'C', C), (5, 'U', U), (7, 'T', T), (10, 'A', A), (14, 'D', D), (18, 'V', V), (22, 'L', S)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 29) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], [hz(p) for p in (S, T, A, D)]
+
+
+_SZ, _SZ_KEYS, _SZ_Z = sz_poses()
+mv('ex-single-leg-stride-jump', _SZ,
+   ('Kasten 40 cm links neben der Figur; linker Fuß flach auf der Box, 10 cm innerhalb der rechten Kante; rechter Fuß '
+    '25 cm rechts der Box am Boden; linkes Knie 120°, Becken 90 cm.',
+    {'C': 'Kurz tiefer, Arme zurück.',
+     'T': 'Linkes Bein streckt, Arme schwingen hoch, rechtes Knie zieht hoch (Hüfte 90°).',
+     'A': 'Höchster Punkt: Becken rund 40 cm über dem Start, linker Fuß knapp über der Box.',
+     'D': 'Landung links auf der Box.',
+     'L': 'Rechter Fuß zurück an den Boden, links abbremsen bis Knie 120°.'},
+    'Stand neben der Box.',
+    'Kein seitliches Wandern.'),
+   bt_seq(_SZ_KEYS),
+   {'cam': [0.0, -3.8, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=_GR.kasten(SZ_EDGE + 0.38, SZ_Y0, hoehe=SZ_H),
+   soll={'S': {'knieL': (120, 2)}, 'T': {'huefteR': (90, 6)}})
