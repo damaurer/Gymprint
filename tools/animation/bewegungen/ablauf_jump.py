@@ -4025,3 +4025,84 @@ mv('ex-stride-jump-crossover', _CR,
    {'cam': [0.20, -4.0, 1.00], 'target': [0.20, 0.0, 0.85], 'lens': 30},
    props=_GR.kasten(CR_W / 2, CR_Y0, hoehe=CR_H, breit=CR_W),
    soll={'S': {'knieL': (120, 2)}, 'L': {'knieR': (120, 2)}})
+
+
+# ---------- #2252 Brustwurf in Rückenlage ----------
+# Rückenlage (ablauf_knee_flexion.supine: Kopf +y, Füße −y, Schultergelenke 9,5 cm hoch), Knie 90°, Füße flach.
+# Medizinball 3 kg (Ø 25 cm) auf dem Brustbein, Hände unten seitlich, Ellbogen am Boden neben dem Rumpf. Arme strecken
+# explosiv senkrecht, Abwurf mit gestreckten Armen, der Ball steigt 1 m (Flug 0,9 s), Fang mit gestreckten Armen,
+# Ellbogen geben nach, Ball zurück auf die Brust.
+SU_R = 0.125
+SU_LOW = 0.04                      # Hände so weit unter der Ballmitte
+SU_CHEST = (-0.12, 0.365)          # Ballmitte auf dem Brustbein: 12 cm fußwärts der Schultergelenke, Brust 24 cm hoch
+SU_RISE = 1.0
+SU_GRIP = 0.14                     # Hände seitlich der Ballmitte (wie ablauf_gang.SL_GRIP − 1,5 cm)
+
+
+def su_body():
+    from ablauf_knee_flexion import supine, shin_to_floor, _bis, _knee
+    beta = _bis(lambda b: _knee(shin_to_floor(supine(0, b), 0.088, -8.5)) - 90.0, 20.0, 75.0)
+    return shin_to_floor(supine(0, beta), 0.088, -8.5)
+
+
+def su_hold(p, c, pole):
+    """Hände unten seitlich am Ball mit Mitte c."""
+    from ablauf_lib import hand_to
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [c[0] + sx * SU_GRIP, c[1], c[2] - SU_LOW], [sx * pole[0], pole[1], pole[2]],
+                    hand=[-sx * 0.2, 0.0, 1.0])
+    return dict(p, BALLx=c[0], BALLy=c[1], BALLz=c[2])
+
+
+SU_TOP = 0.743                     # Ballmitte bei gestreckten Armen (Hände 70 cm, Ellbogen 2°)
+
+
+def su_poses():
+    """Alle Posen über su_hold (dieselbe Armlösung), damit die Überblendung nicht umklappt; Ball je Bild."""
+    from ablauf_lib import joint
+    base = su_body()
+    sh = joint(base, 'upperarmR')
+    c0 = [0.0, sh[1] + SU_CHEST[0], SU_CHEST[1]]
+    c1 = [0.0, sh[1], SU_TOP]
+
+    def at(s, pole_low=True):
+        e = 0.5 - 0.5 * math.cos(math.pi * s)
+        c = [0.0, c0[1] + (c1[1] - c0[1]) * e, c0[2] + (c1[2] - c0[2]) * e]
+        k = min(1.0, s * 2.0)
+        pole = (0.3 + 0.3 * k, -0.3, -1.0 + 0.2 * k)
+        return su_hold(base, c, pole)
+    t_fly = 2.0 * math.sqrt(2.0 * SU_RISE / G)
+    n = int(round(t_fly * FPS))
+    f_r, f_c = 6, 6 + n
+    R = at(1.0)
+    fig = [(f, 'C' if f == 0 else ('R' if f == f_r else 'W%d' % f), at(f / f_r)) for f in range(f_r + 1)]
+    fig += [(f_c, 'Rc', R)]
+    fig += [(f_c + i, 'K%d' % i, at(1.0 - i / 10.0)) for i in range(2, 11, 2)]
+    fig += [(f_c + 12, 'C1', at(0.0))]
+    keys = {f for f, _, _ in fig}
+    r0 = (R['BALLx'], R['BALLy'], R['BALLz'])
+
+    def ball(f):
+        if f in keys or not f_r < f < f_c:
+            return None
+        t = (f - f_r) / FPS
+        return (r0[0], r0[1], r0[2] + G * t_fly / 2 * t - G * t * t / 2)
+    P, ks = ball_frames(fig, ball, 48, step=1)
+    return P, ks, (c0[2], r0[2], r0[2] + SU_RISE, n)
+
+
+_SU, _SU_KEYS, _SU_Z = su_poses()
+mv('ex-supine-chest-throw', _SU,
+   ('Rückenlage auf der Matte, Knie 90°, Füße flach; Medizinball 3 kg (Ø 25 cm) auf dem Brustbein (Mitte 37 cm hoch), '
+    'Hände unten seitlich am Ball, Ellbogen am Boden neben dem Rumpf.',
+    {'W3': 'Arme strecken explosiv senkrecht nach oben.',
+     'R': 'Abwurf mit gestreckten Armen: Ballmitte 74 cm über dem Boden; der Ball steigt 1 m (bis 174 cm).',
+     'Rc': 'Fang mit gestreckten Armen nach 0,9 s Flug.',
+     'K4': 'Ellbogen geben nach.',
+     'C1': 'Ball zurück auf der Brust.'},
+    'Rücken und Kopf am Boden.',
+    'Ball fällt aufs Gesicht.'),
+   bt_seq(_SU_KEYS),
+   {'cam': [-3.6, 0.10, 0.80], 'target': [0.0, -0.30, 0.80], 'lens': 30},
+   props=[{'t': 'ball', 'r': SU_R, 'pt': 'BALL', 'color': '#3B4A6B'}, _GR.matte((0.0, -0.35), 'y')],
+   soll={'C': {'knieR': (90, 2)}, 'R': {'ellbogenR': (2, 3)}})

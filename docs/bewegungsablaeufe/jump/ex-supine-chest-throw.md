@@ -17,15 +17,15 @@ Rückenlage, Knie 90°, Füße flach; Ball auf dem Brustbein, Hände unten seitl
 
 ## Ablauf (eine Wiederholung 2,0 s)
 
-1. **Wurf (0,0–0,25 s):** Arme strecken explosiv senkrecht, Ball verlässt die Hände 65 cm über der Brust und steigt 1 m.
-2. **Flug (0,25–1,5 s).**
-3. **Fangen (1,5–2,0 s):** Hände fangen mit gestreckten Armen, Ellbogen geben nach, Ball zurück zur Brust.
+1. **Wurf (0,0–0,25 s):** Arme strecken explosiv senkrecht, Ball verlässt die Hände mit gestreckten Armen (Hände 70 cm über dem Boden, Ballmitte 74 cm, also rund 50 cm über der Brust) und steigt 1 m.
+2. **Flug (0,25–1,15 s):** 1 m Steigen und Fallen dauert 0,9 s.
+3. **Fangen (1,15–1,65 s, danach kurz Pause auf der Brust bis 2,0 s):** Hände fangen mit gestreckten Armen, Ellbogen geben nach, Ball zurück zur Brust.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Ball | senkrecht 20 → 165 cm über dem Boden und zurück |
+| Ball | Mitte senkrecht 37 → 174 cm über dem Boden und zurück (auf der Brust liegt die Mitte des 25-cm-Balls 37 cm hoch) |
 
 ## Bleibt ruhig
 
