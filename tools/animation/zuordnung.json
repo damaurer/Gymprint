@@ -2681,7 +2681,7 @@
   "motion": "m-lateral-incline-side"
  },
  "ex-one-arm-kettlebell-clean": {
-  "motion": "m-kb-clean"
+  "motion": "a-one-arm-kettlebell-clean"
  },
  "ex-one-arm-kettlebell-clean-and-jerk": {
   "motion": "a-one-arm-kettlebell-clean-and-jerk"

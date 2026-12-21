@@ -1961,3 +1961,31 @@ mv('ex-one-arm-kettlebell-clean-and-jerk', _CJ,
    {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 0.95], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'D': {'knieR': (56, 3)}, 'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #2290 Einarmiger Kettlebell Clean (rechts) ----------
+# Start wie beim Dead Clean (#2284): Kettlebell zwischen den Füßen, Knie 85°, Rumpf 60° vor; mit Hüfte 90° und
+# Knie 45° erreicht die Hand den Henkel nicht. Kurzer Rückschwung, dann wie beim Kettlebell Clean (#2282).
+def oc_poses():
+    K, _ = kc_poses()
+    D, _ = dl_poses()
+    keys = [(0, 'S', D['S']), (3, 'S1', D['S']), (10, 'B', K['B']), (13, 'H', K['H']), (15, 'P', K['P']),
+            (17, 'Q', K['Q']), (20, 'C', K['C']), (26, 'C1', K['C']), (29, 'Dp', K['Dp']), (32, 'H2', K['H']),
+            (39, 'B2', K['B']), (48, 'S2', D['S'])]
+    return timed(keys, 60)
+
+
+_OC, _OC_KEYS = oc_poses()
+mv('ex-one-arm-kettlebell-clean', _OC,
+   ('Kettlebell 16 kg zwischen den Füßen, Kugel 3 cm vor den Sprunggelenken; Stand etwas breiter als hüftbreit, '
+    'Fußspitzen 15° außen; Knie 85°, Rumpf 60° vor (Hüfte 118°), rechte Hand am Henkel.',
+    {'B': 'Kurzer Rückschwung zwischen den Oberschenkeln, Unterarm an der Innenseite.',
+     'P': 'Hüftstreckung: die Kettlebell steigt nah am Körper, der Ellbogen bleibt am Körper.',
+     'C': 'Einwickeln ins Rack: Hand vor dem Brustbein (Griff 141 cm), Ellbogen an den Rippen.',
+     'H2': 'Zurück: die Kettlebell fällt aus dem Rack zwischen die Beine und wird abgestellt.'},
+    'Ellbogen am Körper.',
+    'Schlag auf den Unterarm.'),
+   seq_of(_OC_KEYS),
+   {'cam': [-2.6, -2.6, 1.10], 'target': [0.0, -0.05, 0.80], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'S': {'knieR': (85, 3)}})

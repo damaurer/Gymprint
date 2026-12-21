@@ -13,12 +13,12 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 16 kg, rechte Hand.
 
 ## Ausgangsposition
 
-Kettlebell zwischen den Füßen; Hüfte 90°, Knie 45°.
+Kettlebell zwischen den Füßen, Kugel 3 cm vor den Sprunggelenken; Knie 85°, Rumpf 60° vor (Hüfte 118°), rechte Hand am Henkel (Griff 32 cm hoch). Mit Hüfte 90° und Knie 45° erreicht die Hand den Henkel nicht (wie beim [Kettlebell Dead Clean](ex-kettlebell-dead-clean.md)).
 
 ## Ablauf (eine Wiederholung 2,5 s)
 
 Wie [Kettlebell Clean](ex-kb-clean.md): kurzer Rückschwung (0,0–0,4 s), Hüftstreckung (0,4–0,7 s), Einwickeln ins Rack
-140 cm (0,7–0,9 s), zurück (0,9–2,5 s).
+141 cm (0,7–0,9 s), zurück (0,9–2,5 s).
 
 ## Wege
 
