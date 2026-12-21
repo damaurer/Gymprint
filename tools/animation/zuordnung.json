@@ -3283,7 +3283,7 @@
   "motion": "m-cable-row"
  },
  "ex-rowing-stationary": {
-  "motion": "m-rower"
+  "motion": "a-rowing-stationary"
  },
  "ex-rowing-with-trx-band": {
   "motion": "m-suspension-row"

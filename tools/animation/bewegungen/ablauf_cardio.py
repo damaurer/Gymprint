@@ -2158,3 +2158,7 @@ mv('ex-rowing-machine', dict(_RW),
    props=rw_props(),
    soll={'C': {'knieR': (120, 3), 'rumpf': (30, 2), 'griffR': (None, None, 55)},
          'F': {'rumpf': (-20, 2), 'griffR': (None, None, 73)}})
+
+
+# ---------- #2180 Rudern (stationär) ----------
+same_as('ex-rowing-stationary', 'ex-rowing-machine')

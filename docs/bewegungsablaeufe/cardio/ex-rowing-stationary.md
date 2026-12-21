@@ -17,14 +17,14 @@ Wie [Rudergerät](ex-rowing-machine.md), Auslage.
 
 ## Ablauf (ein Schlag 2,5 s)
 
-Wie Rudergerät: Beine 0,0–0,4 s (Sitz 50 cm zurück), Rumpf 0,4–0,6 s (30° vor → 20° zurück), Arme 0,6–0,8 s (Griff zum
+Wie Rudergerät: Beine 0,0–0,4 s (Sitz 43 cm zurück, dann ist das Bein gestreckt), Rumpf 0,4–0,6 s (30° vor → 20° zurück), Arme 0,6–0,8 s (Griff zum
 unteren Brustkorb), Rückweg 0,8–2,5 s.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Griff | gerade, 55 → 70 cm hoch |
+| Griff | gerade, 55 → 73 cm hoch |
 
 ## Bleibt ruhig
 
