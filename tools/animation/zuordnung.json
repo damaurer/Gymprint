@@ -3292,7 +3292,7 @@
   "motion": "m-kickback-band"
  },
  "ex-run-interval-training": {
-  "motion": "m-sprint"
+  "motion": "a-run-interval-training"
  },
  "ex-run-treadmill": {
   "motion": "m-run-treadmill"

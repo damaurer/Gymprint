@@ -15,18 +15,18 @@ Ohne Gerät; mitlaufend.
 
 Traben wie [Joggen](ex-jogging.md).
 
-## Ablauf (Clip 6 s: 2 s traben, 4 s schnell)
+## Ablauf (Clip 5,8 s: 2,25 s traben, 0,67 s Antritt, 2,9 s schnell)
 
-1. **Traben (0,0–2,0 s):** Doppelschritt 0,72 s, wie Joggen.
-2. **Antritt (2,0–2,6 s):** Rumpf neigt sich auf 12° vor, Schritte werden schneller.
-3. **Schnell (2,6–6,0 s):** Doppelschritt 0,56 s; Aufsatz auf dem Vorfuß 20 cm vor dem Becken; Knie vorn bis Hüfte 70° gebeugt (Knie 77 cm hoch); Ferse hinten bis unter das Gesäß; Hand vorn bis Kinnhöhe, hinten 10 cm hinter die Hüfte.
+1. **Traben (0,0–2,25 s):** drei Doppelschritte zu 0,75 s, wie Joggen.
+2. **Antritt (2,25–2,92 s):** ein Doppelschritt zu 0,67 s, Rumpf neigt sich auf 9° vor, Schritte werden länger und schneller.
+3. **Schnell (2,92–5,83 s):** fünf Doppelschritte zu 0,58 s, Rumpf 12° vor; Aufsatz auf dem Vorfuß 20 cm vor dem Becken; Knie vorn bis Hüfte 70° gebeugt (Knie 76 cm hoch); Ferse hinten bis unter das Gesäß (Knie 130°); Hand vorn bis Kinnhöhe (156 cm), hinten bis neben die Hüfte (Ellbogen 90° gebeugt).
 
 ## Wege
 
 | Punkt | Traben | Schnell |
 |---|---|---|
-| Knie vorn | 58 cm hoch | 77 cm hoch |
-| Hand vorn | 120 cm | 150 cm |
+| Knie vorn | 56 cm hoch | 76 cm hoch |
+| Hand vorn | 122 cm | 156 cm |
 
 ## Bleibt ruhig
 

@@ -1661,7 +1661,8 @@ def rn_half(c):
 
     def td(hy, y0, sd):
         o = _o(sd)
-        return stance(hy, {sd: g(y0 - c['td'], 0.02), o: ('t', -18.0 + lean, 85.0, -25.0)}, k_td, sd, o)[0]
+        return stance(hy, {sd: g(y0 - c['td'], c.get('td_heel', 0.02)), o: ('t', -18.0 + lean, 85.0, -25.0)}, k_td, sd,
+                      o)[0]
 
     def ms(hy, y0, sd):
         o = _o(sd)
@@ -2162,3 +2163,47 @@ mv('ex-rowing-machine', dict(_RW),
 
 # ---------- #2180 Rudern (stationär) ----------
 same_as('ex-rowing-stationary', 'ex-rowing-machine')
+
+
+
+def rn_chain(parts, marks):
+    """Laufabschnitte nacheinander: parts = [(Name, Konfiguration, Doppelschritte)], gemeinsame Bodenstriche marks."""
+    P, names = {}, []
+    y0 = 0.0
+    for nm0, c, n in parts:
+        c = dict(c, marks=marks)
+        v = c['step'] / sum(c['frames'])
+        for k in range(n):
+            for sd in ('R', 'L'):
+                for nm, f, fr, fn in rn_half(c):
+                    key = '%s%s%s%d' % (nm0, nm, sd, k)
+                    P[key] = uw_follow(c, fn(y0 - v * fr, y0, sd))
+                    names.append((key, f))
+                y0 -= c['step']
+    seq = [[a_, names[(i + 1) % len(names)][0], f] for i, (a_, f) in enumerate(names)]
+    return P, seq, -y0
+
+
+# ---------- #2181 Lauf-Intervalltraining ----------
+# 0–2,2 s Traben wie #2169 (drei Doppelschritte zu 0,75 s), Antritt (ein Doppelschritt, Rumpf 9°), dann schnell:
+# Doppelschritt 0,58 s (14 Bilder), Schritt 140 cm; Aufsatz auf dem Vorfuß 20 cm vor dem Becken; Knie vorn bis Hüfte
+# 70°, Ferse hinten unter das Gesäß (Knie 130°); Hand vorn bis Kinnhöhe, hinten hinter die Hüfte.
+RI_FAST = dict(JG, lean=12.0, step=1.40, td=0.20, td_heel=0.07, frames=(2, 2, 1, 2), knees=(20.0, 45.0, 8.0),
+               hip_sw=70.0, sw_knee=130.0, to_heel=0.20, arm_front=55.0, arm_back=-55.0, fly=0.98)
+RI_MID = dict(JG, lean=9.0, step=1.10, td=0.15, frames=(2, 2, 2, 2), knees=(18.0, 42.0, 8.0), hip_sw=55.0,
+              sw_knee=115.0, to_heel=0.15, arm_front=30.0, arm_back=-45.0)
+RI_MARKS = (10, 0.9, -0.45, 0.0, 3.3)
+_RI, _RI_SEQ, _RI_WAY = rn_chain([('T', JG, 3), ('A', RI_MID, 1), ('S', RI_FAST, 5)], RI_MARKS)
+mv('ex-run-interval-training', _RI,
+   ('Traben wie Joggen; die Ansicht läuft mit.',
+    {'TtR0': 'Traben (Doppelschritt 0,75 s): Aufsatz auf dem Mittelfuß, Knie vorn bis Hüfte 40°.',
+     'AtR0': 'Antritt: Rumpf 9° vor, Schritte schneller.',
+     'SoR0': 'Schnell (Doppelschritt 0,58 s): Rumpf 12° vor, Knie vorn bis Hüfte 70° (Knie 76 cm hoch), Hand vorn bis '
+             'Kinnhöhe (155 cm), hinten hinter der Hüfte.',
+     'SmR0': 'Ferse hinten unter dem Gesäß (Knie 130°); Aufsatz auf dem Vorfuß 20 cm vor dem Becken.'},
+    'Kopf; Schultern locker.',
+    'Fuß am Boden im Stütz; Flugphase zwischen den Schritten.'),
+   _RI_SEQ,
+   {'cam': [-4.0, 0.0, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=uw_marks(dict(marks=RI_MARKS)),
+   soll={'SoR0': {'huefteL': (70, 3)}, 'SmR0': {'knieL': (130, 3)}, 'TmR0': {'knieR': (40, 2)}})
