@@ -517,23 +517,23 @@ BJX_TOP = -0.75
 BJX_X = 0.12
 
 
-def bjx_poses():
+def bjx_poses(top=BJX_TOP, q_knee=90.0):
     X = BJX_X
     S, _ = bj_stand(0.03, 0.0, 15.0, 5.0, (0.0, 10.0), x=X)
     C, _ = bj_stand(0.10, 0.0, 70.0, 37.0, (-55.0, 5.0), x=X)
     T, zt = bj_stand(-0.22, 0.0, 5.0, 15.0, (110.0, 10.0), heel=0.15, x=X)
-    D, zd = bj_stand(BJX_TOP + 0.10, BJX_TOP, 30.0, 20.0, (90.0, 10.0), up=BJX_H, x=X)
-    Q, _ = bj_stand(BJX_TOP + 0.05, BJX_TOP, 90.0, 35.0, (80.0, 10.0), up=BJX_H, x=X)
-    U, _ = bj_stand(BJX_TOP + 0.03, BJX_TOP, 5.0, 3.0, (0.0, 10.0), up=BJX_H, x=X)
+    D, zd = bj_stand(top + 0.10, top, 30.0, 20.0, (90.0, 10.0), up=BJX_H, x=X)
+    Q, _ = bj_stand(top + 0.05, top, q_knee, 35.0, (80.0, 10.0), up=BJX_H, x=X)
+    U, _ = bj_stand(top + 0.03, top, 5.0, 3.0, (0.0, 10.0), up=BJX_H, x=X)
     zf, apex = ballistic(zt, zd, 8)
     keys = [(0, 'S', S), (10, 'C', C), (14, 'T', T)]
     for f, legs in ((16, ('t', 70.0, 110.0, -10.0)), (19, ('t', 75.0, 100.0, -10.0))):
         u = (f - 14) / 8
-        keys.append((f, 'A%d' % f, bj_air(-0.22 + (BJX_TOP + 0.10 + 0.22) * u, zf(f - 14), legs, (100.0, 15.0), 25.0)))
+        keys.append((f, 'A%d' % f, bj_air(-0.22 + (top + 0.10 + 0.22) * u, zf(f - 14), legs, (100.0, 15.0), 25.0)))
     # Absteigen: rechts tastet nach hinten hinunter (links auf der Kiste beugt), links steigt hinter rechts auf den
     # Startplatz, rechts schließt an
-    legs = {'L': ('g', BJX_TOP, 0.0, BJX_H, 0.0, X), 'R': ('g', -0.30, 0.20, 0.0, 0.0, X)}
-    R1, _ = knee_at(lambda z: gs_pose(-0.60, z, 12.0, legs, {'L': (10.0, 20.0), 'R': (10.0, 20.0)}, head=0.0),
+    legs = {'L': ('g', top, 0.0, BJX_H, 0.0, X), 'R': ('g', -0.30, 0.20, 0.0, 0.0, X)}
+    R1, _ = knee_at(lambda z: gs_pose(top + 0.15, z, 12.0, legs, {'L': (10.0, 20.0), 'R': (10.0, 20.0)}, head=0.0),
                     3.0, 'R', 0.80, 1.25)
     legs = {'R': ('g', -0.30, 0.0, 0.0, 0.0, X), 'L': ('g', 0.0, 0.08, 0.0, 0.0, X)}
     R2, _ = knee_at(lambda z: gs_pose(-0.18, z, 5.0, legs, {'L': (5.0, 15.0), 'R': (5.0, 15.0)}, head=0.0),
@@ -1491,3 +1491,27 @@ mv('ex-frog-hops', _FH,
    {'cam': [-3.4, 0.0, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 32},
    props=[__import__('geraete').rohr('p:FH%da' % i, 'p:FH%db' % i, 0.02, '#C8CCD4') for i in range(FH_N)],
    soll={'Q0': {'knieR': (120, 2), 'rumpf': (20, 2), 'becken': (None, None, 45)}, 'L0': {'knieR': (40, 2)}})
+
+
+# ---------- #2217 Box Jump nach vorn ----------
+# Wie #2203 (Ablauf und Zeiten gleich), Kasten 60 cm mit der Vorderkante 45 cm vor den Zehen (Sprunggelenke bei y 0),
+# Landung mit ganzen Sohlen (Fersen 10 cm hinter der Vorderkante, Sprunggelenke 80 cm vor dem Start), Knie 85°.
+FB_EDGE = -0.65
+FB_TOP = -0.80
+_FB, _FB_KEYS, _ = bjx_poses(top=FB_TOP, q_knee=85.0)
+mv('ex-front-box-jump', _FB,
+   ('Kasten 60 cm, Vorderkante 45 cm vor den Zehen; Stand schulterbreit, Knie 15°, Arme hängen.',
+    {'C': 'Kurze Kniebeuge: Knie 70°, Arme hinten.',
+     'T': 'Explosive Streckung über die Ballen, Arme schwingen vor.',
+     'A19': 'Flug: Knie angezogen, Füße über der Kante.',
+     'Q': 'Landung leise mit ganzen Fußsohlen auf der Box, Knie 85°, Arme vor.',
+     'U': 'Aufrichten auf der Kiste.',
+     'R1': 'Rechter Fuß steigt rückwärts hinunter.',
+     'R2': 'Linker Fuß folgt auf den Startplatz.',
+     'R3': 'Rechter Fuß schließt an.'},
+    'Knie über den Füßen bei der Landung.',
+    'Knie nicht nach innen.'),
+   bt_seq(_FB_KEYS),
+   {'cam': [-4.0, -0.40, 1.10], 'target': [0.0, -0.40, 0.85], 'lens': 32},
+   props=__import__('geraete').kasten(0.0, FB_EDGE, hoehe=BJX_H),
+   soll={'C': {'knieR': (70, 2)}, 'Q': {'knieR': (85, 2)}})

@@ -1555,7 +1555,7 @@
   "motion": "m-squat-front-bench"
  },
  "ex-front-box-jump": {
-  "motion": "m-box-jump"
+  "motion": "a-front-box-jump"
  },
  "ex-front-cable-raise": {
   "motion": "m-cable-front-raise-one"

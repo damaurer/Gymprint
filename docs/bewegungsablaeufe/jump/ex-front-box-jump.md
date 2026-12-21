@@ -26,7 +26,7 @@ Stand schulterbreit, Arme hängen.
 
 | Punkt | Bahn |
 |---|---|
-| Becken | Bogen auf die Box, 55 cm vor |
+| Becken | Bogen auf die Box, 78 cm vor |
 
 ## Bleibt ruhig
 
