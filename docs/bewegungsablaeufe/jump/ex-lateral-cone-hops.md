@@ -18,8 +18,9 @@ Stand hüftbreit, rechte Seite zum ersten Hütchen (25 cm Abstand); Knie 25°.
 ## Ablauf (ein Sprung 0,7 s)
 
 1. **Gegenbewegung (0,0–0,1 s):** Knie 45°.
-2. **Sprung (0,1–0,45 s):** seitlich nach rechts, Knie ziehen an, Füße 35 cm hoch.
-3. **Landung (0,45–0,7 s):** 25 cm hinter dem Hütchen, Knie 45°.
+2. **Sprung (0,1–0,45 s):** seitlich nach rechts, Knie ziehen an (Knie 88°), Füße 38 cm hoch.
+3. **Landung (0,45–0,7 s):** 80 cm weiter rechts: linker Fuß 35 cm hinter dem Hütchen, rechter Fuß
+   25 cm vor dem nächsten (so beginnt jeder Sprung wie der erste); Knie 45°.
 
 ## Wege
 

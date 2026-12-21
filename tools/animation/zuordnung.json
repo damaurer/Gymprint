@@ -2248,7 +2248,7 @@
   "motion": "a-lateral-box-jump"
  },
  "ex-lateral-cone-hops": {
-  "motion": "m-cone-hops-lateral-row"
+  "motion": "a-lateral-cone-hops"
  },
  "ex-lateral-lunge": {
   "motion": "a-lateral-lunge"

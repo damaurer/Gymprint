@@ -2027,3 +2027,77 @@ mv('ex-lateral-box-jump', _LX,
    {'cam': [0.0, -4.2, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 32},
    props=_GR.schaumbox(LX_BOX + LX_OFF, LX_Y0),
    soll={'C': {'knieR': (50, 1)}, 'L': {'knieR': (50, 1)}, 'S': {'knieR': (15, 1)}})
+
+
+# ---------- #2226 Seitliche Hütchensprünge ----------
+# Hütchen 25 cm im Abstand von 80 cm, seitlich nach rechts darüber (je Sprung 0,7 s, 17 Bilder), drei Sprünge je
+# Schleife; die Ansicht geht seitlich mit (Becken bleibt in der Mitte, die Hütchen wandern nach links).
+LC_D, LC_N, LC_X, LC_PER = 0.80, 6, 0.10, 17
+LC_FIRST = -(LC_X + 0.25)        # erstes Hütchen: 25 cm rechts vom rechten Sprunggelenk
+
+
+def lc_follow(p, hx):
+    q = dict(p, dx=p['dx'] - hx)
+    span = LC_N * LC_D
+    for i in range(LC_N):
+        x = (LC_FIRST - i * LC_D - hx + span / 2) % span - span / 2
+        q.update({'LC%dx' % i: x, 'LC%dy' % i: -0.05, 'LC%dz' % i: 0.0 if abs(x) < 1.9 else -0.80})
+    return q
+
+
+def lc_props():
+    c = dict(HC, n=LC_N, name='LC')
+    return hop_props(c)
+
+
+def lc_rep():
+    """Ein Sprung (Bilder relativ, Becken startet bei x 0): Liste (Bild, Name, Pose, Becken-x)."""
+    legs = lambda heel: {sd: ('g', 0.0, heel, 0.0, 0.0, LC_X) for sd in 'LR'}
+    arms = lambda a: {sd: (a, 90.0) for sd in 'LR'}
+    stand = lambda knee, lean, heel, a: knee_at(lambda z: gs_pose(0.0, z, lean, legs(heel), arms(a), head=0.0),
+                                                knee, 'R', 0.55, 1.05)
+    B, zb = stand(25.0, 10.0, 0.0, 20.0)
+    C, zc = stand(45.0, 18.0, 0.0, -20.0)
+    T, zt = stand(5.0, 8.0, 0.15, 60.0)
+    D, zd = stand(15.0, 8.0, 0.06, 40.0)
+    L, zl = stand(45.0, 18.0, 0.0, 20.0)
+    e, l = 4, 11
+    zf, apex = ballistic(zt, zd, l - e)
+    rep = [(0, 'B', B, 0.0), (2, 'C', C, 0.0), (e, 'T', T, 0.0)]
+    for f in range(e + 1, l):
+        u = (f - e) / (l - e)
+        s = math.sin(math.pi * u)
+        lg = ('t', 10.0 + 45.0 * s, 25.0 + 65.0 * s, -25.0 + 10.0 * u)
+        rep.append((f, 'F%d' % f, gs_pose(0.0, zf(f - e), 8.0, {sd: lg for sd in 'LR'}, arms(60.0 - 20.0 * u),
+                                          head=0.0), -LC_D * u))
+    rep += [(l, 'D', D, -LC_D), (14, 'L', L, -LC_D)]
+    return rep, (zb, zc, apex, zl)
+
+
+def lc_poses():
+    rep, z = lc_rep()
+    P, keys = {}, []
+    for k in range(3):
+        for f, n, p, x in rep:
+            hx = x - LC_D * k
+            P['%s%d' % (n, k)] = lc_follow(shift(p, (hx, 0.0, 0.0)), hx)
+            keys.append(('%s%d' % (n, k), f + LC_PER * k))
+    keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else 3 * LC_PER) - f) for i, (n, f) in enumerate(keys)]
+    return P, keys, z
+
+
+_LC, _LC_KEYS, _LC_Z = lc_poses()
+mv('ex-lateral-cone-hops', _LC,
+   ('Hütchen (25 cm) in einer Reihe im Abstand von 80 cm; Stand hüftbreit, das erste Hütchen 25 cm rechts vom rechten '
+    'Fuß; Knie 25°, Ellbogen 90°, Blick nach vorn.',
+    {'C0': 'Gegenbewegung: Knie 45°, Arme kurz zurück.',
+     'T0': 'Absprung über die Ballen, Arme schwingen vor.',
+     'F70': 'Über dem Hütchen: Knie ziehen an (Knie 88°), Füße 38 cm über dem Boden, Becken 112 cm.',
+     'D0': 'Landung 80 cm weiter rechts: der rechte Fuß 25 cm vor dem nächsten Hütchen.',
+     'L0': 'Knie 45°, sofort der nächste Sprung.'},
+    'Blick nach vorn, Rumpf frontal; die Ansicht geht mit.',
+    'Kein Drehen in Sprungrichtung; Hütchen nicht berühren.'),
+   bt_seq(_LC_KEYS),
+   {'cam': [0.0, -4.2, 0.90], 'target': [0.0, 0.0, 0.75], 'lens': 32},
+   props=lc_props(),
+   soll={'C0': {'knieR': (45, 1)}, 'L0': {'knieR': (45, 1)}, 'B0': {'knieR': (25, 1)}})
