@@ -19,8 +19,9 @@ Wie [Kniebeuge](ex-squat.md): Fersen 40 cm, Fußspitzen 15° außen, Stange 145 
 ## Ablauf (eine Wiederholung 4,6 s)
 
 1. **Absenken (0,0–2,4 s):** Knie und Hüfte beugen gleichzeitig; Knie 16 cm vor (9 cm über die Zehen) und 5 cm nach
-   außen, Becken 10 cm nach hinten. Am Ende: Hüftgelenk 90 → 34 cm, Knie 0 → 145°, Hüfte 0 → 120°, Sprunggelenk
-   38° Dorsalflexion, Rumpf 30° vor. Oberschenkel liegen auf den Waden. Stange 145 → 90 cm, über der Fußmitte.
+   außen, Becken 10 cm nach hinten. Am Ende: Hüftgelenk 92 → 27 cm (13 cm hinter den Sprunggelenken), Knie 0 → 145°,
+   Rumpf 30° vor. Oberschenkel liegen auf den Waden. Stange 147 → 73 cm, über der Fußmitte (mit Knie 145° und
+   Rumpf 30° liegt sie so tief).
 2. **Unten (2,4–2,6 s):** Becken kippt nicht nach hinten ab, Lendenwirbelsäule bleibt gerade.
 3. **Aufrichten (2,6–4,2 s):** über Ferse und Fußmitte drücken; Hüfte und Brust steigen gleich schnell.
 4. **Oben (4,2–4,6 s):** Stand, ausatmen.
@@ -29,8 +30,8 @@ Wie [Kniebeuge](ex-squat.md): Fersen 40 cm, Fußspitzen 15° außen, Stange 145 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 90 cm | senkrecht über der Fußmitte |
-| Hüftgelenk | 90 cm | 34 cm, 10 cm hinten | Bogen |
+| Stange | 147 cm | 73 cm | senkrecht über der Fußmitte |
+| Hüftgelenk | 92 cm | 27 cm, 13 cm hinter den Sprunggelenken | Bogen |
 | Knie | 45 cm | 36 cm, 16 cm vor | Bogen nach vorn unten |
 
 ## Bleibt ruhig

@@ -264,7 +264,7 @@
   "motion": "m-curl-incline"
  },
  "ex-barbell-full-squat": {
-  "motion": "m-squat-back-deep"
+  "motion": "a-barbell-full-squat"
  },
  "ex-barbell-glute-bridge": {
   "motion": "m-glute-bridge-bar"
