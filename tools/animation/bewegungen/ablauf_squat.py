@@ -464,3 +464,21 @@ mv('ex-box-squat-with-chains', _BC,
    BX_CAM,
    props=bx_props(*chain_props()),
    soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2322 Box Squat ----------
+mv('ex-box-squat', _BX,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 137 cm), Box 43,5 cm hoch hinter der Figur (Vorderkante 15 cm hinter '
+    'den Fersen); Fersen 70 cm auseinander, Fußspitzen 30° außen; Stange auf dem oberen Trapez über der Fußmitte '
+    '(143 cm), Hände 85 cm, Ellbogen nach vorn gedreht.',
+    {'D24': 'Absenken: Becken zuerst nach hinten, Knie schieben nach außen und bleiben über den Sprunggelenken, Rumpf '
+            'neigt sich vor.',
+     'B': 'Auf der Box: Knie 95°, Hüfte 115°, Rumpf 50° vor, Schienbeine senkrecht, Knie 88 cm auseinander; '
+          'Hüftgelenk 50 cm, Stange 84 cm; Hüftbeuger locker, Rumpf und Stange bleiben unverändert.',
+     'U78': 'Explosiv aufstehen, Kopf führt nach oben, Knie nach außen, Hüfte vor; das Gesäß hebt sofort ab.'},
+    'Schienbeine senkrecht, Füße, Rumpfwinkel auf der Box.',
+    'Fallen auf die Box; Abfedern; Zurückschaukeln auf der Box.'),
+   seq_of(_BX_KEYS),
+   BX_CAM,
+   props=bx_props(),
+   soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})

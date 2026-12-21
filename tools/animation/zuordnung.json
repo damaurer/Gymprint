@@ -514,7 +514,7 @@
   "motion": "a-box-skip"
  },
  "ex-box-squat": {
-  "motion": "m-box-squat"
+  "motion": "a-box-squat"
  },
  "ex-box-squat-with-bands": {
   "motion": "a-box-squat-with-bands"
