@@ -505,3 +505,91 @@ mv('ex-bag-training', _BX,
    soll={'G': {'knieL': (15, 2)},
          'J': {'ellbogenL': (1, 3), 'griffL': (None, None, 150)},
          'C': {'ellbogenR': (1, 3), 'griffR': (None, None, 150)}})
+
+
+# ---------- #2151 Ball Slams ----------
+# Stand schulterbreit (Sprunggelenke ±SL_X, Zehen 10° außen), Slam Ball Ø 25 cm; Hände seitlich am Ball (Griffmitten
+# 15,5 cm neben der Ballmitte), Ballmitte als Pose-Punkt BALL.
+SL_X = 0.17
+SL_R = 0.125
+SL_GRIP = 0.155
+
+
+def sl_body(hy, hz, lean, heel=0.0):
+    p = body((0.0, hy, hz), lean, head=lean * 0.5)
+    fl = 0.174
+    for sd, sx in (('L', 1), ('R', -1)):
+        yaw = -sx * 10.0
+        f = _fdir(yaw, 8.5 + math.degrees(math.asin(heel / 0.20)))
+        a0 = _fdir(yaw, 8.5)
+        ball = [sx * SL_X + a0[0] * fl, a0[1] * fl, LG_ANK + a0[2] * fl]
+        ank = [ball[i] - f[i] * fl for i in range(3)]
+        p = ankle_to(p, sd, ank, pole=(sx * 0.15, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, f)
+    return p
+
+
+def sl_ball(p, c):
+    return dict(p, BALLx=c[0], BALLy=c[1], BALLz=c[2])
+
+
+def sl_hold(p, c, pole=(0.5, 0.4, -1.0)):
+    """Hände seitlich am Ball mit Mitte c (Welt), Ellbogen Richtung pole (links; rechts gespiegelt)."""
+    from ablauf_lib import hand_to
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [c[0] + sx * SL_GRIP, c[1], c[2]], [sx * pole[0], pole[1], pole[2]],
+                    hand=[-sx * 0.2, -0.3, -1.0] if pole[2] < 0 else None)
+    return sl_ball(p, c)
+
+
+def sl_straight(p, d, hold=True):
+    """Arme gestreckt in Richtung d (Einheitsvektor) aus den Schultergelenken; hold: Ball zwischen den Händen."""
+    from ablauf_carry import _arm_len, arm_exact
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    out = p
+    g = []
+    for sd, s_, sx in (('L', S[0], 1), ('R', S[1], -1)):
+        dx = SL_GRIP - abs(s_[0])
+        L = math.sqrt(max(_arm_len(sd) ** 2 - dx * dx, 0.0)) - 1e-4
+        t = [sx * SL_GRIP, s_[1] + L * d[1], s_[2] + L * d[2]]
+        g.append(t)
+        out = arm_exact(out, sd, t, [sx * 0.5, 0.3, -0.5])
+    c = [0.0, (g[0][1] + g[1][1]) / 2, (g[0][2] + g[1][2]) / 2]
+    return sl_ball(out, c) if hold else out
+
+
+SL_FLOOR = (0.0, -0.42, SL_R)            # Ballmitte am Boden: 42 cm vor den Sprunggelenken
+SL_H = (0.10, 0.86284, 51.84846)         # Schlag: Knie 40°, Hüfte 80° (newton)
+SL_P = (0.20, 0.48125, 62.0)             # Aufnehmen: Hände seitlich am Ball, Ellbogen 12° (newton)
+
+
+def slam_poses():
+    st = sl_body(0.0, 0.93, 0.0)
+    out = {'S': sl_hold(st, [0.0, -0.22, 0.87], pole=(0.4, 0.6, -1.0)),
+           'SU': sl_straight(sl_body(0.0, 0.95, 0.0, heel=0.025), [0.0, -0.94, 0.34]),
+           'U': sl_straight(sl_body(0.0, 0.978, 0.0, heel=0.05), [0.0, 0.0, 1.0]),
+           'M': sl_straight(sl_body(0.05, 0.90, 20.0), [0.0, -0.96, -0.28]),
+           'H': sl_ball(sl_straight(sl_body(*SL_H), [0.0, -0.3, -0.954], hold=False), SL_FLOOR),
+           'P': sl_hold(sl_body(*SL_P), list(SL_FLOOR)),
+           'PS': sl_hold(sl_body(0.12, 0.72, 35.0), [0.0, -0.30, 0.50], pole=(0.4, 0.6, -1.0))}
+    return out
+
+
+mv('ex-ball-slams', slam_poses(),
+   ('Stand schulterbreit (Sprunggelenke 34 cm auseinander), Slam Ball (Ø 25 cm) mit beiden Händen seitlich gefasst vor '
+    'den Hüften, Ballmitte 87 cm hoch und 22 cm vor den Sprunggelenken; Arme fast gestreckt.',
+    {'S': 'Ausgangsstellung.',
+     'SU': 'Ball steigt mit gestreckten Armen vor dem Körper.',
+     'U': 'Arme gestreckt über dem Kopf, Ballmitte 210 cm; Fersen 5 cm hoch, Körper gestreckt.',
+     'M': 'Rumpf beugt sich, Arme schlagen gestreckt nach vorn unten (Ball noch in den Händen, 120 cm).',
+     'H': 'Hüfte 80°, Knie 40°, Arme gestreckt nach unten; der Ball liegt 42 cm vor den Sprunggelenken am Boden.',
+     'P': 'Hocke (Knie 114°, Hüfte 143°), Hände seitlich am Ball.',
+     'PS': 'Aufrichten mit dem Ball vor den Knien.'},
+    'Füße (Ballen am Platz).',
+    'Füße am Boden; Ball liegt nach dem Schlag still.'),
+   [['S', 'U', s(0.6), ['SU']], ['U', 'H', s(0.3), ['M']], ['H', 'P', s(0.9)], ['P', 'S', s(0.6), ['PS']]] * 2,
+   {'cam': [-3.8, -0.25, 1.10], 'target': [0.0, -0.25, 1.12], 'lens': 30},
+   props=[{'t': 'ball', 'r': SL_R, 'pt': 'BALL', 'color': '#2A2D33'}],
+   soll={'U': {'knieR': (2, 3), 'ellbogenR': (2, 3), 'griffR': (None, None, 210)},
+         'H': {'knieR': (40, 2), 'huefteR': (80, 2)},
+         'P': {'knieR': (114, 3), 'griffR': (None, 42, 12)}})
