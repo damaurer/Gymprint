@@ -19,7 +19,7 @@ Stand schulterbreit 30 cm vor dem ersten Hütchen; Knie 20°.
 
 1. **Absprung (0,0–0,15 s):** Arme schwingen vor, Knie 45° → gestreckt.
 2. **Flug (0,15–0,45 s):** Knie ziehen an (Hüfte 70°), Füße 40 cm über dem Boden über dem Hütchen.
-3. **Landung (0,45–0,7 s):** 30 cm hinter dem Hütchen, Ballen zuerst, Knie 45°, sofort weiter.
+3. **Landung (0,45–0,7 s):** Sprunggelenke 45 cm hinter dem Hütchen (mittig zwischen zwei Hütchen), Ballen zuerst, Knie 45°, sofort weiter.
 
 ## Wege
 

@@ -1561,7 +1561,7 @@
   "motion": "m-cable-front-raise-one"
  },
  "ex-front-cone-hops-or-hurdle-hops": {
-  "motion": "m-hurdle-hop"
+  "motion": "a-front-cone-hops-or-hurdle-hops"
  },
  "ex-front-incline-dumbbell-raise": {
   "motion": "m-front-raise-incline-seat"
@@ -1853,7 +1853,7 @@
   "motion": "m-knees-to-chest"
  },
  "ex-hurdle-hops": {
-  "motion": "m-hurdle-hop"
+  "motion": "a-hurdle-hops"
  },
  "ex-hyperextensions": {
   "motion": "m-hyperextension"

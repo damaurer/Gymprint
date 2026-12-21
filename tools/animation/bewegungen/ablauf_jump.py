@@ -1515,3 +1515,107 @@ mv('ex-front-box-jump', _FB,
    {'cam': [-4.0, -0.40, 1.10], 'target': [0.0, -0.40, 0.85], 'lens': 32},
    props=__import__('geraete').kasten(0.0, FB_EDGE, hoehe=BJX_H),
    soll={'C': {'knieR': (70, 2)}, 'Q': {'knieR': (85, 2)}})
+
+
+# ---------- #2218 Sprünge über Hütchen bzw. Minihürden, #2219 Hürdensprünge ----------
+# Beidbeinige Sprünge über eine Reihe von Hindernissen im Abstand D: Sprunggelenke vor dem Absprung D/2 vor dem
+# Hindernis, Landung D/2 dahinter auf den Ballen, abfangen und sofort weiter. Die Ansicht geht mit; die Hindernisse
+# sind Pose-Punkte (Name<i>), die mit der Ansicht wandern und außerhalb des Bildes versinken.
+HC = {'D': 0.90, 'n': 6, 'ext': 4, 'land': 11, 'per': 17, 'tuck': ('t', 60.0, 90.0, -20.0), 'arm': 50.0,
+      'cone': True, 'h': 0.25, 'name': 'HC', 'lift': ('t', 40.0, 110.0, -30.0)}
+HH = {'D': 1.00, 'n': 6, 'ext': 5, 'land': 13, 'per': 19, 'tuck': ('t', 80.0, 85.0, -20.0), 'arm': 60.0,
+      'cone': False, 'h': 0.45, 'name': 'HH', 'lift': ('t', 75.0, 130.0, -35.0)}
+
+
+def hop_follow(p, c):
+    from ablauf_gang import _hip_y
+    hy = _hip_y(p)
+    q = dict(p, dy=p['dy'] - hy)
+    n, d = c['n'], c['D']
+    for i in range(n):
+        y = (i * d - hy) % (n * d) - n * d / 2
+        z = 0.0 if -2.4 < y < 2.0 else -0.80
+        q.update({'%s%dx' % (c['name'], i): 0.0, '%s%dy' % (c['name'], i): y, '%s%dz' % (c['name'], i): z})
+    return q
+
+
+def hop_props(c):
+    import geraete as G_
+    out = []
+    for i in range(c['n']):
+        at = lambda dx, z: {'at': 'p:%s%d' % (c['name'], i), 'off': [dx, 0.0, z]}
+        if c['cone']:                       # Hütchen 25 cm, Ø 15 cm unten, orange, aus kurzen Kegelstücken
+            out.append(G_.rohr(at(-0.09, 0.0), at(0.09, 0.0), 0.006, '#F07A1A'))
+            for k in range(6):
+                z0, z1 = c['h'] * k / 6, c['h'] * (k + 1) / 6
+                out.append(G_.rohr(at(0.0, z0), at(0.0, z1), 0.075 * (1 - (k + 0.5) / 6) + 0.008, '#F07A1A'))
+        else:                               # Minihürde: zwei Pfosten, Querstange oben, Kufen längs
+            for dx in (-0.35, 0.35):
+                out.append(G_.rohr(at(dx, 0.0), at(dx, c['h']), 0.012, '#E8E8E8'))
+                out.append(G_.rohr({'at': 'p:%s%d' % (c['name'], i), 'off': [dx, -0.15, 0.01]},
+                                   {'at': 'p:%s%d' % (c['name'], i), 'off': [dx, 0.15, 0.01]}, 0.012, '#E8E8E8'))
+            out.append(G_.rohr(at(-0.35, c['h']), at(0.35, c['h']), 0.015, '#F07A1A'))
+    return out
+
+
+def hop_poses(c):
+    d, X = c['D'], 0.15
+    legs = lambda fy, heel: {sd: ('g', fy, heel, 0.0, 0.0, X) for sd in 'LR'}
+    arms = lambda a: {sd: (a, 15.0) for sd in 'LR'}
+    B, zb = knee_at(lambda z: gs_pose(d / 2 + 0.08, z, 20.0, legs(d / 2, 0.02), arms(-40.0), head=0.0), 45.0, 'R',
+                    0.60, 1.00)
+    T = gs_pose(d / 2 - 0.15, 1.04, 10.0, legs(d / 2, 0.15), arms(90.0), head=0.0)
+    D, zd = knee_at(lambda z: gs_pose(-d / 2 + 0.05, z, 10.0, legs(-d / 2, 0.06), arms(c['arm']), head=0.0), 15.0, 'R',
+                    0.80, 1.05)
+    e, l, per = c['ext'], c['land'], c['per']
+    zf, apex = ballistic(1.04, zd, l - e)
+    y0, y1 = d / 2 - 0.15, -d / 2 + 0.05
+    u1 = 1 / (l - e)
+    R = gs_pose(y0 + (y1 - y0) * u1, zf(1), 10.0, {sd: c['lift'] for sd in 'LR'}, arms(90.0), head=0.0)
+    rep = [(0, 'B', B), (e, 'T', T), (e + 1, 'R', R)]
+    for k, f in enumerate(range(e + 2, l)):
+        u = (f - e) / (l - e)
+        lg = c['tuck'] if abs(u - 0.5) < 0.3 else ('t', c['tuck'][1] * 0.6, c['tuck'][2] * 0.6, -20.0)
+        rep.append((f, 'F%d' % f, gs_pose(y0 + (y1 - y0) * u, zf(f - e), 10.0, {sd: lg for sd in 'LR'},
+                                          arms(c['arm']), head=0.0)))
+    rep.append((l, 'D', D))
+    P, keys = {}, []
+    for k in range(3):
+        for f, n, p in rep:
+            P['%s%d' % (n, k)] = hop_follow(shift(p, (0.0, -d * k, 0.0)), c)
+            keys.append(('%s%d' % (n, k), f + per * k))
+    keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else 3 * per) - f) for i, (n, f) in enumerate(keys)]
+    return P, keys, (zb, apex, zd)
+
+
+_HC, _HC_KEYS, _HC_Z = hop_poses(HC)
+mv('ex-front-cone-hops-or-hurdle-hops', _HC,
+   ('Hütchen (25 cm) in einer Reihe im Abstand von 90 cm; Stand schulterbreit mit den Zehen 28 cm vor dem ersten '
+    'Hütchen, Knie 45°, Arme hinten.',
+    {'T0': 'Absprung: Arme schwingen vor, Knie strecken sich.',
+     'R0': 'Füße lösen sich, die Knie ziehen an.',
+     'F80': 'Über dem Hütchen: Hüfte 70°, Knie 90°, Füße 40 cm über dem Boden; Becken bis 111 cm.',
+     'D0': 'Landung 45 cm hinter dem Hütchen auf den Ballen, abfangen bis Knie 45°, sofort weiter.'},
+    'Rumpf aufrecht; die Ansicht geht mit.',
+    'Keine Pausen zwischen den Sprüngen; Hütchen nicht berühren.'),
+   bt_seq(_HC_KEYS),
+   {'cam': [-3.6, 0.0, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=hop_props(HC),
+   soll={'B0': {'knieR': (45, 2)}, 'F80': {'huefteR': (70, 2)}})
+
+
+# ---------- #2219 Hürdensprünge ----------
+_HH, _HH_KEYS, _HH_Z = hop_poses(HH)
+mv('ex-hurdle-hops', _HH,
+   ('Minihürden (45 cm) im Abstand von 100 cm; Stand schulterbreit mit den Zehen 33 cm vor der ersten Hürde, Knie 45°, '
+    'Arme hinten.',
+    {'T0': 'Absprung: Arme vor, explosive Streckung.',
+     'R0': 'Füße lösen sich, die Knie ziehen hoch.',
+     'F90': 'Über der Hürde: Hüfte 90°, Füße 59 cm über dem Boden; Becken bis 114 cm.',
+     'D0': 'Landung 50 cm hinter der Hürde auf den Ballen, abfangen bis Knie 45°, sofort weiter.'},
+    'Rumpf; die Ansicht geht mit.',
+    'Hürde nicht berühren.'),
+   bt_seq(_HH_KEYS),
+   {'cam': [-3.6, 0.0, 1.00], 'target': [0.0, 0.0, 0.75], 'lens': 32},
+   props=hop_props(HH),
+   soll={'B0': {'knieR': (45, 2)}, 'F90': {'huefteR': (90, 2)}})
