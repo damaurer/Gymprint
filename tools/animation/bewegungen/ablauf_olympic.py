@@ -2234,3 +2234,71 @@ mv('ex-one-arm-open-palm-kettlebell-clean', _OP,
    {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.10, 0.85], 'lens': 30},
    props=op_props(),
    soll={'S': {'knieR': (100, 3)}})
+
+
+# ---------- #2296 Open-Palm-Kettlebell-Clean (beidhändig) ----------
+# Wie #2295 mit beiden Händen am Henkel (quer); im Steigen lassen beide los, die Kettlebell dreht 180° vorn über die
+# Fäuste, die Kugel landet in beiden offenen Händen vor der Brust (Hände 127 cm, Henkel unten zur Brust); kleiner Wurf,
+# sie dreht zurück, die Hände fangen den Henkel, zum Boden. Start mit Knie 100°, Rumpf 58° vor (Henkel 27 cm).
+def tp_hands(p, g, pole_up=0.0, w=0.045):
+    """Beide Hände am Henkel quer (x) mit Griffmitte g; Henkelenden außen an den Händen."""
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [g[0] + sx * w, g[1], g[2]], [sx * 0.8, 0.3, pole_up])
+    return p
+
+
+def tp_held(p, g, c=None):
+    c = [g[0], g[1], g[2] - OP_DROP] if c is None else c
+    return op_set(p, c, [g[0] - 0.075, g[1], g[2]], [g[0] + 0.075, g[1], g[2]])
+
+
+def tp_hang(body, phi):
+    q = kb_hang_arm(body, 'R', phi, 0.0)
+    g = [0.0, q['KBRy'], q['KBRz'] + KB_DROP]
+    return tp_held(tp_hands(body, g), g)
+
+
+def tp_poses():
+    S0 = kc_body(*OP_START)
+    gs = [0.0, -0.03, OP_R + OP_DROP]
+    S = tp_held(tp_hands(S0, gs), gs)
+    L = tp_hang(kc_body(55.0, 40.0), -15.0)
+    H = tp_hang(kc_body(12.0, 15.0), 2.0)
+    gp = [0.0, -0.22, 1.12]
+    P = tp_held(tp_hands(kc_body(6.0, 4.0), gp, 0.6), gp)
+    gt = [0.0, -0.24, 1.24]
+    Pt = tp_hands(kc_body(4.0, 2.0), gt, 0.6)
+    C = tp_held(Pt, gt)
+    gm = [0.0, -0.33, 1.27]
+    Pa = tp_hands(kc_body(4.0, 2.0), gm, -0.6, w=0.06)
+    c_palm = [0.0, gm[1], gm[2] + OP_R + 0.03]
+    down = (0.0, 0.6, -0.8)
+    Palm = op_free(Pa, c_palm, down)
+    T0 = op_free(Pt, [0.0, gt[1] - 0.17, gt[2] - 0.02], (0.0, 1.0, 0.0))
+    T1 = op_free(lerp_pose(Pt, Pa, 0.3), [0.0, gt[1] - 0.05, gt[2] + 0.12], (0.0, 0.5, -0.866))
+    T2 = op_free(lerp_pose(Pt, Pa, 0.7), [0.0, c_palm[1] - 0.02, c_palm[2] + 0.05], (0.0, 0.55, -0.83))
+    W1 = op_free(Pa, [0.0, c_palm[1] - 0.02, c_palm[2] + 0.12], (0.0, 1.0, 0.0))
+    W2 = op_free(lerp_pose(Pa, Pt, 0.5), [0.0, c_palm[1], c_palm[2] + 0.20], (0.0, 0.0, 1.0))
+    W3 = op_free(lerp_pose(Pa, Pt, 0.85), [0.0, gt[1] - 0.20, gt[2] + 0.02], (0.0, 1.0, 0.0))
+    W4 = op_free(Pt, [0.0, gt[1] - 0.14, gt[2] - 0.14], (0.0, 0.707, 0.707))
+    keys = [(0, 'S', S), (3, 'S1', S), (7, 'L', L), (10, 'H', H), (12, 'P', P), (14, 'T', C), (15, 'T0', T0),
+            (16, 'T1', T1), (17, 'T2', T2), (19, 'Pm', Palm), (22, 'Pm1', Palm), (25, 'W1', W1), (28, 'W2', W2),
+            (30, 'W3', W3), (31, 'W4', W4), (33, 'C', C), (36, 'C1', C), (40, 'H2', H), (47, 'L2', L), (56, 'S2', S)]
+    return timed(keys, 72)
+
+
+_TP, _TP_KEYS = tp_poses()
+mv('ex-open-palm-kettlebell-clean', _TP,
+   ('Kettlebell 8 kg zwischen den Füßen, Kugel 3 cm vor den Sprunggelenken; Stand etwas breiter als hüftbreit, '
+    'Fußspitzen 15° außen; Knie 100°, Rumpf 58° vor (Hüfte 125°), beide Hände am Henkel (27 cm).',
+    {'P': 'Hoch: Hüftstreckung, die Kettlebell steigt nah am Körper bis Brusthöhe, Ellbogen außen.',
+     'T1': 'Drehen: beide Hände lassen los, die Kettlebell dreht 180° vorn über die Fäuste.',
+     'Pm': 'Die Kugel landet in beiden offenen Händen vor der Brust (Hände 127 cm), Henkel unten zur Brust.',
+     'W2': 'Kleiner Wurf 20 cm: die Kettlebell dreht zurück, die Hände fangen den Henkel.',
+     'H2': 'Zum Boden: nah am Körper zwischen die Füße.'},
+    'Füße.',
+    'Fallenlassen.'),
+   seq_of(_TP_KEYS),
+   {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.10, 0.85], 'lens': 30},
+   props=op_props(),
+   soll={'S': {'knieR': (100, 3)}})

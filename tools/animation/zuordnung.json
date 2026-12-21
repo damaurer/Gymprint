@@ -2768,7 +2768,7 @@
   "motion": "m-open-book"
  },
  "ex-open-palm-kettlebell-clean": {
-  "motion": "m-kb-clean-open-palm"
+  "motion": "a-open-palm-kettlebell-clean"
  },
  "ex-otis-up": {
   "motion": "m-otis-up"
