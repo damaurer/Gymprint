@@ -2071,7 +2071,7 @@
   "motion": "m-kb-arnold-one"
  },
  "ex-kettlebell-clean-and-press": {
-  "motion": "m-kb-clean-press"
+  "motion": "a-kettlebell-clean-and-press"
  },
  "ex-kettlebell-dead-clean": {
   "motion": "m-kb-dead-clean"

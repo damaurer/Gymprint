@@ -1658,3 +1658,35 @@ mv('ex-kb-clean', _KC,
    {'cam': [-2.6, -2.6, 1.10], 'target': [0.0, -0.05, 0.80], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'S': {'knieR': (55, 3)}})
+
+
+# ---------- #2283 Kettlebell Clean and Press (rechts) ----------
+# Clean wie #2282, dann Drücken: Kugel dreht außen um den Unterarm nach hinten, der Arm streckt sich senkrecht neben
+# dem Ohr (Kugel hinten auf dem Unterarm), zurück ins Rack und wie beim Clean zurückschwingen.
+def kq_poses():
+    K, _ = kc_poses()
+    M1 = kc_free_left(kb_up_arm(kc_body(4.0, 0.0), 'R', 0.15))
+    M2 = kc_free_left(kb_up_arm(kc_body(4.0, 0.0), 'R', 0.35))
+    O = kc_free_left(kb_up_arm(kc_body(4.0, 0.0), 'R', 0.70))
+    X = lerp_pose(K['C'], M1, 0.5)
+    X['KBRx'] -= KP_SWING
+    keys = [(0, 'S', K['S']), (4, 'S1', K['S']), (12, 'B', K['B']), (16, 'H', K['H']), (19, 'P', K['P']),
+            (21, 'Q', K['Q']), (24, 'C', K['C']), (28, 'C1', K['C']), (31, 'X', X), (34, 'M1', M1), (38, 'M2', M2),
+            (43, 'O', O), (46, 'O1', O), (51, 'N2', M2), (56, 'N1', M1), (60, 'X2', X), (67, 'C2', K['C']),
+            (71, 'Dp', K['Dp']), (76, 'H2', K['H']), (84, 'B2', K['B']), (92, 'S2', K['S'])]
+    return timed(keys, 96)
+
+
+_KQ, _KQ_KEYS = kq_poses()
+mv('ex-kettlebell-clean-and-press', _KQ,
+   ('Wie beim Kettlebell Clean: 16 kg 30 cm vor den Sprunggelenken, Knie 55°, Rumpf 75° vor, rechte Hand am Henkel.',
+    {'C': 'Clean ins Rack (Griff 141 cm).',
+     'O': 'Drücken: Ellbogen löst sich von den Rippen, Unterarm senkrecht, Kugel dreht außen nach hinten; Arm gestreckt '
+          'neben dem Ohr, Griff 205 cm, Kugel hinten auf dem Unterarm.',
+     'C2': 'Zurück ins Rack, dann zwischen die Beine zurückschwingen und abstellen.'},
+    'Beine beim Drücken, Rumpf ohne Seitneigung.',
+    'Hohlkreuz beim Drücken.'),
+   seq_of(_KQ_KEYS),
+   {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 0.95], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'O': {'ellbogenR': (0, 4)}})

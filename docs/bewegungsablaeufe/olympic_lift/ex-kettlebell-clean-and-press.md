@@ -17,16 +17,17 @@ Wie beim [Kettlebell Clean](ex-kb-clean.md).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Clean (0,0–1,0 s):** ins Rack (140 cm).
+1. **Clean (0,0–1,0 s):** ins Rack (Griff 141 cm, Kugelmitte 133 cm).
 2. **Drücken (1,0–1,8 s):** Ellbogen löst sich von den Rippen, Unterarm bleibt senkrecht; Kettlebell steigt senkrecht über
-   die Schulter, Handfläche dreht nach vorn; Arm gestreckt neben dem Ohr (205 cm).
+   die Schulter, Handfläche dreht nach vorn; die Kugel dreht dabei außen um den Unterarm nach hinten; Arm
+   gestreckt neben dem Ohr (Griff 205 cm, Kugel hinten auf dem Unterarm).
 3. **Zurück ins Rack (1,8–2,8 s); zurückschwingen (2,8–4,0 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebell | Rack 140 cm → 205 cm senkrecht |
+| Kettlebell (Griff) | Rack 141 cm → 205 cm senkrecht |
 
 ## Bleibt ruhig
 
