@@ -1259,7 +1259,8 @@ GS_X = 0.09
 
 
 def gs_pose(hy, hz, lean, legs, arms=None, head=None):
-    """Stand oder Flug: legs = {Seite: ('g', y, Ferse hoch, Abstand zum Boden) Ballen am Boden (Ferse 0 = flach) |
+    """Stand oder Flug: legs = {Seite: ('g', y, Ferse hoch, Abstand zum Boden[, Steigung]) Ballen am Boden (Ferse 0 =
+    flach; Steigung in Grad, Boden steigt nach vorn) |
     ('t', Oberschenkel vor der Senkrechten, Knie, Fußneigung) Schwungbein über Winkel};
     arms = {Seite: (Oberarm vor der Senkrechten, Ellbogen)}."""
     from ablauf_sprint import _leg, arm
@@ -1268,9 +1269,10 @@ def gs_pose(hy, hz, lean, legs, arms=None, head=None):
     for sd, sx in (('L', 1), ('R', -1)):
         lg = legs[sd]
         if lg[0] == 'g':
-            _, fy, heel, up = lg
-            f = _fdir(0.0, 8.5 + math.degrees(math.asin(min(heel / 0.20, 0.99))))
-            a0 = _fdir(0.0, 8.5)
+            _, fy, heel, up = lg[:4]
+            sl = lg[4] if len(lg) > 4 else 0.0          # Boden steigt nach vorn um sl Grad
+            f = _fdir(0.0, 8.5 - sl + math.degrees(math.asin(min(heel / 0.20, 0.99))))
+            a0 = _fdir(0.0, 8.5 - sl)
             ball = [sx * GS_X + a0[0] * fl, fy + a0[1] * fl, LG_ANK + up + a0[2] * fl]
             p = ankle_to(p, sd, [ball[i] - f[i] * fl for i in range(3)], pole=(sx * 0.1, -1.0, 0.0))
             p['foot' + sd] = dir_to('foot' + sd, f)
@@ -1472,3 +1474,113 @@ mv('ex-high-knees', _HK,
    _HK_SEQ,
    {'cam': [-1.8, -3.12, 1.00], 'target': [0.0, 0.0, 0.90], 'lens': 32},
    soll={'uR0': {'huefteR': (90, 3), 'knieR': (90, 2), 'knieL': (5, 5)}})
+
+
+# ---------- #2166 Wandern bergauf ----------
+# Hang 7° (12 %), steigt nach vorn; die Ansicht läuft den Hang entlang mit (der Hang bleibt im Bild stehen, Striche am
+# Wegrand gleiten zurück). Hüfte bei y 0 auf HI_BASE über dem Boden des Studios; der Hang trifft den Boden 2 m hinter der
+# Figur. Doppelschritt 1,3 s (32 Bilder), Schritt 60 cm, Becken steigt je Doppelschritt 15 cm. Je Hälfte: Aufsatz
+# (Fuß flach 30 cm vor dem Becken, Knie 25°), Abdruck des hinteren Fußes, Mitte (Standknie 5°, Schwungknie 65°, Fuß
+# 12 cm über dem Hang: tiefer geht er mit Knie 65° nicht), Vorschwingen.
+HI_SL = 7.0
+HI_T = math.tan(math.radians(HI_SL))
+HI_BASE = 0.25
+HI_STEP = 0.60
+HI_LEAN = 10.0
+HI_N = 10
+
+
+def hi_ground(y):
+    return HI_BASE - y * HI_T
+
+
+def _hi_stance(hy, legs, knee, side, arms):
+    import messung
+    from ablauf_sprint import _bisect
+    at = lambda z: gs_pose(hy, z, HI_LEAN, legs, arms, head=0.0)
+    return at(_bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knie' + side] - knee, hi_ground(hy) + 0.65,
+                      hi_ground(hy) + 1.05))
+
+
+def hi_follow(p):
+    hy = _hip_y(p)
+    dz = hi_ground(hy) - HI_BASE
+    q = dict(p, dy=p['dy'] - hy, dz=p['dz'] - dz)
+    for i in range(HI_N):
+        d = (i * 0.8 - hy / math.cos(math.radians(HI_SL))) % (HI_N * 0.8) - 4.0
+        y = d * math.cos(math.radians(HI_SL))
+        z = HI_BASE - y * HI_T + (0.01 if abs(d) < 3.3 else -0.30)
+        q.update({'HM%dax' % i: -0.42, 'HM%day' % i: y, 'HM%daz' % i: z,
+                  'HM%dbx' % i: -0.42, 'HM%dby' % i: y + 0.30, 'HM%dbz' % i: z - 0.30 * HI_T})
+    return q
+
+
+def hi_half():
+    """Posen einer Hälfte: Hüfte bei hy, Aufsatz bei Hüfte y0 (Standfuß sd steht bei y0 − 0,30, der andere Fuß bis
+    zum Abdruck bei y0 + 0,30)."""
+    def g(y, heel=0.0, up=0.0):
+        return ('g', y, heel, hi_ground(y) + up, HI_SL)
+
+    def arms(front, k=1.0):
+        o = _o(front)
+        return {front: (8.0 * k, 30.0), o: (-18.0 * k, 30.0)}
+
+    def a(hy, y0, sd):
+        o = _o(sd)
+        return _hi_stance(hy, {sd: g(y0 - 0.30), o: g(y0 + 0.30, 0.08)}, 25.0, sd, arms(o))
+
+    def b(hy, y0, sd):
+        o = _o(sd)
+        return _hi_stance(hy, {sd: g(y0 - 0.30), o: g(y0 + 0.30, 0.17)}, 18.0, sd, arms(o, 0.6))
+
+    def c(hy, y0, sd):
+        o = _o(sd)
+        return _hi_stance(hy, {sd: g(y0 - 0.30), o: ('t', 30.0, 65.0, 5.0)}, 5.0, sd, arms(o, 0.0))
+
+    def d(hy, y0, sd):
+        o = _o(sd)
+        return _hi_stance(hy, {sd: g(y0 - 0.30, 0.05), o: ('t', 38.0, 30.0, 12.0)}, 5.0, sd, arms(sd, 0.6))
+    return (('a', 4, 0, a), ('b', 6, 4, b), ('c', 4, 10, c), ('d', 2, 14, d))
+
+
+def hi_poses(n=3):
+    P, names = {}, []
+    y0 = 0.0
+    v = HI_STEP / 16.0
+    for k in range(n):
+        for sd in ('R', 'L'):
+            for nm, f, fr, fn in hi_half():
+                key = '%s%s%d' % (nm, sd, k)
+                P[key] = hi_follow(fn(y0 - v * fr, y0, sd))
+                names.append((key, f))
+            y0 -= HI_STEP
+    seq = [[a_, names[(i + 1) % len(names)][0], f] for i, (a_, f) in enumerate(names)]
+    return P, seq
+
+
+
+def hi_props():
+    import geraete as G
+    L = 12.0
+    c = math.cos(math.radians(HI_SL))
+    # Oberfläche geht durch (0, 0, HI_BASE); Platte 10 cm dick, Mitte 5 cm unter der Oberfläche
+    ym = -L / 2 * c + HI_BASE / HI_T
+    mid = [0.0, ym + 0.05 * math.sin(math.radians(HI_SL)), hi_ground(ym) - 0.05 * c]
+    out = [G.kipp_quader(mid, [1.5, L / 2, 0.05], -HI_SL, '#5C5A4E')]
+    out += [G.rohr('p:HM%da' % i, 'p:HM%db' % i, 0.025, '#C8CCD4') for i in range(HI_N)]
+    return out
+
+
+_HI, _HI_SEQ = hi_poses(3)
+mv('ex-hiking', _HI,
+   ('Hang mit 12 % Steigung (7°); Rumpf 10° gegen das Lot vor, Blick voraus; die Ansicht geht den Hang mit.',
+    {'aR0': 'Aufsatz: rechter Fuß flach 30 cm vor dem Becken, 7 cm höher als der linke; Knie 25°.',
+     'bR0': 'Hochdrücken; linke Ferse hebt, Zehenabdruck.',
+     'cR0': 'Mitte: rechtes Knie 5°, linkes Knie 65°, Fuß 12 cm über dem Hang.',
+     'dR0': 'Linkes Bein schwingt vor; Becken ist je Doppelschritt 15 cm gestiegen.'},
+    'Kopf, Rumpfneigung.',
+    'Ganze Sohle beim Aufsatz, kein Ballengang.'),
+   _HI_SEQ,
+   {'cam': [-4.0, 0.0, 1.25], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+   props=hi_props(),
+   soll={'aR0': {'knieR': (25, 2)}, 'cR0': {'knieR': (5, 2), 'knieL': (65, 2)}})

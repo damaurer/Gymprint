@@ -1784,7 +1784,7 @@
   "motion": "m-pulldown-half-kneel-one"
  },
  "ex-hiking": {
-  "motion": "m-hike"
+  "motion": "a-hiking"
  },
  "ex-hindu-pushups": {
   "motion": "m-hindu-pushup"
