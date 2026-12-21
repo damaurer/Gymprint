@@ -15,20 +15,22 @@ Gerät: [Cardiogeräte](../geraete/cardiogeraete.md), Inlineskates; Schutzausrü
 
 Gleiten auf beiden Skates hüftbreit; Knie 50°, Hüfte 60°, Rumpf 40° vor; Arme locker.
 
-## Ablauf (ein Doppelschritt 1,6 s)
+## Ablauf (ein Doppelschritt 1,58 s, 2,5 m/s)
 
-1. **Abdruck rechts (0,0–0,5 s):** Gewicht auf links (Knie 55°); rechtes Bein streckt sich schräg nach hinten außen (45°
-   zur Fahrtrichtung), die Rollen bleiben auf dem Boden, rechter Skate endet 60 cm seitlich.
-2. **Zurückholen (0,5–0,8 s):** rechter Skate hebt 5 cm und kommt unter die Hüfte.
-3. **Gleiten rechts und Abdruck links (0,8–1,6 s):** gespiegelt.
+1. **Abdruck rechts (0,0–0,5 s):** Gewicht auf links (Knie 55°), Becken 15 cm über das linke Gleitbein; rechtes Bein
+   streckt sich schräg nach hinten außen (45° zur Fahrtrichtung) bis Knie 8°, die Rollen bleiben auf dem Boden; der
+   rechte Skate rollt 35 cm schräg zurück und endet 34 cm seitlich vom Becken (mit Knie 55° am Gleitbein reicht das
+   Bein nicht weiter).
+2. **Zurückholen (0,5–0,79 s):** rechter Skate hebt 5 cm und kommt unter die Hüfte.
+3. **Gleiten rechts und Abdruck links (0,79–1,58 s):** gespiegelt.
 4. **Arme:** rechter Arm schwingt beim rechten Abdruck nach vorn innen, linker nach hinten.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Abdruckskate | schräg nach hinten außen 60 cm |
-| Becken | seitlich ±25 cm über dem Gleitbein |
+| Abdruckskate | schräg nach hinten außen 35 cm, endet 34 cm seitlich vom Becken |
+| Becken | seitlich ±15 cm über das Gleitbein |
 
 ## Bleibt ruhig
 

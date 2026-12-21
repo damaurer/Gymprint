@@ -2245,3 +2245,123 @@ mv('ex-run-interval-training', _RI,
    {'cam': [-4.0, 0.0, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    props=uw_marks(dict(marks=RI_MARKS)),
    soll={'SoR0': {'huefteL': (70, 3)}, 'SmR0': {'knieL': (130, 3)}, 'TmR0': {'knieR': (40, 2)}})
+
+
+# ---------- #2184 Inlineskaten ----------
+# Inlineskates (#1890): Sohle 10 cm über dem Boden, 4 Rollen Ø 8 cm in einer Reihe, Schiene 30 cm. Rumpf 40° vor,
+# Gleitbein Knie 50–55°, Hüfte 60° (Becken 93–95 cm). Doppelschritt 1,58 s (38 Bilder): Abdruck rechts 0,5 s
+# (12 Bilder) schräg nach hinten außen, bis das Knie fast gestreckt ist (8°): mit Knie 55° am Gleitbein reicht das Bein
+# 35 cm, der Skate endet 34 cm seitlich vom Becken; Zurückholen 0,29 s (7 Bilder, Skate 5 cm hoch). Becken ±15 cm
+# über das Gleitbein. Fahrt 2,5 m/s (2 m je Hälfte); die Ansicht läuft mit.
+SK_LEAN, SK_UP = 40.0, 0.10
+SK_HZ = (0.9507, 0.9291, 0.94)          # Becken: Grundstellung, Abdruck, Zurückholen (Newton: Knie 50°/55°, Hüfte 60°)
+SK_GY = (0.0555, 0.0786)                # Gleitskate hinter dem Becken (Grundstellung, Abdruck)
+SK_PUSH = 0.352                         # Abdruckweg schräg (45°)
+SK_SWAY = 0.15
+SK_FRAMES = (12, 4, 3)
+SK_WAY = 2.0
+
+
+def sk_pose(hz, legs, lean=SK_LEAN):
+    """legs = {Seite: (x seitlich vom Becken (außen +), y hinter dem Becken, Sohle über dem Boden, Spitze außen °)}."""
+    return gs_pose(0.0, hz, lean, {sd: ('g', y, 0.0, up, 0.0, x, out) for sd, (x, y, up, out) in legs.items()},
+                   head=lean * 0.7)
+
+
+def sk_arms(p, fwd):
+    """Arme gegengleich: fwd = Seite, deren Arm vorn innen ist (None = beide hängen)."""
+    from ablauf_carry import arm_exact
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        if fwd is None:
+            t, pole = [S[0] + sx * 0.06, S[1] - 0.05, S[2] - 0.58], (sx * 0.3, 1.0, 0.0)
+        elif sd == fwd:
+            t, pole = [S[0] - sx * 0.20, S[1] - 0.40, S[2] - 0.33], (sx * 0.5, 0.3, -1.0)
+        else:
+            t, pole = [S[0] + sx * 0.08, S[1] + 0.50, S[2] - 0.10], (sx * 0.2, -0.3, -1.0)
+        p = arm_exact(p, sd, t, [pole[i] + S[i] for i in range(3)])
+    return p
+
+
+def sk_skates(p):
+    """Skates aus Sprunggelenk und Fußrichtung: Schiene SKxa–SKxb, Rollen SKxw<i>a/b, Schuh SKxs–SKxf und Schaft SKxs–SKxt."""
+    from lib import fk
+    F = fk(p, ROOT0)
+    q = dict(p)
+    for sd in ('L', 'R'):
+        a, e = F['foot' + sd]
+        h = [e[0] - a[0], e[1] - a[1]]
+        n = math.hypot(*h)
+        h = [h[0] / n, h[1] / n]
+        lat = [-h[1], h[0]]
+        z0 = a[2] - LG_ANK - SK_UP + 0.04             # Rollenmitte (Rollen am Boden, wenn die Sohle 10 cm hoch ist)
+        pts = {'a': (-0.08, z0 + 0.035), 'b': (0.20, z0 + 0.035), 's': (-0.05, a[2] - 0.05),
+               'f': (0.16, a[2] - 0.06)}
+        for k, (u, z) in pts.items():
+            q.update({'SK%s%sx' % (sd, k): a[0] + h[0] * u, 'SK%s%sy' % (sd, k): a[1] + h[1] * u, 'SK%s%sz' % (sd, k): z})
+        q.update({'SK%stx' % sd: a[0], 'SK%sty' % sd: a[1], 'SK%stz' % sd: a[2] + 0.09})
+        for i in range(4):
+            u = -0.06 + i * 0.08
+            for k, sg in (('a', -1), ('b', 1)):
+                q.update({'SK%sw%d%sx' % (sd, i, k): a[0] + h[0] * u + lat[0] * 0.012 * sg,
+                          'SK%sw%d%sy' % (sd, i, k): a[1] + h[1] * u + lat[1] * 0.012 * sg,
+                          'SK%sw%d%sz' % (sd, i, k): z0})
+    return q
+
+
+def sk_props():
+    import geraete as G
+    out = floor_marks()
+    for sd in ('L', 'R'):
+        out.append(G.rohr('p:SK%sa' % sd, 'p:SK%sb' % sd, 0.012, '#9AA3B2', 0.6))
+        out.append(G.rohr('p:SK%ss' % sd, 'p:SK%st' % sd, 0.055, '#3A3F4A'))
+        out.append(G.rohr('p:SK%ss' % sd, 'p:SK%sf' % sd, 0.05, '#3A3F4A'))
+        out += [G.rohr('p:SK%sw%da' % (sd, i), 'p:SK%sw%db' % (sd, i), 0.04, '#5BC8F0') for i in range(4)]
+    return out
+
+
+def sk_half(side, y):
+    """Abdruck mit side; Posen Grundstellung (0), Abdruckende (P), Zurückholen (Q)."""
+    gl = _o(side)
+    sg = 1 if gl == 'L' else -1                 # Becken wandert zur Gleitseite (+x = links)
+    c = math.sqrt(0.5)
+    base = sk_pose(SK_HZ[0], {'L': (0.09, SK_GY[0], SK_UP, 10.0), 'R': (0.09, SK_GY[0], SK_UP, 10.0)})
+    push = sk_pose(SK_HZ[1], {gl: (0.0, SK_GY[1], SK_UP, 10.0),
+                              side: (0.09 + SK_PUSH * c, SK_GY[0] + SK_PUSH * c, SK_UP, 40.0)})
+    back = sk_pose(SK_HZ[2], {gl: (0.08, SK_GY[1], SK_UP, 10.0), side: (0.15, 0.10, SK_UP + 0.05, 15.0)})
+    out = []
+    for nm, q, fwd, dx, fr, dy in (('G', base, None, 0.0, 0.0, 0.0), ('P', push, side, SK_SWAY, 12, 12),
+                                   ('Q', back, None, 0.07, 16, 16)):
+        q = sk_arms(shift(q, (sg * dx, -(y + SK_WAY * dy / 19.0), 0.0)), fwd)
+        out.append((nm, q))
+    return out
+
+
+def sk_poses(n=3):
+    P, names = {}, []
+    y = 0.0
+    for k in range(n):
+        for side in ('R', 'L'):
+            for (nm, q), f in zip(sk_half(side, y), SK_FRAMES):
+                key = '%s%s%d' % (nm, side, k)
+                P[key] = sk_skates(follow(q))
+                names.append((key, f))
+            y += SK_WAY
+    seq = [[a, names[(i + 1) % len(names)][0], f] for i, (a, f) in enumerate(names)]
+    return P, seq
+
+
+_SK, _SK_SEQ = sk_poses(3)
+mv('ex-skating', _SK,
+   ('Inlineskates (Sohle 10 cm hoch); hüftbreit gleitend, Knie 50°, Hüfte 60°, Rumpf 40° vor; die Ansicht fährt mit '
+    '(2,5 m/s).',
+    {'GR0': 'Beide Skates unter dem Körper, Arme hängen.',
+     'PR0': 'Abdruck rechts schräg nach hinten außen bis Knie 8°; Gewicht auf links (Knie 55°), Becken 15 cm über das '
+            'linke Gleitbein; rechter Arm vorn innen, linker hinten.',
+     'QR0': 'Rechter Skate 5 cm hoch zurück unter die Hüfte.'},
+    'Kniebeugung des Gleitbeins, Rumpfneigung.',
+    'Rollen des Abdruckskates bleiben am Boden; Gleitskate rollt.'),
+   _SK_SEQ,
+   {'cam': [0.8, 4.4, 1.50], 'target': [0.0, 0.0, 0.65], 'lens': 38},
+   props=sk_props(),
+   soll={'PR0': {'knieL': (55, 2), 'huefteL': (60, 2), 'knieR': (8, 3)}, 'GR0': {'knieL': (50, 2), 'huefteL': (60, 2)}})
