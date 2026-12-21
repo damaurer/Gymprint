@@ -4382,3 +4382,51 @@ mv('ex-vertical-swing', _VS,
    {'cam': [-4.4, -0.6, 1.20], 'target': [0.0, -0.1, 1.15], 'lens': 30},
    props=vs_props(),
    soll={'B': {'knieR': (30, 2), 'rumpf': (62, 3)}, 'A': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2256 Sprungkniebeuge mit Zusatzgewicht ----------
+# Langhantel 20 kg + 2 × 5 kg auf dem oberen Trapez (with_back_bar), Rack hinter der Figur. Stand etwas breiter als
+# schulterbreit, Fußspitzen 10° außen. Gegenbewegung bis Knie 70° (Rumpf 25° vor), explosiv strecken, Füße 15 cm in
+# der Luft (Flug 8 Bilder), Landung auf den Ballen, Knie federn auf 60°, zurück in den Stand.
+WJ_X = 0.20
+WJ_N = 8
+
+
+def wj_stand(knee, lean, heel=0.0, hy=None):
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, WJ_X, 10.0) for sd in 'LR'}
+    hy = 0.16 * lean / 25.0 if hy is None else hy
+    return knee_at(lambda z: gs_pose(hy, z, lean, legs, head=-lean * 0.5), knee, 'R', 0.40, 1.20)
+
+
+def wj_poses():
+    from ablauf_lunge import with_back_bar
+    S, zs = wj_stand(4.0, 3.0)
+    C, zc = wj_stand(70.0, 25.0)
+    T, zt = wj_stand(3.0, 3.0, heel=0.17)
+    D, zd = wj_stand(8.0, 4.0, heel=0.14)
+    L, zl = wj_stand(60.0, 22.0)
+    zf, apex = ballistic(zt, zd, WJ_N)
+    keys = [(0, 'S', S), (2, 'S1', S), (10, 'C', C), (15, 'T', T)]
+    for i in range(1, WJ_N):
+        base, z0 = (T, zt) if i <= WJ_N // 2 else (D, zd)
+        keys.append((15 + i, 'F%d' % i, shift(base, (0.0, 0.0, zf(i) - z0))))
+    keys += [(15 + WJ_N, 'D', D), (29, 'L', L)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 38) - f, with_back_bar(p)) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, d) for n, d, _ in keys], (zs, zc, zt, apex, zl)
+
+
+_WJ, _WJ_KEYS, _WJ_Z = wj_poses()
+mv('ex-weighted-jump-squat', _WJ,
+   ('Langhantel 20 kg + 2 × 5 kg auf dem oberen Trapez (147 cm), Hände fest außerhalb der Schultern, Ellbogen unten; '
+    'Stand etwas breiter als schulterbreit; Kopf und Brust hoch.',
+    {'C': 'Gegenbewegung: Knie 70°, Becken 75 cm, Rumpf 25° vor; Stange sinkt auf 123 cm.',
+     'T': 'Explosive Streckung, Absprung über die Ballen; die Hände drücken die Stange auf den Rücken.',
+     'F4': 'Füße 14 cm in der Luft, Stange 172 cm.',
+     'D': 'Landung auf den Ballen.',
+     'L': 'Ferse ab, Knie federn auf 60° (Stange 129 cm), zurück in den Stand.'},
+    'Stange liegt fest auf dem Rücken.',
+    'Stange hüpft vom Rücken.'),
+   bt_seq(_WJ_KEYS),
+   {'cam': [-4.4, -0.4, 1.20], 'target': [0.0, 0.3, 1.05], 'lens': 30},
+   props=_GR.langhantel('BB') + _GR.rack(0.0, 1.88),
+   soll={'C': {'knieR': (70, 2), 'rumpf': (25, 3)}, 'L': {'knieR': (60, 2)}})

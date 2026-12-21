@@ -13,12 +13,12 @@ Geräte: [Langhantel](../geraete/langhantel.md) 20 kg + 2 × 5 kg, [Rack](../ger
 
 ## Ausgangsposition
 
-Stange auf dem oberen Trapez (145 cm), Hände fest außerhalb der Schultern, Ellbogen nach unten; Stand etwas breiter als
+Stange auf dem oberen Trapez (147 cm), Hände fest außerhalb der Schultern, Ellbogen nach unten; Stand etwas breiter als
 schulterbreit; Kopf und Brust hoch.
 
 ## Ablauf (eine Wiederholung 1,6 s)
 
-1. **Gegenbewegung (0,0–0,4 s):** Knie 70°, Becken 90 → 65 cm, Rumpf 25° vor; Stange sinkt 25 cm.
+1. **Gegenbewegung (0,0–0,4 s):** Knie 70°, Becken 93 → 75 cm, Rumpf 25° vor; Stange sinkt 24 cm.
 2. **Sprung (0,4–1,0 s):** Streckung, Füße 15 cm hoch; die Hände drücken die Stange fest auf den Rücken.
 3. **Landung (1,0–1,6 s):** Ballen, Ferse, Knie federn auf 60°.
 
@@ -26,7 +26,7 @@ schulterbreit; Kopf und Brust hoch.
 
 | Punkt | Bahn |
 |---|---|
-| Stange | 145 → 120 → 160 → 125 cm, senkrecht |
+| Stange | 147 → 123 → 172 (Flug) → 129 → 147 cm, senkrecht |
 
 ## Bleibt ruhig
 
