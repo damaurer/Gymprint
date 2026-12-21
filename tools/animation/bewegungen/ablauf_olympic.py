@@ -532,3 +532,44 @@ mv('ex-clean-pull', _CL,
    {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.80], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (100, 2)}, 'X': {'knieR': (4, 3)}})
+
+
+def shrug(p, dz):
+    """Schultergürtel um dz heben (Schlüsselbeine kippen nach oben; Schultergelenke hängen daran)."""
+    from lib import fk
+    from ablauf_lib import dir_to
+    f = fk(p, ROOT0)
+    q = dict(p)
+    for sd in 'LR':
+        a, b = f['clav' + sd]
+        q['clav' + sd] = dir_to('clav' + sd, [b[0] - a[0], b[1] - a[1], b[2] - a[2] + dz])
+    return q
+
+
+# ---------- #2263 Schulterheben in der Umsetzhaltung ----------
+# Langhantel 80 kg (rote Bumper), Stand hüftbreit, Griff 55 cm; Knie 20°, Rumpf 20° vor, Arme gestreckt:
+# Stange an den Oberschenkeln 79 cm. Der Schultergürtel hebt sich 8 cm (Schlüsselbeine kippen), Arme bleiben gestreckt;
+# halten, senken.
+CS_BODY = (20.0, 20.0, -0.03)
+
+
+def cs_poses():
+    b = lb_body(*CS_BODY)
+    S = lb_hang_clear(b)
+    U = lb_hang_clear(shrug(b, 0.085))
+    keys = [(0, 'S', S), (12, 'U', U), (19, 'U1', U), (48, 'S1', S)]
+    return timed(keys, 52)
+
+
+_CS, _CS_KEYS = cs_poses()
+mv('ex-clean-shrug', _CS,
+   ('Langhantel 80 kg; Stand hüftbreit, Griff 55 cm; Knie 20°, Rumpf 20° vor, Arme gestreckt: Stange an den '
+    'Oberschenkeln (79 cm), Schultergelenke 138 cm.',
+    {'U': 'Hochziehen: Schultern steigen 8 cm (146 cm), Arme bleiben gestreckt; Stange 86 cm.',
+     'S1': 'Senken in die Ausgangslage.'},
+    'Ellbogen gestreckt, Rumpfwinkel.',
+    'Schulterkreisen.'),
+   seq_of(_CS_KEYS),
+   {'cam': [-2.4, -3.2, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=_GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (20, 2), 'rumpf': (20, 2)}, 'U': {'ellbogenR': (2, 3)}})

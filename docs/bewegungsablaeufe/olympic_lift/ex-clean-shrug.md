@@ -13,19 +13,19 @@ Gerät: [Langhantel](../geraete/langhantel.md) 80 kg.
 
 ## Ausgangsposition
 
-Stand hüftbreit; Griff 55 cm; Stange 68 cm (Oberschenkelmitte); Knie 20°, Hüfte 25°, Rumpf 20° vor.
+Stand hüftbreit; Griff 55 cm; Knie 20°, Rumpf 20° vor (Hüfte 28°); mit gestreckten Armen liegt die Stange am unteren Drittel der Oberschenkel, 79 cm (68 cm reichen die Arme in dieser Haltung nicht).
 
 ## Ablauf (eine Wiederholung 2,0 s)
 
-1. **Hochziehen (0,0–0,5 s):** Schulterblätter steigen 8 cm, Arme bleiben gestreckt; Stange 68 → 76 cm.
+1. **Hochziehen (0,0–0,5 s):** Schulterblätter steigen 8 cm, Arme bleiben gestreckt; Stange 79 → 86 cm.
 2. **Halten (0,5–0,8 s); senken (0,8–2,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 68 cm | 76 cm | senkrecht |
-| Schultern | 136 cm | 144 cm | senkrecht |
+| Stange | 79 cm | 86 cm | senkrecht |
+| Schultern | 138 cm | 146 cm | senkrecht |
 
 ## Bleibt ruhig
 
