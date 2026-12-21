@@ -3620,3 +3620,78 @@ mv('ex-split-jump', _SX,
    bt_seq(_SX_KEYS),
    {'cam': [-3.4, 0.0, 0.90], 'target': [0.0, 0.0, 0.80], 'lens': 30},
    soll={'Q': {'knieR': (90, 2)}, 'F1': {'knieR': (3, 3), 'knieL': (5, 3)}})
+
+
+# ---------- #2247 Wechselsprünge im Ausfallschritt ----------
+# Aus dem Stand hüftbreit kleiner Sprung in die Schrittstellung (rechtes Sprunggelenk 35 cm vor, linkes 35 cm hinter der
+# Ausgangsstelle, hinten auf dem Ballen), Knie vorn 50°; sofort hoch, Füße 15 cm über dem Boden, Wechsel (links vorn);
+# mit einem kleinen Sprung zurück in den Stand (Schleife).
+SQ_A = 0.35
+SQ_X = 0.09
+
+
+def sq_split(front, knee, lean=6.0, heel_f=0.0, heel_b=0.15, arms=None):
+    rear = 'L' if front == 'R' else 'R'
+    legs = {front: ('g', -SQ_A, heel_f, 0.0, 0.0, SQ_X), rear: ('g', SQ_A, heel_b, 0.0, 0.0, SQ_X)}
+    return knee_at(lambda z: gs_pose(0.0, z, lean, legs, arms, head=0.0), knee, front, 0.50, 1.10)
+
+
+def sq_arms(front, a, b):
+    o = 'L' if front == 'R' else 'R'
+    return {o: (a, 80.0), front: (b, 80.0)}
+
+
+def sq_poses():
+    from ablauf_lib import joint
+    hz = lambda p: (joint(p, 'thighL')[2] + joint(p, 'thighR')[2]) / 2
+    stand = lambda knee, heel, arms: knee_at(lambda z: gs_pose(0.0, z, 3.0, {sd: ('g', 0.0, heel, 0.0, 0.0, SQ_X)
+                                                                             for sd in 'LR'}, arms, head=0.0), knee,
+                                             'R', 0.60, 1.10)[0]
+    S = stand(5.0, 0.0, {sd: (10.0, 80.0) for sd in 'LR'})
+    C = stand(30.0, 0.0, {sd: (-20.0, 80.0) for sd in 'LR'})
+    T0 = stand(5.0, 0.12, {sd: (40.0, 80.0) for sd in 'LR'})
+    QR, _ = sq_split('R', 50.0, arms=sq_arms('R', 40.0, -30.0))
+    QL, _ = sq_split('L', 50.0, arms=sq_arms('L', 40.0, -30.0))
+    DR, _ = sq_split('R', 20.0, heel_f=0.04, arms=sq_arms('R', 30.0, -10.0))
+    DL, _ = sq_split('L', 20.0, heel_f=0.04, arms=sq_arms('L', 30.0, -10.0))
+    TR, _ = sq_split('R', 5.0, heel_f=0.14, heel_b=0.20, arms=sq_arms('R', 70.0, 10.0))
+    TL, _ = sq_split('L', 5.0, heel_f=0.14, heel_b=0.20, arms=sq_arms('L', 70.0, 10.0))
+    D0 = stand(20.0, 0.05, {sd: (20.0, 80.0) for sd in 'LR'})
+
+    def flight(a, b, za, zb, n, ys, arms, tag):
+        """Flug: Sprunggelenke gleiten von ys[Seite][0] nach ys[Seite][1], Füße bis 15 cm über dem Boden."""
+        zf, apex = ballistic(za, zb, n)
+        out = []
+        for i in range(1, n):
+            u = i / n
+            w = 3 * u * u - 2 * u ** 3
+            legs = {sd: ('g', y0 + (y1 - y0) * w, 0.10, 0.15 * math.sin(math.pi * u) ** 0.7, 0.0, SQ_X)
+                    for sd, (y0, y1) in ys.items()}
+            out.append((i, '%s%d' % (tag, i), gs_pose(0.0, zf(i), 4.0, legs, arms, head=0.0)))
+        return out, apex
+
+    keys = [(0, 'S', S), (2, 'C', C), (4, 'T0', T0)]
+    f1, a1 = flight(T0, DR, hz(T0), hz(DR), 4, {'R': (0.0, -SQ_A), 'L': (0.0, SQ_A)}, {sd: (40.0, 80.0) for sd in 'LR'}, 'A')
+    keys += [(4 + i, n, p) for i, n, p in f1] + [(8, 'DR', DR), (10, 'QR', QR), (12, 'TR', TR)]
+    f2, a2 = flight(TR, DL, hz(TR), hz(DL), 8, {'R': (-SQ_A, SQ_A), 'L': (SQ_A, -SQ_A)}, sq_arms('R', 70.0, 10.0), 'W')
+    keys += [(12 + i, n, p) for i, n, p in f2] + [(20, 'DL', DL), (23, 'QL', QL), (25, 'TL', TL)]
+    f3, a3 = flight(TL, D0, hz(TL), hz(D0), 5, {'L': (-SQ_A, 0.0), 'R': (SQ_A, 0.0)}, {sd: (30.0, 80.0) for sd in 'LR'}, 'B')
+    keys += [(25 + i, n, p) for i, n, p in f3] + [(30, 'D0', D0)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 34) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (hz(QR), a2, a1, a3)
+
+
+_SQ, _SQ_KEYS, _SQ_Z = sq_poses()
+mv('ex-split-squats', _SQ,
+   ('Stand hüftbreit, Becken 94 cm.',
+    {'T0': 'Kleiner Sprung in die Schrittstellung.',
+     'QR': 'Rechter Fuß 35 cm vor, linker 35 cm hinter der Ausgangsstelle (auf dem Ballen); Knie vorn 50°, Becken 77 cm.',
+     'TR': 'Aus der Abwärtsbewegung sofort hoch.',
+     'W4': 'Wechsel in der Luft: Becken 104 cm, Füße gut 15 cm über dem Boden.',
+     'QL': 'Links vorn, rechts hinten; Knie vorn 50°.',
+     'D0': 'Mit einem kleinen Sprung zurück in den Stand.'},
+    'Rumpf.',
+    'Kein tiefer Ausfallschritt bis zum Boden.'),
+   bt_seq(_SQ_KEYS),
+   {'cam': [-3.4, 0.0, 0.90], 'target': [0.0, 0.0, 0.80], 'lens': 32},
+   soll={'QR': {'knieR': (50, 2)}, 'QL': {'knieL': (50, 2)}})

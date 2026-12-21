@@ -18,14 +18,14 @@ Stand hüftbreit.
 ## Ablauf (eine Wiederholung 1,0 s)
 
 1. **In die Schrittstellung (0,0–0,4 s):** kleiner Sprung, rechter Fuß landet 35 cm vor, linker 35 cm hinter der
-   Ausgangsstelle; Knie beugen auf 50°, Becken sinkt auf 72 cm.
+   Ausgangsstelle; Knie vorn beugt auf 50°, Becken sinkt auf 77 cm.
 2. **Abspringen mit Wechsel (0,4–1,0 s):** sofort hoch, Füße 15 cm über dem Boden, Wechsel: links vorn, rechts hinten.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Becken | 72 ↔ 100 cm |
+| Becken | 77 ↔ 104 cm |
 | Füße | wechseln 70 cm |
 
 ## Bleibt ruhig
