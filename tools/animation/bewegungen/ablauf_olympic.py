@@ -2578,3 +2578,38 @@ mv('ex-smith-machine-hang-power-clean', _SMC,
    {'cam': [-3.6, -1.2, 1.00], 'target': [0.0, -0.10, 0.95], 'lens': 30},
    props=_GR.multipresse(SM_Y, 'BAR', scheiben=1),
    soll={'S': {'knieR': (15, 2)}, 'C': {'knieR': (80, 3)}})
+
+
+# ---------- #2304 Snatch Balance ----------
+# Wie #2277, aber die Füße springen: Stange hinten auf dem Trapez (147 cm), Reißgriff 120 cm, Füße hüftbreit. Dip mit
+# Knie 25° (Becken 2 cm tiefer), Anstoß (Stange 3 cm vom Rücken), die Füße springen auf Schulterbreite, Fang in der
+# Überkopfkniebeuge (Knie 115°, Stange 141 cm, Becken 53 cm), aufstehen, zurück auf den Rücken, Füße hüftbreit.
+def sbl_poses():
+    S = lb_back_at(4.0, 6.0, **CP_FEET)
+    D = lb_back_at(25.0, 8.0, head=12.0, **CP_FEET)
+    V = hb_bar(lb_body(3.0, 4.0, -0.06, heel=0.03, head=HB_HEAD, **CP_FEET), S['BBz'] + 0.03)
+    V2 = hb_bar(lb_body(60.0, 14.0, 0.0, head=22.0, **CP_WIDE), 1.70)
+    C = sn_over(*SN_CATCH)
+    O = sn_over(4.0, 0.0, 0.0)
+    B0 = hb_bar(lb_body(4.0, 6.0, -0.06, head=22.0, **CP_WIDE), 1.82, 0.16)
+    B1 = hb_bar(lb_body(4.0, 8.0, -0.06, head=22.0, **CP_FEET), 1.66)
+    keys = [(0, 'S', S), (5, 'D', D), (7, 'V', V), (12, 'V2', V2), (17, 'C', C), (21, 'C1', C)] + \
+        sn_over_path(24, 60, SN_CATCH, (4.0, 0.0, 0.0), step=4, name='R') + \
+        [(60, 'O', O), (66, 'O1', O), (74, 'B0', B0), (82, 'B1', B1), (92, 'S2', S)]
+    return timed(keys, 108)
+
+
+_SBL, _SBL_KEYS = sbl_poses()
+mv('ex-snatch-balance', _SBL,
+   ('Langhantel 30 kg hinten auf dem oberen Trapez (147 cm), Reißgriff 120 cm; Füße hüftbreit, 10° auswärts.',
+    {'D': 'Dip: Knie 25°, Rumpf aufrecht.',
+     'V': 'Anstoß: kurze Streckung, die Stange löst sich 3 cm vom Rücken.',
+     'V2': 'Darunter: die Arme drücken den Körper nach unten, die Füße springen auf Schulterbreite.',
+     'C': 'Fang in der Überkopfkniebeuge: Knie 115°, Becken 53 cm, Arme gestreckt, Stange 141 cm über dem Mittelfuß.',
+     'O': 'Aufstehen (186 cm), Stange hinter dem Kopf zurück auf den Rücken, Füße hüftbreit.'},
+    'Stange bleibt fast auf gleicher Höhe.',
+    'Stange wird erst hochgedrückt, dann gehockt.'),
+   seq_of(_SBL_KEYS),
+   {'cam': [-4.2, -1.0, 1.10], 'target': [0.0, -0.05, 1.05], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=HL_PLATE),
+   soll={'D': {'knieR': (25, 2)}, 'C': {'knieR': (115, 3)}})

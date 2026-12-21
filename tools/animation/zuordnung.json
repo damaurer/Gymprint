@@ -3833,7 +3833,7 @@
   "motion": "m-snatch"
  },
  "ex-snatch-balance": {
-  "motion": "m-snatch-balance"
+  "motion": "a-snatch-balance"
  },
  "ex-snatch-deadlift": {
   "motion": "m-snatch-deadlift"
