@@ -865,3 +865,112 @@ mv('ex-bicycling', _BI,
    props=bi_props(),
    soll={'A0': {'knieR': (108, 3), 'huefteR': (102, 3), 'ellbogenR': (42, 3)},
          'A4': {'knieR': (23, 3)}})
+
+
+# ---------- #2156 Bronco (Pendellauf, Wende am Hütchen) ----------
+# Laufposen aus ablauf_sprint.run_pose, je Pose mit der Hüfte bei y 0 gebaut, dann gedreht (turned) und an ihren Platz
+# geschoben (Weltkoordinaten, Lauf nach −y, Hütchen bei y 0 rechts der Laufbahn). Lauf 15 km/h: Schritt 1,25 m in
+# 0,3 s (Landen → Abdruck 3 Bilder, Flug 4 Bilder); Abbremsen mit vier Schritten von 50 cm, Becken sinkt auf 75 cm,
+# Rumpf 10° zurück; Wende 180° über links in zwei kurzen Schritten; drei kurze Antrittsschritte, dann Lauf zurück.
+BR_CONE = (-0.32, 0.0)
+BRO_HZ = 0.95
+
+
+def _local_run(kind, side, hz, lean, reach=0.20, back=0.25):
+    from ablauf_sprint import drive, land, run_pose, toe_off, trail
+    other = 'R' if side == 'L' else 'L'
+    if kind == 'land':
+        p = run_pose((0.0, hz), lean, land(side, -reach), trail(other, (0.0, hz)), other)
+    else:
+        p = run_pose((0.0, hz), lean, toe_off(side, back), drive(other, (0.0, hz)), side)
+    for k in ('LINEx', 'LINEy', 'LINEz'):
+        p.pop(k, None)
+    return p
+
+
+def _place(p, y, deg=0.0, x=0.0):
+    from ablauf_lunge import turned
+    q = turned(p, deg) if deg else dict(p)
+    return dict(q, dx=q['dx'] + x, dy=q['dy'] + y)
+
+
+def _brake(side, hz, lean):
+    """Bremsschritt: Fuß setzt 35 cm vor der Hüfte flach auf, anderer Fuß noch hinten am Boden (Ballen)."""
+    from ablauf_sprint import stance_body
+    from ablauf_lunge import _deg_foot
+    sx = 1 if side == 'L' else -1
+    ox = -sx
+    p = stance_body((0.0, hz), lean, lean, {side: ((sx * 0.10, -0.35, LG_ANK), _deg_foot(8.5)),
+                                            ('R' if side == 'L' else 'L'): ((ox * 0.10, 0.30, 0.12), _deg_foot(45.0))})
+    from ablauf_sprint import arm
+    return arm(arm(p, 'L', 30.0 if side == 'R' else -20.0, 90.0), 'R', 30.0 if side == 'L' else -20.0, 90.0)
+
+
+def _crouch(hz, lean, wide=0.20, rear=0.0):
+    """Tiefe Wendestellung: Füße 40 cm auseinander, flach, Knie gebeugt."""
+    from ablauf_sprint import arm, stance_body
+    from ablauf_lunge import _deg_foot
+    p = stance_body((0.0, hz), lean, lean, {'L': ((wide, rear, LG_ANK), _deg_foot(8.5)),
+                                            'R': ((-wide, -rear, LG_ANK), _deg_foot(8.5))})
+    return arm(arm(p, 'L', 20.0, 90.0), 'R', 20.0, 90.0)
+
+
+def bronco():
+    P, seq = {}, []
+    y = 10.50                                  # Hüfte beim ersten Aufsetzen (außerhalb des Bildes)
+    names = []
+    side = 'L'
+    for i in range(7):                          # Lauf 0,0–2,0 s: sieben Schritte zu 1,25 m (Landen, Abdruck)
+        P['RL%d' % i] = _place(_local_run('land', side, BRO_HZ, 12.0), y)
+        P['RT%d' % i] = _place(_local_run('toe', side, BRO_HZ, 12.0), y - 0.42)
+        names += [('RL%d' % i, 3), ('RT%d' % i, 4)]
+        y -= 1.25
+        side = 'R' if side == 'L' else 'L'
+    # y ist jetzt die Hüfte beim nächsten Aufsetzen: vier Bremsschritte zu 50 cm, Becken 92 → 75 cm, Rumpf → −10°
+    for i, (hz, lean) in enumerate(((0.90, 0.0), (0.85, -5.0), (0.80, -8.0), (0.75, -10.0))):
+        P['B%d' % i] = _place(_brake(side, hz, lean), y)
+        names.append(('B%d' % i, 5))
+        y -= 0.50
+        side = 'R' if side == 'L' else 'L'
+    # Wende 2,8–3,4 s: rechter Fuß tippt neben dem Hütchen, Drehung über links (zwei kurze Schritte)
+    P['W0'] = _place(_crouch(0.75, 5.0, 0.20, 0.05), y + 0.30, 70.0)
+    P['W1'] = _place(_crouch(0.76, 10.0, 0.20, -0.05), y + 0.35, 140.0)
+    P['W2'] = _place(_crouch(0.78, 20.0, 0.18, 0.15), y + 0.35, 180.0)
+    names += [('W0', 5), ('W1', 5), ('W2', 5)]
+    # Antritt 3,4–6,0 s nach +y: drei kurze Schritte (60, 80, 100 cm), dann Lauf
+    y += 0.35
+    side = 'L'
+    for i, (st, lean) in enumerate(((0.60, 35.0), (0.80, 28.0), (1.00, 20.0))):
+        y += st
+        P['A%d' % i] = _place(_local_run('toe', side, 0.90 + 0.02 * i, lean, back=0.30), y, 180.0)
+        names.append(('A%d' % i, 6))
+        side = 'R' if side == 'L' else 'L'
+    for i in range(6):
+        y += 0.42
+        P['RB%d' % i] = _place(_local_run('land', side, BRO_HZ, 12.0), y, 180.0)
+        y += 0.83
+        P['RC%d' % i] = _place(_local_run('toe', side, BRO_HZ, 12.0), y, 180.0)
+        names += [('RB%d' % i, 3), ('RC%d' % i, 4)]
+        side = 'R' if side == 'L' else 'L'
+    for i in range(len(names)):
+        a, f = names[i]
+        b = names[(i + 1) % len(names)][0]
+        seq.append([a, b, f])
+    return P, seq
+
+
+_BRO, _BRO_SEQ = bronco()
+mv('ex-bronco', _BRO,
+   ('Hütchen bei 0 m (rechts der Laufbahn); die Figur läuft mit 15 km/h darauf zu.',
+    {'RL0': 'Lauf: Schritt 1,25 m, Becken 95 cm, Rumpf 12° vor.',
+     'B3': 'Vierter Bremsschritt: Becken 75 cm, Rumpf 10° zurück, Fuß setzt vor der Hüfte auf.',
+     'W1': 'Wende über links, tiefe Stellung.',
+     'W2': 'Gedreht (180°), Rumpf lehnt in die neue Richtung.',
+     'A0': 'Erster Antrittsschritt (60 cm), Rumpf 35° vor.'},
+    'Kopf.',
+    'Füße am Boden in den Bremsschritten und der Wende; beim Laufen Flugphasen.'),
+   _BRO_SEQ,
+   {'cam': [-7.5, 0.6, 1.20], 'target': [0.0, 0.6, 0.85], 'lens': 45},
+   props=__import__('geraete').huetchen(BR_CONE[0], BR_CONE[1]),
+   soll={'B3': {'becken': (None, None, 75), 'rumpf': (-10, 2)},
+         'RL0': {'becken': (None, None, 95)}})

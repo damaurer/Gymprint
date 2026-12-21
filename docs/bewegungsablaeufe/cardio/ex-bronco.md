@@ -19,7 +19,7 @@ Laufend zur Markierung (Tempo 15 km/h).
 
 1. **Anlaufen (0,0–2,0 s):** Lauf wie [Laufen im Freien](ex-outdoor-running.md), schneller (Doppelschritt 0,6 s).
 2. **Abbremsen (2,0–2,8 s):** vier kurze Schritte (je 50 cm), Rumpf richtet sich auf und lehnt 10° zurück; Becken sinkt auf
-   75 cm (Knie 50°).
+   75 cm (vorderes Knie 72°, hinteres 56°: mit 10° Rücklage und dem Fuß 35 cm vor der Hüfte reicht 50° nicht für 75 cm).
 3. **Wenden (2,8–3,4 s):** der rechte Fuß tippt neben das Hütchen, Drehung 180° über links mit zwei kurzen Schritten;
    Rumpf neigt sich in die neue Richtung.
 4. **Antritt (3,4–6,0 s):** drei kurze kräftige Schritte, dann Lauf zurück.
