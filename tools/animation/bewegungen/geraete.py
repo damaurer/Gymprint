@@ -681,3 +681,51 @@ def klimmzugstange(y, oben=2.25, mitte_x=0.0, breit=1.20):
         out.append(rohr([x + sx * (breit / 2 - 0.02), y, z], [x + sx * 0.70, y, z], 0.02, SCHWARZ))
         out.append(quader(x + sx * 0.70 - 0.05, x + sx * 0.70 + 0.05, y - 0.30, y + 0.30, 0.0, 0.03, SCHWARZ))
     return out
+
+
+# ---------- Air Bike (cardiogeraete.md, #1890) ----------
+def _ring_yz(cx, cy, cz, r, tube, n, color):
+    """Ring in der Ebene x = cx (Achse quer) aus n kurzen Rohren."""
+    import math
+    out = []
+    for k in range(n):
+        a0, a1 = 2 * math.pi * (k - 0.3) / n, 2 * math.pi * (k + 1.3) / n
+        out.append(rohr([cx, cy + r * math.cos(a0), cz + r * math.sin(a0)],
+                        [cx, cy + r * math.cos(a1), cz + r * math.sin(a1)], tube, color))
+    return out
+
+
+def air_bike(bb, sattel, drehpunkt, luefter, r_luefter=0.325):
+    """Air Bike wie ein Fahrradergometer: Tretlager bb = (y, z), Sattel 26 × 16 cm mit Oberseite bei sattel = (y, z)
+    (Mitte der Sitzfläche), Lüfterrad Ø 65 cm mit Gitter vorn (Mitte luefter = (y, z), Achse quer), Drehpunkte der
+    Armhebel bei drehpunkt = (y, z) außen am Rahmen. Bewegte Teile (Kurbeln, Pedale, Hebel, Lüfterflügel) kommen aus
+    den Pose-Punkten der Bewegung (air_bike_teile)."""
+    by, bz = bb
+    sy, sz = sattel
+    py, pz = drehpunkt
+    fy, fz = luefter
+    dunkel, grau = '#1B1E24', '#3A3E48'
+    out = [quader(-0.30, 0.30, sy + 0.30, sy + 0.37, 0.0, 0.06, dunkel),                    # hinterer Standfuß
+           quader(-0.30, 0.30, fy - 0.10, fy - 0.03, 0.0, 0.06, dunkel),                    # vorderer Standfuß
+           rohr([0.0, sy + 0.33, 0.07], [0.0, fy - 0.06, 0.07], 0.035, dunkel),              # Bodenholm
+           rohr([0.0, sy + 0.12, 0.07], [0.0, sy + 0.02, sz - 0.12], 0.035, grau),          # Sattelstütze
+           rohr([0.0, sy + 0.08, 0.40], [0.0, by, bz], 0.035, grau),                        # zum Tretlager
+           rohr([0.0, by, bz], [0.0, fy, fz], 0.045, dunkel),                               # Kettenkasten
+           rohr([-0.07, by, bz], [0.07, by, bz], 0.045, dunkel),                            # Tretlager
+           rohr([0.0, fy, 0.07], [0.0, fy, fz], 0.035, dunkel),                             # Lüfterstütze
+           rohr([0.0, fy + 0.10, fz + r_luefter - 0.02], [0.0, py, pz + 0.55], 0.04, grau),  # Säule zur Konsole
+           rohr([-0.26, py, pz], [0.26, py, pz], 0.025, grau),                              # Querachse der Hebel
+           rohr([0.0, py, pz], [0.0, py - 0.10, pz - 0.05], 0.03, grau),
+           kipp_quader([0.0, py - 0.02, pz + 0.62], [0.12, 0.09, 0.03], -30, '#1E2128'),     # Konsole
+           # Sattel: hinten 16 cm breit, Nase 8 cm breit, 26 cm lang
+           quader(-0.08, 0.08, sy - 0.01, sy + 0.13, sz - 0.06, sz, '#20232A'),
+           quader(-0.04, 0.04, sy - 0.13, sy - 0.01, sz - 0.055, sz - 0.005, '#20232A'),
+           rohr([-0.11, fy, fz], [0.11, fy, fz], 0.04, METALL, 0.6)]                       # Nabe
+    for sx in (-1, 1):                                                                     # Gitterkorb
+        out += _ring_yz(sx * 0.11, fy, fz, r_luefter, 0.018, 96, '#2A2E37')
+    for k in range(12):
+        import math
+        a = 2 * math.pi * k / 12
+        yy, zz = fy + r_luefter * math.cos(a), fz + r_luefter * math.sin(a)
+        out.append(rohr([-0.11, yy, zz], [0.11, yy, zz], 0.008, '#2A2E37'))
+    return out

@@ -223,3 +223,128 @@ mv('ex-4-count-burpees', {'S': _BS, 'Q': _BQ, 'P': _BP, 'J': bp_air(0.30, 0.55, 
                'griffR': (None, 30, None)},
          'P': {'huefteR': (0, 4), 'knieR': (0, 3), 'ellbogenR': (0, 4), 'schulterR': (None, None, 59),
                'knoechelR': (None, -98, 10), 'griffR': (None, 30, None)}})
+
+
+# ---------- #2148/#2149 Air Bike ----------
+# Tretlager bei y 0, 30 cm hoch, Kurbel 17 cm; Hüftmitte AB_HIP so, dass das Knie unten 25° und oben 110° gebeugt
+# ist (Fuß fest AB_FOOT° Zehen abwärts, Ballen 4,5 cm über der Pedalachse). Armhebel um AB_PIV (Länge AB_LEV), mit
+# der Kurbel gekoppelt: rechter Griff ganz vorn, wenn die rechte Kurbel oben steht (phi 0); dann tritt rechts nach
+# vorn unten, während die linke Hand nach vorn drückt und die rechte zieht. Lüfterflügel F0–F5 drehen mit.
+AB_BB = (0.0, 0.30)
+AB_R = 0.17
+AB_HIP = (0.31, 1.022)
+AB_FOOT = -12.0
+AB_PIV = (-0.1326, 0.45)
+AB_LEV = 0.75
+AB_SWING = 13.49             # Hebelausschlag ± Grad: Griffweg 35 cm, vorn Ellbogen 15° (hinten 106°, mehr erlaubt der
+                             # Griff 120 cm hoch nicht); AB_PIV mit ab_swing bestimmt
+AB_GX = 0.25                 # Griffe 50 cm auseinander
+AB_FAN = (-0.62, 0.55)
+AB_SADDLE = (0.33, 0.955)          # Oberseite unter dem tiefsten Punkt des Gesäßes (Netz geprüft)
+
+
+def _ped(phi):
+    a = math.radians(phi)
+    return AB_BB[0] - AB_R * math.sin(a), AB_BB[1] + AB_R * math.cos(a)
+
+
+def _grip(psi):
+    a = math.radians(psi)
+    return AB_PIV[0] - AB_LEV * math.sin(a), AB_PIV[1] + AB_LEV * math.cos(a)
+
+
+def ab_legs(phi, lean, swing=None):
+    from ablauf_carry import _blen, arm_exact
+    fl = _blen('footR')
+    p = body((0.0, AB_HIP[0], AB_HIP[1]), lean, head=lean * 0.5)
+    th = math.radians(AB_FOOT)
+    f = [0.0, -math.cos(th), math.sin(th)]
+    for sd, sx, ph in (('R', -1, phi), ('L', 1, phi + 180)):
+        y, z = _ped(ph)
+        p = ankle_to(p, sd, [sx * 0.10, y - f[1] * fl, z + 0.045 - f[2] * fl], pole=(sx * 0.1, -1.0, 0.3))
+        p['foot' + sd] = dir_to('foot' + sd, f)
+        p['P%sx' % sd], p['P%sy' % sd], p['P%sz' % sd] = sx * 0.10, y, z
+        p['Q%sx' % sd], p['Q%sy' % sd], p['Q%sz' % sd] = sx * 0.16, y, z
+        p['K%sx' % sd], p['K%sy' % sd], p['K%sz' % sd] = sx * 0.075, y, z
+    if swing is not None:
+        for sd, sx, sg in (('R', -1, 1), ('L', 1, -1)):
+            gy, gz = _grip(sg * swing * math.cos(math.radians(phi)))
+            p = arm_exact(p, sd, [sx * AB_GX, gy, gz], [sx * 0.6, 0.5, -1.0])
+            p['G%sx' % sd], p['G%sy' % sd], p['G%sz' % sd] = sx * AB_GX, gy, gz
+            for k, dz in (('a', -0.08), ('b', 0.08)):
+                p['G%s%sx' % (sd, k)], p['G%s%sy' % (sd, k)], p['G%s%sz' % (sd, k)] = sx * AB_GX, gy, gz + dz
+    return p
+
+
+def ab_pose(phi, lean, fan, swing=AB_SWING):
+    p = ab_legs(phi, lean, swing)
+    for k in range(6):
+        a = math.radians(fan + 60 * k)
+        p['F%dx' % k], p['F%dy' % k], p['F%dz' % k] = 0.0, AB_FAN[0] + 0.30 * math.cos(a), AB_FAN[1] + 0.30 * math.sin(a)
+    return p
+
+
+def ab_props():
+    import geraete as G
+    out = G.air_bike(AB_BB, AB_SADDLE, AB_PIV, AB_FAN)
+    dark = '#1B1E24'
+    for sd, sx in (('R', -1), ('L', 1)):
+        out.append(G.rohr([sx * 0.075, AB_BB[0], AB_BB[1]], 'p:K%s' % sd, 0.014, '#9AA0AB', 0.6))    # Kurbel
+        out.append(G.rohr('p:K%s' % sd, 'p:Q%s' % sd, 0.012, '#9AA0AB', 0.6))                         # Pedalachse
+        out.append(G.rohr('p:P%s' % sd, 'p:Q%s' % sd, 0.022, dark))                                    # Pedal
+        out.append(G.rohr([sx * AB_GX, AB_PIV[0], AB_PIV[1]], 'p:G%s' % sd, 0.02, '#3A3E48'))          # Hebel
+        out.append(G.rohr('p:G%sa' % sd, 'p:G%sb' % sd, 0.018, dark))                                  # Griff
+    for k in range(6):
+        out.append(G.rohr([0.0, AB_FAN[0], AB_FAN[1]], 'p:F%d' % k, 0.012, '#6B707B'))                # Lüfterflügel
+    return out
+
+
+def ab_swing(lean=15.0):
+    """Hebelausschlag und Drehpunkt: Ellbogen vorn 15°, hinten 110° (nur zum Bestimmen)."""
+    import messung
+
+    def elbow(psi, piv):
+        global AB_PIV
+        old, AB_PIV = AB_PIV, piv
+        try:
+            p = ab_legs(0.0, lean, None)
+            from ablauf_carry import arm_exact
+            gy, gz = _grip(psi)
+            p = arm_exact(p, 'R', [-AB_GX, gy, gz], [-0.6, 0.5, -1.0])
+            return messung.winkel(p, ROOT0)[0]['ellbogenR']
+        finally:
+            AB_PIV = old
+    return elbow
+
+
+def ab_ring(prefix, lean):
+    return {'%s%d' % (prefix, k): ab_pose(45.0 * k, lean, 37.5 * k) for k in range(8)}
+
+
+def ab_seq(prefix, steps, laps, last=None):
+    """Umdrehungen über die Phasen prefix0–7 (je 45°), steps = Bilder je Schritt (8 Werte); der letzte Schritt
+    endet in last0 (Übergang in einen anderen Ring)."""
+    seq = []
+    for n in range(laps):
+        for k in range(8):
+            nxt = '%s%d' % (prefix, (k + 1) % 8)
+            if n == laps - 1 and k == 7 and last:
+                nxt = last + '0'
+            seq.append(['%s%d' % (prefix, k), nxt, steps[k]])
+    return seq
+
+
+_AI = dict(ab_ring('A', 15.0), **ab_ring('B', 20.0))
+mv('ex-assault-bike-intervals', _AI,
+   ('Sitz auf dem Air Bike (Sattel 96 cm), Füße auf den Pedalen, Hände an den Hebelgriffen (120 cm hoch, 50 cm '
+    'auseinander); rechte Kurbel oben.',
+    {'A0': 'Ruhig, Rumpf 15° vor: rechte Kurbel oben, rechter Griff ganz vorn (Ellbogen 15°), linker hinten (106°).',
+     'A4': 'Rechte Kurbel unten, rechtes Knie 25°; Griffe getauscht.',
+     'B0': 'Voll, Rumpf 20° vor, sonst wie A0.'},
+    'Becken auf dem Sattel; die Hebel laufen immer 35 cm (mit der Kurbel gekoppelt).',
+    'Becken auf dem Sattel, Füße auf den Pedalen, Hände an den Griffen.'),
+   ab_seq('A', [4, 3] * 4, 2, 'B') + ab_seq('B', [2] * 8, 5, 'A'),
+   {'cam': [-3.4, -0.10, 1.10], 'target': [0.0, -0.10, 0.85], 'lens': 32},
+   props=ab_props(),
+   soll={'A0': {'knieR': (110, 3), 'ellbogenR': (15, 2), 'ellbogenL': (106, 2)},
+         'A4': {'knieR': (26, 3), 'ellbogenR': (106, 2), 'ellbogenL': (15, 2)}})

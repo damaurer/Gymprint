@@ -15,16 +15,19 @@ Gerät: [Cardiogeräte](../geraete/cardiogeraete.md), Air Bike.
 
 Wie [Air Bike](ex-assault-bike.md).
 
-## Ablauf (Clip 6 s)
+## Ablauf (Clip 5,67 s)
 
-1. **Ruhig (0,0–2,0 s):** 50 Umdrehungen/min (1,2 s), Hebel 25 cm.
-2. **Voll (2,0–6,0 s):** 90 Umdrehungen/min (0,67 s), Hebel 40 cm, Rumpf 20° vor, Becken bleibt auf dem Sattel.
+1. **Ruhig (0,0–2,33 s):** zwei Umdrehungen mit 51/min (je 1,17 s), Rumpf 15° vor.
+2. **Voll (2,33–5,67 s):** fünf Umdrehungen mit 90/min (je 0,67 s), Rumpf 20° vor, Becken bleibt auf dem Sattel.
+
+Die Hebel sind mit den Kurbeln gekoppelt und laufen in beiden Abschnitten denselben Weg (35 cm, Ellbogen 15° ↔ 106°);
+nur das Tempo ändert sich.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Hebel | gegenläufig 25 bzw. 40 cm |
+| Hebel | gegenläufig 35 cm (fest mit der Kurbel gekoppelt) |
 
 ## Bleibt ruhig
 
