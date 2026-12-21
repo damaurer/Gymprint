@@ -2545,7 +2545,7 @@
   "motion": "m-tri-ext-machine"
  },
  "ex-man-maker": {
-  "motion": "m-man-maker"
+  "motion": "a-man-maker"
  },
  "ex-march-or-jog-in-place": {
   "motion": "a-march-or-jog-in-place"

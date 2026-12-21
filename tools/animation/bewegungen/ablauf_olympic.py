@@ -1805,3 +1805,68 @@ mv('ex-kettlebell-snatch', _KN,
    {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 0.95], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #2287 Man Maker ----------
+# Zwei 12,5-kg-Sechskanthanteln längs wie beim Devil Press (Griffmitten 33 cm auseinander, 36 cm vor den
+# Sprunggelenken), Stand mit Sprunggelenken 50 cm auseinander. Hocke, Füße springen in den Stütz (Füße 60 cm),
+# Liegestütz, Rudern rechts und links wie #2049, Füße vor, Umsetzen auf die Schultern wie #2271, Thruster (Becken 51 cm)
+# bis über den Kopf (203 cm), zurück. 8 s sind länger als ein Clip (höchstens 6 s): gekürzt auf 6 s.
+def mm_row(side):
+    """Rudern im Stütz auf den Hanteln wie #2049, verschoben auf die Griffe des Devil Press."""
+    from ablauf_anti_rotation import renegade_db
+    base = renegade_db()
+    dy = DV_GY - base['DBRy']
+    p = shift(renegade_db(side), (0.0, dy, 0.0))
+    for sd in 'LR':
+        p['DB%sy' % sd] += dy
+    return p
+
+
+def mm_poses(sq_knee=112.0):
+    S = dv_free(dv_stand(4.0, 2.0))
+    J1 = dv_air(0.28, 0.52, 74.0, 0.45, 0.28)
+    T = dv_plank(23.12)
+    B = dv_plank(10.0)
+    R = mm_row('R')
+    L = mm_row('L')
+    J2 = dv_air(0.22, 0.52, 72.0, 0.42, 0.30)
+    W = dv_squat(0.10, 0.38, 66.0, True)
+    X = shrug(dv_arms(dv_stand(5.0, -3.0, hy=0.0, heel=0.05), 0.0, 0.20), 0.04)
+    P = dc_pull(dv_stand(8.0, 0.0, hy=0.0, heel=0.03), 0.42)
+    C = dc_shoulder(dv_stand(40.0, 4.0))
+    Rk = dc_shoulder(dv_stand(4.0, 2.0))
+    D = dc_shoulder(dv_stand(sq_knee, 35.0))
+    U = dc_shoulder(dv_stand(30.0, 10.0))
+    O = dv_arms(dv_stand(4.0, 2.0), 180.0, DV_GX)
+    H = dv_arms(dv_stand(5.0, 4.0), 0.0, 0.22)
+    keys = [(0, 'S', S), (8, 'Q', W), (11, 'J1', J1), (14, 'T', T), (20, 'B', B), (26, 'T2', T), (32, 'R', R),
+            (37, 'T3', T), (43, 'L', L), (48, 'T4', T), (51, 'J2', J2), (55, 'W', W), (61, 'X', X), (64, 'P', P),
+            (68, 'C', C), (73, 'Rk', Rk), (81, 'D', D), (87, 'U', U), (92, 'O', O), (100, 'O1', O), (106, 'Rk2', Rk),
+            (113, 'H', H), (123, 'W2', W), (134, 'S2', S)]
+    return timed(keys, 144)
+
+
+def _MM_DB(pt):
+    from ablauf_anti_rotation import dumbbell_props
+    return dumbbell_props(pt, 0.34, 0.10, 0.055, axis='y')       # 12,5 kg wie #2049
+
+
+_MM, _MM_KEYS = mm_poses()
+mv('ex-man-maker', _MM,
+   ('Zwei 12,5-kg-Sechskanthanteln längs, Griffmitten 33 cm auseinander, 36 cm vor den Sprunggelenken; Stand mit '
+    'Sprunggelenken 50 cm auseinander, Fußspitzen 20° außen.',
+    {'Q': 'Hocke, Hände an den Griffen.',
+     'T': 'Füße springen 81 cm zurück in den Stütz auf den Hanteln (Füße 60 cm auseinander).',
+     'B': 'Liegestütz: Ellbogen 123°, Schultergelenke 31 cm.',
+     'R': 'Rudern rechts: Hantel 30 cm hoch neben die Rippen, Becken waagerecht; dann links.',
+     'W': 'Füße springen zu den Händen.',
+     'C': 'Umsetzen: Hüftstreckung, Hanteln auf die vorderen Schultern (Griffe parallel, 144 cm).',
+     'D': 'Thruster: Kniebeuge (Hüftgelenke 51 cm), aus der Aufwärtsbewegung die Hanteln gestreckt über den Kopf (203 cm).',
+     'H': 'Zurück: Hanteln über die Schultern vor die Oberschenkel und in der Hocke ablegen, aufstehen.'},
+    'Becken beim Rudern.',
+    'Hüfte dreht beim Rudern auf.'),
+   seq_of(_MM_KEYS),
+   {'cam': [-2.3, -2.4, 1.00], 'target': [0.0, -0.35, 0.70], 'lens': 30},
+   props=[o for sd in 'LR' for o in _MM_DB('DB' + sd)],
+   soll={'D': {'knieR': (112, 3)}, 'O': {'ellbogenR': (2, 3)}})
