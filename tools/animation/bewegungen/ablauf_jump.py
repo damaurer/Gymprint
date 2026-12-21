@@ -2694,3 +2694,71 @@ mv('ex-plyo-push-up', _PP,
    {'cam': [-3.0, -0.75, 0.50], 'target': [0.0, -0.75, 0.40], 'lens': 32},
    soll={'S': {'ellbogenR': (3, 3), 'schulterR': (None, None, 58)}, 'D': {'ellbogenR': (90, 3)},
          'F': {'schulterR': (None, None, 68)}, 'L': {'ellbogenR': (20, 3)}})
+
+
+# ---------- #2235 Schneller Sprung ----------
+# Kasten 45 cm, Vorderkante 40 cm vor den Zehen. Hüpfer auf die Box (Landung flach, Knie 70°), sofort volle Streckung
+# mit Armen senkrecht, Sprung 30 cm hoch nach vorn über die Box hinaus, Landung 60 cm hinter der Box (Knie 80°).
+QL_H = 0.45
+QL_E = -(0.17 + 0.40)            # nahe Kante (Zehen 40 cm davor)
+QL_FAR = QL_E - 0.61
+QL_A1 = QL_E - 0.24              # Sprunggelenke mitten auf der Box
+QL_A2 = QL_FAR - 0.60 - 0.06     # Fersen 60 cm hinter der Box
+QL_X = 0.10
+
+
+def ql_poses():
+    st = lambda hy, fy, knee, lean, arms, heel=0.0, up=0.0: bj_stand(hy, fy, knee, lean, arms, heel=heel, up=up,
+                                                                     x=QL_X)
+    S, zs = st(0.02, 0.0, 15.0, 3.0, (0.0, 10.0))
+    C, zc = st(0.10, 0.0, 50.0, 30.0, (-50.0, 10.0))
+    T, zt = st(-0.12, 0.0, 5.0, 12.0, (100.0, 10.0), heel=0.15)
+    D, zd = st(QL_A1 + 0.08, QL_A1, 30.0, 15.0, (70.0, 10.0), heel=0.03, up=QL_H)
+    L, zl = st(QL_A1 + 0.14, QL_A1, 70.0, 30.0, (-30.0, 10.0), up=QL_H)
+    T2, zt2 = st(QL_A1 - 0.10, QL_A1, 5.0, 5.0, (175.0, 5.0), heel=0.15, up=QL_H)
+    D2, zd2 = st(QL_A2 + 0.10, QL_A2, 30.0, 15.0, (90.0, 10.0), heel=0.03)
+    L2, zl2 = st(QL_A2 + 0.16, QL_A2, 80.0, 35.0, (60.0, 10.0))
+    U, _ = st(QL_A2 + 0.02, QL_A2, 15.0, 3.0, (0.0, 10.0))
+    keys = [(0, 'S', S), (3, 'C', C), (6, 'T', T)]
+    f0, f1 = 6, 13
+    zf, apex = ballistic(zt, zd, f1 - f0)
+    y0, y1 = -0.12, QL_A1 + 0.08
+    for f in range(f0 + 1, f1):
+        u = (f - f0) / (f1 - f0)
+        s = math.sin(math.pi * u)
+        s = s ** 0.5                       # Knie früh hoch: Zehen frei über der Kante
+        lg = ('t', 10.0 + 80.0 * s + 10.0 * u, 15.0 + 105.0 * s + 15.0 * u, -25.0 + 15.0 * u)
+        keys.append((f, 'F%d' % f, bj_air(y0 + (y1 - y0) * u, zf(f - f0), lg, (100.0 - 30.0 * u, 10.0), 12.0)))
+    keys += [(f1, 'D', D), (16, 'L', L), (19, 'T2', T2)]
+    g0, g1 = 19, 35
+    zg, apex2 = ballistic(zt2, zd2, g1 - g0)
+    y0, y1 = QL_A1 - 0.10, QL_A2 + 0.10
+    for f in range(g0 + 1, g1, 2):
+        u = (f - g0) / (g1 - g0)
+        s = math.sin(math.pi * u)
+        lg = ('t', 5.0 + 40.0 * s + 15.0 * u, 10.0 + 60.0 * s + 20.0 * u, -25.0 + 15.0 * u)
+        keys.append((f, 'G%d' % f, bj_air(y0 + (y1 - y0) * u, zg(f - g0), lg, (175.0 - 85.0 * u, 5.0),
+                                         5.0 + 10.0 * u)))
+    keys += [(g1, 'D2', D2), (39, 'L2', L2), (46, 'U', U)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 48) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zl, zt2, apex2, zl2)
+
+
+_QL, _QL_KEYS, _QL_Z = ql_poses()
+_QL = {n: shift(p, (0.0, 1.0, 0.0)) for n, p in _QL.items()}       # Bahn mittig ins Bühnenlicht
+mv('ex-quick-leap', _QL,
+   ('Kasten 45 cm; Stand hüftbreit, Zehen 40 cm vor der Box, Knie 15°, Becken 93 cm.',
+    {'C': 'Kurz in die Knie, Arme zurück.',
+     'T': 'Hüpfer aus der Hüfte, die Knie ziehen früh an (Zehen frei über der Kante).',
+     'D': 'Landung mitten auf der Box, Füße flach.',
+     'L': 'Knie 70°, Becken 122 cm; ohne Zögern weiter.',
+     'T2': 'Volle Streckung, Arme senkrecht über dem Kopf, Absprung nach oben vorn.',
+     'G26': 'Scheitel: Becken 179 cm (30 cm über dem Absprung).',
+     'D2': 'Landung 60 cm hinter der Box.',
+     'L2': 'Abfangen bis Knie 80°, dann aufrichten.'},
+    'Rumpf.',
+    'Kein Zögern auf der Box.'),
+   bt_seq(_QL_KEYS),
+   {'cam': [-4.6, 0.0, 1.10], 'target': [0.0, 0.0, 1.00], 'lens': 28},
+   props=_GR.kasten(0.0, QL_E + 1.0, hoehe=QL_H),
+   soll={'L': {'knieR': (70, 2)}, 'L2': {'knieR': (80, 2)}})

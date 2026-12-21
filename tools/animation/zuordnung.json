@@ -3077,7 +3077,7 @@
   "motion": "a-quadruped-thoracic-rotation"
  },
  "ex-quick-leap": {
-  "motion": "m-box-quick-leap"
+  "motion": "a-quick-leap"
  },
  "ex-rack-deadlift": {
   "motion": "m-rack-pull"
