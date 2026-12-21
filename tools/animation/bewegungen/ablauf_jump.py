@@ -1187,3 +1187,73 @@ mv('ex-double-unders', _DU,
    {'cam': [-1.9, -3.3, 1.00], 'target': [0.0, 0.0, 1.00], 'lens': 30},
    props=__import__('geraete').springseil(),
    soll={'U00': {'ellbogenR': (80, 3), 'ellbogenL': (80, 3), 'knieR': (15, 2)}, 'U07': {'knieR': (10, 2)}})
+
+
+# ---------- #2213 Drop Push ----------
+# Zwei Stepper-Plattformen (15 cm, quer 40 cm breit, Innenkanten 75 cm auseinander). Hoher Stütz: Füße auf den Zehen
+# (Sprunggelenke bei y 0), Körper gerade, Hände flach auf den Plattformen (Griffmitten ±47,5 cm) unter den Schultern,
+# Arme gestreckt. Kleiner Stoß (Hände 3 cm hoch), die Hände fallen je 30 cm nach innen und 15 cm tiefer auf den Boden
+# (±17,5 cm), Landung mit gebeugten Armen und Abfangen bis Ellbogen 90°; explosiv hochdrücken und zurück auf die
+# Plattformen.
+DP_H = 0.15
+DP_IN = 0.375
+DP_W = 0.40
+DP_XO, DP_XI = 0.475, 0.175
+DP_HY = 1.23                   # palm: Hände unter den Schultern des Stützes auf den Plattformen (fest)
+
+
+def dp_pose(alpha, hx, up, head=None):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    p = A.pike(alpha, 0, head=90 - alpha + 12 if head is None else head)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * hx, DP_HY, up=up)
+    return p
+
+
+def dp_elbow(alpha, hx, up):
+    import messung
+    return messung.winkel(dp_pose(alpha, hx, up), ROOT0)[0]['ellbogenR']
+
+
+def dp_solve():
+    """Beinwinkel: gestreckte Arme auf den Plattformen, Aufsetzen (Ellbogen 25°) und unten (90°) am Boden, Landung
+    zurück auf den Plattformen (30°)."""
+    return (_bisect(lambda a: dp_elbow(a, DP_XO, DP_H) - 3.0, 10.0, 40.0),
+            _bisect(lambda a: dp_elbow(a, DP_XI, 0.0) - 25.0, 10.0, 30.0),
+            _bisect(lambda a: dp_elbow(a, DP_XI, 0.0) - 90.0, 0.0, 30.0),
+            _bisect(lambda a: dp_elbow(a, DP_XO, DP_H) - 30.0, 10.0, 40.0))
+
+
+DP_A = (24.47, 21.41, 14.19, 23.35)   # dp_solve()
+
+
+def dp_poses():
+    top, touch, low, back = DP_A
+    keys = [(0, 'S', dp_pose(top, DP_XO, DP_H)), (5, 'P', dp_pose(top + 1.5, DP_XO, DP_H + 0.03)),
+            (8, 'F', dp_pose(top - 2.0, (DP_XO + DP_XI) / 2, DP_H / 2 + 0.03)), (11, 'L', dp_pose(touch, DP_XI, 0.0)),
+            (22, 'D', dp_pose(low, DP_XI, 0.0)), (30, 'U', dp_pose(top + 3.0, (DP_XO + DP_XI) / 2, DP_H + 0.06)),
+            (36, 'R', dp_pose(back, DP_XO, DP_H))]
+    return {n: p for _, n, p in keys}, [(n, (keys[i + 1][0] if i + 1 < len(keys) else 48) - f)
+                                        for i, (f, n, _) in enumerate(keys)]
+
+
+_DP, _DP_KEYS = dp_poses()
+mv('ex-drop-push', _DP,
+   ('Zwei Stepper-Plattformen (15 cm), Innenkanten 75 cm auseinander; hoher Stütz mit den Händen flach auf den '
+    'Plattformen (Handmitten 95 cm auseinander) unter den Schultern, Arme gestreckt, Füße auf den Zehen, Körper gerade; '
+    'Schultergelenke 63 cm.',
+    {'P': 'Kleiner Stoß aus den Armen: die Hände heben 3 cm ab.',
+     'F': 'Fallen: die Hände wandern je 30 cm nach innen und 15 cm tiefer.',
+     'L': 'Landung schulterbreit auf dem Boden mit leicht gebeugten Armen (Ellbogen 25°).',
+     'D': 'Abfangen bis Ellbogen 90°: Schultergelenke 40 cm, Brust 18 cm über dem Boden.',
+     'U': 'Explosiv hochdrücken: die Hände verlassen den Boden und wandern nach außen oben.',
+     'R': 'Landung auf den Plattformen mit Ellbogen 30°, dann Arme strecken.'},
+    'Körperlinie.',
+    'Nicht mit gestreckten Armen landen.'),
+   bt_seq(_DP_KEYS),
+   {'cam': [-2.4, -2.6, 0.70], 'target': [0.0, -0.70, 0.35], 'lens': 30},
+   props=[q for sx in (1, -1) for q in __import__('geraete').stepper(sx * (DP_IN + DP_W / 2), -(DP_HY - 0.04) + 0.30,
+                                                                       hoehe=DP_H, breit=DP_W, tief=0.60)],
+   soll={'S': {'ellbogenR': (3, 3), 'schulterR': (None, None, 63)}, 'L': {'ellbogenR': (25, 3)},
+         'D': {'ellbogenR': (90, 3), 'schulterR': (None, None, 40)}, 'R': {'ellbogenR': (30, 3)}})

@@ -1197,7 +1197,7 @@
   "motion": "m-curl-drop"
  },
  "ex-drop-push": {
-  "motion": "m-drop-push"
+  "motion": "a-drop-push"
  },
  "ex-dumbbell-alternate-bicep-curl": {
   "motion": "m-curl-alternate"

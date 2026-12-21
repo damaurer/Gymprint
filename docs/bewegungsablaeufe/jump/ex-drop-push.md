@@ -21,7 +21,7 @@ Hände auf den Plattformen (Handmitten 95 cm auseinander), Arme gestreckt; Füß
 
 1. **Abdruck (0,0–0,2 s):** kleiner Stoß aus den Armen, Hände heben 3 cm ab.
 2. **Fallen (0,2–0,45 s):** Hände wandern je 30 cm nach innen und 15 cm tiefer auf den Boden (schulterbreit).
-3. **Abfangen (0,45–0,9 s):** Landung, Ellbogen beugen bis 90° (Brust 10 cm über dem Boden).
+3. **Abfangen (0,45–0,9 s):** Landung, Ellbogen beugen bis 90° (Brust 18 cm über dem Boden, Schultergelenke 40 cm).
 4. **Hochdrücken und zurück (0,9–2,0 s):** auf die Plattformen zurück.
 
 ## Wege
@@ -29,7 +29,7 @@ Hände auf den Plattformen (Handmitten 95 cm auseinander), Arme gestreckt; Füß
 | Punkt | Bahn |
 |---|---|
 | Hände | je 30 cm innen, 15 cm tiefer |
-| Brust | 60 → 10 → 70 cm |
+| Brust | 41 → 18 → 45 cm (Hände heben beim Hochdrücken ab) |
 
 ## Bleibt ruhig
 
