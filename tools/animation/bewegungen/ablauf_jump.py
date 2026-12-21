@@ -1257,3 +1257,92 @@ mv('ex-drop-push', _DP,
                                                                        hoehe=DP_H, breit=DP_W, tief=0.60)],
    soll={'S': {'ellbogenR': (3, 3), 'schulterR': (None, None, 63)}, 'L': {'ellbogenR': (25, 3)},
          'D': {'ellbogenR': (90, 3), 'schulterR': (None, None, 40)}, 'R': {'ellbogenR': (30, 3)}})
+
+
+# ---------- #2214 Box Jump aus dem Sitz mit Kurzhantel ----------
+# Flachbank quer (44 cm), Kasten 45 cm (#1897) mit der Vorderkante 60 cm vor den Zehen (Sprunggelenke bei y 0).
+# Kurzhantel 8 kg senkrecht vor der Brust (Griffmitte 13 cm vor und 18 cm unter der Schultermitte), beide Hände unter
+# dem oberen Kopf. Sitz auf der Bankkante mit Knie 90°, Schienbeine senkrecht; vorlehnen auf 40°; aus dem Sitz
+# abspringen, Knie im Flug anziehen, Landung mitten auf dem Kasten mit Knie 80°; aufrichten, rückwärts hinuntersteigen
+# (rechts, dann links) und wieder hinsetzen.
+SB_X = 0.12
+SB_H = 0.45
+SB_EDGE = -0.80                # Vorderkante des Kastens (Zehen bei −0,20)
+SB_TOP = -1.08                 # Sprunggelenke auf dem Kasten
+SB_SEAT = 0.39                 # Becken über der Bankkante: Gesäß liegt auf dem Polster (Netzprüfung)
+SB_DB = (0.28, 0.09, 0.05)     # Länge, Kopf, Kopf-Radius (8 kg)
+
+
+def sb_db(p):
+    """Hantel senkrecht vor der Brust: Pose-Punkt DB (Griffmitte), Hände unter dem oberen Kopf."""
+    from ablauf_lib import hand_to
+    from lib import at, chest_frame
+    fr = chest_frame(p, ROOT0)
+    c = at(fr, 0.13, -0.18, 0.0)
+    q = dict(p, DBx=c[0], DBy=c[1], DBz=c[2])
+    z = c[2] + SB_DB[0] / 2 - SB_DB[1] - 0.035
+    for sd, sx in (('L', 1), ('R', -1)):
+        q = hand_to(q, sd, [c[0] + sx * 0.035, c[1] + 0.01, z], [sx * 0.4, 0.3, -1.0], hand=[-sx * 0.3, -0.2, 0.9])
+    return q
+
+
+def sb_props():
+    a, h, r = SB_DB[0] / 2, SB_DB[1], SB_DB[2]
+
+    def at(d):
+        return {'at': 'p:DB', 'off': [0.0, 0.0, d]}
+    G_ = __import__('geraete')
+    return [G_.rohr(at(-a + h), at(a - h), 0.0165, '#8A8F99', 1.0), G_.rohr(at(-a), at(-a + h), r, '#24272F'),
+            G_.rohr(at(a - h), at(a), r, '#24272F')]
+
+
+def sb_seat(lean):
+    legs = {sd: ('g', 0.0, 0.0, 0.0, 0.0, SB_X) for sd in 'LR'}
+    p, z = knee_at(lambda z: gs_pose(SB_SEAT, z, lean, legs, head=0.0), 90.0, 'R', 0.35, 0.70)
+    return sb_db(p), z
+
+
+def sb_poses():
+    S, zs = sb_seat(5.0)
+    V, _ = sb_seat(40.0)
+    T, zt = bj_stand(-0.10, 0.0, 5.0, 25.0, (0.0, 10.0), heel=0.15, x=SB_X)
+    D, zd = bj_stand(SB_TOP + 0.12, SB_TOP, 25.0, 20.0, (0.0, 10.0), heel=0.03, up=SB_H, x=SB_X)
+    L, zl = bj_stand(SB_TOP + 0.10, SB_TOP, 80.0, 35.0, (0.0, 10.0), up=SB_H, x=SB_X)
+    U, _ = bj_stand(SB_TOP + 0.02, SB_TOP, 5.0, 3.0, (0.0, 10.0), up=SB_H, x=SB_X)
+    zf, apex = ballistic(zt, zd, 10)
+    keys = [(0, 'S', S), (10, 'V', V), (14, 'T', sb_db(T))]
+    for f, legs in ((16, ('t', 70.0, 110.0, -10.0)), (19, ('t', 85.0, 120.0, -10.0)), (22, ('t', 60.0, 70.0, -5.0))):
+        u = (f - 14) / 10
+        keys.append((f, 'A%d' % f, sb_db(bj_air(-0.10 + (SB_TOP + 0.22) * u, zf(f - 14), legs, (0.0, 10.0), 25.0))))
+    legs = {'L': ('g', SB_TOP, 0.0, SB_H, 0.0, SB_X), 'R': ('g', -0.25, 0.20, 0.0, 0.0, SB_X)}
+    R1, _ = knee_at(lambda z: gs_pose(-0.62, z, 12.0, legs, head=0.0), 3.0, 'R', 0.80, 1.25)
+    legs = {'R': ('g', -0.25, 0.0, 0.0, 0.0, SB_X), 'L': ('g', 0.0, 0.08, 0.0, 0.0, SB_X)}
+    R2, _ = knee_at(lambda z: gs_pose(-0.15, z, 5.0, legs, head=0.0), 10.0, 'R', 0.80, 1.00)
+    E, _ = bj_stand(0.03, 0.0, 10.0, 5.0, (0.0, 10.0), x=SB_X)
+    Q, _ = bj_stand(0.25, 0.0, 70.0, 35.0, (0.0, 10.0), x=SB_X)
+    keys += [(24, 'D', sb_db(D)), (34, 'L', sb_db(L)), (42, 'U', sb_db(U)), (54, 'R1', sb_db(R1)), (62, 'R2', sb_db(R2)),
+             (68, 'E', sb_db(E)), (76, 'Q', sb_db(Q))]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 84) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zt, apex, zl)
+
+
+_SB, _SB_KEYS, _SB_Z = sb_poses()
+mv('ex-dumbbell-seated-box-jump', _SB,
+   ('Sitz auf der Kante einer Flachbank (44 cm), Knie 90°, Schienbeine senkrecht, Füße hüftbreit flach; Becken 53 cm; '
+    'Kurzhantel 8 kg senkrecht vor dem Brustbein, beide Hände unter dem oberen Kopf; Kasten 45 cm, Vorderkante 60 cm '
+    'vor den Zehen.',
+    {'V': 'Vorlehnen: Rumpf 40° vor, Gewicht auf die Füße.',
+     'T': 'Aus dem Sitz explosiv abspringen.',
+     'A19': 'Knie angezogen über der Kante; Becken bis 146 cm.',
+     'D': 'Landung mitten auf dem Kasten.',
+     'L': 'Abfangen mit Knie 80°, Becken 118 cm, 137 cm vor dem Sitz.',
+     'R1': 'Aufgerichtet, rechter Fuß steigt rückwärts hinunter.',
+     'R2': 'Linker Fuß folgt.',
+     'Q': 'Wieder hinsetzen.'},
+    'Hantel am Körper.',
+    'Kein Schwung mit den Armen.'),
+   bt_seq(_SB_KEYS),
+   {'cam': [-4.0, -0.30, 1.00], 'target': [0.0, -0.30, 0.80], 'lens': 32},
+   props=__import__('geraete').flachbank(0.0, SB_SEAT - 0.08 + 0.145, laengs='x') +
+         __import__('geraete').kasten(0.0, SB_EDGE, hoehe=SB_H) + sb_props(),
+   soll={'S': {'knieR': (90, 2)}, 'V': {'rumpf': (40, 2)}, 'L': {'knieR': (80, 2)}})

@@ -1309,7 +1309,7 @@
   "motion": "m-scaption"
  },
  "ex-dumbbell-seated-box-jump": {
-  "motion": "m-box-jump-seated"
+  "motion": "a-dumbbell-seated-box-jump"
  },
  "ex-dumbbell-seated-one-leg-calf-raise": {
   "motion": "a-dumbbell-seated-one-leg-calf-raise"

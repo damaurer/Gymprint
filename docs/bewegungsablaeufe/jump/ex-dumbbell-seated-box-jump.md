@@ -14,12 +14,12 @@ den Zehen; [Kurzhanteln](../geraete/kurzhantel.md) 1 × 8 kg, senkrecht vor der 
 
 ## Ausgangsposition
 
-Sitz auf der Bankkante, Knie 90°, Füße hüftbreit flach; Hantel am Brustbein.
+Sitz auf der Bankkante, Knie 90°, Becken 53 cm, Füße hüftbreit flach; Hantel am Brustbein.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
 1. **Vorlehnen (0,0–0,4 s):** Rumpf 40° vor, Gewicht auf die Füße.
-2. **Sprung (0,4–1,0 s):** aus dem Sitz explosiv; Knie ziehen an; Füße 55 cm hoch.
+2. **Sprung (0,4–1,0 s):** aus dem Sitz explosiv; Knie ziehen an; Füße über der Kante rund 80 cm hoch.
 3. **Landung (1,0–1,4 s):** auf der Box, Knie 80°.
 4. **Zurück (1,4–3,5 s):** absteigen, wieder hinsetzen.
 
@@ -27,7 +27,7 @@ Sitz auf der Bankkante, Knie 90°, Füße hüftbreit flach; Hantel am Brustbein.
 
 | Punkt | Bahn |
 |---|---|
-| Becken | 48 → 140 → 115 cm, 70 cm vor |
+| Becken | 53 → 146 → 118 cm, 137 cm vor |
 | Hantel | bleibt an der Brust |
 
 ## Bleibt ruhig
