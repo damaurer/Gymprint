@@ -2688,3 +2688,41 @@ mv('ex-swimming', _SWC,
    {'cam': [-2.4, -2.2, 2.00], 'target': [0.0, 0.25, 0.85], 'lens': 38},
    props=[{'t': 'box', 'loc': [0.0, 0.3, 1.00], 'scale': [1.6, 2.2, 0.004], 'color': '#3A8FD0', 'alpha': 0.15}],
    soll={'K2': {'ellbogenR': (90, 12)}, 'K5': {'ellbogenR': (100, 15)}})
+
+
+# ---------- #2193 Tabata-Zirkel ----------
+# Kniebeugen: Füße schulterbreit (Sprunggelenke ±17 cm), 10° auswärts; unten Knie 110°, Oberschenkel waagerecht, Rumpf
+# 35° vor (Hüfte 125°): Becken 47 cm (tiefer geht es mit waagerechtem Oberschenkel nicht). Hände vor der Brust.
+# Wechsel über die Hocke mit Händen am Boden (#2157) in den Bergsteiger (#2174), am Ende zurück in die Hocke.
+TB_X = 0.17
+
+
+def tb_squat(hy, hz, lean):
+    from ablauf_carry import arm_exact
+    p = body((0.0, hy, hz), lean, head=lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * TB_X, 0.0, LG_ANK], pole=(sx * 0.35, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, _fdir(-sx * 10.0, 8.5))
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        Sh = joint(p, 'upperarm' + sd)
+        p = arm_exact(p, sd, [S[0] + sx * 0.05, S[1] - 0.24, S[2] - 0.14], [Sh[0] + sx * 0.4, Sh[1] + 0.1, Sh[2] - 0.6])
+    return p
+
+
+TB_POSES = {'S': (0.0, 0.93155, 3.0), 'Q': (0.29858, 0.44603, 35.0)}   # Newton: Knie 3° bzw. 110°/Hüfte 125°
+_TB = {k: tb_squat(*v) for k, v in TB_POSES.items()}
+_TB.update(C=bp_squat(*BP_SQ), **_MC)
+mv('ex-tabata-bodyweight-circuit', _TB,
+   ('Stand schulterbreit, Füße 10° auswärts, Hände vor der Brust.',
+    {'S': 'Stand, Knie 3°.',
+     'Q': 'Kniebeuge unten: Knie 110°, Oberschenkel waagerecht (Becken 45 cm), Rumpf 35° vor, Fersen am Boden.',
+     'C': 'Wechsel: Hocke, Hände flach am Boden 30 cm vor den Füßen.',
+     'R': 'Bergsteiger: rechtes Knie unter der Brust (Hüfte 110°, Knie 120°).',
+     'L': 'Linkes Knie unter der Brust.'},
+    'Fersen am Boden in der Kniebeuge; im Stütz Hände und Schultern.',
+    'Füße am Boden; im Stütz Hände flach, Ballen tippen.'),
+   [['S', 'Q', 12], ['Q', 'S', 12]] * 3 + [['S', 'C', 5], ['C', 'X', 5]] +
+   [['X', 'R', 4], ['R', 'X', 4], ['X', 'L', 4], ['L', 'X', 4]] * 3 + [['X', 'C', 6], ['C', 'S', 6]],
+   {'cam': [-3.0, -1.6, 0.90], 'target': [0.0, 0.10, 0.55], 'lens': 32},
+   soll={'Q': {'knieR': (110, 2), 'huefteR': (125, 2), 'rumpf': (35, 2)}, 'R': {'knieR': (120, 2)}})

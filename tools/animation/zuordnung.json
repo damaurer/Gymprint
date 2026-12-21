@@ -4224,7 +4224,7 @@
   "motion": "m-row-tbar"
  },
  "ex-tabata-bodyweight-circuit": {
-  "motion": "m-squat-bw"
+  "motion": "a-tabata-bodyweight-circuit"
  },
  "ex-tate-press": {
   "motion": "m-tri-tate"
