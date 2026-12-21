@@ -1347,3 +1347,52 @@ mv('ex-fast-skipping', _FS,
    {'cam': [-3.6, 0.0, 0.90], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    props=floor_marks(),
    soll={'bR0': {'huefteL': (60, 4), 'ellbogenR': (90, 3)}})
+
+
+# ---------- #2163 Kniehebesprünge ----------
+# Am Platz. Ausholen Knie 60°, Hüfte 50°, Rumpf 22° (Hüftgelenke über den Sprunggelenken: Becken 83 cm), Absprung auf
+# den Ballen, oben beide Knie bis Hüfte 110° (Becken 125, Knie 140, Füße unter den Knien), Beine strecken sich zur
+# Landung, Landung auf den Ballen mit Knie 50°. Arme: Ellbogen 90°, Unterarme vor dem Bauch; oben Hände 145 cm über
+# den Knien.
+def _kj_crouch(hf, kn, lean, arms, heel):
+    from ablauf_sprint import hip_over_ankle
+    b, d = hip_over_ankle(hf, kn, lean)
+    return gs_pose(-b, LG_ANK + d, lean, {'L': ('g', 0.0, heel, 0.0), 'R': ('g', 0.0, heel, 0.0)},
+                   {'L': arms, 'R': arms})
+
+
+def kj_poses():
+    from ablauf_carry import arm_exact
+    P = {'S': gs_pose(0.0, 0.945, 0.0, {'L': ('g', 0.0, 0.0, 0.0), 'R': ('g', 0.0, 0.0, 0.0)},
+                      {'L': (0.0, 90.0), 'R': (0.0, 90.0)}, head=0.0)}
+    P['A'] = _kj_crouch(50.0, 61.6, 22.0, (-25.0, 90.0), 0.0)
+    P['T'] = gs_pose(0.0, 1.08, 5.0, {'L': ('g', 0.0, 0.16, 0.02), 'R': ('g', 0.0, 0.16, 0.02)},
+                     {'L': (25.0, 90.0), 'R': (25.0, 90.0)})
+    K = gs_pose(0.0, 1.25, 0.0, {'L': ('t', 110.0, 110.0, -15.0), 'R': ('t', 110.0, 110.0, -15.0)}, head=0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        kn = joint(K, 'shin' + sd)
+        K = arm_exact(K, sd, [sx * 0.16, kn[1] - 0.04, 1.45], [sx * 0.8, 0.3, -1.0])
+    P['K'] = K
+    P['E'] = gs_pose(0.0, 1.13, 3.0, {'L': ('g', 0.0, 0.14, 0.10), 'R': ('g', 0.0, 0.14, 0.10)},
+                     {'L': (15.0, 90.0), 'R': (15.0, 90.0)})
+    P['D'] = _kj_crouch(36.0, 44.0, 18.0, (5.0, 90.0), 0.03)
+    return P
+
+
+_KJ = kj_poses()
+mv('ex-high-knee-jumps', _KJ,
+   ('Stand hüftbreit, Ellbogen 90°, Unterarme waagerecht vor dem Bauch, Hände 110 cm hoch.',
+    {'A': 'Ausholen: Knie 60°, Hüfte 50°, Becken 83 cm; Arme leicht zurück.',
+     'T': 'Absprung: Streckung, Füße lösen sich.',
+     'K': 'Oben: beide Knie bis Hüfte 110°, Becken 125 cm, Knie 140 cm, Hände 145 cm über den Knien.',
+     'D': 'Landung auf den Ballen, Knie federn auf 50°.'},
+    'Hände vor dem Körper, Rumpf aufrecht.',
+    'Ballen am Boden beim Ausholen und Landen; dazwischen in der Luft.'),
+   [['S', 'A', 7], ['A', 'T', 4], ['T', 'K', 6], ['K', 'E', 6], ['E', 'D', 4],
+    ['D', 'A', 7], ['A', 'T', 4], ['T', 'K', 6], ['K', 'E', 6], ['E', 'D', 4],
+    ['D', 'A', 7], ['A', 'T', 4], ['T', 'K', 6], ['K', 'E', 6], ['E', 'D', 4],
+    ['D', 'A', 7], ['A', 'T', 4], ['T', 'K', 6], ['K', 'E', 6], ['E', 'D', 4], ['D', 'S', 10]],
+   {'cam': [-3.4, -0.3, 1.00], 'target': [0.0, -0.1, 0.95], 'lens': 32},
+   soll={'A': {'knieR': (60, 2), 'huefteR': (50, 2), 'becken': (None, None, 83)},
+         'K': {'huefteR': (110, 3), 'becken': (None, None, 125), 'griffR': (None, None, 145)},
+         'D': {'knieR': (50, 2), 'becken': (None, None, 88)}})
