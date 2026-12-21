@@ -7,6 +7,7 @@ from ablauf_carry import KB_COLOR, kb_rack_props
 from ablauf_lunge import (FOOT_STAND, LG_ANK, _bisect, _hip_mid, _sh_mid, joint, tg_arm_up, tg_kb, tg_trunk,
                           turned)
 
+from ablauf_gang import PARTNER, PARTNER_R, partner_points, partner_props
 from ablauf_lib import ROOT0, ankle_to, dir_to, hand_to, s
 
 M = {}
@@ -1175,11 +1176,6 @@ MB_GAP = 0.65                                  # 75 cm: die Hände erreichen die
 MB_R = 0.15                                    # Medizinball Ø 30 cm
 MB_HAND = (0.30, 1.15)                         # Übergabe: 30 cm seitlich (x), 115 cm hoch
 MB_FRONT = (0.26, 1.13)                        # gehaltener Ball: 26 cm vor der Hüftmitte, Ellbogen 90°
-PARTNER = '#8A8F99'
-PARTNER_R = {'thigh': 0.065, 'shin': 0.048, 'foot': 0.035, 'spine': 0.11, 'chest': 0.12, 'upperchest': 0.12,
-             'neck': 0.05, 'clav': 0.04, 'upperarm': 0.045, 'forearm': 0.038, 'hand': 0.03}
-
-
 def mb_body(total):
     """Stand, Becken total/2 und Brust total gedreht (links +); Hüftmitte über (0, 0)."""
     from ablauf_lib import body, turn_about
@@ -1223,33 +1219,6 @@ def mb_hold(p, total, B, grip):
 def mb_side(sign):
     """Ballmitte der Übergabe: links (sign +1, x positiv) oder rechts, auf halbem Weg zum Partner."""
     return [sign * MB_HAND[0], MB_GAP / 2.0, MB_HAND[1]]
-
-
-def partner_points(q, pt='Q'):
-    """Pose-Punkte der Partnerfigur: Anfang und Ende jedes Knochens (<pt><Knochen>0/1)."""
-    from lib import fk
-    out = {}
-    for n, (h, e) in fk(q, ROOT0).items():
-        for k, v in (('0', h), ('1', e)):
-            out.update({pt + n + k + ax: v[i] for i, ax in enumerate('xyz')})
-    return out
-
-
-def partner_props(pt='Q'):
-    from geraete import rohr
-    out = []
-    for n in ('thigh', 'shin', 'foot', 'clav', 'upperarm', 'forearm', 'hand'):
-        for sd in 'LR':
-            r = PARTNER_R[n]
-            out.append(rohr('p:%s%s%s0' % (pt, n, sd), 'p:%s%s%s1' % (pt, n, sd), r, PARTNER))
-            out.append({'t': 'ball', 'r': r, 'pt': '%s%s%s1' % (pt, n, sd), 'color': PARTNER})
-    for n in ('spine', 'chest', 'upperchest', 'neck'):
-        out.append(rohr('p:%s%s0' % (pt, n), 'p:%s%s1' % (pt, n), PARTNER_R[n], PARTNER))
-    out.append(rohr('p:%sthighL0' % pt, 'p:%sthighR0' % pt, 0.09, PARTNER))          # Becken
-    out.append(rohr('p:%sthighL0' % pt, 'p:%sspine0' % pt, 0.10, PARTNER))
-    out.append(rohr('p:%sthighR0' % pt, 'p:%sspine0' % pt, 0.10, PARTNER))
-    out.append({'t': 'ball', 'r': 0.11, 'pt': '%shead1' % pt, 'color': PARTNER})
-    return out
 
 
 def mb_front(total, partner=False):

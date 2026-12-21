@@ -7,7 +7,8 @@ from ablauf_carry import db_in_hand
 from ablauf_lunge import (FOOT_STAND, LG_ANK, LG_BALL, LG_STAND, LG_X, _foot_back, hanging_dumbbells, lg_pose,
                           turned)
 
-from ablauf_gang import GS_X, _fdir, _o, gs_pose, newton, shift
+from ablauf_gang import (GS_X, SL_GRIP, SL_R, SL_X, _fdir, _o, gs_pose, newton, shift, sl_ball, sl_body, sl_hold,
+                         sl_straight)
 from ablauf_lib import ROOT0, ankle_to, body, dir_to, joint, s
 
 M = {}
@@ -465,54 +466,6 @@ mv('ex-bag-training', _BX,
 # ---------- #2151 Ball Slams ----------
 # Stand schulterbreit (Sprunggelenke ±SL_X, Zehen 10° außen), Slam Ball Ø 25 cm; Hände seitlich am Ball (Griffmitten
 # 15,5 cm neben der Ballmitte), Ballmitte als Pose-Punkt BALL.
-SL_X = 0.17
-SL_R = 0.125
-SL_GRIP = 0.155
-
-
-def sl_body(hy, hz, lean, heel=0.0):
-    p = body((0.0, hy, hz), lean, head=lean * 0.5)
-    fl = 0.174
-    for sd, sx in (('L', 1), ('R', -1)):
-        yaw = -sx * 10.0
-        f = _fdir(yaw, 8.5 + math.degrees(math.asin(heel / 0.20)))
-        a0 = _fdir(yaw, 8.5)
-        ball = [sx * SL_X + a0[0] * fl, a0[1] * fl, LG_ANK + a0[2] * fl]
-        ank = [ball[i] - f[i] * fl for i in range(3)]
-        p = ankle_to(p, sd, ank, pole=(sx * 0.15, -1.0, 0.0))
-        p['foot' + sd] = dir_to('foot' + sd, f)
-    return p
-
-
-def sl_ball(p, c):
-    return dict(p, BALLx=c[0], BALLy=c[1], BALLz=c[2])
-
-
-def sl_hold(p, c, pole=(0.5, 0.4, -1.0)):
-    """Hände seitlich am Ball mit Mitte c (Welt), Ellbogen Richtung pole (links; rechts gespiegelt)."""
-    from ablauf_lib import hand_to
-    for sd, sx in (('L', 1), ('R', -1)):
-        p = hand_to(p, sd, [c[0] + sx * SL_GRIP, c[1], c[2]], [sx * pole[0], pole[1], pole[2]],
-                    hand=[-sx * 0.2, -0.3, -1.0] if pole[2] < 0 else None)
-    return sl_ball(p, c)
-
-
-def sl_straight(p, d, hold=True):
-    """Arme gestreckt in Richtung d (Einheitsvektor) aus den Schultergelenken; hold: Ball zwischen den Händen."""
-    from ablauf_carry import _arm_len, arm_exact
-    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
-    out = p
-    g = []
-    for sd, s_, sx in (('L', S[0], 1), ('R', S[1], -1)):
-        dx = SL_GRIP - abs(s_[0])
-        L = math.sqrt(max(_arm_len(sd) ** 2 - dx * dx, 0.0)) - 1e-4
-        t = [sx * SL_GRIP, s_[1] + L * d[1], s_[2] + L * d[2]]
-        g.append(t)
-        out = arm_exact(out, sd, t, [sx * 0.5, 0.3, -0.5])
-    c = [0.0, (g[0][1] + g[1][1]) / 2, (g[0][2] + g[1][2]) / 2]
-    return sl_ball(out, c) if hold else out
-
-
 SL_FLOOR = (0.0, -0.42, SL_R)            # Ballmitte am Boden: 42 cm vor den Sprunggelenken
 SL_H = (0.10, 0.86284, 51.84846)         # Schlag: Knie 40°, Hüfte 80° (newton)
 SL_P = (0.20, 0.48125, 62.0)             # Aufnehmen: Hände seitlich am Ball, Ellbogen 12° (newton)

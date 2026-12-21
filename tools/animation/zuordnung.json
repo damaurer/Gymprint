@@ -198,7 +198,7 @@
   "motion": "a-backward-drag"
  },
  "ex-backward-medicine-ball-throw": {
-  "motion": "m-ball-throw-back"
+  "motion": "a-backward-medicine-ball-throw"
  },
  "ex-backward-shoulder-rotation": {
   "motion": "m-elbow-circles"

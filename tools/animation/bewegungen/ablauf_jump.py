@@ -3,7 +3,7 @@ docs/bewegungsablaeufe/jump/<slug>.md; SOLL hält die Werte der Beschreibung fes
 """
 import math
 
-from ablauf_gang import gs_pose, shift
+from ablauf_gang import gs_pose, shift, sl_body, sl_hold, sl_straight
 from ablauf_lib import ROOT0
 
 M = {}
@@ -156,3 +156,108 @@ mv('ex-alternate-leg-diagonal-bound', _DB,
    {'cam': [0.6, 3.2, 1.80], 'target': [0.0, -0.4, 0.75], 'lens': 30},
    props=line_props(),
    soll={'TL0': {'knieL': (15, 2)}, 'AL0': {'knieL': (40, 2)}, 'PL0': {'huefteR': (90, 5), 'knieL': (8, 3)}})
+
+
+# ---------- #2199 Medizinball-Rückwärtswurf ----------
+# Medizinball 4 kg (Ø 25 cm). Stand schulterbreit (Sprunggelenke ±17 cm), Ball mit gestreckten Armen vor dem Becken.
+# Hocke: Knie 100°, Hüfte 100°, Rumpf 45° (newton), Arme hängen senkrecht: Ballmitte 34 cm hoch zwischen den Knien.
+# Streckung mit Sprung 10 cm (Füße gestreckt), Arme gestreckt nach oben; Abwurf 10° hinter der Senkrechten mit dem
+# Rumpf 8° zurück, Ballmitte 240 cm. Der Ball fliegt in 1,0 s zum Partner 5 m hinter der Figur (fängt vor der Brust).
+# 2,2 s = 53 Bilder; nach dem Fang liegt der Ball für den nächsten Wurf wieder in den Händen (Übergang in 1 Bild).
+BT_SQ = (0.05926, 0.61272)          # Hocke: Becken y, Höhe (Knie 100°, Hüfte 100°)
+BT_PARTNER = 5.0
+BT_CATCH = (0.0, BT_PARTNER - 0.40, 1.15)
+BT_FLIGHT = 24                      # Bilder vom Abwurf bis zum Fang
+
+
+def bt_stand(hz_up=0.0, heel=0.0, lean=2.0, hy=0.0, hz=None):
+    from ablauf_lunge import LG_STAND
+    p = sl_body(hy, (LG_STAND if hz is None else hz), lean, heel)
+    return shift(p, (0.0, 0.0, hz_up)) if hz_up else p
+
+
+def bt_arms(p, deg):
+    """Arme gestreckt, deg Grad aus der Senkrechten nach unten vorgeschwungen (0 hängend, 180 über Kopf, >180 hinter)."""
+    a = math.radians(deg)
+    return sl_straight(p, [0.0, -math.sin(a), -math.cos(a)])
+
+
+def bt_partner():
+    from ablauf_gang import partner_points
+    q = sl_hold(bt_stand(lean=5.0), [0.0, -0.40, 1.15], pole=(0.6, 0.6, -0.3))
+    return partner_points(shift(q, (0.0, BT_PARTNER, 0.0)))
+
+
+def lerp_pose(a, b, t):
+    """Zwischenpose wie die Überblendung in render.py (lerpd)."""
+    o = {}
+    for k in set(a) | set(b):
+        x, y = a.get(k, 0.0), b.get(k, 0.0)
+        if isinstance(x, (list, tuple)) or isinstance(y, (list, tuple)):
+            x = (list(x) if isinstance(x, (list, tuple)) else [x]) + [0.0, 0.0]
+            y = (list(y) if isinstance(y, (list, tuple)) else [y]) + [0.0, 0.0]
+            o[k] = [x[i] + (y[i] - x[i]) * t for i in range(3)]
+        else:
+            o[k] = x + (y - x) * t
+    return o
+
+
+def bt_poses():
+    from ablauf_lunge import LG_STAND
+    part = bt_partner()
+    S = bt_arms(bt_stand(), 20.0)
+    Q = bt_arms(sl_body(BT_SQ[0], BT_SQ[1], 45.0), 0.0)
+    U, _ = knee_at(lambda z: bt_arms(sl_body(0.0, z, 10.0, 0.10), 110.0), 15.0, 'R', 0.80, 1.10)   # Abdruck
+    top = lambda lean, deg: knee_at(lambda z: bt_arms(sl_body(0.0, z, lean, 0.16), deg), 3.0, 'R', 0.85, 1.15)[0]
+    E = shift(top(0.0, 170.0), (0.0, 0.0, 0.10))                                   # 10 cm in der Luft
+    R = shift(top(-8.0, 190.0), (0.0, 0.0, 0.10))                                  # Abwurf
+    L, _ = knee_at(lambda z: bt_arms(sl_body(0.04, z, 20.0, 0.02), 60.0, ), 30.0, 'R', 0.70, 0.95)
+    L = {k: v for k, v in L.items() if not k.startswith('BALL')}
+    N = {k: v for k, v in bt_arms(bt_stand(), 10.0).items() if not k.startswith('BALL')}
+    fig = [(0, 'S', S), (8, 'S1', S), (14, 'Q', Q), (20, 'U', U), (24, 'E', E), (26, 'R', R), (32, 'L', L),
+           (40, 'N', N), (52, 'N1', N)]
+    f_rel = 26
+    rel = (R['BALLx'], R['BALLy'], R['BALLz'])
+    t1 = BT_FLIGHT / FPS
+    vy = (BT_CATCH[1] - rel[1]) / t1
+    vz = (BT_CATCH[2] - rel[2] + G * t1 * t1 / 2) / t1
+    frames = sorted({f for f, _, _ in fig} | set(range(f_rel, f_rel + BT_FLIGHT + 1, 3)))
+    P, keys = {}, []
+    for f in frames:
+        i = max(j for j, (g, _, _) in enumerate(fig) if g <= f)
+        g0, name, p0 = fig[i]
+        if f == g0:
+            p, key = p0, name
+        else:
+            g1, _, p1 = fig[i + 1]
+            p, key = lerp_pose(p0, p1, (f - g0) / (g1 - g0)), 'B%d' % f
+        q = dict(p, **part)
+        if f > f_rel:
+            t = min(f - f_rel, BT_FLIGHT) / FPS
+            q.update(BALLx=0.0, BALLy=rel[1] + vy * t, BALLz=rel[2] + vz * t - G * t * t / 2)
+        P[key] = q
+        keys.append((key, f))
+    keys = [(k, (keys[i + 1][1] if i + 1 < len(keys) else 53) - f) for i, (k, f) in enumerate(keys)]
+    return P, keys, rel
+
+
+def bt_seq(keys):
+    return [[k, keys[(i + 1) % len(keys)][0], f] for i, (k, f) in enumerate(keys)]
+
+
+_BT, _BT_KEYS, _ = bt_poses()
+mv('ex-backward-medicine-ball-throw', _BT,
+   ('Stand schulterbreit, Ball (4 kg, Ø 25 cm) mit gestreckten Armen vor dem Becken; Partner (grau) 5 m hinter der '
+    'Figur, beide schauen in dieselbe Richtung.',
+    {'Q': 'Hocke: Knie 100°, Hüfte 100°, Rumpf 45° vor; Ball hängt zwischen den Knien (Mitte 34 cm hoch).',
+     'U': 'Explosive Streckung: Abdruck über die Ballen, gestreckte Arme schwingen vor und hoch.',
+     'E': 'Sprung: Füße 10 cm über dem Boden, Körper gestreckt, Arme senkrecht.',
+     'R': 'Abwurf 10° hinter der Senkrechten, Rumpf 8° zurück, Ballmitte 217 cm; der Ball fliegt in 1 s zum Partner.',
+     'L': 'Landung mit Knie 30°, dann Stand.'},
+    'Arme gestreckt.',
+    'Abwurf hinter dem Kopf, nicht davor.'),
+   bt_seq(_BT_KEYS),
+   {'cam': [-7.5, 2.3, 1.30], 'target': [0.0, 2.3, 1.05], 'lens': 32},
+   props=[{'t': 'ball', 'r': 0.125, 'pt': 'BALL', 'color': '#3B4A6B'}] + __import__('ablauf_gang').partner_props(),
+   soll={'Q': {'knieR': (100, 2), 'huefteR': (100, 2), 'rumpf': (45, 2), 'ellbogenR': (2, 3)},
+         'R': {'rumpf': (-8, 2), 'ellbogenR': (2, 3)}})
