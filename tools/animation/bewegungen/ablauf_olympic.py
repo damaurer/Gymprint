@@ -1365,3 +1365,43 @@ mv('ex-hang-snatch', _HN,
    {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (20, 2), 'rumpf': (30, 3)}, 'C': {'knieR': (115, 3)}})
+
+
+# ---------- #2276 Hang Clean ----------
+# Start an den Oberschenkeln (Knie 20°, Rumpf 25° vor: Stange 76 cm), Hüfte zurück bis 59 cm (Knie 30°, Rumpf 50°),
+# Streckung, Fang in der halben Kniebeuge (Knie 80°, Becken 73 cm), aufrichten, zurück an die Oberschenkel.
+HG_START = (20.0, 25.0, 0.06, 0.0)
+HG_LOW = (30.0, 50.0, 0.16, 0.0)
+HG_CATCH = (80.0, 6.0)
+
+
+def hg_poses():
+    x0 = (5.0, -5.0, 0.02, 0.08)
+    S = lb_pull(*HG_START[:3])
+    U = lb_bar(lb_body(20.0, 4.0, 0.03, **CP_WIDE), [0.0, LB_Y - 0.02, 1.18], LB_GX, 'high')
+    C = lb_rack_at(*HG_CATCH, **CP_WIDE)
+    T = lb_rack_at(4.0, 2.0, **CP_WIDE)
+    keys = [(0, 'S', S)] + lb_path(3, 10, HG_START, HG_LOW, step=3, name='D') + [(10, 'L', lb_pull(*HG_LOW[:3]))] + \
+        lb_path(12, 15, HG_LOW, x0, step=3, name='E') + \
+        [(15, 'X', lb_pull(*x0[:3], heel=x0[3])), (19, 'U', U), (24, 'C', C), (27, 'C1', C)] + \
+        lb_rack_path(30, 44, HG_CATCH, (4.0, 2.0), step=4, name='R', **CP_WIDE) + \
+        [(44, 'T', T), (50, 'T1', T)] + lb_path(60, 70, (8.0, 6.0, 0.02, 0.0), HG_START, step=5, name='M')
+    keys.insert(-2, (56, 'H', lb_pull(8.0, 6.0, 0.02)))
+    return timed(keys, 72)
+
+
+_HG, _HG_KEYS = hg_poses()
+mv('ex-hangclean', _HG,
+   ('Langhantel 60 kg (Bumper): Stand hüftbreit, Obergriff 55 cm, Arme gestreckt; Knie 20°, Rumpf 25° vor (Hüfte 39°), '
+    'Stange an den Oberschenkeln 76 cm; Schultern knapp vor der Stange.',
+    {'L': 'Senken: Hüfte zurück (Knie 30°, Rumpf 50° vor), Stange gleitet an den Oberschenkeln bis 59 cm.',
+     'X': 'Streckung: Hüfte, Knie und Sprunggelenke explosiv (Fersen 8 cm), Schultern hoch.',
+     'U': 'Unter die Stange: Ellbogen hoch und herum, Füße auf Schulterbreite.',
+     'C': 'Fang auf den Schultern in der halben Kniebeuge (Knie 80°, Becken 73 cm, Stange 126 cm).',
+     'T': 'Aufrichten (147 cm), dann zurück vor die Oberschenkel.'},
+    'Rücken neutral.',
+    'Armbeuge vor der Streckung (Curl).'),
+   seq_of(_HG_KEYS),
+   {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.90], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
+   soll={'S': {'knieR': (20, 2)}, 'C': {'knieR': (80, 3)}})
