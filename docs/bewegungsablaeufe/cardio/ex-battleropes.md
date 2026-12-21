@@ -14,21 +14,22 @@ Seil leicht durchhängend.
 
 ## Ausgangsposition
 
-Stand schulterbreit, Knie 40°, Hüfte 40°, Rumpf 30° vor; Hände im Neutralgriff an den Enden auf Hüfthöhe (75 cm), 40 cm
-auseinander, Ellbogen 40°.
+Stand schulterbreit, Knie 40°, Becken über den Sprunggelenken, Rumpf 30° vor (Hüfte damit 50°); Hände im Neutralgriff an
+den Enden 38 cm vor den Sprunggelenken, 40 cm auseinander, in der Mitte der Bahn 93 cm hoch (Ellbogen 89°).
 
 ## Ablauf (Clip 6 s: 3 s abwechselnd, 3 s gleichzeitig)
 
-1. **Abwechselnd (0,0–3,0 s), je Hand 0,4 s:** rechte Hand hebt auf 110 cm (Ellbogen 70°) und schlägt auf 55 cm, linke
-   gegenläufig; Wellen 30 cm Höhe laufen zum Anker.
-2. **Gleichzeitig (3,0–6,0 s), 0,5 s:** beide Hände zugleich 110 ↔ 50 cm, Knie federn mit 10°.
+1. **Abwechselnd (0,0–3,0 s), je Hand 0,4 s:** rechte Hand hebt auf 110 cm (Ellbogen 135°) und schlägt auf 76 cm (Arm gestreckt;
+   tiefer reicht er bei 30° Rumpfneigung nicht), linke gegenläufig; Wellen laufen mit 2,6 m/s zum Anker.
+2. **Gleichzeitig (3,0–6,0 s), 0,5 s:** beide Hände zugleich 110 ↔ 75 cm, Knie federn mit 11° (Becken 3,5 cm tiefer,
+   wenn die Hände unten sind).
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Hände | senkrecht 55 ↔ 110 cm |
-| Seil | Wellen, Amplitude am Griff 30 cm, am Anker 5 cm |
+| Hände | senkrecht 76 ↔ 110 cm (gleichzeitig 75 ↔ 110 cm) |
+| Seil | Wellen, Ausschlag am Griff 17–18 cm um die Mitte, am Anker 3 cm |
 
 ## Bleibt ruhig
 

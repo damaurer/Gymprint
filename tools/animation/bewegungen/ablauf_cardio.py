@@ -593,3 +593,115 @@ mv('ex-ball-slams', slam_poses(),
    soll={'U': {'knieR': (2, 3), 'ellbogenR': (2, 3), 'griffR': (None, None, 210)},
          'H': {'knieR': (40, 2), 'huefteR': (80, 2)},
          'P': {'knieR': (114, 3), 'griffR': (None, 42, 12)}})
+
+
+# ---------- #2152 Battle Ropes ----------
+# Stand schulterbreit, Knie 40°, Hüfte 40°, Rumpf 30° vor (BR_BODY über newton). Hände im Neutralgriff 40 cm
+# auseinander vor dem Körper, Höhe h(t) je Hand; das Seil folgt der Hand mit Verzögerung (Welle läuft mit BR_C zum
+# Anker 6,5 m vor der Figur), Ausschlag nimmt zum Anker auf 18 % ab. Ein Pose je 2 Bilder (BR_STEP), Seilpunkte
+# R<seite><k> als Pose-Punkte.
+BR_BODY = (0.0, 0.87429, 30.0)     # Becken über den Sprunggelenken, Knie 40° (newton); Hüfte damit 50°
+BR_HAND_Y = -0.38
+BR_ANCHOR_Y = -6.5
+BR_C = 2.6                     # Wellengeschwindigkeit m/s (Wellenlänge ~2 m)
+BR_N = 30                      # Seilabschnitte je Seite
+BR_STEP = 2
+BR_T = 6.0
+
+
+BR_ALT = (0.93, 0.17)         # abwechselnd: Mitte, Ausschlag (76 ↔ 110 cm; tiefer reicht der gestreckte Arm nicht)
+BR_BOTH = (0.925, 0.175)      # gleichzeitig: 75 ↔ 110 cm, Knie federn 3,5 cm mit
+
+
+def br_mean(t):
+    return (BR_ALT if t % BR_T < 3.0 else BR_BOTH)[0]
+
+
+def br_hand(side, t):
+    """Griffhöhe (m) zur Zeit t (s), Periode 6 s: 0–3 s abwechselnd (0,75 s), 3–6 s gleichzeitig (0,5 s)."""
+    t %= BR_T
+    if t < 3.0:
+        w = math.sin(2 * math.pi * t / 0.75)
+        return BR_ALT[0] + BR_ALT[1] * (w if side == 'R' else -w)
+    return BR_BOTH[0] + BR_BOTH[1] * math.sin(2 * math.pi * (t - 3.0) / 0.5)
+
+
+def br_bounce(t):
+    """Knie federn: 0 mit den Händen oben, 1 mit den Händen unten (nur gleichzeitig)."""
+    t %= BR_T
+    return 0.0 if t < 3.0 else 0.5 * (1 - math.sin(2 * math.pi * (t - 3.0) / 0.5))
+
+
+def br_body(dz=0.0, hy=None, hz=None):
+    hy0, hz0, lean = BR_BODY
+    hy = hy0 if hy is None else hy
+    hz = hz0 if hz is None else hz
+    p = body((0.0, hy, hz - dz), lean, head=lean * 0.3 - 10.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * SL_X, 0.0, LG_ANK], pole=(sx * 0.15, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, _fdir(-sx * 10.0, 8.5))
+    return p
+
+
+def br_pose(t, dz_bounce=0.035):
+    from ablauf_lib import hand_to
+    p = br_body(dz_bounce * br_bounce(t))
+    d = abs(BR_ANCHOR_Y - BR_HAND_Y)
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = br_hand(sd, t)
+        p = hand_to(p, sd, [sx * 0.20, BR_HAND_Y, h], [sx * 0.6, 0.6, -0.4], hand=[0.0, -1.0, -0.1])
+        for k in range(BR_N + 1):
+            u = k / BR_N
+            x = sx * (0.20 + (0.05 - 0.20) * u)
+            y = BR_HAND_Y + (BR_ANCHOR_Y - BR_HAND_Y) * u
+            base = 0.92 + (0.04 - 0.92) * u ** 0.7 - 0.10 * math.sin(math.pi * u)
+            tu = t - u * d / BR_C
+            z = base + (1 - 0.82 * u) * (br_hand(sd, tu) - br_mean(tu))
+            if k == 0:
+                z = h
+            z = max(z, 0.02)
+            p['R%s%dx' % (sd, k)], p['R%s%dy' % (sd, k)], p['R%s%dz' % (sd, k)] = x, y, z
+    return p
+
+
+def br_props():
+    import geraete as G
+    out = [G.quader(-0.15, 0.15, BR_ANCHOR_Y - 0.15, BR_ANCHOR_Y + 0.15, 0.0, 0.02, '#2B2E36'),
+           G.rohr([-0.06, BR_ANCHOR_Y, 0.05], [0.06, BR_ANCHOR_Y, 0.05], 0.03, METALL_BR, 0.7),
+           G.rohr([-0.06, BR_ANCHOR_Y, 0.02], [-0.06, BR_ANCHOR_Y, 0.05], 0.02, METALL_BR, 0.7),
+           G.rohr([0.06, BR_ANCHOR_Y, 0.02], [0.06, BR_ANCHOR_Y, 0.05], 0.02, METALL_BR, 0.7)]
+    for sd in 'LR':
+        for k in range(BR_N):
+            out.append(G.rohr('p:R%s%d' % (sd, k), 'p:R%s%d' % (sd, k + 1), 0.019, '#2E3440' if k else '#111317'))
+            if k:
+                out.append({'t': 'ball', 'r': 0.019, 'pt': 'R%s%d' % (sd, k), 'color': '#2E3440'})   # Knick ohne Fuge
+    out.append(G.rohr([0.05, BR_ANCHOR_Y, 0.04], [-0.05, BR_ANCHOR_Y, 0.04], 0.019, '#2E3440'))   # um den Anker
+    return out
+
+
+METALL_BR = '#9AA0AB'
+
+
+def battle_ropes():
+    n = int(round(BR_T * 24 / BR_STEP))
+    poses = {'T%02d' % i: br_pose(i * BR_STEP / 24.0) for i in range(n)}
+    seq = [['T%02d' % i, 'T%02d' % ((i + 1) % n), BR_STEP] for i in range(n)]
+    return poses, seq
+
+
+_BRP, _BRS = battle_ropes()
+mv('ex-battleropes', _BRP,
+   ('Stand schulterbreit, Knie 40°, Becken über den Sprunggelenken, Rumpf 30° vor (Hüfte 50°); Hände im Neutralgriff an '
+    'den Seilenden 40 cm auseinander, 38 cm vor den Sprunggelenken; Anker 6,5 m vor der Figur.',
+    {'T00': 'Abwechselnd: beide Hände auf 93 cm, rechte geht hoch.',
+     'T02': 'Rechte Hand oben (110 cm, Ellbogen 135°), linke unten (76 cm, Arm gestreckt).',
+     'T36': 'Gleichzeitig: beide Hände auf 92 cm, gehen hoch.',
+     'T40': 'Beide Hände fast unten (77 cm, ganz unten 75 cm), Becken 3 cm tiefer (Knie 51°).'},
+    'Füße, Rumpfneigung.',
+    'Füße am Boden; Seil am Anker.'),
+   _BRS,
+   {'cam': [-5.6, -1.9, 1.20], 'target': [0.0, -3.0, 0.65], 'lens': 26},
+   props=br_props(),
+   soll={'T00': {'knieR': (40, 2), 'huefteR': (50, 2), 'griffR': (None, 38, 93)},
+         'T02': {'griffR': (None, None, 110), 'griffL': (None, None, 76), 'ellbogenL': (16, 4)},
+         'T40': {'knieR': (51, 2), 'griffR': (None, None, 77), 'griffL': (None, None, 77)}})

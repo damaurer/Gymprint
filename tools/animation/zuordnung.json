@@ -339,7 +339,7 @@
   "motion": "m-curl-stand"
  },
  "ex-battleropes": {
-  "motion": "m-battle-ropes"
+  "motion": "a-battleropes"
  },
  "ex-bayesian-curl": {
   "gear": "cable",
