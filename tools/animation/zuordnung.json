@@ -2026,7 +2026,7 @@
   "motion": "a-jerk-balance"
  },
  "ex-jerk-dip-squat": {
-  "motion": "m-jerk-dip-squat"
+  "motion": "a-jerk-dip-squat"
  },
  "ex-jm-press": {
   "motion": "m-tri-close-press"

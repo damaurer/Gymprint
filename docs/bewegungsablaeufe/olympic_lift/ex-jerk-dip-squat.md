@@ -13,11 +13,12 @@ Gerät: [Langhantel](../geraete/langhantel.md) schwer (z. B. 100 kg), aus dem [R
 
 ## Ausgangsposition
 
-Wie beim [Stoßen (Jerk)](ex-jerk.md), Frontposition 142 cm.
+Wie beim [Stoßen (Jerk)](ex-jerk.md), Frontposition 147 cm (Stange auf den vorderen Schultern, Ellbogen etwas tiefer).
 
 ## Ablauf (eine Wiederholung 2,0 s)
 
-1. **Dip (0,0–0,8 s):** Knie beugen 30°, Becken senkrecht 12 cm tiefer; Knie wandern über die Zehen nach vorn außen; Rumpf
+1. **Dip (0,0–0,8 s):** Knie beugen 30°, Becken senkrecht 3 cm tiefer (für 12 cm bräuchte es
+   Knie 57°); Knie wandern über die Zehen nach vorn außen; Rumpf
    senkrecht.
 2. **Pause (0,8–1,0 s).**
 3. **Zurück (1,0–2,0 s):** kräftig strecken bis in den Stand (Fersen bleiben unten).
@@ -26,7 +27,7 @@ Wie beim [Stoßen (Jerk)](ex-jerk.md), Frontposition 142 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 142 cm | 130 cm | senkrecht |
+| Stange | 147 cm | 145 cm | senkrecht |
 
 ## Bleibt ruhig
 

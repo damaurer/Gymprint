@@ -1547,3 +1547,30 @@ mv('ex-jerk-balance', _JB,
    {'cam': [-4.2, -1.2, 1.30], 'target': [0.0, -0.05, 1.05], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=HL_PLATE),
    soll={'D': {'knieL': (55, 2)}, 'K': {'knieL': (70, 2)}})
+
+
+# ---------- #2280 Jerk Dip Squat ----------
+# Stange 100 kg in der Stoßposition (Ellbogen tiefer, 147 cm), Füße unter den Hüften. Dip mit Knie 30°, Rumpf
+# senkrecht: das Becken sinkt dabei nur 3 cm (für 12 cm bräuchte es Knie 57°); Pause, kräftig zurück in den Stand.
+JS_PLATE = (0.225, 0.11, '#C8102E')
+
+
+def js_poses():
+    R = lb_rack_at(4.0, 0.0, low=JK_LOW)
+    D = lb_rack_at(30.0, 0.0, low=JK_LOW)
+    keys = [(0, 'R', R), (6, 'R0', R), (25, 'D', D), (30, 'D1', D), (42, 'R1', R)]
+    return timed(keys, 48)
+
+
+_JS, _JS_KEYS = js_poses()
+mv('ex-jerk-dip-squat', _JS,
+   ('Langhantel 100 kg in der Stoßposition auf den vorderen Schultern (Stange 147 cm, am Hals), Ellbogen etwas tiefer, '
+    'Griff 55 cm; Füße unter den Hüften; Rumpf senkrecht.',
+    {'D': 'Dip: Knie beugen 30° und wandern nach vorn außen über die Zehen, Becken 3 cm tiefer, Rumpf senkrecht; Pause.',
+     'R1': 'Kräftig zurück in den Stand, Fersen bleiben unten.'},
+    'Rumpf, Ellbogen.',
+    'Hüfte schiebt nach hinten.'),
+   seq_of(_JS_KEYS),
+   {'cam': [-4.0, -1.0, 1.20], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=JS_PLATE),
+   soll={'D': {'knieR': (30, 2), 'rumpf': (0, 3)}})
