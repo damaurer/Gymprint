@@ -1707,3 +1707,19 @@ mv('ex-jogging-treadmill', _JT,
    {'cam': [-4.6, 0.10, 1.20], 'target': [0.0, 0.10, 0.95], 'lens': 36},
    props=__import__('geraete').laufband(JT_FRONT) + uw_marks(JT, '#3A3E48'),
    soll={'tR0': {'knieR': (15, 2)}, 'mR0': {'knieR': (40, 2), 'knieL': (100, 2)}, 'oR0': {'huefteL': (40, 3)}})
+
+
+# ---------- #2169 Joggen ----------
+_JG, _JG_SEQ = rn_poses(JG, 5)
+mv('ex-jogging', _JG,
+   ('Rumpf 5° vor, Ellbogen 90°, Hände locker; die Ansicht läuft mit (9 km/h, Schritt 90 cm).',
+    {'tR0': 'Aufsatz rechts auf dem Mittelfuß 15 cm vor dem Becken, Knie 15°.',
+     'mR0': 'Stütz: Knie federt auf 40°, Becken 6 cm tiefer; linke Ferse hinten 40 cm hoch (Knie 100°).',
+     'oR0': 'Abdruck über die Zehen, Knie 10°; linkes Knie vor bis Hüfte 40°; rechte Hand vorn auf Brusthöhe.',
+     'fR0': 'Flug: beide Füße über dem Boden.'},
+    'Kopf; Schultern locker.',
+    'Fuß am Boden im Stütz; Flugphase zwischen den Schritten.'),
+   _JG_SEQ,
+   {'cam': [-3.8, 0.0, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=uw_marks(JG),
+   soll={'tR0': {'knieR': (15, 2)}, 'mR0': {'knieR': (40, 2), 'knieL': (100, 2)}, 'oR0': {'huefteL': (40, 3)}})

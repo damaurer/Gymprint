@@ -2032,7 +2032,7 @@
   "motion": "m-tri-close-press"
  },
  "ex-jogging": {
-  "motion": "m-jog"
+  "motion": "a-jogging"
  },
  "ex-jogging-treadmill": {
   "motion": "a-jogging-treadmill"
