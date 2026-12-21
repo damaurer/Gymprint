@@ -1987,6 +1987,26 @@ mv('ex-outdoor-running', _OR,
    soll={'tR0': {'knieR': (18, 2)}, 'mR0': {'knieR': (42, 2)}, 'oR0': {'huefteL': (45, 3)}})
 
 
+
+# ---------- #2182 Laufen am Laufband ----------
+# Wie Laufen im Freien (#2176) auf dem Laufband (11 km/h, 0 %); Becken 55 cm hinter der Konsole wie beim Joggen am Band.
+# Im Stütz (5 Bilder, 0,21 s) gleitet der Fuß mit dem Band 64 cm zurück.
+RT = dict(OR, base=0.20, marks=(5, 0.60, -0.20, JT_FRONT + 0.75, 0.62))
+_RT, _RT_SEQ = rn_poses(RT, 6)
+mv('ex-run-treadmill', _RT,
+   ('Laufband 11 km/h, 0 % Steigung; Becken 55 cm hinter der Konsole, Rumpf 6° vor, Ellbogen 90°.',
+    {'tR0': 'Aufsatz rechts auf dem Mittelfuß 12 cm vor dem Becken, Knie 18°.',
+     'mR0': 'Stütz: Knie federt auf 42°; linke Ferse hinten 55 cm hoch.',
+     'oR0': 'Abdruck, Knie 8°; der Fuß ist mit dem Band 64 cm zurückgeglitten; linkes Knie vor bis Hüfte 45°.',
+     'fR0': 'Flug: beide Füße über dem Band.'},
+    'Lage auf dem Band; Hände berühren die Handläufe nicht.',
+    'Nur Fußkontakt mit dem Band.'),
+   _RT_SEQ,
+   {'cam': [-4.6, 0.10, 1.20], 'target': [0.0, 0.10, 0.95], 'lens': 36},
+   props=__import__('geraete').laufband(JT_FRONT) + uw_marks(RT, '#3A3E48'),
+   soll={'tR0': {'knieR': (18, 2)}, 'mR0': {'knieR': (42, 2)}, 'oR0': {'huefteL': (45, 3)}})
+
+
 # ---------- #2177 Liegeergometer ----------
 # Liegeergometer (#1890): Sitzoberseite 50 cm, Lehne 30° zurück, Tretlager 45 cm hoch, 80 cm vor dem Sitz; Kurbel
 # 17 cm. Becken hinten im Sitz (Hüftgelenk 9 cm über der Sitzfläche), Rücken an der Lehne; Ballen auf den Pedalen,

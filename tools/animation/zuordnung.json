@@ -3295,7 +3295,7 @@
   "motion": "a-run-interval-training"
  },
  "ex-run-treadmill": {
-  "motion": "m-run-treadmill"
+  "motion": "a-run-treadmill"
  },
  "ex-runners-lunge-stretch": {
   "motion": "m-runners-lunge"
