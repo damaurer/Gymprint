@@ -3852,3 +3852,73 @@ mv('ex-standing-two-arm-overhead-throw', _OT,
    {'cam': [-4.6, -1.0, 1.30], 'target': [0.0, -1.0, 1.10], 'lens': 30},
    props=[{'t': 'ball', 'r': 0.125, 'pt': 'BALL', 'color': '#3B4A6B'}],
    soll={'A': {'ellbogenR': (110, 2), 'knieR': (25, 2), 'rumpf': (-15, 2)}, 'R': {'rumpf': (30, 2)}})
+
+
+# ---------- #2250 Sternsprung ----------
+# Wie der Raketensprung (#2237): halbe Hocke Knie 90°, Absprung; im Flug Beine gestreckt je 35° abgespreizt
+# (Sprunggelenke 115 cm auseinander; die Doku nannte 100 cm, das wären je 28°), Arme 135° abgespreizt (X-Form), Becken
+# 20 cm über dem Stand; Landung schulterbreit, Knie 60°.
+SR_N = 7                           # Flug 7 Bilder: Becken 20 cm über dem Stand
+
+
+def sr_arms(p, deg, elbow=5.0):
+    """Arme gestreckt seitlich deg Grad abgespreizt (0 hängend, 180 senkrecht)."""
+    from ablauf_lib import dir_to
+    p = dict(p)
+    for sd, sx in (('L', 1), ('R', -1)):
+        a, b = math.radians(deg), math.radians(deg - elbow)
+        p['upperarm' + sd] = dir_to('upperarm' + sd, [sx * math.sin(a), 0.0, -math.cos(a)])
+        p['forearm' + sd] = dir_to('forearm' + sd, [sx * math.sin(b), 0.0, -math.cos(b)])
+        p['hand' + sd] = dir_to('hand' + sd, [sx * math.sin(b), 0.0, -math.cos(b)])
+    return p
+
+
+def sr_air(hz, spread, arm):
+    """Flugpose: Beine gestreckt je spread Grad abgespreizt, Fußspitzen gestreckt; Becken auf hz."""
+    from ablauf_lib import dir_to, joint
+    p = gs_pose(0.0, hz, 0.0, {sd: ('t', 0.0, 2.0, -60.0) for sd in 'LR'}, head=0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        a = math.radians(spread)
+        d = [sx * math.sin(a), 0.0, -math.cos(a)]
+        p['thigh' + sd] = dir_to('thigh' + sd, d)
+        p['shin' + sd] = dir_to('shin' + sd, d)
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.3 * math.sin(a), -0.45, -0.85])
+    p = shift(p, (0.0, 0.0, hz - (joint(p, 'thighL')[2] + joint(p, 'thighR')[2]) / 2))
+    return sr_arms(p, arm)
+
+
+def sr_poses():
+    from ablauf_lib import joint
+    hz = lambda p: (joint(p, 'thighL')[2] + joint(p, 'thighR')[2]) / 2
+    S, zs = rj_stand(0.02, 3.0, 2.0, 0.0)
+    S = sr_arms(S, 8.0)
+    Q, zq = rj_stand(0.10, 90.0, 30.0, -20.0)
+    T, zt = rj_stand(-0.01, 3.0, 4.0, 150.0, heel=0.16)
+    D, zd = rj_stand(0.01, 20.0, 8.0, 0.0, heel=0.06)
+    D = sr_arms(D, 40.0)
+    L, zl = rj_stand(0.05, 60.0, 18.0, 0.0)
+    L = sr_arms(L, 15.0)
+    zf, apex = ballistic(hz(T), hz(D), SR_N)
+    keys = [(0, 'S', S), (4, 'S1', S), (12, 'Q', Q), (15, 'T', T)]
+    for i, (sp, arm) in ((1, (12.0, 120.0)), (2, (25.0, 135.0)), (3, (35.0, 135.0)), (4, (35.0, 135.0)),
+                         (5, (25.0, 120.0)), (6, (10.0, 70.0))):
+        keys.append((15 + i, 'F%d' % i, sr_air(zf(i), sp, arm)))
+    keys += [(15 + SR_N, 'D', D), (32, 'L', L)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 38) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (hz(S), hz(Q), apex, hz(L))
+
+
+_SR, _SR_KEYS, _SR_Z = sr_poses()
+mv('ex-star-jump', _SR,
+   ('Stand schulterbreit, Arme seitlich am Körper; Becken 93 cm.',
+    {'Q': 'Halbe Hocke: Knie 90°, Becken 67 cm, Arme leicht zurück.',
+     'T': 'Explosive Streckung, Arme schwingen seitlich nach oben.',
+     'F3': 'Stern in der Luft: Beine gestreckt je 35° abgespreizt (Sprunggelenke 112 cm auseinander), Arme 135° '
+           'abgespreizt (Hände 204 cm), Becken 112 cm, Füße bis 27 cm über dem Boden.',
+     'D': 'Beine und Arme schließen, Landung schulterbreit auf den Ballen.',
+     'L': 'Knie federn auf 60°, dann aufrichten.'},
+    'Beine und Arme in X-Form.',
+    'Knie gebeugt im Flug; Arme nur bis Schulterhöhe.'),
+   bt_seq(_SR_KEYS),
+   {'cam': [0.0, -4.2, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 30},
+   soll={'Q': {'knieR': (90, 2)}, 'L': {'knieR': (60, 2)}, 'F3': {'knieR': (0, 3), 'abduktionR': (35, 2)}})

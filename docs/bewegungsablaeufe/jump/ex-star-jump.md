@@ -18,7 +18,7 @@ Stand schulterbreit, Arme am Körper.
 ## Ablauf (eine Wiederholung 1,6 s)
 
 1. **Halbe Hocke (0,0–0,5 s):** Knie 90°.
-2. **Sprung mit Stern (0,5–1,1 s):** Hüften je 35° abgespreizt (Füße 100 cm auseinander in der Luft), Arme 135°
+2. **Sprung mit Stern (0,5–1,1 s):** Hüften je 35° abgespreizt (Sprunggelenke 112 cm auseinander in der Luft), Arme 135°
    abgespreizt schräg nach oben (X-Form); Füße 30 cm hoch.
 3. **Landung (1,1–1,6 s):** Beine und Arme schließen sich, Füße schulterbreit, Knie 60°.
 
@@ -27,7 +27,7 @@ Stand schulterbreit, Arme am Körper.
 | Punkt | Bahn |
 |---|---|
 | Hände | seitlich am Körper → schräg oben außen 205 cm (im Flug, Körper 20 cm über dem Stand) |
-| Füße | 30 → 100 → 30 cm auseinander |
+| Füße | 30 → 112 → 30 cm auseinander (Sprunggelenke) |
 
 ## Bleibt ruhig
 
