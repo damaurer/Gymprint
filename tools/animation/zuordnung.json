@@ -790,7 +790,7 @@
   "motion": "m-cat"
  },
  "ex-catch-and-overhead-throw": {
-  "motion": "m-overhead-throw"
+  "motion": "a-catch-and-overhead-throw"
  },
  "ex-catcow": {
   "motion": "m-cat-cow"

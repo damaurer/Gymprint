@@ -703,3 +703,81 @@ mv('ex-carioca-quick-step', _CA,
    {'cam': [0.3, -4.2, 1.00], 'target': [0.0, 0.0, 0.75], 'lens': 32},
    props=[__import__('geraete').rohr('p:CM%da' % i, 'p:CM%db' % i, 0.02, '#C8CCD4') for i in range(CM_N)],
    soll={'K00': {'knieR': (20, 3)}, 'K10': {'huefteR': (80, 5), 'knieL': (20, 2)}})
+
+
+# ---------- #2206 Fangen und Überkopfwurf ----------
+# Medizinball 3 kg (Ø 22 cm), Wand 3 m vor der Figur. Schrittstellung: linkes Sprunggelenk 20 cm vor, rechtes 20 cm
+# hinter dem Becken (40 cm), Knie 15°. Ausholen: Ball hinter dem Kopf (Mitte 187 cm, 25 cm hinter dem Becken),
+# Ellbogen 90° nach vorn oben, Rumpf 10° zurück; Wurf: Rumpf 20° vor, Arme gestreckt 53° über der Waagerechten, der
+# Ball verlässt die Hände vor der Stirn auf 190 cm und trifft nach 7 Bildern die Wand; zurück in 17 Bildern, Fang mit
+# gestreckten Armen über dem Kopf, dann geben die Ellbogen nach bis in die Ausholstellung. 2,2 s.
+CT_R = 0.11
+CT_WALL = -3.0
+
+
+def ct_stance(lean):
+    legs = {'L': ('g', -0.20, 0.0, 0.0, 0.0, 0.12), 'R': ('g', 0.20, 0.05, 0.0, 0.0, 0.12)}
+    return knee_at(lambda z: gs_pose(0.0, z, lean, legs, head=0.0), 15.0, 'R', 0.70, 1.00)[0]
+
+
+def ct_up(p, a):
+    """Arme gestreckt a Grad über der Waagerechten nach vorn (90 senkrecht), Ball zwischen den Händen."""
+    r = math.radians(a)
+    return sl_straight(p, [0.0, -math.cos(r), math.sin(r)])
+
+
+def ct_poses():
+    A = sl_hold(ct_stance(-10.0), [0.0, 0.25, 1.868], pole=(0.3, -0.6, 1.0))
+    R = ct_up(ct_stance(20.0), 52.63)
+    F = {k: v for k, v in ct_up(ct_stance(25.0), -10.0).items() if not k.startswith('BALL')}
+    Rd = ct_up(ct_stance(0.0), 80.0)
+    fig = [(0, 'A', A), (7, 'R', R), (11, 'F', F), (20, 'Rd', {k: v for k, v in Rd.items() if not k.startswith('BALL')}),
+           (31, 'C', Rd)]
+    r0 = (0.0, R['BALLy'], R['BALLz'])
+    hit = (0.0, CT_WALL + CT_R, r0[2])
+    c = (0.0, Rd['BALLy'], Rd['BALLz'])
+    t1, t2 = 7 / FPS, 17 / FPS
+    v1 = ((hit[1] - r0[1]) / t1, G * t1 / 2)
+    v2 = ((c[1] - hit[1]) / t2, (c[2] - hit[2] + G * t2 * t2 / 2) / t2)
+
+    def ball(f):
+        if f <= 7 or f >= 31:
+            return None
+        if f <= 14:
+            t = (f - 7) / FPS
+            return (0.0, r0[1] + v1[0] * t, r0[2] + v1[1] * t - G * t * t / 2)
+        t = (f - 14) / FPS
+        return (0.0, hit[1] + v2[0] * t, hit[2] + v2[1] * t - G * t * t / 2)
+    frames = sorted({f for f, _, _ in fig} | set(range(9, 31, 2)) | {14})
+    P, keys = {}, []
+    for f in frames:
+        i = max(j for j, (g, _, _) in enumerate(fig) if g <= f)
+        g0, name, p0 = fig[i]
+        if f == g0:
+            p, key = p0, name
+        else:
+            g1, _, p1 = fig[i + 1]
+            p, key = lerp_pose(p0, p1, (f - g0) / (g1 - g0)), 'B%d' % f
+        b = ball(f)
+        if b is not None:
+            p = dict(p, BALLx=b[0], BALLy=b[1], BALLz=b[2])
+        P[key] = p
+        keys.append((key, f))
+    keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else 53) - f) for i, (n, f) in enumerate(keys)]
+    return P, keys
+
+
+_CT, _CT_KEYS = ct_poses()
+mv('ex-catch-and-overhead-throw', _CT,
+   ('Wand 3 m vor der Figur; Schrittstellung (links 40 cm vorn), Knie 15°; Medizinball 3 kg.',
+    {'A': 'Ausholen: Ball hinter dem Kopf, Ellbogen 90° nach vorn oben, Rumpf 10° zurück.',
+     'R': 'Wurf: Rumpf 20° vor, Arme gestreckt, Ball verlässt die Hände vor der Stirn auf 190 cm.',
+     'F': 'Durchziehen; der Ball prallt von der Wand zurück.',
+     'C': 'Fangen über dem Kopf mit gestreckten Armen; dann geben die Ellbogen nach.'},
+    'Füße.',
+    'Kein starkes Hohlkreuz.'),
+   bt_seq(_CT_KEYS),
+   {'cam': [-6.0, -1.3, 1.30], 'target': [0.0, -1.3, 1.10], 'lens': 32},
+   props=[{'t': 'ball', 'r': CT_R, 'pt': 'BALL', 'color': '#3B4A6B'},
+          {'t': 'box', 'loc': [0.0, CT_WALL - 0.10, 1.5], 'scale': [1.6, 0.10, 1.5], 'color': '#5A5F6B'}],
+   soll={'A': {'ellbogenR': (90, 3), 'rumpf': (-10, 2), 'knieR': (15, 2)}, 'R': {'rumpf': (20, 2)}})
