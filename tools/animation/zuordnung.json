@@ -67,7 +67,7 @@
   "motion": "m-curl-incline"
  },
  "ex-alternate-leg-diagonal-bound": {
-  "motion": "m-bound-diagonal"
+  "motion": "a-alternate-leg-diagonal-bound"
  },
  "ex-alternating-bicep-curls": {
   "motion": "m-curl-alternate"
