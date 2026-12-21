@@ -829,7 +829,7 @@
   "motion": "a-chest-push-from-3-point-stance"
  },
  "ex-chest-push-multiple-response": {
-  "motion": "m-kneel-chest-push"
+  "motion": "a-chest-push-multiple-response"
  },
  "ex-chest-push-single-response": {
   "motion": "m-kneel-chest-push"

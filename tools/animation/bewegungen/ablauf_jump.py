@@ -880,3 +880,139 @@ mv('ex-chest-push-from-3-point-stance', _TP,
    soll={'S': {'knieL': (90, 3), 'huefteL': (132, 3), 'rumpf': (90, 2), 'ellbogenR': (15, 4)},
          'A': {'rumpf': (40, 2), 'ellbogenR': (127, 4)},
          'B': {'ellbogenR': (2, 4), 'rumpf': (30, 2)}})
+
+
+# ---------- #2208/#2209 Brustpass aus dem Kniestand (einzeln und mit Wandabpraller) ----------
+# Kniestand (Knie bei y 0, Kniegelenke 6 cm, Zehen aufgestellt), Gesäß über den Fersen: Oberschenkel 60° vor die
+# Senkrechte gekippt (Hüfte 61°, Knie 156°), Rumpf aufrecht; Schultergelenke 79 cm (die Doku nannte 85 cm: bei Hüfte
+# 60° sitzt das Becken auf 28 cm). Ball am Brustbein, Ellbogen seitlich. Stoß: Oberschenkel 10° vor, Rumpf 30° vor,
+# Arme gestreckt nach vorn oben bis Ballmitte 95 cm (Schulter dann 120° gebeugt; die Doku nannte 60°, damit zeigten die
+# Arme schräg nach unten und der Ball läge 50 cm hoch). Fallen gestreckt über die Knie: Hände setzen bei gestreckter
+# Linie Knie–Schulter (56°) flach auf, 82 cm vor den Knien, und federn bis Schultergelenke 29 cm (74°, Ellbogen 120°;
+# die Doku nannte 70 cm vor den Knien: dann lägen die Hände 17 cm hinter den Schultern).
+KP_R = 0.15
+KP_HANDS = 0.86                # palm: Griffmitte 82 cm vor den Knien
+KP_ARM = 2.3                   # Arme beim Abwurf über der Waagerechten: Ballmitte 95 cm (bisect, solve=True)
+KP_WALL = 2.0                  # Wand 2 m vor den Knien (#2208)
+KP_E = 0.6                     # Ball verliert an der Wand 40 % seiner Geschwindigkeit
+KP_OFF = 0.8                   # Szene mit Wand ins Bühnenlicht schieben
+
+
+def kp_kneel(a, b, head):
+    """Kniestand wie ablauf_anti_extension.kneel, Zehen aufgestellt mit dem Zehengelenk 4,6 cm hoch."""
+    from ablauf_anti_extension import KN_Z, TUCK_SHIN, kneel
+    az = KN_Z + 0.402 * TUCK_SHIN[2] / math.hypot(TUCK_SHIN[1], TUCK_SHIN[2])
+    sb = (az - 0.046) / 0.173
+    return kneel(a, b, head=head, foot=[0.0, -math.sqrt(1 - sb * sb), -sb])
+
+
+def kp_chest(p, fwd=0.26, down=0.12, pole=(0.8, 0.2, -0.4)):
+    from ablauf_lib import joint
+    sh = joint(p, 'upperarmR')
+    return sl_hold(p, [0.0, sh[1] - fwd, sh[2] - down], pole=pole)
+
+
+def kp_release(arm):
+    r = math.radians(arm)
+    return sl_straight(kp_kneel(10.0, 30.0, 20.0), [0.0, -math.cos(r), math.sin(r)])
+
+
+def kp_land(a):
+    from ablauf_carry import palm
+    p = kp_kneel(a, a, a + 12.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * 0.165, KP_HANDS)
+    return p
+
+
+def kp_base(solve=False):
+    S = kp_chest(kp_kneel(-60.0, 0.0, 0.0))
+    arm = _bisect(lambda a: kp_release(a)['BALLz'] - 0.95, -5.0, 10.0) if solve else KP_ARM
+    return S, kp_release(arm), kp_land(56.0), kp_land(74.0), arm
+
+
+def _no_ball(p):
+    return {k: v for k, v in p.items() if not k.startswith('BALL')}
+
+
+def ball_frames(fig, ball, end, step=2):
+    """Posen fig [(Bild, Name, Pose)] mit Ball: zwischen den Schlüsselbildern alle step Bilder eine Zwischenpose (wie
+    render.py überblendet), in der der Ball auf ball(Bild) liegt (None = Ball der Pose)."""
+    frames = sorted({f for f, _, _ in fig} | {f for f in range(fig[0][0], end, step) if ball(f) is not None})
+    P, keys = {}, []
+    for f in frames:
+        i = max(j for j, (g, _, _) in enumerate(fig) if g <= f)
+        g0, name, p0 = fig[i]
+        if f == g0:
+            p, key = p0, name
+        else:
+            g1, _, p1 = fig[i + 1] if i + 1 < len(fig) else (end, None, fig[0][2])
+            p, key = lerp_pose(p0, p1, (f - g0) / (g1 - g0)), 'B%d' % f
+        b = ball(f)
+        if b is not None:
+            p = dict(p, BALLx=b[0], BALLy=b[1], BALLz=b[2])
+        P[key] = p
+        keys.append((key, f))
+    return P, [(n, (keys[i + 1][1] if i + 1 < len(keys) else end) - f) for i, (n, f) in enumerate(keys)]
+
+
+def kp_single():
+    S, R, H, D, _ = kp_base()
+    u0, z0 = -R['BALLy'], R['BALLz']
+
+    def ball(f):
+        if f < 10:
+            return None
+        t = (f - 10) / FPS
+        return (0.0, -(u0 + 5.0 * t), max(z0 + 2.0 * t - G / 2 * t * t, KP_R))
+    fig = [(0, 'S', S), (10, 'R', R), (19, 'H', _no_ball(H)), (24, 'D', _no_ball(D))]
+    return ball_frames(fig, ball, 48)
+
+
+def kp_multiple():
+    S, R, H, D, _ = kp_base()
+    K = kp_chest(kp_kneel(5.0, 10.0, 5.0), fwd=0.45, down=0.05, pole=(0.6, 0.5, -0.6))
+    ur, zr, uc, zc = -R['BALLy'], R['BALLz'], -K['BALLy'], K['BALLz']
+    uw, T = KP_WALL - KP_R, 26 / FPS
+    v1 = ((uw - ur) + (uw - uc) / KP_E) / T
+    tw = (uw - ur) / v1
+    vz = (zc - zr + G / 2 * T * T) / T
+
+    def ball(f):
+        if f < 10 or f > 36:
+            return None
+        t = (f - 10) / FPS
+        u = ur + v1 * t if t <= tw else uw - KP_E * v1 * (t - tw)
+        return (0.0, -u + KP_OFF, zr + vz * t - G / 2 * t * t)
+    fig = [(0, 'S', S), (10, 'R', R), (18, 'H', _no_ball(H)), (22, 'D', _no_ball(D)), (36, 'K', K)]
+    fig = [(f, n, dict(shift(p, (0.0, KP_OFF, 0.0)), **({'BALLy': p['BALLy'] + KP_OFF} if 'BALLy' in p else {})))
+           for f, n, p in fig]
+    P, keys = ball_frames(fig, ball, 58)
+    return P, keys, zr + vz * vz / (2 * G)
+
+
+_KP_SPEC = ('Kniestand auf der Matte, Knie hüftbreit, Zehen aufgestellt; Gesäß über den Fersen (Hüfte 61°, Knie 156°), '
+            'Rumpf aufrecht, Schultergelenke 79 cm; Medizinball (Ø 30 cm, 4 kg) am Brustbein, Ellbogen seitlich.')
+_KP_POSES = {'R': 'Stoß: Hüfte streckt sich nach vorn, Rumpf 30° vor, Arme gestreckt nach vorn oben; der Ball verlässt die '
+                  'Hände 95 cm hoch.',
+             'H': 'Fallen gestreckt über die Knie: die Hände setzen schulterbreit 82 cm vor den Knien flach auf.',
+             'D': 'Liegestützlandung: Ellbogen federn bis 120°, Schultergelenke 29 cm.'}
+_KP_SOLL = {'S': {'huefteR': (61, 3), 'rumpf': (0, 2)},
+            'R': {'rumpf': (30, 2)},
+            'D': {'ellbogenR': (120, 4), 'schulterR': (None, None, 29)}}
+_KP_PROPS = [{'t': 'ball', 'r': KP_R, 'pt': 'BALL', 'color': '#3B4A6B'},
+             {'t': 'box', 'loc': [0.0, -0.25, 0.006], 'scale': [0.45, 0.85, 0.006], 'color': '#2E3A4F'}]
+
+_KM, _KM_KEYS, _KM_TOP = kp_multiple()
+mv('ex-chest-push-multiple-response', _KM,
+   (_KP_SPEC + ' Wand 2 m vor den Knien.',
+    dict(_KP_POSES, K='Zurück in den Kniestand (Abdruck aus den Händen); der Ball prallt von der Wand zurück, die Hände '
+                      'fangen ihn vor der Brust und nehmen ihn an die Brust.'),
+    'Knie am Boden.',
+    'Keine Pause zwischen den Würfen.'),
+   bt_seq(_KM_KEYS),
+   {'cam': [-4.6, -0.2, 0.80], 'target': [0.0, -0.2, 0.95], 'lens': 30},
+   props=[{'t': 'ball', 'r': KP_R, 'pt': 'BALL', 'color': '#3B4A6B'},
+          {'t': 'box', 'loc': [0.0, KP_OFF - 0.25, 0.006], 'scale': [0.45, 0.85, 0.006], 'color': '#2E3A4F'},
+          {'t': 'box', 'loc': [0.0, KP_OFF - KP_WALL - 0.10, 1.5], 'scale': [0.9, 0.10, 1.5], 'color': '#5A5F6B'}],
+   soll=_KP_SOLL)

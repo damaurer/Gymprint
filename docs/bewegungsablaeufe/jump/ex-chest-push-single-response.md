@@ -13,13 +13,13 @@ Gerät: [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md), Medizinba
 
 ## Ausgangsposition
 
-Kniestand, Knie hüftbreit, Gesäß auf den Fersen bzw. leicht darüber (Hüfte 60°); Ball am Brustbein, Ellbogen seitlich.
+Kniestand, Knie hüftbreit, Gesäß auf den Fersen bzw. leicht darüber (Hüfte 60°, Knie 156°, Schultergelenke 79 cm); Ball am Brustbein, Ellbogen seitlich.
 
 ## Ablauf (eine Wiederholung 2,0 s)
 
 1. **Stoß (0,0–0,4 s):** Hüfte streckt sich nach vorn, Rumpf kippt 30° vor; Arme strecken sich nach vorn oben (Schulter
-   60°), Ball verlässt die Hände 95 cm hoch.
-2. **Fallen (0,4–1,0 s):** Körper fällt gestreckt nach vorn von den Knien, Hände landen schulterbreit 70 cm vor den Knien,
+   120°), Ball verlässt die Hände 95 cm hoch.
+2. **Fallen (0,4–1,0 s):** Körper fällt gestreckt nach vorn von den Knien, Hände landen schulterbreit 82 cm vor den Knien,
    Ellbogen federn (Liegestützlandung).
 3. **Zurück (1,0–2,0 s):** in den Kniestand.
 
@@ -28,7 +28,7 @@ Kniestand, Knie hüftbreit, Gesäß auf den Fersen bzw. leicht darüber (Hüfte 
 | Punkt | Bahn |
 |---|---|
 | Ball | Parabel nach vorn, Abwurf 95 cm |
-| Schultern | 85 cm → 30 cm (Landung) |
+| Schultern | 79 cm → 29 cm (Landung) |
 
 ## Bleibt ruhig
 
