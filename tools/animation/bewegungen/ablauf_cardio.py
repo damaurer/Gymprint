@@ -1890,3 +1890,56 @@ mv('ex-march-or-jog-in-place', _MJ,
    _MJ_SEQ,
    {'cam': [-3.4, -1.2, 1.00], 'target': [0.0, -0.1, 0.95], 'lens': 32},
    soll={'UR': {'huefteR': (90, 3), 'knieR': (90, 2)}, 'RUR': {'huefteR': (70, 4)}})
+
+
+# ---------- #2174 Bergsteiger ----------
+# Hoher Stütz wie #2026 (Hände am selben Platz), Becken leicht gehoben (pike 30°/20°: Hüftgelenk 54 statt 44 cm,
+# Schultern 58): erst so geht das Knie mit Hüfte 110° und Knie 120° über dem Boden unter die Brust; der Ballen tippt
+# 63 cm hinter den Händen. Wechsel mit kleinem Sprung (beide Beine auf halbem Weg in der Luft).
+MC_PIKE = (30.0, 20.0)
+
+
+def leg_rel(p, sd, flex, knee, foot):
+    """Bein über Winkel zum Rumpf (Seitenebene): Hüfte flex gebeugt (0 = in Verlängerung des Rumpfs), Knie knee."""
+    sh = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    hp = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    t = math.atan2(sh[2] - hp[2], -(sh[1] - hp[1]))          # Rumpf in (vorn, hoch)
+    th = t + math.pi + math.radians(flex)
+    sn = th - math.radians(knee)
+    p = dict(p)
+    p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.cos(th), math.sin(th)])
+    p['shin' + sd] = dir_to('shin' + sd, [0.0, -math.cos(sn), math.sin(sn)])
+    p['foot' + sd] = dir_to('foot' + sd, foot)
+    return p
+
+
+def mc_drive(alpha, h, sd=None):
+    """Hoher Stütz mit leicht gehobenem Becken (pike alpha, h), Hände am Platz des hohen Stützes, Bein sd vorn."""
+    import ablauf_anti_extension as A
+    import messung
+    q = messung.winkel(bp_plank(), ROOT0)[1]['griffR']
+    p = A.hands_flat(A.pike(alpha, h, head=90 - alpha + 12))
+    g = messung.winkel(p, ROOT0)[1]['griffR']
+    p = shift(p, (0.0, (g[1] - q[1]) / 100.0, 0.0))
+    return leg_rel(p, sd, 110.0, 120.0, [0.0, -0.8, -0.6]) if sd else p
+
+
+def mc_poses():
+    X = mc_drive(*MC_PIKE)
+    for sd in 'LR':
+        X = leg_rel(X, sd, 55.0, 70.0, [0.0, 0.6, -0.8])
+    return {'R': mc_drive(*MC_PIKE, 'R'), 'L': mc_drive(*MC_PIKE, 'L'), 'X': X}
+
+
+_MC = mc_poses()
+mv('ex-mountainclimber', _MC,
+   ('Hoher Stütz, Füße hüftbreit auf den Ballen, Hände flach unter den Schultern; Becken leicht gehoben (54 cm).',
+    {'R': 'Rechtes Knie unter der Brust (Hüfte 110°, Knie 120°), Ballen tippt 63 cm hinter den Händen; linkes Bein '
+          'gestreckt hinten auf dem Ballen.',
+     'X': 'Wechsel mit kleinem Sprung: beide Beine auf halbem Weg in der Luft.',
+     'L': 'Linkes Knie unter der Brust, rechtes Bein hinten.'},
+    'Hände, Schultern über den Händen, Becken ±3 cm.',
+    'Hände flach am Boden; Ballen tippen nur auf.'),
+   [['R', 'X', 4], ['X', 'L', 4], ['L', 'X', 4], ['X', 'R', 5]] * 6,
+   {'cam': [-3.2, 0.25, 0.90], 'target': [0.0, 0.25, 0.40], 'lens': 32},
+   soll={'R': {'huefteR': (110, 2), 'knieR': (120, 2), 'becken': (None, None, 54)}})

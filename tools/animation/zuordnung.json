@@ -2584,7 +2584,7 @@
   "motion": "a-monster-walk"
  },
  "ex-mountainclimber": {
-  "motion": "m-mountain-climber"
+  "motion": "a-mountainclimber"
  },
  "ex-moving-claw-series": {
   "motion": "a-moving-claw-series"
