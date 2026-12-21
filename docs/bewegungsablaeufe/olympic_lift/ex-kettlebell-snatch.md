@@ -14,7 +14,7 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 16 kg, rechte Hand.
 
 ## Ausgangsposition
 
-Kettlebell 30 cm vor den Füßen, Hüfte 90°, Rücken 20°.
+Kettlebell 30 cm vor den Sprunggelenken; Knie 55°, Rumpf 75° vor (Rücken 15° über der Waagrechten, Hüfte 127°), rechte Hand am Henkel. Mit Hüfte 90° erreicht die Hand den Henkel 30 cm vor den Füßen nicht.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 

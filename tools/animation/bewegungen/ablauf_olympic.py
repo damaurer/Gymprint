@@ -1757,3 +1757,51 @@ mv('ex-kettlebell-hang-clean', _KH,
    {'cam': [-2.6, -2.6, 1.10], 'target': [0.0, -0.05, 0.80], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'S': {'knieR': (45, 3)}})
+
+
+# ---------- #2286 Kettlebell Snatch (rechts) ----------
+# Start und Rückschwung wie beim Clean (#2282), Zug nah am Körper, die Kugel kippt außen um die Hand und legt sich beim
+# Durchstoßen hinten auf den Unterarm (Griff 205 cm); zurück über die Faust und vor dem Körper zwischen die Beine.
+def kn_poses():
+    from lib import fk
+    K, _ = kc_poses()
+    fr = kc_free_left
+    P = fr(kb_pull_arm(kc_body(6.0, 4.0, heel=0.03), 'R', 0.40, fwd=0.15, gx=0.15))
+    Q = fr(kb_up_arm(kc_body(4.0, 0.0), 'R', 0.30, 0.06, 0.06))
+    O = fr(kb_up_arm(kc_body(4.0, 0.0), 'R', 0.70))
+    F = fr(kb_hang_arm(kc_body(6.0, 6.0), 'R', 80.0, 0.15))
+    Y = lerp_pose(P, Q, 0.5)                                            # Kugel kippt außen um die Hand
+    w = fk(Y, ROOT0)['forearmR'][1]
+    Y['KBRy'], Y['KBRz'] = w[1] - KS_SWING, w[2] + 0.02
+    Z = lerp_pose(P, Q, 0.75)                                           # Kugel über der Faust
+    w = fk(Z, ROOT0)['forearmR'][1]
+    Z['KBRx'], Z['KBRy'], Z['KBRz'] = w[0] - 0.04, w[1] - 0.04, w[2] + 0.17
+    Gd = fr(kb_hang_arm(kc_body(5.0, 4.0), 'R', 120.0, 0.16))         # Kugel kippt über die Faust
+    e, w = fk(Gd, ROOT0)['forearmR']
+    d = [w[i] - e[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in d))
+    Gd['KBRx'], Gd['KBRy'], Gd['KBRz'] = [w[i] + 0.17 * d[i] / n - (0.04 if i == 0 else 0.0) for i in range(3)]
+    Gs = fr(kb_hang_arm(kc_body(4.0, 2.0), 'R', 155.0, 0.17))         # erst außen am Handgelenk
+    w = fk(Gs, ROOT0)['forearmR'][1]
+    Gs['KBRx'], Gs['KBRy'], Gs['KBRz'] = w[0] - 0.13, w[1] + 0.02, w[2] + 0.02
+    keys = [(0, 'S', K['S']), (4, 'S1', K['S']), (12, 'B', K['B']), (16, 'H', K['H']), (19, 'P', P), (20, 'Y', Y),
+            (21, 'Z', Z), (22, 'Q', Q), (24, 'O', O), (38, 'O1', O), (40, 'Gs', Gs), (43, 'G', Gd), (48, 'F', F),
+            (53, 'H2', K['H']), (60, 'B2', K['B']), (70, 'S2', K['S'])]
+    return timed(keys, 72)
+
+
+_KN, _KN_KEYS = kn_poses()
+mv('ex-kettlebell-snatch', _KN,
+   ('Kettlebell 16 kg 30 cm vor den Sprunggelenken; Stand etwas breiter als hüftbreit, Fußspitzen 15° außen; Knie 55°, '
+    'Rumpf 75° vor (Hüfte 127°), rechte Hand am Henkel.',
+    {'B': 'Rückschwung zwischen den Beinen: Kugel hinter den Fersen.',
+     'P': 'Hüftstreckung: Ellbogen beugt und zieht hoch, die Kettlebell steigt nah am Körper.',
+     'O': 'Durchstoßen: die Hand stößt durch den Henkel, Kugel liegt weich hinten auf dem Unterarm; Arm gestreckt über '
+          'der Schulter, Griff 205 cm; halten.',
+     'F': 'Zurück: die Kettlebell kippt über die Faust und fällt vor dem Körper zwischen die Beine.'},
+    'Rumpf ohne Seitneigung oben.',
+    'Kettlebell schlägt auf den Unterarm; weiter Bogen.'),
+   seq_of(_KN_KEYS),
+   {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 0.95], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'O': {'ellbogenR': (0, 4)}})
