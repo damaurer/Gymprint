@@ -2690,7 +2690,7 @@
   "motion": "m-kb-floor-press-one"
  },
  "ex-one-arm-kettlebell-jerk": {
-  "motion": "m-kb-jerk"
+  "motion": "a-one-arm-kettlebell-jerk"
  },
  "ex-one-arm-kettlebell-military-press-to-the-side": {
   "motion": "m-kb-press-side-look"

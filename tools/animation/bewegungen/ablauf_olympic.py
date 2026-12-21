@@ -1989,3 +1989,31 @@ mv('ex-one-arm-kettlebell-clean', _OC,
    {'cam': [-2.6, -2.6, 1.10], 'target': [0.0, -0.05, 0.80], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'S': {'knieR': (85, 3)}})
+
+
+# ---------- #2291 Einarmiger Kettlebell-Jerk (rechts) ----------
+# Aus dem Rack im Stand des Kettlebell Clean: Dip (Knie 56°, Becken 10 cm tiefer; mit Knie 30° nur 3 cm), Drive mit
+# Fersen hoch, zweiter Dip mit gestrecktem Arm (Knie 56°, Griff 197 cm), aufrichten (205 cm), zurück ins Rack.
+def oj_poses():
+    J = kj_jerk(KJ_DIP, KJ_DIP)
+    keys = [(0, 'R', J['R']), (6, 'D', J['D']), (8, 'Y', J['Y']), (10, 'V', J['V']), (14, 'K', J['K']),
+            (18, 'K1', J['K']), (29, 'O', J['O']), (34, 'O1', J['O']), (44, 'M', J['M']), (48, 'X', J['X']),
+            (52, 'L', J['L']), (58, 'R1', J['R'])]
+    return timed(keys, 72)
+
+
+_OJ, _OJ_KEYS = oj_poses()
+mv('ex-one-arm-kettlebell-jerk', _OJ,
+   ('Kettlebell 16 kg rechts im Rack (Griff 141 cm), Ellbogen auf dem Beckenkamm; Stand etwas breiter als hüftbreit, '
+    'Fußspitzen 15° außen; linker Arm hängt.',
+    {'D': 'Dip: Knie 56°, Becken 10 cm tiefer, Rumpf senkrecht.',
+     'V': 'Drive: Beine strecken, Fersen hoch, die Kettlebell springt vom Körper.',
+     'K': 'Zweiter Dip mit gestrecktem Arm (Knie 56°), Griff 197 cm.',
+     'O': 'Aufrichten: Griff 205 cm, Kugel hinten auf dem Unterarm.',
+     'R1': 'Zurück ins Rack, Knie federn ab.'},
+    'Rumpf senkrecht.',
+    'Ausdrücken mit dem Arm.'),
+   seq_of(_OJ_KEYS),
+   {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 1.10], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'D': {'knieR': (56, 3)}, 'O': {'ellbogenR': (0, 4)}})
