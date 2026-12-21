@@ -1213,3 +1213,42 @@ mv('ex-dumbbell-hang-power-cleans', _HP,
    {'cam': [-3.2, -1.5, 1.10], 'target': [0.0, -0.05, 0.95], 'lens': 30},
    props=[o for sd in 'LR' for o in _GR_DBX('DB' + sd)],
    soll={'H': {'knieR': (25, 3)}, 'C': {'knieR': (40, 3)}})
+
+
+# ---------- #2273 Hang Clean unter den Knien ----------
+# Start im Hang: Stange 39 cm (knapp unter den Kniescheiben). Mit Knie 45° und Rücken 40° hinge die Stange an
+# gestreckten Armen 56 cm hoch, also über den Knien; unter die Knie kommt sie erst mit Knie 60°, Rumpf 62° vor
+# (Rücken 26°), Hüfte 108°. Dann Zug, Fang und Aufstehen wie #2264, zurück über die Oberschenkel in den Hang.
+HK_START = (60.0, 62.0, 0.20, 0.0)
+
+
+def hk_poses():
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.08)
+    S = lb_pull(*HK_START[:3])
+    U = lb_bar(lb_body(40.0, 6.0, 0.04, **CP_WIDE), [0.0, LB_Y - 0.02, 1.05], LB_GX, 'high')
+    C = lb_rack_at(*FB_LOW, **CP_WIDE)
+    T = lb_rack_at(4.0, 2.0, **CP_WIDE)
+    h0 = (20.0, 25.0, 0.12, 0.0)
+    keys = [(0, 'S', S)] + lb_path(2, 6, HK_START, t0, step=2, name='A') + lb_path(6, 8, t0, x0, step=2, name='E') + \
+        [(8, 'X', lb_pull(*x0[:3], heel=x0[3])), (12, 'U', U), (20, 'C', C), (23, 'C1', C)] + \
+        lb_rack_path(26, 60, FB_LOW, (4.0, 2.0), step=4, name='R', **CP_WIDE) + \
+        [(60, 'T', T), (64, 'T1', T), (76, 'H', lb_pull(*h0[:3]))] + lb_path(80, 90, h0, HK_START, step=3, name='M') + \
+        [(90, 'S2', S)]
+    return timed(keys, 96)
+
+
+_HK, _HK_KEYS = hk_poses()
+mv('ex-hang-clean-below-the-knees', _HK,
+   ('Langhantel 60 kg (Bumper) im Hang: Stand hüftbreit, Hakengriff 55 cm, Arme gestreckt; Stange 39 cm (knapp unter '
+    'den Kniescheiben), Knie 60°, Rumpf 62° vor, Hüfte 108°, Schultern vor der Stange.',
+    {'X': 'Zug: Knie unter die Stange, volle Streckung (Fersen 8 cm, Schultern hoch), Stange an der Leiste 94 cm.',
+     'U': 'Die Stange steigt mit Schwung bis 105 cm; Füße schulterbreit, Ellbogen hoch und herum.',
+     'C': 'Fang in der tiefen Frontkniebeuge, Stange 84 cm.',
+     'T': 'Aufstehen (Stange 147 cm), dann zurück über die Oberschenkel in den Hang unter den Knien.'},
+    'Rücken.',
+    'Stange schwingt nach vorn.'),
+   seq_of(_HK_KEYS),
+   {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (60, 2)}, 'C': {'knieR': (140, 3)}})
