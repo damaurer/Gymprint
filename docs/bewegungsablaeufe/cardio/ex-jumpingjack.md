@@ -18,7 +18,8 @@ Füße geschlossen, Arme hängen seitlich, Handflächen zum Körper.
 ## Ablauf (eine Wiederholung 0,9 s)
 
 1. **Auf (0,0–0,45 s):** Sprung 5 cm hoch; Landung mit Füßen 60 cm auseinander (Fußspitzen leicht außen), Knie federn 20°;
-   Arme schwingen gestreckt seitlich hoch (Schulter 170° abgespreizt), Hände treffen sich fast über dem Kopf (205 cm; Knie federn 20°, Arme 10° vor der Senkrechten).
+   Arme schwingen gestreckt seitlich hoch (Schulter 170° abgespreizt), Hände über dem Kopf (204 cm hoch, 54 cm auseinander: bei 170° stehen die Arme 10° außerhalb der Senkrechten, die
+   Hände treffen sich nicht).
 2. **Zu (0,45–0,9 s):** Sprung zurück, Füße geschlossen; Arme seitlich nach unten.
 
 ## Wege

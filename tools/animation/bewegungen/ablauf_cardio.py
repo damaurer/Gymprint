@@ -1259,8 +1259,9 @@ GS_X = 0.09
 
 
 def gs_pose(hy, hz, lean, legs, arms=None, head=None):
-    """Stand oder Flug: legs = {Seite: ('g', y, Ferse hoch, Abstand zum Boden[, Steigung]) Ballen am Boden (Ferse 0 =
-    flach; Steigung in Grad, Boden steigt nach vorn) |
+    """Stand oder Flug: legs = {Seite: ('g', y, Ferse hoch, Abstand zum Boden[, Steigung[, x[, außen]]]) Ballen am
+    Boden (Ferse 0 = flach; Steigung in Grad, Boden steigt nach vorn; x = Sprunggelenk seitlich; außen = Fußspitze
+    nach außen in Grad) |
     ('t', Oberschenkel vor der Senkrechten, Knie, Fußneigung) Schwungbein über Winkel};
     arms = {Seite: (Oberarm vor der Senkrechten, Ellbogen)}."""
     from ablauf_sprint import _leg, arm
@@ -1271,10 +1272,14 @@ def gs_pose(hy, hz, lean, legs, arms=None, head=None):
         if lg[0] == 'g':
             _, fy, heel, up = lg[:4]
             sl = lg[4] if len(lg) > 4 else 0.0          # Boden steigt nach vorn um sl Grad
-            f = _fdir(0.0, 8.5 - sl + math.degrees(math.asin(min(heel / 0.20, 0.99))))
-            a0 = _fdir(0.0, 8.5 - sl)
-            ball = [sx * GS_X + a0[0] * fl, fy + a0[1] * fl, LG_ANK + up + a0[2] * fl]
-            p = ankle_to(p, sd, [ball[i] - f[i] * fl for i in range(3)], pole=(sx * 0.1, -1.0, 0.0))
+            fx = lg[5] if len(lg) > 5 else GS_X          # Sprunggelenk seitlich (Betrag)
+            out = lg[6] if len(lg) > 6 else 0.0          # Fußspitze nach außen (Grad)
+            yaw = -sx * out
+            f = _fdir(yaw, 8.5 - sl + math.degrees(math.asin(min(heel / 0.20, 0.99))))
+            a0 = _fdir(yaw, 8.5 - sl)
+            ball = [sx * fx + a0[0] * fl, fy + a0[1] * fl, LG_ANK + up + a0[2] * fl]
+            pole = (sx * (0.1 + math.sin(math.radians(out))), -1.0, 0.0)
+            p = ankle_to(p, sd, [ball[i] - f[i] * fl for i in range(3)], pole=pole)
             p['foot' + sd] = dir_to('foot' + sd, f)
         else:
             _, th, kn, fp = lg
@@ -1803,3 +1808,44 @@ def jr_mv(slug):
 
 # ---------- #2170 Seilspringen Grundsprung ----------
 jr_mv('ex-jump-rope-basic-jumps')
+
+
+
+# ---------- #2171 Hampelmann ----------
+# Zu: Füße geschlossen (Sprunggelenke 7 cm neben der Mitte), Arme hängen. Sprung 5 cm; auf: Füße 60 cm auseinander
+# (Sprunggelenke ±30 cm), Spitzen 15° außen, Knie 20°; Arme gestreckt seitlich hoch bis 170° (Hände 204 cm hoch,
+# 54 cm auseinander).
+def jj_arms(p, abd):
+    a = math.radians(abd)
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * math.sin(a), 0.0, -math.cos(a)]
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, d)
+    return p
+
+
+def jj_pose(x, out, knee, abd, lift=0.0, heel=0.04):
+    import messung
+    from ablauf_sprint import _bisect
+    legs = {sd: ('g', 0.0, heel, lift, 0.0, x, out) for sd in 'LR'}
+    if knee is None:
+        p = gs_pose(0.0, 1.02 + lift, 0.0, legs, head=0.0)
+    else:
+        at = lambda z: gs_pose(0.0, z, 0.0, legs, head=0.0)
+        p = at(_bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knieR'] - knee, 0.80, 1.05))
+    return jj_arms(p, abd)
+
+
+_JJ = {'C': jj_pose(0.07, 5.0, 10.0, 6.0), 'F': jj_pose(0.18, 10.0, None, 90.0, 0.05, 0.12),
+       'O': jj_pose(0.30, 15.0, 20.0, 170.0), 'G': jj_pose(0.18, 10.0, None, 90.0, 0.05, 0.12)}
+mv('ex-jumpingjack', _JJ,
+   ('Füße geschlossen, Arme hängen seitlich, Handflächen zum Körper.',
+    {'F': 'Sprung 5 cm hoch; Beine öffnen, Arme seitlich auf Schulterhöhe.',
+     'O': 'Landung mit Füßen 60 cm auseinander (Spitzen leicht außen), Knie 20°; Arme gestreckt seitlich hoch (170°), '
+          'Hände 204 cm hoch über dem Kopf.',
+     'C': 'Zurück: Füße geschlossen, Arme seitlich unten.'},
+    'Rumpf aufrecht, Blick nach vorn.',
+    'Ballen am Boden bei den Landungen; dazwischen 5 cm Flug.'),
+   [['C', 'F', 5], ['F', 'O', 6], ['O', 'G', 5], ['G', 'C', 6]] * 5,
+   {'cam': [-1.9, -3.3, 1.05], 'target': [0.0, 0.0, 1.05], 'lens': 30},
+   soll={'O': {'knieR': (20, 2), 'griffR': (-27, None, 204)}, 'C': {'knieR': (10, 2)}})

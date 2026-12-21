@@ -2041,7 +2041,7 @@
   "motion": "a-jump-rope-basic-jumps"
  },
  "ex-jumpingjack": {
-  "motion": "m-jumping-jack"
+  "motion": "a-jumpingjack"
  },
  "ex-jumprope": {
   "motion": "m-jump-rope"
