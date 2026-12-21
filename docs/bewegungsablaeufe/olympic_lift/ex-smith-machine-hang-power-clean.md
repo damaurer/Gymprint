@@ -14,20 +14,20 @@ Gerät: [Multipresse (Smith-Maschine)](../geraete/multipresse.md), Stange auf 50
 
 ## Ausgangsposition
 
-Stand hüftbreit unter der Stange (Stange über dem Mittelfuß); Griff 60 cm; Knie 40°, Hüfte 70°, Rumpf 40°; Stange 50 cm.
+Stand hüftbreit unter der Stange (Stange 13 cm vor den Sprunggelenken, über dem Mittelfuß); Griff 60 cm, Arme gestreckt; Knie 15°, Hüfte 86°, Rumpf 70° vor; Stange 50 cm. Mit Knie 40° stünden die Knie vor der Führung, und mit Rumpf 40° erreichten die Hände 50 cm nicht.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Streckung (0,0–0,35 s):** Stange läuft senkrecht in der Führung bis 100 cm.
-2. **Fang (0,35–0,7 s):** Ellbogen herum, Stange auf den Schultern bei 125 cm, Viertelkniebeuge.
-3. **Aufrichten (0,7–1,4 s).**
+1. **Streckung (0,0–0,35 s):** Stange läuft senkrecht in der Führung bis 95 cm (Leiste), Fersen 6 cm.
+2. **Fang (0,35–0,7 s):** Ellbogen herum, Stange auf den Schultern bei 127 cm, Viertelkniebeuge (Knie 80°).
+3. **Aufrichten (0,7–1,4 s):** Stange 147 cm.
 4. **Zurück (1,4–3,5 s):** auf Kniehöhe senken.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 50 cm | 142 cm | senkrecht in der Führung |
+| Stange | 50 cm | 147 cm | senkrecht in der Führung |
 
 ## Bleibt ruhig
 

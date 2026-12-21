@@ -2529,3 +2529,52 @@ mv('ex-rack-delivery', _RD,
    seq_of(_RD_KEYS),
    {'cam': [-2.8, -2.2, 1.30], 'target': [0.0, -0.05, 1.10], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=None))
+
+
+# ---------- #2303 Hang Power Clean an der Multipresse ----------
+# Die Stange läuft senkrecht in der Führung 13 cm vor den Sprunggelenken (über dem Mittelfuß). Bei 50 cm Stange liegen
+# die Knie mit Knie 40° vor der Führung; die Stange hängt dort erst mit Knie 15°, Rumpf 70° vor (Hüfte 86°).
+# Streckung (Stange 95 cm an der Leiste), Ellbogen herum, Fang in der Viertelkniebeuge (Knie 80°, Stange 127 cm),
+# aufrichten (147 cm), zurück auf Kniehöhe.
+SM_Y, SM_GX = -0.13, 0.30          # Stangenebene der Führung 13 cm vor den Sprunggelenken (Mittelfuß), Griff 60 cm
+
+
+def sm_hang(knee, lean, z, heel=0.0):
+    hy = _bisect(lambda h: lb_hang(lb_body(knee, lean, h, heel=heel), bar_y=SM_Y, gx=SM_GX)['BBz'] - z, -0.3, 0.6)
+    return lb_hang(lb_body(knee, lean, hy, heel=heel), bar_y=SM_Y, gx=SM_GX)
+
+
+def sm_bar(p):
+    return dict(p, BARx=p['BBx'], BARy=p['BBy'], BARz=p['BBz'])
+
+
+def sm_poses(catch=(80.0, 6.0)):
+    S = sm_hang(15.0, 70.0, 0.50)
+    E = sm_hang(12.0, 40.0, 0.72)
+    X = sm_hang(5.0, -3.0, 0.95, heel=0.06)
+    U = lb_bar(lb_body(20.0, 4.0, 0.0), [0.0, SM_Y, 1.08], SM_GX, 'high')
+    C = lb_rack_at(*catch, gx=SM_GX, bar_y=SM_Y)
+    T = lb_rack_at(4.0, 2.0, gx=SM_GX, bar_y=SM_Y)
+    H = sm_hang(6.0, 6.0, 0.86)
+    keys = [(0, 'S', S), (4, 'S1', S), (7, 'E', E), (9, 'X', X), (12, 'U', U), (16, 'C', C), (19, 'C1', C),
+            (34, 'T', T), (40, 'T1', T), (54, 'H', H), (64, 'E2', E), (76, 'S2', S)]
+    keys = [(f, n, sm_bar(p)) for f, n, p in keys]
+    return timed(keys, 84)
+
+
+_SMC, _SMC_KEYS = sm_poses()
+mv('ex-smith-machine-hang-power-clean', _SMC,
+   ('Multipresse, Stange ausgehakt; Stand hüftbreit, Stange 13 cm vor den Sprunggelenken über dem Mittelfuß; Obergriff '
+    '60 cm, Arme gestreckt; Knie 15°, Rumpf 70° vor (Hüfte 86°), Stange 50 cm (Kniehöhe), Brust hoch.',
+    {'E': 'Streckung: Hüfte nach vorn, die Stange läuft senkrecht in der Führung.',
+     'X': 'Volle Streckung, Fersen 6 cm, Stange 95 cm an der Leiste.',
+     'U': 'Ellbogen hoch und herum, die Stange steigt weiter in der Führung.',
+     'C': 'Fang auf den Schultern in der Viertelkniebeuge: Knie 80°, Stange 127 cm.',
+     'T': 'Aufrichten: Stange 147 cm.',
+     'H': 'Zurück: Stange vor die Oberschenkel und auf Kniehöhe senken.'},
+    'Füße unter der Stange.',
+    'Körper weicht der Führung nach hinten aus.'),
+   seq_of(_SMC_KEYS),
+   {'cam': [-3.6, -1.2, 1.00], 'target': [0.0, -0.10, 0.95], 'lens': 30},
+   props=_GR.multipresse(SM_Y, 'BAR', scheiben=1),
+   soll={'S': {'knieR': (15, 2)}, 'C': {'knieR': (80, 3)}})

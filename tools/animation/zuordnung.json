@@ -3785,7 +3785,7 @@
   "motion": "m-smith-decline"
  },
  "ex-smith-machine-hang-power-clean": {
-  "motion": "m-hang-power-clean-smith"
+  "motion": "a-smith-machine-hang-power-clean"
  },
  "ex-smith-machine-hip-raise": {
   "motion": "m-smith-hip-raise"
