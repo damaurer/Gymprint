@@ -4577,7 +4577,7 @@
   "motion": "m-squat-zercher"
  },
  "ex-zone-2-running": {
-  "motion": "m-jog"
+  "motion": "a-zone-2-running"
  },
  "ex-zottman-curl": {
   "motion": "m-curl-stand"

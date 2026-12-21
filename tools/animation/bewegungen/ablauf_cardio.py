@@ -1663,7 +1663,8 @@ def rn_half(c):
 
     def td(hy, y0, sd):
         o = _o(sd)
-        return stance(hy, {sd: g(y0 - c['td'], c.get('td_heel', 0.02)), o: ('t', -18.0 + lean, 85.0, -25.0)}, k_td, sd,
+        return stance(hy, {sd: g(y0 - c['td'], c.get('td_heel', 0.02)),
+                           o: ('t', -18.0 + lean, c.get('td_sw', 85.0), -25.0)}, k_td, sd,
                       o)[0]
 
     def ms(hy, y0, sd):
@@ -1677,8 +1678,8 @@ def rn_half(c):
 
     def fl(hy, y0, sd):              # Flug: Becken fly über dem Boden
         o = _o(sd)
-        q = gs_pose(hy, uw_ground(c, hy) + c['fly'], lean, {sd: ('t', -25.0 + lean, 60.0, -30.0), o: ('t', c['hip_sw'] - 10.0, 35.0, 0.0)},
-                    head=0.0)
+        q = gs_pose(hy, uw_ground(c, hy) + c['fly'], lean, {sd: ('t', -25.0 + lean, c.get('fl_knee', 60.0), -30.0),
+                                                            o: ('t', c['hip_sw'] - 10.0, 35.0, 0.0)}, head=0.0)
         return arms(q, sd)
     f = c['frames']
     return (('t', f[0], 0, td), ('m', f[1], f[0], ms), ('o', f[2], f[0] + f[1], to), ('f', f[3], f[0] + f[1] + f[2], fl))
@@ -2996,3 +2997,26 @@ mv('ex-walking', _WK,
    soll={'hR0': {'knieR': (5, 2), 'knieL': (35, 2)}, 'fR0': {'knieR': (15, 2)}, 'mR0': {'knieR': (10, 2),
                                                                                        'knieL': (60, 2)},
          'pR0': {'knieR': (25, 2)}})
+
+
+# ---------- #2197 Laufen in Zone 2 ----------
+# Wie Joggen (#2169), ruhiger: 8 km/h, Schritt 85 cm, Doppelschritt 0,75 s (18 Bilder); Flug 2 Bilder (0,08 s) mit den
+# Füßen 2 cm über dem Boden; Schwungknie 60° beim Aufsatz und 90° im Stütz, so steigt die Ferse hinten nur bis 40 cm;
+# Knie vorn bis Hüfte 35°; Stützknie 35° (Becken ±3 cm); Hand vorn bis 116 cm.
+Z2 = dict(JG, lean=4.0, step=0.85, knees=(15.0, 35.0, 10.0), hip_sw=35.0, sw_knee=90.0, td_sw=60.0, fl_knee=45.0,
+          fly=0.91, arm_front=0.0, marks=(10, 0.85, -0.45, 0.0, 3.3))
+_Z2, _Z2_SEQ = rn_poses(Z2, 5)
+mv('ex-zone-2-running', _Z2,
+   ('Locker in ruhigem Tempo (8 km/h, Schritt 85 cm); Rumpf 4° vor, Ellbogen 90°, Schultern locker; die Ansicht läuft '
+    'mit.',
+    {'tR0': 'Aufsatz rechts auf dem Mittelfuß, Sprunggelenk 10 cm vor dem Becken, Knie 15°; linke Ferse hinten 40 cm '
+            'hoch.',
+     'mR0': 'Stütz: Knie federt auf 35°, Becken 5 cm tiefer.',
+     'oR0': 'Abdruck über die Zehen, Knie 10°; linkes Knie vor bis Hüfte 35°; rechte Hand vorn 116 cm hoch.',
+     'fR0': 'Kurzer Flug: Füße 2 cm über dem Boden.'},
+    'Kopf, Gesicht entspannt.',
+    'Hektische Arme.'),
+   _Z2_SEQ,
+   {'cam': [-3.8, 0.0, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=uw_marks(Z2),
+   soll={'tR0': {'knieR': (15, 2), 'knieL': (60, 2)}, 'mR0': {'knieR': (35, 2)}, 'oR0': {'huefteL': (35, 3)}})
