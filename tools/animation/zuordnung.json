@@ -3610,7 +3610,7 @@
   "motion": "m-side-bend-reach"
  },
  "ex-side-to-side-box-shuffle": {
-  "motion": "m-box-shuffle"
+  "motion": "a-side-to-side-box-shuffle"
  },
  "ex-side-to-side-chins": {
   "motion": "m-pullup-side"

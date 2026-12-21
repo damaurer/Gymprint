@@ -13,11 +13,11 @@ Gerät: [Plyo-Box und Stepper (Kasten)](../geraete/kasten.md), 30 cm hoch, 40 cm
 
 ## Ausgangsposition
 
-Rechts neben der Box: linker Fuß flach auf der Boxmitte, rechter Fuß am Boden 25 cm rechts der Box; Knie links 80°.
+Rechts neben der Box: linker Fuß flach auf der Boxmitte, rechter Fuß am Boden 25 cm rechts der Box; Knie links 105° (erst dann erreicht der rechte Fuß den Boden), Becken 89 cm.
 
 ## Ablauf (eine Wiederholung 0,8 s)
 
-1. **Sprung (0,0–0,4 s):** über den linken Fuß abdrücken, Körper fliegt 65 cm nach links über die Box; Arme schwingen nach
+1. **Sprung (0,0–0,4 s):** über den linken Fuß abdrücken, Körper fliegt 45 cm nach links über die Box (Becken bis 124 cm); Arme schwingen nach
    oben.
 2. **Landung (0,4–0,8 s):** rechter Fuß auf der Boxmitte, linker Fuß am Boden links neben der Box.
 
@@ -25,7 +25,7 @@ Rechts neben der Box: linker Fuß flach auf der Boxmitte, rechter Fuß am Boden 
 
 | Punkt | Bahn |
 |---|---|
-| Becken | seitlich 65 cm hin und her, ±15 cm Höhe |
+| Becken | seitlich 45 cm hin und her, 89 → 124 → 89 cm |
 
 ## Bleibt ruhig
 

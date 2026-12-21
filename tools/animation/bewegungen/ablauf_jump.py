@@ -3140,3 +3140,84 @@ mv('ex-side-standing-long-jump', _SW,
    bt_seq(_SW_KEYS),
    {'cam': [0.0, -5.0, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 30},
    soll={'Sr': {'knieR': (30, 2), 'huefteR': (30, 2)}, 'Cr': {'knieR': (70, 2)}, 'Lr': {'knieR': (70, 2)}})
+
+
+# ---------- #2240 Box Shuffle von Seite zu Seite ----------
+# Kasten 30 cm hoch, 40 cm breit, quer vor der Figur (Mitte x 0). Start rechts neben der Box: linkes Sprunggelenk auf
+# der Boxmitte (flach, Knie 105°; die Doku nannte 80°: dann hinge der rechte Fuß 9 cm über dem Boden), rechtes 25 cm
+# rechts der Box am Boden; Abdruck über links, Flug nach links über die
+# Box, Landung rechts auf der Boxmitte, links 25 cm links der Box. Becken wandert 45 cm (die Doku nannte 65 cm: bei
+# diesen Fußstellungen liegen die Beckenmitten 45 cm auseinander). Zwei Wiederholungen (hin und her) als Schleife.
+SF_H = 0.30
+SF_W = 0.40
+SF_OUT = SF_W / 2 + 0.25          # Sprunggelenk am Boden neben der Box
+SF_N = 6                          # Flug 6 Bilder
+SF_Y0 = 0.225                     # Vorderkante der Box: Fuß mittig auf der Tiefe
+SF_KNEE = 105.0                   # Knie auf der Box: erst ab 98° erreicht der andere Fuß den Boden
+
+
+def sf_at(cx, hz, feet, lean, arms, hy=0.0):
+    """Becken bei (cx, hz) frei; Füße feet = {Seite: (x, Höhe über dem Boden, Ferse hoch)} in der Welt."""
+    legs = {sd: ('g', 0.0, feet[sd][2], feet[sd][1], 0.0, sx * (feet[sd][0] - cx))
+            for sd, sx in (('L', 1), ('R', -1))}
+    return shift(gs_pose(hy, hz, lean, legs, arms, head=0.0), (cx, 0.0, 0.0))
+
+
+def sf_stand(d, knee, lean, arms, heel_box=0.0, heel_floor=0.0, hy=0.0):
+    """d = −1: rechts neben der Box (links oben), d = +1: links neben der Box (rechts oben)."""
+    box, flo = ('L', 'R') if d < 0 else ('R', 'L')
+    x_flo = d * SF_OUT
+    feet = {box: (0.0, SF_H, heel_box), flo: (x_flo, 0.0, heel_floor)}
+    cx = x_flo / 2
+    p, z = knee_at(lambda z: sf_at(cx, z, feet, lean, arms, hy), knee, box, 0.50, 1.30)
+    return p, z, cx
+
+
+def sf_rep(d):
+    """Sprung von der Seite d (−1 rechts) zur anderen; Liste (Bild, Name, Pose), Höhen."""
+    tag = 'r' if d < 0 else 'l'
+    S, zs, cs = sf_stand(d, SF_KNEE, 20.0, {'L': (-20.0, 40.0), 'R': (-20.0, 40.0)})
+    T, zt, ct = sf_stand(d, 55.0, 10.0, {'L': (90.0, 30.0), 'R': (90.0, 30.0)}, heel_box=0.10, heel_floor=0.10)
+    D, zd, cd = sf_stand(-d, 65.0, 12.0, {'L': (60.0, 40.0), 'R': (60.0, 40.0)})
+    zf, apex = ballistic(zt, zd, SF_N)
+    box0 = 'L' if d < 0 else 'R'                  # zuerst auf der Box, landet am Boden
+    flo0 = 'R' if d < 0 else 'L'
+    sm = lambda v: 3 * v * v - 2 * v ** 3
+    keys = [(0, 'S' + tag, S), (3, 'T' + tag, T)]
+    for i in range(1, SF_N):
+        u = i / SF_N
+        hb = math.sin(math.pi * u)
+        xa = -d * SF_OUT * sm(min(1.0, u / 0.7))         # Boxfuß: erst seitlich über die Kante, dann hinunter
+        za = SF_H + 0.10 * hb - SF_H * sm(max(0.0, (u - 0.5) / 0.5))
+        xb = d * SF_OUT * (1.0 - sm(max(0.0, (u - 0.3) / 0.7)))
+        zb = SF_H * sm(min(1.0, u / 0.5)) + 0.10 * hb
+        feet = {box0: (xa, za, 0.0), flo0: (xb, zb, 0.0)}
+        p = sf_at(ct + (cd - ct) * u, zf(i), feet, 5.0 + 3.0 * u, {sd: (90.0 + 40.0 * hb, 30.0) for sd in 'LR'})
+        keys.append((3 + i, 'F%s%d' % (tag, i), p))
+    keys += [(3 + SF_N, 'D' + tag, D)]
+    return keys, (zs, zt, apex, zd, cs, cd)
+
+
+def sf_poses():
+    k1, z = sf_rep(-1.0)
+    k2, _ = sf_rep(1.0)
+    keys = k1 + [(f + 19, nm, p) for f, nm, p in k2]
+    keys = [(nm, (keys[i + 1][0] if i + 1 < len(keys) else 38) - f, p) for i, (f, nm, p) in enumerate(keys)]
+    return {nm: p for nm, _, p in keys}, [(nm, f) for nm, f, _ in keys], z
+
+
+_SF, _SF_KEYS, _SF_Z = sf_poses()
+mv('ex-side-to-side-box-shuffle', _SF,
+   ('Kasten 30 cm hoch, 40 cm breit, quer vor der Figur. Rechts neben der Box: linker Fuß flach auf der Boxmitte, '
+    'Knie 105°; rechter Fuß 25 cm rechts der Box am Boden; Becken 89 cm.',
+    {'Tr': 'Abdruck über den linken Fuß, Arme schwingen hoch.',
+     'Fr3': 'Flug nach links über die Box: Becken 124 cm, der linke Fuß geht seitlich über die Kante, der rechte hoch '
+            'auf die Box.',
+     'Dr': 'Landung: rechter Fuß auf der Boxmitte, linker Fuß 25 cm links der Box; Becken 45 cm weiter links.',
+     'Sl': 'Unten gespiegelt (rechtes Knie 105°), Sprung zurück nach rechts.'},
+    'Blick nach vorn.',
+    'Fuß verfehlt die Boxmitte nicht.'),
+   bt_seq(_SF_KEYS),
+   {'cam': [0.0, -4.0, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 32},
+   props=_GR.kasten(0.0, SF_Y0, hoehe=SF_H, breit=SF_W),
+   soll={'Sr': {'knieL': (105, 2)}, 'Sl': {'knieR': (105, 2)}})
