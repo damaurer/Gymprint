@@ -18,14 +18,14 @@ Stand schulterbreit 30 cm vor der ersten Hürde.
 ## Ablauf (ein Sprung 0,8 s)
 
 1. **Absprung (0,0–0,2 s):** Arme vor, explosive Streckung.
-2. **Flug (0,2–0,55 s):** Knie hoch (Hüfte 90°), Füße 55 cm über dem Boden.
+2. **Flug (0,2–0,55 s):** Knie hoch (Hüfte 90°), Füße 59 cm über dem Boden.
 3. **Landung (0,55–0,8 s):** Ballen, Knie 45°, sofort weiter.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Füße | Bögen 100 cm weit, 55 cm hoch |
+| Füße | Bögen 100 cm weit, 59 cm hoch |
 
 ## Bleibt ruhig
 
