@@ -1909,3 +1909,55 @@ mv('ex-muscle-snatch', _MS,
    {'cam': [-4.4, -1.5, 1.20], 'target': [0.0, -0.05, 1.05], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=HL_PLATE),
    soll={'S': {'knieR': (28, 2)}, 'O': {'knieR': (4, 2), 'ellbogenR': (2, 3)}})
+
+
+# ---------- #2289 Einarmiger Kettlebell Clean and Jerk (rechts) ----------
+# Clean wie #2282 ins Rack, Jerk aus dem Stand des Clean: Dip (Knie 56°, Becken 10 cm tiefer), Drive mit Fersen hoch,
+# zweiter Dip mit gestrecktem Arm (Griff 197 cm), aufrichten (205 cm), zurück ins Rack und wie beim Clean zurück.
+KJ_DIP = 56.0
+
+
+def kj_jerk(dip1, dip2):
+    """Einarmiger Jerk aus dem Rack (Stand des Kettlebell Clean): Dip, Drive, zweiter Dip mit gestrecktem Arm,
+    Aufrichten, zurück ins Rack. Zwischenposen: die Kugel dreht außen um den Unterarm."""
+    fr = kc_free_left
+    R = fr(kb_rack_arm(kc_body(4.0, 2.0), 'R'))
+    D = fr(kb_rack_arm(kc_body(dip1, 2.0), 'R'))
+    V = fr(kb_up_arm(kc_body(3.0, 0.0, heel=0.05), 'R', 0.20))
+    K = fr(kb_up_arm(kc_body(dip2, 0.0), 'R', 0.70))
+    O = fr(kb_up_arm(kc_body(4.0, 0.0), 'R', 0.70))
+    M = fr(kb_up_arm(kc_body(4.0, 0.0), 'R', 0.15))
+    L = fr(kb_rack_arm(kc_body(20.0, 2.0), 'R'))
+    X = lerp_pose(R, M, 0.5)
+    X['KBRx'] -= KP_SWING
+    Y = lerp_pose(D, V, 0.5)
+    Y['KBRx'] -= KP_SWING
+    return dict(R=R, D=D, V=V, K=K, O=O, M=M, L=L, X=X, Y=Y)
+
+
+def cj_poses(dip1=KJ_DIP, dip2=KJ_DIP):
+    K, _ = kc_poses()
+    J = kj_jerk(dip1, dip2)
+    keys = [(0, 'S', K['S']), (3, 'S1', K['S']), (10, 'B', K['B']), (13, 'H', K['H']), (16, 'P', K['P']),
+            (18, 'Q', K['Q']), (21, 'C', J['R']), (26, 'C1', J['R']), (31, 'D', J['D']), (33, 'Y', J['Y']),
+            (35, 'V', J['V']), (38, 'K', J['K']), (42, 'K1', J['K']), (50, 'O', J['O']), (55, 'O1', J['O']),
+            (63, 'M', J['M']), (67, 'X', J['X']), (71, 'L', J['L']), (76, 'C2', J['R']), (79, 'Dp', K['Dp']),
+            (83, 'H2', K['H']), (91, 'B2', K['B']), (101, 'S2', K['S'])]
+    return timed(keys, 108)
+
+
+_CJ, _CJ_KEYS = cj_poses()
+mv('ex-one-arm-kettlebell-clean-and-jerk', _CJ,
+   ('Wie beim Kettlebell Clean: 16 kg 30 cm vor den Sprunggelenken, Knie 55°, Rumpf 75° vor, rechte Hand am Henkel.',
+    {'C': 'Clean ins Rack (Griff 141 cm), Ellbogen auf dem Beckenkamm.',
+     'D': 'Dip: Knie 56°, Becken 10 cm tiefer, Rumpf aufrecht.',
+     'V': 'Drive: Beine strecken, Fersen hoch, die Kettlebell springt vom Körper nach oben.',
+     'K': 'Zweiter Dip mit gestrecktem Arm (Knie 56°), Griff 197 cm.',
+     'O': 'Aufrichten: Griff 205 cm, Kugel hinten auf dem Unterarm.',
+     'C2': 'Zurück ins Rack, dann zwischen die Beine zurückschwingen und abstellen.'},
+    'Rumpf.',
+    'Hohlkreuz.'),
+   seq_of(_CJ_KEYS),
+   {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 0.95], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'D': {'knieR': (56, 3)}, 'O': {'ellbogenR': (0, 4)}})

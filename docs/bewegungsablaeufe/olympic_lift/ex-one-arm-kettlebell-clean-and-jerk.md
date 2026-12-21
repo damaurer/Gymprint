@@ -17,9 +17,9 @@ Wie beim [Kettlebell Clean](ex-kb-clean.md).
 
 ## Ablauf (eine Wiederholung 4,5 s)
 
-1. **Clean (0,0–1,0 s).**
-2. **Jerk (1,0–2,0 s):** wie [Einarmiger Kettlebell-Jerk](ex-one-arm-kettlebell-jerk.md).
-3. **Zurück (2,0–4,5 s).**
+1. **Clean (0,0–0,9 s):** ins Rack (Griff 141 cm), Ellbogen auf dem Beckenkamm.
+2. **Jerk (1,1–2,1 s):** wie [Einarmiger Kettlebell-Jerk](ex-one-arm-kettlebell-jerk.md): Dip Knie 56° (Becken 10 cm tiefer), Drive mit Fersen hoch, zweiter Dip mit gestrecktem Arm (Knie 56°, Griff 197 cm), aufrichten (205 cm).
+3. **Zurück (2,1–4,5 s):** ins Rack, dann zwischen die Beine zurückschwingen und abstellen.
 
 ## Wege
 

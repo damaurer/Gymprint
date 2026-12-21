@@ -2684,7 +2684,7 @@
   "motion": "m-kb-clean"
  },
  "ex-one-arm-kettlebell-clean-and-jerk": {
-  "motion": "m-kb-clean-jerk"
+  "motion": "a-one-arm-kettlebell-clean-and-jerk"
  },
  "ex-one-arm-kettlebell-floor-press": {
   "motion": "m-kb-floor-press-one"
