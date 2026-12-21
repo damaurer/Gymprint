@@ -3667,7 +3667,7 @@
   "motion": "a-single-leg-hop-progression"
  },
  "ex-single-leg-lateral-hop": {
-  "motion": "m-hop-lateral-one"
+  "motion": "a-single-leg-lateral-hop"
  },
  "ex-single-leg-leg-extension": {
   "motion": "a-single-leg-leg-extension"

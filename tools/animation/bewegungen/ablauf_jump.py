@@ -3397,3 +3397,62 @@ mv('ex-single-leg-hop-progression', _LH,
    {'cam': [-3.6, 0.0, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=hop_props(LH),
    soll={'Sr': {'knieR': (20, 2), 'huefteL': (60, 6)}, 'Cr0': {'knieR': (45, 2)}, 'Lr0': {'knieR': (45, 2)}})
+
+
+# ---------- #2243 Einbeiniger seitlicher Sprung ----------
+# Hütchen 20 cm (Mitte x 0, unter dem Mittelfuß). Stand auf dem rechten Bein, Sprunggelenk 25 cm links des Hütchens,
+# Knie 20°; linker Fuß hinter dem rechten Knöchel angehoben. Gegenbewegung Knie 40°, seitlicher Hüpfer über das Hütchen
+# (Fuß 25 cm hoch), Landung 25 cm rechts davon, sofort zurück.
+LL_X = 0.03                     # Sprunggelenk unter dem Becken (rechts der Mitte)
+LL_A = 0.25
+LL_FREE = ('t', -5.0, 75.0, -30.0)
+LL_CONE = {'n': 1, 'cone': True, 'h': 0.20, 'name': 'LL'}
+
+
+def ll_stand(ax, knee, lean, heel=0.0, arms=(15.0, 60.0)):
+    legs = {'R': ('g', 0.0, heel, 0.0, 0.0, LL_X), 'L': LL_FREE}
+    p, z = knee_at(lambda z: gs_pose(0.02, z, lean, legs, {sd: arms for sd in 'LR'}, head=0.0), knee, 'R', 0.50,
+                   1.10)
+    return shift(p, (ax + LL_X, 0.0, 0.0)), z
+
+
+def ll_hop(a0, a1, tag):
+    C, _ = ll_stand(a0, 40.0, 12.0, arms=(-10.0, 60.0))
+    T, zt = ll_stand(a0 + 0.3 * (a1 - a0) / abs(a1 - a0) * 0.1, 5.0, 4.0, heel=0.15, arms=(35.0, 60.0))
+    D, zd = ll_stand(a1, 20.0, 6.0, heel=0.05, arms=(25.0, 60.0))
+    L, _ = ll_stand(a1, 40.0, 12.0, arms=(10.0, 60.0))
+    zf, _ = ballistic(zt, zd, 5)
+    out = [(3, 'C' + tag, C), (5, 'T' + tag, T)]
+    for f, lg in ((6, ('t', 25.0, 55.0, -15.0)), (7, ('t', 35.0, 75.0, -5.0)), (8, ('t', 35.0, 85.0, 0.0)),
+                  (9, ('t', 25.0, 55.0, -15.0))):
+        u = (f - 5) / 5.0
+        x = a0 + (a1 - a0) * (0.5 - 0.5 * math.cos(math.pi * u))
+        p = gs_pose(0.02, zf(f - 5), 5.0, {'R': lg, 'L': LL_FREE}, {sd: (30.0, 60.0) for sd in 'LR'}, head=0.0)
+        out.append((f, 'F%s%d' % (tag, f), shift(p, (x + LL_X, 0.0, 0.0))))
+    out += [(10, 'D' + tag, D), (12, 'L' + tag, L)]
+    return out
+
+
+def ll_poses():
+    S, zs = ll_stand(LL_A, 20.0, 5.0)
+    keys = [(0, 'S', S)] + ll_hop(LL_A, -LL_A, 'r') + [(f + 9, n, p) for f, n, p in ll_hop(-LL_A, LL_A, 'l')[1:]]
+    pt = {'LL0x': 0.0, 'LL0y': -0.05, 'LL0z': 0.0}
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 24) - f, dict(p, **pt)) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], zs
+
+
+_LL, _LL_KEYS, _ = ll_poses()
+mv('ex-single-leg-lateral-hop', _LL,
+   ('Hütchen 20 cm; Stand auf dem rechten Bein, Sprunggelenk 25 cm links des Hütchens, Knie 20°, Becken 92 cm; linker '
+    'Fuß hinter dem rechten Knöchel angehoben.',
+    {'Cr': 'Gegenbewegung: Knie 40°.',
+     'Tr': 'Absprung seitlich nach rechts.',
+     'Fr7': 'Über dem Hütchen: Fuß gut 25 cm hoch.',
+     'Dr': 'Landung auf demselben Bein 25 cm rechts des Hütchens, Knie federn auf 40°.',
+     'Tl': 'Sofort zurück nach links.'},
+    'Freies Bein, Rumpf.',
+    'Knie knickt nicht nach innen.'),
+   bt_seq(_LL_KEYS),
+   {'cam': [0.0, -3.6, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=hop_props(LL_CONE),
+   soll={'S': {'knieR': (20, 2)}, 'Cr': {'knieR': (40, 2)}, 'Lr': {'knieR': (40, 2)}})
