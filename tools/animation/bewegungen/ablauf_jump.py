@@ -3778,3 +3778,77 @@ mv('ex-standing-long-jump', _LJ,
                      '#E8E8E8')],
    soll={'S': {'knieR': (30, 2)}, 'C': {'knieR': (90, 2), 'huefteR': (100, 2), 'rumpf': (50, 2)},
          'L': {'knieR': (100, 2)}})
+
+
+# ---------- #2249 Beidarmiger Überkopfwurf im Stehen ----------
+# Stand schulterbreit, Medizinball 4 kg (Ø 25 cm) vor dem Bauch. Ausholen: Ball über und tief hinter den Kopf
+# (Ellbogen 110°), Knie 25°, Rumpf 15° zurück; Wurf aus der Hüfte: Rumpf 30° vor, Arme strecken, der Ball verlässt die
+# Hände vor dem Kopf auf 192 cm und fliegt nach vorn aus dem Bild; Arme schwingen bis auf Brusthöhe aus.
+OT_V = (7.0, 1.5)                    # Ball nach dem Abwurf: m/s nach vorn, nach oben
+
+
+def ot_stand(knee, lean, heel=0.0):
+    return knee_at(lambda z: sl_body(0.0, z, lean, heel), knee, 'R', 0.70, 1.00)[0]
+
+
+def ot_back(dz):
+    """Ball hinter dem Kopf: Mitte 22 cm hinter den Schultergelenken, dz über ihnen."""
+    from ablauf_lib import joint
+    p = ot_stand(25.0, -15.0)
+    sh = joint(p, 'upperarmR')
+    return sl_hold(p, [0.0, sh[1] + 0.22, sh[2] + dz], pole=(0.3, -0.6, 1.0))
+
+
+def ot_solve():
+    import messung
+    dz = _bisect(lambda d: messung.winkel(ot_back(d), ROOT0)[0]['ellbogenR'] - 110.0, 0.05, 0.40)
+    a = _bisect(lambda a_: ct_up(ot_stand(10.0, 30.0), a_)['BALLz'] - 2.00, 30.0, 89.0)
+    return dz, a
+
+
+OT_DZ = 0.2721                       # ot_solve(): Ellbogen 110°
+OT_ARM = 70.0                        # Arme 70° über der Waagerechten: Ball 192 cm vor dem Kopf (mit Rumpf 30° vor
+                                     # reicht er höchstens 196 cm; die Doku nannte 200 cm)
+
+
+def ot_poses():
+    from ablauf_lib import joint
+    S0 = ot_stand(5.0, 2.0)
+    S = sl_hold(S0, [0.0, joint(S0, 'upperarmR')[1] - 0.24, 1.00], pole=(0.6, 0.3, -1.0))
+    U = ct_up(ot_stand(15.0, 0.0), 100.0)                       # Ball über dem Kopf
+    A = ot_back(OT_DZ)
+    R = ct_up(ot_stand(10.0, 30.0), OT_ARM)
+    F = {k: v for k, v in ct_up(ot_stand(15.0, 32.0), 25.0).items() if not k.startswith('BALL')}
+    Fo = {k: v for k, v in ct_up(ot_stand(15.0, 25.0), 0.0).items() if not k.startswith('BALL')}
+    fig = [(0, 'S', S), (8, 'U', U), (14, 'A', A), (22, 'R', R), (26, 'F', F), (34, 'Fo', Fo)]
+    r0 = (R['BALLx'], R['BALLy'], R['BALLz'])
+
+    def ball(f):
+        import messung
+        if f <= 22:                              # Ball zwischen den Händen der überblendeten Pose
+            if f in (0, 8, 14, 22):
+                return None
+            i = max(j for j, (g, _, _) in enumerate(fig) if g <= f)
+            p = lerp_pose(fig[i][2], fig[i + 1][2], (f - fig[i][0]) / (fig[i + 1][0] - fig[i][0]))
+            pt = messung.winkel(p, ROOT0)[1]
+            return (0.0, -(pt['griffL'][1] + pt['griffR'][1]) / 200.0, (pt['griffL'][2] + pt['griffR'][2]) / 200.0)
+        t = (f - 22) / FPS
+        y = r0[1] - OT_V[0] * t
+        return (0.0, y, max(r0[2] + OT_V[1] * t - G * t * t / 2, 0.125)) if y > -4.2 else (0.0, -4.2, -1.0)
+    return ball_frames(fig, ball, 48)
+
+
+_OT, _OT_KEYS = ot_poses()
+mv('ex-standing-two-arm-overhead-throw', _OT,
+   ('Stand schulterbreit, Knie 5°; Medizinball 4 kg (Ø 25 cm) vor dem Bauch.',
+    {'U': 'Arme heben den Ball über den Kopf.',
+     'A': 'Ausholen: Ball tief hinter dem Kopf (Ellbogen 110°), Knie 25°, Rumpf 15° zurück.',
+     'R': 'Wurf aus der Hüfte: Rumpf schnellt auf 30° vor, Arme strecken; der Ball verlässt die Hände vor dem Kopf '
+          'auf 192 cm.',
+     'Fo': 'Arme schwingen bis auf Brusthöhe aus.'},
+    'Füße bis zum Abwurf.',
+    'Kein reiner Armwurf.'),
+   bt_seq(_OT_KEYS),
+   {'cam': [-4.6, -1.0, 1.30], 'target': [0.0, -1.0, 1.10], 'lens': 30},
+   props=[{'t': 'ball', 'r': 0.125, 'pt': 'BALL', 'color': '#3B4A6B'}],
+   soll={'A': {'ellbogenR': (110, 2), 'knieR': (25, 2), 'rumpf': (-15, 2)}, 'R': {'rumpf': (30, 2)}})

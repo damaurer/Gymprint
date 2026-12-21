@@ -19,7 +19,7 @@ Stand schulterbreit, Ball vor dem Bauch.
 
 1. **Ausholen (0,0–0,6 s):** Arme heben den Ball über und tief hinter den Kopf (Ellbogen 110°), Knie 25°, Rumpf 15° zurück.
 2. **Wurf (0,6–0,9 s):** Hüfte beugt kräftig, Rumpf schnellt auf 30° vor, Arme strecken; Ball verlässt die Hände vor dem
-   Kopf (200 cm).
+   Kopf (192 cm; mit Rumpf 30° vor reichen gestreckte Arme höchstens 196 cm).
 3. **Ausschwingen (0,9–2,0 s):** Arme folgen bis auf Brusthöhe; ein Ausfallschritt erlaubt.
 
 ## Wege
