@@ -2918,3 +2918,47 @@ mv('ex-return-push-from-stance', _RS,
    props=[{'t': 'ball', 'r': RS_R, 'pt': 'BALL', 'color': '#3B4A6B'}] + __import__('ablauf_gang').partner_props(),
    soll={'S': {'knieR': (60, 2), 'huefteR': (70, 2), 'rumpf': (40, 2)},
          'B0': {'rumpf': (20, 2)}, 'K': {'ellbogenR': (60, 3)}, 'R': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2237 Raketensprung ----------
+# Stand schulterbreit, Arme seitlich; halbe Hocke Knie 90° (Becken 66 cm), Arme leicht zurück; explosive Streckung,
+# Flug mit gestrecktem Körper, Arme senkrecht über dem Kopf, Zehen gestreckt; Landung auf den Ballen, Knie federn bis
+# 70°, aufrichten (1,6 s).
+RJ_X = 0.16
+
+
+def rj_stand(hy, knee, lean, arm, heel=0.0, elbow=5.0):
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, RJ_X) for sd in 'LR'}
+    return knee_at(lambda z: gs_pose(hy, z, lean, legs, {sd: (arm, elbow, 0.10) for sd in 'LR'}, head=-lean * 0.5),
+                   knee, 'R', 0.40, 1.10)
+
+
+def rj_poses(n=12):
+    S, zs = rj_stand(0.02, 3.0, 2.0, 0.0)
+    Q, zq = rj_stand(0.10, 90.0, 30.0, -25.0)
+    T, zt = rj_stand(-0.01, 3.0, 4.0, 150.0, heel=0.16)
+    D, zd = rj_stand(0.01, 20.0, 8.0, 120.0, heel=0.06)
+    L, zl = rj_stand(0.07, 70.0, 22.0, 20.0)
+    zf, apex = ballistic(zt, zd, n)
+    air = lambda f, arm: gs_pose(0.0, zf(f), 0.0, {sd: ('t', 0.0, 2.0, -55.0) for sd in 'LR'},
+                                 {sd: (arm, 3.0, 0.08) for sd in 'LR'}, head=0.0)
+    keys = [(0, 'S', S), (4, 'S1', S), (12, 'Q', Q), (15, 'T', T), (15 + n // 2, 'A', air(n / 2, 180.0)),
+            (15 + n, 'D', D), (19 + n, 'L', L), (23 + n, 'U', rj_stand(0.03, 20.0, 6.0, 10.0)[0])]
+    keys = [(nm, (keys[i + 1][0] if i + 1 < len(keys) else 38) - f, p) for i, (f, nm, p) in enumerate(keys)]
+    return {nm: p for nm, _, p in keys}, [(nm, f) for nm, f, _ in keys], (zs, zq, apex, zl)
+
+
+_RJ, _RJ_KEYS, _RJ_Z = rj_poses()
+mv('ex-rocket-jump', _RJ,
+   ('Stand schulterbreit, Arme seitlich am Körper; Becken 93 cm.',
+    {'Q': 'Halbe Hocke: Knie 90°, Becken 67 cm, Rumpf 30° vor, Arme leicht zurück.',
+     'T': 'Explosive Streckung von Hüfte, Knie und Sprunggelenk, Arme schwingen gestreckt nach oben.',
+     'A': 'Höchster Punkt: Körper gestreckt, Arme senkrecht (Fingerspitzen 252 cm), Becken 132 cm, Zehen gestreckt '
+          '32 cm über dem Boden.',
+     'D': 'Landung auf den Ballen, Arme senken.',
+     'L': 'Knie federn auf 70° (Becken 77 cm), dann aufrichten.'},
+    'Körper gestreckt in der Luft.',
+    'Knie ziehen nicht an.'),
+   bt_seq(_RJ_KEYS),
+   {'cam': [-0.9, -4.2, 1.20], 'target': [0.0, 0.0, 1.20], 'lens': 30},
+   soll={'Q': {'knieR': (90, 2)}, 'L': {'knieR': (70, 2)}, 'A': {'knieR': (2, 3), 'rumpf': (0, 2)}})

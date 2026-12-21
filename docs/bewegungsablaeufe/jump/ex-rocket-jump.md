@@ -17,17 +17,17 @@ Stand schulterbreit, Arme seitlich am Körper.
 
 ## Ablauf (eine Wiederholung 1,6 s)
 
-1. **Halbe Hocke (0,0–0,5 s):** Knie 90°, Becken 90 → 58 cm; Arme leicht nach hinten.
+1. **Halbe Hocke (0,0–0,5 s):** Knie 90°, Becken 93 → 67 cm, Rumpf 30° vor; Arme leicht nach hinten.
 2. **Sprung (0,5–1,1 s):** volle Streckung von Hüfte, Knie und Sprunggelenk; Arme gestreckt senkrecht über den Kopf
-   (Hände 255 cm am höchsten Punkt); Füße 30 cm hoch, Zehen gestreckt.
-3. **Landung (1,1–1,6 s):** Arme senken, Knie federn auf 70°.
+   (Fingerspitzen 252 cm am höchsten Punkt, Becken 132 cm); Zehen gestreckt 32 cm über dem Boden.
+3. **Landung (1,1–1,6 s):** Arme senken, Knie federn auf 70° (Becken 77 cm).
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Hände | von der Hüfte senkrecht bis 255 cm |
-| Becken | 90 → 58 → 120 → 65 → 90 cm |
+| Hände | von der Hüfte senkrecht bis 252 cm |
+| Becken | 93 → 67 → 132 → 77 → 93 cm |
 
 ## Bleibt ruhig
 
