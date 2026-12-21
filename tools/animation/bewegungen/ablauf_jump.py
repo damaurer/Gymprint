@@ -1093,3 +1093,41 @@ mv('ex-depth-jump-leap', _DJ,
    props=__import__('geraete').kasten(0.0, DJ_E1 + 0.61, hoehe=DJ_H1) + __import__('geraete').kasten(0.0, DJ_E2, hoehe=DJ_H2),
    soll={'D': {'knieR': (20, 2)}, 'L': {'knieR': (60, 2), 'becken': (None, None, 81)},
          'D2': {'knieR': (30, 2)}, 'L2': {'knieR': (80, 2), 'becken': (None, None, 133)}})
+
+
+# ---------- #2211 Anfersersprung beidbeinig ----------
+# Stand hüftbreit (Sprunggelenke ±12 cm), Knie 15°; Gegenbewegung Knie 45°, Arme hinten; Absprung über die Ballen mit
+# Armschwung vor und hoch; im Flug Hüfte gestreckt, Knie 140°, Fersen am Gesäß; Landung auf den Ballen mit Knie 30°.
+BK_X = 0.12
+
+
+def bk_poses():
+    S, zs = bj_stand(0.03, 0.0, 15.0, 3.0, (0.0, 10.0), x=BK_X)
+    C, zc = bj_stand(0.08, 0.0, 45.0, 25.0, (-50.0, 10.0), x=BK_X)
+    T, zt = bj_stand(-0.02, 0.0, 5.0, 5.0, (120.0, 10.0), heel=0.15, x=BK_X)
+    D, zd = bj_stand(0.02, 0.0, 30.0, 12.0, (40.0, 15.0), heel=0.05, x=BK_X)
+    f0, f1 = 8, 16
+    zf, apex = ballistic(zt, zd, f1 - f0)
+    keys = [(0, 'S', S), (5, 'C', C), (f0, 'T', T)]
+    for f, legs, arms in ((10, ('t', 0.0, 100.0, -40.0), (140.0, 10.0)),
+                          (12, ('t', 0.0, 140.0, -45.0), (150.0, 10.0)),
+                          (14, ('t', 0.0, 80.0, -40.0), (110.0, 10.0))):
+        keys.append((f, 'A%d' % f, bj_air(0.0, zf(f - f0), legs, arms, 0.0)))
+    keys += [(f1, 'D', D)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 24) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zc, apex, zd)
+
+
+_BK, _BK_KEYS, _BK_Z = bk_poses()
+mv('ex-double-leg-butt-kick', _BK,
+   ('Stand hüftbreit, Knie 15°, Arme hängen; Becken 93 cm.',
+    {'C': 'Gegenbewegung: Knie 45°, Becken 87 cm, Arme nach hinten.',
+     'T': 'Absprung über die Ballen, Arme schwingen vor und hoch.',
+     'A12': 'Anfersen: Hüfte gestreckt, Knie 140°, Fersen am Gesäß (Sprunggelenke 99 cm hoch), Becken 114 cm, Rumpf aufrecht.',
+     'D': 'Knie öffnen sich, Landung auf den Ballen, Knie 30°.'},
+    'Rumpf aufrecht, Knie zeigen nach unten.',
+    'Knie nicht nach vorn ziehen.'),
+   bt_seq(_BK_KEYS),
+   {'cam': [-3.4, 0.0, 1.00], 'target': [0.0, 0.0, 0.95], 'lens': 35},
+   soll={'S': {'knieR': (15, 2)}, 'C': {'knieR': (45, 2)}, 'A12': {'knieR': (140, 2), 'huefteR': (0, 2)},
+         'D': {'knieR': (30, 2)}})

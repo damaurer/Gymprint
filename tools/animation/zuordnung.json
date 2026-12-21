@@ -1166,7 +1166,7 @@
   "motion": "m-abdominal-press"
  },
  "ex-double-leg-butt-kick": {
-  "motion": "m-butt-kick-jump"
+  "motion": "a-double-leg-butt-kick"
  },
  "ex-double-leg-calf-raise": {
   "motion": "a-double-leg-calf-raise"
