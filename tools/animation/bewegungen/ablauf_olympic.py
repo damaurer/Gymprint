@@ -261,11 +261,12 @@ def lb_hang(p, bar_y=LB_Y, gx=LB_GX):
     return lb_set(p, [m[0], bar_y, z], gx)
 
 
-def lb_rack(p, fwd=0.11, up=0.03, gx=LB_GX):
-    """Stange auf den vorderen Schultern (fwd vor, up über den Schultergelenken), Ellbogen hoch vorn."""
+def lb_rack(p, fwd=0.11, up=0.03, gx=LB_GX, low=0.15):
+    """Stange auf den vorderen Schultern (fwd vor, up über den Schultergelenken), Ellbogen vorn (low: wie weit tiefer;
+    0,15 = hoch wie beim Umsetzen, 0,6 = Ausgangslage des Stoßens)."""
     S = [joint(p, 'upperarm' + sd) for sd in 'LR']
     m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
-    return lb_set(p, [m[0], m[1] - fwd, m[2] + up], gx, pole=lambda sx: [sx * 0.25, -1.0, -0.15])
+    return lb_set(p, [m[0], m[1] - fwd, m[2] + up], gx, pole=lambda sx: [sx * 0.25, -1.0, -low])
 
 
 def lb_bar(p, bar, gx=LB_GX, elbows='out'):
@@ -430,10 +431,10 @@ mv('ex-clean-deadlift', _CD,
    soll={'A0': {'knieR': (100, 2)}, 'B24': {'knieR': (40, 2), 'rumpf': (53, 2)}})
 
 
-def lb_rack_at(knee, lean, gx=LB_GX, bar_y=LB_Y, **kw):
+def lb_rack_at(knee, lean, gx=LB_GX, bar_y=LB_Y, low=0.15, **kw):
     """Frontkniebeuge/Stand mit Stange im Rack, Becken so, dass die Stange über der Fußmitte liegt."""
-    hy = _bisect(lambda h: lb_rack(lb_body(knee, lean, h, **kw), gx=gx)['BBy'] - bar_y, -0.30, 0.50)
-    return lb_rack(lb_body(knee, lean, hy, **kw), gx=gx)
+    hy = _bisect(lambda h: lb_rack(lb_body(knee, lean, h, **kw), gx=gx, low=low)['BBy'] - bar_y, -0.30, 0.50)
+    return lb_rack(lb_body(knee, lean, hy, **kw), gx=gx, low=low)
 
 
 def lb_rack_path(f0, f1, a, b, step=3, gx=LB_GX, name='R', **kw):
@@ -628,3 +629,101 @@ mv('ex-clean', _CN,
    {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
    soll={'S': {'knieR': (100, 2)}, 'C': {'knieR': (140, 2), 'rumpf': (15, 2)}})
+
+
+# ---------- Stoßen (Jerk): Dip, Drive, Ausfallschritt ----------
+JK_LOW = 0.6           # Ellbogen tiefer als beim Umsetzen (Oberarme etwa 30° unter der Waagerechten)
+
+
+def lb_split(front='L', fy=0.50, by=0.50, knee=70.0, back_heel=0.12, x=0.125, vertical=True):
+    """Ausfallschritt: vorderes Sprunggelenk fy vor, hinteres by zurück (auf dem Ballen), Knie vorn knee; vorderes
+    Schienbein senkrecht (vertical) bzw. Becken mittig zwischen den Füßen; Rumpf senkrecht."""
+    bk = 'R' if front == 'L' else 'L'
+
+    def build(hy, z):
+        legs = {front: ('g', -fy, 0.0, 0.0, 0.0, x, 10.0), bk: ('g', by, back_heel, 0.0, 0.0, x, 10.0)}
+        return gs_pose(hy, z, 0.0, legs, head=0.0)
+
+    def at(hy):
+        return knee_at(lambda z: build(hy, z), knee, front, 0.40, 1.10)[0]
+    if not vertical:
+        return at((by - fy) / 2)
+    # senkrechtes Schienbein: Knie über dem Sprunggelenk; Becken liegt so weit hinter dem Knie, wie der Oberschenkel
+    # bei knee waagerecht reicht
+    hy = -fy + 0.45 * math.sin(math.radians(knee))
+    for _ in range(3):
+        hy -= joint(at(hy), 'shin' + front)[1] + fy
+    return at(hy)
+
+
+JK_BY = 0.645          # hinterer Fuß so weit zurück, dass das hintere Knie 25° hat (vorn 50 cm, Knie 70°, senkrecht)
+
+
+def jk_poses(t0, s0=None):
+    """Stoßen ab dem Stand mit der Stange auf den Schultern ab Bild t0; liefert Schlüsselposen bis zum Stand über Kopf.
+    Füße beginnen hüftbreit (CP_FEET)."""
+    from lib import fk
+    R0 = lb_rack_at(4.0, 2.0, low=JK_LOW)
+    D = lb_rack_at(30.0, 0.0, low=JK_LOW)
+    V = lb_rack(lb_body(3.0, 0.0, 0.0, heel=0.03, head=-15.0), low=JK_LOW)
+    V = lb_bar(V, [0.0, V['BBy'] - 0.04, 1.55], LB_GX, 'front')          # Kopf zurück, die Stange geht am Gesicht vorbei
+    V2 = lb_bar(lb_body(3.0, 0.0, 0.0, heel=0.03, head=-15.0), [0.0, LB_Y - 0.05, 1.78], LB_GX, 'front')
+    by = JK_BY
+    K = lb_split(by=by)
+    hy = (joint(K, 'thighL')[1] + joint(K, 'thighR')[1]) / 2
+    K = lb_over(K, bar_y=hy)
+    F1 = lb_split(fy=0.30, by=by, knee=12.0, vertical=False)            # vorderer Fuß 20 cm zurück
+    F1 = lb_over(F1, bar_y=(joint(F1, 'thighL')[1] + joint(F1, 'thighR')[1]) / 2)
+    O = lb_over(lb_body(3.0, 0.0, 0.0), bar_y=LB_Y + 0.08)
+    return [(t0, 'J0', R0), (t0 + 7, 'D', D), (t0 + 11, 'V', V), (t0 + 14, 'V2', V2), (t0 + 18, 'K', K), (t0 + 22, 'K1', K),
+            (t0 + 31, 'F1', F1), (t0 + 40, 'O', O)]
+
+
+# ---------- #2265 Umsetzen und Stoßen ----------
+# Umsetzen wie #2264 (gerafft), dann Stoßen: Ellbogen etwas tiefer, Dip (Knie 30°), Drive auf die Ballen, Ausfallschritt-
+# Fang (vorn 50 cm, Schienbein senkrecht, Knie 70°; hinten auf dem Ballen, Knie 25°: 64 cm zurück), Stange mit
+# gestreckten Armen über dem Becken; vorderer Fuß 20 cm zurück, dann der hintere vor; Stand, Stange über dem Kopf;
+# zurück auf die Schultern, ablegen. Die Beschreibung dauert 7 s, der Clip ist auf 6 s (144 Bilder) gerafft.
+def ce_poses():
+    s0 = CP_START + (0.0,)
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*CP_START)
+    U = lb_bar(lb_body(40.0, 6.0, 0.04, **CP_WIDE), [0.0, LB_Y - 0.02, 1.05], LB_GX, 'high')
+    C = lb_rack_at(*FB_LOW, **CP_WIDE)
+    T = lb_rack_at(4.0, 2.0, **CP_WIDE)
+    keys = [(0, 'S', S), (2, 'S1', S)] + lb_path(2, 12, s0, CD_K, step=3, name='A') + \
+        lb_path(12, 15, CD_K, t0, step=3, name='B') + lb_path(15, 18, t0, x0, step=3, name='E') + \
+        [(18, 'X', lb_pull(*x0[:3], heel=x0[3])), (21, 'U', U), (25, 'C', C)] + \
+        lb_rack_path(28, 50, FB_LOW, (4.0, 2.0), step=4, name='R', **CP_WIDE) + [(50, 'T', T)]
+    keys += jk_poses(56)                                     # Füße zurück auf hüftbreit beim Griffwechsel
+    O = keys[-1][2]
+    h0 = (20.0, 25.0, 0.12, 0.0)
+    R1 = lb_rack_at(4.0, 2.0, low=JK_LOW)
+    O2 = lb_bar(lb_body(6.0, 0.0, 0.0, head=-15.0), [0.0, LB_Y - 0.06, 1.62], LB_GX, 'front')   # am Gesicht vorbei
+    keys += [(100, 'O1', O), (105, 'O2', O2), (110, 'R1', R1), (118, 'H', lb_pull(*h0[:3]))] + \
+        lb_path(122, 130, h0, CD_K, step=4, name='L') + lb_path(130, 140, CD_K, s0, step=2, name='M') + \
+        [(140, 'S2', S)]
+    return timed(keys, 144)
+
+
+_CE, _CE_KEYS = ce_poses()
+mv('ex-cleanjerk', _CE,
+   ('Langhantel 60 kg (Bumper Ø 45 cm) auf dem Heberboden; Start wie beim Umsetzen: Stange 23 cm über der Fußmitte, '
+    'Knie 100°, Rücken 38° über der Waagerechten, Hakengriff 55 cm.',
+    {'C': 'Umsetzen: Fang in der tiefen Frontkniebeuge (Stange 84 cm).',
+     'T': 'Stand mit der Stange auf den Schultern (147 cm).',
+     'J0': 'Atmen und Griff: Ellbogen etwas tiefer, Hände voll um die Stange; Füße hüftbreit.',
+     'D': 'Dip: Knie 30°, Rumpf senkrecht.',
+     'V': 'Drive: Knie strecken, Fersen hoch, die Stange springt von den Schultern (155 cm).',
+     'K': 'Ausfallschritt-Fang: links 50 cm vor (Schienbein senkrecht, Knie 70°), rechts 64 cm zurück auf dem Ballen '
+          '(Knie 25°); Arme gestreckt, Stange 176 cm über dem Becken.',
+     'F1': 'Vorderer Fuß 20 cm zurück.',
+     'O': 'Hinterer Fuß vor: Stand, Stange 205 cm.',
+     'R1': 'Stange zurück auf die Schultern, dann über die Oberschenkel zum Boden.'},
+    'Rückenspannung, Rumpf im Stoß senkrecht.',
+    'Wie bei Umsetzen und Stoßen.'),
+   seq_of(_CE_KEYS),
+   {'cam': [-4.2, -1.5, 1.10], 'target': [0.0, -0.05, 0.95], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
+   soll={'S': {'knieR': (100, 2)}, 'K': {'knieL': (70, 2), 'knieR': (25, 3)}, 'D': {'knieR': (30, 2)}})

@@ -15,19 +15,22 @@ Gerät: [Langhantel](../geraete/langhantel.md) mit Bumpern.
 
 Wie beim [Umsetzen](ex-clean.md).
 
-## Ablauf (eine Wiederholung 7,0 s)
+## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Umsetzen (0,0–3,0 s):** wie beim Umsetzen bis in den Stand mit der Stange auf den Schultern (142 cm).
-2. **Atmen und Griff (3,0–3,6 s):** Ellbogen etwas tiefer, Hände voll um die Stange.
-3. **Stoßen (3,6–4,3 s):** wie beim [Jerk](ex-jerk.md): Dip 12 cm, Drive, Ausfallschritt-Fang (Stange 195 cm).
-4. **Füße zusammen (4,3–5,3 s).**
-5. **Ablegen (5,3–7,0 s):** Stange zu den Schultern, dann zu den Oberschenkeln und zum Boden.
+1. **Umsetzen (0,0–2,1 s):** wie beim Umsetzen (Fang in der tiefen Frontkniebeuge, Stange 84 cm) bis in den Stand mit
+   der Stange auf den Schultern (147 cm).
+2. **Atmen und Griff (2,1–2,3 s):** Ellbogen etwas tiefer, Hände voll um die Stange.
+3. **Stoßen (2,3–3,1 s):** wie beim [Jerk](ex-jerk.md): Dip mit Knie 30° (Becken 3 cm tiefer), Drive auf die Ballen
+   (Stange 155 cm, Kopf zurück), Ausfallschritt-Fang: links 50 cm vor (Schienbein senkrecht, Knie 70°), rechts 64 cm
+   zurück auf dem Ballen (Knie 25°), Becken 65 cm, Stange mit gestreckten Armen 176 cm über dem Becken.
+4. **Füße zusammen (3,3–4,0 s):** erst der vordere Fuß 20 cm zurück, dann der hintere vor; Stand, Stange 205 cm.
+5. **Ablegen (4,2–6,0 s):** Stange zu den Schultern, dann zu den Oberschenkeln und zum Boden.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Stange | 22,5 → 92 (Fang) → 142 → 130 (Dip) → 207 cm |
+| Stange | 23 → 84 (Fang) → 147 → 145 (Dip) → 176 (Ausfallschritt) → 205 → 147 → 23 cm |
 
 ## Bleibt ruhig
 
