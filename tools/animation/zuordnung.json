@@ -1778,7 +1778,7 @@
   "motion": "a-high-plank"
  },
  "ex-high-pull": {
-  "motion": "m-high-pull"
+  "motion": "a-high-pull"
  },
  "ex-high-row": {
   "motion": "m-pulldown-half-kneel-one"

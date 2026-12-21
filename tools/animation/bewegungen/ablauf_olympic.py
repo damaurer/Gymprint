@@ -1464,3 +1464,41 @@ mv('ex-heaving-snatch-balance', _HB,
    {'cam': [-4.2, -1.0, 1.10], 'target': [0.0, -0.05, 1.05], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=None),
    soll={'D': {'knieR': (30, 2)}, 'C': {'knieR': (115, 3)}})
+
+
+# ---------- #2278 High Pull ----------
+# Langhantel 30 kg (Bumper 5 kg Ø 45 cm), Obergriff 55 cm. Stange 42 cm knapp unter den Knien geht erst mit Knie 57°,
+# Rumpf 61° vor (Hüfte 104°); Streckung mit Fersen 4 cm, Ellbogen ziehen nach außen oben (154 cm), Stange 135 cm vor
+# dem Brustbein; kontrolliert zurück unter die Knie.
+HL_START = (57.0, 61.0, 0.19, 0.0)
+HL_PLATE = (0.225, 0.03, '#9AA0A8')   # 5-kg-Technikscheibe
+
+
+def hl_poses():
+    x0 = (5.0, -5.0, 0.02, 0.04)
+    S = lb_pull(*HL_START[:3])
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    P = lb_set(lb_body(4.0, 0.0, 0.0, heel=0.04), [0.0, LB_Y - 0.04, 1.35], LB_GX,
+               pole=lambda sx: [sx * 1.0, 0.2, 0.3])
+    P1 = lb_set(lb_body(4.0, 0.0, 0.0, heel=0.04), [0.0, LB_Y - 0.03, 1.10], LB_GX,
+                pole=lambda sx: [sx * 1.0, 0.2, 0.6])
+    h0 = (8.0, 6.0, 0.02, 0.0)
+    keys = [(0, 'S', S)] + lb_path(2, 5, HL_START, t0, step=3, name='A') + lb_path(5, 7, t0, x0, step=2, name='E') + \
+        [(7, 'X', lb_pull(*x0[:3], heel=x0[3])), (11, 'P1', P1), (14, 'P', P), (20, 'P2', P), (32, 'P3', P1),
+         (42, 'H', lb_pull(*h0[:3]))] + lb_path(48, 66, h0, HL_START, step=4, name='M') + [(66, 'S2', S)]
+    return timed(keys, 72)
+
+
+_HL, _HL_KEYS = hl_poses()
+mv('ex-high-pull', _HL,
+   ('Langhantel 30 kg, Stand hüftbreit, Obergriff 55 cm, Arme gestreckt; Stange 42 cm knapp unter den Knien; Knie 57°, '
+    'Rumpf 61° vor (Hüfte 104°), Rücken gerade.',
+    {'X': 'Streckung: Stange an den Oberschenkeln zur Leiste, Hüfte und Knie gestreckt, Fersen 4 cm.',
+     'P': 'Hochziehen: Ellbogen nach außen oben über Schulterhöhe (154 cm), Stange 135 cm vor dem Brustbein.',
+     'H': 'Senken: Stange kontrolliert über die Oberschenkel zurück unter die Knie.'},
+    'Rumpf aufrecht oben.',
+    'Stange vom Körper weg.'),
+   seq_of(_HL_KEYS),
+   {'cam': [-3.4, -2.2, 1.20], 'target': [0.0, -0.05, 0.90], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=HL_PLATE),
+   soll={'S': {'knieR': (57, 2)}})
