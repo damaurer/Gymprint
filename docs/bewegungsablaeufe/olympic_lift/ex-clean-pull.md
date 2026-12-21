@@ -17,8 +17,8 @@ Wie beim [Umsetzen](ex-clean.md).
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Erster Zug (0,0–0,7 s):** Stange 22,5 → 52 cm, Rückenwinkel 30°.
-2. **Zweiter Zug (0,7–1,0 s):** Stange bis zur Leiste (85 cm), volle Streckung, Fersen 6 cm hoch, Schultern hochgezogen,
+1. **Erster Zug (0,0–0,7 s):** Stange 22,5 → 52 cm, Rückenwinkel bleibt 38° über der Waagerechten (mit Stange über der Fußmitte und Knie 100° nicht flacher, siehe Umsetzen und Drücken).
+2. **Zweiter Zug (0,7–1,0 s):** Stange bis zur Leiste (92 cm mit gestreckten Armen auf den Ballen), volle Streckung, Fersen 6 cm hoch, Schultern hochgezogen,
    Arme gestreckt; Stange steigt durch den Schwung bis 95 cm.
 3. **Zurück (1,0–3,5 s):** Fersen ab, Stange kontrolliert zum Boden.
 

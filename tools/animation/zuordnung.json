@@ -886,7 +886,7 @@
   "motion": "a-clean-from-blocks"
  },
  "ex-clean-pull": {
-  "motion": "m-clean-pull"
+  "motion": "a-clean-pull"
  },
  "ex-clean-shrug": {
   "motion": "m-clean-shrug"

@@ -494,3 +494,41 @@ mv('ex-clean-from-blocks', _FB,
    {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CP_PLATE) + blocks(),
    soll={'S': {'knieR': (45, 2), 'rumpf': (51, 2)}, 'C': {'knieR': (140, 2), 'rumpf': (15, 2)}})
+
+
+# ---------- #2262 Zug des Umsetzens ----------
+# Langhantel 70 kg (Bumper 25 kg rot), Start wie #2259; erster Zug bis knapp über die Knie (Rücken gleich), zweiter
+# Zug bis zur vollen Streckung auf die Ballen, Arme gestreckt, die Stange steigt durch den Schwung noch etwas; zurück
+# über die Oberschenkel zum Boden.
+CL_PLATE = (0.225, 0.065, '#C8102E')
+
+
+def cl_poses():
+    s0 = CP_START + (0.0,)
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (4.0, -5.0, 0.02, 0.06)
+    y0 = (2.0, -6.0, 0.02, 0.09)
+    st = (3.0, 0.0, 0.0, 0.0)
+    keys = [(0, 'S', lb_pull(*CP_START))] + lb_path(4, 18, s0, CD_K, step=3, name='A') + \
+        lb_path(18, 24, CD_K, t0, step=3, name='B') + [(24, 'X', lb_pull(*x0[:3], heel=x0[3])),
+                                                        (27, 'Y', lb_pull(*y0[:3], heel=y0[3])),
+                                                        (30, 'X1', lb_pull(*x0[:3], heel=x0[3]))] + \
+        [(34, 'T', lb_pull(*st[:3]))] + lb_path(36, 54, st, CD_K, step=3, name='C') + \
+        lb_path(54, 78, CD_K, s0, step=3, name='D') + [(78, 'S2', lb_pull(*CP_START))]
+    return timed(keys, 84)
+
+
+_CL, _CL_KEYS = cl_poses()
+mv('ex-clean-pull', _CL,
+   ('Langhantel 70 kg (Bumper 25 kg, Ø 45 cm), Stange 23 cm über der Fußmitte, knapp vor den Schienbeinen; Füße '
+    'hüftbreit, Griff 55 cm; Knie 100°, Rücken gerade 38° über der Waagerechten.',
+    {'A16': 'Erster Zug: Knie strecken auf 40°, Rückenwinkel bleibt; Stange knapp über den Knien (52 cm).',
+     'X': 'Zweiter Zug: volle Streckung, Fersen 6 cm hoch, Arme gestreckt; Stange an der Leiste (92 cm).',
+     'Y': 'Durch den Schwung steigt die Stange bis 95 cm, Fersen 9 cm hoch.',
+     'C45': 'Zurück: Fersen ab, Stange kontrolliert über die Oberschenkel zum Boden.'},
+    'Arme gestreckt.',
+    'Armzug.'),
+   seq_of(_CL_KEYS),
+   {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.80], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (100, 2)}, 'X': {'knieR': (4, 3)}})
