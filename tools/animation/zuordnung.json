@@ -3845,7 +3845,7 @@
   "motion": "a-snatch-pull"
  },
  "ex-snatch-shrug": {
-  "motion": "m-snatch-shrug"
+  "motion": "a-snatch-shrug"
  },
  "ex-solo-hip-flexor-stretch": {
   "motion": "m-hip-flexor-reach"

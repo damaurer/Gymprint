@@ -2718,3 +2718,31 @@ mv('ex-snatch-pull', _SP,
    {'cam': [-4.2, -1.5, 1.00], 'target': [0.0, -0.05, 0.80], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (105, 2)}, 'X': {'knieR': (5, 3)}})
+
+
+# ---------- #2308 Reißgriff-Schulterheben ----------
+# Langhantel 60 kg, Reißgriff 120 cm; Knie 15°, Rumpf 20° vor, Arme gestreckt: mit dem breiten Griff hängt die Stange
+# 97 cm hoch (Oberschenkelmitte liegt tiefer). Der Schultergürtel hebt sich 7 cm, die Stange steigt mit; halten, senken.
+SSH_BODY = (15.0, 20.0, -0.03)
+
+
+def ssh_poses():
+    b = lb_body(*SSH_BODY)
+    S = lb_hang_clear(b, gx=SN_GX)
+    U = lb_hang_clear(shrug(b, 0.078), gx=SN_GX)
+    keys = [(0, 'S', S), (12, 'U', U), (19, 'U1', U), (46, 'S1', S)]
+    return timed(keys, 48)
+
+
+_SSH, _SSH_KEYS = ssh_poses()
+mv('ex-snatch-shrug', _SSH,
+   ('Langhantel 60 kg; Stand hüftbreit, Reißgriff 120 cm (Hakengriff); Knie 15°, Hüfte 25°, Rumpf 20° vor, Rücken '
+    'gerade, Arme gestreckt: Stange 97 cm, Schultergelenke 139 cm.',
+    {'U': 'Hochziehen: Schultern 7 cm zu den Ohren (146 cm), Arme bleiben gestreckt; Stange 106 cm.',
+     'S1': 'Halten, dann senken in die Ausgangslage.'},
+    'Ellbogen gestreckt.',
+    'Kreisen.'),
+   seq_of(_SSH_KEYS),
+   {'cam': [-2.4, -3.2, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=_GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (15, 2), 'rumpf': (20, 2)}, 'U': {'ellbogenR': (2, 3)}})
