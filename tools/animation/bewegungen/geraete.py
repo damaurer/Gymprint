@@ -957,3 +957,18 @@ def treppensteiger(front_y, platte='TP', mitte_x=0.0, breit=0.12):
                 rohr([hx, front_y - 0.05, 1.00], [hx, front_y + 0.55, 1.00], 0.017, '#9AA3B2', 0.6),
                 rohr([hx, front_y + 0.55, 1.00], [hx, front_y + 0.70, 0.05], 0.02, SCHWARZ)]
     return out
+
+
+# ---------- Stepmill (cardiogeraete.md, #1890): Endlostreppe, Stufen 20/25 cm, 55 cm breit, Handläufe ----------
+def stepmill_rahmen(front_y, z_hand, mitte_x=0.0):
+    """Gehäuse vorn ab front_y (intern, vorn = −y; die Stufen laufen dort hinein), Konsole oben, Handläufe beidseits auf
+    Höhe z_hand, Fußblende hinten. Die Stufen selbst kommen als Pose-Punkte (ablauf_cardio.st_props)."""
+    out = [quader(mitte_x - 0.42, mitte_x + 0.42, front_y - 0.70, front_y, 0.0, 1.70, SCHWARZ),
+           kipp_quader([mitte_x, front_y - 0.10, 1.80], [0.25, 0.05, 0.15], -25.0, '#2A2E36'),
+           quader(mitte_x - 0.42, mitte_x + 0.42, front_y, front_y + 1.60, 0.0, 0.08, SCHWARZ)]
+    for sx in (1, -1):
+        hx = mitte_x + sx * 0.36
+        out += [quader(hx - 0.03, hx + 0.03, front_y, front_y + 1.60, 0.0, 0.08, SCHWARZ),
+                rohr([hx, front_y, z_hand], [hx, front_y + 1.05, z_hand], 0.018, '#9AA3B2', 0.6),
+                rohr([hx, front_y + 1.05, z_hand], [hx, front_y + 1.35, 0.08], 0.022, SCHWARZ)]
+    return out

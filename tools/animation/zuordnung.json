@@ -4107,7 +4107,7 @@
   "motion": "a-stationary-bike-intervals"
  },
  "ex-step-mill": {
-  "motion": "m-stepmill"
+  "motion": "a-step-mill"
  },
  "ex-step-up-with-knee-raise": {
   "motion": "a-step-up-with-knee-raise"

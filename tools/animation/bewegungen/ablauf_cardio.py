@@ -2472,64 +2472,68 @@ jr_mv('ex-skipping-standard')
 # 3 cm vor der Stufenkante (Sprunggelenk 9 cm). Doppelschritt 1,0 s (24 Bilder), je Schritt eine Stufe: Aufsatz rechts
 # Knie 70°, Hüfte 60° (Rumpf 8° vor); nach 0,25 s Knie 45°, links auf dem Ballen; nach 0,46 s linkes Knie 80° über der
 # Kante der Stufe, auf der rechts steht, rechtes Knie 29°, Becken 17 cm höher als beim Aufsatz.
-ST_RISE, ST_RUN = 0.17, 0.29
-ST_N, ST_C, ST_Z0 = 16, 5, 0.55          # Stufen (umlaufend), davon hinter der Standstufe, Höhe der Standstufe
-ST_POSES = (('T', 0, -0.1626, 0.9136), ('M', 6, -0.30, 1.0363), ('P', 11, -0.40, 1.08))
+ST = dict(rise=0.17, run=0.29, n=16, back=5, z0=0.55, step=12, lean=8.0, swing=(30.0, 80.0), push_heel=0.20,
+          poses=(('T', 0, -0.1626, 0.9136), ('M', 6, -0.30, 1.0363), ('P', 11, -0.40, 1.08)), arms=None)
+# n Stufen (umlaufend), davon back hinter der Standstufe; Standstufe der Ansicht bei z0; step Bilder je Schritt;
+# arms(p, nm, side) setzt die Arme (sonst gegengleich, Ellbogen 60°).
 
 
-def st_foot(s):
-    return -s * ST_RUN - 0.09
+def st_foot(c, s):
+    return -s * c['run'] - 0.09
 
 
-def st_world(nm, hy, hz, side):
+def st_world(c, nm, hy, hz, side):
     """Schritt mit side auf Stufe 1, das andere Bein von Stufe 0 (Welt, Standstufe 0 oben bei z 0)."""
     o = _o(side)
+    up = {side: ('g', st_foot(c, 1), 0.0, c['rise'])}
     if nm == 'T':
-        legs = {side: ('g', st_foot(1), 0.0, ST_RISE), o: ('g', st_foot(0), 0.0, 0.0)}
+        legs = dict(up, **{o: ('g', st_foot(c, 0), 0.0, 0.0)})
     elif nm == 'M':
-        legs = {side: ('g', st_foot(1), 0.0, ST_RISE), o: ('g', st_foot(0), 0.20, 0.0)}
+        legs = dict(up, **{o: ('g', st_foot(c, 0), c['push_heel'], 0.0)})
     else:
-        legs = {side: ('g', st_foot(1), 0.0, ST_RISE), o: ('t', 30.0, 80.0, 0.0)}
+        legs = dict(up, **{o: ('t', c['swing'][0], c['swing'][1], 0.0)})
+    if c['arms']:
+        return c['arms'](gs_pose(hy, hz, c['lean'], legs), nm, side)
     sw = {'T': 25.0, 'M': 0.0, 'P': -20.0}[nm]
-    return gs_pose(hy, hz, 8.0, legs, arms={o: (sw, 60.0), side: (-sw, 60.0)})
+    return gs_pose(hy, hz, c['lean'], legs, arms={o: (sw, 60.0), side: (-sw, 60.0)})
 
 
-def st_frame(p, t):
-    """Weltpose auf die Ansicht bei Fortschritt t (Stufen): Standstufe der Ansicht bei ST_Z0; Treppe als Pose-Punkte
+def st_frame(c, p, t):
+    """Weltpose auf die Ansicht bei Fortschritt t (Stufen): Standstufe der Ansicht bei z0; Treppe als Pose-Punkte
     ST<b> (Mitte der Trittfläche oben), umlaufend: die hinterste Stufe springt im Bild zwischen zwei Schritten nach
-    vorn oben (hinten liegt sie dann unter dem Boden, vorn außerhalb des Bildes)."""
+    vorn oben (hinten liegt sie dann unter dem Boden, vorn außerhalb des Bildes bzw. im Gehäuse)."""
     k = math.floor(t + 1e-9)
     f = t - k
-    q = shift(p, (0.0, t * ST_RUN, ST_Z0 - t * ST_RISE))
-    for b in range(ST_N):
-        r = (b - k) % ST_N - ST_C - f
-        q.update({'ST%dx' % b: 0.0, 'ST%dy' % b: -r * ST_RUN - ST_RUN / 2, 'ST%dz' % b: ST_Z0 + r * ST_RISE})
+    q = shift(p, (0.0, t * c['run'], c['z0'] - t * c['rise']))
+    for b in range(c['n']):
+        r = (b - k) % c['n'] - c['back'] - f
+        q.update({'ST%dx' % b: 0.0, 'ST%dy' % b: -r * c['run'] - c['run'] / 2, 'ST%dz' % b: c['z0'] + r * c['rise']})
     return q
 
 
-def st_poses(n):
+def st_poses(c, n):
     P, names = {}, []
     for h in range(2 * n):
         side = 'R' if h % 2 == 0 else 'L'
-        for nm, fr, hy, hz in ST_POSES:
-            w = st_world(nm, hy, hz, side)
+        for nm, fr, hy, hz in c['poses']:
+            w = st_world(c, nm, hy, hz, side)
             key = '%s%s%d' % (nm, side, h // 2)
             # Welt: dieser Schritt beginnt auf Stufe h; die Pose ist für Stufe 0 gebaut, also um h Stufen versetzt
-            P[key] = st_frame(shift(w, (0.0, -h * ST_RUN, h * ST_RISE)), h + fr / 12.0)
+            P[key] = st_frame(c, shift(w, (0.0, -h * c['run'], h * c['rise'])), h + fr / float(c['step']))
             names.append((key, fr))
     seq = []
     for i, (a, fr) in enumerate(names):
         b, fb = names[(i + 1) % len(names)]
-        seq.append([a, b, (fb if fb else 12) - fr])
+        seq.append([a, b, (fb if fb else c['step']) - fr])
     return P, seq
 
 
-def st_props():
-    return [{'t': 'box', 'loc': [0.0, 0.0, -1.50], 'scale': [0.55, ST_RUN / 2, 1.50], 'color': '#3A3F4A',
-             'pt': 'ST%d' % b} for b in range(ST_N)]
+def st_props(c, breit=0.55, color='#3A3F4A'):
+    return [{'t': 'box', 'loc': [0.0, 0.0, -1.50], 'scale': [breit, c['run'] / 2, 1.50], 'color': color,
+             'pt': 'ST%d' % b} for b in range(c['n'])]
 
 
-_ST, _ST_SEQ = st_poses(4)
+_ST, _ST_SEQ = st_poses(ST, 4)
 mv('ex-stair-climbing', _ST,
    ('Treppe 17 cm hoch, 29 cm tief; aufwärts, die Ansicht steigt mit. Rumpf 8° vor, Ellbogen 60°.',
     {'TR0': 'Aufsatz rechts: ganzer Fuß auf der nächsten Stufe, Ferse 3 cm vor der Kante, Knie 70°, Hüfte 60°.',
@@ -2540,7 +2544,7 @@ mv('ex-stair-climbing', _ST,
     'Ganzer Fuß auf der Stufe; kein Geländer.'),
    _ST_SEQ,
    {'cam': [-4.4, -0.15, 1.75], 'target': [0.0, -0.15, 1.35], 'lens': 35},
-   props=st_props(),
+   props=st_props(ST),
    soll={'TR0': {'knieR': (70, 2), 'huefteR': (60, 2)}, 'PR0': {'knieL': (80, 2)}})
 
 
@@ -2597,3 +2601,39 @@ mv('ex-stationary-bike-intervals', _SB,
    {'cam': [-3.2, -0.05, 1.00], 'target': [0.0, -0.05, 0.80], 'lens': 32},
    props=__import__('geraete').ergometer(AB_BB, AB_SADDLE, ER_BAR) + crank_props(),
    soll={'A0': {'knieR': (108, 3), 'rumpf': (20, 2)}, 'B0': {'rumpf': (25, 2)}, 'A4': {'knieR': (25, 3)}})
+
+
+# ---------- #2191 Stepmill ----------
+# Stepmill (#1890): Stufen 20 cm hoch, 25 cm tief, 55 cm breit, fahren mit 60 Stufen/min nach unten; die Figur bleibt
+# am Platz (Doppelschritt 2,0 s, 48 Bilder). Aufsatz Knie 75°, Hüfte 62°; nach 0,5 s Knie 45°, nach 0,92 s schwingt
+# das andere Knie mit 80° über die Stufe. Hände locker an den Handläufen (100 cm über der Standstufe).
+SM = dict(ST, rise=0.20, run=0.25, n=8, back=3, z0=0.45, step=24, push_heel=0.15,
+          poses=(('T', 0, -0.1332, 0.9245), ('M', 12, -0.2532, 1.0654), ('P', 22, -0.3532, 1.1045)))
+SM_FRONT = -0.75
+SM_HAND = (0.30, -0.33, SM['z0'] + 1.00)
+
+
+def sm_arms(p, nm, side):
+    """Hände an den Handläufen (Ansicht fest): Weltziel = Ansichtsziel minus Verschiebung der Ansicht bei u."""
+    from ablauf_lib import hand_to
+    u = {n: fr for n, fr, _, _ in SM['poses']}[nm] / float(SM['step'])
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [sx * SM_HAND[0], SM_HAND[1] - u * SM['run'], SM_HAND[2] - (SM['z0'] - u * SM['rise'])]
+        p = hand_to(p, sd, t, [sx * 0.6, 0.6, -0.6], hand=[sx * 0.2, -1.0, -0.3])
+    return p
+
+
+SM['arms'] = sm_arms
+_SM, _SM_SEQ = st_poses(SM, 3)
+mv('ex-step-mill', _SM,
+   ('Stepmill: Stufen 20 cm hoch, 25 cm tief, fahren nach unten (60/min); Figur am Platz, Rumpf 8° vor, Hände locker '
+    'an den Handläufen (100 cm über der Standstufe).',
+    {'TR0': 'Rechter Fuß ganz auf der oberen Stufe, Knie 75°, Hüfte 62°.',
+     'MR0': 'Rechtes Bein streckt (Knie 45°), während die Stufe nach unten fährt; links auf dem Ballen.',
+     'PR0': 'Linkes Knie 80°, der Fuß schwingt über die Kante auf die nächste Stufe.'},
+    'Position auf der Maschine; Becken am Platz.',
+    'Ganzer Fuß auf der Stufe; Hände nur locker am Handlauf.'),
+   _SM_SEQ,
+   {'cam': [-3.8, -0.30, 1.40], 'target': [0.0, -0.30, 1.10], 'lens': 34},
+   props=st_props(SM, 0.275) + __import__('geraete').stepmill_rahmen(SM_FRONT, SM_HAND[2]),
+   soll={'TR0': {'knieR': (75, 2), 'huefteR': (62, 2)}, 'PR0': {'knieL': (80, 2)}})
