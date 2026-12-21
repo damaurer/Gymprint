@@ -2365,3 +2365,93 @@ mv('ex-skating', _SK,
    {'cam': [0.8, 4.4, 1.50], 'target': [0.0, 0.0, 0.65], 'lens': 38},
    props=sk_props(),
    soll={'PR0': {'knieL': (55, 2), 'huefteL': (60, 2), 'knieR': (8, 3)}, 'GR0': {'knieL': (50, 2), 'huefteL': (60, 2)}})
+
+
+# ---------- #2185/#2186 Ski-Ergometer ----------
+# Ski-Ergometer (#1890): Turmvorderseite 40 cm vor den Sprunggelenken, Seilrollen 202 cm hoch, 40 cm auseinander.
+# Ausholen: Knie 10°, Becken über den Füßen, Arme vor-hoch (Schulter 150°, Ellbogen 15°), Hände 192 cm hoch, 30 cm vor
+# dem Kopf. Zug: Hüfte 50°, Knie 35°; damit das Becken wie beschrieben zurückgeht (13 cm), neigt sich der Rumpf 26° vor
+# (mit 45° stünde das Becken 16 cm vor den Füßen). Arme fast gestreckt (Ellbogen 15°) bis neben die Oberschenkel.
+SE_FRONT = -0.40
+SE_ROLLE = 2.02
+
+
+def se_body(hy, hz, lean):
+    return gs_pose(hy, hz, lean, {'L': ('g', 0.0, 0.0, 0.0, 0.0, 0.11, 5.0), 'R': ('g', 0.0, 0.0, 0.0, 0.0, 0.11, 5.0)},
+                   head=lean * 0.6)
+
+
+def se_hands(p, hand):
+    """hand(S, sx, p) -> Griffmitte (Welt); Ellbogen nach außen hinten; Seilpunkte SE<x>a/b."""
+    from ablauf_carry import arm_exact
+    q = dict(p)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(q, 'upperarm' + sd)
+        t = hand(S, sx, q)
+        q = arm_exact(q, sd, t, [S[0] + sx * 0.6, S[1] + 0.5, S[2] - 0.3])
+        r = [sx * 0.20, SE_FRONT + 0.03, SE_ROLLE]
+        u = [r[i] - t[i] for i in range(3)]
+        n = math.sqrt(sum(v * v for v in u))
+        u = [v / n for v in u]
+        q.update({'SE%sa%s' % (sd, c): t[i] - 0.05 * u[i] for i, c in enumerate('xyz')})
+        q.update({'SE%sb%s' % (sd, c): t[i] + 0.07 * u[i] for i, c in enumerate('xyz')})
+    return q
+
+
+def se_up(S, sx, p):
+    """Ausholen: Schulter 150° gebeugt, Ellbogen 15°."""
+    a = math.radians(150.0)
+    L = 0.602
+    return [S[0] - sx * 0.04, S[1] - L * math.sin(a), S[2] - L * math.cos(a)]
+
+
+def se_down(back):
+    """Hände neben den Oberschenkeln, back m hinter dem Hüftgelenk, Arm mit Ellbogen 15°."""
+    def f(S, sx, p):
+        H = joint(p, 'thigh' + ('L' if sx > 0 else 'R'))
+        x, y = S[0] + sx * 0.08, H[1] + back
+        L = 0.602
+        return [x, y, S[2] - math.sqrt(max(L * L - (x - S[0]) ** 2 - (y - S[1]) ** 2, 0.01))]
+    return f
+
+
+SE_POSES = {'A': (-0.0296, 0.9342, 0.0), 'M': (0.04, 0.9165, 15.9), 'Z': (0.10, 0.8845, 25.5), 'Zr': (0.06, 0.9142, 19.6)}
+
+
+def se_pose(k):
+    hy, hz, lean = SE_POSES[k]
+    p = se_body(hy, hz, lean)
+    if k == 'A':
+        return se_hands(p, se_up)
+    if k == 'M':
+        def mid(S, sx, q):
+            a = math.radians(60.0)
+            return [S[0] + sx * 0.02, S[1] - 0.602 * math.sin(a), S[2] - 0.602 * math.cos(a)]
+        return se_hands(p, mid)
+    return se_hands(p, se_down(0.02))
+
+
+def se_seq(parts):
+    """parts = [(Endpose des Zugs, Bilder Zug, Bilder Rückweg)]; Zug über die Zwischenpose M."""
+    seq = []
+    for z, fz, fr in parts:
+        seq += [['A', 'M', fz // 2], ['M', z, fz - fz // 2], [z, 'A', fr]]
+    return seq
+
+
+_SE = {k: se_pose(k) for k in SE_POSES}
+_SE_SPEC = ('Ski-Ergometer: Turm 40 cm vor den Füßen; Stand hüftbreit, Knie 10°, Arme vor-hoch (Schulter 150°, Ellbogen '
+            '15°), Hände an den Griffen 196 cm hoch, 30 cm vor dem Kopf.',
+            {'A': 'Ausholen: aufrecht, Arme vor-hoch.',
+             'M': 'Mitte des Zugs: Hände auf Brusthöhe vor dem Körper, Hüfte 30°, Knie 22°.',
+             'Z': 'Zugende: Hüfte 50°, Knie 35°, Rumpf 26° vor, Becken 13 cm zurück; Hände 78 cm hoch neben den '
+                  'Oberschenkeln, Ellbogen 15°.',
+             'Zr': 'Ruhiger Zug: Hüfte 35°, Knie 22°.'},
+            'Füße; Arme fast gestreckt.',
+            'Füße flach am Boden; Seile straff zu den Rollen oben am Turm.')
+_SE_CAM = {'cam': [-3.4, 0.45, 1.30], 'target': [0.0, -0.15, 1.10], 'lens': 34}
+
+mv('ex-ski-erg-intervals', _SE, _SE_SPEC, se_seq([('Zr', 19, 29)] + [('Z', 10, 14)] * 4), _SE_CAM,
+   props=__import__('geraete').ski_erg(SE_FRONT),
+   soll={'A': {'knieR': (10, 2), 'ellbogenR': (15, 3), 'griffR': (None, None, 196)},
+         'Z': {'knieR': (35, 2), 'huefteR': (50, 2)}, 'Zr': {'huefteR': (35, 2)}})

@@ -17,8 +17,8 @@ Wie [Ski-Ergometer](ex-ski-machine.md).
 
 ## Ablauf (Clip 6 s)
 
-1. **Ruhig (0,0–2,0 s):** ein Zug 2,0 s, Hüfte 35°.
-2. **Schnell (2,0–6,0 s):** Züge je 1,0 s, Hüfte 50°, Knie 35°.
+1. **Ruhig (0,0–2,0 s):** ein Zug 2,0 s (Zug 0,8 s, Rückweg 1,2 s), Hüfte 35°, Knie 22°.
+2. **Schnell (2,0–6,0 s):** vier Züge je 1,0 s (Zug 0,4 s, Rückweg 0,6 s), Hüfte 50°, Knie 35°.
 
 ## Wege
 

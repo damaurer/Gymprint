@@ -921,3 +921,19 @@ def crosstrainer(drehpunkt, rad, hinten_y=0.75):
             rohr([-0.27, py, pz], [0.27, py, pz], 0.025, grau),                             # Querachse unten
             rohr([0.0, py + 0.02, pz], [0.0, ry + 0.10, rz], 0.03, grau),
             kipp_quader([0.0, py - 0.02, pz + 1.02], [0.12, 0.08, 0.03], -35, '#1E2128')]   # Konsole
+
+
+# ---------- Ski-Ergometer (cardiogeraete.md, #1890): Turm 210 cm, Griffe an Seilen, Ruhelage 170 cm, 40 cm auseinander
+def ski_erg(front_y, pt='SE', mitte_x=0.0):
+    """Turm mit der Vorderseite bei front_y (intern, vorn = −y), Fuß am Boden, Schwungradgehäuse oben; Seile laufen aus
+    zwei Rollen vorn oben (x ±20 cm, 202 cm hoch) zu den Griffen an den Pose-Punkten <pt>L/R a (Hand) und b (Seilende)."""
+    x0, x1 = mitte_x - 0.17, mitte_x + 0.17
+    out = [quader(mitte_x - 0.35, mitte_x + 0.35, front_y - 0.35, front_y + 0.15, 0.0, 0.04, SCHWARZ),
+           quader(x0, x1, front_y - 0.22, front_y, 0.04, 1.85, SCHWARZ),
+           quader(mitte_x - 0.25, mitte_x + 0.25, front_y - 0.30, front_y + 0.02, 1.85, 2.10, '#2A2E36')]
+    for sd, sx in (('L', 1), ('R', -1)):
+        rolle = [mitte_x + sx * 0.20, front_y + 0.03, 2.02]
+        out.append(rohr([mitte_x + sx * 0.20, front_y + 0.01, 1.96], rolle, 0.03, '#5A606C'))
+        out.append(rohr(rolle, 'p:%s%sb' % (pt, sd), 0.004, '#8A909B'))
+        out.append(rohr('p:%s%sa' % (pt, sd), 'p:%s%sb' % (pt, sd), 0.017, '#1E2128'))
+    return out
