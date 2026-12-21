@@ -2215,3 +2215,60 @@ mv('ex-linear-acceleration-wall-drill', _WD,
    {'cam': [-3.8, 0.0, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 32},
    props=[_GR.quader(-1.0, 1.0, -_WD_F - 0.12 + 0.8, -_WD_F - 0.02 + 0.8, 0.0, 2.4, '#5A6070')],
    soll={'S': {'rumpf': (45, 2), 'knieR': (2, 2)}, 'R1': {'huefteR': (90, 2), 'knieR': (100, 1)}})
+
+
+# ---------- #2229 Linearer Tiefsprung ----------
+# Wie #2210, aber zwei Boxen gleich hoch (45 cm) mit 90 cm Lücke; Zeiten nach der Beschreibung (2,0 s).
+LD_E1 = 0.45                   # Vorderkante Box 1
+LD_H, LD_GAP = 0.45, 0.90
+LD_E2 = LD_E1 - LD_GAP         # nahe Kante Box 2
+LD_A1 = LD_E1 - 0.03 + 0.20    # Sprunggelenke auf Box 1 (Zehen 3 cm über der Kante)
+LD_A0 = LD_E1 - LD_GAP / 2 + 0.07
+LD_A2 = LD_E2 - 0.30
+
+
+def ld_poses():
+    st = lambda hy, fy, knee, lean, arms, heel=0.0, up=0.0: bj_stand(hy, fy, knee, lean, arms, heel=heel, up=up,
+                                                                     x=DJ_X)
+    S, zs = st(LD_A1 + 0.02, LD_A1, 5.0, 3.0, (0.0, 10.0), up=LD_H)
+    legs = {'L': ('g', LD_A1, 0.0, LD_H, 0.0, DJ_X), 'R': ('t', 30.0, 15.0, -20.0)}
+    O, zo = knee_at(lambda z: gs_pose(LD_A1 - 0.06, z, 5.0, legs, {'L': (10.0, 15.0), 'R': (-5.0, 15.0)}, head=0.0),
+                    20.0, 'L', 0.70 + LD_H, 1.00 + LD_H)
+    D, zd = st(LD_A0 + 0.10, LD_A0, 20.0, 10.0, (30.0, 15.0), heel=0.05)
+    F = bj_air((LD_A1 + LD_A0) / 2 - 0.08, (zo + zd) / 2 + 0.02, ('t', 10.0, 15.0, -30.0), (20.0, 15.0), 8.0)
+    L, zl = st(LD_A0 + 0.12, LD_A0, 60.0, 30.0, (-40.0, 10.0))
+    T, zt = st(LD_A0 - 0.18, LD_A0, 5.0, 15.0, (110.0, 10.0), heel=0.15)
+    D2, zd2 = st(LD_A2 + 0.12, LD_A2, 30.0, 20.0, (90.0, 10.0), heel=0.03, up=LD_H)
+    L2, zl2 = st(LD_A2 + 0.08, LD_A2, 70.0, 32.0, (70.0, 10.0), up=LD_H)
+    U, zu = st(LD_A2 + 0.02, LD_A2, 5.0, 3.0, (0.0, 10.0), up=LD_H)
+    f0, f1 = 16, 26
+    zf, apex = ballistic(zt, zd2, f1 - f0)
+    y0, y1 = LD_A0 - 0.18, LD_A2 + 0.12
+    keys = [(0, 'S', S), (5, 'O', O), (8, 'F', F), (10, 'D', D), (14, 'L', L), (f0, 'T', T)]
+    for f, lg, arms, lean in ((18, ('t', 70.0, 110.0, -10.0), (100.0, 20.0), 15.0),
+                              (21, ('t', 85.0, 115.0, -10.0), (85.0, 20.0), 20.0),
+                              (24, ('t', 70.0, 80.0, 0.0), (85.0, 15.0), 18.0)):
+        u = (f - f0) / (f1 - f0)
+        keys.append((f, 'A%d' % f, bj_air(y0 + (y1 - y0) * u, zf(f - f0), lg, arms, lean)))
+    keys += [(f1, 'D2', D2), (31, 'L2', L2), (42, 'U', U)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 48) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zl, apex, zl2)
+
+
+_LD, _LD_KEYS, _LD_Z = ld_poses()
+mv('ex-linear-depth-jump', _LD,
+   ('Zwei Boxen (45 cm) hintereinander, Lücke 90 cm; Stand auf Box 1, Füße geschlossen, Zehen 3 cm über der '
+    'Vorderkante, Arme hängen; Becken 139 cm.',
+    {'O': 'Ein Schritt ins Leere: der rechte Fuß tritt über die Kante, kein Absprung.',
+     'D': 'Beide Füße landen gleichzeitig in der Mitte der Lücke auf den Ballen.',
+     'L': 'Abfangen: Knie 60°, Becken 81 cm, Arme hinten; kurz.',
+     'T': 'Explosiver Absprung, Arme schwingen vor.',
+     'A21': 'Knie ziehen an; Scheitel Becken 145 cm.',
+     'D2': 'Landung mitten auf Box 2.',
+     'L2': 'Knie 70°, Becken 123 cm; dann aufrichten.'},
+    'Rumpf.',
+    'Keine lange Bodenkontaktzeit; Füße streifen die Kante nicht.'),
+   bt_seq(_LD_KEYS),
+   {'cam': [-3.4, 0.0, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 28},
+   props=_GR.kasten(0.0, LD_E1 + 0.61, hoehe=LD_H) + _GR.kasten(0.0, LD_E2, hoehe=LD_H),
+   soll={'L': {'knieR': (60, 2), 'becken': (None, None, 81)}, 'L2': {'knieR': (70, 2)}})

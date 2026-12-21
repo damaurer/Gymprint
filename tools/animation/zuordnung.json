@@ -2374,7 +2374,7 @@
   "motion": "a-linear-acceleration-wall-drill"
  },
  "ex-linear-depth-jump": {
-  "motion": "m-depth-jump"
+  "motion": "a-linear-depth-jump"
  },
  "ex-log-lift": {
   "motion": "m-log-lift"

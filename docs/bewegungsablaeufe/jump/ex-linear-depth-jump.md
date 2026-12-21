@@ -19,15 +19,15 @@ Stand auf der ersten Box, Zehen 3 cm über die Vorderkante; Arme hängen.
 
 1. **Fallen (0,0–0,4 s):** ein Schritt nach vorn ins Leere (kein Absprung), beide Füße landen gleichzeitig in der Mitte der
    Lücke.
-2. **Abfangen (0,4–0,6 s):** Ballen, Knie 60°, Arme hinten; kurz.
+2. **Abfangen (0,4–0,6 s):** Ballen, Knie 60° (Becken 81 cm), Arme hinten; kurz.
 3. **Absprung (0,6–1,1 s):** explosiv auf die zweite Box, Knie ziehen an.
-4. **Landung (1,1–2,0 s):** Box 2, Knie 70°, aufrichten.
+4. **Landung (1,1–2,0 s):** Box 2, Knie 70° (Becken 123 cm), aufrichten.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Becken | 135 cm → 65 cm → 160 cm → 115 cm |
+| Becken | 139 cm → 81 cm → 145 cm → 123 cm |
 
 ## Bleibt ruhig
 
