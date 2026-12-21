@@ -630,3 +630,76 @@ mv('ex-burpee-box-jump-over', _BB,
    {'cam': [-4.2, -0.70, 1.10], 'target': [0.0, -0.70, 0.70], 'lens': 30},
    props=__import__('geraete').kasten(0.0, BB_EDGE, hoehe=BB_H),
    soll={'D': {'knieR': (30, 2)}, 'Dl': {'knieR': (80, 2)}, 'U': {'knieR': (5, 2)}, 'Gl': {'knieR': (40, 2)}})
+
+
+# ---------- #2205 Carioca-Schnellschritt ----------
+# Seitwärts nach links (+x), Blick und Füße nach vorn; Knie im Stand 20°, Ellbogen 90°. Je Zyklus (19 Bilder, 0,8 s,
+# 60 cm): rechts setzt 15 cm hinter und 10 cm links neben den linken (Becken 20° nach rechts gedreht), rechtes Knie
+# zieht senkrecht hoch bis Hüfte 80° (rechter Arm vor), links springt 30 cm nach links, rechts kreuzt 15 cm vor dem
+# linken (Becken 20° nach links), links tritt 30 cm nach links aus der Kreuzung. Die Ansicht geht seitlich mit.
+CA_KEYS = (  # (Bild, Becken x, Drehung, {Seite: (x, y) am Boden | None in der Luft})
+    (0, 0.10, -20.0, {'L': (0.05, 0.0), 'R': (0.15, 0.15)}),
+    (5, 0.12, 0.0, {'L': (0.05, 0.0), 'R': None}),
+    (10, 0.30, 0.0, {'L': (0.35, 0.0), 'R': None}),
+    (14, 0.40, 20.0, {'L': (0.35, 0.0), 'R': (0.45, -0.15)}),
+    (17, 0.55, 0.0, {'L': (0.65, 0.0), 'R': (0.45, -0.15)}))
+CA_CYCLE, CA_STEP = 19, 0.60
+CM_N, CM_D = 8, 0.60
+
+
+def ca_pose(hx, yaw, feet):
+    from ablauf_lunge import turned
+    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    legs = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        f = feet[sd]
+        if f is None:
+            legs[sd] = ('t', 72.0, 95.0, -10.0)
+            continue
+        wx, wy = f[0] - hx, f[1]
+        lx, ly = wx * c + wy * s_, -wx * s_ + wy * c
+        legs[sd] = ('g', ly, 0.0, 0.0, 0.0, sx * lx, -sx * yaw)
+    up = feet['R'] is None
+    arms = ({'R': (50.0, 90.0), 'L': (-30.0, 90.0)} if up else
+            {'R': (10.0 + yaw, 90.0), 'L': (10.0 - yaw, 90.0)})
+    st = 'L' if up else 'R'
+    p, _ = knee_at(lambda z: turned(gs_pose(0.0, z, 8.0, legs, arms, head=0.0), yaw), 20.0, st, 0.70, 1.00)
+    return shift(p, (hx, 0.0, 0.0))
+
+
+def follow_x(p, hx):
+    q = dict(p, dx=p['dx'] - hx)
+    for i in range(CM_N):
+        x = (i * CM_D - hx) % (CM_N * CM_D) - CM_N * CM_D / 2
+        z = 0.0 if abs(x) < 2.0 else -0.30
+        q.update({'CM%dax' % i: x, 'CM%day' % i: -0.45, 'CM%daz' % i: z,
+                  'CM%dbx' % i: x, 'CM%dby' % i: -0.15, 'CM%dbz' % i: z})
+    return q
+
+
+def ca_poses(n=6):
+    base = [(f, hx, yaw, ca_pose(hx, yaw, feet)) for f, hx, yaw, feet in CA_KEYS]
+    P, keys = {}, []
+    for k in range(n):
+        for i, (f, hx, yaw, p) in enumerate(base):
+            d = k * CA_STEP
+            P['K%d%d' % (i, k)] = follow_x(shift(p, (d, 0.0, 0.0)), hx + d)
+            keys.append(('K%d%d' % (i, k), f + k * CA_CYCLE))
+    keys = [(nm, (keys[i + 1][1] if i + 1 < len(keys) else n * CA_CYCLE) - f) for i, (nm, f) in enumerate(keys)]
+    return P, keys
+
+
+_CA, _CA_KEYS = ca_poses()
+mv('ex-carioca-quick-step', _CA,
+   ('Seitwärts nach links, Blick und Füße nach vorn; Knie 20°, Ellbogen 90°; die Ansicht geht seitlich mit.',
+    {'K00': 'Rechter Fuß setzt 15 cm hinter und 10 cm links neben den linken, Becken 20° gedreht.',
+     'K10': 'Rechtes Knie zieht senkrecht hoch bis Hüfte 80°, rechter Arm vor.',
+     'K20': 'Linker Fuß springt 30 cm nach links.',
+     'K30': 'Rechter Fuß kreuzt 15 cm vor dem linken, Becken 20° zur anderen Seite.',
+     'K40': 'Linker Fuß tritt 30 cm nach links aus der Kreuzung.'},
+    'Blick nach vorn, Schultern quer.',
+    'Füße zeigen nach vorn, nie in Laufrichtung.'),
+   bt_seq(_CA_KEYS),
+   {'cam': [0.3, -4.2, 1.00], 'target': [0.0, 0.0, 0.75], 'lens': 32},
+   props=[__import__('geraete').rohr('p:CM%da' % i, 'p:CM%db' % i, 0.02, '#C8CCD4') for i in range(CM_N)],
+   soll={'K00': {'knieR': (20, 3)}, 'K10': {'huefteR': (80, 5), 'knieL': (20, 2)}})

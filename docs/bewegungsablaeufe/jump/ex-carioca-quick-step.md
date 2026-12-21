@@ -21,8 +21,9 @@ Stand mit 10 cm Fußabstand, Knie 20°; Ellbogen 90°.
 1. **Rechts hinter (0,0–0,2 s):** rechter Fuß setzt 15 cm hinter und links neben den linken (Becken dreht 20°).
 2. **Knie hoch (0,2–0,4 s):** rechtes Knie zieht senkrecht hoch bis Hüfte 80° (gerade hoch, nicht quer); Arme schlagen
    kräftig (rechter Arm vor).
-3. **Seitschritt links (0,4–0,6 s):** linker Fuß setzt 30 cm nach links.
-4. **Rechts vor (0,6–0,8 s):** rechter Fuß kreuzt vor dem linken nach links.
+3. **Seitschritt links (0,4–0,6 s):** linker Fuß springt 30 cm nach links (das rechte Knie ist noch oben).
+4. **Rechts vor (0,6–0,7 s):** rechter Fuß kreuzt 15 cm vor dem linken nach links (Becken 20° zur anderen Seite).
+5. **Links aus der Kreuzung (0,7–0,8 s):** linker Fuß tritt 30 cm nach links; so kommen 60 cm je Zyklus zusammen.
 
 ## Wege
 

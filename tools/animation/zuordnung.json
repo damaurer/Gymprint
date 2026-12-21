@@ -781,7 +781,7 @@
   "motion": "m-car-drivers"
  },
  "ex-carioca-quick-step": {
-  "motion": "m-carioca"
+  "motion": "a-carioca-quick-step"
  },
  "ex-cat-plank": {
   "motion": "a-cat-plank"
