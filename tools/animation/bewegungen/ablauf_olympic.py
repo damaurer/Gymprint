@@ -2342,3 +2342,41 @@ mv('ex-powclean', _PC,
    {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
    soll={'S': {'knieR': (100, 2)}, 'C': {'knieR': (80, 3)}})
+
+
+# ---------- #2298 Power Clean von Blöcken ----------
+# Start wie beim Umsetzen von Blöcken (Stange 52 cm), Streckung, Fang in der Viertelkniebeuge wie beim Power Clean
+# (Knie 80°, Becken 73 cm, Stange 126 cm), aufrichten, zurück auf die Blöcke.
+def pb_poses():
+    k, l = FB_START
+    hy = lb_find_hy(k, l, 0.525)
+    s0 = (k, l, hy, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*s0[:3])
+    U = lb_bar(lb_body(20.0, 4.0, 0.03, **CP_WIDE), [0.0, LB_Y - 0.02, 1.27], LB_GX, 'high')
+    C = lb_rack_at(*HG_CATCH, **CP_WIDE)
+    T = lb_rack_at(4.0, 2.0, **CP_WIDE)
+    h0 = (20.0, 25.0, 0.12, 0.0)
+    keys = [(0, 'S', S), (4, 'S1', S)] + lb_path(4, 10, s0, x0, step=2, name='E') + \
+        [(10, 'X', lb_pull(*x0[:3], heel=x0[3])), (13, 'U', U), (17, 'C', C), (20, 'C1', C)] + \
+        lb_rack_path(22, 34, HG_CATCH, (4.0, 2.0), step=4, name='R', **CP_WIDE) + \
+        [(34, 'T', T), (40, 'T1', T), (56, 'H', lb_pull(*h0[:3]))] + \
+        lb_path(64, 84, h0, s0, step=5, name='L') + [(84, 'S2', S)]
+    return timed(keys, 96)
+
+
+_PB, _PB_KEYS = pb_poses()
+mv('ex-power-clean-from-blocks', _PB,
+   ('Langhantel mit Bumpern auf Heberblöcken (30 cm), Stange 52 cm knapp über den Knien; Griff 55 cm; Knie 45°, '
+    'Hüfte 90°, Rücken gerade 40° über der Waagerechten, Schultern über der Stange.',
+    {'X': 'Zug: Stange gleitet an den Oberschenkeln hoch, volle Streckung auf die Ballen.',
+     'U': 'Unter die Stange: hohe Ellbogen, Füße springen auf Schulterbreite; Stange 127 cm.',
+     'C': 'Fang in der Viertelkniebeuge: Knie 80°, Becken 73 cm, Stange 126 cm auf den Schultern.',
+     'T': 'Aufgerichtet, Stange 147 cm.',
+     'H': 'Zurück: Stange über die Oberschenkel auf die Blöcke.'},
+    'Rücken.',
+    'Fang in der tiefen Hocke.'),
+   seq_of(_PB_KEYS),
+   {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CP_PLATE) + blocks(),
+   soll={'S': {'knieR': (45, 2)}, 'C': {'knieR': (80, 3)}})

@@ -19,15 +19,15 @@ Wie [Umsetzen von Blöcken](ex-clean-from-blocks.md).
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Zug (0,0–0,35 s):** Streckung.
-2. **Fang (0,35–0,7 s):** Viertelkniebeuge, Stange 125 cm.
-3. **Aufrichten (0,7–1,4 s).**
+2. **Fang (0,35–0,7 s):** Füße springen auf Schulterbreite, Viertelkniebeuge (Knie 80°, Becken 73 cm), Stange 126 cm.
+3. **Aufrichten (0,7–1,4 s):** Stange 147 cm.
 4. **Zurück (1,4–4,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 52 cm | 128 cm, Fang 125 cm | nah am Körper |
+| Stange | 52 cm | 127 cm, Fang 126 cm | nah am Körper |
 
 ## Bleibt ruhig
 

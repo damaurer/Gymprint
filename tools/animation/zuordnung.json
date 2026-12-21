@@ -2946,7 +2946,7 @@
   "motion": "a-powclean"
  },
  "ex-power-clean-from-blocks": {
-  "motion": "m-power-clean-blocks"
+  "motion": "a-power-clean-from-blocks"
  },
  "ex-power-jerk": {
   "motion": "m-power-jerk"
