@@ -1625,3 +1625,85 @@ mv('ex-incline-treadmill-walk', _IT,
    {'cam': [-4.0, 0.10, 1.35], 'target': [0.0, 0.10, 1.05], 'lens': 34},
    props=__import__('geraete').laufband(IT_FRONT, steigung=IT_SL) + uw_marks(IT, '#3A3E48'),
    soll={'aR0': {'knieR': (20, 2)}, 'cR0': {'knieR': (5, 2), 'knieL': (65, 2)}})
+
+
+# ---------- Laufzyklus (#2168 Joggen auf dem Laufband, #2169 Joggen) ----------
+# Je Hälfte (frames Bilder, Schritt step): Aufsatz auf dem Mittelfuß (Sprunggelenk td vor dem Becken, Knie knees[0]),
+# Mitte des Stützes (Knie knees[1], Becken sinkt), Abdruck über die Zehen (Knie knees[2]), Flug. Das Schwungbein:
+# Ferse steigt hinten (Knie 100°), Knie zieht vor bis Hüfte hip_sw. Arme gegengleich mit Ellbogen 90°, Hand vorn auf
+# hand_z, hinten so tief, wie der gebeugte Arm reicht.
+def rn_half(c):
+    st = c['step']
+    k_td, k_ms, k_to = c['knees']
+    lean = c['lean']
+
+    def g(y, heel=0.0):
+        return ('g', y, heel, uw_ground(c, y), c['sl'])
+
+    def arms(p, front):
+        from ablauf_sprint import arm
+        return arm(arm(p, front, c['arm_front'], 90.0), _o(front), c['arm_back'], 90.0)
+
+    def stance(hy, legs, knee, side, front):
+        import messung
+        from ablauf_sprint import _bisect
+        at = lambda z: gs_pose(hy, z, lean, legs, head=0.0)
+        z = _bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knie' + side] - knee, uw_ground(c, hy) + 0.65,
+                    uw_ground(c, hy) + 1.02)
+        return arms(at(z), front), z
+
+    def td(hy, y0, sd):
+        o = _o(sd)
+        return stance(hy, {sd: g(y0 - c['td'], 0.02), o: ('t', -18.0 + lean, 85.0, -25.0)}, k_td, sd, o)[0]
+
+    def ms(hy, y0, sd):
+        o = _o(sd)
+        return stance(hy, {sd: g(y0 - c['td']), o: ('t', 5.0 + lean, 100.0, -20.0)}, k_ms, sd, o)[0]
+
+    def to(hy, y0, sd):
+        o = _o(sd)
+        return stance(hy, {sd: g(y0 - c['td'], 0.10), o: ('t', c['hip_sw'] - lean, 80.0, 0.0)}, k_to, sd, sd)[0]
+
+    def fl(hy, y0, sd):              # Flug: Becken fly über dem Boden
+        o = _o(sd)
+        q = gs_pose(hy, uw_ground(c, hy) + c['fly'], lean, {sd: ('t', -25.0 + lean, 60.0, -30.0), o: ('t', c['hip_sw'] - 10.0, 35.0, 0.0)},
+                    head=0.0)
+        return arms(q, sd)
+    f = c['frames']
+    return (('t', f[0], 0, td), ('m', f[1], f[0], ms), ('o', f[2], f[0] + f[1], to), ('f', f[3], f[0] + f[1] + f[2], fl))
+
+
+def rn_poses(c, n):
+    P, names = {}, []
+    y0 = 0.0
+    v = c['step'] / sum(c['frames'])
+    for k in range(n):
+        for sd in ('R', 'L'):
+            for nm, f, fr, fn in rn_half(c):
+                key = '%s%s%d' % (nm, sd, k)
+                P[key] = uw_follow(c, fn(y0 - v * fr, y0, sd))
+                names.append((key, f))
+            y0 -= c['step']
+    seq = [[a_, names[(i + 1) % len(names)][0], f] for i, (a_, f) in enumerate(names)]
+    return P, seq
+
+
+JG = dict(sl=0.0, base=0.0, lean=5.0, step=0.90, td=0.08, frames=(2, 3, 2, 2), knees=(15.0, 40.0, 10.0), hip_sw=40.0,
+          fly=0.95, arm_front=10.0, arm_back=-40.0, marks=(10, 1.0, -0.45, 0.0, 3.3))
+JT_FRONT = -0.45
+JT = dict(JG, base=0.20, marks=(5, 0.60, -0.20, JT_FRONT + 0.75, 0.62))
+_JT, _JT_SEQ = rn_poses(JT, 5)
+mv('ex-jogging-treadmill', _JT,
+   ('Laufband 9 km/h, 0 % Steigung; Figur in der vorderen Hälfte (Becken 55 cm hinter der Konsole), Rumpf 5° vor, '
+    'Ellbogen 90°.',
+    {'tR0': 'Aufsatz rechts auf dem Mittelfuß 15 cm vor dem Becken, Knie 15°.',
+     'mR0': 'Stütz: Knie federt auf 40°, Becken 6 cm tiefer; linke Ferse hinten hoch (Knie 100°).',
+     'oR0': 'Abdruck über die Zehen, Knie 10°; der Fuß ist mit dem Band 50 cm zurückgeglitten; linkes Knie vor bis '
+            'Hüfte 40°.',
+     'fR0': 'Flug: beide Füße über dem Band.'},
+    'Lage auf dem Band; Hände berühren die Handläufe nicht.',
+    'Nur Fußkontakt mit dem Band.'),
+   _JT_SEQ,
+   {'cam': [-4.6, 0.10, 1.20], 'target': [0.0, 0.10, 0.95], 'lens': 36},
+   props=__import__('geraete').laufband(JT_FRONT) + uw_marks(JT, '#3A3E48'),
+   soll={'tR0': {'knieR': (15, 2)}, 'mR0': {'knieR': (40, 2), 'knieL': (100, 2)}, 'oR0': {'huefteL': (40, 3)}})

@@ -17,15 +17,15 @@ Figur in der vorderen Hälfte des Bands (Becken 55 cm hinter der Konsole), Rumpf
 
 ## Ablauf (ein Doppelschritt 0,72 s)
 
-Wie [Joggen](ex-jogging.md): Aufsatz auf dem Mittelfuß 15 cm vor dem Becken, Flug 0,1 s, Ferse hinten 45 cm hoch; das
-Band läuft mit 2,5 m/s nach hinten (Fuß bewegt sich im Stütz mit dem Band 60 cm zurück). Die Figur bleibt auf ±5 cm am
+Wie [Joggen](ex-jogging.md): Aufsatz auf dem Mittelfuß 15 cm vor dem Becken, Flug 0,15 s, Ferse hinten 45 cm hoch; das
+Band läuft mit 2,5 m/s nach hinten (Fuß bewegt sich im Stütz von 0,2 s mit dem Band 50 cm zurück). Die Figur bleibt auf ±5 cm am
 Platz.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Fuß im Stütz | gleitet mit dem Band 60 cm nach hinten |
+| Fuß im Stütz | gleitet mit dem Band 50 cm nach hinten (2,5 m/s × 0,2 s) |
 | Becken | am Platz, Welle ±4 cm |
 
 ## Bleibt ruhig
