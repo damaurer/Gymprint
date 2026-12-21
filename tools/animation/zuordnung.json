@@ -4441,7 +4441,7 @@
   "motion": "m-leg-w"
  },
  "ex-walking": {
-  "motion": "m-walk"
+  "motion": "a-walking"
  },
  "ex-walking-bridge": {
   "motion": "m-walking-bridge"

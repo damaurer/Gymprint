@@ -2975,3 +2975,24 @@ mv('ex-walking-treadmill', _WT,
    soll={'hR0': {'knieR': (5, 2), 'knieL': (35, 2)}, 'fR0': {'knieR': (15, 2)}, 'mR0': {'knieR': (10, 2),
                                                                                        'knieL': (60, 2)},
          'pR0': {'knieR': (25, 2)}})
+
+
+# ---------- #2196 Gehen ----------
+# Gehzyklus wie #2195 auf ebenem Boden; die Ansicht geht mit, Striche am Boden alle 80 cm gleiten zurück. Bodenkorrektur
+# 'clamp' (nur wenn etwas einsinkt): feet_on_floor würde das Sprunggelenk im Fersenaufsatz (5,7 cm) anheben.
+_WK, _WK_SEQ = wk_poses(WK, 5)
+mv('ex-walking', _WK,
+   ('Zügig gehen, 5,5 km/h, Schritt 80 cm; aufrecht (Rumpf 2° vor), Blick voraus; die Ansicht geht mit.',
+    {'hR0': 'Fersenaufsatz rechts: Knie 5°, Sprunggelenk 10° angezogen, Ferse 15 cm vor dem Becken, Fußspitze 11 cm '
+            'hoch; links Abdruck über den Ballen, Knie 35°; Hand vorn 25 cm vor der Hüfte, hinten 20 cm dahinter.',
+     'fR0': 'Fuß flach unter dem Becken, Knie 15°, Becken 6 cm höher als im Aufsatz.',
+     'mR0': 'Mitte: rechtes Knie 10°, linkes Knie 60°, Fuß 7 cm über dem Boden.',
+     'pR0': 'Rechte Ferse löst sich, Knie 25°; linkes Bein greift vor.'},
+    'Kopf, Rumpf aufrecht.',
+    'Fersenaufsatz, kein flacher Aufsatz; Arme kreuzen nicht vor dem Körper.'),
+   _WK_SEQ,
+   {'cam': [-4.0, 0.0, 1.00], 'target': [0.0, 0.0, 0.90], 'lens': 34},
+   props=uw_marks(WK), ground='clamp',            # Ferse im Aufsatz liegt tiefer als feet_on_floor zulässt
+   soll={'hR0': {'knieR': (5, 2), 'knieL': (35, 2)}, 'fR0': {'knieR': (15, 2)}, 'mR0': {'knieR': (10, 2),
+                                                                                       'knieL': (60, 2)},
+         'pR0': {'knieR': (25, 2)}})
