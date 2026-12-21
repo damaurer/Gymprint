@@ -1328,3 +1328,40 @@ mv('ex-hang-snatch-below-knees', _HS,
    {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (78, 2)}, 'C': {'knieR': (115, 3)}})
+
+
+# ---------- #2275 Reißen aus dem Hang ----------
+# Start mit der Stange an den Oberschenkeln (Knie 20°, Rumpf 30° vor), Reißgriff 120 cm; Streckung, unter die Stange,
+# Fang in der Überkopfkniebeuge, aufstehen, zurück an die Oberschenkel.
+HN_START = (20.0, 30.0, 0.08, 0.0)
+
+
+def hn_poses():
+    x0 = (5.0, -5.0, 0.02, 0.08)
+    S = lb_pull(*HN_START[:3], gx=SN_GX)
+    U, V = sn_turnover()
+    C = sn_over(*SN_CATCH)
+    O = sn_over(4.0, 0.0, 0.0)
+    F, G2 = sn_lower()
+    keys = [(0, 'S', S)] + lb_path(2, 6, HN_START, x0, step=2, gx=SN_GX, name='E') + \
+        [(6, 'X', lb_pull(*x0[:3], gx=SN_GX, heel=x0[3])), (9, 'U', U), (12, 'V', V), (17, 'C', C), (20, 'C1', C)] + \
+        sn_over_path(23, 53, SN_CATCH, (4.0, 0.0, 0.0), step=4, name='R') + \
+        [(53, 'O', O), (58, 'O1', O), (64, 'F', F), (70, 'G', G2)] + \
+        lb_path(76, 92, (8.0, 6.0, 0.02, 0.0), HN_START, step=4, gx=SN_GX, name='M') + [(92, 'S2', S)]
+    return timed(keys, 96)
+
+
+_HN, _HN_KEYS = hn_poses()
+mv('ex-hang-snatch', _HN,
+   ('Langhantel 60 kg (Bumper): Stand hüftbreit, Reißgriff 120 cm, Arme gestreckt; Knie 20°, Rumpf 30° vor (Hüfte '
+    '46°), Stange am oberen Oberschenkel 91 cm; Schultern vor der Stange.',
+    {'X': 'Streckung: Stange zur Leiste, Hüfte und Knie gestreckt, Fersen 8 cm, Stange 112 cm.',
+     'V': 'Unter die Stange: Ellbogen hoch, Kopf zurück, Füße schulterbreit.',
+     'C': 'Fang in der Überkopfkniebeuge (Knie 115°), Stange 141 cm.',
+     'O': 'Aufstehen, Stange 186 cm; zurück vor die Oberschenkel.'},
+    'Rücken.',
+    'Armzug zu früh.'),
+   seq_of(_HN_KEYS),
+   {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (20, 2), 'rumpf': (30, 3)}, 'C': {'knieR': (115, 3)}})
