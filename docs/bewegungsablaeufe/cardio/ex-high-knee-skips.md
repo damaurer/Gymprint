@@ -15,7 +15,7 @@ Ohne Gerät; mitlaufend.
 
 Aufrecht, Ellbogen 90°.
 
-## Ablauf (ein Doppelschritt 0,9 s, Vortrieb 2,2 m/s)
+## Ablauf (ein Doppelschritt 0,9 s, Vortrieb 1,1 m/s: 1 m je Doppelschritt wie unter „Wege“)
 
 1. **Hopser links (0,00–0,25 s):** linker Ballen drückt ab, Körper steigt 10 cm; gleichzeitig rechtes Knie bis
    Oberschenkel waagerecht, Fuß angezogen unter dem Knie; rechter Arm hinten, linker Arm vor bis Kinnhöhe.

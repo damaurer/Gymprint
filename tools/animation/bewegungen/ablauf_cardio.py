@@ -1396,3 +1396,46 @@ mv('ex-high-knee-jumps', _KJ,
    soll={'A': {'knieR': (60, 2), 'huefteR': (50, 2), 'becken': (None, None, 83)},
          'K': {'huefteR': (110, 3), 'becken': (None, None, 125), 'griffR': (None, None, 145)},
          'D': {'knieR': (50, 2), 'becken': (None, None, 88)}})
+
+
+# ---------- #2164 Kniehebelauf (Skippings) ----------
+# Hopserlauf mitlaufend, 1 m je Doppelschritt (0,9 s = 22 Bilder). Je Hälfte: Fuß setzt unter der Hüfte auf, Hopser auf
+# demselben Ballen (Becken 10 cm höher), das andere Knie bis Oberschenkel waagerecht, Fuß angezogen unter dem Knie;
+# Arm der Knieseite hinten, der andere vor bis Kinnhöhe; Landung auf demselben Ballen, Knie federt 25°.
+HS_STEP = 0.50
+HS_V = HS_STEP / 11.0
+
+
+def hs_half():
+    def a(hy, sd):
+        o = _o(sd)
+        return gs_pose(hy, 0.935, 3.0, {sd: ('g', hy - 0.04, 0.03, 0.0), o: ('t', -12.0, 45.0, -35.0)},
+                       {sd: (5.0, 90.0), o: (-5.0, 90.0)})
+
+    def b(hy, sd):
+        o = _o(sd)
+        return gs_pose(hy, 1.035, 3.0, {sd: ('g', hy + 0.06, 0.12, 0.02), o: ('t', 90.0, 90.0, 5.0)},
+                       {sd: (45.0, 90.0), o: (-45.0, 90.0)})
+
+    def c(hy, sd):
+        o = _o(sd)
+        return gs_pose(hy, 0.94, 3.0, {sd: ('g', hy + 0.07, 0.03, 0.0), o: ('t', 60.0, 75.0, 0.0)},
+                       {sd: (35.0, 90.0), o: (-20.0, 90.0)})
+    return [('a', 3, 0.0, a), ('b', 3, -3 * HS_V, b), ('c', 5, -6 * HS_V, c)]
+
+
+_HS, _HS_SEQ = gs_cycle(hs_half(), HS_STEP, 3)
+mv('ex-high-knee-skips', _HS,
+   ('Aufrecht, Ellbogen 90°; die Ansicht läuft mit (1 m je Doppelschritt).',
+    {'aR0': 'Rechter Ballen setzt unter der Hüfte auf.',
+     'bR0': 'Hopser rechts: Becken 10 cm höher, linkes Knie bis Oberschenkel waagerecht (Knie 104 cm), Fuß angezogen; '
+            'linker Arm hinten, rechter vor bis Kinnhöhe.',
+     'cR0': 'Landung auf demselben Ballen, Knie federt 25°.',
+     'aL0': 'Schritt links und Hopser links: gespiegelt.'},
+    'Rumpf aufrecht.',
+    'Ballen am Boden beim Aufsetzen und Landen; kurze Hopser.'),
+   _HS_SEQ,
+   {'cam': [-3.6, 0.0, 1.00], 'target': [0.0, 0.0, 0.90], 'lens': 32},
+   props=floor_marks(),
+   soll={'bR0': {'huefteL': (93, 3), 'knieL': (90, 2), 'becken': (None, None, 104)},
+         'cR0': {'knieR': (25, 3)}})
