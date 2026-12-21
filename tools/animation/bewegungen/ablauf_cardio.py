@@ -1665,11 +1665,12 @@ def rn_half(c):
 
     def ms(hy, y0, sd):
         o = _o(sd)
-        return stance(hy, {sd: g(y0 - c['td']), o: ('t', 5.0 + lean, 100.0, -20.0)}, k_ms, sd, o)[0]
+        return stance(hy, {sd: g(y0 - c['td']), o: ('t', 5.0 + lean, c.get('sw_knee', 100.0), -20.0)}, k_ms, sd, o)[0]
 
     def to(hy, y0, sd):
         o = _o(sd)
-        return stance(hy, {sd: g(y0 - c['td'], 0.10), o: ('t', c['hip_sw'] - lean, 80.0, 0.0)}, k_to, sd, sd)[0]
+        return stance(hy, {sd: g(y0 - c['td'], c.get('to_heel', 0.10)), o: ('t', c['hip_sw'] - lean, 80.0, 0.0)}, k_to,
+                      sd, sd)[0]
 
     def fl(hy, y0, sd):              # Flug: Becken fly über dem Boden
         o = _o(sd)
@@ -1963,3 +1964,23 @@ mv('ex-outdoor-cycling', _OC,
    {'cam': [-3.6, -0.05, 1.10], 'target': [0.0, -0.05, 0.75], 'lens': 30},
    props=bi_props(OC_RD[1]),
    soll={'A0': {'knieR': (108, 3), 'huefteR': (102, 3)}, 'A4': {'knieR': (23, 3)}})
+
+
+
+# ---------- #2176 Laufen draußen ----------
+# 11 km/h, Schritt 105 cm, Doppelschritt 0,67 s (16 Bilder: Stütz 5, Flug 3); Aufsatz 12 cm vor dem Becken (Knie 18°), Stütz bis Knie 42°, Abdruck mit 8°; Ferse hinten bis 55 cm (Knie 115°), Knie vor bis Hüfte 45°.
+OR = dict(JG, lean=6.0, step=1.05, td=0.12, to_heel=0.18, frames=(2, 3, 1, 2), knees=(18.0, 42.0, 8.0), hip_sw=45.0, sw_knee=115.0,
+          arm_front=15.0, marks=(10, 1.05, -0.45, 0.0, 3.3))
+_OR, _OR_SEQ = rn_poses(OR, 6)
+mv('ex-outdoor-running', _OR,
+   ('Rumpf 6° vor, Ellbogen 90°; die Ansicht läuft mit (11 km/h, Schritt 105 cm).',
+    {'tR0': 'Aufsatz rechts auf dem Mittelfuß 12 cm vor dem Becken, Knie 18°.',
+     'mR0': 'Stütz: Knie federt auf 42°; linke Ferse hinten 55 cm hoch.',
+     'oR0': 'Abdruck, Knie 8°; linkes Knie vor bis Hüfte 45°; rechte Hand vorn 125 cm hoch.',
+     'fR0': 'Flug: beide Füße über dem Boden.'},
+    'Kopf; Schultern locker.',
+    'Fuß am Boden im Stütz; Flugphase zwischen den Schritten.'),
+   _OR_SEQ,
+   {'cam': [-4.0, 0.0, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=uw_marks(OR),
+   soll={'tR0': {'knieR': (18, 2)}, 'mR0': {'knieR': (42, 2)}, 'oR0': {'huefteL': (45, 3)}})
