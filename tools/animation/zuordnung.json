@@ -4104,7 +4104,7 @@
   "motion": "m-star-jump"
  },
  "ex-stationary-bike-intervals": {
-  "motion": "m-bike-stationary"
+  "motion": "a-stationary-bike-intervals"
  },
  "ex-step-mill": {
   "motion": "m-stepmill"

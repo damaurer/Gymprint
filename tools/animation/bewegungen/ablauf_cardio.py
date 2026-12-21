@@ -2579,3 +2579,21 @@ mv('ex-stairmaster', _TS,
    {'cam': [-3.4, -0.40, 1.50], 'target': [0.0, -0.10, 1.15], 'lens': 36},
    props=__import__('geraete').treppensteiger(TS_FRONT),
    soll={'A': {'knieR': (60, 2), 'knieL': (5, 2)}, 'B': {'knieL': (60, 2), 'knieR': (5, 2)}})
+
+
+# ---------- #2190 Fahrradergometer-Intervalle ----------
+# Wie #2154: Erholung 72/min (2 Umdrehungen zu 0,83 s = 1,67 s, Rumpf 20° vor: die Arme sind am Lenker fast gestreckt),
+# Intervall 110/min (7 Umdrehungen zu 0,54 s = 3,79 s, Rumpf 25° vor); 5,46 s.
+_SB = dict({'A%d' % k: er_pose(45.0 * k, 20.0) for k in range(8)}, **{'B%d' % k: er_pose(45.0 * k, 25.0) for k in range(8)})
+mv('ex-stationary-bike-intervals', _SB,
+   ('Sitz auf dem Fahrradergometer (Sattel 96 cm, Knie unten 25°), Ballen über der Pedalachse; Hände außen am Lenker '
+    '(100 cm hoch, 40 cm vor der Sattelspitze).',
+    {'A0': 'Erholung, Rumpf 20° vor (Arme fast gestreckt): rechte Kurbel oben, rechtes Knie 108°.',
+     'A4': 'Rechte Kurbel unten: rechtes Knie 25°.',
+     'B0': 'Intervall, Rumpf 25° vor, Ellbogen gebeugt.'},
+    'Becken auf dem Sattel, Schultern.',
+    'Becken auf dem Sattel, Füße auf den Pedalen, Hände am Lenker.'),
+   ab_seq('A', [3, 2, 3, 2, 3, 2, 3, 2], 2, 'B') + ab_seq('B', [2, 2, 2, 1, 2, 2, 1, 1], 7, 'A'),
+   {'cam': [-3.2, -0.05, 1.00], 'target': [0.0, -0.05, 0.80], 'lens': 32},
+   props=__import__('geraete').ergometer(AB_BB, AB_SADDLE, ER_BAR) + crank_props(),
+   soll={'A0': {'knieR': (108, 3), 'rumpf': (20, 2)}, 'B0': {'rumpf': (25, 2)}, 'A4': {'knieR': (25, 3)}})
