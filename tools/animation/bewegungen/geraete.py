@@ -795,3 +795,21 @@ def fahrrad(bb, sattel, lenker, hinten_y, vorn_y, r_rad=0.35, breit=0.45):
     out += [quader(-0.075, 0.075, sy - 0.01, sy + 0.12, sz - 0.05, sz, '#20232A'),       # Sattel
             quader(-0.035, 0.035, sy - 0.14, sy - 0.01, sz - 0.045, sz - 0.005, '#20232A')]
     return out
+
+
+# ---------- Crosstrainer (cardiogeraete.md, #1890) ----------
+def crosstrainer(drehpunkt, rad, hinten_y=0.75):
+    """Crosstrainer: Schwungradgehäuse vorn (Mitte rad = (y, z)), Säule zur Konsole, Querachse der Armstangen bei
+    drehpunkt = (y, z), Bodenrahmen bis hinten_y mit Laufschiene. Pedale, Pedalarme und Armstangen aus Pose-Punkten."""
+    py, pz = drehpunkt
+    ry, rz = rad
+    dunkel, grau, hell = '#1B1E24', '#3A3E48', '#2B2E36'
+    return [quader(-0.28, 0.28, ry - 0.30, ry - 0.22, 0.0, 0.06, dunkel),                     # vorderer Standfuß
+            quader(-0.28, 0.28, hinten_y - 0.04, hinten_y + 0.04, 0.0, 0.06, dunkel),         # hinterer Standfuß
+            rohr([0.0, ry - 0.26, 0.07], [0.0, hinten_y, 0.07], 0.04, dunkel),                # Bodenholm
+            quader(-0.06, 0.06, 0.0, hinten_y, 0.07, 0.12, grau),                           # Laufschiene
+            quader(-0.09, 0.09, ry - 0.25, ry + 0.25, 0.10, rz + 0.25, hell),               # Schwungradgehäuse
+            rohr([0.0, ry + 0.10, rz + 0.20], [0.0, py, pz + 0.95], 0.04, grau),            # Säule
+            rohr([-0.27, py, pz], [0.27, py, pz], 0.025, grau),                             # Querachse unten
+            rohr([0.0, py + 0.02, pz], [0.0, ry + 0.10, rz], 0.03, grau),
+            kipp_quader([0.0, py - 0.02, pz + 1.02], [0.12, 0.08, 0.03], -35, '#1E2128')]   # Konsole

@@ -1402,7 +1402,7 @@
   "motion": "m-prayer-bench"
  },
  "ex-elliptical-trainer": {
-  "motion": "m-elliptical"
+  "motion": "a-elliptical-trainer"
  },
  "ex-exercise-ball-crunch": {
   "motion": "m-ball-crunch"

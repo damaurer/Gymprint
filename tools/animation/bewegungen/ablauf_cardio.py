@@ -1178,3 +1178,76 @@ def same_as(slug, src):
 
 # ---------- #2160 Radfahren (wie #2155) ----------
 same_as('ex-cycling', 'ex-bicycling')
+
+
+# ---------- #2161 Crosstrainer ----------
+# Pedale (40 × 17 cm, Fuß flach, Sprunggelenk über der Pedalmitte) laufen auf einer Ellipse 50 × 25 cm (tiefster Punkt
+# 30 cm, Mitte bei y 0); phi 0 = rechtes Pedal oben, 90 = vorn. Becken fest bei CT_HIP. Armstangen um CT_PIV, Griffe
+# 130 cm hoch auf der Stange (85 cm über dem Drehpunkt), gegenläufig zu den Füßen: rechter Griff hinten, wenn das
+# rechte Pedal vorn ist.
+CT_A, CT_B, CT_ZC = 0.25, 0.125, 0.425
+CT_HIP = (0.05, 1.23)          # Knie 13–92° über die Ellipse
+CT_PIV = (-0.2591, 0.45)       # vorderer Griff: Ellbogen 30° (Bisektion)
+CT_RAD = (-0.62, 0.40)         # Schwungrad im Gehäuse vorn
+CT_L = 1.05                    # Griffe 150 cm hoch (Brusthöhe auf den Pedalen), Stangen 160 cm
+CT_SWING = 11.0               # Griffbögen 40 cm
+CT_GX = 0.25
+
+
+def _ct_ped(phi):
+    a = math.radians(phi)
+    return -CT_A * math.sin(a), CT_ZC + CT_B * math.cos(a)
+
+
+def _ct_grip(psi):
+    a = math.radians(psi)
+    return CT_PIV[0] - CT_L * math.sin(a), CT_PIV[1] + CT_L * math.cos(a)
+
+
+def ct_pose(phi, hip=None, arms=True):
+    from ablauf_carry import arm_exact
+    hy, hz = hip or CT_HIP
+    p = body((0.0, hy, hz), 0.0, head=0.0)
+    for sd, sx, ph in (('R', -1, phi), ('L', 1, phi + 180)):
+        y, z = _ct_ped(ph)
+        p = ankle_to(p, sd, [sx * 0.10, y + 0.02, z + LG_ANK], pole=(sx * 0.1, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, FOOT_STAND)
+        for k, dy in (('a', -0.20), ('b', 0.20)):
+            p['C%s%sx' % (sd, k)], p['C%s%sy' % (sd, k)], p['C%s%sz' % (sd, k)] = sx * 0.10, y + dy, z - 0.02
+        psi = -CT_SWING * math.sin(math.radians(ph))
+        gy, gz = _ct_grip(psi)
+        tz = CT_PIV[1] + 1.15 * math.cos(math.radians(psi))
+        ty = CT_PIV[0] - 1.15 * math.sin(math.radians(psi))
+        p['T%sx' % sd], p['T%sy' % sd], p['T%sz' % sd] = sx * CT_GX, ty, tz
+        if arms:
+            p = arm_exact(p, sd, [sx * CT_GX, gy, gz], [sx * 0.6, 0.5, -1.0])
+        c = math.radians(ph)
+        p['F%sx' % sd], p['F%sy' % sd], p['F%sz' % sd] = (sx * 0.12, CT_RAD[0] - 0.12 * math.sin(c),
+                                                          CT_RAD[1] + 0.12 * math.cos(c))
+    return p
+
+
+def ct_props():
+    import geraete as G
+    out = G.crosstrainer(CT_PIV, CT_RAD)
+    for sd, sx in (('R', -1), ('L', 1)):
+        out.append(G.rohr('p:C%sa' % sd, 'p:C%sb' % sd, 0.035, '#20232A'))                       # Pedal
+        out.append(G.rohr('p:C%sa' % sd, 'p:F%s' % sd, 0.02, '#3A3E48'))                         # Pedalarm
+        out.append(G.rohr([sx * CT_GX, CT_PIV[0], CT_PIV[1]], 'p:T%s' % sd, 0.02, '#9AA0AB', 0.6))   # Armstange
+    return out
+
+
+mv('ex-elliptical-trainer', {'A%d' % k: ct_pose(45.0 * k) for k in range(8)},
+   ('Füße flach hüftbreit auf den Pedalen; Hände an den Armstangen auf Brusthöhe (150 cm, 50 cm auseinander); Rumpf '
+    'aufrecht.',
+    {'A0': 'Rechtes Pedal oben: rechtes Knie 92°; Griffe in der Mitte (Ellbogen 96°).',
+     'A2': 'Rechtes Pedal vorn: rechte Hand hinten (Ellbogen 122°), linke vorn (30°).',
+     'A4': 'Rechtes Pedal unten: rechtes Knie 13°.'},
+    'Rumpf, Becken; Füße flach auf den Pedalen.',
+    'Füße auf den Pedalen, Hände an den Stangen.'),
+   ab_seq('A', [3] * 8, 6),
+   {'cam': [-3.6, -0.15, 1.10], 'target': [0.0, -0.15, 1.00], 'lens': 30},
+   props=ct_props(),
+   soll={'A0': {'knieR': (92, 3), 'ellbogenR': (96, 3)},
+         'A2': {'ellbogenR': (122, 3), 'ellbogenL': (31, 3)},
+         'A4': {'knieR': (13, 4)}})
