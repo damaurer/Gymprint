@@ -6,6 +6,7 @@ import math
 import os
 
 from ablauf_lib import ROOT0, joint
+from lib import fk
 
 M = {}
 SPEC = {}
@@ -119,3 +120,81 @@ mv('ex-barbell-full-squat', _FS,
    {'cam': [-2.4, -3.4, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60),
    soll={'B': {'knieR': (145, 2), 'rumpf': (30, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+HK_FEET = dict(x=0.175, out=10.0)
+HK_GX = 0.25
+HK_R = {'thigh': 0.085, 'shin': 0.05}
+
+
+def hk_hang(p, gap=0.03, gx=HK_GX):
+    """Stange hinter den Beinen an gestreckten Armen: der Arm schwenkt von senkrecht nach hinten, bis die Stange gap vor
+    Oberschenkel- und Wadenrückseite frei ist (Handflächen nach hinten, Ellbogen zeigen nach hinten)."""
+    f = fk(p, ROOT0)
+    S_ = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S_[0][i] + S_[1][i]) / 2 for i in range(3)]
+    L = OL['_arm_len']('L') - 1e-4
+    R = math.sqrt(max(L * L - (gx - abs(S_[0][0] - m[0])) ** 2, 0.0))
+
+    def clear(y, z):
+        d = 9.0
+        for b, r in HK_R.items():
+            for sd in 'LR':
+                a, e = f[b + sd]
+                for k in range(21):
+                    t = k / 20
+                    d = min(d, math.hypot(a[1] + (e[1] - a[1]) * t - y, a[2] + (e[2] - a[2]) * t - z) - r - 0.014)
+        return d
+    for i in range(0, 181):
+        phi = math.radians(i * 0.5)
+        y, z = m[1] + R * math.sin(phi), m[2] - R * math.cos(phi)
+        if clear(y, z) >= gap:
+            break
+    return lb_set(p, [m[0], y, z], gx, pole=lambda sx: [sx * 0.4, 1.0, 0.0])
+
+
+def hk_body(knee, lean, hy):
+    return sq_body(knee, lean, hy, **HK_FEET)
+
+
+# ---------- #2317 Hackenschmidt-Kniebeuge mit Langhantel ----------
+# Fersen 35 cm, Fußspitzen 10° außen; Stange hinter dem Körper an gestreckten Armen (Hände 50 cm, Handflächen nach
+# hinten): mit diesen Armen hängt sie 85 cm hoch. Absenken in 2,0 s bis Knie 115°, Rumpf 12° vor: das Hüftgelenk
+# sinkt auf 49 cm und liegt dann 18 cm weiter hinten (mit nur 4 cm stünde das Schienbein 60° schräg); die Stange
+# gleitet 3 cm hinter Oberschenkeln und Waden auf 37 cm. Aufstehen in 1,4 s, oben 0,4 s.
+HK_TOP = (4.0, 0.0, 0.0)
+HK_LOW = (115.0, 12.0, 0.18)
+
+
+def hk_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), hk_hang(hk_body(*[a[i] + (b[i] - a[i]) * s for i in range(3)]))))
+    return out
+
+
+def hk_poses():
+    T = hk_hang(hk_body(*HK_TOP))
+    B = hk_hang(hk_body(*HK_LOW))
+    keys = [(0, 'T', T)] + hk_path(0, 48, HK_TOP, HK_LOW, name='D')[1:] + [(48, 'B', B), (53, 'B1', B)] + \
+        hk_path(53, 86, HK_LOW, HK_TOP, step=6, name='U')[1:] + [(86, 'T1', T)]
+    return timed(keys, 96)
+
+
+_HK, _HK_KEYS = hk_poses()
+mv('ex-barbell-hack-squat', _HK,
+   ('Langhantel 2 × 20 kg (Ø 45 cm) hinter dem Körper, vom Boden hinter den Fersen aufgenommen; Fersen 35 cm, '
+    'Fußspitzen 10° außen; Arme gestreckt, Hände 50 cm, Handflächen nach hinten; Stange 85 cm, hinter dem Gesäß; Rumpf '
+    'senkrecht, Blick geradeaus.',
+    {'D30': 'Absenken: Knie nach vorn, Becken zurück, Rumpf neigt sich 12° vor; die Stange gleitet hinter den '
+            'Oberschenkeln nach unten.',
+     'B': 'Unten: Knie 115°, Oberschenkel fast waagerecht, Hüftgelenk 49 cm; Stange 41 cm, 3 cm hinter den Beinen.',
+     'U71': 'Aufstehen mit Druck über die Ferse.',
+     'T1': 'Oben: Stand.'},
+    'Arme gestreckt, Rumpf aufrecht, Fersen am Boden.',
+    'Rumpf kippt vor (dann wäre es Kreuzheben); Arme beugen.'),
+   seq_of(_HK_KEYS),
+   {'cam': [-2.6, -3.2, 0.90], 'target': [0.0, 0.0, 0.75], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE),
+   soll={'B': {'knieR': (115, 2), 'rumpf': (12, 2), 'ellbogenR': (2, 3)}, 'T': {'knieR': (4, 2)}})

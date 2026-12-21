@@ -273,7 +273,7 @@
   "motion": "m-bench-press-guillotine"
  },
  "ex-barbell-hack-squat": {
-  "motion": "m-squat-bar-hack"
+  "motion": "a-barbell-hack-squat"
  },
  "ex-barbell-incline-bench-press-medium-grip": {
   "motion": "m-incline-press"
