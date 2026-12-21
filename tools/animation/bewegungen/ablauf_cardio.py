@@ -1044,3 +1044,124 @@ mv('ex-burpee', _BU,
 mv('ex-burpees', dict(_BU), (M['a-burpee']['slug'] and SPEC['a-burpee']['start'], SPEC['a-burpee']['pose'],
                              SPEC['a-burpee']['ruhig'], SPEC['a-burpee']['boden']),
    M['a-burpee']['seq'], {k: M['a-burpee'][k] for k in ('cam', 'target', 'lens')}, soll=SOLL['a-burpee'])
+
+
+# ---------- #2159 Brustpass mit Sprint ----------
+# Athletischer Stand (Füße schulterbreit, Becken 5 cm hinter den Sprunggelenken, Knie 50°, Rumpf 45°), Medizinball
+# Ø 30 cm mit gestreckten Armen vor den Knien; Schritt rechts 60 cm mit Ball an der Brust; Schritt links 80 cm und
+# Stoß (Arme gestreckt nach vorn, Ball verlässt die Hände); dann Sprint (Laufposen wie #2093 ex-side-hop-sprint).
+# Mitlaufende Ansicht: jede Pose um die Lage ihres Beckens zurückgeschoben; Bodenstriche FM<i> (alle 1 m) und der Ball
+# als Pose-Punkte in derselben Ansicht.
+CP_HZ = 0.84055                # Knie 50° bei Becken 5 cm hinter den Sprunggelenken (newton)
+CP_R = 0.15
+CP_ARM = 2.0                   # Arme beim Abwurf 2° über der Waagerechten (Ball 125 cm)
+FM_N, FM_D, FM_W = 8, 1.0, 4.0
+
+
+def _hip_y(p):
+    return (joint(p, 'thighL')[1] + joint(p, 'thighR')[1]) / 2
+
+
+def follow(p, ball):
+    """Ansicht geht mit: Pose und Ball um die Beckenlage zurück, Bodenstriche relativ dazu."""
+    hy = _hip_y(p)
+    q = dict(p, dy=p['dy'] - hy)
+    q.update(BALLx=ball[0], BALLy=ball[1] - hy, BALLz=ball[2])
+    for i in range(FM_N):
+        y = (i * FM_D - hy) % (FM_N * FM_D) - FM_W
+        z = -0.30 if (y > FM_W - 0.7 or y < -FM_W + 0.7) else 0.0
+        q.update({'FM%dax' % i: -0.45, 'FM%day' % i: y, 'FM%daz' % i: z,
+                  'FM%dbx' % i: -0.45, 'FM%dby' % i: y + 0.30, 'FM%dbz' % i: z})
+    return q
+
+
+def _step_body(hy, hz, lean, feet):
+    """Stand mit Füßen feet = {Seite: (y, Ferse hoch)} (Sprunggelenke ±SL_X)."""
+    p = body((0.0, hy, hz), lean, head=lean * 0.5)
+    fl = 0.174
+    for sd, sx in (('L', 1), ('R', -1)):
+        fy, heel = feet[sd]
+        f = _fdir(0.0, 8.5 + math.degrees(math.asin(heel / 0.20)))
+        a0 = _fdir(0.0, 8.5)
+        ball = [sx * SL_X + a0[0] * fl, fy + a0[1] * fl, LG_ANK + a0[2] * fl]
+        p = ankle_to(p, sd, [ball[i] - f[i] * fl for i in range(3)], pole=(sx * 0.1, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, f)
+    return p
+
+
+def chest_pass():
+    from ablauf_sprint import drive, land, toe_off, trail, world_run
+    P, seq = {}, []
+    S = sl_hold(sl_body(0.05, CP_HZ, 45.0), [0.0, -0.32, 0.58], pole=(0.4, 0.6, -1.0))
+    A = _step_body(-0.28, 0.83, 35.0, {'R': (-0.60, 0.0), 'L': (0.0, 0.06)})
+    Sh = joint(A, 'upperarmR')
+    A = sl_hold(A, [0.0, Sh[1] - 0.26, Sh[2] - 0.12], pole=(0.6, 0.4, -0.6))
+    B = _step_body(-1.05, 0.835, 30.0, {'R': (-0.60, 0.10), 'L': (-1.40, 0.0)})
+    d = [0.0, -math.cos(math.radians(CP_ARM)), math.sin(math.radians(CP_ARM))]
+    B = sl_straight(B, d)
+    rel = [B['BALLx'], B['BALLy'], B['BALLz']]
+    # Flug: Abwurf 15° nach oben, Landung 5 m weiter auf dem Boden (Ballmitte 15 cm)
+    th = math.radians(15.0)
+    lo, hi = 1.0, 20.0
+    for _ in range(50):
+        v = (lo + hi) / 2
+        t = 5.0 / (v * math.cos(th))
+        z = rel[2] + v * math.sin(th) * t - 4.905 * t * t
+        lo, hi = (v, hi) if z < CP_R else (lo, v)
+    vx, vz = v * math.cos(th), v * math.sin(th)
+    t_land = 5.0 / vx
+
+    def ball_at(t):
+        if t <= 0:
+            return rel
+        tt = min(t, t_land)
+        return [0.0, rel[1] - vx * tt, max(rel[2] + vz * tt - 4.905 * tt * tt, CP_R)]
+    names = [('S', S, None, 10), ('A', A, None, 9), ('B', B, 0.0, 7)]
+    off = -1.23
+    runs = [('P', (-0.40, 0.80), 40.0, toe_off('L', -0.171), drive('R', (-0.40, 0.80)), 'L', 6),
+            ('R1', (-0.70, 0.82), 38.0, land('R', -0.55), trail('L', (-0.70, 0.82)), 'L', 8),
+            ('Q1', (-1.15, 0.85), 35.0, toe_off('R', -0.72), drive('L', (-1.15, 0.85)), 'R', 6),
+            ('L2', (-1.50, 0.87), 32.0, land('L', -1.35), trail('R', (-1.50, 0.87)), 'R', 8),
+            ('Q2', (-1.98, 0.89), 28.0, toe_off('L', -1.52), drive('R', (-1.98, 0.89)), 'L', 6),
+            ('R3', (-2.40, 0.90), 25.0, land('R', -2.25), trail('L', (-2.40, 0.90)), 'L', 8),
+            ('Q3', (-2.90, 0.91), 22.0, toe_off('R', -2.42), drive('L', (-2.90, 0.91)), 'R', 6),
+            ('L4', (-3.30, 0.92), 20.0, land('L', -3.15), trail('R', (-3.30, 0.92)), 'R', 8),
+            ('Q4', (-3.80, 0.92), 18.0, toe_off('L', -3.32), drive('R', (-3.80, 0.92)), 'L', 7)]
+    t = 0.0
+    for name, hip, lean, st, sw, af, f in runs:
+        t_prev = t
+        names.append((name, shift(world_run(hip, lean, st, sw, af), (0.0, off, 0.0)), None, f))
+    # Zeit seit dem Abwurf je Pose
+    out, tt = {}, None
+    for i, (name, p, t0, f) in enumerate(names):
+        if t0 is not None:
+            tt = 0.0
+        ball = ball_at(tt) if tt is not None else [p.get('BALLx', 0.0), p.get('BALLy', 0.0), p.get('BALLz', 0.0)]
+        if tt is None:
+            hold = {'S': S, 'A': A}[name]
+            ball = [hold['BALLx'], hold['BALLy'], hold['BALLz']]
+        out[name] = follow(p, ball)
+        if tt is not None:
+            tt += f / 24.0
+        if i + 1 < len(names):
+            seq.append([name, names[i + 1][0], f])
+    return out, seq, t_land
+
+
+_CP, _CP_SEQ, _ = chest_pass()
+mv('ex-chest-push-with-run-release', _CP,
+   ('Füße schulterbreit, Becken 5 cm hinter den Sprunggelenken, Knie 50°, Hüfte 74°, Rumpf 45° vor; Medizinball '
+    '(Ø 30 cm, 4 kg) mit fast gestreckten Armen vor den Knien, Ballmitte 58 cm.',
+    {'A': 'Schritt 1: rechter Fuß 60 cm vor, Ball an der Brust (Ellbogen 127°).',
+     'B': 'Schritt 2: linker Fuß 80 cm weiter vor, Arme gestreckt waagerecht nach vorn: der Ball verlässt die Hände '
+          '125 cm hoch und landet 5 m weiter.',
+     'P': 'Sprint beginnt: Rumpf 40° vor.', 'Q4': 'Nach 4 m: Rumpf 18°.'},
+    'Rücken flach im Start; die Ansicht geht mit.',
+    'Füße am Boden im Start und in den Schritten; beim Sprint Flugphasen.'),
+   _CP_SEQ,
+   {'cam': [-4.2, -0.6, 1.00], 'target': [0.0, -0.6, 0.80], 'lens': 30},
+   props=[{'t': 'ball', 'r': CP_R, 'pt': 'BALL', 'color': '#3B4A6B'}] +
+         [__import__('geraete').rohr('p:FM%da' % i, 'p:FM%db' % i, 0.03, '#C8CCD4') for i in range(FM_N)],
+   soll={'S': {'knieR': (50, 2), 'ellbogenR': (21, 4)},
+         'A': {'ellbogenR': (127, 4)},
+         'B': {'ellbogenR': (2, 4)}})

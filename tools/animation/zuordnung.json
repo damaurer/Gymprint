@@ -835,7 +835,7 @@
   "motion": "m-kneel-chest-push"
  },
  "ex-chest-push-with-run-release": {
-  "motion": "m-chest-push-run"
+  "motion": "a-chest-push-with-run-release"
  },
  "ex-chest-stretch-on-stability-ball": {
   "motion": "m-chest-ball"
