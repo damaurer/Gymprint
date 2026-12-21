@@ -86,7 +86,7 @@
   "motion": "m-kb-floor-press-alt"
  },
  "ex-alternating-hang-clean": {
-  "motion": "m-kb-alt-hang-clean"
+  "motion": "a-alternating-hang-clean"
  },
  "ex-alternating-high-cable-row": {
   "motion": "m-high-row-alt"

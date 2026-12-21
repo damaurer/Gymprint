@@ -13,19 +13,19 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 2 × 12 kg.
 
 ## Ausgangsposition
 
-Stand breit; rechte Kettlebell im Rack (140 cm), linke hängt am gestreckten Arm zwischen den Knien (25 cm).
+Stand breit (Sprunggelenke 60 cm auseinander, Fußspitzen 25° außen); rechte Kettlebell im Rack (Kugelmitte 130 cm), linke hängt am gestreckten Arm vor den Oberschenkeln (Kugelmitte 61 cm).
 
 ## Ablauf (ein Wechsel 1,2 s)
 
-1. **Hüftbeuge (0,0–0,4 s):** Hüfte beugt 60°; rechte Kettlebell fällt aus dem Rack nach unten zwischen die Beine, linke
-   schwingt zurück.
+1. **Hüftbeuge (0,0–0,4 s):** Hüfte beugt 60° (Rumpf 39° vor, Knie 20°); rechte Kettlebell fällt aus dem Rack vor die Knie, linke
+   schwingt zwischen den Knien zurück (Kugelmitten 44–46 cm, hintereinander, damit sie sich nicht treffen).
 2. **Streckung (0,4–1,2 s):** linke Kettlebell wird ins Rack umgesetzt, rechte hängt.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebells | gegenläufig 25 ↔ 140 cm |
+| Kettlebells | gegenläufig 45 ↔ 130 cm (Kugelmitte) |
 
 ## Bleibt ruhig
 

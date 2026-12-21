@@ -12,7 +12,7 @@ MODULES = ['arme', 'mobilitaet', 'druecken', 'schulter', 'beine', 'ziehen', 'rum
 # Neubau nach den Bewegungsabläufen (Epic #1861): je Übung eine Bewegung a-<slug> mit Messprüfung (SOLL, messung.py)
 ABLAUF = ['ablauf_hip_abduction', 'ablauf_hip_adduction', 'ablauf_knee_extension', 'ablauf_knee_flexion', 'ablauf_calf_raise',
           'ablauf_chest_fly', 'ablauf_carry', 'ablauf_anti_extension', 'ablauf_anti_rotation', 'ablauf_lunge',
-          'ablauf_sprint', 'ablauf_rotation', 'ablauf_cardio', 'ablauf_jump']
+          'ablauf_sprint', 'ablauf_rotation', 'ablauf_cardio', 'ablauf_jump', 'ablauf_olympic']
 
 
 def soll_pruefen(mid, m, soll):
