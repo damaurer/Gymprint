@@ -7,7 +7,7 @@ from ablauf_carry import db_in_hand
 from ablauf_lunge import (FOOT_STAND, LG_ANK, LG_BALL, LG_STAND, LG_X, _foot_back, hanging_dumbbells, lg_pose,
                           turned)
 
-from ablauf_gang import FM_N, _hip_y, _step_body, follow
+from ablauf_gang import FM_N, JR_DZ, JR_X, JR_Y, _hip_y, _step_body, follow, jr_rope
 from ablauf_gang import (BP_HAND, BP_SQ, BU_LAND, BU_UP, GS_X, SL_GRIP, SL_R, SL_X, _fdir, _o, bp_air, bp_plank,
                          bp_squat, bu_stand, burpee_poses, gs_pose, newton, shift, sl_ball, sl_body, sl_hold, sl_straight)
 from ablauf_lib import ROOT0, ankle_to, body, dir_to, joint, s
@@ -1505,29 +1505,6 @@ mv('ex-jogging', _JG,
 # 28 cm neben der Körpermitte; die Handgelenke kreisen 10 cm. 0,5 s je Sprung (12 Bilder, das Seil dreht 30° je Bild):
 # Scheitel des Bogens 20 cm über dem Kopf, unten 1 cm über dem Boden unter den Füßen (die Füße sind dann 4 cm hoch).
 # phi = Lage des Seilscheitels um die Griffachse (0 oben, 90 vorn, 180 unten), unten bei t = 0,375 s.
-JR_N = 24
-JR_X, JR_Y, JR_DZ = 0.28, -0.17, 0.525  # Griffe 50 cm unter den Schultern (100 cm): Ellbogen 45°
-JR_TOP = 2.02                    # 20 cm über dem Kopf (Helm oben 182 cm auf den Ballen)
-JR_A = 0.75                      # Bogen reicht vorn und hinten so weit
-
-
-def jr_rope(p, phi):
-    a = math.radians(phi)
-    zc = (JR_TOP + 0.01) / 2
-    b = (JR_TOP - 0.01) / 2
-    apex = [0.0, JR_Y - JR_A * math.sin(a), zc + b * math.cos(a)]
-    hl = [p['JHL1x'], p['JHL1y'], p['JHL1z']]
-    hr = [p['JHR1x'], p['JHR1y'], p['JHR1z']]
-    for k in range(JR_N + 1):
-        u = k / JR_N
-        w = math.sin(math.pi * u) ** 0.35        # U-Form: Seil geht von den Griffen fast gerade weg, Bogen flach
-        base = [hl[i] + (hr[i] - hl[i]) * u for i in range(3)]
-        q = [base[0] * (1.0 + 0.30 * math.sin(math.pi * u)), base[1] + (apex[1] - base[1]) * w,
-             base[2] + (apex[2] - base[2]) * w]
-        p['JR%dx' % k], p['JR%dy' % k], p['JR%dz' % k] = q
-    return p
-
-
 def jr_pose(t, landing_knee=15.0):
     """Figur und Seil zur Zeit t (s) im Sprung von 0,5 s."""
     from ablauf_carry import arm_exact

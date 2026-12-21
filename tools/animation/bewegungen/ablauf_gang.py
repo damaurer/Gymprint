@@ -289,3 +289,26 @@ def _step_body(hy, hz, lean, feet):
         p = ankle_to(p, sd, [ball[i] - f[i] * fl for i in range(3)], pole=(sx * 0.1, -1.0, 0.0))
         p['foot' + sd] = dir_to('foot' + sd, f)
     return p
+
+
+JR_N = 24
+JR_X, JR_Y, JR_DZ = 0.28, -0.17, 0.525  # Griffe 50 cm unter den Schultern (100 cm): Ellbogen 45°
+JR_TOP = 2.02                    # 20 cm über dem Kopf (Helm oben 182 cm auf den Ballen)
+JR_A = 0.75                      # Bogen reicht vorn und hinten so weit
+
+
+def jr_rope(p, phi, top=JR_TOP):
+    a = math.radians(phi)
+    zc = (top + 0.01) / 2
+    b = (top - 0.01) / 2
+    apex = [0.0, JR_Y - JR_A * math.sin(a), zc + b * math.cos(a)]
+    hl = [p['JHL1x'], p['JHL1y'], p['JHL1z']]
+    hr = [p['JHR1x'], p['JHR1y'], p['JHR1z']]
+    for k in range(JR_N + 1):
+        u = k / JR_N
+        w = math.sin(math.pi * u) ** 0.35        # U-Form: Seil geht von den Griffen fast gerade weg, Bogen flach
+        base = [hl[i] + (hr[i] - hl[i]) * u for i in range(3)]
+        q = [base[0] * (1.0 + 0.30 * math.sin(math.pi * u)), base[1] + (apex[1] - base[1]) * w,
+             base[2] + (apex[2] - base[2]) * w]
+        p['JR%dx' % k], p['JR%dy' % k], p['JR%dz' % k] = q
+    return p

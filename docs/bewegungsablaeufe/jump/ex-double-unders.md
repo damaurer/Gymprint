@@ -14,12 +14,12 @@ Gerät: [Seile](../geraete/seile.md), Speed-Springseil 275 cm.
 
 ## Ausgangsposition
 
-Stand mit geschlossenen Füßen auf den Ballen, Ellbogen 80° am Körper, Hände 20 cm neben den Hüften.
+Stand mit geschlossenen Füßen auf den Ballen, Ellbogen 80° am Körper, Griffe 30 cm neben der Körpermitte auf 111 cm (Hüfthöhe 95 cm).
 
-## Ablauf (eine Wiederholung 0,6 s)
+## Ablauf (eine Wiederholung 0,58 s)
 
 1. **Sprung (0,0–0,12 s):** Ballen drücken ab, Knie 10°, Füße 15 cm hoch.
-2. **Zwei Durchschläge (0,1–0,5 s):** Handgelenke kreisen schnell (je 0,2 s ein Kreis), Seil läuft zweimal unter den
+2. **Zwei Durchschläge (0,1–0,5 s):** Handgelenke kreisen schnell (je 0,29 s ein Kreis), Seil läuft zweimal unter den
    Füßen.
 3. **Landung (0,5–0,6 s):** auf den Ballen, Knie 15°.
 

@@ -1131,3 +1131,59 @@ mv('ex-double-leg-butt-kick', _BK,
    {'cam': [-3.4, 0.0, 1.00], 'target': [0.0, 0.0, 0.95], 'lens': 35},
    soll={'S': {'knieR': (15, 2)}, 'C': {'knieR': (45, 2)}, 'A12': {'knieR': (140, 2), 'huefteR': (0, 2)},
          'D': {'knieR': (30, 2)}})
+
+
+# ---------- #2212 Double Unders ----------
+# Springseil 275 cm (#1913) wie #2170, schneller: das Seil dreht gleichmäßig zwei Umläufe je Sprung (0,58 s = 14
+# Bilder, ein Umlauf 0,29 s; die Doku nannte 0,2 s: dann liefe das Seil dreimal je Sprung). Füße geschlossen auf den
+# Ballen; Oberarme am Körper, Ellbogen 80°, Griffe 30 cm neben der Mitte auf Hüfthöhe. Absprung nach 3 Bildern, Flug
+# 0,35 s mit Füßen 15 cm hoch (Knie 10°); das Seil läuft kurz nach dem Absprung und kurz vor der Landung unter den
+# Füßen durch; Landung auf den Ballen mit Knie 15°.
+DU_N = 14
+DU_T0, DU_T1 = 3 / FPS, 3 / FPS + 0.35
+DU_DZ = 0.40                   # Griffe unter den Schultern (Ellbogen 80°)
+DU_TOP = 2.15                  # Scheitel des Seilbogens über dem Kopf im Sprung
+
+
+def du_pose(t):
+    import messung
+    from ablauf_carry import arm_exact
+    from ablauf_gang import JR_Y, jr_rope
+    from ablauf_lib import joint
+    period = DU_N / FPS / 2
+    phi = (180.0 + 360.0 * (t - (DU_T0 + 0.03)) / period) % 360.0
+    if DU_T0 <= t <= DU_T1:
+        lift, knee = G / 2 * (t - DU_T0) * (DU_T1 - t), 10.0
+    else:
+        lift, knee = 0.0, 15.0 if t > DU_T1 else 15.0 - 5.0 * t / DU_T0
+    legs = {sd: ('g', 0.0, 0.07, lift) for sd in 'LR'}
+    at = lambda z: gs_pose(0.0, z, 2.0, legs, head=0.0)
+    p = at(_bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knieR'] - knee, 0.85 + lift, 1.10 + lift))
+    a = math.radians(phi)
+    for sd, sx in (('L', 1), ('R', -1)):
+        sh = joint(p, 'upperarm' + sd)
+        c0 = [sx * 0.30 - sh[0], -0.20, -DU_DZ]
+        h = [sx * 0.30, sh[1] - 0.20 - 0.05 * math.sin(a), sh[2] - DU_DZ + 0.05 * math.cos(a)]
+        k = math.sqrt(sum(v * v for v in c0)) / math.sqrt(sum((h[i] - sh[i]) ** 2 for i in range(3)))
+        h = [sh[i] + (h[i] - sh[i]) * k for i in range(3)]     # Kreis aus dem Handgelenk: Ellbogen bleibt 80°
+        p = arm_exact(p, sd, h, [sx * 0.6, 0.6, -1.0])
+        p['JH%s0x' % sd], p['JH%s0y' % sd], p['JH%s0z' % sd] = h[0], h[1], h[2] + 0.06
+        p['JH%s1x' % sd], p['JH%s1y' % sd], p['JH%s1z' % sd] = h[0] + sx * 0.03, h[1] - 0.02, h[2] - 0.085
+    return jr_rope(p, phi, top=DU_TOP)
+
+
+_DU = {'U%02d' % k: du_pose(k / FPS) for k in range(DU_N)}
+mv('ex-double-unders', _DU,
+   ('Stand mit geschlossenen Füßen auf den Ballen; Oberarme am Körper, Ellbogen 80°, Griffe 30 cm neben der '
+    'Körpermitte auf 111 cm; Seil hinter dem Körper.',
+    {'U03': 'Absprung über die Ballen, Knie 10°.',
+     'U04': 'Erster Durchschlag: das Seil läuft unter den Füßen durch.',
+     'U07': 'Füße 15 cm hoch; Seil über dem Kopf.',
+     'U11': 'Zweiter Durchschlag kurz vor der Landung.',
+     'U12': 'Landung auf den Ballen, Knie 15°.'},
+    'Oberarme am Körper, Rumpf aufrecht.',
+    'Ballen am Boden außer im Sprung; Fersen setzen nie auf.'),
+   [['U%02d' % k, 'U%02d' % ((k + 1) % DU_N), 1] for k in range(DU_N)] * 10,
+   {'cam': [-1.9, -3.3, 1.00], 'target': [0.0, 0.0, 1.00], 'lens': 30},
+   props=__import__('geraete').springseil(),
+   soll={'U00': {'ellbogenR': (80, 3), 'ellbogenL': (80, 3), 'knieR': (15, 2)}, 'U07': {'knieR': (10, 2)}})
