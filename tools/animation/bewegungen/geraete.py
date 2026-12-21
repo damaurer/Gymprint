@@ -804,6 +804,35 @@ def ergometer(bb, sattel, lenker, breit=0.46):
             quader(-0.04, 0.04, sy - 0.13, sy - 0.01, sz - 0.055, sz - 0.005, '#20232A')]
 
 
+# ---------- Liegeergometer (cardiogeraete.md, #1890) ----------
+def liegeergometer(sitz, lehne, bb, griff_y, breit=0.50):
+    """Liegeergometer: Schalensitz 46 × 42 cm mit Oberseite bei sitz = (y, z), Lehne lehne Grad zurück (60 cm lang),
+    Tretlager bb = (y, z) in einer Verkleidung vorn mit Schwungrad; Griffe seitlich am Sitz bei griff_y (Bügel 50 cm
+    auseinander). Kurbeln und Pedale aus den Pose-Punkten der Bewegung."""
+    sy, sz = sitz
+    by, bz = bb
+    a = math.radians(lehne)
+    dunkel, grau, hell = '#1B1E24', '#3A3E48', '#2B2E36'
+    lm = [0.0, sy + 0.21 + 0.30 * math.sin(a) + 0.04 * math.cos(a), sz + 0.03 + 0.30 * math.cos(a) - 0.04 * math.sin(a)]
+    out = [quader(-0.30, 0.30, sy + 0.30, sy + 0.37, 0.0, 0.06, dunkel),                   # hinterer Standfuß
+           quader(-0.30, 0.30, by - 0.22, by - 0.15, 0.0, 0.06, dunkel),                   # vorderer Standfuß
+           rohr([0.0, sy + 0.33, 0.08], [0.0, by - 0.18, 0.08], 0.04, dunkel),             # Längsholm
+           rohr([0.0, sy, 0.08], [0.0, sy, sz - 0.06], 0.04, grau),                        # Sitzstütze
+           rohr([0.0, sy + 0.25, 0.08], [0.0, lm[1] + 0.04, lm[2] - 0.20], 0.03, grau),     # Lehnenstütze
+           quader(-0.23, 0.23, sy - 0.21, sy + 0.21, sz - 0.07, sz, '#20232A'),            # Sitzschale
+           kipp_quader(lm, [0.23, 0.035, 0.30], lehne, '#20232A'),                         # Lehne
+           rohr([0.0, sy - 0.15, 0.08], [0.0, by + 0.20, bz - 0.12], 0.04, grau),           # Rahmen nach vorn
+           quader(-0.06, 0.06, by - 0.25, by + 0.18, 0.06, bz + 0.15, hell),               # Verkleidung Schwungrad
+           kipp_quader([0.0, by - 0.05, bz + 0.40], [0.04, 0.04, 0.25], 15, grau),          # Konsolensäule
+           kipp_quader([0.0, by - 0.10, bz + 0.68], [0.14, 0.08, 0.02], 40, '#1E2128'),     # Konsole
+           rohr([-0.07, by, bz], [0.07, by, bz], 0.045, dunkel)]                          # Tretlager
+    for sx in (-1, 1):
+        x = sx * breit / 2
+        out += [rohr([sx * 0.20, griff_y + 0.10, sz - 0.05], [x, griff_y + 0.10, sz - 0.05], 0.018, grau),
+                rohr([x, griff_y + 0.10, sz - 0.05], [x, griff_y - 0.06, sz - 0.05], 0.022, '#15171C')]
+    return out
+
+
 # ---------- Fahrrad Straße/Trekking (cardiogeraete.md, #1890) ----------
 def fahrrad(bb, sattel, lenker, hinten_y, vorn_y, r_rad=0.35, breit=0.45):
     """Fahrrad: Tretlager bb = (y, z), Sattel mit Oberseite bei sattel = (y, z) (Mitte der Sitzfläche), Lenker quer

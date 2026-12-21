@@ -18,7 +18,8 @@ Punkt 20° gebeugt.
 
 ## Ablauf (eine Kurbelumdrehung 0,8 s)
 
-1. **Druck rechts (0,0–0,4 s):** rechtes Bein streckt sich nach vorn (Knie 100° → 20°, Hüfte 95° → 60°), Fuß auf dem
+1. **Druck rechts (0,0–0,4 s):** rechtes Bein streckt sich nach vorn (Knie 106° → 20°, Hüfte 97° → 58°: mit Kurbel 17 cm und Knie 20° am weitesten Punkt beugt das Knie am nächsten
+   Punkt bis 106°), Fuß auf dem
    Kurbelkreis (Radius 17 cm).
 2. **Zurück (0,4–0,8 s).**
 3. Links um 180° versetzt.

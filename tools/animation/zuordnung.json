@@ -3113,7 +3113,7 @@
   "motion": "m-recruitment-pull"
  },
  "ex-recumbent-bike": {
-  "motion": "m-bike-recumbent"
+  "motion": "a-recumbent-bike"
  },
  "ex-renegade-row": {
   "motion": "a-renegade-row"

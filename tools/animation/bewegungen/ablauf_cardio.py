@@ -1984,3 +1984,49 @@ mv('ex-outdoor-running', _OR,
    {'cam': [-4.0, 0.0, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    props=uw_marks(OR),
    soll={'tR0': {'knieR': (18, 2)}, 'mR0': {'knieR': (42, 2)}, 'oR0': {'huefteL': (45, 3)}})
+
+
+# ---------- #2177 Liegeergometer ----------
+# Liegeergometer (#1890): Sitzoberseite 50 cm, Lehne 30° zurück, Tretlager 45 cm hoch, 80 cm vor dem Sitz; Kurbel
+# 17 cm. Becken hinten im Sitz (Hüftgelenk 9 cm über der Sitzfläche), Rücken an der Lehne; Ballen auf den Pedalen,
+# Fuß senkrecht zum Schienbein; Hände an den Griffen neben dem Sitz. Knie am weitesten Punkt 20°.
+RB_SEAT = (0.0, 0.50)
+RB_BB = (-0.80, 0.45)
+RB_LEAN = -30.0
+RB_HIP = (0.0, 0.59)           # Knie 20° am weitesten Punkt, 106° am nächsten
+RB_GRIP_Y = 0.02
+
+
+def rb_pose(phi, hip=RB_HIP):
+    from ablauf_carry import _blen, arm_exact
+    fl = _blen('footR')
+    p = body((0.0, hip[0], hip[1]), RB_LEAN, head=-20.0)
+    for sd, sx, ph in (('R', -1, phi), ('L', 1, phi + 180)):
+        a = math.radians(ph)
+        y, z = RB_BB[0] - 0.17 * math.sin(a), RB_BB[1] + 0.17 * math.cos(a)
+        f = [0.0, -math.cos(math.radians(35.0)), math.sin(math.radians(35.0))]     # Fuß zeigt 35° nach oben
+        n = [0.0, f[2], -f[1]]
+        n = [0.0, -n[1], -n[2]] if n[2] < 0 else n
+        ank = [sx * 0.15, y + 0.045 * n[1] - f[1] * fl, z + 0.045 * n[2] - f[2] * fl]
+        p = ankle_to(p, sd, ank, pole=(sx * 0.1, 0.0, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, f)
+        p['P%sx' % sd], p['P%sy' % sd], p['P%sz' % sd] = sx * 0.13, y, z
+        p['Q%sx' % sd], p['Q%sy' % sd], p['Q%sz' % sd] = sx * 0.20, y, z
+        p['K%sx' % sd], p['K%sy' % sd], p['K%sz' % sd] = sx * 0.10, y, z
+        p = arm_exact(p, sd, [sx * 0.25, RB_GRIP_Y, RB_SEAT[1] - 0.05], [sx * 1.0, 0.3, 0.0])
+    return p
+
+
+
+_RB = {'A%d' % k: rb_pose(45.0 * k) for k in range(8)}
+mv('ex-recumbent-bike', _RB,
+   ('Liegeergometer: Rücken an der Lehne (30° zurück), Becken hinten im Sitz; Hände an den Griffen neben dem Sitz; '
+    'Ballen auf den Pedalen.',
+    {'A2': 'Rechte Kurbel vorn: rechtes Bein gestreckt bis Knie 20°, Hüfte 58°.',
+     'A6': 'Rechte Kurbel hinten: Knie 106°, Hüfte 88°.'},
+    'Rücken an der Lehne, Becken, Hände an den Griffen.',
+    'Becken im Sitz, Füße auf den Pedalen.'),
+   ab_seq('A', [2, 2, 3, 2, 2, 3, 2, 3], 7),
+   {'cam': [-3.6, -0.30, 1.00], 'target': [0.0, -0.30, 0.65], 'lens': 32},
+   props=__import__('geraete').liegeergometer(RB_SEAT, 30.0, RB_BB, RB_GRIP_Y) + crank_props(RB_BB),
+   soll={'A2': {'knieR': (20, 3), 'huefteR': (58, 3)}, 'A6': {'knieR': (106, 3)}})
