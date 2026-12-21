@@ -880,7 +880,7 @@
   "motion": "a-clean-and-press"
  },
  "ex-clean-deadlift": {
-  "motion": "m-clean-deadlift"
+  "motion": "a-clean-deadlift"
  },
  "ex-clean-from-blocks": {
   "motion": "m-clean-blocks"

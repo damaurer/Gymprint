@@ -310,7 +310,8 @@ def lb_hang_clear(p, bar_y=LB_Y, gx=LB_GX):
                 lo, hi = min(a[2], e[2]), max(a[2], e[2])
                 if lo <= z <= hi and hi > lo:
                     t = (z - a[2]) / (e[2] - a[2])
-                    lim = min(lim, a[1] + (e[1] - a[1]) * t - r - 0.02)
+                    c = abs(e[2] - a[2]) / math.dist(a, e)            # waagerechter Abstand bei geneigtem Glied
+                    lim = min(lim, a[1] + (e[1] - a[1]) * t - (r + 0.02) / max(c, 0.3))
         if abs(lim - y) < 1e-4:
             break
         y = min(bar_y, lim)
@@ -396,3 +397,34 @@ mv('ex-clean-and-press', _CP,
    {'cam': [-4.0, -1.5, 1.20], 'target': [0.0, -0.05, 1.00], 'lens': 30},       # rechts, leicht von vorn (Scheiben)
    props=_GR.langhantel('BB', scheibe=CP_PLATE),
    soll={'S': {'knieR': (100, 2)}, 'C': {'knieR': (70, 2)}, 'O': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2260 Kreuzheben in der Haltung des Umsetzens ----------
+# Start wie #2259 (Griff 55 cm), bis über die Knie mit gleichem Rücken (Knie 40°), dann aufrichten bis in den Stand;
+# die Stange gleitet an den Oberschenkeln hoch; senken umgekehrt. Alle Zwischenposen über lb_path (Stange liegt an).
+CD_K = (40.0, 52.0, 0.244, 0.0)
+CD_T = (3.0, 0.0, 0.0, 0.0)
+
+
+def cd_poses():
+    s0 = CP_START + (0.0,)
+    keys = lb_path(0, 24, s0, CD_K, step=3, name='A') + lb_path(24, 42, CD_K, CD_T, step=3, name='B') + \
+        [(42, 'T', lb_pull(*CD_T[:3])), (50, 'T1', lb_pull(*CD_T[:3]))] + \
+        lb_path(50, 68, CD_T, CD_K, step=3, name='C') + lb_path(68, 92, CD_K, s0, step=3, name='D') + \
+        [(92, 'S2', lb_pull(*CP_START))]
+    return timed(keys, 96)
+
+
+_CD, _CD_KEYS = cd_poses()
+mv('ex-clean-deadlift', _CD,
+   ('Langhantel 40 kg (Bumper Ø 45 cm), Stange 23 cm über der Fußmitte, knapp vor den Schienbeinen; Füße hüftbreit, '
+    'Fußspitzen 10° außen, Griff 55 cm; Knie 100°, Hüfte 130°, Rücken gerade 38° über der Waagerechten.',
+    {'B24': 'Bis über die Knie: Knie strecken auf 40°, Rückenwinkel bleibt, Schultern vor der Stange; Stange 52 cm.',
+     'T': 'Aufgerichtet: Hüfte gestreckt, Stange an den Oberschenkeln (86 cm).',
+     'C56': 'Senken umgekehrt: erst die Hüfte zurück bis über die Knie, dann die Knie beugen.'},
+    'Rückenwinkel bis über die Knie, Arme gestreckt.',
+    'Hüfte steigt zuerst.'),
+   seq_of(_CD_KEYS),
+   {'cam': [-4.0, -1.5, 0.90], 'target': [0.0, -0.05, 0.75], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CP_PLATE),
+   soll={'A0': {'knieR': (100, 2)}, 'B24': {'knieR': (40, 2), 'rumpf': (53, 2)}})

@@ -14,19 +14,19 @@ Gerät: [Langhantel](../geraete/langhantel.md) mit Bumpern.
 
 ## Ausgangsposition
 
-Wie beim [Umsetzen](ex-clean.md): Griff 55 cm, Hüfte 62 cm, Rücken 30°.
+Wie beim [Umsetzen](ex-clean.md): Griff 55 cm, Knie 100°; mit der Stange über der Fußmitte (23 cm, knapp vor den Schienbeinen) liegt das Becken auf 55 cm, Rücken 38° über der Waagerechten.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Bis über die Knie (0,0–1,0 s):** Knie strecken, Rückenwinkel bleibt 30°, Stange 22,5 → 52 cm, Schultern vor der Stange.
-2. **Aufrichten (1,0–1,8 s):** Hüfte streckt, Stange gleitet an den Oberschenkeln bis 75 cm; Stand.
+1. **Bis über die Knie (0,0–1,0 s):** Knie strecken auf 40°, Rückenwinkel bleibt 38°, Stange 22,5 → 52 cm, Schultern vor der Stange.
+2. **Aufrichten (1,0–1,8 s):** Hüfte streckt, Stange gleitet an den Oberschenkeln bis 86 cm (gestreckte Arme im Stand); Stand.
 3. **Senken (1,8–4,0 s):** umgekehrt.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 75 cm | senkrecht über dem Mittelfuß |
+| Stange | 22,5 cm | 86 cm | senkrecht über dem Mittelfuß, liegt an Schienbeinen und Oberschenkeln an |
 
 ## Bleibt ruhig
 
