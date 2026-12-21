@@ -2947,3 +2947,35 @@ mv('ex-squat-jerk', _SQJ,
    {'cam': [-4.2, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CN_PLATE),
    soll={'D': {'knieR': (30, 2)}, 'C': {'knieR': (140, 2), 'rumpf': (10, 2), 'ellbogenR': (2, 3)}})
+
+
+# ---------- #2314 Umsetzen mit zwei Kettlebells ----------
+# Aufbau wie #2268: zwei 12-kg-Kettlebells zwischen den Füßen (Kugelmitten 24 cm auseinander), Stand breit; die Henkel
+# am Boden erreichen die Hände erst mit Hüfte 117° (Knie 60°, Rumpf 70° vor). Rückschwung zwischen den Knien,
+# Hüftstreckung, Zug dicht am Körper, Einwickeln ins Rack; zurück zwischen die Beine und auf den Boden.
+def tkc_poses():
+    S = kp_both(kp_body(60.0, 70.0), kb_floor_arm)
+    L = kp_both(kp_body(40.0, 60.0), kb_hang_arm, 0.0, KP_GX)
+    B = kp_both(kp_body(35.0, 58.0), kb_hang_arm, -28.0, KP_GX)
+    H = kp_both(kp_body(15.0, 22.0), kb_hang_arm, 10.0, KP_GX)
+    P = kp_both(kp_body(8.0, 6.0, heel=0.03), kb_pull_arm, 0.32, fwd=0.14, gx=0.14)
+    R = kp_both(kp_body(4.0, 2.0), kb_rack_arm)
+    keys = [(0, 'S', S), (3, 'L', L), (9, 'B', B), (14, 'H', H), (18, 'P', P), (22, 'R', R), (27, 'R1', R),
+            (33, 'P2', P), (38, 'H2', H), (44, 'B2', B), (50, 'L2', L), (55, 'S2', S)]
+    return timed(keys, 60)
+
+
+_TKC, _TKC_KEYS = tkc_poses()
+mv('ex-two-arm-kettlebell-clean', _TKC,
+   ('Zwei 12-kg-Kettlebells zwischen den Füßen, Kugelmitten 24 cm auseinander; Stand breit (Sprunggelenke 64 cm '
+    'auseinander, Fußspitzen 25° außen); Hüfte 117°, Knie 60°, Rumpf 70° vor, Blick nach vorn, Hände an den Henkeln.',
+    {'B': 'Rückschwung: beide zwischen den Knien nach hinten.',
+     'R': 'Streckung von Beinen und Hüfte, Zug dicht am Körper, Einwickeln: beide im Rack, Griffe vor der Brust '
+          '(138 cm), Kugeln außen auf den Unterarmen, Ellbogen an den Rippen.',
+     'P2': 'Zurück: Kugeln fallen vor den Körper, schwingen zwischen den Beinen zurück und werden abgestellt.'},
+    'Rücken.',
+    'Armzug, Kugeln schlagen auf die Unterarme.'),
+   seq_of(_TKC_KEYS),
+   {'cam': [-1.9, -3.3, 1.20], 'target': [0.0, 0.0, 0.90], 'lens': 30},
+   props=kb_rack_props('L', KB_BLUE) + kb_rack_props('R', KB_BLUE),
+   soll={'S': {'knieR': (60, 3)}})

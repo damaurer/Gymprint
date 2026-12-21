@@ -4369,7 +4369,7 @@
   "motion": "m-curl-preacher"
  },
  "ex-two-arm-kettlebell-clean": {
-  "motion": "m-kb-clean-two"
+  "motion": "a-two-arm-kettlebell-clean"
  },
  "ex-two-arm-kettlebell-jerk": {
   "motion": "m-kb-jerk-two"
