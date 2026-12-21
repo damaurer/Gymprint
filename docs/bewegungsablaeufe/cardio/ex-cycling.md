@@ -17,13 +17,14 @@ Wie [Radfahren](ex-bicycling.md).
 
 ## Ablauf (eine Kurbelumdrehung 0,75 s)
 
-Wie Radfahren: Knie oben 110°, unten 25°, Pedale im Kreis 17 cm.
+Wie Radfahren: Knie oben 108°, unten 23° (Sattel 93,5 cm), Ellbogen 42°, Rumpf 35°, Pedale im Kreis mit
+17 cm Radius; Räder drehen mit, die Fahrbahn läuft durch.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Pedal | Kreis 17 cm |
+| Pedal | Kreis mit 17 cm Radius |
 
 ## Bleibt ruhig
 

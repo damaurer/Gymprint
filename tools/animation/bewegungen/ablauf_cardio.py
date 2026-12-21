@@ -1165,3 +1165,16 @@ mv('ex-chest-push-with-run-release', _CP,
    soll={'S': {'knieR': (50, 2), 'ellbogenR': (21, 4)},
          'A': {'ellbogenR': (127, 4)},
          'B': {'ellbogenR': (2, 4)}})
+
+
+def same_as(slug, src):
+    """Bewegung wie eine schon gebaute (gleiche Posen, Folge, Kamera, Geräte, SOLL)."""
+    a = M['a-' + src[3:]]
+    mv(slug, dict(a['poses']), (SPEC['a-' + src[3:]]['start'], SPEC['a-' + src[3:]]['pose'],
+                                SPEC['a-' + src[3:]]['ruhig'], SPEC['a-' + src[3:]]['boden']),
+       a['seq'], {k: a[k] for k in ('cam', 'target', 'lens')}, props=a['props'], ground=a['ground'],
+       soll=SOLL['a-' + src[3:]])
+
+
+# ---------- #2160 Radfahren (wie #2155) ----------
+same_as('ex-cycling', 'ex-bicycling')

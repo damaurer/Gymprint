@@ -1013,7 +1013,7 @@
   "motion": "m-curl-shoulder-high"
  },
  "ex-cycling": {
-  "motion": "m-bike-road"
+  "motion": "a-cycling"
  },
  "ex-dancers-stretch": {
   "motion": "m-dancer-twist"
