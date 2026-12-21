@@ -1965,3 +1965,65 @@ mv('ex-lateral-bound', _LB,
    bt_seq(_LB_KEYS),
    {'cam': [0.0, -4.6, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 30},
    soll={'LS': {'knieL': (60, 1), 'rumpf': (20, 1)}, 'RS': {'knieR': (60, 1)}, 'LF10': {'becken': (None, None, 109)}})
+
+
+# ---------- #2225 Seitlicher Box Jump ----------
+# Schaumstoffbox 30 cm (60 × 75, längs neben der Figur), Kante 20 cm rechts vom rechten Sprunggelenk; seitlich hinauf
+# auf die Mitte, zurück an den Platz. Szene um LX_OFF verschoben, damit die Bahn mittig vor der Kamera liegt.
+LX_X = 0.10          # Sprunggelenke seitlich (hüftbreit)
+LX_H = 0.30
+LX_EDGE = -(LX_X + 0.20)
+LX_BOX = LX_EDGE - 0.30          # Mitte der Box
+LX_OFF = -LX_BOX / 2
+LX_Y0 = 0.335                    # hintere Kante: Box mittig unter den Füßen
+
+
+def lx_poses():
+    arms = (20.0, 90.0)
+    S, zs = bj_stand(0.0, 0.0, 15.0, 5.0, arms, x=LX_X)
+    C, zc = bj_stand(0.04, 0.0, 50.0, 20.0, (-10.0, 90.0), x=LX_X)
+    T, zt = bj_stand(-0.01, 0.0, 5.0, 8.0, (40.0, 90.0), heel=0.15, x=LX_X)
+    D, zd = bj_stand(0.0, 0.0, 25.0, 10.0, (30.0, 90.0), heel=0.04, up=LX_H, x=LX_X)
+    L, zl = bj_stand(0.04, 0.0, 50.0, 20.0, arms, up=LX_H, x=LX_X)
+    T2, zt2 = bj_stand(-0.01, 0.0, 8.0, 8.0, (40.0, 90.0), heel=0.12, up=LX_H, x=LX_X)
+    D2, zd2 = bj_stand(0.0, 0.0, 25.0, 10.0, (30.0, 90.0), heel=0.04, x=LX_X)
+    keys = [(0, 'S', S, 0.0), (4, 'C', C, 0.0), (7, 'T', T, 0.0)]
+    f0, f1 = 7, 13
+    zf, apex = ballistic(zt, zd, f1 - f0)
+    for f in range(f0 + 1, f1):
+        u = (f - f0) / (f1 - f0)
+        s = math.sin(math.pi * u)
+        legs = ('t', 5.0 + 45.0 * s + 5.0 * u, 10.0 + 85.0 * s + 15.0 * u, -25.0 + 15.0 * u)
+        keys.append((f, 'F%d' % f, bj_air(0.0, zf(f - f0), legs, (40.0 - 10.0 * u, 90.0), 8.0 + 2.0 * u), LX_BOX * u))
+    keys += [(f1, 'D', D, LX_BOX), (22, 'L', L, LX_BOX), (25, 'T2', T2, LX_BOX)]
+    g0, g1 = 25, 31
+    zg, apex2 = ballistic(zt2, zd2, g1 - g0)
+    for f in range(g0 + 1, g1):
+        u = (f - g0) / (g1 - g0)
+        s = math.sin(math.pi * u)
+        legs = ('t', 5.0 + 40.0 * s + 5.0 * u, 10.0 + 75.0 * s + 15.0 * u, -25.0 + 15.0 * u)
+        keys.append((f, 'G%d' % f, bj_air(0.0, zg(f - g0), legs, (40.0 - 10.0 * u, 90.0), 8.0 + 2.0 * u),
+                     LX_BOX * (1 - u)))
+    keys.append((g1, 'D2', D2, 0.0))
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 34) - f, shift(p, (x + LX_OFF, 0.0, 0.0)))
+            for i, (f, n, p, x) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zc, apex, zl, apex2)
+
+
+_LX, _LX_KEYS, _LX_Z = lx_poses()
+mv('ex-lateral-box-jump', _LX,
+   ('Stand hüftbreit, Knie 15°, Ellbogen 90°; Schaumstoffbox 30 cm hoch (60 × 75 cm, längs), Kante 20 cm rechts vom '
+    'rechten Fuß.',
+    {'C': 'Viertelhocke: Knie 50°, Becken 86 cm.',
+     'T': 'Absprung über die Ballen, Arme schwingen vor.',
+     'F10': 'Seitlich nach rechts: Knie ziehen an (Knie 103°), Füße gut 10 cm über der Boxkante.',
+     'D': 'Landung auf der Mitte der Box (Füße 50 cm weiter rechts).',
+     'L': 'Knie federn auf 50°.',
+     'T2': 'Absprung von der Box nach links.',
+     'D2': 'Landung am Ausgangsplatz.'},
+    'Rumpf frontal.',
+    'Füße streifen die Kante nicht.'),
+   bt_seq(_LX_KEYS),
+   {'cam': [0.0, -4.2, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 32},
+   props=_GR.schaumbox(LX_BOX + LX_OFF, LX_Y0),
+   soll={'C': {'knieR': (50, 1)}, 'L': {'knieR': (50, 1)}, 'S': {'knieR': (15, 1)}})

@@ -9,7 +9,8 @@ Knie hoch genug für Abstand; landen und zurück.
 
 ## Gerät und Aufbau
 
-Gerät: [Plyo-Box und Stepper (Kasten)](../geraete/kasten.md), 30 cm hoch, längs neben der Figur, 20 cm rechts.
+Gerät: [Plyo-Box und Stepper (Kasten)](../geraete/kasten.md): Schaumstoffbox, ein Segment 30 cm hoch
+(60 × 75 cm), längs neben der Figur, Kante 20 cm rechts vom rechten Sprunggelenk.
 
 ## Ausgangsposition
 
@@ -26,7 +27,7 @@ Stand hüftbreit, Knie 15°; Arme 90°.
 
 | Punkt | Bahn |
 |---|---|
-| Füße | seitliche Bögen 45 cm |
+| Füße | seitliche Bögen 50 cm (auf die Mitte der 60 cm breiten Box) |
 
 ## Bleibt ruhig
 

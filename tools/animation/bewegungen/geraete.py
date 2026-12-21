@@ -577,6 +577,17 @@ def kasten(cx, y0, hoehe=0.51, breit=0.76, tief=0.61):
     return out
 
 
+def schaumbox(cx, y0, hoehe=0.30, breit=0.60, tief=0.75):
+    """Schaumstoffbox, ein Segment (#1897): 60 × 75 cm, hoehe hoch; Seiten schwarz mit roter Mittelnaht, Oberseite
+    rot; y0 ist die hintere Kante (intern, nach vorn = −y)."""
+    x0, x1, y1 = cx - breit / 2, cx + breit / 2, y0 - tief
+    out = [quader(x0, x1, y1, y0, 0.0, hoehe - 0.012, '#1E2026'),
+           quader(x0 + 0.004, x1 - 0.004, y1 + 0.004, y0 - 0.004, hoehe - 0.012, hoehe, '#B3262E')]
+    zm = hoehe / 2
+    out.append(quader(x0 - 0.002, x1 + 0.002, y1 - 0.002, y0 + 0.002, zm - 0.006, zm + 0.006, '#8E1F26'))
+    return out
+
+
 def stepper(cx, y0, hoehe=0.15, breit=0.60, tief=0.40):
     """Stepper-Plattform: Trittfläche mit schwarzer Gummiauflage (3 cm), darunter zwei graue Füße über die ganze
     Breite; y0 ist die hintere Kante (intern, nach vorn = −y), die Fläche reicht tief nach vorn."""
