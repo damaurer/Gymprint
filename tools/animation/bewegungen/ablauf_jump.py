@@ -781,3 +781,102 @@ mv('ex-catch-and-overhead-throw', _CT,
    props=[{'t': 'ball', 'r': CT_R, 'pt': 'BALL', 'color': '#3B4A6B'},
           {'t': 'box', 'loc': [0.0, CT_WALL - 0.10, 1.5], 'scale': [1.6, 0.10, 1.5], 'color': '#5A5F6B'}],
    soll={'A': {'ellbogenR': (90, 3), 'rumpf': (-10, 2), 'knieR': (15, 2)}, 'R': {'rumpf': (20, 2)}})
+
+
+# ---------- #2207 Brustpass aus dem Dreipunktstand ----------
+# Dreipunktstand: Füße 34 cm Spur, rechter 20 cm zurück, beide flach; Becken 66 cm, Rumpf waagerecht (Kopf gesenkt);
+# rechte Fingerspitzen am Boden neben dem Ball (Ballmitte 60 cm vor dem linken Sprunggelenk = 40 cm vor den Fußspitzen),
+# linker Unterarm liegt auf dem linken Oberschenkel. Knie 90° bei waagerechtem Rücken ergibt Hüfte 132° (die Doku
+# nannte 100°: damit reichte die Hand nicht an den Boden). Dann wie #2159: Schritt rechts 60 cm mit Ball an der
+# Brust (Rumpf 40°), Schritt links 80 cm mit Stoß (Ball verlässt die Hände 120 cm hoch), zwei Laufschritte.
+TP_X = 0.17
+TP_BALL = -0.60
+TP_R = 0.15
+TP_ARM = -5.5                  # Arme beim Abwurf unter der Waagerechten: Ballmitte 120 cm (bisect, solve=True)
+
+
+def _tp_foot(a):
+    a = math.radians(a)
+    return [0.0, -math.cos(a), math.sin(a)]
+
+
+def tp_start():
+    import messung
+    from ablauf_lib import ankle_to, body, dir_to, hand_to
+    from ablauf_lunge import LG_ANK
+    from lib import fk
+    p = body((0.0, 0.0, 0.66), 85.0, head=105.0)
+    for sd, sx, ay in (('L', 1, 0.0), ('R', -1, 0.20)):
+        p = ankle_to(p, sd, [sx * TP_X, ay, LG_ANK], pole=(0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, _tp_foot(8.5))
+    go = (1 - messung.GRIP) * 0.161
+    p = hand_to(p, 'R', [-0.20, TP_BALL, 0.005 + go], (0.0, -0.3, 1.0), hand=[0.0, 0.0, -1.0])
+    h, k = fk(p, ROOT0)['thighL']
+    t = [h[i] + (k[i] - h[i]) * 0.15 for i in range(3)]
+    t[2] += 0.07
+    p = hand_to(p, 'L', t, (-0.3, 0.8, -0.6), hand=[0.0, 0.85, 0.3])
+    return dict(p, BALLx=0.0, BALLy=TP_BALL, BALLz=TP_R)
+
+
+def tp_release(arm):
+    from ablauf_gang import _step_body
+    B = _step_body(-0.62, 0.835, 30.0, {'R': (-0.40, 0.10), 'L': (-0.80, 0.0)})
+    return sl_straight(B, [0.0, -math.cos(math.radians(arm)), math.sin(math.radians(arm))])
+
+
+def tp_poses(solve=False):
+    from ablauf_gang import _step_body, follow
+    from ablauf_lib import joint
+    from ablauf_sprint import drive, land, toe_off, trail, world_run
+    S = tp_start()
+    A = _step_body(-0.18, 0.83, 40.0, {'R': (-0.40, 0.0), 'L': (0.0, 0.06)})
+    Sh = joint(A, 'upperarmR')
+    A = sl_hold(A, [0.0, Sh[1] - 0.26, Sh[2] - 0.12], pole=(0.6, 0.4, -0.6))
+    arm = _bisect(lambda a: tp_release(a)['BALLz'] - 1.20, -15.0, 5.0) if solve else TP_ARM
+    B = tp_release(arm)
+    rel = [B['BALLx'], B['BALLy'], B['BALLz']]
+    th = math.radians(15.0)
+    v = _bisect(lambda v: rel[2] + 5.0 * math.tan(th) - G / 2 * (5.0 / (v * math.cos(th))) ** 2 - TP_R, 1.0, 20.0)
+    vy, vz = v * math.cos(th), v * math.sin(th)
+    t_land = 5.0 / vy
+
+    def ball_at(t):
+        t = min(t, t_land)
+        return [0.0, rel[1] - vy * t, max(rel[2] + vz * t - G / 2 * t * t, TP_R)]
+    off = -0.80 + 0.171
+    runs = [('P', (-0.40, 0.80), 40.0, toe_off('L', -0.171), drive('R', (-0.40, 0.80)), 'L', 8),
+            ('R1', (-0.70, 0.82), 38.0, land('R', -0.55), trail('L', (-0.70, 0.82)), 'L', 6),
+            ('Q1', (-1.15, 0.85), 35.0, toe_off('R', -0.72), drive('L', (-1.15, 0.85)), 'R', 8),
+            ('L2', (-1.50, 0.87), 32.0, land('L', -1.35), trail('R', (-1.50, 0.87)), 'R', 0)]
+    names = [('S', S, 10), ('A', A, 10), ('B', B, 6)]
+    names += [(n, shift(world_run(h, ln, st, sw, af), (0.0, off, 0.0)), f) for n, h, ln, st, sw, af, f in runs]
+    out, seq, t = {}, [], None
+    for i, (name, p, f) in enumerate(names):
+        if name == 'B':
+            t = 0.0
+        ball = ball_at(t) if t is not None else [p['BALLx'], p['BALLy'], p['BALLz']]
+        out[name] = follow(p, ball)
+        if t is not None:
+            t += f / FPS
+        if i + 1 < len(names):
+            seq.append([name, names[i + 1][0], f])
+    return out, seq, arm
+
+
+_TP, _TP_SEQ, _ = tp_poses()
+mv('ex-chest-push-from-3-point-stance', _TP,
+   ('Dreipunktstand: Füße 34 cm Spur, rechter Fuß 20 cm zurück; Knie 90°, Hüfte 132°, Becken 66 cm; Rücken flach '
+    'waagerecht; rechte Fingerspitzen am Boden neben dem Medizinball (Ø 30 cm, 4 kg, 40 cm vor den Fußspitzen), linker '
+    'Unterarm auf dem linken Oberschenkel.',
+    {'A': 'Schritt 1: rechter Fuß 60 cm vor, beide Hände ziehen den Ball zur Brust; Rumpf 40°.',
+     'B': 'Schritt 2: linker Fuß 80 cm vor, Arme gestreckt nach vorn: der Ball verlässt die Hände 120 cm hoch.',
+     'P': 'Auslaufen: Abdruck links.', 'R1': 'Erster Laufschritt rechts.', 'L2': 'Zweiter Laufschritt links.'},
+    'Rücken flach im Start; die Ansicht geht mit.',
+    'Rechte Fingerspitzen und Füße am Boden im Start; beim Laufen Flugphasen.'),
+   _TP_SEQ,
+   {'cam': [-3.4, -0.4, 0.90], 'target': [0.0, -0.4, 0.70], 'lens': 32},
+   props=[{'t': 'ball', 'r': TP_R, 'pt': 'BALL', 'color': '#3B4A6B'}] +
+         [__import__('geraete').rohr('p:FM%da' % i, 'p:FM%db' % i, 0.03, '#C8CCD4') for i in range(8)],
+   soll={'S': {'knieL': (90, 3), 'huefteL': (132, 3), 'rumpf': (90, 2), 'ellbogenR': (15, 4)},
+         'A': {'rumpf': (40, 2), 'ellbogenR': (127, 4)},
+         'B': {'ellbogenR': (2, 4), 'rumpf': (30, 2)}})

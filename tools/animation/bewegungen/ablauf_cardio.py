@@ -7,6 +7,7 @@ from ablauf_carry import db_in_hand
 from ablauf_lunge import (FOOT_STAND, LG_ANK, LG_BALL, LG_STAND, LG_X, _foot_back, hanging_dumbbells, lg_pose,
                           turned)
 
+from ablauf_gang import FM_N, _hip_y, _step_body, follow
 from ablauf_gang import (BP_HAND, BP_SQ, BU_LAND, BU_UP, GS_X, SL_GRIP, SL_R, SL_X, _fdir, _o, bp_air, bp_plank,
                          bp_squat, bu_stand, burpee_poses, gs_pose, newton, shift, sl_ball, sl_body, sl_hold, sl_straight)
 from ablauf_lib import ROOT0, ankle_to, body, dir_to, joint, s
@@ -891,39 +892,6 @@ mv('ex-burpees', dict(_BU), (M['a-burpee']['slug'] and SPEC['a-burpee']['start']
 CP_HZ = 0.84055                # Knie 50° bei Becken 5 cm hinter den Sprunggelenken (newton)
 CP_R = 0.15
 CP_ARM = 2.0                   # Arme beim Abwurf 2° über der Waagerechten (Ball 125 cm)
-FM_N, FM_D, FM_W = 8, 1.0, 4.0
-
-
-def _hip_y(p):
-    return (joint(p, 'thighL')[1] + joint(p, 'thighR')[1]) / 2
-
-
-def follow(p, ball=None):
-    """Ansicht geht mit: Pose und Ball um die Beckenlage zurück, Bodenstriche relativ dazu."""
-    hy = _hip_y(p)
-    q = dict(p, dy=p['dy'] - hy)
-    if ball is not None:
-        q.update(BALLx=ball[0], BALLy=ball[1] - hy, BALLz=ball[2])
-    for i in range(FM_N):
-        y = (i * FM_D - hy) % (FM_N * FM_D) - FM_W
-        z = -0.30 if (y > FM_W - 0.7 or y < -FM_W + 0.7) else 0.0
-        q.update({'FM%dax' % i: -0.45, 'FM%day' % i: y, 'FM%daz' % i: z,
-                  'FM%dbx' % i: -0.45, 'FM%dby' % i: y + 0.30, 'FM%dbz' % i: z})
-    return q
-
-
-def _step_body(hy, hz, lean, feet):
-    """Stand mit Füßen feet = {Seite: (y, Ferse hoch)} (Sprunggelenke ±SL_X)."""
-    p = body((0.0, hy, hz), lean, head=lean * 0.5)
-    fl = 0.174
-    for sd, sx in (('L', 1), ('R', -1)):
-        fy, heel = feet[sd]
-        f = _fdir(0.0, 8.5 + math.degrees(math.asin(heel / 0.20)))
-        a0 = _fdir(0.0, 8.5)
-        ball = [sx * SL_X + a0[0] * fl, fy + a0[1] * fl, LG_ANK + a0[2] * fl]
-        p = ankle_to(p, sd, [ball[i] - f[i] * fl for i in range(3)], pole=(sx * 0.1, -1.0, 0.0))
-        p['foot' + sd] = dir_to('foot' + sd, f)
-    return p
 
 
 def chest_pass():

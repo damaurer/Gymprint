@@ -13,7 +13,7 @@ Gerät: [Bälle, Rollen und Bauchroller](../geraete/baelle-rollen.md), Medizinba
 
 ## Ausgangsposition
 
-Füße schulterbreit, rechter Fuß 20 cm zurück; Knie 90°, Hüfte 100°; Rücken flach waagerecht; rechte Fingerspitzen am Boden
+Füße schulterbreit, rechter Fuß 20 cm zurück; Knie 90°, Hüfte 132° (Becken 66 cm); Rücken flach waagerecht; rechte Fingerspitzen am Boden
 neben dem Ball, linker Unterarm auf dem linken Oberschenkel.
 
 ## Ablauf (Clip 2,0 s)
