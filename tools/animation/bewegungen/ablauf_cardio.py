@@ -1849,3 +1849,7 @@ mv('ex-jumpingjack', _JJ,
    [['C', 'F', 5], ['F', 'O', 6], ['O', 'G', 5], ['G', 'C', 6]] * 5,
    {'cam': [-1.9, -3.3, 1.05], 'target': [0.0, 0.0, 1.05], 'lens': 30},
    soll={'O': {'knieR': (20, 2), 'griffR': (-27, None, 204)}, 'C': {'knieR': (10, 2)}})
+
+
+# ---------- #2172 Seilspringen ----------
+jr_mv('ex-jumprope')
