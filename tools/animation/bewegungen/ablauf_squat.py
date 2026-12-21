@@ -302,3 +302,97 @@ mv('ex-belt-squat', _BS,
    {'cam': [-2.6, -3.0, 1.10], 'target': [0.0, 0.0, 0.85], 'lens': 30},
    props=_GR.belt_squat(BS_PLATE, BS_GRIP[1], BS_GRIP[2], 2 * BS_GRIP[0] + 0.20),
    soll={'B': {'knieR': (130, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- Box Squat (#2320–#2322) ----------
+# Langhantel 2 × 20 kg im Power Rack, Box 40 cm hoch, Vorderkante 25 cm hinter den Fersen. Fersen 70 cm auseinander,
+# Fußspitzen 30° außen, Stange auf dem oberen Trapez, Hände 85 cm. Absenken in 2,2 s: Becken zurück, Knie nach außen
+# (Schienbeine senkrecht), Rumpf 50° vor bis Knie 95°, Hüfte 115°, das Gesäß sitzt auf der Box; 0,8 s sitzen,
+# aufstehen in 1,4 s, oben 0,6 s.
+def bx_body(knee, lean, hy, kx, heel=0.0, head=None, x=0.35, out=30.0):
+    """Wie sq_body, Knie über den Pol kx (seitlich, Betrag) zusätzlich nach außen."""
+    from ablauf_lib import ankle_to
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, x, out) for sd in 'LR'}
+    h = -lean * 0.6 if head is None else head
+
+    def build(z):
+        p = OL['gs_pose'](hy, z, lean, legs, head=h)
+        f = fk(p, ROOT0)
+        for sd, sx in (('L', 1), ('R', -1)):
+            ft = p['foot' + sd]
+            p = ankle_to(p, sd, f['shin' + sd][1], pole=(sx * kx, -1.0, 0.0))
+            p['foot' + sd] = ft
+        return p
+    return OL['knee_at'](build, knee, 'R', 0.15, 1.20)[0]
+
+BX_GX = 0.425
+BX_Y = SQ_Y + 0.03       # Stange unten 3 cm hinter der Fußmitte
+
+
+def bx_back(knee, lean, kx, ty=SQ_Y):
+    """Box Squat: Stange auf dem oberen Trapez, Becken per Sekante so, dass die Stange über ty liegt."""
+    def f(h):
+        return lb_back(bx_body(knee, lean, h, kx), BX_GX, 0.05, 0.04)
+    h0, h1 = 0.10, 0.14
+    e0, e1 = f(h0)['BBy'] - ty, f(h1)['BBy'] - ty
+    for _ in range(6):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - ty
+    return f(h1)
+
+
+BX_TOP = (4.0, 2.0, 0.6)
+BX_LOW = (95.0, 50.0, 1.5)
+BX_BOX_Y = 0.20           # Vorderkante der Box: 15 cm hinter den Fersen (5 cm hinter den Sprunggelenken)
+BX_BOX_H = 0.435          # Oberkante = Gesäß bei Knie 95°, Hüfte 115°
+BX_CAM = {'cam': [-1.9, -2.9, 0.80], 'target': [0.0, 0.05, 0.75], 'lens': 30}
+
+
+def bx_at(a, b, s):
+    v = [a[i] + (b[i] - a[i]) * s for i in range(3)]
+    return bx_back(v[0], v[1], v[2], SQ_Y + (BX_Y - SQ_Y) * s)
+
+
+def bx_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        t = (f - f0) / (f1 - f0)
+        out.append((f, '%s%d' % (name, f), bx_at(a, b, 0.5 - 0.5 * math.cos(math.pi * t))))
+    return out
+
+
+def bx_poses():
+    T = bx_at(BX_TOP, BX_LOW, 0.0)
+    B = bx_at(BX_TOP, BX_LOW, 1.0)
+    keys = [(0, 'T', T)] + bx_path(0, 53, BX_TOP, BX_LOW, name='D')[1:] + [(53, 'B', B), (72, 'B1', B)] + \
+        bx_path(72, 106, BX_LOW, BX_TOP, name='U')[1:] + [(106, 'T1', T)]
+    return timed(keys, 120)
+
+
+def bx_props(*extra, innen=0.69):
+    return _GR.langhantel('BB', scheibe=SQ_PLATE, innen=innen) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60) + \
+        _GR.kasten(0.0, BX_BOX_Y + 0.40, hoehe=BX_BOX_H, breit=0.60, tief=0.40) + list(extra)
+
+
+_BX, _BX_KEYS = bx_poses()
+
+
+# ---------- #2320 Box Squat mit Bändern ----------
+# Wie Box Squat; je Seite ein Loop-Band (leicht, rot) vom Bandhaken des Racks (10 cm hoch) zur Hülse innen an der
+# Scheibe, senkrecht und gespannt.
+mv('ex-box-squat-with-bands', _BX,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 137 cm), Box 40 cm hoch hinter der Figur (Vorderkante 25 cm hinter den '
+    'Fersen); je Seite ein rotes Loop-Band vom Bandhaken (10 cm hoch) zur Hülse innen an der Scheibe, senkrecht und '
+    'gespannt; Fersen 70 cm auseinander, Fußspitzen 30° außen; Stange auf dem oberen Trapez, Hände 85 cm.',
+    {'D24': 'Absenken: Becken zuerst nach hinten, Knie schieben nach außen, Schienbeine bleiben senkrecht; das Band '
+            'wird kürzer, bleibt aber gespannt.',
+     'B': 'Auf der Box: Knie 95°, Hüfte 115°, Rumpf 50° vor; das Gesäß sitzt auf, Hüftbeuger locker.',
+     'U78': 'Explosiv aufstehen, Knie nach außen, Hüfte vor; das Band zieht oben am stärksten.'},
+    'Schienbeine senkrecht, Bandhaken.',
+    'Band erschlafft; Abfedern von der Box.'),
+   seq_of(_BX_KEYS),
+   BX_CAM,
+   props=bx_props(*_GR.rack_band('BB', 0.70), innen=0.71),
+   soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})

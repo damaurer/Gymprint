@@ -468,7 +468,7 @@ def boxsack(anker, pt='BAG'):
 
 
 # ---------- Langhantel (langhantel.md) ----------
-def langhantel(pt, achse='x', scheibe=(0.115, 0.02, '#24272F')):
+def langhantel(pt, achse='x', scheibe=(0.115, 0.02, '#24272F'), innen=0.69):
     """Olympiastange am Pose-Punkt pt (Stangenmitte): Griffstange Ø 28 mm, 131 cm zwischen den Innenbünden
     (Ø 75 mm, 3 cm), Hülsen Ø 50 mm, 41,5 cm; je Seite eine Scheibe (Radius, Dicke, Farbe) innen an der Hülse."""
     def rel(a):
@@ -479,7 +479,7 @@ def langhantel(pt, achse='x', scheibe=(0.115, 0.02, '#24272F')):
         out.append(rohr(rel(sg * 0.685), rel(sg * 1.10), 0.025, METALL, 0.9))
         if scheibe:
             r, d, c = scheibe
-            out.append({'t': 'line', 'from': rel(sg * 0.69), 'to': rel(sg * (0.69 + d)), 'r': r, 'color': c})
+            out.append({'t': 'line', 'from': rel(sg * innen), 'to': rel(sg * (innen + d)), 'r': r, 'color': c})
     return out
 
 
@@ -1002,4 +1002,17 @@ def belt_squat(platte=0.20, griff_y=-0.35, griff_z=1.25, breit=0.70, gurt='BELT'
     for a in ('F', 'H'):
         out.append(rohr({'at': 'p:' + gurt + a}, {'at': 'p:' + kette + 'K'}, 0.009, METALL, 0.9))
     out.append(rohr({'at': 'p:' + kette + 'K'}, {'at': 'p:' + kette + 'S'}, 0.010, METALL, 0.9))
+    return out
+
+
+def rack_band(pt='BB', x=0.70, y=-0.06, haken=0.10, farbe='#C8283A', breit=0.022):
+    """Loop-Band (band.md, mittel, rot) je Seite vom Bandhaken des Racks (Bodenrahmen, haken hoch) zur Hülse der
+    Langhantel am Pose-Punkt pt, x von der Stangenmitte (innen an der Scheibe); Schlaufe aus zwei Strängen."""
+    out = []
+    for sx in (-1, 1):
+        out.append(quader(sx * 0.6375 - 0.0375, sx * 0.6375 + 0.0375, y - 0.30, y + 0.30, 0.0, 0.05, SCHWARZ))
+        out.append(rohr([sx * 0.675, y, haken], [sx * (x + 0.04), y, haken], 0.012, METALL, 0.8))
+        for dy in (-breit / 2, breit / 2):
+            out.append(rohr([sx * x, y + dy, haken + 0.012], {'at': 'p:' + pt, 'off': [sx * x, dy, -0.022]}, 0.006,
+                            farbe))
     return out
