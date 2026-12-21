@@ -2050,7 +2050,7 @@
   "motion": "a-jumpsquat"
  },
  "ex-kb-clean": {
-  "motion": "m-kb-clean"
+  "motion": "a-kb-clean"
  },
  "ex-kb-goblet": {
   "motion": "m-squat-goblet"

@@ -1603,3 +1603,58 @@ mv('ex-jerk', _JE,
    {'cam': [-4.2, -1.5, 1.10], 'target': [0.0, -0.05, 1.05], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CN_PLATE),
    soll={'K': {'knieL': (70, 2), 'knieR': (25, 3)}, 'D': {'knieR': (30, 2)}})
+
+
+# ---------- #2282 Kettlebell Clean (einarmig, rechts) ----------
+KC_X, KC_OUT = 0.17, 15.0
+
+
+def kc_body(knee, lean, hy=None, heel=0.0):
+    return st_body(knee, lean, KC_X, KC_OUT, hy, heel)
+
+
+def kc_free_left(p, phi=4.0):
+    q = kb_hang_arm(p, 'L', phi, 0.20)
+    return {k: v for k, v in q.items() if not k.startswith('KBL')}
+
+
+KC_START = (55.0, 75.0, 0.30)
+KC_BACK = (35.0, 75.0, -48.0)
+
+
+def kc_poses():
+    from ablauf_lib import hand_to
+    s = kc_free_left(kc_body(*KC_START))
+    g = [0.0, -0.30, 0.105 + KB_DROP]
+    S = arm_exact(s, 'R', g, [-0.6, 0.3, 0.2])
+    S = dict(S, KBRx=g[0], KBRy=g[1], KBRz=0.105)
+    B = kc_free_left(kb_hang_arm(kc_body(*KC_BACK[:2]), 'R', KC_BACK[2], 0.0), -10.0)
+    H = kc_free_left(kb_hang_arm(kc_body(12.0, 25.0), 'R', 8.0, 0.05))
+    P = kc_free_left(kb_pull_arm(kc_body(6.0, 4.0), 'R', 0.30, fwd=0.12, gx=0.06))
+    Q = kc_free_left(kb_pull_arm(kc_body(5.0, 3.0), 'R', 0.40, fwd=0.17, gx=0.10))
+    C = kc_free_left(kb_rack_arm(kc_body(4.0, 2.0), 'R'))
+    Dp = lerp_pose(C, H, 0.4)                                           # Kugel rollt außen vom Unterarm
+    from lib import fk
+    w = fk(Dp, ROOT0)['forearmR'][1]
+    Dp.update(KBRx=w[0] - 0.12, KBRy=w[1] - 0.06, KBRz=w[2] - 0.05)
+    keys = [(0, 'S', S), (4, 'S1', S), (12, 'B', B), (16, 'H', H), (19, 'P', P), (21, 'Q', Q), (24, 'C', C), (32, 'C1', C),
+            (35, 'Dp', Dp), (38, 'H2', H), (45, 'B2', B), (54, 'S2', S)]
+    return timed(keys, 60)
+
+
+_KC, _KC_KEYS = kc_poses()
+mv('ex-kb-clean', _KC,
+   ('Kettlebell 16 kg 30 cm vor den Sprunggelenken; Stand etwas breiter als hüftbreit (Sprunggelenke 34 cm '
+    'auseinander), Fußspitzen 15° außen; Knie 55°, Rumpf 75° vor (Hüfte 127°), rechte Hand am Henkel.',
+    {'B': 'Rückschwung zwischen den Oberschenkeln, Unterarm an der Innenseite: Kugel 23 cm hinter den Sprunggelenken, '
+          '34 cm hoch.',
+     'P': 'Hüftstreckung: die Kettlebell steigt nah am Körper, der Ellbogen bleibt am Körper.',
+     'C': 'Einwickeln: Hand dreht um den Henkel, die Kugel legt sich auf den Unterarm; Rack: Hand vor dem Brustbein '
+          '(Griff 141 cm), Ellbogen an den Rippen.',
+     'H2': 'Zurück: die Kettlebell fällt aus dem Rack zwischen die Beine und wird abgestellt.'},
+    'Ellbogen am Körper; Kugel schlägt nicht.',
+    'Kettlebell schlägt auf den Unterarm; Schwung weit vor dem Körper.'),
+   seq_of(_KC_KEYS),
+   {'cam': [-2.6, -2.6, 1.10], 'target': [0.0, -0.05, 0.80], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'S': {'knieR': (55, 3)}})
