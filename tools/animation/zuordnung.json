@@ -3083,7 +3083,7 @@
   "motion": "m-rack-pull"
  },
  "ex-rack-delivery": {
-  "motion": "m-rack-delivery"
+  "motion": "a-rack-delivery"
  },
  "ex-rack-pull-with-bands": {
   "motion": "m-rack-pull-bands"

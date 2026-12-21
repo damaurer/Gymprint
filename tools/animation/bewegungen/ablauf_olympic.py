@@ -2503,3 +2503,29 @@ mv('ex-powersnatch', _PW,
    {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (105, 2)}, 'C': {'knieR': (65, 3)}})
+
+
+# ---------- #2302 Rack Delivery ----------
+# Vogelscheuchen-Haltung: Stange 112 cm, 5 cm vor der Fußmitte, Ellbogen hoch und außen (138 cm), Unterarme hängen;
+# Ellbogen schwingen nach vorn und oben um die Stange (Zwischenpose Stange 130 cm, Ellbogen vorn), Stange auf den
+# vorderen Schultern (147 cm, Ellbogen 130 cm), halten, zurück.
+def rd_poses():
+    S = lb_bar(lb_body(4.0, 2.0, 0.0), [0.0, LB_Y - 0.05, 1.12], LB_GX, 'high')
+    M = lb_bar(lb_body(4.0, 2.0, 0.0), [0.0, LB_Y - 0.05, 1.30], LB_GX, 'front')
+    C = lb_rack_at(4.0, 2.0)
+    keys = [(0, 'S', S), (4, 'S1', S), (7, 'M', M), (10, 'C', C), (24, 'C1', C), (34, 'M2', M), (46, 'S2', S)]
+    return timed(keys, 60)
+
+
+_RD, _RD_KEYS = rd_poses()
+mv('ex-rack-delivery', _RD,
+   ('Langhantel 20 kg, Stand hüftbreit; Hakengriff 55 cm; Vogelscheuchen-Haltung: Ellbogen hoch und außen (138 cm), '
+    'Unterarme hängen, Stange vor dem Bauch 112 cm.',
+    {'M': 'Drehen: Ellbogen schwingen schnell nach vorn und oben um die Stange, die Stange steigt nah am Körper.',
+     'C': 'Stange liegt auf den vorderen Schultern (147 cm), Ellbogen vorn (130 cm), Finger unter der Stange; halten.',
+     'S2': 'Zurück in die Vogelscheuchen-Haltung.'},
+    'Beine, Rumpf.',
+    'Stange kippt nach vorn.'),
+   seq_of(_RD_KEYS),
+   {'cam': [-2.8, -2.2, 1.30], 'target': [0.0, -0.05, 1.10], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=None))
