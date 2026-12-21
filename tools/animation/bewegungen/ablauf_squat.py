@@ -198,3 +198,39 @@ mv('ex-barbell-hack-squat', _HK,
    {'cam': [-2.6, -3.2, 0.90], 'target': [0.0, 0.0, 0.75], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=SQ_PLATE),
    soll={'B': {'knieR': (115, 2), 'rumpf': (12, 2), 'ellbogenR': (2, 3)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2318 Kniebeuge auf eine Bank ----------
+# Wie #2316 mit Stange 2 × 20 kg im Power Rack; Flachbank quer hinter der Figur (Polster 44 cm, Vorderkante 15 cm
+# hinter den Sprunggelenken). Absenken in 2,0 s bis Knie 111°, Rumpf 42° vor: Hüftgelenk 50 cm, 21 cm hinter den
+# Sprunggelenken; das Gesäß (tiefster Punkt 44 cm, Netzprüfung) tippt auf das Polster; Stange 89 cm. Kurz tippen,
+# aufrichten in 1,4 s.
+SB_LOW = (111.0, 42.0)
+SB_PAD_Y = 0.15 + 0.145
+SB_CAM = {'cam': [-2.4, -3.4, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 30}
+
+
+def sb_poses():
+    T = sq_back(*FS_TOP)
+    B = sq_back(*SB_LOW)
+    keys = [(0, 'T', T)] + sq_path(0, 48, FS_TOP, SB_LOW, step=6, name='D')[1:] + [(48, 'B', B), (53, 'B1', B)] + \
+        sq_path(53, 86, SB_LOW, FS_TOP, step=6, name='U')[1:] + [(86, 'T1', T)]
+    return timed(keys, 96)
+
+
+_SB, _SB_KEYS = sb_poses()
+mv('ex-barbell-squat-to-a-bench', _SB,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 137 cm), Flachbank quer hinter der Figur (Polster 44 cm, Vorderkante '
+    '15 cm hinter den Sprunggelenken); Fersen 40 cm auseinander, Fußspitzen 15° außen; Stange auf dem oberen Trapez '
+    'über der Fußmitte (147 cm), Hände 75 cm.',
+    {'D24': 'Absenken: Becken nach hinten, Knie in Richtung der Fußspitzen, Rumpf neigt sich vor.',
+     'B': 'Unten: Knie 111°, Rumpf 42° vor, Hüftgelenk 50 cm; das Gesäß tippt auf das Polster, ohne sich zu setzen; '
+          'Stange 89 cm.',
+     'U71': 'Sofort aufrichten, Umkehrung des Absenkens.'},
+    'Füße, Bank.',
+    'Hinsetzen; Abfedern vom Polster.'),
+   seq_of(_SB_KEYS),
+   SB_CAM,
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60) +
+   _GR.flachbank(0.0, SB_PAD_Y, laengs='x'),
+   soll={'B': {'knieR': (SB_LOW[0], 2), 'rumpf': (42, 2)}, 'T': {'knieR': (4, 2)}})

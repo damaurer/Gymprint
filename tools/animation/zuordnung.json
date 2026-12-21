@@ -318,7 +318,7 @@
   "motion": "m-silverback-shrug"
  },
  "ex-barbell-squat-to-a-bench": {
-  "motion": "m-squat-bench"
+  "motion": "a-barbell-squat-to-a-bench"
  },
  "ex-barbell-step-back-lunge": {
   "motion": "a-barbell-step-back-lunge"
