@@ -2795,7 +2795,7 @@
   "motion": "m-ohp-stand"
  },
  "ex-overhead-slam": {
-  "motion": "m-ball-slam"
+  "motion": "a-overhead-slam"
  },
  "ex-overhead-squat": {
   "motion": "m-squat-overhead"

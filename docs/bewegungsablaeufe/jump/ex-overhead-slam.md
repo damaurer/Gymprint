@@ -17,7 +17,8 @@ Stand schulterbreit, Ball vor dem Bauch.
 
 ## Ablauf (eine Wiederholung 2,0 s)
 
-1. **Hoch (0,0–0,5 s):** Arme gestreckt über den Kopf (Ball 235 cm), Fersen heben.
+1. **Hoch (0,0–0,5 s):** Arme gestreckt über den Kopf (Ballmitte 213 cm; höher reichen
+   gestreckte Arme auf den Ballen nicht), Fersen heben.
 2. **Slam (0,5–0,8 s):** Rumpf beugt, Arme schlagen nach unten, Ball trifft 30 cm vor den Füßen.
 3. **Fangen (0,8–1,4 s):** Ball springt bis Hüfthöhe zurück, Hände fangen in leichter Hocke (Knie 40°).
 4. **Bereit (1,4–2,0 s).**
@@ -26,7 +27,7 @@ Stand schulterbreit, Ball vor dem Bauch.
 
 | Punkt | Bahn |
 |---|---|
-| Ball | 235 cm → Boden → 80 cm |
+| Ball | 213 cm → Boden → 80 cm |
 
 ## Bleibt ruhig
 

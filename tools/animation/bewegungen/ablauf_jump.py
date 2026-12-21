@@ -2460,3 +2460,72 @@ mv('ex-medicine-ball-scoop-throw', _SC,
    {'cam': [-4.5, 0.3, 1.20], 'target': [0.0, 0.3, 1.10], 'lens': 30},
    props=[{'t': 'ball', 'r': 0.125, 'pt': 'BALL', 'color': '#3B4A6B'}],
    soll={'Q': {'knieR': (80, 1), 'huefteR': (90, 1), 'rumpf': (50, 2)}, 'L': {'knieR': (30, 1)}})
+
+
+# ---------- #2232 Überkopf-Slam ----------
+# Medizinball 4 kg (Ø 25 cm, springt zurück). Stand schulterbreit, Ball vor dem Bauch; hoch über den Kopf auf die Ballen,
+# dann Rumpf beugen und mit gestreckten Armen auf den Boden schlagen (30 cm vor den Fußspitzen); der Ball springt bis
+# 80 cm (Ballmitte) zurück und wird in leichter Hocke (Knie 40°) gefangen; zurück in den Stand.
+OS_R = 0.125
+OS_HIT = -(0.17 + 0.30)               # Aufprall: Ballmitte 30 cm vor den Fußspitzen (y)
+OS_TOP = 0.80                         # Abprall bis Ballmitte 80 cm
+
+
+def os_poses():
+    from ablauf_lib import joint
+    from ablauf_lunge import LG_STAND
+    S0 = sl_body(0.0, LG_STAND - 0.01, 3.0)
+    S = sl_hold(S0, [0.0, -0.28, 1.00], pole=(0.6, 0.3, -1.0))
+    U, _ = knee_at(lambda z: bt_arms(sl_body(0.0, z, -3.0, 0.10), 178.0), 2.0, 'R', 0.85, 1.15)
+    W, _ = knee_at(lambda z: bt_arms(sl_body(0.0, z, 15.0, 0.02), 120.0), 15.0, 'R', 0.80, 1.10)
+    D, _ = knee_at(lambda z: bt_arms(sl_body(0.06, z, 45.0), 20.0), 30.0, 'R', 0.70, 1.05)
+    C, _ = knee_at(lambda z: sl_hold(sl_body(0.06, z, 30.0), [0.0, OS_HIT, OS_TOP], pole=(0.6, 0.3, -1.0)), 40.0,
+                   'R', 0.70, 1.05)
+    nob = lambda p: {k: v for k, v in p.items() if not k.startswith('BALL')}
+    fig = [(0, 'S', S), (12, 'U', U), (15, 'W', W), (18, 'D', nob(D)), (28, 'C', C), (40, 'S1', S)]
+    rel = (D['BALLy'], D['BALLz'])
+    hit = (OS_HIT, OS_R)
+    t_up = math.sqrt(2 * (OS_TOP - OS_R) / G)
+    f_hit = 28 - t_up * FPS
+
+    def ball(f):
+        if f < 18 or f >= 28:
+            return None
+        if f <= f_hit:
+            u = (f - 18) / (f_hit - 18)
+            return (rel[0] + (hit[0] - rel[0]) * u, rel[1] + (hit[1] - rel[1]) * u)
+        t = (f - f_hit) / FPS
+        return (hit[0], OS_R + G * t_up * t - G * t * t / 2)
+    frames = sorted({f for f, _, _ in fig} | {19, 20, 22, 24, 26})
+    P, keys = {}, []
+    for f in frames:
+        i = max(j for j, (g, _, _) in enumerate(fig) if g <= f)
+        g0, name, p0 = fig[i]
+        if f == g0:
+            p, key = p0, name
+        else:
+            g1, _, p1 = fig[i + 1]
+            p, key = lerp_pose(p0, p1, (f - g0) / (g1 - g0)), 'B%d' % f
+        b = ball(f)
+        if b is not None:
+            p = dict(p, BALLx=0.0, BALLy=b[0], BALLz=b[1])
+        P[key] = p
+        keys.append((key, f))
+    keys = [(k, (keys[i + 1][1] if i + 1 < len(keys) else 48) - f) for i, (k, f) in enumerate(keys)]
+    return P, keys, (U['BALLz'], rel, f_hit)
+
+
+_OS, _OS_KEYS, _OS_Z = os_poses()
+mv('ex-overhead-slam', _OS,
+   ('Stand schulterbreit, Medizinball 4 kg (Ø 25 cm) vor dem Bauch.',
+    {'U': 'Hoch: Arme gestreckt über dem Kopf, Fersen 10 cm hoch, Körper ganz gestreckt; Ballmitte 213 cm.',
+     'W': 'Umkehr: die gestreckten Arme schlagen nach vorn unten.',
+     'D': 'Slam: Rumpf 45° gebeugt, Knie 30°; der Ball verlässt die Hände und trifft 30 cm vor den Fußspitzen auf.',
+     'C': 'Der Ball springt bis 80 cm zurück; Fang in leichter Hocke (Knie 40°).',
+     'S1': 'Bereit: Stand, Ball vor dem Bauch.'},
+    'Füße.',
+    'Der Ball trifft nicht die Füße.'),
+   bt_seq(_OS_KEYS),
+   {'cam': [-4.0, -0.2, 1.10], 'target': [0.0, -0.2, 1.05], 'lens': 32},
+   props=[{'t': 'ball', 'r': OS_R, 'pt': 'BALL', 'color': '#3B4A6B'}],
+   soll={'C': {'knieR': (40, 1)}, 'D': {'knieR': (30, 1)}})
