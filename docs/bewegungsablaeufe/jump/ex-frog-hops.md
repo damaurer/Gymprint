@@ -25,7 +25,7 @@ Tiefe Hocke: Knie 120°, Becken 45 cm, Rumpf 20° vor; Hände am Hinterkopf, Ell
 
 | Punkt | Bahn |
 |---|---|
-| Becken | flache Bögen 45 ↔ 90 cm, je 90 cm vor |
+| Becken | flache Bögen 45 → 91 (Absprung) → 98 (Flug) → 45 cm, je 90 cm vor |
 
 ## Bleibt ruhig
 

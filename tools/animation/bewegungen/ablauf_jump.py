@@ -1412,3 +1412,82 @@ mv('ex-freehand-jump-squat', _JS,
    bt_seq(_JS_KEYS),
    {'cam': [-1.9, -3.3, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    soll={'Q0': {'knieR': (110, 2), 'rumpf': (30, 2), 'becken': (None, None, 46)}, 'D0': {'knieR': (20, 2)}})
+
+
+# ---------- #2216 Froschsprünge ----------
+# Tiefe Hocke (Knie 120°, Becken 45 cm, Rumpf 20° vor), Hände am Hinterkopf, Ellbogen seitlich; Füße schulterbreit,
+# Spitzen 15° außen. Absprung schräg nach vorn oben (Becken bis 90 cm, 30 cm vor den Füßen), Flug 6 Bilder mit
+# angezogenen Knien, Landung 90 cm weiter auf den Ballen (Knie 40°), tief in die Hocke. Ein Sprung 22 Bilder (0,92 s),
+# drei im Clip; die Ansicht geht mit, Querstriche FH alle 90 cm.
+FH_X = 0.15
+FH_STEP = 0.90
+FH_N = 7
+
+
+def fh_hands(p):
+    from ablauf_lib import hand_body
+    for sd in 'LR':
+        p = hand_body(p, sd, (-0.06, 0.29, 0.05), (-0.1, 0.4, 1.0), hand=(0.2, 0.5, -0.8))
+    return p
+
+
+def fh_low(solve=False):
+    """Becken hinter den Sprunggelenken, bei dem die Hocke mit Knie 120° auf 45 cm sitzt."""
+    if not solve:
+        return FH_LOW
+    import messung
+    legs = {sd: ('g', 0.0, 0.0, 0.0, 0.0, FH_X, 15.0) for sd in 'LR'}
+    at = lambda hy: knee_at(lambda z: gs_pose(hy, z, 20.0, legs, head=-10.0), 120.0, 'R', 0.30, 0.80)[0]
+    return _bisect(lambda hy: messung.winkel(at(hy), ROOT0)[1]['becken'][2] - 45.0, 0.0, 0.40)
+
+
+FH_LOW = 0.2001                # fh_low(True)
+
+
+def fh_follow(p):
+    from ablauf_gang import _hip_y
+    hy = _hip_y(p)
+    q = dict(p, dy=p['dy'] - hy)
+    for i in range(FH_N):
+        y = (i * FH_STEP - hy) % (FH_N * FH_STEP) - FH_N * FH_STEP / 2
+        z = 0.0 if -2.6 < y < 2.0 else -0.30
+        q.update({'FH%dax' % i: -0.60, 'FH%day' % i: y, 'FH%daz' % i: z,
+                  'FH%dbx' % i: 0.60, 'FH%dby' % i: y, 'FH%dbz' % i: z})
+    return q
+
+
+def fh_poses():
+    legs = lambda fy, heel: {sd: ('g', fy, heel, 0.0, 0.0, FH_X, 15.0) for sd in 'LR'}
+    Q, zq = knee_at(lambda z: gs_pose(fh_low(), z, 20.0, legs(0.0, 0.0), head=-10.0), 120.0, 'R', 0.30, 0.80)
+    T = gs_pose(-0.30, 0.90, 25.0, legs(0.0, 0.15), head=-15.0)
+    L, zl = knee_at(lambda z: gs_pose(-FH_STEP + 0.10, z, 15.0, legs(-FH_STEP, 0.05), head=-8.0), 40.0, 'R', 0.60, 1.00)
+    zf, apex = ballistic(0.90, zl, 6)
+    y0, y1 = -0.30, -FH_STEP + 0.10
+    rep = [(0, 'Q', Q), (6, 'T', T)]
+    for f, lg in ((8, ('t', 50.0, 80.0, -20.0)), (10, ('t', 60.0, 100.0, -15.0))):
+        u = (f - 6) / 6
+        rep.append((f, 'F%d' % f, gs_pose(y0 + (y1 - y0) * u, zf(f - 6), 20.0, {sd: lg for sd in 'LR'}, head=-12.0)))
+    rep.append((12, 'L', L))
+    P, keys = {}, []
+    for k in range(3):
+        for f, n, p in rep:
+            P['%s%d' % (n, k)] = fh_follow(fh_hands(shift(p, (0.0, -FH_STEP * k, 0.0))))
+            keys.append(('%s%d' % (n, k), f + 22 * k))
+    keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else 66) - f) for i, (n, f) in enumerate(keys)]
+    return P, keys, (zq, apex, zl)
+
+
+_FH, _FH_KEYS, _FH_Z = fh_poses()
+mv('ex-frog-hops', _FH,
+   ('Tiefe Hocke: Knie 120°, Becken 45 cm, Rumpf 20° vor; Füße schulterbreit, Spitzen leicht außen; Hände am '
+    'Hinterkopf, Ellbogen seitlich.',
+    {'T0': 'Absprung schräg nach vorn oben: Becken steigt auf 91 cm.',
+     'F100': 'Flug: Knie ziehen wieder an, Zehen 20 bis 30 cm über dem Boden, Becken bis 98 cm.',
+     'L0': 'Landung 90 cm weiter vorn auf den Ballen, Knie 40°.',
+     'Q1': 'Tief in die Hocke; sofort der nächste Sprung.'},
+    'Hände am Kopf, Rumpf aufrecht; die Ansicht geht mit.',
+    'Keine hohen Sprünge.'),
+   bt_seq(_FH_KEYS),
+   {'cam': [-3.4, 0.0, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 32},
+   props=[__import__('geraete').rohr('p:FH%da' % i, 'p:FH%db' % i, 0.02, '#C8CCD4') for i in range(FH_N)],
+   soll={'Q0': {'knieR': (120, 2), 'rumpf': (20, 2), 'becken': (None, None, 45)}, 'L0': {'knieR': (40, 2)}})

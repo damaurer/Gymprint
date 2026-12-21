@@ -1540,7 +1540,7 @@
   "motion": "a-freehand-jump-squat"
  },
  "ex-frog-hops": {
-  "motion": "m-frog-hop"
+  "motion": "a-frog-hops"
  },
  "ex-frog-sit-ups": {
   "motion": "m-situp-frog"
