@@ -3887,7 +3887,7 @@
   "motion": "a-split-clean"
  },
  "ex-split-jerk": {
-  "motion": "m-split-jerk"
+  "motion": "a-split-jerk"
  },
  "ex-split-jump": {
   "motion": "a-split-jump"

@@ -18,14 +18,15 @@ Wie beim [Stoßen (Jerk)](ex-jerk.md).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-Gleiche Phasen wie beim Jerk: Dip 12 cm (0,0–0,3 s), Drive (0,3–0,45 s), Ausfallschritt-Fang (0,45–0,7 s; vorn 50 cm,
-hinten 50 cm, Stange 195 cm), Füße zusammen vorn zuerst (0,7–1,8 s), Senken (1,8–4,0 s).
+Gleiche Phasen wie beim Jerk: Dip (Knie 30°, Becken 3 cm; 0,0–0,3 s), Drive (0,3–0,45 s), Ausfallschritt-Fang
+(0,45–0,7 s; vorn 50 cm, Knie 70°; hinten 64 cm auf dem Ballen, Knie 25°; Stange 176 cm), Füße zusammen vorn zuerst
+(0,7–1,8 s), Senken (1,8–4,0 s).
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 142 cm | 130 → 207 cm | senkrecht |
+| Stange | 147 cm | 145 cm (Dip) → 176 cm (Schritt) → 205 cm | senkrecht |
 
 ## Bleibt ruhig
 

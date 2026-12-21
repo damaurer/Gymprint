@@ -2836,3 +2836,24 @@ mv('ex-split-clean', _SCL,
    {'cam': [-4.2, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
    soll={'S': {'knieR': (100, 2)}, 'C': {'knieL': (90, 2), 'knieR': (45, 3)}})
+
+
+# ---------- #2311 Ausfallstoßen (Split Jerk) ----------
+# Gleicher Ablauf wie das Stoßen (#2281): Dip (Knie 30°), Drive, Ausfallschritt-Fang (vorn 50 cm, Knie 70°, hinten
+# 64 cm auf dem Ballen, Knie 25°), Füße zusammen vorn zuerst, Stange vor dem Gesicht vorbei zurück auf die Schultern.
+_SPJ, _SPJ_KEYS = je_poses()
+mv('ex-split-jerk', _SPJ,
+   ('Langhantel 60 kg (Bumper) in der Frontposition auf den vorderen Schultern (Stange 147 cm), Griff 55 cm, Ellbogen '
+    'etwas tiefer als beim Umsetzen; Füße hüftbreit unter den Hüften, Fußspitzen 10° außen; Rumpf senkrecht.',
+    {'D': 'Dip: Knie 30°, Becken 3 cm tiefer, Hüfte bleibt über den Fersen.',
+     'V': 'Drive: über die Fersen umkehren, Fersen 3 cm hoch, die Stange springt von den Schultern (155 cm).',
+     'K': 'Ausfallschritt-Fang: links 50 cm vor (Schienbein senkrecht, Knie 70°), rechts 64 cm zurück auf dem Ballen '
+          '(Knie 25°); Stange mit gestreckten Armen 176 cm über dem Becken.',
+     'F1': 'Füße zusammen: vorderer Fuß 20 cm zurück, dann der hintere vor; Stand, Stange 205 cm.',
+     'R1': 'Senken: Stange vor dem Gesicht vorbei zurück auf die Schultern.'},
+    'Rumpf senkrecht.',
+    'Rücksprung: vorderer Fuß setzt zurück und hinten bleibt stehen.'),
+   seq_of(_SPJ_KEYS),
+   {'cam': [-4.2, -1.5, 1.30], 'target': [0.0, -0.05, 1.10], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CN_PLATE),
+   soll={'K': {'knieL': (70, 2), 'knieR': (25, 3)}, 'D': {'knieR': (30, 2)}})
