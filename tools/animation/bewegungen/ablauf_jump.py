@@ -2376,3 +2376,87 @@ mv('ex-medicine-ball-chest-pass', _MP,
    props=[{'t': 'ball', 'r': MP_R, 'pt': 'BALL', 'color': '#3B4A6B'},
           {'t': 'box', 'loc': [0.0, MP_WALL - 0.10, 1.5], 'scale': [1.6, 0.10, 1.5], 'color': '#5A5F6B'}],
    soll={'C': {'ellbogenR': (120, 2), 'knieR': (15, 1)}, 'R': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2231 Medizinball-Schaufelwurf ----------
+# Hocke mit Knie 80°, Hüfte 90°, Rumpf 50° vor, Ball (4 kg, Ø 25 cm) an gestreckten Armen zwischen den Füßen;
+# Streckung mit Absprung (Füße 10 cm), die gestreckten Arme schwingen den Ball vor dem Körper über den Kopf, Abwurf
+# leicht hinter dem Kopf nach hinten oben; der Ball verlässt das Bild nach hinten. Landung mit Knie 30°, Stand, zurück
+# in die Hocke (2,0 s).
+SC_SQ = (0.00341, 0.72208)            # sc_solve(): Becken y, Höhe für Knie 80° und Hüfte 90°
+SC_ARM = -20.0                        # Arme 20° hinter der Senkrechten: Ball zwischen den Fußspitzen
+SC_V = (4.5, 3.0)                     # Ball nach dem Abwurf: m/s nach hinten, nach oben
+
+
+def sc_squat(hy, hz):
+    return bt_arms(sl_body(hy, hz, 50.0), SC_ARM)
+
+
+def sc_solve():
+    import messung
+
+    def err(v):
+        w = messung.winkel(sc_squat(v[0], v[1]), ROOT0)[0]
+        return [w['knieR'] - 80.0, w['huefteR'] - 90.0]
+    hy, hz = 0.10, 0.60
+    for _ in range(30):
+        e = err((hy, hz))
+        d = 1e-3
+        a, b = err((hy + d, hz)), err((hy, hz + d))
+        j = [[(a[0] - e[0]) / d, (b[0] - e[0]) / d], [(a[1] - e[1]) / d, (b[1] - e[1]) / d]]
+        det = j[0][0] * j[1][1] - j[0][1] * j[1][0]
+        hy -= 0.7 * (e[0] * j[1][1] - e[1] * j[0][1]) / det
+        hz -= 0.7 * (j[0][0] * e[1] - j[1][0] * e[0]) / det
+    return hy, hz
+
+
+def sc_poses():
+    Q = sc_squat(*SC_SQ)
+    U, _ = knee_at(lambda z: bt_arms(sl_body(-0.02, z, 15.0, 0.10), 100.0), 15.0, 'R', 0.80, 1.10)
+    top = lambda lean, deg: knee_at(lambda z: bt_arms(sl_body(0.0, z, lean, 0.16), deg), 3.0, 'R', 0.85, 1.15)[0]
+    E = shift(top(0.0, 160.0), (0.0, 0.0, 0.10))
+    R = shift(top(-8.0, 190.0), (0.0, 0.0, 0.10))
+    nob = lambda p: {k: v for k, v in p.items() if not k.startswith('BALL')}
+    L, _ = knee_at(lambda z: bt_arms(sl_body(0.03, z, 15.0, 0.02), 90.0), 30.0, 'R', 0.70, 0.95)
+    N = bt_arms(bt_stand(), 5.0)
+    fig = [(0, 'Q', Q), (8, 'U', U), (10, 'E', E), (12, 'R', R), (18, 'L', nob(L)), (30, 'N', nob(N)),
+           (36, 'N1', nob(N))]
+    rel = (R['BALLy'], R['BALLz'])
+    frames = sorted({f for f, _, _ in fig} | set(range(12, 34, 2)))
+    P, keys = {}, []
+    for f in frames:
+        i = max(j for j, (g, _, _) in enumerate(fig) if g <= f)
+        g0, name, p0 = fig[i]
+        if f == g0:
+            p, key = p0, name
+        else:
+            g1, _, p1 = fig[i + 1]
+            p, key = lerp_pose(p0, p1, (f - g0) / (g1 - g0)), 'B%d' % f
+        if f > 12:
+            t = (f - 12) / FPS
+            y, z = rel[0] + SC_V[0] * t, rel[1] + SC_V[1] * t - G * t * t / 2
+            p = dict(p, BALLx=0.0, BALLy=y, BALLz=z if y < 3.6 else -2.0)
+        elif f > 0 and 'BALLy' not in p:
+            p = dict(p, BALLx=0.0, BALLy=rel[0], BALLz=rel[1])
+        P[key] = p
+        keys.append((key, f))
+    keys = [(k, (keys[i + 1][1] if i + 1 < len(keys) else 48) - f) for i, (k, f) in enumerate(keys)]
+    return P, keys, rel
+
+
+_SC, _SC_KEYS, _SC_REL = sc_poses()
+mv('ex-medicine-ball-scoop-throw', _SC,
+   ('Hocke schulterbreit: Knie 80°, Hüfte 90°, Rumpf 50° vor, Becken 73 cm; Medizinball 4 kg (Ø 25 cm) an gestreckten '
+    'Armen zwischen den Fußspitzen, Unterkante 32 cm über dem Boden; hinter der Figur freie Fläche.',
+    {'U': 'Hüfte stößt nach vorn, die Beine strecken sich explosiv; die gestreckten Arme schwingen den Ball vor dem '
+          'Körper hoch.',
+     'E': 'Füße 10 cm in der Luft, Arme fast senkrecht.',
+     'R': 'Abwurf leicht hinter dem Kopf (Ballmitte 217 cm), der Ball fliegt nach hinten oben aus dem Bild.',
+     'L': 'Landung: Knie federn bis 30°, Arme sinken.',
+     'N': 'Stand, dann zurück in die Hocke.'},
+    'Arme gestreckt.',
+    'Kein Rundrücken unten.'),
+   bt_seq(_SC_KEYS),
+   {'cam': [-4.5, 0.3, 1.20], 'target': [0.0, 0.3, 1.10], 'lens': 30},
+   props=[{'t': 'ball', 'r': 0.125, 'pt': 'BALL', 'color': '#3B4A6B'}],
+   soll={'Q': {'knieR': (80, 1), 'huefteR': (90, 1), 'rumpf': (50, 2)}, 'L': {'knieR': (30, 1)}})
