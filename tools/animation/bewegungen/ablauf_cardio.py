@@ -2465,3 +2465,80 @@ mv('ex-ski-machine', _SE, _SE_SPEC, se_seq([('Z', 14, 22)] * 3), _SE_CAM,
 
 # ---------- #2187 Seilspringen Grundschritt (wie #2170) ----------
 jr_mv('ex-skipping-standard')
+
+
+# ---------- #2188 Treppensteigen ----------
+# Treppe 17 cm hoch, 29 cm tief, mitlaufend: die Ansicht steigt gleichmäßig mit (Treppe fährt nach hinten unten). Ferse
+# 3 cm vor der Stufenkante (Sprunggelenk 9 cm). Doppelschritt 1,0 s (24 Bilder), je Schritt eine Stufe: Aufsatz rechts
+# Knie 70°, Hüfte 60° (Rumpf 8° vor); nach 0,25 s Knie 45°, links auf dem Ballen; nach 0,46 s linkes Knie 80° über der
+# Kante der Stufe, auf der rechts steht, rechtes Knie 29°, Becken 17 cm höher als beim Aufsatz.
+ST_RISE, ST_RUN = 0.17, 0.29
+ST_N, ST_C, ST_Z0 = 16, 5, 0.55          # Stufen (umlaufend), davon hinter der Standstufe, Höhe der Standstufe
+ST_POSES = (('T', 0, -0.1626, 0.9136), ('M', 6, -0.30, 1.0363), ('P', 11, -0.40, 1.08))
+
+
+def st_foot(s):
+    return -s * ST_RUN - 0.09
+
+
+def st_world(nm, hy, hz, side):
+    """Schritt mit side auf Stufe 1, das andere Bein von Stufe 0 (Welt, Standstufe 0 oben bei z 0)."""
+    o = _o(side)
+    if nm == 'T':
+        legs = {side: ('g', st_foot(1), 0.0, ST_RISE), o: ('g', st_foot(0), 0.0, 0.0)}
+    elif nm == 'M':
+        legs = {side: ('g', st_foot(1), 0.0, ST_RISE), o: ('g', st_foot(0), 0.20, 0.0)}
+    else:
+        legs = {side: ('g', st_foot(1), 0.0, ST_RISE), o: ('t', 30.0, 80.0, 0.0)}
+    sw = {'T': 25.0, 'M': 0.0, 'P': -20.0}[nm]
+    return gs_pose(hy, hz, 8.0, legs, arms={o: (sw, 60.0), side: (-sw, 60.0)})
+
+
+def st_frame(p, t):
+    """Weltpose auf die Ansicht bei Fortschritt t (Stufen): Standstufe der Ansicht bei ST_Z0; Treppe als Pose-Punkte
+    ST<b> (Mitte der Trittfläche oben), umlaufend: die hinterste Stufe springt im Bild zwischen zwei Schritten nach
+    vorn oben (hinten liegt sie dann unter dem Boden, vorn außerhalb des Bildes)."""
+    k = math.floor(t + 1e-9)
+    f = t - k
+    q = shift(p, (0.0, t * ST_RUN, ST_Z0 - t * ST_RISE))
+    for b in range(ST_N):
+        r = (b - k) % ST_N - ST_C - f
+        q.update({'ST%dx' % b: 0.0, 'ST%dy' % b: -r * ST_RUN - ST_RUN / 2, 'ST%dz' % b: ST_Z0 + r * ST_RISE})
+    return q
+
+
+def st_poses(n):
+    P, names = {}, []
+    for h in range(2 * n):
+        side = 'R' if h % 2 == 0 else 'L'
+        for nm, fr, hy, hz in ST_POSES:
+            w = st_world(nm, hy, hz, side)
+            key = '%s%s%d' % (nm, side, h // 2)
+            # Welt: dieser Schritt beginnt auf Stufe h; die Pose ist für Stufe 0 gebaut, also um h Stufen versetzt
+            P[key] = st_frame(shift(w, (0.0, -h * ST_RUN, h * ST_RISE)), h + fr / 12.0)
+            names.append((key, fr))
+    seq = []
+    for i, (a, fr) in enumerate(names):
+        b, fb = names[(i + 1) % len(names)]
+        seq.append([a, b, (fb if fb else 12) - fr])
+    return P, seq
+
+
+def st_props():
+    return [{'t': 'box', 'loc': [0.0, 0.0, -1.50], 'scale': [0.55, ST_RUN / 2, 1.50], 'color': '#3A3F4A',
+             'pt': 'ST%d' % b} for b in range(ST_N)]
+
+
+_ST, _ST_SEQ = st_poses(4)
+mv('ex-stair-climbing', _ST,
+   ('Treppe 17 cm hoch, 29 cm tief; aufwärts, die Ansicht steigt mit. Rumpf 8° vor, Ellbogen 60°.',
+    {'TR0': 'Aufsatz rechts: ganzer Fuß auf der nächsten Stufe, Ferse 3 cm vor der Kante, Knie 70°, Hüfte 60°.',
+     'MR0': 'Hochdrücken: rechtes Knie 45°; links auf dem Ballen.',
+     'PR0': 'Linkes Knie 80°, der Fuß schwingt über die Kante der Stufe, auf der rechts steht; Becken 17 cm höher als '
+            'beim Aufsatz.'},
+    'Rumpf.',
+    'Ganzer Fuß auf der Stufe; kein Geländer.'),
+   _ST_SEQ,
+   {'cam': [-4.4, -0.15, 1.75], 'target': [0.0, -0.15, 1.35], 'lens': 35},
+   props=st_props(),
+   soll={'TR0': {'knieR': (70, 2), 'huefteR': (60, 2)}, 'PR0': {'knieL': (80, 2)}})

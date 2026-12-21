@@ -3929,7 +3929,7 @@
   "motion": "m-squat-smith-narrow"
  },
  "ex-stair-climbing": {
-  "motion": "m-stairs"
+  "motion": "a-stair-climbing"
  },
  "ex-stairmaster": {
   "motion": "m-stairmaster"

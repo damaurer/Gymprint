@@ -18,8 +18,9 @@ Rumpf 8° vor; Ellbogen 60°.
 ## Ablauf (ein Doppelschritt 1,0 s, je Schritt eine Stufe)
 
 1. **Aufsatz rechts (0,0 s):** ganzer Fuß auf der nächsten Stufe, Ferse 3 cm vor der Stufenkante, Knie 70°, Hüfte 60°.
-2. **Hochdrücken (0,0–0,45 s):** Knie und Hüfte strecken, Becken steigt 17 cm; linker Fuß drückt kurz über die Zehen ab.
-3. **Schwung links (0,45–0,6 s):** Knie 80°, Fuß 8 cm über der Kante der übersprungenen Stufe hinweg.
+2. **Hochdrücken (0,0–0,46 s):** Knie und Hüfte strecken (nach 0,25 s Knie 45°, am Ende Knie 29°, Hüfte 21°), Becken
+   steigt 17 cm; linker Fuß drückt bis 0,25 s über die Zehen ab.
+3. **Schwung links (0,25–0,5 s):** Knie 80°, Fuß 8 cm über die Stufe, auf der rechts steht, hinweg zur nächsten.
 4. **Links (0,5–1,0 s):** gespiegelt.
 
 ## Wege
