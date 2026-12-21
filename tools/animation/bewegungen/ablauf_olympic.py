@@ -2979,3 +2979,22 @@ mv('ex-two-arm-kettlebell-clean', _TKC,
    {'cam': [-1.9, -3.3, 1.20], 'target': [0.0, 0.0, 0.90], 'lens': 30},
    props=kb_rack_props('L', KB_BLUE) + kb_rack_props('R', KB_BLUE),
    soll={'S': {'knieR': (60, 3)}})
+
+
+# ---------- #2315 Stoßen mit zwei Kettlebells (12 kg) ----------
+# Ablauf wie #2269 (jd_poses): Dip 10 cm, Drive, zweiter Dip mit gestreckten Armen, aufrichten, zurück ins Rack.
+_TKJ, _TKJ_KEYS = jd_poses()
+mv('ex-two-arm-kettlebell-jerk', _TKJ,
+   ('Zwei 12-kg-Kettlebells im Rack (Griffe 141 cm, Kugeln außen auf den Unterarmen), Ellbogen an den Rippen; Stand '
+    'schulterbreit, Fußspitzen 15° außen.',
+    {'D': 'Dip: Knie 56°, Becken 10 cm tiefer, Rumpf aufrecht.',
+     'V': 'Drive: schnell umkehren, Beine strecken, Fersen hoch, die Kettlebells steigen.',
+     'K': 'Zweiter Dip: Fang mit gestreckten Armen in der kleinen Kniebeuge (Knie 56°).',
+     'O': 'Aufrichten: Kettlebells über dem Kopf, Griffe 205 cm.',
+     'R1': 'Zurück ins Rack, Knie federn ab.'},
+    'Rumpf.',
+    'Drücken aus den Armen.'),
+   seq_of(_TKJ_KEYS),
+   {'cam': [-1.9, -3.3, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 30},
+   props=kb_rack_props('L', KB_BLUE) + kb_rack_props('R', KB_BLUE),
+   soll={'D': {'knieR': (56.5, 3)}, 'O': {'ellbogenR': (0, 4)}})
