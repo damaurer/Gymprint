@@ -1739,3 +1739,54 @@ mv('ex-jumpsquat', _JQ,
    bt_seq(_JQ_KEYS),
    {'cam': [-1.9, -3.3, 1.00], 'target': [0.0, 0.0, 1.00], 'lens': 30},
    soll={'Q0': {'knieR': (100, 2), 'huefteR': (95, 2), 'rumpf': (35, 2)}, 'D0': {'knieR': (20, 2)}})
+
+
+# ---------- #2222 Hocksprung, Knie zu den Händen ----------
+# Stand hüftbreit (Sprunggelenke ±11 cm), Knie 15°; Hände waagerecht vor der Brust (Handflächen nach unten, 130 cm),
+# Ellbogen seitlich. Gegenbewegung bis Knie 50°, Absprung, Knie hoch bis Hüfte 120° (Hände bleiben, die Kniegelenke kommen
+# bis 12 cm unter die Handflächen), Beine strecken sich nach unten, Landung auf den Ballen, Knie federn bis 40°.
+KT_X = 0.11
+
+
+def kt_hands(p):
+    from ablauf_lib import hand_body
+    for sd in 'LR':
+        p = hand_body(p, sd, (0.28, -0.16, 0.07), (-0.2, 0.0, 1.0), hand=(0.5, 0.0, -0.3))
+    return p
+
+
+def kt_stand(hy, knee, lean, heel=0.0):
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, KT_X) for sd in 'LR'}
+    p, z = knee_at(lambda z: gs_pose(hy, z, lean, legs, head=0.0), knee, 'R', 0.50, 1.10)
+    return kt_hands(p), z
+
+
+def kt_poses():
+    S, zs = kt_stand(0.02, 15.0, 3.0)
+    C, zc = kt_stand(0.06, 50.0, 20.0)
+    T, zt = kt_stand(-0.02, 5.0, 5.0, heel=0.15)
+    L, zl = kt_stand(0.04, 40.0, 15.0, heel=0.0)
+    D, zd = kt_stand(0.0, 15.0, 5.0, heel=0.06)
+    zf, apex = ballistic(zt, zd, 8)
+    air = lambda f, legs: kt_hands(gs_pose(0.0, zf(f), 0.0, {sd: legs for sd in 'LR'}, head=0.0))
+    keys = [(0, 'S', S), (5, 'C', C), (8, 'T', T), (10, 'R', air(2, ('t', 70.0, 90.0, -30.0))),
+            (12, 'A', air(4, ('t', 120.0, 120.0, -20.0))), (14, 'E', air(6, ('t', 40.0, 40.0, -30.0))), (16, 'D', D),
+            (21, 'L', L)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 24) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zc, apex, zl)
+
+
+_KT, _KT_KEYS, _KT_Z = kt_poses()
+mv('ex-knee-tuck-jump', _KT,
+   ('Stand hüftbreit, Knie 15°; Hände waagerecht vor der Brust (126 cm hoch, Handflächen nach unten), Ellbogen '
+    'seitlich; Becken 93 cm.',
+    {'C': 'Gegenbewegung: Knie 50°, Becken 85 cm.',
+     'T': 'Absprung über die Ballen.',
+     'A': 'Knie hoch: Hüfte 120° gebeugt, Kniegelenke 138 cm hoch, 12 cm unter den Handflächen; Becken 115 cm.',
+     'E': 'Die Beine strecken sich nach unten.',
+     'L': 'Landung auf den Ballen, Knie federn bis 40° (Becken 88 cm).'},
+    'Hände auf Brusthöhe.',
+    'Hände gehen den Knien nicht entgegen.'),
+   bt_seq(_KT_KEYS),
+   {'cam': [-3.6, 0.0, 1.00], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   soll={'C': {'knieR': (50, 2)}, 'A': {'huefteR': (120, 2)}, 'L': {'knieR': (40, 2)}})
