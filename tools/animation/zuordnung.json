@@ -364,7 +364,7 @@
   "motion": "m-cable-lateral-behind"
  },
  "ex-belt-squat": {
-  "motion": "m-belt-squat"
+  "motion": "a-belt-squat"
  },
  "ex-bench": {
   "motion": "m-bench-press"

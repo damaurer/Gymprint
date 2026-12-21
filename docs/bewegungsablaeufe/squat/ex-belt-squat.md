@@ -10,7 +10,8 @@ Oberkörper tief in die Hocke, die Hände halten nur leicht den Bügel.
 ## Gerät und Aufbau
 
 [Belt-Squat-Maschine](../geraete/belt-squat.md): Plattform 20 cm hoch, Schlitz in der Mitte, Kette vom Hebelarm zum
-Gurt, Haltebügel 105 cm über der Plattform, 50 cm vor der Figur.
+Gurt, Haltebügel 105 cm über der Plattform, 35 cm vor den Sprunggelenken (50 cm wären mit dem Arm nicht
+zu erreichen).
 
 ## Ausgangsposition
 
@@ -20,9 +21,10 @@ Schritt, Kette senkrecht gespannt durch den Schlitz. Hände liegen locker auf de
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Knie 15 cm vor, 6 cm außen, Becken 6 cm zurück, Rumpf 10° vor; Hüftgelenk (über der
-   Plattform) 90 → 40 cm, Knie 130°, Hüfte 110°. Kette und Karabiner sinken 50 cm senkrecht durch den Schlitz;
-   Hände gleiten 5 cm am Bügel zurück, die Ellbogen strecken sich.
+1. **Absenken (0,0–2,0 s):** Knie 21 cm vor, 6 cm außen, Becken 18 cm zurück, Rumpf 10° vor; Hüftgelenk (über der
+   Plattform) 92 → 35 cm, Knie 130°, Hüfte 108° (mit nur 6 cm zurück bliebe die Hüfte bei 88°). Kette und Karabiner
+   sinken 57 cm senkrecht zum Schlitz; Hände gleiten 5 cm am Bügel zurück, die Ellbogen beugen sich von 58° auf 81°
+   (der Bügel liegt unten über den Schultern).
 2. **Umkehr (2,0–2,2 s).**
 3. **Aufstehen (2,2–3,6 s):** Druck über die Fußmitte, Kette hebt sich.
 4. **Oben (3,6–4,0 s).**
@@ -31,9 +33,9 @@ Schritt, Kette senkrecht gespannt durch den Schlitz. Hände liegen locker auf de
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 90 cm über der Plattform | 40 cm | fast senkrecht |
-| Karabiner | 60 cm über der Plattform | 10 cm | senkrecht im Schlitz |
-| Kopf | 170 cm | 122 cm | senkrecht |
+| Hüftgelenk | 92 cm über der Plattform | 35 cm, 18 cm zurück | Bogen nach hinten unten |
+| Karabiner | 62 cm über der Plattform | 5 cm | senkrecht über dem Schlitz |
+| Kopf | 174 cm | 116 cm | senkrecht |
 
 ## Bleibt ruhig
 

@@ -983,3 +983,23 @@ def stepmill_rahmen(front_y, z_hand, mitte_x=0.0):
                 rohr([hx, front_y, z_hand], [hx, front_y + 1.05, z_hand], 0.018, '#9AA3B2', 0.6),
                 rohr([hx, front_y + 1.05, z_hand], [hx, front_y + 1.35, 0.08], 0.022, SCHWARZ)]
     return out
+
+
+# ---------- Belt-Squat-Maschine (belt-squat.md, #1889) ----------
+LEDER = '#6B4423'
+
+
+def belt_squat(platte=0.20, griff_y=-0.35, griff_z=1.25, breit=0.70, gurt='BELT', kette='CH'):
+    """Plattform 120 × 80 × 20 cm mit Schlitz in der Mitte (Hebelarm darunter, verdeckt), U-Bügel vorn auf griff_z;
+    Hüftgurt (Leder, 10 cm breit) als kurzer Zylinder zwischen den Pose-Punkten <gurt>T/<gurt>B, Ketten vom Gurt
+    vorn (<gurt>F) und hinten (<gurt>H) zum Karabiner <kette>K und von dort senkrecht in den Schlitz (<kette>S)."""
+    out = [quader(-0.60, 0.60, -0.40, 0.40, 0.0, platte, SCHWARZ),
+           quader(-0.035, 0.035, -0.22, 0.22, platte, platte + 0.002, '#050608')]
+    for sx in (-1, 1):
+        out.append(rohr([sx * breit / 2, griff_y - 0.02, platte], [sx * breit / 2, griff_y, griff_z], 0.022))
+    out.append(rohr([-breit / 2, griff_y, griff_z], [breit / 2, griff_y, griff_z], 0.016, METALL, 0.9))
+    out.append(rohr({'at': 'p:' + gurt + 'T'}, {'at': 'p:' + gurt + 'B'}, 0.165, LEDER))
+    for a in ('F', 'H'):
+        out.append(rohr({'at': 'p:' + gurt + a}, {'at': 'p:' + kette + 'K'}, 0.009, METALL, 0.9))
+    out.append(rohr({'at': 'p:' + kette + 'K'}, {'at': 'p:' + kette + 'S'}, 0.010, METALL, 0.9))
+    return out

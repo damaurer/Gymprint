@@ -234,3 +234,71 @@ mv('ex-barbell-squat-to-a-bench', _SB,
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60) +
    _GR.flachbank(0.0, SB_PAD_Y, laengs='x'),
    soll={'B': {'knieR': (SB_LOW[0], 2), 'rumpf': (42, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2319 Belt Squat ----------
+# Belt-Squat-Maschine (#1889): Plattform 20 cm, Fersen 45 cm auseinander, Fußspitzen 20° außen; Hüftgurt auf Höhe der
+# Hüftgelenke, Karabiner 30 cm darunter, Kette senkrecht in den Schlitz. Hände locker am Bügel (105 cm über der
+# Plattform, 35 cm vor den Sprunggelenken: 50 cm wären mit dem Arm nicht zu erreichen). Absenken in 2,0 s bis Knie
+# 130°, Hüfte 108°, Rumpf 10° vor: Hüftgelenk 90 → 35 cm über der Plattform, Becken 18 cm zurück; aufstehen in 1,4 s.
+BS_PLATE = 0.20
+BS_FEET = dict(x=0.225, out=20.0)
+BS_TOP = (4.0, 0.0, 0.0)
+BS_LOW = (130.0, 10.0, 0.18)
+BS_GRIP = (0.25, -0.35, 1.25)
+
+
+def bs_pose(knee, lean, hy, grip_y):
+    p = sq_body(knee, lean, hy, **BS_FEET)
+    p['dz'] = p.get('dz', 0.0) + BS_PLATE
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = OL['arm_exact'](p, sd, [sx * BS_GRIP[0], grip_y, BS_GRIP[2]], [sx * 0.6, 0.6, -0.4])
+    f = fk(p, ROOT0)
+    c = [(f['thighL'][0][i] + f['thighR'][0][i]) / 2 for i in range(3)]
+    s = f['spine'][0]
+    u = [s[i] - c[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in u))
+    u = [v / n for v in u]
+    fw = [0.0, -u[2], u[1]]                       # vorn, senkrecht zur Beckenachse (Welt −y = vorn)
+    pts = {'BELTT': [c[i] + 0.05 * u[i] for i in range(3)], 'BELTB': [c[i] - 0.05 * u[i] for i in range(3)],
+           'BELTF': [c[i] + 0.15 * fw[i] - 0.05 * u[i] for i in range(3)],
+           'BELTH': [c[i] - 0.15 * fw[i] - 0.05 * u[i] for i in range(3)],
+           'CHK': [c[0], c[1], c[2] - 0.30], 'CHS': [0.0, 0.0, BS_PLATE]}
+    for k, v in pts.items():
+        p.update({k + 'x': v[0], k + 'y': v[1], k + 'z': v[2]})
+    return p
+
+
+def bs_path(f0, f1, a, b, ga, gb, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), bs_pose(*[a[i] + (b[i] - a[i]) * s for i in range(3)], ga + (gb - ga) * s)))
+    return out
+
+
+def bs_poses():
+    g0, g1 = BS_GRIP[1], BS_GRIP[1] + 0.05
+    T = bs_pose(*BS_TOP, g0)
+    B = bs_pose(*BS_LOW, g1)
+    keys = [(0, 'T', T)] + bs_path(0, 48, BS_TOP, BS_LOW, g0, g1)[1:] + [(48, 'B', B), (53, 'B1', B)] + \
+        bs_path(53, 86, BS_LOW, BS_TOP, g1, g0, name='U')[1:] + [(86, 'T1', T)]
+    return timed(keys, 96)
+
+
+_BS, _BS_KEYS = bs_poses()
+mv('ex-belt-squat', _BS,
+   ('Belt-Squat-Maschine: Plattform 20 cm hoch mit Schlitz in der Mitte; Fersen 45 cm auseinander links und rechts vom '
+    'Schlitz, Fußspitzen 20° außen; Hüftgurt (10 cm breit) auf Höhe der Hüftgelenke, Karabiner 30 cm darunter zwischen '
+    'den Oberschenkeln, Kette senkrecht durch den Schlitz; Hände locker am Bügel (105 cm über der Plattform); Rumpf '
+    'senkrecht.',
+    {'D30': 'Absenken: Knie nach vorn und außen, Becken zurück, Rumpf 10° vor; Kette und Karabiner sinken senkrecht.',
+     'B': 'Unten: Knie 130°, Hüfte 108°, Hüftgelenk 35 cm über der Plattform; Karabiner 5 cm über dem Schlitz; die '
+          'Hände gleiten 5 cm am Bügel zurück, die Ellbogen beugen sich (der Bügel liegt jetzt über den Schultern).',
+     'U71': 'Aufstehen mit Druck über die Fußmitte, die Kette hebt sich.'},
+    'Rumpf aufrecht, Füße, Gurt sitzt fest am Becken.',
+    'Ziehen am Bügel; Gewicht auf dem Rücken.'),
+   seq_of(_BS_KEYS),
+   {'cam': [-2.6, -3.0, 1.10], 'target': [0.0, 0.0, 0.85], 'lens': 30},
+   props=_GR.belt_squat(BS_PLATE, BS_GRIP[1], BS_GRIP[2], 2 * BS_GRIP[0] + 0.20),
+   soll={'B': {'knieR': (130, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (4, 2)}})
