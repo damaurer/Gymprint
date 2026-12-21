@@ -833,6 +833,41 @@ def liegeergometer(sitz, lehne, bb, griff_y, breit=0.50):
     return out
 
 
+# ---------- Rudergerät (cardiogeraete.md, #1890) ----------
+def rudergeraet(fuss_y, hinten_y, sitz_z=0.35, rad=(-0.95, 0.52), sitz_pt='SEAT', griff='HD'):
+    """Rudergerät: Schiene (Oberkante sitz_z − 0,06) von fuss_y − 0,35 bis hinten_y, Rollsitz 30 × 25 cm am Pose-Punkt
+    sitz_pt (Mitte der Oberseite), Fußbretter vorn um die Sprunggelenke bei fuss_y (30° geneigt, Schlaufen über dem
+    Rist), Lüftergehäuse Ø 50 cm um rad = (y, z); Griffstange 55 cm zwischen den Pose-Punkten <griff>L/<griff>R, Kette vom
+    Gehäuse zur Griffmitte <griff>M."""
+    ry, rz = rad
+    dunkel, grau, hell = '#1B1E24', '#3A3E48', '#2B2E36'
+    top = sitz_z - 0.06
+    out = [rohr([0.0, fuss_y - 0.35, top - 0.03], [0.0, hinten_y, top - 0.03], 0.035, '#9AA0AB', 0.5),   # Schiene
+           quader(-0.03, 0.03, fuss_y - 0.35, hinten_y, top - 0.07, top - 0.03, grau),
+           quader(-0.25, 0.25, hinten_y - 0.08, hinten_y, 0.0, 0.05, dunkel),                    # hinterer Fuß
+           rohr([0.0, hinten_y - 0.04, 0.05], [0.0, hinten_y - 0.04, top - 0.07], 0.03, dunkel),
+           quader(-0.28, 0.28, ry - 0.05, ry + 0.30, 0.0, 0.05, dunkel),                          # vorderer Fuß
+           quader(-0.06, 0.06, ry - 0.02, ry + 0.22, 0.05, rz - 0.24, dunkel),                    # Ständer
+           rohr([0.0, ry + 0.25, rz - 0.20], [0.0, fuss_y - 0.20, top - 0.05], 0.045, dunkel),    # Holm zum Gehäuse
+           quader(-0.10, 0.10, ry - 0.25, ry + 0.25, rz - 0.25, rz + 0.25, hell),                 # Lüftergehäuse
+           rohr([-0.11, ry, rz], [0.11, ry, rz], 0.20, '#20232A'),
+           rohr([0.0, ry + 0.10, rz + 0.25], [0.0, ry + 0.05, rz + 0.55], 0.02, grau),            # Monitorarm
+           kipp_quader([0.0, ry + 0.08, rz + 0.62], [0.09, 0.03, 0.07], 20, '#1E2128'),            # Monitor
+           {'t': 'box', 'loc': [0.0, 0.0, -0.035], 'scale': [0.15, 0.125, 0.035], 'color': '#20232A', 'pt': sitz_pt},
+           {'t': 'box', 'loc': [0.0, 0.0, -0.09], 'scale': [0.06, 0.10, 0.02], 'color': grau, 'pt': sitz_pt},
+           rohr([0.0, ry + 0.26, rz + 0.03], 'p:%sM' % griff, 0.006, '#6B707B', 0.6),               # Kette
+           rohr('p:%sL' % griff, 'p:%sR' % griff, 0.014, '#9AA0AB', 0.6),                          # Griffstange
+           rohr('p:%sL' % griff, 'p:%sL2' % griff, 0.017, '#15171C'),
+           rohr('p:%sR' % griff, 'p:%sR2' % griff, 0.017, '#15171C')]
+    a = math.radians(60.0)                       # Brett 30° gegen die Senkrechte geneigt (Oberkante hinten)
+    for sx in (-1, 1):
+        x = sx * 0.11
+        c = [x, fuss_y - 0.04, top + 0.02]
+        out.append(kipp_quader(c, [0.06, 0.012, 0.16], -30, '#2B2E36'))
+        out.append(rohr([x - 0.06, fuss_y + 0.02, top + 0.05], [x + 0.06, fuss_y + 0.02, top + 0.05], 0.012, '#15171C'))
+    return out
+
+
 # ---------- Fahrrad Straße/Trekking (cardiogeraete.md, #1890) ----------
 def fahrrad(bb, sattel, lenker, hinten_y, vorn_y, r_rad=0.35, breit=0.45):
     """Fahrrad: Tretlager bb = (y, z), Sattel mit Oberseite bei sattel = (y, z) (Mitte der Sitzfläche), Lenker quer

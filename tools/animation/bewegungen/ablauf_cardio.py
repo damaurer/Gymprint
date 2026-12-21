@@ -2030,3 +2030,117 @@ mv('ex-recumbent-bike', _RB,
    {'cam': [-3.6, -0.30, 1.00], 'target': [0.0, -0.30, 0.65], 'lens': 32},
    props=__import__('geraete').liegeergometer(RB_SEAT, 30.0, RB_BB, RB_GRIP_Y) + crank_props(RB_BB),
    soll={'A2': {'knieR': (20, 3), 'huefteR': (58, 3)}, 'A6': {'knieR': (106, 3)}})
+
+
+# ---------- Rudergerät (#2178–#2180) ----------
+# Rudergerät (#1890): Sitzoberseite 35 cm (Hüftgelenke 9 cm darüber), Sprunggelenke fest in den Fußbrettern. Auslage:
+# Knie 120°, Schienbeine senkrecht (Sprunggelenk 39 cm vor der Hüfte, 26 cm hoch), Rumpf 30° vor, Arme gestreckt, Griff
+# 55 cm hoch. Endzug: Beine fast gestreckt (Knie 5°: der Sitz rollt 43 cm, weiter reicht das Bein nicht), Rumpf 20°
+# zurück, Griff am unteren Brustkorb. Der Griff läuft auf einer Geraden.
+RW_HZ = 0.44
+RW_ANK = (-0.3889, 0.2625)
+RW_GX = 0.22
+RW_LEAN = (30.0, -20.0)
+
+
+def rw_body(hy, lean, knee=None):
+    p = body((0.0, hy, RW_HZ), lean, head=lean * 0.4)
+    f = [0.0, -math.cos(math.radians(55.0)), math.sin(math.radians(55.0))]     # Fuß im Brett, Spitze 55° hoch
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.10, RW_ANK[0], RW_ANK[1]], pole=(sx * 0.1, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, f)
+    p['SEATx'], p['SEATy'], p['SEATz'] = 0.0, hy + 0.03, RW_HZ - 0.09
+    return p
+
+
+def rw_hip_for_knee(knee):
+    import messung
+    from ablauf_sprint import _bisect
+    return _bisect(lambda y: messung.winkel(rw_body(y, 0.0), ROOT0)[0]['knieR'] - knee, 0.0, 0.50)
+
+
+def _rw_handle(p, h):
+    from ablauf_carry import arm_exact
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * RW_GX, h[0], h[1]], [sx * 0.5, 1.0, -0.2])
+    p['HDLx'], p['HDLy'], p['HDLz'] = 0.275, h[0], h[1]
+    p['HDRx'], p['HDRy'], p['HDRz'] = -0.275, h[0], h[1]
+    p['HDL2x'], p['HDL2y'], p['HDL2z'] = 0.15, h[0], h[1]
+    p['HDR2x'], p['HDR2y'], p['HDR2z'] = -0.15, h[0], h[1]
+    p['HDMx'], p['HDMy'], p['HDMz'] = 0.0, h[0], h[1]
+    return p
+
+
+def rw_reach(p, line):
+    """Gestreckte Arme: Griff auf der Geraden line = (Auslage, Endzug), so weit vorn, wie die Arme reichen."""
+    from ablauf_carry import _arm_len
+    from ablauf_sprint import _bisect
+    sh = joint(p, 'upperarmR')
+    L = _arm_len('R') - 1e-4
+    (y0, z0), (y1, z1) = line
+    at = lambda t: (y0 + (y1 - y0) * t, z0 + (z1 - z0) * t)
+
+    def d(t):
+        y, z = at(t)
+        return math.sqrt((-RW_GX - sh[0]) ** 2 + (y - sh[1]) ** 2 + (z - sh[2]) ** 2) - L
+    return _rw_handle(p, at(_bisect(lambda t: -d(t), -0.5, 1.0)))
+
+
+def rw_poses():
+    import messung
+    from ablauf_carry import _arm_len
+    y_end = rw_hip_for_knee(5.0)
+    # Auslage: Griff 55 cm hoch, gestreckte Arme
+    C = rw_body(0.0, RW_LEAN[0])
+    sh = joint(C, 'upperarmR')
+    L = _arm_len('R') - 1e-4
+    dz = 0.55 - sh[2]
+    cy = sh[1] - math.sqrt(L * L - dz * dz - (RW_GX - abs(sh[0])) ** 2)
+    F = rw_body(y_end, RW_LEAN[1])
+    sf = joint(F, 'upperarmR')
+    fin = (sf[1] - 0.24, sf[2] - 0.20)                 # unterer Brustkorb, Griff knapp davor
+    line = ((cy, 0.55), fin)
+    P = {'C': _rw_handle(C, (cy, 0.55))}
+    P['D'] = rw_reach(rw_body(y_end, RW_LEAN[0]), line)                 # Beine gestreckt, Rumpf noch vor
+    P['B'] = rw_reach(rw_body(y_end, RW_LEAN[1]), line)                 # Rumpf zurück, Arme gestreckt
+    P['F'] = _rw_handle(F, fin)                                         # Arme gebeugt
+    P['A'] = rw_reach(rw_body(y_end, 0.0), line)                        # Rückweg: Arme gestreckt, Rumpf aufrecht
+    P['V'] = rw_reach(rw_body(y_end, RW_LEAN[0]), line)                 # Rumpf vor, dann Knie beugen
+    P['K'] = rw_reach(rw_body(y_end * 0.5, RW_LEAN[0]), line)           # Sitz auf halbem Weg nach vorn
+    return P, line, y_end
+
+
+_RW, _RW_LINE, _RW_END = rw_poses()
+
+
+def rw_stroke(drive, back):
+    """Ein Schlag: drive = Bilder (Beine, Rumpf, Arme), back = Bilder (Arme vor, Rumpf vor, Sitz halb, Sitz vorn)."""
+    return [['C', 'D', drive[0]], ['D', 'B', drive[1]], ['B', 'F', drive[2]],
+            ['F', 'A', back[0]], ['A', 'V', back[1]], ['V', 'K', back[2]], ['K', 'C', back[3]]]
+
+
+def rw_props():
+    import geraete as G
+    return G.rudergeraet(RW_ANK[0], 1.20, rad=(-1.05, 0.50))
+
+
+RW_SPEC = {'C': 'Auslage: Knie 120°, Schienbeine senkrecht, Rumpf 30° vor, Arme gestreckt; Griff 55 cm hoch, 26 cm vor den '
+                'Fußspitzen (die Arme gehen außen an den Knien vorbei).',
+           'D': 'Beine gestreckt: der Sitz ist 43 cm zurückgerollt; Rumpf und Arme unverändert.',
+           'B': 'Rumpf schwingt auf 20° zurück.',
+           'F': 'Endzug: Ellbogen nah am Körper gebeugt, Griff am unteren Brustkorb (73 cm hoch).',
+           'K': 'Rückweg: Arme gestreckt, Rumpf vor, Sitz rollt nach vorn.'}
+
+
+# ---------- #2178 Rudergerät-Intervalle ----------
+mv('ex-rowing-machine-intervals', dict(_RW),
+   ('Rudergerät (Rollsitz 35 cm, Fußbretter 30°), Füße in den Schlaufen; Auslage wie beim Rudergerät.',
+    dict(RW_SPEC, C='Ruhiger Schlag 2,7 s (22/min), danach zwei schnelle zu 1,65 s (36/min) mit kräftigem Durchzug '
+                    '(0,6 s). ' + RW_SPEC['C']),
+    'Rücken gerade, Handgelenke gerade; Füße in den Schlaufen.',
+    'Becken auf dem Rollsitz, Füße auf den Brettern.'),
+   rw_stroke((10, 5, 5), (10, 10, 13, 11)) + rw_stroke((7, 3, 4), (5, 5, 9, 7)) * 2,
+   {'cam': [-3.6, 0.0, 1.10], 'target': [0.0, -0.05, 0.55], 'lens': 30},
+   props=rw_props(),
+   soll={'C': {'knieR': (120, 3), 'rumpf': (30, 2), 'griffR': (None, None, 55)},
+         'F': {'rumpf': (-20, 2), 'griffR': (None, None, 73)}})

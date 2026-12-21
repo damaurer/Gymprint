@@ -3277,7 +3277,7 @@
   "motion": "m-rower"
  },
  "ex-rowing-machine-intervals": {
-  "motion": "m-rower"
+  "motion": "a-rowing-machine-intervals"
  },
  "ex-rowing-seated-narrow-grip": {
   "motion": "m-cable-row"
