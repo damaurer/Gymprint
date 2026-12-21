@@ -529,8 +529,7 @@
   "motion": "a-boxjump"
  },
  "ex-braced-squat": {
-  "gear": "plate",
-  "motion": "m-squat-braced"
+  "motion": "a-braced-squat"
  },
  "ex-brachialis-smr": {
   "motion": "m-roll-brachialis"

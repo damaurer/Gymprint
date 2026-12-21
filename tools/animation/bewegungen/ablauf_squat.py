@@ -482,3 +482,65 @@ mv('ex-box-squat', _BX,
    BX_CAM,
    props=bx_props(),
    soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2323 Kniebeuge mit Gegengewicht ----------
+# Hantelscheibe 10 kg (Ø 33 cm) senkrecht zwischen den Händen (3 und 9 Uhr), Arme gestreckt waagrecht nach vorn;
+# Fersen 50 cm, Fußspitzen 20° außen. Absenken in 2,0 s bis Knie 140°, Rumpf 25° vor, Becken 12 cm zurück; halten
+# 0,8 s, aufstehen 1,2 s, oben 0,4 s.
+BR_FEET = dict(x=0.25, out=20.0)
+BR_R = 0.165              # Scheibe 10 kg, Ø 33 cm
+BR_T = 0.025
+BR_ARM = 0.6085           # Schulter bis Griffmitte, Arm fast gestreckt
+
+
+def br_pose(knee, lean, hy):
+    """Kniebeuge mit Gegengewicht: Arme waagrecht nach vorn, Hände bei 3 und 9 Uhr an einer senkrechten Scheibe."""
+    p = sq_body(knee, lean, hy, **BR_FEET)
+    f = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = f['upperarm' + sd][0]
+        dx = sx * (BR_R + 0.02) - S[0]
+        t = [sx * (BR_R + 0.02), S[1] - math.sqrt(BR_ARM ** 2 - dx * dx), S[2]]
+        p = OL['arm_exact'](p, sd, t, [sx * 0.3, 0.0, -1.0])
+    f = fk(p, ROOT0)
+    sh = [(f['upperarmL'][0][i] + f['upperarmR'][0][i]) / 2 for i in range(3)]
+    c = [0.0, sh[1] - math.sqrt(BR_ARM ** 2 - (BR_R + 0.02 - abs(f['upperarmL'][0][0])) ** 2), sh[2]]
+    for k, dy in (('PLA', -BR_T / 2), ('PLB', BR_T / 2)):
+        p.update({k + 'x': c[0], k + 'y': c[1] + dy, k + 'z': c[2]})
+    return p
+
+BR_TOP = (4.0, 0.0, 0.0)
+BR_LOW = (140.0, 25.0, 0.12)
+
+
+def br_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), br_pose(*[a[i] + (b[i] - a[i]) * s for i in range(3)])))
+    return out
+
+
+def br_poses():
+    T, B = br_pose(*BR_TOP), br_pose(*BR_LOW)
+    keys = [(0, 'T', T)] + br_path(0, 48, BR_TOP, BR_LOW)[1:] + [(48, 'B', B), (67, 'B1', B)] + \
+        br_path(67, 96, BR_LOW, BR_TOP, name='U')[1:] + [(96, 'T1', T)]
+    return timed(keys, 106)
+
+
+_BR, _BR_KEYS = br_poses()
+mv('ex-braced-squat', _BR,
+   ('Hantelscheibe 10 kg (Ø 33 cm) senkrecht zwischen den Händen, an den Seiten gefasst (3 und 9 Uhr); Arme gestreckt '
+    'waagrecht nach vorn, Scheibenmitte 143 cm hoch; Fersen 50 cm auseinander, Fußspitzen 20° außen.',
+    {'D24': 'Absenken: Hüfte nach hinten, Knie vor und außen, Rumpf neigt sich vor; die Arme bleiben waagrecht.',
+     'B': 'Unten: Knie 140°, Rumpf 25° vor, Hüftgelenk 28 cm, Becken 12 cm zurück; Scheibe 72 cm hoch, 9 cm weiter '
+          'vorn.',
+     'U78': 'Aufstehen, die Scheibe steigt senkrecht.'},
+    'Arme gestreckt waagrecht, Fersen.',
+    'Arme sinken; Fersen heben.'),
+   seq_of(_BR_KEYS),
+   {'cam': [-3.2, -1.25, 0.90], 'target': [0.0, -0.20, 0.80], 'lens': 35},
+   props=[{'t': 'line', 'from': 'p:PLA', 'to': 'p:PLB', 'r': BR_R, 'color': '#24272F', 'metal': 0.4},
+          {'t': 'line', 'from': 'p:PLA', 'to': 'p:PLB', 'r': 0.03, 'color': '#8C93A0', 'metal': 0.9}],
+   soll={'B': {'knieR': (140, 2), 'rumpf': (25, 2)}, 'T': {'knieR': (4, 2)}})
