@@ -2176,7 +2176,7 @@
   "motion": "m-kneel-hip-flexor"
  },
  "ex-kneeling-jump-squat": {
-  "motion": "m-kneel-jump-squat"
+  "motion": "a-kneeling-jump-squat"
  },
  "ex-kneeling-kickbacks": {
   "motion": "m-kickback-straight"

@@ -1790,3 +1790,103 @@ mv('ex-knee-tuck-jump', _KT,
    bt_seq(_KT_KEYS),
    {'cam': [-3.6, 0.0, 1.00], 'target': [0.0, 0.0, 1.00], 'lens': 32},
    soll={'C': {'knieR': (50, 2)}, 'A': {'huefteR': (120, 2)}, 'L': {'knieR': (40, 2)}})
+
+
+# ---------- #2223 Sprungkniebeuge aus dem Knien ----------
+# Langhantel 20 kg (ohne Scheiben) auf dem oberen Trapez, Rack 1,5 m hinter der Figur. Kniestand mit flachem Fußrücken,
+# Gesäß auf den Fersen (Becken 30 cm); explosiv in den aufrechten Kniestand und ab, die Füße klappen in der Luft unter
+# den Körper, Landung in der tiefen Kniebeuge (Knie 120°), aufstehen, über ein Knie nach dem anderen zurück.
+KJ_X = 0.17          # Sprunggelenke seitlich nach der Landung (schulterbreit)
+KJ_SHIN = -94.0      # Schienbein flach nach hinten (Sprunggelenk 8,8 cm)
+KJ_FP = -72.0        # Fußrücken am Boden
+KJ_LAND = -0.08      # Sprunggelenke nach der Landung (y, die Knie lagen bei 0)
+
+
+def kj_kneel(th, lean, th_l=None, knee_y=0.0):
+    """Kniestand: Oberschenkel th Grad vor der Senkrechten (links th_l), Kniegelenke 6 cm hoch bei y knee_y."""
+    from ablauf_lib import joint
+    from ablauf_lunge import with_back_bar
+    th_l = th if th_l is None else th_l
+    legs = {'R': ('t', th, th - KJ_SHIN, KJ_FP), 'L': ('t', th_l, th_l - KJ_SHIN, KJ_FP)}
+    p = gs_pose(0.0, 1.0, lean, legs, head=0.0)
+    k = joint(p, 'shinR')
+    p = shift(p, (0.0, knee_y - k[1], 0.06 - k[2]))
+    return with_back_bar(p), (knee_y - k[1], 1.06 - k[2])
+
+
+def kj_stand(hy, knee, lean, heel=0.0):
+    from ablauf_lunge import with_back_bar
+    legs = {sd: ('g', KJ_LAND, heel, 0.0, 0.0, KJ_X, 10.0) for sd in 'LR'}
+    p, z = knee_at(lambda z: gs_pose(hy, z, lean, legs, head=-lean * 0.4), knee, 'R', 0.30, 1.10)
+    return with_back_bar(p), z
+
+
+def kj_half(th_r, lean, shin_r=KJ_SHIN, knee_z=0.06, left=None, knee_y=0.0, fp_r=KJ_FP):
+    """Rechtes Kniegelenk bei (y knee_y, Höhe knee_z), Oberschenkel th_r vor der Senkrechten, Schienbein shin_r (flach =
+    am Boden); linker Fuß flach vorn bei KJ_LAND oder left = ('t', …) in der Luft."""
+    from ablauf_lib import joint
+    from ablauf_lunge import with_back_bar
+    legs = {'L': left or ('g', KJ_LAND, 0.0, 0.0, 0.0, KJ_X, 10.0),
+            'R': ('t', th_r, th_r - shin_r, fp_r)}
+    hy, hz = 0.0, 0.5
+    for _ in range(4):
+        p = gs_pose(hy, hz, lean, legs, head=0.0)
+        k = joint(p, 'shinR')
+        hy, hz = hy + knee_y - k[1], hz + knee_z - k[2]
+    return with_back_bar(gs_pose(hy, hz, lean, legs, head=0.0))
+
+
+KJ_HY = 0.19         # Becken hinter den Sprunggelenken in der tiefen Kniebeuge (Oberschenkel waagerecht)
+
+
+def kj_poses():
+    from ablauf_lunge import with_back_bar
+    K, _ = kj_kneel(57.7, 0.0)
+    T, (ht, zt) = kj_kneel(15.0, 0.0)
+    K2, _ = kj_kneel(0.0, 0.0)
+    D, zd = kj_stand(KJ_LAND + KJ_HY - 0.04, 100.0, 22.0)
+    L, zl = kj_stand(KJ_LAND + KJ_HY, 120.0, 30.0)
+    U, zu = kj_stand(KJ_LAND + 0.03, 25.0, 3.0)
+    H = kj_half(-10.0, 5.0)
+    f0, f1 = 3, 9
+    zf, apex = ballistic(zt, zd, f1 - f0)
+    hd = KJ_LAND + KJ_HY - 0.04
+    keys = [(0, 'K', K), (f0, 'T', T)]
+    for f in range(f0 + 1, f1):
+        u = (f - f0) / (f1 - f0)
+        th = 15.0 + 65.0 * math.sin(u * math.pi / 2)
+        shin = KJ_SHIN + 64.0 * u * u
+        legs = ('t', th, th - shin, KJ_FP * (1 - u))
+        p = gs_pose(ht + (hd - ht) * u, zf(f - f0), 22.0 * u, {sd: legs for sd in 'LR'}, head=0.0)
+        keys.append((f, 'F%d' % f, with_back_bar(p)))
+    V = kj_half(-5.0, 10.0, shin_r=-75.0, knee_z=0.35, knee_y=-0.02, fp_r=-30.0)
+    Y = kj_half(5.0, 5.0, shin_r=-65.0, knee_z=0.46, knee_y=-0.10, fp_r=-20.0)
+    W = kj_half(-10.0, 5.0, left=('t', 40.0, 125.0, -95.0))
+    keys += [(f1, 'D', D), (17, 'L', L), (43, 'U', U), (48, 'Y', Y), (52, 'V', V), (56, 'H', H), (60, 'W', W),
+             (64, 'N', K2)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 72) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zt, apex, zd, zl, zu)
+
+
+_KJ, _KJ_KEYS, _KJ_Z = kj_poses()
+_GR = __import__('geraete')
+mv('ex-kneeling-jump-squat', _KJ,
+   ('Kniestand auf der Matte, Schienbeine und Fußrücken flach am Boden, Gesäß über den Fersen: Becken 30 cm, Rumpf '
+    'aufrecht; Langhantel 20 kg auf dem oberen Trapez (85 cm), Obergriff; Rack 1,5 m hinter der Figur.',
+    {'T': 'Hüfte streckt sich explosiv nach vorn oben (Becken 49 cm, 26 cm weiter vorn).',
+     'F6': 'In der Luft: Knie lösen sich, die Füße klappen unter den Körper (Sprunggelenk aus der Streckung '
+           'angezogen); Becken bis 64 cm.',
+     'D': 'Landung: beide Füße flach schulterbreit, 46 cm vor der Stelle, an der sie lagen; Knie 100°.',
+     'L': 'Tiefe Kniebeuge: Knie 120°, Oberschenkel waagerecht, Becken 45 cm, Rumpf 30° vor.',
+     'U': 'Aufgestanden: Becken 91 cm, Knie 25°.',
+     'V': 'Rechtes Bein geht zurück, das Knie senkt sich.',
+     'H': 'Rechtes Knie am Boden, linker Fuß flach vorn.',
+     'W': 'Linkes Knie geht zurück neben das rechte.',
+     'N': 'Aufrechter Kniestand (Becken 51 cm), dann zurück auf die Fersen setzen.'},
+    'Rumpf aufrecht, Stange fest auf dem Rücken.',
+    'Landung auf den Knien.'),
+   bt_seq(_KJ_KEYS),
+   {'cam': [-3.4, -0.95, 0.80], 'target': [0.0, 0.25, 0.62], 'lens': 32},
+   props=_GR.langhantel('BB', scheibe=None) + _GR.rack(0.0, 1.88) + [_GR.matte((0.0, 0.15))],
+   soll={'K': {'becken': (None, None, 30)}, 'L': {'knieR': (120, 1), 'becken': (None, None, 45)},
+         'D': {'knieR': (100, 1)}})

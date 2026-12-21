@@ -19,18 +19,20 @@ Stange auf dem oberen Trapez (85 cm über dem Boden: Hüftgelenke 30, Schulterge
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Hochschnellen (0,0–0,4 s):** Hüfte streckt sich explosiv nach vorn oben, das Becken hebt 35 cm; die Knie lösen sich
+1. **Hochschnellen (0,0–0,4 s):** Hüfte streckt sich explosiv nach vorn oben (Becken 26 cm
+   weiter vorn), das Becken hebt bis 64 cm; die Knie lösen sich
    vom Boden; die Füße ziehen unter den Körper (Sprunggelenk von gestreckt auf 20° angezogen).
 2. **Landung (0,4–0,7 s):** beide Füße flach schulterbreit, tiefe Kniebeuge (Knie 120°, Becken 45 cm).
-3. **Aufstehen (0,7–1,8 s):** Becken 45 → 90 cm.
-4. **Zurück knien (1,8–3,0 s):** ein Knie nach dem anderen ablegen.
+3. **Aufstehen (0,7–1,8 s):** Becken 45 → 91 cm (Knie 25°).
+4. **Zurück knien (1,8–3,0 s):** rechtes Bein zurück, rechtes Knie ablegen (linker Fuß flach vorn),
+   dann linkes Knie daneben; aufrechter Kniestand (Becken 51 cm), zurück auf die Fersen setzen.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Becken | 30 cm → 65 cm (Flug) → 45 cm → 90 cm |
-| Füße | klappen unter dem Körper nach vorn, 40 cm |
+| Becken | 30 cm → 64 cm (Flug) → 45 cm → 91 cm |
+| Füße | klappen unter dem Körper nach vorn, 46 cm |
 
 ## Bleibt ruhig
 
@@ -42,4 +44,4 @@ Landung auf den Knien.
 
 ## Kamera
 
-Von der rechten Seite, Kamerahöhe 80 cm.
+Von der rechten Seite, leicht von vorn (sonst verdeckt der Kopf die Stange), Kamerahöhe 80 cm.
