@@ -3274,7 +3274,7 @@
   "motion": "m-row-prone-bench"
  },
  "ex-rowing-machine": {
-  "motion": "m-rower"
+  "motion": "a-rowing-machine"
  },
  "ex-rowing-machine-intervals": {
   "motion": "a-rowing-machine-intervals"

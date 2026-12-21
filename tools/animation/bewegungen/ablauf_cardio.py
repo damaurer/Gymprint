@@ -2144,3 +2144,17 @@ mv('ex-rowing-machine-intervals', dict(_RW),
    props=rw_props(),
    soll={'C': {'knieR': (120, 3), 'rumpf': (30, 2), 'griffR': (None, None, 55)},
          'F': {'rumpf': (-20, 2), 'griffR': (None, None, 73)}})
+
+
+# ---------- #2179 Rudergerät ----------
+# Ein Schlag 2,5 s (60 Bilder), Verhältnis 1 : 2: Beine 0,0–0,4 s, Rumpf 0,4–0,6 s, Arme 0,6–0,8 s, Rückweg 0,8–2,5 s.
+mv('ex-rowing-machine', dict(_RW),
+   ('Rudergerät (Rollsitz 35 cm, Fußbretter 30°), Füße in den Schlaufen; Auslage.',
+    RW_SPEC,
+    'Rücken gerade, Handgelenke gerade; Füße in den Schlaufen.',
+    'Becken auf dem Rollsitz, Füße auf den Brettern.'),
+   rw_stroke((10, 5, 5), (8, 8, 13, 11)) * 2,
+   {'cam': [-3.6, 0.0, 1.10], 'target': [0.0, -0.05, 0.55], 'lens': 30},
+   props=rw_props(),
+   soll={'C': {'knieR': (120, 3), 'rumpf': (30, 2), 'griffR': (None, None, 55)},
+         'F': {'rumpf': (-20, 2), 'griffR': (None, None, 73)}})
