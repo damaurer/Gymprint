@@ -1157,7 +1157,7 @@
   "motion": "m-kb-push-press-two"
  },
  "ex-double-kettlebell-snatch": {
-  "motion": "m-kb-snatch-two"
+  "motion": "a-double-kettlebell-snatch"
  },
  "ex-double-kettlebell-windmill": {
   "motion": "a-double-kettlebell-windmill"

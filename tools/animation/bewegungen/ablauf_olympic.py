@@ -1039,3 +1039,66 @@ mv('ex-double-kettlebell-jerk', _JD,
    {'cam': [-1.9, -3.3, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 30},
    props=kb_rack_props('L', KB_YELLOW) + kb_rack_props('R', KB_YELLOW),
    soll={'D': {'knieR': (56.5, 3)}, 'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #2270 Snatch mit zwei Kettlebells ----------
+# Aufbau und Rückschwung wie #2268 (hinter den Fersen erreichen die Hände die Henkel nicht: Schultern 21 cm vor den
+# Sprunggelenken, Griff 31,5 cm hoch). Hüftstreckung, beide steigen nah am Körper (Ellbogen hoch), stoßen durch und
+# werden gestreckt über dem Kopf gefangen, Kugeln hinten auf den Unterarmen; halten; Arme senken nach vorn, die
+# Kettlebells schwingen zwischen den Beinen zurück und werden abgestellt.
+KS_SWING = 0.17
+
+
+def ks_poses():
+    S = kp_both(kp_body(60.0, 70.0), kb_floor_arm)
+    L = kp_both(kp_body(40.0, 60.0), kb_hang_arm, 0.0, KP_GX)
+    B = kp_both(kp_body(35.0, 58.0), kb_hang_arm, -28.0, KP_GX)
+    H = kp_both(kp_body(15.0, 22.0), kb_hang_arm, 10.0, KP_GX)
+    P = kp_both(kp_body(6.0, 4.0, heel=0.03), kb_pull_arm, 0.40, fwd=0.15, gx=0.15)
+    Q = kp_both(kp_body(4.0, 0.0), kb_up_arm, 0.30, 0.06, 0.06)
+    O = kp_both(kp_body(4.0, 0.0), kb_up_arm, 0.70)
+    F = kp_both(kp_body(6.0, 6.0), kb_hang_arm, 80.0, 0.15)
+    Y = lerp_pose(P, Q, 0.5)                                            # Kugeln kippen außen um die Hände
+    from lib import fk
+    f = fk(Y, ROOT0)
+    for sd in 'LR':
+        w = f['forearm' + sd][1]
+        Y['KB%sy' % sd], Y['KB%sz' % sd] = w[1] - KS_SWING, w[2] + 0.02
+    Z = lerp_pose(P, Q, 0.75)                                           # Kugel über der Faust
+    f = fk(Z, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        w = f['forearm' + sd][1]
+        Z['KB%sx' % sd], Z['KB%sy' % sd], Z['KB%sz' % sd] = w[0] + sx * 0.04, w[1] - 0.04, w[2] + 0.17
+    Gd = kp_both(kp_body(5.0, 4.0), kb_hang_arm, 120.0, 0.16)   # Kugel kippt über die Faust
+    f = fk(Gd, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        e, w = f['forearm' + sd]
+        d = [w[i] - e[i] for i in range(3)]
+        n = math.sqrt(sum(v * v for v in d))
+        Gd['KB%sx' % sd], Gd['KB%sy' % sd], Gd['KB%sz' % sd] = [w[i] + 0.17 * d[i] / n + (sx * 0.04 if i == 0 else 0.0)
+                                                                for i in range(3)]
+    Gs = kp_both(kp_body(4.0, 2.0), kb_hang_arm, 155.0, 0.17)   # erst außen am Handgelenk
+    f = fk(Gs, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        e, w = f['forearm' + sd]
+        Gs['KB%sx' % sd], Gs['KB%sy' % sd], Gs['KB%sz' % sd] = w[0] + sx * 0.13, w[1] + 0.02, w[2] + 0.02
+    keys = [(0, 'S', S), (4, 'L', L), (12, 'B', B), (16, 'H', H), (19, 'P', P), (20, 'Y', Y), (21, 'Z', Z), (22, 'Q', Q), (24, 'O', O),
+            (36, 'O1', O), (38, 'Gs', Gs), (41, 'G', Gd), (46, 'F', F), (52, 'H2', H), (60, 'B2', B), (70, 'L2', L), (78, 'S2', S)]
+    return timed(keys, 84)
+
+
+_KS, _KS_KEYS = ks_poses()
+mv('ex-double-kettlebell-snatch', _KS,
+   ('Zwei 12-kg-Kettlebells zwischen den Füßen, Kugelmitten 24 cm auseinander; Stand breit (Sprunggelenke 64 cm '
+    'auseinander, Fußspitzen 25° außen); Knie 60°, Rumpf 70° vor, Hüfte 117°, Hände an den Henkeln.',
+    {'B': 'Rückschwung: beide zwischen den Knien nach hinten.',
+     'P': 'Hüftstreckung: beide steigen nah am Körper, Ellbogen hoch und außen.',
+     'O': 'Durchstoßen: Arme gestreckt neben den Ohren, Griffe 202 cm, Kugeln hinten auf den Unterarmen; halten.',
+     'F': 'Zurück: Arme senken nach vorn, die Kugeln kippen über die Fäuste, schwingen zwischen den Beinen zurück und '
+          'werden abgestellt.'},
+    'Rücken.',
+    'Hohlkreuz oben.'),
+   seq_of(_KS_KEYS),
+   {'cam': [-1.9, -3.3, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 30},
+   props=kb_rack_props('L', KB_BLUE) + kb_rack_props('R', KB_BLUE),
+   soll={'O': {'ellbogenR': (0, 4), 'griffR': (None, None, 202)}})

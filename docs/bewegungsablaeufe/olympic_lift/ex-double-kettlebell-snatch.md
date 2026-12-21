@@ -13,21 +13,24 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 2 × 12 kg.
 
 ## Ausgangsposition
 
-Stand breit (Füße 45 cm), Kettlebells stehen zwischen den Füßen 10 cm hinter der Linie der Fersen; Hüfte 90°,
-Knie 50°.
+Stand breit (Sprunggelenke 64 cm auseinander, Fußspitzen 25° außen, damit beide Kugeln nebeneinander zwischen den
+Knien schwingen); Kettlebells stehen zwischen den Füßen auf Höhe der Sprunggelenke, Kugelmitten 24 cm auseinander
+(hinter den Fersen erreichen die Hände die Henkel nicht); Knie 60°, Rumpf 70° vor, Hüfte 117°, Hände an den Henkeln.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
 1. **Rückschwung (0,0–0,5 s).**
 2. **Hüftstreckung und Durchstoßen (0,5–1,0 s):** beide steigen nah am Körper und werden gestreckt über dem Kopf gefangen
-   (205 cm), Arme neben den Ohren.
-3. **Halten (1,0–1,5 s); zurück (1,5–3,5 s).**
+   (Griffe 202 cm, Kugelmitten 186 cm hinten auf den
+   Unterarmen), Arme neben den Ohren.
+3. **Halten (1,0–1,5 s); zurück (1,5–3,5 s):** Arme senken nach vorn, die Kugeln kippen über die Fäuste, schwingen
+   zwischen den Beinen zurück und werden abgestellt.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebells | parallel, zwischen den Beinen → 205 cm |
+| Kettlebells | parallel, zwischen den Beinen → Griffe 202 cm |
 
 ## Bleibt ruhig
 
