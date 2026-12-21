@@ -3119,7 +3119,7 @@
   "motion": "a-renegade-row"
  },
  "ex-return-push-from-stance": {
-  "motion": "m-chest-pass"
+  "motion": "a-return-push-from-stance"
  },
  "ex-reverse-band-bench-press": {
   "motion": "m-bench-press-reverse-band"

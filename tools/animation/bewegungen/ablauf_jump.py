@@ -2762,3 +2762,159 @@ mv('ex-quick-leap', _QL,
    {'cam': [-4.6, 0.0, 1.10], 'target': [0.0, 0.0, 1.00], 'lens': 28},
    props=_GR.kasten(0.0, QL_E + 1.0, hoehe=QL_H),
    soll={'L': {'knieR': (70, 2)}, 'L2': {'knieR': (80, 2)}})
+
+
+# ---------- #2236 Rückstoß aus dem Stand ----------
+# Zweipunktstand (Füße schulterbreit, Knie 60°, Hüfte 70°, Rumpf 40° vor, Hände vor den Knien); Partner (grau) 4 m
+# vor der Figur mit dem Medizinball (3 kg, Ø 25 cm) an der Brust. Signal: zwei schnelle Schritte schräg nach links vorn
+# (links, dann rechts, je 50 cm), Rumpf richtet sich auf 20° auf; der Partner stößt den Ball, die Figur fängt ihn auf
+# Brusthöhe mit gebeugten Armen, die Ellbogen geben nach bis an die Brust, sofort Brustpass zurück. Bereit: zwei
+# Schritte zurück auf den Start, wieder in den Zweipunktstand (Schleife 3,0 s).
+RS_X = 0.17
+RS_D = 0.50 / math.sqrt(2.0)          # Schritt 50 cm schräg (45°) nach links vorn
+RS_PARTNER = -4.0
+RS_R = 0.125
+RS_HY = 0.0                           # rs_solve(): Becken über den Sprunggelenken für Hüfte 70°
+
+
+def rs_pose(cx, hy, feet, knee, lean, side='R', arms=None, head=None, fin=None):
+    """Stand mit Füßen feet = {Seite: (x, y, Höhe über dem Boden)} in der Welt; Beckenmitte bei x cx, y hy; Höhe aus
+    dem Kniewinkel des Beins side; fin setzt die Arme, solange das Becken noch bei x 0 steht."""
+    legs = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        x, y, up = feet[sd]
+        legs[sd] = ('g', y, 0.0, up, 0.0, sx * (x - cx))
+    p, _ = knee_at(lambda z: gs_pose(hy, z, lean, legs, arms, head=lean * 0.4 if head is None else head), knee,
+                   side, 0.55, 1.05)
+    if fin:
+        p = fin(p)
+    p = shift(p, (cx, 0.0, 0.0))
+    return dict(p, BALLx=p['BALLx'] + cx) if 'BALLx' in p else p
+
+
+def rs_knees(p):
+    """Hände hängen vor den Knien."""
+    from ablauf_lib import hand_to, joint
+    for sd, sx in (('L', 1), ('R', -1)):
+        k = joint(p, 'shin' + sd)
+        p = hand_to(p, sd, [k[0], k[1] - 0.12, k[2] - 0.02], (sx * 0.6, 0.6, -0.2))
+    return p
+
+
+def rs_start(hy):
+    return rs_knees(rs_pose(0.0, hy, {'L': (RS_X, 0.0, 0.0), 'R': (-RS_X, 0.0, 0.0)}, 60.0, 40.0))
+
+
+def rs_solve():
+    import messung
+    return _bisect(lambda h: messung.winkel(rs_start(h), ROOT0)[0]['huefteR'] - 70.0, -0.10, 0.40)
+
+
+RS_CATCH, RS_CHEST = 0.483, MP_FWD   # Ballmitte vor den Schultergelenken: Fang Ellbogen 60°, an der Brust 120°
+RS_P_CATCH = 0.483                   # Partner fängt mit Ellbogen 60°
+
+
+def rs_partner_place(q, yaw):
+    """Partnerpose (gebaut mit Blick nach −y, Becken bei 0) um yaw Grad drehen und RS_PARTNER vor die Figur stellen;
+    Pose-Punkte des Partners und Ballmitte in der Welt."""
+    from ablauf_gang import partner_points
+    from ablauf_lib import joint
+    from ablauf_lunge import turned
+    c = [(joint(q, 'thighL')[i] + joint(q, 'thighR')[i]) / 2 for i in range(2)]
+    a = math.radians(yaw)
+    b = (q['BALLx'] - c[0], q['BALLy'] - c[1])
+    ball = (c[0] + b[0] * math.cos(a) - b[1] * math.sin(a), RS_PARTNER + c[1] + b[0] * math.sin(a) +
+            b[1] * math.cos(a), q['BALLz'])
+    return partner_points(shift(turned(q, yaw), (0.0, RS_PARTNER, 0.0))), ball
+
+
+def rs_poses():
+    from ablauf_carry import twist_arms
+    stand = {'L': (RS_X, 0.0, 0.0), 'R': (-RS_X, 0.0, 0.0)}
+    one = {'L': (RS_X + RS_D, -RS_D, 0.0), 'R': (-RS_X, 0.0, 0.0)}
+    two = {'L': (RS_X + RS_D, -RS_D, 0.0), 'R': (-RS_X + RS_D, -RS_D, 0.0)}
+    air_l = {'L': (RS_X + RS_D / 2, -RS_D / 2, 0.10), 'R': (-RS_X, 0.0, 0.0)}
+    air_r = {'L': (RS_X + RS_D, -RS_D, 0.0), 'R': (-RS_X + RS_D / 2, -RS_D / 2, 0.10)}
+    S = rs_start(RS_HY)
+    A1 = rs_pose(0.09, -0.06, air_l, 50.0, 34.0, 'R', {'L': (10.0, 50.0), 'R': (25.0, 60.0)})
+    B1 = rs_pose(RS_D / 2, -RS_D / 2, one, 40.0, 28.0, 'L', {'L': (30.0, 70.0), 'R': (30.0, 70.0)})
+    A2 = rs_pose(RS_D * 0.75, -RS_D * 0.8, air_r, 35.0, 24.0, 'L', {'L': (40.0, 80.0), 'R': (40.0, 80.0)})
+    B0 = rs_pose(RS_D, -RS_D, two, 30.0, 20.0)
+    Rd = rs_pose(RS_D, -RS_D, two, 30.0, 20.0, fin=lambda p: mp_chest(p, RS_CATCH + 0.05))
+    K = rs_pose(RS_D, -RS_D, two, 30.0, 20.0, fin=lambda p: mp_chest(p, RS_CATCH))
+    Y = rs_pose(RS_D, -RS_D, two, 30.0, 20.0, fin=lambda p: mp_chest(p, RS_CHEST))
+    R = rs_pose(RS_D, -RS_D - 0.03, two, 25.0, 24.0, fin=lambda p: sl_straight(p, [0.0, -1.0, 0.0]))
+    Fo = twist_arms({k: v for k, v in R.items() if not k.startswith('BALL')}, MP_TWIST)
+    N = rs_pose(RS_D, -RS_D, two, 30.0, 20.0, 'R', {'L': (40.0, 80.0), 'R': (40.0, 80.0)})
+    E0 = rs_pose(0.0, 0.0, stand, 30.0, 25.0, 'R', {'L': (20.0, 60.0), 'R': (20.0, 60.0)})
+    fig = [(0, 'S', S), (3, 'S1', S), (6, 'A1', A1), (9, 'B1', B1), (12, 'A2', A2), (15, 'B0', B0), (19, 'Rd', Rd),
+           (21, 'K', K), (27, 'Y', Y), (31, 'Y1', Y), (37, 'R', R), (41, 'Fo', Fo), (46, 'N', N), (50, 'C2', A2),
+           (54, 'C1', B1), (58, 'C0', A1), (62, 'E', E0)]
+    # Partner: Ball an der Brust, Stoß bis Bild 7, Arme bleiben vorn, Fang Bild 51, Ball an die Brust bis Bild 58
+    q0 = mp_stance(0.0)
+    yaw = 180.0 - math.degrees(math.atan2(RS_D, -RS_PARTNER - RS_D))
+    pa = [(0, mp_chest(q0, MP_FWD)), (3, mp_chest(q0, MP_FWD)),
+          (7, sl_straight(mp_stance(0.0, 8.0), [0.0, -math.cos(0.1), math.sin(0.1)])),
+          (13, mp_chest(q0, RS_P_CATCH + 0.03)), (51, mp_chest(q0, RS_P_CATCH)), (58, mp_chest(q0, MP_FWD)),
+          (72, mp_chest(q0, MP_FWD))]
+    T = 14
+    rel1 = rs_partner_place(pa[2][1], yaw)[1]
+    c1 = (K['BALLx'], K['BALLy'], K['BALLz'])
+    rel2 = (R['BALLx'], R['BALLy'], R['BALLz'])
+    c2 = rs_partner_place(pa[4][1], yaw)[1]
+
+    def arc(a, b, f):
+        t, tt = f / FPS, T / FPS
+        vz = (b[2] - a[2] + G * tt * tt / 2) / tt
+        return [a[0] + (b[0] - a[0]) * f / T, a[1] + (b[1] - a[1]) * f / T, a[2] + vz * t - G * t * t / 2]
+
+    def at(keys, f):
+        i = max(j for j, (g, _) in enumerate(keys) if g <= f)
+        g0, p0 = keys[i]
+        if f == g0 or i + 1 == len(keys):
+            return p0
+        g1, p1 = keys[i + 1]
+        return lerp_pose(p0, p1, (f - g0) / (g1 - g0))
+    end = 72
+    figk = [(f, p) for f, _, p in fig] + [(end, S)]
+    names = {f: n for f, n, _ in fig}
+    P, keys = {}, []
+    for f in sorted(set(names) | set(range(0, end, 2))):
+        p = at(figk, f)
+        pts, pball = rs_partner_place(at(pa, f), yaw)
+        if 7 < f < 21:
+            ball = arc(rel1, c1, f - 7)
+        elif 21 <= f <= 37:
+            ball = (p['BALLx'], p['BALLy'], p['BALLz'])
+        elif 37 < f < 51:
+            ball = arc(rel2, c2, f - 37)
+        else:
+            ball = pball
+        name = names.get(f, 'B%d' % f)
+        P[name] = dict(p, BALLx=ball[0], BALLy=ball[1], BALLz=ball[2], **pts)
+        keys.append((name, f))
+    keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else end) - f) for i, (n, f) in enumerate(keys)]
+    return P, keys
+
+
+_RS, _RS_KEYS = rs_poses()
+_RS = {k: dict(shift(p, (0.0, 1.9, 0.0)), **{n: v + 1.9 for n, v in p.items()                    # ins Bühnenlicht
+                                             if n[-1] == 'y' and (n.startswith('BALL') or n.startswith('Q'))})
+       for k, p in _RS.items()}
+mv('ex-return-push-from-stance', _RS,
+   ('Zweipunktstand: Füße schulterbreit, Knie 60°, Hüfte 70°, Rumpf 40° vor, Becken 82 cm, Hände hängen vor den '
+    'Knien. Partner (grau) 4 m vor der Figur, Medizinball 3 kg (Ø 25 cm) an der Brust.',
+    {'A1': 'Signal: schneller Schritt links 50 cm schräg nach links vorn.',
+     'A2': 'Schritt rechts 50 cm nach; der Partner stößt den Ball.',
+     'B0': 'Stand schulterbreit, Knie 30°, Rumpf auf 20° aufgerichtet, Hände vor der Brust bereit.',
+     'K': 'Fangen auf Brusthöhe (Ballmitte 124 cm) mit gebeugten Armen (Ellbogen 60°), Daumen hinten.',
+     'Y': 'Ellbogen geben nach, Ball an die Brust.',
+     'R': 'Sofort Brustpass: Arme strecken waagerecht nach vorn, der Ball fliegt zum Partner.',
+     'N': 'Bereit; zwei Schritte zurück auf den Start und wieder in den Zweipunktstand.'},
+    'Blick zum Ball.',
+    'Kein Fangen mit gestreckten Armen.'),
+   bt_seq(_RS_KEYS),
+   {'cam': [-7.0, 0.0, 1.20], 'target': [0.2, 0.0, 1.00], 'lens': 30},
+   props=[{'t': 'ball', 'r': RS_R, 'pt': 'BALL', 'color': '#3B4A6B'}] + __import__('ablauf_gang').partner_props(),
+   soll={'S': {'knieR': (60, 2), 'huefteR': (70, 2), 'rumpf': (40, 2)},
+         'B0': {'rumpf': (20, 2)}, 'K': {'ellbogenR': (60, 3)}, 'R': {'ellbogenR': (2, 3)}})
