@@ -2853,3 +2853,125 @@ mv('ex-trail-running-walking', _TR,
    props=tr_props(),
    soll={'UtR0': {'rumpf': (8, 2)}, 'UoR0': {'huefteL': (55, 3)}, 'DaR0': {'knieR': (20, 2), 'rumpf': (0, 2)},
          'DbR0': {'knieR': (35, 2)}})
+
+
+# ---------- Gehzyklus mit Fersenaufsatz (#2195 Gehen auf dem Laufband, #2196 Gehen) ----------
+# Doppelschritt 1,1 s (26 Bilder), Schritt 80 cm (5,5 km/h). Je Hälfte: h Fersenaufsatz (Knie 5°, Sprunggelenk 10°
+# angezogen; mit Knie 5° reicht die Ferse bei Becken 87 nur 15 cm vor das Becken), f Fuß flach unter dem Becken (Knie
+# 15°, Becken oben), m Mitte (Knie 10°, Schwungknie 60°, Fuß 7 cm über dem Boden), p Ferse löst sich (Knie 25°), dann
+# Aufsatz der Gegenseite; der hintere Fuß drückt dabei über den Ballen ab (Knie 35°).
+WK_HEEL = (0.05, 0.085)        # Ferse hinter / unter dem Sprunggelenk (flacher Fuß)
+
+
+def wk_heel(p, sd, y_heel, z0, pitch):
+    """Fersenaufsatz: Ferse bei y_heel auf dem Boden z0, Fuß pitch Grad Zehen hoch."""
+    sx = 1 if sd == 'L' else -1
+    a = math.radians(pitch)
+    hb, hd = WK_HEEL
+    ank = [sx * GS_X, y_heel - (hb * math.cos(a) + hd * math.sin(a)), z0 + hd * math.cos(a) - hb * math.sin(a)]
+    p = ankle_to(p, sd, ank, pole=(sx * 0.1, -1.0, 0.0))
+    p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(a), math.sin(a) - 0.15 * math.cos(a)])
+    return p
+
+
+def _wk_hz(at, knee, side, lo, hi):
+    import messung
+    from ablauf_sprint import _bisect
+    return at(_bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knie' + side] - knee, lo, hi))
+
+
+def wk_half(c):
+    """Halber Doppelschritt: (Name, Bilder, Startbild, Fn(hy, y0, Seite)); Hüfte bei y0 im Aufsatz."""
+    import messung
+    from ablauf_sprint import _bisect
+    st, F0, pitch = c['step'], c['heel'], c['pitch']
+    lean, fa, ba = c['lean'], c['arm_front'], c['arm_back']
+    r = F0 + WK_HEEL[0]                 # flaches Sprunggelenk vor dem Becken beim Aufsatz
+    g0 = c['base']
+
+    def g(y, heel=0.0):
+        return ('g', y, heel, g0)
+
+    def arms(front, k):                 # k 1: front vorn, 0: Mitte zwischen beiden Lagen
+        o = _o(front)
+        return {front: (fa * k + ba * (1 - k), c['el_front']), o: (ba * k + fa * (1 - k), c['el_back'])}
+
+    def knee(q, s_):
+        return messung.winkel(q, ROOT0)[0]['knie' + s_]
+
+    def h(hy, y0, sd):
+        o = _o(sd)
+        at = lambda z, heel: wk_heel(gs_pose(hy, z, lean, {o: g(y0 - r + st, heel), sd: g(y0 - r)}, arms(o, 1.0),
+                                             head=0.0), sd, y0 - F0, g0, pitch)
+        z, e = g0 + c['hz_h'], 0.12
+        for _ in range(3):              # Standknie 5° über die Beckenhöhe, Abdruckknie über die Ferse
+            z = _bisect(lambda z_: knee(at(z_, e), sd) - 5.0, g0 + 0.80, g0 + 0.92)
+            e = _bisect(lambda e_: knee(at(z, e_), o) - c['push'], 0.04, 0.25)
+        return at(z, e)
+
+    def f(hy, y0, sd):
+        o = _o(sd)
+        at = lambda z: gs_pose(hy, z, lean, {sd: g(y0 - r), o: ('t', *c['swing_f'])}, arms(o, 0.6), head=0.0)
+        return _wk_hz(at, c['knees'][0], sd, g0 + 0.80, g0 + 0.95)
+
+    def m(hy, y0, sd):
+        o = _o(sd)
+        at = lambda z: gs_pose(hy, z, lean, {sd: g(y0 - r), o: ('t', *c['swing_m'])}, arms(o, 0.5), head=0.0)
+        return _wk_hz(at, c['knees'][1], sd, g0 + 0.80, g0 + 0.95)
+
+    def p(hy, y0, sd):
+        o = _o(sd)
+        at = lambda e: gs_pose(hy, g0 + c['hz_p'], lean, {sd: g(y0 - r, e), o: ('t', *c['swing_p'])}, arms(o, 0.2),
+                               head=0.0)
+        return at(_bisect(lambda e: knee(at(e), sd) - c['knee_p'], 0.0, 0.15))
+    fr, n = c['at'], c['frames']
+    return (('h', fr[0], 0, h), ('f', fr[1] - fr[0], fr[0], f), ('m', fr[2] - fr[1], fr[1], m),
+            ('p', n - fr[2], fr[2], p))
+
+
+def wk_poses(c, n):
+    """n Doppelschritte; der erste wird gerechnet, die weiteren sind verschoben (Ansicht folgt über uw_follow)."""
+    P, names, base = {}, [], {}
+    v = c['step'] / c['frames']
+    for k in range(n):
+        y0 = 0.0
+        for sd in ('R', 'L'):
+            for nm, f, fr, fn in wk_half(c):
+                if k == 0:
+                    base[nm + sd] = fn(y0 - v * fr, y0, sd)
+                key = '%s%s%d' % (nm, sd, k)
+                P[key] = uw_follow(c, shift(base[nm + sd], (0.0, -2 * c['step'] * k, 0.0)))
+                names.append((key, f))
+            y0 -= c['step']
+    seq = [[a_, names[(i + 1) % len(names)][0], f] for i, (a_, f) in enumerate(names)]
+    return P, seq
+
+
+WK = dict(sl=0.0, base=0.0, lean=2.0, step=0.80, frames=13, at=(3, 7, 10), hz_h=0.87, heel=0.152, pitch=24.2,
+          push=35.0, knees=(15.0, 10.0), hz_p=0.895, knee_p=25.0, swing_f=(-12.0, 55.0, -25.0),
+          swing_m=(15.0, 60.0, 25.0), swing_p=(28.0, 25.0, 15.0), arm_front=8.0, arm_back=-33.0, el_front=30.0,
+          el_back=20.0, marks=(10, 0.8, -0.45, 0.0, 3.3))
+
+
+# ---------- #2195 Gehen auf dem Laufband ----------
+# Laufband (#1890) 5,5 km/h; Becken 50 cm hinter der Konsole (Vorderkante der Lauffläche 40 cm vor dem Becken). Im
+# Stütz (0,6 s) gleitet der Fuß mit dem Band 80 cm nach hinten; Striche auf dem Band alle 40 cm.
+WT_FRONT = -0.40
+WT = dict(WK, base=0.20, marks=(5, 0.40, -0.20, WT_FRONT + 0.75, 0.62))
+_WT, _WT_SEQ = wk_poses(WT, 5)
+mv('ex-walking-treadmill', _WT,
+   ('Laufband 5,5 km/h, 0 % Steigung; Becken 50 cm hinter der Konsole, aufrecht (Rumpf 2° vor), Hände frei.',
+    {'hR0': 'Fersenaufsatz rechts: Knie 5°, Sprunggelenk 10° angezogen, Ferse 15 cm vor dem Becken, Fußspitze 11 cm '
+            'hoch; links Abdruck über den Ballen, Knie 35°.',
+     'fR0': 'Fuß flach unter dem Becken, Knie 15°, Becken 6 cm höher als im Aufsatz.',
+     'mR0': 'Mitte: rechtes Knie 10°, linkes Knie 60°, Fuß 7 cm über dem Band.',
+     'pR0': 'Rechte Ferse löst sich, Knie 25°; linkes Bein greift vor; der rechte Fuß ist mit dem Band 55 cm '
+            'zurückgeglitten.'},
+    'Kopf, Lage auf dem Band; Hände berühren die Handläufe nicht.',
+    'Nur Fußkontakt mit dem Band; nie festhalten.'),
+   _WT_SEQ,
+   {'cam': [-4.6, 0.10, 1.20], 'target': [0.0, 0.10, 0.95], 'lens': 36},
+   props=__import__('geraete').laufband(WT_FRONT) + uw_marks(WT, '#3A3E48'),
+   soll={'hR0': {'knieR': (5, 2), 'knieL': (35, 2)}, 'fR0': {'knieR': (15, 2)}, 'mR0': {'knieR': (10, 2),
+                                                                                       'knieL': (60, 2)},
+         'pR0': {'knieR': (25, 2)}})

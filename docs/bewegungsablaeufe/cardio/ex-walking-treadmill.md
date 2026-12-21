@@ -17,14 +17,14 @@ Becken 50 cm hinter der Konsole; aufrecht.
 
 ## Ablauf (ein Doppelschritt 1,1 s)
 
-Wie [Gehen](ex-walking.md): Fersenaufsatz 40 cm vor dem Becken, Abrollen; im Stütz gleitet der Fuß mit dem Band 80 cm
-nach hinten.
+Wie [Gehen](ex-walking.md): Fersenaufsatz mit Knie 5° 15 cm vor dem Becken (weiter reicht das fast gestreckte Bein bei
+Becken 87 cm nicht), Abrollen; im Stütz gleitet der Fuß mit dem Band 80 cm nach hinten.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Becken | am Platz, ±2 cm |
+| Becken | am Platz, ±3 cm hoch (87 cm im Aufsatz, 93 cm über dem flachen Fuß) |
 
 ## Bleibt ruhig
 

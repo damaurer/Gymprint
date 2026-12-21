@@ -4447,7 +4447,7 @@
   "motion": "m-walking-bridge"
  },
  "ex-walking-treadmill": {
-  "motion": "m-walk-treadmill"
+  "motion": "a-walking-treadmill"
  },
  "ex-wall-angels": {
   "motion": "m-wall-slides"
