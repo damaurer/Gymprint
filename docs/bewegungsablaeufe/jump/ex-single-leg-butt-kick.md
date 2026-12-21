@@ -19,7 +19,7 @@ Stand auf dem rechten Bein, Knie 15°; linkes Knie gehoben (Hüfte 70°, Knie 90
 
 1. **Gegenbewegung (0,0–0,2 s):** rechtes Knie 45°.
 2. **Absprung (0,2–0,35 s):** Streckung über rechts, Arme schwingen gegengleich.
-3. **Anfersen (0,35–0,6 s):** rechtes Knie beugt auf 140°, Ferse zum Gesäß; Fuß 50 cm hoch; linkes Bein bleibt gehoben.
+3. **Anfersen (0,35–0,6 s):** rechtes Knie beugt auf 140°, Ferse zum Gesäß (Sprunggelenk 96 cm hoch, Becken 111 cm); linkes Bein bleibt gehoben.
 4. **Landung rechts (0,6–1,0 s):** Knie 35°.
 
 ## Wege

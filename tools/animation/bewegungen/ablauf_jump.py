@@ -3221,3 +3221,56 @@ mv('ex-side-to-side-box-shuffle', _SF,
    {'cam': [0.0, -4.0, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 32},
    props=_GR.kasten(0.0, SF_Y0, hoehe=SF_H, breit=SF_W),
    soll={'Sr': {'knieL': (105, 2)}, 'Sl': {'knieR': (105, 2)}})
+
+
+# ---------- #2241 Einbeiniges Anfersen im Sprung ----------
+# Stand auf dem rechten Bein (Sprunggelenk 3 cm rechts der Mitte, unter dem Becken), Knie 15°; linkes Knie gehoben
+# (Hüfte 70°, Knie 90°); Arme 90° gebeugt. Gegenbewegung Knie 45°, Absprung über rechts mit gegengleichem Armschwung,
+# im Flug Ferse rechts zum Gesäß (Knie 140°, Hüfte gestreckt), Landung rechts mit Knie 35°.
+LK_X = 0.03
+LK_FREE = ('t', 70.0, 90.0, -20.0)
+
+
+def lk_stand(hy, knee, lean, arms, heel=0.0):
+    legs = {'R': ('g', 0.0, heel, 0.0, 0.0, LK_X), 'L': LK_FREE}
+    return knee_at(lambda z: gs_pose(hy, z, lean, legs, arms, head=0.0), knee, 'R', 0.50, 1.10)
+
+
+def lk_air(hz, right, lean, arms):
+    return gs_pose(0.0, hz, lean, {'R': right, 'L': LK_FREE}, arms, head=0.0)
+
+
+def lk_poses():
+    S, zs = lk_stand(0.02, 15.0, 3.0, {'L': (-10.0, 90.0), 'R': (10.0, 90.0)})
+    C, zc = lk_stand(0.07, 45.0, 18.0, {'L': (25.0, 90.0), 'R': (-35.0, 90.0)})
+    T, zt = lk_stand(-0.02, 5.0, 5.0, {'L': (-35.0, 90.0), 'R': (60.0, 90.0)}, heel=0.15)
+    D, zd = lk_stand(0.01, 20.0, 6.0, {'L': (10.0, 90.0), 'R': (-5.0, 90.0)}, heel=0.05)
+    L, zl = lk_stand(0.04, 35.0, 10.0, {'L': (0.0, 90.0), 'R': (5.0, 90.0)})
+    f0, f1 = 8, 15
+    zf, apex = ballistic(zt, zd, f1 - f0)
+    keys = [(0, 'S', S), (5, 'C', C), (f0, 'T', T)]
+    for f, right, arms in ((10, ('t', 0.0, 90.0, -40.0), (-30.0, 50.0)),
+                           (12, ('t', 0.0, 140.0, -45.0), (-20.0, 30.0)),
+                           (14, ('t', 0.0, 60.0, -35.0), (0.0, 10.0))):
+        a = {'L': (arms[0], 90.0), 'R': (arms[1], 90.0)}
+        keys.append((f, 'A%d' % f, lk_air(zf(f - f0), right, 3.0, a)))
+    keys += [(f1, 'D', D), (19, 'L', L)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 24) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zc, apex, zd)
+
+
+_LK, _LK_KEYS, _LK_Z = lk_poses()
+mv('ex-single-leg-butt-kick', _LK,
+   ('Stand auf dem rechten Bein, Knie 15°, Becken 93 cm; linkes Knie gehoben (Hüfte 70°, Knie 90°); Arme 90° gebeugt.',
+    {'C': 'Gegenbewegung: rechtes Knie 45°, Becken 87 cm.',
+     'T': 'Absprung über rechts, die Arme schwingen gegengleich.',
+     'A12': 'Anfersen: rechtes Knie 140°, Hüfte gestreckt, Ferse am Gesäß (Sprunggelenk 96 cm hoch), Becken 111 cm; '
+            'linkes Bein bleibt gehoben.',
+     'A14': 'Rechtes Bein wieder leicht gebeugt unter den Körper.',
+     'L': 'Landung rechts, Knie federn auf 35°.'},
+    'Linkes Bein gehoben, Rumpf.',
+    'Keine Landung auf beiden Beinen.'),
+   bt_seq(_LK_KEYS),
+   {'cam': [-3.4, 0.0, 1.00], 'target': [0.0, 0.0, 0.95], 'lens': 35},
+   soll={'S': {'knieR': (15, 2), 'huefteL': (70, 4), 'knieL': (90, 2)}, 'C': {'knieR': (45, 2)},
+         'A12': {'knieR': (140, 2), 'huefteR': (0, 4)}, 'L': {'knieR': (35, 2)}})

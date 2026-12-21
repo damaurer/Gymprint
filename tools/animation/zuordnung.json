@@ -3652,7 +3652,7 @@
   "motion": "m-glute-bridge-one"
  },
  "ex-single-leg-butt-kick": {
-  "motion": "m-butt-kick-one"
+  "motion": "a-single-leg-butt-kick"
  },
  "ex-single-leg-deadlift-with-dumbbell": {
   "motion": "m-sl-rdl"
