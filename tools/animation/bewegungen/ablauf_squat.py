@@ -396,3 +396,71 @@ mv('ex-box-squat-with-bands', _BX,
    BX_CAM,
    props=bx_props(*_GR.rack_band('BB', 0.70), innen=0.71),
    soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2321 Box Squat mit Ketten ----------
+# Wie Box Squat; je Hülse eine Führungskette (außen an der Hülse, 28 cm) und eine schwere Kette 10 kg, 150 cm, Glieder
+# 2 cm: oben hängt sie senkrecht ab 115 cm, 37 cm liegen am Boden; unten liegen 97 cm in Schlaufen am Boden.
+CH_X = 0.85               # Führungskette außen an der Hülse
+CH_GUIDE = 0.285          # Stangenmitte bis Ring der schweren Kette
+CH_LEN = 1.50
+CH_N = 50                 # Punkte je Kette (3 cm)
+CH_R = 0.016              # halbe Gliedbreite (am Boden liegt die Mitte so hoch)
+CH_FOLD = 0.16            # Schlaufen am Boden: 16 cm lang, je 4 cm weiter außen
+
+
+def ch_floor(d):
+    """Punkt nach d Metern Kette am Boden: Schlaufen nach hinten und vorn, jede 4 cm weiter außen."""
+    k, r = int(d // CH_FOLD), d % CH_FOLD
+    off = r if k % 2 == 0 else CH_FOLD - r
+    return 0.04 * k, off - CH_FOLD / 2
+
+
+def chain_pose(p, y0=SQ_Y):
+    """Pose-Punkte der Führungsketten (CGxyz) und der schweren Ketten (C<Seite><k>) aus der Stangenlage."""
+    p = dict(p)
+    for sd, sx in (('L', 1), ('R', -1)):
+        top = [sx * CH_X, p['BBy'], p['BBz'] - CH_GUIDE]
+        p.update({'CG%sx' % sd: top[0], 'CG%sy' % sd: top[1], 'CG%sz' % sd: top[2]})
+        hang = top[2] - CH_R
+        for k in range(CH_N):
+            s = CH_LEN * k / (CH_N - 1)
+            if s <= hang:
+                t = s / hang
+                q = [top[0], top[1] + (y0 - top[1]) * t, top[2] - s]
+            else:
+                ox, oy = ch_floor(s - hang)
+                q = [sx * (CH_X + ox), y0 + oy + CH_FOLD / 2, CH_R]
+            p.update({'C%s%dx' % (sd, k): q[0], 'C%s%dy' % (sd, k): q[1], 'C%s%dz' % (sd, k): q[2]})
+    return p
+
+
+def chain_props():
+    out = []
+    for sd, sx in (('L', 1), ('R', -1)):
+        for dx in (-0.012, 0.012):
+            out.append(_GR.rohr({'at': 'p:BB', 'off': [sx * (CH_X + dx), 0.0, 0.0]},
+                                {'at': 'p:CG' + sd}, 0.004, _GR.METALL, 0.9))
+        out.append(_GR.rohr({'at': 'p:CG' + sd, 'off': [0.0, 0.0, 0.015]}, {'at': 'p:CG' + sd, 'off': [0.0, 0.0, -0.015]},
+                            0.02, _GR.METALL, 0.9))
+        for k in range(CH_N - 1):
+            out.append(_GR.rohr({'at': 'p:C%s%d' % (sd, k)}, {'at': 'p:C%s%d' % (sd, k + 1)}, CH_R, '#5A5F69', 0.9))
+    return out
+
+
+_BC = {n: chain_pose(p) for n, p in _BX.items()}
+mv('ex-box-squat-with-chains', _BC,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 137 cm), Box 43,5 cm hoch hinter der Figur (Vorderkante 15 cm hinter '
+    'den Fersen); je Hülse außen eine Führungskette mit einer schweren Kette (10 kg, 150 cm): sie hängt senkrecht ab '
+    '115 cm, 37 cm liegen am Boden; Fersen 70 cm auseinander, Fußspitzen 30° außen; Stange auf dem oberen Trapez, '
+    'Hände 85 cm.',
+    {'D24': 'Absenken: Becken zuerst nach hinten, Knie nach außen, Schienbeine senkrecht; die Kette legt sich Glied '
+            'für Glied auf den Boden.',
+     'B': 'Auf der Box: Knie 95°, Hüfte 115°, Rumpf 50° vor; 97 cm Kette liegen am Boden, die Ketten ruhen.',
+     'U78': 'Explosiv aufstehen; die Kette hebt sich Glied für Glied, oben hängen wieder 115 cm.'},
+    'Schienbeine senkrecht, Ketten schwingen nicht.',
+    'Ketten hängen ganz frei; Abfedern.'),
+   seq_of(_BX_KEYS),
+   BX_CAM,
+   props=bx_props(*chain_props()),
+   soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})
