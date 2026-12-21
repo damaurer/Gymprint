@@ -3456,3 +3456,69 @@ mv('ex-single-leg-lateral-hop', _LL,
    {'cam': [0.0, -3.6, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=hop_props(LL_CONE),
    soll={'S': {'knieR': (20, 2)}, 'Cr': {'knieR': (40, 2)}, 'Lr': {'knieR': (40, 2)}})
+
+
+# ---------- #2244 Einbeiniger Abdruck ----------
+# Kasten 40 cm, Vorderkante 15 cm vor den linken Zehen (linkes Sprunggelenk bei y 0); rechter Fuß flach auf der Box,
+# Ferse 5 cm hinter der Kante (Sprunggelenk 10 cm), linker Fuß am Boden; Arme 90° gebeugt. Abdruck über rechts mit
+# Armschwung, linkes Knie zieht hoch, Becken steigt; Landung rechts auf der Box, links am Boden, abfangen.
+PO_H = 0.40
+PO_EDGE = -(0.17 + 0.15)
+PO_RY = PO_EDGE - 0.10           # rechtes Sprunggelenk auf der Box
+PO_X = 0.09
+
+
+def po_pose(hy, hz, lean, left, arms, heel_r=0.0, up_r=PO_H, ry=PO_RY):
+    """left: ('g', y, Ferse, Höhe …) am Boden oder ('t', …) gehoben."""
+    legs = {'R': ('g', ry, heel_r, up_r, 0.0, PO_X), 'L': left}
+    return gs_pose(hy, hz, lean, legs, {sd: (arms[0] if sd == 'L' else arms[1], 90.0) for sd in 'LR'}, head=0.0)
+
+
+def po_stand(knee, lean, arms, hy=None):
+    hy = (PO_RY / 2 + 0.03) if hy is None else hy
+    return knee_at(lambda z: po_pose(hy, z, lean, ('g', 0.0, 0.0, 0.0, 0.0, PO_X), arms), knee, 'R', 0.60, 1.40)
+
+
+PO_KNEE = 102.0                  # Knie rechts unten: erst ab 100° erreicht der linke Fuß den Boden (Becken 95 cm)
+PO_HY = -0.13
+
+
+def po_poses():
+    from ablauf_lib import joint
+    hz = lambda p: (joint(p, 'thighL')[2] + joint(p, 'thighR')[2]) / 2
+    S, _ = po_stand(PO_KNEE, 15.0, (-20.0, 10.0), PO_HY)
+    C, _ = po_stand(PO_KNEE + 8.0, 22.0, (-45.0, -40.0), PO_HY + 0.02)
+    free_up = ('t', 70.0, 90.0, -20.0)
+    U, _ = knee_at(lambda z: po_pose(PO_RY / 2, z, 12.0, ('t', 5.0, 100.0, -30.0), (60.0, 60.0), heel_r=0.02), 50.0,
+                   'R', 0.80, 1.50)                     # linker Fuß löst sich nach hinten oben
+    T, _ = knee_at(lambda z: po_pose(PO_RY + 0.02, z, 5.0, ('t', 65.0, 90.0, -20.0), (150.0, 150.0), heel_r=0.06),
+                   40.0, 'R', 0.90, 1.60)
+    A = po_pose(PO_RY + 0.02, hz(T) + 0.03, 4.0, ('t', 70.0, 90.0, -20.0), (165.0, 165.0), up_r=PO_H + 0.02)
+    A['footR'] = T['footR']
+    D, _ = knee_at(lambda z: po_pose(PO_RY + 0.03, z, 8.0, ('t', 45.0, 75.0, -20.0), (90.0, 90.0), heel_r=0.03), 35.0,
+                   'R', 0.90, 1.50)
+    V, _ = knee_at(lambda z: po_pose(PO_RY / 2, z, 12.0, ('t', 5.0, 95.0, -25.0), (40.0, 40.0)), 60.0, 'R', 0.80,
+                   1.50)                                # linker Fuß hinter der Kante
+    M, _ = knee_at(lambda z: po_pose(-0.08, z, 12.0, ('t', 0.0, 30.0, -10.0), (30.0, 30.0)), 80.0, 'R', 0.80, 1.40)
+    keys = [(0, 'S', S), (3, 'C', C), (5, 'U', U), (7, 'T', T), (9, 'A', A), (11, 'D', D), (13, 'V', V), (15, 'M', M),
+            (18, 'L', S)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 24) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], [hz(p) for p in (S, T, A, D)]
+
+
+_PO, _PO_KEYS, _PO_Z = po_poses()
+mv('ex-single-leg-push-off', _PO,
+   ('Kasten 40 cm, 15 cm vor den Zehen; rechter Fuß flach auf der Box (Ferse 5 cm hinter der Kante), linker Fuß am '
+    'Boden; rechtes Knie 102°, Becken 93 cm; Arme 90° gebeugt.',
+    {'C': 'Kurz tiefer, Arme zurück.',
+     'U': 'Abdruck über rechts, linker Fuß löst sich nach hinten oben.',
+     'T': 'Rechtes Bein streckt, Arme schwingen hoch, linkes Knie zieht hoch.',
+     'A': 'Höchster Punkt: Becken 137 cm, rechter Fuß knapp über der Box.',
+     'D': 'Landung rechts auf der Box.',
+     'L': 'Linker Fuß zurück auf den Boden, rechtes Knie federn auf 102°.'},
+    'Rechter Fuß bleibt auf der Box.',
+    'Kein Abdruck mit links.'),
+   bt_seq(_PO_KEYS),
+   {'cam': [-3.4, -0.2, 1.00], 'target': [0.0, -0.2, 0.90], 'lens': 32},
+   props=_GR.kasten(0.0, PO_EDGE, hoehe=PO_H),
+   soll={'S': {'knieR': (102, 2)}, 'D': {'knieR': (35, 2)}})
