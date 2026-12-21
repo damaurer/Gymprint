@@ -2047,7 +2047,7 @@
   "motion": "a-jumprope"
  },
  "ex-jumpsquat": {
-  "motion": "m-jump-squat"
+  "motion": "a-jumpsquat"
  },
  "ex-kb-clean": {
   "motion": "m-kb-clean"

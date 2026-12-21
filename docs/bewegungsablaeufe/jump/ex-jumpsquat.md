@@ -17,7 +17,7 @@ Stand schulterbreit, Füße 10° auswärts, Arme hängen.
 
 ## Ablauf (eine Wiederholung 1,6 s)
 
-1. **Kniebeuge (0,0–0,6 s):** Hüfte nach hinten unten, Knie 100°, Hüfte 95°, Becken 90 → 52 cm; Rumpf 35° vor; Arme
+1. **Kniebeuge (0,0–0,6 s):** Hüfte nach hinten unten, Knie 100°, Hüfte 95°, Becken 93 → 62 cm; Rumpf 35° vor; Arme
    schwingen gestreckt nach hinten (Schulter 40° gestreckt).
 2. **Absprung (0,6–0,8 s):** Hüfte, Knie und Sprunggelenke strecken sich explosiv; Arme schwingen nach vorn oben bis über
    Kopfhöhe; Füße lösen sich.
@@ -29,7 +29,7 @@ Stand schulterbreit, Füße 10° auswärts, Arme hängen.
 
 | Punkt | Bahn |
 |---|---|
-| Becken | 90 → 52 → 120 → 52 cm, senkrecht |
+| Becken | 93 → 62 → 118 → 62 cm, senkrecht |
 | Hände | Pendel von hinten unten bis über den Kopf |
 | Knie | bleiben über dem 2. Zeh |
 

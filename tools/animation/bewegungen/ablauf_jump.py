@@ -1683,3 +1683,59 @@ mv('ex-incline-push-up-depth-jump', _DS,
          [q for sx in (1, -1) for q in __import__('geraete').stepper(sx * (DS_PL[0] + DS_PL[1] / 2), -(DS_HY - 0.04) + 0.25,
                                                                        hoehe=0.15, breit=DS_PL[1], tief=0.50)],
    soll={'D': {'schulterR': (None, None, 30)}, 'H': {'ellbogenR': (30, 3)}, 'G': {'ellbogenR': (30, 3)}})
+
+
+# ---------- #2221 Sprungkniebeuge mit Armschwung ----------
+# Stand schulterbreit, Spitzen 10° außen. Beuge mit Knie 100°, Hüfte 95°, Rumpf 35° vor, Arme gestreckt nach hinten
+# (Schulter 40° gestreckt); explosive Streckung über die Ballen, Arme schwingen bis über den Kopf; Flug 9 Bilder mit
+# gestrecktem Körper und Zehen nach unten; Landung auf den Ballen, Knie 20°, direkt in die nächste Beuge; nach zwei
+# Sprüngen aufrichten. Die Füße bleiben am Platz.
+JQ_X = 0.15
+
+
+def jq_stand(hy, knee, lean, arm, heel=0.0, elbow=5.0):
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, JQ_X, 10.0) for sd in 'LR'}
+    return knee_at(lambda z: gs_pose(hy, z, lean, legs, {sd: (arm, elbow) for sd in 'LR'}, head=-lean * 0.5),
+                   knee, 'R', 0.40, 1.10)
+
+
+def jq_low(solve=False):
+    """Becken hinter den Sprunggelenken, bei dem Knie 100° und Rumpf 35° eine Hüfte von 95° ergeben."""
+    if not solve:
+        return JQ_LOW
+    import messung
+    return _bisect(lambda hy: messung.winkel(jq_stand(hy, 100.0, 35.0, -75.0)[0], ROOT0)[0]['huefteR'] - 95.0,
+                   0.0, 0.40)
+
+
+JQ_LOW = 0.1129                # jq_low(True)
+
+
+def jq_poses():
+    S, zs = jq_stand(0.02, 5.0, 2.0, 0.0, elbow=10.0)
+    Q, zq = jq_stand(jq_low(), 100.0, 35.0, -75.0)
+    T, zt = jq_stand(-0.02, 5.0, 8.0, 150.0, heel=0.15)
+    D, zd = jq_stand(0.02, 20.0, 12.0, 60.0, heel=0.05)
+    zf, apex = ballistic(zt, zd, 9)
+    A = gs_pose(0.0, zf(4.5), 3.0, {sd: ('t', 3.0, 5.0, -60.0) for sd in 'LR'}, {sd: (165.0, 5.0) for sd in 'LR'},
+                head=0.0)
+    keys = [(0, 'S', S)]
+    for k, f0 in enumerate((14, 38)):
+        keys += [(f0, 'Q%d' % k, Q), (f0 + 4, 'T%d' % k, T), (f0 + 8, 'A%d' % k, A), (f0 + 13, 'D%d' % k, D)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 70) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zq, apex, zd)
+
+
+_JQ, _JQ_KEYS, _JQ_Z = jq_poses()
+mv('ex-jumpsquat', _JQ,
+   ('Stand schulterbreit, Füße 10° auswärts, Arme hängen; Becken 93 cm.',
+    {'Q0': 'Kniebeuge: Hüfte nach hinten unten, Knie 100°, Hüfte 95°, Rumpf 35° vor, Becken 62 cm; Arme gestreckt hinten.',
+     'T0': 'Explosive Streckung über die Ballen, Arme schwingen bis über den Kopf.',
+     'A0': 'Flug: Körper gestreckt, Zehen nach unten, Sprunggelenke 33 cm hoch, Becken 118 cm.',
+     'D0': 'Landung auf den Ballen, Knie federn in Fußrichtung direkt in die nächste Beuge, Arme wieder nach hinten.',
+     'D1': 'Nach dem zweiten Sprung aufrichten.'},
+    'Landepunkt = Absprungpunkt, Rücken gerade.',
+    'Knie fallen nicht nach innen; keine Landung auf gestreckten Beinen.'),
+   bt_seq(_JQ_KEYS),
+   {'cam': [-1.9, -3.3, 1.00], 'target': [0.0, 0.0, 1.00], 'lens': 30},
+   soll={'Q0': {'knieR': (100, 2), 'huefteR': (95, 2), 'rumpf': (35, 2)}, 'D0': {'knieR': (20, 2)}})
