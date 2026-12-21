@@ -1109,7 +1109,7 @@
   "motion": "m-cross-body"
  },
  "ex-depth-jump-leap": {
-  "motion": "m-depth-jump"
+  "motion": "a-depth-jump-leap"
  },
  "ex-devil-press": {
   "motion": "m-devil-press"

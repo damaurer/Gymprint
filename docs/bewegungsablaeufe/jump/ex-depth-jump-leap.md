@@ -26,7 +26,7 @@ Stand auf Box 1, Füße zusammen, Zehen 3 cm über der Kante; Arme seitlich.
 
 | Punkt | Bahn |
 |---|---|
-| Becken | 125 → 65 → 170 → 135 cm |
+| Becken | 129 → 81 → 154 → 133 cm |
 
 ## Bleibt ruhig
 

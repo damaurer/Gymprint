@@ -1027,3 +1027,69 @@ mv('ex-chest-push-single-response', _KS,
    {'cam': [-3.6, -0.25, 0.80], 'target': [0.0, -0.25, 0.55], 'lens': 32},
    props=_KP_PROPS,
    soll=_KP_SOLL)
+
+
+# ---------- #2210 Tiefsprung mit Sprung auf die zweite Box ----------
+# Box 1 (35 cm) hinten, Vorderkante bei y DJ_E1; Lücke 75 cm; Box 2 (60 cm) davor. Füße geschlossen (Sprunggelenke
+# ±9 cm), Zehen 3 cm über der Vorderkante von Box 1. Rechts tritt über die Kante, beide Füße landen mitten in der
+# Lücke auf den Ballen (Knie 20°) und fangen mit Knie 60° ab; sofort Absprung über die Ballen mit Armschwung, Flug mit
+# angezogenen Knien (Füße über der Kante von Box 2), Landung mitten auf Box 2 mit Knie 30°, Abfangen bis Knie 80°,
+# aufrichten. 2,0 s; danach beginnt der Clip wieder auf Box 1.
+DJ_E1 = 0.40                   # Vorderkante Box 1
+DJ_H1, DJ_H2, DJ_GAP = 0.35, 0.60, 0.75
+DJ_E2 = DJ_E1 - DJ_GAP         # hintere (nahe) Kante Box 2
+DJ_X = 0.09
+DJ_A1 = DJ_E1 - 0.03 + 0.20    # Sprunggelenke auf Box 1 (Zehen 3 cm über der Kante)
+DJ_A0 = DJ_E1 - DJ_GAP / 2 + 0.07  # Sprunggelenke in der Lücke (Fuß mittig)
+DJ_A2 = DJ_E2 - 0.30           # Sprunggelenke auf Box 2
+
+
+def dj_stand(hy, fy, knee, lean, arms, heel=0.0, up=0.0):
+    return bj_stand(hy, fy, knee, lean, arms, heel=heel, up=up, x=DJ_X)
+
+
+def dj_poses():
+    S, zs = dj_stand(DJ_A1 + 0.02, DJ_A1, 5.0, 3.0, (0.0, 10.0), up=DJ_H1)
+    legs = {'L': ('g', DJ_A1, 0.0, DJ_H1, 0.0, DJ_X), 'R': ('t', 30.0, 15.0, -20.0)}
+    O, zo = knee_at(lambda z: gs_pose(DJ_A1 - 0.06, z, 5.0, legs, {'L': (10.0, 15.0), 'R': (-5.0, 15.0)}, head=0.0),
+                    20.0, 'L', 0.70 + DJ_H1, 1.00 + DJ_H1)
+    D, zd = dj_stand(DJ_A0 + 0.10, DJ_A0, 20.0, 10.0, (30.0, 15.0), heel=0.05)
+    F = bj_air((DJ_A1 + DJ_A0) / 2 + 0.05, (zo + zd) / 2 + 0.02, ('t', 10.0, 15.0, -30.0), (20.0, 15.0), 8.0)
+    L, zl = dj_stand(DJ_A0 + 0.12, DJ_A0, 60.0, 30.0, (-40.0, 10.0))
+    T, zt = dj_stand(DJ_A0 - 0.18, DJ_A0, 5.0, 15.0, (110.0, 10.0), heel=0.15)
+    D2, zd2 = dj_stand(DJ_A2 + 0.12, DJ_A2, 30.0, 20.0, (90.0, 10.0), heel=0.03, up=DJ_H2)
+    L2, zl2 = dj_stand(DJ_A2 + 0.08, DJ_A2, 80.0, 35.0, (70.0, 10.0), up=DJ_H2)
+    U, _ = dj_stand(DJ_A2 + 0.02, DJ_A2, 5.0, 3.0, (0.0, 10.0), up=DJ_H2)
+    f0, f1 = 17, 26
+    zf, apex = ballistic(zt, zd2, f1 - f0)
+    y0, y1 = DJ_A0 - 0.18, DJ_A2 + 0.12
+    keys = [(0, 'S', S), (4, 'O', O), (6, 'F', F), (8, 'D', D), (13, 'L', L), (f0, 'T', T)]
+    for f, legs, arms, lean in ((19, ('t', 75.0, 115.0, -10.0), (100.0, 20.0), 15.0),
+                                (22, ('t', 85.0, 115.0, -10.0), (85.0, 20.0), 20.0),
+                                (24, ('t', 70.0, 80.0, 0.0), (85.0, 15.0), 18.0)):
+        u = (f - f0) / (f1 - f0)
+        keys.append((f, 'A%d' % f, bj_air(y0 + (y1 - y0) * u, zf(f - f0), legs, arms, lean)))
+    keys += [(f1, 'D2', D2), (32, 'L2', L2), (42, 'U', U)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 48) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], (zs, zl, apex, zl2)
+
+
+_DJ, _DJ_KEYS, _DJ_Z = dj_poses()
+mv('ex-depth-jump-leap', _DJ,
+   ('Box 1 (35 cm) und Box 2 (60 cm) hintereinander, Lücke 75 cm; Stand auf Box 1, Füße geschlossen, Zehen 3 cm über '
+    'der Vorderkante, Arme hängen seitlich; Becken 129 cm.',
+    {'O': 'Rechter Fuß tritt über die Kante, der linke bleibt bis zuletzt auf der Box.',
+     'D': 'Landung beidbeinig mitten in der Lücke auf den Ballen, Knie 20°.',
+     'L': 'Abfangen: Knie 60°, Becken 81 cm, Arme hinten.',
+     'T': 'Sofort Absprung über die Ballen, Arme schwingen vor.',
+     'A19': 'Füße mit angezogenen Knien 72 cm hoch über der Kante von Box 2.',
+     'A22': 'Scheitel: Becken 154 cm.',
+     'D2': 'Landung mitten auf Box 2, Knie 30°.',
+     'L2': 'Abfangen: Knie 80°, Becken 133 cm; dann aufrichten.'},
+    'Füße geschlossen.',
+    'Nicht von Box 1 abspringen; Füße streifen die Kante nicht.'),
+   bt_seq(_DJ_KEYS),
+   {'cam': [-3.4, 0.0, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 28},
+   props=__import__('geraete').kasten(0.0, DJ_E1 + 0.61, hoehe=DJ_H1) + __import__('geraete').kasten(0.0, DJ_E2, hoehe=DJ_H2),
+   soll={'D': {'knieR': (20, 2)}, 'L': {'knieR': (60, 2), 'becken': (None, None, 81)},
+         'D2': {'knieR': (30, 2)}, 'L2': {'knieR': (80, 2), 'becken': (None, None, 133)}})
