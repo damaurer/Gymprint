@@ -1574,3 +1574,32 @@ mv('ex-jerk-dip-squat', _JS,
    {'cam': [-4.0, -1.0, 1.20], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=JS_PLATE),
    soll={'D': {'knieR': (30, 2), 'rumpf': (0, 3)}})
+
+
+# ---------- #2281 Stoßen (Jerk) ----------
+# Stoßen wie in #2265 (jk_poses), dann Stange vor dem Gesicht vorbei (Kopf zurück) auf die Schultern.
+def je_poses():
+    keys = jk_poses(0)
+    O = keys[-1][2]
+    O2 = lb_bar(lb_body(6.0, 0.0, 0.0, head=-15.0), [0.0, LB_Y - 0.06, 1.62], LB_GX, 'front')
+    R1 = lb_rack_at(4.0, 2.0, low=JK_LOW)
+    keys += [(46, 'O1', O), (56, 'O2', O2), (66, 'R1', R1)]
+    return timed(keys, 96)
+
+
+_JE, _JE_KEYS = je_poses()
+mv('ex-jerk', _JE,
+   ('Langhantel 60 kg (Bumper) aus dem Rack in der Frontposition (Stange 147 cm), Griff 55 cm, Ellbogen tiefer als beim '
+    'Umsetzen; Füße hüftbreit, Fußspitzen 10° außen; Rumpf senkrecht.',
+    {'D': 'Dip: Knie 30°, Becken 3 cm tiefer, Rumpf senkrecht.',
+     'V': 'Drive: Knie strecken, Fersen 3 cm hoch, die Stange springt von den Schultern (155 cm), Kopf zurück.',
+     'K': 'Ausfallschritt-Fang: links 50 cm vor (Schienbein senkrecht, Knie 70°), rechts 64 cm zurück auf dem Ballen '
+          '(Knie 25°); Stange mit gestreckten Armen 176 cm über dem Becken.',
+     'F1': 'Vorderer Fuß 20 cm zurück, dann der hintere vor; Stand, Stange 205 cm.',
+     'R1': 'Senken: Stange vor dem Gesicht vorbei zurück auf die Schultern.'},
+    'Rumpf senkrecht, Stange über dem Becken.',
+    'Wie beim Stoßen.'),
+   seq_of(_JE_KEYS),
+   {'cam': [-4.2, -1.5, 1.10], 'target': [0.0, -0.05, 1.05], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CN_PLATE),
+   soll={'K': {'knieL': (70, 2), 'knieR': (25, 3)}, 'D': {'knieR': (30, 2)}})
