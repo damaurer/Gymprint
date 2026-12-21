@@ -2904,3 +2904,46 @@ mv('ex-split-snatch', _SSN,
    {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (105, 2)}, 'C': {'knieL': (90, 2), 'knieR': (45, 3)}})
+
+
+# ---------- #2313 Stoßen in die Hocke ----------
+# Dip und Drive wie beim Stoßen (#2281); die Füße springen auf Schulterbreite, Fang in der tiefen Hocke mit gestreckten
+# Armen (Knie 140°, Rumpf 10° vor, Becken 34 cm), Stange über dem Mittelfuß 142 cm; aufstehen (Stange 207 cm), Stange vor
+# dem Gesicht vorbei zurück auf die Schultern, Füße wieder hüftbreit.
+SQJ_CATCH = (140.0, 10.0, 0.10)
+
+
+def sqj_poses():
+    keys = jk_poses(0)[:4]
+    C = lb_over(lb_body(*SQJ_CATCH, **CP_WIDE))
+    top = (4.0, 0.0, 0.0)
+    rise = []
+    for f in range(30, 62, 4):
+        t = (f - 26) / 36
+        v = [SQJ_CATCH[i] + (top[i] - SQJ_CATCH[i]) * t for i in range(3)]
+        rise.append((f, 'R%d' % f, lb_over(lb_body(*v, **CP_WIDE))))
+    O = lb_over(lb_body(*top, **CP_WIDE))
+    O2 = lb_bar(lb_body(6.0, 0.0, 0.0, head=-15.0, **CP_WIDE), [0.0, LB_Y - 0.06, 1.62], LB_GX, 'front')
+    R1 = lb_rack_at(4.0, 2.0, low=JK_LOW, **CP_WIDE)
+    R2 = lb_rack_at(4.0, 2.0, low=JK_LOW)
+    keys += [(22, 'C', C), (26, 'C1', C)] + rise + [(62, 'O', O), (68, 'O1', O), (80, 'O2', O2), (92, 'R1', R1),
+                                                     (100, 'R2', R2)]
+    return timed(keys, 108)
+
+
+_SQJ, _SQJ_KEYS = sqj_poses()
+mv('ex-squat-jerk', _SQJ,
+   ('Langhantel 60 kg (Bumper) in der Frontposition auf den vorderen Schultern (Stange 147 cm), Griff 55 cm, Ellbogen '
+    'etwas tiefer als beim Umsetzen; Füße hüftbreit, Fußspitzen 10° außen; Rumpf senkrecht.',
+    {'D': 'Dip: Knie 30°, Rumpf senkrecht.',
+     'V': 'Drive: Beine strecken, Fersen hoch, die Stange springt von den Schultern, Kopf zurück.',
+     'C': 'Fang tief: Füße auf Schulterbreite, tiefe Hocke (Knie 140°, Becken 34 cm, Rumpf 10° vor), Arme gestreckt, '
+          'Stange über dem Mittelfuß 142 cm.',
+     'O': 'Aufgestanden: Stange 203 cm.',
+     'R1': 'Senken: Stange vor dem Gesicht vorbei auf die Schultern, Füße wieder hüftbreit.'},
+    'Rumpf aufrecht, Stange über dem Mittelfuß.',
+    'Fang mit gebeugten Armen.'),
+   seq_of(_SQJ_KEYS),
+   {'cam': [-4.2, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CN_PLATE),
+   soll={'D': {'knieR': (30, 2)}, 'C': {'knieR': (140, 2), 'rumpf': (10, 2), 'ellbogenR': (2, 3)}})

@@ -18,16 +18,16 @@ Wie beim [Stoßen (Jerk)](ex-jerk.md).
 ## Ablauf (eine Wiederholung 4,5 s)
 
 1. **Dip und Drive (0,0–0,45 s).**
-2. **Fang tief (0,45–0,9 s):** Füße auf Schulterbreite, tiefe Hocke (Becken 40 cm, Knie 140°), Rumpf senkrecht (10°),
-   Arme gestreckt, Stange über dem Mittelfuß bei 150 cm.
-3. **Aufstehen (0,9–2,5 s):** Stange 150 → 207 cm.
+2. **Fang tief (0,45–0,9 s):** Füße auf Schulterbreite, tiefe Hocke (Becken 34 cm, Knie 140°), Rumpf senkrecht (10°),
+   Arme gestreckt, Stange über dem Mittelfuß bei 142 cm.
+3. **Aufstehen (0,9–2,5 s):** Stange 142 → 203 cm.
 4. **Senken (2,5–4,5 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 142 cm | 150 cm im Fang → 207 cm | senkrecht |
+| Stange | 147 cm | 142 cm im Fang → 203 cm | senkrecht |
 
 ## Bleibt ruhig
 
