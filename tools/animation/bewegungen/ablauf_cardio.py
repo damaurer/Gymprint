@@ -1287,8 +1287,8 @@ def gs_pose(hy, hz, lean, legs, arms=None, head=None):
             _, th, kn, fp = lg
             b = math.radians(th - kn + 90.0 + fp)
             p = _leg(p, sd, th, kn, [0.0, -math.sin(b), -math.cos(b)])
-    for sd, (fl_, el) in (arms or {}).items():
-        p = arm(p, sd, fl_, el)
+    for sd, a_ in (arms or {}).items():
+        p = arm(p, sd, a_[0], a_[1], *a_[2:])          # (Beugung, Ellbogen[, seitlich])
     return p
 
 
@@ -1525,7 +1525,8 @@ def uw_half(c):
 
     def arms(front, k=1.0):
         o = _o(front)
-        return {front: (fa * k, el), o: (ba * k, el)}
+        out = (c['arm_out'],) if 'arm_out' in c else ()
+        return {front: (fa * k, el) + out, o: (ba * k, el) + out}
 
     def a(hy, y0, sd):
         o = _o(sd)
@@ -1533,7 +1534,8 @@ def uw_half(c):
 
     def b(hy, y0, sd):
         o = _o(sd)
-        return _uw_stance(c, hy, {sd: g(y0 - r), o: g(y0 + st - r, 0.17)}, c['knee_td'] - 7.0, sd, arms(o, 0.6))
+        return _uw_stance(c, hy, {sd: g(y0 - r), o: g(y0 + st - r, 0.17)}, c.get('knee_load', c['knee_td'] - 7.0), sd,
+                          arms(o, 0.6))
 
     def m(hy, y0, sd):
         o = _o(sd)
@@ -2726,3 +2728,128 @@ mv('ex-tabata-bodyweight-circuit', _TB,
    [['X', 'R', 4], ['R', 'X', 4], ['X', 'L', 4], ['L', 'X', 4]] * 3 + [['X', 'C', 6], ['C', 'S', 6]],
    {'cam': [-3.0, -1.6, 0.90], 'target': [0.0, 0.10, 0.55], 'lens': 32},
    soll={'Q': {'knieR': (110, 2), 'huefteR': (125, 2), 'rumpf': (35, 2)}, 'R': {'knieR': (120, 2)}})
+
+
+# ---------- #2194 Trailrunning bzw. Wandern ----------
+# Weg mit 10 % Anstieg und 10 % Gefälle, mitlaufend (die Figur bleibt auf der Bodenhöhe TR_G0 der Ansicht). Bergauf
+# traben 3 s (vier Doppelschritte zu 0,75 s, Schritt 70 cm: 5,6 m, 56 cm hoch), bergab gehen 3 s (drei Doppelschritte zu
+# 1,0 s, Schritt 50 cm: 3 m). Gelände periodisch (8,6 m): Mulde – Anstieg – Kuppe – Gefälle – Mulde, als dicke Quader
+# (Anstieg U, Gefälle D je zweimal), deren Oberseiten zusammen das Profil ergeben. Am Clip-Ende stehen alle Quader eine
+# Periode weiter: ein Quader, der außerhalb des Bildes liegt, taucht unter den Boden, fährt unter den sichtbaren
+# gleichen Quader und steigt in ihm auf; dieser taucht in ihm ab und fährt außer Sicht nach vorn.
+TR_G0 = 0.45
+TR_SL = math.degrees(math.atan(0.10))
+TR_UP, TR_DN = 5.6, 3.0
+TR_PER = TR_UP + TR_DN
+TR_RISE = 0.10 * (TR_UP - TR_DN)          # je Periode 26 cm höher (bergauf 56 cm, bergab 30 cm)
+TR_THICK = 3.0
+TU = dict(JG, sl=TR_SL, base=TR_G0, lean=8.0, step=0.70, td=0.03, td_heel=0.02, to_heel=0.20, hip_sw=55.0,
+          frames=(2, 3, 2, 2), marks=(0, 1.0, 0.0, 0.0, 0.0))
+TD = dict(sl=-TR_SL, base=TR_G0, lean=0.0, step=0.50, reach=0.25, frames=12, knee_td=20.0, knee_load=35.0, swing=25.0,
+          arms=(10.0, -10.0, 30.0), arm_out=0.55, marks=(0, 1.0, 0.0, 0.0, 0.0))
+
+
+def tr_ground(s):
+    """Höhe des Weges an der Wegstelle s (m vorwärts ab einer Mulde)."""
+    m = math.floor(s / TR_PER)
+    u = s - m * TR_PER
+    return TR_RISE * m + (0.10 * u if u <= TR_UP else 0.10 * TR_UP - 0.10 * (u - TR_UP))
+
+
+def tr_seg(kind, m):
+    """Quader m-ter Periode: ('U', m) Anstieg ab 3 m vor der Mulde bis zur Kuppe, ('D', m) Gefälle ab der Kuppe 6 m
+    weit (die Verlängerungen liegen im jeweils anderen Quader). Liefert (s0, s1, Höhe(s))."""
+    v = TR_PER * m
+    h = TR_RISE * m
+    if kind == 'U':
+        return v - TR_DN, v + TR_UP, lambda x: h + 0.10 * (x - v)
+    c = v + TR_UP
+    return c, c + 6.0, lambda x: h + 0.10 * TR_UP - 0.10 * (x - c)
+
+
+def tr_points(q, s_hip, boxes):
+    """Quader als Pose-Punkte TB<Name> (Mitte); boxes = {Name: (Art, m, abgesenkt)}."""
+    q = dict(q)
+    zh = tr_ground(s_hip)
+    a = math.atan(0.10)
+    for nm, (kind, m, sunk) in boxes.items():
+        s0, s1, top = tr_seg(kind, m)
+        sm = (s0 + s1) / 2
+        ny = math.sin(a) if kind == 'U' else -math.sin(a)      # Normale der Oberseite (y intern hinten +)
+        y = -(sm - s_hip) - ny * TR_THICK / 2
+        z = TR_G0 + (top(sm) - zh) - math.cos(a) * TR_THICK / 2 - (6.0 if sunk else 0.0)
+        q.update({'TB%sx' % nm: 0.0, 'TB%sy' % nm: y, 'TB%sz' % nm: z})
+    c = TR_UP                       # Füllstück unter der Kuppe (die einzige, die im Clip ins Bild kommt)
+    sunk = 6.0 if s_hip < 1.8 or s_hip > 7.8 else 0.0   # außerhalb des Bildes abgesenkt (Sprung an der Naht)
+    q.update({'TCx': 0.0, 'TCy': -(c - s_hip), 'TCz': TR_G0 + tr_ground(c) - zh - 0.035 - sunk})
+    for i in range(10):                                  # Wegmarken alle 0,86 m
+        d = (i * TR_PER / 10 - s_hip) % TR_PER - TR_PER / 2
+        z = TR_G0 + tr_ground(s_hip + d) - zh + 0.012 if abs(d) < 3.2 else -1.0
+        z2 = TR_G0 + tr_ground(s_hip + d + 0.30) - zh + 0.012 if abs(d) < 3.2 else -1.0
+        q.update({'TM%dax' % i: -0.45, 'TM%day' % i: -d, 'TM%daz' % i: z,
+                  'TM%dbx' % i: -0.45, 'TM%dby' % i: -d - 0.30, 'TM%dbz' % i: z2})
+    return q
+
+
+def tr_props():
+    import geraete as G
+    a = math.degrees(math.atan(0.10))
+    out = []
+    for nm, kind, ln in (('X', 'U', TR_PER), ('Y', 'U', TR_PER), ('Z', 'D', 6.0), ('W', 'D', 6.0)):
+        out.append({'t': 'box', 'loc': [0.0, 0.0, 0.0], 'scale': [0.80 if kind == 'U' else 0.795,
+                                                                  ln / 2 / math.cos(math.radians(a)),
+                    TR_THICK / 2], 'color': '#4A4436', 'rot': -a if kind == 'U' else a, 'pt': 'TB' + nm})
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -1.5], 'scale': [0.805, 0.25, 1.5], 'color': '#4A4436', 'pt': 'TC'})
+    return out + [G.rohr('p:TM%da' % i, 'p:TM%db' % i, 0.025, '#C8CCD4') for i in range(10)]
+
+
+# Wechsel der Quader: (Wegstelle ab, {Name: (Art, m, abgesenkt)}) in dieser Reihenfolge, je mindestens eine Pose
+TR_SWAP = [(-1e9, {'X': ('U', 0, 0), 'Y': ('U', 1, 0), 'Z': ('D', -1, 0), 'W': ('D', 0, 0)}),
+           (2.8, {'Z': ('D', -1, 1)}), (3.3, {'Z': ('D', 0, 1)}), (3.8, {'Z': ('D', 0, 0)}),
+           (4.3, {'W': ('D', 0, 1)}), (4.8, {'W': ('D', 1, 0)}),
+           (7.65, {'X': ('U', 0, 1)}), (7.80, {'X': ('U', 1, 1)}), (7.96, {'X': ('U', 1, 0)}),
+           (8.15, {'Y': ('U', 1, 1)}), (8.30, {'Y': ('U', 2, 0)})]
+
+
+def tr_boxes(s):
+    b = {}
+    for s0, ch in TR_SWAP:
+        if s >= s0:
+            b.update(ch)
+    return b
+
+
+def tr_poses():
+    P, names = {}, []
+    for part, c, n, half, off in (('U', TU, 4, rn_half, 0.0), ('D', TD, 3, uw_half, TR_UP)):
+        y0 = 0.0
+        tot = sum(c['frames']) if part == 'U' else c['frames']
+        v = c['step'] / tot
+        for k in range(n):
+            for sd in ('R', 'L'):
+                for nm, f, fr, fn in half(c):
+                    raw = fn(y0 - v * fr, y0, sd)
+                    s_hip = off - _hip_y(raw)
+                    key = '%s%s%s%d' % (part, nm, sd, k)
+                    P[key] = tr_points(uw_follow(c, raw), s_hip, tr_boxes(s_hip))
+                    names.append((key, f, s_hip))
+                y0 -= c['step']
+    seq = [[a_, names[(i + 1) % len(names)][0], f] for i, (a_, f, _) in enumerate(names)]
+    return P, seq, [(k, round(s_, 2)) for k, _, s_ in names]
+
+
+_TR, _TR_SEQ, _ = tr_poses()
+mv('ex-trail-running-walking', _TR,
+   ('Weg im Gelände (10 % Anstieg, 10 % Gefälle); die Ansicht läuft mit. Lockerer Trab, Rumpf 8° vor.',
+    {'UtR0': 'Bergauf: rechter Fuß setzt auf dem Mittelfuß unter dem Körper auf (3 cm vor dem Becken).',
+     'UoR0': 'Abdruck über die Wade (Ferse 20 cm hoch); linkes Knie vor bis Hüfte 55°.',
+     'DaR0': 'Bergab gehen: Rumpf senkrecht, rechter Fuß setzt flach 25 cm vor dem Becken auf, Knie 20°; Arme 30° '
+             'seitlich.',
+     'DbR0': 'Knie gibt auf 35° nach.'},
+    'Kopf, Blick auf den Weg.',
+    'Fuß auf dem Weg im Stütz; bergauf kurze Flugphase.'),
+   _TR_SEQ,
+   {'cam': [-3.4, -0.10, 1.10], 'target': [0.0, -0.10, 0.95], 'lens': 34},
+   props=tr_props(),
+   soll={'UtR0': {'rumpf': (8, 2)}, 'UoR0': {'huefteL': (55, 3)}, 'DaR0': {'knieR': (20, 2), 'rumpf': (0, 2)},
+         'DbR0': {'knieR': (35, 2)}})

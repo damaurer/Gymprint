@@ -4278,7 +4278,7 @@
   "motion": "m-towel-superman"
  },
  "ex-trail-running-walking": {
-  "motion": "m-hike"
+  "motion": "a-trail-running-walking"
  },
  "ex-trap-3-raise": {
   "motion": "m-trap3-raise"

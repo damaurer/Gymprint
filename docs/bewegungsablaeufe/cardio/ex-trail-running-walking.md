@@ -9,7 +9,8 @@ um den Aufprall abzufangen, langsamer.
 
 ## Gerät und Aufbau
 
-Ohne Gerät; Weg mit Anstieg 10 % und Gefälle 10 %. Clip: 3 s bergauf traben, 3 s bergab gehen.
+Ohne Gerät; Weg mit Anstieg 10 % und Gefälle 10 %. Clip: 3 s bergauf traben (5,6 m, 56 cm hoch bis zur Kuppe), 3 s bergab
+gehen (3 m, 30 cm tiefer).
 
 ## Ausgangsposition
 
