@@ -261,3 +261,78 @@ mv('ex-backward-medicine-ball-throw', _BT,
    props=[{'t': 'ball', 'r': 0.125, 'pt': 'BALL', 'color': '#3B4A6B'}] + __import__('ablauf_gang').partner_props(),
    soll={'Q': {'knieR': (100, 2), 'huefteR': (100, 2), 'rumpf': (45, 2), 'ellbogenR': (2, 3)},
          'R': {'rumpf': (-8, 2), 'ellbogenR': (2, 3)}})
+
+
+# ---------- #2200 Banksprung ----------
+# Flachbank quer (44 cm, Polster 29 cm tief), Vorderkante 40 cm vor den Zehen (Sprunggelenke bei y 0, Zehen 20 cm
+# davor). Ausholen mit Knie 70° und Armen hinten, Absprung über die Ballen, Knie ziehen im Flug an, Landung 110 cm
+# weiter (40 cm hinter der Bank) mit Knie 20°, dann 60°; aufrichten und in zwei Schritten umdrehen. Die zweite
+# Wiederholung springt zurück zum Start (Schleife). Flug 12 Bilder (0,5 s): Becken bis 130 cm.
+BJ_X = 0.15                         # Sprunggelenke seitlich (schulterbreit)
+BJ_BENCH = -0.745                   # Mitte des Polsters
+BJ_LAND = -1.10                     # Sprunggelenke nach der Landung
+
+
+def bj_stand(hy, fy, knee, lean, arms, heel=0.0, lo=0.55, hi=1.10):
+    legs = {sd: ('g', fy, heel, 0.0, 0.0, BJ_X) for sd in 'LR'}
+    return knee_at(lambda z: gs_pose(hy, z, lean, legs, {sd: arms for sd in 'LR'}, head=0.0), knee, 'R', lo, hi)
+
+
+def bj_air(hy, hz, legs, arms, lean):
+    return gs_pose(hy, hz, lean, {sd: legs for sd in 'LR'}, {sd: arms for sd in 'LR'}, head=0.0)
+
+
+def bj_rep():
+    """Eine Wiederholung nach vorn (Bilder relativ): Liste (Bild, Name, Pose)."""
+    from ablauf_lunge import turned
+    S, _ = bj_stand(0.0, 0.0, 3.0, 2.0, (0.0, 10.0))
+    C, _ = bj_stand(0.10, 0.0, 70.0, 35.0, (-55.0, 5.0))
+    T, zt = bj_stand(-0.22, 0.0, 5.0, 15.0, (115.0, 10.0), heel=0.15)
+    D, zd = bj_stand(BJ_LAND + 0.12, BJ_LAND, 20.0, 15.0, (70.0, 10.0), heel=0.03)
+    L, _ = bj_stand(BJ_LAND + 0.06, BJ_LAND, 60.0, 30.0, (45.0, 20.0))
+    U, _ = bj_stand(BJ_LAND, BJ_LAND, 3.0, 2.0, (0.0, 10.0))
+    f0, f1 = 12, 24
+    zf, _ = ballistic(zt, zd, f1 - f0)
+    y0, y1 = -0.22, BJ_LAND + 0.12
+    air = []
+    for f, legs, arms, lean in ((15, ('t', 60.0, 80.0, -10.0), (100.0, 20.0), 12.0),
+                                (18, ('t', 80.0, 100.0, -10.0), (80.0, 25.0), 15.0),
+                                (21, ('t', 60.0, 60.0, 0.0), (70.0, 15.0), 15.0)):
+        u = (f - f0) / (f1 - f0)
+        air.append((f, 'A%d' % f, bj_air(y0 + (y1 - y0) * u, zf(f - f0), legs, arms, lean)))
+    return ([(0, 'S', S), (10, 'C', C), (f0, 'T', T)] + air +
+            [(f1, 'D', D), (28, 'L', L), (34, 'U', U), (41, 'W', turned(U, 90.0)), (48, 'X', turned(U, 180.0))])
+
+
+def bj_poses():
+    """Zwei Wiederholungen: hin und (um 180° gedreht) zurück."""
+    from ablauf_lib import joint
+    rep = bj_rep()
+    P, keys = {}, []
+    for k in range(2):
+        for f, name, p in rep[:-1]:
+            if k:
+                from ablauf_lunge import turned
+                hy = (joint(p, 'thighL')[1] + joint(p, 'thighR')[1]) / 2
+                p = shift(turned(p, 180.0), (0.0, BJ_LAND - 2 * hy, 0.0))
+            P[name + str(k)] = p
+            keys.append((name + str(k), f + 48 * k))
+    keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else 96) - f) for i, (n, f) in enumerate(keys)]
+    return P, keys
+
+
+_BJ, _BJ_KEYS = bj_poses()
+mv('ex-bench-jump', _BJ,
+   ('Flachbank quer (44 cm hoch), Vorderkante 40 cm vor den Zehen; Stand schulterbreit, Arme hängen.',
+    {'C0': 'Ausholen: Knie 70°, Rumpf 35° vor, Arme gestreckt hinten.',
+     'T0': 'Absprung über die Ballen, Arme schwingen vor und hoch.',
+     'A180': 'Über der Bank: Knie angezogen, Becken 130 cm, Füße 60 cm über dem Boden.',
+     'D0': 'Landung 40 cm hinter der Bank (110 cm weiter) auf den Ballen, Knie 20°.',
+     'L0': 'Abfangen mit Knie 60°.',
+     'W0': 'Aufrichten und umdrehen; die nächste Wiederholung springt zurück.'},
+    'Rumpf.',
+    'Bank nicht mit den Füßen streifen.'),
+   bt_seq(_BJ_KEYS),
+   {'cam': [-4.2, -0.55, 1.00], 'target': [0.0, -0.55, 0.75], 'lens': 32},
+   props=__import__('geraete').flachbank(0.0, BJ_BENCH, laengs='x'),
+   soll={'C0': {'knieR': (70, 2)}, 'D0': {'knieR': (20, 2)}, 'L0': {'knieR': (60, 2)}})

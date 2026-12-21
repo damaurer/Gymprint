@@ -18,15 +18,16 @@ Stand schulterbreit, Arme hängen.
 ## Ablauf (eine Wiederholung 2,0 s)
 
 1. **Ausholen (0,0–0,4 s):** Knie 70°, Arme hinten.
-2. **Sprung (0,4–1,0 s):** Knie ziehen an, Füße 60 cm über dem Boden, über die Bank; Becken 130 cm.
+2. **Sprung (0,4–1,0 s):** Absprung über die Ballen bei 0,5 s, Knie ziehen an (Knie 100°), Füße über der Bank
+   75 cm über dem Boden, an der Vorderkante 56 cm; Becken 130 cm.
 3. **Landung (1,0–1,4 s):** 40 cm hinter der Bank, Knie 60°.
-4. **Umdrehen (1,4–2,0 s).**
+4. **Umdrehen (1,4–2,0 s):** aufrichten, in zwei Schritten umdrehen; die nächste Wiederholung springt zurück.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Füße | Bogen über die Bank, 110 cm weit, 60 cm hoch |
+| Füße | Bogen über die Bank, 110 cm weit, 75 cm hoch |
 
 ## Bleibt ruhig
 

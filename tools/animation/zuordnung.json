@@ -376,7 +376,7 @@
   "motion": "m-bench-dip"
  },
  "ex-bench-jump": {
-  "motion": "m-bench-jump"
+  "motion": "a-bench-jump"
  },
  "ex-bench-press": {
   "motion": "m-bench-press-nipple"
