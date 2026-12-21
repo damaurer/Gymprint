@@ -3890,7 +3890,7 @@
   "motion": "m-split-jerk"
  },
  "ex-split-jump": {
-  "motion": "m-split-jump"
+  "motion": "a-split-jump"
  },
  "ex-split-snatch": {
   "motion": "m-split-snatch"

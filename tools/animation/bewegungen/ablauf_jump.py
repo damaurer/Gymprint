@@ -3583,3 +3583,40 @@ mv('ex-single-leg-stride-jump', _SZ,
    {'cam': [0.0, -3.8, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    props=_GR.kasten(SZ_EDGE + 0.38, SZ_Y0, hoehe=SZ_H),
    soll={'S': {'knieL': (120, 2)}, 'T': {'huefteR': (90, 6)}})
+
+
+# ---------- #2246 Ausfallschritt-Sprung ----------
+# Tiefer Ausfallschritt wie #2238 (rechts vorn, hinterer Ballen 108 cm hinter dem vorderen Sprunggelenk); Absprung über
+# beide Beine mit Armschwung, im Flug schließen sich die Füße mit gestreckten Beinen unter dem Becken und öffnen sich
+# wieder in dieselbe Schrittstellung; Landung in den tiefen Ausfallschritt.
+def sx_poses():
+    low = sj_with_arms(sj_low('R')[0], sj_arms('R', 45.0, -35.0))
+    T, zt = sj_split('R', 5.0, 0.15, 0.22, {sd: (150.0, 20.0) for sd in 'LR'})
+    D, zd = sj_split('R', 25.0, 0.10, 0.20, {sd: (110.0, 30.0) for sd in 'LR'}, lean=4.0)
+    n = SJ_N
+    zf, apex = ballistic(zt, zd, n)
+    keys = [(0, 'Q', low), (7, 'T', T)]
+    for i, (thf, knf, thb, knb, arm) in enumerate(((15.0, 10.0, -15.0, 25.0, 160.0), (2.0, 3.0, -2.0, 5.0, 170.0),
+                                                     (2.0, 3.0, -2.0, 5.0, 170.0), (15.0, 15.0, -15.0, 25.0, 150.0))):
+        f = (i + 1) * n / 5.0
+        legs = {'R': ('t', thf, knf, -35.0), 'L': ('t', thb, knb, -35.0)}
+        keys.append((7 + round(f), 'F%d' % i, gs_pose(0.0, zf(f), 2.0, legs, {sd: (arm, 20.0) for sd in 'LR'},
+                                                      head=0.0)))
+    keys.append((7 + n, 'D', D))
+    keys = [(nm, (keys[i + 1][0] if i + 1 < len(keys) else 29) - f, p) for i, (f, nm, p) in enumerate(keys)]
+    return {nm: p for nm, _, p in keys}, [(nm, f) for nm, f, _ in keys], (zt, apex, zd)
+
+
+_SX, _SX_KEYS, _SX_Z = sx_poses()
+mv('ex-split-jump', _SX,
+   ('Tiefer Ausfallschritt: rechter Fuß vorn, Schienbein senkrecht, Knie 90°; linker Ballen 108 cm hinter dem rechten '
+    'Sprunggelenk, linkes Knie 5 cm über dem Boden; Becken 49 cm, Rumpf aufrecht.',
+    {'T': 'Absprung: beide Beine strecken, Arme hoch.',
+     'F1': 'In der Luft schließen sich die Füße mit gestreckten Beinen unter dem Becken (Becken 110 cm).',
+     'F3': 'Die Füße öffnen sich wieder in dieselbe Schrittstellung (rechts vorn).',
+     'D': 'Landung und direkt in den tiefen Ausfallschritt.'},
+    'Rumpf.',
+    'Kein Beinwechsel.'),
+   bt_seq(_SX_KEYS),
+   {'cam': [-3.4, 0.0, 0.90], 'target': [0.0, 0.0, 0.80], 'lens': 30},
+   soll={'Q': {'knieR': (90, 2)}, 'F1': {'knieR': (3, 3), 'knieL': (5, 3)}})

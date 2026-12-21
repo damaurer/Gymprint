@@ -26,7 +26,7 @@ Wie [Scherensprung](ex-scissors-jump.md): rechter Fuß vorn, linkes Knie 5 cm ü
 
 | Punkt | Bahn |
 |---|---|
-| Füße | 90 cm auseinander → zusammen → 90 cm (gleiche Seite vorn) |
+| Füße | 108 cm auseinander → zusammen → 108 cm (gleiche Seite vorn) |
 
 ## Bleibt ruhig
 
