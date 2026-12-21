@@ -428,3 +428,69 @@ mv('ex-clean-deadlift', _CD,
    {'cam': [-4.0, -1.5, 0.90], 'target': [0.0, -0.05, 0.75], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CP_PLATE),
    soll={'A0': {'knieR': (100, 2)}, 'B24': {'knieR': (40, 2), 'rumpf': (53, 2)}})
+
+
+def lb_rack_at(knee, lean, gx=LB_GX, bar_y=LB_Y, **kw):
+    """Frontkniebeuge/Stand mit Stange im Rack, Becken so, dass die Stange über der Fußmitte liegt."""
+    hy = _bisect(lambda h: lb_rack(lb_body(knee, lean, h, **kw), gx=gx)['BBy'] - bar_y, -0.30, 0.50)
+    return lb_rack(lb_body(knee, lean, hy, **kw), gx=gx)
+
+
+def lb_rack_path(f0, f1, a, b, step=3, gx=LB_GX, name='R', **kw):
+    """Aufstehen/Absenken mit Stange im Rack: (Knie, Rumpf) linear von a nach b."""
+    out = []
+    for f in range(f0, f1, step):
+        t = (f - f0) / (f1 - f0)
+        out.append((f, '%s%d' % (name, f), lb_rack_at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, gx, **kw)))
+    return out
+
+
+def blocks(h=0.30, plate_x=0.70):
+    """Heberblöcke unter beiden Scheiben (Holz, 40 × 50 cm)."""
+    G_ = __import__('geraete')
+    return [G_.quader(sx * plate_x - 0.20, sx * plate_x + 0.20, LB_Y - 0.25, LB_Y + 0.25, 0.0, h, '#B08B5A')
+            for sx in (-1, 1)]
+
+
+# ---------- #2261 Umsetzen von Blöcken ----------
+# Heberblöcke 30 cm, Stange 52,5 cm (knapp über den Knien). Start Knie 45°, Rücken 40° über der Waagerechten; zweiter
+# Zug bis zur vollen Streckung, unter die Stange, Füße auf Schulterbreite, Fang in der tiefen Frontkniebeuge (Knie
+# 140°, Rumpf 15° vor); aufstehen, Stange über die Oberschenkel zurück auf die Blöcke.
+FB_START = (45.0, 50.0)
+FB_LOW = (140.0, 15.0)
+
+
+def fb_poses():
+    k, l = FB_START
+    hy = lb_find_hy(k, l, 0.525)
+    s0 = (k, l, hy, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*s0[:3])
+    U = lb_bar(lb_body(40.0, 6.0, 0.04, **CP_WIDE), [0.0, LB_Y - 0.02, 1.05], LB_GX, 'high')
+    C = lb_rack_at(*FB_LOW, **CP_WIDE)
+    T = lb_rack_at(4.0, 2.0, **CP_WIDE)
+    h0 = (20.0, 25.0, 0.12, 0.0)
+    keys = [(0, 'S', S), (4, 'S1', S)] + lb_path(4, 12, s0, x0, step=2, name='E') + \
+        [(12, 'X', lb_pull(*x0[:3], heel=x0[3])), (15, 'U', U), (20, 'C', C), (24, 'C1', C)] + \
+        lb_rack_path(27, 58, FB_LOW, (4.0, 2.0), step=4, name='R', **CP_WIDE) + [(58, 'T', T), (64, 'T1', T),
+                                                                                 (78, 'H', lb_pull(*h0[:3]))] + \
+        lb_path(84, 100, h0, s0, step=4, name='L') + [(100, 'S2', S)]
+    return timed(keys, 108)
+
+
+_FB, _FB_KEYS = fb_poses()
+mv('ex-clean-from-blocks', _FB,
+   ('Langhantel mit Bumpern auf Heberblöcken (30 cm), Stange 52 cm knapp über den Knien; Griff 55 cm; Knie 45°, '
+    'Hüfte 90°, Rücken gerade 40° über der Waagerechten, Schultern über der Stange.',
+    {'X': 'Zweiter Zug: Stange gleitet an den Oberschenkeln hoch, volle Streckung auf die Ballen.',
+     'U': 'Unter die Stange: hohe Ellbogen, Füße springen auf Schulterbreite; Stange 105 cm.',
+     'C': 'Fang in der tiefen Frontkniebeuge: Knie 140°, Hüfte 110°, Rumpf 15° vor, Becken 33 cm, Stange 84 cm, '
+          'Ellbogen hoch.',
+     'T': 'Aufgestanden, Stange 147 cm.',
+     'H': 'Zurück: Stange über die Oberschenkel auf die Blöcke.'},
+    'Rücken.',
+    'Stange rollt vom Block.'),
+   seq_of(_FB_KEYS),
+   {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CP_PLATE) + blocks(),
+   soll={'S': {'knieR': (45, 2), 'rumpf': (51, 2)}, 'C': {'knieR': (140, 2), 'rumpf': (15, 2)}})
