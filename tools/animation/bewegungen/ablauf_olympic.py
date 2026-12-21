@@ -2679,3 +2679,42 @@ mv('ex-snatch-from-blocks', _SFB,
    {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CL_PLATE) + blocks(),
    soll={'S': {'knieR': (65, 2)}, 'C': {'knieR': (115, 3)}})
+# ---------- #2307 Reißzug ----------
+# Start und erster Zug wie beim Power Snatch (#2301): Stange 22,6 → 52 cm bei gleichem Rückenwinkel; zweiter Zug bis zur
+# vollen Streckung auf die Ballen (Stange in der Hüftbeuge 111 cm, mit dem Reißgriff liegt sie so hoch), dann Schultern
+# hoch, die Stange steigt durch den Schwung bis 121 cm; Arme gestreckt; zurück über die Oberschenkel zum Boden.
+def sp_pull(c, dz=0.0):
+    b = lb_body(*c[:3], heel=c[3])
+    return lb_hang_clear(shrug(b, dz) if dz else b, gx=SN_GX)
+
+
+def sp_poses():
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    y0 = (3.0, -6.0, 0.02, 0.09)
+    st = (3.0, 0.0, 0.0, 0.0)
+    S = lb_pull(*SN_START[:3], gx=SN_GX)
+    keys = lb_path(0, 17, SN_START, SN_K, step=3, gx=SN_GX, name='A') + \
+        lb_path(17, 21, SN_K, t0, step=2, gx=SN_GX, name='B') + \
+        [(21, 'X', sp_pull(x0)), (24, 'Y', sp_pull(y0, 0.07)), (28, 'X1', sp_pull(x0)), (33, 'T', sp_pull(st))] + \
+        lb_path(36, 56, st, SN_K, step=4, gx=SN_GX, name='C') + \
+        lb_path(56, 78, SN_K, SN_START, step=4, gx=SN_GX, name='D') + [(78, 'S2', S)]
+    keys[0] = (0, 'S', S)
+    return timed(keys, 84)
+
+
+_SP, _SP_KEYS = sp_poses()
+mv('ex-snatch-pull', _SP,
+   ('Langhantel 60 kg (Bumper Ø 45 cm) auf dem Heberboden, Stange 22,5 cm über dem Mittelfuß; Füße hüftbreit, '
+    'Hakengriff 120 cm, Arme gestreckt; Knie 105°, Rumpf 65° vor (Rücken gerade 25° über der Waagerechten), Schultern '
+    'vor der Stange.',
+    {'A15': 'Erster Zug: Rückenwinkel bleibt, Knie gehen nach hinten; Stange 52 cm.',
+     'X': 'Zweiter Zug: Stange an den Oberschenkeln zur Hüftbeuge (111 cm), volle Streckung, Fersen 6 cm.',
+     'Y': 'Schultern hoch (7 cm), Fersen 9 cm; die Stange steigt durch den Schwung bis 121 cm, Arme gestreckt.',
+     'C44': 'Zurück: Fersen ab, Stange kontrolliert über die Oberschenkel zum Boden.'},
+    'Arme gestreckt.',
+    'Armzug.'),
+   seq_of(_SP_KEYS),
+   {'cam': [-4.2, -1.5, 1.00], 'target': [0.0, -0.05, 0.80], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (105, 2)}, 'X': {'knieR': (5, 3)}})

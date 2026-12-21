@@ -3842,7 +3842,7 @@
   "motion": "a-snatch-from-blocks"
  },
  "ex-snatch-pull": {
-  "motion": "m-snatch-pull"
+  "motion": "a-snatch-pull"
  },
  "ex-snatch-shrug": {
   "motion": "m-snatch-shrug"
