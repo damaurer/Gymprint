@@ -4034,7 +4034,7 @@
   "motion": "a-standing-leg-curl-machine"
  },
  "ex-standing-long-jump": {
-  "motion": "m-long-jump"
+  "motion": "a-standing-long-jump"
  },
  "ex-standing-low-pulley-deltoid-raise": {
   "motion": "m-cable-cross-raise"

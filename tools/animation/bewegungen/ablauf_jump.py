@@ -3695,3 +3695,86 @@ mv('ex-split-squats', _SQ,
    bt_seq(_SQ_KEYS),
    {'cam': [-3.4, 0.0, 0.90], 'target': [0.0, 0.0, 0.80], 'lens': 32},
    soll={'QR': {'knieR': (50, 2)}, 'QL': {'knieL': (50, 2)}})
+
+
+# ---------- #2248 Standweitsprung ----------
+# Stand schulterbreit, Zehen an der Linie (Sprunggelenke 17 cm dahinter), Knie 30°, Arme vor dem Körper. Ausholen: Arme
+# gestreckt 50° nach hinten, Knie 90°, Hüfte 100°, Rumpf 50° vor; Absprung mit Armschwung, Körper gestreckt 40° nach
+# vorn; Flug (Becken bis 120 cm), Knie ziehen vor, Beine strecken nach vorn; Fersen setzen 210 cm vor der Linie auf, Knie
+# federn bis 100°, aufrichten. Danach derselbe Sprung zurück (Schleife), Matte über die ganze Bahn.
+LJ_X = 0.15
+LJ_Y0 = 0.17
+LJ_Y1 = -2.10 - 0.05                 # Sprunggelenke bei der Landung (Ferse 5 cm dahinter)
+LJ_N = 11                            # Flug 11 Bilder: Becken bis 120 cm
+LJ_C = 0.0619                        # lj_solve(): Becken hinter den Sprunggelenken für Hüfte 100°
+
+
+def lj_land(hy, fy, knee, lean, arms, toes):
+    legs = {sd: ('g', fy, 0.0, 0.0, toes, LJ_X) for sd in 'LR'}
+    return knee_at(lambda z: gs_pose(hy, z, lean, legs, {sd: arms for sd in 'LR'}, head=-lean * 0.3), knee, 'R',
+                   0.40, 1.10)
+
+
+def lj_solve():
+    import messung
+    f = lambda h: messung.winkel(bj_stand(LJ_Y0 + h, LJ_Y0, 90.0, 50.0, (-50.0, 5.0), x=LJ_X)[0], ROOT0)[0][
+        'huefteR'] - 100.0
+    return _bisect(f, 0.0, 0.40)
+
+
+def lj_rep():
+    """Ein Sprung von LJ_Y0 nach LJ_Y1 (Blick −y): Liste (Bild, Name, Pose), Höhen."""
+    from ablauf_lib import joint
+    hz = lambda p: (joint(p, 'thighL')[2] + joint(p, 'thighR')[2]) / 2
+    hyp = lambda p: (joint(p, 'thighL')[1] + joint(p, 'thighR')[1]) / 2
+    S, _ = bj_stand(LJ_Y0 + 0.02, LJ_Y0, 30.0, 12.0, (40.0, 10.0), x=LJ_X)
+    C, _ = bj_stand(LJ_Y0 + LJ_C, LJ_Y0, 90.0, 50.0, (-100.0, 5.0), x=LJ_X)     # Arme 50° hinter dem Rumpf
+    U, _ = bj_stand(LJ_Y0 - 0.10, LJ_Y0, 50.0, 45.0, (20.0, 5.0), heel=0.06, x=LJ_X)
+    T, _ = bj_stand(LJ_Y0 - 0.35, LJ_Y0, 5.0, 40.0, (150.0, 5.0), heel=0.17, x=LJ_X, lo=0.55, hi=1.30)
+    D, _ = lj_land(LJ_Y1 + 0.38, LJ_Y1, 25.0, 30.0, (80.0, 5.0), 25.0)
+    L, _ = bj_stand(LJ_Y1 + 0.10, LJ_Y1, 100.0, 45.0, (90.0, 5.0), x=LJ_X)
+    E_, _ = bj_stand(LJ_Y1 + 0.02, LJ_Y1, 30.0, 12.0, (40.0, 10.0), x=LJ_X)
+    zt, zd = hz(T), hz(D)
+    yt, yd = hyp(T), hyp(D)
+    zf, apex = ballistic(zt, zd, LJ_N)
+    keys = [(0, 'S', S), (10, 'C', C), (16, 'U', U), (19, 'T', T)]
+    for i, (th, kn, lean, arm) in ((2, (20.0, 40.0, 35.0, 140.0)), (4, (45.0, 80.0, 30.0, 110.0)),
+                                   (6, (60.0, 90.0, 28.0, 95.0)), (8, (60.0, 55.0, 28.0, 85.0)),
+                                   (10, (50.0, 30.0, 30.0, 80.0))):
+        p = gs_pose(0.0, 0.0, lean, {sd: ('t', th, kn, 15.0) for sd in 'LR'}, {sd: (arm, 5.0) for sd in 'LR'},
+                    head=-lean * 0.3)
+        p = shift(p, (0.0, yt + (yd - yt) * i / LJ_N - hyp(p), zf(i) - hz(p)))
+        keys.append((19 + i, 'F%d' % i, p))
+    keys += [(19 + LJ_N, 'D', D), (38, 'L', L), (44, 'E', E_)]
+    return keys, (hz(S), hz(C), zt, apex, zd, hz(L))
+
+
+def lj_poses():
+    k1, z = lj_rep()
+    yc = (LJ_Y0 + LJ_Y1) / 2
+    keys = k1 + [(f + 48, n + 'b', lh_flip(p, yc)) for f, n, p in k1]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 96) - f, shift(p, (0.0, -yc, 0.0)))
+            for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], z
+
+
+_LJ, _LJ_KEYS, _LJ_Z = lj_poses()
+mv('ex-standing-long-jump', _LJ,
+   ('Matte über die ganze Bahn, Linie am Absprung; Stand schulterbreit, Zehen an der Linie, Knie 30°, Becken 91 cm, '
+    'Arme vor dem Körper.',
+    {'C': 'Ausholen: Arme gestreckt 50° hinter dem Rumpf (Hände hinten oben), Knie 90°, Hüfte 100°, Rumpf 50° vor, '
+          'Becken 68 cm.',
+     'T': 'Absprung: Arme schwingen kräftig nach vorn oben, Körper gestreckt 40° nach vorn.',
+     'F6': 'Flug: Becken bis 120 cm, Knie ziehen vor.',
+     'F10': 'Beine strecken sich nach vorn, Arme vorn.',
+     'D': 'Fersen setzen 210 cm vor der Linie auf.',
+     'L': 'Knie federn tief (100°), Arme vorn, kein Zurückfallen; aufrichten, dann derselbe Sprung zurück.'},
+    'Füße parallel.',
+    'Kein Zurückfallen auf das Gesäß.'),
+   bt_seq(_LJ_KEYS),
+   {'cam': [-5.2, 0.0, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 30},
+   props=[_GR.quader(-0.60, 0.60, -1.75, 1.75, -0.01, 0.002, '#3C4250'),
+          _GR.quader(-0.60, 0.60, -(LJ_Y0 + LJ_Y1) / 2 - 0.025, -(LJ_Y0 + LJ_Y1) / 2 + 0.025, -0.01, 0.004,
+                     '#E8E8E8')],
+   soll={'S': {'knieR': (30, 2)}, 'C': {'knieR': (90, 2), 'huefteR': (100, 2), 'rumpf': (50, 2)},
+         'L': {'knieR': (100, 2)}})
