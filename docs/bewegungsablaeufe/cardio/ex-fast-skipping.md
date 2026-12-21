@@ -27,7 +27,7 @@ Locker, ein Bein leicht vorn, Ellbogen 90°.
 
 | Punkt | Bahn |
 |---|---|
-| Füße | höchstens 8 cm über dem Boden |
+| Füße | Standfuß im Hopser 3 cm über dem Boden; Schwungfuß bis 40 cm (Knie vor bis Hüfte 60° hebt den Fuß zwangsläufig so hoch) |
 | Becken | ±3 cm |
 
 ## Bleibt ruhig

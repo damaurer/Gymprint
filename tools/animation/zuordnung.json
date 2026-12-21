@@ -1459,7 +1459,7 @@
   "motion": "a-farmerswalk"
  },
  "ex-fast-skipping": {
-  "motion": "m-skip-fast"
+  "motion": "a-fast-skipping"
  },
  "ex-finger-curls": {
   "motion": "m-finger-curl"

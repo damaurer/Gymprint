@@ -1062,11 +1062,12 @@ def _hip_y(p):
     return (joint(p, 'thighL')[1] + joint(p, 'thighR')[1]) / 2
 
 
-def follow(p, ball):
+def follow(p, ball=None):
     """Ansicht geht mit: Pose und Ball um die Beckenlage zurück, Bodenstriche relativ dazu."""
     hy = _hip_y(p)
     q = dict(p, dy=p['dy'] - hy)
-    q.update(BALLx=ball[0], BALLy=ball[1] - hy, BALLz=ball[2])
+    if ball is not None:
+        q.update(BALLx=ball[0], BALLy=ball[1] - hy, BALLz=ball[2])
     for i in range(FM_N):
         y = (i * FM_D - hy) % (FM_N * FM_D) - FM_W
         z = -0.30 if (y > FM_W - 0.7 or y < -FM_W + 0.7) else 0.0
@@ -1183,7 +1184,7 @@ same_as('ex-cycling', 'ex-bicycling')
 # ---------- #2161 Crosstrainer ----------
 # Pedale (40 × 17 cm, Fuß flach, Sprunggelenk über der Pedalmitte) laufen auf einer Ellipse 50 × 25 cm (tiefster Punkt
 # 30 cm, Mitte bei y 0); phi 0 = rechtes Pedal oben, 90 = vorn. Becken fest bei CT_HIP. Armstangen um CT_PIV, Griffe
-# 130 cm hoch auf der Stange (85 cm über dem Drehpunkt), gegenläufig zu den Füßen: rechter Griff hinten, wenn das
+# 150 cm hoch auf der Stange (105 cm über dem Drehpunkt), gegenläufig zu den Füßen: rechter Griff hinten, wenn das
 # rechte Pedal vorn ist.
 CT_A, CT_B, CT_ZC = 0.25, 0.125, 0.425
 CT_HIP = (0.05, 1.23)          # Knie 13–92° über die Ellipse
@@ -1251,3 +1252,98 @@ mv('ex-elliptical-trainer', {'A%d' % k: ct_pose(45.0 * k) for k in range(8)},
    soll={'A0': {'knieR': (92, 3), 'ellbogenR': (96, 3)},
          'A2': {'ellbogenR': (122, 3), 'ellbogenL': (31, 3)},
          'A4': {'knieR': (13, 4)}})
+
+
+# ---------- Gangposen für Skipping, Kniehebelauf und Laufen am Platz ----------
+GS_X = 0.09
+
+
+def gs_pose(hy, hz, lean, legs, arms=None, head=None):
+    """Stand oder Flug: legs = {Seite: ('g', y, Ferse hoch, Abstand zum Boden) Ballen am Boden (Ferse 0 = flach) |
+    ('t', Oberschenkel vor der Senkrechten, Knie, Fußneigung) Schwungbein über Winkel};
+    arms = {Seite: (Oberarm vor der Senkrechten, Ellbogen)}."""
+    from ablauf_sprint import _leg, arm
+    p = body((0.0, hy, hz), lean, head=lean * 0.5 if head is None else head)
+    fl = 0.174
+    for sd, sx in (('L', 1), ('R', -1)):
+        lg = legs[sd]
+        if lg[0] == 'g':
+            _, fy, heel, up = lg
+            f = _fdir(0.0, 8.5 + math.degrees(math.asin(min(heel / 0.20, 0.99))))
+            a0 = _fdir(0.0, 8.5)
+            ball = [sx * GS_X + a0[0] * fl, fy + a0[1] * fl, LG_ANK + up + a0[2] * fl]
+            p = ankle_to(p, sd, [ball[i] - f[i] * fl for i in range(3)], pole=(sx * 0.1, -1.0, 0.0))
+            p['foot' + sd] = dir_to('foot' + sd, f)
+        else:
+            _, th, kn, fp = lg
+            b = math.radians(th - kn + 90.0 + fp)
+            p = _leg(p, sd, th, kn, [0.0, -math.sin(b), -math.cos(b)])
+    for sd, (fl_, el) in (arms or {}).items():
+        p = arm(p, sd, fl_, el)
+    return p
+
+
+def gs_cycle(half, step, n, mirror=True):
+    """Doppelschritt aus der ersten Hälfte half = [(Name, Bilder, Fortschritt in m, Fn(hy) -> Pose)], n Wiederholungen;
+    die zweite Hälfte spiegelt die Seiten (Fn bekommt die Seite). Liefert Posen und Folge mit mitlaufender Ansicht."""
+    P, names = {}, []
+    y = 0.0
+    for k in range(n):
+        for side in (('R', 'L') if mirror else ('R',)):
+            for name, f, dy, fn in half:
+                key = '%s%s%d' % (name, side, k)
+                P[key] = follow(fn(y + dy, side))
+                names.append((key, f))
+            y -= step
+    seq = [[a, names[(i + 1) % len(names)][0], f] for i, (a, f) in enumerate(names)]
+    return P, seq
+
+
+def floor_marks():
+    import geraete as G
+    return [G.rohr('p:FM%da' % i, 'p:FM%db' % i, 0.03, '#C8CCD4') for i in range(FM_N)]
+
+
+def _o(side):
+    return 'L' if side == 'R' else 'R'
+
+
+# ---------- #2162 Schnelles Skipping ----------
+# Mitlaufend, 2,5 m/s: Doppelschritt 0,6 s (14 Bilder), 1,5 m. Je Hälfte: Ballen landet 5 cm vor der Hüfte, kurzer
+# Hopser 3 cm auf demselben Fuß (Schwungknie vor bis Hüfte 60°), zweiter Kontakt unter dem Körper, dann setzt das
+# andere Bein unter dem Körper auf. Arme kurz gegengleich, vordere Hand auf Brusthöhe.
+FS_STEP = 0.75
+FS_V = FS_STEP / 7.0
+
+
+def fs_half():
+    def a(hy, sd):
+        o = _o(sd)
+        return gs_pose(hy, 0.95, 3.0, {sd: ('g', hy - 0.05, 0.03, 0.0), o: ('t', -15.0, 40.0, -40.0)},
+                       {sd: (10.0, 90.0), o: (-10.0, 90.0)})
+
+    def b(hy, sd):
+        o = _o(sd)
+        return gs_pose(hy, 0.99, 3.0, {sd: ('g', hy + 0.08, 0.06, 0.03), o: ('t', 60.0, 80.0, 0.0)},
+                       {sd: (30.0, 90.0), o: (-35.0, 90.0)})
+
+    def c(hy, sd):
+        o = _o(sd)
+        return gs_pose(hy, 0.955, 3.0, {sd: ('g', hy + 0.06, 0.03, 0.0), o: ('t', 35.0, 55.0, -5.0)},
+                       {sd: (25.0, 90.0), o: (-20.0, 90.0)})
+    return [('a', 2, 0.0, a), ('b', 2, -2 * FS_V, b), ('c', 3, -4 * FS_V, c)]
+
+
+_FS, _FS_SEQ = gs_cycle(fs_half(), FS_STEP, 4)
+mv('ex-fast-skipping', _FS,
+   ('Locker aufrecht, Ellbogen 90°; die Ansicht läuft mit (2,5 m/s).',
+    {'aR0': 'Rechter Ballen landet 5 cm vor der Hüfte.',
+     'bR0': 'Kurzer Hopser 3 cm auf rechts, linkes Knie vor bis Hüfte 60°; rechte Hand vorn auf Brusthöhe.',
+     'cR0': 'Zweiter Kontakt rechts unter dem Körper.',
+     'aL0': 'Linker Ballen setzt unter dem Körper auf: gespiegelt.'},
+    'Rumpf aufrecht.',
+    'Fußballen am Boden außer im kurzen Hopser (Füße höchstens 8 cm über dem Boden).'),
+   _FS_SEQ,
+   {'cam': [-3.6, 0.0, 0.90], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=floor_marks(),
+   soll={'bR0': {'huefteL': (60, 4), 'ellbogenR': (90, 3)}})
