@@ -16,12 +16,13 @@ Gerät: [Cardiogeräte](../geraete/cardiogeraete.md), Laufband 12 % Steigung (Ba
 
 Becken 50 cm hinter der Konsole; Rumpf 8° gegen das Lot vor (senkrecht zur Schwerkraft, nicht zum Band).
 
-## Ablauf (ein Doppelschritt 1,15 s, Schritt 70 cm)
+## Ablauf (ein Doppelschritt 1,0 s, Schritt 70 cm: 1,4 m je Doppelschritt bei 5 km/h)
 
 1. **Aufsatz (0,0 s):** ganzer Fuß 30 cm vor dem Becken, Knie 20°, Sprunggelenk 15° angezogen (Band steigt).
-2. **Hochdrücken (0,0–0,5 s):** Knie und Hüfte strecken, Ferse bleibt lange unten.
-3. **Abdruck (0,45–0,65 s):** über die Zehen.
-4. **Schwung (0,65–1,15 s):** Knie 65°, Fuß 6 cm über dem Band.
+2. **Hochdrücken (0,0–0,25 s):** Knie und Hüfte strecken, Ferse bleibt lange unten.
+3. **Abdruck (0,0–0,15 s):** der hintere Fuß über die Zehen.
+4. **Schwung (0,15–0,5 s):** Knie 65°, Fuß 12 cm über dem Band (mit Knie 65° und gestrecktem Standbein nicht
+   tiefer); Aufsatz des anderen Fußes bei 0,5 s, dann gespiegelt.
 5. **Arme:** Ellbogen 80°, gegengleich.
 
 ## Wege

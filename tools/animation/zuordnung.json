@@ -1966,7 +1966,7 @@
   "motion": "m-incline-db-hold"
  },
  "ex-incline-treadmill-walk": {
-  "motion": "m-walk-incline"
+  "motion": "a-incline-treadmill-walk"
  },
  "ex-intermediate-groin-stretch": {
   "motion": "m-groin-belt-supine"

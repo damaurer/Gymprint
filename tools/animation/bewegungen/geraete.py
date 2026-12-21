@@ -5,6 +5,8 @@ Weltkoordinaten der Bewegungen (x nach links der Figur, vorn = −y, z nach oben
 Jedes Gerät wird erst gebaut, wenn eine Übung es braucht, und dann nach seiner Beschreibung.
 """
 
+import math
+
 NEUTRAL = '#4A5063'   # Kleingeräte in neutralen Farben (kleingeraete.md)
 NEUTRAL_D = '#353B4B'
 
@@ -624,10 +626,13 @@ def huetchen(x, y, hoehe=0.23, r=0.075, color='#F07A1A'):
 
 
 # ---------- Laufband (cardiogeraete.md, #1890) ----------
-def laufband(y_front, hoehe=0.20, laenge=1.50, breit=0.50):
+def laufband(y_front, hoehe=0.20, laenge=1.50, breit=0.50, steigung=0.0):
     """Laufband: Lauffläche laenge × breit, Oberkante hoehe, Gummiband schwarz mit Seitenleisten 10 cm (grau);
     y_front = Vorderkante der Lauffläche (intern, vorn = −y), Fläche reicht nach +y. Motorhaube vorn, zwei Säulen zur
-    Konsole (140 cm), Handläufe seitlich 100 cm hoch."""
+    Konsole (140 cm), Handläufe seitlich 100 cm hoch. steigung (Grad): das hintere Ende bleibt auf hoehe, das vordere
+    hebt sich (Motorhaube, Säulen, Konsole und Handläufe gehen mit)."""
+    if steigung:
+        return _laufband_schraeg(y_front, hoehe, laenge, breit, steigung)
     y1 = y_front + laenge
     w = breit / 2
     out = [quader(-w - 0.12, w + 0.12, y_front - 0.02, y1 + 0.03, 0.03, hoehe - 0.03, '#2B2E36'),      # Rahmen
@@ -642,6 +647,34 @@ def laufband(y_front, hoehe=0.20, laenge=1.50, breit=0.50):
         out.append(rohr([x, y_front + 0.45, 1.00], [x, y_front + 0.45, 0.94], 0.018, '#9AA0AB', 0.6))
     out.append(kipp_quader([0.0, y_front - 0.10, 1.36], [w + 0.10, 0.12, 0.05], 35, '#1E2128'))           # Konsole
     out.append(quader(-0.20, 0.20, y_front - 0.03, y_front + 0.0, 1.30, 1.42, '#0F7FA8'))
+    return out
+
+
+def _laufband_schraeg(y_front, hoehe, laenge, breit, steigung):
+    t, c = math.tan(math.radians(steigung)), math.cos(math.radians(steigung))
+    y1 = y_front + laenge
+    w = breit / 2
+    rise = laenge * t
+    ym = y_front + laenge / 2
+
+    def plate(x0, x1, z0, z1, color):
+        zc = (z0 + z1) / 2 + (y1 - ym) * t
+        return kipp_quader([(x0 + x1) / 2, ym, zc], [(x1 - x0) / 2, laenge / 2 / c, (z1 - z0) / 2], -steigung, color)
+    out = [plate(-w - 0.12, w + 0.12, 0.03, hoehe - 0.03, '#2B2E36'),                              # Rahmen
+           plate(-w, w, hoehe - 0.03, hoehe, '#111317'),                                           # Band
+           plate(-w - 0.10, -w, hoehe - 0.03, hoehe + 0.01, '#6B707B'),                            # Leisten
+           plate(w, w + 0.10, hoehe - 0.03, hoehe + 0.01, '#6B707B'),
+           quader(-w - 0.12, w + 0.12, y_front - 0.30, y_front, 0.0, hoehe + 0.12 + rise, '#2B2E36'),   # Motorhaube
+           quader(-w - 0.12, w + 0.12, y1 - 0.06, y1 + 0.03, 0.0, 0.03, '#2B2E36')]                # Fuß hinten
+    for sx in (-1, 1):
+        x = sx * (w + 0.06)
+        out.append(rohr([x, y_front - 0.15, hoehe + 0.10 + rise], [x, y_front - 0.10, 1.30 + rise], 0.03, '#3A3E48'))
+        out.append(rohr([x, y_front - 0.10, 1.00 + rise], [x, y_front + 0.45, 1.00 + rise - 0.55 * t], 0.018,
+                        '#9AA0AB', 0.6))
+        out.append(rohr([x, y_front + 0.45, 1.00 + rise - 0.55 * t], [x, y_front + 0.45, 0.94 + rise - 0.55 * t],
+                        0.018, '#9AA0AB', 0.6))
+    out.append(kipp_quader([0.0, y_front - 0.10, 1.36 + rise], [w + 0.10, 0.12, 0.05], 35, '#1E2128'))   # Konsole
+    out.append(quader(-0.20, 0.20, y_front - 0.03, y_front + 0.0, 1.30 + rise, 1.42 + rise, '#0F7FA8'))
     return out
 
 

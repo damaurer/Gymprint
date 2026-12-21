@@ -1476,87 +1476,103 @@ mv('ex-high-knees', _HK,
    soll={'uR0': {'huefteR': (90, 3), 'knieR': (90, 2), 'knieL': (5, 5)}})
 
 
-# ---------- #2166 Wandern bergauf ----------
-# Hang 7° (12 %), steigt nach vorn; die Ansicht läuft den Hang entlang mit (der Hang bleibt im Bild stehen, Striche am
-# Wegrand gleiten zurück). Hüfte bei y 0 auf HI_BASE über dem Boden des Studios; der Hang trifft den Boden 2 m hinter der
-# Figur. Doppelschritt 1,3 s (32 Bilder), Schritt 60 cm, Becken steigt je Doppelschritt 15 cm. Je Hälfte: Aufsatz
-# (Fuß flach 30 cm vor dem Becken, Knie 25°), Abdruck des hinteren Fußes, Mitte (Standknie 5°, Schwungknie 65°, Fuß
-# 12 cm über dem Hang: tiefer geht er mit Knie 65° nicht), Vorschwingen.
-HI_SL = 7.0
-HI_T = math.tan(math.radians(HI_SL))
-HI_BASE = 0.25
-HI_STEP = 0.60
-HI_LEAN = 10.0
-HI_N = 10
+# ---------- Gehen auf geneigtem Boden (#2166 Hang, #2167 Laufband mit Steigung) ----------
+# Boden steigt nach vorn um sl Grad und geht bei y 0 durch base. Die Ansicht folgt der Hüfte längs der Steigung
+# (uw_follow), der Boden bleibt dabei stehen; Striche (Pose-Punkte HM) gleiten mit dem Boden zurück. Je Hälfte (frames
+# Bilder, Schritt step): Aufsatz (Fuß flach reach vor dem Becken, Knie knee_td), Abdruck des hinteren Fußes, Mitte
+# (Standknie 5°, Schwungknie 65°), Vorschwingen.
+def uw_ground(c, y):
+    return c['base'] - y * math.tan(math.radians(c['sl']))
 
 
-def hi_ground(y):
-    return HI_BASE - y * HI_T
-
-
-def _hi_stance(hy, legs, knee, side, arms):
+def _uw_stance(c, hy, legs, knee, side, arms):
     import messung
     from ablauf_sprint import _bisect
-    at = lambda z: gs_pose(hy, z, HI_LEAN, legs, arms, head=0.0)
-    return at(_bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knie' + side] - knee, hi_ground(hy) + 0.65,
-                      hi_ground(hy) + 1.05))
+    at = lambda z: gs_pose(hy, z, c['lean'], legs, arms, head=0.0)
+    return at(_bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knie' + side] - knee, uw_ground(c, hy) + 0.65,
+                      uw_ground(c, hy) + 1.05))
 
 
-def hi_follow(p):
+def uw_follow(c, p):
     hy = _hip_y(p)
-    dz = hi_ground(hy) - HI_BASE
-    q = dict(p, dy=p['dy'] - hy, dz=p['dz'] - dz)
-    for i in range(HI_N):
-        d = (i * 0.8 - hy / math.cos(math.radians(HI_SL))) % (HI_N * 0.8) - 4.0
-        y = d * math.cos(math.radians(HI_SL))
-        z = HI_BASE - y * HI_T + (0.01 if abs(d) < 3.3 else -0.30)
-        q.update({'HM%dax' % i: -0.42, 'HM%day' % i: y, 'HM%daz' % i: z,
-                  'HM%dbx' % i: -0.42, 'HM%dby' % i: y + 0.30, 'HM%dbz' % i: z - 0.30 * HI_T})
+    t = math.tan(math.radians(c['sl']))
+    q = dict(p, dy=p['dy'] - hy, dz=p['dz'] - (uw_ground(c, hy) - c['base']))
+    n, gap, mx, my, vis = c['marks']
+    for i in range(n):
+        d = (i * gap - hy) % (n * gap) - n * gap / 2          # waagerecht, damit die Folge nahtlos schließt
+        y = my + d
+        z = uw_ground(c, y) + 0.01 if abs(d) < vis else -1.0
+        q.update({'HM%dax' % i: mx, 'HM%day' % i: y, 'HM%daz' % i: z,
+                  'HM%dbx' % i: mx, 'HM%dby' % i: y + 0.30, 'HM%dbz' % i: z - 0.30 * t})
     return q
 
 
-def hi_half():
-    """Posen einer Hälfte: Hüfte bei hy, Aufsatz bei Hüfte y0 (Standfuß sd steht bei y0 − 0,30, der andere Fuß bis
-    zum Abdruck bei y0 + 0,30)."""
-    def g(y, heel=0.0, up=0.0):
-        return ('g', y, heel, hi_ground(y) + up, HI_SL)
+def uw_half(c):
+    """Posen einer Hälfte: Hüfte bei hy, Aufsatz bei Hüfte y0 (Standfuß sd steht bei y0 − reach, der andere Fuß bis
+    zum Abdruck bei y0 + step − reach)."""
+    r, st = c['reach'], c['step']
+    fa, ba, el = c['arms']
+
+    def g(y, heel=0.0):
+        return ('g', y, heel, uw_ground(c, y), c['sl'])
 
     def arms(front, k=1.0):
         o = _o(front)
-        return {front: (8.0 * k, 30.0), o: (-18.0 * k, 30.0)}
+        return {front: (fa * k, el), o: (ba * k, el)}
 
     def a(hy, y0, sd):
         o = _o(sd)
-        return _hi_stance(hy, {sd: g(y0 - 0.30), o: g(y0 + 0.30, 0.08)}, 25.0, sd, arms(o))
+        return _uw_stance(c, hy, {sd: g(y0 - r), o: g(y0 + st - r, 0.08)}, c['knee_td'], sd, arms(o))
 
     def b(hy, y0, sd):
         o = _o(sd)
-        return _hi_stance(hy, {sd: g(y0 - 0.30), o: g(y0 + 0.30, 0.17)}, 18.0, sd, arms(o, 0.6))
+        return _uw_stance(c, hy, {sd: g(y0 - r), o: g(y0 + st - r, 0.17)}, c['knee_td'] - 7.0, sd, arms(o, 0.6))
 
-    def c(hy, y0, sd):
+    def m(hy, y0, sd):
         o = _o(sd)
-        return _hi_stance(hy, {sd: g(y0 - 0.30), o: ('t', 30.0, 65.0, 5.0)}, 5.0, sd, arms(o, 0.0))
+        return _uw_stance(c, hy, {sd: g(y0 - r), o: ('t', c['swing'], 65.0, 5.0)}, 5.0, sd, arms(o, 0.0))
 
     def d(hy, y0, sd):
         o = _o(sd)
-        return _hi_stance(hy, {sd: g(y0 - 0.30, 0.05), o: ('t', 38.0, 30.0, 12.0)}, 5.0, sd, arms(sd, 0.6))
-    return (('a', 4, 0, a), ('b', 6, 4, b), ('c', 4, 10, c), ('d', 2, 14, d))
+        return _uw_stance(c, hy, {sd: g(y0 - r, 0.05), o: ('t', 38.0, 30.0, 12.0)}, 5.0, sd, arms(sd, 0.6))
+    f = c['frames']
+    fr = [0, round(f / 4), round(f * 5 / 8), round(f * 7 / 8)]
+    return (('a', fr[1], 0, a), ('b', fr[2] - fr[1], fr[1], b), ('c', fr[3] - fr[2], fr[2], m),
+            ('d', f - fr[3], fr[3], d))
 
 
-def hi_poses(n=3):
+def uw_poses(c, n):
     P, names = {}, []
     y0 = 0.0
-    v = HI_STEP / 16.0
+    v = c['step'] / c['frames']
     for k in range(n):
         for sd in ('R', 'L'):
-            for nm, f, fr, fn in hi_half():
+            for nm, f, fr, fn in uw_half(c):
                 key = '%s%s%d' % (nm, sd, k)
-                P[key] = hi_follow(fn(y0 - v * fr, y0, sd))
+                P[key] = uw_follow(c, fn(y0 - v * fr, y0, sd))
                 names.append((key, f))
-            y0 -= HI_STEP
+            y0 -= c['step']
     seq = [[a_, names[(i + 1) % len(names)][0], f] for i, (a_, f) in enumerate(names)]
     return P, seq
 
+
+def uw_marks(c, color='#C8CCD4'):
+    import geraete as G
+    return [G.rohr('p:HM%da' % i, 'p:HM%db' % i, 0.025, color) for i in range(c['marks'][0])]
+
+
+# ---------- #2166 Wandern bergauf ----------
+# Hang 7° (12 %); Hüfte bei y 0 auf 25 cm über dem Boden des Studios, der Hang trifft den Boden 2 m hinter der Figur.
+# Doppelschritt 1,3 s (32 Bilder), Schritt 60 cm, Becken steigt je Doppelschritt 15 cm. Aufsatz 30 cm vor dem Becken,
+# Knie 25°; Schwungfuß 12 cm über dem Hang (tiefer geht er mit Knie 65° nicht).
+HI = dict(sl=7.0, base=0.25, lean=10.0, step=0.60, reach=0.30, frames=16, knee_td=25.0, swing=30.0,
+          arms=(8.0, -18.0, 30.0), marks=(9, 0.9, -0.42, 0.0, 3.3))
+HI_SL, HI_BASE = HI['sl'], HI['base']
+HI_T = math.tan(math.radians(HI_SL))
+
+
+def hi_ground(y):
+    return uw_ground(HI, y)
 
 
 def hi_props():
@@ -1566,12 +1582,10 @@ def hi_props():
     # Oberfläche geht durch (0, 0, HI_BASE); Platte 10 cm dick, Mitte 5 cm unter der Oberfläche
     ym = -L / 2 * c + HI_BASE / HI_T
     mid = [0.0, ym + 0.05 * math.sin(math.radians(HI_SL)), hi_ground(ym) - 0.05 * c]
-    out = [G.kipp_quader(mid, [1.5, L / 2, 0.05], -HI_SL, '#5C5A4E')]
-    out += [G.rohr('p:HM%da' % i, 'p:HM%db' % i, 0.025, '#C8CCD4') for i in range(HI_N)]
-    return out
+    return [G.kipp_quader(mid, [1.5, L / 2, 0.05], -HI_SL, '#5C5A4E')] + uw_marks(HI)
 
 
-_HI, _HI_SEQ = hi_poses(3)
+_HI, _HI_SEQ = uw_poses(HI, 3)
 mv('ex-hiking', _HI,
    ('Hang mit 12 % Steigung (7°); Rumpf 10° gegen das Lot vor, Blick voraus; die Ansicht geht den Hang mit.',
     {'aR0': 'Aufsatz: rechter Fuß flach 30 cm vor dem Becken, 7 cm höher als der linke; Knie 25°.',
@@ -1584,3 +1598,30 @@ mv('ex-hiking', _HI,
    {'cam': [-4.0, 0.0, 1.25], 'target': [0.0, 0.0, 1.05], 'lens': 32},
    props=hi_props(),
    soll={'aR0': {'knieR': (25, 2)}, 'cR0': {'knieR': (5, 2), 'knieL': (65, 2)}})
+
+
+
+# ---------- #2167 Gehen auf dem Laufband mit Steigung ----------
+# Laufband (#1890) mit 12 % (6,8°): hinteres Ende 20 cm, vorderes 18 cm höher. Becken 50 cm hinter der Konsole (Vorderkante
+# der Lauffläche 40 cm vor dem Becken). 5 km/h, Schritt 70 cm, Doppelschritt 1,0 s (24 Bilder); Rumpf 8° gegen das Lot
+# vor; Aufsatz flach 30 cm vor dem Becken mit Knie 20°; Ellbogen 80°. Das Band und seine Striche laufen schräg nach
+# hinten unten, die Figur bleibt am Platz.
+IT_SL = math.degrees(math.atan(0.12))
+IT_FRONT = -0.40
+IT_Y1 = IT_FRONT + 1.50
+IT = dict(sl=IT_SL, base=0.20 + IT_Y1 * 0.12, lean=8.0, step=0.70, reach=0.30, frames=12, knee_td=20.0,
+          swing=30.0, arms=(25.0, -25.0, 80.0), marks=(5, 0.70, -0.20, IT_FRONT + 0.75, 0.62))
+_IT, _IT_SEQ = uw_poses(IT, 3)
+mv('ex-incline-treadmill-walk', _IT,
+   ('Laufband mit 12 % Steigung (Lauffläche 6,8° geneigt, vorn 18 cm höher), 5 km/h; Becken 50 cm hinter der '
+    'Konsole, Rumpf 8° gegen das Lot vor; Hände frei.',
+    {'aR0': 'Aufsatz: ganzer rechter Fuß 30 cm vor dem Becken, Knie 20°, Sprunggelenk angezogen (Band steigt).',
+     'bR0': 'Hochdrücken; die linke Ferse hebt, Abdruck über die Zehen.',
+     'cR0': 'Mitte: rechtes Knie 5°, linkes Knie 65° schwingt vor.',
+     'dR0': 'Linkes Bein greift vor; der rechte Fuß gleitet mit dem Band nach hinten unten.'},
+    'Hände frei, Rumpfneigung, Lage auf dem Band.',
+    'Nur Fußkontakt mit dem Band; nie an der Konsole festhalten.'),
+   _IT_SEQ,
+   {'cam': [-4.0, 0.10, 1.35], 'target': [0.0, 0.10, 1.05], 'lens': 34},
+   props=__import__('geraete').laufband(IT_FRONT, steigung=IT_SL) + uw_marks(IT, '#3A3E48'),
+   soll={'aR0': {'knieR': (20, 2)}, 'cR0': {'knieR': (5, 2), 'knieL': (65, 2)}})
