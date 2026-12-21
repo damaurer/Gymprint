@@ -13,19 +13,19 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 16 kg, rechte Hand.
 
 ## Ausgangsposition
 
-Rack rechts, Stand hüftbreit.
+Rack rechts (Griff 141 cm), Ellbogen auf dem Beckenkamm; Stand hüftbreit.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Dip und Drive (0,0–0,4 s).**
-2. **Ausfallschritt (0,4–0,7 s):** linker Fuß 45 cm vor, rechter 45 cm zurück; Arm gestreckt (Kettlebell 188 cm).
+1. **Dip und Drive (0,0–0,4 s):** Knie 56° (Becken 10 cm tiefer), dann strecken, Fersen hoch.
+2. **Ausfallschritt (0,4–0,7 s):** linker Fuß 45 cm vor (Knie 53°, Schienbein senkrecht), rechtes Sprunggelenk 40 cm zurück auf dem Ballen (Ferse etwa 45 cm hinter der Ausgangslage); Arm gestreckt, Griff 188 cm.
 3. **Füße zusammen (0,7–1,6 s); zurück ins Rack (1,6–3,5 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebell | 140 → 188 → 205 cm |
+| Griff | 141 → 188 → 205 cm |
 
 ## Bleibt ruhig
 

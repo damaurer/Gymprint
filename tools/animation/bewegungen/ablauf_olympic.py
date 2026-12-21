@@ -2035,3 +2035,50 @@ mv('ex-one-arm-kettlebell-snatch', _ON,
    {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 0.95], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #2293 Einarmiger Kettlebell-Split-Jerk (rechts) ----------
+# Rack im hüftbreiten Stand, Dip und Drive wie #2291, Fang im Ausfallschritt (links 45 cm vor mit senkrechtem
+# Schienbein, rechtes Sprunggelenk 40 cm zurück auf dem Ballen), Griff 188 cm bei Knie vorn 53°; vorderer Fuß zurück,
+# hinterer vor, Stand über Kopf (205 cm), zurück ins Rack.
+SJ_KNEE = 53.0         # vorderes Knie im Fang: Griff 188 cm
+
+
+def sj_body(knee, lean=0.0, heel=0.0):
+    return st_body(knee, lean, 0.125, 10.0, 0.0, heel)
+
+
+def sj_poses():
+    fr = kc_free_left
+    R = fr(kb_rack_arm(sj_body(4.0, 2.0), 'R'))
+    D = fr(kb_rack_arm(sj_body(KJ_DIP, 2.0), 'R'))
+    V = fr(kb_up_arm(sj_body(3.0, 0.0, heel=0.05), 'R', 0.20))
+    K = fr(kb_up_arm(lb_split(fy=0.45, by=0.45, knee=SJ_KNEE), 'R', 0.70))
+    F1 = fr(kb_up_arm(lb_split(fy=0.25, by=0.45, knee=12.0, vertical=False), 'R', 0.70))
+    O = fr(kb_up_arm(sj_body(4.0, 0.0), 'R', 0.70))
+    M = fr(kb_up_arm(sj_body(4.0, 0.0), 'R', 0.15))
+    L = fr(kb_rack_arm(sj_body(20.0, 2.0), 'R'))
+    X = lerp_pose(R, M, 0.5)
+    X['KBRx'] -= KP_SWING
+    Y = lerp_pose(D, V, 0.5)
+    Y['KBRx'] -= KP_SWING
+    keys = [(0, 'R', R), (6, 'D', D), (8, 'Y', Y), (10, 'V', V), (16, 'K', K), (22, 'K1', K), (30, 'F1', F1),
+            (38, 'O', O), (44, 'O1', O), (54, 'M', M), (58, 'X', X), (64, 'L', L), (70, 'R1', R)]
+    return timed(keys, 84)
+
+
+_SJ, _SJ_KEYS = sj_poses()
+mv('ex-one-arm-kettlebell-split-jerk', _SJ,
+   ('Kettlebell 16 kg rechts im Rack (Griff 141 cm), Ellbogen auf dem Beckenkamm; Stand hüftbreit; linker Arm hängt.',
+    {'D': 'Dip: Knie 56°, Becken 10 cm tiefer, Rumpf senkrecht.',
+     'V': 'Drive: Beine strecken, Fersen hoch, die Kettlebell springt vom Körper.',
+     'K': 'Fang im Ausfallschritt: linker Fuß 45 cm vor (Knie 53°, Schienbein senkrecht), rechtes Sprunggelenk 40 cm '
+          'zurück auf dem Ballen; Arm gestreckt, Griff 188 cm.',
+     'F1': 'Füße zusammen: erst der vordere Fuß zurück, dann der hintere vor; Griff 205 cm.',
+     'R1': 'Zurück ins Rack, Knie federn ab.'},
+    'Rumpf senkrecht.',
+    'Arm beugt im Fang.'),
+   seq_of(_SJ_KEYS),
+   {'cam': [-3.0, -1.2, 1.20], 'target': [0.0, -0.05, 1.05], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'K': {'knieL': (53, 3), 'ellbogenR': (0, 4)}})
