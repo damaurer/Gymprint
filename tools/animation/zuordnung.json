@@ -2242,7 +2242,7 @@
   "motion": "m-lateral-raise"
  },
  "ex-lateral-bound": {
-  "motion": "m-bound-lateral"
+  "motion": "a-lateral-bound"
  },
  "ex-lateral-box-jump": {
   "motion": "m-box-jump-lateral"

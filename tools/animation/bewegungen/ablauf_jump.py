@@ -1890,3 +1890,78 @@ mv('ex-kneeling-jump-squat', _KJ,
    props=_GR.langhantel('BB', scheibe=None) + _GR.rack(0.0, 1.88) + [_GR.matte((0.0, 0.15))],
    soll={'K': {'becken': (None, None, 30)}, 'L': {'knieR': (120, 1), 'becken': (None, None, 45)},
          'D': {'knieR': (100, 1)}})
+
+
+# ---------- #2224 Seitlicher Sprunglauf ----------
+# Einbeinstand in halber Hocke (Knie 60°, Rumpf 20° vor, Ellbogen 90°), Abdruck seitlich, 120 cm Flug, Landung auf dem
+# anderen Bein, kurz halten, gespiegelt zurück. Sprunggelenk des Standbeins LB_IN neben der Beckenmitte (unter dem
+# Körper), beim Abdruck und Aufsatz LB_OUT.
+LB_IN, LB_OUT = 0.05, 0.30
+LB_X = 0.60          # Becken im Stand bei ±60 cm (Mitte der Bahn vor der Kamera)
+
+
+def _lb_arms(swing, to_sd):
+    """Ellbogen 90°; swing 0 … 1 schwingt die Arme zur Seite to_sd."""
+    o = _o(to_sd)
+    return {to_sd: (30.0 + 20.0 * swing, 90.0, 0.06 + 0.55 * swing),
+            o: (30.0 + 20.0 * swing, 90.0, 0.06 - 0.45 * swing)}
+
+
+def lb_stand(sd, fx, knee, lean, heel, swing, to_sd):
+    """Einbeinstand auf sd, Sprunggelenk fx seitlich der Beckenmitte; freies Bein neben dem Standfuß."""
+    o = _o(sd)
+    legs = {sd: ('g', 0.0, heel, 0.0, 0.0, fx), o: ('t', 35.0, 95.0, -15.0)}
+    return knee_at(lambda z: gs_pose(0.0, z, lean, legs, _lb_arms(swing, to_sd), head=-lean * 0.6), knee, sd,
+                   0.45, 1.10)
+
+
+def lb_side(sd, x0):
+    """Sprung vom Stand auf sd (Becken bei x0) zur Gegenseite; Bilder relativ. Liefert Liste (Bild, Name, Pose) und
+    die Beckenhöhen."""
+    o = _o(sd)
+    d = -1 if sd == 'L' else 1                 # Sprungrichtung in x (links → rechts = −x)
+    xf = x0 + d * -LB_IN                       # Standfuß: auf der Seite sd neben der Beckenmitte
+    S, zs = lb_stand(sd, LB_IN, 60.0, 20.0, 0.0, 0.0, o)
+    T, zt = lb_stand(sd, LB_OUT, 10.0, 15.0, 0.15, 1.0, o)
+    x1 = x0 + d * 2 * LB_X
+    D, zd = lb_stand(o, LB_OUT, 20.0, 15.0, 0.05, 0.6, o)
+    xt, xd = xf + d * LB_OUT, x1 - d * (LB_OUT - LB_IN)
+    zf, apex = ballistic(zt, zd, 7)
+    out = [(0, sd + 'S', shift(S, (x0, 0.0, 0.0))), (7, sd + 'T', shift(T, (xt, 0.0, 0.0)))]
+    for f in range(8, 14):
+        u = (f - 7) / 7
+        legs = {sd: ('t', 5.0 + 30.0 * u, 10.0 + 15.0 * math.sin(math.pi * u) + 85.0 * u, -30.0 + 15 * u),
+                o: ('t', 35.0 - 20.0 * u, 95.0 - 75.0 * u, -15.0)}
+        p = gs_pose(0.0, zf(f - 7), 15.0, legs, _lb_arms(1.0 - 0.4 * u, o), head=-9.0)
+        out.append((f, sd + 'F%d' % f, shift(p, (xt + (xd - xt) * u, 0.0, 0.0))))
+    out.append((14, sd + 'D', shift(D, (xd, 0.0, 0.0))))
+    return out, (zs, zt, apex, zd)
+
+
+def lb_poses():
+    a, z = lb_side('L', LB_X)
+    b, _ = lb_side('R', -LB_X)
+    hold = lambda sd, x: shift(lb_stand(sd, LB_IN, 60.0, 20.0, 0.0, 0.0, _o(sd))[0], (x, 0.0, 0.0))
+    keys = a + [(19, 'RS', b[0][2]), (24, 'RH', hold('R', -LB_X))] + \
+        [(f + 24, n, p) for f, n, p in b[1:]] + [(43, 'LS2', a[0][2]), (48, 'LH', hold('L', LB_X))]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 48) - f, p) for i, (f, n, p) in enumerate(keys)]
+    keys = [k for k in keys if k[1] > 0]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], z
+
+
+_LB, _LB_KEYS, _LB_Z = lb_poses()
+mv('ex-lateral-bound', _LB,
+   ('Stand auf dem linken Bein in halber Hocke: Knie 60°, Rumpf 20° vor, Becken 83 cm; rechter Fuß in der Luft neben '
+    'dem linken Knöchel; Ellbogen 90°.',
+    {'LT': 'Abdruck links: das linke Bein streckt sich (Knie 10°) auf den Ballen, das Becken ist schon 30 cm rechts '
+           'vom Fuß; die Arme schwingen nach rechts.',
+     'LF10': 'Flug: Becken bis 109 cm, Füße bis 25 cm über dem Boden.',
+     'LD': 'Aufsatz rechts, 30 cm rechts vom Becken.',
+     'RS': 'Rechtes Knie federt auf 60°, Becken 120 cm rechts vom Start; linker Fuß in der Luft neben dem rechten '
+           'Knöchel; kurz halten.',
+     'RT': 'Gespiegelt zurück: Abdruck rechts.'},
+    'Rumpf frontal, Ellbogen 90°.',
+    'Knie knickt bei der Landung nicht ein.'),
+   bt_seq(_LB_KEYS),
+   {'cam': [0.0, -4.6, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 30},
+   soll={'LS': {'knieL': (60, 1), 'rumpf': (20, 1)}, 'RS': {'knieR': (60, 1)}, 'LF10': {'becken': (None, None, 109)}})
