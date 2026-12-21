@@ -813,7 +813,7 @@
   "motion": "m-chair-side-bend"
  },
  "ex-chair-squat": {
-  "motion": "m-squat-smith-chair"
+  "motion": "a-chair-squat"
  },
  "ex-chair-upper-body-stretch": {
   "motion": "m-chair-chest"

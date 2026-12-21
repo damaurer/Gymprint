@@ -13,15 +13,16 @@ sich auf einen Stuhl setzen, bis Ober- und Unterschenkel weniger als 90° bilden
 
 ## Ausgangsposition
 
-Stange quer auf dem oberen Trapez, 145 cm; Hände 75 cm im Obergriff an der Stange, Stange ausgehakt (Drehung der
-Handgelenke 20°). Füße 45 cm vor der Stangenlinie, Fersen 40 cm, Fußspitzen 15° außen; Körper lehnt also schräg:
+Stange quer auf dem oberen Trapez, 142 cm (Körper lehnt schräg); Hände 75 cm im Obergriff an der Stange, Stange ausgehakt (Drehung der
+Handgelenke 20°). Sprunggelenke 45 cm vor der Stangenlinie, Fersen 40 cm, Fußspitzen 15° außen; Körper lehnt also schräg:
 Rumpf 10° nach hinten geneigt. Blick geradeaus.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Stange senkrecht 145 → 100 cm; Knie beugen 0 → 100° und bleiben über den Sprunggelenken
-   (Schienbeine senkrecht), Becken sinkt senkrecht unter der Stange; Rumpf richtet sich auf 5° vor; Hüftgelenk
-   90 → 47 cm.
+1. **Absenken (0,0–2,0 s):** Stange senkrecht 142 → 92 cm; Knie beugen 0 → 100° und bleiben über den Sprunggelenken
+   (Schienbeine senkrecht), Becken sinkt nach hinten unten (13 cm zurück) genau unter die Stange; Rumpf richtet sich
+   auf 5° vor, Hüfte 108°; Hüftgelenk 87 → 38 cm (mit Knie 100°, senkrechten Schienbeinen und Rumpf 5° liegt es
+   so tief, und oben steht es wegen der Schräglage 13 cm vor der Stangenlinie).
 2. **Umkehr (2,0–2,2 s).**
 3. **Aufstehen (2,2–3,6 s):** Druck über die Fersen.
 4. **Oben (3,6–4,0 s).**
@@ -30,9 +31,9 @@ Rumpf 10° nach hinten geneigt. Blick geradeaus.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 100 cm | exakt senkrecht in der Führung |
-| Hüftgelenk | 90 cm | 47 cm | senkrecht unter der Stange |
-| Knie | 45 cm | 45 cm | bleibt über dem Sprunggelenk |
+| Stange | 142 cm | 92 cm | exakt senkrecht in der Führung |
+| Hüftgelenk | 87 cm, 31 cm hinter den Sprunggelenken | 38 cm, 45 cm dahinter (unter der Stange) | nach hinten unten |
+| Knie | 46 cm, 14 cm hinter dem Sprunggelenk | 49 cm, über dem Sprunggelenk | Bogen nach vorn |
 
 ## Bleibt ruhig
 
@@ -44,4 +45,4 @@ Fersen heben; Stange läuft schräg.
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Von vorn rechts 34°, Höhe 100 cm (im Profil verdecken Scheibe und Rahmen den Körper).

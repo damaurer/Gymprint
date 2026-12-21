@@ -603,3 +603,62 @@ mv('ex-bw-squat', _BW,
    seq_of(_BW_KEYS),
    {'cam': [-2.4, -2.9, 0.90], 'target': [0.0, -0.10, 0.80], 'lens': 35},
    soll={'B': {'knieR': (120, 2), 'huefteR': (105, 2), 'rumpf': (30, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2325 Stuhl-Kniebeuge an der Multipresse ----------
+# Multipresse, 20 kg je Seite; Stange auf dem oberen Trapez, Hände 75 cm; Sprunggelenke 45 cm vor der Stangenlinie,
+# Fersen 40 cm, Fußspitzen 15° außen; oben lehnt der Körper schräg (Rumpf 10° zurück). Absenken in 2,0 s bis Knie
+# 100°, Schienbeine senkrecht, Rumpf 5° vor; Umkehr 0,2 s, aufstehen 1,4 s, oben 0,4 s.
+CS_BAR = 0.45             # Stangenlinie der Multipresse 45 cm hinter den Sprunggelenken
+
+
+def cs_back(knee, lean, ty=CS_BAR):
+    """Stange auf dem oberen Trapez genau über der Führungslinie ty: Becken per Sekante."""
+    def f(h):
+        return lb_back(sq_body(knee, lean, h, **SQ_FEET), SQ_GX, 0.05, 0.04)
+    h0, h1 = 0.30, 0.40
+    e0, e1 = f(h0)['BBy'] - ty, f(h1)['BBy'] - ty
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - ty
+    p = f(h1)
+    p.update({'BARx': p['BBx'], 'BARy': p['BBy'], 'BARz': p['BBz']})
+    return p
+
+CS_TOP = (4.0, -10.0)
+CS_LOW = (100.0, 5.0)
+
+
+def cs_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), cs_back(*[a[i] + (b[i] - a[i]) * s for i in range(2)])))
+    return out
+
+
+def cs_poses():
+    T, B = cs_back(*CS_TOP), cs_back(*CS_LOW)
+    keys = [(0, 'T', T)] + cs_path(0, 48, CS_TOP, CS_LOW)[1:] + [(48, 'B', B), (53, 'B1', B)] + \
+        cs_path(53, 86, CS_LOW, CS_TOP, name='U')[1:] + [(86, 'T1', T)]
+    return timed(keys, 96)
+
+
+_CS, _CS_KEYS = cs_poses()
+mv('ex-chair-squat', _CS,
+   ('Multipresse mit 20 kg je Seite; Stange ausgehakt quer auf dem oberen Trapez (142 cm), Hände 75 cm im Obergriff; '
+    'Sprunggelenke 45 cm vor der Stangenlinie, Fersen 40 cm auseinander, Fußspitzen 15° außen; der Körper lehnt schräg '
+    'gegen die Stange, Rumpf 10° zurück, Blick geradeaus.',
+    {'D24': 'Absenken wie zum Hinsetzen auf einen Stuhl: die Stange läuft senkrecht in der Führung, das Becken sinkt '
+            'nach hinten unten unter die Stange, die Knie bleiben über den Sprunggelenken.',
+     'B': 'Unten: Knie 100°, Hüfte 108°, Schienbeine senkrecht, Rumpf 5° vor; Hüftgelenk 38 cm, genau unter der '
+          'Stange; Stange 92 cm.',
+     'U71': 'Aufstehen mit Druck über die Fersen, der Rumpf lehnt sich wieder zurück.'},
+    'Füße, Schienbeine senkrecht, Rücken gerade.',
+    'Fersen heben; Stange läuft schräg.'),
+   seq_of(_CS_KEYS),
+   {'cam': [-1.8, -2.7, 1.00], 'target': [0.0, 0.22, 0.78], 'lens': 30},
+   props=_GR.multipresse(CS_BAR, 'BAR', scheiben=1),
+   soll={'B': {'knieR': (100, 2), 'rumpf': (5, 2)}, 'T': {'knieR': (4, 2), 'rumpf': (-10, 2)}})
