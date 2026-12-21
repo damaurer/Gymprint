@@ -4191,7 +4191,7 @@
   "motion": "m-bench-press-close"
  },
  "ex-supine-two-arm-overhead-throw": {
-  "motion": "m-supine-overhead-throw"
+  "motion": "a-supine-two-arm-overhead-throw"
  },
  "ex-supported-calf-stretch": {
   "motion": "m-calf-wall-straight"

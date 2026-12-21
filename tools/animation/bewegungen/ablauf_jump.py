@@ -4213,3 +4213,70 @@ mv('ex-supine-one-arm-overhead-throw', _SO,
    {'cam': [-3.6, -0.70, 0.80], 'target': [0.0, -0.70, 0.50], 'lens': 30},
    props=[{'t': 'ball', 'r': SO_R, 'pt': 'BALL', 'color': '#3B4A6B'}, _GR.matte((0.0, -0.35), 'y')],
    soll={'S': {'knieR': (90, 2)}, 'R': {'rumpf': (-30, 3), 'ellbogenR': (2, 3)}})
+
+
+# ---------- #2254 Beidarmiger Überkopfwurf in Rückenlage ----------
+# Wie #2253, aber Medizinball 3 kg (Ø 25 cm) zwischen beiden Händen: Arme gestreckt hinter dem Kopf, Ball 5 cm über dem
+# Boden (Mitte 17,5 cm). Arme schwingen gestreckt nach vorn oben, der Rumpf rollt auf 60° auf; Abwurf über den Knien.
+# Bei 60° Rumpf und gestreckten Armen liegt die Ballmitte über den Knien 75 cm hoch (die Doku nannte 100 cm: so hoch
+# reicht der Ball nur weiter hinten, Arme steiler).
+TW_R = 0.125
+TW_V = (-5.0, 2.5)
+
+
+def tw_pose(theta, phi, ball=True):
+    from ablauf_lib import joint
+    p = su_sit(theta)
+    a = math.radians(phi)
+    q = sl_straight(p, (0.0, math.cos(a), math.sin(a)), hold=ball)
+    return q
+
+
+def tw_poses():
+    from ablauf_lib import joint
+    e = lambda s: 0.5 - 0.5 * math.cos(math.pi * s)
+    sh = joint(su_sit(0.0), 'upperarmR')
+    phi0 = math.degrees(math.asin((0.175 - sh[2]) / 0.58))
+
+    def rel_phi():                                          # Ballmitte über dem rechten Knie
+        import messung
+        knee = joint(su_body(), 'shinR')[1]
+        return _bisect(lambda f: tw_pose(SO_UP, f)['BALLy'] - knee, 120.0, 179.0)
+    phr = rel_phi()
+    n_t = 12
+    fig = []
+    for f in range(n_t + 1):
+        s = f / n_t
+        fig.append((f, 'S' if f == 0 else ('R' if f == n_t else 'W%d' % f),
+                    tw_pose(SO_UP * e(min(1.0, s * 1.15)), phi0 + (phr - phi0) * s ** 1.4)))
+    rel = fig[-1][2]
+    r0 = (rel['BALLx'], rel['BALLy'], rel['BALLz'])
+    fig.append((18, 'F', tw_pose(SO_UP, phr + 12.0, False)))
+    for f, th, phi in ((26, 45.0, 120.0), (34, 22.0, 60.0)):
+        fig.append((f, 'Z%d' % f, tw_pose(th, phi, False)))
+    fig.append((40, 'Z40', {k: v for k, v in fig[0][2].items() if not k.startswith('BALL')}))
+
+    def ball(f):
+        if f <= n_t:
+            return None
+        t = (f - n_t) / FPS
+        y = r0[1] + TW_V[0] * t
+        return (r0[0], y, max(r0[2] + TW_V[1] * t - G * t * t / 2, TW_R)) if y > -4.4 else (0.0, -4.4, -1.0)
+    P, ks = ball_frames(fig, ball, 48, step=1)
+    return P, ks, (r0, phr, phi0)
+
+
+_TW, _TW_KEYS, _TW_Z = tw_poses()
+mv('ex-supine-two-arm-overhead-throw', _TW,
+   ('Rückenlage auf der Matte, Knie 90°, Füße flach; Arme gestreckt hinter dem Kopf, Medizinball 3 kg (Ø 25 cm) '
+    'zwischen den Händen, 5 cm über dem Boden.',
+    {'W6': 'Arme schwingen gestreckt nach vorn oben, der Rumpf rollt explosiv auf.',
+     'R': 'Abwurf über den Knien: Rumpf 60° aufgerichtet, Ballmitte 75 cm hoch.',
+     'F': 'Arme schwingen nach, Ball fliegt nach vorn.',
+     'Z34': 'Abrollen in die Rückenlage, Arme über den Kopf.'},
+    'Füße am Boden.',
+    'Beine heben ab.'),
+   bt_seq(_TW_KEYS),
+   {'cam': [-3.6, -0.70, 0.80], 'target': [0.0, -0.70, 0.50], 'lens': 30},
+   props=[{'t': 'ball', 'r': TW_R, 'pt': 'BALL', 'color': '#3B4A6B'}, _GR.matte((0.0, -0.35), 'y')],
+   soll={'S': {'knieR': (90, 2)}, 'R': {'rumpf': (-30, 3), 'ellbogenR': (2, 3)}})

@@ -18,7 +18,7 @@ Rückenlage, Knie 90°, Füße flach; Arme gestreckt hinter dem Kopf, Ball 5 cm 
 ## Ablauf (eine Wiederholung 2,0 s)
 
 1. **Wurf und Aufsitzen (0,0–0,5 s):** Arme schwingen gestreckt nach vorn oben; Rumpf rollt explosiv auf; Ball verlässt die
-   Hände über den Knien (Rumpf 60° aufgerichtet, Ball 100 cm hoch), fliegt nach vorn.
+   Hände über den Knien (Rumpf 60° aufgerichtet, Arme gestreckt: Ballmitte 75 cm hoch), fliegt nach vorn.
 2. **Zurück (0,5–2,0 s):** abrollen in die Rückenlage, Arme über den Kopf.
 
 ## Wege
