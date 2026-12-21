@@ -13,11 +13,11 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 16 kg.
 
 ## Ausgangsposition
 
-Kettlebell steht zwischen den Füßen unter dem Becken; Hüfte 90°, Knie 60°, Rücken 30°; rechte Hand am Henkel.
+Kettlebell steht zwischen den Füßen, Kugel 3 cm vor den Sprunggelenken; Knie 85°, Rumpf 60° vor (Rücken 30° über der Waagrechten, Hüfte 118°); rechte Hand am Henkel (Griff 32 cm hoch). Mit Knie 60° und Hüfte 90° erreicht die Hand den Henkel nicht.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Strecken (0,0–0,4 s):** Kettlebell steigt senkrecht nah am Körper.
+1. **Strecken (0,0–0,4 s):** Kettlebell steigt senkrecht zwischen den Schienbeinen, dann nah am Körper.
 2. **Einwickeln (0,4–0,6 s):** Rack 140 cm.
 3. **Abstellen (0,6–2,0 s); Pause (2,0–3,0 s).**
 

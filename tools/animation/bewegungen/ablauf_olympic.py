@@ -1690,3 +1690,39 @@ mv('ex-kettlebell-clean-and-press', _KQ,
    {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.05, 0.95], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #2284 Kettlebell Dead Clean (rechts) ----------
+# Ohne Rückschwung: Kettlebell steht zwischen den Füßen (Kugel 3 cm vor den Sprunggelenken). Mit Knie 60° und Hüfte
+# 90° erreicht die Hand den Henkel (32 cm) nicht; Start daher Knie 85°, Rumpf 60° vor (Hüfte 118°). Die Kugel steigt
+# senkrecht zwischen den Schienbeinen, dann wie beim Clean ins Rack; zurück auf demselben Weg, Pause am Boden.
+DL_START = (85.0, 60.0)
+
+
+def dl_poses():
+    K, _ = kc_poses()
+    s = kc_free_left(kc_body(*DL_START))
+    g = [0.0, -0.03, 0.105 + KB_DROP]
+    S = arm_exact(s, 'R', g, [-0.6, 0.3, 0.2])
+    S = dict(S, KBRx=g[0], KBRy=g[1], KBRz=0.105)
+    L = kc_free_left(kb_hang_arm(kc_body(55.0, 40.0), 'R', -15.0, 0.0))
+    H = kc_free_left(kb_hang_arm(kc_body(12.0, 15.0), 'R', 2.0, 0.05))
+    keys = [(0, 'S', S), (4, 'S1', S), (8, 'L', L), (11, 'H', H), (13, 'P', K['P']), (14, 'Q', K['Q']),
+            (16, 'C', K['C']), (20, 'C1', K['C']), (23, 'Dp', K['Dp']), (28, 'H2', H), (36, 'L2', L), (46, 'S2', S)]
+    return timed(keys, 72)
+
+
+_DL, _DL_KEYS = dl_poses()
+mv('ex-kettlebell-dead-clean', _DL,
+   ('Kettlebell 16 kg zwischen den Füßen, Kugel 3 cm vor den Sprunggelenken; Stand etwas breiter als hüftbreit, '
+    'Fußspitzen 15° außen; Knie 85°, Rumpf 60° vor (Hüfte 118°), rechte Hand am Henkel.',
+    {'L': 'Strecken ohne Rückschwung: die Kugel steigt senkrecht zwischen den Schienbeinen.',
+     'P': 'Hüftstreckung: die Kettlebell steigt nah am Körper, der Ellbogen bleibt am Körper.',
+     'C': 'Einwickeln ins Rack: Hand vor dem Brustbein (Griff 141 cm), Ellbogen an den Rippen.',
+     'H2': 'Abstellen: die Kettlebell fällt aus dem Rack und wird auf demselben Weg zwischen die Füße gestellt; Pause.'},
+    'Rücken gerade; kein Rückschwung.',
+    'Rückschwung; Kugel schlägt auf den Unterarm.'),
+   seq_of(_DL_KEYS),
+   {'cam': [-2.6, -2.6, 1.10], 'target': [0.0, -0.05, 0.75], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'S': {'knieR': (85, 3)}})

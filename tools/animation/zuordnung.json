@@ -2074,7 +2074,7 @@
   "motion": "a-kettlebell-clean-and-press"
  },
  "ex-kettlebell-dead-clean": {
-  "motion": "m-kb-dead-clean"
+  "motion": "a-kettlebell-dead-clean"
  },
  "ex-kettlebell-deadlifts": {
   "motion": "m-deadlift-kb"
