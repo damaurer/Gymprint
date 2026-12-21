@@ -544,3 +544,62 @@ mv('ex-braced-squat', _BR,
    props=[{'t': 'line', 'from': 'p:PLA', 'to': 'p:PLB', 'r': BR_R, 'color': '#24272F', 'metal': 0.4},
           {'t': 'line', 'from': 'p:PLA', 'to': 'p:PLB', 'r': 0.03, 'color': '#8C93A0', 'metal': 0.9}],
    soll={'B': {'knieR': (140, 2), 'rumpf': (25, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2324 Kniebeuge ohne Gewicht ----------
+# Fersen 40 cm, Fußspitzen 15° außen, Arme hängen. Absenken in 1,6 s bis Knie 120°, Hüfte 105°, Rumpf 30° vor, Becken
+# 12 cm zurück; die Arme heben gestreckt bis waagrecht, Hände 40 cm auseinander. Umkehr 0,1 s, aufstehen 1,2 s.
+BW_FEET = dict(x=0.20, out=15.0)
+
+
+def bw_arms(p, a):
+    """Beide Arme gestreckt, a Grad aus dem Hängen nach vorn (Welt), Hände oben 40 cm auseinander."""
+    f = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = f['upperarm' + sd][0]
+        r = math.radians(a)
+        L = 0.6085
+        y, z = -math.sin(r) * L, -math.cos(r) * L
+        x = sx * 0.20 if a >= 89.9 else S[0] + sx * 0.06 + (sx * 0.20 - S[0] - sx * 0.06) * (a / 90.0)
+        d = x - S[0]
+        k = math.sqrt(max(L * L - d * d, 1e-6)) / L
+        p = OL['arm_exact'](p, sd, [x, S[1] + y * k, S[2] + z * k], [sx * 0.4, 0.6, -0.6])
+    return p
+
+
+def bw_pose(knee, lean, hy, a):
+    return bw_arms(sq_body(knee, lean, hy, **BW_FEET), a)
+
+BW_TOP = (4.0, 0.0, 0.0, 0.0)
+BW_LOW = (120.0, 30.0, 0.12, 90.0)
+
+
+def bw_path(f0, f1, a, b, step=5, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), bw_pose(*[a[i] + (b[i] - a[i]) * s for i in range(4)])))
+    return out
+
+
+def bw_poses():
+    T, B = bw_pose(*BW_TOP), bw_pose(*BW_LOW)
+    keys = [(0, 'T', T)] + bw_path(0, 38, BW_TOP, BW_LOW)[1:] + [(38, 'B', B), (41, 'B1', B)] + \
+        bw_path(41, 70, BW_LOW, BW_TOP, name='U')[1:] + [(70, 'T1', T)]
+    return timed(keys, 77)
+
+
+_BW, _BW_KEYS = bw_poses()
+mv('ex-bw-squat', _BW,
+   ('Ohne Gerät; Fersen 40 cm auseinander, Fußspitzen 15° außen; Arme hängen neben dem Körper, Rumpf senkrecht, Blick '
+    'geradeaus.',
+    {'D20': 'Absenken: Becken nach hinten, Knie vor und leicht nach außen, Rumpf neigt sich vor; beide Arme heben '
+            'gestreckt nach vorn.',
+     'B': 'Unten: Knie 120°, Hüfte 105°, Rumpf 30° vor, Oberschenkel waagrecht; Arme waagrecht, Hände 40 cm '
+          'auseinander, Handflächen nach unten.',
+     'U56': 'Aufstehen mit Druck über die ganze Sohle, die Arme sinken zurück.'},
+    'Fersen am Boden, Rücken gerade.',
+    'Knie nach innen; Fersen heben; Rundrücken.'),
+   seq_of(_BW_KEYS),
+   {'cam': [-2.4, -2.9, 0.90], 'target': [0.0, -0.10, 0.80], 'lens': 35},
+   soll={'B': {'knieR': (120, 2), 'huefteR': (105, 2), 'rumpf': (30, 2)}, 'T': {'knieR': (4, 2)}})

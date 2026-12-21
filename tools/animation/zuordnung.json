@@ -589,7 +589,7 @@
   "motion": "a-bw-lunge"
  },
  "ex-bw-squat": {
-  "motion": "m-squat-bw"
+  "motion": "a-bw-squat"
  },
  "ex-cable-chest-press": {
   "motion": "m-cable-press-seated"
