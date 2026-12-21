@@ -1726,3 +1726,34 @@ mv('ex-kettlebell-dead-clean', _DL,
    {'cam': [-2.6, -2.6, 1.10], 'target': [0.0, -0.05, 0.75], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'S': {'knieR': (85, 3)}})
+
+
+# ---------- #2285 Kettlebell Hang Clean (rechts) ----------
+# Start im Hang zwischen den Knien (Kugelmitte 25 cm). Mit Knie 40° und Hüfte 80° hängt die Kugel 20 cm vor den Knien;
+# zwischen den Knien erst mit Knie 45°, Rumpf 65° vor (Hüfte 103°), Arm 20° nach hinten. Umsetzen wie beim Clean,
+# zurück in den Hang ohne Bodenkontakt, Pause.
+KH_START = (45.0, 65.0, -20.0)
+
+
+def kh_poses():
+    K, _ = kc_poses()
+    S = kc_free_left(kb_hang_arm(kc_body(*KH_START[:2]), 'R', KH_START[2], 0.0))
+    H = kc_free_left(kb_hang_arm(kc_body(12.0, 15.0), 'R', 2.0, 0.05))
+    keys = [(0, 'S', S), (3, 'S1', S), (7, 'H', H), (9, 'P', K['P']), (10, 'Q', K['Q']), (12, 'C', K['C']),
+            (15, 'C1', K['C']), (18, 'Dp', K['Dp']), (23, 'H2', H), (34, 'S2', S)]
+    return timed(keys, 48)
+
+
+_KH, _KH_KEYS = kh_poses()
+mv('ex-kettlebell-hang-clean', _KH,
+   ('Kettlebell 16 kg hängt am gestreckten rechten Arm zwischen den Knien (Kugelmitte 25 cm); Stand etwas breiter als '
+    'hüftbreit, Fußspitzen 15° außen; Knie 45°, Rumpf 65° vor (Hüfte 103°).',
+    {'P': 'Hüftstreckung: die Kettlebell steigt nah am Körper, der Ellbogen bleibt am Körper.',
+     'C': 'Einwickeln ins Rack: Hand vor dem Brustbein (Griff 141 cm), Ellbogen an den Rippen.',
+     'H2': 'Senken: die Kettlebell fällt aus dem Rack zurück in den Hang zwischen den Knien, ohne Bodenkontakt; Pause.'},
+    'Rücken gerade; die Kettlebell berührt den Boden nicht.',
+    'Abstellen.'),
+   seq_of(_KH_KEYS),
+   {'cam': [-2.6, -2.6, 1.10], 'target': [0.0, -0.05, 0.80], 'lens': 30},
+   props=kb_rack_props('R', KB_YELLOW),
+   soll={'S': {'knieR': (45, 3)}})

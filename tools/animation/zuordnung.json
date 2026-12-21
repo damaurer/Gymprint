@@ -2092,7 +2092,7 @@
   "motion": "m-kb-halo-press"
  },
  "ex-kettlebell-hang-clean": {
-  "motion": "m-kb-hang-clean"
+  "motion": "a-kettlebell-hang-clean"
  },
  "ex-kettlebell-one-legged-deadlift": {
   "motion": "m-sl-rdl-kb"

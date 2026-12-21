@@ -13,7 +13,7 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 16 kg, rechte Hand.
 
 ## Ausgangsposition
 
-Kettlebell hängt zwischen den Knien (25 cm hoch) am gestreckten Arm; Hüfte 80°, Knie 40°.
+Kettlebell hängt zwischen den Knien (Kugelmitte 25 cm hoch) am gestreckten Arm, Arm 20° hinter der Senkrechten; Knie 45°, Rumpf 65° vor (Hüfte 103°). Mit Knie 40° und Hüfte 80° hinge die Kugel 20 cm vor den Knien.
 
 ## Ablauf (eine Wiederholung 2,0 s)
 
