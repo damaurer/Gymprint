@@ -4435,7 +4435,7 @@
   "motion": "m-pullup-v"
  },
  "ex-vertical-swing": {
-  "motion": "m-db-vertical-swing"
+  "motion": "a-vertical-swing"
  },
  "ex-w-raise": {
   "motion": "m-leg-w"

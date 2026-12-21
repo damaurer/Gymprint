@@ -4280,3 +4280,105 @@ mv('ex-supine-two-arm-overhead-throw', _TW,
    {'cam': [-3.6, -0.70, 0.80], 'target': [0.0, -0.70, 0.50], 'lens': 30},
    props=[{'t': 'ball', 'r': TW_R, 'pt': 'BALL', 'color': '#3B4A6B'}, _GR.matte((0.0, -0.35), 'y')],
    soll={'S': {'knieR': (90, 2)}, 'R': {'rumpf': (-30, 3), 'ellbogenR': (2, 3)}})
+
+
+# ---------- #2255 Vertikaler Schwung ----------
+# Kurzhantel 15 kg (Länge 36 cm, Köpfe Ø 14 cm × 10 cm) mit beiden Händen unter dem oberen Kopf, die Hantel hängt in
+# Verlängerung der Arme. Stand etwas breiter als schulterbreit (Sprunggelenke 20 cm neben der Mitte, Fußspitzen 15°
+# außen), damit die Hantel zwischen den Knien durchschwingt. Rückschwung: Rumpf 60° vor, Knie 30°, Hantel hinter den
+# Knien; Streckung und Sprung (Füße 8 cm hoch), Arme gestreckt über den Kopf; Landung weich, Hantel schwingt zurück.
+VS_DB = (0.36, 0.10, 0.07)
+VS_X = 0.24
+VS_OUT = 15.0
+VS_GRIP = 0.03
+
+
+def vs_arms(p, phi):
+    """Arme gestreckt im Winkel phi zur Senkrechten nach unten (90 = vorn waagerecht, 180 = senkrecht hoch, negativ =
+    nach hinten); Pose-Punkte DA (oberer Kopf) und DE (unterer Kopf) in Verlängerung der Arme."""
+    from ablauf_carry import _arm_len, arm_exact
+    from ablauf_lib import joint
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    a = math.radians(phi)
+    d = [0.0, -math.sin(a), -math.cos(a)]
+    q = p
+    g = []
+    for s_, sd, sx in ((S[0], 'L', 1), (S[1], 'R', -1)):
+        dx = abs(s_[0] - m[0]) - VS_GRIP
+        L = math.sqrt(max(_arm_len(sd) ** 2 - dx * dx, 0.0)) - 1e-4
+        t = [m[0] + sx * VS_GRIP, m[1] + L * d[1], m[2] + L * d[2]]
+        g.append(t)
+        q = arm_exact(q, sd, t, [sx * 0.5, 0.3 * math.cos(a), 0.3 * math.sin(a)])
+    c = [(g[0][i] + g[1][i]) / 2 for i in range(3)]
+    l, h, _ = VS_DB
+    da = [c[i] - d[i] * (h / 2 - 0.01) for i in range(3)]          # oberer Kopf liegt auf den Händen
+    de = [da[i] + d[i] * (l - h) for i in range(3)]
+    return dict(q, DAx=da[0], DAy=da[1], DAz=da[2], DEx=de[0], DEy=de[1], DEz=de[2])
+
+
+def vs_props():
+    G_ = __import__('geraete')
+    l, h, r = VS_DB
+    a, e = {'at': 'p:DA', 'off': [0.0, 0.0, 0.0]}, {'at': 'p:DE', 'off': [0.0, 0.0, 0.0]}
+
+    def end(name):
+        return {'t': 'line', 'from': {'at': 'p:' + name + '0', 'off': [0.0, 0.0, 0.0]},
+                'to': {'at': 'p:' + name + '1', 'off': [0.0, 0.0, 0.0]}, 'r': r, 'color': '#24272F', 'metal': 0.0}
+    return [G_.rohr(a, e, 0.0165, '#8A8F99', 1.0), end('DA'), end('DE')]
+
+
+def vs_heads(p):
+    """Köpfe als kurze Rohre um DA und DE in Achsrichtung."""
+    d = [p['DEx'] - p['DAx'], p['DEy'] - p['DAy'], p['DEz'] - p['DAz']]
+    n = math.sqrt(sum(c * c for c in d))
+    d = [c / n for c in d]
+    h = VS_DB[1] / 2
+    out = dict(p)
+    for k in ('DA', 'DE'):
+        c = [p[k + 'x'], p[k + 'y'], p[k + 'z']]
+        for j, sg in (('0', -1), ('1', 1)):
+            for i, ax in enumerate('xyz'):
+                out[k + j + ax] = c[i] + sg * h * d[i]
+    return out
+
+
+def vs_pose(lean, knee, phi, heel=0.0, up=0.0, hy=None):
+    legs = {sd: ('g', 0.0, heel, up, 0.0, VS_X, VS_OUT) for sd in 'LR'}
+    hy = 0.10 * max(lean, 0.0) / 60.0 if hy is None else hy
+    p = knee_at(lambda z: gs_pose(hy, z, lean, legs, head=-lean * 0.6), knee, 'R', 0.55, 1.50)[0]
+    return vs_heads(vs_arms(p, phi))
+
+
+# Stützstellen (Bild, Rumpf, Knie, Armwinkel, Ferse, Füße hoch)
+VS_TRACK = [(0, 4.0, 5.0, 14.0, 0.0, 0.0), (5, 30.0, 18.0, -10.0, 0.0, 0.0), (11, 60.0, 30.0, -32.0, 0.0, 0.0),
+            (15, 30.0, 25.0, 40.0, 0.0, 0.0), (18, 4.0, 4.0, 110.0, 0.16, 0.0), (19, 2.0, 3.0, 130.0, 0.17, 0.02),
+            (21, 0.0, 3.0, 165.0, 0.17, 0.08), (23, 0.0, 3.0, 178.0, 0.17, 0.06), (25, 2.0, 5.0, 170.0, 0.12, 0.0),
+            (28, 10.0, 25.0, 140.0, 0.0, 0.0), (33, 12.0, 30.0, 90.0, 0.0, 0.0), (40, 6.0, 12.0, 30.0, 0.0, 0.0)]
+
+
+def vs_poses():
+    keys, P = [], {}
+    tr = VS_TRACK + [(48,) + VS_TRACK[0][1:]]
+    for i, (f, *v) in enumerate(VS_TRACK):
+        name = 'S' if f == 0 else ('B' if f == 11 else ('A' if f == 21 else 'K%d' % f))
+        P[name] = vs_pose(v[0], v[1], v[2], v[3], v[4])
+        keys.append((name, tr[i + 1][0] - f))
+    return P, keys
+
+
+_VS, _VS_KEYS = vs_poses()
+mv('ex-vertical-swing', _VS,
+   ('Stand etwas breiter als schulterbreit, Fußspitzen 15° außen; Kurzhantel 15 kg mit beiden Händen unter dem oberen '
+    'Kopf, hängt vor dem Becken.',
+    {'B': 'Rückschwung: Hüfte 84°, Knie 30°, Rumpf 60° vor, Rücken gerade; Hantel zwischen den Oberschenkeln bis hinter '
+          'die Knie.',
+     'K18': 'Hüfte, Knie und Sprunggelenk strecken explosiv, Arme schwingen gestreckt nach vorn oben.',
+     'A': 'Füße 8 cm in der Luft, Arme gestreckt über dem Kopf (Hantel 243 cm).',
+     'K28': 'Weiche Landung, Hantel schwingt mit gestreckten Armen zurück vor das Becken.'},
+    'Rücken gerade, Arme gestreckt.',
+    'Rundrücken im Rückschwung.'),
+   bt_seq(_VS_KEYS),
+   {'cam': [-4.4, -0.6, 1.20], 'target': [0.0, -0.1, 1.15], 'lens': 30},
+   props=vs_props(),
+   soll={'B': {'knieR': (30, 2), 'rumpf': (62, 3)}, 'A': {'ellbogenR': (2, 3)}})
