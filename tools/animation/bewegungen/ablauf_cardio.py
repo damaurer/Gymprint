@@ -2461,3 +2461,7 @@ mv('ex-ski-machine', _SE, _SE_SPEC, se_seq([('Z', 14, 22)] * 3), _SE_CAM,
    props=__import__('geraete').ski_erg(SE_FRONT),
    soll={'A': {'knieR': (10, 2), 'ellbogenR': (15, 3), 'griffR': (None, None, 196)},
          'Z': {'knieR': (35, 2), 'huefteR': (50, 2), 'griffR': (None, None, 78)}})
+
+
+# ---------- #2187 Seilspringen Grundschritt (wie #2170) ----------
+jr_mv('ex-skipping-standard')

@@ -23,7 +23,7 @@ Wie Seilspringen.
 
 | Punkt | Bahn |
 |---|---|
-| Füße | 3 cm hoch |
+| Füße | 4 cm hoch (wie Seilspringen; knapp über das 0,4 cm dicke Seil) |
 
 ## Bleibt ruhig
 
