@@ -508,7 +508,7 @@
   "motion": "m-kb-clean-bottoms-up"
  },
  "ex-box-jump-multiple-response": {
-  "motion": "m-box-jump"
+  "motion": "a-box-jump-multiple-response"
  },
  "ex-box-skip": {
   "motion": "m-box-skip"

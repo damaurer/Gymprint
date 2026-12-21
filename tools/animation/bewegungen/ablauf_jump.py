@@ -273,9 +273,11 @@ BJ_BENCH = -0.745                   # Mitte des Polsters
 BJ_LAND = -1.10                     # Sprunggelenke nach der Landung
 
 
-def bj_stand(hy, fy, knee, lean, arms, heel=0.0, lo=0.55, hi=1.10):
-    legs = {sd: ('g', fy, heel, 0.0, 0.0, BJ_X) for sd in 'LR'}
-    return knee_at(lambda z: gs_pose(hy, z, lean, legs, {sd: arms for sd in 'LR'}, head=0.0), knee, 'R', lo, hi)
+def bj_stand(hy, fy, knee, lean, arms, heel=0.0, lo=0.55, hi=1.10, up=0.0, x=BJ_X):
+    """Beidbeinig auf dem Boden (oder auf einer Fläche up hoch); Beckenhöhe aus dem Kniewinkel."""
+    legs = {sd: ('g', fy, heel, up, 0.0, x) for sd in 'LR'}
+    return knee_at(lambda z: gs_pose(hy, z, lean, legs, {sd: arms for sd in 'LR'}, head=0.0), knee, 'R', lo + up,
+                   hi + up)
 
 
 def bj_air(hy, hz, legs, arms, lean):
@@ -336,3 +338,65 @@ mv('ex-bench-jump', _BJ,
    {'cam': [-4.2, -0.55, 1.00], 'target': [0.0, -0.55, 0.75], 'lens': 32},
    props=__import__('geraete').flachbank(0.0, BJ_BENCH, laengs='x'),
    soll={'C0': {'knieR': (70, 2)}, 'D0': {'knieR': (20, 2)}, 'L0': {'knieR': (60, 2)}})
+
+
+# ---------- #2201 Box Jump (mehrfach) ----------
+# Kasten 50 cm (#1897), Vorderkante 60 cm vor den Zehen (Sprunggelenke bei y 0). Hinauf: Absprung über die Ballen mit
+# Armschwung, Knie im Flug angezogen, Landung beidbeinig mitten auf der Box (Sprunggelenke 105 cm vor dem Start), Knie
+# 20°, dann 60°; hinunter mit kleinem Sprung rückwärts auf den Ausgangsplatz, Landung auf den Ballen, Knie 50°, sofort
+# wieder hinauf. Eine Wiederholung 38 Bilder (1,6 s), zwei im Clip.
+BX_H = 0.50
+BX_EDGE = -0.80
+BX_TOP = -1.05
+
+
+def bx_rep():
+    """Bilder relativ zum Absprung: Liste (Bild, Name, Pose)."""
+    X = 0.12
+    T, zt = bj_stand(-0.20, 0.0, 5.0, 15.0, (110.0, 10.0), heel=0.15, x=X)
+    B, zb = bj_stand(BX_TOP + 0.12, BX_TOP, 20.0, 15.0, (80.0, 10.0), heel=0.03, up=BX_H, x=X)
+    Bl, _ = bj_stand(BX_TOP + 0.08, BX_TOP, 60.0, 30.0, (30.0, 20.0), up=BX_H, x=X)
+    Bt, zbt = bj_stand(BX_TOP - 0.02, BX_TOP, 10.0, 5.0, (-10.0, 20.0), heel=0.10, up=BX_H, x=X)
+    G, zg = bj_stand(0.06, 0.0, 20.0, 10.0, (-20.0, 15.0), heel=0.05, x=X)
+    Gl, _ = bj_stand(0.10, 0.0, 50.0, 30.0, (-50.0, 5.0), heel=0.03, x=X)
+    out = [(0, 'T', T)]
+    zf, _ = ballistic(zt, zb, 9)
+    for f, legs, arms in ((3, ('t', 45.0, 70.0, -15.0), (110.0, 15.0)), (6, ('t', 75.0, 95.0, -10.0), (95.0, 20.0))):
+        y = -0.20 + (BX_TOP + 0.12 + 0.20) * f / 9
+        out.append((f, 'U%d' % f, bj_air(y, zf(f), legs, arms, 15.0)))
+    out += [(9, 'B', B), (15, 'L', Bl), (19, 'P', Bt)]
+    zf, _ = ballistic(zbt, zg, 8)
+    for f, legs, arms in ((23, ('t', 35.0, 70.0, -15.0), (-15.0, 20.0)),):
+        u = (f - 19) / 8
+        y = BX_TOP - 0.02 + (0.06 - BX_TOP + 0.02) * u
+        out.append((f, 'D%d' % f, bj_air(y, zf(f - 19), legs, arms, 8.0)))
+    out += [(27, 'G', G), (30, 'H', Gl)]
+    return out
+
+
+def bx_poses(n=2):
+    rep = bx_rep()
+    P, keys = {}, []
+    for k in range(n):
+        for f, name, p in rep:
+            P[name + str(k)] = p
+            keys.append((name + str(k), f + 38 * k))
+    keys = [(nm, (keys[i + 1][1] if i + 1 < len(keys) else 38 * n) - f) for i, (nm, f) in enumerate(keys)]
+    return P, keys
+
+
+_BX, _BX_KEYS = bx_poses()
+mv('ex-box-jump-multiple-response', _BX,
+   ('Kasten 50 cm, Vorderkante 60 cm vor den Zehen; Stand hüftbreit, Knie 15°.',
+    {'T0': 'Absprung über die Ballen, Arme schwingen vor und hoch.',
+     'U60': 'Flug: Knie angezogen über die Kante.',
+     'B0': 'Landung beidbeinig mitten auf der Box, Knie 20°.',
+     'L0': 'Abfangen mit Knie 60°.',
+     'P0': 'Kleiner Sprung rückwärts vom Kasten.',
+     'H0': 'Landung am Ausgangsplatz auf den Ballen, Knie 50°, Arme hinten; sofort der nächste Absprung.'},
+    'Rumpf.',
+    'Keine Pause am Boden.'),
+   bt_seq(_BX_KEYS),
+   {'cam': [-4.0, -0.55, 1.10], 'target': [0.0, -0.55, 0.85], 'lens': 32},
+   props=__import__('geraete').kasten(0.0, BX_EDGE, hoehe=BX_H),
+   soll={'B0': {'knieR': (20, 2)}, 'L0': {'knieR': (60, 2)}, 'H0': {'knieR': (50, 2)}})
