@@ -2557,7 +2557,7 @@
   "motion": "m-booklet-crunch"
  },
  "ex-medicine-ball-chest-pass": {
-  "motion": "m-chest-pass"
+  "motion": "a-medicine-ball-chest-pass"
  },
  "ex-medicine-ball-full-twist": {
   "motion": "a-medicine-ball-full-twist"

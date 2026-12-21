@@ -2272,3 +2272,107 @@ mv('ex-linear-depth-jump', _LD,
    {'cam': [-3.4, 0.0, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 28},
    props=_GR.kasten(0.0, LD_E1 + 0.61, hoehe=LD_H) + _GR.kasten(0.0, LD_E2, hoehe=LD_H),
    soll={'L': {'knieR': (60, 2), 'becken': (None, None, 81)}, 'L2': {'knieR': (70, 2)}})
+
+
+# ---------- #2230 Medizinball-Brustpass ----------
+# Medizinball 4 kg (Ø 26 cm), Wand 3 m vor den Füßen. Stand schulterbreit, Knie 15°, Ball vor dem Bauch; zur Brust
+# (Ellbogen 120° seitlich), Stoß mit Schritt links 40 cm vor, Arme gestreckt waagerecht, Abwurf auf 135 cm; der Ball
+# trifft nach 7 Bildern die Wand und kommt in 13 Bildern zurück, Fang vor der Brust, Ellbogen geben nach, Schritt zurück.
+MP_R = 0.13
+MP_WALL = -3.0
+MP_X = 0.17
+
+
+def mp_stance(step, lean=0.0, knee=15.0):
+    """step: linker Fuß so weit vor (Becken mittig zwischen den Füßen)."""
+    legs = {'L': ('g', -step, 0.0, 0.0, 0.0, MP_X), 'R': ('g', 0.0, 0.03 if step else 0.0, 0.0, 0.0, MP_X)}
+    return knee_at(lambda z: gs_pose(-step / 2, z, lean, legs, head=0.0), knee, 'R', 0.70, 1.00)[0]
+
+
+def mp_chest(p, fwd):
+    """Ball vor dem Brustbein: Mitte fwd vor den Schultergelenken, 12 cm unter ihnen; Ellbogen seitlich."""
+    from ablauf_lib import joint
+    sh = joint(p, 'upperarmR')
+    return sl_hold(p, [0.0, sh[1] - fwd, sh[2] - 0.12], pole=(1.0, 0.2, -0.3))
+
+
+def mp_solve():
+    import messung
+    fwd = _bisect(lambda f: messung.winkel(mp_chest(mp_stance(0.0), f), ROOT0)[0]['ellbogenR'] - 120.0, 0.15, 0.45)
+    a = _bisect(lambda a_: sl_straight(mp_stance(0.40, 5.0), [0.0, -math.cos(math.radians(a_)),
+                                                              math.sin(math.radians(a_))])['BALLz'] - 1.35, -20.0,
+                20.0)
+    return fwd, a
+
+
+MP_TWIST = 80.0                     # Handflächen drehen nach dem Abwurf nach außen (Daumen unten)
+MP_FWD, MP_ARM = 0.2868, -7.99        # mp_solve(): Ellbogen 120°, Abwurf 135 cm
+
+
+def mp_poses():
+    from ablauf_lib import joint
+    S0 = mp_stance(0.0)
+    sh = joint(S0, 'upperarmR')
+    S = sl_hold(S0, [0.0, sh[1] - 0.24, 1.02], pole=(0.6, 0.3, -1.0))
+    C = mp_chest(S0, MP_FWD)
+    r = math.radians(MP_ARM)
+    R = sl_straight(mp_stance(0.40, 5.0), [0.0, -math.cos(r), math.sin(r)])
+    from ablauf_carry import twist_arms
+    Fo = twist_arms({k: v for k, v in R.items() if not k.startswith('BALL')}, MP_TWIST)
+    Rd0 = mp_stance(0.40, 5.0)
+    Rd = sl_straight(Rd0, [0.0, -math.cos(r), math.sin(r)])
+    Cc = {k: v for k, v in Rd.items()}
+    G_ = mp_chest(Rd0, MP_FWD)
+    fig = [(0, 'S', S), (7, 'C', C), (14, 'R', R), (20, 'Fo', Fo), (30, 'Rd', {k: v for k, v in Rd.items()
+                                                                               if not k.startswith('BALL')}),
+           (34, 'Cc', Cc), (40, 'Gc', G_)]
+    r0 = (0.0, R['BALLy'], R['BALLz'])
+    hit = (0.0, MP_WALL + MP_R, r0[2])
+    c = (0.0, Cc['BALLy'], Cc['BALLz'])
+    t1, t2 = 7 / FPS, 13 / FPS
+    v1 = ((hit[1] - r0[1]) / t1, G * t1 / 2)
+    v2 = ((c[1] - hit[1]) / t2, (c[2] - hit[2] + G * t2 * t2 / 2) / t2)
+
+    def ball(f):
+        if f <= 14 or f >= 34:
+            return None
+        if f <= 21:
+            t = (f - 14) / FPS
+            return (0.0, r0[1] + v1[0] * t, r0[2] + v1[1] * t - G * t * t / 2)
+        t = (f - 21) / FPS
+        return (0.0, hit[1] + v2[0] * t, hit[2] + v2[1] * t - G * t * t / 2)
+    frames = sorted({f for f, _, _ in fig} | set(range(16, 34, 2)) | {21})
+    P, keys = {}, []
+    for f in frames:
+        i = max(j for j, (g, _, _) in enumerate(fig) if g <= f)
+        g0, name, p0 = fig[i]
+        if f == g0:
+            p, key = p0, name
+        else:
+            g1, _, p1 = fig[i + 1]
+            p, key = lerp_pose(p0, p1, (f - g0) / (g1 - g0)), 'B%d' % f
+        b = ball(f)
+        if b is not None:
+            p = dict(p, BALLx=b[0], BALLy=b[1], BALLz=b[2])
+        P[key] = p
+        keys.append((key, f))
+    keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else 48) - f) for i, (n, f) in enumerate(keys)]
+    return P, keys
+
+
+_MP, _MP_KEYS = mp_poses()
+mv('ex-medicine-ball-chest-pass', _MP,
+   ('Wand 3 m vor der Figur; Stand schulterbreit, Knie 15°; Medizinball 4 kg (Ø 26 cm) vor dem Bauch, Hände seitlich '
+    'hinten am Ball, Daumen oben.',
+    {'C': 'Ball an das Brustbein (Mitte 131 cm), Ellbogen 120° seitlich.',
+     'R': 'Stoß mit Schritt links 40 cm vor: Arme strecken gerade nach vorn, der Ball verlässt die Hände 135 cm hoch.',
+     'Fo': 'Der Ball fliegt auf gerader Linie zur Wand und prallt zurück.',
+     'Cc': 'Fangen vor der Brust mit gestreckten Armen.',
+     'Gc': 'Ellbogen geben nach bis an die Brust; Schritt zurück, Ball vor den Bauch.'},
+    'Rumpf aufrecht.',
+    'Kein Wurf von oben.'),
+   bt_seq(_MP_KEYS),
+   {'cam': [-6.0, -1.3, 1.20], 'target': [0.0, -1.3, 1.10], 'lens': 32},
+   props=[{'t': 'ball', 'r': MP_R, 'pt': 'BALL', 'color': '#3B4A6B'},
+          {'t': 'box', 'loc': [0.0, MP_WALL - 0.10, 1.5], 'scale': [1.6, 0.10, 1.5], 'color': '#5A5F6B'}],
+   soll={'C': {'ellbogenR': (120, 2), 'knieR': (15, 1)}, 'R': {'ellbogenR': (2, 3)}})
