@@ -504,3 +504,63 @@ mv('ex-box-skip', _SK,
    {'cam': [-9.0, 0.0, 1.20], 'target': [0.0, 0.0, 0.80], 'lens': 30},
    props=sk_props(),
    soll={'P0': {'huefteR': (100, 10)}, 'T1': {'knieR': (20, 2)}, 'P1': {'huefteL': (100, 10)}, 'T2': {'knieL': (20, 2)}})
+
+
+# ---------- #2203 Box Jump ----------
+# Kasten 60 cm (#1897), Vorderkante 40 cm vor den Zehen (Sprunggelenke bei y 0). Ausholen mit Knie 70°, Hüfte 80° und
+# Armen hinten; Absprung über die Ballen, Flug 8 Bilder mit angezogenen Knien (Hüfte 100°); Landung mit ganzen Füßen
+# (Fersen 10 cm hinter der Vorderkante, Sprunggelenke 75 cm vor dem Start) in die Kniebeuge mit Knie 90°, Arme vor;
+# aufrichten; rechts nach hinten hinuntersteigen, links folgt. 4,0 s.
+BJX_H = 0.60
+BJX_EDGE = -0.60
+BJX_TOP = -0.75
+BJX_X = 0.12
+
+
+def bjx_poses():
+    X = BJX_X
+    S, _ = bj_stand(0.03, 0.0, 15.0, 5.0, (0.0, 10.0), x=X)
+    C, _ = bj_stand(0.10, 0.0, 70.0, 37.0, (-55.0, 5.0), x=X)
+    T, zt = bj_stand(-0.22, 0.0, 5.0, 15.0, (110.0, 10.0), heel=0.15, x=X)
+    D, zd = bj_stand(BJX_TOP + 0.10, BJX_TOP, 30.0, 20.0, (90.0, 10.0), up=BJX_H, x=X)
+    Q, _ = bj_stand(BJX_TOP + 0.05, BJX_TOP, 90.0, 35.0, (80.0, 10.0), up=BJX_H, x=X)
+    U, _ = bj_stand(BJX_TOP + 0.03, BJX_TOP, 5.0, 3.0, (0.0, 10.0), up=BJX_H, x=X)
+    zf, apex = ballistic(zt, zd, 8)
+    keys = [(0, 'S', S), (10, 'C', C), (14, 'T', T)]
+    for f, legs in ((16, ('t', 70.0, 110.0, -10.0)), (19, ('t', 75.0, 100.0, -10.0))):
+        u = (f - 14) / 8
+        keys.append((f, 'A%d' % f, bj_air(-0.22 + (BJX_TOP + 0.10 + 0.22) * u, zf(f - 14), legs, (100.0, 15.0), 25.0)))
+    # Absteigen: rechts tastet nach hinten hinunter (links auf der Kiste beugt), links steigt hinter rechts auf den
+    # Startplatz, rechts schließt an
+    legs = {'L': ('g', BJX_TOP, 0.0, BJX_H, 0.0, X), 'R': ('g', -0.30, 0.20, 0.0, 0.0, X)}
+    R1, _ = knee_at(lambda z: gs_pose(-0.60, z, 12.0, legs, {'L': (10.0, 20.0), 'R': (10.0, 20.0)}, head=0.0),
+                    3.0, 'R', 0.80, 1.25)
+    legs = {'R': ('g', -0.30, 0.0, 0.0, 0.0, X), 'L': ('g', 0.0, 0.08, 0.0, 0.0, X)}
+    R2, _ = knee_at(lambda z: gs_pose(-0.18, z, 5.0, legs, {'L': (5.0, 15.0), 'R': (5.0, 15.0)}, head=0.0),
+                    10.0, 'R', 0.80, 1.00)
+    legs = {'L': ('g', 0.0, 0.0, 0.0, 0.0, X), 'R': ('t', 20.0, 50.0, -20.0)}
+    R3, _ = knee_at(lambda z: gs_pose(0.02, z, 5.0, legs, {'L': (0.0, 10.0), 'R': (0.0, 10.0)}, head=0.0),
+                    15.0, 'L', 0.80, 1.00)
+    keys += [(22, 'D', D), (31, 'Q', Q), (48, 'U', U), (54, 'U1', U), (64, 'R1', R1), (72, 'R2', R2), (78, 'R3', R3), (84, 'E', S)]
+    keys = [(n, (keys[i + 1][0] if i + 1 < len(keys) else 96) - f, p) for i, (f, n, p) in enumerate(keys)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], apex
+
+
+_BJX, _BJX_KEYS, _ = bjx_poses()
+mv('ex-boxjump', _BJX,
+   ('Kasten 60 cm, Vorderkante 40 cm vor den Zehen; Stand hüftbreit, Knie 15°, Arme hängen.',
+    {'C': 'Ausholen: Knie 70°, Hüfte 80°, Arme hinten.',
+     'T': 'Explosive Streckung über die Ballen, Arme schwingen vor.',
+     'A19': 'Flug: Knie angezogen (Hüfte 100°), Füße über der Kante.',
+     'Q': 'Landung mit ganzen Füßen (Fersen 10 cm hinter der Vorderkante) in die Kniebeuge, Knie 90°, Arme vor.',
+     'U': 'Aufrichten auf der Kiste.',
+     'R1': 'Rechter Fuß steigt nach hinten hinunter.',
+     'R2': 'Linker Fuß steigt hinter dem rechten auf den Startplatz.',
+     'R3': 'Rechter Fuß schließt an.'},
+    'Knie über den Füßen bei der Landung.',
+    'Nicht nach unten abspringen; nicht nur mit den Zehen auf der Kante landen.'),
+   bt_seq(_BJX_KEYS),
+   {'cam': [-4.0, -0.40, 1.10], 'target': [0.0, -0.40, 0.85], 'lens': 32},
+   props=__import__('geraete').kasten(0.0, BJX_EDGE, hoehe=BJX_H),
+   soll={'S': {'knieR': (15, 2)}, 'C': {'knieR': (70, 2), 'huefteR': (80, 3)}, 'A19': {'huefteR': (100, 5)},
+         'Q': {'knieR': (90, 2)}})

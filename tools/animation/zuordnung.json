@@ -526,7 +526,7 @@
   "motion": "a-box-step-over"
  },
  "ex-boxjump": {
-  "motion": "m-box-jump"
+  "motion": "a-boxjump"
  },
  "ex-braced-squat": {
   "gear": "plate",
