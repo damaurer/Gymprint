@@ -17,21 +17,24 @@ Stand hüftbreit, Arme hängen.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Hocke (0,0–0,5 s):** Knie 110°, Hüfte 120°; Hände setzen schulterbreit 30 cm vor den Füßen flach auf.
-2. **Füße zurück (0,5–0,8 s):** beide Füße springen gleichzeitig 110 cm nach hinten auf die Ballen; hoher Stütz, Körper
+1. **Hocke (0,0–0,5 s):** Knie 133°, Hüfte 141°, Becken 41 cm; Hände setzen 40 cm auseinander 30 cm vor den
+   Sprunggelenken flach auf (mit Knie 110° und Hüfte 120° reichen die gestreckten Arme nicht bis zum Boden).
+2. **Füße zurück (0,5–0,8 s):** beide Füße springen gleichzeitig 98 cm nach hinten auf die Ballen (Hände bleiben, Handgelenke
+   unter den Schultern, Schultergelenke 59 cm); hoher Stütz, Körper
    gerade.
-3. **Liegestütz (0,8–1,9 s):** Brust bis 8 cm über den Boden (Ellbogen 90°, 45° vom Rumpf), hoch.
+3. **Liegestütz (0,8–1,9 s):** Brust bis 8 cm über den Boden (Schultergelenke 30 cm, Becken 26 cm, Ellbogen
+   122°, 45° vom Rumpf), hoch.
 4. **Füße vor (1,9–2,2 s):** Sprung zurück in die Hocke, Füße landen 30 cm hinter den Händen.
 5. **Strecksprung (2,2–3,0 s):** Hände lösen, Aufrichten, explosiver Sprung 20 cm; Arme gestreckt über den Kopf (Hände
-   230 cm am höchsten Punkt).
+   233 cm am höchsten Punkt; vor dem Absprung auf den Ballen, Fersen 8 cm).
 6. **Landung (3,0–3,4 s):** weich auf den Ballen, Knie 40°.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Becken | 90 → 40 (Hocke) → 40 (Stütz) → 15 (Liegestütz) → 40 → 110 → 90 cm |
-| Füße | 110 cm nach hinten und zurück, flach |
+| Becken | 94 → 41 (Hocke) → 44 (Stütz) → 26 (Liegestütz) → 41 → 121 (in der Luft) → 92 (Landung) → 94 cm |
+| Füße | 98 cm nach hinten und zurück, flach |
 
 ## Bleibt ruhig
 
