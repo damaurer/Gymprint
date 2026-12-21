@@ -3274,3 +3274,126 @@ mv('ex-single-leg-butt-kick', _LK,
    {'cam': [-3.4, 0.0, 1.00], 'target': [0.0, 0.0, 0.95], 'lens': 35},
    soll={'S': {'knieR': (15, 2), 'huefteL': (70, 4), 'knieL': (90, 2)}, 'C': {'knieR': (45, 2)},
          'A12': {'knieR': (140, 2), 'huefteR': (0, 4)}, 'L': {'knieR': (35, 2)}})
+
+
+# ---------- #2242 Einbeinige Sprungfolge ----------
+# Drei Hütchen (20 cm) im Abstand von 70 cm. Stand auf dem rechten Bein (Sprunggelenk 35 cm vor dem ersten Hütchen),
+# Knie 20°, linkes Knie gehoben (Hüfte 60°, Knie 90°), Arme 90° gebeugt. Je Hüpfer 0,8 s: Gegenbewegung Knie 45°,
+# Absprung, über das Hütchen (Fuß 30 cm hoch), Landung rechts 35 cm dahinter mit Knie 45°. Nach dem dritten Hüpfer
+# linken Fuß absetzen, umdrehen, auf dem linken Bein zurück; am Start wieder umdrehen (Schleife). Die Ansicht geht mit.
+LH = {'D': 0.70, 'n': 3, 'cone': True, 'h': 0.20, 'name': 'LH'}
+LH_X = 0.03
+LH_PER = 19
+
+
+def lh_free(side):
+    return ('t', 60.0, 105.0, -10.0)            # Fuß hängt hinter dem Knie, über den Hütchen
+
+
+def lh_stand(side, fy, hy, knee, lean, arms, heel=0.0):
+    o = 'L' if side == 'R' else 'R'
+    legs = {side: ('g', fy, heel, 0.0, 0.0, LH_X), o: lh_free(o)}
+    return knee_at(lambda z: gs_pose(fy + hy, z, lean, legs, arms, head=0.0), knee, side, 0.50, 1.10)
+
+
+def lh_arms(side, a, b):
+    """Arme 90° gebeugt: Arm gegenüber dem Standbein a, anderer b."""
+    o = 'L' if side == 'R' else 'R'
+    return {o: (a, 90.0), side: (b, 90.0)}
+
+
+def lh_hop(side, y0):
+    """Ein Hüpfer auf dem Bein side von Sprunggelenk y0 nach y0 − D (Blick −y): Liste (Bild, Name, Pose)."""
+    d = LH['D']
+    y1 = y0 - d
+    o = 'L' if side == 'R' else 'R'
+    C, _ = lh_stand(side, y0, 0.07, 45.0, 18.0, lh_arms(side, -30.0, -40.0))
+    T, zt = lh_stand(side, y0, -0.06, 5.0, 8.0, lh_arms(side, 60.0, 50.0), heel=0.15)
+    D, zd = lh_stand(side, y1, 0.01, 20.0, 8.0, lh_arms(side, 40.0, 30.0), heel=0.05)
+    L, _ = lh_stand(side, y1, 0.07, 45.0, 18.0, lh_arms(side, 20.0, 10.0))
+    zf, _ = ballistic(zt, zd, 6)
+    ya, yb = y0 - 0.06, y1 + 0.01
+    out = [(4, 'C', C), (6, 'T', T)]
+    for f, lg in ((7, ('t', 20.0, 60.0, -35.0)), (9, ('t', 50.0, 95.0, -30.0)), (11, ('t', 25.0, 40.0, -25.0))):
+        u = (f - 6) / 6.0
+        out.append((f, 'F%d' % f, gs_pose(ya + (yb - ya) * u, zf(f - 6), 10.0, {side: lg, o: lh_free(o)},
+                                          lh_arms(side, 60.0, 50.0), head=0.0)))
+    out += [(12, 'D', D), (15, 'L', L)]
+    return out
+
+
+def lh_turn(y, deg):
+    """Beidbeinig auf der Stelle um deg gedreht (Blick −y bei 0)."""
+    from ablauf_lunge import turned
+    legs = {sd: ('g', y, 0.0, 0.0, 0.0, 0.10) for sd in 'LR'}
+    p, _ = knee_at(lambda z: gs_pose(y + 0.02, z, 4.0, legs, {sd: (10.0, 70.0) for sd in 'LR'}, head=0.0), 15.0,
+                   'R', 0.60, 1.10)
+    return turned(p, deg) if deg else p
+
+
+def lh_flip(p, yc):
+    """Szene um die Senkrechte durch (0, yc) um 180° drehen."""
+    from ablauf_gang import _hip_y
+    from ablauf_lib import joint
+    from ablauf_lunge import turned
+    cx = (joint(p, 'thighL')[0] + joint(p, 'thighR')[0]) / 2
+    cy = _hip_y(p)
+    return shift(turned(p, 180.0), (-2 * cx, 2 * yc - 2 * cy, 0.0))
+
+
+def lh_follow(p):
+    from ablauf_gang import _hip_y
+    hy = _hip_y(p)
+    q = dict(p, dy=p['dy'] - hy)
+    for i in range(LH['n']):
+        y = -0.35 - i * LH['D'] - hy
+        q.update({'LH%dx' % i: 0.0, 'LH%dy' % i: y, 'LH%dz' % i: 0.0 if -2.4 < y < 2.2 else -0.80})
+    return q
+
+
+def lh_poses():
+    d, n = LH['D'], LH['n']
+    end = -n * d
+    run = []                                       # (Bild, Name, Pose) einer Richtung, Blick −y ab y 0
+
+    def leg_run(side, tag):
+        S, _ = lh_stand(side, 0.0, 0.02, 20.0, 5.0, lh_arms(side, 10.0, 0.0))
+        out = [(0, 'S' + tag, S)]
+        for k in range(n):
+            out += [(LH_PER * k + f, '%s%s%d' % (nm, tag, k), p) for f, nm, p in lh_hop(side, -d * k)]
+            S2, _ = lh_stand(side, -d * (k + 1), 0.02, 20.0, 5.0, lh_arms(side, 10.0, 0.0))
+            if k + 1 < n:
+                out.append((LH_PER * (k + 1), 'S%s%d' % (tag, k + 1), S2))
+        out.append((LH_PER * n, 'E' + tag, S2))
+        return out
+    fwd = leg_run('R', 'r')
+    back = [(f, nm, lh_flip(p, end / 2)) for f, nm, p in leg_run('L', 'l')]
+    t0 = LH_PER * n
+    keys = fwd + [(t0 + 3, 'Ua', lh_turn(end - 0.08, 0.0)), (t0 + 7, 'Ub', lh_turn(end - 0.08, 90.0)),
+                  (t0 + 11, 'Uc', lh_turn(end - 0.08, 180.0))]
+    t1 = t0 + 14
+    keys += [(t1 + f, nm, p) for f, nm, p in back]
+    t2 = t1 + t0
+    keys += [(t2 + 3, 'Va', lh_turn(0.08, 180.0)), (t2 + 7, 'Vb', lh_turn(0.08, 270.0)),
+             (t2 + 11, 'Vc', lh_turn(0.08, 360.0))]
+    total = t2 + 14
+    keys = [(nm, (keys[i + 1][0] if i + 1 < len(keys) else total) - f, lh_follow(p)) for i, (f, nm, p) in enumerate(keys)]
+    return {nm: p for nm, _, p in keys}, [(nm, f) for nm, f, _ in keys], total
+
+
+_LH, _LH_KEYS, _LH_T = lh_poses()
+mv('ex-single-leg-hop-progression', _LH,
+   ('Drei Hütchen (20 cm) im Abstand von 70 cm. Stand auf dem rechten Bein, Sprunggelenk 35 cm vor dem ersten Hütchen, '
+    'Knie 20°, Becken 92 cm; linkes Knie gehoben (Hüfte 60°); Arme 90° gebeugt.',
+    {'Cr0': 'Gegenbewegung: rechtes Knie 45°, Arme zurück.',
+     'Tr0': 'Absprung über rechts, Arme schwingen vor.',
+     'F9r0': 'Über dem Hütchen: Becken 109 cm, rechter Fuß 35 cm hoch.',
+     'Lr0': 'Landung rechts 35 cm hinter dem Hütchen, Knie 45°, Fuß in Laufrichtung; sofort der nächste Hüpfer.',
+     'Ub': 'Nach dem dritten Hüpfer linken Fuß absetzen und umdrehen.',
+     'Sl': 'Auf dem linken Bein zurück (rechtes Knie gehoben); am Start wieder umdrehen.'},
+    'Linkes Bein gehoben; die Ansicht geht mit.',
+    'Linker Fuß tippt nicht.'),
+   bt_seq(_LH_KEYS),
+   {'cam': [-3.6, 0.0, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=hop_props(LH),
+   soll={'Sr': {'knieR': (20, 2), 'huefteL': (60, 6)}, 'Cr0': {'knieR': (45, 2)}, 'Lr0': {'knieR': (45, 2)}})

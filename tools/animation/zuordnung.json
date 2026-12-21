@@ -3664,7 +3664,7 @@
   "motion": "m-step-up-high-box"
  },
  "ex-single-leg-hop-progression": {
-  "motion": "m-hop-one"
+  "motion": "a-single-leg-hop-progression"
  },
  "ex-single-leg-lateral-hop": {
   "motion": "m-hop-lateral-one"
