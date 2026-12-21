@@ -2371,7 +2371,7 @@
   "motion": "a-linear-3-part-start-technique"
  },
  "ex-linear-acceleration-wall-drill": {
-  "motion": "m-wall-drill-accel"
+  "motion": "a-linear-acceleration-wall-drill"
  },
  "ex-linear-depth-jump": {
   "motion": "m-depth-jump"

@@ -14,11 +14,12 @@ Ohne Gerät; Wand.
 ## Ausgangsposition
 
 Hände schulterbreit an der Wand auf Schulterhöhe (Arme gestreckt), Körper als gerade Linie 45° geneigt, Füße zusammen auf
-den Ballen 110 cm von der Wand.
+den Ballen 144 cm von der Wand (bei 45° und gestreckten Armen auf Schulterhöhe, 110 cm hoch).
 
 ## Ablauf (Clip 4,5 s)
 
-1. **Rechts heben (0,0–0,3 s):** rechtes Knie bis Hüfte 90°, Fuß angezogen unter dem Knie.
+1. **Rechts heben (0,0–0,3 s):** rechtes Knie bis Hüfte 90° (zum Rumpf), Knie 100°, Fuß angezogen
+   hinter dem Knie (direkt unter dem Knie stünde er bei 45° Körperneigung im Boden).
 2. **Halten (0,3–0,9 s).**
 3. **Treiben (0,9–1,1 s):** Fuß stößt senkrecht in den Boden, landet neben dem linken.
 4. **Links (1,1–2,2 s), rechts (2,2–3,3 s).**
@@ -28,7 +29,7 @@ den Ballen 110 cm von der Wand.
 
 | Punkt | Bahn |
 |---|---|
-| Knie | senkrecht 30 ↔ 80 cm |
+| Knie | bleibt auf 46 cm Höhe und geht 64 cm nach vorn und zurück (bei 45° Neigung zeigt der Oberschenkel mit Hüfte 90° schräg nach vorn unten) |
 
 ## Bleibt ruhig
 

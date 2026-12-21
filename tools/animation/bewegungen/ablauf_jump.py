@@ -2157,3 +2157,61 @@ mv('ex-lateral-push-off', _PX,
    bt_seq(_PX_KEYS),
    {'cam': [0.0, -4.2, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 34},
    soll={'LS': {'knieL': (30, 1)}, 'LL': {'knieR': (40, 1)}})
+
+
+# ---------- #2228 Beschleunigungs-Drill an der Wand ----------
+# Körper als gerade Linie 45° vorgeneigt, auf den Ballen, Hände mit gestreckten Armen auf Schulterhöhe an der Wand.
+# Knie hoch bis Hüfte 90° (zum Rumpf), Fuß hochgezogen, halten, senkrecht zurück; rechts, links, rechts, dann schnell.
+WD_LEAN = 45.0
+WD_HEEL = 0.12
+WD_HY = 0.67                     # Becken vor den Füßen: Hüfte gestreckt (2–3°, wd_solve findet kein exaktes 0)
+WD_FREE = ('t', 45.0, 100.0, 5.0)
+
+
+def wd_stand(hy, free=None):
+    """Gerade Linie auf den Ballen; free = Seite mit gehobenem Knie (Hüfte 90° zum Rumpf, Knie 100°)."""
+    from ablauf_anti_extension import straight_to
+    from ablauf_lib import joint
+    legs = {sd: ('g', 0.0, WD_HEEL, 0.0, 0.0, 0.06) for sd in 'LR'}
+    build = lambda z, lg: gs_pose(-hy, z, WD_LEAN, lg, head=WD_LEAN * 0.5)
+    _, z = knee_at(lambda z_: build(z_, legs), 2.0, 'R', 0.40, 1.10)
+    p = build(z, dict(legs, **({free: WD_FREE} if free else {})))
+    p, fwd = straight_to(p, joint(p, 'upperarmR')[2], 0.22)
+    return p, fwd
+
+
+def wd_solve():
+    import messung
+    return _bisect(lambda h: messung.winkel(wd_stand(h)[0], ROOT0)[0]['huefteR'], 0.3, 0.9)
+
+
+def wd_poses():
+    S, fwd = wd_stand(WD_HY)
+    R, _ = wd_stand(WD_HY, 'R')
+    L, _ = wd_stand(WD_HY, 'L')
+    # (Bild, Name, Pose): langsam je 0,3 s hoch, 0,6 s halten, 0,2 s treiben; dann schnell je 0,4 s
+    seq = [(0, 'S', S), (7, 'R1', R), (22, 'R1h', R), (26, 'S1', S), (33, 'L1', L), (48, 'L1h', L), (53, 'S2', S),
+           (60, 'R2', R), (75, 'R2h', R), (79, 'S3', S), (83, 'R3', R), (88, 'S4', S), (92, 'L3', L), (98, 'S5', S),
+           (102, 'R4', R)]
+    keys = [(n, (seq[i + 1][0] if i + 1 < len(seq) else 108) - f, p) for i, (f, n, p) in enumerate(seq)]
+    return {n: p for n, _, p in keys}, [(n, f) for n, f, _ in keys], fwd
+
+
+
+_WD, _WD_KEYS, _WD_F = wd_poses()
+_WD = {n: shift(p, (0.0, 0.8, 0.0)) for n, p in _WD.items()}       # Szene ins Bühnenlicht (Licht um y 0)
+mv('ex-linear-acceleration-wall-drill', _WD,
+   ('Körper als gerade Linie 45° vorgeneigt, Füße zusammen auf den Ballen, die Ballen 144 cm vor der Wand; Hände '
+    'schulterbreit auf Schulterhöhe (110 cm) an der Wand, Arme gestreckt.',
+    {'R1': 'Rechtes Knie hoch: Hüfte 90° zum Rumpf, Knie 100°, Fuß angezogen hinter dem Knie; das Knie geht 64 cm nach '
+           'vorn (bleibt auf 46 cm Höhe).',
+     'R1h': 'Halten.',
+     'S1': 'Fuß stößt in den Boden und landet neben dem linken.',
+     'L1': 'Links.', 'R2': 'Rechts.',
+     'R3': 'Schnell rechts-links-rechts, je 0,4 s.'},
+    'Körperlinie 45°, Hände an der Wand.',
+    'Hüfte knickt nicht, kein Hohlkreuz.'),
+   bt_seq(_WD_KEYS),
+   {'cam': [-3.8, 0.0, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 32},
+   props=[_GR.quader(-1.0, 1.0, -_WD_F - 0.12 + 0.8, -_WD_F - 0.02 + 0.8, 0.0, 2.4, '#5A6070')],
+   soll={'S': {'rumpf': (45, 2), 'knieR': (2, 2)}, 'R1': {'huefteR': (90, 2), 'knieR': (100, 1)}})
