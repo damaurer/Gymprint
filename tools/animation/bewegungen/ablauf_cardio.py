@@ -1439,3 +1439,36 @@ mv('ex-high-knee-skips', _HS,
    props=floor_marks(),
    soll={'bR0': {'huefteL': (93, 3), 'knieL': (90, 2), 'becken': (None, None, 104)},
          'cR0': {'knieR': (25, 3)}})
+
+
+# ---------- #2165 Knie hoch ----------
+# Am Platz, Doppelschritt 0,5 s (12 Bilder). Oben: Oberschenkel waagerecht (Knie auf Hüfthöhe 96 cm), Fuß unter dem
+# Knie angezogen; Standbein auf dem Ballen (Ferse 3 cm); Gegenarm vor bis Kinnhöhe. Wechsel: Ballen landet unter der
+# Hüfte, das andere Knie steigt.
+def hk_half():
+    def u(hy, sd):
+        o = _o(sd)
+        return gs_pose(hy, 0.965, 0.0, {o: ('g', hy, 0.03, 0.0), sd: ('t', 90.0, 90.0, 5.0)},
+                       {o: (52.0, 90.0), sd: (-40.0, 90.0)}, head=0.0)
+
+    def w(hy, sd):
+        o = _o(sd)
+        return gs_pose(hy, 0.945, 0.0, {sd: ('g', hy, 0.03, 0.01), o: ('t', 25.0, 35.0, -10.0)},
+                       {o: (0.0, 90.0), sd: (0.0, 90.0)}, head=0.0)
+    return [('u', 3, 0.0, u), ('w', 3, 0.0, w)]
+
+
+_HK, _HK_SEQ = gs_cycle(hk_half(), 0.0, 6)
+for _k in list(_HK):
+    for _n in [n for n in _HK[_k] if n.startswith('FM')]:
+        del _HK[_k][_n]
+mv('ex-high-knees', _HK,
+   ('Stand hüftbreit auf den Ballen, Ellbogen 90°.',
+    {'uR0': 'Rechtes Knie oben: Oberschenkel waagerecht (Knie 96 cm), Fuß unter dem Knie, Sprunggelenk angezogen; '
+            'linker Ballen am Boden, Ferse 3 cm; linker Arm vor bis Kinnhöhe.',
+     'wR0': 'Wechsel: rechter Ballen landet unter der Hüfte, linkes Knie steigt.'},
+    'Rumpf senkrecht.',
+    'Standfuß auf dem Ballen, Ferse nie am Boden.'),
+   _HK_SEQ,
+   {'cam': [-1.8, -3.12, 1.00], 'target': [0.0, 0.0, 0.90], 'lens': 32},
+   soll={'uR0': {'huefteR': (90, 3), 'knieR': (90, 2), 'knieL': (5, 5)}})
