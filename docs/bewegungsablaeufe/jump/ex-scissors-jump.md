@@ -13,7 +13,7 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Rechter Fuß vorn, linker 90 cm dahinter auf dem Ballen; rechtes Knie 90°, linkes Knie 5 cm über dem Boden; Becken 50 cm;
+Rechter Fuß vorn, Schienbein senkrecht, linker Ballen 108 cm hinter dem rechten Sprunggelenk; rechtes Knie 90°, linkes Knie 5 cm über dem Boden; Becken 50 cm;
 Arme gegengleich gebeugt (linker vorn).
 
 ## Ablauf (eine Wiederholung 1,2 s)
@@ -28,7 +28,7 @@ Arme gegengleich gebeugt (linker vorn).
 | Punkt | Bahn |
 |---|---|
 | Becken | 50 → 110 → 50 cm, senkrecht |
-| Füße | kreuzen in der Luft 90 cm |
+| Füße | kreuzen in der Luft 108 cm |
 
 ## Bleibt ruhig
 

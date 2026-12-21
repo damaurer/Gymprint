@@ -2962,3 +2962,89 @@ mv('ex-rocket-jump', _RJ,
    bt_seq(_RJ_KEYS),
    {'cam': [-0.9, -4.2, 1.20], 'target': [0.0, 0.0, 1.20], 'lens': 30},
    soll={'Q': {'knieR': (90, 2)}, 'L': {'knieR': (70, 2)}, 'A': {'knieR': (2, 3), 'rumpf': (0, 2)}})
+
+
+# ---------- #2238 Scherensprung ----------
+# Tiefer Ausfallschritt (rechts vorn): vorderes Schienbein senkrecht, Knie 90°, hinterer Ballen 108 cm hinter dem
+# vorderen Sprunggelenk (die Doku nannte 90 cm: dann steht der hintere Fuß mit den Zehen im Boden), hinteres Knie 5 cm über dem Boden, Becken 49 cm; Arme gegengleich (links vorn). Absprung über
+# beide Beine mit Armschwung, im Flug kreuzen die Beine, Landung gespiegelt (links vorn) und federn in den tiefen
+# Ausfallschritt. Zwei Wiederholungen (rechts, links) als Schleife; das Becken bleibt über derselben Stelle.
+SJ_BALL = 1.08                # hinterer Ballen hinter dem vorderen Sprunggelenk (Schienbein senkrecht, Knie 5 cm)
+SJ_X = 0.075
+
+
+def sj_low(front):
+    from ablauf_lunge import lunge_low
+    from ablauf_lib import joint
+    p, ank = lunge_low(front, shin=0.0, knee=90.0, lean=5.0, gap=0.05, ball=SJ_BALL, x=SJ_X)
+    c = (joint(p, 'thighL')[1] + joint(p, 'thighR')[1]) / 2
+    return shift(p, (0.0, -c, 0.0)), -c, ank[0] - c
+
+
+def sj_arms(front, flex_f, flex_b, elbow=90.0):
+    """Arme gegengleich: der Arm gegenüber dem vorderen Bein vorn."""
+    other = 'L' if front == 'R' else 'R'
+    return {other: (flex_f, elbow), front: (flex_b, elbow)}
+
+
+def sj_with_arms(p, arms):
+    from ablauf_sprint import arm
+    for sd, a in arms.items():
+        p = arm(p, sd, *a)
+    return p
+
+
+def sj_split(front, knee, heel_f, heel_b, arms, lean=3.0):
+    """Schrittstellung auf den Ballen wie im tiefen Ausfallschritt, Beine fast gestreckt (Knie vorn knee)."""
+    _, fy, by = sj_low(front)
+    rear = 'L' if front == 'R' else 'R'
+    legs = {front: ('g', fy, heel_f, 0.0, 0.0, SJ_X), rear: ('g', by - 0.10, heel_b, 0.0, 0.0, SJ_X)}
+    return knee_at(lambda z: gs_pose(0.0, z, lean, legs, arms, head=0.0), knee, front, 0.45, 1.10)
+
+
+def sj_rep(front):
+    """Eine Wiederholung ab dem tiefen Ausfallschritt mit front vorn: Liste (Bild, Name, Pose), Höhen."""
+    rear = 'L' if front == 'R' else 'R'
+    low = sj_with_arms(sj_low(front)[0], sj_arms(front, 45.0, -35.0))
+    T, zt = sj_split(front, 5.0, 0.15, 0.22, {sd: (150.0, 20.0) for sd in 'LR'})
+    D, zd = sj_split(rear, 25.0, 0.10, 0.20, {sd: (110.0, 30.0) for sd in 'LR'}, lean=4.0)
+    n = SJ_N
+    zf, apex = ballistic(zt, zd, n)
+    air = []
+    for i, (thf, knf, thb, knb, arm) in enumerate(((25.0, 35.0, -20.0, 60.0, 160.0), (10.0, 70.0, 5.0, 80.0, 165.0),
+                                                     (-10.0, 85.0, 25.0, 70.0, 160.0),
+                                                     (-20.0, 60.0, 40.0, 40.0, 140.0))):
+        f = (i + 1) * n / 5.0
+        legs = {front: ('t', thf, knf, -25.0), rear: ('t', thb, knb, -25.0)}
+        air.append((f, gs_pose(0.0, zf(f), 2.0, legs, {sd: (arm, 20.0) for sd in 'LR'}, head=0.0)))
+    keys = [(0, 'Q' + front, low), (7, 'T' + front, T)]
+    keys += [(7 + round(f), 'F%s%d' % (front, i), p) for i, (f, p) in enumerate(air)]
+    keys += [(7 + n, 'D' + front, D)]
+    return keys, (zt, apex, zd)
+
+
+SJ_N = 11                     # Flug 11 Bilder: Becken bis 110 cm
+
+
+def sj_poses():
+    k1, z = sj_rep('R')
+    k2, _ = sj_rep('L')
+    keys = k1 + [(f + 29, nm, p) for f, nm, p in k2]
+    keys = [(nm, (keys[i + 1][0] if i + 1 < len(keys) else 58) - f, p) for i, (f, nm, p) in enumerate(keys)]
+    return {nm: p for nm, _, p in keys}, [(nm, f) for nm, f, _ in keys], z
+
+
+_SJ, _SJ_KEYS, _SJ_Z = sj_poses()
+mv('ex-scissors-jump', _SJ,
+   ('Tiefer Ausfallschritt: rechter Fuß vorn, Schienbein senkrecht, Knie 90°; linker Ballen 108 cm hinter dem rechten '
+    'Sprunggelenk, linkes Knie 5 cm über dem Boden; Becken 49 cm, Rumpf aufrecht; Arme gegengleich gebeugt (linker vorn).',
+    {'TR': 'Absprung: beide Beine strecken, die Arme schwingen hoch.',
+     'FR1': 'Flug: das rechte Bein schwingt nach hinten, das linke nach vorn; Becken 110 cm, Füße 28 cm über dem Boden.',
+     'DR': 'Landung gespiegelt: links vorn auf dem Ballen, die Beine federn in den tiefen Ausfallschritt.',
+     'QL': 'Unten links vorn, Arme gegengleich (rechter vorn); nächster Sprung zurück.'},
+    'Rumpf aufrecht; das Becken bleibt über derselben Stelle.',
+    'Hinteres Knie schlägt nicht auf.'),
+   bt_seq(_SJ_KEYS),
+   {'cam': [-3.4, 0.0, 0.90], 'target': [0.0, 0.0, 0.80], 'lens': 30},
+   soll={'QR': {'knieR': (90, 2), 'rumpf': (5, 2)}, 'QL': {'knieL': (90, 2)},
+         'FR1': {'becken': (None, None, 110)}})

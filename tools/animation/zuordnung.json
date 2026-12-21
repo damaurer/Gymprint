@@ -3325,7 +3325,7 @@
   "motion": "m-scissors"
  },
  "ex-scissors-jump": {
-  "motion": "m-split-jump"
+  "motion": "a-scissors-jump"
  },
  "ex-scorpion-kick": {
   "motion": "a-scorpion-kick"
