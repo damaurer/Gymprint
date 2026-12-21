@@ -14,25 +14,25 @@ Gerät: [Langhantel](../geraete/langhantel.md) mit Bumpern (Stange 22,5 cm).
 
 ## Ausgangsposition
 
-Wie beim [Umsetzen](ex-clean.md): Griff 55 cm, Hüfte 62 cm, Rücken 30°, Schultern 3 cm vor der Stange.
+Wie beim [Umsetzen](ex-clean.md): Hakengriff 55 cm, Knie 100°, Hüfte 130°, Hüftgelenke 55 cm, Rücken gerade 38° über der Waagerechten, Schultern über der Stange.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Erster Zug (0,0–0,6 s):** Stange 22,5 → 52 cm, Rückenwinkel gleich.
 2. **Übergang und zweiter Zug (0,6–0,9 s):** Stange an den Oberschenkeln hoch, volle Streckung, Fersen hoch, Schultern
    hoch.
-3. **Unter die Stange (0,9–1,1 s):** Füße springen auf Schulterbreite, Ellbogen hoch; Stange bis 125 cm.
-4. **Fang (1,1–1,3 s):** Ellbogen drehen nach vorn, Stange auf den Schultern; Viertelkniebeuge: Knie 60°, Hüfte 50°,
-   Becken 72 cm; Stange 125 cm.
-5. **Aufrichten (1,3–2,0 s):** Stange 125 → 142 cm.
+3. **Unter die Stange (0,9–1,1 s):** Füße springen auf Schulterbreite, Ellbogen hoch; Stange bis 127 cm.
+4. **Fang (1,1–1,3 s):** Ellbogen drehen nach vorn, Stange auf den Schultern; Viertelkniebeuge: Knie 80°, Hüfte 52°, Rumpf 6° vor,
+   Becken 73 cm; Stange 126 cm (mit Knie 60° läge das Becken 80 cm hoch).
+5. **Aufrichten (1,3–2,0 s):** Stange 126 → 147 cm.
 6. **Ablegen (2,0–4,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 128 cm höchster Punkt, Fang 125 cm | leichtes S nah am Körper |
-| Becken | 62 cm | 90 → 72 → 90 cm | — |
+| Stange | 22,5 cm | 127 cm höchster Punkt, Fang 126 cm | leichtes S nah am Körper |
+| Becken | 55 cm | 92 → 73 → 93 cm | — |
 
 ## Bleibt ruhig
 

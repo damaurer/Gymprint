@@ -2302,3 +2302,43 @@ mv('ex-open-palm-kettlebell-clean', _TP,
    {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.10, 0.85], 'lens': 30},
    props=op_props(),
    soll={'S': {'knieR': (100, 3)}})
+
+
+# ---------- #2297 Power Clean ----------
+# Start und Züge wie beim Umsetzen (ex-clean), Fang in der Viertelkniebeuge wie beim Hang Clean: mit Knie 60° läge das
+# Becken 80 cm hoch; für 73 cm (Stange 126 cm) Knie 80°, Rumpf 6° vor (Hüfte 52°). Aufrichten auf 147 cm, ablegen.
+def pc_poses():
+    s0 = CP_START + (0.0,)
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*CP_START)
+    U = lb_bar(lb_body(20.0, 4.0, 0.03, **CP_WIDE), [0.0, LB_Y - 0.02, 1.27], LB_GX, 'high')
+    C = lb_rack_at(*HG_CATCH, **CP_WIDE)
+    T = lb_rack_at(4.0, 2.0, **CP_WIDE)
+    h0 = (20.0, 25.0, 0.12, 0.0)
+    keys = [(0, 'S', S), (3, 'S1', S)] + lb_path(3, 15, s0, CD_K, step=3, name='A') + \
+        lb_path(15, 18, CD_K, t0, step=3, name='B') + lb_path(18, 21, t0, x0, step=3, name='E') + \
+        [(21, 'X', lb_pull(*x0[:3], heel=x0[3])), (25, 'U', U), (29, 'C', C), (32, 'C1', C)] + \
+        lb_rack_path(34, 46, HG_CATCH, (4.0, 2.0), step=4, name='R', **CP_WIDE) + \
+        [(46, 'T', T), (52, 'T1', T), (64, 'H', lb_pull(*h0[:3]))] + \
+        lb_path(70, 80, h0, CD_K, step=5, name='L') + lb_path(80, 90, CD_K, s0, step=5, name='M') + \
+        [(90, 'S2', S)]
+    return timed(keys, 96)
+
+
+_PC, _PC_KEYS = pc_poses()
+mv('ex-powclean', _PC,
+   ('Wie beim Umsetzen: Langhantel 60 kg (Bumper Ø 45 cm), Stange 23 cm über der Fußmitte; Füße hüftbreit, '
+    'Hakengriff 55 cm; Knie 100°, Hüfte 130°, Rücken gerade 38° über der Waagerechten, Schultern über der Stange.',
+    {'A12': 'Erster Zug: kontrolliert, Rückenwinkel gleich; Stange knapp über den Knien.',
+     'X': 'Zweiter Zug: volle Streckung, Fersen 6 cm hoch, Schultern hoch.',
+     'U': 'Unter die Stange: Ellbogen hoch, Füße springen auf Schulterbreite; Stange 127 cm.',
+     'C': 'Fang in der Viertelkniebeuge: Knie 80°, Hüfte 52°, Becken 73 cm, Stange 126 cm auf den Schultern.',
+     'T': 'Aufrichten: Stange 147 cm.',
+     'H': 'Ablegen: Stange über die Oberschenkel zum Boden.'},
+    'Rücken, Stange am Körper.',
+    'Rückwärtslehnen beim Fang; Stange prallt auf die Schultern.'),
+   seq_of(_PC_KEYS),
+   {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CN_PLATE),
+   soll={'S': {'knieR': (100, 2)}, 'C': {'knieR': (80, 3)}})

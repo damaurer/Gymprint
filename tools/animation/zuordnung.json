@@ -2943,7 +2943,7 @@
   "motion": "m-foot-belt-evert"
  },
  "ex-powclean": {
-  "motion": "m-power-clean"
+  "motion": "a-powclean"
  },
  "ex-power-clean-from-blocks": {
   "motion": "m-power-clean-blocks"
