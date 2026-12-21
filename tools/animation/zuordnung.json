@@ -2949,7 +2949,7 @@
   "motion": "a-power-clean-from-blocks"
  },
  "ex-power-jerk": {
-  "motion": "m-power-jerk"
+  "motion": "a-power-jerk"
  },
  "ex-power-partials": {
   "motion": "m-lateral-raise"

@@ -2380,3 +2380,39 @@ mv('ex-power-clean-from-blocks', _PB,
    {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CP_PLATE) + blocks(),
    soll={'S': {'knieR': (45, 2)}, 'C': {'knieR': (80, 3)}})
+
+
+# ---------- #2299 Power Jerk ----------
+# Dip und Drive wie beim Jerk, Fang in der Viertelkniebeuge mit Füßen je 5 cm weiter außen: Stange 195 cm erst mit
+# Knie 55° (Becken 83 cm); aufrichten (204 cm), Füße zurück auf Hüftbreite, senken ins Rack.
+PJ_KNEE = 55.0
+
+
+def pj_poses():
+    k = jk_poses(0)[:4]
+    P = lb_over(lb_body(PJ_KNEE, 0.0, 0.0, **CP_WIDE), bar_y=LB_Y + 0.08)
+    O = lb_over(lb_body(3.0, 0.0, 0.0, **CP_WIDE), bar_y=LB_Y + 0.08)
+    On = lb_over(lb_body(3.0, 0.0, 0.0), bar_y=LB_Y + 0.08)
+    O2 = lb_bar(lb_body(6.0, 0.0, 0.0, head=-15.0), [0.0, LB_Y - 0.06, 1.62], LB_GX, 'front')
+    R1 = lb_rack_at(4.0, 2.0, low=JK_LOW)
+    keys = k + [(18, 'P', P), (22, 'P1', P), (31, 'O', O), (37, 'O1', O), (42, 'On', On), (54, 'O2', O2),
+                (66, 'R1', R1)]
+    return timed(keys, 84)
+
+
+_PJ, _PJ_KEYS = pj_poses()
+mv('ex-power-jerk', _PJ,
+   ('Wie beim Stoßen: Langhantel 60 kg (Bumper) in der Frontposition (Stange 147 cm), Griff 55 cm; Füße hüftbreit, '
+    'Fußspitzen 10° außen; Rumpf senkrecht.',
+    {'D': 'Dip: Knie 30°, Rumpf senkrecht.',
+     'V': 'Drive über die Fersen: die Stange springt von den Schultern, Kopf zurück.',
+     'P': 'Fang: Füße springen je 5 cm nach außen, Viertelkniebeuge (Knie 55°, Becken 83 cm), Arme gestreckt, '
+          'Stange 195 cm.',
+     'O': 'Aufrichten: Stange 204 cm; Füße zurück auf Hüftbreite.',
+     'O2': 'Senken vor dem Gesicht vorbei auf die Schultern.'},
+    'Rumpf senkrecht.',
+    'Ausdrücken mit gebeugten Armen nach dem Fang.'),
+   seq_of(_PJ_KEYS),
+   {'cam': [-4.2, -1.5, 1.10], 'target': [0.0, -0.05, 1.05], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=CN_PLATE),
+   soll={'P': {'knieR': (55, 3)}})
