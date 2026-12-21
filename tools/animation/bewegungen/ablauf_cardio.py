@@ -705,3 +705,60 @@ mv('ex-battleropes', _BRP,
    soll={'T00': {'knieR': (40, 2), 'huefteR': (50, 2), 'griffR': (None, 38, 93)},
          'T02': {'griffR': (None, None, 110), 'griffL': (None, None, 76), 'ellbogenL': (16, 4)},
          'T40': {'knieR': (51, 2), 'griffR': (None, None, 77), 'griffL': (None, None, 77)}})
+
+
+# ---------- #2153 Bear Walk ----------
+# Hohe Bärenstellung: Becken bei y 0 (hz), Rumpf lean vor; Hände flach schulterbreit mit gestreckten Armen vor den
+# Schultern (so weit, wie der Arm reicht), Fußballen hüftbreit BW_FEET hinter den Händen (Sprunggelenk 14 cm, Zehen
+# aufgestellt). hz und lean so, dass Hüfte 80° und Knie 20° gebeugt sind (bw_solve). Mitgeführte Ansicht: Becken
+# bleibt, Hände und Füße gleiten in der Stützphase nach hinten (je Schritt 15 cm, d. h. 30 cm je Doppelschritt).
+BW_FEET = 0.90                 # Sprunggelenke hinter der Griffmitte der Hände (mittlere Lage)
+BW_STEP = 0.15
+BW_FWD = 0.02                  # Hände 2 cm vor den Schultergelenken (mittlere Lage)
+
+
+def bw_base(hz, lean, hand_off=0.0, foot_off=None, lift=None, fwd=None, feet=None):
+    """hand_off/foot_off: {Seite: Versatz nach vorn}, lift: Seiten, die 5 cm gehoben sind; fwd: Hände so weit vor
+    den Schultergelenken (Griffmitte), feet: Sprunggelenke so weit hinter den Händen."""
+    from ablauf_carry import ball_foot, palm
+    p = body((0.0, 0.0, hz), lean, head=lean)
+    lift = lift or ()
+    S = joint(p, 'upperarmR')
+    hy = -S[1] + (BW_FWD if fwd is None else fwd)
+    feet = BW_FEET if feet is None else feet
+    off_h = hand_off if isinstance(hand_off, dict) else {'L': 0.0, 'R': 0.0}
+    off_f = foot_off or {'L': 0.0, 'R': 0.0}
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ball_foot(p, sd, sx * 0.09, hy - feet + off_f[sd], 0.05 if 'F' + sd in lift else 0.0)
+        p = palm(p, sd, sx * 0.165, hy + off_h[sd], 0.05 if 'H' + sd in lift else 0.0)
+    return p
+
+
+BW_BODY = (0.77, 111.0)       # Becken 78 cm, Schultern 56 cm: so hoch, dass auch die hintere Hand und der hintere
+                              # Fuß den Boden mit gestrecktem Arm bzw. Bein erreichen
+
+
+def bw_poses():
+    hz, lean = BW_BODY
+    h = BW_STEP / 2
+    A = bw_base(hz, lean, {'R': -h, 'L': h}, {'L': -h, 'R': h})
+    B = bw_base(hz, lean, None, None, ('HR', 'FL'))
+    C = bw_base(hz, lean, {'R': h, 'L': -h}, {'L': h, 'R': -h})
+    D = bw_base(hz, lean, None, None, ('HL', 'FR'))
+    return {'A': A, 'B': B, 'C': C, 'D': D}
+
+
+mv('ex-bear-walk-2', bw_poses(),
+   ('Bärenstellung hoch: Hände flach schulterbreit, Arme gestreckt; Fußballen hüftbreit 86 cm hinter den Händen '
+    '(Sprunggelenk 14 cm); Becken 78 cm, Schultern 56 cm, Hüfte 99°, Knie 37° (in der Mitte des Schritts).',
+    {'A': 'Rechte Hand und linker Fuß hinten (vor dem Schritt), linke Hand und rechter Fuß vorn; hinteres Bein fast '
+          'gestreckt.',
+     'B': 'Rechte Hand und linker Fuß 5 cm gehoben, schwingen nach vorn.',
+     'C': 'Gespiegelt zu A.',
+     'D': 'Linke Hand und rechter Fuß 5 cm gehoben.'},
+    'Becken und Schultern (Ansicht geht mit); Rücken gerade, Kopf zwischen den Armen.',
+    'Je zwei diagonale Stützen am Boden.'),
+   [['A', 'B', 7], ['B', 'C', 7], ['C', 'D', 7], ['D', 'A', 7]] * 5,
+   {'cam': [-3.0, -0.10, 0.80], 'target': [0.0, -0.10, 0.45], 'lens': 32},
+   soll={'A': {'knieL': (6, 4), 'knieR': (53, 3), 'griffR': (None, None, 4)},
+         'B': {'becken': (None, None, 78), 'schulterR': (None, None, 56)}})
