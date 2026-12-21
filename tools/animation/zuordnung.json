@@ -3830,7 +3830,7 @@
   "motion": "m-snap-down"
  },
  "ex-snatch": {
-  "motion": "m-snatch"
+  "motion": "a-snatch"
  },
  "ex-snatch-balance": {
   "motion": "a-snatch-balance"

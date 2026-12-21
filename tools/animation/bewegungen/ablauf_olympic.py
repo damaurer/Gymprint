@@ -2746,3 +2746,48 @@ mv('ex-snatch-shrug', _SSH,
    {'cam': [-2.4, -3.2, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
    props=_GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (15, 2), 'rumpf': (20, 2)}, 'U': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2309 Reißen ----------
+# Start wie Power Snatch (#2301, Stange 22,6 cm, Knie 105°, Rücken 25°), erster Zug bis 52 cm, Übergang (Knie unter die
+# Stange), Streckung auf die Ballen, unter die Stange (Kopf zurück, Stange vor der Stirn vorbei), Fang in der tiefen
+# Überkopfkniebeuge (Knie 115°, Stange 141 cm), aufstehen (186 cm), ablegen über die Oberschenkel zum Boden.
+def snf_poses():
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*SN_START[:3], gx=SN_GX)
+    U, V = sn_turnover()
+    C = sn_over(*SN_CATCH)
+    O = sn_over(4.0, 0.0, 0.0)
+    F, G2 = sn_lower()
+    h0 = (8.0, 6.0, 0.02, 0.0)
+    keys = [(0, 'S', S)] + lb_path(2, 17, SN_START, SN_K, step=3, gx=SN_GX, name='A')[1:] + \
+        lb_path(17, 21, SN_K, t0, step=2, gx=SN_GX, name='B') + lb_path(21, 24, t0, x0, step=3, gx=SN_GX, name='E')[1:] + \
+        [(24, 'X', lb_pull(*x0[:3], gx=SN_GX, heel=x0[3])), (27, 'U', U), (29, 'V', V), (32, 'C', C), (38, 'C1', C)] + \
+        sn_over_path(42, 74, SN_CATCH, (4.0, 0.0, 0.0), step=4, name='R') + \
+        [(74, 'O', O), (80, 'O1', O), (86, 'F', F), (91, 'G', G2), (97, 'H', lb_pull(*h0[:3], gx=SN_GX))] + \
+        lb_path(100, 108, h0, SN_K, step=4, gx=SN_GX, name='L') + lb_path(108, 116, SN_K, SN_START, step=4, gx=SN_GX, name='M') + \
+        [(116, 'S2', S)]
+    return timed(keys, 120)
+
+
+_SNF, _SNF_KEYS = snf_poses()
+mv('ex-snatch', _SNF,
+   ('Langhantel 60 kg (Bumper Ø 45 cm) auf dem Heberboden, Stange 22,5 cm über dem Mittelfuß, 3 cm vor den Schienbeinen; '
+    'Füße hüftbreit, 10° auswärts, Hakengriff 120 cm, Arme gestreckt; Knie 105°, Rumpf 65° vor (Rücken gerade 25° über '
+    'der Waagerechten), Hüftgelenke 48 cm, Schultern vor der Stange, Blick geradeaus.',
+    {'A11': 'Erster Zug: Rückenwinkel bleibt, Knie gehen nach hinten; Stange 52 cm.',
+     'B19': 'Übergang: Knie unter die Stange, Rumpf richtet sich auf, Stange gleitet an den Oberschenkeln zur Hüftbeuge.',
+     'X': 'Zweiter Zug: volle Streckung, Fersen 6 cm, Schultern hoch; Stange an der Hüftbeuge (111 cm).',
+     'V': 'Unter die Stange: Ellbogen hoch und außen, Kopf zurück, die Stange geht vor der Stirn vorbei; Füße '
+          'schulterbreit.',
+     'C': 'Fang in der tiefen Überkopfkniebeuge: Knie 115°, Rumpf 22° vor, Becken 53 cm, Arme gestreckt; Stange über '
+          'dem Mittelfuß, 141 cm.',
+     'O': 'Aufgestanden: Stange 186 cm.',
+     'F': 'Ablegen: vor dem Gesicht vorbei, über die Oberschenkel zum Boden.'},
+    'Rückenspannung, Arme gestreckt bis zur Streckung.',
+    'Stange schwingt weit nach vorn; Fang mit gebeugten Armen.'),
+   seq_of(_SNF_KEYS),
+   {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (105, 2)}, 'C': {'knieR': (115, 3)}})
