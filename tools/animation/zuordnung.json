@@ -2961,7 +2961,7 @@
   "motion": "a-power-stairs"
  },
  "ex-powersnatch": {
-  "motion": "m-power-snatch"
+  "motion": "a-powersnatch"
  },
  "ex-preacher-curl-externally-rotated": {
   "motion": "m-curl-preacher-one-out"

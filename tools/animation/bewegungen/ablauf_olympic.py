@@ -2457,3 +2457,49 @@ mv('ex-power-snatch-from-blocks', _PSB,
    {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=CL_PLATE) + blocks(),
    soll={'S': {'knieR': (65, 2)}, 'C': {'knieR': (65, 3)}})
+
+
+# ---------- #2301 Power Snatch ----------
+# Reißgriff 120 cm vom Boden (Stange 22,6 cm): an den gestreckten Armen erst mit Knie 105°, Rumpf 65° vor (Rücken 25°,
+# Hüftgelenke 48 cm, Schultern 65 cm). Erster Zug bis 52 cm mit gleichem Rückenwinkel, Übergang, Streckung, Fang in der
+# Viertelkniebeuge wie #2300 (Knie 65°, Stange 172 cm, Becken 80 cm), aufrichten (186 cm), ablegen.
+SN_START = (105.0, 65.0, 0.328, 0.0)    # Reißgriff, Stange 22,6 cm: Hüftgelenke 48 cm, Schultern 65 cm
+SN_K = (50.0, 65.0, 0.339, 0.0)         # erster Zug: Stange 52 cm, Rückenwinkel gleich
+
+
+def pw_poses():
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.06)
+    S = lb_pull(*SN_START[:3], gx=SN_GX)
+    U, _ = sn_turnover()
+    C = sn_over(*PS_CATCH)
+    O = sn_over(4.0, 0.0, 0.0)
+    F, G2 = sn_lower()
+    h0 = (8.0, 6.0, 0.02, 0.0)
+    keys = [(0, 'S', S), (4, 'S1', S)] + lb_path(4, 16, SN_START, SN_K, step=3, gx=SN_GX, name='A') + \
+        lb_path(16, 20, SN_K, t0, step=2, gx=SN_GX, name='B') + lb_path(20, 23, t0, x0, step=3, gx=SN_GX, name='E') + \
+        [(23, 'X', lb_pull(*x0[:3], gx=SN_GX, heel=x0[3])), (27, 'U', U), (31, 'C', C), (34, 'C1', C)] + \
+        sn_over_path(37, 53, PS_CATCH, (4.0, 0.0, 0.0), step=4, name='R') + \
+        [(53, 'O', O), (59, 'O1', O), (65, 'F', F), (70, 'G', G2), (78, 'H', lb_pull(*h0[:3], gx=SN_GX))] + \
+        lb_path(84, 94, h0, SN_K, step=5, gx=SN_GX, name='L') + lb_path(94, 104, SN_K, SN_START, step=5, gx=SN_GX, name='M') + \
+        [(104, 'S2', S)]
+    return timed(keys, 108)
+
+
+_PW, _PW_KEYS = pw_poses()
+mv('ex-powersnatch', _PW,
+   ('Langhantel 60 kg (Bumper Ø 45 cm) auf dem Heberboden, Stange über dem Mittelfuß; Füße hüftbreit, Hakengriff 120 cm, '
+    'Arme gestreckt; Knie 105°, Rumpf 65° vor (Rücken gerade 25° über der Waagerechten), Hüftgelenke 48 cm, Schultern '
+    'vor der Stange.',
+    {'A13': 'Erster Zug: Rückenwinkel bleibt, Knie gehen nach hinten; Stange 52 cm.',
+     'X': 'Zweiter Zug: Stange in der Leiste, volle Streckung, Fersen 6 cm.',
+     'U': 'Unter die Stange: Ellbogen hoch und außen, Kopf zurück, Füße springen auf Schulterbreite.',
+     'C': 'Fang in der Viertelkniebeuge: Knie 65°, Becken 80 cm, Arme gestreckt, Stange 172 cm.',
+     'O': 'Aufrichten: Stange 186 cm.',
+     'H': 'Ablegen: vor dem Gesicht vorbei, über die Oberschenkel zum Boden.'},
+    'Rücken.',
+    'Ausdrücken mit gebeugten Armen.'),
+   seq_of(_PW_KEYS),
+   {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (105, 2)}, 'C': {'knieR': (65, 3)}})
