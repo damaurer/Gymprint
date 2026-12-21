@@ -2082,3 +2082,61 @@ mv('ex-one-arm-kettlebell-split-jerk', _SJ,
    {'cam': [-3.0, -1.2, 1.20], 'target': [0.0, -0.05, 1.05], 'lens': 30},
    props=kb_rack_props('R', KB_YELLOW),
    soll={'K': {'knieL': (53, 3), 'ellbogenR': (0, 4)}})
+
+
+# ---------- #2294 Einarmiger Kettlebell-Split-Snatch (rechts) ----------
+# Kettlebell 12 kg hängt vor dem Becken. Damit die Kugel in der Hocke zwischen die Füße passt, steht die Figur wie
+# beim Kettlebell Clean (Sprunggelenke 34 cm auseinander). Hocke (Knie 90°, Kugelmitte 22 cm), Streckung mit Zug wie
+# beim Snatch, Fang im Ausfallschritt (vorn Knie 58°: Griff 185 cm, Hüftgelenke 73 cm), Füße zusammen, Stand über Kopf,
+# über die Faust zurück vor das Becken.
+SS_KNEE = 58.0         # vorderes Knie im Fang: Griff 185 cm, Hüftgelenke 73 cm
+
+
+def ss_poses():
+    from lib import fk
+    fr = kc_free_left
+    S = fr(kb_hang_arm(kc_body(4.0, 2.0), 'R', 12.0, 0.0))
+    Q = fr(kb_hang_arm(kc_body(90.0, 45.0), 'R', -18.0, 0.0))
+    H = fr(kb_hang_arm(kc_body(30.0, 20.0), 'R', -2.0, 0.03))
+    P = fr(kb_pull_arm(kc_body(6.0, 4.0, heel=0.03), 'R', 0.40, fwd=0.15, gx=0.15))
+    Qu = fr(kb_up_arm(kc_body(4.0, 0.0, heel=0.03), 'R', 0.30, 0.06, 0.06))
+    Y = lerp_pose(P, Qu, 0.5)                                           # Kugel kippt außen um die Hand
+    w = fk(Y, ROOT0)['forearmR'][1]
+    Y['KBRy'], Y['KBRz'] = w[1] - KS_SWING, w[2] + 0.02
+    Z = lerp_pose(P, Qu, 0.75)                                          # Kugel über der Faust
+    w = fk(Z, ROOT0)['forearmR'][1]
+    Z['KBRx'], Z['KBRy'], Z['KBRz'] = w[0] - 0.04, w[1] - 0.04, w[2] + 0.17
+    K = fr(kb_up_arm(lb_split(fy=0.45, by=0.45, knee=SS_KNEE, x=KC_X), 'R', 0.70))
+    F1 = fr(kb_up_arm(lb_split(fy=0.25, by=0.45, knee=12.0, vertical=False, x=KC_X), 'R', 0.70))
+    O = fr(kb_up_arm(kc_body(4.0, 0.0), 'R', 0.70))
+    Gd = fr(kb_hang_arm(kc_body(5.0, 4.0), 'R', 120.0, 0.16))         # Kugel kippt über die Faust
+    e, w = fk(Gd, ROOT0)['forearmR']
+    d = [w[i] - e[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in d))
+    Gd['KBRx'], Gd['KBRy'], Gd['KBRz'] = [w[i] + 0.17 * d[i] / n - (0.04 if i == 0 else 0.0) for i in range(3)]
+    Gs = fr(kb_hang_arm(kc_body(4.0, 2.0), 'R', 155.0, 0.17))         # erst außen am Handgelenk
+    w = fk(Gs, ROOT0)['forearmR'][1]
+    Gs['KBRx'], Gs['KBRy'], Gs['KBRz'] = w[0] - 0.13, w[1] + 0.02, w[2] + 0.02
+    F = fr(kb_hang_arm(kc_body(6.0, 6.0), 'R', 80.0, 0.15))
+    keys = [(0, 'S', S), (4, 'S1', S), (12, 'Q', Q), (15, 'H', H), (18, 'P', P), (19, 'Y', Y), (20, 'Z', Z),
+            (21, 'Qu', Qu), (26, 'K', K), (32, 'K1', K), (40, 'F1', F1), (48, 'O', O), (54, 'O1', O), (57, 'Gs', Gs),
+            (60, 'G', Gd), (66, 'F', F), (74, 'S2', S)]
+    return timed(keys, 84)
+
+
+_SS, _SS_KEYS = ss_poses()
+mv('ex-one-arm-kettlebell-split-snatch', _SS,
+   ('Kettlebell 12 kg hängt am gestreckten rechten Arm vor dem Becken; Stand etwas breiter als hüftbreit (Sprunggelenke '
+    '34 cm auseinander), Fußspitzen 15° außen; linker Arm hängt.',
+    {'Q': 'Hocke: Knie 90°, Rumpf 45° vor, Kettlebell zwischen den Füßen (Kugelmitte 22 cm).',
+     'P': 'Streckung: Hüfte, Knie und Sprunggelenke strecken, Ellbogen zieht hoch, Kettlebell nah am Körper.',
+     'K': 'Fang im Ausfallschritt: linker Fuß 45 cm vor (Knie 58°), rechtes Sprunggelenk 40 cm zurück auf dem Ballen; '
+          'Arm gestreckt, Griff 185 cm, Hüftgelenke 73 cm.',
+     'F1': 'Füße zusammen, Griff 205 cm.',
+     'F': 'Zurück: die Kettlebell kippt über die Faust und hängt wieder vor dem Becken.'},
+    'Rumpf senkrecht im Fang.',
+    'Arm beugt.'),
+   seq_of(_SS_KEYS),
+   {'cam': [-3.0, -1.2, 1.20], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=kb_rack_props('R', KB_BLUE),
+   soll={'Q': {'knieR': (90, 3)}, 'K': {'knieL': (58, 3), 'ellbogenR': (0, 4)}})

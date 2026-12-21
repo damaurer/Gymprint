@@ -13,20 +13,20 @@ Gerät: [Kettlebell](../geraete/kettlebell.md) 12 kg, rechte Hand.
 
 ## Ausgangsposition
 
-Stand hüftbreit, Kettlebell hängt vor dem Becken.
+Stand etwas breiter als hüftbreit (Sprunggelenke 34 cm auseinander, Fußspitzen 15° außen), Kettlebell hängt am gestreckten Arm vor dem Becken. Bei hüftbreitem Stand passt die Kugel in der Hocke nicht zwischen die Füße.
 
 ## Ablauf (eine Wiederholung 3,5 s)
 
-1. **Hocke (0,0–0,5 s):** Knie 90°, Kettlebell zwischen die Füße (20 cm hoch).
+1. **Hocke (0,0–0,5 s):** Knie 90°, Rumpf 45° vor, Kettlebell zwischen die Füße (Kugelmitte 22 cm hoch).
 2. **Streckung (0,5–0,8 s).**
-3. **Ausfallschritt-Fang (0,8–1,1 s):** linker Fuß 45 cm vor, rechter 45 cm zurück; Arm gestreckt (185 cm, Becken 70 cm).
+3. **Ausfallschritt-Fang (0,8–1,1 s):** linker Fuß 45 cm vor (Knie 58°, Schienbein senkrecht), rechtes Sprunggelenk 40 cm zurück auf dem Ballen (Ferse etwa 45 cm); Arm gestreckt (Griff 185 cm, Hüftgelenke 73 cm).
 4. **Füße zusammen (1,1–2,0 s); zurück (2,0–3,5 s).**
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Kettlebell | 20 cm → 185 cm (Fang) → 205 cm (Stand), nah am Körper |
+| Kettlebell | 22 cm → Griff 185 cm (Fang) → 205 cm (Stand), nah am Körper |
 
 ## Bleibt ruhig
 
