@@ -1151,7 +1151,7 @@
   "motion": "a-double-kettlebell-clean-and-press"
  },
  "ex-double-kettlebell-jerk": {
-  "motion": "m-kb-jerk-two"
+  "motion": "a-double-kettlebell-jerk"
  },
  "ex-double-kettlebell-push-press": {
   "motion": "m-kb-push-press-two"

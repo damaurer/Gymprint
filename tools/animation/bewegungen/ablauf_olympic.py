@@ -991,3 +991,51 @@ mv('ex-double-kettlebell-clean-and-press', _KP,
    {'cam': [-1.9, -3.3, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 30},
    props=kb_rack_props('L', KB_BLUE) + kb_rack_props('R', KB_BLUE),
    soll={'S': {'knieR': (60, 3)}, 'O': {'ellbogenR': (0, 4), 'griffR': (None, None, 202)}})
+
+
+# ---------- #2269 Jerk mit zwei Kettlebells ----------
+# Beide 16 kg im Rack, Stand schulterbreit. Dip (Knie 40°: Becken 10 cm tiefer), Drive auf die Ballen, die Arme treiben
+# die Kettlebells hoch; zweiter Dip mit gestreckten Armen (Knie 40°), Aufrichten mit den Kettlebells über dem Kopf;
+# zurück ins Rack (Knie federn leicht).
+JD_X, JD_OUT = 0.15, 15.0
+JD_DIP = 56.5
+
+
+def jd_body(knee, lean=0.0, heel=0.0):
+    return st_body(knee, lean, JD_X, JD_OUT, 0.0, heel)
+
+
+def jd_poses(dip=JD_DIP):
+    R = kp_both(jd_body(4.0, 2.0), kb_rack_arm)
+    D = kp_both(jd_body(dip, 2.0), kb_rack_arm)
+    V = kp_both(jd_body(3.0, 0.0, heel=0.05), kb_up_arm, 0.20)
+    K = kp_both(jd_body(dip, 0.0), kb_up_arm, 0.70)
+    O = kp_both(jd_body(4.0, 0.0), kb_up_arm, 0.70)
+    M = kp_both(jd_body(4.0, 0.0), kb_up_arm, 0.15)
+    X = lerp_pose(R, M, 0.5)
+    for sd, sx in (('L', 1), ('R', -1)):
+        X['KB%sx' % sd] += sx * KP_SWING
+    L = kp_both(jd_body(20.0, 2.0), kb_rack_arm)
+    Y = lerp_pose(D, V, 0.5)
+    for sd, sx in (('L', 1), ('R', -1)):
+        Y['KB%sx' % sd] += sx * KP_SWING
+    keys = [(0, 'R', R), (6, 'D', D), (8, 'Y', Y), (10, 'V', V), (14, 'K', K), (18, 'K1', K), (29, 'O', O), (34, 'O1', O),
+            (44, 'M', M), (48, 'X', X), (52, 'L', L), (58, 'R1', R)]
+    return timed(keys, 72)
+
+
+_JD, _JD_KEYS = jd_poses()
+mv('ex-double-kettlebell-jerk', _JD,
+   ('Zwei 16-kg-Kettlebells im Rack (Griffe 141 cm, Kugelmitten 133 cm), Ellbogen auf den Beckenkämmen; Stand '
+    'schulterbreit, Fußspitzen 15° außen.',
+    {'D': 'Dip: Knie 56°, Becken 10 cm tiefer, Rumpf aufrecht.',
+     'V': 'Drive: Beine strecken, Fersen hoch, die Arme treiben die Kettlebells nach oben.',
+     'K': 'Zweiter Dip mit gestreckten Armen (Knie 56°), Griffe 197 cm.',
+     'O': 'Aufrichten: Kettlebells über dem Kopf, Griffe 205 cm, Kugeln hinten auf den Unterarmen.',
+     'R1': 'Zurück ins Rack, Knie federn ab.'},
+    'Rumpf.',
+    'Hohlkreuz.'),
+   seq_of(_JD_KEYS),
+   {'cam': [-1.9, -3.3, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 30},
+   props=kb_rack_props('L', KB_YELLOW) + kb_rack_props('R', KB_YELLOW),
+   soll={'D': {'knieR': (56.5, 3)}, 'O': {'ellbogenR': (0, 4)}})
