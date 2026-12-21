@@ -3048,3 +3048,95 @@ mv('ex-scissors-jump', _SJ,
    {'cam': [-3.4, 0.0, 0.90], 'target': [0.0, 0.0, 0.80], 'lens': 30},
    soll={'QR': {'knieR': (90, 2), 'rumpf': (5, 2)}, 'QL': {'knieL': (90, 2)},
          'FR1': {'becken': (None, None, 110)}})
+
+
+# ---------- #2239 Seitlicher Standweitsprung ----------
+# Stand hüftbreit, Knie 30°, Hüfte 30°; Ausholen mit Knie 70°, Gewicht und Arme nach links; Abdruck vor allem über das
+# linke Bein nach rechts oben, Arme schwingen nach rechts oben; Flug (Becken bis 110 cm, Füße 20 cm hoch), Landung
+# 130 cm weiter rechts auf beiden Füßen, Knie 70°, aufrichten. Danach derselbe Sprung gespiegelt zurück (Schleife).
+SW_X = 0.09
+SW_D = 1.30
+SW_HY = 0.0432                      # sw_solve(): Becken über den Sprunggelenken für Hüfte 30°
+SW_N = 8                            # Flug 8 Bilder: Becken bis 110 cm
+
+
+def sw_feet(c, up=0.0):
+    return {'L': (c + SW_X, 0.0, up), 'R': (c - SW_X, 0.0, up)}
+
+
+def sw_arms(flex, elbow, d):
+    """Arme schwingen in Richtung d (−1 rechts, +1 links): seitliche Anteile beider Arme zeigen dorthin."""
+    return {'L': (flex, elbow, 0.55 * d if d > 0 else 0.45 * d), 'R': (flex, elbow, -0.45 * d if d > 0 else -0.55 * d)}
+
+
+def sw_start(hy, c=0.0):
+    return rs_pose(c, hy, sw_feet(c), 30.0, 12.0, 'R', {'L': (10.0, 30.0), 'R': (10.0, 30.0)}, head=0.0)
+
+
+def sw_solve():
+    import messung
+    return _bisect(lambda h: messung.winkel(sw_start(h), ROOT0)[0]['huefteR'] - 30.0, -0.10, 0.30)
+
+
+def sw_rep(c0, d):
+    """Sprung von x c0 um SW_D in Richtung d (−1 rechts, +1 links): Liste (Bild, Name, Pose), Höhen."""
+    sd_push = 'L' if d < 0 else 'R'                    # Abdruckbein = Bein gegenüber der Sprungrichtung
+    c1 = c0 + d * SW_D
+    tag = 'r' if d < 0 else 'l'
+    S = sw_start(SW_HY, c0)
+    C = rs_pose(c0 - d * 0.07, 0.07, sw_feet(c0), 70.0, 30.0, 'R', sw_arms(25.0, 25.0, -d), head=-10.0)
+    feet_t = sw_feet(c0)
+    o = 'R' if sd_push == 'L' else 'L'
+    feet_t[o] = (feet_t[o][0], 0.0, 0.03)
+    from ablauf_gang import gs_pose as _gs
+    legs_t = {}                                        # Fersen hoch beim Abdruck
+    for sd, sx in (('L', 1), ('R', -1)):
+        x, y, up = feet_t[sd]
+        legs_t[sd] = ('g', y, 0.16 if sd == sd_push else 0.10, up, 0.0, sx * (x - (c0 + d * 0.10)))
+    T, zt = knee_at(lambda z: _gs(-0.01, z, 6.0, legs_t, sw_arms(120.0, 15.0, d), head=0.0), 5.0, sd_push, 0.70, 1.20)
+    T = shift(T, (c0 + d * 0.10, 0.0, 0.0))
+    D = rs_pose(c1 + d * 0.05, 0.02, sw_feet(c1), 30.0, 12.0, 'R', sw_arms(60.0, 30.0, d), head=0.0)
+    L = rs_pose(c1, 0.07, sw_feet(c1), 70.0, 30.0, 'R', {'L': (40.0, 40.0), 'R': (40.0, 40.0)}, head=-10.0)
+    from ablauf_lib import joint
+    hz = lambda p: (joint(p, 'thighL')[2] + joint(p, 'thighR')[2]) / 2
+    zt, zd = hz(T), hz(D)
+    zf, apex = ballistic(zt, zd, SW_N)
+    xt, xd = c0 + d * 0.10, c1 + d * 0.05
+    keys = [(0, 'S' + tag, S), (12, 'C' + tag, C), (17, 'T' + tag, T)]
+    for i in range(1, SW_N):
+        u = i / SW_N
+        s = math.sin(math.pi * u)
+        lg = ('t', 5.0 + 20.0 * s + 5.0 * u, 10.0 + 35.0 * s + 10.0 * u, -40.0 + 25.0 * u)
+        p = gs_pose(0.0, 0.0, 6.0 * (1 - u) + 10.0 * u, {sd: lg for sd in 'LR'}, sw_arms(120.0 - 50.0 * u, 20.0, d),
+                    head=0.0)
+        pz = hz(p)
+        p = shift(p, (xt + (xd - xt) * u, 0.0, zf(i) - pz))
+        keys.append((17 + i, 'F%s%d' % (tag, i), p))
+    keys += [(17 + SW_N, 'D' + tag, D), (33, 'L' + tag, L)]
+    return keys, (hz(S), hz(C), zt, apex, hz(L))
+
+
+def sw_poses():
+    off = SW_D / 2
+    k1, z = sw_rep(0.0, -1.0)
+    k2, _ = sw_rep(-SW_D, 1.0)
+    keys = k1 + [(f + 43, nm, p) for f, nm, p in k2]
+    keys = [(nm, (keys[i + 1][0] if i + 1 < len(keys) else 86) - f, shift(p, (off, 0.0, 0.0)))
+            for i, (f, nm, p) in enumerate(keys)]
+    return {nm: p for nm, _, p in keys}, [(nm, f) for nm, f, _ in keys], z
+
+
+_SW, _SW_KEYS, _SW_Z = sw_poses()
+mv('ex-side-standing-long-jump', _SW,
+   ('Athletischer Stand hüftbreit, Knie 30°, Hüfte 30°, Becken 91 cm; Kopf und Brust hoch.',
+    {'Cr': 'Ausholen: Knie 70° (Becken 78 cm), Gewicht nach links, Arme schwingen nach links.',
+     'Tr': 'Abdruck vor allem über das linke Bein nach rechts oben, Arme schwingen nach rechts oben.',
+     'Fr4': 'Flug: Becken 110 cm, Füße gut 20 cm hoch, Rumpf frontal.',
+     'Dr': 'Landung 130 cm weiter rechts auf beiden Füßen.',
+     'Lr': 'Abfangen bis Knie 70°, aufrichten.',
+     'Sl': 'Derselbe Sprung gespiegelt zurück nach links.'},
+    'Rumpf frontal.',
+    'Keine Drehung in Sprungrichtung.'),
+   bt_seq(_SW_KEYS),
+   {'cam': [0.0, -5.0, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 30},
+   soll={'Sr': {'knieR': (30, 2), 'huefteR': (30, 2)}, 'Cr': {'knieR': (70, 2)}, 'Lr': {'knieR': (70, 2)}})
