@@ -1219,7 +1219,7 @@
   "motion": "m-curl-stand"
  },
  "ex-dumbbell-clean": {
-  "motion": "m-db-clean"
+  "motion": "a-dumbbell-clean"
  },
  "ex-dumbbell-close-grip-bench-press": {
   "motion": "m-db-bench-together"

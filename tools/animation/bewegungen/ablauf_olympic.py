@@ -1102,3 +1102,73 @@ mv('ex-double-kettlebell-snatch', _KS,
    {'cam': [-1.9, -3.3, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 30},
    props=kb_rack_props('L', KB_BLUE) + kb_rack_props('R', KB_BLUE),
    soll={'O': {'ellbogenR': (0, 4), 'griffR': (None, None, 202)}})
+
+
+# ---------- #2271 Kurzhantel-Umsetzen ----------
+# Zwei 15-kg-Kurzhanteln längs neben den Füßen (Griffmitten 24 cm neben der Mitte, auf Höhe der Fußmitte). Die Hände
+# erreichen die Griffe (5,5 cm) erst mit Knie 117°, Rumpf 67° vor (Rücken 23°), Hüfte 149°. Streckung explosiv,
+# Fersen 5 cm, Schultern hoch; Ellbogen hoch und nach vorn herum: die Hanteln landen auf den vorderen Schultern (hinterer
+# Kopf auf dem Deltamuskel) in einer Viertelkniebeuge; aufrichten, zurück über die Oberschenkel zum Boden.
+DC_X, DC_OUT = 0.14, 10.0
+DC_G = (0.29, -0.08, 0.055)        # Griff am Boden: neben der Mitte, vor den Sprunggelenken (Welt −y), Höhe
+
+
+def dc_body(knee, lean, hy=None, heel=0.0):
+    return st_body(knee, lean, DC_X, DC_OUT, hy, heel)
+
+
+def dc_floor(p):
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [sx * DC_G[0], DC_G[1], DC_G[2]]
+        p = arm_exact(p, sd, g, [sx * 0.6, 0.4, 0.2])
+        p = dict(p, **{'DB%sx' % sd: g[0], 'DB%sy' % sd: g[1], 'DB%sz' % sd: g[2]})
+    return p
+
+
+def dc_pull(p, up, fwd=0.08, gx=0.20):
+    for sd in 'LR':
+        q = kb_pull_arm(p, sd, up, fwd, gx)
+        p = {k: v for k, v in q.items() if not k.startswith('KB')}
+    return dv_db(p)
+
+
+def dc_shoulder(p, fwd=0.17, up=0.07):
+    """Hanteln auf den vorderen Schultern: Griffmitte fwd vor und up über dem Schultergelenk, Ellbogen vorn unten;
+    der hintere Kopf liegt auf dem Deltamuskel."""
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        g = [S[0] - sx * 0.01, S[1] - fwd, S[2] + up]
+        p = arm_exact(p, sd, g, [sx * 0.3, -1.0, -0.6])
+        p = dict(p, **{'DB%sx' % sd: g[0], 'DB%sy' % sd: g[1], 'DB%sz' % sd: g[2]})
+    return p
+
+
+def dc_poses():
+    S = dc_floor(dc_body(117.0, 65.0, 0.22))
+    E1 = dv_arms(dc_body(60.0, 45.0), 0.0, 0.33)
+    X = shrug(dv_arms(dc_body(5.0, -3.0, 0.0, heel=0.05), 0.0, 0.22), 0.04)
+    P = dc_pull(dc_body(8.0, 0.0, 0.0, heel=0.03), 0.42)
+    C = dc_shoulder(dc_body(45.0, 4.0))
+    R = dc_shoulder(dc_body(4.0, 2.0))
+    H = dv_arms(dc_body(5.0, 4.0), 0.0, 0.22)
+    D = dv_arms(dc_body(60.0, 45.0), 0.0, 0.33)
+    keys = [(0, 'S', S), (5, 'E1', E1), (10, 'X', X), (14, 'P', P), (19, 'C', C), (34, 'R', R), (40, 'R1', R),
+            (48, 'H', H), (58, 'D', D), (68, 'S2', S)]
+    return timed(keys, 84)
+
+
+_DC, _DC_KEYS = dc_poses()
+mv('ex-dumbbell-clean', _DC,
+   ('Zwei 15-kg-Kurzhanteln längs neben den Füßen (Neutralgriff, Griffmitten 29 cm neben der Mitte, auf Höhe der '
+    'Fußmitte); Stand schulterbreit; Knie 117°, Rumpf 67° vor (Rücken 23°), Hüfte 149°, Arme gestreckt an den Griffen.',
+    {'X': 'Streckung explosiv: Hüfte und Knie gestreckt, Fersen 5 cm hoch, Schultern hoch; Hanteln nah an den Beinen.',
+     'P': 'Ziehen: Ellbogen hoch und außen, Hanteln auf Brusthöhe.',
+     'C': 'Fangen: Ellbogen nach vorn herum, Hanteln auf den vorderen Schultern (Griffe 144 cm), Viertelkniebeuge '
+          '(Knie 45°).',
+     'R': 'Aufrichten; dann zurück über die Oberschenkel zum Boden.'},
+    'Rücken.',
+    'Curl aus den Armen.'),
+   seq_of(_DC_KEYS),
+   {'cam': [-2.4, -2.8, 1.10], 'target': [0.0, 0.0, 0.85], 'lens': 30},
+   props=[o for sd in 'LR' for o in _GR_DB('DB' + sd)],
+   soll={'S': {'knieR': (117, 3)}, 'C': {'knieR': (45, 3)}})
