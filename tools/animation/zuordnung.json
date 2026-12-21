@@ -2726,7 +2726,7 @@
   "motion": "m-medball-slam-one"
  },
  "ex-one-arm-open-palm-kettlebell-clean": {
-  "motion": "m-kb-clean-open-palm"
+  "motion": "a-one-arm-open-palm-kettlebell-clean"
  },
  "ex-one-arm-overhead-cable-tricep-extension": {
   "motion": "m-tri-overhead-one"

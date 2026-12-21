@@ -2140,3 +2140,97 @@ mv('ex-one-arm-kettlebell-split-snatch', _SS,
    {'cam': [-3.0, -1.2, 1.20], 'target': [0.0, -0.05, 1.00], 'lens': 30},
    props=kb_rack_props('R', KB_BLUE),
    soll={'Q': {'knieR': (90, 3)}, 'K': {'knieL': (58, 3), 'ellbogenR': (0, 4)}})
+
+
+# ---------- #2295 Einarmiger Open-Palm-Kettlebell-Clean (rechts) ----------
+# Kettlebell 8 kg frei als eigene Requisite (Kugel KBR, Henkelenden KHA/KHB), damit sie sich lösen und drehen kann.
+# Start zwischen den Füßen: der Henkel (27 cm) ist mit Hüfte 90° nicht erreichbar, daher Knie 100°, Rumpf 58° vor.
+# Hoch nah am Körper bis Brusthöhe, die Hand lässt los, die Kettlebell kippt vorn über die Faust, die Kugel landet in
+# der Handfläche (Hand 127 cm, Unterarm waagerecht); Wurf 20 cm, sie dreht zurück, die Hand fängt den Henkel, zum Boden.
+OP_R, OP_DROP = 0.09, 0.18          # 8 kg: Kugel Ø 18 cm, Kugelmitte 18 cm unter der Griffmitte
+OP_PINK = '#D9468A'                 # 8 kg rosa (Wettkampf)
+
+
+def op_axis(p, side='R'):
+    """Weltrichtung der Henkelachse in der Faust (Querachse der Hand wie kb_rack_props)."""
+    from lib import _matrix, _skeleton
+    m = _skeleton()['hand' + side]['m']
+    ax = [m[i][2] for i in range(3)]
+    R = _matrix('hand' + side, p.get('hand' + side, 0.0))
+    return [sum(R[i][k] * ax[k] for k in range(3)) for i in range(3)]
+
+
+def op_set(p, c, a, b):
+    return dict(p, KBRx=c[0], KBRy=c[1], KBRz=c[2], KHAx=a[0], KHAy=a[1], KHAz=a[2], KHBx=b[0], KHBy=b[1], KHBz=b[2])
+
+
+def op_held(p, c=None):
+    """Henkel in der Faust; Kugel c (Standard: hängt OP_DROP unter dem Griff)."""
+    from ablauf_carry import _grip
+    g = _grip(p, 'R')
+    ax = op_axis(p)
+    c = [g[0], g[1], g[2] - OP_DROP] if c is None else c
+    return op_set(p, c, [g[i] - 0.075 * ax[i] for i in range(3)], [g[i] + 0.075 * ax[i] for i in range(3)])
+
+
+def op_free(p, c, up, side=(1.0, 0.0, 0.0)):
+    """Kettlebell frei: Kugelmitte c, Henkelmitte in Richtung up (Einheitsvektor) OP_DROP von der Kugel."""
+    h = [c[i] + OP_DROP * up[i] for i in range(3)]
+    return op_set(p, c, [h[i] - 0.075 * side[i] for i in range(3)], [h[i] + 0.075 * side[i] for i in range(3)])
+
+
+def op_props(color=OP_PINK):
+    return [{'t': 'ball', 'r': OP_R, 'pt': 'KBR', 'color': color},
+            _GR.rohr('p:KHA', 'p:KHB', 0.014, '#2A2E37'), _GR.rohr('p:KHA', 'p:KBR', 0.014, '#2A2E37'),
+            _GR.rohr('p:KHB', 'p:KBR', 0.014, '#2A2E37')]
+
+
+OP_START = (100.0, 58.0)
+
+
+def op_poses():
+    from ablauf_carry import _grip
+    fr = kc_free_left
+    s = fr(kc_body(*OP_START))
+    S = op_held(arm_exact(s, 'R', [0.0, -0.03, OP_R + OP_DROP], [-0.6, 0.3, 0.2]))
+    L = op_held(fr(kb_hang_arm(kc_body(55.0, 40.0), 'R', -15.0, 0.0)))
+    H = op_held(fr(kb_hang_arm(kc_body(12.0, 15.0), 'R', 2.0, 0.05)))
+    P = op_held(fr(kb_pull_arm(kc_body(6.0, 4.0), 'R', 0.25, fwd=0.20, gx=0.06)))
+    Pa = fr(kb_bottoms_up(kc_body(4.0, 2.0), 'R', elbow=95.0, up=-75.0))
+    g = _grip(Pa, 'R')
+    c_palm = [g[0], g[1], g[2] + OP_R + 0.03]
+    Palm = op_free(Pa, c_palm, (0.0, 0.0, 1.0))
+    Pt = op_held(fr(kb_pull_arm(kc_body(4.0, 2.0), 'R', 0.33, fwd=0.24, gx=0.05)))
+    gt = _grip(Pt, 'R')
+    # Kippen: Hand lässt los, Kettlebell dreht nach vorn über (Henkel nach vorn), die Hand geht unter die Kugel
+    T0 = op_free(Pt, [gt[0], gt[1] - 0.17, gt[2] - 0.02], (0.0, 1.0, 0.0))
+    T1 = op_free(lerp_pose(Pt, Pa, 0.3), [gt[0], gt[1] - 0.05, gt[2] + 0.12], (0.0, 0.5, -0.866))
+    T2 = op_free(lerp_pose(Pt, Pa, 0.7), [c_palm[0], c_palm[1] - 0.03, c_palm[2] + 0.08], (0.0, -1.0, 0.0))
+    # Wurf 20 cm: Kettlebell dreht zurück, Henkel nach unten; die Hand fängt den Henkel
+    up = [c_palm[0], c_palm[1], c_palm[2] + 0.20]
+    W1 = op_free(Pa, [c_palm[0], c_palm[1] - 0.02, c_palm[2] + 0.12], (0.0, 0.7, 0.7))
+    W2 = op_free(lerp_pose(Pa, Pt, 0.5), up, (0.0, 0.0, -1.0))
+    C = op_held(Pt)
+    W3 = op_free(lerp_pose(Pa, Pt, 0.85), [gt[0], gt[1] - 0.20, gt[2] + 0.02], (0.0, 1.0, 0.0))
+    W4 = op_free(Pt, [gt[0], gt[1] - 0.14, gt[2] - 0.14], (0.0, 0.707, 0.707))
+    keys = [(0, 'S', S), (3, 'S1', S), (7, 'L', L), (10, 'H', H), (12, 'P', P), (14, 'T', C), (15, 'T0', T0), (16, 'T1', T1),
+            (17, 'T2', T2), (19, 'Pm', Palm), (22, 'Pm1', Palm), (25, 'W1', W1), (28, 'W2', W2), (30, 'W3', W3), (31, 'W4', W4), (33, 'C', C),
+            (36, 'C1', C), (40, 'H2', H), (45, 'L2', L), (54, 'S2', S)]
+    return timed(keys, 72)
+
+
+_OP, _OP_KEYS = op_poses()
+mv('ex-one-arm-open-palm-kettlebell-clean', _OP,
+   ('Kettlebell 8 kg zwischen den Füßen, Kugel 3 cm vor den Sprunggelenken; Stand etwas breiter als hüftbreit, '
+    'Fußspitzen 15° außen; Knie 100°, Rumpf 58° vor (Hüfte 125°), rechte Hand am Henkel (27 cm).',
+    {'P': 'Hoch: Hüftstreckung, die Kettlebell steigt nah am Körper bis Brusthöhe.',
+     'T1': 'Kippen: die Hand lässt los, die Kettlebell kippt vorn über die Faust.',
+     'Pm': 'Die Kugel landet in der offenen rechten Hand (Hand 127 cm, Unterarm waagerecht), Henkel oben.',
+     'W2': 'Wurf 20 cm: die Kettlebell dreht zurück, Henkel unten; die Hand fängt den Henkel.',
+     'H2': 'Zum Boden: nah am Körper zwischen die Füße.'},
+    'Füße.',
+    'Fallenlassen.'),
+   seq_of(_OP_KEYS),
+   {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, -0.10, 0.85], 'lens': 30},
+   props=op_props(),
+   soll={'S': {'knieR': (100, 3)}})
