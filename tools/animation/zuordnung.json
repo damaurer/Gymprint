@@ -1715,7 +1715,7 @@
   "motion": "m-hang-snatch"
  },
  "ex-hang-snatch-below-knees": {
-  "motion": "m-hang-snatch-low"
+  "motion": "a-hang-snatch-below-knees"
  },
  "ex-hangclean": {
   "motion": "m-hang-clean"

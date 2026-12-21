@@ -1252,3 +1252,79 @@ mv('ex-hang-clean-below-the-knees', _HK,
    {'cam': [-4.0, -1.5, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
    props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
    soll={'S': {'knieR': (60, 2)}, 'C': {'knieR': (140, 3)}})
+
+
+# ---------- Reißen: Baukasten ----------
+SN_GX = 0.60                   # Reißgriff 120 cm
+SN_CATCH = (115.0, 22.0, 0.06)  # Überkopfkniebeuge mit Stange 141 cm über der Fußmitte
+SN_V = (80.0, 14.0, 0.05, -0.22, 1.50)  # Stange vor der Stirn vorbei
+
+
+def sn_over(knee, lean, hy, head=None, **kw):
+    kw = dict(CP_WIDE, **kw)
+    return lb_over(lb_body(knee, lean, hy, head=head, **kw), bar_y=LB_Y, gx=SN_GX)
+
+
+def sn_over_path(f0, f1, a, b, step=4, name='O'):
+    out = []
+    for f in range(f0, f1, step):
+        t = (f - f0) / (f1 - f0)
+        v = [a[i] + (b[i] - a[i]) * t for i in range(3)]
+        out.append((f, '%s%d' % (name, f), sn_over(*v)))
+    return out
+
+
+def sn_lower():
+    """Absenken nach dem Reißen: Stange vor dem Gesicht (Kopf zurück), dann an die Oberschenkel."""
+    F = lb_bar(lb_body(4.0, 0.0, 0.0, head=-15.0, **CP_WIDE), [0.0, LB_Y - 0.08, 1.55], SN_GX, 'out')
+    G2 = lb_bar(lb_body(4.0, 0.0, 0.0, head=-8.0, **CP_WIDE), [0.0, LB_Y - 0.10, 1.25], SN_GX, 'out')
+    return F, G2
+
+
+def sn_turnover():
+    """Unter die Stange: Ellbogen hoch (Stange auf Brusthöhe), dann Stange vor der Stirn vorbei (Kopf zurück)."""
+    U = lb_bar(lb_body(30.0, 4.0, 0.03, head=-12.0, **CP_WIDE), [0.0, LB_Y - 0.03, 1.30], SN_GX, 'high')
+    V = lb_bar(lb_body(SN_V[0], SN_V[1], SN_V[2], head=-18.0, **CP_WIDE), [0.0, SN_V[3], SN_V[4]], SN_GX, 'high')
+    return U, V
+
+
+# ---------- #2274 Reißen aus dem Hang unter den Knien ----------
+# Griff 120 cm. Mit Knie 50° und Rücken 35° hinge die Stange an den gestreckten Armen 68 cm hoch (über den Knien);
+# 41 cm (knapp unter den Knien) erst mit Knie 78°, Rumpf 69° vor (Rücken 21°). Zug an den Oberschenkeln zur Leiste,
+# volle Streckung, unter die Stange in die Überkopfkniebeuge (Stange 141 cm), aufstehen (186 cm), zurück in den Hang.
+HS_START = (78.0, 69.0, 0.24, 0.0)
+
+
+def hs_poses():
+    t0 = (46.0, 38.0, -0.04, 0.0)
+    x0 = (5.0, -5.0, 0.02, 0.08)
+    S = lb_pull(*HS_START[:3], gx=SN_GX)
+    U, V = sn_turnover()
+    C = sn_over(*SN_CATCH)
+    O = sn_over(4.0, 0.0, 0.0)
+    F, G2 = sn_lower()
+    h0 = (8.0, 6.0, 0.02, 0.0)
+    keys = [(0, 'S', S)] + lb_path(2, 7, HS_START, t0, step=2, gx=SN_GX, name='A') + \
+        lb_path(7, 10, t0, x0, step=3, gx=SN_GX, name='E') + \
+        [(10, 'X', lb_pull(*x0[:3], gx=SN_GX, heel=x0[3])), (14, 'U', U), (17, 'V', V), (21, 'C', C), (25, 'C1', C)] + \
+        sn_over_path(28, 60, SN_CATCH, (4.0, 0.0, 0.0), step=4, name='R') + \
+        [(60, 'O', O), (66, 'O1', O), (72, 'F', F), (77, 'G', G2), (84, 'H', lb_pull(*h0[:3], gx=SN_GX))] + \
+        lb_path(88, 100, h0, HS_START, step=3, gx=SN_GX, name='M') + [(100, 'S2', S)]
+    return timed(keys, 108)
+
+
+_HS, _HS_KEYS = hs_poses()
+mv('ex-hang-snatch-below-knees', _HS,
+   ('Langhantel 60 kg (Bumper) im Hang: Stand hüftbreit, Reißgriff 120 cm, Arme gestreckt; Stange 41 cm (knapp unter '
+    'den Knien), Knie 78°, Rumpf 69° vor (Rücken 21°), Schultern vor der Stange.',
+    {'X': 'Zug: Knie unter die Stange, Stange an den Oberschenkeln zur Leiste, volle Streckung (Fersen 8 cm), '
+          'Stange 112 cm.',
+     'V': 'Unter die Stange: Ellbogen hoch, Kopf zurück, die Stange geht vor der Stirn vorbei; Füße schulterbreit.',
+     'C': 'Fang in der Überkopfkniebeuge (Knie 115°), Arme gestreckt, Stange 141 cm über der Fußmitte.',
+     'O': 'Aufstehen, Stange 186 cm; dann vor dem Gesicht vorbei zurück in den Hang.'},
+    'Rücken.',
+    'Stange vom Körper weg.'),
+   seq_of(_HS_KEYS),
+   {'cam': [-4.4, -1.5, 1.10], 'target': [0.0, -0.05, 1.00], 'lens': 30},
+   props=platform() + _GR.langhantel('BB', scheibe=CL_PLATE),
+   soll={'S': {'knieR': (78, 2)}, 'C': {'knieR': (115, 3)}})
