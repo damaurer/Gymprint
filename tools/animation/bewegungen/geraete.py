@@ -678,6 +678,17 @@ def _laufband_schraeg(y_front, hoehe, laenge, breit, steigung):
     return out
 
 
+def springseil(pt='JR', n=24, griff='JH'):
+    """Springseil (seile.md, #1913): Seil Ø 3 mm (als 8 mm dicke Linie, damit es im Bild sichtbar bleibt) über die
+    Pose-Punkte <pt>0 … <pt>n (vom linken zum rechten Griff), Griffe 15 cm, Ø 2,5 cm zwischen <griff>L0/1 bzw. R0/1
+    (Seilaustritt am Punkt 1)."""
+    out = [rohr('p:%s%d' % (pt, k), 'p:%s%d' % (pt, k + 1), 0.004, '#8A909B') for k in range(n)]
+    out += [{'t': 'ball', 'r': 0.004, 'pt': '%s%d' % (pt, k), 'color': '#8A909B'} for k in range(1, n)]
+    for sd in 'LR':
+        out.append(rohr('p:%s%s0' % (griff, sd), 'p:%s%s1' % (griff, sd), 0.0125, '#0F7FA8'))
+    return out
+
+
 # ---------- Rückenstrecker, Roman Chair 90° (rueckenstrecker.md, #1908) ----------
 def roman_chair(kante_x, rollen, mitte_y=0.0, oben=0.90):
     """Roman Chair waagerecht: Hüftpolster 40 cm lang (von kante_x nach +x) × 35 cm breit, Oberkante oben;

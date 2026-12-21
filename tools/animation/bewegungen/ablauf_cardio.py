@@ -1723,3 +1723,83 @@ mv('ex-jogging', _JG,
    {'cam': [-3.8, 0.0, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    props=uw_marks(JG),
    soll={'tR0': {'knieR': (15, 2)}, 'mR0': {'knieR': (40, 2), 'knieL': (100, 2)}, 'oR0': {'huefteL': (40, 3)}})
+
+
+# ---------- Seilspringen (#2170 Grundsprünge, #2172 Seilspringen) ----------
+# Springseil 275 cm (#1913). Füße geschlossen auf den Ballen; Oberarme am Körper, Ellbogen 45°, Griffe 100 cm hoch,
+# 28 cm neben der Körpermitte; die Handgelenke kreisen 10 cm. 0,5 s je Sprung (12 Bilder, das Seil dreht 30° je Bild):
+# Scheitel des Bogens 20 cm über dem Kopf, unten 1 cm über dem Boden unter den Füßen (die Füße sind dann 4 cm hoch).
+# phi = Lage des Seilscheitels um die Griffachse (0 oben, 90 vorn, 180 unten), unten bei t = 0,375 s.
+JR_N = 24
+JR_X, JR_Y, JR_DZ = 0.28, -0.17, 0.525  # Griffe 50 cm unter den Schultern (100 cm): Ellbogen 45°
+JR_TOP = 2.02                    # 20 cm über dem Kopf (Helm oben 182 cm auf den Ballen)
+JR_A = 0.75                      # Bogen reicht vorn und hinten so weit
+
+
+def jr_rope(p, phi):
+    a = math.radians(phi)
+    zc = (JR_TOP + 0.01) / 2
+    b = (JR_TOP - 0.01) / 2
+    apex = [0.0, JR_Y - JR_A * math.sin(a), zc + b * math.cos(a)]
+    hl = [p['JHL1x'], p['JHL1y'], p['JHL1z']]
+    hr = [p['JHR1x'], p['JHR1y'], p['JHR1z']]
+    for k in range(JR_N + 1):
+        u = k / JR_N
+        w = math.sin(math.pi * u) ** 0.35        # U-Form: Seil geht von den Griffen fast gerade weg, Bogen flach
+        base = [hl[i] + (hr[i] - hl[i]) * u for i in range(3)]
+        q = [base[0] * (1.0 + 0.30 * math.sin(math.pi * u)), base[1] + (apex[1] - base[1]) * w,
+             base[2] + (apex[2] - base[2]) * w]
+        p['JR%dx' % k], p['JR%dy' % k], p['JR%dz' % k] = q
+    return p
+
+
+def jr_pose(t, landing_knee=15.0):
+    """Figur und Seil zur Zeit t (s) im Sprung von 0,5 s."""
+    from ablauf_carry import arm_exact
+    import messung
+    from ablauf_sprint import _bisect
+    phi = (180.0 + 720.0 * (t - 0.375)) % 360.0
+    if 0.30 <= t <= 0.45:
+        lift, knee = 0.04 * math.sin(math.pi * (t - 0.30) / 0.15), 3.0
+    elif t > 0.45:
+        lift, knee = 0.0, landing_knee
+    else:
+        lift, knee = 0.0, landing_knee - (landing_knee - 3.0) * min(t / 0.25, 1.0)
+    legs = {'L': ('g', 0.0, 0.07, lift), 'R': ('g', 0.0, 0.07, lift)}
+    at = lambda z: gs_pose(0.0, z, 2.0, legs, head=0.0)
+    p = at(_bisect(lambda z: messung.winkel(at(z), ROOT0)[0]['knieR'] - knee, 0.85, 1.10))
+    a = math.radians(phi)
+    for sd, sx in (('L', 1), ('R', -1)):
+        sh = joint(p, 'upperarm' + sd)           # Hände gehen mit dem Sprung mit: fester Abstand zur Schulter
+        h = [sx * JR_X, JR_Y - 0.05 * math.sin(a), sh[2] - JR_DZ + 0.05 * math.cos(a)]
+        c0 = [sx * JR_X - sh[0], JR_Y - sh[1], -JR_DZ]
+        k = math.sqrt(sum(v * v for v in c0)) / math.sqrt(sum((h[i] - sh[i]) ** 2 for i in range(3)))
+        h = [sh[i] + (h[i] - sh[i]) * k for i in range(3)]     # Kreis aus dem Handgelenk: Ellbogen bleibt 45°
+        p = arm_exact(p, sd, h, [sx * 0.6, 0.6, -1.0])
+        p['JH%s0x' % sd], p['JH%s0y' % sd], p['JH%s0z' % sd] = h[0], h[1], h[2] + 0.06
+        p['JH%s1x' % sd], p['JH%s1y' % sd], p['JH%s1z' % sd] = h[0] + sx * 0.03, h[1] - 0.02, h[2] - 0.085
+    return jr_rope(p, phi)
+
+
+_JR = {'J%02d' % k: jr_pose(k / 24.0) for k in range(12)}
+_JR_SEQ = [['J%02d' % k, 'J%02d' % ((k + 1) % 12), 1] for k in range(12)] * 8
+
+
+def jr_mv(slug):
+    mv(slug, dict(_JR),
+       ('Stand mit geschlossenen Füßen auf den Ballen; Oberarme am Körper, Ellbogen 45°, Griffe 28 cm neben der '
+        'Körpermitte auf 100 cm Höhe; Seil hinter den Fersen.',
+        {'J00': 'Seil hinter dem Körper auf Griffhöhe; Handgelenke kreisen.',
+         'J03': 'Seil über dem Kopf (Scheitel 20 cm über dem Kopf).',
+         'J09': 'Sprung: Füße 4 cm hoch, das Seil läuft 1 cm über dem Boden unter den Füßen durch.',
+         'J11': 'Landung auf den Ballen, Knie 15°.'},
+        'Oberarme am Körper, Rumpf.',
+        'Ballen am Boden außer im Sprung; Fersen setzen nie auf.'),
+       _JR_SEQ,
+       {'cam': [-1.9, -3.3, 1.00], 'target': [0.0, 0.0, 1.00], 'lens': 30},
+       props=__import__('geraete').springseil(),
+       soll={'J00': {'ellbogenR': (45, 4), 'ellbogenL': (45, 4)}, 'J11': {'knieR': (15, 2)}})
+
+
+# ---------- #2170 Seilspringen Grundsprung ----------
+jr_mv('ex-jump-rope-basic-jumps')

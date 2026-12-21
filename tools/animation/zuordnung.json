@@ -2038,7 +2038,7 @@
   "motion": "a-jogging-treadmill"
  },
  "ex-jump-rope-basic-jumps": {
-  "motion": "m-jump-rope"
+  "motion": "a-jump-rope-basic-jumps"
  },
  "ex-jumpingjack": {
   "motion": "m-jumping-jack"
