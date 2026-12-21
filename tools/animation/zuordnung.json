@@ -2548,7 +2548,7 @@
   "motion": "m-man-maker"
  },
  "ex-march-or-jog-in-place": {
-  "motion": "m-march"
+  "motion": "a-march-or-jog-in-place"
  },
  "ex-meadows-row": {
   "motion": "m-row-meadows"

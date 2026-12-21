@@ -1853,3 +1853,40 @@ mv('ex-jumpingjack', _JJ,
 
 # ---------- #2172 Seilspringen ----------
 jr_mv('ex-jumprope')
+
+
+# ---------- #2173 Marschieren oder Laufen auf der Stelle ----------
+# 0–3 s Marsch (Doppelschritt 1,0 s = 24 Bilder): Knie bis Oberschenkel waagerecht (Hüfte 90°, Knie 90°), Fuß hängt
+# locker, Standfuß flach; Gegenarm vor, Hand auf Brusthöhe. 3–6 s Laufen am Platz (Doppelschritt 0,58 s = 14 Bilder):
+# Knie bis Hüfte 70°, Standfuß auf dem Ballen, kurzer Flug mit Füßen 4 cm hoch.
+def mj_poses():
+    P = {}
+    for sd in 'RL':
+        o = _o(sd)
+        P['U' + sd] = gs_pose(0.0, 0.95, 0.0, {o: ('g', 0.0, 0.0, 0.0), sd: ('t', 90.0, 90.0, -20.0)},
+                              {o: (30.0, 90.0), sd: (-30.0, 90.0)}, head=0.0)
+        P['W' + sd] = gs_pose(0.0, 0.94, 0.0, {o: ('g', 0.0, 0.0, 0.0), sd: ('g', 0.0, 0.02, 0.0)},
+                              {o: (0.0, 90.0), sd: (0.0, 90.0)}, head=0.0)
+        P['RU' + sd] = gs_pose(0.0, 0.975, 3.0, {o: ('g', 0.0, 0.06, 0.0), sd: ('t', 70.0, 95.0, -10.0)},
+                               {o: (45.0, 90.0), sd: (-40.0, 90.0)}, head=0.0)
+        P['RF' + sd] = gs_pose(0.0, 0.985, 3.0, {o: ('t', 8.0, 22.0, -25.0), sd: ('t', 20.0, 30.0, -20.0)},
+                               {o: (10.0, 90.0), sd: (-10.0, 90.0)}, head=0.0)
+    return P
+
+
+_MJ = mj_poses()
+_MJ_SEQ = [['WR', 'UR', 6], ['UR', 'WL', 6], ['WL', 'UL', 6], ['UL', 'WR', 6]] * 3
+_MJ_SEQ += [['WR', 'RUR', 3]] + [['RUR', 'RFR', 3], ['RFR', 'RUL', 4], ['RUL', 'RFL', 3], ['RFL', 'RUR', 4]] * 4 + \
+    [['RUR', 'RFR', 3], ['RFR', 'RUL', 4], ['RUL', 'RFL', 3], ['RFL', 'WR', 4]]
+mv('ex-march-or-jog-in-place', _MJ,
+   ('Stand hüftbreit, aufrecht, Ellbogen 90°.',
+    {'UR': 'Marsch: rechtes Knie bis Oberschenkel waagerecht (Hüfte 90°, Knie 90°, Knie 95 cm hoch), Fuß hängt locker; '
+           'linker Arm vor, Hand auf Brusthöhe.',
+     'WR': 'Rechter Fuß setzt auf dem Ballen und dann flach auf derselben Stelle auf.',
+     'RUR': 'Laufen am Platz: rechtes Knie bis Hüfte 70°, linker Ballen am Boden; Arme schneller.',
+     'RFR': 'Kurzer Flug, Füße 4–6 cm hoch.'},
+    'Rumpf aufrecht; Becken bleibt am Platz.',
+    'Marsch: Standfuß flach; Lauf: Landung auf den Ballen.'),
+   _MJ_SEQ,
+   {'cam': [-3.4, -1.2, 1.00], 'target': [0.0, -0.1, 0.95], 'lens': 32},
+   soll={'UR': {'huefteR': (90, 3), 'knieR': (90, 2)}, 'RUR': {'huefteR': (70, 4)}})
