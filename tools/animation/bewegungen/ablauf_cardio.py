@@ -2455,3 +2455,9 @@ mv('ex-ski-erg-intervals', _SE, _SE_SPEC, se_seq([('Zr', 19, 29)] + [('Z', 10, 1
    props=__import__('geraete').ski_erg(SE_FRONT),
    soll={'A': {'knieR': (10, 2), 'ellbogenR': (15, 3), 'griffR': (None, None, 196)},
          'Z': {'knieR': (35, 2), 'huefteR': (50, 2)}, 'Zr': {'huefteR': (35, 2)}})
+
+# Ein Zug 1,5 s: Zug 0,6 s (14 Bilder), Rückweg 0,9 s (22 Bilder).
+mv('ex-ski-machine', _SE, _SE_SPEC, se_seq([('Z', 14, 22)] * 3), _SE_CAM,
+   props=__import__('geraete').ski_erg(SE_FRONT),
+   soll={'A': {'knieR': (10, 2), 'ellbogenR': (15, 3), 'griffR': (None, None, 196)},
+         'Z': {'knieR': (35, 2), 'huefteR': (50, 2), 'griffR': (None, None, 78)}})

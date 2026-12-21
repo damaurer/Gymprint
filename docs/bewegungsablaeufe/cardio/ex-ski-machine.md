@@ -14,21 +14,23 @@ Gerät: [Cardiogeräte](../geraete/cardiogeraete.md), Ski-Ergometer, Griffe in R
 
 ## Ausgangsposition
 
-Stand hüftbreit, Knie 10°; Arme gestreckt nach oben vorn (Schulter 150° gebeugt), Hände an den Griffen 192 cm hoch, 30 cm
+Stand hüftbreit, Knie 10°; Arme gestreckt nach oben vorn (Schulter 150° gebeugt), Hände an den Griffen 196 cm hoch, 30 cm
 vor dem Kopf; Ellbogen 15°.
 
 ## Ablauf (ein Zug 1,5 s)
 
 1. **Zug (0,0–0,6 s):** Schultern strecken sich, Arme schwingen fast gestreckt nach unten; gleichzeitig Hüfte 50° und Knie
-   35° gebeugt, Rumpf 45° vorgeneigt, Bauch spannt; Hände enden 15 cm hinter den Oberschenkeln auf Kniehöhe (55 cm).
+   35° gebeugt, Rumpf 26° vorgeneigt (mit Hüfte 50° und Knie 35° stünde das Becken bei 45° Rumpfneigung 16 cm vor den
+   Füßen), Bauch spannt; Hände enden neben den Oberschenkeln auf Höhe der Hüftgelenke (78 cm; mit fast gestrecktem Arm
+   reichen sie nicht tiefer).
 2. **Rückweg (0,6–1,5 s):** aufrichten, Arme nach oben.
 
 ## Wege
 
 | Punkt | Bahn |
 |---|---|
-| Hände | Bogen von 192 cm vor dem Kopf bis 55 cm neben den Oberschenkeln |
-| Becken | 90 ↔ 80 cm, 10 cm zurück |
+| Hände | Bogen von 196 cm vor dem Kopf bis 78 cm neben den Oberschenkeln |
+| Becken | 93 ↔ 89 cm, 13 cm zurück |
 
 ## Bleibt ruhig
 
