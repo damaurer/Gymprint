@@ -4215,7 +4215,7 @@
   "motion": "m-svend-press"
  },
  "ex-swimming": {
-  "motion": "m-swim-crawl"
+  "motion": "a-swimming"
  },
  "ex-swimming-50m-sprints": {
   "motion": "a-swimming-50m-sprints"

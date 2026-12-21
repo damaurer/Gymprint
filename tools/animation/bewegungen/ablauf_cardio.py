@@ -2637,3 +2637,54 @@ mv('ex-step-mill', _SM,
    {'cam': [-3.8, -0.30, 1.40], 'target': [0.0, -0.30, 1.10], 'lens': 34},
    props=st_props(SM, 0.275) + __import__('geraete').stepmill_rahmen(SM_FRONT, SM_HAND[2]),
    soll={'TR0': {'knieR': (75, 2), 'huefteR': (62, 2)}, 'PR0': {'knieL': (80, 2)}})
+
+
+# ---------- #2192 Schwimmen (Kraul, ruhig) ----------
+# Wie Kraul-Sprints (#2100, ablauf_sprint.swim_pose), ruhiger: Armzyklus 1,42 s (34 Bilder, sechs Lagen), Rollen ±40°,
+# vier Beinschläge je Zyklus (zwei Perioden, Füße ±15 cm), Atmung bei jedem zweiten Zug nach rechts (Kopf 90°, wenn die
+# rechte Hand am Oberschenkel ankommt und austaucht).
+def sw_pose(k, head_turn=0.0):
+    from ablauf_lib import turn
+    from lib import BONES, tilt
+    from ablauf_sprint import SW_ARM, SW_WATER, _hip_c
+    p = body((0.0, 0.0, 0.94), 0.0, head=0.0)
+    for side, sx, ph in (('R', 1, k % 6), ('L', -1, (k + 3) % 6)):
+        ua, fa = SW_ARM[ph]
+        p['upperarm' + side] = dir_to('upperarm' + side, [sx * ua[0], ua[1], ua[2]])
+        p['forearm' + side] = dir_to('forearm' + side, [sx * fa[0], fa[1], fa[2]])
+        p['hand' + side] = dir_to('hand' + side, [sx * fa[0], fa[1], fa[2]])
+    kick = math.sin(math.radians(240.0 * k)) / math.sin(math.radians(60.0))
+    for side, sx, sg in (('L', 1, 1.0), ('R', -1, -1.0)):
+        d = 0.17 * kick * sg
+        p['thigh' + side] = dir_to('thigh' + side, [sx * 0.03, d * 0.6, -1.0])
+        p['shin' + side] = dir_to('shin' + side, [sx * 0.03, d * (1.6 if d < 0 else 0.6), -1.0])
+        p['foot' + side] = dir_to('foot' + side, [0.0, 0.25, -1.0])
+    p = turn(p, BONES, 40.0 * math.sin(math.radians(60.0 * k)), 'z')
+    if head_turn:
+        p = turn(p, ['neck', 'head'], head_turn, 'z')
+    q = tilt(p, gx=90)
+    c = _hip_c(q)
+    q['dx'] -= c[0]
+    q['dy'] -= c[1]
+    q['dz'] += SW_WATER - 0.12 - c[2]
+    return q
+
+
+_SWC = {'K%d' % k: sw_pose(k) for k in range(6)}
+_SWC.update({'H3': sw_pose(3, -70.0), 'H4': sw_pose(4, -90.0)})
+_SWC_FR = [6, 5, 6, 6, 5, 6]
+_SWC_N = ['K0', 'K1', 'K2', 'H3', 'H4', 'K5'] * 3 + ['K0']
+mv('ex-swimming', _SWC,
+   ('Kraul in Bauchlage, Körper waagerecht gestreckt, Wasserlinie an der Stirn, Gesicht im Wasser; Darstellung am '
+    'Platz.',
+    {'K0': 'Rechte Hand taucht vor der rechten Schulter ein, Arm fast gestreckt; linke Hand am Oberschenkel.',
+     'K2': 'Zugmitte rechts: Ellbogen hoch, 90°, Hand 40 cm tief unter der Brust; Körper rollt nach rechts.',
+     'H3': 'Rechte Hand am Oberschenkel; Kopf dreht zur Atmung nach rechts.',
+     'H4': 'Atmung: Kopf 90° nach rechts gedreht, Mund an der Oberfläche; rechte Hand taucht aus.',
+     'K5': 'Rechts rückholen: Ellbogen voran über Wasser, Hand nah am Wasser nach vorn.'},
+    'Längsachse; Kopf außer zur Atmung.',
+    'Im Wasser, kein Bodenkontakt.'),
+   [[_SWC_N[i], _SWC_N[i + 1], _SWC_FR[i % 6]] for i in range(18)],
+   {'cam': [-2.4, -2.2, 2.00], 'target': [0.0, 0.25, 0.85], 'lens': 38},
+   props=[{'t': 'box', 'loc': [0.0, 0.3, 1.00], 'scale': [1.6, 2.2, 0.004], 'color': '#3A8FD0', 'alpha': 0.15}],
+   soll={'K2': {'ellbogenR': (90, 12)}, 'K5': {'ellbogenR': (100, 15)}})
