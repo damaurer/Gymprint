@@ -18,7 +18,7 @@ Sprunggelenk über dem linken gekreuzt. Arme vor der Brust gekreuzt, Hände an d
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Einrollen (0,0–1,2 s):** Brustwirbelsäule 35°, Schultergelenke 8 → 26 cm.
+1. **Einrollen (0,0–1,2 s):** Brustwirbelsäule 35°, Schultergelenke 9 → 24 cm.
 2. **Oben (1,2–1,5 s).**
 3. **Ablegen (1,5–3,0 s).**
 
@@ -26,7 +26,7 @@ Sprunggelenk über dem linken gekreuzt. Arme vor der Brust gekreuzt, Hände an d
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenk | 8 cm | 26 cm | Bogen |
+| Schultergelenk | 9 cm | 24 cm | Bogen |
 
 ## Bleibt ruhig
 

@@ -4353,7 +4353,7 @@
   "motion": "m-tri-suspension"
  },
  "ex-tuck-crunch": {
-  "motion": "m-tuck-crunch"
+  "motion": "a-tuck-crunch"
  },
  "ex-tuck-l-sit": {
   "motion": "a-tuck-l-sit"

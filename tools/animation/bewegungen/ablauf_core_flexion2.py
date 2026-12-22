@@ -1916,3 +1916,39 @@ mv('ex-trx-roll-out', _TRO,
    props=G.schlingentrainer([0.0, round(_TRO_BALL - 0.60, 3), TRO_ANCHOR_Z]), ground='none',
    soll={'A': {'rumpf': (20, 2), 'knieR': (0, 3), 'huefteR': (0, 3)},
          'O': {'rumpf': (45, 2), 'knieR': (0, 3), 'huefteR': (0, 3)}})
+
+
+# ---------- #2483 Crunch mit angezogenen Beinen ----------
+# Rückenlage, Oberschenkel senkrecht, Knie 100°, Unterschenkel fast waagrecht, das rechte Sprunggelenk liegt über dem
+# linken (Unterschenkel zur Mitte, rechts 4 cm höher). Arme vor der Brust gekreuzt (bf_arms 0). Die Brustwirbelsäule
+# rollt 35° ein (cf_curl), Becken und Beine bleiben.
+TC_THOR = 35.0
+
+
+def tc_legs(p):
+    p = leg_set(leg_set(p, 'R', 90.0, 100.0, -60.0), 'L', 90.0, 100.0, -60.0)
+    b = math.radians(-10.0)
+    p['shinR'] = dir_to('shinR', [0.30, -math.cos(b), math.sin(b) + 0.015])
+    p['shinL'] = dir_to('shinL', [-0.12, -math.cos(b), math.sin(b) - 0.065])
+    return p
+
+
+def tc_pose(base, e):
+    e = round(e, 4)
+    return bf_arms(tc_legs(cf_curl(base, 0.0, TC_THOR * e, head=10.0 * e)), 0.0)
+
+
+_TC_B = cf_base()
+_TC, _TC_KEYS = _updown(lambda e: tc_pose(_TC_B, e), 29, 7, 36)
+mv('ex-tuck-crunch', _TC,
+   ('Rückenlage auf der Matte, Oberschenkel senkrecht, Knie 100°, Unterschenkel fast waagrecht, rechtes Sprunggelenk '
+    'über dem linken gekreuzt; Arme vor der Brust gekreuzt, Hände an den Schultern.',
+    {'U12': 'Die Brustwirbelsäule rollt ein, die Schultern heben ab.',
+     'O': 'Oben: Brust 35° eingerollt, Schultergelenke 24 cm über dem Boden; kurz halten.',
+     'D50': 'Langsam ablegen.'},
+    'Becken, Beine in der Tischposition.',
+    'Am Kopf ziehen; Beine schwingen.'),
+   seq_of(_TC_KEYS),
+   {'cam': [-2.6, -1.2, 1.10], 'target': [0.0, -0.40, 0.35], 'lens': 34},
+   props=[mat(_TC_B)], ground='floor',
+   soll={'A': {'knieR': (100, 4), 'knieL': (100, 4), 'huefteR': (90, 2)}, 'O': {'knieR': (100, 4)}})
