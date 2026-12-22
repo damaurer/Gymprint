@@ -2391,7 +2391,7 @@
   "motion": "m-looking-ceiling"
  },
  "ex-low-box-squat-wide-stance": {
-  "motion": "m-box-squat-low-wide"
+  "motion": "a-low-box-squat-wide-stance"
  },
  "ex-low-cable-crossover": {
   "motion": "a-low-cable-crossover"

@@ -2525,3 +2525,62 @@ mv('ex-legpress', _LPS,
    seq_of(_LPS_KEYS), LPS_CAM,
    props=_GR.beinpresse(C.LP_HIP, C.sled_u(lpn_pose(0.0, **LPS))), ground='none',
    soll={'B': {'knieR': (90, 2), 'huefteR': (127, 3)}, 'T': {'knieR': (5, 2), 'huefteR': (90, 3)}})
+
+
+# ---------- #2353 Box Squat tief, breiter Stand ----------
+# Wie Box Squat (#2322), Fersen 80 cm auseinander, Fußspitzen 30° außen, Hände 90 cm. Absenken in 2,4 s: Becken 28 cm
+# zurück, Knie je 18 cm nach außen, Schienbeine senkrecht, Rumpf 55° vor bis Knie 110°, Hüfte 125°; das Gesäß sitzt
+# auf der Box (Vorderkante 13 cm hinter den Fersen, Höhe so, dass es bei Knie 110° aufsitzt). 0,8 s sitzen,
+# aufstehen in 1,4 s, oben 0,4 s.
+LW_X, LW_GX = 0.40, 0.45
+LW_TOP = (4.0, 10.0, 0.6)
+LW_LOW = (110.0, 55.0, 1.5)
+LW_BOX_Y = 0.18           # Vorderkante 13 cm hinter den Fersen: dort liegt das Gesäß bei Knie 110° (Hüfte 28 cm zurück)
+LW_BOX_H = 0.245          # Oberkante = tiefster Punkt des Gesäßes (Mesh-Prüfung)
+
+
+def lw_back(knee, lean, kx):
+    """Wie bx_back mit breitem Stand: Becken per Sekante, bis die Stange über der Fußmitte liegt."""
+    def f(h):
+        return lb_back(bx_body(knee, lean, h, kx, x=LW_X), LW_GX, 0.05, 0.04)
+    h0, h1 = 0.10, 0.14
+    e0, e1 = f(h0)['BBy'] - SQ_Y, f(h1)['BBy'] - SQ_Y
+    for _ in range(6):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - SQ_Y
+    return f(h1)
+
+
+def lw_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        t = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), lw_back(*[a[i] + (b[i] - a[i]) * t for i in range(3)])))
+    return out
+
+
+def lw_poses():
+    T, B = lw_back(*LW_TOP), lw_back(*LW_LOW)
+    keys = [(0, 'T', T)] + lw_path(0, 58, LW_TOP, LW_LOW)[1:] + [(58, 'B', B), (77, 'B1', B)] + \
+        lw_path(77, 110, LW_LOW, LW_TOP, name='U')[1:] + [(110, 'T1', T)]
+    return timed(keys, 120)
+
+
+_LW, _LW_KEYS = lw_poses()
+mv('ex-low-box-squat-wide-stance', _LW,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 137 cm), niedrige Box 24,5 cm hoch hinter der Figur (Vorderkante '
+    '13 cm hinter den Fersen); Fersen 80 cm auseinander, Fußspitzen 30° außen; Stange auf dem oberen Trapez über der '
+    'Fußmitte (141 cm), Hände 90 cm.',
+    {'D29': 'Absenken: Becken 28 cm nach hinten, Knie nach außen, Schienbeine senkrecht, Rumpf neigt sich 55° vor.',
+     'B': 'Auf der Box: Knie 110°, Hüfte 125°, Rumpf 55° vor, Knie 88 cm auseinander; Hüftgelenk 32 cm, Stange '
+          '62 cm; sitzen ohne Abfedern, der Rumpfwinkel bleibt.',
+     'U89': 'Explosiv aufstehen, oberer Rücken zuerst, Knie nach außen.'},
+    'Schienbeine senkrecht, Füße.',
+    'Fallen; Knie nach innen; Rundrücken.'),
+   seq_of(_LW_KEYS),
+   {'cam': [-2.2, -2.6, 0.80], 'target': [0.0, 0.10, 0.65], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.69) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60) +
+   _GR.kasten(0.0, LW_BOX_Y + 0.40, hoehe=LW_BOX_H, breit=0.60, tief=0.40),
+   soll={'B': {'knieR': (110, 2), 'huefteR': (125, 3), 'rumpf': (55, 2)}, 'T': {'knieR': (4, 2)}})
