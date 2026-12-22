@@ -679,3 +679,80 @@ mv('ex-butt-ups', _BT,
    {'cam': [-2.8, -0.65, 0.55], 'target': [0.0, -0.65, 0.30], 'lens': 34},
    props=[G.matte((0.0, -0.70), laengs='y')], ground='clamp',
    soll={'A': {'ellbogenR': (90, 4)}, 'B': {'huefteR': (61, 5)}})
+
+
+# ---------- #2409 Butterfly-Sit-up ----------
+# Sit-up mit flachen Füßen: Brust rollt 20° ein, dann hebt der Rumpf um die Hüftgelenke bis zur Linie Hüfte–Schulter
+# 75°. Arme im Brustrahmen: gekreuzt (Hände auf den Gegenschultern) → Oberarme seitlich waagrecht, Ellbogen 90°,
+# Unterarme zum Kopf; Zwischenstellungen über die Ziele gemischt.
+BF_THOR = 20.0
+
+
+def bf_arms(p, w):
+    from ablauf_carry import _blen, arm_exact
+    from lib import chest_frame
+    O, u, n, x = chest_frame(p, ROOT0)
+    l1 = _blen('upperarmR')
+    l2 = _blen('forearmR') + 0.45 * _blen('handR')
+    for sd, sx, d in (('L', 1, 0.07), ('R', -1, 0.11)):
+        S = joint(p, 'upperarm' + sd)
+        So = joint(p, 'upperarm' + ('R' if sd == 'L' else 'L'))
+        cross = [So[i] + n[i] * d + u[i] * 0.02 for i in range(3)]
+        E = [S[i] + sx * x[i] * l1 for i in range(3)]
+        opn = [E[i] + u[i] * l2 for i in range(3)]
+        t = [cross[i] + (opn[i] - cross[i]) * w for i in range(3)]
+        pole = [sx * x[i] * (0.3 + w) + n[i] * (1 - w) - u[i] * 0.6 * (1 - w) for i in range(3)]
+        p = arm_exact(p, sd, t, pole)
+    return p
+
+
+def bf_trunk(base, theta):
+    from lib import fk
+    return cf_curl(base, theta, BF_THOR)
+
+
+def bf_line(p):
+    from lib import fk
+    f = fk(p, ROOT0)
+    h = [(f['thighL'][0][i] + f['thighR'][0][i]) / 2 for i in range(3)]
+    s = [(f['upperarmL'][0][i] + f['upperarmR'][0][i]) / 2 for i in range(3)]
+    return math.degrees(math.atan2(s[2] - h[2], s[1] - h[1])), s[2]
+
+
+BF_UP = None
+
+
+def bf_up(base):
+    return _bis(lambda t: bf_line(bf_trunk(base, t))[0] - 75.0, 0.0, 90.0)
+
+
+def bf_poses():
+    base = cf_base()
+    top = round(bf_up(base), 3)
+
+    def at(e, tr):
+        return bf_arms(cf_curl(base, round(top * e, 3), round(tr, 3)), e)
+    keys = []
+    for f in (0, 6, 12, 18, 24, 29):
+        e = 0.5 - 0.5 * math.cos(math.pi * f / 34)
+        keys.append((f, 'A' if f == 0 else 'U%d' % f, at(e, BF_THOR * min(1.0, f / 12.0))))
+    keys.append((34, 'O', at(1.0, BF_THOR)))
+    keys.append((44, 'O2', at(1.0, BF_THOR)))
+    for f in (51, 58, 65, 72, 77):
+        e = 0.5 + 0.5 * math.cos(math.pi * (f - 44) / 38)
+        keys.append((f, 'D%d' % f, at(e, BF_THOR * min(1.0, (82 - f) / 12.0))))
+    return timed(keys, 82), base
+
+
+(_BF, _BF_KEYS), _BF_B = bf_poses()
+mv('ex-butterfly-sit-up', _BF,
+   ('Rückenlage, Knie 90°, Füße flach, Arme vor der Brust gekreuzt.',
+    {'U12': 'Kopf und Schultern lösen sich, die Arme beginnen sich zu öffnen.',
+     'O': 'Oben: Rumpf 75°, Oberarme seitlich waagrecht, Ellbogen 90°, Unterarme zum Kopf, Handflächen nach vorn.',
+     'D58': 'Langsam ablegen, die Arme kreuzen wieder vor der Brust.'},
+    'Füße, Gesäß.',
+    'Arme reißen den Rumpf nicht hoch.'),
+   seq_of(_BF_KEYS),
+   {'cam': [-3.0, -1.4, 0.95], 'target': [0.0, -0.20, 0.40], 'lens': 35},
+   props=[mat(_BF_B)], ground='floor',
+   soll={'O': {'knieR': (90, 3), 'ellbogenR': (90, 4)}})

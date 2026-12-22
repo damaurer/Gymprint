@@ -18,7 +18,8 @@ Rückenlage, Knie 90°, Füße flach, Arme vor der Brust gekreuzt.
 ## Ablauf (eine Wiederholung 3,4 s)
 
 1. **Aufrichten (0,0–1,4 s):** wie [Sit-up](ex-sit-up.md) bis Rumpf 75°; dabei öffnen die Arme: Oberarme seitlich
-   waagrecht (Schulter 90° abgespreizt), Ellbogen 90°, Unterarme senkrecht nach oben, Handflächen nach vorn.
+   waagrecht (Schulter 90° abgespreizt), Ellbogen 90°, Unterarme in Rumpfrichtung nach oben, Handflächen nach
+   vorn; die Hände stehen damit neben dem Kopf in Scheitelhöhe, 90 cm auseinander.
 2. **Oben (1,4–1,8 s).**
 3. **Ablegen (1,8–3,4 s):** Arme kreuzen wieder vor der Brust.
 
@@ -26,8 +27,8 @@ Rückenlage, Knie 90°, Füße flach, Arme vor der Brust gekreuzt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | auf den Gegenschultern | 25 cm über dem Kopf, 50 cm auseinander | Bogen nach außen oben |
-| Schultergelenk | 8 cm | 55 cm | Bogen |
+| Hände | auf den Gegenschultern | neben dem Kopf in Scheitelhöhe, 90 cm auseinander | Bogen nach außen oben |
+| Schultergelenk | 8 cm | 53 cm | Bogen |
 
 ## Bleibt ruhig
 

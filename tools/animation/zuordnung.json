@@ -574,7 +574,7 @@
   "motion": "m-reverse-pec-deck"
  },
  "ex-butterfly-sit-up": {
-  "motion": "m-situp-butterfly"
+  "motion": "a-butterfly-sit-up"
  },
  "ex-butterfly-stretch": {
   "motion": "m-butterfly"
