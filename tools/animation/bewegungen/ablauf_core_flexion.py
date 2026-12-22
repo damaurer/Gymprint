@@ -2553,3 +2553,31 @@ mv('ex-knee-hip-raise-on-parallel-bars', _CK,
    {'cam': [-2.2, -2.6, 1.40], 'target': [0.0, -0.20, 1.00], 'lens': 36},
    props=cc_props(_CK['A']), ground='none',
    soll={'A': {'ellbogenR': (90, 3)}, 'O': {'huefteR': (120, 3), 'knieR': (110, 3)}})
+
+
+# ---------- #2444 Knieheben im Hang (Oberschenkel waagrecht) ----------
+def kr_poses():
+    base = hang_base(HK_GRIP)
+
+    def at(e):
+        e = round(e, 4)
+        return hang_legs(base, 90.0 * e, 20.0 + 70.0 * e, 0.0)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 29))) for f in (0, 7, 14, 21)]
+    keys += [(29, 'O', at(1.0)), (43, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 43) / 39))) for f in (53, 63, 73)]
+    return timed(keys, 82)
+
+
+_KR, _KR_KEYS = kr_poses()
+mv('ex-knee-raises', _KR,
+   ('Hang im Obergriff an der Klimmzugstange (225 cm), Hände 55 cm auseinander, Arme gestreckt; Knie 20° gebeugt, '
+    'Füße frei über dem Boden.',
+    {'U14': 'Die Knie heben nach vorn.',
+     'O': 'Oben: Hüfte 90°, Knie 90°, Oberschenkel waagrecht, Unterschenkel senkrecht; halten.',
+     'D63': 'Langsam senken.'},
+    'Arme, Rumpf, kein Pendeln.',
+    'Kein Schwung.'),
+   seq_of(_KR_KEYS),
+   {'cam': [-2.9, -2.0, 1.50], 'target': [0.0, -0.10, 1.35], 'lens': 32},
+   props=G.klimmzugstange(0.0), ground='none',
+   soll={'A': {'ellbogenR': (3, 3), 'knieR': (20, 3)}, 'O': {'huefteR': (90, 3), 'knieR': (90, 3)}})

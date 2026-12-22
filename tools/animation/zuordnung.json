@@ -2151,7 +2151,7 @@
   "motion": "m-pushup-knee"
  },
  "ex-knee-raises": {
-  "motion": "m-hanging-knee-raise-90"
+  "motion": "a-knee-raises"
  },
  "ex-knee-tuck-jump": {
   "motion": "a-knee-tuck-jump"
