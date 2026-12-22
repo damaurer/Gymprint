@@ -14,13 +14,13 @@ Knie, das andere Bein streckt sich schräg.
 ## Ausgangsposition
 
 Rückenlage, Lendenwirbelsäule am Boden, Hände neben dem Kopf (Fingerspitzen hinter den Ohren). Schulterblätter 8 cm
-abgehoben (Brustwirbelsäule 25°). Beide Beine angehoben: Hüfte 45°, Knie 90°, Unterschenkel waagrecht.
+abgehoben (Brustwirbelsäule 25°). Beide Beine angehoben: Hüfte 45°, Knie 90° (die Unterschenkel zeigen 45° schräg nach unten).
 
 ## Ablauf (eine Wiederholung beidseitig 2,4 s)
 
 1. **Rechts (0,0–1,2 s):** rechtes Knie kommt zur Brust (Hüfte 45 → 110°, Knie 110°), linkes Bein streckt schräg
-   (Hüfte 30°, Knie 5°, Ferse 35 cm über dem Boden). Rumpf dreht 30° nach rechts, linker Ellbogen berührt fast das
-   rechte Knie (5 cm Abstand).
+   (Hüfte 30°, Knie 5°, Ferse 49 cm über dem Boden). Rumpf dreht 30° nach rechts, linker Ellbogen zeigt zum rechten
+   Knie (mit Brust 25° und Drehung 30° bleiben rund 70 cm Abstand; berühren ginge erst mit weit mehr Einrollen).
 2. **Links (1,2–2,4 s):** gespiegelt, Beine wechseln in einer Radbewegung.
 
 ## Wege
@@ -28,7 +28,7 @@ abgehoben (Brustwirbelsäule 25°). Beide Beine angehoben: Hüfte 45°, Knie 90�
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Knie | 45° Hüfte | 110° bzw. gestreckt | Kreisbahn wie beim Radfahren |
-| Linker Ellbogen | 25 cm | 38 cm, rechts | Bogen quer |
+| Linker Ellbogen | 25 cm | 28 cm, nach rechts gedreht | Bogen quer |
 
 ## Bleibt ruhig
 

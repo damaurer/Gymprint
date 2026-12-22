@@ -311,3 +311,73 @@ mv('ex-abdominal-stabilization', _RO,
    {'cam': [-2.2, -1.9, 0.90], 'target': [0.0, -0.15, 0.25], 'lens': 38},
    props=[G.matte((0.0, 0.0), 'y'), G.rohr([0.0, _RO_Y - 0.05, RO_R], [0.0, _RO_Y + 0.85, RO_R], RO_R, '#3A4C6E')],
    soll={'A': {'knieR': (90, 2)}})
+
+
+# ---------- Beine in Rückenlage ----------
+def leg_set(p, sd, hip, knee, foot=-70.0):
+    """Bein in Rückenlage über Winkel: Hüfte hip (0 = Oberschenkel am Boden zu den Füßen, 90 = senkrecht), Knie knee
+    (Beugung); Fuß um foot gegen das Schienbein (−90 = rechtwinklig, Zehen zur Decke bei waagrechtem Schienbein)."""
+    from ablauf_lib import dir_to
+    a = math.radians(hip)
+    b = math.radians(hip - knee)
+    c = math.radians(hip - knee - foot)
+    sx = 0.02 if sd == 'L' else -0.02
+    return dict(p, **{'thigh' + sd: dir_to('thigh' + sd, [sx, -math.cos(a), math.sin(a)]),
+                      'shin' + sd: dir_to('shin' + sd, [0.0, -math.cos(b), math.sin(b)]),
+                      'foot' + sd: dir_to('foot' + sd, [0.0, -math.cos(c), math.sin(c)])})
+
+
+def twist(p, deg):
+    """Oberkörper (Brust aufwärts mit Armen) um die Achse der Brustwirbelsäule drehen; + = nach rechts."""
+    from ablauf_lib import turn_about
+    from lib import fk
+    c0, c1 = fk(p, ROOT0)['chest']
+    return turn_about(p, UPPER, [c1[i] - c0[i] for i in range(3)], deg) if deg else p
+
+
+# ---------- #2403 Fahrrad-Crunch (Air Bike) ----------
+# Rückenlage, Brustwirbelsäule 25° eingerollt, Fingerspitzen hinter den Ohren. Beine im Kreis (Radbewegung): vorn rechts
+# Hüfte 110°/Knie 110°, links Hüfte 30°/Knie 5° und umgekehrt; der Oberkörper dreht dabei 30° zum angezogenen Knie.
+def bk_leg(phi):
+    """Hüfte und Knie eines Beins auf dem Rad; phi = 0 angezogen, 180 gestreckt."""
+    c, s_ = math.cos(math.radians(phi)), math.sin(math.radians(phi))
+    return 70.0 - BK_HIP0 + 40.0 * c, 57.5 + 52.5 * c + 20.0 * s_
+
+
+def bk_pose(base, phi):
+    p = cf_curl(base, 0.0, 25.0)
+    p = twist(p, BK_SIGN * 30.0 * math.cos(math.radians(phi)))
+    p = temples(p)
+    p = leg_set(p, 'R', *bk_leg(phi))
+    p = leg_set(p, 'L', *bk_leg(phi + 180.0))
+    return p
+
+
+BK_SIGN = -1.0
+BK_HIP0 = 12.0                        # Messung der Hüfte gegen den eingerollten Rumpf: 12° mehr als der Bodenwinkel
+
+
+def bk_poses():
+    base = cf_base()
+    keys = []
+    for k in range(12):
+        phi = k * 30.0
+        n = {0: 'R', 6: 'L', 3: 'M'}.get(k, 'W%d' % k)
+        keys.append((k * 5 if k < 12 else 58, n, bk_pose(base, phi)))
+    return timed(keys, 58), base
+
+
+(_BK, _BK_KEYS), _BK_B = bk_poses()
+mv('ex-air-bike', _BK,
+   ('Rückenlage, Lendenwirbelsäule am Boden, Fingerspitzen hinter den Ohren, Ellbogen seitlich; Brustwirbelsäule 25° '
+    'eingerollt; beide Beine angehoben.',
+    {'R': 'Rechtes Knie zur Brust (Hüfte 110°, Knie 110°), linkes Bein schräg gestreckt (Hüfte 30°, Knie 5°); der '
+          'Oberkörper dreht 30° nach rechts, der linke Ellbogen zeigt zum rechten Knie.',
+     'M': 'Die Beine wechseln in einer Radbewegung.',
+     'L': 'Gespiegelt: linkes Knie zur Brust, Drehung nach links.'},
+    'Lendenwirbelsäule und Becken am Boden.',
+    'Am Kopf ziehen; Hohlkreuz.'),
+   seq_of(_BK_KEYS),
+   {'cam': [-2.6, -1.6, 1.00], 'target': [0.0, -0.10, 0.30], 'lens': 38},
+   props=[mat(_BK_B)], ground='floor',
+   soll={'R': {'huefteR': (110, 3), 'knieR': (110, 3), 'huefteL': (30, 3), 'knieL': (5, 3)}})
