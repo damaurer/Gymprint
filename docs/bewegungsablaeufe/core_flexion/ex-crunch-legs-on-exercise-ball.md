@@ -12,12 +12,13 @@ Crunch mit Fersen auf dem Gymnastikball, Hüfte und Knie 90°.
 
 ## Ausgangsposition
 
-Rückenlage, Fersen und Waden liegen oben auf dem Ball (Knie 90°, Hüfte 90°), Füße 8 cm auseinander, Zehen nach innen
-zusammen. Hände leicht an den Kopfseiten, Ellbogen offen.
+Rückenlage, Knie 90°, Hüfte 90°: die Unterschenkel liegen waagrecht 54 cm hoch, also tiefer als die Ballkuppe
+(65 cm); die Fersen ruhen auf der oberen Rundung des Balls auf der Seite zur Person, Füße hüftbreit. Hände leicht
+an den Kopfseiten, Ellbogen offen.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Einrollen (0,0–1,2 s):** Brustwirbelsäule 35°, Schultergelenke 8 → 28 cm.
+1. **Einrollen (0,0–1,2 s):** Brustwirbelsäule 35°, Schultergelenke 9 → 24 cm.
 2. **Oben (1,2–1,5 s).**
 3. **Ablegen (1,5–3,0 s).**
 
@@ -25,7 +26,7 @@ zusammen. Hände leicht an den Kopfseiten, Ellbogen offen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenk | 8 cm | 28 cm | Bogen |
+| Schultergelenk | 9 cm | 24 cm | Bogen |
 
 ## Bleibt ruhig
 

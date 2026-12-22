@@ -1220,3 +1220,59 @@ mv('ex-crunch-hands-overhead', _HO,
    {'cam': [-2.6, -0.9, 1.10], 'target': [0.0, -0.10, 0.25], 'lens': 36},
    props=[mat(_HO_B)], ground='floor',
    soll={'A': {'knieR': (120, 4)}})
+
+
+# ---------- #2418 Crunch mit den Beinen auf dem Gymnastikball ----------
+# Rückenlage, Hüfte und Knie 90° (Unterschenkel waagrecht 54 cm hoch); die Fersen liegen auf der oberen Rundung des
+# Balls (Ø 65 cm), der Ball steht so, dass er die Fersen berührt. Brust rollt 35° ein, Hände an den Kopfseiten.
+LB_R = 0.325
+
+
+def lb_pose(base, f):
+    import messung
+    p = cf_curl(base, 0.0, 35.0 * f)
+    p = temples(p)
+    q0 = cf_curl(base, 0.0, 0.0)
+    hw = _bis(lambda h: messung.winkel(leg_set(q0, 'R', h, 90.0, -95.0), ROOT0)[0]['huefteR'] - 90.0, 40.0, 140.0)
+    for sd in 'LR':
+        p = leg_set(p, sd, hw, 90.0, -95.0)
+    return p
+
+
+def lb_ball(p):
+    from lib import fk
+    a = fk(p, ROOT0)['footR'][0]
+    d = LB_R + 0.06
+    y = a[1] - math.sqrt(max(0.0, d * d - (a[2] - LB_R) ** 2))
+    return y
+
+
+def lb_poses():
+    base = cf_base()
+    A = lb_pose(base, 0.0)
+    y = lb_ball(A)
+    keys = []
+    for f in (0, 6, 12, 18, 24):
+        keys.append((f, 'A' if f == 0 else 'U%d' % f, lb_pose(base, 0.5 - 0.5 * math.cos(math.pi * f / 29))))
+    keys += [(29, 'O', lb_pose(base, 1.0)), (36, 'O2', lb_pose(base, 1.0))]
+    for f in (45, 54, 63):
+        keys.append((f, 'D%d' % f, lb_pose(base, 0.5 + 0.5 * math.cos(math.pi * (f - 36) / 36))))
+    (P, K) = timed(keys, 72)
+    for k in P:
+        P[k] = dict(P[k], BALLx=0.0, BALLy=y, BALLz=LB_R)
+    return (P, K), base
+
+
+(_LB, _LB_KEYS), _LB_B = lb_poses()
+mv('ex-crunch-legs-on-exercise-ball', _LB,
+   ('Rückenlage, Hüfte und Knie 90°, die Fersen liegen auf dem Gymnastikball (Ø 65 cm); Hände leicht an den '
+    'Kopfseiten, Ellbogen offen.',
+    {'U12': 'Brust rollt ein, Kopf und Schultern lösen sich.',
+     'O': 'Oben: Brustwirbelsäule 35°, Schultergelenke 24 cm hoch; kurz halten.',
+     'D54': 'Langsam ablegen.'},
+    'Ball liegt still, Becken.',
+    'Ball nicht wegrollen oder mit den Fersen ziehen.'),
+   seq_of(_LB_KEYS),
+   {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.55, 0.30], 'lens': 35},
+   props=[G.matte((0.0, -0.45), 'y'), {'t': 'ball', 'r': LB_R, 'pt': 'BALL', 'color': '#3B4A6B'}], ground='floor',
+   soll={'A': {'huefteR': (90, 4), 'knieR': (90, 4)}})
