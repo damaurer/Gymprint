@@ -1920,3 +1920,70 @@ mv('ex-isometric-squat-to-failure', _IS,
    seq_of(_IS_KEYS),
    {'cam': [-3.3, -0.9, 0.80], 'target': [0.0, -0.05, 0.70], 'lens': 36},
    soll={'H': {'knieR': (100, 2), 'rumpf': (30, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2343 Jefferson-Kniebeuge ----------
+# Langhantel 2 × 20 kg längs zwischen den Beinen (von vorn nach hinten), rechte Hand 15 cm vor, linke 15 cm hinter der
+# Stangenmitte, Arme gestreckt, Schultern tief gezogen; Fersen 50 cm, Fußspitzen 20° außen. Absenken bis Knie 115°,
+# Rumpf 10° vor, Knie nach außen. Mit gestreckten Armen hängt die Stange nur so knapp unter dem Schritt (Netzprüfung:
+# oben 5 cm frei, unten berührt sie ihn fast).
+JF_X, JF_OUT, JF_KX = 0.25, 20.0, 0.6
+JF_HALF = 0.15                  # Hände 15 cm vor bzw. hinter der Stangenmitte
+JF_CLAV = 25.0                  # Schultern tief gezogen (Schlüsselbeine gesenkt)
+
+
+def jf_body(knee, lean, hy):
+    return bx_body(knee, lean, hy, JF_KX, x=JF_X, out=JF_OUT)
+
+
+def jf_bar(p):
+    """Stange längs (y) unter der Körpermitte, rechte Hand vorn, linke hinten, Arme gestreckt (der kürzere Arm
+    bestimmt die Höhe, der andere beugt minimal)."""
+    from ablauf_carry import arm_exact, _arm_len
+    from ablauf_lib import turn
+    p = turn(turn(p, ['clavL'], JF_CLAV, 'y'), ['clavR'], -JF_CLAV, 'y')
+    S = {sd: joint(p, 'upperarm' + sd) for sd in 'LR'}
+    yc = (S['L'][1] + S['R'][1]) / 2
+    hand = {'R': yc - JF_HALF, 'L': yc + JF_HALF}
+    z = max(S[sd][2] - math.sqrt(max((_arm_len(sd) - 1e-4) ** 2 - S[sd][0] ** 2 - (hand[sd] - S[sd][1]) ** 2, 0.0))
+            for sd in 'LR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [0.0, hand[sd], z], [sx * 1.0, 0.0, 0.3])
+    return dict(p, BBx=0.0, BBy=yc, BBz=z)
+
+
+JF_TOP, JF_LOW = (4.0, 0.0, 0.0), (115.0, 10.0, 0.06)
+
+
+def jf_pose(knee, lean, hy):
+    return jf_bar(jf_body(knee, lean, hy))
+
+
+def jf_poses():
+    T, B = jf_pose(*JF_TOP), jf_pose(*JF_LOW)
+    keys = [(0, 'T', T)]
+    for f in range(6, 48, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * f / 48)
+        keys.append((f, 'D%d' % f, jf_pose(*[JF_TOP[i] + (JF_LOW[i] - JF_TOP[i]) * s for i in range(3)])))
+    keys += [(48, 'B', B), (53, 'B1', B)]
+    for f in range(59, 86, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 53) / 33)
+        keys.append((f, 'U%d' % f, jf_pose(*[JF_LOW[i] + (JF_TOP[i] - JF_LOW[i]) * s for i in range(3)])))
+    keys.append((86, 'T1', T))
+    return timed(keys, 96)
+
+
+_JF, _JF_KEYS = jf_poses()
+mv('ex-jefferson-squats', _JF,
+   ('Langhantel 2 × 20 kg (Ø 45 cm) längs zwischen den Füßen; Fersen 50 cm, Fußspitzen 20° außen; rechte Hand 15 cm '
+    'vor, linke 15 cm hinter der Stangenmitte (Neutralgriff), Arme gestreckt, Schultern tief gezogen; stehend hängt die '
+    'Stange 79 cm hoch, knapp unter dem Schritt; Rumpf senkrecht.',
+    {'D24': 'Senkrecht absenken: Knie vor und außen, Becken leicht zurück.',
+     'B': 'Unten: Knie 115°, Rumpf 10° vor, Hüftgelenk 50 cm; Stange 36 cm (Scheiben 13 cm über dem Boden).',
+     'U71': 'Aufstehen aus den Beinen, Arme bleiben gestreckt.'},
+    'Arme gestreckt, Stange waagrecht, Rumpf aufrecht, kein Verdrehen.',
+    'Rumpf dreht sich zur Seite; Arme ziehen.'),
+   seq_of(_JF_KEYS),
+   {'cam': [-2.3, -2.3, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 32},
+   props=_GR.langhantel('BB', achse='y', scheibe=SQ_PLATE),
+   soll={'B': {'knieR': (115, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (4, 2)}})
