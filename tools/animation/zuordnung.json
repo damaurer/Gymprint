@@ -2595,7 +2595,7 @@
   "motion": "m-muscle-up"
  },
  "ex-narrow-stance-hack-squats": {
-  "motion": "m-hack-squat-narrow"
+  "motion": "a-narrow-stance-hack-squats"
  },
  "ex-narrow-stance-leg-press": {
   "motion": "m-leg-press-narrow"

@@ -16,7 +16,8 @@ Wie [Hack Squat](ex-hacksquat.md), aber Fersen 15 cm auseinander, Fußspitzen 10
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Schlitten 58 cm hinab; Knie 5 → 110°, Knie 12 cm über die Zehen, parallel; Hüfte 90°.
+1. **Absenken (0,0–2,0 s):** Schlitten 36 cm hinab; Knie 5 → 110°, Knie bis 3 cm hinter die Zehenspitzen, parallel;
+   Hüfte 45°.
 2. **Umkehr (2,0–2,2 s).**
 3. **Hochdrücken (2,2–3,6 s).**
 4. **Oben (3,6–4,0 s).**
@@ -25,8 +26,8 @@ Wie [Hack Squat](ex-hacksquat.md), aber Fersen 15 cm auseinander, Fußspitzen 10
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schlitten | oben | 58 cm tiefer | 45°-Gerade |
-| Knie | 15 cm auseinander | gleich, 12 cm vor den Zehen | Bogen |
+| Schlitten | oben | 36 cm tiefer | 45°-Gerade |
+| Knie | 15 cm auseinander | gleich, 3 cm hinter den Zehenspitzen | Bogen |
 
 ## Bleibt ruhig
 

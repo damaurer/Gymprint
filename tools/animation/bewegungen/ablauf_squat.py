@@ -2704,3 +2704,69 @@ mv('ex-lying-machine-squat', _LM,
    {'cam': [-2.6, 0.9, 1.70], 'target': [0.0, 0.20, 0.60], 'lens': 38},
    props=lm_props(), ground='none',
    soll={'B': {'knieR': (100, 2), 'huefteR': (100, 2), 'rumpf': (-70, 2)}, 'T': {'knieR': (5, 2), 'huefteR': (34, 2)}})
+
+
+# ---------- #2355 Hack Squat eng ----------
+# Wie #2340, Fersen 15 cm auseinander, Fußspitzen 10° außen, Füße 5 cm tiefer auf der Platte. Knie 5 → 110°: der
+# Schlitten fährt 36 cm hinab, die Hüfte beugt 45°, die Knie bleiben parallel und kommen bis 3 cm hinter die
+# Zehenspitzen. 4,0 s mit kurzer Umkehr.
+HN_X, HN_OUT, HN_LOWER = 0.075, 10.0, 0.05
+
+
+def hn_foot(sx, out):
+    a = math.radians(HM_PLATE - math.degrees(math.atan(0.15)))
+    o = math.radians(out)
+    return [sx * math.sin(o) * math.cos(a), -math.cos(o) * math.cos(a), math.sin(a)]
+
+
+def hn_ankles(x, lower):
+    """Sprunggelenke wie HM_ANK, x neben der Mitte und lower m auf der Platte (20°) tiefer."""
+    pa = math.radians(HM_PLATE)
+    return {sd: [sx * x, HM_ANK[sd][1] + lower * math.cos(pa), HM_ANK[sd][2] - lower * math.sin(pa)]
+            for sd, sx in (('L', 1), ('R', -1))}
+
+
+HN_ANK = hn_ankles(HN_X, HN_LOWER)
+
+
+def hn_pose(s, ank=HN_ANK, out=HN_OUT, pole=0.0):
+    hy, hz = HM_H0[0] + s * HM_U[0], HM_H0[1] + s * HM_U[1]
+    p = body((0.0, hy, hz), HM_LEAN, head=-30)
+    for sd, sx in (('L', 1), ('R', -1)):
+        fd = hn_foot(sx, out)
+        p = ankle_to(p, sd, ank[sd], pole=(sx * pole, -_C, _C), foot=fd)
+        p['foot' + sd] = dir_to('foot' + sd, fd)
+    return hm_grip(dict(p, SLEDx=0.0, SLEDy=hy, SLEDz=hz), (hy, hz))
+
+
+HN_TOP, HN_LOW = -0.0277, 0.3330          # Knie 5° bzw. 110° (Bisektion)
+
+
+def hn_poses():
+    keys = []
+    for f in range(0, 48, 4):
+        keys.append((f, 'T' if f == 0 else 'D%d' % f,
+                     hn_pose(HN_TOP + (HN_LOW - HN_TOP) * (0.5 - 0.5 * math.cos(math.pi * f / 48)))))
+    B = hn_pose(HN_LOW)
+    keys += [(48, 'B', B), (53, 'B1', B)]
+    for f in range(57, 86, 4):
+        keys.append((f, 'U%d' % f,
+                     hn_pose(HN_LOW + (HN_TOP - HN_LOW) * (0.5 - 0.5 * math.cos(math.pi * (f - 53) / 33)))))
+    keys.append((86, 'T1', keys[0][2]))
+    return timed(keys, 96)
+
+
+_HN, _HN_KEYS = hn_poses()
+mv('ex-narrow-stance-hack-squats', _HN,
+   ('Hackenschmidt-Maschine, je 2 × 20 kg: Rücken flach am Polster (45° zurück), Schultern unter den Polstern, Hände an '
+    'den Seitengriffen; Füße eng und 5 cm tiefer auf der Platte, Fersen 15 cm auseinander, Fußspitzen 10° außen; '
+    'Knie 5°.',
+    {'D24': 'Absenken: der Schlitten gleitet die Schiene hinab, die Knie wandern parallel nach vorn.',
+     'B': 'Unten: Schlitten 36 cm tiefer, Knie 110°, Hüfte 45°, Knie 3 cm hinter den Zehenspitzen; kurze Umkehr.',
+     'U69': 'Hochdrücken.'},
+    'Rücken am Polster, Knie parallel.',
+    'Knie fallen nach innen; Fersen heben.'),
+   seq_of(_HN_KEYS),
+   {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, -0.10, 0.75], 'lens': 30},
+   props=hm_props(), ground='none',
+   soll={'B': {'knieR': (110, 2), 'huefteR': (45, 3), 'knieabstand': (16, 2)}, 'T': {'knieR': (5, 2)}})
