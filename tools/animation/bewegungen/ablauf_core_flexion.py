@@ -985,3 +985,48 @@ mv('ex-cablecrunch', _KC,
    + [{'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.013, 'color': '#15171C'}],
    ground='floor',
    soll={'A': {'knieR': (97, 4)}})
+
+
+# ---------- #2414 Beinheben im Captain's Chair ----------
+# Aufrechter Rumpf, Oberarme senkrecht, Ellbogen 90° auf den Unterarmpolstern (Ellbogengelenk 125 cm), Unterarme
+# waagerecht nach vorn, Hände an den senkrechten Griffen. Die gestreckten Beine heben in der Hüfte (Weltrichtung).
+CC_ELB = 1.25
+
+
+def cc_pose(hip):
+    from ablauf_carry import _blen
+    from ablauf_lib import body, leg_dir
+    p = body((0.0, 0.0, 1.0), 0.0)
+    S = joint(p, 'upperarmR')
+    p['dz'] += CC_ELB + _blen('upperarmR') - S[2]
+    a = math.radians(hip)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = leg_dir(p, sd, [sx * 0.02, -math.sin(a), -math.cos(a)],
+                    foot=[0.0, -math.sin(a + math.radians(70)), -math.cos(a + math.radians(70))])
+        S = joint(p, 'upperarm' + sd)
+        lf = _blen('forearm' + sd) + 0.45 * _blen('hand' + sd)
+        p = arm_exact_(p, sd, [S[0], S[1] - lf, CC_ELB], [0.0, 0.3, -1.0])
+    return p
+
+
+CC_BACK = 0.12                        # Vorderfläche des Rückenpolsters (Netz der Figur geprüft)
+
+
+def cc_props(p):
+    e = joint(p, 'forearmR')
+    return G.captains_chair(round(abs(e[0]), 3), round(e[1], 3), CC_ELB, CC_BACK)
+
+
+_CC = {'A': cc_pose(0.0), 'M': cc_pose(45.0), 'B': cc_pose(90.0)}
+mv('ex-captains-chair-leg-raise', _CC,
+   ("Captain's Chair: Unterarme auf den Polstern (Ellbogen 125 cm, 90°), Hände an den Griffen, Rücken am Polster; "
+    'Schultergelenke 154 cm, Hüftgelenk 103 cm, Beine gestreckt hängend.',
+    {'M': 'Die gestreckten Beine heben in der Hüfte.',
+     'B': 'Hüfte 90°, Füße auf Hüfthöhe (103 cm) vor dem Polster; kurz halten.',
+     'A': 'Langsam senken bis zum gestreckten Hang.'},
+    'Rücken am Polster, Unterarme.',
+    'Nicht schwingen.'),
+   [['A', 'M', 17], ['M', 'B', 17], ['B', 'B', 10], ['B', 'M', 21], ['M', 'A', 21]],
+   {'cam': [-2.2, -2.6, 1.40], 'target': [0.0, -0.20, 1.00], 'lens': 36},
+   props=cc_props(_CC['A']),
+   soll={'A': {'ellbogenR': (90, 3)}, 'B': {'huefteR': (90, 4), 'knieR': (0, 4)}})

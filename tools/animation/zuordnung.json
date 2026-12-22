@@ -770,7 +770,7 @@
   "motion": "m-roll-calves"
  },
  "ex-captains-chair-leg-raise": {
-  "motion": "m-captains-leg-raise"
+  "motion": "a-captains-chair-leg-raise"
  },
  "ex-car-deadlift": {
   "motion": "m-frame-deadlift"

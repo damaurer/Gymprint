@@ -1085,3 +1085,32 @@ def bauchmaschine(hip_y, sitz=0.45, achse=(0.0, 0.68), stapel_pt='STK'):
     out.append(rohr([0.0, fy, 0.20], [0.0, fy + 0.05, 0.05], 0.025, SCHWARZ, 0.3))
     out.append(quader(-0.18, 0.18, fy - 0.05, fy + 0.25, 0.05, 0.07, SCHWARZ))                 # Fußplatte
     return out
+
+
+def captains_chair(pad_x, elb_y, elb_z, back_y):
+    """Captain's Chair (dip-barren.md): Unterarmpolster 60 × 10 cm bei x ±pad_x mit der Oberkante 4,5 cm unter den
+    Ellbogengelenken (elb_z), hinten 5 cm hinter dem Ellbogen; senkrechte Handgriffe (15 cm) vorn; Rückenpolster
+    55 × 30 cm von 110 bis 165 cm, Vorderfläche bei back_y; zwei Pfosten dahinter, Seitenrahmen und Fußtritte 40 cm."""
+    top = elb_z - 0.045
+    y0, y1 = elb_y + 0.05, elb_y - 0.55          # hinten, vorn (vorn = −y)
+    out = []
+    post_y = back_y + 0.14
+    for sx in (1, -1):
+        x = sx * pad_x
+        out.append(quader(x - 0.05, x + 0.05, y1, y0, top - 0.07, top, POLSTER))                    # Unterarmpolster
+        out.append(quader(x - 0.03, x + 0.03, y1 + 0.02, y0, top - 0.11, top - 0.07, SCHWARZ))      # Träger
+        out.append(rohr([x, y1 + 0.03, top], [x, y1 + 0.03, top + 0.15], 0.016, '#2B2F38'))         # Griff
+        out.append(rohr([x, y1 + 0.03, top - 0.11], [x, y1 + 0.03, top], 0.02, SCHWARZ))
+        px = sx * (pad_x + 0.08)
+        out.append(rohr([px, post_y, 0.0], [px, post_y, 1.75], 0.035, SCHWARZ))                    # Pfosten
+        out.append(rohr([px, post_y, top - 0.09], [x, y0 - 0.02, top - 0.09], 0.025, SCHWARZ))     # Arm zum Polster
+        out.append(rohr([x, y1 + 0.08, top - 0.11], [px, y1 + 0.08, top - 0.11], 0.025, SCHWARZ))  # Querstück
+        out.append(rohr([px, y1 + 0.08, top - 0.11], [px, post_y + 0.05, 0.45], 0.025, SCHWARZ))   # Strebe außen
+        out.append(quader(px - 0.04, px + 0.04, post_y - 0.55, post_y + 0.25, 0.0, 0.05, SCHWARZ))  # Fuß
+        out.append(quader(x - 0.06 + sx * 0.02, x + 0.06 + sx * 0.02, post_y - 0.30, post_y - 0.08, 0.37, 0.40,
+                          SCHWARZ))                                                                   # Fußtritt
+        out.append(rohr([px, post_y - 0.19, 0.0], [px, post_y - 0.19, 0.38], 0.02, SCHWARZ))
+    out.append(quader(-0.15, 0.15, back_y, back_y + 0.08, 1.10, 1.65, POLSTER))                     # Rückenpolster
+    out.append(quader(-(pad_x + 0.08), pad_x + 0.08, post_y - 0.06, post_y - 0.02, 1.30, 1.40, SCHWARZ))
+    out.append(quader(-(pad_x + 0.08), pad_x + 0.08, post_y - 0.03, post_y + 0.03, 1.72, 1.78, SCHWARZ))
+    return out
