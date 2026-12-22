@@ -4244,7 +4244,7 @@
   "motion": "m-roll-thoracic-ext"
  },
  "ex-thruster": {
-  "motion": "m-thruster"
+  "motion": "a-thruster"
  },
  "ex-tibialis-raises": {
   "motion": "a-tibialis-raises"

@@ -4828,3 +4828,89 @@ mv('ex-sumo-squats', _SU,
    {'cam': [0.0, -4.0, 0.90], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.71) + _GR.rack(0.0, 0.60, haken=1.37, ablage=0.70),
    soll={'B': {'knieR': (105, 2), 'rumpf': (25, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2389 Thruster ----------
+# Langhantel mit 2 × 10-kg-Bumpern im Frontgriff mit voller Hand (Hände 50 cm, Handgelenk gestreckt, Oberarme 18° unter
+# der Waagrechten), Fersen 40 cm, Fußspitzen 15° außen, Stange über der Fußmitte. Absenken in 1,2 s bis Knie 120°,
+# Rumpf 18° vor; explosiv aufstehen (0,7 s), ab Stange 130 cm drücken die Arme schon (bis 2,4 s), der Kopf weicht
+# 4 cm zurück; Arme gestreckt über der Fußmitte. In 1,0 s zurück auf die Schultern.
+TR_GX = 0.25
+TR_TOP, TR_LOW = (4.0, 0.0), (120.0, 18.0)
+
+
+def tr_rack(p):
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    bar = [m[0], m[1] - 0.11, m[2] + 0.03]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = rack_arm(p, sd, bar, TR_GX, [sx * 0.3, -1.0, -0.25], (0.5, 0.85))
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+def tr_body(knee, lean):
+    """Frontgriff, Becken per Sekante so, dass die Stange über der Fußmitte liegt; gibt Pose und Beckenlage."""
+    def f(h):
+        return tr_rack(bx_body(knee, lean, h, 0.45, x=0.20, out=15.0))
+    h0, h1 = 0.05, 0.10
+    e0, e1 = f(h0)['BBy'] - SQ_Y, f(h1)['BBy'] - SQ_Y
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - SQ_Y
+    return f(h1), h1
+
+
+def tr_pose(knee, lean, s=0.0):
+    """s: Anteil des Drückens (0 Frontgriff, 1 Arme gestreckt über der Fußmitte); der Kopf weicht dabei zurück."""
+    from ablauf_lib import turn
+    r, hy = tr_body(knee, lean)
+    if s <= 0.0:
+        return r
+    b = bx_body(knee, lean, hy, 0.45, x=0.20, out=15.0)
+    b = turn(b, ['neck', 'head'], -15.0 * math.sin(math.pi * min(s * 1.6, 1.0)), 'x')
+    o = OL['lb_over'](b, SQ_Y, TR_GX)
+    bar = [0.0, r['BBy'] + (o['BBy'] - r['BBy']) * s, r['BBz'] + (o['BBz'] - r['BBz']) * s]
+    return OL['lb_set'](b, bar, TR_GX, pole=lambda sx: [sx * (0.3 + 0.7 * s), -1.0 + 1.25 * s, -0.25 + 0.1 * s])
+
+
+tr_pose = _memo(tr_pose)
+
+
+def tr_poses():
+    def at(a, b, s, press=0.0):
+        return tr_pose(*[round(a[i] + (b[i] - a[i]) * s, 4) for i in range(2)], round(press, 4))
+    T = at(TR_TOP, TR_LOW, 0.0)
+    keys = [(0, 'T', T)]
+    for f in range(5, 29, 5):
+        keys.append((f, 'D%d' % f, at(TR_TOP, TR_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 29))))
+    keys.append((29, 'B', at(TR_TOP, TR_LOW, 1.0)))
+    for f, pr in ((33, 0.0), (37, 0.0), (41, 0.08), (44, 0.25)):
+        keys.append((f, 'U%d' % f, at(TR_LOW, TR_TOP, 0.5 - 0.5 * math.cos(math.pi * (f - 29) / 17), pr)))
+    for f, pr in ((46, 0.38), (50, 0.65), (54, 0.9)):
+        keys.append((f, 'P%d' % f, at(TR_TOP, TR_LOW, 0.0, pr)))
+    keys.append((58, 'O', at(TR_TOP, TR_LOW, 0.0, 1.0)))
+    for f, pr in ((64, 0.75), (70, 0.45), (76, 0.15)):
+        keys.append((f, 'R%d' % f, at(TR_TOP, TR_LOW, 0.0, pr)))
+    keys.append((82, 'T1', T))
+    return timed(keys, 82)
+
+
+_TR, _TR_KEYS = tr_poses()
+mv('ex-thruster', _TR,
+   ('Langhantel mit 2 × 10-kg-Bumpern im Frontgriff: Hände 50 cm, ganze Hand um die Stange, Handgelenke gestreckt, '
+    'Oberarme 18° unter der Waagrechten; Stange auf den vorderen Schultern über der Fußmitte; Fersen 40 cm, '
+    'Fußspitzen 15° außen; Rumpf aufrecht.',
+    {'D15': 'Frontkniebeuge: Becken zurück und tief, Ellbogen vorn.',
+     'B': 'Unten: Knie 120°, Rumpf 18° vor, Hüftgelenk 44 cm; Stange 94 cm.',
+     'U41': 'Explosiv aufstehen; ab Stange 130 cm beginnen die Arme zu drücken.',
+     'P50': 'Die Stange steigt senkrecht, der Kopf weicht 4 cm zurück.',
+     'O': 'Oben: Arme gestreckt, Stange über der Fußmitte (203 cm), Kopf wieder unter der Stange.',
+     'R70': 'Zurück auf die Schultern und direkt in die nächste Hocke.'},
+    'Fersen am Boden, Rumpf aufrecht.',
+    'Pause zwischen Aufstehen und Drücken; Stange vor dem Gesicht; Hohlkreuz oben.'),
+   seq_of(_TR_KEYS),
+   {'cam': [-3.5, -3.5, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 38},
+   props=_GR.langhantel('BB', scheibe=(0.225, 0.045, '#1C1E24'), innen=0.69),
+   soll={'B': {'knieR': (120, 2), 'rumpf': (18, 2)}, 'O': {'ellbogenR': (3, 3)}})
