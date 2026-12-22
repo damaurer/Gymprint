@@ -2343,3 +2343,38 @@ mv('ex-jackknife-sit-up', _JK,
    {'cam': [-2.6, -1.5, 1.10], 'target': [0.0, -0.40, 0.30], 'lens': 36},
    props=[mat(_JK_B)], ground='floor',
    soll={'A': {'knieR': (0, 3)}, 'O': {'huefteR': (110, 4), 'knieR': (0, 3)}})
+
+
+# ---------- #2440 Janda-Sit-up ----------
+# Rückenlage, Knie 90°, Füße flach, Arme gekreuzt (bf_arms w 0). Nach dem Spannen rollt zuerst die Brust ein (JS_THOR),
+# dann richtet sich der Rumpf um die Hüftgelenke auf, bis die Linie Hüfte–Schulter 60° steht.
+JS_THOR = 30.0
+
+
+def js_poses():
+    base = cf_base()
+    top = round(_bis(lambda t: bf_line(cf_curl(base, t, JS_THOR))[0] - 60.0, 0.0, 90.0), 3)
+
+    def at(e):
+        e = round(e, 4)
+        return bf_arms(cf_curl(base, top * max(0.0, (e - 0.3) / 0.7), JS_THOR * min(1.0, e / 0.3), head=10.0 * e), 0.0)
+    keys = [(0, 'A', at(0.0)), (12, 'S', at(0.0))]
+    keys += [(12 + f, 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 48))) for f in (8, 16, 24, 32, 40)]
+    keys.append((60, 'O', at(1.0)))
+    keys += [(60 + f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * f / 60))) for f in (10, 20, 30, 40, 50)]
+    return timed(keys, 120), base
+
+
+(_JS, _JS_KEYS), _JS_B = js_poses()
+mv('ex-janda-sit-up', _JS,
+   ('Rückenlage, Knie 90°, Füße flach, Arme vor der Brust gekreuzt.',
+    {'S': 'Fersen ziehen gegen den Boden Richtung Gesäß (ohne zu rutschen), das Gesäß ist fest.',
+     'U24': 'Wirbel für Wirbel aufrollen.',
+     'O': 'Oben: Rumpf 60°.',
+     'D30': 'Langsam ablegen.'},
+    'Fersen, Füße, Gesäß.',
+    'Füße heben nicht ab.'),
+   seq_of(_JS_KEYS),
+   {'cam': [-2.4, -1.6, 1.20], 'target': [0.0, -0.35, 0.30], 'lens': 36},
+   props=[mat(_JS_B)], ground='floor',
+   soll={'A': {'knieR': (90, 3)}, 'O': {'knieR': (90, 3)}})

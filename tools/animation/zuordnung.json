@@ -2013,7 +2013,7 @@
   "motion": "a-jackknife-sit-up"
  },
  "ex-janda-sit-up": {
-  "motion": "m-situp-janda"
+  "motion": "a-janda-sit-up"
  },
  "ex-jefferson-squats": {
   "motion": "a-jefferson-squats"

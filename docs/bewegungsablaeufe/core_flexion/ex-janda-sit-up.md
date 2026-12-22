@@ -18,14 +18,14 @@ Rückenlage, Knie 90°, Füße flach, Arme vor der Brust gekreuzt.
 ## Ablauf (eine Wiederholung 5,0 s)
 
 1. **Spannen (0,0–0,5 s):** Fersen ziehen gegen den Boden Richtung Gesäß (ohne zu rutschen), Gesäß fest.
-2. **Aufrollen (0,5–2,5 s):** Wirbel für Wirbel, bis der Rumpf 60° steht; Schultergelenke 8 → 48 cm.
+2. **Aufrollen (0,5–2,5 s):** Wirbel für Wirbel, bis der Rumpf 60° steht; Schultergelenke 9 → 49 cm.
 3. **Ablegen (2,5–5,0 s):** langsam.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenk | 8 cm | 48 cm | Bogen |
+| Schultergelenk | 9 cm | 49 cm | Bogen |
 
 ## Bleibt ruhig
 
