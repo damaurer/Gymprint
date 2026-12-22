@@ -3598,3 +3598,143 @@ mv('ex-reverse-band-power-squat', _PW,
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.32, ablage=0.60) +
    _GR.rack_band_oben('BB'),
    soll={'B': {'knieR': (105, 2), 'huefteR': (120, 4), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2370 Sandsack laden ----------
+# Sandsack 60 kg (Ø 40 cm, 70 cm) liegt quer 2 cm vor den Fußspitzen, Füße schulterbreit (Fersen 34 cm). Aus der Hocke
+# (Hüftgelenk 51 cm, Rumpf 45° vor) umschlingen, auf die Oberschenkel rollen (Hüftgelenk 66 cm), an die Brust (Mitte
+# 130 cm); sechs Schritte zu 50 cm, Rumpf 10° zurück (Bauteile aus ablauf_carry, Sack als Linie SBA–SBB). Vor der
+# Plattform (120 cm hoch) 20 cm in die Knie, explosiv strecken (Fersen 8 cm hoch, Sack 145 cm) und nach vorn auflegen;
+# loslassen, zwei Schritte zurück. Feste Kamera im Profil; die Figur geht 3 m.
+CA = importlib.import_module('ablauf_carry')
+SD_FX = 0.17
+SD_F0 = {'L': (SD_FX, 0.0), 'R': (-SD_FX, 0.0)}
+SD_WALK_LEAN = -10
+SD_PLAT_H = 1.20
+SD_DIST = 3.0
+SD_HIP = 0.925
+SD_PUSH = (0.06, 0.06, 15, 20)   # Becken vor, höher, Rumpf vor, Fersen (Grad): Arme schieben den Sack auf die Plattform
+SD_EDGE = 0.48           # Vorderkante der Plattform vor den Sprunggelenken: Sack in der Hocke (vorn 47 cm) frei
+SD_OFF = -1.9            # ganze Szene 1,9 m zurück: Mitte des Wegs im Bühnenlicht
+
+
+def sd_move(p, yv):
+    """Pose um yv nach vorn (Welt −y) verschieben, Sackpunkte mit."""
+    yv += SD_OFF
+    q = dict(p, dy=p['dy'] - yv)
+    for k in ('SBAy', 'SBBy'):
+        if k in q:
+            q[k] -= yv
+    return q
+
+
+def sd_chest(p, z=None, fwd=0.27):
+    S = joint(p, 'upperarmR')
+    return CA.sb_hug(p, (0.0, -S[1] + fwd, S[2] - 0.13 if z is None else z))
+
+
+def sd_hang(p):
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + side)
+        r = CA._arm_len(side) - 1e-4
+        p = CA.arm_exact(p, side, [S[0] + sx * 0.05, S[1], S[2] - math.sqrt(r * r - 0.0025)], [sx * 0.3, 1.0, 0.0])
+    return p
+
+
+def sd_start():
+    s = CA.figure((0.0, -0.05, 0.50), 40, 50, SD_F0, head=35)
+    for side, sx in (('L', 1), ('R', -1)):
+        S = joint(s, 'upperarm' + side)
+        t = CA._w((sx * 0.12, CA.SB_Y0 + 0.10, 0.10))
+        d = CA._norm([t[i] - S[i] for i in range(3)])
+        s = CA.arm_exact(s, side, [S[i] + 0.60 * d[i] for i in range(3)], [sx * 1.0, 0.0, -0.3])
+    s = CA.sandbag(s, (0.0, CA.SB_Y0, CA.SB_R))
+    lap = CA.figure((0.0, -0.05, 0.66), 25, 35, SD_F0, head=10)
+    k = fk(lap, ROOT0)['thighR'][1]
+    lap = CA.sb_hug(lap, (0.0, -k[1] - 0.04, k[2] + 0.20), under=0.0, fwd=0.06)
+    ch = sd_chest(CA.figure((0.0, 0.0, SD_HIP), SD_WALK_LEAN, SD_WALK_LEAN, SD_F0, head=-5))
+    return s, lap, ch
+
+
+def sd_walk():
+    return CA.walk4(0.0, 0.50, 0.89, SD_HIP, 0.05, 0.125, lean=SD_WALK_LEAN, head=-5, arms=sd_chest)
+
+
+def sd_load():
+    dip = sd_chest(CA.figure((0.0, -0.03, SD_HIP - 0.20), 5, 5, SD_F0, head=-5))
+    ext0 = CA.figure((0.0, 0.0, SD_HIP + 0.075), -5, -5, SD_F0, heel=30, head=-5)
+    S = joint(ext0, 'upperarmR')
+    yx = -S[1] + 0.27
+    ext = CA.sb_hug(ext0, (0.0, yx, 1.45))
+    push0 = CA.figure((0.0, SD_PUSH[0], SD_HIP + SD_PUSH[1]), SD_PUSH[2], SD_PUSH[2], SD_F0, heel=SD_PUSH[3], head=-5)
+    yp = SD_EDGE + 0.17
+    push = dict(push0)
+    for side, sx in (('L', 1), ('R', -1)):      # Handflächen hinten am Sack, Ellbogen fast gestreckt
+        push = CA.arm_exact(push, side, CA._w((sx * 0.14, yp - CA.SB_R + 0.01, SD_PLAT_H + CA.SB_R)),
+                            [sx * 0.6, 0.0, -1.0])
+    push = CA.sandbag(push, (0.0, yp, SD_PLAT_H + CA.SB_R + 0.02))
+    rest = CA.sandbag(sd_hang(CA.figure((0.0, 0.0, SD_HIP), 0, 0, SD_F0, head=-5)), (0.0, yp, SD_PLAT_H + CA.SB_R))
+    return dip, ext, push, rest, yp
+
+
+def sd_step(hip_y, z, feet, swing=None, lift=0.05):
+    """Stand mit hängenden Armen: Becken bei hip_y (vorn +), Füße feet = {Seite: y_vorn}; swing = (Seite, y_vorn)
+    hebt diesen Fuß lift hoch."""
+    from ablauf_lib import ankle_to, dir_to
+    p = CA.figure((0.0, hip_y, z), 0, 0, {sd: (SD_FX if sd == 'L' else -SD_FX, y) for sd, y in feet.items()},
+                  head=-5)
+    if swing:
+        sd, y = swing
+        x = SD_FX if sd == 'L' else -SD_FX
+        p = ankle_to(p, sd, [x, -y, CA.ANKLE_Z + lift], pole=(0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, CA.foot_dir(0.0, out=0.0, down=0))
+    return sd_hang(p)
+
+
+def sd_poses():
+    s, lap, ch = sd_start()
+    w = sd_walk()
+    dip, ext, push, rest, yp = sd_load()
+    put = CA.sandbag(push, (0.0, yp, SD_PLAT_H + CA.SB_R))
+    bag = {k: rest[k] for k in ('SBAx', 'SBAy', 'SBAz', 'SBBx', 'SBBy', 'SBBz')}
+    walk = [('D', 0.0), ('A', 0.25), ('B', 0.5), ('C', 0.75), ('D', 1.0), ('A', 1.25), ('B', 1.5), ('C', 1.75),
+            ('D', 2.0), ('A', 2.25), ('B', 2.5), ('C', 2.75), ('D', 3.0)]
+    keys = [(0, 'S', sd_move(s, 0.0)), (5, 'S1', sd_move(s, 0.0)), (14, 'L', sd_move(lap, 0.0)),
+            (29, 'CH', sd_move(ch, 0.0))]
+    for i, (k, yv) in enumerate(walk):
+        keys.append((33 + 4 * i, 'W%d' % i, sd_move(w[k], yv)))
+    back = [(127, 'K1', sd_step(0.0, SD_HIP, {'L': 0.0}, ('R', -0.12))),
+            (132, 'K2', sd_step(-0.15, 0.90, {'L': 0.0, 'R': -0.30})),
+            (137, 'K3', sd_step(-0.30, SD_HIP, {'R': -0.30}, ('L', -0.25))),
+            (141, 'K4', sd_step(-0.30, SD_HIP, {'L': -0.30, 'R': -0.30}))]
+    keys += [(86, 'E', sd_move(ch, SD_DIST)), (94, 'DIP', sd_move(dip, SD_DIST)), (102, 'X', sd_move(ext, SD_DIST)),
+             (110, 'P', sd_move(push, SD_DIST)), (115, 'P1', sd_move(put, SD_DIST)),
+             (121, 'R', sd_move(rest, SD_DIST))]
+    keys += [(f, n, sd_move(dict(p, **bag), SD_DIST)) for f, n, p in back]
+    return timed(keys, 144), yp
+
+
+def sd_props(yp):
+    e = -(SD_DIST + SD_OFF + SD_EDGE)
+    return [_GR.quader(-0.30, 0.30, e - 0.60, e, 0.0, SD_PLAT_H - 0.03, '#2A2D33'),
+            _GR.quader(-0.32, 0.32, e - 0.62, e + 0.02, SD_PLAT_H - 0.03, SD_PLAT_H, '#14161A')] + CA.sb_props()
+
+
+(_SD, _SD_KEYS), _SD_YP = sd_poses()
+mv('ex-sandbag-load', _SD,
+   ('Sandsack 60 kg (Ø 40 cm, 70 cm) liegt quer 2 cm vor den Fußspitzen; Füße schulterbreit; Ladeplattform 120 cm '
+    'hoch, 3 m entfernt (im Wettkampf 15 m).',
+    {'S': 'Tiefe Hocke: Hüftgelenk 51 cm, Rumpf 45° vor, Rücken leicht rund; beide Arme umschlingen den Sack unten.',
+     'L': 'Hüfte und Knie strecken, der Sack rollt auf die Oberschenkel (Hüftgelenk 66 cm).',
+     'CH': 'Hüftstreckung, der Sack wird an die Brust gezogen (Mitte 130 cm), Unterarme darunter gekreuzt.',
+     'W6': 'Sechs kurze Schritte zu je 50 cm zur Plattform, Rumpf 10° zurückgelehnt.',
+     'DIP': 'Vor der Plattform 20 cm in die Knie.',
+     'X': 'Explosiv Hüfte, Knie und Sprunggelenke strecken (Fersen 8 cm hoch), der Sack steigt auf 145 cm.',
+     'P1': 'Nach vorn auf die Plattform schieben: Sackunterseite liegt auf 120 cm.',
+     'K2': 'Loslassen, zurücktreten.'},
+    'Sack bleibt eng am Körper, Rücken möglichst gerade.',
+    'Sack auf der Schulter; Sack fällt wieder herunter.'),
+   seq_of(_SD_KEYS),
+   {'cam': [-5.8, 0.0, 1.10], 'target': [0.0, 0.0, 0.90], 'lens': 32},
+   props=sd_props(_SD_YP),
+   soll={'S': {'knieR': (118, 3), 'rumpf': (47, 3)}, 'CH': {'rumpf': (-10, 2)}})

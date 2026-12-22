@@ -15,17 +15,18 @@ auflegen.
 
 ## Ausgangsposition
 
-Füße links und rechts neben dem Sack, Fersen 60 cm; tiefe Hocke, Hüftgelenk 50 cm, Rumpf 45° vor, beide Arme
-umschlingen den Sack unten (Hände unter dem Sack ineinander, 10 cm über dem Boden).
+Sack liegt quer 2 cm vor den Fußspitzen, Füße schulterbreit (Fersen 34 cm); tiefe Hocke, Hüftgelenk 50 cm, Rumpf
+45° vor, beide Arme umschlingen den Sack unten (Hände an der fernen Seite, 10 cm über dem Boden). Plattform
+48 cm vor den Sprunggelenken des Ladestands, damit der Sack in der Hocke davor frei bleibt.
 
 ## Ablauf (Clip 6,0 s)
 
 1. **Hochziehen (0,0–1,2 s):** Hüfte streckt, Sack rollt auf die Oberschenkel (Hüftgelenk 50 → 65 cm), dann
-   Hüftstreckung, Sack wird an die Brust gezogen, Arme umschlingen ihn vor dem Brustbein (Sackmitte 120 cm).
+   Hüftstreckung, Sack wird an die Brust gezogen, Arme umschlingen ihn vor dem Brustbein (Sackmitte 130 cm).
 2. **Laufen (1,2–3,6 s):** sechs kurze Schritte zu je 50 cm zur Plattform, Rumpf 10° zurückgelehnt.
 3. **Laden (3,6–4,8 s):** vor der Plattform 20 cm in die Knie, dann explosiv Hüfte, Knie und Sprunggelenke strecken
-   (Fersen 8 cm hoch); Sack steigt 120 → 145 cm und wird nach vorn auf die Plattform geschoben (Sackunterseite
-   liegt auf 120 cm).
+      (Fersen 8 cm hoch); Sack steigt 130 → 145 cm und wird mit beiden Händen hinten am Sack nach vorn auf die
+   Plattform geschoben (Sackunterseite liegt auf 120 cm).
 4. **Loslassen (4,8–6,0 s):** Arme lösen, zurücktreten.
 
 ## Wege
