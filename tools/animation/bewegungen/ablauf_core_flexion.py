@@ -2462,3 +2462,60 @@ mv('ex-kettlebell-figure-8', _F8,
    {'cam': [-3.0, -1.4, 1.20], 'target': [0.0, -0.05, 0.60], 'lens': 38},
    props=f8_props(),
    soll={'A': {'knieR': (30, 3)}})
+
+
+# ---------- #2442 Kettlebell zwischen den Beinen übergeben ----------
+# Stand wie #2441 mit Fersen 60 cm. Der Griff läuft auf einem W: außen am rechten Knie – vorn – Mitte zwischen den Knien
+# (Übergabe, beide Hände am Henkel) – vorn – außen am linken Knie und zurück (u = −1 … 1). Die freie Hand wartet vor
+# ihrem Knie und kommt zur Übergabe.
+PB_AX, PB_FRONT = 0.38, 0.18
+
+
+def pb_body():
+    from ablauf_olympic import st_body
+    return st_body(30.0, 60.0, 0.30, 15.0)
+
+
+def pb_grip(base, u):
+    k = (joint(base, 'shinL')[1] + joint(base, 'shinR')[1]) / 2
+    return [PB_AX * u, k - PB_FRONT * math.sin(math.pi * abs(u)), F8_ZM + 0.06 * math.sin(math.pi * abs(u))]
+
+
+def pb_pose(base, u):
+    from ablauf_carry import _grip
+    from ablauf_olympic import KB_DROP
+    hold, free = ('R', 'L') if u <= 0 else ('L', 'R')
+    g = pb_grip(base, u)
+    p = arm_exact_(dict(base), hold, g, [(1 if hold == 'L' else -1) * 0.8, 0.2, -0.3])
+    sx = 1 if free == 'L' else -1
+    k = joint(base, 'shin' + free)
+    rest = [k[0] - sx * 0.02, k[1] - 0.12, k[2] + 0.12]
+    c = pb_grip(base, 0.0)
+    w = 1.0 - min(1.0, abs(u) / 0.6)
+    gf = [rest[i] + (c[i] - rest[i]) * w for i in range(3)]
+    p = arm_exact_(p, free, gf, [sx * 0.8, 0.2, -0.3])
+    G = _grip(p, hold)
+    return dict(p, KBx=G[0], KBy=G[1], KBz=G[2] - KB_DROP)
+
+
+def pb_poses():
+    base = pb_body()
+    us = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+    keys = [(round(29 * i / 8), 'A' if i == 0 else 'H%d' % i, pb_pose(base, u)) for i, u in enumerate(us)]
+    keys += [(29 + round(29 * i / 8), 'R%d' % i, pb_pose(base, u)) for i, u in enumerate(reversed(us)) if 0 < i < 8]
+    return timed(keys, 58)
+
+
+_PB, _PB_KEYS = pb_poses()
+mv('ex-kettlebell-pass-between-the-legs', _PB,
+   ('Breiter Stand (Fersen 60 cm), Knie 30°, Rumpf 60° vorgeneigt, Rücken gerade; Kettlebell 12 kg in der rechten '
+    'Hand außen am rechten Knie, die linke Hand vor dem linken Knie.',
+    {'H4': 'Die rechte Hand führt die Kettlebell vorn herum zwischen die Knie, die linke übernimmt.',
+     'H8': 'Die linke Hand führt sie nach vorn außen um das linke Knie.',
+     'R4': 'Gleicher Weg zurück zur rechten Hand.'},
+    'Rücken gerade, Füße.',
+    'Kein Rundrücken.'),
+   seq_of(_PB_KEYS),
+   {'cam': [-3.0, -1.4, 1.20], 'target': [0.0, -0.05, 0.60], 'lens': 38},
+   props=f8_props(),
+   soll={'A': {'knieR': (30, 3)}})

@@ -2100,7 +2100,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-kettlebell-pass-between-the-legs": {
-  "motion": "m-kb-pass-legs"
+  "motion": "a-kettlebell-pass-between-the-legs"
  },
  "ex-kettlebell-pirate-ships": {
   "motion": "m-pirate-ships"

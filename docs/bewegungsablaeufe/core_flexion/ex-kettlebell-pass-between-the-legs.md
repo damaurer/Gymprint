@@ -17,7 +17,8 @@ Fersen 60 cm, Knie 30°, Rumpf 60° vor; Kettlebell in der rechten Hand außen a
 ## Ablauf (ein Hin und Her 2,4 s)
 
 1. **Übergabe (0,0–0,6 s):** rechte Hand führt die Kettlebell nach vorn innen zwischen die Beine, linke Hand übernimmt
-   sie unter dem Schritt (30 cm hoch).
+   sie zwischen den Knien (Kugel 37 cm hoch; tiefer reicht der Arm bei
+   Rumpf 60° nicht).
 2. **Links außen (0,6–1,2 s):** linke Hand führt sie nach vorn außen um das linke Bein.
 3. **Zurück (1,2–2,4 s):** gleicher Weg zurück zur rechten Hand.
 
@@ -25,7 +26,7 @@ Fersen 60 cm, Knie 30°, Rumpf 60° vor; Kettlebell in der rechten Hand außen a
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kettlebell | außen rechts | außen links | W-Linie: außen–Mitte–außen, 25–40 cm hoch |
+| Kettlebell | außen rechts | außen links | W-Linie: außen–vorn (18 cm vor den Knien)–Mitte–vorn–außen, Kugel 37–43 cm hoch |
 
 ## Bleibt ruhig
 
