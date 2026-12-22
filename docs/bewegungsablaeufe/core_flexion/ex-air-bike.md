@@ -14,7 +14,8 @@ Knie, das andere Bein streckt sich schräg.
 ## Ausgangsposition
 
 Rückenlage, Lendenwirbelsäule am Boden, Hände neben dem Kopf (Fingerspitzen hinter den Ohren). Schulterblätter 8 cm
-abgehoben (Brustwirbelsäule 25°). Beide Beine angehoben: Hüfte 45°, Knie 90° (die Unterschenkel zeigen 45° schräg nach unten).
+abgehoben (Brustwirbelsäule 25°). Beide Beine angehoben: Hüfte 45°, Knie 90°
+(die Unterschenkel zeigen 45° schräg nach unten).
 
 ## Ablauf (eine Wiederholung beidseitig 2,4 s)
 
