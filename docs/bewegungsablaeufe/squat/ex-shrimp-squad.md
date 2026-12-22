@@ -20,8 +20,7 @@ Gesäß; rechtes Knie zeigt nach unten neben dem linken. Linker Arm hängt.
 
 1. **Absenken (0,0–2,0 s):** linkes Knie 3 → 118°, Knie 21 cm vor; Rumpf 40° vor; Hüftgelenk
    94 → 46 cm. Rechtes Knie (stärker gebeugt, 160°) sinkt 50 → 0 cm und tippt 19 cm hinter der linken Ferse auf
-   den Boden. Linker Arm hebt
-   gestreckt nach vorn bis waagrecht.
+      den Boden. Linker Arm hebt gestreckt nach vorn bis waagrecht.
 2. **Berühren (2,0–2,2 s):** nur antippen.
 3. **Aufstehen (2,2–3,6 s):** über die linke Ferse.
 4. **Oben (3,6–4,0 s).** Nach dem Satz Seitenwechsel.
