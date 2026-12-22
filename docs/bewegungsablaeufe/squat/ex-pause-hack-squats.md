@@ -16,7 +16,7 @@ Wie [Hack Squat](ex-hacksquat.md).
 
 ## Ablauf (eine Wiederholung 5,6 s)
 
-1. **Absenken (0,0–2,0 s):** Schlitten 65 cm hinab, Knie 5 → 110°.
+1. **Absenken (0,0–2,0 s):** Schlitten 37 cm hinab, Knie 5 → 110°.
 2. **Pause (2,0–3,6 s):** völlig still, Spannung bleibt, kein Federn.
 3. **Hochdrücken (3,6–5,2 s).**
 4. **Oben (5,2–5,6 s).**
@@ -25,7 +25,7 @@ Wie [Hack Squat](ex-hacksquat.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schlitten | oben | 65 cm tiefer | 45°-Gerade |
+| Schlitten | oben | 37 cm tiefer | 45°-Gerade |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Wippen in der Pause.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Halbprofil vorn rechts, Höhe 140 cm (im Profil verdecken Scheiben und Schulterpolster den Körper).

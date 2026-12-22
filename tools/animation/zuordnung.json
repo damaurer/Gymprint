@@ -2836,7 +2836,7 @@
   "motion": "m-bench-press-pause"
  },
  "ex-pause-hack-squats": {
-  "motion": "m-hack-squat-pause"
+  "motion": "a-pause-hack-squats"
  },
  "ex-pec-deck-rear-delt-fly": {
   "motion": "m-reverse-pec-deck"

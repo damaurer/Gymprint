@@ -3075,3 +3075,39 @@ mv('ex-overhead-squat', _OV,
    {'cam': [-2.6, -3.8, 1.30], 'target': [0.0, 0.0, 1.05], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=OL['CP_PLATE']),
    soll={'B': {'knieR': (120, 2), 'rumpf': (22, 2), 'ellbogenR': (2, 3)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2362 Hack Squat mit Pause ----------
+# Wie #2340, unten Knie 110° (Schlitten 37 cm tiefer), 1,6 s völlig still. 5,6 s.
+HP2_LOW = 0.3696                       # Knie 110° (Bisektion)
+
+
+def hq_at(s):
+    return hn_pose(HM_TOP + (HP2_LOW - HM_TOP) * s, HM_ANK, HM_OUT, 0.3)
+
+
+def hq_poses():
+    keys = [(0, 'T', hq_at(0.0))]
+    for f in range(4, 48, 4):
+        keys.append((f, 'D%d' % f, hq_at(0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    B = hq_at(1.0)
+    keys += [(48, 'B', B), (86, 'B1', B)]
+    for f in range(90, 125, 4):
+        keys.append((f, 'U%d' % f, hq_at(0.5 + 0.5 * math.cos(math.pi * (f - 86) / 39))))
+    keys.append((125, 'T1', keys[0][2]))
+    return timed(keys, 134)
+
+
+_HQ, _HQ_KEYS = hq_poses()
+mv('ex-pause-hack-squats', _HQ,
+   ('Hackenschmidt-Maschine, je 2 × 20 kg: Rücken flach am Polster (45° zurück), Schultern unter den Polstern, Hände an '
+    'den Seitengriffen; Füße in der Plattenmitte, Fersen 40 cm, Fußspitzen 15° außen; Knie 5°.',
+    {'D24': 'Absenken: der Schlitten gleitet die Schiene hinab.',
+     'B': 'Unten: Schlitten 37 cm tiefer, Knie 110°, Hüfte 56°; 1,6 s völlig still, die Spannung bleibt.',
+     'U105': 'Hochdrücken.'},
+    'Alles in der Pause.',
+    'Wippen in der Pause.'),
+   seq_of(_HQ_KEYS),
+   {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, -0.10, 0.75], 'lens': 30},
+   props=hm_props(), ground='none',
+   soll={'B': {'knieR': (110, 2)}, 'T': {'knieR': (5, 2)}})
