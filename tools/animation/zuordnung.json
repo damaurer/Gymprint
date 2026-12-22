@@ -1380,7 +1380,7 @@
   "motion": "m-elbow-circles"
  },
  "ex-elbow-to-knee": {
-  "motion": "m-elbow-to-knee"
+  "motion": "a-elbow-to-knee"
  },
  "ex-elbows-back": {
   "motion": "m-elbows-back"

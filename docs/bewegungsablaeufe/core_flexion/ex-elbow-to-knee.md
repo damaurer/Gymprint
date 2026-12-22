@@ -19,7 +19,8 @@ außen (Hüfte 60° außenrotiert). Hände hinter dem Kopf verschränkt, Schulte
 ## Ablauf (eine Wiederholung 3,0 s)
 
 1. **Einrollen und Drehen (0,0–1,2 s):** Brustwirbelsäule 40° gebeugt, Rumpf 35° nach rechts gedreht; linke Schulter
-   hebt 8 → 38 cm. Linker Ellbogen berührt das rechte Knie (45 cm hoch).
+   hebt 10 → 33 cm, die rechte bis 17 cm. Der linke Ellbogen schwenkt quer über die Brust Richtung rechtes Knie
+   (40 cm hoch), erreicht es mit diesen Winkeln aber nicht (63 cm Abstand; das Knie zeigt 33 cm nach außen).
 2. **Halten (1,2–1,5 s).**
 3. **Ablegen (1,5–3,0 s).** Nach dem Satz Beine tauschen.
 
@@ -27,11 +28,11 @@ außen (Hüfte 60° außenrotiert). Hände hinter dem Kopf verschränkt, Schulte
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Linker Ellbogen | 20 cm, links | 45 cm, am rechten Knie | Bogen quer über den Körper |
+| Linker Ellbogen | 10 cm, links | 35 cm, über der rechten Brust | Bogen quer über den Körper |
 
 ## Bleibt ruhig
 
-Beine, Becken, rechte Schulter bleibt nahe am Boden (höchstens 15 cm).
+Beine, Becken, rechte Schulter bleibt nahe am Boden (höchstens 17 cm).
 
 ## Nicht zeigen
 

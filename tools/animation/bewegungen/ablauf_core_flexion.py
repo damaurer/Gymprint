@@ -1727,3 +1727,72 @@ mv('ex-dynamic-planche', _DPL,
    [['P', 'Q', 12, ['J']], ['Q', 'P', 12, ['J']], ['P', 'P', 10]],
    {'cam': [-3.4, 0.30, 0.90], 'target': [0.0, 0.30, 0.50], 'lens': 32},
    soll={'Q': {'knieR': (133, 3), 'ellbogenR': (2, 3)}, 'P': {'huefteR': (0, 4), 'ellbogenR': (0, 4)}})
+
+
+# ---------- #2428 Ellbogen zum Knie (Bein überkreuzt) ----------
+# Rückenlage, linkes Bein aufgestellt (cf_base), das rechte Sprunggelenk liegt auf dem linken Knie, das rechte Knie
+# zeigt nach außen. Hände hinter dem Kopf; Brust rollt 40° ein und dreht 35° nach rechts, der linke Ellbogen schwenkt
+# um die Linie Schulter–Hand zum rechten Knie (elbow_toward mit Ziel).
+def behind_head(p):
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk
+    fr = fk(p, ROOT0)
+    h0, h1 = fr['head']
+    O, u, n, x = chest_frame(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [h0[i] + 0.35 * (h1[i] - h0[i]) - 0.09 * n[i] + sx * 0.04 * x[i] for i in range(3)]
+        p = arm_exact(p, sd, t, [sx * x[i] + 0.3 * u[i] + 0.3 * n[i] for i in range(3)])
+    return p
+
+
+def figure_four(p, base):
+    from ablauf_lib import ankle_to
+    from lib import fk
+    k = fk(base, ROOT0)['shinL'][0]
+    p = ankle_to(p, 'R', [k[0] - 0.04, k[1], k[2] + 0.07], pole=(-1.0, 0.0, 0.25))
+    p['footR'] = dir_to('footR', [0.8, 0.0, 0.25])
+    return p
+
+
+def ek_pose(base, f, swing=True):
+    from ablauf_carry import arm_exact
+    from lib import fk
+    p = cf_curl(base, 0.0, 40.0 * f)
+    p = twist(p, -35.0 * f)
+    p = figure_four(p, base)
+    p = behind_head(p)
+    if f and swing:
+        fr = fk(p, ROOT0)
+        S, W = fr['upperarmL'][0], fr['handL'][0]
+        g = [W[i] + (fr['handL'][1][i] - W[i]) * 0.45 for i in range(3)]
+        kn = fr['shinR'][0]
+        to = [kn[i] - S[i] for i in range(3)]
+        pole = [(1 - f) * (1.0 if i == 0 else 0.0) + f * 3.0 * to[i] for i in range(3)]
+        p = arm_exact(p, 'L', g, pole)
+    return p
+
+
+def ek_poses():
+    base = cf_base()
+    keys = []
+    for f in (0, 6, 12, 18, 24):
+        keys.append((f, 'A' if f == 0 else 'U%d' % f, ek_pose(base, 0.5 - 0.5 * math.cos(math.pi * f / 29))))
+    keys += [(29, 'O', ek_pose(base, 1.0)), (36, 'O2', ek_pose(base, 1.0))]
+    for f in (45, 54, 63):
+        keys.append((f, 'D%d' % f, ek_pose(base, 0.5 + 0.5 * math.cos(math.pi * (f - 36) / 36))))
+    return timed(keys, 72), base
+
+
+(_EK, _EK_KEYS), _EK_B = ek_poses()
+mv('ex-elbow-to-knee', _EK,
+   ('Rückenlage, linkes Bein aufgestellt (Knie 90°, Fuß flach), das rechte Sprunggelenk liegt auf dem linken Knie, '
+    'das rechte Knie zeigt nach außen; Hände hinter dem Kopf verschränkt.',
+    {'U12': 'Brust rollt ein und dreht nach rechts, der linke Ellbogen schwenkt quer über den Körper.',
+     'O': 'Oben: Brustwirbelsäule 40°, Rumpf 35° nach rechts, linker Ellbogen Richtung rechtes Knie; kurz halten.',
+     'D54': 'Langsam ablegen.'},
+    'Beine, Becken; rechte Schulter nahe am Boden.',
+    'Kopf nicht nach vorn reißen.'),
+   seq_of(_EK_KEYS),
+   {'cam': [-2.4, -1.6, 1.20], 'target': [0.0, -0.35, 0.25], 'lens': 36},
+   props=[mat(_EK_B)], ground='floor',
+   soll={'A': {'knieL': (90, 3)}})
