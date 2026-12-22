@@ -783,3 +783,76 @@ mv('ex-reverse-crunch', _RVC,
    {'cam': [-2.6, -1.0, 1.20], 'target': [0.0, -0.40, 0.40], 'lens': 36},
    props=[mat(_RVC_B)], ground='floor',
    soll={'A': {'huefteR': (90, 3), 'knieR': (90, 3)}, 'O': {'huefteR': (130, 3)}})
+
+
+# ---------- #2462 Sit-up am Roman Chair ----------
+# Roman Chair als Sitzbank: Sitzpolster 60 cm hoch, Oberschenkel waagerecht aufgelegt (Hüftgelenke 69 cm), Knie 60°,
+# Füße unter den Rollen (20 cm unter der Polsteroberkante). Arme vor der Brust gekreuzt. Zurücklehnen bis waagerecht
+# (Hüfte 0°), dann Brust 35° einrollen und aufrichten bis 10° vor der Senkrechten.
+RCS_HIP = 0.69
+RCS_KNEE = 60.0
+RCS_BACK = -96.0                          # Rumpf waagerecht: Schultergelenke auf Hüfthöhe (Hüfte 1°)
+
+
+def rcs_pose(lean, thor):
+    from ablauf_lib import body, turn
+    p = body((0.0, 0.0, RCS_HIP), lean)
+    k = math.radians(RCS_KNEE)
+    for sd in 'LR':
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -1.0, 0.0])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, -math.cos(k), -math.sin(k)])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(k), math.cos(k) - 0.15])
+    if thor:
+        p = turn(p, UPPER, thor, 'x')
+    return bf_arms(p, 0.0)
+
+
+def rcs_props(p):
+    from lib import fk
+    f = fk(p, ROOT0)
+    a, b = f['shinR']
+    d = [b[i] - a[i] for i in range(3)]
+    k = math.sqrt(sum(v * v for v in d))
+    d = [v / k for v in d]
+    nf = [0.0, d[2], -d[1]]                       # vor dem Schienbein (nach vorn oben)
+    if nf[1] > 0:
+        nf = [-v for v in nf]
+    c = [b[i] - 0.06 * d[i] + 0.095 * nf[i] for i in range(3)]
+    y, z = c[1], c[2]
+    return [G.quader(-0.18, 0.18, -0.32, 0.18, 0.52, 0.60, G.POLSTER),
+            G.quader(-0.12, 0.12, -0.30, 0.16, 0.49, 0.52, G.SCHWARZ),
+            G.rohr([0.0, -0.05, 0.04], [0.0, -0.05, 0.49], 0.035),
+            G.rohr([0.0, -0.05, 0.30], [0.0, y, 0.30], 0.035),
+            G.rohr([0.0, y, 0.04], [0.0, y, z], 0.03),
+            G.rohr([-0.12, y, z], [0.12, y, z], 0.05, G.POLSTER),
+            G.quader(-0.03, 0.03, -0.35, 0.25, 0.0, 0.05, G.SCHWARZ),
+            G.quader(-0.30, 0.30, y - 0.03, y + 0.03, 0.0, 0.05, G.SCHWARZ),
+            G.quader(-0.30, 0.30, -0.08, -0.02, 0.0, 0.05, G.SCHWARZ)]
+
+
+def rcs_poses():
+    def back(e):
+        return rcs_pose(RCS_BACK * (0.5 - 0.5 * math.cos(math.pi * e)), 0.0)
+
+    def up(e):
+        w = 0.5 - 0.5 * math.cos(math.pi * e)
+        return rcs_pose(RCS_BACK + (10.0 - RCS_BACK) * max(0.0, (w - 0.2) / 0.8), 35.0 * min(1.0, w / 0.2))
+    keys = [(0, 'A', back(0.0))] + [(f, 'B%d' % f, back(f / 38)) for f in (8, 16, 24, 31)] + [(38, 'W', back(1.0))]
+    keys += [(f, 'U%d' % f, up((f - 38) / 43)) for f in (45, 52, 60, 68, 75)] + [(81, 'O', up(1.0))]
+    return timed(keys, 96)
+
+
+_RCS, _RCS_KEYS = rcs_poses()
+mv('ex-roman-chair', _RCS,
+   ('Roman Chair als Sitzbank (Polster 60 cm): Oberschenkel waagerecht aufgelegt, Füße unter den Rollen, Knie 60°; '
+    'Arme vor der Brust gekreuzt, Rumpf senkrecht.',
+    {'B16': 'Zurücklehnen: die Hüfte streckt, der Rumpf sinkt nach hinten.',
+     'W': 'Rumpf waagerecht, Schultergelenke auf Hüfthöhe (69 cm), 51 cm hinter dem Becken.',
+     'U52': 'Zuerst rollt die Brust ein (35°), Rippen zum Becken.',
+     'O': 'Dann beugt die Hüfte, bis der Rumpf 10° vor der Senkrechten steht; kurz halten.'},
+    'Oberschenkel auf dem Polster, Füße unter den Rollen.',
+    'Hohlkreuz unten, Schwung aus den Armen.'),
+   seq_of(_RCS_KEYS),
+   {'cam': [-3.0, -0.6, 1.10], 'target': [0.0, -0.05, 0.75], 'lens': 32},
+   props=rcs_props(_RCS['A']), ground='none',
+   soll={'W': {'huefteR': (0, 3), 'knieR': (60, 2)}, 'O': {'knieR': (60, 2)}})

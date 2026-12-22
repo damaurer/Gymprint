@@ -18,7 +18,7 @@ Rumpf senkrecht.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Zurücklehnen (0,0–1,6 s):** Hüfte streckt 90 → 0°, Rumpf sinkt nach hinten bis waagrecht; Schultergelenke 120 → 69 cm (auf Höhe der Hüftgelenke: Polster 60 cm plus 9 cm), 51 cm hinter dem Becken.
+1. **Zurücklehnen (0,0–1,6 s):** Hüfte streckt 90 → 0°, Rumpf sinkt nach hinten bis waagrecht; Schultergelenke 120 → 69 cm (auf Höhe der Hüftgelenke: Polster 60 cm plus 9 cm), 55 cm hinter den Hüftgelenken.
 2. **Aufrollen (1,6–3,4 s):** zuerst Brustwirbelsäule einrollen (35°), Rippen zum Becken, dann Hüfte beugt bis der
    Rumpf 10° vor der Senkrechten steht.
 3. **Oben (3,4–4,0 s).**

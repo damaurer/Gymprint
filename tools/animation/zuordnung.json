@@ -3240,7 +3240,7 @@
   "motion": "m-roll-down"
  },
  "ex-roman-chair": {
-  "motion": "m-roman-chair-situp"
+  "motion": "a-roman-chair"
  },
  "ex-romanian-deadlift-from-deficit": {
   "motion": "m-rdl-deficit"
