@@ -2364,35 +2364,72 @@ mv('ex-leg-press-on-hackenschmidt-machine', _HP,
 
 # ---------- #2350 Beinpresse eng ----------
 # Beinpresse 45° (geraete.beinpresse, Haltung aus ablauf_calf_raise.lp_pose), je 2 × 20 kg; Füße parallel, Mitten 20 cm
-# auseinander. Knie 5 → 90°: die Platte fährt 25 cm die Linie Hüfte–Fuß hinab; die Knie weichen je 5 cm nach außen
+# auseinander. Knie 5 → 90°: die Platte fährt 25 cm die Schiene hinab, die Füße bleiben flach auf ihr; die Knie weichen je 5 cm nach außen
 # (20 → 30 cm). 3,4 s ohne Pause unten.
 import ablauf_calf_raise as C
 from ablauf_lib import turn_about
+from lib import fk
 
 
-def lpn_pose(s, x=0.10, kx=(0.10, 0.15)):
+def lpr_base(knee, x):
+    """lp_pose mit Platte auf der Schiene: Sprunggelenke wandern parallel zur Schiene (45°), Füße bleiben flach."""
+    p0, _ = C.leg_line(0, 5.0, x, C.LP_R, C.LP_HIP, -45, -35, (0.30, C.LP_HIP[0] - 0.08, C.LP_HIP[1] - 0.08))
+    f0 = fk(p0, ROOT0)
+    H, A0 = f0['thighR'][0], f0['shinR'][1]
+    T_, S_ = C.BONE['R']
+    dist = math.sqrt(T_ * T_ + S_ * S_ + 2 * T_ * S_ * math.cos(math.radians(knee)))
+    c = math.sqrt(0.5)
+    r = (0.0, c, -c)
+    d0 = [A0[i] - H[i] for i in range(3)]
+    b = sum(d0[i] * r[i] for i in range(3))
+    cc = sum(v * v for v in d0) - dist * dist
+    t = -b - math.sqrt(b * b - cc)
+    A = [A0[i] + t * r[i] for i in range(3)]
+    line = math.degrees(math.atan2(A[2] - H[2], H[1] - A[1]))
+    d = C.LP_R - 2.5 - line + knee / 2
+    p, ball = C.leg_line(d, knee, x, line, C.LP_HIP, -45, -35, (0.30, C.LP_HIP[0] - 0.08, C.LP_HIP[1] - 0.08))
+    off = 0.02 + 0.025                              # wie lp_pose: Sohle 2 cm vor dem Ballen, halbe Plattendicke
+    sled = [0.0, ball[1] - c * off + c * 0.29, ball[2] + c * off + c * 0.29]
+    return dict(p, SLEDx=sled[0], SLEDy=sled[1], SLEDz=sled[2])
+
+
+def lpn_pose(s, x=0.10, kx=(0.10, 0.15), toe=0.0):
     """Beinpresse 45° (ablauf_calf_raise.lp_pose): Knie 5 + 85 s, Sprunggelenke x neben der Mitte; die Knie drehen um
-    die Linie Hüfte–Sprunggelenk, bis sie kx[0] + (kx[1] − kx[0]) s neben der Mitte liegen."""
-    p = C.lp_pose(0, knee=5.0 + 85.0 * s, x=x)
-    want = kx[0] + (kx[1] - kx[0]) * s
+    die Linie Hüfte–Sprunggelenk, bis sie kx[0] + (kx[1] − kx[0]) s neben der Mitte liegen (kx[0] None: wo die
+    Beinlinie sie hinlegt); toe dreht die Füße auf der Platte um so viele Grad nach außen."""
+    p = lpr_base(5.0 + 85.0 * s, x)
     f = fk(p, ROOT0)
     for sd, sx in (('L', 1), ('R', -1)):
         H, A = f['thigh' + sd][0], f['shin' + sd][1]
+        k0 = sx * f['shin' + sd][0][0] if kx[0] is None else kx[0]   # None: Knie, wo die Beinlinie sie hinlegt
+        want = k0 + (kx[1] - k0) * s
         u = [A[i] - H[i] for i in range(3)]
         n = math.sqrt(sum(v * v for v in u))
         u = [v / n for v in u]
 
-        def kx_of(th):
-            return sx * fk(turn_about(p, ['thigh' + sd, 'shin' + sd], u, th), ROOT0)['shin' + sd][0][0]
-        lo, hi = -80.0, 80.0
-        sgn = 1 if kx_of(hi) > kx_of(lo) else -1
-        for _ in range(40):
-            m = (lo + hi) / 2
-            if (kx_of(m) - want) * sgn > 0:
-                hi = m
-            else:
-                lo = m
-        p = turn_about(p, ['thigh' + sd, 'shin' + sd], u, (lo + hi) / 2)
+        def knee(th):
+            return fk(turn_about(p, ['thigh' + sd, 'shin' + sd], u, th), ROOT0)['shin' + sd][0]
+
+        def err(th):
+            return sx * knee(th)[0] - want
+        best = None                                  # von zwei Lösungen die mit dem höheren Knie
+        for i in range(-180, 180, 5):
+            lo, hi = float(i), float(i + 5)
+            if err(lo) * err(hi) > 0:
+                continue
+            for _ in range(30):
+                m = (lo + hi) / 2
+                if err(lo) * err(m) <= 0:
+                    hi = m
+                else:
+                    lo = m
+            if best is None or knee(lo)[2] > knee(best)[2]:
+                best = lo
+        p = turn_about(p, ['thigh' + sd, 'shin' + sd], u, best)
+    if toe:                                          # Fußspitzen auf der Platte nach außen (um die Plattennormale)
+        c = math.sqrt(0.5)
+        for sd, sx in (('L', 1), ('R', -1)):
+            p = turn_about(p, ['foot' + sd], [0.0, -c, c], -sx * toe)
     return p
 
 
@@ -2407,6 +2444,8 @@ def lpn_poses():
     return timed(keys, 82)
 
 
+# Von rechts, leicht hinten und erhöht: von vorn verdecken Platte und Scheiben die Beine.
+LPN_CAM = {'cam': [-2.4, 0.4, 1.7], 'target': [0.0, -0.2, 0.85], 'lens': 38}
 _LPN, _LPN_KEYS = lpn_poses()
 mv('ex-leg-presses-narrow', _LPN,
    ('Beinpresse 45°, je 2 × 20 kg: Rücken an der Lehne (45°), Hände an den Seitengriffen; Füße parallel in der '
@@ -2417,6 +2456,6 @@ mv('ex-leg-presses-narrow', _LPN,
     'Becken, Füße.',
     'Knie berühren sich.'),
    seq_of(_LPN_KEYS),
-   {'cam': [-2.6, -1.9, 1.00], 'target': [0.0, -0.35, 0.80], 'lens': 32},
+   LPN_CAM,
    props=_GR.beinpresse(C.LP_HIP, C.sled_u(lpn_pose(0.0))), ground='none',
    soll={'B': {'knieR': (90, 2), 'knieabstand': (30, 2)}, 'T': {'knieR': (5, 2)}})

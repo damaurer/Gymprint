@@ -37,4 +37,4 @@ Knie berühren sich.
 
 ## Kamera
 
-Halbprofil vorn rechts, Höhe 100 cm.
+Von rechts, leicht von hinten, Höhe 170 cm (von vorn verdecken Fußplatte und Scheiben die Beine).
