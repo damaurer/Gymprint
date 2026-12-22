@@ -1285,3 +1285,69 @@ mv('ex-frankenstein-squat', _FR,
    {'cam': [-2.3, -2.9, 0.90], 'target': [0.0, -0.10, 0.85], 'lens': 33},
    props=_GR.langhantel('BB', scheibe=FR_PLATE),
    soll={'B': {'knieR': (140, 2), 'rumpf': (12, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2334 Frontkniebeuge im Kreuzgriff auf eine Bank ----------
+# Langhantel 2 × 20 kg aus dem Power Rack (Haken 135 cm) vorn auf den Deltamuskeln, Kreuzgriff mit waagrechten Oberarmen;
+# Flachbank quer hinter der Figur (Polster 44 cm). Absenken in 2,0 s, Rumpf 20° vor, Stange über der Fußmitte, bis das
+# Gesäß das Polster antippt; 0,2 s, aufrichten 1,4 s, oben 0,4 s.
+def cx_arms(p, fwd=0.11, up=0.03, hx=0.12):
+    """Kreuzgriff: Stange auf den vorderen Deltamuskeln, die rechte Hand liegt auf der Stange über der linken Schulter,
+    die linke über der rechten; Oberarme waagrecht nach vorn."""
+    f = fk(p, ROOT0)
+    S = [f['upperarm' + sd][0] for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    bar = [m[0], m[1] - fwd, m[2] + up]
+    for sd, sx, dz in (('L', 1, 0.045), ('R', -1, 0.065)):
+        p = OL['arm_exact'](p, sd, [-sx * hx, bar[1] - 0.01, bar[2] + dz], [sx * 0.2, -1.0, -0.1])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+def cx_front(knee, lean, ty=SQ_Y):
+    def f(h):
+        return cx_arms(sq_body(knee, lean, h))
+    h0, h1 = 0.0, 0.05
+    e0, e1 = f(h0)['BBy'] - ty, f(h1)['BBy'] - ty
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - ty
+    return f(h1)
+
+
+CX_TOP = (4.0, 0.0)
+CX_LOW = (110.0, 20.0)
+CX_EDGE = 0.20            # Vorderkante des Polsters hinter den Sprunggelenken
+
+
+def cx_poses():
+    T, B = cx_front(*CX_TOP), cx_front(*CX_LOW)
+    keys = [(0, 'T', T)]
+    for f in range(6, 48, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * f / 48)
+        keys.append((f, 'D%d' % f, cx_front(*[CX_TOP[i] + (CX_LOW[i] - CX_TOP[i]) * s for i in range(2)])))
+    keys += [(48, 'B', B), (53, 'B1', B)]
+    for f in range(59, 86, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 53) / 33)
+        keys.append((f, 'U%d' % f, cx_front(*[CX_LOW[i] + (CX_TOP[i] - CX_LOW[i]) * s for i in range(2)])))
+    keys.append((86, 'T1', T))
+    return timed(keys, 96)
+
+
+_CX, _CX_KEYS = cx_poses()
+mv('ex-front-barbell-squat-to-a-bench', _CX,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 135 cm), ausgehakt vorn auf den Deltamuskeln (147 cm) über der Fußmitte; '
+    'Kreuzgriff: Unterarme vor der Brust überkreuzt, die rechte Hand auf der Stange über der linken Schulter, die linke '
+    'über der rechten, Oberarme waagrecht (Ellbogen 144 cm); Flachbank quer hinter der Figur, Polster 44 cm; Fersen '
+    '40 cm, Fußspitzen 15° außen.',
+    {'D24': 'Absenken: Knie vor, Becken zurück, Rumpf neigt sich leicht vor; die Oberarme bleiben waagrecht.',
+     'B': 'Unten: das Gesäß tippt auf das Polster; Knie 110°, Hüfte 100°, Rumpf 20° vor, Hüftgelenk 51 cm; Stange 100 cm.',
+     'U71': 'Aufrichten, Ellbogen hoch.'},
+    'Kreuzgriff, Oberarme waagrecht.',
+    'Hinsetzen; Ellbogen fallen.'),
+   seq_of(_CX_KEYS),
+   SB_CAM,
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.35, ablage=0.60) +
+   _GR.flachbank(0.0, CX_EDGE + 0.145, laengs='x'),
+   soll={'B': {'knieR': (CX_LOW[0], 2), 'rumpf': (20, 2)}, 'T': {'knieR': (4, 2)}})

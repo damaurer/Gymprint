@@ -1551,7 +1551,7 @@
   "motion": "m-frog-rock"
  },
  "ex-front-barbell-squat-to-a-bench": {
-  "motion": "m-squat-front-bench"
+  "motion": "a-front-barbell-squat-to-a-bench"
  },
  "ex-front-box-jump": {
   "motion": "a-front-box-jump"
