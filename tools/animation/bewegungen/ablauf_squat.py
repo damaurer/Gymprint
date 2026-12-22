@@ -838,3 +838,92 @@ mv('ex-db-squat', _DQ,
    {'cam': [-2.2, -2.2, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 35},
    props=dq_props(),
    soll={'B': {'knieR': (110, 2), 'rumpf': (20, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2328 Dragon Squat ----------
+# Stand, Fersen 30 cm, Hände an den Hüften. Der rechte Fuß kreuzt hinter dem linken nach links hinten auf den Ballen
+# (0,8 s), beide Knie beugen in 1,2 s auf 100°, das rechte Knie sinkt hinter dem linken Unterschenkel bis 10 cm über
+# den Boden; Becken frontal, Rumpf senkrecht. Aufstehen 0,8 s, Fuß zurück 0,8 s.
+from ablauf_lib import ankle_to, body, dir_to
+DG_X = 0.15               # Fersen 30 cm
+DG_BACK = (0.45, 0.70)    # rechter Ballen: 30 cm links vom linken Fuß, 70 cm dahinter
+
+
+def dg_pose(px, py, pz, t=1.0, lift=0.0):
+    """Becken (px, py hinten, pz) frontal, Rumpf senkrecht; linker Fuß flach am Platz, rechter Fuß auf dem Ballen
+    (t: 0 = neben dem linken, 1 = hinten links gekreuzt)."""
+    p = body((px, py, pz), 0.0, head=0.0)
+    p = ankle_to(p, 'L', [DG_X, 0.0, LU.LG_ANK], pole=(0.3, -1.0, 0.0))
+    p['footL'] = dir_to('footL', LU.FOOT_STAND)
+    a = math.radians(LU.LG_FOOT_DEG)
+    bx, by = -DG_X + (DG_BACK[0] + DG_X) * t, DG_BACK[1] * t
+    if t == 0.0 and lift == 0.0:
+        p = ankle_to(p, 'R', [-DG_X, 0.0, LU.LG_ANK], pole=(-0.3, -1.0, 0.0))
+        p['footR'] = dir_to('footR', LU.FOOT_STAND)
+        return LU.hands_on_hips(p)
+    ank = [bx, by + 0.173 * math.cos(a), LU.LG_BALL + 0.173 * math.sin(a) + lift]
+    p = ankle_to(p, 'R', ank, pole=(0.0, -0.3, -1.0))
+    p['footR'] = dir_to('footR', [0.0, -math.cos(a), -math.sin(a)])
+    return LU.hands_on_hips(p)
+
+
+def dg_err(px, py, pz, t, knee=100.0, kz=0.10):
+    p = dg_pose(px, py, pz, t)
+    w = messung.winkel(p, ROOT0)[0]
+    return [w['knieL'] - knee, w['knieR'] - knee, (joint(p, 'shinR')[2] - kz) * 100.0]
+
+
+def dg_solve(px, guess=(0.40, 0.45, 0.9), knee=100.0, kz=0.10):
+    import numpy as np
+    h = np.array(guess, dtype=float)
+    f = np.array(dg_err(px, *h, knee, kz))
+    for _ in range(30):
+        if np.max(np.abs(f)) < 0.02:
+            break
+        J = np.zeros((3, 3))
+        for c in range(3):
+            g = h.copy(); g[c] += 1e-4
+            J[:, c] = (np.array(dg_err(px, *g, knee, kz)) - f) / 1e-4
+        d = np.linalg.solve(J, -f)
+        d *= min(1.0, 0.05 / max(1e-9, np.max(np.abs(d))))
+        h = h + d
+        f = np.array(dg_err(px, *h, knee, kz))
+    return [round(float(v), 5) for v in h]
+
+
+# dg_solve(0.15) für Knie 100°/100° und rechtes Knie 10 cm über dem Boden: (Becken y, z, Anteil des Kreuzwegs)
+DG_T = 0.79257
+DG_LOW = (0.15, 0.28372, 0.54384)
+DG_UP = (0.15, 0.28372, 0.9293)  # gleiches Becken, rechtes Bein gestreckt (Knie 8°), linkes Knie 2°
+
+
+def dg_poses():
+    A = dg_pose(0.0, 0.0, LU.LG_STAND, 0.0)
+    V = dg_pose(0.08, 0.14, 0.90, 0.45, lift=0.12)
+    C, B = dg_pose(*DG_UP, DG_T), dg_pose(*DG_LOW, DG_T)
+    keys = [(0, 'A', A), (10, 'V', V), (19, 'C', C)]
+    for f in range(25, 48, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 19) / 29)
+        keys.append((f, 'D%d' % f, dg_pose(0.15, DG_LOW[1], DG_UP[2] + (DG_LOW[2] - DG_UP[2]) * s, DG_T)))
+    keys.append((48, 'B', B))
+    for f in range(53, 67, 5):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 48) / 19)
+        keys.append((f, 'U%d' % f, dg_pose(0.15, DG_LOW[1], DG_LOW[2] + (DG_UP[2] - DG_LOW[2]) * s, DG_T)))
+    keys += [(67, 'C1', C), (77, 'V1', V)]
+    return timed(keys, 86)
+
+
+_DG, _DG_KEYS = dg_poses()
+mv('ex-dragon-squat', _DG,
+   ('Ohne Gerät; Stand, Fersen 30 cm auseinander, Hände an den Hüften, Rumpf senkrecht.',
+    {'V': 'Der rechte Fuß hebt ab und schwingt hinter dem linken Bein nach links hinten.',
+     'C': 'Gekreuzt: rechter Ballen 55 cm hinter und 17 cm links vom linken Fuß; Becken frontal 28 cm zurück, Beine fast '
+          'gestreckt.',
+     'B': 'Unten: beide Knie 100°, das rechte Knie 10 cm über dem Boden hinter dem linken Unterschenkel; Hüftgelenke '
+          '54 cm, Becken frontal, Rumpf senkrecht.',
+     'C1': 'Über die linke Ferse aufstehen, dann den rechten Fuß zurück in den Stand.'},
+    'Becken und Schultern frontal, Hände an den Hüften, linke Ferse.',
+    'Becken dreht mit; linkes Knie fällt nach innen.'),
+   seq_of(_DG_KEYS),
+   {'cam': [0.0, -3.6, 0.80], 'target': [0.08, 0.15, 0.62], 'lens': 40},
+   soll={'B': {'knieL': (100, 2), 'knieR': (100, 2), 'rumpf': (0, 2)}})
