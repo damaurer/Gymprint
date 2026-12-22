@@ -623,3 +623,59 @@ mv('ex-bottoms-up', _BU,
    {'cam': [-2.6, -1.0, 1.20], 'target': [0.0, -0.45, 0.45], 'lens': 36},
    props=[mat(_BU_B)], ground='floor',
    soll={'T': {'huefteR': (110, 4), 'knieR': (120, 4)}, 'V': {'huefteR': (90, 4), 'knieR': (0, 4)}})
+
+
+# ---------- #2408 Butt-ups ----------
+# Unterarmstütz mit geschlossenen Füßen (Sprunggelenke fest, wie pike); die Ellbogen bleiben an ihrer Stelle am Boden.
+# Zu jeder Hüftbeugung h wird der Beinwinkel so gelöst, dass das Schultergelenk eine Oberarmlänge über bzw. hinter dem
+# Ellbogen liegt; der Unterarm bleibt flach nach vorn.
+BT_AX = 0.05
+
+
+def _bt_arms(p, E):
+    from ablauf_anti_extension import forearms
+    p = forearms(p)
+    for sd in 'LR':
+        S = joint(p, 'upperarm' + sd)
+        p['upperarm' + sd] = dir_to('upperarm' + sd, [E[sd][i] - S[i] for i in range(3)])
+    return p
+
+
+def bt_pose(h, heel=0.0):
+    from ablauf_anti_extension import FP_EZ, forearm_plank_alpha, pike
+    from lib import _blen, fk
+    a0 = forearm_plank_alpha(BT_AX)
+    ref = pike(a0, 0, ax=BT_AX)
+    E = {}
+    for sd in 'LR':
+        S = joint(ref, 'upperarm' + sd)
+        E[sd] = [S[0], S[1], FP_EZ]
+    L = _blen('upperarmR')
+
+    def build(a):
+        return pike(a, h, ax=BT_AX, head=90 - a + h + 20 - h / 3)
+
+    lo, hi = 0.0, 89.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if math.dist(joint(build(m), 'upperarmR'), E['R']) < L else (lo, m)
+    p = _bt_arms(build(m), E)
+    if heel:
+        for sd in 'LR':
+            p = __import__('ablauf_lib').turn(p, ['foot' + sd], heel, 'x')
+    return p
+
+
+BT_TOP = 52.0                         # Schultern 15 cm hinter den Ellbogen, Ellbogen 61°
+_BT = {'A': bt_pose(0.0), 'M': bt_pose(BT_TOP / 2), 'B': bt_pose(BT_TOP)}
+mv('ex-butt-ups', _BT,
+   ('Unterarmstütz: Ellbogen unter den Schultern, Unterarme parallel, Füße geschlossen auf den Zehen.',
+    {'M': 'Hüfte beugt, das Gesäß steigt, die Schultern gehen hinter die Ellbogen.',
+     'B': 'Oben: Becken 54 cm hoch, Hüfte 60° gebeugt; kurz halten.',
+     'A': 'Zurück bis zum geraden Unterarmstütz.'},
+    'Unterarme, Füße, Kopf in Verlängerung.',
+    'Unterarme und Zehen am Boden.'),
+   [['A', 'M', 15], ['M', 'B', 14], ['B', 'B', 7], ['B', 'M', 18], ['M', 'A', 18]],
+   {'cam': [-2.8, -0.65, 0.55], 'target': [0.0, -0.65, 0.30], 'lens': 34},
+   props=[G.matte((0.0, -0.70), laengs='y')], ground='clamp',
+   soll={'A': {'ellbogenR': (90, 4)}, 'B': {'huefteR': (61, 5)}})

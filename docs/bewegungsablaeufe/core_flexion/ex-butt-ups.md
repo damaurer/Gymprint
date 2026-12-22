@@ -14,12 +14,13 @@ durchzuhängen.
 ## Ausgangsposition
 
 Unterarmstütz: Ellbogen unter den Schultern, Ellbogen 90°, Unterarme parallel; Füße geschlossen auf den Zehen;
-Schultergelenke 34 cm, Hüfte 25 cm (Rücken leicht gewölbt).
+Schultergelenke 35 cm, Hüfte 29 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Gesäß hoch (0,0–1,2 s):** Hüfte beugt 0 → 90°, Becken steigt 25 → 85 cm; Schultern gehen 10 cm zurück, Fersen
-   senken sich zum Boden.
+1. **Gesäß hoch (0,0–1,2 s):** Hüfte beugt 0 → 60°, Becken steigt 29 → 54 cm; Schultern gehen 15 cm
+   hinter die Ellbogen (Ellbogen 61°). Ellbogen und Zehen bleiben stehen, deshalb geht die Hüfte nicht bis 90°: dafür
+   müssten die Schultern 29 cm zurück, tiefer als die Unterarme.
 2. **Oben (1,2–1,5 s).**
 3. **Zurück (1,5–3,0 s):** bis zum geraden Unterarmstütz.
 
@@ -27,8 +28,8 @@ Schultergelenke 34 cm, Hüfte 25 cm (Rücken leicht gewölbt).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Becken | 25 cm | 85 cm | Bogen nach oben hinten |
-| Schultern | über den Ellbogen | 10 cm hinter den Ellbogen | waagrecht |
+| Becken | 29 cm | 54 cm | Bogen nach oben hinten |
+| Schultern | über den Ellbogen, 35 cm | 15 cm hinter den Ellbogen, 31 cm | Bogen nach hinten unten |
 
 ## Bleibt ruhig
 
