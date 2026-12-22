@@ -1599,7 +1599,7 @@
   "motion": "m-front-raise-plate"
  },
  "ex-front-squat-clean-grip": {
-  "motion": "m-squat-front"
+  "motion": "a-front-squat-clean-grip"
  },
  "ex-front-squats": {
   "motion": "m-squat-front"

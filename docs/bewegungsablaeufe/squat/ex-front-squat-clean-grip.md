@@ -14,12 +14,12 @@ bis ganz nach unten setzen.
 ## Ausgangsposition
 
 Wie [Frontkniebeuge](ex-frontsq.md), Griff 55 cm, Stange liegt nur auf den Fingerspitzen der Finger 2–3, Handflächen
-offen; Ellbogen 140 cm hoch.
+offen; Ellbogen 140 cm hoch. Stange 147 cm hoch (auf den vorderen Deltamuskeln am Hals).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** zwischen die Beine: Knie 18 cm vor, 6 cm außen; Becken 5 cm nach hinten; Rumpf 15° vor.
-   Hüftgelenk 90 → 33 cm, Oberschenkel liegen auf den Waden, Knie 150°, Sprunggelenk 40°. Stange 142 → 90 cm.
+1. **Absenken (0,0–2,0 s):** zwischen die Beine: Knie 23 cm vor, 4 cm außen; Becken 12 cm nach hinten; Rumpf 15° vor.
+   Hüftgelenk 90 → 22 cm, Oberschenkel liegen auf den Waden, Knie 150°, Sprunggelenk 36°. Stange 147 → 73 cm.
 2. **Umkehr (2,0–2,2 s):** Ellbogen drücken nach oben.
 3. **Aufrichten (2,2–3,6 s).**
 4. **Oben (3,6–4,0 s).**
@@ -28,9 +28,9 @@ offen; Ellbogen 140 cm hoch.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 142 cm | 90 cm | senkrecht |
-| Hüftgelenk | 90 cm | 33 cm, 5 cm hinten | senkrecht |
-| Knie | 45 cm | 37 cm, 18 cm vor | Bogen |
+| Stange | 147 cm | 73 cm | fast senkrecht (4 cm vor) |
+| Hüftgelenk | 90 cm | 22 cm, 12 cm hinten | schräg nach hinten unten |
+| Knie | 49 cm | 41 cm, 23 cm vor | Bogen |
 
 ## Bleibt ruhig
 
@@ -42,4 +42,4 @@ Ellbogen sinken; Rücken rundet.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts, Höhe 80 cm (im Profil verdecken die Scheiben den Körper).

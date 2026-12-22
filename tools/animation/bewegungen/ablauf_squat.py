@@ -1351,3 +1351,58 @@ mv('ex-front-barbell-squat-to-a-bench', _CX,
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.35, ablage=0.60) +
    _GR.flachbank(0.0, CX_EDGE + 0.145, laengs='x'),
    soll={'B': {'knieR': (CX_LOW[0], 2), 'rumpf': (20, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2335 Frontkniebeuge im Clean-Griff ----------
+# Langhantel 2 × 20 kg (Bumper) aus dem Power Rack (Haken 135 cm) auf den vorderen Schultern, Clean-Griff 55 cm, Ellbogen
+# hoch (Oberarme waagrecht); Fersen 40 cm, Fußspitzen 15° außen. Absenken in 2,0 s zwischen die Beine bis Knie 150°
+# (Oberschenkel auf den Waden), Knie vor und außen, Rumpf 15° vor, Becken 12 cm zurück; Umkehr 0,2 s, aufrichten 1,4 s, oben 0,4 s.
+FQ_POLE = (0.5, -1.0, 0.15)    # Ellbogen vorn hoch, Oberarme waagrecht
+
+
+def fq_rack(p, fwd=0.11, up=0.03, gx=0.275):
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    return OL['lb_set'](p, [m[0], m[1] - fwd, m[2] + up], gx,
+                        pole=lambda sx: [sx * FQ_POLE[0], FQ_POLE[1], FQ_POLE[2]])
+
+
+FQ_TOP = (4.0, 0.0, 0.0)
+FQ_LOW = (150.0, 15.0, 0.12)
+FQ_KX = 0.65                           # Knie über den Pol nach außen
+FQ_PLATE = (0.225, 0.06, '#24272F')     # 20-kg-Bumper
+
+
+def fq_pose(knee, lean, hy):
+    return fq_rack(bx_body(knee, lean, hy, FQ_KX, x=SQ_FEET['x'], out=SQ_FEET['out']))
+
+
+def fq_poses():
+    T, B = fq_pose(*FQ_TOP), fq_pose(*FQ_LOW)
+    keys = [(0, 'T', T)]
+    for f in range(6, 48, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * f / 48)
+        keys.append((f, 'D%d' % f, fq_pose(*[FQ_TOP[i] + (FQ_LOW[i] - FQ_TOP[i]) * s for i in range(3)])))
+    keys += [(48, 'B', B), (53, 'B1', B)]
+    for f in range(59, 86, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 53) / 33)
+        keys.append((f, 'U%d' % f, fq_pose(*[FQ_LOW[i] + (FQ_TOP[i] - FQ_LOW[i]) * s for i in range(3)])))
+    keys.append((86, 'T1', T))
+    return timed(keys, 96)
+
+
+_FQ, _FQ_KEYS = fq_poses()
+mv('ex-front-squat-clean-grip', _FQ,
+   ('Langhantel 2 × 20 kg (Bumper) im Power Rack (Haken 135 cm), ausgehakt auf den vorderen Deltamuskeln am Hals '
+    '(147 cm); Clean-Griff 55 cm, die Stange liegt auf den Fingern, Handflächen offen; Ellbogen hoch, Oberarme '
+    'waagrecht; Fersen 40 cm, Fußspitzen 15° außen.',
+    {'D24': 'Absenken zwischen die Beine: Knie vor und außen, Becken leicht zurück, Rumpf fast aufrecht.',
+     'B': 'Unten: Knie 150°, Oberschenkel auf den Waden, Knie 23 cm vor und 4 cm außen, Rumpf 15° vor, Hüftgelenk 22 cm; Stange 73 cm.',
+     'B1': 'Umkehr: die Ellbogen drücken nach oben.',
+     'U71': 'Aufrichten.'},
+    'Ellbogen hoch, Fersen am Boden, Stange am Hals.',
+    'Ellbogen sinken; Rücken rundet.'),
+   seq_of(_FQ_KEYS),
+   SB_CAM,
+   props=_GR.langhantel('BB', scheibe=FQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.35, ablage=0.60),
+   soll={'B': {'knieR': (150, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})
