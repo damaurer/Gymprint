@@ -1796,3 +1796,63 @@ mv('ex-elbow-to-knee', _EK,
    {'cam': [-2.4, -1.6, 1.20], 'target': [0.0, -0.35, 0.25], 'lens': 36},
    props=[mat(_EK_B)], ground='floor',
    soll={'A': {'knieL': (90, 3)}})
+
+
+# ---------- #2429 Crunch auf dem Gymnastikball ----------
+# Die Lende liegt auf der Ballkuppe: Rumpfknochen 'spine' waagerecht nach hinten (body lean −90), die Höhe des
+# Hüftgelenks so, dass die Mitte der Lende 10 cm über der Kuppe (65 cm) liegt; Füße flach 40 cm auseinander, 50 cm vor
+# der Hüfte. Die Brust (UPPER) hängt −20° unter die Waagerechte und rollt bis +30° ein; der Ball steht unter der Lende.
+EB_R = 0.325
+
+
+EB_LEAN = -70.0                       # Lende steigt 20° von der Hüfte zur Kuppe
+EB_FEET = 0.42                        # Sprunggelenke vor der Hüfte
+EB_TOP = 0.60                         # Kuppe unter der Last (Ball Ø 65 cm gibt 5 cm nach)
+
+
+def eb_pose(phi, hz=None):
+    from ablauf_lib import ankle_to, body, turn
+    from lib import fk
+    if hz is None:
+        hz = _bis(lambda z: _eb_lumbar(eb_pose(0.0, z))[2] - (EB_TOP + 0.08), 0.3, 0.9)
+    p = body((0.0, 0.0, hz), EB_LEAN, head=EB_LEAN)
+    p = turn(p, UPPER, phi - (90.0 + EB_LEAN) - 8.0, 'x')         # 8°: Brustknochen gegen die Lende
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.20, -EB_FEET, 0.088], (sx * 0.3, -1.0, 0.3))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    p = temples(p)
+    c = _eb_lumbar(p)
+    p.update(BALLx=0.0, BALLy=c[1], BALLz=EB_R)
+    return p
+
+
+def _eb_lumbar(p):
+    from lib import fk
+    a, b = fk(p, ROOT0)['spine']
+    return [(a[i] + b[i]) / 2 for i in range(3)]
+
+
+def eb_poses():
+    hz = round(_bis(lambda z: _eb_lumbar(eb_pose(0.0, z))[2] - (EB_TOP + 0.08), 0.3, 0.9), 4)
+    keys = []
+    for f in (0, 7, 14, 21, 28):
+        keys.append((f, 'A' if f == 0 else 'U%d' % f, eb_pose(-20.0 + 50.0 * (0.5 - 0.5 * math.cos(math.pi * f / 34)),
+                                                               hz)))
+    keys += [(34, 'O', eb_pose(30.0, hz)), (43, 'O2', eb_pose(30.0, hz))]
+    for f in (51, 60, 69):
+        keys.append((f, 'D%d' % f, eb_pose(-20.0 + 50.0 * (0.5 + 0.5 * math.cos(math.pi * (f - 43) / 34)), hz)))
+    return timed(keys, 77)
+
+
+_EB, _EB_KEYS = eb_poses()
+mv('ex-exercise-ball-crunch', _EB,
+   ('Die Lende liegt auf der Kuppe des Gymnastikballs (Ø 65 cm, unter der Last 60 cm), Füße flach 40 cm auseinander; '
+    'der obere Rumpf hängt 20° unter die Waagerechte über den Ball; Hände an den Kopfseiten.',
+    {'U14': 'Die Brust rollt über den Ball ein.',
+     'O': 'Oben: Brust 30° über der Waagerechten, Schultergelenke 84 cm; kurz halten.',
+     'D60': 'Langsam zurück bis 20° unter die Waagerechte.'},
+    'Ball, Füße, Becken.',
+    'Ball rollt nicht, Gesäß rutscht nicht ab.'),
+   seq_of(_EB_KEYS),
+   {'cam': [-2.8, -0.6, 1.10], 'target': [0.0, 0.05, 0.55], 'lens': 36},
+   props=[{'t': 'ball', 'r': EB_R, 'pt': 'BALL', 'color': '#3B4A6B'}], ground='none')

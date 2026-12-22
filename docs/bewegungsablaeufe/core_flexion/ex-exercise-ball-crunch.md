@@ -18,7 +18,7 @@ waagrecht. Oberer Rumpf hängt 20° unter die Waagrechte nach hinten über den B
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Einrollen (0,0–1,4 s):** Rumpf rollt von −20° bis +30° über die Waagrechte; Schultergelenke 55 → 85 cm.
+1. **Einrollen (0,0–1,4 s):** Rumpf rollt von −20° bis +30° über die Waagrechte; Schultergelenke 59 → 84 cm.
 2. **Oben (1,4–1,8 s).**
 3. **Zurück (1,8–3,2 s):** bis −20°.
 
@@ -26,7 +26,7 @@ waagrecht. Oberer Rumpf hängt 20° unter die Waagrechte nach hinten über den B
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenk | 55 cm | 85 cm | Bogen um den Ball |
+| Schultergelenk | 59 cm | 84 cm | Bogen um den Ball |
 
 ## Bleibt ruhig
 
