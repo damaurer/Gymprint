@@ -1531,3 +1531,83 @@ mv('ex-spider-crawl', _SPI,
    seq_of(_SPI_KEYS),
    {'cam': [-2.2, -0.2, 1.90], 'target': [0.0, -0.80, 0.25], 'lens': 32},
    soll={'A': {'ellbogenR': (90, 3)}})
+
+
+# ---------- #2476 Splinter-Sit-ups ----------
+# Rückenlage, Beine gestreckt; Ellbogen 90° neben dem Körper, Unterarme senkrecht zur Brust (Hände zur Decke). Der Rumpf
+# richtet sich bis Linie 70° auf (Brust 20° eingerollt) und dreht 40° (twist) zur Seite des angezogenen Knies: das Knie
+# zieht zur Brust (Oberschenkel 70°, Knie 110°, Fuß 25 cm), der Ellbogen der anderen Seite geht zum Knie, der Arm der
+# Kniesseite schwingt gebeugt 40° hinter den Rumpf.
+SPL_THOR = 20.0
+SPL_ELB = 62.0                          # Oberarm nach vorn: Ellbogen berührt das Gegenknie
+SPL_THIGH = 70.0                        # Oberschenkel über waagerecht: Fuß 25 cm hoch bei Knie 110°
+
+
+def _spl_base():
+    p = cf_base()
+    for sd in 'LR':
+        p = leg_set(p, sd, 0.0, 0.0, -60.0)
+    return p
+
+
+_SPL_B = _spl_base()
+_SPL_TH = round(_bis(lambda t: bf_line(cf_curl(_SPL_B, t, SPL_THOR))[0] - 70.0, 0.0, 110.0), 3)
+
+
+def _spl_arm(p, sd, up_d, fore_d):
+    for b, d in (('upperarm', up_d), ('forearm', fore_d), ('hand', fore_d)):
+        p[b + sd] = dir_to(b + sd, d)
+    return p
+
+
+def spl_pose(knee_sd, e):
+    """knee_sd: Seite des angezogenen Knies; e: 0 liegend … 1 oben."""
+    import messung
+    from lib import chest_frame
+    e = round(e, 4)
+    p = cf_curl(_SPL_B, _SPL_TH * e, SPL_THOR * e)
+    sg = 1.0 if knee_sd == 'L' else -1.0                         # Drehung zur Kniesseite (+ = nach links)
+    if e:
+        p = twist(p, -BK_SIGN * sg * 40.0 * e)
+        p = leg_set(p, knee_sd, SPL_THIGH * e, 110.0 * e, -60.0)
+    O, u, n, x = chest_frame(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        up_d = [-u[i] + 0.15 * sx * x[i] for i in range(3)]
+        if e and sd != knee_sd:                                  # Ellbogen zum Knie: Oberarm nach vorn unten
+            a = SPL_ELB * e
+            up_d = [-u[i] * math.cos(math.radians(a)) + n[i] * math.sin(math.radians(a)) - 0.25 * sx * x[i] * e
+                    for i in range(3)]
+        elif e:                                                  # Kniesseite: 40° hinter den Rumpf
+            a = 40.0 * e
+            up_d = [-u[i] * math.cos(math.radians(a)) - n[i] * math.sin(math.radians(a)) + 0.15 * sx * x[i]
+                    for i in range(3)]
+        fore = [n[i] * 0.9 + u[i] * 0.3 for i in range(3)] if not (e and sd != knee_sd) else \
+            [u[i] * 0.9 + n[i] * 0.3 for i in range(3)]
+        p = _spl_arm(p, sd, up_d, fore)
+    return p
+
+
+def spl_poses():
+    cs = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = []
+    for sd, f0 in (('L', 0), ('R', 36)):
+        keys += [(f0 + f, ('A' if f == 0 and sd == 'L' else '%s%d' % (sd, f)), spl_pose(sd, cs(f / 19)))
+                 for f in (0, 5, 10, 14)]
+        keys.append((f0 + 19, sd + 'O', spl_pose(sd, 1.0)))
+        keys += [(f0 + f, '%sD%d' % (sd, f), spl_pose(sd, cs(1 - (f - 19) / 17))) for f in (24, 28, 32)]
+    return timed(keys, 72)
+
+
+_SPL, _SPL_KEYS = spl_poses()
+mv('ex-splinter-sit-ups', _SPL,
+   ('Rückenlage auf der Matte, Beine gestreckt; Ellbogen 90° gebeugt neben dem Körper, Hände zeigen zur Decke.',
+    {'L10': 'Der Rumpf richtet sich auf und dreht, das linke Knie zieht zur Brust.',
+     'LO': 'Oben: Rumpf 70°, 40° nach links gedreht; der rechte Ellbogen trifft das linke Knie, der linke Arm schwingt '
+           'hinter den Rumpf.',
+     'LD28': 'Bein strecken, Rumpf ablegen.',
+     'RO': 'Gespiegelt: linker Ellbogen zum rechten Knie.'},
+    'Das gestreckte Bein bleibt am Boden.',
+    'Schwung aus dem Nacken.'),
+   seq_of(_SPL_KEYS),
+   {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.35, 0.35], 'lens': 36},
+   props=[mat(_SPL_B)], ground='floor', soll={'LO': {'knieL': (110, 3)}})

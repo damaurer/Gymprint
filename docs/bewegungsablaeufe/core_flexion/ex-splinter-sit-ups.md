@@ -17,8 +17,8 @@ Rückenlage, Beine gestreckt, Ellbogen 90° gebeugt neben dem Körper (Hände ze
 
 ## Ablauf (eine Wiederholung beidseitig 3,0 s)
 
-1. **Rechts (0,0–0,8 s):** Rumpf richtet bis 70° auf und dreht 40° nach rechts; linkes Knie zieht zur Brust (Hüfte
-   100°, Knie 110°, Fuß 25 cm hoch); rechter Ellbogen trifft das linke Knie; linker Arm schwingt gebeugt 40° hinter
+1. **Rechts (0,0–0,8 s):** Rumpf richtet bis 70° auf und dreht 40° nach links (zum Knie); linkes Knie zieht zur Brust
+   (Hüfte 138°, Knie 110°, Fuß 25 cm hoch; mit Hüfte 100° läge der Fuß unter dem Boden); rechter Ellbogen trifft das linke Knie; linker Arm schwingt gebeugt 40° hinter
    den Rumpf.
 2. **Ablegen (0,8–1,5 s):** Bein streckt, Rumpf zurück.
 3. **Links (1,5–3,0 s):** gespiegelt.
@@ -27,8 +27,8 @@ Rückenlage, Beine gestreckt, Ellbogen 90° gebeugt neben dem Körper (Hände ze
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Linkes Knie | am Boden | 55 cm, vor dem Bauch | Bogen |
-| Rechter Ellbogen | 15 cm | 50 cm, am linken Knie | Bogen quer |
+| Linkes Knie | am Boden | 52 cm, vor dem Bauch | Bogen |
+| Rechter Ellbogen | 9 cm | 51 cm, am linken Knie | Bogen quer |
 
 ## Bleibt ruhig
 

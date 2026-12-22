@@ -3880,7 +3880,7 @@
   "motion": "m-chair-spinal"
  },
  "ex-splinter-sit-ups": {
-  "motion": "m-situp-splinter"
+  "motion": "a-splinter-sit-ups"
  },
  "ex-split-clean": {
   "motion": "a-split-clean"
