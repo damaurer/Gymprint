@@ -442,3 +442,47 @@ mv('ex-medicine-ball-booklet-crunch', _MBB,
    {'cam': [-2.6, -1.5, 1.10], 'target': [0.0, -0.40, 0.30], 'lens': 36},
    props=[mat(_MBB_B), {'t': 'ball', 'r': MBB_R, 'pt': 'BALL', 'color': '#3A3F4A'}], ground='floor',
    soll={'A': {'knieR': (0, 3)}, 'O': {'huefteR': (110, 4), 'knieR': (0, 3)}})
+
+
+# ---------- #2456 Crunch auf der Negativbank, Arme gekreuzt ----------
+# Negativbank −15° (ng_base, Beine an den Rollen). Brust rollt 40° ein, der Rumpf richtet sich um die Hüftgelenke auf,
+# bis die Linie Hüfte–Schulter 45° gegen das Polster steht; Arme vor der Brust gekreuzt (bf_arms 0). Ohne Pause.
+def nc_pose(base, theta, thor):
+    from ablauf_chest_fly import lean_for
+    from ablauf_lib import body, turn
+    ln = lean_for(-90.0 - 15.0 + theta)
+    p = body((0.0, 0.0, 1.0), ln, head=ln)
+    hb, h = joint(base, 'thighR'), joint(p, 'thighR')
+    for i, k in enumerate(('dx', 'dy', 'dz')):
+        p[k] += hb[i] - h[i]
+    for b in ('thigh', 'shin', 'foot'):
+        for sd in 'LR':
+            p[b + sd] = base[b + sd]
+    p = turn(p, UPPER, thor, 'x') if thor else p
+    return bf_arms(p, 0.0)
+
+
+def nc_poses():
+    b, pv, ro = ng_base()
+    top = round(_bis(lambda t: is_line(nc_pose(b, t, 40.0)) - 30.0, 0.0, 90.0), 3)
+
+    def at(e):
+        e = round(e, 4)
+        return nc_pose(b, top * e, 40.0 * min(1.0, 2.0 * e))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 29))) for f in (0, 6, 12, 18, 24)]
+    keys.append((29, 'O', at(1.0)))
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 29) / 43))) for f in (38, 47, 56, 65)]
+    return timed(keys, 72), pv, ro
+
+
+(_NC, _NC_KEYS), _NC_PV, _NC_RO = nc_poses()
+mv('ex-negative-crunches', _NC,
+   ('Rückenlage auf der Negativbank (−15°, Kopf tiefer), Beine an den Rollen; Arme vor der Brust gekreuzt.',
+    {'U12': 'Die Brust rollt ein, dann hebt der Rumpf vom Polster.',
+     'O': 'Oben: Brustwirbelsäule 40°, Rumpf 45° gegen das Polster; ohne Pause zurück.',
+     'D47': 'Langsam ab, bis die Schulterblätter das Polster berühren.'},
+    'Kopf in Verlängerung, Beine.',
+    'Keine Pause oben oder unten.'),
+   seq_of(_NC_KEYS),
+   {'cam': [-2.7, -0.4, 1.30], 'target': [0.0, 0.15, 0.70], 'lens': 36},
+   props=G.hantelbank(-15, 0.0, _NC_PV, rollen=_NC_RO))

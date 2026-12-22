@@ -2622,7 +2622,7 @@
   "motion": "m-neck-side-tilt"
  },
  "ex-negative-crunches": {
-  "motion": "m-decline-crunch-cross"
+  "motion": "a-negative-crunches"
  },
  "ex-neutral-grip-lat-pulldown": {
   "axis": "y",
