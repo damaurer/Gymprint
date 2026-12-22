@@ -1145,3 +1145,74 @@ mv('ex-dumbbell-squat-to-a-bench', _DBB,
    {'cam': [-3.4, -0.9, 0.80], 'target': [0.0, 0.08, 0.65], 'lens': 35},
    props=dq_props() + _GR.flachbank(0.0, DB_PAD_Y, laengs='x'),
    soll={'B': {'knieR': (DB_LOW[0], 2), 'rumpf': (25, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2332 Thruster mit Kurzhanteln ----------
+# Zwei Kurzhanteln 12,5 kg auf den Schultern (Neutralgriff, Achse längs, 20° nach vorn unten, Griffe 145 cm); Fersen
+# 40 cm. Absenken in 1,2 s bis Knie 120°, Rumpf 18° vor; explosiv aufstehen 0,7 s, im Zug über den Kopf drücken 0,5 s
+# (Griffe 204 cm, 40 cm auseinander); in 1,0 s zurück auf die Schultern.
+TH_TILT = 20.0
+TH_UP = 0.013             # Griffe 145 cm
+
+
+def th_pose(knee, lean, hy, press=0.0):
+    """Hanteln auf den Schultern (Neutralgriff, Achse längs, 20° nach vorn unten) bzw. über dem Kopf (press 1:
+    Arme gestreckt, Griffe 40 cm auseinander senkrecht über den Schultern)."""
+    p = sq_body(knee, lean, hy)
+    s = 0.5 - 0.5 * math.cos(math.pi * press)
+    a = math.radians(TH_TILT * (1.0 - s))
+    u = [0.0, -math.cos(a), -math.sin(a)]
+    L, H = DF_DB[0] / 2, DF_DB[1]
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        g0 = [S[0] - sx * 0.01, S[1] - 0.20, S[2] + TH_UP]
+        dx = 0.20 - abs(S[0])
+        g1 = [sx * 0.20, S[1], S[2] + math.sqrt(0.6085 ** 2 - dx * dx)]
+        g = [g0[i] + (g1[i] - g0[i]) * s for i in range(3)]
+        g[0] += sx * 0.06 * math.sin(math.pi * s)                # an den Ohren vorbei
+        pole = [sx * (0.3 + 0.5 * s), -1.0 + 0.8 * s, -0.6]
+        p = OL['arm_exact'](p, sd, g, pole)
+        for k, d in (('A', -L), ('B', -L + H), ('C', L - H), ('D', L)):
+            q = [g[i] + d * u[i] for i in range(3)]
+            p.update({'D%s%sx' % (sd, k): q[0], 'D%s%sy' % (sd, k): q[1], 'D%s%sz' % (sd, k): q[2]})
+    return p
+
+
+TH_LOW = (120.0, 18.0, 0.08)
+
+
+def th_poses():
+    T = th_pose(*DQ_TOP)
+    keys = [(0, 'T', T)]
+    for f in range(5, 29, 5):
+        s = 0.5 - 0.5 * math.cos(math.pi * f / 29)
+        keys.append((f, 'D%d' % f, th_pose(*[DQ_TOP[i] + (TH_LOW[i] - DQ_TOP[i]) * s for i in range(3)])))
+    keys.append((29, 'B', th_pose(*TH_LOW)))
+    for f in range(33, 46, 4):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 29) / 17)
+        keys.append((f, 'U%d' % f, th_pose(*[TH_LOW[i] + (DQ_TOP[i] - TH_LOW[i]) * s for i in range(3)])))
+    keys.append((46, 'S', T))
+    for f in (49, 52, 55):
+        keys.append((f, 'P%d' % f, th_pose(*DQ_TOP, (f - 46) / 12)))
+    keys.append((58, 'O', th_pose(*DQ_TOP, 1.0)))
+    for f in (64, 70, 76):
+        keys.append((f, 'R%d' % f, th_pose(*DQ_TOP, 1.0 - (f - 58) / 24)))
+    return timed(keys, 82)
+
+
+_TH, _TH_KEYS = th_poses()
+mv('ex-dumbbell-thruster', _TH,
+   ('Zwei Kurzhanteln 12,5 kg auf den Schultern: Neutralgriff, Achse längs 20° nach vorn unten, der hintere Kopf liegt '
+    'auf dem Deltamuskel, Ellbogen vorn unten; Griffe 145 cm; Fersen 40 cm auseinander, Fußspitzen 15° außen.',
+    {'D15': 'Absenken: Becken zurück und tief, Rumpf bleibt aufrecht.',
+     'B': 'Unten: Knie 120°, Rumpf 18° vor, Hüftgelenk 48 cm; Griffe 97 cm.',
+     'U37': 'Explosiv aufstehen.',
+     'P52': 'Im Zug drücken: die Hanteln steigen an den Ohren vorbei senkrecht über die Schultern.',
+     'O': 'Oben: Arme gestreckt, Griffe 204 cm, 40 cm auseinander, Neutralgriff.',
+     'R70': 'Zurück auf die Schultern, direkt in die nächste Hocke.'},
+    'Fersen, Rumpf aufrecht.',
+    'Hohlkreuz; Hanteln vor dem Kopf.'),
+   seq_of(_TH_KEYS),
+   {'cam': [-3.5, -3.5, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 38},
+   props=df_props(),
+   soll={'B': {'knieR': (120, 2), 'rumpf': (18, 2)}, 'O': {'ellbogenR': (5, 4)}})

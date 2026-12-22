@@ -13,23 +13,23 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 12,5 kg.
 
 ## Ausgangsposition
 
-Hanteln quer (Achse von links nach rechts schräg 20°) mit einem Kopf auf den Schultern, Neutralgriff, Ellbogen vorn
-unten; Griffe 145 cm. Fersen 40 cm.
+Hanteln längs, 20° nach vorn unten geneigt, mit dem hinteren Kopf auf den Schultern, Neutralgriff (quer ginge mit
+Neutralgriff nicht), Ellbogen vorn unten; Griffe 145 cm, 20 cm vor den Schultern. Fersen 40 cm, Fußspitzen 15° außen.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Absenken (0,0–1,2 s):** Hüftgelenk 90 → 46 cm, Knie 120°, Rumpf 18°; Hanteln 145 → 101 cm.
+1. **Absenken (0,0–1,2 s):** Hüftgelenk 93 → 48 cm, Knie 120°, Rumpf 18°; Hanteln 145 → 97 cm.
 2. **Aufstehen (1,2–1,9 s):** explosiv.
-3. **Drücken (1,9–2,4 s):** Hanteln senkrecht über die Schultern, Arme gestreckt, Griffe 203 cm, 40 cm auseinander,
-   Neutralgriff.
+3. **Drücken (1,9–2,4 s):** Hanteln an den Ohren vorbei senkrecht über die Schultern, Arme gestreckt, Griffe 204 cm,
+   40 cm auseinander, Neutralgriff.
 4. **Zurück (2,4–3,4 s):** auf die Schultern, direkt in die nächste Hocke.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantelgriffe | 145 cm | unten 101 cm, oben 203 cm | senkrecht |
-| Hüftgelenk | 90 cm | 46 cm | Bogen |
+| Hantelgriffe | 145 cm | unten 97 cm, oben 204 cm | senkrecht |
+| Hüftgelenk | 93 cm | 48 cm | Bogen |
 
 ## Bleibt ruhig
 

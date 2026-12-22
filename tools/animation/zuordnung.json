@@ -1338,7 +1338,7 @@
   "motion": "m-sumo-deadlift-db"
  },
  "ex-dumbbell-thruster": {
-  "motion": "m-thruster-db"
+  "motion": "a-dumbbell-thruster"
  },
  "ex-dumbbell-tricep-extension-pronated-grip": {
   "motion": "m-tri-skull"
