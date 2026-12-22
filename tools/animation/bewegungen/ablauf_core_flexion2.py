@@ -1329,3 +1329,55 @@ mv('ex-sit-up', _SU,
    seq_of(_SU_KEYS),
    {'cam': [-3.0, -1.0, 0.90], 'target': [0.0, -0.15, 0.40], 'lens': 35},
    props=[mat(_SU_B)] + foot_roll(_SU_B), ground='floor', soll={'O': {'knieR': (90, 2)}})
+
+
+# ---------- #2473 Becken heben an der Multipresse ----------
+# Rückenlage auf der Flachbank (Polster 44 cm) quer unter der Stange; Beine senkrecht, Knie 10°, Fußsohlen waagerecht
+# unter der Stange (Pose-Punkt BAR). Hände fassen die Säulen der Multipresse auf Schulterhöhe. Das Becken rollt ein
+# (roll_legs), das Gesäß hebt 12 cm; die Stange steigt senkrecht, die Sprunggelenke bleiben über derselben Linie.
+def smh_legs(world, lift):
+    from ablauf_lib import ROOT0 as _r
+    p = roll_legs(cf_base(), lift, world=world, knee=10.0, foot=-90.0)
+    p['dz'] += FB_TOP
+    return p
+
+
+def smh_bar(p):
+    from lib import fk
+    f = fk(p, ROOT0)
+    c = [sum(f['foot' + sd][j][i] for sd in 'LR' for j in (0, 1)) / 4 for i in range(3)]
+    return [0.0, c[1], c[2] + 0.055]
+
+
+_SMH_W0 = 90.0
+_SMH_Y = smh_bar(smh_legs(_SMH_W0, 0.0))[1]
+
+
+def smh_pose(e):
+    from ablauf_carry import arm_exact
+    e = round(e, 4)
+    lift = 0.12 * e
+    w = _bis(lambda w: smh_bar(smh_legs(w, lift))[1] - _SMH_Y, 60.0, 120.0) if e else _SMH_W0
+    p = smh_legs(w, lift)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p = arm_exact(p, sd, [sx * 0.66, _SMH_Y + 0.60, S[2] + 0.06], [sx * 0.3, 0.0, -1.0])
+    b = smh_bar(p)
+    return dict(p, BARx=0.0, BARy=b[1], BARz=b[2])
+
+
+_SMH, _SMH_KEYS = _updown(smh_pose, 24, 10, 38)
+mv('ex-smith-machine-hip-raise', _SMH,
+   ('Rückenlage auf der Flachbank quer unter der Stange der Multipresse (2 × 10 kg), Becken unter der Stange; '
+    'Fußsohlen an der Stange, Beine senkrecht, Knie 10°; Hände fassen die Säulen auf Schulterhöhe.',
+    {'U12': 'Das Becken rollt ein, das Gesäß hebt vom Polster.',
+     'O': 'Oben: Gesäß 12 cm über dem Polster, die Stange ist senkrecht mitgestiegen; Pause.',
+     'D50': 'Langsam senken.'},
+    'Beine senkrecht, Schultern auf der Bank.',
+    'Schwung; Stange kippen.'),
+   seq_of(_SMH_KEYS),
+   {'cam': [-2.6, -1.6, 1.30], 'target': [0.0, -0.20, 0.80], 'lens': 32},
+   props=G.flachbank(0.0, -0.20) + G.multipresse(round(_SMH_Y, 4), 'BAR', scheiben=0) +
+   [{'t': 'line', 'from': {'at': 'p:BAR', 'off': [s * 0.80, 0.0, 0.0]},
+     'to': {'at': 'p:BAR', 'off': [s * 0.84, 0.0, 0.0]}, 'r': 0.165, 'color': '#24272F'} for s in (-1, 1)],
+   ground='none', soll={'A': {'knieR': (10, 3)}})

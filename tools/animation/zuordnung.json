@@ -3787,7 +3787,7 @@
   "motion": "a-smith-machine-hang-power-clean"
  },
  "ex-smith-machine-hip-raise": {
-  "motion": "m-smith-hip-raise"
+  "motion": "a-smith-machine-hip-raise"
  },
  "ex-smith-machine-incline-bench-press": {
   "motion": "m-smith-incline"

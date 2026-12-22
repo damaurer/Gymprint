@@ -15,11 +15,11 @@ Polster 44 cm.
 ## Ausgangsposition
 
 Rückenlage auf der Bank, Becken unter der Stange. Fußsohlen an der Stange, Beine fast gestreckt (Knie 10°) senkrecht;
-Stange 140 cm hoch, ausgehakt. Hände greifen die Säulen der Maschine neben dem Kopf.
+Stange 145 cm hoch, ausgehakt. Hände greifen die Säulen der Maschine neben dem Kopf.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Becken heben (0,0–1,0 s):** Becken rollt ein, Gesäß hebt 12 cm vom Polster; Stange steigt 140 → 152 cm.
+1. **Becken heben (0,0–1,0 s):** Becken rollt ein, Gesäß hebt 12 cm vom Polster; Stange steigt 145 → 157 cm.
 2. **Pause (1,0–1,4 s).**
 3. **Senken (1,4–3,0 s).**
 
@@ -27,7 +27,7 @@ Stange 140 cm hoch, ausgehakt. Hände greifen die Säulen der Maschine neben dem
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 140 cm | 152 cm | senkrecht |
+| Stange | 145 cm | 157 cm | senkrecht |
 | Gesäß | auf dem Polster | 12 cm darüber | Bogen |
 
 ## Bleibt ruhig
