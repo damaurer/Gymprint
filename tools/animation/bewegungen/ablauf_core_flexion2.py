@@ -1039,12 +1039,13 @@ mv('ex-scissors', _SCI,
 SF_HIP = 0.53
 
 
-def sf_pose(e):
+def sf_pose(e, w_top=70.0):
+    """w_top: Oberschenkel oben (Grad über waagerecht)."""
     from ablauf_carry import arm_exact
     from ablauf_lib import body
     e = round(e, 4)
     p = body((0.0, 0.0, SF_HIP), -45.0 + 25.0 * e, head=-20.0 + 20.0 * e)
-    w, k = math.radians(-5.0 + 75.0 * e), math.radians(120.0 * e)
+    w, k = math.radians(-5.0 + (w_top + 5.0) * e), math.radians(120.0 * e)
     f = math.radians(-60.0 + 20.0 * e)
     for sd in 'LR':
         p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.cos(w), math.sin(w)])
@@ -1115,3 +1116,28 @@ mv('ex-seated-knee-tuck', _STK,
    {'cam': [-2.6, -1.2, 0.90], 'target': [0.0, -0.20, 0.30], 'lens': 34},
    props=[G.matte((0.0, -0.25), 'y')], ground='floor',
    soll={'A': {'knieR': (120, 3), 'huefteR': (120, 4)}, 'G': {'knieR': (0, 3), 'huefteR': (45, 4)}})
+
+
+# ---------- #2468 Beine anziehen im Sitz auf der Flachbank ----------
+# Wie #2466 (sf_pose), oben Hüfte 120° bei Rumpf 70° (Oberschenkel 50° über waagerecht), Knie 120°; Fersen unten 40 cm.
+def lt_poses():
+    at = lambda e: sf_pose(e, 50.0)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 24))) for f in (0, 6, 12, 18)]
+    keys.append((24, 'O', at(1.0)))
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 24) / 38))) for f in (32, 40, 48, 56)]
+    return timed(keys, 62)
+
+
+_LT, _LT_KEYS = lt_poses()
+mv('ex-seated-leg-tucks', _LT,
+   ('Sitz quer am Rand der Flachbank (Polster 44 cm), Hände fassen das Polster neben dem Gesäß; Rumpf 45° zurück, '
+    'Beine gestreckt knapp unter waagerecht (Fersen 40 cm über dem Boden).',
+    {'U12': 'Knie zur Brust ziehen, der Rumpf richtet sich auf.',
+     'O': 'Zusammengezogen: Hüfte 120°, Knie 120°, Rumpf 70°.',
+     'D40': 'Strecken zurück in die Ausgangsposition.'},
+    'Gesäß und Hände auf dem Polster.',
+    'Füße setzen ab; Schwung.'),
+   seq_of(_LT_KEYS),
+   {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.20, 0.60], 'lens': 34},
+   props=G.flachbank(0.0, -0.06 + 0.145, laengs='x'), ground='none',
+   soll={'A': {'knieR': (0, 3)}, 'O': {'knieR': (120, 3), 'huefteR': (120, 4)}})

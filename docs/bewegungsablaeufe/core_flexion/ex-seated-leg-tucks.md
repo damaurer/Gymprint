@@ -25,7 +25,7 @@ knapp unter der Waagrechten (Fersen 40 cm über dem Boden).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 40 cm, 95 cm vor dem Gesäß | 60 cm, 30 cm vor | Bogen |
+| Fersen | 40 cm, 90 cm vor dem Gesäß | 43 cm, 47 cm vor | Bogen |
 | Schultern | 45° zurück | 70° | Bogen |
 
 ## Bleibt ruhig

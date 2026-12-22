@@ -3435,7 +3435,7 @@
   "motion": "a-seated-leg-curl"
  },
  "ex-seated-leg-tucks": {
-  "motion": "m-bench-leg-tuck"
+  "motion": "a-seated-leg-tucks"
  },
  "ex-seated-one-arm-cable-pulley-rows": {
   "motion": "m-cable-row-one"
