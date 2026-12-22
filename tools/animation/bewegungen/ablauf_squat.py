@@ -2855,3 +2855,27 @@ mv('ex-narrow-stance-squats', _NQ,
    {'cam': [-2.4, -3.4, 1.0], 'target': [0.0, 0.0, 0.85], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60),
    soll={'B': {'knieR': (120, 2), 'rumpf': (30, 2), 'knieabstand': (20, 3)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2358 Olympische Kniebeuge ----------
+# Fersen 30 cm, Fußspitzen 20° außen, Stange hoch auf dem Trapez, Hände 70 cm. Knie zuerst und weit nach vorn bis Knie
+# 150°, Sprunggelenk 40° (Schienbein 40° vor), Knie je 5 cm nach außen; mit der Stange über der Fußmitte steht der
+# Rumpf dann 33° vor (Hüfte 142°). 3,6 s, Umkehr federnd aus dem Kontakt Oberschenkel–Wade.
+OQ = dict(x=0.15, out=20.0, gx=0.35)
+OQ_TOP = (4.0, 3.0, 0.30)
+OQ_LOW = (150.0, 32.56, 0.3187)           # Sprunggelenk 40°, Knie 34 cm auseinander (Newton)
+
+_OQ, _OQ_KEYS = nq_poses(OQ_TOP, OQ_LOW, OQ, down=43, turn=2, up=31, total=86)
+mv('ex-olympic-squat', _OQ,
+   ('Langhantel 2 × 20 kg (Bumper) im Power Rack (Haken 137 cm); Fersen 30 cm (hüftbreit), Fußspitzen 20° außen; '
+    'Stange hoch auf dem Trapez über der Fußmitte (148 cm), Hände 70 cm; Brust hoch, Blick geradeaus.',
+    {'D24': 'Absenken: Knie zuerst und weit nach vorn, leicht nach außen; das Becken sinkt.',
+     'B': 'Unten: Knie 150°, Sprunggelenk 40°, Hüfte 142°, Rumpf 33° vor; Knie 20 cm vor (10 cm über die Zehen), '
+          'Hüftgelenk 24 cm, Stange 68 cm; Oberschenkel an den Waden, federnd heraus.',
+     'U60': 'Aufrichten mit Druck über die vordere Ferse, der Rumpf bleibt steil.'},
+    'Fersen, Rumpfneigung.',
+    'Fersen heben; Rumpf kippt weiter vor.'),
+   seq_of(_OQ_KEYS),
+   {'cam': [-2.4, -3.4, 1.0], 'target': [0.0, 0.0, 0.80], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=OL['CN_PLATE']) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60),
+   soll={'B': {'knieR': (150, 2), 'rumpf': (33, 2), 'knieabstand': (34, 2)}, 'T': {'knieR': (4, 2)}})

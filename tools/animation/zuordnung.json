@@ -2641,7 +2641,7 @@
   "motion": "m-ohp-stand"
  },
  "ex-olympic-squat": {
-  "motion": "m-squat-olympic"
+  "motion": "a-olympic-squat"
  },
  "ex-omni-cable-cross-over": {
   "motion": "a-omni-cable-cross-over"
