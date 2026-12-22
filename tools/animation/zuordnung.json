@@ -4473,7 +4473,7 @@
   "motion": "m-wall-walk"
  },
  "ex-wallsit": {
-  "motion": "m-wall-sit"
+  "motion": "a-wallsit"
  },
  "ex-weighted-ball-hyperextension": {
   "motion": "m-ball-hyperextension"

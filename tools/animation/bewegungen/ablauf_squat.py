@@ -5339,3 +5339,39 @@ mv('ex-wall-squat', _WQ,
    {'cam': [-3.4, -1.3, 0.70], 'target': [0.0, 0.2, 0.75], 'lens': 35},
    props=[_GR.quader(-1.2, 1.2, WQ_WALL, WQ_WALL + 0.10, 0.0, 2.4, '#5A6070')],
    soll={'U': {'knieR': (90, 2)}})
+
+
+# ---------- #2394 Wandsitzen ----------
+# Wie #2393, Fersen 30 cm auseinander; Schienbeine unten senkrecht → Sprunggelenke 56 cm, Fersen 51 cm vor der Wand.
+# Hineingleiten 1,2 s, halten, für die Schleife in den letzten 0,8 s wieder hoch.
+def ws_pose(knee):
+    return sq_body(knee, 0.0, WQ_HY, head=0.0, x=0.15, out=0.0)
+
+
+def ws_poses():
+    def k(s):
+        return round(WQ_TOP + (90.0 - WQ_TOP) * s, 3)
+    keys = [(0, 'O', ws_pose(WQ_TOP))]
+    for f in (6, 12, 18, 24):
+        keys.append((f, 'D%d' % f, ws_pose(k(0.5 - 0.5 * math.cos(math.pi * f / 29)))))
+    keys.append((29, 'U', ws_pose(90.0)))
+    keys.append((101, 'U2', ws_pose(90.0)))
+    for f in (106, 111, 116):
+        keys.append((f, 'H%d' % f, ws_pose(k(0.5 + 0.5 * math.cos(math.pi * (f - 101) / 19)))))
+    return timed(keys, 120)
+
+
+_WS, _WS_KEYS = ws_poses()
+mv('ex-wallsit', _WS,
+   ('Rücken an der Wand, Fersen 51 cm vor der Wand, 30 cm auseinander; Beine schräg, Knie fast gestreckt.',
+    {'D12': 'Der Rücken gleitet an der Wand hinab.',
+     'U': 'Gesäß und ganzer Rücken an der Wand, Hüftgelenk 46 cm, Oberschenkel waagrecht, Schienbeine senkrecht, '
+          'Knie 90°; Arme hängen neben dem Körper.',
+     'U2': 'Position halten.',
+     'H111': 'Für die Schleife wieder hochgleiten.'},
+    'Alles außer der Atmung.',
+    'Hände auf den Oberschenkeln; Knie vor den Zehen.'),
+   seq_of(_WS_KEYS),
+   {'cam': [-3.4, -1.3, 0.70], 'target': [0.0, 0.2, 0.75], 'lens': 35},
+   props=[_GR.quader(-1.2, 1.2, WQ_WALL, WQ_WALL + 0.10, 0.0, 2.4, '#5A6070')],
+   soll={'U': {'knieR': (90, 2), 'huefteR': (90, 3)}})
