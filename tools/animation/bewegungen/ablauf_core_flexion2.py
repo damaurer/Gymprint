@@ -1141,3 +1141,44 @@ mv('ex-seated-leg-tucks', _LT,
    {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.20, 0.60], 'lens': 34},
    props=G.flachbank(0.0, -0.06 + 0.145, laengs='x'), ground='none',
    soll={'A': {'knieR': (0, 3)}, 'O': {'knieR': (120, 3), 'huefteR': (120, 4)}})
+
+
+# ---------- #2469 Seitbeuge mit Kurzhantel (Side Crunch) ----------
+# Stand, Sprunggelenke ±15 cm (ablauf_rotation.stand_trunk, Seitneigung nur Wirbelsäule); Kurzhantel 12,5 kg rechts im
+# Neutralgriff, der gestreckte Arm gleitet außen am Oberschenkel (Griffmitte 20 cm neben der Mitte); linke Hand am
+# Hinterkopf, Ellbogen seitlich.
+SCR_X = -0.20
+
+
+def _head_hand_l(p):
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk
+    fr = fk(p, ROOT0)
+    h0, h1 = fr['head']
+    O, u, n, x = chest_frame(p, ROOT0)
+    t = [h0[i] + 0.35 * (h1[i] - h0[i]) - 0.09 * n[i] + 0.02 * x[i] for i in range(3)]
+    return arm_exact(p, 'L', t, [x[i] + 0.3 * u[i] for i in range(3)])
+
+
+def scr_pose(side):
+    from ablauf_carry import _arm_len, arm_exact
+    p = _R['stand_trunk'](side, x=0.15, hz=0.945, head=0.0)
+    S = joint(p, 'upperarmR')
+    r = _arm_len('R') + 0.002
+    p = arm_exact(p, 'R', [SCR_X, S[1], S[2] - math.sqrt(r * r - (SCR_X - S[0]) ** 2)], [-1.0, 0.3, 0.0])
+    return _head_hand_l(p)
+
+
+_SCR = {'A': scr_pose(0.0), 'R': scr_pose(-25.0), 'L': scr_pose(10.0)}
+mv('ex-side-crunch', _SCR,
+   ('Stand, Fersen 30 cm auseinander; Kurzhantel 12,5 kg rechts im Neutralgriff, der Arm hängt außen neben dem '
+    'Oberschenkel; linke Hand am Hinterkopf, Ellbogen seitlich.',
+    {'R': 'Seitlich 25° nach rechts neigen; die Hantel gleitet außen am Bein hinab.',
+     'L': 'Aufrichten über die Mitte bis 10° nach links.',
+     'A': 'Zurück in die Mitte.'},
+    'Becken, Beine; kein Vorbeugen.',
+    'Füße flach am Boden.'),
+   [['A', 'R', 34], ['R', 'L', 29], ['L', 'A', 9]],
+   {'cam': [0.0, -3.4, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 34},
+   props=__import__('ablauf_carry').db_in_hand('R', total=0.335, head=0.10, r_head=0.055),
+   soll={'A': {'becken_quer': (0, 2), 'ellbogenR': (2, 3)}, 'R': {'becken_quer': (0, 2), 'ellbogenR': (2, 3)}})

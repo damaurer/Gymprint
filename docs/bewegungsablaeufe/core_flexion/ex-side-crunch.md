@@ -17,7 +17,8 @@ Fersen 30 cm; rechter Arm hängt mit der Hantel (Neutralgriff) neben dem Obersch
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Neigen (0,0–1,4 s):** seitlich 25° nach rechts, Hantel gleitet am Bein 20 cm hinab (bis 55 cm).
+1. **Neigen (0,0–1,4 s):** seitlich 25° nach rechts, Hantel gleitet am Bein 10 cm hinab (Griff 85 → 75 cm; mehr lässt
+   die Seitneigung von 25° mit gestrecktem Arm nicht zu).
 2. **Aufrichten (1,4–2,6 s):** über die linke Seite, bis 10° nach links.
 3. **Mitte (2,6–3,0 s).** Nach dem Satz Seitenwechsel.
 
@@ -25,7 +26,7 @@ Fersen 30 cm; rechter Arm hängt mit der Hantel (Neutralgriff) neben dem Obersch
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 75 cm | 55 cm | entlang des Beins |
+| Hantelgriff | 85 cm | 75 cm (links 88 cm) | entlang des Beins |
 
 ## Bleibt ruhig
 
