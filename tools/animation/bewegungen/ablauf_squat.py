@@ -3818,3 +3818,99 @@ mv('ex-shrimp-squad', _SH,
    seq_of(_SH_KEYS),
    {'cam': [-3.0, -1.0, 0.70], 'target': [0.0, 0.0, 0.65], 'lens': 35},
    soll={'B': {'knieL': (118, 2), 'rumpf': (40, 2)}, 'T': {'knieL': (3, 2)}})
+
+
+# ---------- #2372 Seitschritte mit Kniebeuge ----------
+# Verteidigungshaltung: Fersen 60 cm, Knie 70° (Hüftgelenk 73 cm), Rumpf 30° vor, Hände seitlich vor den Hüften. Drei
+# Seitschritte nach rechts (je 0,8 s: rechter Fuß 50 cm hinaus, linker zieht nach, Becken gleitet 50 cm), auf dem
+# rechten Fuß 180° nach rechts drehen (Becken landet 60 cm weiter), Kniebeuge bis Knie 118° (Hüftgelenk 45 cm), dann
+# zwei Seitschritte zurück. Kamera fest von vorn; die ganze Szene 1,2 m nach links ins Bühnenlicht.
+SS_HY, SS_LEAN, SS_KX = 0.06, 30.0, 0.8
+SS_Z, SS_LOW = 0.73, 0.45
+SS_W = 0.30
+SS_OFF = 1.2
+
+
+def ss_pose(px, hz, feet, lean=SS_LEAN):
+    """Becken bei x = px, Höhe hz; feet = {Seite: (x, Hub)}; Sprunggelenke bei y 0, Füße 15° außen, Knie über die
+    Fußspitzen; Arme seitlich gebeugt, Hände vor den Hüften (90 cm)."""
+    from ablauf_lib import ankle_to, body, dir_to, hand_body
+    p = body((px, SS_HY, hz), lean, head=-lean * 0.7)
+    for sd, (x, lift) in feet.items():
+        sx = 1 if sd == 'L' else -1
+        p = ankle_to(p, sd, [x, 0.0, 0.088 + lift], pole=(sx * SS_KX, -1.0, 0.0))
+        a = math.radians(15.0)
+        p['foot' + sd] = dir_to('foot' + sd, [sx * math.sin(a), -math.cos(a), -0.15 if lift < 0.01 else 0.0])
+    for sd in 'LR':
+        p = hand_body(p, sd, (0.22, -0.15, 0.30), (-0.3, -0.2, 1.0), hand=(0.6, 0.6, 0.2))
+    return p
+
+
+ss_pose = _memo(ss_pose)
+
+
+def ss_shuffle(p0, f0, steps, name):
+    """Seitschritte nach rechts (−x) ab Becken p0: je Schritt 19 Bilder."""
+    keys = []
+    for k in range(steps):
+        P = p0 - 0.5 * k
+        keys += [(f0 + 19 * k, '%s%d' % (name, 4 * k), ss_pose(P, SS_Z, {'L': (P + SS_W, 0.0), 'R': (P - SS_W, 0.0)})),
+                 (f0 + 19 * k + 5, '%s%d' % (name, 4 * k + 1),
+                  ss_pose(P - 0.15, SS_Z, {'L': (P + SS_W, 0.0), 'R': (P - SS_W - 0.25, 0.04)})),
+                 (f0 + 19 * k + 9, '%s%d' % (name, 4 * k + 2),
+                  ss_pose(P - 0.25, SS_Z, {'L': (P + SS_W, 0.0), 'R': (P - SS_W - 0.50, 0.0)})),
+                 (f0 + 19 * k + 14, '%s%d' % (name, 4 * k + 3),
+                  ss_pose(P - 0.40, SS_Z, {'L': (P + SS_W - 0.25, 0.03), 'R': (P - SS_W - 0.50, 0.0)}))]
+    return keys
+
+
+def ss_turn(p, deg, ank=None):
+    """Figur um deg (− = nach rechts) drehen; ank = (x, y): das rechte Sprunggelenk dorthin, sonst nur y zurück."""
+    q = LU.turned(p, deg)
+    if ank is None:                  # Sprunggelenke wieder auf y 0
+        q['dy'] -= joint(q, 'footR')[1]
+        return q
+    a = joint(q, 'footR')
+    q['dx'] += ank[0] - a[0]
+    q['dy'] += -ank[1] - a[1]
+    return q
+
+
+def ss_poses():
+    keys = ss_shuffle(0.0, 0, 3, 'S')
+    P = -1.5
+    piv = (P - SS_W, 0.0)
+    lifted = ss_pose(P, SS_Z, {'L': (P + SS_W, 0.06), 'R': (P - SS_W, 0.0)})
+    keys += [(57, 'R0', ss_pose(P, SS_Z, {'L': (P + SS_W, 0.0), 'R': (P - SS_W, 0.0)}))]
+    keys += [(57 + 5 * i, 'R%d' % i, ss_turn(lifted, -45.0 * i, piv)) for i in (1, 2, 3)]
+    for i, f in enumerate(range(76, 106, 5)):
+        t = 0.5 - 0.5 * math.cos(2 * math.pi * (f - 76) / 30)
+        z = SS_Z + (SS_LOW - SS_Z) * t
+        keys.append((f, 'Q%d' % i, ss_turn(ss_pose(P, z, {'L': (P + SS_W, 0.0), 'R': (P - SS_W, 0.0)}), -180.0, piv)))
+    Q = P - 2 * SS_W                          # Becken nach der Drehung
+    # Zurück nach +x mit Blick nach hinten: Seitschritte gespiegelt bauen (Becken bei −Q, nach −x), 180° drehen und
+    # an x = 0 spiegeln (Becken a → −a).
+    for f, n, p in ss_shuffle(-Q, 0, 2, 'B') + [(38, 'E', None)]:
+        if p is None:
+            p = ss_pose(-Q - 1.0, SS_Z, {'L': (-Q - 1.0 + SS_W, 0.0), 'R': (-Q - 1.0 - SS_W, 0.0)})
+        a = (joint(p, 'thighL')[0] + joint(p, 'thighR')[0]) / 2
+        q = ss_turn(p, -180.0)
+        q['dx'] -= 2 * a
+        keys.append((105 + f, n, q))
+    return timed([(f, n, dict(p, dx=p['dx'] + SS_OFF)) for f, n, p in keys], 144)
+
+
+_SS, _SS_KEYS = ss_poses()
+mv('ex-side-slides-squats', _SS,
+   ('Ohne Gerät, Bahn 3 m. Verteidigungshaltung: Fersen 60 cm, Knie 70°, Hüftgelenk 73 cm, Rumpf 30° vor, Arme '
+    'seitlich gebeugt, Hände vor den Hüften (90 cm); Blick nach vorn.',
+    {'S5': 'Seitschritt: der rechte Fuß gleitet 50 cm nach rechts, der linke zieht nach; das Becken bleibt auf '
+           'gleicher Höhe und gleitet waagrecht.',
+     'R2': 'Auf dem rechten Fuß 180° nach rechts drehen, der linke Fuß setzt auf der anderen Seite auf.',
+     'Q3': 'Kniebeuge: Hüftgelenk 73 → 45 cm, Knie 118°, zurück.',
+     'B5': 'Zwei Seitschritte zurück (Blick jetzt nach hinten).'},
+    'Beckenhöhe beim Gleiten, Füße kreuzen nie.',
+    'Aufrichten zwischen den Schritten; Füße überkreuzt.'),
+   seq_of(_SS_KEYS),
+   {'cam': [0.0, -6.0, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 40},
+   soll={'S0': {'knieR': (70, 3), 'rumpf': (30, 2)}, 'Q3': {'knieR': (118, 3)}})
