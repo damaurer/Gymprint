@@ -1574,3 +1574,86 @@ mv('ex-frontsq', _FX,
    SB_CAM,
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.35, ablage=0.60),
    soll={'B': {'knieR': (130, 2), 'rumpf': (20, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2339 Goblet-Kniebeuge ----------
+# Kurzhantel 20 kg (38 cm) senkrecht am Brustbein, oberer Kopf 135 cm, Handflächen darunter; Fersen 45 cm, Fußspitzen
+# 20° außen. Absenken zwischen die Beine bis Knie 145°, Rumpf 15° vor; die Ellbogen wandern an die Innenseite der Knie
+# und schieben sie unten je 3 cm nach außen (0,6 s), aufstehen.
+GB_DB = (0.38, 0.11, 0.065)    # 20 kg: Länge, Kopf, Kopf-Radius
+GB_X, GB_OUT = 0.225, 20.0
+
+
+def gb_body(knee, lean, hy, kx=0.65):
+    return bx_body(knee, lean, hy, kx, x=GB_X, out=GB_OUT)
+
+
+def gb_db(p, fwd=0.135, up=-0.27, t=0.0, push=0.0):
+    """Hantel senkrecht am Brustbein: Pose-Punkt DB (Griffmitte), Handflächen unter dem oberen Kopf. t (0–1) dreht die
+    Ellbogen von unten zu den Knien (Innenseite, 6 cm neben der Kniemitte); push schiebt die Knie nach außen."""
+    from ablauf_lib import hand_to
+    from lib import at, chest_frame
+    fr = chest_frame(p, ROOT0)
+    c = at(fr, fwd, up, 0.0)
+    q = dict(p, DBx=c[0], DBy=c[1], DBz=c[2])
+    z = c[2] + GB_DB[0] / 2 - GB_DB[1] - 0.035
+    f = fk(q, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(q, 'upperarm' + sd)
+        K = f['shin' + sd][0]
+        k = [K[0] - sx * 0.06, K[1], K[2] + 0.04]
+        d = [k[i] - S[i] for i in range(3)]
+        n = math.sqrt(sum(v * v for v in d))
+        pole = [(1 - t) * v0 + t * v1 / n for v0, v1 in zip([0.0, -1.0, -1.0], d)]
+        q = hand_to(q, sd, [c[0] + sx * 0.04, c[1] + 0.01, z], pole, hand=[-sx * 0.3, -0.2, 0.9])
+    return q
+
+
+GB_LOW = (145.0, 15.0, 0.12)
+GB_KX, GB_PUSH = 0.65, 0.76
+
+
+def gb_pose(knee, lean, hy, t=0.0, kx=GB_KX):
+    return gb_db(gb_body(knee, lean, hy, kx), t=t)
+
+
+def gb_props():
+    a, h, r = GB_DB[0] / 2, GB_DB[1], GB_DB[2]
+
+    def at(d):
+        return {'at': 'p:DB', 'off': [0.0, 0.0, d]}
+    return [_GR.rohr(at(-a + h), at(a - h), 0.0165, '#8A8F99', 1.0), _GR.rohr(at(-a), at(-a + h), r, '#24272F'),
+            _GR.rohr(at(a - h), at(a), r, '#24272F')]
+
+
+def gb_poses():
+    T = gb_pose(*FQ_TOP)
+    keys = [(0, 'T', T)]
+    for f in range(6, 48, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * f / 48)
+        keys.append((f, 'D%d' % f, gb_pose(*[GB_LOW[i] * s for i in range(3)], t=s * s)))
+    keys += [(48, 'B', gb_pose(*GB_LOW, t=1.0)), (55, 'P', gb_pose(*GB_LOW, t=1.0, kx=GB_PUSH)),
+             (62, 'P1', gb_pose(*GB_LOW, t=1.0, kx=GB_PUSH))]
+    for f in range(67, 86, 5):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 62) / 24)
+        keys.append((f, 'U%d' % f, gb_pose(*[GB_LOW[i] * (1 - s) for i in range(3)], t=(1 - s) ** 2,
+                                          kx=GB_PUSH + (GB_KX - GB_PUSH) * s)))
+    keys.append((86, 'T1', T))
+    return timed(keys, 96)
+
+
+_GB, _GB_KEYS = gb_poses()
+mv('ex-goblet', _GB,
+   ('Kurzhantel 20 kg senkrecht am Brustbein, oberer Kopf 135 cm, Handflächen unter dem oberen Kopf; Ellbogen unten '
+    'vorn (128 cm, 43 cm auseinander); Fersen 45 cm, Fußspitzen 20° außen.',
+    {'D24': 'Absenken zwischen die Beine, die Ellbogen wandern zu den Knien.',
+     'B': 'Unten: Knie 145°, Rumpf 15° vor, Hüftgelenk 25 cm, 13 cm hinter den Sprunggelenken; Knie 25 cm vor; '
+          'Hantelkopf 62 cm; Ellbogen innen an den Knien.',
+     'P': 'Die Ellbogen schieben die Knie je 3 cm nach außen (0,6 s).',
+     'U72': 'Aufstehen.'},
+    'Hantel an der Brust, Fersen.',
+    'Hantel weg von der Brust; Rundrücken.'),
+   seq_of(_GB_KEYS),
+   {'cam': [-1.8, -2.8, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=gb_props(),
+   soll={'B': {'knieR': (145, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})
