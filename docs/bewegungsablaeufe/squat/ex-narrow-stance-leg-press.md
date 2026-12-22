@@ -17,7 +17,7 @@ Wie [Beinpresse](ex-legpress.md), Fußinnenkanten 8 cm auseinander, Fußspitzen 
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Schlitten 50 cm zurück, Knie 5 → 90°.
+1. **Absenken (0,0–2,0 s):** Schlitten 25 cm zurück, Knie 5 → 90°.
 2. **Umkehr (2,0–2,2 s).**
 3. **Drücken (2,2–3,6 s):** über die Fersen.
 4. **Oben (3,6–4,0 s).**
@@ -26,7 +26,7 @@ Wie [Beinpresse](ex-legpress.md), Fußinnenkanten 8 cm auseinander, Fußspitzen 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fußplatte | oben | 50 cm zurück | 45°-Gerade |
+| Fußplatte | oben | 25 cm zurück | 45°-Gerade |
 
 ## Bleibt ruhig
 

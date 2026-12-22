@@ -2770,3 +2770,35 @@ mv('ex-narrow-stance-hack-squats', _HN,
    {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, -0.10, 0.75], 'lens': 30},
    props=hm_props(), ground='none',
    soll={'B': {'knieR': (110, 2), 'huefteR': (45, 3), 'knieabstand': (16, 2)}, 'T': {'knieR': (5, 2)}})
+
+
+# ---------- #2356 Beinpresse mit engem Stand ----------
+# Wie #2352, Fußinnenkanten 8 cm auseinander (Sprunggelenke 18 cm), Fußspitzen 10° außen; Knie 5 → 90° (Schlitten
+# 25 cm), die Knie bleiben über den Füßen. 4,0 s mit kurzer Umkehr.
+LNS = dict(x=0.09, kx=(None, 0.10), toe=10.0)
+
+
+def lns_poses():
+    keys = []
+    for f in range(0, 48, 4):
+        keys.append((f, 'T' if f == 0 else 'D%d' % f, lpn_pose(0.5 - 0.5 * math.cos(math.pi * f / 48), **LNS)))
+    keys.append((48, 'B', lpn_pose(1.0, **LNS)))
+    keys.append((53, 'B1', keys[-1][2]))
+    for f in range(57, 86, 4):
+        keys.append((f, 'U%d' % f, lpn_pose(0.5 + 0.5 * math.cos(math.pi * (f - 53) / 33), **LNS)))
+    keys.append((86, 'T1', keys[0][2]))
+    return timed(keys, 96)
+
+
+_LNS, _LNS_KEYS = lns_poses()
+mv('ex-narrow-stance-leg-press', _LNS,
+   ('Beinpresse 45°, je 2 × 20 kg: Rücken an der Lehne, Hände an den Seitengriffen; Füße eng, Innenkanten 8 cm '
+    'auseinander, Fußspitzen 10° außen; Rumpf und Beine bilden 90°, Knie 5°.',
+    {'D24': 'Absenken: die Platte gleitet die Schiene herab.',
+     'B': 'Unten: Platte 25 cm tiefer, Knie 90°; kurze Umkehr.',
+     'U69': 'Drücken über die Fersen.'},
+    'Rücken, Füße.',
+    'Fersen heben ab.'),
+   seq_of(_LNS_KEYS), LPS_CAM,
+   props=_GR.beinpresse(C.LP_HIP, C.sled_u(lpn_pose(0.0, **LNS))), ground='none',
+   soll={'B': {'knieR': (90, 2)}, 'T': {'knieR': (5, 2), 'huefteR': (90, 3)}})
