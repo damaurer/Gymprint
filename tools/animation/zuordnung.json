@@ -2316,10 +2316,10 @@
   "motion": "a-leg-raises-lying"
  },
  "ex-leg-raises-pull-up-bar": {
-  "motion": "m-hanging-leg-raise"
+  "motion": "a-leg-raises-pull-up-bar"
  },
  "ex-leg-raises-standing": {
-  "motion": "m-captains-leg-raise"
+  "motion": "a-leg-raises-standing"
  },
  "ex-leg-up-hamstring-stretch": {
   "motion": "m-leg-up-hands"
