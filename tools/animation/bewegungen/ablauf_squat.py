@@ -4399,3 +4399,43 @@ mv('ex-speed-squats', _SPQ,
    {'cam': [-1.9, -2.9, 1.00], 'target': [0.0, 0.05, 0.85], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=SPQ_PLATE) + _GR.rack(0.0, 0.45, haken=1.37, ablage=0.60),
    soll={'B': {'knieR': (115, 2), 'rumpf': (40, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2381 Squat Thrust ----------
+# Wie der Burpee mit vier Zählzeiten (#2147, ablauf_gang): Stand mit Sprunggelenken 30 cm auseinander, Hocke mit
+# flachen Händen 40 cm auseinander 30 cm vor den Sprunggelenken, Füße springen gemeinsam in den hohen Stütz (Hände am
+# Platz, Körper gerade) und zurück, aufstehen. Hocke 0,6 s, zurück 0,3 s, vor 0,5 s, aufstehen 1,0 s; zwei
+# Wiederholungen.
+ST_G = _helpers('ablauf_gang')
+ST_G['LG_X'] = 0.15
+
+
+def st_poses():
+    g = ST_G
+    q = g['bp_squat'](*g['BP_SQ'], hx=0.20)
+    stand = g['lg_pose']((0.0, g['LG_STAND']), 'R', hands=False, x=0.15)
+    air = g['bp_air'](0.30, 0.55, 75, 0.50, 0.30)
+    from ablauf_carry import palm
+    for sd, sx in (('L', 1), ('R', -1)):
+        air = palm(air, sd, sx * 0.20, g['BP_HAND'])
+    import ablauf_anti_extension as A
+    pl = A.hands_flat(A.pike(A.HP_ALPHA, 0, head=90 - A.HP_ALPHA + 12))
+    gq, gp = messung.winkel(q, ROOT0)[1]['griffR'], messung.winkel(pl, ROOT0)[1]['griffR']
+    return {'S': stand, 'Q': q, 'J': air, 'P': g['shift'](pl, (0.0, (gp[1] - gq[1]) / 100.0, 0.0))}
+
+
+_ST = st_poses()
+_ST_S = importlib.import_module('ablauf_lib').s
+mv('ex-squat-thrust', _ST,
+   ('Stand, Sprunggelenke 30 cm auseinander, Arme hängen.',
+    {'Q': 'Hocke: Füße flach, Hände flach 40 cm auseinander, 30 cm vor den Sprunggelenken, Arme gestreckt, Schultern '
+          'über den Händen; Knie 133°, Becken 41 cm.',
+     'P': 'Füße gemeinsam zurückgesprungen, Landung auf den Ballen: hoher Stütz, Hände am selben Platz, Körper gerade; '
+          'Sprunggelenke 98 cm weiter hinten, Hüfte 44 cm, Schultern 59 cm.',
+     'J': 'Flacher Sprung: Füße gemeinsam knapp über dem Boden, Gewicht auf den Händen.'},
+    'Hände am Boden, solange die Füße springen.',
+    'Hüfte hängt im Stütz durch; Füße landen nacheinander.'),
+   [['S', 'Q', _ST_S(0.6)], ['Q', 'P', _ST_S(0.3), ['J']], ['P', 'Q', _ST_S(0.5), ['J']], ['Q', 'S', _ST_S(1.0)]] * 2,
+   {'cam': [-3.4, 0.30, 0.90], 'target': [0.0, 0.30, 0.50], 'lens': 32},
+   soll={'Q': {'knieR': (133, 3), 'ellbogenR': (2, 3), 'becken': (None, None, 41)},
+         'P': {'huefteR': (0, 4), 'knieR': (0, 3), 'ellbogenR': (0, 4), 'schulterR': (None, None, 59)}})

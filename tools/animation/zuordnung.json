@@ -3910,7 +3910,7 @@
   "motion": "a-squat-jerk"
  },
  "ex-squat-thrust": {
-  "motion": "m-squat-thrust"
+  "motion": "a-squat-thrust"
  },
  "ex-squat-with-bands": {
   "motion": "m-squat-back-bands"
