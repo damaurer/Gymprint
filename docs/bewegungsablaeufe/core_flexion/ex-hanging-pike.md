@@ -19,7 +19,7 @@ geschlossen.
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Hochziehen (0,0–1,6 s):** Becken rollt ein und steigt, Rumpf kippt 50° nach hinten; Hüfte 90 → 150°, Knie
-   strecken 90 → 15°; Schienbeine kommen 10 cm unter die Stange (210 cm). Arme bleiben gestreckt, Schultern drehen
+   strecken 90 → 15°; Sprunggelenke kommen auf 209 cm, 25 cm vor die Stange. Arme bleiben gestreckt, Schultern drehen
    unter der Stange.
 2. **Oben (1,6–1,8 s).**
 3. **Zurück (1,8–4,0 s):** so langsam wie möglich in die Ausgangslage.
@@ -28,8 +28,8 @@ geschlossen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 73 cm, 45 cm vor | 205 cm, 10 cm vor der Stange | großer Bogen nach oben |
-| Becken | 113 cm | 168 cm, 40 cm vor | Bogen |
+| Sprunggelenke | 73 cm, 45 cm vor | 209 cm, 25 cm vor der Stange | großer Bogen nach oben |
+| Hüftgelenk | 113 cm | 126 cm, 40 cm vor | Bogen |
 
 ## Bleibt ruhig
 

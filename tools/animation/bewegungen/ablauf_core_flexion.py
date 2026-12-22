@@ -2065,7 +2065,7 @@ def hang_legs(p, hip, knee, roll, foot=20.0, grip=None, bar=GC_BAR):
             q['shin' + sd] = dir_to('shin' + sd, [sx * 0.02, -math.sin(br), -math.cos(br)])
             q['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(cr), -math.cos(cr)])
         return turn(q, RC_LOWER, -roll, 'x') if roll else q
-    a = _bis(lambda a: messung.winkel(legs(a), ROOT0)[0]['huefteR'] - hip, -30.0, 180.0) if hip > 1 else 0.0
+    a = _bis(lambda a: messung.winkel(legs(a), ROOT0)[0]['huefteR'] - hip, -30.0, 230.0) if hip > 1 else 0.0
     q = legs(a)
     g = [(joint(q, 'handL')[i] + joint(q, 'handR')[i]) / 2 for i in range(3)]
     for i, k in enumerate(('dx', 'dy', 'dz')):
@@ -2105,3 +2105,50 @@ mv('ex-hanging-knee-raise', _HK,
    {'cam': [-2.9, -2.0, 1.50], 'target': [0.0, -0.10, 1.35], 'lens': 32},
    props=G.klimmzugstange(0.0), ground='none',
    soll={'A': {'ellbogenR': (3, 3), 'knieR': (20, 3)}, 'O': {'huefteR': (115, 3), 'knieR': (110, 3)}})
+
+
+# ---------- #2435 Hängender Pike ----------
+# Hang im Obergriff 60 cm, Arme gestreckt senkrecht (Ziel über der Reichweite); Rumpf kippt um lean nach hinten (Becken
+# rollt ein), Hüfte und Knie über hang_legs; zuletzt wird die Pose verschoben, bis die Griffmitte an der Stange liegt.
+HP_GRIP = 0.60
+
+
+def hp_pose(lean, hip, knee):
+    from ablauf_lib import body, hand_to
+    p = body((0.0, 0.0, 1.2), lean, head=lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        d = [sx * HP_GRIP / 2 - S[0], 0.0, 0.58]
+        p = hand_to(p, sd, [S[0] + 2.5 * d[0], S[1], S[2] + 2.5 * d[2]], [sx * 1.0, 0.3, 0.0], hand=[0.0, 0.0, 1.0])
+    p = hang_legs(p, hip, knee, 0.0)
+    g = [(joint(p, 'handL')[i] + joint(p, 'handR')[i]) / 2 for i in range(3)]
+    g0 = [(joint(hang_base(HK_GRIP), 'handL')[i] + joint(hang_base(HK_GRIP), 'handR')[i]) / 2 for i in range(3)]
+    for i, k in enumerate(('dx', 'dy', 'dz')):
+        p[k] += g0[i] - g[i]
+    return p
+
+
+def hp_poses():
+    def at(e):
+        e = round(e, 4)
+        return hp_pose(-50.0 * e, 90.0 + 60.0 * e, 90.0 - 75.0 * e)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 38))) for f in (0, 8, 16, 24, 31)]
+    keys += [(38, 'O', at(1.0)), (43, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 43) / 53))) for f in (53, 64, 75, 86)]
+    return timed(keys, 96)
+
+
+_HP, _HP_KEYS = hp_poses()
+mv('ex-hanging-pike', _HP,
+   ('Hang im Obergriff an der Klimmzugstange (225 cm), Hände 60 cm auseinander, Arme gestreckt; Hüfte und Knie 90° '
+    '(Oberschenkel waagrecht, Unterschenkel senkrecht), Beine geschlossen.',
+    {'U16': 'Das Becken rollt ein und steigt, der Rumpf kippt nach hinten, die Knie strecken sich.',
+     'O': 'Oben: Rumpf 50° zurück, Hüfte 150°, Knie 15°, Schienbeine knapp unter der Stange; kurz halten.',
+     'D64': 'So langsam wie möglich zurück in die Ausgangslage.'},
+    'Arme gestreckt, Griff.',
+    'Kein Schwung, Arme nicht beugen.'),
+   seq_of(_HP_KEYS),
+   {'cam': [-2.9, -2.0, 1.60], 'target': [0.0, -0.15, 1.50], 'lens': 32},
+   props=G.klimmzugstange(0.0), ground='none',
+   soll={'A': {'ellbogenR': (2, 3), 'huefteR': (90, 3), 'knieR': (90, 3)},
+         'O': {'ellbogenR': (2, 3), 'huefteR': (150, 3), 'knieR': (15, 3)}})
