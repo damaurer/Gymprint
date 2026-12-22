@@ -1114,3 +1114,34 @@ mv('ex-dumbbell-side-squat', _DS,
    {'cam': [0.0, -4.6, 0.80], 'target': [0.0, 0.0, 0.62], 'lens': 40},
    props=ds_props(),
    soll={'BR': {'knieR': (100, 2), 'knieL': (0, 3), 'rumpf': (35, 2)}, 'BL': {'knieL': (100, 2), 'rumpf': (35, 2)}})
+
+
+# ---------- #2331 Kurzhantel-Kniebeuge auf eine Bank ----------
+# Wie #2327, Flachbank quer hinter der Figur (Polster 44 cm); absenken in 1,8 s, Becken 16 cm zurück, Rumpf 25° vor,
+# bis das Gesäß das Polster antippt (Knie 114°, Hüftgelenk 50 cm); 0,2 s, aufstehen 1,2 s.
+DB_LOW = (114.0, 25.0, 0.16)
+DB_EDGE = 0.18            # Vorderkante des Polsters hinter den Sprunggelenken
+DB_PAD_Y = DB_EDGE + 0.145
+
+
+def dbb_poses():
+    T, B = dq_pose(*DQ_TOP), dq_pose(*DB_LOW)
+    keys = [(0, 'T', T)] + dq_path(0, 43, DQ_TOP, DB_LOW)[1:] + [(43, 'B', B), (48, 'B1', B)] + \
+        dq_path(48, 77, DB_LOW, DQ_TOP, name='U')[1:] + [(77, 'T1', T)]
+    return timed(keys, 86)
+
+
+_DBB, _DBB_KEYS = dbb_poses()
+mv('ex-dumbbell-squat-to-a-bench', _DBB,
+   ('Zwei Kurzhanteln 12,5 kg hängen an gestreckten Armen im Neutralgriff, Griffe 83 cm; Fersen 40 cm, Fußspitzen 15° '
+    'außen; Flachbank quer hinter der Figur, Polster 44 cm, Vorderkante 13 cm hinter den Fersen.',
+    {'D24': 'Absenken: Becken zurück, Rumpf neigt sich vor, die Hanteln sinken senkrecht.',
+     'B': 'Unten: das Gesäß tippt auf das Polster, ohne sich zu setzen; Knie 114°, Hüfte 102°, Rumpf 25° vor, '
+          'Hüftgelenk 50 cm, 16 cm zurück; Griffe 34 cm.',
+     'U64': 'Sofort aufstehen.'},
+    'Arme, Füße, Bank.',
+    'Hinsetzen.'),
+   seq_of(_DBB_KEYS),
+   {'cam': [-3.4, -0.9, 0.80], 'target': [0.0, 0.08, 0.65], 'lens': 35},
+   props=dq_props() + _GR.flachbank(0.0, DB_PAD_Y, laengs='x'),
+   soll={'B': {'knieR': (DB_LOW[0], 2), 'rumpf': (25, 2)}, 'T': {'knieR': (4, 2)}})

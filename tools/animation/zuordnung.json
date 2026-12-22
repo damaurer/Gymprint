@@ -1329,7 +1329,7 @@
   "motion": "m-tri-skull"
  },
  "ex-dumbbell-squat-to-a-bench": {
-  "motion": "m-squat-db-bench"
+  "motion": "a-dumbbell-squat-to-a-bench"
  },
  "ex-dumbbell-step-ups": {
   "motion": "a-dumbbell-step-ups"
