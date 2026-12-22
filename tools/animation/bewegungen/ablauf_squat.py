@@ -3914,3 +3914,71 @@ mv('ex-side-slides-squats', _SS,
    seq_of(_SS_KEYS),
    {'cam': [0.0, -6.0, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 40},
    soll={'S0': {'knieR': (70, 3), 'rumpf': (30, 2)}, 'Q3': {'knieR': (118, 3)}})
+
+
+# ---------- #2373 Einbeinige Kniebeuge auf hohe Box ----------
+# Box 61 cm hoch im Power Rack (Vorderkante 27 cm vor den Sprunggelenken, 51 cm tief); ein schwarzes Loop-Band hängt
+# von der Klimmzugstange (225 cm, 72 cm vor den Sprunggelenken) bis 150 cm herunter. Rechter Fuß auf der Box (Knie
+# 110°, Hüftgelenk 98 cm), linker Fuß am Boden, Hände am Bandende. Hochsteigen in 1,8 s bis zum Stand auf der Box
+# (Hüftgelenk 155 cm, 38 cm vor); das linke Bein hängt locker hinter der Boxkante (Knie 20°, Sprunggelenk 75 cm),
+# die Hände greifen am Band 18 cm höher. Absenken in 1,8 s, der linke Fuß setzt wieder auf.
+HB_BOX, HB_EDGE, HB_DEPTH = 0.61, -0.27, 0.51
+HB_RA = (-0.06, -0.40)                 # rechtes Sprunggelenk auf der Box (Welt)
+HB_BAND = -0.72                         # Band an der Klimmzugstange (Welt-y), unteres Ende 150 cm
+HB_LOW = (-0.02, 0.98, 20.0, 1.50)      # Becken y, z, Rumpf, Griffhöhe
+HB_TOP = (-0.40, 1.55, 0.0, 1.68)
+HB_L0 = ((0.09, 0.0, 0.13), (0.0, -0.89, -0.46))      # linkes Sprunggelenk, Fußrichtung: auf der Fußspitze
+HB_L1 = ((0.09, -0.15, 0.75), (0.0, -0.5, -0.87))     # hängend
+
+
+def hb_pose(t):
+    """t = 0 unten (rechtes Knie 110°), 1 oben im Stand auf der Box."""
+    from ablauf_lib import ankle_to, body, dir_to, hand_to
+    hy, hz, lean, gz = [HB_LOW[i] + (HB_TOP[i] - HB_LOW[i]) * t for i in range(4)]
+    p = body((-0.03, hy, hz), lean, head=-lean * 0.6)
+    p = ankle_to(p, 'R', [HB_RA[0], HB_RA[1], HB_BOX + 0.088], pole=(-0.1, -1.0, 0.0))
+    rel = [HB_L0[0][i] - (HB_LOW[0] if i == 1 else HB_LOW[1] if i == 2 else 0.0) for i in range(3)]
+    rel1 = [HB_L1[0][i] - (HB_TOP[0] if i == 1 else HB_TOP[1] if i == 2 else 0.0) for i in range(3)]
+    a = [(0.0, hy, hz)[i] + rel[i] + (rel1[i] - rel[i]) * t for i in range(3)]
+    a[0] = HB_L0[0][0]
+    p = ankle_to(p, 'L', a, pole=(0.0, -1.0, 0.0))
+    fd = [HB_L0[1][i] + (HB_L1[1][i] - HB_L0[1][i]) * min(1.0, 2.5 * t) for i in range(3)]
+    p['footL'] = dir_to('footL', fd)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * 0.04, HB_BAND, gz], [sx * 0.6, 0.2, -1.0], hand=[0.0, -0.3, 1.0])
+    return p
+
+
+hb_pose = _memo(hb_pose)
+
+
+def hb_poses():
+    keys = [(0, 'T', hb_pose(0.0))]
+    for f in range(4, 43, 4):
+        keys.append((f, 'U%d' % f, hb_pose(0.5 - 0.5 * math.cos(math.pi * f / 43))))
+    keys += [(43, 'O', hb_pose(1.0)), (53, 'O1', hb_pose(1.0))]
+    for f in range(57, 96, 4):
+        keys.append((f, 'D%d' % f, hb_pose(0.5 + 0.5 * math.cos(math.pi * (f - 53) / 43))))
+    return timed(keys, 96)
+
+
+def hb_props():
+    band = [_GR.rohr([dx, HB_BAND, 2.25], [dx, HB_BAND, 1.50], 0.007, '#16181D') for dx in (-0.015, 0.015)]
+    return _GR.rack(0.0, HB_BAND, haken=1.37, ablage=0.60) + \
+        _GR.kasten(0.0, HB_EDGE, hoehe=HB_BOX, breit=0.76, tief=HB_DEPTH) + band
+
+
+_HB, _HB_KEYS = hb_poses()
+mv('ex-single-leg-high-box-squat', _HB,
+   ('Box 61 cm hoch im Power Rack, ein schwarzes Loop-Band hängt von der Klimmzugstange bis 150 cm herunter; rechter '
+    'Fuß ganz auf der Box (Knie 110°), linker Fuß am Boden 10 cm vor der Boxkante, beide Hände am Bandende.',
+    {'U20': 'Über das rechte Bein strecken, der Rumpf richtet sich auf; der linke Fuß löst sich ohne Abstoßen.',
+     'O': 'Oben: voller Stand auf der Box (Hüftgelenk 155 cm); das linke Bein hängt locker hinter der Boxkante, '
+          'Fuß 75 cm über dem Boden; die Hände halten das Band.',
+     'D77': 'Rechtes Knie beugt bis 110°, der linke Fuß setzt wieder auf.'},
+    'Rechter Fuß auf der Box, Becken waagrecht.',
+    'Abstoßen mit dem linken Fuß; Ziehen am Band.'),
+   seq_of(_HB_KEYS),
+   {'cam': [-3.4, -1.2, 1.10], 'target': [0.0, -0.30, 1.05], 'lens': 30},
+   props=hb_props(),
+   soll={'T': {'knieR': (110, 2), 'rumpf': (20, 2)}, 'O': {'knieR': (2, 2)}})

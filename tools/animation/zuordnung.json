@@ -3660,7 +3660,7 @@
   "motion": "m-seated-ham-one"
  },
  "ex-single-leg-high-box-squat": {
-  "motion": "m-step-up-high-box"
+  "motion": "a-single-leg-high-box-squat"
  },
  "ex-single-leg-hop-progression": {
   "motion": "a-single-leg-hop-progression"
