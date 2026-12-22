@@ -2519,3 +2519,37 @@ mv('ex-kettlebell-pass-between-the-legs', _PB,
    {'cam': [-3.0, -1.4, 1.20], 'target': [0.0, -0.05, 0.60], 'lens': 38},
    props=f8_props(),
    soll={'A': {'knieR': (30, 3)}})
+
+
+# ---------- #2443 Knieheben im Captain's Chair ----------
+# Wie #2414 (cc_pose 0), Beine über hang_legs: Becken rollt CK_ROLL° ein, Hüfte 0 → 120°, Knie 0 → 110°; die Hände
+# bleiben an den Griffen.
+CK_ROLL = 15.0
+
+
+def ck_pose(e):
+    return hang_legs(cc_pose(0.0), 120.0 * e, 110.0 * e, CK_ROLL * e, foot=10.0)
+
+
+def ck_poses():
+    def at(e):
+        return ck_pose(round(e, 4))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 29))) for f in (0, 7, 14, 21)]
+    keys += [(29, 'O', at(1.0)), (39, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 39) / 38))) for f in (48, 58, 67)]
+    return timed(keys, 77)
+
+
+_CK, _CK_KEYS = ck_poses()
+mv('ex-knee-hip-raise-on-parallel-bars', _CK,
+   ("Captain's Chair: Unterarme auf den Polstern (Ellbogen 90°), Hände an den Griffen, unterer Rücken am Polster; "
+    'Beine hängen gestreckt.',
+    {'U14': 'Knie ziehen nach vorn oben.',
+     'O': 'Oben: Hüfte 120°, Knie 110°, das Becken rollt ein, Knie auf Brusthöhe; halten.',
+     'D58': 'Langsam senken bis zum gestreckten Hang.'},
+    'Oberkörper, Schultern, Unterarme.',
+    'Kein Schwung.'),
+   seq_of(_CK_KEYS),
+   {'cam': [-2.2, -2.6, 1.40], 'target': [0.0, -0.20, 1.00], 'lens': 36},
+   props=cc_props(_CK['A']), ground='none',
+   soll={'A': {'ellbogenR': (90, 3)}, 'O': {'huefteR': (120, 3), 'knieR': (110, 3)}})

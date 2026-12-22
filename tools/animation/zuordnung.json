@@ -2145,7 +2145,7 @@
   "motion": "m-knee-circles"
  },
  "ex-knee-hip-raise-on-parallel-bars": {
-  "motion": "m-captains-leg-raise"
+  "motion": "a-knee-hip-raise-on-parallel-bars"
  },
  "ex-knee-pushup": {
   "motion": "m-pushup-knee"

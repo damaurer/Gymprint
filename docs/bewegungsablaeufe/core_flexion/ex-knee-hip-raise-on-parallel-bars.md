@@ -16,7 +16,7 @@ Unterarme auf den Polstern, Hände an den Griffen, Ellbogen 90°; unterer Rücke
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Anziehen (0,0–1,2 s):** Hüfte 0 → 120°, Knie 0 → 110°, Becken rollt 10 cm ein; Knie auf Brusthöhe (130 cm).
+1. **Anziehen (0,0–1,2 s):** Hüfte 0 → 120°, Knie 0 → 110°, Becken rollt 10 cm ein; Knie auf Brusthöhe (129 cm).
 2. **Halten (1,2–1,6 s).**
 3. **Senken (1,6–3,2 s).**
 
@@ -24,7 +24,7 @@ Unterarme auf den Polstern, Hände an den Griffen, Ellbogen 90°; unterer Rücke
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Knie | 55 cm | 130 cm, 40 cm vor | Bogen |
+| Knie | 58 cm | 129 cm, 41 cm vor | Bogen |
 
 ## Bleibt ruhig
 
