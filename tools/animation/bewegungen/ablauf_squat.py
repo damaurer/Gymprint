@@ -5298,3 +5298,44 @@ mv('ex-wall-drills', _WL,
    {'cam': [-1.7, -2.9, 1.00], 'target': [0.1, 0.0, 0.95], 'lens': 35},
    props=[_GR.quader(WL_WALL, WL_WALL + 0.10, -1.2, 1.2, 0.0, 2.4, '#5A6070')],
    soll={'M': {'huefteR': (90, 2), 'knieR': (90, 2), 'knieL': (2, 2)}})
+
+
+# ---------- #2393 Wall Squat ----------
+# Fersen 50 cm vor der Wand (Sprunggelenke 55 cm), 40 cm auseinander, Fußspitzen gerade; Rumpf senkrecht, Rücken,
+# Gesäß und Hinterkopf an der Wand: das Becken bleibt in festem Abstand zur Wand (WQ_HY, per Netzprüfung) und gleitet
+# nur hinab; oben sind die Knie gestreckt und die Beine schräg.
+WQ_WALL, WQ_HY = 0.55, 0.44
+WQ_TOP = 3.0                   # oben Knie fast gestreckt, Beine schräg (Hüftgelenk 80 cm)
+
+
+def wq_pose(knee):
+    return sq_body(knee, 0.0, WQ_HY, head=0.0, x=0.20, out=0.0)
+
+
+def wq_poses():
+    def k(s):
+        return round(WQ_TOP + (90.0 - WQ_TOP) * s, 3)
+    keys = [(0, 'O', wq_pose(WQ_TOP))]
+    for f in (6, 12, 18, 24, 30):
+        keys.append((f, 'D%d' % f, wq_pose(k(0.5 - 0.5 * math.cos(math.pi * f / 36)))))
+    keys.append((36, 'U', wq_pose(90.0)))
+    keys.append((108, 'U2', wq_pose(90.0)))
+    for f in (114, 120, 126, 132, 138):
+        keys.append((f, 'H%d' % f, wq_pose(k(0.5 + 0.5 * math.cos(math.pi * (f - 108) / 36)))))
+    return timed(keys, 144)
+
+
+_WQ, _WQ_KEYS = wq_poses()
+mv('ex-wall-squat', _WQ,
+   ('Rücken, Gesäß und Hinterkopf an der Wand; Fersen 50 cm vor der Wand, 40 cm auseinander, Fußspitzen gerade; '
+    'Arme hängen.',
+    {'D18': 'Der Rücken gleitet an der Wand hinab, die Knie beugen sich.',
+     'U': 'Unten: Knie 90°, Oberschenkel waagrecht, Unterschenkel senkrecht; Hüftgelenk 46 cm.',
+     'U2': 'Halten (im Training 30 s).',
+     'H120': 'Wieder hochgleiten.'},
+    'Füße und Rücken an der Wand.',
+    'Hände auf den Knien; Fersen heben.'),
+   seq_of(_WQ_KEYS),
+   {'cam': [-3.4, -1.3, 0.70], 'target': [0.0, 0.2, 0.75], 'lens': 35},
+   props=[_GR.quader(-1.2, 1.2, WQ_WALL, WQ_WALL + 0.10, 0.0, 2.4, '#5A6070')],
+   soll={'U': {'knieR': (90, 2)}})

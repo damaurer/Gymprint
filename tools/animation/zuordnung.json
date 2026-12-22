@@ -4467,7 +4467,7 @@
   "motion": "m-wall-slides"
  },
  "ex-wall-squat": {
-  "motion": "m-wall-sit"
+  "motion": "a-wall-squat"
  },
  "ex-wall-walk": {
   "motion": "m-wall-walk"
