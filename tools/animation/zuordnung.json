@@ -3399,7 +3399,7 @@
   "motion": "m-figure-four-seated"
  },
  "ex-seated-flat-bench-leg-pull-in": {
-  "motion": "m-bench-leg-tuck"
+  "motion": "a-seated-flat-bench-leg-pull-in"
  },
  "ex-seated-floor-hamstring-stretch": {
   "motion": "m-seated-ham-one"

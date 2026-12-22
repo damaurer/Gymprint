@@ -1030,3 +1030,41 @@ mv('ex-scissors', _SCI,
    seq_of(_SCI_KEYS),
    {'cam': [-1.6, -2.6, 1.20], 'target': [0.0, -0.55, 0.20], 'lens': 34},
    props=[mat(_SC_B)], ground='floor', soll={'A': {'knieR': (0, 3)}})
+
+
+# ---------- #2466 Knie anziehen im Sitz auf der Flachbank ----------
+# Flachbank quer (Polster 44 cm, lang in x), Sitzbeinhöcker 6 cm hinter der Polstervorderkante (Hüftgelenke 53 cm);
+# Hände fassen das Polster 5 cm hinter den Hüftgelenken. Rumpf 45° zurück, Beine gestreckt 5° unter waagerecht. Die
+# Knie ziehen zur Brust (Oberschenkel 70° über waagerecht, Knie 120°), der Rumpf richtet sich bis 70° auf.
+SF_HIP = 0.53
+
+
+def sf_pose(e):
+    from ablauf_carry import arm_exact
+    from ablauf_lib import body
+    e = round(e, 4)
+    p = body((0.0, 0.0, SF_HIP), -45.0 + 25.0 * e, head=-20.0 + 20.0 * e)
+    w, k = math.radians(-5.0 + 75.0 * e), math.radians(120.0 * e)
+    f = math.radians(-60.0 + 20.0 * e)
+    for sd in 'LR':
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.cos(w), math.sin(w)])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, -math.cos(w - k), math.sin(w - k)])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(w - k - f), math.sin(w - k - f)])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * 0.22, 0.05, FB_TOP + 0.03], [sx * 0.6, 0.8, 0.2])
+    return p
+
+
+_SF, _SF_KEYS = _updown(sf_pose, 29, 5, 33)
+mv('ex-seated-flat-bench-leg-pull-in', _SF,
+   ('Sitz quer am Rand der Flachbank (Polster 44 cm), Hände fassen das Polster neben dem Gesäß; Rumpf 45° zurück, '
+    'Beine gestreckt knapp unter waagerecht.',
+    {'U12': 'Knie beugen und zur Brust ziehen, der Rumpf kommt mit nach vorn.',
+     'O': 'Oben: Knie 15 cm vor der Brust, Rumpf 70°; kurz halten.',
+     'D48': 'Beine strecken, Rumpf zurück auf 45°.'},
+    'Gesäß und Hände auf dem Polster.',
+    'Füße setzen ab; Schwung.'),
+   seq_of(_SF_KEYS),
+   {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.20, 0.60], 'lens': 34},
+   props=G.flachbank(0.0, -0.06 + 0.145, laengs='x'), ground='none',
+   soll={'A': {'knieR': (0, 3)}, 'O': {'knieR': (120, 3)}})
