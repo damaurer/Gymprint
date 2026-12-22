@@ -17,8 +17,9 @@ nach oben, Hände 60 cm über der Brust.
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Greifen (0,0–1,2 s):** Brustwirbelsäule 40° gebeugt, Schultergelenke 8 → 30 cm; Hände gestreckt zu den Füßen,
-   Fingerspitzen 10 cm unter den Zehen (85 cm hoch).
+1. **Greifen (0,0–1,2 s):** Brustwirbelsäule 40° gebeugt, Schultergelenke 9 → 26 cm; Hände gestreckt zu den Füßen,
+   die Fingerspitzen erreichen die Schienbeine 78 cm hoch (16 cm unter den Sprunggelenken; weiter reichen die
+   gestreckten Arme bei 40° Einrollen nicht).
 2. **Oben (1,2–1,4 s).**
 3. **Ablegen (1,4–2,8 s).**
 
@@ -26,8 +27,8 @@ nach oben, Hände 60 cm über der Brust.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 60 cm | 85 cm, an den Schienbeinen | Bogen nach oben |
-| Schultergelenk | 8 cm | 30 cm | Bogen |
+| Fingerspitzen | 79 cm, über der Brust | 78 cm, an den Schienbeinen | Bogen nach vorn |
+| Schultergelenk | 9 cm | 26 cm | Bogen |
 
 ## Bleibt ruhig
 

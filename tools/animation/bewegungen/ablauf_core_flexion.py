@@ -1397,3 +1397,59 @@ mv('ex-crunches-on-machine', _MC,
    {'cam': [-2.4, -2.2, 1.45], 'target': [0.0, -0.05, 0.80], 'lens': 36},
    props=mc_props(),
    soll={'A': {'knieR': (74, 4)}})
+
+
+# ---------- #2421 Crunch mit senkrechten Beinen ----------
+# Rückenlage, Beine gestreckt senkrecht (Oberschenkel 90° gegen den Boden), Füße geschlossen. Arme gestreckt: am Anfang
+# senkrecht nach oben, oben reichen sie so hoch es geht an die Schienbeine (Ziel auf der Beinlinie, Höhe bisektiert).
+LU_THOR = 40.0
+
+
+def lu_pose(base, e, reach):
+    from ablauf_carry import _arm_len, arm_exact
+    from lib import fk
+    p = cf_curl(base, 0.0, LU_THOR * e, head=8.0 * e)
+    for sd in 'LR':
+        p = leg_set(p, sd, 90.0, 0.0, -60.0)
+    fr = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = fr['upperarm' + sd][0]
+        L = _arm_len(sd) + 0.005
+        up = [S[0] * 0.7, S[1], S[2] + L]
+        if reach:
+            k = fr['shin' + sd]
+            yl = (k[0][1] + k[1][1]) / 2 + 0.06                  # vor den Schienbeinen (zum Kopf hin)
+            z = _bis(lambda z: math.dist(S, [sx * 0.06, yl, z]) - (L - 0.006), S[2], S[2] + L)
+            leg = [sx * 0.06, yl, z]
+            t = [up[i] + (leg[i] - up[i]) * reach for i in range(3)]
+        else:
+            t = up
+        p = arm_exact(p, sd, t, [sx * 1.0, 0.0, -0.5])
+    return p
+
+
+def lu_poses():
+    base = cf_base()
+    keys = []
+    for f in (0, 7, 14, 21):
+        e = 0.5 - 0.5 * math.cos(math.pi * f / 29)
+        keys.append((f, 'A' if f == 0 else 'E%d' % f, lu_pose(base, e, e)))
+    keys += [(29, 'U', lu_pose(base, 1.0, 1.0)), (34, 'U2', lu_pose(base, 1.0, 1.0))]
+    for f in (42, 50, 58):
+        e = 0.5 + 0.5 * math.cos(math.pi * (f - 34) / 33)
+        keys.append((f, 'D%d' % f, lu_pose(base, e, e)))
+    return timed(keys, 67), base
+
+
+(_LU, _LU_KEYS), _LU_B = lu_poses()
+mv('ex-crunches-with-legs-up', _LU,
+   ('Rückenlage, Beine gestreckt senkrecht (Füße 94 cm hoch, geschlossen), Arme gestreckt senkrecht nach oben.',
+    {'E14': 'Brust rollt ein, die gestreckten Arme greifen nach vorn oben.',
+     'U': 'Oben: Brustwirbelsäule 40°, Fingerspitzen an den Schienbeinen; kurz halten.',
+     'D50': 'Langsam ablegen, Arme zurück in die Senkrechte.'},
+    'Beine senkrecht, Becken am Boden.',
+    'Beine kippen nicht zum Kopf.'),
+   seq_of(_LU_KEYS),
+   {'cam': [-2.6, -1.3, 1.10], 'target': [0.0, -0.30, 0.45], 'lens': 36},
+   props=[mat(_LU_B)], ground='floor',
+   soll={'A': {'knieR': (1, 3)}, 'U': {'ellbogenR': (5, 5)}})
