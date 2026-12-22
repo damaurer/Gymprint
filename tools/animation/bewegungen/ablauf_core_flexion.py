@@ -381,3 +381,68 @@ mv('ex-air-bike', _BK,
    {'cam': [-2.6, -1.6, 1.00], 'target': [0.0, -0.10, 0.30], 'lens': 38},
    props=[mat(_BK_B)], ground='floor',
    soll={'R': {'huefteR': (110, 3), 'knieR': (110, 3), 'huefteL': (30, 3), 'knieL': (5, 3)}})
+
+
+# ---------- #2404 Fersen tippen im Wechsel ----------
+# Rückenlage, Knie 90°, Füße flach 50 cm auseinander; Brust eingerollt (Schulterblätter 8 cm abgehoben, HT_THOR). Der
+# Oberkörper neigt sich 20° zur Seite (Drehung um die Hochachse am Brustansatz), die Hand derselben Seite gleitet
+# gestreckt 5 cm über dem Boden bis an die Ferse; die andere Hand bleibt neben der Hüfte.
+HT_THOR = 22.0
+
+
+def feet_wide(p, base, x):
+    """Füße flach mit Sprunggelenken bei ±x, Knie 90° (Fersen gleich weit vor dem Gesäß wie in base)."""
+    from ablauf_lib import ankle_to
+    for sd, sx in (('L', 1), ('R', -1)):
+        a = joint(base, 'foot' + sd)
+        p = ankle_to(p, sd, [sx * x, a[1], a[2]], (sx * 0.3, 0.0, 1.0))
+        p['foot' + sd] = base['foot' + sd]
+    return p
+
+
+def ht_pose(base, side):
+    """side: −1 links … 0 Mitte … 1 rechts (Neigung und Hand)."""
+    from ablauf_carry import _arm_len, arm_exact
+    from ablauf_lib import turn
+    p = cf_curl(base, 0.0, HT_THOR)
+    p = turn(p, UPPER, 20.0 * side, "z")
+    p = feet_wide(p, base, 0.25)
+    for sd, sx in (('L', 1), ('R', -1)):
+        sh = joint(p, 'upperarm' + sd)
+        heel = joint(p, 'foot' + sd)
+        k = max(0.0, side * -sx)
+        L = _arm_len(sd) - 1e-4
+        y0 = sh[1] - math.sqrt(L * L - (sh[2] - 0.05) ** 2 - 0.0)
+        t = [sx * 0.24, y0, 0.05]
+        if k:
+            d = math.dist(sh, [heel[0] + sx * 0.05, heel[1], 0.05])
+            g = [heel[0] + sx * 0.05, heel[1], 0.05] if d < L else None
+            if g is None:
+                v = [heel[0] + sx * 0.05 - sh[0], heel[1] - sh[1], 0.05 - sh[2]]
+                n = math.sqrt(sum(c * c for c in v))
+                g = [sh[i] + v[i] / n * L for i in range(3)]
+            t = [t[i] + (g[i] - t[i]) * k for i in range(3)]
+        p = arm_exact(p, sd, t, [sx * 0.5, 0.0, 1.0])
+    return p
+
+
+def ht_poses():
+    base = cf_base()
+    keys = [(0, 'M', ht_pose(base, 0.0)), (6, 'R6', ht_pose(base, 0.7)), (12, 'R', ht_pose(base, 1.0)),
+            (18, 'R18', ht_pose(base, 0.7)), (24, 'M2', ht_pose(base, 0.0)), (30, 'L30', ht_pose(base, -0.7)),
+            (36, 'L', ht_pose(base, -1.0)), (42, 'L42', ht_pose(base, -0.7))]
+    return timed(keys, 48), base
+
+
+(_HT, _HT_KEYS), _HT_B = ht_poses()
+mv('ex-alternate-heel-touchers', _HT,
+   ('Rückenlage, Knie 90°, Füße flach 50 cm auseinander; Arme gestreckt neben dem Körper, 5 cm über dem Boden; '
+    'Schulterblätter 8 cm abgehoben.',
+    {'R': 'Rumpf neigt sich 20° nach rechts, die rechte Hand gleitet Richtung rechte Ferse.',
+     'L': 'Über die Mitte nach links, linke Hand Richtung linke Ferse.'},
+    'Becken, Beine; Schultern bleiben angehoben.',
+    'Kopf ablegen; Becken dreht mit.'),
+   seq_of(_HT_KEYS),
+   {'cam': [-2.4, -2.4, 1.30], 'target': [0.0, -0.40, 0.15], 'lens': 38},
+   props=[mat(_HT_B)], ground='floor',
+   soll={'M': {'knieR': (90, 6)}})

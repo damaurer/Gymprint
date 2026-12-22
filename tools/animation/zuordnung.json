@@ -61,7 +61,7 @@
   "motion": "m-curl-alternate"
  },
  "ex-alternate-heel-touchers": {
-  "motion": "m-heel-touch"
+  "motion": "a-alternate-heel-touchers"
  },
  "ex-alternate-incline-dumbbell-curl": {
   "motion": "m-curl-incline"
