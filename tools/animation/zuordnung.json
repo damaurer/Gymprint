@@ -2199,7 +2199,7 @@
   "motion": "m-row-kroc"
  },
  "ex-l-hold": {
-  "motion": "m-l-sit"
+  "motion": "a-l-hold"
  },
  "ex-l-sit-foot-supported": {
   "motion": "a-l-sit-foot-supported"

@@ -2581,3 +2581,60 @@ mv('ex-knee-raises', _KR,
    {'cam': [-2.9, -2.0, 1.50], 'target': [0.0, -0.10, 1.35], 'lens': 32},
    props=G.klimmzugstange(0.0), ground='none',
    soll={'A': {'ellbogenR': (3, 3), 'knieR': (20, 3)}, 'O': {'huefteR': (90, 3), 'knieR': (90, 3)}})
+
+
+# ---------- #2445 L-Halte am Boden ----------
+# Langsitz (ablauf_anti_extension.lsit_support), Hände flach neben den Hüften (palm, Finger nach vorn). Die gestreckten
+# senkrechten Arme reichen bei flachen Händen nur LH_LIFT unter die Sitzhöhe: um so viel hebt das Becken, die Beine
+# stehen dabei waagrecht (Hüfte 90°), Fußspitzen gestreckt.
+LH_HX = 0.20
+
+
+def lh_pose(lift, legs):
+    from ablauf_anti_extension import lsit_support
+    from ablauf_carry import palm
+    if legs is None:
+        p = _lh_depress(lsit_support(lift), lift)
+    else:
+        p = lsit_support(lift, legs=legs, foot=(0.0, -1.0, 0.05))
+    p = _lh_depress(p, lift)
+    S = joint(p, 'upperarmR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * LH_HX, -S[1] - 0.02)
+    return p
+
+
+LH_DEP = 0.07                          # Schultern tief: Schlüsselbeine kippen 7 cm
+
+
+def _lh_depress(p, lift):
+    from ablauf_olympic import shrug
+    return shrug(p, -LH_DEP)
+
+
+def lh_lift():
+    """Größter Hub, bei dem die flachen Hände noch am Boden liegen (Handgelenk 5 cm hoch, Arme gestreckt)."""
+    return _bis(lambda z: joint(lh_pose(z, 0.0), 'handR')[2] - 0.052, 0.0, 0.12)
+
+
+def lh_poses():
+    top = round(lh_lift(), 4)
+    S = lh_pose(0.0, None)
+    U = lh_pose(top, 0.0)
+    M = lh_pose(top * 0.5, 0.0)
+    return {'S': S, 'M': M, 'U': U}, top
+
+
+_LH, _LH_TOP = lh_poses()
+mv('ex-l-hold', _LH,
+   ('Langsitz auf der Matte, Beine gestreckt, Hände flach neben den Hüften, Finger nach vorn.',
+    {'M': 'Die Schultern drücken nach unten, Gesäß und Beine heben gleichzeitig ab.',
+     'U': 'Halten: Arme gestreckt senkrecht, Schultern tief, Gesäß knapp über dem Boden, Beine gestreckt waagrecht '
+          '(Hüfte 90°), Fußspitzen gestreckt, Rumpf senkrecht.',
+     'S': 'Absetzen.'},
+    'Alles während des Haltens.',
+    'Nur die Hände am Boden; Fersen schleifen nicht.'),
+   [['S', 'M', 10], ['M', 'U', 9], ['U', 'U', 82], ['U', 'S', 19]],
+   {'cam': [-2.6, -0.35, 0.45], 'target': [0.0, -0.35, 0.33], 'lens': 36},
+   props=[G.matte((0.0, -0.40), laengs='y')], ground='none',
+   soll={'U': {'ellbogenR': (2, 3), 'huefteR': (90, 2), 'knieR': (0, 2), 'rumpf': (0, 2)}})

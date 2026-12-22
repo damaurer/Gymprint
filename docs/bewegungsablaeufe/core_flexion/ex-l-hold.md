@@ -17,7 +17,8 @@ Langsitz, Beine gestreckt, Hände flach neben den Hüften, Finger nach vorn.
 
 ## Position (gehalten)
 
-Arme gestreckt senkrecht, Schultern tief gezogen; Gesäß 8 cm über dem Boden, Becken zwischen den Händen; Beine
+Arme gestreckt senkrecht, Schultern tief gezogen; Gesäß 3 cm über dem Boden (mit flachen Händen reichen
+die gestreckten Arme der Bezugsfigur auch mit 7 cm tiefen Schultern nicht weiter), Becken zwischen den Händen; Beine
 gestreckt waagrecht (Hüfte 90°), Fersen 8 cm über dem Boden, Fußspitzen gestreckt; Rumpf senkrecht.
 
 ## Ablauf (Clip 5,0 s)
@@ -30,7 +31,7 @@ gestreckt waagrecht (Hüfte 90°), Fersen 8 cm über dem Boden, Fußspitzen gest
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Gesäß | Boden | 8 cm | senkrecht |
+| Gesäß | Boden | 3 cm | senkrecht |
 | Fersen | Boden | 8 cm | senkrecht |
 
 ## Bleibt ruhig
