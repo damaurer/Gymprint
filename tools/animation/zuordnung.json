@@ -2976,7 +2976,7 @@
   "motion": "m-curl-preacher"
  },
  "ex-press-sit-up": {
-  "motion": "m-press-situp"
+  "motion": "a-press-sit-up"
  },
  "ex-prisoner-squat": {
   "motion": "a-prisoner-squat"

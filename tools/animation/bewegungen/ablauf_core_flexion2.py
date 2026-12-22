@@ -663,3 +663,64 @@ mv('ex-otis-up', _OT,
    {'cam': [-2.4, -2.2, 1.10], 'target': [0.0, 0.0, 0.50], 'lens': 35},
    props=[mat(_OT_B), {'t': 'line', 'from': 'p:PL0', 'to': 'p:PL1', 'r': OT_R, 'color': '#24272F'}] + foot_roll(_OT_B),
    ground='floor', soll={'O': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2459 Sit-up mit Drücken ----------
+# Negativbank −15° wie #2456 (ng_base, Beine an den Rollen); Langhantel 20 kg ohne Scheiben quer auf der Brust, Hände
+# 55 cm auseinander. Der Rumpf rollt bis senkrecht auf (Linie Hüfte–Schulter 90° gegen den Boden, Brust 15° eingerollt),
+# zugleich drücken die Arme die Stange senkrecht über die Schultern. Pose-Punkt BB = Stangenmitte.
+PS_GX = 0.275
+PS_THOR = 15.0
+
+
+def ps_pose(base, line, u):
+    from ablauf_carry import _arm_len, arm_exact
+    th = _bis(lambda t: is_line(nc_pose(base, t, PS_THOR)) - line, 0.0, 120.0) if line > -14.99 else 0.0
+    p = nc_pose(base, th, PS_THOR * min(1.0, 3.0 * u))
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    H = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    sp = [S[i] - H[i] for i in range(3)]
+    k = math.sqrt(sum(v * v for v in sp))
+    sp = [v / k for v in sp]
+    nf = [0.0, -sp[2], sp[1]] if sp[1] > 0 else [0.0, sp[2], -sp[1]]
+    if nf[2] < 0:
+        nf = [-v for v in nf]
+    b0 = [S[i] - 0.12 * sp[i] + 0.11 * nf[i] for i in range(3)]
+    zt = []
+    for sd in 'LR':
+        Ss = joint(p, 'upperarm' + sd)
+        dx, dy = PS_GX - abs(Ss[0]), S[1] - Ss[1]
+        zt.append(Ss[2] + math.sqrt(_arm_len(sd) ** 2 - dx * dx - dy * dy) + 0.002)
+    b1 = [0.0, S[1], max(zt)]
+    w = 0.5 - 0.5 * math.cos(math.pi * u)
+    b = [b0[i] + (b1[i] - b0[i]) * w for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * PS_GX, b[1], b[2]], [sx * 1.0, 0.0, -0.6])
+    return dict(p, BBx=b[0], BBy=b[1], BBz=b[2])
+
+
+def ps_poses():
+    b, pv, ro = ng_base()
+
+    def at(e):
+        e = round(e, 4)
+        return ps_pose(b, -15.0 + 105.0 * e, e)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys += [(34, 'O', at(1.0)), (43, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 43) / 43))) for f in (52, 61, 70, 78)]
+    return timed(keys, 86), pv, ro
+
+
+(_PSU, _PSU_KEYS), _PSU_PV, _PSU_RO = ps_poses()
+mv('ex-press-sit-up', _PSU,
+   ('Rückenlage auf der Negativbank (−15°, Kopf tiefer), Beine an den Rollen, Knie 90°; Langhantel 20 kg ohne Scheiben '
+    'quer auf der Brust, Obergriff 55 cm.',
+    {'U14': 'Der Rumpf rollt auf, zugleich drücken die Arme die Stange nach oben.',
+     'O': 'Oben: Rumpf senkrecht, Arme gestreckt, Stange senkrecht über den Schultern.',
+     'D61': 'Stange zurück auf die Brust, Rumpf ab bis auf die Bank.'},
+    'Beine an den Rollen.',
+    'Schwung aus dem Rücken.'),
+   seq_of(_PSU_KEYS),
+   {'cam': [-2.6, -1.6, 1.30], 'target': [0.0, 0.10, 0.80], 'lens': 36},
+   props=G.hantelbank(-15, 0.0, _PSU_PV, rollen=_PSU_RO) + G.langhantel('BB', scheibe=None),
+   soll={'O': {'ellbogenR': (5, 6)}})
