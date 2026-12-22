@@ -3696,7 +3696,7 @@
   "motion": "m-sit-squat"
  },
  "ex-sit-up": {
-  "motion": "m-situp"
+  "motion": "a-sit-up"
  },
  "ex-sit-up-elbow-thrust": {
   "motion": "a-sit-up-elbow-thrust"

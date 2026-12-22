@@ -1275,3 +1275,57 @@ mv('ex-sit-up-elbow-thrust', _ET,
    seq_of(_ET_KEYS),
    {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.30, 0.35], 'lens': 36},
    props=[mat(_ET_B)], ground='floor', soll={'RO': {'knieR': (90, 2)}})
+
+
+# ---------- #2472 Sit-up ----------
+# Rückenlage wie cf_base, Füße unter der Rolle (foot_roll); Hände hinter dem Kopf, Ellbogen seitlich am Boden. Erst
+# rollt die Brust 35° ein, dann richtet sich der Rumpf um die Hüftgelenke bis zur Linie Hüfte–Schulter 75° auf; die
+# Ellbogen schwenken dabei nach vorn zu den Oberschenkeln.
+SU_THOR = 35.0
+_SU_B = cf_base()
+_SU_TH = round(_bis(lambda t: bf_line(cf_curl(_SU_B, t, SU_THOR, head=10.0))[0] - 75.0, 0.0, 110.0), 3)
+
+
+def su_hands(p, w):
+    """Hände hinter dem Kopf; w = 0 Ellbogen seitlich, 1 Ellbogen nach vorn."""
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk
+    fr = fk(p, ROOT0)
+    h0, h1 = fr['head']
+    O, u, n, x = chest_frame(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [h0[i] + 0.35 * (h1[i] - h0[i]) - 0.09 * n[i] + sx * 0.04 * x[i] for i in range(3)]
+        pole = [sx * x[i] * (1.0 - 0.8 * w) + n[i] * (0.3 + 1.2 * w) + 0.3 * u[i] for i in range(3)]
+        p = arm_exact(p, sd, t, pole)
+    return p
+
+
+def su_pose(c, e):
+    """c: Einrollen 0…1 (Brust), e: Aufrichten 0…1 (Hüfte)."""
+    c, e = round(c, 4), round(e, 4)
+    return su_hands(cf_curl(_SU_B, _SU_TH * e, SU_THOR * c, head=10.0 * c), e)
+
+
+def su_poses():
+    cos = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', su_pose(0.0, 0.0)), (6, 'C6', su_pose(cos(0.5), 0.0)), (12, 'C', su_pose(1.0, 0.0))]
+    keys += [(f, 'U%d' % f, su_pose(1.0, cos((f - 12) / 22))) for f in (18, 24, 29)]
+    keys += [(34, 'O', su_pose(1.0, 1.0)), (39, 'O2', su_pose(1.0, 1.0))]
+    keys += [(f, 'D%d' % f, su_pose(1.0, cos(1 - (f - 39) / 24))) for f in (45, 51, 57)]
+    keys += [(63, 'R', su_pose(1.0, 0.0)), (68, 'R2', su_pose(cos(0.5), 0.0))]
+    return timed(keys, 72)
+
+
+_SU, _SU_KEYS = su_poses()
+mv('ex-sit-up', _SU,
+   ('Rückenlage auf der Matte, Knie 90°, Füße unter einer festen Rolle; Hände hinter dem Kopf verschränkt, Ellbogen '
+    'seitlich am Boden.',
+    {'C': 'Kopf, Schultern und Brustwirbelsäule rollen ein (35°).',
+     'U24': 'Die Hüfte beugt, der Rumpf hebt; die Ellbogen kommen nach vorn.',
+     'O': 'Oben: Rumpf 75°, Ellbogen zu den Oberschenkeln; ausatmen.',
+     'D51': 'Wirbel für Wirbel ablegen, der Kopf zuletzt.'},
+    'Füße, Gesäß.',
+    'Mit den Händen am Kopf ziehen; Schwung.'),
+   seq_of(_SU_KEYS),
+   {'cam': [-3.0, -1.0, 0.90], 'target': [0.0, -0.15, 0.40], 'lens': 35},
+   props=[mat(_SU_B)] + foot_roll(_SU_B), ground='floor', soll={'O': {'knieR': (90, 2)}})
