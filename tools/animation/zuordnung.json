@@ -2731,7 +2731,7 @@
   "motion": "m-tri-overhead-one"
  },
  "ex-one-arm-overhead-kettlebell-squats": {
-  "motion": "m-squat-overhead-one"
+  "motion": "a-one-arm-overhead-kettlebell-squats"
  },
  "ex-one-arm-pronated-dumbbell-triceps-extension": {
   "motion": "m-tri-skull-one"

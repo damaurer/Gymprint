@@ -13,14 +13,14 @@ Eine [Kettlebell](../geraete/kettlebell.md) 12 kg (blau), zu Beginn per Clean un
 
 ## Ausgangsposition
 
-Rechter Arm senkrecht gestreckt über der rechten Schulter, Hand 203 cm, Handfläche nach vorn, Kugel hinten am
+Rechter Arm senkrecht gestreckt über der rechten Schulter, Hand 197 cm, Handfläche nach vorn, Kugel hinten am
 Unterarm. Linker Arm seitlich 30° abgespreizt. Fersen 45 cm, Fußspitzen 20° außen.
 
 ## Ablauf (eine Wiederholung 4,6 s je Seite)
 
-1. **Absenken (0,0–2,0 s):** Knie 14 cm vor, 6 cm außen, Becken 6 cm zurück, Rumpf 15° vor und 5° nach links geneigt;
-   Hüftgelenk 90 → 40 cm, Knie 130°. Rechter Arm bleibt senkrecht über der Fußmitte (Schulter 165 → 175° gegen den
-   Rumpf); Hand 203 → 151 cm (Schultern 141 → 89 cm). Linker Arm hängt locker vor dem linken Knie.
+1. **Absenken (0,0–2,0 s):** Knie 27 cm vor und je 15 cm außen (über den Zehen), Becken 13 cm zurück, Rumpf 15° vor
+   und 5° nach links geneigt; Hüftgelenk 92 → 41 cm, Knie 130°. Rechter Arm bleibt senkrecht über der Fußmitte
+   (Schulter 180 → 165° gegen den Rumpf); Hand 197 → 144 cm (Schultern 143 → 90 cm). Linker Arm hängt locker vor dem linken Knie.
 2. **Pause (2,0–3,0 s).**
 3. **Aufstehen (3,0–4,2 s).**
 4. **Oben (4,2–4,6 s).**
@@ -29,8 +29,8 @@ Unterarm. Linker Arm seitlich 30° abgespreizt. Fersen 45 cm, Fußspitzen 20° a
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | 203 cm | 151 cm | senkrecht über der Fußmitte |
-| Hüftgelenk | 90 cm | 40 cm | senkrecht |
+| Rechte Hand | 197 cm | 144 cm | senkrecht über der Fußmitte |
+| Hüftgelenk | 92 cm | 41 cm, 13 cm zurück | fast senkrecht |
 
 ## Bleibt ruhig
 

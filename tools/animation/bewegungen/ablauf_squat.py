@@ -2879,3 +2879,91 @@ mv('ex-olympic-squat', _OQ,
    {'cam': [-2.4, -3.4, 1.0], 'target': [0.0, 0.0, 0.80], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=OL['CN_PLATE']) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60),
    soll={'B': {'knieR': (150, 2), 'rumpf': (33, 2), 'knieabstand': (34, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2359 Einarmige Überkopf-Kniebeuge mit Kettlebell ----------
+# Kettlebell 12 kg rechts über dem Kopf (Arm senkrecht, Kugel hinten am Unterarm), links seitlich 30° abgespreizt;
+# Fersen 45 cm, Fußspitzen 20° außen. Absenken bis Knie 130°, Rumpf 15° vor und 5° nach links; die rechte Hand bleibt
+# senkrecht über der Fußmitte (Becken per Sekante), die Knie gehen über die Zehen; der linke Arm hängt unten locker
+# vor dem linken Knie. 2 s ab, 1 s Pause, 1,2 s auf, 0,4 s oben.
+OA_X, OA_OUT = 0.225, 20.0
+
+
+def roll_chest(p, rho):
+    """Wie ablauf_anti_extension.roll_chest: Brust, Hals, Kopf und Schlüsselbeine rho Grad zur Seite, Lende halb."""
+    from lib import tilt
+    t, th = tilt(p, gy=rho), tilt(p, gy=rho / 2)
+    q = dict(p)
+    for b in ('chest', 'upperchest', 'neck', 'head', 'clavL', 'clavR'):
+        q[b] = t[b]
+    q['spine'] = th['spine']
+    return q
+
+
+def oa_arms(p, t):
+    """Rechts Kettlebell gestreckt senkrecht über der Schulter; links t = 0 seitlich 30° abgespreizt, t = 1 locker
+    vor dem linken Knie."""
+    p = OL['kb_up_arm'](p, 'R', 0.70, out=0.0)
+    f = fk(p, ROOT0)
+    S = f['upperarmL'][0]
+    a = math.radians(30.0)
+    side = [S[0] + 0.58 * math.sin(a), S[1], S[2] - 0.58 * math.cos(a)]
+    K = f['shinL'][0]
+    knee = [K[0] + 0.02, K[1] - 0.10, K[2] + 0.02]
+    g = [side[i] + (knee[i] - side[i]) * t for i in range(3)]
+    return hand_to(p, 'L', g, (0.6, 0.3, -0.3), hand=[0.3, 0.0, -1.0])
+
+
+def oa_pose(knee, lean, kx, roll, t):
+    def f(h):
+        p = bx_body(knee, lean, h, kx, x=OA_X, out=OA_OUT, head=-lean)
+        p = roll_chest(p, roll)
+        return oa_arms(p, t)
+
+    def err(q):
+        return fk(q, ROOT0)['handR'][0][1] - SQ_Y
+    h0, h1 = 0.0, 0.10
+    e0, e1 = err(f(h0)), err(f(h1))
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = err(f(h1))
+    return f(h1)
+
+
+OA_TOP = (4.0, 0.0, 0.40, 0.0)
+OA_LOW = (130.0, 15.0, 0.55, 5.0)
+
+
+def oa_at(s):
+    return oa_pose(*[OA_TOP[i] + (OA_LOW[i] - OA_TOP[i]) * s for i in range(4)], s)
+
+
+def oa_poses():
+    keys = [(0, 'T', oa_at(0.0))]
+    for f in range(6, 48, 6):
+        keys.append((f, 'D%d' % f, oa_at(0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    B = oa_at(1.0)
+    keys += [(48, 'B', B), (72, 'B1', B)]
+    for f in range(78, 101, 6):
+        keys.append((f, 'U%d' % f, oa_at(0.5 + 0.5 * math.cos(math.pi * (f - 72) / 29))))
+    keys.append((101, 'T1', keys[0][2]))
+    return timed(keys, 110)
+
+
+_OA, _OA_KEYS = oa_poses()
+mv('ex-one-arm-overhead-kettlebell-squats', _OA,
+   ('Kettlebell 12 kg (blau) rechts über dem Kopf: Arm senkrecht über der Schulter, Handfläche nach vorn, Kugel hinten '
+    'am Unterarm; linker Arm seitlich 30° abgespreizt; Fersen 45 cm, Fußspitzen 20° außen.',
+    {'D24': 'Absenken: Knie nach vorn über die Zehen, Becken nach hinten, Rumpf neigt sich vor und leicht nach links; '
+            'die Kettlebell bleibt senkrecht über der Fußmitte.',
+     'B': 'Unten: Knie 130°, Rumpf 15° vor und 5° nach links, Hüftgelenk 41 cm, Hand 144 cm; linker Arm locker vor '
+          'dem linken Knie; 1 s Pause.',
+     'U84': 'Aufstehen, der Arm bleibt senkrecht.'},
+    'Arm gestreckt, Ellbogen verriegelt, Handgelenk gerade, Blick geradeaus.',
+    'Arm wandert vor den Kopf; Ellbogen beugt.'),
+   seq_of(_OA_KEYS),
+   {'cam': [-1.6, -2.9, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 30},
+   props=__import__('ablauf_carry').kb_rack_props('R', OL['KB_BLUE']),
+   soll={'B': {'knieR': (130, 2), 'rumpf': (15, 2), 'schultern_quer': (5, 1.5)}, 'T': {'knieR': (4, 2)}})
