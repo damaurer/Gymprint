@@ -2459,3 +2459,36 @@ mv('ex-leg-presses-narrow', _LPN,
    LPN_CAM,
    props=_GR.beinpresse(C.LP_HIP, C.sled_u(lpn_pose(0.0))), ground='none',
    soll={'B': {'knieR': (90, 2), 'knieabstand': (30, 2)}, 'T': {'knieR': (5, 2)}})
+
+
+# ---------- #2351 Beinpresse breit ----------
+# Wie #2350, Sprunggelenke 60 cm auseinander, Fußspitzen 30° außen. Knie 5 → 90°, Hüfte 91 → 127° mit Abduktion 30°:
+# dafür liegen die Knie unten 60 cm auseinander (über den Füßen; oben legt die Beinlinie sie auf 35 cm).
+LPW = dict(x=0.30, kx=(None, 0.30), toe=30.0)
+
+
+def lpw_poses():
+    keys = []
+    for f in range(0, 43, 4):
+        keys.append((f, 'T' if f == 0 else 'D%d' % f, lpn_pose(0.5 - 0.5 * math.cos(math.pi * f / 43), **LPW)))
+    keys.append((43, 'B', lpn_pose(1.0, **LPW)))
+    for f in range(47, 77, 4):
+        keys.append((f, 'U%d' % f, lpn_pose(0.5 + 0.5 * math.cos(math.pi * (f - 43) / 34), **LPW)))
+    keys.append((77, 'T1', keys[0][2]))
+    return timed(keys, 86)
+
+
+# Von hinten rechts oben über die Schulter: so sieht man die Breite der Füße und die Knie über den Fußspitzen.
+LPW_CAM = {'cam': [-1.6, 1.0, 2.4], 'target': [0.0, -0.25, 0.9], 'lens': 34}
+_LPW, _LPW_KEYS = lpw_poses()
+mv('ex-leg-presses-wide', _LPW,
+   ('Beinpresse 45°, je 2 × 20 kg: Rücken an der Lehne (45°), Hände an den Seitengriffen; Füße breit auf der Platte, '
+    'Sprunggelenke 60 cm auseinander, Fußspitzen 30° nach außen; Knie 5°.',
+    {'D20': 'Absenken: die Platte kommt die Schiene herab, die Knie gehen über die Fußspitzen nach außen.',
+     'B': 'Unten: Platte 25 cm tiefer, Knie 90°, Hüfte 127° mit 30° Abduktion, Knie 60 cm auseinander.',
+     'U63': 'Drücken.'},
+    'Becken, Füße.',
+    'Knie nach innen.'),
+   seq_of(_LPW_KEYS), LPW_CAM,
+   props=_GR.beinpresse(C.LP_HIP, C.sled_u(lpn_pose(0.0, **LPW))), ground='none',
+   soll={'B': {'knieR': (90, 2), 'abduktionR': (30, 3), 'knieabstand': (60, 2)}, 'T': {'knieR': (5, 2)}})

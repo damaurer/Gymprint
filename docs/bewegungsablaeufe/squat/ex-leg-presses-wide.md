@@ -16,8 +16,8 @@ Wie [Beinpresse](ex-legpress.md), Fersen 60 cm, Fußspitzen 30° außen. Knie 5�
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Absenken (0,0–1,8 s):** Schlitten 45 cm zurück, Knie 5 → 90°, Knie zeigen über die Fußspitzen nach außen,
-   Hüfte 85 → 125° mit Abduktion 30°.
+1. **Absenken (0,0–1,8 s):** Schlitten 25 cm zurück, Knie 5 → 90°, Knie zeigen über die Fußspitzen nach außen,
+   Hüfte 90 → 127° mit Abduktion 30°.
 2. **Drücken (1,8–3,2 s).**
 3. **Oben (3,2–3,6 s).**
 
@@ -25,8 +25,8 @@ Wie [Beinpresse](ex-legpress.md), Fersen 60 cm, Fußspitzen 30° außen. Knie 5�
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fußplatte | oben | 45 cm zurück | 45°-Gerade |
-| Knie | 60 cm auseinander | 80 cm | Bogen nach außen |
+| Fußplatte | oben | 25 cm zurück | 45°-Gerade |
+| Knie | 35 cm auseinander | 60 cm (über den Füßen) | Bogen nach außen |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Knie nach innen.
 
 ## Kamera
 
-Von vorn, Höhe 100 cm.
+Von hinten rechts oben über die Schulter, Höhe 240 cm (von vorn verdecken Fußplatte und Scheiben die Beine).
