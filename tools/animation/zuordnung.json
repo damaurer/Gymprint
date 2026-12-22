@@ -948,7 +948,7 @@
   "motion": "a-core-rotation"
  },
  "ex-cossack-squat": {
-  "motion": "m-cossack-squat"
+  "motion": "a-cossack-squat"
  },
  "ex-couch-stretch": {
   "motion": "m-couch"

@@ -662,3 +662,132 @@ mv('ex-chair-squat', _CS,
    {'cam': [-1.8, -2.7, 1.00], 'target': [0.0, 0.22, 0.78], 'lens': 30},
    props=_GR.multipresse(CS_BAR, 'BAR', scheiben=1),
    soll={'B': {'knieR': (100, 2), 'rumpf': (5, 2)}, 'T': {'knieR': (4, 2), 'rumpf': (-10, 2)}})
+
+
+# ---------- #2326 Kosaken-Kniebeuge ----------
+# Sprunggelenke 120 cm auseinander, Fußspitzen 20° außen, Hände vor der Brust gefaltet. Nach rechts in 1,8 s: rechtes
+# Knie 145°, Rumpf 25° vor, rechte Ferse am Boden; das linke Bein bleibt gestreckt, der linke Fuß dreht auf der Ferse
+# (Zehen 20° hoch, 80° außen). Zurück zur Mitte 0,7 s, nach links gespiegelt, Mitte 0,7 s.
+import importlib
+LU = importlib.import_module('ablauf_lunge')
+import messung
+CK_X = 0.60               # Sprunggelenke 120 cm auseinander
+CK_OUT = 20.0
+CK_LEG = 0.851
+
+
+def _rot(d, deg):
+    a = math.radians(deg)
+    return [d[0] * math.cos(a) - d[1] * math.sin(a), d[0] * math.sin(a) + d[1] * math.cos(a), d[2]]
+
+
+def ck_foot(side, up, out):
+    """Fußrichtung: Fußspitze out Grad nach außen gedreht, Zehen up Grad über der Standneigung gehoben."""
+    sx = 1 if side == 'L' else -1
+    a = math.radians(8.5 - up)
+    d = [0.0, -math.cos(a), -math.sin(a)]
+    return _rot(d, -sx * out)
+
+
+def ck_pose(x, y, z, lean, side='R', t=1.0):
+    """Becken (x, y hinten, z), Rumpf lean vor; side = gebeugtes Bein (Fuß flach, 20° außen), anderes Bein mit dem
+    Fuß auf der Ferse (t: 0 flach, 1 Zehen 20° hoch und 80° außen)."""
+    sx = 1 if side == 'L' else -1
+    o = 'L' if side == 'R' else 'R'
+    ox = -sx
+    feet = {side: ((sx * CK_X, 0.0, LU.LG_ANK), ck_foot(side, 0.0, CK_OUT), (sx * 0.6, -1.0, 0.0)),
+            o: ((ox * CK_X, 0.0, LU.LG_ANK + 0.012 * t), ck_foot(o, 28.5 * t, CK_OUT + 60.0 * t), (ox * 0.3, -1.0, 0.3))}
+    return LU.lat_pose((x, -y, z), lean, feet)
+
+
+def ck_xz(knee, lean, y, side='R', t=1.0):
+    """Becken (x, z) so, dass das gebeugte Bein den Kniewinkel knee hat und das andere Bein gerade gestreckt ist
+    (teuer: Bisektion in einer Bisektion)."""
+    sx = 1 if side == 'L' else -1
+    o = 'L' if side == 'R' else 'R'
+
+    def x_for(z):
+        lo, hi = 0.0, CK_X
+        for _ in range(30):
+            m = (lo + hi) / 2
+            p = ck_pose(sx * m, y, z, lean, side, t)
+            H, A = joint(p, 'thigh' + o), [-sx * CK_X, 0.0, LU.LG_ANK + 0.012 * t]
+            if math.dist(H, [A[0], -A[1], A[2]]) > CK_LEG:
+                hi = m
+            else:
+                lo = m
+        return sx * lo
+    lo, hi = 0.10, 0.95
+    for _ in range(30):
+        z = (lo + hi) / 2
+        p = ck_pose(x_for(z), y, z, lean, side, t)
+        if messung.winkel(p, ROOT0)[0]['knie' + side] > knee:
+            lo = z
+        else:
+            hi = z
+    return x_for(z), z
+
+
+CK_TAB = {                # Kniewinkel → (Becken seitlich zum gebeugten Bein, Höhe); aus ck_xz (solve=True)
+    5.0: (0.00161, 0.75377),
+    11.618623: (0.00485, 0.75146),
+    30.222888: (0.02563, 0.73490),
+    32.815575: (0.02983, 0.73136),
+    57.294663: (0.08228, 0.68241),
+    87.71458: (0.16865, 0.57814),
+    106.201685: (0.22322, 0.48839),
+    115.730124: (0.24956, 0.43335),
+    136.043459: (0.29751, 0.28767),
+    144.81326: (0.31331, 0.19672),
+    145.0: (0.31360, 0.19422),
+}
+
+
+def ck_solve(knee, lean, y, side='R', t=1.0, solve=False):
+    sx = 1 if side == 'L' else -1
+    if solve or round(knee, 6) not in CK_TAB:
+        x, z = ck_xz(knee, lean, y, side, t)
+        x = abs(x)
+    else:
+        x, z = CK_TAB[round(knee, 6)]
+    return ck_pose(sx * x, y, z, lean, side, t)
+
+
+CK_LOW = (145.0, 25.0, 0.08)
+CK_MID = (5.0, 0.0, 0.0)
+
+
+def ck_path(f0, f1, a, b, side, step=6, name='R'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        v = [a[i] + (b[i] - a[i]) * s for i in range(3)]
+        t = (v[0] - CK_MID[0]) / (CK_LOW[0] - CK_MID[0])
+        out.append((f, '%s%d' % (name, f), ck_solve(v[0], v[1], v[2], side, t)))
+    return out
+
+
+def ck_poses():
+    M = ck_solve(*CK_MID, 'R', 0.0)
+    R, L = ck_solve(*CK_LOW, 'R'), ck_solve(*CK_LOW, 'L')
+    keys = [(0, 'M', M)] + ck_path(0, 43, CK_MID, CK_LOW, 'R', name='DR')[1:] + [(43, 'BR', R)] + \
+        ck_path(43, 60, CK_LOW, CK_MID, 'R', name='UR')[1:] + [(60, 'M1', M)] + \
+        ck_path(60, 103, CK_MID, CK_LOW, 'L', name='DL')[1:] + [(103, 'BL', L)] + \
+        ck_path(103, 120, CK_LOW, CK_MID, 'L', name='UL')[1:]
+    return timed(keys, 120)
+
+
+_CK, _CK_KEYS = ck_poses()
+mv('ex-cossack-squat', _CK,
+   ('Ohne Gerät; Sprunggelenke 120 cm auseinander, Fußspitzen 20° außen, Beine gestreckt; Hände vor der Brust gefaltet.',
+    {'DR24': 'Nach rechts: Gewicht auf das rechte Bein, rechtes Knie beugt sich über die Fußspitzen; der linke Fuß dreht '
+             'auf der Ferse, die Zehen gehen nach oben.',
+     'BR': 'Unten rechts: rechtes Knie 145°, Rumpf 25° vor, rechte Ferse am Boden; Becken 31 cm rechts, Hüftgelenke '
+           '21 cm hoch; linkes Bein gestreckt, Zehen 20° hoch, Fuß 80° außen.',
+     'M1': 'Über die rechte Ferse zurück in den breiten Stand.',
+     'BL': 'Gespiegelt nach links.'},
+    'Rechte Ferse, gestrecktes Bein, Hände vor der Brust.',
+    'Gebeugtes Knie fällt nach innen; Ferse hebt.'),
+   seq_of(_CK_KEYS),
+   {'cam': [0.0, -5.0, 0.80], 'target': [0.0, 0.0, 0.62], 'lens': 45},
+   soll={'BR': {'knieR': (145, 2), 'rumpf': (25, 2)}, 'BL': {'knieL': (145, 2), 'rumpf': (25, 2)}})
