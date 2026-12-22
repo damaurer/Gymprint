@@ -1872,3 +1872,51 @@ mv('ex-hindu-squats', _HD,
    seq_of(_HD_KEYS),
    {'cam': [-3.3, -0.9, 0.90], 'target': [0.0, -0.05, 0.75], 'lens': 36},
    soll={'B': {'knieR': (150, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2342 Isometrische Kniebeuge bis zur Erschöpfung ----------
+# Fersen 40 cm, Fußspitzen 15° außen, Arme vor der Brust verschränkt. In 1,2 s auf Knie 100°, Rumpf 30° vor (Becken
+# 13 cm hinter den Sprunggelenken: Schwerpunkt über der Fußmitte), halten bis 5,0 s; ab 3,5 s zittern die
+# Oberschenkel (Knie 100 ± 1°, Becken ± 0,5 cm); aufstehen in 1,0 s.
+def iso_arms(p):
+    """Arme vor der Brust verschränkt: Unterarme waagrecht, Hände an den Oberarmen der Gegenseite."""
+    from ablauf_lib import hand_body
+    for sd in 'LR':
+        p = hand_body(p, sd, (0.20, -0.17, -0.12), (0.2, -0.6, 1.0), hand=(0.0, 0.0, -1.0))
+    return p
+
+
+IS_TOP, IS_LOW = (4.0, 0.0, 0.0), (100.0, 30.0, 0.13)
+
+
+def is_pose(s, dk=0.0):
+    k = [IS_TOP[i] + (IS_LOW[i] - IS_TOP[i]) * s for i in range(3)]
+    return iso_arms(sq_body(k[0] + dk, k[1], k[2]))
+
+
+def is_poses():
+    keys = [(0, 'T', is_pose(0.0))]
+    for f in range(6, 29, 6):
+        keys.append((f, 'D%d' % f, is_pose(0.5 - 0.5 * math.cos(math.pi * f / 29))))
+    H = is_pose(1.0)
+    keys += [(29, 'H', H), (84, 'H1', H)]
+    for i, f in enumerate(range(86, 120, 2)):
+        keys.append((f, 'Z%d' % f, is_pose(1.0, 1.0 if i % 2 == 0 else -1.0)))
+    keys.append((120, 'H2', H))
+    for f in range(126, 144, 6):
+        keys.append((f, 'U%d' % f, is_pose(0.5 + 0.5 * math.cos(math.pi * (f - 120) / 24))))
+    return timed(keys, 144)
+
+
+_IS, _IS_KEYS = is_poses()
+mv('ex-isometric-squat-to-failure', _IS,
+   ('Fersen 40 cm, Fußspitzen 15° außen, Arme vor der Brust verschränkt (Unterarme waagrecht).',
+    {'H': 'Halten: Knie 100°, Hüfte 93°, Rumpf 30° vor, Hüftgelenk 60 cm und 14 cm hinter den Sprunggelenken, Knie '
+          '23 cm vor; keine Bewegung.',
+     'Z86': 'Ab 3,5 s zittern die Oberschenkel (Knie 100 ± 1°).',
+     'U126': 'Aufstehen.'},
+    'Alles während des Haltens.',
+    'Hände auf den Oberschenkeln abstützen; langsam höher rutschen.'),
+   seq_of(_IS_KEYS),
+   {'cam': [-3.3, -0.9, 0.80], 'target': [0.0, -0.05, 0.70], 'lens': 36},
+   soll={'H': {'knieR': (100, 2), 'rumpf': (30, 2)}, 'T': {'knieR': (4, 2)}})

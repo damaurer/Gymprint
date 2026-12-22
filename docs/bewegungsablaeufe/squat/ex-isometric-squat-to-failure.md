@@ -4,7 +4,7 @@ Slug `ex-isometric-squat-to-failure` · Isometric Squat to Failure · Muster `sq
 
 ## Kurzbild
 
-Kniebeuge bis zur Waagrechten absenken und dort ruhig halten, bis die Beine nicht mehr können; dann aufstehen.
+Kniebeuge bis Knie 100° absenken und dort ruhig halten, bis die Beine nicht mehr können; dann aufstehen.
 
 ## Gerät und Aufbau
 
@@ -16,20 +16,21 @@ Fersen 40 cm, Fußspitzen 15° außen, Arme vor der Brust verschränkt.
 
 ## Position (gehalten)
 
-Hüftgelenk 48 cm (Oberschenkel waagrecht), Knie 100°, Hüfte 95°, Rumpf 30° vor, Knie 10 cm vor den Sprunggelenken;
+Hüftgelenk 60 cm, 14 cm hinter den Sprunggelenken, Knie 100°, Hüfte 93°, Rumpf 30° vor, Knie 23 cm vor den
+Sprunggelenken (so liegt der Schwerpunkt über der Fußmitte; mit Knie 100° sind die Oberschenkel noch nicht waagrecht);
 Arme bleiben verschränkt, Unterarme waagrecht vor der Brust.
 
 ## Ablauf (Clip 6,0 s)
 
 1. **Absenken (0,0–1,2 s):** in die Halteposition.
-2. **Halten (1,2–5,0 s):** keine Bewegung; ab 3,5 s zittern die Oberschenkel sichtbar (±0,5 cm).
+2. **Halten (1,2–5,0 s):** keine Bewegung; ab 3,5 s zittern die Oberschenkel sichtbar (Knie 100 ± 1°, Becken ±0,5 cm).
 3. **Aufstehen (5,0–6,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 90 cm | 48 cm | Bogen, dann still |
+| Hüftgelenk | 90 cm | 60 cm | Bogen, dann still |
 
 ## Bleibt ruhig
 

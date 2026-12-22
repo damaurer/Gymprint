@@ -2001,7 +2001,7 @@
   "motion": "m-neck-iso-side"
  },
  "ex-isometric-squat-to-failure": {
-  "motion": "m-squat-hold"
+  "motion": "a-isometric-squat-to-failure"
  },
  "ex-isometric-wipers": {
   "motion": "m-pushup-wipers"
