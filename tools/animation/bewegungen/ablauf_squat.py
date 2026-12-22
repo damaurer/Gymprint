@@ -5437,3 +5437,84 @@ mv('ex-weighted-sissy-squat', _WSS,
    {'cam': [3.6, -0.35, 0.90], 'target': [0.0, 0.05, 0.90], 'lens': 40},
    props=wss_props(), ground='clamp',
    soll={'A': {'knieR': (2, 3), 'huefteR': (1, 4)}, 'B': {'knieR': (85, 2), 'rumpf': (-46, 3), 'huefteR': (8, 4)}})
+
+
+# ---------- #2396 Kniebeuge mit Zusatzgewicht (Gewichtsgürtel zwischen zwei Flachbänken) ----------
+# Füße auf zwei Flachbänken (Polster 44 cm, Innenkanten 30 cm auseinander, um ±6 cm längs versetzt, damit die T-Füße
+# frei bleiben), Sprunggelenke ±22,5 cm, Fußspitzen 20° außen. Gürtel um die Hüfte (Ellipse 34 × 26 cm, 3 cm über den
+# Hüftgelenken), Kette von zwei Ringen vorn (±8 cm, 12 cm vor) je 55 cm zum Loch der 20-kg-Scheibe (Ø 45 cm, quer
+# zwischen den Bänken). Becken so weit zurück, dass Becken und Schultern im Mittel über den Sprunggelenken liegen.
+WSQ_UP, WSQ_X, WSQ_OUT = 0.44, 0.225, 20.0
+WSQ_LOW = (120.0, 15.0, 0.08)
+WSQ_TOP = (2.0, 2.0, 0.0)
+WSQ_CHAIN = 0.55
+WSQ_PLATE = (0.225, 0.05, '#1C1E24')
+
+
+def wsq_body(knee, lean, hy):
+    legs = {sd: ('g', 0.0, 0.0, WSQ_UP, 0.0, WSQ_X, WSQ_OUT) for sd in 'LR'}
+    return knee_at(lambda z: OL['gs_pose'](hy, z, lean, legs, head=-lean * 0.6), knee, 'R', 0.55, 1.65)[0]
+
+
+wsq_body = _memo(wsq_body)
+
+
+def wsq_pose(knee, lean, hy):
+    p = dict(wsq_body(knee, lean, hy))
+    hl, hr = joint(p, 'thighL'), joint(p, 'thighR')
+    c = [(hl[i] + hr[i]) / 2 for i in range(3)]
+    z = c[2] + 0.03
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        p['GU%dx' % k], p['GU%dy' % k], p['GU%dz' % k] = 0.17 * math.sin(a), c[1] + 0.02 - 0.13 * math.cos(a), z
+    rings = [(sx * 0.08, c[1] - 0.12, z - 0.02) for sx in (1, -1)]
+    dz = math.sqrt(WSQ_CHAIN ** 2 - 0.08 ** 2)
+    hole = (0.0, c[1] - 0.12, z - 0.02 - dz)
+    for n, r in zip(('RL', 'RR'), rings):
+        p[n + 'x'], p[n + 'y'], p[n + 'z'] = r
+    p['WPx'], p['WPy'], p['WPz'] = hole
+    return p
+
+
+def wsq_props():
+    out = []
+    for sx, dy in ((1, 0.06), (-1, -0.06)):
+        out += _GR.flachbank(sx * (0.15 + 0.145), dy, oben=WSQ_UP)
+    for k in range(16):
+        out.append(_GR.rohr('p:GU%d' % k, 'p:GU%d' % ((k + 1) % 16), 0.03, '#2A1E16'))
+    for n in ('RL', 'RR'):
+        out.append({'t': 'ball', 'r': 0.018, 'pt': n, 'color': _GR.METALL})
+        out.append(_GR.rohr('p:' + n, 'p:WP', 0.006, _GR.METALL, 0.9))
+    r, d, col = WSQ_PLATE
+    out.append({'t': 'line', 'from': {'at': 'p:WP', 'off': [-d / 2, 0.0, -0.0]},
+                'to': {'at': 'p:WP', 'off': [d / 2, 0.0, 0.0]}, 'r': r, 'color': col})
+    return out
+
+
+def wsq_poses():
+    def at(s):
+        return wsq_pose(*[round(WSQ_TOP[i] + (WSQ_LOW[i] - WSQ_TOP[i]) * s, 4) for i in range(3)])
+    keys = [(0, 'O', at(0.0))]
+    for f in (8, 16, 24, 32, 40):
+        keys.append((f, 'D%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    keys.append((48, 'U', at(1.0)))
+    keys.append((53, 'U2', at(1.0)))
+    for f in (60, 67, 74, 81):
+        keys.append((f, 'A%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 53) / 33))))
+    keys.append((86, 'O2', at(0.0)))
+    return timed(keys, 96)
+
+
+_WSQ, _WSQ_KEYS = wsq_poses()
+mv('ex-weighted-squat', _WSQ,
+   ('Füße auf zwei parallelen Flachbänken (Innenkanten 30 cm), Fersen 45 cm, Fußspitzen 20° außen; Gürtel um die '
+    'Hüfte, die 20-kg-Scheibe hängt an der Kette zwischen den Bänken; Arme hängen gestreckt seitlich.',
+    {'D24': 'Absenken: Knie vor, Becken zurück, Rumpf neigt sich; die Scheibe sinkt zwischen die Bänke.',
+     'U': 'Unten: Knie 120°, Rumpf 15° vor, Hüftgelenk 48 cm über dem Polster; Scheibe 16 cm über dem Boden.',
+     'A67': 'Aufstehen, die Scheibe steigt senkrecht mit.'},
+    'Füße auf den Bänken, Scheibe pendelt nicht.',
+    'Scheibe schlägt auf den Boden; Scheibe streift die Bänke.'),
+   seq_of(_WSQ_KEYS),
+   {'cam': [-1.9, -3.1, 0.90], 'target': [0.0, 0.0, 0.95], 'lens': 35},
+   props=wsq_props(),
+   soll={'U': {'knieR': (120, 2), 'rumpf': (15, 2)}, 'O': {'knieR': (2, 3)}})

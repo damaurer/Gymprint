@@ -4503,7 +4503,7 @@
   "motion": "m-band-situp"
  },
  "ex-weighted-squat": {
-  "motion": "m-squat-belt-benches"
+  "motion": "a-weighted-squat"
  },
  "ex-weighted-step-ups": {
   "motion": "a-weighted-step-ups"
