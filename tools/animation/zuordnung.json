@@ -4286,7 +4286,7 @@
   "motion": "m-trap-bar-deadlift"
  },
  "ex-trap-bar-squat": {
-  "motion": "m-trap-bar-squat"
+  "motion": "a-trap-bar-squat"
  },
  "ex-trap-press": {
   "motion": "m-trap-press"

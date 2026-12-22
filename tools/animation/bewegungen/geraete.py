@@ -1028,3 +1028,27 @@ def rack_band(pt='BB', x=0.70, y=-0.06, haken=0.10, farbe='#C8283A', breit=0.022
             out.append(rohr([sx * x, y + dy, haken + 0.012], {'at': 'p:' + pt, 'off': [sx * x, dy, -0.022]}, 0.006,
                             farbe))
     return out
+
+
+# ---------- Trap Bar (trap-bar.md, #1917) ----------
+def trap_bar(pt, scheibe=(0.225, 0.06, '#1C1E24')):
+    """Trap Bar mit der Griffmitte am Pose-Punkt pt (Mitte zwischen den Griffen, auf Griffhöhe): regelmäßiges Sechseck
+    aus Rohr Ø 32 mm, Griffe als Seiten bei x = ±32 cm (je 25 cm gerändelt, silber), Spitzen vorn und hinten
+    (Innenlänge 80 cm); Hülsen Ø 50 mm in Verlängerung der Querachse von 52,5 bis 82,5 cm, je eine Scheibe innen."""
+    def rel(x, y, z=0.0):
+        return {'at': 'p:' + pt, 'off': [x, y, z]}
+    a, c = 0.32, 0.3695
+    pts = [(0.0, c), (a, c / 2), (a, -c / 2), (0.0, -c), (-a, -c / 2), (-a, c / 2)]
+    out = []
+    for k in range(6):
+        (x0, y0), (x1, y1) = pts[k], pts[(k + 1) % 6]
+        out.append(rohr(rel(x0, y0), rel(x1, y1), 0.016, SCHWARZ, 0.3))
+    for sg in (-1, 1):
+        out.append(rohr(rel(sg * a, -0.125), rel(sg * a, 0.125), 0.0165, METALL, 0.9))
+        out.append(rohr(rel(sg * a, 0.0), rel(sg * 0.525, 0.0), 0.016, SCHWARZ, 0.3))
+        out.append(rohr(rel(sg * 0.525, 0.0), rel(sg * 0.535, 0.0), 0.03, METALL, 0.9))
+        out.append(rohr(rel(sg * 0.535, 0.0), rel(sg * 0.825, 0.0), 0.025, METALL, 0.9))
+        if scheibe:
+            r, d, col = scheibe
+            out.append({'t': 'line', 'from': rel(sg * 0.54, 0.0), 'to': rel(sg * (0.54 + d), 0.0), 'r': r, 'color': col})
+    return out

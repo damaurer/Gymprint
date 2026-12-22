@@ -5156,3 +5156,81 @@ mv('ex-tire-flip', _TF,
    {'cam': [-6.2, -1.4, 1.35], 'target': [0.0, -1.1, 0.80], 'lens': 35},
    props=tf_props(),
    soll={'A': {'knieR': (117, 3), 'rumpf': (70, 3), 'ellbogenR': (2, 3)}, 'K': {'knieR': (90, 2)}})
+
+
+# ---------- #2391 Kniebeuge mit Trap Bar ----------
+# Fersen 30 cm, Fußspitzen gerade; Griffe (x ±32 cm) über den Sprunggelenken, die Schultern senkrecht darüber, Arme
+# gestreckt. Unten Knie 110°: der Rumpf neigt sich so weit, dass die gestreckten Arme die Griffe bei 22,5 cm (Scheiben
+# am Boden) erreichen (TB_LOW, gelöst).
+TB_X, TB_GX, TB_Z0 = 0.15, 0.32, 0.225
+TB_TOP = (5.0, 4.0)
+
+
+def tb_body(knee, lean):
+    """Becken so weit hinter den Sprunggelenken, dass das rechte Schultergelenk senkrecht über der Griffachse liegt."""
+    lo, hi = -0.6, 0.4
+    p = None
+    for _ in range(30):
+        m = (lo + hi) / 2
+        p = sq_body(knee, lean, m, x=TB_X, out=0.0)
+        lo, hi = (lo, m) if joint(p, 'upperarmR')[1] > 0 else (m, hi)
+    return p
+
+
+tb_body = _memo(tb_body)
+
+
+def tb_pose(knee, lean):
+    """Hände um die Griffe, Arme gestreckt; Pose-Punkt TB = Griffmitte."""
+    from ablauf_carry import _arm_len
+    arm = _arm_len('R') - 1e-4
+    p = tb_body(knee, lean)
+    s = joint(p, 'upperarmR')
+    z = s[2] - math.sqrt(arm ** 2 - (TB_GX + s[0]) ** 2 - s[1] ** 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = OL['arm_exact'](p, sd, [sx * TB_GX, 0.0, z], [sx * 0.3, 0.2, -1.0])
+    return dict(p, TBx=0.0, TBy=0.0, TBz=z)
+
+
+def tb_low(knee):
+    """Rumpfneigung, bei der die Griffe auf TB_Z0 stehen."""
+    lo, hi = 20.0, 60.0
+    for _ in range(25):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if tb_pose(knee, m)['TBz'] > TB_Z0 else (lo, m)
+    return round((lo + hi) / 2, 3)
+
+
+TB_LOW = (110.0, 40.265)
+
+
+def tb_poses():
+    def at(s):
+        return tb_pose(*[round(TB_LOW[i] + (TB_TOP[i] - TB_LOW[i]) * s, 4) for i in range(2)])
+    keys = [(0, 'U', at(0.0))]
+    for f in (7, 14, 21, 28):
+        keys.append((f, 'A%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 34))))
+    keys.append((34, 'O', at(1.0)))
+    keys.append((43, 'O2', at(1.0)))
+    for f in (51, 59, 67, 75):
+        keys.append((f, 'S%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 43) / 39))))
+    keys.append((82, 'B', at(0.0)))
+    keys.append((86, 'U1', at(0.0)))
+    return timed(keys, 86)
+
+
+_TB, _TB_KEYS = tb_poses()
+mv('ex-trap-bar-squat', _TB,
+   ('Trap Bar mit 2 × 20 kg (Ø 45 cm), Figur steht in der Mitte, Griffe neben der Fußmitte, Fersen 30 cm; unten Knie '
+    '110°, Rumpf 40° vor, Hüftgelenk 46 cm, Arme gestreckt, Hände um die Griffe (Neutralgriff), Schultern über den '
+    'Griffen.',
+    {'A14': 'Knie und Hüfte strecken gleichzeitig, der Rumpf richtet sich auf.',
+     'O': 'Oben: Stand, Arme hängen gestreckt, Griffe 85 cm, Rahmen waagrecht.',
+     'S59': 'Absenken auf demselben Weg, Schultern bleiben über den Griffen.',
+     'B': 'Die Scheiben tippen den Boden an.'},
+    'Arme gestreckt, Rahmen waagrecht, Schultern über den Griffen.',
+    'Rumpf kippt weit vor; Scheiben prallen auf.'),
+   seq_of(_TB_KEYS),
+   {'cam': [-2.6, -2.9, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 38},
+   props=_GR.trap_bar('TB'),
+   soll={'U': {'knieR': (110, 2), 'rumpf': (40, 2), 'ellbogenR': (2, 3)}, 'O': {'knieR': (5, 2)}})
