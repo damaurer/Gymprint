@@ -1512,3 +1512,47 @@ mv('ex-decline-bench-leg-raise', _DL,
    {'cam': [-2.8, -1.2, 1.40], 'target': [0.0, -0.40, 0.85], 'lens': 34},
    props=G.hantelbank(DL_DEG, DL_DEG, _DL_PV),
    soll={'A': {'knieR': (1, 3)}, 'H': {'huefteR': (80, 4)}})
+
+
+# ---------- #2423 Crunch auf der Negativbank ----------
+# Rückenlage auf der Hantelbank −15° (ablauf_chest_fly.lying, Beine unter der Fußrolle eingehakt wie #1981); Brust rollt
+# 35° ein (Drehung des Oberkörpers um die Querachse), Hände an den Kopfseiten, Ellbogen nach vorn innen.
+def ng_base():
+    from ablauf_chest_fly import DD_PIVOT, DD_ROLLE, lying
+    return lying(-15, DD_PIVOT, feet='hook'), DD_PIVOT, DD_ROLLE
+
+
+def ng_pose(base, e, arms):
+    from ablauf_lib import turn
+    p = turn(base, UPPER, 35.0 * e, 'x') if e else dict(base)
+    p = turn(p, ['head'], 10.0 * e, 'x') if e else p
+    return arms(p)
+
+
+def ng_curl_poses(arms, up=29, hold=7, down=36):
+    b, pv, ro = ng_base()
+
+    def at(e):
+        return ng_pose(b, round(e, 4), arms)
+    keys = []
+    for f in range(0, up - 2, max(1, up // 5)):
+        keys.append((f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / up))))
+    keys += [(up, 'O', at(1.0)), (up + hold, 'O2', at(1.0))]
+    end = up + hold + down
+    for f in range(up + hold + max(1, down // 4), end - 2, max(1, down // 4)):
+        keys.append((f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - up - hold) / down))))
+    return timed(keys, end), pv, ro
+
+
+(_NG, _NG_KEYS), _NG_PV, _NG_RO = ng_curl_poses(lambda p: temples_open(p, 70.0))
+mv('ex-decline-crunch', _NG,
+   ('Rückenlage auf der Negativbank (−15°, Kopf tiefer), Beine unter der Fußrolle eingehakt; Hände leicht an den '
+    'Kopfseiten, Ellbogen nach vorn innen.',
+    {'U10': 'Brust rollt ein, Kopf und Schultern lösen sich vom Polster.',
+     'O': 'Oben: Brustwirbelsäule 35°, Schultern 17 cm über dem Polster, Lende liegt auf; kurz halten.',
+     'D45': 'Langsam zurück.'},
+    'Lendenwirbelsäule am Polster, Beine.',
+    'Nicht ganz aufsitzen.'),
+   seq_of(_NG_KEYS),
+   {'cam': [-2.7, 0.1, 1.20], 'target': [0.0, 0.30, 0.55], 'lens': 36},
+   props=G.hantelbank(-15, 0.0, _NG_PV, rollen=_NG_RO))

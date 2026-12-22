@@ -16,7 +16,7 @@ Wie [Crunches an Negativbank](ex-negative-crunches.md), Hände leicht an den Kop
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Einrollen (0,0–1,2 s):** Brustwirbelsäule 35°, Schultern heben 20 cm vom Polster, Lendenwirbelsäule bleibt auf.
+1. **Einrollen (0,0–1,2 s):** Brustwirbelsäule 35°, Schultern heben 17 cm vom Polster, Lendenwirbelsäule bleibt auf.
 2. **Oben (1,2–1,5 s).**
 3. **Zurück (1,5–3,0 s).**
 
@@ -24,7 +24,7 @@ Wie [Crunches an Negativbank](ex-negative-crunches.md), Hände leicht an den Kop
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenk | am Polster | 20 cm darüber | Bogen |
+| Schultergelenk | am Polster | 17 cm darüber | Bogen |
 
 ## Bleibt ruhig
 

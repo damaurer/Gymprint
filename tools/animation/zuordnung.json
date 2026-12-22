@@ -1069,7 +1069,7 @@
   "motion": "m-tri-skull-decline"
  },
  "ex-decline-crunch": {
-  "motion": "m-decline-crunch"
+  "motion": "a-decline-crunch"
  },
  "ex-decline-dumbbell-bench-press": {
   "motion": "m-decline-db"
