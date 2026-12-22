@@ -12,12 +12,12 @@ Frontkniebeuge bis zur Waagrechten: Stange vorn auf den Schultern, Ellbogen hoch
 
 ## Ausgangsposition
 
-Wie [Frontkniebeuge](ex-frontsq.md): Fersen 40 cm, Stange 142 cm im Frontgriff, Oberarme waagrecht.
+Wie [Frontkniebeuge](ex-frontsq.md): Fersen 40 cm, Stange 147 cm im Frontgriff (auf den vorderen Deltamuskeln), Oberarme waagrecht.
 
 ## Ablauf (eine Wiederholung 3,8 s)
 
-1. **Absenken (0,0–1,8 s):** bis die Oberschenkel waagrecht sind: Hüftgelenk 90 → 48 cm, Knie 115°, Hüfte 95°,
-   Rumpf 18° vor, Knie 13 cm vor. Stange 142 → 100 cm.
+1. **Absenken (0,0–1,8 s):** bis die Oberschenkel waagrecht sind: Hüftgelenk 90 → 48 cm, 18 cm hinter den Sprunggelenken, Knie 115°,
+   Hüfte 99°, Rumpf 18° vor, Knie 22 cm vor, 4 cm außen. Stange 147 → 98 cm über der Fußmitte.
 2. **Umkehr (1,8–2,0 s).**
 3. **Aufrichten (2,0–3,4 s):** über die ganze Sohle.
 4. **Oben (3,4–3,8 s).**
@@ -26,8 +26,8 @@ Wie [Frontkniebeuge](ex-frontsq.md): Fersen 40 cm, Stange 142 cm im Frontgriff, 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 142 cm | 100 cm | senkrecht |
-| Hüftgelenk | 90 cm | 48 cm | fast senkrecht |
+| Stange | 147 cm | 98 cm | senkrecht |
+| Hüftgelenk | 90 cm | 48 cm, 18 cm hinten | schräg nach hinten unten |
 
 ## Bleibt ruhig
 

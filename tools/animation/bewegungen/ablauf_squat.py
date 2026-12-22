@@ -1473,3 +1473,44 @@ mv('ex-front-squats-with-two-kettlebells', _KF,
    {'cam': [-1.9, -3.0, 0.90], 'target': [0.0, -0.05, 0.75], 'lens': 30},
    props=kf_props(),
    soll={'B': {'knieR': (140, 2), 'rumpf': (15, 2)}, 'R': {'knieR': (4, 2)}})
+
+
+# ---------- #2337 Front Kniebeuge bis zur Waagrechten ----------
+# Wie #2335 (Frontgriff, Ellbogen hoch), Absenken bis Knie 115°, Rumpf 18° vor; Becken 18 cm hinter die Sprunggelenke,
+# damit die Stange über der Fußmitte bleibt.
+FS_LOW = (115.0, 18.0, 0.18)
+FS_KX = 0.4
+
+
+def fs_pose(knee, lean, hy):
+    return fq_rack(bx_body(knee, lean, hy, FS_KX, x=SQ_FEET['x'], out=SQ_FEET['out']))
+
+
+def fs_poses():
+    T, B = fs_pose(*FQ_TOP), fs_pose(*FS_LOW)
+    keys = [(0, 'T', T)]
+    for f in range(6, 43, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * f / 43)
+        keys.append((f, 'D%d' % f, fs_pose(*[FQ_TOP[i] + (FS_LOW[i] - FQ_TOP[i]) * s for i in range(3)])))
+    keys += [(43, 'B', B), (48, 'B1', B)]
+    for f in range(54, 82, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 48) / 34)
+        keys.append((f, 'U%d' % f, fs_pose(*[FS_LOW[i] + (FQ_TOP[i] - FS_LOW[i]) * s for i in range(3)])))
+    keys.append((82, 'T1', T))
+    return timed(keys, 91)
+
+
+_FS, _FS_KEYS = fs_poses()
+mv('ex-front-squats', _FS,
+   ('Langhantel 2 × 20 kg aus dem Power Rack (Haken 135 cm), im Frontgriff auf den vorderen Deltamuskeln (147 cm), '
+    'Hände 55 cm, Ellbogen hoch, Oberarme waagrecht; Fersen 40 cm, Fußspitzen 15° außen.',
+    {'D24': 'Absenken: Becken nach hinten, Knie vor und leicht außen.',
+     'B': 'Oberschenkel waagrecht: Knie 115°, Hüfte 99°, Rumpf 18° vor, Hüftgelenk 48 cm, Knie 22 cm vor; Stange 98 cm '
+          'über der Fußmitte.',
+     'U66': 'Aufrichten über die ganze Sohle.'},
+    'Ellbogen auf Schulterhöhe, Fersen.',
+    'Ellbogen fallen; Rundrücken.'),
+   seq_of(_FS_KEYS),
+   SB_CAM,
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.35, ablage=0.60),
+   soll={'B': {'knieR': (115, 2), 'rumpf': (18, 2)}, 'T': {'knieR': (4, 2)}})
