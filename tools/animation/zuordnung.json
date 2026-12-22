@@ -4497,8 +4497,7 @@
   "motion": "m-pushup-weighted"
  },
  "ex-weighted-sissy-squat": {
-  "gear": "plate",
-  "motion": "m-sissy-squat-weighted"
+  "motion": "a-weighted-sissy-squat"
  },
  "ex-weighted-sit-ups-with-bands": {
   "motion": "m-band-situp"

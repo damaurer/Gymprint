@@ -5375,3 +5375,65 @@ mv('ex-wallsit', _WS,
    {'cam': [-3.4, -1.3, 0.70], 'target': [0.0, 0.2, 0.75], 'lens': 35},
    props=[_GR.quader(-1.2, 1.2, WQ_WALL, WQ_WALL + 0.10, 0.0, 2.4, '#5A6070')],
    soll={'U': {'knieR': (90, 2), 'huefteR': (90, 3)}})
+
+
+# ---------- #2395 Sissy Squat mit Zusatzgewicht ----------
+# Beine wie #1882 (ablauf_knee_extension.sissy: Fußballen fest, Füße 20 cm, 10° außen); hier Knie 0 → 85°,
+# Unterschenkel 0 → 40° vor, damit Oberschenkel und Rumpf als Linie 45° nach hinten; Fersen 5 → 8 cm. Rechte Hand
+# umfasst den Pfosten (35 cm rechts) auf 110 cm, linker Arm hält die 10-kg-Scheibe (Ø 33 cm) flach vor dem Brustbein.
+WSS_POST = (-0.35, None)
+WSS_POST_Y = -0.10            # Griffseite des Pfostens 2 cm vor den Fußballen
+WSS_HAND_Z = 1.10
+WSS_K = 83.0                  # Kniewinkel der Beinkette; gemessen 85° (Fuß schräg)
+WSS_PLATE = (0.165, 0.03, '#2A2D33')
+
+
+def wss_pose(tau, k, beta):
+    import ablauf_knee_extension as KE
+    from lib import at, chest_frame
+    p = KE.sissy(tau, k, beta, 1.0)
+    y = WSS_POST_Y
+    p = OL['arm_exact'](p, 'R', [WSS_POST[0] + 0.045, y, WSS_HAND_Z], [-0.6, 0.6, -0.4])
+    fr = chest_frame(p, ROOT0)
+    c0 = at(fr, 0.13, -0.10, 0.0)
+    c1 = at(fr, 0.13 + WSS_PLATE[1], -0.10, 0.0)
+    h = at(fr, 0.13 + WSS_PLATE[1] + 0.035, -0.10, -0.04)
+    p = OL['arm_exact'](p, 'L', h, [1.0, -0.2, -0.3])
+    return dict(p, PL0x=c0[0], PL0y=c0[1], PL0z=c0[2], PL1x=c1[0], PL1y=c1[1], PL1z=c1[2])
+
+
+def wss_poses():
+    def at_(s):
+        return wss_pose(round(40.0 * s, 3), round(WSS_K * s, 3), round(26.0 + (37.0 - 26.0) * s, 3))
+    keys = [(0, 'A', at_(0.0))]
+    for f in (9, 18, 27, 36, 45):
+        keys.append((f, 'D%d' % f, at_(0.5 - 0.5 * math.cos(math.pi * f / 53))))
+    keys.append((53, 'B', at_(1.0)))
+    keys.append((77, 'B2', at_(1.0)))
+    for f in (85, 93, 101):
+        keys.append((f, 'U%d' % f, at_(0.5 + 0.5 * math.cos(math.pi * (f - 77) / 33))))
+    return timed(keys, 110)
+
+
+def wss_props():
+    import ablauf_knee_extension as KE
+    return KE.rack_strebe(WSS_POST[0], WSS_POST_Y + 0.0375) + [
+        {'t': 'line', 'from': 'p:PL0', 'to': 'p:PL1', 'r': WSS_PLATE[0], 'color': WSS_PLATE[2]},
+        {'t': 'line', 'from': 'p:PL0', 'to': 'p:PL1', 'r': 0.026, 'color': '#0E0F12'}]
+
+
+_WSS, _WSS_KEYS = wss_poses()
+mv('ex-weighted-sissy-squat', _WSS,
+   ('Stand auf den Fußballen (Fersen 5 cm hoch), Füße 20 cm auseinander, 10° außen; rechte Hand umfasst den Pfosten '
+    'rechts auf 110 cm; linker Arm hält die 10-kg-Scheibe flach vor dem Brustbein, Unterarm quer davor; Körper gerade.',
+    {'D27': 'Knie schieben nach vorn unten, der gerade Körper neigt sich nach hinten.',
+     'B': 'Unten: Knie 85°, Unterschenkel 40° vor, Oberschenkel und Rumpf eine Linie 45° nach hinten; Fersen 8 cm; '
+          'Knie 44 cm hoch, 27 cm vor.',
+     'B2': 'Halten.',
+     'U93': 'Als Brett zurück nach oben.'},
+    'Hüfte gestreckt, Scheibe vor der Brust, Hand am Pfosten.',
+    'Hüfte beugt; Ziehen am Pfosten.'),
+   seq_of(_WSS_KEYS),
+   {'cam': [3.6, -0.35, 0.90], 'target': [0.0, 0.05, 0.90], 'lens': 40},
+   props=wss_props(), ground='clamp',
+   soll={'A': {'knieR': (2, 3), 'huefteR': (1, 4)}, 'B': {'knieR': (85, 2), 'rumpf': (-46, 3), 'huefteR': (8, 4)}})
