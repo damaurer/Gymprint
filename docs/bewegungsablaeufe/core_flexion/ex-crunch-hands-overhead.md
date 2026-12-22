@@ -19,7 +19,8 @@ linken), Oberarme an den Ohren.
 ## Ablauf (eine Wiederholung 3,2 s)
 
 1. **Einrollen (0,0–1,4 s):** wie Crunch, Brustwirbelsäule 35°, Schulterblätter 10 cm hoch. Arme bleiben an den Ohren
-   und heben mit (Hände 5 → 45 cm).
+   und heben mit (Hände 5 → 55 cm: in Verlängerung der eingerollten
+   Brust zeigen die gestreckten Arme 45° schräg nach oben).
 2. **Oben (1,4–1,8 s).**
 3. **Ablegen (1,8–3,2 s).**
 
@@ -27,8 +28,8 @@ linken), Oberarme an den Ohren.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 5 cm, 60 cm hinter dem Kopf | 45 cm | Bogen nach oben |
-| Schultergelenk | 8 cm | 26 cm | Bogen |
+| Hände | 5 cm, 28 cm hinter dem Kopf | 55 cm | Bogen nach oben |
+| Schultergelenk | 9 cm | 24 cm | Bogen |
 
 ## Bleibt ruhig
 

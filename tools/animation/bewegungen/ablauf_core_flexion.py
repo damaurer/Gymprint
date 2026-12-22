@@ -1160,3 +1160,63 @@ mv('ex-cross-body-crunch', _XB,
    {'cam': [-2.6, -1.6, 1.30], 'target': [0.0, -0.35, 0.25], 'lens': 37},
    props=[mat(_XB_B)], ground='floor',
    soll={'L': {'huefteL': (110, 4)}, 'R': {'huefteR': (110, 4)}})
+
+
+# ---------- #2417 Crunch mit Armen über dem Kopf ----------
+# Crunch (Knie 120°, cf_curl) mit gestreckten Armen in Verlängerung der oberen Brustwirbelsäule (Richtung des Knochens
+# upperchest), Hände übereinander auf der Mittellinie (rechte oben).
+HO_DROP = -12.0                       # Arme gegen den Knochen upperchest zum Boden gesenkt (Hände 5 cm über dem Boden)
+
+
+def overhead_arms(p):
+    from ablauf_carry import _arm_len, arm_exact
+    from lib import chest_frame, fk
+    fr = fk(p, ROOT0)
+    a, b = fr['upperchest']
+    u = [b[i] - a[i] for i in range(3)]
+    n_ = math.sqrt(sum(c * c for c in u))
+    u = [c / n_ for c in u]
+    O, _, n, x = chest_frame(p, ROOT0)
+    dl = math.radians(HO_DROP)
+    u = [u[i] * math.cos(dl) + n[i] * math.sin(dl) for i in range(3)]
+    ux = sum(u[i] * x[i] for i in range(3))
+    u = [u[i] - ux * x[i] for i in range(3)]
+    n_ = math.sqrt(sum(c * c for c in u))
+    u = [c / n_ for c in u]
+    for sd, sx, d in (('L', 1, 0.0), ('R', -1, 0.03)):
+        S = joint(p, 'upperarm' + sd)
+        L = _arm_len(sd) + 0.005                     # knapp außer Reichweite: Arm gestreckt
+        w = math.dist(S, O)
+        reach = math.sqrt(max(0.0, L * L - w * w))
+        t = [O[i] + u[i] * reach + n[i] * d for i in range(3)]
+        p = arm_exact(p, sd, t, [n[i] * -0.5 + sx * x[i] for i in range(3)])
+    return p
+
+
+def ho_poses():
+    base = cf_base(XB_KNEE)
+
+    def at(e):
+        return overhead_arms(cf_curl(base, 0.0, round(35.0 * e, 3)))
+    keys = []
+    for f in (0, 7, 14, 21, 28):
+        keys.append((f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 34))))
+    keys += [(34, 'O', at(1.0)), (43, 'O2', at(1.0))]
+    for f in (50, 57, 64, 71):
+        keys.append((f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 43) / 34))))
+    return timed(keys, 77), base
+
+
+(_HO, _HO_KEYS), _HO_B = ho_poses()
+mv('ex-crunch-hands-overhead', _HO,
+   ('Rückenlage, Knie 120°, Füße flach; Arme gestreckt über dem Kopf in Verlängerung des Rumpfs, knapp über dem '
+    'Boden, Hände übereinander, Oberarme an den Ohren.',
+    {'U14': 'Brust rollt ein, die Arme bleiben in Verlängerung und heben mit.',
+     'O': 'Oben: Brustwirbelsäule 35°, Schulterblätter abgehoben; kurz halten.',
+     'D57': 'Langsam ablegen.'},
+    'Arme in Verlängerung des Rumpfs, Lende, Füße.',
+    'Arme nicht nach vorn schwingen.'),
+   seq_of(_HO_KEYS),
+   {'cam': [-2.6, -0.9, 1.10], 'target': [0.0, -0.10, 0.25], 'lens': 36},
+   props=[mat(_HO_B)], ground='floor',
+   soll={'A': {'knieR': (120, 4)}})

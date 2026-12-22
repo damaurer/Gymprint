@@ -988,7 +988,7 @@
   "motion": "m-crunch"
  },
  "ex-crunch-hands-overhead": {
-  "motion": "m-crunch-overhead"
+  "motion": "a-crunch-hands-overhead"
  },
  "ex-crunch-legs-on-exercise-ball": {
   "motion": "m-crunch-ball-legs"
