@@ -4500,3 +4500,101 @@ mv('ex-squat-with-chains', _SWC,
    props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.69) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.70) +
    chain_props(),
    soll={'B': {'knieR': (115, 2), 'rumpf': (40, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2384 Kniebeuge mit Seitschritten über eine Hantelscheibe ----------
+# Hantelscheibe 20 kg (Ø 45 cm, 3 cm) flach am Boden, 60 cm hinter dem Rack. Fersen 70 cm, Fußspitzen 25° außen, der
+# rechte Fuß mittig auf der Scheibe (3 cm höher); Stange auf dem oberen Trapez über der Fußmitte, Hände 85 cm.
+# Kniebeuge bis rechtes Knie 95° (linkes 99°), Rumpf 42° vor, Hüftgelenk 57 cm; dann Seitschritte nach rechts: links neben den rechten auf die Scheibe
+# (10 cm), rechts 70 cm nach rechts auf den Boden. Gespiegelt zurück. Je Hälfte 2,8 s statt 5,6 s (gerafft, damit
+# beide Seiten in 6 s passen): absenken 1,1 s, aufrichten 0,8 s, Schritte 0,4 und 0,5 s.
+PM_W, PM_OUT, PM_UP = 0.70, 25.0, 0.03
+PM_SHIFT = 0.045
+PM_TOP, PM_LOW = (4.0, 2.0), (99.0, 42.0)   # Knie des Fußes am Boden; auf der Scheibe dann 95°
+
+
+def pm_pose(knee, lean, feet, c=None, side='R'):
+    """feet = {Seite: (x des Sprunggelenks, Höhe der Standfläche)}; Becken bei x c (sonst Mitte); Stange über der
+    Fußmitte (Becken-y per Sekante); side = Bein, dessen Knie den Winkel knee hat."""
+    xl, xr = feet['L'][0], feet['R'][0]
+    c = (xl + xr) / 2 if c is None else c
+    legs = {'L': ('g', 0.0, 0.0, feet['L'][1], 0.0, xl - c, PM_OUT),
+            'R': ('g', 0.0, 0.0, feet['R'][1], 0.0, c - xr, PM_OUT)}
+    h = -lean * 0.6
+
+    def f(hy):
+        p = knee_at(lambda z: OL['gs_pose'](hy, z, lean, legs, head=h), knee, side, 0.15, 1.20)[0]
+        return lb_back(p, BX_GX, 0.05, 0.04)
+    h0, h1 = 0.10, 0.14
+    e0, e1 = f(h0)['BBy'] - SQ_Y, f(h1)['BBy'] - SQ_Y
+    for _ in range(6):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - SQ_Y
+    p = f(h1)
+    p['dx'] = p.get('dx', 0.0) + c
+    p['BBx'] += c
+    return p
+
+
+pm_pose = _memo(pm_pose)
+
+
+def pm_half(f0, xr0, sg, name):
+    """Eine Hälfte: Fuß auf der Scheibe bei xr0 (sg 1: rechter Fuß, Schritte nach rechts; sg −1 gespiegelt)."""
+    on, off = ('R', 'L') if sg > 0 else ('L', 'R')
+    x_on, x_off = xr0, xr0 + sg * PM_W
+    st = {on: (x_on, PM_UP), off: (x_off, 0.0)}
+    xc = (x_on + x_off) / 2 + sg * PM_SHIFT    # Becken etwas über dem Fuß am Boden: beide Beine oben gestreckt
+
+    def at(a, b, s):
+        return pm_pose(*[round(a[i] + (b[i] - a[i]) * s, 4) for i in range(2)], dict(st), c=xc, side=off)
+    keys = [(f0, name + 'T', at(PM_TOP, PM_LOW, 0.0))]
+    for f in range(4, 26, 4):
+        keys.append((f0 + f, '%sD%d' % (name, f), at(PM_TOP, PM_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 26))))
+    keys.append((f0 + 26, name + 'B', at(PM_TOP, PM_LOW, 1.0)))
+    for f in range(30, 45, 4):
+        keys.append((f0 + f, '%sU%d' % (name, f), at(PM_LOW, PM_TOP, 0.5 - 0.5 * math.cos(math.pi * (f - 26) / 19))))
+    keys.append((f0 + 45, name + 'S', at(PM_LOW, PM_TOP, 1.0)))
+    # Schritt 1: der freie Fuß setzt 10 cm neben den Fuß auf der Scheibe
+    x1 = x_on + sg * 0.10
+    keys.append((f0 + 50, name + 'A', pm_pose(*PM_TOP, {on: (x_on, PM_UP), off: ((x_off + x1) / 2, 0.08)},
+                                              c=x_on + sg * 0.10, side=on)))
+    keys.append((f0 + 55, name + 'C', pm_pose(*PM_TOP, {on: (x_on, PM_UP), off: (x1, PM_UP)}, side=on)))
+    # Schritt 2: der Fuß von der Scheibe tritt 70 cm weiter auf den Boden
+    x2 = x1 - sg * PM_W
+    keys.append((f0 + 61, name + 'E', pm_pose(*PM_TOP, {off: (x1, PM_UP), on: ((x_on + x2) / 2, 0.08)},
+                                              c=x1 - sg * 0.10, side=off)))
+    return keys, x2
+
+
+def pm_poses():
+    k1, x2 = pm_half(0, 0.0, 1, 'a')
+    k2, x3 = pm_half(67, 0.10, -1, 'b')       # linker Fuß auf der Scheibe bei 0,10
+    keys = k1 + k2 + [(134, 'aT1', k1[0][2])]
+    return timed(keys, 134)
+
+
+def pm_props():
+    return _GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.69) + _GR.rack(0.05, -1.78, haken=1.37, ablage=0.70) + \
+        [_GR.rohr([0.05, SQ_Y, 0.0], [0.05, SQ_Y, 0.03], 0.225, '#24272F'),
+         _GR.rohr([0.05, SQ_Y, 0.03], [0.05, SQ_Y, 0.031], 0.03, _GR.METALL, 0.8)]
+
+
+_PM, _PM_KEYS = pm_poses()
+mv('ex-squat-with-plate-movers', _PM,
+   ('Hantelscheibe 20 kg (Ø 45 cm, 3 cm) flach am Boden, 60 cm hinter dem Rack; Langhantel 2 × 20 kg auf dem oberen '
+    'Trapez über der Fußmitte, Hände 85 cm; Fersen 70 cm, Fußspitzen 25° außen; der rechte Fuß steht mittig auf der '
+    'Scheibe (3 cm höher), der linke am Boden.',
+    {'aD12': 'Breite Kniebeuge: Becken zurück und hinunter, Knie in Richtung der Fußspitzen, Stange über der Fußmitte.',
+     'aB': 'Unten: rechtes Knie 95°, linkes 99°, Rumpf 42° vor, Hüftgelenk 55 cm; Stange 96 cm.',
+     'aA': 'Seitschritt 1: der linke Fuß hebt ab und setzt 10 cm neben den rechten auf die Scheibe.',
+     'aE': 'Seitschritt 2: der rechte Fuß tritt 70 cm nach rechts auf den Boden; jetzt steht der linke auf der Scheibe.',
+     'bB': 'Gespiegelt: Kniebeuge mit dem linken Fuß auf der Scheibe, danach Seitschritte nach links zurück.'},
+    'Scheibe am Boden, Stange waagrecht beim Seitschritt.',
+    'Scheibe verrutscht; Stange kippt.'),
+   seq_of(_PM_KEYS),
+   {'cam': [0.6, -5.2, 1.30], 'target': [0.05, 0.0, 0.85], 'lens': 35},
+   props=pm_props(),
+   soll={'aB': {'knieR': (95, 2), 'rumpf': (42, 2)}, 'bB': {'knieL': (95, 2), 'rumpf': (42, 2)}})

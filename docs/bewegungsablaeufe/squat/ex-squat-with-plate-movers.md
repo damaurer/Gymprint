@@ -15,23 +15,23 @@ mit Seitschritten über die Scheibe, sodass der andere Fuß darauf steht.
 ## Ausgangsposition
 
 Fersen 70 cm auseinander, Fußspitzen 25° außen; rechter Fuß steht mittig auf der Scheibe (3 cm höher), linker am
-Boden; Stange 145 cm (rechts 3 cm höher), Hände 85 cm.
+Boden; Becken 5 cm zum linken Fuß verschoben, damit beide Beine gestreckt sind; Stange 145 cm waagrecht, Hände 85 cm.
 
-## Ablauf (eine Wiederholung mit Seitschritten 5,6 s)
+## Ablauf (eine Wiederholung mit Seitschritten 2,8 s; im Clip beide Seiten nacheinander in 5,6 s)
 
-1. **Absenken (0,0–2,0 s):** wie [Kniebeuge](ex-squat.md) mit breitem Stand; Hüftgelenk 90 → 46 cm, Knie 95°, Rumpf
-   42°, Stange 145 → 101 cm.
-2. **Aufrichten (2,0–3,4 s):** Umkehrung.
-3. **Seitschritt 1 (3,4–4,4 s):** linker Fuß setzt neben den rechten auf die Scheibe (Füße 10 cm auseinander).
-4. **Seitschritt 2 (4,4–5,6 s):** rechter Fuß tritt 70 cm nach rechts auf den Boden. Jetzt steht der linke Fuß auf
+1. **Absenken (0,0–1,1 s):** wie [Kniebeuge](ex-squat.md) mit breitem Stand; Hüftgelenk 90 → 55 cm, rechtes Knie
+   95° (linkes 99°), Rumpf 42°, Stange 145 → 93 cm.
+2. **Aufrichten (1,1–1,9 s):** Umkehrung.
+3. **Seitschritt 1 (1,9–2,3 s):** linker Fuß setzt neben den rechten auf die Scheibe (Füße 10 cm auseinander).
+4. **Seitschritt 2 (2,3–2,8 s):** rechter Fuß tritt 70 cm nach rechts auf den Boden. Jetzt steht der linke Fuß auf
    der Scheibe; nächste Wiederholung, danach Seitschritte nach links zurück.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 101 cm | senkrecht |
-| Becken | Mitte zwischen den Füßen | nach den Schritten 35 cm weiter rechts | seitlich, waagrecht |
+| Stange | 145 cm | 93 cm | senkrecht |
+| Becken | 5 cm links der Mitte zwischen den Füßen | nach den Schritten 69 cm weiter rechts | seitlich, waagrecht |
 
 ## Bleibt ruhig
 
