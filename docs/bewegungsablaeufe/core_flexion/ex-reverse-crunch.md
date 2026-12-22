@@ -14,12 +14,12 @@ die Hüfte vom Boden abhebt; langsam zurück.
 ## Ausgangsposition
 
 Rückenlage, Arme neben dem Körper, Handflächen unten. Oberschenkel senkrecht (Hüfte 90°), Knie 90°, Unterschenkel
-waagrecht 45 cm hoch, Füße geschlossen.
+waagrecht 54 cm hoch, Füße geschlossen.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
 1. **Einrollen (0,0–1,2 s):** Becken rollt ein, Gesäß und Lendenwirbelsäule heben 12 cm ab; Knie wandern zum Gesicht
-   (Hüfte 90 → 130°), Knie 25 cm über der Stirn.
+   (Hüfte 90 → 130°), Knie 48 cm hoch über der unteren Brust.
 2. **Oben (1,2–1,5 s).**
 3. **Zurück (1,5–3,2 s):** Wirbel für Wirbel ab, Oberschenkel senkrecht.
 
@@ -27,7 +27,7 @@ waagrecht 45 cm hoch, Füße geschlossen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Knie | 45 cm über der Hüfte | 55 cm, über der Brust | Bogen zum Kopf |
+| Knie | 45 cm über der Hüfte (54 cm hoch) | 48 cm, über der unteren Brust | Bogen zum Kopf |
 | Gesäß | am Boden | 12 cm | Bogen |
 
 ## Bleibt ruhig

@@ -754,3 +754,32 @@ mv('ex-reach-ups', _RU,
    seq_of(_RU_KEYS),
    {'cam': [-3.4, -0.1, 0.70], 'target': [0.0, 0.0, 0.40], 'lens': 35},
    props=[mat(_RU_B)], ground='floor', soll={'O': {'knieR': (90, 2)}})
+
+
+# ---------- #2461 Reverse Crunch ----------
+# Rückenlage, Arme flach neben dem Körper (Armhaltung der Ausgangspose bleibt). Oberschenkel senkrecht, Knie 90°; das
+# Becken rollt ein (roll_legs), bis das Gesäß 12 cm abhebt, die Hüfte beugt dabei von 90° auf 130°.
+def rvc_pose(base, arms, e):
+    e = round(e, 4)
+    p = roll_legs(base, 0.12 * e, hip=90.0 + 40.0 * e, knee=90.0, foot=-30.0)
+    for sd in 'LR':
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = arms[b + sd]
+    return p
+
+
+_RVC_B = cf_base()
+_RVC_ARMS = arms_side(roll_legs(_RVC_B, 0.0, hip=90.0, knee=90.0, foot=-30.0))
+_RVC, _RVC_KEYS = _updown(lambda e: rvc_pose(_RVC_B, _RVC_ARMS, e), 29, 7, 41)
+mv('ex-reverse-crunch', _RVC,
+   ('Rückenlage auf der Matte, Arme neben dem Körper, Handflächen unten; Oberschenkel senkrecht, Knie 90°, '
+    'Unterschenkel waagerecht, Füße geschlossen.',
+    {'U12': 'Das Becken rollt ein, die Knie wandern zum Gesicht.',
+     'O': 'Oben: Gesäß 12 cm abgehoben, Hüfte 130°; kurz halten.',
+     'D52': 'Wirbel für Wirbel ab, bis die Oberschenkel wieder senkrecht stehen.'},
+    'Schultern, Kopf und Arme am Boden; Kniewinkel 90°.',
+    'Schwung, Füße ablegen.'),
+   seq_of(_RVC_KEYS),
+   {'cam': [-2.6, -1.0, 1.20], 'target': [0.0, -0.40, 0.40], 'lens': 36},
+   props=[mat(_RVC_B)], ground='floor',
+   soll={'A': {'huefteR': (90, 3), 'knieR': (90, 3)}, 'O': {'huefteR': (130, 3)}})
