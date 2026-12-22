@@ -1242,7 +1242,7 @@
   "motion": "m-frog-press"
  },
  "ex-dumbbell-front-squat": {
-  "motion": "m-squat-db-front"
+  "motion": "a-dumbbell-front-squat"
  },
  "ex-dumbbell-hang-power-cleans": {
   "motion": "a-dumbbell-hang-power-cleans"

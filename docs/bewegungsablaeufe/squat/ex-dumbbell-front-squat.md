@@ -13,13 +13,14 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 12,5 kg.
 ## Ausgangsposition
 
 Fersen 40 cm, Fußspitzen 15° außen. Je eine Hantel im Neutralgriff, hinterer Kopf liegt auf dem vorderen Deltamuskel,
-Hantel zeigt schräg nach vorn unten (30°); Ellbogen vorn, Oberarme 20° unter der Waagrechten; Griffe 140 cm hoch,
-20 cm vor den Schultern.
+Hantel zeigt schräg nach vorn unten (30°); Ellbogen vorn, Oberarme 52° unter der Waagrechten (bei Griffen 20 cm vor
+den Schultern lassen Ober- und Unterarm mit Ellbogen vorn nicht weniger zu); Griffe 141 cm hoch, 20 cm vor den
+Schultern.
 
 ## Ablauf (eine Wiederholung 3,8 s)
 
-1. **Absenken (0,0–1,8 s):** Knie 14 cm vor, Becken 6 cm zurück, Rumpf 15° vor; Hüftgelenk 90 → 44 cm, Knie 125°;
-   Hanteln 140 → 96 cm.
+1. **Absenken (0,0–1,8 s):** Knie 32 cm vor, Becken 6 cm zurück, Rumpf 15° vor; Hüftgelenk 93 → 45 cm, Knie 125°,
+   Hüfte 87° (Knie 125° bei aufrechtem Rumpf bringt die Knie so weit vor); Hanteln 141 → 90 cm.
 2. **Umkehr (1,8–2,0 s).**
 3. **Aufstehen (2,0–3,4 s).**
 4. **Oben (3,4–3,8 s).**
@@ -28,8 +29,8 @@ Hantel zeigt schräg nach vorn unten (30°); Ellbogen vorn, Oberarme 20° unter 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 140 cm | 96 cm | senkrecht |
-| Hüftgelenk | 90 cm | 44 cm | fast senkrecht |
+| Hanteln | 141 cm | 90 cm | senkrecht |
+| Hüftgelenk | 93 cm | 45 cm | fast senkrecht |
 
 ## Bleibt ruhig
 

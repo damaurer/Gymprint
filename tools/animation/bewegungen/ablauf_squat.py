@@ -927,3 +927,71 @@ mv('ex-dragon-squat', _DG,
    seq_of(_DG_KEYS),
    {'cam': [0.0, -3.6, 0.80], 'target': [0.08, 0.15, 0.62], 'lens': 40},
    soll={'B': {'knieL': (100, 2), 'knieR': (100, 2), 'rumpf': (0, 2)}})
+
+
+# ---------- #2329 Frontkniebeuge mit Kurzhanteln ----------
+# Zwei Kurzhanteln 12,5 kg im Neutralgriff, hinterer Kopf auf dem vorderen Deltamuskel, Hantel 30° nach vorn unten,
+# Griffe 20 cm vor den Schultern; Fersen 40 cm, Fußspitzen 15° außen. Absenken in 1,8 s bis Knie 125°, Rumpf 15° vor,
+# Becken 6 cm zurück; Umkehr 0,2 s, aufstehen 1,4 s, oben 0,4 s.
+DF_DB = (0.34, 0.10, 0.055, 0.0165)   # 12,5 kg: 34 cm, Köpfe 10 × Ø 11 cm
+DF_TILT = 30.0                        # Hantel zeigt 30° nach vorn unten
+
+
+def df_pose(knee, lean, hy, fwd=0.20, up=-0.03):
+    p = sq_body(knee, lean, hy)
+    a = math.radians(DF_TILT)
+    u = [0.0, -math.cos(a), -math.sin(a)]          # Welt: vorn unten
+    L, H = DF_DB[0] / 2, DF_DB[1]
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        g = [S[0] - sx * 0.01, S[1] - fwd, S[2] + up]
+        p = OL['arm_exact'](p, sd, g, [sx * 0.3, -1.0, -0.6])
+        for k, d in (('A', -L), ('B', -L + H), ('C', L - H), ('D', L)):
+            q = [g[i] + d * u[i] for i in range(3)]
+            p.update({'D%s%sx' % (sd, k): q[0], 'D%s%sy' % (sd, k): q[1], 'D%s%sz' % (sd, k): q[2]})
+    return p
+
+
+def df_props():
+    out = []
+    for sd in 'LR':
+        def q(k):
+            return {'at': 'p:D%s%s' % (sd, k)}
+        out += [_GR.rohr(q('B'), q('C'), DF_DB[3], '#8A8F99', 1.0), _GR.rohr(q('A'), q('B'), DF_DB[2], '#24272F'),
+                _GR.rohr(q('C'), q('D'), DF_DB[2], '#24272F')]
+    return out
+
+
+DF_TOP = (4.0, 0.0, 0.0)
+DF_LOW = (125.0, 15.0, 0.06)
+
+
+def df_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), df_pose(*[a[i] + (b[i] - a[i]) * s for i in range(3)])))
+    return out
+
+
+def df_poses():
+    T, B = df_pose(*DF_TOP), df_pose(*DF_LOW)
+    keys = [(0, 'T', T)] + df_path(0, 43, DF_TOP, DF_LOW)[1:] + [(43, 'B', B), (48, 'B1', B)] + \
+        df_path(48, 82, DF_LOW, DF_TOP, name='U')[1:] + [(82, 'T1', T)]
+    return timed(keys, 91)
+
+
+_DF, _DF_KEYS = df_poses()
+mv('ex-dumbbell-front-squat', _DF,
+   ('Zwei Kurzhanteln 12,5 kg im Neutralgriff, der hintere Kopf liegt auf dem vorderen Deltamuskel, die Hantel zeigt 30° '
+    'nach vorn unten; Ellbogen vorn unten (Oberarme 52° unter der Waagrechten), Griffe 141 cm hoch, 20 cm vor den '
+    'Schultern; Fersen 40 cm auseinander, Fußspitzen 15° außen.',
+    {'D24': 'Absenken: Knie vor, Becken leicht zurück, Rumpf bleibt fast aufrecht; die Hanteln sinken senkrecht.',
+     'B': 'Unten: Knie 125°, Hüfte 87°, Rumpf 15° vor, Hüftgelenk 45 cm; Griffe 90 cm.',
+     'U71': 'Aufstehen, Ellbogen bleiben vorn.'},
+    'Hanteln auf den Schultern, Ellbogen vorn.',
+    'Ellbogen fallen; Rumpf kippt.'),
+   seq_of(_DF_KEYS),
+   {'cam': [-2.4, -2.4, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 35},
+   props=df_props(),
+   soll={'B': {'knieR': (125, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})
