@@ -17,17 +17,19 @@ Fersen 70 cm, Knie 30°, Rumpf 60° vorgeneigt, Rücken gerade; Kettlebell in de
 
 ## Ablauf (eine Acht 3,0 s)
 
-1. **Rechts durch (0,0–0,8 s):** rechte Hand führt die Kettlebell zwischen den Beinen nach hinten; linke Hand greift von
-   hinten außen um das linke Bein und übernimmt den Henkel hinter dem linken Knie (30 cm hoch).
+1. **Rechts durch (0,0–0,8 s):** rechte Hand führt die Kettlebell zwischen den Beinen nach hinten; linke Hand greift hinter
+   den Beinen zu und übernimmt den Henkel 11 cm links der Mitte, 8 cm hinter den Knien (Kugel 38 cm hoch); weiter
+   hinten außen am Knie reicht der Arm bei Rumpf 60° nicht hin.
 2. **Links herum (0,8–1,5 s):** linke Hand führt sie außen um das linke Bein nach vorn.
-3. **Links durch (1,5–2,3 s):** zwischen den Beinen nach hinten, rechte Hand greift von hinten außen um das rechte Bein.
+3. **Links durch (1,5–2,3 s):** zwischen den Beinen nach hinten, rechte Hand übernimmt
+   hinter den Beinen 11 cm rechts der Mitte.
 4. **Rechts herum (2,3–3,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kettlebell | vor dem rechten Knie | hinter den Beinen | liegende Acht um beide Beine, 25–45 cm hoch |
+| Kettlebell | vor dem rechten Knie | hinter den Beinen | liegende Acht um beide Knie (38 cm seitlich, 20 cm vor und 18 cm hinter ihnen), Kugel 37–45 cm hoch |
 
 ## Bleibt ruhig
 

@@ -2378,3 +2378,87 @@ mv('ex-janda-sit-up', _JS,
    {'cam': [-2.4, -1.6, 1.20], 'target': [0.0, -0.35, 0.30], 'lens': 36},
    props=[mat(_JS_B)], ground='floor',
    soll={'A': {'knieR': (90, 3)}, 'O': {'knieR': (90, 3)}})
+
+
+# ---------- #2441 Kettlebell-Acht ----------
+# Breiter Stand (Sprunggelenke 35 cm neben der Mitte, Fußspitzen 15° außen), Knie 30°, Rumpf 60° vor (st_body). Der
+# Griff läuft auf einer liegenden Acht um die Knie (x = F8_AX sin θ, y = Knie + F8_AY sin 2θ; vorn höher). Die haltende
+# Hand folgt dem Griff (arm_exact), die freie wandert hinter den Beinen zur nächsten Übergabe; die Kugel hängt unter
+# dem Griff der haltenden Hand (Punkt KB).
+F8_AX, F8_AY = 0.38, 0.20
+F8_T0 = 0.3                            # Übergaben bei θ = 0.3 und π + 0.3 (hinter den Beinen, nahe der Mitte)
+
+
+def f8_body():
+    from ablauf_olympic import st_body
+    return st_body(30.0, 60.0, 0.35, 15.0)
+
+
+def f8_grip(base, th):
+    """Griff auf der Acht: vorn F8_AY vor den Knien und F8_ZF hoch, hinten F8_BY hinter ihnen und F8_ZB hoch."""
+    k = (joint(base, 'shinL')[1] + joint(base, 'shinR')[1]) / 2
+    w = math.sin(2 * th)
+    if w < 0:
+        return [F8_AX * math.sin(th), k + F8_AY * w, F8_ZM - (F8_ZF - F8_ZM) * w]
+    return [F8_AX * math.sin(th), k + F8_BY * w, F8_ZM + (F8_ZB - F8_ZM) * w]
+
+
+F8_BY = 0.18
+F8_ZM, F8_ZF, F8_ZB = 0.58, 0.66, 0.58
+
+
+def f8_pose(base, th):
+    from ablauf_carry import _grip
+    from ablauf_olympic import KB_DROP
+    t = th % (2 * math.pi)
+    right = t >= math.pi + F8_T0 or t < F8_T0 or abs(t - F8_T0) < 1e-6
+    hold, free = ('R', 'L') if right else ('L', 'R')
+    g = f8_grip(base, th)
+    p = arm_exact_(dict(base), hold, g, [(1 if hold == 'L' else -1) * 0.8, 0.2, -0.3])
+    # freie Hand: von der letzten Übergabe hinter den Beinen zur nächsten
+    a, b = (F8_T0, math.pi + F8_T0) if free == 'R' else (math.pi + F8_T0, F8_T0 + 2 * math.pi)
+    tt = t if t >= a else t + 2 * math.pi
+    s = min(1.0, max(0.0, (tt - a) / (b - a)))
+    ga, gb = f8_grip(base, a), f8_grip(base, b)
+    gf = [ga[i] + (gb[i] - ga[i]) * s for i in range(3)]
+    gf[1] += 0.06 * math.sin(math.pi * s)
+    p = arm_exact_(p, free, gf, [(1 if free == 'L' else -1) * 0.8, 0.2, -0.3])
+    G = _grip(p, hold)
+    return dict(p, KBx=G[0], KBy=G[1], KBz=G[2] - KB_DROP)
+
+
+def f8_props():
+    from ablauf_olympic import KB_BLUE
+    h = lambda dx: {'at': 'p:KB', 'off': [dx, 0.0, 0.19]}
+    return [{'t': 'ball', 'r': 0.105, 'pt': 'KB', 'color': KB_BLUE},
+            G.rohr(h(-0.055), h(0.055), 0.0165, '#2A2E37'),
+            G.rohr(h(-0.055), {'at': 'p:KB', 'off': [-0.07, 0.0, 0.06]}, 0.0165, '#2A2E37'),
+            G.rohr(h(0.055), {'at': 'p:KB', 'off': [0.07, 0.0, 0.06]}, 0.0165, '#2A2E37')]
+
+
+def f8_poses():
+    base = f8_body()
+    t0 = -F8_T0 - 0.6                                  # Anfang vor dem rechten Knie
+    span = 2 * math.pi
+    ths = sorted(set([round(t0 + span * i / 12, 4) for i in range(12)] + [F8_T0, math.pi + F8_T0]))
+    keys = []
+    for th in ths:
+        f = round(72 * (th - t0) / span)
+        keys.append((f, 'A' if f == 0 else 'T%d' % f, f8_pose(base, th)))
+    return timed(keys, 72), base
+
+
+(_F8, _F8_KEYS), _F8_B = f8_poses()
+mv('ex-kettlebell-figure-8', _F8,
+   ('Breiter Stand (Fersen 70 cm), Knie 30°, Rumpf 60° vorgeneigt, Rücken gerade; Kettlebell 12 kg in der rechten Hand '
+    'vor dem rechten Knie.',
+    {'T12': 'Die rechte Hand führt die Kettlebell zwischen den Beinen nach hinten; die linke greift hinter den Beinen zu '
+            'und übernimmt.',
+     'T30': 'Die linke Hand führt sie außen um das linke Bein nach vorn und wieder zwischen den Beinen nach hinten.',
+     'T48': 'Übergabe an die rechte Hand hinter den Beinen; außen um das rechte Bein nach vorn.'},
+    'Rücken gerade, Rumpfneigung, Füße.',
+    'Die Kettlebell schlägt nicht an die Beine.'),
+   seq_of(_F8_KEYS),
+   {'cam': [-3.0, -1.4, 1.20], 'target': [0.0, -0.05, 0.60], 'lens': 38},
+   props=f8_props(),
+   soll={'A': {'knieR': (30, 3)}})
