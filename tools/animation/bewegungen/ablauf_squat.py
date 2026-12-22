@@ -2114,3 +2114,55 @@ mv('ex-kettlebell-thruster', _KT,
    {'cam': [-2.4, -3.6, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 30},
    props=kf_props(),
    soll={'B': {'knieR': (135, 2), 'rumpf': (15, 2)}, 'O': {'griffR': (None, None, 204)}})
+
+
+# ---------- #2346 Turkish Get-up (Kniebeuge-Variante) ----------
+# Wie #2072 bis zum Halbkniestand (LU._TG: Rückenlage, Unterarm, Hand, Brücke, Knie); dann schwingt das linke Bein nach
+# vorn neben das rechte (Fersen 40 cm) in die tiefe Hocke (Knie 128°, Rumpf 20° vor, Hüftgelenk 40 cm) und die Figur
+# steht auf; die Kettlebell bleibt senkrecht über der rechten Schulter. Aufstehen 5,0 s, zurück 1,0 s (gerafft).
+TS_LOW = (128.0, 20.0, 0.15)
+
+
+def ts_squat(knee, lean, hy, arm_l=(0.12, 0.0, -1.0)):
+    """Kniebeuge-Stand mit dem rechten Sprunggelenk am Platz des Get-ups, rechter Arm senkrecht, Kettlebell oben."""
+    p = sq_body(knee, lean, hy)
+    p = dict(p, dx=p['dx'] + LU.TG_FOOT_R[0] + SQ_FEET['x'], dy=p['dy'] + LU.TG_FOOT_R[1])
+    for b in ('upperarmL', 'forearmL', 'handL'):
+        p[b] = dir_to(b, list(arm_l))
+    return LU.tg_kb(LU.tg_arm_up(p))
+
+
+def ts_poses():
+    P = dict(LU._TG)
+    Q = ts_squat(*TS_LOW, arm_l=(0.10, -0.5, -0.85))
+    S = ts_squat(4.0, 0.0, 0.0)
+    W = lerp_pose(P['U'], Q, 0.5)                                   # linker Fuß schwingt nach vorn
+    W['thighL'] = dir_to('thighL', [0.15, -0.55, -0.82])
+    W['shinL'] = dir_to('shinL', [0.05, 0.35, -0.94])
+    W['footL'] = dir_to('footL', [0.25, -0.65, -0.3])
+    W = dict(W, dz=W['dz'] + 0.05)
+    P.update({'Q': Q, 'W': W, 'S2': S})
+    return P
+
+
+_TS = ts_poses()
+mv('ex-kettlebell-turkish-get-up-squat-style', _TS,
+   ('Rückenlage; rechter Arm senkrecht gestreckt, Kettlebell 12 kg auf der Außenseite des Unterarms; rechtes Knie '
+    'aufgestellt, Fuß flach 45 cm fußwärts und 20 cm rechts; linkes Bein gestreckt 45° zur Seite; linker Arm 45° vom '
+    'Körper am Boden.',
+    {'E': 'Auf dem linken Unterarm, Rumpf nach links gerollt.',
+     'H': 'Auf der linken Hand, Arm gestreckt, Sitz.',
+     'B': 'Hohe Brücke auf linker Hand und rechtem Fuß (Hüftgelenke 40 cm).',
+     'K': 'Linkes Bein unter dem Körper durch, linkes Knie unter der Hüfte am Boden.',
+     'U': 'Halbkniestand, Rumpf aufrecht, linke Hand löst sich.',
+     'W': 'Das linke Bein schwingt nach vorn neben das rechte.',
+     'Q': 'Tiefe Hocke: Fersen 40 cm, Knie 128°, Rumpf 20° vor, Hüftgelenk 40 cm.',
+     'S2': 'Stand; Kettlebell senkrecht über der rechten Schulter (Griff 205 cm).'},
+    'Rechter Arm gestreckt und senkrecht, Blick zur Kettlebell bis zum Halbkniestand, danach geradeaus.',
+    'Arm beugt; Kettlebell kippt vor den Kopf.'),
+   [['A', 'E', 24], ['E', 'H', 19], ['H', 'B', 19], ['B', 'K', 11, ['V']], ['K', 'U', 8], ['U', 'Q', 19, ['W']],
+    ['Q', 'S2', 19], ['S2', 'Q', 4], ['Q', 'U', 4, ['W']], ['U', 'K', 3], ['K', 'B', 4, ['V']], ['B', 'H', 3],
+    ['H', 'E', 3], ['E', 'A', 4]],
+   {'cam': [-2.6, -2.4, 1.00], 'target': [0.0, -0.15, 0.60], 'lens': 40},
+   props=LU.kb_rack_props('R', LU.TG_KB_COLOR) if hasattr(LU, 'kb_rack_props') else (),
+   soll={'Q': {'knieR': (128, 2), 'rumpf': (20, 2)}, 'S2': {'griffR': (None, None, 205)}})
