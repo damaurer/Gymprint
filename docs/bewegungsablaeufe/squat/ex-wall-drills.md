@@ -13,7 +13,7 @@ nacheinander: Marschieren, Öffnen, Kreuzen.
 
 ## Ausgangsposition
 
-Linke Schulter 60 cm von der Wand, linke Hand flach an der Wand auf 141 cm, Arm gestreckt; Körper lehnt 5° zur Wand.
+Linke Schulter 60 cm von der Wand, linke Hand flach an der Wand auf 144 cm, Arm gestreckt; Körper lehnt 5° zur Wand.
 Stand auf dem linken Bein, rechtes Bein ist das Arbeitsbein.
 
 ## Ablauf (je Drill 2,0 s, Clip 6,0 s)
@@ -29,7 +29,7 @@ Stand auf dem linken Bein, rechtes Bein ist das Arbeitsbein.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | 45 cm | 90 cm; offen 35 cm rechts; gekreuzt 20 cm links | Bogen nach oben, seitlich |
+| Rechtes Knie | 50 cm | 95 cm; offen 38 cm rechts; gekreuzt 19 cm links | Bogen nach oben, seitlich |
 | Rechter Fuß | Boden | 50 cm hoch | unter dem Knie |
 
 ## Bleibt ruhig

@@ -5234,3 +5234,67 @@ mv('ex-trap-bar-squat', _TB,
    {'cam': [-2.6, -2.9, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 38},
    props=_GR.trap_bar('TB'),
    soll={'U': {'knieR': (110, 2), 'rumpf': (40, 2), 'ellbogenR': (2, 3)}, 'O': {'knieR': (5, 2)}})
+
+
+# ---------- #2392 Wand-Drills ----------
+# Stand auf dem linken Bein (Sprunggelenk 8 cm links der Mitte, Knie gestreckt), Körper lehnt 5° zur Wand (links);
+# linke Hand flach an der Wand auf Schulterhöhe, Arm waagrecht gestreckt; rechtes Bein: Knie bis Hüfthöhe (Hüfte
+# 90°, Knie 90°, Fuß angezogen), dann drehen (−60° = Knie nach rechts außen, +25° = quer nach links).
+WL_X, WL_LEAN = 0.08, 5.0
+
+
+def wl_pose(lift, rot):
+    from lib import tilt
+    from ablauf_lib import turn
+    legs = {'L': ('g', 0.0, 0.0, 0.0, 0.0, WL_X, 0.0), 'R': ('t', 90.0 * lift, 90.0 * lift, 0.0)}
+    build = lambda z: OL['gs_pose'](0.0, z, 0.0, legs, head=0.0)
+    p, _ = OL['knee_at'](build, 2.0, 'L', 0.80, 1.00)
+    if rot:
+        p = turn(p, ['thighR', 'shinR', 'footR'], rot, 'z')
+    a = joint(p, 'footL')
+    p = tilt(p, gy=WL_LEAN)
+    b = joint(p, 'footL')
+    p = dict(p, dx=p.get('dx', 0.0) + a[0] - b[0], dy=p.get('dy', 0.0) + a[1] - b[1], dz=p.get('dz', 0.0) + a[2] - b[2])
+    s = joint(p, 'upperarmL')
+    from ablauf_carry import _arm_len
+    hand = [s[0] + _arm_len('L') - 1e-4, s[1], s[2]]
+    p = OL['arm_exact'](p, 'L', hand, [0.0, 0.0, -1.0])
+    from ablauf_lib import dir_to
+    p['handL'] = dir_to('handL', [0.0, 0.0, 1.0])       # Hand flach an der Wand, Finger nach oben
+    return dict(p, WLx=hand[0], WLy=hand[1], WLz=hand[2])
+
+
+wl_pose = _memo(wl_pose)
+
+
+def wl_poses():
+    S = wl_pose(0.0, 0.0)
+    seq = [(0, 'S', 0.0, 0.0)]
+    # Marschieren: 0,7 s hoch, 0,3 s oben, 0,7 s ab, 0,3 s stehen
+    seq += [(6, 'M6', 0.45, 0.0), (11, 'M11', 0.85, 0.0), (17, 'M', 1.0, 0.0), (24, 'Mh', 1.0, 0.0),
+            (30, 'M30', 0.6, 0.0), (35, 'M35', 0.2, 0.0), (41, 'S1', 0.0, 0.0)]
+    # Öffnen: hoch, 60° nach außen, zurück, ab
+    seq += [(48, 'O0', 0.45, 0.0), (55, 'O1', 1.0, 0.0), (61, 'O61', 1.0, -35.0), (66, 'O', 1.0, -60.0),
+            (71, 'O71', 1.0, -30.0), (76, 'O2', 1.0, 0.0), (83, 'O83', 0.4, 0.0), (89, 'S2', 0.0, 0.0)]
+    # Kreuzen: hoch, 25° quer nach links, zurück, ab
+    seq += [(96, 'K0', 0.45, 0.0), (103, 'K1', 1.0, 0.0), (110, 'K', 1.0, 25.0), (116, 'K2', 1.0, 0.0),
+            (123, 'K123', 0.5, 0.0), (130, 'K130', 0.1, 0.0), (137, 'S3', 0.0, 0.0)]
+    keys = [(f, n, wl_pose(round(l, 3), r)) for f, n, l, r in seq]
+    return timed(keys, 144), S
+
+
+_WL, _WL_KEYS = wl_poses()[0]
+WL_WALL = _WL['S']['WLx'] + 0.03
+mv('ex-wall-drills', _WL,
+   ('Linke Seite zur Wand: Stand auf dem linken Bein, Körper lehnt 5° zur Wand, linke Hand flach an der Wand auf '
+    'Schulterhöhe (144 cm), Arm waagrecht gestreckt; rechtes Bein ist das Arbeitsbein.',
+    {'M': 'Marschieren: rechtes Knie auf Hüfthöhe, Hüfte 90°, Knie 90°, Fuß angezogen.',
+     'O': 'Öffnen: Knie auf Hüfthöhe 60° nach außen, das Knie zeigt nach rechts.',
+     'K': 'Kreuzen: Knie 25° quer vor den Körper nach links.',
+     'S2': 'Zwischen den Drills absetzen.'},
+    'Becken waagrecht, Standbein gestreckt, Hand an der Wand.',
+    'Rumpf kippt nach hinten; Becken dreht mit.'),
+   seq_of(_WL_KEYS),
+   {'cam': [-1.7, -2.9, 1.00], 'target': [0.1, 0.0, 0.95], 'lens': 35},
+   props=[_GR.quader(WL_WALL, WL_WALL + 0.10, -1.2, 1.2, 0.0, 2.4, '#5A6070')],
+   soll={'M': {'huefteR': (90, 2), 'knieR': (90, 2), 'knieL': (2, 2)}})

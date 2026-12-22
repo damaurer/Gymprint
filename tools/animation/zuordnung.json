@@ -4455,7 +4455,7 @@
   "motion": "m-wall-ball"
  },
  "ex-wall-drills": {
-  "motion": "m-wall-drill"
+  "motion": "a-wall-drills"
  },
  "ex-wall-handstand": {
   "motion": "m-wall-handstand"
