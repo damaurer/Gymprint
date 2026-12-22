@@ -13,7 +13,7 @@ wechseln.
 
 ## Ausgangsposition
 
-Rückenlage, Beine gestreckt senkrecht (Füße 100 cm hoch), geschlossen; Arme 45° seitlich am Boden.
+Rückenlage, Beine gestreckt senkrecht (Sprunggelenke 93 cm hoch), geschlossen; Arme 45° seitlich am Boden.
 
 ## Ablauf (ein Kreis 2,0 s)
 
@@ -24,7 +24,7 @@ Rückenlage, Beine gestreckt senkrecht (Füße 100 cm hoch), geschlossen; Arme 4
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 100 cm über der Hüfte | Kreis Ø 40 cm | waagrechter Kreis |
+| Füße | Sprunggelenke 93 cm über dem Boden | Kreis Ø 40 cm | waagrechter Kreis |
 
 ## Bleibt ruhig
 

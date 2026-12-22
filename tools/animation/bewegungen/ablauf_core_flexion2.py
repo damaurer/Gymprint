@@ -295,3 +295,50 @@ mv('ex-leg-raises-standing', _SL,
    {'cam': [-2.2, -2.6, 1.40], 'target': [0.0, -0.20, 1.05], 'lens': 36},
    props=cc_props(_SL['A']), ground='none',
    soll={'A': {'ellbogenR': (90, 3)}, 'O': {'huefteR': (110, 3), 'knieR': (0, 3)}})
+
+
+# ---------- #2452 Beinkreisen in Rückenlage ----------
+# Rückenlage flach, Arme gestreckt 45° seitlich am Boden. Die geschlossenen gestreckten Beine zeigen auf einen Punkt,
+# der auf einem waagrechten Kreis (Ø 40 cm) über der Hüfte läuft: rechts, kopfwärts, links, fußwärts.
+LW_R = 0.20
+
+
+def arms_spread(p, deg=45.0):
+    a = math.radians(deg)
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * math.sin(a), -math.cos(a), -0.03]
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, d)
+    return p
+
+
+def lw_pose(base, phi):
+    from ablauf_lib import leg_dir
+    p = cf_curl(base, 0.0, 0.0)
+    h = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    a = math.radians(phi)
+    c = [h[0] - LW_R * math.cos(a), h[1] + LW_R * math.sin(a), h[2] + 0.85]
+    for sd, sx in (('L', 1), ('R', -1)):
+        hs = joint(p, 'thigh' + sd)
+        d = [c[0] + sx * 0.05 - hs[0], c[1] - hs[1], c[2] - hs[2]]
+        p = leg_dir(p, sd, d, foot=[d[0], d[1] - 0.25, d[2]])
+    return arms_spread(p)
+
+
+def lw_poses():
+    base = cf_base()
+    keys = [(4 * i, 'A' if i == 0 else 'K%d' % (4 * i), lw_pose(base, 30.0 * i)) for i in range(12)]
+    return timed(keys, 48), base
+
+
+(_LW, _LW_KEYS), _LW_B = lw_poses()
+mv('ex-leg-wheel', _LW,
+   ('Rückenlage, Beine gestreckt senkrecht und geschlossen; Arme gestreckt 45° seitlich am Boden.',
+    {'A': 'Die Füße beginnen rechts auf dem Kreis.',
+     'K12': 'Kopfwärts.', 'K24': 'Links.', 'K36': 'Fußwärts; ein Kreis Ø 40 cm in 2 s.'},
+    'Lendenwirbelsäule am Boden, Becken, Beine geschlossen.',
+    'Das Becken kippt nicht mit.'),
+   seq_of(_LW_KEYS),
+   {'cam': [-2.4, -1.8, 1.40], 'target': [0.0, -0.40, 0.45], 'lens': 34},
+   props=[mat(_LW_B)], ground='floor',
+   soll={'A': {'knieR': (0, 3)}})

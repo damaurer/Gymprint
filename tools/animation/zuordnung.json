@@ -2325,7 +2325,7 @@
   "motion": "m-leg-up-hands"
  },
  "ex-leg-wheel": {
-  "motion": "m-leg-wheel"
+  "motion": "a-leg-wheel"
  },
  "ex-legcurl": {
   "motion": "a-legcurl"
