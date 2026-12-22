@@ -2360,3 +2360,63 @@ mv('ex-leg-press-on-hackenschmidt-machine', _HP,
    {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, -0.10, 0.75], 'lens': 30},
    props=hm_props(), ground='none',
    soll={'B': {'knieR': (90, 2), 'rumpf': (-45, 2)}, 'T': {'knieR': (10, 2)}})
+
+
+# ---------- #2350 Beinpresse eng ----------
+# Beinpresse 45° (geraete.beinpresse, Haltung aus ablauf_calf_raise.lp_pose), je 2 × 20 kg; Füße parallel, Mitten 20 cm
+# auseinander. Knie 5 → 90°: die Platte fährt 25 cm die Linie Hüfte–Fuß hinab; die Knie weichen je 5 cm nach außen
+# (20 → 30 cm). 3,4 s ohne Pause unten.
+import ablauf_calf_raise as C
+from ablauf_lib import turn_about
+
+
+def lpn_pose(s, x=0.10, kx=(0.10, 0.15)):
+    """Beinpresse 45° (ablauf_calf_raise.lp_pose): Knie 5 + 85 s, Sprunggelenke x neben der Mitte; die Knie drehen um
+    die Linie Hüfte–Sprunggelenk, bis sie kx[0] + (kx[1] − kx[0]) s neben der Mitte liegen."""
+    p = C.lp_pose(0, knee=5.0 + 85.0 * s, x=x)
+    want = kx[0] + (kx[1] - kx[0]) * s
+    f = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H, A = f['thigh' + sd][0], f['shin' + sd][1]
+        u = [A[i] - H[i] for i in range(3)]
+        n = math.sqrt(sum(v * v for v in u))
+        u = [v / n for v in u]
+
+        def kx_of(th):
+            return sx * fk(turn_about(p, ['thigh' + sd, 'shin' + sd], u, th), ROOT0)['shin' + sd][0][0]
+        lo, hi = -80.0, 80.0
+        sgn = 1 if kx_of(hi) > kx_of(lo) else -1
+        for _ in range(40):
+            m = (lo + hi) / 2
+            if (kx_of(m) - want) * sgn > 0:
+                hi = m
+            else:
+                lo = m
+        p = turn_about(p, ['thigh' + sd, 'shin' + sd], u, (lo + hi) / 2)
+    return p
+
+
+def lpn_poses():
+    keys = []
+    for f in range(0, 38, 4):
+        keys.append((f, 'T' if f == 0 else 'D%d' % f, lpn_pose(0.5 - 0.5 * math.cos(math.pi * f / 38))))
+    keys.append((38, 'B', lpn_pose(1.0)))
+    for f in range(42, 72, 4):
+        keys.append((f, 'U%d' % f, lpn_pose(0.5 + 0.5 * math.cos(math.pi * (f - 38) / 34))))
+    keys.append((72, 'T1', keys[0][2]))
+    return timed(keys, 82)
+
+
+_LPN, _LPN_KEYS = lpn_poses()
+mv('ex-leg-presses-narrow', _LPN,
+   ('Beinpresse 45°, je 2 × 20 kg: Rücken an der Lehne (45°), Hände an den Seitengriffen; Füße parallel in der '
+    'Plattenmitte, Mitten 20 cm auseinander (10 cm Lücke); Knie 5°.',
+    {'D19': 'Absenken: die Platte kommt die Schiene herab, die Knie weichen nach außen.',
+     'B': 'Unten: Platte 25 cm tiefer, Knie 90°, Knie 30 cm auseinander.',
+     'U58': 'Drücken ohne Pause, gleichmäßig.'},
+    'Becken, Füße.',
+    'Knie berühren sich.'),
+   seq_of(_LPN_KEYS),
+   {'cam': [-2.6, -1.9, 1.00], 'target': [0.0, -0.35, 0.80], 'lens': 32},
+   props=_GR.beinpresse(C.LP_HIP, C.sled_u(lpn_pose(0.0))), ground='none',
+   soll={'B': {'knieR': (90, 2), 'knieabstand': (30, 2)}, 'T': {'knieR': (5, 2)}})

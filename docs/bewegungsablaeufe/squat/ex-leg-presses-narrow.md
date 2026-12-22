@@ -16,7 +16,7 @@ Wie [Beinpresse](ex-legpress.md), Füße 10 cm Lücke (Mitten 20 cm), parallel, 
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Absenken (0,0–1,6 s):** Schlitten 50 cm zurück, Knie 5 → 90°, Knie weichen je 5 cm nach außen.
+1. **Absenken (0,0–1,6 s):** Schlitten 25 cm zurück (Abstand Hüfte–Sprunggelenk 85 → 60 cm), Knie 5 → 90°, Knie weichen je 5 cm nach außen.
 2. **Drücken (1,6–3,0 s):** ohne Pause gleichmäßig.
 3. **Oben (3,0–3,4 s).**
 
@@ -24,7 +24,7 @@ Wie [Beinpresse](ex-legpress.md), Füße 10 cm Lücke (Mitten 20 cm), parallel, 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fußplatte | oben | 50 cm zurück | 45°-Gerade |
+| Fußplatte | oben | 25 cm zurück | 45°-Gerade |
 | Knie | 20 cm auseinander | 30 cm | Bogen leicht außen |
 
 ## Bleibt ruhig
