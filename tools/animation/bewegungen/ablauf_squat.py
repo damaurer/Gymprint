@@ -4699,3 +4699,81 @@ mv('ex-squats-on-multipress', _SMP,
    {'cam': [-1.8, -2.7, 1.00], 'target': [0.0, 0.10, 0.85], 'lens': 30},
    props=_GR.multipresse(SMP_BAR, 'BAR', scheiben=1),
    soll={'B': {'knieR': (110, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2387 Kniebeugen (mit Herausnehmen) ----------
+# Langhantel 2 × 20 kg im Power Rack; Fersen 50 cm, Fußspitzen 20° außen, Hände 85 cm. Die Figur steht unter der Stange
+# (Füße 30 cm), Knie 15°: die Stange liegt auf den J-Haken (146 cm). Knie strecken (0,6 s), die Stange hebt 1 cm ab;
+# drei Schritte (je 0,4 s): rechts 25 cm zurück, links 25 cm zurück, rechts 20 cm zur Seite. Dann eine Kniebeuge in
+# 4,2 s: absenken 2,2 s bis Knie 120°, Rumpf 42° (Hüftgelenk 41 cm, knapp unter der Kniehöhe), aufrichten 1,6 s, oben
+# 0,4 s. Herausnehmen und Zurücktreten sind auf 1,8 s gerafft, damit alles in 6 s passt.
+def sqw_pose(knee, lean, feet, c=0.0, side='R', ty=None, out=20.0, gx=0.425):
+    """feet = {Seite: (x, y, Höhe über dem Boden)} der Sprunggelenke; Becken bei x c; Stange über ty (sonst über der
+    Fußmitte der Standfüße); side = Knie mit dem Winkel knee."""
+    ys = [feet[s][1] for s in 'LR' if feet[s][2] < 0.01] or [feet[side][1]]
+    ty = (sum(ys) / len(ys) + SQ_Y) if ty is None else ty
+    h = -lean * 0.6
+
+    def g(hy):
+        legs = {sd: ('g', feet[sd][1], 0.0, feet[sd][2], 0.0, abs(feet[sd][0] - c), out) for sd in 'LR'}
+        p = knee_at(lambda z: OL['gs_pose'](hy, z, lean, legs, head=h), knee, side, 0.15, 1.20)[0]
+        return lb_back(p, gx, 0.05, 0.04)
+    h0, h1 = 0.10, 0.14
+    e0, e1 = g(h0)['BBy'] - ty, g(h1)['BBy'] - ty
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = g(h1)['BBy'] - ty
+    p = g(h1)
+    p['dx'] = p.get('dx', 0.0) + c
+    p['BBx'] += c
+    return p
+
+
+sqw_pose = _memo(sqw_pose)
+SQW_TOP, SQW_LOW = (4.0, 2.0), (120.0, 42.0)
+
+
+def sqw_poses():
+    F0 = {'L': (0.15, 0.0, 0.0), 'R': (-0.15, 0.0, 0.0)}
+    F1 = {'L': (0.15, 0.0, 0.0), 'R': (-0.15, 0.25, 0.0)}
+    F2 = {'L': (0.15, 0.25, 0.0), 'R': (-0.15, 0.25, 0.0)}
+    F3 = {'L': (0.15, 0.25, 0.0), 'R': (-0.35, 0.25, 0.0)}
+    U = sqw_pose(15.0, 2.0, F0)
+    S = sqw_pose(*SQW_TOP, F0)
+    keys = [(0, 'U', U), (3, 'U1', U), (14, 'S', S),
+            (19, 'R1', sqw_pose(4.0, 2.0, {'L': F0['L'], 'R': (-0.15, 0.125, 0.06)}, c=0.06, side='L')),
+            (24, 'S1', sqw_pose(*SQW_TOP, F1)),
+            (29, 'L1', sqw_pose(4.0, 2.0, {'L': (0.15, 0.125, 0.06), 'R': F1['R']}, c=-0.06)),
+            (34, 'S2', sqw_pose(*SQW_TOP, F2)),
+            (38, 'R2', sqw_pose(4.0, 2.0, {'L': F2['L'], 'R': (-0.25, 0.25, 0.06)}, c=0.08, side='L')),
+            (43, 'T', sqw_pose(*SQW_TOP, F3, c=-0.10))]
+
+    def at(a, b, s):
+        return sqw_pose(*[round(a[i] + (b[i] - a[i]) * s, 4) for i in range(2)], F3, c=-0.10)
+    for f in range(49, 96, 6):
+        keys.append((f, 'D%d' % f, at(SQW_TOP, SQW_LOW, 0.5 - 0.5 * math.cos(math.pi * (f - 43) / 53))))
+    keys.append((96, 'B', at(SQW_TOP, SQW_LOW, 1.0)))
+    for f in range(102, 134, 6):
+        keys.append((f, 'V%d' % f, at(SQW_LOW, SQW_TOP, 0.5 - 0.5 * math.cos(math.pi * (f - 96) / 38))))
+    keys += [(134, 'T1', at(SQW_TOP, SQW_LOW, 0.0)), (143, 'T2', at(SQW_TOP, SQW_LOW, 0.0))]
+    return timed(keys, 144)
+
+
+_SQW, _SQW_KEYS = sqw_poses()
+mv('ex-squats', _SQW,
+   ('Langhantel 2 × 20 kg im Power Rack auf den J-Haken (146 cm); die Figur steht unter der Stange, Füße 30 cm, Knie 15°, '
+    'Stange auf dem oberen Trapez, Hände 85 cm im Obergriff.',
+    {'S': 'Knie strecken: die Stange hebt von den Haken ab.',
+     'R1': 'Zurücktreten: rechter Fuß 25 cm zurück, dann der linke, dann der rechte 20 cm zur Seite; Fersen 50 cm, '
+           'Fußspitzen 20° außen; die Stange bleibt waagrecht.',
+     'D73': 'Absenken: Becken nach hinten, Knie nach vorn und außen, Stange senkrecht über der Fußmitte.',
+     'B': 'Unten: Knie 120°, Rumpf 42° vor, Hüftbeuge knapp unter der Kniehöhe (Hüftgelenk 41 cm); Stange 80 cm.',
+     'V114': 'Aufrichten, Brust zuerst hoch, Fersen am Boden.'},
+    'Füße während der Wiederholung, Griff, Kopf neutral.',
+    'Federn unten; Knie nach innen; Rundrücken.'),
+   seq_of(_SQW_KEYS),
+   {'cam': [-2.57, -3.06, 1.00], 'target': [0.0, 0.10, 0.85], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, SQ_Y, haken=round(_SQW['U']['BBz'] - 0.014, 3), ablage=0.70),
+   soll={'B': {'knieR': (120, 2), 'rumpf': (42, 2)}, 'U': {'knieR': (15, 2)}, 'T': {'knieR': (4, 2)}})
