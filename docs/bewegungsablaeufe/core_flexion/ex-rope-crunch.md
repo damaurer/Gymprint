@@ -13,13 +13,13 @@ und das Seil zu den Knien bringen.
 
 ## Ausgangsposition
 
-Kniestand, Blick zum Turm, Knie 40 cm vor dem Turm; Rumpf senkrecht; Arme schräg nach oben vorn, Hände an den
-Seilenden (160 cm hoch).
+Kniestand, Blick zum Turm, Knie 100 cm vor der Rolle; Rumpf senkrecht; Arme schräg nach oben vorn, Hände an den
+Seilenden (Handgelenke 146 cm hoch, Arme 32° vor der Senkrechten).
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
 1. **Einrollen (0,0–1,4 s):** Wirbelsäule beugt, Arme ziehen gestreckt mit nach unten (Schulter 150 → 40°); Hände
-   kommen bis vor die Knie (30 cm).
+   kommen bis 32 cm vor die Knie (Handgelenke 33 cm hoch); die Hüfte bleibt fast fest.
 2. **Unten (1,4–1,6 s).**
 3. **Zurück (1,6–3,4 s).**
 
@@ -27,7 +27,7 @@ Seilenden (160 cm hoch).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 160 cm | 30 cm, vor den Knien | großer Bogen nach unten |
+| Handgelenke | 146 cm | 33 cm, 32 cm vor den Knien | großer Bogen nach unten |
 
 ## Bleibt ruhig
 

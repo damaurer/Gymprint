@@ -3252,7 +3252,7 @@
   "motion": "m-rope-climb"
  },
  "ex-rope-crunch": {
-  "motion": "m-kneel-cable-crunch"
+  "motion": "a-rope-crunch"
  },
  "ex-rope-pullover-row": {
   "motion": "m-pullover-row-kneel"

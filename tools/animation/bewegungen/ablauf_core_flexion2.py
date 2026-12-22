@@ -856,3 +856,69 @@ mv('ex-roman-chair', _RCS,
    {'cam': [-3.0, -0.6, 1.10], 'target': [0.0, -0.05, 0.75], 'lens': 32},
    props=rcs_props(_RCS['A']), ground='none',
    soll={'W': {'huefteR': (0, 3), 'knieR': (60, 2)}, 'O': {'knieR': (60, 2)}})
+
+
+# ---------- #2463 Seil-Crunch kniend, Arme gestreckt ----------
+# Kniestand wie #2413 (kneel, Blick zur Turmseite +x nach tilt gz 90), Knie 100 cm vor der Rolle (220 cm). Die
+# Arme bleiben gestreckt und ziehen die Seilenden von schräg vorn oben (160 cm) im Bogen bis 30 cm hoch vor die Knie;
+# dabei beugen Hüfte, Lende und Brust (Lende 20°, Brust 40°, Hüfte gelöst, bis die Hände reichen).
+RPC_LUMB, RPC_THOR = 20.0, 40.0
+
+
+def rpc_body(hip, lumb, thor):
+    from ablauf_anti_extension import kneel
+    from ablauf_lib import turn
+    from ablauf_rotation import UPPER as RUP
+    p = kneel(0.0, hip, head=hip)
+    p = turn(p, RUP, lumb, 'x') if lumb else p
+    return turn(p, UPPER, thor, 'x') if thor else p
+
+
+def rpc_pose(e, hip_end):
+    from ablauf_carry import _arm_len, arm_exact
+    from lib import fk, tilt
+    e = round(e, 4)
+    w = 0.5 - 0.5 * math.cos(math.pi * e)
+    p = rpc_body(5.0 + (hip_end - 5.0) * w, RPC_LUMB * w, RPC_THOR * w)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    T = [0.0, S[1] - 0.05, 0.30]                                  # unten: Arme fast senkrecht vor den Knien
+    a1 = math.degrees(math.atan2(-(T[1] - S[1]), T[2] - S[2]))    # Winkel vor der Senkrechten zum Ziel
+    a = math.radians(32.0 + (a1 - 32.0) * w)
+    d = [0.0, -math.sin(a), math.cos(a)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        Ss = joint(p, 'upperarm' + sd)
+        L = _arm_len(sd) + 0.002
+        p = arm_exact(p, sd, [sx * 0.05, Ss[1] + L * d[1], Ss[2] + L * d[2]], [sx * 1.0, 0.3, -0.5])
+    p = tilt(p, gz=KC_GZ)
+    r = fk(p, ROOT0)
+    g = [(r['handL'][0][i] + r['handR'][0][i]) / 2 for i in range(3)]
+    return dict(p, RPx=g[0], RPy=g[1], RPz=g[2])
+
+
+def rpc_poses():
+    he = 8.0                      # Hüfte bleibt fast fest: mit Lende 20° und Brust 40° reichen die Hände schon
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, rpc_pose(f / 34, he)) for f in (0, 7, 14, 21, 28)]
+    keys += [(34, 'O', rpc_pose(1.0, he)), (38, 'O2', rpc_pose(1.0, he))]
+    keys += [(f, 'D%d' % f, rpc_pose(1 - (f - 38) / 44, he)) for f in (47, 56, 65, 74)]
+    P, K = timed(keys, 82)
+    k = joint(P['A'], 'shinR')
+    my = (joint(P['A'], 'thighL')[1] + joint(P['A'], 'thighR')[1]) / 2
+    return P, K, (round(k[0] + 1.00, 3), round(my, 3), 2.20), round(my, 3)
+
+
+_RPC, _RPC_KEYS, _RPC_ROLLE, _RPC_Y = rpc_poses()
+mv('ex-rope-crunch', _RPC,
+   ('Kniestand auf der Matte mit Blick zum Kabelturm (Rolle oben, 220 cm), Knie 100 cm vor der Rolle, Rumpf senkrecht; '
+    'Arme gestreckt schräg nach vorn oben, Hände an den Seilenden 160 cm hoch.',
+    {'U14': 'Die Wirbelsäule beugt, die gestreckten Arme ziehen im Bogen mit nach unten.',
+     'O': 'Unten: Hände 30 cm hoch vor den Knien; kurz halten.',
+     'D56': 'Langsam zurück, Arme gestreckt.'},
+    'Arme gestreckt, Oberschenkel.',
+    'Gesäß zu den Fersen; Arme beugen.'),
+   seq_of(_RPC_KEYS),
+   {'cam': [-0.4, -3.6, 1.25], 'target': [0.25, _RPC_Y, 0.85], 'lens': 34},
+   props=[G.matte((0.05, _RPC_Y), 'x')] + G.mit_seil(
+       G.kabelturm(_RPC_ROLLE, 'links', 'p:RP', last=4),
+       round(math.dist(_RPC_ROLLE, (_RPC['A']['RPx'], _RPC['A']['RPy'], _RPC['A']['RPz'])), 4))
+   + [{'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.013, 'color': '#15171C'}],
+   ground='floor', soll={'A': {'ellbogenR': (2, 3)}, 'O': {'ellbogenR': (2, 3)}})
