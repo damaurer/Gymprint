@@ -2967,3 +2967,49 @@ mv('ex-one-arm-overhead-kettlebell-squats', _OA,
    {'cam': [-1.6, -2.9, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 30},
    props=__import__('ablauf_carry').kb_rack_props('R', OL['KB_BLUE']),
    soll={'B': {'knieR': (130, 2), 'rumpf': (15, 2), 'schultern_quer': (5, 1.5)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2360 Bulgarische Kniebeuge mit Langhantel ----------
+# Langhantel 2 × 10 kg auf dem oberen Trapez, Hände 75 cm; Rücken zur Flachbank (44 cm), linker Spann auf dem Polster
+# (ablauf_lunge.bulgarian_low). Senkrecht nach unten bis rechtes Knie 95° (Oberschenkel waagerecht), Rumpf 0 → 10° vor,
+# linkes Knie 12 cm über dem Boden; die Füße bleiben, das Becken sinkt senkrecht (bulgarian_top je Kniewinkel).
+OB_LOW, OB_ANK = LU.bulgarian_low('R', knee=95.0, gap=0.12, lean=10.0)
+OB_EDGE = OB_ANK[1] - 0.04            # Vorderkante des Polsters 4 cm vor dem linken Sprunggelenk
+OB_PLATE = (0.225, 0.02, '#24272F')   # 10 kg Guss, Ø 45 cm
+
+
+def ob_at(s):
+    if s >= 1.0:
+        p = OB_LOW
+    else:
+        k = 5.0 + 90.0 * s
+        p = LU.bulgarian_top(OB_LOW, 'R', k, lean=10.0 * s)
+    return LU.with_back_bar(p, 'BB', 0.375)
+
+
+def ob_poses():
+    keys = [(0, 'T', ob_at(0.0))]
+    for f in range(6, 48, 6):
+        keys.append((f, 'D%d' % f, ob_at(0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    B = ob_at(1.0)
+    keys += [(48, 'B', B), (53, 'B1', B)]
+    for f in range(59, 86, 6):
+        keys.append((f, 'U%d' % f, ob_at(0.5 + 0.5 * math.cos(math.pi * (f - 53) / 33))))
+    keys.append((86, 'T1', keys[0][2]))
+    return timed(keys, 96)
+
+
+_OB, _OB_KEYS = ob_poses()
+mv('ex-one-leg-barbell-squat', _OB,
+   ('Langhantel 2 × 10 kg auf dem oberen Trapez, Hände 75 cm; Rücken zur Flachbank (44 cm): rechter Fuß vorn, Ferse '
+    '89 cm vor der Polsterkante; linker Spann auf dem Polster; Rumpf senkrecht, Becken gerade.',
+    {'D24': 'Absenken senkrecht nach unten, der Rumpf neigt sich leicht vor.',
+     'B': 'Unten: rechtes Knie 95° (Oberschenkel waagerecht), Rumpf 10° vor, linkes Knie 96° und 12 cm über dem Boden; '
+          'Hüftgelenk 49 cm, Stange 102 cm.',
+     'U65': 'Aufstehen mit Druck über die rechte Ferse.'},
+    'Hinterer Fuß auf der Bank, vordere Ferse, Becken waagrecht.',
+    'Vorderes Knie nach innen; Rumpf dreht.'),
+   seq_of(_OB_KEYS),
+   {'cam': [-3.0, -1.6, 0.90], 'target': [0.0, 0.40, 0.75], 'lens': 32},
+   props=_GR.langhantel('BB', scheibe=OB_PLATE) + _GR.flachbank(0.0, OB_EDGE + 0.61, 0.44),
+   soll={'B': {'knieR': (95, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (5, 2)}})

@@ -14,15 +14,15 @@ längs hinter der Figur, Polster 44 cm.
 
 ## Ausgangsposition
 
-Rechtes Bein vorn: Fuß 75 cm vor der Bankvorderkante, Fußspitze gerade. Linker Fußrist liegt auf dem Polster (Zehen
-nach hinten), linkes Knie 15° gebeugt. Stange 145 cm auf dem oberen Trapez, Hände 75 cm. Rumpf senkrecht, Becken
+Rechtes Bein vorn: Ferse 89 cm vor der Bankvorderkante, Fußspitze gerade. Linker Fußrist liegt auf dem Polster (Zehen
+nach hinten), linkes Knie 82° gebeugt. Stange 137 cm auf dem oberen Trapez, Hände 75 cm. Rumpf senkrecht, Becken
 gerade.
 
 ## Ablauf (eine Wiederholung 4,0 s je Seite)
 
-1. **Absenken (0,0–2,0 s):** senkrecht nach unten: rechtes Knie 0 → 95°, Knie 8 cm vor (über die Zehen), Rumpf
-   0 → 10° vor; linkes Knie 15 → 90°, linkes Knie sinkt 55 → 12 cm über dem Boden. Hüftgelenk 90 → 50 cm.
-   Stange 145 → 104 cm.
+1. **Absenken (0,0–2,0 s):** senkrecht nach unten: rechtes Knie 5 → 95°, Knie 4 cm vor dem Sprunggelenk, Rumpf
+   0 → 10° vor; linkes Knie 82 → 96°, linkes Knie sinkt 35 → 12 cm über dem Boden. Hüftgelenk 82 → 49 cm.
+   Stange 137 → 102 cm.
 2. **Umkehr (2,0–2,2 s).**
 3. **Aufstehen (2,2–3,6 s):** Druck über die rechte Ferse.
 4. **Oben (3,6–4,0 s).** Nach dem Satz Seitenwechsel.
@@ -31,9 +31,9 @@ gerade.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 104 cm | senkrecht über dem vorderen Mittelfuß |
-| Hinteres Knie | 55 cm | 12 cm | Bogen nach unten |
-| Vorderes Knie | 45 cm | 40 cm, 8 cm vor | Bogen |
+| Stange | 137 cm | 102 cm | senkrecht, 38–47 cm hinter dem vorderen Sprunggelenk |
+| Hinteres Knie | 35 cm | 12 cm | Bogen nach unten |
+| Vorderes Knie | 48 cm | 48 cm, 4 cm vor | Bogen |
 
 ## Bleibt ruhig
 
@@ -45,4 +45,4 @@ Vorderes Knie nach innen; Rumpf dreht.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Halbprofil vorn rechts, Höhe 90 cm (im Profil verdecken die Scheiben den Körper).
