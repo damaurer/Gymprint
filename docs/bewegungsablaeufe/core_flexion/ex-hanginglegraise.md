@@ -17,8 +17,8 @@ Hüftgelenk 116 cm; Beine gestreckt geschlossen, Fußsohlen 25 cm über dem Bode
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Heben (0,0–1,4 s):** Hüfte 0 → 100°, Knie gestreckt; Füße steigen bis 124 cm (über Hüfthöhe), 95 cm vor der
-   Hüfte. Becken rollt am Ende 10° ein. Rumpf neigt 10° zurück (Schultern bleiben unter der Stange).
+1. **Heben (0,0–1,4 s):** Hüfte 0 → 100°, Knie gestreckt; Sprunggelenke steigen bis 141 cm (über Hüfthöhe), 89 cm
+   vor der Hüfte. Becken rollt am Ende 10° ein. Rumpf neigt 10° zurück (Schultern bleiben unter der Stange).
 2. **Oben (1,4–1,6 s).**
 3. **Senken (1,6–3,6 s):** langsam; die Beine bremsen unten ab, kein Pendeln.
 
@@ -26,8 +26,8 @@ Hüftgelenk 116 cm; Beine gestreckt geschlossen, Fußsohlen 25 cm über dem Bode
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 25 cm | 124 cm, 95 cm vor | Viertelkreis um die Hüfte |
-| Becken | 116 cm | 121 cm, 8 cm hinter der Stangenlinie | fast fest |
+| Sprunggelenke | 27 cm | 141 cm, 89 cm vor | Viertelkreis um die Hüfte |
+| Hüftgelenk | 112 cm | 112 cm, 9 cm vor der Stangenlinie | fast fest |
 
 ## Bleibt ruhig
 

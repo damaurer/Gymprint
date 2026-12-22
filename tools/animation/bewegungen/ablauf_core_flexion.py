@@ -2113,14 +2113,14 @@ mv('ex-hanging-knee-raise', _HK,
 HP_GRIP = 0.60
 
 
-def hp_pose(lean, hip, knee):
+def hp_pose(lean, hip, knee, grip=HP_GRIP, foot=20.0):
     from ablauf_lib import body, hand_to
     p = body((0.0, 0.0, 1.2), lean, head=lean)
     for sd, sx in (('L', 1), ('R', -1)):
         S = joint(p, 'upperarm' + sd)
-        d = [sx * HP_GRIP / 2 - S[0], 0.0, 0.58]
+        d = [sx * grip / 2 - S[0], 0.0, 0.58]
         p = hand_to(p, sd, [S[0] + 2.5 * d[0], S[1], S[2] + 2.5 * d[2]], [sx * 1.0, 0.3, 0.0], hand=[0.0, 0.0, 1.0])
-    p = hang_legs(p, hip, knee, 0.0)
+    p = hang_legs(p, hip, knee, 0.0, foot=foot)
     g = [(joint(p, 'handL')[i] + joint(p, 'handR')[i]) / 2 for i in range(3)]
     g0 = [(joint(hang_base(HK_GRIP), 'handL')[i] + joint(hang_base(HK_GRIP), 'handR')[i]) / 2 for i in range(3)]
     for i, k in enumerate(('dx', 'dy', 'dz')):
@@ -2152,3 +2152,32 @@ mv('ex-hanging-pike', _HP,
    props=G.klimmzugstange(0.0), ground='none',
    soll={'A': {'ellbogenR': (2, 3), 'huefteR': (90, 3), 'knieR': (90, 3)},
          'O': {'ellbogenR': (2, 3), 'huefteR': (150, 3), 'knieR': (15, 3)}})
+
+
+# ---------- #2436 Beinheben im Hang ----------
+# Wie #2435 (hp_pose), Beine gestreckt: Hüfte 0 → 100°, der Rumpf neigt 10° zurück (Becken rollt ein), Hände 55 cm.
+def hl_at(e):
+    e = round(e, 4)
+    return hp_pose(-10.0 * e, 100.0 * e, 0.0, grip=0.55, foot=15.0)
+
+
+def hl_poses():
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, hl_at(0.5 - 0.5 * math.cos(math.pi * f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys += [(34, 'O', hl_at(1.0)), (39, 'O2', hl_at(1.0))]
+    keys += [(f, 'D%d' % f, hl_at(0.5 + 0.5 * math.cos(math.pi * (f - 39) / 47))) for f in (48, 58, 68, 78)]
+    return timed(keys, 86)
+
+
+_HL, _HL_KEYS = hl_poses()
+mv('ex-hanginglegraise', _HL,
+   ('Hang im Obergriff an der Klimmzugstange (225 cm), Hände 55 cm auseinander, Arme gestreckt; Beine gestreckt '
+    'geschlossen, Füße frei über dem Boden.',
+    {'U14': 'Die gestreckten Beine heben nach vorn.',
+     'O': 'Oben: Hüfte 100°, Füße über Hüfthöhe, das Becken rollt ein, der Rumpf neigt 10° zurück; kurz halten.',
+     'D58': 'Langsam senken, unten abbremsen.'},
+    'Arme gestreckt, Griff, kein Pendeln.',
+    'Kein Schwung, Knie nicht beugen.'),
+   seq_of(_HL_KEYS),
+   {'cam': [-2.9, -2.0, 1.50], 'target': [0.0, -0.20, 1.35], 'lens': 32},
+   props=G.klimmzugstange(0.0), ground='none',
+   soll={'A': {'ellbogenR': (2, 3), 'knieR': (0, 3)}, 'O': {'huefteR': (100, 3), 'knieR': (0, 3)}})
