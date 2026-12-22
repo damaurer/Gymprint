@@ -1856,3 +1856,31 @@ mv('ex-exercise-ball-crunch', _EB,
    seq_of(_EB_KEYS),
    {'cam': [-2.8, -0.6, 1.10], 'target': [0.0, 0.05, 0.55], 'lens': 36},
    props=[{'t': 'ball', 'r': EB_R, 'pt': 'BALL', 'color': '#3B4A6B'}], ground='none')
+
+
+# ---------- #2430 Knie zum Ball anziehen (Pull-in) ----------
+# Dieselbe Bewegung wie #2405 (bc_pose), im Takt der Beschreibung: 1,2 s anziehen, 0,2 s halten, 1,6 s strecken.
+def pi_poses():
+    keys = []
+    for f in (0, 7, 14, 21):
+        keys.append((f, 'A' if f == 0 else 'U%d' % f, bc_at(0.5 - 0.5 * math.cos(math.pi * f / 29))))
+    keys += [(29, 'B', bc_at(1.0)), (34, 'B2', bc_at(1.0))]
+    for f in (44, 54, 63):
+        keys.append((f, 'D%d' % f, bc_at(0.5 + 0.5 * math.cos(math.pi * (f - 34) / 38))))
+    return timed(keys, 72)
+
+
+_PI, _PI_KEYS = pi_poses()
+mv('ex-exercise-ball-pull-in', _PI,
+   ('Hoher Stütz: Hände flach schulterbreit unter den Schultern, Arme gestreckt; Schienbeine auf der Kuppe des '
+    'Gymnastikballs (Ø 65 cm), Körper gerade.',
+    {'U14': 'Hüfte und Knie beugen sich, der Ball rollt zu den Händen.',
+     'B': 'Knie unter der Brust, der Spann liegt oben auf dem Ball; kurz halten.',
+     'D54': 'Langsam strecken, der Ball rollt zurück bis zum geraden Körper.'},
+    'Hände, Schultern über den Händen.',
+    'Kein Hohlkreuz.'),
+   seq_of(_PI_KEYS),
+   {'cam': [-3.0, -0.60, 1.10], 'target': [0.0, -0.60, 0.45], 'lens': 34},
+   props=[G.matte((0.0, -0.80), laengs='y'), {'t': 'ball', 'r': BC_R, 'pt': 'BALL', 'color': '#3B4A6B'}],
+   ground='clamp',
+   soll={'A': {'ellbogenR': (0, 4)}, 'B': {'huefteR': (114, 8), 'knieR': (120, 5), 'ellbogenR': (0, 4)}})

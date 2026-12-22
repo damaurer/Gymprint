@@ -16,7 +16,8 @@ Hoher Stütz, Hände schulterbreit, Schienbeine auf dem Ball, Körper gerade.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Anziehen (0,0–1,2 s):** Knie unter die Brust, Ball rollt 50 cm zu den Händen.
+1. **Anziehen (0,0–1,2 s):** Knie unter die Brust (Hüfte 110°, Knie 120°), Ballmitte rollt 40 cm zu
+   den Händen; der Spann liegt oben auf dem Ball, das Becken steigt.
 2. **Halten (1,2–1,4 s).**
 3. **Strecken (1,4–3,0 s).**
 
@@ -24,7 +25,7 @@ Hoher Stütz, Hände schulterbreit, Schienbeine auf dem Ball, Körper gerade.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ball | 95 cm hinter den Händen | 45 cm | geradlinig |
+| Ballmitte | 126 cm hinter den Händen | 86 cm | geradlinig |
 
 ## Bleibt ruhig
 
