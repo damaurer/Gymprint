@@ -3541,3 +3541,60 @@ mv('ex-reverse-band-box-squat', _BX,
    {'cam': [-2.0, -3.6, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 28},
    props=bx_props(*_GR.rack_band_oben('BB'), innen=0.69),
    soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2369 Power-Kniebeuge mit Bändern von oben ----------
+# Low Bar (Stange 6 cm hinter und 1 cm unter der Mitte der Schultergelenke, auf dem hinteren Deltamuskel), Fersen 70 cm,
+# Fußspitzen 30° außen, Hände 85 cm; Stange über der Fußmitte (Becken per Sekante). Absenken in 2,2 s bis Knie 105°,
+# Rumpf 50° vor, Hüfte 120°: Hüftgelenk 89 → 45 cm, 24 cm zurück, Stange 137 → 73 cm. Bänder wie #2368.
+PW_X, PW_OUT, PW_GX, PW_UP = 0.35, 30.0, 0.425, -0.01
+
+
+def pw_back(knee, lean, kx):
+    def f(h):
+        return lb_back(bx_body(knee, lean, h, kx, x=PW_X, out=PW_OUT), PW_GX, 0.06, PW_UP)
+    h0, h1 = 0.10, 0.14
+    e0, e1 = f(h0)['BBy'] - SQ_Y, f(h1)['BBy'] - SQ_Y
+    for _ in range(6):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - SQ_Y
+    return f(h1)
+
+
+pw_back = _memo(pw_back)
+PW_TOP, PW_LOW = (4.0, 10.0, 0.6), (105.0, 50.0, 1.3)
+
+
+def pw_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        t = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), pw_back(*[a[i] + (b[i] - a[i]) * t for i in range(3)])))
+    return out
+
+
+def pw_poses():
+    T, B = pw_back(*PW_TOP), pw_back(*PW_LOW)
+    keys = [(0, 'T', T)] + pw_path(0, 53, PW_TOP, PW_LOW)[1:] + [(53, 'B', B), (58, 'B1', B)] + \
+        pw_path(58, 96, PW_LOW, PW_TOP, name='U')[1:] + [(96, 'T1', T)]
+    return timed(keys, 106)
+
+
+_PW, _PW_KEYS = pw_poses()
+mv('ex-reverse-band-power-squat', _PW,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 132 cm, Sicherheitsablagen 60 cm); je Seite ein schwarzes Loop-Band vom '
+    'oberen Holm (228 cm) senkrecht hinunter um die Hülse; Fersen 70 cm, Fußspitzen 30° außen; Stange tief auf dem '
+    'hinteren Deltamuskel (Low Bar, 137 cm) über der Fußmitte, Hände 85 cm, Handgelenke gerade.',
+    {'D24': 'Absenken: Becken weit nach hinten, Knie nach außen, Rumpf neigt sich vor; die Bänder dehnen sich.',
+     'B': 'Unten: Knie 105°, Hüfte 120°, Rumpf 50° vor; Hüftgelenk 45 cm, 24 cm zurück; Stange 73 cm über der '
+          'Fußmitte; Schienbeine fast senkrecht.',
+     'U77': 'Aufrichten: Hüfte und Schultern steigen gemeinsam, Knie nach außen.'},
+    'Schienbeine fast senkrecht, Füße.',
+    'Knie weit vor; Rundrücken.'),
+   seq_of(_PW_KEYS),
+   {'cam': [-2.0, -3.6, 1.20], 'target': [0.0, 0.0, 1.0], 'lens': 28},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.32, ablage=0.60) +
+   _GR.rack_band_oben('BB'),
+   soll={'B': {'knieR': (105, 2), 'huefteR': (120, 4), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})
