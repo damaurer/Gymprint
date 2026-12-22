@@ -13,21 +13,21 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Hoher Stütz, Hände unter den Schultern, Füße hüftbreit auf den Ballen; Schultergelenke 59 cm, Hüfte 40 cm.
+Hoher Stütz, Hände unter den Schultern, Füße hüftbreit auf den Ballen; Schultergelenke 59 cm, Hüfte 44 cm.
 
 ## Ablauf (eine Wiederholung 1,4 s)
 
-1. **Vorspringen (0,0–0,5 s):** Gewicht auf die Hände, Schultern 5 cm vor die Hände; Füße springen 90 cm vor und landen
-   flach hinter den Händen (Hocke, Knie 130°, Hüfte 70 cm).
-2. **Zurückspringen (0,5–1,0 s):** Füße 90 cm zurück auf die Ballen.
+1. **Vorspringen (0,0–0,5 s):** Gewicht auf die Hände, Schultern über den Händen; Füße springen 98 cm vor und
+   landen flach 30 cm hinter den Händen (Hocke, Knie 133°; damit liegt das Becken 41 cm hoch, nicht 70 cm).
+2. **Zurückspringen (0,5–1,0 s):** Füße 98 cm zurück auf die Ballen.
 3. **Stütz (1,0–1,4 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 110 cm hinter den Händen | 20 cm hinter den Händen | flacher Sprung |
-| Becken | 40 cm | 70 cm | Bogen |
+| Sprunggelenke | 128 cm hinter den Händen | 30 cm hinter den Händen | flacher Sprung |
+| Becken | 44 cm | 41 cm | Bogen über 55 cm |
 
 ## Bleibt ruhig
 

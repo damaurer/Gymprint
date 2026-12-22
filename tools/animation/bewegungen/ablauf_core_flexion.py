@@ -1678,3 +1678,52 @@ mv('ex-dumbbell-crunches', _DBC,
    {'cam': [-2.4, -1.0, 1.00], 'target': [0.0, -0.20, 0.20], 'lens': 36},
    props=[mat(_CRB)] + db_props(), ground='floor',
    soll={'A': {'knieR': (90, 3)}})
+
+
+# ---------- #2427 Dynamische Planche (Füße springen aus dem Stütz in die Hocke) ----------
+# Hoher Stütz und Hocke wie der Squat Thrust (#2381, Helfer aus ablauf_gang): Hände flach am Platz, die Füße springen
+# gemeinsam flach vor in die Hocke (Füße flach, Knie 133°) und zurück auf die Ballen.
+def _helpers(module):
+    """Nur Funktionen und Konstanten eines Ablauf-Moduls laden (wie ablauf_squat._helpers)."""
+    import ast
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), module + '.py')
+    tree = ast.parse(open(path, encoding='utf-8').read())
+
+    def plain(node):
+        return not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id.endswith('_poses')
+                       for n in ast.walk(node))
+    keep = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef)) or (
+        isinstance(n, ast.Assign) and plain(n) and all(isinstance(t, ast.Name) and (t.id.isupper() or t.id == '_GR')
+                                                       for t in n.targets))]
+    ns = {'__name__': module + '_helpers', '__file__': path}
+    exec(compile(ast.Module(body=keep, type_ignores=[]), path, 'exec'), ns)
+    return ns
+
+
+def dpl_poses():
+    import messung
+    from ablauf_carry import palm
+    import ablauf_anti_extension as A
+    g = _helpers('ablauf_gang')
+    g['LG_X'] = 0.15
+    q = g['bp_squat'](*g['BP_SQ'], hx=0.20)
+    air = g['bp_air'](0.30, 0.55, 75, 0.50, 0.30)
+    for sd, sx in (('L', 1), ('R', -1)):
+        air = palm(air, sd, sx * 0.20, g['BP_HAND'])
+    pl = A.hands_flat(A.pike(A.HP_ALPHA, 0, head=90 - A.HP_ALPHA + 12))
+    gq, gp = messung.winkel(q, ROOT0)[1]['griffR'], messung.winkel(pl, ROOT0)[1]['griffR']
+    return {'P': g['shift'](pl, (0.0, (gp[1] - gq[1]) / 100.0, 0.0)), 'J': air, 'Q': q}
+
+
+_DPL = dpl_poses()
+mv('ex-dynamic-planche', _DPL,
+   ('Hoher Stütz: Hände flach unter den Schultern, Füße hüftbreit auf den Ballen, Körper gerade.',
+    {'J': 'Gewicht auf die Hände, die Füße springen gemeinsam flach nach vorn.',
+     'Q': 'Landung in der Hocke: Füße flach 30 cm hinter den Händen, Knie 133°, Becken 41 cm.',
+     'P': 'Zurückspringen auf die Ballen in den geraden Stütz.'},
+    'Hände am Platz, Arme gestreckt.',
+    'Hände verrutschen nicht.'),
+   [['P', 'Q', 12, ['J']], ['Q', 'P', 12, ['J']], ['P', 'P', 10]],
+   {'cam': [-3.4, 0.30, 0.90], 'target': [0.0, 0.30, 0.50], 'lens': 32},
+   soll={'Q': {'knieR': (133, 3), 'ellbogenR': (2, 3)}, 'P': {'huefteR': (0, 4), 'ellbogenR': (0, 4)}})

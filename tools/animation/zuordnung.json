@@ -1371,7 +1371,7 @@
   "motion": "m-chest-swing"
  },
  "ex-dynamic-planche": {
-  "motion": "m-plank-jump-in"
+  "motion": "a-dynamic-planche"
  },
  "ex-dynamic-side-hold": {
   "motion": "a-dynamic-side-hold"
