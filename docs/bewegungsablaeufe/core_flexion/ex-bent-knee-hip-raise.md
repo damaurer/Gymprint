@@ -13,7 +13,8 @@ die Hüfte abhebt; zurück, ohne die Füße abzulegen.
 
 ## Ausgangsposition
 
-Rückenlage, Arme neben dem Körper, Knie 75°, Hüfte 45°, Füße 5 cm über dem Boden.
+Rückenlage, Arme neben dem Körper, Knie 75°, Hüfte 45°; die Fersen schweben 15 cm über dem Boden (mit Hüfte 45° und
+Knie 75° liegen die Sprunggelenke 21 cm hoch).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
@@ -26,7 +27,7 @@ Rückenlage, Arme neben dem Körper, Knie 75°, Hüfte 45°, Füße 5 cm über d
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Knie | 40 cm über dem Boden, vor der Hüfte | 50 cm, über der Brust | Bogen |
-| Füße | 5 cm | 60 cm | Bogen |
+| Sprunggelenke | 21 cm | 84 cm, über dem Becken | Bogen |
 
 ## Bleibt ruhig
 

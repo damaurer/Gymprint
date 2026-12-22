@@ -519,3 +519,62 @@ mv('ex-ball-crunches', _BC,
    props=[G.matte((0.0, -0.80), laengs='y'), {'t': 'ball', 'r': BC_R, 'pt': 'BALL', 'color': '#3B4A6B'}],
    ground='clamp',
    soll={'A': {'ellbogenR': (0, 4)}, 'B': {'huefteR': (114, 8), 'knieR': (120, 5), 'ellbogenR': (0, 4)}})
+
+
+# ---------- #2406 Hüftheben mit gebeugten Knien (Reverse Crunch) ----------
+# Rückenlage flach, Knie fest 75°. Das Becken rollt ein: Becken und Beine drehen starr um den Ansatz der
+# Lendenwirbelsäule (Ende des Beckenknochens), bis das Hüftgelenk 10 cm höher liegt; die Beine beugen dabei in der
+# Hüfte von 45° auf 130° (gemessen wie überall gegen den Rumpf).
+RC_KNEE = 75.0
+RC_LOWER = ['root'] + [b + s for s in 'LR' for b in ('thigh', 'shin', 'foot')]
+
+
+def _bis(fn, lo, hi, n=36):
+    flo = fn(lo)
+    for _ in range(n):
+        m = (lo + hi) / 2
+        fm = fn(m)
+        if (fm > 0) == (flo > 0):
+            lo, flo = m, fm
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def rc_pose(base, f):
+    from ablauf_lib import turn
+    import messung
+    p0 = cf_curl(base, 0.0, 0.0)
+    z0 = joint(p0, 'thighR')[2]
+    hip_want = 45.0 + 85.0 * f
+
+    def legs(hw, r):
+        q = dict(p0)
+        for sd in 'LR':
+            q = leg_set(q, sd, hw, RC_KNEE, -60.0)
+        return turn(q, RC_LOWER, r, 'x')
+
+    r = _bis(lambda r: joint(legs(45.0, r), 'thighR')[2] - (z0 + 0.10 * f), 0.0, -60.0)
+    hw = _bis(lambda h: messung.winkel(legs(h, r), ROOT0)[0]['huefteR'] - hip_want, 0.0, 170.0)
+    return legs(hw, r)
+
+
+def rc_poses():
+    base = cf_base()
+    P = {k: rc_pose(base, f) for k, f in (('A', 0.0), ('Z1', 1 / 3), ('Z2', 2 / 3), ('B', 1.0))}
+    return P, base
+
+
+_RC, _RC_B = rc_poses()
+mv('ex-bent-knee-hip-raise', _RC,
+   ('Rückenlage, Arme neben dem Körper, Knie 75°, Hüfte 45°, Füße frei über dem Boden.',
+    {'Z1': 'Die Knie ziehen zur Brust, das Becken rollt ein.',
+     'B': 'Hüfte 130°, Gesäß 10 cm abgehoben, Knie über der Brust; kurz halten.',
+     'A': 'Langsam zurück, Füße bleiben in der Luft.'},
+    'Kniewinkel 75°, Schultern und Arme am Boden.',
+    'Füße nicht ablegen.'),
+   [['A', 'Z1', 10], ['Z1', 'Z2', 10], ['Z2', 'B', 9], ['B', 'B', 19], ['B', 'Z2', 13], ['Z2', 'Z1', 13],
+    ['Z1', 'A', 12]],
+   {'cam': [-2.5, -1.2, 1.10], 'target': [0.0, -0.45, 0.30], 'lens': 38},
+   props=[mat(_RC_B)], ground='floor',
+   soll={'A': {'huefteR': (45, 4), 'knieR': (75, 4)}, 'B': {'huefteR': (130, 4), 'knieR': (75, 4)}})
