@@ -2492,3 +2492,36 @@ mv('ex-leg-presses-wide', _LPW,
    seq_of(_LPW_KEYS), LPW_CAM,
    props=_GR.beinpresse(C.LP_HIP, C.sled_u(lpn_pose(0.0, **LPW))), ground='none',
    soll={'B': {'knieR': (90, 2), 'abduktionR': (30, 3), 'knieabstand': (60, 2)}, 'T': {'knieR': (5, 2)}})
+
+
+# ---------- #2352 Beinpresse ----------
+# Wie #2350, Sprunggelenke 35 cm auseinander, Fußspitzen 10° außen; Knie 5 → 90°, Hüfte 90 → 127°, die Knie unten
+# über den zweiten Zehen (40 cm auseinander). 4,0 s mit kurzer Umkehr.
+LPS = dict(x=0.175, kx=(None, 0.20), toe=10.0)
+LPS_CAM = {'cam': [-3.1, -0.35, 1.15], 'target': [0.0, -0.35, 0.95], 'lens': 36}
+
+
+def lps_poses():
+    keys = []
+    for f in range(0, 48, 4):
+        keys.append((f, 'T' if f == 0 else 'D%d' % f, lpn_pose(0.5 - 0.5 * math.cos(math.pi * f / 48), **LPS)))
+    keys.append((48, 'B', lpn_pose(1.0, **LPS)))
+    keys.append((53, 'B1', keys[-1][2]))
+    for f in range(57, 86, 4):
+        keys.append((f, 'U%d' % f, lpn_pose(0.5 + 0.5 * math.cos(math.pi * (f - 53) / 33), **LPS)))
+    keys.append((86, 'T1', keys[0][2]))
+    return timed(keys, 96)
+
+
+_LPS, _LPS_KEYS = lps_poses()
+mv('ex-legpress', _LPS,
+   ('Beinpresse 45°, je 2 × 20 kg: Rücken, Gesäß und Kopf an Lehne und Sitz, Hände an den Seitengriffen; Füße mittig '
+    'auf der Platte, Sprunggelenke 35 cm auseinander, Fußspitzen 10° außen; Knie 5°, Hüfte 90°.',
+    {'D24': 'Absenken: die Platte gleitet die Schiene herab, die Knie wandern zur Brust.',
+     'B': 'Unten: Platte 25 cm tiefer, Knie 90°, Hüfte 127°, Knie über den zweiten Zehen; kurze Umkehr.',
+     'U69': 'Drücken über die ganze Sohle bis Knie 5°.'},
+    'Gesäß und unterer Rücken am Polster, Füße flach.',
+    'Becken rollt hoch; Knie nach innen; Knie oben überstreckt.'),
+   seq_of(_LPS_KEYS), LPS_CAM,
+   props=_GR.beinpresse(C.LP_HIP, C.sled_u(lpn_pose(0.0, **LPS))), ground='none',
+   soll={'B': {'knieR': (90, 2), 'huefteR': (127, 3)}, 'T': {'knieR': (5, 2), 'huefteR': (90, 3)}})

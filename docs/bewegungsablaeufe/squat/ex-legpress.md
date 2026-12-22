@@ -14,13 +14,13 @@ die Knie 90° gebeugt sind; Knie zeigen in Richtung der Füße.
 ## Ausgangsposition
 
 Rücken und Gesäß flach an Lehne und Sitz, Kopf an der Lehne. Füße mittig auf der Platte, Fersen 35 cm, Fußspitzen
-10° außen. Hände an den seitlichen Griffen, Sicherung gelöst. Beine gestreckt bis Knie 5°; Hüfte 85° gebeugt (Rumpf
-45° zurück, Oberschenkel 40° steigend).
+10° außen. Hände an den seitlichen Griffen, Sicherung gelöst. Beine gestreckt bis Knie 5°; Hüfte 90° gebeugt (Rumpf
+45° zurück, Oberschenkel 45° steigend).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Schlitten gleitet 50 cm zurück (35 cm tiefer, 35 cm zum Sitz); Knie 5 → 90°, Hüfte
-   85 → 125°; Knie wandern zur Brust und zeigen über die zweiten Zehen.
+1. **Absenken (0,0–2,0 s):** Schlitten gleitet 25 cm zurück (18 cm tiefer, 18 cm zum Sitz); Knie 5 → 90°, Hüfte
+   90 → 127°; Knie wandern zur Brust und zeigen über die zweiten Zehen.
 2. **Umkehr (2,0–2,2 s).**
 3. **Drücken (2,2–3,6 s):** über die ganze Sohle, bis Knie 5°.
 4. **Oben (3,6–4,0 s).**
@@ -29,7 +29,7 @@ Rücken und Gesäß flach an Lehne und Sitz, Kopf an der Lehne. Füße mittig au
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fußplatte | oben | 50 cm zurück | 45°-Gerade |
+| Fußplatte | oben | 25 cm zurück | 45°-Gerade |
 | Knie | 5° | 90° | Bogen zur Brust |
 
 ## Bleibt ruhig

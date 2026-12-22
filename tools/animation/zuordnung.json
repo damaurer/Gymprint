@@ -2334,7 +2334,7 @@
   "motion": "a-legext"
  },
  "ex-legpress": {
-  "motion": "m-leg-press"
+  "motion": "a-legpress"
  },
  "ex-levator-scapulae-stretch": {
   "motion": "m-levator"
