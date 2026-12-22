@@ -818,3 +818,58 @@ mv('ex-cable-judo-flip', _JF,
    {'cam': [0.6, -3.6, 1.15], 'target': [-0.25, 0.0, 0.85], 'lens': 34},
    props=jf_props(_JF_A),
    soll={'A': {'ellbogenR': (2, 4)}, 'M': {'griffL': (None, None, 150)}})
+
+
+# ---------- #2411 Reverse Crunch am Kabelzug ----------
+# Wie roll_legs mit Knie 90°, Hüfte 60° → 130°, Hüftgelenk 10 cm höher. Die Figur liegt quer (tilt gz 90: Füße zur
+# Turmseite +x), der Turm steht 120 cm vor dem Gesäß, Rolle 5 cm; das Seil endet zwischen den Fußmanschetten.
+CR_GZ = 90.0
+
+
+def cr_pose(base, f):
+    from lib import fk, tilt
+    p = roll_legs(base, 0.10 * f, hip=60.0 + 70.0 * f, knee=90.0, foot=-80.0)
+    p = tilt(p, gz=CR_GZ)
+    r = fk(p, ROOT0)
+    pts = {}
+    for sd in 'LR':
+        a, b = r['shin' + sd]
+        k = [b[i] + (a[i] - b[i]) * 0.10 for i in range(3)]
+        pts.update({'C%s0x' % sd: b[0], 'C%s0y' % sd: b[1], 'C%s0z' % sd: b[2],
+                    'C%s1x' % sd: k[0], 'C%s1y' % sd: k[1], 'C%s1z' % sd: k[2]})
+    m = [(r['shinL'][1][i] + r['shinR'][1][i]) / 2 for i in range(3)]
+    pts.update(CUFx=m[0], CUFy=m[1], CUFz=m[2])
+    return dict(p, **pts)
+
+
+def cr_props(A, rolle):
+    out = G.mit_seil(G.kabelturm(rolle, 'links', 'p:CUF', last=3),
+                     round(math.dist(rolle, (A['CUFx'], A['CUFy'], A['CUFz'])), 4))
+    for sd in 'LR':
+        out.append({'t': 'line', 'from': 'p:C%s0' % sd, 'to': 'p:C%s1' % sd, 'r': 0.045, 'color': '#15171C'})
+    return out
+
+
+def cr_poses():
+    base = cf_base()
+    P = {k: cr_pose(base, f) for k, f in (('A', 0.0), ('Z1', 1 / 3), ('Z2', 2 / 3), ('B', 1.0))}
+    from lib import fk
+    h = fk(P['A'], ROOT0)['thighR'][0]
+    rolle = (round(h[0] + 1.20, 3), round(P['A']['CUFy'], 3), 0.05)
+    return P, rolle, h
+
+
+_CR, _CR_ROLLE, _CR_H = cr_poses()
+mv('ex-cable-reverse-crunch', _CR,
+   ('Rückenlage auf der Matte vor dem Kabelturm (Rolle unten), Füße zum Turm, Gesäß 120 cm entfernt; Manschetten um '
+    'beide Sprunggelenke; Arme neben dem Körper, Oberschenkel 60° gehoben, Knie 90°, Kabel straff.',
+    {'Z1': 'Knie zur Brust ziehen, das Becken rollt ein.',
+     'B': 'Hüfte 130°, Gesäß 10 cm abgehoben, Sprunggelenke über der Hüfte; kurz halten.',
+     'A': 'Kontrolliert zurück, das Gewicht zieht die Beine nicht.'},
+    'Kniewinkel 90°, Schultern am Boden.',
+    'Beine nicht ablegen.'),
+   [['A', 'Z1', 10], ['Z1', 'Z2', 10], ['Z2', 'B', 9], ['B', 'B', 7], ['B', 'Z2', 14], ['Z2', 'Z1', 14],
+    ['Z1', 'A', 13]],
+   {'cam': [0.55, -3.8, 1.10], 'target': [0.65, -0.45, 0.55], 'lens': 32},
+   props=[G.matte((_CR_H[0] - 0.30, _CR_ROLLE[1]), 'x')] + cr_props(_CR['A'], _CR_ROLLE), ground='floor',
+   soll={'A': {'huefteR': (60, 4), 'knieR': (90, 4)}, 'B': {'huefteR': (130, 4), 'knieR': (90, 4)}})

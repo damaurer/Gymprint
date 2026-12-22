@@ -680,7 +680,7 @@
   "motion": "m-cable-rear-fly-one"
  },
  "ex-cable-reverse-crunch": {
-  "motion": "m-cable-reverse-crunch"
+  "motion": "a-cable-reverse-crunch"
  },
  "ex-cable-rope-overhead-triceps-extension": {
   "motion": "m-tri-overhead"

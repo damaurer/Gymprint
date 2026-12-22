@@ -13,12 +13,13 @@ vor dem Turm, Füße zur Rolle, Gesäß 120 cm vom Turm.
 
 ## Ausgangsposition
 
-Rückenlage, Arme neben dem Körper. Oberschenkel 60° (Knie vor der Hüfte), Knie 90°, Unterschenkel waagrecht 40 cm hoch;
-Kabel straff zum Turm.
+Rückenlage, Arme neben dem Körper. Oberschenkel 60° (Knie vor der Hüfte), Knie 90°, Unterschenkel 30° nach vorn
+unten, Sprunggelenke 28 cm hoch; Kabel straff zum Turm.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Einrollen (0,0–1,2 s):** Knie zur Brust (Hüfte 60 → 130°), Gesäß hebt 10 cm; Kabel länger um 45 cm.
+1. **Einrollen (0,0–1,2 s):** Knie zur Brust (Hüfte 60 → 130°), Gesäß hebt 10 cm; das Kabel wird 84 cm länger,
+   der Stapel steigt 42 cm (Umlenkung 2:1).
 2. **Oben (1,2–1,5 s).**
 3. **Zurück (1,5–3,2 s).**
 
@@ -26,8 +27,8 @@ Kabel straff zum Turm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Sprunggelenke | 40 cm | 70 cm, über der Hüfte | Bogen |
-| Gewichtsstapel | unten | 45 cm hoch | senkrecht |
+| Sprunggelenke | 28 cm | 79 cm, über der Hüfte | Bogen |
+| Gewichtsstapel | unten | 42 cm hoch | senkrecht |
 
 ## Bleibt ruhig
 
