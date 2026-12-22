@@ -21,7 +21,7 @@
   "motion": "a-ab-crunch-machine"
  },
  "ex-abdominal-draw-in": {
-  "motion": "m-draw-in"
+  "motion": "a-abdominal-draw-in"
  },
  "ex-abdominal-stabilization": {
   "motion": "m-roller-brace"

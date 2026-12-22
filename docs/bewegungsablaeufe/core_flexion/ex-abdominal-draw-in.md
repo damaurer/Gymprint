@@ -22,6 +22,9 @@ Rückenlage, Knie 90°, Füße flach hüftbreit, Arme neben dem Körper, Handfl�
 2. **Halten (1,0–5,0 s):** Brustkorb atmet weiter (hebt sich 1 cm je Atemzug, alle 2 s).
 3. **Lösen (5,0–6,0 s).**
 
+Die Figur kann die Bauchdecke nicht einziehen; der Clip zeigt die Rückenlage mit der ruhigen Atmung (Brustkorb
+hebt sich 1 cm, alle 2 s).
+
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |

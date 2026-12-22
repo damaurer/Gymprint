@@ -215,3 +215,38 @@ mv('ex-ab-crunch-machine', _AB,
    {'cam': [-3.4, -0.3, 1.00], 'target': [0.0, 0.05, 0.80], 'lens': 35},
    props=ab_props(),
    soll={'A': {'ellbogenR': (87, 4), 'knieR': (91, 3)}, 'U': {'ellbogenR': (92, 4)}})
+
+
+# ---------- #2401 Bauch einziehen ----------
+# Rückenlage, Knie 90°, Füße flach, Arme neben dem Körper. Die Bauchdecke kann die Figur nicht einziehen; sichtbar ist
+# die ruhige Atmung im Halten: der Brustkorb hebt sich je Atemzug (2 s) um 1 cm (Brust um DI_BREATH an ihrem Ansatz).
+DI_BREATH = 2.0
+
+
+def breathe(p, deg):
+    """Brustkorb hebt sich: Brust, Hals, Kopf und Schlüsselbeine drehen am Brustansatz (Arme behalten ihre Richtung)."""
+    from ablauf_lib import turn
+    return turn(p, ['chest', 'upperchest', 'neck', 'head', 'clavL', 'clavR'], deg, 'x') if deg else p
+
+
+def di_poses():
+    base = cf_base()
+    rest = cf_curl(base, 0.0, 0.0)
+    keys = []
+    for k in range(6):
+        keys.append((k * 24, 'E%d' % k if k % 2 else ('A' if k == 0 else 'S%d' % k),
+                     breathe(rest, DI_BREATH if k % 2 else 0.0)))
+    return timed(keys, 144), base
+
+
+(_DI, _DI_KEYS), _DI_B = di_poses()
+mv('ex-abdominal-draw-in', _DI,
+   ('Rückenlage auf der Matte, Knie 90°, Füße flach hüftbreit, Arme neben dem Körper, Handflächen unten.',
+    {'E1': 'Bauch eingezogen halten, ruhig weiteratmen: der Brustkorb hebt sich je Atemzug um 1 cm.',
+     'S2': 'Ausatmen, Becken und Lendenwirbelsäule bleiben unverändert.'},
+    'Becken, Lendenwirbelsäule, Beine, Arme.',
+    'Becken kippt; Luft anhalten.'),
+   seq_of(_DI_KEYS),
+   {'cam': [-3.0, -0.6, 0.70], 'target': [0.0, -0.1, 0.25], 'lens': 40},
+   props=[mat(_DI_B)], ground='floor',
+   soll={'A': {'knieR': (90, 2)}})
