@@ -791,3 +791,50 @@ mv('ex-cossack-squat', _CK,
    seq_of(_CK_KEYS),
    {'cam': [0.0, -5.0, 0.80], 'target': [0.0, 0.0, 0.62], 'lens': 45},
    soll={'BR': {'knieR': (145, 2), 'rumpf': (25, 2)}, 'BL': {'knieL': (145, 2), 'rumpf': (25, 2)}})
+
+
+# ---------- #2327 Kniebeuge mit Kurzhanteln ----------
+# Zwei Kurzhanteln 12,5 kg (34 cm) hängen im Neutralgriff gestreckt neben dem Körper; Fersen 40 cm, Fußspitzen 15°
+# außen. Absenken in 1,8 s bis Knie 110°, Rumpf 20° vor, Becken 10 cm zurück; Umkehr 0,2 s, aufstehen 1,2 s.
+DQ_OUT = 0.10             # Griffe 10 cm außen neben dem Schultergelenk: Hanteln außen an Knien und Knöcheln vorbei
+DQ_TOP = (4.0, 0.0, 0.0)
+DQ_LOW = (110.0, 20.0, 0.10)
+
+
+def dq_pose(knee, lean, hy):
+    return LU.hanging_dumbbells(sq_body(knee, lean, hy), DQ_OUT)
+
+
+def dq_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), dq_pose(*[a[i] + (b[i] - a[i]) * s for i in range(3)])))
+    return out
+
+
+def dq_poses():
+    T, B = dq_pose(*DQ_TOP), dq_pose(*DQ_LOW)
+    keys = [(0, 'T', T)] + dq_path(0, 43, DQ_TOP, DQ_LOW)[1:] + [(43, 'B', B), (48, 'B1', B)] + \
+        dq_path(48, 77, DQ_LOW, DQ_TOP, name='U')[1:] + [(77, 'T1', T)]
+    return timed(keys, 86)
+
+
+def dq_props():
+    from ablauf_carry import db_in_hand
+    return [o for sd in 'LR' for o in db_in_hand(sd, 0.34, 0.10, 0.055, 0.0165)]
+
+
+_DQ, _DQ_KEYS = dq_poses()
+mv('ex-db-squat', _DQ,
+   ('Zwei Kurzhanteln 12,5 kg (34 cm) hängen an gestreckten Armen neben dem Körper, Neutralgriff, Hantelachsen längs; '
+    'Griffe 83 cm hoch, 10 cm außen neben den Schultergelenken; Fersen 40 cm auseinander, Fußspitzen 15° außen.',
+    {'D24': 'Absenken: Becken zurück, Knie vor, Rumpf neigt sich vor; die Hanteln sinken senkrecht.',
+     'B': 'Unten: Knie 110°, Hüfte 87°, Rumpf 20° vor, Hüftgelenk 55 cm; Griffe 40 cm hoch außen neben den Knöcheln.',
+     'U64': 'Aufstehen, die Hanteln steigen senkrecht.'},
+    'Arme gestreckt und senkrecht, Hanteln parallel.',
+    'Hanteln schwingen; Schultern ziehen hoch.'),
+   seq_of(_DQ_KEYS),
+   {'cam': [-2.2, -2.2, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 35},
+   props=dq_props(),
+   soll={'B': {'knieR': (110, 2), 'rumpf': (20, 2)}, 'T': {'knieR': (4, 2)}})

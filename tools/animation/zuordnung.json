@@ -1039,7 +1039,7 @@
   "motion": "m-shrug-side"
  },
  "ex-db-squat": {
-  "motion": "m-squat-db"
+  "motion": "a-db-squat"
  },
  "ex-deadbug": {
   "motion": "a-deadbug"
