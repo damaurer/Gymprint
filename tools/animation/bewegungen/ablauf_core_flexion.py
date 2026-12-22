@@ -1326,3 +1326,74 @@ mv('ex-crunch', _CRN,
    {'cam': [-2.4, -1.0, 1.00], 'target': [0.0, -0.20, 0.20], 'lens': 36},
    props=[mat(_CRB)], ground='floor',
    soll={'A': {'knieR': (90, 3)}})
+
+
+# ---------- #2420 Crunch an der Bauchmaschine mit Brustpolster ----------
+# Sitz wie #2400 (Hüftgelenk 53 cm, Rücken an der Lehne), Füße flach am Boden. Einrollen: Lende 10°, Brust 35°; das
+# Brustpolster liegt quer vor der oberen Brust (Pose-Punkt CP), zwei Hebel führen zu den Naben der Achse; die Hände
+# halten Griffe an den Polsterenden.
+def mc_pose(s):
+    from ablauf_lib import ankle_to, body, turn
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk
+    p = body((0.0, AB_HIP[0], AB_HIP[1]), 0.0, head=0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.12, AB_HIP[0] - 0.50, 0.088], (sx * 0.1, -1.0, 0.0))
+    if s:
+        p = turn(p, ['spine'] + UPPER, 10.0 * s, 'x')
+        p = turn(p, UPPER, 35.0 * s, 'x')
+    f = fk(p, ROOT0)
+    O, u, n, x = chest_frame(p, ROOT0)
+    c0 = f['upperchest'][0]
+    cp = [c0[i] + n[i] * 0.16 + u[i] * 0.08 for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [cp[i] + sx * 0.23 * x[i] + u[i] * 0.04 for i in range(3)]
+        p = arm_exact(p, sd, g, [sx * 1.0 - n[0] * 0.3, -n[1] * 0.3, -1.0])
+    out = dict(p)
+    for k, v in (('CP', cp), ('CU', [cp[i] + u[i] for i in range(3)])):
+        out[k + 'x'], out[k + 'y'], out[k + 'z'] = v
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [cp[i] + sx * 0.23 * x[i] + u[i] * 0.04 for i in range(3)]
+        out['MG' + sd + 'x'], out['MG' + sd + 'y'], out['MG' + sd + 'z'] = g
+    sy = AB_HIP[0] + 0.12 + 0.45
+    out['STKx'], out['STKy'], out['STKz'] = 0.0, sy - 0.13, 0.08 + 14 * 0.026 + 0.156 + 0.20 * s
+    return out
+
+
+def mc_props():
+    out = G.bauchmaschine(AB_HIP[0], achse=AB_AXIS, fussrollen=False)
+    ay, az = AB_AXIS
+    out.append(G.rohr({'at': 'p:CP', 'off': [-0.20, 0.0, 0.0]}, {'at': 'p:CP', 'off': [0.20, 0.0, 0.0]}, 0.055,
+                      G.POLSTER))
+    for sd, sx in (('L', 1), ('R', -1)):
+        out.append(G.rohr([sx * 0.30, ay, az], {'at': 'p:CP', 'off': [sx * 0.30, 0.0, 0.0]}, 0.022, G.SCHWARZ, 0.3))
+        out.append(G.rohr({'at': 'p:CP', 'off': [sx * 0.30, 0.0, 0.0]}, {'at': 'p:CP', 'off': [sx * 0.18, 0.0, 0.0]},
+                          0.02, G.SCHWARZ, 0.3))
+        out.append(G.rohr({'at': 'p:MG' + sd, 'off': [-0.06, 0.0, 0.0]}, {'at': 'p:MG' + sd, 'off': [0.06, 0.0, 0.0]},
+                          0.016, '#2A2D33'))
+    return out
+
+
+def mc_poses():
+    keys = [(0, 'A', mc_pose(0.0))]
+    for f in (7, 14, 21, 28):
+        keys.append((f, 'E%d' % f, mc_pose(round(0.5 - 0.5 * math.cos(math.pi * f / 34), 4))))
+    keys += [(34, 'U', mc_pose(1.0)), (38, 'U2', mc_pose(1.0))]
+    for f in (47, 56, 65, 74):
+        keys.append((f, 'Z%d' % f, mc_pose(round(0.5 + 0.5 * math.cos(math.pi * (f - 38) / 44), 4))))
+    return timed(keys, 82)
+
+
+_MC, _MC_KEYS = mc_poses()
+mv('ex-crunches-on-machine', _MC,
+   ('Bauchmaschine mit Brustpolster: Sitz 45 cm, Rücken an der Lehne, Füße flach am Boden; das Polster liegt quer an '
+    'der oberen Brust, Hände an den Griffen der Polsterenden.',
+    {'E14': 'Lende und Brust rollen ein, das Polster dreht nach vorn unten.',
+     'U': 'Unten: Brustwirbelsäule 35°, Lende 10°; kurz halten.',
+     'Z56': 'Kontrolliert zurück, das Gewicht schlägt nicht an.'},
+    'Becken, Füße.',
+    'Gewicht nicht aufschlagen lassen.'),
+   seq_of(_MC_KEYS),
+   {'cam': [-2.4, -2.2, 1.45], 'target': [0.0, -0.05, 0.80], 'lens': 36},
+   props=mc_props(),
+   soll={'A': {'knieR': (74, 4)}})

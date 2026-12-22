@@ -1055,11 +1055,11 @@ def trap_bar(pt, scheibe=(0.225, 0.06, '#1C1E24')):
 
 
 # ---------- Bauchmaschine (stapelmaschine-oberkoerper.md) ----------
-def bauchmaschine(hip_y, sitz=0.45, achse=(0.0, 0.68), stapel_pt='STK'):
+def bauchmaschine(hip_y, sitz=0.45, achse=(0.0, 0.68), stapel_pt='STK', fussrollen=True):
     """Bauchmaschine, Blick nach vorn (−y): Sitz 40 × 38 cm (Hinterkante hip_y + 0,12), Lehne 60 × 35 cm senkrecht
     dahinter, Fußrollen vorn unten, Gewichtsstapel (20 × 5 kg) hinter der Lehne; die oberen 6 Platten folgen dem
     Pose-Punkt stapel_pt (Oberkante). Seitliche Naben der Drehachse bei x ±0,30, (y, z) = achse; Hebel, Armpolster
-    und Griffe hängen an Pose-Punkten der Bewegung."""
+    und Griffe hängen an Pose-Punkten der Bewegung. Ohne fussrollen stehen die Füße auf dem Boden."""
     y1 = hip_y + 0.12
     y0 = y1 - 0.38
     ay, az = achse
@@ -1080,6 +1080,8 @@ def bauchmaschine(hip_y, sitz=0.45, achse=(0.0, 0.68), stapel_pt='STK'):
     for sx in (-1, 1):                                                                        # Naben der Achse
         out.append(quader(sx * 0.30 - 0.03, sx * 0.30 + 0.03, ay - 0.04, ay + 0.04, 0.05, az, SCHWARZ))
         out.append(rohr([sx * 0.27, ay, az], [sx * 0.34, ay, az], 0.05, METALL, 0.8))
+    if not fussrollen:
+        return out
     fy = y0 - 0.32                                                                             # Fußrollen vorn
     out.append(rohr([-0.18, fy, 0.20], [0.18, fy, 0.20], 0.05, POLSTER))
     out.append(rohr([0.0, fy, 0.20], [0.0, fy + 0.05, 0.05], 0.025, SCHWARZ, 0.3))

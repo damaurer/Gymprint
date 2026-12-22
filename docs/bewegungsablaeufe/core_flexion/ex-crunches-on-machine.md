@@ -16,7 +16,8 @@ Sitz, Füße fest am Boden, Hände an den Griffen, Brustpolster an der oberen Br
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Einrollen (0,0–1,4 s):** Brustwirbelsäule 35°, Lende 10°, Polster dreht 45° nach vorn unten.
+1. **Einrollen (0,0–1,4 s):** Brustwirbelsäule 35°, Lende 10°, Polster dreht 29° nach vorn unten
+   (so weit trägt das Einrollen die obere Brust um die Achse auf Höhe des Bauchnabels).
 2. **Unten (1,4–1,6 s).**
 3. **Zurück (1,6–3,4 s).**
 
@@ -24,7 +25,7 @@ Sitz, Füße fest am Boden, Hände an den Griffen, Brustpolster an der oberen Br
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Brustpolster | Ausgangslage | 45° nach vorn unten | Kreisbogen um die Achse |
+| Brustpolster | Ausgangslage | 29° nach vorn unten | Kreisbogen um die Achse |
 
 ## Bleibt ruhig
 
