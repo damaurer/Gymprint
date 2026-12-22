@@ -10,30 +10,30 @@ legen sich die Glieder auf dem Boden ab (leichter).
 ## Gerät und Aufbau
 
 [Langhantel](../geraete/langhantel.md) 2 × 20 kg im [Power Rack](../geraete/rack.md), Haken 137 cm. Je Hülse eine
-Führungskette (dünn, über die Hülse gelegt, 20 cm innen an der Scheibe) und daran mit Karabiner eine schwere
-[Kette](../geraete/strongman.md) 10 kg, 150 cm lang, Glieder 2 cm. Führungskette so lang, dass oben 15 cm schwere
-Kette auf dem Boden liegen.
+Führungskette (dünn, außen an der Scheibe über die Hülse gelegt, 32 cm lang) und daran mit Karabiner eine schwere
+[Kette](../geraete/strongman.md) 10 kg, 150 cm lang, Glieder 2 cm. Oben hängt die schwere Kette ab 115 cm,
+37 cm liegen auf dem Boden.
 
 ## Ausgangsposition
 
-Wie [Kniebeuge](ex-squat.md); Stange 145 cm; jede schwere Kette hängt senkrecht von 115 cm bis zum Boden, 15 cm liegen
-in einem Haufen am Boden unter der Hülse.
+Wie [Kniebeuge](ex-squat.md); Stange 147 cm; jede schwere Kette hängt senkrecht von 115 cm bis zum Boden, 37 cm liegen
+in Schlaufen am Boden unter der Hülse.
 
 ## Ablauf (eine Wiederholung 4,2 s)
 
-1. **Absenken (0,0–2,2 s):** wie Kniebeuge bis Stange 100 cm, Hüftgelenk 48 cm, Knie 115°, Rumpf 40°. Unterkante der
-   Kette sinkt mit: am Ende liegen 60 cm Kette als Haufen (25 × 15 cm, 6 cm hoch) am Boden, nur 70 cm hängen.
+1. **Absenken (0,0–2,2 s):** wie Kniebeuge bis Stange 88 cm, Hüftgelenk 48 cm, Knie 115°, Rumpf 40°. Oberes Ende der
+   Kette sinkt mit: am Ende liegen 94 cm Kette in Schlaufen (16 cm lang) am Boden, nur 56 cm hängen.
 2. **Umkehr (2,2–2,4 s).**
 3. **Aufrichten (2,4–3,8 s):** Kette hebt sich Glied für Glied vom Boden; Bewegung oben etwas langsamer.
-4. **Oben (3,8–4,2 s):** wieder 15 cm am Boden.
+4. **Oben (3,8–4,2 s):** wieder 37 cm am Boden.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 100 cm | senkrecht |
-| Kettenende an der Hülse | 115 cm | 70 cm | senkrecht |
-| Kettenhaufen am Boden | 15 cm Kette | 60 cm Kette | wächst und schrumpft |
+| Stange | 147 cm | 88 cm | senkrecht |
+| Kettenende an der Führungskette | 115 cm | 56 cm | senkrecht |
+| Kette am Boden | 37 cm Kette | 94 cm Kette | wächst und schrumpft |
 
 ## Bleibt ruhig
 

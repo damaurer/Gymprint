@@ -486,11 +486,11 @@ def ch_floor(d):
     return 0.04 * k, off - CH_FOLD / 2
 
 
-def chain_pose(p, y0=SQ_Y):
+def chain_pose(p, y0=SQ_Y, guide=CH_GUIDE):
     """Pose-Punkte der Führungsketten (CGxyz) und der schweren Ketten (C<Seite><k>) aus der Stangenlage."""
     p = dict(p)
     for sd, sx in (('L', 1), ('R', -1)):
-        top = [sx * CH_X, p['BBy'], p['BBz'] - CH_GUIDE]
+        top = [sx * CH_X, p['BBy'], p['BBz'] - guide]
         p.update({'CG%sx' % sd: top[0], 'CG%sy' % sd: top[1], 'CG%sz' % sd: top[2]})
         hang = top[2] - CH_R
         for k in range(CH_N):
@@ -4477,4 +4477,26 @@ mv('ex-squat-with-bands', _SWB,
    {'cam': [-1.9, -2.9, 0.90], 'target': [0.0, 0.05, 0.80], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.71) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.70) +
    _GR.rack_band('BB', 0.70),
+   soll={'B': {'knieR': (115, 2), 'rumpf': (40, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2383 Kniebeuge mit Ketten ----------
+# Kniebeuge wie #2382 (Knie 115°, Rumpf 40°, Stange 147 → 88 cm); je Hülse außen eine Führungskette (32 cm) und daran
+# eine schwere Kette 10 kg, 150 cm: oben hängt sie senkrecht ab 115 cm, 37 cm liegen am Boden; unten hängen nur 56 cm,
+# 94 cm liegen in Schlaufen unter der Hülse.
+SWC_GUIDE = 0.32
+_SWC = {n: chain_pose(p, guide=SWC_GUIDE) for n, p in _SWB.items()}
+mv('ex-squat-with-chains', _SWC,
+   ('Langhantel 2 × 20 kg im Power Rack; je Hülse außen eine Führungskette mit einer schweren Kette (10 kg, 150 cm): sie '
+    'hängt senkrecht ab 115 cm, 37 cm liegen am Boden; Fersen 40 cm, Fußspitzen 15° außen; Stange auf dem oberen '
+    'Trapez über der Fußmitte (147 cm), Hände 75 cm.',
+    {'D24': 'Absenken wie bei der Kniebeuge; die Kette legt sich Glied für Glied auf den Boden.',
+     'B': 'Unten: Knie 115°, Rumpf 40° vor, Hüftgelenk 48 cm; Stange 88 cm; 94 cm Kette liegen am Boden, 56 cm hängen.',
+     'U76': 'Aufrichten; die Kette hebt sich Glied für Glied vom Boden, oben wird es schwerer.'},
+    'Füße; Ketten schwingen nicht.',
+    'Kette hängt ganz frei in der Luft; Kette schleift seitlich.'),
+   seq_of(_SWB_KEYS),
+   {'cam': [-1.9, -2.9, 0.80], 'target': [0.0, 0.05, 0.70], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.69) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.70) +
+   chain_props(),
    soll={'B': {'knieR': (115, 2), 'rumpf': (40, 2)}, 'T': {'knieR': (4, 2)}})
