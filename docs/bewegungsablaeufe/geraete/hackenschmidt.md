@@ -19,7 +19,8 @@ Schlitten auf einer schrägen Fußplatte und beugt die Knie, der Schlitten fähr
 
 ## Bewegung
 
-Schlitten gleitet 60 cm entlang der Schiene (je 42 cm nach unten und hinten), bis die Knie 100° gebeugt sind.
+Schlitten gleitet 31 cm entlang der Schiene (je 22 cm nach unten und vorn), bis die Knie 100° gebeugt sind (Füße fest
+auf der Platte, oben Beine in Flucht des Rumpfs).
 Oberste Stellung: Knie 5°.
 
 ## In der Animation

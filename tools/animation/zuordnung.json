@@ -1668,7 +1668,7 @@
   "motion": "m-groiners"
  },
  "ex-hacksquat": {
-  "motion": "m-hack-squat"
+  "motion": "a-hacksquat"
  },
  "ex-hammer-grip-incline-db-bench-press": {
   "axis": "y",

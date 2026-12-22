@@ -19,8 +19,9 @@ Beine bis auf 5° gestreckt, Rumpf 45° zurückgelehnt (parallel zur Schiene).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Schlitten gleitet 60 cm die Schiene hinab (42 cm tiefer, 42 cm nach hinten); Knie
-   5 → 100°, Hüfte (gegen den Rumpf) 0 → 95°; Knie wandern 8 cm über die Zehen. Oberschenkel parallel zur Platte.
+1. **Absenken (0,0–2,0 s):** Schlitten gleitet 31 cm die Schiene hinab (22 cm tiefer, 22 cm nach vorn); Knie
+   5 → 100°, Hüfte (gegen den Rumpf) 0 → 51°; Knie wandern 5 cm vor die Sprunggelenke. Mit den Füßen fest auf der
+   Platte und dem Rumpf parallel zur Schiene reichen 31 cm bis Knie 100°; die Hüfte beugt dabei nur 51°.
 2. **Umkehr (2,0–2,2 s).**
 3. **Hochdrücken (2,2–3,6 s):** über Ferse und Fußmitte, bis Knie 5°.
 4. **Oben (3,6–4,0 s).**
@@ -29,7 +30,7 @@ Beine bis auf 5° gestreckt, Rumpf 45° zurückgelehnt (parallel zur Schiene).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schulterpolster | Ausgangslage | 60 cm tiefer auf der Schiene | gerade, 45° |
+| Schulterpolster | Ausgangslage | 31 cm tiefer auf der Schiene | gerade, 45° |
 | Knie | 5° | 100° | Bogen nach vorn oben |
 | Füße | auf der Platte | gleich | fest |
 
@@ -43,4 +44,4 @@ Gesäß hebt vom Polster; Knie durchgestreckt; Fersen heben.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm; Schiene sichtbar.
+Vorn rechts, Höhe 140 cm; Schiene sichtbar (im Profil verdecken die Scheiben auf den Hörnern den Körper).

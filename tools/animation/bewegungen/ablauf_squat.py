@@ -1657,3 +1657,133 @@ mv('ex-goblet', _GB,
    {'cam': [-1.8, -2.8, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=gb_props(),
    soll={'B': {'knieR': (145, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2340 Hack Squat (Hackenschmidt-Maschine) ----------
+# Rücken am Schlittenpolster, 45° zurück wie die Schiene, Schultern unter den Polstern, Hände an den Seitengriffen;
+# Füße fest auf der 20° geneigten Platte (Fersen 40 cm, Fußspitzen 15° außen). Oben liegen die Beine in Flucht des
+# Rumpfs (Knie 5°). Der Schlitten gleitet 31 cm die Schiene hinab (je 22 cm tiefer und nach vorn), bis die Knie 100°
+# gebeugt sind; die Hüfte beugt dabei 51°.
+from ablauf_lib import ankle_to, body, dir_to, hand_to
+HM_H0 = (0.0, 0.92)            # Hüftgelenke oben (y, z)
+HM_X, HM_OUT = 0.20, 15.0
+HM_PLATE = 20.0
+HM_LEAN = -48.0
+_C = math.sqrt(0.5)
+HM_U = (-_C, -_C)              # Schiene: nach vorn unten (Welt-y, z)
+
+
+def hm_foot(sx):
+    a = math.radians(HM_PLATE - math.degrees(math.atan(0.15)))
+    o = math.radians(HM_OUT)
+    return [sx * math.sin(o) * math.cos(a), -math.cos(o) * math.cos(a), math.sin(a)]
+
+
+def hm_ankles():
+    """Sprunggelenke oben: Bein in Flucht des Rumpfs (Hüfte 0°), Knie 5°."""
+    p = body((0.0, HM_H0[0], HM_H0[1]), HM_LEAN, head=-30)
+    T_, S_ = 0.45, 0.402
+    dist = math.sqrt(T_ * T_ + S_ * S_ + 2 * T_ * S_ * math.cos(math.radians(5.0)))
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + sd)
+        dp = math.sqrt(dist ** 2 - (sx * HM_X - h[0]) ** 2)
+        out[sd] = [sx * HM_X, h[1] + dp * HM_U[0], h[2] + dp * HM_U[1]]
+    return out
+
+
+HM_ANK = hm_ankles()
+
+
+def hm_pose(s):
+    """Schlitten s m die Schiene hinab; Füße fest auf der Platte, Hände an den Griffen."""
+    hy, hz = HM_H0[0] + s * HM_U[0], HM_H0[1] + s * HM_U[1]
+    p = body((0.0, hy, hz), HM_LEAN, head=-30)
+    for sd, sx in (('L', 1), ('R', -1)):
+        fd = hm_foot(sx)
+        p = ankle_to(p, sd, HM_ANK[sd], pole=(sx * 0.3, -_C, _C), foot=fd)
+        p['foot' + sd] = dir_to('foot' + sd, fd)
+    return hm_grip(dict(p, SLEDx=0.0, SLEDy=hy, SLEDz=hz), (hy, hz))
+
+
+def hm_grip(p, sled):
+    y, z = sled
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [sx * 0.30, y + _C * 0.52 + _C * -0.02, z + _C * 0.52 - _C * -0.02]
+        p = hand_to(p, sd, g, (sx * 0.6, 0.6, -0.3), hand=[0.0, -_C, _C])
+    return p
+
+
+HM_TOP, HM_LOW = 0.002, 0.31
+
+
+def hm_props():
+    """Hackenschmidt-Maschine (Gerät #1893): Schlitten am Pose-Punkt SLED (Hüftgelenke) mit Rückenpolster,
+    Schulterpolstern, Griffen, Gleitschuhen und Scheibenhörnern (je 2 × 20 kg); Schienen 45°, Fußplatte 20°."""
+    t, n = (_C, _C), (_C, -_C)
+
+    def rel(a, b, x=0.0):
+        return {'at': 'p:SLED', 'off': [x, t[0] * a + n[0] * b, t[1] * a + n[1] * b]}
+    out = [{'t': 'box', 'loc': [0.0, t[0] * 0.35 + n[0] * 0.14, t[1] * 0.35 + n[1] * 0.14], 'scale': [0.175, 0.03, 0.45],
+            'rot': -45, 'color': _GR.POLSTER, 'pt': 'SLED'}]
+    for x in (-0.11, 0.11):
+        out.append(_GR.rohr(rel(0.62, 0.06, x), rel(0.62, -0.10, x), 0.06, _GR.POLSTER))
+        out.append(_GR.rohr(rel(0.62, 0.12, x), rel(0.62, 0.06, x), 0.03))
+    for x in (-0.30, 0.30):
+        out.append(_GR.rohr(rel(0.52, -0.06, x), rel(0.52, 0.17, x), 0.016, '#2A2E37'))
+        out.append(_GR.rohr(rel(0.52, 0.17, x), rel(0.52, 0.17, x * 0.55), 0.016, '#2A2E37'))
+    out.append(_GR.rohr(rel(0.52, 0.05, -0.30), rel(0.46, 0.09, -0.36), 0.008, '#C03030'))      # Sicherungshebel
+    for x in (-0.20, 0.20):
+        out.append(_GR.rohr(rel(-0.05, 0.20, x), rel(0.85, 0.20, x), 0.03, _GR.METALL, 0.6))
+        out.append(_GR.rohr(rel(0.30, 0.17, x), rel(0.30, 0.24, x), 0.03))
+    for sx in (-1, 1):                                                                          # Scheibenhörner
+        out.append(_GR.rohr(rel(0.0, 0.30, sx * 0.20), rel(0.0, 0.30, sx * 0.48), 0.025, _GR.METALL, 0.7))
+        for k in range(2):
+            out.append(_GR.rohr(rel(0.0, 0.30, sx * (0.27 + 0.06 * k)), rel(0.0, 0.30, sx * (0.32 + 0.06 * k)),
+                                0.225, '#24272F'))
+    hy, hz = HM_H0
+    for x in (-0.20, 0.20):                                                                     # Schienen 160 cm
+        a = [x, hy + t[0] * -0.75 + n[0] * 0.26, hz + t[1] * -0.75 + n[1] * 0.26]
+        b = [x, a[1] + t[0] * 1.60, a[2] + t[1] * 1.60]
+        out.append(_GR.rohr(a, b, 0.03, _GR.METALL, 0.7))
+        out.append(_GR.rohr(a, [x, a[1], 0.03], 0.035))
+        out.append(_GR.rohr(b, [x, b[1], 0.03], 0.04))
+    A = HM_ANK['R']
+    pa = math.radians(HM_PLATE)
+    d, nn = (-math.cos(pa), math.sin(pa)), (math.sin(pa), math.cos(pa))      # längs nach vorn oben, Normale
+    c = [0.0, A[1] + d[0] * 0.06 - nn[0] * 0.095, A[2] + d[1] * 0.06 - nn[1] * 0.095]
+    out.append({'t': 'box', 'loc': c, 'scale': [0.35, 0.30, 0.02], 'rot': -HM_PLATE, 'color': '#3A3F4A'})
+    lo = c[2] - 0.30 * math.sin(pa) - 0.03
+    out.append(_GR.quader(-0.35, 0.35, c[1] - 0.28, c[1] + 0.28, 0.0, max(lo, 0.05), _GR.SCHWARZ))
+    out.append(_GR.rohr([0.0, c[1], 0.03], [0.0, a[1], 0.03], 0.04))
+    return out
+
+
+def hm_poses():
+    keys = []
+    for f in range(0, 48, 4):
+        s = 0.5 - 0.5 * math.cos(math.pi * f / 48)
+        keys.append((f, 'T' if f == 0 else 'D%d' % f, hm_pose(HM_TOP + (HM_LOW - HM_TOP) * s)))
+    B = hm_pose(HM_LOW)
+    keys += [(48, 'B', B), (53, 'B1', B)]
+    for f in range(57, 86, 4):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 53) / 33)
+        keys.append((f, 'U%d' % f, hm_pose(HM_LOW + (HM_TOP - HM_LOW) * s)))
+    keys.append((86, 'T1', keys[0][2]))
+    return timed(keys, 96)
+
+
+_HM, _HM_KEYS = hm_poses()
+mv('ex-hacksquat', _HM,
+   ('Hackenschmidt-Maschine, je 2 × 20 kg auf den Hörnern: Rücken flach am Polster, 45° zurück wie die Schiene, '
+    'Schultern unter den Polstern, Hände an den Seitengriffen (Sicherung gelöst); Füße in der Plattenmitte (Platte '
+    '20° geneigt), Fersen 40 cm, Fußspitzen 15° außen; Beine in Flucht des Rumpfs, Knie 5°.',
+    {'D24': 'Absenken: der Schlitten gleitet die Schiene hinab, die Knie wandern nach vorn.',
+     'B': 'Unten: Schlitten 31 cm tiefer auf der Schiene (je 22 cm tiefer und nach vorn), Knie 100°, Hüfte 51°.',
+     'U69': 'Hochdrücken über Ferse und Fußmitte.'},
+    'Rücken und Kopf am Polster, Füße auf der Platte, Hände an den Griffen.',
+    'Gesäß hebt vom Polster; Knie durchgestreckt; Fersen heben.'),
+   seq_of(_HM_KEYS),
+   {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, -0.10, 0.75], 'lens': 30},
+   props=hm_props(), ground='none',
+   soll={'B': {'knieR': (100, 2), 'rumpf': (-45, 2)}, 'T': {'knieR': (5, 2)}})
