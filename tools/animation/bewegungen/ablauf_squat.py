@@ -995,3 +995,122 @@ mv('ex-dumbbell-front-squat', _DF,
    {'cam': [-2.4, -2.4, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 35},
    props=df_props(),
    soll={'B': {'knieR': (125, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2330 Seitliche Kniebeuge mit Kurzhantel ----------
+# Stand, Fersen 20 cm; Kurzhantel 12,5 kg hängt rechts im Neutralgriff, linke Hand an der Hüfte. Rechter Fuß 90 cm nach
+# rechts (0,6 s), absenken in 1,2 s bis rechtes Knie 100°, Becken 15 cm zurück, Rumpf 35° vor, linkes Bein gestreckt;
+# zurück in 1,0 s, Hantel in die linke Hand, gespiegelt.
+from ablauf_lib import hand_body
+DS_X = 0.10               # Fersen 20 cm
+DS_STEP = 0.90            # Schritt nach rechts
+DS_DB = (0.34, 0.10, 0.055, 0.0165)
+DS_ARM = 0.6085
+
+
+def ds_hang(p, sd, inside=None, t=1.0):
+    """Arm sd hängt gestreckt; inside = Griff so weit innen neben dem Knie (sonst 4,5 cm außen neben der Schulter).
+    Setzt die Hantelpunkte DSA–DSD längs (Neutralgriff)."""
+    from lib import fk
+    sx = 1 if sd == 'L' else -1
+    f = fk(p, ROOT0)
+    S = f['upperarm' + sd][0]
+    x = S[0] + sx * 0.045
+    if inside is not None:
+        x += (f['shin' + sd][0][0] - sx * inside - x) * t
+    d = x - S[0]
+    g = [x, S[1], S[2] - math.sqrt(DS_ARM ** 2 - d * d)]
+    p = OL['arm_exact'](p, sd, g, [sx * 0.3, 0.6, -0.6])
+    return ds_db(p, g, [0.0, 1.0, 0.0])
+
+
+def ds_db(p, g, u):
+    L, H = DS_DB[0] / 2, DS_DB[1]
+    for k, dd in (('A', -L), ('B', -L + H), ('C', L - H), ('D', L)):
+        q = [g[i] + dd * u[i] for i in range(3)]
+        p.update({'DS%sx' % k: q[0], 'DS%sy' % k: q[1], 'DS%sz' % k: q[2]})
+    return p
+
+
+def ds_props():
+    def q(k):
+        return {'at': 'p:DS' + k}
+    return [_GR.rohr(q('B'), q('C'), DS_DB[3], '#8A8F99', 1.0), _GR.rohr(q('A'), q('B'), DS_DB[2], '#24272F'),
+            _GR.rohr(q('C'), q('D'), DS_DB[2], '#24272F')]
+
+
+def ds_free(p, sd):
+    return hand_body(p, sd, *LU.BECKENKAMM)
+
+
+def ds_side(side, shin):
+    """Unten (lat_low mit Knie 100°, Becken 15 cm zurück, Rumpf 35°) und Schritt aufgesetzt (Beine gestreckt)."""
+    sf = -1 if side == 'R' else 1
+    o = 'L' if side == 'R' else 'R'
+    B, ax = LU.lat_low(side, 0.15, shin, 35.0, DS_X, 100.0)
+    flat = LU.FOOT_STAND
+    other = ((-sf * DS_X, 0.0, LU.LG_ANK), flat, (0.0, -1.0, 0.0))
+    span = abs(ax + sf * DS_X)
+    tz = LU.LG_ANK + math.sqrt(0.849 ** 2 - ((span - 2 * 0.09) / 2) ** 2) - 0.003
+    T = LU.lat_pose((sf * (span / 2 - DS_X), 0.0, tz), 10.0,
+                    {o: other, side: ((ax, 0.0, LU.LG_ANK), flat, (sf * 0.6, -1.0, 0.0))})
+    V = LU.lat_pose((sf * 0.08, 0.0, LU.LG_STAND - 0.02), 3.0,
+                    {o: other, side: ((sf * (DS_X + 0.45), 0.0, LU.LG_ANK + 0.05), flat, (sf * 0.5, -1.0, 0.0))})
+    A = LU.lat_pose((0.0, 0.0, LU.LG_STAND), 0.0,
+                    {o: other, side: ((sf * DS_X, 0.0, LU.LG_ANK), flat, (0.0, -1.0, 0.0))})
+    out = dir_to('foot' + side, ck_foot(side, 0.0, 15.0))     # Fußspitze des Schrittbeins 15° außen
+    return A, dict(V, **{'foot' + side: out}), dict(T, **{'foot' + side: out}), dict(B, **{'foot' + side: out}), ax
+
+
+def ds_hold(p, side, inside=None, t=1.0):
+    o = 'L' if side == 'R' else 'R'
+    return ds_free(ds_hang(p, side, inside, t), o)
+
+
+def ds_handover(p):
+    """Beide Hände fassen den Griff vor dem Becken, Hantel quer."""
+    from lib import fk
+    f = fk(p, ROOT0)
+    S = [(f['upperarmL'][0][i] + f['upperarmR'][0][i]) / 2 for i in range(3)]
+    g = [0.0, S[1] - 0.30, S[2] - 0.50]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = OL['arm_exact'](p, sd, [sx * 0.035, g[1], g[2]], [sx * 0.6, 0.6, -0.4])
+    return ds_db(p, g, [1.0, 0.0, 0.0])
+
+
+DS_SHIN = 30.0            # rechtes Schienbein 30° vor: Schritt 90 cm (lat_low)
+DS_IN = 0.12              # Griff unten 12 cm innen neben dem Knie
+
+
+def ds_poses():
+    keys = []
+    for side, f0 in (('R', 0), ('L', 67)):
+        o = 'L' if side == 'R' else 'R'
+        A, V, T, B, _ = ds_side(side, DS_SHIN)
+        keys += [(f0, 'A' + side, ds_hold(A, side)), (f0 + 6, 'V' + side, ds_hold(V, side)),
+                 (f0 + 12, 'T' + side, ds_hold(T, side))]
+        for k, f in enumerate(range(f0 + 19, f0 + 41, 7)):
+            s = 0.5 - 0.5 * math.cos(math.pi * (f - f0 - 12) / 29)
+            keys.append((f, 'D%s%d' % (side, k), ds_hold(lerp_pose(T, B, s), side, DS_IN, s)))
+        keys += [(f0 + 41, 'B' + side, ds_hold(B, side, DS_IN)), (f0 + 51, 'U' + side, ds_hold(T, side)),
+                 (f0 + 57, 'W' + side, ds_hold(V, side)), (f0 + 62, 'H' + side, ds_handover(A))]
+    return timed(keys, 134)
+
+
+_DS, _DS_KEYS = ds_poses()
+mv('ex-dumbbell-side-squat', _DS,
+   ('Stand, Fersen 20 cm auseinander; Kurzhantel 12,5 kg hängt in der rechten Hand seitlich im Neutralgriff, linke Hand '
+    'an der Hüfte.',
+    {'VR': 'Schritt: rechter Fuß flach 5 cm hoch 90 cm nach rechts, Fußspitze 15° außen.',
+     'BR': 'Unten: rechtes Knie 100°, Schienbein 30° vor, Hüfte 104°, Rumpf 35° vor, Becken 15 cm zurück und 67 cm '
+           'rechts, Hüftgelenke 55 cm; linkes Bein gestreckt; Hantel hängt senkrecht 12 cm innen neben dem rechten Knie, '
+           'Griff 33 cm.',
+     'UR': 'Über die rechte Ferse abdrücken und den Fuß zurück neben den linken setzen.',
+     'HR': 'Hantel vor dem Becken in die linke Hand.',
+     'BL': 'Gespiegelt nach links.'},
+    'Linker Fuß, Rumpf zeigt nach vorn.',
+    'Rechtes Knie fällt nach innen; Rundrücken.'),
+   seq_of(_DS_KEYS),
+   {'cam': [0.0, -4.6, 0.80], 'target': [0.0, 0.0, 0.62], 'lens': 40},
+   props=ds_props(),
+   soll={'BR': {'knieR': (100, 2), 'knieL': (0, 3), 'rumpf': (35, 2)}, 'BL': {'knieL': (100, 2), 'rumpf': (35, 2)}})

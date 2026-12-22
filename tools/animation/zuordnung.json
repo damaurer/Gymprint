@@ -1320,7 +1320,7 @@
   "motion": "a-dumbbell-side-bend"
  },
  "ex-dumbbell-side-squat": {
-  "motion": "m-db-side-squat"
+  "motion": "a-dumbbell-side-squat"
  },
  "ex-dumbbell-single-leg-hip-thrust": {
   "motion": "m-hip-thrust-db-one"

@@ -18,8 +18,10 @@ Stand, Fersen 20 cm; Hantel in der rechten Hand hängt seitlich, Neutralgriff; l
 ## Ablauf (eine Wiederholung beidseitig 5,6 s)
 
 1. **Schritt (0,0–0,6 s):** rechter Fuß 90 cm nach rechts, Fußspitze 15° außen.
-2. **Absenken (0,6–1,8 s):** rechtes Knie 0 → 100°, Becken 15 cm zurück und 40 cm nach rechts, 90 → 50 cm; Rumpf
-   35° vor; linkes Bein gestreckt. Hantel hängt senkrecht innen neben dem rechten Knie, sinkt 75 → 30 cm.
+2. **Absenken (0,6–1,8 s):** rechtes Knie 0 → 100° (Schienbein 30° vor), Becken 15 cm zurück und 67 cm nach rechts,
+   Hüftgelenke 94 → 55 cm, Hüfte 104°; Rumpf 35° vor; linkes Bein gestreckt (mit gestrecktem linkem Bein und
+   Knie 100° steht das Becken fast über dem rechten Fuß, 40 cm reichen nicht). Hantel hängt senkrecht 12 cm innen
+   neben dem rechten Knie, sinkt 83 → 33 cm.
 3. **Zurück (1,8–2,8 s):** über die rechte Ferse abdrücken, rechter Fuß zurück neben den linken.
 4. **Andere Seite (2,8–5,6 s):** Hantel in die linke Hand, gespiegelt.
 
@@ -28,8 +30,8 @@ Stand, Fersen 20 cm; Hantel in der rechten Hand hängt seitlich, Neutralgriff; l
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Rechter Fuß | neben dem linken | 90 cm rechts | flacher Schritt, 5 cm hoch |
-| Becken | 90 cm | 50 cm, 40 cm rechts | Bogen |
-| Hantel | 75 cm | 30 cm | senkrecht |
+| Becken | 94 cm | 55 cm, 67 cm rechts | Bogen |
+| Hantel | 83 cm (gestreckter Arm) | 33 cm | senkrecht |
 
 ## Bleibt ruhig
 
