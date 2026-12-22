@@ -16,7 +16,7 @@ Hang, Obergriff 55 cm, Arme gestreckt, Schultergelenke 164 cm, Hüftgelenke 113 
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Heben (0,0–1,4 s):** Hüfte 0 → 90°, Füße auf Hüfthöhe (113 cm), 90 cm vor der Hüfte.
+1. **Heben (0,0–1,4 s):** Hüfte 0 → 90°, Füße auf Hüfthöhe (113 cm), 85 cm vor der Hüfte.
 2. **Oben (1,4–1,6 s).**
 3. **Senken (1,6–3,4 s).**
 

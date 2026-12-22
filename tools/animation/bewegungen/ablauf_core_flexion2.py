@@ -248,3 +248,50 @@ mv('ex-leg-raises-lying', _LB2,
    {'cam': [-2.6, -1.4, 1.30], 'target': [0.0, -0.40, 0.70], 'lens': 34},
    props=G.flachbank(0.0, _LB2_END + 0.61, oben=FB_TOP), ground='none',
    soll={'A': {'knieR': (1, 3)}, 'O': {'huefteR': (45, 3), 'knieR': (1, 3)}})
+
+
+def _updown(at, up, hold, down):
+    """Schlüssel hin (Kosinus), halten, zurück: [(Bild, Name, Pose)] und Gesamtlänge."""
+    step_u, step_d = max(1, round(up / 5)), max(1, round(down / 5))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / up)))
+            for f in range(0, up - step_u // 2, step_u)]
+    keys.append((up, 'O', at(1.0)))
+    if hold:
+        keys.append((up + hold, 'O2', at(1.0)))
+    t0 = up + hold
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - t0) / down)))
+             for f in range(t0 + step_d, t0 + down - step_d // 2, step_d)]
+    return timed(keys, t0 + down)
+
+
+# ---------- #2450 Beinheben an der Klimmzugstange ----------
+_HL2, _HL2_KEYS = _updown(lambda e: hang_legs(hang_base(HK_GRIP), 90.0 * round(e, 4), 0.0, 0.0, foot=30.0), 34, 5, 43)
+mv('ex-leg-raises-pull-up-bar', _HL2,
+   ('Hang im Obergriff an der Klimmzugstange (225 cm), Hände 55 cm auseinander, Arme gestreckt; Beine gestreckt, '
+    'Füße frei über dem Boden.',
+    {'U14': 'Die gestreckten Beine heben im Viertelkreis nach vorn.',
+     'O': 'Oben: Hüfte 90°, Füße auf Hüfthöhe; kurz halten.',
+     'D57': 'Langsam senken.'},
+    'Arme, Becken, kein Pendeln.',
+    'Kein Pendeln.'),
+   seq_of(_HL2_KEYS),
+   {'cam': [-2.9, -2.0, 1.50], 'target': [0.0, -0.20, 1.35], 'lens': 32},
+   props=G.klimmzugstange(0.0), ground='none',
+   soll={'A': {'ellbogenR': (3, 3), 'knieR': (0, 3)}, 'O': {'huefteR': (90, 3), 'knieR': (0, 3)}})
+
+
+# ---------- #2451 Beinheben im Captain's Chair, Becken rollt ein ----------
+_SL, _SL_KEYS = _updown(lambda e: hang_legs(cc_pose(0.0), 110.0 * round(e, 4), 0.0, 15.0 * round(e, 4), foot=30.0),
+                        19, 24, 43)
+mv('ex-leg-raises-standing', _SL,
+   ("Captain's Chair: Unterarme auf den Polstern (Ellbogen 90°), Hände an den Griffen, Rücken am Polster; Beine "
+    'hängen gestreckt.',
+    {'U8': 'Die gestreckten Beine heben zügig.',
+     'O': 'Oben: Hüfte 110°, das Becken rollt vom Polster ein, Beine über der Waagrechten; 1 s halten.',
+     'D61': 'Langsam senken.'},
+    'Oberkörper, Unterarme.',
+    'Beine nicht fallen lassen.'),
+   seq_of(_SL_KEYS),
+   {'cam': [-2.2, -2.6, 1.40], 'target': [0.0, -0.20, 1.05], 'lens': 36},
+   props=cc_props(_SL['A']), ground='none',
+   soll={'A': {'ellbogenR': (90, 3)}, 'O': {'huefteR': (110, 3), 'knieR': (0, 3)}})
