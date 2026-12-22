@@ -210,7 +210,7 @@
   "motion": "m-balance-board"
  },
  "ex-ball-crunches": {
-  "motion": "m-ball-pull-in"
+  "motion": "a-ball-crunches"
  },
  "ex-ball-leg-curl": {
   "motion": "a-ball-leg-curl"

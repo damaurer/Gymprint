@@ -4,7 +4,7 @@ docs/bewegungsablaeufe/core_flexion/<slug>.md; SOLL hält die Werte der Beschrei
 import math
 
 import geraete as G
-from ablauf_lib import ROOT0, joint
+from ablauf_lib import ROOT0, dir_to, joint
 
 M = {}
 SPEC = {}
@@ -446,3 +446,76 @@ mv('ex-alternate-heel-touchers', _HT,
    {'cam': [-2.4, -2.4, 1.30], 'target': [0.0, -0.40, 0.15], 'lens': 38},
    props=[mat(_HT_B)], ground='floor',
    soll={'M': {'knieR': (90, 6)}})
+
+
+# ---------- #2405 Knieanziehen im Stütz auf dem Gymnastikball ----------
+# Hände flach unter den Schultern wie in der hohen Planke (Schultergelenke ruhen in derselben Höhe), Hüftbeugung h und
+# Kniebeugung k; die Rumpfneigung ist so gewählt, dass die Auflage (Schienbein, zum Schluss der Spann) genau auf der
+# Kuppe des Balls (Ø 65 cm) liegt; der Ball steht unter der Auflage.
+BC_R = 0.325
+BC_SKIN = 0.045                       # Abstand Knochenlinie – Haut an Schienbein und Spann
+
+
+def _bc_legs(p, h, k, lean):
+    t = math.radians(90.0 - lean + h)                    # Oberschenkel: Winkel unter der Waagerechten nach hinten
+    s = t - math.radians(k)
+    for sd in ('L', 'R'):
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, math.cos(t), -math.sin(t)])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, math.cos(s), -math.sin(s)])
+        f = s - math.radians(25.0)                        # Fuß gestreckt, leicht nach unten
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, math.cos(f), -math.sin(f)])
+    return p
+
+
+def _bc_contact(p, u):
+    """Auflagepunkt auf der Knochenlinie: u 0 … 1 Schienbein (Knie → Sprunggelenk), 1 … 2 Fuß."""
+    from lib import fk
+    f = fk(p, ROOT0)
+    a, b = f['shinR'] if u <= 1 else f['footR']
+    w = u if u <= 1 else u - 1
+    return [a[i] + (b[i] - a[i]) * w for i in range(3)]
+
+
+def bc_pose(h, k, u):
+    from ablauf_anti_extension import HP_ALPHA, hands_flat, pike
+    from ablauf_lib import body
+    ref = hands_flat(pike(HP_ALPHA, 0))
+    S0 = joint(ref, 'upperarmR')
+
+    def build(lean):
+        p = _bc_legs(body((0.0, 0.0, 0.6), lean, head=lean - 10), h, k, lean)
+        S = joint(p, 'upperarmR')
+        p['dy'] += S0[1] - S[1]
+        p['dz'] += S0[2] - S[2]
+        return p
+
+    lo, hi = 40.0, 120.0
+    want = 2 * BC_R + BC_SKIN
+    for _ in range(40):
+        m = (lo + hi) / 2
+        c = _bc_contact(build(m), u)
+        lo, hi = (lo, m) if c[2] > want else (m, hi)
+    p = hands_flat(build(m), -S0[1])
+    c = _bc_contact(p, u)
+    p.update(BALLx=0.0, BALLy=c[1], BALLz=BC_R)
+    return p
+
+
+def bc_at(f):
+    return bc_pose(110.0 * f, 120.0 * f, 0.75 + 0.75 * f)
+
+
+_BC = {'A': bc_at(0.0), 'Z1': bc_at(1 / 3), 'Z2': bc_at(2 / 3), 'B': bc_at(1.0)}
+mv('ex-ball-crunches', _BC,
+   ('Hoher Stütz: Hände flach unter den Schultern, Arme gestreckt; Schienbeine auf der Kuppe des Gymnastikballs '
+    '(Ø 65 cm), Körper gerade.',
+    {'Z1': 'Hüfte und Knie beugen sich, der Ball rollt zu den Händen.',
+     'B': 'Knie unter der Brust (Hüfte 110°, Knie 120°), der Spann liegt oben auf dem Ball, das Becken steigt.',
+     'A': 'Langsam strecken, der Ball rollt zurück bis zum geraden Körper.'},
+    'Arme gestreckt, Schultern über den Händen.',
+    'Hände und Ball am Boden.'),
+   [['A', 'Z1', 10], ['Z1', 'Z2', 10], ['Z2', 'B', 9], ['B', 'Z2', 13], ['Z2', 'Z1', 13], ['Z1', 'A', 12]],
+   {'cam': [-3.0, -0.60, 1.10], 'target': [0.0, -0.60, 0.45], 'lens': 34},
+   props=[G.matte((0.0, -0.80), laengs='y'), {'t': 'ball', 'r': BC_R, 'pt': 'BALL', 'color': '#3B4A6B'}],
+   ground='clamp',
+   soll={'A': {'ellbogenR': (0, 4)}, 'B': {'huefteR': (114, 8), 'knieR': (120, 5), 'ellbogenR': (0, 4)}})

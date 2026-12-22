@@ -13,20 +13,21 @@ Im Liegestütz mit den Schienbeinen auf dem Gymnastikball: Knie zur Brust ziehen
 ## Ausgangsposition
 
 Hoher Stütz: Hände unter den Schultern, Arme gestreckt; Schienbeine liegen auf der Ballkuppe, Körper gerade von Kopf bis
-Fuß, Schultergelenke 59 cm, Hüfte 60 cm.
+Fuß, Schultergelenke 59 cm, Hüfte 66 cm (die Schienbeine liegen auf der Kuppe 69 cm hoch, der Körper steigt leicht
+an).
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Anziehen (0,0–1,2 s):** Hüfte 0 → 110°, Knie 0 → 120°; Ball rollt 55 cm zu den Händen, Füße liegen jetzt mit den
-   Rissen oben auf dem Ball. Becken steigt 60 → 75 cm.
+1. **Anziehen (0,0–1,2 s):** Hüfte 0 → 110°, Knie 0 → 120°; Ball rollt 40 cm zu den Händen, Füße liegen jetzt mit den
+   Rissen oben auf dem Ball. Becken steigt 66 → 84 cm.
 2. **Strecken (1,2–2,8 s):** Ball rollt zurück, Körper gerade.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ball | 95 cm hinter den Händen | 40 cm hinter den Händen | rollt geradlinig |
-| Knie | 55 cm | 50 cm, unter der Brust | Bogen nach vorn |
+| Ball | 119 cm hinter den Händen | 79 cm hinter den Händen | rollt geradlinig |
+| Knie | 68 cm | 39 cm, unter der Brust (42 cm hinter den Händen) | Bogen nach vorn |
 
 ## Bleibt ruhig
 
