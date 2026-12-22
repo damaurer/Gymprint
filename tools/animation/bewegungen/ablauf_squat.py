@@ -1987,3 +1987,72 @@ mv('ex-jefferson-squats', _JF,
    {'cam': [-2.3, -2.3, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 32},
    props=_GR.langhantel('BB', achse='y', scheibe=SQ_PLATE),
    soll={'B': {'knieR': (115, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2344 Goblet-Kniebeuge mit Kettlebell ----------
+# Kettlebell 16 kg aufrecht an den Hörnern, Kugel am Brustbein; Fersen 45 cm, Fußspitzen 20° außen. Absenken wie die
+# Goblet-Kniebeuge #2339 bis Knie 145°, Rumpf 15° vor; die Knie gehen weiter nach außen, die Ellbogen liegen unten innen
+# an den Knien (0,4 s).
+KG_R = 0.105
+KG_FWD, KG_Z = 0.22, 1.35          # Griffmitten vor der Schultermitte, Höhe im Stand (Schultern 143,7)
+
+
+def kg_goblet(p, t=0.0, half=0.075):
+    """Kettlebell aufrecht an den Hörnern vor dem Brustbein (folgt den Schultern); t (0–1) dreht die Ellbogen zu den
+    Knien (Innenseite)."""
+    from ablauf_lib import hand_to
+    sm = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    y, z = sm[1] - KG_FWD, KG_Z + (sm[2] - 1.437)
+    f = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        K = f['shin' + sd][0]
+        d = [K[0] - sx * 0.06 - S[0], K[1] - S[1], K[2] + 0.04 - S[2]]
+        n = math.sqrt(sum(v * v for v in d))
+        pole = [(1 - t) * v0 + t * v1 / n for v0, v1 in zip([sx * 0.5, 0.0, -1.0], d)]
+        p = hand_to(p, sd, [sx * half, y, z], pole)
+    q = dict(p, KBx=0.0, KBy=y, KBz=z - 0.03 - KG_R + 0.01)
+    for sd, sx in (('L', 1), ('R', -1)):
+        q.update({'H' + sd + 'x': sx * half, 'H' + sd + 'y': y, 'H' + sd + 'z': z + 0.035,
+                  'B' + sd + 'x': sx * half * 0.8, 'B' + sd + 'y': y, 'B' + sd + 'z': z - 0.035})
+    return q
+
+
+KG_LOW = (145.0, 15.0, 0.12)
+KG_KX = (0.65, 1.0)
+
+
+def kg_pose(s, t=None):
+    k = [GB_TOP_K[i] + (KG_LOW[i] - GB_TOP_K[i]) * s for i in range(3)]
+    return kg_goblet(gb_body(*k, kx=KG_KX[0] + (KG_KX[1] - KG_KX[0]) * s), t=s * s if t is None else t)
+
+
+GB_TOP_K = (4.0, 0.0, 0.0)
+
+
+def kg_poses():
+    T = kg_pose(0.0)
+    keys = [(0, 'T', T)]
+    for f in range(6, 48, 6):
+        keys.append((f, 'D%d' % f, kg_pose(0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    B = kg_pose(1.0)
+    keys += [(48, 'B', B), (58, 'B1', B)]
+    for f in range(64, 86, 6):
+        keys.append((f, 'U%d' % f, kg_pose(0.5 + 0.5 * math.cos(math.pi * (f - 58) / 28))))
+    keys.append((86, 'T1', T))
+    return timed(keys, 96)
+
+
+_KG, _KG_KEYS = kg_poses()
+mv('ex-kb-goblet', _KG,
+   ('Kettlebell 16 kg aufrecht (Kugel unten), beide Hände an den Hörnern, Kugel am Brustbein, Henkel 141 cm; Ellbogen '
+    'unten; Fersen 45 cm, Fußspitzen 20° außen.',
+    {'D24': 'Absenken zwischen die Beine, die Knie gehen nach außen.',
+     'B': 'Unten (0,4 s): Knie 145°, Rumpf 15° vor, Hüftgelenk 25 cm; Henkel 71 cm; Ellbogen innen an den Knien.',
+     'U70': 'Aufstehen.'},
+    'Kettlebell an der Brust, Fersen.',
+    'Kettlebell schaukelt.'),
+   seq_of(_KG_KEYS),
+   {'cam': [-1.8, -2.8, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=LU.horns_props(KG_R, OL['KB_YELLOW']),
+   soll={'B': {'knieR': (145, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})
