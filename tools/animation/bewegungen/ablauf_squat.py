@@ -1357,14 +1357,31 @@ mv('ex-front-barbell-squat-to-a-bench', _CX,
 # Langhantel 2 × 20 kg (Bumper) aus dem Power Rack (Haken 135 cm) auf den vorderen Schultern, Clean-Griff 55 cm, Ellbogen
 # hoch (Oberarme waagrecht); Fersen 40 cm, Fußspitzen 15° außen. Absenken in 2,0 s zwischen die Beine bis Knie 150°
 # (Oberschenkel auf den Waden), Knie vor und außen, Rumpf 15° vor, Becken 12 cm zurück; Umkehr 0,2 s, aufrichten 1,4 s, oben 0,4 s.
-FQ_POLE = (0.5, -1.0, 0.15)    # Ellbogen vorn hoch, Oberarme waagrecht
+def rack_arm(p, side, bar, gx, pole, wrist=(0.8, 0.6)):
+    """Frontgriff mit gestrecktem Handgelenk: Handgelenk vor und unter der Stange, Hand zeigt zur Stange (Finger
+    darunter), Ellbogen Richtung pole."""
+    from lib import _two_bone
+    from ablauf_carry import _blen
+    from ablauf_lib import dir_to
+    sx = 1 if side == 'L' else -1
+    B = [bar[0] + sx * gx, bar[1], bar[2]]
+    d = 0.45 * _blen('hand' + side)
+    W = [B[0], B[1] - d * wrist[0], B[2] - d * wrist[1]]
+    S = joint(p, 'upperarm' + side)
+    E, W2 = _two_bone(S, W, _blen('upperarm' + side), _blen('forearm' + side), list(pole))
+    hd = [B[i] - W2[i] for i in range(3)]
+    return dict(p, **{'upperarm' + side: dir_to('upperarm' + side, [E[i] - S[i] for i in range(3)]),
+                      'forearm' + side: dir_to('forearm' + side, [W2[i] - E[i] for i in range(3)]),
+                      'hand' + side: dir_to('hand' + side, hd)})
 
 
-def fq_rack(p, fwd=0.11, up=0.03, gx=0.275):
+def fq_rack(p, fwd=0.11, up=0.03, gx=0.275, pole=(0.3, -1.0, -0.05)):
     S = [joint(p, 'upperarm' + sd) for sd in 'LR']
     m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
-    return OL['lb_set'](p, [m[0], m[1] - fwd, m[2] + up], gx,
-                        pole=lambda sx: [sx * FQ_POLE[0], FQ_POLE[1], FQ_POLE[2]])
+    bar = [m[0], m[1] - fwd, m[2] + up]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = rack_arm(p, sd, bar, gx, [sx * pole[0], pole[1], pole[2]])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
 
 
 FQ_TOP = (4.0, 0.0, 0.0)
@@ -1514,3 +1531,46 @@ mv('ex-front-squats', _FS,
    SB_CAM,
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.35, ablage=0.60),
    soll={'B': {'knieR': (115, 2), 'rumpf': (18, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2338 Frontkniebeuge ----------
+# Frontgriff (Hände 55 cm, Stange auf den Fingern, Handgelenke gestreckt, Ellbogen vorn), Fersen 40 cm. Absenken bis
+# Knie 130°, Rumpf 0 → 20° vor; das Becken geht 20 cm hinter die Sprunggelenke, damit die Stange über der Fußmitte
+# bleibt.
+FX_LOW = (130.0, 20.0, 0.205)
+FX_KX = 0.45
+
+
+def fx_pose(knee, lean, hy):
+    return fq_rack(bx_body(knee, lean, hy, FX_KX, x=SQ_FEET['x'], out=SQ_FEET['out']))
+
+
+def fx_poses():
+    T, B = fx_pose(*FQ_TOP), fx_pose(*FX_LOW)
+    keys = [(0, 'T', T)]
+    for f in range(6, 48, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * f / 48)
+        keys.append((f, 'D%d' % f, fx_pose(*[FQ_TOP[i] + (FX_LOW[i] - FQ_TOP[i]) * s for i in range(3)])))
+    keys += [(48, 'B', B), (53, 'B1', B)]
+    for f in range(59, 86, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 53) / 33)
+        keys.append((f, 'U%d' % f, fx_pose(*[FX_LOW[i] + (FQ_TOP[i] - FX_LOW[i]) * s for i in range(3)])))
+    keys.append((86, 'T1', T))
+    return timed(keys, 96)
+
+
+_FX, _FX_KEYS = fx_poses()
+mv('ex-frontsq', _FX,
+   ('Langhantel 2 × 20 kg aus dem Power Rack (Haken 135 cm) auf den vorderen Deltamuskeln am Hals (147 cm), senkrecht '
+    'über der Fußmitte; Hände 55 cm, Stange auf den Fingern, Handgelenke gestreckt; Oberarme waagrecht, Ellbogen '
+    '137° gebeugt, 140 cm hoch; Fersen 40 cm, Fußspitzen 15° außen; Rumpf senkrecht.',
+    {'D24': 'Absenken: Knie vor und außen, Becken nach hinten, Rumpf neigt sich.',
+     'B': 'Unten: Knie 130°, Hüfte 120°, Rumpf 20° vor, Hüftgelenk 34 cm und 20 cm hinter den Sprunggelenken, Knie '
+          '18 cm vor; Stange 84 cm über der Fußmitte, Oberarme waagrecht.',
+     'U71': 'Aufrichten: Ellbogen führen nach oben, Brust hoch.'},
+    'Stange auf den Schultern, Oberarme waagrecht, Fersen.',
+    'Ellbogen sinken (Stange rollt nach vorn); Rumpf kippt über 25°; Stange in den Händen getragen.'),
+   seq_of(_FX_KEYS),
+   SB_CAM,
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.35, ablage=0.60),
+   soll={'B': {'knieR': (130, 2), 'rumpf': (20, 2)}, 'T': {'knieR': (4, 2)}})

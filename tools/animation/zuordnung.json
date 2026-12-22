@@ -1620,7 +1620,7 @@
   "motion": "m-front-raise-alt"
  },
  "ex-frontsq": {
-  "motion": "m-squat-front"
+  "motion": "a-frontsq"
  },
  "ex-full-range-of-motion-lat-pulldown": {
   "motion": "m-pulldown-cross"

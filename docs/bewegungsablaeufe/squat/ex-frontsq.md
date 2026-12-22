@@ -15,17 +15,17 @@ Schulter).
 ## Ausgangsposition
 
 - Füße: Fersen 40 cm, Fußspitzen 15° außen.
-- Stange: auf dem vorderen Deltamuskel, berührt den Hals, 142 cm hoch, senkrecht über der Fußmitte.
+- Stange: auf dem vorderen Deltamuskel, berührt den Hals, 147 cm hoch, senkrecht über der Fußmitte.
 - Griff (olympischer Frontgriff): Hände 55 cm auseinander, Stange liegt auf den Fingern (Finger 2–4 unter der
-  Stange, Handflächen nach oben), Handgelenke 80° gestreckt; Oberarme waagrecht nach vorn, Ellbogen 140° gebeugt,
-  Ellbogenspitzen 25 cm vor der Stange, 140 cm hoch.
+  Stange, Handflächen nach oben), Handgelenke 80° gestreckt; Oberarme waagrecht nach vorn, Ellbogen 137° gebeugt,
+  Ellbogenspitzen 15 cm vor der Stange (25 cm vor den Schultergelenken), 140 cm hoch.
 - Rumpf senkrecht, Blick geradeaus.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Knie 16 cm vor (10 cm über die Zehen) und 5 cm außen, Becken 6 cm nach hinten, Rumpf
-   0 → 20° vor. Hüftgelenk 90 → 42 cm, Knie 130°, Hüfte 105°, Sprunggelenk 38°. Stange 142 → 96 cm, über der
-   Fußmitte. Oberarme bleiben waagrecht (Ellbogen 2 cm tiefer höchstens).
+1. **Absenken (0,0–2,0 s):** Knie 18 cm vor und 4 cm außen, Becken 20 cm nach hinten, Rumpf 0 → 20° vor.
+   Hüftgelenk 90 → 34 cm, Knie 130°, Hüfte 120°. Stange 147 → 84 cm, über der Fußmitte (bei Knie 130° und
+   Rumpf 20° bleibt sie nur so über der Fußmitte). Oberarme bleiben waagrecht (Ellbogen 2 cm tiefer höchstens).
 2. **Umkehr (2,0–2,2 s).**
 3. **Aufrichten (2,2–3,6 s):** Ellbogen führen nach oben, Brust hoch, Knie strecken.
 4. **Oben (3,6–4,0 s).**
@@ -34,10 +34,10 @@ Schulter).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 142 cm | 96 cm | senkrecht über der Fußmitte |
-| Ellbogen | 140 cm, 25 cm vor der Stange | 94 cm | parallel zur Stange |
-| Hüftgelenk | 90 cm | 42 cm, 6 cm hinten | fast senkrecht |
-| Knie | 45 cm | 38 cm, 16 cm vor | Bogen nach vorn |
+| Stange | 147 cm | 84 cm | senkrecht über der Fußmitte |
+| Ellbogen | 140 cm, 15 cm vor der Stange | 81 cm | parallel zur Stange |
+| Hüftgelenk | 90 cm | 34 cm, 20 cm hinten | schräg nach hinten unten |
+| Knie | 49 cm | 44 cm, 18 cm vor | Bogen nach vorn |
 
 ## Bleibt ruhig
 
@@ -49,4 +49,4 @@ Ellbogen sinken (Stange rollt nach vorn); Rumpf kippt über 25°; Stange in den 
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Vorn rechts, Höhe 100 cm (im Profil verdecken die Scheiben den Körper).
