@@ -1935,3 +1935,49 @@ mv('ex-flat-bench-leg-pull-in', _FB,
    {'cam': [-2.6, -1.4, 1.30], 'target': [0.0, -0.40, 0.60], 'lens': 34},
    props=G.flachbank(0.0, _FB_END + 0.61, oben=FB_TOP), ground='none',
    soll={'A': {'knieR': (1, 3)}, 'B': {'huefteR': (110, 4), 'knieR': (120, 4)}})
+
+
+# ---------- #2432 Frosch-Sit-up ----------
+# Rückenlage, Fußsohlen aneinander (Sprunggelenke 4 cm neben der Mitte, Fersen vor dem Gesäß), Knie nach außen und
+# unten; Arme gekreuzt (bf_arms w 0). Brust rollt 40° ein, der Rumpf hebt um die Hüftgelenke (cf_curl).
+FS_HEEL = 0.40                        # Sprunggelenke vor den Hüftgelenken
+FS_POLE = 0.0                         # Knie: Höhe der Polrichtung (Knie knapp über dem Boden)
+
+
+def frog_legs(p):
+    from ablauf_lib import ankle_to
+    h = joint(p, 'thighR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.045, h[1] - FS_HEEL, 0.10], (sx * 1.0, -0.1, FS_POLE))
+        p['foot' + sd] = dir_to('foot' + sd, [-sx * 0.25, -0.75, -0.6])
+    return p
+
+
+def fs_pose(base, theta, thor):
+    return bf_arms(frog_legs(cf_curl(base, theta, thor)), 0.0)
+
+
+def fs_poses():
+    base = cf_base()
+
+    def at(e):
+        return fs_pose(base, 0.0, round(40.0 * e, 3))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 29))) for f in (0, 7, 14, 21)]
+    keys += [(29, 'O', at(1.0)), (53, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 53) / 29))) for f in (60, 67, 74)]
+    return timed(keys, 82), base
+
+
+(_FS, _FS_KEYS), _FS_B = fs_poses()
+mv('ex-frog-sit-ups', _FS,
+   ('Rückenlage, Fußsohlen aneinander, Fersen vor dem Gesäß, Knie fallen nach außen (Hüfte 50° gebeugt und 50° '
+    'abgespreizt); Arme vor der Brust gekreuzt, Hände an den Gegenschultern.',
+    {'U14': 'Die Lende drückt flach, der Oberkörper rollt auf.',
+     'O': 'Oben: Brustwirbelsäule 40°, Linie Hüfte–Schulter 20° über dem Boden; 1 s halten.',
+     'D67': 'Langsam ablegen.'},
+    'Füße zusammen, Knie außen, Arme gekreuzt.',
+    'Knie schließen sich nicht.'),
+   seq_of(_FS_KEYS),
+   {'cam': [-2.4, -1.6, 1.20], 'target': [0.0, -0.35, 0.20], 'lens': 36},
+   props=[mat(_FS_B)], ground='floor',
+   soll={'A': {'huefteR': (52, 4)}})

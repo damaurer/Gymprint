@@ -19,7 +19,7 @@ Rückenlage; Fußsohlen aneinander, Fersen 35 cm vor dem Gesäß, Knie nach auß
 ## Ablauf (eine Wiederholung 3,4 s)
 
 1. **Aufrollen (0,0–1,2 s):** Lendenwirbelsäule drückt flach, Oberkörper rollt auf: Brustwirbelsäule 40°, Rumpf 20°
-   vom Boden; Schultergelenke 8 → 30 cm.
+   vom Boden; Schultergelenke 9 → 26 cm.
 2. **Halten (1,2–2,2 s).**
 3. **Ablegen (2,2–3,4 s).**
 
@@ -27,7 +27,7 @@ Rückenlage; Fußsohlen aneinander, Fersen 35 cm vor dem Gesäß, Knie nach auß
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenk | 8 cm | 30 cm | Bogen |
+| Schultergelenk | 9 cm | 26 cm | Bogen |
 
 ## Bleibt ruhig
 
