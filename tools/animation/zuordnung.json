@@ -1533,7 +1533,7 @@
   "motion": "m-elbow-circles-fwd"
  },
  "ex-frankenstein-squat": {
-  "motion": "m-squat-frankenstein"
+  "motion": "a-frankenstein-squat"
  },
  "ex-freehand-jump-squat": {
   "motion": "a-freehand-jump-squat"

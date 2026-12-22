@@ -1216,3 +1216,72 @@ mv('ex-dumbbell-thruster', _TH,
    {'cam': [-3.5, -3.5, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 38},
    props=df_props(),
    soll={'B': {'knieR': (120, 2), 'rumpf': (18, 2)}, 'O': {'ellbogenR': (5, 4)}})
+
+
+# ---------- #2333 Frankenstein-Kniebeuge ----------
+# Langhantel mit 2 × 10-kg-Bumpern vorn auf den Deltamuskeln, beide Arme gestreckt waagrecht nach vorn (Hände 35 cm);
+# Fersen 35 cm, Fußspitzen 15° außen. Absenken in 2,2 s bis Knie 140° (Oberschenkel auf den Waden), Rumpf 12° vor,
+# Stange über der Fußmitte; unten 0,2 s, aufrichten 1,6 s, oben 0,4 s.
+FR_GX = 0.175             # Hände 35 cm auseinander
+FR_FEET = dict(x=0.175, out=15.0)
+
+
+def fr_arms(p, fwd=0.11, up=0.03):
+    """Stange auf den vorderen Deltamuskeln (fwd vor, up über der Schultermitte); Arme gestreckt waagrecht nach vorn,
+    Hände FR_GX neben der Mitte."""
+    f = fk(p, ROOT0)
+    S = [f['upperarm' + sd][0] for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    for sd, sx, Sd in (('L', 1, S[0]), ('R', -1, S[1])):
+        dx = sx * FR_GX - Sd[0]
+        p = OL['arm_exact'](p, sd, [sx * FR_GX, Sd[1] - math.sqrt(0.6085 ** 2 - dx * dx), Sd[2]], [sx * 0.3, 0.0, -1.0])
+    return dict(p, BBx=m[0], BBy=m[1] - fwd, BBz=m[2] + up)
+
+
+def fr_front(knee, lean, ty=SQ_Y):
+    def f(h):
+        return fr_arms(sq_body(knee, lean, h, **FR_FEET))
+    h0, h1 = 0.0, 0.05
+    e0, e1 = f(h0)['BBy'] - ty, f(h1)['BBy'] - ty
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - ty
+    return f(h1)
+
+
+FR_TOP = (4.0, 0.0)
+FR_LOW = (140.0, 12.0)
+FR_PLATE = (0.225, 0.045, '#2E7D4F')    # 10-kg-Bumper, grün
+
+
+def fr_poses():
+    T, B = fr_front(*FR_TOP), fr_front(*FR_LOW)
+    keys = [(0, 'T', T)]
+    for f in range(6, 53, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * f / 53)
+        keys.append((f, 'D%d' % f, fr_front(*[FR_TOP[i] + (FR_LOW[i] - FR_TOP[i]) * s for i in range(2)])))
+    keys += [(53, 'B', B), (58, 'B1', B)]
+    for f in range(64, 96, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 58) / 38)
+        keys.append((f, 'U%d' % f, fr_front(*[FR_LOW[i] + (FR_TOP[i] - FR_LOW[i]) * s for i in range(2)])))
+    keys.append((96, 'T1', T))
+    return timed(keys, 106)
+
+
+_FR, _FR_KEYS = fr_poses()
+mv('ex-frankenstein-squat', _FR,
+   ('Langhantel mit 2 × 10-kg-Bumpern (Ø 45 cm) vorn auf den Deltamuskeln am Hals, 147 cm, über der Fußmitte; beide '
+    'Arme gestreckt waagrecht nach vorn, Hände 35 cm auseinander, Handflächen nach unten; Fersen 35 cm, Fußspitzen 15° '
+    'außen.',
+    {'D24': 'Absenken zwischen die Beine: Knie vor, Becken leicht zurück, Rumpf fast aufrecht; die Arme bleiben '
+            'waagrecht und halten die Stange auf der Ablage.',
+     'B': 'Unten: Knie 140°, Oberschenkel auf den Waden, Rumpf 12° vor, Hüftgelenk 32 cm; Stange 84 cm, Hände 80 cm.',
+     'U76': 'Aufrichten mit Druck über die vordere Ferse.'},
+    'Arme waagrecht, Stange liegt still am Hals.',
+    'Arme sinken; Stange rollt vor; Rumpf kippt.'),
+   seq_of(_FR_KEYS),
+   {'cam': [-2.3, -2.9, 0.90], 'target': [0.0, -0.10, 0.85], 'lens': 33},
+   props=_GR.langhantel('BB', scheibe=FR_PLATE),
+   soll={'B': {'knieR': (140, 2), 'rumpf': (12, 2)}, 'T': {'knieR': (4, 2)}})

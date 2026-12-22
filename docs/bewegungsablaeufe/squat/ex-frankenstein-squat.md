@@ -13,14 +13,16 @@ setzen, die Stange bleibt nur durch die Schulterablage liegen.
 
 ## Ausgangsposition
 
-Fersen 35 cm, Fußspitzen 15° außen; Stange auf den vorderen Deltamuskeln am Hals, 142 cm; beide Arme gestreckt
+Fersen 35 cm, Fußspitzen 15° außen; Stange auf den vorderen Deltamuskeln am Hals, 147 cm (3 cm über den
+Schultergelenken), über der Fußmitte; beide Arme gestreckt
 waagrecht nach vorn (Schulter 90° gebeugt), Hände 35 cm auseinander, Handflächen nach unten, Schultern 2 cm vorgeschoben
 (Ablage), Brustwirbelsäule gerade.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Absenken (0,0–2,2 s):** zwischen die Beine: Knie 18 cm vor, Becken 5 cm zurück, Rumpf 12° vor; Hüftgelenk
-   90 → 33 cm, Oberschenkel auf den Waden. Stange 142 → 90 cm. Arme bleiben waagrecht (Hände 139 → 87 cm).
+1. **Absenken (0,0–2,2 s):** zwischen die Beine: Knie 27 cm vor, Becken 10 cm zurück, Rumpf 12° vor; Hüftgelenk
+   93 → 32 cm, Knie 140°, Oberschenkel auf den Waden (bei Rumpf 12° und Stange über der Fußmitte gehen die Knie so
+   weit vor). Stange 147 → 84 cm. Arme bleiben waagrecht (Hände 144 → 80 cm).
 2. **Unten (2,2–2,4 s).**
 3. **Aufrichten (2,4–4,0 s):** Druck über die vordere Ferse.
 4. **Oben (4,0–4,4 s).**
@@ -29,9 +31,9 @@ waagrecht nach vorn (Schulter 90° gebeugt), Hände 35 cm auseinander, Handfläc
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 142 cm | 90 cm | senkrecht |
-| Hände | 139 cm, 60 cm vor der Brust | 87 cm | parallel zur Stange |
-| Hüftgelenk | 90 cm | 33 cm | senkrecht |
+| Stange | 147 cm | 84 cm | senkrecht |
+| Hände | 144 cm, 44 cm vor der Brust (gestreckter Arm) | 80 cm | parallel zur Stange |
+| Hüftgelenk | 93 cm | 32 cm, 10 cm zurück | fast senkrecht |
 
 ## Bleibt ruhig
 
@@ -43,4 +45,4 @@ Arme sinken; Stange rollt vor; Rumpf kippt.
 
 ## Kamera
 
-Profil von rechts, Höhe 90 cm.
+Von vorn rechts 38°, Höhe 90 cm (im Profil verdeckt die Scheibe Kopf und Schultern).
