@@ -18,7 +18,7 @@ Boden.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Heben (0,0–1,4 s):** Hüfte 5 → 90°, Fersen bis 95 cm über der Hüfte.
+1. **Heben (0,0–1,4 s):** Hüfte 5 → 90°, Sprunggelenke bis 94 cm über dem Boden, senkrecht über der Hüfte.
 2. **Oben (1,4–1,6 s).**
 3. **Senken (1,6–3,6 s):** bis Fersen 8 cm.
 
@@ -26,7 +26,7 @@ Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fersen | 8 cm | 95 cm | Viertelkreis |
+| Fersen | 8 cm | Sprunggelenke 94 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

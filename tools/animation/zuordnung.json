@@ -2487,7 +2487,7 @@
   "motion": "m-knee-to-chest-one"
  },
  "ex-lying-legraise": {
-  "motion": "m-leg-raise"
+  "motion": "a-lying-legraise"
  },
  "ex-lying-machine-squat": {
   "motion": "a-lying-machine-squat"

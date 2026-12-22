@@ -359,3 +359,33 @@ mv('ex-levitation-crunch', _LC,
    {'cam': [-2.4, -1.6, 1.20], 'target': [0.0, -0.35, 0.25], 'lens': 36},
    props=[mat(_LC_B)], ground='floor',
    soll={'A': {'knieR': (90, 3)}, 'O': {'knieR': (90, 3)}})
+
+
+# ---------- #2454 Beinheben, Hände unter dem Gesäß ----------
+def arms_under(p):
+    """Arme gestreckt am Körper, Hände flach unter dem Gesäß."""
+    from ablauf_carry import arm_exact
+    h = joint(p, 'thighR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * 0.10, h[1] - 0.08, 0.03], [sx * 1.0, 0.0, 0.3])
+    return p
+
+
+def ll_pose(base, e):
+    e = round(e, 4)
+    return arms_under(roll_legs(base, 0.0, world=3.0 + 87.0 * e, knee=10.0, foot=-60.0))
+
+
+_LL_B = cf_base()
+_LL, _LL_KEYS = _updown(lambda e: ll_pose(_LL_B, e), 34, 5, 47)
+mv('ex-lying-legraise', _LL,
+   ('Rückenlage, Hände flach unter dem Gesäß; Beine gestreckt (Knie 10°), Fersen knapp über dem Boden.',
+    {'U14': 'Die Beine heben im Viertelkreis.',
+     'O': 'Oben: Beine senkrecht über der Hüfte; kurz halten.',
+     'D57': 'Langsam senken, die Fersen schlagen nicht auf.'},
+    'Rücken am Boden, Hände unter dem Gesäß.',
+    'Kein Hohlkreuz.'),
+   seq_of(_LL_KEYS),
+   {'cam': [-2.6, -1.2, 1.10], 'target': [0.0, -0.45, 0.40], 'lens': 34},
+   props=[mat(_LL_B)], ground='floor',
+   soll={'A': {'knieR': (10, 3)}, 'O': {'knieR': (10, 3)}})
