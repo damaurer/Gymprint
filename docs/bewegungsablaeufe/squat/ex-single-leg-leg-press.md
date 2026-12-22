@@ -13,11 +13,11 @@ Einbeinige Beinpresse: nur der rechte Fuß steht mittig auf der Platte, der link
 ## Ausgangsposition
 
 Wie [Beinpresse](ex-legpress.md); rechter Fuß mittig (vor der rechten Hüfte), Fußspitze 10° außen; linkes Bein gebeugt,
-Fuß flach auf dem Rahmen neben dem Sitz. Rechtes Knie 10°.
+Fuß flach am Boden vor dem Sitz, neben dem Grundrahmen. Rechtes Knie 10°.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Schlitten 45 cm zurück, rechtes Knie 10 → 90°, zeigt über den zweiten Zeh.
+1. **Absenken (0,0–2,0 s):** Schlitten 25 cm zurück, rechtes Knie 10 → 90°, zeigt über den zweiten Zeh.
 2. **Umkehr (2,0–2,2 s).**
 3. **Drücken (2,2–3,6 s):** über die Ferse bis Knie 10°.
 4. **Oben (3,6–4,0 s).** Nach dem Satz Seitenwechsel.
@@ -26,7 +26,7 @@ Fuß flach auf dem Rahmen neben dem Sitz. Rechtes Knie 10°.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fußplatte | oben | 45 cm zurück | 45°-Gerade |
+| Fußplatte | oben | 25 cm zurück | 45°-Gerade |
 | Rechtes Knie | 10° | 90° | Bogen |
 
 ## Bleibt ruhig
@@ -39,4 +39,4 @@ Becken kippt; Knie nach innen.
 
 ## Kamera
 
-Halbprofil vorn rechts, Höhe 100 cm.
+Von rechts hinten, Höhe 170 cm (von vorn verdeckt die Fußplatte das Bein).

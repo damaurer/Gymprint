@@ -3982,3 +3982,45 @@ mv('ex-single-leg-high-box-squat', _HB,
    {'cam': [-3.4, -1.2, 1.10], 'target': [0.0, -0.30, 1.05], 'lens': 30},
    props=hb_props(),
    soll={'T': {'knieR': (110, 2), 'rumpf': (20, 2)}, 'O': {'knieR': (2, 2)}})
+
+
+# ---------- #2374 Einbeinige Beinpresse ----------
+# Beinpresse 45° wie #2352, nur der rechte Fuß mittig vor der rechten Hüfte (Sprunggelenk 8,5 cm neben der Mitte,
+# Fußspitze 10° außen); der linke Fuß steht gebeugt flach am Boden vor dem Sitz, neben dem Grundrahmen. Rechtes Knie
+# 10 → 90° (Schlitten 25 cm), Knie über dem zweiten Zeh; 4,0 s.
+SL = dict(x=0.085, kx=(None, 0.11), toe=10.0)
+SL_S0 = 5.0 / 85.0                       # Knie 10°
+
+
+def sl_pose(s):
+    from ablauf_lib import ankle_to
+    p = lpn_pose(s, **SL)
+    return ankle_to(p, 'L', [0.22, -0.30, 0.088], pole=(0.3, -0.5, 1.0))
+
+
+def sl_poses():
+    def at(u):
+        return sl_pose(SL_S0 + (1.0 - SL_S0) * u)
+    keys = [(0, 'T', at(0.0))]
+    for f in range(4, 48, 4):
+        keys.append((f, 'D%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    keys += [(48, 'B', at(1.0)), (53, 'B1', at(1.0))]
+    for f in range(57, 86, 4):
+        keys.append((f, 'U%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 53) / 33))))
+    keys.append((86, 'T1', keys[0][2]))
+    return timed(keys, 96)
+
+
+_SL, _SL_KEYS = sl_poses()
+mv('ex-single-leg-leg-press', _SL,
+   ('Beinpresse 45°, je 1 × 20 kg: Rücken, Gesäß und Kopf an Lehne und Sitz, Hände an den Seitengriffen; nur der '
+    'rechte Fuß mittig vor der rechten Hüfte, Fußspitze 10° außen; der linke Fuß steht gebeugt flach am Boden vor dem '
+    'Sitz. Rechtes Knie 10°.',
+    {'D24': 'Absenken: die Platte gleitet die Schiene herab, das rechte Knie wandert zur Brust.',
+     'B': 'Unten: rechtes Knie 90°, über dem zweiten Zeh; Platte 25 cm tiefer; kurze Umkehr.',
+     'U69': 'Über die Ferse drücken bis Knie 10°.'},
+    'Becken waagrecht, linkes Bein.',
+    'Becken kippt; Knie nach innen.'),
+   seq_of(_SL_KEYS), LPN_CAM,
+   props=_GR.beinpresse(C.LP_HIP, C.sled_u(sl_pose(SL_S0))), ground='none',
+   soll={'B': {'knieR': (90, 2)}, 'T': {'knieR': (10, 2)}})
