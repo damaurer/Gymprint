@@ -14,7 +14,9 @@ Gegenschulter ziehen, Rumpf drehen und nach vorn einrollen; Gewicht von Fuß zu 
 ## Ausgangsposition
 
 Stand mit der rechten Seite zum Turm, 80 cm entfernt, Fersen 80 cm; Rumpf 40° nach rechts gedreht und 30° vorgeneigt,
-beide Hände halten das Seil 40 cm über dem Boden außen am rechten Knie.
+beide Hände halten das Seil 40 cm über dem Boden vor dem rechten Knie (innen; mit gestreckten Armen, 30°
+Vorneigung und 40° Drehung kommen die Hände nur so tief, wenn das rechte Knie 108° und das linke 70° gebeugt sind,
+Becken 18 cm über dem rechten Bein).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -27,8 +29,8 @@ beide Hände halten das Seil 40 cm über dem Boden außen am rechten Knie.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 40 cm, rechts außen | 150 cm über der linken Schulter, dann 120 cm | Diagonale quer über den Körper |
-| Becken | über dem rechten Fuß | über dem linken | waagrecht |
+| Hände | 40 cm, vor dem rechten Knie | 150 cm über der linken Schulter, dann 120 cm | Diagonale quer über den Körper |
+| Becken | 18 cm zum rechten Fuß hin | 18 cm zum linken hin | Bogen über die Mitte |
 
 ## Bleibt ruhig
 

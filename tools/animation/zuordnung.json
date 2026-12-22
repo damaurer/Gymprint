@@ -650,7 +650,7 @@
   "motion": "m-cable-iron-cross"
  },
  "ex-cable-judo-flip": {
-  "motion": "m-judo-flip"
+  "motion": "a-cable-judo-flip"
  },
  "ex-cable-lateral": {
   "motion": "m-cable-lateral"

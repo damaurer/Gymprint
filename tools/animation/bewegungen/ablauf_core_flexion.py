@@ -756,3 +756,65 @@ mv('ex-butterfly-sit-up', _BF,
    {'cam': [-3.0, -1.4, 0.95], 'target': [0.0, -0.20, 0.40], 'lens': 35},
    props=[mat(_BF_B)], ground='floor',
    soll={'O': {'knieR': (90, 3), 'ellbogenR': (90, 4)}})
+
+
+# ---------- #2410 Judo-Flip am Kabelzug ----------
+# Breiter Stand (Sprunggelenke ±40 cm), Turm rechts (Rolle 5 cm). Becken waagerecht seitlich über das belastete Bein
+# verschoben (JF_SHIFT), Rumpf vorgeneigt, Becken und Brustkorb drehen je halb (wie squat_turn in ablauf_rotation);
+# Hände gefaltet am Seilgriff in der Mittelebene der Brust (arms_folded). Am Ende rollt die Wirbelsäule 30° ein
+# (Drehung des Oberkörpers um die Querachse der Brust).
+JF_X = 0.40
+JF_SHIFT = 0.18
+JF_ROLLE = (-1.20, -0.05, 0.05)
+
+
+def jf_pose(hz, lean, rot, shift, crunch=0.0, z=None, elev=None):
+    from ablauf_lib import ankle_to, body, turn_about
+    from ablauf_lunge import FOOT_STAND, LG_ANK, _hip_mid, _sh_mid
+    from ablauf_rotation import UPPER as RUP, _rotz, arms_folded
+    from lib import BONES, chest_frame
+    p = body((0.0, 0.0, hz), lean, head=lean * 0.5)
+    up = [b for b in BONES if not b.startswith(('thigh', 'shin', 'foot'))]
+    p = turn_about(p, up, [0.0, 0.0, 1.0], rot / 2)
+    cm, sm = _hip_mid(p), _sh_mid(p)
+    p = turn_about(p, RUP, [sm[i] - cm[i] for i in range(3)], rot / 2)
+    if crunch:
+        O, u, n, x = chest_frame(p, ROOT0)
+        p = turn_about(p, RUP, x, crunch)
+    c = _hip_mid(p)
+    p['dx'] += shift - c[0]
+    p['dy'] -= c[1]
+    p['dz'] += hz - c[2]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * JF_X, -0.05, LG_ANK], pole=_rotz([sx * 0.6, -1.0, 0.0], rot * 0.3))
+        p['foot' + sd] = dir_to('foot' + sd, _rotz(FOOT_STAND, sx * 15.0))
+    return arms_folded(p, z, elev)
+
+
+def jf_poses():
+    A, Pa = jf_pose(0.56, 30.0, -40.0, -JF_SHIFT, 0.0, 0.40)
+    Q, _ = jf_pose(0.76, 15.0, 0.0, 0.0, 0.0, 0.95)
+    M, _ = jf_pose(0.90, 0.0, 40.0, JF_SHIFT * 0.6, 0.0, 1.50)
+    E, _ = jf_pose(0.88, 10.0, 40.0, JF_SHIFT, 30.0, 1.20)
+    return {'A': A, 'Q': Q, 'M': M, 'E': E}, Pa
+
+
+def jf_props(start):
+    return G.mit_seil(G.kabelturm(JF_ROLLE, 'rechts', 'hands', last=3), round(math.dist(JF_ROLLE, start), 4)) + [
+        {'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.013, 'color': '#15171C'}]
+
+
+_JF, _JF_A = jf_poses()
+mv('ex-cable-judo-flip', _JF,
+   ('Breiter Stand mit der rechten Seite zum Kabelturm (Rolle unten), Sprunggelenke 80 cm auseinander; Becken über '
+    'dem rechten Bein, Rumpf 40° nach rechts gedreht und 30° vorgeneigt, beide Hände am Seilgriff 40 cm hoch vor dem '
+    'rechten Knie.',
+    {'Q': 'Gewicht wandert nach links, der Rumpf dreht, die gestreckten Arme ziehen das Seil diagonal hoch.',
+     'M': 'Hände 150 cm hoch über der linken Schulter, Rumpf 40° nach links.',
+     'E': 'Die Bauchmuskeln rollen den Rumpf 30° nach vorn links unten ein, Hände 120 cm hoch.'},
+    'Arme gestreckt, Füße am Boden.',
+    'Nicht nur mit den Armen ziehen.'),
+   [['A', 'Q', 10], ['Q', 'M', 10], ['M', 'E', 9], ['E', 'M', 15], ['M', 'Q', 14], ['Q', 'A', 14]],
+   {'cam': [0.6, -3.6, 1.15], 'target': [-0.25, 0.0, 0.85], 'lens': 34},
+   props=jf_props(_JF_A),
+   soll={'A': {'ellbogenR': (2, 4)}, 'M': {'griffL': (None, None, 150)}})
