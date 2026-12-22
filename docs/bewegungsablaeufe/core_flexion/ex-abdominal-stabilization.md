@@ -13,9 +13,9 @@ Rolle das Gleichgewicht halten.
 
 ## Ausgangsposition
 
-Wirbelsäule liegt längs auf der Rolle, Hinterkopf und Kreuzbein liegen auf; Schultergelenke 24 cm über dem Boden (auf der Matte 9,5 cm, die Rolle hebt
-den Rücken um 15 cm). Knie
-90°, Füße flach 30 cm auseinander. Arme 30° seitlich am Boden, Handflächen unten.
+Wirbelsäule liegt längs auf der Rolle, Hinterkopf und Kreuzbein liegen auf; Schultergelenke 24 cm über dem Boden
+(auf der Matte 9,5 cm, die Rolle hebt den Rücken um 15 cm). Knie 90°, Füße flach 30 cm auseinander. Arme 30°
+seitlich am Boden, Handflächen unten.
 
 ## Position (gehalten)
 
