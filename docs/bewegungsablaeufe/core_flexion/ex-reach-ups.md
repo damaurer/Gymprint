@@ -17,7 +17,7 @@ Rückenlage, Knie 90°, Füße flach; Arme gestreckt über dem Kopf am Boden.
 ## Ablauf (eine Wiederholung 3,0 s)
 
 1. **Hochgreifen (0,0–1,2 s):** Arme schwingen gestreckt nach oben bis senkrecht über die Schultern; Brustwirbelsäule
-   40°, Schulterblätter heben ab, Schultergelenke 8 → 30 cm; Fingerspitzen zielen zur Decke (85 cm).
+   40°, Schulterblätter heben ab, Schultergelenke 8 → 30 cm; Fingerspitzen zielen zur Decke (99 cm über dem Boden).
 2. **Oben (1,2–1,5 s).**
 3. **Ablegen (1,5–3,0 s):** Arme zurück über den Kopf.
 
@@ -25,7 +25,7 @@ Rückenlage, Knie 90°, Füße flach; Arme gestreckt über dem Kopf am Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | am Boden hinter dem Kopf | 85 cm über den Schultern | Halbkreis |
+| Hände | am Boden hinter dem Kopf | Fingerspitzen 69 cm über den Schultergelenken | Halbkreis |
 | Schultergelenk | 8 cm | 30 cm | Bogen |
 
 ## Bleibt ruhig

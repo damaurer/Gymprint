@@ -724,3 +724,33 @@ mv('ex-press-sit-up', _PSU,
    {'cam': [-2.6, -1.6, 1.30], 'target': [0.0, 0.10, 0.80], 'lens': 36},
    props=G.hantelbank(-15, 0.0, _PSU_PV, rollen=_PSU_RO) + G.langhantel('BB', scheibe=None),
    soll={'O': {'ellbogenR': (5, 6)}})
+
+
+# ---------- #2460 Hochgreifen (Reach-ups) ----------
+# Rückenlage wie cf_base, Arme gestreckt über dem Kopf am Boden. Die gestreckten Arme schwingen im Halbkreis bis
+# senkrecht; zugleich rollt die Brust 40° ein und der Rumpf hebt um die Hüftgelenke, bis die Schultergelenke 30 cm hoch
+# sind.
+def _ru_sh(p):
+    return (joint(p, 'upperarmL')[2] + joint(p, 'upperarmR')[2]) / 2
+
+
+def ru_pose(base, th, e):
+    e = round(e, 4)
+    p = cf_curl(base, th * e, 40.0 * e, head=10.0 * e)
+    a = math.radians(90.0 * e)
+    return _arms_dir(p, [0.0, math.cos(a), math.sin(a) - 0.08 * (1.0 - e)])
+
+
+_RU_B = cf_base()
+_RU_TH = round(_bis(lambda t: _ru_sh(cf_curl(_RU_B, t, 40.0, head=10.0)) - 0.30, 0.0, 60.0), 3)
+_RU, _RU_KEYS = _updown(lambda e: ru_pose(_RU_B, _RU_TH, e), 29, 7, 36)
+mv('ex-reach-ups', _RU,
+   ('Rückenlage auf der Matte, Knie 90°, Füße flach; Arme gestreckt über dem Kopf am Boden.',
+    {'O': 'Oben: Arme senkrecht über den Schultern, Fingerspitzen zur Decke; Brustwirbelsäule 40°, Schulterblätter '
+          'abgehoben (Schultergelenke 30 cm).',
+     'D50': 'Arme im Bogen zurück über den Kopf ablegen.'},
+    'Füße, Becken.',
+    'Schwung aus den Armen, Kopf nach vorn ziehen.'),
+   seq_of(_RU_KEYS),
+   {'cam': [-3.4, -0.1, 0.70], 'target': [0.0, 0.0, 0.40], 'lens': 35},
+   props=[mat(_RU_B)], ground='floor', soll={'O': {'knieR': (90, 2)}})

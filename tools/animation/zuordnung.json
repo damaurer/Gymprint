@@ -3094,7 +3094,7 @@
   "motion": "m-rdl"
  },
  "ex-reach-ups": {
-  "motion": "m-reach-up"
+  "motion": "a-reach-ups"
  },
  "ex-rear-delt-machine-fly": {
   "motion": "m-reverse-pec-deck"
