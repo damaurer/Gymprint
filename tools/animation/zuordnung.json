@@ -2208,7 +2208,7 @@
   "motion": "m-pullup-lsit"
  },
  "ex-landmine-180s": {
-  "motion": "m-landmine-rotation"
+  "motion": "a-landmine-180s"
  },
  "ex-landmine-linear-jammer": {
   "motion": "m-jammer-two"
