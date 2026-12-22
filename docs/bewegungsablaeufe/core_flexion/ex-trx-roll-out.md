@@ -9,7 +9,7 @@ die Arme öffnen sich dabei auf Schulterhöhe seitlich; zurück.
 
 ## Gerät und Aufbau
 
-[Schlingentrainer](../geraete/schlingentrainer.md), Griffe 120 cm hoch.
+[Schlingentrainer](../geraete/schlingentrainer.md), Griffe 115 cm hoch.
 
 ## Ausgangsposition
 
@@ -18,15 +18,15 @@ Stand, Füße 60 cm hinter dem Ankerlot, hüftbreit; Körper 20° nach vorn gene
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Sinken (0,0–1,6 s):** Körper bleibt gerade, neigt 20 → 45° nach vorn (über die Fußballen); Arme öffnen seitlich auf
-   Schulterhöhe bis 70° auseinander (Hände 140 cm auseinander), Ellbogen fast gestreckt.
+1. **Sinken (0,0–1,6 s):** Körper bleibt gerade, neigt 20 → 45° nach vorn (über die Fußballen, Fersen heben 25°); Arme öffnen seitlich, senkrecht
+   zum Rumpf, bis 70° auseinander (Hände 140 cm auseinander), Ellbogen fast gestreckt.
 2. **Zurück (1,6–3,6 s):** Arme schließen, Körper richtet sich bis 20° auf.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 135 cm | 105 cm, 40 cm vor | Bogen um die Fußballen |
+| Schultern | 135 cm | 109 cm, 51 cm vor | Bogen um die Fußballen |
 | Hände | 25 cm auseinander | 140 cm | waagrechter Bogen |
 
 ## Bleibt ruhig

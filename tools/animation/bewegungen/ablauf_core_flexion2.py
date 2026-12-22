@@ -1857,3 +1857,62 @@ mv('ex-toes-to-bar', _T2B,
    props=G.klimmzugstange(0.0), ground='none',
    soll={'A': {'ellbogenR': (2, 3), 'knieR': (0, 3)},
          'O': {'ellbogenR': (2, 3), 'huefteR': (160, 3), 'knieR': (10, 3)}})
+
+
+# ---------- #2482 Roll-out am Schlingentrainer ----------
+# Stand hüftbreit, Körper gerade und geneigt (TRO_LEAN 20 → 45°): Beine und Rumpf in einer Linie über dem
+# Sprunggelenk; die Fußballen bleiben am Boden, die Ferse hebt sich um die Neigung über 20° (Sprunggelenk bleibt 20°
+# gebeugt). Arme fast gestreckt senkrecht zum Rumpf vor der Brust, öffnen sich auf Schulterhöhe, Hände 25 → 140 cm
+# auseinander. Die Gurte laufen zum Anker 60 cm vor den Fußballen.
+TRO_HX = 0.09
+TRO_BETA = 14.4                                # Fuß flach: Sprunggelenk 8,8 cm, Zehengelenk 4,5 cm
+TRO_ANCHOR_Z = 2.30
+
+
+def tro_pose(e):
+    from ablauf_carry import _arm_len, arm_exact
+    from ablauf_lib import body
+    from lib import fk
+    e = round(e, 4)
+    L = 20.0 + 25.0 * e
+    lr = math.radians(L)
+    br = math.radians(TRO_BETA + max(0.0, L - 20.0))
+    ball_y = -0.173 * math.cos(math.radians(TRO_BETA))
+    A = [0.0, ball_y + 0.173 * math.cos(br), 0.045 + 0.173 * math.sin(br)]
+    leg = 0.45 + 0.402
+    p = body((0.0, A[1] - leg * math.sin(lr), A[2] + leg * math.cos(lr)), L, head=L)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        v = [sx * TRO_HX - H[0], A[1] - H[1], A[2] - H[2]]
+        p['thigh' + sd] = dir_to('thigh' + sd, v)
+        p['shin' + sd] = dir_to('shin' + sd, v)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, ball_y - A[1], 0.045 - A[2]])
+    an = fk(p, ROOT0)['shinR'][1]
+    p.update(dy=p['dy'] + A[1] - an[1], dz=p['dz'] + A[2] - an[2])
+    n = [0.0, -math.cos(lr), -math.sin(lr)]
+    t = [0.0, -math.sin(lr), math.cos(lr)]
+    sep = 0.25 + 1.15 * e
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        r = _arm_len(sd) - 0.002
+        th = math.asin(max(-1.0, min(1.0, (sep / 2 - abs(S[0])) / r)))
+        d = [math.cos(th) * n[i] + (sx * math.sin(th) if i == 0 else 0.0) for i in range(3)]
+        p = arm_exact(p, sd, [S[i] + r * d[i] for i in range(3)], [sx * 0.6 - 0.3 * t[0], -t[1], -t[2]])
+    return p
+
+
+_TRO, _TRO_KEYS = _updown(tro_pose, 38, 0, 48)
+_TRO_BALL = -0.173 * math.cos(math.radians(TRO_BETA))
+mv('ex-trx-roll-out', _TRO,
+   ('Stand hüftbreit, Füße 60 cm hinter dem Ankerlot; Körper gerade, 20° nach vorn geneigt; Arme fast gestreckt vor '
+    'der Brust, Hände an den Griffen 25 cm auseinander, Gurte gespannt.',
+    {'U15': 'Der gerade Körper neigt sich nach vorn, die Arme öffnen sich seitlich.',
+     'O': 'Unten: Körper 45° geneigt, Fersen leicht gehoben; Hände 140 cm auseinander auf Schulterhöhe.',
+     'D57': 'Arme schließen, der Körper richtet sich bis 20° auf.'},
+    'Körper gerade, Ellbogen fast gestreckt.',
+    'Hüfte knickt; Hohlkreuz.'),
+   seq_of(_TRO_KEYS),
+   {'cam': [-1.8, -3.6, 1.60], 'target': [0.0, -0.70, 1.00], 'lens': 32},
+   props=G.schlingentrainer([0.0, round(_TRO_BALL - 0.60, 3), TRO_ANCHOR_Z]), ground='none',
+   soll={'A': {'rumpf': (20, 2), 'knieR': (0, 3), 'huefteR': (0, 3)},
+         'O': {'rumpf': (45, 2), 'knieR': (0, 3), 'huefteR': (0, 3)}})

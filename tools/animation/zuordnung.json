@@ -4344,7 +4344,7 @@
   "motion": "a-trx-obliques"
  },
  "ex-trx-roll-out": {
-  "motion": "m-trx-fly-out"
+  "motion": "a-trx-roll-out"
  },
  "ex-trx-single-arm-bicep-curl": {
   "motion": "m-curl-suspension"
