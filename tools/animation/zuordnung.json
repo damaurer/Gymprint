@@ -1904,7 +1904,7 @@
   "motion": "m-incline-press-close"
  },
  "ex-incline-crunches": {
-  "motion": "m-decline-situp-elbows"
+  "motion": "a-incline-crunches"
  },
  "ex-incline-dumbbell-bench-with-palms-facing-in": {
   "motion": "m-incline-db-neutral"

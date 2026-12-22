@@ -2235,3 +2235,61 @@ mv('ex-hip-flexion-with-band', _HB,
    {'cam': [-2.8, -1.8, 1.10], 'target': [0.0, 0.10, 0.70], 'lens': 36},
    props=hb_props(_HB['A']),
    soll={'A': {'knieL': (2, 3)}, 'O': {'huefteR': (90, 3), 'knieR': (90, 3), 'rumpf': (0, 2)}})
+
+
+# ---------- #2438 Sit-up auf der Negativbank ----------
+# Wie #2423 (ng_base, −15°, Beine unter den Rollen); Hände hinter dem Kopf. Aufrollen: Lende und Brust um die Querachse
+# (ablauf_rotation.UPPER ab der Lende IS_LUMB, dann die Brust IS_THOR), bis die Linie Hüfte–Schulter 85° gegen das
+# Polster steht.
+IS_THOR = 20.0
+
+
+def is_pose(base, theta, thor):
+    """theta: Rumpf um die Hüftgelenke aufgerichtet (Grad gegen das Polster), Beine aus base."""
+    from ablauf_chest_fly import lean_for
+    from ablauf_lib import body, turn
+    ln = lean_for(-90.0 - 15.0 + theta)
+    p = body((0.0, 0.0, 1.0), ln, head=ln)
+    hb, h = joint(base, 'thighR'), joint(p, 'thighR')
+    for i, k in enumerate(('dx', 'dy', 'dz')):
+        p[k] += hb[i] - h[i]
+    for b in ('thigh', 'shin', 'foot'):
+        for sd in 'LR':
+            p[b + sd] = base[b + sd]
+    p = turn(p, UPPER, thor, 'x') if thor else p
+    return behind_head(p)
+
+
+def is_line(p):
+    from lib import fk
+    f = fk(p, ROOT0)
+    h = [(f['thighL'][0][i] + f['thighR'][0][i]) / 2 for i in range(3)]
+    s = [(f['upperarmL'][0][i] + f['upperarmR'][0][i]) / 2 for i in range(3)]
+    return math.degrees(math.atan2(s[2] - h[2], s[1] - h[1]))
+
+
+def is_poses():
+    b, pv, ro = ng_base()
+    top = round(_bis(lambda t: is_line(is_pose(b, t, IS_THOR)) - 70.0, 0.0, 100.0), 3)
+
+    def at(e):
+        e = round(e, 4)
+        return is_pose(b, top * e, IS_THOR * min(1.0, 3.0 * e))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys += [(34, 'O', at(1.0)), (38, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 38) / 39))) for f in (46, 54, 62, 70)]
+    return timed(keys, 77), pv, ro
+
+
+(_IS, _IS_KEYS), _IS_PV, _IS_RO = is_poses()
+mv('ex-incline-crunches', _IS,
+   ('Rückenlage auf der Negativbank (−15°, Kopf 30 cm tiefer als das Becken), Beine hinter den Fußrollen, Knie 90°; '
+    'Hände hinter dem Kopf.',
+    {'U14': 'Brust rollt ein, dann richtet sich der Rumpf um die Hüftgelenke auf.',
+     'O': 'Oben: Rumpf 85° gegen das Polster, Ellbogen zeigen zu den Knien; kurz halten.',
+     'D54': 'Langsam zurücklegen.'},
+    'Beine an den Rollen.',
+    'Kein Schwung, Kopf nicht nach vorn ziehen.'),
+   seq_of(_IS_KEYS),
+   {'cam': [-2.7, -0.4, 1.30], 'target': [0.0, 0.15, 0.70], 'lens': 36},
+   props=G.hantelbank(-15, 0.0, _IS_PV, rollen=_IS_RO))

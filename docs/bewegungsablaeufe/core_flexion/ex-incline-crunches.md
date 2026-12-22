@@ -16,7 +16,8 @@ Rückenlage auf der Bank, Kopf 30 cm tiefer als das Becken; Knie 90° über den 
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Aufrollen (0,0–1,4 s):** Rumpf rollt auf bis 85° gegen das Polster; Ellbogen erreichen die Knie.
+1. **Aufrollen (0,0–1,4 s):** Rumpf rollt auf bis 85° gegen das Polster; Ellbogen zeigen zu den Knien (die Knie liegen
+   45 cm vor und 50 cm unter den Ellbogen; berühren geht mit Händen hinter dem Kopf nicht).
 2. **Oben (1,4–1,6 s).**
 3. **Zurücklegen (1,6–3,2 s).**
 
@@ -24,7 +25,7 @@ Rückenlage auf der Bank, Kopf 30 cm tiefer als das Becken; Knie 90° über den 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | am Polster seitlich | an den Knien | Bogen |
+| Ellbogen | am Polster seitlich | 128 cm, über der Hüfte, zu den Knien gerichtet | Bogen |
 
 ## Bleibt ruhig
 
