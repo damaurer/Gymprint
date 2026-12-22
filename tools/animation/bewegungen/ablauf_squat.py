@@ -4304,3 +4304,58 @@ mv('ex-spanish-squat', _SP,
    {'cam': [-3.4, -0.9, 0.95], 'target': [0.0, 0.25, 0.60], 'lens': 32},
    props=sp_props(),
    soll={'B': {'knieR': (90, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (0, 3)}})
+
+
+# ---------- #2379 Speed Box Squat ----------
+# Wie Box Squat (Box 43,5 cm), Langhantel 2 × 15 kg, je Seite ein leichtes lila Loop-Band vom Bandhaken (10 cm) zur
+# Hülse. Absenken gebremst in 1,2 s auf die Box, 0,3 s sitzen, explosiv aufstehen in 0,6 s, am Ende Fersen 2 cm hoch;
+# oben 0,7 s, Fersen wieder ab.
+SB_PLATE = (0.200, 0.025, '#24272F')   # 15 kg Guss, Ø 40 cm
+
+
+def sbx_at(a, b, s, heel=0.0):
+    v = [a[i] + (b[i] - a[i]) * s for i in range(3)]
+    ty = SQ_Y + (BX_Y - SQ_Y) * s
+
+    def f(h):
+        return lb_back(bx_body(v[0], v[1], h, v[2], heel=heel), BX_GX, 0.05, 0.04)
+    h0, h1 = 0.10, 0.14
+    e0, e1 = f(h0)['BBy'] - ty, f(h1)['BBy'] - ty
+    for _ in range(6):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - ty
+    return f(h1)
+
+
+def sbx_poses():
+    T, B = bx_at(BX_TOP, BX_LOW, 0.0), bx_at(BX_TOP, BX_LOW, 1.0)
+    keys = [(0, 'T', T)]
+    for f in range(5, 29, 5):
+        keys.append((f, 'D%d' % f, bx_at(BX_TOP, BX_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 29))))
+    keys += [(29, 'B', B), (36, 'B1', B)]
+    for f in range(39, 50, 3):                       # schnell: gleichmäßig, am Ende Fersen hoch
+        s = (f - 36) / 14
+        keys.append((f, 'U%d' % f, sbx_at(BX_LOW, BX_TOP, s, heel=0.02 * max(0.0, (s - 0.6) / 0.4))))
+    keys += [(50, 'H', sbx_at(BX_LOW, BX_TOP, 1.0, heel=0.02)), (58, 'T1', T)]
+    return timed(keys, 67)
+
+
+_SBX, _SBX_KEYS = sbx_poses()
+mv('ex-speed-box-squat', _SBX,
+   ('Langhantel 2 × 15 kg im Power Rack, Box 43,5 cm hoch hinter der Figur (Vorderkante 15 cm hinter den Fersen); je '
+    'Seite ein leichtes lila Loop-Band vom Bandhaken (10 cm hoch) zur Hülse; Fersen 70 cm auseinander, Fußspitzen 30° '
+    'außen; Stange auf dem oberen Trapez über der Fußmitte (143 cm), Hände 85 cm.',
+    {'D15': 'Absenken gebremst wie beim Box Squat: Becken zurück, Knie nach außen, Schienbeine senkrecht.',
+     'B': 'Kurz auf der Box: Knie 95°, Hüfte 115°, Rumpf 50° vor; Stange 84 cm; kein Aufprall.',
+     'U42': 'So schnell wie möglich aufstehen, die Bänder ziehen nach unten.',
+     'H': 'Oben: Fersen kurz 2 cm hoch, dann wieder ab.'},
+    'Schienbeine senkrecht, Stange auf dem Rücken.',
+    'Auf die Box fallen; Springen.'),
+   seq_of(_SBX_KEYS),
+   BX_CAM,
+   props=_GR.langhantel('BB', scheibe=SB_PLATE, innen=0.71) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60) +
+   _GR.kasten(0.0, BX_BOX_Y + 0.40, hoehe=BX_BOX_H, breit=0.60, tief=0.40) +
+   _GR.rack_band('BB', 0.70, farbe='#7A4FC4', breit=0.018),
+   soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})

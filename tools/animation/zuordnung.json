@@ -3856,7 +3856,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-speed-box-squat": {
-  "motion": "m-box-squat-bands"
+  "motion": "a-speed-box-squat"
  },
  "ex-speed-deadlift": {
   "motion": "m-deadlift"
