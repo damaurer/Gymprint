@@ -4598,3 +4598,50 @@ mv('ex-squat-with-plate-movers', _PM,
    {'cam': [0.6, -5.2, 1.30], 'target': [0.05, 0.0, 0.85], 'lens': 35},
    props=pm_props(),
    soll={'aB': {'knieR': (95, 2), 'rumpf': (42, 2)}, 'bB': {'knieL': (95, 2), 'rumpf': (42, 2)}})
+
+
+# ---------- #2385 Kniebeuge ----------
+# Langhantel 2 × 20 kg im Power Rack (J-Haken 137 cm, Ablagen 70 cm), die Figur 70 cm hinter den Haken. Fersen 40 cm,
+# Fußspitzen 15° außen, Stange auf dem oberen Trapez über der Fußmitte (147 cm), Hände 75 cm. Spannen 0,3 s ohne
+# Gelenkbewegung, absenken in 2,0 s bis Knie 115°, Rumpf 40° (Hüftgelenk 48 cm, Stange 88 cm), Umkehr 0,2 s ohne
+# Pause; aufrichten in 1,3 s: erst bei gleichem Rumpfwinkel bis der Oberschenkel 45° steht (Knie 60°), dann richtet
+# sich der Rumpf auf; oben 0,2 s.
+SQ_TOP, SQ_LOW, SQ_MID = (4.0, 2.0), (115.0, 40.0), (60.0, 40.0)
+
+
+def sqm_poses():
+    def at(a, b, s):
+        return sq_back(*[a[i] + (b[i] - a[i]) * s for i in range(2)])
+    T = at(SQ_TOP, SQ_LOW, 0.0)
+    keys = [(0, 'T', T), (7, 'T0', T)]
+    for f in range(13, 55, 6):
+        keys.append((f, 'D%d' % f, at(SQ_TOP, SQ_LOW, 0.5 - 0.5 * math.cos(math.pi * (f - 7) / 48))))
+    keys += [(55, 'B', at(SQ_TOP, SQ_LOW, 1.0)), (59, 'B1', at(SQ_TOP, SQ_LOW, 1.0))]
+    for f in (63, 67, 71):                            # Rumpfwinkel bleibt 40°, Oberschenkel bis 45°
+        keys.append((f, 'U%d' % f, at(SQ_LOW, SQ_MID, math.sin(0.5 * math.pi * (f - 59) / 16))))
+    keys.append((75, 'M', at(SQ_LOW, SQ_MID, 1.0)))
+    for f in (79, 83, 87):
+        keys.append((f, 'V%d' % f, at(SQ_MID, SQ_TOP, 0.5 - 0.5 * math.cos(math.pi * (f - 75) / 16))))
+    keys += [(91, 'T1', T)]
+    return timed(keys, 96)
+
+
+_SQM, _SQM_KEYS = sqm_poses()
+mv('ex-squat', _SQM,
+   ('Langhantel 2 × 20 kg im Power Rack (J-Haken 137 cm, Sicherheitsablagen 70 cm), die Figur 70 cm hinter den Haken; '
+    'Fersen 40 cm, Fußspitzen 15° außen; Stange quer auf dem oberen Trapez über der Fußmitte (147 cm), Obergriff 75 cm, '
+    'Unterarme senkrecht; Rumpf aufrecht, Blick schräg voraus auf den Boden.',
+    {'T0': 'Einatmen und spannen, keine Gelenkbewegung.',
+     'D31': 'Absenken: Hüfte und Knie beugen gleichzeitig, Becken nach hinten, Knie nach vorn und außen in Richtung der '
+            'Fußspitzen, Stange senkrecht über der Fußmitte.',
+     'B': 'Unten: Knie 115°, Hüfte 120°, Rumpf 40° vor, Oberschenkel waagrecht; Hüftgelenk 48 cm, 29 cm weiter hinten; '
+          'Stange 88 cm; Fersen am Boden.',
+     'M': 'Aufrichten: Hüfte und Schultern steigen gleich schnell, der Rumpf bleibt bei 40°, bis der Oberschenkel 45° '
+          'steht; dann richtet sich der Rumpf auf.'},
+    'Füße ganz am Boden, Griff, Stange auf dem Rücken, Kopf in Verlängerung der Wirbelsäule.',
+    'Knie fallen nach innen; Fersen heben ab; Rücken rundet sich; Stange vor den Zehen; Hüfte steigt zuerst.'),
+   seq_of(_SQM_KEYS),
+   {'cam': [-1.69, -3.63, 1.00], 'target': [0.0, -0.05, 0.85], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.76, haken=1.37, ablage=0.70),
+   soll={'B': {'knieR': (115, 2), 'huefteR': (120, 2), 'rumpf': (40, 2)}, 'M': {'knieR': (60, 2), 'rumpf': (40, 2)},
+         'T': {'knieR': (4, 2)}})

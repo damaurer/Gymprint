@@ -16,7 +16,7 @@ Schritte zurück).
 ## Ausgangsposition
 
 - Füße: Fersen 40 cm auseinander (Mitte zu Mitte), Fußspitzen 15° nach außen, Gewicht auf der ganzen Sohle.
-- Stange: quer auf dem oberen Trapez, 3 cm unter dem siebten Halswirbel, Stangenmitte 145 cm hoch, senkrecht über der
+- Stange: quer auf dem oberen Trapez, 3 cm unter dem siebten Halswirbel, Stangenmitte 147 cm hoch, senkrecht über der
   Fußmitte (6 cm vor dem Sprunggelenk).
 - Griff: Obergriff, Hände 75 cm auseinander (je 15 cm außerhalb der Schultern), Daumen um die Stange, Handgelenke
   gerade; Ellbogen zeigen nach unten-hinten, Unterarme senkrecht.
@@ -25,24 +25,24 @@ Schritte zurück).
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Einatmen und Spannen (0,0–0,3 s):** Bauch fest, Brustkorb hebt sich 1 cm, keine Gelenkbewegung.
-2. **Absenken (0,3–2,3 s):** Hüfte und Knie beugen gleichzeitig. Becken wandert 15 cm nach hinten, die Knie 12 cm
-   nach vorn (5 cm über die Zehenspitzen) und 4 cm nach außen, genau in Richtung der Fußspitzen. Am Ende:
-   Hüftgelenk 90 → 48 cm (Oberschenkel waagrecht), Knie 0 → 115°, Hüfte 0 → 105°, Sprunggelenk 0 → 30°
-   Dorsalflexion, Rumpf 0 → 40° vorgeneigt, Rücken gerade. Stange 145 → 100 cm, bleibt über der Fußmitte (±2 cm).
+2. **Absenken (0,3–2,3 s):** Hüfte und Knie beugen gleichzeitig. Becken wandert 29 cm nach hinten, die Knie 16 cm
+   nach vorn und 8 cm nach außen, in Richtung der Fußspitzen. Am Ende:
+   Hüftgelenk 92 → 48 cm (Oberschenkel waagrecht), Knie 0 → 115°, Hüfte 0 → 120°, Sprunggelenk 0 → 30°
+   Dorsalflexion, Rumpf 0 → 40° vorgeneigt, Rücken gerade. Stange 147 → 88 cm, bleibt über der Fußmitte (±2 cm).
 3. **Umkehr (2,3–2,5 s):** ohne Federn und ohne Pause; Fersen bleiben am Boden.
 4. **Aufrichten (2,5–3,8 s):** Umkehrung von 2; in der ersten Hälfte Hüfte und Schultern gleich schnell, Rumpfwinkel
-   bleibt bei 40°, bis der Oberschenkel 45° steht, dann richtet sich der Rumpf auf. Knie und Hüfte strecken
+   bleibt bei 40°, bis der Oberschenkel 45° steht (Knie 60°), dann richtet sich der Rumpf auf. Knie und Hüfte strecken
    gleichzeitig zu Ende, Knie nicht überstreckt.
-5. **Ausatmen (3,8–4,0 s):** oben, Stange 145 cm.
+5. **Ausatmen (3,8–4,0 s):** oben, Stange 147 cm.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stangenmitte | 145 cm, über der Fußmitte | 100 cm | senkrecht, ±2 cm |
-| Hüftgelenk | 90 cm hoch | 48 cm hoch, 15 cm weiter hinten | Bogen nach hinten unten |
-| Kniegelenk | 45 cm hoch, über dem Sprunggelenk | 40 cm hoch, 12 cm vor, 4 cm außen | Bogen nach vorn unten |
-| Kopf | 170 cm | 128 cm, 8 cm vor | folgt dem Rumpf |
+| Stangenmitte | 147 cm, über der Fußmitte | 88 cm | senkrecht, ±2 cm |
+| Hüftgelenk | 92 cm hoch | 48 cm hoch, 29 cm weiter hinten | Bogen nach hinten unten |
+| Kniegelenk | 48 cm hoch, 6 cm vor dem Sprunggelenk | 42 cm hoch, 16 cm vor, 8 cm außen | Bogen nach vorn unten |
+| Kopf | 174 cm | 114 cm, 7 cm zurück | folgt dem Rumpf |
 
 ## Bleibt ruhig
 
@@ -56,4 +56,5 @@ Hüfte steigt beim Aufrichten zuerst (Rumpf kippt vor).
 
 ## Kamera
 
-Halbprofil von vorn rechts (40°), Kamerahöhe 100 cm, 4 m Abstand; Stange und Knie immer sichtbar.
+Halbprofil von vorn rechts (25°, sonst verdeckt der vordere Pfosten die Figur), Kamerahöhe 100 cm, 4 m Abstand;
+Stange und Knie immer sichtbar.

@@ -3904,7 +3904,7 @@
   "motion": "a-sprint"
  },
  "ex-squat": {
-  "motion": "m-squat-back"
+  "motion": "a-squat"
  },
  "ex-squat-jerk": {
   "motion": "a-squat-jerk"
