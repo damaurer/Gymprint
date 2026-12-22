@@ -13,12 +13,12 @@ halten, senken ohne abzulegen.
 
 ## Ausgangsposition
 
-Rückenlage längs, Gesäß am Polsterende, Beine gestreckt waagrecht in der Luft (Fersen 50 cm hoch); Hände fassen das
+Rückenlage längs, Gesäß am Polsterende, Beine gestreckt waagrecht in der Luft (Fersen 53 cm hoch); Hände fassen das
 Polster seitlich hinter dem Kopf, Ellbogen gebeugt nach oben.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Heben (0,0–1,4 s):** Hüfte 0 → 45°, Fersen 50 → 120 cm über dem Boden.
+1. **Heben (0,0–1,4 s):** Hüfte 0 → 45°, Fersen 53 → 113 cm über dem Boden.
 2. **Halten (1,4–2,4 s).**
 3. **Senken (2,4–4,0 s):** bis waagrecht (nicht darunter).
 
@@ -26,7 +26,7 @@ Polster seitlich hinter dem Kopf, Ellbogen gebeugt nach oben.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fersen | 50 cm | 120 cm | Bogen um die Hüfte |
+| Fersen | 53 cm | 113 cm | Bogen um die Hüfte |
 
 ## Bleibt ruhig
 

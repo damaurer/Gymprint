@@ -2313,7 +2313,7 @@
   "motion": "a-leg-raise"
  },
  "ex-leg-raises-lying": {
-  "motion": "m-leg-raise-bench"
+  "motion": "a-leg-raises-lying"
  },
  "ex-leg-raises-pull-up-bar": {
   "motion": "m-hanging-leg-raise"

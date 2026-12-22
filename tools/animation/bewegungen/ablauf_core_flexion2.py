@@ -209,3 +209,42 @@ mv('ex-leg-raise', _LR,
    {'cam': [-2.6, -1.2, 1.10], 'target': [0.0, -0.45, 0.40], 'lens': 34},
    props=[mat(_LR_B)], ground='floor',
    soll={'A': {'knieR': (1, 3)}, 'O': {'knieR': (1, 3)}})
+
+
+# ---------- #2449 Beinheben auf der Flachbank ----------
+# Wie #2431 (fb_pose): Rückenlage auf der Flachbank, Gesäß am Fußende; die Hände fassen das Polster seitlich neben dem
+# Kopf, Ellbogen gebeugt nach oben. Gestreckte Beine heben von waagrecht bis 45° (Weltrichtung).
+def lb2_pose(base, w):
+    from ablauf_carry import arm_exact
+    p = roll_legs(base, 0.0, world=w, foot=-70.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p = arm_exact(p, sd, [sx * 0.155, S[1] + 0.20, -0.03], [sx * 0.6, -0.2, 1.0])
+    p['dz'] += FB_TOP
+    return p
+
+
+def lb2_poses():
+    base = cf_base()
+
+    def at(e):
+        return lb2_pose(base, round(45.0 * e, 3))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys += [(34, 'O', at(1.0)), (58, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 58) / 38))) for f in (66, 74, 82, 90)]
+    return timed(keys, 96), fb_end(base)
+
+
+(_LB2, _LB2_KEYS), _LB2_END = lb2_poses()
+mv('ex-leg-raises-lying', _LB2,
+   ('Rückenlage längs auf der Flachbank (Polster 44 cm), Gesäß am Polsterende; Beine gestreckt waagrecht in der Luft; '
+    'die Hände fassen das Polster seitlich neben dem Kopf, Ellbogen gebeugt nach oben.',
+    {'U14': 'Die gestreckten Beine heben um die Hüfte.',
+     'O': 'Oben: Hüfte 45°; 1 s halten.',
+     'D74': 'Langsam senken bis waagrecht, nicht darunter.'},
+    'Oberkörper auf der Bank, Hände.',
+    'Beine nicht unter die Waagrechte; Knie nicht beugen.'),
+   seq_of(_LB2_KEYS),
+   {'cam': [-2.6, -1.4, 1.30], 'target': [0.0, -0.40, 0.70], 'lens': 34},
+   props=G.flachbank(0.0, _LB2_END + 0.61, oben=FB_TOP), ground='none',
+   soll={'A': {'knieR': (1, 3)}, 'O': {'huefteR': (45, 3), 'knieR': (1, 3)}})
