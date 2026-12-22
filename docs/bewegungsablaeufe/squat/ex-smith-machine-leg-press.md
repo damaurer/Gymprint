@@ -9,26 +9,27 @@ Stange senkrecht nach oben drücken.
 
 ## Gerät und Aufbau
 
-[Multipresse](../geraete/multipresse.md) mit 2 × 20 kg; Sicherheitsstopper auf 55 cm, Stange liegt darauf.
+[Multipresse](../geraete/multipresse.md) mit 2 × 20 kg; Sicherheitsstopper auf 75 cm, Stange liegt darauf.
 
 ## Ausgangsposition
 
 Rückenlage am Boden auf einer [Matte](../geraete/kleingeraete.md), Hüfte senkrecht unter der Stange. Knie zur Brust
-gezogen (Hüfte 115°, Knie 110°), Fußmitten auf der Stange, Füße 30 cm auseinander; Stange 55 cm. Arme neben dem
+gezogen (Hüfte 120°, Knie 85°), Füße waagrecht mit der Sohle nach oben (Sprunggelenk gestreckt), Fußmitten auf der
+Stange, 33 cm auseinander; Stange 77 cm. Arme neben dem
 Körper, Hände am Boden. Stange ausgehakt (mit den Händen an der Hülse gedreht, dann Hände ab).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Drücken (0,0–1,4 s):** Hüfte und Knie strecken, bis Knie 10° und Hüfte 80°; Stange 55 → 100 cm senkrecht.
+1. **Drücken (0,0–1,4 s):** Hüfte und Knie strecken, bis Knie 10° und Hüfte 88°; Stange 77 → 99 cm senkrecht.
 2. **Oben (1,4–1,8 s):** kurze Pause, Knie nicht verriegelt.
-3. **Absenken (1,8–3,6 s):** zurück bis Knie zur Brust, Stange 55 cm (über den Stoppern).
+3. **Absenken (1,8–3,6 s):** zurück bis Knie zur Brust, Stange 77 cm (über den Stoppern).
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 55 cm | 100 cm | senkrecht |
-| Knie | 110° | 10° | Bogen |
+| Stange | 77 cm | 99 cm | senkrecht |
+| Knie | 85° | 10° | Bogen |
 
 ## Bleibt ruhig
 
@@ -40,4 +41,4 @@ Becken hebt ab; Knie verriegelt.
 
 ## Kamera
 
-Profil von rechts, Höhe 70 cm.
+Von vorn rechts erhöht, Höhe 150 cm (im Profil verdecken die Scheiben die Füße).

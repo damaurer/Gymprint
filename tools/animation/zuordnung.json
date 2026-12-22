@@ -3793,7 +3793,7 @@
   "motion": "m-smith-incline"
  },
  "ex-smith-machine-leg-press": {
-  "motion": "m-smith-leg-press"
+  "motion": "a-smith-machine-leg-press"
  },
  "ex-smith-machine-one-arm-upright-row": {
   "motion": "m-upright-row-smith-one"

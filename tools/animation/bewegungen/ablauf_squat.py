@@ -4081,3 +4081,105 @@ mv('ex-single-leg-side-glute-press', _SG,
    seq_of(_SG_KEYS), LPN_CAM,
    props=_GR.beinpresse(C.LP_HIP, C.sled_u(sg_pose(SG_S0))), ground='none',
    soll={'B': {'knieR': (90, 2)}, 'T': {'knieR': (10, 2)}, 'O': {'knieR': (15, 2)}})
+
+
+# ---------- #2376 Beinpresse liegend an der Multipresse ----------
+# Rückenlage auf der Matte, Füße waagrecht mit der Sohle nach oben unter der Stange (Fußmitten 33 cm auseinander). Die
+# Stange läuft senkrecht: die Fußmitte bleibt über demselben Punkt (sm_at löst die Hüfte zum Unterschenkelwinkel).
+# Unten Hüfte 120°, Knie 85°, Stange 77 cm (auf den Stoppern); oben Hüfte 88°, Knie 10°, Stange 99 cm. 3,6 s.
+SM_SHOULDER_Z = 0.095
+
+
+def sm_supine():
+    """Rückenlage auf dem Boden wie ablauf_knee_flexion.supine(0): Füße nach −y, Arme gestreckt neben dem Körper."""
+    from ablauf_lib import body, dir_to
+    from lib import tilt
+    p = body((0.0, 0.0, 0.9), 0, head=0.0)
+    p = tilt(p, gx=-90)
+    p = dict(p, dx=0.0, dy=0.0, dz=0.0)
+    sh = joint(p, 'upperarmR')
+    p = dict(p, dy=-sh[1], dz=SM_SHOULDER_Z - sh[2])
+    for side, out in (('L', 1), ('R', -1)):
+        for b in ('upperarm', 'forearm'):
+            p[b + side] = dir_to(b + side, [out * 0.16, -1.0, -0.04])
+        p['hand' + side] = dir_to('hand' + side, [out * 0.12, -1.0, -0.06])
+    return p
+
+
+def sm_legs(h, s, x=0.15):
+    """Rückenlage: Hüfte h Grad gebeugt, Unterschenkel s Grad über der Richtung zu den Füßen; Füße waagrecht zum
+    Kopf, Sohle oben."""
+    from ablauf_lib import dir_to
+    p = sm_supine()
+    a, b = math.radians(h), math.radians(s)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * x * 0.3, -math.cos(a), math.sin(a)])
+        p['shin' + sd] = dir_to('shin' + sd, [sx * x * 0.15, -math.cos(b), math.sin(b)])
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.15, 1.0, 0.05])
+    return p
+
+
+def sm_mid(p):
+    f = fk(p, ROOT0)
+    A = f['shinR'][1]
+    T = f['footR'][1]
+    m = [A[i] + 0.45 * (T[i] - A[i]) for i in range(3)]
+    return m, f
+
+
+SM_X = 0.45
+SM_LOW, SM_TOP = (120.0, 35.0), (88.0, 78.0)
+SM_BAR = 0.06                            # Stangenmitte über der Fußlinie (Sohle 4,5 cm, Stange Ø 2,8 cm)
+
+
+def sm_at(s):
+    """Unterschenkelwinkel s; Hüfte so, dass die Fußmitte über dem Punkt der unteren Lage bleibt."""
+    y0 = sm_mid(sm_legs(*SM_LOW, x=SM_X))[0][1]
+    lo, hi = 70.0, 140.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if sm_mid(sm_legs(m, s, x=SM_X))[0][1] > y0:
+            hi = m
+        else:
+            lo = m
+    p = sm_legs(lo, s, x=SM_X)
+    mid = sm_mid(p)[0]
+    return dict(p, BARx=0.0, BARy=y0, BARz=mid[2] + SM_BAR)
+
+
+sm_at = _memo(sm_at)
+
+
+def sm_poses():
+    a, b = SM_LOW[1], SM_TOP[1]
+    keys = [(0, 'B', sm_at(a))]
+    for f in range(4, 34, 4):
+        keys.append((f, 'U%d' % f, sm_at(a + (b - a) * (0.5 - 0.5 * math.cos(math.pi * f / 34)))))
+    keys += [(34, 'T', sm_at(b)), (43, 'T1', sm_at(b))]
+    for f in range(48, 86, 5):
+        keys.append((f, 'D%d' % f, sm_at(b + (a - b) * (0.5 - 0.5 * math.cos(math.pi * (f - 43) / 43)))))
+    return timed(keys, 86)
+
+
+def sm_props(bar_y, stop):
+    out = _GR.multipresse(bar_y) + [_GR.matte((0.0, -0.15), 'y')]
+    for x in (-0.62, 0.62):                   # Sicherheitsstopper an den Führungen
+        out.append(_GR.quader(x - 0.03, x + 0.03, bar_y - 0.03, bar_y + 0.03, stop - 0.06, stop, _GR.SCHWARZ))
+    return out
+
+
+_SM, _SM_KEYS = sm_poses()
+mv('ex-smith-machine-leg-press', _SM,
+   ('Multipresse mit 2 × 20 kg; Rückenlage auf der Matte, Hüfte unter der Stange; Knie zur Brust (Hüfte 120°, Knie '
+    '85°), Füße waagrecht mit der Sohle nach oben, Fußmitten auf der Stange, 33 cm auseinander; Stange 77 cm auf den '
+    'Stoppern; Arme neben dem Körper, Hände am Boden.',
+    {'U16': 'Hüfte und Knie strecken, die Stange steigt senkrecht.',
+     'T': 'Oben: Knie 10°, Hüfte 88°, Stange 99 cm; kurze Pause, Knie nicht verriegelt.',
+     'D64': 'Zurück, bis die Knie zur Brust kommen; die Stange bleibt knapp über den Stoppern.'},
+    'Becken und Rücken am Boden, Füße auf der Stange.',
+    'Becken hebt ab; Knie verriegelt.'),
+   seq_of(_SM_KEYS),
+   {'cam': [-1.6, -2.9, 1.50], 'target': [0.0, -0.50, 0.55], 'lens': 32},
+   props=sm_props(_SM['B']['BARy'], _SM['B']['BARz'] - 0.016), ground='none',
+   soll={'B': {'knieR': (85, 2), 'huefteR': (120, 2)}, 'T': {'knieR': (10, 2), 'huefteR': (88, 2)}})
