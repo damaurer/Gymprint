@@ -1807,7 +1807,7 @@
   "motion": "m-hip-extension-band"
  },
  "ex-hip-flexion-with-band": {
-  "motion": "m-hip-flexion-band"
+  "motion": "a-hip-flexion-with-band"
  },
  "ex-hip-flexor-stretch": {
   "motion": "m-kneel-hip-flexor"

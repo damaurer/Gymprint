@@ -2181,3 +2181,57 @@ mv('ex-hanginglegraise', _HL,
    {'cam': [-2.9, -2.0, 1.50], 'target': [0.0, -0.20, 1.35], 'lens': 32},
    props=G.klimmzugstange(0.0), ground='none',
    soll={'A': {'ellbogenR': (2, 3), 'knieR': (0, 3)}, 'O': {'huefteR': (100, 3), 'knieR': (0, 3)}})
+
+
+# ---------- #2437 Hüftbeugen mit Band ----------
+# Stand, Hände an den Hüften; Loop-Band vom Pfosten 70 cm hinter der Figur (10 cm hoch) zum rechten Sprunggelenk
+# (band_knoechel aus ablauf_hip_adduction). Rechtes Knie hebt: Hüfte 0 → 90°, Knie 0 → 90°.
+HB_POST = (-0.08, 0.70)
+
+
+def hb_pose(e):
+    from ablauf_lib import BECKENKAMM, ankle_to, body, hand_body
+    p = body((0.0, 0.0, 0.94), 0.0)
+    h = joint(p, 'thighL')
+    p = ankle_to(p, 'L', [h[0], h[1], 0.088])
+    p['footL'] = dir_to('footL', [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    a = math.radians(90.0 * e)
+    b = a - math.radians(90.0 * e)
+    p['thighR'] = dir_to('thighR', [-0.02, -math.sin(a), -math.cos(a)])
+    p['shinR'] = dir_to('shinR', [-0.02, -math.sin(b), -math.cos(b)])
+    c = b + math.radians(90.0 - 8.5 - 15.0 * e)
+    p['footR'] = dir_to('footR', [0.0, -math.sin(c), -math.cos(c)])
+    p = hand_body(p, 'L', *BECKENKAMM)
+    return hand_body(p, 'R', *BECKENKAMM)
+
+
+def hb_props(pa):
+    from ablauf_hip_adduction import band_knoechel
+    x, y = HB_POST
+    return [G.rohr([x, y, 0.0], [x, y, 1.00], 0.04, G.SCHWARZ),
+            G.quader(x - 0.20, x + 0.20, y - 0.20, y + 0.20, 0.0, 0.02, G.SCHWARZ)] + \
+        band_knoechel(pa, 'R', [x, y - 0.04, 0.10])
+
+
+def hb_poses():
+    def at(e):
+        return hb_pose(round(e, 4))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 24))) for f in (0, 6, 12, 18)]
+    keys += [(24, 'O', at(1.0)), (38, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 38) / 29))) for f in (45, 52, 60)]
+    return timed(keys, 67)
+
+
+(_HB, _HB_KEYS) = hb_poses()
+mv('ex-hip-flexion-with-band', _HB,
+   ('Stand mit dem Rücken zu einem Pfosten (70 cm hinter der Figur), Hände an den Hüften; Loop-Band vom Pfosten '
+    '(10 cm hoch) um das rechte Sprunggelenk, leicht gespannt.',
+    {'U12': 'Das rechte Knie hebt nach vorn oben, das Band dehnt sich.',
+     'O': 'Oben: Hüfte 90°, Knie 90°, Oberschenkel waagrecht; halten.',
+     'D52': 'Langsam zurück, der Fuß setzt wieder auf.'},
+    'Rumpf aufrecht, Standbein.',
+    'Linker Fuß flach am Boden.'),
+   seq_of(_HB_KEYS),
+   {'cam': [-2.8, -1.8, 1.10], 'target': [0.0, 0.10, 0.70], 'lens': 36},
+   props=hb_props(_HB['A']),
+   soll={'A': {'knieL': (2, 3)}, 'O': {'huefteR': (90, 3), 'knieR': (90, 3), 'rumpf': (0, 2)}})

@@ -18,7 +18,8 @@ Stand, Hände an den Hüften, Band leicht gespannt nach hinten.
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Heben (0,0–1,0 s):** rechtes Knie hebt bis Hüfte 90°, Knie 90°; Band dehnt 30 cm.
+1. **Heben (0,0–1,0 s):** rechtes Knie hebt bis Hüfte 90°, Knie 90°; Band dehnt sich um 53 cm
+   (das Sprunggelenk wandert 45 cm nach vorn und 45 cm hoch).
 2. **Halten (1,0–1,6 s).**
 3. **Zurück (1,6–2,8 s).**
 
@@ -26,7 +27,7 @@ Stand, Hände an den Hüften, Band leicht gespannt nach hinten.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | 45 cm | 90 cm, 45 cm vor | Bogen |
+| Rechtes Knie | 48 cm | 93 cm, 45 cm vor | Bogen |
 
 ## Bleibt ruhig
 
