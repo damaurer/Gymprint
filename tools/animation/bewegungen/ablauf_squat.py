@@ -1787,3 +1787,88 @@ mv('ex-hacksquat', _HM,
    {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, -0.10, 0.75], 'lens': 30},
    props=hm_props(), ground='none',
    soll={'B': {'knieR': (100, 2), 'rumpf': (-45, 2)}, 'T': {'knieR': (5, 2)}})
+
+
+# ---------- #2341 Hindu-Kniebeugen ----------
+# Fersen 40 cm, Fußspitzen 10° außen; Arme gestreckt 20° hinter dem Körper. Absenken auf die Ballen (Fersen 8 cm hoch)
+# bis Knie 150°, Rumpf 10° vor, Gesäß über den Fersen; die Fäuste streifen außen an den Fersen vorbei, so tief die
+# gestreckten Arme reichen. Aufstehen, Arme schwingen gestreckt nach vorn bis fast waagrecht, ziehen gebeugt an die
+# Rippen und gehen gestreckt zurück nach hinten (2,4 s, fließend).
+HD_LOW = (150.0, 10.0, 0.05)
+HD_HEEL = 0.08
+
+
+def hd_arm(p, side, phi, out=8.0, bend=None):
+    """Arm gestreckt, phi Grad vor der Senkrechten nach unten (negativ = hinten, 90 = waagrecht vor), out° seitlich."""
+    from ablauf_carry import arm_exact, _arm_len
+    sx = 1 if side == 'L' else -1
+    S = joint(p, 'upperarm' + side)
+    L = _arm_len(side) - 1e-4
+    a, o = math.radians(phi), math.radians(out)
+    d = [sx * math.sin(o), -math.sin(a) * math.cos(o), -math.cos(a) * math.cos(o)]
+    return arm_exact(p, side, [S[i] + L * d[i] for i in range(3)], [sx * 0.3, 0.6 if phi < 45 else 0.2, -0.4 if phi < 45 else -1.0])
+
+
+def hd_heel_hand(p, side):
+    """Fingerknöchel außen neben der Ferse, so tief der gestreckte Arm reicht."""
+    from ablauf_carry import arm_exact, _arm_len
+    sx = 1 if side == 'L' else -1
+    S = joint(p, 'upperarm' + side)
+    L = _arm_len(side) - 1e-3
+    f = fk(p, ROOT0)
+    hz = f['foot' + side][0]
+    x, y = sx * 0.28, hz[1] + 0.06
+    z = S[2] - math.sqrt(max(L * L - (x - S[0]) ** 2 - (y - S[1]) ** 2, 0.0))
+    return arm_exact(p, side, [x, y, z], [sx * 0.3, 1.0, 0.0])
+
+
+def hd_ribs(p, side):
+    """Hand an den Rippen, Ellbogen hinter dem Körper."""
+    from ablauf_carry import arm_exact
+    sx = 1 if side == 'L' else -1
+    S = joint(p, 'upperarm' + side)
+    return arm_exact(p, side, [S[0] + sx * 0.02, S[1] - 0.06, S[2] - 0.28], [sx * 0.2, 1.0, -0.2])
+
+
+def hd_both(p, fn, *a):
+    for sd in 'LR':
+        p = fn(p, sd, *a)
+    return p
+
+
+HD_TOP = (4.0, 0.0, 0.0)
+
+
+def hd_body(s):
+    return sq_body(*[HD_TOP[i] + (HD_LOW[i] - HD_TOP[i]) * s for i in range(3)], heel=HD_HEEL * s)
+
+
+def hd_poses():
+    T = hd_both(hd_body(0.0), hd_arm, -20.0)
+    keys = [(0, 'T', T),
+            (6, 'D6', hd_both(hd_body(0.25), hd_arm, -26.0)),
+            (12, 'D12', hd_both(hd_body(0.65), hd_arm, -30.0)),
+            (18, 'D18', hd_both(hd_body(0.92), hd_heel_hand)),
+            (24, 'B', hd_both(hd_body(1.0), hd_heel_hand)),
+            (30, 'U30', hd_both(hd_body(0.7), hd_arm, -2.0)),
+            (36, 'U36', hd_both(hd_body(0.3), hd_arm, 40.0)),
+            (43, 'F', hd_both(hd_body(0.0), hd_arm, 82.0)),
+            (49, 'R', hd_both(hd_body(0.0), hd_ribs)),
+            (54, 'R2', hd_both(hd_body(0.0), hd_arm, -8.0))]
+    return timed(keys, 58)
+
+
+_HD, _HD_KEYS = hd_poses()
+mv('ex-hindu-squats', _HD,
+   ('Fersen 40 cm, Fußspitzen 10° außen; Arme gestreckt 20° hinter dem Körper, lockere Fäuste 87 cm hoch.',
+    {'D12': 'Absenken auf die Ballen, die Arme pendeln weiter nach hinten unten.',
+     'B': 'Unten: Fersen 8 cm hoch, Knie 150°, Rumpf 10° vor, Hüftgelenk 31 cm über den Fersen; Fäuste außen neben den '
+          'Fersen 21 cm hoch.',
+     'U36': 'Aufstehen, Fersen setzen ab, die Arme schwingen gestreckt nach vorn.',
+     'F': 'Arme vorn fast waagrecht, Fäuste 135 cm, 60 cm vor der Brust.',
+     'R': 'Arme ziehen gebeugt an die Rippen zurück, Ellbogen hinter dem Körper; dann gestreckt nach hinten.'},
+    'Rumpf aufrecht, Blick geradeaus.',
+    'Rumpf kippt vor; Fersen bleiben unten am Boden.'),
+   seq_of(_HD_KEYS),
+   {'cam': [-3.3, -0.9, 0.90], 'target': [0.0, -0.05, 0.75], 'lens': 36},
+   soll={'B': {'knieR': (150, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (4, 2)}})
