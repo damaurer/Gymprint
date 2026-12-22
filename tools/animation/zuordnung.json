@@ -3681,7 +3681,7 @@
   "motion": "a-single-leg-push-off"
  },
  "ex-single-leg-side-glute-press": {
-  "motion": "m-leg-press-side-glute"
+  "motion": "a-single-leg-side-glute-press"
  },
  "ex-single-leg-stride-jump": {
   "motion": "a-single-leg-stride-jump"

@@ -4024,3 +4024,60 @@ mv('ex-single-leg-leg-press', _SL,
    seq_of(_SL_KEYS), LPN_CAM,
    props=_GR.beinpresse(C.LP_HIP, C.sled_u(sl_pose(SL_S0))), ground='none',
    soll={'B': {'knieR': (90, 2)}, 'T': {'knieR': (10, 2)}})
+
+
+# ---------- #2375 Einbeiniges seitliches Gesäßdrücken an der Beinpresse ----------
+# Beinpresse 45° wie #2374, der Oberkörper 20° nach links gedreht (um die Rumpfachse, Becken bleibt im Sitz), Hände an
+# den Griffen. Rechter Fuß hoch auf der Platte (Ballen 1 cm unter der Oberkante: Platte 58 cm tiefer als beim
+# Standardstand), 10 cm rechts der Mitte, Fußspitze 20° außen; das Knie wandert beim Absenken zur Mitte (Richtung
+# linke Schulter). Knie 10 → 90 → 15°, Schlitten 25 cm; linker Fuß am Boden. 4,4 s.
+SG = dict(x=0.10, kx=(None, 0.0), toe=20.0)
+SG_HIGH = 0.58
+
+
+def sg_pose(s):
+    from ablauf_lib import ankle_to, hand_to, turn_about
+    p = lpn_pose(s, **SG)
+    p = ankle_to(p, 'L', [0.22, -0.30, 0.088], pole=(0.3, -0.5, 1.0))
+    c = math.sqrt(0.5)
+    up = ['spine', 'chest', 'upperchest', 'neck', 'head'] + [b + sd for sd in 'LR' for b in
+                                                          ('clav', 'upperarm', 'forearm', 'hand')]
+    p = turn_about(p, up, [0.0, c, c], 20.0)
+    for sd, sgn in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sgn * 0.30, C.LP_HIP[0] - 0.08, C.LP_HIP[1] - 0.08], (sgn * 0.6, 0.6, -0.3),
+                    hand=[0.0, -1.0, 0.0])
+    p['SLEDy'] -= c * SG_HIGH
+    p['SLEDz'] -= c * SG_HIGH
+    return p
+
+
+sg_pose = _memo(sg_pose)
+SG_S0, SG_S1 = 5.0 / 85.0, 10.0 / 85.0          # Knie 10° bzw. 15°
+
+
+def sg_poses():
+    def at(a, b, u):
+        return sg_pose(a + (b - a) * u)
+    keys = [(0, 'T', at(SG_S0, 1.0, 0.0))]
+    for f in range(4, 48, 4):
+        keys.append((f, 'D%d' % f, at(SG_S0, 1.0, 0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    keys += [(48, 'B', sg_pose(1.0)), (58, 'B1', sg_pose(1.0))]
+    for f in range(62, 96, 4):
+        keys.append((f, 'U%d' % f, at(1.0, SG_S1, 0.5 - 0.5 * math.cos(math.pi * (f - 58) / 38))))
+    keys.append((96, 'O', sg_pose(SG_S1)))
+    return timed(keys, 106)
+
+
+_SG, _SG_KEYS = sg_poses()
+mv('ex-single-leg-side-glute-press', _SG,
+   ('Beinpresse 45°, je 1 × 20 kg: Oberkörper 20° nach links gedreht, unterer Rücken am Polster, Hände an den '
+    'Seitengriffen; rechter Fuß hoch auf der Platte (Ballen an der Oberkante), 10 cm rechts der Mitte, Fußspitze 20° '
+    'außen; linker Fuß gebeugt am Boden vor dem Sitz. Knie 10°.',
+    {'D24': 'Absenken: die Platte gleitet herab, das rechte Knie wandert schräg nach innen Richtung linke Schulter.',
+     'B': 'Unten: rechtes Knie 90°, Hüfte stark gebeugt und nach innen geführt; Platte 25 cm tiefer.',
+     'U77': 'Über die Ferse drücken bis Knie 15°, nicht durchstrecken.'},
+    'Unterer Rücken am Polster, Drehung des Rumpfs.',
+    'Becken hebt ab; Knie oben durchgestreckt.'),
+   seq_of(_SG_KEYS), LPN_CAM,
+   props=_GR.beinpresse(C.LP_HIP, C.sled_u(sg_pose(SG_S0))), ground='none',
+   soll={'B': {'knieR': (90, 2)}, 'T': {'knieR': (10, 2)}, 'O': {'knieR': (15, 2)}})
