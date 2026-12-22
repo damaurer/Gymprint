@@ -2293,3 +2293,53 @@ mv('ex-incline-crunches', _IS,
    seq_of(_IS_KEYS),
    {'cam': [-2.7, -0.4, 1.30], 'target': [0.0, 0.15, 0.70], 'lens': 36},
    props=G.hantelbank(-15, 0.0, _IS_PV, rollen=_IS_RO))
+
+
+# ---------- #2439 Klappmesser (Jackknife-Sit-up) ----------
+# Rückenlage gestreckt; Rumpf (cf_sit, Linie Hüfte–Schulter jk_line) und gestreckte Beine (leg_set) heben zugleich bis je
+# 55°, nur das Gesäß liegt auf. Arme: über dem Kopf (5 cm über dem Boden) → senkrecht → Fingerspitzen an den Schienbeinen.
+def jk_pose(base, f, arms, legs=None):
+    th = _bis(lambda t: bf_line(cf_sit(base, t))[0] - 55.0 * f, -10.0, 90.0) if f else 0.0
+    p = cf_sit(base, th, head=10.0 * f)
+    lw = 55.0 * f if legs is None else legs
+    for sd in 'LR':
+        p = leg_set(p, sd, lw, 0.0, -60.0)
+    if arms == 'over':
+        p = _arms_dir(p, [0.0, 1.0, 0.0])
+    elif arms == 'up':
+        p = _arms_dir(p, [0.0, -0.25, 1.0])
+    else:
+        from lib import fk
+        fr = fk(p, ROOT0)
+        for sd, sx in (('L', 1), ('R', -1)):
+            a, b = fr['shin' + sd]
+            t = [a[i] + (b[i] - a[i]) * 0.25 for i in range(3)]
+            t[0] += sx * 0.06
+            t[2] += 0.05
+            p = arm_exact_(p, sd, t, [sx * 1.0, 0.0, -0.3])
+    return p
+
+
+def jk_poses():
+    base = cf_base()
+
+    def at(e):
+        e = round(e, 4)
+        return jk_pose(base, e, 'over' if e < 0.2 else ('up' if e < 0.8 else 'grip'))
+    keys = [(0, 'A', at(0.0)), (5, 'U5', at(0.1)), (12, 'U12', at(0.5)), (24, 'O', at(1.0)), (29, 'O2', at(1.0)),
+            (40, 'D40', at(0.5)), (52, 'D52', at(0.1))]
+    return timed(keys, 62), base
+
+
+(_JK, _JK_KEYS), _JK_B = jk_poses()
+mv('ex-jackknife-sit-up', _JK,
+   ('Rückenlage, Beine gestreckt und geschlossen, Arme gestreckt über dem Kopf knapp über dem Boden.',
+    {'U12': 'Arme schwingen gestreckt nach vorn, Rumpf und gestreckte Beine heben zugleich.',
+     'O': 'Oben: Rumpf und Beine je 55° über dem Boden, nur das Gesäß liegt auf; Fingerspitzen an den Schienbeinen.',
+     'D40': 'Arme und Beine zurück, die Fersen bleiben knapp über dem Boden.'},
+    'Knie gestreckt, Gesäß am Boden.',
+    'Füße schlagen nicht auf.'),
+   seq_of(_JK_KEYS),
+   {'cam': [-2.6, -1.5, 1.10], 'target': [0.0, -0.40, 0.30], 'lens': 36},
+   props=[mat(_JK_B)], ground='floor',
+   soll={'A': {'knieR': (0, 3)}, 'O': {'huefteR': (110, 4), 'knieR': (0, 3)}})

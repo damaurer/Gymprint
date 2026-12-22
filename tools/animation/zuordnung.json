@@ -2010,7 +2010,7 @@
   "motion": "m-it-belt-supine"
  },
  "ex-jackknife-sit-up": {
-  "motion": "m-jackknife"
+  "motion": "a-jackknife-sit-up"
  },
  "ex-janda-sit-up": {
   "motion": "m-situp-janda"

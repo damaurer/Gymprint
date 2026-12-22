@@ -18,7 +18,7 @@ Rückenlage, Beine gestreckt und geschlossen, Arme gestreckt über dem Kopf, 5 c
 ## Ablauf (eine Wiederholung 2,6 s)
 
 1. **Schließen (0,0–1,0 s):** Arme schwingen gestreckt nach vorn; Rumpf hebt bis 55°, Beine heben gestreckt bis 55°
-   (Hüfte 70° gebeugt); Fingerspitzen berühren die Schienbeine 70 cm über dem Boden. Nur das Gesäß liegt auf.
+   (Hüfte 110° gebeugt); Fingerspitzen berühren die Schienbeine 63 cm über dem Boden. Nur das Gesäß liegt auf.
 2. **Oben (1,0–1,2 s).**
 3. **Öffnen (1,2–2,6 s):** Arme und Beine zurück, Fersen bleiben 3 cm über dem Boden.
 
@@ -26,9 +26,9 @@ Rückenlage, Beine gestreckt und geschlossen, Arme gestreckt über dem Kopf, 5 c
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | hinter dem Kopf | 70 cm, an den Schienbeinen | großer Bogen |
+| Hände | hinter dem Kopf | 63 cm, an den Schienbeinen | großer Bogen |
 | Fersen | 3 cm | 80 cm | Bogen |
-| Schultergelenk | 8 cm | 45 cm | Bogen |
+| Schultergelenk | 9 cm | 48 cm | Bogen |
 
 ## Bleibt ruhig
 
