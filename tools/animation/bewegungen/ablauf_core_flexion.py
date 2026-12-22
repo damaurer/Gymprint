@@ -1099,3 +1099,64 @@ mv('ex-cocoons', _CO,
    {'cam': [-2.6, -1.2, 1.20], 'target': [0.0, -0.30, 0.35], 'lens': 36},
    props=[G.matte((0.0, -0.30), 'y')], ground='floor',
    soll={'B': {'huefteR': (120, 4), 'knieR': (130, 4)}})
+
+
+# ---------- #2416 Crunch über Kreuz ----------
+# Rückenlage, Knie 120° gebeugt, Füße flach, Fingerspitzen am Kopf, Ellbogen seitlich. Zur Seite sd ('L': rechter
+# Ellbogen zum linken Knie): Brust rollt 35° ein und dreht 30° (twist wie beim Fahrrad-Crunch: zum linken Knie +),
+# das Bein derselben Seite hebt mit Knie 120° bis zur Hüfte 110° (gemessen).
+XB_KNEE = 120.0
+
+
+def xb_pose(base, sd, f):
+    import messung
+    p = cf_curl(base, 0.0, 35.0 * f)
+    p = twist(p, (30.0 if sd == 'L' else -30.0) * f)
+    p = temples(p)
+    if f:
+        p = elbow_toward(p, 'R' if sd == 'L' else 'L', f)
+        h0 = messung.winkel(base, ROOT0)[0]['huefte' + sd]
+        want = h0 + (110.0 - h0) * f
+        hw = _bis(lambda h: messung.winkel(leg_set(p, sd, h, XB_KNEE, -70.0), ROOT0)[0]['huefte' + sd] - want,
+                  0.0, 150.0)
+        p = leg_set(p, sd, hw, XB_KNEE, -70.0)
+    return p
+
+
+def elbow_toward(p, arm, f):
+    """Hand bleibt am Kopf, der Ellbogen schwenkt um die Linie Schulter–Hand Richtung Bauchnabel (f 0 … 1)."""
+    from ablauf_carry import arm_exact
+    from lib import fk
+    fr = fk(p, ROOT0)
+    sx = 1 if arm == 'L' else -1
+    S, W = fr['upperarm' + arm][0], fr['hand' + arm][0]
+    g = [W[i] + (fr['hand' + arm][1][i] - W[i]) * 0.45 for i in range(3)]
+    nav = [(fr['spine'][0][i] + fr['spine'][1][i]) / 2 for i in range(3)]
+    nav[2] += 0.25
+    lat = [sx * 1.0, 0.0, 0.0]
+    to = [nav[i] - S[i] for i in range(3)]
+    pole = [lat[i] * (1 - f) + to[i] * f * 3.0 for i in range(3)]
+    return arm_exact(p, arm, g, pole)
+
+
+def xb_poses():
+    base = cf_base(XB_KNEE)
+    keys = [(0, 'A', xb_pose(base, 'L', 0.0)), (14, 'L5', xb_pose(base, 'L', 0.5)), (29, 'L', xb_pose(base, 'L', 1.0)),
+            (39, 'L2', xb_pose(base, 'L', 1.0)), (48, 'A2', xb_pose(base, 'L', 0.0)),
+            (62, 'R5', xb_pose(base, 'R', 0.5)), (77, 'R', xb_pose(base, 'R', 1.0)),
+            (87, 'R2', xb_pose(base, 'R', 1.0))]
+    return timed(keys, 96), base
+
+
+(_XB, _XB_KEYS), _XB_B = xb_poses()
+mv('ex-cross-body-crunch', _XB,
+   ('Rückenlage, Knie 120° gebeugt, Füße flach, Hände locker am Kopf, Ellbogen seitlich.',
+    {'L': 'Brust rollt 35° ein und dreht 30° nach links, der rechte Ellbogen schwenkt über die Brust; das linke Knie '
+          'kommt heran (Hüfte 110°); kurz halten, ablegen.',
+     'R': 'Gespiegelt: linker Ellbogen zum rechten Knie.'},
+    'Becken am Boden, Hände am Kopf.',
+    'Nicht am Kopf ziehen.'),
+   seq_of(_XB_KEYS),
+   {'cam': [-2.6, -1.6, 1.30], 'target': [0.0, -0.35, 0.25], 'lens': 37},
+   props=[mat(_XB_B)], ground='floor',
+   soll={'L': {'huefteL': (110, 4)}, 'R': {'huefteR': (110, 4)}})

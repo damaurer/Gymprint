@@ -18,8 +18,9 @@ Rückenlage, Knie 120° (Ober- und Unterschenkel 60°), Füße flach, Hände loc
 ## Ablauf (eine Wiederholung beidseitig 4,0 s)
 
 1. **Rechts zu links (0,0–1,2 s):** Oberkörper rollt ein (Brustwirbelsäule 35°) und dreht 30° nach links; rechte
-   Schulter hebt 8 → 30 cm. Linkes Knie kommt zur Brust (Hüfte 45 → 110°, Fuß hebt 25 cm ab). Rechter Ellbogen und
-   linkes Knie nähern sich bis 5 cm über dem Bauchnabel.
+   Schulter hebt 8 → 30 cm. Linkes Knie kommt zur Brust (Hüfte 54 → 110°, Fuß hebt 28 cm ab). Der rechte Ellbogen
+   schwenkt um die Linie Schulter–Hand über die Brust; Ellbogen und linkes Knie nähern sich von 111 auf 42 cm (mit
+   35° Einrollen und 30° Drehung kommen sie nicht näher).
 2. **Halten (1,2–1,6 s).**
 3. **Zurück (1,6–2,0 s):** ablegen, Fuß auf den Boden.
 4. **Links zu rechts (2,0–4,0 s):** gespiegelt.
@@ -28,7 +29,7 @@ Rückenlage, Knie 120° (Ober- und Unterschenkel 60°), Füße flach, Hände loc
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Ellbogen | 20 cm, seitlich | 35 cm, über dem Bauchnabel | Bogen quer |
+| Rechter Ellbogen | 9 cm, seitlich | 44 cm, über der Brust links | Bogen quer |
 | Linkes Knie | 40 cm | 55 cm, über dem Bauch | Bogen zur Brust |
 
 ## Bleibt ruhig

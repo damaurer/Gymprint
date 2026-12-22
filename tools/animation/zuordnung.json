@@ -963,7 +963,7 @@
   "motion": "m-cross-body-y"
  },
  "ex-cross-body-crunch": {
-  "motion": "m-cross-crunch"
+  "motion": "a-cross-body-crunch"
  },
  "ex-cross-body-hammer-curl": {
   "axis": "y",
