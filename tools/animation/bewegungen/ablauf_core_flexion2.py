@@ -1068,3 +1068,50 @@ mv('ex-seated-flat-bench-leg-pull-in', _SF,
    {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.20, 0.60], 'lens': 34},
    props=G.flachbank(0.0, -0.06 + 0.145, laengs='x'), ground='none',
    soll={'A': {'knieR': (0, 3)}, 'O': {'knieR': (120, 3)}})
+
+
+# ---------- #2467 Knie anziehen im Sitz (Seated Knee Tuck) ----------
+# Sitz auf der Matte (Hüftgelenke 10 cm), Hände flach 20 cm hinter dem Gesäß, Finger nach vorn (palm). Angezogen:
+# Rumpf 45° zurück, Hüfte 120°, Knie 120°; gestreckt: Rumpf 55° zurück, Hüfte 45°, Knie 0°. Oberschenkel über
+# waagerecht w = Hüfte − 90 + Rücklage.
+ST_HIP = 0.10
+
+
+def st_pose(e):
+    from ablauf_carry import palm
+    from ablauf_lib import body
+    e = round(e, 4)
+    back = 45.0 + 10.0 * e
+    hip, knee = 120.0 - 75.0 * e, 120.0 - 120.0 * e
+    p = body((0.0, 0.0, ST_HIP), -back, head=-back * 0.5)
+    w, k = math.radians(hip - 90.0 + back), math.radians(knee)
+    f = math.radians(-40.0 - 20.0 * e)
+    for sd in 'LR':
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.cos(w), math.sin(w)])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, -math.cos(w - k), math.sin(w - k)])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(w - k - f), math.sin(w - k - f)])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * 0.20, -0.21)
+    return p
+
+
+def st_poses():
+    keys = [(f, 'A' if f == 0 else 'S%d' % f, st_pose(0.5 - 0.5 * math.cos(math.pi * f / 24))) for f in (0, 6, 12, 18)]
+    keys.append((24, 'G', st_pose(1.0)))
+    keys += [(f, 'T%d' % f, st_pose(0.5 + 0.5 * math.cos(math.pi * (f - 24) / 34))) for f in (31, 38, 45, 52)]
+    return timed(keys, 58)
+
+
+_STK, _STK_KEYS = st_poses()
+mv('ex-seated-knee-tuck', _STK,
+   ('Sitz auf der Matte, Hände flach 20 cm hinter dem Gesäß, Finger nach vorn, Arme gebeugt; Rumpf 45° zurück, Knie '
+    'angezogen (Hüfte 120°, Knie 120°), Füße in der Luft.',
+    {'S12': 'Beine strecken nach vorn, der Rumpf lehnt weiter zurück.',
+     'G': 'Gestreckt: Knie 0°, Hüfte 45°, Rumpf 55° zurück, Fersen 20 cm hoch.',
+     'T38': 'Knie zur Brust ziehen, Rumpf zurück auf 45°.'},
+    'Gesäß und Hände am Boden.',
+    'Füße setzen ab.'),
+   seq_of(_STK_KEYS),
+   {'cam': [-2.6, -1.2, 0.90], 'target': [0.0, -0.20, 0.30], 'lens': 34},
+   props=[G.matte((0.0, -0.25), 'y')], ground='floor',
+   soll={'A': {'knieR': (120, 3), 'huefteR': (120, 4)}, 'G': {'knieR': (0, 3), 'huefteR': (45, 4)}})

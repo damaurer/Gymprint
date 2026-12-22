@@ -13,8 +13,9 @@ zur Brust ziehen; die Füße berühren den Boden nicht.
 
 ## Ausgangsposition
 
-Sitz auf dem Gesäß, Hände 20 cm hinter dem Gesäß flach, Finger nach vorn, Arme leicht gebeugt; Rumpf 45° zurück. Knie
-angezogen (Hüfte 120°, Knie 120°), Füße 10 cm über dem Boden.
+Sitz auf dem Gesäß, Hände 20 cm hinter dem Gesäß flach, Finger nach vorn, Arme gebeugt (Ellbogen 70°, gestreckt 85°: mit
+Rumpf 45–55° zurück reichen die Hände sonst nicht an den Boden); Rumpf 45° zurück. Knie
+angezogen (Hüfte 120°, Knie 120°), Fersen 18 cm über dem Boden.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
@@ -25,7 +26,7 @@ angezogen (Hüfte 120°, Knie 120°), Füße 10 cm über dem Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 10 cm, 30 cm vor dem Gesäß | 20 cm, 95 cm vor dem Gesäß | fast waagrecht |
+| Fersen | 18 cm, 30 cm vor dem Gesäß | 18 cm, 85 cm vor dem Gesäß | waagrecht |
 
 ## Bleibt ruhig
 
