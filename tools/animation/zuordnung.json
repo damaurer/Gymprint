@@ -2797,7 +2797,7 @@
   "motion": "a-overhead-slam"
  },
  "ex-overhead-squat": {
-  "motion": "m-squat-overhead"
+  "motion": "a-overhead-squat"
  },
  "ex-overhead-stretch": {
   "motion": "m-overhead-reach"

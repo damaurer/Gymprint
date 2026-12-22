@@ -3013,3 +3013,65 @@ mv('ex-one-leg-barbell-squat', _OB,
    {'cam': [-3.0, -1.6, 0.90], 'target': [0.0, 0.40, 0.75], 'lens': 32},
    props=_GR.langhantel('BB', scheibe=OB_PLATE) + _GR.flachbank(0.0, OB_EDGE + 0.61, 0.44),
    soll={'B': {'knieR': (95, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (5, 2)}})
+
+
+# ---------- #2361 Überkopfkniebeuge ----------
+# Langhantel mit 2 × 10-kg-Bumpern im Reißgriff (Hände 120 cm) gestreckt über dem Kopf, über der Fußmitte; Fersen 50 cm,
+# Fußspitzen 20° außen. Absenken bis Knie 120°, Rumpf 22° vor; die Knie gehen über die Zehen, die Arme weiter nach
+# hinten, bis die Schultergelenke 2 cm vor der Stange stehen. 2,2 s ab, 0,2 s Umkehr, 1,6 s auf, 0,4 s oben.
+OV_X, OV_OUT = 0.25, 20.0
+
+
+def ov_pose(knee, lean, kx, fwd):
+    """Überkopfkniebeuge: Stange mit gestreckten Armen über der Fußmitte, Schultergelenke fwd vor ihr (Becken per
+    Sekante)."""
+    def f(h):
+        return OL['lb_over'](bx_body(knee, lean, h, kx, x=OV_X, out=OV_OUT, head=-lean * 0.5), SQ_Y, OL['SN_GX'])
+
+    def err(q):
+        S = [joint(q, 'upperarm' + sd) for sd in 'LR']
+        return (S[0][1] + S[1][1]) / 2 - (SQ_Y - fwd)
+    h0, h1 = 0.0, 0.10
+    e0, e1 = err(f(h0)), err(f(h1))
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = err(f(h1))
+    return f(h1)
+
+
+OV_TOP = (4.0, 0.0, 0.40, 0.0)
+OV_LOW = (120.0, 22.0, 0.60, 0.02)
+
+
+def ov_at(s):
+    return ov_pose(*[OV_TOP[i] + (OV_LOW[i] - OV_TOP[i]) * s for i in range(4)])
+
+
+def ov_poses():
+    keys = [(0, 'T', ov_at(0.0))]
+    for f in range(6, 53, 6):
+        keys.append((f, 'D%d' % f, ov_at(0.5 - 0.5 * math.cos(math.pi * f / 53))))
+    B = ov_at(1.0)
+    keys += [(53, 'B', B), (58, 'B1', B)]
+    for f in range(64, 96, 6):
+        keys.append((f, 'U%d' % f, ov_at(0.5 + 0.5 * math.cos(math.pi * (f - 58) / 38))))
+    keys.append((96, 'T1', keys[0][2]))
+    return timed(keys, 106)
+
+
+_OV, _OV_KEYS = ov_poses()
+mv('ex-overhead-squat', _OV,
+   ('Langhantel mit 2 × 10-kg-Bumpern gestreckt über dem Kopf, Reißgriff (Hände 120 cm), Stange 186 cm über der '
+    'Fußmitte, knapp hinter der Ohrlinie; Fersen 50 cm, Fußspitzen 20° außen.',
+    {'D24': 'Absenken: Knie nach vorn über die Zehen, Becken nach hinten, Rumpf neigt sich vor; die Arme gehen im '
+            'Schultergelenk weiter nach hinten, die Stange bleibt über der Fußmitte.',
+     'B': 'Unten: Knie 120°, Rumpf 22° vor, Hüftgelenk 46 cm, Stange 135 cm (Schultergelenke 92 cm); kurze Umkehr.',
+     'U76': 'Aufrichten, die Stange drückt nach oben und bleibt über der Fußmitte.'},
+    'Arme gestreckt, Ellbogen verriegelt, Fersen.',
+    'Stange wandert vor den Kopf; Ellbogen beugen; Rumpf kippt.'),
+   seq_of(_OV_KEYS),
+   {'cam': [-2.6, -3.8, 1.30], 'target': [0.0, 0.0, 1.05], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=OL['CP_PLATE']),
+   soll={'B': {'knieR': (120, 2), 'rumpf': (22, 2), 'ellbogenR': (2, 3)}, 'T': {'knieR': (4, 2)}})

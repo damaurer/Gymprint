@@ -14,14 +14,14 @@ Stange bleibt senkrecht über der Fußmitte.
 ## Ausgangsposition
 
 Stange über dem Kopf (vorher vom Boden umgesetzt und hochgedrückt): Hände 120 cm auseinander (Reißgriff),
-Arme gestreckt, Stange 190 cm hoch (Reißgriff: Arme 40° auseinander), 3 cm hinter der Ohrlinie, über der Fußmitte; Schulterblätter zusammen, Achseln
+Arme gestreckt, Stange 186 cm hoch (Reißgriff: Arme 40° auseinander), 3 cm hinter der Ohrlinie, über der Fußmitte; Schulterblätter zusammen, Achseln
 nach vorn gedreht. Fersen 50 cm, Fußspitzen 20° außen.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Absenken (0,0–2,2 s):** Knie 14 cm vor, 6 cm außen, Becken 10 cm zurück, Rumpf 22° vor; die Arme gehen im
+1. **Absenken (0,0–2,2 s):** Knie 22 cm vor und je 15 cm außen (über den Zehen), Becken 16 cm zurück, Rumpf 22° vor; die Arme gehen im
    Schultergelenk weiter nach hinten (Schulter 180 → 200° gegen den Rumpf), damit die Stange über der Fußmitte bleibt.
-   Hüftgelenk 90 → 46 cm, Knie 120°. Stange 190 → 145 cm (Schultergelenke 141 → 98 cm).
+   Hüftgelenk 92 → 46 cm, Knie 120°. Stange 186 → 135 cm (Schultergelenke 143 → 92 cm).
 2. **Umkehr (2,2–2,4 s).**
 3. **Aufrichten (2,4–4,0 s):** Stange drückt nach oben, bleibt über der Fußmitte.
 4. **Oben (4,0–4,4 s).**
@@ -30,8 +30,8 @@ nach vorn gedreht. Fersen 50 cm, Fußspitzen 20° außen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 190 cm | 145 cm | senkrecht über der Fußmitte |
-| Hüftgelenk | 90 cm | 46 cm, 10 cm zurück | Bogen |
+| Stange | 186 cm | 135 cm | senkrecht über der Fußmitte |
+| Hüftgelenk | 92 cm | 46 cm, 16 cm zurück | Bogen |
 | Hände | 120 cm auseinander | gleich | mit der Stange |
 
 ## Bleibt ruhig
@@ -44,4 +44,5 @@ Stange wandert vor den Kopf; Ellbogen beugen; Rumpf kippt.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm, 5 m Abstand (Stange ganz im Bild).
+Halbprofil vorn rechts, Höhe 130 cm, 4,6 m Abstand (Stange ganz im Bild; im Profil verdeckt die Scheibe Kopf und
+Schultern).
