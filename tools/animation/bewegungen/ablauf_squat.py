@@ -3333,3 +3333,35 @@ mv('ex-pendular-hack', _PD,
    {'cam': [-3.6, -1.0, 1.20], 'target': [0.0, -0.70, 0.85], 'lens': 30},
    props=pd_props(), ground='none',
    soll={'B': {'knieR': (125, 2), 'rumpf': (-30, 2)}, 'T': {'knieR': (5, 2), 'rumpf': (-15, 2)}})
+
+
+# ---------- #2364 Pendel-Kniebeuge (Pendulum Squat) ----------
+# Gleiche Maschine wie #2363; der Arm dreht 13,85°: Knie 5 → 120°, Rumpf 15 → 28,6° zurück. 4,0 s mit kurzer Umkehr.
+PS2_T = 13.85 / PD_PHI                   # Knie 120° (Bisektion)
+
+
+def ps2_poses():
+    keys = [(0, 'T', pd_pose(0.0))]
+    for f in range(4, 48, 4):
+        keys.append((f, 'D%d' % f, pd_pose(PS2_T * (0.5 - 0.5 * math.cos(math.pi * f / 48)))))
+    B = pd_pose(PS2_T)
+    keys += [(48, 'B', B), (53, 'B1', B)]
+    for f in range(57, 86, 4):
+        keys.append((f, 'U%d' % f, pd_pose(PS2_T * (0.5 + 0.5 * math.cos(math.pi * (f - 53) / 33)))))
+    keys.append((86, 'T1', keys[0][2]))
+    return timed(keys, 96)
+
+
+_PS2, _PS2_KEYS = ps2_poses()
+mv('ex-pendulum-squat', _PS2,
+   ('Pendel-Kniebeuge, je 2 × 20 kg am Horn: Rücken und Kopf am Polster, Rumpf 15° zurück, Schulterpolster auf den '
+    'Schultern, Hände an den Griffen; Füße in der Plattenmitte, Fersen 40 cm; Knie 5°.',
+    {'D24': 'Absenken: das Polster schwingt auf dem Bogen nach unten und hinten.',
+     'B': 'Unten: Knie 120°, Rumpf 28,6° zurück; Schultern 52 cm tiefer und 21 cm weiter hinten; kurze Umkehr.',
+     'U69': 'Hochdrücken.'},
+    'Kopf an der Stütze, Rücken am Polster.',
+    'Kopf vor gezogen; Fersen heben.'),
+   seq_of(_PS2_KEYS),
+   {'cam': [-3.6, -1.0, 1.20], 'target': [0.0, -0.70, 0.85], 'lens': 30},
+   props=pd_props(), ground='none',
+   soll={'B': {'knieR': (120, 2), 'rumpf': (-28.6, 2)}, 'T': {'knieR': (5, 2), 'rumpf': (-15, 2)}})
