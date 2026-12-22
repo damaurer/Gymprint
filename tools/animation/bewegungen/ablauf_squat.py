@@ -2326,3 +2326,37 @@ mv('ex-landmine-squat-to-press', _LP,
    {'cam': [-3.4, -0.6, 1.10], 'target': [0.0, -0.75, 0.70], 'lens': 32},
    props=_GR.landmine(LP_P, scheibe=(0.225, 0.06, '#24272F')),
    soll={'B': {'knieR': (95, 2), 'rumpf': (25, 2)}, 'O': {'griffR': (None, None, 172)}})
+
+
+# ---------- #2349 Beinpresse an der Hackenschmidt-Maschine ----------
+# Wie #2340 (hm_pose), aber nur zwischen Knie 10° und 90°: der Schlitten gleitet 25 cm die Schiene hinab (3,6 s).
+HP_TOP, HP_LOW = 0.0045, 0.253
+
+
+def hp_poses():
+    keys = []
+    for f in range(0, 38, 4):
+        s_ = 0.5 - 0.5 * math.cos(math.pi * f / 38)
+        keys.append((f, 'T' if f == 0 else 'D%d' % f, hm_pose(HP_TOP + (HP_LOW - HP_TOP) * s_)))
+    B = hm_pose(HP_LOW)
+    keys += [(38, 'B', B), (43, 'B1', B)]
+    for f in range(47, 77, 4):
+        s_ = 0.5 - 0.5 * math.cos(math.pi * (f - 43) / 34)
+        keys.append((f, 'U%d' % f, hm_pose(HP_LOW + (HP_TOP - HP_LOW) * s_)))
+    keys.append((77, 'T1', keys[0][2]))
+    return timed(keys, 86)
+
+
+_HP, _HP_KEYS = hp_poses()
+mv('ex-leg-press-on-hackenschmidt-machine', _HP,
+   ('Hackenschmidt-Maschine, je 2 × 20 kg: Rücken am Polster, 45° zurück, Schultern unter den Polstern, Hände an den '
+    'Griffen; Füße in der Plattenmitte, Fersen 40 cm; Knie 10° gebeugt.',
+    {'D19': 'Absenken: der Schlitten gleitet die Schiene hinab.',
+     'B': 'Unten: Schlitten 25 cm tiefer (je 18 cm tiefer und nach vorn), Knie 90°, Hüfte 46°.',
+     'U63': 'Hochdrücken bis Knie 10°, nicht durchgestreckt.'},
+    'Rücken, Füße.',
+    'Knie oben verriegelt.'),
+   seq_of(_HP_KEYS),
+   {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, -0.10, 0.75], 'lens': 30},
+   props=hm_props(), ground='none',
+   soll={'B': {'knieR': (90, 2), 'rumpf': (-45, 2)}, 'T': {'knieR': (10, 2)}})

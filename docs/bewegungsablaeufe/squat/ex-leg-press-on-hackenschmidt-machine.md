@@ -17,7 +17,8 @@ Wie [Hack Squat](ex-hacksquat.md): Fersen 40 cm, Plattenmitte; Beine 10° gebeug
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Absenken (0,0–1,6 s):** Schlitten 50 cm hinab, Knie 10 → 90°.
+1. **Absenken (0,0–1,6 s):** Schlitten 25 cm hinab (je 18 cm tiefer und nach vorn), Knie 10 → 90°,
+   Hüfte 11 → 46° (mit den Füßen fest auf der Platte reichen 25 cm bis Knie 90°, siehe [Hack Squat](ex-hacksquat.md)).
 2. **Umkehr (1,6–1,8 s).**
 3. **Hochdrücken (1,8–3,2 s):** bis Knie 10°, nicht durchgestreckt.
 4. **Oben (3,2–3,6 s).**
@@ -26,7 +27,7 @@ Wie [Hack Squat](ex-hacksquat.md): Fersen 40 cm, Plattenmitte; Beine 10° gebeug
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schlitten | oben | 50 cm tiefer | 45°-Gerade |
+| Schlitten | oben | 25 cm tiefer | 45°-Gerade |
 | Knie | 10° | 90° | Bogen |
 
 ## Bleibt ruhig
@@ -39,4 +40,4 @@ Knie oben verriegelt.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Vorn rechts, Höhe 140 cm (im Profil verdecken die Scheiben auf den Hörnern den Körper).
