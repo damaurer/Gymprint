@@ -22,7 +22,8 @@ rechten Hüfte.
    Körper streckt, Fersen 3 cm hoch.
 2. **Schlag (0,7–1,1 s):** Rumpf beugt explosiv (Wirbelsäule 40°, Hüfte 50°), Arm zieht gestreckt nach vorn unten,
    Ball verlässt die Hand bei 120 cm und trifft 30 cm vor dem linken Fuß auf.
-3. **Aufnehmen (1,1–2,4 s):** in die Knie, Ball rechts aufnehmen, zurück in die Ausgangsposition.
+3. **Aufnehmen (1,1–2,4 s):** tief in die Knie (Knie 110°), Rumpf 35° nach links gedreht, damit die rechte Hand den
+   Ball vor dem linken Fuß erreicht; aufnehmen, zurück in die Ausgangsposition.
 
 ## Wege
 

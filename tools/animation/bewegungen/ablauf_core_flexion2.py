@@ -486,3 +486,116 @@ mv('ex-negative-crunches', _NC,
    seq_of(_NC_KEYS),
    {'cam': [-2.7, -0.4, 1.30], 'target': [0.0, 0.15, 0.70], 'lens': 36},
    props=G.hantelbank(-15, 0.0, _NC_PV, rollen=_NC_RO))
+
+
+# ---------- #2457 Einarmiger Medizinball-Slam ----------
+# Schrittstellung: linkes Sprunggelenk 20 cm vor, rechtes 20 cm hinter dem Becken, je 17,5 cm seitlich (Fersen 35 cm),
+# Zehen 10° außen, Knie im Mittel 15°. Slam Ball 4 kg (Ø 25 cm) in der rechten Hand; die Ballmitte liegt in Richtung
+# der Handfläche 14,5 cm vor der Griffmitte. Rechter Arm gestreckt über den Kopf hinter den Kopf (Griff 200 cm, Fersen
+# 3 cm hoch), dann schlägt er gestreckt nach vorn unten; der Ball verlässt die Hand bei 120 cm und trifft 30 cm vor
+# der linken Fußspitze auf (prallt nicht). Aufnehmen in tiefer Kniebeuge, Rumpf 35° nach links gedreht.
+OS1_R = 0.125
+OS1_FOOT = 0.175
+OS1_HIT = (OS1_FOOT, -0.20 - 0.18 - 0.30 - OS1_R, OS1_R)
+OS1_TRUNK = ['spine'] + UPPER
+
+
+def os1_stance(hz, lean, thor=0.0, rot=0.0, heel=0.0):
+    from ablauf_gang import gs_pose
+    from ablauf_lib import turn
+    legs = {sd: ('g', y, heel, 0.0, 0.0, OS1_FOOT, 10.0) for sd, y in (('L', -0.20), ('R', 0.20))}
+    p = gs_pose(0.0, hz, lean, legs, head=lean * 0.5)
+    if thor:
+        p = turn(p, UPPER, thor, 'x')
+    if rot:
+        p = turn(p, OS1_TRUNK, rot, 'z')
+    return p
+
+
+def os1_k(knee, lean, **kw):
+    """Beckenhöhe so, dass die Knie im Mittel knee Grad gebeugt sind."""
+    import messung
+
+    def m(z):
+        a = messung.winkel(os1_stance(z, lean, **kw), ROOT0)[0]
+        return (a['knieR'] + a['knieL']) / 2 - knee
+    return os1_stance(_bis(m, 0.50, 1.04), lean, **kw)
+
+
+def os1_hand(p, t, n, free=False):
+    """Rechte Griffmitte bei t, Ball in Richtung n an der Handfläche; linker Arm hängt locker vor dem Körper."""
+    from ablauf_carry import arm_exact
+    p = arm_exact(dict(p), 'R', t, [-0.6, 0.3, -0.6])
+    sl = joint(p, 'upperarmL')
+    p = arm_exact(p, 'L', [sl[0] + 0.04, sl[1] - 0.20, sl[2] - 0.50], [1.0, 0.3, -0.5])
+    if free:
+        return p
+    k = math.sqrt(sum(v * v for v in n))
+    return dict(p, **{'BALL' + a: t[i] + n[i] / k * (OS1_R + 0.02) for i, a in enumerate('xyz')})
+
+
+def os1_dir(a):
+    """Richtung im Sagittalschnitt: a Grad vor der Senkrechten (0 oben, 90 vorn, 180 unten, negativ hinten oben)."""
+    r = math.radians(a)
+    return [0.0, -math.sin(r), math.cos(r)]
+
+
+def os1_straight(p, a, ball=True):
+    """Rechter Arm gestreckt a Grad vor der Senkrechten; der Ball liegt in Schlagrichtung vor der Handfläche."""
+    from ablauf_carry import _arm_len
+    S = joint(p, 'upperarmR')
+    L = _arm_len('R') - 1e-4
+    return os1_hand(p, [S[i] + L * os1_dir(a)[i] for i in range(3)], os1_dir(a + 90.0), free=not ball)
+
+
+def _os1_lerp(a, b, t):
+    o = {}
+    for k in set(a) | set(b):
+        x, y = a.get(k, 0.0), b.get(k, 0.0)
+        if isinstance(x, (list, tuple)) or isinstance(y, (list, tuple)):
+            x = (list(x) if isinstance(x, (list, tuple)) else [x]) + [0.0, 0.0]
+            y = (list(y) if isinstance(y, (list, tuple)) else [y]) + [0.0, 0.0]
+            o[k] = [x[i] + (y[i] - x[i]) * t for i in range(3)]
+        else:
+            o[k] = x + (y - x) * t
+    return o
+
+
+def os1_poses():
+    hit = dict(zip(('BALLx', 'BALLy', 'BALLz'), OS1_HIT))
+    S = os1_hand(os1_k(15.0, 0.0), [-0.20, -0.10, 0.86], [0.0, -1.0, 0.2])
+    SU = os1_straight(os1_k(8.0, -3.0, heel=0.015), 70.0)
+    U = os1_straight(os1_k(3.0, -8.0, heel=0.03), -20.0)
+    W = os1_straight(os1_k(8.0, 10.0, heel=0.01), 25.0)
+    R = os1_straight(os1_k(15.0, 30.0, thor=20.0), 95.0)
+    D = dict(os1_straight(os1_k(20.0, 34.0, thor=40.0), 150.0, ball=False), **hit)
+    gp = [OS1_HIT[0] - 0.145, OS1_HIT[1] + 0.02, OS1_HIT[2] + 0.02]
+    P = os1_hand(os1_k(110.0, 60.0, thor=20.0, rot=35.0), gp, [1.0, -0.14, -0.14])
+    PS = os1_hand(os1_k(55.0, 30.0, thor=10.0, rot=15.0), [-0.12, -0.45, 0.55], [0.6, -0.6, 0.1])
+    rel = (R['BALLx'], R['BALLy'], R['BALLz'])
+    fl = []
+    for f in (25, 26):
+        u = (f - 24) / 3.0
+        q = _os1_lerp(R, {k: v for k, v in D.items() if not k.startswith('BALL')}, (f - 24) / 3.0)
+        q.update({'BALL' + a: rel[i] + (OS1_HIT[i] - rel[i]) * u for i, a in enumerate('xyz')})
+        fl.append((f, 'F%d' % f, q))
+    keys = [(0, 'A', S), (8, 'SU', SU), (17, 'U', U), (21, 'W', W), (24, 'R', R)] + fl + \
+        [(27, 'D', D), (31, 'D2', D), (42, 'P', P), (50, 'PS', PS)]
+    return timed(keys, 58)
+
+
+_OS1, _OS1_KEYS = os1_poses()
+mv('ex-one-arm-medicine-ball-slam', _OS1,
+   ('Schrittstellung: linker Fuß 40 cm vor dem rechten, Fersen 35 cm seitlich, Knie 15°; Slam Ball 4 kg (Ø 25 cm) in '
+    'der rechten Hand vor der rechten Hüfte.',
+    {'U': 'Ausholen: rechter Arm gestreckt über den Kopf, Hand 200 cm hinter dem Kopf; Körper gestreckt, Fersen 3 cm hoch.',
+     'R': 'Schlag: Rumpf beugt explosiv, der Arm zieht gestreckt nach vorn unten; der Ball verlässt die Hand bei 120 cm.',
+     'D': 'Der Ball trifft 30 cm vor dem linken Fuß auf und bleibt liegen; Wirbelsäule 40°, Hüfte 50°.',
+     'P': 'In die Knie, Rumpf nach links gedreht: rechte Hand nimmt den Ball auf.',
+     'PS': 'Aufrichten mit dem Ball zurück in die Ausgangsposition.'},
+    'Füße.',
+    'Ball springt nicht hoch zurück.'),
+   seq_of(_OS1_KEYS),
+   {'cam': [-2.4, -2.2, 1.10], 'target': [0.0, -0.30, 0.95], 'lens': 30},
+   props=[{'t': 'ball', 'r': OS1_R, 'pt': 'BALL', 'color': '#2A2D33'}],
+   soll={'A': {'knieR': (18, 4), 'knieL': (12, 4)}, 'R': {'griffR': (None, None, 121)}})
