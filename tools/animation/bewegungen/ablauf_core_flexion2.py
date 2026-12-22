@@ -389,3 +389,56 @@ mv('ex-lying-legraise', _LL,
    {'cam': [-2.6, -1.2, 1.10], 'target': [0.0, -0.45, 0.40], 'lens': 34},
    props=[mat(_LL_B)], ground='floor',
    soll={'A': {'knieR': (10, 3)}, 'O': {'knieR': (10, 3)}})
+
+
+# ---------- #2455 Klappmesser mit Medizinball ----------
+# Wie #2439 (jk_pose), die gestreckten Arme halten den Medizinball (Ø 30 cm) zwischen den Händen: über dem Kopf →
+# senkrecht → oben parallel zu den Beinen über den Schienbeinen.
+MBB_R = 0.15
+
+
+MBB_TOP = 25.0                         # Arme oben MBB_TOP° über der Waagrechten: Ball über den Schienbeinen
+
+
+def _arms_ball(p, d):
+    """Gestreckte Arme in Richtung d, die Hände leicht zueinander (Ball Ø 30 cm dazwischen)."""
+    for sd, sx in (('L', 1), ('R', -1)):
+        v = [-sx * 0.035, d[1], d[2]]
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, v)
+    return p
+
+
+def mbb_pose(base, e):
+    from lib import fk
+    e = round(e, 4)
+    p = jk_pose(base, e, 'over')
+    if e >= 0.8:
+        a = math.radians(MBB_TOP)
+        p = _arms_ball(p, [0.0, -math.cos(a), math.sin(a)])
+    elif e >= 0.2:
+        p = _arms_ball(p, [0.0, -0.25, 1.0])
+    else:
+        p = _arms_ball(p, [0.0, 1.0, 0.16])
+    f = fk(p, ROOT0)
+    c = [(f['handL'][0][i] + f['handR'][0][i] + f['handL'][1][i] + f['handR'][1][i]) / 4 for i in range(3)]
+    p.update(BALLx=0.0, BALLy=c[1], BALLz=c[2])
+    return p
+
+
+_MBB_B = cf_base()
+_MBB, _MBB_KEYS = timed([(0, 'A', mbb_pose(_MBB_B, 0.0)), (6, 'U6', mbb_pose(_MBB_B, 0.1)),
+                         (14, 'U14', mbb_pose(_MBB_B, 0.5)), (29, 'O', mbb_pose(_MBB_B, 1.0)),
+                         (36, 'O2', mbb_pose(_MBB_B, 1.0)), (49, 'D49', mbb_pose(_MBB_B, 0.5)),
+                         (63, 'D63', mbb_pose(_MBB_B, 0.1))], 72)
+mv('ex-medicine-ball-booklet-crunch', _MBB,
+   ('Rückenlage, Beine gestreckt; Medizinball 4 kg mit gestreckten Armen über dem Kopf knapp über dem Boden.',
+    {'U14': 'Arme mit dem Ball schwingen gestreckt nach vorn, Rumpf und Beine heben zugleich.',
+     'O': 'Oben: Rumpf und Beine je 55°, nur das Gesäß liegt auf; der Ball ist über den Schienbeinen.',
+     'D49': 'Langsam öffnen.'},
+    'Arme gestreckt, Knie gestreckt.',
+    'Der Ball fällt nicht.'),
+   seq_of(_MBB_KEYS),
+   {'cam': [-2.6, -1.5, 1.10], 'target': [0.0, -0.40, 0.30], 'lens': 36},
+   props=[mat(_MBB_B), {'t': 'ball', 'r': MBB_R, 'pt': 'BALL', 'color': '#3A3F4A'}], ground='floor',
+   soll={'A': {'knieR': (0, 3)}, 'O': {'huefteR': (110, 4), 'knieR': (0, 3)}})

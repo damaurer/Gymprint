@@ -2553,7 +2553,7 @@
   "motion": "m-row-meadows"
  },
  "ex-medicine-ball-booklet-crunch": {
-  "motion": "m-booklet-crunch"
+  "motion": "a-medicine-ball-booklet-crunch"
  },
  "ex-medicine-ball-chest-pass": {
   "motion": "a-medicine-ball-chest-pass"
