@@ -2930,7 +2930,7 @@
   "motion": "m-hamstring-slide"
  },
  "ex-plie-dumbbell-squat": {
-  "motion": "m-squat-plie"
+  "motion": "a-plie-dumbbell-squat"
  },
  "ex-plyo-kettlebell-pushups": {
   "motion": "a-plyo-kettlebell-pushups"

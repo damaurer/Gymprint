@@ -3397,3 +3397,77 @@ mv('ex-pin-squat', _PN,
    {'cam': [-2.0, -3.4, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.37, ablage=PN_ABLAGE),
    soll={'B': {'knieR': (110, 2), 'rumpf': (40, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2366 Plié-Kniebeuge mit Kurzhantel ----------
+# Fersen 80 cm, Fußspitzen 45° außen; eine Kurzhantel 20 kg (38 cm) hängt senkrecht zwischen den Beinen, beide Hände
+# umfassen den oberen Kopf von unten, Arme gestreckt. Absenken in 2,0 s bis Knie 100° (Oberschenkel waagrecht), Rumpf
+# 10° vor, Knie über die Fußspitzen nach außen: Hüftgelenk 87 → 52 cm; die Hantel sinkt 36 cm (Unterkante 54 → 18 cm).
+PL_X, PL_OUT, PL_KX = 0.40, 45.0, 2.5
+PL_DB = (0.38, 0.11, 0.065)
+
+
+def pl_db(p, fwd=0.0):
+    from ablauf_carry import arm_exact, _arm_len
+    SL, SR = joint(p, 'upperarmL'), joint(p, 'upperarmR')
+    y = (SL[1] + SR[1]) / 2 - fwd
+    q = dict(p)
+    zs = []
+    for sd, sx, S in (('L', 1, SL), ('R', -1, SR)):
+        r = _arm_len(sd) - 1e-4
+        hx = sx * 0.035
+        dz = math.sqrt(r * r - (S[0] - hx) ** 2 - (S[1] - y) ** 2)
+        zs.append(S[2] - dz)
+    z = max(zs)
+    for sd, sx in (('L', 1), ('R', -1)):
+        q = arm_exact(q, sd, [sx * 0.035, y, z], [sx * 1.0, -0.3, 0.0])
+    q.update(DBx=0.0, DBy=y, DBz=z + 0.03 - (PL_DB[0] / 2 - PL_DB[1]))
+    return q
+
+
+def pl_pose(knee, lean, hy):
+    return pl_db(bx_body(knee, lean, hy, PL_KX, x=PL_X, out=PL_OUT))
+
+
+pl_pose = _memo(pl_pose)
+PL_TOP, PL_LOW = (10.0, 0.0, 0.0), (100.0, 10.0, 0.0)
+
+
+def pl_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), pl_pose(*[a[i] + (b[i] - a[i]) * s for i in range(3)])))
+    return out
+
+
+def pl_poses():
+    T, B = pl_pose(*PL_TOP), pl_pose(*PL_LOW)
+    keys = [(0, 'T', T)] + pl_path(0, 48, PL_TOP, PL_LOW)[1:] + [(48, 'B', B), (53, 'B1', B)] + \
+        pl_path(53, 86, PL_LOW, PL_TOP, name='U')[1:] + [(86, 'T1', T)]
+    return timed(keys, 96)
+
+
+def pl_props():
+    a, h, r = PL_DB[0] / 2, PL_DB[1], PL_DB[2]
+
+    def at(d):
+        return {'at': 'p:DB', 'off': [0.0, 0.0, d]}
+    return [_GR.rohr(at(-a + h), at(a - h), 0.0165, '#8A8F99', 1.0), _GR.rohr(at(-a), at(-a + h), r, '#24272F'),
+            _GR.rohr(at(a - h), at(a), r, '#24272F')]
+
+
+_PL, _PL_KEYS = pl_poses()
+mv('ex-plie-dumbbell-squat', _PL,
+   ('Fersen 80 cm auseinander, Fußspitzen 45° außen, Knie 10°; eine Kurzhantel 20 kg (38 cm) hängt senkrecht zwischen '
+    'den Beinen, beide Hände umfassen den oberen Kopf von unten, Arme gestreckt; Unterkante 54 cm über dem Boden.',
+    {'D24': 'Senkrecht absenken, die Knie gehen über die Fußspitzen nach außen.',
+     'B': 'Unten: Knie 100°, Oberschenkel waagrecht, Rumpf 10° vor, Hüftgelenk 52 cm; Knie 98 cm auseinander; '
+          'Hantel-Unterkante 18 cm über dem Boden.',
+     'U69': 'Über die Fersen aufstehen bis Knie 10°.'},
+    'Arme gestreckt (Haken), Rumpf aufrecht.',
+    'Hantel berührt den Boden; Knie nach innen.'),
+   seq_of(_PL_KEYS),
+   {'cam': [-1.0, -3.6, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 35},
+   props=pl_props(),
+   soll={'B': {'knieR': (100, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (10, 2)}})
