@@ -9,7 +9,8 @@ schwingt im Bogen nach unten hinten mit.
 
 ## Gerät und Aufbau
 
-[Pendel-Kniebeuge](../geraete/pendel-squat.md): Achse 200 cm hoch, Pendelarm 170 cm, Fußplatte 25 cm hoch, 15° geneigt;
+[Pendel-Kniebeuge](../geraete/pendel-squat.md): Achse 56 cm hoch und 181 cm vor den Sprunggelenken, Pendelarm
+230 cm, Fußplatte 25 cm hoch, 15° geneigt;
 je 2 × 20 kg am Horn.
 
 ## Ausgangsposition
@@ -19,8 +20,8 @@ Schulterpolster auf den Schultern, Hände an den Griffen neben den Schultern. Kn
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Absenken (0,0–2,2 s):** Polster schwingt um die Achse; Schultern 65 cm Weg (45 cm nach unten, zuletzt 20 cm nach
-   hinten), Rumpf 15 → 30° zurück. Knie 5 → 125°, Knie 14 cm über die Zehen, Hüftgelenk 40 cm über der Platte.
+1. **Absenken (0,0–2,2 s):** Polster schwingt um die Achse; Schultern 56 cm nach unten und 22 cm nach hinten, Rumpf
+   15 → 30° zurück. Knie 5 → 125°, Knie 6 cm über die Zehen, Hüftgelenk 40 cm über der Platte.
 2. **Umkehr (2,2–2,4 s).**
 3. **Hochdrücken (2,4–4,0 s):** Polster schwingt zurück.
 4. **Oben (4,0–4,4 s).**
@@ -29,7 +30,7 @@ Schulterpolster auf den Schultern, Hände an den Griffen neben den Schultern. Kn
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schulterpolster | Ausgangslage | 45 cm tiefer, 20 cm hinten | Kreisbogen um die Achse (Radius 170 cm) |
+| Schulterpolster | Ausgangslage | 56 cm tiefer, 22 cm hinten | Kreisbogen um die Achse unten vorn (Radius 250 cm) |
 | Knie | 5° | 125° | Bogen nach vorn |
 
 ## Bleibt ruhig
@@ -42,4 +43,4 @@ Gerade Schlittenbahn (ist hier ein Bogen); Fersen heben.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm, Achse und Arm im Bild.
+Von rechts, leicht von vorn, Höhe 120 cm, Achse und Arm im Bild.

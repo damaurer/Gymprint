@@ -3200,3 +3200,136 @@ mv('ex-pause-hack-squats', _HQ,
    props=hm_props(), ground='none',
    soll={'B': {'knieR': (110, 2)}, 'T': {'knieR': (5, 2)}})
 
+
+
+# ---------- #2363 Pendel-Kniebeuge ----------
+# Pendel-Kniebeuge: Rücken- und Schulterpolster sitzen am langen Pendelarm, der sich um eine Achse unten vor der Person
+# dreht; der Rumpf liegt am Polster und dreht sich mit dem Arm (15° → 30° zurück). Fußplatte 25 cm hoch, 15° geneigt,
+# Fersen 40 cm, Fußspitzen 15° außen. Die Achse liegt so, dass die Drehung um 15° die Hüfte von Knie 5° bis Knie 125°
+# (Hüftgelenk 40 cm über der Platte) führt: 56 cm hoch, 181 cm vor den Sprunggelenken; Hüfte auf dem Bogen 2,0 m.
+PD_PLATE_Z, PD_TILT = 0.25, 15.0
+PD_X, PD_OUT = 0.20, 15.0
+PD_PHI = 15.0
+
+
+def pd_rot(pt, A, phi):
+    """Punkt (y, z) um A um phi Grad drehen (positiv: Polster nach unten hinten)."""
+    a = math.radians(phi)
+    dy, dz = pt[0] - A[0], pt[1] - A[1]
+    return (A[0] + dy * math.cos(a) + dz * math.sin(a), A[1] - dy * math.sin(a) + dz * math.cos(a))
+PD_ANK_Z = PD_PLATE_Z + 0.088
+PD_HT = (0.10, 1.17378)                    # Hüfte oben: 10 cm hinter dem Sprunggelenk, Knie 5° (Bisektion)
+PD_A = (-1.8141, 0.5618)                   # Drehachse: unten Knie 125°, Hüfte 40 cm über der Platte (Newton)
+
+
+def pd_foot(sx):
+    a = math.radians(PD_TILT)
+    o = math.radians(PD_OUT)
+    return [sx * math.sin(o) * math.cos(a), -math.cos(o) * math.cos(a), math.sin(a)]
+
+
+def pd_body(t, lean0=-15.6, k=1.05):
+    phi = PD_PHI * t
+    hy, hz = pd_rot(PD_HT, PD_A, phi)
+    p = body((0.0, hy, hz), lean0 - k * phi, head=lean0 - k * phi)
+    for sd, sx in (('L', 1), ('R', -1)):
+        fd = pd_foot(sx)
+        p = ankle_to(p, sd, [sx * PD_X, 0.0, PD_ANK_Z], pole=(sx * 0.3, -1.0, 0.3), foot=fd)
+        p['foot' + sd] = dir_to('foot' + sd, fd)
+    return p
+
+
+def pd_frame_points():
+    """Teile des Pendelarms in der oberen Lage (Welt), aus der Lage von Hüfte und Schultern abgeleitet."""
+    p = pd_body(0.0)
+    H = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    u = [0.0, S[1] - H[1], S[2] - H[2]]
+    n_ = math.hypot(u[1], u[2])
+    u = [0.0, u[1] / n_, u[2] / n_]
+    n = [0.0, u[2], -u[1]]                      # nach hinten (vom Rücken weg)
+
+    def at(base, a, b, x=0.0):
+        return [x, base[1] + u[1] * a + n[1] * b, base[2] + u[2] * a + n[2] * b]
+    pts = {'PDT': at(S, 0.10, 0.14), 'PDB': at(H, -0.10, 0.14), 'ARM': at(H, 0.15, 0.24),
+           'HN': at(H, 0.05, 0.40)}
+    for sd, sx in (('L', 1), ('R', -1)):
+        pts['SP%s0' % sd] = at(S, 0.09, 0.10, sx * 0.11)
+        pts['SP%s1' % sd] = at(S, 0.09, -0.08, sx * 0.11)
+        pts['GR%s0' % sd] = at(S, -0.10, 0.12, sx * 0.30)
+        pts['GR%s1' % sd] = at(S, -0.10, -0.06, sx * 0.30)
+    return pts
+
+
+PD_PTS = pd_frame_points()
+
+
+def pd_pose(t):
+    p = pd_body(t)
+    phi = PD_PHI * t
+    for k, v in PD_PTS.items():
+        y, z = pd_rot((v[1], v[2]), PD_A, phi)
+        p.update({k + 'x': v[0], k + 'y': y, k + 'z': z})
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [p['GR%s1x' % sd], (p['GR%s0y' % sd] + p['GR%s1y' % sd]) / 2, (p['GR%s0z' % sd] + p['GR%s1z' % sd]) / 2]
+        p = hand_to(p, sd, g, (sx * 0.6, 0.3, -0.6), hand=[-sx * 0.3, 0.0, 1.0])
+    return p
+
+
+def pd_props():
+    out = []
+    for x in (-0.10, 0.0, 0.10):                                                # Rückenpolster
+        out.append(_GR.rohr({'at': 'p:PDT', 'off': [x, 0.0, 0.0]}, {'at': 'p:PDB', 'off': [x, 0.0, 0.0]}, 0.055,
+                            _GR.POLSTER))
+    for sd in 'LR':                                                             # Schulterpolster, Griffe
+        out.append(_GR.rohr({'at': 'p:SP%s0' % sd}, {'at': 'p:SP%s1' % sd}, 0.055, _GR.POLSTER))
+        out.append(_GR.rohr({'at': 'p:GR%s0' % sd}, {'at': 'p:GR%s1' % sd}, 0.016, '#2A2E37'))
+    for x in (-0.40, 0.40):                                                     # Pendelarm: zwei Rohre außen
+        out.append(_GR.rohr({'at': 'p:ARM', 'off': [x, 0.0, 0.0]}, [x, PD_A[0], PD_A[1]], 0.035, _GR.METALL, 0.6))
+    out.append(_GR.rohr({'at': 'p:ARM', 'off': [-0.40, 0.0, 0.0]}, {'at': 'p:ARM', 'off': [0.40, 0.0, 0.0]}, 0.035))
+    out.append(_GR.rohr({'at': 'p:PDT'}, {'at': 'p:ARM'}, 0.03))
+    for sx in (-1, 1):                                                          # Horn mit 2 × 20 kg
+        out.append(_GR.rohr({'at': 'p:HN', 'off': [sx * 0.12, 0.0, 0.0]}, {'at': 'p:HN', 'off': [sx * 0.40, 0.0, 0.0]},
+                            0.025, _GR.METALL, 0.7))
+        for k in range(2):
+            out.append(_GR.rohr({'at': 'p:HN', 'off': [sx * (0.22 + 0.05 * k), 0.0, 0.0]},
+                                {'at': 'p:HN', 'off': [sx * (0.26 + 0.05 * k), 0.0, 0.0]}, 0.225, '#24272F'))
+    out.append(_GR.rohr([-0.46, PD_A[0], PD_A[1]], [0.46, PD_A[0], PD_A[1]], 0.04, _GR.METALL, 0.7))   # Achse
+    for x in (-0.46, 0.46):                                                     # Ständer und Rahmen
+        out.append(_GR.rohr([x, PD_A[0], PD_A[1]], [x, PD_A[0], 0.03], 0.04))
+        out.append(_GR.rohr([x, PD_A[0], 0.03], [x, 0.35, 0.03], 0.035))
+    a = math.radians(PD_TILT)                                                   # Fußplatte 60 × 50 cm, 15° geneigt
+    c = [0.0, -0.06, PD_PLATE_Z - 0.01]
+    out.append({'t': 'box', 'loc': c, 'scale': [0.30, 0.25, 0.02], 'rot': PD_TILT, 'color': '#3A3F4A'})
+    out.append(_GR.quader(-0.30, 0.30, -0.28, 0.16, 0.0, PD_PLATE_Z - 0.10, _GR.SCHWARZ))
+    return out
+
+
+def pd_poses():
+    keys = [(0, 'T', pd_pose(0.0))]
+    for f in range(4, 53, 4):
+        keys.append((f, 'D%d' % f, pd_pose(0.5 - 0.5 * math.cos(math.pi * f / 53))))
+    B = pd_pose(1.0)
+    keys += [(53, 'B', B), (58, 'B1', B)]
+    for f in range(62, 96, 4):
+        keys.append((f, 'U%d' % f, pd_pose(0.5 + 0.5 * math.cos(math.pi * (f - 58) / 38))))
+    keys.append((96, 'T1', keys[0][2]))
+    return timed(keys, 106)
+
+
+_PD, _PD_KEYS = pd_poses()
+mv('ex-pendular-hack', _PD,
+   ('Pendel-Kniebeuge, je 2 × 20 kg am Horn: Rücken am Polster, Rumpf 15° zurück, Schulterpolster auf den Schultern, '
+    'Hände an den Griffen neben den Schultern; Füße mittig auf der Fußplatte (25 cm hoch, 15° geneigt), Fersen 40 cm, '
+    'Fußspitzen 15° außen; Knie 5°.',
+    {'D28': 'Absenken: das Polster schwingt auf dem Bogen um die Achse vorn unten nach unten und hinten; der Rumpf '
+            'neigt sich mit.',
+     'B': 'Unten: Knie 125°, Rumpf 30° zurück, Hüftgelenk 40 cm über der Platte; Schultern 56 cm tiefer und 22 cm '
+          'weiter hinten.',
+     'U78': 'Hochdrücken, das Polster schwingt zurück.'},
+    'Rücken am Polster, Füße.',
+    'Gerade Schlittenbahn; Fersen heben.'),
+   seq_of(_PD_KEYS),
+   {'cam': [-3.6, -1.0, 1.20], 'target': [0.0, -0.70, 0.85], 'lens': 30},
+   props=pd_props(), ground='none',
+   soll={'B': {'knieR': (125, 2), 'rumpf': (-30, 2)}, 'T': {'knieR': (5, 2), 'rumpf': (-15, 2)}})

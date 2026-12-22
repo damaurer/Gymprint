@@ -2851,7 +2851,7 @@
   "motion": "m-row-pendlay"
  },
  "ex-pendular-hack": {
-  "motion": "m-pendulum-squat"
+  "motion": "a-pendular-hack"
  },
  "ex-pendulum-squat": {
   "motion": "m-pendulum-squat"
