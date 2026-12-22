@@ -17,14 +17,14 @@ Fersen 25 cm, Knie 5°; rechte Hand am Hinterkopf, rechter Ellbogen seitlich; li
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Neigen (0,0–1,0 s):** seitliche Rumpfbeugung 25° nach rechts, rechter Ellbogen sinkt 30 cm zur Hüfte (Abstand 15 cm).
+1. **Neigen (0,0–1,0 s):** seitliche Rumpfbeugung 25° nach rechts, rechter Ellbogen sinkt 20 cm Richtung Hüfte und wandert 20 cm nach rechts.
 2. **Aufrichten (1,0–2,4 s).** Nach dem Satz Seitenwechsel.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Ellbogen | 155 cm | 125 cm, 20 cm rechts | Bogen |
+| Rechter Ellbogen | 168 cm | 148 cm, 20 cm rechts | Bogen |
 
 ## Bleibt ruhig
 

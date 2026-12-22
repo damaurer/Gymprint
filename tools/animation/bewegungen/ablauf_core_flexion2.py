@@ -1674,3 +1674,41 @@ mv('ex-standing-rope-crunch', _SRC,
    + [{'t': 'line', 'from': 'p:' + a, 'to': 'p:' + b, 'r': 0.012, 'color': '#15171C'}
       for a, b in (('RP', 'SL'), ('SL', 'HL'), ('RP', 'SR'), ('SR', 'HR'))],
    ground='none', soll={'A': {'knieR': (15, 2)}, 'O': {'knieR': (15, 2)}})
+
+
+# ---------- #2478 Seitliche Crunches im Stand ----------
+# Stand, Sprunggelenke ±12,5 cm (stand_trunk); rechte Hand am Hinterkopf, Ellbogen seitlich; linker Arm hängt gestreckt.
+# Seitliche Rumpfbeugung 25° nach rechts, der rechte Ellbogen sinkt zur Hüfte.
+def _head_hand(p, sd):
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk
+    sx = 1 if sd == 'L' else -1
+    fr = fk(p, ROOT0)
+    h0, h1 = fr['head']
+    O, u, n, x = chest_frame(p, ROOT0)
+    t = [h0[i] + 0.35 * (h1[i] - h0[i]) - 0.09 * n[i] + sx * 0.02 * x[i] for i in range(3)]
+    return arm_exact(p, sd, t, [sx * x[i] + 0.3 * u[i] for i in range(3)])
+
+
+def ssc_pose(e):
+    from ablauf_carry import _arm_len, arm_exact
+    e = round(e, 4)
+    p = _R['stand_trunk'](-25.0 * e, x=0.125, hz=0.935, head=0.0)
+    p = _head_hand(p, 'R')
+    S = joint(p, 'upperarmL')
+    r = _arm_len('L') + 0.002
+    tx = S[0] + 0.04
+    return arm_exact(p, 'L', [tx, S[1], S[2] - math.sqrt(r * r - 0.04 ** 2)], [1.0, 0.3, 0.0])
+
+
+_SSC, _SSC_KEYS = _updown(ssc_pose, 24, 0, 34)
+mv('ex-standing-side-crunches', _SSC,
+   ('Stand, Fersen 25 cm auseinander, Knie fast gestreckt; rechte Hand am Hinterkopf, Ellbogen seitlich; linker Arm '
+    'hängt.',
+    {'O': 'Seitliche Rumpfbeugung 25° nach rechts: der rechte Ellbogen sinkt zur Hüfte.',
+     'D38': 'Aufrichten.'},
+    'Becken, Beine.',
+    'Vorbeugen; Becken kippt.'),
+   seq_of(_SSC_KEYS),
+   {'cam': [0.0, -3.4, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+   soll={'A': {'knieR': (5, 4), 'becken_quer': (0, 2)}, 'O': {'becken_quer': (0, 2)}})
