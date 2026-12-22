@@ -4172,7 +4172,7 @@
   "motion": "m-sumo-deadlift-chains"
  },
  "ex-sumo-squats": {
-  "motion": "m-squat-wide"
+  "motion": "a-sumo-squats"
  },
  "ex-superman": {
   "motion": "m-superman"

@@ -4777,3 +4777,54 @@ mv('ex-squats', _SQW,
    {'cam': [-2.57, -3.06, 1.00], 'target': [0.0, 0.10, 0.85], 'lens': 30},
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, SQ_Y, haken=round(_SQW['U']['BBz'] - 0.014, 3), ablage=0.70),
    soll={'B': {'knieR': (120, 2), 'rumpf': (42, 2)}, 'U': {'knieR': (15, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2388 Sumo-Kniebeuge ----------
+# Langhantel 2 × 20 kg aus dem Power Rack; Fersen 85 cm, Fußspitzen 45° außen, Stange auf dem oberen Trapez über der
+# Fußmitte, Hände 90 cm. Absenken in 2,2 s bis Knie 105°, Rumpf 25° vor; die Knie gehen in Richtung der Fußspitzen nach
+# außen (Pol SU_KX), das Becken sinkt fast senkrecht. Umkehr 0,2 s, aufrichten 1,4 s, oben 0,4 s.
+SU_TOP, SU_LOW, SU_KX = (4.0, 2.0), (105.0, 25.0), 2.8
+
+
+def su_back(knee, lean):
+    def f(h):
+        return lb_back(bx_body(knee, lean, h, SU_KX, x=0.425, out=45.0), 0.45, 0.05, 0.04)
+    h0, h1 = 0.05, 0.10
+    e0, e1 = f(h0)['BBy'] - SQ_Y, f(h1)['BBy'] - SQ_Y
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - SQ_Y
+    return f(h1)
+
+
+def su_poses():
+    def at(a, b, s):
+        return su_back(*[round(a[i] + (b[i] - a[i]) * s, 4) for i in range(2)])
+    T = at(SU_TOP, SU_LOW, 0.0)
+    keys = [(0, 'T', T)]
+    for f in range(6, 53, 6):
+        keys.append((f, 'D%d' % f, at(SU_TOP, SU_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 53))))
+    keys += [(53, 'B', at(SU_TOP, SU_LOW, 1.0)), (58, 'B1', at(SU_TOP, SU_LOW, 1.0))]
+    for f in range(64, 91, 6):
+        keys.append((f, 'U%d' % f, at(SU_LOW, SU_TOP, 0.5 - 0.5 * math.cos(math.pi * (f - 58) / 33))))
+    keys.append((91, 'T1', T))
+    return timed(keys, 101)
+
+
+_SU, _SU_KEYS = su_poses()
+mv('ex-sumo-squats', _SU,
+   ('Langhantel 2 × 20 kg auf dem oberen Trapez über der Fußmitte, Hände 90 cm im Obergriff; Fersen 85 cm auseinander, '
+    'Fußspitzen 45° nach außen; Power Rack hinter der Figur.',
+    {'D24': 'Absenken: die Knie schieben in Richtung der Fußspitzen nach außen, das Becken sinkt fast senkrecht, der '
+            'Rumpf bleibt aufrecht.',
+     'B': 'Unten: Knie 105°, Rumpf 25° vor, Hüfte 100° gebeugt und weit abgespreizt; Hüftgelenk 45 cm, Knie 98 cm '
+          'auseinander; Stange 94 cm.',
+     'U76': 'Aufrichten, die Knie bleiben außen.'},
+    'Füße, Rumpf aufrecht.',
+    'Knie nach innen; Fußinnenkante rollt ein.'),
+   seq_of(_SU_KEYS),
+   {'cam': [0.0, -4.0, 0.90], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.71) + _GR.rack(0.0, 0.60, haken=1.37, ablage=0.70),
+   soll={'B': {'knieR': (105, 2), 'rumpf': (25, 2)}, 'T': {'knieR': (4, 2)}})
