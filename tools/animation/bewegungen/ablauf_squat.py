@@ -5567,3 +5567,115 @@ mv('ex-wide-stance-barbell-squat', _WB,
    {'cam': [-2.0, -3.5, 0.90], 'target': [0.0, 0.0, 0.85], 'lens': 32},
    props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.71) + _GR.rack(0.0, 0.60, haken=1.37, ablage=0.70),
    soll={'B': {'knieR': (100, 2), 'rumpf': (45, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2398 Zercher-Kniebeuge ----------
+# Fersen 40 cm, Fußspitzen 15° außen. Arme fest im Brustrahmen: Hände ineinander vor dem Brustbein (ZC_HAND), Ellbogen
+# über den Pol ZC_POLE vorn unten; die Stange liegt in beiden Ellenbeugen (auf der Winkelhalbierenden, ZC_CREASE vom
+# Ellbogengelenk). Das Becken steht so, dass die Stange über der Fußmitte liegt (Sekante wie sq_back).
+ZC_TOP, ZC_LOW = (3.0, 2.0), (120.0, 20.0)
+ZC_UP, ZC_ELX, ZC_ELB = 20.0, 0.14, 135.0
+ZC_CREASE = 0.045
+
+
+def zc_arms(p):
+    """Oberarme ZC_UP vor dem Rumpf, Ellbogen ZC_ELX von der Mitte, Ellbogen ZC_ELB gebeugt, Unterarme zur Mitte."""
+    from lib import chest_frame
+    from ablauf_carry import _blen
+    fr = chest_frame(p, ROOT0)
+    O, u, n, x = fr
+    f = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = f['upperarm' + sd][0]
+        lu, lf = _blen('upperarm' + sd), _blen('forearm' + sd) + 0.45 * _blen('hand' + sd)
+        a = math.radians(ZC_UP)
+        side = sx * ZC_ELX - sum((S[i] - O[i]) * x[i] for i in range(3))
+        d = [-u[i] * math.cos(a) + n[i] * math.sin(a) for i in range(3)]
+        e = [S[i] + d[i] * lu for i in range(3)]
+        e = [e[i] + x[i] * side for i in range(3)]
+        dd = [e[i] - S[i] for i in range(3)]
+        k = math.sqrt(sum(v * v for v in dd))
+        E = [S[i] + dd[i] / k * lu for i in range(3)]
+        dn = [dd[i] / k for i in range(3)]
+        # Unterarm: um ZC_ELB gegen die Verlängerung des Oberarms, um dessen Achse so gedreht, dass die Griffmitte
+        # 3,5 cm neben der Mitte liegt (Hände ineinander)
+        b = math.radians(ZC_ELB)
+
+        def hand(fw):
+            m = [O[i] + n[i] * fw for i in range(3)]
+            w = [m[i] - E[i] for i in range(3)]
+            w = [w[i] - sum(w[j] * dn[j] for j in range(3)) * dn[i] for i in range(3)]
+            nw = math.sqrt(sum(v * v for v in w))
+            return [E[i] + (dn[i] * math.cos(b) + w[i] / nw * math.sin(b)) * lf for i in range(3)]
+
+        def off(fw):
+            return sx * sum((hand(fw)[i] - O[i]) * x[i] for i in range(3)) - 0.035
+        lo, hi = -0.10, 0.40
+        for _ in range(30):
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if off(mid) > 0 else (mid, hi)
+        H = hand((lo + hi) / 2)
+        p = OL['arm_exact'](p, sd, H, [E[i] - (S[i] + H[i]) / 2 for i in range(3)])
+        f = fk(p, ROOT0)
+    pts = []
+    for sd in 'LR':
+        S, E = f['upperarm' + sd][0], f['forearm' + sd][0]
+        H = f['hand' + sd][0]
+        a = [S[i] - E[i] for i in range(3)]
+        b = [H[i] - E[i] for i in range(3)]
+        na, nb = math.sqrt(sum(v * v for v in a)), math.sqrt(sum(v * v for v in b))
+        m = [a[i] / na + b[i] / nb for i in range(3)]
+        nm = math.sqrt(sum(v * v for v in m))
+        pts.append([E[i] + ZC_CREASE * m[i] / nm for i in range(3)])
+    return dict(p, BBx=0.0, BBy=(pts[0][1] + pts[1][1]) / 2, BBz=(pts[0][2] + pts[1][2]) / 2)
+
+
+def zc_body(knee, lean, hy):
+    return zc_arms(sq_body(knee, lean, hy, x=0.20, out=15.0))
+
+
+zc_body = _memo(zc_body)
+
+
+def zc_pose(knee, lean):
+    def f(h):
+        return zc_body(knee, lean, h)
+    h0, h1 = 0.0, 0.10
+    e0, e1 = f(h0)['BBy'] - SQ_Y, f(h1)['BBy'] - SQ_Y
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, round(h1 - e1 * (h1 - h0) / (e1 - e0), 6), e1
+        e1 = f(h1)['BBy'] - SQ_Y
+    return f(h1)
+
+
+def zc_poses():
+    def at(s):
+        return zc_pose(*[round(ZC_TOP[i] + (ZC_LOW[i] - ZC_TOP[i]) * s, 4) for i in range(2)])
+    keys = [(0, 'O', at(0.0))]
+    for f in (8, 16, 24, 32, 40):
+        keys.append((f, 'D%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    keys.append((48, 'U', at(1.0)))
+    keys.append((53, 'U2', at(1.0)))
+    for f in (60, 67, 74, 81):
+        keys.append((f, 'A%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 53) / 33))))
+    keys.append((86, 'O2', at(0.0)))
+    return timed(keys, 96)
+
+
+_ZC, _ZC_KEYS = zc_poses()
+mv('ex-zercher-squats', _ZC,
+   ('Langhantel 2 × 20 kg in beiden Ellenbeugen über der Fußmitte (120 cm), Ellbogen 135° gebeugt und 28 cm '
+    'auseinander, Oberarme 20° vor, Hände ineinander vor dem oberen Brustbein; Fersen 40 cm, Fußspitzen 15° außen; '
+    'Rumpf senkrecht; Power Rack (Haken 100 cm) hinter der Figur.',
+    {'D24': 'Absenken: Knie vor, Becken zurück, der Rumpf neigt sich leicht; die Arme bleiben fest.',
+     'U': 'Unten: Knie 120°, Rumpf 20° vor, Hüftgelenk 48 cm; Ellbogen zwischen den Knien; Stange 69 cm über der '
+          'Fußmitte.',
+     'A67': 'Aufrichten, die Stange steigt senkrecht.'},
+    'Arme und Hände, Stange in der Ellenbeuge.',
+    'Rücken rundet nach vorn; Stange rutscht zu den Händen.'),
+   seq_of(_ZC_KEYS),
+   {'cam': [-2.4, -3.0, 0.90], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.69) + _GR.rack(0.0, 0.60, haken=1.00, ablage=0.70),
+   soll={'U': {'knieR': (120, 2), 'rumpf': (20, 2), 'ellbogenR': (135, 3)}, 'O': {'knieR': (3, 2)}})

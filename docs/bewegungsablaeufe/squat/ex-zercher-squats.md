@@ -13,14 +13,15 @@ Brust).
 
 ## Ausgangsposition
 
-Fersen 40 cm, Fußspitzen 15° außen. Stange in beiden Ellenbeugen, 108 cm hoch, 18 cm vor dem Bauch; Ellbogen 135°
-gebeugt, Unterarme schräg nach oben innen, Hände vor dem Brustbein ineinander verschränkt (125 cm hoch); Oberarme
-hängen 20° vor. Rumpf senkrecht.
+Fersen 40 cm, Fußspitzen 15° außen. Stange in beiden Ellenbeugen, 120 cm hoch, über der Fußmitte direkt vor dem
+Bauch; Ellbogen 135° gebeugt, 28 cm auseinander, Unterarme schräg nach oben innen, Hände vor dem oberen Brustbein
+ineinander (144 cm hoch; mit Oberarm 20° vor und Ellbogen 135° liegen Stange und Hände so hoch); Oberarme hängen
+20° vor. Rumpf senkrecht.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken (0,0–2,0 s):** Knie 12 cm vor, Becken 10 cm zurück, Rumpf 20° vor; Hüftgelenk 90 → 46 cm, Knie 120°,
-   Hüfte 105°; Ellbogen sinken zwischen die Knie (Stange 108 → 66 cm), Arme bleiben fest.
+1. **Absenken (0,0–2,0 s):** Knie 29 cm vor, Becken 7 cm zurück, Rumpf 20° vor; Hüftgelenk 93 → 48 cm, Knie 120°,
+   Hüfte 95°; Ellbogen sinken zwischen die Knie (Stange 120 → 69 cm), Arme bleiben fest.
 2. **Umkehr (2,0–2,2 s).**
 3. **Aufrichten (2,2–3,6 s).**
 4. **Oben (3,6–4,0 s).**
@@ -29,8 +30,8 @@ hängen 20° vor. Rumpf senkrecht.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 108 cm, 18 cm vor dem Bauch | 66 cm, über der Fußmitte | senkrecht |
-| Hüftgelenk | 90 cm | 46 cm | Bogen |
+| Stange | 120 cm, über der Fußmitte | 69 cm, über der Fußmitte | senkrecht |
+| Hüftgelenk | 93 cm | 48 cm | Bogen nach unten hinten |
 
 ## Bleibt ruhig
 
