@@ -3814,7 +3814,7 @@
   "motion": "a-smith-machine-split-squat"
  },
  "ex-smith-machine-squat": {
-  "motion": "m-squat-smith"
+  "motion": "a-smith-machine-squat"
  },
  "ex-smith-machine-stiff-legged-deadlift": {
   "motion": "m-deadlift-smith-stiff"

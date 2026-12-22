@@ -4183,3 +4183,41 @@ mv('ex-smith-machine-leg-press', _SM,
    {'cam': [-1.6, -2.9, 1.50], 'target': [0.0, -0.50, 0.55], 'lens': 32},
    props=sm_props(_SM['B']['BARy'], _SM['B']['BARz'] - 0.016), ground='none',
    soll={'B': {'knieR': (85, 2), 'huefteR': (120, 2)}, 'T': {'knieR': (10, 2), 'huefteR': (88, 2)}})
+
+
+# ---------- #2377 Kniebeuge an der Multipresse ----------
+# Multipresse mit 20 kg je Seite; Stange auf dem oberen Trapez (148 cm), Hände 75 cm; Fersen 40 cm, 10 cm vor der
+# Stangenlinie (Sprunggelenke 15 cm davor), Fußspitzen 15° außen; oben Rumpf 5° zurück an die Stange gelehnt.
+# Absenken in 2,0 s bis Knie 115°, Rumpf 30° vor: Hüftgelenk 36 cm, 34 cm hinter den Sprunggelenken; Stange 82 cm.
+SMQ_BAR = 0.15
+SMQ_TOP, SMQ_LOW = (4.0, -5.0), (115.0, 30.0)
+
+
+def smq_poses():
+    def at(a, b, s):
+        return cs_back(*[a[i] + (b[i] - a[i]) * s for i in range(2)], ty=SMQ_BAR)
+    keys = [(0, 'T', at(SMQ_TOP, SMQ_LOW, 0.0))]
+    for f in range(6, 48, 6):
+        keys.append((f, 'D%d' % f, at(SMQ_TOP, SMQ_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    keys += [(48, 'B', at(SMQ_TOP, SMQ_LOW, 1.0)), (53, 'B1', at(SMQ_TOP, SMQ_LOW, 1.0))]
+    for f in range(59, 86, 6):
+        keys.append((f, 'U%d' % f, at(SMQ_LOW, SMQ_TOP, 0.5 - 0.5 * math.cos(math.pi * (f - 53) / 33))))
+    keys.append((86, 'T1', keys[0][2]))
+    return timed(keys, 96)
+
+
+_SMQ, _SMQ_KEYS = smq_poses()
+mv('ex-smith-machine-squat', _SMQ,
+   ('Multipresse mit 20 kg je Seite (Sicherheitsstopper 75 cm); Stange ausgehakt auf dem oberen Trapez (148 cm), Hände '
+    '75 cm im Obergriff; Fersen 40 cm, 10 cm vor der Stangenlinie, Fußspitzen 15° außen; Rumpf leicht an die Stange '
+    'gelehnt.',
+    {'D24': 'Absenken: die Stange läuft senkrecht in der Führung, das Becken geht nach hinten unten.',
+     'B': 'Unten: Knie 115°, Rumpf 30° vor, Oberschenkel waagrecht; Hüftgelenk 36 cm, Stange 82 cm.',
+     'U71': 'Aufstehen, die Stange steigt senkrecht.'},
+    'Füße, Rücken gerade.',
+    'Stange läuft schräg.'),
+   seq_of(_SMQ_KEYS),
+   {'cam': [-1.8, -2.7, 1.00], 'target': [0.0, 0.10, 0.80], 'lens': 30},
+   props=_GR.multipresse(SMQ_BAR, 'BAR', scheiben=1) +
+   [_GR.quader(x - 0.03, x + 0.03, SMQ_BAR - 0.03, SMQ_BAR + 0.03, 0.69, 0.75, _GR.SCHWARZ) for x in (-0.62, 0.62)],
+   soll={'B': {'knieR': (115, 2), 'rumpf': (30, 2)}, 'T': {'knieR': (4, 2)}})
