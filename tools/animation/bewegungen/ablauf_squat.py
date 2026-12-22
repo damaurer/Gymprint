@@ -2584,3 +2584,123 @@ mv('ex-low-box-squat-wide-stance', _LW,
    props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.69) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60) +
    _GR.kasten(0.0, LW_BOX_Y + 0.40, hoehe=LW_BOX_H, breit=0.60, tief=0.40),
    soll={'B': {'knieR': (110, 2), 'huefteR': (125, 3), 'rumpf': (55, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2354 Liegende Maschinen-Kniebeuge ----------
+# Hebelmaschine „liegende Kniebeuge“: Rückenpolster auf einem Schlitten, der auf einer 20° steigenden Schiene gleitet,
+# Schulterpolster, feste Fußplatte senkrecht zur Schiene am unteren Ende; je 2 × 20 kg. Unten Knie 100°, Hüfte 100°
+# (Rumpf 70° zurück am Polster). Die Füße stehen fest: gestreckt (Knie 5°) bleibt die Hüfte 34° gebeugt, der Schlitten
+# fährt 40 cm die Schiene hinauf. Strecken 1,6 s, oben 0,4 s, zurück 2,0 s.
+LM_ANG = 20.0
+_la = math.radians(LM_ANG)
+LM_T = (math.cos(_la), math.sin(_la))          # Schiene hinauf (zum Kopf): Welt (y, z)
+LM_N = (-math.sin(_la), math.cos(_la))         # Körpervorderseite (vom Polster weg)
+LM_H0 = (0.30, 0.42)                            # Hüftgelenke unten (y, z)
+LM_X, LM_OUT = 0.20, 15.0
+LM_LEAN = -75.4
+
+
+def lm_foot(sx):
+    o = math.radians(LM_OUT)
+    return [sx * math.sin(o), math.cos(o) * LM_N[0], math.cos(o) * LM_N[1]]
+
+
+def lm_body(s, ank):
+    hy, hz = LM_H0[0] + s * LM_T[0], LM_H0[1] + s * LM_T[1]
+    p = body((0.0, hy, hz), LM_LEAN, head=0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        fd = lm_foot(sx)
+        p = ankle_to(p, sd, ank[sd], pole=(sx * 0.3, LM_N[0], LM_N[1]), foot=fd)
+        p['foot' + sd] = dir_to('foot' + sd, fd)
+    return dict(p, SLEDx=0.0, SLEDy=hy, SLEDz=hz)
+
+
+def lm_ankles(a, b):
+    """Sprunggelenke: a längs (zu den Füßen) und b vor der Hüftlinie unten."""
+    p = body((0.0, LM_H0[0], LM_H0[1]), LM_LEAN, head=0)
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + sd)
+        out[sd] = [sx * LM_X, h[1] - a * LM_T[0] + b * LM_N[0], h[2] - a * LM_T[1] + b * LM_N[1]]
+    return out
+
+
+LM_ANK = lm_ankles(0.32305, 0.42287)            # Knie 100°, Hüfte 100° bei s = 0
+LM_TOP = 0.4018                                 # Knie 5°
+
+
+def lm_pose(s):
+    p = lm_body(s, LM_ANK)
+    hy, hz = p['SLEDy'], p['SLEDz']
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [sx * 0.30, hy + 0.46 * LM_T[0] + 0.10 * LM_N[0], hz + 0.46 * LM_T[1] + 0.10 * LM_N[1]]
+        p = hand_to(p, sd, g, (sx * 0.6, -0.3, -0.6), hand=[0.0, LM_N[0], LM_N[1]])
+    return p
+
+
+def lm_props():
+    """Schlitten am Pose-Punkt SLED (Hüftgelenke): Rückenpolster, Schulterpolster, Griffe, Hörner mit je 2 × 20 kg,
+    Gleitschuhe; Schienen 20°, Fußplatte senkrecht zur Schiene auf einem Ständer, Grundrahmen."""
+    T, N = LM_T, LM_N
+
+    def rel(a, b, x=0.0):
+        return {'at': 'p:SLED', 'off': [x, T[0] * a + N[0] * b, T[1] * a + N[1] * b]}
+    out = [{'t': 'box', 'loc': [0.0, T[0] * 0.33 + N[0] * -0.145, T[1] * 0.33 + N[1] * -0.145],
+            'scale': [0.22, 0.035, 0.52], 'rot': -(90 - LM_ANG), 'color': _GR.POLSTER, 'pt': 'SLED'}]
+    for x in (-0.11, 0.11):                                                     # Schulterpolster
+        out.append(_GR.rohr(rel(0.64, -0.03, x), rel(0.64, 0.13, x), 0.06, _GR.POLSTER))
+        out.append(_GR.rohr(rel(0.64, -0.18, x), rel(0.64, -0.03, x), 0.03))
+    for x in (-0.30, 0.30):                                                     # Griffe
+        out.append(_GR.rohr(rel(0.46, -0.18, x), rel(0.46, 0.13, x), 0.016, '#2A2E37'))
+    for x in (-0.20, 0.20):                                                     # Schlittenträger
+        out.append(_GR.rohr(rel(-0.20, -0.25, x), rel(0.85, -0.25, x), 0.03, _GR.METALL, 0.6))
+        out.append(_GR.rohr(rel(0.30, -0.25, x), rel(0.30, -0.18, x), 0.03))
+    for sx in (-1, 1):                                                          # Hörner mit Scheiben
+        out.append(_GR.rohr(rel(0.10, -0.25, sx * 0.20), rel(0.10, -0.25, sx * 0.52), 0.025, _GR.METALL, 0.7))
+        for k in range(2):
+            out.append(_GR.rohr(rel(0.10, -0.25, sx * (0.30 + 0.06 * k)), rel(0.10, -0.25, sx * (0.35 + 0.06 * k)),
+                                0.225, '#24272F'))
+    hy, hz = LM_H0
+    for x in (-0.20, 0.20):                                                     # Schienen 170 cm
+        a = [x, hy - 0.45 * T[0] - 0.29 * N[0], hz - 0.45 * T[1] - 0.29 * N[1]]
+        b = [x, a[1] + 1.70 * T[0], a[2] + 1.70 * T[1]]
+        out.append(_GR.rohr(a, b, 0.03, _GR.METALL, 0.7))
+        out.append(_GR.rohr(a, [x, a[1], 0.03], 0.035))
+        out.append(_GR.rohr(b, [x, b[1], 0.03], 0.04))
+        out.append(_GR.rohr([x, a[1], 0.03], [x, b[1], 0.03], 0.035))
+    A = LM_ANK['R']                                                             # Fußplatte
+    c = [0.0, A[1] - 0.075 * T[0] + 0.07 * N[0], A[2] - 0.075 * T[1] + 0.07 * N[1]]
+    out.append({'t': 'box', 'loc': c, 'scale': [0.33, 0.02, 0.22], 'rot': LM_ANG, 'color': '#3A3F4A'})
+    for x in (-0.22, 0.22):
+        foot = [x, c[1] - 0.10, 0.03]
+        out.append(_GR.rohr([x, c[1] - 0.03 * T[0], c[2] - 0.03 * T[1] - 0.10], foot, 0.035))
+        out.append(_GR.rohr(foot, [x, hy - 0.45 * T[0] - 0.29 * N[0], 0.03], 0.035))
+    return out
+
+
+def lm_poses():
+    keys = []
+    for f in range(0, 38, 4):
+        keys.append((f, 'B' if f == 0 else 'E%d' % f, lm_pose(LM_TOP * (0.5 - 0.5 * math.cos(math.pi * f / 38)))))
+    T = lm_pose(LM_TOP)
+    keys += [(38, 'T', T), (48, 'T1', T)]
+    for f in range(52, 96, 4):
+        keys.append((f, 'R%d' % f, lm_pose(LM_TOP * (0.5 + 0.5 * math.cos(math.pi * (f - 48) / 48)))))
+    keys.append((96, 'B1', keys[0][2]))
+    return timed(keys, 96)
+
+
+_LM, _LM_KEYS = lm_poses()
+mv('ex-lying-machine-squat', _LM,
+   ('Hebelmaschine „liegende Kniebeuge“, je 2 × 20 kg: Rücken und Kopf am Polster (70° zurück, Schiene 20° steigend), '
+    'Schultern unter den Polstern, Hände an den Griffen; Füße schulterbreit (Sprunggelenke 40 cm), Fußspitzen 15° außen '
+    'auf der festen Platte; Knie 100°, Hüfte 100°.',
+    {'E19': 'Strecken über die Fußballen: der Schlitten fährt die Schiene hinauf.',
+     'T': 'Oben: Schlitten 40 cm höher auf der Schiene, Knie 5°, Hüfte 34°; Quadrizeps fest, Knie nicht verriegelt.',
+     'R72': 'Langsam zurück bis Knie 100°.'},
+    'Rücken am Polster, Füße auf der Platte.',
+    'Gesäß hebt vom Polster.'),
+   seq_of(_LM_KEYS),
+   {'cam': [-2.6, 0.9, 1.70], 'target': [0.0, 0.20, 0.60], 'lens': 38},
+   props=lm_props(), ground='none',
+   soll={'B': {'knieR': (100, 2), 'huefteR': (100, 2), 'rumpf': (-70, 2)}, 'T': {'knieR': (5, 2), 'huefteR': (34, 2)}})

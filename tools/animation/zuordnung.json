@@ -2490,7 +2490,7 @@
   "motion": "m-leg-raise"
  },
  "ex-lying-machine-squat": {
-  "motion": "m-lying-machine-squat"
+  "motion": "a-lying-machine-squat"
  },
  "ex-lying-one-arm-lateral-raise": {
   "motion": "m-rear-raise-prone-one"

@@ -20,8 +20,9 @@ auf der Platte. Knie 100° (Oberschenkel knapp unter parallel zur Platte), Hüft
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Strecken (0,0–1,6 s):** über die Fußballen drücken: Knie 100 → 5°, Hüfte 100 → 5°; Schlitten fährt 55 cm die
-   Schiene hinauf.
+1. **Strecken (0,0–1,6 s):** über die Fußballen drücken: Knie 100 → 5°, Hüfte 100 → 34°; Schlitten fährt 40 cm die
+   Schiene hinauf (die Füße stehen fest 42 cm vor der Hüftlinie, deshalb bleibt die Hüfte auch gestreckt
+   gebeugt).
 2. **Oben (1,6–2,0 s):** Quadrizeps fest, Knie nicht verriegelt.
 3. **Zurück (2,0–4,0 s):** langsam zurück bis Knie 100°.
 
@@ -29,7 +30,7 @@ auf der Platte. Knie 100° (Oberschenkel knapp unter parallel zur Platte), Hüft
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schlitten | unten | 55 cm hinauf | Gerade, 20° steigend |
+| Schlitten | unten | 40 cm hinauf | Gerade, 20° steigend |
 | Knie | 100° | 5° | Bogen |
 
 ## Bleibt ruhig
@@ -42,4 +43,4 @@ Gesäß hebt vom Polster.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Von rechts, leicht von hinten, Höhe 170 cm (so verdeckt die Fußplatte die Füße nicht).
