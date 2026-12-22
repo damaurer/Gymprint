@@ -1585,3 +1585,53 @@ mv('ex-decline-reverse-crunch', _NR,
    {'cam': [-2.8, -1.0, 1.35], 'target': [0.0, -0.45, 0.75], 'lens': 34},
    props=G.hantelbank(NR_DEG, NR_DEG, _NR_PV),
    soll={'A': {'knieR': (1, 3)}, 'B': {'huefteR': (110, 4), 'knieR': (120, 4)}})
+
+
+# ---------- #2425 Beidbeiniges Bauchdrücken (gehalten) ----------
+# Rückenlage, Hüfte und Knie 90° (Unterschenkel waagrecht), Kopf liegt. Die gestreckten Arme drücken die Handflächen
+# gegen die Vorderseite der Oberschenkel, so weit zum Knie, wie die Arme bei liegenden Schultern reichen (bisektiert).
+def dp_pose(base, shake=0.0, slack=0.0):
+    from ablauf_carry import _arm_len, arm_exact
+    from lib import fk
+    import messung
+    p = cf_curl(base, 0.0, 0.0)
+    q0 = dict(p)
+    hw = _bis(lambda h: messung.winkel(leg_set(q0, 'R', h, 90.0, -95.0), ROOT0)[0]['huefteR'] - 90.0, 40.0, 140.0)
+    for sd in 'LR':
+        p = leg_set(p, sd, hw, 90.0, -95.0)
+    fr = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = fr['upperarm' + sd][0]
+        a, b = fr['thigh' + sd]
+        L = _arm_len(sd) - slack
+
+        def pt(t):
+            return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + 0.08, a[2] + (b[2] - a[2]) * t]
+        t = _bis(lambda t: math.dist(S, pt(t)) - (L + 0.003), 0.2, 1.0)
+        g = pt(t)
+        g[2] += shake
+        p = arm_exact(p, sd, g, [sx * 1.0, 0.0, -0.4])
+    return p
+
+
+def dp_poses():
+    base = cf_base()
+    keys = [(0, 'A', dp_pose(base, slack=0.03)), (12, 'H', dp_pose(base))]
+    for i, f in enumerate(range(24, 108, 12)):
+        keys.append((f, 'T%d' % f, dp_pose(base, shake=0.003 if i % 2 == 0 else -0.003)))
+    keys.append((108, 'H2', dp_pose(base)))
+    return timed(keys, 120), base
+
+
+(_DP, _DP_KEYS), _DP_B = dp_poses()
+mv('ex-double-leg-abdominal-press', _DP,
+   ('Rückenlage, Hüfte und Knie 90° (Unterschenkel waagrecht), Kopf liegt.',
+    {'H': 'Die gestreckten Arme drücken die Handflächen kurz vor den Knien gegen die Oberschenkel, die Knie drücken '
+          'zurück; halten, die Arme zittern leicht.',
+     'A': 'Lösen.'},
+    'Alles; ruhig atmen, Lende flach am Boden.',
+    'Luft nicht anhalten; Knie geben nicht nach.'),
+   seq_of(_DP_KEYS),
+   {'cam': [-2.4, -1.4, 1.00], 'target': [0.0, -0.30, 0.30], 'lens': 36},
+   props=[mat(_DP_B)], ground='floor',
+   soll={'H': {'huefteR': (90, 3), 'knieR': (90, 3), 'ellbogenR': (3, 4)}})

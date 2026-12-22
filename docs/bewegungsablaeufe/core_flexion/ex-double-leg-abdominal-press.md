@@ -13,11 +13,13 @@ statisch halten.
 
 ## Ausgangsposition
 
-Rückenlage, Hüfte und Knie 90°, Unterschenkel waagrecht 45 cm über dem Boden. Kopf liegt.
+Rückenlage, Hüfte und Knie 90°, Unterschenkel waagrecht 54 cm über dem Boden (Hüftgelenk 9 cm + Oberschenkel
+45 cm). Kopf liegt.
 
 ## Position (gehalten)
 
-Handflächen auf den Oberschenkeln knapp über den Knien, Arme gestreckt (Schulter 75°); Hände drücken nach unten-vorn,
+Handflächen auf den Oberschenkeln knapp vor den Knien, Arme gestreckt (Schulter 45°: mit liegendem Kopf und
+liegenden Schultern reichen die Hände nur so an die Knie, bei 75° stünden sie 30 cm davor in der Luft); Hände drücken nach unten-vorn,
 Knie drücken zurück zu den Händen; keine Bewegung. Lendenwirbelsäule flach am Boden, Bauchwand sichtbar fest.
 
 ## Ablauf (Clip 5,0 s; im Training 10 s)
