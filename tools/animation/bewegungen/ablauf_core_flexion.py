@@ -1884,3 +1884,54 @@ mv('ex-exercise-ball-pull-in', _PI,
    props=[G.matte((0.0, -0.80), laengs='y'), {'t': 'ball', 'r': BC_R, 'pt': 'BALL', 'color': '#3B4A6B'}],
    ground='clamp',
    soll={'A': {'ellbogenR': (0, 4)}, 'B': {'huefteR': (114, 8), 'knieR': (120, 5), 'ellbogenR': (0, 4)}})
+
+
+# ---------- #2431 Knie anziehen auf der Flachbank ----------
+# Rückenlage flach (roll_legs), Rückenfläche auf dem Polster (44 cm); das Gesäß liegt am Fußende, die Hände greifen die
+# Polsterseiten neben dem Gesäß. Beine gestreckt waagrecht über das Ende hinaus; Knie zur Brust (Hüfte 110°, Knie
+# 120°), das Becken rollt FB_ROLL ein (Hüftgelenk hebt FB_LIFT).
+FB_TOP = 0.44
+FB_LIFT = 0.04
+
+
+def fb_pose(base, hip=None, knee=0.0, lift=0.0, world=None):
+    from ablauf_carry import arm_exact
+    p = roll_legs(base, lift, hip=hip, knee=knee, world=world, foot=-80.0)
+    h = joint(cf_curl(base, 0.0, 0.0), 'thighR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * 0.165, h[1] + 0.02, -0.03], [sx * 1.0, 0.6, 0.6])
+    p['dz'] += FB_TOP
+    return p
+
+
+def fb_end(base):
+    """y des Fußendes des Polsters: 6 cm fußwärts der Hüftgelenke (Sitzbeinhöcker am Rand)."""
+    p = fb_pose(base, world=0.0)
+    return joint(p, 'thighR')[1] - 0.06
+
+
+def fb_poses():
+    base = cf_base()
+
+    def at(e):
+        e = round(e, 4)
+        return fb_pose(base, world=0.0) if e == 0 else fb_pose(base, hip=110.0 * e, knee=120.0 * e, lift=FB_LIFT * e)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 29))) for f in (0, 7, 14, 21)]
+    keys.append((29, 'B', at(1.0)))
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 29) / 38))) for f in (38, 48, 57)]
+    return timed(keys, 67), fb_end(base)
+
+
+(_FB, _FB_KEYS), _FB_END = fb_poses()
+mv('ex-flat-bench-leg-pull-in', _FB,
+   ('Rückenlage längs auf der Flachbank (Polster 44 cm), Gesäß am Fußende; die Hände halten die Polsterseiten neben '
+    'dem Gesäß; Beine gestreckt waagrecht über das Ende hinaus.',
+    {'U14': 'Knie beugen und ziehen zur Brust.',
+     'B': 'Hüfte 110°, Knie 120°, das Becken rollt leicht ein.',
+     'D48': 'Langsam strecken bis die Beine wieder waagrecht sind.'},
+    'Oberkörper, Hände.',
+    'Beine nicht unter die Bankhöhe senken.'),
+   seq_of(_FB_KEYS),
+   {'cam': [-2.6, -1.4, 1.30], 'target': [0.0, -0.40, 0.60], 'lens': 34},
+   props=G.flachbank(0.0, _FB_END + 0.61, oben=FB_TOP), ground='none',
+   soll={'A': {'knieR': (1, 3)}, 'B': {'huefteR': (110, 4), 'knieR': (120, 4)}})

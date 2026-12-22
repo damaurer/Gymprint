@@ -1473,7 +1473,7 @@
   "motion": "a-flat-bench-cable-flyes"
  },
  "ex-flat-bench-leg-pull-in": {
-  "motion": "m-bench-leg-pull-in"
+  "motion": "a-flat-bench-leg-pull-in"
  },
  "ex-flat-machine-press": {
   "motion": "m-machine-press"

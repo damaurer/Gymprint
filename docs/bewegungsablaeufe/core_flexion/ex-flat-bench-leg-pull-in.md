@@ -13,7 +13,7 @@ Knieanziehen auf der Flachbank: Rückenlage, Beine über das Bankende gestreckt;
 ## Ausgangsposition
 
 Rückenlage längs auf der Bank, Gesäß am Ende; Hände halten die Polsterseiten neben dem Gesäß. Beine gestreckt
-waagrecht über dem Ende in Bankhöhe (Fersen 50 cm über dem Boden).
+waagrecht über dem Ende in Bankhöhe (Fersen 53 cm über dem Boden).
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
@@ -24,7 +24,7 @@ waagrecht über dem Ende in Bankhöhe (Fersen 50 cm über dem Boden).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Knie | 50 cm, 45 cm vor der Hüfte | 95 cm, über der Hüfte | Bogen |
+| Knie | 53 cm, 45 cm vor der Hüfte | 98 cm, 19 cm kopfwärts der Hüfte | Bogen |
 
 ## Bleibt ruhig
 
