@@ -3471,3 +3471,54 @@ mv('ex-plie-dumbbell-squat', _PL,
    {'cam': [-1.0, -3.6, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 35},
    props=pl_props(),
    soll={'B': {'knieR': (100, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (10, 2)}})
+
+
+# ---------- #2367 Prisoner Squat ----------
+# Ohne Gerät: Fersen 30 cm, Fußspitzen gerade; Finger am Hinterkopf verschränkt, Ellbogen seitlich in der
+# Schulterlinie. Absenken in 1,6 s bis Knie 115°, Rumpf 20° vor, Becken 10 cm zurück, Knie 6 cm nach außen:
+# Hüftgelenk 93 → 52 cm; aufstehen in 1,2 s.
+PR_X, PR_OUT, PR_KX = 0.15, 0.0, 0.3
+PR_TOP, PR_LOW = (4.0, 0.0, 0.0), (115.0, 20.0, 0.10)
+
+
+def pr_hands(p):
+    from ablauf_lib import hand_body
+    for sd in 'LR':
+        p = hand_body(p, sd, (-0.09, 0.22, 0.03), (-0.2, 0.0, 1.0), hand=(0.2, 0.5, -0.8))
+    return p
+
+
+def pr_pose(knee, lean, hy):
+    return pr_hands(bx_body(knee, lean, hy, PR_KX, x=PR_X, out=PR_OUT))
+
+
+pr_pose = _memo(pr_pose)
+
+
+def pr_path(f0, f1, a, b, step=5, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), pr_pose(*[a[i] + (b[i] - a[i]) * s for i in range(3)])))
+    return out
+
+
+def pr_poses():
+    T, B = pr_pose(*PR_TOP), pr_pose(*PR_LOW)
+    keys = [(0, 'T', T)] + pr_path(0, 38, PR_TOP, PR_LOW)[1:] + [(38, 'B', B), (41, 'B1', B)] + \
+        pr_path(41, 70, PR_LOW, PR_TOP, name='U')[1:] + [(70, 'T1', T)]
+    return timed(keys, 77)
+
+
+_PR, _PR_KEYS = pr_poses()
+mv('ex-prisoner-squat', _PR,
+   ('Ohne Gerät: Fersen 30 cm (hüftbreit), Fußspitzen gerade; Finger hinter dem Hinterkopf verschränkt, Ellbogen '
+    'seitlich in der Schulterlinie, Brust hoch.',
+    {'D20': 'Absenken: Becken zurück, Knie nach vorn und leicht nach außen, Rumpf neigt sich vor.',
+     'B': 'Unten: Knie 115°, Rumpf 20° vor, Hüftgelenk 52 cm, Becken 10 cm zurück; Ellbogen bleiben seitlich.',
+     'U56': 'Aufstehen, Hände bleiben am Kopf.'},
+    'Hände am Kopf, Ellbogen hinten in der Schulterlinie, Fersen.',
+    'Kopf nach vorn ziehen; Rundrücken.'),
+   seq_of(_PR_KEYS),
+   {'cam': [-1.6, -2.8, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 40},
+   soll={'B': {'knieR': (115, 2), 'rumpf': (20, 2)}, 'T': {'knieR': (4, 2)}})

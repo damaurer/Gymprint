@@ -17,7 +17,7 @@ seitlich (Schulter 90° abgespreizt, 30° außenrotiert), Brust hoch.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Absenken (0,0–1,6 s):** Becken 10 cm zurück, Knie 12 cm vor, 5 cm außen; Rumpf 20° vor; Hüftgelenk 90 → 46 cm,
+1. **Absenken (0,0–1,6 s):** Becken 10 cm zurück, Knie 28 cm vor, 6 cm außen; Rumpf 20° vor; Hüftgelenk 93 → 52 cm,
    Knie 115°.
 2. **Umkehr (1,6–1,7 s).**
 3. **Aufstehen (1,7–2,9 s).**
@@ -27,8 +27,8 @@ seitlich (Schulter 90° abgespreizt, 30° außenrotiert), Brust hoch.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 90 cm | 46 cm | Bogen |
-| Ellbogen | 158 cm, seitlich | 114 cm | folgen dem Kopf |
+| Hüftgelenk | 93 cm | 52 cm | Bogen |
+| Ellbogen | 163 cm, seitlich | 121 cm | folgen dem Kopf |
 
 ## Bleibt ruhig
 

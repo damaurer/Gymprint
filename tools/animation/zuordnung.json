@@ -2979,7 +2979,7 @@
   "motion": "m-press-situp"
  },
  "ex-prisoner-squat": {
-  "motion": "m-squat-prisoner"
+  "motion": "a-prisoner-squat"
  },
  "ex-prone-manual-hamstring": {
   "motion": "a-prone-manual-hamstring"
