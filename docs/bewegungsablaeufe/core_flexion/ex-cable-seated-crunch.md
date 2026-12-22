@@ -17,7 +17,8 @@ zieht den Rumpf leicht nach hinten (Lende 10° überstreckt).
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Einrollen (0,0–1,2 s):** Rumpf beugt nach vorn unten (Wirbelsäule 50°), Brustbein sinkt 25 cm.
+1. **Einrollen (0,0–1,2 s):** Rumpf beugt nach vorn unten (Wirbelsäule 50°: Lende
+   20°, Brust 30°), die Brust kommt 15 cm nach vorn, die Hände sinken 17 cm.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,2 s).**
 
@@ -25,7 +26,7 @@ zieht den Rumpf leicht nach hinten (Lende 10° überstreckt).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 125 cm | 100 cm, 30 cm vor | Bogen |
+| Hände | 106 cm (Sitz 44 cm: Schultern 104 cm) | 89 cm, 25 cm weiter vorn | Bogen |
 
 ## Bleibt ruhig
 

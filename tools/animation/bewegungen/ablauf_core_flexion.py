@@ -873,3 +873,60 @@ mv('ex-cable-reverse-crunch', _CR,
    {'cam': [0.55, -3.8, 1.10], 'target': [0.65, -0.45, 0.55], 'lens': 32},
    props=[G.matte((_CR_H[0] - 0.30, _CR_ROLLE[1]), 'x')] + cr_props(_CR['A'], _CR_ROLLE), ground='floor',
    soll={'A': {'huefteR': (60, 4), 'knieR': (90, 4)}, 'B': {'huefteR': (130, 4), 'knieR': (90, 4)}})
+
+
+# ---------- #2412 Crunch sitzend am Kabelzug ----------
+# Sitz am Ende einer Flachbank (44 cm) mit dem Rücken zum Turm, Füße flach; Hände halten die Seilenden über den
+# Schultern. Die Wirbelsäule beugt: Lende (spine samt allem darüber) und Brust (chest samt allem darüber) drehen um die
+# Querachse; die Arme gehen mit, die Hände bleiben an den Schultern. Danach liegt die Figur quer (tilt gz −90: Blick
+# nach −x), der Turm steht hinter ihr (+x).
+SC_SEAT = 0.44
+SC_GZ = -90.0
+
+
+def sc_pose(lumbar, thor):
+    from ablauf_chest_fly import seated_upright
+    from ablauf_lib import turn
+    from ablauf_rotation import UPPER as RUP
+    from lib import fk, tilt
+    p = seated_upright(SC_SEAT, 0.14)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p = arm_exact_(p, sd, [S[0] - sx * 0.07, S[1] - 0.05, S[2] + 0.06], [sx * 0.6, -0.5, -1.0])
+    p = turn(p, RUP, lumbar, 'x')
+    p = turn(p, UPPER, thor, 'x')
+    p = tilt(p, gz=SC_GZ)
+    r = fk(p, ROOT0)
+    g = [(r['handL'][0][i] + r['handR'][0][i]) / 2 for i in range(3)]
+    return dict(p, RPx=g[0], RPy=g[1], RPz=g[2])
+
+
+def arm_exact_(p, sd, t, pole):
+    from ablauf_carry import arm_exact
+    return arm_exact(p, sd, t, pole)
+
+
+def sc_poses():
+    P = {'A': sc_pose(-10.0, 0.0), 'Z': sc_pose(5.0, 15.0), 'B': sc_pose(20.0, 30.0)}
+    h = joint(P['A'], 'thighR')
+    hl = joint(P['A'], 'thighL')
+    my = (h[1] + hl[1]) / 2
+    return P, (round(h[0] + 0.03, 3), round(my, 3)), (round(h[0] + 0.03 + 0.145 + 0.40, 3), round(my, 3), 2.00)
+
+
+_SC, _SC_BANK, _SC_ROLLE = sc_poses()
+mv('ex-cable-seated-crunch', _SC,
+   ('Sitz auf einer Flachbank (44 cm) mit dem Rücken zum Kabelturm (Rolle oben, Bank 40 cm vor dem Turm), Füße '
+    'flach; Seilenden in beiden Händen über den Schultern, Lende 10° überstreckt.',
+    {'Z': 'Die Wirbelsäule rollt ein, die Hände bleiben an den Schultern.',
+     'B': 'Unten: Wirbelsäule 50° gebeugt, Hände 17 cm tiefer und 25 cm weiter vorn; kurz halten.',
+     'A': 'Langsam aufrollen bis zur leichten Überstreckung.'},
+    'Hände an den Schultern, Gesäß.',
+    'Nicht mit den Armen ziehen.'),
+   [['A', 'Z', 15], ['Z', 'B', 14], ['B', 'B', 7], ['B', 'Z', 20], ['Z', 'A', 21]],
+   {'cam': [-0.6, -3.5, 1.25], 'target': [0.15, 0.0, 0.85], 'lens': 34},
+   props=G.flachbank(*_SC_BANK) + G.mit_seil(G.kabelturm(_SC_ROLLE, 'links', 'p:RP', last=4),
+                                             round(math.dist(_SC_ROLLE, (_SC['A']['RPx'], _SC['A']['RPy'],
+                                                                          _SC['A']['RPz'])), 4))
+   + [{'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.013, 'color': '#15171C'}],
+   soll={'B': {'huefteR': (117, 5)}})
