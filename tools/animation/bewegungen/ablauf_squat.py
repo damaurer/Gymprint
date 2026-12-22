@@ -42,11 +42,75 @@ def _helpers(module):
     return ns
 
 
+# Zwischenspeicher für teure Posen (nur zum schnelleren Bauen; ANIM_CACHE=<Datei> schaltet ihn ein, sonst aus).
+_CACHE_FILE = os.environ.get('ANIM_CACHE')
+_CACHE = {}
+if _CACHE_FILE and os.path.exists(_CACHE_FILE):
+    import pickle
+    with open(_CACHE_FILE, 'rb') as _fh:
+        _CACHE = pickle.load(_fh)
+_CACHE_N = [len(_CACHE)]
+
+
+def _memo(fn):
+    import copy
+    if not _CACHE_FILE:
+        return fn
+
+    def wrapped(*a, **kw):
+        key = (fn.__name__, repr(a), repr(sorted(kw.items())))
+        if key not in _CACHE:
+            _CACHE[key] = fn(*a, **kw)
+        return copy.deepcopy(_CACHE[key])
+    return wrapped
+
+
+def _save_cache():
+    if _CACHE_FILE and len(_CACHE) != _CACHE_N[0]:
+        import pickle
+        with open(_CACHE_FILE, 'wb') as fh:
+            pickle.dump(_CACHE, fh)
+
+
+if _CACHE_FILE:
+    import atexit
+    atexit.register(_save_cache)
+
+
 OL = _helpers('ablauf_olympic')
 _GR = __import__('geraete')
 lb_body, lb_set, lb_bar, lb_back, lb_hang = OL['lb_body'], OL['lb_set'], OL['lb_bar'], OL['lb_back'], OL['lb_hang']
 lerp_pose, seq_of, timed, _bisect = OL['lerp_pose'], OL['seq_of'], OL['timed'], OL['_bisect']
 LB_Y = OL['LB_Y']
+
+
+def knee_at(build, knee, side, lo, hi):
+    """Wie ablauf_olympic.knee_at (Beckenhöhe, bei der das Knie side den Winkel knee hat), aber mit Regula falsi
+    (Illinois) statt 40 Halbierungen: gleiches Ergebnis auf 1e-9 m, rund siebenmal schneller."""
+    import messung
+
+    def f(z):
+        return messung.winkel(build(z), ROOT0)[0]['knie' + side] - knee
+    a, b, fa, fb = lo, hi, f(lo), f(hi)
+    if fa * fb > 0:
+        return OL['knee_at'](build, knee, side, lo, hi)
+    side_ = 0
+    for _ in range(60):
+        c = b - fb * (b - a) / (fb - fa)
+        fc = f(c)
+        if abs(fc) < 1e-9 or abs(b - a) < 1e-10:
+            break
+        if fc * fb > 0:
+            b, fb = c, fc
+            if side_ == -1:
+                fa /= 2
+            side_ = -1
+        else:
+            a, fa = c, fc
+            if side_ == 1:
+                fb /= 2
+            side_ = 1
+    return build(c), c
 
 
 SQ_FEET = dict(x=0.20, out=15.0)
@@ -59,7 +123,10 @@ def sq_body(knee, lean, hy, heel=0.0, head=None, x=SQ_FEET['x'], out=SQ_FEET['ou
     """Wie ablauf_olympic.lb_body, aber das Becken darf bis 15 cm hinunter (tiefe Kniebeuge)."""
     legs = {sd: ('g', 0.0, heel, 0.0, 0.0, x, out) for sd in 'LR'}
     h = -lean * 0.6 if head is None else head
-    return OL['knee_at'](lambda z: OL['gs_pose'](hy, z, lean, legs, head=h), knee, 'R', 0.15, 1.20)[0]
+    return knee_at(lambda z: OL['gs_pose'](hy, z, lean, legs, head=h), knee, 'R', 0.15, 1.20)[0]
+
+
+sq_body = _memo(sq_body)
 
 
 def sq_back(knee, lean, heel=0.0, head=None, back=0.05, up=0.04, hy=None, **kw):
@@ -323,7 +390,10 @@ def bx_body(knee, lean, hy, kx, heel=0.0, head=None, x=0.35, out=30.0):
             p = ankle_to(p, sd, f['shin' + sd][1], pole=(sx * kx, -1.0, 0.0))
             p['foot' + sd] = ft
         return p
-    return OL['knee_at'](build, knee, 'R', 0.15, 1.20)[0]
+    return knee_at(build, knee, 'R', 0.15, 1.20)[0]
+
+bx_body = _memo(bx_body)
+
 
 BX_GX = 0.425
 BX_Y = SQ_Y + 0.03       # Stange unten 3 cm hinter der Fußmitte
@@ -2393,6 +2463,9 @@ def lpr_base(knee, x):
     return dict(p, SLEDx=sled[0], SLEDy=sled[1], SLEDz=sled[2])
 
 
+lpr_base = _memo(lpr_base)
+
+
 def lpn_pose(s, x=0.10, kx=(0.10, 0.15), toe=0.0):
     """Beinpresse 45° (ablauf_calf_raise.lp_pose): Knie 5 + 85 s, Sprunggelenke x neben der Mitte; die Knie drehen um
     die Linie Hüfte–Sprunggelenk, bis sie kx[0] + (kx[1] − kx[0]) s neben der Mitte liegen (kx[0] None: wo die
@@ -2431,6 +2504,9 @@ def lpn_pose(s, x=0.10, kx=(0.10, 0.15), toe=0.0):
         for sd, sx in (('L', 1), ('R', -1)):
             p = turn_about(p, ['foot' + sd], [0.0, -c, c], -sx * toe)
     return p
+
+
+lpn_pose = _memo(lpn_pose)
 
 
 def lpn_poses():
@@ -2551,6 +2627,9 @@ def lw_back(knee, lean, kx):
         h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
         e1 = f(h1)['BBy'] - SQ_Y
     return f(h1)
+
+
+lw_back = _memo(lw_back)
 
 
 def lw_path(f0, f1, a, b, step=6, name='D'):
@@ -2827,6 +2906,9 @@ def nq_back(knee, lean, kx, x=0.35, out=30.0, gx=BX_GX):
     return f(h1)
 
 
+nq_back = _memo(nq_back)
+
+
 def nq_poses(top, low, cfg, down=48, turn=5, up=33, total=96):
     def at(a, b, t):
         return nq_back(*[a[i] + (b[i] - a[i]) * t for i in range(3)], **cfg)
@@ -2930,6 +3012,9 @@ def oa_pose(knee, lean, kx, roll, t):
         h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
         e1 = err(f(h1))
     return f(h1)
+
+
+oa_pose = _memo(oa_pose)
 
 
 OA_TOP = (4.0, 0.0, 0.40, 0.0)
@@ -3041,6 +3126,9 @@ def ov_pose(knee, lean, kx, fwd):
     return f(h1)
 
 
+ov_pose = _memo(ov_pose)
+
+
 OV_TOP = (4.0, 0.0, 0.40, 0.0)
 OV_LOW = (120.0, 22.0, 0.60, 0.02)
 
@@ -3111,3 +3199,4 @@ mv('ex-pause-hack-squats', _HQ,
    {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, -0.10, 0.75], 'lens': 30},
    props=hm_props(), ground='none',
    soll={'B': {'knieR': (110, 2)}, 'T': {'knieR': (5, 2)}})
+

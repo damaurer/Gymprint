@@ -131,7 +131,9 @@ def _rz(a):
 
 
 def _mul(a, b):
-    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    a0, a1, a2 = a
+    b0, b1, b2 = b
+    return [[r[0] * b0[j] + r[1] * b1[j] + r[2] * b2[j] for j in range(3)] for r in (a0, a1, a2)]
 
 
 def _signs(n):
@@ -201,12 +203,13 @@ def _skeleton():
 
 def _inv_rigid(m):
     r = [[m[j][i] for j in range(3)] for i in range(3)]
-    t = [-sum(r[i][k] * m[k][3] for k in range(3)) for i in range(3)]
+    t = [-(r[i][0] * m[0][3] + r[i][1] * m[1][3] + r[i][2] * m[2][3]) for i in range(3)]
     return r, t
 
 
 def _apply(r, t, v):
-    return [sum(r[i][k] * v[k] for k in range(3)) + t[i] for i in range(3)]
+    v0, v1, v2 = v
+    return [r[i][0] * v0 + r[i][1] * v1 + r[i][2] * v2 + t[i] for i in range(3)]
 
 
 def fk(pose, anchor=None):
