@@ -922,3 +922,43 @@ mv('ex-rope-crunch', _RPC,
        round(math.dist(_RPC_ROLLE, (_RPC['A']['RPx'], _RPC['A']['RPy'], _RPC['A']['RPz'])), 4))
    + [{'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.013, 'color': '#15171C'}],
    ground='floor', soll={'A': {'ellbogenR': (2, 3)}, 'O': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2464 Scherenschlag (Scissor Kick) ----------
+# Rückenlage, Arme 45° seitlich am Boden. Beine mit Knie 10°, Fuß locker gestreckt; die Fersen (6 cm unter dem
+# Sprunggelenk) schlagen gegenläufig zwischen 8 und 45 cm, 0,5 s je Richtung.
+SK_KNEE = 10.0
+SK_HEEL = 0.06
+
+
+def _sk_hip(base, sd, heel):
+    return _bis(lambda h: joint(leg_set(dict(base), sd, h, SK_KNEE, -30.0), 'foot' + sd)[2] - SK_HEEL - heel, 0.0, 80.0)
+
+
+def sk_pose(base, hr, hl):
+    p = dict(base)
+    for sd, z in (('R', hr), ('L', hl)):
+        p = leg_set(p, sd, _sk_hip(base, sd, z), SK_KNEE, -30.0)
+    return arms_spread(p, 45.0)
+
+
+def sk_poses():
+    base = cf_base()
+    lo, hi = 0.08, 0.45
+    keys = []
+    for f in range(0, 24, 3):
+        w = 0.5 + 0.5 * math.cos(math.pi * f / 12)            # 1 = rechts oben, 0 = links oben
+        keys.append((f, 'A' if f == 0 else 'S%d' % f, sk_pose(base, lo + (hi - lo) * w, hi - (hi - lo) * w)))
+    return timed(keys, 24), base
+
+
+(_SK, _SK_KEYS), _SK_B = sk_poses()
+mv('ex-scissor-kick', _SK,
+   ('Rückenlage auf der Matte, Arme gestreckt 45° seitlich, Handflächen unten; Knie 10° gebeugt.',
+    {'A': 'Rechtes Bein oben (Ferse 45 cm), linkes unten (8 cm).',
+     'S12': 'Gespiegelt: linkes Bein oben, rechtes unten.'},
+    'Rumpf, Arme, Kopf; Lendenwirbelsäule am Boden.',
+    'Fersen setzen ab; Hohlkreuz.'),
+   seq_of(_SK_KEYS),
+   {'cam': [-2.6, -1.0, 1.10], 'target': [0.0, -0.45, 0.25], 'lens': 36},
+   props=[mat(_SK_B)], ground='floor', soll={'A': {'knieR': (10, 3)}})

@@ -17,7 +17,7 @@ Rückenlage, Arme gestreckt seitlich 45° vom Körper, Handflächen unten. Knie 
 
 ## Ablauf (ein Zyklus 1,0 s)
 
-1. **Rechts hoch (0,0–0,5 s):** rechtes Bein hebt bis Fersenhöhe 45 cm (Hüfte 25°), linkes sinkt auf 8 cm.
+1. **Rechts hoch (0,0–0,5 s):** rechtes Bein hebt bis Fersenhöhe 45 cm (Hüfte 34°), linkes sinkt auf 8 cm.
 2. **Links hoch (0,5–1,0 s):** gespiegelt.
 
 ## Wege

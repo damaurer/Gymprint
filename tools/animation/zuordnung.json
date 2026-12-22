@@ -3318,7 +3318,7 @@
   "motion": "m-pullup-scap"
  },
  "ex-scissor-kick": {
-  "motion": "m-scissor-kick"
+  "motion": "a-scissor-kick"
  },
  "ex-scissors": {
   "motion": "m-scissors"
