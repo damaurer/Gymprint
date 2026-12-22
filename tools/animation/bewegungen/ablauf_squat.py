@@ -5518,3 +5518,52 @@ mv('ex-weighted-squat', _WSQ,
    {'cam': [-1.9, -3.1, 0.90], 'target': [0.0, 0.0, 0.95], 'lens': 35},
    props=wsq_props(),
    soll={'U': {'knieR': (120, 2), 'rumpf': (15, 2)}, 'O': {'knieR': (2, 3)}})
+
+
+# ---------- #2397 Langhantel-Kniebeuge mit breitem Stand ----------
+# Wie #2388 (su_back), aber Fersen 75 cm, Fußspitzen 30° außen; unten Knie 100°, Rumpf 45° vor; Knie über den Pol WB_KX
+# in Richtung der Fußspitzen nach außen.
+WB_TOP, WB_LOW, WB_KX = (4.0, 2.0), (100.0, 45.0), 1.18
+
+
+def wb_back(knee, lean):
+    def f(h):
+        return lb_back(bx_body(knee, lean, h, WB_KX, x=0.375, out=30.0), 0.45, 0.05, 0.04)
+    h0, h1 = 0.10, 0.20
+    e0, e1 = f(h0)['BBy'] - SQ_Y, f(h1)['BBy'] - SQ_Y
+    for _ in range(8):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - SQ_Y
+    return f(h1)
+
+
+def wb_poses():
+    def at(a, b, s):
+        return wb_back(*[round(a[i] + (b[i] - a[i]) * s, 4) for i in range(2)])
+    T = at(WB_TOP, WB_LOW, 0.0)
+    keys = [(0, 'T', T)]
+    for f in range(6, 53, 6):
+        keys.append((f, 'D%d' % f, at(WB_TOP, WB_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 53))))
+    keys += [(53, 'B', at(WB_TOP, WB_LOW, 1.0)), (58, 'B1', at(WB_TOP, WB_LOW, 1.0))]
+    for f in range(64, 91, 6):
+        keys.append((f, 'U%d' % f, at(WB_LOW, WB_TOP, 0.5 - 0.5 * math.cos(math.pi * (f - 58) / 33))))
+    keys.append((91, 'T1', T))
+    return timed(keys, 101)
+
+
+_WB, _WB_KEYS = wb_poses()
+mv('ex-wide-stance-barbell-squat', _WB,
+   ('Langhantel 2 × 20 kg auf dem oberen Trapez über der Fußmitte, Hände 90 cm im Obergriff; Fersen 75 cm auseinander, '
+    'Fußspitzen 30° nach außen; Power Rack hinter der Figur.',
+    {'D24': 'Absenken: Becken nach hinten, die Knie schieben in Richtung der Fußspitzen nach außen.',
+     'B': 'Unten: Knie 100°, Rumpf 45° vor, Hüftgelenk 48 cm und 23 cm hinter den Sprunggelenken; Knie über den '
+          'Fußspitzen; Stange 85 cm.',
+     'U76': 'Aufrichten, die Knie drücken weiter nach außen, Hüfte vor.'},
+    'Füße, Schienbeine fast senkrecht.',
+    'Knie nach innen; Fußaußenkante hebt ab.'),
+   seq_of(_WB_KEYS),
+   {'cam': [-2.0, -3.5, 0.90], 'target': [0.0, 0.0, 0.85], 'lens': 32},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.71) + _GR.rack(0.0, 0.60, haken=1.37, ablage=0.70),
+   soll={'B': {'knieR': (100, 2), 'rumpf': (45, 2)}, 'T': {'knieR': (4, 2)}})

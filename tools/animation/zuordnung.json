@@ -4533,7 +4533,7 @@
   "motion": "m-curl-wide"
  },
  "ex-wide-stance-barbell-squat": {
-  "motion": "m-squat-wide"
+  "motion": "a-wide-stance-barbell-squat"
  },
  "ex-wide-stance-stiff-legs": {
   "motion": "m-stiff-leg-deadlift-wide"
