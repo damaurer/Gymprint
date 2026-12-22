@@ -10,17 +10,18 @@ kürzer (weniger).
 ## Gerät und Aufbau
 
 [Langhantel](../geraete/langhantel.md) 2 × 20 kg im [Power Rack](../geraete/rack.md); je Seite ein
-[Loop-Band](../geraete/band.md) (mittel, 4,5 cm breit, rot) unten um den Bandhaken des Racks (10 cm über dem Boden,
-an der Außenseite des vorderen Pfostens), oben um die Hülse innen an der Scheibe.
+[Loop-Band](../geraete/band.md) (mittel, 4,5 cm breit, rot) unten um den Bandhaken am Bodenrahmen des Racks (10 cm über
+dem Boden, seitlich neben dem Pfosten), oben um die Hülse innen an der Scheibe.
 
 ## Ausgangsposition
 
-Wie [Kniebeuge](ex-squat.md), Figur steht so im Rack, dass die Hülsen senkrecht über den Bandhaken liegen. Band
-oben 135 cm lang (von 10 bis 145 cm), straff.
+Wie [Kniebeuge](ex-squat.md), Figur steht so im Rack, dass die Hülsen senkrecht über den Bandhaken liegen. Stange
+147 cm; Band 135 cm lang (von 10 cm bis zur Hülse), straff.
 
 ## Ablauf (eine Wiederholung 4,2 s)
 
-1. **Absenken (0,0–2,2 s):** wie Kniebeuge, Stange 145 → 100 cm; Band verkürzt sich auf 90 cm, bleibt gespannt.
+1. **Absenken (0,0–2,2 s):** wie Kniebeuge bis Knie 115°, Rumpf 40°, Hüftgelenk 48 cm, Stange 147 → 88 cm; Band
+   verkürzt sich auf 76 cm, bleibt gespannt.
 2. **Umkehr (2,2–2,4 s).**
 3. **Aufrichten (2,4–3,8 s):** Band dehnt sich wieder, Bewegung oben langsamer.
 4. **Oben (3,8–4,2 s).**
@@ -29,8 +30,8 @@ oben 135 cm lang (von 10 bis 145 cm), straff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 100 cm | senkrecht |
-| Bandlänge | 135 cm | 90 cm | gerade Linie Haken–Hülse |
+| Stange | 147 cm | 88 cm | senkrecht |
+| Bandlänge | 135 cm | 76 cm | gerade Linie Haken–Hülse |
 
 ## Bleibt ruhig
 

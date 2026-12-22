@@ -3913,7 +3913,7 @@
   "motion": "a-squat-thrust"
  },
  "ex-squat-with-bands": {
-  "motion": "m-squat-back-bands"
+  "motion": "a-squat-with-bands"
  },
  "ex-squat-with-chains": {
   "motion": "m-squat-back-chains"

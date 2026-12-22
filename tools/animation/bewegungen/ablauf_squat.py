@@ -4439,3 +4439,42 @@ mv('ex-squat-thrust', _ST,
    {'cam': [-3.4, 0.30, 0.90], 'target': [0.0, 0.30, 0.50], 'lens': 32},
    soll={'Q': {'knieR': (133, 3), 'ellbogenR': (2, 3), 'becken': (None, None, 41)},
          'P': {'huefteR': (0, 4), 'knieR': (0, 3), 'ellbogenR': (0, 4), 'schulterR': (None, None, 59)}})
+
+
+# ---------- #2382 Kniebeuge mit Bändern ----------
+# Wie die Kniebeuge (sq_back, Stange über der Fußmitte, 147 cm), Langhantel 2 × 20 kg im Power Rack; je Seite ein
+# rotes Loop-Band vom Bandhaken am Bodenrahmen (10 cm, senkrecht unter der Hülse) zur Hülse innen an der Scheibe.
+# Absenken in 2,2 s bis Knie 115°, Rumpf 40° (Hüftgelenk 48 cm, Stange 88 cm), Umkehr 0,2 s, aufrichten 1,4 s, oben
+# 0,4 s.
+SWB_TOP, SWB_LOW = (4.0, 2.0), (115.0, 40.0)
+
+
+def swb_poses():
+    def at(a, b, s):
+        return sq_back(*[a[i] + (b[i] - a[i]) * s for i in range(2)])
+    T = at(SWB_TOP, SWB_LOW, 0.0)
+    keys = [(0, 'T', T)]
+    for f in range(6, 53, 6):
+        keys.append((f, 'D%d' % f, at(SWB_TOP, SWB_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 53))))
+    keys += [(53, 'B', at(SWB_TOP, SWB_LOW, 1.0)), (58, 'B1', at(SWB_TOP, SWB_LOW, 1.0))]
+    for f in range(64, 91, 6):
+        keys.append((f, 'U%d' % f, at(SWB_LOW, SWB_TOP, 0.5 - 0.5 * math.cos(math.pi * (f - 58) / 33))))
+    keys.append((91, 'T1', T))
+    return timed(keys, 101)
+
+
+_SWB, _SWB_KEYS = swb_poses()
+mv('ex-squat-with-bands', _SWB,
+   ('Langhantel 2 × 20 kg im Power Rack; je Seite ein rotes Loop-Band vom Bandhaken am Bodenrahmen (10 cm hoch, '
+    'senkrecht unter der Hülse) zur Hülse innen an der Scheibe, gespannt; Fersen 40 cm, Fußspitzen 15° außen; Stange '
+    'auf dem oberen Trapez über der Fußmitte (147 cm), Hände 75 cm.',
+    {'D24': 'Absenken wie bei der Kniebeuge: das Band wird kürzer und bleibt gespannt, es läuft senkrecht.',
+     'B': 'Unten: Knie 115°, Rumpf 40° vor, Hüftgelenk 48 cm; Stange 88 cm, Band 76 cm lang.',
+     'U76': 'Aufrichten: das Band dehnt sich wieder, oben wird die Bewegung langsamer.'},
+    'Bandhaken, Füße, Band senkrecht.',
+    'Band erschlafft unten; Band schräg nach vorn.'),
+   seq_of(_SWB_KEYS),
+   {'cam': [-1.9, -2.9, 0.90], 'target': [0.0, 0.05, 0.80], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE, innen=0.71) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.70) +
+   _GR.rack_band('BB', 0.70),
+   soll={'B': {'knieR': (115, 2), 'rumpf': (40, 2)}, 'T': {'knieR': (4, 2)}})
