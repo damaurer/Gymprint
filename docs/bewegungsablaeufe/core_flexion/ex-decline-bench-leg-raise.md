@@ -18,7 +18,8 @@ Rückenlage, Kopf oben, Hände greifen die Lehne hinter dem Kopf; Beine gestreck
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Heben (0,0–1,6 s):** Hüfte 0 → 80°, dann rollt das Becken 10 cm vom Polster ein.
+1. **Heben (0,0–1,6 s):** Hüfte 0 → 80°, dann rollt das Becken 10 cm vom Polster ein. Weil die Bank 30° fällt,
+   stehen die Beine dann 50° über der Waagrechten (mit dem Einrollen 60°), die Fersen 150 cm hoch über dem Sitz.
 2. **Oben (1,6–1,8 s).**
 3. **Senken (1,8–4,0 s):** langsam bis knapp über das Polster.
 
@@ -26,7 +27,7 @@ Rückenlage, Kopf oben, Hände greifen die Lehne hinter dem Kopf; Beine gestreck
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fersen | 5 cm über dem Polster | senkrecht über dem Gesicht | Bogen |
+| Fersen | 5 cm über der Polsterlinie | 150 cm, über dem Sitz (nicht über dem Gesicht) | Bogen |
 
 ## Bleibt ruhig
 

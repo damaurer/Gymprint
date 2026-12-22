@@ -1063,7 +1063,7 @@
   "motion": "m-decline-press"
  },
  "ex-decline-bench-leg-raise": {
-  "motion": "m-decline-leg-raise"
+  "motion": "a-decline-bench-leg-raise"
  },
  "ex-decline-close-grip-bench-to-skull-crusher": {
   "motion": "m-tri-skull-decline"

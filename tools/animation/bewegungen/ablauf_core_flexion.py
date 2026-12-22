@@ -1453,3 +1453,62 @@ mv('ex-crunches-with-legs-up', _LU,
    {'cam': [-2.6, -1.3, 1.10], 'target': [0.0, -0.30, 0.45], 'lens': 36},
    props=[mat(_LU_B)], ground='floor',
    soll={'A': {'knieR': (1, 3)}, 'U': {'ellbogenR': (5, 5)}})
+
+
+# ---------- #2422 Beinheben auf der Negativbank ----------
+# Rückenlage flach gebaut (wie roll_legs, Beine gestreckt), Hände greifen die Polsterseiten am oberen Ende hinter dem
+# Kopf; dann kippt die ganze Pose um die Querachse (Kopf DL_DEG höher) und liegt auf der Lehne der Hantelbank
+# (Drehpunkt DL_PIVOT, Sitz in derselben Neigung). Flach: Rückenfläche z 0, Drehpunkt 5 cm fußwärts der Hüftgelenke.
+DL_DEG = 30.0
+DL_PIVOT_Z = 0.60
+
+
+def _dl_map(p, q):
+    """Punkt q der flachen Pose in die gekippte (Drehung um den Wurzelpunkt wie lib.tilt)."""
+    a = math.radians(DL_DEG)
+    r = [p['dx'], p['dy'], p['dz']]
+    v = [q[i] - r[i] for i in range(3)]
+    w = [v[0], v[1] * math.cos(a) - v[2] * math.sin(a), v[1] * math.sin(a) + v[2] * math.cos(a)]
+    return [r[i] + w[i] for i in range(3)]
+
+
+def dl_pose(base, legs_world=None, hip=None, lift=0.0):
+    from ablauf_carry import arm_exact
+    from lib import tilt
+    if legs_world is not None:
+        p = roll_legs(base, lift, world=legs_world, foot=-80.0)
+    else:
+        p = roll_legs(base, lift, hip=hip, foot=-80.0)
+    h = joint(cf_curl(base, 0.0, 0.0), 'thighR')
+    piv = [0.0, h[1] - 0.05, 0.0]                         # flach: Drehpunkt (Füße liegen bei −y)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * 0.16, piv[1] + 0.80, 0.03], [sx * 1.0, 0.0, 1.0])
+    pv = _dl_map(p, piv)
+    p = tilt(p, gx=DL_DEG)
+    p['dz'] += DL_PIVOT_Z - pv[2]
+    return p, (pv[1], DL_PIVOT_Z)
+
+
+def dl_poses():
+    base = cf_base()
+    A, pv = dl_pose(base, legs_world=4.0)
+    M, _ = dl_pose(base, hip=45.0)
+    H, _ = dl_pose(base, hip=80.0)
+    B, _ = dl_pose(base, hip=80.0, lift=0.10)
+    return {'A': A, 'M': M, 'H': H, 'B': B}, pv
+
+
+_DL, _DL_PV = dl_poses()
+mv('ex-decline-bench-leg-raise', _DL,
+   ('Rückenlage auf der Hantelbank, Lehne und Sitz 30° geneigt, Kopf am hohen Ende; die Hände greifen die Lehne '
+    'hinter dem Kopf; Beine gestreckt in Verlängerung der Bank, Fersen knapp über dem Polster.',
+    {'M': 'Die gestreckten Beine heben in der Hüfte.',
+     'H': 'Hüfte 80°.',
+     'B': 'Das Becken rollt ein und hebt 10 cm vom Polster; kurz halten.',
+     'A': 'Langsam senken bis knapp über das Polster.'},
+    'Oberkörper, Hände.',
+    'Beine nicht abschlagen lassen, kein Hohlkreuz.'),
+   [['A', 'M', 19], ['M', 'H', 19], ['H', 'B', 10], ['B', 'B', 5], ['B', 'H', 14], ['H', 'M', 18], ['M', 'A', 19]],
+   {'cam': [-2.8, -1.2, 1.40], 'target': [0.0, -0.40, 0.85], 'lens': 34},
+   props=G.hantelbank(DL_DEG, DL_DEG, _DL_PV),
+   soll={'A': {'knieR': (1, 3)}, 'H': {'huefteR': (80, 4)}})
