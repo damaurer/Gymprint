@@ -2802,3 +2802,56 @@ mv('ex-narrow-stance-leg-press', _LNS,
    seq_of(_LNS_KEYS), LPS_CAM,
    props=_GR.beinpresse(C.LP_HIP, C.sled_u(lpn_pose(0.0, **LNS))), ground='none',
    soll={'B': {'knieR': (90, 2)}, 'T': {'knieR': (5, 2), 'huefteR': (90, 3)}})
+
+
+# ---------- #2357 Kniebeuge mit engem Stand ----------
+# Fersen 20 cm auseinander, Fußspitzen 5° außen, Stange auf dem oberen Trapez, Hände 70 cm. Knie 4 → 120°, Rumpf 30°
+# vor; die Knie gehen parallel über den zweiten Zeh nach vorn (je höchstens 2 cm nach außen), die Stange bleibt über
+# der Fußmitte. 4,0 s mit kurzer Umkehr.
+NQ = dict(x=0.10, out=5.0, gx=0.35)
+NQ_TOP = (4.0, 3.0, 0.05)
+NQ_LOW = (120.0, 30.0, 0.05)
+
+
+def nq_back(knee, lean, kx, x=0.35, out=30.0, gx=BX_GX):
+    """Stange auf dem oberen Trapez über der Fußmitte, Knie über den Pol kx (bx_body); Stand x, out, Griff gx."""
+    def f(h):
+        return lb_back(bx_body(knee, lean, h, kx, x=x, out=out), gx, 0.05, 0.04)
+    h0, h1 = 0.10, 0.14
+    e0, e1 = f(h0)['BBy'] - SQ_Y, f(h1)['BBy'] - SQ_Y
+    for _ in range(6):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - SQ_Y
+    return f(h1)
+
+
+def nq_poses(top, low, cfg, down=48, turn=5, up=33, total=96):
+    def at(a, b, t):
+        return nq_back(*[a[i] + (b[i] - a[i]) * t for i in range(3)], **cfg)
+    T, B = at(top, low, 0.0), at(top, low, 1.0)
+    keys = [(0, 'T', T)]
+    for f in range(6, down, 6):
+        keys.append((f, 'D%d' % f, at(top, low, 0.5 - 0.5 * math.cos(math.pi * f / down))))
+    keys += [(down, 'B', B), (down + turn, 'B1', B)]
+    for f in range(down + turn + 6, down + turn + up, 6):
+        keys.append((f, 'U%d' % f, at(low, top, 0.5 - 0.5 * math.cos(math.pi * (f - down - turn) / up))))
+    keys.append((down + turn + up, 'T1', T))
+    return timed(keys, total)
+
+
+_NQ, _NQ_KEYS = nq_poses(NQ_TOP, NQ_LOW, NQ)
+mv('ex-narrow-stance-squats', _NQ,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 137 cm); Fersen 20 cm auseinander, Fußspitzen 5° außen; Stange auf dem '
+    'oberen Trapez über der Fußmitte (148 cm), Hände 70 cm.',
+    {'D24': 'Absenken: die Knie gehen genau über den zweiten Zeh nach vorn, das Becken nach hinten.',
+     'B': 'Unten: Knie 120°, Hüfte 103°, Rumpf 30° vor; Knie 24 cm nach vorn (12 cm über die Zehen), Becken 22 cm '
+          'zurück, Hüftgelenk 49 cm, Stange 95 cm; kurze Umkehr.',
+     'U72': 'Aufrichten, Druck über die Fußmitte.'},
+    'Fersen; Knie bleiben parallel (je höchstens 2 cm nach außen).',
+    'Fersen heben; Knie kippen nach innen.'),
+   seq_of(_NQ_KEYS),
+   {'cam': [-2.4, -3.4, 1.0], 'target': [0.0, 0.0, 0.85], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.37, ablage=0.60),
+   soll={'B': {'knieR': (120, 2), 'rumpf': (30, 2), 'knieabstand': (20, 3)}, 'T': {'knieR': (4, 2)}})
