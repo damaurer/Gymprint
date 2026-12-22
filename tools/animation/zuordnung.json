@@ -1605,7 +1605,7 @@
   "motion": "m-squat-front"
  },
  "ex-front-squats-with-two-kettlebells": {
-  "motion": "m-squat-kb-front"
+  "motion": "a-front-squats-with-two-kettlebells"
  },
  "ex-front-two-dumbbell-raise": {
   "motion": "m-front-raise"

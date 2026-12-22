@@ -1406,3 +1406,70 @@ mv('ex-front-squat-clean-grip', _FQ,
    SB_CAM,
    props=_GR.langhantel('BB', scheibe=FQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.35, ablage=0.60),
    soll={'B': {'knieR': (150, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2336 Frontkniebeuge mit zwei Kettlebells ----------
+# Zwei Kettlebells 16 kg stehen 30 cm vor den Sprunggelenken (14 cm vor den Fußspitzen), 30 cm auseinander. Fersen
+# 45 cm, Fußspitzen 20° außen. Umsetzen vom Boden ins Rack (1,6 s, einmal zu Satzbeginn), dann im Rack zwischen die
+# Beine bis Knie 140° (Rumpf 15° vor, Knie über den Pol nach außen), 0,8 s halten, aufstehen.
+KF_X, KF_OUT = 0.225, 20.0
+KF_GX, KF_Y = 0.15, 0.30
+KF_LOW = (140.0, 15.0, 0.12)
+
+
+def kf_body(knee, lean, hy, kx=0.65, heel=0.0):
+    return bx_body(knee, lean, hy, kx, heel=heel, x=KF_X, out=KF_OUT)
+
+
+def kf_both(p, fn, *a, **kw):
+    for sd in 'LR':
+        p = fn(p, sd, *a, **kw)
+    return p
+
+
+def kf_pose(knee, lean, hy):
+    return kf_both(kf_body(knee, lean, hy), OL['kb_rack_arm'])
+
+
+def kf_props():
+    from ablauf_carry import kb_rack_props
+    return kb_rack_props('L', OL['KB_YELLOW']) + kb_rack_props('R', OL['KB_YELLOW'])
+
+
+def kf_poses():
+    st = lambda kn, ln, heel=0.0: OL['st_body'](kn, ln, KF_X, KF_OUT, heel=heel)
+    S = kf_both(st(60.0, 70.0), OL['kb_floor_arm'], KF_GX, KF_Y)
+    L = kf_both(st(45.0, 55.0), OL['kb_hang_arm'], 12.0, KF_GX)
+    H = kf_both(st(18.0, 22.0), OL['kb_hang_arm'], 8.0, KF_GX)
+    P = kf_both(st(8.0, 6.0, heel=0.03), OL['kb_pull_arm'], 0.32, fwd=0.14, gx=0.14)
+    T = kf_pose(4.0, 0.0, 0.0)
+    keys = [(0, 'S', S), (7, 'L', L), (15, 'H', H), (22, 'P', P), (30, 'R', T)]
+    for f in range(44, 86, 6):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 38) / 48)
+        keys.append((f, 'D%d' % f, kf_pose(*[KF_LOW[i] * s for i in range(3)])))
+    B = kf_pose(*KF_LOW)
+    keys += [(86, 'B', B), (105, 'B1', B)]
+    for f in range(110, 134, 5):
+        s = 0.5 - 0.5 * math.cos(math.pi * (f - 105) / 29)
+        keys.append((f, 'U%d' % f, kf_pose(*[KF_LOW[i] * (1 - s) for i in range(3)])))
+    keys.append((134, 'T1', T))
+    return timed(keys, 144)
+
+
+_KF, _KF_KEYS = kf_poses()
+mv('ex-front-squats-with-two-kettlebells', _KF,
+   ('Zwei Kettlebells 16 kg stehen 30 cm vor den Sprunggelenken, 30 cm auseinander; Fersen 45 cm, Fußspitzen 20° '
+    'außen; Hüfte gebeugt (Knie 60°, Rumpf 70° vor), Hände an den Henkeln.',
+    {'P': 'Umsetzen (einmal zu Satzbeginn): Hüfte und Knie strecken, Ellbogen ziehen hoch, die Kugeln bleiben dicht '
+          'am Körper.',
+     'R': 'Rack: Kugeln außen an Unterarm und Brust, Hände vor dem Schlüsselbein 140 cm, 15 cm auseinander, Ellbogen '
+          'am Rumpf.',
+     'B': 'Unten (0,8 s still): Knie 140°, Knie 25 cm vor und 6 cm außen, Rumpf 15° vor, Hüftgelenk 30 cm, Hände '
+          '75 cm.',
+     'U115': 'Aufstehen über die Fersen.'},
+    'Rack-Position, Blick geradeaus.',
+    'Kettlebells rutschen von den Unterarmen; Ellbogen spreizen weit ab.'),
+   seq_of(_KF_KEYS),
+   {'cam': [-1.9, -3.0, 0.90], 'target': [0.0, -0.05, 0.75], 'lens': 30},
+   props=kf_props(),
+   soll={'B': {'knieR': (140, 2), 'rumpf': (15, 2)}, 'R': {'knieR': (4, 2)}})

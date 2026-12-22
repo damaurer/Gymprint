@@ -9,7 +9,7 @@ halten und wieder aufstehen.
 
 ## Gerät und Aufbau
 
-Zwei [Kettlebells](../geraete/kettlebell.md) 16 kg, stehen zu Beginn 30 cm vor den Fußspitzen, 30 cm auseinander.
+Zwei [Kettlebells](../geraete/kettlebell.md) 16 kg, stehen zu Beginn 30 cm vor den Sprunggelenken (14 cm vor den Fußspitzen; weiter vorn erreichen die Hände die Henkel nicht), 30 cm auseinander.
 
 ## Ausgangsposition
 
@@ -19,8 +19,8 @@ außen am Unterarm und an der Brust, Henkel diagonal in der Hand, Handgelenk ger
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Absenken (0,0–2,0 s):** zwischen die Beine, Knie 14 cm vor, 6 cm außen; Rumpf 15° vor; Hüftgelenk 90 → 36 cm,
-   Knie 140°; Hände 140 → 90 cm.
+1. **Absenken (0,0–2,0 s):** zwischen die Beine, Knie 25 cm vor, 6 cm außen; Becken 12 cm nach hinten; Rumpf 15° vor;
+   Hüftgelenk 90 → 30 cm, Knie 140°; Hände 140 → 75 cm.
 2. **Pause (2,0–2,8 s):** unten still.
 3. **Aufstehen (2,8–4,0 s):** über die Fersen.
 4. **Oben (4,0–4,4 s).**
@@ -29,8 +29,8 @@ außen am Unterarm und an der Brust, Henkel diagonal in der Hand, Handgelenk ger
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 140 cm | 90 cm | senkrecht |
-| Hüftgelenk | 90 cm | 36 cm | senkrecht |
+| Hände | 140 cm | 75 cm | senkrecht |
+| Hüftgelenk | 90 cm | 30 cm | schräg nach hinten unten |
 
 ## Bleibt ruhig
 
