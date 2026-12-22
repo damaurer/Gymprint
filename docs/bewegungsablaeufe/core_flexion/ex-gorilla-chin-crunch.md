@@ -18,7 +18,8 @@ waagrecht nach hinten.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Hoch und Einrollen (0,0–1,4 s):** Ellbogen beugen 0 → 120°, Körper steigt 50 cm (Schultergelenke 214 cm, Kinn 3 cm über der Stange); gleichzeitig
+1. **Hoch und Einrollen (0,0–1,4 s):** Ellbogen beugen 0 → 138°, Körper steigt 50 cm (Schultergelenke 214 cm, Kinn knapp über der Stange,
+   Schultergelenke 14 cm hinter der Stange, der Kopf bleibt frei); gleichzeitig
    Hüfte 0 → 110°, Knie kommen auf Brusthöhe vor den Körper.
 2. **Oben (1,4–1,6 s).**
 3. **Zurück (1,6–3,6 s):** Arme strecken, Hüfte streckt, Unterschenkel wieder waagrecht hinten.
@@ -28,7 +29,7 @@ waagrecht nach hinten.
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Kopf (Nase) | 186 cm | 236 cm | senkrecht |
-| Knie | 68 cm | 178 cm, vor der Brust | Bogen nach vorn oben |
+| Knie | 67 cm | 177 cm, vor der Brust | Bogen nach vorn oben |
 
 ## Bleibt ruhig
 

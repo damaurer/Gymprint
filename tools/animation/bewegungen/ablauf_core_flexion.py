@@ -1981,3 +1981,54 @@ mv('ex-frog-sit-ups', _FS,
    {'cam': [-2.4, -1.6, 1.20], 'target': [0.0, -0.35, 0.20], 'lens': 36},
    props=[mat(_FS_B)], ground='floor',
    soll={'A': {'huefteR': (52, 4)}})
+
+
+# ---------- #2433 Gorilla-Klimmzug mit Knieheben ----------
+# Hang im Untergriff an der Klimmzugstange (Oberkante 225 cm, Hände 60 cm), Knie 90°, Unterschenkel waagrecht nach
+# hinten. Hoch: Hüftgelenke steigen um GC_RISE (Ellbogen beugen sich über die Hand-IK), die Schultern wandern 6 cm hinter
+# die Stange; gleichzeitig beugt die Hüfte 0 → 110°, der Kniewinkel bleibt 90°.
+GC_BAR = 2.234                         # Mitte der Stange
+GC_HZ = 1.12
+GC_BACK = 0.14                         # Schultern oben hinter der Stange (Kopf frei)
+GC_RISE = 0.50
+
+
+def gc_pose(e, rise):
+    from ablauf_lib import body, hand_to
+    a = math.radians(110.0 * e)
+    b = a - math.radians(90.0)
+    c = b + math.radians(20.0)
+    p = body((0.0, 0.0, GC_HZ + rise * e), 0.0, head=0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.03, -math.sin(a), -math.cos(a)])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, -math.sin(b), -math.cos(b)])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(c), -math.cos(c)])
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    p['dy'] += GC_BACK * e - S[1]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * 0.30, 0.0, GC_BAR], [sx * 0.35, -1.0, -0.3], hand=[0.0, 0.0, 1.0])
+    return p
+
+
+def gc_poses():
+    def at(e):
+        return gc_pose(round(e, 4), GC_RISE)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys += [(34, 'O', at(1.0)), (39, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 39) / 47))) for f in (48, 58, 68, 78)]
+    return timed(keys, 86)
+
+
+_GC, _GC_KEYS = gc_poses()
+mv('ex-gorilla-chin-crunch', _GC,
+   ('Hang im Untergriff an der Klimmzugstange (225 cm), Hände 60 cm auseinander, Arme gestreckt; Oberschenkel '
+    'senkrecht, Knie 90°, Unterschenkel waagrecht nach hinten.',
+    {'U14': 'Arme beugen, der Körper steigt; zugleich ziehen die Knie nach vorn oben.',
+     'O': 'Oben: Kinn knapp über der Stange, Ellbogen 138°, Hüfte 110°, Knie vor der Brust; kurz halten.',
+     'D58': 'Langsam ablassen, Hüfte strecken, Unterschenkel wieder waagrecht hinten.'},
+    'Kniewinkel 90°, kein Pendeln.',
+    'Kein Schwung.'),
+   seq_of(_GC_KEYS),
+   {'cam': [-2.9, -2.0, 1.60], 'target': [0.0, -0.05, 1.45], 'lens': 32},
+   props=G.klimmzugstange(0.0), ground='none',
+   soll={'A': {'ellbogenR': (2, 4), 'knieR': (90, 3)}, 'O': {'huefteR': (110, 3), 'knieR': (90, 3)}})
