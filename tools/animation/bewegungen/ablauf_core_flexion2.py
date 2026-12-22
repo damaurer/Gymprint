@@ -962,3 +962,71 @@ mv('ex-scissor-kick', _SK,
    seq_of(_SK_KEYS),
    {'cam': [-2.6, -1.0, 1.10], 'target': [0.0, -0.45, 0.25], 'lens': 36},
    props=[mat(_SK_B)], ground='floor', soll={'A': {'knieR': (10, 3)}})
+
+
+# ---------- #2465 Schere (Beine waagerecht kreuzen) ----------
+# Rückenlage, Hände unter dem Gesäß, Brust eingerollt, bis die Schultergelenke 6 cm höher liegen. Gestreckte Beine
+# (Fersen 6 cm unter dem Sprunggelenk) öffnen auf 40 cm Fersenabstand und kreuzen abwechselnd: das obere Bein 25 cm,
+# das untere 15 cm hoch, Sprunggelenke je 7 cm über die Mitte.
+SC_HEEL = 0.06
+
+
+def sc_leg(p, sd, target):
+    H = joint(p, 'thigh' + sd)
+    d = [target[i] - H[i] for i in range(3)]
+    k = math.sqrt(sum(v * v for v in d))
+    d = [v / k for v in d]
+    up = [-d[0] * d[2], -d[1] * d[2], 1.0 - d[2] * d[2]]
+    ku = math.sqrt(sum(v * v for v in up))
+    up = [v / ku for v in up]
+    a = math.radians(40.0)
+    p = dict(p, **{'thigh' + sd: dir_to('thigh' + sd, d), 'shin' + sd: dir_to('shin' + sd, d)})
+    p['foot' + sd] = dir_to('foot' + sd, [d[i] * math.cos(a) + up[i] * math.sin(a) for i in range(3)])
+    return p
+
+
+def _sc_up(base):
+    from lib import fk
+    return (joint(base, 'upperarmR')[2] + joint(base, 'upperarmL')[2]) / 2
+
+
+_SC_B = cf_base()
+_SC_THOR = round(_bis(lambda t: _sc_up(cf_curl(_SC_B, 0.0, t, head=10.0)) - _sc_up(_SC_B) - 0.06, 0.0, 60.0), 3)
+
+
+def sc_pose(xr, zr, xl, zl):
+    """Sprunggelenke rechts/links bei x (Welt, + = links der Figur) und Fersenhöhe z; Abstand längs aus dem Bein."""
+    from ablauf_carry import _blen
+    p = cf_curl(_SC_B, 0.0, _SC_THOR, head=10.0)
+    L = _blen('thighR') + _blen('shinR')
+    for sd, x, z in (('R', xr, zr), ('L', xl, zl)):
+        H = joint(p, 'thigh' + sd)
+        dz, dx = z + SC_HEEL - H[2], x - H[0]
+        p = sc_leg(p, sd, [x, H[1] - math.sqrt(L * L - dz * dz - dx * dx), z + SC_HEEL])
+    return arms_under(p)
+
+
+def sc_poses():
+    op = (-0.20, 0.15, 0.20, 0.15)
+    cr = (0.07, 0.25, -0.07, 0.15)                     # rechts oben über links
+    cl = (0.07, 0.15, -0.07, 0.25)                     # links oben über rechts
+    mid = lambda a, b: tuple((a[i] + b[i]) / 2 for i in range(4))
+    keys = [(0, 'A', sc_pose(*op)), (5, 'M1', sc_pose(*mid(op, cr))), (10, 'CR', sc_pose(*cr)),
+            (14, 'M2', sc_pose(*mid(cr, op))), (19, 'B', sc_pose(*op)), (24, 'M3', sc_pose(*mid(op, cl))),
+            (29, 'CL', sc_pose(*cl)), (34, 'M4', sc_pose(*mid(cl, op)))]
+    return timed(keys, 38)
+
+
+_SCI, _SCI_KEYS = sc_poses()
+mv('ex-scissors', _SCI,
+   ('Rückenlage auf der Matte, Hände flach unter dem Gesäß, Schulterblätter 6 cm abgehoben; Beine gestreckt, Fersen '
+    '15 cm über dem Boden.',
+    {'A': 'Beine öffnen auf 40 cm Fersenabstand.',
+     'CR': 'Kreuzen: rechtes Bein über dem linken (rechte Ferse 25 cm, linke 15 cm).',
+     'B': 'Öffnen.',
+     'CL': 'Kreuzen: linkes Bein oben.'},
+    'Rumpf, Kopf, Hände unter dem Gesäß.',
+    'Fersen setzen ab; Hohlkreuz.'),
+   seq_of(_SCI_KEYS),
+   {'cam': [-1.6, -2.6, 1.20], 'target': [0.0, -0.55, 0.20], 'lens': 34},
+   props=[mat(_SC_B)], ground='floor', soll={'A': {'knieR': (0, 3)}})

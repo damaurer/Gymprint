@@ -3321,7 +3321,7 @@
   "motion": "a-scissor-kick"
  },
  "ex-scissors": {
-  "motion": "m-scissors"
+  "motion": "a-scissors"
  },
  "ex-scissors-jump": {
   "motion": "a-scissors-jump"
