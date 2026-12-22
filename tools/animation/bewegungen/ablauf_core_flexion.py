@@ -578,3 +578,48 @@ mv('ex-bent-knee-hip-raise', _RC,
    {'cam': [-2.5, -1.2, 1.10], 'target': [0.0, -0.45, 0.30], 'lens': 38},
    props=[mat(_RC_B)], ground='floor',
    soll={'A': {'huefteR': (45, 4), 'knieR': (75, 4)}, 'B': {'huefteR': (130, 4), 'knieR': (75, 4)}})
+
+
+# ---------- #2407 Bottoms-up ----------
+def roll_legs(base, lift, hip=None, knee=0.0, world=None, foot=-60.0):
+    """Rückenlage flach, Becken eingerollt, bis das Hüftgelenk lift höher liegt (wie rc_pose); Beine mit Kniebeugung
+    knee und entweder gemessener Hüftbeugung hip oder Oberschenkel world Grad über dem Boden (Welt)."""
+    from ablauf_lib import turn
+    import messung
+    p0 = cf_curl(base, 0.0, 0.0)
+    z0 = joint(p0, 'thighR')[2]
+
+    def legs(hw, r):
+        q = dict(p0)
+        for sd in 'LR':
+            q = leg_set(q, sd, hw, knee, foot)
+        return turn(q, RC_LOWER, r, 'x')
+
+    r = _bis(lambda r: joint(legs(45.0, r), 'thighR')[2] - (z0 + lift), 0.0, -60.0) if lift else 0.0
+    if world is not None:
+        return legs(world + r, r)
+    hw = _bis(lambda h: messung.winkel(legs(h, r), ROOT0)[0]['huefteR'] - hip, -20.0, 170.0)
+    return legs(hw, r)
+
+
+def bu_poses():
+    base = cf_base()
+    P = {'A': roll_legs(base, 0.0, world=0.0, foot=-80.0), 'T': roll_legs(base, 0.0, hip=110.0, knee=120.0),
+         'V': roll_legs(base, 0.0, hip=90.0, foot=-80.0), 'U': roll_legs(base, 0.15, world=90.0, foot=-80.0)}
+    return P, base
+
+
+_BU, _BU_B = bu_poses()
+mv('ex-bottoms-up', _BU,
+   ('Rückenlage, Beine gestreckt am Boden, Arme neben dem Körper.',
+    {'T': 'Knie zur Brust ziehen (Hüfte 110°, Knie 120°).',
+     'V': 'Beine senkrecht nach oben strecken.',
+     'U': 'Becken rollt ein, das Gesäß hebt 15 cm ab, die Füße steigen senkrecht auf 110 cm; kurz halten.',
+     'A': 'Becken ab, Knie anziehen, Beine auf den Boden strecken.'},
+    'Schultern und Kopf am Boden, Arme drücken in den Boden.',
+    'Beine nicht über den Kopf schwingen.'),
+   [['A', 'T', 19], ['T', 'V', 14], ['V', 'U', 19], ['U', 'U', 10], ['U', 'V', 10], ['V', 'T', 10],
+    ['T', 'A', 14]],
+   {'cam': [-2.6, -1.0, 1.20], 'target': [0.0, -0.45, 0.45], 'lens': 36},
+   props=[mat(_BU_B)], ground='floor',
+   soll={'T': {'huefteR': (110, 4), 'knieR': (120, 4)}, 'V': {'huefteR': (90, 4), 'knieR': (0, 4)}})
