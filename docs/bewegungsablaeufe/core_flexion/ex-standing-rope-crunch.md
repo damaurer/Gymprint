@@ -17,7 +17,8 @@ Stand 50 cm vor dem Turm, Rücken zum Turm, Fersen 35 cm, Knie 15°; Seilenden �
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Einrollen (0,0–1,2 s):** Wirbelsäule beugt 45°, Hüfte 15°; Brustbein sinkt 130 → 105 cm.
+1. **Einrollen (0,0–1,2 s):** Wirbelsäule beugt 45° (Lende 20°, Brust 25°), Hüfte 15°; die Hände
+   sinken 137 → 118 cm und kommen 19 cm nach vorn.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,2 s).**
 
@@ -25,7 +26,7 @@ Stand 50 cm vor dem Turm, Rücken zum Turm, Fersen 35 cm, Knie 15°; Seilenden �
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 135 cm | 110 cm, 25 cm vor | Bogen |
+| Hände | 137 cm | 118 cm, 19 cm vor | Bogen |
 
 ## Bleibt ruhig
 

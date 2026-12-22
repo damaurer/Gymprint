@@ -4076,7 +4076,7 @@
   "motion": "m-pelvic-tilt-stand"
  },
  "ex-standing-rope-crunch": {
-  "motion": "m-standing-rope-crunch"
+  "motion": "a-standing-rope-crunch"
  },
  "ex-standing-rope-forearm": {
   "motion": "m-wrist-roller"

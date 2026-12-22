@@ -1611,3 +1611,66 @@ mv('ex-splinter-sit-ups', _SPL,
    seq_of(_SPL_KEYS),
    {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.35, 0.35], 'lens': 36},
    props=[mat(_SPL_B)], ground='floor', soll={'LO': {'knieL': (110, 3)}})
+
+
+# ---------- #2477 Seil-Crunch im Stand ----------
+# Stand mit dem Rücken zum Kabelturm (Rolle oben 220 cm, Fersen 50 cm davor), Sprunggelenke ±17,5 cm, Knie 15°. Das
+# Seil hängt hinter dem Nacken (Pose-Punkt RP), die Enden laufen über die Schultern (SL/SR) zu den Händen (HL/HR) an der
+# oberen Brust. Einrollen: Lende 20°, Brust 25°, Hüfte 15°. Gebaut mit Blick −y, dann tilt gz −90 (Blick −x, Turm +x).
+def src_body(lean, lumb, thor):
+    import messung
+    from ablauf_gang import gs_pose
+    from ablauf_lib import turn
+    from ablauf_rotation import UPPER as RUP
+    legs = {sd: ('g', 0.0, 0.0, 0.0, 0.0, OS1_FOOT, 10.0) for sd in 'LR'}
+
+    def build(z):
+        p = gs_pose(0.0, z, lean, legs, head=lean * 0.5)
+        p = turn(p, RUP, lumb, 'x') if lumb else p
+        return turn(p, UPPER, thor, 'x') if thor else p
+    z = _bis(lambda z: messung.winkel(build(z), ROOT0)[0]['knieR'] - 15.0, 0.80, 1.00)
+    return build(z)
+
+
+def src_pose(e):
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk, tilt
+    e = round(e, 4)
+    p = src_body(15.0 * e, 20.0 * e, 25.0 * e)
+    O, u, n, x = chest_frame(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        t = [S[i] + 0.09 * n[i] - 0.06 * u[i] - sx * 0.07 * x[i] for i in range(3)]
+        p = arm_exact(p, sd, t, [sx * 0.4 * x[i] - u[i] + 0.5 * n[i] for i in range(3)])
+    p = tilt(p, gz=-90.0)
+    f = fk(p, ROOT0)
+    O, u, n, x = chest_frame(p, ROOT0)
+    S = {sd: f['upperarm' + sd][0] for sd in 'LR'}
+    m = [(S['L'][i] + S['R'][i]) / 2 for i in range(3)]
+    pts = {'RP': [m[i] - 0.14 * n[i] + 0.10 * u[i] for i in range(3)]}
+    for sd in 'LR':
+        pts['S' + sd] = [S[sd][i] + 0.07 * u[i] - 0.01 * n[i] for i in range(3)]
+        h0, h1 = f['hand' + sd]
+        pts['H' + sd] = [h0[i] + 0.45 * (h1[i] - h0[i]) for i in range(3)]
+    for k, v in pts.items():
+        p.update({k + a: v[i] for i, a in enumerate('xyz')})
+    return p
+
+
+_SRC, _SRC_KEYS = _updown(src_pose, 29, 7, 41)
+_SRC_ROLLE = (round(joint(_SRC['A'], 'shinR')[0] + 0.55, 3), 0.0, 2.20)
+mv('ex-standing-rope-crunch', _SRC,
+   ('Stand mit dem Rücken zum Kabelturm (Rolle oben, 220 cm), Fersen 50 cm davor und 35 cm auseinander, Knie 15°; das '
+    'Seil hängt hinter dem Nacken, die Enden laufen über die Schultern, die Hände halten sie an der oberen Brust.',
+    {'U12': 'Die Wirbelsäule beugt sich, die Hüfte beugt leicht.',
+     'O': 'Unten: Lende 20°, Brust 25°, Hüfte 15° gebeugt; Hände 19 cm tiefer und weiter vorn; kurz halten.',
+     'D50': 'Langsam aufrichten.'},
+    'Knie 15°, Hände an der Brust.',
+    'Mit den Armen ziehen; in die Knie gehen.'),
+   seq_of(_SRC_KEYS),
+   {'cam': [-3.0, -2.2, 1.40], 'target': [0.15, 0.0, 1.10], 'lens': 32},
+   props=G.mit_seil(G.kabelturm(_SRC_ROLLE, 'links', 'p:RP', last=4),
+                    round(math.dist(_SRC_ROLLE, (_SRC['A']['RPx'], _SRC['A']['RPy'], _SRC['A']['RPz'])), 4))
+   + [{'t': 'line', 'from': 'p:' + a, 'to': 'p:' + b, 'r': 0.012, 'color': '#15171C'}
+      for a, b in (('RP', 'SL'), ('SL', 'HL'), ('RP', 'SR'), ('SR', 'HR'))],
+   ground='none', soll={'A': {'knieR': (15, 2)}, 'O': {'knieR': (15, 2)}})
