@@ -21,7 +21,7 @@ abheben; langsam ablegen. Die Lendenwirbelsäule bleibt am Boden.
 
 1. **Einrollen (0,0–1,2 s):** Halswirbelsäule und Brustwirbelsäule beugen Wirbel für Wirbel, Kinn kommt 5 cm Richtung
    Brust (eine Faust Abstand bleibt). Rippen ziehen zum Becken. Am Ende ist die Brustwirbelsäule 35° gebeugt,
-   Schulterblätter 10 cm über dem Boden, Schultergelenke 8 → 26 cm, Kopf 25 cm hoch. Die untere Rippe bleibt in
+   Schulterblätter 10 cm über dem Boden, Schultergelenke 9 → 24 cm, Kopf 25 cm hoch. Die untere Rippe bleibt in
    Bodennähe, Lendenwirbelsäule liegt auf.
 2. **Oben (1,2–1,5 s):** Bauch fest, ausatmen.
 3. **Ablegen (1,5–3,0 s):** langsam abrollen bis Schulterblätter und Kopf aufliegen.
@@ -30,7 +30,7 @@ abheben; langsam ablegen. Die Lendenwirbelsäule bleibt am Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenk | 8 cm | 26 cm, 10 cm Richtung Becken | Bogen nach oben vorn |
+| Schultergelenk | 9 cm | 24 cm, 8 cm Richtung Becken | Bogen nach oben vorn |
 | Kopf (Stirn) | 10 cm | 38 cm | Bogen |
 | Ellbogen | 20 cm hoch, seitlich | 40 cm | folgen dem Kopf |
 

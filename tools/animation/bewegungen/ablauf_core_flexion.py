@@ -1276,3 +1276,53 @@ mv('ex-crunch-legs-on-exercise-ball', _LB,
    {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.55, 0.30], 'lens': 35},
    props=[G.matte((0.0, -0.45), 'y'), {'t': 'ball', 'r': LB_R, 'pt': 'BALL', 'color': '#3B4A6B'}], ground='floor',
    soll={'A': {'huefteR': (90, 4), 'knieR': (90, 4)}})
+
+
+# ---------- #2419 Crunch ----------
+# Rückenlage, Knie 90°, Füße flach (cf_base), Fingerspitzen an den Schläfen; Brust rollt 35° ein, der Kopf beugt 10°
+# mehr (Kinn eine Faust vor der Brust). 1,2 s auf, 0,3 s oben, 1,5 s ab.
+def cr_curl_poses(base, thor=35.0, head=10.0, arms=temples, up=29, hold=7, down=36):
+    def at(e):
+        return arms(cf_curl(base, 0.0, round(thor * e, 3), head=round(head * e, 3)))
+    keys = []
+    for f in range(0, up, max(1, up // 5)):
+        if f >= up - 2:
+            break
+        keys.append((f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / up))))
+    keys += [(up, 'O', at(1.0)), (up + hold, 'O2', at(1.0))]
+    end = up + hold + down
+    for f in range(up + hold + max(1, down // 4), end - 2, max(1, down // 4)):
+        keys.append((f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - up - hold) / down))))
+    return timed(keys, end)
+
+
+def temples_open(p, deg=30.0):
+    """Wie temples, die Ellbogen zeigen seitlich und deg Grad gegen den Boden angehoben (Richtung im Brustrahmen)."""
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk
+    f = fk(p, ROOT0)
+    h0, h1 = f['head']
+    u = [h1[i] - h0[i] for i in range(3)]
+    O, cu, n, x = chest_frame(p, ROOT0)
+    a = math.radians(deg)
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [h0[i] + 0.45 * u[i] + sx * 0.11 * x[i] for i in range(3)]
+        pole = [sx * math.cos(a) * x[i] + math.sin(a) * n[i] for i in range(3)]
+        p = arm_exact(p, sd, t, pole)
+    return p
+
+
+_CRB = cf_base()
+_CRN, _CRN_KEYS = cr_curl_poses(_CRB, arms=temples_open)
+mv('ex-crunch', _CRN,
+   ('Rückenlage, Kopf liegt auf; Beine aufgestellt (Knie 90°), Füße flach; Fingerspitzen an den Schläfen, Ellbogen '
+    'seitlich.',
+    {'U10': 'Hals- und Brustwirbelsäule beugen Wirbel für Wirbel, das Kinn kommt Richtung Brust.',
+     'O': 'Oben: Brustwirbelsäule 35° gebeugt, Schulterblätter abgehoben, Lende liegt auf; kurz halten, ausatmen.',
+     'D54': 'Langsam abrollen, bis Schulterblätter und Kopf aufliegen.'},
+    'Becken, Füße, Lendenwirbelsäule am Boden; Ellbogen bleiben seitlich offen.',
+    'Nicht am Nacken ziehen; Füße bleiben am Boden.'),
+   seq_of(_CRN_KEYS),
+   {'cam': [-2.4, -1.0, 1.00], 'target': [0.0, -0.20, 0.20], 'lens': 36},
+   props=[mat(_CRB)], ground='floor',
+   soll={'A': {'knieR': (90, 3)}})
