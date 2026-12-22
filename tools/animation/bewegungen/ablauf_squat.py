@@ -2056,3 +2056,61 @@ mv('ex-kb-goblet', _KG,
    {'cam': [-1.8, -2.8, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=LU.horns_props(KG_R, OL['KB_YELLOW']),
    soll={'B': {'knieR': (145, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2345 Kettlebell-Thruster ----------
+# Zwei Kettlebells 16 kg im Rack (Hände 140 cm), Fersen 45 cm, Fußspitzen 20° außen. Absenken in 1,4 s bis Knie 135°,
+# Rumpf 15° vor; explosiv aufstehen (0,7 s), ab Händen 130 cm strecken die Arme: beide Kettlebells senkrecht über die
+# Schultern (Hände 204 cm, 30 cm auseinander, Kugeln hinten auf den Unterarmen); zurück ins Rack, die Knie fangen ab.
+KT_LOW = (135.0, 15.0, 0.12)
+
+
+def kt_body(s, knee=None):
+    k = [FQ_TOP[i] + (KT_LOW[i] - FQ_TOP[i]) * s for i in range(3)]
+    if knee is not None:
+        k = [knee, 0.0, 0.0]
+    return kf_body(*k)
+
+
+def kt_up(p, up):
+    return kf_both(p, OL['kb_up_arm'], up, out=-0.015)
+
+
+def kt_poses():
+    rack = lambda b: kf_both(b, OL['kb_rack_arm'])
+    T = rack(kt_body(0.0))
+    keys = [(0, 'T', T)]
+    for f in range(6, 34, 6):
+        keys.append((f, 'D%d' % f, rack(kt_body(0.5 - 0.5 * math.cos(math.pi * f / 34)))))
+    keys.append((34, 'B', rack(kt_body(1.0))))
+    for f, sv in ((38, 0.75), (42, 0.42), (46, 0.15)):
+        keys.append((f, 'U%d' % f, rack(kt_body(sv))))
+    M1 = kt_up(kt_body(0.0), 0.15)
+    X = lerp_pose(rack(kt_body(0.0)), M1, 0.5)                    # Kugel dreht außen um den Unterarm
+    for sd, sx in (('L', 1), ('R', -1)):
+        X['KB%sx' % sd] += sx * 0.08
+    keys += [(50, 'X', X), (53, 'M1', M1), (57, 'M2', kt_up(kt_body(0.0), 0.42)), (62, 'O', kt_up(kt_body(0.0), 0.70)),
+             (68, 'N2', kt_up(kt_body(0.0), 0.42)), (72, 'N1', kt_up(kt_body(0.0, 15.0), 0.15))]
+    X2 = lerp_pose(rack(kt_body(0.0, 20.0)), kt_up(kt_body(0.0, 20.0), 0.15), 0.5)
+    for sd, sx in (('L', 1), ('R', -1)):
+        X2['KB%sx' % sd] += sx * 0.08
+    keys += [(75, 'X2', X2), (78, 'C', rack(kt_body(0.0, 25.0))), (82, 'C1', rack(kt_body(0.0, 10.0)))]
+    return timed(keys, 86)
+
+
+_KT, _KT_KEYS = kt_poses()
+mv('ex-kettlebell-thruster', _KT,
+   ('Zwei Kettlebells 16 kg im Rack: Kugeln außen an Unterarm und Brust, Hände vor dem Schlüsselbein 140 cm, Ellbogen am '
+    'Rumpf; Fersen 45 cm, Fußspitzen 20° außen.',
+    {'B': 'Unten: Knie 135°, Rumpf 15° vor, Hüftgelenk 35 cm; Hände 80 cm.',
+     'U42': 'Explosiv aufstehen.',
+     'X': 'Ab Händen 130 cm strecken die Arme, die Kugeln drehen außen um die Unterarme.',
+     'O': 'Oben: Arme gestreckt, Hände 204 cm, 30 cm auseinander, Handflächen nach vorn, Kugeln hinten an den '
+          'Unterarmen.',
+     'C': 'Zurück ins Rack, die Knie fangen ab (25°).'},
+    'Fersen, Kettlebells drehen nicht um den Unterarm.',
+    'Hohlkreuz oben; Pause zwischen Aufstehen und Drücken.'),
+   seq_of(_KT_KEYS),
+   {'cam': [-2.4, -3.6, 1.20], 'target': [0.0, 0.0, 1.00], 'lens': 30},
+   props=kf_props(),
+   soll={'B': {'knieR': (135, 2), 'rumpf': (15, 2)}, 'O': {'griffR': (None, None, 204)}})

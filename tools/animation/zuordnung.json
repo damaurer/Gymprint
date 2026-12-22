@@ -2124,7 +2124,7 @@
   "motion": "m-sumo-high-pull"
  },
  "ex-kettlebell-thruster": {
-  "motion": "m-thruster-db"
+  "motion": "a-kettlebell-thruster"
  },
  "ex-kettlebell-turkish-get-up-lunge-style": {
   "motion": "a-kettlebell-turkish-get-up-lunge-style"

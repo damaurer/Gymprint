@@ -18,18 +18,19 @@ Fersen 45 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Absenken (0,0–1,4 s):** Hüftgelenk 90 → 38 cm, Knie 135°, Rumpf 15°; Hände 140 → 92 cm.
+1. **Absenken (0,0–1,4 s):** Hüftgelenk 90 → 35 cm, 13 cm hinter den Sprunggelenken, Knie 135°,
+   Rumpf 15°; Hände 140 → 80 cm.
 2. **Aufstehen (1,4–2,1 s):** explosiv.
 3. **Drücken (2,1–2,6 s):** ab Hände 130 cm strecken die Arme; Kettlebells senkrecht über die Schultern, Arme
-   gestreckt, Hände 203 cm hoch, 30 cm auseinander, Handflächen nach vorn, Kugeln liegen hinten an den Unterarmen.
+   gestreckt, Hände 204 cm hoch, 30 cm auseinander, Handflächen nach vorn, Kugeln liegen hinten an den Unterarmen.
 4. **Zurück (2,6–3,6 s):** Ellbogen beugen, Kettlebells zurück in die Rack-Position, Knie fangen ab.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 140 cm | unten 92 cm, oben 203 cm | senkrecht |
-| Hüftgelenk | 90 cm | 38 cm | senkrecht |
+| Hände | 140 cm | unten 80 cm, oben 204 cm | senkrecht |
+| Hüftgelenk | 90 cm | 35 cm | schräg nach hinten unten |
 
 ## Bleibt ruhig
 
