@@ -4645,3 +4645,57 @@ mv('ex-squat', _SQM,
    props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.76, haken=1.37, ablage=0.70),
    soll={'B': {'knieR': (115, 2), 'huefteR': (120, 2), 'rumpf': (40, 2)}, 'M': {'knieR': (60, 2), 'rumpf': (40, 2)},
          'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2386 Kniebeuge an der Multipresse, enger Stand ----------
+# Multipresse mit 20 kg je Seite; Stange auf dem oberen Trapez (148 cm), Hände 70 cm; Fersen 25 cm (Sprunggelenke
+# 25 cm), Fußspitzen gerade, Fersen 15 cm vor der Stangenlinie (Sprunggelenke 20 cm davor); oben Rumpf 5° zurück.
+# Absenken in 2,0 s bis Knie 110°, Rumpf 15° vor: Hüftgelenk 49 cm, Stange 101 cm. Umkehr 0,2 s, aufstehen 1,4 s,
+# oben 0,4 s.
+SMP_BAR = 0.20
+SMP_TOP, SMP_LOW = (4.0, -5.0), (110.0, 15.0)
+
+
+def smp_back(knee, lean):
+    """Enger Stand, Stange auf dem oberen Trapez genau über der Führungslinie SMP_BAR (Becken per Sekante)."""
+    def f(h):
+        return lb_back(sq_body(knee, lean, h, x=0.125, out=0.0), 0.35, 0.05, 0.04)
+    h0, h1 = 0.30, 0.40
+    e0, e1 = f(h0)['BBy'] - SMP_BAR, f(h1)['BBy'] - SMP_BAR
+    for _ in range(10):
+        if abs(e1) < 1e-4 or e1 == e0:
+            break
+        h0, h1, e0 = h1, h1 - e1 * (h1 - h0) / (e1 - e0), e1
+        e1 = f(h1)['BBy'] - SMP_BAR
+    p = f(h1)
+    p.update({'BARx': p['BBx'], 'BARy': p['BBy'], 'BARz': p['BBz']})
+    return p
+
+
+def smp_poses():
+    def at(a, b, s):
+        return smp_back(*[a[i] + (b[i] - a[i]) * s for i in range(2)])
+    T = at(SMP_TOP, SMP_LOW, 0.0)
+    keys = [(0, 'T', T)]
+    for f in range(6, 48, 6):
+        keys.append((f, 'D%d' % f, at(SMP_TOP, SMP_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    keys += [(48, 'B', at(SMP_TOP, SMP_LOW, 1.0)), (53, 'B1', at(SMP_TOP, SMP_LOW, 1.0))]
+    for f in range(59, 86, 6):
+        keys.append((f, 'U%d' % f, at(SMP_LOW, SMP_TOP, 0.5 - 0.5 * math.cos(math.pi * (f - 53) / 33))))
+    keys.append((86, 'T1', T))
+    return timed(keys, 96)
+
+
+_SMP, _SMP_KEYS = smp_poses()
+mv('ex-squats-on-multipress', _SMP,
+   ('Multipresse mit 20 kg je Seite; Stange ausgehakt auf dem oberen Trapez (148 cm), Hände 70 cm im Obergriff; Fersen '
+    '25 cm (hüftbreit), Fußspitzen gerade, Fersen 15 cm vor der Stangenlinie; Rumpf 5° nach hinten gelehnt.',
+    {'D24': 'Absenken: die Stange läuft senkrecht in der Führung, das Becken sinkt, die Knie gehen parallel nach vorn.',
+     'B': 'Unten: Knie 110°, Rumpf 15° vor; Hüftgelenk 49 cm, Knie 20 cm weiter vorn; Stange 101 cm.',
+     'U71': 'Aufstehen, die Knie bleiben parallel.'},
+    'Füße, Knie parallel.',
+    'Knie nach innen; Fersen heben.'),
+   seq_of(_SMP_KEYS),
+   {'cam': [-1.8, -2.7, 1.00], 'target': [0.0, 0.10, 0.85], 'lens': 30},
+   props=_GR.multipresse(SMP_BAR, 'BAR', scheiben=1),
+   soll={'B': {'knieR': (110, 2), 'rumpf': (15, 2)}, 'T': {'knieR': (4, 2)}})

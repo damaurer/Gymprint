@@ -3925,7 +3925,7 @@
   "motion": "m-squat-back"
  },
  "ex-squats-on-multipress": {
-  "motion": "m-squat-smith-narrow"
+  "motion": "a-squats-on-multipress"
  },
  "ex-stair-climbing": {
   "motion": "a-stair-climbing"
