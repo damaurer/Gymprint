@@ -3558,7 +3558,7 @@
   "motion": "a-side-hop-sprint"
  },
  "ex-side-jackknife": {
-  "motion": "m-side-jackknife"
+  "motion": "a-side-jackknife"
  },
  "ex-side-lateral-raise-back-cable": {
   "motion": "m-cable-lateral-behind"

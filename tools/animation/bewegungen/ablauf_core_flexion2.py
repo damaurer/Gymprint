@@ -1182,3 +1182,53 @@ mv('ex-side-crunch', _SCR,
    {'cam': [0.0, -3.4, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 34},
    props=__import__('ablauf_carry').db_in_hand('R', total=0.335, head=0.10, r_head=0.055),
    soll={'A': {'becken_quer': (0, 2), 'ellbogenR': (2, 3)}, 'R': {'becken_quer': (0, 2), 'ellbogenR': (2, 3)}})
+
+
+# ---------- #2470 Seitliches Klappmesser ----------
+# Rechte Seitlage: im Stand gebaut (Seitbeuge nach links über ablauf_rotation.side_bend, beide gestreckten Beine
+# geschlossen um g nach links), dann tilt gy −90 (rechte Seite unten). Rechter Arm gestreckt vor dem Körper am Boden,
+# linke Hand am Hinterkopf.
+SJ_TILT = 13.0                        # Rumpf liegt auf Schulter und Becken: Gesamtkippung, Beine gleichen aus
+
+
+def sj_pose(bend, g):
+    from ablauf_carry import arm_exact
+    from ablauf_lib import body
+    from lib import tilt
+    p = body((0.0, 0.0, 0.9), 0, head=0)
+    a = math.radians(g + SJ_TILT)
+    for sd in 'LR':
+        p['thigh' + sd] = dir_to('thigh' + sd, [math.sin(a), 0.0, -math.cos(a)])
+        p['shin' + sd] = dir_to('shin' + sd, [math.sin(a), 0.0, -math.cos(a)])
+        p['foot' + sd] = dir_to('foot' + sd, [0.3 * math.sin(a), -0.95, -0.2])
+    if bend:
+        p = _R['side_bend'](p, -bend)
+    p = _head_hand_l(p)
+    p = tilt(p, gy=-90 + SJ_TILT)
+    p = dict(p, dx=0.0, dy=0.0, dz=0.0)
+    H = joint(p, 'thighR')
+    p = dict(p, dx=-H[0], dy=-H[1], dz=0.10 - H[2])
+    S = joint(p, 'upperarmR')
+    return arm_exact(p, 'R', [S[0] + 0.05, S[1] - 0.58, 0.04], [0.0, 0.0, 1.0])
+
+
+def sj_poses():
+    at = lambda e: sj_pose(30.0 * e, 16.0 * e)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(round(0.5 - 0.5 * math.cos(math.pi * f / 29), 4))) for f in (0, 7, 14, 21)]
+    keys += [(29, 'O', at(1.0)), (34, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(round(0.5 + 0.5 * math.cos(math.pi * (f - 34) / 33), 4))) for f in (42, 50, 58)]
+    return timed(keys, 67)
+
+
+_SJK, _SJK_KEYS = sj_poses()
+mv('ex-side-jackknife', _SJK,
+   ('Rechte Seitlage auf der Matte, Beine gestreckt übereinander; rechter Arm gestreckt vor dem Körper am Boden, '
+    'linke Hand hinter dem Kopf.',
+    {'U14': 'Rumpf neigt seitlich hoch, beide Beine heben gestreckt und geschlossen ab.',
+     'O': 'Oben: linker Ellbogen 20 cm näher an der Hüfte; kurz halten.',
+     'D50': 'Langsam ablegen.'},
+    'Rechtes Becken auf der Matte, Beine geschlossen.',
+    'Nach vorn oder hinten kippen.'),
+   seq_of(_SJK_KEYS),
+   {'cam': [-0.30, -2.8, 0.70], 'target': [-0.30, 0.0, 0.25], 'lens': 32},
+   props=[G.matte((-0.30, -0.05))], ground='floor', soll={'A': {'knieR': (0, 3)}})
