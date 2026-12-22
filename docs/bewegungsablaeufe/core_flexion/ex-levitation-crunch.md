@@ -16,7 +16,7 @@ Wie [Crunch](ex-crunch.md), Hände hinter dem Kopf (Finger nicht verschränkt, F
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Heben (0,0–1,2 s):** Schultergelenke 8 → 26 cm, Brustwirbelsäule 35°.
+1. **Heben (0,0–1,2 s):** Schultergelenke 9 → 24 cm, Brustwirbelsäule 35°.
 2. **Schweben (1,2–2,2 s):** unbewegt.
 3. **Ablegen (2,2–4,0 s):** langsam.
 
@@ -24,7 +24,7 @@ Wie [Crunch](ex-crunch.md), Hände hinter dem Kopf (Finger nicht verschränkt, F
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenk | 8 cm | 26 cm | Bogen |
+| Schultergelenk | 9 cm | 24 cm | Bogen |
 
 ## Bleibt ruhig
 

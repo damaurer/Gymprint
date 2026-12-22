@@ -2364,7 +2364,7 @@
   "motion": "m-shrug-lever"
  },
  "ex-levitation-crunch": {
-  "motion": "m-crunch-neck"
+  "motion": "a-levitation-crunch"
  },
  "ex-linear-3-part-start-technique": {
   "motion": "a-linear-3-part-start-technique"

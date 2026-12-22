@@ -342,3 +342,20 @@ mv('ex-leg-wheel', _LW,
    {'cam': [-2.4, -1.8, 1.40], 'target': [0.0, -0.40, 0.45], 'lens': 34},
    props=[mat(_LW_B)], ground='floor',
    soll={'A': {'knieR': (0, 3)}})
+
+
+# ---------- #2453 Schwebender Crunch ----------
+# Crunch wie #2419 (cr_curl_poses: Brustwirbelsäule 35°), Fingerspitzen am Hinterkopf (behind_head); oben 1 s schweben.
+_LC_B = cf_base()
+_LC, _LC_KEYS = cr_curl_poses(_LC_B, thor=35.0, head=10.0, arms=behind_head, up=29, hold=24, down=43)
+mv('ex-levitation-crunch', _LC,
+   ('Rückenlage, Knie 90°, Füße flach; Hände hinter dem Kopf, Fingerspitzen am Hinterkopf (nicht verschränkt).',
+    {'U10': 'Die Brust rollt ein, Kopf und Schultern lösen sich vom Boden.',
+     'O': 'Oben: Brustwirbelsäule 35°; 1 s unbewegt schweben.',
+     'D73': 'Langsam ablegen.'},
+    'Becken, Beine, Füße.',
+    'Kein Schwung; das Becken rollt nicht mit.'),
+   seq_of(_LC_KEYS),
+   {'cam': [-2.4, -1.6, 1.20], 'target': [0.0, -0.35, 0.25], 'lens': 36},
+   props=[mat(_LC_B)], ground='floor',
+   soll={'A': {'knieR': (90, 3)}, 'O': {'knieR': (90, 3)}})
