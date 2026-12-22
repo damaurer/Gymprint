@@ -624,6 +624,18 @@ def rack(cx, y0, haken=1.37, ablage=0.85):
     return out
 
 
+def rack_band_oben(pt='BB', x=0.6375, y=-0.06, oben=2.28, farbe='#16181D', breit=0.03):
+    """Loop-Band (band.md, stark, schwarz) je Seite um den oberen Längsholm des Racks (oben hoch, über dem Pfosten
+    x) und senkrecht hinunter um die Hülse der Langhantel am Pose-Punkt pt; Schlaufe aus zwei Strängen."""
+    out = []
+    for sx in (-1, 1):
+        for dy in (-breit / 2, breit / 2):
+            out.append(rohr([sx * x, y + dy, oben + 0.035], {'at': 'p:' + pt, 'off': [sx * x, dy, -0.022]}, 0.007,
+                            farbe))
+        out.append(rohr([sx * x - 0.04, y, oben + 0.035], [sx * x + 0.04, y, oben + 0.035], 0.008, farbe))
+    return out
+
+
 # ---------- Kleingeräte (kleingeraete.md, #1899) ----------
 def huetchen(x, y, hoehe=0.23, r=0.075, color='#F07A1A'):
     """Hütchen: Kegel 23 cm hoch, Ø unten 15 cm, orange, auf einem flachen Fuß; aus gestapelten Scheiben."""

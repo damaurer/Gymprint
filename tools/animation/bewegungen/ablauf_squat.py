@@ -3522,3 +3522,22 @@ mv('ex-prisoner-squat', _PR,
    seq_of(_PR_KEYS),
    {'cam': [-1.6, -2.8, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 40},
    soll={'B': {'knieR': (115, 2), 'rumpf': (20, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2368 Box Squat mit Bändern von oben ----------
+# Wie Box Squat (#2322); je Seite ein schwarzes Loop-Band um den oberen Längsholm des Racks (228 cm), senkrecht über
+# der Hülse hinunter: oben 85 cm lang, gerade gespannt; auf der Box (Stange 84 cm) 144 cm, zieht nach oben.
+mv('ex-reverse-band-box-squat', _BX,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 137 cm), Box 43,5 cm hoch hinter der Figur; je Seite ein schwarzes '
+    'Loop-Band vom oberen Holm des Racks (228 cm) senkrecht hinunter um die Hülse, oben gerade gespannt; Fersen 70 cm '
+    'auseinander, Fußspitzen 30° außen; Stange auf dem oberen Trapez über der Fußmitte (143 cm), Hände 85 cm.',
+    {'D24': 'Absenken auf die Box: Becken nach hinten, Knie nach außen, Schienbeine senkrecht; die Bänder dehnen sich '
+            'und ziehen die Stange nach oben.',
+     'B': 'Auf der Box: Knie 95°, Hüfte 115°, Rumpf 50° vor; Stange 84 cm, Bänder 144 cm lang.',
+     'U78': 'Aufstehen: unten leichter und schneller, oben voll belastet.'},
+    'Schienbeine senkrecht, Bänder bleiben senkrecht.',
+    'Band seitlich schräg; Federn von der Box.'),
+   seq_of(_BX_KEYS),
+   {'cam': [-2.0, -3.6, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 28},
+   props=bx_props(*_GR.rack_band_oben('BB'), innen=0.69),
+   soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})

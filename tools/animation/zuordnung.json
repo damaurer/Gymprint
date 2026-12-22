@@ -3124,7 +3124,7 @@
   "motion": "m-bench-press-reverse-band"
  },
  "ex-reverse-band-box-squat": {
-  "motion": "m-box-squat-revbands"
+  "motion": "a-reverse-band-box-squat"
  },
  "ex-reverse-band-deadlift": {
   "motion": "m-deadlift-revbands"

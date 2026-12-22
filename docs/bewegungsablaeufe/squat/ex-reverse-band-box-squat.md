@@ -14,11 +14,12 @@ Wie Box Squat; je Seite ein [Loop-Band](../geraete/band.md) (stark, schwarz) um 
 
 ## Ausgangsposition
 
-Wie [Box Squat](ex-box-squat.md); Band von 230 auf 145 cm, 85 cm lang, gerade noch gespannt.
+Wie [Box Squat](ex-box-squat.md); Band vom Holm (231 cm) zur Stange (143 cm), 87 cm lang, gerade
+noch gespannt.
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
-1. **Absenken (0,0–2,2 s):** bis auf die Box, Stange 145 → 98 cm; Band dehnt sich auf 132 cm und zieht nach oben.
+1. **Absenken (0,0–2,2 s):** bis auf die Box, Stange 143 → 84 cm; Band dehnt sich auf 146 cm und zieht nach oben.
 2. **Sitzen (2,2–3,0 s).**
 3. **Aufstehen (3,0–4,4 s):** unten leichter, schneller Start; oben voll belastet, langsamer.
 4. **Oben (4,4–5,0 s).**
@@ -27,8 +28,8 @@ Wie [Box Squat](ex-box-squat.md); Band von 230 auf 145 cm, 85 cm lang, gerade no
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 98 cm | senkrecht |
-| Band | 85 cm | 132 cm | senkrecht über der Hülse |
+| Stange | 143 cm | 84 cm | senkrecht |
+| Band | 87 cm | 146 cm | senkrecht über der Hülse |
 
 ## Bleibt ruhig
 
