@@ -176,3 +176,36 @@ mv('ex-leg-pull-in', _LP,
    {'cam': [-2.4, -1.8, 1.10], 'target': [0.0, -0.50, 0.25], 'lens': 36},
    props=[mat(_LP_B)], ground='floor',
    soll={'A': {'knieR': (1, 3)}, 'O': {'huefteR': (110, 3), 'knieR': (120, 3)}})
+
+
+# ---------- #2448 Beinheben in Rückenlage ----------
+# Rückenlage, Arme neben dem Körper; gestreckte Beine heben von knapp über dem Boden bis senkrecht, am Ende kippt das
+# Becken leicht nach hinten (roll_legs mit 1,5 cm Hub des Hüftgelenks).
+def lr_pose(base, e):
+    e = round(e, 4)
+    lift = 0.015 * max(0.0, (e - 0.7) / 0.3)
+    return arms_side(roll_legs(base, lift, world=3.0 + 87.0 * e, foot=-60.0))
+
+
+def lr_poses():
+    base = cf_base()
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, lr_pose(base, 0.5 - 0.5 * math.cos(math.pi * f / 38)))
+            for f in (0, 8, 16, 24, 31)]
+    keys += [(38, 'O', lr_pose(base, 1.0)), (43, 'O2', lr_pose(base, 1.0))]
+    keys += [(f, 'D%d' % f, lr_pose(base, 0.5 + 0.5 * math.cos(math.pi * (f - 43) / 53))) for f in (53, 64, 75, 86)]
+    return timed(keys, 96), base
+
+
+(_LR, _LR_KEYS), _LR_B = lr_poses()
+mv('ex-leg-raise', _LR,
+   ('Rückenlage, Kopf liegt, Arme gestreckt neben dem Körper, Handflächen unten; Beine gestreckt und geschlossen, '
+    'Fersen knapp über dem Boden.',
+    {'U16': 'Die gestreckten Beine heben im Viertelkreis um die Hüfte.',
+     'O': 'Oben: Beine senkrecht über der Hüfte, das Becken kippt leicht nach hinten; kurz halten.',
+     'D64': 'Langsam senken bis knapp über den Boden.'},
+    'Lendenwirbelsäule am Boden, Arme, Kopf.',
+    'Fersen nicht ablegen; Knie nicht beugen.'),
+   seq_of(_LR_KEYS),
+   {'cam': [-2.6, -1.2, 1.10], 'target': [0.0, -0.45, 0.40], 'lens': 34},
+   props=[mat(_LR_B)], ground='floor',
+   soll={'A': {'knieR': (1, 3)}, 'O': {'knieR': (1, 3)}})

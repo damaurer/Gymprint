@@ -2310,7 +2310,7 @@
   "motion": "a-leg-pull-in"
  },
  "ex-leg-raise": {
-  "motion": "m-leg-raise"
+  "motion": "a-leg-raise"
  },
  "ex-leg-raises-lying": {
   "motion": "m-leg-raise-bench"

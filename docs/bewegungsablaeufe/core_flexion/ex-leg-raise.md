@@ -19,7 +19,7 @@ Rückenlage, Kopf liegt, Arme gestreckt neben dem Körper, Handflächen unten. B
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Heben (0,0–1,6 s):** Hüfte beugt 5 → 90°, Knie bleiben gestreckt; Fersen beschreiben einen Viertelkreis bis
-   senkrecht über der Hüfte (Fersen 100 cm hoch). Becken kippt am Ende 5° nach hinten (Lendenwirbelsäule drückt flach).
+   senkrecht über der Hüfte (Sprunggelenke 96 cm hoch). Becken kippt am Ende 5° nach hinten (Lendenwirbelsäule drückt flach).
 2. **Oben (1,6–1,8 s).**
 3. **Senken (1,8–4,0 s):** langsam bis Fersen 5 cm.
 
@@ -27,7 +27,7 @@ Rückenlage, Kopf liegt, Arme gestreckt neben dem Körper, Handflächen unten. B
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fersen | 5 cm, 95 cm vor der Hüfte | 100 cm über der Hüfte | Viertelkreis um das Hüftgelenk |
+| Fersen | 5 cm, 95 cm vor der Hüfte | Sprunggelenke 96 cm, über der Hüfte | Viertelkreis um das Hüftgelenk |
 
 ## Bleibt ruhig
 
