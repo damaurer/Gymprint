@@ -3365,3 +3365,35 @@ mv('ex-pendulum-squat', _PS2,
    {'cam': [-3.6, -1.0, 1.20], 'target': [0.0, -0.70, 0.85], 'lens': 30},
    props=pd_props(), ground='none',
    soll={'B': {'knieR': (120, 2), 'rumpf': (-28.6, 2)}, 'T': {'knieR': (5, 2), 'rumpf': (-15, 2)}})
+
+
+# ---------- #2365 Pin Squat ----------
+# Kniebeuge im Power Rack (Haken 137 cm) bis auf die Sicherheitsablagen: Knie 110°, Rumpf 40° vor, Hüftgelenk 52 cm;
+# die Stange (Mitte 92 cm) liegt dann auf den Ablagen (Oberkante 90 cm). 2 s halten, aus dem Stillstand aufrichten.
+PN_LOW = (110.0, 40.0)
+PN_ABLAGE = 0.916 - 0.014 - 0.02      # Stangenmitte unten − Stangenradius − Ablagenradius
+
+
+def pn_poses():
+    T = sq_back(*FS_TOP)
+    B = sq_back(*PN_LOW)
+    keys = [(0, 'T', T)] + sq_path(0, 48, FS_TOP, PN_LOW, step=6, name='D')[1:] + [(48, 'B', B), (96, 'B1', B)] + \
+        sq_path(96, 120, PN_LOW, FS_TOP, step=6, name='U')[1:] + [(120, 'T1', T)]
+    return timed(keys, 130)
+
+
+_PN, _PN_KEYS = pn_poses()
+mv('ex-pin-squat', _PN,
+   ('Langhantel 2 × 20 kg im Power Rack (Haken 137 cm, Sicherheitsablagen 88 cm); Fersen 40 cm auseinander, '
+    'Fußspitzen 15° außen; Stange auf dem oberen Trapez über der Fußmitte (147 cm), Obergriff, Hände 75 cm.',
+    {'D24': 'Absenken wie bei der Kniebeuge: Becken nach hinten, Knie in Richtung der Fußspitzen.',
+     'B': 'Unten: Knie 110°, Rumpf 40° vor, Hüftgelenk 52 cm; die Stange (92 cm) setzt ohne Schlag auf beiden '
+          'Ablagen auf.',
+     'B1': 'Halten 2 s: Stange liegt auf, bleibt aber auf dem Rücken, der Körper bleibt gespannt.',
+     'U108': 'Aus dem Stillstand ohne Schwung aufrichten, die Stange hebt senkrecht ab.'},
+    'Rumpfwinkel während des Haltens, Füße.',
+    'Stange fällt auf die Ablagen; Körper löst sich von der Stange.'),
+   seq_of(_PN_KEYS),
+   {'cam': [-2.0, -3.4, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=1.37, ablage=PN_ABLAGE),
+   soll={'B': {'knieR': (110, 2), 'rumpf': (40, 2)}, 'T': {'knieR': (4, 2)}})

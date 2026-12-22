@@ -2887,7 +2887,7 @@
   "motion": "m-tri-close-press"
  },
  "ex-pin-squat": {
-  "motion": "m-squat-pins"
+  "motion": "a-pin-squat"
  },
  "ex-piriformis-smr": {
   "motion": "m-roll-piriformis"

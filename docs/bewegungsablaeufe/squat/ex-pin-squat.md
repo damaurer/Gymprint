@@ -10,16 +10,16 @@ Kniebeuge aus den Sicherheitsablagen: Stange am schwierigsten Punkt (knapp über
 ## Gerät und Aufbau
 
 [Langhantel](../geraete/langhantel.md) 2 × 20 kg im [Power Rack](../geraete/rack.md), Haken 137 cm, Sicherheitsablagen
-auf 102 cm (Stangenhöhe bei Hüftgelenk 50 cm).
+auf 88 cm (Stangenmitte 92 cm bei Hüftgelenk 52 cm).
 
 ## Ausgangsposition
 
-Wie [Kniebeuge](ex-squat.md): Stange 145 cm über den Ablagen, Fersen 40 cm.
+Wie [Kniebeuge](ex-squat.md): Stange 147 cm, Fersen 40 cm.
 
 ## Ablauf (eine Wiederholung 5,4 s)
 
-1. **Absenken (0,0–2,0 s):** wie Kniebeuge; Stange 145 → 102 cm, setzt ohne Schlag auf beiden Ablagen auf. Hüftgelenk
-   50 cm, Knie 110°, Rumpf 40°.
+1. **Absenken (0,0–2,0 s):** wie Kniebeuge; Stange 147 → 92 cm, setzt ohne Schlag auf beiden Ablagen auf. Hüftgelenk
+   52 cm, Knie 110°, Rumpf 40°.
 2. **Halten (2,0–4,0 s):** Stange liegt auf, bleibt aber auf dem Rücken, Körper bleibt gespannt (nichts sackt ab).
 3. **Aufrichten (4,0–5,0 s):** aus dem Stillstand ohne Schwung, Stange hebt senkrecht ab.
 4. **Oben (5,0–5,4 s).**
@@ -28,8 +28,8 @@ Wie [Kniebeuge](ex-squat.md): Stange 145 cm über den Ablagen, Fersen 40 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 102 cm (auf den Ablagen) | senkrecht |
-| Hüftgelenk | 90 cm | 50 cm | Bogen |
+| Stange | 147 cm | 92 cm (auf den Ablagen) | senkrecht |
+| Hüftgelenk | 92 cm | 52 cm | Bogen |
 
 ## Bleibt ruhig
 
