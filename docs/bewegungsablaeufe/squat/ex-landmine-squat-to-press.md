@@ -22,14 +22,14 @@ unten. Die Stange steigt vom Drehpunkt zur Figur unter 35° an.
 
 ## Ablauf (eine Wiederholung 3,8 s)
 
-1. **Absenken (0,0–1,6 s):** Die Hüfte schiebt nach hinten unten, die Unterschenkel bleiben fast senkrecht (Knie 5 cm
+1. **Absenken (0,0–1,6 s):** Die Hüfte schiebt nach hinten unten, die Unterschenkel bleiben fast senkrecht (Knie 2 cm
    vor den Sprunggelenken); der Rumpf neigt sich 25° vor und lehnt sich in die Stange. Unten: Hüftgelenk 48 cm hoch und
    39 cm hinter den Sprunggelenken, Oberschenkel waagrecht, Knie 95°. Das Stangenende folgt seinem Kreisbogen um den
-   Drehpunkt von 128 auf 88 cm Höhe und weicht dabei 22 cm von der Landmine weg Richtung Figur; die Brust weicht mit
-   der Hüfte 18 cm zurück, das Stangenende bleibt 6 cm vor der Brust. Stangenwinkel unten 23°.
+   Drehpunkt von 128 auf 87 cm Höhe und weicht dabei 22 cm von der Landmine weg Richtung Figur; die Brust weicht mit
+   der Hüfte 18 cm zurück, das Stangenende bleibt 4 cm vor der Brust. Stangenwinkel unten 23°.
 2. **Aufstehen und Strecken (1,6–2,6 s):** Beine strecken; ab halber Höhe drücken die Arme das Stangenende schräg nach
    vorn oben. Am Ende Beine gestreckt, Rumpf 10° vor (in die Stange gelehnt), Arme gestreckt, Schulterbeugung 120°;
-   Stangenende 173 cm hoch, 53 cm vor den Schultergelenken, Stangenwinkel 51°.
+   Stangenende 172 cm hoch, 53 cm vor den Schultergelenken, Stangenwinkel 51°.
 3. **Zurück (2,6–3,8 s):** Arme beugen, Stangenende auf demselben Bogen zurück vor die Brust (128 cm), Rumpf aufrichten,
    gleich in die nächste Hocke.
 
@@ -37,9 +37,9 @@ unten. Die Stange steigt vom Drehpunkt zur Figur unter 35° an.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stangenende | 128 cm, 10 cm vor der Brust | unten 88 cm, 6 cm vor der Brust; oben 173 cm, 53 cm vor der Schulter | Kreisbogen um den Drehpunkt (Radius 215 cm) |
+| Stangenende | 128 cm, 10 cm vor der Brust | unten 87 cm, 4 cm vor der Brust; oben 172 cm, 53 cm vor der Schulter | Kreisbogen um den Drehpunkt (Radius 215 cm) |
 | Hüftgelenk | 90 cm, über den Sprunggelenken | 48 cm, 39 cm hinter den Sprunggelenken | Bogen nach hinten unten |
-| Knie | 45 cm | 42 cm, 5 cm vor den Sprunggelenken | fast nur Beugung, kaum Vorschub |
+| Knie | 45 cm | 49 cm, 2 cm vor den Sprunggelenken | fast nur Beugung, kaum Vorschub |
 
 ## Bleibt ruhig
 

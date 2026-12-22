@@ -2225,3 +2225,104 @@ mv('ex-kneeling-squat', _KS,
    [_GR.quader(-0.35, 0.35, -0.20, 0.60, 0.0, 0.01, '#2A2F3A')],
    ground='clamp',
    soll={'B': {'knieR': (150, 2), 'rumpf': (40, 2), 'huefteR': (100, 3)}, 'T': {'knieR': (90, 2)}})
+
+
+# ---------- #2348 Landmine-Kniebeuge mit Drücken ----------
+# Landmine 196 cm vor den Sprunggelenken (Drehpunkt 5 cm hoch), Langhantel mit 10-kg-Bumper, Hände übereinander am
+# Hülsenende (215 cm vom Drehpunkt). Fersen 50 cm, Fußspitzen 20° außen. Absenken: Hüfte nach hinten unten (39 cm hinter
+# die Sprunggelenke, Hüftgelenk 48 cm, Knie 95°, Schienbeine fast senkrecht), Rumpf 25° vor; das Stangenende folgt dem
+# Kreisbogen 128 → 87 cm. Aufstehen, ab halber Höhe drücken die Arme schräg nach vorn oben bis gestreckt (Griff 172 cm),
+# Rumpf 10° vor; zurück vor die Brust.
+LP_P = (0.0, -1.96, 0.05)       # Drehpunkt 196 cm vor den Sprunggelenken
+LP_R = 2.15                     # Griff am Hülsenende
+
+
+def lp_grip(z):
+    h = math.sqrt(LP_R ** 2 - (z - LP_P[2]) ** 2)
+    return [0.0, LP_P[1] + h, z]
+
+
+def lp_arms(p, g):
+    """Beide Hände übereinander am Stangenende (rechte unten, linke darüber)."""
+    from ablauf_carry import arm_exact
+    u = [g[i] - LP_P[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in u))
+    up = [0.0, u[2] / n, -u[1] / n]                   # senkrecht zur Stange, nach oben
+    if up[2] < 0:
+        up = [-v for v in up]
+    for sd, sx, o in (('R', -1, -0.02), ('L', 1, 0.025)):
+        p = arm_exact(p, sd, [g[i] + o * up[i] for i in range(3)], [sx * 0.7, 0.2, -1.0])
+    return p
+
+
+def lp_top_z(p):
+    """Höchster Griff auf dem Kreisbogen, den die gestreckten Arme erreichen."""
+    from ablauf_carry import _arm_len
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    L = _arm_len('R') - 1e-4
+    return OL['_bisect'](lambda z: math.dist(S, lp_grip(z)) - L, 1.3, 2.1)
+
+
+LP_X, LP_OUT = 0.25, 20.0
+LP_TOP, LP_LOW, LP_UP = (4.0, 0.0, 0.0), (95.0, 25.0, 0.39), (4.0, 10.0, 0.0)
+LP_Z = (1.28, 0.88, 1.715)
+
+
+def lp_body(k):
+    return sq_body(*k, x=LP_X, out=LP_OUT)
+
+
+def lp_mix(a, b, s):
+    return [a[i] + (b[i] - a[i]) * s for i in range(len(a))]
+
+
+def lp_with(p, z):
+    g = lp_grip(z)
+    q = lp_arms(p, g)
+    return LM_POINTS(q, g)
+
+
+def LM_POINTS(q, g):
+    u = [g[i] - LP_P[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in u))
+    u = [v / n for v in u]
+    for k, r in enumerate((0.0, 0.30, 0.415, 0.445, 1.755, 1.785, 1.79, 1.85, 2.20)):
+        q.update({'LM%d%s' % (k, ax): LP_P[i] + r * u[i] for i, ax in enumerate('xyz')})
+    return q
+
+
+def lp_poses():
+    cs = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = []
+    for f in range(0, 38, 5):
+        s_ = cs(f / 38)
+        keys.append((f, 'T' if f == 0 else 'D%d' % f, lp_with(lp_body(lp_mix(LP_TOP, LP_LOW, s_)),
+                                                              LP_Z[0] + (LP_Z[1] - LP_Z[0]) * s_)))
+    keys.append((38, 'B', lp_with(lp_body(LP_LOW), LP_Z[1])))
+    for f in range(42, 62, 4):
+        s_ = cs((f - 38) / 24)
+        z = LP_Z[1] + (LP_Z[0] - LP_Z[1]) * min(1.0, s_ * 2) + (LP_Z[2] - LP_Z[0]) * max(0.0, s_ * 2 - 1)
+        keys.append((f, 'U%d' % f, lp_with(lp_body(lp_mix(LP_LOW, LP_UP, s_)), z)))
+    keys.append((62, 'O', lp_with(lp_body(LP_UP), LP_Z[2])))
+    for f in range(68, 91, 6):
+        s_ = cs((f - 62) / 29)
+        keys.append((f, 'R%d' % f, lp_with(lp_body(lp_mix(LP_UP, LP_TOP, s_)), LP_Z[2] + (LP_Z[0] - LP_Z[2]) * s_)))
+    return timed(keys, 91)
+
+
+_LP, _LP_KEYS = lp_poses()
+mv('ex-landmine-squat-to-press', _LP,
+   ('Landmine 196 cm vor den Sprunggelenken (Drehpunkt 5 cm hoch), Langhantel mit 10-kg-Bumper; Hände übereinander am '
+    'Hülsenende vor dem Brustbein (128 cm, Stange 35° steigend); Fersen 50 cm, Fußspitzen 20° außen, Körper aufrecht.',
+    {'D20': 'Absenken: Hüfte nach hinten unten, der Rumpf lehnt sich in die Stange, das Stangenende folgt dem Bogen.',
+     'B': 'Unten: Hüftgelenk 48 cm, 40 cm hinter den Sprunggelenken, Oberschenkel waagrecht, Knie 95° (2 cm vor den '
+          'Sprunggelenken), Rumpf 25° vor; Stangenende 87 cm, 4 cm vor der Brust, Stange 23°.',
+     'U54': 'Aufstehen, ab halber Höhe drücken die Arme schräg nach vorn oben.',
+     'O': 'Beine und Arme gestreckt, Rumpf 10° vor; Stangenende 172 cm, Stange 51°.',
+     'R74': 'Zurück vor die Brust, Rumpf aufrichten.'},
+    'Füße, Drehpunkt der Landmine; die Stange bleibt in der Mittelebene.',
+    'Stange schwenkt seitlich; Hohlkreuz beim Strecken; Stangenende auf einer senkrechten Linie.'),
+   seq_of(_LP_KEYS),
+   {'cam': [-3.4, -0.6, 1.10], 'target': [0.0, -0.75, 0.70], 'lens': 32},
+   props=_GR.landmine(LP_P, scheibe=(0.225, 0.06, '#24272F')),
+   soll={'B': {'knieR': (95, 2), 'rumpf': (25, 2)}, 'O': {'griffR': (None, None, 172)}})

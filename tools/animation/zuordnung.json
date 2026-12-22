@@ -2220,7 +2220,7 @@
   "motion": "a-landmine-rotation"
  },
  "ex-landmine-squat-to-press": {
-  "motion": "m-landmine-squat-press"
+  "motion": "a-landmine-squat-to-press"
  },
  "ex-larsen-press": {
   "motion": "m-larsen-press"
