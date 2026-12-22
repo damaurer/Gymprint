@@ -3738,3 +3738,83 @@ mv('ex-sandbag-load', _SD,
    {'cam': [-5.8, 0.0, 1.10], 'target': [0.0, 0.0, 0.90], 'lens': 32},
    props=sd_props(_SD_YP),
    soll={'S': {'knieR': (118, 3), 'rumpf': (47, 3)}, 'CH': {'rumpf': (-10, 2)}})
+
+
+# ---------- #2371 Shrimp Squat ----------
+# Auf dem linken Bein (Sprunggelenk 5 cm links der Mitte); der rechte Unterschenkel ist nach hinten oben geklappt
+# (Knie 145°, unten 160°), die rechte Hand hält den Rist. Absenken in 2,0 s: linkes Knie 3 → 118°, Rumpf 40° vor,
+# Hüftgelenk 94 → 46 cm; der rechte Oberschenkel geht von 10° hinten in die Senkrechte, das rechte Knie tippt 19 cm
+# hinter der linken Ferse auf (Netzprüfung: 4 mm über dem Boden); linker Arm hebt gestreckt bis waagrecht.
+SH_ANK, SH_TH, SH_SH = 0.088, 0.449, 0.402
+SH_X = 0.05
+SH_FOOT = [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))]
+
+
+def sh_pose(knee, shin, lean, th_r, k_r, arm=0.0):
+    """Auf dem linken Bein (Schienbein shin vor, Knie knee); rechter Oberschenkel th_r Grad hinter der Senkrechten,
+    rechtes Knie k_r gebeugt (Unterschenkel nach hinten oben), rechte Hand am rechten Rist; linker Arm arm Grad vor."""
+    from ablauf_carry import arm_exact
+    from ablauf_lib import body, dir_to
+    rs = math.radians(shin)
+    tf = math.radians(knee - 90.0 - shin)
+    hip_z = SH_ANK + SH_SH * math.cos(rs) - SH_TH * math.sin(tf)
+    p = body((0.0, 0.3, hip_z), lean, head=lean * 0.5)
+    h = joint(p, 'thighL')
+    out = SH_X - h[0]
+    hor = math.sqrt(max(SH_TH ** 2 * math.cos(tf) ** 2 - out * out, 0.0))
+    p['thighL'] = dir_to('thighL', [out, -hor, SH_TH * math.sin(tf)])
+    p['shinL'] = dir_to('shinL', [0.0, math.sin(rs), -math.cos(rs)])
+    p['footL'] = dir_to('footL', SH_FOOT)
+    a = joint(p, 'footL')
+    p['dx'] += SH_X - a[0]
+    p['dy'] += -a[1]
+    p['dz'] += SH_ANK - a[2]
+    t, s2 = math.radians(th_r), math.radians(th_r + k_r)
+    p['thighR'] = dir_to('thighR', [0.0, math.sin(t), -math.cos(t)])
+    sd = [0.0, math.sin(s2), -math.cos(s2)]
+    p['shinR'] = dir_to('shinR', sd)
+    f2 = math.radians(th_r + k_r + 25.0)
+    p['footR'] = dir_to('footR', [0.0, math.sin(f2), -math.cos(f2)])
+    A = joint(p, 'footR')
+    p = arm_exact(p, 'R', [A[0] - 0.02, A[1] - 0.03, A[2] + 0.02], [-0.3, 1.0, -0.2])
+    S = joint(p, 'upperarmL')
+    r = 0.60
+    ar = math.radians(arm)
+    p = arm_exact(p, 'L', [S[0] + 0.02, S[1] - r * math.sin(ar), S[2] - r * math.cos(ar)], [0.3, 1.0, 0.0])
+    return p
+
+
+sh_pose = _memo(sh_pose)
+SH_TOP = (2.0, 1.0, 0.0, 10.0, 145.0, 0.0)
+SH_LOW = (118.0, 32.0, 40.0, 0.0, 160.0, 90.0)
+
+
+def sh_path(f0, f1, a, b, step=6, name='D'):
+    out = []
+    for f in range(f0, f1, step):
+        t = 0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0))
+        out.append((f, '%s%d' % (name, f), sh_pose(*[a[i] + (b[i] - a[i]) * t for i in range(6)])))
+    return out
+
+
+def sh_poses():
+    T, B = sh_pose(*SH_TOP), sh_pose(*SH_LOW)
+    keys = [(0, 'T', T)] + sh_path(0, 48, SH_TOP, SH_LOW)[1:] + [(48, 'B', B), (53, 'B1', B)] + \
+        sh_path(53, 86, SH_LOW, SH_TOP, name='U')[1:] + [(86, 'T1', T)]
+    return timed(keys, 96)
+
+
+_SH, _SH_KEYS = sh_poses()
+mv('ex-shrimp-squad', _SH,
+   ('Ohne Gerät: Stand auf dem linken Bein, Fußspitze gerade; rechtes Knie 145° gebeugt, der Unterschenkel nach '
+    'hinten oben, die rechte Hand hält den rechten Rist hinter dem Gesäß; rechtes Knie zeigt nach unten neben dem '
+    'linken. Linker Arm hängt.',
+    {'D24': 'Auf dem linken Bein absenken, der Rumpf neigt sich vor, der linke Arm hebt nach vorn.',
+     'B': 'Unten: linkes Knie 118°, Rumpf 40° vor, Hüftgelenk 46 cm; das rechte Knie tippt 19 cm hinter der linken '
+          'Ferse auf den Boden; linker Arm waagrecht vorn.',
+     'U69': 'Über die linke Ferse aufstehen.'},
+    'Rechter Fuß in der Hand, linke Ferse am Boden.',
+    'Knie schlägt auf; Standknie fällt nach innen.'),
+   seq_of(_SH_KEYS),
+   {'cam': [-3.0, -1.0, 0.70], 'target': [0.0, 0.0, 0.65], 'lens': 35},
+   soll={'B': {'knieL': (118, 2), 'rumpf': (40, 2)}, 'T': {'knieL': (3, 2)}})

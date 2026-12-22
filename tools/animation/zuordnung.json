@@ -3534,7 +3534,7 @@
   "motion": "m-y-pull-cable"
  },
  "ex-shrimp-squad": {
-  "motion": "m-shrimp-squat"
+  "motion": "a-shrimp-squad"
  },
  "ex-shrug": {
   "motion": "m-shrug-front"

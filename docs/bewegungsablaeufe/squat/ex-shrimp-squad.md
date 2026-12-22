@@ -13,13 +13,14 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand auf dem linken Bein, Fußspitze gerade. Rechtes Knie 120° gebeugt, rechte Hand hält den rechten Rist hinter dem
+Stand auf dem linken Bein, Fußspitze gerade. Rechtes Knie 145° gebeugt, rechte Hand hält den rechten Rist hinter dem
 Gesäß; rechtes Knie zeigt nach unten neben dem linken. Linker Arm hängt.
 
 ## Ablauf (eine Wiederholung 4,0 s je Seite)
 
-1. **Absenken (0,0–2,0 s):** linkes Knie 0 → 120°, Knie 15 cm vor; Hüfte 100°, Rumpf 40° vor; Hüftgelenk
-   90 → 50 cm. Rechtes Knie sinkt 45 → 0 cm und tippt 15 cm hinter der linken Ferse auf den Boden. Linker Arm hebt
+1. **Absenken (0,0–2,0 s):** linkes Knie 3 → 118°, Knie 21 cm vor; Rumpf 40° vor; Hüftgelenk
+   94 → 46 cm. Rechtes Knie (stärker gebeugt, 160°) sinkt 50 → 0 cm und tippt 19 cm hinter der linken Ferse auf
+   den Boden. Linker Arm hebt
    gestreckt nach vorn bis waagrecht.
 2. **Berühren (2,0–2,2 s):** nur antippen.
 3. **Aufstehen (2,2–3,6 s):** über die linke Ferse.
@@ -29,9 +30,9 @@ Gesäß; rechtes Knie zeigt nach unten neben dem linken. Linker Arm hängt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 90 cm | 50 cm | Bogen |
-| Rechtes Knie | 45 cm | 0 cm | senkrecht hinter dem Standbein |
-| Linke Hand | 75 cm | 120 cm, 60 cm vor | Bogen nach vorn |
+| Hüftgelenk | 94 cm | 46 cm | Bogen |
+| Rechtes Knie | 50 cm | 0 cm | senkrecht hinter dem Standbein |
+| Linke Hand | 85 cm | 82 cm, 67 cm vor (Arm waagrecht) | Bogen nach vorn |
 
 ## Bleibt ruhig
 
@@ -43,4 +44,4 @@ Knie schlägt auf; Standknie fällt nach innen.
 
 ## Kamera
 
-Profil von rechts, Höhe 70 cm.
+Von rechts, leicht von vorn, Höhe 70 cm.
