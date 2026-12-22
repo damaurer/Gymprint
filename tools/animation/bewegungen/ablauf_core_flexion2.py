@@ -136,3 +136,43 @@ mv('ex-landmine-180s', _L1,
    {'cam': [-2.4, -2.9, 1.60], 'target': [-0.10, -0.90, 0.85], 'lens': 31},
    props=G.landmine(_L1_P, scheibe=(0.165, 0.035, '#24272F')),
    soll={'M': {'knieR': (15, 3), 'ellbogenR': (0, 4)}, 'R': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4)}})
+
+
+# ---------- #2447 Beine anziehen in Rückenlage ----------
+# Rückenlage flach (roll_legs), Hände flach neben dem Gesäß; aus gestreckten Beinen knapp über dem Boden (Hüfte 5°)
+# ziehen die Knie über den Bauch (Hüfte 110°, Knie 120°), das Becken bleibt liegen.
+def arms_side(p):
+    """Arme gestreckt neben dem Körper, Hände flach neben dem Gesäß."""
+    from ablauf_carry import arm_exact
+    h = joint(p, 'thighR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * 0.24, h[1] - 0.11, 0.03], [sx * 1.0, 0.0, 0.4])
+    return p
+
+
+def lp_pose(base, e):
+    e = round(e, 4)
+    p = roll_legs(base, 0.0, world=3.0 + 107.0 * e, knee=120.0 * e, foot=-60.0 + 20.0 * e)
+    return arms_side(p)
+
+
+def lp_poses():
+    base = cf_base()
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, lp_pose(base, 0.5 - 0.5 * math.cos(math.pi * f / 24))) for f in (0, 6, 12, 18)]
+    keys += [(24, 'O', lp_pose(base, 1.0)), (29, 'O2', lp_pose(base, 1.0))]
+    keys += [(f, 'D%d' % f, lp_pose(base, 0.5 + 0.5 * math.cos(math.pi * (f - 29) / 33))) for f in (37, 45, 53)]
+    return timed(keys, 62), base
+
+
+(_LP, _LP_KEYS), _LP_B = lp_poses()
+mv('ex-leg-pull-in', _LP,
+   ('Rückenlage, Arme gestreckt neben dem Körper, Hände flach; Beine gestreckt, Fersen knapp über dem Boden.',
+    {'U12': 'Knie beugen und ziehen zur Brust.',
+     'O': 'Oben: Hüfte 110°, Knie 120°, Knie über dem Bauch; kurz halten.',
+     'D45': 'Strecken, die Fersen bleiben knapp über dem Boden.'},
+    'Rücken am Boden, Hände.',
+    'Fersen nicht ablegen; kein Hohlkreuz.'),
+   seq_of(_LP_KEYS),
+   {'cam': [-2.4, -1.8, 1.10], 'target': [0.0, -0.50, 0.25], 'lens': 36},
+   props=[mat(_LP_B)], ground='floor',
+   soll={'A': {'knieR': (1, 3)}, 'O': {'huefteR': (110, 3), 'knieR': (120, 3)}})

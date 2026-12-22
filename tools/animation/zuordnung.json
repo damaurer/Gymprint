@@ -2307,7 +2307,7 @@
   "motion": "a-leg-presses-wide"
  },
  "ex-leg-pull-in": {
-  "motion": "m-leg-pull-in"
+  "motion": "a-leg-pull-in"
  },
  "ex-leg-raise": {
   "motion": "m-leg-raise"
