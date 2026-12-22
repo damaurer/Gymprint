@@ -20,7 +20,7 @@ Figur steht mit dem Rücken zum Rack, Band in beiden Kniekehlen (45 cm hoch), zu
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Absenken (0,0–2,0 s):** Becken sinkt nach hinten unten; Schienbeine bleiben senkrecht (Band hält die Knie);
-   Rumpf 0 → 10° vor; Hüftgelenk 90 → 48 cm, 30 cm nach hinten; Knie 0 → 90°, Hüfte 80°. Band dehnt sich um 5 cm.
+   Rumpf 0 → 10° vor; Hüftgelenk 92 → 48 cm, 45 cm nach hinten; Knie 0 → 90°, Hüfte 100°. Band dehnt sich um 5 cm.
 2. **Umkehr (2,0–2,2 s).**
 3. **Aufstehen (2,2–3,6 s):** Knie strecken.
 4. **Oben (3,6–4,0 s).**
@@ -29,7 +29,7 @@ Figur steht mit dem Rücken zum Rack, Band in beiden Kniekehlen (45 cm hoch), zu
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 90 cm | 48 cm, 30 cm hinten | Bogen nach hinten unten |
+| Hüftgelenk | 92 cm | 48 cm, 45 cm hinten | Bogen nach hinten unten |
 | Knie | 45 cm über dem Sprunggelenk | 45 cm, gleiche Stelle | dreht nur |
 
 ## Bleibt ruhig

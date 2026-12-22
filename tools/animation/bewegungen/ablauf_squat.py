@@ -4221,3 +4221,86 @@ mv('ex-smith-machine-squat', _SMQ,
    props=_GR.multipresse(SMQ_BAR, 'BAR', scheiben=1) +
    [_GR.quader(x - 0.03, x + 0.03, SMQ_BAR - 0.03, SMQ_BAR + 0.03, 0.69, 0.75, _GR.SCHWARZ) for x in (-0.62, 0.62)],
    soll={'B': {'knieR': (115, 2), 'rumpf': (30, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2378 Spanische Kniebeuge ----------
+# Schweres Loop-Band um die vorderen Pfosten des Racks (40 cm hoch, 120 cm auseinander), Figur mit dem Rücken zum Rack,
+# Band in beiden Kniekehlen, Sprunggelenke 100 cm vor den Pfosten; Fersen 30 cm, Fußspitzen gerade, Arme verschränkt.
+# Absenken in 2,0 s: Schienbeine bleiben senkrecht (Knie fest über den Sprunggelenken), Knie 0 → 90°, Rumpf 0 → 10°
+# vor; Hüftgelenk 92 → 48 cm und 45 cm nach hinten. Umkehr 0,2 s, aufstehen 1,4 s, oben 0,4 s.
+SP_POST_Y = 1.00
+SP_LOW = (90.0, 10.0)
+
+
+def sp_arms(p):
+    """Arme vor der Brust verschränkt, rechter Unterarm oben, Hände auf der jeweils anderen Schulter."""
+    p = hand_body(p, 'L', (0.07, -0.07, -0.15), (1.0, -0.4, 0.5), hand=(0.0, 0.3, -1.0))
+    return hand_body(p, 'R', (0.11, -0.02, -0.15), (1.0, -0.3, 0.5), hand=(0.0, 0.3, -1.0))
+
+
+def sp_pose(knee, lean):
+    """Schienbeine senkrecht: Becken so weit zurück, dass das Knie genau über dem Sprunggelenk bleibt."""
+    def body(h):
+        return sq_body(knee, lean, h, x=0.15, out=0.0)
+    if knee < 3.0:
+        p = body(0.0)
+    else:
+        lo, hi = -0.1, 0.7
+        for _ in range(30):
+            m = (lo + hi) / 2
+            if messung.winkel(body(m), ROOT0)[1]['knieR'][1] > 0:
+                lo = m
+            else:
+                hi = m
+        p = body((lo + hi) / 2)
+    f = fk(p, ROOT0)
+    for sd in 'LR':                                   # Kniekehle: 6 cm hinter, 3 cm unter der Kniemitte
+        k = f['shin' + sd][0]
+        p.update({'KH%sx' % sd: k[0], 'KH%sy' % sd: k[1] + 0.06, 'KH%sz' % sd: k[2] - 0.03})
+    return sp_arms(p)
+
+sp_pose = _memo(sp_pose)
+
+
+def sp_poses():
+    def at(a, b, s):
+        return sp_pose(*[round(a[i] + (b[i] - a[i]) * s, 3) for i in range(2)])
+    top = (0.0, 0.0)
+    keys = [(0, 'T', at(top, SP_LOW, 0.0))]
+    for f in range(6, 48, 6):
+        keys.append((f, 'D%d' % f, at(top, SP_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 48))))
+    keys += [(48, 'B', at(top, SP_LOW, 1.0)), (53, 'B1', at(top, SP_LOW, 1.0))]
+    for f in range(59, 86, 6):
+        keys.append((f, 'U%d' % f, at(SP_LOW, top, 0.5 - 0.5 * math.cos(math.pi * (f - 53) / 33))))
+    keys.append((86, 'T1', keys[0][2]))
+    return timed(keys, 96)
+
+
+def sp_props():
+    """Rack hinter der Figur; Loop-Band (schwer, schwarz) um beide vorderen Pfosten und hinter beiden Knien entlang."""
+    band, r = '#16181D', 0.008
+    out = _GR.rack(0.0, SP_POST_Y)
+    px = 0.6375 - 0.0375
+    for dz in (-0.012, 0.012):
+        z = 0.40 + dz
+        out += [_GR.rohr([-px - 0.075, SP_POST_Y + 0.04, z], [px + 0.075, SP_POST_Y + 0.04, z], r, band),
+                _GR.rohr([px, SP_POST_Y - 0.04, z], {'at': 'p:KHL', 'off': [0.0, 0.0, dz]}, r, band),
+                _GR.rohr({'at': 'p:KHL', 'off': [0.0, 0.0, dz]}, {'at': 'p:KHR', 'off': [0.0, 0.0, dz]}, r, band),
+                _GR.rohr({'at': 'p:KHR', 'off': [0.0, 0.0, dz]}, [-px, SP_POST_Y - 0.04, z], r, band)]
+    return out
+
+
+_SP, _SP_KEYS = sp_poses()
+mv('ex-spanish-squat', _SP,
+   ('Schweres Loop-Band um die vorderen Pfosten des Racks (40 cm hoch, 120 cm auseinander); Figur steht mit dem Rücken '
+    'zum Rack, das Band liegt gespannt in beiden Kniekehlen, Sprunggelenke 100 cm vor den Pfosten; Fersen 30 cm, '
+    'Fußspitzen gerade; Arme vor der Brust verschränkt.',
+    {'D24': 'Absenken: das Becken sinkt nach hinten unten, das Band hält die Knie, die Schienbeine bleiben senkrecht.',
+     'B': 'Unten: Knie 90°, Oberschenkel waagrecht, Rumpf 10° vor; Hüftgelenk 48 cm, 45 cm hinter den Sprunggelenken.',
+     'U71': 'Aufstehen: Knie strecken, das Becken kommt nach vorn oben.'},
+    'Schienbeine senkrecht, Füße, Rumpf aufrecht.',
+    'Knie gehen nach vorn; Rumpf kippt.'),
+   seq_of(_SP_KEYS),
+   {'cam': [-3.4, -0.9, 0.95], 'target': [0.0, 0.25, 0.60], 'lens': 32},
+   props=sp_props(),
+   soll={'B': {'knieR': (90, 2), 'rumpf': (10, 2)}, 'T': {'knieR': (0, 3)}})
