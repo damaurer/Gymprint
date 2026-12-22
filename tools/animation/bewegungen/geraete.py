@@ -1052,3 +1052,36 @@ def trap_bar(pt, scheibe=(0.225, 0.06, '#1C1E24')):
             r, d, col = scheibe
             out.append({'t': 'line', 'from': rel(sg * 0.54, 0.0), 'to': rel(sg * (0.54 + d), 0.0), 'r': r, 'color': col})
     return out
+
+
+# ---------- Bauchmaschine (stapelmaschine-oberkoerper.md) ----------
+def bauchmaschine(hip_y, sitz=0.45, achse=(0.0, 0.68), stapel_pt='STK'):
+    """Bauchmaschine, Blick nach vorn (−y): Sitz 40 × 38 cm (Hinterkante hip_y + 0,12), Lehne 60 × 35 cm senkrecht
+    dahinter, Fußrollen vorn unten, Gewichtsstapel (20 × 5 kg) hinter der Lehne; die oberen 6 Platten folgen dem
+    Pose-Punkt stapel_pt (Oberkante). Seitliche Naben der Drehachse bei x ±0,30, (y, z) = achse; Hebel, Armpolster
+    und Griffe hängen an Pose-Punkten der Bewegung."""
+    y1 = hip_y + 0.12
+    y0 = y1 - 0.38
+    ay, az = achse
+    out = [quader(-0.20, 0.20, y0, y1, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, y0 + 0.10, y1 - 0.05, 0.05, sitz - 0.07, SCHWARZ),
+           quader(-0.175, 0.175, y1, y1 + 0.06, sitz + 0.05, sitz + 0.65, POLSTER),          # Lehne
+           quader(-0.03, 0.03, y1 + 0.06, y1 + 0.12, 0.05, sitz + 0.60, SCHWARZ),
+           quader(-0.40, 0.40, y0 - 0.45, y1 + 0.70, 0.0, 0.05, SCHWARZ)]                    # Rahmen am Boden
+    sy = y1 + 0.45
+    out.append(quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 1.80, '#16181E'))             # Säule mit Abdeckung
+    for i in range(14):
+        z0 = 0.08 + i * 0.026
+        out.append(quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z0, z0 + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F',
+                'pt': stapel_pt})
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, sy - 0.13, 0.05], [x, sy - 0.13, 1.75], 0.0125, METALL, 0.8))
+    for sx in (-1, 1):                                                                        # Naben der Achse
+        out.append(quader(sx * 0.30 - 0.03, sx * 0.30 + 0.03, ay - 0.04, ay + 0.04, 0.05, az, SCHWARZ))
+        out.append(rohr([sx * 0.27, ay, az], [sx * 0.34, ay, az], 0.05, METALL, 0.8))
+    fy = y0 - 0.32                                                                             # Fußrollen vorn
+    out.append(rohr([-0.18, fy, 0.20], [0.18, fy, 0.20], 0.05, POLSTER))
+    out.append(rohr([0.0, fy, 0.20], [0.0, fy + 0.05, 0.05], 0.025, SCHWARZ, 0.3))
+    out.append(quader(-0.18, 0.18, fy - 0.05, fy + 0.25, 0.05, 0.07, SCHWARZ))                 # Fußplatte
+    return out

@@ -131,3 +131,87 @@ mv('ex-3-4-sit-up', _SU34,
    {'cam': [-3.4, -0.1, 0.60], 'target': [0.0, -0.1, 0.35], 'lens': 35},
    props=[mat(_SU34_B)] + foot_roll(_SU34_B), ground='floor',
    soll={'O': {'huefteR': (90, 4), 'knieR': (90, 2)}})
+
+
+# ---------- #2400 Bauchmaschine (Crunch) ----------
+# Sitz 45 cm, Hüftgelenk 53 cm, Rücken an der Lehne; Oberschenkel fast waagrecht, Schienbeine senkrecht, Füße auf der
+# Fußplatte unter den Rollen. Einrollen: Hüfte 10°, Lende 10°, Brust 35° (Drehungen um die Querachse); die Hände bleiben
+# an den Griffen neben dem Kopf, die Oberarme an den Polstern; Hebel und Polster folgen den Pose-Punkten (Hebel 45°).
+AB_HIP = (0.0, 0.53)                  # Hüftgelenk (y, z)
+AB_AXIS = (-0.05, 0.68)               # Drehachse auf Höhe des Bauchnabels
+AB_GRIP = (0.26, 0.18)                # Griff: entlang des Kopfes, vor dem Gesicht (Ellbogen 90°)
+
+
+def ab_pose(s):
+    from ablauf_lib import ankle_to, body, turn
+    from ablauf_carry import arm_exact
+    from lib import fk
+    p = body((0.0, AB_HIP[0], AB_HIP[1]), 10.0 * s, head=0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.11, AB_HIP[0] - 0.45, 0.158], (sx * 0.1, -1.0, 0.0))
+    if s:
+        p = turn(p, ['spine'] + UPPER, 10.0 * s, 'x')
+        p = turn(p, UPPER, 35.0 * s, 'x')
+    f = fk(p, ROOT0)
+    h0, h1 = f['head']
+    u = [h1[i] - h0[i] for i in range(3)]
+    lu = math.sqrt(sum(v * v for v in u))
+    u = [v / lu for v in u]
+    n = [0.0, -math.cos(math.radians(55.0 * s)), -math.sin(math.radians(55.0 * s))]
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [h0[i] + AB_GRIP[0] * u[i] + AB_GRIP[1] * n[i] for i in range(3)]
+        g[0] = sx * 0.13
+        p = arm_exact(p, sd, g, [sx * 0.15, n[1], n[2] - 0.3])
+    f = fk(p, ROOT0)
+    out = dict(p)
+    for sd, sx in (('L', 1), ('R', -1)):
+        e0, e1 = f['upperarm' + sd]
+        pad = [(e0[i] + 2 * e1[i]) / 3 + 0.06 * n[i] for i in range(3)]
+        g = f['hand' + sd][0]
+        g = [g[i] + 0.4 * (f['hand' + sd][1][i] - g[i]) for i in range(3)]
+        for k, v in (('PD', pad), ('HG', g)):
+            out[k + sd + 'x'], out[k + sd + 'y'], out[k + sd + 'z'] = v
+    sy = AB_HIP[0] + 0.12 + 0.45
+    out['STKx'], out['STKy'], out['STKz'] = 0.0, sy - 0.13, 0.08 + 14 * 0.026 + 0.156 + 0.20 * s
+    return out
+
+
+def ab_props():
+    out = G.bauchmaschine(AB_HIP[0], achse=AB_AXIS)
+    ay, az = AB_AXIS
+    for sd, sx in (('L', 1), ('R', -1)):
+        hub = [sx * 0.30, ay, az]
+        out.append(G.rohr(hub, 'p:PD' + sd, 0.022, G.SCHWARZ, 0.3))
+        out.append(G.rohr('p:PD' + sd, 'p:HG' + sd, 0.018, G.SCHWARZ, 0.3))
+        out.append(G.rohr({'at': 'p:PD' + sd, 'off': [-0.07, 0.0, 0.0]}, {'at': 'p:PD' + sd, 'off': [0.07, 0.0, 0.0]},
+                          0.05, G.POLSTER))
+        out.append(G.rohr({'at': 'p:HG' + sd, 'off': [0.0, 0.0, -0.06]}, {'at': 'p:HG' + sd, 'off': [0.0, 0.0, 0.06]},
+                          0.016, '#2A2D33'))
+    return out
+
+
+def ab_poses():
+    keys = [(0, 'A', ab_pose(0.0))]
+    for f in (6, 12, 18, 24):
+        keys.append((f, 'E%d' % f, ab_pose(round(0.5 - 0.5 * math.cos(math.pi * f / 29), 4))))
+    keys.append((29, 'U', ab_pose(1.0)))
+    keys.append((36, 'U2', ab_pose(1.0)))
+    for f in (44, 52, 60, 68):
+        keys.append((f, 'Z%d' % f, ab_pose(round(0.5 + 0.5 * math.cos(math.pi * (f - 36) / 41), 4))))
+    return timed(keys, 77)
+
+
+_AB, _AB_KEYS = ab_poses()
+mv('ex-ab-crunch-machine', _AB,
+   ('Sitz 45 cm, Rücken an der Lehne, Füße auf der Fußplatte unter den Rollen; Oberarme vorn an den Polstern, '
+    'Ellbogen 90°, Hände an den Griffen über den Schultern; Schultergelenke 104 cm.',
+    {'E12': 'Einrollen: Brust, Lende und Hüfte beugen, die Polster drehen nach vorn unten.',
+     'U': 'Unten: Brust 35°, Lende 10°, Hüfte 10° gebeugt; Schultergelenke 92 cm und 25 cm weiter vorn; Stapel 20 cm '
+          'gehoben.',
+     'Z52': 'Langsam zurück an die Lehne.'},
+    'Becken auf dem Sitz, Füße unter den Rollen.',
+    'Mit den Armen ziehen.'),
+   seq_of(_AB_KEYS),
+   {'cam': [-3.4, -0.3, 1.00], 'target': [0.0, 0.05, 0.80], 'lens': 35},
+   props=ab_props(),
+   soll={'A': {'ellbogenR': (87, 4), 'knieR': (91, 3)}, 'U': {'ellbogenR': (92, 4)}})

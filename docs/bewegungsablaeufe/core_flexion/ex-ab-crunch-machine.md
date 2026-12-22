@@ -20,7 +20,7 @@ neben dem Kopf.
 ## Ablauf (eine Wiederholung 3,2 s)
 
 1. **Einrollen (0,0–1,2 s):** Wirbelsäule beugt (Brust 35°, Lende 10°), Hüfte 10°; Polster drehen 45° nach vorn unten;
-   Brustbein sinkt 15 cm und kommt 25 cm vor. Stapel hebt 20 cm.
+   Schultergelenke sinken 12 cm und kommen 25 cm vor. Stapel hebt 20 cm.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,2 s).**
 
@@ -28,7 +28,7 @@ neben dem Kopf.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 104 cm über dem Boden (Sitz 45, Hüftgelenk 53, Rumpf 51) | 89 cm, 25 cm weiter vorn | Bogen nach vorn unten |
+| Schultern | 104 cm über dem Boden (Sitz 45, Hüftgelenk 53, Rumpf 51) | 92 cm, 25 cm weiter vorn | Bogen nach vorn unten |
 | Stapel | unten | 20 cm | senkrecht |
 
 ## Bleibt ruhig
