@@ -17,7 +17,7 @@ Hang, Obergriff 55 cm, Arme gestreckt, Schultern aktiv (Schultergelenke 167 cm, 
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Heben (0,0–1,8 s):** Hüfte 0 → 160°, Knie gestreckt (höchstens 10°); Becken rollt ein und steigt 116 → 160 cm,
+1. **Heben (0,0–1,8 s):** Hüfte 0 → 160°, Knie gestreckt (höchstens 10°); Becken rollt ein und steigt 116 → 123 cm,
    Rumpf kippt 45° zurück; Zehen berühren die Stange zwischen den Händen. Arme bleiben gestreckt, Schultern drücken
    die Stange nach unten (Lat).
 2. **Berühren (1,8–2,0 s).**
@@ -27,8 +27,8 @@ Hang, Obergriff 55 cm, Arme gestreckt, Schultern aktiv (Schultergelenke 167 cm, 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Zehen | 25 cm | 225 cm, an der Stange | großer Bogen |
-| Becken | 116 cm | 160 cm, 30 cm vor | Bogen |
+| Zehen | 25 cm | 219 cm, an der Stange | großer Bogen |
+| Becken | 116 cm | 123 cm, 37 cm vor | Bogen |
 
 ## Bleibt ruhig
 

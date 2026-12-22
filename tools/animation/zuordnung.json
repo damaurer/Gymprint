@@ -4262,7 +4262,7 @@
   "motion": "m-toe-touchers"
  },
  "ex-toes-to-bar": {
-  "motion": "m-toes-to-bar"
+  "motion": "a-toes-to-bar"
  },
  "ex-torso-rotation": {
   "motion": "m-twist-ball"

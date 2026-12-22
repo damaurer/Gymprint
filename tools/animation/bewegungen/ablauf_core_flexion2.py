@@ -1825,3 +1825,35 @@ mv('ex-toe-taps', _TT,
    {'cam': [-2.6, -1.2, 1.10], 'target': [0.0, -0.45, 0.35], 'lens': 34},
    props=[mat(_TT_B)], ground='floor',
    soll={'A': {'knieR': (90, 2), 'huefteR': (90, 2)}, 'R': {'knieR': (90, 2), 'huefteR': (41, 2), 'huefteL': (90, 2)}})
+
+
+# ---------- #2481 Zehen zur Stange ----------
+# Wie #2436 (hp_pose, Hände 55 cm, Arme gestreckt): Hüfte 0 → 160°, Knie höchstens 10°, der Rumpf kippt 45° zurück;
+# die Zehenspitzen kommen 5 cm an die Stangenmitte (Stange Ø 3,2 cm, Schuhspitze) zwischen den Händen.
+def t2b_at(e):
+    e = round(e, 4)
+    return hp_pose(-45.0 * e, 160.0 * e, 10.0 * e, grip=0.55, foot=15.0)
+
+
+def t2b_poses():
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, t2b_at(0.5 - 0.5 * math.cos(math.pi * f / 43)))
+            for f in (0, 9, 18, 27, 35)]
+    keys += [(43, 'O', t2b_at(1.0)), (48, 'O2', t2b_at(1.0))]
+    keys += [(f, 'D%d' % f, t2b_at(0.5 + 0.5 * math.cos(math.pi * (f - 48) / 48))) for f in (58, 70, 82)]
+    return timed(keys, 96)
+
+
+_T2B, _T2B_KEYS = t2b_poses()
+mv('ex-toes-to-bar', _T2B,
+   ('Hang im Obergriff an der Klimmzugstange (225 cm), Hände 55 cm auseinander, Arme gestreckt, Schultern aktiv; '
+    'Beine gestreckt geschlossen, Füße frei über dem Boden.',
+    {'U18': 'Die gestreckten Beine heben, das Becken rollt ein, der Rumpf kippt zurück.',
+     'O': 'Oben: Hüfte 160°, Knie 10°, Rumpf 45° zurück; die Zehen berühren die Stange zwischen den Händen.',
+     'D70': 'Langsam senken, unten still hängen.'},
+    'Arme gestreckt, Griff.',
+    'Kein Schwung aus den Beinen, Arme nicht beugen.'),
+   seq_of(_T2B_KEYS),
+   {'cam': [-2.9, -2.0, 1.60], 'target': [0.0, -0.15, 1.55], 'lens': 32},
+   props=G.klimmzugstange(0.0), ground='none',
+   soll={'A': {'ellbogenR': (2, 3), 'knieR': (0, 3)},
+         'O': {'ellbogenR': (2, 3), 'huefteR': (160, 3), 'knieR': (10, 3)}})
