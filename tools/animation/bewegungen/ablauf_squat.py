@@ -4914,3 +4914,245 @@ mv('ex-thruster', _TR,
    {'cam': [-3.5, -3.5, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 38},
    props=_GR.langhantel('BB', scheibe=(0.225, 0.045, '#1C1E24'), innen=0.69),
    soll={'B': {'knieR': (120, 2), 'rumpf': (18, 2)}, 'O': {'ellbogenR': (3, 3)}})
+
+
+# ---------- #2390 Reifen-Flip ----------
+# Reifen Ø 150 cm, 40 cm breit, flach (Mitte der Lauffläche 55 cm von der Mitte, Wulst Ø 40 cm); vordere Kante 60 cm vor
+# den Sprunggelenken. Der Reifen kippt um seine ferne Kante am Boden (TF_P1), ab 90° um die andere Kante (TF_P2) und
+# liegt danach 190 cm weiter vorn. Die Figur: tiefe Hocke (Knie 115°, Rumpf 68° vor), Hände im Untergriff unter der
+# Lauffläche, Arme gestreckt; Anheben bis 38° mit zwei kurzen Schritten; rechtes Knie stößt gegen die Unterseite
+# (Reifen 38 → 52°); Fuß ab, Hände in den Obergriff auf die Unterseite (120 cm); Umstoßen mit Schritt vor; nachgehen
+# in drei Schritten bis 60 cm vor die neue Kante und wieder in die Hocke. Die Ansicht läuft gleichmäßig mit (TF_GO).
+TF_EDGE, TF_D, TF_H, TF_R, TF_TUBE, TF_N = -0.60, 1.50, 0.40, 0.55, 0.20, 36
+TF_P1 = (TF_EDGE - TF_D, 0.0)
+TF_P2 = (TF_EDGE - TF_D - TF_H, 0.0)
+TF_GO = TF_D + TF_H             # Weg je Wiederholung
+TF_T = 120
+TF_X = 0.20
+
+
+def tf_rot(rel, th):
+    """rel = (dy, dz) relativ zur fernen Kante im flach liegenden Reifen; th 0–180°."""
+    a = math.radians(min(th, 90.0))
+    y = TF_P1[0] + rel[0] * math.cos(a) - rel[1] * math.sin(a)
+    z = TF_P1[1] + rel[0] * math.sin(a) + rel[1] * math.cos(a)
+    if th > 90.0:
+        b = math.radians(th - 90.0)
+        dy, dz = y - TF_P2[0], z - TF_P2[1]
+        y, z = TF_P2[0] + dy * math.cos(b) - dz * math.sin(b), TF_P2[1] + dy * math.sin(b) + dz * math.cos(b)
+    return y, z
+
+
+def tf_ring(th):
+    """Mittellinie des Wulstes (TF_N Punkte) beim Kippwinkel th, als Weltpunkte."""
+    cy = TF_EDGE - TF_D / 2 - TF_P1[0]
+    out = []
+    for k in range(TF_N):
+        a = 2 * math.pi * k / TF_N
+        y, z = tf_rot((cy + TF_R * math.sin(a), TF_TUBE), th)
+        out.append([TF_R * math.cos(a), y, z])
+    return out
+
+
+def tf_grip(th, sx):
+    """Griff im Untergriff unter der Wulst an der nahen Kante (2 cm innen, 6 cm hoch), x = sx·25 cm."""
+    y, z = tf_rot((TF_D - 0.02, 0.06), th)
+    return [sx * 0.25, y, z]
+
+
+def tf_face(th, z, sx):
+    """Punkt auf der Unterseite (zur Figur) in Höhe z, 3 cm davor."""
+    a = math.radians(th)
+    d = z / math.sin(a)
+    y = TF_P1[0] + d * math.cos(a)
+    return [sx * 0.22, y + 0.03 * math.sin(a), z - 0.03 * math.cos(a)]
+
+
+def tf_legs(feet):
+    out = {}
+    for sd in 'LR':
+        f = feet[sd]
+        out[sd] = f if f[0] == 't' else ('g', f[1], 0.0, f[2], 0.0, abs(f[0]), 0.0)
+    return out
+
+
+def tf_reach(hz, lean, feet, th):
+    """Becken-y so, dass der gestreckte rechte Arm den Griff erreicht (Hände im Untergriff am Reifen)."""
+    from ablauf_carry import _arm_len
+    arm = _arm_len('R') - 1e-4
+    legs = tf_legs(feet)
+    g = tf_grip(th, -1)
+
+    def f(hy):
+        p = OL['gs_pose'](hy, hz, lean, legs, head=-lean * 0.6)
+        return math.dist(joint(p, 'upperarmR'), g) - arm, p
+    lo, hi = g[1] + 0.05, g[1] + 1.6
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (lo, m) if f(m)[0] > 0 else (m, hi)
+    p = f((lo + hi) / 2)[1]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = OL['arm_exact'](p, sd, tf_grip(th, sx), [sx * 0.3, 0.3, -1.0])
+    return p
+
+
+tf_reach = _memo(tf_reach)
+
+
+def tf_free(hy, hz, lean, feet, hands=None, pole=(0.5, 0.2, -1.0)):
+    """Becken frei bei (0, hy, hz); hands = (links, rechts) als Weltpunkte, sonst hängende Arme."""
+    p = OL['gs_pose'](hy, hz, lean, tf_legs(feet), head=-lean * 0.6)
+    if hands:
+        for (sd, sx), h in zip((('L', 1), ('R', -1)), hands):
+            p = OL['arm_exact'](p, sd, list(h), [sx * pole[0], pole[1], pole[2]])
+    return p
+
+
+tf_free = _memo(tf_free)
+
+
+def tf_knee_gap(p, th):
+    """Abstand des rechten Knies zur Unterseite des Reifens (positiv = davor)."""
+    k = joint(p, 'shinR')
+    a = math.radians(th)
+    return (k[1] - TF_P1[0]) * math.sin(a) - k[2] * math.cos(a) - TF_TUBE
+
+
+def tf_shift(p, dy):
+    q = dict(p, dy=p['dy'] + dy)
+    for k in p:
+        if len(k) > 1 and k.endswith('y') and k[:-1] + 'x' in p and k[:-1] + 'z' in p:
+            q[k] = p[k] + dy
+    return q
+
+
+def tf_anchors():
+    X = TF_X
+
+    def ft(l, r):
+        return {'L': (X,) + tuple(l), 'R': (-X,) + tuple(r)}
+
+    def kneeup(l, th_r):
+        return {'L': (X,) + tuple(l), 'R': ('t', th_r, 90.0, 0.0)}
+
+    def grips(th):
+        return (tuple(tf_grip(th, 1)), tuple(tf_grip(th, -1)))
+
+    def face(th, z):
+        return (tuple(tf_face(th, z, 1)), tuple(tf_face(th, z, -1)))
+    A = []
+    # Anheben: gestreckte Arme, Becken steigt, kurzer Schritt rechts (30 cm) und links (50 cm)
+    for f, hz, lean, l, r, th in ((0, 0.50, 70.0, (0, 0), (0, 0), 0.0), (5, 0.56, 66.0, (0, 0), (0, 0), 4.0),
+                                  (9, 0.64, 60.0, (0, 0), (0, 0), 10.0),
+                                  (12, 0.70, 55.0, (0, 0), (-0.15, 0.07), 15.0),
+                                  (15, 0.76, 50.0, (0, 0), (-0.30, 0), 20.0),
+                                  (18, 0.81, 44.0, (0, 0), (-0.30, 0), 25.0),
+                                  (21, 0.84, 38.0, (-0.25, 0.07), (-0.30, 0), 30.0),
+                                  (25, 0.86, 32.0, (-0.50, 0), (-0.30, 0), 35.0),
+                                  (29, 0.88, 28.0, (-0.50, 0), (-0.30, 0), 38.0)):
+        A.append((f, 'reach', dict(hz=hz, lean=lean, feet=ft(l, r), th=th)))
+    # Knie stoßen: rechter Oberschenkel bis waagrecht (Knie 90°), das Knie drückt die Unterseite
+    for f, th, hy, tr in TF_KNEE:
+        if th is None:
+            th = tf_touch(tf_free(hy, 0.90, 26.0, kneeup((-0.50, 0), tr)))
+        A.append((f, 'free', dict(hy=hy, hz=0.90, lean=26.0, feet=kneeup((-0.50, 0), tr), hands=grips(th),
+                                  pole=(0.4, 0.3, -1.0), th=th)))
+    # Umgreifen: rechter Fuß setzt auf, Hände in den Obergriff auf die Unterseite (bis 120 cm)
+    for f, th, hy, r, h in ((47, 53.0, -0.74, (-0.85, 0.06), None), (51, 56.0, -0.78, (-0.95, 0), 1.10),
+                            (55, 59.0, -0.80, (-0.95, 0), 1.18), (58, 62.0, -0.82, (-0.95, 0), 1.20)):
+        hands = grips(th) if h is None else face(th, h)
+        A.append((f, 'free', dict(hy=hy, hz=0.90, lean=25.0, feet=ft((-0.50, 0), r), hands=hands,
+                                  pole=(0.6, 0.0, -1.0), th=th)))
+    # Umstoßen: rechts tritt vor (145), links folgt (110), Arme strecken nach vorn, Reifen kippt über 90°
+    for f, th, hy, l, r, lean in ((61, 66.0, -0.95, (-0.50, 0), (-1.20, 0.07), 27.0),
+                                  (64, 74.0, -1.12, (-0.75, 0.08), (-1.45, 0), 29.0),
+                                  (66, 82.0, -1.25, (-0.95, 0.06), (-1.45, 0), 30.0),
+                                  (68, 90.0, -1.33, (-1.10, 0), (-1.45, 0), 30.0)):
+        A.append((f, 'free', dict(hy=hy, hz=0.89, lean=lean, feet=ft(l, r), hands=face(th, 1.25),
+                                  pole=(0.6, 0.0, -1.0), th=th)))
+    for f, th in ((71, 110.0), (74, 145.0), (77, 180.0)):
+        A.append((f, 'free', dict(hy=-1.33, hz=0.89, lean=30.0, feet=ft((-1.10, 0), (-1.45, 0)),
+                                  hands=((0.22, -2.13, 1.25), (-0.22, -2.13, 1.25)), pole=(0.6, 0.0, -1.0), th=th)))
+    # Nachgehen: rechts, links bis 60 cm vor die neue Kante, dann wieder in die Hocke
+    for f, hy, hz, lean, l, r in ((82, -1.36, 0.92, 12.0, (-1.10, 0), (-1.45, 0)),
+                                  (86, -1.55, 0.93, 6.0, (-1.10, 0), (-1.70, 0.10)),
+                                  (90, -1.70, 0.92, 6.0, (-1.10, 0), (-1.90, 0)),
+                                  (94, -1.80, 0.93, 6.0, (-1.50, 0.10), (-1.90, 0)),
+                                  (98, -1.90, 0.92, 6.0, (-1.90, 0), (-1.90, 0)),
+                                  (104, -1.91, 0.80, 30.0, (-1.90, 0), (-1.90, 0)),
+                                  (110, -1.93, 0.64, 52.0, (-1.90, 0), (-1.90, 0))):
+        A.append((f, 'free', dict(hy=hy, hz=hz, lean=lean, feet=ft(l, r), th=180.0)))
+    nxt = tuple((sx * 0.25, tf_grip(0.0, sx)[1] - TF_GO, 0.10) for sx in (1, -1))
+    A.append((115, 'free', dict(hy=-1.95, hz=0.54, lean=67.0, feet=ft((-1.90, 0), (-1.90, 0)), hands=nxt,
+                                pole=(0.3, 0.3, -1.0), th=180.0)))
+    A.append((TF_T, 'shift', dict(hz=0.50, lean=70.0, feet=ft((0, 0), (0, 0)), th=0.0)))
+    return A
+
+
+TF_KNEE = ((33, 39.0, -0.40, 45.0), (37, None, -0.52, 70.0), (40, None, -0.62, 85.0), (43, None, -0.68, 90.0))
+
+
+def tf_touch(p):
+    """Kippwinkel, bei dem die Unterseite das rechte Knie berührt."""
+    lo, hi = 20.0, 89.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if tf_knee_gap(p, m) < 0 else (lo, m)
+    return round((lo + hi) / 2, 2)
+
+
+def tf_key(kind, a):
+    a = dict(a)
+    th = a.pop('th')
+    if kind == 'reach':
+        p = tf_reach(th=th, **a)
+    elif kind == 'shift':
+        p = tf_shift(tf_reach(th=th, **a), -TF_GO)
+        th = 180.0
+    else:
+        p = tf_free(**a)
+    return p, th
+
+
+tf_free = _memo(tf_free)
+
+
+def tf_poses():
+    keys = []
+    for f, kind, a in tf_anchors():
+        p, th = tf_key(kind, a)
+        for k, pt in enumerate(tf_ring(th)):
+            p['TI%dx' % k], p['TI%dy' % k], p['TI%dz' % k] = pt
+        p = tf_shift(p, TF_GO * f / TF_T)
+        name = {0: 'A', 29: 'H', 43: 'K', 58: 'G', 68: 'S', 77: 'U', 98: 'N', TF_T: 'A1'}.get(f, 'F%d' % f)
+        keys.append((f, name, p))
+    return timed(keys, TF_T)
+
+
+def tf_props():
+    out = []
+    for k in range(TF_N):
+        a, b = 'TI%d' % k, 'TI%d' % ((k + 1) % TF_N)
+        out.append(_GR.rohr('p:' + a, 'p:' + b, TF_TUBE, '#15171C'))
+        out.append({'t': 'ball', 'r': TF_TUBE, 'pt': a, 'color': '#15171C'})
+    return out
+
+
+_TF, _TF_KEYS = tf_poses()
+mv('ex-tire-flip', _TF,
+   ('Traktorreifen (Ø 150 cm, 40 cm breit) liegt flach, die nahe Kante 60 cm vor den Sprunggelenken; tiefe Hocke, '
+    'Füße hüftbreit, Knie 117°, Rumpf 70° vor, Brust am Reifen; Hände im Untergriff unter der Lauffläche, Arme '
+    'gestreckt.',
+    {'F15': 'Beine und Hüfte strecken, der Reifen hebt sich; kurzer Schritt rechts.',
+     'H': 'Reifen 38° gekippt, Griff auf Hüfthöhe; links ist nachgesetzt.',
+     'K': 'Rechtes Knie stößt gegen die Unterseite, Oberschenkel waagrecht, der Reifen kippt auf 51°.',
+     'G': 'Fuß ab, die Hände greifen um und drücken flach gegen die Unterseite (120 cm).',
+     'S': 'Schritt vor, Arme strecken, der Reifen steht senkrecht.',
+     'U': 'Der Reifen fällt nach vorn und liegt 190 cm weiter vorn.',
+     'N': 'Nachgehen bis vor die neue Kante, dann wieder in die Hocke.'},
+    'Rücken gerade, Arme beim Anheben gestreckt, der Reifen bleibt nah am Körper.',
+    'Bizepsbeugen am Reifen; runder Rücken; Reifen nur mit den Armen stoßen.'),
+   seq_of(_TF_KEYS),
+   {'cam': [-6.2, -1.4, 1.35], 'target': [0.0, -1.1, 0.80], 'lens': 35},
+   props=tf_props(),
+   soll={'A': {'knieR': (117, 3), 'rumpf': (70, 3), 'ellbogenR': (2, 3)}, 'K': {'knieR': (90, 2)}})
