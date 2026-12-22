@@ -3699,7 +3699,7 @@
   "motion": "m-situp"
  },
  "ex-sit-up-elbow-thrust": {
-  "motion": "m-situp-elbow"
+  "motion": "a-sit-up-elbow-thrust"
  },
  "ex-sitting-calf-raises": {
   "motion": "a-sitting-calf-raises"

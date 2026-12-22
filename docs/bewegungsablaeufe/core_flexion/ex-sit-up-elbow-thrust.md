@@ -17,7 +17,8 @@ Rückenlage, Knie 90°, Füße flach, Hände an den Schläfen.
 ## Ablauf (eine Wiederholung beidseitig 5,0 s)
 
 1. **Aufsitzen (0,0–1,0 s):** Rumpf 75°, Schultergelenke 55 cm.
-2. **Ellbogen schieben (1,0–1,6 s):** Rumpf dreht 35° nach rechts, linker Ellbogen 10 cm außen am rechten Knie vorbei.
+2. **Ellbogen schieben (1,0–1,6 s):** Rumpf dreht 35° nach rechts, linker Ellbogen schiebt 23 cm nach vorn
+   Richtung rechtes Knie (mit den Händen an den Schläfen bleibt er 58 cm vom Knie entfernt).
 3. **Zurück (1,6–2,5 s):** Mitte, ablegen.
 4. **Andere Seite (2,5–5,0 s):** rechter Ellbogen nach links.
 
@@ -25,7 +26,7 @@ Rückenlage, Knie 90°, Füße flach, Hände an den Schläfen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Linker Ellbogen | am Boden | außen am rechten Knie | Bogen hoch, dann quer |
+| Linker Ellbogen | am Boden | 74 cm hoch, 23 cm weiter vorn, Richtung rechtes Knie | Bogen hoch, dann quer |
 
 ## Bleibt ruhig
 

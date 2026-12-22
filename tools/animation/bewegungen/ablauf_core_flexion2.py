@@ -1232,3 +1232,46 @@ mv('ex-side-jackknife', _SJK,
    seq_of(_SJK_KEYS),
    {'cam': [-0.30, -2.8, 0.70], 'target': [-0.30, 0.0, 0.25], 'lens': 32},
    props=[G.matte((-0.30, -0.05))], ground='floor', soll={'A': {'knieR': (0, 3)}})
+
+
+# ---------- #2471 Sit-up mit Ellbogenstoß ----------
+# Rückenlage wie cf_base, Fingerspitzen an den Schläfen. Aufsitzen bis Linie Hüfte–Schulter 75° (Brust 20° eingerollt),
+# dann dreht der Oberkörper 35° (twist, BK_SIGN −1 = nach rechts): der Ellbogen schiebt außen am Knie der anderen Seite
+# vorbei; Mitte, ablegen, andere Seite.
+ET_THOR = 20.0
+_ET_B = cf_base()
+_ET_TH = round(_bis(lambda t: bf_line(cf_curl(_ET_B, t, ET_THOR))[0] - 75.0, 0.0, 110.0), 3)
+
+
+def et_pose(e, rot):
+    e = round(e, 4)
+    p = temples(cf_curl(_ET_B, _ET_TH * e, ET_THOR * min(1.0, 2.0 * e)))
+    return twist(p, BK_SIGN * rot) if rot else p
+
+
+def et_poses():
+    keys = []
+    for side, f0, sg in (('R', 0, 1.0), ('L', 60, -1.0)):
+        up = lambda f: et_pose(0.5 - 0.5 * math.cos(math.pi * f / 24), 0.0)
+        keys += [(f0 + f, ('A' if f == 0 and side == 'R' else '%s%d' % (side, f)), up(f)) for f in (0, 6, 12, 18)]
+        keys.append((f0 + 24, side + 'O', et_pose(1.0, 0.0)))
+        keys.append((f0 + 31, side + 'T', et_pose(1.0, 35.0 * sg)))
+        keys.append((f0 + 38, side + 'T2', et_pose(1.0, 35.0 * sg)))
+        keys.append((f0 + 44, side + 'M', et_pose(1.0, 0.0)))
+        keys += [(f0 + f, '%sD%d' % (side, f), et_pose(0.5 + 0.5 * math.cos(math.pi * (f - 44) / 16), 0.0))
+                 for f in (49, 54)]
+    return timed(keys, 120)
+
+
+_ET, _ET_KEYS = et_poses()
+mv('ex-sit-up-elbow-thrust', _ET,
+   ('Rückenlage auf der Matte, Knie 90°, Füße flach; Fingerspitzen an den Schläfen.',
+    {'RO': 'Aufsitzen: Rumpf 75°.',
+     'RT': 'Oberkörper dreht 35° nach rechts, der linke Ellbogen schiebt außen am rechten Knie vorbei.',
+     'RM': 'Zurück zur Mitte, dann ablegen.',
+     'LT': 'Andere Seite: rechter Ellbogen am linken Knie vorbei.'},
+    'Füße, Becken.',
+    'Schwung; Kopf mit den Händen ziehen.'),
+   seq_of(_ET_KEYS),
+   {'cam': [-2.6, -1.4, 1.10], 'target': [0.0, -0.30, 0.35], 'lens': 36},
+   props=[mat(_ET_B)], ground='floor', soll={'RO': {'knieR': (90, 2)}})
