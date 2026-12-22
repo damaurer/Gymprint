@@ -1712,3 +1712,77 @@ mv('ex-standing-side-crunches', _SSC,
    seq_of(_SSC_KEYS),
    {'cam': [0.0, -3.4, 1.20], 'target': [0.0, 0.0, 1.05], 'lens': 32},
    soll={'A': {'knieR': (5, 4), 'becken_quer': (0, 2)}, 'O': {'becken_quer': (0, 2)}})
+
+
+# ---------- #2479 Umgekehrter Crunch am Schlingentrainer ----------
+# Hoher Stütz wie #2142 (ablauf_rotation.tx_plank), Fußrücken in den Schlaufen 30 cm über dem Boden (Sprunggelenke
+# SRC_ANK), Anker 230 cm senkrecht darüber. Anziehen gerade: Becken und Beine beugen um die Lende (SRV_PHI), die
+# Sprunggelenke pendeln SRV_SWING nach vorn auf dem Bogen um den Anker, die Knie beugen sich dabei.
+SRV_ANK = 0.36
+SRV_STRAP = 2.00
+SRV_SWING = 0.58                               # Knie 120°, Hüfte 110° (Beschreibung 50 cm)
+SRV_PHI = 64.0
+
+
+def srv_plank(alpha):
+    import ablauf_anti_extension as AE
+    return AE.hands_flat(AE.pike(alpha, 0, head=90 - alpha + 12, ank=SRV_ANK, foot=_R['TX_FOOT']))
+
+
+def srv_alpha():
+    from lib import _blen
+    L = _blen('upperarmR') + _blen('forearmR') - 2e-4
+    return _bis(lambda m: math.dist(joint(srv_plank(m), 'upperarmR'), joint(srv_plank(m), 'handR')) - L, 0.0, 30.0)
+
+
+SRV_ALPHA = 10.9593                            # srv_alpha(): Arme gestreckt, Schultern 59 cm
+
+
+def srv_tuck(e, phi):
+    from ablauf_lib import ankle_to, turn_about
+    p0 = srv_plank(SRV_ALPHA)
+    if e <= 0:
+        return p0
+    legs = ['root'] + [b + sd for sd in 'LR' for b in ('thigh', 'shin', 'foot')]
+    p = turn_about(p0, legs, [1.0, 0.0, 0.0], phi * e)
+    sw = SRV_SWING * e
+    rise = SRV_STRAP - math.sqrt(SRV_STRAP ** 2 - sw ** 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        A0 = joint(p0, 'foot' + sd)
+        p = ankle_to(p, sd, [A0[0], A0[1] - sw, A0[2] + rise], pole=[0.0, -1.0, -1.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, 0.2, -1.0])
+    return p
+
+
+def srv_pose(e):
+    return _R['tx_cradles'](srv_tuck(round(e, 4), SRV_PHI))
+
+
+_SRV, _SRV_KEYS = _updown(srv_pose, 29, 0, 38)
+SRV_ANCHOR = [0.0, _SRV['A']['CRy'], SRV_STRAP + _SRV['A']['CRz']]
+
+
+def srv_props():
+    ax, ay, az = SRV_ANCHOR
+    out = [G.rohr([ax - 0.6, ay, az + 0.03], [ax + 0.6, ay, az + 0.03], 0.016, G.METALL, 0.8),
+           G.rohr([ax, ay, az + 0.03], [ax, ay, az - 0.05], 0.012, G.SCHWARZ)]
+    for sd in 'LR':
+        out += [G.rohr([ax, ay, az - 0.05], 'p:C%sa' % sd, 0.008, G.SCHWARZ),
+                G.rohr([ax, ay, az - 0.05], 'p:C%sb' % sd, 0.008, G.SCHWARZ),
+                G.rohr('p:C%sa' % sd, 'p:C%sb' % sd, 0.022, '#1C1F26')]
+    return out
+
+
+mv('ex-suspended-reverse-crunch', _SRV,
+   ('Hoher Stütz, Gesicht vom Anker weg, Hände flach unter den Schultern; Fußrücken in den Fußschlaufen 30 cm über '
+    'dem Boden, Anker 230 cm senkrecht darüber; Körper gerade (Schultern 59 cm).',
+    {'U12': 'Die Knie ziehen zur Brust, die Füße pendeln in den Schlaufen nach vorn.',
+     'O': 'Hüfte 110°, Knie 120°; die Füße sind 58 cm nach vorn und 9 cm höher gependelt.',
+     'D45': 'Die Beine strecken sich zurück.'},
+    'Hände, Schultern, Arme gestreckt.',
+    'Hände flach am Boden; Füße pendeln um den Anker.'),
+   seq_of(_SRV_KEYS),
+   {'cam': [-2.9, -1.6, 1.00], 'target': [0.0, -0.55, 0.45], 'lens': 32},
+   props=srv_props(),
+   soll={'A': {'ellbogenR': (3, 4), 'schulterR': (None, None, 59)},
+         'O': {'knieR': (120, 3), 'huefteR': (110, 3), 'ellbogenR': (3, 4)}})

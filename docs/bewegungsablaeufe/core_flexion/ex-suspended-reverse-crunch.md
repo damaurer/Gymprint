@@ -13,18 +13,18 @@ wieder strecken.
 
 ## Ausgangsposition
 
-Hoher Stütz, Gesicht vom Anker weg, Füße in den Fußschlaufen, Körper gerade; Schultergelenke 59 cm, Füße 30 cm hoch.
+Hoher Stütz, Gesicht vom Anker weg, Füße in den Fußschlaufen, Körper gerade; Schultergelenke 59 cm, Sprunggelenke 36 cm hoch.
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Anziehen (0,0–1,2 s):** Knie zur Brust (Hüfte 110°, Knie 120°); Gurte pendeln 50 cm nach vorn.
+1. **Anziehen (0,0–1,2 s):** Knie zur Brust (Hüfte 110°, Knie 120°); Gurte pendeln 58 cm nach vorn.
 2. **Strecken (1,2–2,8 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 30 cm, unter dem Anker | 45 cm, 50 cm weiter vorn | Pendelbogen |
+| Sprunggelenke | 36 cm, unter dem Anker | 45 cm, 58 cm weiter vorn | Pendelbogen |
 
 ## Bleibt ruhig
 

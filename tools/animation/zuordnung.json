@@ -4202,7 +4202,7 @@
   "motion": "m-pushup-suspended"
  },
  "ex-suspended-reverse-crunch": {
-  "motion": "m-trx-knee-tuck"
+  "motion": "a-suspended-reverse-crunch"
  },
  "ex-suspended-row": {
   "motion": "m-suspension-row"
