@@ -3871,7 +3871,7 @@
   "motion": "m-sphinx"
  },
  "ex-spider-crawl": {
-  "motion": "m-spider-crawl"
+  "motion": "a-spider-crawl"
  },
  "ex-spider-curl": {
   "motion": "m-curl-prone-incline"

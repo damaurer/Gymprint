@@ -1459,3 +1459,75 @@ mv('ex-spell-caster', _SPC,
    {'cam': [-0.8, -3.4, 1.30], 'target': [0.0, -0.10, 1.00], 'lens': 32},
    props=_SPC_DB('L', total=0.26, head=0.07, r_head=0.05) + _SPC_DB('R', total=0.26, head=0.07, r_head=0.05),
    soll={'L': {'knieR': (5, 4)}})
+
+
+# ---------- #2475 Spider Crawl ----------
+# Liegestütz unten (ablauf_anti_extension.pike + palm wie #2213): Hände 60 cm auseinander, Ellbogen 90°, Körper gerade.
+# Ein Bein schwingt gebeugt außen herum nach vorn: Knie an den Ellbogen derselben Seite (8 cm außen, 5 cm dahinter).
+SPI_X = 0.30
+SPI_HY = 1.23                     # palm: Handgelenke unter den Schultern (wie DP_HY)
+
+
+def spi_base(alpha):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    p = A.pike(alpha, 0, head=90 - alpha + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * SPI_X, SPI_HY)
+    return p
+
+
+_SPI_A = round(_bis(lambda a: __import__('messung').winkel(spi_base(a), ROOT0)[0]['ellbogenR'] - 90.0, 2.0, 30.0), 3)
+
+
+def spi_pose(sd, e):
+    """Bein sd: e = 0 gestreckt hinten, 1 Knie am Ellbogen."""
+    e = round(e, 4)
+    p = spi_base(_SPI_A)
+    if not e:
+        return p
+    sx = 1 if sd == 'L' else -1
+    H, E0 = joint(p, 'thigh' + sd), joint(p, 'forearm' + sd)
+    K0, A0 = joint(p, 'shin' + sd), joint(p, 'foot' + sd)
+    kt = [E0[0] + sx * 0.08, E0[1] + 0.05, 0.25]
+    w = 0.5 - 0.5 * math.cos(math.pi * e)
+    out = math.sin(math.pi * e) * 0.18                   # Bogen außen herum
+    k = [K0[i] + (kt[i] - K0[i]) * w for i in range(3)]
+    k[0] += sx * out
+    k[2] = max(k[2], K0[2] + (0.25 - K0[2]) * min(1.0, 2 * e))
+    d = [k[i] - H[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in d))
+    d = [v / n for v in d]
+    p['thigh' + sd] = dir_to('thigh' + sd, d)
+    K = [H[i] + 0.45 * d[i] for i in range(3)]
+    sh0 = [A0[i] - K0[i] for i in range(3)]
+    sh1 = [sx * 0.35, 0.80, 0.25]
+    s = [sh0[i] * (1 - w) + sh1[i] * w for i in range(3)]
+    p['shin' + sd] = dir_to('shin' + sd, s)
+    p['foot' + sd] = dir_to('foot' + sd, [sx * 0.2 * w, 0.2 + 0.7 * w, -0.9 + 0.6 * w])
+    return p
+
+
+def spi_poses():
+    cs = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = []
+    for sd, f0 in (('R', 0), ('L', 38)):
+        keys += [(f0 + f, ('A' if f == 0 and sd == 'R' else '%s%d' % (sd, f)), spi_pose(sd, cs(f / 19)))
+                 for f in (0, 5, 10, 14)]
+        keys.append((f0 + 19, sd + 'K', spi_pose(sd, 1.0)))
+        keys += [(f0 + f, '%sD%d' % (sd, f), spi_pose(sd, cs(1 - (f - 19) / 19))) for f in (24, 29, 33)]
+    return timed(keys, 77)
+
+
+_SPI, _SPI_KEYS = spi_poses()
+mv('ex-spider-crawl', _SPI,
+   ('Liegestütz unten: Hände flach 60 cm auseinander, Ellbogen 90°, Oberarme schräg nach hinten, Körper gerade, Füße '
+    'geschlossen auf den Zehen.',
+    {'R10': 'Der rechte Fuß hebt, das Bein schwingt gebeugt außen herum nach vorn.',
+     'RK': 'Rechtes Knie außen neben dem rechten Ellbogen (Hüfte 115°).',
+     'LK': 'Dann links.'},
+    'Arme (Ellbogen 90°), Rumpf gerade.',
+    'Becken hochschieben; Brust sinkt ab.'),
+   seq_of(_SPI_KEYS),
+   {'cam': [-2.2, -0.2, 1.90], 'target': [0.0, -0.80, 0.25], 'lens': 32},
+   soll={'A': {'ellbogenR': (90, 3)}})

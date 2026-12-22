@@ -13,12 +13,12 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Liegestütz unten: Ellbogen 90°, Oberarme 45° vom Rumpf, Schultergelenke 30 cm, Körper gerade, Füße geschlossen auf den
+Liegestütz unten: Ellbogen 90°, Oberarme 45° vom Rumpf, Schultergelenke 37 cm, Körper gerade, Füße geschlossen auf den
 Zehen.
 
 ## Ablauf (eine Wiederholung beidseitig 3,2 s)
 
-1. **Rechtes Knie (0,0–0,8 s):** rechter Fuß hebt, Hüfte 0 → 100°, 40° abgespreizt und außenrotiert; Knie wandert außen
+1. **Rechtes Knie (0,0–0,8 s):** rechter Fuß hebt, Hüfte 5 → 115°, 40° abgespreizt und außenrotiert; Knie wandert außen
    hoch bis an den rechten Ellbogen.
 2. **Zurück (0,8–1,6 s).**
 3. **Links (1,6–3,2 s).**
@@ -27,7 +27,7 @@ Zehen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | 15 cm | 25 cm, am rechten Ellbogen | Bogen außen herum |
+| Rechtes Knie | 20 cm | 23 cm, außen neben dem rechten Ellbogen | Bogen außen herum |
 
 ## Bleibt ruhig
 
