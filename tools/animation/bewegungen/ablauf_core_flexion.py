@@ -1635,3 +1635,46 @@ mv('ex-double-leg-abdominal-press', _DP,
    {'cam': [-2.4, -1.4, 1.00], 'target': [0.0, -0.30, 0.30], 'lens': 36},
    props=[mat(_DP_B)], ground='floor',
    soll={'H': {'huefteR': (90, 3), 'knieR': (90, 3), 'ellbogenR': (3, 4)}})
+
+
+# ---------- #2426 Crunch mit Kurzhantel ----------
+# Crunch wie #2419; eine Kurzhantel (10 kg, 33 cm) liegt quer auf dem Brustbein (Pose-Punkte DBA/DBB = Enden des
+# Griffs), beide Hände umfassen die Köpfe, die Unterarme liegen auf der Brust.
+def db_chest(p):
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk
+    fr = fk(p, ROOT0)
+    O, u, n, x = chest_frame(p, ROOT0)
+    c0 = fr['upperchest'][1]
+    c = [c0[i] + n[i] * 0.13 - u[i] * 0.06 for i in range(3)]
+    out = dict(p)
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [c[i] + sx * 0.125 * x[i] for i in range(3)]
+        out = arm_exact(out, sd, g, [sx * x[i] - n[i] * 0.25 - u[i] * 0.5 for i in range(3)])
+    for k, sx in (('DBA', 1), ('DBB', -1)):
+        e = [c[i] + sx * 0.10 * x[i] for i in range(3)]
+        out[k + 'x'], out[k + 'y'], out[k + 'z'] = e
+    return out
+
+
+def db_props():
+    out = [G.rohr('p:DBA', 'p:DBB', 0.016, G.METALL, 0.8)]
+    for k, sx in (('DBA', 1), ('DBB', -1)):
+        out.append(G.rohr({'at': 'p:' + k, 'off': [sx * 0.005, 0.0, 0.0]}, {'at': 'p:' + k, 'off': [sx * 0.065, 0.0, 0.0]},
+                          0.06, '#24272F'))
+    return out
+
+
+_DBC, _DBC_KEYS = cr_curl_poses(_CRB, arms=db_chest, up=29, hold=14, down=39)
+mv('ex-dumbbell-crunches', _DBC,
+   ('Rückenlage, Knie 90°, Füße flach; Kurzhantel (10 kg) quer auf dem Brustbein, beide Hände umfassen die Köpfe, '
+    'Unterarme auf der Brust.',
+    {'U10': 'Brust rollt ein, die Hantel bleibt auf der Brust und steigt mit.',
+     'O': 'Oben: Brustwirbelsäule 35°, Schulterblätter abgehoben; halten.',
+     'D52': 'Langsam ablegen.'},
+    'Hantel auf der Brust, Becken, Füße.',
+    'Hantel nicht nach vorn stoßen.'),
+   seq_of(_DBC_KEYS),
+   {'cam': [-2.4, -1.0, 1.00], 'target': [0.0, -0.20, 0.20], 'lens': 36},
+   props=[mat(_CRB)] + db_props(), ground='floor',
+   soll={'A': {'knieR': (90, 3)}})

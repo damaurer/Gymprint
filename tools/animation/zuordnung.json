@@ -1227,7 +1227,7 @@
   "motion": "m-curl-concentration"
  },
  "ex-dumbbell-crunches": {
-  "motion": "m-crunch-weight"
+  "motion": "a-dumbbell-crunches"
  },
  "ex-dumbbell-deadlift": {
   "motion": "m-deadlift-db"

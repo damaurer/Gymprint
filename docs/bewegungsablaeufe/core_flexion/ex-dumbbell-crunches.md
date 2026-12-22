@@ -16,8 +16,8 @@ Wie [Crunch](ex-crunch.md); Hantel quer auf dem Brustbein, beide Hände umfassen
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Einrollen (0,0–1,2 s):** Brustwirbelsäule 35°, Schulterblätter 10 cm hoch; Hantel bleibt auf der Brust (steigt
-   12 → 30 cm).
+1. **Einrollen (0,0–1,2 s):** Brustwirbelsäule 35°, Schulterblätter 10 cm hoch; Hantel bleibt auf der Brust (Griffmitte
+   steigt 23 → 36 cm; auf dem liegenden Brustbein liegt sie mit den Köpfen Ø 12 cm schon 23 cm hoch).
 2. **Halten (1,2–1,8 s).**
 3. **Ablegen (1,8–3,4 s).**
 
@@ -25,7 +25,7 @@ Wie [Crunch](ex-crunch.md); Hantel quer auf dem Brustbein, beide Hände umfassen
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 12 cm | 30 cm | Bogen mit der Brust |
+| Hantel (Griffmitte) | 23 cm | 36 cm | Bogen mit der Brust |
 
 ## Bleibt ruhig
 
