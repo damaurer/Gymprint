@@ -17,7 +17,7 @@ Hang, Obergriff 55 cm, Arme gestreckt; Knie 20° gebeugt, Fußsohlen 25 cm über
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Anziehen (0,0–1,2 s):** Hüfte 0 → 115°, Knie 20 → 110°; Knie steigen bis 125 cm (über Hüfthöhe), Becken rollt 15° ein.
+1. **Anziehen (0,0–1,2 s):** Hüfte 0 → 115°, Knie 20 → 110°; Knie steigen bis 136 cm (über Hüfthöhe), Becken rollt 15° ein.
 2. **Oben (1,2–1,4 s).**
 3. **Strecken (1,4–3,0 s).**
 
@@ -25,7 +25,7 @@ Hang, Obergriff 55 cm, Arme gestreckt; Knie 20° gebeugt, Fußsohlen 25 cm über
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Knie | 67 cm | 125 cm, 35 cm vor | Bogen |
+| Knie | 68 cm | 136 cm, 43 cm vor | Bogen |
 
 ## Bleibt ruhig
 

@@ -2032,3 +2032,76 @@ mv('ex-gorilla-chin-crunch', _GC,
    {'cam': [-2.9, -2.0, 1.60], 'target': [0.0, -0.05, 1.45], 'lens': 32},
    props=G.klimmzugstange(0.0), ground='none',
    soll={'A': {'ellbogenR': (2, 4), 'knieR': (90, 3)}, 'O': {'huefteR': (110, 3), 'knieR': (90, 3)}})
+
+
+# ---------- #2434 Knieheben im Hang ----------
+# Hang im Obergriff (Hände HK_GRIP auseinander), Arme gestreckt; das Becken rollt roll° ein (Beine samt Becken um die
+# Querachse), Oberschenkel über die gemessene Hüftbeugung (Bisektion), Kniewinkel knee. Danach wird die ganze Pose so
+# verschoben, dass die Hände wieder an der Stange liegen (Rumpf bleibt senkrecht, kein Pendeln).
+def hang_base(grip, hz=None, bar=GC_BAR):
+    from ablauf_lib import body, hand_to
+    import messung
+    if hz is None:                                      # Arme gestreckt (Ellbogen 3°)
+        hz = _bis(lambda z: messung.winkel(hang_base(grip, z, bar), ROOT0)[0]['ellbogenR'] - 3.0, 1.0, 1.3)
+    p = body((0.0, 0.0, hz), 0.0, head=0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * grip / 2, 0.0, bar], [sx * 1.0, 0.3, 0.0], hand=[0.0, 0.0, 1.0])
+    return p
+
+
+def hang_legs(p, hip, knee, roll, foot=20.0, grip=None, bar=GC_BAR):
+    """Beine im Hang: Becken roll° eingerollt, gemessene Hüftbeugung hip, Knie knee; Hände bleiben an der Stange."""
+    from ablauf_lib import turn
+    import messung
+    g0 = [(joint(p, 'handL')[i] + joint(p, 'handR')[i]) / 2 for i in range(3)]
+
+    def legs(a):
+        q = dict(p)
+        ar = math.radians(a)
+        br = math.radians(a - knee)
+        cr = math.radians(a - knee + foot)
+        for sd, sx in (('L', 1), ('R', -1)):
+            q['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.02, -math.sin(ar), -math.cos(ar)])
+            q['shin' + sd] = dir_to('shin' + sd, [sx * 0.02, -math.sin(br), -math.cos(br)])
+            q['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(cr), -math.cos(cr)])
+        return turn(q, RC_LOWER, -roll, 'x') if roll else q
+    a = _bis(lambda a: messung.winkel(legs(a), ROOT0)[0]['huefteR'] - hip, -30.0, 180.0) if hip > 1 else 0.0
+    q = legs(a)
+    g = [(joint(q, 'handL')[i] + joint(q, 'handR')[i]) / 2 for i in range(3)]
+    for i, k in enumerate(('dx', 'dy', 'dz')):
+        q[k] += g0[i] - g[i]
+    return q
+
+
+HK_GRIP = 0.55
+
+
+def hk_pose(e):
+    return hang_legs(hang_base(HK_GRIP), 115.0 * e, 20.0 + 90.0 * e, 15.0 * e)
+
+
+def hk_poses():
+    base = hang_base(HK_GRIP)
+
+    def at(e):
+        e = round(e, 4)
+        return hang_legs(base, 115.0 * e, 20.0 + 90.0 * e, 15.0 * e)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 29))) for f in (0, 7, 14, 21)]
+    keys += [(29, 'O', at(1.0)), (34, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 34) / 38))) for f in (44, 54, 63)]
+    return timed(keys, 72)
+
+
+_HK, _HK_KEYS = hk_poses()
+mv('ex-hanging-knee-raise', _HK,
+   ('Hang im Obergriff an der Klimmzugstange (225 cm), Hände 55 cm auseinander, Arme gestreckt; Knie 20° gebeugt, '
+    'Füße frei über dem Boden.',
+    {'U14': 'Knie ziehen nach vorn oben.',
+     'O': 'Oben: Hüfte 115°, Knie 110°, Knie über Hüfthöhe, das Becken rollt 15° ein; kurz halten.',
+     'D54': 'Langsam strecken.'},
+    'Arme, Schultern, kein Pendeln.',
+    'Kein Schwung.'),
+   seq_of(_HK_KEYS),
+   {'cam': [-2.9, -2.0, 1.50], 'target': [0.0, -0.10, 1.35], 'lens': 32},
+   props=G.klimmzugstange(0.0), ground='none',
+   soll={'A': {'ellbogenR': (3, 3), 'knieR': (20, 3)}, 'O': {'huefteR': (115, 3), 'knieR': (110, 3)}})
