@@ -930,3 +930,58 @@ mv('ex-cable-seated-crunch', _SC,
                                                                           _SC['A']['RPz'])), 4))
    + [{'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.013, 'color': '#15171C'}],
    soll={'B': {'huefteR': (117, 5)}})
+
+
+# ---------- #2413 Kabel-Crunch kniend ----------
+# Kniestand (ablauf_anti_extension.kneel, Oberschenkel senkrecht), Hände mit den Seilenden an den Schläfen, Ellbogen
+# nach vorn unten. Einrollen: Rumpfneigung (Hüfte) 10 → 20°, Lende 20°, Brust 40° (Drehungen um die Querachse, die
+# Arme gehen mit). Danach liegt die Figur mit Blick zur Turmseite +x (tilt gz 90); Rolle 220 cm, Knie 80 cm davor.
+KC_GZ = 90.0
+
+
+def kc_pose(hip, lumbar, thor):
+    from ablauf_anti_extension import kneel
+    from ablauf_lib import turn
+    from ablauf_rotation import UPPER as RUP
+    from lib import fk, tilt
+    p = kneel(0.0, hip, head=hip)
+    f = fk(p, ROOT0)
+    h0, h1 = f['head']
+    u = [h1[i] - h0[i] for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [h0[i] + 0.40 * u[i] for i in range(3)]
+        t[0] += sx * 0.09
+        t[1] -= 0.03
+        p = arm_exact_(p, sd, t, [sx * 0.35, -1.0, -0.6])
+    p = turn(p, RUP, lumbar, 'x')
+    p = turn(p, UPPER, thor, 'x')
+    p = tilt(p, gz=KC_GZ)
+    r = fk(p, ROOT0)
+    g = [(r['handL'][0][i] + r['handR'][0][i]) / 2 for i in range(3)]
+    return dict(p, RPx=g[0], RPy=g[1], RPz=g[2])
+
+
+def kc_poses():
+    P = {'A': kc_pose(10.0, 0.0, 0.0), 'Z': kc_pose(15.0, 10.0, 20.0), 'B': kc_pose(20.0, 20.0, 40.0)}
+    k = joint(P['A'], 'shinR')
+    my = (joint(P['A'], 'thighL')[1] + joint(P['A'], 'thighR')[1]) / 2
+    return P, (round(k[0] + 0.80, 3), round(my, 3), 2.20), round(my, 3)
+
+
+_KC, _KC_ROLLE, _KC_Y = kc_poses()
+mv('ex-cablecrunch', _KC,
+   ('Kniestand auf der Matte mit Blick zum Kabelturm (Rolle oben, 220 cm), Knie 80 cm vor dem Turm, Oberschenkel '
+    'senkrecht; Seilenden in beiden Händen an den Schläfen, Ellbogen nach vorn unten, Rumpf 10° vor.',
+    {'Z': 'Die Wirbelsäule rollt ein, die Hüfte bleibt fast fest.',
+     'B': 'Unten: Brust 40°, Lende 20°, Hüfte 20°; Kopf 83 cm, Hände 74 cm hoch; kurz halten.',
+     'A': 'Langsam aufrollen.'},
+    'Hüfte über den Knien, Hände am Kopf.',
+    'Gesäß nicht zu den Fersen; nicht mit den Armen ziehen.'),
+   [['A', 'Z', 15], ['Z', 'B', 14], ['B', 'B', 7], ['B', 'Z', 20], ['Z', 'A', 21]],
+   {'cam': [-0.4, -3.6, 1.25], 'target': [0.25, _KC_Y, 0.85], 'lens': 34},
+   props=[G.matte((0.05, _KC_Y), 'x')] + G.mit_seil(
+       G.kabelturm(_KC_ROLLE, 'links', 'p:RP', last=4),
+       round(math.dist(_KC_ROLLE, (_KC['A']['RPx'], _KC['A']['RPy'], _KC['A']['RPz'])), 4))
+   + [{'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.013, 'color': '#15171C'}],
+   ground='floor',
+   soll={'A': {'knieR': (97, 4)}})

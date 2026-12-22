@@ -725,7 +725,7 @@
   "motion": "m-cable-y-raise"
  },
  "ex-cablecrunch": {
-  "motion": "m-kneel-cable-crunch"
+  "motion": "a-cablecrunch"
  },
  "ex-cablerow": {
   "motion": "m-cable-row"
