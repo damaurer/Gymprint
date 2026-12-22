@@ -1090,7 +1090,7 @@
   "motion": "m-pushup-decline"
  },
  "ex-decline-reverse-crunch": {
-  "motion": "m-decline-reverse-crunch"
+  "motion": "a-decline-reverse-crunch"
  },
  "ex-decline-smith-press": {
   "motion": "m-smith-decline"

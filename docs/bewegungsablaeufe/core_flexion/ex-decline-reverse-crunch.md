@@ -18,7 +18,8 @@ und Füße geschlossen.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Einrollen (0,0–1,4 s):** Knie beugen 0 → 120°, Knie ziehen zur Brust, Becken rollt 12 cm vom Polster.
+1. **Einrollen (0,0–1,4 s):** Knie beugen 0 → 120°, Hüfte 15 → 110°, Knie ziehen zur Brust (sie stehen dann über
+   dem Bauch, 115 cm hoch), Becken rollt 12 cm vom Polster.
 2. **Oben (1,4–1,8 s).**
 3. **Zurück (1,8–3,6 s):** Becken ab, Beine strecken waagrecht.
 
@@ -26,7 +27,7 @@ und Füße geschlossen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Knie | in Verlängerung des Körpers | über der Brust | Bogen |
+| Knie | waagrecht vor der Hüfte, 60 cm | über dem Bauch, 115 cm | Bogen |
 | Gesäß | am Polster | 12 cm darüber | Bogen |
 
 ## Bleibt ruhig

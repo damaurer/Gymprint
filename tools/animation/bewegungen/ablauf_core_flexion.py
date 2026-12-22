@@ -1463,30 +1463,30 @@ DL_DEG = 30.0
 DL_PIVOT_Z = 0.60
 
 
-def _dl_map(p, q):
+def _dl_map(p, q, deg=DL_DEG):
     """Punkt q der flachen Pose in die gekippte (Drehung um den Wurzelpunkt wie lib.tilt)."""
-    a = math.radians(DL_DEG)
+    a = math.radians(deg)
     r = [p['dx'], p['dy'], p['dz']]
     v = [q[i] - r[i] for i in range(3)]
     w = [v[0], v[1] * math.cos(a) - v[2] * math.sin(a), v[1] * math.sin(a) + v[2] * math.cos(a)]
     return [r[i] + w[i] for i in range(3)]
 
 
-def dl_pose(base, legs_world=None, hip=None, lift=0.0):
+def dl_pose(base, legs_world=None, hip=None, lift=0.0, knee=0.0, deg=DL_DEG, pz=DL_PIVOT_Z):
     from ablauf_carry import arm_exact
     from lib import tilt
     if legs_world is not None:
-        p = roll_legs(base, lift, world=legs_world, foot=-80.0)
+        p = roll_legs(base, lift, world=legs_world, knee=knee, foot=-80.0)
     else:
-        p = roll_legs(base, lift, hip=hip, foot=-80.0)
+        p = roll_legs(base, lift, hip=hip, knee=knee, foot=-80.0)
     h = joint(cf_curl(base, 0.0, 0.0), 'thighR')
     piv = [0.0, h[1] - 0.05, 0.0]                         # flach: Drehpunkt (Füße liegen bei −y)
     for sd, sx in (('L', 1), ('R', -1)):
         p = arm_exact(p, sd, [sx * 0.16, piv[1] + 0.80, 0.03], [sx * 1.0, 0.0, 1.0])
-    pv = _dl_map(p, piv)
-    p = tilt(p, gx=DL_DEG)
-    p['dz'] += DL_PIVOT_Z - pv[2]
-    return p, (pv[1], DL_PIVOT_Z)
+    pv = _dl_map(p, piv, deg)
+    p = tilt(p, gx=deg)
+    p['dz'] += pz - pv[2]
+    return p, (pv[1], pz)
 
 
 def dl_poses():
@@ -1556,3 +1556,32 @@ mv('ex-decline-crunch', _NG,
    seq_of(_NG_KEYS),
    {'cam': [-2.7, 0.1, 1.20], 'target': [0.0, 0.30, 0.55], 'lens': 36},
    props=G.hantelbank(-15, 0.0, _NG_PV, rollen=_NG_RO))
+
+
+# ---------- #2424 Reverse Crunch auf der Negativbank ----------
+# Wie #2422 auf der Hantelbank mit 15° (Kopf oben, dl_pose), Beine anfangs waagrecht (15° über der Bank); Einrollen:
+# Knie 0 → 120°, Hüfte 110° (gemessen), Becken rollt ein, Hüftgelenk 12 cm höher.
+NR_DEG, NR_PZ = 15.0, 0.50
+
+
+def nr_poses():
+    base = cf_base()
+    A, pv = dl_pose(base, legs_world=NR_DEG, deg=NR_DEG, pz=NR_PZ)
+    M, _ = dl_pose(base, hip=60.0, knee=60.0, lift=0.04, deg=NR_DEG, pz=NR_PZ)
+    B, _ = dl_pose(base, hip=110.0, knee=120.0, lift=0.12, deg=NR_DEG, pz=NR_PZ)
+    return {'A': A, 'M': M, 'B': B}, pv
+
+
+_NR, _NR_PV = nr_poses()
+mv('ex-decline-reverse-crunch', _NR,
+   ('Rückenlage auf der Hantelbank, Lehne und Sitz 15° geneigt, Kopf am hohen Ende; die Hände greifen das Polster '
+    'hinter dem Kopf; Beine gestreckt waagrecht, Knie und Füße geschlossen.',
+    {'M': 'Knie beugen und ziehen zur Brust.',
+     'B': 'Knie 120°, Hüfte 110°, das Becken rollt ein und hebt 12 cm vom Polster; kurz halten.',
+     'A': 'Becken ab, Beine strecken waagrecht.'},
+    'Oberkörper, Hände.',
+    'Kein Schwung, nicht auf der Bank rutschen.'),
+   [['A', 'M', 17], ['M', 'B', 17], ['B', 'B', 10], ['B', 'M', 21], ['M', 'A', 21]],
+   {'cam': [-2.8, -1.0, 1.35], 'target': [0.0, -0.45, 0.75], 'lens': 34},
+   props=G.hantelbank(NR_DEG, NR_DEG, _NR_PV),
+   soll={'A': {'knieR': (1, 3)}, 'B': {'huefteR': (110, 4), 'knieR': (120, 4)}})
