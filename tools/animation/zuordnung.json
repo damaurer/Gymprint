@@ -3865,7 +3865,7 @@
   "motion": "a-speed-squats"
  },
  "ex-spell-caster": {
-  "motion": "m-spell-caster"
+  "motion": "a-spell-caster"
  },
  "ex-sphinx": {
   "motion": "m-sphinx"

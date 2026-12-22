@@ -1381,3 +1381,81 @@ mv('ex-smith-machine-hip-raise', _SMH,
    [{'t': 'line', 'from': {'at': 'p:BAR', 'off': [s * 0.80, 0.0, 0.0]},
      'to': {'at': 'p:BAR', 'off': [s * 0.84, 0.0, 0.0]}, 'r': 0.165, 'color': '#24272F'} for s in (-1, 1)],
    ground='none', soll={'A': {'knieR': (10, 3)}})
+
+
+# ---------- #2474 Spell Caster ----------
+# Breiter Stand (Sprunggelenke ±30 cm, ablauf_rotation.stand_trunk), zwei Kurzhanteln 5 kg im Obergriff nebeneinander.
+# Die Hanteln laufen auf einem Bogen um die Körpermitte: Azimut th (+60° links … −60° rechts), Abstand 30 cm an den
+# Hüften bis 55 cm vorn, Höhe 95 cm an den Hüften bis 125 cm vorn; der Rumpf dreht mit (45° je Seite). Achsen
+# waagerecht längs des Bogens (Unterarme um ihre Achse gedreht, db_align).
+def db_axis(p, sd):
+    from lib import _matrix, _mul, _skeleton
+    sk = _skeleton()['hand' + sd]
+    rest = [r[:3] for r in sk['m'][:3]]
+    M = _mul(_matrix('hand' + sd, p.get('hand' + sd, 0.0)), rest)
+    return [M[i][2] for i in range(3)]
+
+
+def db_align(p, sd, t):
+    """Unterarm und Hand so um die Unterarmachse drehen, dass die Hantelachse waagerecht längs t liegt (Richtung mit
+    Vorzeichen: so bleibt die Handhaltung zwischen den Posen stetig)."""
+    from ablauf_carry import twist_arms
+
+    def cost(deg):
+        a = db_axis(twist_arms(dict(p), deg, sd), sd)
+        return a[2] ** 2 + (1.0 - sum(a[i] * t[i] for i in range(3))) ** 2
+    best = min(range(-180, 180, 10), key=cost)
+    lo, hi = best - 10.0, best + 10.0
+    for _ in range(25):
+        m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+        if cost(m1) < cost(m2):
+            hi = m2
+        else:
+            lo = m1
+    return twist_arms(p, (lo + hi) / 2, sd)
+
+
+def spc_pose(th):
+    from ablauf_carry import arm_exact
+    from ablauf_lib import turn
+    p = _R['stand_trunk'](0.0, x=0.30, hz=0.92, head=0.0)
+    p = turn(p, OS1_TRUNK, 45.0 * th / 60.0, 'z')
+    a = math.radians(th)
+    k = math.cos(math.radians(1.5 * th))
+    r, z = 0.30 + 0.25 * k, 0.95 + 0.30 * k
+    c = [r * math.sin(a), -r * math.cos(a), z]
+    t = [math.cos(a), math.sin(a), 0.0]
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [c[i] + sx * 0.10 * t[i] for i in range(3)]
+        p = arm_exact(p, sd, g, [sx * 0.6, 0.6, -0.6])
+        p = db_align(p, sd, [sx * t[0], sx * t[1], 0.0])
+    return p
+
+
+def spc_poses():
+    """Schleife: links (0) → Schwung nach rechts (24) → rechts ziehen (38) → Schwung nach links (62) → links (77)."""
+    cs = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'L', spc_pose(60.0))]
+    keys += [(f, 'S%d' % f, spc_pose(round(60.0 - 120.0 * cs(f / 24), 3))) for f in (5, 10, 14, 19)]
+    keys += [(24, 'R', spc_pose(-60.0)), (31, 'R2', spc_pose(-60.0))]
+    keys += [(f, 'S%d' % f, spc_pose(round(-60.0 + 120.0 * cs((f - 38) / 24), 3))) for f in (43, 48, 52, 57)]
+    keys += [(38, 'R3', spc_pose(-60.0)), (62, 'L2', spc_pose(60.0)), (69, 'L3', spc_pose(60.0))]
+    keys.sort(key=lambda k: k[0])
+    return timed(keys, 77)
+
+
+_SPC, _SPC_KEYS = spc_poses()
+_SPC_DB = __import__('ablauf_carry').db_in_hand
+mv('ex-spell-caster', _SPC,
+   ('Breiter Stand (Fersen 60 cm), Knie fast gestreckt; zwei Kurzhanteln 5 kg im Obergriff nebeneinander vor den '
+    'Oberschenkeln, Achsen waagerecht.',
+    {'L': 'Rumpf 45° nach links, beide Hanteln an der linken Hüfte (95 cm), Ellbogen gebeugt.',
+     'S10': 'Schwung nach rechts: die Arme strecken, die Hanteln ziehen vor dem Körper auf Brusthöhe (125 cm) vorbei.',
+     'R': 'Rumpf 45° nach rechts, Hanteln an der rechten Hüfte.',
+     'S48': 'Gegenrichtung zurück nach links.'},
+    'Becken und Füße, Hanteln waagerecht.',
+    'Füße drehen mit.'),
+   seq_of(_SPC_KEYS),
+   {'cam': [-0.8, -3.4, 1.30], 'target': [0.0, -0.10, 1.00], 'lens': 32},
+   props=_SPC_DB('L', total=0.26, head=0.07, r_head=0.05) + _SPC_DB('R', total=0.26, head=0.07, r_head=0.05),
+   soll={'L': {'knieR': (5, 4)}})
