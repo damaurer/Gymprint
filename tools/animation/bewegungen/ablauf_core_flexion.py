@@ -1030,3 +1030,72 @@ mv('ex-captains-chair-leg-raise', _CC,
    {'cam': [-2.2, -2.6, 1.40], 'target': [0.0, -0.20, 1.00], 'lens': 36},
    props=cc_props(_CC['A']),
    soll={'A': {'ellbogenR': (90, 3)}, 'B': {'huefteR': (90, 4), 'knieR': (0, 4)}})
+
+
+# ---------- #2415 Cocoons ----------
+# Rückenlage, Arme gestreckt hinter dem Kopf. Zusammenrollen: Brust rollt ein (cf_curl), Becken rollt ein (Becken und
+# Beine um den Ansatz der Lende wie roll_legs, Hüftgelenk 8 cm höher), Knie zur Brust (Hüfte 120°, Knie 130°); die Hände
+# umgreifen außen die Schienbeine. Zwischenstellung mit senkrechten Armen, damit sie nicht durch den Boden schwingen.
+CO_THETA, CO_THOR = 12.0, 40.0
+
+
+def _arms_dir(p, d):
+    for sd, sx in (('L', 1), ('R', -1)):
+        v = [d[0] * sx if False else sx * 0.12, d[1], d[2]]
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, v)
+    return p
+
+
+def co_pose(base, f, arms):
+    from ablauf_lib import turn
+    import messung
+    p0 = cf_curl(base, CO_THETA * f, CO_THOR * f, head=10.0 * f)
+    z0 = joint(cf_curl(base, 0.0, 0.0), 'thighR')[2]
+    hip, knee = 120.0 * f, 130.0 * f
+
+    def legs(hw, r):
+        q = dict(p0)
+        for sd in 'LR':
+            q = leg_set(q, sd, hw, knee, -80.0)
+        return turn(q, RC_LOWER, r, 'x')
+
+    r = _bis(lambda r: joint(legs(45.0, r), 'thighR')[2] - (z0 + 0.08 * f), 0.0, -60.0) if f else 0.0
+    if f:
+        hw = _bis(lambda h: messung.winkel(legs(h, r), ROOT0)[0]['huefteR'] - hip, -20.0, 170.0)
+    else:
+        hw = 0.0
+    p = legs(hw, r)
+    if arms == 'over':
+        p = _arms_dir(p, [0.0, 1.0, 0.06])
+    elif arms == 'up':
+        p = _arms_dir(p, [0.0, 0.15, 1.0])
+    else:
+        from lib import fk
+        fr = fk(p, ROOT0)
+        for sd, sx in (('L', 1), ('R', -1)):
+            a, b = fr['shin' + sd]
+            t = [a[i] + (b[i] - a[i]) * 0.45 for i in range(3)]
+            t[0] += sx * 0.07
+            p = arm_exact_(p, sd, t, [sx * 1.0, 0.0, -0.3])
+    return p
+
+
+def co_poses():
+    base = cf_base()
+    return {'A': co_pose(base, 0.0, 'over'), 'M': co_pose(base, 0.5, 'up'), 'B': co_pose(base, 1.0, 'grip')}, base
+
+
+_CO, _CO_B = co_poses()
+mv('ex-cocoons', _CO,
+   ('Rückenlage, Beine gestreckt, Arme gestreckt hinter dem Kopf.',
+    {'M': 'Knie ziehen heran, die Arme schwingen über die Senkrechte nach vorn.',
+     'B': 'Zusammengerollt: Hüfte 120°, Knie 130°, Gesäß 8 cm abgehoben, Brust eingerollt, Hände außen an den '
+          'Schienbeinen; kurz halten.',
+     'A': 'Öffnen: Beine strecken, Arme zurück über den Kopf.'},
+    'Oberer Rücken bleibt beim Einrollen frei.',
+    'Kein Schwung aus den Beinen.'),
+   [['A', 'M', 12], ['M', 'B', 12], ['B', 'B', 10], ['B', 'M', 16], ['M', 'A', 17]],
+   {'cam': [-2.6, -1.2, 1.20], 'target': [0.0, -0.30, 0.35], 'lens': 36},
+   props=[G.matte((0.0, -0.30), 'y')], ground='floor',
+   soll={'B': {'huefteR': (120, 4), 'knieR': (130, 4)}})
