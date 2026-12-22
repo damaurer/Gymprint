@@ -250,3 +250,64 @@ mv('ex-abdominal-draw-in', _DI,
    {'cam': [-3.0, -0.6, 0.70], 'target': [0.0, -0.1, 0.25], 'lens': 40},
    props=[mat(_DI_B)], ground='floor',
    soll={'A': {'knieR': (90, 2)}})
+
+
+# ---------- #2402 Bauchstabilisation auf der Faszienrolle ----------
+# Faszienrolle 90 cm, Ø 15 cm längs unter der Wirbelsäule: Rumpf 15 cm höher als auf der Matte (Schultergelenke 24 cm);
+# Füße flach 30 cm auseinander, so nah, dass die Knie 90° haben; Arme gestreckt 30° seitlich, Hände flach am Boden,
+# dann 2 cm abgehoben. Ausgleich: der Rumpf rollt ±3° um die Rolle (Becken, Rumpf, Kopf, Arme).
+RO_LIFT, RO_R = 0.15, 0.075
+
+
+def ro_pose(roll=0.0, hands_up=0.0):
+    from ablauf_carry import _arm_len, arm_exact
+    from ablauf_lib import ankle_to, turn
+    from lib import TORSO
+    base = cf_base()
+    p = dict(cf_curl(base, 0.0, 0.0))
+    p['dz'] = p.get('dz', 0.0) + RO_LIFT
+    if roll:
+        p = turn(p, list(TORSO) + [b + s for s in 'LR' for b in ('clav', 'upperarm', 'forearm', 'hand')], roll, 'y')
+    for sd, sx in (('L', 1), ('R', -1)):
+        hip = joint(p, 'thigh' + sd)
+
+        def knee(y):
+            q = ankle_to(p, sd, [sx * 0.15, y, 0.088], (0.0, 0.0, 1.0))
+            import messung
+            return messung.winkel(q, ROOT0)[0]['knie' + sd], q
+        lo, hi = hip[1] - 0.85, hip[1] - 0.20
+        for _ in range(30):
+            m = (lo + hi) / 2
+            lo, hi = (m, hi) if knee(m)[0] < 90.0 else (lo, m)
+        p = knee((lo + hi) / 2)[1]
+        p['foot' + sd] = base['foot' + sd]
+        sh = joint(p, 'upperarm' + sd)
+        L = _arm_len(sd) - 1e-4
+        z = 0.072 + hands_up
+        r = math.sqrt(L * L - (sh[2] - z) ** 2)
+        a = math.radians(30.0)
+        p = arm_exact(p, sd, [sh[0] + sx * r * math.sin(a), sh[1] - r * math.cos(a), z], [sx * 0.3, 0.0, 1.0])
+    return p
+
+
+def ro_poses():
+    keys = [(0, 'A', ro_pose(0.0, 0.0)), (19, 'H', ro_pose(0.0, 0.02))]
+    for k, (f, r) in enumerate(((38, 2.5), (60, -1.5), (80, -3.0), (100, 1.0), (122, 3.0))):
+        keys.append((f, 'W%d' % k, ro_pose(r, 0.02)))
+    keys.append((138, 'H2', ro_pose(0.0, 0.02)))
+    return timed(keys, 144)
+
+
+_RO, _RO_KEYS = ro_poses()
+_RO_Y = joint(_RO['A'], 'thighR')[1]          # Rolle vom Kreuzbein bis über den Hinterkopf
+mv('ex-abdominal-stabilization', _RO,
+   ('Wirbelsäule längs auf der Faszienrolle (90 cm, Ø 15 cm), Hinterkopf und Kreuzbein liegen auf; Knie 90°, Füße '
+    'flach 30 cm auseinander; Arme 30° seitlich, Handflächen am Boden.',
+    {'H': 'Bauch fest, die Hände heben 2 cm ab.',
+     'W0': 'Kleine Ausgleichsbewegungen: der Rumpf rollt höchstens 3° nach links und rechts, die Rolle bleibt liegen.'},
+    'Rolle, Füße, Lendenwirbelsäule neutral.',
+    'Hohlkreuz; Hände stützen; von der Rolle rollen.'),
+   seq_of(_RO_KEYS),
+   {'cam': [-2.2, -1.9, 0.90], 'target': [0.0, -0.15, 0.25], 'lens': 38},
+   props=[G.matte((0.0, 0.0), 'y'), G.rohr([0.0, _RO_Y - 0.05, RO_R], [0.0, _RO_Y + 0.85, RO_R], RO_R, '#3A4C6E')],
+   soll={'A': {'knieR': (90, 2)}})
