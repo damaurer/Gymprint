@@ -2184,7 +2184,7 @@
   "motion": "m-high-row-kneel-one"
  },
  "ex-kneeling-squat": {
-  "motion": "m-squat-kneeling"
+  "motion": "a-kneeling-squat"
  },
  "ex-kneeling-superman": {
   "motion": "m-bird-dog"

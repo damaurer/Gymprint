@@ -2166,3 +2166,62 @@ mv('ex-kettlebell-turkish-get-up-squat-style', _TS,
    {'cam': [-2.6, -2.4, 1.00], 'target': [0.0, -0.15, 0.60], 'lens': 40},
    props=LU.kb_rack_props('R', LU.TG_KB_COLOR) if hasattr(LU, 'kb_rack_props') else (),
    soll={'Q': {'knieR': (128, 2), 'rumpf': (20, 2)}, 'S2': {'griffR': (None, None, 205)}})
+
+
+# ---------- #2347 Kniebeuge im Kniestand ----------
+# Langhantel 2 × 20 kg aus dem Power Rack (Haken 88 cm) auf dem oberen Trapez, Hände 75 cm. Kniestand auf der Matte,
+# Unterschenkel und Fußrücken flach, Oberschenkel senkrecht. Zurücksetzen um die Knie: Oberschenkel 63° nach hinten
+# (Knie 150°), Rumpf 40° vor (Hüfte 100°), Gesäß an den Waden; aufrichten.
+KS_X, KS_Z = 0.15, 0.07           # Kniegelenke 30 cm auseinander, 7 cm hoch (Matte 1 cm)
+
+
+def ks_body(a, lean):
+    """Kniestand mit flachen Unterschenkeln und Fußrücken: Oberschenkel a Grad aus der Senkrechten nach hinten (Knie
+    90 + a), Rumpf lean vor."""
+    from ablauf_lib import body
+    r = math.radians(a)
+    p = body((0.0, 0.45 * math.sin(r), KS_Z + 0.45 * math.cos(r)), lean, head=-lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * KS_X - h[0], -h[1], KS_Z - h[2]])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 1.0, -0.02])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, 1.0, -0.25])
+    return p
+
+
+KS_TOP, KS_LOW = (0.0, 0.0), (63.0, 40.0)
+
+
+def ks_pose(s):
+    return OL['lb_back'](ks_body(*[KS_TOP[i] + (KS_LOW[i] - KS_TOP[i]) * s for i in range(2)]), SQ_GX, 0.05, 0.04)
+
+
+def ks_poses():
+    T = ks_pose(0.0)
+    keys = [(0, 'T', T)]
+    for f in range(5, 38, 5):
+        keys.append((f, 'D%d' % f, ks_pose(0.5 - 0.5 * math.cos(math.pi * f / 38))))
+    B = ks_pose(1.0)
+    keys += [(38, 'B', B), (43, 'B1', B)]
+    for f in range(48, 72, 5):
+        keys.append((f, 'U%d' % f, ks_pose(0.5 + 0.5 * math.cos(math.pi * (f - 43) / 29))))
+    keys.append((72, 'T1', T))
+    return timed(keys, 82)
+
+
+_KS, _KS_KEYS = ks_poses()
+mv('ex-kneeling-squat', _KS,
+   ('Kniestand auf der Matte: Knie 30 cm auseinander, Unterschenkel und Fußrücken flach, Oberschenkel senkrecht '
+    '(Hüftgelenk 52 cm); Langhantel 2 × 20 kg aus dem Rack (Haken 88 cm) auf dem oberen Trapez (107 cm), Hände 75 cm.',
+    {'D19': 'Zurücksetzen: Gesäß sinkt nach hinten unten, der Rumpf neigt sich.',
+     'B': 'Unten: Knie 150°, Hüfte 100°, Rumpf 40° vor; Hüftgelenk 30 cm, 40 cm hinter den Knien, Gesäß an den Waden; '
+          'Stange 70 cm.',
+     'U58': 'Aufrichten: Hüfte streckt nach vorn oben, bis die Oberschenkel senkrecht sind.'},
+    'Knie und Unterschenkel am Boden, Rücken gerade.',
+    'Hohlkreuz oben; Knie heben ab.'),
+   seq_of(_KS_KEYS),
+   {'cam': [-2.3, -1.5, 1.50], 'target': [0.0, 0.12, 0.45], 'lens': 32},
+   props=_GR.langhantel('BB', scheibe=SQ_PLATE) + _GR.rack(0.0, -0.55, haken=0.88, ablage=0.60) +
+   [_GR.quader(-0.35, 0.35, -0.20, 0.60, 0.0, 0.01, '#2A2F3A')],
+   ground='clamp',
+   soll={'B': {'knieR': (150, 2), 'rumpf': (40, 2), 'huefteR': (100, 3)}, 'T': {'knieR': (90, 2)}})

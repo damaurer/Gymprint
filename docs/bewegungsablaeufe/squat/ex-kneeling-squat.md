@@ -15,13 +15,14 @@ unter den Knien.
 ## Ausgangsposition
 
 Kniestand auf der Matte: Knie 30 cm auseinander, Unterschenkel und Fußrücken flach am Boden (Zehen gestreckt),
-Oberschenkel senkrecht, Hüftgelenk 50 cm hoch; Stange auf dem oberen Trapez, 104 cm hoch, Hände 75 cm,
+Oberschenkel senkrecht, Hüftgelenk 52 cm hoch; Stange auf dem oberen Trapez, 107 cm hoch, Hände 75 cm,
 Schulterblätter zusammen, Blick geradeaus.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
 1. **Zurücksetzen (0,0–1,6 s):** Hüfte beugt 0 → 100°, Knie 90 → 150°, Rumpf neigt 0 → 40° vor; Gesäß sinkt nach
-   hinten unten, bis es die Waden berührt (Hüftgelenk 50 → 22 cm, 15 cm nach hinten). Stange 104 → 78 cm.
+   hinten unten, bis es die Waden berührt (Hüftgelenk 52 → 30 cm, 40 cm nach hinten: der Oberschenkel dreht um
+   das Knie 60° nach hinten). Stange 107 → 70 cm.
 2. **Umkehr (1,6–1,8 s).**
 3. **Aufrichten (1,8–3,0 s):** Gesäß spannt, Hüfte streckt nach vorn oben, bis die Oberschenkel wieder senkrecht sind.
 4. **Oben (3,0–3,4 s).**
@@ -30,8 +31,8 @@ Schulterblätter zusammen, Blick geradeaus.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 104 cm | 78 cm, 6 cm hinten | Bogen |
-| Hüftgelenk | 50 cm | 22 cm, 15 cm hinten | Bogen nach hinten unten |
+| Stange | 107 cm | 70 cm, 8 cm hinten | Bogen |
+| Hüftgelenk | 52 cm | 30 cm, 40 cm hinten | Bogen um die Knie nach hinten unten |
 
 ## Bleibt ruhig
 
@@ -43,4 +44,4 @@ Hohlkreuz oben; Knie heben ab.
 
 ## Kamera
 
-Profil von rechts, Höhe 60 cm.
+Halbprofil rechts vorn, Höhe 150 cm, leicht von oben (im Profil verdecken Scheiben und Rack den Körper).
