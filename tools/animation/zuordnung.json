@@ -3862,7 +3862,7 @@
   "motion": "m-deadlift"
  },
  "ex-speed-squats": {
-  "motion": "m-squat-back"
+  "motion": "a-speed-squats"
  },
  "ex-spell-caster": {
   "motion": "m-spell-caster"

@@ -4359,3 +4359,43 @@ mv('ex-speed-box-squat', _SBX,
    _GR.kasten(0.0, BX_BOX_Y + 0.40, hoehe=BX_BOX_H, breit=0.60, tief=0.40) +
    _GR.rack_band('BB', 0.70, farbe='#7A4FC4', breit=0.018),
    soll={'B': {'knieR': (BX_LOW[0], 2), 'huefteR': (115, 2), 'rumpf': (50, 2)}, 'T': {'knieR': (4, 2)}})
+
+
+# ---------- #2380 Schnelle Kniebeugen ----------
+# Langhantel 2 × 10 kg (Bumper Ø 45 cm) im Power Rack; wie Kniebeuge: Fersen 40 cm, Fußspitzen 15° außen, Stange auf
+# dem oberen Trapez über der Fußmitte (147 cm), Hände 75 cm. Absenken gebremst in 1,2 s bis Knie 115°, Rumpf 40° vor
+# (Hüftgelenk 48 cm, Stange 88 cm), sofort umkehren, explosiv aufrichten in 0,6 s, am Ende Fersen 2 cm hoch (Stange
+# 149 cm), in 0,3 s wieder ab.
+SPQ_TOP, SPQ_LOW = (4.0, 2.0), (115.0, 40.0)
+SPQ_PLATE = (0.225, 0.045, '#1C1E24')   # 10 kg Bumper, Ø 45 cm
+
+
+def spq_poses():
+    def at(a, b, s, heel=0.0):
+        return sq_back(*[a[i] + (b[i] - a[i]) * s for i in range(2)], heel=heel)
+    T = at(SPQ_TOP, SPQ_LOW, 0.0)
+    keys = [(0, 'T', T)]
+    for f in range(5, 29, 5):
+        keys.append((f, 'D%d' % f, at(SPQ_TOP, SPQ_LOW, 0.5 - 0.5 * math.cos(math.pi * f / 29))))
+    keys += [(29, 'B', at(SPQ_TOP, SPQ_LOW, 1.0))]
+    for f in range(32, 46, 3):
+        s = math.sin(0.5 * math.pi * (f - 29) / 17)
+        keys.append((f, 'U%d' % f, at(SPQ_LOW, SPQ_TOP, s, heel=0.02 * max(0.0, (s - 0.8) / 0.2))))
+    keys += [(46, 'H', at(SPQ_LOW, SPQ_TOP, 1.0, heel=0.02)), (53, 'T1', T)]
+    return timed(keys, 53)
+
+
+_SPQ, _SPQ_KEYS = spq_poses()
+mv('ex-speed-squats', _SPQ,
+   ('Langhantel 2 × 10 kg (Bumper) aus dem Power Rack; Stange auf dem oberen Trapez über der Fußmitte (147 cm), Hände '
+    '75 cm im Obergriff; Fersen 40 cm, Fußspitzen 15° außen.',
+    {'D15': 'Zügig, aber gebremst absenken: Becken zurück und hinunter, Knie über die Fußspitzen.',
+     'B': 'Unten: Knie 115°, Rumpf 40° vor, Hüftgelenk 48 cm; Stange 88 cm; sofort umkehren.',
+     'U38': 'Explosiv aufrichten, die Stange bleibt auf dem Rücken.',
+     'H': 'Oben: Fersen kurz 2 cm hoch, Fußballen am Boden; Stange 149 cm.'},
+    'Stange auf dem Rücken, Griff.',
+    'Abspringen; Stange hebt vom Rücken ab.'),
+   seq_of(_SPQ_KEYS),
+   {'cam': [-1.9, -2.9, 1.00], 'target': [0.0, 0.05, 0.85], 'lens': 30},
+   props=_GR.langhantel('BB', scheibe=SPQ_PLATE) + _GR.rack(0.0, 0.45, haken=1.37, ablage=0.60),
+   soll={'B': {'knieR': (115, 2), 'rumpf': (40, 2)}, 'T': {'knieR': (4, 2)}})
