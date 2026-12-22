@@ -17,7 +17,7 @@ Rückenlage, Knie 90°, Füße fixiert; Scheibe senkrecht auf der Brust, Hände 
 ## Ablauf (eine Wiederholung 3,6 s)
 
 1. **Aufsitzen (0,0–1,2 s):** Rumpf bis 75°; gleichzeitig strecken die Arme die Scheibe nach oben bis über den Kopf
-   (Arme senkrecht über den Schultern, Scheibe 120 cm hoch).
+   (Arme senkrecht über den Schultern, Scheibenmitte 114 cm hoch).
 2. **Oben (1,2–1,5 s).**
 3. **Zurück (1,5–3,6 s):** Scheibe zurück zur Brust, Rumpf sinkt bis 20° (Schulterblätter berühren den Boden nicht).
 
@@ -25,8 +25,8 @@ Rückenlage, Knie 90°, Füße fixiert; Scheibe senkrecht auf der Brust, Hände 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Scheibe | 25 cm | 120 cm | Bogen nach oben |
-| Schultergelenk | 8 cm (danach 20 cm) | 55 cm | Bogen |
+| Scheibenmitte | 47 cm (Rumpf 20°) | 114 cm | Bogen nach oben |
+| Schultergelenk | 26 cm (Rumpf 20°) | 53 cm | Bogen |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Ganz ablegen zwischen den Wiederholungen.
 
 ## Kamera
 
-Profil von rechts, Höhe 70 cm.
+Von vorn rechts 45°, Höhe 110 cm (im Profil steht die Scheibe auf der Kante und ist nicht zu sehen).

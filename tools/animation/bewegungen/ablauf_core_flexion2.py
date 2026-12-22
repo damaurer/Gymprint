@@ -599,3 +599,67 @@ mv('ex-one-arm-medicine-ball-slam', _OS1,
    {'cam': [-2.4, -2.2, 1.10], 'target': [0.0, -0.30, 0.95], 'lens': 30},
    props=[{'t': 'ball', 'r': OS1_R, 'pt': 'BALL', 'color': '#2A2D33'}],
    soll={'A': {'knieR': (18, 4), 'knieL': (12, 4)}, 'R': {'griffR': (None, None, 121)}})
+
+
+# ---------- #2458 Otis-Up ----------
+# Rückenlage, Knie 90°, Füße unter der Rolle. Hantelscheibe 10 kg (Ø 33 cm) senkrecht auf der Brust (Fläche quer zur
+# Wirbelsäule), Hände an 3 und 9 Uhr. Der Rumpf richtet sich von 20° (Linie Hüfte–Schulter) bis 75° auf (Brust 10°
+# eingerollt); zugleich drücken die Arme die Scheibe bis senkrecht über die Schultern. Pose-Punkte PL0/PL1 (Dicke).
+OT_R = 0.165
+OT_THOR = 10.0
+
+
+def ot_pose(base, line, u):
+    """line: Linie Hüfte–Schulter in Grad; u: Armweg 0 (Scheibe auf der Brust) … 1 (Arme senkrecht)."""
+    from ablauf_carry import _arm_len, arm_exact
+    th = _bis(lambda t: bf_line(cf_curl(base, t, OT_THOR))[0] - line, -20.0, 110.0)
+    p = cf_curl(base, th, OT_THOR)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    a = math.radians(line)
+    sp, nf = [0.0, math.cos(a), math.sin(a)], [0.0, -math.sin(a), math.cos(a)]
+    c0 = [S[i] - 0.12 * sp[i] + (0.10 + OT_R) * nf[i] for i in range(3)]
+    gx = OT_R + 0.01
+    zt = []
+    for sd in 'LR':                    # Ziel knapp außer Reichweite beider Arme: beide gestreckt
+        Ss = joint(p, 'upperarm' + sd)
+        dx, dy = gx - abs(Ss[0]), S[1] - Ss[1]
+        zt.append(Ss[2] + math.sqrt(_arm_len(sd) ** 2 - dx * dx - dy * dy) + 0.002)
+    c1 = [0.0, S[1], max(zt)]
+    w = 0.5 - 0.5 * math.cos(math.pi * u)
+    c = [c0[i] + (c1[i] - c0[i]) * w for i in range(3)]
+    n = [sp[i] * (1 - w) + (0.0, 1.0, 0.0)[i] * w for i in range(3)]
+    k = math.sqrt(sum(v * v for v in n))
+    n = [v / k for v in n]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * gx, c[1], c[2]], [sx * 1.0, 0.0, -0.4])
+    q = dict(p)
+    for kk, sg in (('0', -1), ('1', 1)):
+        q.update({'PL' + kk + ax: c[i] + sg * 0.0125 * n[i] for i, ax in enumerate('xyz')})
+    return q
+
+
+def ot_poses():
+    base = cf_base()
+
+    def at(e):
+        e = round(e, 4)
+        return ot_pose(base, 20.0 + 55.0 * e, e)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 29))) for f in (0, 6, 12, 18, 24)]
+    keys += [(29, 'O', at(1.0)), (36, 'O2', at(1.0))]
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 36) / 50))) for f in (46, 56, 66, 76)]
+    return timed(keys, 86), base
+
+
+(_OT, _OT_KEYS), _OT_B = ot_poses()
+mv('ex-otis-up', _OT,
+   ('Rückenlage auf der Matte, Knie 90°, Füße unter einer festen Rolle; Hantelscheibe 10 kg senkrecht auf der Brust, '
+    'Hände an 3 und 9 Uhr; Rumpf 20° angehoben.',
+    {'U12': 'Aufsitzen, zugleich strecken die Arme die Scheibe nach oben.',
+     'O': 'Oben: Rumpf 75°, Arme senkrecht über den Schultern, Scheibe über dem Kopf.',
+     'D56': 'Scheibe zurück zur Brust, Rumpf sinkt bis 20°; die Schulterblätter berühren den Boden nicht.'},
+    'Füße, Gesäß.',
+    'Ganz ablegen zwischen den Wiederholungen.'),
+   seq_of(_OT_KEYS),
+   {'cam': [-2.4, -2.2, 1.10], 'target': [0.0, 0.0, 0.50], 'lens': 35},
+   props=[mat(_OT_B), {'t': 'line', 'from': 'p:PL0', 'to': 'p:PL1', 'r': OT_R, 'color': '#24272F'}] + foot_roll(_OT_B),
+   ground='floor', soll={'O': {'ellbogenR': (2, 3)}})
