@@ -18,9 +18,10 @@ Rückenlage, Hüfte und Knie 90°, Unterschenkel waagrecht 54 cm über dem Boden
 
 ## Position (gehalten)
 
-Handflächen auf den Oberschenkeln knapp vor den Knien, Arme gestreckt (Schulter 45°: mit liegendem Kopf und
-liegenden Schultern reichen die Hände nur so an die Knie, bei 75° stünden sie 30 cm davor in der Luft); Hände drücken nach unten-vorn,
-Knie drücken zurück zu den Händen; keine Bewegung. Lendenwirbelsäule flach am Boden, Bauchwand sichtbar fest.
+Handflächen auf den Oberschenkeln knapp vor den Knien, Arme gestreckt (Schulter 45°: mit liegendem Kopf und liegenden
+Schultern reichen die Hände nur so an die Knie, bei 75° stünden sie 30 cm davor in der Luft); Hände drücken nach
+unten-vorn, Knie drücken zurück zu den Händen; keine Bewegung. Lendenwirbelsäule flach am Boden, Bauchwand sichtbar
+fest.
 
 ## Ablauf (Clip 5,0 s; im Training 10 s)
 
