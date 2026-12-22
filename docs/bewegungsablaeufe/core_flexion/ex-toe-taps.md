@@ -13,11 +13,11 @@ wieder hoch.
 
 ## Ausgangsposition
 
-Rückenlage, Arme neben dem Körper, Hüfte 90°, Knie 90°, Unterschenkel waagrecht 45 cm hoch.
+Rückenlage, Arme neben dem Körper, Hüfte 90°, Knie 90°, Unterschenkel waagrecht 55 cm hoch.
 
 ## Ablauf (eine Wiederholung beidseitig 4,0 s)
 
-1. **Rechts tippen (0,0–1,0 s):** rechte Hüfte 90 → 35°, Knie bleibt 90°; rechte Zehen tippen 50 cm vor dem Gesäß auf.
+1. **Rechts tippen (0,0–1,0 s):** rechte Hüfte 90 → 41°, Knie bleibt 90°; rechte Zehen tippen 77 cm vor dem Hüftgelenk auf.
 2. **Zurück (1,0–2,0 s).**
 3. **Links (2,0–4,0 s).**
 
@@ -25,7 +25,7 @@ Rückenlage, Arme neben dem Körper, Hüfte 90°, Knie 90°, Unterschenkel waagr
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Zehen | 45 cm hoch | Boden | Bogen um die Hüfte |
+| Rechte Zehen | 63 cm hoch | Boden | Bogen um die Hüfte |
 
 ## Bleibt ruhig
 

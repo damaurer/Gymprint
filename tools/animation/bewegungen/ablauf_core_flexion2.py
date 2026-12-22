@@ -1786,3 +1786,42 @@ mv('ex-suspended-reverse-crunch', _SRV,
    props=srv_props(),
    soll={'A': {'ellbogenR': (3, 4), 'schulterR': (None, None, 59)},
          'O': {'knieR': (120, 3), 'huefteR': (110, 3), 'ellbogenR': (3, 4)}})
+
+
+# ---------- #2480 Zehen tippen ----------
+# Rückenlage, Arme neben dem Körper; Tischposition (Oberschenkel senkrecht, Knie 90°, Unterschenkel waagrecht). Ein Bein
+# senkt sich bei gleichbleibendem Knie, bis die Zehen den Boden antippen (Oberschenkel TT_WORLD über dem Boden).
+TT_FOOT = -30.0
+
+
+def tt_pose(base, arms, world_r, world_l):
+    from lib import fk
+    p = roll_legs(base, 0.0, world=90.0, knee=90.0, foot=TT_FOOT)
+    p = leg_set(p, 'R', world_r, 90.0, TT_FOOT)
+    p = leg_set(p, 'L', world_l, 90.0, TT_FOOT)
+    for sd in 'LR':
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = arms[b + sd]
+    return p
+
+
+def tt_world(base, arms):
+    from lib import fk
+    return _bis(lambda w: fk(tt_pose(base, arms, w, 90.0), ROOT0)['footR'][1][2] - 0.025, 90.0, 20.0)
+
+
+TT_WORLD = 40.72                               # tt_world(): Zehen tippen auf, Hüfte 41°
+_TT_B = cf_base()
+_TT_ARMS = arms_side(roll_legs(_TT_B, 0.0, world=90.0, knee=90.0, foot=TT_FOOT))
+_TT = {'A': tt_pose(_TT_B, _TT_ARMS, 90.0, 90.0), 'R': tt_pose(_TT_B, _TT_ARMS, TT_WORLD, 90.0),
+       'L': tt_pose(_TT_B, _TT_ARMS, 90.0, TT_WORLD)}
+mv('ex-toe-taps', _TT,
+   ('Rückenlage auf der Matte, Arme neben dem Körper; Oberschenkel senkrecht, Knie 90°, Unterschenkel waagrecht.',
+    {'R': 'Das rechte Bein senkt sich mit gleichbleibendem Knie, bis die Zehen den Boden antippen (Hüfte 41°).',
+     'L': 'Dasselbe links.'},
+    'Rücken flach, linkes Bein in der Tischposition.',
+    'Hohlkreuz; Knie strecken.'),
+   [['A', 'R', 24], ['R', 'A', 24], ['A', 'L', 24], ['L', 'A', 24]],
+   {'cam': [-2.6, -1.2, 1.10], 'target': [0.0, -0.45, 0.35], 'lens': 34},
+   props=[mat(_TT_B)], ground='floor',
+   soll={'A': {'knieR': (90, 2), 'huefteR': (90, 2)}, 'R': {'knieR': (90, 2), 'huefteR': (41, 2), 'huefteL': (90, 2)}})

@@ -4253,7 +4253,7 @@
   "motion": "a-tire-flip"
  },
  "ex-toe-taps": {
-  "motion": "m-toe-taps"
+  "motion": "a-toe-taps"
  },
  "ex-toe-touch": {
   "motion": "m-toe-touch"
