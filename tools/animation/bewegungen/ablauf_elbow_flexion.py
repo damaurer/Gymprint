@@ -1725,3 +1725,18 @@ mv('ex-finger-curls', _FC,
      'A': 'Zurück, Handgelenke 30° nach unten.'},
     'Unterarme auf den Oberschenkeln.', 'Gesäß auf der Bank, Füße flach am Boden.'),
    seq_of(_FC_SEQ), WC_CAM, props=wc_props())
+
+
+# ---------- #2841 Curl auf der Schrägbank im Neutralgriff ----------
+IB_SOLL = {'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'rumpf': (-45, 3),
+                 'schulterR': {'xyz': (None, None, 93), 'tol': 5}, 'griffR': {'xyz': (None, None, 31), 'tol': 5}},
+           'O': {'ellbogenR': IB_FLEX, 'ellbogenL': IB_FLEX, 'griffR': {'xyz': (None, None, 87), 'tol': 5}}}
+_FIB, _FIB_SEQ = track(lambda v: ib_pose(v, v, turn=90.0), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-flexor-incline-dumbbell-curls', _FIB,
+   ('Hantelbank Lehne 45°, Sitz 15°: Gesäß in der Ecke, Rücken und Hinterkopf an der Lehne, Füße flach; zwei '
+    'Kurzhanteln 10 kg im Neutralgriff (Handflächen zueinander), Arme hängen senkrecht.',
+    {'O': 'Beide Ellbogen beugen auf 135°, die Hanteln steigen im Halbkreis um die Ellbogen vor die Schultern (87 cm), '
+          'die Hände drehen nicht; kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme senkrecht, Rücken an der Lehne, Hand dreht nicht.', 'Füße flach am Boden.'),
+   seq_of(_FIB_SEQ), IB_CAM, props=ib_props(), soll=IB_SOLL)

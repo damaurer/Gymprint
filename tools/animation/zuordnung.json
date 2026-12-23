@@ -1477,7 +1477,7 @@
   "motion": "m-machine-press"
  },
  "ex-flexor-incline-dumbbell-curls": {
-  "motion": "m-curl-incline"
+  "motion": "a-flexor-incline-dumbbell-curls"
  },
  "ex-floor-dips": {
   "motion": "m-floor-dip"
