@@ -3014,3 +3014,18 @@ mv('ex-seated-one-arm-dumbbell-palms-up-wrist-curl', _SOU,
     'Unterarm auf dem Oberschenkel, linke Hand.', 'Gesäß auf der Bank, Füße flach am Boden.'),
    seq_of(_SOU_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('R', 8),
    soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
+
+
+# ---------- #2887 Handgelenkcurl mit der Langhantel im Sitz ----------
+_SPU, _SPU_SEQ = track(lambda v: wc_pose(v, palm_up=True), ('A', 0.0),
+                       [('D', 24, -60.0), ('U', 24, 70.0), ('U2', 10, 70.0), ('A', 14, 0.0)])
+mv('ex-seated-palm-up-barbell-wrist-curl', _SPU,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; Unterarme '
+    'liegen der Länge nach auf den Oberschenkeln, Handgelenke 3 cm vor den Knien; Langhantel 20 kg im Untergriff, '
+    'Hände 40 cm.',
+    {'D': 'Handgelenke strecken nach unten (60°), die Stange sinkt 8 cm unter Kniehöhe (47 cm).',
+     'U': 'Handgelenke beugen bis 70° nach oben, Handflächen zum Rumpf (62 cm); kurz halten.',
+     'A': 'Zurück in die Mitte.'},
+    'Unterarme auf den Oberschenkeln, Ellbogen, Rumpf.', 'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_SPU_SEQ), WC_CAM, props=wc_props(),
+   soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})

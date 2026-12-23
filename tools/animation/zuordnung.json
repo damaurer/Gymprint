@@ -3445,7 +3445,7 @@
   "motion": "m-seated-side-bend"
  },
  "ex-seated-palm-up-barbell-wrist-curl": {
-  "motion": "m-wrist-curl-seated"
+  "motion": "a-seated-palm-up-barbell-wrist-curl"
  },
  "ex-seated-palms-down-barbell-wrist-curl": {
   "motion": "m-wrist-curl-seated"
