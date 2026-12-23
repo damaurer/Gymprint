@@ -2575,7 +2575,7 @@
   "motion": "a-mixed-grip-chin"
  },
  "ex-modified-pulldown": {
-  "motion": "m-pulldown-incline-chest"
+  "motion": "a-modified-pulldown"
  },
  "ex-monster-walk": {
   "motion": "a-monster-walk"

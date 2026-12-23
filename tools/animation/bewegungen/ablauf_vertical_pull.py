@@ -2042,3 +2042,54 @@ mv('ex-mixed-grip-chin', _MG,
    {'cam': [-0.6, -4.0, 1.75], 'target': [0.0, 0.0, 1.70], 'lens': 32},
    props=G.klimmzugstange(0.0),
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)}, 'O': {'schulterR': (None, None, 214)}})
+
+
+# ---------- #2689 Latziehen brustgestützt auf der Schrägbank ----------
+# Schrägbank 45° umgedreht vor der Latzugstation (ablauf_horizontal_pull.ics_body/ics_props: Brust auf der Lehne, Kinn
+# über der Oberkante, Füße am Boden); die Station steht vor der Person (geraete.latzug ohne Sitz, gespiegelt: Säule
+# vorn, Rolle über der Stange). Obergriff 35 cm, Arme gestreckt 45° nach vorn oben in Verlängerung des Rumpfes; Zug
+# bis vor die Brust an der Lehnenkante.
+MP_GX = 0.175
+MP_BODY = HP['ics_body'](45)
+MP_S = _sh_mid(MP_BODY)
+
+
+def mp_top():
+    S = joint(MP_BODY, 'upperarmL')
+    L = CA['_arm_len']('L') - 1e-4
+    r = math.sqrt(L * L - (MP_GX - S[0]) ** 2)
+    return [0.0, S[1] - r * math.sqrt(0.5), S[2] + r * math.sqrt(0.5)]
+
+
+MP_TOP = mp_top()
+MP_END = [0.0, MP_S[1] - 0.14, 1.12]
+MP_ROLLE_Y = round(MP_TOP[1] - 0.10, 4)
+
+
+def mp_pose(e):
+    e = round(e, 4)
+    bar = [MP_TOP[i] + (MP_END[i] - MP_TOP[i]) * e for i in range(3)]
+    return lz_set(MP_BODY, bar, MP_GX, lambda sx: [sx * 0.5, 0.6, -1.0])
+
+
+def mp_props(a):
+    rolle = [0.0, MP_ROLLE_Y, 2.25]
+    l0 = round(math.dist(rolle, [a['LBx'], a['LBy'], a['LBz']]), 4)
+    station = G.latzug(-MP_ROLLE_Y, pt='LB', l0=l0, saeule=0.30, ohne_sitz=True)
+    return HP['ics_props'](45)[:-1] + [HP['_spiegel'](o) for o in station]
+
+
+_MP, _MP_KEYS = _updown(mp_pose, 31, 7, 48)
+mv('ex-modified-pulldown', _MP,
+   ('Schrägbank 45° vor der Latzugstation, Lehne zum Zug: Brust auf der Lehne, Kinn über der Oberkante, Füße am Boden; '
+    'Obergriff an der Latzugstange, Handmitten 35 cm, Arme gestreckt 45° nach vorn oben (Stange 151 cm).',
+    {'O': 'Ziehen: Ellbogen nach unten an den Rumpf; Stange vor die Brust an der Lehnenkante (112 cm).',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind.'},
+    'Brust auf der Lehne.',
+    'Oberkörper hebt von der Lehne ab.'),
+   seq_of(_MP_KEYS),
+   {'cam': [-3.4, -0.40, 1.30], 'target': [0.0, -0.45, 1.10], 'lens': 32},
+   props=mp_props(_MP['A']),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (46, 3), 'griffR': (None, None, 151)},
+         'O': {'griffR': (None, None, 112)}})
