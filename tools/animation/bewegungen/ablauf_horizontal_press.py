@@ -2946,3 +2946,90 @@ mv('ex-flat-machine-press', _CPM,
    {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.10, 0.90], 'lens': 32},
    props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
                        {'L': [round(v, 4) for v in cpm_bearing(1)], 'R': [round(v, 4) for v in cpm_bearing(-1)]}))
+
+
+# ---------- #2963 Bodensenken ----------
+# Sitz auf der Matte, Hände flach 20 cm hinter dem Gesäß (Griffmitte 30 cm hinter den Hüftgelenken), Finger nach vorn,
+# 40 cm auseinander; Füße flach zusammen, fest. Oben: Gesäß 10 cm über dem Boden (Hüftgelenke 19 cm), Arme gestreckt
+# (Neigung per Bisektion, Schultergelenke 59 cm senkrecht über den Handgelenken). Unten: Gesäß 3 cm (Hüftgelenke 12 cm),
+# Schultergelenke senkrecht darunter, Ellbogen 90° nach hinten (Hüftlage und Neigung per Bisektion).
+FLD_HX = 0.20
+FLD_HAND = (0.30, 0.05)                        # Griffmitte der flachen Hand (y, z)
+FLD_WRIST = 0.072                              # Handgelenk hinter der Griffmitte
+FLD_HZ = (0.20, 0.132)                       # Wurzel; Hüftgelenke dann 19 bzw. 12 cm
+FLD_ANKLE = (0.07, -0.593, 0.088)              # Knie oben 90°
+
+
+def _fld_trunk(hy, hz, lean):
+    from ablauf_lib import body
+    return body((0.0, hy, hz), lean)
+
+
+def _fld_lean_for(hy, hz, sy):
+    """Neigung (vor +), bei der die Schultergelenke bei y = sy liegen (zurück = weiter hinten)."""
+    lo, hi = -85.0, 10.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (lo, m) if joint(_fld_trunk(hy, hz, m), 'upperarmR')[1] < sy else (m, hi)
+    return (lo + hi) / 2
+
+
+def _fld_full(hy, hz, lean):
+    from ablauf_lib import ankle_to, hand_to
+    p = _fld_trunk(hy, hz, lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * FLD_ANKLE[0], FLD_ANKLE[1], FLD_ANKLE[2]], pole=(sx * 0.1, -1.0, 1.0))
+        p = hand_to(p, sd, [sx * FLD_HX, FLD_HAND[0], FLD_HAND[1]], [sx * 0.15, 1.0, 0.3],
+                    hand=[0.0, -1.0, -0.02])
+    return p
+
+
+def _fld_elbow(p, sd='R'):
+    from lib import fk
+    f = fk(p, ROOT0)
+    a, b = f['upperarm' + sd], f['forearm' + sd]
+    u = [a[1][i] - a[0][i] for i in range(3)]
+    v = [b[1][i] - b[0][i] for i in range(3)]
+    c = sum(u[i] * v[i] for i in range(3)) / math.sqrt(sum(x * x for x in u) * sum(x * x for x in v))
+    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
+def fld_solve():
+    """Oben: Neigung, bei der der rechte Ellbogen 3° hat; unten: Hüftlage (y) mit Schultergelenken senkrecht unter
+    den oberen, bei der die Ellbogen 90° haben."""
+    lo, hi = -85.0, 10.0
+    for _ in range(24):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if _fld_elbow(_fld_full(0.0, FLD_HZ[0], m)) > 3.0 else (lo, m)
+    lean0 = (lo + hi) / 2
+    sy = joint(_fld_trunk(0.0, FLD_HZ[0], lean0), 'upperarmR')[1]
+    lo, hi = -0.25, 0.25
+    for _ in range(24):
+        m = (lo + hi) / 2
+        ln = _fld_lean_for(m, FLD_HZ[1], sy)
+        lo, hi = (m, hi) if _fld_elbow(_fld_full(m, FLD_HZ[1], ln)) > 90.0 else (lo, m)
+    hy1 = (lo + hi) / 2
+    return lean0, hy1, _fld_lean_for(hy1, FLD_HZ[1], sy)
+
+
+FLD_LEAN0, FLD_HY1, FLD_LEAN1 = fld_solve()
+
+
+def fld_pose(e):
+    e = round(e, 4)
+    return _fld_full(FLD_HY1 * e, FLD_HZ[0] + (FLD_HZ[1] - FLD_HZ[0]) * e, FLD_LEAN0 + (FLD_LEAN1 - FLD_LEAN0) * e)
+
+
+_FLD, _FLD_KEYS = _updown(lambda e: fld_pose(1.0 - e), 19, 0, 29)
+_FLD['P'] = fld_pose(1.0)
+_FLD_KEYS = _FLD_KEYS + [('P', 10)]
+mv('ex-floor-dips', _FLD,
+   ('Sitz auf der Matte; Hände flach 20 cm hinter dem Gesäß, Finger nach vorn, 40 cm auseinander; Knie 90°, Füße flach '
+    'zusammen.',
+    {'O': 'Oben: Arme gestreckt, Gesäß 10 cm über dem Boden, Schultergelenke 59 cm.',
+     'P': 'Unten: Ellbogen 90° nach hinten, Gesäß 3 cm über dem Boden, kurz halten.'},
+    'Füße.',
+    'Gesäß setzt ab.'),
+   seq_of(_FLD_KEYS),
+   {'cam': [-2.4, -0.30, 0.50], 'target': [0.0, -0.05, 0.30], 'lens': 32},
+   props=[G.matte((0.0, -0.15), laengs='y')])

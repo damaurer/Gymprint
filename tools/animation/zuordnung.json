@@ -1481,7 +1481,7 @@
   "motion": "m-curl-incline"
  },
  "ex-floor-dips": {
-  "motion": "m-floor-dip"
+  "motion": "a-floor-dips"
  },
  "ex-floor-glider-hamstring-curls": {
   "motion": "a-floor-glider-hamstring-curls"
