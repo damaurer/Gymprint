@@ -1948,7 +1948,7 @@
   "motion": "a-incline-push-up-wide"
  },
  "ex-incline-pushup": {
-  "motion": "m-pushup-incline"
+  "motion": "a-incline-pushup"
  },
  "ex-incline-shoulder-press-up": {
   "motion": "m-scap-pushup-incline"

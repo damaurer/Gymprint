@@ -3781,3 +3781,30 @@ mv('ex-incline-push-up-wide', _IPW,
    seq_of(_IPW_KEYS),
    {'cam': [-2.4, -1.4, 0.85], 'target': [0.0, -0.70, 0.55], 'lens': 32},
    props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
+
+
+# ---------- #2979 Erhöhter Liegestütz ----------
+# Wie #2976 (Flachbank 44 cm quer, Brett von den Fußballen, oben 43,1°, unten 24,4° mit der Brust 4 cm über der
+# Bankkante), Handmitten 55 cm; die Arme sind oben auch so gestreckt (2°), unten 139°.
+IPG_HX = 0.275
+
+
+def ipg_pose(e):
+    return JP['dp_pose'](IPM_TOP + (IPM_LOW - IPM_TOP) * round(e, 4), IPG_HX, IPM_UP)
+
+
+_IPG, _IPG_KEYS = _updown(ipg_pose, 29, 5, 19)
+_IPG['P'] = ipg_pose(0.0)
+_IPG_KEYS = _IPG_KEYS + [('P', 5)]
+mv('ex-incline-pushup', _IPG,
+   ('Flachbank 44 cm quer; Hände flach auf dem Polster an der Kante, Handmitten 55 cm; auf den Fußballen, Körper gerade '
+    '43° geneigt, Arme gestreckt (Schultergelenke 100 cm).',
+    {'O': 'Senken als Brett, Ellbogen nach hinten außen, bis die Brust 4 cm über der Bankkante ist.',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_IPG_KEYS),
+   {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.70, 0.55], 'lens': 32},
+   props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
