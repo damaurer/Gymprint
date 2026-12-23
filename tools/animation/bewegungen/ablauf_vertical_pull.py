@@ -3306,3 +3306,22 @@ mv('ex-typewriter-pull-ups', _TW,
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 178)},
          'O': {'schulterR': (None, None, 218)}, 'R': {'ellbogenL': (2, 3), 'schulterR': (-37, None, 218)},
          'L': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2718 Latziehen im Untergriff, 30° zurück ----------
+# Untergriff, Handmitten 35 cm, Oberkörper 30° zurück; Zug an die untere Brust, Ellbogen nach unten hinten; 1 s halten.
+_UCP_at, UCP_TOP, UCP_S = lz_moves(-30.0, 0.175, (0.16, 0.92), lambda sx: [sx * 0.3, 0.6, -1.0], 'unter')
+_UCP, _UCP_KEYS = _updown(_UCP_at, 31, 24, 41)
+mv('ex-underhand-cable-pulldowns', _UCP,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen; Oberkörper 30° zurück, Brust raus; Untergriff an der '
+    'Latzugstange, Handmitten 35 cm, Arme gestreckt (Stange 163 cm).',
+    {'O': 'Ziehen: Ellbogen nach unten hinten; Stange an die untere Brust (92 cm).',
+     'O2': 'Halten.',
+     'D63': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper bleibt bei 30°.',
+    'Mit dem Oberkörper wippen.'),
+   seq_of(_UCP_KEYS),
+   {'cam': [-3.2, -0.30, 1.40], 'target': [0.0, -0.10, 1.20], 'lens': 32},
+   props=lz_props(_UCP['A'], saeule=0.80),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-30, 3), 'griffR': (None, None, 163)},
+         'O': {'griffR': (None, None, 92)}})
