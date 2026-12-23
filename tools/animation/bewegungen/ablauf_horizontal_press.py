@@ -3427,3 +3427,49 @@ mv('ex-incline-bench-press-dumbbell', _IDP,
    seq_of(_IDP_KEYS),
    {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
    props=idb_props())
+
+
+# ---------- #2971 Schräge Brustpresse am Kabelzug ----------
+# Wie #2930 (Schrittstellung links vorn, Rumpf aufrecht), aber Rollen tief (10 cm) 50 cm hinter den Sprunggelenken:
+# Seile laufen von unten hinten außen. Griffe beginnen neben der Brust (115 cm) und gehen auf einer Geraden 30° nach
+# vorn oben zusammen, bis die Arme fast gestreckt sind (Ellbogen ~10°, Hände 10 cm auseinander).
+ICC_ROLLE = (0.10, 0.50)
+ICC_Z0, ICC_X0, ICC_X1 = 1.15, 0.23, 0.05
+ICC_RISE = math.tan(math.radians(30.0))
+
+
+def icc_ends(p, sd):
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) * CCP_REACH
+    a = [sx * ICC_X0, S[1] + 0.02, ICC_Z0]
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        f = (lo + hi) / 2
+        b = [sx * ICC_X1, a[1] - f, a[2] + ICC_RISE * f]
+        lo, hi = (f, hi) if math.dist(b, S) < L else (lo, f)
+    return a, b
+
+
+def icc_pose(e):
+    e = round(e, 4)
+    p = ccp_body()
+    for sd, sx in (('L', 1), ('R', -1)):
+        a, b = icc_ends(p, sd)
+        t = [a[i] + (b[i] - a[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, t, [sx * (0.7 - 0.4 * e), 0.7 - 0.5 * e, -0.5 + 0.2 * e])
+    return p
+
+
+_ICC, _ICC_KEYS = _updown(icc_pose, 24, 7, 41)
+mv('ex-incline-cable-chest-press', _ICC,
+   ('Doppelkabelzug, Rollen tief (10 cm), Einhandgriffe; Schrittstellung mittig vor den Türmen, links 50 cm vorn, Rumpf '
+    'aufrecht; Griffe neben der Brust (115 cm), Seile schräg nach hinten unten außen.',
+    {'O': 'Drücken: Griffe 30° nach vorn oben zusammen, Arme fast gestreckt, Hände 10 cm auseinander vor dem Gesicht.',
+     'O2': 'Vorn kurz halten.',
+     'D39': 'Zurück, bis die Griffe neben der Brust sind.'},
+    'Schrittstellung, Rumpf.',
+    'Rumpf kippt nach vorn.'),
+   seq_of(_ICC_KEYS),
+   {'cam': [-1.9, -2.3, 1.80], 'target': [0.0, -0.10, 1.05], 'lens': 30},
+   props=CX['cable_props'](icc_pose(0.0), ICC_ROLLE[0], ICC_ROLLE[1]))

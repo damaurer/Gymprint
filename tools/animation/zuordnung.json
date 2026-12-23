@@ -1887,7 +1887,7 @@
   "motion": "m-reverse-fly-incline"
  },
  "ex-incline-cable-chest-press": {
-  "motion": "m-cable-press-incline"
+  "motion": "a-incline-cable-chest-press"
  },
  "ex-incline-cable-flye": {
   "motion": "a-incline-cable-flye"
