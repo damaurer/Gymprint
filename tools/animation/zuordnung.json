@@ -257,7 +257,7 @@
   "motion": "a-barbell-ab-rollout-on-knees"
  },
  "ex-barbell-bench-press-medium-grip": {
-  "motion": "m-bench-press"
+  "motion": "a-barbell-bench-press-medium-grip"
  },
  "ex-barbell-curls-lying-against-an-incline": {
   "motion": "m-curl-incline"

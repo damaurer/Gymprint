@@ -349,3 +349,94 @@ mv('ex-assisted-dip-machine', _ADM,
    seq_of(_ADM_KEYS),
    {'cam': [-3.2, -0.6, 1.40], 'target': [0.0, -0.10, 1.15], 'lens': 34},
    props=G.unterstuetzte_dip_maschine(ADM_GX, ADM_GY, ADM_GZ, ADM_FRONT))
+
+
+# ---------- #2917 Langhantel-Bankdrücken mit mittlerem Griff (Vorlage bp_*) ----------
+# Rückenlage auf der Flachbank (44 cm) im Rack, Knie 90°, Füße flach; Schultergelenke 54 cm. Oben Arme gestreckt über
+# den Schultergelenken (Stange 113 cm, 8 cm über den J-Haken auf 105 cm). Unten liegt die Stange auf der unteren
+# Brust (68 cm); bp_bottom_y sucht die Stelle, an der die Unterarme dabei senkrecht stehen (Ellbogen genau unter den
+# Händen). Bahn: J-Form, die Stange wandert früh beim Senken Richtung Füße.
+BP_BENCH = 0.44
+BP_LOW = 0.68
+BP_HOOK = 1.05
+
+
+def bp_body(knee=90.0):
+    return CX['fly_base'](knee)
+
+
+def bp_shoulders(p):
+    S = [joint(p, 'upperarm' + s) for s in 'LR']
+    return [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+
+
+def bp_top(p, gx):
+    """Stange oben: Arme gestreckt senkrecht über den Schultergelenken."""
+    m = bp_shoulders(p)
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    return [0.0, m[1], S[2] + math.sqrt(L * L - (gx - abs(S[0])) ** 2)]
+
+
+def bp_lengths(side='R'):
+    """Oberarm und Unterarm bis Griffmitte (wie arm_exact)."""
+    from lib import _blen
+    return _blen('upperarm' + side), _blen('forearm' + side) + 0.45 * _blen('hand' + side)
+
+
+def bp_bottom_y(p, gx, z=BP_LOW):
+    """Stangen-y unten, bei dem die Unterarme senkrecht stehen (Ellbogen genau unter den Griffmitten)."""
+    S = joint(p, 'upperarmR')
+    l1, l2 = bp_lengths()
+    return S[1] - math.sqrt(l1 * l1 - (gx - abs(S[0])) ** 2 - (z - l2 - S[2]) ** 2)
+
+
+def bp_arms(p, bar, gx, yb, low=BP_LOW):
+    """Hände an der Stange; Ellbogen in Richtung ihrer Lage unten (senkrecht unter den Händen)."""
+    l1, l2 = bp_lengths()
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E = [sx * gx, yb, low - l2]
+        p = CA['arm_exact'](p, sd, [bar[0] + sx * gx, bar[1], bar[2]], [E[i] - S[i] for i in range(3)])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+def bp_bar(p, gx, e, low=BP_LOW, yb=None):
+    """e = 0 oben, 1 unten; J-Bahn: y wandert früh (Exponent 0,6), z gleichmäßig."""
+    t = bp_top(p, gx)
+    yb = bp_bottom_y(p, gx, low) if yb is None else yb
+    return [0.0, t[1] + (yb - t[1]) * e ** 0.6, t[2] + (low - t[2]) * e]
+
+
+def bp_props(p, bar_y_rack, ablage=0.60):
+    """Rack mit J-Haken auf 105 cm (vordere Pfosten über den Augen), Sicherheitsablagen; Flachbank, Kopfende 5 cm hinter
+    dem Kopf."""
+    head = joint(p, 'head')
+    return (G.rack(0.0, round(bar_y_rack, 4), haken=BP_HOOK, ablage=ablage)
+            + G.flachbank(0.0, round(head[1] + 0.25 - 0.61, 4), oben=BP_BENCH))
+
+
+BP_GX = 0.275
+_BP_P = bp_body()
+BP_YB = bp_bottom_y(_BP_P, BP_GX)
+
+
+def bp_pose(e):
+    e = round(e, 4)
+    return bp_arms(_BP_P, bp_bar(_BP_P, BP_GX, e, yb=BP_YB), BP_GX, BP_YB)
+
+
+_BP, _BP_KEYS = _updown(bp_pose, 34, 5, 24)
+_BP['P'] = bp_pose(0.0)
+_BP_KEYS = _BP_KEYS + [('P', 9)]
+mv('ex-barbell-bench-press-medium-grip', _BP,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Obergriff 55 cm, Stange 60 kg ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Ellbogen 45–60° abgespreizt, Unterarme senkrecht.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_BP_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, bp_top(_BP_P, BP_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
