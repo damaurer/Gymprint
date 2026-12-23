@@ -1552,3 +1552,14 @@ mv('ex-dumbbell-cheat-curl', _CHC,
    seq_of(_CHC_SEQ), {'cam': [-3.4, -0.10, 1.20], 'target': [0.0, -0.10, 1.00], 'lens': 35},
    props=dumbbell('L', 20) + dumbbell('R', 20),
    soll={'A': _s0, 'S': {'rumpf': (15, 2)}, 'O': dict(_s1, rumpf=(-5, 2))})
+
+
+# ---------- #2833 Konzentrationscurl mit Kurzhantel ----------
+_DCC, _DCC_SEQ = track(cc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-dumbbell-concentration-curl', _DCC,
+   ('Flachbank quer, eine Kurzhantel 10 kg. ' + CC_TEXT,
+    {'O': 'Unterarm hoch, Ellbogen 0 → 140°, die Hantel steigt im Halbkreis um den Ellbogen Richtung rechte Schulter '
+          '(77 cm), Handfläche zur Schulter; kurz halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarm am Oberschenkel, Oberkörper.', 'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_DCC_SEQ), CC_CAM, props=G.flachbank(0.0, 0.05, laengs='x') + dumbbell('R', 10), soll=cc_soll())

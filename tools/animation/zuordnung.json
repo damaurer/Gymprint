@@ -1222,7 +1222,7 @@
   "motion": "m-db-bench-together"
  },
  "ex-dumbbell-concentration-curl": {
-  "motion": "m-curl-concentration"
+  "motion": "a-dumbbell-concentration-curl"
  },
  "ex-dumbbell-crunches": {
   "motion": "a-dumbbell-crunches"
