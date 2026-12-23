@@ -864,3 +864,69 @@ mv('ex-cable-glute-kickback', _GK,
                     round(math.dist(_GK_ROLLE, (_GK['A']['CUFx'], _GK['A']['CUFy'], _GK['A']['CUFz'])), 4))
    + [G.rohr('p:CU0', 'p:CU1', 0.045, '#202329')],
    ground='none', soll={'A': {'knieL': (10, 2), 'knieR': (0, 3)}, 'O': {'knieL': (10, 2), 'knieR': (0, 3)}})
+
+
+# ---------- #2501 Pull-Through am Kabelzug ----------
+# Gebaut mit Blick −y, dann tilt gz −90: Blick −x, Rücken zum Turm (+x; Schiene 100 cm hinter den Fersen, Rolle 5 cm).
+# Fersen 50 cm, Fußspitzen 15° außen. Hüftbeuge bis Rumpf 70°, Knie 25°, Becken 30 cm zurück; Arme gestreckt, die
+# Hände (Pose-Punkt PH, Seilenden) zieht das Kabel zwischen den Beinen nach hinten.
+PT_END = (25.0, 70.0, 0.30)
+
+
+def pt_pose(e):
+    from ablauf_carry import _arm_len, arm_exact
+    from lib import fk, tilt
+    e = round(e, 4)
+    k, l, hy = 2.0 + (PT_END[0] - 2.0) * e, PT_END[1] * e, PT_END[2] * e
+    p = OL['st_body'](k, l, 0.25, 15.0, hy)
+    heel_y = joint(p, 'footR')[1]
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = _arm_len(sd) - 1e-4
+        q = [sx * 0.04, heel_y + 0.20 * e - 0.10 * (1 - e), 0.40 if e > 0 else 0.0]
+        v = [q[i] - S[i] for i in range(3)]
+        n = math.sqrt(sum(c * c for c in v))
+        t = [S[i] + v[i] / n * min(L, n) for i in range(3)] if e > 0 else [sx * 0.05, S[1] - 0.05, S[2] - math.sqrt(L * L - 0.05 ** 2 - (S[0] - sx * 0.05) ** 2)]
+        p = arm_exact(p, sd, t, [sx * 0.6, 1.0, -0.2])
+    p = tilt(p, gz=-90.0)
+    a = fk(p, ROOT0)['footR'][0]
+    p = dict(p, dx=p.get('dx', 0.0) - a[0], dy=p.get('dy', 0.0) - a[1] + 0.25)
+    f = fk(p, ROOT0)
+    hs = []
+    for sd in 'LR':
+        h0, h1 = f['hand' + sd]
+        hs.append([h0[i] + 0.45 * (h1[i] - h0[i]) for i in range(3)])
+    ph = [(hs[0][i] + hs[1][i]) / 2 for i in range(3)]
+    p.update({'PH' + c: ph[i] for i, c in enumerate('xyz')})
+    p.update({'PL' + c: hs[0][i] for i, c in enumerate('xyz')})
+    p.update({'PR' + c: hs[1][i] for i, c in enumerate('xyz')})
+    return p
+
+
+def pt_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, pt_pose(c(f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys.append((34, 'O', pt_pose(1.0)))
+    keys += [(f, 'D%d' % f, pt_pose(1 - c((f - 34) / 29))) for f in (40, 46, 52, 57)]
+    keys.append((63, 'T', pt_pose(0.0)))
+    return timed(keys, 77)
+
+
+_PT, _PT_KEYS = pt_poses()
+_PT_ROLLE = (1.0 - 0.025, 0.0, 0.05)
+mv('ex-cable-pullthrough', _PT,
+   ('Rücken zum unteren Kabelzug (Rolle 5 cm), Fersen 100 cm vor dem Turm, 50 cm auseinander, Fußspitzen 15° außen; '
+    'aufrecht, die Arme gestreckt nach unten, die Hände halten die Seilenden vor dem Schritt; das Kabel läuft zwischen '
+    'den Beinen nach hinten.',
+    {'U14': 'Hüfte zurück, der Rumpf neigt sich vor; das Kabel zieht die Hände zwischen die Beine.',
+     'O': 'Unten: Rumpf 70° vor, Knie 25°, Becken 30 cm zurück; Hände 17 cm hinter den Fersen.',
+     'D46': 'Hüfte nach vorn strecken, Gesäß fest; die Hände kommen vor den Schritt.',
+     'T': 'Oben kurz halten.'},
+    'Arme gestreckt (ziehen nicht), Rücken gerade.',
+    'Mit den Armen ziehen; Rundrücken.'),
+   seq_of(_PT_KEYS),
+   {'cam': [0.3, 3.6, 0.80], 'target': [0.25, 0.0, 0.75], 'lens': 32},
+   props=G.mit_seil(G.kabelturm(_PT_ROLLE, 'links', 'p:PH', last=4),
+                    round(math.dist(_PT_ROLLE, (_PT['O']['PHx'], _PT['O']['PHy'], _PT['O']['PHz'])) - 0.10, 4))
+   + [G.rohr('p:PH', 'p:PL', 0.012, '#15171C'), G.rohr('p:PH', 'p:PR', 0.012, '#15171C')],
+   ground='none', soll={'O': {'knieR': (25, 3)}})

@@ -670,7 +670,7 @@
   "motion": "m-cable-press-around"
  },
  "ex-cable-pullthrough": {
-  "motion": "m-pull-through"
+  "motion": "a-cable-pullthrough"
  },
  "ex-cable-rear-delt-fly": {
   "motion": "m-cable-rear-fly"
