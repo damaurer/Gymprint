@@ -2870,3 +2870,40 @@ mv('ex-rope-straight-arm-pulldown', _RSP,
    props=rsp_props(_RSP['A']),
    soll={'A': {'rumpf': (40, 3), 'ellbogenR': (2, 3), 'griffR': (None, None, 174)},
          'O': {'griffR': (None, None, 68)}})
+
+
+# ---------- #2707 Schulterblatt-Klimmzug ----------
+# Obergriff 55 cm; toter Hang mit Schultern an den Ohren (shrug), Schultergürtel senkt sich: die Schultergelenke bleiben
+# bei gestreckten Armen, der Rumpf steigt 4 cm, die Brust hebt sich leicht (5° zurück).
+SPU_GRIPS = grips_bar(0.55)
+
+
+def spu_pose(e):
+    from ablauf_lib import body
+    e = round(e, 4)
+    p = body((0.0, 0.0, 1.0), -5.0 * e)
+    if e < 1:
+        p = shrug(p, 0.04 * (1 - e))
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] - m[0], dy=p['dy'] - m[1], dz=p['dz'] + SPU_Z - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, list(SPU_GRIPS[sd]), [sx * 1.0, 0.3, -0.2])
+    return palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+
+
+SPU_Z = 1.6367                   # _bis: Ellbogen 3° im toten Hang
+_SPU, _SPU_KEYS = _updown(spu_pose, 19, 14, 39)
+mv('ex-scapular-pull-up', _SPU,
+   ('Toter Hang an der Klimmzugstange, Obergriff, Handmitten 55 cm, Arme gestreckt, Schultern an den Ohren '
+    '(Schultergelenke 164 cm).',
+    {'O': 'Ziehen: Schultergürtel senkt sich, Schulterblätter rücken zusammen; die Arme bleiben gestreckt, die '
+          'Schultergelenke bleiben auf 164 cm, der Rumpf steigt 4 cm, die Brust hebt sich leicht.',
+     'O2': 'Halten.',
+     'D41': 'Lösen: die Schultern gehen zurück zu den Ohren.'},
+    'Arme gestreckt.',
+    'Ellbogen beugen.'),
+   seq_of(_SPU_KEYS),
+   {'cam': [-2.0, 2.9, 1.80], 'target': [0.0, 0.0, 1.55], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (3, 3), 'schulterR': (None, None, 164), 'becken': (None, None, 109)},
+         'O': {'schulterR': (None, None, 164), 'becken': (None, None, 112)}})

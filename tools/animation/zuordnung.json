@@ -3313,7 +3313,7 @@
   "motion": "a-sandbag-load"
  },
  "ex-scapular-pull-up": {
-  "motion": "m-pullup-scap"
+  "motion": "a-scapular-pull-up"
  },
  "ex-scissor-kick": {
   "motion": "a-scissor-kick"
