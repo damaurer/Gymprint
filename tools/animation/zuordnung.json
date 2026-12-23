@@ -3990,7 +3990,7 @@
   "motion": "m-front-raise-overhead"
  },
  "ex-standing-dumbbell-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-standing-dumbbell-triceps-extension"
  },
  "ex-standing-dumbbell-upright-row": {
   "motion": "m-upright-row-db"

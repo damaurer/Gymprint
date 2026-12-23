@@ -2890,3 +2890,38 @@ mv('ex-standing-bent-over-two-arm-dumbbell-triceps-extension', _SBS2,
    props=one_db_props('DL', 0.0475) + one_db_props('DR', 0.0475),
    soll={'A': {'ellbogenR': (90, 2), 'rumpf': (75, 2), 'griffR': (None, None, 71)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 104)}})
+
+
+# ---------- #2787 Trizepsstrecken stehend mit einer Kurzhantel ----------
+# Wie #2752, Füße schulterbreit (Sprunggelenke ±18 cm): eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an
+# der oberen Scheibe, Arme gestreckt über dem Kopf. Senken, bis die Unterarme die Bizepse berühren (Ellbogen 145°):
+# Hantel hinter dem Kopf auf 148 cm, die Oberarme bleiben neben dem Kopf (leicht nach vorn).
+SDT_FEET = {'L': (0.18, 0.0), 'R': (-0.18, 0.0)}
+
+
+def sdt_body():
+    return st_body(0.0, SDT_FEET)
+
+
+SDT_ENDS = oh_ends(sdt_body(), TO_HX, 1.48, 145.0, TO_POLE)
+
+
+def sdt_pose(e):
+    p = oh_two(sdt_body(), e, SDT_ENDS, TO_HX, TO_POLE)
+    c = [(world(grip(p, 'L'))[i] + world(grip(p, 'R'))[i]) / 2 for i in range(3)]
+    return one_db(p, [c[0], c[1], c[2] - 0.07], (0.0, 0.0, 1.0), pre='DB', half=0.07, head=0.12)
+
+
+_SDT, _SDT_KEYS = _updown(sdt_pose, s(1.5), s(0.2), s(1.5))
+mv('ex-standing-dumbbell-triceps-extension', _SDT,
+   ('Stand schulterbreit, Bauch fest; eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an der oberen '
+    f'Scheibe; Arme gestreckt über dem Kopf (Griff {grip(_SDT["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen, bis die Unterarme die Bizepse berühren (145°); die Hantel senkt sich im Bogen hinter den Kopf '
+          f'({grip(_SDT["O"])[2]:.0f} cm).',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_SDT_KEYS),
+   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.35], 'lens': 40},
+   props=one_db_props('DB', 0.065),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
+         'O': {'ellbogenR': (145, 3), 'griffR': (None, None, 148)}})
