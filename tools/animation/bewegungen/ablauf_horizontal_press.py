@@ -1279,3 +1279,75 @@ mv('ex-cgbench', _BPN,
    seq_of(_BPN_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, bp_top(_BP_P, BPN_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #2933 Drücken mit Ketten (Chain Press) ----------
+# Bahn wie #2917 (bp_*, oben über bp_bar_level, beide Arme gestreckt), Obergriff 62 cm, Knie 80°. Stange 20 kg mit je
+# einer 10-kg-Scheibe; je Seite eine dünne Vorlaufkette (30 cm) 10 cm innerhalb des Hülsenendes über die Hülse gelegt,
+# daran die Hauptkette (Glieder 16 mm), die senkrecht herabhängt; was tiefer als der Boden reicht, liegt als Haufen
+# darunter (unter dem Boden verdeckt, sichtbar bleibt der Haufen in Schlingen).
+CHP_GX = 0.31
+CHP_KNEE = 80.0
+_CHP_P = bp_body(CHP_KNEE)
+CHP_YB = bp_bottom_y(_CHP_P, CHP_GX)
+CHP_CX = 1.00                                   # Vorlaufkette 10 cm innerhalb des Hülsenendes (1,10 m)
+CHP_LEAD = 0.30
+CHP_PLATE = (0.225, 0.04, '#2F7D4F')            # 10 kg, Ø 45 cm
+
+
+def chp_pose(e):
+    e = round(e, 4)
+    return bp_arms(_CHP_P, bp_bar_level(_CHP_P, CHP_GX, e, yb=CHP_YB), CHP_GX, CHP_YB)
+
+
+def chp_props(y_floor):
+    out = G.langhantel('BB', scheibe=CHP_PLATE)
+    for sx in (-1, 1):
+        x = sx * CHP_CX
+        # Vorlaufkette: über die Hülse gelegt, zwei dünne Stränge bis zum Ring
+        out.append(G.rohr({'at': 'p:BB', 'off': [x, -0.03, 0.0]}, {'at': 'p:BB', 'off': [x, 0.03, 0.0]}, 0.006,
+                          G.METALL, 0.6))
+        for dy in (-0.03, 0.03):
+            out.append(G.rohr({'at': 'p:BB', 'off': [x, dy, 0.0]}, {'at': 'p:BB', 'off': [x, 0.0, -CHP_LEAD]}, 0.004,
+                              G.METALL, 0.6))
+        out.append(G.rohr({'at': 'p:BB', 'off': [x - 0.015, 0.0, -CHP_LEAD]},
+                          {'at': 'p:BB', 'off': [x + 0.015, 0.0, -CHP_LEAD]}, 0.006, G.METALL, 0.6))
+        # Hauptkette: Glieder 6 cm, abwechselnd quer und längs, senkrecht bis unter den Boden
+        for k in range(28):
+            z0 = -CHP_LEAD - 0.005 - k * 0.055
+            if k % 2:
+                out.append(G.rohr({'at': 'p:BB', 'off': [x, -0.012, z0 - 0.008]},
+                                  {'at': 'p:BB', 'off': [x, -0.012, z0 - 0.052]}, 0.008, G.METALL, 0.6))
+                out.append(G.rohr({'at': 'p:BB', 'off': [x, 0.012, z0 - 0.008]},
+                                  {'at': 'p:BB', 'off': [x, 0.012, z0 - 0.052]}, 0.008, G.METALL, 0.6))
+            else:
+                for ex in (-0.012, 0.012):
+                    out.append(G.rohr({'at': 'p:BB', 'off': [x + ex, 0.0, z0 - 0.006]},
+                                      {'at': 'p:BB', 'off': [x + ex, 0.0, z0 - 0.054]}, 0.008, G.METALL, 0.6))
+        # Haufen am Boden: Schlingen in zwei Lagen um den Fußpunkt
+        loops = [[(0.0, 0.0), (0.12, -0.05), (0.10, -0.16), (-0.04, -0.14), (-0.08, -0.02), (0.0, 0.0)],
+                 [(0.0, 0.0), (-0.10, 0.06), (-0.02, 0.15), (0.11, 0.10), (0.06, 0.01)]]
+        for lay, loop in enumerate(loops):
+            pts = [[x + sx * px, y_floor + py, 0.009 + 0.016 * lay] for px, py in loop]
+            for a, b in zip(pts, pts[1:]):
+                out += HG['chain_links'](a, b)
+    return out
+
+
+_CHP, _CHP_KEYS = _updown(chp_pose, 34, 0, 29)
+_CHP['P'] = chp_pose(0.0)
+_CHP_KEYS = _CHP_KEYS + [('P', 9)]
+mv('ex-chain-press', _CHP,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 80°; Obergriff 62 cm, Stange 20 kg '
+    'mit je einer 10-kg-Scheibe ausgehoben über den Schultergelenken (113 cm); je Seite hängt eine Kette an einer '
+    '30-cm-Vorlaufkette von der Hülse, 82 cm frei, der Rest liegt am Boden.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Unterarme senkrecht; die Kette legt sich Glied für '
+          'Glied auf den Haufen.',
+     'D46': 'Drücken: dieselbe Bahn zurück, die Kette hebt sich vom Boden.',
+     'P': 'Oben, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße.',
+    'Ketten schwingen.'),
+   seq_of(_CHP_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_CHP_P, bp_top(_CHP_P, CHP_GX)[1] + 0.12)
+   + chp_props(round((bp_top(_CHP_P, CHP_GX)[1] + CHP_YB) / 2, 4)))

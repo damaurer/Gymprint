@@ -800,7 +800,7 @@
   "motion": "m-tri-skull"
  },
  "ex-chain-press": {
-  "motion": "m-chain-press"
+  "motion": "a-chain-press"
  },
  "ex-chair-dips": {
   "motion": "m-chair-dip"

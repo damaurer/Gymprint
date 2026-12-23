@@ -19,10 +19,10 @@ Rückenlage auf der [Flachbank](../geraete/flachbank.md) 44 cm, Augen unter der 
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-Start oben: Stange 112 cm über den Schultergelenken, Arme gestreckt. Die Hauptkette hängt von 82 cm senkrecht herab,
+Start oben: Stange 113 cm über den Schultergelenken, Arme gestreckt. Die Hauptkette hängt von 82 cm senkrecht herab,
 82 cm davon frei, 68 cm liegen in Schlingen am Boden (je Seite 4,9 kg in der Luft).
 
-1. **Senken (0,0–1,4 s):** Stange auf leicht schrägem Bogen zur unteren Brust (68 cm, 8 cm Richtung Füße); Ellbogen 45°
+1. **Senken (0,0–1,4 s):** Stange auf leicht schrägem Bogen zur unteren Brust (68 cm, 18 cm Richtung Füße, damit unten die Unterarme senkrecht stehen); Ellbogen 45°
    vom Rumpf. Die Kettenglieder legen sich Glied für Glied auf den Haufen am Boden; unten hängen nur noch 38 cm frei
    (2,3 kg je Seite), 112 cm liegen.
 2. **Drücken (1,4–2,6 s):** dieselbe Bahn zurück, die Kette hebt sich Glied für Glied vom Boden, oben hängen wieder
@@ -33,7 +33,7 @@ Start oben: Stange 112 cm über den Schultergelenken, Arme gestreckt. Die Hauptk
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 112 cm, über den Schultern | 68 cm, auf der unteren Brust | leicht schräger Bogen (J-Form), 8 cm Richtung Füße |
+| Stange | 113 cm, über den Schultern | 68 cm, auf der unteren Brust | leicht schräger Bogen (J-Form), 18 cm Richtung Füße |
 | Unteres Ende der Vorlaufkette | 82 cm | 38 cm | senkrecht, folgt der Stange |
 | Kettenhaufen | 68 cm Kette am Boden | 112 cm Kette am Boden | wächst und schrumpft senkrecht unter der Hülse |
 
@@ -47,4 +47,4 @@ Ketten schwingen.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 90 cm.
+Schräg von vorn rechts (Fußende), Höhe 170 cm (von der Seite verdecken Scheibe und Rack-Pfosten die Figur).
