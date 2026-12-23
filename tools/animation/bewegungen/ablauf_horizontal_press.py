@@ -2032,3 +2032,44 @@ mv('ex-decline-dumbbell-bench-press', _DCD,
    seq_of(_DCD_KEYS),
    {'cam': [-2.0, -0.6, 1.25], 'target': [0.0, 0.30, 0.62], 'lens': 40},
    props=dcd_props(_DCD_P))
+
+
+# ---------- #2943 Negativ-Liegestütz ----------
+# Fußspitzen auf der Flachbank (44 cm), Sprunggelenke 54 cm; Körper als Brett um die Sprunggelenke (anti_extension.pike
+# mit erhöhten Sprunggelenken), Hände flach am Boden 60 cm auseinander (Handmitten), Handgelenke unter den
+# Schultergelenken. Oben gestreckte Arme bei 2,5° (Schultergelenke 57 cm, Körper fast waagrecht), unten −8,6°
+# (Schultergelenke 31 cm, Brust 8 cm über dem Boden wie beim Liegestütz #2936, Ellbogen 115°).
+DPU_ANK = 0.54
+DPU_FOOT = [0.0, -math.sqrt(0.173 ** 2 - 0.053 ** 2), -0.053]
+DPU_HX, DPU_HY = 0.30, 1.40
+DPU_TOP, DPU_LOW = 2.538, -8.599
+
+
+def dpu_pose(a):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    p = A.pike(a, 0, head=90 - a + 12, ank=DPU_ANK, foot=DPU_FOOT)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * DPU_HX, DPU_HY, up=0.0)
+    return p
+
+
+def _dpu(e):
+    return dpu_pose(DPU_TOP + (DPU_LOW - DPU_TOP) * round(e, 4))
+
+
+_DPU, _DPU_KEYS = _updown(_dpu, 29, 5, 19)
+_DPU['P'] = _dpu(0.0)
+_DPU_KEYS = _DPU_KEYS + [('P', 5)]
+mv('ex-decline-push-up', _DPU,
+   ('Fußspitzen auf der Flachbank (44 cm), Körper gerade, fast waagrecht; Hände flach am Boden 60 cm auseinander unter '
+    'den Schultern, Finger nach vorn, Arme gestreckt (Schultergelenke 57 cm).',
+    {'O': 'Senken als Brett, Ellbogen 45° nach hinten außen, bis die Brust 8 cm über dem Boden ist (Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich.'),
+   seq_of(_DPU_KEYS),
+   {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.35], 'lens': 32},
+   props=G.flachbank(0.0, 0.41))
