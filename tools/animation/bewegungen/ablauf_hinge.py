@@ -930,3 +930,97 @@ mv('ex-cable-pullthrough', _PT,
                     round(math.dist(_PT_ROLLE, (_PT['O']['PHx'], _PT['O']['PHy'], _PT['O']['PHz'])) - 0.10, 4))
    + [G.rohr('p:PH', 'p:PL', 0.012, '#15171C'), G.rohr('p:PH', 'p:PR', 0.012, '#15171C')],
    ground='none', soll={'O': {'knieR': (25, 3)}})
+
+
+# ---------- #2502 Auto-Kreuzheben ----------
+# Hebelgestell (strongman.md): zwei Längsrohre 300 cm, 60 cm auseinander, vorn die Neutralgriffe, hinten (hinter der
+# Figur, +y) die Drehachse am Boden (5 cm), in der Mitte die Auflage mit dem Auto. Griffe auf dem Bogen um die Achse
+# (Pose-Punkte GRL/GRR), Auto kippt mit (Pose-Punkt CAR auf der Auflage, Winkel CARa um die Querachse).
+CAR_R = 3.0
+CAR_Z = (0.34, 0.85)                             # Griffhöhe unten (Knie 90°, Rumpf 45°) und oben (gestreckt)
+CAR_PIV = (2.936, 0.05)
+CAR_GX = 0.30
+CAR_WB = 2.40                                    # Radstand; Vorderräder auf der Auflage, Hinterräder am Boden
+
+
+def car_grip(zg):
+    return CAR_PIV[0] - math.sqrt(CAR_R ** 2 - (zg - CAR_PIV[1]) ** 2), zg
+
+
+def car_pose(e):
+    from ablauf_carry import _arm_len, arm_exact
+    e = round(e, 4)
+    gy, gz = car_grip(CAR_Z[0] + (CAR_Z[1] - CAR_Z[0]) * e)
+    k, l = 2.0 + 88.0 * (1 - e), 45.0 * (1 - e)
+    L = _arm_len('R') - 1e-4
+
+    def gap(hy):
+        S = joint(OL['st_body'](k, l, 0.15, 0.0, hy), 'upperarmR')
+        return math.dist(S, [-CAR_GX, gy, gz]) - L
+    hy = _bis(gap, -0.05, 0.45) if e < 1 else 0.0
+    p = OL['st_body'](k, l, 0.15, 0.0, hy)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * CAR_GX, gy, gz], [sx * 0.5, 0.3, 0.0])
+    th = math.degrees(math.asin((gz - CAR_PIV[1]) / CAR_R))
+    u = [0.0, -math.cos(math.radians(th)), math.sin(math.radians(th))]
+    mid = [0.0, CAR_PIV[0] + 1.5 * u[1], CAR_PIV[1] + 1.5 * u[2]]
+    fz = mid[2] + 0.06 + 0.31                                   # Vorderachse: Rad (r 31 cm) auf der Auflage
+    ry, rz = mid[1] + CAR_WB, 0.31                              # Hinterachse am Boden (Räder stehen)
+    pitch = math.degrees(math.atan2(fz - rz, ry - mid[1]))
+    p.update({'SUPx': 0.0, 'SUPy': mid[1], 'SUPz': mid[2], 'SUPa': -th,
+              'CARx': 0.0, 'CARy': ry, 'CARz': rz, 'CARa': -pitch})
+    for n, sx in (('GRL', 1), ('GRR', -1)):
+        p.update({n + 'x': sx * CAR_GX, n + 'y': gy, n + 'z': gz})
+    return p
+
+
+def car_props():
+    """Rahmen (Längsrohre mit Griffen, Achse), Auflage und ein Kleinwagen (Karosserie, Kabine, Fenster, Räder)."""
+    out = []
+    piv = [0.0, CAR_PIV[0], CAR_PIV[1]]
+    for n, sx in (('GRL', 1), ('GRR', -1)):
+        out.append(G.rohr('p:' + n, [sx * CAR_GX, piv[1], piv[2]], 0.035, G.SCHWARZ))           # Längsrohr
+        out.append(G.rohr({'at': 'p:' + n, 'off': [0.0, -0.12, 0.0]}, 'p:' + n, 0.019, '#2A2D33'))  # Griff
+        out.append(G.quader(sx * CAR_GX - 0.06, sx * CAR_GX + 0.06, piv[1] - 0.06, piv[1] + 0.06, 0.0, 0.10, G.SCHWARZ))
+    out.append(G.rohr([-0.40, piv[1], piv[2]], [0.40, piv[1], piv[2]], 0.03, G.SCHWARZ))           # Drehachse
+    car = '#B3261E'
+    out.append({'t': 'box', 'loc': [0.0, 0.0, 0.03], 'scale': [0.42, 0.35, 0.03], 'color': G.SCHWARZ, 'pt': 'SUP',
+                'tilt': 'SUPa'})                                                   # Auflage zwischen den Rohren
+    box = lambda loc, sc, c: {'t': 'box', 'loc': loc, 'scale': sc, 'color': c, 'pt': 'CAR', 'tilt': 'CARa'}
+    # Kleinwagen 380 × 170 × 145 cm, Bezug Hinterachse (CAR), Vorderachse 240 cm weiter zur Figur (−y)
+    out += [box([0.0, -1.30, 0.25], [0.85, 1.90, 0.30], car),                     # Karosserie (Unterkante 20 cm)
+            box([0.0, -1.05, 0.77], [0.78, 1.00, 0.24], '#1C2430'),                # Kabine mit Scheiben
+            box([0.0, -1.05, 1.03], [0.74, 0.95, 0.03], car),                      # Dach
+            box([0.0, -3.21, 0.12], [0.80, 0.02, 0.09], '#D9DDE3'),                # Stoßfänger vorn
+            box([0.0, 0.61, 0.12], [0.80, 0.02, 0.09], '#D9DDE3'),
+            box([0.0, -3.19, 0.32], [0.70, 0.02, 0.06], '#F2F2E6')]                # Scheinwerfer
+    for wy in (0.0, -CAR_WB):
+        for sx in (-1, 1):
+            out.append(box([sx * 0.78, wy, 0.0], [0.10, 0.31, 0.31], '#15171C'))
+            out.append(box([sx * 0.86, wy, 0.0], [0.02, 0.17, 0.17], '#9AA3B2'))   # Felge
+    return out
+
+
+def car_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, car_pose(c(f / 48))) for f in (0, 8, 16, 24, 32, 40)]
+    keys.append((48, 'O', car_pose(1.0)))
+    keys.append((58, 'O2', car_pose(1.0)))
+    keys += [(f, 'D%d' % f, car_pose(1 - c((f - 58) / 48))) for f in (66, 74, 82, 90, 98)]
+    return timed(keys, 106)
+
+
+_CAR, _CAR_KEYS = car_poses()
+mv('ex-car-deadlift', _CAR,
+   ('Zwischen den Griffen des Hebelgestells, das Auto steht hinter der Figur auf der Auflage; Fersen 30 cm, Griffe '
+    'neben der Fußmitte (34 cm hoch, 60 cm auseinander, Neutralgriff); Hüftgelenk 62 cm, Knie 90°, Rumpf 45°, Arme '
+    'gestreckt, Brust hoch.',
+    {'U24': 'Hüfte und Knie strecken; die Griffe steigen auf dem Bogen um die Achse, das Auto hebt sich hinten.',
+     'O': 'Oben: aufrecht, Griffe 85 cm, das Auto vorn 25 cm angehoben.',
+     'D82': 'Langsam absenken.'},
+    'Rücken gerade, Arme lang.',
+    'Rundrücken; Zurücklehnen oben.'),
+   seq_of(_CAR_KEYS),
+   {'cam': [-3.4, -3.6, 1.30], 'target': [0.0, 0.9, 0.55], 'lens': 30},
+   props=car_props(), ground='none',
+   soll={'A': {'knieR': (90, 2), 'rumpf': (45, 2)}})

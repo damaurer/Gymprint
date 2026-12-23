@@ -150,6 +150,8 @@ for p in EX.get('props', []):
             b['follow'] = json.dumps(p['follow']); b['base'] = list(p['loc']); PROPS.append(('follow', b))
         if p.get('pt'):  # bewegt mit einem Punkt aus der Pose (Werte <pt>x/y/z), "loc" ist dann der Versatz, z. B. Schlitten
             b['pt'] = p['pt']; b['off'] = list(p['loc']); PROPS.append(('pt', b))
+            if p.get('tilt'):  # kippt zusätzlich um die Querachse um den Pose-Wert <tilt> (Grad), Versatz dreht mit
+                b['tilt'] = p['tilt']; b['rot0'] = p.get('rot', 0)
 
 cam_d = bpy.data.cameras.new('cam'); cam_d.lens = EX.get('lens', 50)
 cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
@@ -258,7 +260,12 @@ def pose(phi, anchor):
             fo = json.loads(o['follow']); base = Vector(o['base'])
             o.location = base + Vector((0, 0, fo.get('ratio', .5) * (LENGTHS.get(fo['line'], fo['l0']) - fo['l0'])))
         elif kind == 'pt':
-            o.location = point('p:' + o['pt']) + Vector(o['off'])
+            off = Vector(o['off'])
+            if o.get('tilt'):
+                a_ = math.radians(phi.get(o['tilt'], 0.0))
+                off = Matrix.Rotation(a_, 3, 'X') @ off
+                o.rotation_euler = (math.radians(o['rot0']) + a_, 0, 0)
+            o.location = point('p:' + o['pt']) + off
         elif kind.startswith('bone:'):  # am Ende eines Knochens, z. B. Scheibe am Kopf
             o.location = tail(posed, kind[5:]) + Vector(o['off'])
         else:

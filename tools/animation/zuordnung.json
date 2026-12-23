@@ -772,7 +772,7 @@
   "motion": "a-captains-chair-leg-raise"
  },
  "ex-car-deadlift": {
-  "motion": "m-frame-deadlift"
+  "motion": "a-car-deadlift"
  },
  "ex-car-drivers": {
   "gear": "other",

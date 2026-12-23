@@ -10,7 +10,8 @@ steht; wie Kreuzheben aufstehen, die Griffe steigen auf einem flachen Bogen.
 ## Gerät und Aufbau
 
 Hebelgestell für Strongman ([Strongman-Geräte](../geraete/strongman.md)): zwei Längsrohre 300 cm, vorn mit Neutralgriffen
-auf 30 cm Höhe, 60 cm auseinander, hinten Drehachse am Boden, in der Mitte die Auflage für ein Auto (Räder darauf).
+auf 34 cm Höhe, 60 cm auseinander, hinten Drehachse am Boden, in der Mitte die Auflage für ein Auto
+(Vorderräder darauf, Hinterräder 240 cm dahinter am Boden).
 
 ## Ausgangsposition
 
@@ -19,8 +20,8 @@ Arme gestreckt, Brust hoch.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Heben (0,0–2,0 s):** Hüfte und Knie strecken, Schulterblätter zurück; Griffe 30 → 75 cm, 3 cm nach hinten (Bogen
-   um die Achse), das Auto hebt sich hinten 25 cm.
+1. **Heben (0,0–2,0 s):** Hüfte und Knie strecken, Schulterblätter zurück; Griffe 34 → 85 cm, 9 cm nach hinten (Bogen
+   um die Achse), die Vorderräder des Autos heben sich 25 cm.
 2. **Oben (2,0–2,4 s).**
 3. **Absenken (2,4–4,4 s).**
 
@@ -28,8 +29,8 @@ Arme gestreckt, Brust hoch.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 30 cm | 75 cm | flacher Bogen |
-| Auto (hinten) | Boden | 25 cm | Bogen |
+| Griffe | 34 cm | 85 cm | flacher Bogen |
+| Auto (Vorderräder) | auf der Auflage | 25 cm höher | Bogen |
 
 ## Bleibt ruhig
 
@@ -41,4 +42,4 @@ Rundrücken.
 
 ## Kamera
 
-Halbprofil vorn rechts, Höhe 100 cm, 8 m Abstand (Auto im Bild).
+Halbprofil vorn rechts, Höhe 130 cm, 5 m Abstand (Auto im Bild).
