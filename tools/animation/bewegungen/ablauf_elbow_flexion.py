@@ -325,3 +325,21 @@ mv('ex-alternating-bicep-curls', _ABC,
     'Füße flach am Boden.'),
    seq_of(_ABC_SEQ), cam_front_right(30), props=dumbbell('L') + dumbbell('R'),
    soll={'A': _s0, 'RO': _s1 | {'ellbogenL': (0, 3)}, 'LO': {'ellbogenL': SC_FLEX, 'ellbogenR': (0, 3)}})
+
+
+# ---------- #2805 Hammercurls abwechselnd (Knie 10°) ----------
+_ADH, _ADH_SEQ = track(lambda v: hc_pose(*v, knee=10.0), ('A', (0.0, 0.0)),
+                       [('RO', 24, (1.0, 0.0)), ('RO2', 7, (1.0, 0.0)), ('M', 29, (0.0, 0.0)),
+                        ('LO', 24, (0.0, 1.0)), ('LO2', 7, (0.0, 1.0)), ('A', 29, (0.0, 0.0))])
+mv('ex-alternating-dumbbell-hammer-curl', _ADH,
+   ('Stand, Fersen 25 cm, Knie 10°; zwei Kurzhanteln 14 kg im Neutralgriff (Daumen oben), Arme hängen, Hanteln neben '
+    'den Oberschenkeln, Achsen nach vorn.',
+    {'RO': 'Rechts: Ellbogen beugt auf 135°, die Hantel steigt ohne Drehen vor die Schulter (136 cm); kurz halten.',
+     'M': 'Rechte Hantel zurück, Arm gestreckt.',
+     'LO': 'Links genauso.'},
+    'Oberarme senkrecht, Handgelenke, Knie 10°.',
+    'Füße flach am Boden.'),
+   seq_of(_ADH_SEQ), cam_front_right(0), props=dumbbell('L', 14) + dumbbell('R', 14),
+   soll={'A': {'ellbogenR': (0, 3), 'knieR': 10, 'griffR': {'xyz': (None, None, 78), 'tol': 6}},
+         'RO': {'ellbogenR': HC_FLEX, 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 136), 'tol': 5}},
+         'LO': {'ellbogenL': HC_FLEX, 'ellbogenR': (0, 3)}})

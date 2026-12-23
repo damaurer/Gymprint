@@ -80,7 +80,7 @@
  },
  "ex-alternating-dumbbell-hammer-curl": {
   "axis": "y",
-  "motion": "m-curl-alternate"
+  "motion": "a-alternating-dumbbell-hammer-curl"
  },
  "ex-alternating-floor-press": {
   "motion": "m-kb-floor-press-alt"
