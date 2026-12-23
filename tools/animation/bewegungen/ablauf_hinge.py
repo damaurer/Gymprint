@@ -791,3 +791,76 @@ mv('ex-cable-deadlifts', _CD,
    {'cam': [-0.6, -6.0, 0.80], 'target': [0.0, 0.0, 0.85], 'lens': 30},
    props=CX['cable_props'](_CD['A'], CD_ROLLE[0], CD_ROLLE[1], last=4), ground='none',
    soll={'A': {'knieR': (100, 3), 'rumpf': (35, 3)}, 'O': {'knieR': (2, 3)}})
+
+
+# ---------- #2500 Glute Kickback am Kabelzug ----------
+# Gebaut mit Blick −y, dann tilt gz +90: Blick +x zum Turm (Schiene 60 cm vor dem linken Sprunggelenk, Rolle 5 cm
+# hoch). Stand auf dem linken Bein, Knie 10°, Rumpf 20° vor; rechtes Bein gestreckt von 10° vor bis 30° hinter die
+# Senkrechte. Hände an den vorderen Säulen des Turms auf 110 cm; Manschette am rechten Sprunggelenk (Pose-Punkt CUF).
+GK_LEAN = 20.0
+GK_TOWER = 0.60
+
+
+def gk_body(z, leg):
+    from ablauf_lib import ankle_to, body
+    p = body((0.0, 0.03, z), GK_LEAN, head=GK_LEAN * 0.4)
+    p = ankle_to(p, 'L', [0.09, 0.0, 0.088], pole=(0.1, -1.0, 0.0))
+    r = math.radians(leg)
+    d = [-0.02, -math.sin(r), -math.cos(r)]
+    p['thighR'] = dir_to('thighR', d)
+    p['shinR'] = dir_to('shinR', d)
+    p['footR'] = dir_to('footR', [0.0, -math.cos(r + math.radians(20)), math.sin(r + math.radians(20)) * 0.3 - 0.2])
+    return p
+
+
+GK_Z = None
+
+
+def gk_pose(e):
+    import messung
+    from ablauf_carry import arm_exact
+    from lib import fk, tilt
+    global GK_Z
+    leg = 10.0 - 40.0 * round(e, 4)
+    if GK_Z is None:
+        GK_Z = round(_bis(lambda z: messung.winkel(gk_body(z, 10.0), ROOT0)[0]['knieL'] - 10.0, 0.80, 0.98), 4)
+    p = tilt(gk_body(GK_Z, leg), gz=90.0)
+    a = fk(p, ROOT0)['shinL'][1]
+    p = dict(p, dx=p.get('dx', 0.0) - a[0], dy=p.get('dy', 0.0) - a[1])
+    for sd, sy in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [GK_TOWER - 0.02, sy * 0.25, 1.10], [-0.3, sy * 0.8, -0.5])
+    k, an = fk(p, ROOT0)['shinR']
+    d = [(k[i] - an[i]) / 0.402 for i in range(3)]
+    pts = {'CUF': [an[0] + 0.05, an[1], an[2] + 0.02], 'CU0': [an[i] + 0.03 * d[i] for i in range(3)],
+           'CU1': [an[i] + 0.11 * d[i] for i in range(3)]}
+    for n, v in pts.items():
+        p.update({n + c: v[i] for i, c in enumerate('xyz')})
+    return p
+
+
+def gk_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, gk_pose(c(f / 24))) for f in (0, 6, 12, 18)]
+    keys.append((24, 'O', gk_pose(1.0)))
+    keys.append((34, 'O2', gk_pose(1.0)))
+    keys += [(f, 'D%d' % f, gk_pose(1 - c((f - 34) / 33))) for f in (41, 48, 54, 61)]
+    return timed(keys, 67)
+
+
+_GK, _GK_KEYS = gk_poses()
+_GK_ROLLE = (GK_TOWER - 0.025, -0.18, 0.05)
+mv('ex-cable-glute-kickback', _GK,
+   ('Vor dem unteren Kabelzug (Rolle 5 cm), 60 cm vor dem Turm; Manschette um das rechte Sprunggelenk; Stand auf dem '
+    'linken Bein, Knie 10°, Rumpf 20° vor; Hände an den Säulen des Turms auf 110 cm; rechtes Bein gestreckt 10° vor '
+    'der Senkrechten.',
+    {'U12': 'Die rechte Hüfte streckt, das gestreckte Bein schwingt nach hinten.',
+     'O': 'Hinten: Bein 30° hinter der Senkrechten, Sprunggelenk 20 cm hoch.',
+     'D48': 'Langsam zurück.'},
+    'Rumpf, Becken, Standbein.',
+    'Hohlkreuz; Schwung.'),
+   seq_of(_GK_KEYS),
+   {'cam': [-0.2, -3.6, 0.80], 'target': [0.10, 0.0, 0.75], 'lens': 34},
+   props=G.mit_seil(G.kabelturm(_GK_ROLLE, 'links', 'p:CUF', last=3),
+                    round(math.dist(_GK_ROLLE, (_GK['A']['CUFx'], _GK['A']['CUFy'], _GK['A']['CUFz'])), 4))
+   + [G.rohr('p:CU0', 'p:CU1', 0.045, '#202329')],
+   ground='none', soll={'A': {'knieL': (10, 2), 'knieR': (0, 3)}, 'O': {'knieL': (10, 2), 'knieR': (0, 3)}})

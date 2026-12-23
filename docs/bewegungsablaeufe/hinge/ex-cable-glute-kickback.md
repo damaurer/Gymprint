@@ -18,7 +18,7 @@ Stand auf dem linken Bein, Knie 10°, Rumpf 20° vorgeneigt; rechtes Bein gestre
 
 ## Ablauf (eine Wiederholung 2,8 s je Seite)
 
-1. **Nach hinten (0,0–1,0 s):** rechte Hüfte streckt bis 30° hinter die Senkrechte; Fuß 40 cm hoch, 50 cm hinten.
+1. **Nach hinten (0,0–1,0 s):** rechte Hüfte streckt bis 30° hinter die Senkrechte; Sprunggelenk 20 cm hoch, 47 cm hinten.
 2. **Oben (1,0–1,4 s).**
 3. **Zurück (1,4–2,8 s).**
 
@@ -26,7 +26,7 @@ Stand auf dem linken Bein, Knie 10°, Rumpf 20° vorgeneigt; rechtes Bein gestre
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | 8 cm, 10 cm vor | 40 cm, 50 cm hinten | Bogen um die Hüfte |
+| Rechtes Sprunggelenk | 10 cm, 10 cm vor | 20 cm, 47 cm hinten | Bogen um die Hüfte |
 
 ## Bleibt ruhig
 

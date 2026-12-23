@@ -627,7 +627,7 @@
   "motion": "m-cable-front-raise"
  },
  "ex-cable-glute-kickback": {
-  "motion": "m-cable-kickback"
+  "motion": "a-cable-glute-kickback"
  },
  "ex-cable-hammer-curls-rope-attachment": {
   "axis": "y",
