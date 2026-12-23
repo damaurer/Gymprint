@@ -2966,7 +2966,7 @@
  },
  "ex-preacher-hammer-dumbbell-curl": {
   "axis": "y",
-  "motion": "m-curl-preacher"
+  "motion": "a-preacher-hammer-dumbbell-curl"
  },
  "ex-preachercurl": {
   "motion": "m-curl-preacher"

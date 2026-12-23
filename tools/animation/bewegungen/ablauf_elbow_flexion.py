@@ -2537,3 +2537,26 @@ mv('ex-preacher-curl-internally-rotated', _PRI,
    props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 85), 'tol': 3}},
          'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 132), 'tol': 3}}})
+
+
+# ---------- #2870 Hammercurl an der Scott-Bank ----------
+def osh_pose(v):
+    flex = PR_FLEX0 + (PR_FLEX1 - PR_FLEX0) * v
+    p = curl_arm(pr_body(), 'R', flex, 90.0, upper=OSP_U, bend=list(PR_N))
+    E = joint(p, 'forearmR')
+    return CA['arm_exact'](p, 'L', [E[i] + 0.06 * PR_N[i] + (0.02 if i == 0 else 0.0) for i in range(3)],
+                           [1.0, -0.2, -0.6])
+
+
+_OSH, _OSH_SEQ = track(osh_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-preacher-hammer-dumbbell-curl', _OSH,
+   ('Scott-Bank: Sitz 64 cm, Oberkörper 20° vor, Achsel an der Oberkante des Polsters; der rechte Oberarm liegt mittig '
+    'auf dem Polster; die linke Hand liegt auf dem rechten Ellbogen; Kurzhantel 10 kg im Neutralgriff (Daumen oben), '
+    'Ellbogen 15°.',
+    {'O': 'Ellbogen beugt 15 → 125°, die Hantel steigt im Bogen um den Ellbogen, die Hand dreht nicht; kurz halten.',
+     'A': 'Ohne Schwung senken bis 15° vor der Streckung.'},
+    'Oberarm auf dem Polster, Hand dreht nicht.', 'Füße flach am Boden.'),
+   seq_of(_OSH_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 88), 'tol': 3}},
+         'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
