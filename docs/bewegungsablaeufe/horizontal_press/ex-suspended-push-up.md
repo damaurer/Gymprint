@@ -8,11 +8,11 @@ Liegestütz am Schlingentrainer: Hände in den Griffen 15 cm über dem Boden; K�
 
 ## Gerät und Aufbau
 
-[Schlingentrainer](../geraete/schlingentrainer.md), Griffe 15 cm über dem Boden.
+[Schlingentrainer](../geraete/schlingentrainer.md) mit der Ankerschlaufe an der Klimmzugstange eines Power Racks (225 cm), beide Gurte aus einem Anker gerade gespannt zu den Griffen; Griffrohre 15 cm über dem Boden, Griffmitten 48 cm auseinander, senkrecht unter den Schultergelenken der Ausgangsposition.
 
 ## Ausgangsposition
 
-Wie [Liegestütz](ex-pushup.md); Hände in den Griffen, Schultern 75 cm.
+Hoher Stütz auf den Fußballen wie [Liegestütz](ex-pushup.md), Körper gerade als Brett (Beine 30° zum Boden); Hände in den Griffen im Neutralgriff, Arme gestreckt senkrecht über den Griffen, Schultergelenke 75 cm.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
@@ -25,7 +25,9 @@ Wie [Liegestütz](ex-pushup.md); Hände in den Griffen, Schultern 75 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 75 cm | 25 cm | Bogen |
+| Schultergelenke | 75 cm | 31 cm (15 cm vor den Griffen) | Bogen nach vorn unten um die Fußballen |
+| Brust | 52 cm (geschätzt aus dem Abstand Schulter–Brust) | 8 cm | Bogen |
+| Griffe | 15 cm | 15 cm | bleiben stehen |
 
 ## Bleibt ruhig
 
@@ -37,4 +39,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Vorn rechts schräg von der Kopfseite, Höhe 85 cm (im Profil verdeckt der Rackpfosten die Arme).

@@ -5728,3 +5728,48 @@ mv('ex-supine-press', _SPR,
    seq_of(_SPR_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, bp_top(_BP_P, SPR_GX)[1] + 0.12) + G.langhantel('BB', scheibe=(0.115, 0.025, '#24272F')))
+
+
+# ---------- #3027 Liegestütz am Schlingentrainer ----------
+# Schlingentrainer (#1909) an der Klimmzugstange eines Racks (Ankerschlaufe 225 cm, beide Gurte aus einem Anker),
+# Griffrohre 15 cm über dem Boden (Griffmitten 48 cm auseinander, links 0,5 cm weiter wie #3013). Körper als Brett um
+# die Fußballen wie #3013; oben hängen die gestreckten Arme senkrecht über den Griffen (Bisektion: Beine 30,23°,
+# Schultergelenke 75,5 cm); unten 10° wie #3009 (Brust 8 cm über dem Boden, Schultergelenke 31 cm), Neutralgriff,
+# Ellbogen 45° vom Rumpf nach hinten außen.
+SPP_GZ = 0.15
+SPP_GY = -1.1328
+SPP_TOP, SPP_LOW = 30.23, 10.0
+SPP_AZ = 2.20
+
+
+def spp_pose(e):
+    import ablauf_anti_extension as A
+    e = round(e, 4)
+    a = SPP_TOP + (SPP_LOW - SPP_TOP) * e
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * RPU_HX[sd], SPP_GY, SPP_GZ], [sx * 0.8, 0.8, 0.4])
+    return p
+
+
+_SPP, _SPP_KEYS = _updown(spp_pose, 29, 5, 19)
+_SPP['P'] = spp_pose(0.0)
+_SPP_KEYS = _SPP_KEYS + [('P', 5)]
+mv('ex-suspended-push-up', _SPP,
+   ('Schlingentrainer an der Klimmzugstange des Racks, Griffe 15 cm über dem Boden, 48 cm auseinander; hoher Stütz '
+    'auf den Fußballen, Hände in den Griffen (Neutralgriff), Körper gerade, Arme gestreckt senkrecht über den Griffen '
+    '(Schultergelenke 75 cm).',
+    {'O': 'Senken als Brett, Ellbogen 45° vom Rumpf nach hinten außen, bis die Brust 8 cm über dem Boden ist '
+          '(Schultergelenke 31 cm); Unterarme fast senkrecht.',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung, oben Schulterblätter auseinander.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung; Griffe schwanken nicht.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_SPP_KEYS),
+   {'cam': [-2.3, -3.1, 0.85], 'target': [0.0, -0.85, 0.35], 'lens': 32},
+   props=G.rack(0.0, SPP_GY, ablage=0.30)
+   + [G.rohr([0.0, SPP_GY, 2.27], [0.0, SPP_GY, SPP_AZ - 0.05], 0.012, G.SCHWARZ)]
+   + G.schlingentrainer((0.0, SPP_GY, SPP_AZ), stange=0),
+   soll={'A': {'ellbogenR': (0, 4), 'schulterR': (None, None, 75)},
+         'O': {'schulterR': (None, None, 31)}})
