@@ -16,7 +16,7 @@ Wie [Langhantelcurl](ex-barbellcurl.md), Hände 70 cm; die Arme hängen dafür 1
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 125°, Stange bis 136 cm.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 119°, Stange bis 136 cm.
 2. **Halten (1,0–1,6 s).**
 3. **Senken (1,6–3,4 s).**
 

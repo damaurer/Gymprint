@@ -4524,7 +4524,7 @@
   "motion": "m-pullup-behind"
  },
  "ex-wide-grip-standing-barbell-curl": {
-  "motion": "m-curl-wide"
+  "motion": "a-wide-grip-standing-barbell-curl"
  },
  "ex-wide-stance-barbell-squat": {
   "motion": "a-wide-stance-barbell-squat"

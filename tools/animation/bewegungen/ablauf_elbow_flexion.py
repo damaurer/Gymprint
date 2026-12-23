@@ -3596,3 +3596,32 @@ mv('ex-two-arm-dumbbell-preacher-curl', _PDC,
    soll={'A': {'ellbogenR': (15, 3), 'ellbogenL': (15, 3), 'griffR': {'xyz': (-15, None, 83), 'tol': 3}},
          'O': {'ellbogenR': (125, 3), 'ellbogenL': (125, 3), 'griffR': {'xyz': (-15, None, 131), 'tol': 3}}})
 
+
+
+# ---------- #2908 Langhantelcurl im weiten Griff ----------
+WGC_HALF = 0.35
+
+
+def wgc_flex(z):
+    lo, hi = 100.0, 160.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(bc_pose(1.0, half=WGC_HALF, flex=m), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+WGC_FLEX = wgc_flex(1.36 + STAND_DZ / 100)
+_WGC, _WGC_SEQ = track(lambda v: bc_pose(v, half=WGC_HALF, flex=WGC_FLEX), ('A', 0.0),
+                       [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 43, 0.0)])
+mv('ex-wide-grip-standing-barbell-curl', _WGC,
+   ('Stand, Fersen 25 cm, Knie locker; Langhantel 20 kg im Untergriff, Hände 70 cm auseinander, Arme gestreckt, Stange '
+    'vor den Oberschenkeln (83 cm; die weit abgespreizten Arme reichen nicht tiefer).',
+    {'O': f'Ellbogen beugen auf {WGC_FLEX:.0f}°, die Stange steigt im Halbkreis bis 136 cm; 0,6 s halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf.', 'Kein Schwung.'),
+   seq_of(_WGC_SEQ), BC_CAM, props=barbell(PLATE_5),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (-35, None, 83 + STAND_DZ), 'tol': 3}},
+         'O': {'ellbogenR': WGC_FLEX, 'griffR': {'xyz': (-35, None, 136 + STAND_DZ), 'tol': 2}}})
