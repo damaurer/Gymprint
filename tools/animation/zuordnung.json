@@ -1990,7 +1990,7 @@
   "motion": "m-iron-cross"
  },
  "ex-isometric-chest-squeezes": {
-  "motion": "m-chest-squeeze"
+  "motion": "a-isometric-chest-squeezes"
  },
  "ex-isometric-neck-exercise-front-and-back": {
   "motion": "m-neck-iso-front"

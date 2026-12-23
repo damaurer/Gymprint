@@ -3945,3 +3945,48 @@ mv('ex-incline', _INC,
    seq_of(_INC_KEYS),
    {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
    props=idb_props())
+
+
+# ---------- #2984 Isometrisches Brustpressen ----------
+# Stand, Handflächen vor dem Brustbein aneinander (Griffmitten 4 cm auseinander, 32 cm vor den Schultergelenken,
+# Griffmitte 130 cm), Finger nach oben; Ellbogen seitlich-vorn auf 136 cm (um 77° gebeugt). Gepresst wird ohne
+# Bewegung; beim Lösen gehen die Hände 3 cm auseinander, die Ellbogen sinken auf 129 cm.
+ICS2_FEET = {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}
+ICS2_HY, ICS2_HZ, ICS2_GX = 0.32, 1.30, 0.02
+
+
+def ics2_palm(p, sd):
+    """Normale der Handfläche (Welt) über Fingerrichtung und Achse Zeigefinger → kleiner Finger."""
+    sx = 1 if sd == 'L' else -1
+    W, T = fk(p, ROOT0)['hand' + sd]
+    fd = [T[i] - W[i] for i in range(3)]
+    a = dbb_axis(p, sd)
+    n = [fd[1] * a[2] - fd[2] * a[1], fd[2] * a[0] - fd[0] * a[2], fd[0] * a[1] - fd[1] * a[0]]
+    m = math.sqrt(sum(c * c for c in n))
+    return [-sx * c / m for c in n]
+
+
+def ics2_pose(r):
+    """r = 0 gepresst, 1 gelöst."""
+    from ablauf_lib import hand_to, turn_about
+    p = CX['stand'](0.0, ICS2_FEET, 5.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * (ICS2_GX + 0.015 * r), -ICS2_HY, ICS2_HZ - 0.01 * r],
+                    [sx, 0.6, 0.8 - 0.35 * r], hand=[0, 0, 1])
+        best = min((abs(ics2_palm(turn_about(p, ['hand' + sd], [0, 0, 1], d / 2), sd)[0] + sx), d / 2)
+                   for d in range(-80, 81))[1]
+        p = turn_about(p, ['hand' + sd], [0, 0, 1], best)
+    return p
+
+
+_ICS2_P, _ICS2_R = ics2_pose(0.0), ics2_pose(1.0)
+_ICS2, _ICS2_KEYS = timed([(0, 'A', _ICS2_P), (96, 'O', _ICS2_P), (108, 'L', _ICS2_R)], 120)
+mv('ex-isometric-chest-squeezes', _ICS2,
+   ('Stand, Fersen 25 cm, Knie locker, Rumpf aufrecht; Handflächen vor dem Brustbein aneinander (Griffmitte 130 cm, '
+    '32 cm vor den Schultergelenken), Finger nach oben, Ellbogen seitlich auf 136 cm.',
+    {'O': 'Mit voller Kraft gegeneinanderdrücken, nichts bewegt sich.',
+     'L': 'Lösen: Hände 3 cm auseinander, Ellbogen sinken auf 129 cm.'},
+    'Alles.',
+    'Hände wandern zur Seite.'),
+   seq_of(_ICS2_KEYS),
+   {'cam': [-1.1, -1.9, 1.30], 'target': [0.0, -0.1, 1.20], 'lens': 40})

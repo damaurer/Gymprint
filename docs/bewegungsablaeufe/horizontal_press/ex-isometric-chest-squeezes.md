@@ -12,18 +12,20 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Handflächen vor dem Brustbein aneinander, Finger nach oben, Ellbogen seitlich auf 135 cm.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Handflächen vor dem Brustbein aneinander
+(Handmitten 130 cm, 32 cm vor den Schultergelenken, etwa 19 cm vor dem Brustbein), Finger nach oben; Ellbogen seitlich
+vorn auf 136 cm, um 77° gebeugt.
 
 ## Ablauf (ein Halten 10 s; im Clip 5 s)
 
 1. **Drücken (0,0–4,0 s):** beide Hände pressen, nichts bewegt sich; Brust leuchtet.
-2. **Lösen (4,0–5,0 s).**
+2. **Lösen (4,0–5,0 s):** Hände 3 cm auseinander, Ellbogen sinken auf 129 cm; danach wieder zusammen.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | vor dem Brustbein, 130 cm | gleich | ruhig |
+| Hände | vor dem Brustbein, 130 cm | gleich | ruhig; beim Lösen 3 cm auseinander |
 
 ## Bleibt ruhig
 
