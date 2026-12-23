@@ -2477,3 +2477,47 @@ mv('ex-plate-pinch', _PP,
    seq_of(_PP_SEQ), cam_front_right(30, 0.80, dist=2.6, target=(-0.10, 0.0, 0.75)), props=pp_props(),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80), 'tol': 3}},
          'H': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}}})
+
+
+# ---------- #2868 Preacher Curl außenrotiert, #2869 innenrotiert ----------
+# Scott-Bank, Sitz wie #2871; der Rumpf ist PRR_ROT nach links (außenrotiert) bzw. rechts (innenrotiert) gedreht, die
+# Figur so verschoben, dass das rechte Schultergelenk an derselben Stelle über der Polsterkante bleibt. Der rechte
+# Oberarm liegt der Länge nach auf dem Polster (45° nach vorn unten), um x_in nach innen bzw. außen in der
+# Polsterebene geschwenkt; die Beugeebene ist um tilt aus der Polsternormalen gekippt (Unterarm leicht nach außen
+# bzw. innen geneigt). Die linke Hand liegt flach oben auf der linken Polsterhälfte.
+from ablauf_lib import turn as _turn
+PRR_TRUNK = ['spine', 'chest', 'upperchest', 'neck', 'head'] + [b + s for s in 'LR' for b in ('clav', 'upperarm', 'forearm', 'hand')]
+
+
+def prr_base(rot):
+    p = pr_body()
+    S0 = joint(p, 'upperarmR')
+    q = _turn(p, PRR_TRUNK, rot, 'z')
+    S1 = joint(q, 'upperarmR')
+    return dict(q, dx=q['dx'] + S0[0] - S1[0], dy=q['dy'] + S0[1] - S1[1], dz=q['dz'] + S0[2] - S1[2])
+
+
+def prr_pose(v, rot, swing, tilt):
+    p = prr_base(rot)
+    u = _n([swing, PR_D[1], PR_D[2]])
+    t = math.radians(tilt)
+    b = [-math.sin(t), PR_N[1] * math.cos(t), PR_N[2] * math.cos(t)]          # tilt > 0: nach außen (rechts = −x)
+    p = curl_arm(p, 'R', PR_FLEX0 + (PR_FLEX1 - PR_FLEX0) * v, 0.0, upper=u, bend=b)
+    tgt = [0.15, PR_TOP[0] + 0.12 * PR_D[1] + 0.04 * PR_N[1], PR_TOP[1] + 0.12 * PR_D[2] + 0.04 * PR_N[2]]
+    return CA['arm_exact'](p, 'L', tgt, [1.0, 0.3, -0.5])
+
+
+PRR_SOLL = {'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}},
+            'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 129), 'tol': 3}}}
+_PRE, _PRE_SEQ = track(lambda v: prr_pose(v, 20.0, 0.10, 15.0), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-preacher-curl-externally-rotated', _PRE,
+   ('Scott-Bank: Sitz 64 cm, Oberkörper 20° vor und 20° nach links gedreht; rechter Oberarm der Länge nach auf der '
+    'rechten Polsterhälfte, der Ellbogen zeigt etwas nach innen; linke Hand auf dem Polster; Kurzhantel 10 kg im '
+    'Untergriff, Ellbogen 15°, Hantel 83 cm.',
+    {'O': 'Ellbogen beugt 15 → 125°, der Unterarm leicht nach außen geneigt; die Hantel steigt im Bogen bis 129 cm; '
+          'kurz halten.',
+     'A': 'Senken bis 15° vor der Streckung; der Rumpf bleibt gedreht.'},
+    'Drehung des Rumpfs, Oberarm auf dem Polster.', 'Füße flach am Boden.'),
+   seq_of(_PRE_SEQ), cam_front_right(45, 1.10, target=(0.0, -0.40, 0.95)),
+   props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
+   soll=PRR_SOLL)

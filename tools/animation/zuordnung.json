@@ -2959,7 +2959,7 @@
   "motion": "a-powersnatch"
  },
  "ex-preacher-curl-externally-rotated": {
-  "motion": "m-curl-preacher-one-out"
+  "motion": "a-preacher-curl-externally-rotated"
  },
  "ex-preacher-curl-internally-rotated": {
   "motion": "m-curl-preacher-one-in"
