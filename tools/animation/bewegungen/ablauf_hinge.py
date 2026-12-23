@@ -1247,3 +1247,102 @@ mv('ex-deficit-deadlift', _DF,
    props=G.langhantel('BB', scheibe=DB_PLATE) + [G.quader(-0.35, 0.35, -0.30, 0.20, 0.0, DF_H, '#22252C')],
    ground='none',
    soll={'A0': {'rumpf': (58, 2), 'knieR': (85, 2)}, 'T': {'knieR': (2, 2)}})
+
+
+# ---------- #2509 Balance bauchwärts auf dem Ball ----------
+# Gebaut mit pike (ablauf_anti_extension): Sprunggelenke bei y 0, Körper nach −y. S: Bauch auf der Ballkuppe, Zehen
+# am Boden (Sprunggelenke 10 cm), Hände flach unter den Schultern; H: Körper gerade, Oberschenkel auf dem Ball, Füße
+# gestreckt, Arme senkrecht. Hände gehen in zwei Schritten je Hand 20 cm vor (zusammen 40 cm), der Ball rollt mit.
+AE = _load('ablauf_anti_extension')
+DFB_FOOT_H = [0.0, 1.0, -0.2]
+
+
+def dfb_body(alpha, h, ank, foot=None):
+    return AE['pike'](alpha, h, ank=ank, foot=foot)
+
+
+def dfb_arm_gap(p):
+    from lib import _blen
+    q = AE['hands_flat'](p)
+    return math.dist(joint(q, 'upperarmR'), joint(q, 'handR')) - (_blen('upperarmR') + _blen('forearmR') - 2e-4)
+
+
+DFB_S = (55.0, 0.10)                   # Beinwinkel, Sprunggelenke: Bauch auf der Kuppe
+DFB_H = (-7.82, 0.80)                  # Körper gerade, Oberschenkel auf dem Ball (Arme senkrecht gestreckt)
+DFB_HS = None
+
+
+def _dfb_hs():
+    global DFB_HS
+    if DFB_HS is None:
+        DFB_HS = _bis(lambda x: dfb_arm_gap(dfb_body(DFB_S[0], x, DFB_S[1])), -40.0, 110.0)
+    return DFB_HS
+
+
+def _toe_dir(ank):
+    dz = ank - 0.047
+    return [0.0, -math.sqrt(max(0.0, 0.173 ** 2 - dz ** 2)), -dz]
+
+
+def dfb_frame(s):
+    """s 0 … 1: Körper vom Bauch auf der Kuppe bis gerade; ohne Hände. Gibt Pose (verschoben) und Ballmitte."""
+    from lib import fk
+    hs = _dfb_hs()
+    ank = DFB_S[1] + (DFB_H[1] - DFB_S[1]) * s
+    t0 = _toe_dir(0.10)
+    fd = [t0[i] * (1 - s) + DFB_FOOT_H[i] * s for i in range(3)]
+    if 0.0 < s < 1.0:                  # Schultern bleiben 59 cm hoch (Arme reichen gestreckt zum Boden)
+        al = _bis(lambda a: joint(dfb_body(a, hs * (1 - s), ank, fd), 'upperarmR')[2] - 0.5925 + 0.035 * math.sin(math.pi * s), -30.0, 80.0)
+    else:
+        al = DFB_S[0] if s == 0.0 else DFB_H[0]
+    p = dfb_body(al, hs * (1 - s), ank, fd)
+    f = fk(p, ROOT0)
+    h, k = f['thighR'][0], f['shinR'][0]
+    ball_s = [0.0, h[1] - 0.06, 0.325]
+    ball_h = [0.0, (h[1] + k[1]) / 2, 0.325]
+    return p, [ball_s[i] * (1 - s) + ball_h[i] * s for i in range(3)]
+
+
+def dfb_pose(t, hands=None):
+    """t 0 … 1 Vorlaufen: Körper folgt s(t), Hände setzen je zweimal 20 cm vor (links, rechts, links, rechts)."""
+    from ablauf_carry import palm
+    s = 0.5 - 0.5 * math.cos(math.pi * t)
+    p, ball = dfb_frame(s)
+    import messung
+    g0 = messung.winkel(AE['hands_flat'](dfb_frame(0.0)[0]), ROOT0)[1]
+    out = {}
+    for sd, sx, seg in (('L', 1, (0, 2)), ('R', -1, (1, 3))):
+        y0 = 0.04 + g0['griff' + sd][1] / 100.0
+        step, up = 0.0, 0.0
+        for k, sg in enumerate(seg):
+            a = min(1.0, max(0.0, t * 4 - sg))
+            step += 0.20 * (0.5 - 0.5 * math.cos(math.pi * a))
+            if 0 < a < 1:
+                up = 0.05 * math.sin(math.pi * a)
+        out[sd] = (sx * 0.165, y0 + step, up)
+    for sd, (x, y, up) in out.items():
+        p = palm(p, sd, x, y, up)
+    return dict(p, BALLx=ball[0], BALLy=ball[1], BALLz=ball[2])
+
+
+def dfb_poses():
+    keys = [(6 * k, 'W%d' % (6 * k) if k else 'A', dfb_pose(k / 8.0)) for k in range(8)]
+    keys.append((48, 'H', dfb_pose(1.0)))
+    keys.append((120, 'H2', dfb_pose(1.0)))
+    keys += [(120 + 6 * k, 'Z%d' % (120 + 6 * k), dfb_pose(1.0 - k / 4.0)) for k in (1, 2, 3)]
+    return timed(keys, 144)
+
+
+_DFB, _DFB_KEYS = dfb_poses()
+mv('ex-downward-facing-balance', _DFB,
+   ('Bauch auf der Kuppe eines Gymnastikballs (Ø 65 cm), Hände flach unter den Schultern und Zehen am Boden.',
+    {'W12': 'Die Hände laufen vor, je Hand zwei Schritte zu 20 cm; der Ball rollt unter die Oberschenkel.',
+     'H': 'Körper gerade von Kopf bis Fuß, Oberschenkel auf dem Ball, Sprunggelenke 80 cm hoch; Arme senkrecht.',
+     'H2': '3 s halten.',
+     'Z132': 'Mit den Händen zurücklaufen.'},
+    'Körper gerade.',
+    'Durchhängen in der Lende; Ball rutscht weg.'),
+   seq_of(_DFB_KEYS),
+   {'cam': [-3.2, -0.80, 0.60], 'target': [0.0, -0.75, 0.45], 'lens': 32},
+   props=[{'t': 'ball', 'r': 0.325, 'pt': 'BALL', 'color': '#3A6FD8'}], ground='none',
+   soll={'H': {'ellbogenR': (2, 3), 'huefteR': (7, 4)}})

@@ -1176,7 +1176,7 @@
   "motion": "m-downward-dog"
  },
  "ex-downward-facing-balance": {
-  "motion": "m-ball-walkout"
+  "motion": "a-downward-facing-balance"
  },
  "ex-drag-curl": {
   "motion": "m-curl-drag"
