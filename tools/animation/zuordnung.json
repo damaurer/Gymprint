@@ -3385,7 +3385,7 @@
   "motion": "a-seated-dumbbell-palms-down-wrist-curl"
  },
  "ex-seated-dumbbell-palms-up-wrist-curl": {
-  "motion": "m-wrist-curl-seated"
+  "motion": "a-seated-dumbbell-palms-up-wrist-curl"
  },
  "ex-seated-dumbbell-press": {
   "motion": "m-db-press-seat"
