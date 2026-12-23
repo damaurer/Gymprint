@@ -3098,3 +3098,91 @@ mv('ex-floor-press', _FPC,
    props=[G.matte((0.0, 0.35), laengs='y')]
    + G.rack(0.0, round(_FLP_TOP_Y + 0.12, 4), haken=FLP_HOOK, ablage=FLP_SAFETY)
    + G.langhantel('BB', scheibe=BPC_PLATE))
+
+
+# ---------- #2966 Schrägbankdrücken mit Kurzhanteln im Hammergriff (Vorlage idb_*) ----------
+# Hantelbank Lehne 30°, Sitz 15° wie #2919 (ibp2_body, Schultergelenke 80 cm), zwei 22-kg-Kurzhanteln im Neutralgriff
+# (Handflächen zueinander, Hantelachsen längs der Rumpfachse). Oben jeder Arm gestreckt senkrecht über seinem
+# Schultergelenk (Griffmitten 33 cm auseinander, 141 cm). Unten liegen die Griffmitten 52 cm auseinander über der oberen
+# Brust (6 cm unter den Schultergelenken entlang der Rumpfachse) so weit vor der Lehne, dass die Ellbogen 120° gebeugt
+# sind (Hanteln 102 cm); die Ellbogen hängen darunter (Unterarme 18° aus der Senkrechten), Oberarme 42° vom Rumpf.
+# Senkrechte Unterarme mit tieferen Hanteln ließen die Ellbogen 155° falten.
+IDB_TOP_X, IDB_LOW_X, IDB_DOWN, IDB_BEND = 0.165, 0.26, 0.06, 120.0
+
+
+def idb_axes(p):
+    """Schultermitte S, Rumpfachse u (Hüfte → Schulter) und Normale n der Lehne (nach vorn oben)."""
+    H, S, u, n = HP['trunk_axes'](p)
+    return S, u, [0.0, -u[2], u[1]]
+
+
+def idb_ends(p, top_x=IDB_TOP_X, low_x=IDB_LOW_X, down=IDB_DOWN, bend=IDB_BEND):
+    """Griffmitten je Seite oben (Arm gestreckt senkrecht über dem Schultergelenk) und unten (down unter den
+    Schultergelenken entlang der Rumpfachse, so weit vor der Lehne, dass der Ellbogen bend gebeugt ist) und die
+    Richtung, in die der Ellbogen unten zeigt (nach außen unten): {sd: (top, bottom, pole)}."""
+    from lib import _blen
+    S, u, n = idb_axes(p)
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        SS = joint(p, 'upperarm' + sd)
+        top = [sx * top_x, SS[1], bp_reach(p, sd, sx * top_x, SS[1]) - 1e-4]
+        l1, l2 = _blen('upperarm' + sd), _blen('forearm' + sd) + 0.45 * _blen('hand' + sd)
+        d = math.sqrt(l1 * l1 + l2 * l2 - 2 * l1 * l2 * math.cos(math.radians(180.0 - bend)))
+        dx = sx * low_x - SS[0]
+        f = math.sqrt(max(d * d - dx * dx - down * down, 0.0))
+        b = [sx * low_x] + [SS[i] - down * u[i] + f * n[i] for i in (1, 2)]
+        out[sd] = (top, b, [sx * 0.3, 0.0, -1.0])
+    return out
+
+
+def idb_hand(ends, sd, e):
+    t, b, _ = ends[sd]
+    return [t[i] + (b[i] - t[i]) * e for i in range(3)]
+
+
+def idb_arms(p, ends, e, neutral=True, sides='LR'):
+    """Arme zu den Griffmitten, Ellbogen zur Lage unten; neutral: Hantelachsen längs der Rumpfachse, Handflächen
+    zueinander, sonst Obergriff quer (Handflächen zu den Füßen)."""
+    S0, u, n = idb_axes(p)
+    for sd in sides:
+        sx = 1 if sd == 'L' else -1
+        p = CA['arm_exact'](p, sd, idb_hand(ends, sd, e), ends[sd][2])
+        if neutral:
+            p = dbb_grip(p, sd, want=(0.0, u[1], u[2]), palm=(-sx * 1.0, 0.0, 0.0))
+        else:
+            p = dbb_grip(p, sd, want=(1.0, 0.0, 0.0), palm=(0.0, -u[1], -u[2]))
+    return p
+
+
+def idb_props():
+    out = G.hantelbank(30, 15, IBP2_PIVOT)
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=DBB_LEN, head=DBB_HEAD, r_head=DBB_RHEAD)
+    return out
+
+
+_IDB_P = ibp2_body()
+IDB_ENDS = idb_ends(_IDB_P)
+
+
+def idb_pose(e):
+    return idb_arms(_IDB_P, IDB_ENDS, round(e, 4))
+
+
+_IDB, _IDB_KEYS = _updown(idb_pose, 34, 5, 24)
+_IDB['P'] = idb_pose(0.0)
+_IDB_KEYS = _IDB_KEYS + [('P', 9)]
+mv('ex-hammer-grip-incline-db-bench-press', _IDB,
+   ('Hantelbank Lehne 30°, Sitz 15°: Gesäß in der Ecke, Rücken an der Lehne, Füße flach am Boden; zwei '
+    '22-kg-Kurzhanteln im Hammergriff (Handflächen zueinander) senkrecht über den Schultergelenken, Arme gestreckt '
+    '(141 cm).',
+    {'O': 'Senken über die obere Brust (102 cm, Griffmitten 52 cm auseinander), Ellbogen 120° gebeugt, Oberarme '
+          'etwa 45° vom Rumpf, Unterarme fast senkrecht.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken fast senkrecht nach oben, bis die Arme gestreckt über den Schultergelenken stehen; oben kurz '
+            'halten.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz.'),
+   seq_of(_IDB_KEYS),
+   {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
+   props=idb_props())

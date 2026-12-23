@@ -1671,7 +1671,7 @@
  },
  "ex-hammer-grip-incline-db-bench-press": {
   "axis": "y",
-  "motion": "m-incline-db-neutral"
+  "motion": "a-hammer-grip-incline-db-bench-press"
  },
  "ex-hammercurl": {
   "axis": "y",
