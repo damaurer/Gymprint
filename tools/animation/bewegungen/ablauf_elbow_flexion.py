@@ -3719,3 +3719,31 @@ mv('ex-zottman-curl', _ZC,
    seq_of(_ZC_SEQ), cam_front_right(30), props=dumbbell('L', 10) + dumbbell('R', 10),
    soll={'A': _s0, 'O': _s1, 'R': _s1})
 
+
+
+# ---------- #2913 Zottman Curl an der Scott-Bank ----------
+# Wie #2891 (rechter Oberarm mittig auf dem Polster, linke Hand am Ellbogen, Ellbogen 15 → 125°, Hantel 88 → 131 cm);
+# hoch im Untergriff, oben 180° in den Obergriff, im Obergriff senken, unten zurückdrehen.
+def zp_pose(v):
+    f, t = v
+    flex = PR_FLEX0 + (PR_FLEX1 - PR_FLEX0) * f
+    p = curl_arm(pr_body(), 'R', flex, t, upper=OSP_U, bend=list(PR_N))
+    E = joint(p, 'forearmR')
+    return CA['arm_exact'](p, 'L', [E[i] + 0.06 * PR_N[i] + (0.02 if i == 0 else 0.0) for i in range(3)],
+                           [1.0, -0.2, -0.6])
+
+
+_ZP, _ZP_SEQ = track(zp_pose, ('A', (0.0, 0.0)),
+                     [('O', 24, (1.0, 0.0)), ('R', 16, (1.0, 180.0)), ('D', 52, (0.0, 180.0)), ('A', 18, (0.0, 0.0))], step=2)
+mv('ex-zottman-preacher-curl', _ZP,
+   ('Scott-Bank: Sitz 64 cm, Oberkörper 20° vor; der rechte Oberarm liegt mittig auf dem Polster, die linke Hand auf '
+    'dem rechten Ellbogen; Kurzhantel 10 kg im Untergriff, Ellbogen 15°, Hantel 88 cm.',
+    {'O': 'Hoch im Untergriff: Ellbogen 15 → 125°, die Hantel steigt bis 131 cm.',
+     'R': 'Oben dreht der Unterarm 180° in den Obergriff.',
+     'D': 'Im Obergriff langsam senken bis 15° vor der Streckung.',
+     'A': 'Unten zurück in den Untergriff.'},
+    'Oberarm auf dem Polster.', 'Nicht auf halbem Weg drehen.'),
+   seq_of(_ZP_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 88), 'tol': 3}},
+         'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
