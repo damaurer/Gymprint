@@ -2179,7 +2179,7 @@
   "motion": "a-kneeling-kickbacks"
  },
  "ex-kneeling-single-arm-high-pulley-row": {
-  "motion": "m-high-row-kneel-one"
+  "motion": "a-kneeling-single-arm-high-pulley-row"
  },
  "ex-kneeling-squat": {
   "motion": "a-kneeling-squat"

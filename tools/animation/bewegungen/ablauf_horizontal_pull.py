@@ -1654,3 +1654,47 @@ mv('ex-kneeling-high-pulley-row', _KHP,
        G.kabelturm([round(v, 4) for v in _KHP_R], 'links', 'p:RC', last=4),
        round(math.dist(_KHP_R, (_KHP['A']['RCx'], _KHP['A']['RCy'], _KHP['A']['RCz'])), 4)) + rope_props(),
    ground='floor')
+
+
+# ---------- #2616 Einarmiges Rudern am hohen Kabelzug kniend ----------
+# Wie #2615 (khp_base, Rolle 210 cm, 80 cm vor den Knien), Einhandgriff rechts: Arm gestreckt in Linie mit dem Kabel,
+# Obergriff; Zug zur rechten Brustseite, die Hand dreht dabei 90° in den Neutralgriff. Linker Arm hängt.
+KSP_END = 0.95
+
+
+def ksp_pose(e):
+    e = round(e, 4)
+    p = khp_base()
+    R = khp_rolle(p)
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    v = [R[i] - S[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in v))
+    a = [S[i] + L * v[i] / n for i in range(3)]
+    b = [S[0] + 0.18, S[1] + 0.02, KSP_END]
+    c = [b[0] + 0.05, b[1], a[2] - 0.05]
+    t = [(1 - e) ** 2 * a[i] + 2 * e * (1 - e) * c[i] + e * e * b[i] for i in range(3)]
+    p = CA['arm_exact'](p, 'R', t, [-0.5, -0.8, -1.0])
+    return CA['twist_arms'](p, -90.0 * (1 - e), 'R')
+
+
+def ksp_props():
+    from ablauf_carry import _grip
+    R = khp_rolle(khp_base())
+    return G.mit_seil(G.kabelturm([round(v, 4) for v in R], 'links', 'handR', last=2),
+                      round(math.dist(R, _grip(ksp_pose(0.0), 'R')), 4)) + [
+        {'t': 'handle', 'hand': 'R', 'len': 0.13}, G.matte((0.05, round(R[1], 3)), 'x')]
+
+
+_KSP, _KSP_KEYS = _updown(ksp_pose, 24, 7, 41)
+mv('ex-kneeling-single-arm-high-pulley-row', _KSP,
+   ('Kniestand auf der Matte mit Blick zum Kabelturm (Rolle oben, 210 cm), Knie 80 cm vor dem Turm, Rumpf senkrecht; '
+    'rechter Arm gestreckt in Linie mit dem Kabel schräg nach vorn oben, Einhandgriff im Obergriff.',
+    {'O': 'Ziehen: Ellbogen nach unten hinten, Griff zur rechten Brustseite (95 cm), die Hand dreht 90° in den '
+          'Neutralgriff; kurz halten.',
+     'D47': 'Zurück, bis der Arm gestreckt zur Rolle zeigt.'},
+    'Rumpf.',
+    'Aufdrehen.'),
+   seq_of(_KSP_KEYS),
+   {'cam': [2.10, -2.40, 1.00], 'target': [0.20, 0.0, 0.95], 'lens': 32},
+   props=ksp_props(), ground='floor')
