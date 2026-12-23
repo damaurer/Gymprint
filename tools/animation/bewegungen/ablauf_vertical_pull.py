@@ -3604,3 +3604,44 @@ mv('ex-wide-grip-pull-up', _WGP,
    props=G.klimmzugstange(0.0),
    soll={'A': {'schulterR': (None, None, 167)}, 'S': {'schulterR': (None, None, 167)},
          'O': {'schulterR': (None, -12, 214)}})
+
+
+# ---------- #2725 Latziehen hinter den Nacken, weiter Griff ----------
+# Sitz wie lz_*, Oberkörper senkrecht, Kopf 20° vorgeneigt; Obergriff, Handmitten 90 cm. Stange von gestreckten Armen
+# senkrecht über den Schultern hinter dem Kopf nach unten bis an den siebten Halswirbel; Ellbogen unter den Händen.
+BTN_BODY = dict(lz_body(0.0), neck=8.0, head=12.0)
+BTN_S = _sh_mid(BTN_BODY)
+BTN_GX = 0.45
+
+
+def btn_top():
+    S = joint(BTN_BODY, 'upperarmL')
+    L = CA['_arm_len']('L') - 1e-4
+    y = BTN_S[1] + 0.12
+    return [0.0, y, S[2] + math.sqrt(L * L - (BTN_GX - S[0]) ** 2 - (y - S[1]) ** 2)]
+
+
+BTN_TOP = btn_top()
+BTN_END = [0.0, BTN_S[1] + 0.09, 1.18]
+
+
+def btn_pose(e):
+    e = round(e, 4)
+    bar = [0.0, BTN_TOP[1] + (BTN_END[1] - BTN_TOP[1]) * e * e, BTN_TOP[2] + (BTN_END[2] - BTN_TOP[2]) * e]
+    return lz_set(BTN_BODY, bar, BTN_GX, lambda sx: [sx * 1.0, 0.1, -1.0])
+
+
+_BTN, _BTN_KEYS = _updown(btn_pose, 31, 7, 48)
+mv('ex-wide-grip-pulldown-behind-the-neck', _BTN,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen; Oberkörper senkrecht, Kopf 20° vorgeneigt; Obergriff, '
+    'Handmitten 90 cm, Arme gestreckt, Stange über den Schultern hinter dem Kopf (160 cm).',
+    {'O': 'Ziehen: Ellbogen nach unten unter die Hände; Stange hinter dem Kopf bis an den siebten Halswirbel (118 cm).',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper senkrecht, Kopf vorgeneigt.',
+    'Stange in den Nacken schlagen.'),
+   seq_of(_BTN_KEYS),
+   {'cam': [-2.2, 2.6, 1.60], 'target': [0.0, 0.0, 1.25], 'lens': 32},
+   props=lz_props(_BTN['A'], saeule=0.60),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'griffR': (None, None, 160)},
+         'O': {'griffR': (None, None, 118)}})
