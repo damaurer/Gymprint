@@ -132,3 +132,75 @@ mv('ex-band-skull-crusher', _BS,
    props=G.flachbank(0.0, FB_MID) + band_two(BS_ANCHOR_Y),
    soll={'A': {'ellbogenR': (110, 2), 'ellbogenL': (110, 2), 'griffR': (None, None, 77), 'rumpf': (-84, 2)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)}})
+
+
+def bis(f, lo, hi, n=50):
+    """Nullstelle von f zwischen lo und hi (Vorzeichenwechsel)."""
+    flo = f(lo)
+    for _ in range(n):
+        m = (lo + hi) / 2
+        if (f(m) > 0) == (flo > 0):
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def st_body(lean=0.0, feet=None, knee=3.0):
+    """Stand, Füße hüftbreit (Sprunggelenke ±10 cm), Knie leicht gebeugt."""
+    return CX['stand'](lean, feet or {'L': (0.10, 0.0), 'R': (-0.10, 0.0)}, knee)
+
+
+def up_dir(fwd, out=0.0):
+    """Richtung (rechts) um fwd Grad aus der Senkrechten nach vorn und out Grad nach außen gekippt."""
+    a, b = math.radians(fwd), math.radians(out)
+    v = [-math.sin(b), -math.sin(a) * math.cos(b), math.cos(a) * math.cos(b)]
+    return v
+
+
+def bar_pt(p, name='BB'):
+    """Pose-Punkt name in der Mitte der beiden Griffe (Stange)."""
+    g = [(CX['griff_punkt'](p, 'L')[i] + CX['griff_punkt'](p, 'R')[i]) / 2 for i in range(3)]
+    return dict(p, **{name + 'x': round(g[0] / 100, 4), name + 'y': round(-g[1] / 100, 4), name + 'z': round(g[2] / 100, 4)})
+
+
+LIGHT_PLATE = (0.115, 0.02, '#24272F')   # leichte Langhantel: je Seite eine 5-kg-Scheibe Ø 23 cm
+
+
+# ---------- #2729 Trizepsstrecken über Kopf mit Langhantel ----------
+# Stand, Obergriff Handmitten 30 cm, Stange gestreckt über dem Kopf (205 cm; Beschreibung berichtigt, vorher 203). Oberarme bleiben neben dem Kopf (leicht
+# nach vorn geneigt, damit die Stange hinter dem Kopf vorbeigeht), die Unterarme senken die Stange hinter den Kopf
+# auf 155 cm (Halbkreis um die Ellbogen) und strecken wieder.
+BT_GX = 0.15
+
+
+def oh_arms(p, fwd, elbow, gx, z_top=None):
+    """Beide Arme über Kopf: Oberarm fwd Grad vor der Senkrechten, so weit nach innen, dass die gestreckten Griffe bei
+    x = ±gx stehen; Unterarm um elbow nach hinten gebeugt."""
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    out = math.degrees(math.asin((abs(S[0]) - gx) / L))
+    return ext_arms(p, up_dir(fwd, -out), elbow, bend=(0.0, 1.0, 0.0))
+
+
+BT_FWD = 4.0
+BT_LOW = bis(lambda e: grip(oh_arms(st_body(), BT_FWD, e, BT_GX))[2] - 155.0, 60, 175)
+
+
+def bt_pose(e):
+    return bar_pt(oh_arms(st_body(), BT_FWD, round(BT_LOW * e, 3), BT_GX))
+
+
+_BT, _BT_KEYS = _updown(bt_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-barbell-triceps-extension', _BT,
+   ('Stand hüftbreit, Rumpf aufrecht; leichte Langhantel (je Seite 5 kg) im Obergriff, Handmitten 30 cm; Arme '
+    f'gestreckt über dem Kopf, Stange {grip(bt_pose(0))[2]:.0f} cm.',
+    {'O': f'Ellbogen {BT_LOW:.0f}° gebeugt, Stange hinter dem Kopf auf {grip(bt_pose(1))[2]:.0f} cm (Halbkreis um die '
+          'Ellbogen).',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarme neben dem Kopf, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_BT_KEYS),
+   {'cam': [-3.4, -0.3, 1.60], 'target': [0.0, 0.10, 1.25], 'lens': 35},
+   props=G.langhantel('BB', scheibe=LIGHT_PLATE),
+   soll={'A': {'griffR': (None, None, 205), 'ellbogenR': (0, 2), 'rumpf': (0, 2)},
+         'O': {'griffR': (None, None, 155), 'rumpf': (0, 2)}})
