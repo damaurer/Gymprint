@@ -2992,7 +2992,7 @@
   "motion": "m-pushup-planche"
  },
  "ex-pull-up-isometric-hold": {
-  "motion": "m-pullup-hold"
+  "motion": "a-pull-up-isometric-hold"
  },
  "ex-pull-ups-neutral-grip": {
   "axis": "y",

@@ -2342,3 +2342,21 @@ mv('ex-plate-loaded-lat-pulldown', _PLL,
    props=G.hebel_hochrudern(0.0, HR_SEAT, (-0.13, 0.62), tuple(round(v, 3) for v in pll_axis()), breit=PLL_GX),
    soll={'A': {'ellbogenR': (2, 3), 'griffR': (None, 19, 159)},
          'O': {'griffR': (None, None, 107)}})
+
+
+# ---------- #2695 Klimmzug isometrisch halten ----------
+# Obergriff 55 cm; hoch in 1,2 s, oben halten bis 4,5 s (Kinn über der Stange), absenken bis 6,0 s.
+_PIH_at, PIH_Z0 = pu_moves(grips_bar(0.55), {'L': [1.0, 0.1, -0.4], 'R': [-1.0, 0.1, -0.4]})
+_PIH, _PIH_KEYS = _updown(_PIH_at, 29, 79, 36)
+mv('ex-pull-up-isometric-hold', _PIH,
+   ('Toter Hang an der Klimmzugstange (223 cm), Obergriff, Handmitten 55 cm; Schultergelenke 163 cm.',
+    {'O': 'Hoch: Schultergelenke 163 → 214 cm, Kinn über der Stange.',
+     'O2': 'Halten: Ellbogen 142° gebeugt, Körper ruhig.',
+     'D115': 'Absenken in den Hang.'},
+    'Körper ruhig, Beine gestreckt.',
+    'Schwingen; Kinn auf die Stange legen.'),
+   seq_of(_PIH_KEYS),
+   {'cam': [-2.9, -2.6, 1.80], 'target': [0.0, -0.05, 1.85], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)},
+         'O': {'schulterR': (None, None, 214)}, 'O2': {'ellbogenR': (142, 3)}})
