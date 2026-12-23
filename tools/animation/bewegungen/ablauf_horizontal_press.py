@@ -3473,3 +3473,106 @@ mv('ex-incline-cable-chest-press', _ICC,
    seq_of(_ICC_KEYS),
    {'cam': [-1.9, -2.3, 1.80], 'target': [0.0, -0.10, 1.05], 'lens': 30},
    props=CX['cable_props'](icc_pose(0.0), ICC_ROLLE[0], ICC_ROLLE[1]))
+
+
+# ---------- #2972 Schräge Brustpresse an der Maschine ----------
+# Gleiche Maschine wie #2934 (Sitz 40 cm, Lehne 10° zurück, Schultergelenke 100 cm). Griffe auf Höhe der oberen Brust
+# (8 cm unter den Schultergelenken), 3 cm vor der Brust; Bahn 30° nach vorn oben und zueinander (vorn 15 cm neben der
+# Mitte), bis der Ellbogen 10° gebeugt ist (Bisektion). Jeder Griff läuft auf einem Kreis (Hebel 85 cm) um ein Lager
+# hinten über dem Kopf, dessen Hebel in der Mitte des Wegs senkrecht zur Bahn steht; Lager 22 cm nach außen versetzt.
+ICM_DZ, ICM_RISE, ICM_R = 0.08, 30.0, 0.85
+
+
+def _icm_add(a, b, k=1.0):
+    return [a[i] + k * b[i] for i in range(3)]
+
+
+def _icm_unit(v):
+    m = math.sqrt(sum(c * c for c in v))
+    return [c / m for c in v]
+
+
+def icm_ends():
+    p = cpm_body()
+    H, S, u, n = HP['trunk_axes'](p)
+    gz = S[2] - ICM_DZ
+    a = (gz - H[2]) / u[2]
+    y0 = H[1] + a * u[1] + 0.125 * n[1] - 0.03
+    r = math.radians(ICM_RISE)
+
+    def end(t):
+        return [-CPM_X1, y0 - t * math.cos(r), gz + t * math.sin(r)]
+
+    def bend(t):
+        q = CA['arm_exact'](p, 'R', end(t), [-1.0, 0.3, -1.0])
+        return messung.winkel(q, ROOT0)[0]['ellbogenR']
+    lo, hi = 0.0, 0.9
+    for _ in range(25):
+        t = (lo + hi) / 2
+        lo, hi = (t, hi) if bend(t) > 10 else (lo, t)
+    b = end(t)
+    return gz, y0, round(b[1], 4), round(b[2], 4)
+
+
+ICM_Z0, ICM_Y0, ICM_Y1, ICM_Z1 = icm_ends()
+
+
+def icm_path(sx):
+    """Anfang a, Ende b und Lagermitte P (auf der Drehachse) einer Seite."""
+    a = [sx * CPM_X0, ICM_Y0, ICM_Z0]
+    b = [sx * CPM_X1, ICM_Y1, ICM_Z1]
+    m = [(a[i] + b[i]) / 2 for i in range(3)]
+    d = _icm_unit([b[i] - a[i] for i in range(3)])
+    c = math.sqrt(sum((b[i] - a[i]) ** 2 for i in range(3))) / 2
+    up = [0.0, 0.0, 1.0]
+    k = sum(up[i] * d[i] for i in range(3))
+    nrm = _icm_unit([up[i] - k * d[i] for i in range(3)])
+    return a, b, _icm_add(m, nrm, math.sqrt(ICM_R ** 2 - c * c))
+
+
+def icm_grip(sx, e):
+    a, b, P = icm_path(sx)
+    va, vb = [a[i] - P[i] for i in range(3)], [b[i] - P[i] for i in range(3)]
+    om = math.acos(max(-1.0, min(1.0, sum(va[i] * vb[i] for i in range(3)) / ICM_R ** 2)))
+    s = math.sin(om)
+    wa, wb = math.sin((1 - e) * om) / s, math.sin(e * om) / s
+    return [P[i] + wa * va[i] + wb * vb[i] for i in range(3)]
+
+
+def icm_bearing(sx):
+    a, b, P = icm_path(sx)
+    va, vb = [a[i] - P[i] for i in range(3)], [b[i] - P[i] for i in range(3)]
+    ax = _icm_unit([va[1] * vb[2] - va[2] * vb[1], va[2] * vb[0] - va[0] * vb[2], va[0] * vb[1] - va[1] * vb[0]])
+    if ax[0] * sx < 0:
+        ax = [-c for c in ax]
+    return _icm_add(P, ax, 0.22)
+
+
+def icm_pose(e):
+    e = round(e, 4)
+    p = cpm_body()
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = icm_grip(sx, e)
+        p = CA['arm_exact'](p, sd, g, [sx, 0.6 * (1 - e) + 0.3 * e, -0.6 * (1 - e) - 1.0 * e])
+        pts.update({'G%sx' % sd: g[0], 'G%sy' % sd: g[1], 'G%sz' % sd: g[2]})
+    p = CA['twist_arms'](p, -90)
+    pts.update({'STKx': 0.0, 'STKy': cpm_stack_y(), 'STKz': 0.08 + 14 * 0.026 + 0.20 * e})
+    return dict(p, **pts)
+
+
+_ICM, _ICM_KEYS = _updown(icm_pose, 24, 5, 38)
+_ICM['P'] = icm_pose(0.0)
+_ICM_KEYS = _ICM_KEYS + [('P', 5)]
+mv('ex-incline-chest-press-machine', _ICM,
+   ('Schräge Brustpresse, 6 Platten (30 kg): Sitz 40 cm, Füße flach, Rücken an der 10° geneigten Lehne, '
+    'Schulterblätter zurück; Obergriff an den waagerechten Griffen neben der oberen Brust (92 cm), Ellbogen außen.',
+    {'O': 'Drücken: Griffe 30° nach vorn oben und zueinander, bis die Arme fast gestreckt sind (Ellbogen 10°).',
+     'O2': 'Vorn kurz halten.',
+     'D37': 'Zurück, bis die Griffe neben der Brust sind; Stapel setzt nicht ab.'},
+    'Rücken an der Lehne, Schultern.',
+    'Schultern rollen nach vorn; Ellbogen durchgestreckt.'),
+   seq_of(_ICM_KEYS),
+   {'cam': [-2.6, -0.9, 1.35], 'target': [0.0, -0.10, 1.00], 'lens': 30},
+   props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
+                       {'L': [round(v, 4) for v in icm_bearing(1)], 'R': [round(v, 4) for v in icm_bearing(-1)]}))

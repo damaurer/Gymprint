@@ -1893,7 +1893,7 @@
   "motion": "a-incline-cable-flye"
  },
  "ex-incline-chest-press-machine": {
-  "motion": "m-machine-press-incline"
+  "motion": "a-incline-chest-press-machine"
  },
  "ex-incline-chest-supported-dumbbell-row": {
   "motion": "a-incline-chest-supported-dumbbell-row"
