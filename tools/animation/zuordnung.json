@@ -1923,7 +1923,7 @@
   "motion": "a-incline-hammer-curls"
  },
  "ex-incline-inner-biceps-curl": {
-  "motion": "m-curl-incline"
+  "motion": "a-incline-inner-biceps-curl"
  },
  "ex-incline-overhead-press-dumbbell": {
   "motion": "m-incline-db-45"

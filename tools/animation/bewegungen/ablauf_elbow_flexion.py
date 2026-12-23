@@ -1872,3 +1872,30 @@ mv('ex-incline-hammer-curls', _IHC,
      'A': 'Senken bis zur vollen Streckung.'},
     'Oberarme senkrecht, Hand dreht nicht.', 'Füße flach am Boden.'),
    seq_of(_IHC_SEQ), IB_CAM, props=ib_props(), soll=IB_SOLL)
+
+
+# ---------- #2849 Curl auf der Schrägbank mit abgespreizten Armen ----------
+# Oberarme 15° abgespreizt; gebeugt wird nach vorn außen (65° aus der Vorwärtsrichtung), bis 125°: Hanteln 86 cm,
+# 25 cm außerhalb der Schultern.
+IBI_FLEX, IBI_BEND = 125.0, 65.0
+
+
+def ibi_pose(v):
+    p = ib_base()
+    a = math.radians(IBI_BEND)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = curl_arm(p, sd, IBI_FLEX * v, 0.0, out=15, bend=[sx * math.sin(a), -math.cos(a), 0.0])
+    return p
+
+
+_IBI, _IBI_SEQ = track(ibi_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-incline-inner-biceps-curl', _IBI,
+   ('Hantelbank Lehne 45°, Sitz 15°: Rücken und Hinterkopf an der Lehne, Füße flach; zwei Kurzhanteln 10 kg im '
+    'Untergriff, Arme hängen 15° abgespreizt (Hanteln 32 cm, 16 cm außerhalb der Schultern).',
+    {'O': 'Beide Ellbogen beugen auf 125°, die Hanteln steigen im Bogen nach vorn außen bis 86 cm, 25 cm außerhalb '
+          'der Schultern; kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme 15° abgespreizt, Schultern an der Lehne.', 'Füße flach am Boden.'),
+   seq_of(_IBI_SEQ), cam_front_right(0, 0.90, dist=3.0, target=(0.0, 0.15, 0.70)), props=ib_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 33), 'tol': 4}},
+         'O': {'ellbogenR': IBI_FLEX, 'griffR': {'xyz': (-16.5 - 25, None, 86), 'tol': 3}}})
