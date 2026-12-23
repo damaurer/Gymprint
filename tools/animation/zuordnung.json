@@ -58,7 +58,7 @@
  },
  "ex-alternate-hammer-curl": {
   "axis": "y",
-  "motion": "m-curl-alternate"
+  "motion": "a-alternate-hammer-curl"
  },
  "ex-alternate-heel-touchers": {
   "motion": "a-alternate-heel-touchers"

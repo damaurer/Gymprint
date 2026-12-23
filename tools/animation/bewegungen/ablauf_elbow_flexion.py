@@ -1,0 +1,233 @@
+"""Neubau nach den Bewegungsabläufen (Epic #1861), Muster elbow_flexion (Curls und Unterarme, ab #2802). Helfer
+anderer Ablauf-Module kommen über _load (nur Funktionen und Konstanten, ohne deren Posen zu rechnen).
+
+Grundbaustein ist curl_arm: Oberarm in einer Weltrichtung, Ellbogen um flex Grad gebeugt (Unterarm dreht in der
+Ebene aus Oberarm und Beugerichtung), Hand in Verlängerung des Unterarms, Handfläche exakt über turn gestellt
+(0 = Untergriff, Handfläche in Beugerichtung; 90 = Neutralgriff, Handfläche zum Körper; 180 = Obergriff).
+Die Figur steht etwas höher als die Bezugsfigur (Hüftgelenke 94 statt 90 cm, Schultergelenke 145 statt 141 cm, Griff
+mit hängendem Arm 84 statt 80 cm); Höhen der Beschreibung prüft SOLL deshalb mit 5 cm Toleranz.
+"""
+import math
+
+import geraete as G
+from ablauf_lib import ROOT0, dir_to, joint, turn_about
+
+
+def _load(module):
+    """Nur Importe, Funktionen und Konstanten (Großbuchstaben) eines Ablauf-Moduls ausführen."""
+    import ast
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), module + '.py')
+    tree = ast.parse(open(path, encoding='utf-8').read())
+
+    def plain(node):
+        return not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id.endswith('_poses')
+                       for n in ast.walk(node))
+
+    def const(t):
+        names = t.elts if isinstance(t, ast.Tuple) else [t]
+        return all(isinstance(e, ast.Name) and ((e.id.isupper() and not e.id.startswith('_')) or e.id == '_GR')
+                   for e in names)
+    ns = {'__name__': module + '_helpers', '__file__': path}
+    for n in tree.body:
+        if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef)) or (
+                isinstance(n, ast.Assign) and plain(n) and all(const(t) for t in n.targets)):
+            try:
+                exec(compile(ast.Module(body=[n], type_ignores=[]), path, 'exec'), ns)
+            except NameError:
+                pass
+    return ns
+
+
+CX = _load('ablauf_chest_fly')
+CA = _load('ablauf_carry')
+CF = _load('ablauf_core_flexion')
+timed, seq_of = CF['timed'], CF['seq_of']
+
+M = {}
+SPEC = {}
+SOLL = {}
+
+
+def mv(slug, poses, spec, seq, cam, props=(), ground='none', soll=None):
+    mid = 'a-' + slug[3:]
+    M[mid] = dict(cam, anchor=ROOT0, ground=ground, hold='none', props=list(props), poses=poses, seq=seq, slug=slug)
+    SPEC[mid] = {'start': spec[0], 'pose': spec[1], 'ruhig': spec[2], 'boden': spec[3]}
+    SOLL[mid] = soll or {}
+
+
+# ---------- Vektoren ----------
+def _n(v):
+    n = math.sqrt(sum(c * c for c in v))
+    return [c / n for c in v]
+
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _dot(a, b):
+    return sum(a[i] * b[i] for i in range(3))
+
+
+def _ang(a, b):
+    return math.degrees(math.atan2(_dot(_cross(a, b), _cross(a, b)) ** 0.5, _dot(a, b)))
+
+
+# ---------- Hand ----------
+def _hand_cols(p, sd):
+    from lib import _matrix, _skeleton
+    sk = _skeleton()['hand' + sd]
+    R = _matrix('hand' + sd, p.get('hand' + sd, 0.0))
+    return [[sum(R[i][k] * sk['m'][k][c] for k in range(3)) for i in range(3)] for c in range(3)]
+
+
+def palm(p, sd):
+    """Weltrichtung, in die die Handfläche zeigt (Spalte 0 der Hand: rechts Handfläche, links Handrücken)."""
+    c = _hand_cols(p, sd)[0]
+    return c if sd == 'R' else [-x for x in c]
+
+
+def grip_axis(p, sd):
+    """Weltrichtung der Griffachse in der Faust, vom Zeigefinger zum kleinen Finger."""
+    return _hand_cols(p, sd)[2]
+
+
+def set_palm(p, sd, want):
+    """Unterarm und Hand um die Unterarmachse drehen, bis die Handfläche (senkrecht zum Unterarm) in Richtung want
+    zeigt."""
+    e, w = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+    f = _n([w[i] - e[i] for i in range(3)])
+    cur = palm(p, sd)
+    a = _n([want[i] - _dot(want, f) * f[i] for i in range(3)])
+    c = _n([cur[i] - _dot(cur, f) * f[i] for i in range(3)])
+    deg = math.degrees(math.atan2(_dot(_cross(c, a), f), _dot(c, a)))
+    return turn_about(p, ['forearm' + sd, 'hand' + sd], f, deg)
+
+
+def _medial(sd, f, sup):
+    """Richtung zum Körper hin, senkrecht zu Unterarm f und Untergriff-Handfläche sup (rechts +x beim Stand)."""
+    c = _cross(f, sup)
+    return [-x for x in c] if sd == 'R' else c
+
+
+def curl_arm(p, sd, flex, turn=0.0, upper=None, bend=None, fwd=0.0, out=0.0, wrist=0.0):
+    """Arm sd: Oberarm in Weltrichtung upper (Standard senkrecht nach unten, um fwd Grad nach vorn und out Grad nach
+    außen geschwenkt), Ellbogen um flex Grad in Richtung bend gebeugt (Standard vorn); Handfläche über turn
+    (0 Untergriff, 90 neutral, 180 Obergriff); wrist beugt das Handgelenk zur Handfläche hin (negativ: streckt)."""
+    sx = 1 if sd == 'L' else -1
+    if upper is None:
+        a, o = math.radians(fwd), math.radians(out)
+        upper = [sx * math.sin(o), -math.sin(a) * math.cos(o), -math.cos(a) * math.cos(o)]
+    u = _n(upper)
+    b = [0.0, -1.0, 0.0] if bend is None else bend
+    b = _n([b[i] - _dot(b, u) * u[i] for i in range(3)])
+    c, s_ = math.cos(math.radians(flex)), math.sin(math.radians(flex))
+    f = [c * u[i] + s_ * b[i] for i in range(3)]
+    sup = [c * b[i] - s_ * u[i] for i in range(3)]
+    m = _medial(sd, f, sup)
+    t = math.radians(turn)
+    want = [math.cos(t) * sup[i] + math.sin(t) * m[i] for i in range(3)]
+    q = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, u), 'forearm' + sd: dir_to('forearm' + sd, f),
+                   'hand' + sd: dir_to('hand' + sd, f)})
+    q = set_palm(q, sd, want)
+    if wrist:
+        q = bend_wrist(q, sd, wrist)
+    return q
+
+
+def bend_wrist(p, sd, deg):
+    """Handgelenk um deg Grad zur Handfläche hin beugen (negativ: zum Handrücken strecken)."""
+    e, w = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+    f = _n([w[i] - e[i] for i in range(3)])
+    pl = palm(p, sd)
+    ax = _cross(f, pl)                 # Drehung um ax mit positivem Winkel führt f zur Handfläche
+    return turn_about(p, ['hand' + sd], ax, deg)
+
+
+def grip(p, sd):
+    """Griffmitte der Hand (Welt)."""
+    import messung
+    g = messung.punkte(p, ROOT0)[0]['griff' + sd]
+    return [g[0] / 100, -g[1] / 100, g[2] / 100]
+
+
+# ---------- Stand ----------
+EF_FEET = {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}      # Fersen 25 cm
+
+
+def ef_stand(knee=5.0, lean=0.0, feet=EF_FEET):
+    return CX['stand'](lean, feet, knee)
+
+
+# ---------- Geräte ----------
+def dumbbell(sd, kg=12.5, color='#24272F'):
+    """Kurzhantel in der Faust (Maße Geräteblatt Kurzhantel), geht starr mit der Hand."""
+    total, head, r_head, r_grip = {5: (0.28, 0.065, 0.0425, 0.016), 10: (0.33, 0.09, 0.0525, 0.0165),
+                                   12.5: (0.34, 0.10, 0.055, 0.0165), 14: (0.35, 0.105, 0.0575, 0.0168),
+                                   20: (0.38, 0.12, 0.065, 0.017)}[kg]
+    return CA['db_in_hand'](sd, total, head, r_head, r_grip, color)
+
+
+# ---------- Zeitverlauf ----------
+def track(at, start, segs, step=4):
+    """Posen entlang eines Verlaufs: start = (Name, Wert), segs = [(Name, Bilder, Wert)]; Werte sind Zahlen oder
+    Tupel (je Arm), dazwischen Kosinus-Übergang mit Zwischenposen alle step Bilder. Endet der letzte Abschnitt beim
+    Startwert, schließt die Schleife dort. Gibt (Posen, Folge) zurück."""
+    def mix(a, b, t):
+        if isinstance(a, tuple):
+            return tuple(round(a[i] + (b[i] - a[i]) * t, 4) for i in range(len(a)))
+        return round(a + (b - a) * t, 4)
+    name0, v0 = start
+    keys = [(0, name0, at(v0))]
+    f, v = 0, v0
+    for i, (name, n, w) in enumerate(segs):
+        if w != v:
+            k = max(1, round(n / step))
+            for j in range(1, k):
+                t = 0.5 - 0.5 * math.cos(math.pi * j / k)
+                keys.append((f + round(n * j / k), '%s%d' % (name, j), at(mix(v, w, t))))
+        f += n
+        last = i == len(segs) - 1
+        if not (last and w == v0):
+            keys.append((f, name, at(w)))
+        v = w
+    return timed(keys, f)
+
+
+def cam_front_right(deg=30, z=1.20, dist=3.4, target=(0.0, -0.05, 1.10), lens=35):
+    """Kamera vorn rechts (deg Grad aus der Blickrichtung nach rechts), Höhe z."""
+    a = math.radians(deg)
+    return {'cam': [round(-dist * math.sin(a), 3), round(-dist * math.cos(a), 3), z], 'target': list(target),
+            'lens': lens}
+
+
+# ---------- #2802 Hammer Curls im Wechsel ----------
+# Stand, Fersen 25 cm, Knie 5°; Neutralgriff (Daumen oben), Hantelachsen nach vorn; Oberarme senkrecht und ruhig.
+# Je Seite: Ellbogen 0 → 135° (0,8 s), oben 1 s halten, senken (1,0 s); dann links.
+HC_FLEX = 135.0
+
+
+def hc_pose(er, el, knee=5.0):
+    p = ef_stand(knee)
+    p = curl_arm(p, 'R', HC_FLEX * er, 90.0)
+    return curl_arm(p, 'L', HC_FLEX * el, 90.0)
+
+
+_AHC, _AHC_SEQ = track(lambda v: hc_pose(*v), ('A', (0.0, 0.0)),
+                       [('RO', 19, (1.0, 0.0)), ('RO2', 24, (1.0, 0.0)), ('M', 24, (0.0, 0.0)),
+                        ('LO', 19, (0.0, 1.0)), ('LO2', 24, (0.0, 1.0)), ('A', 24, (0.0, 0.0))])
+mv('ex-alternate-hammer-curl', _AHC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 14 kg im Neutralgriff (Handflächen zum Körper, Daumen oben), '
+    'Arme hängen, Hanteln neben den Oberschenkeln, Achsen zeigen nach vorn.',
+    {'RO': 'Rechts: Ellbogen beugt auf 135°, die Hantel steigt im Halbkreis um den Ellbogen vor die Schulter '
+           '(138 cm), Daumen oben; 1 s halten.',
+     'M': 'Rechte Hantel zurück, Arm gestreckt.',
+     'LO': 'Links genauso.'},
+    'Oberarme senkrecht, Handgelenke, Rumpf.',
+    'Füße flach am Boden.'),
+   seq_of(_AHC_SEQ), cam_front_right(0),
+   props=dumbbell('L', 14) + dumbbell('R', 14),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80), 'tol': 5}},
+         'RO': {'ellbogenR': HC_FLEX, 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 5}},
+         'LO': {'ellbogenL': HC_FLEX, 'ellbogenR': (0, 3)}})
