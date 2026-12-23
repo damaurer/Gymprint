@@ -1032,7 +1032,7 @@ def dk_pose(e):
     p = st_body(DK_LEAN, None, DK_KNEE)
     for sd in 'LR':
         p = CX['fly_upper'](p, sd, [0.0, 1.0, 0.0], round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
-        p = CA['twist_arms'](p, -90.0 if sd == 'R' else 90.0, sd)
+        p = CA['twist_arms'](p, -90.0, sd)
     for sd in 'LR':
         p = one_db(p, world(grip(p, sd)), db_axis_sag(p, sd), pre='D' + sd, half=0.0665, head=0.088)
     return p
