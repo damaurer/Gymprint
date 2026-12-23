@@ -83,7 +83,7 @@
   "motion": "m-curl-alternate"
  },
  "ex-alternating-floor-press": {
-  "motion": "m-kb-floor-press-alt"
+  "motion": "a-alternating-floor-press"
  },
  "ex-alternating-hang-clean": {
   "motion": "a-alternating-hang-clean"
