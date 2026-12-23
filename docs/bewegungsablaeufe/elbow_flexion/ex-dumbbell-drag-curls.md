@@ -13,7 +13,8 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md).
 
 ## Ausgangsposition
 
-Stand; Handflächen nach vorn, Hanteln an den Oberschenkeln.
+Stand; Handflächen nach vorn, Hanteln quer vor den Oberschenkeln (83 cm; weiter reichen die gestreckten Arme mit
+den Hanteln vor dem Körper nicht), Griffmitten 40 cm auseinander.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,7 +26,7 @@ Stand; Handflächen nach vorn, Hanteln an den Oberschenkeln.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 80 cm | 125 cm, an der Brust | senkrecht am Körper |
+| Hanteln | 83 cm | 125 cm, an der Brust | senkrecht am Körper |
 | Ellbogen | an den Rippen | 15 cm hinter dem Rumpf | nach hinten |
 
 ## Bleibt ruhig

@@ -1231,7 +1231,7 @@
   "motion": "a-dumbbell-deadlift"
  },
  "ex-dumbbell-drag-curls": {
-  "motion": "m-curl-drag"
+  "motion": "a-dumbbell-drag-curls"
  },
  "ex-dumbbell-floor-press": {
   "motion": "m-db-floor-press"

@@ -1563,3 +1563,33 @@ mv('ex-dumbbell-concentration-curl', _DCC,
      'A': 'Senken bis zur vollen Streckung.'},
     'Oberarm am Oberschenkel, Oberkörper.', 'Gesäß auf der Bank, Füße flach am Boden.'),
    seq_of(_DCC_SEQ), CC_CAM, props=G.flachbank(0.0, 0.05, laengs='x') + dumbbell('R', 10), soll=cc_soll())
+
+
+# ---------- #2834 Drag Curl mit Kurzhanteln ----------
+# Hantelmitten 18 cm vor der Körpermitte (die Köpfe 2 cm vor Bauch und Brust), Griffmitten 40 cm auseinander, damit sich
+# die inneren Hantelköpfe vor dem Körper nicht berühren; unten so tief, wie die gestreckten Arme reichen.
+DDC_HALF, DDC_Y = 0.20, -0.18
+DDC_Z0, DDC_Z1 = 0.87, 1.25 + STAND_DZ / 100
+
+
+def ddc_pose(v):
+    p = ef_stand()
+    z = DDC_Z0 + (DDC_Z1 - DDC_Z0) * v
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, [sx * DDC_HALF, DDC_Y, z], [sx * 0.3, 1.0, -0.2])
+        p = set_palm(p, sd, bar_palm(p, sd))
+    return p
+
+
+_DDC, _DDC_SEQ = track(ddc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-dumbbell-drag-curls', _DDC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 10 kg im Untergriff (Handflächen nach vorn), Hanteln quer vor '
+    'den Oberschenkeln, Arme gestreckt.',
+    {'O': 'Die Ellbogen ziehen nach hinten, die Hanteln gleiten 2 cm vor dem Körper senkrecht hoch bis an die Brust '
+          '(125 cm); kurz halten.',
+     'A': 'Ebenso am Körper zurück.'},
+    'Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_DDC_SEQ), {'cam': [-3.4, -0.10, 1.20], 'target': [0.0, -0.10, 1.00], 'lens': 35},
+   props=dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'griffR': {'xyz': (None, None, 87), 'tol': 2}},
+         'O': {'griffR': {'xyz': (None, None, 125 + STAND_DZ), 'tol': 2}}})
