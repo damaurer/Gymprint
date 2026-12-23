@@ -3247,3 +3247,21 @@ mv('ex-triceps-pushdown-v-bar-attachment', _TV,
    props=G.mit_seil(_tri_t, seil_len(_TV['A'], TRI_ROLLE)) + v_grip(),
    soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
          'O': {'ellbogenR': (0, 3)}})
+
+
+# ---------- #2800 Trizeps-Überkopfstrecken ----------
+# Gleich #2752: Stand, Fersen 30 cm; eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an der oberen Scheibe;
+# gestreckt Griff 201 cm (Beschreibung 207 berichtigt), Ellbogen beugen bis 130°, Hantel hinter den Kopf (152 cm).
+_TOV = _TO
+mv('ex-trioverhead', _TOV,
+   ('Stand, Fersen 30 cm, Bauch fest; eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an der oberen '
+    f'Scheibe; Arme gestreckt über dem Kopf (Griff {grip(_TOV["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen bis 130°, die Oberarme bleiben senkrecht neben dem Kopf (Ellbogen '
+          f'{joint(_TOV["O"], "forearmR")[2] * 100:.0f} cm); die Hantel senkt sich im Bogen hinter den Kopf (152 cm).',
+     'A': 'Strecken bis über den Kopf; oben kurz halten.'},
+    'Oberarme, Rumpf (kein Hohlkreuz), Beine.', 'Füße am Boden.'),
+   seq_of(_TO_KEYS),
+   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.35], 'lens': 40},
+   props=one_db_props('DB', 0.065),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
+         'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 152), 'rumpf': (0, 2)}})
