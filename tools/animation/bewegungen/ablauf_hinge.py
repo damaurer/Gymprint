@@ -2706,3 +2706,57 @@ mv('ex-kickstand-rdl', _KK,
    {'cam': [-3.2, -1.0, 0.95], 'target': [0.0, 0.0, 0.70], 'lens': 30},
    props=G.langhantel('BB', scheibe=KK_PLATE), ground='none',
    soll={'A': {'knieR': (15, 3)}, 'O': {'rumpf': (75, 3), 'knieR': (15, 3)}})
+
+
+# ---------- #2542 Kickbacks im Vierfüßlerstand ----------
+# Vierfüßlerstand (quad_stance, Rumpf 77° geneigt); ein Knie zieht zur Brust (Hüfte 120° zum Rumpf, Knie 120°), dann
+# streckt das Bein gestreckt waagrecht nach hinten; erst rechts, dann links.
+def kq_leg(sd, hip, knee, foot=None):
+    from ablauf_hip_abduction import QA_LEAN, quad_stance
+    p = quad_stance(0)
+    if hip is None:
+        return p
+    sx = 1 if sd == 'L' else -1
+    tt = math.radians(-QA_LEAN + hip)
+    ts = tt - math.radians(knee)
+    d = lambda a: [0.0, -math.sin(a), -math.cos(a)]
+    p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.02] + d(tt)[1:])
+    p['shin' + sd] = dir_to('shin' + sd, d(ts))
+    f = foot if foot is not None else ts + math.radians(30.0)
+    p['foot' + sd] = dir_to('foot' + sd, d(f))
+    return p
+
+
+def kq_set(sd):
+    from ablauf_hip_abduction import QA_LEAN
+    tuck = kq_leg(sd, 116.0, 120.0, foot=math.radians(-77.0 + 116.0 - 120.0 + 5.0))
+    return {'T': tuck, 'M': kq_leg(sd, 30.0, 60.0), 'E': kq_leg(sd, QA_LEAN - 94.0, 0.0),
+            'R': kq_leg(sd, 45.0, 95.0)}
+
+
+def kq_poses():
+    from ablauf_hip_abduction import quad_stance
+    A = quad_stance(0)
+    keys = []
+    for sd, f0 in (('R', 0), ('L', 53)):
+        q = kq_set(sd)
+        keys += [(f0, 'A' if sd == 'R' else 'B', A), (f0 + 10, 'T' + sd, q['T']), (f0 + 17, 'M' + sd, q['M']),
+                 (f0 + 24, 'E' + sd, q['E']), (f0 + 38, 'H' + sd, q['E']), (f0 + 45, 'R' + sd, q['R'])]
+    return timed(keys, 106)
+
+
+_KQ, _KQ_KEYS = kq_poses()
+mv('ex-kneeling-kickbacks', _KQ,
+   ('Vierfüßlerstand auf der Matte: Hände unter den Schultern, Knie unter der Hüfte, Rücken waagrecht.',
+    {'TR': 'Rechtes Knie zieht zur Brust.',
+     'ER': 'Das Bein streckt gestreckt nach hinten bis waagrecht; Fuß 50 cm hoch.',
+     'HR': 'Kurz halten.',
+     'RR': 'Zurück in den Vierfüßlerstand.',
+     'TL': 'Dasselbe links.'},
+    'Rücken und Becken waagrecht.',
+    'Hohlkreuz.'),
+   seq_of(_KQ_KEYS),
+   {'cam': [-2.6, -0.6, 0.75], 'target': [0.0, 0.05, 0.40], 'lens': 30},
+   props=[G.matte((0.0, -0.05), laengs='y')], ground='floor',
+   soll={'TR': {'huefteR': (120, 4), 'knieR': (120, 3)}, 'ER': {'knieR': (0, 3)},
+         'TL': {'huefteL': (120, 4)}})

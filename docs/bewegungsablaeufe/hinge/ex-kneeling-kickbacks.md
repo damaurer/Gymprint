@@ -27,7 +27,7 @@ Vierfüßlerstand: Hände unter den Schultern, Knie unter der Hüfte, Rücken wa
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | 10 cm hinter dem Knie | 50 cm hoch, 90 cm hinter der Hüfte | Bogen über die Brust nach hinten |
+| Rechter Fuß | 10 cm hinter dem Knie | Sprunggelenk 55 cm hoch, 85 cm hinter der Hüfte (gestrecktes Bein) | Bogen über die Brust nach hinten |
 
 ## Bleibt ruhig
 
