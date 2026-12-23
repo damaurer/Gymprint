@@ -9,7 +9,7 @@ in den Untergriff drehen.
 
 ## Gerät und Aufbau
 
-Zwei [Kurzhanteln](../geraete/kurzhantel.md).
+Zwei [Kurzhanteln](../geraete/kurzhantel.md) je 10 kg.
 
 ## Ausgangsposition
 
@@ -17,7 +17,7 @@ Stand; Handflächen zueinander, Arme hängen.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Hoch im Untergriff (0,0–1,0 s):** Hände drehen nach oben, Hanteln 80 → 140 cm.
+1. **Hoch im Untergriff (0,0–1,0 s):** Hände drehen in den ersten 60° nach oben, Ellbogen 0 → 140°, Hanteln 80 → 140 cm.
 2. **Drehen (1,0–1,4 s):** oben 180° in den Obergriff.
 3. **Senken im Obergriff (1,4–3,8 s):** langsam.
 4. **Drehen (3,8–4,4 s):** unten zurück.

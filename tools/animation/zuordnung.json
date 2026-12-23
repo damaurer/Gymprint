@@ -4572,7 +4572,7 @@
   "motion": "a-zone-2-running"
  },
  "ex-zottman-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-zottman-curl"
  },
  "ex-zottman-preacher-curl": {
   "motion": "m-curl-preacher"

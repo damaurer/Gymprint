@@ -3691,3 +3691,31 @@ mv('ex-wrist-rotations-with-straight-bar', _WRS,
     'Unterarm auf dem Oberschenkel.', 'Der Ellbogen hebt nicht ab.'),
    seq_of(_WRS_SEQ), cam_front_right(10, 0.80, dist=2.4, target=(-0.10, -0.40, 0.65)),
    props=G.flachbank(0.0, 0.50, laengs='y') + wrs_props())
+
+
+# ---------- #2912 Zottman Curl ----------
+# Stand, Kurzhanteln 10 kg im Neutralgriff. Hoch im Untergriff (in den ersten 60° gedreht), oben 180° in den
+# Obergriff, langsam im Obergriff senken, unten zurück in den Neutralgriff. (Anteil der Beugung, Drehung).
+def zc_pose(v):
+    f, t = v
+    p = ef_stand()
+    for sd in 'RL':
+        p = curl_arm(p, sd, SC_FLEX * f, t, fwd=SC_FWD * f)
+    return p
+
+
+_ZC, _ZC_SEQ = track(zc_pose, ('A', (0.0, 90.0)),
+                     [('Q', 10, (0.43, 0.0)), ('O', 14, (1.0, 0.0)), ('R', 10, (1.0, 180.0)), ('D', 58, (0.0, 180.0)),
+                      ('A', 14, (0.0, 90.0))])
+_s0, _s1 = sc_soll()
+mv('ex-zottman-curl', _ZC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 10 kg, Arme hängen, Handflächen zueinander; Hanteln 80 cm.',
+    {'Q': 'Hoch im Untergriff: die Hände drehen in den ersten 60° nach außen, Handflächen nach oben.',
+     'O': 'Ellbogen beugen bis 140°, die Hanteln steigen im Halbkreis bis 140 cm vor die Schultern.',
+     'R': 'Oben drehen die Unterarme 180° in den Obergriff.',
+     'D': 'Im Obergriff langsam senken bis zur Streckung.',
+     'A': 'Unten zurück in den Neutralgriff.'},
+    'Oberarme.', 'Nicht auf halbem Weg drehen.'),
+   seq_of(_ZC_SEQ), cam_front_right(30), props=dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': _s0, 'O': _s1, 'R': _s1})
+
