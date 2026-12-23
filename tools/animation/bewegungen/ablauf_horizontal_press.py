@@ -1458,3 +1458,20 @@ mv('ex-chest-press', _CPM,
    {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.10, 0.90], 'lens': 32},
    props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
                        {'L': [round(v, 4) for v in cpm_bearing(1)], 'R': [round(v, 4) for v in cpm_bearing(-1)]}))
+
+
+# ---------- #2935 Brustpresse (Machine Chest Press) ----------
+# Gleiche Maschine und gleicher Ablauf wie #2934 (cpm_*): Griffe 87 cm statt 115 cm (sonst Sitz 70 cm, Füße in der
+# Luft), vorn 45 cm vor der Brust bei Ellbogen 10°.
+mv('ex-chestpress', _CPM,
+   ('Brustpresse: Sitz 40 cm, Füße flach, Rücken an der 10° geneigten Lehne, Schulterblätter zurück, Brust gehoben; '
+    'Griffe neben der Brust (87 cm), Ellbogen 45° vom Rumpf.',
+    {'O': 'Drücken: Griffe nach vorn, bis die Arme fast gestreckt sind (Ellbogen 10°), 45 cm vor der Brust.',
+     'O2': 'Vorn kurz halten.',
+     'D37': 'Zurück, bis die Griffe neben der Brust sind; Stapel setzt nicht ab.'},
+    'Rücken an der Lehne, Schultern.',
+    'Schultern rollen nach vorn; Ellbogen durchgestreckt.'),
+   seq_of(_CPM_KEYS),
+   {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.10, 0.90], 'lens': 32},
+   props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
+                       {'L': [round(v, 4) for v in cpm_bearing(1)], 'R': [round(v, 4) for v in cpm_bearing(-1)]}))

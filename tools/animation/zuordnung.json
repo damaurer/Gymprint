@@ -845,7 +845,7 @@
   "motion": "a-chest-supported-row-machine"
  },
  "ex-chestpress": {
-  "motion": "m-machine-press"
+  "motion": "a-chestpress"
  },
  "ex-childs-pose": {
   "motion": "m-childs-pose"
