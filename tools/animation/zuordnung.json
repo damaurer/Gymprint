@@ -3344,7 +3344,7 @@
   "motion": "m-rear-raise-seat75"
  },
  "ex-seated-bent-over-two-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-kickback-seated"
+  "motion": "a-seated-bent-over-two-arm-dumbbell-triceps-extension"
  },
  "ex-seated-biceps": {
   "motion": "m-seated-biceps-partner"

@@ -2512,3 +2512,15 @@ mv('ex-seated-bent-over-one-arm-dumbbell-triceps-extension', _SBO1,
    {'cam': [-2.6, -0.5, 0.90], 'target': [0.0, 0.0, 0.60], 'lens': 34},
    props=G.flachbank(0.0, SBO_BENCH) + one_db_props('DR', 0.0475),
    soll={'A': {'ellbogenR': (90, 2), 'rumpf': (70, 2)}, 'O': {'ellbogenR': (0, 2)}})
+mv('ex-seated-bent-over-two-arm-dumbbell-triceps-extension', _SBO2,
+   ('Sitz am Ende der Flachbank, Füße flach; Oberkörper 70° vor, Brust über den Knien (Schultergelenke 67 cm); Oberarme '
+    'waagerecht nach hinten neben dem Rumpf, Unterarme hängen, Kurzhanteln im Neutralgriff '
+    f'({grip(_SBO2["A"])[2]:.0f} cm, neben den Oberschenkeln).',
+    {'O': 'Die Unterarme schwenken im Viertelkreis nach hinten, bis die Arme gestreckt sind (Hanteln auf Ellbogenhöhe, '
+          f'{grip(_SBO2["O"])[2]:.0f} cm, hinter den Ellbogen); kurz halten.',
+     'A': 'Zurück, Unterarme hängen.'},
+    'Oberarme, Rumpf, Beine.', 'Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_SBO2_KEYS),
+   {'cam': [-2.6, -0.5, 0.90], 'target': [0.0, 0.0, 0.60], 'lens': 34},
+   props=G.flachbank(0.0, SBO_BENCH) + one_db_props('DL', 0.0475) + one_db_props('DR', 0.0475),
+   soll={'A': {'ellbogenR': (90, 2), 'rumpf': (70, 2)}, 'O': {'ellbogenR': (0, 2)}})
