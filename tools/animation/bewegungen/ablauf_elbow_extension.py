@@ -2283,3 +2283,39 @@ mv('ex-one-arm-pronated-dumbbell-triceps-extension', _PD,
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'griffR': (10, None, 80)}})
 
+
+# ---------- #2772 Einarmiges Trizepsstrecken im Untergriff (Kurzhantel, liegend) ----------
+# Flachbank: rechter Arm senkrecht (Hantel 120 cm), Untergriff (Handfläche zum Gesicht, Hantel quer); die linke Hand
+# hält den rechten Oberarm von innen. Der Oberarm bleibt senkrecht, der Unterarm senkt die Hantel zum Kopf hin, bis sie
+# über der rechten Stirnhälfte steht (83 cm, knapp über dem Helm). Vor die rechte Schulter auf 65 cm kommt die Hantel bei
+# senkrechtem Oberarm nicht (der Unterarm müsste dafür über 150° falten); Beschreibung berichtigt.
+SU_TW = 180.0
+
+
+def su_arm(p, e, sd='R'):
+    p = CX['fly_upper'](p, sd, [0.0, 0.0, 1.0], e, [0.0, 1.0, 0.0])
+    return CA['twist_arms'](p, SU_TW, sd)
+
+
+SU_LOW = bis(lambda e: grip(su_arm(fb_body(), e))[2] - 83.0, 60.0, 140.0)
+
+
+def su_pose(e, sd='R'):
+    p = su_arm(fb_body(), round(SU_LOW * e, 3), sd)
+    p = support_arm(p, 'L' if sd == 'R' else 'R')
+    return one_db(p, world(grip(p, sd)), (1.0, 0.0, 0.0), half=0.0665, head=0.088)
+
+
+_SU, _SU_KEYS = _updown(su_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-one-arm-supinated-dumbbell-triceps-extension', _SU,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; rechter Arm senkrecht, Kurzhantel im Untergriff (Handfläche zum '
+    f'Gesicht, Hantel quer, {grip(_SU["A"])[2]:.0f} cm); die linke Hand hält den rechten Oberarm.',
+    {'O': 'Der Oberarm bleibt senkrecht; der Unterarm senkt die Hantel zum Kopf hin, bis sie über der rechten Stirnhälfte '
+          'steht (83 cm).',
+     'A': 'Strecken bis über die rechte Schulter.'},
+    'Rechter Oberarm, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_SU_KEYS),
+   {'cam': [-2.4, -1.2, 1.20], 'target': [0.0, 0.40, 0.75], 'lens': 36},
+   props=G.flachbank(0.0, FB_MID) + one_db_props('DB', 0.0475),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
+         'O': {'griffR': (None, None, 83)}})
