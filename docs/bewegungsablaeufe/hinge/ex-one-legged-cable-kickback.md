@@ -17,7 +17,7 @@ Stand 60 cm vor dem Turm, Hände am Rahmen, linkes Knie 15°; rechtes Bein leich
 
 ## Ablauf (eine Wiederholung 3,0 s je Seite)
 
-1. **Kick (0,0–1,2 s):** Halbkreis nach hinten oben bis Hüfte 35° gestreckt; Fuß 55 cm hoch.
+1. **Kick (0,0–1,2 s):** Halbkreis nach hinten oben bis Hüfte 35° gegen die Rumpflinie gestreckt (Rumpf 20° vor, Oberschenkel 55° hinter der Senkrechten); Sprunggelenk 50 cm hoch.
 2. **Halten (1,2–1,6 s).**
 3. **Zurück (1,6–3,0 s).**
 
@@ -25,7 +25,7 @@ Stand 60 cm vor dem Turm, Hände am Rahmen, linkes Knie 15°; rechtes Bein leich
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | 8 cm | 55 cm, 55 cm hinten | Halbkreis |
+| Rechtes Sprunggelenk | 9 cm | 50 cm, 73 cm hinter der Hüfte | Halbkreis |
 
 ## Bleibt ruhig
 
