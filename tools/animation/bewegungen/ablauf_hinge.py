@@ -336,3 +336,50 @@ mv('ex-axle-deadlift', _AX,
    {'cam': [-3.4, -2.6, 0.90], 'target': [0.0, -0.05, 0.70], 'lens': 30},
    props=axle(), ground='none',
    soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
+
+
+# ---------- #2492 Brücke (Rad) ----------
+# Gebaut wie ein Stand mit nach hinten gebogenem Rumpf: Becken (root) BR_ROOT, Lende bis Brust b, Kopf hd (Grad vor der
+# Senkrechten, negativ = nach hinten), Gesicht nach oben. Füße und Hände liegen fest am Boden (Sprunggelenke BR_ANK,
+# Hände HL/HR flach, Finger zu den Füßen); Knie über ankle_to, Arme über hand_to.
+def br_build(hip, root, back, head, ank, hands, arms=True):
+    from ablauf_lib import ankle_to, body, hand_to
+    p = body(hip, root, back=back, head=head)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * ank[0], ank[1], ank[2]], pole=(0.0, -1.0, 0.6))
+        if arms:
+            p = hand_to(p, sd, [sx * hands[0], hands[1], hands[2]], [sx * 0.4, 1.0, 0.3], hand=[0.0, -1.0, -0.02])
+    return p
+
+
+BR_ROOT = -78.5                                # Rad: Schultergelenke über den Händen auf Armlänge (58 cm)
+BR_ANK = (0.15, -0.434, 0.088)                 # Knie 45° im Rad
+BR_HANDS = (0.16, 0.469, 0.05)
+
+
+def br_poses():
+    a, b = BR_ANK, BR_HANDS
+    A = br_build((0.0, -0.20, 0.10), -90.0, -90.0, -90.0, a, b)                       # Rückenlage, Hände an den Ohren
+    H = br_build((0.0, -0.16, 0.28), -112.0, -112.0, -90.0, a, b)                     # Hüfte hoch, Becken 28
+    K = br_build((0.0, -0.08, 0.55), -100.0, -135.0, -160.0, a, b)                    # Scheitel am Boden
+    Mk = br_build((0.0, -0.04, 0.66), -90.0, -137.0, -165.0, a, b)
+    W = br_build((0.0, 0.0, 0.75), BR_ROOT, BR_ROOT - 60.0, BR_ROOT - 90.0, a, b)    # Rad
+    keys = [(0, 'A', A), (24, 'H', H), (38, 'K', K), (55, 'M', Mk), (72, 'W', W), (96, 'W2', W), (108, 'M2', Mk),
+            (118, 'K2', K), (131, 'H2', H)]
+    return timed(keys, 144)
+
+
+_BR, _BR_KEYS = br_poses()
+mv('ex-back-bridge', _BR,
+   ('Rückenlage auf der Matte, Fersen 20 cm vor dem Gesäß, 30 cm auseinander; Hände neben den Ohren flach, Finger zu '
+    'den Schultern, Ellbogen zeigen nach oben.',
+    {'H': 'Hüfte hoch: Becken 28 cm.',
+     'K': 'Die Hände drücken, der Scheitel setzt kurz ab.',
+     'W': 'Arme und Knie strecken (Knie 45°): Becken 75 cm, Brustkorb im Bogen, Schultern über den Händen; halten.',
+     'M2': 'Ablegen: Arme beugen, Kopf, Schultern und Rücken Wirbel für Wirbel ab.'},
+    'Hände und Füße am Boden.',
+    'Knie fallen nach außen; Gewicht nur auf dem Kopf.'),
+   seq_of(_BR_KEYS),
+   {'cam': [-3.0, -1.2, 1.20], 'target': [0.0, 0.05, 0.45], 'lens': 32},
+   props=[G.matte((0.0, 0.0), 'y')], ground='none',
+   soll={'W': {'knieR': (45, 2)}})

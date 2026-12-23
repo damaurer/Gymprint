@@ -13,7 +13,7 @@ Beine strecken, bis der Rücken ganz gebogen ist; langsam ablegen.
 
 ## Ausgangsposition
 
-Rückenlage, Knie 100°, Fersen 20 cm vor dem Gesäß, 30 cm auseinander; Hände neben den Ohren flach, Finger zu den Schultern,
+Rückenlage, Knie 145° (Fersen 20 cm vor dem Gesäß), 30 cm auseinander; Hände neben den Ohren flach, Finger zu den Schultern,
 Ellbogen zeigen nach oben.
 
 ## Ablauf (eine Wiederholung 6,0 s)
@@ -30,7 +30,7 @@ Ellbogen zeigen nach oben.
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Becken | 10 cm | 75 cm | senkrecht |
-| Brustbein | 18 cm | 70 cm | Bogen |
+| Brustbein | 18 cm | 62 cm | Bogen |
 
 ## Bleibt ruhig
 
