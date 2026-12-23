@@ -12,11 +12,12 @@ Brustgestütztes Rudern an der Maschine: Brust am 20° geneigten Polster, Griffe
 
 ## Ausgangsposition
 
-Sitz, Brust am Polster, Füße fest; Arme gestreckt schräg nach vorn unten, Griffe 100 cm.
+Sitz 55 cm, Brust am Polster (20° vorgeneigt), Füße flach am Boden; Arme gestreckt 28° unter der Waagerechten
+nach vorn, senkrechte Griffe 40 cm auseinander auf 82 cm.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Griffe nach hinten oben bis 110 cm neben den Rippen.
+1. **Ziehen (0,0–1,0 s):** Griffe im Bogen um die Hebelachse nach hinten oben bis 90 cm neben den Rippen.
 2. **Halten (1,0–1,4 s).**
 3. **Zurück (1,4–3,2 s).**
 
@@ -24,7 +25,7 @@ Sitz, Brust am Polster, Füße fest; Arme gestreckt schräg nach vorn unten, Gri
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 100 cm, vorn | 110 cm, neben den Rippen | schräg nach hinten oben |
+| Griffe | 82 cm, vorn | 90 cm, neben den Rippen | Bogen nach hinten oben |
 
 ## Bleibt ruhig
 
@@ -36,4 +37,4 @@ Brust hebt ab.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von hinten rechts 30° (im Profil verdecken die Ständer der Hebelachse die Arme), Höhe 150 cm.

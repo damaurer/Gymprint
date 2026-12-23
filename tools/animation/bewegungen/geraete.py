@@ -1130,6 +1130,45 @@ def bauchmaschine(hip_y, sitz=0.45, achse=(0.0, 0.68), stapel_pt='STK', fussroll
     return out
 
 
+def rudermaschine(hip_y, sitz, polster, neig, achse, griffe=('GL', 'GR'), stapel_pt='STK', breit=0.20):
+    """Rudermaschine mit Brustpolster (stapelmaschine-oberkoerper.md, #1914), Blick nach vorn (−y): Sitz 40 × 38 cm
+    (Mitte unter den Hüftgelenken, hip_y), Brustpolster 60 × 35 × 6 cm mit Mitte polster = (y, z), oben neig° nach vorn
+    geneigt, auf einem Träger; zwei Hebel von der Achse (y, z) = achse bei x ±0,30 zu den Griffen (Pose-Punkte griffe,
+    senkrechte Griffe Ø 32 mm, 14 cm) bei x ±breit; Gewichtsstapel (20 × 5 kg) vor der Maschine, die oberen 6 Platten
+    folgen dem Pose-Punkt stapel_pt (Oberkante)."""
+    import math
+    ay, az = achse
+    py, pz = polster
+    out = [quader(-0.20, 0.20, hip_y - 0.19, hip_y + 0.19, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, hip_y - 0.05, hip_y + 0.05, 0.05, sitz - 0.07, SCHWARZ),
+           kipp_quader([0.0, py, pz], [0.175, 0.03, 0.30], neig, POLSTER)]
+    a = math.radians(neig)
+    by, bz = py - 0.03 * math.cos(a) - 0.10, pz - 0.10
+    out.append(rohr([0.0, py - 0.03 * math.cos(a), pz], [0.0, by, bz], 0.03))                  # Träger des Polsters
+    out.append(rohr([0.0, by, bz], [0.0, by - 0.15, 0.05], 0.035))
+    sy = ay - 0.45                                                                              # Säule vor der Achse
+    out.append(quader(-0.40, 0.40, sy - 0.20, hip_y + 0.25, 0.0, 0.05, SCHWARZ))               # Rahmen am Boden
+    for sx in (-1, 1):
+        out.append(rohr([sx * 0.36, ay, 0.05], [sx * 0.36, ay, az + 0.10], 0.04))             # Ständer der Achse
+        out.append(rohr([sx * 0.27, ay, az], [sx * 0.40, ay, az], 0.05, METALL, 0.8))          # Nabe
+    out.append(rohr([-0.36, ay, az + 0.10], [0.36, ay, az + 0.10], 0.04))
+    out.append(rohr([0.0, ay, az + 0.10], [0.0, sy, az + 0.10], 0.04))
+    out.append(quader(-0.20, 0.20, sy - 0.15, sy + 0.10, 0.05, 1.80, '#16181E'))              # Säule mit Abdeckung
+    for i in range(14):
+        z0 = 0.08 + i * 0.026
+        out.append(quader(-0.12, 0.12, sy + 0.10, sy + 0.22, z0, z0 + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F',
+                'pt': stapel_pt})
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, sy + 0.16, 0.05], [x, sy + 0.16, 1.75], 0.0125, METALL, 0.8))
+    for sx, g in ((1, griffe[0]), (-1, griffe[1])):
+        top = {'at': 'p:' + g, 'off': [0.0, 0.0, 0.07]}
+        out.append(rohr({'at': 'p:' + g, 'off': [0.0, 0.0, -0.07]}, top, 0.016, '#2A2E37'))   # Griff
+        out.append(rohr(top, {'at': 'p:' + g, 'off': [sx * (0.30 - breit), 0.0, 0.07]}, 0.02))
+        out.append(rohr({'at': 'p:' + g, 'off': [sx * (0.30 - breit), 0.0, 0.07]}, [sx * 0.30, ay, az], 0.025))
+    return out
+
+
 def captains_chair(pad_x, elb_y, elb_z, back_y):
     """Captain's Chair (dip-barren.md): Unterarmpolster 60 × 10 cm bei x ±pad_x mit der Oberkante 4,5 cm unter den
     Ellbogengelenken (elb_z), hinten 5 cm hinter dem Ellbogen; senkrechte Handgriffe (15 cm) vorn; Rückenpolster

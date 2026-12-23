@@ -930,3 +930,81 @@ mv('ex-cablerow', _CR,
    seq_of(_CR_KEYS),
    {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
    props=rz_props(_CR['A'], 'p:VC', [_CR['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props())
+
+
+# ---------- Rudermaschine mit Brustpolster (#2604 und folgende, geraete.rudermaschine, #1914) ----------
+# Sitz 55 cm (Hüftgelenke 63,5 cm), Füße flach am Boden; Rumpf rm_lean vor, Brust am Polster (Polster parallel zur
+# Brust, Mitte 30 cm über den Hüftgelenken entlang der Rumpfachse). Griffe senkrecht 40 cm auseinander auf einem Bogen
+# um die Hebelachse: vorn mit gestreckten Armen 28° unter der Waagerechten, hinten neben den Rippen.
+RM_HIP = (0.0, 0.0, 0.635)
+RM_GX = 0.20
+RM_AZ = 1.55
+
+
+def rm_body(lean):
+    from ablauf_lib import ankle_to, body
+    p = body(RM_HIP, lean, head=lean * 0.5)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.13, -0.42, 0.088], pole=(0.0, -1.0, 0.3))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    return p
+
+
+def rm_ends(lean, drop=28.0, rib=0.28):
+    """Griffmitte rechts vorn (Arm gestreckt drop° unter der Waagerechten) und hinten neben den Rippen."""
+    p = rm_body(lean)
+    S = joint(p, 'upperarmR')
+    H, _, u, n = trunk_axes(p)
+    L = CA['_arm_len']('R') - 1e-4
+    d = math.radians(drop)
+    r = math.sqrt(L * L - (abs(S[0]) - RM_GX) ** 2)
+    a = [-RM_GX, S[1] - r * math.cos(d), S[2] - r * math.sin(d)]
+    b = [-RM_GX, H[1] + rib * u[1], H[2] + rib * u[2]]
+    return a, b
+
+
+def rm_axis(a, b, az=RM_AZ):
+    """Achse (y, z) auf der Mittelsenkrechten von a und b in Höhe az; Griffe laufen 7 cm unter der Achse im Kreis."""
+    my, mz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
+    dy, dz = b[1] - a[1], b[2] - a[2]
+    zc = az - 0.07
+    yc = my - (zc - mz) * dz / dy
+    return yc, az
+
+
+def rm_pose(lean, e, ends, axis, pole=(0.5, 0.8, 0.2), stack0=0.60):
+    a, b = ends
+    yc, zc = axis[0], axis[1] - 0.07
+    r = math.hypot(a[1] - yc, a[2] - zc)
+    t0, t1 = math.atan2(a[2] - zc, a[1] - yc), math.atan2(b[2] - zc, b[1] - yc)
+    t = t0 + (t1 - t0) * e
+    g = [0.0, yc + r * math.cos(t), zc + r * math.sin(t)]
+    p = rm_body(lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * RM_GX, g[1], g[2]], [sx * pole[0], pole[1], pole[2]])
+    q = dict(p, GLx=RM_GX, GLy=g[1], GLz=g[2], GRx=-RM_GX, GRy=g[1], GRz=g[2])
+    return dict(q, STKx=0.0, STKy=axis[0] - 0.45 + 0.16, STKz=stack0 + 0.5 * r * abs(t - t0))
+
+
+def rm_props(lean, axis, rib=0.30):
+    p = rm_body(lean)
+    H, _, u, n = trunk_axes(p)
+    c = [H[i] + rib * u[i] + 0.15 * n[i] for i in range(3)]
+    return G.rudermaschine(RM_HIP[1], 0.55, (c[1], c[2]), lean, axis, breit=RM_GX)
+
+
+# ---------- #2604 Brustgestütztes Rudern an der Maschine ----------
+RMC_LEAN = 20.0
+RMC_ENDS = rm_ends(RMC_LEAN)
+RMC_AXIS = rm_axis(*RMC_ENDS)
+_RMC, _RMC_KEYS = _updown(lambda e: rm_pose(RMC_LEAN, round(e, 4), RMC_ENDS, RMC_AXIS), 24, 10, 43)
+mv('ex-chest-supported-row-machine', _RMC,
+   ('Rudermaschine, Brustpolster 20° vorgeneigt; Sitz 55 cm, Brust am Polster, Füße flach am Boden; Arme gestreckt '
+    'schräg nach vorn unten an den senkrechten Griffen.',
+    {'O': 'Ziehen: Griffe im Bogen nach hinten oben bis neben die Rippen, Ellbogen nach hinten; halten.',
+     'D53': 'Zurück, bis die Arme gestreckt sind.'},
+    'Brust am Polster.',
+    'Brust hebt ab.'),
+   seq_of(_RMC_KEYS),
+   {'cam': [-2.4, 1.5, 1.50], 'target': [0.0, -0.30, 0.90], 'lens': 32},
+   props=rm_props(RMC_LEAN, RMC_AXIS))

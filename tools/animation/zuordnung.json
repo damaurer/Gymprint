@@ -842,7 +842,7 @@
   "motion": "m-reverse-fly-incline"
  },
  "ex-chest-supported-row-machine": {
-  "motion": "m-machine-row"
+  "motion": "a-chest-supported-row-machine"
  },
  "ex-chestpress": {
   "motion": "m-machine-press"
