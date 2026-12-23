@@ -341,8 +341,7 @@
   "motion": "a-battleropes"
  },
  "ex-bayesian-curl": {
-  "gear": "cable",
-  "motion": "m-curl-bayesian"
+  "motion": "a-bayesian-curl"
  },
  "ex-bear-crawl": {
   "motion": "a-bear-crawl"

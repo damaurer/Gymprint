@@ -891,3 +891,46 @@ mv('ex-cable-concentration-curl', _CCC,
    props=G.flachbank(0.0, 0.05, laengs='x') + turm_vorn(CCC_ROLLE, 'handR', round(math.dist(CCC_ROLLE, grip(_CCC['A'], 'R')), 4), last=2)
    + [d_griff('R')],
    soll=cc_soll())
+
+
+# ---------- #2810 Bayesian Curl ----------
+# Rücken zum Turm (Rolle tief hinter der Figur), Schrittstellung linker Fuß vorn; rechter Oberarm bleibt 20° hinter der
+# Senkrechten, Beugen bis 140°, Handfläche zeigt nach vorn (Untergriff).
+def turm_hinten(rolle, ziel, l0, last=4, seil_id='seil'):
+    """Kabelturm hinter der Figur (wie turm_vorn, Turm reicht nach hinten)."""
+    x, y, z = rolle
+    out, seil, platten = G.kabelturm((-y, x, z), 'rechts', ziel, last=last, seil_id=seil_id)
+    out, platten = [_rot_front(o) for o in out], [_rot_front(o) for o in platten]
+    seil = dict(seil, **{'from': [x, y, z]})
+    return G.mit_seil((out, seil, platten), l0)
+
+
+BY_FEET = {'L': (0.10, -0.175), 'R': (-0.10, 0.175)}      # linker Fuß 35 cm vor dem rechten
+BY_BACK, BY_FLEX = 20.0, 140.0
+BY_BASE = CX['stand'](3.0, BY_FEET, 8.0, knee_leg='L')
+
+
+def by_pose(v):
+    p = curl_arm(BY_BASE, 'R', BY_FLEX * v, 0.0, fwd=-BY_BACK)
+    return curl_arm(p, 'L', 8.0, 90.0, fwd=3.0, out=6.0)
+
+
+def by_rolle():
+    g = grip(by_pose(0.0), 'R')
+    return [round(g[0], 4), 0.60, 0.10]
+
+
+_BY, _BY_SEQ = track(by_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+BY_ROLLE = by_rolle()
+mv('ex-bayesian-curl', _BY,
+   ('Kabelturm hinter der Figur, Rolle tief (10 cm), Einhandgriff. Schrittstellung mit dem Rücken zum Turm, Körpermitte '
+    '60 cm davor, linker Fuß 35 cm vor dem rechten; der rechte Arm hängt gestreckt 20° hinter dem Körper, Handfläche '
+    'nach vorn, das Seil läuft schräg von hinten unten zur Hand. Linker Arm hängt locker.',
+    {'O': 'Unterarm hoch, Ellbogen 0 → 140°, der Griff steigt vor die Schulter; der Oberarm bleibt 20° hinter der '
+          'Senkrechten; kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarm 20° hinten, Rumpf, Beine.', 'Füße flach am Boden.'),
+   seq_of(_BY_SEQ), {'cam': [-3.4, 0.10, 1.20], 'target': [0.0, 0.20, 1.00], 'lens': 35},
+   props=turm_hinten(BY_ROLLE, 'handR', round(math.dist(BY_ROLLE, grip(_BY['A'], 'R')), 4), last=2) + [d_griff('R')],
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 85), 'tol': 3}},
+         'O': {'ellbogenR': BY_FLEX, 'griffR': {'xyz': (None, None, 130), 'tol': 3}}})
