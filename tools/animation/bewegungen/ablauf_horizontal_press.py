@@ -5667,3 +5667,18 @@ mv('ex-smith-machine-slight-incline-press', _SSI,
    seq_of(_SSI_KEYS),
    {'cam': [-2.4, -1.6, 1.5], 'target': [0.0, 0.25, 0.85], 'lens': 30},
    props=G.multipresse(round(SSI_LOW[1], 4), 'BB', scheiben=1) + G.hantelbank(SSI_DEG, 15, IBP2_PIVOT))
+
+
+# ---------- #3025 Brustpresse stehend am Kabelzug ----------
+# Gleiche Übung wie #2930 (Brustpresse am Kabelzug): Bewegung _CCP unverändert.
+mv('ex-standing-cable-chest-press', _CCP,
+   ('Doppelkabelzug, Rollen 120 cm, Einhandgriffe; Rücken zu den Türmen, Schrittstellung mittig, links 50 cm vorn, '
+    'Rumpf aufrecht; Griffe neben der Brust (120 cm), Ellbogen 45° vom Rumpf nach hinten außen.',
+    {'O': 'Drücken: Griffe waagrecht nach vorn zusammen, Arme fast gestreckt, Hände 10 cm auseinander.',
+     'O2': 'Vorn kurz halten.',
+     'D39': 'Zurück, bis die Griffe neben der Brust sind.'},
+    'Schrittstellung, Rumpf.',
+    'Rumpf kippt nach vorn; Seile schleifen an den Armen.'),
+   seq_of(_CCP_KEYS),
+   {'cam': [-1.9, -2.3, 1.80], 'target': [0.0, -0.10, 1.05], 'lens': 30},
+   props=CX['cable_props'](ccp_pose(0.0), CCP_ROLLE[0], CCP_ROLLE[1]))

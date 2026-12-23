@@ -8,15 +8,15 @@ Brustpresse stehend am Kabelzug: Rücken zu den Türmen, Griffe auf Brusthöhe n
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen 120 cm.
+[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen 120 cm, Einhandgriffe.
 
 ## Ausgangsposition
 
-Wie [Brustpresse am Kabelzug](ex-cable-chest-press.md).
+Wie [Brustpresse am Kabelzug](ex-cable-chest-press.md): Rücken zu den Türmen, Schrittstellung mittig (Rollenlinie 50 cm hinter den Sprunggelenken), links vorn 50 cm, Rumpf aufrecht (Schultergelenke 141 cm); Griffe neben der Brust (120 cm, 3 cm hinter den Schultergelenken), Ellbogen 45° vom Rumpf nach hinten außen; Seile laufen schräg nach hinten außen.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** Griffe nach vorn zusammen, Arme fast gestreckt, Hände 10 cm auseinander.
+1. **Drücken (0,0–1,0 s):** Griffe nach vorn zusammen, Arme fast gestreckt (Ellbogen 10°), Hände 10 cm auseinander, 54 cm vor den Schultergelenken (die Arme zeigen 21 cm nach unten, weiter reichen sie nicht).
 2. **Vorn (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s):** bis die Griffe neben der Brust sind.
 
@@ -24,7 +24,7 @@ Wie [Brustpresse am Kabelzug](ex-cable-chest-press.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | neben der Brust | 120 cm, vorn | waagrecht |
+| Griffe | 120 cm, neben der Brust | 120 cm, 54 cm vor den Schultergelenken (42 cm vor der Brust) | waagrecht nach vorn innen |
 
 ## Bleibt ruhig
 

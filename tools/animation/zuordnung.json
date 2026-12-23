@@ -3962,7 +3962,7 @@
   "motion": "m-bradford-stand"
  },
  "ex-standing-cable-chest-press": {
-  "motion": "m-cable-press-standing"
+  "motion": "a-standing-cable-chest-press"
  },
  "ex-standing-cable-lift": {
   "motion": "a-standing-cable-lift"
