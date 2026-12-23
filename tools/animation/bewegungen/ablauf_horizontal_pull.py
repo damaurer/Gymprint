@@ -2834,3 +2834,80 @@ mv('ex-shotgun-row', _SGR,
    seq_of(_SGR_KEYS),
    {'cam': [0.35, -3.3, 1.00], 'target': [0.35, 0.0, 0.85], 'lens': 32},
    props=sgr_props())
+
+
+# ---------- #2642 Schlittenrudern ----------
+# Stand mit Blick zum Schlitten (40 kg) am Zugseil (5 m bis zur Öse), Füße hüftbreit, Knie 25°, Oberkörper 15° vor; Arme
+# gestreckt in Linie mit dem Seil, zwei Griffe am Seilende. Rudern: Ellbogen nach hinten, Griffe an den Bauch (100 cm),
+# der Schlitten rutscht 45 cm heran (Pose-Punkt SL = Öse, Schlitten über CA['moving']); Vorgreifen: Arme strecken, der
+# Schlitten bleibt liegen (das Seil hängt etwas durch, als Linie gezeigt). Danach beginnt der Clip von vorn.
+SRW_FEET = {'L': (0.12, 0.0), 'R': (-0.12, 0.0)}
+SRW_LEAN = 15.0                                 # gemessen Rumpf 15°
+SRW_ROPE = 5.0
+SRW_STEP = 0.45
+
+
+def srw_body():
+    return CX['stand'](SRW_LEAN, SRW_FEET, 25.0)
+
+
+def srw_eye0():
+    S = joint(srw_body(), 'upperarmR')
+    return [0.0, S[1] - SRW_ROPE, 0.10]
+
+
+SRW_EYE = srw_eye0()
+
+
+def srw_start(sd):
+    p = srw_body()
+    S = joint(p, 'upperarm' + sd)
+    sx = 1 if sd == 'L' else -1
+    aim = [sx * 0.05, SRW_EYE[1], SRW_EYE[2]]
+    v = [aim[i] - S[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in v))
+    return [S[i] + (CA['_arm_len'](sd) - 1e-4) * v[i] / n for i in range(3)]
+
+
+def srw_pose(e, s):
+    e = round(e, 4)
+    p = srw_body()
+    H = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    if e:
+        p = retract(p, 8.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        a = srw_start(sd)
+        b = [sx * 0.10, H[1] - 0.17, 1.00]
+        t = [a[i] + (b[i] - a[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, t, [sx * 0.5, 1.0, -0.4])
+    eye = [SRW_EYE[0], SRW_EYE[1] + s, SRW_EYE[2]]
+    return dict(rope_at(p, eye, strand=0.30), SLx=eye[0], SLy=eye[1], SLz=eye[2])
+
+
+def srw_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'Z%d' % f, srw_pose(c(f / 19), SRW_STEP * c(f / 19))) for f in (0, 5, 10, 15)]
+    keys.append((19, 'O', srw_pose(1.0, SRW_STEP)))
+    keys += [(f, 'V%d' % f, srw_pose(c(1 - (f - 19) / 38), SRW_STEP)) for f in (27, 35, 43, 51)]
+    keys.append((57, 'E', srw_pose(0.0, SRW_STEP)))
+    return timed(keys, 57)
+
+
+def srw_props():
+    eye = G.schlitten_oese(-SRW_EYE[1] + 0.05)
+    return CA['moving'](G.schlitten(-SRW_EYE[1] + 0.05), eye, 'SL') + [
+        {'t': 'line', 'from': 'p:SL', 'to': 'p:RC', 'r': 0.015, 'color': '#C8B27A'}] + rope_props()
+
+
+_SRW, _SRW_KEYS = srw_poses()
+mv('ex-sled-row', _SRW,
+   ('Stand mit Blick zum Schlitten (40 kg), Zugseil 5 m mit zwei Griffen, gespannt; Füße hüftbreit, Knie 25°, '
+    'Oberkörper 15° vor; Arme gestreckt in Linie mit dem Seil.',
+    {'O': 'Rudern: Ellbogen nach hinten, Griffe an den Bauch (100 cm); der Schlitten rutscht 45 cm heran.',
+     'V35': 'Vorgreifen: Arme strecken, der Schlitten bleibt liegen.',
+     'E': 'Arme gestreckt; der nächste Zug beginnt (nach einigen Zügen rückwärts gehen).'},
+    'Füße, Rumpfneigung.',
+    'Zurückfallen.'),
+   seq_of(_SRW_KEYS),
+   {'cam': [-6.0, -3.0, 1.30], 'target': [0.0, -3.0, 0.55], 'lens': 24},
+   props=srw_props())

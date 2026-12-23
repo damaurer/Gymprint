@@ -13,18 +13,21 @@ zum Rumpf rudern, der Schlitten rutscht heran; zurückgehen und wiederholen.
 
 ## Ausgangsposition
 
-Stand mit Blick zum Schlitten, Seil gespannt; Knie 25°, Oberkörper 15° vor; Arme gestreckt nach vorn unten, Griffe 75 cm.
+Stand mit Blick zum Schlitten (Öse 5 m vor den Schultern), Seil gespannt; Füße hüftbreit, Knie 25°, Oberkörper 15° vor
+(Schultergelenke 140 cm); Arme gestreckt in Linie mit dem Seil nach vorn unten, Griffe 124 cm (75 cm erreichte der
+gestreckte Arm bei 15° nicht).
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Rudern (0,0–0,8 s):** Ellbogen nach hinten, Griffe zum Bauch; Schlitten rutscht 45 cm heran.
+1. **Rudern (0,0–0,8 s):** Ellbogen nach hinten, Griffe zum Bauch (100 cm); Schlitten rutscht 45 cm
+   heran.
 2. **Vorgreifen (0,8–2,4 s):** Arme strecken, Seil bleibt leicht gespannt; nach einigen Zügen rückwärts gehen.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 75 cm, vorn | 95 cm, am Bauch | schräg nach hinten oben |
+| Griffe | 124 cm, vorn | 100 cm, am Bauch | schräg nach hinten unten |
 | Schlitten | 5 m entfernt | 45 cm näher | gleitet am Boden |
 
 ## Bleibt ruhig
