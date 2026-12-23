@@ -8,11 +8,14 @@ Floor Press mit Ketten: an jedem Stangenende eine Kette, die unten am Boden lieg
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md); zwei [Ketten](../geraete/strongman.md).
+[Langhantel](../geraete/langhantel.md) 50 kg (je Seite eine 15-kg-Scheibe Ø 45 cm); je Seite eine
+[Kette](../geraete/strongman.md) 10 kg außen an der Scheibe über die Hülse gelegt, die Stränge hängen bis auf den Boden,
+der Rest liegt dort als Schlaufe; Matte.
 
 ## Ausgangsposition
 
-Wie [Floor Press](ex-floor-press.md); Obergriff 62 cm.
+Wie [Floor Press](ex-floor-press.md): Rückenlage auf der Matte, Knie gebeugt, Füße flach, Schultergelenke 12 cm;
+Obergriff 62 cm, Arme gestreckt senkrecht über den Schultergelenken (Stange 72 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,8 +28,9 @@ Wie [Floor Press](ex-floor-press.md); Obergriff 62 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Last | 70 cm, über den Schultern | 25 cm, über der Brust | senkrecht |
-| Ellbogen | gestreckt | am Boden, 45° seitlich | Bogen nach unten außen |
+| Last | 72 cm, über den Schultern | 38 cm, über der unteren Brust | Bogen, 24 cm zu den Füßen |
+| Ellbogen | gestreckt | am Boden, 30° seitlich, senkrecht unter der Hand | Bogen nach unten außen |
+| Kette | hängt bis auf den Boden | mehr Kette liegt am Boden | folgt der Stange |
 
 ## Bleibt ruhig
 
@@ -38,4 +42,4 @@ Ellbogen prallen auf.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Schräg von vorn rechts (Fußende), Höhe 110 cm (von der Seite verdeckt die rechte Scheibe Kopf und Arme).

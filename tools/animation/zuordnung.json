@@ -1493,7 +1493,7 @@
   "motion": "m-floor-press"
  },
  "ex-floor-press-with-chains": {
-  "motion": "m-floor-press-chains"
+  "motion": "a-floor-press-with-chains"
  },
  "ex-floor-skull-crusher": {
   "motion": "m-tri-skull-floor"

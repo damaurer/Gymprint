@@ -3033,3 +3033,45 @@ mv('ex-floor-dips', _FLD,
    seq_of(_FLD_KEYS),
    {'cam': [-2.4, -0.30, 0.50], 'target': [0.0, -0.05, 0.30], 'lens': 32},
    props=[G.matte((0.0, -0.15), laengs='y')])
+
+
+# ---------- #2964 Floor Press mit Ketten ----------
+# Rückenlage auf der Matte wie #2914 (afp_body, Schultergelenke 12 cm, Knie gebeugt, Füße flach); Langhantel 50 kg
+# (je Seite eine 15-kg-Scheibe Ø 45 cm), Obergriff 62 cm. Oben beide Arme gestreckt über den Schultergelenken
+# (bp_level_top); unten liegt das Ellbogengelenk 6 cm über dem Boden senkrecht unter der Griffmitte, der Oberarm auf der
+# Matte, der Unterarm senkrecht. Ketten wie #2925 (bpc_props) außen an den Scheiben, der Rest liegt als Schlaufe am Boden.
+FPC_GX = 0.31
+_FPC_P = afp_body()
+
+
+def _fpc_low():
+    l1, l2 = bp_lengths()
+    return AFP_ELBOW_Z + l2
+
+
+FPC_LOW = _fpc_low()
+FPC_YB = bp_bottom_y(_FPC_P, FPC_GX, FPC_LOW)
+
+
+def fpc_pose(e):
+    e = round(e, 4)
+    bar = bp_bar_level(_FPC_P, FPC_GX, e, low=FPC_LOW, yb=FPC_YB)
+    return bp_arms(_FPC_P, bar, FPC_GX, FPC_YB, low=FPC_LOW)
+
+
+_FPC, _FPC_KEYS = _updown(fpc_pose, 34, 10, 24)
+_FPC['P'] = fpc_pose(0.0)
+_FPC_KEYS = _FPC_KEYS + [('P', 4)]
+mv('ex-floor-press-with-chains', _FPC,
+   ('Rückenlage auf der Matte, Knie gebeugt, Füße flach; Obergriff 62 cm, Langhantel 50 kg mit je einer 10-kg-Kette '
+    'außen an der Scheibe, Arme gestreckt senkrecht über den Schultergelenken; die Ketten hängen bis auf den Boden.',
+    {'O': 'Senken, bis die Oberarme 45° vom Rumpf auf der Matte liegen; Unterarme senkrecht, Stange über der unteren '
+          'Brust; mehr Kette legt sich auf den Boden.',
+     'O2': 'Oberarme ruhen entspannt am Boden, keine Federung.',
+     'D49': 'Drücken: Stange zurück über die Schultergelenke, die Kette hebt sich Glied für Glied.'},
+    'Füße, Rücken.',
+    'Ellbogen prallen auf.'),
+   seq_of(_FPC_KEYS),
+   {'cam': [-2.0, -1.4, 1.1], 'target': [0.0, 0.30, 0.30], 'lens': 32},
+   props=[G.matte((0.0, 0.35), laengs='y')]
+   + bpc_props(round((bp_level_top(_FPC_P, FPC_GX)[1] + FPC_YB) / 2, 4)))
