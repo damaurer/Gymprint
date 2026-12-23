@@ -998,3 +998,70 @@ mv('ex-bench', _BPG,
    seq_of(_BPG_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, bp_top(_BP_P, BPG_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #2928 Board Press ----------
+# Aufbau und Bahn wie #2917 (bp_*), Obergriff 62 cm. Ein Brettstapel (10 cm, 30 × 9 cm) liegt längs auf der unteren
+# Brust, ein Gurt hält ihn; die Stange setzt auf dem Brett auf (78 cm statt 68 cm), die Unterarme stehen dort senkrecht.
+BBD_GX = 0.31
+BBD_LOW = 0.78
+BBD_BOARD = 0.10
+BBD_YB = bp_bottom_y(_BP_P, BBD_GX, BBD_LOW)
+
+
+def bbd_top(p, gx):
+    """Stange oben, beide Arme gestreckt: das Modell hat links eine etwas höhere Schulter und einen längeren Arm, also
+    rückt die Stangenmitte um dx nach links (Bisektion), bis beide Hände gleich hoch reichen."""
+    S = {s: joint(p, 'upperarm' + s) for s in 'LR'}
+    L = {s: CA['_arm_len'](s) - 1e-4 for s in 'LR'}
+
+    def z(s, dx):
+        sx = 1 if s == 'L' else -1
+        return S[s][2] + math.sqrt(L[s] ** 2 - (gx + sx * dx - abs(S[s][0])) ** 2)
+    lo, hi = -0.1, 0.1
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if z('L', m) > z('R', m) else (lo, m)
+    return m, z('R', m)
+
+
+BBD_DX, BBD_ZTOP = bbd_top(_BP_P, BBD_GX)
+
+
+def bbd_pose(e):
+    e = round(e, 4)
+    bar = bp_bar(_BP_P, BBD_GX, e, low=BBD_LOW, yb=BBD_YB)
+    bar = [BBD_DX * (1 - e), bar[1], BBD_ZTOP + (BBD_LOW - BBD_ZTOP) * e]
+    return bp_arms(_BP_P, bar, BBD_GX, BBD_YB, low=BBD_LOW)
+
+
+def bbd_board():
+    """Brettstapel unter der Stange (Oberkante an der Stangenunterseite), schwarzer Gurt darüber und an den Flanken
+    hinunter bis zur Bank."""
+    top = BBD_LOW - 0.014
+    y, z0 = BBD_YB, top - BBD_BOARD
+    out = [G.quader(-0.045, 0.045, y - 0.15, y + 0.15, z0 + 0.033 * i, z0 + 0.033 * (i + 1) - 0.002, G.HOLZ)
+           for i in range(3)]
+    out.append(G.quader(-0.05, 0.05, y - 0.025, y + 0.025, top - 0.001, top + 0.004, G.SCHWARZ))
+    for sx in (-1, 1):
+        out.append(G.rohr([sx * 0.048, y, top + 0.001], [sx * 0.17, y, z0 - 0.02], 0.004, G.SCHWARZ))
+        out.append(G.rohr([sx * 0.17, y, z0 - 0.02], [sx * 0.16, y, BP_BENCH - 0.02], 0.004, G.SCHWARZ))
+    return out
+
+
+_BBD_TOP = bp_top(_BP_P, BBD_GX)
+_BBD, _BBD_KEYS = _updown(bbd_pose, 34, 5, 24)
+_BBD['P'] = bbd_pose(0.0)
+_BBD_KEYS = _BBD_KEYS + [('P', 9)]
+mv('ex-board-press', _BBD,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Brettstapel 10 cm längs auf '
+    'der unteren Brust, mit einem Gurt gehalten; Obergriff 62 cm, Langhantel 60 kg über den Schultergelenken, Arme '
+    'gestreckt.',
+    {'O': 'Senken: Stange leicht schräg auf das Brett (78 cm), Ellbogen 45–60° abgespreizt, Unterarme senkrecht.',
+     'O2': 'Kurzer Kontakt mit dem Brett ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter, Brett.',
+    'Stange prallt vom Brett; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_BBD_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, _BBD_TOP[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']) + bbd_board())

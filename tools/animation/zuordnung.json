@@ -477,7 +477,7 @@
   "motion": "m-roll-lat"
  },
  "ex-board-press": {
-  "motion": "m-tri-close-press"
+  "motion": "a-board-press"
  },
  "ex-body-tricep-press": {
   "motion": "m-tri-body-bar"
