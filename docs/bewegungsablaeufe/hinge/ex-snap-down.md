@@ -27,8 +27,8 @@ Stand auf den Ballen (Fersen 8 cm), Fersen 25 cm, Arme gestreckt senkrecht über
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 213 cm (auf den Ballen) | 70 cm, hinter der Hüfte | großer Bogen vorn herum |
-| Hüftgelenk | 98 cm | 70 cm | senkrecht |
+| Hände | 213 cm (auf den Ballen) | 53 cm, hinter der Hüfte | großer Bogen vorn herum |
+| Hüftgelenk | 100 cm | 78 cm | senkrecht |
 
 ## Bleibt ruhig
 

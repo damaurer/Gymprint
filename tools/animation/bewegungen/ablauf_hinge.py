@@ -4111,3 +4111,40 @@ mv('ex-smith-machine-stiff-legged-deadlift', _SM,
    {'cam': [-2.6, -1.9, 1.30], 'target': [0.0, -0.05, 0.75], 'lens': 30},
    props=sm_props(), ground='none',
    soll={'A': {'knieR': (10, 2)}, 'O': {'knieR': (10, 2), 'rumpf': (80, 2)}})
+
+
+# ---------- #2570 Snap Down ----------
+# Stand auf den Ballen (Fersen 8 cm hoch, Sprunggelenke ±12,5 cm), Arme gestreckt über dem Kopf; kleiner Sprung (5 cm),
+# Landung mit Sprunggelenken ±17,5 cm in Knie 70°, Hüfte 80°, Rumpf 45° vor, Arme gestreckt hinter der Hüfte
+# (bj_stand aus ablauf_jump); halten, aufrichten und zurück auf die Ballen.
+JP = _load('ablauf_jump')
+
+
+def snd_poses():
+    bs = JP['bj_stand']
+    S, _ = bs(0.0, 0.0, 3.0, 2.0, (180.0, 10.0), heel=0.08, x=0.125)
+    U = dict(S, dz=S.get('dz', 0) + 0.05)
+    for sd in 'LR':
+        U['foot' + sd] = S['foot' + sd]
+    T, _ = bs(0.0, 0.0, 20.0, 15.0, (40.0, 15.0), x=0.175)
+    L, _ = bs(0.0, 0.0, 70.0, 45.0, (-40.0, 10.0), x=0.175)
+    M, _ = bs(0.0, 0.0, 30.0, 15.0, (90.0, 10.0), x=0.175)
+    E, _ = bs(0.0, 0.0, 3.0, 2.0, (180.0, 10.0), heel=0.08, x=0.175)
+    keys = [('S', 4), ('U', 3), ('T', 4), ('L', 3), ('L2', 14), ('M', 10), ('E', 10)]
+    poses = {'S': S, 'U': U, 'T': T, 'L': L, 'L2': L, 'M': M, 'E': E}
+    return poses, keys
+
+
+_SND, _SND_KEYS = snd_poses()
+mv('ex-snap-down', _SND,
+   ('Stand auf den Ballen (Fersen 8 cm hoch), Fersen 25 cm auseinander, Arme gestreckt senkrecht über dem Kopf.',
+    {'U': 'Kleiner Sprung: 5 cm abheben.',
+     'T': 'Landung mit den Füßen 35 cm auseinander; die Arme schwingen gestreckt nach unten.',
+     'L': 'Gelandet: Knie 70°, Hüfte 80°, Rumpf 45° vor, Hände hinter der Hüfte; Fersen am Boden, halten.',
+     'M': 'Aufrichten, die Arme schwingen vorn herum nach oben.',
+     'E': 'Zurück auf die Ballen, Arme über dem Kopf.'},
+    'Landung leise, Fersen setzen ab.',
+    'Knie fallen nach innen bei der Landung.'),
+   seq_of(_SND_KEYS),
+   {'cam': [-3.4, -1.0, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 32}, ground='none',
+   soll={'S': {'knieR': (3, 2)}, 'L': {'knieR': (70, 2), 'huefteR': (80, 3), 'rumpf': (45, 2), 'fussabstand': (35, 2)}})
