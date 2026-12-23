@@ -1072,3 +1072,103 @@ mv('ex-db-row', _DBR,
    seq_of(_DBR_KEYS),
    {'cam': [-1.8, 1.8, 0.90], 'target': [0.0, -0.20, 0.65], 'lens': 30},
    props=G.flachbank(DBR_BENCH[0], DBR_BENCH[1]) + [{'t': 'dumbbells', 'hand': 'R', 'axis': 'y'}])
+
+
+# ---------- #2606 Kurzhantelrudern brustgestützt auf der Schrägbank (auch ex-incline-chest-supported-dumbbell-row) ----------
+# Hantelbank umgedreht (Lehne steigt nach vorn, Drehpunkt 44 cm), Brust liegt auf dem Rückenpolster, Rumpf parallel zum
+# Polster (Abstand Rumpfachse – Polster ICS_D); Kinn über der Oberkante; Füße breit beidseits des Sitzes am Boden
+# hinter der Bank, Knie 20°.
+ICS_PIVOT_Y = 0.20                             # Drehpunkt der Lehne (Weltlage y, Lehne steigt nach −y)
+ICS_D = 0.12
+ICS_SH_S = 0.78                                # Schultergelenke so weit entlang der Lehne (Oberkante 0,86)
+ICS_FOOT_X = 0.22
+ICS_ANK = {30: 0.5405}                          # _bis: Sprunggelenk so weit hinter der Hüfte für Knie 20°
+
+
+def ics_pad(deg, s):
+    a = math.radians(deg)
+    return (ICS_PIVOT_Y - s * math.cos(a), 0.44 + s * math.sin(a))
+
+
+def ics_body(deg, ank_y=None):
+    from ablauf_lib import ankle_to, body
+    a = math.radians(deg)
+    lean = 90.0 - deg
+    p0 = body((0.0, 0.0, 1.0), lean, head=lean - 25)
+    S0, H0 = joint(p0, 'upperarmR'), (0.0, 0.0, 1.0)
+    u = (math.cos(a), math.sin(a))             # entlang der Lehne nach vorn oben (−y, z) als (−dy, dz)
+    along = (-(S0[1] - H0[1])) * u[0] + (S0[2] - H0[2]) * u[1]
+    py, pz = ics_pad(deg, ICS_SH_S - along)
+    hip = (0.0, py + ICS_D * math.sin(a), pz + ICS_D * math.cos(a))
+    p = body(hip, lean, head=lean - 25)
+    ay = hip[1] + ICS_ANK[deg] if ank_y is None else ank_y
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = ankle_to(p, sd, [sx * ICS_FOOT_X, ay, 0.088], pole=(sx * 0.3, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.1, -0.99, -0.12])
+    return p
+
+
+def ics_target(p, sd, e, top, back=0.24, side=0.22):
+    """e = 0 Arm hängt senkrecht unter der Schulter, 1 Hantel neben dem Rumpf (Höhe top, back hinter der Schulter)."""
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    b = [S[0], S[1], S[2] - CA['_arm_len'](sd) + 1e-4]
+    t = [sx * side, S[1] + back, top]
+    c = [b[0], b[1], t[2]]
+    return [(1 - e) ** 2 * b[i] + 2 * e * (1 - e) * c[i] + e * e * t[i] for i in range(3)]
+
+
+def ics_pose(deg, e, top, r=None):
+    """r: Anteil der Schulterblattbewegung (Standard wie e)."""
+    e = round(e, 4)
+    r = e if r is None else round(r, 4)
+    p = ics_body(deg)
+    if r:
+        p = retract(p, 6.0 * r)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, ics_target(p, sd, e, top), [sx * 0.3, 0.6 + 0.3 * e, 0.4 + 0.4 * e])
+    return p
+
+
+def ics_props(deg):
+    return [_spiegel(o) for o in G.hantelbank(deg, 0.0, (-ICS_PIVOT_Y, 0.44))] + [{'t': 'dumbbells', 'axis': 'y'}]
+
+
+def _spiegel(o):
+    o = dict(o)
+    for k in ('loc', 'from', 'to'):
+        if isinstance(o.get(k), list):
+            o[k] = [o[k][0], -o[k][1], o[k][2]]
+    if 'rot' in o and isinstance(o['rot'], (int, float)):
+        o['rot'] = -o['rot']
+    return o
+
+
+
+
+def ics_keys(deg, top, sb, up, hold, down):
+    """Erst sb Bilder nur die Schulterblätter, dann up Bilder ziehen, halten, down Bilder zurück."""
+    cos = lambda f, n: 0.5 - 0.5 * math.cos(math.pi * f / n)
+    keys = [(0, 'A', ics_pose(deg, 0.0, top, 0.0)), (sb, 'S', ics_pose(deg, 0.0, top, 1.0))]
+    st = max(1, round(up / 4))
+    keys += [(sb + f, 'U%d' % (sb + f), ics_pose(deg, cos(f, up), top, 1.0)) for f in range(st, up - st // 2, st)]
+    keys.append((sb + up, 'O', ics_pose(deg, 1.0, top)))
+    t0 = sb + up + hold
+    keys.append((t0, 'O2', ics_pose(deg, 1.0, top)))
+    sd = max(1, round(down / 5))
+    keys += [(f, 'D%d' % f, ics_pose(deg, 1.0 - cos(f - t0, down), top)) for f in range(t0 + sd, t0 + down - sd // 2, sd)]
+    return timed(keys, t0 + down)
+
+
+_IDR, _IDR_KEYS = ics_keys(30, 0.70, 5, 19, 10, 43)
+mv('ex-dumbbell-incline-row', _IDR,
+   ('Schrägbank 30°, Sitz 0°; bäuchlings, Brust auf der Lehne, Kinn über der Oberkante; Füße breit am Boden hinter '
+    'der Bank, Knie 20°; Arme hängen senkrecht, Kurzhanteln im Neutralgriff.',
+    {'S': 'Schulterblätter zur Wirbelsäule.',
+     'O': 'Ziehen: Ellbogen nach hinten oben, Hanteln neben den Rumpf (70 cm); halten.',
+     'D52': 'Absenken, bis die Arme gestreckt hängen.'},
+    'Brust am Polster.',
+    'Schwung.'),
+   seq_of(_IDR_KEYS),
+   {'cam': [-2.6, -0.10, 0.80], 'target': [0.0, -0.10, 0.65], 'lens': 32},
+   props=ics_props(30))

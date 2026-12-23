@@ -1253,7 +1253,7 @@
   "motion": "a-dumbbell-hip-thrust"
  },
  "ex-dumbbell-incline-row": {
-  "motion": "m-row-incline-db"
+  "motion": "a-dumbbell-incline-row"
  },
  "ex-dumbbell-incline-shoulder-raise": {
   "motion": "m-incline-protraction"

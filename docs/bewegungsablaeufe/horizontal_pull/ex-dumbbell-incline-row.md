@@ -13,12 +13,14 @@ zurück und die Hanteln seitlich zum Rumpf rudern.
 
 ## Ausgangsposition
 
-Wie [Kurzhantelrudern brustgestützt auf der Schrägbank](ex-incline-chest-supported-dumbbell-row.md), Bank 30°.
+Wie [Kurzhantelrudern brustgestützt auf der Schrägbank](ex-incline-chest-supported-dumbbell-row.md), Bank 30°, Sitz 0°:
+Brust auf der Lehne (Schultergelenke 93 cm), Füße breit beidseits des Sitzes am Boden hinter der Bank (Knie 20°); Arme
+hängen senkrecht, Hanteln 32 cm, Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
 1. **Schulterblätter (0,0–0,2 s).**
-2. **Ziehen (0,2–1,0 s):** Hanteln 28 → 70 cm.
+2. **Ziehen (0,2–1,0 s):** Hanteln 32 → 70 cm neben den Rumpf.
 3. **Halten (1,0–1,4 s).**
 4. **Absenken (1,4–3,2 s).**
 
@@ -26,7 +28,7 @@ Wie [Kurzhantelrudern brustgestützt auf der Schrägbank](ex-incline-chest-suppo
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 28 cm | 70 cm | Bogen |
+| Hanteln | 32 cm | 70 cm | Bogen nach hinten oben |
 
 ## Bleibt ruhig
 
