@@ -1056,7 +1056,7 @@
   "motion": "a-deadlift-with-chains"
  },
  "ex-deadlifts": {
-  "motion": "m-deadlift"
+  "motion": "a-deadlifts"
  },
  "ex-decline-barbell-bench-press": {
   "motion": "m-decline-press"

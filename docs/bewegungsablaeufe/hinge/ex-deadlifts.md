@@ -17,7 +17,7 @@ linke nach vorn.
 
 ## Ablauf (eine Wiederholung 5,2 s)
 
-1. **Heben (0,0–1,8 s):** wie Kreuzheben bis Stand, Stange 72 cm.
+1. **Heben (0,0–1,8 s):** wie Kreuzheben bis Stand, Stange 85 cm.
 2. **Halten (1,8–3,4 s):** aufrecht, Schulterblätter zurück.
 3. **Absenken (3,4–5,2 s):** Hüfte nach hinten, Stange an den Beinen hinab, Scheiben setzen auf.
 
@@ -25,8 +25,8 @@ linke nach vorn.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht über der Fußmitte |
-| Hüftgelenk | 65 cm | 90 cm | Bogen |
+| Stange | 22,5 cm | 85 cm | senkrecht über der Fußmitte |
+| Hüftgelenk | 57 cm | 93 cm | Bogen |
 
 ## Bleibt ruhig
 

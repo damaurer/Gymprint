@@ -282,31 +282,33 @@ DL_KNEE = (25.0, 55.0, 0.311, 0.0)
 DL_TOP = (2.0, 0.0, 0.0, 0.0)
 
 
-def dl_pull(v, gx, mixed=False):
+def dl_pull(v, gx, mixed=False, x=DL_X, out=10.0):
     from ablauf_carry import twist_arms
-    p = OL['lb_pull'](v[0], v[1], v[2], gx=gx, x=DL_X, heel=v[3])
+    p = OL['lb_pull'](v[0], v[1], v[2], gx=gx, x=x, heel=v[3], out=out)
     return twist_arms(p, -150.0, 'L') if mixed else p
 
 
-def dl_path(f0, f1, a, b, gx, name, step=3, mixed=False):
+def dl_path(f0, f1, a, b, gx, name, step=3, mixed=False, **kw):
     out = []
     for f in range(f0, f1, step):
         t = (f - f0) / (f1 - f0)
-        out.append((f, '%s%d' % (name, f), dl_pull([a[i] + (b[i] - a[i]) * t for i in range(4)], gx, mixed)))
+        out.append((f, '%s%d' % (name, f), dl_pull([a[i] + (b[i] - a[i]) * t for i in range(4)], gx, mixed, **kw)))
     return out
 
 
-def dl_cycle(gx, mixed=False, t_lift=24, t_up=19, t_hold=10, t_down1=22, t_down2=31):
-    """Ein Kreuzheben: [(Bild, Name, Pose)], Gesamtlänge."""
+def dl_cycle(gx, mixed=False, t_lift=24, t_up=19, t_hold=10, t_down1=22, t_down2=31, start=None, **kw):
+    """Ein Kreuzheben: [(Bild, Name, Pose)], Gesamtlänge. kw: Stand (x, out) für dl_pull."""
+    st = start or DL_START
     f1 = t_lift
     f2 = f1 + t_up
     f3 = f2 + t_hold
     f4 = f3 + t_down1
     f5 = f4 + t_down2
-    keys = dl_path(0, f1, DL_START, DL_KNEE, gx, 'A', mixed=mixed) + dl_path(f1, f2, DL_KNEE, DL_TOP, gx, 'B', mixed=mixed)
-    keys += [(f2, 'T', dl_pull(DL_TOP, gx, mixed))]
-    keys += dl_path(f3, f4, DL_TOP, DL_KNEE, gx, 'C', mixed=mixed) + dl_path(f4, f5, DL_KNEE, DL_START, gx, 'D',
-                                                                                 mixed=mixed)
+    keys = dl_path(0, f1, st, DL_KNEE, gx, 'A', mixed=mixed, **kw) + dl_path(f1, f2, DL_KNEE, DL_TOP, gx, 'B',
+                                                                            mixed=mixed, **kw)
+    keys += [(f2, 'T', dl_pull(DL_TOP, gx, mixed, **kw))]
+    keys += dl_path(f3, f4, DL_TOP, DL_KNEE, gx, 'C', mixed=mixed, **kw) + dl_path(f4, f5, DL_KNEE, st, gx, 'D',
+                                                                                   mixed=mixed, **kw)
     return keys, f5
 
 
@@ -1191,3 +1193,23 @@ mv('ex-deadlift', _DLS,
    {'cam': [-3.6, -1.9, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=G.langhantel('BB', scheibe=DB_PLATE), ground='none',
    soll={'S': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
+
+
+# ---------- #2507 Kreuzheben mit Kreuzgriff, oben gehalten ----------
+# Fersen 40 cm, Fußspitzen 15° außen; Kreuzgriff 52 cm (links Untergriff). 1,8 s heben, 1,6 s halten, 1,8 s absenken.
+_DLX_K, _DLX_END = dl_cycle(0.26, mixed=True, t_lift=24, t_up=19, t_hold=38, t_down1=22, t_down2=21,
+                            start=(90.0, 55.0, 0.325, 0.0), x=0.20, out=15.0)
+_DLX, _DLX_KEYS = timed(_DLX_K, _DLX_END)
+mv('ex-deadlifts', _DLX,
+   ('Langhantel mit zwei 20-kg-Bumpern über der Fußmitte (22,5 cm); Fersen 40 cm, Fußspitzen 15° außen; Kreuzgriff, '
+    'Hände 52 cm (rechte Handfläche zum Körper, linke nach vorn); Knie 90°, Rumpf 55° vor, Arme gestreckt.',
+    {'A12': 'Abheben: Knie strecken, der Rumpfwinkel bleibt, die Stange gleitet an den Schienbeinen.',
+     'B33': 'Hüfte vor, aufrichten; die Stange gleitet an den Oberschenkeln.',
+     'T': 'Oben 1,6 s halten: aufrecht, Schulterblätter zurück.',
+     'C90': 'Absenken: Hüfte nach hinten, die Stange an den Beinen hinab.'},
+    'Rücken, Arme gestreckt, Griff.',
+    'Rundrücken; Zurücklehnen oben.'),
+   seq_of(_DLX_KEYS),
+   {'cam': [-2.6, -3.1, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=G.langhantel('BB', scheibe=DB_PLATE), ground='none',
+   soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
