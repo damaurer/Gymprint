@@ -1905,7 +1905,7 @@
   "motion": "a-incline-crunches"
  },
  "ex-incline-dumbbell-bench-with-palms-facing-in": {
-  "motion": "m-incline-db-neutral"
+  "motion": "a-incline-dumbbell-bench-with-palms-facing-in"
  },
  "ex-incline-dumbbell-curl": {
   "motion": "m-curl-incline"

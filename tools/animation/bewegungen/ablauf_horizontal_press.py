@@ -3616,3 +3616,21 @@ mv('ex-incline-close-grip-barbell-bench-press', _ICG,
    seq_of(_ICG_KEYS),
    {'cam': [-2.3, -1.9, 1.35], 'target': [0.0, 0.25, 0.85], 'lens': 32},
    props=G.hantelbank(30, 15, IBP2_PIVOT) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #2974 Schrägbankdrücken mit Kurzhanteln im Neutralgriff ----------
+# Gleiche Übung wie #2966 (Hammergriff = Neutralgriff): Bewegung _IDB unverändert.
+mv('ex-incline-dumbbell-bench-with-palms-facing-in', _IDB,
+   ('Hantelbank Lehne 30°, Sitz 15°: Gesäß in der Ecke, Rücken an der Lehne, Füße flach am Boden; zwei '
+    '22-kg-Kurzhanteln im Neutralgriff (Handflächen zueinander) senkrecht über den Schultergelenken, Arme gestreckt '
+    '(141 cm).',
+    {'O': 'Senken über die obere Brust (102 cm, Griffmitten 52 cm auseinander), Ellbogen 120° gebeugt, Oberarme '
+          'etwa 45° vom Rumpf, Unterarme fast senkrecht.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken fast senkrecht nach oben, bis die Arme gestreckt über den Schultergelenken stehen; oben kurz '
+            'halten.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz.'),
+   seq_of(_IDB_KEYS),
+   {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
+   props=idb_props())
