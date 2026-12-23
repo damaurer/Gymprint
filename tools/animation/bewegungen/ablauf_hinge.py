@@ -4329,3 +4329,46 @@ mv('ex-stiff-legged-barbell-deadlift', _SLD,
    {'cam': [-3.6, -1.9, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=G.langhantel('BB', scheibe=SLD_PLATE), ground='none',
    soll={'A': {'knieR': (10, 2)}, 'O': {'knieR': (10, 2), 'huefteR': (97, 3)}})
+
+
+# ---------- #2576 Kreuzheben mit gestreckten Beinen (Kurzhanteln) ----------
+# Körper wie #2575 (lb_pull, Knie 10°, Hüftgelenk 15 cm zurück, Hüfte 90° gebeugt). Die gestreckten Arme führen die
+# Kurzhanteln (Neutralgriff) von seitlich an den Oberschenkeln (±20 cm) vor die Schienbeine bis über die Fußrücken
+# (±13 cm, 10 cm vor den Sprunggelenken).
+def sdd_pose(e):
+    from ablauf_carry import _arm_len, _grip, arm_exact
+    e = round(e, 4)
+    p = sld_pose(e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = _arm_len(sd) - 1e-4
+        x = sx * (0.20 - 0.07 * e)
+        y = S[1] + (-0.10 - S[1]) * e
+        z = S[2] - math.sqrt(L ** 2 - (x - S[0]) ** 2 - (y - S[1]) ** 2)
+        p = arm_exact(p, sd, [x, y, z], [sx * 0.6, 0.4, 0.0])
+    return p
+
+
+def sdd_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, sdd_pose(c(f / 53))) for f in (0, 11, 21, 32, 42)]
+    keys.append((53, 'O', sdd_pose(1.0)))
+    keys += [(f, 'D%d' % f, sdd_pose(1 - c((f - 53) / 43))) for f in (61, 70, 78, 87)]
+    keys.append((96, 'T', sdd_pose(0.0)))
+    return timed(keys, 106)
+
+
+_SDD, _SDD_KEYS = sdd_poses()
+mv('ex-stiff-legged-dumbbell-deadlift', _SDD,
+   ('Stand, Fersen 25 cm, Knie 10°; zwei Kurzhanteln (12,5 kg) seitlich an den Oberschenkeln, Neutralgriff, Arme hängen '
+    'gestreckt.',
+    {'U21': 'Hüfte nach hinten, der gerade Rumpf neigt sich vor; die Hanteln wandern vor die Schienbeine.',
+     'O': 'Unten: Hüfte 90° gebeugt, Hanteln über den Fußrücken; Knie weiter 10°.',
+     'D70': 'Aufrichten, die Hanteln gleiten zurück an die Oberschenkel.',
+     'T': 'Oben kurz stehen.'},
+    'Knie, Rücken gerade.',
+    'Rundrücken.'),
+   seq_of(_SDD_KEYS),
+   {'cam': [-3.4, -1.0, 1.00], 'target': [0.0, 0.0, 0.75], 'lens': 32},
+   props=[{'t': 'dumbbells', 'axis': 'y'}], ground='none',
+   soll={'A': {'knieR': (10, 2)}, 'O': {'knieR': (10, 2), 'huefteR': (97, 3)}})

@@ -4120,7 +4120,7 @@
   "motion": "a-stiff-legged-barbell-deadlift"
  },
  "ex-stiff-legged-dumbbell-deadlift": {
-  "motion": "m-stiff-leg-deadlift-db"
+  "motion": "a-stiff-legged-dumbbell-deadlift"
  },
  "ex-stomach-vacuum": {
   "motion": "m-stand-vacuum"
