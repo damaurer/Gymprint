@@ -8,15 +8,20 @@ Dip-Maschine sitzend: Griffe neben dem Rumpf, Ellbogen 90°; Griffe nach unten d
 
 ## Gerät und Aufbau
 
-[Dip-Maschine sitzend](../geraete/stapelmaschine-oberkoerper.md).
+[Dip-Maschine sitzend](../geraete/stapelmaschine-oberkoerper.md), 6 Platten (30 kg): Sitz 40 cm, Lehne 5° zurück;
+Neutralgriffe 25 cm neben der Mitte an Hebeln (50 cm) mit der Drehachse hinten unten (15 cm hoch, 43 cm hinter den
+Hüftgelenken).
 
 ## Ausgangsposition
 
-Sitz, Rücken an der Lehne, Gurt über den Oberschenkeln; Griffe neben den Rippen (95 cm), Ellbogen 90° nach hinten.
+Sitz, Füße flach, Rücken an der Lehne (Schultergelenke 100 cm); Griffe neben der Taille (61 cm, 18 cm hinter den
+Schultergelenken), Oberarm 20° unter der Waagerechten nach hinten, Ellbogen 90°, Unterarm nach vorn unten (höher
+reichen die Griffe mit Ellbogen 90° nicht).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** Griffe nach unten, Arme gestreckt neben der Hüfte (65 cm).
+1. **Drücken (0,0–1,0 s):** Griffe auf dem Bogen nach unten und vorn, bis die Arme gestreckt neben dem
+   Sitz sind (40 cm, 5° vor der Senkrechten; gestreckt reichen sie so tief).
 2. **Unten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -24,7 +29,7 @@ Sitz, Rücken an der Lehne, Gurt über den Oberschenkeln; Griffe neben den Rippe
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 95 cm | 65 cm | Kreisbogen um die Drehachse |
+| Griffe | 61 cm, 18 cm hinter den Schultergelenken | 40 cm, 5 cm vor den Schultergelenken | Kreisbogen (Radius 50 cm, 34 cm Weg) um die Drehachse hinten unten |
 
 ## Bleibt ruhig
 
@@ -36,4 +41,4 @@ Rumpf beugt sich vor.
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Von rechts, leicht von vorn, Höhe 100 cm.

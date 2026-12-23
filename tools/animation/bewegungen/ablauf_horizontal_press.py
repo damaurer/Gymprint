@@ -2203,3 +2203,101 @@ mv('ex-diamond-pushup', _DMP,
     'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich.'),
    seq_of(_DMP_KEYS),
    {'cam': [-2.4, -1.4, 0.55], 'target': [0.0, -0.75, 0.30], 'lens': 32})
+
+
+# ---------- #2948 Dip-Maschine sitzend (geraete.dip_maschine_sitzend, #1914) ----------
+# Sitz 40 cm, Lehne 5° zurück, Schultergelenke 100 cm. Neutralgriffe 25 cm neben der Mitte. Oben (Anfang) Oberarm 20°
+# unter der Waagerechten nach hinten, Ellbogen 90°, Unterarm nach vorn unten: Griffe neben der Taille, 18 cm hinter den
+# Schultergelenken. Unten Arme gestreckt, 5° vor der Senkrechten: Griffe neben dem Sitz. Beide Griffe laufen auf einem
+# Kreisbogen (Hebel 50 cm) um die Drehachse hinten unten.
+DPM_SEAT, DPM_LEAN = 0.40, -5.0
+DPM_GX, DPM_R, DPM_LX = 0.25, 0.50, 0.33
+
+
+def dpm_body():
+    return CX['seated_upright'](DPM_SEAT, 0.12, DPM_LEAN)
+
+
+def dpm_ends():
+    p = dpm_body()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    dx = DPM_GX - abs(S[0])
+    dy = -L * math.sin(math.radians(5.0))
+    E = [S[1] + dy, S[2] - math.sqrt(L * L - dx * dx - dy * dy)]
+    al = math.radians(20.0)
+    U, F = 0.30, 0.31
+    el = [S[1] + U * math.cos(al), S[2] - U * math.sin(al)]
+    B = [el[0] - F * math.sin(al), el[1] - F * math.cos(al)]
+    return B, E
+
+
+DPM_B, DPM_E = dpm_ends()
+
+
+def dpm_pivot():
+    (by, bz), (ey, ez) = DPM_B, DPM_E
+    my, mz = (by + ey) / 2, (bz + ez) / 2
+    c = math.hypot(by - ey, bz - ez) / 2
+    d = math.sqrt(DPM_R ** 2 - c * c)
+    ny, nz = (bz - ez) / (2 * c), -(by - ey) / (2 * c)       # senkrecht zur Sehne
+    if ny < 0:
+        ny, nz = -ny, -nz                                   # nach hinten (unten)
+    return [my + d * ny, mz + d * nz]
+
+
+DPM_P = dpm_pivot()
+
+
+def dpm_grip(e):
+    py, pz = DPM_P
+    a0 = math.atan2(DPM_B[1] - pz, DPM_B[0] - py)
+    a1 = math.atan2(DPM_E[1] - pz, DPM_E[0] - py)
+    a = a0 + (a1 - a0) * e
+    return [py + DPM_R * math.cos(a), pz + DPM_R * math.sin(a)], a
+
+
+def dpm_pose(e):
+    e = round(e, 4)
+    p = dpm_body()
+    (gy, gz), a = dpm_grip(e)
+    am = (math.atan2(DPM_B[1] - DPM_P[1], DPM_B[0] - DPM_P[0]) + math.atan2(DPM_E[1] - DPM_P[1], DPM_E[0] - DPM_P[0])) / 2
+    t = a - am                                              # Griff dreht mit dem Hebel; in der Mitte waagerecht
+    hd = [-math.cos(t), -math.sin(t)]                       # Griffrichtung nach vorn (−y)
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [sx * DPM_GX, gy, gz]
+        pole = [sx * 0.3, 1.0, 0.2 - 0.6 * e]
+        p = CA['arm_exact'](p, sd, g, pole)
+        for k, f in (('a', 0.07), ('b', -0.07)):
+            pts.update({'G%s%sx' % (sd, k): g[0], 'G%s%sy' % (sd, k): gy + f * hd[0], 'G%s%sz' % (sd, k): gz + f * hd[1]})
+        pts.update({'G%scx' % sd: sx * DPM_LX, 'G%scy' % sd: gy - 0.07 * hd[0], 'G%scz' % sd: gz - 0.07 * hd[1]})
+    pts.update({'STKx': 0.0, 'STKy': dpm_stack_y(), 'STKz': 0.08 + 14 * 0.026 + 0.20 * e})
+    return dict(p, **pts)
+
+
+def dpm_back():
+    H, S, u, n = HP['trunk_axes'](dpm_body())
+    m = [H[i] + 0.28 * u[i] - 0.14 * n[i] for i in range(3)]
+    return m[1], m[2]
+
+
+def dpm_stack_y():
+    ly, _ = dpm_back()
+    return ly + 0.03 * math.cos(math.radians(5.0)) + 0.32 + 0.16
+
+
+_DPM, _DPM_KEYS = _updown(dpm_pose, 24, 7, 41)
+mv('ex-dip-machine', _DPM,
+   ('Dip-Maschine sitzend, 6 Platten (30 kg): Sitz 40 cm, Füße flach, Rücken an der Lehne; Neutralgriffe neben der '
+    'Taille, Ellbogen 90° nach hinten, Oberarm leicht unter der Waagerechten.',
+    {'O': 'Drücken: Griffe auf dem Bogen nach unten, bis die Arme gestreckt neben dem Sitz sind.',
+     'O2': 'Unten kurz halten.',
+     'D39': 'Zurück, bis die Ellbogen 90° gebeugt sind; Stapel setzt nicht ab.'},
+    'Rumpf an der Lehne.',
+    'Rumpf beugt sich vor.'),
+   seq_of(_DPM_KEYS),
+   {'cam': [-2.6, -0.6, 1.00], 'target': [0.0, 0.05, 0.75], 'lens': 32},
+   props=G.dip_maschine_sitzend(0.0, DPM_SEAT, dpm_back(), 5.0,
+                                {'L': [DPM_LX, round(DPM_P[0], 4), round(DPM_P[1], 4)],
+                                 'R': [-DPM_LX, round(DPM_P[0], 4), round(DPM_P[1], 4)]}))
