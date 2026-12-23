@@ -17,8 +17,8 @@ Rückenlage, Kopf unten, Beine unter den Rollen; Obergriff Handmitten 75 cm; Arm
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Senken (0,0–1,8 s):** Schulter beugt, Arme gestreckt nach hinten bis waagrecht (Stange auf Kopfhöhe, 62 cm hinter
-   den Schultern).
+1. **Senken (0,0–1,8 s):** Schulter beugt, Arme gestreckt nach hinten bis waagrecht (Stange auf Höhe der Schultergelenke,
+   39 cm, über dem tiefer liegenden Kopf, 57 cm hinter den Schultern).
 2. **Unten (1,8–2,2 s).**
 3. **Zurück (2,2–4,0 s).**
 
@@ -26,7 +26,7 @@ Rückenlage, Kopf unten, Beine unter den Rollen; Obergriff Handmitten 75 cm; Arm
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | senkrecht über der Brust | auf Kopfhöhe, hinter dem Kopf | Viertelkreis, Radius 63 cm |
+| Stange | senkrecht über der Brust (96 cm) | auf Schulterhöhe (39 cm), hinter dem Kopf | Viertelkreis, Radius 57 cm |
 
 ## Bleibt ruhig
 

@@ -3502,3 +3502,48 @@ mv('ex-weighted-pull-ups', _WPU,
    props=wpu_props(),
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163), 'knieR': (30, 3)},
          'O': {'schulterR': (None, -14, 214)}})
+
+
+# ---------- #2723 Überzug mit weitem Griff auf der Negativbank ----------
+# Negativbank −15° mit Beinrollen (chest_fly.dd_base, Unterschenkel eingehakt); Langhantel (leicht) im Obergriff,
+# Handmitten 75 cm; Arme gestreckt senkrecht über der Brust → im Viertelkreis nach hinten bis waagrecht (Stange auf
+# Höhe der Schultergelenke hinter dem Kopf).
+WDP_BASE = CX['lying'](-15, CX['DD_PIVOT'], feet='hook')
+WDP_GX = 0.375
+
+
+def wdp_pose(e):
+    t = math.radians(90.0 * round(e, 4))
+    p = WDP_BASE
+    pts = []
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        r = math.sqrt((CA['_arm_len'](sd) - 1e-4) ** 2 - (WDP_GX - abs(S[0])) ** 2)
+        g = [sx * WDP_GX, S[1] + r * math.sin(t), S[2] + r * math.cos(t)]
+        p = CA['arm_exact'](p, sd, g, [sx * 1.0, -0.3, 0.0])
+        pts.append(g)
+    p = palms(p, (0.0, -math.cos(t), math.sin(t)))
+    return dict(p, BBx=0.0, BBy=(pts[0][1] + pts[1][1]) / 2, BBz=(pts[0][2] + pts[1][2]) / 2)
+
+
+def wdp_props():
+    a = joint(WDP_BASE, 'footR')
+    return (G.hantelbank(-15, 0.0, CX['DD_PIVOT'], rollen=(a[1] - 0.075, a[2] + 0.07))
+            + G.langhantel('BB', scheibe=(0.115, 0.02, '#24272F')))
+
+
+_WDP, _WDP_KEYS = _updown(wdp_pose, 43, 10, 43)
+mv('ex-wide-grip-decline-barbell-pullover', _WDP,
+   ('Negativbank −15°, Rückenlage, Kopf unten, Unterschenkel hinter den Beinrollen (Knie 90°); leichte Langhantel im '
+    'Obergriff, Handmitten 75 cm; Arme gestreckt senkrecht über der Brust.',
+    {'O': 'Senken: die Schulter beugt, die gestreckten Arme schwenken nach hinten bis waagrecht (Stange auf Höhe der '
+          'Schultergelenke, 57 cm hinter ihnen, über dem Kopf).',
+     'O2': 'Unten kurz.',
+     'D62': 'Zurück im selben Viertelkreis.'},
+    'Arme gestreckt, Rücken und Becken auf der Bank.',
+    'Ellbogen beugen; Hohlkreuz.'),
+   seq_of(_WDP_KEYS),
+   {'cam': [-3.4, 0.50, 0.90], 'target': [0.0, 0.55, 0.50], 'lens': 32},
+   props=wdp_props(), ground='none',
+   soll={'A': {'ellbogenR': (2, 3), 'griffR': (None, -60, 96)},
+         'O': {'ellbogenR': (2, 3), 'griffR': (None, -117, 39)}})
