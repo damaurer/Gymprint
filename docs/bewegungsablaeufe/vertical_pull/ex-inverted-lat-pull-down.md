@@ -12,11 +12,11 @@ Latzug im Untergriff schulterbreit: Stange zur oberen Brust, Ellbogen nach unten
 
 ## Ausgangsposition
 
-Sitz, Untergriff Handmitten 50 cm.
+Sitz, Oberschenkel unter den Rollen, Oberkörper aufrecht; Untergriff Handmitten 50 cm, Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Stange 173 → 112 cm; Ellbogen hinter die Körperlinie.
+1. **Ziehen (0,0–1,3 s):** Stange 166 → 112 cm, vor die Brust; Ellbogen hinter die Körperlinie.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,7 +24,7 @@ Sitz, Untergriff Handmitten 50 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 173 cm | 112 cm | senkrecht |
+| Stange | 166 cm | 112 cm | senkrecht |
 
 ## Bleibt ruhig
 

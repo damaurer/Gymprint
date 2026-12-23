@@ -1527,3 +1527,21 @@ mv('ex-ice-scream-maker', _ICE,
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)},
          'W': {'rumpf': (-90, 3), 'schulterR': (None, None, 183)},
          'O': {'rumpf': (0, 3), 'schulterR': (None, -14, 218)}})
+
+
+# ---------- #2678 Latziehen im Untergriff ----------
+_ILP_at, ILP_TOP, ILP_S = lz_moves(0.0, 0.25, (0.14, 1.12), lambda sx: [sx * 0.3, 0.6, -1.0], 'unter')
+_ILP, _ILP_KEYS = _updown(_ILP_at, 31, 7, 48)
+mv('ex-inverted-lat-pull-down', _ILP,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen, Füße flach; Oberkörper aufrecht; Untergriff an der '
+    'Latzugstange, Handmitten 50 cm, Arme gestreckt (Stange 166 cm).',
+    {'O': 'Ziehen: Stange vor die Brust (112 cm), die Ellbogen gehen nach unten bis hinter die Körperlinie.',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Zurücklehnen; Schwung.'),
+   seq_of(_ILP_KEYS),
+   {'cam': [-3.2, -0.30, 1.40], 'target': [0.0, -0.10, 1.20], 'lens': 32},
+   props=lz_props(_ILP['A']),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'griffR': (None, None, 166)},
+         'O': {'griffR': (None, None, 112)}})

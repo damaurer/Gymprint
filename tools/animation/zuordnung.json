@@ -1975,7 +1975,7 @@
   "motion": "m-ir-stand-band"
  },
  "ex-inverted-lat-pull-down": {
-  "motion": "m-pulldown-underhand"
+  "motion": "a-inverted-lat-pull-down"
  },
  "ex-inverted-row": {
   "motion": "a-inverted-row"
