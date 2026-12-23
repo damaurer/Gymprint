@@ -2401,7 +2401,7 @@
   "motion": "a-low-pulley-cable-fly"
  },
  "ex-low-pulley-row-to-neck": {
-  "motion": "m-cable-row-neck"
+  "motion": "a-low-pulley-row-to-neck"
  },
  "ex-lower-back-curl": {
   "motion": "m-lower-back-curl"

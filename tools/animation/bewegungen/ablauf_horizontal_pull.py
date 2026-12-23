@@ -1907,3 +1907,43 @@ mv('ex-long-pulley-narrow', _LPN,
    seq_of(_LPN_KEYS),
    {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
    props=rz_props(_LPN['A'], 'p:VC', [_LPN['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props())
+
+
+# ---------- #2622 Rudern zum Hals am unteren Kabelzug ----------
+# Ruderzug wie #2602 (rz_body, Rumpf senkrecht), Trizepsseil im Obergriff; Start Arme gestreckt nach vorn unten, Hände
+# 68 cm. Zug: Ellbogen heben seitlich auf Schulterhöhe und ziehen nach hinten (rdr_top), Hände neben den Kopf, die
+# Seilmitte kommt vor den Hals.
+RTN_Z = 0.68
+
+
+def rtn_pose(e):
+    p = rz_body()
+    e = round(e, 4)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        dx = abs(S[0]) - 0.05
+        a = [sx * 0.05, S[1] - math.sqrt(L * L - dx * dx - (S[2] - RTN_Z) ** 2), RTN_Z]
+        E, b = rdr_top(p, sd)
+        c = [b[0], (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 + 0.05]
+        t = [(1 - e) ** 2 * a[i] + 2 * e * (1 - e) * c[i] + e * e * b[i] for i in range(3)]
+        m = [(S[i] + b[i]) / 2 for i in range(3)]
+        pe = [E[i] - m[i] for i in range(3)]
+        pole = [sx * 1.0 * (1 - e) + pe[0] * 4 * e, 0.25 * (1 - e) + pe[1] * 4 * e, -0.5 * (1 - e) + pe[2] * 4 * e]
+        p = CA['arm_exact'](p, sd, t, pole)
+    return rope_at(CA['twist_arms'](p, -90.0))
+
+
+_RTN, _RTN_KEYS = _updown(rtn_pose, 24, 10, 43)
+_RTN_C = [_RTN['A']['RCx'], _RTN['A']['RCy'], _RTN['A']['RCz']]
+mv('ex-low-pulley-row-to-neck', _RTN,
+   ('Ruderzug sitzend, Knie 20°, Rumpf senkrecht; Trizepsseil im Obergriff, Arme gestreckt nach vorn unten, Hände '
+    '68 cm hoch.',
+    {'O': 'Ziehen: Ellbogen heben seitlich auf Schulterhöhe und ziehen nach hinten, Hände neben den Kopf, Seil vor den '
+          'Hals; halten.',
+     'D52': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Zurücklehnen.'),
+   seq_of(_RTN_KEYS),
+   {'cam': [-2.2, -2.2, 1.00], 'target': [0.0, -0.25, 0.85], 'lens': 32},
+   props=rz_props(_RTN['A'], 'p:RC', _RTN_C) + rope_props())
