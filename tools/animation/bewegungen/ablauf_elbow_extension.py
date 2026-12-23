@@ -3171,3 +3171,27 @@ mv('ex-triceps-on-machine', _TOM,
    {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.25, 0.85], 'lens': 36},
    props=TM_PROPS,
    soll={'A': {'ellbogenR': (110, 2)}, 'O': {'ellbogenR': (0, 2)}})
+
+
+# ---------- #2797 Trizepsstrecken über Kopf am tiefen Kabel mit Seil (wie #2736) ----------
+# Stand hüftbreit mit dem Rücken zum Turm (Rolle tief, 55 cm hinter den Sprunggelenken); das Seil läuft hinter dem
+# Rücken hoch (Beschreibung: zwischen den Beinen; dann liefe es vor dem Körper und nicht zu den Händen hinter dem Nacken).
+# Oberarme senkrecht neben dem Kopf, Hände hinter dem Nacken (148 cm) → gestreckt (205 cm, Beschreibung 203).
+def roe_pose(e):
+    e = round(e, 4)
+    p = axis_arms(st_body(), RO_LOW * (1 - e), 0.15, u=[0.0, 0.0, 1.0], bend=[0.0, 1.0, 0.0], hx=round(0.05 + 0.10 * e, 4))
+    return rope_at(p, RO_ROLLE)
+
+
+_ROE, _ROE_KEYS = _updown(roe_pose, s(1.0), s(0.3), s(1.7))
+mv('ex-triceps-overhead-extension-with-rope', _ROE,
+   ('Kabelturm, Rolle tief, Trizepsseil; Stand hüftbreit mit dem Rücken zum Turm, das Seil läuft hinter dem Rücken hoch; '
+    f'Oberarme senkrecht neben dem Kopf (Ellbogen {joint(_ROE["A"], "forearmR")[2] * 100:.0f} cm), Hände hinter dem '
+    f'Nacken ({grip(_ROE["A"])[2]:.0f} cm).',
+    {'O': f'Strecken bis über den Kopf ({grip(_ROE["O"])[2]:.0f} cm), Seilenden auseinander; kurz halten.',
+     'A': 'Zurück hinter den Nacken.'},
+    'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_ROE_KEYS),
+   {'cam': [-3.2, -0.5, 1.60], 'target': [0.0, 0.15, 1.20], 'lens': 32},
+   props=G.mit_seil(_ro_t, seil_len(_ROE['A'], RO_ROLLE, 'RC')) + rope_props(),
+   soll={'A': {'griffR': (None, None, 148)}, 'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)}})
