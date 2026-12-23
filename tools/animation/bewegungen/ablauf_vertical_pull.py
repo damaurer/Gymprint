@@ -2276,3 +2276,69 @@ mv('ex-one-arm-lat-pulldown', _OAL,
    props=lz_props(_OAL['A'], aufsatz=[CX['d_griff']('R')], saeule=0.45),
    soll={'A': {'rumpf': (0, 3), 'griffR': (None, None, 166)},
          'O': {'griffR': (None, None, 112)}})
+
+
+# ---------- #2694 Latziehen an der Hebelmaschine ----------
+# Sitz 45 cm wie hr_*; Obergriff 70 cm, oben gestreckt 20 cm vor den Schultergelenken (vor dem Kopf), unten auf
+# Schulterhöhe 5 cm vor den Schultern seitlich der Brust. Achse vorn (Kreis durch beide Enden, Hebel 90 cm), Gerät
+# geraete.hebel_hochrudern.
+PLL_GX = 0.35
+
+
+def pll_ends():
+    S = joint(HR_BODY, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    dy = 0.20
+    a = [-PLL_GX, S[1] - dy, S[2] + math.sqrt(L * L - (PLL_GX - abs(S[0])) ** 2 - dy * dy)]
+    b = [-PLL_GX, S[1] - 0.05, S[2] + 0.02]
+    return a, b
+
+
+def pll_axis():
+    a, b = pll_ends()
+    my, mz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
+    dy, dz = b[1] - a[1], b[2] - a[2]
+    c = math.hypot(dy, dz)
+    h = math.sqrt(HR_R ** 2 - (c / 2) ** 2)
+    ny, nz = -dz / c, dy / c
+    if ny > 0:
+        ny, nz = -ny, -nz
+    return (my + h * ny, mz + h * nz)
+
+
+def pll_pose(e):
+    e = round(e, 4)
+    p = HR_BODY
+    a, b = pll_ends()
+    ay, az = pll_axis()
+    a0, a1 = math.atan2(a[2] - az, a[1] - ay), math.atan2(b[2] - az, b[1] - ay)
+    t = a0 + (a1 - a0) * e
+    g = [PLL_GX, ay + HR_R * math.cos(t), az + HR_R * math.sin(t)]
+    if e:
+        p = HP['retract'](p, 8.0 * e)
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        gs = [sx * PLL_GX, g[1], g[2]]
+        p = CA['arm_exact'](p, sd, gs, [sx * 1.0, 0.4, -0.6])
+        h = [ay + 0.25 * (ay - g[1]) / HR_R, az + 0.25 * (az - g[2]) / HR_R]
+        pts.update({'G%sx' % sd: gs[0], 'G%sy' % sd: gs[1], 'G%sz' % sd: gs[2],
+                    'H%sx' % sd: sx * (PLL_GX + 0.08), 'H%sy' % sd: h[0], 'H%sz' % sd: h[1]})
+    p = palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+    return dict(p, **pts)
+
+
+_PLL, _PLL_KEYS = _updown(pll_pose, 31, 7, 48)
+mv('ex-plate-loaded-lat-pulldown', _PLL,
+   ('Latzug an der Hebelmaschine (getrennte Arme, je Arm eine 20-kg-Scheibe): Sitz 45 cm, Oberschenkel unter den '
+    'Knierollen; Obergriff, Griffe 70 cm auseinander, 159 cm hoch und 19 cm vor dem Kopf, Arme gestreckt.',
+    {'O': 'Ziehen: Ellbogen nach unten hinten; Griffe im Bogen um die vordere Achse nach unten und leicht zurück bis '
+          'seitlich der Brust auf Schulterhöhe (107 cm).',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind.'},
+    'Rumpf aufrecht.',
+    'Zurücklehnen.'),
+   seq_of(_PLL_KEYS),
+   {'cam': [-3.0, 0.9, 2.3], 'target': [0.0, -0.20, 1.10], 'lens': 32},
+   props=G.hebel_hochrudern(0.0, HR_SEAT, (-0.13, 0.62), tuple(round(v, 3) for v in pll_axis()), breit=PLL_GX),
+   soll={'A': {'ellbogenR': (2, 3), 'griffR': (None, 19, 159)},
+         'O': {'griffR': (None, None, 107)}})

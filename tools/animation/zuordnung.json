@@ -2912,7 +2912,7 @@
   "motion": "m-plantarflex-band"
  },
  "ex-plate-loaded-lat-pulldown": {
-  "motion": "m-pulldown-lever"
+  "motion": "a-plate-loaded-lat-pulldown"
  },
  "ex-plate-pinch": {
   "gear": "plates",
