@@ -3455,7 +3455,7 @@
   "motion": "m-wrist-curl-seated"
  },
  "ex-seated-pancake-good-morning": {
-  "motion": "m-pancake-gm-seated"
+  "motion": "a-seated-pancake-good-morning"
  },
  "ex-seated-shoulder-extension-stretch": {
   "motion": "m-seated-shoulder-ext"

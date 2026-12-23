@@ -3875,3 +3875,41 @@ mv('ex-seated-good-mornings', _SG,
    props=G.kasten(0.0, 0.20, hoehe=0.45, breit=0.40, tief=0.40) + G.rack(0.0, -0.70, ablage=0.65)
    + G.langhantel('BB', scheibe=SG_STEEL), ground='none',
    soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (70, 3)}})
+
+
+# ---------- #2565 Pancake Good Morning im Grätschsitz ----------
+# Grätschsitz am Boden (Hüftgelenke 10 cm hoch wie long_sit), Beine gestreckt je 55° abgespreizt, Zehen nach oben,
+# Fersen auf der Matte; Hände hinter dem Nacken, Ellbogen offen. Das Becken kippt, der gerade Rumpf neigt 0 → 45° vor.
+PG_ABD = 55.0
+
+
+def pg_pose(lean):
+    from ablauf_lib import body, hand_body
+    from ablauf_calf_raise import LS_ANK_Z, LS_HIP
+    p = body((0.0, -LS_HIP[0], LS_HIP[1]), round(lean, 3), head=lean)
+    L = 0.45 + 0.402
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + sd)
+        hor = math.sqrt(L ** 2 - (h[2] - LS_ANK_Z) ** 2)
+        a = math.radians(PG_ABD)
+        v = [sx * hor * math.sin(a), -hor * math.cos(a), LS_ANK_Z - h[2]]
+        p['thigh' + sd] = dir_to('thigh' + sd, v)
+        p['shin' + sd] = dir_to('shin' + sd, v)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.15, 1.0])
+        p = hand_body(p, sd, (-0.10, 0.17, 0.04), (0.0, 0.3, 1.0), hand=(0.1, 0.2, -1.0))
+    return p
+
+
+_PG, _PG_KEYS = _updown(lambda e: pg_pose(45.0 * e), 43, 10, 43)
+mv('ex-seated-pancake-good-morning', _PG,
+   ('Grätschsitz auf der Matte: Beine gestreckt 110° auseinander, Zehen nach oben; Rumpf aufrecht, Hände hinter dem '
+    'Nacken, Ellbogen offen.',
+    {'U17': 'Das Becken kippt nach vorn, der gerade Rumpf neigt sich zwischen die Beine.',
+     'O': 'Unten: Rumpf 45° vor, Rücken gerade; kurz halten.',
+     'D70': 'Aufrichten.'},
+    'Beine, Knie gestreckt, Ellbogen offen.',
+    'Rundrücken.'),
+   seq_of(_PG_KEYS),
+   {'cam': [-1.75, -1.75, 0.60], 'target': [0.0, -0.25, 0.35], 'lens': 30},
+   props=[G.matte((0.0, -0.30), laengs='x')], ground='floor',
+   soll={'A': {'rumpf': (0, 3), 'knieR': (0, 3)}, 'O': {'rumpf': (45, 3), 'knieR': (0, 3)}})
