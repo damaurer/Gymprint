@@ -2031,3 +2031,52 @@ mv('ex-weighted-crunches', _WCR,
    props=[mat(_WCR_B)] + G.flachbank(0.0, -0.75, laengs='x')
    + [{'t': 'ball', 'r': 0.15, 'pt': 'BALL', 'color': '#3A3F4A'}], ground='floor',
    soll={'A': {'huefteR': (90, 2), 'knieR': (100, 2)}, 'O': {'knieR': (100, 2)}})
+
+
+# ---------- #2486 Sit-up mit Bändern auf der Negativbank ----------
+# Negativbank −15° (ng_base, Beine an den Rollen), Rumpf gerade (nc_pose ohne Einrollen der Brust), Hände an den
+# Schlüsselbeinen; die Bänder laufen von den Griffen an den Schultern vorbei zum Bankfuß am Kopfende (WSB_FOOT).
+# Aufsitzen um die Hüftgelenke, bis die Linie Hüfte–Schulter senkrecht steht.
+def wsb_pose(base, theta):
+    from ablauf_carry import arm_exact
+    from ablauf_chest_fly import lean_for
+    from ablauf_lib import body
+    from lib import chest_frame, fk
+    ln = lean_for(-90.0 - 15.0 + theta)
+    p = body((0.0, 0.0, 1.0), ln, head=ln)
+    hb, h = joint(base, 'thighR'), joint(p, 'thighR')
+    for i, k in enumerate(('dx', 'dy', 'dz')):
+        p[k] += hb[i] - h[i]
+    for b in ('thigh', 'shin', 'foot'):
+        for sd in 'LR':
+            p[b + sd] = base[b + sd]
+    O, u, n, x = chest_frame(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        t = [S[i] + 0.09 * n[i] - sx * 0.07 * x[i] - 0.01 * u[i] for i in range(3)]
+        p = arm_exact(p, sd, t, [sx * 0.5 * x[i] - u[i] + 0.3 * n[i] for i in range(3)])
+    f = fk(p, ROOT0)
+    for sd in 'LR':
+        h0, h1 = f['hand' + sd]
+        p.update({'H%s%s' % (sd, a): h0[i] + 0.45 * (h1[i] - h0[i]) for i, a in enumerate('xyz')})
+    return p
+
+
+WSB_TOP = 105.0                                # Linie Hüfte–Schulter senkrecht
+WSB_FOOT = (0.18, 0.85, 0.06)                  # Bandschlaufe am Bankfuß (Kopfende), je Seite ±x
+_WSB_B, _WSB_PV, _WSB_RO = ng_base()
+_WSB, _WSB_KEYS = _updown(lambda e: wsb_pose(_WSB_B, round(WSB_TOP * e, 3)), 34, 19, 34)
+mv('ex-weighted-sit-ups-with-bands', _WSB,
+   ('Rückenlage auf der Negativbank (−15°, Kopf tiefer), Beine an den Rollen; Griffe an den Schlüsselbeinen, '
+    'Handflächen zum Körper; die Bänder laufen an den Schultern vorbei zum Bankfuß am Kopfende.',
+    {'U14': 'Der Rumpf richtet sich auf, die Bänder dehnen sich.',
+     'O': 'Oben: Rumpf senkrecht, Hüfte 90°; halten.',
+     'D67': 'Langsam zurück, bis der Rücken auf dem Polster liegt.'},
+    'Hände an den Schlüsselbeinen, Beine an den Rollen.',
+    'Schwung; Hände lösen sich vom Körper.'),
+   seq_of(_WSB_KEYS),
+   {'cam': [-2.7, -0.4, 1.30], 'target': [0.0, 0.20, 0.75], 'lens': 34},
+   props=G.hantelbank(-15, 0.0, _WSB_PV, rollen=_WSB_RO)
+   + [G.rohr('p:H%s' % sd, [sx * WSB_FOOT[0], WSB_FOOT[1], WSB_FOOT[2]], 0.011, '#C8283A')
+      for sd, sx in (('L', 1), ('R', -1))],
+   soll={'A': {'huefteR': (15, 3)}, 'O': {'huefteR': (90, 3)}})

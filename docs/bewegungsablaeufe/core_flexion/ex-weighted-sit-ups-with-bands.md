@@ -17,7 +17,7 @@ an den Schultern vorbei zum Bankfuß, leicht gespannt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Aufsitzen (0,0–1,4 s):** Rumpf bis senkrecht (90° gegen den Boden); Bänder dehnen sich um 50 cm.
+1. **Aufsitzen (0,0–1,4 s):** Rumpf bis senkrecht (90° gegen den Boden); Bänder dehnen sich um 83 cm.
 2. **Halten (1,4–2,2 s).**
 3. **Zurück (2,2–3,6 s).**
 
@@ -26,7 +26,7 @@ an den Schultern vorbei zum Bankfuß, leicht gespannt.
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Hände | an den Schlüsselbeinen | gleich | mit dem Rumpf |
-| Band | Grundlänge | +50 cm | gerade zum Bankfuß |
+| Band | Grundlänge | +83 cm | gerade zum Bankfuß |
 
 ## Bleibt ruhig
 
