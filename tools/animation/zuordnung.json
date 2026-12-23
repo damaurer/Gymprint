@@ -1907,7 +1907,7 @@
   "motion": "m-incline-db-neutral"
  },
  "ex-incline-dumbbell-curl": {
-  "motion": "m-curl-incline"
+  "motion": "a-incline-dumbbell-curl"
  },
  "ex-incline-dumbbell-flyes": {
   "motion": "a-incline-dumbbell-flyes"

@@ -1848,3 +1848,15 @@ mv('ex-high-cable-curls', _HCC,
    props=CX['cable_props'](_HCC['A'], 1.75, 0.0),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (-77, None, 141 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': HCC_FLEX, 'griffR': {'xyz': (-20, None, 160 + STAND_DZ), 'tol': 4}}})
+
+
+# ---------- #2847 Kurzhantelcurl auf der Schrägbank ----------
+_IDC, _IDC_SEQ = track(lambda v: ib_pose(v, v), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-incline-dumbbell-curl', _IDC,
+   ('Hantelbank Lehne 45°, Sitz 15°: Gesäß in der Ecke, Rücken und Hinterkopf an der Lehne, Füße flach; zwei '
+    'Kurzhanteln 10 kg, Handflächen nach vorn, Arme hängen senkrecht (Hanteln 31 cm).',
+    {'O': 'Beide Ellbogen beugen auf 135°, die Hanteln steigen im Bogen nach vorn oben vor die Schultern (87 cm); kurz '
+          'halten.',
+     'A': 'Langsam senken bis zur vollen Streckung, Bizeps gedehnt.'},
+    'Schultern an der Lehne, Oberarme senkrecht.', 'Füße flach am Boden.'),
+   seq_of(_IDC_SEQ), IB_CAM, props=ib_props(), soll=IB_SOLL)
