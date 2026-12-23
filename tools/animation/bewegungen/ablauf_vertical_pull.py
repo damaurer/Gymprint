@@ -2421,3 +2421,58 @@ mv('ex-pull-ups-on-machine', _KZO,
    props=kzm_props(KZO_PAD0, _KZO['A']['PDy']),
    soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3), 'schulterR': (None, None, 173)},
          'O': {'schulterR': (None, None, 219)}})
+
+
+# ---------- #2698 Überzug-Maschine ----------
+# Sitz 45 cm, Rücken an der Lehne, Rumpf senkrecht; Ellbogen an den Polstern des Hebels, der um die Schulterachse
+# (seitlich, auf Höhe der Schultergelenke) schwenkt. Oberarm-Beugung phi 160° (über dem Kopf) → 20° (vor dem Bauch);
+# Unterarm fest zum Oberarm (Ellbogen PM_ELB gebeugt, Hand nach innen vorn), Hände locker an der Querstange.
+PM_BODY = CX['seated_upright'](0.45, 0.15)
+PM_ELB = 40.0
+PM_HX = 0.13
+PM_LEHNE = 0.14
+
+
+def pm_pose(phi):
+    p = PM_BODY
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E0 = joint(p, 'forearm' + sd)
+        lu = math.dist(S, E0)
+        a = math.radians(phi)
+        u = [0.0, -math.sin(a), -math.cos(a)]                 # Oberarm (phi 0 = hängt, 90 = nach vorn)
+        n = [0.0, -math.cos(a), math.sin(a)]                  # senkrecht dazu, Richtung Vorderseite/oben
+        E = [S[0] + sx * 0.05, S[1] + lu * u[1], S[2] + lu * u[2]]
+        b = math.radians(180.0 - PM_ELB)
+        lf = 0.28
+        H = [sx * PM_HX, E[1] + lf * (math.cos(b) * u[1] + math.sin(b) * n[1]),
+             E[2] + lf * (math.cos(b) * u[2] + math.sin(b) * n[2])]
+        p = CA['arm_exact'](p, sd, H, [sx * 1.0, 3 * (E[1] - S[1]), 3 * (E[2] - S[2])])
+        e = joint(p, 'forearm' + sd)
+        pts.update({'P%sx' % sd: e[0] + sx * 0.06, 'P%sy' % sd: e[1] - 0.05 * u[1] - 0.05 * n[1],
+                    'P%sz' % sd: e[2] - 0.05 * n[2]})
+    p = palms(p, (0.0, -0.5, -1.0))
+    hub = 0.18 * math.radians(160.0 - phi)
+    return dict(p, STKx=0.0, STKy=PM_LEHNE + 0.55 - 0.13, STKz=0.60 + hub, **pts)
+
+
+def _PM_at(e):
+    return pm_pose(round(160.0 - 140.0 * e, 3))
+
+
+PM_AXIS = tuple(round(v, 3) for v in joint(PM_BODY, 'upperarmR')[1:])
+_PM, _PM_KEYS = _updown(_PM_at, 38, 10, 43)
+mv('ex-pullover-machine', _PM,
+   ('Überzug-Maschine: Sitz 45 cm, Rücken an der Lehne, Gurt über der Hüfte; Ellbogen hinten an den Polstern des Hebels '
+    'über dem Kopf (Schulter 160° gebeugt), Hände locker an der Querstange hinter dem Kopf.',
+    {'O': 'Drücken: die Oberarme schwenken um die Schulterachse nach vorn unten bis vor den Bauch (Schulter 160 → 20°); '
+          'Querstange vor dem unteren Brustbein (104 cm).',
+     'O2': 'Vorn kurz.',
+     'D57': 'Zurück, bis die Ellbogen wieder über dem Kopf sind.'},
+    'Rücken an der Lehne, Hände locker.',
+    'Mit den Händen ziehen.'),
+   seq_of(_PM_KEYS),
+   {'cam': [-2.0, -2.6, 2.10], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=G.ueberzug_maschine(0.45, PM_AXIS, PM_LEHNE),
+   soll={'O': {'griffR': (None, None, 104)}})

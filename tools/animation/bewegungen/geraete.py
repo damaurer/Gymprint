@@ -1453,3 +1453,43 @@ def hebel_hochrudern(hip_y, sitz, rolle, achse, griffe=('GL', 'GR'), hoerner=('H
         out.append({'t': 'line', 'from': {'at': 'p:' + h, 'off': [sx * 0.03, 0.0, 0.0]},
                     'to': {'at': 'p:' + h, 'off': [sx * 0.09, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'})
     return out
+
+
+# ---------- Überzug-Maschine (stapelmaschine-oberkoerper.md) ----------
+def ueberzug_maschine(sitz, achse, lehne_y=0.14, polster=('PL', 'PR'), griffe=('handL', 'handR'), breit=0.50,
+                      stapel_pt='STK'):
+    """Überzug-Maschine, Blick nach vorn (−y): Sitz 40 × 40 cm (Höhe sitz) mit Beckengurt, Rückenlehne bei lehne_y bis
+    90 cm; Achse (y, z) seitlich auf Höhe der Schultergelenke mit Kurvenscheiben (Ø 24 cm) außen bei x ±breit; je Seite
+    ein Hebel von der Achse zum Ellbogenpolster (Pose-Punkte polster, Polster Ø 10 cm, 12 cm quer); Querstange zwischen
+    den Händen mit Streben zu den Polstern; Turm mit Gewichtsstapel (20 × 5 kg) hinter der Lehne, die oberen 6 Platten
+    folgen dem Pose-Punkt stapel_pt (Oberkante)."""
+    ay, az = achse
+    out = [quader(-0.20, 0.20, lehne_y - 0.40, lehne_y, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, lehne_y - 0.25, lehne_y - 0.15, 0.05, sitz - 0.07, SCHWARZ),
+           quader(-0.20, 0.20, lehne_y, lehne_y + 0.08, sitz, 0.90, POLSTER),                  # Lehne
+           quader(-0.21, 0.21, lehne_y - 0.24, lehne_y - 0.18, sitz + 0.10, sitz + 0.14, SCHWARZ),  # Gurt
+           quader(-0.50, 0.50, lehne_y - 0.45, lehne_y + 0.75, 0.0, 0.05, SCHWARZ)]           # Rahmen am Boden
+    for sx in (-1, 1):
+        x = sx * (breit + 0.10)
+        out.append(rohr([x, ay, 0.05], [x, ay, az], 0.035))                                  # Säule zur Achse
+        out.append(rohr([x, ay, 0.05], [x, lehne_y + 0.55, 0.05], 0.03))
+        out.append({'t': 'line', 'from': [sx * (breit + 0.02), ay, az], 'to': [sx * (breit + 0.05), ay, az],
+                    'r': 0.12, 'color': '#24272F'})                                             # Kurvenscheibe
+        out.append(rohr([sx * breit, ay, az], [x, ay, az], 0.03, METALL, 0.8))
+        pt = polster[0] if sx > 0 else polster[1]
+        out.append(rohr([sx * breit, ay, az], 'p:' + pt, 0.025))                              # Hebel
+        out.append({'t': 'line', 'from': {'at': 'p:' + pt, 'off': [-sx * 0.12, 0.0, 0.0]}, 'to': 'p:' + pt,
+                    'r': 0.05, 'color': POLSTER})
+        h = griffe[0] if sx > 0 else griffe[1]
+        out.append(rohr({'at': 'p:' + pt, 'off': [-sx * 0.06, 0.0, 0.0]}, h, 0.012, METALL, 0.8))
+    out.append(rohr(griffe[0], griffe[1], 0.016, '#2A2E37'))                                  # Querstange
+    sy = lehne_y + 0.55                                                                       # Turm mit Stapel
+    out.append(quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 1.80, '#16181E'))
+    for i in range(14):
+        z0 = 0.08 + i * 0.026
+        out.append(quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z0, z0 + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F',
+                'pt': stapel_pt})
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, sy - 0.13, 0.05], [x, sy - 0.13, 1.75], 0.0125, METALL, 0.8))
+    return out
