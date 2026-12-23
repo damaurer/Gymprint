@@ -4293,3 +4293,39 @@ mv('ex-stiff-leg-barbell-good-morning', _SLG,
    {'cam': [-2.7, -2.0, 2.10], 'target': [0.0, 0.05, 0.85], 'lens': 30},
    props=G.langhantel('BB', scheibe=(0.225, 0.045, '#2E7D4F')) + G.rack(0.0, 0.95), ground='floor',
    soll={'A': {'knieR': (3, 2), 'rumpf': (2, 3)}, 'O': {'rumpf': (90, 2), 'knieR': (3, 2)}})
+
+
+# ---------- #2575 Kreuzheben mit gestreckten Beinen (Langhantel) ----------
+# lb_pull mit Knie 10° und Obergriff 52 cm: die gestreckten Arme halten die Stange über dem Fußrücken (10 cm vor den
+# Sprunggelenken), Hüftgelenk 15 cm zurück, Hüfte 7 → 97° (90° Beugung). Scheiben 2 × 10 kg Stahl Ø 33 cm.
+SLD_LEAN = 79.0                                 # gemessen Hüfte 97°, Rumpf 83°
+SLD_PLATE = (0.165, 0.03, '#24272F')
+
+
+def sld_pose(e):
+    e = round(e, 4)
+    return OL['lb_pull'](10.0, SLD_LEAN * e, 0.15 * e, gx=0.26)
+
+
+def sld_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, sld_pose(c(f / 53))) for f in (0, 11, 21, 32, 42)]
+    keys.append((53, 'O', sld_pose(1.0)))
+    keys += [(f, 'D%d' % f, sld_pose(1 - c((f - 58) / 38))) for f in (58, 66, 73, 81, 88)]
+    keys.append((96, 'T', sld_pose(0.0)))
+    return timed(keys, 106)
+
+
+_SLD, _SLD_KEYS = sld_poses()
+mv('ex-stiff-legged-barbell-deadlift', _SLD,
+   ('Stand, Fersen 25 cm, Knie 10°; Langhantel (2 × 10 kg) im Obergriff 52 cm, Arme gestreckt, Stange am Oberschenkel.',
+    {'U21': 'Hüfte nach hinten, der gerade Rumpf neigt sich vor; die Stange senkt sich vor den Beinen.',
+     'O': 'Unten: Hüfte 90° gebeugt, Stange über den Fußrücken; Knie weiter 10°.',
+     'D73': 'Aufrichten.',
+     'T': 'Oben kurz stehen.'},
+    'Knie, Rücken gerade.',
+    'Rundrücken; Knie beugen stark.'),
+   seq_of(_SLD_KEYS),
+   {'cam': [-3.6, -1.9, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=G.langhantel('BB', scheibe=SLD_PLATE), ground='none',
+   soll={'A': {'knieR': (10, 2)}, 'O': {'knieR': (10, 2), 'huefteR': (97, 3)}})

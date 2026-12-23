@@ -4117,7 +4117,7 @@
   "motion": "a-stiff-leg-barbell-good-morning"
  },
  "ex-stiff-legged-barbell-deadlift": {
-  "motion": "m-stiff-leg-deadlift"
+  "motion": "a-stiff-legged-barbell-deadlift"
  },
  "ex-stiff-legged-dumbbell-deadlift": {
   "motion": "m-stiff-leg-deadlift-db"

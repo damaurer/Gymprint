@@ -13,12 +13,12 @@ nach hinten.
 
 ## Ausgangsposition
 
-Fersen 25 cm, Knie 10°; Stange 72 cm, Obergriff 52 cm.
+Fersen 25 cm, Knie 10°; Stange 85 cm, Obergriff 52 cm.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Absenken (0,0–2,2 s):** Hüfte beugt 0 → 90°, Hüftgelenk 15 cm nach hinten; Rumpf bis waagrecht; Stange senkt sich
-   15 cm vor den Beinen bis über die Fußrücken (28 cm). Knie bleiben 10°.
+1. **Absenken (0,0–2,2 s):** Hüfte beugt 0 → 90°, Hüftgelenk 15 cm nach hinten; Rumpf 83° vor (fast waagrecht); Stange senkt sich
+   vor den Beinen bis über die Fußrücken (40 cm). Knie bleiben 10°.
 2. **Unten (2,2–2,4 s).**
 3. **Aufrichten (2,4–4,0 s).**
 4. **Oben (4,0–4,4 s).**
@@ -27,8 +27,8 @@ Fersen 25 cm, Knie 10°; Stange 72 cm, Obergriff 52 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 72 cm, am Oberschenkel | 28 cm, über den Zehen | Bogen leicht nach vorn |
-| Hüftgelenk | 90 cm | 88 cm, 15 cm hinten | waagrecht |
+| Stange | 85 cm, am Oberschenkel | 40 cm, über dem Fußrücken | senkrecht |
+| Hüftgelenk | 93 cm | 92 cm, 15 cm hinten | waagrecht |
 
 ## Bleibt ruhig
 
