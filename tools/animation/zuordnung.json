@@ -1334,7 +1334,7 @@
   "motion": "a-dumbbell-step-ups"
  },
  "ex-dumbbell-sumo-deadlift": {
-  "motion": "m-sumo-deadlift-db"
+  "motion": "a-dumbbell-sumo-deadlift"
  },
  "ex-dumbbell-thruster": {
   "motion": "a-dumbbell-thruster"
