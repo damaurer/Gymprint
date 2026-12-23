@@ -3042,57 +3042,6 @@ mv('ex-suspended-row', _SUS,
    props=G.rack(0.0, SUS_A[0] - 1.175, ablage=0.30) + [G.rohr([0.0, SUS_A[0], 2.28], [0.0, SUS_A[0], SUS_A[1]],
                                                                0.012, G.SCHWARZ)] +
    G.schlingentrainer((0.0, SUS_A[0], SUS_A[1]), stange=0))
-# ---------- #2646 T-Bar-Rudern mit Doppelgriff (Landmine) ----------
-# Breitbeinig über der Stange (Fersen 50 cm), Knie 30°, Oberkörper 50° vor; der V-Griff hängt 1,72 m vom Drehpunkt
-# (direkt hinter dem Innenbund) unter der Stange, die Griffe 10 cm tiefer. Mit gestreckten Armen senkrecht unter den
-# Schultern liegt der Griff bei 58 cm (Scheiben 14 cm vor den Fußspitzen). Der Haken läuft auf dem Bogen um den
-# Drehpunkt; die Scheibe (Ø 45 cm) steht 7 cm vor den Händen senkrecht zur Stange, ihr oberer Rand kippt dabei zum Körper:
-# bei 50° Oberkörper liegt sie schon bei Griff 63 cm am Bauch an (TBH_TOP per Bisektion, 1 cm Abstand zur Bauchfläche
-# 12,5 cm vor der Rumpfachse). Weiter geht es nicht.
-TBH_KNEE, TBH_LEAN, TBH_HY = 30.0, 49.0, 0.10
-TBH_R, TBH_HANG, TBH_TOP = 1.72, 0.10, 0.6343
-
-
-def tbh_body():
-    return OL['lb_body'](TBH_KNEE, TBH_LEAN, TBH_HY, x=0.25, out=10.0)
-
-
-def _tbh_start():
-    p = tbh_body()
-    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
-    z0 = S[2] - math.sqrt((CA['_arm_len']('R') - 1e-4) ** 2 - (abs(joint(p, 'upperarmR')[0]) - 0.075) ** 2)
-    return [0.0, S[1], z0]
-
-
-TBH_G0 = _tbh_start()
-TBH_P = [0.0, round(TBH_G0[1] + math.sqrt(TBH_R ** 2 - (TBH_G0[2] + TBH_HANG - 0.05) ** 2), 4), 0.05]
-
-
-def tbh_pose(e):
-    e = round(e, 4)
-    p = retract(tbh_body(), 8.0 * e)
-    z = TBH_G0[2] + (TBH_TOP - TBH_G0[2]) * e
-    hook = lm_on_sphere(TBH_P, TBH_R, 0.0, z + TBH_HANG)
-    for sd, sx in (('L', 1), ('R', -1)):
-        p = CA['arm_exact'](p, sd, [sx * 0.075, hook[1], z], [sx * 0.4, 0.8, 0.5])
-    p = dict(p, VCx=0.0, VCy=hook[1], VCz=hook[2] - 0.016)
-    return lm_points(p, hook, TBH_P)
-
-
-_TBH, _TBH_KEYS = _updown(tbh_pose, 19, 7, 41)
-mv('ex-t-bar-row-with-handle', _TBH,
-   ('Langhantel in der Landmine hinter der Figur, 20-kg-Scheibe vorn, V-Griff direkt hinter dem Innenbund unter die '
-    'Stange gehängt; breitbeinig über der Stange (Fersen 50 cm), Knie 30°, Oberkörper 50° vor; Neutralgriff, Arme '
-    'gestreckt, Griff 58 cm, Scheibe 14 cm vor den Fußspitzen.',
-    {'O': 'Ziehen: Ellbogen nach hinten oben, Griff im Bogen um die Landmine auf 63 cm, bis die Scheibe am Bauch '
-          'anliegt.',
-     'O2': 'Kurz halten.',
-     'D42': 'Absenken, bis die Arme gestreckt sind.'},
-    'Oberkörper.',
-    'Aufrichten.'),
-   seq_of(_TBH_KEYS),
-   {'cam': [-3.0, -0.2, 0.90], 'target': [0.0, 0.10, 0.70], 'lens': 32},
-   props=G.landmine(tuple(TBH_P), scheibe=LM_PLATE) + vgrip_props())
 # ---------- #2647 T-Hantel-Rudern (Landmine, V-Griff unter der Stange) ----------
 # Breitbeinig über der Stange (Fersen 50 cm), Knie 30°, Oberkörper 50° vor, Hüfte weit zurück (Schultergelenke über
 # den Sprunggelenken). Der V-Griff hängt 10 cm unter der Stange, 1,72 m vom Drehpunkt (direkt hinter der Scheibe),
@@ -3156,6 +3105,24 @@ mv('ex-tbar-row', _TBR,
     'gestreckt (Griffe 54 cm).',
     {'O': 'Ziehen: Ellbogen nach hinten oben, Griffe im Bogen um den Drehpunkt auf 76 cm, bis die Scheibe an der Brust anliegt.',
      'O2': 'Oben kurz halten, Schulterblätter zusammen.',
+     'D42': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper 50°, Knie.',
+    'Aufrichten.'),
+   seq_of(_TBR_KEYS),
+   {'cam': [-3.0, -0.3, 0.90], 'target': [0.0, -0.05, 0.65], 'lens': 32},
+   props=G.landmine(tuple(TBR_P), scheibe=TLB_PLATE) + tbr_props())
+
+
+# ---------- #2646 T-Bar-Rudern mit Doppelgriff ----------
+# Gleicher Aufbau und Ablauf wie #2647 (V-Griff unter der Stange, 10-kg-Scheibe Ø 33 cm): mit der 20-kg-Scheibe
+# Ø 45 cm stieße der Rand bei 50° Oberkörper schon nach 5 cm Zug an den Bauch.
+mv('ex-t-bar-row-with-handle', _TBR,
+   ('Langhantel in der Landmine hinter der Figur, 10-kg-Scheibe vorn, V-Griff direkt hinter der Scheibe unter die '
+    'Stange gehängt; breitbeinig über der Stange (Fersen 50 cm), Knie 30°, Oberkörper 50° vor; Neutralgriff, Arme '
+    'gestreckt (Griff 54 cm).',
+    {'O': 'Ziehen: Ellbogen nach hinten oben, Griff im Bogen um die Landmine auf 76 cm, bis die Scheibe an der Brust '
+          'anliegt.',
+     'O2': 'Kurz halten.',
      'D42': 'Absenken, bis die Arme gestreckt sind.'},
     'Oberkörper 50°, Knie.',
     'Aufrichten.'),
