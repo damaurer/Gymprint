@@ -1824,7 +1824,7 @@
   "motion": "m-hip-thrust"
  },
  "ex-hip-thrust-machine": {
-  "motion": "m-hip-thrust-machine"
+  "motion": "a-hip-thrust-machine"
  },
  "ex-hipflex": {
   "motion": "m-kneel-hip-flexor"

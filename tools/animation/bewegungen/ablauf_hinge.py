@@ -2255,3 +2255,19 @@ mv('ex-hip-raise-lying', _HRL,
    {'cam': [-3.0, -0.65, 0.40], 'target': [0.0, -0.55, 0.20], 'lens': 32},
    props=[G.matte((0.0, -0.45), 'y')], ground='floor',
    soll={'A': {'knieR': (90, 4)}})
+
+
+# ---------- #2531 Hip-Thrust-Maschine ----------
+# Gerät und Bewegung wie Glute Drive (#2518, gd_pose, gd_props).
+mv('ex-hip-thrust-machine', _GD,
+   ('An der Hip-Thrust-Maschine: Schulterblätter am Polster (40 cm), Gurt über den Hüftbeugen, Hände an den Griffen; '
+    'Füße schulterbreit auf der Plattform, Knie 100°.',
+    {'U10': 'Becken steigt, der Hebel hebt mit.',
+     'O': 'Oben: Becken 25 cm höher, Knie, Hüfte und Schultern fast in einer Linie.',
+     'D54': 'Senken.'},
+    'Schultern am Polster, Füße.',
+    'Hohlkreuz.'),
+   seq_of(_GD_KEYS),
+   {'cam': [-2.6, -2.6, 0.90], 'target': [0.0, -0.55, 0.45], 'lens': 30},
+   props=gd_props(), ground='none',
+   soll={'A': {'knieR': (100, 3)}})

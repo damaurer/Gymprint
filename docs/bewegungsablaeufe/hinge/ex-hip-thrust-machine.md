@@ -18,7 +18,7 @@ dem Sitzgrund.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Strecken (0,0–1,0 s):** Becken steigt 25 cm, Hebel hebt mit; Knie–Hüfte–Schultern in einer Linie.
+1. **Strecken (0,0–1,0 s):** Becken steigt 25 cm, Hebel hebt mit; Knie–Hüfte–Schultern fast in einer Linie (Hüfte 11°).
 2. **Oben (1,0–1,6 s).**
 3. **Senken (1,6–3,2 s).**
 
@@ -38,4 +38,4 @@ Hohlkreuz.
 
 ## Kamera
 
-Profil von rechts, Höhe 60 cm.
+Vorn rechts 45°, Höhe 90 cm (im reinen Profil verdecken Hebel und Rahmen das Becken).
