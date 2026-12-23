@@ -22,4 +22,5 @@ Unterarmpolster.
 
 ## In der Animation
 
-Holme schwarz, Gestell schwarz, nur so weit dargestellt, wie die Hände und Unterarme es berühren.
+Holme schwarz, Gestell schwarz. Freistehende Dipstation: je Holm zwei Träger auf Pfosten außen, Längsstrebe auf 62 cm,
+Bodenkufen außen, vorn unten eine Querstrebe (hinten frei für die Beine).

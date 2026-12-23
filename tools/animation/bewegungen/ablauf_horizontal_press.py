@@ -2345,3 +2345,74 @@ mv('ex-dips-between-two-benches', _DTB,
    seq_of(_DTB_KEYS),
    {'cam': [-2.6, -0.45, 0.80], 'target': [0.0, -0.40, 0.50], 'lens': 30},
    props=G.flachbank(0.0, 0.145, laengs='x') + G.flachbank(0.0, DTB_AY, laengs='x'))
+
+
+# ---------- #2950 Dips (Brustvariante), Vorlage dip_* für Barren-Dips ----------
+# Stütz am Dip-Barren (Holme 125 cm, Neutralgriff, Griffmitten bei x ±gx, y = 0). Oben stehen die Schultergelenke mit
+# gestreckten Armen über den Händen. Unten sind die Oberarme waagrecht nach hinten, Ellbogen 90°, Unterarme senkrecht
+# über den Händen: die Ellbogen stehen dann um gx − 17 cm seitlich (Abspreizung asin((gx − 0,17) / Oberarm)), die
+# Schultergelenke um den Oberarm vor den Händen und Unterarm über dem Griff. Zwischen beiden Lagen wandern die Schultern
+# geradlinig; der Oberkörper neigt sich von lean[0] auf lean[1] vor.
+DIP_Z = 1.25
+DIP_GZ = DIP_Z - 0.0225                       # Griffmitte = Holmachse
+
+
+def dip_ends(gx):
+    """Mitte der Schultergelenke oben und unten, dazu die Abspreizung der Oberarme unten (Grad)."""
+    ua, fa = _adm_len()
+    dx = gx - 0.17
+    top = [0.0, 0.0, DIP_GZ + math.sqrt((ua + fa) ** 2 - dx * dx)]
+    low = [0.0, -math.sqrt(ua * ua - dx * dx), DIP_GZ + fa]
+    return top, low, math.degrees(math.asin(dx / ua))
+
+
+def dip_pose(e, gx, lean=(10.0, 30.0), legs='straight'):
+    """e = 0 oben, 1 unten. legs 'straight': Beine gestreckt in der Rumpflinie nach hinten unten; 'crossed': Knie 90°,
+    Oberschenkel senkrecht, Unterschenkel nach hinten, Füße übereinander (rechter auf dem linken)."""
+    from ablauf_lib import body
+    from lib import point
+    e = round(e, 4)
+    ln = lean[0] + (lean[1] - lean[0]) * e
+    top, low, _ = dip_ends(gx)
+    T = [top[i] + (low[i] - top[i]) * e for i in range(3)]
+    p = body((0.0, 0.0, 1.0), ln)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    p = dict(p, dx=p['dx'] + T[0] - S[0], dy=p['dy'] + T[1] - S[1], dz=p['dz'] + T[2] - S[2])
+    a = math.radians(ln - 8.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        if legs == 'straight':
+            d = [sx * -0.03, math.sin(a), -math.cos(a)]
+            p['thigh' + sd] = point('thigh' + sd, d)
+            p['shin' + sd] = point('shin' + sd, d)
+            p['foot' + sd] = point('foot' + sd, [0.0, math.sin(a) + 0.4, -math.cos(a) + 0.3])
+        else:
+            p['thigh' + sd] = point('thigh' + sd, [sx * -0.06, 0.15, -1.0])
+            p['shin' + sd] = point('shin' + sd, [sx * -0.10, 1.0, 0.04 if sd == 'R' else -0.04])
+            p['foot' + sd] = point('foot' + sd, [0.0, 0.35, -1.0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * gx, 0.0, DIP_GZ], [sx * 0.6, 1.0, 0.1])
+    return p
+
+
+def dip_poses(gx, lean=(10.0, 30.0), legs='straight'):
+    """Senken 1,4 s, unten 0,2 s, Drücken 1,0 s, oben 0,4 s (72 Bilder)."""
+    P, K = _updown(lambda e: dip_pose(e, gx, lean, legs), 34, 5, 24)
+    P['P'] = dip_pose(0.0, gx, lean, legs)
+    return P, K + [('P', 9)]
+
+
+DIPC_GX = 0.30                                 # Holmmitten 60 cm
+_DIPC, _DIPC_KEYS = dip_poses(DIPC_GX, (10.0, 30.0), 'straight')
+mv('ex-dips-chest-version', _DIPC,
+   ('Dip-Barren, Holme 125 cm hoch, Mitten 60 cm auseinander; Stütz mit gestreckten Armen, Neutralgriff, Schultern '
+    'tief (Schultergelenke 182 cm über den Händen), Oberkörper 10° vor, Beine gestreckt nach hinten unten.',
+    {'O': 'Unten: Oberarme waagrecht nach hinten, Ellbogen 90° und 26° seitlich, Unterarme senkrecht über den Händen; '
+          'Schultergelenke 154 cm, 26 cm vor den Händen; Oberkörper 30° vor.',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken bis zur Streckung, Schultern bleiben tief.',
+     'P': 'Oben kurz halten.'},
+    'Beine, Becken schwingt nicht.',
+    'Schultern zu den Ohren; zu tief; Schwung aus den Beinen.'),
+   seq_of(_DIPC_KEYS),
+   {'cam': [-3.0, -1.2, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 34},
+   props=G.dip_barren(DIPC_GX, 0.0))

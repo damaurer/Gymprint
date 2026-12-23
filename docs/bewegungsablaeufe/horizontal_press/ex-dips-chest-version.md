@@ -8,15 +8,17 @@ Dips Brustvariante: Oberkörper 30° vorgeneigt, Ellbogen etwas außen; tief sen
 
 ## Gerät und Aufbau
 
-[Dip-Barren](../geraete/dip-barren.md), Holme 125 cm, 50 cm auseinander; breitere Holme 60 cm
+[Dip-Barren](../geraete/dip-barren.md) (freistehende Dipstation), Holme 125 cm hoch, Mitten 60 cm auseinander
 
 ## Ausgangsposition
 
-Wie [Dips](ex-dips.md); Holme 60 cm, Beine nach hinten gestreckt.
+Wie [Dips](ex-dips.md): Stütz, Neutralgriff, Arme gestreckt, Schultern tief (Schultergelenke 182 cm, über den
+Händen); Oberkörper 10° vor; Beine gestreckt nach hinten unten (Fußspitzen 33 cm über dem Boden).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Ellbogen beugen nach hinten, bis die Oberarme waagrecht sind (Ellbogen 90°); Oberkörper 30° vor, Ellbogen 30° seitlich; Unterarme senkrecht.
+1. **Senken (0,0–1,4 s):** Ellbogen beugen nach hinten, bis die Oberarme waagrecht sind (Ellbogen 90°); Oberkörper 30° vor, Ellbogen 26° seitlich (bei
+   60 cm Holmabstand und waagrechtem Oberarm); Unterarme senkrecht über den Händen.
 2. **Unten (1,4–1,6 s).**
 3. **Drücken (1,6–2,6 s):** bis zur Streckung, Schultern bleiben tief.
 4. **Oben (2,6–3,0 s).**
@@ -25,8 +27,8 @@ Wie [Dips](ex-dips.md); Holme 60 cm, Beine nach hinten gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 179 cm | 150 cm, auf Höhe der Ellbogen | senkrecht, beim Vorneigen 8 cm nach vorn |
-| Ellbogen | gestreckt neben dem Rumpf | 150 cm, 90°, hinter dem Rumpf | Bogen nach hinten |
+| Schultern | 182 cm, über den Händen | 154 cm, auf Höhe der Ellbogen, 26 cm vor den Händen | schräg nach vorn unten (um die Oberarmlänge nach vorn) |
+| Ellbogen | gestreckt neben dem Rumpf | 154 cm, 90°, über den Händen | Bogen nach hinten außen |
 
 ## Bleibt ruhig
 
@@ -38,4 +40,4 @@ Schultern zu den Ohren; zu tief; Schwung aus den Beinen.
 
 ## Kamera
 
-Profil von rechts, Höhe 140 cm.
+Vorn rechts 20°, Höhe 140 cm.

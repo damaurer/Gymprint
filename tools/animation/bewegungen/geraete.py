@@ -1413,3 +1413,25 @@ def dip_maschine_sitzend(hip_y, sitz, lehne, lehne_deg, achsen, griffe=('GL', 'G
         out.append({'t': 'line', 'from': 'p:%sb' % g, 'to': 'p:%sc' % g, 'r': 0.022, 'color': SCHWARZ})
         out.append(rohr({'at': 'p:%sc' % g, 'off': [0.0, 0.0, 0.0]}, A, 0.03))                  # Hebel
     return out
+
+
+def dip_barren(gx, y_hand, z=1.25, vorn=0.40, hinten=0.20):
+    """Dip-Barren (dip-barren.md) als freistehende Dipstation: zwei gummierte Holme Ø 45 mm in x ±gx, Oberkante z, von
+    y_hand − vorn bis y_hand + hinten (Hände bei y_hand); je Holm zwei Pfosten nach unten, Bodenkufen außen, vorn unten
+    eine Querstrebe (die Beine hängen nach hinten frei)."""
+    r = 0.0225
+    zc = z - r
+    y0, y1 = y_hand - vorn, y_hand + hinten
+    out = []
+    for sx in (1, -1):
+        x = sx * gx
+        out.append(rohr([x, y0, zc], [x, y1, zc], r, '#22252C'))                          # Holm, gummiert
+        xo = sx * (gx + 0.12)
+        for yy in (y0 + 0.05, y1 - 0.05):
+            out.append(rohr([x, yy, zc - r], [x, yy, zc - 0.12], 0.025))                  # Holmträger
+            out.append(rohr([x, yy, zc - 0.12], [xo, yy, zc - 0.22], 0.025))
+            out.append(rohr([xo, yy, zc - 0.22], [xo, yy, 0.05], 0.03))                   # Pfosten
+        out.append(rohr([xo, y0 + 0.05, 0.62], [xo, y1 - 0.05, 0.62], 0.025))             # Längsstrebe
+        out.append(quader(xo - 0.04, xo + 0.04, y0 - 0.15, y1 + 0.15, 0.0, 0.05, SCHWARZ))  # Bodenkufe
+    out.append(rohr([-(gx + 0.12), y0 + 0.05, 0.10], [gx + 0.12, y0 + 0.05, 0.10], 0.025))  # Querstrebe vorn
+    return out
