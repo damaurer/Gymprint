@@ -3379,3 +3379,30 @@ mv('ex-unilateral-cross-body-cable-pull-down', _UXB,
                                                 enumerate(CX['griff_punkt'](_UXB['A'], 'L'))]), 4))
    + [CX['d_griff']('L')],
    soll={'A': {'ellbogenL': (2, 3), 'griffL': (None, None, 195)}, 'O': {'griffL': (None, None, 85)}})
+
+
+# ---------- #2720 Latziehen mit V-Griff ----------
+# Oberkörper 30° zurück; V-Griff (Neutralgriffe 15 cm) an der oberen Rolle; Zug nah am Körper bis 5 cm vor das
+# Brustbein. Pose-Punkt LB = Öse des V-Griffs, 13 cm von der Griffmitte Richtung Rolle.
+_VBP_base, VBP_TOP, VBP_S = lz_moves(-30.0, 0.075, (0.16, 0.95), lambda sx: [sx * 0.2, 0.6, -1.0], 'neutral')
+
+
+def _VBP_at(e):
+    p = _VBP_base(e)
+    m = [p['LBx'], p['LBy'], p['LBz']]
+    d = _unit([0.0 - m[0], LZ_VORN - m[1], 2.25 - m[2]])
+    return dict(p, LBx=m[0] + 0.13 * d[0], LBy=m[1] + 0.13 * d[1], LBz=m[2] + 0.13 * d[2])
+_VBP, _VBP_KEYS = _updown(_VBP_at, 31, 24, 41)
+mv('ex-v-bar-pulldown', _VBP,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen; Oberkörper 30° zurück; beide Hände am V-Griff '
+    '(Neutralgriffe 15 cm auseinander), Arme gestreckt (Griff 162 cm).',
+    {'O': 'Ziehen: Ellbogen nach unten hinten nah am Körper; Griff 5 cm vor das Brustbein (95 cm).',
+     'O2': 'Halten.',
+     'D63': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper bleibt bei 30°.',
+    'Mit dem Oberkörper wippen.'),
+   seq_of(_VBP_KEYS),
+   {'cam': [-3.2, -0.30, 1.40], 'target': [0.0, -0.10, 1.20], 'lens': 32},
+   props=lz_props(_VBP['A'], aufsatz=HP['vgrip_props']('LB'), saeule=0.80),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-30, 3), 'griffR': (None, None, 162)},
+         'O': {'griffR': (None, None, 95)}})

@@ -4426,7 +4426,7 @@
   "motion": "m-upward-back"
  },
  "ex-v-bar-pulldown": {
-  "motion": "m-pulldown-v"
+  "motion": "a-v-bar-pulldown"
  },
  "ex-v-bar-pullup": {
   "motion": "m-pullup-v"
