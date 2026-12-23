@@ -800,3 +800,50 @@ mv('ex-bench-press-powerlifting', _BPP,
    seq_of(_BPP_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BPP_P, BPP_TOP[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #2924 Bankdrücken mit Widerstandsbändern ----------
+# Aufbau und Bahn wie #2917 (bp_*), Obergriff 62 cm, Langhantel 40 kg (je Seite 10 kg, Ø 45 cm). Je Seite ein langes
+# Loop-Band (schwarz, mittel) vom Bandhaken am Fuß des vorderen Rackpfostens (10 cm hoch, außen) senkrecht hinauf um
+# die Hülse außen neben der Scheibe; die Schlaufe geht mit der Stange und ist oben am stärksten gedehnt.
+BPB_GX = 0.31
+BPB_YB = bp_bottom_y(_BP_P, BPB_GX)
+BPB_SLEEVE = 0.80
+BPB_PEG_Z = 0.10
+BPB_PLATE = (0.225, 0.045, '#2A2E37')
+
+
+def bpb_pose(e):
+    e = round(e, 4)
+    return bp_arms(_BP_P, bp_bar(_BP_P, BPB_GX, e, yb=BPB_YB), BPB_GX, BPB_YB)
+
+
+def bpb_bands(peg_y, farbe='#16181D', breit=0.022):
+    out = []
+    for sx in (-1, 1):
+        out.append(G.rohr([sx * 0.675, peg_y, BPB_PEG_Z], [sx * (BPB_SLEEVE + 0.03), peg_y, BPB_PEG_Z], 0.012, G.METALL,
+                          0.8))
+        for dy in (-breit / 2, breit / 2):
+            out.append(G.rohr([sx * BPB_SLEEVE, peg_y + dy, BPB_PEG_Z + 0.012],
+                              {'at': 'p:BB', 'off': [sx * BPB_SLEEVE, dy, 0.025]}, 0.0045, farbe))
+    return out
+
+
+_BPB_TOP = bp_top(_BP_P, BPB_GX)
+_BPB_RACK_Y = round(_BPB_TOP[1] + 0.12, 4)
+_BPB, _BPB_KEYS = _updown(bpb_pose, 34, 5, 24)
+_BPB['P'] = bpb_pose(0.0)
+_BPB_KEYS = _BPB_KEYS + [('P', 9)]
+mv('ex-bench-press-with-bands', _BPB,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Obergriff 62 cm, Langhantel '
+    '40 kg über den Schultergelenken, Arme gestreckt; je Seite ein schwarzes Loop-Band vom Haken am Rackfuß um die '
+    'Hülse, oben stark gedehnt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Ellbogen 45–60° abgespreizt, Unterarme senkrecht; '
+          'die Bänder entspannen sich.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken gegen den zunehmenden Zug der Bänder, schräg zurück über die Schultergelenke.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_BPB_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, _BPB_RACK_Y) + G.langhantel('BB', scheibe=BPB_PLATE) + bpb_bands(_BPB_RACK_Y))

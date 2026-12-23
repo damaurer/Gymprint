@@ -387,7 +387,7 @@
   "motion": "a-bench-press-powerlifting"
  },
  "ex-bench-press-with-bands": {
-  "motion": "m-bench-press-bands"
+  "motion": "a-bench-press-with-bands"
  },
  "ex-bench-press-with-chains": {
   "motion": "m-bench-press-chains"

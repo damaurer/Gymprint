@@ -8,11 +8,16 @@ Bankdrücken mit Widerstandsbändern: Bänder von den Rack-Füßen zu den Stange
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md) 40 kg; zwei [Bänder](../geraete/band.md) unten am [Rack](../geraete/rack.md)
+[Langhantel](../geraete/langhantel.md) 40 kg (je Seite 10 kg, Ø 45 cm); [Flachbank](../geraete/flachbank.md) 44 cm im
+[Rack](../geraete/rack.md) mit J-Haken auf 105 cm und Sicherheitsablagen auf 60 cm; je Seite ein langes
+[Loop-Band](../geraete/band.md) (schwarz, mittel) vom Bandhaken am Fuß des vorderen Pfostens (10 cm hoch, außen) senkrecht
+hinauf um die Hülse außen neben der Scheibe; die Schlaufe geht mit der Stange und ist oben am stärksten gedehnt.
 
 ## Ausgangsposition
 
-Wie [Bench Press](ex-bench.md); Obergriff 62 cm.
+Wie [Bankdrücken mit mittlerem Griff](ex-barbell-bench-press-medium-grip.md): Rückenlage auf der Bank, Augen unter der
+Stange, Füße flach, Knie 90°, Schultergelenke 54 cm; Obergriff 62 cm, Arme gestreckt über den Schultergelenken
+(Stange 112 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,8 +30,8 @@ Wie [Bench Press](ex-bench.md); Obergriff 62 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 112 cm, über den Schultern | 68 cm, auf der unteren Brust (Brustbeinspitze) | leicht schräger Bogen (J-Form), 8 cm nach Fußrichtung unten |
-| Ellbogen | seitlich gestreckt | 48 cm, knapp unter Bankhöhe | Bogen nach unten außen |
+| Stange | 112 cm, über den Schultern | 68 cm, auf der unteren Brust (Brustbeinspitze) | leicht schräger Bogen (J-Form), 18 cm nach Fußrichtung unten |
+| Ellbogen | seitlich gestreckt | 36 cm, neben der Bank unter dem Polster (Unterarme senkrecht) | Bogen nach unten außen |
 
 ## Bleibt ruhig
 
@@ -38,4 +43,4 @@ Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 90 cm.
+Schräg von vorn rechts (Fußende), Höhe 170 cm (von der Seite verdecken Scheibe und Rackpfosten die Figur).
