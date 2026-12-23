@@ -1812,7 +1812,7 @@
   "motion": "m-kneel-hip-flexor"
  },
  "ex-hip-hinge": {
-  "motion": "m-hip-hinge"
+  "motion": "a-hip-hinge"
  },
  "ex-hip-lift-with-band": {
   "motion": "m-glute-bridge-band"

@@ -13,12 +13,12 @@ Oberkörper zur Waagrechten senken, über die Fersen aufrichten.
 
 ## Ausgangsposition
 
-Fersen 30 cm, Knie 15°; Stange vor den Oberschenkeln 72 cm, Obergriff 52 cm, Arme gestreckt.
+Fersen 30 cm, Knie 15°; Stange vor den Oberschenkeln 85 cm, Obergriff 52 cm, Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
 1. **Beugen (0,0–2,0 s):** Hüfte 25 cm nach hinten, Rumpf 0 → 75° vor (Rücken gerade, Brust hoch); Knie bleiben 15°;
-   Stange gleitet an den Oberschenkeln bis 45 cm (unter den Knien).
+   Stange gleitet an den Oberschenkeln bis 41 cm (unter den Knien).
 2. **Unten (2,0–2,2 s).**
 3. **Aufrichten (2,2–4,0 s):** Hüfte nach vorn.
 
@@ -26,8 +26,8 @@ Fersen 30 cm, Knie 15°; Stange vor den Oberschenkeln 72 cm, Obergriff 52 cm, Ar
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 72 cm | 45 cm | senkrecht über der Fußmitte |
-| Hüftgelenk | 90 cm | 85 cm, 25 cm hinten | waagrecht nach hinten |
+| Stange | 85 cm | 41 cm | senkrecht über der Fußmitte |
+| Hüftgelenk | 93 cm | 89 cm, 25 cm hinten | waagrecht nach hinten |
 
 ## Bleibt ruhig
 

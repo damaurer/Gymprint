@@ -2149,3 +2149,35 @@ mv('ex-hip-extension-with-bands', _HE,
    {'cam': [-3.2, -0.50, 0.85], 'target': [0.0, -0.20, 0.75], 'lens': 30},
    props=he_props(), ground='floor',
    soll={'O': {'huefteR': (25, 3), 'knieR': (0, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- #2528 Hip Hinge mit Langhantel ohne Scheiben ----------
+# Fersen 30 cm, Knie 15°; Stange mit gestreckten Armen an den Oberschenkeln (lb_pull), Rumpf 0 → 75° vor, Gesäß 25 cm
+# zurück; die Stange gleitet an den Beinen bis unter die Knie.
+def hh_pose(e):
+    e = round(e, 4)
+    return OL['lb_pull'](15.0, 72.0 * e, 0.25 * e, gx=0.26)
+
+
+def hh_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, hh_pose(c(f / 48))) for f in (0, 10, 19, 29, 38)]
+    keys.append((48, 'O', hh_pose(1.0)))
+    keys.append((53, 'O2', hh_pose(1.0)))
+    keys += [(f, 'D%d' % f, hh_pose(1 - c((f - 53) / 43))) for f in (62, 70, 79, 87)]
+    return timed(keys, 96)
+
+
+_HH, _HH_KEYS = hh_poses()
+mv('ex-hip-hinge', _HH,
+   ('Fersen 30 cm, Knie 15°; Langhantel (20 kg, ohne Scheiben) im Obergriff 52 cm mit gestreckten Armen an den '
+    'Oberschenkeln.',
+    {'U19': 'Gesäß nach hinten schieben, Rumpf neigt mit geradem Rücken vor; Stange gleitet an den Oberschenkeln.',
+     'O': 'Unten: Rumpf 75° vor, Knie 15°, Stange knapp unter den Knien.',
+     'D70': 'Hüfte nach vorn, aufrichten.'},
+    'Kniewinkel, Rücken gerade.',
+    'Knie beugen weiter (wird Kniebeuge); Rundrücken.'),
+   seq_of(_HH_KEYS),
+   {'cam': [-3.2, -0.70, 0.95], 'target': [0.0, -0.05, 0.75], 'lens': 30},
+   props=G.langhantel('BB', scheibe=None), ground='floor',
+   soll={'A': {'knieR': (15, 3)}, 'O': {'rumpf': (75, 3), 'knieR': (15, 3)}})
