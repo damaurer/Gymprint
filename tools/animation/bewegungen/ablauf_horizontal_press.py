@@ -2629,3 +2629,84 @@ mv('ex-dumbbell-floor-press', _DFL,
    seq_of(_DFL_KEYS),
    {'cam': [-1.9, -1.5, 1.0], 'target': [0.0, 0.40, 0.25], 'lens': 35},
    props=[G.matte((0.0, 0.35), laengs='y')] + [b for sd in 'LR' for b in CA['db_in_hand'](sd, total=DBB_LEN, head=DBB_HEAD, r_head=0.065)])
+
+
+# ---------- #2956 Hex Press mit Kurzhanteln ----------
+# Rückenlage auf der Flachbank wie #2940 (bp_body), zwei 22-kg-Kurzhanteln im Neutralgriff längs (Achsen Richtung Füße),
+# Köpfe fest aneinandergedrückt: Griffmitten so weit auseinander, dass sich die Köpfe (Ø 13,6 cm) über die ganze Bahn
+# gerade nicht durchdringen (dhx_gap). Oben jeder Arm gestreckt (bp_reach), unten liegen die Köpfe auf der Brust;
+# Ellbogen 30° abgespreizt (zielen 30 cm neben die Mitte), die Unterarme laufen deshalb schräg nach innen zu den Händen.
+DHX_LOW = 0.74
+DHX_EX = 0.30
+
+
+def dhx_ends(p, gx, low=DHX_LOW):
+    m = bp_shoulders(p)
+    yb = BP_YB
+    from lib import _blen
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        top = [sx * gx, m[1], bp_reach(p, sd, sx * gx, m[1]) - 1e-4]
+        l2 = _blen('forearm' + sd) + 0.45 * _blen('hand' + sd)
+        out[sd] = (top, [sx * gx, yb, low], [sx * DHX_EX, yb, low - 0.6 * l2])
+    return out
+
+
+def dhx_arms(p, ends, e):
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E = ends[sd][2]
+        p = CA['arm_exact'](p, sd, dbb_hand(ends, sd, e), [E[i] - S[i] for i in range(3)])
+        p = dbb_grip(p, sd, want=(0.0, 1.0, 0.0), palm=(-sx, 0.0, 0.0))
+    return p
+
+
+def dhx_gap(p):
+    """Kleinster Abstand der beiden Hantelachsen (je 39 cm, um die Griffmitte) minus Kopfdurchmesser."""
+    from lib import fk
+    f = fk(p, ROOT0)
+    seg = {}
+    for sd in 'LR':
+        a = dbb_axis(p, sd)
+        w, t = f['hand' + sd]
+        c = [w[i] + 0.45 * (t[i] - w[i]) for i in range(3)]
+        seg[sd] = [[c[i] + s * DBB_LEN / 2 * a[i] for i in range(3)] for s in (-1, 1)]
+    best = 9.0
+    for i in range(21):
+        P = [seg['L'][0][k] + (seg['L'][1][k] - seg['L'][0][k]) * i / 20 for k in range(3)]
+        for j in range(21):
+            Q = [seg['R'][0][k] + (seg['R'][1][k] - seg['R'][0][k]) * j / 20 for k in range(3)]
+            best = min(best, math.dist(P, Q))
+    return best - 2 * DBB_RHEAD
+
+
+_DHX_P = bp_body()
+
+
+def dhx_pose(e):
+    """Griffmitten je Bahnpunkt so weit auseinander, dass die Köpfe 3 mm Luft haben (aneinandergedrückt)."""
+    e = round(e, 4)
+    lo, hi = 0.065, 0.11
+    for _ in range(9):
+        gx = (lo + hi) / 2
+        q = dhx_arms(_DHX_P, dhx_ends(_DHX_P, gx), e)
+        lo, hi = (lo, gx) if dhx_gap(q) > 0.003 else (gx, hi)
+    return dhx_arms(_DHX_P, dhx_ends(_DHX_P, hi), e)
+
+
+_DHX, _DHX_KEYS = _updown(dhx_pose, 34, 5, 24)
+_DHX['P'] = dhx_pose(0.0)
+_DHX_KEYS = _DHX_KEYS + [('P', 9)]
+mv('ex-dumbbell-hex-press', _DHX,
+   ('Rückenlage auf der Flachbank (44 cm), Füße flach, Knie 90°; Gesäß, Schulterblätter und Hinterkopf auf der Bank; '
+    'zwei 22-kg-Kurzhanteln im Neutralgriff über der Brust, Achsen Richtung Füße, Köpfe fest aneinandergedrückt, Arme '
+    'gestreckt.',
+    {'O': 'Senken: Hanteln aneinandergedrückt senkrecht auf die Brust (74 cm), Ellbogen 30° abgespreizt, Unterarme '
+          'schräg nach innen.',
+     'O2': 'Unten kurz halten, Dehnung in der Brust.',
+     'D44': 'Drücken, Hanteln weiter aneinandergedrückt, bis die Arme gestreckt sind.'},
+    'Gesäß, Füße.',
+    'Hanteln schlagen oben zusammen; Ellbogen 90°.'),
+   seq_of(_DHX_KEYS),
+   {'cam': [-2.6, 0.35, 1.0], 'target': [0.0, 0.25, 0.80], 'lens': 35},
+   props=dbb_props(_DHX_P))

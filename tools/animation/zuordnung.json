@@ -1247,7 +1247,7 @@
   "motion": "a-dumbbell-hang-power-cleans"
  },
  "ex-dumbbell-hex-press": {
-  "motion": "m-db-bench-together"
+  "motion": "a-dumbbell-hex-press"
  },
  "ex-dumbbell-hip-thrust": {
   "motion": "a-dumbbell-hip-thrust"
