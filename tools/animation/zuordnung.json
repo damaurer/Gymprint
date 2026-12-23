@@ -3758,7 +3758,7 @@
   "motion": "a-sliding-lateral-lunge"
  },
  "ex-sloper-hanging": {
-  "motion": "m-dead-hang"
+  "motion": "a-sloper-hanging"
  },
  "ex-smith-incline-shoulder-raise": {
   "motion": "m-smith-incline-protraction"

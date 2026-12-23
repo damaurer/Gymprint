@@ -3041,3 +3041,26 @@ mv('ex-single-arm-row', _XS,
                       (XS_ROLLE[0], XS_ROLLE[1])) + [CX['d_griff']('R'), G.matte((0.0, -0.05), 'y')],
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 61), 'griffR': (None, None, 118)},
          'O': {'griffR': (None, None, 55)}})
+
+
+# ---------- #2711 Hängen am Sloper ----------
+# Wie #2668 (Tritt 20 cm, Hände 45 cm, Knie 90° im Hang), statt der Leiste ein runder Sloper (Wölbung 20°): Walze
+# Ø 16 cm, Oberkante 220 cm; die offenen Hände liegen darauf.
+mv('ex-sloper-hanging', _FB,
+   ('Fingerboard mit rundem Sloper an der Wand (Oberkante 220 cm); auf dem 20 cm hohen Tritt stehend, Hände offen auf '
+    'dem Sloper, 45 cm auseinander, Finger nebeneinander.',
+    {'M': 'Abheben: Knie beugen nach hinten, die Füße lösen sich vom Tritt.',
+     'H': 'Hängen: Arme gestreckt, Handballen tief, Schultern aktiv, Knie 90° (Schultergelenke 158 cm).',
+     'H2': 'Ruhig hängen.',
+     'E': 'Absteigen auf den Tritt.'},
+    'Körper ruhig.',
+    'Schwung; Hände rutschen.'),
+   seq_of(_FB_KEYS),
+   {'cam': [-1.9, 2.4, 2.00], 'target': [0.0, 0.0, 1.75], 'lens': 32},
+   props=[G.quader(-1.20, 1.20, FB_WALL - 0.05, FB_WALL, 0.0, 2.70, '#1D2027'),
+          G.quader(-0.35, 0.35, FB_WALL, FB_WALL + 0.04, FB_EDGE - 0.20, FB_EDGE - 0.04, G.HOLZ),
+          {'t': 'line', 'from': [-0.35, FB_WALL + 0.04, FB_EDGE - 0.08], 'to': [0.35, FB_WALL + 0.04, FB_EDGE - 0.08],
+           'r': 0.08, 'color': G.HOLZ},
+          G.quader(-0.40, 0.40, FB_WALL, 0.33, 0.0, DH_STEP, G.SCHWARZ)],
+   soll={'A': {'schulterR': (None, None, 165)},
+         'H': {'ellbogenR': (2, 3), 'knieR': (90, 3), 'schulterR': (None, None, 158)}})
