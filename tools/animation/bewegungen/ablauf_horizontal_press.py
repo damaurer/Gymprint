@@ -1907,3 +1907,81 @@ mv('ex-db-bench', _DBB,
    seq_of(_DBB_KEYS),
    {'cam': [-2.0, -1.9, 1.5], 'target': [0.0, 0.30, 0.75], 'lens': 32},
    props=dbb_props(_DBB_P))
+
+
+# ---------- #2941 Negativ-Bankdrücken mit der Langhantel (Vorlage dcl_*) ----------
+# Hantelbank in Negativstellung (−15°, Kopf tiefer, Drehpunkt wie beim Negativ-Fliegen #1977), Unterschenkel hinter den
+# Fußrollen eingehakt (Knie 90°); Schultergelenke 39 cm. Oben Arme gestreckt senkrecht über den Schultergelenken
+# (bp_level_top, beide Ellbogen gestreckt). Unten liegt die Stange auf der unteren Brust: dort, wo die Unterarme
+# senkrecht stehen (bp_bottom_y) und die Stange 14 cm vor der Schulter-Hüft-Linie liegt (wie beim Flachbankdrücken).
+# Die Brustlinie fällt zum Kopf hin ab, die Bahn läuft deshalb schräg (J-Form) Richtung Füße.
+DCL_DEG = -15.0
+DCL_PIVOT = (0.05, 0.44)
+DCL_CHEST = 0.142
+DCL_GX = 0.31
+
+
+def dcl_body():
+    return CX['lying'](DCL_DEG, DCL_PIVOT, feet='hook')
+
+
+def dcl_axes(p):
+    """Schultermitte S, Rumpfachse u (Hüfte → Schulter) und Brustnormale n (nach oben) der Rückenlage."""
+    S = bp_shoulders(p)
+    H = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    u = [S[i] - H[i] for i in range(3)]
+    m = math.sqrt(sum(c * c for c in u))
+    u = [c / m for c in u]
+    n = [0.0, -u[2], u[1]]
+    return S, u, (n if n[2] > 0 else [-c for c in n])
+
+
+def dcl_low(p, gx, chest=DCL_CHEST):
+    """Stangenhöhe unten: Unterarme senkrecht (bp_bottom_y) und Stange chest vor der Schulter-Hüft-Linie."""
+    S, u, n = dcl_axes(p)
+    lo, hi = 0.30, 0.90
+    for _ in range(40):
+        z = (lo + hi) / 2
+        y = bp_bottom_y(p, gx, z)
+        lo, hi = (lo, z) if (y - S[1]) * n[1] + (z - S[2]) * n[2] > chest else (z, hi)
+    return z
+
+
+def dcl_rolle(p):
+    a = joint(p, 'footR')
+    return (a[1] - 0.075, a[2] + 0.07)
+
+
+_DCL_P = dcl_body()
+DCL_LOW = dcl_low(_DCL_P, DCL_GX)
+DCL_YB = bp_bottom_y(_DCL_P, DCL_GX, DCL_LOW)
+DCL_TOP = bp_level_top(_DCL_P, DCL_GX)
+
+
+def dcl_pose(e):
+    e = round(e, 4)
+    bar = bp_bar_level(_DCL_P, DCL_GX, e, low=DCL_LOW, yb=DCL_YB)
+    return bp_arms(_DCL_P, bar, DCL_GX, DCL_YB, low=DCL_LOW)
+
+
+def dcl_props(p, top, low, plate):
+    """Hantelbank −15° mit Fußrollen im Rack: J-Haken 8 cm unter der Stange oben, Sicherheitsablagen 8 cm unter der
+    Stange unten."""
+    return (G.rack(0.0, round(top[1] + 0.12, 4), haken=round(top[2] - 0.08, 3), ablage=round(low - 0.08, 3))
+            + G.hantelbank(DCL_DEG, 0.0, DCL_PIVOT, rollen=dcl_rolle(p)) + G.langhantel('BB', scheibe=plate))
+
+
+_DCL, _DCL_KEYS = _updown(dcl_pose, 34, 5, 24)
+_DCL['P'] = dcl_pose(0.0)
+_DCL_KEYS = _DCL_KEYS + [('P', 9)]
+mv('ex-decline-barbell-bench-press', _DCL,
+   ('Rückenlage auf der Hantelbank in Negativstellung (−15°, Kopf tiefer) im Rack, Unterschenkel hinter den Fußrollen '
+    'eingehakt (Knie 90°); Obergriff 62 cm, Stange 50 kg ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange schräg zur unteren Brust (60 cm), Ellbogen abgespreizt, Unterarme senkrecht.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Beine eingehakt, Gesäß auf der Bank.',
+    'Gesäß hebt.'),
+   seq_of(_DCL_KEYS),
+   {'cam': [-2.0, -1.6, 1.5], 'target': [0.0, 0.25, 0.65], 'lens': 30},
+   props=dcl_props(_DCL_P, DCL_TOP, DCL_LOW, (0.225, 0.045, '#2A2E37')))

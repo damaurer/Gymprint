@@ -1059,7 +1059,7 @@
   "motion": "a-deadlifts"
  },
  "ex-decline-barbell-bench-press": {
-  "motion": "m-decline-press"
+  "motion": "a-decline-barbell-bench-press"
  },
  "ex-decline-bench-leg-raise": {
   "motion": "a-decline-bench-leg-raise"
