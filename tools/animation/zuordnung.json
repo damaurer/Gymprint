@@ -3135,7 +3135,7 @@
   "motion": "a-reverse-barbell-curl"
  },
  "ex-reverse-barbell-preacher-curls": {
-  "motion": "m-curl-preacher"
+  "motion": "a-reverse-barbell-preacher-curls"
  },
  "ex-reverse-cable-curl": {
   "motion": "m-curl-stand"

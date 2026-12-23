@@ -2656,3 +2656,37 @@ RC_SOLL = {'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 78 + STAND_
            'O': {'ellbogenR': RC_FLEX, 'griffR': {'xyz': (None, None, 135 + STAND_DZ), 'tol': 2}}}
 _RBC, _RBC_SEQ = track(rc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 43, 0.0)])
 mv('ex-reverse-barbell-curl', _RBC, RC_TEXT, seq_of(_RBC_SEQ), BC_CAM, props=barbell(None), soll=RC_SOLL)
+
+
+# ---------- #2874 Preacher Curls im Obergriff (SZ-Stange) ----------
+# Im Obergriff endet die Beugung 5 cm tiefer als im Untergriff (Doku: 115 statt 120 cm alter Zählung): Stange 126 cm.
+def psr_pose(v, flex1=PR_FLEX1):
+    return sz_twist(prb_pose(v, flex1=flex1, half=SZ_OUTER, turn=180.0), -SZ_TILT)
+
+
+def psr_flex(z):
+    lo, hi = 60.0, 125.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(psr_pose(1.0, m), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+PSR_FLEX = psr_flex(1.26)
+
+
+_PSR, _PSR_SEQ = track(lambda v: psr_pose(v, PSR_FLEX), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-reverse-barbell-preacher-curls', _PSR,
+   ('Scott-Bank, Polster 45°: Sitz 64 cm, Achseln an der Oberkante, Oberarme ganz auf dem Polster, Ellbogen 99 cm; '
+    'SZ-Stange 20 kg im Obergriff an den äußeren Knicken (Griffmitten 50 cm); Ellbogen 15°.',
+    {'O': f'Ellbogen beugt 15 → {PSR_FLEX:.0f}°, die Stange steigt im Bogen um die Ellbogen bis 126 cm, die '
+          'Handgelenke bleiben gerade; kurz halten.',
+     'A': 'Langsam senken bis 15° vor der Streckung.'},
+    'Oberarme auf dem Polster, Handgelenke.', 'Füße flach am Boden.'),
+   seq_of(_PSR_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT) + sz_props(_PSR['A'], plate=PLATE_5, pronated=True),
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 84), 'tol': 3}},
+         'O': {'ellbogenR': PSR_FLEX, 'griffR': {'xyz': (None, None, 126), 'tol': 2}}})
