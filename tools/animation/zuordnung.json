@@ -1182,8 +1182,7 @@
   "motion": "m-curl-drag"
  },
  "ex-drag-pushdown": {
-  "gear": "cable",
-  "motion": "m-tri-pushdown"
+  "motion": "a-drag-pushdown"
  },
  "ex-dragon-squat": {
   "motion": "a-dragon-squat"

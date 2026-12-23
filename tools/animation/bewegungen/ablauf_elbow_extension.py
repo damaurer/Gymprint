@@ -1240,3 +1240,67 @@ mv('ex-decline-ez-bar-triceps-extension', _SE,
    {'cam': [-2.3, -1.3, 1.40], 'target': [0.0, 0.45, 0.60], 'lens': 36},
    props=G.hantelbank(-15, 0.0, DC_PIVOT, rollen=dc_rollen()) + G.sz_stange('BB', 'x'),
    soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3)}, 'O': {'ellbogenR': (134, 3), 'griffR': (None, None, 59)}})
+
+
+# ---------- #2748 Drag Pushdown ----------
+# Stand hüftbreit 50 cm vor dem Turm (Rolle hoch, Trizepsseil) mit Blick zum Turm, Rumpf 15° vor. Oberarme 20° hinter
+# der Rumpflinie (Ellbogen 10 cm dahinter), Ellbogen 110°: die Unterarme zeigen waagerecht nach vorn, Hände 110 cm hoch,
+# etwa 10 cm vor der Brust (Beschreibung 125 cm und 5 cm: das ginge nur mit Ellbogen 135°). Die Hände gleiten dicht am Rumpf
+# nach unten hinten bis neben die Hüften, 5 cm hinter die Hüftgelenke; die Ellbogen wandern dabei nach hinten.
+DP_LEAN = 15.1469                       # lean_param(15.0, 3.0)
+DP_ROLLE = (0.0, -0.50, 2.10)                # 50 cm vor den Füßen (Beschreibung 30: Kopf im Turm)
+
+
+def dp_start():
+    p = st_body(DP_LEAN)
+    ut, f = trunk_dirs(p)
+    a = math.radians(20.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        u = [-ut[i] * math.cos(a) - f[i] * math.sin(a) for i in range(3)]       # nach unten, 20° nach hinten
+        u = CX['_norm']([u[0] + sx * 0.12, u[1], u[2]])
+        p = CX['fly_upper'](p, sd, u, 110.0, [0.0, -1.0, 0.0])
+        p = CA['twist_arms'](p, -90.0, sd)
+    return p
+
+
+def dp_targets():
+    p = st_body(DP_LEAN)
+    A = {sd: world(grip(dp_start(), sd)) for sd in 'LR'}
+    H = joint(p, 'thighR')
+    O = {sd: [sx * 0.21, H[1] + 0.05, 0.85] for sd, sx in (('L', 1), ('R', -1))}
+    return A, O
+
+
+DP_A, DP_O = dp_targets()
+
+
+def dp_pose(e):
+    e = round(e, 4)
+    if e == 0:
+        p = dp_start()
+    else:
+        p = st_body(DP_LEAN)
+        for sd, sx in (('L', 1), ('R', -1)):
+            a, o = DP_A[sd], DP_O[sd]
+            cx = math.sin(math.pi / 2 * min(1.0, 1.6 * e))                          # erst nach außen
+            t = [a[0] + (o[0] - a[0]) * cx, a[1] + (o[1] - a[1]) * e, a[2] + (o[2] - a[2]) * e]
+            p = CA['arm_exact'](p, sd, t, [sx * 0.5, 1.0, -0.2])
+            p = CA['twist_arms'](p, -90.0, sd)
+    return rope_at(p, DP_ROLLE)
+
+
+_DP, _DP_KEYS = _updown(dp_pose, s(0.9), s(0.4), s(1.5))
+_dp_t = turm_y(DP_ROLLE, 'p:RC', last=3, hinten=False)
+mv('ex-drag-pushdown', _DP,
+   ('Kabelturm, Rolle hoch (210 cm), Trizepsseil; Stand hüftbreit 50 cm vor dem Turm mit Blick zum Turm, Oberkörper 15° '
+    'vor, Brust hoch; Oberarme hinter der Rumpflinie (Ellbogen 10 cm dahinter), Ellbogen 110°, Hände '
+    f'{grip(_DP["A"])[2]:.0f} cm hoch, etwa 10 cm vor der Brust.',
+    {'O': 'Die Hände gleiten dicht am Rumpf nach unten und hinten bis neben die Hüften (85 cm, 5 cm hinter den '
+          'Hüftgelenken); die Ellbogen wandern nach hinten; kurz halten.',
+     'A': 'Zurück vor die Brust.'},
+    'Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_DP_KEYS),
+   {'cam': [-3.0, 0.3, 1.20], 'target': [0.0, -0.10, 1.05], 'lens': 32},
+   props=G.mit_seil(_dp_t, seil_len(_DP['A'], DP_ROLLE, 'RC')) + rope_props(),
+   soll={'A': {'ellbogenR': (110, 3), 'rumpf': (15, 2)},
+         'O': {'griffR': (None, None, 85), 'rumpf': (15, 2)}})
