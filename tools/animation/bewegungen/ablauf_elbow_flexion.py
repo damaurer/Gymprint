@@ -275,3 +275,53 @@ mv('ex-alternate-incline-dumbbell-curl', _AIB,
                'griffR': {'xyz': (None, None, 31), 'tol': 5}},
          'RO': {'ellbogenR': IB_FLEX, 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 87), 'tol': 5}},
          'LO': {'ellbogenL': IB_FLEX, 'ellbogenR': (0, 3)}})
+
+
+# ---------- Bizepscurl stehend (ex-curl, ex-standing-bicep-curl, Wechselformen) ----------
+# Stand, Fersen 25 cm, Knie 5°; Arme hängen, Hanteln neben den Oberschenkeln. Ellbogen 0 → 140°, Hanteln im
+# Halbkreis vor die Schultern (Radius 33 cm); Oberarm schwenkt dabei bis 10° nach vorn (Ellbogen 5 cm vor).
+# turn0 → turn1: Handstellung unten → oben, gewechselt in den ersten 60° (ex-curl: neutral → Untergriff).
+SC_FLEX = 140.0
+SC_FWD = 10.0
+
+
+SC_OUT = 12.0                  # Untergriff unten: Arm 12° abgespreizt, sonst steckt der innere Hantelkopf im Oberschenkel
+
+
+def sc_arm(p, sd, v, flex=SC_FLEX, turn0=0.0, turn1=0.0, fwd=SC_FWD, out=None, **kw):
+    f = flex * v
+    t = turn0 + (turn1 - turn0) * min(1.0, f / 60.0)
+    if out is None:                # Abspreizen nur, solange die Handfläche nach vorn zeigt und die Hantel unten ist
+        out = SC_OUT * math.cos(math.radians(t)) ** 2 * max(0.0, 1 - f / 60.0) if t < 90 else 0.0
+    return curl_arm(p, sd, f, t, fwd=fwd * v, out=out, **kw)
+
+
+def sc_pose(vr, vl, knee=5.0, **kw):
+    p = ef_stand(knee)
+    p = sc_arm(p, 'R', vr, **kw)
+    return sc_arm(p, 'L', vl, **kw)
+
+
+def sc_soll(flex=SC_FLEX, top=140, sides='RL', low=80):
+    """Messwerte: unten gestreckt (Griff low), oben flex und Griff top (Höhe ±5 cm, Modell steht 4 cm höher)."""
+    a = {'ellbogen' + s: (0, 3) for s in 'RL'}
+    a['griffR'] = {'xyz': (None, None, low), 'tol': 5}
+    return a, {'ellbogen' + s: flex for s in sides} | {'griff' + sides[0]: {'xyz': (None, None, top), 'tol': 5}}
+
+
+# ---------- #2804 Bizepscurls im Wechsel ----------
+_ABC, _ABC_SEQ = track(lambda v: sc_pose(*v), ('A', (0.0, 0.0)),
+                       [('RO', 24, (1.0, 0.0)), ('RO2', 7, (1.0, 0.0)), ('M', 29, (0.0, 0.0)),
+                        ('LO', 24, (0.0, 1.0)), ('LO2', 7, (0.0, 1.0)), ('A', 29, (0.0, 0.0))])
+_s0, _s1 = sc_soll(sides='R')
+mv('ex-alternating-bicep-curls', _ABC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 12,5 kg im Untergriff (Handflächen nach vorn), Arme hängen '
+    '12° abgespreizt, die Hanteln frei neben den Oberschenkeln; Ellbogen nah an den Rippen.',
+    {'RO': 'Rechts: Ellbogen beugt auf 140°, die Hantel steigt im Halbkreis um den Ellbogen vor die Schulter (140 cm); '
+           'der Ellbogen wandert 5 cm nach vorn; kurz halten.',
+     'M': 'Rechte Hantel bis zur vollen Streckung zurück.',
+     'LO': 'Links genauso.'},
+    'Oberarme, Rumpf, Knie.',
+    'Füße flach am Boden.'),
+   seq_of(_ABC_SEQ), cam_front_right(30), props=dumbbell('L') + dumbbell('R'),
+   soll={'A': _s0, 'RO': _s1 | {'ellbogenL': (0, 3)}, 'LO': {'ellbogenL': SC_FLEX, 'ellbogenR': (0, 3)}})
