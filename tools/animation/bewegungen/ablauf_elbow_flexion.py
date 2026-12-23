@@ -3166,3 +3166,31 @@ mv('ex-standing-biceps-cable-curl', _SCC2,
    + kabel_stange(),
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': BC_FLEX, 'ellbogenL': BC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 4}}})
+
+
+
+# ---------- #2895 Konzentrationscurl im Stand ----------
+# Stand, Füße 50 cm, Knie 20°, Oberkörper 70° vor: Schultern 104 cm. Der rechte Oberarm hängt senkrecht (Ellbogen
+# 75 cm), die linke Hand stützt sich auf den linken Oberschenkel über dem Knie. Ellbogen 0 → 145°: Hantel 43 → 101 cm.
+CCS_FEET = {'L': (0.25, 0.0), 'R': (-0.25, 0.0)}
+CCS_FLEX = 145.0
+
+
+def ccs_pose(v):
+    p = curl_arm(ef_stand(20.0, 70.0, feet=CCS_FEET), 'R', CCS_FLEX * v, 0.0)
+    K, H = joint(p, 'shinL'), joint(p, 'thighL')
+    t = [K[i] + 0.12 * (H[i] - K[i]) + (0.07 if i == 2 else 0.0) for i in range(3)]
+    return CA['arm_exact'](p, 'L', t, [1.0, 0.3, 0.2])
+
+
+_CCS, _CCS_SEQ = track(ccs_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-standing-concentration-curl', _CCS,
+   ('Stand, Füße 50 cm, Knie 20° gebeugt, Oberkörper 70° vor (Schultern 104 cm); die linke Hand stützt sich auf den '
+    'linken Oberschenkel; Kurzhantel 10 kg rechts im Untergriff, der Arm hängt senkrecht (Ellbogen 75 cm, Hantel 43 cm).',
+    {'O': 'Ellbogen beugt 0 → 145°, die Hantel steigt im Halbkreis um den Ellbogen zur Schulter (101 cm); kurz '
+          'halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarm senkrecht, Oberkörper 70° vor.', 'Oberkörper richtet sich nicht auf.'),
+   seq_of(_CCS_SEQ), cam_front_right(70, 0.90, target=(0.0, -0.35, 0.75)), props=dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (0, 3), 'schulterR': (None, None, 104), 'griffR': {'xyz': (None, None, 43), 'tol': 3}},
+         'O': {'ellbogenR': CCS_FLEX, 'griffR': {'xyz': (None, None, 101), 'tol': 3}}})

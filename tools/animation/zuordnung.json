@@ -3974,7 +3974,7 @@
   "motion": "m-calf-wall-straight"
  },
  "ex-standing-concentration-curl": {
-  "motion": "m-curl-concentration-stand"
+  "motion": "a-standing-concentration-curl"
  },
  "ex-standing-dowel-shoulder-press": {
   "motion": "m-dowel-press"
