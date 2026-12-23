@@ -12,11 +12,12 @@ Kreuzheben aus dem Rack (Stange knapp unter Kniehöhe) mit 2 s Absenken zurück 
 
 ## Ausgangsposition
 
-Wie [Rack Pulls](ex-rack-pulls.md).
+Wie [Rack Pulls](ex-rack-pulls.md): Stange über der Fußmitte am Schienbein, Knie 30°, Arme gestreckt; mit der Stange
+auf 42 cm steht der Rumpf 68° vor (Hüftgelenk 86 cm, 38 cm hinter der Stange).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,0 s):** über Gesäß und Fersen bis in den Stand; Stange 42 → 72 cm.
+1. **Ziehen (0,0–1,0 s):** über Gesäß und Fersen bis in den Stand; Stange 42 → 85 cm (gestreckte Arme im Stand).
 2. **Oben (1,0–1,6 s).**
 3. **Senken (1,6–3,6 s):** in genau 2 s zurück auf die Ablage.
 
@@ -24,7 +25,7 @@ Wie [Rack Pulls](ex-rack-pulls.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 42 cm | 72 cm | senkrecht |
+| Stange | 42 cm | 85 cm | senkrecht |
 
 ## Bleibt ruhig
 
@@ -36,4 +37,4 @@ Fallenlassen.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts erhöht (Höhe 150 cm), damit die Pfosten des Racks die Figur nicht verdecken.

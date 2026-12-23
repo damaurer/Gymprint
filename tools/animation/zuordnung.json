@@ -3078,7 +3078,7 @@
   "motion": "a-quick-leap"
  },
  "ex-rack-deadlift": {
-  "motion": "m-rack-pull"
+  "motion": "a-rack-deadlift"
  },
  "ex-rack-delivery": {
   "motion": "a-rack-delivery"

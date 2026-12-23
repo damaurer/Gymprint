@@ -3272,3 +3272,51 @@ mv('ex-platform-hamstring-slides', _PS,
    props=[{'t': 'line', 'from': {'at': 'p:SLD', 'off': [0.0, 0.0, 0.0]}, 'to': {'at': 'p:SLD', 'off': [0.0, 0.0, 0.01]},
            'r': 0.09, 'color': '#C9CDD6'}], ground='floor',
    soll={'O': {'knieR': (130, 3)}})
+
+
+# ---------- #2552 Rack-Kreuzheben (Stange auf den Sicherheitsablagen) ----------
+# Start wie Rack Pulls: Stange über der Fußmitte am Schienbein, Knie 30°, Arme gestreckt (lb_pull); mit der Stange auf
+# RD_BAR braucht das Rumpf RD_LEAN (Hüftgelenke 38 cm hinter der Stange, Schultern knapp vor ihr). Ziehen bis in den
+# Stand; Langhantel 2 × 20 kg (Ø 45 cm) liegt mit den Hülsen auf den Ablagen des Power Racks (Figur im Rack).
+RD_HY = 0.28
+RD_PLATE = (0.225, 0.065, '#2456B8')
+
+
+def rd_lean(bar):
+    return round(_bis(lambda l: OL['lb_pull'](30.0, l, RD_HY, gx=0.26)['BBz'] - bar, 40.0, 85.0), 2)
+
+
+def rd_pose(e, lean):
+    e = round(e, 4)
+    return OL['lb_pull'](30.0 - 28.0 * e, lean * (1 - e), RD_HY * (1 - e), gx=0.26)
+
+
+def rd_poses(lean, up, hold, down):
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    st = max(4, up // 4)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, rd_pose(c(f / up), lean)) for f in range(0, up - st // 2, st)]
+    keys.append((up, 'O', rd_pose(1.0, lean)))
+    sd = max(5, down // 5)
+    keys += [(f, 'D%d' % f, rd_pose(1 - c((f - up - hold) / down), lean))
+             for f in range(up + hold, up + hold + down - sd // 2, sd)]
+    return timed(keys, up + hold + down)
+
+
+def rd_props(bar):
+    return G.rack(0.0, -0.60, ablage=bar - 0.034) + G.langhantel('BB', scheibe=RD_PLATE)
+
+
+RD_LEAN = 65.96                                 # rd_lean(0.42)
+_RD, _RD_KEYS = rd_poses(RD_LEAN, 24, 14, 48)
+mv('ex-rack-deadlift', _RD,
+   ('Im Power Rack: Langhantel 2 × 20 kg auf den Sicherheitsablagen (42 cm, knapp unter den Knien), über der Fußmitte am '
+    'Schienbein; Fersen 30 cm, Knie 30°, Rumpf 68° vor, Arme gestreckt, Obergriff 52 cm.',
+    {'U12': 'Über Gesäß und Fersen ziehen: Hüfte und Knie strecken, die Stange gleitet am Oberschenkel.',
+     'O': 'Oben: Stand, Stange 85 cm.',
+     'D65': 'In 2 s zurück auf die Ablagen.'},
+    'Rücken.',
+    'Fallenlassen.'),
+   seq_of(_RD_KEYS),
+   {'cam': [-2.9, -1.7, 1.50], 'target': [0.0, 0.05, 0.70], 'lens': 30},
+   props=rd_props(0.42), ground='none',
+   soll={'A': {'knieR': (30, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3), 'rumpf': (0, 3)}})
