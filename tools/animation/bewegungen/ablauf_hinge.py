@@ -2953,3 +2953,28 @@ mv('ex-leverage-deadlift', _LV,
    {'cam': [-2.9, -1.6, 1.10], 'target': [0.0, 0.25, 0.60], 'lens': 30},
    props=lv_props(), ground='none',
    soll={'A': {'knieR': (85, 3), 'rumpf': (45, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- #2546 Rückenstrecken an der 45°-Bank, Hände an den Schläfen ----------
+# Wie Hyperextensions (#2536, hy_pose: Hüfte 90° → Beinlinie), Fingerspitzen an den Schläfen, Ellbogen offen zur Seite.
+def lbe_pose(e):
+    from ablauf_lib import hand_body
+    p = hx_pose(HY_FLEX * round(1.0 - e, 4), arms=False)
+    for sd in 'LR':
+        p = hand_body(p, sd, (0.02, 0.17, 0.16), (-0.1, 0.1, 1.0), hand=(0.15, 1.0, -0.35))
+    return p
+
+
+_LBE, _LBE_KEYS = _updown(lbe_pose, 43, 10, 43)
+mv('ex-lower-back-extensions', _LBE,
+   ('An der 45°-Hyperextensionsbank: Fersen unter der Rolle, Beine gestreckt, Polsterkante in der Leiste; der Rumpf '
+    'hängt nach vorn unten (Hüfte 90°), Fingerspitzen an den Schläfen, Ellbogen offen.',
+    {'U18': 'Ohne Schwung heben: der Rumpf schwenkt um die Polsterkante in die Beinlinie.',
+     'O': 'Oben: Rumpf in Verlängerung der Beine (45° zum Boden); kurz halten.',
+     'D62': 'Senken.'},
+    'Beine, Ellbogen offen.',
+    'Hohlkreuz oben.'),
+   seq_of(_LBE_KEYS),
+   {'cam': [-3.2, -1.0, 1.10], 'target': [0.0, -0.10, 0.80], 'lens': 32},
+   props=hx_props(_HX['A']), ground='none',
+   soll={'A': {'huefteR': (90, 3)}, 'O': {'rumpf': (45, 2), 'huefteR': (0, 3)}})

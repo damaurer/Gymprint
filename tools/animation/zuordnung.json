@@ -2408,7 +2408,7 @@
   "motion": "m-lower-back-curl"
  },
  "ex-lower-back-extensions": {
-  "motion": "m-hyperextension"
+  "motion": "a-lower-back-extensions"
  },
  "ex-lower-back-smr": {
   "motion": "m-roll-low-back"

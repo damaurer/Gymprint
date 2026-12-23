@@ -25,7 +25,7 @@ Wie [Hyperextensions](ex-hyperextensions.md), Hände an den Schläfen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 39 cm | 161 cm | Viertelkreis |
+| Scheitel | 51 cm | 156 cm (wie Hyperextensions) | Viertelkreis |
 
 ## Bleibt ruhig
 
