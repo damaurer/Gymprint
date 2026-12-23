@@ -4384,7 +4384,7 @@
   "motion": "m-pulldown-underhand"
  },
  "ex-unilateral-cable-row": {
-  "motion": "m-cable-row-one"
+  "motion": "a-unilateral-cable-row"
  },
  "ex-unilateral-cross-body-cable-pull-down": {
   "motion": "m-cross-body-pulldown"

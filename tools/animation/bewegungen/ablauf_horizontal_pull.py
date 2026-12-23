@@ -3158,3 +3158,50 @@ mv('ex-two-arm-kettlebell-row', _TKR,
    seq_of(_TKR_KEYS),
    {'cam': [-1.8, 1.8, 0.80], 'target': [0.0, -0.20, 0.50], 'lens': 30},
    props=kr_props(('KR', 'KL'), OL['KB_YELLOW']))
+# ---------- #2649 Einarmiges Kabelrudern (rechts) ----------
+# Ruderzug wie #2620/#2639, aber Rumpf bleibt aufrecht: Einhandgriff rechts im Neutralgriff, Arm gestreckt auf 68 cm,
+# rechte Schulter leicht vorgezogen. Zug waagrecht, Ellbogen dicht am Rumpf nach hinten, Griff neben die rechte
+# Taille über der Hüfte; Schulter bleibt unten (Schlüsselbein −8 → +10). Linke Hand auf dem linken Oberschenkel.
+UCR_GX = 0.12
+UCR_END = (-0.17, -0.12)
+
+
+def _ucr_start():
+    p0 = rz_body(0.0)
+    p0 = dict(p0, clavR=retract(p0, -8.0)['clavR'])
+    S0 = joint(p0, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    return [-UCR_GX, S0[1] - math.sqrt(L * L - (S0[2] - CR_Z) ** 2 - (abs(S0[0]) - UCR_GX) ** 2), CR_Z], S0
+
+
+def ucr_pose(e):
+    from lib import fk
+    e = round(e, 4)
+    p = rz_body(0.0)
+    p = dict(p, clavR=retract(p, -8.0 * (1 - e) + 10.0 * e)['clavR'])
+    a, _ = _ucr_start()
+    b = [UCR_END[0], UCR_END[1], CR_Z]
+    t = [a[i] + (b[i] - a[i]) * e for i in range(3)]
+    p = CA['arm_exact'](p, 'R', t, [-0.25, 1.0, -0.3])
+    h, k = fk(p, ROOT0)['thighL']
+    m = [h[i] + 0.6 * (k[i] - h[i]) for i in range(3)]
+    return CA['arm_exact'](p, 'L', [m[0] + 0.01, m[1], m[2] + 0.08], [0.6, 0.3, 0.2])
+
+
+def ucr_props():
+    from ablauf_carry import _grip
+    return rz_props(None, 'handR', _grip(ucr_pose(0.0), 'R')) + [{'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+_UCR, _UCR_KEYS = _updown(ucr_pose, 22, 7, 43)
+mv('ex-unilateral-cable-row', _UCR,
+   ('Ruderzug sitzend mit Einhandgriff; Fußballen an den Platten, Knie 20°; Rumpf aufrecht, rechte Schulter leicht '
+    'vorgezogen; rechte Hand im Neutralgriff, Arm gestreckt, Griff 68 cm hoch; linke Hand auf dem linken Oberschenkel.',
+    {'O': 'Ziehen: rechter Ellbogen dicht am Rumpf nach hinten, Griff waagrecht neben die rechte Taille über der Hüfte.',
+     'O2': 'Halten, Schulter unten.',
+     'D38': 'Zurück: Arm strecken, Schulter leicht vor.'},
+    'Rumpf aufrecht, dreht höchstens 10°.',
+    'Rumpf dreht weit auf.'),
+   seq_of(_UCR_KEYS),
+   {'cam': [-2.8, 0.7, 1.15], 'target': [0.0, -0.30, 0.70], 'lens': 32},
+   props=ucr_props())
