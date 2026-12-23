@@ -2488,3 +2488,55 @@ mv('ex-reverse-grip-bent-over-rows', _BRV,
    seq_of(_BRV_KEYS),
    {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.70], 'lens': 32},
    props=G.langhantel('BB', scheibe=BR_PLATE))
+
+
+# ---------- #2634 Rudern an den Turnringen ----------
+# Wie #2613 (irs_body, Fersen Drehpunkt), Turnringe an der Klimmzugstange des Racks (Gurte bis 222 cm, Ringe 50 cm
+# auseinander). Start Körper 16° zum Boden, Arme gestreckt in Linie mit den Gurten; Zug: Brust zwischen die Ringe, bis
+# die Gurte senkrecht hängen (Körper 46°, Ringe 100 cm).
+RR_TH = (16.0, 45.84)                           # _bis: Gurt beim Start in Linie mit dem gestreckten Arm, oben senkrecht
+RR_AZ = 2.22
+RR_GX, RR_AX = 0.22, 0.25
+
+
+def rr_anchor(sd):
+    sx = 1 if sd == 'L' else -1
+    return [sx * RR_AX, irs_grip_at(RR_TH[1])[1], RR_AZ]
+
+
+def rr_grips():
+    S0 = joint(irs_body(RR_TH[0]), 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    A = rr_anchor('R')
+    v = [A[1] - S0[1], A[2] - S0[2]]
+    n = math.hypot(v[0], v[1])
+    g0 = [0.0, S0[1] + L * v[0] / n, S0[2] + L * v[1] / n]
+    return g0, irs_grip_at(RR_TH[1])
+
+
+def rr_pose(e):
+    e = round(e, 4)
+    A = rr_anchor('R')
+    g0, g1 = rr_grips()
+    p = irs_body(RR_TH[0] + (RR_TH[1] - RR_TH[0]) * e)
+    a0 = math.atan2(g0[2] - A[2], g0[1] - A[1])
+    a1 = math.atan2(g1[2] - A[2], g1[1] - A[1])
+    r = math.hypot(g0[1] - A[1], g0[2] - A[2])
+    a = a0 + (a1 - a0) * e
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, [sx * RR_GX, A[1] + r * math.cos(a), A[2] + r * math.sin(a)], [sx * 1.0, 0.3, -0.3])
+    return retract(p, 8.0 * e) if e else p
+
+
+_RR, _RR_KEYS = _updown(rr_pose, 24, 7, 41)
+mv('ex-ring-row', _RR,
+   ('Turnringe an der Klimmzugstange des Racks, 50 cm auseinander; Rückenlage schräg unter den Ringen, Fersen am Boden, '
+    'Körper gestreckt 16° zum Boden; Arme gestreckt in Linie mit den Gurten, Neutralgriff.',
+    {'O': 'Ziehen: Ellbogen am Körper nach hinten, Brust zwischen die Ringe, bis die Gurte senkrecht hängen (Körper 46°, '
+          'Ringe 100 cm); kurz halten.',
+     'D47': 'Zurück, bis die Arme gestreckt sind.'},
+    'Körperlinie.',
+    'Becken sackt.'),
+   seq_of(_RR_KEYS),
+   {'cam': [-3.0, 1.30, 0.90], 'target': [0.0, 0.70, 0.70], 'lens': 26},
+   props=G.rack(0.0, rr_anchor('R')[1], ablage=0.30) + G.turnringe({sd: rr_anchor(sd) for sd in 'LR'}))

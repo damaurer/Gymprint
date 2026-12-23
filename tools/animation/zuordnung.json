@@ -3213,7 +3213,7 @@
   "motion": "m-pushup-rings"
  },
  "ex-ring-row": {
-  "motion": "m-ring-row"
+  "motion": "a-ring-row"
  },
  "ex-ring-support-hold": {
   "motion": "m-ring-support"

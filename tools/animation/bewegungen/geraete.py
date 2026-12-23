@@ -596,6 +596,33 @@ def schlingentrainer(anker, seiten='LR', stange=1.2):
     return out
 
 
+def turnringe(anker, seiten='LR', r_innen=0.09, quer=0.014, n=64):
+    """Turnringe (schlingentrainer.md, #1909): je Hand ein Holzring Ø innen 18 cm, Querschnitt 2,8 cm, in der Faust
+    (die Hand greift von innen um den unteren Teil, das Handgelenk liegt im Ring; Ebene aus Griffachse und Längsachse
+    der Hand) und ein Gurt 3,8 cm gerade gespannt vom Anker anker[seite] zum oberen Rand des Rings."""
+    import math
+    from lib import _skeleton
+    out = []
+    r = r_innen + quer
+    for side in seiten:
+        sk = _skeleton()['hand' + side]
+        h = [sk['m'][i][3] for i in range(3)]
+        lv = [sk['tail'][i] - h[i] for i in range(3)]
+        ln = math.sqrt(sum(c * c for c in lv))
+        lu = [c / ln for c in lv]
+        g = [h[i] + 0.45 * lv[i] for i in range(3)]
+        a = [sk['m'][i][2] for i in range(3)]
+        c = [g[i] - r * lu[i] for i in range(3)]
+        at = lambda q: {'at': 'hand' + side, 'rest': [round(v, 4) for v in q]}
+        pts = [[c[i] + r * (math.sin(2 * math.pi * k / n) * a[i] + math.cos(2 * math.pi * k / n) * lu[i])
+                for i in range(3)] for k in range(n + 1)]
+        for k in range(n):
+            out.append(rohr(at(pts[k]), at(pts[k + 1]), quer, HOLZ))
+        top = [c[i] - r * lu[i] for i in range(3)]
+        out.append(rohr(list(anker[side]), at(top), 0.012, SCHWARZ))
+    return out
+
+
 # ---------- Kasten (Plyo-Box, kasten.md, #1897): Holzbox 3-in-1 76 × 61 × 51 cm ----------
 HOLZ = '#C8A577'
 HOLZ_KANTE = '#9C7B50'
