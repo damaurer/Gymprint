@@ -2194,7 +2194,7 @@
   "motion": "m-circle-press"
  },
  "ex-kroc-row": {
-  "motion": "m-row-kroc"
+  "motion": "a-kroc-row"
  },
  "ex-l-hold": {
   "motion": "a-l-hold"

@@ -1698,3 +1698,56 @@ mv('ex-kneeling-single-arm-high-pulley-row', _KSP,
    seq_of(_KSP_KEYS),
    {'cam': [2.10, -2.40, 1.00], 'target': [0.20, 0.0, 0.95], 'lens': 32},
    props=ksp_props(), ground='floor')
+
+
+# ---------- #2617 Kroc Row ----------
+# Breiter Stand (Sprunggelenke 70 cm auseinander), Knie 30°, Oberkörper 20° über der Waagerechten (KROC_LEAN gemessen);
+# linke Hand flach auf der Flachbank vor dem linken Fuß, Ellbogen leicht gebeugt; rechter Arm hängt mit der 50-kg-
+# Kurzhantel (db_in_hand, Köpfe 17 cm, Ø 18 cm), Schulter nach unten gezogen. Zug schnell zur Hüfte (85 cm), der
+# Oberkörper hebt sich dabei 10° und dreht 15° auf (rechte Schulter nach oben hinten); linke Hand bleibt liegen.
+KROC_LEAN = 67.8
+KROC_UP = ['chest', 'upperchest', 'neck', 'head'] + [b + sd for sd in 'LR' for b in ('clav', 'upperarm', 'forearm', 'hand')]
+KROC_HAND = None
+
+
+def kroc_body(e):
+    from ablauf_lib import turn_about
+    p = OL['lb_body'](30.0, KROC_LEAN - 10.0 * e, 0.25, x=0.35, out=15.0)
+    if e:
+        H, S, u, n = trunk_axes(p)
+        p = turn_about(p, KROC_UP, u, -15.0 * e)
+    return p
+
+
+def kroc_pose(e):
+    from ablauf_carry import palm
+    global KROC_HAND
+    e = round(e, 4)
+    if KROC_HAND is None:
+        p0 = kroc_body(0.0)
+        S = joint(p0, 'upperarmL')
+        KROC_HAND = (round(S[0] + 0.05, 3), round(-S[1] + 0.15, 3))
+    p = kroc_body(e)
+    if e:
+        p = dict(p, clavR=retract(p, 8.0 * e)['clavR'])
+    else:
+        p = dict(p, clavR=retract(p, -6.0)['clavR'])        # Schulter lang nach unten
+    p = palm(p, 'L', KROC_HAND[0], KROC_HAND[1], up=0.44)
+    return CA['arm_exact'](p, 'R', dr_target(p, 'R', e, top=0.85, side=0.22, fwd=0.05),
+                           [-0.3, 0.6 + 0.3 * e, 0.4 + 0.4 * e])
+
+
+_KROC_P, _KROC_K = _updown(kroc_pose, 12, 0, 22)
+_KROC_P['P'] = kroc_pose(0.0)
+_KROC = (_KROC_P, _KROC_K + [('P', 5)])
+mv('ex-kroc-row', _KROC[0],
+   ('Breiter Stand, Sprunggelenke 70 cm auseinander, Knie 30°; Oberkörper 20° über der Waagerechten; linke Hand flach '
+    'auf der Flachbank; rechter Arm hängt mit der 50-kg-Kurzhantel, Schulter nach unten gezogen.',
+    {'O': 'Ziehen: Hantel schnell im Bogen zur Hüfte (85 cm); der Oberkörper hebt sich 10° und dreht 15° auf.',
+     'D24': 'Absenken, Arm voll gestreckt, Schulter lang nach unten.',
+     'P': 'Unten.'},
+    'Füße, linker Arm.',
+    'Rumpf richtet sich ganz auf.'),
+   seq_of(_KROC[1]),
+   {'cam': [-2.2, 2.0, 0.90], 'target': [0.0, -0.10, 0.60], 'lens': 32},
+   props=G.flachbank(KROC_HAND[0], round(-KROC_HAND[1] - 0.45, 3)) + CA['db_in_hand']('R', 0.46, 0.17, 0.09))

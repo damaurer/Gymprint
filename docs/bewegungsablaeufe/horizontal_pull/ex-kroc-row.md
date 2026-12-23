@@ -13,12 +13,13 @@ mit etwas Körpereinsatz kraftvoll zur Hüfte, viele Wiederholungen; ganz nach u
 
 ## Ausgangsposition
 
-Linke Hand auf der Bank; Fersen 70 cm, Knie 30°; Oberkörper 20° über der Waagrechten; rechter Arm hängt, Hantel 28 cm,
+Linke Hand flach auf der Bank (44 cm), 15 cm vor dem linken Schultergelenk, Ellbogen leicht gebeugt; Fersen 70 cm
+auseinander, Knie 30°; Oberkörper 20° über der Waagrechten (Schultergelenke 95 cm); rechter Arm hängt, Hantel 34 cm,
 Schulter nach unten gezogen.
 
 ## Ablauf (eine Wiederholung 1,6 s je Seite)
 
-1. **Ziehen (0,0–0,5 s):** Hantel 28 → 85 cm, Oberkörper hebt sich dabei 10° und dreht 15° auf.
+1. **Ziehen (0,0–0,5 s):** Hantel 34 → 85 cm, Oberkörper hebt sich dabei 10° und dreht 15° auf.
 2. **Absenken (0,5–1,4 s):** Arm voll gestreckt, Schulter lang nach unten.
 3. **Unten (1,4–1,6 s).**
 
@@ -26,7 +27,7 @@ Schulter nach unten gezogen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 28 cm | 85 cm | Bogen zur Hüfte |
+| Hantel | 34 cm | 85 cm | Bogen zur Hüfte |
 | Schultern | 20° über waagrecht | 30° | kleine Mitbewegung |
 
 ## Bleibt ruhig
