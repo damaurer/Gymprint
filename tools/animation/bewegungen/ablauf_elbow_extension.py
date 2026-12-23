@@ -2697,3 +2697,21 @@ mv('ex-skullcrusher-dumbbells', _SKD,
    props=G.flachbank(0.0, FB_MID) + one_db_props('DL', 0.0475) + one_db_props('DR', 0.0475),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 118)},
          'O': {'griffR': (None, None, 55)}})
+
+
+# ---------- #2782 Skull Crusher (SZ-Stange 25 kg) ----------
+# Wie #2754: Flachbank, Obergriff an den inneren Knicken (25 cm), Arme senkrecht über den Schultern (Stange 120 cm,
+# Ellbogen 89 cm); Ellbogen 0 → 110°, die Stange im Bogen um die Ellbogen bis knapp über die Stirn (77 cm).
+_SKC, _SKC_KEYS = _updown(ezs_pose, s(1.4), s(0.2), s(1.2), hold0=s(0.2))
+mv('ex-skullcrusher', _SKC,
+   ('Rückenlage auf der Flachbank (44 cm), Füße flach am Boden; SZ-Stange (25 kg) im Obergriff an den inneren Knicken '
+    f'(Handmitten 25 cm); Arme senkrecht über den Schultern (Stange {grip(_SKC["A"])[2]:.0f} cm), Ellbogen zeigen nach vorn.',
+    {'O': f'Ellbogen beugen bis 110°, die Ellbogen bleiben stehen; die Stange im Bogen bis knapp über die Stirn '
+          f'({grip(_SKC["O"])[2]:.0f} cm).',
+     'A': 'Strecken; oben kurz halten.'},
+    'Oberarme, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_SKC_KEYS),
+   {'cam': [-2.4, -1.2, 1.20], 'target': [0.0, 0.40, 0.75], 'lens': 36},
+   props=G.flachbank(0.0, FB_MID) + G.sz_stange('BB', 'x'),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
+         'O': {'ellbogenR': (110, 2), 'griffR': (None, None, 77)}})
