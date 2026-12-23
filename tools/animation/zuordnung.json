@@ -176,7 +176,7 @@
   "motion": "a-back-bridge"
  },
  "ex-back-extension-machine": {
-  "motion": "m-back-extension-machine"
+  "motion": "a-back-extension-machine"
  },
  "ex-back-flyes-with-bands": {
   "motion": "m-band-reverse-fly"

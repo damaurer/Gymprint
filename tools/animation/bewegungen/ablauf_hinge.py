@@ -383,3 +383,72 @@ mv('ex-back-bridge', _BR,
    {'cam': [-3.0, -1.2, 1.20], 'target': [0.0, 0.05, 0.45], 'lens': 32},
    props=[G.matte((0.0, 0.0), 'y')], ground='none',
    soll={'W': {'knieR': (45, 2)}})
+
+
+# ---------- #2493 Rückenstrecker-Maschine (sitzend) ----------
+# Sitz 45 cm, Hüftgelenk (0, 0, 53) über dem Sitz; Gurt über den Oberschenkeln; Füße auf der Stütze (Knie 90°). Der
+# Rumpf schwenkt um die Hüfte 30° vor → 15° zurück, das Rückenpolster (Rolle an den Schulterblättern, Punkte PBL/PBR)
+# hängt an zwei Hebeln um die Achse BM_AXIS in Hüfthöhe; der Stapel (Punkt STK) hebt sich um BM_LIFT je 45°.
+BM_HIP = (0.0, 0.53)
+BM_AXIS = (0.0, 0.53)
+BM_LIFT = 0.22
+
+
+def bm_pose(e):
+    from ablauf_lib import ankle_to, body
+    from lib import chest_frame
+    e = round(e, 4)
+    lean = 30.0 - 45.0 * e
+    p = body((0.0, BM_HIP[0], BM_HIP[1]), lean, head=lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.11, BM_HIP[0] - 0.47, 0.15], (sx * 0.1, -1.0, 0.0))
+    p = CF['bf_arms'](p, 0.0)
+    O, u, n, x = chest_frame(p, ROOT0)
+    c = [O[i] - 0.13 * n[i] + 0.04 * u[i] for i in range(3)]       # Rolle hinter den Schulterblättern
+    for sd, sx in (('L', 1), ('R', -1)):
+        p.update({'PB%s%s' % (sd, a): c[i] + (sx * 0.30 if i == 0 else 0.0) for i, a in enumerate('xyz')})
+    return dict(p, STKx=0.0, STKy=0.86, STKz=0.08 + 14 * 0.026 + 0.156 + BM_LIFT * e)
+
+
+def bm_props():
+    ay, az = BM_AXIS
+    y1 = BM_HIP[0] + 0.12                      # Hinterkante Sitz
+    y0 = y1 - 0.40
+    out = [G.quader(-0.20, 0.20, y0, y1, 0.38, 0.45, G.POLSTER),                       # Sitz
+           G.quader(-0.04, 0.04, y0 + 0.10, y1 - 0.05, 0.05, 0.38, G.SCHWARZ),
+           G.quader(-0.40, 0.40, -0.80, 1.00, 0.0, 0.05, G.SCHWARZ),                   # Rahmen am Boden
+           G.quader(-0.20, 0.20, -0.62, -0.30, 0.05, 0.07, G.SCHWARZ),                 # Fußstütze
+           G.rohr([0.0, -0.46, 0.07], [0.0, y0 + 0.05, 0.25], 0.025, G.SCHWARZ, 0.3)]
+    gy, gz = BM_HIP[0] - 0.20, 0.65                                                     # Gurt über den Oberschenkeln
+    out.append(G.quader(-0.21, 0.21, gy - 0.035, gy + 0.035, gz - 0.008, gz, '#1C1F26'))
+    for sx in (-1, 1):
+        out.append(G.quader(sx * 0.21 - 0.008, sx * 0.21, gy - 0.035, gy + 0.035, 0.45, gz, '#1C1F26'))
+        out.append(G.quader(sx * 0.30 - 0.03, sx * 0.30 + 0.03, ay - 0.04, ay + 0.04, 0.05, az, G.SCHWARZ))
+        out.append(G.rohr([sx * 0.27, ay, az], [sx * 0.34, ay, az], 0.05, G.METALL, 0.8))
+    sy = 0.86 + 0.13                                                                    # Säule und Stapel hinten
+    out.append(G.quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 1.80, '#16181E'))
+    for i in range(14):
+        z0 = 0.08 + i * 0.026
+        out.append(G.quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z0, z0 + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F', 'pt': 'STK'})
+    for xx in (-0.06, 0.06):
+        out.append(G.rohr([xx, sy - 0.13, 0.05], [xx, sy - 0.13, 1.75], 0.0125, G.METALL, 0.8))
+    for sd, sx in (('L', 1), ('R', -1)):
+        out.append(G.rohr([sx * 0.30, ay, az], 'p:PB' + sd, 0.022, G.SCHWARZ, 0.3))
+    out.append(G.rohr('p:PBL', 'p:PBR', 0.07, G.POLSTER))
+    return out
+
+
+_BM, _BM_KEYS = _updown(bm_pose, 34, 10, 43)
+mv('ex-back-extension-machine', _BM,
+   ('Sitz an der Rückenstrecker-Maschine, Gurt über den Oberschenkeln, Füße auf der Stütze, Knie 90°; Polster an den '
+    'Schulterblättern; Rumpf 30° vorgeneigt, Arme vor der Brust gekreuzt.',
+    {'U14': 'Der Rumpf schwenkt um die Hüfte nach hinten, das Polster dreht mit.',
+     'O': 'Hinten: Rumpf 15° hinter der Senkrechten; kurz halten.',
+     'D62': 'Langsam zurück bis 30° vor.'},
+    'Becken und Oberschenkel unter dem Gurt, Füße.',
+    'Schwung; Hohlkreuz.'),
+   seq_of(_BM_KEYS),
+   {'cam': [-3.2, -1.4, 1.20], 'target': [0.0, 0.10, 0.80], 'lens': 32},
+   props=bm_props(), ground='none',
+   soll={'A': {'rumpf': (30, 3), 'knieR': (90, 5)}, 'O': {'rumpf': (-15, 3)}})
