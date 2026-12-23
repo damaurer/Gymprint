@@ -9,7 +9,7 @@ Kreuzheben mit kurzen Bändern, die über die Stange gelegt sind und unter den F
 ## Gerät und Aufbau
 
 [Langhantel](../geraete/langhantel.md) 2 × 20 kg; zwei kurze [Bänder](../geraete/band.md) (Mini-Bänder 50 cm Umfang
-geschlossen 25 cm lang) je über die Stange innen an der Scheibe und unter den hinteren Teil des gleichseitigen Fußes.
+geschlossen 25 cm lang) je über die Stange außen neben der Hand und unter den hinteren Teil des gleichseitigen Fußes.
 
 ## Ausgangsposition
 
@@ -18,7 +18,7 @@ Fußmitte), noch locker.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Heben (0,0–1,9 s):** wie Kreuzheben; Bänder dehnen sich von 25 auf 75 cm, die Bewegung wird oben langsamer.
+1. **Heben (0,0–1,9 s):** wie Kreuzheben; Bänder dehnen sich von 28 auf 86 cm, die Bewegung wird oben langsamer.
 2. **Oben (1,9–2,3 s).**
 3. **Absenken (2,3–4,4 s).**
 
@@ -26,8 +26,8 @@ Fußmitte), noch locker.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht |
-| Band | 25 cm | 75 cm | senkrecht zwischen Fuß und Stange |
+| Stange | 22,5 cm | 85 cm | senkrecht |
+| Band | 28 cm | 86 cm | fast senkrecht zwischen Fuß und Stange |
 
 ## Bleibt ruhig
 

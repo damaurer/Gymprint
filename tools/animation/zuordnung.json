@@ -1050,7 +1050,7 @@
   "motion": "m-deadlift"
  },
  "ex-deadlift-with-bands": {
-  "motion": "m-deadlift-bands"
+  "motion": "a-deadlift-with-bands"
  },
  "ex-deadlift-with-chains": {
   "motion": "m-deadlift-chains"

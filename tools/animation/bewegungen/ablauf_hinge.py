@@ -1071,3 +1071,36 @@ mv('ex-db-rdl', _DR,
    {'cam': [-3.2, -0.30, 0.90], 'target': [0.0, 0.0, 0.75], 'lens': 32},
    props=[{'t': 'dumbbells'}], ground='none',
    soll={'A': {'knieR': (15, 2), 'rumpf': (0, 2)}, 'O': {'knieR': (18, 2), 'rumpf': (70, 4)}})
+
+
+# ---------- #2504 Kreuzheben mit Bändern ----------
+# Kreuzheben wie #2491 ohne Kreuzgriff (Hände 52 cm, Obergriff), Langhantel mit zwei 20-kg-Bumpern. Mini-Bänder je
+# über die Stange außen neben der Hand (±31 cm) und unter den hinteren Teil des gleichseitigen Fußes; oben langsamer.
+DB_PLATE = (0.225, 0.065, '#2456B8')
+
+
+def bands_props():
+    out = G.langhantel('BB', scheibe=DB_PLATE)
+    for sx in (-1, 1):
+        foot = [sx * (DL_X + 0.02), -0.01, 0.006]
+        out.append(G.rohr({'at': 'p:BB', 'off': [sx * 0.31, 0.0, 0.0]}, foot, 0.009, '#C8303A'))
+        out.append(G.rohr([foot[0] - 0.03, foot[1], 0.006], [foot[0] + 0.03, foot[1], 0.006], 0.006, '#C8303A'))
+    return out
+
+
+_DB_K, _DB_END = dl_cycle(0.26, t_lift=24, t_up=22, t_hold=10, t_down1=22, t_down2=28)
+_DBD, _DBD_KEYS = timed(_DB_K, _DB_END)
+mv('ex-deadlift-with-bands', _DBD,
+   ('Langhantel mit zwei 20-kg-Bumpern über der Fußmitte (22,5 cm); Fersen 30 cm; Obergriff, Hände 52 cm; Rumpf 55° vor, '
+    'Knie 90°, Arme gestreckt. Je ein Mini-Band läuft von der Stange außen neben der Hand unter den hinteren Teil des '
+    'Fußes.',
+    {'A12': 'Abheben: Knie strecken, der Rumpfwinkel bleibt, die Bänder spannen sich.',
+     'B36': 'Hüfte vor, aufrichten; gegen den wachsenden Zug der Bänder wird die Bewegung langsamer.',
+     'T': 'Oben: aufrecht, Bänder gedehnt.',
+     'C65': 'Absenken: Hüfte zuerst zurück, unter den Knien beugen die Knie.'},
+    'Füße auf den Bändern, Rücken gerade.',
+    'Rundrücken; Zurücklehnen oben.'),
+   seq_of(_DBD_KEYS),
+   {'cam': [-1.7, -3.2, 0.70], 'target': [0.0, 0.0, 0.60], 'lens': 32},
+   props=bands_props(), ground='none',
+   soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
