@@ -8,15 +8,15 @@ Ring Dips: Stütz auf den Ringen, senken bis die Schultern auf Ringhöhe sind, h
 
 ## Gerät und Aufbau
 
-[Turnringe](../geraete/schlingentrainer.md) auf 125 cm, 50 cm auseinander.
+[Turnringe](../geraete/schlingentrainer.md) an der Klimmzugstange eines Power Racks (225 cm), 50 cm auseinander, Griffe 123 cm hoch; die Stange liegt 10 cm vor den Ringen, damit der Kopf oben frei bleibt. Gurte gerade vom Anker zum oberen Ringrand.
 
 ## Ausgangsposition
 
-Stütz in den Ringen, Neutralgriff, Arme gestreckt; Schultern 179 cm, tief und weg von den Ohren; Knie 90° gebeugt, Füße hinten gekreuzt, 80 cm über dem Boden (Knie 84 cm); Arme an den Seiten, Ringe leicht nach außen gedreht.
+Stütz in den Ringen, Neutralgriff, Arme gestreckt; Schultergelenke 183 cm, senkrecht über den Händen, tief und weg von den Ohren; Oberkörper 5° vor; Knie 90° gebeugt, Füße hinten gekreuzt (rechter auf dem linken), 72 cm über dem Boden (Knie 88 cm); Arme an den Seiten. Wie [Barren-Dips](ex-parallel-bar-dip.md), nur in den Ringen.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Ellbogen beugen nach hinten, bis die Oberarme waagrecht sind (Ellbogen 90°); Ringe bleiben nah am Körper, Oberkörper 15° vor; Unterarme senkrecht.
+1. **Senken (0,0–1,4 s):** Ellbogen beugen nach hinten, bis die Oberarme waagrecht sind (Ellbogen 90°); Ringe bleiben nah am Körper (oberer Ringrand wandert 6 cm nach außen), Oberkörper 15° vor; Unterarme senkrecht.
 2. **Unten (1,4–1,6 s).**
 3. **Drücken (1,6–2,6 s):** bis zur Streckung, Schultern bleiben tief.
 4. **Oben (2,6–3,0 s).**
@@ -25,8 +25,8 @@ Stütz in den Ringen, Neutralgriff, Arme gestreckt; Schultern 179 cm, tief und w
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 179 cm | 150 cm, auf Höhe der Ellbogen | senkrecht, beim Vorneigen 8 cm nach vorn |
-| Ellbogen | gestreckt neben dem Rumpf | 150 cm, 90°, hinter dem Rumpf | Bogen nach hinten |
+| Schultern | 183 cm | 154 cm, auf Höhe der Ellbogen | geradlinig 28 cm nach vorn (Oberarm waagrecht vor den Händen) |
+| Ellbogen | gestreckt neben dem Rumpf | 154 cm, 90°, über den Händen, hinter dem Rumpf | Bogen nach hinten |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Schultern zu den Ohren; zu tief; Schwung aus den Beinen.
 
 ## Kamera
 
-Profil von rechts, Höhe 140 cm.
+Vorn rechts 45°, Höhe 145 cm (im Profil verdeckt der vordere Pfosten des Racks Arme und Ringe).

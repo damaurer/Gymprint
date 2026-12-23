@@ -5296,3 +5296,32 @@ mv('ex-ring-support-hold', _RSH,
    seq_of(_RSH_KEYS),
    {'cam': [-0.9, -3.2, 1.40], 'target': [0.0, 0.0, 1.30], 'lens': 32},
    props=G.klimmzugstange(0.0, oben=RSH_AZ + 0.016) + G.turnringe({sd: rsh_anchor(sd) for sd in 'LR'}))
+
+
+# ---------- #3015 Ring Dips ----------
+# Bewegung wie #2952 (_DPX: dip_*, Griffmitten 50 cm, Füße hinten gekreuzt, Oberkörper 5° → 15° vor); die Hände halten
+# Turnringe (G.turnringe, #1909) statt der Holme, Griffmitten 123 cm hoch. Die Ringe hängen an der Klimmzugstange
+# eines Racks (225 cm), die 10 cm vor den Ringen liegt, damit der Kopf oben nicht an die Stange stößt; die Gurte laufen
+# gerade vom Anker zum oberen Ringrand und schwingen mit den Händen leicht (oberer Ringrand x 23 → 29 cm, y ±5 cm).
+RDP_AY = -0.10
+RDP_AX = 0.26
+
+
+def rdp_anchor(sd):
+    return [(1 if sd == 'L' else -1) * RDP_AX, RDP_AY, 2.25]
+
+
+mv('ex-ringdips', _DPX,
+   ('Turnringe an der Klimmzugstange eines Racks (225 cm), 50 cm auseinander, Griffe 123 cm hoch; Stütz in den Ringen '
+    'mit gestreckten Armen, Neutralgriff, Schultern tief (Schultergelenke 183 cm), Oberkörper 5° vor; Knie 90° '
+    'gebeugt, Füße hinten gekreuzt.',
+    {'O': 'Unten: Oberarme waagrecht nach hinten, Ellbogen 90°, Unterarme senkrecht über den Händen; Schultergelenke '
+          '154 cm, 28 cm vor den Händen; Oberkörper 15° vor.',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken bis zur Streckung, Schultern bleiben tief.',
+     'P': 'Oben kurz halten.'},
+    'Beine, Becken schwingt nicht.',
+    'Schultern zu den Ohren; zu tief; Schwung aus den Beinen.'),
+   seq_of(_DPX_KEYS),
+   {'cam': [-2.2, -2.2, 1.45], 'target': [0.0, 0.05, 1.30], 'lens': 30},
+   props=G.rack(0.0, RDP_AY, ablage=0.30) + G.turnringe({sd: rdp_anchor(sd) for sd in 'LR'}))

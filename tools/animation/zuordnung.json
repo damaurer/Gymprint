@@ -3219,7 +3219,7 @@
   "motion": "a-ring-support-hold"
  },
  "ex-ringdips": {
-  "motion": "m-dip-rings"
+  "motion": "a-ringdips"
  },
  "ex-rocket-jump": {
   "motion": "a-rocket-jump"
