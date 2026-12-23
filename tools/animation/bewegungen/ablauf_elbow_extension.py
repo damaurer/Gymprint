@@ -1304,3 +1304,46 @@ mv('ex-drag-pushdown', _DP,
    props=G.mit_seil(_dp_t, seil_len(_DP['A'], DP_ROLLE, 'RC')) + rope_props(),
    soll={'A': {'ellbogenR': (110, 3), 'rumpf': (15, 2)},
          'O': {'griffR': (None, None, 85), 'rumpf': (15, 2)}})
+
+
+# ---------- #2749 Einarmiges Trizepsstrecken mit Kurzhantel im Sitz ----------
+# Hantelbank, Lehne 85°, Sitz 15°; aufrecht mit dem Rücken an der Lehne (Schultergelenke 104 cm), Knie 90°, Füße flach;
+# linke Hand auf dem linken Knie. Rechter Arm senkrecht gestreckt, Kurzhantel (12,5 kg) im Neutralgriff. Senken hinter
+# den Kopf: das Lehnenpolster reicht bis 129 cm, die Hantel senkt sich daher nach hinten außen neben die Lehne
+# (Griffmitte 118 cm). Gestreckt 165 cm (Beschreibung 170: Schultergelenke 104 plus Arm 61). Kamera rechts vorn (von
+# hinten verdeckt die Lehne den Arm).
+SB_FEET = 0.3761                        # Knie 90°
+SB_OUT = 0.55                           # Unterarm schwenkt nach hinten und so weit nach außen
+
+
+def sb_body():
+    return bench_body(85, (0.0, 0.44), 0.0, 0.0, 0.0, feet_y=SB_FEET, feet_x=0.20)
+
+
+def sb_arm(p, elbow, sd='R'):
+    sx = 1 if sd == 'L' else -1
+    b = CX['_norm']([sx * SB_OUT, 1.0, 0.0])
+    p = CX['fly_upper'](p, sd, [0.0, 0.0, 1.0], elbow, b)
+    return one_db(p, world(grip(p, sd)), db_axis_sag(p, sd), pre='D' + sd)
+
+
+SB_LOW = bis(lambda e: grip(sb_arm(sb_body(), e))[2] - 118.0, 90.0, 160.0)
+
+
+def sb_pose(e):
+    return sb_arm(knee_on(sb_body(), 'L'), round(SB_LOW * e, 3))
+
+
+_SB, _SB_KEYS = _updown(sb_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-dumbbell-one-arm-triceps-extension', _SB,
+   ('Hantelbank, Lehne 85°: aufrecht, Rücken an der Lehne, Knie 90°, Füße flach; linke Hand auf dem linken Knie; rechter '
+    f'Arm senkrecht gestreckt, Kurzhantel im Neutralgriff ({grip(_SB["A"])[2]:.0f} cm).',
+    {'O': 'Der Oberarm bleibt senkrecht, der Unterarm senkt die Hantel im Halbkreis hinter den Kopf und neben die Lehne '
+          '(118 cm).',
+     'A': 'Strecken bis über die Schulter.'},
+    'Oberarm, Rumpf an der Lehne, linker Arm.', 'Gesäß im Sitz, Rücken an der Lehne, Füße am Boden.'),
+   seq_of(_SB_KEYS),
+   {'cam': [-2.6, -1.0, 1.40], 'target': [0.0, 0.0, 1.05], 'lens': 36},
+   props=G.hantelbank(85, 15, (0.0, 0.44)) + one_db_props('DR'),
+   soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3), 'schulterR': (None, None, 104)},
+         'O': {'griffR': (None, None, 118)}})
