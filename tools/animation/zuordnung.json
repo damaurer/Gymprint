@@ -1475,7 +1475,7 @@
   "motion": "a-flat-bench-leg-pull-in"
  },
  "ex-flat-machine-press": {
-  "motion": "m-machine-press"
+  "motion": "a-flat-machine-press"
  },
  "ex-flexor-incline-dumbbell-curls": {
   "motion": "m-curl-incline"
