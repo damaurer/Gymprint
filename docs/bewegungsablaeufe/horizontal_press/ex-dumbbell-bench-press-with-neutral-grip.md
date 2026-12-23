@@ -12,7 +12,8 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 22 kg; [Flachbank](../geraete/flach
 
 ## Ausgangsposition
 
-Wie [Kurzhantel-Bankdrücken](ex-db-bench.md); Neutralgriff.
+Wie [Kurzhantel-Bankdrücken](ex-db-bench.md) (Schultergelenke 54 cm, Knie 90°); Neutralgriff, Hantelachsen längs, Arme
+gestreckt senkrecht über den Schultergelenken (Griffmitten 33 cm, Köpfe 19 cm auseinander).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,7 +26,7 @@ Wie [Kurzhantel-Bankdrücken](ex-db-bench.md); Neutralgriff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 112 cm, über den Schultern, 10 cm auseinander | 70 cm, neben der Brust, 60 cm auseinander | Bogen nach außen unten |
+| Hanteln | 114 cm, über den Schultergelenken, Köpfe 19 cm auseinander | 70 cm, neben der Brust, Griffmitten 58 cm auseinander | Bogen nach außen unten, 21 cm zu den Füßen |
 
 ## Bleibt ruhig
 
@@ -37,4 +38,4 @@ Hanteln schlagen oben zusammen; Ellbogen 90°.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 90 cm.
+Schräg von vorn rechts (Fußende), Höhe 150 cm (von der Seite verdeckt die rechte Hantel die linke).

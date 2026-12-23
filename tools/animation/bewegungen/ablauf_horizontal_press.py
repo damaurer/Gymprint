@@ -2416,3 +2416,39 @@ mv('ex-dips-chest-version', _DIPC,
    seq_of(_DIPC_KEYS),
    {'cam': [-3.0, -1.2, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 34},
    props=G.dip_barren(DIPC_GX, 0.0))
+
+
+# ---------- #2953 Kurzhantel-Bankdrücken im Neutralgriff ----------
+# Wie #2940 (dbb_*), aber Hantelachsen längs (Handflächen zueinander) und die Ellbogen nah am Rumpf: unten Griffmitten
+# 58 cm auseinander auf 70 cm, Unterarme senkrecht, Oberarme 30° vom Rumpf abgespreizt; oben jeder Arm gestreckt
+# senkrecht über seinem Schultergelenk (Griffmitten 33 cm, Köpfe 19 cm auseinander).
+DBN_TOP_X, DBN_LOW_X = 0.165, 0.29
+DBN_ENDS = dbb_ends(_DBB_P, top_x=DBN_TOP_X, low_x=DBN_LOW_X)
+
+
+def dbn_pose(e):
+    e = round(e, 4)
+    p = _DBB_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E = DBN_ENDS[sd][2]
+        p = CA['arm_exact'](p, sd, dbb_hand(DBN_ENDS, sd, e), [E[i] - S[i] for i in range(3)])
+        p = dbb_grip(p, sd, want=(0.0, 1.0, 0.0), palm=(-sx * 1.0, 0.0, 0.0))
+    return p
+
+
+_DBN, _DBN_KEYS = _updown(dbn_pose, 34, 5, 24)
+_DBN['P'] = dbn_pose(0.0)
+_DBN_KEYS = _DBN_KEYS + [('P', 9)]
+mv('ex-dumbbell-bench-press-with-neutral-grip', _DBN,
+   ('Rückenlage auf der Flachbank (44 cm), Füße flach, Knie 90°; zwei 22-kg-Kurzhanteln im Neutralgriff '
+    '(Handflächen zueinander, Hantelachsen längs) senkrecht über den Schultern, Arme gestreckt.',
+    {'O': 'Senken im Bogen nach außen unten neben die Brust (70 cm, Griffmitten 58 cm auseinander), Ellbogen 30° '
+          'abgespreizt, nah am Rumpf, Unterarme senkrecht.',
+     'O2': 'Unten kurz halten, Dehnung in der Brust.',
+     'D44': 'Drücken im Bogen nach oben innen, bis die Arme gestreckt sind.'},
+    'Gesäß, Füße.',
+    'Hanteln schlagen oben zusammen; Ellbogen 90°.'),
+   seq_of(_DBN_KEYS),
+   {'cam': [-2.0, -1.9, 1.5], 'target': [0.0, 0.30, 0.75], 'lens': 32},
+   props=dbb_props(_DBB_P))
