@@ -260,6 +260,21 @@ def latstange(pt, breit=0.90, rot=0.0):
     return out
 
 
+def parallelgriff(pt, abstand=0.55):
+    """Breiter Parallelgriff am Pose-Punkt pt (Öse, Mitte des Querholms): Querholm 70 cm; zwei Neutralgriffe (Ø 3 cm,
+    14 cm lang, längs) abstand auseinander, 8 cm unter dem Holm, je zwei Streben zum Holm."""
+    def rel(x, y=0.0, z=0.0):
+        return {'at': 'p:' + pt, 'off': [x, y, z]}
+    h = abstand / 2
+    out = [rohr(rel(-0.35), rel(0.35), 0.014, METALL, 0.8)]
+    for d in (-1, 1):
+        out.append(rohr(rel(d * h, -0.07, -0.08), rel(d * h, 0.07, -0.08), 0.016, '#2B2F38'))
+        for yy in (-0.07, 0.07):
+            out.append(rohr(rel(d * h, yy, -0.08), rel(d * h), 0.008, METALL, 0.8))
+    out.append(rohr(rel(-0.02), rel(0.02), 0.025, '#2B2F38'))                         # Öse
+    return out
+
+
 # ---------- Ruderzug sitzend (ruderzug.md, #1907) ----------
 def ruderzug(vorn_y, ziel, rolle=(0.0, -0.80, 0.40), sitz=0.45, platte=(-0.84, 0.225), last=6, seil_id='seil'):
     """Ruderzugstation, Blick der sitzenden Person nach vorn (−y). vorn_y = vorderes Bankende; Polster 100 × 30 cm,

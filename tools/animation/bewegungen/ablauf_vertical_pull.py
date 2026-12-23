@@ -2154,3 +2154,30 @@ mv('ex-muscleup', _BMU,
          'P': {'schulterR': (None, -15, 240)},
          'T': {'schulterR': (None, None, 245)},
          'F': {'schulterR': (None, None, 280)}})
+
+
+# ---------- #2691 Latziehen mit breitem Parallelgriff ----------
+# Parallelgriff (geraete.parallelgriff, Griffe 55 cm), Neutralgriff; Oberkörper 15° zurück; Ellbogen nah am Körper nach
+# unten, Griffe neben die Brust. Öse LB 8 cm über den Griffen.
+_NGL_base, NGL_TOP, NGL_S = lz_moves(-15.0, 0.275, (0.10, 1.10), lambda sx: [sx * 0.4, 0.4, -1.0], 'neutral')
+
+
+def _NGL_at(e):
+    p = _NGL_base(e)
+    return dict(p, LBz=p['LBz'] + 0.08)
+
+
+_NGL, _NGL_KEYS = _updown(_NGL_at, 31, 7, 48)
+mv('ex-neutral-grip-lat-pulldown', _NGL,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen; Oberkörper 15° zurück; Hände an den Griffen des '
+    'breiten Parallelgriffs (55 cm, Handflächen zueinander), Arme gestreckt (Griffe 165 cm).',
+    {'O': 'Ziehen: Ellbogen nach unten, nah am Körper; Griffe neben die Brust (110 cm).',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper bleibt bei 15°.',
+    'Ellbogen weit nach außen.'),
+   seq_of(_NGL_KEYS),
+   {'cam': [-2.6, -2.0, 1.40], 'target': [0.0, -0.10, 1.25], 'lens': 32},
+   props=lz_props(_NGL['A'], aufsatz=G.parallelgriff('LB'), saeule=0.60),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-15, 3), 'griffR': (None, None, 165)},
+         'O': {'griffR': (None, None, 110)}})

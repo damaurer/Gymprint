@@ -2624,7 +2624,7 @@
  },
  "ex-neutral-grip-lat-pulldown": {
   "axis": "y",
-  "motion": "m-pulldown-neutral"
+  "motion": "a-neutral-grip-lat-pulldown"
  },
  "ex-nordiccurl": {
   "motion": "a-nordiccurl"

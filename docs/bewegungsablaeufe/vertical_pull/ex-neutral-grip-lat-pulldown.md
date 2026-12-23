@@ -16,7 +16,7 @@ Sitz, Hände an den Parallelgriffen, Arme gestreckt; Oberkörper 15° zurück.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten, nah am Körper; Griffe 171 → 110 cm.
+1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten, nah am Körper; Griffe 165 → 110 cm.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,7 +24,7 @@ Sitz, Hände an den Parallelgriffen, Arme gestreckt; Oberkörper 15° zurück.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 171 cm | 110 cm, neben der Brust | senkrecht |
+| Griffe | 165 cm | 110 cm, neben der Brust | senkrecht |
 
 ## Bleibt ruhig
 
