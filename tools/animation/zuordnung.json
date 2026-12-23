@@ -4291,7 +4291,7 @@
   "motion": "a-treadmill-intervals"
  },
  "ex-tri": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-tri"
  },
  "ex-tricep-side-stretch": {
   "motion": "m-tri-cross"

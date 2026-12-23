@@ -3077,3 +3077,31 @@ mv('ex-tate-press', _TP3,
    props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': (None, None, 119)},
          'O': {'griffR': (None, None, 76)}})
+
+
+# ---------- #2793 Trizeps-Pushdown (gerade Stange) ----------
+# Stand 45 cm vor dem Turm (Beschreibung 35: Helm am Turm, wie #2775), Rolle oben 210 cm, gerade Stange 50 cm; Füße
+# 30 cm, Knie 10°, Oberkörper 10° vor; Obergriff, Handmitten 25 cm; Oberarme senkrecht an den Rippen; Ellbogen 125° →
+# gestreckt, die Stange im Bogen um die Ellbogen vor die Oberschenkel. Der Stapel hebt sich 25 cm.
+TRI_TW = -90.0
+
+
+def tri_pose(e):
+    return tri_arms(e, 0.125, TRI_TW)
+
+
+_TRI, _TRI_KEYS = _updown(tri_pose, s(0.8), s(0.3), s(1.5))
+_tri_t = turm_y(TRI_ROLLE, 'p:BB', last=3, hinten=False)
+mv('ex-tri', _TRI,
+   ('Kabelturm, Rolle oben (210 cm), gerade Stange; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
+    f'Oberarme senkrecht an den Rippen (Ellbogen {joint(_TRI["A"], "forearmR")[2] * 100:.0f} cm); Obergriff, Handmitten '
+    f'25 cm; Ellbogen 125° gebeugt, Stange {grip(_TRI["A"])[2]:.0f} cm vor der Brust.',
+    {'O': f'Nur die Ellbogen strecken; die Stange im Bogen nach unten bis {grip(_TRI["O"])[2]:.0f} cm vor die '
+          'Oberschenkel; der Stapel hebt sich; kurz halten.',
+     'A': 'Gleicher Bogen zurück bis 125°.'},
+    'Oberarme an den Rippen, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_TRI_KEYS),
+   {'cam': [-3.0, -0.6, 1.30], 'target': [0.0, -0.15, 1.10], 'lens': 32},
+   props=G.mit_seil(_tri_t, seil_len(_TRI['A'], TRI_ROLLE)) + cable_bar(),
+   soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
+         'O': {'ellbogenR': (0, 2)}})
