@@ -3653,7 +3653,7 @@
   "motion": "a-single-leg-butt-kick"
  },
  "ex-single-leg-deadlift-with-dumbbell": {
-  "motion": "m-sl-rdl"
+  "motion": "a-single-leg-deadlift-with-dumbbell"
  },
  "ex-single-leg-hamstring-stretch": {
   "motion": "m-seated-ham-one"

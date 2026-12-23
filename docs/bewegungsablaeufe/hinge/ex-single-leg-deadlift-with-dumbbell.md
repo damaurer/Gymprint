@@ -18,8 +18,8 @@ dem Oberschenkel, Neutralgriff.
 
 ## Ablauf (eine Wiederholung 4,4 s je Seite)
 
-1. **Beugen (0,0–2,0 s):** Hüfte des Standbeins beugt 0 → 80°, Rumpf fast waagrecht; rechtes Bein hebt gestreckt nach
-   hinten in Verlängerung des Rumpfs (rechte Ferse 85 cm hoch). Hantel sinkt senkrecht vor dem linken Schienbein bis 25 cm.
+1. **Beugen (0,0–2,0 s):** Hüfte des Standbeins beugt 0 → 80°, Rumpf 66° vor (das Standknie bleibt 15° gebeugt, der Oberschenkel neigt sich zurück); rechtes Bein hebt gestreckt nach
+   hinten in Verlängerung des Rumpfs (rechtes Sprunggelenk 56 cm hoch). Hantel sinkt senkrecht vor dem linken Schienbein bis 53 cm (Arm hängt gestreckt).
    Becken bleibt waagrecht (rechte Hüfte dreht nicht auf).
 2. **Unten (2,0–2,2 s).**
 3. **Aufrichten (2,2–4,0 s):** Gesäß und hinterer Oberschenkel links ziehen zurück in den Stand.
@@ -29,9 +29,9 @@ dem Oberschenkel, Neutralgriff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 72 cm | 25 cm, vor dem linken Schienbein | senkrecht |
-| Rechte Ferse | 5 cm | 85 cm, 100 cm hinten | Bogen |
-| Kopf | 170 cm | 92 cm, 70 cm vor | Bogen |
+| Hantel | 85 cm | 53 cm, vor dem linken Schienbein | senkrecht |
+| Rechtes Sprunggelenk | 14 cm | 56 cm, 87 cm hinten | Bogen |
+| Kopf | 175 cm | 134 cm, 59 cm vor | Bogen |
 
 ## Bleibt ruhig
 

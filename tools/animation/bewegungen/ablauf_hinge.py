@@ -3943,3 +3943,71 @@ mv('ex-single-glutebridge', _SGB,
    {'cam': [-1.2, -2.3, 0.50], 'target': [0.0, -0.55, 0.25], 'lens': 30},
    props=[G.matte((0.0, -0.45), 'y')], ground='floor',
    soll={'A': {'knieR': (90, 3), 'knieL': (0, 3)}, 'O': {'knieL': (0, 3)}})
+
+
+# ---------- #2567 Einbeiniges Kreuzheben mit Kurzhantel ----------
+# Wie sl_build (Stand links, Knie 15°), aber der rechte Fuß hängt am Anfang 5 cm über dem Boden (rechtes Knie SDL_KR
+# gebeugt, streckt mit der Neigung); Hüfte des Standbeins 0 → 80°. Die rechte Hand führt die Hantel vor die Mitte,
+# zuletzt vor das linke Schienbein, Arm hängt senkrecht.
+SDL_KR = 32.0
+
+
+def sdl_build(lean, hz, back, kr):
+    p = sl_build(lean, hz, back)
+    a = math.radians(lean)
+    d = [-0.02 * math.cos(a), math.sin(a), -math.cos(a)]
+    k = -math.radians(kr)
+    s = [d[0], d[1] * math.cos(k) + d[2] * math.sin(k), d[2] * math.cos(k) - d[1] * math.sin(k)]
+    p['shinR'] = dir_to('shinR', s)
+    return p
+
+
+def sdl_at(lean, back, e):
+    import messung
+    from ablauf_carry import _arm_len, _grip, arm_exact
+    kr = SDL_KR * (1 - min(1.0, e * 3))
+    hz = _bis(lambda z: messung.winkel(sdl_build(lean, z, back, kr), ROOT0)[0]['knieL'] - 15.0, 0.75, 0.97)
+    p = sdl_build(lean, round(hz, 4), back, kr)
+    S = joint(p, 'upperarmR')
+    L = _arm_len('R') - 1e-4
+    dx = 0.13 + 0.07 * e
+    dy = 0.08 * (1 - e)
+    p = arm_exact(p, 'R', [S[0] + dx, S[1] - dy, S[2] - math.sqrt(L ** 2 - dx ** 2 - dy ** 2)], [-0.6, 0.3, 0.0])
+    S = joint(p, 'upperarmL')
+    p = arm_exact(p, 'L', [S[0] - 0.03, S[1] - 0.05, S[2] - _arm_len('L') + 0.04], [0.6, 0.3, 0.0])
+    g = _grip(p, 'R')
+    return dict(p, DBx=g[0], DBy=g[1], DBz=g[2])
+
+
+SDL_LEAN = 64.0                                 # gemessen Hüfte links 80°
+
+
+def sdl_pose(e):
+    e = round(e, 4)
+    return sdl_at(SDL_LEAN * e, 0.10 * e, e)
+
+
+def sdl_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, sdl_pose(c(f / 48))) for f in (0, 10, 19, 29, 38)]
+    keys.append((48, 'O', sdl_pose(1.0)))
+    keys += [(f, 'D%d' % f, sdl_pose(1 - c((f - 53) / 43))) for f in (53, 62, 70, 79, 87)]
+    keys.append((96, 'T', sdl_pose(0.0)))
+    return timed(keys, 106)
+
+
+_SDL, _SDL_KEYS = sdl_poses()
+mv('ex-single-leg-deadlift-with-dumbbell', _SDL,
+   ('Stand auf dem linken Bein, Knie 15°; rechter Fuß 5 cm über dem Boden neben dem linken; Kurzhantel 12,5 kg in der '
+    'rechten Hand vor dem Oberschenkel, Neutralgriff.',
+    {'U19': 'Die linke Hüfte beugt, das rechte Bein hebt gestreckt nach hinten in die Rumpflinie; die Hantel sinkt '
+            'senkrecht vor das linke Schienbein.',
+     'O': 'Unten: Hüfte links 80° gebeugt, Becken waagrecht.',
+     'D70': 'Gesäß und hinterer Oberschenkel links ziehen zurück in den Stand.',
+     'T': 'Oben kurz stehen.'},
+    'Linker Fuß, Becken waagrecht, Rücken gerade.',
+    'Becken dreht auf; Rundrücken; Standknie streckt durch.'),
+   seq_of(_SDL_KEYS),
+   {'cam': [-3.4, -1.0, 1.00], 'target': [0.0, 0.05, 0.80], 'lens': 32},
+   props=[{'t': 'dumbbells', 'hand': 'R', 'axis': 'y'}], ground='none',
+   soll={'A': {'knieL': (15, 2)}, 'O': {'knieL': (15, 2), 'huefteL': (80, 3), 'knieR': (0, 3)}})
