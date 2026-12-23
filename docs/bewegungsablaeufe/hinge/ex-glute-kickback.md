@@ -18,8 +18,8 @@ vorn unten.
 
 ## Ablauf (eine Wiederholung 3,0 s je Seite)
 
-1. **Heben (0,0–1,0 s):** rechtes Knie hebt, Hüfte streckt 90 → 0°; Oberschenkel waagrecht, Unterschenkel senkrecht,
-   Fußsohle oben (Fuß 95 cm hoch).
+1. **Heben (0,0–1,0 s):** rechtes Knie hebt, Hüfte streckt 90 → 0°; Oberschenkel 13° unter der Waagrechten (in Linie mit dem
+   leicht geneigten Rumpf), Unterschenkel fast senkrecht, Fußsohle oben (Sprunggelenk 80 cm hoch).
 2. **Halten (1,0–1,6 s).**
 3. **Senken (1,6–3,0 s):** Knie bis 5 cm über den Boden.
 
@@ -27,8 +27,8 @@ vorn unten.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | Boden | 55 cm, 45 cm hinter der Hüfte | Bogen nach hinten oben |
-| Rechter Fuß | 15 cm | 95 cm | Bogen |
+| Rechtes Knie | Boden | 41 cm, 44 cm hinter der Hüfte | Bogen nach hinten oben |
+| Rechtes Sprunggelenk | 6 cm | 80 cm | Bogen |
 
 ## Bleibt ruhig
 

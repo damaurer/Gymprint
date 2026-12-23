@@ -1833,3 +1833,44 @@ mv('ex-glute-kickback-machine', _KM,
    {'cam': [-3.0, -0.6, 0.85], 'target': [0.0, 0.05, 0.70], 'lens': 32},
    props=km_props(), ground='none',
    soll={'A': {'huefteR': (90, 3), 'knieR': (90, 3)}, 'O': {'huefteR': (0, 3), 'knieR': (20, 3)}})
+
+
+# ---------- #2520 Glute Kickback (Vierfüßlerstand) ----------
+# Vierfüßlerstand wie Bird Dog (quad_stance: Schultern 58, Hüfte 50 cm); das rechte Bein hebt mit Knie 90° nach hinten
+# oben, Hüfte 90 → 0° zum Rumpf (Rumpf 77° geneigt: Oberschenkel oben 13° unter der Waagrechten), der Fuß geht aus
+# dem Fußrücken-Aufsatz in Neutralstellung, Sohle oben.
+def gkq_pose(e):
+    from ablauf_hip_abduction import QA_LEAN, quad_stance
+    e = round(e, 4)
+    p = quad_stance(0)
+    if e == 0:
+        return p
+    k = joint(p, 'shinR')
+    H = joint(p, 'thighR')
+    th0 = math.atan2(-(k[1] - H[1]), -(k[2] - H[2]))                  # Winkel aus der Senkrechten, + nach vorn
+    tt = th0 + (math.radians(-QA_LEAN - 4.0) - th0) * e                 # oben Hüfte 0° gemessen
+    ts = tt - math.radians(90.0)
+    d = lambda a: [0.0, -math.sin(a), -math.cos(a)]
+    p['thighR'] = dir_to('thighR', [-0.02 * (1 - e)] + d(tt)[1:])
+    s = d(ts)
+    al = math.radians(90.0 * e)
+    n = [0.0, s[2], -s[1]]
+    p['shinR'] = dir_to('shinR', s)
+    p['footR'] = dir_to('footR', [0.0, math.cos(al) * s[1] + math.sin(al) * n[1],
+                                  math.cos(al) * s[2] + math.sin(al) * n[2] - 0.25 * (1 - e)])
+    return p
+
+
+_GKQ, _GKQ_KEYS = _updown(gkq_pose, 24, 14, 34)
+mv('ex-glute-kickback', _GKQ,
+   ('Vierfüßlerstand auf der Matte: Hände schulterbreit unter den Schultern, Arme gestreckt, Knie unter der Hüfte, Knie '
+    '90°, Rücken waagrecht, Blick nach vorn unten.',
+    {'U10': 'Rechtes Knie hebt nach hinten oben, Kniewinkel bleibt 90°.',
+     'O': 'Oben: Hüfte gestreckt, Oberschenkel fast waagrecht, Fußsohle oben; halten.',
+     'D52': 'Senken, bis das Knie knapp über dem Boden ist.'},
+    'Rücken waagrecht, Becken, Kniewinkel 90°.',
+    'Hohlkreuz; Becken dreht auf.'),
+   seq_of(_GKQ_KEYS),
+   {'cam': [-2.6, 0.05, 0.70], 'target': [0.0, 0.0, 0.40], 'lens': 32},
+   props=[G.matte((0.0, -0.10), laengs='y')], ground='floor',
+   soll={'O': {'huefteR': (0, 3), 'knieR': (90, 3), 'becken_quer': (0, 3)}})
