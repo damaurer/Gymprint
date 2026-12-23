@@ -9,15 +9,18 @@ nah am Körper.
 
 ## Gerät und Aufbau
 
-[Schlingentrainer](../geraete/schlingentrainer.md), Anker 230 cm, Griffe auf 120 cm.
+[Schlingentrainer](../geraete/schlingentrainer.md) an der hinteren oberen Querstange eines Racks, Anker 225 cm; Gurte
+so lang, dass die Griffe bei gestreckten Armen 155 cm hoch sind.
 
 ## Ausgangsposition
 
-Fersen 40 cm vor der Ankerlinie, Körper gestreckt 50° zum Boden; Arme gestreckt, Neutralgriff.
+Fersen 40 cm vor der Ankerlinie, Körper gestreckt 50° zum Boden nach hinten gelehnt; Arme gestreckt in Linie mit den
+gespannten Gurten, Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Ziehen (0,0–1,0 s):** Griffe bis neben die Brust; Körper richtet sich auf 70° auf.
+1. **Ziehen (0,0–1,0 s):** Griffe bis neben die Brust; Körper richtet sich auf 77° auf (erst dann
+   halten die gespannten Gurte die Hände an der Brust).
 2. **Oben (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +28,7 @@ Fersen 40 cm vor der Ankerlinie, Körper gestreckt 50° zum Boden; Arme gestreck
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 105 cm | 130 cm | Bogen um die Fersen |
+| Schultergelenke | 114 cm | 141 cm | Bogen um die Fersen |
 
 ## Bleibt ruhig
 

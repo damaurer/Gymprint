@@ -3283,7 +3283,7 @@
   "motion": "a-rowing-stationary"
  },
  "ex-rowing-with-trx-band": {
-  "motion": "m-suspension-row"
+  "motion": "a-rowing-with-trx-band"
  },
  "ex-rubber-band-glute-kickback": {
   "motion": "a-rubber-band-glute-kickback"

@@ -2614,3 +2614,57 @@ mv('ex-rowing-seated-narrow-grip', _LPN,
    seq_of(_LPN_KEYS),
    {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
    props=rz_props(_LPN['A'], 'p:VC', [_LPN['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props())
+
+
+# ---------- #2638 Rudern am Schlingentrainer im Stand ----------
+# Wie #2613 (irs_body: gestreckt von den Fersen, Zehen hoch), steil: Anker 225 cm, 40 cm vor den Fersen (−y). Start
+# Körper 50° zum Boden, Arme gestreckt in Linie mit den Gurten; Zug: Hände neben die Brust (12 cm entlang des Rumpfs
+# zu den Füßen, 12 cm davor), dabei richtet sich der Körper auf, bis die gespannten Gurte die Hände dort halten (77°).
+# Das Rack steht hinter dem Anker (vor der Figur), der Gurt hängt an seiner hinteren oberen Querstange.
+TRX_A = (-0.40, 2.25)                          # Gurt um die hintere obere Querstange des Racks
+TRX_TH = (50.0, 77.31)                         # _bis: Hände oben auf dem Kreis der gespannten Gurte
+TRX_DN, TRX_UP = 0.12, 0.12
+
+
+def trx_grip_end():
+    S = joint(irs_body(TRX_TH[1]), 'upperarmR')
+    t = math.radians(TRX_TH[1])
+    return [S[0] - 0.03, S[1] - TRX_DN * math.cos(t) - TRX_UP * math.sin(t),
+            S[2] - TRX_DN * math.sin(t) + TRX_UP * math.cos(t)]
+
+
+def trx_grips():
+    S0 = joint(irs_body(TRX_TH[0]), 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    v = [TRX_A[0] - S0[1], TRX_A[1] - S0[2]]
+    n = math.hypot(v[0], v[1])
+    return [S0[0] - 0.03, S0[1] + L * v[0] / n, S0[2] + L * v[1] / n], trx_grip_end()
+
+
+def trx_pose(e):
+    e = round(e, 4)
+    ay, az = TRX_A
+    g0, g1 = trx_grips()
+    p = irs_body(TRX_TH[0] + (TRX_TH[1] - TRX_TH[0]) * e)
+    a0, a1 = math.atan2(g0[2] - az, g0[1] - ay), math.atan2(g1[2] - az, g1[1] - ay)
+    r = math.hypot(g0[1] - ay, g0[2] - az)
+    a = a0 + (a1 - a0) * e
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, [sx * abs(g0[0]), ay + r * math.cos(a), az + r * math.sin(a)], [sx * 1.0, 0.5, -0.6])
+    return retract(p, 8.0 * e) if e else p
+
+
+_TRX, _TRX_KEYS = _updown(trx_pose, 24, 7, 41)
+mv('ex-rowing-with-trx-band', _TRX,
+   ('Schlingentrainer an der hinteren Querstange des Racks, Anker 225 cm, 40 cm vor den Fersen; Fersen am Boden, Körper '
+    'gestreckt 50° zum Boden nach hinten gelehnt; Arme gestreckt in Linie mit den Gurten, Neutralgriff.',
+    {'O': 'Ziehen: Hände neben die Brust, Ellbogen nach hinten; der Körper richtet sich dabei auf 77° auf; '
+          'Schulterblätter zusammen; kurz halten.',
+     'D39': 'Zurück, bis die Arme gestreckt sind.'},
+    'Körperlinie.',
+    'Hüfte knickt.'),
+   seq_of(_TRX_KEYS),
+   {'cam': [-3.2, 0.30, 1.10], 'target': [0.0, 0.20, 1.10], 'lens': 28},
+   props=G.rack(0.0, TRX_A[0] - 1.175, ablage=0.30) + [G.rohr([0.0, TRX_A[0], 2.28], [0.0, TRX_A[0], TRX_A[1]],
+                                                               0.012, G.SCHWARZ)] +
+   G.schlingentrainer((0.0, TRX_A[0], TRX_A[1]), stange=0))
