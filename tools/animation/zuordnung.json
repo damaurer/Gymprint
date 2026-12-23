@@ -703,7 +703,7 @@
   "motion": "m-shrug-cable"
  },
  "ex-cable-tri-extension-external-rotation": {
-  "motion": "m-cable-tri-er"
+  "motion": "a-cable-tri-extension-external-rotation"
  },
  "ex-cable-tri-extension-internal-rotation": {
   "motion": "m-cable-tri-ir"

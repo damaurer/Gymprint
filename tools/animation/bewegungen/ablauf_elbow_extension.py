@@ -660,3 +660,77 @@ mv('ex-cable-rope-overhead-triceps-extension', _RO,
    props=G.mit_seil(_ro_t, seil_len(_RO['A'], RO_ROLLE, 'RC')) + rope_props(),
    soll={'O': {'griffR': (None, None, 148), 'rumpf': (0, 2)},
          'A': {'ellbogenR': (0, 5), 'griffR': (None, None, 205)}})
+
+
+def elbow_for(p, sd, hands, near=None, k=0.05):
+    """Ellbogenpunkt, von dem aus alle Griffpunkte hands (Welt) genau eine Unterarmlänge entfernt sind (Oberarm fest,
+    nur der Unterarm schwenkt); unter den Lösungen die, die dem Punkt near (Standard: senkrecht unter der Schulter)
+    am nächsten liegt. Gittersuche, dann Verfeinerung."""
+    S = joint(p, 'upperarm' + sd)
+    l1 = CA['_blen']('upperarm' + sd)
+    l2 = CA['_arm_len'](sd) - l1
+    near = near or [S[0], S[1], S[2] - l1]
+
+    def E(t, f):
+        return [S[0] + l1 * math.sin(t) * math.cos(f), S[1] + l1 * math.sin(t) * math.sin(f), S[2] - l1 * math.cos(t)]
+
+    def cost(t, f):
+        e = E(t, f)
+        return sum((math.dist(e, h) - l2) ** 2 for h in hands) + k * math.dist(e, near) ** 2 * 0.01
+    best = min(((cost(t, f), t, f) for t in [i * math.pi / 60 for i in range(61)]
+                for f in [j * math.pi / 60 for j in range(-60, 60)]))
+    _, t, f = best
+    step = math.pi / 60
+    for _ in range(40):
+        step *= 0.7
+        cands = [(cost(t + a, f + b), t + a, f + b) for a in (-step, 0, step) for b in (-step, 0, step)]
+        _, t, f = min(cands)
+    return E(t, f)
+
+
+def swing_forearm(p, sd, E, h0, h1, e):
+    """Oberarm zum Ellbogen E, Unterarm schwenkt auf dem Großkreis um E von Griff h0 nach h1 (e = 0…1)."""
+    l2 = CA['_arm_len'](sd) - CA['_blen']('upperarm' + sd)
+    a = CX['_norm']([h0[i] - E[i] for i in range(3)])
+    b = CX['_norm']([h1[i] - E[i] for i in range(3)])
+    w = math.acos(max(-1.0, min(1.0, sum(a[i] * b[i] for i in range(3)))))
+    if w < 1e-6:
+        d = a
+    else:
+        d = [(math.sin((1 - e) * w) * a[i] + math.sin(e * w) * b[i]) / math.sin(w) for i in range(3)]
+    S = joint(p, 'upperarm' + sd)
+    return dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, [E[i] - S[i] for i in range(3)]),
+                      'forearm' + sd: dir_to('forearm' + sd, d), 'hand' + sd: dir_to('hand' + sd, d)})
+
+
+# ---------- #2737 Trizepsstrecken am Kabel mit Außendrehung ----------
+# Stand hüftbreit, linke Seite 60 cm neben dem Turm (Rolle tief, Einhandgriff). Rechter Oberarm steht still, 14°
+# abgespreizt und 10° vor (so endet der gestreckte Arm mit der Hand 15 cm neben dem rechten Oberschenkel); Ellbogen
+# 100° gebeugt, Unterarm quer vor dem Körper nach links vorn, Hand vor dem unteren Brustbein. Der Unterarm dreht nach
+# außen und streckt nach rechts unten (Bogen in der Ebene aus Oberarm und Beugerichtung).
+ER_U = (-math.sin(math.radians(14)), -math.sin(math.radians(10)), -math.cos(math.radians(14)) * math.cos(math.radians(10)))
+ER_BEND = (0.85, -0.53, 0.0)
+ER_ROLLE = (0.60, -0.10, 0.10)
+
+
+def er_pose(e):
+    p = CX['fly_upper'](st_body(), 'R', list(ER_U), round(100.0 * (1 - e), 3), list(ER_BEND))
+    p = CA['twist_arms'](p, round(-60.0 + 60.0 * e, 3), 'R')
+    return hang_arm(p, 'L')
+
+
+_ER, _ER_KEYS = _updown(er_pose, s(0.9), s(0.4), s(1.5))
+mv('ex-cable-tri-extension-external-rotation', _ER,
+   ('Kabelturm links neben der Person (60 cm), Rolle tief, Einhandgriff; Stand hüftbreit; rechter Oberarm am Körper, '
+    'Ellbogen 100° gebeugt, Hand am Griff quer vor dem Körper links vor dem unteren Brustbein '
+    f'({grip(_ER["A"])[2]:.0f} cm).',
+    {'O': 'Der Unterarm dreht nach außen und streckt nach rechts unten; die Hand endet 15 cm neben dem rechten '
+          f'Oberschenkel ({grip(_ER["O"])[2]:.0f} cm); kurz halten.',
+     'A': 'Zurück vor den Körper.'},
+    'Oberarm, Schulter, Rumpf.', 'Füße am Boden.'),
+   seq_of(_ER_KEYS),
+   {'cam': [-0.6, -3.2, 1.20], 'target': [0.15, 0.0, 1.00], 'lens': 32},
+   props=G.mit_seil(G.kabelturm(list(ER_ROLLE), 'links', 'handR', last=2), math.dist(ER_ROLLE, world(grip(_ER['A']))))
+   + [CX['d_griff']('R')],
+   soll={'A': {'ellbogenR': (100, 2), 'griffR': (4, 20, 119)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (-31, 9, 87)}})
