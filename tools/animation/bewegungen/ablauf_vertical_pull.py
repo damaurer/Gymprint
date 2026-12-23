@@ -949,3 +949,32 @@ mv('ex-commando-pull-ups', _CM,
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 165)},
          'OL': {'ellbogenR': (153, 4), 'schulterR': (None, None, 204), 'kopf': (15, None, None)},
          'OR': {'kopf': (-15, None, None)}})
+
+
+# ---------- #2666 Kurzhantel-Pullover quer zur Bank ----------
+# Wie #2659 quer über der Flachbank (CBP_BASE), Ellbogen fest 15°; Hantel (Griffmitte) über der Brust auf 108 cm,
+# im Bogen hinter den Kopf bis 48 cm.
+XBP_EL = 15.0
+XBP_PSI0 = _bis(lambda s: po_arms(CBP_BASE, s, XBP_EL, CBP_GX, 'R')[1][2] - 1.08, -90.0, 0.0)
+XBP_PSI1 = po_psi_at(CBP_BASE, 0.48, XBP_EL, CBP_GX)
+
+
+def xbp_pose(e):
+    p, g = po_arms(CBP_BASE, XBP_PSI0 + (XBP_PSI1 - XBP_PSI0) * round(e, 4), XBP_EL, CBP_GX)
+    return db_heads(db_axis(p, g))
+
+
+_XBP, _XBP_KEYS = _updown(xbp_pose, 43, 10, 43)
+mv('ex-cross-bench-dumbbell-pullovers', _XBP,
+   ('Quer über der Flachbank, nur die Schultern auf dem Polster, Becken 35 cm, Füße flach; eine Kurzhantel senkrecht, '
+    'beide Handflächen unter der oberen Scheibe; Arme bis auf 15° gestreckt, Hantel 108 cm über der Brust.',
+    {'O': 'Senken: Hantel im Bogen über das Gesicht hinter den Kopf bis 48 cm, 58 cm hinter den Schultern.',
+     'O2': 'Unten kurz.',
+     'D62': 'Zurück im selben Bogen über die Brust.'},
+    'Ellbogenwinkel, Becken, Füße.',
+    'Ellbogen beugen und strecken.'),
+   seq_of(_XBP_KEYS),
+   {'cam': [-3.0, -0.20, 0.75], 'target': [0.0, -0.20, 0.60], 'lens': 32},
+   props=HG['ht_bench']() + db_props(),
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': (None, None, 108)},
+         'O': {'ellbogenR': (15, 3), 'griffR': (None, -58, 48)}})

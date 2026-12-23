@@ -13,11 +13,12 @@ Ohren sind, zurück über die Brust.
 
 ## Ausgangsposition
 
-Wie [Pullover](ex-pullover.md).
+Wie [Pullover](ex-pullover.md): quer über der Bank, nur die Schultern auf dem Polster (Schultergelenke 56 cm), Hüfte 35 cm,
+Füße flach; Arme bis auf 15° gestreckt, Griff der Hantel 108 cm über der Brust.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Senken (0,0–1,8 s):** Hantel 108 → 48 cm, hinter den Kopf.
+1. **Senken (0,0–1,8 s):** Hantel 108 → 48 cm, hinter den Kopf (58 cm hinter den Schultern).
 2. **Unten (1,8–2,2 s).**
 3. **Zurück (2,2–4,0 s).**
 

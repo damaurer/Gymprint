@@ -956,7 +956,7 @@
   "motion": "m-neck-circles-ccw"
  },
  "ex-cross-bench-dumbbell-pullovers": {
-  "motion": "m-pullover-db"
+  "motion": "a-cross-bench-dumbbell-pullovers"
  },
  "ex-cross-body-cable-y-raise": {
   "motion": "m-cross-body-y"
