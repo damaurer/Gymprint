@@ -1127,3 +1127,79 @@ mv('ex-cable-preacher-curl', _PRC,
    + kabel_stange(),
    soll={'A': {'ellbogenR': (15, 3), 'ellbogenL': (15, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}},
          'O': {'ellbogenR': (125, 3), 'ellbogenL': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
+
+
+# ---------- #2819 Handgelenkcurl am Kabelzug ----------
+# Kniestand hinter einer quer stehenden Flachbank, Blick zum Turm; die Unterarme liegen waagerecht auf dem Polster
+# (Achse 3,5 cm über der Oberseite, 44 cm), Ellbogen an der hinteren Kante, Handgelenke an der vorderen Kante, Hände
+# darüber hinaus; Untergriff 35 cm. Damit die Oberarme vom Schultergelenk bis zu den Ellbogen reichen, ist der
+# Oberkörper KW_LEAN vorgeneigt (Schultergelenke 70 cm hoch).
+from lib import _blen as _blen_lib
+KW_THIGH = 10.0
+KW_AX_Z = 0.475
+KW_HALF = 0.175
+
+
+def kw_body(lean):
+    from ablauf_anti_extension import kneel
+    return kneel(KW_THIGH, lean, head=lean - 25.0)
+
+
+def kw_lean(sz=0.70):
+    lo, hi = 0.0, 89.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if joint(kw_body(m), 'upperarmR')[2] > sz:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 3)
+
+
+KW_LEAN = 55.0                     # wird unten aus kw_lean() gesetzt
+
+
+def kw_points(p, sd):
+    """Ellbogen E und Handgelenk W (Welt) für Seite sd."""
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    l1, l2 = _blen_lib('upperarm' + sd), _blen_lib('forearm' + sd)
+    ex = sx * 0.15
+    h = math.sqrt(l1 * l1 - (S[2] - KW_AX_Z) ** 2 - (ex - S[0]) ** 2)
+    E = [ex, S[1] - h, KW_AX_Z]
+    dx = sx * KW_HALF - ex
+    W = [sx * KW_HALF, E[1] - math.sqrt(l2 * l2 - dx * dx), KW_AX_Z]
+    return S, E, W
+
+
+def kw_pose(w, pt='BB'):
+    p = kw_body(KW_LEAN)
+    for sd in 'RL':
+        S, E, W = kw_points(p, sd)
+        pole = [E[i] - (S[i] + W[i]) / 2 for i in range(3)]
+        p = arm_wrist(p, sd, W, pole, [0.0, 0.0, 1.0], round(w, 3))
+    gl, gr = grip(p, 'L'), grip(p, 'R')
+    return dict(p, **{pt + 'x': 0.0, pt + 'y': round((gl[1] + gr[1]) / 2, 4), pt + 'z': round((gl[2] + gr[2]) / 2, 4)})
+
+
+KW_LEAN = kw_lean()
+_kw_S, _kw_E, _kw_W = kw_points(kw_body(KW_LEAN), 'R')
+KW_BENCH_Y = round((_kw_E[1] + _kw_W[1]) / 2, 4)              # Polster 29 cm tief: Ellbogen und Handgelenk an den Kanten
+KW_ROLLE = [0.0, round(KW_BENCH_Y - 0.145 - 0.45, 4), 0.10]
+_KW, _KW_SEQ = track(kw_pose, ('A', 0.0), [('D', 24, -60.0), ('U', 24, 60.0), ('U2', 10, 60.0), ('A', 14, 0.0)])
+mv('ex-cable-wrist-curl', _KW,
+   ('Flachbank quer vor dem Kabelturm (Rolle tief, 10 cm; gerade Stange), vordere Kante 45 cm vor dem Turm. Kniestand '
+    'hinter der Bank, Blick zum Turm; Oberkörper %d° vor, die Unterarme liegen der Länge nach auf dem Polster '
+    '(Ellbogen an der hinteren, Handgelenke an der vorderen Kante), Hände darüber hinaus; Untergriff, Handmitten 35 cm, '
+    'Handgelenke gerade.' % round(KW_LEAN),
+    {'D': 'Handgelenke 60° nach unten strecken, die Stange sinkt um 6 cm (41 cm).',
+     'U': 'Handgelenke bis 60° nach oben beugen, die Stange steigt auf 54 cm; kurz halten.',
+     'A': 'Zurück, Handgelenke gerade.'},
+    'Unterarme auf dem Polster, Oberkörper.', 'Knie und Fußrücken am Boden.'),
+   seq_of(_KW_SEQ), cam_front_right(60, 0.75, dist=2.8, target=(0.0, KW_BENCH_Y, 0.50)),
+   props=G.flachbank(0.0, KW_BENCH_Y, laengs='x')
+   + turm_vorn(KW_ROLLE, 'p:BB', round(math.dist(KW_ROLLE, [_KW['A']['BB' + k] for k in 'xyz']), 4), last=1)
+   + kabel_stange(),
+   soll={'A': {'griffR': {'xyz': (None, None, 47), 'tol': 3}},
+         'D': {'griffR': {'xyz': (None, None, 41), 'tol': 2}},
+         'U': {'griffR': {'xyz': (None, None, 54), 'tol': 2}}})

@@ -717,7 +717,7 @@
   "motion": "a-cable-woodchoppers"
  },
  "ex-cable-wrist-curl": {
-  "motion": "m-wrist-curl-seated"
+  "motion": "a-cable-wrist-curl"
  },
  "ex-cable-y-raise": {
   "motion": "m-cable-y-raise"
