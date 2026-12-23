@@ -4824,3 +4824,51 @@ mv('ex-weighted-ball-hyperextension', _WBH,
    props=[{'t': 'ball', 'r': 0.325, 'pt': 'BALL', 'color': '#3B4A6B'},
           {'t': 'line', 'from': 'p:PM', 'to': 'p:PN', 'r': 0.10, 'color': '#24272F'}],
    soll={'A': {'rumpf': (130, 2), 'knieR': (2, 3)}, 'O': {'rumpf': (80, 2)}})
+
+
+# ---------- #2587 Kreuzheben breit mit gestreckten Beinen ----------
+# lb_pull im breiten Stand (Fersen 70 cm, Fußspitzen 20° außen), Obergriff 52 cm zwischen den Beinen, Knie fest 15°.
+# Mit dem Gesäß 30 cm hinten erreichen die gestreckten Arme die Stange auf 22,5 cm bei Rumpf 89° (WSL_LOW, gelöst);
+# oben Rumpf 4°. Absenken bis 26 cm (Scheiben knapp über dem Boden), dann kurz aufsetzen.
+WSL_LOW = (84.96, 0.30)
+WSL_E26 = 0.0414                                # wsl_hover(): Stange 26 cm
+
+
+def wsl_pose(lean, hy):
+    return OL['lb_pull'](15.0, round(lean, 3), round(hy, 4), gx=0.26, x=0.35, out=20.0)
+
+
+def wsl_at(e):
+    e = round(e, 4)
+    return wsl_pose(WSL_LOW[0] + (4.0 - WSL_LOW[0]) * e, WSL_LOW[1] * (1 - e))
+
+
+def wsl_hover():
+    """e, bei dem die Stange 26 cm hoch steht."""
+    return round(_bis(lambda e: wsl_at(e)['BBz'] - 0.26, 0.0, 0.3), 4)
+
+
+def wsl_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    h = WSL_E26
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, wsl_at(c(f / 38))) for f in (0, 8, 15, 23, 30)]
+    keys.append((38, 'O', wsl_at(1.0)))
+    keys += [(f, 'D%d' % f, wsl_at(1 - (1 - h) * c((f - 48) / 48))) for f in (48, 58, 67, 77, 86)]
+    keys.append((96, 'H', wsl_at(h)))
+    return timed(keys, 100)
+
+
+_WSL, _WSL_KEYS = wsl_poses()
+mv('ex-wide-stance-stiff-legs', _WSL,
+   ('Langhantel mit 2 × 20-kg-Bumpern (Stange 22,5 cm); breiter Stand, Fersen 70 cm, Fußspitzen 20° außen; Gesäß weit '
+    'hinten, Knie 15°, Rumpf fast waagrecht; Obergriff 52 cm zwischen den Beinen, Arme gestreckt.',
+    {'U15': 'Hüfte nach vorn, aufrichten; die Arme hängen gestreckt, die Stange steigt senkrecht.',
+     'O': 'Oben: aufrecht, Knie weiter 15°, Stange 79 cm.',
+     'D67': 'Gesäß zurück, absenken bis knapp über den Boden.',
+     'H': 'Scheiben 3 cm über dem Boden, kurz aufsetzen.'},
+    'Kniewinkel, Rücken.',
+    'Knie beugen zur Kniebeuge.'),
+   seq_of(_WSL_KEYS),
+   {'cam': [-2.4, -2.4, 0.90], 'target': [0.0, 0.0, 0.60], 'lens': 32},
+   props=G.langhantel('BB', scheibe=DB_PLATE), ground='none',
+   soll={'A': {'knieR': (15, 2), 'fussabstand': (70, 2)}, 'O': {'knieR': (15, 2)}})
