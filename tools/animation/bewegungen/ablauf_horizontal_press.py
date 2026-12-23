@@ -5535,3 +5535,55 @@ mv('ex-smith-machine-bench-press', _FSM,
    {'cam': [-2.2, -1.6, 1.5], 'target': [0.0, 0.20, 0.70], 'lens': 30},
    props=G.multipresse(round(FSM_YB, 4), 'BB', scheiben=1)
    + G.flachbank(0.0, round(joint(_FSM_P, 'head')[1] + 0.25 - 0.61, 4), oben=BP_BENCH))
+
+
+# ---------- #3021 Enges Bankdrücken an der Multipresse ----------
+# Wie #2922 (bpn_*: Flachbank 44 cm, Obergriff 40 cm, Ellbogen 20° abgespreizt), aber in der Multipresse (#1904): die
+# Führung hält die Stange senkrecht über der unteren Brust, dort wo sie unten mit senkrechten Unterarmen aufliegt
+# (BPN_YB, 68 cm). Oben so hoch, wie beide Arme gestreckt reichen (Stangenmitte etwas nach links wie dsm_top); was der
+# längere linke Arm dann noch höher reicht, gleicht die linke Hand aus (wie BPN_DZ).
+def csm_top():
+    lo, hi = -0.03, 0.03
+    for _ in range(30):
+        dx = (lo + hi) / 2
+        d = bp_reach(_BP_P, 'L', dx + BPN_GX, BPN_YB) - bp_reach(_BP_P, 'R', dx - BPN_GX, BPN_YB)
+        lo, hi = (dx, hi) if d > 0 else (lo, dx)
+    zl = bp_reach(_BP_P, 'L', dx + BPN_GX, BPN_YB)
+    zr = bp_reach(_BP_P, 'R', dx - BPN_GX, BPN_YB)
+    return [dx, BPN_YB, min(zl, zr)], zl - min(zl, zr)
+
+
+CSM_TOP, CSM_DZ = csm_top()
+
+
+def csm_pose(e):
+    e = round(e, 4)
+    bar = [CSM_TOP[0] * (1 - e), BPN_YB, CSM_TOP[2] + (BP_LOW - CSM_TOP[2]) * e]
+    l1, l2 = bp_lengths()
+    p = _BP_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E = [sx * BPN_EX, BPN_YB, BP_LOW - l2]
+        z = bar[2] + (CSM_DZ * (1 - e) if sd == 'L' else 0.0)
+        p = CA['arm_exact'](p, sd, [bar[0] + sx * BPN_GX, bar[1], z], [E[i] - S[i] for i in range(3)])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+_CSM, _CSM_KEYS = _updown(csm_pose, 34, 5, 24)
+_CSM['P'] = csm_pose(0.0)
+_CSM_KEYS = _CSM_KEYS + [('P', 9)]
+mv('ex-smith-machine-close-grip-bench-press', _CSM,
+   ('Rückenlage auf der Flachbank (44 cm) mittig in der Multipresse; Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Obergriff 40 cm, Stange aus den Haken gedreht senkrecht über der unteren Brust (110 cm), '
+    'Arme gestreckt.',
+    {'O': 'Senken: Stange senkrecht in der Führung auf die untere Brust (68 cm), Ellbogen nah am Körper (20° '
+          'abgespreizt), Unterarme unten senkrecht.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: senkrecht nach oben, bis die Arme gestreckt sind.',
+     'P': 'Oben kurz halten.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen weit abgespreizt.'),
+   seq_of(_CSM_KEYS),
+   {'cam': [-2.4, -1.3, 1.4], 'target': [0.0, 0.15, 0.65], 'lens': 30},
+   props=G.multipresse(round(BPN_YB, 4), 'BB', scheiben=1)
+   + G.flachbank(0.0, round(joint(_BP_P, 'head')[1] + 0.25 - 0.61, 4), oben=BP_BENCH))
