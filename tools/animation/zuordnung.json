@@ -1719,7 +1719,7 @@
   "motion": "a-hangclean"
  },
  "ex-hanging-bar-good-morning": {
-  "motion": "m-good-morning-hanging"
+  "motion": "a-hanging-bar-good-morning"
  },
  "ex-hanging-knee-raise": {
   "motion": "a-hanging-knee-raise"

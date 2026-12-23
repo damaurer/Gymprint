@@ -18,15 +18,15 @@ Wie [Good Morning von den Pins](ex-good-morning-off-pins.md); die Stange hängt 
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Aufrichten (0,0–1,6 s):** Stange hebt aus den Schlaufen 100 → 140 cm, Ketten werden schlaff (durchhängend).
+1. **Aufrichten (0,0–1,6 s):** Stange hebt aus den Schlaufen 100 → 144 cm, die leeren Schlaufen hängen weiter an den Ketten.
 2. **Oben (1,6–2,0 s).**
-3. **Zurück (2,0–4,0 s):** bis die Ketten wieder straff sind.
+3. **Zurück (2,0–4,0 s):** bis die Stange wieder in den Schlaufen liegt.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 100 cm | 140 cm | Bogen |
+| Stange | 100 cm | 144 cm | Bogen um die Hüfte, über der Fußmitte |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Stange pendelt in den Ketten.
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Von rechts, 25° von vorn, erhöht (Höhe 240 cm): im flachen Profil verdeckt die Scheibe den Rumpf.

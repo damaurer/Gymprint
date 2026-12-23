@@ -1119,12 +1119,13 @@ mv('ex-deadlift-with-bands', _DBD,
 CH_X = 0.63
 
 
-def chain_links(a, b, pitch=0.04):
-    """Kettenglieder flach am Boden von a nach b: abwechselnd hochkant (ein Strich) und flach (zwei Striche)."""
+def chain_links(a, b, pitch=0.04, w=None):
+    """Kettenglieder von a nach b (Standard flach am Boden): abwechselnd hochkant (ein Strich) und flach (zwei Striche,
+    quer in Richtung w)."""
     d = math.dist(a, b)
     n = max(1, int(d / pitch))
     u = [(b[i] - a[i]) / d for i in range(3)]
-    w = [-u[1], u[0], 0.0]
+    w = w or [-u[1], u[0], 0.0]
     out = []
     for k in range(n):
         p0 = [a[i] + u[i] * (k * pitch + 0.004) for i in range(3)]
@@ -2066,3 +2067,33 @@ mv('ex-hamstring-kicks',
    {'cam': [-3.2, -1.2, 1.10], 'target': [0.0, -0.35, 0.95], 'lens': 30},
    ground='floor',
    soll={'RT': {'huefteR': (110, 3), 'knieR': (0, 3)}, 'LT': {'huefteL': (110, 3), 'knieL': (0, 3)}})
+
+
+# ---------- #2526 Good Morning an hängender Stange ----------
+# Bewegung wie #2522 (gmp_pose); die Stange liegt unten in zwei Kettenschlaufen, die vom oberen Längsholm des Racks
+# hängen (Unterkante der Schlaufe 97,5 cm); beim Aufrichten hebt sie heraus, die leeren Schlaufen hängen weiter.
+def hbg_props():
+    out = G.langhantel('BB', scheibe=DB_PLATE) + G.rack(0.0, -0.55, ablage=0.30)
+    y, z0 = -0.06, gmp_pose(0.0)['BBz']
+    for sx in (-1, 1):
+        x = sx * 0.62
+        out += chain_links([x, y, 2.25], [x, y, z0 + 0.05], w=[1.0, 0.0, 0.0])
+        for a, b in (([x, y - 0.025, z0 + 0.05], [x, y - 0.025, z0 - 0.016]),
+                     ([x, y - 0.025, z0 - 0.016], [x, y + 0.025, z0 - 0.016]),
+                     ([x, y + 0.025, z0 - 0.016], [x, y + 0.025, z0 + 0.05])):
+            out.append(G.rohr(a, b, 0.008, G.METALL, 0.6))                          # Schlaufe aus Ketten
+    return out
+
+
+mv('ex-hanging-bar-good-morning', _GMP,
+   ('Im Power Rack vorgebeugt unter der Langhantel (2 × 20 kg), die in zwei Kettenschlaufen vom oberen Holm hängt '
+    '(Stange 99 cm): Rumpf 80° vor, Knie 15°, Stange tief auf den hinteren Schultern, Hände 85 cm.',
+    {'U16': 'Hüfte streckt, die Stange hebt aus den Schlaufen.',
+     'O': 'Oben: aufrecht, Stange 144 cm, die leeren Schlaufen hängen.',
+     'D68': 'Langsam vorbeugen, bis die Stange wieder in den Schlaufen liegt.'},
+    'Rücken.',
+    'Stange pendelt in den Ketten.'),
+   seq_of(_GMP_KEYS),
+   {'cam': [-2.9, -1.3, 2.40], 'target': [0.0, 0.0, 0.80], 'lens': 30},
+   props=hbg_props(), ground='floor',
+   soll={'A': {'knieR': (15, 3), 'rumpf': (80, 3)}, 'O': {'rumpf': (5, 3)}})
