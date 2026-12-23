@@ -2181,3 +2181,52 @@ mv('ex-neutral-grip-lat-pulldown', _NGL,
    props=lz_props(_NGL['A'], aufsatz=G.parallelgriff('LB'), saeule=0.60),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-15, 3), 'griffR': (None, None, 165)},
          'O': {'griffR': (None, None, 110)}})
+
+
+# ---------- #2692 Einarmiger Klimmzug mit Handtuch ----------
+# Rechte Hand Untergriff an der Stange (OAC_RX), Handtuch über der Stange bei OAC_TX, linke Hand 40 cm darunter (fest);
+# Oberkörper 30° zurück, Knie 60°. Die rechte Schulter steigt unter der rechten Hand.
+OAC_RX, OAC_TX = -0.08, 0.30
+OAC_TOWEL = (OAC_TX, 0.0, BAR - 0.40)
+
+
+def oac_pose(z, y=0.0):
+    from ablauf_lib import body
+    p = bl_legs(body((0.0, 0.0, 1.0), -30.0), 0.0, 60.0)
+    S = joint(p, 'upperarmR')
+    p = dict(p, dx=p['dx'] + OAC_RX - S[0], dy=p['dy'] + y - S[1], dz=p['dz'] + z - S[2])
+    p = CA['arm_exact'](p, 'R', [OAC_RX, 0.0, BAR], [-1.0, -0.6, -0.4])
+    p = CA['arm_exact'](p, 'L', list(OAC_TOWEL), [1.0, -0.2, -1.0])
+    return palms(p, GRIP_WANT['unter']['R'], GRIP_WANT['neutral']['L'])
+
+
+OAC_Z0 = 1.6250
+
+
+def _OAC_at(e):
+    return oac_pose(round(OAC_Z0 + (2.14 - OAC_Z0) * e, 4))
+
+
+def oac_towel_props():
+    """Handtuch über der Stange: 10 cm breites Band, hinten 50 cm hängend, vorn bis in die linke Hand."""
+    c = '#D8D2C4'
+    x0, x1 = OAC_TX - 0.05, OAC_TX + 0.05
+    return [G.quader(x0, x1, -0.02, 0.02, BAR - 0.50, BAR + 0.02, c),
+            G.quader(x0, x1, -0.035, -0.015, BAR - 0.40, BAR, c)]
+
+
+_OAC, _OAC_KEYS = _updown(_OAC_at, 43, 10, 53)
+mv('ex-one-arm-chin-up', _OAC,
+   ('Klimmzugstange, Handtuch über die Stange gelegt; rechte Hand im Untergriff an der Stange, linke Hand am Handtuch '
+    '40 cm unter der Stange; rechter Arm gestreckt, Oberkörper 30° zurück, Brust raus, Knie 60° gebeugt.',
+    {'O': 'Zug: rechter Ellbogen beugt und zieht nach unten an die Rippen, linke Hand hilft nur wenig; Kinn über die '
+          'Stange (Schultergelenke 214 cm).',
+     'O2': 'Oben kurz.',
+     'D53': 'Langsam absenken, bis der rechte Arm gestreckt ist.'},
+    'Linke Hand am Handtuch, Knie gebeugt.',
+    'Schwung; mit der linken Hand die Arbeit machen.'),
+   seq_of(_OAC_KEYS),
+   {'cam': [-2.9, -2.6, 1.70], 'target': [0.0, 0.0, 1.80], 'lens': 32},
+   props=G.klimmzugstange(0.0) + oac_towel_props(),
+   soll={'A': {'ellbogenR': (3, 3), 'rumpf': (-29, 3), 'schulterR': (None, 0, 163)},
+         'O': {'schulterR': (None, 0, 214)}})

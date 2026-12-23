@@ -18,7 +18,7 @@ Brust raus; Knie 60° gebeugt.
 
 ## Ablauf (eine Wiederholung je Seite 4,4 s)
 
-1. **Zug (0,0–1,8 s):** rechter Ellbogen beugt bis 130°, zieht nach unten an die Rippen; linke Hand hilft so wenig wie
+1. **Zug (0,0–1,8 s):** rechter Ellbogen beugt bis 163°, zieht nach unten an die Rippen; linke Hand hilft so wenig wie
    nötig und rutscht nicht; Kinn über die Stange (Schultergelenke 214 cm).
 2. **Oben (1,8–2,2 s).**
 3. **Absenken (2,2–4,4 s).** Danach Seiten tauschen.

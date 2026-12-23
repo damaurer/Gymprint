@@ -2654,7 +2654,7 @@
   "motion": "m-lat-wall-arm"
  },
  "ex-one-arm-chin-up": {
-  "motion": "m-pullup-one-arm"
+  "motion": "a-one-arm-chin-up"
  },
  "ex-one-arm-dumbbell-bench-press": {
   "motion": "m-db-bench-one"
