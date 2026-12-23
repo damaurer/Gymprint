@@ -3132,7 +3132,7 @@
   "motion": "a-reverse-band-power-squat"
  },
  "ex-reverse-band-sumo-deadlift": {
-  "motion": "m-sumo-deadlift-revbands"
+  "motion": "a-reverse-band-sumo-deadlift"
  },
  "ex-reverse-barbell-curl": {
   "motion": "m-curl-stand"

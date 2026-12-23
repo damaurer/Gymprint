@@ -3428,3 +3428,72 @@ mv('ex-reverse-band-deadlift', _RBD,
    {'cam': [-1.9, -3.1, 1.70], 'target': [0.0, 0.0, 0.85], 'lens': 28},
    props=G.rack(0.0, -0.60, ablage=0.15) + G.langhantel('BB', scheibe=RD_PLATE) + G.rack_band_oben('BB', y=-0.10),
    ground='none', soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
+
+
+# ---------- Sumo-Kreuzheben mit Langhantel (Baukasten) ----------
+# Fersen SU_X·2 auseinander, Fußspitzen 45° außen (Sprunggelenke auf y = 0), Knie über den Fußspitzen (Pol entlang der
+# Füße). Stange über der Fußmitte (SU_BAR_Y) an den Schienbeinen, Hände 35 cm auseinander innen an den Beinen; das
+# Becken ist so verschoben, dass die Schultergelenke senkrecht über der Stange liegen, die Arme hängen gestreckt.
+SU_BAR_Y = -0.06
+SU_GX = 0.175
+
+
+def su_body(hz, lean, hy, x):
+    from ablauf_carry import foot_dir
+    from ablauf_lib import ankle_to, body
+    p = body((0.0, hy, hz), lean, head=-lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * x, 0.0, 0.088], pole=(sx * 0.70, -0.70, 0.15), foot=foot_dir(sx, 1.0))
+    return p
+
+
+def su_at(hz, lean, x):
+    from ablauf_carry import _arm_len, _grip
+    lo, hi = -0.4, 0.4
+    for _ in range(26):
+        m = (lo + hi) / 2
+        p = su_body(hz, lean, m, x)
+        lo, hi = (lo, m) if joint(p, 'upperarmR')[1] > SU_BAR_Y else (m, hi)
+    arm = _arm_len('R') - 1e-4
+    sh = joint(p, 'upperarmR')
+    z = sh[2] - math.sqrt(arm ** 2 - (sh[0] + SU_GX) ** 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = OL['arm_exact'](p, sd, [sx * SU_GX, SU_BAR_Y, z], [sx * 0.6, 0.3, 0.0])
+    g = _grip(p, 'R')
+    return dict(p, BBx=0.0, BBy=g[1], BBz=g[2])
+
+
+def su_pose(e, low, top=(0.8336, 0.0), x=0.475):
+    e = round(e, 4)
+    return su_at(low[0] + (top[0] - low[0]) * e, low[1] * (1 - e), x)
+
+
+def su_poses(low, up, hold, down, top=(0.8336, 0.0), x=0.475):
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    st = max(4, up // 5)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, su_pose(c(f / up), low, top, x)) for f in range(0, up - st // 2, st)]
+    keys.append((up, 'O', su_pose(1.0, low, top, x)))
+    sd = max(5, down // 6)
+    keys += [(f, 'D%d' % f, su_pose(1 - c((f - up - hold) / down), low, top, x))
+             for f in range(up + hold, up + hold + down - sd // 2, sd)]
+    return timed(keys, up + hold + down)
+
+
+# ---------- #2557 Sumo-Kreuzheben mit Bändern von oben ----------
+# Fersen 95 cm, Fußspitzen 45° außen; mit Rumpf 35° und gestreckten Armen liegt die Stange (22,5 cm) erst bei Becken
+# 44 cm (Knie 94°) in den Händen (SU95_LOW); oben steht die Stange 73 cm hoch. Rack und Bänder wie #2556.
+SU95_LOW = (0.4374, 35.0)
+_RBS, _RBS_KEYS = su_poses(SU95_LOW, 38, 10, 53)
+mv('ex-reverse-band-sumo-deadlift', _RBS,
+   ('Im Power Rack: Langhantel 2 × 20 kg 22,5 cm hoch über der Fußmitte; je Seite ein starkes Loop-Band vom oberen Holm '
+    'senkrecht zur Stange. Sehr breiter Stand, Fersen 95 cm, Fußspitzen 45° außen; Hände 35 cm auseinander innen an '
+    'den Beinen, Arme senkrecht, Rumpf 35° vor, Knie über den Füßen.',
+    {'U14': 'Knie und Hüfte strecken gleichzeitig, die Hüfte kommt zur Stange; die Bänder verkürzen sich.',
+     'O': 'Oben: aufrecht, Stange 73 cm.',
+     'D72': 'Absenken, die Knie bleiben über den Füßen.'},
+    'Bänder senkrecht.',
+    'Knie nach innen.'),
+   seq_of(_RBS_KEYS),
+   {'cam': [-1.9, -3.1, 1.70], 'target': [0.0, 0.0, 0.85], 'lens': 28},
+   props=G.rack(0.0, -0.60, ablage=0.15) + G.langhantel('BB', scheibe=RD_PLATE) + G.rack_band_oben('BB', y=SU_BAR_Y),
+   ground='none', soll={'A': {'rumpf': (35, 2), 'knieR': (94, 3)}, 'O': {'knieR': (3, 3)}})

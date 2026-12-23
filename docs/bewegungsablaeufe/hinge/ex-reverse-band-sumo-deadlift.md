@@ -13,7 +13,9 @@ Slug `ex-reverse-band-sumo-deadlift` · Reverse Band Sumo Deadlift · Muster `hi
 
 ## Ausgangsposition
 
-Wie Sumo-Kreuzheben, Füße sehr breit (Fersen 95 cm, fast an den Innenbünden).
+Wie Sumo-Kreuzheben, Füße sehr breit (Fersen 95 cm, fast an den Innenbünden), Fußspitzen 45° außen; Rumpf 35° vor,
+Arme senkrecht: so breit und mit gestreckten Armen zur Stange auf 22,5 cm steht das Hüftgelenk 44 cm hoch, Knie 94°,
+Knie über den Füßen (80 cm auseinander).
 
 ## Ablauf (eine Wiederholung 4,2 s)
 
@@ -25,7 +27,7 @@ Wie Sumo-Kreuzheben, Füße sehr breit (Fersen 95 cm, fast an den Innenbünden).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht |
+| Stange | 22,5 cm | 73 cm | senkrecht |
 
 ## Bleibt ruhig
 
@@ -37,4 +39,4 @@ Knie nach innen.
 
 ## Kamera
 
-Von vorn rechts 30°, Höhe 120 cm.
+Von vorn rechts 30°, Höhe 170 cm (über die vorderen Pfosten hinweg).
