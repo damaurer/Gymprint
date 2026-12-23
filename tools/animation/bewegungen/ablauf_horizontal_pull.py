@@ -3093,3 +3093,72 @@ mv('ex-t-bar-row-with-handle', _TBH,
    seq_of(_TBH_KEYS),
    {'cam': [-3.0, -0.2, 0.90], 'target': [0.0, 0.10, 0.70], 'lens': 32},
    props=G.landmine(tuple(TBH_P), scheibe=LM_PLATE) + vgrip_props())
+# ---------- #2647 T-Hantel-Rudern (Landmine, V-Griff unter der Stange) ----------
+# Breitbeinig über der Stange (Fersen 50 cm), Knie 30°, Oberkörper 50° vor, Hüfte weit zurück (Schultergelenke über
+# den Sprunggelenken). Der V-Griff hängt 10 cm unter der Stange, 1,72 m vom Drehpunkt (direkt hinter der Scheibe),
+# 22 cm vor den Sprunggelenken; Arme gestreckt leicht nach vorn, Griffe 54 cm; Scheibe 10 kg (Stahl, Ø 33 cm) 16 cm vor
+# den Fußspitzen. Zug im Bogen um den Drehpunkt, bis der Scheibenrand an der Brust anliegt (12 cm vor der Rumpfachse):
+# Griffe 76 cm. Mit Scheiben Ø 45 cm stieße der Rand schon bei 66 cm an die Brust.
+TBR_KNEE, TBR_LEAN, TBR_HY = 30.0, 49.0, 0.34
+TBR_GY = -0.22
+TBR_R = 1.72
+TBR_HANG = 0.10
+TBR_TOP = 0.755
+
+
+def tbr_body():
+    return OL['lb_body'](TBR_KNEE, TBR_LEAN, TBR_HY, x=0.25, out=10.0)
+
+
+def _tbr_low(p):
+    SR = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    return SR[2] - math.sqrt(L * L - (abs(SR[0]) - 0.075) ** 2 - (SR[1] - TBR_GY) ** 2)
+
+
+def tbr_pivot():
+    bz = _tbr_low(tbr_body()) + TBR_HANG
+    return [0.0, TBR_GY + math.sqrt(TBR_R ** 2 - (bz - 0.05) ** 2), 0.05]
+
+
+TBR_P = tbr_pivot()
+
+
+def tbr_pose(e):
+    e = round(e, 4)
+    p = retract(tbr_body(), 8.0 * e)
+    z = _tbr_low(tbr_body()) + (TBR_TOP - _tbr_low(tbr_body())) * e
+    B = lm_on_sphere(TBR_P, TBR_R, 0.0, z + TBR_HANG)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * 0.075, B[1], z], [sx * 0.6, 0.6 + 0.3 * e, 0.3 + 0.5 * e])
+    q = lm_points(p, B, TBR_P, TLB_PLATE)
+    q.update({'TKx': B[0], 'TKy': B[1], 'TKz': B[2] - 0.02})
+    for s, sx in (('L', 1), ('R', -1)):
+        for k, dy in (('a', -0.06), ('b', 0.06)):
+            q.update({'TH%s%sx' % (s, k): sx * 0.075, 'TH%s%sy' % (s, k): B[1] + dy, 'TH%s%sz' % (s, k): z})
+    return q
+
+
+def tbr_props():
+    out = []
+    for s in 'LR':
+        out.append({'t': 'line', 'from': 'p:TH%sa' % s, 'to': 'p:TH%sb' % s, 'r': 0.016, 'color': '#2A2E37'})
+        for k in 'ab':
+            out.append({'t': 'line', 'from': 'p:TH%s%s' % (s, k), 'to': 'p:TK', 'r': 0.010, 'color': '#8C93A0',
+                        'metal': 0.8})
+    return out + [{'t': 'ball', 'r': 0.02, 'pt': 'TK', 'color': '#8C93A0'}]
+
+
+_TBR, _TBR_KEYS = _updown(tbr_pose, 19, 7, 41)
+mv('ex-tbar-row', _TBR,
+   ('Langhantel mit einem Ende in der Landmine hinter der Figur, 10-kg-Scheibe vorn; breitbeinig über der Stange '
+    '(Fersen 50 cm), Knie 30°, Oberkörper 50° vor; Hände am V-Griff unter der Stange direkt hinter der Scheibe, Arme '
+    'gestreckt (Griffe 54 cm).',
+    {'O': 'Ziehen: Ellbogen nach hinten oben, Griffe im Bogen um den Drehpunkt auf 76 cm, bis die Scheibe an der Brust anliegt.',
+     'O2': 'Oben kurz halten, Schulterblätter zusammen.',
+     'D42': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper 50°, Knie.',
+    'Aufrichten.'),
+   seq_of(_TBR_KEYS),
+   {'cam': [-3.0, -0.3, 0.90], 'target': [0.0, -0.05, 0.65], 'lens': 32},
+   props=G.landmine(tuple(TBR_P), scheibe=TLB_PLATE) + tbr_props())

@@ -9,18 +9,20 @@ Schulterblätter zusammen.
 
 ## Gerät und Aufbau
 
-[Landmine](../geraete/kleingeraete.md) mit [Langhantel](../geraete/langhantel.md) und Scheiben Ø 45 cm am freien Ende;
+[Landmine](../geraete/kleingeraete.md) mit [Langhantel](../geraete/langhantel.md) und einer 10-kg-Scheibe (Stahl, Ø 33 cm) am freien Ende
+(mit Ø 45 cm stieße der Scheibenrand schon nach 12 cm Zug an die Brust);
 [V-Griff](../geraete/kabelzug.md) unter die Stange gehängt.
 
 ## Ausgangsposition
 
-Breitbeinig über der Stange (Fersen 50 cm), Scheiben 15 cm vor den Fußspitzen; Knie 30°, Oberkörper 50° vor; Hände am
-V-Griff direkt hinter den Scheiben, Arme gestreckt, Griff 45 cm.
+Breitbeinig über der Stange (Fersen 50 cm), Scheibe 16 cm vor den Fußspitzen; Knie 30°, Oberkörper 50° vor, Hüfte
+zurück (Schultergelenke 111 cm, über den Sprunggelenken); Hände am V-Griff (10 cm unter der Stange, 1,72 m vom
+Drehpunkt) direkt hinter der Scheibe, 22 cm vor den Sprunggelenken, Arme gestreckt leicht nach vorn, Griff 54 cm.
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Ziehen (0,0–0,8 s):** Ellbogen nach hinten oben; Griff 45 → 85 cm zur unteren Brust; Stangenende hebt sich auf einem
-   Bogen um die Landmine.
+1. **Ziehen (0,0–0,8 s):** Ellbogen nach hinten oben; Griff 54 → 76 cm, bis der Scheibenrand an der Brust anliegt;
+   Stangenende hebt sich auf einem Bogen um die Landmine.
 2. **Oben (0,8–1,1 s).**
 3. **Absenken (1,1–2,8 s).**
 
@@ -28,7 +30,7 @@ V-Griff direkt hinter den Scheiben, Arme gestreckt, Griff 45 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 45 cm | 85 cm, an der Brust | Bogen (Radius 2 m um die Landmine) |
+| Griff | 54 cm | 76 cm, Scheibe an der Brust | Bogen (Radius 1,72 m um die Landmine) |
 
 ## Bleibt ruhig
 

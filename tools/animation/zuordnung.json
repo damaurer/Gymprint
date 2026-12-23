@@ -4227,7 +4227,7 @@
   "motion": "m-tri-tate"
  },
  "ex-tbar-row": {
-  "motion": "m-row-tbar"
+  "motion": "a-tbar-row"
  },
  "ex-tgu": {
   "motion": "m-turkish-get-up"
