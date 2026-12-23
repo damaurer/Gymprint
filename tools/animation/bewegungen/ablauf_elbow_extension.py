@@ -1193,9 +1193,9 @@ def solve_arc(p, gx, hx, target, x0=(130.0, 20.0)):
 # Wie #2745 gelagert; zwei Kurzhanteln (12,5 kg) im Neutralgriff, Arme senkrecht über den Schultern. Senken neben die
 # Ohren: Griffmitten 56 cm hoch neben dem Kopf (Hantelköpfe reichen bis auf Ohrhöhe). Mit senkrechten Oberarmen kämen die
 # Hanteln nicht neben den Kopf (der Ellbogen müsste über 160° beugen): die Oberarme neigen sich 29° zu den Füßen,
-# Ellbogen 145°.
-DT_HX = 0.18
-DT_E1, DT_T1 = 145.0773, 28.7427          # solve_arc(dc_body(), DT_HX, DT_HX, (0.76, 0.56))
+# Ellbogen 145°. Hände 50 cm auseinander, damit die Hanteln neben dem Helm vorbeigehen.
+DT_HX = 0.25                            # Helm reicht 19 cm zur Seite, Hantelköpfe Ø 11 cm
+DT_E1, DT_T1 = 144.7184, 28.5240          # solve_arc(dc_body(), DT_HX, DT_HX, (0.76, 0.56))
 
 
 def dt_pose(e):
@@ -1215,7 +1215,7 @@ mv('ex-decline-dumbbell-triceps-extension', _DT,
    seq_of(_DT_KEYS),
    {'cam': [-2.3, -1.3, 1.40], 'target': [0.0, 0.45, 0.60], 'lens': 36},
    props=G.hantelbank(-15, 0.0, DC_PIVOT, rollen=dc_rollen()) + one_db_props('DL') + one_db_props('DR'),
-   soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3)}, 'O': {'ellbogenR': (145, 3), 'griffR': (None, None, 56)}})
+   soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3)}, 'O': {'ellbogenR': (141, 3), 'griffR': (None, None, 56)}})
 
 
 # ---------- #2747 Negativbank: Trizepsstrecken mit der SZ-Stange ----------
