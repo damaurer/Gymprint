@@ -4114,7 +4114,7 @@
   "motion": "a-stepup"
  },
  "ex-stiff-leg-barbell-good-morning": {
-  "motion": "m-good-morning-stiff"
+  "motion": "a-stiff-leg-barbell-good-morning"
  },
  "ex-stiff-legged-barbell-deadlift": {
   "motion": "m-stiff-leg-deadlift"

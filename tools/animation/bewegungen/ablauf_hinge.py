@@ -4258,3 +4258,38 @@ mv('ex-standing-pancake', _STP,
    seq_of(_STP_KEYS),
    {'cam': [-2.4, -2.4, 0.80], 'target': [0.0, -0.05, 0.65], 'lens': 32}, ground='none',
    soll={'A': {'knieR': (2, 2), 'fussabstand': (120, 2)}, 'O': {'rumpf': (107, 3), 'knieR': (2, 2)}})
+
+
+# ---------- #2574 Good Morning mit gestreckten Beinen ----------
+# Wie #2523 (gm_body, Stange hoch auf dem Trapez, Hände 80 cm), aber Knie fest 3°, Fersen 40 cm; Gesäß 18 cm zurück,
+# Rumpf 2 → 90°.
+SLG_LEAN = 85.46                                # gemessen Rumpf 90°
+
+
+def slg_pose(e):
+    e = round(e, 4)
+    return gm_body(2.0 + (SLG_LEAN - 2.0) * e, -0.05 + 0.18 * e, knee=3.0, gx=0.20, hands=0.40, bb=GMH_BB)
+
+
+def slg_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, slg_pose(c(f / 53))) for f in (0, 11, 21, 32, 42)]
+    keys.append((53, 'O', slg_pose(1.0)))
+    keys.append((58, 'O2', slg_pose(1.0)))
+    keys += [(f, 'D%d' % f, slg_pose(1 - c((f - 58) / 48))) for f in (68, 77, 87, 96)]
+    return timed(keys, 106)
+
+
+_SLG, _SLG_KEYS = slg_poses()
+mv('ex-stiff-leg-barbell-good-morning', _SLG,
+   ('Langhantel (2 × 10 kg) hoch auf dem oberen Trapez, Hände 80 cm, Ellbogen unten; Fersen 40 cm, Knie 3°, Rumpf '
+    'aufrecht.',
+    {'U21': 'Hüfte nach hinten schieben, der gerade Rumpf neigt sich vor; die Knie bleiben fast gestreckt.',
+     'O': 'Unten: Rumpf waagrecht (90° vor), Gesäß 18 cm zurück.',
+     'D77': 'Aufrichten.'},
+    'Beine, Rücken gerade.',
+    'Knie beugen.'),
+   seq_of(_SLG_KEYS),
+   {'cam': [-2.7, -2.0, 2.10], 'target': [0.0, 0.05, 0.85], 'lens': 30},
+   props=G.langhantel('BB', scheibe=(0.225, 0.045, '#2E7D4F')) + G.rack(0.0, 0.95), ground='floor',
+   soll={'A': {'knieR': (3, 2), 'rumpf': (2, 3)}, 'O': {'rumpf': (90, 2), 'knieR': (3, 2)}})
