@@ -1947,3 +1947,72 @@ mv('ex-low-pulley-row-to-neck', _RTN,
    seq_of(_RTN_KEYS),
    {'cam': [-2.2, -2.2, 1.00], 'target': [0.0, -0.25, 0.85], 'lens': 32},
    props=rz_props(_RTN['A'], 'p:RC', _RTN_C) + rope_props())
+
+
+# ---------- #2623 Rudern liegend mit gekröpfter Stange ----------
+# Bauchlage auf der hohen Flachbank (Polster oben 70 cm), Kopf nach vorn (−y), Rumpfachse LCR_D über dem Polster,
+# Schultergelenke 8 cm vor dem Polsterende; Beine gestreckt auf der Bank, Füße hängen hinten über. Gekröpfte Stange
+# (Mitte 12 cm nach oben gekröpft, je Seite eine 5-kg-Scheibe) im Obergriff 65 cm; Arme hängen. Zug: Ellbogen nach oben
+# außen, bis die Kröpfung unten am Polster anliegt.
+LCR_TOP = 0.70
+LCR_D = 0.11
+LCR_GX = 0.325
+LCR_KR = 0.12                                  # Kröpfung
+LCR_BENCH_Y = 0.20                             # Mitte der Bank (unter dem Becken)
+
+
+def lcr_body():
+    from ablauf_lib import body
+    from lib import tilt
+    p = tilt(body((0.0, 0.0, 1.0), 0.0, head=0.0), gx=90.0)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    front = LCR_BENCH_Y - 0.61                  # vorderes Polsterende
+    return dict(p, dy=p['dy'] + (front - 0.08) - S[1], dz=p['dz'] + LCR_TOP + LCR_D - S[2])
+
+
+def lcr_pose(e, top):
+    e = round(e, 4)
+    p = lcr_body()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    dx = LCR_GX - abs(S[0])
+    z0 = S[2] - math.sqrt(L * L - dx * dx)
+    z = z0 + (top - z0) * e
+    if e:
+        p = retract(p, 6.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * LCR_GX, S[1], z], [sx * 1.0, 0.0, 0.5])
+    return dict(p, BBx=0.0, BBy=S[1], BBz=z)
+
+
+LCR_UP = round(LCR_TOP - 0.06 - 0.014 - LCR_KR, 3)   # Griffe oben: Kröpfung liegt unten am Polster an
+
+
+def cambered_bar(pt='BB', kr=LCR_KR, scheibe=(0.115, 0.02, '#24272F')):
+    """Gekröpfte Stange am Pose-Punkt pt (Höhe der Griffe): Griffstücke bis x ±0,22, dann schräg bis ±0,15 um kr
+    nach oben, Mittelstück gerade; Bünde, Hülsen und je eine Scheibe wie G.langhantel."""
+    def rel(x, z=0.0):
+        return {'at': 'p:' + pt, 'off': [x, 0.0, z]}
+    out = [G.rohr(rel(-0.15, kr), rel(0.15, kr), 0.014, G.METALL, 0.9)]
+    for sg in (-1, 1):
+        out += [G.rohr(rel(sg * 0.22), rel(sg * 0.15, kr), 0.014, G.METALL, 0.9),
+                G.rohr(rel(sg * 0.655), rel(sg * 0.22), 0.014, G.METALL, 0.9),
+                G.rohr(rel(sg * 0.655), rel(sg * 0.685), 0.0375, G.METALL, 0.9),
+                G.rohr(rel(sg * 0.685), rel(sg * 1.10), 0.025, G.METALL, 0.9)]
+        r, d, c = scheibe
+        out.append({'t': 'line', 'from': rel(sg * 0.69), 'to': rel(sg * (0.69 + d)), 'r': r, 'color': c})
+    return out
+
+
+_LCR, _LCR_KEYS = _updown(lambda e: lcr_pose(e, LCR_UP), 22, 7, 43)
+mv('ex-lying-cambered-barbell-row', _LCR,
+   ('Hohe Flachbank (70 cm); Bauchlage, Schultergelenke 8 cm vor dem Polsterende, Beine gestreckt, Füße hängen hinten '
+    'über; gekröpfte Stange im Obergriff 65 cm, Arme hängen.',
+    {'O': 'Ziehen: Ellbogen nach oben außen, Griffe senkrecht hoch, bis die Kröpfung unten am Polster anliegt; kurz '
+          'halten.',
+     'D47': 'Absenken, bis die Arme gestreckt hängen.'},
+    'Brust auf dem Polster.',
+    'Brust hebt ab.'),
+   seq_of(_LCR_KEYS),
+   {'cam': [-2.4, -1.4, 0.70], 'target': [0.0, -0.20, 0.50], 'lens': 32},
+   props=G.flachbank(0.0, LCR_BENCH_Y, oben=LCR_TOP) + cambered_bar())

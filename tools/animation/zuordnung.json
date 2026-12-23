@@ -2440,7 +2440,7 @@
   "motion": "m-curl-lying-cable"
  },
  "ex-lying-cambered-barbell-row": {
-  "motion": "m-row-prone-bar"
+  "motion": "a-lying-cambered-barbell-row"
  },
  "ex-lying-close-grip-bar-curl-on-high-pulley": {
   "motion": "m-curl-lying-high-cable"
