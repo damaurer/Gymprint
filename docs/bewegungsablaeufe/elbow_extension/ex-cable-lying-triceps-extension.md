@@ -14,11 +14,11 @@ senkrecht; Stange hinter die Stirn senken und strecken.
 
 ## Ausgangsposition
 
-Rückenlage; Obergriff 25 cm; Arme senkrecht, Stange 112 cm; Seil läuft schräg vom Turm zur Stange.
+Rückenlage; Obergriff 25 cm; Arme senkrecht, Stange 120 cm; Seil läuft schräg vom Turm zur Stange.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Stange 112 → 70 cm, über der Stirn.
+1. **Senken (0,0–1,4 s):** Stange 120 → 70 cm, über der Stirn.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -26,7 +26,7 @@ Rückenlage; Obergriff 25 cm; Arme senkrecht, Stange 112 cm; Seil läuft schräg
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 112 cm | 70 cm | Bogen um die Ellbogen |
+| Stange | 120 cm | 70 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 

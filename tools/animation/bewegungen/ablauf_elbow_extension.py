@@ -420,17 +420,31 @@ def ic_body():
     return bench_body(IC_INC, IC_PIVOT, IC_EXTRA, IC_LIFT, IC_NECK)
 
 
-def axis_arms(p, elbow, gx, u=None):
+def axis_arms(p, elbow, gx, u=None, bend=None):
     """Oberarme in Richtung u (Standard: Rumpfachse), nach innen geneigt, so dass die gestreckten Griffe bei ±gx stehen;
-    Unterarme um elbow nach hinten (gegen die Brustnormale) gebeugt."""
+    Unterarme um elbow Richtung bend gebeugt (Standard: nach hinten, gegen die Brustnormale) und so weit nach innen,
+    dass die Griffe in jeder Beugung bei ±gx bleiben (feste Stange)."""
     ut, f = trunk_dirs(p)
     u = u or ut
+    if bend is not None:
+        f = [-c for c in bend]
     S = joint(p, 'upperarmR')
-    L = CA['_arm_len']('R') - 1e-4
-    k = (abs(S[0]) - gx) / L
+    l1 = CA['_blen']('upperarmR')
+    l2 = CA['_arm_len']('R') - l1
+    k = (abs(S[0]) - gx) / (l1 + l2 - 1e-4)
     for sd, sx in (('L', 1), ('R', -1)):
-        uu = [u[0] - sx * k, u[1], u[2]]
-        p = CX['fly_upper'](p, sd, uu, elbow, [-f[0], -f[1], -f[2]])
+        uu = CX['_norm']([u[0] - sx * k, u[1], u[2]])
+        b = [-c for c in f]
+        b = CX['_norm']([b[i] - sum(b[j] * uu[j] for j in range(3)) * uu[i] for i in range(3)])
+        e = math.radians(elbow)
+        fd = [math.cos(e) * uu[i] + math.sin(e) * b[i] for i in range(3)]
+        Sx = joint(p, 'upperarm' + sd)[0]
+        Ex = Sx + l1 * uu[0]
+        fx = (sx * gx - Ex) / l2
+        r = math.sqrt(max(1e-9, 1 - fx * fx) / max(1e-9, fd[1] ** 2 + fd[2] ** 2))
+        fd = [fx, fd[1] * r, fd[2] * r]
+        p = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, uu), 'forearm' + sd: dir_to('forearm' + sd, fd),
+                       'hand' + sd: dir_to('hand' + sd, fd)})
     return p
 
 
@@ -465,3 +479,38 @@ mv('ex-cable-incline-triceps-extension', _IC,
    props=G.hantelbank(IC_INC, 0.0, IC_PIVOT) + G.mit_seil(_ic_t, seil_len(_IC['A'], IC_ROLLE)) + cable_bar(),
    soll={'A': {'ellbogenR': (120, 2), 'ellbogenL': (120, 2)},
          'O': {'ellbogenR': (0, 2), 'ellbogenL': (0, 2)}})
+
+
+# ---------- #2733 Liegendes Trizepsstrecken am Kabel ----------
+# Flachbank mit dem Kopfende 40 cm vor dem Turm, Rolle tief (10 cm), gerade Stange im Obergriff (Handmitten 25 cm).
+# Arme senkrecht gestreckt (Stange 120 cm, Beschreibung 112: mit aufliegendem Rücken stehen die Schultern 59 cm hoch),
+# Oberarme bleiben senkrecht, die Unterarme senken die Stange über die Stirn auf 70 cm.
+CL_ROLLE = (0.0, FB_MID + 0.61 + 0.40, 0.10)
+
+
+def vert_arms(p, elbow, gx):
+    """Oberarme senkrecht (nach innen geneigt, so dass die gestreckten Griffe bei ±gx stehen), Unterarme zum Kopf."""
+    return axis_arms(p, elbow, gx, u=[0.0, 0.0, 1.0], bend=[0.0, 1.0, 0.0])
+
+
+CL_LOW = bis(lambda e: grip(vert_arms(fb_body(), e, 0.125))[2] - 70.0, 60, 160)
+
+
+def cl_pose(e):
+    return bar_pt(vert_arms(fb_body(), round(CL_LOW * e, 3), 0.125))
+
+
+_CL, _CL_KEYS = _updown(cl_pose, s(1.4), s(0.2), s(1.4))
+_cl_t = turm_y(CL_ROLLE, 'p:BB', last=4)
+mv('ex-cable-lying-triceps-extension', _CL,
+   ('Flachbank mit dem Kopfende 40 cm vor dem Kabelturm (Rolle unten 10 cm), gerade Stange; Rückenlage, Kopf zum Turm, '
+    'Füße flach am Boden; Obergriff, Handmitten 25 cm; Arme senkrecht, Stange '
+    f'{grip(cl_pose(0))[2]:.0f} cm; das Seil läuft schräg vom Turm zur Stange.',
+    {'O': f'Oberarme bleiben senkrecht, Ellbogen {CL_LOW:.0f}° gebeugt, Stange über der Stirn auf 70 cm.',
+     'A': 'Strecken.'},
+    'Oberarme senkrecht, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_CL_KEYS),
+   {'cam': [-2.8, 0.40, 0.80], 'target': [0.0, 0.40, 0.65], 'lens': 32},
+   props=G.flachbank(0.0, FB_MID) + G.mit_seil(_cl_t, seil_len(_CL['A'], CL_ROLLE)) + cable_bar(),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
+         'O': {'griffR': (None, None, 70)}})
