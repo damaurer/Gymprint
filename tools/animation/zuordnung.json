@@ -335,7 +335,7 @@
   "motion": "a-barbell-wrist-curl"
  },
  "ex-barbellcurl": {
-  "motion": "m-curl-stand"
+  "motion": "a-barbellcurl"
  },
  "ex-battleropes": {
   "motion": "a-battleropes"
@@ -453,7 +453,7 @@
   "motion": "m-pulldown-underhand"
  },
  "ex-biceps-curls-with-barbell": {
-  "motion": "m-curl-stand"
+  "motion": "a-biceps-curls-with-barbell"
  },
  "ex-biceps-curls-with-ez-bar": {
   "motion": "m-curl-stand"
