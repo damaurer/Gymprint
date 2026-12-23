@@ -2944,3 +2944,18 @@ mv('ex-seated-dumbbell-inner-biceps-curl', _SDI,
    props=G.flachbank(0.0, 0.50) + dumbbell('L', 10) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 43), 'tol': 3}},
          'O': {'ellbogenR': SDI_FLEX, 'griffR': {'xyz': (-16.5 - 30, None, 100), 'tol': 3}}})
+
+
+# ---------- #2883 Handgelenkstrecken mit Kurzhanteln im Sitz ----------
+_SDD, _SDD_SEQ = track(lambda v: wc_pose(v, palm_up=False, pt=None), ('A', 0.0),
+                       [('D', 24, 60.0), ('U', 24, -50.0), ('U2', 10, -50.0), ('A', 14, 0.0)])
+mv('ex-seated-dumbbell-palms-down-wrist-curl', _SDD,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; Unterarme '
+    'liegen der Länge nach auf den Oberschenkeln, Handgelenke 3 cm vor den Knien; je Hand eine Kurzhantel 8 kg im '
+    'Obergriff.',
+    {'D': 'Handgelenke beugen nach unten 0 → 60°, die Hanteln sinken auf 48 cm.',
+     'U': 'Handgelenke strecken bis 50° nach oben, die Handrücken zeigen zum Rumpf (61 cm); kurz halten.',
+     'A': 'Zurück, Handgelenke gerade.'},
+    'Unterarme auf den Oberschenkeln.', 'Füße flach am Boden; Finger bleiben geschlossen.'),
+   seq_of(_SDD_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('L', 8) + dumbbell('R', 8),
+   soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 48)}, 'U': {'griffR': (None, None, 61)}})
