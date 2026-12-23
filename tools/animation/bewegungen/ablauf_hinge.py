@@ -1874,3 +1874,24 @@ mv('ex-glute-kickback', _GKQ,
    {'cam': [-2.6, 0.05, 0.70], 'target': [0.0, 0.0, 0.40], 'lens': 32},
    props=[G.matte((0.0, -0.10), laengs='y')], ground='floor',
    soll={'O': {'huefteR': (0, 3), 'knieR': (90, 3), 'becken_quer': (0, 3)}})
+
+
+# ---------- #2521 Glute Bridge ----------
+# Wie Butt Lift Bridge (#2498), Fersen 25 cm auseinander; Becken 10 → 28 cm.
+def gbl_pose(e):
+    return gbr_body(round(0.10 + 0.18 * e, 4), BL_ANK_Y, arms='floor', ax=0.125)
+
+
+_GBL, _GBL_KEYS = _updown(gbl_pose, 24, 19, 38)
+mv('ex-glutebridge', _GBL,
+   ('Rückenlage auf der Matte, Arme neben dem Körper, Handflächen unten; Knie 90°, Fersen 25 cm auseinander, '
+    'Fußspitzen gerade.',
+    {'U10': 'Über die Fersen drücken, das Becken steigt.',
+     'O': 'Oben: Becken 28 cm, Schulter, Hüfte und Knie in einer Linie; Gesäß fest.',
+     'D62': 'Senken, bis das Gesäß absetzt.'},
+    'Schultern und Kopf am Boden, Füße, Knie hüftbreit.',
+    'Hohlkreuz über die Linie hinaus; Knie fallen auseinander; Fersen heben.'),
+   seq_of(_GBL_KEYS),
+   {'cam': [-3.0, -0.65, 0.40], 'target': [0.0, -0.55, 0.20], 'lens': 32},
+   props=[G.matte((0.0, -0.45), 'y')], ground='floor',
+   soll={'A': {'knieR': (90, 4)}})
