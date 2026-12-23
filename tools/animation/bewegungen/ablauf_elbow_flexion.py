@@ -3625,3 +3625,19 @@ mv('ex-wide-grip-standing-barbell-curl', _WGC,
    seq_of(_WGC_SEQ), BC_CAM, props=barbell(PLATE_5),
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (-35, None, 83 + STAND_DZ), 'tol': 3}},
          'O': {'ellbogenR': WGC_FLEX, 'griffR': {'xyz': (-35, None, 136 + STAND_DZ), 'tol': 2}}})
+
+
+# ---------- #2909 Handgelenkcurl mit Kurzhanteln ----------
+# Wie #2884.
+_WCD, _WCD_SEQ = track(lambda v: wc_pose(v, palm_up=True, pt=None), ('A', 0.0),
+                       [('D', 24, -60.0), ('U', 24, 70.0), ('U2', 10, 70.0), ('A', 14, 0.0)])
+mv('ex-wrist-curl-dumbbells', _WCD,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; Unterarme '
+    'liegen der Länge nach auf den Oberschenkeln, Handgelenke 3 cm vor den Knien; je Hand eine Kurzhantel 8 kg im '
+    'Untergriff.',
+    {'D': 'Handgelenke strecken nach unten (60°), die Hanteln sinken 8 cm unter Kniehöhe (47 cm).',
+     'U': 'Handgelenke beugen bis 70° nach oben, Handflächen zum Rumpf (62 cm); kurz halten.',
+     'A': 'Zurück in die Mitte.'},
+    'Unterarme auf den Oberschenkeln, Ellbogen, Rumpf.', 'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_WCD_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('L', 8) + dumbbell('R', 8),
+   soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})

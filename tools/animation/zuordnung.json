@@ -4548,7 +4548,7 @@
   "motion": "m-wrist-circles"
  },
  "ex-wrist-curl-dumbbells": {
-  "motion": "m-wrist-curl-seated"
+  "motion": "a-wrist-curl-dumbbells"
  },
  "ex-wrist-roller": {
   "motion": "m-wrist-roller"
