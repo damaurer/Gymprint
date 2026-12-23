@@ -2301,3 +2301,47 @@ mv('ex-dip-machine', _DPM,
    props=G.dip_maschine_sitzend(0.0, DPM_SEAT, dpm_back(), 5.0,
                                 {'L': [DPM_LX, round(DPM_P[0], 4), round(DPM_P[1], 4)],
                                  'R': [-DPM_LX, round(DPM_P[0], 4), round(DPM_P[1], 4)]}))
+
+
+# ---------- #2949 Dips zwischen zwei Bänken ----------
+# Wie #2921 (Hände auf der Kante der hinteren Flachbank, Finger nach vorn), die Fersen liegen aber auf einer zweiten
+# Flachbank (44 cm) 95 cm vor der Kante, Beine gestreckt. Die Hüfte läuft auf einem Kreis um die Sprunggelenke
+# (52,5 cm hoch); bei fast waagrechten Beinen sinkt sie beinahe senkrecht. Höhe der Hüftgelenke oben (Arme gerade
+# gestreckt) und unten (Ellbogen 90°) per Bisektion: 49 → 22 cm, 10 → 16 cm vor der Kante; Schultergelenke 100 → 73 cm.
+DTB_AY, DTB_AZ = -0.95, 0.525
+DTB_HZ = (0.4939, 0.2227)
+DTB_LEAN = (-5.0, 5.0)
+
+
+def dtb_pose(e):
+    from ablauf_lib import body, ankle_to, hand_to
+    e = round(e, 4)
+    hz = DTB_HZ[0] + (DTB_HZ[1] - DTB_HZ[0]) * e
+    hy = DTB_AY + math.sqrt(BDB_LEG ** 2 - (hz - DTB_AZ) ** 2)
+    p = body((0.0, hy, hz), DTB_LEAN[0] + (DTB_LEAN[1] - DTB_LEAN[0]) * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.10, DTB_AY, DTB_AZ], (0.0, -1, 0.3))
+        p = hand_to(p, sd, [sx * BDB_HAND[0], BDB_HAND[1], BDB_HAND[2]], [sx * 0.15, 1.0, 0.2],
+                    hand=[0.0, -1.0, -0.02])
+    return p
+
+
+def dtb_poses():
+    P, K = _updown(dtb_pose, 34, 5, 24)
+    P['P'] = dtb_pose(0.0)
+    return P, K + [('P', 9)]
+
+
+_DTB, _DTB_KEYS = dtb_poses()
+mv('ex-dips-between-two-benches', _DTB,
+   ('Zwei Flachbänke (44 cm) quer, 95 cm Abstand; Rücken zur hinteren Bank, Hände hinter der Hüfte auf deren Kante, '
+    'Finger nach vorn, Arme gestreckt; Beine gestreckt, Fersen auf der vorderen Bank; Hüftgelenke 49 cm, 10 cm vor der '
+    'Kante; Schultergelenke 100 cm.',
+    {'O': 'Unten: Ellbogen 90° gerade nach hinten, Hüftgelenke 22 cm dicht vor der Bankkante, Schultergelenke 73 cm.',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken, bis die Arme gestreckt sind.'},
+    'Beine gestreckt, Fersen.',
+    'Ellbogen nach außen; Gesäß weit vor der Bank.'),
+   seq_of(_DTB_KEYS),
+   {'cam': [-2.6, -0.45, 0.80], 'target': [0.0, -0.40, 0.50], 'lens': 30},
+   props=G.flachbank(0.0, 0.145, laengs='x') + G.flachbank(0.0, DTB_AY, laengs='x'))

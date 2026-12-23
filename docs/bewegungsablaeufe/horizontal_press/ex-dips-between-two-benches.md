@@ -8,11 +8,13 @@ Dips zwischen zwei Bänken: Hände auf der einen, Fersen auf der anderen Bank; E
 
 ## Gerät und Aufbau
 
-Zwei [Flachbänke](../geraete/flachbank.md).
+Zwei [Flachbänke](../geraete/flachbank.md) (44 cm) quer zur Blickrichtung, Fersen 95 cm vor der Kante der hinteren Bank.
 
 ## Ausgangsposition
 
-Wie [Bank-Dips](ex-bench-dips.md); Fersen auf der zweiten Bank, Beine gestreckt.
+Wie [Bank-Dips](ex-bench-dips.md): Rücken zur hinteren Bank, Hände auf deren Kante, Finger nach vorn, Arme gestreckt;
+Fersen auf der vorderen Bank (Sprunggelenke 52 cm), Beine gestreckt; Hüftgelenke 49 cm, 10 cm vor der Kante;
+Schultergelenke 100 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,8 +27,8 @@ Wie [Bank-Dips](ex-bench-dips.md); Fersen auf der zweiten Bank, Beine gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 98 cm | 72 cm | senkrecht, 3 cm nach hinten |
-| Gesäß | 50 cm | 22 cm, dicht an der Bank | senkrecht |
+| Schultergelenke | 100 cm | 73 cm | fast senkrecht, 14 cm nach vorn (Oberkörper −5° → 5°) |
+| Hüftgelenke | 49 cm, 10 cm vor der Kante | 22 cm, 16 cm vor der Kante | Bogen um die Sprunggelenke, fast senkrecht |
 
 ## Bleibt ruhig
 
@@ -38,4 +40,4 @@ Ellbogen nach außen; Gesäß weit vor der Bank; Schultern rollen nach vorn.
 
 ## Kamera
 
-Profil von rechts, Höhe 70 cm.
+Profil von rechts, leicht von vorn, Höhe 80 cm (beide Bänke im Bild).
