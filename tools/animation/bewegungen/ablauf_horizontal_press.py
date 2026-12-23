@@ -3666,3 +3666,32 @@ mv('ex-incline-push-up-close-grip', _IPC,
    seq_of(_IPC_KEYS),
    {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.65, 0.55], 'lens': 32},
    props=G.flachbank(0.0, IPC_EDGE - 0.145, laengs='x'))
+
+
+# ---------- #2976 Erhöhter Liegestütz mittel ----------
+# Flachbank 44 cm quer; Hände flach auf dem Polster 4 cm hinter der fußseitigen Kante, Handmitten 45 cm (dp_pose mit
+# angehobenen Händen), Brett von den Fußballen. Oben gestreckte Arme bei 43,1° (Schultergelenke 100 cm), unten 24,4°:
+# Brust 4 cm über Kantenhöhe (48 cm) und 5 cm vor der Kante (Schultergelenke 63 cm).
+IPM_HX, IPM_UP = 0.225, 0.44
+IPM_TOP, IPM_LOW = 43.08, 24.44
+
+
+def ipm_pose(e):
+    return JP['dp_pose'](IPM_TOP + (IPM_LOW - IPM_TOP) * round(e, 4), IPM_HX, IPM_UP)
+
+
+_IPM, _IPM_KEYS = _updown(ipm_pose, 29, 5, 19)
+_IPM['P'] = ipm_pose(0.0)
+_IPM_KEYS = _IPM_KEYS + [('P', 5)]
+mv('ex-incline-push-up-medium', _IPM,
+   ('Flachbank 44 cm quer; Hände flach auf dem Polster an der Kante, Handmitten 45 cm; auf den Fußballen, Körper gerade '
+    '43° geneigt, Arme gestreckt (Schultergelenke 100 cm).',
+    {'O': 'Senken als Brett, Ellbogen nach hinten außen, bis die Brust 4 cm über der Bankkante ist.',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_IPM_KEYS),
+   {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.70, 0.55], 'lens': 32},
+   props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
