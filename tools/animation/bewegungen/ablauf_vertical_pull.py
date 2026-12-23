@@ -304,3 +304,86 @@ mv('ex-assisted-pull-up-machine', _KZO,
    {'cam': [-3.0, -2.6, 1.70], 'target': [0.0, 0.05, 1.50], 'lens': 30},
    props=kzm_props(KZO_PAD0, _KZO['A']['PDy']),
    soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3)}, 'O': {'schulterR': (None, None, 219)}})
+
+
+# ---------- Klimmzug an der Stange (#2655 und folgende) ----------
+# Toter Hang (Ellbogen 3°) bis oben: Schultergelenke 214 cm (Kinn 3 cm über der Stange), dabei 14 cm hinter die Stange,
+# damit der Kopf frei bleibt (wie ablauf_core_flexion GC_BACK). Der Weg ist senkrecht; nur die Schultern gehen nach
+# hinten.
+PU_TOP, PU_BACK = 2.14, 0.14
+
+
+def pu_moves(grips, poles, legs=None, twist=0.0, top=PU_TOP, back=PU_BACK, hand=(0.0, 0.0, 1.0), back0=0.0):
+    """back0: Schultern schon im toten Hang so weit hinter der Stange."""
+    z0 = dead_hang_z(grips, y=back0, legs=legs, poles=poles, hand=hand)
+
+    def at(e):
+        e = round(e, 4)
+        p = hang((0.0, back0 + (back - back0) * e, z0 + (top - z0) * e), grips, poles, hand=hand, legs=legs)
+        return CA['twist_arms'](p, twist) if twist else p
+    return at, z0
+
+
+def grips_bar(width, y=0.0):
+    return {'L': (width / 2, y, BAR), 'R': (-width / 2, y, BAR)}
+
+
+# ---------- #2655 Klimmzug mit Band ----------
+# Obergriff 60 cm; rechtes Knie 90° in der Schlaufe (Oberschenkel senkrecht, Unterschenkel waagrecht nach hinten), linkes
+# Bein gestreckt. Loop-Band (violett) mittig um die Stange, beide Stränge laufen gerade zur Schlaufe unter dem rechten
+# Schienbein direkt hinter dem Knie (Pose-Punkte BA, BB); dazwischen liegen sie vorn auf der Brust (CA, CB). Damit das
+# Band vor dem Gesicht frei herabläuft, hängt der Körper von Anfang an 13 cm hinter der Stange (oben 16 cm).
+def bp_legs(p):
+    p['thighR'] = dir_to('thighR', [-0.02, 0.0, -1.0])
+    p['shinR'] = dir_to('shinR', [0.0, 1.0, 0.0])
+    p['footR'] = dir_to('footR', [0.0, 1.0, -0.4])
+    return p
+
+
+BP_GRIPS = grips_bar(0.60)
+_bp_at, BP_Z0 = pu_moves(BP_GRIPS, None, legs=bp_legs, back0=0.13, back=0.16)
+
+
+def bp_pose(e):
+    from lib import fk
+    p = _bp_at(e)
+    k, a = fk(p, ROOT0)['shinR']
+    d = [a[i] - k[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in d))
+    m = [k[i] + d[i] / n * 0.07 for i in range(3)]
+    from lib import at, chest_frame
+    fr = chest_frame(p, ROOT0)
+    for nm, sd in (('CA', 0.03), ('CB', -0.03)):
+        c = at(fr, BP_CHEST[0], BP_CHEST[1], sd)
+        p = dict(p, **{nm + 'x': c[0], nm + 'y': c[1], nm + 'z': c[2]})
+    return dict(p, BAx=m[0] + 0.03, BAy=m[1], BAz=m[2] - 0.055, BBx=m[0] - 0.03, BBy=m[1], BBz=m[2] - 0.055)
+
+
+BP_CHEST = (0.15, -0.14)
+
+
+def band_loop(top_y=0.0, color='#6B3FA0'):
+    out = [{'t': 'line', 'from': 'p:BA', 'to': 'p:BB', 'r': 0.011, 'color': color}]
+    for sx, pt, c in ((1, 'BA', 'CA'), (-1, 'BB', 'CB')):
+        out.append({'t': 'line', 'from': [sx * 0.012, top_y, BAR + 0.012], 'to': 'p:' + c, 'r': 0.011, 'color': color})
+        out.append({'t': 'line', 'from': 'p:' + c, 'to': 'p:' + pt, 'r': 0.011, 'color': color})
+    out.append({'t': 'line', 'from': [-0.03, top_y, BAR + 0.018], 'to': [0.03, top_y, BAR + 0.018], 'r': 0.011,
+                'color': color})
+    return out
+
+
+_BP, _BP_KEYS = _updown(bp_pose, 31, 7, 48)
+mv('ex-assisted-pull-up', _BP,
+   ('Hang an der Klimmzugstange (225 cm) im Obergriff, Hände 60 cm; Loop-Band mittig um die Stange, rechtes Knie 90° in '
+    'der Schlaufe (Band unter dem Schienbein direkt hinter dem Knie), linkes Bein gestreckt; Arme gestreckt, Band '
+    'gedehnt.',
+    {'O': 'Zug: Ellbogen zu den Rippen, Kinn 3 cm über die Stange; das Band zieht sich zusammen.',
+     'O2': 'Oben kurz halten.',
+     'D57': 'Absenken, das Band dehnt sich wieder.'},
+    'Knie in der Schlaufe, Band rutscht nicht.',
+    'Abspringen aus dem Band; Schwingen.'),
+   seq_of(_BP_KEYS),
+   {'cam': [-2.2, -3.4, 1.60], 'target': [0.0, 0.05, 1.45], 'lens': 32},
+   props=G.klimmzugstange(0.0) + band_loop(),
+   soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3), 'knieL': (6, 3)},
+         'O': {'schulterR': (None, None, 214)}})
