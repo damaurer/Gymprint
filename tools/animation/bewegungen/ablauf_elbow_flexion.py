@@ -2791,3 +2791,34 @@ mv('ex-reverse-plate-curls', _RPC,
    props=[{'t': 'line', 'from': 'p:PA', 'to': 'p:PB', 'r': RPC_R, 'color': '#24272F'}],
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 78 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': RPC_FLEX, 'griffR': {'xyz': (None, None, 130 + STAND_DZ), 'tol': 2}}})
+
+
+# ---------- #2879 Enger Preacher Curl im Obergriff ----------
+def pcr_pose(v, flex1=PR_FLEX1):
+    return sz_twist(prb_pose(v, flex1=flex1, half=SZ_INNER, turn=180.0), -SZ_TILT)
+
+
+def pcr_flex(z):
+    lo, hi = 60.0, 125.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(pcr_pose(1.0, m), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+PCR_FLEX = pcr_flex(1.26)
+_PCR, _PCR_SEQ = track(lambda v: pcr_pose(v, PCR_FLEX), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-reverse-preacher-curl-close-grip', _PCR,
+   ('Scott-Bank, Polster 45°: Sitz 64 cm, Achseln an der Oberkante, Oberarme ganz auf dem Polster, Ellbogen 99 cm; '
+    'SZ-Stange 15 kg im Obergriff an den inneren Knicken (Griffmitten 30 cm); Ellbogen 15°.',
+    {'O': f'Ellbogen beugt 15 → {PCR_FLEX:.0f}°, die Stange steigt im Bogen um die Ellbogen bis 126 cm, die '
+          'Handgelenke bleiben gerade; kurz halten.',
+     'A': 'Langsam senken bis 15° vor der Streckung.'},
+    'Oberarme auf dem Polster, Handgelenke gerade.', 'Füße flach am Boden.'),
+   seq_of(_PCR_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT) + sz_props(_PCR['A'], grip_half=SZ_INNER, plate=PLATE_5, pronated=True),
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 84), 'tol': 3}},
+         'O': {'ellbogenR': PCR_FLEX, 'griffR': {'xyz': (None, None, 126), 'tol': 2}}})
