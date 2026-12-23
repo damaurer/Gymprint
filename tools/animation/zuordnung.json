@@ -1438,7 +1438,7 @@
   "motion": "m-db-press-bottom"
  },
  "ex-ez-bar-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-ez-bar-curl"
  },
  "ex-ez-bar-skullcrusher": {
   "motion": "m-tri-skull"

@@ -1681,3 +1681,14 @@ mv('ex-dumbbells-on-scott-machine', _PRD,
     'Oberarme auf dem Polster, Rumpf, Gesäß auf dem Sitz.', 'Füße flach am Boden.'),
    seq_of(_PRD_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
    props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('L', 10) + dumbbell('R', 10), soll=PRD_SOLL)
+
+
+# ---------- #2839 SZ-Curl ----------
+_EZB, _EZB_SEQ = track(ezc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 44, 0.0)])
+mv('ex-ez-bar-curl', _EZB,
+   ('Stand, Fersen 25 cm, Knie locker; SZ-Stange 25 kg an den äußeren Knicken (Griffmitten 50 cm), Handflächen nach '
+    'vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln (78 cm).',
+    {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen vor das Schlüsselbein (138 cm); 0,6 s halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_EZB_SEQ), BC_CAM, props=sz_props(_EZB['A']), soll=BC_SOLL)
