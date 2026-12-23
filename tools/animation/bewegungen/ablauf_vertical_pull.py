@@ -344,9 +344,9 @@ BP_GRIPS = grips_bar(0.60)
 _bp_at, BP_Z0 = pu_moves(BP_GRIPS, None, legs=bp_legs, back0=0.13, back=0.16)
 
 
-def bp_pose(e):
+def bp_pose(e, at=None):
     from lib import fk
-    p = _bp_at(e)
+    p = (at or _bp_at)(e)
     k, a = fk(p, ROOT0)['shinR']
     d = [a[i] - k[i] for i in range(3)]
     n = math.sqrt(sum(c * c for c in d))
@@ -466,3 +466,23 @@ mv('ex-back-lever', _BL,
    props=bl_props(),
    soll={'A': {'ellbogenR': (3, 4)}, 'K': {'knoechelR': (None, None, 302)},
          'O': {'schulterR': (None, None, 200), 'rumpf': (90, 4), 'ellbogenR': (3, 4)}})
+
+
+# ---------- #2657 Klimmzug mit Bandunterstützung, Griff 70 cm ----------
+# Wie #2655 (Band, rechtes Knie in der Schlaufe, Körper 13 cm hinter der Stange), Obergriff 70 cm; Ellbogen seitlich
+# nach unten an die Flanken.
+_bw_at, BW_Z0 = pu_moves(grips_bar(0.70), {'L': [1.0, 0.1, -0.4], 'R': [-1.0, 0.1, -0.4]}, legs=bp_legs, back0=0.13,
+                         back=0.16)
+_BW, _BW_KEYS = _updown(lambda e: bp_pose(e, _bw_at), 31, 10, 45)
+mv('ex-band-assisted-pull-up', _BW,
+   ('Hang an der Klimmzugstange (225 cm) im Obergriff, Hände 70 cm; Loop-Band mittig um die Stange, rechtes Knie 90° in '
+    'der Schlaufe, linkes Bein gestreckt; Arme gestreckt.',
+    {'O': 'Zug: Ellbogen seitlich nach unten an die Flanken, Kinn über die Stange (Schultergelenke 214 cm).',
+     'O2': 'Oben kurz halten.',
+     'D59': 'Zurück, bis die Arme gestreckt sind; das Band dehnt sich.'},
+    'Knie im Band.',
+    'Ruckartige Bewegungen.'),
+   seq_of(_BW_KEYS),
+   {'cam': [-2.2, -3.4, 1.60], 'target': [0.0, 0.05, 1.45], 'lens': 32},
+   props=G.klimmzugstange(0.0) + band_loop(),
+   soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3)}, 'O': {'schulterR': (None, None, 214)}})
