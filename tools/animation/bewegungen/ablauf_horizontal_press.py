@@ -2112,3 +2112,39 @@ mv('ex-decline-smith-press', _DSM,
    {'cam': [-2.4, -1.3, 1.4], 'target': [0.0, 0.15, 0.65], 'lens': 30},
    props=G.multipresse(round(DCL_YB, 4), 'BB', scheiben=1)
    + G.hantelbank(DCL_DEG, 0.0, DCL_PIVOT, rollen=dcl_rolle(_DCL_P)))
+
+
+# ---------- #2945 Defizit-Liegestütze ----------
+# Zwei Blöcke 15 cm hoch (22 × 30 cm), Handmitten 70 cm auseinander; Hände flach auf den Blöcken (dp_pose mit
+# angehobenen Händen), Brett von den Fußballen. Oben gestreckte Arme bei 27,9° (Schultergelenke 71 cm); unten wie
+# #2936 bei 10° (Schultergelenke 31 cm, Brust 8 cm über dem Boden zwischen den Blöcken, 7 cm unter Blockhöhe),
+# Ellbogen 121°.
+DFP_HX, DFP_UP = 0.35, 0.15
+DFP_TOP, DFP_LOW = 27.9, 10.0
+
+
+def dfp_pose(e):
+    return JP['dp_pose'](DFP_TOP + (DFP_LOW - DFP_TOP) * round(e, 4), DFP_HX, DFP_UP)
+
+
+def dfp_blocks():
+    y = JP['DP_HY']
+    return [{'t': 'box', 'loc': [sx * DFP_HX, -y + 0.02, DFP_UP / 2], 'scale': [0.11, 0.15, DFP_UP / 2],
+             'color': '#2A2E37'} for sx in (1, -1)]
+
+
+_DFP, _DFP_KEYS = _updown(dfp_pose, 29, 5, 19)
+_DFP['P'] = dfp_pose(0.0)
+_DFP_KEYS = _DFP_KEYS + [('P', 5)]
+mv('ex-deficit-push-ups', _DFP,
+   ('Zwei Blöcke 15 cm; Liegestütz mit den Händen flach auf den Blöcken, Handmitten 70 cm auseinander, Arme gestreckt; '
+    'auf den Fußballen, Körper gerade (Schultergelenke 71 cm).',
+    {'O': 'Senken als Brett, bis die Brust zwischen den Blöcken 8 cm über dem Boden ist (unter Blockhöhe).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_DFP_KEYS),
+   {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.30], 'lens': 32},
+   props=dfp_blocks())

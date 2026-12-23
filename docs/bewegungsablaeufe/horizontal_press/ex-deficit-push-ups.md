@@ -8,11 +8,11 @@ Defizit-Liegestütze: Hände auf zwei Blöcken anderthalbfach schulterbreit; Bru
 
 ## Gerät und Aufbau
 
-Zwei Blöcke 15 cm.
+Zwei Blöcke 15 cm hoch (22 × 30 cm), Mitten 70 cm auseinander.
 
 ## Ausgangsposition
 
-Wie [Liegestütz](ex-pushup.md); Hände auf den Blöcken, 70 cm auseinander; Schultern 77 cm.
+Wie [Liegestütz](ex-pushup.md); Hände flach auf den Blöcken (Handmitten 70 cm auseinander), Arme gestreckt; Schultergelenke 71 cm (höher reichen die gestreckten Arme von 15 cm Blockhöhe nicht).
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
@@ -25,8 +25,8 @@ Wie [Liegestütz](ex-pushup.md); Hände auf den Blöcken, 70 cm auseinander; Sch
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 77 cm | 18 cm | Bogen |
-| Brust | 67 cm | 8 cm, unter Blockhöhe | senkrecht |
+| Schultergelenke | 71 cm | 31 cm | Bogen um die Sprunggelenke |
+| Brust | 48 cm | 8 cm, 7 cm unter Blockhöhe | Bogen um die Sprunggelenke |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Profil von rechts, leicht von vorn, Höhe 55 cm.
