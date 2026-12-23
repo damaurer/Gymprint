@@ -818,3 +818,48 @@ mv('ex-cable-tricep-kickback', _KB,
    + [CX['d_griff']('R')],
    soll={'A': {'ellbogenR': (90, 2), 'rumpf': (70, 2), 'schulterR': (None, None, 104), 'griffR': (None, None, 71)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, -19, 104)}})
+
+
+# ---------- #2740 Trizepsdrücken am Kabel (einarmig, Rücken zum Turm) ----------
+# Rolle 145 cm, Einhandgriff; Stand hüftbreit mit dem Rücken zum Turm, 50 cm davor. Rechte Hand am Griff neben der
+# rechten Brust (125 cm), Ellbogen außen und hinten (Oberarm 45° abgespreizt). Der Unterarm streckt nach vorn unten,
+# die Hand endet mit gestrecktem Arm 45 cm vor den Schultergelenken auf 105 cm (45 cm vor der Brust reicht der Arm
+# auf 105 cm nicht). Mit festem Oberarm erreichte der Unterarm diesen
+# Punkt nicht (der Ellbogen läge 50 cm dahinter): der Oberarm folgt nach vorn unten.
+TP_ROLLE = (-0.20, 0.50, 1.45)
+TP_A = [-0.22, -0.02, 1.25]
+
+
+def tp_end(p):
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    y, z = S[1] - 0.45, 1.05                        # 45 cm vor den Schultergelenken
+    dx = math.sqrt(max(0.0, L * L - (y - S[1]) ** 2 - (z - S[2]) ** 2))
+    return [S[0] - dx, y, z]
+
+
+def tp_pose(e):
+    p = st_body()
+    e = round(e, 4)
+    B = tp_end(p)
+    c = 0.5 - 0.5 * math.cos(math.pi * e)
+    t = [TP_A[i] + (B[i] - TP_A[i]) * c for i in range(3)]
+    t[2] += 0.04 * math.sin(math.pi * e)            # leichter Bogen
+    p = CA['arm_exact'](p, 'R', t, [-1.0, 0.8 * (1 - e), -0.3])
+    p = CA['twist_arms'](p, -90.0 + 40.0 * e, 'R')
+    return hang_arm(p, 'L')
+
+
+_TP, _TP_KEYS = _updown(tp_pose, s(0.9), s(0.4), s(1.5))
+mv('ex-cable-triceps-press', _TP,
+   ('Kabelturm, Rolle 145 cm, Einhandgriff; Stand hüftbreit mit dem Rücken zum Turm, 50 cm davor; rechte Hand am Griff '
+    'neben der rechten Brust (125 cm), Ellbogen außen und hinten (Oberarm 45° abgespreizt), Ellbogen 140° gebeugt.',
+    {'O': 'Der Unterarm streckt nach vorn unten, der Oberarm folgt nach vorn; die Hand endet mit gestrecktem Arm 45 cm '
+          'vor den Schultergelenken auf 105 cm; kurz halten.',
+     'A': 'Zurück an die Brust.'},
+    'Rumpf, linker Arm.', 'Füße am Boden.'),
+   seq_of(_TP_KEYS),
+   {'cam': [-2.4, -2.4, 1.20], 'target': [0.0, -0.05, 1.10], 'lens': 32},
+   props=G.mit_seil(turm_y(TP_ROLLE, 'handR', last=2), math.dist(TP_ROLLE, world(grip(_TP['A'])))) + [CX['d_griff']('R')],
+   soll={'A': {'griffR': (-22, 2, 125)},
+         'O': {'ellbogenR': (0, 3), 'griffR': (None, 44, 105)}})
