@@ -1522,3 +1522,26 @@ mv('ex-dumbell-tate-press', _TT,
    props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': (None, None, 119)},
          'O': {'griffR': (None, None, 76)}})
+
+
+# ---------- #2754 Skull Crusher mit der SZ-Stange ----------
+# Wie ex-skullcrusher: Flachbank, SZ-Stange (25 kg) im Obergriff an den inneren Knicken (Handmitten 25 cm); Arme
+# senkrecht über den Schultern (120 cm, Beschreibung 112 berichtigt); Ellbogen 0 → 110°, die Stange beschreibt einen
+# Bogen um die Ellbogen bis knapp über den Kopf (77 cm, Beschreibung 70 berichtigt).
+def ezs_pose(e):
+    return bar_pt(vert_arms(fb_body(), round(110.0 * e, 3), EZ_GX))
+
+
+_EZS, _EZS_KEYS = _updown(ezs_pose, s(1.4), s(0.2), s(1.2), hold0=s(0.2))
+mv('ex-ez-bar-skullcrusher', _EZS,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; SZ-Stange im Obergriff an den inneren Knicken (Handmitten 25 cm); '
+    f'Arme senkrecht über den Schultern (Stange {grip(_EZS["A"])[2]:.0f} cm).',
+    {'O': f'Ellbogen beugen bis 110°, die Oberarme bleiben senkrecht; die Stange im Bogen bis knapp über den Kopf '
+          f'({grip(_EZS["O"])[2]:.0f} cm).',
+     'A': 'Strecken; oben kurz halten.'},
+    'Oberarme, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_EZS_KEYS),
+   {'cam': [-2.4, -1.2, 1.20], 'target': [0.0, 0.40, 0.75], 'lens': 36},
+   props=G.flachbank(0.0, FB_MID) + G.sz_stange('BB', 'x'),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
+         'O': {'ellbogenR': (110, 2), 'griffR': (None, None, 77)}})

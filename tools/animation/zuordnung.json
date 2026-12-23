@@ -1441,7 +1441,7 @@
   "motion": "m-curl-stand"
  },
  "ex-ez-bar-skullcrusher": {
-  "motion": "m-tri-skull"
+  "motion": "a-ez-bar-skullcrusher"
  },
  "ex-face-pulls-with-yellow-green-band": {
   "motion": "m-face-pull-band"
