@@ -1477,3 +1477,48 @@ mv('ex-dumbbell-triceps-extension', _TO,
    props=one_db_props('DB', 0.065),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
          'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 152), 'rumpf': (0, 2)}})
+
+
+# ---------- #2753 Tate Press mit Kurzhanteln ----------
+# Flachbank (fb_body), zwei Kurzhanteln (12,5 kg) im Obergriff quer in einer Linie, innere Enden berühren sich (Hände
+# 33,5 cm auseinander über der Brustmitte, 119 cm). Beim Senken gehen die Ellbogen seitlich nach außen,
+# die Hanteln kippen mit den inneren Enden 45° nach unten und setzen mit den inneren Köpfen auf der Brust auf (Brust
+# 60–66 cm): die Griffmitten bleiben dabei 76 cm hoch (Beschreibung 64 berichtigt: mit den Griffen auf der Brust lägen
+# die gekippten inneren Köpfe in der Brust).
+TP2_HX = 0.1675
+TP2_LOW = 0.76
+TP2_TILT = 45.0
+TP2_DY = 0.13                           # Hände über der Brustmitte, 13 cm fußwärts der Schultergelenke
+
+
+def tt_pose(e):
+    e = round(e, 4)
+    p = fb_body()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    y = S[1] - TP2_DY
+    top = S[2] + math.sqrt(L * L - (abs(S[0]) - TP2_HX) ** 2 - TP2_DY ** 2)
+    c = 0.5 - 0.5 * math.cos(math.pi * e)
+    z = top + (TP2_LOW - top) * e
+    b = math.radians(TP2_TILT * c)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * TP2_HX, y, z], [sx * 1.0, 0.1, 0.3 - 0.3 * c])
+    p = CA['twist_arms'](p, -90.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = one_db(p, world(grip(p, sd)), [-sx * math.cos(b), 0.0, -math.sin(b)], pre='D' + sd)
+    return p
+
+
+_TT, _TT_KEYS = _updown(tt_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-dumbell-tate-press', _TT,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; zwei Kurzhanteln im Obergriff quer in einer Linie, die inneren '
+    f'Enden berühren sich; Arme senkrecht (Hanteln {grip(_TT["A"])[2]:.0f} cm).',
+    {'O': 'Die Ellbogen gehen seitlich nach außen, die Hände senkrecht nach unten; die Hanteln kippen mit den inneren Enden '
+          'nach unten und setzen mit den inneren Köpfen auf der Brust auf.',
+     'A': 'Strecken; die Hanteln richten sich wieder waagerecht aus.'},
+    'Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_TT_KEYS),
+   {'cam': [-2.4, -1.2, 0.90], 'target': [0.0, 0.25, 0.75], 'lens': 36},
+   props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': (None, None, 119)},
+         'O': {'griffR': (None, None, 76)}})
