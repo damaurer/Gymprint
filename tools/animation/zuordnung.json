@@ -1899,7 +1899,7 @@
   "motion": "a-incline-chest-supported-dumbbell-row"
  },
  "ex-incline-close-grip-barbell-bench-press": {
-  "motion": "m-incline-press-close"
+  "motion": "a-incline-close-grip-barbell-bench-press"
  },
  "ex-incline-crunches": {
   "motion": "a-incline-crunches"

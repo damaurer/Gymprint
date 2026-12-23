@@ -3576,3 +3576,43 @@ mv('ex-incline-chest-press-machine', _ICM,
    {'cam': [-2.6, -0.9, 1.35], 'target': [0.0, -0.10, 1.00], 'lens': 30},
    props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
                        {'L': [round(v, 4) for v in icm_bearing(1)], 'R': [round(v, 4) for v in icm_bearing(-1)]}))
+
+
+# ---------- #2973 Enges Schrägbankdrücken mit Langhantel ----------
+# Wie #2919 (ibp2_*: Lehne 30°, Sitz 15°, Schultergelenke 80 cm), Obergriff 42 cm. Oben beide Arme gestreckt über den
+# Schultergelenken (bp_level_top: Stangenmitte etwas nach links, weil der linke Arm des Modells länger ist); unten die
+# Stange auf der oberen Brust wie #2919, Ellbogen nah am Körper (Pol 25 cm neben der Mitte unter der Stange).
+ICG_GX = 0.21
+ICG_EX = 0.25
+_ICG_P = ibp2_body()
+ICG_TOP = bp_level_top(_ICG_P, ICG_GX)
+ICG_DZ = bp_level_dz(_ICG_P, ICG_GX)
+
+
+def icg_pose(e):
+    e = round(e, 4)
+    bar = [ICG_TOP[0] * (1 - e)] + [ICG_TOP[i] + (IBP2_LOW[i] - ICG_TOP[i]) * e for i in (1, 2)]
+    l1, l2 = bp_lengths()
+    p = _ICG_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E = [sx * ICG_EX, IBP2_LOW[1], IBP2_LOW[2] - l2]
+        z = bar[2] + (ICG_DZ * (1 - e) if sd == 'L' else 0.0)
+        p = CA['arm_exact'](p, sd, [bar[0] + sx * ICG_GX, bar[1], z], [E[i] - S[i] for i in range(3)])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+_ICG, _ICG_KEYS = _updown(icg_pose, 34, 5, 24)
+_ICG['P'] = icg_pose(0.0)
+_ICG_KEYS = _ICG_KEYS + [('P', 9)]
+mv('ex-incline-close-grip-barbell-bench-press', _ICG,
+   ('Hantelbank Lehne 30°, Sitz 15°: Gesäß in der Ecke, Rücken an der Lehne, Füße flach am Boden; Obergriff 42 cm, '
+    'Arme gestreckt senkrecht über den Schultergelenken (Stange 141 cm).',
+    {'O': 'Senken: Stange zur oberen Brust unter dem Schlüsselbein (88 cm), Ellbogen nah am Körper neben der Lehne.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken, bis die Arme gestreckt über den Schultergelenken stehen; oben kurz halten.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz; Ellbogen weit abgespreizt.'),
+   seq_of(_ICG_KEYS),
+   {'cam': [-2.3, -1.9, 1.35], 'target': [0.0, 0.25, 0.85], 'lens': 32},
+   props=G.hantelbank(30, 15, IBP2_PIVOT) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
