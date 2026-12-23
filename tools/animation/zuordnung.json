@@ -372,7 +372,7 @@
   "motion": "m-bench-dip"
  },
  "ex-bench-dips-on-floor": {
-  "motion": "m-bench-dip"
+  "motion": "a-bench-dips-on-floor"
  },
  "ex-bench-jump": {
   "motion": "a-bench-jump"

@@ -537,3 +537,108 @@ mv('ex-barbell-incline-bench-press-medium-grip', _IBP2,
    seq_of(_IBP2_KEYS),
    {'cam': [-2.3, -1.9, 1.35], 'target': [0.0, 0.25, 0.85], 'lens': 32},
    props=G.hantelbank(30, 15, IBP2_PIVOT) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #2920 Dips am Boden (Hände auf der Bank, Fersen am Boden) ----------
+# Flachbank quer hinter der Figur (lange Kante bei y = 0), Hände flach auf der Kante (Handgelenk 5 cm über dem
+# Polster), Finger nach vorn, 40 cm auseinander; Beine gestreckt, Fersen fest am Boden. Mit gestreckten Beinen und
+# festen Fersen wandert die Hüfte auf einem Bogen um die Sprunggelenke: unten liegt sie 10 cm weiter vorn. Oben sind
+# die Arme gestreckt (Oberkörper leicht vor), unten stehen die Unterarme senkrecht, die Oberarme waagrecht
+# (Ellbogen 90°, gerade nach hinten), der Oberkörper senkrecht.
+BDF_EDGE = 0.0
+BDF_HX = 0.20
+BDF_HAND = (BDF_EDGE - 0.02, 0.44 + 0.05)     # Griffmitte der flachen Hand (y, z); Finger greifen über die Kante
+BDF_WRIST = 0.072                             # Handgelenk so weit hinter der Griffmitte
+BDF_HIP0 = (BDF_EDGE - 0.15, 0.50)            # Hüftgelenke oben: Gesäß 5 cm vor der Bankkante
+BDF_ANKLE_Z = 0.08
+BDF_FOOT = [0.0, -0.55, 0.83]                 # auf der Ferse, Zehen schräg nach oben
+
+
+def bdf_leg():
+    """Abstand Hüftgelenk – Sprunggelenk bei fast gestrecktem Knie (3°)."""
+    from lib import _blen
+    a, b = _blen('thighR'), _blen('shinR')
+    return math.sqrt(a * a + b * b + 2 * a * b * math.cos(math.radians(3.0)))
+
+
+BDF_ANKLE_Y = (
+    BDF_HIP0[0] - math.sqrt(bdf_leg() ** 2 - (BDF_HIP0[1] - BDF_ANKLE_Z) ** 2))
+
+
+def bdf_hip(z):
+    return [0.0, BDF_ANKLE_Y + math.sqrt(bdf_leg() ** 2 - (z - BDF_ANKLE_Z) ** 2), z]
+
+
+def bdf_trunk(hz, lean):
+    from ablauf_lib import body
+    return body(bdf_hip(hz), lean)
+
+
+def bdf_lean_for(hz, sy):
+    """Neigung (vor +), bei der die Schultergelenke bei y = sy liegen."""
+    lo, hi = -30.0, 40.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        y = joint(bdf_trunk(hz, m), 'upperarmR')[1]
+        lo, hi = (m, hi) if y > sy else (lo, m)
+    return (lo + hi) / 2
+
+
+def bdf_solve():
+    """Oben: Neigung, bei der die Arme gestreckt bis zum Handgelenk reichen; unten: Hüfthöhe und Neigung, bei denen
+    die Schultergelenke waagrecht vor den Ellbogen senkrecht über den Handgelenken liegen."""
+    from lib import _blen
+    l1, lf = _blen('upperarmR'), _blen('forearmR')
+    L = l1 + lf - 1e-4
+    W = (BDF_HAND[0] + BDF_WRIST, BDF_HAND[1])
+    hz = BDF_HIP0[1]
+    lo, hi = -20.0, 40.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        S = joint(bdf_trunk(hz, m), 'upperarmR')
+        d = math.sqrt((abs(S[0]) - BDF_HX) ** 2 + (S[1] - W[0]) ** 2 + (S[2] - W[1]) ** 2)
+        lo, hi = (lo, m) if d > L else (m, hi)
+    lean0 = (lo + hi) / 2
+    S0 = joint(bdf_trunk(hz, 0.0), 'upperarmR')
+    dx = abs(S0[0]) - BDF_HX
+    sy = W[0] - math.sqrt(l1 * l1 - dx * dx)
+    sz = W[1] + lf
+    lo, hi = 0.12, 0.45
+    for _ in range(30):
+        m = (lo + hi) / 2
+        ln = bdf_lean_for(m, sy)
+        z = joint(bdf_trunk(m, ln), 'upperarmR')[2]
+        lo, hi = (m, hi) if z < sz else (lo, m)
+    hz1 = (lo + hi) / 2
+    return lean0, hz1, bdf_lean_for(hz1, sy)
+
+
+BDF_LEAN0, BDF_HZ1, BDF_LEAN1 = bdf_solve()
+
+
+def bdf_pose(e):
+    from ablauf_lib import ankle_to, hand_to
+    e = round(e, 4)
+    hz = BDF_HIP0[1] + (BDF_HZ1 - BDF_HIP0[1]) * e
+    p = bdf_trunk(hz, BDF_LEAN0 + (BDF_LEAN1 - BDF_LEAN0) * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.11, BDF_ANKLE_Y, BDF_ANKLE_Z], pole=(sx * 0.05, -0.3, 1.0), foot=BDF_FOOT)
+        p = hand_to(p, sd, [sx * BDF_HX, BDF_HAND[0], BDF_HAND[1]], [sx * 0.15, 1.0, 0.3 * (1 - e)],
+                    hand=[0.0, -1.0, -0.02])
+    return p
+
+
+_BDF, _BDF_KEYS = _updown(bdf_pose, 34, 5, 24)
+_BDF_KEYS = _BDF_KEYS + [('P', 9)]
+_BDF['P'] = bdf_pose(0.0)
+mv('ex-bench-dips-on-floor', _BDF,
+   ('Rücken zur Flachbank (quer); Hände flach auf der Bankkante hinter der Hüfte, 40 cm auseinander, Finger nach vorn, '
+    'Arme gestreckt; Beine gestreckt, Fersen am Boden; Gesäß 5 cm vor der Bank.',
+    {'O': 'Senken: Ellbogen gerade nach hinten bis 90°, Oberarme waagrecht, Unterarme senkrecht.',
+     'O2': 'Unten kurz halten.',
+     'P': 'Oben, Arme gestreckt.'},
+    'Beine gestreckt, Fersen.',
+    'Ellbogen nach außen.'),
+   seq_of(_BDF_KEYS),
+   {'cam': [-2.6, -0.4, 0.70], 'target': [0.0, -0.30, 0.50], 'lens': 32},
+   props=G.flachbank(0.0, BDF_EDGE + 0.145, laengs='x'))
