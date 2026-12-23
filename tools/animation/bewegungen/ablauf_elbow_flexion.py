@@ -3395,3 +3395,63 @@ mv('ex-standing-palms-up-barbell-behind-the-back-wrist-curl', _BTB,
    props=barbell(PLATE_10),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 84), 'tol': 3}},
          'F': {'ellbogenR': (0, 3)}})
+
+
+# ---------- Handgelenkroller (#2902, #2910) ----------
+# Stand; Arme gestreckt waagerecht vor dem Körper auf Schulterhöhe, Hände 25 cm auseinander im Obergriff am Stab
+# (40 cm, Ø 4 cm). Abwechselnd beugt ein Handgelenk von 40° gestreckt auf 40° gebeugt (Vierteldrehung, das Seil wickelt
+# 3 cm auf), das andere geht zurück und greift nach. Mit 140 cm Seil unter einem Stab in 145 cm Höhe hinge die Scheibe
+# erst nach vier Vierteldrehungen frei; der Clip zeigt die Mitte eines Durchgangs (Scheibenmitte 70 cm), vier
+# Vierteldrehungen auf (+12 cm), dann langsam zurück.
+WR_HALF, WR_LOW = 0.125, 0.70
+
+
+def wr_straight():
+    p = ef_stand()
+    for sd in 'RL':
+        S = joint(p, 'upperarm' + sd)
+        o = math.degrees(math.asin((WR_HALF - abs(S[0])) / CA['_arm_len'](sd)))
+        p = curl_arm(p, sd, 0.0, 180.0, fwd=90.0, out=o, bend=[0.0, 0.0, 1.0], axis=(1.0, 0.0, 0.0))
+    return p
+
+
+_WR0 = wr_straight()
+WR_BAR = [round((grip(_WR0, 'L')[i] + grip(_WR0, 'R')[i]) / 2, 4) for i in range(3)]
+WR_HAND = math.dist(grip(_WR0, 'R'), joint(_WR0, 'handR'))
+
+
+def wr_pose(v):
+    """Der Stab bleibt am Platz; die Hände drehen um ihn: das Handgelenk liegt WR_HAND hinter dem Griff entgegen der
+    um w gekippten Handrichtung, der Arm reicht dorthin."""
+    wr, wl, up = v
+    p = ef_stand()
+    for sd, sx, w in (('R', -1, wr), ('L', 1, wl)):
+        a = math.radians(w)
+        d = [0.0, -math.cos(a), -math.sin(a)]
+        g = [grip(_WR0, sd)[0], WR_BAR[1], WR_BAR[2]]
+        W = [g[i] - WR_HAND * d[i] for i in range(3)]
+        p = arm_wrist(p, sd, W, [sx * 0.3, 0.0, -1.0], [0.0, 0.0, -1.0], round(w, 3))
+    return dict(p, BBx=0.0, BBy=WR_BAR[1], BBz=WR_BAR[2], WTx=0.0, WTy=WR_BAR[1], WTz=round(WR_LOW + up, 4))
+
+
+def wr_props():
+    return [G.rohr({'at': 'p:BB', 'off': [-0.20, 0.0, 0.0]}, {'at': 'p:BB', 'off': [0.20, 0.0, 0.0]}, 0.02, '#3A3F4A'),
+            G.rohr({'at': 'p:BB', 'off': [0.0, 0.0, 0.0]}, {'at': 'p:WT', 'off': [0.0, 0.0, 0.115]}, 0.004, '#C9C2B0'),
+            {'t': 'line', 'from': {'at': 'p:WT', 'off': [-0.01, 0.0, 0.0]}, 'to': {'at': 'p:WT', 'off': [0.01, 0.0, 0.0]},
+             'r': 0.115, 'color': '#24272F'}]
+
+
+WR_SEQ = [('R1', 14, (40.0, -40.0, 0.03)), ('L1', 14, (-40.0, 40.0, 0.06)), ('R2', 14, (40.0, -40.0, 0.09)),
+          ('L2', 14, (-40.0, 40.0, 0.12)), ('D1', 19, (40.0, -40.0, 0.09)), ('D2', 19, (-40.0, 40.0, 0.06)),
+          ('D3', 19, (40.0, -40.0, 0.03)), ('A', 19, (-40.0, -40.0, 0.0))]
+WR_TEXT = ('Stand, Fersen 25 cm, Knie locker; Arme gestreckt waagerecht vor dem Körper auf Schulterhöhe, Hände 25 cm '
+           'auseinander im Obergriff am Stab des Handgelenkrollers (40 cm, Ø 4 cm); am Seil hängt eine 5-kg-Scheibe.',
+           {'R1': 'Rechtes Handgelenk beugt von 40° gestreckt auf 40° gebeugt, der Stab dreht eine Vierteldrehung zum '
+                  'Körper; die Scheibe steigt 3 cm.',
+            'L1': 'Ebenso links, die rechte Hand greift nach.',
+            'D1': 'Abwickeln: dieselben Bewegungen rückwärts, langsam; die Scheibe sinkt.'},
+           'Arme gestreckt auf Schulterhöhe.', 'Arme sinken nicht, kein Drehen aus den Schultern.')
+WR_SOLL = {'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 141 + STAND_DZ), 'tol': 3}}}
+_WRF, _WRF_SEQ = track(wr_pose, ('A', (-40.0, -40.0, 0.0)), WR_SEQ)
+mv('ex-standing-rope-forearm', _WRF, WR_TEXT, seq_of(_WRF_SEQ), cam_front_right(30, 1.20, target=(0.0, -0.30, 1.05)),
+   props=wr_props(), soll=WR_SOLL)
