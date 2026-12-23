@@ -746,3 +746,48 @@ mv('ex-butt-lift-bridge', _BLB,
    {'cam': [-3.0, -0.65, 0.40], 'target': [0.0, -0.55, 0.20], 'lens': 32},
    props=[G.matte((0.0, -0.45), 'y')], ground='floor',
    soll={'A': {'knieR': (90, 4)}})
+
+
+# ---------- #2499 Kreuzheben am Doppelkabelzug ----------
+# Figur mittig zwischen den Türmen (Rollen 5 cm hoch auf der Linie der Sprunggelenke). Hocke Knie 100°, Rumpf 35° vor,
+# Hüftgelenk 55 cm; Arme hängen gestreckt neben den Beinen (Neutralgriff), die Kabel laufen flach nach außen zu den
+# Rollen. Aufstehen bis Knie und Hüfte gestreckt.
+CX = _load('ablauf_chest_fly')
+CD_START = (100.0, 35.0, 0.26)
+CD_ROLLE = (0.05, 0.0)
+
+
+def cd_pose(e):
+    from ablauf_carry import _arm_len, arm_exact
+    e = round(e, 4)
+    k, l, hy = (v * (1.0 - e) for v in CD_START)
+    p = OL['st_body'](2.0 + k * 0.98, l, 0.175, 10.0, hy)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = _arm_len(sd) - 1e-4
+        p = arm_exact(p, sd, [S[0] + sx * 0.12, S[1], S[2] - math.sqrt(L * L - 0.12 ** 2)], [sx * 0.2, 1.0, 0.0])
+    return p
+
+
+def cd_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, cd_pose(c(f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys.append((34, 'O', cd_pose(1.0)))
+    keys.append((44, 'O2', cd_pose(1.0)))
+    keys += [(f, 'D%d' % f, cd_pose(1 - c((f - 44) / 43))) for f in (53, 62, 70, 79)]
+    return timed(keys, 87)
+
+
+_CD, _CD_KEYS = cd_poses()
+mv('ex-cable-deadlifts', _CD,
+   ('Mittig zwischen den Türmen des Doppelkabelzugs, beide Rollen unten; Fersen 35 cm; Hocke mit Knie 100°, Rumpf 35° '
+    'vor, Hüftgelenk 55 cm; Arme gestreckt, Einzelgriffe im Neutralgriff neben den Beinen.',
+    {'U14': 'Aufstehen: Knie und Hüfte strecken, die Arme hängen an den Seiten.',
+     'O': 'Oben: aufrecht, Gewichtsstapel gehoben.',
+     'D62': 'Zurück in die Hocke.'},
+    'Brust hoch, Arme gestreckt.',
+    'Rundrücken; mit den Armen ziehen.'),
+   seq_of(_CD_KEYS),
+   {'cam': [-0.6, -6.0, 0.80], 'target': [0.0, 0.0, 0.85], 'lens': 30},
+   props=CX['cable_props'](_CD['A'], CD_ROLLE[0], CD_ROLLE[1], last=4), ground='none',
+   soll={'A': {'knieR': (100, 3), 'rumpf': (35, 3)}, 'O': {'knieR': (2, 3)}})

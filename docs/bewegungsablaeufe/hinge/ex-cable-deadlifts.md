@@ -14,12 +14,12 @@ Türmen.
 
 ## Ausgangsposition
 
-Fersen 35 cm; Hocke: Hüftgelenk 55 cm, Knie 100°, Rumpf 35° vor; Hände an den Griffen neben den Füßen, Neutralgriff;
+Fersen 35 cm; Hocke: Hüftgelenk 55 cm, Knie 100°, Rumpf 35° vor; Arme gestreckt, Hände an den Griffen neben den Unterschenkeln, Neutralgriff;
 Kabel laufen schräg nach außen unten zu den Rollen.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Aufstehen (0,0–1,4 s):** Griffe 15 → 75 cm, Arme hängen an den Seiten.
+1. **Aufstehen (0,0–1,4 s):** Griffe 34 → 84 cm, Arme hängen an den Seiten.
 2. **Oben (1,4–1,8 s).**
 3. **Zurück (1,8–3,6 s).**
 
@@ -27,8 +27,8 @@ Kabel laufen schräg nach außen unten zu den Rollen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 15 cm | 75 cm | senkrecht neben den Beinen |
-| Gewichtsstapel | unten | 60 cm hoch (je Turm) | senkrecht |
+| Griffe | 34 cm | 84 cm | senkrecht neben den Beinen |
+| Gewichtsstapel | unten | 10 cm hoch (je Turm) | senkrecht |
 
 ## Bleibt ruhig
 

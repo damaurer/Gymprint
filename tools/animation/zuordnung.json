@@ -612,7 +612,7 @@
   "motion": "m-curl-stand"
  },
  "ex-cable-deadlifts": {
-  "motion": "m-cable-deadlift"
+  "motion": "a-cable-deadlifts"
  },
  "ex-cable-fly-lower-chest": {
   "motion": "a-cable-fly-lower-chest"
