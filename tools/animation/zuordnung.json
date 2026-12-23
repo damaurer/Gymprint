@@ -4162,7 +4162,7 @@
   "motion": "a-suitcase-deadlift"
  },
  "ex-sumo": {
-  "motion": "m-sumo-deadlift"
+  "motion": "a-sumo"
  },
  "ex-sumo-deadlift-with-bands": {
   "motion": "a-sumo-deadlift-with-bands"

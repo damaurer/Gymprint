@@ -4506,3 +4506,26 @@ mv('ex-sumo-deadlift-with-chains', _SCH,
    {'cam': [-1.9, -3.1, 1.20], 'target': [0.0, 0.0, 0.60], 'lens': 28},
    props=chain_props(0.90),
    ground='none', soll={'A': {'rumpf': (35, 2), 'knieR': (100, 3)}, 'O': {'knieR': (3, 3)}})
+
+
+# ---------- #2580 Sumo-Kreuzheben ----------
+# Wie #2578 ohne Bänder (su_poses, Fersen 85 cm, Start Knie 100°, Rumpf 35°); vorweg 0,4 s Spannen in der Ausgangslage.
+_SUK, _SUK_END = su_poses(SU85_LOW, 34, 10, 48, top=SU85_TOP, x=0.425)
+_SUM, _SUM_KEYS = timed([(0, 'S', _SUK['A'])] + [(f + 10, n, _SUK[n]) for n, f in
+                                                 zip([k for k, _ in _SUK_END],
+                                                     [sum(d for _, d in _SUK_END[:i]) for i in range(len(_SUK_END))])],
+                        10 + sum(d for _, d in _SUK_END))
+mv('ex-sumo', _SUM,
+   ('Langhantel 2 × 20 kg (Bumper) 22,5 cm hoch über der Fußmitte, an den Schienbeinen. Breiter Stand, Fersen 85 cm, '
+    'Fußspitzen 45° außen; Hände 35 cm auseinander innen an den Beinen, Obergriff, Arme senkrecht; Knie über den '
+    'Fußspitzen nach außen, Rumpf 35° vor, Schultern über der Stange.',
+    {'S': 'Spannen: Knie drücken nach außen, Arme gestreckt.',
+     'U12': 'Knie und Hüfte strecken gleichzeitig, die Hüfte kommt zur Stange.',
+     'O': 'Oben: aufrecht, Stange 76 cm.',
+     'D60': 'Absenken, die Knie folgen den Fußspitzen.'},
+    'Füße, Knie folgen den Fußspitzen, Rücken.',
+    'Knie fallen nach innen; Rumpf kippt flach.'),
+   seq_of(_SUM_KEYS),
+   {'cam': [-1.9, -3.1, 1.20], 'target': [0.0, 0.0, 0.60], 'lens': 28},
+   props=G.langhantel('BB', scheibe=RD_PLATE),
+   ground='none', soll={'S': {'rumpf': (35, 2), 'knieR': (100, 3)}, 'O': {'knieR': (3, 3)}})

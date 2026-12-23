@@ -14,13 +14,13 @@ Brust hoch, Rumpf deutlich steiler als beim klassischen Kreuzheben.
 ## Ausgangsposition
 
 Fersen 85 cm, Fußspitzen 45° außen; Stange über der Fußmitte, berührt die Schienbeine. Hände 35 cm auseinander innen
-an den Beinen, Obergriff, Arme senkrecht. Hüftgelenk 60 cm, Knie 85° gebeugt und über den Fußspitzen nach außen;
+an den Beinen, Obergriff, Arme senkrecht. Hüftgelenk 44 cm, Knie 100° gebeugt und über den Fußspitzen nach außen;
 Rumpf 35° vor, Schultern über der Stange.
 
 ## Ablauf (eine Wiederholung 4,2 s)
 
 1. **Spannen (0,0–0,4 s):** Knie drücken nach außen, Arme gestreckt.
-2. **Heben (0,4–1,8 s):** Knie und Hüfte strecken gleichzeitig, Hüfte kommt zur Stange; Stange 22,5 → 72 cm.
+2. **Heben (0,4–1,8 s):** Knie und Hüfte strecken gleichzeitig, Hüfte kommt zur Stange; Stange 22,5 → 76 cm.
 3. **Oben (1,8–2,2 s).**
 4. **Absenken (2,2–4,2 s).**
 
@@ -28,9 +28,9 @@ Rumpf 35° vor, Schultern über der Stange.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht |
-| Hüftgelenk | 60 cm, 20 cm hinter der Stange | 90 cm | Bogen |
-| Knie | 103 cm auseinander | 85 cm | nach innen beim Strecken |
+| Stange | 22,5 cm | 76 cm | senkrecht |
+| Hüftgelenk | 44 cm, 28 cm hinter der Stange | 86 cm | Bogen |
+| Knie | 79 cm auseinander | 54 cm | nach innen beim Strecken |
 
 ## Bleibt ruhig
 
