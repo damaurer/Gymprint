@@ -12,7 +12,7 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Wie [Liegestütz](ex-pushup.md); Hände 45 cm unter den Schultern; rechter Fuß 5 cm vom Boden, Zehen nach unten.
+Wie [Liegestütz](ex-pushup.md): Hände flach, Handmitten 57 cm, Finger nach vorn, Handgelenke knapp unter den Schultern; auf dem linken Fußballen, Arme gestreckt (Schultergelenke 57 cm, Hüftgelenke 42 cm). Das rechte Bein bleibt gestreckt in der Körperlinie, um das Hüftgelenk gehoben: Sprunggelenk 5 cm höher als links, Zehen 5 cm über dem Boden, Fuß nach unten gestreckt.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
@@ -25,9 +25,11 @@ Wie [Liegestütz](ex-pushup.md); Hände 45 cm unter den Schultern; rechter Fuß 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 62 cm | 17 cm | Bogen um die Füße, 3 cm nach vorn |
-| Brustbein | 52 cm | 8 cm über dem Boden | senkrecht zum Boden |
-| Hüfte | 45 cm | 12 cm | in Körperlinie |
+| Schultergelenke | 57 cm | 31 cm | Bogen um den linken Fuß, 7 cm nach vorn |
+| Brust | 34 cm | 8 cm über dem Boden | Bogen um den linken Fuß |
+| Hüftgelenke | 42 cm | 26 cm | in Körperlinie |
+| Ellbogen | gestreckt | 107° gebeugt | nach hinten außen, 45° vom Rumpf |
+| Rechter Fuß | 5 cm über dem Boden | 5 cm über dem Boden | bleibt in der Körperlinie |
 
 ## Bleibt ruhig
 
@@ -39,4 +41,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Vorn rechts schräg, Höhe 60 cm (wie [Liegestütz](ex-pushup.md)).

@@ -5339,3 +5339,42 @@ mv('ex-seated-bench-press', _CPM,
    {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.10, 0.90], 'lens': 32},
    props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
                        {'L': [round(v, 4) for v in cpm_bearing(1)], 'R': [round(v, 4) for v in cpm_bearing(-1)]}))
+
+
+# ---------- #3017 Schulterbreite Dreipunkt-Liegestütze ----------
+# Liegestütz wie #3009 (Hände, Winkel und Wege unverändert), das rechte Bein bleibt gestreckt in der Körperlinie, um
+# das Hüftgelenk so gehoben, dass das Sprunggelenk 5 cm höher steht als links (Zehen 5 cm über dem Boden, Fuß
+# unverändert nach unten gestreckt).
+TPP_LIFT = 0.05
+
+
+def tpp_pose(e):
+    import ablauf_anti_extension as A
+    p = spu_pose(e)
+    h = joint(p, 'thighR')
+    ank = joint(p, 'footR')
+    dx, dz = ank[0] - h[0], ank[2] + TPP_LIFT - h[2]
+    v = [dx, math.sqrt(A.LEG ** 2 - dx * dx - dz * dz), dz]
+    p['thighR'] = dir_to('thighR', v)
+    p['shinR'] = dir_to('shinR', v)
+    return p
+
+
+_TPP, _TPP_KEYS = _updown(tpp_pose, 29, 5, 19)
+_TPP['P'] = tpp_pose(0.0)
+_TPP_KEYS = _TPP_KEYS + [('P', 5)]
+mv('ex-shoulder-width-three-point-push-up', _TPP,
+   ('Hoher Stütz am Boden wie beim Liegestütz: Hände flach, Handmitten 57 cm, Finger nach vorn; auf dem linken '
+    'Fußballen, das rechte Bein gestreckt in der Körperlinie, Fuß 5 cm über dem Boden; Arme gestreckt '
+    '(Schultergelenke 57 cm).',
+    {'O': 'Senken als Brett, Ellbogen 45° vom Rumpf nach hinten außen, bis die Brust 8 cm über dem Boden ist '
+          '(Schultergelenke 31 cm); der rechte Fuß bleibt oben.',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Becken waagrecht, rechter Fuß oben, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Becken kippt; Fuß setzt ab; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_TPP_KEYS),
+   {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32},
+   soll={'A': {'ellbogenR': (2, 3), 'knieR': (0, 3)},
+         'O': {'ellbogenR': (107, 4), 'knieR': (0, 3)}})

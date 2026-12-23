@@ -3526,7 +3526,7 @@
   "motion": "a-shoulder-taps"
  },
  "ex-shoulder-width-three-point-push-up": {
-  "motion": "m-pushup-three-point"
+  "motion": "a-shoulder-width-three-point-push-up"
  },
  "ex-shoulder-y-pull-cable": {
   "motion": "m-y-pull-cable"
