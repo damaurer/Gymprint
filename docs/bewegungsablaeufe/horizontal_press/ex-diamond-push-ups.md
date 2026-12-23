@@ -28,7 +28,7 @@ der Schultergelenke; Arme gestreckt (Schultergelenke 55 cm; mit den Händen so e
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Schultern | 55 cm | 31 cm (Ellbogen 90°) | Bogen um die Füße, 6 cm nach vorn |
-| Brustbein | 52 cm | 8 cm über dem Boden | senkrecht zum Boden |
+| Brustbein | 32 cm, über den Händen | 8 cm über dem Boden | Bogen um die Sprunggelenke |
 | Hüfte | 41 cm | 26 cm | in Körperlinie |
 
 ## Bleibt ruhig
