@@ -1163,3 +1163,56 @@ mv('ex-decline-close-grip-bench-to-skull-crusher', _DC,
    props=G.hantelbank(-15, 0.0, DC_PIVOT, rollen=dc_rollen()) + G.langhantel('BB', scheibe=LIGHT_PLATE),
    soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3)}, 'F': {'griffR': (None, None, 59)},
          'C': {'griffR': (None, None, 61)}, 'T': {'ellbogenR': (0, 3)}})
+
+
+def tilt_arc(p, elbow, tilt, gx, hx=None):
+    """Oberarme um tilt Grad aus der Senkrechten zu den Füßen geneigt, Unterarme um elbow zum Kopf gebeugt (Griffe bei
+    ±gx bzw. ±hx); Pose-Punkt BB in der Mitte der Griffe."""
+    a = math.radians(tilt)
+    return dc_bar(axis_arms(p, elbow, gx, u=[0.0, -math.sin(a), math.cos(a)], bend=[0.0, 1.0, 0.0], hx=hx))
+
+
+def solve_arc(p, gx, hx, target, x0=(130.0, 20.0)):
+    """Ellbogen und Neigung (tilt_arc), bei denen die Griffmitte bei target = (y intern, Höhe) liegt (Newton)."""
+    x = list(x0)
+    for _ in range(12):
+        q = tilt_arc(p, *x, gx, hx)
+        r = [q['BBy'] - target[0], q['BBz'] - target[1]]
+        J = []
+        for k in range(2):
+            d = list(x)
+            d[k] += 0.5
+            qq = tilt_arc(p, *d, gx, hx)
+            J.append([(qq['BBy'] - q['BBy']) / 0.5, (qq['BBz'] - q['BBz']) / 0.5])
+        det = J[0][0] * J[1][1] - J[1][0] * J[0][1]
+        x = [x[0] - (r[0] * J[1][1] - r[1] * J[1][0]) / det, x[1] - (J[0][0] * r[1] - J[0][1] * r[0]) / det]
+    return x
+
+
+# ---------- #2746 Negativbank: Trizepsstrecken mit Kurzhanteln ----------
+# Wie #2745 gelagert; zwei Kurzhanteln (12,5 kg) im Neutralgriff, Arme senkrecht über den Schultern. Senken neben die
+# Ohren: Griffmitten 56 cm hoch neben dem Kopf (Hantelköpfe reichen bis auf Ohrhöhe). Mit senkrechten Oberarmen kämen die
+# Hanteln nicht neben den Kopf (der Ellbogen müsste über 160° beugen): die Oberarme neigen sich 29° zu den Füßen,
+# Ellbogen 145°.
+DT_HX = 0.18
+DT_E1, DT_T1 = 145.0773, 28.7427          # solve_arc(dc_body(), DT_HX, DT_HX, (0.76, 0.56))
+
+
+def dt_pose(e):
+    p = tilt_arc(dc_body(), round(DT_E1 * e, 3), round(DT_T1 * e, 3), DT_HX, DT_HX)
+    for sd in 'LR':
+        p = one_db(p, world(grip(p, sd)), db_axis_sag(p, sd), pre='D' + sd)
+    return p
+
+
+_DT, _DT_KEYS = _updown(dt_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-decline-dumbbell-triceps-extension', _DT,
+   ('Negativbank −15° (Kopf tiefer), Beine unter den Rollen eingehakt; Rücken und Kopf auf dem Polster; zwei Kurzhanteln '
+    f'im Neutralgriff, Arme senkrecht über den Schultern (Griffe {grip(_DT["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen, die Hanteln im Bogen neben die Ohren; die Oberarme neigen sich dabei zu den Füßen.',
+     'A': 'Strecken bis über die Schultern.'},
+    'Rumpf und Kopf auf der Bank, Beine eingehakt.', 'Rücken und Kopf auf der Bank.'),
+   seq_of(_DT_KEYS),
+   {'cam': [-2.3, -1.3, 1.40], 'target': [0.0, 0.45, 0.60], 'lens': 36},
+   props=G.hantelbank(-15, 0.0, DC_PIVOT, rollen=dc_rollen()) + one_db_props('DL') + one_db_props('DR'),
+   soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3)}, 'O': {'ellbogenR': (145, 3), 'griffR': (None, None, 56)}})
