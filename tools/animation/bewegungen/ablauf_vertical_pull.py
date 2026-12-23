@@ -2676,3 +2676,63 @@ mv('ex-rocky-pull-ups-pulldowns', _RK,
    props=G.klimmzugstange(0.0, breit=1.40),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-19, 3)},
          'V': {'schulterR': (None, -12, 220)}, 'H': {'schulterR': (None, 8, 215), 'rumpf': (0, 3)}})
+
+
+# ---------- #2704 Seilklettern ----------
+# Kletterseil Ø 40 mm senkrecht 15 cm vor den Schultergelenken (RC_Y), von 5 m bis zum Boden. Stand, Hände übereinander
+# am Seil (rechte oben). Ein Zug: Sprung (Arme ziehen, Hüfte +20 cm) → Knie hoch, Seil zwischen den Füßen geklemmt
+# (rechter Fußrücken, linker Fuß tritt darauf) → Aufstehen (Knie strecken) → Hände greifen 40 cm höher um → Füße lösen,
+# Knie hoch, Füße klemmen 42 cm höher.
+RC_Y = -0.15
+
+
+def rc_pose(hz, hands, feet, lean=0.0, hip_pole=(0.0, -1.0, 0.0)):
+    from ablauf_lib import body, ankle_to
+    p = body((0.0, 0.0, hz), lean)
+    if feet is None:
+        for sd, sx in (('L', 1), ('R', -1)):
+            p = ankle_to(p, sd, [sx * 0.09, 0.0, 0.088], list(hip_pole))
+    else:
+        for sd in 'LR':
+            p = ankle_to(p, sd, list(feet[sd]), list(hip_pole))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [0.0, RC_Y, hands[sd]], [sx * 1.0, 0.3, -0.8])
+    return palms(p, (0.0, -1.0, 0.3))
+
+
+RC_CLAMP = {'R': (-0.05, RC_Y - 0.03, 0.60), 'L': (0.05, RC_Y - 0.03, 0.67)}
+RC_CLAMP2 = {sd: (v[0], v[1], v[2] + 0.42) for sd, v in RC_CLAMP.items()}
+RC_KEYS = {
+    'A': lambda: rc_pose(0.935, {'R': 1.95, 'L': 1.75}, None),
+    'J': lambda: rc_pose(1.135, {'R': 1.95, 'L': 1.75}, {'R': (-0.06, 0.02, 0.32), 'L': (0.06, 0.02, 0.32)}),
+    'K': lambda: rc_pose(1.135, {'R': 1.95, 'L': 1.75}, RC_CLAMP),
+    'S': lambda: rc_pose(1.43, {'R': 1.95, 'L': 1.75}, RC_CLAMP),
+    'UR': lambda: rc_pose(1.43, {'R': 2.35, 'L': 1.75}, RC_CLAMP),
+    'UL': lambda: rc_pose(1.43, {'R': 2.35, 'L': 2.15}, RC_CLAMP),
+    'H': lambda: rc_pose(1.43, {'R': 2.35, 'L': 2.15}, RC_CLAMP2),
+}
+
+
+def rc_poses():
+    seq = [(0, 'A'), (12, 'J'), (29, 'K'), (48, 'S'), (58, 'UR'), (67, 'UL'), (96, 'H')]
+    return timed([(f, k, RC_KEYS[k]()) for f, k in seq], 96)
+
+
+_RC, _RC_KEYS = rc_poses()
+mv('ex-rope-climb', _RC,
+   ('Stand am Kletterseil (Ø 40 mm, 5 m), das 15 cm vor der Brust hängt; beide Hände übereinander am Seil, rechte '
+    '195 cm, linke 175 cm.',
+    {'J': 'Sprung: die Arme ziehen, der Körper steigt 20 cm.',
+     'K': 'Klemmen: Knie hoch, das Seil läuft außen am rechten Unterschenkel über den rechten Fußrücken, der linke Fuß '
+          'tritt von oben darauf (Füße 52 cm hoch).',
+     'S': 'Aufstehen: Knie strecken, der Körper steigt 30 cm (Becken 143 cm).',
+     'UR': 'Umgreifen: die rechte Hand greift 40 cm höher …',
+     'UL': '… dann die linke.',
+     'H': 'Füße lösen, die Arme halten, Knie zur Brust; die Füße klemmen 42 cm höher.'},
+    'Seil senkrecht.',
+    'Nur mit den Armen klettern.'),
+   seq_of(_RC_KEYS),
+   {'cam': [-5.0, -0.30, 2.00], 'target': [0.0, -0.10, 1.70], 'lens': 40},
+   props=[{'t': 'line', 'from': [0.0, RC_Y, 5.0], 'to': [0.0, RC_Y, 0.0], 'r': 0.02, 'color': '#C9B48A'},
+          G.quader(-0.60, 0.60, RC_Y - 0.06, RC_Y + 0.06, 5.0, 5.12, G.SCHWARZ)],
+   soll={'A': {'becken': (None, None, 94)}, 'S': {'becken': (None, None, 143)}})
