@@ -3770,7 +3770,7 @@
   "motion": "m-smith-bench"
  },
  "ex-smith-machine-bent-over-row": {
-  "motion": "m-row-smith"
+  "motion": "a-smith-machine-bent-over-row"
  },
  "ex-smith-machine-calf-raise": {
   "motion": "a-smith-machine-calf-raise"

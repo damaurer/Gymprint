@@ -2911,3 +2911,43 @@ mv('ex-sled-row', _SRW,
    seq_of(_SRW_KEYS),
    {'cam': [-6.0, -3.0, 1.30], 'target': [0.0, -3.0, 0.55], 'lens': 24},
    props=srw_props())
+
+
+# ---------- #2643 Vorgebeugtes Rudern an der Multipresse ----------
+# Haltung wie #2633 (BRV_BODY, Oberkörper 75°). Die Führung hält die Stange senkrecht: Bahn 4 cm vor den
+# Sprunggelenken, so dass sie oben die untere Brust trifft (35 cm über den Hüftgelenken entlang der Rumpfachse) und
+# unten mit gestreckten Armen 11 cm vor den Schienbeinen hängt.
+SBR_TOP_A = 0.35
+
+
+def sbr_line():
+    p = br_body(*BRV_BODY)
+    b = belly_bar(p, SBR_TOP_A)
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    z0 = S[2] - math.sqrt(L * L - (b[1] - S[1]) ** 2 - (0.30 - abs(S[0])) ** 2)
+    return b[1], z0, b[2]
+
+
+SBR_Y, SBR_Z0, SBR_Z1 = sbr_line()
+
+
+def sbr_pose(e):
+    e = round(e, 4)
+    p = retract(br_body(*BRV_BODY), 6.0 * e)
+    bar = [0.0, SBR_Y, SBR_Z0 + (SBR_Z1 - SBR_Z0) * e]
+    return OL['lb_set'](p, bar, 0.30, pole=lambda sx: [sx * 0.25, 0.7, 0.6])
+
+
+_SBR, _SBR_KEYS = _updown(sbr_pose, 24, 24, 38)
+mv('ex-smith-machine-bent-over-row', _SBR,
+   ('Multipresse, je Seite eine 20-kg-Scheibe; Knie 20°, Oberkörper 75° vor, Rücken gerade; Obergriff 60 cm, Arme '
+    'gestreckt, Stange aus den Haken gedreht (38 cm), 4 cm vor den Sprunggelenken.',
+    {'O': 'Ziehen: Stange senkrecht in der Führung an die untere Brust (82 cm), Ellbogen nach hinten oben.',
+     'O2': 'Eine Sekunde halten.',
+     'D56': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Aufrichten.'),
+   seq_of(_SBR_KEYS),
+   {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.70], 'lens': 32},
+   props=G.multipresse(round(SBR_Y, 4), 'BB', scheiben=1))

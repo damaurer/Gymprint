@@ -13,11 +13,13 @@ unteren Brust, 1 s halten.
 
 ## Ausgangsposition
 
-Fersen 30 cm unter der Stange, Knie 20°, Oberkörper 75° vor; Obergriff 60 cm; Stange 40 cm aus den Haken gedreht.
+Stange 4 cm vor den Sprunggelenken (über dem Mittelfuß, 11 cm vor den Schienbeinen), Knie 20°, Oberkörper 75° vor
+(Schultergelenke 97 cm); Obergriff 60 cm, Arme gestreckt; Stange 38 cm aus den Haken gedreht.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,0 s):** Stange 40 → 74 cm, senkrecht in der Führung.
+1. **Ziehen (0,0–1,0 s):** Stange 38 → 82 cm an die untere Brust, senkrecht in der Führung (die
+   Bahn liegt so, dass die Brust bei 75° über ihr liegt).
 2. **Halten (1,0–2,0 s).**
 3. **Absenken (2,0–3,6 s).**
 
@@ -25,7 +27,7 @@ Fersen 30 cm unter der Stange, Knie 20°, Oberkörper 75° vor; Obergriff 60 cm;
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 40 cm | 74 cm | senkrecht in der Führung |
+| Stange | 38 cm | 82 cm | senkrecht in der Führung |
 
 ## Bleibt ruhig
 
@@ -37,4 +39,4 @@ Aufrichten.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts 30°, Höhe 95 cm (im Profil verdecken Scheibe und Säulen die Figur).
