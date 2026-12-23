@@ -663,7 +663,7 @@
   "motion": "m-tri-overhead-cable"
  },
  "ex-cable-preacher-curl": {
-  "motion": "m-curl-preacher"
+  "motion": "a-cable-preacher-curl"
  },
  "ex-cable-press-around": {
   "motion": "m-cable-press-around"

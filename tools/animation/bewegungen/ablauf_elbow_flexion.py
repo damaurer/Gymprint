@@ -1058,3 +1058,72 @@ mv('ex-cable-hammer-curls-rope-attachment', _KH,
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'O': {'ellbogenR': KH_FLEX, 'ellbogenL': KH_FLEX, 'griffR': {'xyz': (None, None, 136 + STAND_DZ), 'tol': 4}}})
 
+
+# ---------- Scott-Bank (geraet-scott-bank, #1912) und Preacher Curl ----------
+# Sitz 25 cm hinter der Polsteroberkante, Oberkörper 20° vor; die Oberarme liegen 45° nach vorn unten auf dem Polster
+# (Achse 5 cm über der Polsterfläche, Schultergelenk 2 cm über der Oberkante). Polster und Sitz werden an der Figur
+# ausgerichtet (Oberkante 115 cm, Sitz 64 cm).
+PR_LEAN, PR_HIP = 20.0, 0.733
+PR_N = (0.0, -math.sqrt(0.5), math.sqrt(0.5))          # Polsterfläche: Normale nach vorn oben
+PR_D = (0.0, -math.sqrt(0.5), -math.sqrt(0.5))         # entlang der Fläche nach vorn unten
+
+
+def pr_body():
+    return bench_sit(PR_LEAN, hip_z=PR_HIP, feet_x=0.20, ank_y=-0.30)
+
+
+def pr_top():
+    """Oberkante der Polsterfläche (y, z), aus dem rechten Schultergelenk."""
+    S = joint(pr_body(), 'upperarmR')
+    return (round(S[1] - 0.05 * PR_N[1] + 0.02 * PR_D[1], 4), round(S[2] - 0.05 * PR_N[2] + 0.02 * PR_D[2], 4))
+
+
+def scott_bank(top, seat_z=0.64, mitte_x=0.0):
+    """Scott-Bank (scott-bank.md): Armpolster 60 × 35 × 6 cm, 45° geneigt, Oberkante top = (y, z) der Fläche;
+    Sitz 35 × 35 cm, Oberseite seat_z, Mitte 25 cm hinter der Oberkante; Stangenablage 85 cm, 70 cm auseinander."""
+    ty, tz = top
+    x = mitte_x
+    c = [x, ty + 0.175 * PR_D[1] - 0.03 * PR_N[1], tz + 0.175 * PR_D[2] - 0.03 * PR_N[2]]
+    out = [G.kipp_quader(c, (0.30, 0.03, 0.175), -45.0, '#1A1C22')]
+    by, bz = ty + 0.35 * PR_D[1], tz + 0.35 * PR_D[2]          # Unterkante
+    out.append(G.rohr([x, by + 0.12, 0.0], [x, c[1] + 0.03, c[2] - 0.03], 0.03))       # Stütze des Polsters
+    out.append(G.quader(x - 0.30, x + 0.30, by + 0.05, by + 0.17, 0.0, 0.04, '#16181D'))
+    for sx in (-1, 1):                                                                    # Stangenablage
+        out.append(G.rohr([x + sx * 0.35, by + 0.02, 0.85], [x + sx * 0.35, by - 0.06, 0.85], 0.012))
+        out.append(G.rohr([x + sx * 0.35, by - 0.06, 0.85], [x + sx * 0.35, by - 0.06, 0.90], 0.012))
+        out.append(G.rohr([x + sx * 0.35, by + 0.02, 0.85], [x + sx * 0.30, by + 0.08, 0.90], 0.012))
+    sy = ty + 0.25
+    out.append(G.quader(x - 0.175, x + 0.175, sy - 0.175, sy + 0.175, seat_z - 0.06, seat_z, '#1A1C22'))
+    out.append(G.rohr([x, sy, 0.0], [x, sy, seat_z - 0.06], 0.03))
+    out.append(G.rohr([x, sy, 0.03], [x, by + 0.12, 0.03], 0.03))
+    out.append(G.quader(x - 0.25, x + 0.25, sy - 0.04, sy + 0.04, 0.0, 0.04, '#16181D'))
+    return out
+
+
+PR_TOP = pr_top()
+PR_SEAT = round(PR_HIP - 0.09, 3)
+PR_FLEX0, PR_FLEX1 = 15.0, 125.0
+PR_HALF = 0.18
+
+
+def prb_pose(v, flex0=PR_FLEX0, flex1=PR_FLEX1, half=PR_HALF, turn=0.0):
+    return bar_arms(pr_body(), flex0 + (flex1 - flex0) * v, half, turn, fwd=45.0)
+
+
+# ---------- #2818 Preacher Curl am Kabelzug ----------
+PRC_ROLLE = [0.0, round(PR_TOP[0] - 0.35 * math.sqrt(0.5) - 0.60, 4), 0.10]
+_PRC, _PRC_SEQ = track(prb_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-cable-preacher-curl', _PRC,
+   ('Scott-Bank 60 cm vor dem Kabelturm, Rolle tief (10 cm), gerade Stange. Sitz 64 cm, Oberkörper 20° vor, Achseln '
+    'an der Oberkante des Polsters (115 cm); die Oberarme liegen ganz auf dem Polster, 45° nach vorn unten, Ellbogen '
+    '99 cm; Untergriff, Handmitten 36 cm; Ellbogen 15°, Stange 83 cm; das Seil läuft schräg von unten vorn zur Stange.',
+    {'O': 'Ellbogen beugt 15 → 125°, die Stange steigt im Bogen um die Ellbogen bis 131 cm, die Unterarme stehen fast '
+          'senkrecht; kurz halten.',
+     'A': 'Langsam senken bis 15° vor der Streckung.'},
+    'Oberarme auf dem Polster, Rumpf, Gesäß auf dem Sitz.', 'Füße flach am Boden.'),
+   seq_of(_PRC_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT)
+   + turm_vorn(PRC_ROLLE, 'p:BB', round(math.dist(PRC_ROLLE, [_PRC['A']['BB' + k] for k in 'xyz']), 4), last=2)
+   + kabel_stange(),
+   soll={'A': {'ellbogenR': (15, 3), 'ellbogenL': (15, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}},
+         'O': {'ellbogenR': (125, 3), 'ellbogenL': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
