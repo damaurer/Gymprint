@@ -4051,7 +4051,7 @@
   "motion": "a-standing-one-arm-dumbbell-triceps-extension"
  },
  "ex-standing-overhead-barbell-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-standing-overhead-barbell-triceps-extension"
  },
  "ex-standing-palm-in-one-arm-dumbbell-press": {
   "motion": "m-db-press-neutral-one"

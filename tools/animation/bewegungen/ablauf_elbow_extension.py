@@ -2997,3 +2997,28 @@ mv('ex-standing-one-arm-dumbbell-triceps-extension', _SOD,
    props=one_db_props('DB', 0.05),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)},
          'O': {'griffR': (None, None, 150)}})
+
+
+# ---------- #2790 Trizepsstrecken über Kopf mit Langhantel (stehend, Füße schulterbreit) ----------
+# Wie #2729: leichte Langhantel (je Seite 5 kg), Obergriff 35 cm (Handmitten), Füße schulterbreit; Arme gestreckt über
+# dem Kopf (Stange 205 cm, Beschreibung 203 berichtigt), Oberarme 4° vor der Senkrechten neben dem Kopf; senken hinter den Kopf
+# auf 150 cm (Bogen um die Ellbogen).
+SOB_GX = 0.175
+
+
+def sob_pose(e, low=None):
+    return bar_pt(oh_arms(st_body(0.0, SDT_FEET), BT_FWD, round((SOB_LOW if low is None else low) * e, 3), SOB_GX))
+
+
+SOB_LOW = bis(lambda a: grip(sob_pose(1.0, a))[2] - 150.0, 60, 175)
+_SOB, _SOB_KEYS = _updown(sob_pose, s(1.5), s(0.2), s(1.5))
+mv('ex-standing-overhead-barbell-triceps-extension', _SOB,
+   ('Stand, Füße schulterbreit; leichte Langhantel (je Seite 5 kg) im Obergriff, Handmitten 35 cm; Arme gestreckt über dem '
+    f'Kopf (Stange {grip(_SOB["A"])[2]:.0f} cm).',
+    {'O': f'Ellbogen {SOB_LOW:.0f}° gebeugt, die Oberarme bleiben neben dem Kopf; Stange hinter dem Kopf auf 150 cm.',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarme neben dem Kopf, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_SOB_KEYS),
+   {'cam': [-3.4, -0.3, 1.60], 'target': [0.0, 0.10, 1.25], 'lens': 35},
+   props=G.langhantel('BB', scheibe=LIGHT_PLATE),
+   soll={'A': {'ellbogenR': (0, 2), 'rumpf': (0, 2)}, 'O': {'griffR': (None, None, 150)}})

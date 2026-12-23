@@ -13,11 +13,12 @@ Kopf und senkrecht, Unterarme senken die Stange hinter den Kopf, bis sie die Biz
 
 ## Ausgangsposition
 
-Stand, Füße schulterbreit; Obergriff 35 cm; Stange 203 cm.
+Stand, Füße schulterbreit; Obergriff 35 cm (Handmitten); Arme gestreckt, Stange 205 cm (Schultergelenke 144 cm plus
+Arm); Oberarme neben dem Kopf, leicht vor der Senkrechten, damit die Stange hinter dem Kopf vorbeigeht.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Senken (0,0–1,5 s):** 203 → 150 cm.
+1. **Senken (0,0–1,5 s):** Ellbogen bis 141°; Stange 205 → 150 cm hinter den Kopf.
 2. **Unten (1,5–1,7 s).**
 3. **Strecken (1,7–3,2 s).**
 
@@ -25,7 +26,7 @@ Stand, Füße schulterbreit; Obergriff 35 cm; Stange 203 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 203 cm | 150 cm | Halbkreis |
+| Stange | 205 cm | 150 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
