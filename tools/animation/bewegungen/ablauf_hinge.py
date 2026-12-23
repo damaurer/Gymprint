@@ -4068,3 +4068,46 @@ mv('ex-sit-reach', _SR,
    {'cam': [-2.6, -0.55, 0.50], 'target': [0.0, -0.45, 0.35], 'lens': 30},
    props=[G.matte((0.0, -0.45), 'y')], ground='floor',
    soll={'A': {'huefteR': (90, 3), 'knieR': (0, 3)}, 'O': {'huefteR': (135, 3), 'knieR': (0, 3)}})
+
+
+# ---------- #2569 Kreuzheben mit gestreckten Beinen an der Multipresse ----------
+# lb_pull mit Knie 10° und Obergriff 52 cm: die Stange bleibt exakt senkrecht 10 cm vor den Sprunggelenken (Führung der
+# Multipresse); Gesäß 25 cm zurück, Rumpf 0 → 80°. Scheiben 2 × 10 kg (Ø 33 cm).
+SM_LEAN = 76.48                                 # gemessen Rumpf 80°
+
+
+def sm_pose(e):
+    e = round(e, 4)
+    return OL['lb_pull'](10.0, SM_LEAN * e, 0.25 * e, gx=0.26)
+
+
+def sm_props():
+    rel = lambda x: {'at': 'p:BB', 'off': [x, 0.0, 0.0]}
+    return (G.multipresse(-0.10, 'BB', scheiben=0)
+            + [{'t': 'line', 'from': rel(s * 0.785), 'to': rel(s * 0.815), 'r': 0.165, 'color': '#24272F'}
+               for s in (-1, 1)])
+
+
+def sm_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, sm_pose(c(f / 48))) for f in (0, 10, 19, 29, 38)]
+    keys.append((48, 'O', sm_pose(1.0)))
+    keys += [(f, 'D%d' % f, sm_pose(1 - c((f - 53) / 38))) for f in (53, 61, 68, 76, 84)]
+    keys.append((91, 'T', sm_pose(0.0)))
+    return timed(keys, 101)
+
+
+_SM, _SM_KEYS = sm_poses()
+mv('ex-smith-machine-stiff-legged-deadlift', _SM,
+   ('An der Multipresse (2 × 10 kg): Stand, Fersen 25 cm, Stange über der Fußmitte; Obergriff 52 cm, Stange '
+    'ausgehakt, Arme gestreckt, Knie 10°.',
+    {'U19': 'Gesäß nach hinten, der Rumpf neigt sich vor; die Stange gleitet in der Führung senkrecht nach unten.',
+     'O': 'Unten: Rumpf 80° vor, Gesäß 25 cm zurück, Knie weiter 10°.',
+     'D68': 'Aufrichten.',
+     'T': 'Oben kurz stehen.'},
+    'Knie 10°, Rücken.',
+    'Rundrücken.'),
+   seq_of(_SM_KEYS),
+   {'cam': [-2.6, -1.9, 1.30], 'target': [0.0, -0.05, 0.75], 'lens': 30},
+   props=sm_props(), ground='none',
+   soll={'A': {'knieR': (10, 2)}, 'O': {'knieR': (10, 2), 'rumpf': (80, 2)}})

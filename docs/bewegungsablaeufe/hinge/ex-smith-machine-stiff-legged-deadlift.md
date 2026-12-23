@@ -9,15 +9,15 @@ in der Führung senkrecht bis zur Schienbeinmitte senken.
 
 ## Gerät und Aufbau
 
-[Multipresse](../geraete/multipresse.md) mit 2 × 10 kg, Einhakhöhe 72 cm.
+[Multipresse](../geraete/multipresse.md) mit 2 × 10 kg, Einhakhöhe 85 cm.
 
 ## Ausgangsposition
 
-Stand, Fersen 25 cm, 10 cm hinter der Stangenlinie; Obergriff 52 cm; Stange ausgehakt (Handgelenke drehen), Knie 10°.
+Stand, Fersen 25 cm, Sprunggelenke 10 cm hinter der Stangenlinie (Stange über der Fußmitte); Obergriff 52 cm; Stange ausgehakt (Handgelenke drehen), Knie 10°.
 
 ## Ablauf (eine Wiederholung 4,2 s)
 
-1. **Absenken (0,0–2,0 s):** Hüfte 25 cm zurück, Rumpf 80° vor; Stange 72 → 38 cm senkrecht.
+1. **Absenken (0,0–2,0 s):** Hüfte 25 cm zurück, Rumpf 80° vor; Stange 85 → 37 cm senkrecht.
 2. **Unten (2,0–2,2 s).**
 3. **Aufrichten (2,2–3,8 s).**
 4. **Oben (3,8–4,2 s).**
@@ -26,7 +26,7 @@ Stand, Fersen 25 cm, 10 cm hinter der Stangenlinie; Obergriff 52 cm; Stange ausg
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 72 cm | 38 cm | exakt senkrecht |
+| Stange | 85 cm | 37 cm | exakt senkrecht |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Rundrücken.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts schräg, Höhe 130 cm (im Profil verdecken Führungsstange und Scheibe den Rumpf).
