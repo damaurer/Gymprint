@@ -228,7 +228,7 @@ def ef_stand(knee=5.0, lean=0.0, feet=EF_FEET):
 # ---------- Geräte ----------
 def dumbbell(sd, kg=12.5, color='#24272F'):
     """Kurzhantel in der Faust (Maße Geräteblatt Kurzhantel), geht starr mit der Hand."""
-    total, head, r_head, r_grip = {5: (0.28, 0.065, 0.0425, 0.016), 10: (0.33, 0.09, 0.0525, 0.0165),
+    total, head, r_head, r_grip = {5: (0.28, 0.065, 0.0425, 0.016), 8: (0.31, 0.08, 0.048, 0.016), 10: (0.33, 0.09, 0.0525, 0.0165),
                                    12: (0.34, 0.098, 0.054, 0.0165), 12.5: (0.34, 0.10, 0.055, 0.0165), 14: (0.35, 0.105, 0.0575, 0.0168),
                                    20: (0.38, 0.12, 0.065, 0.017)}[kg]
     return CA['db_in_hand'](sd, total, head, r_head, r_grip, color)
@@ -1641,3 +1641,17 @@ mv('ex-dumbbell-wide-bicep-curls', _WBC,
     'Oberarme 15° abgespreizt, Rumpf.', 'Füße flach am Boden.'),
    seq_of(_WBC_SEQ), cam_front_right(0), props=dumbbell('L', 10) + dumbbell('R', 10),
    soll={'A': _s0, 'O': dict(_s1, griffR={'xyz': (-WBC_HALF * 100, None, 140 + STAND_DZ), 'tol': 5})})
+
+
+# ---------- #2837 Handgelenkstrecken mit Kurzhanteln ----------
+_DWE, _DWE_SEQ = track(lambda v: wc_pose(v, palm_up=False, pt=None), ('A', 0.0),
+                       [('D', 24, 60.0), ('U', 24, -50.0), ('U2', 10, -50.0), ('A', 14, 0.0)])
+mv('ex-dumbbell-wrist-extension', _DWE,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; Unterarme '
+    'liegen der Länge nach auf den Oberschenkeln, Handgelenke 3 cm vor den Knien; je Hand eine Kurzhantel 8 kg im '
+    'Obergriff.',
+    {'D': 'Handgelenke beugen nach unten 0 → 60°, die Hanteln sinken.',
+     'U': 'Handgelenke strecken bis 50° nach oben, die Handrücken zeigen zum Rumpf; kurz halten.',
+     'A': 'Zurück, Handgelenke gerade.'},
+    'Unterarme auf den Oberschenkeln.', 'Füße flach am Boden.'),
+   seq_of(_DWE_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('L', 8) + dumbbell('R', 8))

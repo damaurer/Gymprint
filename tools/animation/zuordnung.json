@@ -1354,7 +1354,7 @@
   "motion": "a-dumbbell-wide-bicep-curls"
  },
  "ex-dumbbell-wrist-extension": {
-  "motion": "m-wrist-curl-seated"
+  "motion": "a-dumbbell-wrist-extension"
  },
  "ex-dumbbells-on-scott-machine": {
   "motion": "m-curl-preacher"
