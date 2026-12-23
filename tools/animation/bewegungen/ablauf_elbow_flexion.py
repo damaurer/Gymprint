@@ -3641,3 +3641,10 @@ mv('ex-wrist-curl-dumbbells', _WCD,
     'Unterarme auf den Oberschenkeln, Ellbogen, Rumpf.', 'Gesäß auf der Bank, Füße flach am Boden.'),
    seq_of(_WCD_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('L', 8) + dumbbell('R', 8),
    soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
+
+
+# ---------- #2910 Handgelenkroller ----------
+# Wie #2902.
+_WRL, _WRL_SEQ = track(wr_pose, ('A', (-40.0, -40.0, 0.0)), WR_SEQ)
+mv('ex-wrist-roller', _WRL, WR_TEXT, seq_of(_WRL_SEQ), cam_front_right(30, 1.20, target=(0.0, -0.30, 1.05)),
+   props=wr_props(), soll=WR_SOLL)

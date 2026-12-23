@@ -4551,7 +4551,7 @@
   "motion": "a-wrist-curl-dumbbells"
  },
  "ex-wrist-roller": {
-  "motion": "m-wrist-roller"
+  "motion": "a-wrist-roller"
  },
  "ex-wrist-rotations-with-straight-bar": {
   "motion": "m-wrist-rotation-bar"
