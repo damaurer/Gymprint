@@ -4689,3 +4689,42 @@ mv('ex-pin-bench-press-barbell', _PIN,
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, _PIN_TOP[1] + 0.12, ablage=round(PIN_LOW - 0.014 - 0.02, 4))
    + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #3001 Pseudo-Planche-Liegestütz ----------
+# Brett um die Sprunggelenke wie pu_* (pike, Fußballen fest), Hände flach am Boden, Finger 45° nach außen gedreht,
+# Handgelenke senkrecht unter den Schultergelenken in x und 20 cm hinter ihnen (Höhe der unteren Rippen). Oben
+# gestreckte Arme bei PPP_TOP (per Bisektion: Schultergelenke 57 cm; das rechte Handgelenk hebt sich 0,5 cm, weil der linke Arm im Rig länger ist), unten wie #2936 bei 10° (Brust 8 cm über dem
+# Boden, Schultergelenke 31 cm, 26 cm vor den Handgelenken); Ellbogen nach hinten am Körper.
+PPP_TOP, PPP_LOW = 21.4, 10.0
+PPP_OUT = 45.0
+PPP_T = (0.216, -1.071, 0.06)                  # Zielpunkt der Hand (Griffmitte), Handgelenk 5 cm innen und dahinter
+
+
+def ppp_pose(e):
+    import ablauf_anti_extension as A
+    from ablauf_lib import hand_to
+    a = PPP_TOP + (PPP_LOW - PPP_TOP) * round(e, 4)
+    p = A.pike(a, 0, head=90 - a + 12)
+    r = math.radians(PPP_OUT)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * PPP_T[0], PPP_T[1], PPP_T[2]], [sx * 0.3, 1.0, 0.0],
+                    hand=[sx * math.sin(r), -math.cos(r), -0.02])
+    return p
+
+
+_PPP, _PPP_KEYS = _updown(ppp_pose, 29, 5, 19)
+_PPP['P'] = ppp_pose(0.0)
+_PPP_KEYS = _PPP_KEYS + [('P', 5)]
+mv('ex-pseudo-planche-push-up', _PPP,
+   ('Hoher Stütz auf den Fußballen, Körper gerade; Hände flach auf Höhe der unteren Rippen, Finger 45° nach außen, '
+    'Handgelenke 20 cm hinter den Schultergelenken; Arme gestreckt, Schultergelenke 57 cm, weit vor den Händen.',
+    {'O': 'Senken als Brett, Ellbogen am Körper nach hinten, bis die Brust 8 cm über dem Boden ist '
+          '(Schultergelenke 31 cm, 26 cm vor den Handgelenken).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung, Schultern bleiben vor den Händen.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Hände, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_PPP_KEYS),
+   {'cam': [-2.6, -0.9, 0.45], 'target': [0.0, -0.70, 0.30], 'lens': 32})
