@@ -2925,3 +2925,35 @@ mv('ex-standing-dumbbell-triceps-extension', _SDT,
    props=one_db_props('DB', 0.065),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
          'O': {'ellbogenR': (145, 3), 'griffR': (None, None, 148)}})
+
+
+# ---------- #2788 Einarmiges Trizepsstrecken am tiefen Kabel (links, Handfläche nach vorn) ----------
+# Wie #2770, aber mit dem linken Arm (so beschrieben) und Handfläche nach vorn: Stand hüftbreit mit dem Rücken zum Turm
+# (Rolle tief, 55 cm hinter den Sprunggelenken); linker Oberarm senkrecht neben dem Kopf, gestreckt 205 cm (Beschreibung
+# 203 berichtigt), senken hinter den Kopf auf 150 cm. Rechter Arm hängt.
+LP_ROLLE = (0.165, 0.55, 0.10)
+
+
+def lp_pose(e, low=None):
+    p = st_body()
+    elbow = round((LP_LOW if low is None else low) * e, 3)
+    p = CX['fly_upper'](p, 'L', CX['_norm']([0.05, 0.0, 1.0]), elbow, [0.0, 1.0, 0.0])
+    p = CA['twist_arms'](p, 0.0, 'L')
+    return hang_arm(p, 'R')
+
+
+LP_LOW = bis(lambda a: grip(lp_pose(1.0, a), 'L')[2] - 150.0, 90, 175)
+_LP, _LP_KEYS = _updown(lp_pose, s(1.4), s(0.2), s(1.4))
+_lp_t = turm_y(LP_ROLLE, 'handL', last=3)
+mv('ex-standing-low-pulley-one-arm-triceps-extension', _LP,
+   ('Kabelturm, Rolle tief, Einhandgriff; Stand hüftbreit mit dem Rücken zum Turm, das Kabel läuft hinter dem Rücken '
+    f'hoch; linker Arm senkrecht gestreckt über dem Kopf ({grip(_LP["A"], "L")[2]:.0f} cm), Handfläche nach vorn; rechter '
+    'Arm hängt.',
+    {'O': 'Der Oberarm bleibt senkrecht neben dem Kopf; der Unterarm senkt den Griff im Bogen hinter den Kopf (150 cm).',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarm, Rumpf, Beine, rechter Arm.', 'Füße am Boden.'),
+   seq_of(_LP_KEYS),
+   {'cam': [2.6, 2.0, 1.60], 'target': [0.0, 0.15, 1.30], 'lens': 32},
+   props=G.mit_seil(_lp_t, math.dist(LP_ROLLE, world(grip(_LP['A'], 'L')))) + [CX['d_griff']('L')],
+   soll={'A': {'ellbogenL': (0, 2), 'griffL': (None, None, 205)},
+         'O': {'griffL': (None, None, 150)}})

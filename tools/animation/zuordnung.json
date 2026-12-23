@@ -4035,7 +4035,7 @@
   "motion": "m-cable-cross-raise"
  },
  "ex-standing-low-pulley-one-arm-triceps-extension": {
-  "motion": "m-tri-overhead-one"
+  "motion": "a-standing-low-pulley-one-arm-triceps-extension"
  },
  "ex-standing-olympic-plate-hand-squeeze": {
   "gear": "plates",
