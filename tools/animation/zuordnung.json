@@ -3461,7 +3461,7 @@
   "motion": "m-lateral-seat"
  },
  "ex-seated-triceps-press": {
-  "motion": "m-tri-overhead-seated"
+  "motion": "a-seated-triceps-press"
  },
  "ex-seated-two-arm-palms-up-low-pulley-wrist-curl": {
   "motion": "m-wrist-curl-seated"

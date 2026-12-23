@@ -2628,3 +2628,40 @@ mv('ex-seated-dip-machine', _DM,
    {'cam': [-2.6, -1.1, 1.30], 'target': [0.0, 0.15, 0.80], 'lens': 34},
    props=dm_props(_DM['A']),
    soll={'A': {'ellbogenR': (90, 3)}, 'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #2780 Trizepsdrücken sitzend mit einer Kurzhantel über Kopf ----------
+# Hantelbank, Lehne 85°: aufrecht auf dem Sitz, Füße flach, Knie 90°; der Rücken bleibt etwa 18 cm vor der Lehne (die
+# Lehne reicht bis 129 cm, an der Lehne fände die Hantel hinter dem Nacken keinen Platz). Eine Kurzhantel senkrecht,
+# beide Handflächen von unten an der oberen Scheibe; Arme gestreckt über dem Kopf (Griff 163 cm, Schultergelenke 104).
+# Ellbogen beugen bis 120°, die Hantel senkt sich im Bogen hinter den Nacken (Griff 120 cm), die Oberarme bleiben neben
+# dem Kopf.
+STP_PIVOT = 0.31                        # Drehpunkt der Lehne (Oberfläche) hinter den Hüftgelenken
+
+
+def stp_body():
+    return CX['seated_upright'](0.44, 0.16)
+
+
+STP_ENDS = oh_ends(stp_body(), TO_HX, 1.20, 120.0, TO_POLE)
+
+
+def stp_pose(e):
+    p = oh_two(stp_body(), e, STP_ENDS, TO_HX, TO_POLE)
+    c = [(world(grip(p, 'L'))[i] + world(grip(p, 'R'))[i]) / 2 for i in range(3)]
+    return one_db(p, [c[0], c[1], c[2] - 0.0675], (0.0, 0.0, 1.0), pre='DB', half=0.0675, head=0.10)
+
+
+_STP, _STP_KEYS = _updown(stp_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-seated-triceps-press', _STP,
+   ('Hantelbank, Lehne 85°: aufrecht auf dem Sitz, Rücken frei vor der Lehne, Knie 90°, Füße flach; eine Kurzhantel '
+    'senkrecht, beide Handflächen von unten an der oberen Scheibe; Arme gestreckt über dem Kopf '
+    f'(Griff {grip(_STP["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen bis 120°, die Oberarme bleiben neben dem Kopf; die Hantel senkt sich im Bogen hinter den Nacken '
+          f'({grip(_STP["O"])[2]:.0f} cm).',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarme, Rumpf, Beine.', 'Gesäß auf dem Sitz, Füße am Boden.'),
+   seq_of(_STP_KEYS),
+   {'cam': [-2.8, -1.0, 1.40], 'target': [0.0, 0.10, 1.05], 'lens': 36},
+   props=G.hantelbank(85, 0.0, (STP_PIVOT, 0.44)) + one_db_props('DB', 0.055),
+   soll={'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (120, 3), 'griffR': (None, None, 120)}})
