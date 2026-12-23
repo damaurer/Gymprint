@@ -2452,3 +2452,71 @@ mv('ex-dumbbell-bench-press-with-neutral-grip', _DBN,
    seq_of(_DBN_KEYS),
    {'cam': [-2.0, -1.9, 1.5], 'target': [0.0, 0.30, 0.75], 'lens': 32},
    props=dbb_props(_DBB_P))
+
+
+# ---------- #2954 Enges Kurzhantel-Bankdrücken ----------
+# Rückenlage wie #2940 (bp_body), zwei 22-kg-Kurzhanteln im Neutralgriff, Hantelachsen längs (zu den Füßen), die Köpfe
+# aneinander. Der Unterarm lässt sich nur so weit drehen, dass die Achsen 5° gegeneinander stehen: Griffmitten deshalb
+# 16,6 cm auseinander, so bleiben zwischen den Köpfen 0,3–3 cm (dbc_gap). Oben jeder Arm gestreckt (Mitte wie
+# bp_level_top seitlich versetzt, die linke Hand reicht 2 cm höher), unten Hanteln auf der unteren Brust (Griffmitten 74 cm: Kopf Ø 13,6 cm
+# auf der Brust), Ellbogen eng am Körper (20° abgespreizt, neben dem Rumpf), Unterarme schräg nach innen.
+DBC_GX = 0.083
+DBC_LOW = 0.74
+DBC_ELBOW = (0.24, 0.25, 0.50)
+
+
+def dbc_ends(p):
+    t = bp_level_top(p, DBC_GX)
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        top = [t[0] + sx * DBC_GX, t[1], bp_reach(p, sd, t[0] + sx * DBC_GX, t[1]) - 1e-4]
+        out[sd] = (top, [sx * DBC_GX, BP_YB, DBC_LOW], [sx * DBC_ELBOW[0], DBC_ELBOW[1], DBC_ELBOW[2]])
+    return out
+
+
+_DBC_P = bp_body()
+DBC_ENDS = dbc_ends(_DBC_P)
+
+
+def dbc_hand(sd, e):
+    t, b, _ = DBC_ENDS[sd]
+    return [t[0] + (b[0] - t[0]) * e, t[1] + (b[1] - t[1]) * e ** 0.6, t[2] + (b[2] - t[2]) * e]
+
+
+def dbc_pose(e):
+    e = round(e, 4)
+    p = _DBC_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E = DBC_ENDS[sd][2]
+        p = CA['arm_exact'](p, sd, dbc_hand(sd, e), [E[i] - S[i] for i in range(3)])
+        p = dbb_grip(p, sd, want=(0.0, 1.0, 0.0), palm=(-sx, 0.0, 0.0))
+    return p
+
+
+def dbc_gap(e):
+    """Kleinster Abstand der Kopfmitten beider Hanteln minus zwei Kopfradien (Überschneidung bei < 0)."""
+    p = dbc_pose(e)
+    d = DBB_LEN / 2 - DBB_HEAD / 2
+    heads = {}
+    for sd in 'LR':
+        g, a = dbc_hand(sd, e), dbb_axis(p, sd)
+        heads[sd] = [[g[i] + s * d * a[i] for i in range(3)] for s in (1, -1)]
+    return min(math.dist(a, b) for a in heads['L'] for b in heads['R']) - 2 * DBB_RHEAD
+
+
+_DBC, _DBC_KEYS = _updown(dbc_pose, 34, 5, 24)
+_DBC['P'] = dbc_pose(0.0)
+_DBC_KEYS = _DBC_KEYS + [('P', 9)]
+mv('ex-dumbbell-close-grip-bench-press', _DBC,
+   ('Rückenlage auf der Flachbank (44 cm), Füße flach, Knie 90°; zwei 22-kg-Kurzhanteln im Neutralgriff über den '
+    'Schultern, Arme gestreckt, Hantelachsen längs, Köpfe aneinander.',
+    {'O': 'Senken auf die untere Brust (74 cm), Hanteln bleiben aneinander; Ellbogen eng am Körper (20°), Unterarme '
+          'schräg nach innen.',
+     'O2': 'Unten kurz halten.',
+     'D44': 'Drücken im Bogen nach oben, bis die Arme gestreckt sind, ohne die Hanteln zu trennen.'},
+    'Gesäß, Füße.',
+    'Hanteln schlagen oben zusammen; Ellbogen 90°.'),
+   seq_of(_DBC_KEYS),
+   {'cam': [-2.6, 0.40, 1.0], 'target': [0.0, 0.40, 0.80], 'lens': 40},
+   props=dbb_props(_DBC_P))

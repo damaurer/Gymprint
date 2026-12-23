@@ -1220,7 +1220,7 @@
   "motion": "a-dumbbell-clean"
  },
  "ex-dumbbell-close-grip-bench-press": {
-  "motion": "m-db-bench-together"
+  "motion": "a-dumbbell-close-grip-bench-press"
  },
  "ex-dumbbell-concentration-curl": {
   "motion": "m-curl-concentration"
