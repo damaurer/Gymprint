@@ -1519,7 +1519,7 @@
   "motion": "m-foot-roll"
  },
  "ex-forearm-curls-underhand-grip": {
-  "motion": "m-wrist-curl-seated"
+  "motion": "a-forearm-curls-underhand-grip"
  },
  "ex-forward-arm-circles": {
   "motion": "m-arm-circles"

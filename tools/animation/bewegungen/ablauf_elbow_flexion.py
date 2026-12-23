@@ -1740,3 +1740,19 @@ mv('ex-flexor-incline-dumbbell-curls', _FIB,
      'A': 'Langsam senken bis zur vollen Streckung.'},
     'Oberarme senkrecht, Rücken an der Lehne, Hand dreht nicht.', 'Füße flach am Boden.'),
    seq_of(_FIB_SEQ), IB_CAM, props=ib_props(), soll=IB_SOLL)
+
+
+# ---------- #2842 Handgelenkcurl mit Kurzhanteln im Untergriff ----------
+_FCU, _FCU_SEQ = track(lambda v: wc_pose(v, palm_up=True, pt=None), ('A', 0.0),
+                       [('D', 24, -60.0), ('U', 24, 70.0), ('U2', 10, 70.0), ('A', 14, 0.0)])
+mv('ex-forearm-curls-underhand-grip', _FCU,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; Unterarme '
+    'liegen der Länge nach auf den Oberschenkeln, Handgelenke 3 cm vor den Knien; je Hand eine Kurzhantel 8 kg im '
+    'Untergriff.',
+    {'D': 'Handgelenke strecken nach unten (60°), die Hanteln sinken 8 cm unter Kniehöhe.',
+     'U': 'Handgelenke beugen bis 70° nach oben, Handflächen zum Rumpf; kurz halten.',
+     'A': 'Zurück in die Mitte.'},
+    'Unterarme auf den Oberschenkeln, Ellbogen, Rumpf.', 'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_FCU_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('L', 8) + dumbbell('R', 8),
+   soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
+
