@@ -5682,3 +5682,49 @@ mv('ex-standing-cable-chest-press', _CCP,
    seq_of(_CCP_KEYS),
    {'cam': [-1.9, -2.3, 1.80], 'target': [0.0, -0.10, 1.05], 'lens': 30},
    props=CX['cable_props'](ccp_pose(0.0), CCP_ROLLE[0], CCP_ROLLE[1]))
+
+
+# ---------- #3026 Drücken in Rückenlage (Supine Press) ----------
+# Wie #2922 (bpn_*), Obergriff 30 cm (Griffmitten 15 cm neben der Mitte), Langhantel 30 kg (je Seite 5 kg). Oberarme
+# unten 15° vom Rumpf abgespreizt (Pol SPR_EX neben der Mitte, wie rtb_ex), Unterarme senkrecht; Stange unten auf der
+# unteren Brust (68 cm).
+SPR_GX = 0.15
+SPR_YB = bp_bottom_y(_BP_P, SPR_GX)
+SPR_DZ = bp_level_dz(_BP_P, SPR_GX)
+
+
+def spr_ex():
+    S = joint(_BP_P, 'upperarmR')
+    return abs(S[0]) + math.tan(math.radians(15.0)) * (S[1] - SPR_YB)
+
+
+SPR_EX = spr_ex()
+
+
+def spr_pose(e):
+    e = round(e, 4)
+    bar = bp_bar_level(_BP_P, SPR_GX, e, yb=SPR_YB)
+    l1, l2 = bp_lengths()
+    p = _BP_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E = [sx * SPR_EX, SPR_YB, BP_LOW - l2]
+        z = bar[2] + (SPR_DZ * (1 - e) if sd == 'L' else 0.0)
+        p = CA['arm_exact'](p, sd, [bar[0] + sx * SPR_GX, bar[1], z], [E[i] - S[i] for i in range(3)])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+_SPR, _SPR_KEYS = _updown(spr_pose, 34, 5, 24)
+_SPR['P'] = spr_pose(0.0)
+_SPR_KEYS = _SPR_KEYS + [('P', 9)]
+mv('ex-supine-press', _SPR,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Obergriff 30 cm, Stange 30 kg ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Oberarme 15° vom Rumpf abgespreizt.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_SPR_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, bp_top(_BP_P, SPR_GX)[1] + 0.12) + G.langhantel('BB', scheibe=(0.115, 0.025, '#24272F')))

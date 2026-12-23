@@ -4185,7 +4185,7 @@
   "motion": "a-supine-one-arm-overhead-throw"
  },
  "ex-supine-press": {
-  "motion": "m-bench-press-close"
+  "motion": "a-supine-press"
  },
  "ex-supine-two-arm-overhead-throw": {
   "motion": "a-supine-two-arm-overhead-throw"
