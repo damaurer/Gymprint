@@ -1238,7 +1238,7 @@
   "motion": "m-db-floor-press"
  },
  "ex-dumbbell-frog-press": {
-  "motion": "m-frog-press"
+  "motion": "a-dumbbell-frog-press"
  },
  "ex-dumbbell-front-squat": {
   "motion": "a-dumbbell-front-squat"

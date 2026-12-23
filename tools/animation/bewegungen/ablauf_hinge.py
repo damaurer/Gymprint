@@ -666,6 +666,7 @@ GBR_SH = 0.150
 GBR_HEAD = -70.0                                # Kopf liegt mit dem Hinterkopf auf
 GBR_BAR = (-0.02, 0.125)
 GBR_PLATE = (0.225, 0.065, '#2456B8')
+GBR_FROG_UP = 0.20                              # Knie außen, 16 cm über dem Boden
 
 
 def gbr_trunk(hz, lean):
@@ -675,14 +676,17 @@ def gbr_trunk(hz, lean):
     return dict(p, dy=p.get('dy', 0.0) - sh[1], dz=p.get('dz', 0.0) + hz - h[2]), sh[2] - h[2]
 
 
-def gbr_body(hz, ank_y, arms=True, ax=0.14):
+def gbr_body(hz, ank_y, arms=True, ax=0.14, frog=False, gx=0.30):
     from ablauf_carry import arm_exact
     from ablauf_lib import ankle_to
     lean = _bis(lambda l: gbr_trunk(hz, l)[1] + hz - GBR_SH, -150.0, -60.0)
     p = gbr_trunk(hz, lean)[0]
     hy = joint(p, 'thighR')[1]
     for sd, sx in (('L', 1), ('R', -1)):
-        p = ankle_to(p, sd, [sx * ax, ank_y, 0.088], pole=(sx * 0.1, -1.0, 0.8))
+        if frog:                                # Fußsohlen aneinander, Knie nach außen
+            p = ankle_to(p, sd, [sx * ax, ank_y, 0.07], pole=(sx * 1.0, -0.2, GBR_FROG_UP), foot=[sx * 0.25, -1.0, -0.25])
+        else:
+            p = ankle_to(p, sd, [sx * ax, ank_y, 0.088], pole=(sx * 0.1, -1.0, 0.8))
     bar = [0.0, hy + GBR_BAR[0], hz + GBR_BAR[1]]
     if arms == 'floor':                         # Arme gestreckt neben dem Körper, Handflächen unten
         sh = joint(p, 'upperarmR')
@@ -693,7 +697,7 @@ def gbr_body(hz, ank_y, arms=True, ax=0.14):
             p['hand' + sd] = dir_to('hand' + sd, [sx * 0.12, -1.0, -0.06])
     elif arms:
         for sd, sx in (('L', 1), ('R', -1)):
-            p = arm_exact(p, sd, [sx * 0.30, bar[1], bar[2]], [sx * 0.8, 0.3, 0.5])
+            p = arm_exact(p, sd, [sx * gx, bar[1], bar[2]], [sx * 0.8, 0.3, 0.5])
     return dict(p, BBx=0.0, BBy=bar[1], BBz=bar[2])
 
 
@@ -1380,3 +1384,25 @@ mv('ex-dumbbell-deadlift', _DD,
    {'cam': [-3.2, -0.60, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=[{'t': 'dumbbells'}], ground='none',
    soll={'A': {'knieR': (2, 2), 'rumpf': (0, 2)}, 'O': {'knieR': (70, 2), 'rumpf': (55, 3)}})
+
+
+# ---------- #2511 Frog Press mit Kurzhantel ----------
+# Rückenlage wie die Glute Bridge, Fußsohlen aneinander 30 cm vor dem Becken, Knie außen; eine Kurzhantel quer auf dem
+# Becken (Griff 12,5 cm über den Hüftgelenken), beide Hände halten sie. Becken 10 → 30 cm.
+def fp_pose(e):
+    return gbr_body(round(0.10 + 0.20 * e, 4), -0.85, True, 0.04, True, 0.05)
+
+
+_FP, _FP_KEYS = _updown(fp_pose, 24, 10, 38)
+mv('ex-dumbbell-frog-press', _FP,
+   ('Rückenlage auf der Matte, Fußsohlen aneinander, Fersen 30 cm vor dem Becken, Knie nach außen; eine Kurzhantel liegt '
+    'quer auf dem Becken über den Hüftbeugen, beide Hände halten sie.',
+    {'U10': 'Das Becken steigt, Gesäß fest; die Knie bleiben außen.',
+     'O': 'Oben: Becken 30 cm, Hantel 42 cm.',
+     'D53': 'Senken.'},
+    'Fußsohlen aneinander, Schultern.',
+    'Knie fallen zusammen; Hohlkreuz.'),
+   seq_of(_FP_KEYS),
+   {'cam': [0.0, -2.8, 0.60], 'target': [0.0, -0.45, 0.25], 'lens': 34},
+   props=[G.matte((0.0, -0.45), 'y'), {'t': 'dumbbells', 'hand': 'M'}], ground='floor',
+   soll={'A': {'abduktionR': (54, 4)}})

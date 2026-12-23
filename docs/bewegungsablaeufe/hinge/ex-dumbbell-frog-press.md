@@ -13,7 +13,7 @@ nach oben drücken.
 
 ## Ausgangsposition
 
-Rückenlage, Fußsohlen aneinander, Fersen 30 cm vor dem Gesäß, Knie außen (Hüfte 60° abgespreizt); Hantel quer auf dem
+Rückenlage, Fußsohlen aneinander, Fersen 30 cm vor dem Gesäß, Knie außen (Hüfte 54° abgespreizt, mehr lassen Fersen 30 cm vor dem Becken nicht zu); Hantel quer auf dem
 Becken über den Hüftbeugen, beide Hände halten sie.
 
 ## Ablauf (eine Wiederholung 3,0 s)
