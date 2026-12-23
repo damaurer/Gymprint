@@ -2749,7 +2749,7 @@
   "motion": "m-hang-one-feet"
  },
  "ex-one-handed-kettlebell-curls": {
-  "motion": "m-curl-stand-one"
+  "motion": "a-one-handed-kettlebell-curls"
  },
  "ex-one-knee-to-chest": {
   "motion": "m-knee-to-chest-one"

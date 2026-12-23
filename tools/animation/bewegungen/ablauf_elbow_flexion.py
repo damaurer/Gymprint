@@ -2273,3 +2273,40 @@ mv('ex-one-arm-dumbbell-preacher-curl', _OSP,
    props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 88), 'tol': 3}},
          'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
+
+
+# ---------- #2860 Einarmiger Kettlebell-Curl ----------
+# Stand, Fersen 40 cm; rechte Hand im Untergriff am Henkel (Henkel quer), die Kugel hängt unter der Hand. Oberarm 18°
+# vor (die Kugel hängt vor dem Oberschenkel), beim Beugen 10°. Gebeugt wird bis 119°: dann liegt die hängende Kugel
+# am Unterarm an (bei 138 cm Henkelhöhe stäke sie im Unterarm); Henkel 80 → 129 cm.
+def okb_pose(flex):
+    from ablauf_lunge import kb_at
+    p = curl_arm(CX['stand'](0.0, KC2_FEET, 5.0), 'R', flex, 0.0, fwd=18.0 - 8.0 * min(flex, 90.0) / 90.0,
+                 axis=(1.0, 0.0, 0.0))
+    return kb_at(p, grip(p, 'R'), [1.0, 0.0, 0.0])
+
+
+def okb_flex(z):
+    lo, hi = 60.0, 150.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if okb_pose(m)['KBz'] + 0.0 < z - KB_DROP_EF:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+from ablauf_lunge import KB_DROP as KB_DROP_EF
+OKB_FLEX = 119.0
+_OKB, _OKB_SEQ = track(lambda v: okb_pose(OKB_FLEX * v), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-one-handed-kettlebell-curls', _OKB,
+   ('Stand, Fersen 40 cm, Knie locker; Kettlebell 12 kg in der rechten Hand, Untergriff am Henkel, Kugel hängt unter '
+    'der Hand vor dem Oberschenkel (Henkel 80 cm); linker Arm hängt.',
+    {'O': f'Ellbogen beugt auf {OKB_FLEX:.0f}°, der Henkel steigt im Halbkreis bis 129 cm, die Kugel hängt unter dem '
+          'Handgelenk und liegt am Unterarm an; kurz halten.',
+     'A': 'Langsam senken.'},
+    'Rumpf, Oberarm.', 'Füße flach am Boden.'),
+   seq_of(_OKB_SEQ), cam_front_right(30, 1.20), props=kc2_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
+         'O': {'ellbogenR': OKB_FLEX, 'griffR': {'xyz': (None, None, 129 + STAND_DZ), 'tol': 3}}})
