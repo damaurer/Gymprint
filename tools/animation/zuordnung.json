@@ -3634,7 +3634,7 @@
   "motion": "m-curl-preacher-one"
  },
  "ex-single-arm-push-up": {
-  "motion": "m-pushup-one-arm"
+  "motion": "a-single-arm-push-up"
  },
  "ex-single-arm-row": {
   "motion": "m-pulldown-floor-one"

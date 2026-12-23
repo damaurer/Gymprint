@@ -5437,3 +5437,55 @@ mv('ex-side-to-side-push-ups', _STS,
    soll={'A': {'ellbogenL': (2, 4), 'ellbogenR': (2, 4), 'schulterR': (None, None, 52)},
          'R': {'ellbogenR': (117, 5), 'schulterR': (None, None, 31)},
          'L': {'ellbogenL': (117, 5), 'schulterL': (None, None, 31)}})
+
+
+# ---------- #3019 Einarmiger Liegestütz ----------
+# Brett von den Fußballen wie #3009 (A.pike), Sprunggelenke 90 cm auseinander (ax 45 cm, Beine gestreckt), das ganze
+# Brett 10° um die Längsachse zur Arbeitsseite gerollt (linke Schulter höher), die Beine danach neu zu den Füßen
+# ausgerichtet. Rechte Hand flach unter dem Brustbein leicht rechts (Handmitte 12 cm rechts der Mitte, Handgelenk
+# 21 cm hinter den Schultergelenken), linke Hand auf dem Kreuz. Oben 22,87° (Bisektion: rechter Arm gerade gestreckt,
+# Handgelenk am Boden; Schultergelenke rechts 57, links 63 cm), unten 10° (Schultergelenke rechts 28, links 34 cm, 7 cm weiter vorn,
+# Mitte 31 cm wie #3009, Brust 8 cm über dem Boden; rechter Ellbogen 103°, Unterarm fast senkrecht).
+OAP_AX = 0.45
+OAP_HX, OAP_HY = -0.12, 1.15
+OAP_ROLL = -10.0
+OAP_TOP, OAP_LOW = 22.87, 10.0
+
+
+def oap_pose(e):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    from ablauf_lib import hand_body
+    from lib import tilt
+    a = OAP_TOP + (OAP_LOW - OAP_TOP) * round(e, 4)
+    q = tilt(A.pike(a, 0, head=90 - a + 12, ax=OAP_AX), gy=OAP_ROLL)
+    dz_f = A.PK_ANK - 0.047
+    for side, sx in (('L', 1), ('R', -1)):
+        h0 = joint(q, 'thigh' + side)
+        dx, dz = sx * OAP_AX - h0[0], A.PK_ANK - h0[2]
+        v = [dx, math.sqrt(max(0.0, A.LEG ** 2 - dx * dx - dz * dz)), dz]
+        q['thigh' + side] = dir_to('thigh' + side, v)
+        q['shin' + side] = dir_to('shin' + side, v)
+        q['foot' + side] = dir_to('foot' + side, [0.0, -math.sqrt(0.173 ** 2 - dz_f ** 2), -dz_f])
+    q = palm(q, 'R', OAP_HX, OAP_HY, up=0.0)
+    return hand_body(q, 'L', (-0.13, -0.36, 0.02), (-0.5, 0.0, 1.0))
+
+
+_OAP, _OAP_KEYS = _updown(oap_pose, 29, 5, 19)
+_OAP['P'] = oap_pose(0.0)
+_OAP_KEYS = _OAP_KEYS + [('P', 5)]
+mv('ex-single-arm-push-up', _OAP,
+   ('Hoher Stütz auf dem rechten Arm: Füße 90 cm auseinander auf den Fußballen, Beine gestreckt; rechte Hand flach '
+    'unter dem Brustbein leicht rechts, Finger nach vorn, Arm gestreckt; linke Hand auf dem Kreuz; Körper als Brett, '
+    '10° zur Arbeitsseite gedreht (Schultergelenke rechts 57, links 63 cm).',
+    {'O': 'Senken als Brett, rechter Ellbogen am Körper nach hinten, bis die Brust 8 cm über dem Boden ist '
+          '(Schultergelenke rechts 28, links 34 cm, 7 cm weiter vorn, Ellbogen 103°).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, linke Hand auf dem Kreuz, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_OAP_KEYS),
+   {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32},
+   soll={'A': {'ellbogenR': (2, 4), 'schulterR': (None, None, 57)},
+         'O2': {'ellbogenR': (103, 4), 'schulterR': (None, None, 28)}})
