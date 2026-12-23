@@ -17,7 +17,8 @@ Stand; Arme gestreckt waagrecht vor dem Körper (Ellbogen 141 cm, 29 cm vor), Ha
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Beugen (0,0–1,0 s):** Unterarme kippen nach oben hinten, Hanteln an die Schultern (152 cm).
+1. **Beugen (0,0–1,0 s):** Unterarme kippen nach oben hinten, Ellbogen 0 → 150°, Hanteln an die Schultern (157 cm, 16 cm über
+   den Schultergelenken; 152 cm verlangte 160° Beugung, mehr als das Ellbogengelenk zulässt).
 2. **Oben (1,0–1,3 s).**
 3. **Strecken (1,3–3,0 s).**
 
@@ -25,7 +26,7 @@ Stand; Arme gestreckt waagrecht vor dem Körper (Ellbogen 141 cm, 29 cm vor), Ha
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 141 cm, 62 cm vor | 152 cm, an den Schultern | Halbkreis über den Ellbogen |
+| Hanteln | 141 cm, 62 cm vor | 157 cm, an den Schultern | Halbkreis über den Ellbogen |
 
 ## Bleibt ruhig
 

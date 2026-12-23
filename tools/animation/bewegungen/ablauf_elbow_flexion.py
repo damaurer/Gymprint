@@ -1346,3 +1346,30 @@ mv('ex-curl-with-kettlebell-two-hands', _KC2,
    seq_of(_KC2_SEQ), {'cam': [-3.4, -0.20, 1.20], 'target': [0.0, -0.20, 1.00], 'lens': 35}, props=kc2_props(),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'O': {'griffR': {'xyz': (None, None, 130 + STAND_DZ), 'tol': 2}}})
+
+
+# ---------- #2826 Curl mit waagerechten Oberarmen ----------
+# Oberarme waagerecht nach vorn (Ellbogen auf Schulterhöhe), Handflächen oben; der Unterarm kippt über dem Ellbogen
+# nach oben hinten bis 150° (mehr lässt das Ellbogengelenk nicht zu), Hanteln an den Schultern.
+SE_FLEX = 150.0
+
+
+def se_pose(v):
+    p = ef_stand()
+    for sd in 'RL':
+        p = curl_arm(p, sd, SE_FLEX * v, 0.0, upper=[0.0, -1.0, 0.0], bend=[0.0, 0.0, 1.0])
+    return p
+
+
+_SE, _SE_SEQ = track(se_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-curl-with-shoulder-elevated', _SE,
+   ('Stand, Fersen 25 cm, Knie locker; zwei leichte Kurzhanteln (5 kg); Arme gestreckt waagerecht vor dem Körper, '
+    'Ellbogen auf Schulterhöhe 29 cm vor den Schultern, Handflächen nach oben.',
+    {'O': 'Die Unterarme kippen über den Ellbogen nach oben hinten, Ellbogen 0 → 150°, Hanteln an die Schultern (16 cm '
+          'über den Schultergelenken); kurz halten.',
+     'A': 'Strecken bis die Arme wieder waagerecht sind.'},
+    'Oberarme waagerecht, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_SE_SEQ), {'cam': [-3.4, -0.20, 1.40], 'target': [0.0, -0.20, 1.20], 'lens': 35},
+   props=dumbbell('L', 5) + dumbbell('R', 5),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 141 + STAND_DZ), 'tol': 3}},
+         'O': {'ellbogenR': SE_FLEX, 'griffR': {'xyz': (None, None, 157 + STAND_DZ), 'tol': 3}}})
