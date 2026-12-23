@@ -4306,7 +4306,7 @@
   "motion": "a-triceps-extensions-on-cable-with-bar"
  },
  "ex-triceps-on-machine": {
-  "motion": "m-tri-ext-machine"
+  "motion": "a-triceps-on-machine"
  },
  "ex-triceps-overhead-extension-with-rope": {
   "motion": "m-tri-overhead"

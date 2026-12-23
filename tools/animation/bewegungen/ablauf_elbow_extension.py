@@ -3156,3 +3156,18 @@ mv('ex-triceps-extensions-on-cable', _TRP,
    props=G.mit_seil(_trp_t, seil_len(_TRP['A'], TRI_ROLLE, 'RC')) + rope_props(),
    soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
          'O': {'ellbogenR': (0, 3)}})
+
+
+# ---------- #2796 Trizepsmaschine (wie #2768) ----------
+_TOM, _TOM_KEYS = _updown(tm_pose, s(1.0), s(0.3), s(1.7))
+mv('ex-triceps-on-machine', _TOM,
+   ('Trizepsmaschine: Sitz 45 cm, Rücken an der Lehne (15° zurück), Oberschenkel waagerecht, Füße flach; Oberarme auf dem '
+    'Pult, 45° nach vorn unten, Ellbogen an der Drehachse; Neutralgriff an den Griffen, Ellbogen 110° (Hände vor dem '
+    f'Gesicht, {grip(_TOM["A"])[2]:.0f} cm).',
+    {'O': 'Die Unterarme drehen um die Achse, bis die Arme gestreckt sind; der Stapel hebt sich; kurz halten.',
+     'A': 'Langsam zurück bis 110°.'},
+    'Oberarme auf dem Polster, Rumpf, Beine.', 'Gesäß im Sitz, Oberarme auf dem Polster, Füße am Boden.'),
+   seq_of(_TOM_KEYS),
+   {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.25, 0.85], 'lens': 36},
+   props=TM_PROPS,
+   soll={'A': {'ellbogenR': (110, 2)}, 'O': {'ellbogenR': (0, 2)}})
