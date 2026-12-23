@@ -2138,3 +2138,84 @@ mv('ex-lying-supine-dumbbell-curl', _LSD,
    props=G.flachbank(0.0, 0.30) + dumbbell('L', 8) + dumbbell('R', 8),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 12), 'tol': 3}},
          'O': {'ellbogenR': LB_FLEX, 'griffR': {'xyz': (None, None, 68 - 3), 'tol': 3}}})
+
+
+# ---------- Bizepsmaschine (stapelmaschine-oberkoerper.md) für #2857 und #2858 ----------
+# Sitz, Oberarme auf dem 45°-Pult wie an der Scott-Bank, aber 7 cm tiefer: Ellbogen auf der Drehachse 92 cm. Ein
+# Hebel je Seite dreht um die Achse in Flucht der Ellbogen; zwischen den Hebeln die Griffstange (Untergriff 36 cm).
+# Ellbogen 15° → Griffe 75 cm; Beugen bis die Griffe 120 cm hoch stehen.
+BM_DROP = 0.07
+BM_HALF = 0.18
+BM_LEVER_X = 0.30
+
+
+def bm_body():
+    return bench_sit(PR_LEAN, hip_z=PR_HIP - BM_DROP, feet_x=0.20, ank_y=-0.30)
+
+
+def bm_pose(flex):
+    return bar_arms(bm_body(), flex, BM_HALF, 0.0, fwd=45.0)
+
+
+BM_AXIS = [round((joint(bm_pose(15.0), 'forearmR')[i] + joint(bm_pose(15.0), 'forearmL')[i]) / 2, 4) for i in range(3)]
+
+
+def bm_flex(z):
+    lo, hi = 20.0, 160.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(bm_pose(m), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+BM_FLEX0 = 15.0
+BM_FLEX1 = bm_flex(1.20)
+
+
+def bizeps_maschine():
+    top = (PR_TOP[0], PR_TOP[1] - BM_DROP)
+    ty, tz = top
+    c = [0.0, ty + 0.175 * PR_D[1] - 0.03 * PR_N[1], tz + 0.175 * PR_D[2] - 0.03 * PR_N[2]]
+    out = [G.kipp_quader(c, (0.28, 0.03, 0.175), -45.0, '#1A1C22')]                  # Pult
+    by, bz = ty + 0.35 * PR_D[1], tz + 0.35 * PR_D[2]
+    out.append(G.rohr([0.0, by + 0.10, 0.0], [0.0, c[1] + 0.03, c[2] - 0.03], 0.035, G.TURM))
+    sy, sz = ty + 0.25, PR_SEAT - BM_DROP                                                # Sitz
+    out.append(G.quader(-0.175, 0.175, sy - 0.175, sy + 0.175, sz - 0.06, sz, '#1A1C22'))
+    out.append(G.rohr([0.0, sy, 0.0], [0.0, sy, sz - 0.06], 0.035, G.TURM))
+    out.append(G.quader(-0.40, 0.40, by - 0.30, sy + 0.25, 0.0, 0.05, '#16181D'))       # Grundrahmen
+    ax, ay, az = BM_AXIS
+    for sx in (-1, 1):
+        x = sx * BM_LEVER_X
+        out.append(G.rohr([x, ay, az], [sx * 0.42, ay, az], 0.03, G.TURM))             # Lagerbock außen
+        out.append(G.rohr([sx * 0.42, ay, az], [sx * 0.42, ay, 0.0], 0.03, G.TURM))
+        out.append({'t': 'line', 'from': [x - sx * 0.02, ay, az], 'to': [x + sx * 0.03, ay, az], 'r': 0.06,
+                    'color': '#2A2E37'})                                                  # Nockenscheibe
+        out.append(G.rohr([x, ay, az], {'at': 'p:BB', 'off': [x, 0.0, 0.0]}, 0.018, '#B8BEC8', 0.8))   # Hebel
+    out.append(G.rohr({'at': 'p:BB', 'off': [-BM_LEVER_X, 0.0, 0.0]}, {'at': 'p:BB', 'off': [BM_LEVER_X, 0.0, 0.0]},
+                      0.016, '#B8BEC8', 0.9))                                             # Griffstange
+    for sx in (-1, 1):
+        out.append(G.rohr({'at': 'p:BB', 'off': [sx * 0.22, 0.0, 0.0]}, {'at': 'p:BB', 'off': [sx * 0.12, 0.0, 0.0]},
+                          0.019, '#2B2F38'))                                              # Griffbezug
+    out.append(G.quader(0.45, 0.75, by - 0.20, by + 0.20, 0.0, 1.45, G.TURM))           # Gewichtsstapel (Abdeckung)
+    return out
+
+
+BM_CAM = {'cam': [-2.3, -1.93, 1.3], 'target': [0.0, -0.35, 0.90], 'lens': 40}     # rechts vorn 50°
+BM_SOLL = {'A': {'ellbogenR': (15, 3), 'ellbogenL': (15, 3), 'griffR': {'xyz': (None, None, 75), 'tol': 3}},
+           'O': {'ellbogenR': BM_FLEX1, 'ellbogenL': BM_FLEX1, 'griffR': {'xyz': (None, None, 120), 'tol': 2}}}
+
+
+# ---------- #2857 Bizepsmaschine ----------
+_BMC, _BMC_SEQ = track(lambda v: bm_pose(BM_FLEX0 + (BM_FLEX1 - BM_FLEX0) * v), ('A', 0.0),
+                       [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-machine-bicep-curl', _BMC,
+   ('Bizepsmaschine: Sitz, Oberkörper 20° vor, Oberarme auf dem 45°-Pult, Ellbogen auf der Drehachse (92 cm); '
+    'Griffstange im Untergriff 36 cm, Ellbogen 15°, Griffe 75 cm.',
+    {'O': f'Beugen: der Hebel dreht um die Achse, die Griffe steigen im Kreisbogen bis 120 cm (Ellbogen '
+          f'{BM_FLEX1:.0f}°); kurz halten.',
+     'A': 'Ohne Schwung senken bis Ellbogen 15°; der Stapel setzt nicht ab.'},
+    'Oberarme auf dem Pult, Gesäß auf dem Sitz.', 'Füße flach am Boden.'),
+   seq_of(_BMC_SEQ), BM_CAM, props=bizeps_maschine(), soll=BM_SOLL)

@@ -2517,7 +2517,7 @@
   "motion": "m-machine-press-low"
  },
  "ex-machine-bicep-curl": {
-  "motion": "m-curl-preacher"
+  "motion": "a-machine-bicep-curl"
  },
  "ex-machine-chest-fly": {
   "motion": "a-machine-chest-fly"

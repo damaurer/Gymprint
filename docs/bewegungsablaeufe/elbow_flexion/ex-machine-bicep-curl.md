@@ -16,7 +16,7 @@ Wie [Preacher Curls an der Maschine](ex-machine-preacher-curls.md).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Beugen (0,0–1,0 s).**
+1. **Beugen (0,0–1,0 s):** Ellbogen 15 → 106°, Griffe 75 → 120 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,0 s).**
 
@@ -36,4 +36,4 @@ Schwung.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von rechts vorn 50°, Höhe 130 cm (im Profil verdecken Pult und Hebel die Arme).
