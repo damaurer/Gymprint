@@ -2714,3 +2714,56 @@ mv('ex-seated-one-arm-cable-pulley-rows', _OSC,
    seq_of(_OSC_KEYS),
    {'cam': [2.2, -2.2, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
    props=osc_props())
+
+
+# ---------- #2640 Rudern im Langsitz mit Band und V-Griff ----------
+# Langsitz auf der Matte (ablauf_calf_raise.long_sit, Rumpf senkrecht, Schultergelenke 61 cm); Band (mittel, schwarz)
+# um beide Fußsohlen (Fußballen, 18 cm hoch) zum V-Griff; Arme gestreckt nach vorn unten, Griffe 40 cm. Zug: Griff fast
+# waagrecht an den Bauch (35 cm), Ellbogen hinter den Rücken, Schulterblätter zusammen.
+LSV_SOLE = (0.10, -0.88, 0.18)
+LSV_Z = (0.40, 0.35)
+LSV_BELLY = -0.15
+
+
+def lsv_band_mid():
+    return [0.0, LSV_SOLE[1], LSV_SOLE[2]]
+
+
+def lsv_pose(e):
+    from ablauf_calf_raise import long_sit
+    from ablauf_carry import _grip
+    e = round(e, 4)
+    p = retract(long_sit(0.0), 10.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(long_sit(0.0), 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        y0 = S[1] - math.sqrt(L * L - (S[2] - LSV_Z[0]) ** 2 - (abs(S[0]) - 0.075) ** 2)
+        t = [sx * 0.075, y0 + (LSV_BELLY - y0) * e, LSV_Z[0] + (LSV_Z[1] - LSV_Z[0]) * e]
+        p = CA['arm_exact'](p, sd, t, [sx * 0.25, 1.0, -0.3])
+    gl, gr = _grip(p, 'L'), _grip(p, 'R')
+    m = [(gl[i] + gr[i]) / 2 for i in range(3)]
+    b = lsv_band_mid()
+    d = [b[i] - m[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in d))
+    return dict(p, VCx=m[0] + 0.13 * d[0] / n, VCy=m[1] + 0.13 * d[1] / n, VCz=m[2] - 0.06 + 0.13 * d[2] / n)
+
+
+def lsv_props():
+    band = [G.rohr([sx * LSV_SOLE[0], LSV_SOLE[1], LSV_SOLE[2]], 'p:VC', 0.008, '#16181D') for sx in (-1, 1)]
+    band.append(G.rohr([-LSV_SOLE[0], LSV_SOLE[1] - 0.01, LSV_SOLE[2]], [LSV_SOLE[0], LSV_SOLE[1] - 0.01, LSV_SOLE[2]],
+                       0.008, '#16181D'))
+    return [G.matte((0.0, -0.45), 'y')] + band + vgrip_props()
+
+
+_LSV, _LSV_KEYS = _updown(lsv_pose, 22, 7, 43)
+mv('ex-seated-v-grip-row', _LSV,
+   ('Langsitz auf der Matte, Beine gestreckt; Widerstandsband um die Fußsohlen zum V-Griff; Rumpf senkrecht; Arme '
+    'gestreckt nach vorn unten, Griffe 40 cm hoch.',
+    {'O': 'Ziehen: Griff fast waagrecht an den Bauch (35 cm), Ellbogen hinter den Rücken, Schulterblätter zusammen; '
+          'halten.',
+     'D38': 'Zurück, bis die Arme gestreckt sind.'},
+    'Rumpf senkrecht.',
+    'Zurücklehnen.'),
+   seq_of(_LSV_KEYS),
+   {'cam': [-2.6, -0.45, 0.60], 'target': [0.0, -0.40, 0.35], 'lens': 30},
+   props=lsv_props(), ground='floor')

@@ -3469,7 +3469,7 @@
   "motion": "m-wrist-curl-seated"
  },
  "ex-seated-v-grip-row": {
-  "motion": "m-band-row-seated"
+  "motion": "a-seated-v-grip-row"
  },
  "ex-seated-w-curl": {
   "motion": "m-curl-incline-w"
