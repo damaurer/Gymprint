@@ -2148,3 +2148,42 @@ mv('ex-deficit-push-ups', _DFP,
    seq_of(_DFP_KEYS),
    {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.30], 'lens': 32},
    props=dfp_blocks())
+
+
+# ---------- #2946 Diamant-Liegestütze ----------
+# Brett von den Fußballen (anti_extension.pike); Hände flach unter dem oberen Brustbein, Finger 45° nach vorn innen,
+# Zeigefinger und Daumen berühren sich (Handgelenke 8,5 cm neben der Mitte, 7 cm fußwärts der Schultergelenke im
+# Stütz). Ellbogen nah am Körper nach hinten. Oben gestreckte Arme bei 20,74° Beinwinkel (Schultergelenke 55 cm),
+# unten 10° (Schultergelenke 31 cm, Brust 8 cm über dem Boden wie #2936, Ellbogen 90°).
+DMP_WX, DMP_WY = 0.085, -1.07
+DMP_TOP, DMP_LOW = 20.74, 10.0
+
+
+def dmp_pose(a):
+    import ablauf_anti_extension as A
+    from ablauf_lib import hand_to
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * DMP_WX, DMP_WY, 0.05], [sx * 0.05, 1.0, 0.3], hand=[-sx * 0.70, -0.70, -0.02])
+    return p
+
+
+def _dmp(e):
+    return dmp_pose(DMP_TOP + (DMP_LOW - DMP_TOP) * round(e, 4))
+
+
+_DMP, _DMP_KEYS = _updown(_dmp, 29, 5, 19)
+_DMP['P'] = _dmp(0.0)
+_DMP_KEYS = _DMP_KEYS + [('P', 5)]
+mv('ex-diamond-push-ups', _DMP,
+   ('Liegestütz auf den Fußballen, Körper gerade; Hände flach unter dem oberen Brustbein, Finger schräg nach innen, '
+    'Zeigefinger und Daumen bilden eine Raute; Arme gestreckt (Schultergelenke 55 cm).',
+    {'O': 'Senken als Brett, Ellbogen nah am Körper nach hinten, bis die Brust 8 cm über den Händen ist '
+          '(Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich.'),
+   seq_of(_DMP_KEYS),
+   {'cam': [-2.4, -1.4, 0.55], 'target': [0.0, -0.75, 0.30], 'lens': 32})

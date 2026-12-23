@@ -1116,7 +1116,7 @@
   "motion": "m-press-diagonal"
  },
  "ex-diamond-push-ups": {
-  "motion": "m-pushup-diamond"
+  "motion": "a-diamond-push-ups"
  },
  "ex-diamond-pushup": {
   "motion": "m-pushup-diamond"
