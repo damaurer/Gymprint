@@ -585,3 +585,21 @@ mv('ex-bent-over-rowing-reverse', _BRR,
    seq_of(_BRR_KEYS),
    {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.75], 'lens': 32},
    props=G.langhantel('BB', scheibe=BR_PLATE))
+
+
+# ---------- #2597 Vorgebeugtes Rudern im Obergriff ----------
+# Wie Vorgebeugtes Rudern im Untergriff (Knie 20°, Oberkörper 75° vor), Obergriff 60 cm; Ellbogen 45° vom Körper nach
+# hinten oben, Stange senkrecht unter den Schultern an die untere Brust.
+BRW_BODY = (DR_LEAN, 0.335)
+
+_BRW, _BRW_KEYS = _updown(lambda e: br_pose(e, 0.38, 0.30, body=BRW_BODY, pole=(0.7, 0.4, 0.6)), 22, 7, 43)
+mv('ex-bent-over-rowing', _BRW,
+   ('Langhantel 60 kg (Scheiben Ø 45 cm); Fersen 30 cm, Knie 20°, Oberkörper 75° vor, Rücken gerade; Obergriff '
+    '60 cm, Arme hängen senkrecht unter den Schultern.',
+    {'O': 'Ziehen: Ellbogen 45° vom Körper nach hinten oben, Stange senkrecht an die untere Brust; kurz halten.',
+     'D47': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Aufrichten.'),
+   seq_of(_BRW_KEYS),
+   {'cam': [-2.6, -1.6, 0.90], 'target': [0.0, -0.05, 0.70], 'lens': 32},
+   props=G.langhantel('BB', scheibe=BR_PLATE))
