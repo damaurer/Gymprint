@@ -239,23 +239,24 @@ def kzm_legs(p):
     return p
 
 
-def kzm_pose(z, grips, poles, hand=(0.0, 0.0, 1.0), pad0=None):
-    """Schultermitte auf Höhe z; Pose-Punkte PD (Polsteroberseite) und ST (Hub der obersten Platten, wenn pad0 die
-    Ausgangshöhe des Polsters ist)."""
+def kzm_pose(z, grips, poles, hand=(0.0, 0.0, 1.0), pad_top=None):
+    """Schultermitte auf Höhe z; Pose-Punkte PD (Polsteroberseite) und ST (Hub der obersten Platten: das Gegengewicht
+    hebt sich, so weit das Polster unter seiner oberen Lage pad_top steht, und senkt sich, wenn es mit hochfährt)."""
     p = hang((0.0, 0.0, z), grips, poles, hand=hand, legs=kzm_legs)
     K = [(joint(p, 'shinL')[i] + joint(p, 'shinR')[i]) / 2 for i in range(3)]
     p = dict(p, PDx=0.0, PDy=K[1] + 0.10, PDz=K[2] - 0.05)
-    if pad0 is not None:
-        p = dict(p, STx=0.0, STy=0.0, STz=round(max(0.0, pad0 - p['PDz']), 4))
+    if pad_top is not None:
+        p = dict(p, STx=0.0, STy=0.0, STz=round(max(0.0, pad_top - p['PDz']), 4))
     return p
 
 
 def kzm_moves(grips, poles, twist=0.0):
     z0 = dead_hang_z(grips, legs=kzm_legs, poles=poles)
     pad0 = kzm_pose(z0, grips, poles)['PDz']
+    top = kzm_pose(KZM_TOP, grips, poles)['PDz']
 
     def at(e):
-        p = kzm_pose(z0 + (KZM_TOP - z0) * round(e, 4), grips, poles, pad0=pad0)
+        p = kzm_pose(z0 + (KZM_TOP - z0) * round(e, 4), grips, poles, pad_top=top)
         return CA['twist_arms'](p, twist) if twist else p
     return at, pad0
 
@@ -265,7 +266,7 @@ def kzm_props(pad0, y):
 
 
 # ---------- #2653 Unterstützte Klimmzüge im Untergriff ----------
-# Gerade Mittelstange 12 cm vor den Schultern, Untergriff, Hände 45 cm; Ellbogen nach vorn unten.
+# Gerade Mittelstange 20 cm vor den Schultern, Untergriff, Hände 45 cm; Ellbogen nach vorn unten.
 KZC_GRIPS = {'L': (0.225, G.KZM_KINN_Y, G.KZM_GRIFF), 'R': (-0.225, G.KZM_KINN_Y, G.KZM_GRIFF)}
 KZC_POLES = {'L': [0.3, -1.0, -0.6], 'R': [-0.3, -1.0, -0.6]}
 _kzc_at, KZC_PAD0 = kzm_moves(KZC_GRIPS, KZC_POLES, twist=0.0)
@@ -281,4 +282,25 @@ mv('ex-assisted-chin-ups', _KZC,
    seq_of(_KZC_KEYS),
    {'cam': [-3.0, -2.6, 1.70], 'target': [0.0, 0.05, 1.50], 'lens': 30},
    props=kzm_props(KZC_PAD0, _KZC['A']['PDy']),
+   soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3)}, 'O': {'schulterR': (None, None, 219)}})
+
+
+# ---------- #2654 Klimmzüge an der Maschine mit Unterstützung ----------
+# Weitgriffe außen (Mitten 75 cm) im Obergriff; Ellbogen seitlich nach unten zu den Rippen.
+KZO_GRIPS = {'L': (0.375, 0.0, G.KZM_GRIFF), 'R': (-0.375, 0.0, G.KZM_GRIFF)}
+KZO_POLES = {'L': [1.0, 0.15, -0.5], 'R': [-1.0, 0.15, -0.5]}
+_kzo_at, KZO_PAD0 = kzm_moves(KZO_GRIPS, KZO_POLES)
+_KZO, _KZO_KEYS = _updown(_kzo_at, 31, 7, 48)
+mv('ex-assisted-pull-up-machine', _KZO,
+   ('Unterstützte Klimmzugmaschine: beide Knie auf dem Polster (Knie 90°, Unterschenkel nach hinten), Rumpf senkrecht; '
+    'Obergriff an den Weitgriffen außen (230 cm, 75 cm), Arme gestreckt.',
+    {'O': 'Zug: Ellbogen seitlich nach unten zu den Rippen; Körper und Polster steigen, Kinn 3 cm über den Griffen; '
+          'das Gegengewicht senkt sich im Stapel.',
+     'O2': 'Oben kurz halten.',
+     'D57': 'Langsam absenken, bis die Arme gestreckt sind.'},
+    'Knie auf dem Polster.',
+    'Abdrücken mit den Beinen.'),
+   seq_of(_KZO_KEYS),
+   {'cam': [-3.0, -2.6, 1.70], 'target': [0.0, 0.05, 1.50], 'lens': 30},
+   props=kzm_props(KZO_PAD0, _KZO['A']['PDy']),
    soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3)}, 'O': {'schulterR': (None, None, 219)}})

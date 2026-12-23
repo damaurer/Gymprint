@@ -158,7 +158,7 @@
   "motion": "m-pullup-band"
  },
  "ex-assisted-pull-up-machine": {
-  "motion": "m-pullup-machine"
+  "motion": "a-assisted-pull-up-machine"
  },
  "ex-atlas-stone-trainer": {
   "motion": "a-atlas-stone-trainer"

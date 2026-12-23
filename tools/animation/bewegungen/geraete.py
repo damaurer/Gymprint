@@ -1300,7 +1300,7 @@ def captains_chair(pad_x, elb_y, elb_z, back_y):
 
 # ---------- Unterstützte Klimmzugmaschine (stapelmaschine-oberkoerper.md, #1914) ----------
 KZM_GRIFF = 2.30       # Griffe oben (Mitte)
-KZM_KINN_Y = -0.12     # gerade Mittelstange für den Untergriff 12 cm vor den Schultern (Kopf frei)
+KZM_KINN_Y = -0.20     # gerade Mittelstange für den Untergriff 20 cm vor den Schultern (Kopf frei)
 
 
 def klimmzugmaschine(pad0, schiene_y=0.62, stapel_pt='ST', pad_pt='PD'):
@@ -1308,7 +1308,7 @@ def klimmzugmaschine(pad0, schiene_y=0.62, stapel_pt='ST', pad_pt='PD'):
     Schiene hinter den Unterschenkeln (schiene_y) gleitet; es folgt dem Pose-Punkt pad_pt (Mitte der Oberseite,
     Ausgangslage pad0). Säule mit Stapel und zwei Ständer hinten, Ausleger oben, vorn offen; die obersten 6 Platten folgen stapel_pt (Ausgangslage 0, sie heben sich,
     wenn das Polster sinkt). Oben: Weitgriffe (Obergriff, Mitten 75 cm), Neutralgriffe innen (55 cm, 5 cm tiefer),
-    gerade Mittelstange 12 cm vor den Schultern."""
+    gerade Mittelstange 20 cm vor den Schultern."""
     g = KZM_GRIFF
     out = [quader(-0.60, 0.60, -0.50, 0.90, 0.0, 0.04, SCHWARZ)]                       # Grundplatte 120 × 140
     for sx in (-1, 1):                                       # Ausleger oben von den hinteren Ständern nach vorn (vorn offen)
