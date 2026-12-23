@@ -723,3 +723,80 @@ mv('ex-bench-press-narrow-grip', _BPN,
    seq_of(_BPN_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, bp_top(_BP_P, BPN_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #2923 Bankdrücken (Powerlifting) ----------
+# Wie #2917 (bp_*), Obergriff 75 cm; Füße zurückgezogen (Knie 105°, Fersen am Boden). Brücke: Lendenteil (spine) 30°
+# und Brustteil (chest) 20° angehoben, der obere Brustteil fällt wieder bis auf die Schulterblätter ab (Höhe der
+# Schultergelenke wie flach, BPP_UC per Bisektion): Brustbein 8 cm höher, unterer Rücken 4 cm, Gesäß und Schulterblätter
+# auf dem Polster. Die untere Brust liegt dadurch höher: Stange unten 76 cm.
+BPP_GX = 0.375
+BPP_SPINE, BPP_CHEST = 30.0, 20.0
+
+
+def bpp_body():
+    p = bp_body(105.0)
+    from lib import fk
+    z0 = fk(p, ROOT0)['upperchest'][1][2]
+    q = dict(p, spine=p['spine'] + BPP_SPINE, chest=p['chest'] + BPP_CHEST)
+    lo, hi = -80.0, 0.0
+    for _ in range(30):
+        c = (lo + hi) / 2
+        z = fk(dict(q, upperchest=p['upperchest'] + c), ROOT0)['upperchest'][1][2]
+        lo, hi = (c, hi) if z < z0 else (lo, c)
+    return dict(q, upperchest=p['upperchest'] + (lo + hi) / 2)
+
+
+def bpp_lift(y):
+    """Wie weit die Brust bei y (Fußrichtung −y) durch die Brücke höher liegt (zwischen den Knochenenden linear)."""
+    from lib import fk
+    f0, f1 = fk(bp_body(105.0), ROOT0), fk(_BPP_P, ROOT0)
+    pts = sorted((f1[b][1][1], f1[b][1][2] - f0[b][1][2]) for b in ('spine', 'chest', 'upperchest'))
+    pts = [(f1['spine'][0][1], 0.0)] + pts
+    pts.sort()
+    for (y0, d0), (y1, d1) in zip(pts, pts[1:]):
+        if y0 <= y <= y1:
+            return d0 + (d1 - d0) * (y - y0) / (y1 - y0)
+    return 0.0
+
+
+_BPP_P = bpp_body()
+_bpp_yb0 = bp_bottom_y(_BPP_P, BPP_GX)
+BPP_LOW = round(BP_LOW + bpp_lift(_bpp_yb0), 4)
+BPP_YB = bp_bottom_y(_BPP_P, BPP_GX, BPP_LOW)
+
+
+def bpp_top():
+    """Stange oben über den Schultergelenken, so hoch, wie der kürzere Arm gestreckt reicht."""
+    m = bp_shoulders(_BPP_P)
+    z = min(joint(_BPP_P, 'upperarm' + s)[2] + math.sqrt((CA['_arm_len'](s) - 1e-4) ** 2
+                                                         - (BPP_GX - abs(joint(_BPP_P, 'upperarm' + s)[0])) ** 2)
+            for s in 'LR')
+    return [0.0, m[1], z]
+
+
+BPP_TOP = bpp_top()
+
+
+def bpp_pose(e):
+    e = round(e, 4)
+    t = BPP_TOP
+    bar = [0.0, t[1] + (BPP_YB - t[1]) * e ** 0.6, t[2] + (BPP_LOW - t[2]) * e]
+    return bp_arms(_BPP_P, bar, BPP_GX, BPP_YB, low=BPP_LOW)
+
+
+_BPP, _BPP_KEYS = _updown(bpp_pose, 34, 19, 24)
+_BPP['P'] = bpp_pose(0.0)
+_BPP_KEYS = _BPP_KEYS + [('P', 9)]
+mv('ex-bench-press-powerlifting', _BPP,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße zurückgezogen, Fersen am Boden, Knie 105°; '
+    'Brücke: Brustbein 8 cm höher, Gesäß und Schulterblätter auf dem Polster; Obergriff 75 cm, Stange 60 kg '
+    'ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust, Unterarme senkrecht.',
+     'O2': 'Pause: Stange liegt ruhig auf der Brust.',
+     'D58': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter, Brücke.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_BPP_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BPP_P, BPP_TOP[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))

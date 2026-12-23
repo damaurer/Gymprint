@@ -384,7 +384,7 @@
   "motion": "a-bench-press-narrow-grip"
  },
  "ex-bench-press-powerlifting": {
-  "motion": "m-bench-press-arch"
+  "motion": "a-bench-press-powerlifting"
  },
  "ex-bench-press-with-bands": {
   "motion": "m-bench-press-bands"
