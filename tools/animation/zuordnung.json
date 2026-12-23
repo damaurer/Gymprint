@@ -1119,7 +1119,7 @@
   "motion": "a-diamond-push-ups"
  },
  "ex-diamond-pushup": {
-  "motion": "m-pushup-diamond"
+  "motion": "a-diamond-pushup"
  },
  "ex-dip-machine": {
   "motion": "m-tri-dip-machine"

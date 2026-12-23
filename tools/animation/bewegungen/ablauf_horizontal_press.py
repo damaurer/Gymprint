@@ -2187,3 +2187,19 @@ mv('ex-diamond-push-ups', _DMP,
     'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich.'),
    seq_of(_DMP_KEYS),
    {'cam': [-2.4, -1.4, 0.55], 'target': [0.0, -0.75, 0.30], 'lens': 32})
+
+
+# ---------- #2947 Diamant-Liegestütz ----------
+# Dieselbe Übung wie #2946: Bewegung dmp_* unverändert übernommen.
+mv('ex-diamond-pushup', _DMP,
+   ('Liegestütz auf den Fußballen, Körper gerade; Hände flach unter dem oberen Brustbein, Finger schräg nach innen, '
+    'Zeigefinger und Daumen bilden eine Raute; Arme gestreckt (Schultergelenke 55 cm).',
+    {'O': 'Senken als Brett, Ellbogen streifen die Rippen nach hinten, bis die Brust 8 cm über den Händen ist '
+          '(Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich.'),
+   seq_of(_DMP_KEYS),
+   {'cam': [-2.4, -1.4, 0.55], 'target': [0.0, -0.75, 0.30], 'lens': 32})
