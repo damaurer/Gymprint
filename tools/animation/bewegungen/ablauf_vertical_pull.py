@@ -880,3 +880,21 @@ mv('ex-close-grip-front-lat-pulldown', _CGF,
    props=lz_props(_CGF['A'], saeule=0.80),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-30, 3), 'griffR': (None, None, 163)},
          'O': {'griffR': (None, None, 104)}})
+
+
+# ---------- #2664 Enges Latziehen ----------
+_CGL_at, CGL_TOP, CGL_S = lz_moves(-15.0, 0.175, (0.12, 1.10), lambda sx: [sx * 0.3, 0.2, -1.0])
+_CGL, _CGL_KEYS = _updown(_CGL_at, 31, 7, 48)
+mv('ex-close-grip-lat-pull-down', _CGL,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen, Füße flach; Brust hoch, Oberkörper 15° zurück; '
+    'Obergriff an der Latzugstange, Handmitten 35 cm, Arme gestreckt (Stange 166 cm).',
+    {'O': 'Ziehen: Ellbogen nach unten, 10 cm neben dem Rumpf; Stange vor die Brust (110 cm).',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper, Beine.',
+    'Ellbogen fliegen nach außen.'),
+   seq_of(_CGL_KEYS),
+   {'cam': [-3.2, -0.30, 1.40], 'target': [0.0, -0.10, 1.20], 'lens': 32},
+   props=lz_props(_CGL['A'], saeule=0.60),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-15, 3), 'griffR': (None, None, 166)},
+         'O': {'griffR': (None, None, 110)}})

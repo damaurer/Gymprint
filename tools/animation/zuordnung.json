@@ -914,7 +914,7 @@
   "motion": "a-close-grip-front-lat-pulldown"
  },
  "ex-close-grip-lat-pull-down": {
-  "motion": "m-pulldown"
+  "motion": "a-close-grip-lat-pull-down"
  },
  "ex-close-grip-push-up-off-of-a-dumbbell": {
   "motion": "m-pushup-on-db"
