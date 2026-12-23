@@ -4282,7 +4282,7 @@
   "motion": "m-trap3-raise"
  },
  "ex-trap-bar-deadlift": {
-  "motion": "m-trap-bar-deadlift"
+  "motion": "a-trap-bar-deadlift"
  },
  "ex-trap-bar-squat": {
   "motion": "a-trap-bar-squat"

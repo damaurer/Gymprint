@@ -13,12 +13,12 @@ Fersen Hüfte und Knie strecken.
 
 ## Ausgangsposition
 
-Füße in der Rahmenmitte, Griffe neben der Fußmitte; Fersen 30 cm. Hüftgelenk 62 cm, Knie 90°, Rumpf 40° vor, Arme
+Füße in der Rahmenmitte, Griffe neben der Fußmitte; Fersen 30 cm. Hüftgelenk 55 cm, Knie 90°, Rumpf 55° vor, Arme
 gestreckt senkrecht, Neutralgriff, Schultern über den Griffen; Blick nach vorn.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Heben (0,0–1,6 s):** Hüfte und Knie strecken gleichzeitig; Griffe 22,5 → 72 cm.
+1. **Heben (0,0–1,6 s):** Hüfte und Knie strecken gleichzeitig; Griffe 22,5 → 85 cm.
 2. **Oben (1,6–2,0 s).**
 3. **Absenken (2,0–4,0 s):** kontrolliert bis die Scheiben aufsetzen.
 
@@ -26,8 +26,8 @@ gestreckt senkrecht, Neutralgriff, Schultern über den Griffen; Blick nach vorn.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 22,5 cm | 72 cm | senkrecht neben der Fußmitte |
-| Hüftgelenk | 62 cm | 90 cm | Bogen |
+| Griffe | 22,5 cm | 85 cm | senkrecht neben der Fußmitte |
+| Hüftgelenk | 55 cm | 93 cm | Bogen |
 
 ## Bleibt ruhig
 

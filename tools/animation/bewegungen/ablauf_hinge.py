@@ -4629,3 +4629,30 @@ mv('ex-toe-touch', _TT,
    seq_of(_TT_KEYS),
    {'cam': [-3.2, -0.6, 0.80], 'target': [0.0, -0.05, 0.75], 'lens': 32}, ground='none',
    soll={'A': {'knieR': (2, 2)}, 'O': {'knieR': (2, 2)}})
+
+
+# ---------- #2583 Trap-Bar-Kreuzheben ----------
+# Wie die Trap-Bar-Kniebeuge (SQ tb_pose, Fersen 30 cm, Griffe ±32 cm über den Sprunggelenken, Schultern senkrecht
+# darüber), aber Start mit Knie 90°: die gestreckten Arme erreichen die Griffe (22,5 cm) bei Rumpf 55° (TBD_LOW,
+# gelöst mit tb_low); oben Knie 5°, Rumpf 4°.
+TBD_LOW = (90.0, 53.328)
+
+
+def tbd_pose(e):
+    e = round(e, 4)
+    return SQ['tb_pose'](*[round(TBD_LOW[i] + ((5.0, 4.0)[i] - TBD_LOW[i]) * e, 4) for i in range(2)])
+
+
+_TBD, _TBD_KEYS = _updown(tbd_pose, 38, 10, 48)
+mv('ex-trap-bar-deadlift', _TBD,
+   ('Trap Bar mit 2 × 20 kg, Figur steht in der Rahmenmitte, Griffe neben der Fußmitte, Fersen 30 cm; Knie 90°, Rumpf '
+    '55° vor, Arme gestreckt senkrecht, Neutralgriff, Schultern über den Griffen; Blick nach vorn.',
+    {'U16': 'Hüfte und Knie strecken gleichzeitig, der Rahmen steigt senkrecht.',
+     'O': 'Oben: Stand, Arme hängen gestreckt, Griffe 85 cm, Rahmen waagrecht.',
+     'D68': 'Kontrolliert absenken, bis die Scheiben aufsetzen.'},
+    'Rahmen waagrecht, Rücken gerade.',
+    'Rundrücken; Rahmen kippt.'),
+   seq_of(_TBD_KEYS),
+   {'cam': [-2.6, -2.9, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 38},
+   props=G.trap_bar('TB'), ground='none',
+   soll={'A': {'knieR': (90, 2), 'ellbogenR': (2, 3)}, 'O': {'knieR': (5, 2)}})
