@@ -452,3 +452,85 @@ mv('ex-back-extension-machine', _BM,
    {'cam': [-3.2, -1.4, 1.20], 'target': [0.0, 0.10, 0.80], 'lens': 32},
    props=bm_props(), ground='none',
    soll={'A': {'rumpf': (30, 3), 'knieR': (90, 5)}, 'O': {'rumpf': (-15, 3)}})
+
+
+# ---------- #2494 Rückenstrecken an der 45°-Bank ----------
+# 45°-Hyperextensionsbank (rueckenstrecker.md): Körper gestreckt in einer Linie 45° gegen den Boden, Sprunggelenke
+# 37 cm, Hüftgelenke 97 cm (60 cm vor den Sprunggelenken). Die Beine bleiben in der Linie, die Füße flach auf der
+# Fußplatte (senkrecht zum Bein); der Rumpf beugt in der Hüfte 0 → 85° (Rumpf hx_lean = 45 + Beugung vor der
+# Senkrechten), Rücken gerade, Arme vor der Brust gekreuzt.
+HX_HIP = (0.0, 0.97)
+HX_LEG = (0.0, math.sqrt(0.5), -math.sqrt(0.5))           # Hüfte → Sprunggelenk
+
+
+def hx_pose(flex, arms=True):
+    from ablauf_lib import body
+    lean = 45.0 + flex
+    p = body((0.0, HX_HIP[0], HX_HIP[1]), lean, head=lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.02, HX_LEG[1], HX_LEG[2]])
+        p['shin' + sd] = dir_to('shin' + sd, [sx * 0.02, HX_LEG[1], HX_LEG[2]])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -HX_LEG[1], HX_LEG[2]])
+    return CF['bf_arms'](p, 0.0) if arms else p
+
+
+def hx_props(p):
+    """45°-Bank zur Pose p (Ausgangslage): Hüftpolster unter den Oberschenkeln ab 3 cm unter dem Hüftgelenk,
+    Fußplatte (Riffelblech als Lamellen) unter den Sohlen, Fersenrollen hinter den Achillessehnen, Gestell und
+    Haltegriffe."""
+    from lib import fk
+    f = fk(p, ROOT0)
+    d = HX_LEG
+    w = math.sqrt(0.5)
+    nrm = (0.0, -w, -w)                                            # Vorderseite der Oberschenkel (vorn unten)
+    out = []
+    for sx in (-1, 1):
+        h = f['thigh' + ('R' if sx < 0 else 'L')][0]
+        a = [sx * 0.10, h[1] + 0.03 * d[1] + 0.155 * nrm[1], h[2] + 0.03 * d[2] + 0.155 * nrm[2]]
+        b = [a[0], a[1] + 0.30 * d[1], a[2] + 0.30 * d[2]]
+        out.append(G.rohr(a, b, 0.075, G.POLSTER))
+    an, s0 = f['shinR'][1], f['footR'][1]
+    c = [0.0, (an[1] + s0[1]) / 2 - 0.045 * w, (an[2] + s0[2]) / 2 - 0.045 * w]   # Mitte der Fußplatte
+    for k in range(6):
+        t = -0.15 + k * 0.06
+        out.append(G.rohr([-0.225, c[1] + t * w, c[2] + t * w], [0.225, c[1] + t * w, c[2] + t * w], 0.022, '#5A5E66'))
+    r = [0.0, an[1] + 0.08 * w + 0.02, an[2] - 0.03]
+    out.append(G.rohr([-0.12, r[1], r[2]], [0.12, r[1], r[2]], 0.05, G.POLSTER))     # Fersenrollen
+    out.append(G.quader(-0.30, 0.30, -0.70, an[1] + 0.45, 0.0, 0.05, G.SCHWARZ))
+    for sx in (-1, 1):
+        x = sx * 0.24
+        out.append(G.rohr([x, c[1] + 0.12, 0.05], [x, c[1] + 0.05, c[2]], 0.03, G.SCHWARZ))          # Stütze Platte
+        out.append(G.rohr([x, c[1] + 0.12, 0.05], [x, -0.35, 0.80], 0.035, G.SCHWARZ))               # Holm
+        out.append(G.rohr([x, -0.35, 0.80], [x, -0.35, 0.05], 0.035, G.SCHWARZ))
+        out.append(G.rohr([x, -0.35, 0.80], [sx * 0.10, -0.28, 0.80], 0.025, G.SCHWARZ))
+        out.append(G.rohr([x, -0.38, 0.80], [sx * 0.32, -0.45, 0.80], 0.025, G.SCHWARZ))
+        out.append(G.rohr([sx * 0.32, -0.45, 0.80], [sx * 0.32, -0.45, 1.00], 0.016, '#2A2D33'))     # Haltegriff
+    return out
+
+
+HX_FLEX = 75.0                                 # gemessen Hüfte 85°
+
+
+def hx_poses():
+    at = lambda e: hx_pose(HX_FLEX * round(e, 4))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / 43))) for f in (0, 9, 18, 27, 35)]
+    keys.append((43, 'O', at(1.0)))
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - 43) / 34))) for f in (50, 57, 64, 71)]
+    keys.append((77, 'T', at(0.0)))
+    return timed(keys, 87)
+
+
+_HX, _HX_KEYS = hx_poses()
+mv('ex-backext', _HX,
+   ('An der 45°-Hyperextensionsbank: Körper gestreckt in einer Linie 45° zum Boden, Hüfte an der Polsterkante, Füße '
+    'auf der Fußplatte unter den Fersenrollen; Arme vor der Brust verschränkt.',
+    {'U18': 'Die Hüfte beugt, der Rücken bleibt gerade.',
+     'O': 'Unten: Hüfte 85° gebeugt, der Kopf 46 cm über dem Boden.',
+     'D57': 'Zurück in die Linie.',
+     'T': 'Oben kurz halten.'},
+    'Beine, Rücken gerade.',
+    'Rundrücken; Überstrecken oben.'),
+   seq_of(_HX_KEYS),
+   {'cam': [-3.2, -1.0, 1.10], 'target': [0.0, -0.10, 0.80], 'lens': 32},
+   props=hx_props(_HX['A']), ground='none',
+   soll={'A': {'rumpf': (45, 2), 'huefteR': (0, 3)}, 'O': {'huefteR': (85, 3)}})

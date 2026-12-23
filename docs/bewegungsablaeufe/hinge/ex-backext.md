@@ -18,7 +18,7 @@ flach an der Brust).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Beugen (0,0–1,8 s):** Hüfte beugt 0 → 85°, Rücken gerade; Scheitel 161 → 39 cm (Hüftgelenk 97 cm).
+1. **Beugen (0,0–1,8 s):** Hüfte beugt 0 → 85°, Rücken gerade; Scheitel 156 → 46 cm (Hüftgelenk 97 cm).
 2. **Strecken (1,8–3,2 s):** zurück in die Linie.
 3. **Oben (3,2–3,6 s).**
 
@@ -26,7 +26,7 @@ flach an der Brust).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 161 cm | 39 cm | Viertelkreis |
+| Kopf | 156 cm | 46 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

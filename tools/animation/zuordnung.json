@@ -188,7 +188,7 @@
   "motion": "m-neck-flex-chair"
  },
  "ex-backext": {
-  "motion": "m-back-extension-45"
+  "motion": "a-backext"
  },
  "ex-backward-arm-circles": {
   "motion": "m-arm-circles"
