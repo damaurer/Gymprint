@@ -16,7 +16,7 @@ Wie [Beckenheben](ex-hip-thrust.md); Hantel quer auf den Hüftbeugen, beide Hän
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Drücken (0,0–1,0 s):** Becken 15 → 48 cm.
+1. **Drücken (0,0–1,0 s):** Becken 15 → 52 cm (Schulter, Hüfte und Knie in einer Linie).
 2. **Oben (1,0–1,6 s).**
 3. **Senken (1,6–3,2 s).**
 
@@ -24,7 +24,7 @@ Wie [Beckenheben](ex-hip-thrust.md); Hantel quer auf den Hüftbeugen, beide Hän
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 28 cm | 60 cm | senkrecht |
+| Hantel | 28 cm | 65 cm | senkrecht |
 
 ## Bleibt ruhig
 

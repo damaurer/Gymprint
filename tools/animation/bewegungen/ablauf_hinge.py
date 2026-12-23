@@ -1406,3 +1406,51 @@ mv('ex-dumbbell-frog-press', _FP,
    {'cam': [0.0, -2.8, 0.60], 'target': [0.0, -0.45, 0.25], 'lens': 34},
    props=[G.matte((0.0, -0.45), 'y'), {'t': 'dumbbells', 'hand': 'M'}], ground='floor',
    soll={'A': {'abduktionR': (54, 4)}})
+
+
+# ---------- #2512 Beckenheben mit Kurzhantel (Schultern auf der Bank) ----------
+# Schultergelenke fest über der Polsterkante einer Flachbank (Polster 44 cm, quer hinter der Figur): HT_SH hoch, so dass
+# der Rücken oben waagrecht auf dem Polster liegt. Becken HT_Z0 → gestreckt; Füße flach, Schienbeine oben senkrecht.
+HT_SH = 0.56
+HT_Z0 = 0.15
+HT_Z1 = 0.52                                   # oben: Schulter, Hüfte und Knie in einer Linie
+
+
+def ht_body(hz, ank_y, hands=('bar', 0.30)):
+    from ablauf_carry import arm_exact
+    from ablauf_lib import ankle_to
+    lean = _bis(lambda l: gbr_trunk(hz, l)[1] + hz - HT_SH, -150.0, -20.0)
+    p = gbr_trunk(hz, lean)[0]
+    hy = joint(p, 'thighR')[1]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.14, ank_y, 0.088], pole=(sx * 0.1, -1.0, 0.8))
+    bar = [0.0, hy + GBR_BAR[0], hz + GBR_BAR[1]]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * hands[1], bar[1], bar[2]], [sx * 0.8, 0.3, 0.5])
+    return dict(p, BBx=0.0, BBy=bar[1], BBz=bar[2])
+
+
+HT_ANK_Y = -1.0                                # Schienbeine oben senkrecht
+
+
+def htd_pose(e):
+    return ht_body(round(HT_Z0 + (HT_Z1 - HT_Z0) * e, 4), HT_ANK_Y, ('db', 0.15))
+
+
+def ht_bench():
+    return G.flachbank(0.0, 0.125, laengs='x')
+
+
+_HTD, _HTD_KEYS = _updown(htd_pose, 24, 14, 38)
+mv('ex-dumbbell-hip-thrust', _HTD,
+   ('Sitz am Boden, Unterkante der Schulterblätter an der Polsterkante einer quer stehenden Flachbank (44 cm); Füße '
+    'flach, Fersen 28 cm; eine Kurzhantel quer auf den Hüftbeugen, beide Hände an den Köpfen; Kinn zur Brust.',
+    {'U10': 'Über die Fersen drücken: die Hüfte streckt, der Rumpf schwenkt über die Polsterkante.',
+     'O': 'Oben: Rumpf waagrecht auf dem Polster, Schienbeine senkrecht; Gesäß fest.',
+     'D54': 'Senken.'},
+    'Hantel liegt, Schultern an der Polsterkante.',
+    'Hohlkreuz oben; Kopf in den Nacken.'),
+   seq_of(_HTD_KEYS),
+   {'cam': [-3.0, -0.70, 0.55], 'target': [0.0, -0.45, 0.40], 'lens': 32},
+   props=ht_bench() + [{'t': 'dumbbells', 'hand': 'M'}], ground='none',
+   soll={'A': {'huefteR': (81, 3)}, 'O': {'huefteR': (7, 3)}})

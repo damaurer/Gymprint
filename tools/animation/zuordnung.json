@@ -1250,7 +1250,7 @@
   "motion": "m-db-bench-together"
  },
  "ex-dumbbell-hip-thrust": {
-  "motion": "m-hip-thrust-db"
+  "motion": "a-dumbbell-hip-thrust"
  },
  "ex-dumbbell-incline-row": {
   "motion": "m-row-incline-db"
