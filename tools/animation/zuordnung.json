@@ -1032,7 +1032,7 @@
   "motion": "a-db-rdl"
  },
  "ex-db-row": {
-  "motion": "m-row-db-bench"
+  "motion": "a-db-row"
  },
  "ex-db-shrug": {
   "motion": "m-shrug-side"

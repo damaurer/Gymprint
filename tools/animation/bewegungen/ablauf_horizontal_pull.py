@@ -1008,3 +1008,67 @@ mv('ex-chest-supported-row-machine', _RMC,
    seq_of(_RMC_KEYS),
    {'cam': [-2.4, 1.5, 1.50], 'target': [0.0, -0.30, 0.90], 'lens': 32},
    props=rm_props(RMC_LEAN, RMC_AXIS))
+
+
+# ---------- #2605 Einarmiges Kurzhantelrudern auf der Flachbank ----------
+# Flachbank 44 cm längs unter der linken Körperseite (Mitte x 0,10). Linkes Knie auf der Bank (Kniegelenk 49 cm, 18 cm
+# hinter den Hüftgelenken, Hüftgelenke 90 cm), linkes Schienbein liegt nach hinten auf dem Polster; linke Hand flach
+# 60 cm vor dem Knie auf dem Polster, Arm gestreckt (DBR_LEAN); rechter Fuß flach am Boden neben der Bank, Knie 15°.
+# Rechter Arm hängt, Kurzhantel 26 kg im Neutralgriff; Zug nach hinten oben neben die Hüfte.
+DBR_HIP = (0.0, 0.0, 0.90)
+DBR_KNEE_Z = 0.49
+DBR_BENCH = (0.10, -0.05)
+DBR_RANK = (-0.25, 0.0)                        # rechtes Sprunggelenk: Knie 15° bei Hüftgelenk 91 cm
+DBR_LEAN = 73.36                               # _bis: linker Arm gestreckt zur Hand auf dem Polster
+
+
+def dbr_body(lean=None, rank_y=None):
+    from ablauf_lib import ankle_to, body
+    lean = DBR_LEAN if lean is None else lean
+    p = body(DBR_HIP, lean, head=lean - 20)
+    h = joint(p, 'thighL')
+    dz = h[2] - DBR_KNEE_Z
+    dx = DBR_BENCH[0] - h[0]
+    dy = math.sqrt(0.45 ** 2 - dz * dz - dx * dx)
+    p['thighL'] = dir_to('thighL', [dx, dy, -dz])
+    p['shinL'] = dir_to('shinL', [0.0, 1.0, 0.02])
+    p['footL'] = dir_to('footL', [0.0, 0.5, -0.87])
+    rx, ry = DBR_RANK if rank_y is None else rank_y
+    p = ankle_to(p, 'R', [rx, ry, 0.088], pole=(-0.2, -1.0, 0.2))
+    p['footR'] = dir_to('footR', [-0.15, -0.99, -0.15])
+    return p
+
+
+def dbr_hand_y(p):
+    """Linke Hand 60 cm vor dem Knie."""
+    return joint(p, 'shinL')[1] - 0.60
+
+
+def dbr_left(p):
+    from ablauf_carry import palm
+    return palm(p, 'L', DBR_BENCH[0], -dbr_hand_y(p), up=0.44)
+
+
+def dbr_pose(e):
+    e = round(e, 4)
+    p = dbr_body()
+    if e:
+        p = dict(p, clavR=retract(p, 6.0 * e)['clavR'])     # nur das rechte Schulterblatt rückt zur Wirbelsäule
+    p = dbr_left(p)
+    return CA['arm_exact'](p, 'R', dr_target(p, 'R', e, top=0.82, side=0.21, fwd=0.04),
+                           [-0.3, 0.6 + 0.3 * e, 0.4 + 0.4 * e])
+
+
+_DBR, _DBR_KEYS = _updown(dbr_pose, 22, 7, 43)
+mv('ex-db-row', _DBR,
+   ('Flachbank 44 cm; linkes Knie und Schienbein auf der Bank, linke Hand flach 60 cm vor dem Knie, Arm gestreckt; '
+    'rechter Fuß flach am Boden neben der Bank, Knie 15°; Rücken gerade; rechter Arm hängt senkrecht, Kurzhantel '
+    '26 kg im Neutralgriff.',
+    {'O': 'Ziehen: rechter Ellbogen nach hinten oben am Rumpf vorbei, Hantel im Bogen neben die Hüfte (82 cm), '
+          'Schulterblatt zur Wirbelsäule; kurz halten.',
+     'D47': 'Absenken, bis der Arm gestreckt ist.'},
+    'Rücken, Becken.',
+    'Rumpf dreht auf; Hantel zur Brust.'),
+   seq_of(_DBR_KEYS),
+   {'cam': [-1.8, 1.8, 0.90], 'target': [0.0, -0.20, 0.65], 'lens': 30},
+   props=G.flachbank(DBR_BENCH[0], DBR_BENCH[1]) + [{'t': 'dumbbells', 'hand': 'R', 'axis': 'y'}])
