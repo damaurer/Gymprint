@@ -978,3 +978,51 @@ mv('ex-cross-bench-dumbbell-pullovers', _XBP,
    props=HG['ht_bench']() + db_props(),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': (None, None, 108)},
          'O': {'ellbogenR': (15, 3), 'griffR': (None, -58, 48)}})
+
+
+# ---------- #2667 Dead Hang ----------
+# Auf einem 20 cm hohen Tritt unter der Stange auf den Fußballen (ablauf_calf_raise.stand_calf, Fersen 8 cm hoch),
+# Obergriff schulterbreit (Handmitten 45 cm), Arme fast gestreckt; Füße lösen, Körper sinkt in den toten Hang
+# (Schultergelenke 163 cm), hängt ruhig und steigt zurück auf den Tritt.
+CR = _load('ablauf_calf_raise')
+DH_GRIPS = grips_bar(0.45)
+DH_STEP = 0.20
+DH_Z0 = dead_hang_z(DH_GRIPS)
+
+
+def dh_stand(d):
+    p = CR['stand_calf'](d, (0.12, DH_STEP), x=0.10)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, list(DH_GRIPS[sd]), [sx * 1.0, 0.3, 0.0])
+    return palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+DH_D = -30.0                 # Sprunggelenke auf dem Tritt (Fußballen an der Vorderkante)
+
+
+def dh_hang(z):
+    return hang((0.0, 0.0, z), DH_GRIPS)
+
+
+def dh_poses():
+    a = dh_stand(DH_D)
+    zs = _sh_mid(a)[2]
+    m = dh_hang((zs + DH_Z0) / 2)
+    h = dh_hang(DH_Z0)
+    keys = [(0, 'A', a), (7, 'M', m), (14, 'H', h), (130, 'H2', h), (137, 'M2', m), (144, 'E', a)]
+    return timed(keys, 144)
+
+
+_DH, _DH_KEYS = dh_poses()
+mv('ex-deadhang', _DH,
+   ('Auf einem 20 cm hohen Tritt unter der Klimmzugstange (225 cm) auf den Fußballen, Hände greifen die Stange im '
+    'Obergriff schulterbreit (Handmitten 45 cm), Ellbogen 43° gebeugt, Schultergelenke 167 cm.',
+    {'H': 'Füße lösen sich vom Tritt, der Körper sinkt 4 cm, Arme strecken voll; toter Hang, Schultergelenke 163 cm, '
+          'Fußsohlen 4 cm über dem Tritt.',
+     'H2': 'Ruhig senkrecht hängen.',
+     'E': 'Füße zurück auf den Tritt.'},
+    'Kein Pendeln.',
+    'Abspringen; Schaukeln.'),
+   seq_of(_DH_KEYS),
+   {'cam': [-1.9, -3.3, 1.70], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=G.klimmzugstange(0.0) + [G.quader(-0.30, 0.30, -0.22, 0.22, 0.0, DH_STEP, G.SCHWARZ)],
+   soll={'A': {'ellbogenR': (43, 4), 'schulterR': (None, None, 167)},
+         'H': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)}})

@@ -1044,7 +1044,7 @@
   "motion": "a-deadbug"
  },
  "ex-deadhang": {
-  "motion": "m-dead-hang"
+  "motion": "a-deadhang"
  },
  "ex-deadlift": {
   "motion": "a-deadlift"
