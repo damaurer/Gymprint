@@ -18,8 +18,8 @@ Wie [Kreuzheben](ex-deadlift.md); Ketten liegen vorn und hinten neben der Scheib
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Heben (0,0–1,9 s):** wie Kreuzheben; die Ketten heben sich Glied für Glied, oben hängen je 50 cm frei vorn und
-   hinten von der Stange, Rest am Boden.
+1. **Heben (0,0–1,9 s):** wie Kreuzheben; die Ketten heben sich Glied für Glied, oben hängen vorn und hinten je 85 cm
+   bis zum Boden, Rest am Boden.
 2. **Oben (1,9–2,3 s).**
 3. **Absenken (2,3–4,4 s):** Ketten legen sich wieder ab.
 
@@ -27,8 +27,8 @@ Wie [Kreuzheben](ex-deadlift.md); Ketten liegen vorn und hinten neben der Scheib
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht |
-| Freie Kettenlänge je Seite | 2 × 22 cm | 2 × 70 cm | wächst |
+| Stange | 22,5 cm | 85 cm | senkrecht |
+| Freie Kettenlänge je Seite | 2 × 23 cm | 2 × 85 cm | wächst |
 
 ## Bleibt ruhig
 

@@ -1104,3 +1104,69 @@ mv('ex-deadlift-with-bands', _DBD,
    {'cam': [-1.7, -3.2, 0.70], 'target': [0.0, 0.0, 0.60], 'lens': 32},
    props=bands_props(), ground='none',
    soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
+
+
+# ---------- #2505 Kreuzheben mit Ketten ----------
+# Wie #2504 ohne Bänder; je Seite eine 10-kg-Kette (Glieder 13 mm) mit der Mitte innen an der Scheibe (±0,63) über die
+# Stange gelegt: zwei Stränge hängen vorn und hinten senkrecht bis zum Boden (Glieder unter dem Boden sind verdeckt),
+# der Rest liegt in Schlaufen neben der Scheibe.
+CH_X = 0.63
+
+
+def chain_links(a, b, pitch=0.04):
+    """Kettenglieder flach am Boden von a nach b: abwechselnd hochkant (ein Strich) und flach (zwei Striche)."""
+    d = math.dist(a, b)
+    n = max(1, int(d / pitch))
+    u = [(b[i] - a[i]) / d for i in range(3)]
+    w = [-u[1], u[0], 0.0]
+    out = []
+    for k in range(n):
+        p0 = [a[i] + u[i] * (k * pitch + 0.004) for i in range(3)]
+        p1 = [a[i] + u[i] * ((k + 1) * pitch - 0.004) for i in range(3)]
+        if k % 2:
+            out.append(G.rohr(p0, p1, 0.007, G.METALL, 0.6))
+        else:
+            for e in (-0.011, 0.011):
+                out.append(G.rohr([p0[i] + e * w[i] for i in range(3)], [p1[i] + e * w[i] for i in range(3)], 0.005,
+                                  G.METALL, 0.6))
+    return out
+
+
+def chain_props():
+    out = G.langhantel('BB', scheibe=DB_PLATE)
+    for sd, sx in (('L', 1), ('R', -1)):
+        for n, dy in (('F', -0.035), ('B', 0.035)):
+            for k in range(26):                     # Glieder 4 cm, abwechselnd quer und längs; unter dem Boden verdeckt
+                z0 = 0.012 - k * 0.04
+                if k % 2:
+                    out.append(G.rohr({'at': 'p:BB', 'off': [sx * CH_X, dy, z0 - 0.006]},
+                                      {'at': 'p:BB', 'off': [sx * CH_X, dy, z0 - 0.034]}, 0.007, G.METALL, 0.6))
+                else:
+                    for ex in (-0.011, 0.011):
+                        out.append(G.rohr({'at': 'p:BB', 'off': [sx * CH_X + ex, dy, z0 - 0.004]},
+                                          {'at': 'p:BB', 'off': [sx * CH_X + ex, dy, z0 - 0.036]}, 0.005, G.METALL, 0.6))
+        out.append(G.rohr({'at': 'p:BB', 'off': [sx * CH_X, -0.035, 0.012]},
+                          {'at': 'p:BB', 'off': [sx * CH_X, 0.035, 0.012]}, 0.011, G.METALL, 0.6))
+        loop = [(-0.05, -0.06), (0.06, -0.10), (0.02, -0.20), (-0.07, -0.16), (-0.05, -0.06)]      # Schlaufe am Boden
+        for side in (-1, 1):
+            pts = [[sx * (CH_X + 0.02 + px), side * (0.05 - py) - 0.0, 0.009] for px, py in loop]
+            for a, b in zip(pts, pts[1:]):
+                out += chain_links(a, b)
+    return out
+
+
+_DC_K, _DC_END = dl_cycle(0.26, t_lift=24, t_up=22, t_hold=10, t_down1=22, t_down2=28)
+_DCH, _DCH_KEYS = timed(_DC_K, _DC_END)
+mv('ex-deadlift-with-chains', _DCH,
+   ('Langhantel mit zwei 20-kg-Bumpern über der Fußmitte (22,5 cm), je Seite eine 10-kg-Kette innen an der Scheibe über '
+    'die Stange gelegt, die Enden liegen am Boden; Fersen 30 cm; Obergriff, Hände 52 cm; Rumpf 55° vor, Knie 90°.',
+    {'A12': 'Abheben: die Ketten heben sich Glied für Glied vom Boden.',
+     'B36': 'Hüfte vor, aufrichten; immer mehr Kette hängt frei.',
+     'T': 'Oben: je zwei Stränge hängen frei bis zum Boden.',
+     'C65': 'Absenken: die Ketten legen sich wieder ab.'},
+    'Ketten schwingen nicht, Rücken gerade.',
+    'Rundrücken; Zurücklehnen oben.'),
+   seq_of(_DCH_KEYS),
+   {'cam': [-1.7, -3.2, 0.70], 'target': [0.0, 0.0, 0.60], 'lens': 32},
+   props=chain_props(), ground='none',
+   soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
