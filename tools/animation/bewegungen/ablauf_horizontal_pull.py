@@ -394,21 +394,21 @@ def belly_bar(p, a):
     return [0.0] + [H[i] + a * u[i] + BR_BELLY * n[i] for i in (1, 2)]
 
 
-def br_row(p, e, top, gx, ret=6.0):
+def br_row(p, e, top, gx, ret=6.0, pole=(0.25, 0.7, 0.6), twist=0.0):
     """e = 0 Arme hängen (Stange lb_hang_clear), 1 Stange am Bauch (top über den Hüftgelenken entlang der Rumpfachse);
     erst steigt die Stange, oben geht sie zum Körper."""
     p = retract(p, ret * e)
     b = OL['lb_hang_clear'](p, bar_y=OL['LB_Y'], gx=gx)
     b0 = [b['BBx'], b['BBy'], b['BBz']]
-    if e <= 0:
-        return b
-    t = belly_bar(p, top)
-    bar = [0.0, b0[1] + (t[1] - b0[1]) * e ** 3, b0[2] + (t[2] - b0[2]) * e]
-    return OL['lb_set'](p, bar, gx, pole=lambda sx: [sx * 0.25, 0.7, 0.6])
+    if e > 0:
+        t = belly_bar(p, top)
+        bar = [0.0, b0[1] + (t[1] - b0[1]) * e ** 3, b0[2] + (t[2] - b0[2]) * e]
+        b = OL['lb_set'](p, bar, gx, pole=lambda sx: [sx * pole[0], pole[1], pole[2]])
+    return CA['twist_arms'](b, twist) if twist else b
 
 
-def br_pose(e, top=0.16, gx=OL['LB_GX']):
-    return br_row(br_body(), round(e, 4), top, gx)
+def br_pose(e, top=0.16, gx=OL['LB_GX'], **kw):
+    return br_row(br_body(), round(e, 4), top, gx, **kw)
 
 
 # ---------- #2592 Langhantelrudern im Obergriff ----------
@@ -423,5 +423,21 @@ mv('ex-barbell-row-overhand', _BRO,
     'Oberkörper 45°.',
     'Schwung.'),
    seq_of(_BRO_KEYS),
+   {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.80], 'lens': 32},
+   props=G.langhantel('BB', scheibe=BR_PLATE))
+
+
+# ---------- #2593 Langhantelrudern im Untergriff ----------
+# Wie Rudern mit Langhantel, Untergriff 50 cm (Handflächen nach vorn, Unterarme 180° gedreht); Ellbogen dicht am Rumpf,
+# Stange an den Bauchnabel.
+_BRU, _BRU_KEYS = _updown(lambda e: br_pose(e, 0.20, 0.25, pole=(0.05, 0.8, 0.5), twist=180.0), 22, 7, 43)
+mv('ex-barbell-row-underhand', _BRU,
+   ('Langhantel 60 kg (Scheiben Ø 45 cm); Fersen 30 cm, Knie 20°, Oberkörper 45° vor, Rücken gerade; Untergriff '
+    '50 cm (Handflächen nach vorn), Arme hängen senkrecht, Stange über dem Mittelfuß.',
+    {'O': 'Ziehen: Ellbogen dicht am Rumpf nach hinten, Stange an den Bauchnabel; kurz halten.',
+     'D47': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper, Handgelenke gerade.',
+    'Bizepscurl statt Rudern.'),
+   seq_of(_BRU_KEYS),
    {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.80], 'lens': 32},
    props=G.langhantel('BB', scheibe=BR_PLATE))

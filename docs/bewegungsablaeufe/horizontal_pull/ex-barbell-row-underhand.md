@@ -16,7 +16,7 @@ Wie [Rudern mit Langhantel](ex-row.md), Untergriff 50 cm (Handflächen nach vorn
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Ziehen (0,0–0,9 s):** Ellbogen dicht am Rumpf nach hinten; Stange 56 → 90 cm, an den Bauchnabel.
+1. **Ziehen (0,0–0,9 s):** Ellbogen dicht am Rumpf nach hinten; Stange 62 → 95 cm, an den Bauchnabel.
 2. **Oben (0,9–1,2 s).**
 3. **Absenken (1,2–3,0 s).**
 
@@ -24,7 +24,7 @@ Wie [Rudern mit Langhantel](ex-row.md), Untergriff 50 cm (Handflächen nach vorn
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 56 cm | 90 cm | senkrecht, oben 4 cm zum Körper |
+| Stange | 62 cm, über dem Mittelfuß | 95 cm, am Bauchnabel | senkrecht, oben 9 cm zum Körper |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Bizepscurl statt Rudern.
 
 ## Kamera
 
-Profil von rechts, Höhe 90 cm.
+Von vorn rechts 30° (im Profil verdecken die Scheiben Hände und Stange), Höhe 95 cm.

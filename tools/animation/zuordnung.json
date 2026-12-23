@@ -296,7 +296,7 @@
   "motion": "a-barbell-row-overhand"
  },
  "ex-barbell-row-underhand": {
-  "motion": "m-row-bar-under"
+  "motion": "a-barbell-row-underhand"
  },
  "ex-barbell-seated-calf-raise": {
   "motion": "a-barbell-seated-calf-raise"
