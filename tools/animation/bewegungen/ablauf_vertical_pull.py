@@ -1408,3 +1408,70 @@ mv('ex-full-range-of-motion-lat-pulldown', _FR,
    props=fr_props(_FR['A']),
    soll={'A': {'ellbogenR': (5, 3), 'griffR': (15, None, 156)},
          'O': {'griffR': (-41, None, 104)}})
+
+
+# ---------- #2676 Gironda-Klimmzug zum Brustbein ----------
+# Untergriff, Hände 50 cm. Start: Hang, Oberkörper 20° zurück, Knie 90° (Oberschenkel senkrecht, Unterschenkel nach
+# hinten). Zug: der Oberkörper lehnt bis 50° zurück, Kopf in den Nacken, die Beine schwingen nach vorn (Hüfte 40°
+# gebeugt); das untere Brustbein (GS_STERNUM im Rumpfrahmen) berührt oben die Stange von unten hinten.
+GS_GRIPS = grips_bar(0.50)
+GS_POLES = {'L': [0.4, 1.0, -0.6], 'R': [-0.4, 1.0, -0.6]}
+GS_STERNUM = (0.11, -0.20)
+
+
+def gs_legs(hip, knee):
+    def legs(p):
+        return bl_legs(p, hip, knee)
+    return legs
+
+
+def gs_body_pose(sh, lean, head, hip, knee):
+    return hang(sh, GS_GRIPS, GS_POLES, lean=lean, head=head, legs=gs_legs(hip, knee), grip='unter')
+
+
+def gs_sternum(p):
+    from lib import at, chest_frame
+    return at(chest_frame(p, ROOT0), GS_STERNUM[0], GS_STERNUM[1], 0.0)
+
+
+def gs_top_sh(lean, head, hip, knee):
+    """Schultermitte, bei der das untere Brustbein 2 cm hinter und 1 cm unter der Stangenmitte liegt."""
+    p = gs_body_pose((0.0, 0.0, 2.0), lean, head, hip, knee)
+    st = gs_sternum(p)
+    m = _sh_mid(p)
+    want = (0.0, 0.025, 2.235)
+    return tuple(m[i] + want[i] - st[i] for i in range(3))
+
+
+def gs_start_sh():
+    p = gs_body_pose((0.0, 0.0, 1.6), -20.0, 0.0, 0.0, 90.0)
+    y = 0.10 - (gs_sternum(p)[1] - _sh_mid(p)[1])
+    z = dead_hang_z(GS_GRIPS, y=y, poles=GS_POLES, lean=-20.0, legs=gs_legs(0.0, 90.0), grip='unter')
+    return (0.0, y, z)
+
+
+GS_A = (gs_start_sh(), -20.0, 0.0, 0.0, 90.0)
+GS_O = (gs_top_sh(-50.0, -30.0, 75.0, 90.0), -50.0, -30.0, 75.0, 90.0)
+
+
+def gs_pose(e):
+    e = round(e, 4)
+    sh = tuple(GS_A[0][i] + (GS_O[0][i] - GS_A[0][i]) * e for i in range(3))
+    v = [GS_A[k] + (GS_O[k] - GS_A[k]) * e for k in range(1, 5)]
+    return gs_body_pose(sh, *v)
+_GS, _GS_KEYS = _updown(gs_pose, 43, 10, 43)
+mv('ex-gironda-sternum-chins', _GS,
+   ('Hang an der Klimmzugstange (225 cm) im Untergriff, Hände 50 cm; Brust raus, Oberkörper 20° zurück, Knie 90° '
+    'gebeugt (Unterschenkel nach hinten); Brustbein 10 cm hinter der Stange.',
+    {'O': 'Zug: Ellbogen nach unten hinten; der Körper lehnt bis 50° zurück, Kopf in den Nacken, die Beine schwingen '
+          'nach vorn; das untere Brustbein berührt die Stange (Schultergelenke 228 cm, 25 cm hinter der Stange, '
+          'Ellbogen 116°).',
+     'O2': 'Oben: Schulterblätter maximal zusammen.',
+     'D62': 'Absenken in den Hang.'},
+    'Griff, Knie 90°.',
+    'Schwung; Kinn statt Brust an der Stange.'),
+   seq_of(_GS_KEYS),
+   {'cam': [-1.9, -3.3, 1.75], 'target': [0.0, 0.0, 1.70], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-20, 3), 'knieR': (90, 3)},
+         'O': {'ellbogenR': (116, 4), 'rumpf': (-47, 4), 'schulterR': (None, -25, 228)}})
