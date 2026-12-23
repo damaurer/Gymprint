@@ -4519,7 +4519,7 @@
   "motion": "a-wide-grip-pull-up"
  },
  "ex-wide-grip-pulldown": {
-  "motion": "m-pulldown-wide"
+  "motion": "a-wide-grip-pulldown"
  },
  "ex-wide-grip-pulldown-behind-the-neck": {
   "motion": "a-wide-grip-pulldown-behind-the-neck"

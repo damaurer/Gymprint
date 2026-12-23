@@ -3645,3 +3645,21 @@ mv('ex-wide-grip-pulldown-behind-the-neck', _BTN,
    props=lz_props(_BTN['A'], saeule=0.60),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'griffR': (None, None, 160)},
          'O': {'griffR': (None, None, 118)}})
+
+
+# ---------- #2726 Latziehen mit weitem Griff ----------
+_WGL_at, WGL_TOP, WGL_S = lz_moves(-15.0, 0.475, (0.10, 1.15), lambda sx: [sx * 1.0, 0.1, -1.0])
+_WGL, _WGL_KEYS = _updown(_WGL_at, 31, 7, 48)
+mv('ex-wide-grip-pulldown', _WGL,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen; Oberkörper 15° zurück; Obergriff ganz außen an den '
+    'gekröpften Enden (Handmitten 95 cm), Arme gestreckt, Stange 158 cm.',
+    {'O': 'Ziehen: Ellbogen in der Seitenebene nach unten; Stange senkrecht bis vor die obere Brust (115 cm).',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück bis zur vollen Streckung.'},
+    'Oberkörper 15° zurück, Beine.',
+    'Schwung; Stange hinter den Kopf.'),
+   seq_of(_WGL_KEYS),
+   {'cam': [-1.7, -3.0, 1.40], 'target': [0.0, -0.10, 1.25], 'lens': 32},
+   props=lz_props(_WGL['A'], saeule=0.60),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-15, 3), 'griffR': (None, None, 158)},
+         'O': {'griffR': (None, None, 115), 'ellbogenR': (113, 4)}})

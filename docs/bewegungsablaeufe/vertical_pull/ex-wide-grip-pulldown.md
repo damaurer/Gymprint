@@ -16,7 +16,7 @@ Wie [Lat-Pulldown](ex-latpull.md), Hände ganz außen an den gekröpften Enden (
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen in der Seitenebene nach unten, bis 90° gebeugt; Stange 166 → 115 cm (vor der oberen Brust).
+1. **Ziehen (0,0–1,3 s):** Ellbogen in der Seitenebene nach unten, bis 113° gebeugt; Stange 158 → 115 cm (vor der oberen Brust, 10 cm vor den Schultergelenken).
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,8 +24,8 @@ Wie [Lat-Pulldown](ex-latpull.md), Hände ganz außen an den gekröpften Enden (
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 166 cm | 115 cm | senkrecht |
-| Ellbogen | 139 cm, 21 cm außerhalb der Schulter | 82 cm, 30 cm außerhalb der Schulter | Bogen seitlich |
+| Stange | 158 cm | 115 cm | senkrecht |
+| Ellbogen | 131 cm, 16 cm außerhalb der Schulter | 87 cm, 22 cm außerhalb der Schulter | Bogen seitlich |
 
 ## Bleibt ruhig
 
