@@ -1,0 +1,164 @@
+"""Neubau nach den Bewegungsabläufen (Epic #1861), Muster hinge (Hüftbeuge, ab #2488). Helfer anderer Ablauf-Module
+kommen über _load (nur Funktionen und Konstanten, ohne deren Posen zu rechnen)."""
+import math
+
+import geraete as G
+from ablauf_lib import ROOT0, dir_to, joint
+
+
+def _load(module):
+    """Nur Importe, Funktionen und Konstanten (Großbuchstaben) eines Ablauf-Moduls ausführen; Konstanten, die auf
+    berechnete Posen verweisen, fallen weg."""
+    import ast
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), module + '.py')
+    tree = ast.parse(open(path, encoding='utf-8').read())
+
+    def plain(node):
+        return not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id.endswith('_poses')
+                       for n in ast.walk(node))
+
+    def const(t):
+        names = t.elts if isinstance(t, ast.Tuple) else [t]
+        return all(isinstance(e, ast.Name) and ((e.id.isupper() and not e.id.startswith('_')) or e.id == '_GR')
+                   for e in names)
+    ns = {'__name__': module + '_helpers', '__file__': path}
+    for n in tree.body:
+        if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef)) or (
+                isinstance(n, ast.Assign) and plain(n) and all(const(t) for t in n.targets)):
+            try:
+                exec(compile(ast.Module(body=[n], type_ignores=[]), path, 'exec'), ns)
+            except NameError:
+                pass
+    return ns
+
+
+OL = _load('ablauf_olympic')
+CF = _load('ablauf_core_flexion')
+timed, seq_of, _bis = CF['timed'], CF['seq_of'], CF['_bis']
+
+M = {}
+SPEC = {}
+SOLL = {}
+
+
+def mv(slug, poses, spec, seq, cam, props=(), ground='none', soll=None):
+    mid = 'a-' + slug[3:]
+    M[mid] = dict(cam, anchor=ROOT0, ground=ground, hold='none', props=list(props), poses=poses, seq=seq, slug=slug)
+    SPEC[mid] = {'start': spec[0], 'pose': spec[1], 'ruhig': spec[2], 'boden': spec[3]}
+    SOLL[mid] = soll or {}
+
+
+# ---------- Kettlebell-Swing (beidhändig) ----------
+# Kettlebell 16 kg frei als Requisite (Kugel KBR Ø 21 cm, Henkelenden KHA/KHB, Kugelmitte KS_DROP unter der Griffmitte).
+# Stand über ablauf_olympic.st_body (Sprunggelenke KS_X neben der Mitte, Fußspitzen 10° außen). Beide Arme gestreckt,
+# Griffe KS_GX neben der Mitte (kb_hang_arm, phi vor der Senkrechten); im Schwung liegt die Kugel in Verlängerung der
+# Arme (Fliehkraft).
+KS_X, KS_OUT = 0.225, 10.0
+KS_GX = 0.045
+KS_R, KS_DROP = 0.105, 0.21
+
+
+def ks_body(knee, lean, hy=None):
+    return OL['st_body'](knee, lean, KS_X, KS_OUT, hy)
+
+
+def ks_grips(p):
+    from ablauf_carry import _grip
+    return _grip(p, 'L'), _grip(p, 'R')
+
+
+def ks_set(p, c, h):
+    """Kugelmitte c, Henkelmitte h; Henkel quer (Achse der beiden Griffe)."""
+    gl, gr = ks_grips(p)
+    ax = [gl[i] - gr[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in ax)) or 1.0
+    ax = [v / n for v in ax]
+    return dict(p, KBRx=c[0], KBRy=c[1], KBRz=c[2],
+                KHAx=h[0] - 0.075 * ax[0], KHAy=h[1] - 0.075 * ax[1], KHAz=h[2] - 0.075 * ax[2],
+                KHBx=h[0] + 0.075 * ax[0], KHBy=h[1] + 0.075 * ax[1], KHBz=h[2] + 0.075 * ax[2])
+
+
+def ks_swing(p, phi):
+    """Beide Arme gestreckt phi° vor der Senkrechten; Kugel in Verlängerung der Arme."""
+    for sd in 'LR':
+        p = OL['kb_hang_arm'](p, sd, phi, KS_GX)
+    gl, gr = ks_grips(p)
+    g = [(gl[i] + gr[i]) / 2 for i in range(3)]
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    d = [g[i] - S[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in d))
+    return ks_set(p, [g[i] + KS_DROP * d[i] / n for i in range(3)], g)
+
+
+def ks_props(color=None):
+    color = color or OL['KB_YELLOW']
+    return [{'t': 'ball', 'r': KS_R, 'pt': 'KBR', 'color': color},
+            G.rohr('p:KHA', 'p:KHB', 0.0165, '#2A2E37'), G.rohr('p:KHA', 'p:KBR', 0.0165, '#2A2E37'),
+            G.rohr('p:KHB', 'p:KBR', 0.0165, '#2A2E37')]
+
+
+def ks_floor(knee, lean, c, tilt):
+    """Kugel am Boden bei c, Henkel tilt° zum Körper gekippt; beide Hände am Henkel."""
+    from ablauf_carry import arm_exact
+    p = ks_body(knee, lean)
+    t = math.radians(tilt)
+    h = [c[0], c[1] + KS_DROP * math.sin(t), c[2] + KS_DROP * math.cos(t)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [h[0] + sx * KS_GX, h[1], h[2]], [sx * 0.6, 0.3, 0.0])
+    return ks_set(p, c, h)
+
+
+def ks_floor_knee(lean, c, tilt):
+    """Kniewinkel, mit dem die gestreckten Arme den Henkel am Boden erreichen."""
+    from ablauf_carry import _arm_len
+    t = math.radians(tilt)
+    h = [c[0] - KS_GX, c[1] + KS_DROP * math.sin(t), c[2] + KS_DROP * math.cos(t)]
+    return _bis(lambda k: math.dist(joint(ks_body(k, lean), 'upperarmR'), h) - (_arm_len('R') - 0.002), 30.0, 120.0)
+
+
+# ---------- #2488 Kettlebell Swing beidhändig ----------
+# Ansetzen: Kugel 25 cm vor den Zehen am Boden (Zehen 17 cm vor den Sprunggelenken), Rumpf 60° vor, Henkel 30° zum
+# Körper gekippt; mit gestreckten Armen braucht das Knie KS2_SK. Hike zwischen die Beine, dann zwei Schwünge (Rückschwung
+# Rumpf 70°/Knie 25°/Becken 35 cm zurück, Hüftstoß, oben aufrecht mit Armen 85° vor), zuletzt zurück auf den Boden.
+KS2_C = (0.0, -0.42, KS_R)
+KS2_SK = 85.99                                 # ks_floor_knee(60, KS2_C, 30)
+
+
+def ks2_poses():
+    S = ks_floor(KS2_SK, 60.0, KS2_C, 30.0)
+    H = ks_swing(ks_body(50.0, 64.0, 0.27), -5.0)
+    B = ks_swing(ks_body(25.0, 70.0, 0.35), -35.0)
+    C = ks_swing(ks_body(18.0, 45.0, 0.22), -12.0)
+    D = ks_swing(ks_body(8.0, 15.0, 0.08), 12.0)
+    U = ks_swing(ks_body(3.0, 2.0, 0.02), 45.0)
+    T = ks_swing(ks_body(2.0, 0.0, 0.0), 85.0)
+    V = ks_swing(ks_body(2.0, 0.0, 0.0), 50.0)
+    F = ks_swing(ks_body(3.0, 3.0, 0.02), 15.0)
+    Gp = ks_swing(ks_body(15.0, 40.0, 0.20), -12.0)
+    rep = [('C', C), ('D', D), ('U', U), ('T', T), ('V', V), ('F', F), ('G', Gp)]
+    keys = [(0, 'S', S), (10, 'H', H), (19, 'B', B)]
+    for r, f0 in ((1, 19), (2, 57)):
+        for (n, p), df in zip(rep, (4, 7, 10, 14, 20, 26, 32)):
+            keys.append((f0 + df, n + str(r), p))
+        keys.append((f0 + 38, 'B' + str(r + 1), B))
+    keys.append((105, 'H2', H))
+    return timed(keys, 114)
+
+
+_KS2, _KS2_KEYS = ks2_poses()
+mv('ex-2-handed-kettlebell-swing', _KS2,
+   ('Fersen 45 cm, Fußspitzen 10° außen; Kettlebell 16 kg 25 cm vor den Zehen am Boden. Hüftbeuge, Rumpf 60° vor, '
+    'beide Hände am Henkel, Arme gestreckt, Kettlebell zum Körper gekippt.',
+    {'H': 'Ansetzen: die Kettlebell kippt zum Körper und schwingt zwischen die Beine zurück.',
+     'B': 'Rückschwung: Rumpf 70° vor, Knie 25°, Becken 35 cm zurück; Unterarme an den Oberschenkelinnenseiten.',
+     'D1': 'Hüftstoß: Hüfte und Knie strecken explosiv, die Arme bleiben gestreckt und locker.',
+     'T1': 'Oben: Körper aufrecht, Arme 85° vor, Kettlebell auf Schulterhöhe (136 cm), Boden nach vorn.',
+     'F1': 'Die Kettlebell fällt; erst wenn die Unterarme die Hüfte erreichen, beugt die Hüfte.',
+     'H2': 'Nach dem Satz zurück auf den Boden vor die Füße.'},
+    'Arme gestreckt, Rücken gerade, Fersen am Boden.',
+    'Hocke statt Hüftbeuge; Arme heben die Kettlebell; Hohlkreuz oben.'),
+   seq_of(_KS2_KEYS),
+   {'cam': [-4.0, -0.6, 1.00], 'target': [0.0, -0.20, 0.85], 'lens': 32},
+   props=ks_props(), ground='none',
+   soll={'S': {'rumpf': (60, 3)}, 'B': {'rumpf': (70, 4), 'knieR': (25, 3)}, 'T1': {'knieR': (2, 3)}})

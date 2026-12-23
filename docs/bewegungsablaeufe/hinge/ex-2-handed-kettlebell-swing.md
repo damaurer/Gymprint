@@ -13,7 +13,8 @@ Hüftstreckung bis Brust- oder Schulterhöhe.
 
 ## Ausgangsposition
 
-Fersen 45 cm; Hüftbeuge, Rumpf 60° vor, beide Hände am Henkel.
+Fersen 45 cm; Hüftbeuge, Rumpf 60° vor, Knie 86° (erst dann erreichen die gestreckten Arme den Henkel),
+beide Hände am Henkel.
 
 ## Ablauf (Ansetzen 0,8 s, eine Wiederholung 1,6 s)
 
@@ -26,7 +27,7 @@ Fersen 45 cm; Hüftbeuge, Rumpf 60° vor, beide Hände am Henkel.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kettlebell | Boden, 25 cm vor | hinten 40 cm; vorn 135 cm | Bogen |
+| Kettlebell | Boden, 25 cm vor | hinten 32 cm hinter den Fersen, 29 cm hoch; vorn 136 cm | Bogen |
 
 ## Bleibt ruhig
 
