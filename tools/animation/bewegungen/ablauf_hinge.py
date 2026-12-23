@@ -1895,3 +1895,49 @@ mv('ex-glutebridge', _GBL,
    {'cam': [-3.0, -0.65, 0.40], 'target': [0.0, -0.55, 0.20], 'lens': 32},
    props=[G.matte((0.0, -0.45), 'y')], ground='floor',
    soll={'A': {'knieR': (90, 4)}})
+
+
+# ---------- #2522 Good Morning von den Ablagen ----------
+# Stand Knie 15°, Rumpf lean vor, Gesäß hy zurück (st_body); Langhantel tief auf den hinteren Deltamuskeln
+# (Pose-Punkt BB im Brustrahmen 7,5 cm hinter und 1 cm über der Schulterachse), Hände 85 cm auseinander.
+def gm_body(lean, hy, knee=15.0, gx=0.15, hands=0.425):
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk
+    p = OL['st_body'](knee, round(lean, 3), gx, KS_OUT, round(hy, 4))
+    O, u, n, x = chest_frame(p, ROOT0)
+    f = fk(p, ROOT0)
+    m = [(f['upperarmL'][0][i] + f['upperarmR'][0][i]) / 2 for i in range(3)]
+    bar = [m[i] - 0.075 * n[i] + 0.01 * u[i] for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [bar[0] + sx * hands, bar[1], bar[2]]
+        p = arm_exact(p, sd, t, [sx * 0.2 - 0.6 * n[0] - u[0], -0.6 * n[1] - u[1], -0.6 * n[2] - u[2]])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+def gm_bal(lean, by=-0.06, **kw):
+    """Gesäß so weit zurück, dass die Stange über der Fußmitte (by) steht."""
+    hy = _bis(lambda h: gm_body(lean, h, **kw)['BBy'] - by, -0.20, 0.60)
+    return gm_body(lean, round(hy, 4), **kw)
+
+
+GMP_LEAN = (76.0, 5.0)
+
+
+def gmp_pose(e):
+    e = round(e, 4)
+    return gm_bal(GMP_LEAN[0] + (GMP_LEAN[1] - GMP_LEAN[0]) * e)
+
+
+_GMP, _GMP_KEYS = _updown(gmp_pose, 38, 10, 48)
+mv('ex-good-morning-off-pins', _GMP,
+   ('Im Power Rack vorgebeugt unter der Langhantel (2 × 20 kg) auf den Sicherheitsablagen in 99 cm: Rumpf 80° vor, Knie '
+    '15°, Stange tief auf den hinteren Schultern, Hände 85 cm, Rücken gespannt.',
+    {'U16': 'Hüfte streckt, die Stange hebt von den Ablagen.',
+     'O': 'Oben: aufrecht, Stange 144 cm.',
+     'D68': 'Langsam vorbeugen, bis die Stange auf den Ablagen liegt.'},
+    'Rücken gerade, Knie.',
+    'Stange schlägt auf die Ablagen.'),
+   seq_of(_GMP_KEYS),
+   {'cam': [-2.9, -1.3, 2.40], 'target': [0.0, 0.0, 0.80], 'lens': 30},
+   props=G.langhantel('BB', scheibe=DB_PLATE) + G.rack(0.0, -0.55, ablage=0.975), ground='floor',
+   soll={'A': {'knieR': (15, 3), 'rumpf': (80, 3)}, 'O': {'rumpf': (5, 3)}})

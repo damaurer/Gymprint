@@ -14,12 +14,12 @@ den hinteren Schultern aufnehmen und durch Hüftstreckung aufrichten; zurück au
 
 ## Ausgangsposition
 
-Vorgebeugt unter der Stange: Rumpf 80° vor, Knie 15°, Hüftgelenk 86 cm; Stange liegt tief auf den hinteren
+Vorgebeugt unter der Stange: Rumpf 80° vor, Knie 15°, Hüftgelenk 84 cm; Stange liegt tief auf den hinteren
 Deltamuskeln (wie Low-Bar-Kniebeuge), Hände 85 cm, Schulterblätter zusammen, Rücken gespannt.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Aufrichten (0,0–1,6 s):** Hüfte streckt, Stange hebt von den Ablagen 100 → 140 cm.
+1. **Aufrichten (0,0–1,6 s):** Hüfte streckt, Stange hebt von den Ablagen 100 → 144 cm.
 2. **Oben (1,6–2,0 s).**
 3. **Absenken (2,0–4,0 s):** langsam bis die Stange auf den Ablagen liegt.
 
@@ -27,7 +27,7 @@ Deltamuskeln (wie Low-Bar-Kniebeuge), Hände 85 cm, Schulterblätter zusammen, R
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 100 cm (Ablage) | 140 cm | Bogen um die Hüfte |
+| Stange | 100 cm (Ablage) | 144 cm | Bogen um die Hüfte, über der Fußmitte |
 
 ## Bleibt ruhig
 
@@ -39,4 +39,4 @@ Stange schlägt auf die Ablagen.
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Von rechts, 25° von vorn, erhöht (Höhe 240 cm): im flachen Profil verdeckt die Scheibe den Rumpf.
