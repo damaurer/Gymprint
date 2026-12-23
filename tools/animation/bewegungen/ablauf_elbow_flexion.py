@@ -642,7 +642,7 @@ def sz_twist(p, deg=SZ_TILT, sides='RL'):
     return p
 
 
-def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False):
+def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False, band=None):
     """SZ-Stange in Pose p (Hände schon an den Griffabschnitten), als Requisiten starr an bone."""
     from ablauf_lib import rest_of
     gl, gr = grip(p, 'L'), grip(p, 'R')
@@ -664,6 +664,10 @@ def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False):
         out.append(G.rohr(at(sg * 0.375), at(sg * 0.60), 0.025, G.METALL, 0.9))
         if plates:
             out.append({'t': 'line', 'from': at(sg * 0.38), 'to': at(sg * 0.43), 'r': 0.225, 'color': '#2E6B45'})
+    if band:                     # band = (Farbe, {Seite: Bodenpunkt}): Band vom Boden unter dem Fuß zum Stangenende
+        color, ground = band
+        for sd, sg in (('R', -1), ('L', 1)):
+            out.append({'t': 'line', 'from': ground[sd], 'to': at(sg * 0.36), 'r': 0.008, 'color': color})
     return out
 
 
@@ -1203,3 +1207,42 @@ mv('ex-cable-wrist-curl', _KW,
    soll={'A': {'griffR': {'xyz': (None, None, 47), 'tol': 3}},
          'D': {'griffR': {'xyz': (None, None, 41), 'tol': 2}},
          'U': {'griffR': {'xyz': (None, None, 54), 'tol': 2}}})
+
+
+# ---------- #2820 Enger SZ-Curl mit Band, #2821 Enger SZ-Curl ----------
+# Wie SZ-Curl, Hände an den inneren Abschnitten (Griffmitten 30 cm, sz-stange.md).
+def sz_band_ground(p):
+    """Bodenpunkte der Bänder: unter der Fußmitte (Gewölbe) beider Füße."""
+    out = {}
+    for sd in 'RL':
+        a = joint(p, 'foot' + sd)
+        out[sd] = [round(a[0], 4), round(a[1] - 0.06, 4), 0.005]
+    return out
+
+
+_CEB, _CEB_SEQ = track(lambda v: ezc_pose(v, half=SZ_INNER), ('A', 0.0),
+                       [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+CEZ_SOLL = {'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 78 + STAND_DZ), 'tol': 4}},
+            'O': {'ellbogenR': BC_FLEX, 'ellbogenL': BC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 4}}}
+mv('ex-close-grip-ez-bar-curl-with-band', _CEB,
+   ('Stand, Fersen 25 cm, Knie locker, beide Füße auf zwei leichten Widerstandsbändern (rot), deren Enden an den '
+    'Stangenenden hängen; leere SZ-Stange im engen Untergriff an den inneren Abschnitten (Griffmitten 30 cm), '
+    'Handflächen nach vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln (78 cm), Bänder leicht '
+    'gespannt.',
+    {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen vor das Schlüsselbein (138 cm), die Bänder dehnen sich '
+          'mit; kurz halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf, Knie, Füße auf den Bändern.', 'Füße flach am Boden.'),
+   seq_of(_CEB_SEQ), cam_front_right(30),
+   props=sz_props(_CEB['A'], plates=False, band=('#C8283A', sz_band_ground(_CEB['A']))), soll=CEZ_SOLL)
+
+_CEZ, _CEZ_SEQ = track(lambda v: ezc_pose(v, half=SZ_INNER), ('A', 0.0),
+                       [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 44, 0.0)])
+mv('ex-close-grip-ez-bar-curl', _CEZ,
+   ('Stand, Fersen 25 cm, Knie locker; SZ-Stange 30 kg im engen Untergriff an den inneren Abschnitten (Griffmitten '
+    '30 cm), Handflächen nach vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln (78 cm).',
+    {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen vor das Schlüsselbein (138 cm); die Ellbogen bleiben '
+          'eng am Körper; 0,6 s halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_CEZ_SEQ), BC_CAM, props=sz_props(_CEZ['A']), soll=CEZ_SOLL)

@@ -901,10 +901,10 @@
   "motion": "m-tri-press-across"
  },
  "ex-close-grip-ez-bar-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-close-grip-ez-bar-curl"
  },
  "ex-close-grip-ez-bar-curl-with-band": {
-  "motion": "m-curl-stand"
+  "motion": "a-close-grip-ez-bar-curl-with-band"
  },
  "ex-close-grip-ez-bar-press": {
   "motion": "m-tri-close-press"
