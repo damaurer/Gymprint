@@ -2572,7 +2572,7 @@
   "motion": "m-twist-hips"
  },
  "ex-mixed-grip-chin": {
-  "motion": "m-pullup-mixed"
+  "motion": "a-mixed-grip-chin"
  },
  "ex-modified-pulldown": {
   "motion": "m-pulldown-incline-chest"

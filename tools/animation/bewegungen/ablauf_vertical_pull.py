@@ -2017,3 +2017,28 @@ mv('ex-london-bridges', _LB,
    {'cam': [-5.0, -0.70, 1.80], 'target': [0.0, -0.70, 1.80], 'lens': 30},
    props=lb_props(),
    soll={'A': {'rumpf': (0, 4)}, 'O': {'schulterR': (None, -140, 140)}})
+
+
+# ---------- #2688 Klimmzug im Kreuzgriff ----------
+# Handmitten 55 cm, rechts Obergriff (Ellbogen nach außen unten), links Untergriff (Ellbogen nach vorn unten).
+_MG_pu, MG_Z0 = pu_moves(grips_bar(0.55), {'L': [0.3, -1.0, -0.3], 'R': [-1.0, 0.1, -0.4]}, grip=None)
+
+
+def mg_pose(e):
+    return palms(_MG_pu(e), GRIP_WANT['unter']['L'], GRIP_WANT['ober']['R'])
+
+
+_MG, _MG_KEYS = _updown(mg_pose, 31, 10, 45)
+mv('ex-mixed-grip-chin', _MG,
+   ('Toter Hang an der Klimmzugstange (225 cm), Handmitten 55 cm, rechts Obergriff, links Untergriff; Schultergelenke '
+    '163 cm.',
+    {'O': 'Zug: rechter Ellbogen nach unten außen, linker nach vorn unten nah am Körper; Schultergelenke 214 cm, Kinn '
+          'über der Stange; der Rumpf bleibt gerade zur Stange.',
+     'O2': 'Oben kurz.',
+     'D50': 'Absenken bis zur Streckung.'},
+    'Rumpf gerade zur Stange, Beine.',
+    'Rumpf dreht ein; Schwung.'),
+   seq_of(_MG_KEYS),
+   {'cam': [-0.6, -4.0, 1.75], 'target': [0.0, 0.0, 1.70], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)}, 'O': {'schulterR': (None, None, 214)}})
