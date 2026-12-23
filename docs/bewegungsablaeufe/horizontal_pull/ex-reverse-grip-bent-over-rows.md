@@ -13,12 +13,13 @@ oben 1 s halten.
 
 ## Ausgangsposition
 
-Knie 20°, Hüftgelenk 87 cm, Oberkörper 75° vor (Schultergelenke 100 cm), Blick nach vorn; Untergriff 50 cm, Stange hängt
+Knie 20°, Hüftgelenk 85 cm, Oberkörper 75° vor (Schultergelenke 97 cm), Blick nach vorn; Untergriff 50 cm, Stange hängt
 senkrecht unter den Schultern bei 37 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,0 s):** Stange 37 → 72 cm an den Bauch, Ellbogen nach hinten oben.
+1. **Ziehen (0,0–1,0 s):** Stange 37 → 79 cm an den Bauch (bei 75° liegt der Bauch so hoch;
+   72 cm wäre unter den Oberschenkeln), Ellbogen nach hinten oben.
 2. **Halten (1,0–2,0 s).**
 3. **Absenken (2,0–3,6 s).**
 
@@ -26,7 +27,7 @@ senkrecht unter den Schultern bei 37 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 37 cm | 72 cm | senkrecht |
+| Stange | 37 cm | 79 cm | senkrecht, oben 22 cm nach hinten zum Bauch |
 
 ## Bleibt ruhig
 
@@ -38,4 +39,4 @@ Aufrichten.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts 30°, Höhe 95 cm (im Profil verdeckt die Scheibe die Figur).

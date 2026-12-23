@@ -2468,3 +2468,23 @@ mv('ex-pullback', _PB,
    seq_of(_PB_KEYS),
    {'cam': [0.35, -3.3, 1.00], 'target': [0.35, 0.0, 0.85], 'lens': 32},
    props=pb_props())
+
+
+# ---------- #2633 Vorgebeugtes Rudern im Untergriff, Oberkörper 75° ----------
+# Wie #2596, Oberkörper 75° vor (BRV_BODY: gemessen Rumpf 75°, Schultergelenke über der Stange); Stange an den Bauch,
+# eine Sekunde halten.
+BRV_BODY = (72.0, 0.325)
+
+_BRV, _BRV_KEYS = _updown(lambda e: br_pose(e, 0.18, 0.25, body=BRV_BODY, pole=(0.05, 0.8, 0.5), twist=180.0),
+                          24, 24, 38)
+mv('ex-reverse-grip-bent-over-rows', _BRV,
+   ('Langhantel 60 kg (Scheiben Ø 45 cm); Knie 20°, Oberkörper 75° vor, Rücken gerade, Blick nach vorn; Untergriff '
+    '50 cm (Handflächen nach vorn), Arme hängen senkrecht unter den Schultern, Stange 37 cm.',
+    {'O': 'Ziehen: Stange senkrecht hoch und oben an den Bauch (79 cm), Ellbogen nach hinten oben.',
+     'O2': 'Eine Sekunde halten.',
+     'D56': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper, Kopf.',
+    'Aufrichten.'),
+   seq_of(_BRV_KEYS),
+   {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.70], 'lens': 32},
+   props=G.langhantel('BB', scheibe=BR_PLATE))

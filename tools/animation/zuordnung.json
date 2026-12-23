@@ -3158,7 +3158,7 @@
   "motion": "m-reverse-fly-incline"
  },
  "ex-reverse-grip-bent-over-rows": {
-  "motion": "m-row-bar-flat-under"
+  "motion": "a-reverse-grip-bent-over-rows"
  },
  "ex-reverse-grip-triceps-pushdown": {
   "motion": "m-tri-pushdown"
