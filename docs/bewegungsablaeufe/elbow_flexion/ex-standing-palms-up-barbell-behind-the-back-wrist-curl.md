@@ -19,7 +19,7 @@ hinten.
 ## Ablauf (eine Wiederholung 3,0 s)
 
 1. **Abrollen (0,0–1,0 s):** Finger öffnen, Stange sinkt bis an die Fingerspitzen (73 cm).
-2. **Beugen (1,0–2,0 s):** Finger schließen, Handgelenke beugen nach hinten oben; Stange 86 cm, 6 cm hinter dem Gesäß.
+2. **Beugen (1,0–2,0 s):** Finger schließen, Handgelenke beugen 65° nach hinten oben; Stange 86 cm, 6 cm hinter dem Gesäß.
 3. **Halten (2,0–2,4 s).**
 4. **Zurück (2,4–3,0 s).**
 

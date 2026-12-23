@@ -3291,3 +3291,28 @@ mv('ex-standing-olympic-plate-hand-squeeze', _PP2,
    seq_of(_PP2_SEQ), cam_front_right(30, 0.80, dist=2.8, target=(-0.10, 0.0, 0.70)), props=pp2_props(),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80), 'tol': 3}},
          'H': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}}})
+
+
+# ---------- #2899 Einarmiger Kabelcurl im Stand ----------
+# Kabelturm rechts neben der Figur (Schiene 40 cm neben dem rechten Fuß), Rolle tief, Einhandgriff; der rechte Arm
+# beugt wie beim Kurzhantelcurl (Untergriff, Ellbogen 0 → 140°), der linke hängt.
+OAC_ROLLE = [-0.53, -0.05, 0.10]
+
+
+def oac_pose(v):
+    return sc_arm(ef_stand(), 'R', v)
+
+
+_OAC, _OAC_SEQ = track(oac_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-standing-one-arm-cable-curl', _OAC,
+   ('Kabelturm rechts neben der Figur, Rolle tief (10 cm), Einhandgriff. Stand, Fersen 25 cm, der rechte Fuß 40 cm '
+    'neben dem Turm; rechter Arm gestreckt, Untergriff, Griff 80 cm; das Seil läuft schräg nach außen unten zur Rolle.',
+    {'O': 'Ellbogen beugt 0 → 140°, der Griff steigt im Halbkreis bis vor die Schulter (138 cm); kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Rumpf aufrecht, Oberarm.', 'Kein Seitneigen zum Turm.'),
+   seq_of(_OAC_SEQ), cam_front_right(-20, 1.20, target=(-0.15, -0.05, 1.05)),
+   props=G.mit_seil(G.kabelturm(OAC_ROLLE, 'rechts', 'handR', last=2),
+                    round(math.dist(OAC_ROLLE, grip(_OAC['A'], 'R')), 4)) + [d_griff('R')],
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': SC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 3}}})
+

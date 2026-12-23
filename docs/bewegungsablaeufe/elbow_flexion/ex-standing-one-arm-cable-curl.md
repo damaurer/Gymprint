@@ -13,11 +13,11 @@ Griff zur Schulter.
 
 ## Ausgangsposition
 
-Stand 40 cm neben dem Turm; rechter Arm gestreckt, Untergriff, Griff 80 cm.
+Stand, Fersen 25 cm, der rechte Fuß 40 cm neben dem Turm (Turm rechts); rechter Arm gestreckt, Untergriff, Griff 80 cm; der linke Arm hängt.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Beugen (0,0–1,0 s):** 80 → 138 cm.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 140°, Griff 80 → 138 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,0 s).**
 
@@ -37,4 +37,4 @@ Seitneigen.
 
 ## Kamera
 
-Von vorn, Höhe 120 cm.
+Von vorn links 20°, Höhe 120 cm (Turm und Seil neben der Figur sichtbar).
