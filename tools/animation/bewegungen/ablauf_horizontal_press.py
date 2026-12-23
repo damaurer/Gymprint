@@ -2575,3 +2575,57 @@ mv('ex-dips', _DPX,
    seq_of(_DPX_KEYS),
    {'cam': [-3.0, -1.2, 1.40], 'target': [0.0, 0.05, 1.10], 'lens': 34},
    props=G.dip_barren(DPX_GX, 0.0))
+
+
+# ---------- #2955 Floor Press mit Kurzhanteln ----------
+# Rückenlage auf der Matte wie #2914 (afp_body, Schultergelenke 12 cm, Knie gebeugt); zwei 20-kg-Kurzhanteln im
+# Obergriff, Achsen quer. Oben Arme gestreckt, Griffmitten so weit außen, dass die inneren Köpfe 5 cm Abstand halten
+# (sonst stoßen die Hanteln über der Brustmitte zusammen). Unten liegt der Oberarm 45° vom Rumpf auf der Matte, der
+# Unterarm steht senkrecht (Griff wie #2914 aus _afp_ends). Senken 1,4 s, Ruhe 0,4 s, Drücken 1,0 s, oben 0,2 s.
+DFL_TOP_X = 0.025 + DBB_LEN / 2
+
+
+def dfl_ends(p):
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        dx = DFL_TOP_X - abs(S[0])
+        top = [sx * DFL_TOP_X, S[1], S[2] + math.sqrt(L * L - dx * dx)]
+        _, low, E = _afp_ends(p, sd)
+        out[sd] = (top, low, E)
+    return out
+
+
+_DFL_P = afp_body()
+DFL_ENDS = dfl_ends(_DFL_P)
+
+
+def dfl_pose(e):
+    e = round(e, 4)
+    p = _DFL_P
+    for sd in 'LR':
+        S = joint(p, 'upperarm' + sd)
+        top, low, E = DFL_ENDS[sd]
+        t = [top[i] + (low[i] - top[i]) * e for i in range(3)]
+        pole = [E[i] - S[i] for i in range(3)]
+        pole[2] -= 0.3 * (1 - e)
+        p = CA['arm_exact'](p, sd, t, pole)
+        p = dbb_grip(p, sd)
+    return p
+
+
+_DFL, _DFL_KEYS = _updown(dfl_pose, 34, 10, 24)
+_DFL['P'] = dfl_pose(0.0)
+_DFL_KEYS = _DFL_KEYS + [('P', 4)]
+mv('ex-dumbbell-floor-press', _DFL,
+   ('Rückenlage auf der Matte, Knie gebeugt, Füße flach; zwei 20-kg-Kurzhanteln im Obergriff, Achsen quer, Arme '
+    'gestreckt über den Schultern, innere Köpfe 5 cm auseinander.',
+    {'O': 'Senken, bis die Oberarme 45° vom Rumpf auf der Matte liegen; Unterarme senkrecht, Hanteln neben der Brust.',
+     'O2': 'Oberarme ruhen kurz am Boden, keine Federung.',
+     'D49': 'Drücken, bis die Arme gestreckt sind.'},
+    'Füße, Rücken, Kopf.',
+    'Ellbogen prallen auf.'),
+   seq_of(_DFL_KEYS),
+   {'cam': [-1.9, -1.5, 1.0], 'target': [0.0, 0.40, 0.25], 'lens': 35},
+   props=[G.matte((0.0, 0.35), laengs='y')] + [b for sd in 'LR' for b in CA['db_in_hand'](sd, total=DBB_LEN, head=DBB_HEAD, r_head=0.065)])

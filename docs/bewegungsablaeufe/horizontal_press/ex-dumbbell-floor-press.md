@@ -12,7 +12,9 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 20 kg; Matte.
 
 ## Ausgangsposition
 
-Wie [Floor Press](ex-floor-press.md); Hanteln über den Schultern, Obergriff.
+Wie [Floor Press](ex-floor-press.md): Rückenlage auf der Matte, Knie gebeugt, Füße flach (Schultergelenke 12 cm);
+Obergriff, Hantelachsen quer, Arme gestreckt über den Schultern, Griffmitten 44 cm auseinander (innere Köpfe 5 cm,
+sonst stoßen die Hanteln über der Brustmitte zusammen), Griffe 73 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,7 +27,7 @@ Wie [Floor Press](ex-floor-press.md); Hanteln über den Schultern, Obergriff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Last | 70 cm, über den Schultern | 25 cm, über der Brust | senkrecht |
+| Last | 73 cm, über den Schultern | 38 cm, neben der Brust (Griffmitten 74 cm auseinander), Unterarm senkrecht | Bogen nach außen unten, 20 cm zu den Füßen |
 | Ellbogen | gestreckt | am Boden, 45° seitlich | Bogen nach unten außen |
 
 ## Bleibt ruhig
@@ -38,4 +40,4 @@ Ellbogen prallen auf.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Schräg von vorn rechts (vom Fußende), Höhe 100 cm (von der Seite verdeckt die rechte Hantel Kopf und Schulter).
