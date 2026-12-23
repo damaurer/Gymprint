@@ -3207,7 +3207,7 @@
   "motion": "a-rickshaw-deadlift"
  },
  "ex-ring-muscle-up": {
-  "motion": "m-muscle-up-rings"
+  "motion": "a-ring-muscle-up"
  },
  "ex-ring-push-up": {
   "motion": "m-pushup-rings"

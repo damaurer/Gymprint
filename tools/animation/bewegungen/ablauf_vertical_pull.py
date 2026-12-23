@@ -2585,3 +2585,47 @@ mv('ex-pullup', _PUL,
    props=G.klimmzugstange(0.0),
    soll={'A': {'schulterR': (None, None, 164)}, 'S': {'schulterR': (None, None, 164)},
          'O': {'schulterR': (None, -14, 214), 'rumpf': (-10, 3)}})
+
+
+# ---------- #2702 Muscle-up an den Ringen (streng) ----------
+# Turnringe wie #2679 (240 cm, 50 cm, falscher Griff), ohne Kippschwung: Hang → Zug an die untere Brust → Übergang
+# (Brust über die Ringe) → Stütz → zurück.
+RMU_KEYS = {
+    'A': MU_KEYS['A'],
+    'P': lambda: mu_pose((0.0, 0.08, 2.58), -10.0, 10.0, 5.0, (0.3, 1.0, -1.0)),
+    'T': lambda: mu_pose((0.0, -0.12, 2.52), 35.0, 30.0, 10.0, (0.3, 1.0, 0.6), head=10.0),
+    'F': MU_KEYS['F'],
+}
+
+
+def rmu_poses():
+    seq = [(0, 'A', 'A'), (24, 'P', 'P'), (38, 'T', 'T'), (58, 'F', 'F'), (67, 'F2', 'F'), (85, 'T2', 'T'),
+           (98, 'P2', 'P'), (110, 'A2', 'A')]
+    cache = {}
+    keys = []
+    for f, nm, k in seq:
+        if k not in cache:
+            cache[k] = RMU_KEYS[k]()
+        keys.append((f, nm, cache[k]))
+    return timed(keys, 110)
+
+
+_RMU, _RMU_KEYS = rmu_poses()
+mv('ex-ring-muscle-up', _RMU,
+   ('Hang an den Turnringen (240 cm, 50 cm auseinander) im falschen Griff (Handgelenke über den Ringen), Arme gestreckt, '
+    'Schultergelenke 179 cm, Füße 35 cm über dem Boden.',
+    {'P': 'Zug: Ellbogen beugen, Ringe zur unteren Brust; Schultergelenke 258 cm.',
+     'T': 'Übergang: Brust kippt nach vorn über die Ringe, Ellbogen nach hinten oben, Ringe unter den Achseln '
+          '(Schultergelenke 252 cm).',
+     'F': 'Drücken in den Stütz: Arme gestreckt, Ringe neben der Hüfte; Schultergelenke 300 cm.',
+     'F2': 'Oben kurz.',
+     'T2': 'Zurück über den Übergang …',
+     'A2': '… in den Hang.'},
+    'Ringe ruhig, kein Schwung.',
+    'Kippschwung; Ringe weit auseinander.'),
+   seq_of(_RMU_KEYS),
+   {'cam': [-4.2, -0.40, 2.20], 'target': [0.0, 0.0, 2.25], 'lens': 36},
+   props=G.turnringe({'L': [MU_HX, 0.0, 3.90], 'R': [-MU_HX, 0.0, 3.90]}),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 179)},
+         'P': {'schulterR': (None, None, 258)}, 'T': {'schulterR': (None, None, 252)},
+         'F': {'ellbogenR': (2, 3), 'schulterR': (None, None, 300)}})
