@@ -346,8 +346,8 @@ BR_PLATE = (0.225, 0.065, '#2456B8')           # 2 × 20 kg, Ø 45 cm: 60 kg
 BR_BELLY = 0.125                               # Stangenmitte vor der Rumpfachse am Bauch
 
 
-def br_body():
-    return OL['lb_body'](BR_KNEE, BR_LEAN, BR_HY, x=0.15, out=0.0)
+def br_body(lean=BR_LEAN, hy=BR_HY):
+    return OL['lb_body'](BR_KNEE, lean, hy, x=0.15, out=0.0)
 
 
 def _rot(v, k, a):
@@ -407,8 +407,8 @@ def br_row(p, e, top, gx, ret=6.0, pole=(0.25, 0.7, 0.6), twist=0.0):
     return CA['twist_arms'](b, twist) if twist else b
 
 
-def br_pose(e, top=0.16, gx=OL['LB_GX'], **kw):
-    return br_row(br_body(), round(e, 4), top, gx, **kw)
+def br_pose(e, top=0.16, gx=OL['LB_GX'], body=None, **kw):
+    return br_row(br_body(*(body or ())), round(e, 4), top, gx, **kw)
 
 
 # ---------- #2592 Langhantelrudern im Obergriff ----------
@@ -567,3 +567,21 @@ mv('ex-bent-over-one-arm-long-bar-row', _OLB,
    seq_of(_OLB_KEYS),
    {'cam': [-2.0, 2.0, 0.90], 'target': [0.0, -0.20, 0.60], 'lens': 30},
    props=G.landmine(tuple(OLB_P), scheibe=LM_PLATE))
+
+
+# ---------- #2596 Langhantelrudern im Untergriff, Oberkörper 60° ----------
+# Wie #2593, Oberkörper 60° vor (BRR_BODY: gemessen Rumpf 60°, Schultergelenke über der Stange); Stange an den Bauch.
+BRR_BODY = (58.5, 0.295)
+
+_BRR, _BRR_KEYS = _updown(lambda e: br_pose(e, 0.18, 0.25, body=BRR_BODY, pole=(0.05, 0.8, 0.5), twist=180.0),
+                          22, 7, 43)
+mv('ex-bent-over-rowing-reverse', _BRR,
+   ('Langhantel 60 kg (Scheiben Ø 45 cm); Fersen 30 cm, Knie 20°, Oberkörper 60° vor, Rücken gerade; Untergriff '
+    '50 cm (Handflächen nach vorn), Arme hängen senkrecht, Stange über dem Mittelfuß.',
+    {'O': 'Ziehen: Stange senkrecht an den Bauch, Ellbogen dicht am Rumpf nach hinten; kurz halten.',
+     'D47': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper 60°.',
+    'Aufrichten.'),
+   seq_of(_BRR_KEYS),
+   {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.75], 'lens': 32},
+   props=G.langhantel('BB', scheibe=BR_PLATE))

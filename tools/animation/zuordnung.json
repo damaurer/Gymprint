@@ -435,7 +435,7 @@
   "motion": "m-row-bar-flat"
  },
  "ex-bent-over-rowing-reverse": {
-  "motion": "m-row-bar-flat-under"
+  "motion": "a-bent-over-rowing-reverse"
  },
  "ex-bent-over-two-arm-long-bar-row": {
   "motion": "m-row-landmine-two"

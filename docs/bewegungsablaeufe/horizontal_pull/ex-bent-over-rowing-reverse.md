@@ -12,12 +12,12 @@ Vorgebeugtes Langhantelrudern im Untergriff schulterbreit: Stange zum Bauch, Ell
 
 ## Ausgangsposition
 
-Wie [Langhantelrudern im Untergriff](ex-barbell-row-underhand.md), Oberkörper 60° vor (Schultergelenke 108 cm, Stange
-52 cm).
+Wie [Langhantelrudern im Untergriff](ex-barbell-row-underhand.md), Oberkörper 60° vor (Schultergelenke 109 cm, Stange
+49 cm über dem Mittelfuß).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Ziehen (0,0–0,9 s):** Stange 52 → 82 cm an den Bauch.
+1. **Ziehen (0,0–0,9 s):** Stange 49 → 85 cm an den Bauch (erst senkrecht, oben 18 cm zum Körper).
 2. **Oben (0,9–1,2 s).**
 3. **Absenken (1,2–3,0 s).**
 
@@ -25,7 +25,7 @@ Wie [Langhantelrudern im Untergriff](ex-barbell-row-underhand.md), Oberkörper 6
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 52 cm | 82 cm | senkrecht |
+| Stange | 49 cm, über dem Mittelfuß | 85 cm, am Bauch | senkrecht, oben 18 cm zum Körper |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Aufrichten.
 
 ## Kamera
 
-Profil von rechts, Höhe 90 cm.
+Von vorn rechts 30° (im Profil verdecken die Scheiben Hände und Stange), Höhe 95 cm.
