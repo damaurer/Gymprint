@@ -13,11 +13,11 @@ Wie Rack Pulls (Ablage 40 cm); je Seite ein [Loop-Band](../geraete/band.md) (mit
 
 ## Ausgangsposition
 
-Wie [Rack Pulls](ex-rack-pulls.md); Bänder 30 cm, gespannt.
+Wie [Rack Pulls](ex-rack-pulls.md) (Knie 30°, Rumpf 71° vor, Arme gestreckt); Bänder 30 cm, gespannt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,2 s):** Stange 40 → 72 cm, Bänder dehnen sich auf 62 cm.
+1. **Ziehen (0,0–1,2 s):** Stange 40 → 85 cm (gestreckte Arme im Stand), Bänder dehnen sich auf 75 cm.
 2. **Oben (1,2–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -25,8 +25,8 @@ Wie [Rack Pulls](ex-rack-pulls.md); Bänder 30 cm, gespannt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 40 cm | 72 cm | senkrecht |
-| Band | 30 cm | 62 cm | senkrecht |
+| Stange | 40 cm | 85 cm | senkrecht |
+| Band | 30 cm | 75 cm | senkrecht |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Band erschlafft.
 
 ## Kamera
 
-Von vorn rechts 30°, Höhe 80 cm.
+Vorn rechts erhöht (Höhe 150 cm), damit die Pfosten des Racks die Figur nicht verdecken.

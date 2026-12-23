@@ -3320,3 +3320,37 @@ mv('ex-rack-deadlift', _RD,
    {'cam': [-2.9, -1.7, 1.50], 'target': [0.0, 0.05, 0.70], 'lens': 30},
    props=rd_props(0.42), ground='none',
    soll={'A': {'knieR': (30, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- #2553 Rack Pull mit Bändern ----------
+# Wie Rack Pulls (Ablage 40 cm: rd_pose mit RP_LEAN); je Seite ein Loop-Band (mittel, schwarz) vom Bandhaken am Fuß des
+# Racks (10 cm hoch, außen neben dem Pfosten unter der Hülse) senkrecht zur Hülse außen an der Scheibe.
+RP_LEAN = 68.42                                 # rd_lean(0.40)
+RP_HOOK = (0.80, 0.10)
+
+
+def rp_bands(bar_y=-0.10, farbe='#16181D', breit=0.03):
+    hx, hz = RP_HOOK
+    out = []
+    for sx in (-1, 1):
+        out.append(G.quader(sx * 0.6375 - 0.03, sx * 0.6375 + 0.03, -0.60, 0.575, 0.0, 0.05, G.SCHWARZ))   # Fußholm
+        out.append(G.rohr([sx * 0.6375, bar_y, hz], [sx * (hx + 0.03), bar_y, hz], 0.012, G.METALL, 0.8))  # Haken
+        for dy in (-breit / 2, breit / 2):
+            out.append(G.rohr([sx * hx, bar_y + dy, hz + 0.012], {'at': 'p:BB', 'off': [sx * hx, dy, 0.022]}, 0.007,
+                              farbe))
+    return out
+
+
+_RPB, _RPB_KEYS = rd_poses(RP_LEAN, 29, 10, 48)
+mv('ex-rack-pull-with-bands', _RPB,
+   ('Im Power Rack: Langhantel 2 × 20 kg auf den Sicherheitsablagen (40 cm), über der Fußmitte am Schienbein; je Seite '
+    'ein Loop-Band vom Haken am Rackfuß um die Hülse, gespannt. Fersen 30 cm, Knie 30°, Rumpf 71° vor, Arme gestreckt.',
+    {'U14': 'Ziehen: Hüfte und Knie strecken, die Bänder dehnen sich.',
+     'O': 'Oben: Stand, Stange 85 cm, Bänder 75 cm lang.',
+     'D66': 'Gegen den Zug der Bänder kontrolliert zurück auf die Ablagen.'},
+    'Bandhaken, Füße.',
+    'Band erschlafft.'),
+   seq_of(_RPB_KEYS),
+   {'cam': [-2.9, -1.7, 1.50], 'target': [0.0, 0.05, 0.70], 'lens': 30},
+   props=rd_props(0.40) + rp_bands(), ground='none',
+   soll={'A': {'knieR': (30, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3), 'rumpf': (0, 3)}})
