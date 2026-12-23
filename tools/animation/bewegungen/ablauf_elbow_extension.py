@@ -283,3 +283,62 @@ mv('ex-body-tricep-press', _BPP,
    props=mirror_y(G.rack(0.0, BP_BAR[0], haken=BP_BAR[1] - 0.015, ablage=0.60), BP_BAR[0]) + G.langhantel('BB', scheibe=None),
    soll={'A': {'ellbogenR': (0, 3), 'knieR': (0, 2), 'griffR': (None, 120, 125), 'rumpf': (27, 2)},
          'O': {'ellbogenR': (110, 2), 'knieR': (0, 2), 'griffR': (None, 120, 125), 'kopf': (None, 112, 133)}})
+
+
+# ---------- #2731 Body-Ups ----------
+# Unterarmstütz wie ablauf_anti_extension #2029 (gerader Körper, Sprunggelenke 10 cm, Zehen aufgestellt, Schultern über
+# den Ellbogen, Unterarme flach, Hände flach). Die Hände bleiben liegen, der Körper dreht als Gerade um die Zehen nach
+# oben, bis die Arme gestreckt sind; die Ellbogen heben ab und gehen nach hinten oben. Weil die Hände 31 cm vor den
+# Schultern liegen, stehen die Schultern oben nur 51 cm hoch, die Ellbogen 26 cm (Beschreibung 55/28 berichtigt).
+AE = _load('ablauf_anti_extension')
+BU_A0 = AE['forearm_plank_alpha'](0.09)
+
+
+def bu_start():
+    return AE['forearms'](AE['pike'](BU_A0, 0))
+
+
+def _bu_hands():
+    from lib import fk
+    import messung
+    p = bu_start()
+    return {sd: [v / 100 * (-1 if i == 1 else 1) for i, v in enumerate(messung.winkel(p, ROOT0)[1]['griff' + sd])]
+            for sd in 'LR'}
+
+
+BU_HANDS = _bu_hands()
+
+
+def bu_body(alpha):
+    from ablauf_lib import hand_to
+    p = AE['pike'](alpha, 0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, BU_HANDS[sd], [sx * 0.15, 0.5, -1.0], hand=[0.0, -1.0, -0.02])
+    return p
+
+
+def _elbow(p, sd='R'):
+    import messung
+    return messung.winkel(p, ROOT0)[0]['ellbogen' + sd]
+
+
+BU_A1 = bis(lambda a: _elbow(bu_body(a)) - 3.0, BU_A0 + 2, 30)
+
+
+def bu_pose(e):
+    return bu_body(round(BU_A0 + (BU_A1 - BU_A0) * e, 4))
+
+
+_BU, _BU_KEYS = _updown(bu_pose, s(0.9), s(0.2), s(1.3))
+mv('ex-body-up', _BU,
+   ('Unterarmstütz auf der Matte: Unterarme schulterbreit, Hände flach, Körper gerade, Sprunggelenke 10 cm, Zehen '
+    f'aufgestellt; Schultergelenke {joint(bu_pose(0), "upperarmR")[2] * 100:.0f} cm.',
+    {'O': f'Ellbogen gestreckt, Unterarme abgehoben, Hände bleiben liegen; Schultergelenke '
+          f'{joint(bu_pose(1), "upperarmR")[2] * 100:.0f} cm, Ellbogen {joint(bu_pose(1), "forearmR")[2] * 100:.0f} cm.',
+     'A': 'Zurück auf die Unterarme.'},
+    'Hände, Körperlinie, Füße.', 'Zehen und Hände am Boden.'),
+   seq_of(_BU_KEYS),
+   {'cam': [-2.6, 0.3, 0.55], 'target': [0.0, -0.70, 0.30], 'lens': 30},
+   props=[G.matte((0.0, -0.80), 'y')],
+   soll={'A': {'schulterR': (None, None, 35), 'ellbogenR': (90, 4), 'knieR': (0, 2)},
+         'O': {'schulterR': (None, None, 51), 'ellbogenR': (3, 2), 'knieR': (0, 2), 'griffR': (None, 159, 4)}})

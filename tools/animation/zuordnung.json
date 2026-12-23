@@ -483,7 +483,7 @@
   "motion": "a-body-tricep-press"
  },
  "ex-body-up": {
-  "motion": "m-tri-body-up"
+  "motion": "a-body-up"
  },
  "ex-bodyweight-biceps-curl": {
   "motion": "m-curl-body-bar"
