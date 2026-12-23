@@ -1213,7 +1213,7 @@
   "motion": "m-bradford-stand"
  },
  "ex-dumbbell-cheat-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-dumbbell-cheat-curl"
  },
  "ex-dumbbell-clean": {
   "motion": "a-dumbbell-clean"

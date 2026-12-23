@@ -1529,3 +1529,26 @@ mv('ex-dumbbell-bicep-curl-to-press', _CP,
    soll={'A': {'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'C': {'ellbogenR': SC_FLEX, 'griffR': {'xyz': (None, None, 140 + STAND_DZ), 'tol': 5}},
          'P': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #2832 Cheat Curl mit Kurzhanteln ----------
+# (Neigung des Oberkörpers, Anteil der Beugung): Schwung 15° vor, beim schnellen Aufrichten 5° zurück und hoch.
+def chc_pose(lean, v):
+    p = ef_stand(knee=5.0 + 0.5 * max(lean, 0.0), lean=lean)
+    return sc_arm(sc_arm(p, 'R', v), 'L', v)
+
+
+_CHC, _CHC_SEQ = track(lambda v: chc_pose(*v), ('A', (0.0, 0.0)),
+                       [('S', 7, (15.0, 0.0)), ('O', 12, (-5.0, 1.0)), ('O2', 10, (-5.0, 1.0)), ('A', 53, (0.0, 0.0))])
+_s0, _s1 = sc_soll()
+mv('ex-dumbbell-cheat-curl', _CHC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei schwere Kurzhanteln (20 kg) im Untergriff, Handflächen nach vorn, Arme '
+    'hängen, Ellbogen am Körper.',
+    {'S': 'Schwung: Hüfte beugt 15°, der Oberkörper kippt leicht vor, die Arme bleiben gestreckt.',
+     'O': 'Hüfte streckt schnell, der Oberkörper geht 5° zurück, die Arme beugen bis 140°, Hanteln vor die Schultern '
+          '(140 cm); kurz halten.',
+     'A': 'Langsam senken, der Oberkörper richtet sich ruhig auf.'},
+    'Senken ohne Schwung.', 'Füße flach am Boden.'),
+   seq_of(_CHC_SEQ), {'cam': [-3.4, -0.10, 1.20], 'target': [0.0, -0.10, 1.00], 'lens': 35},
+   props=dumbbell('L', 20) + dumbbell('R', 20),
+   soll={'A': _s0, 'S': {'rumpf': (15, 2)}, 'O': dict(_s1, rumpf=(-5, 2))})
