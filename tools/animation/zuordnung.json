@@ -1751,7 +1751,7 @@
   "motion": "m-hercules-hold"
  },
  "ex-high-cable-cross-tricep-extention": {
-  "motion": "m-tri-high-cross"
+  "motion": "a-high-cable-cross-tricep-extention"
  },
  "ex-high-cable-curls": {
   "motion": "m-curl-high-cable"

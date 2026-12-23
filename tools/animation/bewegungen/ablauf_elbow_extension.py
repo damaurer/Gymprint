@@ -1576,3 +1576,42 @@ mv('ex-floor-skull-crusher', _FS,
    props=[G.matte((0.0, -0.20), laengs='y')] + G.sz_stange('BB', 'x', scheibe=(0.125, '#24272F')),
    soll={'A': {'ellbogenR': (0, 2), 'knieR': (90, 3), 'griffR': (None, None, 70)},
          'O': {'griffR': (None, None, 12.5), 'ellbogenR': (59, 3)}})
+
+
+# ---------- #2756 Trizepsstrecken am hohen Kabelkreuz ----------
+# Doppelturm, Rollen 210 cm, je ein Einhandgriff; Stand mittig zwischen den Türmen (Rollen 120 cm seitlich), die Kabel
+# kreuzen sich vor dem Gesicht (rechte Hand am Kabel des linken Turms). Oberarme waagerecht auf Schulterhöhe, 30° vor der
+# Schulterebene; Ellbogen 90°, die Unterarme zeigen schräg nach vorn oben innen, Hände vor der Stirn (165 cm, 34 cm vor
+# den Schultern). Die Unterarme strecken nach außen, bis die Arme gestreckt waagerecht stehen: Hände 53 cm seitlich der
+# Schultergelenke auf Schulterhöhe.
+HX_ROLLE = 1.20
+
+
+def hx_pose(e):
+    p = st_body()
+    a = math.radians(30.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        u = [sx * math.cos(a), -math.sin(a), 0.0]
+        b = CX['_norm']([-sx * math.sin(a) * 0.707, -math.cos(a) * 0.707, 0.707])
+        p = CX['fly_upper'](p, sd, u, round(90.0 * (1 - e), 3), b)
+    return CA['twist_arms'](p, -90.0)
+
+
+_HX, _HX_KEYS = _updown(hx_pose, s(1.0), s(0.3), s(1.7))
+_hx_l = G.kabelturm([HX_ROLLE, 0.0, 2.10], 'links', 'handR', last=2, seil_id='seilL')
+_hx_r = G.kabelturm([-HX_ROLLE, 0.0, 2.10], 'rechts', 'handL', last=2, seil_id='seilR')
+mv('ex-high-cable-cross-tricep-extention', _HX,
+   ('Doppelturm, Rollen 210 cm, Einhandgriffe; Stand mittig, die Kabel kreuzen sich vor dem Gesicht; Oberarme waagerecht '
+    'auf Schulterhöhe, 30° vor der Schulterebene; Ellbogen 90°, Hände vor der Stirn '
+    f'({grip(_HX["A"])[2]:.0f} cm).',
+    {'O': 'Die Unterarme strecken nach außen, bis die Arme waagerecht gestreckt sind: Hände 53 cm seitlich der Schultern '
+          'auf Schulterhöhe; kurz halten.',
+     'A': 'Zurück vor die Stirn.'},
+    'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_HX_KEYS),
+   {'cam': [0.0, -3.4, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 30},
+   props=G.mit_seil(_hx_l, math.dist([HX_ROLLE, 0.0, 2.10], world(grip(_HX['A'], 'R'))))
+   + G.mit_seil(_hx_r, math.dist([-HX_ROLLE, 0.0, 2.10], world(grip(_HX['A'], 'L'))))
+   + [CX['d_griff']('L'), CX['d_griff']('R')],
+   soll={'A': {'ellbogenR': (90, 2)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 145)}})
