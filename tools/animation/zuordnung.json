@@ -260,7 +260,7 @@
   "motion": "m-bench-press"
  },
  "ex-barbell-curls-lying-against-an-incline": {
-  "motion": "m-curl-incline"
+  "motion": "a-barbell-curls-lying-against-an-incline"
  },
  "ex-barbell-full-squat": {
   "motion": "a-barbell-full-squat"

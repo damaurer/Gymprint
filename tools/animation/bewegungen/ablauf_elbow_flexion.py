@@ -111,10 +111,12 @@ def _medial(sd, f, sup):
     return [-x for x in c] if sd == 'R' else c
 
 
-def curl_arm(p, sd, flex, turn=0.0, upper=None, bend=None, fwd=0.0, out=0.0, wrist=0.0):
+def curl_arm(p, sd, flex, turn=0.0, upper=None, bend=None, fwd=0.0, out=0.0, wrist=0.0, axis=None):
     """Arm sd: Oberarm in Weltrichtung upper (Standard senkrecht nach unten, um fwd Grad nach vorn und out Grad nach
     außen geschwenkt), Ellbogen um flex Grad in Richtung bend gebeugt (Standard vorn); Handfläche über turn
-    (0 Untergriff, 90 neutral, 180 Obergriff); wrist beugt das Handgelenk zur Handfläche hin (negativ: streckt)."""
+    (0 Untergriff, 90 neutral, 180 Obergriff); wrist beugt das Handgelenk zur Handfläche hin (negativ: streckt).
+    axis: Weltrichtung einer Stange; dann liegt die Griffachse genau entlang axis (Untergriff bei turn < 90, sonst
+    Obergriff)."""
     sx = 1 if sd == 'L' else -1
     if upper is None:
         a, o = math.radians(fwd), math.radians(out)
@@ -128,6 +130,9 @@ def curl_arm(p, sd, flex, turn=0.0, upper=None, bend=None, fwd=0.0, out=0.0, wri
     m = _medial(sd, f, sup)
     t = math.radians(turn)
     want = [math.cos(t) * sup[i] + math.sin(t) * m[i] for i in range(3)]
+    if axis is not None:
+        c_ = _cross(f, axis)
+        want = c_ if _dot(c_, want) >= 0 else [-x for x in c_]
     q = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, u), 'forearm' + sd: dir_to('forearm' + sd, f),
                    'hand' + sd: dir_to('hand' + sd, f)})
     q = set_palm(q, sd, want)
@@ -343,3 +348,96 @@ mv('ex-alternating-dumbbell-hammer-curl', _ADH,
    soll={'A': {'ellbogenR': (0, 3), 'knieR': 10, 'griffR': {'xyz': (None, None, 78), 'tol': 6}},
          'RO': {'ellbogenR': HC_FLEX, 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 136), 'tol': 5}},
          'LO': {'ellbogenL': HC_FLEX, 'ellbogenR': (0, 3)}})
+
+
+# ---------- Stangen ----------
+def bar_arms(p, flex, half, turn=0.0, fwd=0.0, pt='BB', axis=(1.0, 0.0, 0.0), out=None, bend=(0.0, -1.0, 0.0), **kw):
+    """Beide Hände an einer starren Stange: Griffmitten bei x = ±half. Der Oberarm ist so weit abgespreizt, dass die
+    gestreckten Arme die Griffbreite erreichen (out, sonst gerechnet); beim Beugen schwenkt die Beugerichtung um so viel
+    nach außen, dass die Griffbreite gleich bleibt. Griffachse entlang axis; Stangenmitte als Pose-Punkt pt."""
+    for sd, sx in (('R', -1), ('L', 1)):
+        S = joint(p, 'upperarm' + sd)
+        o = math.degrees(math.asin(max(-1.0, min(1.0, (half - abs(S[0])) / CA['_arm_len'](sd))))) if out is None else out
+
+        def arm(beta):
+            c, s_ = math.cos(math.radians(beta)), math.sin(math.radians(beta))
+            bd = [sx * s_ * abs(bend[1]) + c * bend[0], c * bend[1], c * bend[2]]
+            return curl_arm(p, sd, flex, turn, fwd=fwd, out=o, bend=bd, axis=axis, **kw)
+        if flex < 1e-3:
+            p = arm(0.0)
+            continue
+        lo, hi = -70.0, 70.0
+        for _ in range(32):
+            m = (lo + hi) / 2
+            if abs(grip(arm(m), sd)[0]) < half:
+                lo = m
+            else:
+                hi = m
+        p = arm((lo + hi) / 2)
+    gl, gr = grip(p, 'L'), grip(p, 'R')
+    return dict(p, **{pt + 'x': 0.0, pt + 'y': round((gl[1] + gr[1]) / 2, 4), pt + 'z': round((gl[2] + gr[2]) / 2, 4)})
+
+
+PLATE_10 = (0.165, 0.025, '#2E8B57')         # Stahlscheibe 10 kg, Ø 33 cm, grün
+PLATE_5 = (0.115, 0.02, '#24272F')
+
+
+def barbell(plate=PLATE_10, pt='BB'):
+    return G.langhantel(pt, scheibe=plate)
+
+
+# ---------- Spider Curl: Bauchlage auf der Schrägbank 45° ----------
+# Hantelbank umgedreht (Lehne steigt nach vorn, wie Rudern brustgestützt #2606), Brust auf dem Rückenpolster,
+# Schultergelenke 115 cm vor der Oberkante (SP_S entlang der Lehne), Füße hinter der Bank am Boden, Knie 20°.
+# Arme hängen senkrecht; Beugen bis die Stange 20 cm vor den Schultern ist (Ellbogen SP_FLEX).
+HP = _load('ablauf_horizontal_pull')
+SP_S = 1.01
+SP_ANK = 0.10
+
+
+def sp_body(sh_s=None, ank=None):
+    from ablauf_lib import ankle_to, body
+    deg = 45
+    a = math.radians(deg)
+    lean = 90.0 - deg
+    p0 = body((0.0, 0.0, 1.0), lean, head=lean - 25)
+    S0, H0 = joint(p0, 'upperarmR'), (0.0, 0.0, 1.0)
+    u = (math.cos(a), math.sin(a))
+    along = (-(S0[1] - H0[1])) * u[0] + (S0[2] - H0[2]) * u[1]
+    py, pz = HP['ics_pad'](deg, (SP_S if sh_s is None else sh_s) - along)
+    hip = (0.0, py + HP['ICS_D'] * math.sin(a), pz + HP['ICS_D'] * math.cos(a))
+    p = body(hip, lean, head=lean - 25)
+    ay = hip[1] + (SP_ANK if ank is None else ank)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = ankle_to(p, sd, [sx * HP['ICS_FOOT_X'], ay, 0.088], pole=(sx * 0.3, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.1, -0.99, -0.12])
+    return p
+
+
+def sp_props():
+    return [HP['_spiegel'](o) for o in G.hantelbank(45, 0.0, (-HP['ICS_PIVOT_Y'], 0.44))]
+
+
+SP_CAM = cam_front_right(60, 1.00, target=(0.0, -0.30, 0.85))     # im Profil verdecken die Scheiben das Gesicht
+
+
+# ---------- #2806 Langhantelcurl liegend auf der Schrägbank (Spider mit gerader Stange) ----------
+SP_FLEX = 130.0
+
+
+def spb_pose(v, half=0.24, flex=SP_FLEX):
+    return bar_arms(sp_body(), flex * v, half, 0.0)
+
+
+_SPB, _SPB_SEQ = track(spb_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-barbell-curls-lying-against-an-incline', _SPB,
+   ('Hantelbank umgedreht, Lehne 45°: Brust auf dem Polster, Schultergelenke knapp vor der Oberkante (124 cm), '
+    'Beine fast gestreckt, Füße hinter der Bank am Boden; Langhantel im Untergriff, Handmitten 48 cm, Arme hängen '
+    'senkrecht.',
+    {'O': 'Ellbogen beugt auf 130°, die Stange steigt im Bogen nach vorn oben vor die Schultern; kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme senkrecht, Brust auf dem Polster.',
+    'Brust auf dem Polster, Füße am Boden.'),
+   seq_of(_SPB_SEQ), SP_CAM, props=sp_props() + barbell(PLATE_5),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'schulterR': (None, None, 124), 'griffR': (None, None, 64)},
+         'O': {'ellbogenR': SP_FLEX, 'ellbogenL': SP_FLEX, 'griffR': (None, None, 116)}})
