@@ -4137,7 +4137,7 @@
   "motion": "m-straight-arm-rope"
  },
  "ex-straight-bar-bench-mid-rows": {
-  "motion": "m-row-bench-stand"
+  "motion": "a-straight-bar-bench-mid-rows"
  },
  "ex-straight-bar-cable-curls": {
   "motion": "m-curl-stand"

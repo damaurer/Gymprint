@@ -2951,3 +2951,41 @@ mv('ex-smith-machine-bent-over-row', _SBR,
    seq_of(_SBR_KEYS),
    {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.70], 'lens': 32},
    props=G.multipresse(round(SBR_Y, 4), 'BB', scheiben=1))
+
+
+# ---------- #2644 Rudern auf der Bank mit gerader Stange ----------
+# Stand auf der Flachbank (44 cm), Oberkörper waagrecht; mit gestreckten Armen reicht die Hand nur dann bis zur Stange
+# auf dem Polster (46 cm, 2 cm über den Sohlen), wenn die Knie 98° gebeugt sind (Schultergelenke 106 cm). Die Stange
+# liegt senkrecht unter den Schultergelenken (Fußspitzen 10 cm dahinter) und steigt senkrecht an die Brust (92 cm).
+SBM_BENCH = 0.44
+SBM_KNEE, SBM_LEAN, SBM_HY = 98.16, 84.0, 0.1786
+SBM_LOW, SBM_TOP = 0.46, 0.92
+
+
+def sbm_body():
+    p = OL['lb_body'](SBM_KNEE, SBM_LEAN, SBM_HY, x=0.125, out=0.0)
+    return dict(p, dz=p['dz'] + SBM_BENCH)
+
+
+SBM_Y = round(sum(joint(sbm_body(), 'upperarm' + s)[1] for s in 'LR') / 2, 4)
+
+
+def sbm_pose(e):
+    e = round(e, 4)
+    p = retract(sbm_body(), 8.0 * e)
+    bar = [0.0, SBM_Y, SBM_LOW + (SBM_TOP - SBM_LOW) * e]
+    return OL['lb_set'](p, bar, 0.25, pole=lambda sx: [sx * 0.6, 0.9, 0.7])
+
+
+_SBM, _SBM_KEYS = _updown(sbm_pose, 22, 7, 43)
+mv('ex-straight-bar-bench-mid-rows', _SBM,
+   ('Stand auf der Flachbank (44 cm), Fußspitzen 10 cm hinter der Langhantel auf dem Polsterende; Knie 98°, Oberkörper '
+    'waagrecht, Rücken gerade; Obergriff 50 cm, Arme gestreckt, Stange liegt auf (46 cm).',
+    {'O': 'Ziehen: Ellbogen nach hinten oben, Stange senkrecht vom Polster an die Brust (92 cm).',
+     'O2': 'Schulterblätter zusammen.',
+     'D38': 'Absenken, bis die Stange wieder auf dem Polster aufsetzt.'},
+    'Oberkörper.',
+    'Aufrichten.'),
+   seq_of(_SBM_KEYS),
+   {'cam': [-2.6, 1.6, 1.25], 'target': [0.0, 0.0, 0.75], 'lens': 32},
+   props=G.flachbank(0.0, round(SBM_Y + 0.59, 4)) + G.langhantel('BB', scheibe=BR_PLATE))
