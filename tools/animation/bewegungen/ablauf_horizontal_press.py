@@ -3746,3 +3746,38 @@ mv('ex-incline-push-up-reverse-grip', _IPR,
    seq_of(_IPR_KEYS),
    {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.70, 0.55], 'lens': 32},
    props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
+
+
+# ---------- #2978 Erhöhter Liegestütz breit ----------
+# Wie #2976 (Flachbank 44 cm quer, Brett von den Fußballen), Handmitten 85 cm auseinander, die linke 1 cm weiter links
+# (der linke Arm des Modells ist etwas länger, so sind oben beide Arme gestreckt). Oben 40,3° (Schultergelenke 95 cm),
+# unten derselbe Winkel wie #2976 (24,4°: Brust 4 cm über Kantenhöhe, Schultergelenke 63 cm).
+IPW_HX = {'L': 0.435, 'R': 0.415}
+IPW_TOP, IPW_LOW = 40.28, IPM_LOW
+
+
+def ipw_pose(e):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    a = IPW_TOP + (IPW_LOW - IPW_TOP) * round(e, 4)
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * IPW_HX[sd], JP['DP_HY'], up=0.44)
+    return p
+
+
+_IPW, _IPW_KEYS = _updown(ipw_pose, 29, 5, 19)
+_IPW['P'] = ipw_pose(0.0)
+_IPW_KEYS = _IPW_KEYS + [('P', 5)]
+mv('ex-incline-push-up-wide', _IPW,
+   ('Flachbank 44 cm quer; Hände flach auf dem Polster an der Kante, Handmitten 85 cm; auf den Fußballen, Körper gerade '
+    '40° geneigt, Arme gestreckt (Schultergelenke 95 cm).',
+    {'O': 'Senken als Brett, Ellbogen weit seitlich, bis die Brust 4 cm über der Bankkante ist (Schultergelenke 63 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_IPW_KEYS),
+   {'cam': [-2.4, -1.4, 0.85], 'target': [0.0, -0.70, 0.55], 'lens': 32},
+   props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
