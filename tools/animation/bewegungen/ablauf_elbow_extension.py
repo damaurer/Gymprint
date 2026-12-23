@@ -2231,7 +2231,7 @@ mv('ex-one-arm-overhead-cable-tricep-extension', _OC,
 # die Hantel dort fast senkrecht, der untere Kopf endet knapp über der Brust (bei 65 cm läge die Hantel in der Brust);
 # der Oberarm neigt sich dafür 12° zu den Füßen (sonst träfe der Kopf das Kinn), Ellbogen 112°.
 PD_E, PD_T = 111.7774, -8.7994          # solve2(Griff x, z von pd_arm, (10, 80), (112, -8))
-PD_TW = -90.0
+PD_TW = 90.0
 
 
 PD_FT = 12.0                            # Oberarm zu den Füßen geneigt (Hantel unten über der Brust, nicht am Kinn)
@@ -2282,3 +2282,4 @@ mv('ex-one-arm-pronated-dumbbell-triceps-extension', _PD,
    props=G.flachbank(0.0, FB_MID) + one_db_props('DB', 0.0475),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'griffR': (10, None, 80)}})
+
