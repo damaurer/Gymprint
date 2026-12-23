@@ -2822,3 +2822,56 @@ mv('ex-reverse-preacher-curl-close-grip', _PCR,
    props=scott_bank(PR_TOP, PR_SEAT) + sz_props(_PCR['A'], grip_half=SZ_INNER, plate=PLATE_5, pronated=True),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 84), 'tol': 3}},
          'O': {'ellbogenR': PCR_FLEX, 'griffR': {'xyz': (None, None, 126), 'tol': 2}}})
+
+
+# ---------- #2880 Enger Konzentrationscurl mit der Stange im Sitz ----------
+# Wie der Konzentrationscurl (Oberkörper 57° vor, Füße 80 cm), beide Ellbogen an den Oberschenkelinnenseiten; Untergriff
+# 20 cm. Die Ellbogen liegen so eng, dass die gestreckten Arme die Griffbreite schon haben (Stange 19 cm über dem Boden).
+# Eine 220-cm-Langhantel läge quer durch die Unterschenkel: kurze Hantelstange (50 cm, Ø 28 mm, zwei 5-kg-Scheiben).
+SCC_HALF = 0.10
+
+
+def scc_pose(v, pt='BB'):
+    p = cc_body()
+    flex = 140.0 * v
+    for sd, sx in (('R', -1), ('L', 1)):
+        S, E = joint(p, 'upperarm' + sd), cc_elbow(p, sd)
+        u = _n([E[i] - S[i] for i in range(3)])
+
+        def arm(b, q=p, u=u, sd=sd, sx=sx):
+            a = math.radians(b)
+            return curl_arm(q, sd, flex, 0.0, upper=u, bend=[-sx * math.sin(a), math.cos(a), 0.0], axis=(1.0, 0.0, 0.0))
+        lo, hi = -60.0, 60.0
+        for _ in range(30):
+            m = (lo + hi) / 2
+            if abs(grip(arm(m), sd)[0]) > SCC_HALF:
+                lo = m
+            else:
+                hi = m
+        p = arm((lo + hi) / 2)
+    gl, gr = grip(p, 'L'), grip(p, 'R')
+    return dict(p, **{pt + 'x': 0.0, pt + 'y': round((gl[1] + gr[1]) / 2, 4), pt + 'z': round((gl[2] + gr[2]) / 2, 4)})
+
+
+def kurze_stange(pt='BB', half=0.25, plate=PLATE_5):
+    def rel(a):
+        return {'at': 'p:' + pt, 'off': [a, 0.0, 0.0]}
+    out = [G.rohr(rel(-half), rel(half), 0.014, G.METALL, 0.9)]
+    for sg in (-1, 1):
+        out.append(G.rohr(rel(sg * 0.15), rel(sg * 0.17), 0.025, G.METALL, 0.9))
+        out.append({'t': 'line', 'from': rel(sg * 0.17), 'to': rel(sg * (0.17 + plate[1])), 'r': plate[0],
+                    'color': plate[2]})
+    return out
+
+
+_SCC, _SCC_SEQ = track(scc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-seated-close-grip-concentration-barbell-curl', _SCC,
+   ('Sitz quer auf der Flachbank, Füße 80 cm auseinander; Oberkörper 57° vor; beide Ellbogen an den '
+    'Oberschenkelinnenseiten 8 cm vor den Knien; kurze Hantelstange (50 cm, zwei 5-kg-Scheiben) im Untergriff 20 cm, '
+    'Arme gestreckt, Stange 19 cm über dem Boden.',
+    {'O': 'Ellbogen beugt 0 → 140°, die Stange steigt im Halbkreis Richtung Brust bis 77 cm; kurz halten.',
+     'A': 'Langsam senken bis zur Streckung; die Stange setzt nicht ab.'},
+    'Oberarme an den Beinen, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_SCC_SEQ), CC_CAM, props=G.flachbank(0.0, 0.05, laengs='x') + kurze_stange(),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (-10, None, 19), 'tol': 3}},
+         'O': {'ellbogenR': 140, 'ellbogenL': 140, 'griffR': {'xyz': (-10, None, 77), 'tol': 3}}})
