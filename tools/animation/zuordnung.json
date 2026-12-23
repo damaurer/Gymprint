@@ -417,7 +417,7 @@
   "motion": "m-rear-raise-head-bench"
  },
  "ex-bent-over-dumbbell-rows": {
-  "motion": "m-row-db"
+  "motion": "a-bent-over-dumbbell-rows"
  },
  "ex-bent-over-lateral-raises": {
   "motion": "m-rear-raise-seat75"

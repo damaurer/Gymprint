@@ -441,3 +441,49 @@ mv('ex-barbell-row-underhand', _BRU,
    seq_of(_BRU_KEYS),
    {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.80], 'lens': 32},
    props=G.langhantel('BB', scheibe=BR_PLATE))
+
+
+# ---------- Kurzhantelrudern vorgebeugt (#2594 und folgende) ----------
+# Fersen 30 cm, Knie 20°, Oberkörper 75° vor (DR_LEAN, gemessen), Becken 30 cm zurück; Neutralgriff, Arme hängen unter
+# den Schultern. Zug: erst senkrecht, dann nach hinten oben, Hanteln neben die Hüfte (78 cm, 5 cm neben dem Rumpf).
+DR_LEAN = 72.0                                 # gemessen Rumpf 75°
+DR_HY = 0.30
+
+
+def dr_body(lean=DR_LEAN, hy=DR_HY):
+    return OL['lb_body'](20.0, lean, hy, x=0.15, out=0.0)
+
+
+def dr_target(p, sd, e, top=0.78, side=0.20, fwd=0.05):
+    """e = 0 Arm gestreckt senkrecht unter der Schulter, 1 Hantel neben der Hüfte (Höhe top, side neben der Mitte,
+    fwd vor dem Hüftgelenk)."""
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    H = joint(p, 'thigh' + sd)
+    b = [S[0], S[1], S[2] - CA['_arm_len'](sd) + 1e-4]
+    t = [sx * side, H[1] - fwd, top]
+    c = [b[0], b[1], t[2]]
+    return [(1 - e) ** 2 * b[i] + 2 * e * (1 - e) * c[i] + e * e * t[i] for i in range(3)]
+
+
+def dr_pose(er, el=None, **kw):
+    p = dr_body()
+    for sd, e in (('R', er), ('L', er if el is None else el)):
+        sx = 1 if sd == 'L' else -1
+        e = round(e, 4)
+        p = CA['arm_exact'](p, sd, dr_target(p, sd, e, **kw), [sx * 0.3, 0.6 + 0.3 * e, 0.4 + 0.4 * e])
+    return p
+
+
+# ---------- #2594 Vorgebeugtes Kurzhantelrudern ----------
+_DRB, _DRB_KEYS = _updown(dr_pose, 22, 7, 43)
+mv('ex-bent-over-dumbbell-rows', _DRB,
+   ('Zwei Kurzhanteln 16 kg; Fersen 30 cm, Knie 20°, Oberkörper 75° vor, Rücken gerade; Neutralgriff, Arme hängen '
+    'unter den Schultern.',
+    {'O': 'Ziehen: Ellbogen nach hinten, Hanteln im Bogen neben die Hüfte (78 cm, 5 cm neben dem Rumpf); kurz halten.',
+     'D47': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Aufrichten.'),
+   seq_of(_DRB_KEYS),
+   {'cam': [-3.0, 0.0, 0.80], 'target': [0.0, -0.05, 0.70], 'lens': 35},
+   props=[{'t': 'dumbbells', 'axis': 'y'}])
