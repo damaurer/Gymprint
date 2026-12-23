@@ -1400,3 +1400,39 @@ mv('ex-high-row', _HRW,
    seq_of(_HRW_KEYS),
    {'cam': [-0.9, -3.2, 1.10], 'target': [0.15, 0.0, 0.95], 'lens': 32},
    props=hrw_props())
+
+
+# ---------- #2611 Incline Bench Pull ----------
+# Lage wie #2606 (ics_body, Schrägbank 30°, Brust auf der Lehne). Obergriff, Hantelachsen quer in einer Linie,
+# Ellbogen nach außen gedreht. Zug: Oberarme 90° abgespreizt seitlich hoch, bis die Ellbogen auf Höhe der Schultern
+# stehen; Unterarme senkrecht, Hanteln unter den Ellbogen.
+def ibp_pose(e):
+    from lib import fk
+    e = round(e, 4)
+    p = ics_body(30.0)
+    if e:
+        p = retract(p, 6.0 * e)
+    for sd, sx in (('R', -1), ('L', 1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        ua = math.dist(*[fk(p, ROOT0)['upperarm' + sd][i] for i in (0, 1)])
+        b = [S[0], S[1], S[2] - L]
+        t = [S[0] + sx * ua, S[1], S[2] - (L - ua)]
+        c = [t[0] - sx * 0.05, S[1], b[2] + 0.10]
+        g = [(1 - e) ** 2 * b[i] + 2 * e * (1 - e) * c[i] + e * e * t[i] for i in range(3)]
+        p = CA['arm_exact'](p, sd, g, [sx * 1.0, 0.0, 0.6])
+    return CA['twist_arms'](p, -90)
+
+
+_IBP, _IBP_KEYS = _updown(ibp_pose, 22, 7, 43)
+mv('ex-incline-bench-pull', _IBP,
+   ('Schrägbank 30°, Sitz 0°; bäuchlings, Brust auf der Lehne, Füße breit am Boden hinter der Bank, Knie 20°; Arme '
+    'hängen senkrecht, Obergriff (Hantelachsen in einer Linie), Ellbogen nach außen gedreht.',
+    {'O': 'Ziehen: Oberarme 90° abgespreizt seitlich hoch, Ellbogen auf Höhe der Schultern, Unterarme senkrecht, '
+          'Hanteln unter den Ellbogen; kurz halten.',
+     'D47': 'Absenken, bis die Arme senkrecht hängen.'},
+    'Brust am Polster.',
+    'Ellbogen nach hinten zur Hüfte.'),
+   seq_of(_IBP_KEYS),
+   {'cam': [-2.0, -1.9, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 32},
+   props=ics_props(30)[:-1] + [{'t': 'dumbbells'}])

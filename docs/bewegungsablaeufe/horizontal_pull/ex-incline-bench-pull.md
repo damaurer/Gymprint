@@ -13,11 +13,12 @@ ziehen.
 
 ## Ausgangsposition
 
-Bäuchlings auf der Lehne; Arme hängen senkrecht, Obergriff (Hantelachsen in einer Linie), Ellbogen nach außen gedreht.
+Bäuchlings auf der Lehne wie [Kurzhantelrudern auf der Schrägbank](ex-dumbbell-incline-row.md) (Schultergelenke
+93 cm); Arme hängen senkrecht, Obergriff (Hantelachsen in einer Linie), Ellbogen nach außen gedreht.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Ziehen (0,0–0,9 s):** Ellbogen 90° abgespreizt nach oben bis auf Höhe der Schultern; Hanteln 28 → 62 cm, unter den
+1. **Ziehen (0,0–0,9 s):** Ellbogen 90° abgespreizt nach oben bis auf Höhe der Schultern; Hanteln 32 → 62 cm, unter den
    Ellbogen; Unterarme senkrecht.
 2. **Oben (0,9–1,2 s).**
 3. **Absenken (1,2–3,0 s).**
@@ -26,7 +27,7 @@ Bäuchlings auf der Lehne; Arme hängen senkrecht, Obergriff (Hantelachsen in ei
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | 52 cm | 88 cm, seitlich | Bogen seitlich |
+| Ellbogen | 64 cm | 94 cm, seitlich | Bogen seitlich |
 
 ## Bleibt ruhig
 

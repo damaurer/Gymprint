@@ -1881,8 +1881,7 @@
   "motion": "m-incline-db"
  },
  "ex-incline-bench-pull": {
-  "gear": "dumbbell",
-  "motion": "m-row-incline-t"
+  "motion": "a-incline-bench-pull"
  },
  "ex-incline-bench-reverse-fly": {
   "motion": "m-reverse-fly-incline"
