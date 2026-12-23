@@ -1830,7 +1830,7 @@
   "motion": "m-kneel-hip-flexor"
  },
  "ex-hipthrust": {
-  "motion": "m-hip-thrust"
+  "motion": "a-hipthrust"
  },
  "ex-hollowhold": {
   "motion": "a-hollowhold"

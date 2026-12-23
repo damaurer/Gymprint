@@ -16,7 +16,7 @@ Wie Beckenheben.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–0,6 s):** explosiv, Becken 15 → 48 cm.
+1. **Drücken (0,0–0,6 s):** explosiv, Becken 15 → 52 cm (Rumpf waagrecht auf dem Polster).
 2. **Halten (0,6–1,2 s).**
 3. **Senken (1,2–3,0 s).**
 
@@ -24,7 +24,7 @@ Wie Beckenheben.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 30 cm | 60 cm | senkrecht |
+| Stange | 28 cm | 65 cm | schräg nach vorn oben (19 cm) |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Hohlkreuz.
 
 ## Kamera
 
-Profil von rechts, Höhe 50 cm.
+Vorn rechts 40°, Höhe 105 cm (im Profil verdeckt die Scheibe Becken und Rumpf).

@@ -2294,3 +2294,22 @@ mv('ex-hip-thrust', _HTB,
    + [G.rohr({'at': 'p:BB', 'off': [-0.20, 0.0, 0.0]}, {'at': 'p:BB', 'off': [0.20, 0.0, 0.0]}, 0.045, G.POLSTER)],
    ground='none',
    soll={'A': {'huefteR': (81, 3)}, 'O': {'huefteR': (7, 3)}})
+
+
+# ---------- #2533 Hip Thrust explosiv ----------
+# Wie #2532 (htb_pose), explosiv hoch, langsam ab.
+_HTX, _HTX_KEYS = _updown(htb_pose, 14, 14, 43)
+mv('ex-hipthrust', _HTX,
+   ('Sitz am Boden, Schulterblätter an der Polsterkante einer quer stehenden Flachbank (44 cm); Langhantel mit Polster '
+    'über den Hüftbeugen, Hände 60 cm; Füße flach, Fersen 28 cm.',
+    {'U6': 'Explosiv über die Fersen drücken.',
+     'O': 'Oben: Rumpf waagrecht, Becken 52 cm; halten.',
+     'D46': 'Langsam senken.'},
+    'Schultern auf der Kante, Füße.',
+    'Hohlkreuz.'),
+   seq_of(_HTX_KEYS),
+   {'cam': [-2.3, -2.7, 1.05], 'target': [0.0, -0.45, 0.40], 'lens': 32},
+   props=ht_bench() + G.langhantel('BB', scheibe=DB_PLATE)
+   + [G.rohr({'at': 'p:BB', 'off': [-0.20, 0.0, 0.0]}, {'at': 'p:BB', 'off': [0.20, 0.0, 0.0]}, 0.045, G.POLSTER)],
+   ground='none',
+   soll={'A': {'huefteR': (81, 3)}, 'O': {'huefteR': (7, 3)}})
