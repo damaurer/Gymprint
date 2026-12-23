@@ -14,12 +14,12 @@ Fußplatte am Hebel mit Achse auf Hüfthöhe.
 
 ## Ausgangsposition
 
-Unterarme auf dem Polster, Rumpf 30° vorgeneigt; linkes Knie auf dem Kniepolster; rechter Fuß flach an der Platte, rechte
+Unterarme auf dem Polster, Rumpf 50° vorgeneigt (Schultern 130 cm, so erreichen die Ellbogen das Polster); linkes Knie auf dem Kniepolster; rechter Fuß flach an der Platte, rechte
 Hüfte 90°, Knie 90°.
 
 ## Ablauf (eine Wiederholung 3,0 s je Seite)
 
-1. **Drücken (0,0–1,2 s):** rechte Hüfte streckt 90 → 0°, Knie 90 → 20°; Platte schwenkt 60 cm nach hinten oben.
+1. **Drücken (0,0–1,2 s):** rechte Hüfte streckt 90 → 0°, Knie 90 → 20°; Platte schwenkt 75 cm nach hinten oben.
 2. **Oben (1,2–1,6 s).**
 3. **Zurück (1,6–3,0 s).**
 
@@ -27,7 +27,7 @@ Hüfte 90°, Knie 90°.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fußplatte | unter der Hüfte | 60 cm hinten oben | Bogen um die Achse |
+| Fußplatte | unter der Hüfte | 75 cm hinten, 20 cm höher | Bogen um die Achse (25 cm hinter der Hüfte) |
 
 ## Bleibt ruhig
 

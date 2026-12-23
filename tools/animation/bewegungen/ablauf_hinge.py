@@ -1731,3 +1731,105 @@ mv('ex-glute-drive', _GD,
    {'cam': [-2.6, -2.6, 0.90], 'target': [0.0, -0.55, 0.45], 'lens': 30},
    props=gd_props(), ground='none',
    soll={'A': {'knieR': (100, 3)}})
+
+
+# ---------- #2519 Glute-Kickback-Maschine ----------
+# Linkes Knie auf dem Kniepolster (50 cm), Oberschenkel senkrecht, Schienbein waagrecht auf dem Polster; Unterarme auf
+# dem Polster (100 cm), Rumpf 50° vorgeneigt (Schultern 130 cm, sonst erreichen die Ellbogen das Polster nicht). Der
+# rechte Fuß drückt die Platte am Hebel (Achse KM_PIV auf Hüfthöhe neben der Figur) auf einem Kreisbogen nach hinten
+# oben: Hüfte 90 → 0° zum Rumpf, Knie 90 → 20°.
+KM_LEAN = 50.0
+KM_PAD = (1.00, 0.50)
+
+
+def km_base():
+    from ablauf_lib import body
+    from lib import fk
+    p = body((0.0, 0.0, 1.0), KM_LEAN, head=KM_LEAN * 0.5)
+    p['thighL'] = dir_to('thighL', [0.0, 0.0, -1.0])
+    p['shinL'] = dir_to('shinL', [0.0, 1.0, 0.0])
+    p['footL'] = dir_to('footL', [0.0, 0.3, -1.0])
+    k = fk(p, ROOT0)['shinL'][0]
+    return dict(p, dz=p['dz'] + KM_PAD[1] + 0.055 - k[2])
+
+
+def km_leg(hip, knee):
+    """Fußgelenk rechts bei Hüftbeugung hip und Kniebeugung knee in der Sagittalebene (Winkel zum Rumpf)."""
+    p = km_base()
+    H = joint(p, 'thighR')
+    tt = math.radians(-KM_LEAN + hip)
+    ts = tt - math.radians(knee)
+    return [H[0], H[1] - 0.45 * math.sin(tt) - 0.402 * math.sin(ts), H[2] - 0.45 * math.cos(tt) - 0.402 * math.cos(ts)]
+
+
+def km_pivot():
+    """Achse auf Hüfthöhe, gleich weit vom Fuß am Anfang und am Ende."""
+    a, b = km_leg(90.0, 90.0), km_leg(0.0, 20.0)
+    z = joint(km_base(), 'thighR')[2]
+    y = _bis(lambda y: math.hypot(y - a[1], z - a[2]) - math.hypot(y - b[1], z - b[2]), -1.0, 1.0)
+    return [a[0], y, z]
+
+
+KM_PIV = None
+
+
+def km_pose(e):
+    from ablauf_lib import ankle_to
+    from ablauf_carry import arm_exact
+    global KM_PIV
+    e = round(e, 4)
+    if KM_PIV is None:
+        KM_PIV = km_pivot()
+    p = km_base()
+    a, b = km_leg(90.0, 90.0), km_leg(0.0, 20.0)
+    r = math.hypot(a[1] - KM_PIV[1], a[2] - KM_PIV[2])
+    w0 = math.atan2(a[2] - KM_PIV[2], a[1] - KM_PIV[1])
+    w1 = math.atan2(b[2] - KM_PIV[2], b[1] - KM_PIV[1])
+    w = w0 + (w1 - w0) * e
+    t = [a[0], KM_PIV[1] + r * math.cos(w), KM_PIV[2] + r * math.sin(w)]
+    p = ankle_to(p, 'R', t, pole=(0.0, -1.0, -0.6 + 0.9 * e))
+    k = joint(p, 'shinR')
+    sd = [(t[i] - k[i]) / 0.402 for i in range(3)]
+    f = [0.0, sd[2] * 0.94 + sd[1] * 0.34, -sd[1] * 0.94 + sd[2] * 0.34]          # Fuß ~90° zum Schienbein (leicht gestreckt)
+    p['footR'] = dir_to('footR', f)
+    c = [t[i] + sd[i] * 0.075 + f[i] * 0.07 for i in range(3)]                     # Mitte der Sohle an der Platte
+    S = joint(p, 'upperarmR')
+    for sd_, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd_, [sx * 0.16, S[1] - 0.30, KM_PAD[0] + 0.06], [sx * 0.3, 0.2, -1.0])
+    return dict(p, KPx=c[0], KPy=c[1], KPz=c[2], KWa=math.degrees(math.atan2(sd[2], sd[1])))
+
+
+def km_props():
+    P = KM_PIV
+    pz = KM_PAD[0] - 0.05
+    out = [G.quader(-0.40, 0.30, -0.80, 0.60, 0.0, 0.04, G.SCHWARZ),                                   # Grundrahmen
+           G.quader(-0.03, 0.17, -0.02, 0.42, KM_PAD[1] - 0.06, KM_PAD[1], G.POLSTER),                   # Kniepolster
+           G.quader(-0.30, 0.30, -0.62, -0.22, pz - 0.07, pz, G.POLSTER)]                                # Unterarmpolster
+    out.append(G.rohr([0.07, 0.20, 0.04], [0.07, 0.20, KM_PAD[1] - 0.06], 0.035, G.SCHWARZ))
+    out.append(G.rohr([0.0, -0.42, 0.04], [0.0, -0.42, pz - 0.07], 0.04, G.SCHWARZ))
+    for sx in (-1, 1):                                                                                  # Griffe vorn
+        out.append(G.rohr([sx * 0.20, -0.60, pz + 0.01], [sx * 0.20, -0.66, pz + 0.12], 0.016, '#2A2D33'))
+    pv = [-0.34, P[1], P[2]]
+    out.append(G.rohr([-0.34, P[1], 0.04], pv, 0.04, G.SCHWARZ))                                        # Lagerbock
+    out.append(G.rohr([-0.38, P[1], P[2]], [-0.26, P[1], P[2]], 0.05, G.METALL))                        # Achse
+    out.append(G.rohr([-0.28, P[1], P[2]], {'at': 'p:KP', 'off': [-0.17, 0.0, 0.0]}, 0.03, G.SCHWARZ))   # Hebel
+    out.append(G.rohr({'at': 'p:KP', 'off': [-0.17, 0.0, 0.0]}, {'at': 'p:KP', 'off': [-0.08, 0.0, 0.0]}, 0.025,
+                      G.SCHWARZ))
+    out.append({'t': 'box', 'loc': [0.0, 0.025, 0.0], 'scale': [0.08, 0.012, 0.11], 'color': '#3A3D44', 'pt': 'KP',
+                'tilt': 'KWa'})                                                                          # Fußplatte
+    return out
+
+
+_KM, _KM_KEYS = _updown(km_pose, 29, 10, 34)
+mv('ex-glute-kickback-machine', _KM,
+   ('An der Kickback-Maschine: Unterarme auf dem Polster, Rumpf 50° vorgeneigt; linkes Knie auf dem Kniepolster; rechter '
+    'Fuß flach an der Platte, Hüfte und Knie 90°.',
+    {'U12': 'Die Platte mit dem rechten Fuß nach hinten oben drücken, Hüfte streckt.',
+     'O': 'Oben: Hüfte in Linie mit dem Rumpf, Knie 20°.',
+     'D53': 'Zurück unter die Hüfte.'},
+    'Rumpf, Unterarme, Becken.',
+    'Hohlkreuz über die Hüftstreckung hinaus.'),
+   seq_of(_KM_KEYS),
+   {'cam': [-3.0, -0.6, 0.85], 'target': [0.0, 0.05, 0.70], 'lens': 32},
+   props=km_props(), ground='none',
+   soll={'A': {'huefteR': (90, 3), 'knieR': (90, 3)}, 'O': {'huefteR': (0, 3), 'knieR': (20, 3)}})

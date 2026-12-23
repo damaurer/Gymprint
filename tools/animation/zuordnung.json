@@ -1643,7 +1643,7 @@
   "motion": "m-kickback-bent"
  },
  "ex-glute-kickback-machine": {
-  "motion": "m-kickback-machine"
+  "motion": "a-glute-kickback-machine"
  },
  "ex-glutebridge": {
   "motion": "m-glute-bridge"
