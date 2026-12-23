@@ -1984,3 +1984,27 @@ mv('ex-lying-close-grip-barbell-triceps-press-to-chin', _PC,
    props=G.flachbank(0.0, PC_BENCH) + G.sz_stange('BB', 'x'),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': (None, None, 120)},
          'O': {'griffR': (None, None, 78)}})
+
+
+# ---------- #2765 Trizepsstrecken mit Kurzhanteln im Liegen ----------
+# Wie #2750 (Flachbank, Neutralgriff, Oberarme senkrecht, Hände 48 cm auseinander, gestreckt 120 cm); die Unterarme
+# senken die Hanteln im Bogen bis neben die Wangen (68 cm).
+LD_LOW = bis(lambda e: grip(ds_arms(fb_body(), e, DS_HX))[2] - 68.0, 90.0, 160.0)
+
+
+def ld_pose(e):
+    return ds_arms(fb_body(), round(LD_LOW * e, 3), DS_HX)
+
+
+_LD, _LD_KEYS = _updown(ld_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-lying-dumbbell-tricep-extension', _LD,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; zwei Kurzhanteln im Neutralgriff, Arme senkrecht, Hände 48 cm '
+    f'auseinander (Hanteln {grip(_LD["A"])[2]:.0f} cm).',
+    {'O': 'Die Oberarme bleiben senkrecht; die Unterarme senken die Hanteln im Bogen bis neben die Wangen (68 cm).',
+     'A': 'Strecken bis die Arme senkrecht stehen.'},
+    'Oberarme, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_LD_KEYS),
+   {'cam': [-2.8, 0.20, 0.80], 'target': [0.0, 0.20, 0.70], 'lens': 40},
+   props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
+         'O': {'griffR': (None, None, 68)}})

@@ -2457,7 +2457,7 @@
   "motion": "m-curl-lying-supine"
  },
  "ex-lying-dumbbell-tricep-extension": {
-  "motion": "m-tri-skull"
+  "motion": "a-lying-dumbbell-tricep-extension"
  },
  "ex-lying-face-down-plate-neck-resistance": {
   "motion": "m-neck-plate-prone"
