@@ -4516,7 +4516,7 @@
   "motion": "a-wide-grip-decline-barbell-pullover"
  },
  "ex-wide-grip-pull-up": {
-  "motion": "m-pullup-wide"
+  "motion": "a-wide-grip-pull-up"
  },
  "ex-wide-grip-pulldown": {
   "motion": "m-pulldown-wide"

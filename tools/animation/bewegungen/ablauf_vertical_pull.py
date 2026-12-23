@@ -3547,3 +3547,60 @@ mv('ex-wide-grip-decline-barbell-pullover', _WDP,
    props=wdp_props(), ground='none',
    soll={'A': {'ellbogenR': (2, 3), 'griffR': (None, -60, 96)},
          'O': {'ellbogenR': (2, 3), 'griffR': (None, -117, 39)}})
+
+
+# ---------- #2724 Klimmzug mit weitem Griff ----------
+# Wie #2701 (pul_*), Handmitten 80 cm: Schulterblätter nach unten (Rumpf steigt, Schultergelenke bleiben), dann Zug
+# bis 214 cm, Ellbogen seitlich nach unten.
+WGP_GRIPS = grips_bar(0.80)
+WGP_POLES = {'L': [1.0, 0.0, -0.3], 'R': [-1.0, 0.0, -0.3]}
+
+
+def wgp_pose(sh, up):
+    from ablauf_lib import body
+    p = body((0.0, 0.0, 1.0), 0.0)
+    if up:
+        p = shrug(p, 0.04 * up)
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] + sh[0] - m[0], dy=p['dy'] + sh[1] - m[1], dz=p['dz'] + sh[2] - m[2])
+    for sd in 'LR':
+        p = CA['arm_exact'](p, sd, list(WGP_GRIPS[sd]), WGP_POLES[sd])
+    return palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+
+
+WGP_Z0 = 1.6752                  # _bis: Ellbogen 3° im toten Hang
+
+
+def wgp_at(e):
+    e = round(e, 4)
+    return wgp_pose((0.0, 0.12 * e, WGP_Z0 + (PU_TOP - WGP_Z0) * e), 0.0)
+
+
+def wgp_poses():
+    keys = [(0, 'A', wgp_pose((0.0, 0.0, WGP_Z0), 1.0)), (7, 'S', wgp_at(0.0))]
+    for f in (12, 17, 22, 27):
+        keys.append((f, 'U%d' % f, wgp_at(0.5 - 0.5 * math.cos(math.pi * (f - 7) / 26))))
+    top = wgp_at(1.0)
+    keys += [(33, 'O', top), (40, 'O2', top)]
+    for f in (48, 56, 64, 72):
+        keys.append((f, 'D%d' % f, wgp_at(0.5 + 0.5 * math.cos(math.pi * (f - 40) / 41))))
+    keys += [(81, 'S2', keys[1][2]), (86, 'A2', keys[0][2])]
+    return timed(keys, 86)
+
+
+_WGP, _WGP_KEYS = wgp_poses()
+mv('ex-wide-grip-pull-up', _WGP,
+   ('Toter Hang an der Klimmzugstange, Obergriff, Handmitten 80 cm, Arme in V-Form; Schultergelenke 167 cm; Beine '
+    'gestreckt.',
+    {'S': 'Schulterblätter nach unten: die Schultergelenke bleiben, der Rumpf steigt 4 cm.',
+     'O': 'Zug: Ellbogen seitlich nach unten in der Körperebene; Schultergelenke 167 → 214 cm, Kinn über der Stange.',
+     'O2': 'Oben kurz.',
+     'D48': 'Absenken bis zur vollen Streckung …',
+     'A2': '… Schultern lösen.'},
+    'Beine gestreckt, kein Schwung.',
+    'Kippen; halbe Wiederholungen.'),
+   seq_of(_WGP_KEYS),
+   {'cam': [-0.4, -3.8, 1.70], 'target': [0.0, 0.0, 1.60], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'schulterR': (None, None, 167)}, 'S': {'schulterR': (None, None, 167)},
+         'O': {'schulterR': (None, -12, 214)}})
