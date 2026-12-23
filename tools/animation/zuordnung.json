@@ -2134,7 +2134,7 @@
   "motion": "a-kickstand-rdl"
  },
  "ex-kipping-muscle-up": {
-  "motion": "m-muscle-up-kip"
+  "motion": "a-kipping-muscle-up"
  },
  "ex-knee-across-the-body": {
   "motion": "m-knee-across"

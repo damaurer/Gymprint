@@ -1545,3 +1545,74 @@ mv('ex-inverted-lat-pull-down', _ILP,
    props=lz_props(_ILP['A']),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'griffR': (None, None, 166)},
          'O': {'griffR': (None, None, 112)}})
+
+
+# ---------- #2679 Muscle-up mit Kippschwung an den Turnringen ----------
+# Ringe (Handpunkte) bleiben auf 240 cm, 50 cm auseinander; der Körper bewegt sich: Hang im falschen Griff (Handflächen
+# zueinander) → Ausholen (Beine hinten, Hüfte gestreckt) → Kippen (Hüfte 60°, Brust zurück) → Zug (Ringe an die untere
+# Brust) → Übergang (Schultern rollen vor, Ellbogen über die Ringe) → Stütz (Arme gestreckt) → zurück.
+MU_Z = 2.40
+MU_HX = 0.25
+MU_GRIPS = {'L': (MU_HX, 0.0, MU_Z), 'R': (-MU_HX, 0.0, MU_Z)}
+
+
+def mu_pose(sh, lean, hip, knee, pole, head=0.0):
+    from ablauf_lib import body
+    p = bl_legs(body((0.0, 0.0, 1.0), lean, head=head), hip, knee)
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] + sh[0] - m[0], dy=p['dy'] + sh[1] - m[1], dz=p['dz'] + sh[2] - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, list(MU_GRIPS[sd]), [sx * pole[0], pole[1], pole[2]])
+    return palms(p, GRIP_WANT['neutral']['L'], GRIP_WANT['neutral']['R'])
+
+
+
+
+def mu_hang_z(y, lean=0.0, hip=0.0):
+    return _bis(lambda z: (_elbow(mu_pose((0.0, y, z), lean, hip, 0.0, (1.0, 0.3, 0.0)), 'L')
+                           + _elbow(mu_pose((0.0, y, z), lean, hip, 0.0, (1.0, 0.3, 0.0)), 'R')) / 2 - 3.0, 1.5, 2.0)
+
+
+MU_TOP = _bis(lambda z: (_elbow(mu_pose((0.0, 0.0, z), 0.0, 0.0, 0.0, (0.3, 1.0, 0.0)), 'L')
+                         + _elbow(mu_pose((0.0, 0.0, z), 0.0, 0.0, 0.0, (0.3, 1.0, 0.0)), 'R')) / 2 - 3.0, 2.95, 3.01)
+MU_KEYS = {
+    'A': lambda: mu_pose((0.0, 0.0, mu_hang_z(0.0)), 0.0, 0.0, 0.0, (1.0, 0.3, 0.0)),
+    'B': lambda: mu_pose((0.0, -0.08, mu_hang_z(-0.08, 5.0, -25.0)), 5.0, -25.0, 10.0, (1.0, 0.3, 0.0), head=-10.0),
+    'C': lambda: mu_pose((0.0, 0.10, mu_hang_z(0.10, -20.0, 50.0)), -20.0, 50.0, 10.0, (1.0, 0.3, 0.0), head=15.0),
+    'D': lambda: mu_pose((0.0, 0.08, 2.58), -15.0, 10.0, 5.0, (0.3, 1.0, -1.0)),
+    'E': lambda: mu_pose((0.0, -0.12, 2.62), 35.0, 35.0, 10.0, (0.3, 1.0, 0.6), head=10.0),
+    'F': lambda: mu_pose((0.0, 0.0, MU_TOP), 0.0, 0.0, 0.0, (0.3, 1.0, 0.0)),
+}
+
+
+def mu_poses():
+    seq = [(0, 'A', 'A'), (14, 'B', 'B'), (24, 'C', 'C'), (36, 'D', 'D'), (46, 'E', 'E'), (60, 'F', 'F'),
+           (72, 'E2', 'E'), (82, 'D2', 'D'), (96, 'A2', 'A')]
+    cache = {}
+    keys = []
+    for f, nm, k in seq:
+        if k not in cache:
+            cache[k] = MU_KEYS[k]()
+        keys.append((f, nm, cache[k]))
+    return timed(keys, 96)
+
+
+_MU, _MU_KEYS = mu_poses()
+mv('ex-kipping-muscle-up', _MU,
+   ('Hang an den Turnringen (Ringe 240 cm, 50 cm auseinander) im falschen Griff (Handgelenke über den Ringen, '
+    'Handflächen zueinander), Arme gestreckt, Schultergelenke 179 cm.',
+    {'B': 'Ausholen: Beine schwingen 38 cm nach hinten, Brust vor (Hohlkreuz).',
+     'C': 'Kippen: Beine schwingen nach vorn oben, Hüfte beugt; Kinn und Brust zurück.',
+     'D': 'Zug: Hüfte streckt kräftig, die Arme ziehen die Ringe an die untere Brust (Schultergelenke 258 cm).',
+     'E': 'Übergang: Schultern rollen nach vorn über die Ringe, Ellbogen gehen nach hinten oben.',
+     'F': 'Drücken in den Stütz: Arme gestreckt, Ringe neben den Hüften, Schultergelenke 300 cm.',
+     'E2': 'Zurück: über den Übergang …',
+     'A2': '… in den Hang.'},
+    'Ringe ruhig.',
+    'Hängenbleiben im Übergang; Ringe weit auseinander.'),
+   seq_of(_MU_KEYS),
+   {'cam': [-4.2, -0.40, 2.20], 'target': [0.0, 0.0, 2.25], 'lens': 36},
+   props=G.turnringe({'L': [MU_HX, 0.0, 3.90], 'R': [-MU_HX, 0.0, 3.90]}),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 179)},
+         'D': {'schulterR': (None, None, 258)},
+         'F': {'ellbogenR': (2, 3), 'schulterR': (None, None, 300)}})
