@@ -5092,3 +5092,63 @@ mv('ex-pushups-close-and-wide-hand-positions', _CWP,
     'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
    seq_of(_CWP_KEYS),
    {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})
+
+
+# ---------- #3011 Bankdrücken mit Reverse Bands ----------
+# Aufbau und Bahn wie #2917 (bp_*), Obergriff 62 cm, Langhantel 80 kg (je Seite 30 kg: 25 kg Ø 45 cm + 5 kg). Je Seite
+# ein langes Loop-Band (schwarz, mittel) über den oberen Längsholm des Racks (230 cm), 6 cm hinter dem vorderen Pfosten,
+# außen am Pfosten vorbei hinunter um die Hülse außen neben den Scheiben. Unten ist das Band am stärksten gedehnt und
+# zieht die Stange nach oben (Entlastung an der Brust), oben ist es nur leicht gespannt.
+RBB_GX = 0.31
+RBB_YB = bp_bottom_y(_BP_P, RBB_GX)
+RBB_SLEEVE = 0.80
+RBB_PLATE = (0.225, 0.06, '#2A2E37')
+RBB_PLATE5 = (0.115, 0.025, '#24272F')
+
+
+def rbb_pose(e):
+    e = round(e, 4)
+    return bp_arms(_BP_P, bp_bar_level(_BP_P, RBB_GX, e, yb=RBB_YB), RBB_GX, RBB_YB)
+
+
+def rbb_bands(rack_y, farbe='#16181D', breit=0.022, oben=2.28):
+    """Loop-Band je Seite über den Längsholm (x 63,75 cm) hinter dem vorderen Pfosten, außen am Pfosten (x 69 cm)
+    hinunter um die Hülse (x 80 cm)."""
+    out = []
+    ya = rack_y + 0.06
+    for sx in (-1, 1):
+        out.append(G.rohr([sx * 0.60, ya, oben + 0.035], [sx * 0.70, ya, oben + 0.035], 0.008, farbe))
+        for dy in (-breit / 2, breit / 2):
+            out.append(G.rohr([sx * 0.70, ya + dy, oben + 0.03],
+                              {'at': 'p:BB', 'off': [sx * RBB_SLEEVE, dy, 0.025]}, 0.0045, farbe))
+    return out
+
+
+def rbb_bar(p, plates=((RBB_PLATE, 0.69), (RBB_PLATE5, 0.75))):
+    out = G.langhantel('BB', scheibe=None)
+    for (r, d, c), a in plates:
+        for sg in (-1, 1):
+            out.append({'t': 'line', 'from': {'at': 'p:BB', 'off': [sg * a, 0.0, 0.0]},
+                        'to': {'at': 'p:BB', 'off': [sg * (a + d), 0.0, 0.0]}, 'r': r, 'color': c})
+    return out
+
+
+_RBB_TOP = bp_top(_BP_P, RBB_GX)
+_RBB_RACK_Y = round(_RBB_TOP[1] + 0.12, 4)
+_RBB, _RBB_KEYS = _updown(rbb_pose, 34, 5, 24)
+_RBB['P'] = rbb_pose(0.0)
+_RBB_KEYS = _RBB_KEYS + [('P', 9)]
+mv('ex-reverse-band-bench-press', _RBB,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Obergriff 62 cm, Langhantel '
+    '80 kg über den Schultergelenken, Arme gestreckt; je Seite ein schwarzes Loop-Band oben über den Rackholm und um '
+    'die Hülse, oben leicht gespannt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Ellbogen 45–60° abgespreizt, Unterarme senkrecht; '
+          'die Bänder dehnen sich und tragen einen Teil des Gewichts.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: die Bänder helfen unten, oben trägt die Stange ihr volles Gewicht; schräg zurück über die '
+            'Schultergelenke.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_RBB_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.95], 'lens': 28},
+   props=bp_props(_BP_P, _RBB_RACK_Y) + rbb_bar(None) + rbb_bands(_RBB_RACK_Y))

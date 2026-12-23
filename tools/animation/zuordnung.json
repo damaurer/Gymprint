@@ -3119,7 +3119,7 @@
   "motion": "a-return-push-from-stance"
  },
  "ex-reverse-band-bench-press": {
-  "motion": "m-bench-press-reverse-band"
+  "motion": "a-reverse-band-bench-press"
  },
  "ex-reverse-band-box-squat": {
   "motion": "a-reverse-band-box-squat"

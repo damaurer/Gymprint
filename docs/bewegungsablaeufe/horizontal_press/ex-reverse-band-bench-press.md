@@ -8,11 +8,11 @@ Bankdrücken mit Reverse Bands: Bänder vom Rack-Oberteil an die Stangenenden en
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md) 80 kg; zwei [Bänder](../geraete/band.md) oben am [Rack](../geraete/rack.md)
+[Langhantel](../geraete/langhantel.md) 80 kg (je Seite 25 kg Ø 45 cm und 5 kg); [Flachbank](../geraete/flachbank.md) 44 cm im [Rack](../geraete/rack.md), J-Haken 105 cm, Sicherheitsablagen 60 cm; je Seite ein langes schwarzes Loop-[Band](../geraete/band.md) (mittel) über den oberen Längsholm des Racks (230 cm), 6 cm hinter dem vorderen Pfosten, außen am Pfosten vorbei senkrecht hinunter um die Hülse außen neben den Scheiben
 
 ## Ausgangsposition
 
-Wie [Bench Press](ex-bench.md); Obergriff 62 cm; Bänder unten gespannt, oben locker.
+Rückenlage auf der Bank, Augen unter der Stange, Füße flach, Knie 90°; Gesäß, Schulterblätter und Hinterkopf auf der Bank. Obergriff 62 cm, Stange ausgehoben 113 cm über den Schultergelenken, Arme gestreckt. Bänder oben nur leicht gespannt; je tiefer die Stange, desto stärker dehnen sie sich und tragen einen Teil des Gewichts.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,8 +25,9 @@ Wie [Bench Press](ex-bench.md); Obergriff 62 cm; Bänder unten gespannt, oben lo
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 112 cm, über den Schultern | 68 cm, auf der unteren Brust (Brustbeinspitze) | leicht schräger Bogen (J-Form), 8 cm nach Fußrichtung unten |
-| Ellbogen | seitlich gestreckt | 48 cm, knapp unter Bankhöhe | Bogen nach unten außen |
+| Stange | 113 cm, über den Schultergelenken | 68 cm, auf der unteren Brust (Brustbeinspitze) | leicht schräger Bogen (J-Form), 19 cm Richtung Füße |
+| Ellbogen | seitlich gestreckt | 37 cm, 7 cm unter Bankhöhe, senkrecht unter den Händen | Bogen nach unten außen |
+| Bänder | 117 cm vom Holm bis zur Hülse | 165 cm | dehnen sich gerade mit der Stange |
 
 ## Bleibt ruhig
 
@@ -38,4 +39,4 @@ Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 90 cm.
+Vorn rechts vom Fußende, Höhe 170 cm (im Profil verdecken die Rackpfosten Arme und Bänder).
