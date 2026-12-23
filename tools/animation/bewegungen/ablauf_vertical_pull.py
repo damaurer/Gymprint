@@ -2093,3 +2093,64 @@ mv('ex-modified-pulldown', _MP,
    props=mp_props(_MP['A']),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (46, 3), 'griffR': (None, None, 151)},
          'O': {'griffR': (None, None, 112)}})
+
+
+# ---------- #2690 Muscle-up an der Stange ----------
+# Hände fest auf der Stange (Obergriff 50 cm, falscher Griff); der Körper wechselt: toter Hang (Beine 15° vorn) →
+# Zug bis die untere Brust hinter der Stange ist → Übergang (Oberkörper kippt über die Stange) → Stütz (Schultern vor,
+# Hüfte hinter der Stange) → zurück. Wie mu_pose, Griffpunkte auf BAR.
+BMU_GRIPS = grips_bar(0.50)
+
+
+def bmu_pose(sh, lean, hip, knee, pole, want, head=0.0):
+    from ablauf_lib import body
+    p = bl_legs(body((0.0, 0.0, 1.0), lean, head=head), hip, knee)
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] + sh[0] - m[0], dy=p['dy'] + sh[1] - m[1], dz=p['dz'] + sh[2] - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, list(BMU_GRIPS[sd]), [sx * pole[0], pole[1], pole[2]])
+    return palms(p, want)
+
+
+BMU_HANG_Z = dead_hang_z(BMU_GRIPS, legs=lambda p: bl_legs(p, 15.0, 0.0))
+BMU_KEYS = {
+    'A': lambda: bmu_pose((0.0, 0.0, BMU_HANG_Z), 0.0, 15.0, 0.0, (1.0, 0.3, 0.0), (0.0, -1.0, 0.0)),
+    'P': lambda: bmu_pose((0.0, 0.15, 2.40), -10.0, 20.0, 5.0, (0.3, 1.0, -0.8), (0.0, -1.0, 0.0)),
+    'T': lambda: bmu_pose((0.0, -0.05, 2.45), 45.0, 30.0, 10.0, (0.3, 1.0, 0.6), (0.0, -0.3, -1.0), head=10.0),
+    'F': lambda: bmu_pose((0.0, -0.10, 2.80), 23.0, 5.0, 0.0, (0.3, 1.0, 0.0), (0.0, 0.0, -1.0)),
+}
+
+
+def bmu_poses():
+    seq = [(0, 'A', 'A'), (17, 'P', 'P'), (26, 'T', 'T'), (43, 'F', 'F'), (53, 'F2', 'F'), (68, 'T2', 'T'),
+           (80, 'P2', 'P'), (96, 'A2', 'A')]
+    cache = {}
+    keys = []
+    for f, nm, k in seq:
+        if k not in cache:
+            cache[k] = BMU_KEYS[k]()
+        keys.append((f, nm, cache[k]))
+    return timed(keys, 96)
+
+
+_BMU, _BMU_KEYS = bmu_poses()
+mv('ex-muscleup', _BMU,
+   ('Toter Hang an der Klimmzugstange (223 cm), Obergriff schulterbreit im falschen Griff (Handgelenke etwas über der '
+    'Stange), Beine 15° vorn; Schultergelenke 163 cm.',
+    {'P': 'Explosiver Zug: Ellbogen beugen, Hüfte 20° gebeugt; die untere Brust erreicht die Stange '
+          '(Schultergelenke 240 cm, 15 cm hinter der Stange).',
+     'T': 'Übergang: Oberkörper kippt über die Stange, Ellbogen nach hinten oben, Hände drehen über die Stange '
+          '(Schultergelenke 245 cm, vor der Stange).',
+     'F': 'Drücken in den Stütz: Ellbogen strecken, Hüfte an der Stange (Schultergelenke 280 cm).',
+     'F2': 'Oben kurz.',
+     'T2': 'Zurück: Ellbogen beugen, Oberkörper hinter die Stange …',
+     'A2': '… in den Hang.'},
+    'Stange.',
+    'Schwung aus den Beinen; ein Arm nach dem anderen.'),
+   seq_of(_BMU_KEYS),
+   {'cam': [-2.9, -2.6, 2.00], 'target': [0.0, -0.05, 1.95], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)},
+         'P': {'schulterR': (None, -15, 240)},
+         'T': {'schulterR': (None, None, 245)},
+         'F': {'schulterR': (None, None, 280)}})
