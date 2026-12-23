@@ -2624,3 +2624,35 @@ mv('ex-recruitment-pulls', _RPL,
     'Alles; nur Spannung.', 'Füße flach am Boden, Fersen bleiben unten.'),
    seq_of(_RPL_SEQ), cam_front_right(140, 2.00, dist=3.0, target=(0.0, -0.05, 1.35)), props=rp_props(),
    soll={'A': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 185 + STAND_DZ), 'tol': 3}}})
+
+
+# ---------- #2873 Langhantelcurl im Obergriff (Grundlage auch für #2876) ----------
+# Wie der Langhantelcurl, Obergriff 48 cm, Langhantel 20 kg ohne Scheiben; gebeugt wird, bis die Stange 135 cm hoch steht.
+def rc_flex(z):
+    lo, hi = 90.0, 160.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(bc_pose(1.0, flex=m, turn=180.0), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+RC_FLEX = rc_flex(1.35 + STAND_DZ / 100)
+
+
+def rc_pose(v):
+    return bc_pose(v, flex=RC_FLEX, turn=180.0)
+
+
+RC_TEXT = ('Stand, Fersen 25 cm, Knie locker; Langhantel 20 kg im Obergriff (Handrücken nach vorn), Handmitten 48 cm; '
+           'Arme gestreckt, Stange vor den Oberschenkeln (78 cm).',
+           {'O': f'Ellbogen beugt auf {RC_FLEX:.0f}°, die Stange steigt im Halbkreis bis 135 cm, die Handgelenke bleiben '
+                 'gerade; kurz halten.',
+            'A': 'Senken bis zur vollen Streckung.'},
+           'Oberarme, Handgelenke, Rumpf.', 'Füße flach am Boden.')
+RC_SOLL = {'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 78 + STAND_DZ), 'tol': 4}},
+           'O': {'ellbogenR': RC_FLEX, 'griffR': {'xyz': (None, None, 135 + STAND_DZ), 'tol': 2}}}
+_RBC, _RBC_SEQ = track(rc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 43, 0.0)])
+mv('ex-reverse-barbell-curl', _RBC, RC_TEXT, seq_of(_RBC_SEQ), BC_CAM, props=barbell(None), soll=RC_SOLL)
