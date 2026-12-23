@@ -3942,10 +3942,10 @@
   "motion": "m-press-neck-stand"
  },
  "ex-standing-bent-over-one-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-kickback-one"
+  "motion": "a-standing-bent-over-one-arm-dumbbell-triceps-extension"
  },
  "ex-standing-bent-over-two-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-kickback"
+  "motion": "a-standing-bent-over-two-arm-dumbbell-triceps-extension"
  },
  "ex-standing-bicep-curl": {
   "motion": "m-curl-stand"

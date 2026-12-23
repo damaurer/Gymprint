@@ -2845,3 +2845,48 @@ mv('ex-speed-band-overhead-triceps', _SBT,
    {'cam': [-3.0, -1.4, 1.60], 'target': [0.0, 0.15, 1.20], 'lens': 32},
    props=G.hantelbank(0, 0.0, (SBT_PIVOT, 0.44)) + band_two(SBT_ANCHOR_Y, 0.05, 0.10),
    soll={'A': {'griffR': (None, None, 150)}, 'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 202)}})
+
+
+# ---------- #2785 Einarmiges Trizepsstrecken stehend vorgebeugt ----------
+# Wie #2744 (Stand hüftbreit, Knie 20°, Oberkörper 75° vor), linke Hand auf dem linken Knie; rechter Oberarm waagerecht
+# nach hinten am Rumpf, Unterarm hängt, Kurzhantel im Neutralgriff: Griff 71 → 104 cm (Beschreibung 67 → 100 berichtigt).
+def sbs1_pose(e):
+    p = st_body(DK_LEAN, None, DK_KNEE)
+    p = CX['fly_upper'](p, 'R', [0.0, 1.0, 0.0], round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
+    p = CA['twist_arms'](p, -90.0, 'R')
+    p = one_db(p, world(grip(p, 'R')), db_axis_sag(p, 'R'), pre='DR', half=0.0665, head=0.088)
+    K = joint(p, 'shinL')
+    return CA['arm_exact'](p, 'L', [K[0] + 0.01, K[1] - 0.03, K[2] + 0.07], [0.6, 0.2, 0.6])
+
+
+_SBS1, _SBS1_KEYS = _updown(sbs1_pose, s(0.9), s(0.5), s(1.6))
+mv('ex-standing-bent-over-one-arm-dumbbell-triceps-extension', _SBS1,
+   ('Stand hüftbreit, Knie 20°, Oberkörper 75° vor, Rücken gerade; linke Hand auf dem linken Knie; rechter Oberarm '
+    'waagerecht nach hinten am Rumpf, Unterarm hängt senkrecht, Kurzhantel im Neutralgriff '
+    f'(Griff {grip(_SBS1["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen strecken, bis der Arm ganz waagerecht ist; die Hantel schwenkt im Viertelkreis nach hinten oben bis auf '
+          f'Ellbogenhöhe ({grip(_SBS1["O"])[2]:.0f} cm); kurz halten.',
+     'A': 'Zurück, Unterarm hängt.'},
+    'Rechter Oberarm, Rumpf, linke Hand am Knie.', 'Füße am Boden.'),
+   seq_of(_SBS1_KEYS),
+   {'cam': [-2.7, 0.1, 0.90], 'target': [0.0, 0.0, 0.75], 'lens': 40},
+   props=one_db_props('DR', 0.0475),
+   soll={'A': {'ellbogenR': (90, 2), 'rumpf': (75, 2), 'griffR': (None, None, 71)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 104)}})
+
+
+# ---------- #2786 Beidarmiges Trizepsstrecken stehend vorgebeugt ----------
+# Wie #2744 mit Handflächen zum Körper (Neutralgriff): Griff 71 → 104 cm (Beschreibung 67 → 100 berichtigt).
+_SBS2, _SBS2_KEYS = _updown(dk_pose, s(0.9), s(0.5), s(1.6))
+mv('ex-standing-bent-over-two-arm-dumbbell-triceps-extension', _SBS2,
+   ('Stand hüftbreit, Knie 20°, Oberkörper 75° vor, Rücken gerade; zwei Kurzhanteln, Handflächen zum Körper; Oberarme '
+    f'waagerecht nach hinten am Rumpf, Unterarme hängen senkrecht (Griff {grip(_SBS2["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen strecken, bis die Arme ganz waagerecht sind; die Hanteln schwenken im Viertelkreis nach hinten oben '
+          f'bis auf Ellbogenhöhe ({grip(_SBS2["O"])[2]:.0f} cm); kurz halten.',
+     'A': 'Zurück, Unterarme hängen.'},
+    'Oberarme, Rumpf.', 'Füße am Boden.'),
+   seq_of(_SBS2_KEYS),
+   {'cam': [-2.7, 0.1, 0.90], 'target': [0.0, 0.0, 0.75], 'lens': 40},
+   props=one_db_props('DL', 0.0475) + one_db_props('DR', 0.0475),
+   soll={'A': {'ellbogenR': (90, 2), 'rumpf': (75, 2), 'griffR': (None, None, 71)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 104)}})
