@@ -2342,3 +2342,45 @@ mv('ex-overhead-triceps-extension', _OHZ,
    props=G.sz_stange('BB', 'x'),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)},
          'O': {'ellbogenR': (90, 2)}})
+
+
+# ---------- #2774 Pin Presses (Drücken von den Ablagen) ----------
+# Flachbank längs im Rack, Sicherheitsablagen so hoch, dass die Langhantel (je Seite 10 kg) über der Brust auf 75 cm
+# liegt; Obergriff 55 cm (Handmitten). Drücken senkrecht über der Brust (y wie unten) bis die Arme gestreckt sind (117 cm;
+# senkrecht über der Brust reicht der Arm nicht bis 112 + Schulterhöhe, Beschreibung 112 berichtigt), oben halten,
+# absetzen, auf den Ablagen ruhen.
+PP_GX = 0.275
+PP_Y = 0.42                              # über der Brust (Schultergelenke 0,551)
+PP_LOW = 0.75
+PP_PLATE = (0.225, 0.045, '#2E6B45')
+
+
+def pp_top():
+    S = joint(fb_body(), 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    return S[2] + math.sqrt(L * L - (abs(S[0]) - PP_GX) ** 2 - (S[1] - PP_Y) ** 2)
+
+
+PP_TOP = pp_top()
+
+
+def pp_pose(e):
+    p = fb_body()
+    z = round(PP_LOW + (PP_TOP - PP_LOW) * e, 4)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * PP_GX, PP_Y, z], [sx * 0.3, -1.0, -0.5])
+    return dict(p, BBx=0.0, BBy=PP_Y, BBz=z)
+
+
+_PP, _PP_KEYS = _updown(pp_pose, s(1.0), s(0.3), s(0.9), hold0=s(0.8))
+mv('ex-pin-presses', _PP,
+   ('Rack, Flachbank längs darin; Langhantel auf den Sicherheitsablagen über der Brust (75 cm); Rückenlage, Füße flach '
+    'am Boden; Obergriff 55 cm.',
+    {'O': f'Senkrecht drücken bis die Arme gestreckt sind ({PP_TOP * 100:.0f} cm); kurz halten.',
+     'A': 'Absetzen auf den Ablagen, kurze Pause.'},
+    'Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_PP_KEYS),
+   {'cam': [-2.6, -1.3, 1.30], 'target': [0.0, 0.30, 0.80], 'lens': 32},
+   props=G.rack(0.0, PP_Y - 0.55, haken=1.37, ablage=PP_LOW - 0.034) + G.flachbank(0.0, FB_MID)
+   + G.langhantel('BB', 'x', PP_PLATE),
+   soll={'A': {'griffR': (None, None, 75)}, 'O': {'ellbogenR': (0, 3)}})

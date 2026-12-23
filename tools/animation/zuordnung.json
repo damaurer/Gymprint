@@ -2881,7 +2881,7 @@
   "motion": "m-ohp-pins"
  },
  "ex-pin-presses": {
-  "motion": "m-tri-close-press"
+  "motion": "a-pin-presses"
  },
  "ex-pin-squat": {
   "motion": "a-pin-squat"
