@@ -642,7 +642,8 @@ def sz_twist(p, deg=SZ_TILT, sides='RL'):
     return p
 
 
-def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False, band=None, plate=(0.225, 0.05, '#2E6B45')):
+def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False, band=None, plate=(0.225, 0.05, '#2E6B45'),
+             sleeves=True):
     """SZ-Stange in Pose p (Hände schon an den Griffabschnitten), als Requisiten starr an bone."""
     from ablauf_lib import rest_of
     gl, gr = grip(p, 'L'), grip(p, 'R')
@@ -660,6 +661,9 @@ def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False, b
         return on(bone, rest_of(p, bone, [c[i] + a * x[i] + qo * q[i] for i in range(3)]))
     out = [G.rohr(at(a0, q0), at(a1, q1), 0.014, G.METALL, 0.9) for (a0, q0), (a1, q1) in zip(SZ_W, SZ_W[1:])]
     for sg in (-1, 1):
+        if not sleeves:                      # SZ-Griff am Kabel: nur die gekröpfte Stange mit Endkappen
+            out.append(G.rohr(at(sg * 0.33), at(sg * 0.35), 0.02, '#2B2F38'))
+            continue
         out.append(G.rohr(at(sg * 0.35), at(sg * 0.375), 0.0375, G.METALL, 0.9))
         out.append(G.rohr(at(sg * 0.375), at(sg * 0.60), 0.025, G.METALL, 0.9))
         if plates:
@@ -2710,3 +2714,37 @@ mv('ex-reverse-cable-curl', _RCC, RCC_TEXT, seq_of(_RCC_SEQ), cam_front_right(65
 # ---------- #2876 Reverse Curls ----------
 _RVC, _RVC_SEQ = track(rc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
 mv('ex-reverse-curl', _RVC, RC_TEXT, seq_of(_RVC_SEQ), BC_CAM, props=barbell(None), soll=RC_SOLL)
+
+
+# ---------- #2877 SZ-Curl im Obergriff am Kabelzug ----------
+# Wie #2875 mit SZ-Griff am Seil: Hände an den äußeren Knicken (Griffmitten 50 cm), Unterarme aus dem Obergriff um
+# SZ_TILT zum Neutralgriff gedreht; Griff 80 → 135 cm.
+def rcz_pose(v, flex):
+    return sz_twist(bc_pose(v, half=SZ_OUTER, flex=flex, turn=180.0), -SZ_TILT)
+
+
+def rcz_flex(z):
+    lo, hi = 90.0, 160.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(rcz_pose(1.0, m), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+RCZ_FLEX = rcz_flex(1.35 + STAND_DZ / 100)
+_RCZ, _RCZ_SEQ = track(lambda v: rcz_pose(v, RCZ_FLEX), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-reverse-ez-bar-cable-curls', _RCZ,
+   ('Kabelturm vor der Figur, Rolle tief (10 cm), SZ-Griff. Stand 30 cm vor dem Turm, Fersen 25 cm, Knie locker; '
+    'Obergriff an den äußeren Knicken (Griffmitten 50 cm); Arme gestreckt, Griff vor den Oberschenkeln (80 cm).',
+    {'O': f'Ellbogen beugt auf {RCZ_FLEX:.0f}°, der Griff steigt im Halbkreis bis 135 cm, Handgelenke gerade; kurz '
+          'halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Handgelenke, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_RCZ_SEQ), cam_front_right(65, 1.20, target=(0.0, -0.25, 1.00)),
+   props=turm_vorn(KC_ROLLE, 'p:BB', round(math.dist(KC_ROLLE, [_RCZ['A']['BB' + k] for k in 'xyz']), 4), last=3)
+   + sz_props(_RCZ['A'], plates=False, pronated=True, sleeves=False),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': RCZ_FLEX, 'griffR': {'xyz': (None, None, 135 + STAND_DZ), 'tol': 2}}})
