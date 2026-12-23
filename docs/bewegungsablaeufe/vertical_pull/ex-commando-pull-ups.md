@@ -16,19 +16,20 @@ Seite neben der Stange; bei der nächsten Wiederholung zur anderen Seite.
 Körper quer zur Stange; rechte Hand vorn im Untergriff, linke Hand dahinter im Obergriff, Hände berühren sich (Abstand
 der Handmitten 10 cm); Arme gestreckt, Schultergelenke 165 cm.
 
-## Ablauf (eine Wiederholung beidseitig 7,2 s)
+## Ablauf (eine Wiederholung beidseitig 6,0 s)
 
-1. **Hoch links (0,0–1,4 s):** Ellbogen beugen, Kopf geht links an der Stange vorbei; Schultergelenke 165 → 214 cm;
-   rechte Schulter an der Stange.
-2. **Oben (1,4–1,7 s).**
-3. **Absenken (1,7–3,6 s).**
-4. **Hoch rechts (3,6–7,2 s):** Kopf rechts an der Stange.
+1. **Hoch links (0,0–1,2 s):** Ellbogen beugen, Kopf geht links an der Stange vorbei; Schultergelenke 165 → 204 cm;
+   rechte Schulter unter der Stange (rechter Ellbogen 153°, linker 102°), Kinn auf Stangenhöhe.
+2. **Oben (1,2–1,5 s).**
+3. **Absenken (1,5–3,0 s).**
+4. **Hoch rechts (3,0–6,0 s):** gespiegelt, Kopf rechts an der Stange.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf (Mitte) | 185 cm, unter der Stange | 234 cm, 15 cm neben der Stange | senkrecht mit Seitversatz |
+| Kopf (Mitte) | unter der Stange | 15 cm neben der Stange | senkrecht mit Seitversatz |
+| Schultergelenke | 165 cm | 204 cm | senkrecht mit 15 cm Seitversatz |
 
 ## Bleibt ruhig
 
@@ -40,4 +41,4 @@ Körper dreht.
 
 ## Kamera
 
-Von der Stirnseite der Stange, Höhe 170 cm.
+Von vorn rechts schräg (45°), Höhe 180 cm (von der Stirnseite verdeckt der Pfosten die Figur).

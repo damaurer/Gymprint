@@ -898,3 +898,54 @@ mv('ex-close-grip-lat-pull-down', _CGL,
    props=lz_props(_CGL['A'], saeule=0.60),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-15, 3), 'griffR': (None, None, 166)},
          'O': {'griffR': (None, None, 110)}})
+
+
+# ---------- #2665 Commando-Klimmzüge ----------
+# Körper quer zur Stange: die Stange läuft von vorn nach hinten über die Kopfmitte (geraete.klimmzugstange um 90°
+# gedreht). Rechte Hand vorn, linke dahinter, Handmitten 10 cm; die Handflächen zeigen zu verschiedenen Seiten (rechte
+# Hand Untergriff: Handfläche nach links, linke Hand Obergriff: Handfläche nach rechts). Hoch links: der Körper weicht
+# 15 cm nach links aus (Kopf links an der Stange vorbei, rechte Schulter an der Stange), dann gespiegelt nach rechts.
+CM_GRIPS = {'L': (0.0, 0.05, BAR), 'R': (0.0, -0.05, BAR)}
+CM_POLES = {'L': [0.5, 1.0, -0.3], 'R': [-0.5, -1.0, -0.3]}
+CM_Z0 = dead_hang_z(CM_GRIPS, poles=CM_POLES, grip=None)
+CM_SIDE = 0.15
+
+
+def cm_pose(e, sx):
+    """e 0 → 1: hoch; sx = 1 Kopf links an der Stange vorbei, −1 rechts."""
+    e = round(e, 4)
+    p = hang((sx * CM_SIDE * e, 0.0, CM_Z0 + (CM_TOP - CM_Z0) * e), CM_GRIPS, CM_POLES, grip=None)
+    return palms(p, (-1.0, 0.0, 0.0), (1.0, 0.0, 0.0))
+
+
+def cm_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = []
+    for t0, sx, nm in ((0, 1, 'L'), (72, -1, 'R')):
+        keys += [(t0 + f, ('A' if t0 == 0 else 'B') if f == 0 else 'U%s%d' % (nm, f), cm_pose(c(f / 29), sx))
+                 for f in (0, 7, 14, 22)]
+        keys += [(t0 + 29, 'O' + nm, cm_pose(1.0, sx)), (t0 + 36, 'H' + nm, cm_pose(1.0, sx))]
+        keys += [(t0 + f, 'D%s%d' % (nm, f), cm_pose(c(1 - (f - 36) / 36), sx)) for f in (45, 54, 63)]
+    return timed(keys, 144)
+CM_TOP = 2.04            # oben: rechter Ellbogen 153°, Kinn auf Stangenhöhe (Schulter unter der Stange)
+
+
+_CM, _CM_KEYS = cm_poses()
+mv('ex-commando-pull-ups', _CM,
+   ('Körper quer zur Klimmzugstange (225 cm), die Stange läuft über die Kopfmitte von vorn nach hinten; rechte Hand vorn '
+    'im Untergriff, linke dahinter im Obergriff, Handmitten 10 cm; Arme gestreckt, Schultergelenke 165 cm.',
+    {'OL': 'Hoch links: Ellbogen beugen, Kopf geht links an der Stange vorbei, rechte Schulter an die Stange '
+           '(Schultergelenke 204 cm).',
+     'HL': 'Oben kurz.',
+     'DL45': 'Absenken bis zur Streckung.',
+     'OR': 'Hoch rechts: Kopf rechts an der Stange vorbei.',
+     'HR': 'Oben kurz.',
+     'DR117': 'Absenken bis zur Streckung.'},
+    'Beine, Rumpf ohne Drehung.',
+    'Schwung.'),
+   seq_of(_CM_KEYS),
+   {'cam': [-2.6, -2.2, 1.80], 'target': [0.0, 0.0, 1.60], 'lens': 32},
+   props=G.drehen_z90(G.klimmzugstange(0.0), (0.0, 0.0)),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 165)},
+         'OL': {'ellbogenR': (153, 4), 'schulterR': (None, None, 204), 'kopf': (15, None, None)},
+         'OR': {'kopf': (-15, None, None)}})
