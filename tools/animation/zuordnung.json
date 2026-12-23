@@ -3087,7 +3087,7 @@
   "motion": "a-rack-pull-with-bands"
  },
  "ex-rack-pulls": {
-  "motion": "m-rack-pull"
+  "motion": "a-rack-pulls"
  },
  "ex-rdl": {
   "motion": "m-rdl"

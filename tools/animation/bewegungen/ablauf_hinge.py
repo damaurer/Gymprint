@@ -3354,3 +3354,20 @@ mv('ex-rack-pull-with-bands', _RPB,
    {'cam': [-2.9, -1.7, 1.50], 'target': [0.0, 0.05, 0.70], 'lens': 30},
    props=rd_props(0.40) + rp_bands(), ground='none',
    soll={'A': {'knieR': (30, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- #2554 Rack Pulls ----------
+# Wie #2553 ohne Bänder (rd_pose mit RP_LEAN, Ablage 40 cm).
+_RPL, _RPL_KEYS = rd_poses(RP_LEAN, 24, 10, 48)
+mv('ex-rack-pulls', _RPL,
+   ('Im Power Rack: Langhantel 2 × 20 kg auf den Sicherheitsablagen (40 cm, knapp unter den Knien), über der Fußmitte am '
+    'Schienbein; Fersen 30 cm, Knie 30°, Rumpf 71° vor, Arme gestreckt, Obergriff 52 cm; Rücken gespannt.',
+    {'U12': 'Hüfte und Knie strecken, die Stange gleitet am Oberschenkel.',
+     'O': 'Oben: Stand, Stange 85 cm.',
+     'D61': 'Hüfte nach hinten, die Stange setzt ruhig auf den Ablagen auf.'},
+    'Rücken gerade, Arme.',
+    'Stange schlägt auf die Ablagen; Zurücklehnen.'),
+   seq_of(_RPL_KEYS),
+   {'cam': [-2.9, -1.7, 1.50], 'target': [0.0, 0.05, 0.70], 'lens': 30},
+   props=rd_props(0.40), ground='none',
+   soll={'A': {'knieR': (30, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3), 'rumpf': (0, 3)}})
