@@ -14,12 +14,14 @@ quer.
 
 ## Ausgangsposition
 
-Kniestand vor der Bank, Oberkörper 70° vor; Oberarme längs auf dem Polster, Stirn am Polster; Stange hinter dem Kopf, Hände
-15 cm auseinander, Ellbogen 120°.
+Kniestand vor der Bank mit dem Rücken zum Turm, Oberkörper fast waagerecht (88° vor; bei 70° lägen die Schultern 67 cm
+hoch und nur die Ellbogen am Polster); Oberarme längs auf dem Polster, leicht gespreizt, Stirn am Polster; Stange hinter
+dem Kopf, Hände 15 cm auseinander, Ellbogen 120°.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Strecken (0,0–1,0 s):** Unterarme strecken nach vorn, Stange in Verlängerung der Oberarme vor dem Kopf.
+1. **Strecken (0,0–1,0 s):** Unterarme strecken nach vorn, Stange in Verlängerung der Oberarme vor dem Kopf auf
+   Polsterhöhe vor der Bank; das Seil läuft knapp über den Hinterkopf.
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 

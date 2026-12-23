@@ -1834,3 +1834,51 @@ mv('ex-kettlebell-overhead-triceps-extension', _KO,
    props=kb_props(),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
          'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 155)}})
+
+
+# ---------- #2761 Trizepsstrecken am Kabel im Kniestand ----------
+# Kniestand mit dem Rücken zum Turm (Rolle 210 cm, gerade Stange), davor eine Flachbank quer. Damit die Oberarme längs
+# auf dem Polster liegen und die Stirn das Polster berührt, ist der Oberkörper fast waagerecht (88°, Beschreibung 70°:
+# dann lägen die Schultern 67 cm hoch und nur die Ellbogen am Polster). Oberarme nach vorn auf dem Polster, leicht
+# gespreizt; Ellbogen 120°, die Stange hinter dem Kopf, Hände 15 cm auseinander. Strecken nach vorn, bis die Stange
+# vor dem Kopf auf Polsterhöhe vor der Bank steht.
+KC_LEAN = 84.0
+KC_NECK = -10.0
+KC_GX = 0.20
+KC_ROLLE = (0.0, 0.60, 2.10)
+
+
+def kc_body():
+    from ablauf_lib import turn
+    return turn(AE['kneel'](0.0, KC_LEAN), ['neck', 'head'], KC_NECK, 'x')
+
+
+def kc_upper(p):
+    S = joint(p, 'upperarmR')
+    l1 = CA['_blen']('upperarmR')
+    dz = S[2] - 0.485
+    return CX['_norm']([0.0, -math.sqrt(l1 * l1 - dz * dz), -dz])
+
+
+KC_ELBOW_Y = joint(kc_body(), 'upperarmR')[1] + CA['_blen']('upperarmR') * kc_upper(kc_body())[1]
+KC_BENCH_Y = KC_ELBOW_Y + 0.145 - 0.02          # Ellbogen 2 cm hinter der Vorderkante
+
+
+def kc_pose(e):
+    p = kc_body()
+    return bar_pt(axis_arms(p, round(120.0 * (1 - e), 3), KC_GX, u=kc_upper(p), bend=[0.0, 0.0, 1.0], hx=0.075))
+
+
+_KC, _KC_KEYS = _updown(kc_pose, s(1.0), s(0.3), s(1.7))
+_kc_t = turm_y(KC_ROLLE, 'p:BB', last=3)
+mv('ex-kneeling-cable-triceps-extension', _KC,
+   ('Kniestand mit dem Rücken zum Kabelturm (Rolle 210 cm, gerade Stange), davor eine Flachbank quer; Oberkörper fast '
+    'waagerecht; Oberarme längs auf dem Polster, Stirn am Polster; Ellbogen 120°, Stange hinter dem Kopf, Hände 15 cm '
+    'auseinander.',
+    {'O': 'Die Unterarme strecken nach vorn, bis die Stange vor dem Kopf auf Polsterhöhe vor der Bank steht; kurz halten.',
+     'A': 'Zurück hinter den Kopf.'},
+    'Oberarme auf dem Polster, Rumpf, Knie.', 'Knie und Zehen am Boden.'),
+   seq_of(_KC_KEYS),
+   {'cam': [-3.0, -0.2, 1.00], 'target': [0.0, -0.10, 0.70], 'lens': 32},
+   props=G.flachbank(0.0, KC_BENCH_Y, laengs='x') + G.mit_seil(_kc_t, seil_len(_KC['A'], KC_ROLLE)) + cable_bar(),
+   soll={'A': {'ellbogenR': (120, 3), 'rumpf': (88, 3)}, 'O': {'ellbogenR': (15, 8)}})
