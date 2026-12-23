@@ -1580,7 +1580,7 @@
   "motion": "m-front-raise-plate"
  },
  "ex-front-pull-narrow": {
-  "motion": "m-pulldown-close"
+  "motion": "a-front-pull-narrow"
  },
  "ex-front-pull-wide": {
   "motion": "m-pulldown-wide"

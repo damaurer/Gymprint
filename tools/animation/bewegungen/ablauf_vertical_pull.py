@@ -1200,3 +1200,22 @@ mv('ex-front-lever-tuck', _FLT,
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)},
          'K': {'knieR': (140, 3), 'huefteR': (130, 3)},
          'O': {'ellbogenR': (2, 3), 'rumpf': (-90, 3), 'schulterR': (None, 45, 183), 'hueftR': (None, 96, 183)}})
+
+
+# ---------- #2671 Latziehen eng vor die Brust (Ellbogen nach vorn) ----------
+_FPN_at, FPN_TOP, FPN_S = lz_moves(-15.0, 0.15, (0.26, 1.10), lambda sx: [sx * 0.25, -1.0, -0.8])
+_FPN, _FPN_KEYS = _updown(_FPN_at, 31, 7, 48)
+mv('ex-front-pull-narrow', _FPN,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen, Füße flach; Oberkörper 15° zurück; Obergriff in der '
+    'Mitte der Latzugstange, Handmitten 30 cm, Arme gestreckt (Stange 166 cm).',
+    {'O': 'Ziehen: Ellbogen beugen bis 130°, sie zeigen nach vorn unten (85 cm, vor den Rippen); Stange 110 cm, 26 cm vor '
+          'den Schultern.',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Zurücklehnen; Schwung.'),
+   seq_of(_FPN_KEYS),
+   {'cam': [-1.7, -3.0, 1.40], 'target': [0.0, -0.10, 1.25], 'lens': 32},
+   props=lz_props(_FPN['A'], saeule=0.60),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-15, 3), 'griffR': (None, None, 166)},
+         'O': {'ellbogenR': (130, 4), 'griffR': (None, None, 110)}})
