@@ -1383,3 +1383,31 @@ mv('ex-dumbbell-skull-crushers', _DS,
    props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'griffR': (None, None, 65)}})
+
+
+# ---------- #2751 Trizepsstrecken mit Kurzhanteln im Obergriff ----------
+# Flachbank (fb_body), zwei Kurzhanteln im Obergriff, Hantelachsen in einer Linie quer (Hände 40 cm auseinander, innere
+# Köpfe 6 cm auseinander). Oberarme senkrecht, gestreckt 120 cm. Neben die Ohren kommen quer liegende Hanteln nicht
+# (die inneren Köpfe lägen im Kopf): die Unterarme senken sie im Bogen um die Ellbogen bis knapp über den Kopf
+# (Griffmitten 85 cm, 3 cm über dem Helm; Beschreibung 68 neben den Ohren berichtigt).
+DO_HX = 0.20
+DO_LOW = bis(lambda e: grip(ds_arms(fb_body(), e, DO_HX, (1.0, 0.0, 0.0)))[2] - 85.0, 60.0, 140.0)
+
+
+def do_pose(e):
+    p = ds_arms(fb_body(), round(DO_LOW * e, 3), DO_HX, (1.0, 0.0, 0.0))
+    return CA['twist_arms'](p, -90.0)
+
+
+_DO, _DO_KEYS = _updown(do_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-dumbbell-tricep-extension-pronated-grip', _DO,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; zwei Kurzhanteln im Obergriff, Hantelachsen in einer Linie quer '
+    f'(Hände 40 cm auseinander); Arme senkrecht (Hanteln {grip(_DO["A"])[2]:.0f} cm).',
+    {'O': 'Die Oberarme bleiben senkrecht; die Unterarme senken die Hanteln im Bogen bis knapp über den Kopf (85 cm).',
+     'A': 'Strecken bis die Arme senkrecht stehen.'},
+    'Oberarme, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_DO_KEYS),
+   {'cam': [-2.8, 0.20, 0.80], 'target': [0.0, 0.20, 0.70], 'lens': 40},
+   props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
+         'O': {'griffR': (None, None, 85)}})

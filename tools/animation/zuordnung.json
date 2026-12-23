@@ -1339,7 +1339,7 @@
   "motion": "a-dumbbell-thruster"
  },
  "ex-dumbbell-tricep-extension-pronated-grip": {
-  "motion": "m-tri-skull"
+  "motion": "a-dumbbell-tricep-extension-pronated-grip"
  },
  "ex-dumbbell-triceps-extension": {
   "motion": "m-tri-overhead"
