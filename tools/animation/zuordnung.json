@@ -486,7 +486,7 @@
   "motion": "m-tri-body-up"
  },
  "ex-bodyweight-biceps-curl": {
-  "motion": "m-curl-body-bar"
+  "motion": "a-bodyweight-biceps-curl"
  },
  "ex-bodyweight-flyes": {
   "motion": "a-bodyweight-flyes"

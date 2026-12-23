@@ -13,12 +13,13 @@ die Stirn zur Stange ziehen.
 
 ## Ausgangsposition
 
-Fersen 107 cm waagrecht vor der Stange, Kopf zur Stange; Körper gerade, 18° zum Boden, unter der Stange hängend; Untergriff 48 cm; Arme gestreckt, senkrecht zum Körper; Schultergelenke 42 cm, Hüftgelenke 27 cm über dem Boden.
+Fersen 111 cm waagrecht vor der Stange, Kopf zur Stange; Körper gerade, 15° zum Boden, unter der Stange hängend; Untergriff 48 cm; Arme gestreckt, senkrecht zum Körper; Schultergelenke 42 cm, Hüftgelenke 29 cm über dem Boden (mit gestreckten Armen senkrecht zum Körper und der Stange auf 100 cm ergibt sich 15°, nicht 18°).
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
 1. **Ziehen (0,0–1,2 s):** Ellbogen beugen 0 → 120°, Oberarme bleiben fast in Zuglinie; Körper dreht um die Fersen, bis die
-   Stirn vor der Stange ist (Körper 31° zum Boden, Kopf 84 cm, Schultergelenke 71 cm, Hände 31 cm vor den Schultern).
+   Stirn vor der Stange ist (Körper 28° zum Boden, Kopf 85 cm, Schultergelenke 71 cm, Hände waagrecht 4 cm
+   fußwärts der Schultern).
 2. **Oben (1,2–1,5 s).**
 3. **Senken (1,5–3,4 s).**
 
@@ -27,7 +28,7 @@ Fersen 107 cm waagrecht vor der Stange, Kopf zur Stange; Körper gerade, 18° zu
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Schultergelenke | 42 cm | 71 cm | Bogen um die Fersen |
-| Hüfte | 27 cm | 45 cm | Bogen |
+| Hüfte | 29 cm | 47 cm | Bogen |
 
 ## Bleibt ruhig
 
@@ -39,4 +40,4 @@ Hüfte knickt; Rudern statt Beugen (Ellbogen fallen nach unten).
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Von vorn rechts (fußwärts) 30°, Höhe 110 cm (im Profil verdecken die Pfosten des Racks Hände und Kopf).

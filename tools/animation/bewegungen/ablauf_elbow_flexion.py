@@ -680,3 +680,104 @@ mv('ex-bizeps-curls-trifecta', _TF,
    soll={'URO': {'ellbogenR': TF_FLEX, 'ellbogenL': (0, 3)}, 'ULO': {'ellbogenL': TF_FLEX},
          'PRO': {'ellbogenR': TF_FLEX}, 'PLO': {'ellbogenL': TF_FLEX},
          'N90': {'ellbogenR': 90, 'ellbogenL': 90}, 'NO': {'ellbogenR': 90}})
+
+
+# ---------- #2813 Bizepscurl mit Körpergewicht (unter der Stange im Rack) ----------
+# Stange im Rack auf 100 cm (BW_BAR, Griffmitte), Untergriff 48 cm. Körper gestreckt in Rückenlage auf den Fersen
+# (Drehpunkt Sprunggelenke 7 cm über dem Boden, bei y = 0), Kopf zur Stange (+y intern). Start: Arme gestreckt
+# senkrecht zum Körper; die Stange liegt damit über der Brust und die Körperneigung folgt aus der Stangenhöhe.
+# Beim Beugen dreht der Körper starr um die Fersen; die Hände bleiben an der Stange.
+BW_BAR_Z = 1.00
+BW_ANK_Z = 0.07
+BW_HALF = 0.24
+BW_HEEL_Y = -0.70                              # Drehpunkt so, dass der Körper mittig im Bühnenlicht liegt
+
+
+def bw_body(theta):
+    """Gestreckter Körper unter theta Grad zum Boden, Kopf nach +y, Sprunggelenke bei (y 0, z BW_ANK_Z)."""
+    from ablauf_lib import body
+    from lib import tilt
+    p = body((0.0, 0.0, 0.94), 0.0)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, 0.0, -1.0])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 0.0, -1.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -1.0, -0.15])
+    p = tilt(p, gx=-(90.0 - theta))
+    a = [(joint(p, 'footL')[i] + joint(p, 'footR')[i]) / 2 for i in range(3)]
+    return dict(p, dx=p['dx'] - a[0], dy=p['dy'] - a[1] + BW_HEEL_Y, dz=p['dz'] - a[2] + BW_ANK_Z)
+
+
+def _bw_arm_len(sd):
+    return CA['_arm_len'](sd) - 1e-4
+
+
+def bw_start():
+    """Körperneigung und Stangenlage (y) beim Start: Arme gestreckt senkrecht zum Körper, Griff auf BW_BAR_Z."""
+    def bar(theta):
+        p = bw_body(theta)
+        S = joint(p, 'upperarmR')
+        t = math.radians(theta)
+        L = math.sqrt(_bw_arm_len('R') ** 2 - (BW_HALF - abs(S[0])) ** 2)
+        return S[1] - L * math.sin(t), S[2] + L * math.cos(t)
+    lo, hi = 0.0, 40.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if bar(m)[1] < BW_BAR_Z:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2, bar((lo + hi) / 2)[0]
+
+
+BW_THETA0, BW_BAR_Y = 14.695, 0.4621           # bw_start(), fest eingetragen
+
+
+def bw_pose(flex):
+    """Ellbogen flex: Körperneigung so, dass die Hände genau an der Stange bleiben."""
+    from lib import _blen
+    l1 = _blen('upperarmR')
+    l2 = _bw_arm_len('R') - l1
+    d = math.sqrt(l1 * l1 + l2 * l2 - 2 * l1 * l2 * math.cos(math.radians(180.0 - flex)))
+    B = [-BW_HALF, BW_BAR_Y, BW_BAR_Z]
+
+    def dist(theta):
+        return math.dist(joint(bw_body(theta), 'upperarmR'), B)
+    lo, hi = BW_THETA0 - 1.0, 70.0
+    for _ in range(36):
+        m = (lo + hi) / 2
+        if dist(m) > d:
+            lo = m
+        else:
+            hi = m
+    theta = (lo + hi) / 2
+    p = bw_body(theta)
+    feet = [0.0, -math.cos(math.radians(theta)), -math.sin(math.radians(theta))]    # zu den Füßen
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, [sx * BW_HALF, BW_BAR_Y, BW_BAR_Z], [sx * 0.2, feet[1], feet[2] - 0.3])
+        e, w = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+        c = _cross(_n([w[i] - e[i] for i in range(3)]), [1.0, 0.0, 0.0])
+        p = set_palm(p, sd, c if _dot(c, feet) > 0 else [-x for x in c])
+    return p
+
+
+def bw_props():
+    return G.rack(0.0, BW_BAR_Y, haken=round(BW_BAR_Z - 0.014, 3), ablage=0.12) + G.langhantel('BB', scheibe=None)
+
+
+def bw_at(v):
+    return dict(bw_pose(120.0 * v), BBx=0.0, BBy=BW_BAR_Y, BBz=BW_BAR_Z)
+
+
+_BW, _BW_SEQ = track(bw_at, ('A', 0.0), [('O', 29, 1.0), ('O2', 7, 1.0), ('A', 46, 0.0)])
+mv('ex-bodyweight-biceps-curl', _BW,
+   ('Rack, Langhantel auf den Haken (Griff 100 cm); Rückenlage unter der Stange, Kopf zur Stange, Körper gestreckt auf '
+    'den Fersen (Fersen 111 cm vor der Stange), 15° zum Boden; Untergriff 48 cm, Arme gestreckt senkrecht zum Körper; '
+    'Schultergelenke 42 cm, Hüftgelenke 29 cm.',
+    {'O': 'Ellbogen beugen auf 120°, die Oberarme bleiben fast in Zuglinie; der Körper dreht starr um die Fersen bis '
+          'die Stirn vor der Stange ist (28°, Schultergelenke 71 cm, Kopf 85 cm); kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Körperlinie, Fersen am Boden.',
+    'Nur die Fersen am Boden.'),
+   seq_of(_BW_SEQ), {'cam': [-3.0, -1.8, 1.10], 'target': [0.0, 0.10, 0.60], 'lens': 30}, props=bw_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'schulterR': (None, None, 42), 'becken': (None, None, 29)},
+         'O': {'ellbogenR': 120, 'ellbogenL': 120, 'schulterR': (None, None, 71), 'kopf': (None, None, 85)}})
