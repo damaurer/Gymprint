@@ -4375,7 +4375,7 @@
   "motion": "m-kb-press-two"
  },
  "ex-two-arm-kettlebell-row": {
-  "motion": "m-row-kb"
+  "motion": "a-two-arm-kettlebell-row"
  },
  "ex-typewriter-pull-ups": {
   "motion": "m-pullup-typewriter"

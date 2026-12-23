@@ -3129,3 +3129,32 @@ mv('ex-t-bar-row-with-handle', _TBR,
    seq_of(_TBR_KEYS),
    {'cam': [-3.0, -0.3, 0.90], 'target': [0.0, -0.05, 0.65], 'lens': 32},
    props=G.landmine(tuple(TBR_P), scheibe=TLB_PLATE) + tbr_props())
+
+
+# ---------- #2648 Beidarmiges Kettlebell-Rudern ----------
+# Haltung wie #2589 (kr_body), beide Kettlebells 16 kg 25 cm auseinander unter den Schultern am Boden (Bügelmitte 28 cm).
+# Oben hängen die Kugeln wie bei #2628 vor und neben den Oberschenkeln (Henkel 24 cm neben der Mitte, 70 % von der Hüfte
+# zur Schulter), sonst schneiden sie die Oberschenkel.
+def tkr_pose(e):
+    e = round(e, 4)
+    p = kr_body()
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, H = joint(p, 'upperarm' + sd), joint(p, 'thigh' + sd)
+        b = [sx * 0.125, S[1], KR_FLOOR]
+        t = [sx * 0.24, H[1] + 0.70 * (S[1] - H[1]), 0.78]
+        g = [b[i] + (t[i] - b[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, g, [sx * 0.45, 0.5 + 0.4 * e, 0.3 + 0.5 * e])
+    return kr_bell(kr_bell(p, 'R', 'KR'), 'L', 'KL')
+
+
+_TKR, _TKR_KEYS = _updown(tkr_pose, 22, 7, 43)
+mv('ex-two-arm-kettlebell-row', _TKR,
+   ('Zwei Kettlebells 16 kg (gelb) 25 cm auseinander; Fersen 35 cm, Knie 25°, Rücken gerade fast waagerecht; beide '
+    'Hände am Henkel, Kettlebells senkrecht unter den Schultern am Boden (Bügelmitte 28 cm).',
+    {'O': 'Ziehen: beide Henkel 28 → 78 cm an den Bauch, Ellbogen nach hinten oben; kurz halten.',
+     'D47': 'Absenken, bis die Arme gestreckt sind und die Kettlebells den Boden berühren.'},
+    'Rücken, Becken.',
+    'Aufrichten.'),
+   seq_of(_TKR_KEYS),
+   {'cam': [-1.8, 1.8, 0.80], 'target': [0.0, -0.20, 0.50], 'lens': 30},
+   props=kr_props(('KR', 'KL'), OL['KB_YELLOW']))
