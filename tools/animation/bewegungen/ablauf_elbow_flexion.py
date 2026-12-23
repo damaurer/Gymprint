@@ -934,3 +934,29 @@ mv('ex-bayesian-curl', _BY,
    props=turm_hinten(BY_ROLLE, 'handR', round(math.dist(BY_ROLLE, grip(_BY['A'], 'R')), 4), last=2) + [d_griff('R')],
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 85), 'tol': 3}},
          'O': {'ellbogenR': BY_FLEX, 'griffR': {'xyz': (None, None, 130), 'tol': 3}}})
+
+
+# ---------- #2816 Kabelcurl mit gerader Stange ----------
+def kabel_stange(pt='BB', half=0.25):
+    """Gerade Kabelstange (kabelzug.md): 50 cm, Ø 28 mm, verchromt, Öse in der Mitte; Mitte am Pose-Punkt pt."""
+    def rel(a, z=0.0):
+        return {'at': 'p:' + pt, 'off': [a, 0.0, z]}
+    return [G.rohr(rel(-half), rel(half), 0.014, '#B8BEC8', 0.9),
+            G.rohr(rel(-0.03), rel(0.03), 0.02, '#2B2F38', 0.6)]
+
+
+KC_HALF = 0.20
+KC_ROLLE = [0.0, -0.45, 0.10]          # Rolle tief, Füße 30 cm vor dem Turm
+_KC, _KC_SEQ = track(lambda v: bc_pose(v, half=KC_HALF), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-cable-curl', _KC,
+   ('Kabelturm vor der Figur, Rolle tief (10 cm), gerade Stange. Stand 30 cm vor dem Turm, Fersen 25 cm, Knie locker; '
+    'Untergriff, Handmitten 40 cm; Arme gestreckt, Stange vor den Oberschenkeln (80 cm); das Seil läuft schräg nach '
+    'vorn unten zur Rolle.',
+    {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen bis vor das Schlüsselbein (138 cm); kurz halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_KC_SEQ), cam_front_right(65, 1.20, target=(0.0, -0.25, 1.00)),
+   props=turm_vorn(KC_ROLLE, 'p:BB', round(math.dist(KC_ROLLE, [_KC['A']['BB' + k] for k in 'xyz']), 4), last=3)
+   + kabel_stange(),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': BC_FLEX, 'ellbogenL': BC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 4}}})

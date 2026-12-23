@@ -608,7 +608,7 @@
   "motion": "a-cable-crossover-high-to-low"
  },
  "ex-cable-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-cable-curl"
  },
  "ex-cable-deadlifts": {
   "motion": "a-cable-deadlifts"
