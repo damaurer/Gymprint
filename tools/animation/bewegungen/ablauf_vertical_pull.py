@@ -2504,3 +2504,25 @@ mv('ex-pullover', _PVO,
    props=HG['ht_bench']() + db_props(),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': (None, None, 108), 'schulterR': (None, None, 56)},
          'O': {'ellbogenR': (15, 3), 'griffR': (None, -58, 45)}})
+
+
+# ---------- #2700 Klimmzug am Fingerboard ----------
+# Fingerboard wie #2668 (Kante 220 cm, Hände 45 cm); Hang mit Knie 90° (FB_Z0), Zug senkrecht bis Schultergelenke
+# 206 cm, 20 cm hinter der Wand.
+_FBP_at, FBP_Z0 = pu_moves(FB_GRIPS, {'L': [1.0, 0.3, -0.4], 'R': [-1.0, 0.3, -0.4]}, legs=fb_legs(90), top=2.06,
+                           back=FB_WALL + 0.20, back0=FB_SHY)
+_FBP, _FBP_KEYS = _updown(_FBP_at, 31, 7, 48)
+mv('ex-pullup-on-fingerboard', _FBP,
+   ('Fingerboard an der Wand, Kante 220 cm; Hang an der großen Henkelleiste, Hände 45 cm, Arme gestreckt; Knie 90°, '
+    'Füße hinten; Schultergelenke 158 cm.',
+    {'O': 'Zug: Ellbogen nach unten vorn; Schultergelenke 158 → 206 cm, 20 cm vor der Wand; Kinn auf Höhe der Leiste.',
+     'O2': 'Oben kurz.',
+     'D48': 'Absenken, bis die Arme gestreckt sind.'},
+    'Knie 90°, Körper ruhig.',
+    'Schwung; Füße an der Wand.'),
+   seq_of(_FBP_KEYS),
+   {'cam': [-1.9, 2.4, 1.90], 'target': [0.0, 0.0, 1.70], 'lens': 32},
+   props=[G.quader(-1.20, 1.20, FB_WALL - 0.05, FB_WALL, 0.0, 2.70, '#1D2027'),
+          G.quader(-0.35, 0.35, FB_WALL, -0.01, FB_EDGE - 0.10, FB_EDGE, G.HOLZ)],
+   soll={'A': {'ellbogenR': (2, 3), 'knieR': (90, 3), 'schulterR': (None, None, 158)},
+         'O': {'schulterR': (None, -13, 206)}})

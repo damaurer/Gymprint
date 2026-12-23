@@ -18,8 +18,8 @@ Schultergelenke 158 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen beugen bis 120°, ziehen nach unten vorn; Schultergelenke 158 → 206 cm; Kinn auf Höhe
-   der Leiste, Kopf 5 cm vor der Wand.
+1. **Zug (0,0–1,3 s):** Ellbogen beugen bis 147°, ziehen nach unten vorn; Schultergelenke 158 → 206 cm; Kinn auf Höhe
+   der Leiste, Kopf 3 cm vor der Wand.
 2. **Oben (1,3–1,6 s).**
 3. **Absenken (1,6–3,6 s).**
 

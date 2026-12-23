@@ -3014,7 +3014,7 @@
   "motion": "m-pullup"
  },
  "ex-pullup-on-fingerboard": {
-  "motion": "m-pullup-fingerboard"
+  "motion": "a-pullup-on-fingerboard"
  },
  "ex-punches": {
   "motion": "m-punches"
