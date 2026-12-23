@@ -4728,3 +4728,81 @@ mv('ex-pseudo-planche-push-up', _PPP,
     'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
    seq_of(_PPP_KEYS),
    {'cam': [-2.6, -0.9, 0.45], 'target': [0.0, -0.70, 0.30], 'lens': 32})
+
+
+# ---------- #3002 Boxschläge (Punches) ----------
+# Boxstellung aus #2150 (ablauf_cardio bx_pose, eigene Kopie der Helfer mit Schrittlänge 40 cm): linker Fuß vorn,
+# rechter 40 cm dahinter und 25 cm rechts, Knie 15°; Becken 15°, Brust 20° nach rechts gedreht. Deckung: Fäuste 10–14 cm
+# vor dem Kinn auf 150 cm, Ellbogen vor den Rippen. Schläge gerade nach vorn (−y) auf 145 cm, Arm bis Ellbogen 5°;
+# beim rechten Schlag dreht das Becken 20° nach links, die rechte Ferse hebt 3 cm (Fuß dreht 25° auf dem Ballen). Faust im Schlag nach unten gedreht.
+PCH = _load('ablauf_cardio')
+PCH['BX_BACK'] = 0.40
+PCH_HZ = 0.908
+PCH_HZ_C = 0.902            # im rechten Schlag: vorderes Knie bleibt 15°
+PCH_GUARD = (-15.0, -5.0)
+PCH_CROSS = (5.0, -5.0)
+PCH_FIST_Z = 1.50
+PCH_HIT_Z = 1.45
+PCH_ELBOW = 5.0
+
+
+def pch_chin(p, yaw):
+    H = joint(p, 'head')
+    a = math.radians(yaw)
+    return [H[0] + 0.06 * math.sin(a), H[1] - 0.06 * math.cos(a), H[2] - 0.02]
+
+
+def pch_guard(p, yaw, sides='LR'):
+    from ablauf_lib import hand_to
+    a = math.radians(yaw)
+    fw = [math.sin(a), -math.cos(a)]
+    rt = [-math.cos(a), -math.sin(a)]
+    c = pch_chin(p, yaw)
+    for sd in sides:
+        sx = 1 if sd == 'L' else -1
+        g = [c[i] + 0.12 * fw[i] - sx * 0.07 * rt[i] for i in range(2)] + [PCH_FIST_Z]
+        p = hand_to(p, sd, g, [sx * 0.3, 0.3, -1.0], hand=[0.0, 0.0, 1.0])
+    return p
+
+
+def pch_punch(p, side, yaw):
+    """Faust gerade nach vorn (−y) vor dem Kinn auf 145 cm; Abstand so, dass der Ellbogen 5° gebeugt bleibt."""
+    from ablauf_carry import _blen, arm_exact, twist_arms
+    S = joint(p, 'upperarm' + side)
+    l1, l2 = _blen('upperarm' + side), _blen('forearm' + side) + 0.45 * _blen('hand' + side)
+    d = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(PCH_ELBOW)))
+    c = pch_chin(p, yaw)
+    sx = 1 if side == 'L' else -1
+    x = c[0] + sx * 0.04
+    h = math.sqrt(d * d - (x - S[0]) ** 2 - (PCH_HIT_Z - S[2]) ** 2)
+    p = arm_exact(p, side, [x, S[1] - h, PCH_HIT_Z], [sx * 1.0, 0.3, -0.6])
+    return twist_arms(p, -90.0, side)
+
+
+def pch_poses():
+    yg, yc = sum(PCH_GUARD), sum(PCH_CROSS)
+    base = PCH['bx_pose'](PCH_HZ, *PCH_GUARD, heel=0.0)
+    cross = PCH['bx_pose'](PCH_HZ_C, *PCH_CROSS, r_yaw=20.0, heel=0.03)
+    g = pch_guard(base, yg)
+    j = pch_punch(pch_guard(base, yg, 'R'), 'L', yg)
+    c = pch_punch(pch_guard(cross, yc, 'L'), 'R', yc)
+    return {'G': g, 'J': j, 'G2': g, 'C': c}
+
+
+_PCH = pch_poses()
+mv('ex-punches', _PCH,
+   ('Schrittstellung: linker Fuß vorn, rechter 40 cm dahinter und 25 cm rechts, Knie 15°; Becken 15°, Brust 20° nach '
+    'rechts gedreht; Fäuste 10–14 cm vor dem Kinn auf 150 cm, Ellbogen vor den Rippen.',
+    {'G': 'Deckung.',
+     'J': 'Links: linker Arm schnellt gerade nach vorn, Faust auf 145 cm, 60 cm vor dem Kinn, nach unten gedreht, Ellbogen 5°; '
+          'rechte Faust bleibt am Kinn.',
+     'G2': 'Linke Faust sofort zurück vor das Kinn.',
+     'C': 'Rechts: Becken dreht 20° nach links, rechte Ferse hebt 3 cm und dreht auf dem Ballen nach außen, rechtes Knie 32°, rechter Arm gerade nach vorn auf 145 cm (54 cm vor dem Kinn), '
+          'Ellbogen 5°; linke Faust bleibt am Kinn.'},
+    'Kopf, Deckung der anderen Hand.',
+    'Arm überstreckt; Faust fällt nach dem Schlag.'),
+   seq_of([('G', 5), ('J', 7), ('G2', 5), ('C', 7)] * 3),
+   {'cam': [-2.2, -2.2, 1.40], 'target': [0.0, -0.20, 1.05], 'lens': 32},
+   soll={'G': {'knieL': (15, 3), 'griffL': (None, None, 150), 'griffR': (None, None, 150)},
+         'J': {'ellbogenL': (5, 2), 'griffL': (None, None, 145)},
+         'C': {'knieL': (15, 3), 'ellbogenR': (5, 2), 'griffR': (None, None, 145)}})

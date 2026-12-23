@@ -3017,7 +3017,7 @@
   "motion": "m-pullup-fingerboard"
  },
  "ex-punches": {
-  "motion": "m-punches"
+  "motion": "a-punches"
  },
  "ex-push-press-behind-the-neck": {
   "motion": "m-push-press-neck"
