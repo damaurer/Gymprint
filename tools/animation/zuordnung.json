@@ -2347,7 +2347,7 @@
   "motion": "m-machine-press-decline"
  },
  "ex-leverage-high-row": {
-  "motion": "m-machine-high-row"
+  "motion": "a-leverage-high-row"
  },
  "ex-leverage-incline-chest-press": {
   "motion": "m-machine-press-incline"

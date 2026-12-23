@@ -1857,3 +1857,79 @@ mv('ex-latpull', _LP,
    props=lz_props(_LP['A'], saeule=0.60),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'schulterR': (None, None, 112), 'griffR': (None, None, 167)},
          'O': {'rumpf': (-15, 3), 'griffR': (None, None, 113), 'schulterR': (None, -14, 107), 'ellbogenR': (121, 4)}})
+
+
+# ---------- #2686 Hohes Rudern an der Hebelmaschine (geraete.hebel_hochrudern, #1895) ----------
+# Sitz 45 cm mit Knierollen, Rumpf senkrecht (lz-Sitz wie Latzug, aber Sitz 45). Obergriff 60 cm: vorn gestreckt 45°
+# nach vorn oben, unten auf Schulterhöhe 5 cm vor den Schultern (Ellbogen hinter dem Rumpf). Beide Enden liegen auf
+# einem Kreis (Hebel 90 cm) um die Achse; die liegt dafür vorn unten (85 cm vor den Schultern, 69 cm hoch), der Hebel
+# steigt über den Knien nach hinten oben zum Griff.
+HR_SEAT = 0.45
+HR_GX = 0.30
+HR_R = 0.90
+
+
+def hr_body():
+    return CX['seated_upright'](HR_SEAT, 0.15)
+
+
+HR_BODY = hr_body()
+
+
+def hr_ends():
+    S = joint(HR_BODY, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    r = math.sqrt(L * L - (HR_GX - abs(S[0])) ** 2)
+    a = [-HR_GX, S[1] - r * math.sqrt(0.5), S[2] + r * math.sqrt(0.5)]
+    b = [-HR_GX, S[1] - 0.05, S[2] + 0.02]
+    return a, b
+
+
+def hr_axis():
+    a, b = hr_ends()
+    my, mz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
+    dy, dz = b[1] - a[1], b[2] - a[2]
+    c = math.hypot(dy, dz)
+    h = math.sqrt(HR_R ** 2 - (c / 2) ** 2)
+    ny, nz = -dz / c, dy / c
+    if ny > 0:                                  # Mittelpunkt vorn (−y)
+        ny, nz = -ny, -nz
+    return (my + h * ny, mz + h * nz)
+
+
+def hr_pose(e):
+    e = round(e, 4)
+    p = HR_BODY
+    a, b = hr_ends()
+    ay, az = hr_axis()
+    a0, a1 = math.atan2(a[2] - az, a[1] - ay), math.atan2(b[2] - az, b[1] - ay)
+    t = a0 + (a1 - a0) * e
+    g = [HR_GX, ay + HR_R * math.cos(t), az + HR_R * math.sin(t)]
+    if e:
+        p = HP['retract'](p, 8.0 * e)
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        gs = [sx * HR_GX, g[1], g[2]]
+        p = CA['arm_exact'](p, sd, gs, [sx * 0.6, 1.0, -0.6])
+        h = [ay + 0.25 * (ay - g[1]) / HR_R, az + 0.25 * (az - g[2]) / HR_R]
+        pts.update({'G%sx' % sd: gs[0], 'G%sy' % sd: gs[1], 'G%sz' % sd: gs[2],
+                    'H%sx' % sd: sx * (HR_GX + 0.08), 'H%sy' % sd: h[0], 'H%sz' % sd: h[1]})
+    p = palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+    return dict(p, **pts)
+
+
+_HR, _HR_KEYS = _updown(hr_pose, 31, 10, 45)
+mv('ex-leverage-high-row', _HR,
+   ('Hohes Rudern an der Hebelmaschine (je Arm eine 20-kg-Scheibe): Sitz 45 cm, Oberschenkel unter den Knierollen, '
+    'Füße flach; Rumpf senkrecht; Obergriff, Griffe 60 cm auseinander, Arme gestreckt 45° nach vorn oben (147 cm).',
+    {'O': 'Ziehen: Griffe im Bogen nach unten hinten bis neben die Brust auf Schulterhöhe (107 cm), Ellbogen hinter '
+          'den Rumpf.',
+     'O2': 'Unten: Schulterblätter zusammen.',
+     'D50': 'Zurück, bis die Arme gestreckt sind.'},
+    'Rumpf senkrecht, Beine.',
+    'Zurücklehnen; Ruck.'),
+   seq_of(_HR_KEYS),
+   {'cam': [-3.2, -0.40, 1.30], 'target': [0.0, -0.35, 1.05], 'lens': 32},
+   props=G.hebel_hochrudern(0.0, HR_SEAT, (-0.13, 0.62), tuple(round(v, 3) for v in hr_axis())),
+   soll={'A': {'ellbogenR': (2, 3), 'griffR': (None, 41, 147)},
+         'O': {'griffR': (None, None, 107)}})

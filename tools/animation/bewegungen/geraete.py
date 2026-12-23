@@ -1402,3 +1402,33 @@ def gerade_stange(pt, breit=0.50):
     def rel(x):
         return {'at': 'p:' + pt, 'off': [x, 0.0, 0.0]}
     return [rohr(rel(-breit / 2), rel(breit / 2), 0.014, METALL, 0.8), rohr(rel(-0.02), rel(0.02), 0.025, '#2B2F38')]
+
+
+def hebel_hochrudern(hip_y, sitz, rolle, achse, griffe=('GL', 'GR'), hoerner=('HL', 'HR'), breit=0.30):
+    """Hohes Rudern an der Hebelmaschine (hebelmaschine.md, #1895), Blick nach vorn (−y): Sitz 40 × 38 cm (Mitte unter
+    den Hüftgelenken, hip_y, Höhe sitz) auf einer Säule, Knierollen (Ø 12 cm, 2 × 20 cm quer) mit Unterkante rolle =
+    (y, z); Rahmen vorn: zwei Säulen bis zur Achse (y, z) = achse oben vorn, Lager bei x ±(breit + 0,08); je Seite ein
+    Hebelarm von der Achse schräg nach hinten unten zum waagerechten Griff (Pose-Punkte griffe, Ø 32 mm, 14 cm quer,
+    innen bei x ±breit) und ein Scheibenhorn (Pose-Punkt hoerner, 25 cm nach außen) mit einer 20-kg-Scheibe (Ø 45 cm)."""
+    ay, az = achse
+    ry, rz = rolle
+    out = [quader(-0.20, 0.20, hip_y - 0.19, hip_y + 0.19, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, hip_y - 0.05, hip_y + 0.05, 0.05, sitz - 0.07, SCHWARZ)]
+    for x in (-0.11, 0.11):
+        out.append({'t': 'line', 'from': [x - 0.10, ry, rz + 0.06], 'to': [x + 0.10, ry, rz + 0.06], 'r': 0.06,
+                    'color': POLSTER})
+    out.append(rohr([0.0, ry, rz + 0.06], [0.0, hip_y - 0.05, sitz - 0.07], 0.03))         # Rollenstütze
+    out.append(quader(-0.06, 0.06, ay - 0.10, hip_y + 0.25, 0.0, 0.05, SCHWARZ))            # Längsträger
+    lx = breit + 0.08
+    out.append(quader(-lx - 0.06, lx + 0.06, ay - 0.06, ay + 0.06, 0.0, 0.05, SCHWARZ))     # Querträger am Boden
+    for sx in (-1, 1):
+        out.append(rohr([sx * (lx + 0.04), ay, 0.05], [sx * (lx + 0.04), ay, az], 0.035))    # Säule zum Lager
+        out.append(rohr([sx * (lx - 0.03), ay, az], [sx * (lx + 0.07), ay, az], 0.05, METALL, 0.8))
+    out.append(rohr([-(lx + 0.04), ay, az + 0.05], [lx + 0.04, ay, az + 0.05], 0.03))       # Querrohr oben
+    for sx, g, h in ((1, griffe[0], hoerner[0]), (-1, griffe[1], hoerner[1])):
+        out.append(rohr('p:' + g, {'at': 'p:' + g, 'off': [sx * 0.14, 0.0, 0.0]}, 0.016, '#2A2E37'))  # Griff quer
+        out.append(rohr({'at': 'p:' + g, 'off': [sx * 0.14, 0.0, 0.0]}, [sx * lx, ay, az], 0.03))     # Hebelarm
+        out.append(rohr('p:' + h, {'at': 'p:' + h, 'off': [sx * 0.25, 0.0, 0.0]}, 0.025, METALL, 0.8))
+        out.append({'t': 'line', 'from': {'at': 'p:' + h, 'off': [sx * 0.03, 0.0, 0.0]},
+                    'to': {'at': 'p:' + h, 'off': [sx * 0.09, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'})
+    return out
