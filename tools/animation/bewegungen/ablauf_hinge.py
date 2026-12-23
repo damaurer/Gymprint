@@ -3221,3 +3221,54 @@ mv('ex-physioball-hip-bridge', _PB,
    {'cam': [-3.2, -0.9, 0.60], 'target': [0.0, -0.40, 0.45], 'lens': 32},
    props=[{'t': 'ball', 'r': PB_R, 'pt': 'BALL', 'color': '#3B4A6B'}], ground='none',
    soll={'A': {'knieR': (100, 3)}, 'O': {'knieR': (90, 3), 'huefteR': (5, 3)}})
+
+
+# ---------- #2551 Beinbeuger-Gleiten einbeinig (Gleitscheibe) ----------
+# Rückenlage wie #1926 (supine aus ablauf_knee_flexion), Arme neben dem Körper, linkes Bein gestreckt am Boden. Die
+# rechte Ferse liegt auf der Gleitscheibe (Sprunggelenk 8,5 cm hoch) und gleitet zum Gesäß, das Knie beugt 0 → 130°;
+# der Fuß steht senkrecht zum Schienbein, die Scheibe (Pose-Punkt SLD) folgt der Ferse.
+KF = _load('ablauf_knee_flexion')
+PS_ANK = 0.085
+
+
+def ps_pose(knee):
+    from ablauf_lib import ankle_to
+    p = KF['supine'](0)
+    H = joint(p, 'thighR')
+    k = math.radians(180.0 - knee)
+    D = math.sqrt(0.45 ** 2 + 0.402 ** 2 - 2 * 0.45 * 0.402 * math.cos(k)) - 1e-4
+    dz = H[2] - PS_ANK
+    y = H[1] - math.sqrt(max(D * D - dz * dz, 0.0))
+    p = ankle_to(p, 'R', [H[0], y, PS_ANK], pole=(0.0, -0.3, 1.0))
+    from lib import fk
+    kn, an = fk(p, ROOT0)['shinR']
+    s = [an[i] - kn[i] for i in range(3)]
+    p['footR'] = dir_to('footR', [0.0, s[2], -s[1]])
+    return dict(p, SLDx=an[0], SLDy=an[1] - 0.01, SLDz=0.0)
+
+
+PS_KNEE = (3.0, 130.0)
+
+
+def ps_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    at = lambda e: ps_pose(round(PS_KNEE[0] + (PS_KNEE[1] - PS_KNEE[0]) * e, 3))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(c(f / 34))) for f in (0, 9, 17, 26)]
+    keys.append((34, 'O', at(1.0)))
+    keys += [(f, 'D%d' % f, at(1 - c((f - 34) / 43))) for f in (45, 56, 66)]
+    return timed(keys, 77)
+
+
+_PS, _PS_KEYS = ps_poses()
+mv('ex-platform-hamstring-slides', _PS,
+   ('Rückenlage auf glattem Boden, beide Beine gestreckt, rechte Ferse auf der Gleitscheibe; Arme neben dem Körper.',
+    {'U17': 'Die rechte Ferse gleitet zum Gesäß, das Knie beugt; das Becken bleibt am Boden.',
+     'O': 'Knie 130°, Ferse nah am Gesäß.',
+     'D56': 'Zurückgleiten, bis das Bein gestreckt ist.'},
+    'Linkes Bein, Becken.',
+    'Ferse hebt ab.'),
+   seq_of(_PS_KEYS),
+   {'cam': [-3.0, -0.75, 0.40], 'target': [0.0, -0.75, 0.15], 'lens': 34},
+   props=[{'t': 'line', 'from': {'at': 'p:SLD', 'off': [0.0, 0.0, 0.0]}, 'to': {'at': 'p:SLD', 'off': [0.0, 0.0, 0.01]},
+           'r': 0.09, 'color': '#C9CDD6'}], ground='floor',
+   soll={'O': {'knieR': (130, 3)}})

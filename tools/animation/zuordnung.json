@@ -2926,7 +2926,7 @@
   "motion": "a-plate-twist"
  },
  "ex-platform-hamstring-slides": {
-  "motion": "m-hamstring-slide"
+  "motion": "a-platform-hamstring-slides"
  },
  "ex-plie-dumbbell-squat": {
   "motion": "a-plie-dumbbell-squat"

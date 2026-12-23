@@ -17,14 +17,14 @@ Rückenlage, beide Beine gestreckt, rechte Ferse auf der Gleitscheibe; Arme nebe
 
 ## Ablauf (eine Wiederholung 3,2 s je Seite)
 
-1. **Heranziehen (0,0–1,4 s):** rechtes Knie 0 → 130°, Ferse gleitet 55 cm zum Gesäß; Becken bleibt am Boden.
+1. **Heranziehen (0,0–1,4 s):** rechtes Knie 0 → 130°, Ferse gleitet 49 cm zum Gesäß; Becken bleibt am Boden.
 2. **Zurück (1,4–3,2 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Ferse | 95 cm vor der Hüfte | 40 cm | gleitet am Boden |
+| Rechtes Sprunggelenk | 85 cm vor der Hüfte (Bein gestreckt) | 36 cm | gleitet am Boden |
 
 ## Bleibt ruhig
 
