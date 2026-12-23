@@ -15,17 +15,17 @@ Ohne Gerät.
 
 Fersen 100 cm, Fußspitzen 20° außen; Hände vor der Brust gefaltet.
 
-## Ablauf (eine Wiederholung 7,0 s)
+## Ablauf (eine Wiederholung 5,5 s)
 
-1. **Absenken (0,0–2,0 s):** Hüftgelenk 90 → 38 cm, Knie 115° über den Fußspitzen außen, Rumpf aufrecht (10° vor).
-2. **Halten (2,0–5,5 s).**
-3. **Aufrichten (5,5–7,0 s).**
+1. **Absenken (0,0–2,0 s):** Hüftgelenk 82 → 25 cm (bei 100 cm Fersenabstand ergibt Knie 115° diese Tiefe), Knie über den Fußspitzen außen, Rumpf aufrecht (10° vor).
+2. **Halten (2,0–4,0 s).**
+3. **Aufrichten (4,0–5,5 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 90 cm | 38 cm | senkrecht |
+| Hüftgelenk | 82 cm | 25 cm | senkrecht |
 
 ## Bleibt ruhig
 

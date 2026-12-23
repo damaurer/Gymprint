@@ -2313,3 +2313,42 @@ mv('ex-hipthrust', _HTX,
    + [G.rohr({'at': 'p:BB', 'off': [-0.20, 0.0, 0.0]}, {'at': 'p:BB', 'off': [0.20, 0.0, 0.0]}, 0.045, G.POLSTER)],
    ground='none',
    soll={'A': {'huefteR': (81, 3)}, 'O': {'huefteR': (7, 3)}})
+
+
+# ---------- #2534 Pferdestand (Horse Stance) ----------
+# Sprunggelenke 50 cm neben der Mitte, Fußspitzen 20° außen, Rumpf 10° vor; Knie 2 → 115° (Becken 82 → 25 cm), Knie
+# zeigen über die Fußspitzen. Hände vor der Brust zusammen.
+HS_Z = (0.82, 0.247)                     # Knie 2° bzw. 115°
+def hs_body(hz, lean=10.0):
+    from ablauf_carry import arm_exact
+    from ablauf_lib import ankle_to, body
+    from lib import chest_frame
+    p = body((0.0, 0.0, hz), lean, head=-lean * 0.6)
+    o = math.radians(20.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.50, 0.0, 0.088], pole=(sx * 0.9, -0.45, 0.1),
+                     foot=[sx * math.sin(o), -math.cos(o), -0.22])
+    O, u, n, x = chest_frame(p, ROOT0)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [S[i] + 0.27 * n[i] - 0.17 * u[i] + sx * 0.01 * x[i] for i in range(3)]
+        p = arm_exact(p, sd, t, [sx * 0.8 * x[i] - 0.6 * u[i] for i in range(3)])
+    return p
+
+
+def hs_pose(e):
+    return hs_body(round(HS_Z[0] + (HS_Z[1] - HS_Z[0]) * e, 4))
+
+
+_HS, _HS_KEYS = _updown(hs_pose, 48, 48, 36)
+mv('ex-horse-stance-side-splits', _HS,
+   ('Fersen 100 cm auseinander, Fußspitzen 20° außen, Hände vor der Brust zusammen.',
+    {'U20': 'Absenken, die Knie gehen nach außen über die Fußspitzen.',
+     'O': 'Unten: Knie 115°, Becken 25 cm, Rumpf 10° vor; halten.',
+     'D110': 'Aufrichten.'},
+    'Füße, Rumpf.',
+    'Knie nach innen.'),
+   seq_of(_HS_KEYS),
+   {'cam': [-1.0, -3.2, 0.80], 'target': [0.0, 0.0, 0.55], 'lens': 30},
+   ground='floor',
+   soll={'O': {'knieR': (115, 3), 'knieL': (115, 3), 'rumpf': (10, 3)}})
