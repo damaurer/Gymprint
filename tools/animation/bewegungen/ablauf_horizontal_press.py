@@ -278,3 +278,74 @@ mv('ex-around-the-worlds', _ATW,
    seq_of(_ATW_KEYS),
    {'cam': [-1.7, 0.2, 1.90], 'target': [0.0, 0.35, 0.50], 'lens': 30},
    props=G.flachbank(0.0, 0.30) + CA['db_in_hand']('L', 0.30, 0.09, 0.055) + CA['db_in_hand']('R', 0.30, 0.09, 0.055))
+# ---------- #2916 Dips an der Maschine mit Unterstützung ----------
+# Stütz an den Dipgriffen (Neutralgriff, Mitten 55 cm auseinander, 120 cm hoch), Knie 90° auf dem Kniepolster, Oberschenkel
+# senkrecht, Unterschenkel waagrecht nach hinten. Oben stehen die Schultergelenke mit gestreckten Armen über den Griffen;
+# unten Oberarme waagrecht nach hinten, Ellbogen 90°, Unterarme senkrecht über den Griffen: die Schultern wandern dabei
+# 28 cm tiefer und um die Oberarmlänge nach vorn. Das Polster folgt den Knien, der Stapel hebt sich um denselben Weg.
+ADM_GX, ADM_GY, ADM_GZ = 0.275, 0.0, 1.20
+ADM_LEAN = (5.0, 15.0)
+
+
+def _adm_len():
+    from ablauf_carry import _blen
+    ua = _blen('upperarmR')
+    return ua, CA['_arm_len']('R') - 1e-4 - ua
+
+
+def adm_shoulders(e):
+    """Mitte der Schultergelenke (Welt) bei e = 0 oben, 1 unten."""
+    ua, fa = _adm_len()
+    dx = ADM_GX - 0.17
+    top = [0.0, ADM_GY, ADM_GZ + math.sqrt((ua + fa) ** 2 - dx * dx)]
+    low = [0.0, ADM_GY - math.sqrt(ua * ua - dx * dx), ADM_GZ + fa]
+    return [top[i] + (low[i] - top[i]) * e for i in range(3)]
+
+
+def adm_pose(e):
+    from ablauf_lib import body
+    from lib import point
+    e = round(e, 4)
+    lean = ADM_LEAN[0] + (ADM_LEAN[1] - ADM_LEAN[0]) * e
+    p = body((0.0, 0.0, 1.0), lean)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    T = adm_shoulders(e)
+    p = dict(p, dx=p['dx'] + T[0] - S[0], dy=p['dy'] + T[1] - S[1], dz=p['dz'] + T[2] - S[2])
+    for sd in 'LR':
+        p['thigh' + sd] = point('thigh' + sd, [0.0, 0.0, -1.0])
+        p['shin' + sd] = point('shin' + sd, [0.0, 1.0, 0.0])
+        p['foot' + sd] = point('foot' + sd, [0.0, 0.35, -1.0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * ADM_GX, ADM_GY, ADM_GZ], [sx * 0.15, 1.0, 0.15])
+    k = [(joint(p, 'shinL')[i] + joint(p, 'shinR')[i]) / 2 for i in range(3)]
+    return dict(p, KPx=0.0, KPy=k[1] + 0.20, KPz=k[2] - 0.055)
+
+
+ADM_FRONT = -0.62
+ADM_KP0 = adm_pose(0.0)['KPz']
+
+
+def adm_poses():
+    def at(e):
+        q = adm_pose(e)
+        return dict(q, STKx=0.0, STKy=ADM_FRONT - 0.25 + 0.16, STKz=0.60 + ADM_KP0 - q['KPz'])
+    P, K = _updown(at, 34, 5, 24)
+    P['P'] = at(0.0)
+    return P, K + [('P', 9)]
+
+
+_ADM, _ADM_KEYS = adm_poses()
+mv('ex-assisted-dip-machine', _ADM,
+   ('Unterstützte Dip-Maschine: Stütz an den Dipgriffen (Neutralgriff, 55 cm, 120 cm hoch), Arme gestreckt, Schultern '
+    'tief (Schultergelenke 180 cm); Knie 90° auf dem Kniepolster (79 cm), Oberschenkel senkrecht, Unterschenkel '
+    'waagrecht nach hinten; Oberkörper 5° vor.',
+    {'O': 'Unten: Oberarme waagrecht nach hinten, Ellbogen 90°, Unterarme senkrecht; Schultergelenke 152 cm, '
+          'Oberkörper 15° vor; das Polster folgt auf 53 cm, der Stapel hebt sich.',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken bis zur Streckung, Schultern bleiben tief.',
+     'P': 'Oben kurz halten.'},
+    'Beine, Becken schwingt nicht.',
+    'Schultern zu den Ohren; zu tief; Schwung aus den Beinen.'),
+   seq_of(_ADM_KEYS),
+   {'cam': [-3.2, -0.6, 1.40], 'target': [0.0, -0.10, 1.15], 'lens': 34},
+   props=G.unterstuetzte_dip_maschine(ADM_GX, ADM_GY, ADM_GZ, ADM_FRONT))

@@ -1296,3 +1296,43 @@ def captains_chair(pad_x, elb_y, elb_z, back_y):
     out.append(quader(-(pad_x + 0.08), pad_x + 0.08, post_y - 0.06, post_y - 0.02, 1.30, 1.40, SCHWARZ))
     out.append(quader(-(pad_x + 0.08), pad_x + 0.08, post_y - 0.03, post_y + 0.03, 1.72, 1.78, SCHWARZ))
     return out
+
+
+# ---------- Unterstützte Klimmzug-/Dip-Maschine (stapelmaschine-oberkoerper.md, #1914) ----------
+def unterstuetzte_dip_maschine(griff_x, griff_y, griff_z, front_y, polster_pt='KP', stapel_pt='STK',
+                               achse=(0.30, 0.35)):
+    """Unterstützte Klimmzug-/Dip-Maschine, die Figur blickt zur Maschine (−y): zwei Ständer (8 × 8 cm, 230 cm) bei
+    x ±0,45 in front_y mit Querholm oben und Klimmzuggriffen (210 cm); Dipgriffe als waagrechte Rohre Ø 40 mm, 30 cm
+    lang in Blickrichtung, Mitten bei x ±griff_x, (griff_y, griff_z), je über einen Ausleger am Ständer; Kniepolster
+    40 × 30 × 6 cm (lang in y) mit der Oberseite am Pose-Punkt polster_pt, auf einem Hebel zur Drehachse (y = front_y +
+    achse[0], z = achse[1]); Gewichtsstapel (20 × 5 kg) vor den Ständern, die oberen 6 Platten folgen stapel_pt
+    (Oberkante); Tritte zum Aufsteigen 45 cm hoch seitlich."""
+    fy = front_y
+    out = [quader(-0.55, 0.55, fy - 0.45, fy + 0.10, 0.0, 0.05, SCHWARZ),                       # Rahmen am Boden
+           quader(-0.06, 0.06, fy, griff_y + 0.45, 0.0, 0.05, SCHWARZ)]
+    for sx in (-1, 1):
+        out.append(quader(sx * 0.45 - 0.04, sx * 0.45 + 0.04, fy - 0.04, fy + 0.04, 0.05, 2.30, SCHWARZ))  # Ständer
+        out.append(rohr([sx * 0.45, fy, griff_z], [sx * griff_x, griff_y - 0.15, griff_z], 0.025))      # Ausleger
+        out.append(rohr([sx * griff_x, griff_y - 0.16, griff_z], [sx * griff_x, griff_y + 0.15, griff_z], 0.02,
+                        '#2A2E37'))                                                                      # Dipgriff
+        out.append(rohr([sx * 0.45, fy, 2.10], [sx * 0.45, fy + 0.25, 2.10], 0.02))                     # Klimmzuggriff
+        out.append(rohr([sx * 0.45, fy + 0.25, 2.10], [sx * 0.62, fy + 0.25, 2.10], 0.016, '#2A2E37'))
+        out.append(quader(sx * 0.30 - 0.10, sx * 0.30 + 0.10, griff_y + 0.30, griff_y + 0.50, 0.42, 0.45, SCHWARZ))
+        out.append(rohr([sx * 0.30, griff_y + 0.40, 0.42], [sx * 0.30, griff_y + 0.40, 0.05], 0.025))   # Tritt
+    out.append(rohr([-0.45, fy, 2.28], [0.45, fy, 2.28], 0.04))                                         # Querholm
+    ay, az = fy + achse[0], achse[1]
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.03], 'scale': [0.15, 0.20, 0.03], 'color': POLSTER, 'pt': polster_pt})
+    under = {'at': 'p:' + polster_pt, 'off': [0.0, -0.12, -0.07]}
+    out.append(rohr({'at': 'p:' + polster_pt, 'off': [0.0, 0.08, -0.06]}, under, 0.03))               # Träger
+    out.append(rohr(under, [0.0, ay, az], 0.035))                                                       # Hebel
+    out.append(quader(-0.05, 0.05, ay - 0.05, ay + 0.05, 0.05, az, SCHWARZ))
+    out.append(rohr([-0.07, ay, az], [0.07, ay, az], 0.05, METALL, 0.8))                                # Achse
+    sy = fy - 0.25                                                                                       # Stapel
+    out.append(quader(-0.20, 0.20, sy - 0.15, sy + 0.10, 0.05, 2.00, '#16181E'))
+    for i in range(14):
+        z0 = 0.08 + i * 0.026
+        out.append(quader(-0.12, 0.12, sy + 0.10, sy + 0.22, z0, z0 + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F', 'pt': stapel_pt})
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, sy + 0.16, 0.05], [x, sy + 0.16, 1.95], 0.0125, METALL, 0.8))
+    return out

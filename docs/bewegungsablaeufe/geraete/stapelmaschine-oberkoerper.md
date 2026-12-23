@@ -34,7 +34,7 @@ Geraden; Sitzhöhe und Startposition sind einstellbar.
 | Bizepsmaschine | sitzend, Oberarme auf schrägem Pult (45°) | Griffe an einem Hebel mit Achse in Flucht der Ellbogen, Bogen 120° |
 | Trizepsmaschine | sitzend, Oberarme auf Pult bzw. am Polster | Griffe/Polster mit Achse in Flucht der Ellbogen, Streckung von 90° auf 0° |
 | Dip-Maschine sitzend | sitzend, Rücken an der Lehne | zwei Griffe neben dem Körper auf Brusthöhe, Drücken nach unten bis zur Streckung, Weg 35 cm |
-| Unterstützte Klimmzug-/Dip-Maschine | kniend auf einer Plattform, die das Stapelgewicht nach oben drückt | Plattform 40 × 30 cm, gleitet senkrecht mit; Klimmzuggriffe oben 210 cm, Dipgriffe 120 cm |
+| Unterstützte Klimmzug-/Dip-Maschine | kniend auf einer Plattform, die das Stapelgewicht nach oben drückt | Kniepolster 40 × 30 cm (lang nach hinten) auf einem Hebel mit Drehachse vorn unten, folgt den Knien; Ständer vor der Figur mit Gewichtsstapel davor; Klimmzuggriffe oben 210 cm, Dipgriffe waagrecht in Blickrichtung (30 cm, Mitten 55 cm auseinander) 120 cm; seitliche Tritte 45 cm zum Aufsteigen |
 | Bauchmaschine (Crunch) | sitzend, Brust- oder Schulterpolster, Füße unter Rollen | Polster dreht um eine Achse in Höhe des Bauchnabels nach vorn unten, 45° |
 | Rotationsmaschine | sitzend, Beine/Becken auf drehbarer Sitzplatte, Brustpolster fest | Sitzplatte dreht um eine senkrechte Achse ±45° |
 | Rückenstrecker-Maschine | sitzend, Gurt über den Oberschenkeln, Rückenpolster an den Schulterblättern | Lehne dreht um eine Achse in Hüfthöhe nach hinten, 45° |

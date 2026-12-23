@@ -152,7 +152,7 @@
   "motion": "m-pullup-machine"
  },
  "ex-assisted-dip-machine": {
-  "motion": "m-dip-assisted"
+  "motion": "a-assisted-dip-machine"
  },
  "ex-assisted-pull-up": {
   "motion": "m-pullup-band"
