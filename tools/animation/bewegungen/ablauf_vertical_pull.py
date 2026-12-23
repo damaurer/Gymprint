@@ -1616,3 +1616,24 @@ mv('ex-kipping-muscle-up', _MU,
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 179)},
          'D': {'schulterR': (None, None, 258)},
          'F': {'ellbogenR': (2, 3), 'schulterR': (None, None, 300)}})
+
+
+# ---------- #2680 L-Sit-Klimmzüge ----------
+# Obergriff 55 cm; Hüfte 90° gebeugt, Beine gestreckt waagrecht nach vorn (bl_legs).
+LS_GRIPS = grips_bar(0.55)
+_LS_at, LS_Z0 = pu_moves(LS_GRIPS, None, legs=lambda p: bl_legs(p, 90.0, 0.0))
+_LS, _LS_KEYS = _updown(_LS_at, 36, 12, 48)
+mv('ex-l-sit-pull-ups', _LS,
+   ('Toter Hang an der Klimmzugstange (225 cm), Obergriff 55 cm; Hüfte 90° gebeugt, Beine gestreckt geschlossen '
+    'waagrecht (Sprunggelenke 112 cm, 85 cm vor dem Körper).',
+    {'O': 'Zug: Schultergelenke 163 → 214 cm, Kinn über der Stange; die Beine bleiben waagrecht (Sprunggelenke 163 cm).',
+     'O2': 'Oben kurz halten.',
+     'D58': 'Absenken bis zur Streckung, Beine bleiben waagrecht.'},
+    'Hüfte 90°, Beine waagrecht.',
+    'Beine sinken; Schwung.'),
+   seq_of(_LS_KEYS),
+   {'cam': [-3.8, -0.80, 1.60], 'target': [0.0, -0.30, 1.60], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'huefteR': (90, 3), 'schulterR': (None, None, 163),
+               'knoechelR': (None, 85, 112)},
+         'O': {'huefteR': (90, 3), 'schulterR': (None, None, 214), 'knoechelR': (None, None, 163)}})
