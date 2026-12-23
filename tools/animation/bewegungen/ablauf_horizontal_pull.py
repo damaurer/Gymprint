@@ -1598,3 +1598,59 @@ mv('ex-inverted-row', _IVR,
    seq_of(_IVR_KEYS),
    {'cam': [-3.0, 0.40, 0.85], 'target': [0.0, 0.70, 0.65], 'lens': 28},
    props=G.rack(0.0, IVR_BAR_Y, haken=IVR_BAR_Z - 0.015, ablage=0.30) + G.langhantel('BB', scheibe=None))
+
+
+# ---------- #2615 Rudern am hohen Kabelzug kniend ----------
+# Kniestand (ablauf_anti_extension.kneel, Oberschenkel senkrecht, Rumpf senkrecht), danach mit Blick zum Turm +x
+# gedreht (tilt gz 90); Rolle oben 210 cm, 80 cm vor den Knien. Trizepsseil: Arme gestreckt in Linie mit dem Kabel zur
+# Rolle; Zug: Ellbogen nach unten hinten, Seil zum oberen Bauch.
+KHP_ROLLE_Z = 2.10
+KHP_D = 0.80
+KHP_END = 0.85                                 # Hände am oberen Bauch
+
+
+def khp_base():
+    from ablauf_anti_extension import kneel
+    from lib import tilt
+    return tilt(kneel(0.0, 0.0, head=0.0), gz=90.0)
+
+
+def khp_rolle(p):
+    return [joint(p, 'shinR')[0] + KHP_D, (joint(p, 'thighL')[1] + joint(p, 'thighR')[1]) / 2, KHP_ROLLE_Z]
+
+
+def khp_pose(e):
+    e = round(e, 4)
+    p = khp_base()
+    R = khp_rolle(p)
+    if e:
+        p = retract(p, 6.0 * e)
+    for sd, sy in (('L', 1), ('R', -1)):           # nach der Drehung liegt links bei +y
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        aim = [R[0], R[1] + sy * 0.075, R[2]]
+        v = [aim[i] - S[i] for i in range(3)]
+        n = math.sqrt(sum(c * c for c in v))
+        a = [S[i] + L * v[i] / n for i in range(3)]
+        b = [S[0] + 0.20, R[1] + sy * 0.10, KHP_END]
+        c = [b[0] + 0.05, b[1], a[2] - 0.05]
+        t = [(1 - e) ** 2 * a[i] + 2 * e * (1 - e) * c[i] + e * e * b[i] for i in range(3)]
+        p = CA['arm_exact'](p, sd, t, [-0.5, sy * 0.8, -1.0])
+    return rope_at(p, R)
+
+
+_KHP, _KHP_KEYS = _updown(khp_pose, 24, 7, 41)
+_KHP_R = khp_rolle(khp_base())
+mv('ex-kneeling-high-pulley-row', _KHP,
+   ('Kniestand auf der Matte mit Blick zum Kabelturm (Rolle oben, 210 cm), Knie 80 cm vor dem Turm, Oberschenkel und '
+    'Rumpf senkrecht; Trizepsseil, Arme gestreckt in Linie mit dem Kabel schräg nach vorn oben, Hände 150 cm.',
+    {'O': 'Ziehen: Ellbogen nach unten hinten, Seil zum oberen Bauch (85 cm), Schulterblätter zusammen; kurz halten.',
+     'D47': 'Zurück, bis die Arme gestreckt zur Rolle zeigen.'},
+    'Knie, Rumpf.',
+    'Zurücklehnen.'),
+   seq_of(_KHP_KEYS),
+   {'cam': [0.35, -3.3, 1.00], 'target': [0.35, 0.0, 0.95], 'lens': 32},
+   props=[G.matte((0.05, round(_KHP_R[1], 3)), 'x')] + G.mit_seil(
+       G.kabelturm([round(v, 4) for v in _KHP_R], 'links', 'p:RC', last=4),
+       round(math.dist(_KHP_R, (_KHP['A']['RCx'], _KHP['A']['RCy'], _KHP['A']['RCz'])), 4)) + rope_props(),
+   ground='floor')

@@ -9,15 +9,16 @@ zum oberen Bauch ziehen.
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle hoch, [Trizepsseil](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle hoch (210 cm), [Trizepsseil](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Kniestand 80 cm vor dem Turm, Rumpf senkrecht; Arme gestreckt schräg nach vorn oben (40°), Hände 150 cm.
+Kniestand 80 cm vor dem Turm (Knie), Rumpf senkrecht (Schultergelenke 102 cm); Arme gestreckt in Linie mit dem Kabel
+schräg nach vorn oben (55° über der Waagerechten; mit 40° zeigten sie unter die Rolle), Hände 150 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Ziehen (0,0–1,0 s):** Ellbogen nach unten hinten, Seil zum oberen Bauch (95 cm).
+1. **Ziehen (0,0–1,0 s):** Ellbogen nach unten hinten, Seil zum oberen Bauch (85 cm; 95 cm wäre auf Brusthöhe).
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +26,7 @@ Kniestand 80 cm vor dem Turm, Rumpf senkrecht; Arme gestreckt schräg nach vorn 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 150 cm | 95 cm | schräg nach hinten unten |
+| Hände | 150 cm | 85 cm | schräg nach hinten unten |
 
 ## Bleibt ruhig
 
