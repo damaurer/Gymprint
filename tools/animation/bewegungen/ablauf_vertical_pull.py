@@ -221,3 +221,64 @@ mv('ex-archer-pull-up', _AR,
    props=G.klimmzugstange(0.0, breit=1.40), ground='none',
    soll={'A': {'ellbogenR': (3, 3), 'ellbogenL': (3, 3)},
          'RO': {'ellbogenL': (10, 3), 'schulterR': (None, None, 214)}})
+
+
+# ---------- Unterstützte Klimmzugmaschine (#2653, #2654; geraete.klimmzugmaschine, #1914) ----------
+# Kniestand auf dem Polster: Oberschenkel und Rumpf senkrecht, Knie 90°, Unterschenkel waagrecht nach hinten, Füße
+# gestreckt; Kniegelenke 5 cm über der Polsteroberseite, das Polster (30 cm tief) liegt 10 cm hinter den Knien mittig
+# unter den Schienbeinen. Der Körper steigt senkrecht, das Polster gleitet am Schlitten mit. Gestreckte Arme an den
+# Griffen 230 cm geben die Ausgangshöhe; oben Kinn 3 cm über den Griffen (Schultergelenke 219 cm).
+KZM_TOP = 2.19
+
+
+def kzm_legs(p):
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.02, 0.0, -1.0])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 1.0, -0.02])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, 1.0, -0.25])
+    return p
+
+
+def kzm_pose(z, grips, poles, hand=(0.0, 0.0, 1.0), pad0=None):
+    """Schultermitte auf Höhe z; Pose-Punkte PD (Polsteroberseite) und ST (Hub der obersten Platten, wenn pad0 die
+    Ausgangshöhe des Polsters ist)."""
+    p = hang((0.0, 0.0, z), grips, poles, hand=hand, legs=kzm_legs)
+    K = [(joint(p, 'shinL')[i] + joint(p, 'shinR')[i]) / 2 for i in range(3)]
+    p = dict(p, PDx=0.0, PDy=K[1] + 0.10, PDz=K[2] - 0.05)
+    if pad0 is not None:
+        p = dict(p, STx=0.0, STy=0.0, STz=round(max(0.0, pad0 - p['PDz']), 4))
+    return p
+
+
+def kzm_moves(grips, poles, twist=0.0):
+    z0 = dead_hang_z(grips, legs=kzm_legs, poles=poles)
+    pad0 = kzm_pose(z0, grips, poles)['PDz']
+
+    def at(e):
+        p = kzm_pose(z0 + (KZM_TOP - z0) * round(e, 4), grips, poles, pad0=pad0)
+        return CA['twist_arms'](p, twist) if twist else p
+    return at, pad0
+
+
+def kzm_props(pad0, y):
+    return G.klimmzugmaschine([0.0, round(y, 4), round(pad0, 4)])
+
+
+# ---------- #2653 Unterstützte Klimmzüge im Untergriff ----------
+# Gerade Mittelstange 12 cm vor den Schultern, Untergriff, Hände 45 cm; Ellbogen nach vorn unten.
+KZC_GRIPS = {'L': (0.225, G.KZM_KINN_Y, G.KZM_GRIFF), 'R': (-0.225, G.KZM_KINN_Y, G.KZM_GRIFF)}
+KZC_POLES = {'L': [0.3, -1.0, -0.6], 'R': [-0.3, -1.0, -0.6]}
+_kzc_at, KZC_PAD0 = kzm_moves(KZC_GRIPS, KZC_POLES, twist=0.0)
+_KZC, _KZC_KEYS = _updown(_kzc_at, 31, 7, 48)
+mv('ex-assisted-chin-ups', _KZC,
+   ('Unterstützte Klimmzugmaschine: beide Knie auf dem Polster (Knie 90°, Unterschenkel nach hinten), Rumpf senkrecht; '
+    'Untergriff an der geraden Mittelstange (230 cm), Hände 45 cm, Arme gestreckt.',
+    {'O': 'Zug: Ellbogen nach vorn unten, Kinn 3 cm über die Stange; das Polster fährt mit nach oben.',
+     'O2': 'Oben kurz halten.',
+     'D57': 'Langsam absenken, bis die Arme gestreckt sind.'},
+    'Knie auf dem Polster.',
+    'Schwung.'),
+   seq_of(_KZC_KEYS),
+   {'cam': [-3.0, -2.6, 1.70], 'target': [0.0, 0.05, 1.50], 'lens': 30},
+   props=kzm_props(KZC_PAD0, _KZC['A']['PDy']),
+   soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3)}, 'O': {'schulterR': (None, None, 219)}})

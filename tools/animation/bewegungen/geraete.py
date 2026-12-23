@@ -1296,3 +1296,54 @@ def captains_chair(pad_x, elb_y, elb_z, back_y):
     out.append(quader(-(pad_x + 0.08), pad_x + 0.08, post_y - 0.06, post_y - 0.02, 1.30, 1.40, SCHWARZ))
     out.append(quader(-(pad_x + 0.08), pad_x + 0.08, post_y - 0.03, post_y + 0.03, 1.72, 1.78, SCHWARZ))
     return out
+
+
+# ---------- Unterstützte Klimmzugmaschine (stapelmaschine-oberkoerper.md, #1914) ----------
+KZM_GRIFF = 2.30       # Griffe oben (Mitte)
+KZM_KINN_Y = -0.12     # gerade Mittelstange für den Untergriff 12 cm vor den Schultern (Kopf frei)
+
+
+def klimmzugmaschine(pad0, schiene_y=0.62, stapel_pt='ST', pad_pt='PD'):
+    """Blick der knienden Person nach vorn (−y). Kniepolster 40 × 30 × 6 cm auf einem Schlitten, der an einer senkrechten
+    Schiene hinter den Unterschenkeln (schiene_y) gleitet; es folgt dem Pose-Punkt pad_pt (Mitte der Oberseite,
+    Ausgangslage pad0). Säule mit Stapel und zwei Ständer hinten, Ausleger oben, vorn offen; die obersten 6 Platten folgen stapel_pt (Ausgangslage 0, sie heben sich,
+    wenn das Polster sinkt). Oben: Weitgriffe (Obergriff, Mitten 75 cm), Neutralgriffe innen (55 cm, 5 cm tiefer),
+    gerade Mittelstange 12 cm vor den Schultern."""
+    g = KZM_GRIFF
+    out = [quader(-0.60, 0.60, -0.50, 0.90, 0.0, 0.04, SCHWARZ)]                       # Grundplatte 120 × 140
+    for sx in (-1, 1):                                       # Ausleger oben von den hinteren Ständern nach vorn (vorn offen)
+        out.append(quader(sx * 0.55 - 0.04, sx * 0.55 + 0.04, -0.34, 0.98, 2.66, 2.74, SCHWARZ))
+    out.append(quader(-0.59, 0.59, -0.34, -0.26, 2.66, 2.74, SCHWARZ))                  # Querträger vorn
+    # Säule mit Gewichtsstapel hinten
+    sy = 0.80
+    out.append(quader(-0.25, 0.25, sy + 0.10, sy + 0.18, 0.04, 2.74, SCHWARZ))
+    out.append(quader(-0.59, 0.59, sy + 0.10, sy + 0.18, 2.66, 2.74, SCHWARZ))           # Querträger hinten
+    for sx in (-1, 1):                                                                  # hintere Ständer
+        out.append(quader(sx * 0.55 - 0.04, sx * 0.55 + 0.04, sy + 0.10, sy + 0.18, 0.04, 2.70, SCHWARZ))
+    out.append(quader(-0.20, 0.20, sy + 0.08, sy + 0.10, 0.04, 2.20, '#16181E'))
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, sy, 0.05], [x, sy, 2.10], 0.0125, METALL, 0.8))
+    for i in range(20):
+        z0 = 0.08 + i * 0.026
+        pl = quader(-0.12, 0.12, sy - 0.06, sy + 0.06, z0, z0 + 0.025, '#24272F')
+        if i >= 14:
+            pl = dict(pl, pt=stapel_pt)
+        out.append(pl)
+    # Griffe: Weitgriff vom Längsträger nach innen, Neutralgriffe an Bügeln, Mittelstange am Querträger
+    for sx in (-1, 1):
+        out.append(rohr([sx * 0.51, 0.0, 2.70], [sx * 0.51, 0.0, g], 0.016, SCHWARZ))
+        out.append(rohr([sx * 0.51, 0.0, g], [sx * 0.30, 0.0, g], 0.016, '#2A2E37'))
+        out.append(rohr([sx * 0.275, 0.10, 2.66], [sx * 0.275, 0.10, g - 0.05], 0.014, SCHWARZ))
+        out.append(rohr([sx * 0.275, 0.10, g - 0.05], [sx * 0.275, 0.22, g - 0.05], 0.016, '#2A2E37'))
+        out.append(rohr([sx * 0.275, 0.22, g - 0.05], [sx * 0.275, 0.22, 2.66], 0.014, SCHWARZ))
+        out.append(rohr([sx * 0.28, -0.30, 2.68], [sx * 0.28, KZM_KINN_Y, g], 0.016, SCHWARZ))
+    out.append(rohr([-0.28, KZM_KINN_Y, g], [0.28, KZM_KINN_Y, g], 0.016, '#2A2E37'))
+    # senkrechte Schiene hinter den Unterschenkeln, Schlitten mit Arm unter das Polster
+    out.append(quader(-0.03, 0.03, schiene_y - 0.03, schiene_y + 0.03, 0.04, 1.50, SCHWARZ))
+    out.append(quader(-0.03, 0.03, schiene_y + 0.03, sy - 0.06, 1.44, 1.50, SCHWARZ))
+    px, py, pz = pad0
+    pad = [quader(-0.20, 0.20, py - 0.15, py + 0.15, pz - 0.06, pz, POLSTER),
+           quader(-0.03, 0.03, py - 0.02, schiene_y - 0.03, pz - 0.12, pz - 0.06, SCHWARZ),
+           quader(-0.05, 0.05, schiene_y - 0.05, schiene_y + 0.05, pz - 0.20, pz - 0.04, '#2B2F38')]
+    out += [dict(o, loc=[o['loc'][i] - pad0[i] for i in range(3)], pt=pad_pt) for o in pad]
+    return out
