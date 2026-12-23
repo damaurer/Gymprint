@@ -231,3 +231,47 @@ mv('ex-alternate-hammer-curl', _AHC,
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80), 'tol': 5}},
          'RO': {'ellbogenR': HC_FLEX, 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 5}},
          'LO': {'ellbogenL': HC_FLEX, 'ellbogenR': (0, 3)}})
+
+
+# ---------- Kurzhantelcurl auf der Schrägbank 45° (#2803 und ex-incline-dumbbell-curl) ----------
+# Hantelbank Lehne 45°, Sitz 15° (Drehpunkt 44 cm); Gesäß in der Ecke, Rücken und Hinterkopf an der Lehne, Füße flach.
+# Arme hängen senkrecht hinter der Rumpflinie, Untergriff (Handflächen nach vorn); Ellbogen 0 → 135°, Oberarme
+# bleiben senkrecht.
+IB_PIVOT = (0.0, 0.44)
+IB_FLEX = 135.0
+
+
+def ib_base():
+    return CX['lying'](45, IB_PIVOT, feet_x=0.22)
+
+
+def ib_pose(er, el, flex=IB_FLEX, turn=0.0):
+    p = ib_base()
+    p = curl_arm(p, 'R', flex * er, turn)
+    return curl_arm(p, 'L', flex * el, turn)
+
+
+def ib_props(kg=10):
+    return G.hantelbank(45, 15, IB_PIVOT) + dumbbell('L', kg) + dumbbell('R', kg)
+
+
+IB_CAM = {'cam': [-3.4, -0.10, 0.90], 'target': [0.0, 0.10, 0.70], 'lens': 35}            # Profil von rechts
+
+# ---------- #2803 Kurzhantelcurl auf der Schrägbank im Wechsel ----------
+_AIB, _AIB_SEQ = track(lambda v: ib_pose(*v), ('A', (0.0, 0.0)),
+                       [('RO', 24, (1.0, 0.0)), ('RO2', 7, (1.0, 0.0)), ('M', 41, (0.0, 0.0)),
+                        ('LO', 24, (0.0, 1.0)), ('LO2', 7, (0.0, 1.0)), ('A', 41, (0.0, 0.0))])
+mv('ex-alternate-incline-dumbbell-curl', _AIB,
+   ('Hantelbank Lehne 45°, Sitz 15°: Gesäß in der Ecke, Rücken und Hinterkopf an der Lehne, Füße flach; zwei '
+    'Kurzhanteln 10 kg im Untergriff (Handflächen nach vorn), Arme hängen senkrecht.',
+    {'RO': 'Rechts: Ellbogen beugt auf 135°, die Hantel steigt im Halbkreis um den Ellbogen vor die Schulter; kurz '
+           'halten.',
+     'M': 'Rechte Hantel bis zur vollen Streckung zurück.',
+     'LO': 'Links genauso.'},
+    'Schultern an der Lehne, Oberarme senkrecht.',
+    'Gesäß im Sitz, Rücken an der Lehne, Füße am Boden.'),
+   seq_of(_AIB_SEQ), IB_CAM, props=ib_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'rumpf': (-45, 3), 'schulterR': {'xyz': (None, None, 93), 'tol': 5},
+               'griffR': {'xyz': (None, None, 31), 'tol': 5}},
+         'RO': {'ellbogenR': IB_FLEX, 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 87), 'tol': 5}},
+         'LO': {'ellbogenL': IB_FLEX, 'ellbogenR': (0, 3)}})
