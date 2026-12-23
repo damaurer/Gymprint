@@ -1160,3 +1160,52 @@ mv('ex-cable-chest-press-decline', _CCD,
    seq_of(_CCD_KEYS),
    {'cam': [-2.2, -2.2, 1.30], 'target': [0.0, 0.0, 1.05], 'lens': 30},
    props=CX['cable_props'](_CCD['A'], CCD_ROLLE[0], CCD_ROLLE[1], last=3))
+
+
+# ---------- #2930 Brustpresse am Kabelzug ----------
+# Doppelkabelzug, Rollen 120 cm, Rollenlinie 50 cm hinter den Sprunggelenken; Schrittstellung mittig (links vorn
+# 50 cm), Rumpf aufrecht. Griffe beginnen neben der Brust (120 cm, Ellbogen 45° vom Rumpf nach hinten außen) und gehen
+# waagrecht nach vorn innen zusammen, bis die Arme fast gestreckt sind (Ellbogen 10°, Hände 10 cm auseinander).
+CCP_ROLLE = (1.20, 0.50)
+CCP_FEET = {'L': (0.12, -0.25), 'R': (-0.12, 0.25)}
+CCP_Z = 1.20
+CCP_X0, CCP_X1 = 0.23, 0.05
+CCP_REACH = 0.995                              # Anteil der Armlänge vorn (Ellbogen ~10°)
+
+
+def ccp_body():
+    return CX['stand'](0.0, CCP_FEET, 8.0)
+
+
+def ccp_ends(p, sd):
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) * CCP_REACH
+    a = [sx * CCP_X0, S[1] + 0.02, CCP_Z]
+    dx, dz = sx * CCP_X1 - S[0], CCP_Z - S[2]
+    b = [sx * CCP_X1, S[1] - math.sqrt(L * L - dx * dx - dz * dz), CCP_Z]
+    return a, b
+
+
+def ccp_pose(e):
+    e = round(e, 4)
+    p = ccp_body()
+    for sd, sx in (('L', 1), ('R', -1)):
+        a, b = ccp_ends(p, sd)
+        t = [a[i] + (b[i] - a[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, t, [sx * (0.7 - 0.4 * e), 0.7 - 0.5 * e, -0.3])
+    return p
+
+
+_CCP, _CCP_KEYS = _updown(ccp_pose, 24, 7, 41)
+mv('ex-cable-chest-press', _CCP,
+   ('Doppelkabelzug, Rollen 120 cm, Einhandgriffe; Schrittstellung mittig vor den Türmen, links 50 cm vorn, Rumpf '
+    'aufrecht; Griffe neben der Brust (120 cm), Ellbogen 45° vom Rumpf nach hinten außen, Seile schräg nach hinten außen.',
+    {'O': 'Drücken: Griffe waagrecht nach vorn zusammen, Arme fast gestreckt, Hände 10 cm auseinander.',
+     'O2': 'Vorn kurz halten.',
+     'D39': 'Zurück, bis die Griffe neben der Brust sind.'},
+    'Schrittstellung, Rumpf.',
+    'Rumpf kippt nach vorn.'),
+   seq_of(_CCP_KEYS),
+   {'cam': [-1.9, -2.3, 1.80], 'target': [0.0, -0.10, 1.05], 'lens': 30},
+   props=CX['cable_props'](ccp_pose(0.0), CCP_ROLLE[0], CCP_ROLLE[1]))

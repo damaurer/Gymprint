@@ -12,11 +12,14 @@ Brustpresse am Kabelzug: zwischen zwei Rollen auf Brusthöhe, Rücken zu den Tü
 
 ## Ausgangsposition
 
-Schrittstellung mittig vor den Türmen, links vorn 50 cm; Griffe neben der Brust, Ellbogen 45°; Seile laufen schräg nach hinten außen.
+Schrittstellung mittig vor den Türmen (Rollenlinie 50 cm hinter den Sprunggelenken), links vorn 50 cm, Rumpf aufrecht
+(Schultergelenke 141 cm); Griffe neben der Brust (120 cm, 3 cm hinter den Schultergelenken), Ellbogen 45° vom Rumpf
+nach hinten außen; Seile laufen schräg nach hinten außen.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** Griffe nach vorn zusammen, Arme fast gestreckt, Hände 10 cm auseinander.
+1. **Drücken (0,0–1,0 s):** Griffe nach vorn zusammen, Arme fast gestreckt (Ellbogen 10°), Hände 10 cm
+   auseinander, 54 cm vor den Schultergelenken (die Arme zeigen 21 cm nach unten, weiter reichen sie nicht).
 2. **Vorn (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s):** bis die Griffe neben der Brust sind.
 
@@ -24,7 +27,7 @@ Schrittstellung mittig vor den Türmen, links vorn 50 cm; Griffe neben der Brust
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 120 cm, neben der Brust | 120 cm, 55 cm vor der Brust | waagrecht nach vorn innen |
+| Griffe | 120 cm, neben der Brust | 120 cm, 54 cm vor den Schultergelenken (42 cm vor der Brust) | waagrecht nach vorn innen |
 
 ## Bleibt ruhig
 
