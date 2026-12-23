@@ -3983,7 +3983,7 @@
   "motion": "m-db-press-stand"
  },
  "ex-standing-dumbbell-reverse-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-standing-dumbbell-reverse-curl"
  },
  "ex-standing-dumbbell-straight-arm-front-delt-raise-above-head": {
   "motion": "m-front-raise-overhead"

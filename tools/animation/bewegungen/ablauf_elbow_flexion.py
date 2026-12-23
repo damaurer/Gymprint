@@ -3194,3 +3194,35 @@ mv('ex-standing-concentration-curl', _CCS,
    seq_of(_CCS_SEQ), cam_front_right(70, 0.90, target=(0.0, -0.35, 0.75)), props=dumbbell('R', 10),
    soll={'A': {'ellbogenR': (0, 3), 'schulterR': (None, None, 104), 'griffR': {'xyz': (None, None, 43), 'tol': 3}},
          'O': {'ellbogenR': CCS_FLEX, 'griffR': {'xyz': (None, None, 101), 'tol': 3}}})
+
+
+# ---------- #2896 Reverse Curl mit Kurzhanteln ----------
+def rdc_flex(z):
+    lo, hi = 100.0, 160.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(sc_arm(ef_stand(), 'R', 1.0, flex=m, turn0=180.0, turn1=180.0), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+RDC_FLEX = rdc_flex(1.38 + STAND_DZ / 100)
+
+
+def rdc_pose(v):
+    return sc_pose(v, v, flex=RDC_FLEX, turn0=180.0, turn1=180.0)
+
+
+_RDC, _RDC_SEQ = track(rdc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-standing-dumbbell-reverse-curl', _RDC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 10 kg im Obergriff (Handrücken nach vorn), Hanteln vor den '
+    'Oberschenkeln (78 cm).',
+    {'O': f'Ellbogen beugt auf {RDC_FLEX:.0f}°, die Hanteln steigen im Halbkreis bis 138 cm, Handgelenke gerade; kurz '
+          'halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme, Handgelenke gerade.', 'Füße flach am Boden.'),
+   seq_of(_RDC_SEQ), cam_front_right(30), props=dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 78 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': RDC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 2}}})
