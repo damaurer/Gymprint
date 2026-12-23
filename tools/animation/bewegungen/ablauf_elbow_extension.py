@@ -2424,3 +2424,40 @@ mv('ex-reverse-grip-triceps-pushdown', _RG,
    props=G.mit_seil(_rg_t, seil_len(_RG['A'], TRI_ROLLE)) + cable_bar(),
    soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 82)}})
+
+
+# ---------- #2776 Wippendes Trizepsdrücken am Seil ----------
+# Kabelturm, Rolle oben (210 cm), Trizepsseil; Schrittstellung, rechter Fuß 50 cm zurück, vorderer Fuß 45 cm vor dem Turm
+# (Beschreibung 40: Kopf am Turm); Oberkörper 10° zum Kabel geneigt, Oberarme in Rumpfrichtung an den Rippen, Ellbogen
+# 125°. Drücken und zurücklehnen: das Gewicht geht auf den hinteren Fuß, der Oberkörper 10° zurück, die Arme strecken;
+# die Hände enden neben den Oberschenkeln knapp hinter den Hüftgelenken.
+RK_FEET = {'L': (0.10, 0.0), 'R': (-0.10, 0.50)}
+RK_ROLLE = (0.0, -0.45, 2.10)
+RK_HIP, RK_BACK = 0.20, 6.0
+
+
+def rk_pose(e):
+    e = round(e, 4)
+    p = CX['stand'](round(10.0 - 20.0 * e, 3), RK_FEET, 10.0, hip_y=round(RK_HIP + 0.10 * e, 4))
+    ut, f = trunk_dirs(p)
+    b = math.radians(RK_BACK * e)                      # Oberarme gehen am Ende etwas hinter die Rumpflinie
+    u = [-ut[i] * math.cos(b) - f[i] * math.sin(b) for i in range(3)]
+    p = axis_arms(p, round(125.0 * (1 - e), 3), 0.15, u=u, bend=[0.0, -1.0, 0.0],
+                  hx=round(0.05 + 0.10 * e, 4))
+    return rope_at(CA['twist_arms'](p, -90.0), RK_ROLLE)
+
+
+_RK, _RK_KEYS = _updown(rk_pose, s(1.0), s(0.4), s(1.6))
+_rk_t = turm_y(RK_ROLLE, 'p:RC', last=3, hinten=False)
+mv('ex-rocking-triceps-pushdown', _RK,
+   ('Kabelturm, Rolle oben (210 cm), Trizepsseil; Schrittstellung, linker Fuß 45 cm vor dem Turm, rechter 50 cm zurück; '
+    'Oberkörper 10° zum Kabel geneigt; Oberarme an den Rippen, Ellbogen 125° gebeugt, Hände '
+    f'{grip(_RK["A"])[2]:.0f} cm.',
+    {'O': 'Drücken und zurücklehnen: Gewicht auf den hinteren Fuß, Oberkörper 10° zurück, die Arme strecken; die Hände '
+          f'enden neben den Oberschenkeln 5 cm hinter den Hüftgelenken ({grip(_RK["O"])[2]:.0f} cm); kurz halten.',
+     'A': 'Vor und zurück bis 125°.'},
+    'Füße.', 'Füße am Boden.'),
+   seq_of(_RK_KEYS),
+   {'cam': [-3.0, -0.6, 1.30], 'target': [0.0, -0.05, 1.10], 'lens': 32},
+   props=G.mit_seil(_rk_t, seil_len(_RK['A'], RK_ROLLE, 'RC')) + rope_props(),
+   soll={'A': {'ellbogenR': (125, 3)}, 'O': {'ellbogenR': (0, 3), 'griffR': (None, -36, 82)}})

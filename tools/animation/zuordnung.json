@@ -3227,8 +3227,7 @@
   "motion": "a-rocking-standing-calf-raise"
  },
  "ex-rocking-triceps-pushdown": {
-  "gear": "cable",
-  "motion": "m-tri-pushdown"
+  "motion": "a-rocking-triceps-pushdown"
  },
  "ex-rocky-pull-ups-pulldowns": {
   "motion": "m-pullup-rocky"
