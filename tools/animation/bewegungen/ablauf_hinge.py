@@ -2097,3 +2097,55 @@ mv('ex-hanging-bar-good-morning', _GMP,
    {'cam': [-2.9, -1.3, 2.40], 'target': [0.0, 0.0, 0.80], 'lens': 30},
    props=hbg_props(), ground='floor',
    soll={'A': {'knieR': (15, 3), 'rumpf': (80, 3)}, 'O': {'rumpf': (5, 3)}})
+
+
+# ---------- #2527 Hüftstrecken mit Band ----------
+# Stand vor dem hinteren rechten Pfosten des Racks (Pfostenmitte 60 cm vor den Sprunggelenken), rechte Hand am Pfosten;
+# Loop-Band (leicht, gelb) vom Pfosten auf 10 cm um das rechte Sprunggelenk (Pose-Punkt ANK). Das gestreckte rechte Bein
+# geht bis 25° hinter die Senkrechte.
+HE_POST = (-0.125, -0.60)
+
+
+def he_pose(e):
+    from ablauf_carry import arm_exact
+    from lib import fk
+    global HK_BASE
+    e = round(e, 4)
+    if HK_BASE is None:
+        HK_BASE = OL['st_body'](2.0, 0.0, 0.125, 0.0, 0.0)
+    p = dict(HK_BASE)
+    p = arm_exact(p, 'R', [HE_POST[0] + 0.01, HE_POST[1] + 0.07, 1.20], [-0.6, 0.3, -1.0])
+    S = joint(p, 'upperarmL')
+    p = arm_exact(p, 'L', [S[0] + 0.06, S[1] - 0.03, S[2] - 0.60], [0.2, 0.3, 0.0])
+    if e > 0:
+        h = math.radians(25.0 * e)
+        d = [-0.01 * e, math.sin(h), -math.cos(h)]
+        p['thighR'] = dir_to('thighR', d)
+        p['shinR'] = dir_to('shinR', d)
+        f = h + math.radians(25.0 * e)
+        p['footR'] = dir_to('footR', [0.0, -math.cos(f), -math.sin(f) - 0.05])
+    a = fk(p, ROOT0)['shinR'][1]
+    return dict(p, ANKx=a[0], ANKy=a[1], ANKz=a[2])
+
+
+def he_props():
+    x, y = HE_POST
+    out = G.rack(x + 0.6375, y - 1.1375 + 0.0375, ablage=0.30)
+    for dz in (-0.01, 0.01):
+        out.append(G.rohr([x, y + 0.04, 0.10 + dz], {'at': 'p:ANK', 'off': [0.0, -0.01, dz]}, 0.006, '#E8C21E'))
+    return out
+
+
+_HE, _HE_KEYS = _updown(he_pose, 24, 10, 34)
+mv('ex-hip-extension-with-bands', _HE,
+   ('Stand 60 cm vor dem Pfosten des Power Racks, rechte Hand am Pfosten; leichtes Loop-Band vom Pfosten (10 cm hoch) um '
+    'das rechte Sprunggelenk, leicht gespannt.',
+    {'U10': 'Das gestreckte rechte Bein zieht nach hinten.',
+     'O': 'Hüfte 25° hinter der Senkrechten, Knie gestreckt; halten.',
+     'D52': 'Zurück in den Stand.'},
+    'Rumpf aufrecht, Becken.',
+    'Hohlkreuz.'),
+   seq_of(_HE_KEYS),
+   {'cam': [-3.2, -0.50, 0.85], 'target': [0.0, -0.20, 0.75], 'lens': 30},
+   props=he_props(), ground='floor',
+   soll={'O': {'huefteR': (25, 3), 'knieR': (0, 3), 'rumpf': (0, 3)}})

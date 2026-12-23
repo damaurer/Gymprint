@@ -1803,7 +1803,7 @@
   "motion": "a-hip-crossover"
  },
  "ex-hip-extension-with-bands": {
-  "motion": "m-hip-extension-band"
+  "motion": "a-hip-extension-with-bands"
  },
  "ex-hip-flexion-with-band": {
   "motion": "a-hip-flexion-with-band"
