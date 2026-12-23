@@ -594,7 +594,7 @@
   "motion": "m-cable-press-seated"
  },
  "ex-cable-chest-press-decline": {
-  "motion": "m-cable-press-decline-one"
+  "motion": "a-cable-chest-press-decline"
  },
  "ex-cable-concentration-curl": {
   "motion": "m-curl-concentration"

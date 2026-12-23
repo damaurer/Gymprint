@@ -1097,3 +1097,66 @@ mv('ex-board-press', _BBD,
    seq_of(_BBD_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, _BBD_TOP[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']) + bbd_board())
+
+
+# ---------- #2929 Negativ-Brustpresse am Kabelzug ----------
+# Rücken zum Doppelkabelzug (Rollen 150 cm, Rollenlinie 50 cm hinter den Fersen), Schrittstellung links vorn, Rumpf 10°
+# vor, Knie 15°. Beide D-Griffe dicht vor der Brust (125 cm, 24 cm vor den Sprunggelenken), Ellbogen hinten außen.
+# Im Wechsel drückt ein Arm schräg nach vorn unten zur Mitte, bis er gestreckt ist (Griff 100 cm vor dem Nabel).
+CCD_FEET = {'L': (0.12, -0.30), 'R': (-0.12, 0.30)}
+CCD_ROLLE = (1.50, 0.80)                       # Rollenhöhe, Rollenlinie (y, hinter den Sprunggelenken)
+CCD_CHEST = (0.14, -0.24, 1.25)                # Griff an der Brust (x je Seite, y, z)
+CCD_END = (0.03, 1.00)                         # Griff gestreckt: x neben der Mitte, Höhe
+
+
+def ccd_body():
+    return CX['stand'](10.0, CCD_FEET, 15.0)
+
+
+def ccd_hand(p, sd, e):
+    sx = 1 if sd == 'L' else -1
+    a = [sx * CCD_CHEST[0], CCD_CHEST[1], CCD_CHEST[2]]
+    if e <= 0:
+        return a
+    S = joint(p, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    x, z = sx * CCD_END[0], CCD_END[1]
+    b = [x, S[1] - math.sqrt(L * L - (x - S[0]) ** 2 - (z - S[2]) ** 2), z]
+    return [a[i] + (b[i] - a[i]) * e for i in range(3)]
+
+
+def ccd_pose(er, el):
+    p = ccd_body()
+    for sd, sx, e in (('L', 1, el), ('R', -1, er)):
+        p = CA['arm_exact'](p, sd, ccd_hand(p, sd, round(e, 4)), [sx * 1.0, 0.5 - 0.9 * e, -0.5])
+    return p
+
+
+def ccd_poses():
+    keys, f = [], 0
+    for side in ('R', 'L'):
+        for k in range(0, 24, 6):
+            e = 0.5 - 0.5 * math.cos(math.pi * k / 24)
+            keys.append((f + k, ('A' if side == 'R' else 'M') if k == 0 else '%s%d' % (side, f + k),
+                         ccd_pose(e, 0.0) if side == 'R' else ccd_pose(0.0, e)))
+        keys.append((f + 24, side, ccd_pose(1.0, 0.0) if side == 'R' else ccd_pose(0.0, 1.0)))
+        for k in range(6, 24, 6):
+            e = 0.5 + 0.5 * math.cos(math.pi * k / 24)
+            keys.append((f + 24 + k, '%s%d' % (side, f + 24 + k),
+                         ccd_pose(e, 0.0) if side == 'R' else ccd_pose(0.0, e)))
+        f += 48
+    return timed(keys, 96)
+
+
+_CCD, _CCD_KEYS = ccd_poses()
+mv('ex-cable-chest-press-decline', _CCD,
+   ('Rücken zum Doppelkabelzug (Rollen 150 cm), Schrittstellung links vorn, Rumpf 10° vor, Knie leicht gebeugt; beide '
+    'Einhandgriffe dicht vor der Brust (125 cm), Seile kommen von oben hinten außen, Ellbogen hinten außen.',
+    {'R': 'Rechts drücken: Arm schräg nach vorn unten zur Mitte, gestreckt, Griff 100 cm vor dem Nabel.',
+     'M': 'Rechts zurück an die Brust.',
+     'L': 'Links drücken, rechts bleibt an der Brust.'},
+    'Rumpf dreht nicht, Füße.',
+    'Rumpf dreht.'),
+   seq_of(_CCD_KEYS),
+   {'cam': [-2.2, -2.2, 1.30], 'target': [0.0, 0.0, 1.05], 'lens': 30},
+   props=CX['cable_props'](_CCD['A'], CCD_ROLLE[0], CCD_ROLLE[1], last=3))
