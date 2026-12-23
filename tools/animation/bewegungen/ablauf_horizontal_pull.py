@@ -2217,3 +2217,38 @@ mv('ex-one-arm-heavy-row', _OHR,
    seq_of(_OHR_KEYS),
    {'cam': [-1.8, 1.8, 0.90], 'target': [0.0, -0.25, 0.60], 'lens': 30},
    props=G.flachbank(0.20, round(ohr_bench_y(), 3)) + CA['db_in_hand']('R', total=0.45, head=0.155, r_head=0.08))
+
+
+# ---------- #2628 Einarmiges Kettlebell-Rudern ----------
+def okr_body():
+    """kr_body, linke Hand auf der Mitte des linken Oberschenkels."""
+    from lib import fk
+    p = kr_body()
+    h, t = fk(p, ROOT0)['thighL']
+    m = [(h[i] + t[i]) / 2 for i in range(3)]
+    return CA['arm_exact'](p, 'L', [m[0] + 0.01, m[1] - 0.04, m[2] + 0.08], [0.6, 0.3, 0.2])
+
+
+def okr_pose(e):
+    """Oben hängt die Kugel vor und neben dem rechten Oberschenkel (Henkel 24 cm neben der Mitte, 70 % von der Hüfte
+    zur Schulter), damit sie den Oberschenkel nicht schneidet."""
+    e = round(e, 4)
+    p = okr_body()
+    S, H = joint(p, 'upperarmR'), joint(p, 'thighR')
+    b = [-0.125, S[1], KR_FLOOR]
+    t = [-0.24, H[1] + 0.70 * (S[1] - H[1]), 0.78]
+    g = [b[i] + (t[i] - b[i]) * e for i in range(3)]
+    return kr_bell(CA['arm_exact'](p, 'R', g, [-0.45, 0.5 + 0.4 * e, 0.3 + 0.5 * e]), 'R', 'KR')
+
+
+_OKR, _OKR_KEYS = _updown(okr_pose, 22, 7, 43)
+mv('ex-one-arm-kettlebell-row', _OKR,
+   ('Kettlebell 20 kg (violett); Fersen 35 cm, Knie 25°, Rücken gerade fast waagerecht; rechte Hand am Henkel, '
+    'Kettlebell senkrecht unter der Schulter am Boden (Bügelmitte 28 cm); linke Hand auf dem linken Oberschenkel.',
+    {'O': 'Ziehen: Henkel 28 → 78 cm an den Bauch, Ellbogen nach hinten; kurz halten.',
+     'D47': 'Absenken, bis der Arm gestreckt ist und die Kettlebell den Boden berührt.'},
+    'Rücken, Becken.',
+    'Rumpf dreht.'),
+   seq_of(_OKR_KEYS),
+   {'cam': [-1.8, 1.8, 0.80], 'target': [0.0, -0.20, 0.50], 'lens': 30},
+   props=kr_props(['KR']))

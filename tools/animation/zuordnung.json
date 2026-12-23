@@ -2699,7 +2699,7 @@
   "motion": "m-kb-push-press-one"
  },
  "ex-one-arm-kettlebell-row": {
-  "motion": "m-row-kb-one"
+  "motion": "a-one-arm-kettlebell-row"
  },
  "ex-one-arm-kettlebell-snatch": {
   "motion": "a-one-arm-kettlebell-snatch"

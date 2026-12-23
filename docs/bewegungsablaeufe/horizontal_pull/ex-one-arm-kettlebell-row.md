@@ -18,9 +18,11 @@ Sprunggelenken); rechte Hand am Henkel, Kettlebell senkrecht unter der Schulter 
 
 ## Ablauf (eine Wiederholung 3,0 s je Seite)
 
-1. **Ziehen (0,0–0,9 s):** Henkel 28 → 78 cm an den Bauch, Ellbogen nach hinten.
+1. **Ziehen (0,0–0,9 s):** Henkel 28 → 78 cm an den Bauch, 24 cm neben der Mitte, Kugel
+   vor dem rechten Oberschenkel (nicht daneben, dort schneidet sie ihn); Ellbogen nach hinten oben (109 cm).
 2. **Oben (0,9–1,2 s).**
-3. **Absenken (1,2–3,0 s):** bis kurz über den Boden (3 cm).
+3. **Absenken (1,2–3,0 s):** bis der Arm gestreckt ist; die Kettlebell setzt leicht auf (3 cm
+   über dem Boden verlangte bei gestrecktem Arm und 89° einen um 37° gebeugten Ellbogen).
 
 ## Wege
 
