@@ -17,7 +17,7 @@ Wie [Kreuzheben](ex-deadlift.md) im Rack; Bänder senkrecht, gedehnt von 230 auf
 
 ## Ablauf (eine Wiederholung 4,2 s)
 
-1. **Heben (0,0–1,6 s):** wie Kreuzheben, unten leichter (schneller Start); Bänder verkürzen sich auf 158 cm.
+1. **Heben (0,0–1,6 s):** wie Kreuzheben, unten leichter (schneller Start); Bänder verkürzen sich auf 145 cm (Stange oben 85 cm).
 2. **Oben (1,6–2,0 s).**
 3. **Absenken (2,0–4,2 s).**
 
@@ -25,8 +25,8 @@ Wie [Kreuzheben](ex-deadlift.md) im Rack; Bänder senkrecht, gedehnt von 230 auf
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht |
-| Band | 207 cm | 158 cm | senkrecht über der Hülse |
+| Stange | 22,5 cm | 85 cm | senkrecht |
+| Band | 207 cm | 145 cm | senkrecht über der Hülse |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Bänder schräg.
 
 ## Kamera
 
-Von vorn rechts 30°, Höhe 120 cm.
+Von vorn rechts 30°, Höhe 170 cm (über die vorderen Pfosten hinweg).

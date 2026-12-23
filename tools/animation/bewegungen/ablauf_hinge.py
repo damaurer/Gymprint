@@ -3408,3 +3408,23 @@ mv('ex-rdl', _RL,
    {'cam': [-2.9, -1.6, 1.10], 'target': [0.0, 0.0, 0.70], 'lens': 30},
    props=G.langhantel('BB', scheibe=RD_PLATE), ground='none',
    soll={'A': {'knieR': (15, 3)}, 'O': {'rumpf': (80, 3), 'knieR': (18, 3)}})
+
+
+# ---------- #2556 Kreuzheben mit Bändern von oben (Reverse Band) ----------
+# Kreuzheben wie #2491 (dl_cycle, Griff 52 cm) im Power Rack; je Seite ein Loop-Band (stark) vom oberen Längsholm
+# (230 cm) senkrecht zur Stange innen an der Hülse (rack_band_oben).
+_RBD_K, _RBD_END = dl_cycle(0.26, t_lift=19, t_up=19, t_hold=10, t_down1=22, t_down2=31)
+_RBD, _RBD_KEYS = timed(_RBD_K, _RBD_END)
+mv('ex-reverse-band-deadlift', _RBD,
+   ('Im Power Rack: Langhantel 2 × 20 kg (Ø 45 cm) 22,5 cm hoch über der Fußmitte; je Seite ein starkes Loop-Band vom '
+    'oberen Holm senkrecht zur Stange, gedehnt. Fersen 30 cm, Obergriff 52 cm, Rumpf 55° vor, Knie 90°, Arme gestreckt.',
+    {'A12': 'Abheben: die Bänder tragen unten am meisten, der Start ist leichter und schneller.',
+     'B25': 'Hüfte schiebt vor, die Stange gleitet an den Oberschenkeln hoch; die Bänder verkürzen sich.',
+     'T': 'Oben: aufrecht, Stange 85 cm.',
+     'C54': 'Absenken: Hüfte zuerst zurück, unter den Knien beugen die Knie.'},
+    'Bänder senkrecht.',
+    'Bänder schräg.'),
+   seq_of(_RBD_KEYS),
+   {'cam': [-1.9, -3.1, 1.70], 'target': [0.0, 0.0, 0.85], 'lens': 28},
+   props=G.rack(0.0, -0.60, ablage=0.15) + G.langhantel('BB', scheibe=RD_PLATE) + G.rack_band_oben('BB', y=-0.10),
+   ground='none', soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
