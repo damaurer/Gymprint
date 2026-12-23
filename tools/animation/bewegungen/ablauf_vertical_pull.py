@@ -829,3 +829,21 @@ mv('ex-cable-incline-pushdown', _CIP,
    props=cip_props(_CIP['A']),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-60, 3)},
          'O': {'ellbogenR': (2, 3), 'rumpf': (-60, 3)}})
+
+
+# ---------- #2662 Klimmzug im Untergriff ----------
+# Untergriff, Handmitten 45 cm; Ellbogen zeigen nach vorn unten (Pole vorn), Beine gestreckt.
+_CU_at, CU_Z0 = pu_moves(grips_bar(0.45), {'L': [0.3, -1.0, -0.3], 'R': [-0.3, -1.0, -0.3]}, grip='unter')
+_CU, _CU_KEYS = _updown(_CU_at, 31, 12, 43)
+mv('ex-chinup', _CU,
+   ('Toter Hang an der Klimmzugstange (225 cm) im Untergriff, Handmitten 45 cm; Schultergelenke 163 cm, Beine gestreckt.',
+    {'O': 'Zug: Ellbogen nach vorn unten vor die Rippen beugen, Kinn über die Stange (Schultergelenke 214 cm).',
+     'O2': 'Oben kurz halten.',
+     'D52': 'Absenken bis zur vollen Armstreckung.'},
+    'Beine, Rumpf.',
+    'Schwung; halbe Streckung.'),
+   seq_of(_CU_KEYS),
+   {'cam': [-1.9, -3.3, 1.70], 'target': [0.0, 0.0, 1.60], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)},
+         'O': {'ellbogenR': (148, 4), 'schulterR': (None, None, 214)}})

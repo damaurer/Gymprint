@@ -17,9 +17,9 @@ Toter Hang im Untergriff, Handmitten 45 cm auseinander; Schultergelenke 163 cm, 
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen beugen 0 → 130°, zeigen nach vorn unten, 10 cm vor den Rippen; Schultergelenke
+1. **Zug (0,0–1,3 s):** Ellbogen beugen 0 → 148°, zeigen nach vorn unten, 6 cm vor den Schultergelenken; Schultergelenke
    163 → 214 cm; Kinn 3 cm über der Stange.
-2. **Oben (1,3–1,8 s):** 1 s Bizeps fest.
+2. **Oben (1,3–1,8 s):** 0,5 s Bizeps fest.
 3. **Absenken (1,8–3,6 s):** bis zur vollen Armstreckung.
 
 ## Wege
@@ -27,7 +27,7 @@ Toter Hang im Untergriff, Handmitten 45 cm auseinander; Schultergelenke 163 cm, 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Schultergelenke | 163 cm | 214 cm | senkrecht |
-| Ellbogen | 192 cm, über den Schultern | 191 cm, vor den Rippen | Bogen nach vorn unten |
+| Ellbogen | 191 cm, über den Schultern | 193 cm, vor den Rippen | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 
@@ -39,4 +39,4 @@ Schwung; halbe Streckung.
 
 ## Kamera
 
-Profil von rechts, Höhe 170 cm, Abstand 3,5 m.
+Von vorn rechts 30°, Höhe 170 cm, Abstand 3,8 m (im Profil verdeckt der Pfosten die Figur).
