@@ -1471,3 +1471,61 @@ mv('ex-dumbbell-alternate-bicep-curl', _DAC,
      'A': 'Links zurück.'},
     'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
    seq_of(_DAC_SEQ), cam_front_right(0), props=dumbbell('L', 12) + dumbbell('R', 12), soll={'A': _s0, 'RO': _s1})
+
+
+# ---------- #2831 Curl mit Schulterdrücken ----------
+# s 0 → 1: Curl aus dem Neutralgriff bis 140° (Handflächen zu den Schultern); s 1 → 2: Drücken, die Griffe laufen
+# gerade von vor den Schultern nach oben bis die Arme senkrecht gestreckt sind, Ellbogen dabei seitlich; die Hände drehen
+# über den Neutralgriff (Handflächen zueinander) bis die Handflächen nach vorn zeigen.
+CP_HALF = 0.20
+
+
+def cp_top():
+    p = ef_stand()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    dx = CP_HALF - abs(S[0])
+    return S[1], S[2] + math.sqrt(L * L - dx * dx)
+
+
+def cp_pose(s):
+    if s <= 1.0:
+        return sc_pose(s, s, turn0=90.0, turn1=0.0)
+    w = s - 1.0
+    c = sc_pose(1.0, 1.0, turn0=90.0, turn1=0.0)
+    ty, tz = cp_top()
+    p = ef_stand()
+    for sd, sx in (('R', -1), ('L', 1)):
+        g0 = grip(c, sd)
+        mid = [sx * 0.25, ty - 0.03, g0[2] + 0.18]                   # neben dem Kopf, Hantel längs (Neutralgriff)
+        top = [sx * CP_HALF, ty, tz]
+        if w <= CP_W1:
+            t = w / CP_W1
+            g = [g0[i] + (mid[i] - g0[i]) * t for i in range(3)]
+            a = 0.5 * math.pi * t
+        else:
+            t = (w - CP_W1) / (1.0 - CP_W1)
+            g = [mid[i] + (top[i] - mid[i]) * t for i in range(3)]
+            a = 0.5 * math.pi * (1.0 + t)
+        p = CA['arm_exact'](p, sd, g, [sx * 1.0, 0.3, -0.6])
+        p = set_palm(p, sd, [-sx * math.sin(a), math.cos(a), 0.0])     # hinten → zur Mitte → vorn
+    return p
+
+
+CP_W1 = 0.35
+
+
+_CP, _CP_SEQ = track(cp_pose, ('A', 0.0), [('C', 24, 1.0), ('P', 24, 2.0), ('C2', 29, 1.0), ('A', 34, 0.0)])
+mv('ex-dumbbell-bicep-curl-to-press', _CP,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 10 kg; Arme hängen, Handflächen zueinander, Hanteln 80 cm.',
+    {'C': 'Curl: Ellbogen beugt 0 → 140°, der Unterarm dreht in den Untergriff, die Hanteln steigen bis vor die '
+          'Schultern (140 cm).',
+     'P': 'Drücken: die Hanteln steigen senkrecht über den Kopf bis die Arme gestreckt sind (205 cm), die Hände drehen '
+          'über den Neutralgriff, oben zeigen die Handflächen nach vorn.',
+     'C2': 'Zurück vor die Schultern.',
+     'A': 'Senken bis zur Streckung.'},
+    'Beine, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_CP_SEQ), cam_front_right(30, 1.40, target=(0.0, -0.05, 1.30)), props=dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
+         'C': {'ellbogenR': SC_FLEX, 'griffR': {'xyz': (None, None, 140 + STAND_DZ), 'tol': 5}},
+         'P': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})

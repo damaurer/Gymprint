@@ -1207,7 +1207,7 @@
   "motion": "m-bent-face-pull"
  },
  "ex-dumbbell-bicep-curl-to-press": {
-  "motion": "m-curl-to-press"
+  "motion": "a-dumbbell-bicep-curl-to-press"
  },
  "ex-dumbbell-bradford-press": {
   "motion": "m-bradford-stand"
