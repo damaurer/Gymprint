@@ -2403,3 +2403,21 @@ mv('ex-pull-ups-neutral-grip', _PNG,
    props=png_props(),
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 145), 'knieL': (90, 3)},
          'O': {'schulterR': (None, None, 194)}})
+
+
+# ---------- #2697 Klimmzüge an der Maschine (Obergriff außen) ----------
+# Wie #2654: Knie auf dem Polster, Obergriff an den Weitgriffen außen (75 cm).
+mv('ex-pull-ups-on-machine', _KZO,
+   ('Unterstützte Klimmzugmaschine: kniend auf dem Polster (Knie 90°, Unterschenkel nach hinten, Polster 72 cm), Rumpf '
+    'senkrecht; Obergriff an den Weitgriffen außen (230 cm, 75 cm), Arme gestreckt; Schultergelenke 173 cm.',
+    {'O': 'Zug: Ellbogen nach unten außen; Körper und Polster steigen 46 cm (Polster 72 → 118 cm), Kinn 3 cm über den '
+          'Griffen.',
+     'O2': 'Oben kurz.',
+     'D57': 'Absenken, bis die Arme gestreckt sind.'},
+    'Knie auf dem Polster.',
+    'Abdrücken mit den Beinen.'),
+   seq_of(_KZO_KEYS),
+   {'cam': [-3.0, -2.6, 1.60], 'target': [0.0, 0.05, 1.50], 'lens': 30},
+   props=kzm_props(KZO_PAD0, _KZO['A']['PDy']),
+   soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3), 'schulterR': (None, None, 173)},
+         'O': {'schulterR': (None, None, 219)}})
