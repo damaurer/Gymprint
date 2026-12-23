@@ -1878,7 +1878,7 @@
   "motion": "m-tri-skull-incline"
  },
  "ex-incline-bench-press-dumbbell": {
-  "motion": "m-incline-db"
+  "motion": "a-incline-bench-press-dumbbell"
  },
  "ex-incline-bench-pull": {
   "motion": "a-incline-bench-pull"

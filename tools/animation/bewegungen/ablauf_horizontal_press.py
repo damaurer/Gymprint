@@ -3398,3 +3398,32 @@ mv('ex-incline-bar', _IBP2,
    seq_of(_IBP2_KEYS),
    {'cam': [-2.3, -1.9, 1.35], 'target': [0.0, 0.25, 0.85], 'lens': 32},
    props=G.hantelbank(30, 15, IBP2_PIVOT) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #2970 Schrägbankdrücken mit Kurzhanteln ----------
+# Wie #2966 (Lehne 30°, idb_*), aber Obergriff mit den Hanteln quer: oben Griffmitten 49 cm auseinander (Innenköpfe
+# 10 cm, Arme gestreckt, 141 cm); unten Griffmitten 74 cm auseinander neben der oberen Brust (96 cm), Ellbogen 120°
+# gebeugt, Oberarme 53° vom Rumpf, Unterarme 9° aus der Senkrechten.
+IDP_TOP_X, IDP_LOW_X = 0.245, 0.37
+IDP_ENDS = idb_ends(_IDB_P, top_x=IDP_TOP_X, low_x=IDP_LOW_X)
+
+
+def idp_pose(e):
+    return idb_arms(_IDB_P, IDP_ENDS, round(e, 4), neutral=False)
+
+
+_IDP, _IDP_KEYS = _updown(idp_pose, 34, 5, 24)
+_IDP['P'] = idp_pose(0.0)
+_IDP_KEYS = _IDP_KEYS + [('P', 9)]
+mv('ex-incline-bench-press-dumbbell', _IDP,
+   ('Hantelbank Lehne 30°, Sitz 15°: Gesäß in der Ecke, Rücken an der Lehne, Füße flach am Boden; zwei '
+    '22-kg-Kurzhanteln im Obergriff quer über den Schultergelenken, Arme gestreckt (141 cm, Innenköpfe 10 cm).',
+    {'O': 'Senken neben die obere Brust (96 cm, Griffmitten 74 cm auseinander), Ellbogen 120° gebeugt, Oberarme '
+          'etwa 50° vom Rumpf.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken fast senkrecht nach oben, bis die Arme gestreckt über den Schultern stehen; oben kurz halten.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz.'),
+   seq_of(_IDP_KEYS),
+   {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
+   props=idb_props())
