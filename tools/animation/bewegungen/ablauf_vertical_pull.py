@@ -1737,3 +1737,50 @@ mv('ex-lat-pull-dumbbell', _LPD,
    props=hand_db_props('E') + hand_db_props('F'),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (80, 3), 'schulterR': (None, None, 97), 'griffR': (None, None, 36)},
          'O': {'ellbogenR': (2, 3), 'rumpf': (80, 3), 'griffR': (None, None, 87)}})
+
+
+# ---------- #2684 Einarmiges Latziehen über Kreuz im Kniestand ----------
+# Aufrechter Kniestand (ablauf_anti_extension.kneel), Kabelturm rechts neben der Person (Rolle 210 cm, 50 cm rechts der
+# rechten Schulter). Die linke Hand greift den Einhandgriff quer vor dem Gesicht rechts oben (Arm gestreckt), zieht
+# diagonal nach links unten bis neben die linke Hüfte (61 cm, Ellbogen 90°, zeigt nach hinten unten).
+def xb_base():
+    from ablauf_anti_extension import kneel
+    return kneel(0.0, 0.0, head=0.0)
+
+
+XB_BASE = xb_base()
+XB_S = joint(XB_BASE, 'upperarmL')
+XB_ROLLE = [round(joint(XB_BASE, 'upperarmR')[0] - 0.50, 4), round(XB_S[1], 4), 2.10]
+XB_A = _straight(XB_S, [-0.25, XB_S[1] - 0.15, XB_S[2] + 0.41], 'L')
+XB_B = [0.30, XB_S[1] + 0.05, 0.61]
+
+
+def xb_pose(e):
+    e = round(e, 4)
+    t = [XB_A[i] + (XB_B[i] - XB_A[i]) * e for i in range(3)]
+    p = CA['arm_exact'](XB_BASE, 'L', t, [0.3 + 0.3 * e, 0.6, -0.6 - 0.4 * e])
+    return palm(p, 'L', [-1.0 + e, -0.3, 0.0])
+
+
+def xb_props():
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm(XB_ROLLE, 'rechts', 'handL', last=2),
+                      round(math.dist(XB_ROLLE, _grip(xb_pose(0.0), 'L')), 4)) + [
+        {'t': 'handle', 'hand': 'L', 'len': 0.13}, G.matte((0.0, 0.10), 'x')]
+
+
+_XB, _XB_KEYS = _updown(xb_pose, 29, 7, 46)
+mv('ex-lat-pulldown-cross-body-single-arm', _XB,
+   ('Aufrechter Kniestand auf der Matte, Kabelturm rechts (Rolle oben, 210 cm), rechte Schulter 50 cm vom Turm; die '
+    'linke Hand hält den Einhandgriff, Arm gestreckt quer vor dem Gesicht nach rechts oben (Griff 143 cm, 25 cm rechts '
+    'der Mitte).',
+    {'O': 'Ziehen: linker Ellbogen beugt bis 90° und zieht diagonal nach links unten; Griff neben der linken Hüfte '
+          '(61 cm).',
+     'O2': 'Unten kurz.',
+     'D45': 'Zurück, bis der Arm gestreckt zur Rolle zeigt.'},
+    'Rumpf aufrecht, Becken.',
+    'Rumpf dreht mit.'),
+   seq_of(_XB_KEYS),
+   {'cam': [0.0, -3.6, 1.20], 'target': [-0.20, 0.0, 1.10], 'lens': 30},
+   props=xb_props(),
+   soll={'A': {'ellbogenL': (2, 3)}, 'O': {'ellbogenL': (90, 4)}})
