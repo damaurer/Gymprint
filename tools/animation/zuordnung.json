@@ -794,7 +794,7 @@
   "motion": "m-cat-cow"
  },
  "ex-cgbench": {
-  "motion": "m-bench-press-close"
+  "motion": "a-cgbench"
  },
  "ex-chain-handle-extension": {
   "motion": "m-tri-skull"

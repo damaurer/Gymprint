@@ -1264,3 +1264,18 @@ mv('ex-cable-iron-cross', _CIC,
    seq_of(_CIC_KEYS),
    {'cam': [-0.6, -3.2, 1.40], 'target': [0.0, 0.0, 1.30], 'lens': 30},
    props=CX['cable_props'](cic_pose(0), CIC_ROLLE_Z, CIC_ROLLE_Y, last=2))
+
+
+# ---------- #2932 Enggriff-Bankdrücken ----------
+# Gleiche Ausführung wie #2922 (Obergriff 40 cm, Ellbogen 20° vom Rumpf, bpn_*): Bewegung übernommen.
+mv('ex-cgbench', _BPN,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Obergriff 40 cm, Stange 60 kg ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Ellbogen nah am Körper (20° abgespreizt).',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen weit abgespreizt.'),
+   seq_of(_BPN_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, bp_top(_BP_P, BPN_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
