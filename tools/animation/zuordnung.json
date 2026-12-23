@@ -3601,7 +3601,7 @@
   "motion": "a-side-standing-long-jump"
  },
  "ex-side-straight-arm-pulldown-cable": {
-  "motion": "m-side-straight-arm"
+  "motion": "a-side-straight-arm-pulldown-cable"
  },
  "ex-side-stretch": {
   "motion": "m-side-bend-reach"

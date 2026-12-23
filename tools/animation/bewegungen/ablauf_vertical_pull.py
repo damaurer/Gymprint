@@ -2907,3 +2907,45 @@ mv('ex-scapular-pull-up', _SPU,
    props=G.klimmzugstange(0.0),
    soll={'A': {'ellbogenR': (3, 3), 'schulterR': (None, None, 164), 'becken': (None, None, 109)},
          'O': {'schulterR': (None, None, 164), 'becken': (None, None, 112)}})
+
+
+# ---------- #2708 Seitlicher Pulldown mit gestrecktem Arm am Kabelzug ----------
+# Stand, Kabelturm links vorn (Rolle 230 cm, 60 cm vor der Person, damit das Seil vor Kopf und Brust läuft), linke
+# Schulter 70 cm vom Turm; rechter Arm gestreckt über den Kopf nach links
+# oben (Griff 200 cm); Zug in der Körperebene im Bogen um die rechte Schulter über rechts außen nach unten bis an die
+# rechte Hüfte. Einhandgriff (CX d_griff).
+SSP_BODY = CX['stand'](0.0, {'L': (0.12, 0.0), 'R': (-0.12, 0.0)}, 5.0)
+SSP_S = joint(SSP_BODY, 'upperarmR')
+SSP_ROLLE = [round(joint(SSP_BODY, 'upperarmL')[0] + 0.70, 4), -0.60, 2.30]
+SSP_L = CA['_arm_len']('R') - 1e-4
+
+
+def ssp_pose(e):
+    """Winkel des Arms in der Körperebene: von oben links (a0) über rechts außen nach unten (a1); 0 = senkrecht hoch."""
+    e = round(e, 4)
+    a0 = -math.degrees(math.acos((2.00 - SSP_S[2]) / SSP_L))
+    a1 = 180.0 - math.degrees(math.asin(0.10 / SSP_L))
+    a = math.radians(a0 + (a1 - a0) * e)
+    g = [SSP_S[0] - SSP_L * math.sin(a), SSP_S[1] - 0.06, SSP_S[2] + SSP_L * math.cos(a)]
+    p = CA['arm_exact'](SSP_BODY, 'R', g, [-0.3, 1.0, 0.0])
+    p = CA['arm_exact'](p, 'L', [joint(p, 'thighL')[0] + 0.08, joint(p, 'thighL')[1] - 0.02, 0.88], [1.0, 0.3, 0.0])
+    return palm(p, 'R', [1.0, 0.0, 0.0])
+
+
+_SSP, _SSP_KEYS = _updown(ssp_pose, 29, 7, 46)
+mv('ex-side-straight-arm-pulldown-cable', _SSP,
+   ('Stand, Kabelturm links vorn (Rolle 230 cm, 60 cm vor der Person), linke Schulter 70 cm vom Turm; Einhandgriff in '
+    'der rechten Hand, rechter Arm gestreckt über den Kopf nach links oben (Griff 200 cm); linke Hand an der Hüfte.',
+    {'O': 'Ziehen: rechter Arm gestreckt seitlich in der Körperebene im Bogen über rechts außen nach unten bis an die '
+          'rechte Hüfte (85 cm); das Seil läuft vor Kopf und Brust.',
+     'O2': 'Unten kurz.',
+     'D45': 'Zurück im selben Bogen.'},
+    'Rumpf aufrecht, keine Seitneigung.',
+    'Ellbogen beugen; zur Seite kippen.'),
+   seq_of(_SSP_KEYS),
+   {'cam': [-0.4, -3.8, 1.40], 'target': [0.0, 0.0, 1.35], 'lens': 32},
+   props=G.mit_seil(G.kabelturm(SSP_ROLLE, 'links', 'handR', last=2),
+                    round(math.dist(SSP_ROLLE, [c / 100 * (-1 if i == 1 else 1) for i, c in
+                                                enumerate(CX['griff_punkt'](_SSP['A'], 'R'))]), 4))
+   + [CX['d_griff']('R')],
+   soll={'A': {'ellbogenR': (2, 3), 'griffR': (None, None, 200)}, 'O': {'griffR': (None, None, 85)}})
