@@ -597,7 +597,7 @@
   "motion": "m-cable-press-decline-one"
  },
  "ex-cable-concentration-curl": {
-  "motion": "m-curl-concentration"
+  "motion": "a-cable-concentration-curl"
  },
  "ex-cable-cross-over": {
   "motion": "a-cable-cross-over"

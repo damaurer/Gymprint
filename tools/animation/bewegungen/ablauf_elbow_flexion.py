@@ -781,3 +781,113 @@ mv('ex-bodyweight-biceps-curl', _BW,
    seq_of(_BW_SEQ), {'cam': [-3.0, -1.8, 1.10], 'target': [0.0, 0.10, 0.60], 'lens': 30}, props=bw_props(),
    soll={'A': {'ellbogenR': (0, 3), 'schulterR': (None, None, 42), 'becken': (None, None, 29)},
          'O': {'ellbogenR': 120, 'ellbogenL': 120, 'schulterR': (None, None, 71), 'kopf': (None, None, 85)}})
+
+
+# ---------- Kabelturm vor der Figur ----------
+def _rot_front(o):
+    """Requisite eines Turms 'links' (+x) um 90° um die Hochachse drehen: (x, y) → (y, −x); der Turm steht dann vorn
+    (−y intern), die Schiene zeigt zur Figur."""
+    o = dict(o)
+    for k in ('loc', 'from', 'to'):
+        v = o.get(k)
+        if isinstance(v, list) and len(v) == 3 and all(isinstance(c, (int, float)) for c in v):
+            o[k] = [v[1], -v[0], v[2]]
+    if 'scale' in o:
+        o['scale'] = [o['scale'][1], o['scale'][0], o['scale'][2]]
+    return o
+
+
+def turm_vorn(rolle, ziel, l0, last=4, seil_id='seil'):
+    """Kabelturm vor der Figur, Rolle (Seilaustritt) bei rolle = (x, y, z) intern; Seil zu ziel mit Länge l0 in der
+    Ausgangslage."""
+    x, y, z = rolle
+    out, seil, platten = G.kabelturm((-y, x, z), 'links', ziel, last=last, seil_id=seil_id)
+    out, platten = [_rot_front(o) for o in out], [_rot_front(o) for o in platten]
+    seil = dict(seil, **{'from': [x, y, z]})
+    return G.mit_seil((out, seil, platten), l0)
+
+
+def d_griff(sd):
+    return CX['d_griff'](sd)
+
+
+# ---------- Konzentrationscurl (Grundlage für #2814 und ex-dumbbell-concentration-curl) ----------
+# Sitz auf der Flachbank (quer), Füße 80 cm auseinander. Der rechte Ellbogen liegt an der Innenseite des rechten
+# Oberschenkels 8 cm vor dem Knie (CC_E: Punkt auf der Oberschenkelachse, 7 cm nach innen, 3 cm höher). Damit der
+# Oberarm (29 cm) vom Schultergelenk bis dorthin reicht, ist der Oberkörper CC_LEAN vorgeneigt (gerechnet, nicht 40°).
+# Linke Hand auf dem linken Oberschenkel. Rechts: Arm hängt gestreckt in Verlängerung des Oberarms, Beugen in der
+# Ebene aus Oberarm und Richtung zur rechten Schulter, Handfläche zur Schulter.
+CC_FEET = 0.40
+CC_LEAN = 56.67                                # cc_solve()
+
+
+def cc_body(lean=None):
+    return bench_sit(CC_LEAN if lean is None else lean, feet_x=CC_FEET, ank_y=-0.40, head=None)
+
+
+def cc_elbow(p, sd='R', ahead=0.08):
+    K, H = joint(p, 'shin' + sd), joint(p, 'thigh' + sd)
+    d = _n([K[i] - H[i] for i in range(3)])
+    sx = 1 if sd == 'L' else -1
+    return [K[0] - ahead * d[0] - sx * 0.07, K[1] - ahead * d[1], K[2] - ahead * d[2] + 0.03]
+
+
+def cc_solve():
+    from lib import _blen
+    lo, hi = 30.0, 80.0
+    for _ in range(36):
+        m = (lo + hi) / 2
+        p = cc_body(m)
+        if math.dist(joint(p, 'upperarmR'), cc_elbow(p)) > _blen('upperarmR'):
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def cc_pose(v, flex=140.0, body=None):
+    p = cc_body() if body is None else body
+    S, E = joint(p, 'upperarmR'), cc_elbow(p)
+    u = _n([E[i] - S[i] for i in range(3)])
+    p = curl_arm(p, 'R', flex * v, 0.0, upper=u, bend=[0.0, 1.0, 0.0])          # zum Rumpf hin
+    # linke Hand flach auf dem linken Oberschenkel, 10 cm vor dem Knie zurück
+    K, H = joint(p, 'shinL'), joint(p, 'thighL')
+    d = _n([K[i] - H[i] for i in range(3)])
+    W = [K[i] - 0.14 * d[i] + (0.075 if i == 2 else 0.0) for i in range(3)]
+    return arm_wrist(p, 'L', W, [0.6, 0.3, -0.2], [0.0, 0.0, -1.0], -15.0)
+
+CC_TEXT = ('Sitz quer auf der Flachbank, Füße 80 cm auseinander; Oberkörper 57° vor (so reicht der Oberarm bis an den '
+           'Oberschenkel), linke Hand auf dem linken Oberschenkel; rechter Ellbogen an der Innenseite des rechten '
+           'Oberschenkels 8 cm vor dem Knie; der Arm hängt gestreckt zwischen den Füßen.')
+CC_CAM = cam_front_right(30, 0.80, dist=3.0, target=(0.0, -0.20, 0.60))
+
+
+def cc_soll(flex=140.0):
+    return {'A': {'ellbogenR': (0, 3), 'rumpf': (CC_LEAN, 3), 'griffR': {'xyz': (None, None, 19), 'tol': 3}},
+            'O': {'ellbogenR': flex, 'griffR': {'xyz': (None, None, 77), 'tol': 3}}}
+
+
+# ---------- #2814 Konzentrationscurl am Kabelzug ----------
+CCC_ROLLE = None
+
+
+def ccc_rolle():
+    g = grip(cc_pose(0.0), 'R')
+    return [round(g[0], 4), -0.70, 0.10]
+
+
+CCC_CAM = cam_front_right(75, 0.90, dist=3.2, target=(0.0, -0.35, 0.60))
+_CCC, _CCC_SEQ = track(cc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+CCC_ROLLE = ccc_rolle()
+mv('ex-cable-concentration-curl', _CCC,
+   ('Flachbank quer, Kabelturm 60 cm vor der Bank, Rolle tief (10 cm), Einhandgriff. ' + CC_TEXT +
+    ' Das Seil läuft schräg vom Turm zur Hand.',
+    {'O': 'Unterarm hoch, Ellbogen 0 → 140°, der Griff steigt Richtung rechte Schulter (80 cm), Handfläche zur '
+          'Schulter; kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarm am Oberschenkel, Oberkörper.',
+    'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_CCC_SEQ), CCC_CAM,
+   props=G.flachbank(0.0, 0.05, laengs='x') + turm_vorn(CCC_ROLLE, 'handR', round(math.dist(CCC_ROLLE, grip(_CCC['A'], 'R')), 4), last=2)
+   + [d_griff('R')],
+   soll=cc_soll())
