@@ -2101,7 +2101,7 @@ mv('ex-hanging-bar-good-morning', _GMP,
 
 # ---------- #2527 Hüftstrecken mit Band ----------
 # Stand vor dem hinteren rechten Pfosten des Racks (Pfostenmitte 60 cm vor den Sprunggelenken), rechte Hand am Pfosten;
-# Loop-Band (leicht, gelb) vom Pfosten auf 10 cm um das rechte Sprunggelenk (Pose-Punkt ANK). Das gestreckte rechte Bein
+# Loop-Band (leicht, rot) vom Pfosten auf 10 cm um das rechte Sprunggelenk (Pose-Punkt ANK). Das gestreckte rechte Bein
 # geht bis 25° hinter die Senkrechte.
 HE_POST = (-0.125, -0.60)
 
@@ -2132,7 +2132,7 @@ def he_props():
     x, y = HE_POST
     out = G.rack(x + 0.6375, y - 1.1375 + 0.0375, ablage=0.30)
     for dz in (-0.01, 0.01):
-        out.append(G.rohr([x, y + 0.04, 0.10 + dz], {'at': 'p:ANK', 'off': [0.0, -0.01, dz]}, 0.006, '#E8C21E'))
+        out.append(G.rohr([x, y + 0.04, 0.10 + dz], {'at': 'p:ANK', 'off': [0.0, -0.01, dz]}, 0.006, '#C8283A'))
     return out
 
 
@@ -2181,3 +2181,60 @@ mv('ex-hip-hinge', _HH,
    {'cam': [-3.2, -0.70, 0.95], 'target': [0.0, -0.05, 0.75], 'lens': 30},
    props=G.langhantel('BB', scheibe=None), ground='floor',
    soll={'A': {'knieR': (15, 3)}, 'O': {'rumpf': (75, 3), 'knieR': (15, 3)}})
+
+
+# ---------- #2529 Hip Lift mit Band ----------
+# Brücke wie #2521 (gbr_body), mittig im Power Rack; starkes Loop-Band über den Hüftbeugen (Pose-Punkt BB, 11 cm über
+# den Hüftgelenken) zu den Bandhaken links und rechts (10 cm hoch, 120 cm auseinander); die Hände halten das Band
+# neben dem Becken (Pose-Punkte HL/HR auf dem Bandstrang).
+HL_HOOK = 0.60
+
+
+def hl_pose(e):
+    from ablauf_carry import arm_exact
+    e = round(e, 4)
+    p = gbr_body(round(0.10 + 0.18 * e, 4), BL_ANK_Y, arms='floor', ax=0.125)
+    by, bz = p['BBy'], p['BBz'] - 0.015
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        a = [sx * 0.17, by, bz - 0.03]
+        b = [sx * HL_HOOK, by, 0.10]
+        t = 0.22
+        h = [a[i] + (b[i] - a[i]) * t for i in range(3)]
+        p = arm_exact(p, sd, [h[0], h[1] + 0.01, h[2] + 0.01], [sx * 0.6, 0.5, -0.4])
+        pts['E' + sd] = a
+    pts['BB'] = [0.0, by, bz]
+    for k, v in pts.items():
+        p.update({k + c: v[i] for i, c in enumerate('xyz')})
+    return p
+
+
+def hl_props(by):
+    band = '#6A3FB5'                                   # stark: violett (band.md)
+    out = G.rack(0.0, by - 0.55)
+    for sx in (-1, 1):
+        out.append(G.quader(sx * 0.6375 - 0.0375, sx * 0.6375 + 0.0375, by - 0.30, by + 0.30, 0.0, 0.05, G.SCHWARZ))
+        out.append(G.rohr([sx * 0.675, by, 0.10], [sx * (HL_HOOK - 0.03), by, 0.10], 0.012, G.METALL, 0.8))
+        for dy in (-0.015, 0.015):
+            out.append(G.rohr([sx * HL_HOOK, by + dy, 0.112], {'at': 'p:E' + ('L' if sx > 0 else 'R'), 'off': [0.0, dy, 0.0]},
+                              0.006, band))
+    for dy in (-0.015, 0.015):
+        out.append(G.rohr({'at': 'p:ER', 'off': [0.0, dy, 0.0]}, {'at': 'p:BB', 'off': [-0.08, dy, 0.0]}, 0.006, band))
+        out.append(G.rohr({'at': 'p:BB', 'off': [-0.08, dy, 0.0]}, {'at': 'p:BB', 'off': [0.08, dy, 0.0]}, 0.006, band))
+        out.append(G.rohr({'at': 'p:BB', 'off': [0.08, dy, 0.0]}, {'at': 'p:EL', 'off': [0.0, dy, 0.0]}, 0.006, band))
+    return out
+
+
+_HL, _HL_KEYS = _updown(hl_pose, 24, 10, 38)
+mv('ex-hip-lift-with-band', _HL,
+   ('Rückenlage mittig im Power Rack, starkes Loop-Band über den Hüftbeugen, beide Enden an den Bandhaken links und '
+    'rechts (10 cm hoch); Knie 90°, Füße flach; die Hände halten das Band neben dem Becken.',
+    {'U10': 'Becken gegen das Band heben.',
+     'O': 'Oben: Becken 28 cm, das Band ist gedehnt; kurz halten.',
+     'D58': 'Senken.'},
+    'Schultern, Füße.',
+    'Band rutscht zum Bauch.'),
+   seq_of(_HL_KEYS),
+   {'cam': [-1.4, -3.0, 1.40], 'target': [0.0, -0.50, 0.20], 'lens': 30},
+   props=[G.matte((0.0, -0.45), 'y')] + hl_props(hl_pose(0.0)['BBy']), ground='floor',
+   soll={'A': {'knieR': (90, 4)}})

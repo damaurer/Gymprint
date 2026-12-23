@@ -1815,7 +1815,7 @@
   "motion": "a-hip-hinge"
  },
  "ex-hip-lift-with-band": {
-  "motion": "m-glute-bridge-band"
+  "motion": "a-hip-lift-with-band"
  },
  "ex-hip-raise-lying": {
   "motion": "m-glute-bridge-hold"

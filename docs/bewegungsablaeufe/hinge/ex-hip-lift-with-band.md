@@ -26,7 +26,7 @@ Rückenlage mittig im Rack, Band liegt über den Hüftbeugen; Knie 90°, Füße 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Hüftgelenk | 10 cm | 28 cm | Bogen |
-| Band (Mitte) | 22 cm | 40 cm | Spitze des Dreiecks |
+| Band (Mitte) | 21 cm | 39 cm | Spitze des Dreiecks |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Band rutscht zum Bauch.
 
 ## Kamera
 
-Von vorn rechts 30°, Höhe 60 cm.
+Von den Füßen rechts 30°, Höhe 140 cm (tiefer verdecken Pfosten und Ablagen des Racks das Becken).
