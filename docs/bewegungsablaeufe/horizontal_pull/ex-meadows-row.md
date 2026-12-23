@@ -13,13 +13,15 @@ Obergriff; Stangenende mit weit abgespreiztem Ellbogen zur Hüfte rudern.
 
 ## Ausgangsposition
 
-Stange zeigt von links nach rechts vor dem Körper; linker Fuß vorn (nahe den Scheiben), rechter Fuß 60 cm zurück;
-Oberkörper 70° vor, linker Unterarm auf dem linken Oberschenkel; rechte Hand im Obergriff am Stangenende (Hülse),
+Drehpunkt 2,1 m rechts der Figur, die Stange läuft quer vor dem Körper, die Scheibe 33 cm rechts der Hand; linker
+Fuß vorn, rechter Fuß 60 cm zurück; Oberkörper 70° vor, linke Hand auf dem linken Knie (der Unterarm reicht bei
+70° nicht auf den Oberschenkel); rechte Hand im Obergriff ganz am Ende der Hülse, senkrecht unter der Schulter,
 Arm gestreckt, Hand 40 cm.
 
 ## Ablauf (eine Wiederholung je Seite 2,8 s)
 
-1. **Ziehen (0,0–0,8 s):** rechter Ellbogen 60° abgespreizt nach oben außen; Hand 40 → 82 cm neben die Hüfte.
+1. **Ziehen (0,0–0,8 s):** rechter Ellbogen abgespreizt nach oben außen (111 cm, Ellbogen 120°);
+   Hand 40 → 82 cm, 19 cm nach hinten neben den Bauch (20 cm vor dem Hüftgelenk), auf dem Bogen um den Drehpunkt.
 2. **Oben (0,8–1,1 s).**
 3. **Absenken (1,1–2,8 s).**
 
@@ -27,7 +29,7 @@ Arm gestreckt, Hand 40 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Ellbogen | 65 cm | 115 cm, seitlich | Bogen nach außen oben |
+| Rechter Ellbogen | 72 cm | 111 cm, seitlich | Bogen nach außen oben |
 
 ## Bleibt ruhig
 
@@ -39,4 +41,4 @@ Aufrichten.
 
 ## Kamera
 
-Von hinten rechts 45°, Höhe 90 cm.
+Von hinten, leicht links, Höhe 190 cm (von rechts verdeckt die Scheibe den Arm).

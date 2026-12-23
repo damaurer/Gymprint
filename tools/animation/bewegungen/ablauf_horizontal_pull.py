@@ -2109,3 +2109,71 @@ mv('ex-machine-row', _MR,
    seq_of(_MR_KEYS),
    {'cam': [-2.4, 1.5, 1.40], 'target': [0.0, -0.30, 0.90], 'lens': 32},
    props=rm_props(0.0, MR_AXIS))
+
+
+# ---------- #2626 Meadows-Rudern ----------
+MDR_FEET = {'L': (0.15, -0.40), 'R': (-0.15, 0.20)}
+MDR_LEAN = 67.5                                 # gemessen Rumpf 70°
+MDR_KNEE = 27.0                                 # Griff gestreckt senkrecht unter der Schulter auf 40 cm
+MDR_HY = -0.10
+MDR_R = 2.17                                    # Hand ganz am Ende der Hülse (2,20 m)
+MDR_END = (-0.24, 0.82, -0.20)                  # Hand oben: x, z, y 20 cm vor dem rechten Hüftgelenk
+MDR_POLE_UP = 1.5                               # Ellbogen oben 109 cm
+
+
+def mdr_body():
+    p = CX['stand'](MDR_LEAN, MDR_FEET, MDR_KNEE, hip_y=MDR_HY, knee_leg='L')
+    K = joint(p, 'shinL')
+    return CA['arm_exact'](p, 'L', [K[0] - 0.01, K[1] - 0.05, K[2] + 0.07], [0.6, 0.3, 0.2])
+
+
+def mdr_ends():
+    p = mdr_body()
+    S = joint(p, 'upperarmR')
+    H = joint(p, 'thighR')
+    a = [S[0], S[1], S[2] - CA['_arm_len']('R') + 1e-4]
+    b = [MDR_END[0], H[1] + MDR_END[2], MDR_END[1]]
+    return a, b
+
+
+def mdr_pivot():
+    """Drehpunkt am Boden rechts (Stange quer), gleich weit (MDR_R) von Hand unten und oben."""
+    a, b = mdr_ends()
+    k = (sum(c * c for c in b) - sum(c * c for c in a) - 2 * 0.05 * (b[2] - a[2])) / 2
+    dx, dy = b[0] - a[0], b[1] - a[1]                    # dx*Px + dy*Py = k
+    lo, hi = -3.0, a[0]
+    for _ in range(60):
+        px = (lo + hi) / 2
+        py = (k - dx * px) / dy
+        d = math.sqrt((px - a[0]) ** 2 + (py - a[1]) ** 2 + (0.05 - a[2]) ** 2)
+        lo, hi = (px, hi) if d > MDR_R else (lo, px)
+    return [px, py, 0.05]
+
+
+MDR_P = mdr_pivot()
+
+
+def mdr_pose(e):
+    a, b = mdr_ends()
+    P = MDR_P
+    g0 = [a[i] + (b[i] - a[i]) * e for i in range(3)]
+    d = [g0[i] - P[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in d))
+    g = [P[i] + MDR_R * d[i] / n for i in range(3)]
+    p = CA['arm_exact'](mdr_body(), 'R', g, [-1.0, 0.2, 0.3 + MDR_POLE_UP * e])
+    return lm_points(CA['twist_arms'](p, -90, sides='R'), g, P)
+
+
+_MDR, _MDR_KEYS = _updown(lambda e: mdr_pose(round(e, 4)), 19, 7, 41)
+mv('ex-meadows-row', _MDR,
+   ('Meadows-Rudern: Landmine rechts, Langhantel mit 20-kg-Scheibe quer vor dem Körper, Ende mit der Scheibe vorn; '
+    'Schrittstellung links vorn, Oberkörper 70° vor, linke Hand auf dem linken Knie; rechte Hand im Obergriff am Ende '
+    'der Hülse, Arm gestreckt, Hand 40 cm.',
+    {'O': 'Ziehen: Ellbogen abgespreizt nach außen oben (109 cm), Hand im Bogen um den Drehpunkt neben die Hüfte (82 cm); '
+          'kurz halten.',
+     'D42': 'Absenken, bis der Arm gestreckt ist.'},
+    'Linker Arm stützt, Becken.',
+    'Aufrichten.'),
+   seq_of(_MDR_KEYS),
+   {'cam': [0.6, 2.6, 1.90], 'target': [-0.20, -0.30, 0.60], 'lens': 30},
+   props=G.landmine(tuple(MDR_P), scheibe=LM_PLATE))
