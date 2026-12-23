@@ -4346,7 +4346,7 @@
   "motion": "m-curl-suspension"
  },
  "ex-trx-tricep-extension": {
-  "motion": "m-tri-suspension"
+  "motion": "a-trx-tricep-extension"
  },
  "ex-tuck-crunch": {
   "motion": "a-tuck-crunch"

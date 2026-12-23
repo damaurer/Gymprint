@@ -3265,3 +3265,90 @@ mv('ex-trioverhead', _TOV,
    props=one_db_props('DB', 0.065),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
          'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 152), 'rumpf': (0, 2)}})
+
+
+# ---------- #2801 Trizepsstrecken am TRX ----------
+# Rücken zum Anker; Körper gestreckt in einer Linie von den Sprunggelenken (Drehpunkt, Füße flach) nach vorn gelehnt,
+# 70° zum Boden; Oberarme nach vorn oben (TXR_ALPHA zur Rumpfachse), Arme gestreckt, Hände (Obergriff) vor dem Kopf.
+# Senken: Ellbogen beugen, die Hände kommen an die Stirn, der Körper kippt dabei auf 55°. Die Gurte bleiben gespannt:
+# Anker so, dass beide Endlagen auf dem Kreis der Gurte liegen und die Griffe frei hängend auf 125 cm stehen.
+TXR_ANK = 0.085
+TXR_FX = 0.12
+TXR_HX = 0.12
+TXR_TH = (70.0, 55.0)
+
+
+def txr_body(theta):
+    from ablauf_lib import body
+    t = math.radians(theta)
+    d = (0.0, -math.cos(t), math.sin(t))
+    leg = 0.45 + 0.402
+    hip = [leg * d[i] for i in range(3)]
+    hip[2] += TXR_ANK
+    p = body(tuple(hip), 90.0 - theta)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        v = [sx * TXR_FX - H[0], -H[1], TXR_ANK - H[2]]
+        p['thigh' + sd] = dir_to('thigh' + sd, v)
+        p['shin' + sd] = dir_to('shin' + sd, v)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -1.0, -0.15])
+    return p
+
+
+def txr_arms(theta, alpha, elbow):
+    """Oberarme alpha Grad von der Rumpfachse nach vorn oben (0 = am Rumpf nach unten), Unterarme um elbow zur Stirn."""
+    p = txr_body(theta)
+    ut, f = trunk_dirs(p)
+    a = math.radians(alpha)
+    u = [-ut[i] * math.cos(a) + f[i] * math.sin(a) for i in range(3)]
+    return axis_arms(p, elbow, TXR_HX, u=u, bend=ut, hx=TXR_HX)
+
+
+def txr_forehead(p):
+    ut, f = trunk_dirs(p)
+    H = joint(p, 'head')
+    return [H[i] + 0.12 * ut[i] + 0.22 * f[i] for i in range(3)]
+
+
+TXR_A = (-0.40, 2.25)                   # Gurtbeginn unter der Schlaufe (230 cm), über dem Rücken, 40 cm vor den Fersen
+TXR_ALPHA = (110.0, 87.75)              # Oberarm zur Rumpfachse: gestreckt waagerecht nach vorn → unten
+TXR_END = (57.45, 106.60)               # Newton: Hände an der Stirn und auf dem Kreis der gespannten Gurte
+TXR_L = 1.1174                          # Gurt vom Anker bis zur Griffmitte (Griffe frei hängend 113 cm hoch)
+
+
+def txr_dist(p):
+    g = grip(p)
+    return math.sqrt((g[0] / 100) ** 2 + (-g[1] / 100 - TXR_A[0]) ** 2 + (g[2] / 100 - TXR_A[1]) ** 2)
+
+
+def txr_pose(e):
+    e = round(e, 4)
+    th = TXR_TH[0] + (TXR_END[0] - TXR_TH[0]) * e
+    al = TXR_ALPHA[0] + (TXR_ALPHA[1] - TXR_ALPHA[0]) * e
+    lo, hi = 0.0, TXR_END[1] + 10.0
+    if e <= 0:
+        return txr_arms(th, al, 0.0)
+    for _ in range(30):                     # Ellbogen so, dass die Gurte gespannt bleiben (Abstand zum Anker = TXR_L)
+        m = (lo + hi) / 2
+        if txr_dist(txr_arms(th, al, m)) > TXR_L:
+            lo = m
+        else:
+            hi = m
+    return txr_arms(th, al, round((lo + hi) / 2, 3))
+
+
+_TXR, _TXR_KEYS = _updown(txr_pose, s(1.2), s(0.2), s(1.4))
+mv('ex-trx-tricep-extension', _TXR,
+   ('Schlingentrainer an der Klimmzugstange des Racks (Schlaufe 230 cm, 40 cm vor den Fersen über dem Rücken; Griffe '
+    'frei hängend 113 cm); Rücken zum Anker, Körper gestreckt 70° zum Boden nach vorn gelehnt; Arme gestreckt waagerecht nach vorn '
+    f'(Hände {grip(_TXR["A"])[2]:.0f} cm vor dem Kopf), Obergriff.',
+    {'O': 'Ellbogen beugen, die Hände kommen an die Stirn; der Körper kippt dabei auf 57° (Gurte bleiben gespannt); '
+          'kurz halten.',
+     'A': 'Strecken, der Körper richtet sich auf 70° auf.'},
+    'Körperlinie.', 'Hüfte knickt.'),
+   seq_of(_TXR_KEYS),
+   {'cam': [-2.6, -2.6, 1.30], 'target': [0.0, -0.60, 1.05], 'lens': 30},
+   props=G.rack(0.0, TXR_A[0], ablage=0.30) + [G.rohr([0.0, TXR_A[0], 2.25], [0.0, TXR_A[0], TXR_A[1] + 0.05], 0.012,
+                                                      G.SCHWARZ)] +
+   G.schlingentrainer((0.0, TXR_A[0], TXR_A[1] + 0.05), stange=0),
+   soll={'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (106, 3)}})
