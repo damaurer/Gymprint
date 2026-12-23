@@ -12,7 +12,7 @@ Floor Press mit übergeschlagenem Bein: Bein der Arbeitsseite über das andere g
 
 ## Ausgangsposition
 
-Wie [Floor Press](ex-floor-press.md); rechtes Bein gestreckt über das linke geschlagen, rechte Hüfte 10 cm vom Boden; Kettlebell in der rechten Hand.
+Wie [Floor Press](ex-floor-press.md); linkes Bein gestreckt am Boden, rechtes Bein gestreckt darübergeschlagen (Sprunggelenk auf dem linken); Becken 30° nach links gedreht (rechtes Hüftgelenk 7 cm höher als das linke), Rücken flach auf der Matte; linker Arm gestreckt seitlich am Boden; Kettlebell in der rechten Hand, Arm gestreckt senkrecht über der Schulter.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,12 +25,12 @@ Wie [Floor Press](ex-floor-press.md); rechtes Bein gestreckt über das linke ges
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Last | 70 cm, über den Schultern | 25 cm, über der Brust | senkrecht |
+| Last | 73 cm, über der Schulter | 38 cm, neben der Brust über dem Ellbogen | Bogen nach unten außen |
 | Ellbogen | gestreckt | am Boden, 45° seitlich | Bogen nach unten außen |
 
 ## Bleibt ruhig
 
-Füße, Rücken.
+Füße, Becken, Rücken, linker Arm.
 
 ## Nicht zeigen
 
@@ -38,4 +38,4 @@ Ellbogen prallen auf.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Schräg von rechts vom Fußende, Höhe 90 cm.

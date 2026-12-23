@@ -4152,3 +4152,83 @@ mv('ex-larsen-press', _LSP,
    seq_of(_LSP_KEYS),
    {'cam': [-2.3, -1.8, 1.5], 'target': [0.0, 0.05, 0.65], 'lens': 30},
    props=lsp_props())
+
+
+# ---------- #2988 Floor Press mit übergeschlagenem Bein ----------
+# Wie #2914 mit einer Kettlebell rechts. Das Becken dreht 30° um die Längsachse nach links (das rechte Hüftgelenk steht
+# 7 cm über dem linken), der Rücken bleibt flach auf der Matte; das linke Bein liegt gestreckt am Boden, das rechte
+# gestreckt darüber, das rechte Sprunggelenk liegt auf dem linken. Mehr als 30° verdreht die Lendenwirbelsäule bei
+# flachem Oberkörper zu stark.
+LOF_ROLL, LOF_PITCH = 30.0, -12.5
+LOF_OVER = 0.11                          # rechtes Sprunggelenk über dem linken
+LOF_HEEL = 0.07                          # linkes Sprunggelenk (Ferse am Boden)
+
+
+def lof_body():
+    import lib
+    from lib import _angles, _matrix, _mul, _rx
+    from ablauf_lib import ankle_to
+    p0 = afp_body()
+    q = lib.tilt(p0, gy=LOF_ROLL)
+    for b in ('spine', 'chest', 'upperchest', 'neck', 'head', 'clavL', 'clavR', 'upperarmL', 'upperarmR',
+              'forearmL', 'forearmR', 'handL', 'handR'):
+        if b in p0:
+            q[b] = p0[b]
+        else:
+            q.pop(b, None)
+    q['root'] = _angles('root', _mul(_rx(math.radians(LOF_PITCH)), _matrix('root', q['root'])))
+    L = CA['_leg_len']('L') if '_leg_len' in CA else 0.849
+    HL = joint(q, 'thighL')
+    dz = LOF_HEEL - HL[2]
+    dl = [0.06, -math.sqrt(L * L - dz * dz - 0.06 ** 2), dz]
+    dl = [c / L for c in dl]
+    for b in ('thighL', 'shinL'):
+        q[b] = dir_to(b, dl)
+    from lib import fk
+    A = fk(q, ROOT0)['shinL'][1]
+    R = joint(q, 'thighR')
+    d = [A[0] - R[0], A[1] + 0.06 - R[1], A[2] + LOF_OVER - R[2]]
+    n = math.sqrt(sum(c * c for c in d))
+    d = [c / n for c in d]
+    q['thighR'] = dir_to('thighR', d)
+    q['shinR'] = dir_to('shinR', d)
+    for b, v in (('footL', dl), ('footR', d)):
+        up = [0.0, 0.0, 1.0]
+        k = sum(up[i] * v[i] for i in range(3))
+        u = [up[i] - k * v[i] for i in range(3)]
+        m = math.sqrt(sum(c * c for c in u))
+        q[b] = dir_to(b, [0.35 * v[i] + 0.94 * u[i] / m for i in range(3)])
+    return q
+
+
+LOF_BODY = lof_body()
+
+
+def lof_pose(e):
+    p = afp_arm(erk_left(dict(LOF_BODY)), 'R', round(e, 4))
+    return afp_bell(p, 'R', 'KR')
+
+
+def lof_poses():
+    dn = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', lof_pose(0.0))]
+    keys += [(f, 'S%d' % f, lof_pose(dn(f / 34))) for f in (8, 17, 26)]
+    keys += [(34, 'U', lof_pose(1.0)), (44, 'U2', lof_pose(1.0))]
+    keys += [(f, 'D%d' % f, lof_pose(dn(1 - (f - 44) / 24))) for f in (50, 56, 62)]
+    keys.append((68, 'O', lof_pose(0.0)))
+    return timed(keys, 72)
+
+
+_LOF, _LOF_KEYS = lof_poses()
+mv('ex-leg-over-floor-press', _LOF,
+   ('Rückenlage auf der Matte, Rücken flach; linkes Bein gestreckt am Boden, rechtes Bein gestreckt darüber geschlagen '
+    '(Sprunggelenk auf dem linken), Becken 30° nach links gedreht (rechtes Hüftgelenk 7 cm höher); Kettlebell 16 kg rechts im Neutralgriff, '
+    'Arm gestreckt senkrecht über der Schulter (Griff 73 cm); linker Arm gestreckt seitlich am Boden.',
+    {'U': 'Gesenkt: rechter Oberarm 45° vom Rumpf am Boden, Unterarm senkrecht.',
+     'U2': 'Oberarm ruht kurz am Boden, keine Federung.',
+     'O': 'Wieder gestreckt oben.'},
+    'Füße, Becken, Rücken, linker Arm.',
+    'Ellbogen prallen auf.'),
+   seq_of(_LOF_KEYS),
+   {'cam': [-1.9, -1.2, 0.9], 'target': [0.0, 0.30, 0.25], 'lens': 35},
+   props=[G.matte((0.0, 0.35), laengs='y')] + HP['kr_props'](('KR',), OL['KB_YELLOW']))

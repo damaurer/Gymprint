@@ -2287,7 +2287,7 @@
   "motion": "a-leg-lift"
  },
  "ex-leg-over-floor-press": {
-  "motion": "m-kb-floor-press-leg-over"
+  "motion": "a-leg-over-floor-press"
  },
  "ex-leg-press-calf-raise": {
   "motion": "a-leg-press-calf-raise"
