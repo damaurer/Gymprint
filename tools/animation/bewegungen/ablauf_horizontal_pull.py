@@ -2177,3 +2177,43 @@ mv('ex-meadows-row', _MDR,
    seq_of(_MDR_KEYS),
    {'cam': [0.6, 2.6, 1.90], 'target': [-0.20, -0.30, 0.60], 'lens': 30},
    props=G.landmine(tuple(MDR_P), scheibe=LM_PLATE))
+
+
+# ---------- #2627 Einarmiges schweres Kurzhantelrudern, Hand auf der Bank ----------
+OHR_FEET = {'L': (0.15, -0.30), 'R': (-0.15, 0.40)}  # rechter Fuß 70 cm hinter dem linken
+OHR_LEAN = 72.0                                 # gemessen Rumpf 75°
+OHR_KNEE = 44.0                                 # rechte Hand gestreckt auf 30 cm
+OHR_HAND = 0.452                                # linke Hand flach so weit vor der Schulter: Arm gestreckt
+
+
+def ohr_body():
+    from ablauf_carry import palm
+    p = CX['stand'](OHR_LEAN, OHR_FEET, OHR_KNEE, hip_y=0.05, knee_leg='L')
+    return palm(p, 'L', 0.20, -(joint(p, 'upperarmL')[1] - OHR_HAND), up=0.44)
+
+
+def ohr_pose(e):
+    e = round(e, 4)
+    p = ohr_body()
+    if e:
+        p = dict(p, clavR=retract(p, 6.0 * e)['clavR'])
+    return CA['arm_exact'](p, 'R', dr_target(p, 'R', e, top=0.82, side=0.21, fwd=0.04),
+                           [-0.3, 0.6 + 0.3 * e, 0.4 + 0.4 * e])
+
+
+def ohr_bench_y():
+    return joint(ohr_body(), 'upperarmL')[1] - OHR_HAND - 0.50
+
+
+_OHR, _OHR_KEYS = _updown(ohr_pose, 22, 7, 43)
+mv('ex-one-arm-heavy-row', _OHR,
+   ('Flachbank 44 cm längs links vorn; linke Hand flach auf dem Polster, Arm gestreckt; Schrittstellung links vorn, '
+    'rechter Fuß 70 cm dahinter, Knie 44°; Oberkörper 15° über der Waagrechten; rechter Arm hängt senkrecht, '
+    'Kurzhantel 40 kg im Neutralgriff auf 30 cm.',
+    {'O': 'Ziehen: rechter Ellbogen nach hinten oben am Rumpf vorbei, Hantel im Bogen neben die Hüfte (82 cm); kurz halten.',
+     'D47': 'Absenken, bis der Arm gestreckt ist.'},
+    'Oberkörper.',
+    'Rumpfdrehung.'),
+   seq_of(_OHR_KEYS),
+   {'cam': [-1.8, 1.8, 0.90], 'target': [0.0, -0.25, 0.60], 'lens': 30},
+   props=G.flachbank(0.20, round(ohr_bench_y(), 3)) + CA['db_in_hand']('R', total=0.45, head=0.155, r_head=0.08))

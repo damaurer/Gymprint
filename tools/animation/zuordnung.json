@@ -2669,7 +2669,7 @@
   "motion": "m-floor-press-one"
  },
  "ex-one-arm-heavy-row": {
-  "motion": "m-row-db-hand-bench"
+  "motion": "a-one-arm-heavy-row"
  },
  "ex-one-arm-high-pulley-cable-side-bends": {
   "motion": "a-one-arm-high-pulley-cable-side-bends"
