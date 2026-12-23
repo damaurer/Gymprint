@@ -2060,3 +2060,19 @@ mv('ex-lying-close-grip-bar-curl-on-high-pulley', _LP,
    soll={'A': {'ellbogenR': (0, 3), 'schulterR': {'xyz': (None, None, 56), 'tol': 3},
                'griffR': {'xyz': (None, None, 118 - 3), 'tol': 3}},
          'O': {'ellbogenR': LP_FLEX, 'griffR': {'xyz': (None, None, 65 - 3), 'tol': 3}}})
+
+
+# ---------- #2854 Kurzhantelcurls liegend ----------
+# Wie #2851; unten hängen die Arme gestreckt, die Hantelscheiben 5 cm über dem Boden (Griffmitte 10 cm).
+_LDC, _LDC_SEQ = track(lb_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-lying-dumbbell-curls', _LDC,
+   ('Flachbank 44 cm, Rückenlage, Füße flach am Boden; Oberarme hängen 45° seitlich nach unten neben der Bank '
+    '(Ellbogen 35 cm); Arme gestreckt, Handflächen zur Decke, Kurzhanteln 8 kg, Scheiben 5 cm über dem Boden.',
+    {'O': 'Unterarme drehen um die Ellbogen nach oben bis senkrecht (Ellbogen 135°); Hanteln über den Ellbogen; kurz '
+          'halten.',
+     'A': 'Senken bis zur Streckung, die Hanteln setzen nicht auf.'},
+    'Ellbogen, Rücken auf der Bank.', 'Kopf, Schulterblätter, Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_LDC_SEQ), {'cam': [-0.9, -2.3, 1.3], 'target': [0.0, 0.35, 0.45], 'lens': 35}, ground='none',
+   props=G.flachbank(0.0, 0.30) + dumbbell('L', 8) + dumbbell('R', 8),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 5 + 5), 'tol': 2}},
+         'O': {'ellbogenR': LB_FLEX, 'griffR': {'xyz': (None, None, 68 - 3), 'tol': 3}}})
