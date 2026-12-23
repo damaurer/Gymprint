@@ -1669,3 +1669,54 @@ mv('ex-clock-push-up', _CPU,
     'Hüfte hängt durch oder geht hoch.'),
    seq_of(_CPU_KEYS),
    {'cam': [-2.8, -0.70, 0.40], 'target': [0.0, -0.70, 0.30], 'lens': 32}, ground='floor')
+
+
+# ---------- #2938 Enger Liegestütz auf einer Kurzhantel ----------
+# Kurzhantel mit sechseckigen Köpfen (Schlüsselweite 20 cm) quer am Boden, Griffmitte 10 cm hoch. Brett von den
+# Fußballen (anti_extension.pike), Hände nebeneinander am Griff (Griffmitten ±3,5 cm), Obergriff, Handgelenk gerade.
+# Griff 15 cm fußwärts der Schultergelenke im Stütz (unter dem unteren Brustbein). Oben gestreckte Arme bei 27,4°
+# Beinwinkel (Schultergelenke 69 cm); unten 9° (Schultergelenke 28 cm, Brustbein 4 cm über den Fäusten),
+# Ellbogen 129°, Oberarme am Rumpf, Unterarme schräg.
+CGD_GX, CGD_GY, CGD_GZ = 0.035, -1.15, 0.10
+CGD_TOP, CGD_LOW = 27.36, 9.0
+CGD_HEX = 0.10                                  # halbe Schlüsselweite der Köpfe (= Griffhöhe)
+
+
+def cgd_pose(a):
+    import ablauf_anti_extension as A
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * CGD_GX, CGD_GY, CGD_GZ], [sx * 0.4, 1.0, 0.2])
+    return CA['twist_arms'](p, -90.0, 'LR')
+
+
+def cgd_dumbbell():
+    """Kurzhantel fest am Boden, Achse quer (x): Griff 13 cm, Köpfe sechseckig (drei gedrehte Quader), 6 cm breit."""
+    r = CGD_HEX / math.cos(math.radians(30))
+    out = [G.rohr([-0.068, CGD_GY, CGD_GZ], [0.068, CGD_GY, CGD_GZ], 0.016, '#8C93A0', 0.8)]
+    for sx in (1, -1):
+        for i, rot in enumerate((0.0, 60.0, 120.0)):     # Stirnflächen leicht versetzt (sonst flimmern sie)
+            out.append({'t': 'box', 'loc': [sx * 0.098, CGD_GY, CGD_GZ], 'scale': [0.03 - 0.0004 * i, r / 2, CGD_HEX],
+                        'rot': rot, 'color': '#1C1E22'})
+    return out
+
+
+def _cgd(e):
+    return cgd_pose(CGD_TOP + (CGD_LOW - CGD_TOP) * round(e, 4))
+
+
+_CGD, _CGD_KEYS = _updown(_cgd, 29, 5, 19)
+_CGD['P'] = _cgd(0.0)
+_CGD_KEYS = _CGD_KEYS + [('P', 5)]
+mv('ex-close-grip-push-up-off-of-a-dumbbell', _CGD,
+   ('Kurzhantel mit sechseckigen Köpfen quer am Boden (Griff 10 cm hoch); Liegestütz auf den Fußballen, Körper gerade; '
+    'beide Hände nebeneinander am Griff unter dem unteren Brustbein, Obergriff, Arme gestreckt (Schultergelenke 69 cm).',
+    {'O': 'Senken als Brett, Ellbogen am Körper, bis das Brustbein 4 cm über den Fäusten ist (Schultergelenke 28 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich.'),
+   seq_of(_CGD_KEYS),
+   {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.30], 'lens': 32},
+   props=cgd_dumbbell())

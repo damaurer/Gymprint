@@ -917,7 +917,7 @@
   "motion": "m-pulldown"
  },
  "ex-close-grip-push-up-off-of-a-dumbbell": {
-  "motion": "m-pushup-on-db"
+  "motion": "a-close-grip-push-up-off-of-a-dumbbell"
  },
  "ex-close-grip-standing-barbell-curl": {
   "motion": "m-curl-stand"

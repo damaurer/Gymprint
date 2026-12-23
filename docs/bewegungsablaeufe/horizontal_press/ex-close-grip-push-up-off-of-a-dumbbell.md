@@ -8,15 +8,19 @@ Enger Liegestütz auf einer Kurzhantel: beide Hände auf einer quer liegenden Ku
 
 ## Gerät und Aufbau
 
-eine [Kurzhantel](../geraete/kurzhantel.md) mit sechseckigen Scheiben.
+eine [Kurzhantel](../geraete/kurzhantel.md) mit sechseckigen Köpfen (Schlüsselweite 20 cm) quer am Boden, liegt auf
+einer Fläche; Griffmitte 10 cm hoch.
 
 ## Ausgangsposition
 
-Wie [Liegestütz](ex-pushup.md); Hände nebeneinander am Hantelgriff unter dem Brustbein; Schultern 72 cm.
+Wie [Liegestütz](ex-pushup.md); Hände nebeneinander am Hantelgriff (Obergriff, Handgelenk gerade),
+Griff 15 cm fußwärts der Schultergelenke unter dem unteren Brustbein; Arme gestreckt, Schultergelenke 69 cm (die Hantel
+hebt die Hände 10 cm an).
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Senken (0,0–1,2 s):** Ellbogen am Körper; der ganze Körper sinkt als Brett, bis die Brust 8 cm über dem Boden ist; Unterarme bleiben fast senkrecht.
+1. **Senken (0,0–1,2 s):** Ellbogen am Körper; der ganze Körper sinkt als Brett, bis das Brustbein 4 cm über den Fäusten ist (18 cm über dem Boden; tiefer geht es über dem Griff nicht);
+   Oberarme am Rumpf, Unterarme schräg nach vorn unten zum Griff (die Hände liegen eng in der Mitte).
 2. **Unten (1,2–1,4 s).**
 3. **Drücken (1,4–2,2 s):** zurück bis zur Streckung, Schulterblätter gehen oben auseinander.
 4. **Oben (2,2–2,4 s).**
@@ -25,9 +29,9 @@ Wie [Liegestütz](ex-pushup.md); Hände nebeneinander am Hantelgriff unter dem B
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 62 cm | 17 cm | Bogen um die Füße, 3 cm nach vorn |
-| Brustbein | 52 cm | 8 cm über dem Boden | senkrecht zum Boden |
-| Hüfte | 45 cm | 12 cm | in Körperlinie |
+| Schultergelenke | 69 cm | 28 cm | Bogen um die Füße, 12 cm nach vorn |
+| Brustbein | 56 cm | 18 cm, 4 cm über den Fäusten | Bogen um die Füße |
+| Hüftgelenke | 50 cm | 25 cm | in Körperlinie |
 
 ## Bleibt ruhig
 
@@ -39,4 +43,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Profil von rechts, leicht von vorn, Höhe 55 cm.
