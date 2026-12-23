@@ -2419,3 +2419,19 @@ mv('ex-palms-up-barbell-wrist-curl-over-a-bench', _KUB,
    seq_of(_KUB_SEQ), KWO_CAM,
    props=G.flachbank(0.0, KW_BENCH_Y, laengs='x') + barbell(None),
    soll=KWO_SOLL)
+
+
+# ---------- #2866 Handgelenkcurl mit Kurzhanteln über der Bank (Untergriff) ----------
+_KUD, _KUD_SEQ = track(lambda w: {k: x for k, x in kwu_pose(w).items() if not k.startswith('BB')}, ('A', 0.0),
+                       [('D', 24, -60.0), ('U', 24, 60.0), ('U2', 10, 60.0), ('A', 14, 0.0)])
+mv('ex-palms-up-dumbbell-wrist-curl-over-a-bench', _KUD,
+   ('Flachbank quer, Kniestand dahinter, Gesäß über den Fersen; Oberkörper %d° vor, die Unterarme liegen parallel der '
+    'Länge nach auf dem Polster (44 cm; Ellbogen an der hinteren, Handgelenke an der vorderen Kante); je Hand eine '
+    'Kurzhantel 8 kg, Handflächen oben, Handgelenke gerade.' % round(KW_LEAN),
+    {'D': 'Handgelenke sinken 60° nach unten, die Hanteln auf 41 cm.',
+     'U': 'Handgelenke bis 60° nach oben beugen, die Hanteln auf 54 cm; kurz halten.',
+     'A': 'Zurück, Handgelenke gerade.'},
+    'Unterarme auf dem Polster, Oberkörper.', 'Knie und Fußrücken am Boden.'),
+   seq_of(_KUD_SEQ), KWO_CAM,
+   props=G.flachbank(0.0, KW_BENCH_Y, laengs='x') + dumbbell('L', 8) + dumbbell('R', 8),
+   soll=KWO_SOLL)
