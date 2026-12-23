@@ -2123,3 +2123,18 @@ mv('ex-lying-high-bench-barbell-curl', _HB,
    soll={'A': {'ellbogenR': (0, 3), 'schulterR': {'xyz': (None, None, 91), 'tol': 2},
                'griffR': {'xyz': (None, None, 30), 'tol': 2}},
          'O': {'ellbogenR': HB_FLEX, 'griffR': {'xyz': (None, None, 80), 'tol': 2}}})
+
+
+# ---------- #2856 Kurzhantelcurl in Rückenlage ----------
+_LSD, _LSD_SEQ = track(lb_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-lying-supine-dumbbell-curl', _LSD,
+   ('Flachbank 44 cm, Rückenlage, Füße flach am Boden; Oberarme hängen 45° seitlich nach unten neben der Bank '
+    '(Ellbogen 35 cm); Arme gestreckt, Handflächen zur Decke, Kurzhanteln 8 kg.',
+    {'O': 'Unterarme drehen um die Ellbogen nach oben bis senkrecht (Ellbogen 135°), Hanteln über den Ellbogen; kurz '
+          'halten.',
+     'A': 'Ohne Schwung senken bis zur Streckung.'},
+    'Oberarme, Rücken auf der Bank.', 'Kopf, Schulterblätter, Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_LSD_SEQ), {'cam': [-0.9, -2.3, 1.3], 'target': [0.0, 0.35, 0.45], 'lens': 35}, ground='none',
+   props=G.flachbank(0.0, 0.30) + dumbbell('L', 8) + dumbbell('R', 8),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 12), 'tol': 3}},
+         'O': {'ellbogenR': LB_FLEX, 'griffR': {'xyz': (None, None, 68 - 3), 'tol': 3}}})
