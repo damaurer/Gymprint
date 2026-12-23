@@ -3032,7 +3032,7 @@
   "motion": "a-push-up-wide"
  },
  "ex-push-ups-close-triceps-position": {
-  "motion": "m-pushup-close"
+  "motion": "a-push-ups-close-triceps-position"
  },
  "ex-push-ups-decline": {
   "motion": "m-pushup-decline"

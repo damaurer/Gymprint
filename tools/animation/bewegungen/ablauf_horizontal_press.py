@@ -4841,3 +4841,39 @@ mv('ex-push-up-wide', _WPU,
     'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
    seq_of(_WPU_KEYS),
    {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})
+
+
+# ---------- #3004 Enger Trizeps-Liegestütz ----------
+# Hoher Stütz am Boden wie #3003, Hände flach unter den Schultern, Handmitten 35 cm (die linke 3,5 cm weiter außen:
+# der linke Arm des Modells ist etwas länger, sonst bleibt der linke Ellbogen oben 9° gebeugt). Oben sind die Arme bei
+# 22,1° gestreckt (Bisektion: Handgelenke gerade noch am Boden; Schultergelenke 58 cm), unten 10° wie ex-clap-push-up
+# (Brust 8 cm über dem Boden, Schultergelenke 31 cm). Die Ellbogen gehen eng am Rumpf nach hinten (112°).
+CTP_HX = {'L': 0.21, 'R': 0.175}
+CTP_TOP, CTP_LOW = 22.1, 10.0
+
+
+def ctp_pose(e):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    a = CTP_TOP + (CTP_LOW - CTP_TOP) * round(e, 4)
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * CTP_HX[sd], JP['DP_HY'], up=0.0)
+    return p
+
+
+_CTP, _CTP_KEYS = _updown(ctp_pose, 29, 5, 19)
+_CTP['P'] = ctp_pose(0.0)
+_CTP_KEYS = _CTP_KEYS + [('P', 5)]
+mv('ex-push-ups-close-triceps-position', _CTP,
+   ('Hoher Stütz am Boden: Hände flach unter den Schultern, Handmitten 35 cm, Finger nach vorn; auf den Fußballen, '
+    'Körper gerade, Arme gestreckt (Schultergelenke 58 cm).',
+    {'O': 'Senken als Brett, Ellbogen eng am Rumpf nach hinten, bis die Brust 8 cm über dem Boden ist '
+          '(Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_CTP_KEYS),
+   {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})
