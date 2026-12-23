@@ -4429,3 +4429,46 @@ mv('ex-neck-press', _GBP[0],
    {'cam': [-1.7, -1.3, 1.45], 'target': [0.0, 0.45, 0.62], 'lens': 32},
    props=G.flachbank(0.0, 0.30) + G.rack(0.0, round(GBP_BAR0[1] + 0.10, 3), haken=round(GBP_BAR0[2] - 0.084, 3),
                                          ablage=0.55) + G.langhantel('BB'))
+
+
+# ---------- #2994 Einarmiges Kurzhantel-Bankdrücken ----------
+# Rückenlage wie #2940 (bp_body, dbb_*), aber nur rechts eine 22-kg-Kurzhantel (Bahn wie #2940: oben gestreckt über
+# der Schulter, unten Griffmitte 30 cm rechts der Mitte auf 70 cm neben der Brust, Unterarm senkrecht). Die linke Hand
+# hält den linken Bankrand neben der Taille (Griff 1 cm außerhalb des Polsters, 2 cm unter der Polsteroberkante),
+# Ellbogen seitlich nach unten; sie bleibt ruhig.
+OAB_LEFT = (0.155, 0.20, BP_BENCH - 0.02)
+
+
+def oab_left(p):
+    return CA['arm_exact'](p, 'L', list(OAB_LEFT), [1.0, 0.0, -0.6])
+
+
+_OAB_P = oab_left(bp_body())
+
+
+def oab_pose(e):
+    e = round(e, 4)
+    return dbb_arms(_OAB_P, DBB_ENDS, e, sides='R')
+
+
+def oab_props(p):
+    head = joint(p, 'head')
+    return (G.flachbank(0.0, round(head[1] + 0.25 - 0.61, 4), oben=BP_BENCH)
+            + CA['db_in_hand']('R', total=DBB_LEN, head=DBB_HEAD, r_head=DBB_RHEAD))
+
+
+_OAB, _OAB_KEYS = _updown(oab_pose, 34, 5, 24)
+_OAB['P'] = oab_pose(0.0)
+_OAB_KEYS = _OAB_KEYS + [('P', 9)]
+mv('ex-one-arm-dumbbell-bench-press', _OAB,
+   ('Rückenlage auf der Flachbank (44 cm), Füße flach, Knie 90°; eine 22-kg-Kurzhantel rechts im Obergriff über der '
+    'rechten Schulter, Arm gestreckt, Hantelachse quer; die linke Hand hält den linken Bankrand neben der Taille.',
+    {'O': 'Senken im Bogen nach außen unten neben die Brust (70 cm, Griffmitte 30 cm rechts der Mitte), Ellbogen '
+          '45–60° abgespreizt, Unterarm senkrecht; der Rumpf bleibt flach.',
+     'O2': 'Unten kurz halten, Dehnung in der Brust.',
+     'D44': 'Drücken im Bogen nach oben innen, bis der Arm gestreckt ist.'},
+    'Gesäß, Füße, Rumpf, linke Hand am Bankrand.',
+    'Rumpf dreht zur Hantel; Ellbogen 90°.'),
+   seq_of(_OAB_KEYS),
+   {'cam': [-2.0, -1.9, 1.5], 'target': [0.0, 0.30, 0.75], 'lens': 32},
+   props=oab_props(_OAB_P))

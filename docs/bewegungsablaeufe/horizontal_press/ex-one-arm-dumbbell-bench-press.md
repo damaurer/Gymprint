@@ -16,7 +16,7 @@ Wie [Kurzhantel-Bankdrücken](ex-db-bench.md); rechte Hand hält die Hantel übe
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Ellbogen 45–60° abgespreizt, Unterarme senkrecht, Hanteln seitlich der Brust.
+1. **Senken (0,0–1,4 s):** Ellbogen 45–60° abgespreizt, Unterarm senkrecht, Hantel seitlich der Brust; der Rumpf bleibt flach, die linke Hand hält den Bankrand.
 2. **Unten (1,4–1,6 s):** Dehnung in der Brust.
 3. **Drücken (1,6–2,6 s):** im Bogen nach oben innen.
 4. **Oben (2,6–3,0 s).**
@@ -25,16 +25,16 @@ Wie [Kurzhantel-Bankdrücken](ex-db-bench.md); rechte Hand hält die Hantel übe
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 112 cm | 70 cm, neben der Brust | Bogen |
+| Hantel | 114 cm, über der rechten Schulter | 70 cm, neben der Brust, Griffmitte 30 cm rechts der Mitte, 21 cm Richtung Füße | Bogen nach außen unten |
 
 ## Bleibt ruhig
 
-Gesäß, Füße.
+Gesäß, Füße, Rumpf, linke Hand am Bankrand neben der Taille.
 
 ## Nicht zeigen
 
-Hanteln schlagen oben zusammen; Ellbogen 90°.
+Rumpf dreht zur Hantel; Ellbogen 90°.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 90 cm.
+Schräg von vorn rechts (Fußende), Höhe 150 cm (wie Kurzhantel-Bankdrücken; von der Seite verdeckt die Hantel den Kopf).

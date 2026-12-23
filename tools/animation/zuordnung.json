@@ -2657,7 +2657,7 @@
   "motion": "m-pullup-one-arm"
  },
  "ex-one-arm-dumbbell-bench-press": {
-  "motion": "m-db-bench-one"
+  "motion": "a-one-arm-dumbbell-bench-press"
  },
  "ex-one-arm-dumbbell-preacher-curl": {
   "motion": "m-curl-preacher-one"
