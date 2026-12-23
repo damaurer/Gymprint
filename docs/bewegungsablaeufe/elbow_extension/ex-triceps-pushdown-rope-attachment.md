@@ -17,7 +17,7 @@ Wie [Trizeps-Pushdown](ex-tri.md), Hände an den Seilenden über den Kugeln, Han
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Drücken (0,0–0,9 s):** Hände 128 → 80 cm; die letzten 10 cm wandern sie nach außen (Abstand 8 → 35 cm), Handflächen
+1. **Drücken (0,0–0,9 s):** Hände 126 → 82 cm; die letzten 10 cm wandern sie nach außen (Abstand 8 → 35 cm), Handflächen
    nach hinten unten gedreht.
 2. **Halten (0,9–1,3 s).**
 3. **Zurück (1,3–2,8 s).**
@@ -26,7 +26,7 @@ Wie [Trizeps-Pushdown](ex-tri.md), Hände an den Seilenden über den Kugeln, Han
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 128 cm, 8 cm auseinander | 80 cm, 35 cm auseinander | Bogen nach unten, unten nach außen |
+| Hände | 126 cm, 8 cm auseinander | 82 cm, 35 cm auseinander | Bogen nach unten, unten nach außen |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Schultern rollen vor.
 
 ## Kamera
 
-Von vorn rechts 30°, Höhe 120 cm.
+Profil von rechts, etwas von vorn, Höhe 130 cm (von vorn verdeckt der Turm die Figur).

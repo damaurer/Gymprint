@@ -3195,3 +3195,22 @@ mv('ex-triceps-overhead-extension-with-rope', _ROE,
    {'cam': [-3.2, -0.5, 1.60], 'target': [0.0, 0.15, 1.20], 'lens': 32},
    props=G.mit_seil(_ro_t, seil_len(_ROE['A'], RO_ROLLE, 'RC')) + rope_props(),
    soll={'A': {'griffR': (None, None, 148)}, 'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)}})
+
+
+# ---------- #2798 Trizepsdrücken mit Seil ----------
+# Wie #2795: Hände an den Seilenden über den Kugeln, Handflächen zueinander, 8 cm auseinander; die letzten 10 cm nach außen
+# (35 cm auseinander).
+_TRR, _TRR_KEYS = _updown(trp_pose, s(0.9), s(0.4), s(1.5))
+mv('ex-triceps-pushdown-rope-attachment', _TRR,
+   ('Kabelturm, Rolle oben (210 cm), Trizepsseil; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
+    'Oberarme senkrecht an den Rippen; Hände an den Seilenden über den Kugeln, Handflächen zueinander, 8 cm auseinander; '
+    f'Ellbogen 125° gebeugt (Hände {grip(_TRR["A"])[2]:.0f} cm).',
+    {'O': f'Nur die Ellbogen strecken; die Hände im Bogen nach unten bis {grip(_TRR["O"])[2]:.0f} cm, die letzten 10 cm '
+          'nach außen (35 cm auseinander); kurz halten.',
+     'A': 'Zurück bis 125°.'},
+    'Oberarme an den Rippen, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_TRR_KEYS),
+   {'cam': [-3.0, -0.8, 1.30], 'target': [0.0, -0.15, 1.05], 'lens': 32},
+   props=G.mit_seil(_trp_t, seil_len(_TRR['A'], TRI_ROLLE, 'RC')) + rope_props(),
+   soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
+         'O': {'ellbogenR': (0, 3)}})
