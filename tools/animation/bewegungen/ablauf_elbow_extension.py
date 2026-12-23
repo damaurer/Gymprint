@@ -1882,3 +1882,39 @@ mv('ex-kneeling-cable-triceps-extension', _KC,
    {'cam': [-3.0, -0.2, 1.00], 'target': [0.0, -0.10, 0.70], 'lens': 32},
    props=G.flachbank(0.0, KC_BENCH_Y, laengs='x') + G.mit_seil(_kc_t, seil_len(_KC['A'], KC_ROLLE)) + cable_bar(),
    soll={'A': {'ellbogenR': (120, 3), 'rumpf': (88, 3)}, 'O': {'ellbogenR': (15, 8)}})
+
+
+# ---------- #2762 Trizepsstrecken am tiefen Kabel im Liegen ----------
+# Ruderzugstation (gespiegelt: Rolle hinter dem Kopfende), Trizepsseil; Rückenlage auf dem Polster (44 cm), Kopf zur Rolle,
+# Füße flach am Boden. Oberarme senkrecht; Ellbogen 105° (bei 120° lägen die Hände im Kopf), Hände über und hinter dem
+# Kopf (80 cm). Strecken bis die Arme senkrecht stehen (120 cm), die Seilenden gehen auseinander.
+LC_ROLLE = (0.0, 1.15, 0.40)
+
+
+def lc_pose(e):
+    e = round(e, 4)
+    p = axis_arms(fb_body(), round(105.0 * (1 - e), 3), 0.12, u=[0.0, 0.0, 1.0], bend=[0.0, 1.0, 0.0],
+                  hx=0.05 + 0.07 * e)
+    p = CA['twist_arms'](p, -90.0)
+    return rope_at(p, LC_ROLLE)
+
+
+def lc_station():
+    out, seil, pl = G.ruderzug(-0.95, 'p:RC', rolle=(0.0, -LC_ROLLE[1], LC_ROLLE[2]), sitz=0.44,
+                               platte=(-LC_ROLLE[1] - 0.04, 0.225), last=3)
+    return mirror_y(out, 0.0), mirror_y([seil], 0.0)[0], mirror_y(pl, 0.0)
+
+
+_LC, _LC_KEYS = _updown(lc_pose, s(1.0), s(0.3), s(1.7))
+mv('ex-low-cable-triceps-extension', _LC,
+   ('Ruderzugstation, Trizepsseil; Rückenlage auf dem Polster, Kopf zur Rolle, Füße flach am Boden; Oberarme senkrecht, '
+    f'Ellbogen 105°, Hände über und hinter dem Kopf ({grip(_LC["A"])[2]:.0f} cm).',
+    {'O': f'Strecken bis die Arme senkrecht stehen ({grip(_LC["O"])[2]:.0f} cm), die Seilenden gehen auseinander; kurz '
+          'halten.',
+     'A': 'Zurück hinter den Kopf.'},
+    'Oberarme, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf dem Polster, Füße am Boden.'),
+   seq_of(_LC_KEYS),
+   {'cam': [-2.8, 0.40, 0.80], 'target': [0.0, 0.50, 0.65], 'lens': 32},
+   props=G.mit_seil(lc_station(), seil_len(_LC['A'], LC_ROLLE, 'RC')) + rope_props(),
+   soll={'A': {'ellbogenR': (105, 3), 'griffR': (None, None, 80)},
+         'O': {'ellbogenR': (0, 3), 'griffR': (None, None, 120)}})
