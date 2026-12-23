@@ -2978,3 +2978,88 @@ mv('ex-lower-back-extensions', _LBE,
    {'cam': [-3.2, -1.0, 1.10], 'target': [0.0, -0.10, 0.80], 'lens': 32},
    props=hx_props(_HX['A']), ground='none',
    soll={'A': {'huefteR': (90, 3)}, 'O': {'rumpf': (45, 2), 'huefteR': (0, 3)}})
+
+
+# ---------- #2547 Einarmiger Kettlebell Swing ----------
+# Ablauf wie #2488 (ks2_poses), Kettlebell 12 kg (blau), nur die rechte Hand mittig am Henkel (Griff 2 cm rechts der
+# Mitte); der linke Arm hängt locker neben dem Oberschenkel und schwingt gegengleich leicht mit. Der Henkel liegt quer zur
+# Handachse und dreht im Rückschwung 45° (Daumen nach hinten). Oben steigt die Kugel bis Brusthöhe (Arm 77° vor).
+OS_GX = 0.02
+
+
+def os_set(p, c, h, rot):
+    r = math.radians(rot)
+    ax = [math.cos(r), math.sin(r), 0.0]
+    return dict(p, KBRx=c[0], KBRy=c[1], KBRz=c[2],
+                KHAx=h[0] - 0.075 * ax[0], KHAy=h[1] - 0.075 * ax[1], KHAz=h[2] - 0.075 * ax[2],
+                KHBx=h[0] + 0.075 * ax[0], KHBy=h[1] + 0.075 * ax[1], KHBz=h[2] + 0.075 * ax[2])
+
+
+def os_swing(p, phi, lphi=None, rot=0.0):
+    from ablauf_carry import _grip
+    p = OL['kb_hang_arm'](p, 'R', phi, OS_GX)
+    p = OL['kb_hang_arm'](p, 'L', -0.3 * phi if lphi is None else lphi, 0.20)
+    g = _grip(p, 'R')
+    S = joint(p, 'upperarmR')
+    d = [g[i] - S[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in d))
+    return os_set(p, [g[i] + KS_DROP * d[i] / n for i in range(3)], g, rot)
+
+
+def os_floor(knee, lean, c, tilt):
+    from ablauf_carry import arm_exact
+    p = ks_body(knee, lean)
+    t = math.radians(tilt)
+    h = [c[0], c[1] + KS_DROP * math.sin(t), c[2] + KS_DROP * math.cos(t)]
+    p = arm_exact(p, 'R', [h[0] - OS_GX, h[1], h[2]], [-0.6, 0.3, 0.0])
+    p = OL['kb_hang_arm'](p, 'L', 5.0, 0.20)
+    return os_set(p, c, h, 0.0)
+
+
+def os_floor_knee(lean, c, tilt):
+    from ablauf_carry import _arm_len
+    t = math.radians(tilt)
+    h = [c[0] - OS_GX, c[1] + KS_DROP * math.sin(t), c[2] + KS_DROP * math.cos(t)]
+    return _bis(lambda k: math.dist(joint(ks_body(k, lean), 'upperarmR'), h) - (_arm_len('R') - 0.002), 30.0, 120.0)
+
+
+OS_SK = 88.98                                  # os_floor_knee(60, KSW_C, 30)
+
+
+def os_poses():
+    S = os_floor(OS_SK, 60.0, KSW_C, 30.0)
+    H = os_swing(ks_body(50.0, 64.0, 0.27), -5.0, rot=20.0)
+    B = os_swing(ks_body(25.0, 70.0, 0.35), -35.0, rot=45.0)
+    C = os_swing(ks_body(18.0, 45.0, 0.22), -12.0, rot=30.0)
+    D = os_swing(ks_body(8.0, 15.0, 0.08), 12.0, rot=10.0)
+    U = os_swing(ks_body(3.0, 2.0, 0.02), 45.0)
+    T = os_swing(ks_body(2.0, 0.0, 0.0), 77.0)
+    V = os_swing(ks_body(2.0, 0.0, 0.0), 45.0)
+    F = os_swing(ks_body(3.0, 3.0, 0.02), 15.0, rot=10.0)
+    Gp = os_swing(ks_body(15.0, 40.0, 0.20), -12.0, rot=30.0)
+    rep = [('C', C), ('D', D), ('U', U), ('T', T), ('V', V), ('F', F), ('G', Gp)]
+    keys = [(0, 'S', S), (10, 'H', H), (19, 'B', B)]
+    for r, f0 in ((1, 19), (2, 57)):
+        for (n, p), df in zip(rep, (4, 7, 10, 14, 20, 26, 32)):
+            keys.append((f0 + df, n + str(r), p))
+        keys.append((f0 + 38, 'B' + str(r + 1), B))
+    keys.append((105, 'H2', H))
+    return timed(keys, 114)
+
+
+_OS, _OS_KEYS = os_poses()
+mv('ex-one-arm-kettlebell-swings', _OS,
+   ('Fersen 45 cm, Fußspitzen 10° außen; Kettlebell 12 kg 30 cm vor den Zehen am Boden. Hüftbeuge, Rumpf 60° vor, '
+    'rechte Hand mittig am Henkel (Obergriff), linker Arm locker neben dem Körper.',
+    {'H': 'Ansetzen: die Kettlebell schwingt zwischen die Beine zurück.',
+     'B': 'Zurückschwingen: Unterarm an der Oberschenkelinnenseite, Kettlebell dreht 45° (Daumen nach hinten).',
+     'D1': 'Hüftstoß: Hüfte und Knie strecken explosiv, Gesäß fest.',
+     'T1': 'Oben: Kettlebell auf Brusthöhe (125 cm) vor der Körpermitte; der linke Arm schwingt leicht gegengleich.',
+     'F1': 'Fallen; erst wenn der Unterarm die Hüfte erreicht, beugt die Hüfte.',
+     'H2': 'Nach dem Satz zurück auf den Boden; danach Hand wechseln.'},
+    'Schultern waagrecht, Rumpf dreht nicht.',
+    'Rumpf verdreht; Schulter zieht hoch.'),
+   seq_of(_OS_KEYS),
+   {'cam': [-2.6, -3.0, 1.00], 'target': [0.0, -0.20, 0.85], 'lens': 32},
+   props=ks_props(OL['KB_BLUE']), ground='none',
+   soll={'S': {'rumpf': (60, 3)}, 'B': {'rumpf': (70, 4), 'knieR': (25, 3)}, 'T1': {'knieR': (2, 3)}})
