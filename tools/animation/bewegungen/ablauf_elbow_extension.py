@@ -3022,3 +3022,39 @@ mv('ex-standing-overhead-barbell-triceps-extension', _SOB,
    {'cam': [-3.4, -0.3, 1.60], 'target': [0.0, 0.10, 1.25], 'lens': 35},
    props=G.langhantel('BB', scheibe=LIGHT_PLATE),
    soll={'A': {'ellbogenR': (0, 2), 'rumpf': (0, 2)}, 'O': {'griffR': (None, None, 150)}})
+
+
+# ---------- #2791 Trizepsstrecken mit Handtuch ----------
+# Stand hüftbreit; Handtuch (100 cm) senkrecht hinter dem Rücken, gespannt: rechte Hand hält es oben, Arm senkrecht
+# gestreckt über dem Kopf (205 cm); linke Hand hält es hinter dem Rücken. Mit gespanntem Handtuch bewegen sich beide
+# Hände gleich weit: die linke kommt hinter dem Rücken nur von 125 cm (Mitte des Rückens) bis 90 cm (Gesäß) herunter,
+# deshalb liegen 80 cm Handtuch zwischen den Händen und die rechte Hand sinkt hinter dem Kopf nur bis 170 cm
+# (Beschreibung: von Hüfthöhe aus und bis 150 cm, das ginge nur mit der linken Hand bei 50 cm).
+TW_LEN = 0.80
+
+
+def tw_pose(e, low=None):
+    p = st_body()
+    elbow = round((TW_LOW if low is None else low) * e, 3)
+    p = CX['fly_upper'](p, 'R', CX['_norm']([-0.15, 0.0, 1.0]), elbow, CX['_norm']([0.3, 1.0, 0.0]))   # leicht
+    # abgespreizt: das Handtuch läuft neben dem Helm vorbei
+    p = CA['twist_arms'](p, 0.0, 'R')
+    g = world(grip(p))
+    return CA['arm_exact'](p, 'L', [g[0] + 0.02, 0.17, g[2] - TW_LEN], [1.0, 0.4, -0.3])
+
+
+TW_LOW = bis(lambda a: grip(tw_pose(1.0, a))[2] - (90.0 + TW_LEN * 100), 60, 175)
+_TW, _TW_KEYS = _updown(tw_pose, s(1.4), 0, s(1.6))
+mv('ex-standing-towel-triceps-extension', _TW,
+   ('Stand hüftbreit; Handtuch senkrecht hinter dem Rücken, gespannt: die rechte Hand hält es oben, Arm senkrecht gestreckt '
+    f'über dem Kopf ({grip(_TW["A"])[2]:.0f} cm); die linke Hand hält es hinter dem Rücken '
+    f'({grip(_TW["A"], "L")[2]:.0f} cm).',
+    {'O': 'Die linke Hand zieht das Handtuch nach unten, der rechte Ellbogen beugt; die rechte Hand sinkt hinter den Kopf '
+          f'({grip(_TW["O"])[2]:.0f} cm), die linke bis ans Gesäß ({grip(_TW["O"], "L")[2]:.0f} cm).',
+     'A': 'Der rechte Arm streckt gegen den Zug.'},
+    'Rechter Oberarm, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_TW_KEYS),
+   {'cam': [-2.6, 2.0, 1.50], 'target': [0.0, 0.10, 1.30], 'lens': 34},
+   props=[{'t': 'line', 'from': 'handR', 'to': 'handL', 'r': 0.022, 'color': '#D9D4C7'}],
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)},
+         'O': {'griffR': (None, None, 170)}})
