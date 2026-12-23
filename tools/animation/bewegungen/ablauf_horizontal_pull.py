@@ -2396,3 +2396,75 @@ mv('ex-perpendicular-unilateral-landmine-row', _PUR,
    seq_of(_PUR_KEYS),
    {'cam': [-2.0, -2.0, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 30},
    props=G.landmine(tuple(PUR_P), scheibe=LM_PLATE))
+
+
+# ---------- #2632 Pullback (Rudern mit Aufrichten am tiefen Kabelzug) ----------
+# Stand mit Blick zum Turm (+x, tilt gz 90), Rolle unten (10 cm) 120 cm vor den Sprunggelenken; zwei D-Griffe an einem
+# Karabiner. Unten Oberkörper 60° vor, Knie 20°, Arme gestreckt in Linie mit dem Kabel; beim Ziehen streckt die Hüfte
+# bis senkrecht (Knie 5°), die Griffe kommen an den Bauch.
+PB_FEET = {'L': (0.12, 0.0), 'R': (-0.12, 0.0)}
+PB_LEAN = 58.3                                  # gemessen Rumpf 60°
+PB_D = 1.20
+PB_END = 1.00                                   # Griffe am Bauch (Nabelhöhe)
+
+
+def pb_body(e):
+    from lib import tilt
+    p = CX['stand'](PB_LEAN * (1 - e), PB_FEET, 20.0 - 15.0 * e, hip_y=0.10 * (1 - e))
+    return tilt(p, gz=90.0)
+
+
+def pb_rolle():
+    p = pb_body(0.0)
+    return [joint(p, 'footR')[0] + PB_D, 0.0, 0.10]
+
+
+PB_ROLLE = pb_rolle()
+
+
+def pb_start(sd):
+    p = pb_body(0.0)
+    S = joint(p, 'upperarm' + sd)
+    sy = 1 if sd == 'L' else -1
+    aim = [PB_ROLLE[0], sy * 0.075, PB_ROLLE[2]]
+    v = [aim[i] - S[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in v))
+    return [S[i] + (CA['_arm_len'](sd) - 1e-4) * v[i] / n for i in range(3)]
+
+
+PB_A = {sd: pb_start(sd) for sd in 'LR'}
+
+
+def pb_pose(e):
+    e = round(e, 4)
+    p = pb_body(e)
+    H = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    if e:
+        p = retract(p, 6.0 * e)
+    for sd, sy in (('L', 1), ('R', -1)):
+        a = PB_A[sd]
+        b = [H[0] + 0.11, sy * 0.10, PB_END]
+        t = [a[i] + (b[i] - a[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, t, [-1.0, sy * 0.5, -0.4])
+    return rope_at(p, PB_ROLLE, strand=0.20)
+
+
+def pb_props():
+    a = pb_pose(0.0)
+    return G.mit_seil(G.kabelturm([round(v, 4) for v in PB_ROLLE], 'links', 'p:RC', last=4),
+                      round(math.dist(PB_ROLLE, (a['RCx'], a['RCy'], a['RCz'])), 4)) + rope_props() + [
+        {'t': 'handle', 'hand': 'L', 'len': 0.13}, {'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+_PB, _PB_KEYS = _updown(pb_pose, 29, 10, 43)
+mv('ex-pullback', _PB,
+   ('Stand mit Blick zum Kabelturm, Rolle unten (10 cm) 120 cm vor den Sprunggelenken, zwei D-Griffe am Karabiner; '
+    'Knie 20°, Oberkörper 60° vor, Rücken gerade; Arme gestreckt in Linie mit dem Kabel schräg nach vorn unten.',
+    {'O': 'Ziehen und Aufrichten: die Hüfte streckt bis senkrecht, zugleich ziehen die Ellbogen nach hinten; Griffe an '
+          'den Bauch (100 cm); halten.',
+     'D59': 'Zurück: Arme strecken, Oberkörper 60° vor.'},
+    'Rücken gerade, Füße.',
+    'Rundrücken.'),
+   seq_of(_PB_KEYS),
+   {'cam': [0.35, -3.3, 1.00], 'target': [0.35, 0.0, 0.85], 'lens': 32},
+   props=pb_props())

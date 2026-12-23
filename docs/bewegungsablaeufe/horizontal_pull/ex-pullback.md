@@ -13,12 +13,13 @@ Bewegung die Griffe zum Bauch ziehen und den Oberkörper aufrichten.
 
 ## Ausgangsposition
 
-Stand 120 cm vor dem Turm, Knie 20°, Oberkörper 60° vor, Rücken gerade; Arme gestreckt nach vorn unten.
+Stand mit Blick zum Turm, Sprunggelenke 120 cm vor der Rolle, zwei D-Griffe an einem Karabiner; Knie 20°, Oberkörper
+60° vor, Rücken gerade; Arme gestreckt in Linie mit dem Kabel nach vorn unten (Griffe 69 cm).
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Ziehen und Aufrichten (0,0–1,2 s):** Hüfte streckt bis senkrecht, zugleich ziehen die Ellbogen nach hinten; Griffe
-   an den Bauch (95 cm).
+1. **Ziehen und Aufrichten (0,0–1,2 s):** Hüfte streckt bis senkrecht (Knie 5°), zugleich ziehen die Ellbogen nach
+   hinten; Griffe an den Bauch (100 cm, Nabelhöhe der Figur mit Schultergelenken 145 cm).
 2. **Halten (1,2–1,6 s).**
 3. **Zurück (1,6–3,4 s):** Arme strecken, Oberkörper 60° vor.
 
@@ -26,7 +27,7 @@ Stand 120 cm vor dem Turm, Knie 20°, Oberkörper 60° vor, Rücken gerade; Arme
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 50 cm, vorn | 95 cm, am Bauch | schräg nach hinten oben |
+| Griffe | 69 cm, vorn | 100 cm, am Bauch | schräg nach hinten oben |
 | Schultergelenke | 60° vor | senkrecht | Bogen um die Hüfte |
 
 ## Bleibt ruhig

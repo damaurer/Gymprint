@@ -3002,7 +3002,7 @@
   "motion": "m-pullup-machine"
  },
  "ex-pullback": {
-  "motion": "m-pullback"
+  "motion": "a-pullback"
  },
  "ex-pullover": {
   "motion": "m-pullover-db"
