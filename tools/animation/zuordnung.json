@@ -4332,7 +4332,7 @@
  },
  "ex-trx-hammer-curl": {
   "axis": "y",
-  "motion": "m-curl-suspension"
+  "motion": "a-trx-hammer-curl"
  },
  "ex-trx-obliques": {
   "motion": "a-trx-obliques"

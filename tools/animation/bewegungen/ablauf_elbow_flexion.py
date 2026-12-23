@@ -3544,3 +3544,16 @@ mv('ex-trx-gorilla-biceps-curl', _TGC,
      'A': 'Langsam zurück, bis die Arme gestreckt sind.'},
     'Körperlinie, Oberarme oben waagerecht.', 'Ellbogen sinken nicht, Hüfte knickt nicht.'),
    seq_of(_TGC_SEQ), TC_CAM, props=tc_props(), soll=TC_SOLL)
+
+
+# ---------- #2905 Hammercurl am Schlingentrainer ----------
+_THC, _THC_SEQ = track(tc_pose, ('A', 0.0), [('O', 29, 1.0), ('O2', 7, 1.0), ('A', 46, 0.0)])
+mv('ex-trx-hammer-curl', _THC,
+   ('Schlingentrainer an der Querstange eines Racks (Anker 225 cm, 40 cm vor den Fersen); Stand, Füße flach, Körper '
+    'gestreckt 30° zurückgelehnt; Arme gestreckt in Linie mit den Gurten, Hammergriff (Daumen oben).',
+    {'O': f'Ellbogen beugen 0 → 130° im Hammergriff, die Oberarme senken sich in die Waagerechte, die Fäuste kommen '
+          f'neben die Stirn; der Körper richtet sich mit den gespannten Gurten auf {90 - TC_TH1:.0f}° auf; kurz halten.',
+     'A': 'Langsam zurück, bis die Arme gestreckt sind.'},
+    'Oberarme, Körperlinie.', 'Hüfte knickt nicht.'),
+   seq_of(_THC_SEQ), TC_CAM, props=tc_props(), soll=TC_SOLL)
+
