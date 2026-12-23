@@ -678,3 +678,31 @@ mv('ex-bent-over-two-dumbbell-row-with-palms-in', _DRP,
    seq_of(_DRP_KEYS),
    {'cam': [-3.0, 0.0, 0.80], 'target': [0.0, -0.05, 0.70], 'lens': 35},
    props=[{'t': 'dumbbells', 'axis': 'y'}])
+
+
+# ---------- #2600 Vorgebeugtes Kurzhantelrudern im Obergriff ----------
+# Wie #2594, Handrücken nach vorn (Unterarme 90° nach innen gedreht, Hantelachsen in einer Linie); Ellbogen 60°
+# abgespreizt, Hanteln senkrecht unter den Schultern bis unter die Brust (72 cm).
+def dro_pose(e):
+    p = dr_body()
+    e = round(e, 4)
+    for sd in 'RL':
+        sx = 1 if sd == 'L' else -1
+        S = joint(p, 'upperarm' + sd)
+        z0 = S[2] - CA['_arm_len'](sd) + 1e-4
+        p = CA['arm_exact'](p, sd, [S[0], S[1], z0 + (0.72 - z0) * e], [sx * 0.87, 0.2, 0.45])
+    return CA['twist_arms'](p, -90.0)
+
+
+_DRO, _DRO_KEYS = _updown(dro_pose, 22, 17, 43)
+mv('ex-bent-over-two-dumbbell-row', _DRO,
+   ('Zwei Kurzhanteln; Fersen 30 cm, Knie 20°, Oberkörper 75° vor, Rücken gerade; Handrücken nach vorn, '
+    'Hantelachsen in einer Linie, Arme hängen unter den Schultern.',
+    {'O': 'Ziehen: Ellbogen 60° abgespreizt nach hinten oben, Hanteln senkrecht bis unter die Brust (72 cm).',
+     'O2': 'Oben halten.',
+     'D57': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper, Kopf.',
+    'Schwung.'),
+   seq_of(_DRO_KEYS),
+   {'cam': [-3.0, 0.0, 0.80], 'target': [0.0, -0.05, 0.70], 'lens': 35},
+   props=[{'t': 'dumbbells'}])
