@@ -132,3 +132,92 @@ mv('ex-1-arm-half-kneeling-lat-pulldown', _KPD,
    props=kpd_props(), ground='floor',
    soll={'A': {'ellbogenR': (2, 3), 'griffR': (None, None, 154), 'rumpf': (0, 4)},
          'O': {'griffR': (None, None, 100)}})
+
+
+# ---------- Hang an der Klimmzugstange (#2652 und folgende, geraete.klimmzugstange) ----------
+# Stange Oberkante 225 cm, Mitte BAR (2,234). hang(): Rumpf senkrecht (oder um lean geneigt), Mitte der Schultergelenke
+# bei sh, Hände an den Griffpunkten der Stange, Ellbogen Richtung pole; Beine gestreckt geschlossen.
+BAR = 2.234
+
+
+def _sh_mid(p):
+    return [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+
+
+def hang(sh, grips, poles=None, hand=(0.0, 0.0, 1.0), lean=0.0, head=0.0, legs=None):
+    """grips = {'L': (x, y, z), 'R': …}; poles je Seite (sonst nach außen); legs(p) setzt die Beine."""
+    from ablauf_lib import body, hand_to
+    p = body((0.0, 0.0, 1.0), lean, head=head)
+    if legs:
+        p = legs(p)
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] + sh[0] - m[0], dy=p['dy'] + sh[1] - m[1], dz=p['dz'] + sh[2] - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        pole = (poles or {}).get(sd, [sx * 1.0, 0.3, 0.0])
+        p = hand_to(p, sd, list(grips[sd]), list(pole), hand=list(hand))
+    return p
+
+
+def _elbow(p, sd):
+    import messung
+    return messung.winkel(p, ROOT0)[0]['ellbogen' + sd]
+
+
+def dead_hang_z(grips, x=0.0, y=0.0, elbow=3.0, **kw):
+    """Schulterhöhe des toten Hangs (Ellbogen elbow)."""
+    def f(z):
+        q = hang((x, y, z), grips, **kw)
+        return (_elbow(q, 'L') + _elbow(q, 'R')) / 2 - elbow
+    return _bis(f, 1.3, 2.2)
+
+
+# ---------- #2652 Archer-Klimmzug ----------
+# Handmitten 120 cm auseinander. Zur rechten Hand: Schultergelenke 181 → 214 cm, der linke Arm bleibt fast gestreckt
+# (Ellbogen 3 → 10°), deshalb wandert der Körper nur so weit nach rechts, wie der linke Arm reicht (Bisektion je Bild);
+# der rechte Ellbogen beugt nach unten. Dann gespiegelt zur linken Hand.
+AR_GRIPS = {'L': (0.60, 0.0, BAR), 'R': (-0.60, 0.0, BAR)}
+AR_TOP = 2.14
+AR_BACK = 0.14                       # oben Schultern hinter der Stange (Kopf frei, wie ablauf_core_flexion GC_BACK)
+AR_Z0 = dead_hang_z(AR_GRIPS)
+
+
+def ar_pose(e, sd='R'):
+    e = round(e, 4)
+    other = 'L' if sd == 'R' else 'R'
+    sx = 1 if sd == 'L' else -1
+    z = AR_Z0 + (AR_TOP - AR_Z0) * e
+    y = AR_BACK * e
+    poles = {sd: [sx * 0.3, 0.2, -1.0], other: [-sx * 1.0, 0.3, 0.0]}
+    if e == 0:
+        return hang((0.0, 0.0, z), AR_GRIPS, poles)
+    x = _bis(lambda x: _elbow(hang((x, y, z), AR_GRIPS, poles), other) - (3.0 + 7.0 * e), 0.0, sx * 0.45)
+    return hang((x, y, z), AR_GRIPS, poles)
+
+
+def ar_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', ar_pose(0.0))]
+    for sd, t0, nm in (('R', 0, 'R'), ('L', 72, 'L')):
+        keys += [(t0 + f, '%sU%d' % (nm, f), ar_pose(c(f / 29), sd)) for f in (6, 12, 18, 24) if f or t0]
+        keys += [(t0 + 29, nm + 'O', ar_pose(1.0, sd)), (t0 + 36, nm + 'O2', ar_pose(1.0, sd))]
+        keys += [(t0 + f, '%sD%d' % (nm, f), ar_pose(c(1 - (f - 36) / 36), sd)) for f in (43, 50, 58, 65)]
+        if t0 == 0:
+            keys.append((72, 'M', ar_pose(0.0)))
+    return timed(keys, 144)
+
+
+_AR, _AR_KEYS = ar_poses()
+mv('ex-archer-pull-up', _AR,
+   ('Toter Hang an der Klimmzugstange (225 cm) im Obergriff, Handmitten 120 cm auseinander, Arme 44° zur Senkrechten; '
+    'Beine geschlossen.',
+    {'RO': 'Zur rechten Hand: rechter Ellbogen beugt nach unten, der linke Arm bleibt fast gestreckt (10°) und flach; '
+           'der Körper wandert nach rechts, Kinn über die Stange (Schultergelenke 214 cm).',
+     'M': 'Absenken in die Mitte.',
+     'LO': 'Zur linken Hand, gespiegelt.'},
+    'Beine geschlossen, Hände an ihrem Platz.',
+    'Beide Arme beugen gleich.'),
+   seq_of(_AR_KEYS),
+   {'cam': [0.0, -4.0, 1.70], 'target': [0.0, 0.0, 1.55], 'lens': 32},
+   props=G.klimmzugstange(0.0, breit=1.40), ground='none',
+   soll={'A': {'ellbogenR': (3, 3), 'ellbogenL': (3, 3)},
+         'RO': {'ellbogenL': (10, 3), 'schulterR': (None, None, 214)}})

@@ -125,7 +125,7 @@
   "motion": "a-arabesque"
  },
  "ex-archer-pull-up": {
-  "motion": "m-pullup-archer"
+  "motion": "a-archer-pull-up"
  },
  "ex-arm-circles": {
   "motion": "m-arm-circles"
