@@ -4472,3 +4472,50 @@ mv('ex-one-arm-dumbbell-bench-press', _OAB,
    seq_of(_OAB_KEYS),
    {'cam': [-2.0, -1.9, 1.5], 'target': [0.0, 0.30, 0.75], 'lens': 32},
    props=oab_props(_OAB_P))
+
+
+# ---------- #2995 Einarmiger Floor Press ----------
+# Rückenlage auf der Matte wie #2914 (afp_body, Schultergelenke 12 cm, Knie gebeugt, Füße flach); leere Langhantel 20 kg
+# (ohne Scheiben), rechts mittig im Obergriff, Stange quer. Bahn des rechten Arms wie #2914 (afp_arm): oben gestreckt
+# senkrecht über dem Schultergelenk, unten liegt der Oberarm 45° vom Rumpf auf der Matte (Ellbogengelenk 6 cm hoch),
+# Unterarm senkrecht, Griffmitte über dem Ellbogen. Die linke Hand liegt flach am Boden neben der Hüfte, 30 cm links der
+# Mitte, und bleibt ruhig.
+OAF_LEFT = (0.30, None, 0.03)
+
+
+def oaf_left(p):
+    hip = joint(p, 'thighL')
+    return CA['arm_exact'](p, 'L', [OAF_LEFT[0], round(hip[1] - 0.05, 4), OAF_LEFT[2]], [1.0, 0.0, 0.3])
+
+
+_OAF_P = oaf_left(afp_body())
+
+
+def oaf_grip(p):
+    from lib import fk
+    h, t = fk(p, ROOT0)['handR']
+    return [h[i] + 0.45 * (t[i] - h[i]) for i in range(3)]
+
+
+def oaf_pose(e):
+    p = afp_arm(_OAF_P, 'R', round(e, 4))
+    g = oaf_grip(p)
+    return dict(p, BBx=g[0], BBy=g[1], BBz=g[2])
+
+
+_OAF, _OAF_KEYS = _updown(oaf_pose, 34, 10, 24)
+_OAF['P'] = oaf_pose(0.0)
+_OAF_KEYS = _OAF_KEYS + [('P', 4)]
+mv('ex-one-arm-floor-press', _OAF,
+   ('Rückenlage auf der Matte, Knie gebeugt, Füße flach; leere Langhantel 20 kg mittig in der rechten Hand im '
+    'Obergriff, Stange quer, Arm gestreckt senkrecht über dem rechten Schultergelenk; die linke Hand liegt flach am '
+    'Boden neben der Hüfte.',
+    {'O': 'Senken, bis der rechte Oberarm 45° vom Rumpf auf der Matte liegt; Unterarm senkrecht, Stange über der '
+          'unteren Brust.',
+     'O2': 'Oberarm ruht entspannt am Boden, keine Federung.',
+     'D49': 'Drücken: Stange zurück senkrecht über das Schultergelenk, ohne Kippen.'},
+    'Füße, Rücken, linke Hand am Boden.',
+    'Ellbogen prallen auf; Stange kippt.'),
+   seq_of(_OAF_KEYS),
+   {'cam': [-2.0, -1.4, 1.1], 'target': [0.0, 0.30, 0.30], 'lens': 32},
+   props=[G.matte((0.0, 0.35), laengs='y')] + G.langhantel('BB', scheibe=None))
