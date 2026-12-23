@@ -3011,7 +3011,7 @@
   "motion": "a-pullover-machine"
  },
  "ex-pullup": {
-  "motion": "m-pullup"
+  "motion": "a-pullup"
  },
  "ex-pullup-on-fingerboard": {
   "motion": "a-pullup-on-fingerboard"

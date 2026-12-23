@@ -2526,3 +2526,62 @@ mv('ex-pullup-on-fingerboard', _FBP,
           G.quader(-0.35, 0.35, FB_WALL, -0.01, FB_EDGE - 0.10, FB_EDGE, G.HOLZ)],
    soll={'A': {'ellbogenR': (2, 3), 'knieR': (90, 3), 'schulterR': (None, None, 158)},
          'O': {'schulterR': (None, -13, 206)}})
+
+
+# ---------- #2701 Klimmzug ----------
+# Obergriff 60 cm. Toter Hang mit hochgezogenen Schultern (Schlüsselbeine 4 cm gekippt, shrug); Schulterblätter nach
+# unten: die Schultergelenke bleiben (Arme gestreckt), der Rumpf steigt 4 cm. Dann Zug bis Schultergelenke 214 cm,
+# 14 cm hinter der Stange, Körper 10° zurück.
+PUL_GRIPS = grips_bar(0.60)
+PUL_POLES = {'L': [1.0, 0.1, -0.4], 'R': [-1.0, 0.1, -0.4]}
+
+
+def pul_pose(sh, up, lean):
+    from ablauf_lib import body
+    p = body((0.0, 0.0, 1.0), lean)
+    if up:
+        p = shrug(p, 0.04 * up)
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] + sh[0] - m[0], dy=p['dy'] + sh[1] - m[1], dz=p['dz'] + sh[2] - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, list(PUL_GRIPS[sd]), PUL_POLES[sd])
+    return palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+
+
+PUL_Z0 = _bis(lambda z: _elbow(pul_pose((0.0, 0.0, z), 1.0, 0.0), 'R') - 3.0, 1.5, 1.8)
+
+
+def pul_at(e):
+    e = round(e, 4)
+    return pul_pose((0.0, PU_BACK * e, PUL_Z0 + (PU_TOP - PUL_Z0) * e), 0.0, -10.0 * e)
+
+
+def pul_poses():
+    keys = [(0, 'A', pul_pose((0.0, 0.0, PUL_Z0), 1.0, 0.0)), (7, 'S', pul_at(0.0))]
+    for f in (12, 17, 22, 27):
+        keys.append((f, 'U%d' % f, pul_at(0.5 - 0.5 * math.cos(math.pi * (f - 7) / 26))))
+    top = pul_at(1.0)
+    keys += [(33, 'O', top), (40, 'O2', top)]
+    for f in (48, 56, 64, 72):
+        keys.append((f, 'D%d' % f, pul_at(0.5 + 0.5 * math.cos(math.pi * (f - 40) / 41))))
+    keys += [(81, 'S2', keys[1][2]), (86, 'A2', keys[0][2])]
+    return timed(keys, 86)
+
+
+_PUL, _PUL_KEYS = pul_poses()
+mv('ex-pullup', _PUL,
+   ('Toter Hang an der Klimmzugstange (225 cm): Obergriff, Handmitten 60 cm, Arme gestreckt, Schultern passiv zu den '
+    'Ohren gezogen (Schultergelenke 164 cm); Körper senkrecht, Beine gestreckt geschlossen.',
+    {'S': 'Schulterblätter nach unten: die Schultern lösen sich von den Ohren, der Rumpf steigt 4 cm.',
+     'O': 'Zug: Ellbogen nach unten außen zu den Rippen; Schultergelenke 164 → 214 cm, Kinn 3 cm über der Stange; '
+          'Körper neigt sich 10° zurück.',
+     'O2': 'Oben kurz.',
+     'D48': 'Gleichmäßig absenken bis zur vollen Streckung …',
+     'A2': '… die Schultern lösen sich wieder.'},
+    'Beine geschlossen, kein Schwung.',
+    'Kippen; halbe Wiederholungen.'),
+   seq_of(_PUL_KEYS),
+   {'cam': [-2.9, -2.6, 1.70], 'target': [0.0, -0.05, 1.50], 'lens': 30},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'schulterR': (None, None, 164)}, 'S': {'schulterR': (None, None, 164)},
+         'O': {'schulterR': (None, -14, 214), 'rumpf': (-10, 3)}})
