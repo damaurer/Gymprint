@@ -2478,7 +2478,7 @@
   "motion": "m-leg-up-belt"
  },
  "ex-lying-high-bench-barbell-curl": {
-  "motion": "m-curl-prone-incline"
+  "motion": "a-lying-high-bench-barbell-curl"
  },
  "ex-lying-knee-to-chest-stretch": {
   "motion": "m-knee-to-chest-one"

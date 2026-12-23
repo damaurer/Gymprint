@@ -2076,3 +2076,50 @@ mv('ex-lying-dumbbell-curls', _LDC,
    props=G.flachbank(0.0, 0.30) + dumbbell('L', 8) + dumbbell('R', 8),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 5 + 5), 'tol': 2}},
          'O': {'ellbogenR': LB_FLEX, 'griffR': {'xyz': (None, None, 68 - 3), 'tol': 3}}})
+
+
+# ---------- #2855 Langhantelcurl bäuchlings auf der hohen Bank ----------
+# Bauchlage auf der hohen Flachbank (Polster oben 80 cm, wie #2623 mit 70 cm), Kopf nach vorn (−y) über dem Bankende,
+# Schultergelenke 8 cm vor dem Polsterende und 11 cm über dem Polster (91 cm); Arme hängen senkrecht, Langhantel 20 kg
+# ohne Scheiben im Untergriff 48 cm. Beugen nach vorn bis die Stange vor der Stirn 80 cm hoch steht.
+HB_TOP, HB_BENCH_Y, HB_HALF = 0.80, 0.20, 0.24
+
+
+def hb_body():
+    from ablauf_lib import body
+    from lib import tilt
+    p = tilt(body((0.0, 0.0, 1.0), 0.0, head=0.0), gx=90.0)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    front = HB_BENCH_Y - 0.61
+    return dict(p, dy=p['dy'] + (front - 0.08) - S[1], dz=p['dz'] + HB_TOP + 0.11 - S[2])
+
+
+HB_BASE = hb_body()
+
+
+def hb_flex(z):
+    lo, hi = 60.0, 175.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(bar_arms(HB_BASE, m, HB_HALF), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+HB_FLEX = hb_flex(0.80)
+_HB, _HB_SEQ = track(lambda v: bar_arms(HB_BASE, HB_FLEX * v, HB_HALF), ('A', 0.0),
+                     [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-lying-high-bench-barbell-curl', _HB,
+   ('Hohe Flachbank 80 cm; Bauchlage, Kopf über dem Bankende, Schultergelenke 8 cm vor dem Polsterende (91 cm hoch), '
+    'Beine gestreckt auf der Bank; Langhantel 20 kg im Untergriff 48 cm, Arme hängen senkrecht (Stange 30 cm).',
+    {'O': f'Stange im Bogen um die Ellbogen nach vorn oben bis vor die Stirn (80 cm, Ellbogen {HB_FLEX:.0f}°); kurz '
+          'halten.',
+     'A': 'Langsam senken bis zur Streckung.'},
+    'Oberarme senkrecht, Brust auf der Bank.', 'Brust auf dem Polster.'),
+   seq_of(_HB_SEQ), {'cam': [-2.6, -1.9, 0.90], 'target': [0.0, -0.30, 0.62], 'lens': 35}, ground='none',
+   props=G.flachbank(0.0, HB_BENCH_Y, oben=HB_TOP) + barbell(None),
+   soll={'A': {'ellbogenR': (0, 3), 'schulterR': {'xyz': (None, None, 91), 'tol': 2},
+               'griffR': {'xyz': (None, None, 30), 'tol': 2}},
+         'O': {'ellbogenR': HB_FLEX, 'griffR': {'xyz': (None, None, 80), 'tol': 2}}})
