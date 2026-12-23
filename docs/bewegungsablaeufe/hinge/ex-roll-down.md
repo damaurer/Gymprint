@@ -18,7 +18,7 @@ Stand, Fersen 25 cm, Arme hängen.
 ## Ablauf (eine Wiederholung 8,0 s)
 
 1. **Abrollen (0,0–3,5 s):** Kinn zur Brust, dann Brust- und Lendenwirbelsäule rollen nacheinander ein (je 40°), zuletzt
-   beugt die Hüfte 70°; Knie 10°; Fingerspitzen erreichen den Boden vor den Zehen.
+   beugt die Hüfte 100° (erst damit erreichen die Fingerspitzen den Boden); Knie 10°; Fingerspitzen erreichen den Boden vor den Zehen.
 2. **Unten (3,5–4,5 s).**
 3. **Aufrollen (4,5–8,0 s):** Becken richtet zuerst auf, Wirbel für Wirbel, Kopf zuletzt.
 
@@ -26,8 +26,8 @@ Stand, Fersen 25 cm, Arme hängen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 170 cm | 55 cm, 30 cm vor | Spirale nach vorn unten |
-| Fingerspitzen | 65 cm | Boden | senkrecht vor den Beinen |
+| Scheitel | 175 cm | 80 cm, 40 cm vor | Spirale nach vorn unten |
+| Fingerspitzen | 75 cm | Boden | senkrecht vor den Beinen |
 
 ## Bleibt ruhig
 

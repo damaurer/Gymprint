@@ -3631,3 +3631,59 @@ mv('ex-rickshaw-deadlift', _RK,
    {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, 0.30, 0.55], 'lens': 30},
    props=rk_props(), ground='none',
    soll={'A': {'knieR': (90, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3)}})
+
+
+# ---------- #2560 Roll Down ----------
+# Stand (st_body, Fersen 25 cm, Knie bis 10°). Abrollen in Reihenfolge: Kopf zur Brust (Hals 35°), Brustwirbelsäule 40°
+# (Drehung am Ansatz von upperchest), Lendenwirbelsäule 40° (am Ansatz von chest), zuletzt die Hüfte 70° (st_body lean)
+# mit dem Becken RO_HY zurück, bis die senkrecht hängenden Arme mit den Fingerspitzen den Boden erreichen (Hüfte 100°
+# statt 70°). Aufrollen umgekehrt: Becken zuerst, Kopf zuletzt. Zeiten gekürzt (2,6 s ab, 0,5 s unten, 2,6 s auf).
+RO_SEG = {'neck': 35.0, 'tho': 40.0, 'lum': 40.0, 'hip': 100.0}     # Hüfte: Fingerspitzen bis an den Boden
+RO_HY = 0.14
+RO_ARMS = [b + s for s in 'LR' for b in ('clav', 'upperarm', 'forearm', 'hand')]
+
+
+def ro_pose(g):
+    """g = Anteile je Abschnitt (0–1)."""
+    from ablauf_lib import turn
+    p = OL['st_body'](2.0 + 8.0 * g['hip'], RO_SEG['hip'] * g['hip'], 0.125, 0.0, RO_HY * g['hip'])
+    up = ['upperchest', 'neck', 'head'] + RO_ARMS
+    p = turn(p, ['chest'] + up, RO_SEG['lum'] * g['lum'], 'x')
+    p = turn(p, up, RO_SEG['tho'] * g['tho'], 'x')
+    p = turn(p, ['neck', 'head'], RO_SEG['neck'] * g['neck'], 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, [sx * 0.04, -0.02, -1.0])
+    return p
+
+
+def ro_poses():
+    def ramp(t, a, b):
+        x = min(1.0, max(0.0, (t - a) / (b - a)))
+        return round(0.5 - 0.5 * math.cos(math.pi * x), 4)
+    down = {'neck': (0.0, 0.25), 'tho': (0.15, 0.55), 'lum': (0.35, 0.75), 'hip': (0.55, 1.0)}
+    up = {'hip': (0.0, 0.45), 'lum': (0.30, 0.65), 'tho': (0.50, 0.85), 'neck': (0.70, 1.0)}
+    keys = []
+    for f in range(0, 62, 6):
+        t = f / 62
+        keys.append((f, 'A' if f == 0 else 'R%d' % f, ro_pose({k: ramp(t, *v) for k, v in down.items()})))
+    keys.append((62, 'O', ro_pose({k: 1.0 for k in down})))
+    for f in range(74, 136, 6):
+        t = (f - 74) / 62
+        keys.append((f, 'U%d' % f, ro_pose({k: 1.0 - ramp(t, *v) for k, v in up.items()})))
+    return timed(keys, 136)
+
+
+_RO, _RO_KEYS = ro_poses()
+mv('ex-roll-down', _RO,
+   ('Stand, Fersen 25 cm, Arme hängen locker.',
+    {'R12': 'Kinn zur Brust, dann rollt die Brustwirbelsäule ein.',
+     'R36': 'Die Lendenwirbelsäule rollt ein, zuletzt beugt die Hüfte; Knie leicht gebeugt.',
+     'O': 'Unten: die Fingerspitzen berühren den Boden vor den Zehen; locker hängen.',
+     'U86': 'Aufrollen: das Becken richtet sich zuerst auf, Wirbel für Wirbel, der Kopf zuletzt.'},
+    'Füße, Knie fast gestreckt.',
+    'Flacher Rücken (es soll rollen).'),
+   seq_of(_RO_KEYS),
+   {'cam': [-3.2, -0.6, 0.90], 'target': [0.0, -0.05, 0.75], 'lens': 32},
+   ground='none',
+   soll={'A': {'knieR': (2, 3)}, 'O': {'knieR': (10, 3)}})

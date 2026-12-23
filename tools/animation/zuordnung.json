@@ -3236,7 +3236,7 @@
   "motion": "m-pullup-rocky"
  },
  "ex-roll-down": {
-  "motion": "m-roll-down"
+  "motion": "a-roll-down"
  },
  "ex-roman-chair": {
   "motion": "a-roman-chair"
