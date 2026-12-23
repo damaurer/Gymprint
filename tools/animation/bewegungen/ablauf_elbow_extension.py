@@ -1411,3 +1411,69 @@ mv('ex-dumbbell-tricep-extension-pronated-grip', _DO,
    props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'griffR': (None, None, 85)}})
+
+
+# ---------- #2752 Trizepsstrecken mit einer Kurzhantel über Kopf (stehend) ----------
+# Wie ex-trioverhead: Stand, Fersen 30 cm; eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an der oberen
+# Scheibe (Griffmitten 7 cm auseinander). Arme gestreckt über dem Kopf (Griff 201 cm: Schultergelenke 142 plus Arm,
+# Beschreibung 203/207 berichtigt); Ellbogen beugen bis 130°, die Hantel senkt sich im Bogen hinter den Kopf
+# (Griff 152 cm, 20 cm hinter den Schultergelenken), die Oberarme bleiben neben dem Kopf.
+TO_FEET = {'L': (0.15, 0.0), 'R': (-0.15, 0.0)}
+TO_HX = 0.035
+TO_POLE = (0.3, -0.6, 1.0)
+
+
+def to_body():
+    return st_body(0.0, TO_FEET)
+
+
+def to_ends():
+    p = to_body()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    T = [-TO_HX, S[1], S[2] + math.sqrt(L * L - (abs(S[0]) - TO_HX) ** 2)]
+    l1 = CA['_blen']('upperarmR')
+    l2 = CA['_arm_len']('R') - l1
+    d = math.sqrt(l1 * l1 + l2 * l2 - 2 * l1 * l2 * math.cos(math.radians(50.0)))
+    dx, dz = abs(S[0]) - TO_HX, 1.52 - S[2]
+    B = [-TO_HX, S[1] + math.sqrt(max(0.0, d * d - dx * dx - dz * dz)), 1.52]
+    q = CA['arm_exact'](p, 'R', B, [-TO_POLE[0], TO_POLE[1], TO_POLE[2]])
+    return T, B, joint(q, 'forearmR')
+
+
+TO_T, TO_B, TO_C = to_ends()
+
+
+def to_grip(e):
+    """Griff (rechts) auf dem Bogen um den Ellbogen der Endlage, von oben (e = 0) nach hinten unten (e = 1)."""
+    a0 = math.atan2(TO_T[2] - TO_C[2], TO_T[1] - TO_C[1])
+    a1 = math.atan2(TO_B[2] - TO_C[2], TO_B[1] - TO_C[1])
+    r0 = math.hypot(TO_T[1] - TO_C[1], TO_T[2] - TO_C[2])
+    r1 = math.hypot(TO_B[1] - TO_C[1], TO_B[2] - TO_C[2])
+    a, r = a0 + (a1 - a0) * e, r0 + (r1 - r0) * e
+    return [-TO_HX, TO_C[1] + r * math.cos(a), TO_C[2] + r * math.sin(a)]
+
+
+def to_pose(e):
+    p = to_body()
+    e = round(e, 4)
+    g = to_grip(e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * TO_HX, g[1], g[2]], [sx * TO_POLE[0], TO_POLE[1], TO_POLE[2]])
+    c = [(world(grip(p, 'L'))[i] + world(grip(p, 'R'))[i]) / 2 for i in range(3)]
+    return one_db(p, [c[0], c[1], c[2] - 0.07], (0.0, 0.0, 1.0), pre='DB', half=0.07, head=0.12)
+
+
+_TO, _TO_KEYS = _updown(to_pose, s(1.4), s(0.2), s(1.2), hold0=s(0.2))
+mv('ex-dumbbell-triceps-extension', _TO,
+   ('Stand, Fersen 30 cm, Bauch fest; eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an der oberen '
+    f'Scheibe; Arme gestreckt über dem Kopf (Griff {grip(_TO["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen bis 130°, die Oberarme bleiben neben dem Kopf; die Hantel senkt sich im Bogen hinter den Kopf '
+          '(152 cm).',
+     'A': 'Strecken bis über den Kopf; oben kurz halten.'},
+    'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_TO_KEYS),
+   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.35], 'lens': 40},
+   props=one_db_props('DB', 0.065),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
+         'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 152), 'rumpf': (0, 2)}})

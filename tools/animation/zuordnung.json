@@ -1342,7 +1342,7 @@
   "motion": "a-dumbbell-tricep-extension-pronated-grip"
  },
  "ex-dumbbell-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-dumbbell-triceps-extension"
  },
  "ex-dumbbell-underhand-bench-press": {
   "motion": "m-db-bench-underhand"
