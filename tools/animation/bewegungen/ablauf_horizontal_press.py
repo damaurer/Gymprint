@@ -4650,3 +4650,42 @@ mv('ex-pike-pushup', _PIK,
     'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
    seq_of(_PIK_KEYS),
    {'cam': [-3.0, -0.45, 0.45], 'target': [0.0, -0.45, 0.40], 'lens': 40})
+
+
+# ---------- #3000 Pin-Bankdrücken mit Langhantel ----------
+# Aufbau und Bahn wie #2917 (bp_*), Obergriff 62 cm, oben wie #2939 (bbd_top: Stangenmitte etwas nach links, beide Arme
+# gestreckt). Die Sicherheitsablagen des Racks liegen so, dass die Stange auf ihnen 74 cm hoch liegt (Ablagen-Oberkante
+# 72,6 cm, 6 cm über der unteren Brust); unten stehen die Unterarme senkrecht. Senken 1,4 s, auf den Ablagen 0,8 s
+# (Spannung bleibt, die Hände halten die Stange), Drücken 1,0 s, oben 0,4 s.
+PIN_GX = 0.31
+PIN_LOW = 0.74
+PIN_YB = bp_bottom_y(_BP_P, PIN_GX, PIN_LOW)
+PIN_DX, PIN_ZTOP = bbd_top(_BP_P, PIN_GX)
+
+
+def pin_pose(e):
+    e = round(e, 4)
+    bar = bp_bar(_BP_P, PIN_GX, e, low=PIN_LOW, yb=PIN_YB)
+    bar = [PIN_DX * (1 - e), bar[1], PIN_ZTOP + (PIN_LOW - PIN_ZTOP) * e]
+    return bp_arms(_BP_P, bar, PIN_GX, PIN_YB, low=PIN_LOW)
+
+
+_PIN_TOP = bp_top(_BP_P, PIN_GX)
+_PIN, _PIN_KEYS = _updown(pin_pose, 34, 19, 24)
+_PIN['P'] = pin_pose(0.0)
+_PIN_KEYS = _PIN_KEYS + [('P', 9)]
+mv('ex-pin-bench-press-barbell', _PIN,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Sicherheitsablagen so '
+    'eingestellt, dass die Stange auf ihnen 74 cm hoch liegt; Obergriff 62 cm, Langhantel 60 kg über den '
+    'Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg auf die Ablagen (74 cm, 6 cm über der unteren Brust), Ellbogen 45–60° '
+          'abgespreizt, Unterarme senkrecht.',
+     'O2': 'Stange liegt auf den Ablagen, die Hände halten sie, Spannung bleibt.',
+     'D58': 'Aus dem Stillstand drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.',
+     'P': 'Oben kurz halten.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von den Ablagen; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_PIN_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, _PIN_TOP[1] + 0.12, ablage=round(PIN_LOW - 0.014 - 0.02, 4))
+   + G.langhantel('BB', scheibe=HP['BR_PLATE']))

@@ -2876,7 +2876,7 @@
   "motion": "a-pike-pushup"
  },
  "ex-pin-bench-press-barbell": {
-  "motion": "m-bench-press-pins"
+  "motion": "a-pin-bench-press-barbell"
  },
  "ex-pin-overhead-press": {
   "motion": "m-ohp-pins"

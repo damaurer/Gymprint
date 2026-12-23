@@ -8,25 +8,25 @@ Pin-Bankdrücken: Sicherheitsablagen knapp über der Brust; Stange auf die Ablag
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md); [Rack](../geraete/rack.md) mit Ablagen auf 74 cm
+[Langhantel](../geraete/langhantel.md); [Rack](../geraete/rack.md) mit Sicherheitsablagen, Oberkante 72,6 cm: die Stange liegt auf ihnen 74 cm hoch (6 cm über der unteren Brust); Flachbank 44 cm
 
 ## Ausgangsposition
 
-Wie [Bench Press](ex-bench.md); Obergriff 62 cm.
+Wie [Bench Press](ex-bench.md): Rückenlage auf der Flachbank im Rack, Augen unter der Stange, Füße flach, Knie 90°; Obergriff 62 cm, Langhantel 60 kg ausgehoben, Arme gestreckt senkrecht über den Schultergelenken (Stange 113 cm).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Senken (0,0–1,4 s).**
-2. **Ablegen (1,4–2,2 s):** Stange liegt auf den Ablagen, Spannung bleibt.
-3. **Drücken (2,2–3,2 s).**
+1. **Senken (0,0–1,4 s):** Stange leicht schräg Richtung Füße auf die Ablagen, Ellbogen 45–60° abgespreizt, Unterarme senkrecht.
+2. **Ablegen (1,4–2,2 s):** Stange liegt auf den Ablagen, die Hände halten sie, Spannung bleibt.
+3. **Drücken (2,2–3,2 s):** aus dem Stillstand schräg zurück über die Schultergelenke, bis die Arme gestreckt sind.
 4. **Oben (3,2–3,6 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 112 cm, über den Schultern | 74 cm, auf den Ablagen | leicht schräger Bogen (J-Form), 8 cm nach Fußrichtung unten |
-| Ellbogen | seitlich gestreckt | 48 cm, knapp unter Bankhöhe | Bogen nach unten außen |
+| Stange | 113 cm, über den Schultergelenken | 74 cm, auf den Ablagen über der unteren Brust | leicht schräger Bogen (J-Form), 23 cm nach Fußrichtung unten |
+| Ellbogen | gestreckt | 42 cm, 2 cm unter Bankhöhe, senkrecht unter den Händen (gebeugt 113°) | Bogen nach unten außen |
 
 ## Bleibt ruhig
 
@@ -34,8 +34,8 @@ Gesäß auf der Bank, Füße, Schulterblätter.
 
 ## Nicht zeigen
 
-Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.
+Stange prallt von den Ablagen; Stange berührt die Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 90 cm.
+Vorn rechts vom Fußende, Höhe 170 cm (die Rackpfosten verdecken die Figur von der Seite).
