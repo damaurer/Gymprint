@@ -4949,3 +4949,52 @@ mv('ex-push-ups-with-feet-elevated', _DPU,
    seq_of(_DPU_KEYS),
    {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.35], 'lens': 32},
    props=G.flachbank(0.0, 0.41))
+
+
+# ---------- #3008 Liegestütz mit Füßen auf dem Gymnastikball ----------
+# Schienbeine liegen oben auf einem Gymnastikball (Ø 65 cm, Mitte 20 cm vor den Sprunggelenken, Ball steht still);
+# Körper als Brett, Beinlinie tangential am Ball (Schienbein 4,5 cm über der Knochenachse): je Beinwinkel liegt das
+# Sprunggelenk so hoch, dass das Schienbein den Ball berührt (es gleitet beim Senken über die Kuppe). Hände flach am
+# Boden 60 cm auseinander, unter den Schultern. Oben gestreckte Arme bei −5,2° (Bisektion; Schultergelenke 56 cm,
+# Sprunggelenke 71 cm), unten −19,6° (Schultergelenke 31 cm, Brust 8 cm über dem Boden wie #2936, Ellbogen 115°,
+# Sprunggelenke 79 cm).
+BPU_R = 0.325 + 0.045
+BPU_C = (-0.20, 0.325)
+BPU_HY = 1.30
+BPU_TOP, BPU_LOW = -5.206, -19.611
+
+
+def bpu_pose(a):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    r = math.radians(a)
+    ank = BPU_C[1] + (BPU_R + BPU_C[0] * math.sin(r)) / math.cos(r)
+    p = A.pike(a, 0, head=90 - a + 12, ank=round(ank, 4), foot=[0.0, 1.0, -0.35])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * DPU_HX, BPU_HY, up=0.0)
+    return dict(p, BALLx=0.0, BALLy=BPU_C[0], BALLz=BPU_C[1])
+
+
+def _bpu(e):
+    return bpu_pose(BPU_TOP + (BPU_LOW - BPU_TOP) * round(e, 4))
+
+
+_BPU, _BPU_KEYS = _updown(_bpu, 29, 5, 19)
+_BPU['P'] = _bpu(0.0)
+_BPU_KEYS = _BPU_KEYS + [('P', 5)]
+mv('ex-push-ups-with-feet-on-an-exercise-ball', _BPU,
+   ('Schienbeine oben auf einem Gymnastikball (Ø 65 cm), Füße gestreckt, Körper gerade, zum Kopf leicht abfallend; '
+    'Hände flach am Boden 60 cm auseinander unter den Schultern, Finger nach vorn, Arme gestreckt '
+    '(Schultergelenke 56 cm, Hüfte 65 cm, Sprunggelenke 71 cm).',
+    {'O': 'Senken als Brett, Ellbogen 45° nach hinten außen, bis die Brust 8 cm über dem Boden ist (Schultergelenke '
+          '31 cm); die Schienbeine gleiten über die Kuppe, die Sprunggelenke steigen auf 79 cm.',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Ball, Hände, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg; Ball rollt weg.'),
+   seq_of(_BPU_KEYS),
+   {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.40], 'lens': 32},
+   props=[{'t': 'ball', 'r': 0.325, 'pt': 'BALL', 'color': '#3B4A6B'}],
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 56)},
+         'O': {'schulterR': (None, None, 31), 'ellbogenR': (115, 4)}})
