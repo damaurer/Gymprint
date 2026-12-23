@@ -13,18 +13,18 @@ aufzurichten; Richtung wechseln.
 
 ## Ausgangsposition
 
-Halbe Hocke: Fersen 30 cm, Knie 60°, Hüftgelenk 72 cm, Rumpf 30° vor; Hände vor der Brust.
+Halbe Hocke: Fersen 30 cm, Knie 60°, Hüftgelenk 82 cm (Schienbein 25°, Oberschenkel 35° vor), Rumpf 30° vor; Hände vor der Brust.
 
 ## Ablauf (ein Doppelschritt 1,6 s)
 
 1. **Seitschritt (0,0–0,8 s):** rechter Fuß 40 cm nach rechts (Abstand 70 cm), Band dehnt sich.
-2. **Nachziehen (0,8–1,6 s):** linker Fuß 40 cm nach (Abstand 30 cm). Nach vier Doppelschritten Richtung wechseln.
+2. **Nachziehen (0,8–1,6 s):** linker Fuß 40 cm nach (Abstand 30 cm). Nach zwei Doppelschritten (im Clip je 1,5 s) Richtung wechseln.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Becken | 72 cm | gleich, 40 cm je Schritt seitlich | waagrecht |
+| Becken | 82 cm | gleich, 40 cm je Schritt seitlich | waagrecht |
 
 ## Bleibt ruhig
 

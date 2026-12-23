@@ -2767,6 +2767,7 @@ mv('ex-kneeling-kickbacks', _KQ,
 # gestreckt waagrecht nach vorn mit dem Daumen oben (Unterarm 90° nach außen gedreht).
 AR = _load('ablauf_anti_rotation')
 CA = _load('ablauf_carry')
+AB = _load('ablauf_hip_abduction')
 
 
 def ksm_pose(leg):
@@ -2803,3 +2804,59 @@ mv('ex-kneeling-superman', _KSM,
    {'cam': [-2.6, -0.6, 0.75], 'target': [0.0, -0.05, 0.45], 'lens': 30},
    props=[G.matte((0.0, -0.05), laengs='y')], ground='floor',
    soll={'SR': {'knieR': (0, 3), 'ellbogenL': (0, 3)}, 'SL': {'knieL': (0, 3), 'ellbogenR': (0, 3)}})
+
+
+# ---------- #2544 Seitschritt mit Miniband (Lateral Walk) ----------
+# Halbe Hocke wie Monster Walk (#1868, Becken über body, Sprunggelenke über ankle_to), Rumpf 30° vor, Knie 60°
+# (Schienbein 25° vor, Oberschenkel 35° vor): Sprunggelenke 9 cm vor den Hüftgelenken, Hüftgelenke 82 cm. Seitschritt
+# rechts 40 cm (Sprunggelenke 30 → 70 cm), Nachziehen links; Becken geht je Halbschritt 20 cm mit.
+LW_LEAN = 30.0
+LW_AY = -0.088
+LW_HZ = 0.808
+
+
+def lw_pose(xb, feet, swing=None, hz=LW_HZ):
+    from ablauf_lib import ankle_to, body, hand_body
+    p = body((xb, 0.0, hz), LW_LEAN, head=40)
+    for sd, sx in (('L', 1), ('R', -1)):
+        x, z = feet[sd], 0.088
+        if swing and swing[0] == sd:
+            u = swing[1]
+            x = swing[2] + (swing[3] - swing[2]) * u
+            z += 0.04 * math.sin(math.pi * u)
+        p = ankle_to(p, sd, [x, LW_AY, z], (sx * 0.15, -1, 0))
+    for sd in 'LR':
+        p = hand_body(p, sd, (0.30, -0.02, 0.04), (-0.2, -0.4, 1), hand=(0.15, 0.0, -1))
+    return p
+
+
+def lw_poses():
+    feet, xb, f = {'L': 0.15, 'R': -0.15}, 0.0, 0
+    keys = [(0, 'A', lw_pose(xb, feet))]
+    plan = [('R', -0.4), ('L', -0.4)] * 2 + [('L', 0.4), ('R', 0.4)] * 2
+    for i, (sd, dx) in enumerate(plan):
+        x0 = feet[sd]
+        for k, u in ((1, 1 / 3), (2, 2 / 3)):
+            keys.append((f + 6 * k, 'W%d%d' % (i, k), lw_pose(xb + dx / 2 * u, feet, (sd, u, x0, x0 + dx))))
+        feet = dict(feet, **{sd: x0 + dx})
+        xb += dx / 2
+        f += 18
+        if f < 144:
+            keys.append((f, 'S%d' % i, lw_pose(xb, feet)))
+    return timed(keys, 144)
+
+
+_LW, _LW_KEYS = lw_poses()
+mv('ex-lateral-walk', _LW,
+   ('Halbe Hocke mit Miniband knapp über den Knien: Sprunggelenke 30 cm auseinander, Knie 60°, Rumpf 30° vor, Hände '
+    'vor der Brust.',
+    {'S0': 'Rechter Fuß setzt 40 cm nach rechts (Abstand 70 cm), das Band dehnt sich.',
+     'S1': 'Linker Fuß zieht 40 cm nach (Abstand 30 cm); zwei Doppelschritte nach rechts.',
+     'S5': 'Dann zwei Doppelschritte zurück nach links.'},
+    'Beckenhöhe, Fußspitzen nach vorn.',
+    'Aufrichten; Füße schleifen; Knie fallen nach innen.'),
+   seq_of(_LW_KEYS),
+   {'cam': [-0.6, -3.6, 0.80], 'target': [-0.40, 0.0, 0.55], 'lens': 30},
+   props=AB['miniband'](_LW['A'], 'thighL', 'thighR', 1, 0.05, 0.064), ground='clamp',
+   soll={'A': {'knieR': (60, 3), 'knieL': (60, 3), 'rumpf': (30, 2), 'fussabstand': (30, 1)},
+         'S0': {'fussabstand': (70, 1)}, 'S1': {'fussabstand': (30, 1)}})

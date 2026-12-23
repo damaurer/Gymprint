@@ -2270,7 +2270,7 @@
   "motion": "m-lateral-to-front"
  },
  "ex-lateral-walk": {
-  "motion": "m-lateral-walk"
+  "motion": "a-lateral-walk"
  },
  "ex-latissimus-dorsi-smr": {
   "motion": "m-roll-lat"
