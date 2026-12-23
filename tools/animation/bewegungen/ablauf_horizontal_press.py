@@ -3990,3 +3990,61 @@ mv('ex-isometric-chest-squeezes', _ICS2,
     'Hände wandern zur Seite.'),
    seq_of(_ICS2_KEYS),
    {'cam': [-1.1, -1.9, 1.30], 'target': [0.0, -0.1, 1.20], 'lens': 40})
+
+
+# ---------- #2985 Isometric Wipers ----------
+# Breiter Liegestütz (Handmitten 95 cm, Hände flach fest am Boden, Sprunggelenke fest). Oben: Brett 17,1° mit beiden
+# Armen gerade gestreckt (Schultergelenke 47 cm). Zur Seite dreht die gerade Körperlinie um die Hochachse durch die
+# Fußmitte und sinkt dabei: der rechte Ellbogen beugt bis 90°, der linke Arm bleibt gestreckt. Weiter als 6,8° (Schulter-
+# mitte 15 cm nach rechts, Brett 13°, Schultergelenke 38 cm) reicht der gestreckte linke Arm nicht mehr zur Hand.
+IWP_HX = 0.475
+IWP_LX = 0.01             # linke Hand 1 cm weiter außen: der linke Arm des Modells ist etwas länger (sonst oben 17°)
+IWP_TOP = 17.11            # Bisektion: Ellbogen 3° mittig
+IWP_LOW, IWP_PSI = 13.0, 6.6    # Bisektion (6,84°) mit Rand: gestreckter Arm gerade noch an der Hand bei Brett 13°
+
+
+def iwp_pose(e, side):
+    """e = 0 mittig oben, 1 zur Seite side (−1 rechts, +1 links) gesenkt; Füße und Hände bleiben."""
+    import lib
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    e = round(e, 4)
+    a = IWP_TOP + (IWP_LOW - IWP_TOP) * e
+    p = A.pike(a, 0, head=90 - a + 12)
+    m0 = [(joint(p, 'footL')[i] + joint(p, 'footR')[i]) / 2 for i in range(2)]
+    q = lib.tilt(p, gz=side * IWP_PSI * e)
+    m1 = [(joint(q, 'footL')[i] + joint(q, 'footR')[i]) / 2 for i in range(2)]
+    q = dict(q, dx=q.get('dx', 0.0) + m0[0] - m1[0], dy=q.get('dy', 0.0) + m0[1] - m1[1])
+    for sd, sx in (('L', 1), ('R', -1)):
+        q = palm(q, sd, sx * IWP_HX + (IWP_LX if sd == 'L' else 0.0), JP['DP_HY'], up=0.0)
+    return q
+
+
+def iwp_poses():
+    keys = [(0, 'A', iwp_pose(0, -1))]
+    for side, t0, n in ((-1, 0, 'R'), (1, 60, 'L')):
+        for f in (6, 12, 18, 24):
+            keys.append((t0 + f, '%s%d' % (n, f), iwp_pose(0.5 - 0.5 * math.cos(math.pi * f / 29), side)))
+        keys.append((t0 + 29, n, iwp_pose(1, side)))
+        keys.append((t0 + 38, n + '2', iwp_pose(1, side)))
+        for f in (43, 48, 53):
+            keys.append((t0 + f, '%sU%d' % (n, f), iwp_pose(0.5 + 0.5 * math.cos(math.pi * (f - 38) / 22), side)))
+        if n == 'R':
+            keys.append((60, 'M', iwp_pose(0, -1)))
+    return timed(keys, 120)
+
+
+_IWP, _IWP_KEYS = iwp_poses()
+mv('ex-isometric-wipers', _IWP,
+   ('Breiter Liegestütz: Hände flach, Handmitten 95 cm auseinander, Finger nach vorn; auf den Fußballen, Körper gerade, '
+    'beide Arme gestreckt (Brett 17°, Schultergelenke 47 cm).',
+    {'R': 'Nach rechts: Körperlinie dreht um die Füße 7° nach rechts und sinkt, rechter Ellbogen 90°, linker Arm '
+          'gestreckt; Schultermitte 15 cm nach rechts, Schultergelenke 38 cm.',
+     'R2': 'Halten.',
+     'M': 'Über die Mitte zurück nach oben.',
+     'L': 'Nach links: gespiegelt, linker Ellbogen 90°, rechter Arm gestreckt.',
+     'L2': 'Halten.'},
+    'Füße, Hände, Körperlinie.',
+    'Hüfte dreht.'),
+   seq_of(_IWP_KEYS),
+   {'cam': [-0.5, -3.3, 1.35], 'target': [0.0, -0.75, 0.25], 'lens': 32})
