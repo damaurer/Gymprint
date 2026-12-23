@@ -3226,3 +3226,30 @@ mv('ex-standing-dumbbell-reverse-curl', _RDC,
    seq_of(_RDC_SEQ), cam_front_right(30), props=dumbbell('L', 10) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 78 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': RDC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 2}}})
+
+
+# ---------- #2897 Curl im Stand nach außen (Inner Biceps Curl) ----------
+# Oberarme 10° abgespreizt, Ellbogen an den Rippen; gebeugt wird nach außen oben (80° aus der Vorwärtsrichtung) bis
+# 125°: Hanteln 134 cm, 27 cm außerhalb der Schultern (weiter außen geht es nur mit abgespreizten Ellbogen).
+SIB_FLEX, SIB_BEND, SIB_OUT = 125.0, 80.0, 10.0
+
+
+def sib_pose(v):
+    p = ef_stand()
+    a = math.radians(SIB_BEND)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = curl_arm(p, sd, SIB_FLEX * v, 0.0, out=SIB_OUT, bend=[sx * math.sin(a), -math.cos(a), 0.0])
+    return p
+
+
+_SIB, _SIB_SEQ = track(sib_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-standing-inner-biceps-curl', _SIB,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 10 kg im Untergriff, Handflächen nach vorn; Arme hängen 10° '
+    'abgespreizt, Ellbogen an den Rippen.',
+    {'O': 'Ellbogen beugt 0 → 125°, die Hanteln steigen schräg nach außen oben bis 134 cm, 27 cm außerhalb der '
+          'Schultern; kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Ellbogen am Körper.', 'Füße flach am Boden.'),
+   seq_of(_SIB_SEQ), cam_front_right(15, 1.20), props=dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
+         'O': {'ellbogenR': SIB_FLEX, 'griffR': {'xyz': (-16.5 - 27, None, 134 + STAND_DZ), 'tol': 3}}})

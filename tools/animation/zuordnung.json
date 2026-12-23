@@ -4013,7 +4013,7 @@
   "motion": "m-hip-flexor-stand"
  },
  "ex-standing-inner-biceps-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-standing-inner-biceps-curl"
  },
  "ex-standing-it-band-stretch": {
   "motion": "m-it-band-stand"
