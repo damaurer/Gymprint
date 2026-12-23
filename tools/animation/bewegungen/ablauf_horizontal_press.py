@@ -5325,3 +5325,17 @@ mv('ex-ringdips', _DPX,
    seq_of(_DPX_KEYS),
    {'cam': [-2.2, -2.2, 1.45], 'target': [0.0, 0.05, 1.30], 'lens': 30},
    props=G.rack(0.0, RDP_AY, ablage=0.30) + G.turnringe({sd: rdp_anchor(sd) for sd in 'LR'}))
+# ---------- #3016 Bankdrücken sitzend ----------
+# Gleicher Ablauf wie die Brustpresse (#2934) bzw. Bankdrücken an der Maschine (#2992).
+mv('ex-seated-bench-press', _CPM,
+   ('Brustpresse: Sitz 40 cm, Füße flach, Rücken an der 10° geneigten Lehne, Schulterblätter zurück, Brust gehoben; '
+    'Griffe neben der Brust (87 cm), Ellbogen 45° vom Rumpf.',
+    {'O': 'Drücken: Griffe nach vorn, bis die Arme fast gestreckt sind (Ellbogen 10°), 45 cm vor der Brust.',
+     'O2': 'Vorn kurz halten.',
+     'D37': 'Zurück, bis die Griffe neben der Brust sind; Stapel setzt nicht ab.'},
+    'Rücken an der Lehne, Schultern.',
+    'Schultern rollen nach vorn; Ellbogen durchgestreckt.'),
+   seq_of(_CPM_KEYS),
+   {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.10, 0.90], 'lens': 32},
+   props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
+                       {'L': [round(v, 4) for v in cpm_bearing(1)], 'R': [round(v, 4) for v in cpm_bearing(-1)]}))

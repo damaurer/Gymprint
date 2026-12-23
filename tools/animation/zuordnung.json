@@ -3337,7 +3337,7 @@
   "motion": "a-seated-barbell-twist"
  },
  "ex-seated-bench-press": {
-  "motion": "m-machine-press"
+  "motion": "a-seated-bench-press"
  },
  "ex-seated-bent-over-one-arm-dumbbell-triceps-extension": {
   "motion": "m-tri-kickback-seated"
