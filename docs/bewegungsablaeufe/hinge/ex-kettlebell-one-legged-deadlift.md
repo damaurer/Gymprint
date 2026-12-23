@@ -17,8 +17,9 @@ Stand auf dem rechten Bein, Knie 15°; Kettlebell in der rechten Hand am Henkel 
 
 ## Ablauf (eine Wiederholung 4,0 s je Seite)
 
-1. **Beugen (0,0–1,8 s):** Rumpf bis waagrecht, linkes Bein gestreckt nach hinten (linke Ferse 90 cm); Kettlebell sinkt
-   senkrecht unter der rechten Schulter bis 20 cm (Kugel 8 cm über dem Boden).
+1. **Beugen (0,0–1,8 s):** Rumpf bis 78° vor, linkes Bein gestreckt in der Rumpflinie nach hinten (linke Ferse 70 cm); Kettlebell
+   sinkt senkrecht unter der rechten Schulter, Henkel bis 40 cm (Kugel 8 cm über dem Boden; bei waagrechtem Rumpf
+   stieße sie auf).
 2. **Aufrichten (1,8–3,6 s).**
 3. **Oben (3,6–4,0 s).**
 
@@ -26,8 +27,8 @@ Stand auf dem rechten Bein, Knie 15°; Kettlebell in der rechten Hand am Henkel 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kettlebell-Henkel | 72 cm | 20 cm | senkrecht |
-| Linke Ferse | 5 cm | 90 cm | Bogen |
+| Kettlebell-Henkel | 83 cm | 40 cm | senkrecht |
+| Linke Ferse | 8 cm | 70 cm | Bogen |
 
 ## Bleibt ruhig
 

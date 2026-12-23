@@ -2535,3 +2535,72 @@ mv('ex-kettlebell-deadlifts', _KD,
    {'cam': [-3.4, -0.80, 0.85], 'target': [0.0, -0.05, 0.65], 'lens': 32},
    props=ks_props(KD_GREEN), ground='none',
    soll={'G': {'rumpf': (55, 3), 'ellbogenR': (2, 3)}, 'O': {'knieR': (2, 3)}})
+
+
+# ---------- #2539 Einbeiniges Kreuzheben mit Kettlebell ----------
+# Stand auf dem rechten Bein (Sprunggelenk unter dem rechten Hüftgelenk, Knie 15° über die Beckenhöhe gesucht); der
+# Rumpf kippt um das Standbein, das linke Bein bleibt gestreckt in der Rumpflinie. Kettlebell 16 kg in der rechten Hand,
+# der Arm hängt senkrecht unter der Schulter; die Kugel hängt unter dem Henkel (Pose-Punkte KBR, KHA, KHB).
+SK_ANK = (-0.085, 0.0, 0.088)
+
+
+def sk_build(lean, hz, back):
+    from ablauf_lib import ankle_to, body
+    p = body((0.0, back, hz), lean, head=lean * 0.8)
+    p = ankle_to(p, 'R', list(SK_ANK), pole=(0.0, -1.0, 0.0))
+    a = math.radians(lean)
+    d = [0.02 * math.cos(a), math.sin(a), -math.cos(a)]
+    for b in ('thigh', 'shin'):
+        p[b + 'L'] = dir_to(b + 'L', d)
+    p['footL'] = dir_to('footL', [0.0, -0.35 * math.cos(a) - 0.2, -1.0 + 0.6 * math.sin(a)])
+    return p
+
+
+def sk_hold(p):
+    from ablauf_carry import _arm_len, _grip, arm_exact
+    S = joint(p, 'upperarmR')
+    p = arm_exact(p, 'R', [S[0] + 0.01, S[1], S[2] - _arm_len('R') + 1e-4], [-0.6, 0.3, 0.0])
+    S = joint(p, 'upperarmL')
+    p = arm_exact(p, 'L', [S[0] + 0.03, S[1] - 0.05, S[2] - _arm_len('L') + 0.04], [0.6, 0.3, 0.0])
+    h = _grip(p, 'R')
+    return dict(p, KBRx=h[0], KBRy=h[1], KBRz=h[2] - KS_DROP, KHAx=h[0] - 0.075, KHAy=h[1], KHAz=h[2],
+                KHBx=h[0] + 0.075, KHBy=h[1], KHBz=h[2])
+
+
+def sk_at(lean, back):
+    import messung
+    hz = _bis(lambda z: messung.winkel(sk_build(lean, z, back), ROOT0)[0]['knieR'] - 15.0, 0.75, 0.97)
+    return sk_hold(sk_build(lean, round(hz, 4), back))
+
+
+SK_LEAN = 76.0                                  # Kugel 8 cm über dem Boden
+
+
+def sk_pose(e):
+    e = round(e, 4)
+    return sk_at(SK_LEAN * e, 0.10 * e)
+
+
+def sk_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, sk_pose(c(f / 43))) for f in (0, 9, 17, 26, 34)]
+    keys.append((43, 'O', sk_pose(1.0)))
+    keys += [(f, 'D%d' % f, sk_pose(1 - c((f - 43) / 43))) for f in (52, 60, 69, 77)]
+    keys.append((86, 'T', sk_pose(0.0)))
+    return timed(keys, 96)
+
+
+_SK, _SK_KEYS = sk_poses()
+mv('ex-kettlebell-one-legged-deadlift', _SK,
+   ('Stand auf dem rechten Bein, Knie 15°; Kettlebell 16 kg in der rechten Hand am Henkel neben dem Oberschenkel.',
+    {'U17': 'Rumpf neigt vor, das linke Bein geht gestreckt nach hinten; die Kettlebell sinkt senkrecht unter der '
+            'Schulter.',
+     'O': 'Unten: Rumpf 78° vor, linkes Bein in der Rumpflinie; Kugel 8 cm über dem Boden.',
+     'D60': 'Aufrichten.',
+     'T': 'Oben kurz stehen.'},
+    'Becken waagrecht, rechter Fuß.',
+    'Becken dreht.'),
+   seq_of(_SK_KEYS),
+   {'cam': [-3.4, -1.0, 1.00], 'target': [0.0, 0.05, 0.75], 'lens': 32},
+   props=ks_props(), ground='none',
+   soll={'A': {'knieR': (15, 2)}, 'O': {'knieR': (15, 2), 'rumpf': (78, 3), 'knieL': (0, 3)}})

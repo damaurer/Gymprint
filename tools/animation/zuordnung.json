@@ -2093,7 +2093,7 @@
   "motion": "a-kettlebell-hang-clean"
  },
  "ex-kettlebell-one-legged-deadlift": {
-  "motion": "m-sl-rdl-kb"
+  "motion": "a-kettlebell-one-legged-deadlift"
  },
  "ex-kettlebell-overhead-triceps-extension": {
   "motion": "m-tri-overhead"
