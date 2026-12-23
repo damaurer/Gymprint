@@ -4998,3 +4998,39 @@ mv('ex-push-ups-with-feet-on-an-exercise-ball', _BPU,
    props=[{'t': 'ball', 'r': 0.325, 'pt': 'BALL', 'color': '#3B4A6B'}],
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 56)},
          'O': {'schulterR': (None, None, 31), 'ellbogenR': (115, 4)}})
+
+
+# ---------- #3009 Liegestütz ----------
+# Hoher Stütz am Boden wie #3003, Hände flach, Handmitten 57 cm (die linke 2 cm weiter außen: der linke Arm des
+# Modells ist etwas länger). Oben sind die Arme bei 21,5° gestreckt (Bisektion: Handgelenke gerade noch am Boden;
+# Schultergelenke 57 cm, Hüftgelenke 42 cm), unten 10° wie ex-clap-push-up (Brust 8 cm über dem Boden,
+# Schultergelenke 31 cm, Hüftgelenke 26 cm, Ellbogen 107°).
+SPU_HX = {'L': 0.295, 'R': 0.275}
+SPU_TOP, SPU_LOW = 21.5, 10.0
+
+
+def spu_pose(e):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    a = SPU_TOP + (SPU_LOW - SPU_TOP) * round(e, 4)
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * SPU_HX[sd], JP['DP_HY'], up=0.0)
+    return p
+
+
+_SPU, _SPU_KEYS = _updown(spu_pose, 29, 5, 19)
+_SPU['P'] = spu_pose(0.0)
+_SPU_KEYS = _SPU_KEYS + [('P', 5)]
+mv('ex-pushup', _SPU,
+   ('Hoher Stütz am Boden: Hände flach, etwas weiter als schulterbreit (Handmitten 57 cm), Finger nach vorn; '
+    'auf den Fußballen, Körper gerade, Arme gestreckt (Schultergelenke 57 cm).',
+    {'O': 'Senken als Brett, Ellbogen 45° vom Rumpf nach hinten außen, bis die Brust 8 cm über dem Boden ist '
+          '(Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_SPU_KEYS),
+   {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})

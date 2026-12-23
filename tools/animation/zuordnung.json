@@ -3050,7 +3050,7 @@
   "motion": "m-push-press"
  },
  "ex-pushup": {
-  "motion": "m-pushup"
+  "motion": "a-pushup"
  },
  "ex-pushups-close-and-wide-hand-positions": {
   "motion": "m-pushup-close-wide"
