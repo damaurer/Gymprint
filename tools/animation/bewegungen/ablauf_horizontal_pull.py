@@ -2308,3 +2308,38 @@ mv('ex-one-arm-long-bar-row', _OAL,
    seq_of(_OAL_KEYS),
    {'cam': [-2.0, 2.0, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 30},
    props=G.landmine(tuple(OAL_P), scheibe=LM_PLATE))
+
+
+# ---------- #2630 Pendlay-Rudern ----------
+PR_HY = 0.3664                                  # _bis: Arme gestreckt zur Stange am Boden (Mitte 22,5 cm)
+PR_TOP = 0.41                                   # Stange oben an der unteren Brust: 41 cm über den Hüftgelenken
+
+
+def pr_body():
+    return OL['lb_body'](30.0, 85.0, PR_HY, x=0.15, out=0.0)
+
+
+def pr_pose(e):
+    """Stange senkrecht unter den Schultern vom Boden an die untere Brust."""
+    e = round(e, 4)
+    p = retract(pr_body(), 6.0 * e)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    b = [0.0, S[1], 0.225]
+    t = belly_bar(p, PR_TOP)
+    bar = [0.0, b[1] + (t[1] - b[1]) * e, b[2] + (t[2] - b[2]) * e]
+    return OL['lb_set'](p, bar, 0.30, pole=lambda sx: [sx * 0.25, 0.7, 0.6])
+
+
+_PR_P, _PR_K = _updown(pr_pose, 12, 2, 14)
+_PR_P['P'] = pr_pose(0.0)
+mv('ex-pendelay-rows', _PR_P,
+   ('Langhantel mit Bumpern Ø 45 cm (Stange 22,5 cm); Fersen 30 cm, Knie 30°, Oberkörper waagrecht (Hüft- und '
+    'Schultergelenke 82 cm), Rücken gerade; Obergriff 60 cm, Arme gestreckt bis zur Stange am Boden.',
+    {'O': 'Explosiv: Stange senkrecht an die untere Brust (71 cm), Ellbogen nach hinten oben.',
+     'D20': 'Kontrolliert zurück auf den Boden.',
+     'P': 'Pause: Stange liegt, Spannung bleibt.'},
+    'Oberkörper waagrecht.',
+    'Hüfte streckt mit.'),
+   seq_of(_PR_K + [('P', 29)]),
+   {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.55], 'lens': 32},
+   props=G.langhantel('BB', scheibe=BR_PLATE))

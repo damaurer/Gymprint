@@ -13,12 +13,14 @@ und jede Wiederholung ganz am Boden absetzen.
 
 ## Ausgangsposition
 
-Fersen 30 cm, Knie 30°, Hüftgelenk 78 cm, Oberkörper waagrecht (Schultergelenke 80 cm), Rücken gerade; Obergriff 60 cm,
+Fersen 30 cm, Knie 30°, Hüftgelenk 82 cm, Oberkörper waagrecht (Schultergelenke 82 cm, so
+reichen die gestreckten Arme genau zur Stange am Boden), Rücken gerade; Obergriff 60 cm,
 Arme gestreckt bis zur Stange am Boden.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Explosiv (0,0–0,5 s):** Stange 22,5 → 66 cm an die untere Brust; Ellbogen nach hinten oben.
+1. **Explosiv (0,0–0,5 s):** Stange 22,5 → 71 cm an die untere Brust (Brust bei waagrechtem
+   Oberkörper 11 cm unter den Schultergelenken); Ellbogen nach hinten oben.
 2. **Oben (0,5–0,6 s).**
 3. **Absetzen (0,6–1,2 s):** kontrolliert zurück auf den Boden.
 4. **Pause (1,2–2,4 s):** Stange liegt, Spannung bleibt.
@@ -27,7 +29,7 @@ Arme gestreckt bis zur Stange am Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 66 cm | senkrecht |
+| Stange | 22,5 cm | 71 cm | senkrecht (3 cm zur Brust) |
 
 ## Bleibt ruhig
 
@@ -39,4 +41,4 @@ Hüfte streckt mit.
 
 ## Kamera
 
-Profil von rechts, Höhe 70 cm.
+Vorn rechts 30°, Höhe 95 cm (im Profil verdeckt die Scheibe die Figur).

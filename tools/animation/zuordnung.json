@@ -2846,7 +2846,7 @@
   "motion": "m-pelvic-bridge"
  },
  "ex-pendelay-rows": {
-  "motion": "m-row-pendlay"
+  "motion": "a-pendelay-rows"
  },
  "ex-pendular-hack": {
   "motion": "a-pendular-hack"
