@@ -687,3 +687,39 @@ mv('ex-bench-dips', _BDB,
    seq_of(_BDB_KEYS),
    {'cam': [-2.6, -0.45, 0.70], 'target': [0.0, -0.25, 0.55], 'lens': 32},
    props=G.flachbank(0.0, 0.145, laengs='x'))
+
+
+# ---------- #2922 Bankdrücken mit engem Griff ----------
+# Wie #2917 (bp_*), Obergriff 40 cm. Ellbogen 20° vom Rumpf abgespreizt (Pol 25 cm neben der Mitte), Unterarme unten
+# 8° nach innen geneigt; Stange unten auf der unteren Brust (68 cm), Ellbogen dabei 37 cm (unter Bankhöhe).
+BPN_GX = 0.20
+BPN_EX = 0.25
+BPN_YB = bp_bottom_y(_BP_P, BPN_GX)
+
+
+def bpn_pose(e):
+    e = round(e, 4)
+    bar = bp_bar(_BP_P, BPN_GX, e, yb=BPN_YB)
+    l1, l2 = bp_lengths()
+    p = _BP_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E = [sx * BPN_EX, BPN_YB, BP_LOW - l2]
+        p = CA['arm_exact'](p, sd, [bar[0] + sx * BPN_GX, bar[1], bar[2]], [E[i] - S[i] for i in range(3)])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+_BPN, _BPN_KEYS = _updown(bpn_pose, 34, 5, 24)
+_BPN['P'] = bpn_pose(0.0)
+_BPN_KEYS = _BPN_KEYS + [('P', 9)]
+mv('ex-bench-press-narrow-grip', _BPN,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Obergriff 40 cm, Stange 60 kg ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Ellbogen nah am Körper (20° abgespreizt).',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen weit abgespreizt.'),
+   seq_of(_BPN_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, bp_top(_BP_P, BPN_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))

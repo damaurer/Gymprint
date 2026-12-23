@@ -381,7 +381,7 @@
   "motion": "m-bench-press-nipple"
  },
  "ex-bench-press-narrow-grip": {
-  "motion": "m-bench-press-narrow-low"
+  "motion": "a-bench-press-narrow-grip"
  },
  "ex-bench-press-powerlifting": {
   "motion": "m-bench-press-arch"
