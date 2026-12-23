@@ -3099,3 +3099,20 @@ mv('ex-seated-w-curl', _SW,
    props=G.hantelbank(60, 0, SW_PIVOT) + dumbbell('L', 8) + dumbbell('R', 8),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 45), 'tol': 3}},
          'O': {'ellbogenR': SW_FLEX, 'griffR': {'xyz': (-16.5 - 34, None, 96), 'tol': 3}}})
+
+
+# ---------- #2891 Einarmiger Scott-Curl ----------
+# Wie #2859: rechter Oberarm mittig auf dem Polster, linke Hand auf dem rechten Ellbogen; Ellbogen 15 → 125°,
+# Hantel 88 → 131 cm.
+_SAP, _SAP_SEQ = track(osp_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-single-arm-preacher-curl', _SAP,
+   ('Scott-Bank: Sitz 64 cm, Oberkörper 20° vor, Achsel an der Oberkante des Polsters; der rechte Oberarm liegt mittig '
+    'auf dem Polster; die linke Hand liegt auf dem rechten Ellbogen; Kurzhantel 10 kg im Untergriff, Ellbogen 15°, '
+    'Hantel 88 cm.',
+    {'O': 'Ellbogen beugt 15 → 125°, die Hantel steigt im Bogen um den Ellbogen bis 131 cm; kurz halten.',
+     'A': 'Ohne Schwung senken bis 15° vor der Streckung.'},
+    'Ellbogen, linke Hand.', 'Schulter dreht nicht mit.'),
+   seq_of(_SAP_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 88), 'tol': 3}},
+         'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})

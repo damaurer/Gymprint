@@ -9,16 +9,16 @@ senken; die linke Hand stützt den Ellbogen.
 
 ## Gerät und Aufbau
 
-[Scott-Bank](../geraete/scott-bank.md); eine [Kurzhantel](../geraete/kurzhantel.md).
+[Scott-Bank](../geraete/scott-bank.md); eine [Kurzhantel](../geraete/kurzhantel.md) 10 kg.
 
 ## Ausgangsposition
 
 Sitz wie beim [Preacher Curl](ex-preachercurl.md); rechter Oberarm mittig auf dem Polster; linke Hand liegt auf dem rechten
-Ellbogen; Hantel 75 cm.
+Ellbogen; Ellbogen 15° gebeugt, Hantel 88 cm.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** bis 120 cm.
+1. **Beugen (0,0–1,0 s):** Ellbogen 15 → 125°, Hantel bis 131 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -26,7 +26,7 @@ Ellbogen; Hantel 75 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 75 cm | 120 cm | Bogen um den Ellbogen |
+| Hantel | 88 cm | 131 cm | Bogen um den Ellbogen |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Schulter dreht mit.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von vorn rechts 65°, Höhe 110 cm (im Profil verdeckt das Polster den Arm).
