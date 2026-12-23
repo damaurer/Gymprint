@@ -1951,7 +1951,7 @@
   "motion": "a-incline-pushup"
  },
  "ex-incline-shoulder-press-up": {
-  "motion": "m-scap-pushup-incline"
+  "motion": "a-incline-shoulder-press-up"
  },
  "ex-incline-skull-crush": {
   "motion": "m-tri-skull-incline"

@@ -3808,3 +3808,43 @@ mv('ex-incline-pushup', _IPG,
    seq_of(_IPG_KEYS),
    {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.70, 0.55], 'lens': 32},
    props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
+
+
+# ---------- #2980 Schräges Schulterdrücken (Press-up) ----------
+# Aufbau wie #2979 (Flachbank 44 cm quer, Hände flach an der Kante, Handmitten 55 cm, Brett von den Fußballen), die
+# Arme bleiben gestreckt. Nur die Schulterblätter bewegen sich: zusammen (Schlüsselbeine 27° zurück) sinkt der Rumpf
+# zwischen die Schultern, auseinander (29° vor) drückt er sich von den Händen weg. Die Neigung des Bretts folgt so, dass
+# die Arme gerade gestreckt bleiben (per Bisektion: 46,1° vorgezogen, 42,7° neutral, 39,4° zusammen).
+ISP_RET, ISP_PRO = 27.0, -29.0
+ISP_A = {-30.0: 46.314, 0.0: 42.719, 30.0: 39.078}
+
+
+def isp_angle(c):
+    (x0, y0), (x1, y1), (x2, y2) = sorted(ISP_A.items())
+    return (y0 * (c - x1) * (c - x2) / ((x0 - x1) * (x0 - x2)) + y1 * (c - x0) * (c - x2) / ((x1 - x0) * (x1 - x2))
+            + y2 * (c - x0) * (c - x1) / ((x2 - x0) * (x2 - x1)))
+
+
+def isp_pose(e):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    c = ISP_RET + (ISP_PRO - ISP_RET) * round(e, 4)
+    a = isp_angle(c)
+    p = HP['retract'](A.pike(a, 0, head=90 - a + 12), c)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * IPG_HX, JP['DP_HY'], up=IPM_UP)
+    return p
+
+
+_ISP, _ISP_KEYS = _updown(isp_pose, 19, 0, 19)
+mv('ex-incline-shoulder-press-up', _ISP,
+   ('Flachbank 44 cm quer; Hände flach auf dem Polster an der Kante, Handmitten 55 cm; auf den Fußballen, Körper gerade, '
+    'Arme gestreckt; Schulterblätter zusammen, Rumpf zwischen die Schultern gesunken.',
+    {'O': 'Wegdrücken: Schulterblätter auseinander, der Rumpf hebt sich entlang der Arme 12 cm von den Händen weg; '
+          'Arme bleiben gestreckt.',
+     'D23': 'Zusammen: Schulterblätter zusammen, der Rumpf sinkt 12 cm zwischen die Schultern.'},
+    'Körperlinie, Füße, Hände, gestreckte Arme, Kopf in Verlängerung.',
+    'Ellbogen beugen; Hüfte hängt durch oder geht hoch.'),
+   seq_of(_ISP_KEYS),
+   {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.70, 0.60], 'lens': 32},
+   props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
