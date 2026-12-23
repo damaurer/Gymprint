@@ -969,7 +969,7 @@
   "motion": "m-curl-alternate"
  },
  "ex-cross-over-with-bands": {
-  "motion": "m-band-cross-over"
+  "motion": "a-cross-over-with-bands"
  },
  "ex-crossbody-hamstring-stretch": {
   "motion": "m-ham-cross-reach"

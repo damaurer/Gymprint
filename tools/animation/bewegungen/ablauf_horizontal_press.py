@@ -1720,3 +1720,86 @@ mv('ex-close-grip-push-up-off-of-a-dumbbell', _CGD,
    seq_of(_CGD_KEYS),
    {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.30], 'lens': 32},
    props=cgd_dumbbell())
+
+
+# ---------- #2939 Crossover mit Widerstandsbändern ----------
+# Rücken zum Rack, vordere Pfosten 60 cm hinter den Sprunggelenken (innen 120 cm breit); je Seite ein schwarzes
+# Loop-Band (mittel) um den Pfosten auf Schulterhöhe, die Schlaufe in der Hand. Arme mit Ellbogen 15° von seitlich
+# (waagrecht) in waagrechten Bögen nach vorn innen, bis sich die Hände vor dem Brustbein fast berühren. An einem
+# einzigen Pfosten hinter der Körpermitte liefe das Band am Ende durch den Rumpf: daher die beiden Rackpfosten.
+COB_FEET = {'L': (0.12, 0.0), 'R': (-0.12, 0.0)}
+COB_ELBOW = 15.0
+COB_POST_Y = 0.60
+COB_POST_X = 0.6375
+COB_GAP = 0.05
+
+
+def cob_body():
+    return CX['stand'](0.0, COB_FEET, 5.0)
+
+
+def _cob_dir(sx, th):
+    a = math.radians(th)
+    return [sx * math.cos(a), -math.sin(a), 0.0]
+
+
+def cob_end():
+    """Winkel th (0 = seitlich, 90 = nach vorn), bei dem die Griffmitte COB_GAP neben der Mitte liegt."""
+    p = cob_body()
+    S = joint(p, 'upperarmR')
+    r = CX['reach_len']('R', COB_ELBOW)
+    lo, hi = 60.0, 130.0
+    for _ in range(30):
+        th = (lo + hi) / 2
+        x = S[0] + _cob_dir(-1, th)[0] * r
+        lo, hi = (th, hi) if x < -COB_GAP else (lo, th)
+    return th
+
+
+COB_TH0 = 0.0
+COB_TH1 = round(cob_end(), 3)
+
+
+def cob_pose(e):
+    e = round(e, 4)
+    p = cob_body()
+    th = COB_TH0 + (COB_TH1 - COB_TH0) * e
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = _cob_dir(sx, th)
+        pole = [sx * 0.6 * e, 0.6 * (1 - e) + 0.2, -0.8]
+        p = CX['fly_arm'](p, sd, d, COB_ELBOW, pole)
+    q = dict(p)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        r = CX['reach_len'](sd, COB_ELBOW)
+        d = _cob_dir(sx, th)
+        q.update({'CB%sx' % sd: S[0] + d[0] * r, 'CB%sy' % sd: S[1] + d[1] * r, 'CB%sz' % sd: S[2] + d[2] * r})
+    return q
+
+
+def cob_props():
+    S = joint(cob_body(), 'upperarmL')
+    z = round(S[2], 3)
+    out = G.rack(0.0, COB_POST_Y, haken=1.10, ablage=0.60)
+    for sd, sx in (('L', 1), ('R', -1)):
+        px = sx * COB_POST_X
+        for dz in (-0.011, 0.011):
+            out.append(G.rohr([px - sx * 0.04, COB_POST_Y - 0.04, z + dz], {'at': 'p:CB' + sd, 'off': [0.0, 0.0, dz]},
+                              0.005, '#16181D'))
+        out.append(G.rohr([px - sx * 0.045, COB_POST_Y - 0.045, z], [px + sx * 0.045, COB_POST_Y - 0.045, z],
+                          0.008, '#16181D'))
+    return out
+
+
+_COB, _COB_KEYS = _updown(cob_pose, 24, 10, 38)
+mv('ex-cross-over-with-bands', _COB,
+   ('Rücken zum Rack, Sprunggelenke 60 cm vor den vorderen Pfosten; je Seite ein schwarzes Loop-Band um den Pfosten '
+    'auf Schulterhöhe (145 cm), Schlaufe in der Hand; Arme seitlich waagrecht, Ellbogen 15°, Bänder gespannt.',
+    {'O': 'Zusammen: Arme in waagrechten Bögen nach vorn innen, Hände vor dem Brustbein zusammen.',
+     'O2': 'Halten.',
+     'D42': 'Zurück, bis die Arme wieder seitlich sind.'},
+    'Ellbogenwinkel 15°, Rumpf, Beine.',
+    'Arme beugen.'),
+   seq_of(_COB_KEYS),
+   {'cam': [-1.4, -2.6, 1.9], 'target': [0.0, 0.0, 1.20], 'lens': 30},
+   props=cob_props())

@@ -8,11 +8,14 @@ Crossover mit Bändern: Bänder hinter dem Rücken befestigt, Enden in den Händ
 
 ## Gerät und Aufbau
 
-[Widerstandsband](../geraete/band.md) an einem Pfosten auf Schulterhöhe hinter dem Körper.
+Zwei [Widerstandsbänder](../geraete/band.md) (Loop-Band, schwarz, mittel), je eines um einen der vorderen Pfosten eines
+[Racks](../geraete/rack.md) (innen 120 cm breit) auf Schulterhöhe hinter dem Körper. An einem einzigen Pfosten hinter
+der Körpermitte liefe das Band am Ende durch den Rumpf.
 
 ## Ausgangsposition
 
-Stand 60 cm vor dem Pfosten, Rücken dazu; Arme seitlich auf Schulterhöhe, Ellbogen 15°, Bänder gespannt.
+Stand, Sprunggelenke 60 cm vor den Pfosten, Rücken dazu; Arme seitlich waagrecht auf Schulterhöhe (Griffe 145 cm),
+Ellbogen 15°, Bänder gespannt.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -24,7 +27,7 @@ Stand 60 cm vor dem Pfosten, Rücken dazu; Arme seitlich auf Schulterhöhe, Ellb
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | seitlich, 141 cm | vor der Brust | waagrechte Bögen |
+| Hände | seitlich, 145 cm, 77 cm neben der Mitte | vor dem Brustbein, 5 cm neben der Mitte, 58 cm vor den Schultergelenken | waagrechte Bögen |
 
 ## Bleibt ruhig
 
