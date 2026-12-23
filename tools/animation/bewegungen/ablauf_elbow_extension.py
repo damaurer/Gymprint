@@ -3058,3 +3058,22 @@ mv('ex-standing-towel-triceps-extension', _TW,
    props=[{'t': 'line', 'from': 'handR', 'to': 'handL', 'r': 0.022, 'color': '#D9D4C7'}],
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)},
          'O': {'griffR': (None, None, 170)}})
+
+
+# ---------- #2792 Tate Press ----------
+# Wie #2753 (ex-dumbell-tate-press): Flachbank, zwei Kurzhanteln quer in einer Linie, innere Enden berühren sich, Hände
+# 33,5 cm auseinander über der Brustmitte (119 cm); Ellbogen seitlich nach außen, die Hanteln kippen und setzen mit den
+# inneren Köpfen auf der Brust auf (Griffmitten 76 cm).
+_TP3, _TP3_KEYS = _updown(tt_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-tate-press', _TP3,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; zwei Kurzhanteln im Obergriff quer in einer Linie, die inneren '
+    f'Enden berühren sich; Arme senkrecht (Hanteln {grip(_TP3["A"])[2]:.0f} cm).',
+    {'O': 'Die Ellbogen gehen seitlich nach außen, die Hände senkrecht nach unten; die Hanteln kippen mit den inneren Enden '
+          'nach unten und setzen mit den inneren Köpfen auf der Brust auf.',
+     'A': 'Strecken; die Hanteln richten sich wieder waagerecht aus.'},
+    'Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_TP3_KEYS),
+   {'cam': [-2.4, -1.2, 0.90], 'target': [0.0, 0.25, 0.75], 'lens': 36},
+   props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': (None, None, 119)},
+         'O': {'griffR': (None, None, 76)}})
