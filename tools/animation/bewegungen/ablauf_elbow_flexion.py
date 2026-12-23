@@ -159,6 +159,7 @@ def grip(p, sd):
 
 # ---------- Stand ----------
 EF_FEET = {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}      # Fersen 25 cm
+STAND_DZ = 4                   # cm, um so viel steht die Figur höher als die Bezugsfigur (SOLL: Beschreibung + STAND_DZ)
 
 
 def ef_stand(knee=5.0, lean=0.0, feet=EF_FEET):
@@ -536,3 +537,30 @@ mv('ex-barbell-wrist-curl', _BWC,
     'Gesäß auf der Bank, Füße flach am Boden.'),
    seq_of(_BWC_SEQ), WC_CAM, props=wc_props(),
    soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
+
+
+# ---------- Langhantelcurl stehend (#2809, #2810) ----------
+# Stand, Fersen 25 cm, Knie 5°; Untergriff, Handmitten 48 cm; Stange vor den Oberschenkeln: die Oberarme stehen 8°
+# vor der Senkrechten (Ellbogen 4 cm vor den Rippen), sonst läge die Stange im Oberschenkel. Ellbogen 0 → 140°, die
+# Stange steigt im Bogen vor das Schlüsselbein; Oberarme bleiben ruhig (bis 10° vor).
+BC_HALF = 0.24
+BC_FLEX = 140.0
+
+
+def bc_pose(v, half=BC_HALF, flex=BC_FLEX, fwd0=8.0, fwd1=10.0, turn=0.0, knee=5.0, **kw):
+    return bar_arms(ef_stand(knee), flex * v, half, turn, fwd=fwd0 + (fwd1 - fwd0) * v, **kw)
+
+
+BC_CAM = cam_front_right(35)          # im Profil verdecken die Scheiben Arme und Gesicht
+BC_TEXT = ('Stand, Fersen 25 cm, Knie locker; Langhantel 30 kg (zwei 5-kg-Scheiben) im Untergriff, Handmitten 48 cm; '
+           'Arme gestreckt, Stange vor den Oberschenkeln (82 cm); Ellbogen nah an den Rippen.',
+           {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen nach vorn oben bis vor das Schlüsselbein '
+                 '(138 cm); die Ellbogen wandern kaum nach vorn; kurz halten.',
+            'A': 'Senken bis zur vollen Streckung.'},
+           'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.')
+BC_SOLL = {'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 78 + STAND_DZ), 'tol': 4}},
+           'O': {'ellbogenR': BC_FLEX, 'ellbogenL': BC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 4}}}
+
+_BC, _BC_SEQ = track(bc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+for _slug in ('ex-barbellcurl', 'ex-biceps-curls-with-barbell'):
+    mv(_slug, _BC, BC_TEXT, seq_of(_BC_SEQ), BC_CAM, props=barbell(PLATE_5), soll=BC_SOLL)
