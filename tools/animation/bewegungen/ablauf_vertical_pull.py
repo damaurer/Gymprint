@@ -2476,3 +2476,31 @@ mv('ex-pullover-machine', _PM,
    {'cam': [-2.0, -2.6, 2.10], 'target': [0.0, 0.0, 1.00], 'lens': 32},
    props=G.ueberzug_maschine(0.45, PM_AXIS, PM_LEHNE),
    soll={'O': {'griffR': (None, None, 104)}})
+
+
+# ---------- #2699 Überzug mit Kurzhantel (Pullover) ----------
+# Wie #2666 (CBP_BASE, Ellbogen fest 15°), Umkehrpunkt 45 cm, 58 cm hinter den Schultern.
+PVO_PSI1 = po_psi_at(CBP_BASE, 0.45, XBP_EL, CBP_GX)
+
+
+def pvo_pose(e):
+    p, g = po_arms(CBP_BASE, XBP_PSI0 + (PVO_PSI1 - XBP_PSI0) * round(e, 4), XBP_EL, CBP_GX)
+    return db_heads(db_axis(p, g))
+
+
+_PVO, _PVO_KEYS = _updown(pvo_pose, 43, 10, 43)
+mv('ex-pullover', _PVO,
+   ('Quer über der Flachbank (44 cm), obere Rückenpartie auf dem Polster (Schultergelenke 56 cm), Kopf frei, Hüfte '
+    '35 cm, Füße flach; eine Kurzhantel senkrecht, beide Handflächen unter der oberen Scheibe; Arme bis auf 15° '
+    'gestreckt, Hantel 108 cm über der Brust.',
+    {'O': 'Senken: Hantel im Bogen über das Gesicht hinter den Kopf bis 45 cm, 58 cm hinter den Schultern; Oberarme '
+          'neben den Ohren.',
+     'O2': 'Unten kurz.',
+     'D62': 'Zurück im selben Bogen über die Brust.'},
+    'Ellbogenwinkel, Becken, Füße.',
+    'Ellbogen beugen und strecken.'),
+   seq_of(_PVO_KEYS),
+   {'cam': [-3.0, -0.20, 0.75], 'target': [0.0, -0.20, 0.60], 'lens': 32},
+   props=HG['ht_bench']() + db_props(),
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': (None, None, 108), 'schulterR': (None, None, 56)},
+         'O': {'ellbogenR': (15, 3), 'griffR': (None, -58, 45)}})
