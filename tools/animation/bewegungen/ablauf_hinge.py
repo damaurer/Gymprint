@@ -4656,3 +4656,20 @@ mv('ex-trap-bar-deadlift', _TBD,
    {'cam': [-2.6, -2.9, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 38},
    props=G.trap_bar('TB'), ground='none',
    soll={'A': {'knieR': (90, 2), 'ellbogenR': (2, 3)}, 'O': {'knieR': (5, 2)}})
+
+
+# ---------- #2584 Einbeiniger Hip Thrust am Boden ----------
+# Wie die einbeinige Glute Bridge (#2566, sgb_pose); 1,0 s heben, 0,4 s oben, 1,8 s senken.
+_UHT, _UHT_KEYS = _updown(sgb_pose, 24, 10, 43)
+mv('ex-unilateral-hip-thrust', _UHT,
+   ('Rückenlage auf der Matte: rechtes Knie 90°, rechter Fuß flach; linkes Bein gestreckt in Verlängerung des rechten '
+    'Oberschenkels; Arme neben dem Körper.',
+    {'U10': 'Die rechte Ferse drückt, das Becken hebt; das linke Bein bleibt in der Linie des rechten Oberschenkels.',
+     'O': 'Oben: Becken 28 cm, waagrecht; kurz halten.',
+     'D52': 'Langsam senken.'},
+    'Becken waagrecht.',
+    'Linkes Bein sinkt.'),
+   seq_of(_UHT_KEYS),
+   {'cam': [-1.2, -2.3, 0.50], 'target': [0.0, -0.55, 0.25], 'lens': 30},
+   props=[G.matte((0.0, -0.45), 'y')], ground='floor',
+   soll={'A': {'knieR': (90, 3), 'knieL': (0, 3)}, 'O': {'knieL': (0, 3)}})

@@ -4391,7 +4391,7 @@
   "motion": "m-cross-body-pulldown"
  },
  "ex-unilateral-hip-thrust": {
-  "motion": "m-hip-thrust-one-floor"
+  "motion": "a-unilateral-hip-thrust"
  },
  "ex-unilateral-lunges": {
   "motion": "a-unilateral-lunges"
