@@ -13,12 +13,13 @@ dem Rumpf; Unterarme nach hinten strecken.
 
 ## Ausgangsposition
 
-Brust an der Lehne, Füße am Boden; Oberarme parallel zum Rumpf nach hinten (Ellbogen hinter dem Rücken), Unterarme hängen
-senkrecht.
+Brust an der Lehne, Kinn über der Oberkante, Füße hinter der Bank am Boden, Knie 20°; Neutralgriff; Oberarme waagerecht
+nach hinten (Ellbogen hinter dem Rücken; parallel zum 30° geneigten Rumpf hingen die Arme fast senkrecht und der
+Unterarm hätte nur etwa 30° Weg), Unterarme hängen senkrecht (Ellbogen 90°).
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Strecken (0,0–0,8 s):** Unterarme schwenken nach hinten oben, bis die Arme gerade sind.
+1. **Strecken (0,0–0,8 s):** Unterarme schwenken im Viertelkreis nach hinten oben, bis die Arme waagerecht gerade sind.
 2. **Halten (0,8–1,2 s).**
 3. **Zurück (1,2–2,8 s).**
 

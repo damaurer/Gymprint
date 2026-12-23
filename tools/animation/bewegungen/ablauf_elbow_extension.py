@@ -2008,3 +2008,45 @@ mv('ex-lying-dumbbell-tricep-extension', _LD,
    props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'griffR': (None, None, 68)}})
+
+
+# ---------- #2766 Liegender Trizeps-Kickback auf der Schrägbank 60° ----------
+# Hantelbank umgedreht (Lehne 60°, ablauf_horizontal_pull.ics_body): Brust an der Lehne, Füße hinter der Bank am Boden,
+# Knie 20°. Oberarme waagerecht nach hinten, Ellbogen hinter dem Rücken (parallel zum Rumpf hingen die Arme fast senkrecht
+# und der Unterarm schwenkte nur 30°), Unterarme hängen senkrecht, Kurzhanteln (8 kg) im Neutralgriff. Strecken im
+# Viertelkreis, bis die Arme waagerecht gerade sind.
+HP = _load('ablauf_horizontal_pull')
+LK_ANK = 0.4822                         # Sprunggelenk hinter der Hüfte (bis: Knie 20°)
+
+
+HP['ICS_ANK'][60] = LK_ANK
+
+
+def lk_body():
+    return HP['ics_body'](60)
+
+
+def lk_pose(e):
+    p = lk_body()
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CX['fly_upper'](p, sd, CX['_norm']([sx * 0.15, 1.0, 0.0]), round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
+    p = CA['twist_arms'](p, -90.0)
+    for sd in 'LR':
+        p = one_db(p, world(grip(p, sd)), db_axis_sag(p, sd), pre='D' + sd, half=0.0665, head=0.088)
+    return p
+
+
+_LK, _LK_KEYS = _updown(lk_pose, s(0.8), s(0.4), s(1.6))
+mv('ex-lying-triceps-kickback', _LK,
+   ('Hantelbank, Lehne 60°: Brust an der Lehne, Kinn über der Oberkante, Füße hinter der Bank am Boden, Knie 20°; zwei '
+    'Kurzhanteln (8 kg) im Neutralgriff; Oberarme waagerecht nach hinten (Ellbogen hinter dem Rücken), Unterarme hängen '
+    f'senkrecht (Griff {grip(_LK["A"])[2]:.0f} cm).',
+    {'O': 'Die Unterarme schwenken im Viertelkreis nach hinten oben, bis die Arme waagerecht gerade sind; kurz halten.',
+     'A': 'Zurück, Unterarme hängen.'},
+    'Oberarme, Rumpf an der Lehne, Beine.', 'Brust an der Lehne, Füße am Boden.'),
+   seq_of(_LK_KEYS),
+   {'cam': [-3.0, 0.1, 1.10], 'target': [0.0, 0.10, 0.95], 'lens': 34},
+   props=[HP['_spiegel'](o) for o in G.hantelbank(60, 0.0, (-HP['ICS_PIVOT_Y'], 0.44))]
+   + one_db_props('DL', 0.0475) + one_db_props('DR', 0.0475),
+   soll={'A': {'ellbogenR': (90, 2), 'rumpf': (30, 2), 'knieR': (20, 2)},
+         'O': {'ellbogenR': (0, 2)}})
