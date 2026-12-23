@@ -4037,8 +4037,7 @@
   "motion": "m-tri-overhead-one"
  },
  "ex-standing-olympic-plate-hand-squeeze": {
-  "gear": "plates",
-  "motion": "m-grip-hold"
+  "motion": "a-standing-olympic-plate-hand-squeeze"
  },
  "ex-standing-one-arm-cable-curl": {
   "motion": "m-curl-stand-one"

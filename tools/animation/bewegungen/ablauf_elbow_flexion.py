@@ -3253,3 +3253,41 @@ mv('ex-standing-inner-biceps-curl', _SIB,
    seq_of(_SIB_SEQ), cam_front_right(15, 1.20), props=dumbbell('L', 10) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'O': {'ellbogenR': SIB_FLEX, 'griffR': {'xyz': (-16.5 - 27, None, 134 + STAND_DZ), 'tol': 3}}})
+
+
+# ---------- #2898 Scheiben-Kneifgriff mit 10-kg-Scheiben ----------
+# Wie #2867 mit zwei 10-kg-Scheiben (Ø 45 cm, je 3 cm); Rand 82 cm, Scheiben unten 37 cm; der Arm ist 12° abgespreizt.
+PP2_R, PP2_D = 0.225, 0.03
+
+
+def pp2_pose(knee):
+    p = curl_arm(ef_stand(knee), 'R', 0.0, 90.0, out=12.0)
+    g = grip(p, 'R')
+    return dict(p, PLx=round(g[0] - 0.01, 4), PLy=round(g[1], 4), PLz=round(g[2] + 0.01 - PP2_R, 4))
+
+
+_PP2_0 = pp2_pose(32.0)
+
+
+def pp2_props():
+    c = '#24272F'
+    out = [{'t': 'line', 'from': {'at': 'p:PL', 'off': [a, 0.0, 0.0]}, 'to': {'at': 'p:PL', 'off': [b, 0.0, 0.0]},
+            'r': PP2_R, 'color': c} for a, b in ((-PP2_D, -0.001), (0.001, PP2_D))]
+    x, y, z = _PP2_0['PLx'], _PP2_0['PLy'], _PP2_0['PLz'] - PP2_R
+    out.append(G.quader(x - 0.10, x + 0.10, y - 0.14, y + 0.14, z - 0.03, z, '#1A1C22'))
+    out.append(G.rohr([x, y, 0.0], [x, y, z - 0.03], 0.025, G.TURM))
+    out.append(G.quader(x - 0.15, x + 0.15, y - 0.15, y + 0.15, 0.0, 0.03, '#16181D'))
+    return out
+
+
+_PP2, _PP2_SEQ = track(pp2_pose, ('A', 32.0), [('H', 19, 5.0), ('H2', 62, 5.0), ('A', 15, 32.0)])
+mv('ex-standing-olympic-plate-hand-squeeze', _PP2,
+   ('Stand, Knie 32° gebeugt; zwei Hantelscheiben 10 kg (Ø 45 cm) stehen aneinander auf einem Ständer neben dem '
+    'rechten Bein; rechter Arm hängt gestreckt (12° abgespreizt), die Hand fasst die Scheiben am oberen Rand: Finger '
+    'außen, Daumen innen (Rand 82 cm, Scheiben unten 37 cm).',
+    {'H': 'Aus den Beinen 3 cm hochheben (Knie 5°); Finger und Daumen pressen, Arm gestreckt; halten (im Clip 2,6 s).',
+     'A': 'Absetzen.'},
+    'Arm gestreckt, Rumpf aufrecht.', 'Kein Seitneigen zur Last.'),
+   seq_of(_PP2_SEQ), cam_front_right(30, 0.80, dist=2.8, target=(-0.10, 0.0, 0.70)), props=pp2_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80), 'tol': 3}},
+         'H': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}}})
