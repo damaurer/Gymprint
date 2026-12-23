@@ -322,8 +322,8 @@ def bsr_props():
 
 _BSR, _BSR_KEYS = _updown(bsr_pose, 19, 15, 33)
 mv('ex-banded-scapular-retraction', _BSR,
-   ('Pfosten 70 cm vor dem Körper, langes Loop-Band auf 145 cm (Schulterhöhe) um den Pfosten und um den rechten Oberarm über dem '
-    'Ellbogen; Stand, rechter Oberarm waagerecht nach vorn, Ellbogen 90°, Unterarm senkrecht; das gespannte Band zieht '
+   ('Pfosten 70 cm vor dem Körper, langes Loop-Band auf 145 cm (Schulterhöhe) um den Pfosten und um den rechten '
+    'Oberarm über dem Ellbogen; Stand, rechter Oberarm waagerecht nach vorn, Ellbogen 90°, Unterarm senkrecht; das gespannte Band zieht '
     'die Schulter nach vorn.',
     {'O': 'Schulterblatt zur Wirbelsäule ziehen: Ellbogen 12 cm nach hinten, waagerecht; halten.',
      'D48': 'Langsam lösen, die Schulter geht wieder nach vorn.'},
@@ -332,3 +332,96 @@ mv('ex-banded-scapular-retraction', _BSR,
    seq_of(_BSR_KEYS),
    {'cam': [-2.3, 0.3, 1.90], 'target': [0.0, -0.25, 1.25], 'lens': 35},
    props=bsr_props())
+
+
+# ---------- Langhantelrudern vorgebeugt (#2592 und folgende) ----------
+# Fersen 30 cm, Fußspitzen gerade, Knie 20°, Oberkörper 45° vor (BR_LEAN, gemessen), Hüfte zurück; Arme hängen
+# senkrecht, Stange über dem Mittelfuß (lb_hang_clear). Zug: Stange fast senkrecht an den Bauch unter dem Nabel (oben
+# 3 cm zum Körper), Ellbogen nach hinten oben, Schulterblätter rücken zusammen (Schlüsselbeine drehen um die
+# Rumpfachse nach hinten).
+BR_KNEE = 20.0
+BR_LEAN = 44.4                                 # gemessen Rumpf 45°
+BR_HY = 0.21                                   # Schultergelenke über der Stange (10 cm vor den Sprunggelenken)
+BR_PLATE = (0.225, 0.065, '#2456B8')           # 2 × 20 kg, Ø 45 cm: 60 kg
+BR_BELLY = 0.125                               # Stangenmitte vor der Rumpfachse am Bauch
+
+
+def br_body():
+    return OL['lb_body'](BR_KNEE, BR_LEAN, BR_HY, x=0.15, out=0.0)
+
+
+def _rot(v, k, a):
+    c, s_ = math.cos(a), math.sin(a)
+    d = sum(v[i] * k[i] for i in range(3))
+    kx = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]]
+    return [v[i] * c + kx[i] * s_ + k[i] * d * (1 - c) for i in range(3)]
+
+
+def trunk_axes(p):
+    """Rumpfachse u (Hüftgelenke → Schultergelenke, normiert) und Bauchrichtung n (senkrecht dazu, nach vorn)."""
+    H = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    u = [S[i] - H[i] for i in range(3)]
+    n_ = math.sqrt(sum(c * c for c in u))
+    u = [c / n_ for c in u]
+    f = [0.0, -1.0, 0.0]
+    d = sum(f[i] * u[i] for i in range(3))
+    n = [f[i] - d * u[i] for i in range(3)]
+    m = math.sqrt(sum(c * c for c in n))
+    return H, S, u, [c / m for c in n]
+
+
+def retract(p, deg):
+    """Schulterblätter zusammen: beide Schlüsselbeine um die Rumpfachse deg° nach hinten drehen."""
+    from lib import fk
+    H, S, u, n = trunk_axes(p)
+    f = fk(p, ROOT0)
+    q = dict(p)
+    for sd in 'LR':
+        a, b = f['clav' + sd]
+        v = [b[i] - a[i] for i in range(3)]
+        for sg in (1, -1):
+            w = _rot(v, u, sg * math.radians(deg))
+            if sum((w[i] - v[i]) * n[i] for i in range(3)) <= 0:
+                break
+        q['clav' + sd] = dir_to('clav' + sd, w)
+    return q
+
+
+def belly_bar(p, a):
+    """Stangenmitte am Bauch: a über den Hüftgelenken entlang der Rumpfachse, BR_BELLY davor."""
+    H, S, u, n = trunk_axes(p)
+    return [0.0] + [H[i] + a * u[i] + BR_BELLY * n[i] for i in (1, 2)]
+
+
+def br_row(p, e, top, gx, ret=6.0):
+    """e = 0 Arme hängen (Stange lb_hang_clear), 1 Stange am Bauch (top über den Hüftgelenken entlang der Rumpfachse);
+    erst steigt die Stange, oben geht sie zum Körper."""
+    p = retract(p, ret * e)
+    b = OL['lb_hang_clear'](p, bar_y=OL['LB_Y'], gx=gx)
+    b0 = [b['BBx'], b['BBy'], b['BBz']]
+    if e <= 0:
+        return b
+    t = belly_bar(p, top)
+    bar = [0.0, b0[1] + (t[1] - b0[1]) * e ** 3, b0[2] + (t[2] - b0[2]) * e]
+    return OL['lb_set'](p, bar, gx, pole=lambda sx: [sx * 0.25, 0.7, 0.6])
+
+
+def br_pose(e, top=0.16, gx=OL['LB_GX']):
+    return br_row(br_body(), round(e, 4), top, gx)
+
+
+# ---------- #2592 Langhantelrudern im Obergriff ----------
+# Wie Rudern mit Langhantel, Obergriff schulterbreit (Handmitten 50 cm); Stange 62 → 91 cm an den unteren Bauch.
+_BRO, _BRO_KEYS = _updown(lambda e: br_pose(e, 0.14, 0.25), 22, 7, 43)
+mv('ex-barbell-row-overhand', _BRO,
+   ('Langhantel 60 kg (Scheiben Ø 45 cm); Fersen 30 cm, Knie 20°, Oberkörper 45° vor, Rücken gerade; Obergriff '
+    'schulterbreit (Handmitten 50 cm), Arme hängen senkrecht, Stange über dem Mittelfuß.',
+    {'O': 'Ziehen: Stange fast senkrecht an den unteren Bauch (91 cm), Ellbogen nach hinten oben am Rumpf vorbei; '
+          'kurz halten.',
+     'D47': 'Absenken auf derselben Bahn, bis die Arme gestreckt sind.'},
+    'Oberkörper 45°.',
+    'Schwung.'),
+   seq_of(_BRO_KEYS),
+   {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.80], 'lens': 32},
+   props=G.langhantel('BB', scheibe=BR_PLATE))

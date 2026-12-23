@@ -293,7 +293,7 @@
   "motion": "a-barbell-rollout-from-bench"
  },
  "ex-barbell-row-overhand": {
-  "motion": "m-row-bar"
+  "motion": "a-barbell-row-overhand"
  },
  "ex-barbell-row-underhand": {
   "motion": "m-row-bar-under"
