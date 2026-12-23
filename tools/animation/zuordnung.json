@@ -3256,7 +3256,7 @@
   "motion": "a-rope-pullover-row"
  },
  "ex-rope-straight-arm-pulldown": {
-  "motion": "m-straight-arm-rope-lean"
+  "motion": "a-rope-straight-arm-pulldown"
  },
  "ex-rotary-torso-machine": {
   "motion": "a-rotary-torso-machine"

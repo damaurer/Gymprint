@@ -2818,3 +2818,55 @@ mv('ex-rope-pullover-row', _ROR,
                       (ROR_ROLLE[0], ROR_ROLLE[1])) + HP['rope_props']('RC') + [G.matte((0.0, 0.10), 'x')],
    soll={'A': {'griffR': (None, None, 150), 'ellbogenR': (2, 3)}, 'P': {'griffR': (None, None, 60)},
          'R': {'ellbogenR': (92, 4)}})
+
+
+# ---------- #2706 Pulldown mit gestreckten Armen am Seil ----------
+# Schrittstellung (links 30 cm vor), Oberkörper 40° vor, Knie 15°; Kabelturm vorn (gedreht), Rolle 210 cm, 70 cm vor
+# dem linken Fuß; Trizepsseil. Arme gestreckt in Verlängerung des Rumpfes nach vorn oben → im Bogen um die Schulter
+# nach unten an die Oberschenkel.
+RSP_FEET = {'L': (0.12, -0.15), 'R': (-0.12, 0.15)}
+RSP_BODY = CX['stand'](40.0, RSP_FEET, 15.0, knee_leg='L')
+RSP_S = joint(RSP_BODY, 'upperarmR')
+RSP_ROLLE = [0.0, -0.85, 2.10]
+RSP_HX = 0.08
+
+
+def rsp_pose(a):
+    """a: Winkel des Arms aus der Senkrechten nach vorn (0 = hängt, 140 = in Verlängerung des Rumpfes)."""
+    p = RSP_BODY
+    L = CA['_arm_len']('R') - 1e-4
+    r = math.sqrt(L * L - (abs(RSP_S[0]) - RSP_HX) ** 2)
+    t = math.radians(a)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p = CA['arm_exact'](p, sd, [sx * RSP_HX, S[1] - r * math.sin(t), S[2] - r * math.cos(t)],
+                            [sx * 1.0, 0.3, 0.0])
+    p = palms(p, GRIP_WANT['neutral']['L'], GRIP_WANT['neutral']['R'])
+    return HP['rope_at'](p, RSP_ROLLE)
+
+
+def _RSP_at(e):
+    return rsp_pose(round(140.0 - 152.0 * e, 3))
+
+
+def rsp_props(a, rolle=None):
+    rolle = rolle or RSP_ROLLE
+    l0 = round(math.dist(rolle, [a[k] for k in ('RCx', 'RCy', 'RCz')]), 4)
+    return G.drehen_z90(G.mit_seil(G.kabelturm(rolle, 'rechts', 'p:RC', last=3), l0),
+                        (rolle[0], rolle[1])) + HP['rope_props']('RC')
+
+
+_RSP, _RSP_KEYS = _updown(_RSP_at, 29, 7, 46)
+mv('ex-rope-straight-arm-pulldown', _RSP,
+   ('Kabelturm vorn, Rolle oben (210 cm), Trizepsseil; Schrittstellung 70 cm vor dem Turm, linker Fuß 30 cm vor, Knie '
+    '15°; Oberkörper 40° vor, Rücken gerade; Arme gestreckt in Verlängerung des Rumpfes nach vorn oben (Hände 174 cm).',
+    {'O': 'Ziehen: Arme gestreckt im Bogen um die Schulter nach unten bis an die Oberschenkel (68 cm).',
+     'O2': 'Unten kurz.',
+     'D45': 'Zurück, bis die Arme wieder in Verlängerung des Rumpfes sind.'},
+    'Oberkörper 40° vor, Arme gestreckt.',
+    'Ellbogen beugen; mit dem Oberkörper ziehen.'),
+   seq_of(_RSP_KEYS),
+   {'cam': [-3.4, -0.40, 1.20], 'target': [0.0, -0.30, 1.10], 'lens': 32},
+   props=rsp_props(_RSP['A']),
+   soll={'A': {'rumpf': (40, 3), 'ellbogenR': (2, 3), 'griffR': (None, None, 174)},
+         'O': {'griffR': (None, None, 68)}})
