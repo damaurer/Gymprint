@@ -2760,3 +2760,46 @@ mv('ex-kneeling-kickbacks', _KQ,
    props=[G.matte((0.0, -0.05), laengs='y')], ground='floor',
    soll={'TR': {'huefteR': (120, 4), 'knieR': (120, 3)}, 'ER': {'knieR': (0, 3)},
          'TL': {'huefteL': (120, 4)}})
+
+
+# ---------- #2543 Superman im Vierfüßlerstand ----------
+# Wie Bird Dog (#2043, bird_dog), aber Bein waagrecht auf Hüfthöhe (kq_leg, Hüfte = Rumpfneigung − 90°) und Arm
+# gestreckt waagrecht nach vorn mit dem Daumen oben (Unterarm 90° nach außen gedreht).
+AR = _load('ablauf_anti_rotation')
+CA = _load('ablauf_carry')
+
+
+def ksm_pose(leg):
+    from ablauf_hip_abduction import QA_LEAN
+    arm = 'L' if leg == 'R' else 'R'
+    p = AR['bird_dog'](arm, None)
+    q = kq_leg(leg, QA_LEAN - 90.0, 0.0)
+    for b in ('thigh', 'shin', 'foot'):
+        p[b + leg] = q[b + leg]
+    return CA['twist_arms'](p, 90.0, arm)
+
+
+def ksm_poses():
+    from ablauf_hip_abduction import quad_stance
+    A = quad_stance(0)
+    keys = []
+    for leg, f0 in (('R', 0), ('L', 72)):
+        S = ksm_pose(leg)
+        keys += [(f0, 'A' if leg == 'R' else 'B', A), (f0 + 24, 'S' + leg, S), (f0 + 62, 'H' + leg, S)]
+    return timed(keys, 144)
+
+
+_KSM, _KSM_KEYS = ksm_poses()
+mv('ex-kneeling-superman', _KSM,
+   ('Vierfüßlerstand auf der Matte: Hände unter den Schultern, Knie unter der Hüfte, Rücken waagrecht.',
+    {'SR': 'Rechtes Bein gestreckt waagrecht nach hinten auf Hüfthöhe, linker Arm gestreckt waagrecht nach vorn, '
+           'Daumen oben.',
+     'HR': 'Halten, dann zurück.',
+     'SL': 'Andere Seite: linkes Bein und rechter Arm.',
+     'HL': 'Halten, dann zurück.'},
+    'Becken waagrecht, Rücken flach.',
+    'Becken dreht; Hohlkreuz.'),
+   seq_of(_KSM_KEYS),
+   {'cam': [-2.6, -0.6, 0.75], 'target': [0.0, -0.05, 0.45], 'lens': 30},
+   props=[G.matte((0.0, -0.05), laengs='y')], ground='floor',
+   soll={'SR': {'knieR': (0, 3), 'ellbogenL': (0, 3)}, 'SL': {'knieL': (0, 3), 'ellbogenR': (0, 3)}})
