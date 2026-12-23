@@ -1371,3 +1371,33 @@ def klimmzugmaschine(pad0, schiene_y=0.62, stapel_pt='ST', pad_pt='PD'):
            quader(-0.05, 0.05, schiene_y - 0.05, schiene_y + 0.05, pz - 0.20, pz - 0.04, '#2B2F38')]
     out += [dict(o, loc=[o['loc'][i] - pad0[i] for i in range(3)], pt=pad_pt) for o in pad]
     return out
+
+
+def drehen_z90(props, um):
+    """Requisiten aus achsparallelen Quadern (ohne Kippung) und Linien um +90° um die Hochachse durch um = (x, y)
+    drehen (+x wird +y), z. B. einen Kabelturm, der sonst seitlich steht, hinter die Figur. Enden, die an Knochen oder
+    Pose-Punkten hängen, bleiben."""
+    cx, cy = um
+
+    def rot(v):
+        if isinstance(v, list) and len(v) == 3 and all(isinstance(c, (int, float)) for c in v):
+            return [cx - (v[1] - cy), cy + (v[0] - cx), v[2]]
+        return v
+    out = []
+    for o in props:
+        o = dict(o)
+        if o['t'] == 'box':
+            assert not o.get('rot'), 'gekippte Quader lassen sich so nicht drehen'
+            o['loc'] = rot(o['loc'])
+            o['scale'] = [o['scale'][1], o['scale'][0], o['scale'][2]]
+        elif o['t'] == 'line':
+            o['from'], o['to'] = rot(o['from']), rot(o['to'])
+        out.append(o)
+    return out
+
+
+def gerade_stange(pt, breit=0.50):
+    """Gerade Stange des Kabelzugs (kabelzug.md): 50 cm, Ø 28 mm, mittige Öse; quer am Pose-Punkt pt (Mitte)."""
+    def rel(x):
+        return {'at': 'p:' + pt, 'off': [x, 0.0, 0.0]}
+    return [rohr(rel(-breit / 2), rel(breit / 2), 0.014, METALL, 0.8), rohr(rel(-0.02), rel(0.02), 0.025, '#2B2F38')]

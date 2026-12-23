@@ -762,3 +762,70 @@ mv('ex-biceps-close-grip-pull-down', _BCP,
    props=lz_props(_BCP['A']),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-10, 3), 'griffR': (None, None, 167)},
          'O': {'ellbogenR': (140, 4), 'griffR': (None, None, 110)}})
+
+
+# ---------- #2661 Überzug am Kabelzug auf der Schrägbank ----------
+# Schrägbank 30° (ablauf_chest_fly.lying, Kopf nach hinten +y, Füße flach), Kopfende 80 cm vor dem Kabelturm, der hinter
+# der Figur steht (geraete.kabelturm um 90° gedreht), Rolle hoch 210 cm. Gerade Stange (50 cm) am Pose-Punkt CB,
+# Obergriff 40 cm (schulterbreit). Arme gestreckt auf dem Bogen um die Schultern (po_arms, Ellbogen 0): von 5 cm über den Oberschenkeln
+# hoch, bis die Arme in Verlängerung des Rumpfes stehen (psi 60°), und zurück.
+CIP_PIVOT = (0.0, 0.44)
+CIP_BASE = CX['lying'](30, CIP_PIVOT)
+CIP_GX = 0.20
+CIP_ROLLE = [0.0, round(CIP_PIVOT[0] + 0.86 * math.cos(math.radians(30)) + 0.80, 4), 2.10]
+
+
+def cip_thigh_gap(psi):
+    """Abstand der Stange über dem rechten Oberschenkel (Linie Hüfte–Knie), in m."""
+    from lib import fk
+    p, g = po_arms(CIP_BASE, psi, 0.0, CIP_GX)
+    h, k = fk(p, ROOT0)['thighR']
+    d = [k[i] - h[i] for i in range(3)]
+    t = max(0.0, min(1.0, sum((g[i] - h[i]) * d[i] for i in range(3)) / sum(c * c for c in d)))
+    q = [h[i] + t * d[i] for i in range(3)]
+    return g[2] - q[2]
+
+
+CIP_PSI0 = _bis(lambda s: cip_thigh_gap(s) - 0.12, -175.0, -100.0)      # Stange 5 cm über dem Oberschenkel (Mitte 12)
+CIP_PSI1 = 60.0
+
+
+def cip_pose(e):
+    psi = CIP_PSI0 + (CIP_PSI1 - CIP_PSI0) * round(e, 4)
+    p, g = po_arms(CIP_BASE, psi, 0.0, CIP_GX)
+    a = math.radians(psi)
+    p = palms(p, (0.0, -math.cos(a), math.sin(a)))
+    return dict(p, CBx=g[0], CBy=g[1], CBz=g[2])
+
+
+def cip_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, cip_pose(c(f / 43))) for f in (0, 9, 17, 26, 34)]
+    keys.append((43, 'O', cip_pose(1.0)))
+    keys += [(f, 'D%d' % f, cip_pose(c(1 - (f - 43) / 38))) for f in (51, 58, 66, 73)]
+    keys += [(81, 'E', cip_pose(0.0)), (91, 'E2', cip_pose(0.0))]
+    return timed(keys, 91)
+
+
+def cip_props(a):
+    from lib import fk
+    turm = G.kabelturm(CIP_ROLLE, 'links', 'p:CB', last=3)
+    l0 = round(math.dist(CIP_ROLLE, [a['CBx'], a['CBy'], a['CBz']]), 4)
+    return (G.hantelbank(30, 0.0, CIP_PIVOT)
+            + G.drehen_z90(G.mit_seil(turm, l0), (CIP_ROLLE[0], CIP_ROLLE[1])) + G.gerade_stange('CB'))
+
+
+_CIP, _CIP_KEYS = cip_poses()
+mv('ex-cable-incline-pushdown', _CIP,
+   ('Schrägbank 30°, Kopfende 80 cm vor dem hohen Kabelzug (Rolle 210 cm); Rücken auf der Lehne, Füße flach; gerade '
+    'Stange im Obergriff schulterbreit, Arme gestreckt nach vorn unten, Stange 5 cm über den Oberschenkeln.',
+    {'O': 'Hoch: gestreckte Arme schwenken im Halbkreis über den Kopf, bis sie in Verlängerung des Rumpfes stehen.',
+     'E': 'Zurück ziehen: im Halbkreis bis vor die Oberschenkel.',
+     'E2': 'Kurz halten.'},
+    'Ellbogenwinkel, Rücken an der Lehne.',
+    'Ellbogen beugen.'),
+   seq_of(_CIP_KEYS),
+   {'cam': [-3.0, 0.55, 1.20], 'target': [0.0, 0.60, 1.00], 'lens': 30},
+   props=cip_props(_CIP['A']),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-60, 3)},
+         'O': {'ellbogenR': (2, 3), 'rumpf': (-60, 3)}})

@@ -637,7 +637,7 @@
   "motion": "a-cable-hip-adduction"
  },
  "ex-cable-incline-pushdown": {
-  "motion": "m-cable-pullover-incline"
+  "motion": "a-cable-incline-pushdown"
  },
  "ex-cable-incline-triceps-extension": {
   "motion": "m-tri-skull-incline"
