@@ -221,7 +221,7 @@
   "motion": "m-pullup-band"
  },
  "ex-band-good-morning": {
-  "motion": "m-good-morning-band"
+  "motion": "a-band-good-morning"
  },
  "ex-band-good-morning-pull-through": {
   "motion": "a-band-good-morning-pull-through"

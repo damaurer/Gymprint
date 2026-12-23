@@ -545,14 +545,19 @@ GB_LEAN = 85.5                                  # gemessen Rumpf 90°
 
 
 def gb_pose(e):
+    return gb_body(GB_LEAN * round(e, 4), 0.30 * round(e, 4))
+
+
+def gb_body(lean, hy, hand=(0.10, -0.07, 0.06), feet=False, gx=KS_X):
+    """Stand Knie 10°, Rumpf lean vor, Gesäß hy zurück; Band um den Nacken, Hände halten es vor (hand: vor, unter,
+    innen) den Schultern. Bandpunkte NK, SL/SR, HL/HR und CR (zwischen den Beinen) bzw. FL/FR (unter den Füßen)."""
     from ablauf_carry import arm_exact
     from lib import chest_frame, fk
-    e = round(e, 4)
-    p = OL['st_body'](10.0, GB_LEAN * e, KS_X, KS_OUT, 0.30 * e)
+    p = OL['st_body'](10.0, round(lean, 3), gx, KS_OUT, round(hy, 4))
     O, u, n, x = chest_frame(p, ROOT0)
     for sd, sx in (('L', 1), ('R', -1)):
         S = joint(p, 'upperarm' + sd)
-        t = [S[i] + 0.10 * n[i] - 0.07 * u[i] - sx * 0.06 * x[i] for i in range(3)]
+        t = [S[i] + hand[0] * n[i] + hand[1] * u[i] - sx * hand[2] * x[i] for i in range(3)]
         p = arm_exact(p, sd, t, [sx * 0.4 * x[i] - u[i] + 0.5 * n[i] for i in range(3)])
     f = fk(p, ROOT0)
     S = {sd: f['upperarm' + sd][0] for sd in 'LR'}
@@ -562,6 +567,9 @@ def gb_pose(e):
         pts['S' + sd] = [S[sd][i] + 0.07 * u[i] - 0.01 * n[i] for i in range(3)]
         h0, h1 = f['hand' + sd]
         pts['H' + sd] = [h0[i] + 0.45 * (h1[i] - h0[i]) for i in range(3)]
+        if feet:
+            a, b = f['foot' + sd]
+            pts['F' + sd] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.005]
     hc = [(f['thighL'][0][i] + f['thighR'][0][i]) / 2 for i in range(3)]
     pts['CR'] = [0.0, hc[1], hc[2] - 0.22]
     for k, v in pts.items():
@@ -601,3 +609,48 @@ mv('ex-band-good-morning-pull-through', _GB,
    {'cam': [-3.2, 0.10, 0.95], 'target': [0.0, 0.10, 0.85], 'lens': 32},
    props=gb_props(), ground='floor',
    soll={'A': {'knieR': (10, 3), 'rumpf': (0, 3)}, 'O': {'rumpf': (90, 3), 'knieR': (10, 3)}})
+
+
+# ---------- #2496 Good Morning mit Band ----------
+# Loop-Band unter beiden Füßen, oben hinter dem Nacken, Hände neben den Schultern; Start vorgebeugt Rumpf 80°, Knie
+# 10°; Hüfte streckt bis Rumpf 5° vor, oben 0,4 s, zurück.
+def bgm_pose(e):
+    e = round(e, 4)
+    lean = 80.0 + (5.0 - 80.0) * e
+    return bgm_body(lean)
+
+
+def bgm_body(lean):
+    return gb_body(lean * 0.95, 0.30 * lean / 90.0, hand=(0.04, -0.02, -0.06), feet=True, gx=0.125)
+
+
+def bgm_props():
+    band = '#C8303A'
+    out = []
+    for a, b in (('NK', 'SL'), ('NK', 'SR'), ('SL', 'HL'), ('SR', 'HR'), ('HL', 'FL'), ('HR', 'FR')):
+        out.append(G.rohr('p:' + a, 'p:' + b, 0.010, band))
+    return out
+
+
+def bgm_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, bgm_pose(c(f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys.append((34, 'O', bgm_pose(1.0)))
+    keys.append((44, 'O2', bgm_pose(1.0)))
+    keys += [(f, 'D%d' % f, bgm_pose(1 - c((f - 44) / 34))) for f in (51, 58, 65, 72)]
+    return timed(keys, 78)
+
+
+_BGM, _BGM_KEYS = bgm_poses()
+mv('ex-band-good-morning', _BGM,
+   ('Fersen 25 cm auf dem Band, vorgebeugt mit Rumpf 80° vor und Knie 10°; das obere Bandende liegt hinter dem Nacken, '
+    'die Hände halten es neben den Schultern.',
+    {'U14': 'Die Hüfte streckt, das Band dehnt sich.',
+     'O': 'Oben: Rumpf 5° vor.',
+     'D58': 'Mit geradem Rücken zurück vorbeugen.'},
+    'Füße auf dem Band, Rücken gerade, Knie.',
+    'Rundrücken; Kniebeuge.'),
+   seq_of(_BGM_KEYS),
+   {'cam': [-3.2, 0.10, 0.95], 'target': [0.0, 0.10, 0.85], 'lens': 32},
+   props=bgm_props(), ground='floor',
+   soll={'A': {'knieR': (10, 3), 'rumpf': (80, 3)}, 'O': {'rumpf': (5, 3), 'knieR': (10, 3)}})

@@ -18,7 +18,7 @@ Nacken auf dem oberen Trapez, Hände halten es neben den Schultern.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Aufrichten (0,0–1,4 s):** Hüfte streckt bis fast senkrecht (Rumpf 5° vor); Band dehnt sich 60 → 140 cm.
+1. **Aufrichten (0,0–1,4 s):** Hüfte streckt bis fast senkrecht (Rumpf 5° vor); Band dehnt sich 108 → 154 cm.
 2. **Oben (1,4–1,8 s).**
 3. **Zurück (1,8–3,2 s).**
 
@@ -26,8 +26,8 @@ Nacken auf dem oberen Trapez, Hände halten es neben den Schultern.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Nacken | 95 cm, 50 cm vor | 145 cm | Bogen um die Hüfte |
-| Band | 60 cm | 140 cm | gerade Fuß–Nacken |
+| Nacken | 97 cm, 21 cm vor | 146 cm | Bogen um die Hüfte |
+| Band | 108 cm | 154 cm | gerade Fuß–Nacken |
 
 ## Bleibt ruhig
 
