@@ -212,3 +212,64 @@ mv('ex-alternating-kettlebell-row', _AKR,
    seq_of(_AKR_KEYS),
    {'cam': [-1.75, 1.75, 0.80], 'target': [0.0, -0.15, 0.55], 'lens': 30},
    props=kr_props(('KR', 'KL'), OL['KB_YELLOW']))
+
+
+# ---------- #2590 Gorilla-Rudern wechselseitig mit Kurzhanteln ----------
+# Fersen 80 cm, Fußspitzen 20° außen, Hüftgelenk 65 cm (Knie 59°); damit die gestreckten Arme die Griffe der liegenden
+# Hanteln (Griffmitte 5,5 cm, Geräteblatt) erreichen, steht der Rücken fast waagerecht (GR_LEAN, gemessen Rumpf 88°).
+# Hanteln 30 cm auseinander, Griffe längs (neutral), unter den Schultern 10 cm vor den Sprunggelenken. Zug: erst
+# senkrecht, oben nach hinten an die Hüfte (70 cm); die andere Hand drückt auf die liegende Hantel.
+GR_KNEE = 58.82                                # _bis: Hüftgelenk 65 cm (Becken 35 cm zurück)
+GR_LEAN = 83.73                                # _bis: Arm gestreckt zum Griff am Boden 15 cm neben der Mitte
+GR_HY = 0.35
+GR_LOW = 0.055
+
+
+def gr_body():
+    return OL['st_body'](GR_KNEE, GR_LEAN, 0.40, 20.0, GR_HY)
+
+
+def gr_target(p, sd, e):
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    H = joint(p, 'thigh' + sd)
+    b = [sx * 0.15, S[1], GR_LOW]
+    t = [sx * 0.19, H[1] - 0.10, 0.70]
+    c = [b[0], b[1], t[2]]
+    return [(1 - e) ** 2 * b[i] + 2 * e * (1 - e) * c[i] + e * e * t[i] for i in range(3)]
+
+
+def gr_pose(er, el):
+    p = gr_body()
+    for sd, e in (('R', er), ('L', el)):
+        sx = 1 if sd == 'L' else -1
+        p = CA['arm_exact'](p, sd, gr_target(p, sd, round(e, 4)), [sx * 0.35, 0.5 + 0.4 * e, 0.3 + 0.5 * e])
+    return p
+
+
+def gr_poses():
+    up = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', gr_pose(0.0, 0.0))]
+    keys += [(f, 'R%d' % f, gr_pose(up(f / 19), 0.0)) for f in (6, 13)]
+    keys.append((19, 'RO', gr_pose(1.0, 0.0)))
+    keys += [(f, 'RB%d' % f, gr_pose(up(1 - (f - 19) / 17), 0.0)) for f in (25, 31)]
+    keys.append((36, 'M', gr_pose(0.0, 0.0)))
+    keys += [(f, 'L%d' % f, gr_pose(0.0, up((f - 36) / 19))) for f in (42, 49)]
+    keys.append((55, 'LO', gr_pose(0.0, 1.0)))
+    keys += [(f, 'LB%d' % f, gr_pose(0.0, up(1 - (f - 55) / 17))) for f in (61, 67)]
+    return timed(keys, 72)
+
+
+_GR, _GR_KEYS = gr_poses()
+mv('ex-alternative-dumbbell-gorilla-rows', _GR,
+   ('Zwei Kurzhanteln längs zwischen den Füßen, 30 cm auseinander; Fersen 80 cm, Fußspitzen 20° außen, Hüftgelenk '
+    '65 cm, Rücken fast waagerecht; beide Hände an den Griffen.',
+    {'RO': 'Rechts: Hantel erst senkrecht, oben nach hinten an die rechte Hüfte (70 cm); die linke Hand drückt auf die '
+           'liegende Hantel.',
+     'M': 'Absetzen.',
+     'LO': 'Links gespiegelt.'},
+    'Becken waagerecht, Rumpf dreht höchstens 10°.',
+    'Rumpf dreht mit.'),
+   seq_of(_GR_KEYS),
+   {'cam': [-1.75, -1.75, 0.80], 'target': [0.0, -0.10, 0.45], 'lens': 30},
+   props=[{'t': 'dumbbells', 'axis': 'y'}])
