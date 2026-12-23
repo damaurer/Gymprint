@@ -1163,7 +1163,7 @@ def kw_lean(sz=0.70):
 KW_LEAN = 55.0                     # wird unten aus kw_lean() gesetzt
 
 
-def kw_points(p, sd):
+def kw_points(p, sd, half=KW_HALF):
     """Ellbogen E und Handgelenk W (Welt) für Seite sd."""
     sx = 1 if sd == 'L' else -1
     S = joint(p, 'upperarm' + sd)
@@ -1171,8 +1171,8 @@ def kw_points(p, sd):
     ex = sx * 0.15
     h = math.sqrt(l1 * l1 - (S[2] - KW_AX_Z) ** 2 - (ex - S[0]) ** 2)
     E = [ex, S[1] - h, KW_AX_Z]
-    dx = sx * KW_HALF - ex
-    W = [sx * KW_HALF, E[1] - math.sqrt(l2 * l2 - dx * dx), KW_AX_Z]
+    dx = sx * half - ex
+    W = [sx * half, E[1] - math.sqrt(l2 * l2 - dx * dx), KW_AX_Z]
     return S, E, W
 
 
@@ -2351,10 +2351,10 @@ mv('ex-overhead-cable-curl', _OHC,
 # ---------- #2863 Handgelenkstrecken mit Kurzhanteln über der Bank (Obergriff) ----------
 # Kniestand wie #2819 (Unterarme der Länge nach auf dem Polster der quer stehenden Flachbank, Handgelenke an der vorderen
 # Kante), Handrücken oben. Handgelenke 60° nach unten (zur Handfläche), dann 60° nach oben.
-def kwo_pose(w, pt='BB'):
+def kwo_pose(w, pt='BB', half=KW_HALF):
     p = kw_body(KW_LEAN)
     for sd in 'RL':
-        S, E, W = kw_points(p, sd)
+        S, E, W = kw_points(p, sd, half)
         pole = [E[i] - (S[i] + W[i]) / 2 for i in range(3)]
         p = arm_wrist(p, sd, W, pole, [0.0, 0.0, -1.0], round(w, 3))
     gl, gr = grip(p, 'L'), grip(p, 'R')
@@ -2376,4 +2376,20 @@ mv('ex-palms-down-dumbbell-wrist-curl-over-a-bench', _KWD,
     'Unterarme auf dem Polster, Oberkörper.', 'Knie und Fußrücken am Boden.'),
    seq_of(_KWD_SEQ), KWO_CAM,
    props=G.flachbank(0.0, KW_BENCH_Y, laengs='x') + dumbbell('L', 8) + dumbbell('R', 8),
+   soll=KWO_SOLL)
+
+
+# ---------- #2864 Handgelenkstrecken mit der Langhantel über der Bank (Obergriff) ----------
+_KWB, _KWB_SEQ = track(lambda w: kwo_pose(w, half=0.20), ('A', 0.0),
+                       [('D', 24, 60.0), ('U', 24, -60.0), ('U2', 10, -60.0), ('A', 14, 0.0)])
+mv('ex-palms-down-wrist-curl-over-a-bench', _KWB,
+   ('Flachbank quer, Kniestand dahinter, Gesäß über den Fersen; Oberkörper %d° vor, die Unterarme liegen parallel der '
+    'Länge nach auf dem Polster (44 cm; Ellbogen an der hinteren, Handgelenke an der vorderen Kante); Langhantel 15 kg '
+    'ohne Scheiben im Obergriff 40 cm, Handgelenke gerade.' % round(KW_LEAN),
+    {'D': 'Handgelenke sinken 60° nach unten, die Stange auf 41 cm.',
+     'U': 'Handgelenke bis 60° nach oben strecken, die Stange auf 54 cm; kurz halten.',
+     'A': 'Zurück, Handgelenke gerade.'},
+    'Unterarme auf dem Polster, Oberkörper.', 'Knie und Fußrücken am Boden.'),
+   seq_of(_KWB_SEQ), KWO_CAM,
+   props=G.flachbank(0.0, KW_BENCH_Y, laengs='x') + barbell(None),
    soll=KWO_SOLL)
