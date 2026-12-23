@@ -2604,3 +2604,61 @@ mv('ex-kettlebell-one-legged-deadlift', _SK,
    {'cam': [-3.4, -1.0, 1.00], 'target': [0.0, 0.05, 0.75], 'lens': 32},
    props=ks_props(), ground='none',
    soll={'A': {'knieR': (15, 2)}, 'O': {'knieR': (15, 2), 'rumpf': (78, 3), 'knieL': (0, 3)}})
+
+
+# ---------- #2540 Sumo-Kreuzheben mit Kettlebell ----------
+# Wie #2538 (kd_hands), Fersen 75 cm, Fußspitzen 40° außen (st_body x 0,375); die Kugel passt zwischen die Beine, der
+# Henkel steigt senkrecht über KD_Y. Unten Rumpf 30° vor, Knie so tief, dass die gestreckten Arme den Henkel fassen.
+def ksd_body(knee, lean, hy):
+    return OL['st_body'](knee, lean, 0.375, 40.0, hy)
+
+
+def ksd_handle_z(knee, lean=30.0, hy=0.08):
+    from ablauf_carry import _arm_len
+    S = joint(ksd_body(knee, lean, hy), 'upperarmR')
+    L = _arm_len('R') - 1e-4
+    return S[2] - math.sqrt(max(L * L - (-KS_GX - S[0]) ** 2 - (KD_Y - S[1]) ** 2, 0.0))
+
+
+KSD_K, KSD_HY = 106.51, 0.08                   # Hände am Henkel am Boden
+
+
+def ksd_pose(e):
+    e = round(e, 4)
+    return kd_hands(ksd_body(KSD_K + (2.0 - KSD_K) * e, 30.0 * (1 - e), KSD_HY * (1 - e)))
+
+
+def ksd_stand():
+    p = ksd_body(2.0, 0.0, 0.0)
+    for sd in 'LR':
+        p = OL['kb_hang_arm'](p, sd, 0.0, 0.20)
+    h = KS_R + KS_DROP
+    p = {k: v for k, v in p.items() if not k.startswith('KB')}
+    return dict(p, KBRx=0.0, KBRy=KD_Y, KBRz=KS_R, KHAx=-0.075, KHAy=KD_Y, KHAz=h, KHBx=0.075, KHBy=KD_Y, KHBz=h)
+
+
+def ksd_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    A = ksd_stand()
+    keys = [(0, 'A', A), (17, 'G1', lerp_kd(A, ksd_pose(0.0), 0.5)), (34, 'G', ksd_pose(0.0))]
+    keys += [(f, 'U%d' % f, ksd_pose(c((f - 34) / 29))) for f in (41, 48, 56)]
+    keys += [(63, 'O', ksd_pose(1.0)), (73, 'O2', ksd_pose(1.0))]
+    keys += [(f, 'D%d' % f, ksd_pose(1 - c((f - 73) / 24))) for f in (79, 85, 91)]
+    keys.append((97, 'G2', ksd_pose(0.0)))
+    return timed(keys, 121)
+
+
+_KSD, _KSD_KEYS = ksd_poses()
+mv('ex-kettlebell-sumo-deadlift', _KSD,
+   ('Fersen 75 cm, Fußspitzen 40° außen; Kettlebell 24 kg mittig zwischen den Füßen.',
+    {'G': 'Absenken: Knie nach außen über die Füße, Rumpf 30° vor; beide Hände fassen den Henkel.',
+     'U48': 'Aufrichten, der Henkel steigt senkrecht.',
+     'O': 'Oben: Gesäß fest, die Kettlebell hängt zwischen den Beinen.',
+     'D85': 'Absetzen.',
+     'G2': 'Loslassen und aufrichten.'},
+    'Knie über den Füßen, Brust hoch.',
+    'Knie nach innen.'),
+   seq_of(_KSD_KEYS),
+   {'cam': [-1.7, -3.0, 0.90], 'target': [0.0, -0.05, 0.60], 'lens': 32},
+   props=ks_props(KD_GREEN), ground='none',
+   soll={'G': {'rumpf': (30, 3), 'ellbogenR': (2, 3)}, 'O': {'knieR': (2, 3)}})

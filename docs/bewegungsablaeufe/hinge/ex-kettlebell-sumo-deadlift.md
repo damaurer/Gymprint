@@ -17,16 +17,16 @@ Fersen 75 cm, Fußspitzen 40° außen; Kettlebell mittig.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Absenken und Greifen (0,0–1,4 s):** Hüftgelenk 90 → 52 cm, Knie 100° nach außen, Rumpf 30° vor; Hände am Henkel.
-2. **Aufrichten (1,4–2,6 s):** Henkel 28 → 65 cm.
+1. **Absenken und Greifen (0,0–1,4 s):** Hüftgelenk 90 → 49 cm, Knie 106° nach außen (erst dann erreichen die gestreckten Arme den Henkel), Rumpf 30° vor; Hände am Henkel.
+2. **Aufrichten (1,4–2,6 s):** Henkel 32 → 80 cm.
 3. **Oben (2,6–3,0 s):** Gesäß fest.
-4. **Absetzen (3,0–4,0 s).**
+4. **Absetzen (3,0–4,0 s).** Danach loslassen und aufrichten (1,0 s), damit die Schleife im Stand beginnt.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Henkel | 28 cm | 65 cm | senkrecht |
+| Henkel | 32 cm | 80 cm | senkrecht |
 
 ## Bleibt ruhig
 
