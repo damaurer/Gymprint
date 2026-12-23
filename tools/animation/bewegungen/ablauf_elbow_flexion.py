@@ -1899,3 +1899,34 @@ mv('ex-incline-inner-biceps-curl', _IBI,
    seq_of(_IBI_SEQ), cam_front_right(0, 0.90, dist=3.0, target=(0.0, 0.15, 0.70)), props=ib_props(),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 33), 'tol': 4}},
          'O': {'ellbogenR': IBI_FLEX, 'griffR': {'xyz': (-16.5 - 25, None, 86), 'tol': 3}}})
+
+
+# ---------- #2850 Kong Curl ----------
+# Unterarme 45° einwärts gedreht (turn 135, zwischen Neutral- und Obergriff), Ellbogen 15° gebeugt. Der arbeitende
+# Arm beugt nach vorn innen (35° aus der Vorwärtsrichtung) bis 115°, der Oberarm geht 10° vor: die Hantel kommt
+# genau vor die Brustmitte (130 cm, 15 cm vor dem Brustbein).
+KG_FLEX0, KG_FLEX, KG_IN = 15.0, 115.0, 35.0
+
+
+def kg_arm(p, sd, v):
+    sx = 1 if sd == 'L' else -1
+    a = math.radians(KG_IN)
+    return curl_arm(p, sd, KG_FLEX0 + (KG_FLEX - KG_FLEX0) * v, 135.0, fwd=10.0 * v,
+                    bend=[-sx * math.sin(a), -math.cos(a), 0.0])
+
+
+_KG, _KG_SEQ = track(lambda v: kg_arm(kg_arm(ef_stand(), 'R', v[0]), 'L', v[1]), ('A', (0.0, 0.0)),
+                     [('RO', 24, (1.0, 0.0)), ('M', 36, (0.0, 0.0)), ('LO', 24, (0.0, 1.0)), ('A', 36, (0.0, 0.0))])
+mv('ex-kong-curl', _KG,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 10 kg, Unterarme 45° einwärts gedreht (zwischen Hammer- und '
+    'Obergriff), Ellbogen 15° gebeugt, Hanteln 82 cm.',
+    {'RO': 'Rechte Hantel mit dem Daumen voran schräg zur Brustmitte: Ellbogen 115°, Hantel 130 cm, 15 cm vor dem '
+           'Brustbein.',
+     'M': 'Zurück in die Ausgangslage.',
+     'LO': 'Links genauso.',
+     'A': 'Zurück.'},
+    'Rumpf, Oberarm der ruhenden Seite.', 'Füße flach am Boden.'),
+   seq_of(_KG_SEQ), cam_front_right(0, 1.20, dist=3.0, target=(0.0, -0.05, 1.10)),
+   props=dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': KG_FLEX0, 'griffR': {'xyz': (None, None, 82 + STAND_DZ), 'tol': 4}},
+         'RO': {'ellbogenR': KG_FLEX, 'griffR': {'xyz': (0, None, 130 + STAND_DZ), 'tol': 3}}})
