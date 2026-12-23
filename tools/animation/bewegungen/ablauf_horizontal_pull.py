@@ -706,3 +706,66 @@ mv('ex-bent-over-two-dumbbell-row', _DRO,
    seq_of(_DRO_KEYS),
    {'cam': [-3.0, 0.0, 0.80], 'target': [0.0, -0.05, 0.70], 'lens': 35},
    props=[{'t': 'dumbbells'}])
+
+
+# ---------- #2601 Rudern im Kniehang an der Klimmzugstange ----------
+# Klimmzugstange 225 cm; Kniekehlen über der Stange (Kniegelenke 5 cm über der Oberkante, 20 cm auseinander),
+# Unterschenkel hängen jenseits der Stange; Obergriff 70 cm. Der Rumpf hängt mit der Brust nach oben schräg unter die
+# Stange, Arme gestreckt (Schultergelenke 165 cm unter den Händen). Zug: Ellbogen beugen, Schultern steigen im Bogen um
+# die Knie, bis die Hüfte 125° gebeugt ist (mehr lässt der Oberschenkel am Bauch nicht zu).
+HMR_K = 2.30
+HMR_SHIN = (0.25, -0.97)
+
+
+def _circle_hip(K, S, a=0.45, b=0.452):
+    """Hüfte (y, z) mit Abstand a zum Knie K und b zu den Schultern S, auf der Seite −y."""
+    dy, dz = S[0] - K[0], S[1] - K[1]
+    d = math.hypot(dy, dz)
+    t = (a * a - b * b + d * d) / (2 * d)
+    h = math.sqrt(max(a * a - t * t, 0.0))
+    m = (K[0] + t * dy / d, K[1] + t * dz / d)
+    c = [(m[0] + h * dz / d, m[1] - h * dy / d), (m[0] - h * dz / d, m[1] + h * dy / d)]
+    return min(c, key=lambda q: q[0])
+
+
+def hmr_pose(sy, sz):
+    from ablauf_lib import body
+    from lib import fk, tilt
+    H = _circle_hip((0.0, HMR_K), (sy, sz))
+    a = math.atan2(-(sy - H[0]), sz - H[1])
+    p = tilt(body((0.0, 0.0, 0.95), 0.0), gx=math.degrees(a))
+    f = fk(p, ROOT0)
+    hm = [(f['thighL'][0][i] + f['thighR'][0][i]) / 2 for i in range(3)]
+    p = dict(p, dy=p['dy'] + H[0] - hm[1], dz=p['dz'] + H[1] - hm[2], dx=p['dx'] - hm[0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        hp = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.10 - hp[0], -hp[1], HMR_K - hp[2]])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, HMR_SHIN[0], HMR_SHIN[1]])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -HMR_SHIN[1] * 0.9, HMR_SHIN[0] + 0.3])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * 0.35, 0.0, 2.234], [sx * 0.5, 0.4, -1.0])
+    return p
+
+
+HMR_START = (0.0, 1.693)                       # Arme gestreckt: Schultergelenke 165 cm
+HMR_TOP = (0.08, 1.90)                         # Hüfte 125°: Schultergelenke 188 cm
+
+
+def hmr_at(e):
+    e = round(e, 4)
+    return hmr_pose(*[HMR_START[i] + (HMR_TOP[i] - HMR_START[i]) * e for i in range(2)])
+
+
+_HMR, _HMR_KEYS = _updown(hmr_at, 24, 7, 41)
+mv('ex-bodyweight-mid-row', _HMR,
+   ('Klimmzugstange 225 cm; Kniekehlen über der Stange zwischen den Händen, Unterschenkel hängen jenseits der Stange; '
+    'Obergriff 70 cm; der Rumpf hängt mit der Brust nach oben schräg unter der Stange (45°), Arme gestreckt, '
+    'Schultergelenke 165 cm.',
+    {'O': 'Ziehen: Ellbogen beugen, Schulterblätter zurück; die Schultern steigen im Bogen um die Knie auf 188 cm, '
+          'bis der Oberschenkel am Bauch ist.',
+     'D47': 'Absenken, bis die Arme gestreckt sind.'},
+    'Kniekehlen an der Stange.',
+    'Mit den Beinen ziehen.'),
+   seq_of(_HMR_KEYS),
+   {'cam': [-2.6, 1.4, 1.90], 'target': [0.0, -0.05, 1.95], 'lens': 40},
+   props=G.klimmzugstange(0.0))

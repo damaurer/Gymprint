@@ -18,7 +18,7 @@ unter der Stange; Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Ziehen (0,0–1,0 s):** Ellbogen beugen, Schulterblätter zurück; Brust steigt zur Stange (Schultergelenke 165 → 210 cm).
+1. **Ziehen (0,0–1,0 s):** Ellbogen beugen, Schulterblätter zurück; die Schultern steigen im Bogen um die Knie (Schultergelenke 165 → 188 cm), bis der Oberschenkel am Bauch liegt (Hüfte 125° gebeugt); weiter zur Stange geht es nicht, solange die Kniekehlen am Platz bleiben.
 2. **Oben (1,0–1,3 s).**
 3. **Absenken (1,3–3,0 s).**
 
@@ -26,7 +26,7 @@ unter der Stange; Arme gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Brustbein | 175 cm | 220 cm | Bogen um die Knie |
+| Schultergelenke | 165 cm | 188 cm | Bogen um die Knie |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Mit den Beinen ziehen.
 
 ## Kamera
 
-Profil von rechts, Höhe 180 cm.
+Von hinten rechts 30° (im Profil verdeckt der Ständer die Figur), Höhe 190 cm.
