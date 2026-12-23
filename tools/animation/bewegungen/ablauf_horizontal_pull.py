@@ -2767,3 +2767,70 @@ mv('ex-seated-v-grip-row', _LSV,
    seq_of(_LSV_KEYS),
    {'cam': [-2.6, -0.45, 0.60], 'target': [0.0, -0.40, 0.35], 'lens': 30},
    props=lsv_props(), ground='floor')
+
+
+# ---------- #2641 Shotgun Row am tiefen Kabelzug ----------
+# Weite Schrittstellung mit Blick zum Turm (+x, tilt gz 90), linker Fuß vorn, Fersen 80 cm in Längsrichtung, vorderes
+# Sprunggelenk 90 cm vor der Rolle (10 cm); Oberkörper 20° vor. Rechter Arm gestreckt in Linie mit dem Kabel, Schulter
+# vorgeschoben, Obergriff (Handfläche unten). Zug: Schulter zurück, Ellbogen nah am Körper nach hinten, die Hand dreht
+# 180° nach außen (Handfläche oben), Griff an die rechte Hüfte (90 cm).
+SGR_FEET = {'L': (0.12, -0.40), 'R': (-0.12, 0.40)}
+SGR_LEAN = 19.0                                 # gemessen Rumpf 20°
+SGR_D = 0.90
+
+
+def sgr_body(e):
+    from lib import tilt
+    p = CX['stand'](SGR_LEAN, SGR_FEET, 15.0, hip_y=0.0, knee_leg='L')
+    p = dict(p, clavR=retract(p, -8.0 * (1 - e) + 6.0 * e)['clavR'])
+    return tilt(p, gz=90.0)
+
+
+def sgr_rolle():
+    return [joint(sgr_body(0.0), 'footL')[0] + SGR_D, joint(sgr_body(0.0), 'thighR')[1], 0.10]
+
+
+SGR_ROLLE = sgr_rolle()
+
+
+def sgr_start():
+    p = sgr_body(0.0)
+    S = joint(p, 'upperarmR')
+    v = [SGR_ROLLE[i] - S[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in v))
+    return [S[i] + (CA['_arm_len']('R') - 1e-4) * v[i] / n for i in range(3)]
+
+
+SGR_A = sgr_start()
+
+
+def sgr_pose(e):
+    e = round(e, 4)
+    p = sgr_body(e)
+    H = joint(p, 'thighR')
+    b = [H[0] + 0.05, H[1] - 0.13, 0.90]
+    c = [b[0] + 0.15, b[1], SGR_A[2]]
+    t = [(1 - e) ** 2 * SGR_A[i] + 2 * e * (1 - e) * c[i] + e * e * b[i] for i in range(3)]
+    p = CA['arm_exact'](p, 'R', t, [-1.0, -0.3, -0.5])
+    return CA['twist_arms'](p, -90.0 + 180.0 * e, 'R')
+
+
+def sgr_props():
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm([round(v, 4) for v in SGR_ROLLE], 'links', 'handR', last=2),
+                      round(math.dist(SGR_ROLLE, _grip(sgr_pose(0.0), 'R')), 4)) + [
+        {'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+_SGR, _SGR_KEYS = _updown(sgr_pose, 22, 7, 38)
+mv('ex-shotgun-row', _SGR,
+   ('Weite Schrittstellung mit Blick zum Kabelturm (Rolle unten), linker Fuß vorn, 90 cm vor der Rolle; Oberkörper 20° '
+    'vor; rechter Arm gestreckt in Linie mit dem Kabel, Schulter vorgeschoben, Einhandgriff mit der Handfläche nach unten.',
+    {'O': 'Ziehen: Schulter zurück, Ellbogen nah am Körper nach hinten, die Hand dreht 180° nach außen (Handfläche oben); '
+          'Griff an die rechte Hüfte (90 cm); kurz halten.',
+     'D37': 'Zurück, bis der Arm gestreckt zur Rolle zeigt.'},
+    'Becken, Rumpf.',
+    'Rumpf dreht weit mit.'),
+   seq_of(_SGR_KEYS),
+   {'cam': [0.35, -3.3, 1.00], 'target': [0.35, 0.0, 0.85], 'lens': 32},
+   props=sgr_props())

@@ -13,8 +13,9 @@ zurückziehen, Ellbogen beugen und dabei die Hand nach außen drehen.
 
 ## Ausgangsposition
 
-Weite Schrittstellung 90 cm vor dem Turm, linker Fuß vorn (Fersen 80 cm in Längsrichtung); Oberkörper 20° vor; rechter Arm
-gestreckt nach vorn unten, Griff 60 cm, Handfläche nach unten, Schulter vorgeschoben.
+Weite Schrittstellung 90 cm vor dem Turm, linker Fuß vorn (Fersen 80 cm in Längsrichtung); Oberkörper 20° vor (Schultergelenke 128 cm);
+rechter Arm gestreckt in Linie mit dem Kabel nach vorn unten, Griff 84 cm (tiefer reicht der gestreckte Arm bei 20°
+nicht), Handfläche nach unten, Schulter vorgeschoben.
 
 ## Ablauf (eine Wiederholung je Seite 2,8 s)
 
@@ -27,7 +28,7 @@ gestreckt nach vorn unten, Griff 60 cm, Handfläche nach unten, Schulter vorgesc
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 60 cm, vorn | 90 cm, an der Hüfte | schräg nach hinten oben, mit Drehung |
+| Griff | 84 cm, vorn | 90 cm, an der Hüfte | nach hinten, leicht nach oben, mit Drehung |
 
 ## Bleibt ruhig
 

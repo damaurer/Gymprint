@@ -3481,7 +3481,7 @@
   "motion": "m-shinbox"
  },
  "ex-shotgun-row": {
-  "motion": "m-shotgun-row"
+  "motion": "a-shotgun-row"
  },
  "ex-shoulder-circles": {
   "motion": "m-shoulder-roll"
