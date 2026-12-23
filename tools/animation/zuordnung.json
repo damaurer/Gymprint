@@ -287,7 +287,7 @@
   "motion": "m-rear-delt-row-wide"
  },
  "ex-barbell-reverse-wrist-curl": {
-  "motion": "m-wrist-curl-seated"
+  "motion": "a-barbell-reverse-wrist-curl"
  },
  "ex-barbell-rollout-from-bench": {
   "motion": "a-barbell-rollout-from-bench"
@@ -332,7 +332,7 @@
   "motion": "a-barbell-walking-lunge"
  },
  "ex-barbell-wrist-curl": {
-  "motion": "m-wrist-curl-seated"
+  "motion": "a-barbell-wrist-curl"
  },
  "ex-barbellcurl": {
   "motion": "m-curl-stand"
