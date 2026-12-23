@@ -1003,7 +1003,7 @@ mv('ex-chest-supported-row-machine', _RMC,
    ('Rudermaschine, Brustpolster 20° vorgeneigt; Sitz 55 cm, Brust am Polster, Füße flach am Boden; Arme gestreckt '
     'schräg nach vorn unten an den senkrechten Griffen.',
     {'O': 'Ziehen: Griffe im Bogen nach hinten oben bis neben die Rippen, Ellbogen nach hinten; halten.',
-     'D53': 'Zurück, bis die Arme gestreckt sind.'},
+     'D43': 'Zurück, bis die Arme gestreckt sind.'},
     'Brust am Polster.',
     'Brust hebt ab.'),
    seq_of(_RMC_KEYS),
@@ -2103,7 +2103,7 @@ mv('ex-machine-row', _MR,
    ('Rudermaschine, Brustpolster senkrecht; Sitz 55 cm, Brust am Polster, Füße flach am Boden; Arme gestreckt nach '
     'vorn an den senkrechten Griffen (Neutralgriff) auf Brustwarzenhöhe.',
     {'O': 'Ziehen: Griffe 45 cm fast waagrecht heran bis neben die Rippen, Ellbogen eng nach hinten; halten.',
-     'D53': 'Zurück, bis die Arme gestreckt sind.'},
+     'D43': 'Zurück, bis die Arme gestreckt sind.'},
     'Brust am Polster.',
     'Brust löst sich.'),
    seq_of(_MR_KEYS),
@@ -2462,7 +2462,7 @@ mv('ex-pullback', _PB,
     'Knie 20°, Oberkörper 60° vor, Rücken gerade; Arme gestreckt in Linie mit dem Kabel schräg nach vorn unten.',
     {'O': 'Ziehen und Aufrichten: die Hüfte streckt bis senkrecht, zugleich ziehen die Ellbogen nach hinten; Griffe an '
           'den Bauch (100 cm); halten.',
-     'D59': 'Zurück: Arme strecken, Oberkörper 60° vor.'},
+     'D48': 'Zurück: Arme strecken, Oberkörper 60° vor.'},
     'Rücken gerade, Füße.',
     'Rundrücken.'),
    seq_of(_PB_KEYS),
@@ -2540,3 +2540,22 @@ mv('ex-ring-row', _RR,
    seq_of(_RR_KEYS),
    {'cam': [-3.0, 1.30, 0.90], 'target': [0.0, 0.70, 0.70], 'lens': 26},
    props=G.rack(0.0, rr_anchor('R')[1], ablage=0.30) + G.turnringe({sd: rr_anchor(sd) for sd in 'LR'}))
+
+
+# ---------- #2635 Langhantelrudern ----------
+# Wie #2592 (br_body, Oberkörper 45°), Obergriff 55 cm; Stange an den Bauch unter dem Nabel; unten lösen sich die
+# Schulterblätter kurz.
+_ROW_P, _ROW_K = _updown(lambda e: br_pose(e, 0.10, 0.275), 19, 7, 36)
+_ROW_P['P'] = br_pose(0.0, 0.10, 0.275)
+mv('ex-row', _ROW_P,
+   ('Langhantel 60 kg (Scheiben Ø 45 cm); Fersen 30 cm, Knie 20°, Hüfte zurück, Oberkörper 45° vor, Rücken gerade; '
+    'Obergriff 55 cm, Arme hängen senkrecht, Stange über dem Mittelfuß.',
+    {'O': 'Ziehen: Ellbogen nach hinten oben am Rumpf vorbei, Schulterblätter zusammen; Stange fast senkrecht an den '
+          'Bauch unter dem Nabel (88 cm); kurz halten.',
+     'D33': 'Absenken auf derselben Bahn, bis die Arme gestreckt sind.',
+     'P': 'Unten: Schulterblätter lösen sich, Stange hängt.'},
+    'Oberkörper 45°, Knie, Füße, Kopf.',
+    'Aufrichten; Rundrücken; Stange wippt über die Knie.'),
+   seq_of(_ROW_K + [('P', 5)]),
+   {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.80], 'lens': 32},
+   props=G.langhantel('BB', scheibe=BR_PLATE))

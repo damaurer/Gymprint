@@ -3265,7 +3265,7 @@
   "motion": "m-stick-behind"
  },
  "ex-row": {
-  "motion": "m-row-bar"
+  "motion": "a-row"
  },
  "ex-rowing-lying-on-bench": {
   "motion": "m-row-prone-bench"
