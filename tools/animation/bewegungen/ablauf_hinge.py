@@ -673,16 +673,23 @@ def gbr_trunk(hz, lean):
     return dict(p, dy=p.get('dy', 0.0) - sh[1], dz=p.get('dz', 0.0) + hz - h[2]), sh[2] - h[2]
 
 
-def gbr_body(hz, ank_y, arms=True):
+def gbr_body(hz, ank_y, arms=True, ax=0.14):
     from ablauf_carry import arm_exact
     from ablauf_lib import ankle_to
     lean = _bis(lambda l: gbr_trunk(hz, l)[1] + hz - GBR_SH, -150.0, -60.0)
     p = gbr_trunk(hz, lean)[0]
     hy = joint(p, 'thighR')[1]
     for sd, sx in (('L', 1), ('R', -1)):
-        p = ankle_to(p, sd, [sx * 0.14, ank_y, 0.088], pole=(sx * 0.1, -1.0, 0.8))
+        p = ankle_to(p, sd, [sx * ax, ank_y, 0.088], pole=(sx * 0.1, -1.0, 0.8))
     bar = [0.0, hy + GBR_BAR[0], hz + GBR_BAR[1]]
-    if arms:
+    if arms == 'floor':                         # Arme gestreckt neben dem Körper, Handflächen unten
+        sh = joint(p, 'upperarmR')
+        for sd, sx in (('L', 1), ('R', -1)):
+            d = [sx * 0.16, -1.0, -(sh[2] - 0.035) / 0.60]
+            for b in ('upperarm', 'forearm'):
+                p[b + sd] = dir_to(b + sd, d)
+            p['hand' + sd] = dir_to('hand' + sd, [sx * 0.12, -1.0, -0.06])
+    elif arms:
         for sd, sx in (('L', 1), ('R', -1)):
             p = arm_exact(p, sd, [sx * 0.30, bar[1], bar[2]], [sx * 0.8, 0.3, 0.5])
     return dict(p, BBx=0.0, BBy=bar[1], BBz=bar[2])
@@ -714,3 +721,28 @@ mv('ex-barbell-glute-bridge', _GBR,
    {'cam': [-2.3, -1.7, 1.45], 'target': [0.0, -0.50, 0.20], 'lens': 32},
    props=gbr_props(), ground='floor',
    soll={'A': {'knieR': (90, 3)}})
+
+
+# ---------- #2498 Butt Lift (Brücke) ----------
+# Wie die Glute Bridge ohne Last: Arme neben dem Körper, Fersen 40 cm auseinander; 1,0 s hoch, 1,0 s halten, 1,4 s ab.
+BL_ANK_Y = GBR_ANK_Y
+
+
+def blb_pose(e):
+    return gbr_body(round(0.10 + 0.18 * e, 4), BL_ANK_Y, arms='floor', ax=0.20)
+
+
+_BLB, _BLB_KEYS = _updown(blb_pose, 24, 24, 34)
+mv('ex-butt-lift-bridge', _BLB,
+   ('Rückenlage auf der Matte, Knie 90°, Füße flach, Fersen 40 cm auseinander; Arme neben dem Körper, Handflächen '
+    'unten.',
+    {'U10': 'Das Becken hebt.',
+     'O': 'Oben: Becken 28 cm, Schultern, Hüfte und Knie fast in einer Linie.',
+     'O2': 'Eine Sekunde halten.',
+     'D62': 'Senken.'},
+    'Schultern, Füße.',
+    'Hohlkreuz oben.'),
+   seq_of(_BLB_KEYS),
+   {'cam': [-3.0, -0.65, 0.40], 'target': [0.0, -0.55, 0.20], 'lens': 32},
+   props=[G.matte((0.0, -0.45), 'y')], ground='floor',
+   soll={'A': {'knieR': (90, 4)}})
