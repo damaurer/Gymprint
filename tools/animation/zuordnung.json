@@ -2825,7 +2825,7 @@
   "motion": "m-wrist-curl-bench"
  },
  "ex-parallel-bar-dip": {
-  "motion": "m-dip-bars"
+  "motion": "a-parallel-bar-dip"
  },
  "ex-parallel-bar-hold": {
   "motion": "m-parallel-bar-hold"

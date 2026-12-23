@@ -12,7 +12,9 @@ Barren-Dips: Stütz am Barren, Körper senken bis die Oberarme waagrecht sind, h
 
 ## Ausgangsposition
 
-Wie [Dips](ex-dips.md).
+Stütz auf den Holmen, Neutralgriff, Arme gestreckt; Schultergelenke 183 cm, senkrecht über den Händen, tief und weg
+von den Ohren; Oberkörper 5° vor; Knie 90° gebeugt, Füße hinten gekreuzt (rechter auf dem linken), 72 cm über dem
+Boden (Knie 88 cm). Wie [Dips](ex-dips.md).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,8 +27,8 @@ Wie [Dips](ex-dips.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 179 cm | 150 cm, auf Höhe der Ellbogen | senkrecht, beim Vorneigen 8 cm nach vorn |
-| Ellbogen | gestreckt neben dem Rumpf | 150 cm, 90°, hinter dem Rumpf | Bogen nach hinten |
+| Schultern | 183 cm | 154 cm, auf Höhe der Ellbogen | geradlinig 28 cm nach vorn (Oberarm waagrecht vor den Händen) |
+| Ellbogen | gestreckt neben dem Rumpf | 154 cm, 90°, über den Händen, hinter dem Rumpf | Bogen nach hinten |
 
 ## Bleibt ruhig
 
@@ -38,4 +40,4 @@ Schultern zu den Ohren; zu tief; Schwung aus den Beinen.
 
 ## Kamera
 
-Profil von rechts, Höhe 140 cm.
+Vorn rechts 20°, Höhe 140 cm (im Profil verdecken die Holme die Arme).

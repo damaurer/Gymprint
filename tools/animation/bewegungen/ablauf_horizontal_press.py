@@ -4567,3 +4567,20 @@ mv('ex-one-arm-kettlebell-floor-press', _OKF,
    seq_of(_OKF_KEYS),
    {'cam': [-1.9, -1.2, 0.9], 'target': [0.0, 0.40, 0.25], 'lens': 35},
    props=[G.matte((0.0, 0.35), laengs='y')] + HP['kr_props'](('KR',), OL['KB_YELLOW']))
+
+
+# ---------- #2997 Barren-Dips ----------
+# Gleiche Bewegung wie #2952 (_DPX: dip_*, Holmmitten 50 cm, Füße hinten gekreuzt, Oberkörper 5° → 15° vor).
+mv('ex-parallel-bar-dip', _DPX,
+   ('Dip-Barren, Holme 125 cm hoch, Mitten 50 cm auseinander; Stütz mit gestreckten Armen, Neutralgriff, Schultern '
+    'tief (Schultergelenke 183 cm über den Händen), Oberkörper 5° vor; Knie 90° gebeugt, Füße hinten gekreuzt.',
+    {'O': 'Unten: Oberarme waagrecht nach hinten, Ellbogen 90°, Unterarme senkrecht über den Händen; Schultergelenke '
+          '154 cm, 28 cm vor den Händen; Oberkörper 15° vor.',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken bis zur Streckung, Schultern bleiben tief.',
+     'P': 'Oben kurz halten.'},
+    'Beine, Becken schwingt nicht.',
+    'Schultern zu den Ohren; zu tief; Schwung aus den Beinen.'),
+   seq_of(_DPX_KEYS),
+   {'cam': [-3.0, -1.2, 1.40], 'target': [0.0, 0.05, 1.10], 'lens': 34},
+   props=G.dip_barren(DPX_GX, 0.0))
