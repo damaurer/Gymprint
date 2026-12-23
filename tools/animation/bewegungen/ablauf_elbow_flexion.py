@@ -2875,3 +2875,44 @@ mv('ex-seated-close-grip-concentration-barbell-curl', _SCC,
    seq_of(_SCC_SEQ), CC_CAM, props=G.flachbank(0.0, 0.05, laengs='x') + kurze_stange(),
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (-10, None, 19), 'tol': 3}},
          'O': {'ellbogenR': 140, 'ellbogenL': 140, 'griffR': {'xyz': (-10, None, 77), 'tol': 3}}})
+
+
+# ---------- #2881 Kurzhantelcurl im Sitz ----------
+# Sitz am Ende der Flachbank (Bank längs nach hinten), Füße flach; Arme hängen neben der Bank, Handflächen nach vorn.
+# Die Oberarme sind 15° abgespreizt: im Untergriff liegen die Hantelachsen quer, die inneren Köpfe stäken bei senkrecht
+# hängenden Armen im Polster.
+SD_OUT = 15.0
+
+
+def sd_flex(z):
+    lo, hi = 90.0, 160.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(curl_arm(bench_sit(0.0), 'R', m, 0.0, out=SD_OUT), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+def sd_pose(v, flex):
+    p = bench_sit(0.0)
+    for sd in 'RL':
+        p = curl_arm(p, sd, flex * v, 0.0, out=SD_OUT)
+    return p
+
+
+SD_FLEX = sd_flex(1.01)
+_SDC, _SDC_SEQ = track(lambda v: sd_pose(v, SD_FLEX), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-seated-dumbbell-curl', _SDC,
+   ('Sitz am Ende der Flachbank (44 cm), Füße flach; Schultergelenke 105 cm; Arme hängen gestreckt neben der Bank, 15° '
+    'abgespreizt, Handflächen nach vorn; Kurzhanteln 10 kg, Griffe 43 cm.',
+    {'O': f'Beide Ellbogen beugen auf {SD_FLEX:.0f}°, die Hanteln steigen im Halbkreis bis 101 cm vor die Schultern; '
+          'kurz halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_SDC_SEQ), cam_front_right(30, 1.00, dist=3.0, target=(0.0, 0.0, 0.75)),
+   props=G.flachbank(0.0, 0.50) + dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (0, 3), 'schulterR': {'xyz': (None, None, 105), 'tol': 3},
+               'griffR': {'xyz': (None, None, 43), 'tol': 3}},
+         'O': {'ellbogenR': SD_FLEX, 'griffR': {'xyz': (None, None, 101), 'tol': 2}}})
