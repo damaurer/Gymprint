@@ -13,12 +13,12 @@ Knie bis Schulter waagrecht ist.
 
 ## Ausgangsposition
 
-Schulterblätter auf der Ballkuppe (60 cm hoch), Füße flach hüftbreit, Hüfte hängt (Hüftgelenk 30 cm), Knie 100°; Hände
+Schulterblätter auf der Ballkuppe (60 cm hoch), Füße flach hüftbreit, Hüfte hängt (Hüftgelenk 33 cm), Knie 100°; Hände
 vor der Brust gekreuzt.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Heben (0,0–1,0 s):** Becken 30 → 55 cm, Knie 90°, Rumpf waagrecht.
+1. **Heben (0,0–1,0 s):** Becken 33 → 59 cm, Knie 90°, Schulter, Hüfte und Knie in einer Linie (Rumpf 14° zur Hüfte fallend; waagrecht ginge auf dem 63 cm hohen Ball nur mit Knie 60°).
 2. **Pause (1,0–1,6 s).**
 3. **Senken (1,6–3,2 s).**
 
@@ -26,7 +26,7 @@ vor der Brust gekreuzt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 30 cm | 55 cm | Bogen |
+| Hüftgelenk | 33 cm | 59 cm | Bogen |
 
 ## Bleibt ruhig
 

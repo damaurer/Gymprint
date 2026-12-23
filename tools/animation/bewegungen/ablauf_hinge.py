@@ -3189,3 +3189,35 @@ mv('ex-one-legged-cable-kickback', _OK,
                     round(math.dist(_GK_ROLLE, (_OK['A']['CUFx'], _OK['A']['CUFy'], _OK['A']['CUFz'])), 4))
    + [G.rohr('p:CU0', 'p:CU1', 0.045, '#202329')],
    ground='none', soll={'A': {'knieL': (15, 2), 'knieR': (10, 3)}, 'O': {'knieL': (15, 2), 'huefteR': (35, 3)}})
+
+
+# ---------- #2550 Beckenheben mit Schultern auf dem Gymnastikball ----------
+# Wie Beckenheben mit Schultern auf der Bank (#2512, ht_body): Gymnastikball Ø 65 cm (63 cm hoch, unter dem Rücken 5 cm
+# eingedrückt), Schulterblätter auf der Kuppe (60 cm), Schultergelenke PB_SH; Arme vor der Brust gekreuzt. Oben Knie
+# 90° und Schulter, Hüfte und Knie fast in einer Linie (Hüfte 5°); der Rumpf fällt dabei 14° zur Hüfte (waagrecht ginge
+# nur mit Knie 60°). Unten Knie 100°.
+PB_SH = 0.72
+PB_R = 0.315
+PB_Z = (0.33, 0.585)
+PB_ANK_Y = -0.877                               # Knie 90° oben (gelöst)
+
+
+def pb_pose(hz):
+    p = CF['bf_arms'](ht_body(round(hz, 4), PB_ANK_Y, sh=PB_SH, ax=0.10), 0.0)
+    S = joint(p, 'upperarmR')
+    return dict(p, BALLx=0.0, BALLy=S[1] + 0.13, BALLz=PB_R)     # Rücken liegt unten und oben am Ball an
+
+
+_PB, _PB_KEYS = _updown(lambda e: pb_pose(PB_Z[0] + (PB_Z[1] - PB_Z[0]) * e), 24, 14, 39)
+mv('ex-physioball-hip-bridge', _PB,
+   ('Schulterblätter auf der Kuppe eines Gymnastikballs (Ø 65 cm), Füße flach hüftbreit, Hüfte hängt (Hüftgelenk 33 '
+    'cm), Knie 100°; Hände vor der Brust gekreuzt.',
+    {'U10': 'Über die Fersen drücken: das Becken steigt, der Ball bleibt liegen.',
+     'O': 'Oben: Knie 90°, Schulter, Hüfte und Knie in einer Linie; kurz halten.',
+     'D54': 'Senken.'},
+    'Ball (rollt nicht), Füße.',
+    'Ball rollt weg.'),
+   seq_of(_PB_KEYS),
+   {'cam': [-3.2, -0.9, 0.60], 'target': [0.0, -0.40, 0.45], 'lens': 32},
+   props=[{'t': 'ball', 'r': PB_R, 'pt': 'BALL', 'color': '#3B4A6B'}], ground='none',
+   soll={'A': {'knieR': (100, 3)}, 'O': {'knieR': (90, 3), 'huefteR': (5, 3)}})

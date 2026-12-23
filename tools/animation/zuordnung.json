@@ -2865,7 +2865,7 @@
   "motion": "m-row-landmine-perp"
  },
  "ex-physioball-hip-bridge": {
-  "motion": "m-hip-bridge-ball"
+  "motion": "a-physioball-hip-bridge"
  },
  "ex-pigeonpose": {
   "motion": "m-pigeon"
