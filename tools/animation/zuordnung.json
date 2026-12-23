@@ -3463,7 +3463,7 @@
   "motion": "m-tri-overhead-seated"
  },
  "ex-seated-two-arm-palms-up-low-pulley-wrist-curl": {
-  "motion": "m-wrist-curl-seated"
+  "motion": "a-seated-two-arm-palms-up-low-pulley-wrist-curl"
  },
  "ex-seated-v-grip-row": {
   "motion": "a-seated-v-grip-row"

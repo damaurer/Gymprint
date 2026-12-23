@@ -3044,3 +3044,30 @@ mv('ex-seated-palms-down-barbell-wrist-curl', _SPD,
     'Unterarme auf den Oberschenkeln.', 'Füße flach am Boden; Finger bleiben geschlossen.'),
    seq_of(_SPD_SEQ), WC_CAM, props=wc_props(),
    soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 48)}, 'U': {'griffR': (None, None, 61)}})
+
+
+# ---------- #2889 Handgelenkcurl im Sitz am Kabelzug ----------
+# Sitz wie #2887 am Ende der Flachbank, die längs 60 cm vor dem Turm steht (Rolle tief, gerade Stange); Untergriff 35 cm.
+def wcc_pose(w, pt='BB'):
+    p = wc_body()
+    for sd in 'RL':
+        p = arm_wrist(p, sd, wc_wrist(p, sd, half=0.175), [0.0, 0.4, -1.0], [0.0, 0.0, 1.0], round(w, 3))
+    gl, gr = grip(p, 'L'), grip(p, 'R')
+    return dict(p, **{pt + 'x': 0.0, pt + 'y': round((gl[1] + gr[1]) / 2, 4), pt + 'z': round((gl[2] + gr[2]) / 2, 4)})
+
+
+WCC_ROLLE = [0.0, round(0.50 - 0.61 - 0.60, 3), 0.10]
+_WCC, _WCC_SEQ = track(wcc_pose, ('A', 0.0), [('D', 24, -60.0), ('U', 24, 70.0), ('U2', 10, 70.0), ('A', 14, 0.0)])
+mv('ex-seated-two-arm-palms-up-low-pulley-wrist-curl', _WCC,
+   ('Flachbank längs, vorderes Ende 60 cm vor dem Kabelturm (Rolle tief, 10 cm; gerade Stange). Sitz am Bankende mit '
+    'Blick zum Turm, Füße 34 cm auseinander, Oberkörper 46° vor; Unterarme liegen der Länge nach auf den '
+    'Oberschenkeln, Handgelenke 3 cm vor den Knien; Untergriff 35 cm; das Seil läuft schräg vom Turm zur Stange.',
+    {'D': 'Handgelenke 60° nach unten, die Stange sinkt auf 47 cm; der Zug zieht sie leicht zum Turm.',
+     'U': 'Handgelenke beugen bis 70° nach oben (62 cm); kurz halten.',
+     'A': 'Zurück in die Mitte.'},
+    'Unterarme auf den Oberschenkeln.', 'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_WCC_SEQ), {'cam': [-2.4, 0.6, 1.1], 'target': [0.0, -0.15, 0.6], 'lens': 40},
+   props=G.flachbank(0.0, 0.50, laengs='y')
+   + turm_vorn(WCC_ROLLE, 'p:BB', round(math.dist(WCC_ROLLE, [_WCC['A']['BB' + k] for k in 'xyz']), 4), last=1)
+   + kabel_stange(),
+   soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
