@@ -408,6 +408,40 @@ def bp_bar(p, gx, e, low=BP_LOW, yb=None):
     return [0.0, t[1] + (yb - t[1]) * e ** 0.6, t[2] + (low - t[2]) * e]
 
 
+def bp_reach(p, sd, x, y):
+    """Höhe, bis zu der der gestreckte Arm sd die Griffmitte bei (x, y) hebt."""
+    S = joint(p, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    return S[2] + math.sqrt(L * L - (x - S[0]) ** 2 - (y - S[1]) ** 2)
+
+
+def bp_level_top(p, gx):
+    """Stange oben waagrecht, beide Arme gestreckt: das linke Schultergelenk des Modells liegt etwas höher und der linke
+    Arm ist etwas länger, mittig gegriffen bliebe der linke Ellbogen 20° gebeugt. Die Stangenmitte rückt deshalb so weit
+    zur Seite (dx, etwa 2 cm nach links, höchstens 3 cm), bis beide Arme dieselbe Höhe erreichen; was dann noch fehlt,
+    gleicht bp_level_dz an der linken Hand aus."""
+    m = bp_shoulders(p)
+    lo, hi = -0.03, 0.03
+    for _ in range(30):
+        dx = (lo + hi) / 2
+        d = bp_reach(p, 'L', dx + gx, m[1]) - bp_reach(p, 'R', dx - gx, m[1])
+        lo, hi = (dx, hi) if d > 0 else (lo, dx)
+    return [dx, m[1], min(bp_reach(p, 'L', dx + gx, m[1]), bp_reach(p, 'R', dx - gx, m[1]))]
+
+
+def bp_level_dz(p, gx):
+    """Oben: so viel höher reicht die linke Hand gestreckt als die Stange bei bp_level_top (0 bis auf enge Griffe)."""
+    t = bp_level_top(p, gx)
+    return bp_reach(p, 'L', t[0] + gx, t[1]) - t[2]
+
+
+def bp_bar_level(p, gx, e, low=BP_LOW, yb=None):
+    """Wie bp_bar, oben über bp_level_top (beide Arme gestreckt); unten mittig."""
+    t = bp_level_top(p, gx)
+    yb = bp_bottom_y(p, gx, low) if yb is None else yb
+    return [t[0] * (1 - e), t[1] + (yb - t[1]) * e ** 0.6, t[2] + (low - t[2]) * e]
+
+
 def bp_props(p, bar_y_rack, ablage=0.60):
     """Rack mit J-Haken auf 105 cm (vordere Pfosten über den Augen), Sicherheitsablagen; Flachbank, Kopfende 5 cm hinter
     dem Kopf."""
@@ -423,7 +457,7 @@ BP_YB = bp_bottom_y(_BP_P, BP_GX)
 
 def bp_pose(e):
     e = round(e, 4)
-    return bp_arms(_BP_P, bp_bar(_BP_P, BP_GX, e, yb=BP_YB), BP_GX, BP_YB)
+    return bp_arms(_BP_P, bp_bar_level(_BP_P, BP_GX, e, yb=BP_YB), BP_GX, BP_YB)
 
 
 _BP, _BP_KEYS = _updown(bp_pose, 34, 5, 24)
@@ -695,17 +729,19 @@ mv('ex-bench-dips', _BDB,
 BPN_GX = 0.20
 BPN_EX = 0.25
 BPN_YB = bp_bottom_y(_BP_P, BPN_GX)
+BPN_DZ = bp_level_dz(_BP_P, BPN_GX)            # enger Griff: linke Hand oben 6 mm höher, Stange kaum schräg
 
 
 def bpn_pose(e):
     e = round(e, 4)
-    bar = bp_bar(_BP_P, BPN_GX, e, yb=BPN_YB)
+    bar = bp_bar_level(_BP_P, BPN_GX, e, yb=BPN_YB)
     l1, l2 = bp_lengths()
     p = _BP_P
     for sd, sx in (('L', 1), ('R', -1)):
         S = joint(p, 'upperarm' + sd)
         E = [sx * BPN_EX, BPN_YB, BP_LOW - l2]
-        p = CA['arm_exact'](p, sd, [bar[0] + sx * BPN_GX, bar[1], bar[2]], [E[i] - S[i] for i in range(3)])
+        z = bar[2] + (BPN_DZ * (1 - e) if sd == 'L' else 0.0)
+        p = CA['arm_exact'](p, sd, [bar[0] + sx * BPN_GX, bar[1], z], [E[i] - S[i] for i in range(3)])
     return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
 
 
@@ -767,12 +803,8 @@ BPP_YB = bp_bottom_y(_BPP_P, BPP_GX, BPP_LOW)
 
 
 def bpp_top():
-    """Stange oben über den Schultergelenken, so hoch, wie der kürzere Arm gestreckt reicht."""
-    m = bp_shoulders(_BPP_P)
-    z = min(joint(_BPP_P, 'upperarm' + s)[2] + math.sqrt((CA['_arm_len'](s) - 1e-4) ** 2
-                                                         - (BPP_GX - abs(joint(_BPP_P, 'upperarm' + s)[0])) ** 2)
-            for s in 'LR')
-    return [0.0, m[1], z]
+    """Stange oben über den Schultergelenken, beide Arme gestreckt (bp_level_top)."""
+    return bp_level_top(_BPP_P, BPP_GX)
 
 
 BPP_TOP = bpp_top()
@@ -781,7 +813,7 @@ BPP_TOP = bpp_top()
 def bpp_pose(e):
     e = round(e, 4)
     t = BPP_TOP
-    bar = [0.0, t[1] + (BPP_YB - t[1]) * e ** 0.6, t[2] + (BPP_LOW - t[2]) * e]
+    bar = [t[0] * (1 - e), t[1] + (BPP_YB - t[1]) * e ** 0.6, t[2] + (BPP_LOW - t[2]) * e]
     return bp_arms(_BPP_P, bar, BPP_GX, BPP_YB, low=BPP_LOW)
 
 
@@ -815,7 +847,7 @@ BPB_PLATE = (0.225, 0.045, '#2A2E37')
 
 def bpb_pose(e):
     e = round(e, 4)
-    return bp_arms(_BP_P, bp_bar(_BP_P, BPB_GX, e, yb=BPB_YB), BPB_GX, BPB_YB)
+    return bp_arms(_BP_P, bp_bar_level(_BP_P, BPB_GX, e, yb=BPB_YB), BPB_GX, BPB_YB)
 
 
 def bpb_bands(peg_y, farbe='#16181D', breit=0.022):
@@ -863,7 +895,7 @@ HG = _load('ablauf_hinge')
 
 def bpc_pose(e):
     e = round(e, 4)
-    return bp_arms(_BP_P, bp_bar(_BP_P, BPC_GX, e, yb=BPC_YB), BPC_GX, BPC_YB)
+    return bp_arms(_BP_P, bp_bar_level(_BP_P, BPC_GX, e, yb=BPC_YB), BPC_GX, BPC_YB)
 
 
 def bpc_props(y_floor):

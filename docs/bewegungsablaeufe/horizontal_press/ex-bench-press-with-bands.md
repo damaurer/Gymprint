@@ -17,7 +17,7 @@ hinauf um die Hülse außen neben der Scheibe; die Schlaufe geht mit der Stange 
 
 Wie [Bankdrücken mit mittlerem Griff](ex-barbell-bench-press-medium-grip.md): Rückenlage auf der Bank, Augen unter der
 Stange, Füße flach, Knie 90°, Schultergelenke 54 cm; Obergriff 62 cm, Arme gestreckt über den Schultergelenken
-(Stange 112 cm).
+(Stange 113 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -30,7 +30,7 @@ Stange, Füße flach, Knie 90°, Schultergelenke 54 cm; Obergriff 62 cm, Arme ge
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 112 cm, über den Schultern | 68 cm, auf der unteren Brust (Brustbeinspitze) | leicht schräger Bogen (J-Form), 18 cm nach Fußrichtung unten |
+| Stange | 113 cm, über den Schultern | 68 cm, auf der unteren Brust (Brustbeinspitze) | leicht schräger Bogen (J-Form), 18 cm nach Fußrichtung unten |
 | Ellbogen | seitlich gestreckt | 36 cm, neben der Bank unter dem Polster (Unterarme senkrecht) | Bogen nach unten außen |
 
 ## Bleibt ruhig
