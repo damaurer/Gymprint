@@ -1125,7 +1125,7 @@
   "motion": "a-dip-machine"
  },
  "ex-dips": {
-  "motion": "m-dip-bars"
+  "motion": "a-dips"
  },
  "ex-dips-between-two-benches": {
   "motion": "a-dips-between-two-benches"

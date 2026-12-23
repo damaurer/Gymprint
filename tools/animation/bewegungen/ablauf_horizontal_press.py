@@ -2554,3 +2554,24 @@ mv('ex-dips-triceps-version', _DPT,
    seq_of(_DPT_KEYS),
    {'cam': [-3.0, -0.6, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 34},
    props=G.dip_barren(DPT_GX, 0.0))
+
+
+# ---------- #2952 Dips ----------
+# Barren-Dips wie #2950 (dip_*), Holmmitten 50 cm, Knie 90° gebeugt, Füße hinten gekreuzt; Oberkörper oben 5°, unten
+# 15° vorgeneigt.
+DPX_GX = 0.25
+DPX_LEAN = (5.0, 15.0)
+_DPX, _DPX_KEYS = dip_poses(DPX_GX, DPX_LEAN, 'crossed')
+mv('ex-dips', _DPX,
+   ('Dip-Barren, Holme 125 cm hoch, Mitten 50 cm auseinander; Stütz mit gestreckten Armen, Neutralgriff, Schultern '
+    'tief (Schultergelenke 183 cm über den Händen), Oberkörper 5° vor; Knie 90° gebeugt, Füße hinten gekreuzt.',
+    {'O': 'Unten: Oberarme waagrecht nach hinten, Ellbogen 90°, Unterarme senkrecht über den Händen; Schultergelenke '
+          '154 cm, 28 cm vor den Händen; Oberkörper 15° vor.',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken bis zur Streckung, Schultern bleiben tief.',
+     'P': 'Oben kurz halten.'},
+    'Beine, Becken schwingt nicht.',
+    'Schultern zu den Ohren; zu tief; Schwung aus den Beinen.'),
+   seq_of(_DPX_KEYS),
+   {'cam': [-3.0, -1.2, 1.40], 'target': [0.0, 0.05, 1.10], 'lens': 34},
+   props=G.dip_barren(DPX_GX, 0.0))

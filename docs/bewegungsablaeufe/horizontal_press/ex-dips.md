@@ -12,7 +12,9 @@ Dips: Stütz auf zwei parallelen Holmen; Körper durch Beugen der Ellbogen kontr
 
 ## Ausgangsposition
 
-Stütz auf den Holmen, Neutralgriff, Arme gestreckt; Schultern 179 cm, tief und weg von den Ohren; Knie 90° gebeugt, Füße hinten gekreuzt, 80 cm über dem Boden (Knie 84 cm).
+Stütz auf den Holmen, Neutralgriff, Arme gestreckt; Schultergelenke 183 cm, senkrecht über den Händen, tief und weg
+von den Ohren; Oberkörper 5° vor; Knie 90° gebeugt, Füße hinten gekreuzt (rechter auf dem linken), 72 cm über dem
+Boden (Knie 88 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,8 +27,8 @@ Stütz auf den Holmen, Neutralgriff, Arme gestreckt; Schultern 179 cm, tief und 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 179 cm | 150 cm, auf Höhe der Ellbogen | senkrecht, beim Vorneigen 8 cm nach vorn |
-| Ellbogen | gestreckt neben dem Rumpf | 150 cm, 90°, hinter dem Rumpf | Bogen nach hinten |
+| Schultern | 183 cm | 154 cm, auf Höhe der Ellbogen | geradlinig 28 cm nach vorn (Oberarm waagrecht vor den Händen) |
+| Ellbogen | gestreckt neben dem Rumpf | 154 cm, 90°, über den Händen, hinter dem Rumpf | Bogen nach hinten |
 
 ## Bleibt ruhig
 
@@ -38,4 +40,4 @@ Schultern zu den Ohren; zu tief; Schwung aus den Beinen.
 
 ## Kamera
 
-Profil von rechts, Höhe 140 cm.
+Vorn rechts 20°, Höhe 140 cm (im Profil verdecken die Holme die Arme).
