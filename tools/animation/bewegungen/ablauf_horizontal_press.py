@@ -3075,3 +3075,26 @@ mv('ex-floor-press-with-chains', _FPC,
    {'cam': [-2.0, -1.4, 1.1], 'target': [0.0, 0.30, 0.30], 'lens': 32},
    props=[G.matte((0.0, 0.35), laengs='y')]
    + bpc_props(round((bp_level_top(_FPC_P, FPC_GX)[1] + FPC_YB) / 2, 4)))
+
+
+# ---------- #2965 Floor Press ----------
+# Bewegung wie #2964 (fpc_*, ohne Ketten): Rückenlage auf der Matte, Schultergelenke 12 cm, Obergriff 62 cm, Stange
+# 72 → 38 cm, unten Oberarme auf der Matte, Unterarme senkrecht. Rack mit J-Haken auf 64 cm (8 cm unter der Stange oben,
+# vordere Pfosten 12 cm hinter der Stange über dem Gesicht), Sicherheitsablagen auf 30 cm.
+FLP_HOOK = 0.64
+FLP_SAFETY = 0.30
+_FLP_TOP_Y = bp_level_top(_FPC_P, FPC_GX)[1]
+mv('ex-floor-press', _FPC,
+   ('Rückenlage auf der Matte im Rack, Knie gebeugt, Füße flach; Obergriff 62 cm, Langhantel 50 kg aus den J-Haken '
+    'ausgehoben, Arme gestreckt senkrecht über den Schultergelenken (72 cm).',
+    {'O': 'Senken, bis die Oberarme 30° vom Rumpf auf der Matte liegen; Unterarme senkrecht, Stange über der unteren '
+          'Brust (38 cm).',
+     'O2': 'Oberarme ruhen entspannt am Boden, keine Federung.',
+     'D49': 'Drücken: Stange zurück über die Schultergelenke.'},
+    'Füße, Rücken.',
+    'Ellbogen prallen auf.'),
+   seq_of(_FPC_KEYS),
+   {'cam': [-2.0, -1.4, 1.1], 'target': [0.0, 0.30, 0.30], 'lens': 32},
+   props=[G.matte((0.0, 0.35), laengs='y')]
+   + G.rack(0.0, round(_FLP_TOP_Y + 0.12, 4), haken=FLP_HOOK, ablage=FLP_SAFETY)
+   + G.langhantel('BB', scheibe=BPC_PLATE))

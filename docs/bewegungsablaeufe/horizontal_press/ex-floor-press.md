@@ -8,11 +8,12 @@ Floor Press: am Boden liegend Langhantel zur Brust senken, bis die Oberarme den 
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md) 50 kg aus dem [Rack](../geraete/rack.md) mit Ablage auf 70 cm.
+[Langhantel](../geraete/langhantel.md) 50 kg (je Seite eine 15-kg-Scheibe Ø 45 cm) aus dem [Rack](../geraete/rack.md):
+J-Haken auf 64 cm (8 cm unter der Stange bei gestreckten Armen), Sicherheitsablagen auf 30 cm; Matte.
 
 ## Ausgangsposition
 
-Rückenlage auf der Matte, Knie gebeugt, Füße flach; Schultergelenke 12 cm über dem Boden; Obergriff 62 cm, Stange gestreckt über der Brust.
+Rückenlage auf der Matte, Knie gebeugt, Füße flach; Schultergelenke 12 cm über dem Boden; Obergriff 62 cm, Arme gestreckt senkrecht über den Schultergelenken (Stange 72 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,8 +26,8 @@ Rückenlage auf der Matte, Knie gebeugt, Füße flach; Schultergelenke 12 cm üb
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Last | 70 cm, über den Schultern | 25 cm, über der Brust | senkrecht |
-| Ellbogen | gestreckt | am Boden, 45° seitlich | Bogen nach unten außen |
+| Last | 72 cm, über den Schultergelenken | 38 cm, über der unteren Brust | Bogen 24 cm zu den Füßen |
+| Ellbogen | gestreckt | am Boden, 30° seitlich, senkrecht unter dem Griff | Bogen nach unten außen |
 
 ## Bleibt ruhig
 
@@ -38,4 +39,4 @@ Ellbogen prallen auf.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Schräg von vorn rechts (Fußende), Höhe 110 cm (von der Seite verdeckt die Scheibe Kopf und Schulter).

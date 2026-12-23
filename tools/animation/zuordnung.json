@@ -1490,7 +1490,7 @@
   "motion": "a-floor-glute-ham-raise"
  },
  "ex-floor-press": {
-  "motion": "m-floor-press"
+  "motion": "a-floor-press"
  },
  "ex-floor-press-with-chains": {
   "motion": "a-floor-press-with-chains"
