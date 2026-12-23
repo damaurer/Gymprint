@@ -1451,3 +1451,98 @@ mv('ex-incline-chest-supported-dumbbell-row', _ICS,
    seq_of(_ICS_KEYS),
    {'cam': [-2.6, -0.10, 0.80], 'target': [0.0, -0.10, 0.70], 'lens': 32},
    props=ics_props(45))
+
+
+# ---------- #2613 Inverted Row am Schlingentrainer ----------
+# Rückenlage schräg unter den Griffen, Körper gestreckt in einer Linie von den Fersen (Drehpunkt, Sprunggelenke 7 cm,
+# Zehen zeigen nach oben) bis zum Kopf, Kopf zum Anker (+y). Start Körper 20° zum Boden, Arme gestreckt zu den
+# Griffen (Gurt und Arm in einer Linie); Zug: Brust zu den Händen, bis die Gurte senkrecht hängen (Körper 50°; die
+# Hände bleiben auf dem Kreis der gespannten Gurte um den Anker, 200 cm am Rack).
+IRS_ANK = (0.0, 0.0, 0.07)
+IRS_FX = 0.10
+
+
+def irs_body(theta):
+    from ablauf_lib import body
+    t = math.radians(theta)
+    d = (0.0, math.cos(t), math.sin(t))
+    leg = 0.45 + 0.402
+    hip = [IRS_ANK[i] + leg * d[i] for i in range(3)]
+    lean = -(90.0 - theta)
+    p = body(tuple(hip), lean, head=lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        v = [sx * IRS_FX - H[0], IRS_ANK[1] - H[1], IRS_ANK[2] - H[2]]
+        p['thigh' + sd] = dir_to('thigh' + sd, v)
+        p['shin' + sd] = dir_to('shin' + sd, v)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(t) * 0.9, math.cos(t)])
+    return p
+
+
+IRS_TH = (20.0, 50.35)                         # _bis: Gurt beim Start in Linie mit dem gestreckten Arm, oben senkrecht
+IRS_DOWN, IRS_UP = 0.20, 0.10                  # Griff am Ende: entlang des Körpers zu den Füßen, über der Brust
+IRS_AZ = 2.00                                  # Anker: Ankerschlaufe an der oberen Querstange des Racks
+
+
+def irs_grip_at(theta):
+    """Griffmitte rechts bei Körperwinkel theta mit der Brust an den Händen (IRS_DOWN, IRS_UP vom Schultergelenk)."""
+    S = joint(irs_body(theta), 'upperarmR')
+    t = math.radians(theta)
+    return [S[0] - 0.03, S[1] - IRS_DOWN * math.cos(t) - IRS_UP * math.sin(t),
+            S[2] - IRS_DOWN * math.sin(t) + IRS_UP * math.cos(t)]
+
+
+def irs_start(A):
+    """Startgriff: gestreckter Arm in einer Linie mit dem gespannten Gurt zum Anker A."""
+    S0 = joint(irs_body(IRS_TH[0]), 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    v = [0.0, A[1] - S0[1], A[2] - S0[2]]
+    n = math.hypot(v[1], v[2])
+    return [S0[0] - 0.03, S0[1] + L * v[1] / n, S0[2] + L * v[2] / n]
+
+
+def irs_anchor():
+    """Anker senkrecht über dem Endgriff (Gurte oben senkrecht)."""
+    return [0.0, irs_grip_at(IRS_TH[1])[1], IRS_AZ]
+
+
+def irs_grips():
+    A = irs_anchor()
+    return irs_start(A), irs_grip_at(IRS_TH[1])
+
+
+def irs_pose(e, A=None):
+    e = round(e, 4)
+    A = A or irs_anchor()
+    g0, g1 = irs_grips()
+    th = IRS_TH[0] + (IRS_TH[1] - IRS_TH[0]) * e
+    p = irs_body(th)
+    a0 = math.atan2(g0[2] - A[2], g0[1] - A[1])
+    a1 = math.atan2(g1[2] - A[2], g1[1] - A[1])
+    r = math.hypot(g0[1] - A[1], g0[2] - A[2])
+    a = a0 + (a1 - a0) * e
+    for sd, sx in (('R', -1), ('L', 1)):
+        g = [sx * abs(g0[0]), A[1] + r * math.cos(a), A[2] + r * math.sin(a)]
+        p = CA['arm_exact'](p, sd, g, [sx * 1.0, 0.3, -0.3])
+    return retract(p, 8.0 * e) if e else p
+
+
+def irs_props():
+    A = irs_anchor()
+    return G.rack(0.0, A[1], ablage=0.30) + [G.rohr([0.0, A[1], 2.25], [0.0, A[1], A[2] + 0.03], 0.012, G.SCHWARZ)] + \
+        G.schlingentrainer(A, stange=0)
+
+
+_IRS_A = irs_anchor()
+_IRS, _IRS_KEYS = _updown(lambda e: irs_pose(e, _IRS_A), 24, 7, 41)
+mv('ex-inverted-row-with-straps', _IRS,
+   ('Schlingentrainer an der Klimmzugstange des Racks (Gurte bis 200 cm); Rückenlage schräg unter den Griffen, Fersen '
+    'am Boden, Körper gestreckt 20° zum Boden; Arme gestreckt in Linie mit den Gurten, Neutralgriff.',
+    {'O': 'Ziehen: Brust zu den Händen, Ellbogen dicht am Rumpf, bis die Gurte senkrecht hängen (Körper 50°); '
+          'Schulterblätter zusammen; kurz halten.',
+     'D47': 'Zurück, bis die Arme gestreckt sind.'},
+    'Körperlinie.',
+    'Becken sackt.'),
+   seq_of(_IRS_KEYS),
+   {'cam': [-3.0, 1.30, 0.90], 'target': [0.0, 0.70, 0.70], 'lens': 26},
+   props=irs_props())
