@@ -34,6 +34,17 @@ def _load(module):
 
 
 CX = _load('ablauf_chest_fly')
+_stand_raw, _STAND = CX['stand'], {}
+
+
+def _stand_memo(lean, feet, knee, hip_y=0.0, knee_leg='R'):
+    k = (lean, tuple(sorted(feet.items())), knee, hip_y, knee_leg)
+    if k not in _STAND:
+        _STAND[k] = _stand_raw(lean, feet, knee, hip_y, knee_leg)
+    return dict(_STAND[k])
+
+
+CX['stand'] = _stand_memo
 CA = _load('ablauf_carry')
 CF = _load('ablauf_core_flexion')
 timed, seq_of = CF['timed'], CF['seq_of']
@@ -615,3 +626,37 @@ mv('ex-cable-overhead-tri', _OT,
    props=G.mit_seil(_ot_t, seil_len(_OT['A'], OT_ROLLE, 'RC')) + rope_props(),
    soll={'A': {'ellbogenR': (130, 5), 'rumpf': (20, 2), 'griffR': (None, None, 158)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, 46, 190)}})
+
+
+# ---------- #2736 Trizeps-Überkopfstrecken am tiefen Kabel mit Seil ----------
+# Wie #2797: Stand hüftbreit mit dem Rücken zum Turm (Rolle tief, 55 cm hinter den Sprunggelenken), das Seil läuft
+# hinter dem Rücken hoch; Oberarme senkrecht neben dem Kopf (Ellbogen 174 cm). Beginnt gestreckt (Hände 205 cm,
+# Beschreibung 203 berichtigt), senkt die Hände hinter den Nacken auf 148 cm und streckt wieder.
+RO_ROLLE = (0.0, 0.55, 0.10)
+
+
+def ro_pose(e, low=None):
+    p = st_body()
+    e = round(e, 4)
+    elbow = (RO_LOW if low is None else low) * (1 - e)
+    p = axis_arms(p, elbow, 0.15, u=[0.0, 0.0, 1.0], bend=[0.0, 1.0, 0.0], hx=round(0.05 + 0.08 * e, 4))
+    return rope_at(p, RO_ROLLE)
+
+
+RO_LOW = bis(lambda a: grip(ro_pose(0.0, a))[2] - 148.0, 90, 175)
+
+
+_RO, _RO_KEYS = _updown(lambda e: ro_pose(1.0 - e), s(1.4), s(0.2), s(1.4))
+_ro_t = turm_y(RO_ROLLE, 'p:RC', last=3)
+mv('ex-cable-rope-overhead-triceps-extension', _RO,
+   ('Kabelturm, Rolle tief, Trizepsseil; Stand hüftbreit mit dem Rücken zum Turm, das Seil läuft hinter dem Rücken '
+    f'hoch; Oberarme senkrecht neben dem Kopf (Ellbogen {joint(_RO["A"], "forearmR")[2] * 100:.0f} cm), Arme gestreckt, '
+    f'Hände {grip(_RO["A"])[2]:.0f} cm.',
+    {'O': 'Unterarme senken die Hände hinter den Nacken (148 cm), Seilenden zusammen.',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_RO_KEYS),
+   {'cam': [-3.2, -0.5, 1.60], 'target': [0.0, 0.15, 1.20], 'lens': 32},
+   props=G.mit_seil(_ro_t, seil_len(_RO['A'], RO_ROLLE, 'RC')) + rope_props(),
+   soll={'O': {'griffR': (None, None, 148), 'rumpf': (0, 2)},
+         'A': {'ellbogenR': (0, 5), 'griffR': (None, None, 205)}})
