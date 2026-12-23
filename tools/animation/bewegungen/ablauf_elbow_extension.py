@@ -2715,3 +2715,99 @@ mv('ex-skullcrusher', _SKC,
    props=G.flachbank(0.0, FB_MID) + G.sz_stange('BB', 'x'),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'ellbogenR': (110, 2), 'griffR': (None, None, 77)}})
+
+
+# ---------- #2783 Trizepsstrecken über Kopf am Schlitten ----------
+# Rücken zum Schlitten (Prowler, 20 kg), Zugseil 3,5 m mit zwei Griffen, gespannt über die Schulter; Schrittstellung
+# (links vorn), Oberkörper 20° vor; Oberarme neben dem Kopf 60° über der Waagerechten, Hände zusammen hinter dem Kopf,
+# Ellbogen 130°. Strecken nach vorn oben in Verlängerung der Oberarme: der Schlitten rutscht heran; zurück (das Seil
+# hängt etwas durch, der Schlitten bleibt liegen); dann ein Schritt nach vorn (links, rechts zieht nach), bis das Seil
+# wieder gespannt ist. Danach beginnt der Clip von vorn.
+SO2_ROPE = 3.5
+
+
+def so2_arms(p, e):
+    c, sn = math.cos(math.radians(60)), math.sin(math.radians(60))
+    return axis_arms(p, round(130.0 * (1 - e), 3), 0.15, u=[0.0, -c, sn], bend=[0.0, 1.0, 0.0],
+                     hx=round(0.04 + 0.11 * e, 4))
+
+
+def so2_body(dy=0.0, lift=None):
+    """Schrittstellung wie ot_body, um dy nach vorn verschoben; lift = (Seite, Anteil) für den schwingenden Fuß."""
+    feet = {k: (v[0], v[1] - dy) for k, v in OT_FEET.items()}
+    return CX['stand'](20.0, feet, 10.0, hip_y=round(-dy, 4))
+
+
+def so2_eye(rc):
+    """Öse des Schlittens hinter der Figur, Seil gespannt (Länge SO2_ROPE) bis zum Knoten rc."""
+    dz = rc[2] - 0.10
+    return [0.0, rc[1] + math.sqrt(SO2_ROPE ** 2 - dz * dz), 0.10]
+
+
+def so2_rc(e, dy=0.0):
+    return rope_at(so2_arms(so2_body(dy), e), [0.0, 5.0, 0.10], strand=0.30)
+
+
+SO2_EYE0 = so2_eye([so2_rc(0.0)['RC' + k] for k in 'xyz'])
+SO2_EYE1 = so2_eye([so2_rc(1.0)['RC' + k] for k in 'xyz'])
+SO2_STEP = round(SO2_EYE0[1] - SO2_EYE1[1], 4)
+
+
+def so2_pose(e, step=0.0):
+    """e: Strecken (Schlitten folgt) bzw. step (0–1): Schritt links, dann rechts, Arme in Ausgangslage."""
+    from ablauf_lib import ankle_to
+    c = lambda v: 0.5 - 0.5 * math.cos(math.pi * max(0.0, min(1.0, v)))
+    if step:
+        tl, tr = c(2 * step), c(2 * step - 1)
+        feet = {'L': (OT_FEET['L'][0], OT_FEET['L'][1] - SO2_STEP * tl),
+                'R': (OT_FEET['R'][0], OT_FEET['R'][1] - SO2_STEP * tr)}
+        p = CX['stand'](20.0, feet, 10.0, knee_leg='R' if step < 0.5 else 'L',
+                        hip_y=round(-SO2_STEP * (tl + tr) / 2, 4))
+        for sd, k in (('L', 2 * step), ('R', 2 * step - 1)):
+            if 0.0 < k < 1.0:
+                sx = 1 if sd == 'L' else -1
+                p = ankle_to(p, sd, [sx * 0.10, feet[sd][1], 0.088 + 0.07 * math.sin(math.pi * k)],
+                             pole=(0.0, -1.0, 0.0))
+        p = so2_arms(p, 0.0)
+        eye = SO2_EYE1
+    else:
+        p = so2_arms(so2_body(), e)
+        eye = None
+    p = rope_at(p, [0.0, 5.0, 0.10], strand=0.30)
+    if eye is None:
+        eye = so2_eye([p['RC' + k] for k in 'xyz']) if e >= 0 else SO2_EYE1
+    return dict(p, SLx=eye[0], SLy=round(eye[1], 4), SLz=eye[2])
+
+
+def so2_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, so2_pose(c(f / 19))) for f in (0, 5, 10, 15)]
+    keys.append((19, 'O', so2_pose(1.0)))
+    keys += [(f, 'D%d' % f, dict(so2_pose(c(1 - (f - 19) / 19)), SLx=SO2_EYE1[0], SLy=round(SO2_EYE1[1], 4),
+                                  SLz=SO2_EYE1[2])) for f in (24, 29, 34)]
+    keys.append((38, 'B', dict(so2_pose(0.0), SLx=SO2_EYE1[0], SLy=round(SO2_EYE1[1], 4), SLz=SO2_EYE1[2])))
+    keys += [(f, 'S%d' % f, so2_pose(0.0, (f - 38) / 20)) for f in (41, 44, 48, 51, 54)]
+    keys.append((58, 'E', so2_pose(0.0, 1.0)))
+    return timed(keys, 58)
+
+
+def so2_props():
+    eye = G.schlitten_oese(SO2_EYE0[1] + 0.05, hinten=True)
+    return CA['moving'](G.schlitten(SO2_EYE0[1] + 0.05, hinten=True, scheiben=1), eye, 'SL') + [
+        {'t': 'line', 'from': 'p:SL', 'to': 'p:RC', 'r': 0.015, 'color': '#C8B27A'}] + rope_props()
+
+
+_SO2, _SO2_KEYS = so2_poses()
+mv('ex-sled-overhead-triceps-extension', _SO2,
+   ('Rücken zum Schlitten (20 kg), Zugseil 3,5 m mit zwei Griffen, gespannt über die Schulter; Schrittstellung (links vorn), '
+    'Oberkörper 20° vor; Oberarme neben dem Kopf 60° über der Waagerechten, Ellbogen 130°, Hände zusammen hinter dem '
+    f'Kopf ({grip(_SO2["A"])[2]:.0f} cm).',
+    {'O': f'Arme strecken nach vorn oben bis {grip(_SO2["O"])[2]:.0f} cm; der Schlitten gleitet '
+          f'{SO2_STEP * 100:.0f} cm heran.',
+     'B': 'Zurück hinter den Kopf; der Schlitten bleibt liegen.',
+     'E': 'Ein Schritt nach vorn (links, rechts zieht nach), bis das Seil wieder gespannt ist; danach von vorn.'},
+    'Oberarme, Rumpfneigung.', 'Füße am Boden (außer beim Schritt).'),
+   seq_of(_SO2_KEYS),
+   {'cam': [-6.5, 1.6, 1.50], 'target': [0.0, 1.7, 0.75], 'lens': 24},
+   props=so2_props(),
+   soll={'A': {'ellbogenR': (130, 5), 'rumpf': (20, 2)}, 'O': {'ellbogenR': (0, 3)}})
