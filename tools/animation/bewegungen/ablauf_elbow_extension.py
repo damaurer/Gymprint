@@ -2191,3 +2191,34 @@ mv('ex-neck-extension', _NE,
    props=G.mit_seil(_ne_t, math.dist(NE_ROLLE, world(grip(_NE['A'])))) + [CX['d_griff']('R')],
    soll={'A': {'ellbogenR': (130, 3), 'rumpf': (20, 2)},
          'O': {'ellbogenR': (0, 2)}})
+
+
+# ---------- #2770 Einarmiges Trizepsstrecken über Kopf am tiefen Kabel ----------
+# Wie #2736 mit Einhandgriff rechts: Stand hüftbreit mit dem Rücken zum Turm (Rolle tief, 55 cm hinter den
+# Sprunggelenken), das Kabel läuft hinter dem Rücken hoch; rechter Oberarm senkrecht neben dem Kopf. Beginnt gestreckt
+# (205 cm, Beschreibung 203 berichtigt), senkt die Hand hinter den Kopf auf 150 cm und streckt wieder. Linke Hand hängt.
+OC_ROLLE = (-0.165, 0.55, 0.10)
+
+
+def oc_pose(e, low=None):
+    p = st_body()
+    elbow = round((OC_LOW if low is None else low) * e, 3)
+    p = CX['fly_upper'](p, 'R', CX['_norm']([-0.05, 0.0, 1.0]), elbow, [0.0, 1.0, 0.0])
+    p = CA['twist_arms'](p, -90.0, 'R')
+    return hang_arm(p, 'L')
+
+
+OC_LOW = bis(lambda a: grip(oc_pose(1.0, a))[2] - 150.0, 90, 175)
+_OC, _OC_KEYS = _updown(oc_pose, s(1.4), s(0.2), s(1.4))
+_oc_t = turm_y(OC_ROLLE, 'handR', last=3)
+mv('ex-one-arm-overhead-cable-tricep-extension', _OC,
+   ('Kabelturm, Rolle tief, Einhandgriff; Stand hüftbreit mit dem Rücken zum Turm, das Kabel läuft hinter dem Rücken '
+    f'hoch; rechter Arm senkrecht gestreckt über dem Kopf ({grip(_OC["A"])[2]:.0f} cm); linker Arm hängt.',
+    {'O': 'Der Oberarm bleibt senkrecht neben dem Kopf; der Unterarm senkt die Hand im Bogen hinter den Kopf (150 cm).',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarm, Rumpf, Beine, linker Arm.', 'Füße am Boden.'),
+   seq_of(_OC_KEYS),
+   {'cam': [-2.6, 2.0, 1.60], 'target': [0.0, 0.15, 1.30], 'lens': 32},
+   props=G.mit_seil(_oc_t, math.dist(OC_ROLLE, world(grip(_OC['A'])))) + [CX['d_griff']('R')],
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)},
+         'O': {'griffR': (None, None, 150)}})
