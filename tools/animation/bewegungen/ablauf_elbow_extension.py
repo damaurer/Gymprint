@@ -1918,3 +1918,31 @@ mv('ex-low-cable-triceps-extension', _LC,
    props=G.mit_seil(lc_station(), seil_len(_LC['A'], LC_ROLLE, 'RC')) + rope_props(),
    soll={'A': {'ellbogenR': (105, 3), 'griffR': (None, None, 80)},
          'O': {'ellbogenR': (0, 3), 'griffR': (None, None, 120)}})
+
+
+# ---------- #2763 Enges Trizepsstrecken hinter den Kopf mit Langhantel (liegend) ----------
+# Flachbank (fb_body), der Kopf liegt am Bankende; Langhantel (je Seite 5 kg) im Obergriff, Handmitten 30 cm. Arme
+# gestreckt, 15° hinter der Senkrechten, Stange über der Stirn (118 cm; Beschreibung 110 berichtigt). Senken hinter den
+# Kopf bis 50 cm (6 cm über Polsterhöhe, hinter dem Bankende, 7 cm hinter dem Kopf: 25 cm hinter dem Scheitel reicht der
+# Arm nicht); die Oberarme kippen dabei von 15° auf 61° zum Kopf, Ellbogen 77°.
+LB_E1, LB_T1 = 76.6475, -60.8250         # solve_arc(fb_body(), 0.15, None, (1.02, 0.50), x0=(80, -70))
+
+
+def lb_pose(e):
+    e = round(e, 4)
+    return tilt_arc(fb_body(), round(LB_E1 * e, 3), round(-15.0 + (LB_T1 + 15.0) * e, 3), 0.15)
+
+
+_LB, _LB_KEYS = _updown(lb_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-lying-close-grip-barbell-triceps-extension-behind-the-head', _LB,
+   ('Rückenlage auf der Flachbank, Kopf am Bankende, Füße flach am Boden; Langhantel im Obergriff, Handmitten 30 cm; Arme '
+    f'gestreckt, 15° hinter der Senkrechten, Stange über der Stirn ({grip(_LB["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen, die Oberarme kippen weiter zum Kopf; die Stange senkt sich im Bogen hinter den Kopf bis 50 cm, '
+          'knapp über Polsterhöhe hinter dem Bankende.',
+     'A': 'Strecken bis über die Stirn.'},
+    'Rumpf, Kopf und Gesäß auf der Bank, Füße.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_LB_KEYS),
+   {'cam': [-2.4, -1.2, 1.20], 'target': [0.0, 0.45, 0.75], 'lens': 36},
+   props=G.flachbank(0.0, FB_MID) + G.langhantel('BB', scheibe=LIGHT_PLATE),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 118)},
+         'O': {'griffR': (None, None, 50)}})
