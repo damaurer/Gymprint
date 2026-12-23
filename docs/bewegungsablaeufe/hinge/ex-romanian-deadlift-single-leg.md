@@ -17,7 +17,7 @@ Stand auf dem linken Bein, Knie 15°, Hantel rechts.
 
 ## Ablauf (eine Wiederholung 4,0 s je Seite)
 
-1. **Beugen (0,0–1,8 s):** Rumpf 0 → 80°, rechtes Bein gestreckt nach hinten; Hantel bis 28 cm.
+1. **Beugen (0,0–1,8 s):** Rumpf 0 → 80°, rechtes Bein gestreckt nach hinten; Hantel bis 39 cm (Arm hängt senkrecht unter der Schulter).
 2. **Aufrichten (1,8–3,6 s).**
 3. **Oben (3,6–4,0 s).**
 
@@ -25,7 +25,7 @@ Stand auf dem linken Bein, Knie 15°, Hantel rechts.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 72 cm | 28 cm | senkrecht |
+| Hantel | 83 cm | 39 cm | senkrecht |
 
 ## Bleibt ruhig
 

@@ -3726,3 +3726,67 @@ mv('ex-romanian-deadlift-from-deficit', _RDF,
    {'cam': [-2.9, -1.6, 1.00], 'target': [0.0, 0.0, 0.70], 'lens': 30},
    props=G.kasten(0.0, 0.44, hoehe=RDF_H) + G.langhantel('BB', scheibe=(0.165, 0.03, '#24272F')), ground='none',
    soll={'A': {'knieR': (15, 3)}, 'O': {'rumpf': (95, 3), 'knieR': (18, 3)}})
+
+
+# ---------- #2562 Einbeiniges RDL mit Kurzhantel ----------
+# Gespiegelt zu #2539 (sk_build): Stand auf dem linken Bein, Knie 15°; das rechte Bein bleibt gestreckt in der
+# Rumpflinie. Kurzhantel 12,5 kg in der rechten Hand (Neutralgriff), der Arm hängt senkrecht unter der Schulter.
+SL_ANK = (0.085, 0.0, 0.088)
+
+
+def sl_build(lean, hz, back):
+    from ablauf_lib import ankle_to, body
+    p = body((0.0, back, hz), lean, head=lean * 0.8)
+    p = ankle_to(p, 'L', list(SL_ANK), pole=(0.0, -1.0, 0.0))
+    a = math.radians(lean)
+    d = [-0.02 * math.cos(a), math.sin(a), -math.cos(a)]
+    for b in ('thigh', 'shin'):
+        p[b + 'R'] = dir_to(b + 'R', d)
+    p['footR'] = dir_to('footR', [0.0, -0.35 * math.cos(a) - 0.2, -1.0 + 0.6 * math.sin(a)])
+    return p
+
+
+def sl_at(lean, back):
+    import messung
+    from ablauf_carry import _arm_len, _grip, arm_exact
+    hz = _bis(lambda z: messung.winkel(sl_build(lean, z, back), ROOT0)[0]['knieL'] - 15.0, 0.75, 0.97)
+    p = sl_build(lean, round(hz, 4), back)
+    S = joint(p, 'upperarmR')
+    p = arm_exact(p, 'R', [S[0] - 0.01, S[1], S[2] - _arm_len('R') + 1e-4], [-0.6, 0.3, 0.0])
+    S = joint(p, 'upperarmL')
+    p = arm_exact(p, 'L', [S[0] - 0.03, S[1] - 0.05, S[2] - _arm_len('L') + 0.04], [0.6, 0.3, 0.0])
+    g = _grip(p, 'R')
+    return dict(p, DBx=g[0], DBy=g[1], DBz=g[2])
+
+
+SL_LEAN = 77.0                                  # gemessen Rumpf 80°
+
+
+def sl_pose(e):
+    e = round(e, 4)
+    return sl_at(SL_LEAN * e, 0.10 * e)
+
+
+def sl_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, sl_pose(c(f / 43))) for f in (0, 9, 17, 26, 34)]
+    keys.append((43, 'O', sl_pose(1.0)))
+    keys += [(f, 'D%d' % f, sl_pose(1 - c((f - 43) / 43))) for f in (52, 60, 69, 77)]
+    keys.append((86, 'T', sl_pose(0.0)))
+    return timed(keys, 96)
+
+
+_SL, _SL_KEYS = sl_poses()
+mv('ex-romanian-deadlift-single-leg', _SL,
+   ('Stand auf dem linken Bein, Knie 15°; Kurzhantel 12,5 kg in der rechten Hand neben dem Oberschenkel.',
+    {'U17': 'Rumpf neigt vor, das rechte Bein geht gestreckt nach hinten; die Hantel sinkt senkrecht unter der '
+            'Schulter.',
+     'O': 'Unten: Rumpf 80° vor, rechtes Bein in der Rumpflinie.',
+     'D60': 'Aufrichten.',
+     'T': 'Oben kurz stehen.'},
+    'Becken waagrecht.',
+    'Hüfte dreht auf.'),
+   seq_of(_SL_KEYS),
+   {'cam': [-3.4, -1.0, 1.00], 'target': [0.0, 0.05, 0.75], 'lens': 32},
+   props=[{'t': 'dumbbells', 'hand': 'R', 'axis': 'y'}], ground='none',
+   soll={'A': {'knieL': (15, 2)}, 'O': {'knieL': (15, 2), 'rumpf': (80, 3), 'knieR': (0, 3)}})

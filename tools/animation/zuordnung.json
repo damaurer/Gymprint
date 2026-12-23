@@ -3245,7 +3245,7 @@
   "motion": "a-romanian-deadlift-from-deficit"
  },
  "ex-romanian-deadlift-single-leg": {
-  "motion": "m-sl-rdl"
+  "motion": "a-romanian-deadlift-single-leg"
  },
  "ex-rope-climb": {
   "motion": "m-rope-climb"
