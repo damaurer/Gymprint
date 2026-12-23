@@ -36,4 +36,4 @@ Hochziehen; Fersen heben sich.
 
 ## Kamera
 
-Von vorn rechts 30°, Höhe 160 cm.
+Von rechts hinten 40° (140° aus der Blickrichtung), Höhe 200 cm (von vorn verdeckt die Wand mit dem Brett die Figur).

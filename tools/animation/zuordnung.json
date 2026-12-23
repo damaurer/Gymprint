@@ -3105,7 +3105,7 @@
   "motion": "m-reverse-fly-incline"
  },
  "ex-recruitment-pulls": {
-  "motion": "m-recruitment-pull"
+  "motion": "a-recruitment-pulls"
  },
  "ex-recumbent-bike": {
   "motion": "a-recumbent-bike"

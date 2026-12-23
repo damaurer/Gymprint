@@ -2583,3 +2583,44 @@ mv('ex-preachercurl', _PSZ,
    props=scott_bank(PR_TOP, PR_SEAT) + sz_props(_PSZ['A'], plate=PLATE_5),
    soll={'A': {'ellbogenR': (15, 3), 'ellbogenL': (15, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}},
          'O': {'ellbogenR': (125, 3), 'ellbogenL': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
+
+
+# ---------- #2872 Recruitment Pulls ----------
+# Stand unter dem Griffbrett (Leiste 185 cm, Wandplatte davor). Rechter Oberarm 40° über der Waagerechten nach vorn
+# oben (Ellbogen 160 cm, 22 cm vor der Schulter), Ellbogen 90°, Unterarm schräg nach oben hinten, die Finger an der
+# Leiste (Handfläche zur Wand). 4 s isometrisch ziehen (nichts bewegt sich), dann loslassen: der Arm sinkt.
+def rp_dir(th):
+    t = math.radians(th)
+    return [0.0, -math.sin(t), -math.cos(t)]
+
+
+def rp_pose(v):
+    phi = 130.0 * (1 - v)
+    p = curl_arm(ef_stand(), 'R', 90.0 * (1 - v), 180.0 - 90.0 * v, upper=rp_dir(phi), bend=rp_dir(phi + 90.0))
+    return p
+
+
+_RP0 = rp_pose(0.0)
+RP_G = grip(_RP0, 'R')
+RP_WALL = round(RP_G[1] - 0.13, 3)
+
+
+def rp_props():
+    gx, gy, gz = RP_G
+    return [G.quader(gx - 0.40, gx + 0.40, RP_WALL - 0.04, RP_WALL, 1.40, 2.30, '#2A2E37'),            # Wandplatte
+            G.quader(gx - 0.30, gx + 0.30, RP_WALL, gy + 0.025, gz + 0.012, gz + 0.06, '#C9A46A'),   # Griffbrett
+            G.quader(gx - 0.30, gx + 0.30, RP_WALL, RP_WALL + 0.05, gz - 0.06, gz + 0.012, '#B8935C')]
+
+
+_RPL, _RPL_SEQ = track(rp_pose, ('A', 0.0), [('A2', 96, 0.0), ('R', 30, 1.0), ('A', 18, 0.0)])
+mv('ex-recruitment-pulls', _RPL,
+   ('Griffbrett an der Wand, Leiste 185 cm. Stand darunter, Fersen 25 cm; rechte Hand an der Leiste, Handfläche zur '
+    'Wand, Ellbogen 90°, Oberarm 40° über der Waagerechten nach vorn oben (Ellbogen 160 cm, 22 cm vor der Schulter), '
+    'Unterarm schräg nach oben; linker Arm hängt.',
+    {'A2': 'Isometrisch mit aller Kraft nach unten ziehen, Unterarm und Bizeps fest, Schulter zieht nach unten; nichts '
+           'bewegt sich (4 s).',
+     'R': 'Loslassen: die Hand öffnet, der Arm sinkt.',
+     'A': 'Wieder an die Leiste fassen.'},
+    'Alles; nur Spannung.', 'Füße flach am Boden, Fersen bleiben unten.'),
+   seq_of(_RPL_SEQ), cam_front_right(140, 2.00, dist=3.0, target=(0.0, -0.05, 1.35)), props=rp_props(),
+   soll={'A': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 185 + STAND_DZ), 'tol': 3}}})
