@@ -3177,8 +3177,7 @@
   "motion": "a-reverse-plank"
  },
  "ex-reverse-plate-curls": {
-  "gear": "plate",
-  "motion": "m-curl-stand"
+  "motion": "a-reverse-plate-curls"
  },
  "ex-reverse-preacher-curl-close-grip": {
   "motion": "m-curl-preacher"

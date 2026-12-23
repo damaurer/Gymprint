@@ -2748,3 +2748,46 @@ mv('ex-reverse-ez-bar-cable-curls', _RCZ,
    + sz_props(_RCZ['A'], plates=False, pronated=True, sleeves=False),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': RCZ_FLEX, 'griffR': {'xyz': (None, None, 135 + STAND_DZ), 'tol': 2}}})
+
+
+# ---------- #2878 Reverse Curls mit der Hantelscheibe ----------
+# Hantelscheibe 10 kg (Ø 33 cm, 2,5 cm, hantelscheibe.md) seitlich bei 3 und 9 Uhr gefasst, Handrücken vorn: Griffmitten
+# 33 cm auseinander. Die Scheibe geht starr mit den Händen (Fläche senkrecht zu Unterarm und Querachse).
+RPC_R, RPC_D = 0.165, 0.025
+
+
+def rpc_pose(v, flex):
+    p = bc_pose(v, half=RPC_R, flex=flex, turn=180.0, fwd0=15.0)          # Scheibe frei vor den Oberschenkeln
+    n = palm(p, 'R')
+    c = [p['BBx'], p['BBy'], p['BBz']]
+    out = dict(p)
+    for k, sg in (('PA', 1), ('PB', -1)):
+        out.update({k + 'x': round(c[0] + sg * RPC_D / 2 * n[0], 4), k + 'y': round(c[1] + sg * RPC_D / 2 * n[1], 4),
+                    k + 'z': round(c[2] + sg * RPC_D / 2 * n[2], 4)})
+    return out
+
+
+def rpc_flex(z):
+    lo, hi = 90.0, 160.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if rpc_pose(1.0, m)['BBz'] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+RPC_FLEX = rpc_flex(1.30 + STAND_DZ / 100)
+_RPC, _RPC_SEQ = track(lambda v: rpc_pose(v, RPC_FLEX), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-reverse-plate-curls', _RPC,
+   ('Stand, Fersen 25 cm, Knie locker; Hantelscheibe 10 kg (Ø 33 cm), seitlich bei 3 und 9 Uhr gefasst, Handrücken vorn; '
+    'Arme hängen, Scheibe vor den Oberschenkeln (Mitte 78 cm).',
+    {'O': f'Ellbogen beugt auf {RPC_FLEX:.0f}°, die Scheibe steigt im Halbkreis um die Ellbogen bis vor die Brust (Mitte '
+          '130 cm), Handgelenke gerade; kurz halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Handgelenke.', 'Füße flach am Boden.'),
+   seq_of(_RPC_SEQ), BC_CAM,
+   props=[{'t': 'line', 'from': 'p:PA', 'to': 'p:PB', 'r': RPC_R, 'color': '#24272F'}],
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 78 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': RPC_FLEX, 'griffR': {'xyz': (None, None, 130 + STAND_DZ), 'tol': 2}}})
