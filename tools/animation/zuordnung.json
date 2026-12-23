@@ -1017,7 +1017,7 @@
   "motion": "m-dancer-twist"
  },
  "ex-db-bench": {
-  "motion": "m-db-bench"
+  "motion": "a-db-bench"
  },
  "ex-db-calfraise": {
   "motion": "a-db-calfraise"

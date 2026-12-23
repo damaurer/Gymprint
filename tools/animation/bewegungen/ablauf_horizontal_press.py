@@ -1803,3 +1803,107 @@ mv('ex-cross-over-with-bands', _COB,
    seq_of(_COB_KEYS),
    {'cam': [-1.4, -2.6, 1.9], 'target': [0.0, 0.0, 1.20], 'lens': 30},
    props=cob_props())
+
+
+# ---------- #2940 Kurzhantel-Bankdrücken ----------
+# Rückenlage auf der Flachbank wie #2917 (bp_body, Schultergelenke 54 cm), zwei 22-kg-Kurzhanteln (39 cm, Köpfe
+# 13,5 × 12,5 cm) im Obergriff, Hantelachsen quer in einer Linie. Oben jeder Arm gestreckt (jede Hand so hoch, wie ihr
+# Arm reicht, die Hanteln sind nicht verbunden), innere Köpfe 10 cm auseinander (Griffmitten 49 cm); unten Griffmitten
+# 60 cm auseinander auf 70 cm neben der Brust, Unterarme senkrecht (Ellbogen genau unter den Händen).
+DBB_LEN, DBB_HEAD, DBB_RHEAD = 0.39, 0.125, 0.068
+DBB_TOP_X = 0.05 + DBB_LEN / 2
+DBB_LOW_X, DBB_LOW = 0.30, 0.70
+
+
+def dbb_ends(p, top_x=DBB_TOP_X, low_x=DBB_LOW_X, low=DBB_LOW):
+    """Griffmitten je Seite oben (Arm gestreckt über dem Schultergelenk) und unten (Unterarm senkrecht) und der
+    Ellbogen unten: {sd: (top, bottom, elbow)}."""
+    m = bp_shoulders(p)
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        top = [sx * top_x, m[1], bp_reach(p, sd, sx * top_x, m[1]) - 1e-4]
+        S = joint(p, 'upperarm' + sd)
+        from lib import _blen
+        l1, l2 = _blen('upperarm' + sd), _blen('forearm' + sd) + 0.45 * _blen('hand' + sd)
+        yb = S[1] - math.sqrt(l1 * l1 - (sx * low_x - S[0]) ** 2 - (low - l2 - S[2]) ** 2)
+        out[sd] = (top, [sx * low_x, yb, low], [sx * low_x, yb, low - l2])
+    return out
+
+
+def dbb_axis(p, side):
+    """Weltrichtung der Hantelachse in der Hand (Zeigefinger → kleiner Finger)."""
+    from lib import _matrix, _mul, _skeleton
+    sk = _skeleton()['hand' + side]
+    R = _mul(_matrix('hand' + side, p.get('hand' + side, 0.0)), [row[:3] for row in sk['m'][:3]])
+    return [R[i][2] for i in range(3)]
+
+
+def dbb_grip(p, side, want=(1.0, 0.0, 0.0), palm=(0.0, -1.0, 0.0)):
+    """Unterarm drehen, bis die Hantelachse in Richtung want liegt (Vorzeichen egal) und die Handfläche nach palm
+    zeigt; Obergriff quer: want x, Handfläche zu den Füßen (−y)."""
+    S, W = joint(p, 'forearm' + side), joint(p, 'hand' + side)
+    fd = [W[i] - S[i] for i in range(3)]
+    sx = 1 if side == 'L' else -1
+
+    def score(deg):
+        q = CA['twist_arms'](p, deg, side)
+        a = dbb_axis(q, side)
+        n = [fd[1] * a[2] - fd[2] * a[1], fd[2] * a[0] - fd[0] * a[2], fd[0] * a[1] - fd[1] * a[0]]
+        pal = [-sx * c for c in n]
+        m = math.sqrt(sum(c * c for c in pal)) or 1.0
+        return (1 - abs(sum(a[i] * want[i] for i in range(3)))) - 0.5 * sum(pal[i] * palm[i] for i in range(3)) / m
+    best = min((score(d), d) for d in range(-180, 180, 6))[1]
+    best = min((score(best + d / 2), best + d / 2) for d in range(-6, 7))[1]
+    return CA['twist_arms'](p, best, side)
+
+
+def dbb_hand(ends, sd, e):
+    """Griffmitte auf der Bahn, e = 0 oben … 1 unten: nach außen unten, y wandert früh (wie die J-Bahn)."""
+    t, b, _ = ends[sd]
+    return [t[0] + (b[0] - t[0]) * e, t[1] + (b[1] - t[1]) * e ** 0.6, t[2] + (b[2] - t[2]) * e]
+
+
+def dbb_arms(p, ends, e, sides='LR'):
+    """Arme zu den Griffmitten, Ellbogen zur Lage unten, Hanteln quer im Obergriff."""
+    for sd in sides:
+        S = joint(p, 'upperarm' + sd)
+        E = ends[sd][2]
+        p = CA['arm_exact'](p, sd, dbb_hand(ends, sd, e), [E[i] - S[i] for i in range(3)])
+        p = dbb_grip(p, sd)
+    return p
+
+
+def dbb_props(p):
+    """Flachbank (Kopfende 25 cm hinter dem Kopf) und zwei 22-kg-Kurzhanteln in den Händen."""
+    head = joint(p, 'head')
+    out = G.flachbank(0.0, round(head[1] + 0.25 - 0.61, 4), oben=BP_BENCH)
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=DBB_LEN, head=DBB_HEAD, r_head=DBB_RHEAD)
+    return out
+
+
+_DBB_P = bp_body()
+DBB_ENDS = dbb_ends(_DBB_P)
+
+
+def dbb_pose(e):
+    e = round(e, 4)
+    return dbb_arms(_DBB_P, DBB_ENDS, e)
+
+
+_DBB, _DBB_KEYS = _updown(dbb_pose, 34, 5, 24)
+_DBB['P'] = dbb_pose(0.0)
+_DBB_KEYS = _DBB_KEYS + [('P', 9)]
+mv('ex-db-bench', _DBB,
+   ('Rückenlage auf der Flachbank (44 cm), Füße flach, Knie 90°; Gesäß, Schulterblätter und Hinterkopf auf der Bank; '
+    'zwei 22-kg-Kurzhanteln im Obergriff über den Schultern, Arme gestreckt, Hantelachsen quer in einer Linie, innere '
+    'Köpfe 10 cm auseinander.',
+    {'O': 'Senken im Bogen nach außen unten neben die Brust (70 cm, Griffmitten 60 cm auseinander), Ellbogen '
+          '45–60° abgespreizt, Unterarme senkrecht.',
+     'O2': 'Unten kurz halten, Dehnung in der Brust.',
+     'D44': 'Drücken im Bogen nach oben innen, bis die Arme gestreckt sind.'},
+    'Gesäß, Füße.',
+    'Hanteln schlagen oben zusammen; Ellbogen 90°.'),
+   seq_of(_DBB_KEYS),
+   {'cam': [-2.0, -1.9, 1.5], 'target': [0.0, 0.30, 0.75], 'lens': 32},
+   props=dbb_props(_DBB_P))
