@@ -179,3 +179,102 @@ mv('ex-alternating-floor-press', _AFPA,
    seq_of(_AFPA_KEYS),
    {'cam': [-1.9, -1.5, 1.0], 'target': [0.0, 0.40, 0.25], 'lens': 35},
    props=[G.matte((0.0, 0.35), laengs='y')] + HP['kr_props'](('KR', 'KL'), OL['KB_YELLOW']))
+# ---------- #2915 Around the World mit Kurzhanteln ----------
+# Rückenlage auf der Flachbank wie beim Fliegen (fly_base, Knie 85°, Schultergelenke 53 cm). Arme gestreckt (Ellbogen
+# 10°), Untergriff: Griffmitten liegen über den Oberschenkeln (66 cm hoch, 10 cm neben der Mitte). Die Hände ziehen
+# einen flachen Halbkreis um die Schultergelenke: seitlich 5 cm unter Bankhöhe (39 cm), oben hinter dem Kopf 10 cm über
+# Bankhöhe (54 cm), Griffmitten 60 cm, Hanteln 30 cm auseinander. Handflächen zeigen die ganze Zeit nach oben, die Hantelachse liegt waagrecht quer
+# zum Arm.
+ATW_ELBOW = 10.0
+ATW_X0, ATW_Z0 = 0.10, 0.66
+ATW_Z_SIDE, ATW_Z_TOP, ATW_X_TOP = 0.39, 0.54, 0.30
+
+
+def atw_reach():
+    l1 = CX['_blen']('upperarmR')
+    l2 = CX['_blen']('forearmR') + 0.45 * CX['_blen']('handR')
+    return math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(ATW_ELBOW)))
+
+
+ATW_D = atw_reach()
+
+
+def atw_db_axis(p, side):
+    """Weltrichtung der Hantelachse in der Hand (wie db_in_hand: Zeigefinger → kleiner Finger)."""
+    from lib import _matrix, _mul, _skeleton
+    sk = _skeleton()['hand' + side]
+    R = _mul(_matrix('hand' + side, p.get('hand' + side, 0.0)), [row[:3] for row in sk['m'][:3]])
+    return [R[i][2] for i in range(3)]
+
+
+def atw_palm_up(p, side):
+    """Unterarm drehen, bis die Hantelachse waagrecht liegt und die Handfläche nach oben zeigt."""
+    S, W = joint(p, 'forearm' + side), joint(p, 'hand' + side)
+    fd = [W[i] - S[i] for i in range(3)]
+    best = None
+    for deg in range(-180, 180, 2):
+        q = CA['twist_arms'](p, deg, side)
+        a = atw_db_axis(q, side)
+        n = [fd[1] * a[2] - fd[2] * a[1], fd[2] * a[0] - fd[0] * a[2], fd[0] * a[1] - fd[1] * a[0]]
+        sx = 1 if side == 'L' else -1
+        score = abs(a[2]) + 0.5 * sx * n[2]          # Handfläche = −sx · (Unterarm × Achse) zeigt nach oben
+        if best is None or score < best[0]:
+            best = (score, deg)
+    lo = best[1]
+    best2 = min(((abs(atw_db_axis(CA['twist_arms'](p, lo + d / 10, side), side)[2]), lo + d / 10)
+                 for d in range(-20, 21)))
+    return CA['twist_arms'](p, best2[1], side)
+
+
+def _atw_targets(S, sx):
+    """Griffmitte am Anfang (Oberschenkel), seitlich und oben (Welt) für ein Schultergelenk S."""
+    def at(x, z, sign):
+        dx, dz = x - S[0], z - S[2]
+        return [x, S[1] + sign * math.sqrt(ATW_D ** 2 - dx * dx - dz * dz), z]
+    start = at(sx * ATW_X0, ATW_Z0, -1)
+    top = at(sx * ATW_X_TOP, ATW_Z_TOP, 1)
+    return start, top
+
+
+def atw_hand(p, side, e):
+    """Griffmitte auf dem Halbkreis, e = 0 Oberschenkel … 1 hinter dem Kopf."""
+    sx = 1 if side == 'L' else -1
+    S = joint(p, 'upperarm' + side)
+    start, top = _atw_targets(S, sx)
+    th0 = math.atan2(sx * (start[0] - S[0]), -(start[1] - S[1]))
+    th1 = math.atan2(sx * (top[0] - S[0]), -(top[1] - S[1])) % (2 * math.pi)   # über außen, oben leicht innen
+    th = th0 + (th1 - th0) * e
+    # Höhe: Oberschenkel → seitlich (bei 90°) → oben, glatt über cos
+    if th <= math.pi / 2:
+        u = (th - th0) / (math.pi / 2 - th0)
+        z = ATW_Z0 + (ATW_Z_SIDE - ATW_Z0) * (0.5 - 0.5 * math.cos(math.pi * u))
+    else:
+        u = (th - math.pi / 2) / (th1 - math.pi / 2)
+        z = ATW_Z_SIDE + (ATW_Z_TOP - ATW_Z_SIDE) * (0.5 - 0.5 * math.cos(math.pi * u))
+    dz = z - S[2]
+    hl = math.sqrt(max(ATW_D ** 2 - dz * dz, 0.0))
+    return [S[0] + sx * math.sin(th) * hl, S[1] - math.cos(th) * hl, z]
+
+
+def atw_pose(e):
+    e = round(e, 4)
+    p = CX['fly_base'](85.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = atw_hand(p, sd, e)
+        p = CA['arm_exact'](p, sd, t, [sx * 0.3, 0.0, -1.0])
+        p = atw_palm_up(p, sd)
+    return p
+
+
+_ATW, _ATW_KEYS = _updown(atw_pose, 48, 0, 48)
+mv('ex-around-the-worlds', _ATW,
+   ('Rückenlage auf der Flachbank: Kopf, Schulterblätter und Gesäß auf dem Polster, Füße flach, Knie 85°; Kurzhanteln '
+    '2 × 5 kg im Untergriff, Arme gestreckt (Ellbogen 10°), Hanteln auf den Oberschenkeln (66 cm).',
+    {'O': 'Arme seitlich im flachen Halbkreis (5 cm unter Bankhöhe, 39 cm) bis hinter den Kopf, Hanteln 10 cm über '
+          'Bankhöhe (54 cm), Hanteln 30 cm auseinander.',
+     'D68': 'Auf demselben Halbkreis zurück zu den Oberschenkeln.'},
+    'Gesäß, Füße, Ellbogen 10°.',
+    'Kopf, Schulterblätter, Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_ATW_KEYS),
+   {'cam': [-1.7, 0.2, 1.90], 'target': [0.0, 0.35, 0.50], 'lens': 30},
+   props=G.flachbank(0.0, 0.30) + CA['db_in_hand']('L', 0.30, 0.09, 0.055) + CA['db_in_hand']('R', 0.30, 0.09, 0.055))
