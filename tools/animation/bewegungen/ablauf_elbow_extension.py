@@ -2665,3 +2665,35 @@ mv('ex-seated-triceps-press', _STP,
    {'cam': [-2.8, -1.0, 1.40], 'target': [0.0, 0.10, 1.05], 'lens': 36},
    props=G.hantelbank(85, 0.0, (STP_PIVOT, 0.44)) + one_db_props('DB', 0.055),
    soll={'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (120, 3), 'griffR': (None, None, 120)}})
+
+
+# ---------- #2781 Skull Crusher mit Kurzhanteln hinter den Kopf ----------
+# Flachbank; zwei Kurzhanteln (8 kg) im Neutralgriff, Hände 50 cm auseinander (neben dem Helm vorbei); Arme gestreckt,
+# Oberarme 15° hinter der Senkrechten (zum Kopf): Hanteln 118 cm (Beschreibung 108 berichtigt). Beim Senken neigen sich die
+# Oberarme weiter zum Kopf (59°), die Ellbogen beugen bis 70°: die Hanteln enden 10 cm hinter dem Scheitel neben dem
+# Bankende auf 55 cm.
+SKD_HX = 0.25
+SKD_E1, SKD_T1 = 69.6908, -59.2336        # solve_arc(fb_body(), 0.25, 0.25, (1.05, 0.55), x0=(100, -40))
+
+
+def skd_pose(e):
+    e = round(e, 4)
+    p = tilt_arc(fb_body(), round(SKD_E1 * e, 3), round(-15.0 + (SKD_T1 + 15.0) * e, 3), SKD_HX, SKD_HX)
+    for sd in 'LR':
+        p = one_db(p, world(grip(p, sd)), db_axis_sag(p, sd), pre='D' + sd, half=0.0665, head=0.088)
+    return p
+
+
+_SKD, _SKD_KEYS = _updown(skd_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-skullcrusher-dumbbells', _SKD,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; zwei Kurzhanteln im Neutralgriff, Hände 50 cm auseinander; Arme '
+    f'gestreckt, Oberarme 15° hinter der Senkrechten (Hanteln {grip(_SKD["A"])[2]:.0f} cm).',
+    {'O': 'Die Oberarme neigen sich weiter zum Kopf, die Ellbogen beugen; die Hanteln senken sich im Bogen bis 10 cm '
+          'hinter den Scheitel neben das Bankende (55 cm).',
+     'A': 'Strecken bis die Oberarme 15° hinter der Senkrechten stehen.'},
+    'Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_SKD_KEYS),
+   {'cam': [-2.8, 0.20, 0.90], 'target': [0.0, 0.40, 0.75], 'lens': 38},
+   props=G.flachbank(0.0, FB_MID) + one_db_props('DL', 0.0475) + one_db_props('DR', 0.0475),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 118)},
+         'O': {'griffR': (None, None, 55)}})

@@ -3719,7 +3719,7 @@
   "motion": "m-tri-skull"
  },
  "ex-skullcrusher-dumbbells": {
-  "motion": "m-tri-skull"
+  "motion": "a-skullcrusher-dumbbells"
  },
  "ex-skydiver-with-arms-in-t-position": {
   "motion": "m-skydiver-t"
