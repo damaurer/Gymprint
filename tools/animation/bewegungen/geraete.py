@@ -196,11 +196,13 @@ def stuhl_vorn(lehne):
 LATZUG_SITZ_T = 0.35      # Sitz 40 cm breit, 35 cm tief
 
 
-def latzug(vorn_y, sitz=0.48, rolle_u=None):
+def latzug(vorn_y, sitz=0.48, rolle_u=None, pt=None, l0=None, aufsatz=None, last=6, seil_id='latseil'):
     """Latzugstation, Blick der sitzenden Person nach vorn (−y). vorn_y = Sitzvorderkante, sitz = Sitzhöhe
     (verstellbar 40–55 cm); rolle_u = Unterkante der Knierollen (sonst 3 cm über dem Oberschenkel einer sitzenden
     Figur, sitz + 0,18). Knierollen Ø 12 × 20 cm quer, 13 cm hinter der Sitzvorderkante; Säule mit Stapel
-    hinter dem Sitz, Ausleger bis zur Umlenkrolle 230 cm hoch über der Sitzvorderkante, Stange 120 cm in Ruhe 185 cm."""
+    hinter dem Sitz, Ausleger bis zur Umlenkrolle 230 cm hoch über der Sitzvorderkante, Stange 120 cm in Ruhe 185 cm.
+    pt: Pose-Punkt, an dem der Aufsatz hängt (Seil von der Rolle dorthin, 1:1 mit dem Stapel, l0 = Seillänge der
+    Ausgangslage, oberste last Platten folgen); aufsatz: Requisiten des Aufsatzes (sonst Latzugstange in Ruhe)."""
     y0, y1 = vorn_y, vorn_y + LATZUG_SITZ_T
     ru = sitz + 0.18 if rolle_u is None else rolle_u
     ry, rz = y0 + 0.13, ru + 0.06
@@ -218,15 +220,36 @@ def latzug(vorn_y, sitz=0.48, rolle_u=None):
     out.append(quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 2.20, '#16181E'))
     for x in (-0.06, 0.06):
         out.append(rohr([x, sy - 0.13, 0.05], [x, sy - 0.13, 2.10], 0.0125, METALL, 0.8))
-    for i in range(20):
-        z0 = 0.08 + i * 0.026
-        out.append(quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z0, z0 + 0.025, '#24272F'))
     out.append(quader(-0.04, 0.04, y0, sy, 2.26, 2.34, SCHWARZ))                       # Ausleger
     out.append({'t': 'line', 'from': [-0.015, y0, 2.30], 'to': [0.015, y0, 2.30], 'r': 0.05, 'color': '#3A3F4A', 'metal': 0.6})
-    out.append({'t': 'line', 'from': [0.0, y0, 2.25], 'to': [0.0, y0, 1.85], 'r': 0.005, 'color': '#0E0F12'})  # Seil
-    out.append(rohr([-0.45, y0, 1.85], [0.45, y0, 1.85], 0.014, METALL, 0.8))           # Stange, Enden 30° gekröpft
+    if pt is None:
+        out.append({'t': 'line', 'from': [0.0, y0, 2.25], 'to': [0.0, y0, 1.85], 'r': 0.005, 'color': '#0E0F12'})  # Seil
+        out.append(rohr([-0.45, y0, 1.85], [0.45, y0, 1.85], 0.014, METALL, 0.8))           # Stange, Enden 30° gekröpft
+        for d in (-1, 1):
+            out.append(rohr([d * 0.45, y0, 1.85], [d * 0.58, y0, 1.85 - 0.075], 0.014, METALL, 0.8))
+        seil = None
+    else:
+        seil = {'t': 'line', 'from': [0.0, y0, 2.25], 'to': 'p:' + pt, 'r': 0.005, 'color': '#0E0F12', 'id': seil_id}
+        out.append(seil)
+        out += aufsatz if aufsatz is not None else latstange(pt)
+    for i in range(20):
+        z0 = 0.08 + i * 0.026
+        pl = quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z0, z0 + 0.025, '#24272F')
+        if seil and i >= 20 - last:
+            pl = dict(pl, follow={'line': seil_id, 'ratio': 1.0, 'l0': l0})
+        out.append(pl)
+    return out
+
+
+def latstange(pt, breit=0.90, rot=0.0):
+    """Latzugstange am Pose-Punkt pt (Mitte): gerade 90 cm, Enden 30° nach unten gekröpft (120 cm), Ø 28 mm, quer."""
+    def rel(x, z=0.0):
+        return {'at': 'p:' + pt, 'off': [x, 0.0, z]}
+    h = breit / 2
+    out = [rohr(rel(-h), rel(h), 0.014, METALL, 0.8)]
     for d in (-1, 1):
-        out.append(rohr([d * 0.45, y0, 1.85], [d * 0.58, y0, 1.85 - 0.075], 0.014, METALL, 0.8))
+        out.append(rohr(rel(d * h), rel(d * (h + 0.13), -0.075), 0.014, METALL, 0.8))
+    out.append(rohr(rel(-0.02, 0.0), rel(0.02, 0.0), 0.025, '#2B2F38'))               # Öse
     return out
 
 

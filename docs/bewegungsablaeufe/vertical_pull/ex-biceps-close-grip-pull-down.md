@@ -12,11 +12,12 @@ Enger Bizeps-Latzug: Stange eng im Untergriff, zur oberen Brust ziehen, Ellbogen
 
 ## Ausgangsposition
 
-Sitz, Untergriff Handmitten 25 cm, Arme gestreckt; Oberkörper 10° zurück.
+Sitz (48 cm), Oberschenkel unter den Rollen; Untergriff Handmitten 25 cm, Arme gestreckt, Stange 15 cm vor den
+Schultergelenken (167 cm); Oberkörper 10° zurück.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen beugen bis 140°, zeigen nach vorn unten; Stange 173 → 110 cm.
+1. **Ziehen (0,0–1,3 s):** Ellbogen beugen bis 140°, zeigen nach vorn unten; Stange 167 → 110 cm.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,7 +25,7 @@ Sitz, Untergriff Handmitten 25 cm, Arme gestreckt; Oberkörper 10° zurück.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | über dem Kopf | 85 cm, 15 cm vor den Rippen | Bogen nach vorn unten |
+| Ellbogen | über dem Kopf | 83 cm, 11 cm vor den Schultergelenken | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 

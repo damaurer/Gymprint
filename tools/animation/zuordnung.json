@@ -450,7 +450,7 @@
   "motion": "m-bent-press"
  },
  "ex-biceps-close-grip-pull-down": {
-  "motion": "m-pulldown-underhand"
+  "motion": "a-biceps-close-grip-pull-down"
  },
  "ex-biceps-curls-with-barbell": {
   "motion": "m-curl-stand"
