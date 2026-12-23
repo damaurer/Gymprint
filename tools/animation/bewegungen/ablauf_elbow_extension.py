@@ -77,9 +77,36 @@ FB_MID = 0.31                      # Polstermitte (y): Fußende 30 cm hinter dem
 FB_RUMPF, FB_LIFT, FB_NECK = -84.0, -0.004, 20.0
 
 
+def bench_body(incline, pivot, extra, lift, neck, feet_y=0.45, feet_x=0.20):
+    """Wie ablauf_chest_fly.lying(incline, pivot) mit Füßen am Boden, aber Rücken und Hinterkopf liegen auf dem
+    Polster: Rumpflinie um extra Grad steiler als das Polster (die Brustwirbelsäule ist rund), Hüfte um lift senkrecht
+    zum Polster verschoben, Hals und Kopf um neck zur Brust geneigt."""
+    from ablauf_lib import ankle_to, body, turn
+    a = math.radians(incline)
+    off = CX['PAD_OFF'] + lift
+    t2 = max(0.0, (0.09 - off * math.cos(a)) / math.sin(a)) if incline > 0 else 0.0
+    hip = (0.0, pivot[0] - off * math.sin(a) + t2 * math.cos(a), pivot[1] + off * math.cos(a) + t2 * math.sin(a))
+    lean = CX['lean_for'](-90.0 + incline + extra)
+    p = body(hip, lean, head=lean)
+    for side, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, side, [sx * feet_x, hip[1] - feet_y, 0.088], pole=(sx * 0.2, -1.0, 0.6))
+        p['foot' + side] = dir_to('foot' + side, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    return turn(p, ['neck', 'head'], neck, 'x')
+
+
+def trunk_dirs(p):
+    """Rumpfachse (Hüftmitte → Schultermitte) und Brustnormale (nach vorn aus der Brust) in Welt."""
+    H = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    u = [S[i] - H[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in u))
+    u = [c / n for c in u]
+    return u, [0.0, -u[2], u[1]]                     # senkrecht zur Achse in der Mittelebene, aus der Brust
+
+
 def fb_body():
-    """Wie ablauf_chest_fly.lying, aber Rücken und Hinterkopf liegen auf dem Polster (1 cm eingedrückt): Rumpflinie
-    FB_RUMPF, angehoben um FB_LIFT, Hals und Kopf um FB_NECK zur Brust geneigt."""
+    """Flachbank: Rücken und Hinterkopf liegen auf dem Polster (1 cm eingedrückt): Rumpflinie FB_RUMPF, angehoben um
+    FB_LIFT, Hals und Kopf um FB_NECK zur Brust geneigt."""
     from ablauf_lib import body, turn
     p = CX['lying'](0, (0.0, FB_TOP), feet_y=0.45)
     q = body((0.0, 0.0, FB_TOP + CX['PAD_OFF'] + FB_LIFT), CX['lean_for'](FB_RUMPF), head=CX['lean_for'](FB_RUMPF))
@@ -342,3 +369,99 @@ mv('ex-body-up', _BU,
    props=[G.matte((0.0, -0.80), 'y')],
    soll={'A': {'schulterR': (None, None, 35), 'ellbogenR': (90, 4), 'knieR': (0, 2)},
          'O': {'schulterR': (None, None, 51), 'ellbogenR': (3, 2), 'knieR': (0, 2), 'griffR': (None, 159, 4)}})
+
+
+def rot_props(props, c, k=1):
+    """Requisiten um die Senkrechte durch c = (x, y) um k·90° drehen (+x → +y); Quader tauschen ihre Ausdehnung."""
+    out = []
+    for o in props:
+        o = dict(o)
+        for _ in range(k % 4):
+            for key in ('loc', 'from', 'to'):
+                v = o.get(key)
+                if isinstance(v, list) and len(v) == 3 and not isinstance(v[0], str):
+                    o[key] = [c[0] - (v[1] - c[1]), c[1] + (v[0] - c[0]), v[2]]
+            if o.get('t') == 'box':
+                o['scale'] = [o['scale'][1], o['scale'][0], o['scale'][2]]
+        out.append(o)
+    return out
+
+
+def turm_y(rolle, ziel, last=4, griff=None, seil_id='seil', hinten=True):
+    """Kabelturm, dessen Schiene zur Figur in y zeigt: hinten=True steht er hinter der Figur (+y, Schiene nach −y)."""
+    t, seil, pl = G.kabelturm(list(rolle), 'links', ziel, last=last, griff=griff, seil_id=seil_id)
+    k = 1 if hinten else 3
+    c = rolle[:2]
+    return rot_props(t, c, k), rot_props([seil], c, k)[0], rot_props(pl, c, k)
+
+
+def cable_bar(pt='BB', half=0.25):
+    """Gerade Stange des Kabelzugs (50 cm, Ø 28 mm) quer am Pose-Punkt pt."""
+    return [G.rohr({'at': 'p:' + pt, 'off': [-half, 0.0, 0.0]}, {'at': 'p:' + pt, 'off': [half, 0.0, 0.0]}, 0.014,
+                   G.METALL, 0.9)]
+
+
+def seil_len(p, rolle, pt='BB'):
+    return math.dist(rolle, [p[pt + 'x'], p[pt + 'y'], p[pt + 'z']])
+
+
+# ---------- #2732 Trizepsstrecken über Kopf auf der Schrägbank am Kabel ----------
+# Schrägbank 30° (Drehpunkt der Lehne an der Hüfte), Kopfende zum Turm; Rolle hoch (210 cm) 100 cm hinter dem oberen
+# Lehnenende. Gerade Stange im Obergriff, Handmitten 25 cm; Ellbogen 120° gebeugt, Unterarme hinter dem Kopf zur Lehne
+# hin; strecken, bis die Stange in Armverlängerung über dem Kopf steht. Lägen die Oberarme in Verlängerung des Rumpfes
+# (Beschreibung), stieße die Stange 11 cm tief in die Lehne; sie stehen IC_BETA vor der Rumpflinie (75° über der
+# Waagerechten), dann bleibt die Stange 7 cm über dem Polster.
+IC_INC = 30.0
+IC_PIVOT = (0.0, 0.44)
+IC_EXTRA, IC_LIFT, IC_NECK = 6.0, -0.004, 20.0
+
+
+def ic_body():
+    return bench_body(IC_INC, IC_PIVOT, IC_EXTRA, IC_LIFT, IC_NECK)
+
+
+def axis_arms(p, elbow, gx, u=None):
+    """Oberarme in Richtung u (Standard: Rumpfachse), nach innen geneigt, so dass die gestreckten Griffe bei ±gx stehen;
+    Unterarme um elbow nach hinten (gegen die Brustnormale) gebeugt."""
+    ut, f = trunk_dirs(p)
+    u = u or ut
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    k = (abs(S[0]) - gx) / L
+    for sd, sx in (('L', 1), ('R', -1)):
+        uu = [u[0] - sx * k, u[1], u[2]]
+        p = CX['fly_upper'](p, sd, uu, elbow, [-f[0], -f[1], -f[2]])
+    return p
+
+
+IC_BETA = 45.0
+IC_TOP_Y = IC_PIVOT[0] + 0.86 * math.cos(math.radians(IC_INC))         # oberes Lehnenende
+IC_ROLLE = (0.0, IC_TOP_Y + 1.00, 2.10)
+
+
+def tilt_front(p, beta):
+    """Rumpfachse um beta Grad zur Brustnormale hin gedreht."""
+    ut, f = trunk_dirs(p)
+    r = math.radians(beta)
+    return [ut[i] * math.cos(r) + f[i] * math.sin(r) for i in range(3)]
+
+
+def ic_pose(e):
+    p = ic_body()
+    return bar_pt(axis_arms(p, round(120.0 * (1 - e), 3), 0.125, u=tilt_front(p, IC_BETA)))
+
+
+_IC, _IC_KEYS = _updown(ic_pose, s(1.0), s(0.3), s(1.7))
+_ic_t = turm_y(IC_ROLLE, 'p:BB', last=4)
+mv('ex-cable-incline-triceps-extension', _IC,
+   ('Schrägbank 30°, Kopfende zum Kabelturm (Rolle oben 210 cm, 100 cm hinter der Lehne), gerade Stange; Rücken und '
+    'Kopf an der Lehne, Füße flach am Boden; Obergriff, Handmitten 25 cm; Oberarme 75° über der Waagerechten neben dem '
+    f'Kopf, Ellbogen 120° gebeugt, Stange hinter dem Kopf {grip(ic_pose(0))[2]:.0f} cm hoch, 7 cm über der Lehne.',
+    {'O': f'Unterarme gestreckt, Stange in Armverlängerung über dem Kopf ({grip(ic_pose(1))[2]:.0f} cm); kurz halten.',
+     'A': 'Zurück hinter den Kopf.'},
+    'Oberarme, Rumpf an der Lehne, Füße.', 'Rücken und Kopf an der Lehne, Füße am Boden.'),
+   seq_of(_IC_KEYS),
+   {'cam': [-3.4, 0.2, 1.10], 'target': [0.0, 0.40, 0.95], 'lens': 32},
+   props=G.hantelbank(IC_INC, 0.0, IC_PIVOT) + G.mit_seil(_ic_t, seil_len(_IC['A'], IC_ROLLE)) + cable_bar(),
+   soll={'A': {'ellbogenR': (120, 2), 'ellbogenL': (120, 2)},
+         'O': {'ellbogenR': (0, 2), 'ellbogenL': (0, 2)}})

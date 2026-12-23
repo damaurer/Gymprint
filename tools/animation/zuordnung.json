@@ -640,7 +640,7 @@
   "motion": "m-cable-pullover-incline"
  },
  "ex-cable-incline-triceps-extension": {
-  "motion": "m-tri-skull-incline"
+  "motion": "a-cable-incline-triceps-extension"
  },
  "ex-cable-internal-rotation": {
   "motion": "m-ir-seat-cable"
