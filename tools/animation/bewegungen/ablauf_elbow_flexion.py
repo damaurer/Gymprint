@@ -1389,3 +1389,43 @@ mv('ex-curl', _CU,
     'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
    seq_of(_CU_SEQ), cam_front_right(30), props=dumbbell('L', 12) + dumbbell('R', 12),
    soll={'A': _s0, 'O': _s1})
+
+
+# ---------- #2828 Drag Curl ----------
+# Die Stange gleitet senkrecht am Körper hoch (Stangenmitte DC_Y vor der Körpermitte), die Ellbogen ziehen nach hinten;
+# Handflächen nach vorn oben, Griffachse entlang der Stange.
+DC_HALF, DC_Y = 0.20, -0.13
+DC_Z0, DC_Z1 = 0.85, 1.22 + STAND_DZ / 100          # unten: Arme gestreckt (weiter reichen sie nicht)
+
+
+def bar_palm(p, sd, axis=(1.0, 0.0, 0.0)):
+    """Handfläche im Untergriff an einer Stange entlang axis: senkrecht zu Unterarm und Stange, zur Beugeseite des
+    Ellbogens (bei gestrecktem Arm nach vorn)."""
+    S, E, W = joint(p, 'upperarm' + sd), joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+    u, f = _n([E[i] - S[i] for i in range(3)]), _n([W[i] - E[i] for i in range(3)])
+    n = _cross(u, f)
+    ref = _cross(n, f) if _dot(n, n) > 0.0025 else [0.0, -1.0, 0.0]
+    c = _cross(f, list(axis))
+    return c if _dot(c, ref) >= 0 else [-x for x in c]
+
+
+def dc_pose(v):
+    p = ef_stand()
+    z = DC_Z0 + (DC_Z1 - DC_Z0) * v
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, [sx * DC_HALF, DC_Y, z], [sx * 0.3, 1.0, -0.2])
+        p = set_palm(p, sd, bar_palm(p, sd))
+    return dict(p, BBx=0.0, BBy=round(DC_Y, 4), BBz=round(z, 4))
+
+
+_DC, _DC_SEQ = track(dc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-drag-curl', _DC,
+   ('Stand, Fersen 25 cm, Knie locker; Langhantel 30 kg (zwei 5-kg-Scheiben) im Untergriff, Handmitten 40 cm '
+    '(schulterbreit); Stange an den Oberschenkeln (78 cm).',
+    {'O': 'Die Stange gleitet senkrecht am Körper hoch bis unter die Brust (122 cm), die Ellbogen ziehen dabei nach '
+          'hinten; kurz halten.',
+     'A': 'Ebenso am Körper zurück.'},
+    'Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_DC_SEQ), cam_front_right(35), props=barbell(PLATE_5),
+   soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}},
+         'O': {'griffR': {'xyz': (None, None, 122 + STAND_DZ), 'tol': 2}}})

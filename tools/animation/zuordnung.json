@@ -1178,7 +1178,7 @@
   "motion": "a-downward-facing-balance"
  },
  "ex-drag-curl": {
-  "motion": "m-curl-drag"
+  "motion": "a-drag-curl"
  },
  "ex-drag-pushdown": {
   "gear": "cable",
