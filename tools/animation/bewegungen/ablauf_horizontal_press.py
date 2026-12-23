@@ -5489,3 +5489,49 @@ mv('ex-single-arm-push-up', _OAP,
    {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32},
    soll={'A': {'ellbogenR': (2, 4), 'schulterR': (None, None, 57)},
          'O2': {'ellbogenR': (103, 4), 'schulterR': (None, None, 28)}})
+
+
+# ---------- #3020 Bankdrücken an der Multipresse ----------
+# Flachbank (44 cm) mittig in der Multipresse, Rückenlage wie #2915 (bp_body, Knie 90°, Füße flach); Obergriff 62 cm.
+# Die Führung hält die Stange senkrecht: Bahn über der unteren Brust, dort wo die Stange unten (68 cm) mit senkrechten
+# Unterarmen aufliegt (bp_bottom_y). Oben so hoch, wie beide Arme gestreckt reichen (Stangenmitte etwas nach links wie
+# bp_level_top, gleiche Suche wie dsm_top).
+FSM_GX = 0.31
+_FSM_P = bp_body()
+FSM_YB = bp_bottom_y(_FSM_P, FSM_GX)
+
+
+def fsm_top():
+    lo, hi = -0.03, 0.03
+    for _ in range(30):
+        dx = (lo + hi) / 2
+        d = bp_reach(_FSM_P, 'L', dx + FSM_GX, FSM_YB) - bp_reach(_FSM_P, 'R', dx - FSM_GX, FSM_YB)
+        lo, hi = (dx, hi) if d > 0 else (lo, dx)
+    return [dx, FSM_YB, min(bp_reach(_FSM_P, 'L', dx + FSM_GX, FSM_YB), bp_reach(_FSM_P, 'R', dx - FSM_GX, FSM_YB))]
+
+
+FSM_TOP = fsm_top()
+
+
+def fsm_pose(e):
+    e = round(e, 4)
+    bar = [FSM_TOP[0] * (1 - e), FSM_YB, FSM_TOP[2] + (BP_LOW - FSM_TOP[2]) * e]
+    return bp_arms(_FSM_P, bar, FSM_GX, FSM_YB)
+
+
+_FSM, _FSM_KEYS = _updown(fsm_pose, 34, 5, 24)
+_FSM['P'] = fsm_pose(0.0)
+_FSM_KEYS = _FSM_KEYS + [('P', 9)]
+mv('ex-smith-machine-bench-press', _FSM,
+   ('Flachbank (44 cm) mittig in der Multipresse: Rückenlage, Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Obergriff 62 cm, Stange aus den Haken gedreht über der unteren Brust, Arme gestreckt.',
+    {'O': 'Senken: Stange senkrecht in der Führung auf die untere Brust (68 cm), Ellbogen 45–60° abgespreizt, '
+          'Unterarme senkrecht.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: senkrecht nach oben, bis die Arme gestreckt sind; oben kurz halten.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab.'),
+   seq_of(_FSM_KEYS),
+   {'cam': [-2.2, -1.6, 1.5], 'target': [0.0, 0.20, 0.70], 'lens': 30},
+   props=G.multipresse(round(FSM_YB, 4), 'BB', scheiben=1)
+   + G.flachbank(0.0, round(joint(_FSM_P, 'head')[1] + 0.25 - 0.61, 4), oben=BP_BENCH))

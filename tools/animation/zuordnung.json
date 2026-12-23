@@ -3767,7 +3767,7 @@
   "motion": "m-shrug-smith-behind"
  },
  "ex-smith-machine-bench-press": {
-  "motion": "m-smith-bench"
+  "motion": "a-smith-machine-bench-press"
  },
  "ex-smith-machine-bent-over-row": {
   "motion": "a-smith-machine-bent-over-row"
