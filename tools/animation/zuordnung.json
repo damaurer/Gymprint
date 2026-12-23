@@ -1388,7 +1388,7 @@
   "motion": "m-db-bench-tucked"
  },
  "ex-elephant-walks": {
-  "motion": "m-elephant-walk"
+  "motion": "a-elephant-walks"
  },
  "ex-elevated-back-lunge": {
   "motion": "a-elevated-back-lunge"

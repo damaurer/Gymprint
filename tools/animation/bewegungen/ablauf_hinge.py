@@ -1523,3 +1523,60 @@ mv('ex-dumbbell-sumo-deadlift', _SD,
    {'cam': [-1.6, -3.0, 0.80], 'target': [0.0, 0.0, 0.60], 'lens': 32},
    props=[{'t': 'dumbbells', 'hand': 'M', 'axis': 'z'}], ground='none',
    soll={'O': {'knieR': (100, 2), 'rumpf': (30, 2)}})
+
+
+# ---------- #2515 Elephant Walks ----------
+# Stand Fersen 25 cm, Rumpf 90° vor, Arme hängen senkrecht. s = +1: rechtes Knie 30°, rechte Ferse 3 cm gehoben,
+# Becken rechts tiefer (5° gekippt); s = −1 gespiegelt. Becken so hoch, dass das gebeugte Knie seinen Winkel hat.
+EW_X = 0.125
+EW_HY = 0.30
+EW_ROLL = 5.0
+
+
+def ew_build(hz, s, roll=0.0):
+    from ablauf_lib import ankle_to, body
+    from lib import tilt
+    p = body((0.0, EW_HY, hz), 90.0, head=80.0)
+    if roll:
+        p = tilt(p, gy=-roll)
+    for sd, sx in (('L', 1), ('R', -1)):
+        bent = (sd == 'R' and s > 0) or (sd == 'L' and s < 0)
+        lift = 0.03 * abs(s) if bent else 0.0
+        foot = [0.0, -1.0, -0.06 - lift * 3.0]
+        p = ankle_to(p, sd, [sx * EW_X, 0.0, 0.088 + lift], pole=(0.0, -1.0, 0.0), foot=foot)
+    for sd, sx in (('L', 1), ('R', -1)):
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, [sx * 0.05, -0.08, -1.0])
+    return p
+
+
+def ew_pose(s, roll=EW_ROLL):
+    """Gestrecktes Bein Knie 4° (Becken so hoch); das Becken kippt roll·s Grad zur gebeugten Seite."""
+    import messung
+    s = round(s, 4)
+    straight = 'L' if s >= 0 else 'R'
+    hz = _bis(lambda z: messung.winkel(ew_build(z, s, roll * s), ROOT0)[0]['knie' + straight] - 4.0, 0.95, 0.75)
+    return ew_build(hz, s, roll * s)
+
+
+def ew_poses():
+    keys = []
+    for c in (0, 48):
+        keys += [(c, 'N' if c == 0 else 'N%d' % c, ew_pose(0.0)), (c + 6, 'r%d' % (c + 6), ew_pose(0.7)),
+                 (c + 12, 'R' if c == 0 else 'R%d' % c, ew_pose(1.0)), (c + 18, 'r%d' % (c + 18), ew_pose(0.7)),
+                 (c + 24, 'M' if c == 0 else 'M%d' % c, ew_pose(0.0)), (c + 30, 'l%d' % (c + 30), ew_pose(-0.7)),
+                 (c + 36, 'L' if c == 0 else 'L%d' % c, ew_pose(-1.0)), (c + 42, 'l%d' % (c + 42), ew_pose(-0.7))]
+    return timed(keys, 96)
+
+
+_EW, _EW_KEYS = ew_poses()
+mv('ex-elephant-walks', _EW,
+   ('Stand, Fersen 25 cm, Beine gestreckt, Rumpf 90° vor; die Arme hängen locker, Hände 15 cm über dem Boden.',
+    {'R': 'Rechtes Knie beugt, die rechte Ferse hebt 3 cm, das Becken kippt rechts 5° tiefer; links Dehnung.',
+     'M': 'Beide Beine gestreckt.',
+     'L': 'Gespiegelt: linkes Knie beugt.'},
+    'Rumpf hängt, Füße.',
+    'Aufrichten; Rundrücken mit Zug in den Armen.'),
+   seq_of(_EW_KEYS),
+   {'cam': [-3.0, -0.40, 0.70], 'target': [0.0, 0.0, 0.55], 'lens': 32},
+   ground='none', soll={'R': {'knieL': (4, 2), 'becken_quer': (-4, 2)}, 'L': {'knieR': (4, 2)}})
