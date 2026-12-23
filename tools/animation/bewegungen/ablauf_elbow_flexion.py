@@ -2435,3 +2435,45 @@ mv('ex-palms-up-dumbbell-wrist-curl-over-a-bench', _KUD,
    seq_of(_KUD_SEQ), KWO_CAM,
    props=G.flachbank(0.0, KW_BENCH_Y, laengs='x') + dumbbell('L', 8) + dumbbell('R', 8),
    soll=KWO_SOLL)
+
+
+# ---------- #2867 Scheiben-Kneifgriff ----------
+# Stand; zwei 5-kg-Scheiben (Ø 23 cm, je 2 cm) aneinander auf einem Ständer neben dem rechten Bein, am oberen Rand
+# gefasst: Finger außen, Daumen innen. Der rechte Arm hängt gestreckt, 10° abgespreizt, damit die Scheiben nicht am
+# Oberschenkel schleifen. Angehoben wird 3 cm aus den Beinen (Knie 32 → 5°), gehalten, wieder abgesetzt.
+PP_R, PP_D = 0.115, 0.02
+
+
+def pp_pose(knee):
+    p = curl_arm(ef_stand(knee), 'R', 0.0, 90.0, out=10.0)
+    g = grip(p, 'R')
+    return dict(p, PLx=round(g[0], 4), PLy=round(g[1], 4), PLz=round(g[2] + 0.01 - PP_R, 4))
+
+
+_PP0 = pp_pose(32.0)
+
+
+def pp_props():
+    c = '#24272F'
+    out = []
+    for a, b in ((-PP_D, -0.001), (0.001, PP_D)):
+        out.append({'t': 'line', 'from': {'at': 'p:PL', 'off': [a, 0.0, 0.0]}, 'to': {'at': 'p:PL', 'off': [b, 0.0, 0.0]},
+                    'r': PP_R, 'color': c})
+    x, y, z = _PP0['PLx'], _PP0['PLy'], _PP0['PLz'] - PP_R
+    out.append(G.quader(x - 0.10, x + 0.10, y - 0.12, y + 0.12, z - 0.03, z, '#1A1C22'))          # Ablage
+    out.append(G.rohr([x, y, 0.0], [x, y, z - 0.03], 0.025, G.TURM))
+    out.append(G.quader(x - 0.15, x + 0.15, y - 0.15, y + 0.15, 0.0, 0.03, '#16181D'))
+    return out
+
+
+_PP, _PP_SEQ = track(pp_pose, ('A', 32.0), [('H', 19, 5.0), ('H2', 62, 5.0), ('A', 15, 32.0)])
+mv('ex-plate-pinch', _PP,
+   ('Stand, Knie 32° gebeugt; zwei Hantelscheiben 5 kg (Ø 23 cm) stehen aneinander auf einem Ständer neben dem '
+    'rechten Bein; rechter Arm hängt gestreckt (10° abgespreizt), die Hand fasst die Scheiben am oberen Rand: Finger '
+    'außen, Daumen innen (Rand 82 cm).',
+    {'H': 'Aus den Beinen 3 cm hochheben (Knie 5°); Finger und Daumen pressen, Arm gestreckt; halten (im Clip 2,6 s).',
+     'A': 'Absetzen.'},
+    'Arm gestreckt, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_PP_SEQ), cam_front_right(30, 0.80, dist=2.6, target=(-0.10, 0.0, 0.75)), props=pp_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80), 'tol': 3}},
+         'H': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}}})

@@ -2914,8 +2914,7 @@
   "motion": "m-pulldown-lever"
  },
  "ex-plate-pinch": {
-  "gear": "plates",
-  "motion": "m-grip-hold"
+  "motion": "a-plate-pinch"
  },
  "ex-plate-pinch-hold": {
   "motion": "a-plate-pinch-hold"
