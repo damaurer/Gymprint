@@ -4299,7 +4299,7 @@
   "motion": "m-tri-cross"
  },
  "ex-triceps-dips-assisted": {
-  "motion": "m-dip-assisted-triceps"
+  "motion": "a-triceps-dips-assisted"
  },
  "ex-triceps-extensions-on-cable": {
   "motion": "m-tri-pushdown"

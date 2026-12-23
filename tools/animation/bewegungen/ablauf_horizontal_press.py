@@ -5849,3 +5849,54 @@ mv('ex-svend-press', _SVP,
    seq_of(_SVP_KEYS),
    {'cam': [-2.3, -1.5, 1.45], 'target': [0.0, -0.25, 1.0], 'lens': 32},
    props=[{'t': 'plate', 'r': 0.115, 'w': 0.05, 'flat': True}])
+
+
+# ---------- #3029 Trizeps-Dips mit Unterstützung (Vorlage adm_*) ----------
+# Wie #2916 an der unterstützten Dip-Maschine, aber Oberkörper senkrecht (0°) und Ellbogen nach hinten am Körper.
+# Unten Oberarme waagrecht nach hinten, Unterarme senkrecht über den Griffen: die Schultern wandern dabei wie bei #2916
+# um die Oberarmlänge nach vorn (senkrecht geht mit senkrechten Unterarmen nicht).
+def tda_pose(e):
+    from ablauf_lib import body
+    from lib import point
+    e = round(e, 4)
+    p = body((0.0, 0.0, 1.0), 0.0)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    T = adm_shoulders(e)
+    p = dict(p, dx=p['dx'] + T[0] - S[0], dy=p['dy'] + T[1] - S[1], dz=p['dz'] + T[2] - S[2])
+    for sd in 'LR':
+        p['thigh' + sd] = point('thigh' + sd, [0.0, 0.0, -1.0])
+        p['shin' + sd] = point('shin' + sd, [0.0, 1.0, 0.0])
+        p['foot' + sd] = point('foot' + sd, [0.0, 0.35, -1.0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * ADM_GX, ADM_GY, ADM_GZ], [sx * 0.03, 1.0, 0.10])
+    k = [(joint(p, 'shinL')[i] + joint(p, 'shinR')[i]) / 2 for i in range(3)]
+    return dict(p, KPx=0.0, KPy=k[1] + 0.20, KPz=k[2] - 0.055)
+
+
+TDA_KP0 = tda_pose(0.0)['KPz']
+
+
+def tda_poses():
+    def at(e):
+        q = tda_pose(e)
+        return dict(q, STKx=0.0, STKy=ADM_FRONT - 0.25 + 0.16, STKz=0.60 + TDA_KP0 - q['KPz'])
+    P, K = _updown(at, 34, 5, 24)
+    P['P'] = at(0.0)
+    return P, K + [('P', 9)]
+
+
+_TDA, _TDA_KEYS = tda_poses()
+mv('ex-triceps-dips-assisted', _TDA,
+   ('Unterstützte Dip-Maschine: Stütz an den Dipgriffen (Neutralgriff, 55 cm, 120 cm hoch), Arme gestreckt, Schultern '
+    'tief (Schultergelenke 180 cm); Knie 90° auf dem Kniepolster (79 cm), Oberschenkel senkrecht, Unterschenkel '
+    'waagrecht nach hinten; Oberkörper senkrecht.',
+    {'O': 'Unten: Oberarme waagrecht nach hinten, eng am Körper, Ellbogen 90°, Unterarme senkrecht; Schultergelenke '
+          '152 cm, 27 cm weiter vorn, Oberkörper bleibt senkrecht; das Polster folgt auf 50 cm, der Stapel hebt sich.',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken bis zur Streckung, Schultern bleiben tief.',
+     'P': 'Oben kurz halten.'},
+    'Beine, Becken schwingt nicht; Oberkörper senkrecht.',
+    'Schultern zu den Ohren; zu tief; Schwung aus den Beinen; Oberkörper kippt nach vorn.'),
+   seq_of(_TDA_KEYS),
+   {'cam': [-3.2, -0.6, 1.40], 'target': [0.0, -0.10, 1.15], 'lens': 34},
+   props=G.unterstuetzte_dip_maschine(ADM_GX, ADM_GY, ADM_GZ, ADM_FRONT))
