@@ -2405,3 +2405,27 @@ mv('ex-hyperextensions-with-no-hyperextension-bench', _HN,
    {'cam': [-3.2, -0.40, 0.85], 'target': [0.0, 0.25, 0.55], 'lens': 30},
    props=G.flachbank(0.0, HN_BENCH_Y) + GA['partner_props'](), ground='none',
    soll={'A': {'huefteR': (35, 3)}, 'O': {'huefteR': (0, 3)}})
+
+
+# ---------- #2536 Hyperextensions (45°-Bank) ----------
+# Gerät und Haltung wie #2494 (hx_pose, hx_props); Start unten mit Hüfte 90° (gemessen), heben bis in die Beinlinie.
+HY_FLEX = 80.77                                 # gemessen Hüfte 90°
+
+
+def hy_pose(e):
+    return hx_pose(HY_FLEX * round(1.0 - e, 4))
+
+
+_HY, _HY_KEYS = _updown(hy_pose, 34, 10, 43)
+mv('ex-hyperextensions', _HY,
+   ('An der 45°-Hyperextensionsbank: Fersen unter der Rolle, Beine gestreckt, Polsterkante in der Leiste; der Rumpf '
+    'hängt nach vorn unten (Hüfte 90°), Arme vor der Brust gekreuzt.',
+    {'U14': 'Hüfte streckt, der Rumpf schwenkt um die Polsterkante.',
+     'O': 'Oben: Rumpf in Verlängerung der Beine (45° zum Boden).',
+     'D62': 'Senken.'},
+    'Beine, Fersen unter der Rolle, Rücken gerade.',
+    'Überstrecken über die Beinlinie; Schwung.'),
+   seq_of(_HY_KEYS),
+   {'cam': [-3.2, -1.0, 1.10], 'target': [0.0, -0.10, 0.80], 'lens': 32},
+   props=hx_props(_HX['A']), ground='none',
+   soll={'A': {'huefteR': (90, 3)}, 'O': {'rumpf': (45, 2), 'huefteR': (0, 3)}})

@@ -1854,7 +1854,7 @@
   "motion": "a-hurdle-hops"
  },
  "ex-hyperextensions": {
-  "motion": "m-hyperextension"
+  "motion": "a-hyperextensions"
  },
  "ex-hyperextensions-with-no-hyperextension-bench": {
   "motion": "a-hyperextensions-with-no-hyperextension-bench"
