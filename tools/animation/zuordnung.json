@@ -3144,7 +3144,7 @@
   "motion": "a-reverse-crunch"
  },
  "ex-reverse-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-reverse-curl"
  },
  "ex-reverse-ez-bar-cable-curls": {
   "motion": "m-curl-stand"

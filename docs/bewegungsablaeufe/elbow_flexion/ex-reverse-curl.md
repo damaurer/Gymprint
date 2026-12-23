@@ -16,7 +16,7 @@ Stand; Obergriff 48 cm; Stange vor den Oberschenkeln.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Beugen (0,0–1,0 s):** 78 → 135 cm.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 125°, Stange 78 → 135 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,0 s).**
 
@@ -36,4 +36,4 @@ Handgelenke knicken.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von vorn rechts 35°, Höhe 120 cm (im Profil zeigt die Stange auf die Kamera und verdeckt die Hände).

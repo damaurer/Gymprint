@@ -2705,3 +2705,8 @@ mv('ex-reverse-cable-curl', _RCC, RCC_TEXT, seq_of(_RCC_SEQ), cam_front_right(65
    + kabel_stange(),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': RC_FLEX, 'griffR': {'xyz': (None, None, 135 + STAND_DZ), 'tol': 2}}})
+
+
+# ---------- #2876 Reverse Curls ----------
+_RVC, _RVC_SEQ = track(rc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-reverse-curl', _RVC, RC_TEXT, seq_of(_RVC_SEQ), BC_CAM, props=barbell(None), soll=RC_SOLL)
