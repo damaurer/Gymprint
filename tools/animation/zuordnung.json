@@ -390,7 +390,7 @@
   "motion": "a-bench-press-with-bands"
  },
  "ex-bench-press-with-chains": {
-  "motion": "m-bench-press-chains"
+  "motion": "a-bench-press-with-chains"
  },
  "ex-bench-sprint": {
   "motion": "a-bench-sprint"

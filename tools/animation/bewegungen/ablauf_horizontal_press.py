@@ -847,3 +847,63 @@ mv('ex-bench-press-with-bands', _BPB,
    seq_of(_BPB_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, _BPB_RACK_Y) + G.langhantel('BB', scheibe=BPB_PLATE) + bpb_bands(_BPB_RACK_Y))
+
+
+# ---------- #2925 Bankdrücken mit Ketten ----------
+# Wie #2917 (bp_*), Obergriff 62 cm, Stange 50 kg (je Seite eine 15-kg-Scheibe Ø 45 cm). Je Seite eine 10-kg-Kette
+# außen an der Scheibe über die Hülse gelegt (zwei Stränge, außerhalb der Rack-Pfosten); die Stränge hängen senkrecht
+# bis auf den Boden, der Rest liegt dort als Schlaufe. Sinkt die Stange, legt sich mehr Kette ab (unter dem Boden
+# verdeckt), steigt sie, hebt sich die Kette Glied für Glied.
+BPC_GX = 0.31
+BPC_YB = bp_bottom_y(_BP_P, BPC_GX)
+BPC_CX = 0.77
+BPC_PLATE = (0.225, 0.05, '#2456B8')
+HG = _load('ablauf_hinge')
+
+
+def bpc_pose(e):
+    e = round(e, 4)
+    return bp_arms(_BP_P, bp_bar(_BP_P, BPC_GX, e, yb=BPC_YB), BPC_GX, BPC_YB)
+
+
+def bpc_props(y_floor):
+    out = G.langhantel('BB', scheibe=BPC_PLATE)
+    for sx in (-1, 1):
+        for dy in (-0.035, 0.035):
+            for k in range(32):                     # Glieder 4 cm, abwechselnd quer und längs; unter dem Boden verdeckt
+                z0 = 0.012 - k * 0.04
+                if k % 2:
+                    out.append(G.rohr({'at': 'p:BB', 'off': [sx * BPC_CX, dy, z0 - 0.006]},
+                                      {'at': 'p:BB', 'off': [sx * BPC_CX, dy, z0 - 0.034]}, 0.007, G.METALL, 0.6))
+                else:
+                    for ex in (-0.011, 0.011):
+                        out.append(G.rohr({'at': 'p:BB', 'off': [sx * BPC_CX + ex, dy, z0 - 0.004]},
+                                          {'at': 'p:BB', 'off': [sx * BPC_CX + ex, dy, z0 - 0.036]}, 0.005, G.METALL,
+                                          0.6))
+        out.append(G.rohr({'at': 'p:BB', 'off': [sx * BPC_CX, -0.035, 0.012]},
+                          {'at': 'p:BB', 'off': [sx * BPC_CX, 0.035, 0.012]}, 0.011, G.METALL, 0.6))
+        loop = [(0.0, -0.06), (0.10, -0.10), (0.07, -0.20), (-0.02, -0.16), (0.0, -0.06)]    # Schlaufe am Boden
+        for side in (-1, 1):
+            pts = [[sx * (BPC_CX + px), y_floor + side * (0.05 - py), 0.009] for px, py in loop]
+            for a, b in zip(pts, pts[1:]):
+                out += HG['chain_links'](a, b)
+    return out
+
+
+_BPC, _BPC_KEYS = _updown(bpc_pose, 34, 5, 24)
+_BPC['P'] = bpc_pose(0.0)
+_BPC_KEYS = _BPC_KEYS + [('P', 9)]
+mv('ex-bench-press-with-chains', _BPC,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Obergriff 62 cm, Stange 50 kg '
+    'mit je einer 10-kg-Kette außen an der Scheibe ausgehoben über den Schultergelenken; die Ketten hängen bis auf den '
+    'Boden, 40 cm liegen dort.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Ellbogen 45–60° abgespreizt, Unterarme senkrecht; '
+          'mehr Kette legt sich auf den Boden.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, die Kette hebt sich Glied für Glied.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_BPC_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, bp_top(_BP_P, BPC_GX)[1] + 0.12)
+   + bpc_props(round((bp_top(_BP_P, BPC_GX)[1] + BPC_YB) / 2, 4)))
