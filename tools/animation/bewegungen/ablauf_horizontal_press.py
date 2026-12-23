@@ -4519,3 +4519,51 @@ mv('ex-one-arm-floor-press', _OAF,
    seq_of(_OAF_KEYS),
    {'cam': [-2.0, -1.4, 1.1], 'target': [0.0, 0.30, 0.30], 'lens': 32},
    props=[G.matte((0.0, 0.35), laengs='y')] + G.langhantel('BB', scheibe=None))
+
+
+# ---------- #2996 Einarmiger Kettlebell-Floor-Press ----------
+# Wie #2914 (afp_body, Schultergelenke 12 cm, Knie gebeugt, Füße flach), nur rechts eine Kettlebell 16 kg; der linke
+# Arm liegt gestreckt am Boden, 45° vom Rumpf zu den Füßen hin (Hand 7 cm hoch). Senken 1,4 s, Ruhe 0,4 s, Drücken
+# 1,0 s, oben 0,2 s.
+OKF_ABD = 45.0
+
+
+def okf_left(p):
+    S = joint(p, 'upperarmL')
+    L = CA['_arm_len']('L') - 1e-4
+    z = 0.07
+    h = math.sqrt(L * L - (S[2] - z) ** 2)
+    a = math.radians(OKF_ABD)
+    return CA['arm_exact'](p, 'L', [S[0] + h * math.sin(a), S[1] - h * math.cos(a), z], [0.0, 0.0, 1.0])
+
+
+OKF_BODY = okf_left(afp_body())
+
+
+def okf_pose(e):
+    p = afp_arm(dict(OKF_BODY), 'R', round(e, 4))
+    return afp_bell(p, 'R', 'KR')
+
+
+def okf_poses():
+    dn = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', okf_pose(0.0))]
+    keys += [(f, 'S%d' % f, okf_pose(dn(f / 34))) for f in (8, 17, 26)]
+    keys += [(34, 'U', okf_pose(1.0)), (44, 'U2', okf_pose(1.0))]
+    keys += [(f, 'D%d' % f, okf_pose(dn(1 - (f - 44) / 24))) for f in (50, 56, 62)]
+    keys.append((68, 'O', okf_pose(0.0)))
+    return timed(keys, 72)
+
+
+_OKF, _OKF_KEYS = okf_poses()
+mv('ex-one-arm-kettlebell-floor-press', _OKF,
+   ('Rückenlage auf der Matte, Knie gebeugt, Füße flach; Kettlebell 16 kg rechts im Neutralgriff, Kugel außen auf dem '
+    'Unterarm, Arm gestreckt senkrecht über der Schulter (Griff 73 cm); linker Arm gestreckt 45° seitlich am Boden.',
+    {'U': 'Gesenkt: rechter Oberarm 45° vom Rumpf am Boden, Unterarm senkrecht, Griff über der Brust.',
+     'U2': 'Oberarm ruht kurz am Boden, keine Federung.',
+     'O': 'Wieder gestreckt oben.'},
+    'Füße, Rücken, linker Arm.',
+    'Ellbogen prallen auf.'),
+   seq_of(_OKF_KEYS),
+   {'cam': [-1.9, -1.2, 0.9], 'target': [0.0, 0.40, 0.25], 'lens': 35},
+   props=[G.matte((0.0, 0.35), laengs='y')] + HP['kr_props'](('KR',), OL['KB_YELLOW']))

@@ -12,7 +12,7 @@ Einarmiger Kettlebell-Floor-Press: Kettlebell in Rack-Haltung, Kugel auf dem Unt
 
 ## Ausgangsposition
 
-Wie [Floor Press](ex-floor-press.md); rechte Hand am Henkel, Kugel liegt auf dem Unterarm-Rücken; linker Arm 45° seitlich am Boden.
+Wie [Floor Press](ex-floor-press.md): Rückenlage auf der Matte, Knie gebeugt, Füße flach, Schultergelenke 12 cm über dem Boden. Rechte Hand im Neutralgriff am Henkel, Kugel liegt außen auf dem Unterarm; Arm gestreckt senkrecht über der Schulter (Griff 73 cm). Linker Arm gestreckt am Boden, 45° vom Rumpf zu den Füßen hin.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,12 +25,12 @@ Wie [Floor Press](ex-floor-press.md); rechte Hand am Henkel, Kugel liegt auf dem
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Last | 70 cm, über den Schultern | 25 cm, über der Brust | senkrecht |
-| Ellbogen | gestreckt | am Boden, 45° seitlich | Bogen nach unten außen |
+| Griff | 73 cm, über der Schulter | 38 cm, über dem Ellbogen 21 cm neben der Schulter und 20 cm zu den Füßen | Bogen nach unten außen |
+| Ellbogen | gestreckt | am Boden, Oberarm 45° vom Rumpf, Unterarm senkrecht | Bogen nach unten außen |
 
 ## Bleibt ruhig
 
-Füße, Rücken.
+Füße, Rücken, linker Arm.
 
 ## Nicht zeigen
 
@@ -38,4 +38,4 @@ Ellbogen prallen auf.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Vorn rechts vom Fußende, Höhe 90 cm (von der Seite verdeckt die Kugel den Arm).
