@@ -4437,7 +4437,7 @@
   "motion": "a-vertical-swing"
  },
  "ex-w-raise": {
-  "motion": "m-leg-w"
+  "motion": "a-w-raise"
  },
  "ex-walking": {
   "motion": "a-walking"

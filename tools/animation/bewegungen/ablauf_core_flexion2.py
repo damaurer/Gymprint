@@ -1952,3 +1952,43 @@ mv('ex-tuck-crunch', _TC,
    {'cam': [-2.6, -1.2, 1.10], 'target': [0.0, -0.40, 0.35], 'lens': 34},
    props=[mat(_TC_B)], ground='floor',
    soll={'A': {'knieR': (100, 4), 'knieL': (100, 4), 'huefteR': (90, 2)}, 'O': {'knieR': (100, 4)}})
+
+
+# ---------- #2484 W-Heben ----------
+# Rückenlage, Arme neben dem Körper, Beine gestreckt geschlossen. Die Füße zeichnen ein W: senkrecht → 30° nach rechts
+# geneigt (Becken dreht 20° mit) → Mitte unten (Hüfte 30°) → links wie rechts → senkrecht, danach rückwärts.
+WR_LEGS = [b + s for s in 'LR' for b in ('thigh', 'shin', 'foot')]
+
+
+def wr_pose(base, arms, world, side):
+    """side: +1 rechts, −1 links, 0 Mitte (Neigung 30°, Becken 20°)."""
+    from ablauf_lib import turn
+    p = roll_legs(base, 0.0, world=world, knee=0.0, foot=-60.0)
+    if side:
+        p = turn(p, ['root'] + WR_LEGS, WR_SIGN * side * 20.0, 'y')
+        p = turn(p, WR_LEGS, WR_SIGN * side * 10.0, 'y')
+    for sd in 'LR':
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = arms[b + sd]
+    return p
+
+
+WR_SIGN = -1.0                                 # + = Beine nach rechts (−x)
+
+
+_WR_B = cf_base()
+_WR_ARMS = arms_side(roll_legs(_WR_B, 0.0, world=90.0, knee=0.0, foot=-60.0))
+_WR = {'A': wr_pose(_WR_B, _WR_ARMS, 90.0, 0), 'R': wr_pose(_WR_B, _WR_ARMS, 90.0, 1),
+       'M': wr_pose(_WR_B, _WR_ARMS, 30.0, 0), 'L': wr_pose(_WR_B, _WR_ARMS, 90.0, -1)}
+mv('ex-w-raise', _WR,
+   ('Rückenlage auf der Matte, Arme neben dem Körper; Beine gestreckt, geschlossen und senkrecht.',
+    {'R': 'Die Beine neigen sich 30° nach rechts, das Becken dreht 20° mit (Füße 85 cm hoch).',
+     'M': 'Über die Mitte nach unten: Hüfte 30°, Füße 50 cm hoch.',
+     'L': 'Zur linken Seite hoch, gespiegelt; danach senkrecht und dieselbe Linie rückwärts.'},
+    'Schultern und Arme am Boden, Beine gestreckt.',
+    'Knie beugen; Schultern heben ab.'),
+   [['A', 'R', 24], ['R', 'M', 24], ['M', 'L', 24], ['L', 'A', 24],
+    ['A', 'L', 12], ['L', 'M', 12], ['M', 'R', 12], ['R', 'A', 12]],
+   {'cam': [-1.6, -3.0, 1.30], 'target': [0.0, -0.40, 0.45], 'lens': 32},
+   props=[mat(_WR_B)], ground='floor',
+   soll={'A': {'huefteR': (90, 2), 'knieR': (0, 3)}, 'R': {'becken_quer': (-20, 3)}, 'M': {'huefteR': (30, 2)}})
