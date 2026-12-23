@@ -5587,3 +5587,19 @@ mv('ex-smith-machine-close-grip-bench-press', _CSM,
    {'cam': [-2.4, -1.3, 1.4], 'target': [0.0, 0.15, 0.65], 'lens': 30},
    props=G.multipresse(round(BPN_YB, 4), 'BB', scheiben=1)
    + G.flachbank(0.0, round(joint(_BP_P, 'head')[1] + 0.25 - 0.61, 4), oben=BP_BENCH))
+
+
+# ---------- #3022 Negativdrücken an der Multipresse ----------
+# Gleiche Übung wie #2944 (ex-decline-smith-press): Bewegung _DSM, Gerät und Kamera unverändert.
+mv('ex-smith-machine-decline-press', _DSM,
+   ('Hantelbank in Negativstellung (−15°, Kopf tiefer) in der Multipresse, Unterschenkel hinter den Fußrollen '
+    'eingehakt (Knie 90°); Obergriff 62 cm, Stange aus den Haken gedreht über der unteren Brust, Arme gestreckt.',
+    {'O': 'Senken: Stange senkrecht in der Führung auf die untere Brust, Ellbogen abgespreizt, Unterarme senkrecht.',
+     'O2': 'Kurzer Kontakt.',
+     'D44': 'Drücken: senkrecht nach oben, bis die Arme gestreckt sind.'},
+    'Beine eingehakt, Gesäß auf der Bank.',
+    'Gesäß hebt.'),
+   seq_of(_DSM_KEYS),
+   {'cam': [-2.4, -1.3, 1.4], 'target': [0.0, 0.15, 0.65], 'lens': 30},
+   props=G.multipresse(round(DCL_YB, 4), 'BB', scheiben=1)
+   + G.hantelbank(DCL_DEG, 0.0, DCL_PIVOT, rollen=dcl_rolle(_DCL_P)))

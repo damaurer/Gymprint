@@ -3779,7 +3779,7 @@
   "motion": "a-smith-machine-close-grip-bench-press"
  },
  "ex-smith-machine-decline-press": {
-  "motion": "m-smith-decline"
+  "motion": "a-smith-machine-decline-press"
  },
  "ex-smith-machine-hang-power-clean": {
   "motion": "a-smith-machine-hang-power-clean"
