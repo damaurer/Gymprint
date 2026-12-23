@@ -13,11 +13,14 @@ Schultern unten.
 
 ## Ausgangsposition
 
-Sitz, Gurt über den Oberschenkeln; Griffe neben dem Rumpf auf Höhe der unteren Brust (95 cm, Sitz 48 cm), Ellbogen 90° nach hinten.
+Sitz 48 cm, aufrecht, Gurt über den Oberschenkeln, Füße flach; Neutralgriff, Ellbogen 90° nach hinten, Oberarme waagerecht
+nach hinten, Hände 78 cm, 30 cm hinter den Schultergelenken (auf Höhe der unteren Brust, 95 cm, ginge 90° nur mit nach
+oben zeigenden Unterarmen; Schultergelenke 108 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** Griffe 95 → 55 cm neben der Hüfte, Arme gestreckt.
+1. **Drücken (0,0–1,0 s):** Griffe 78 → 48 cm neben der Hüfte, Arme gestreckt (gestreckt reichen die Hände von 108 cm
+   nicht höher als etwa 48 cm); der Stapel hebt sich 25 cm.
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +28,7 @@ Sitz, Gurt über den Oberschenkeln; Griffe neben dem Rumpf auf Höhe der unteren
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 95 cm | 55 cm | Bogen um die Achse hinter dem Sitz |
+| Griffe | 78 cm | 48 cm | Bogen um die Achse hinter dem Sitz |
 
 ## Bleibt ruhig
 
@@ -37,4 +40,4 @@ Schultern zu den Ohren.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Vorn rechts, etwa 25° aus dem Profil, Höhe 130 cm.

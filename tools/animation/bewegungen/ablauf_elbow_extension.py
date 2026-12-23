@@ -2524,3 +2524,107 @@ mv('ex-seated-bent-over-two-arm-dumbbell-triceps-extension', _SBO2,
    {'cam': [-2.6, -0.5, 0.90], 'target': [0.0, 0.0, 0.60], 'lens': 34},
    props=G.flachbank(0.0, SBO_BENCH) + one_db_props('DL', 0.0475) + one_db_props('DR', 0.0475),
    soll={'A': {'ellbogenR': (90, 2), 'rumpf': (70, 2)}, 'O': {'ellbogenR': (0, 2)}})
+
+
+# ---------- #2779 Dip-Maschine sitzend ----------
+# Sitz 48 cm (Hüftgelenke 57, Schultergelenke 108), aufrecht, Gurt über den Oberschenkeln, Füße flach. Zwei Griffe
+# (Neutralgriff, nach vorn zeigend) an Hebeln um eine Achse hinter und unter dem Sitz. Anfang: Ellbogen 90° nach hinten,
+# Oberarme waagerecht nach hinten, Hände 78 cm, 30 cm hinter den Schultergelenken (bei 90° und Griffen auf Höhe der
+# unteren Brust, 95 cm, müsste der Unterarm nach oben zeigen; Beschreibung berichtigt). Drücken im Bogen um die Achse
+# bis die Arme gestreckt sind, Hände neben den Hüften (48 cm). Der Stapel hebt sich 25 cm.
+DM_SEAT = 0.48
+DM_GX = 0.24
+DM_A = (0.30, 0.78)                     # Hand (y hinter, z) am Anfang
+DM_STACK_Y = 0.95
+
+
+def dm_body():
+    from ablauf_lib import ankle_to
+    p = CX['seated_upright'](DM_SEAT, 0.16)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.16, -0.40, 0.088], pole=(0.0, -1.0, 0.3))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    return p
+
+
+def dm_low():
+    S = joint(dm_body(), 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    y = S[1] + 0.02
+    return (y, S[2] - math.sqrt(L * L - (DM_GX - abs(S[0])) ** 2 - (y - S[1]) ** 2))
+
+
+DM_O = dm_low()
+
+
+def _circ(a, o):
+    """Mittelpunkt auf der Mittelsenkrechten von a und o, der hinter und unter dem Sitz liegt (Abstand 0,40 von der Mitte)."""
+    my, mz = (a[0] + o[0]) / 2, (a[1] + o[1]) / 2
+    dy, dz = o[0] - a[0], o[1] - a[1]
+    n = math.hypot(dy, dz)
+    py, pz = dz / n, -dy / n                    # senkrecht zur Sehne
+    if py < 0:
+        py, pz = -py, -pz
+    return (my + 0.40 * py, mz + 0.40 * pz)
+
+
+DM_AX = _circ(DM_A, DM_O)
+DM_R = math.dist(DM_AX, DM_A)
+DM_PHI = (math.atan2(DM_A[1] - DM_AX[1], DM_A[0] - DM_AX[0]), math.atan2(DM_O[1] - DM_AX[1], DM_O[0] - DM_AX[0]))
+
+
+def dm_pose(e):
+    e = round(e, 4)
+    p = dm_body()
+    f = DM_PHI[0] + (DM_PHI[1] - DM_PHI[0]) * e
+    y, z = DM_AX[0] + DM_R * math.cos(f), DM_AX[1] + DM_R * math.sin(f)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * DM_GX, y, z], [sx * 0.4, 1.0, 0.0])
+        p = CA['twist_arms'](p, -90.0, sd)
+    return dict(p, GLx=DM_GX, GLy=round(y, 4), GLz=round(z, 4), GRx=-DM_GX, GRy=round(y, 4), GRz=round(z, 4),
+                STKx=0.0, STKy=DM_STACK_Y, STKz=round(0.42 + 0.25 * e, 4))
+
+
+def dm_props(p):
+    ay, az = DM_AX
+    T = joint(p, 'shinR')
+    out = [G.quader(-0.20, 0.20, -0.19, 0.19, DM_SEAT - 0.07, DM_SEAT, G.POLSTER),
+           G.quader(-0.04, 0.04, -0.05, 0.05, 0.05, DM_SEAT - 0.07, G.SCHWARZ),
+           G.quader(-0.25, 0.25, T[1] + 0.20, T[1] + 0.30, T[2] + 0.085, T[2] + 0.10, '#2A2E37'),      # Gurt
+           G.quader(-0.42, 0.42, -0.25, DM_STACK_Y + 0.25, 0.0, 0.05, G.SCHWARZ)]
+    for sx in (-1, 1):
+        out.append(G.quader(sx * 0.255 - 0.012, sx * 0.255 + 0.012, T[1] + 0.20, T[1] + 0.30, DM_SEAT - 0.07,
+                            T[2] + 0.10, '#2A2E37'))                                                      # Gurtenden
+        out.append(G.rohr([sx * 0.36, ay, 0.05], [sx * 0.36, ay, az], 0.04))                             # Ständer
+        out.append(G.rohr([sx * 0.30, ay, az], [sx * 0.42, ay, az], 0.05, G.METALL, 0.8))               # Nabe
+    out.append(G.rohr([-0.36, ay, 0.05 + 0.02], [0.36, ay, 0.07], 0.035))
+    out.append(G.rohr([0.0, ay, 0.07], [0.0, DM_STACK_Y, 0.07], 0.035))
+    sy = DM_STACK_Y
+    out.append(G.quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 1.80, '#16181E'))
+    for i in range(12):
+        z0 = 0.08 + i * 0.026
+        out.append(G.quader(-0.12, 0.12, sy - 0.22, sy - 0.10, z0, z0 + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F', 'pt': 'STK'})
+    for x in (-0.06, 0.06):
+        out.append(G.rohr([x, sy - 0.16, 0.05], [x, sy - 0.16, 1.75], 0.0125, G.METALL, 0.8))
+    for sx, g in ((1, 'GL'), (-1, 'GR')):
+        out.append(G.rohr({'at': 'p:' + g, 'off': [0.0, -0.07, 0.0]}, {'at': 'p:' + g, 'off': [0.0, 0.07, 0.0]},
+                          0.016, '#2A2E37'))                                                               # Griff
+        out.append(G.rohr({'at': 'p:' + g, 'off': [0.0, 0.07, 0.0]}, {'at': 'p:' + g, 'off': [sx * 0.12, 0.07, 0.0]},
+                          0.022))
+        out.append(G.rohr({'at': 'p:' + g, 'off': [sx * 0.12, 0.07, 0.0]}, [sx * 0.36, ay, az], 0.025))
+    return out
+
+
+_DM, _DM_KEYS = _updown(dm_pose, s(1.0), s(0.3), s(1.7))
+mv('ex-seated-dip-machine', _DM,
+   ('Dip-Maschine: Sitz 48 cm, aufrecht, Gurt über den Oberschenkeln, Füße flach; Griffe im Neutralgriff hinter dem '
+    f'Rumpf, Ellbogen 90° nach hinten (Hände {grip(_DM["A"])[2]:.0f} cm).',
+    {'O': 'Die Griffe im Bogen um die Achse hinter dem Sitz nach unten drücken, bis die Arme gestreckt sind (Hände neben '
+          f'den Hüften, {grip(_DM["O"])[2]:.0f} cm); der Stapel hebt sich; kurz halten.',
+     'A': 'Langsam zurück bis 90°.'},
+    'Rumpf aufrecht, Beine.', 'Gesäß im Sitz, Füße am Boden.'),
+   seq_of(_DM_KEYS),
+   {'cam': [-2.6, -1.1, 1.30], 'target': [0.0, 0.15, 0.80], 'lens': 34},
+   props=dm_props(_DM['A']),
+   soll={'A': {'ellbogenR': (90, 3)}, 'O': {'ellbogenR': (0, 4)}})

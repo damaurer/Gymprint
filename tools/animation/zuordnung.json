@@ -3371,7 +3371,7 @@
   "motion": "a-seated-corkscrew"
  },
  "ex-seated-dip-machine": {
-  "motion": "m-tri-dip-machine"
+  "motion": "a-seated-dip-machine"
  },
  "ex-seated-dumbbell-calf-raise": {
   "motion": "a-seated-dumbbell-calf-raise"
