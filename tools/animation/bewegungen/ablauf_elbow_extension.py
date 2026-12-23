@@ -1703,3 +1703,54 @@ mv('ex-incline-skull-crush', _IS,
    {'cam': [-3.0, 0.3, 1.20], 'target': [0.0, 0.30, 0.95], 'lens': 32},
    props=G.hantelbank(IS_INC, 15, (0.0, 0.44)) + one_db_props('DL') + one_db_props('DR'),
    soll={'A': {'ellbogenR': (0, 2)}, 'O': {'ellbogenR': (137, 3)}})
+
+
+# ---------- #2759 JM Press ----------
+# Flachbank (fb_body), Langhantel (je Seite 10-kg-Scheibe) im Obergriff, Handmitten 35 cm. Arme gestreckt, 10° zu den
+# Füßen geneigt (Stange 119 cm über der unteren Brust; Beschreibung 110 berichtigt). Die Ellbogen beugen bis 110° und
+# zeigen zu den Füßen; die Stange sinkt fast senkrecht und 10 cm zum Kopf bis über den Halsansatz: mit Ellbogen 110°
+# liegt sie dort 94 cm hoch (Beschreibung 72 berichtigt: das ginge erst mit etwa 150°).
+JM_GX = 0.175
+
+
+def jm_ends():
+    p = fb_body()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    l1 = CA['_blen']('upperarmR')
+    l2 = CA['_arm_len']('R') - l1
+    dx = abs(S[0]) - JM_GX
+    a = math.radians(10.0)
+    h = math.sqrt(L * L - dx * dx)
+    T = (S[1] - h * math.sin(a), S[2] + h * math.cos(a))
+    d = math.sqrt(l1 * l1 + l2 * l2 - 2 * l1 * l2 * math.cos(math.radians(70.0)))
+    B = (T[0] + 0.10, S[2] + math.sqrt(d * d - dx * dx - (T[0] + 0.10 - S[1]) ** 2))
+    return T, B
+
+
+JM_T, JM_B = jm_ends()
+
+
+def jm_pose(e):
+    e = round(e, 4)
+    p = fb_body()
+    y = JM_T[0] + (JM_B[0] - JM_T[0]) * e
+    z = JM_T[1] + (JM_B[1] - JM_T[1]) * e
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * JM_GX, y, z], [sx * 0.25, -1.0, -0.4])
+    return dict(p, BBx=0.0, BBy=round(y, 4), BBz=round(z, 4))
+
+
+_JM, _JM_KEYS = _updown(jm_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-jm-press', _JM,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; Langhantel im Obergriff, Handmitten 35 cm; Arme gestreckt, 10° zu '
+    f'den Füßen geneigt, Stange {grip(_JM["A"])[2]:.0f} cm über der unteren Brust.',
+    {'O': 'Ellbogen beugen bis 110°, sie zeigen zu den Füßen; die Stange sinkt fast senkrecht und 10 cm zum Kopf bis über '
+          f'den Halsansatz ({grip(_JM["O"])[2]:.0f} cm).',
+     'A': 'Drücken bis zur Streckung.'},
+    'Rumpf, Kopf und Gesäß auf der Bank, Füße.', 'Ellbogen nicht abspreizen.'),
+   seq_of(_JM_KEYS),
+   {'cam': [-2.4, -1.2, 1.20], 'target': [0.0, 0.35, 0.80], 'lens': 36},
+   props=G.flachbank(0.0, FB_MID) + G.langhantel('BB', scheibe=(0.225, 0.045, '#24272F')),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': (None, None, 119)},
+         'O': {'ellbogenR': (110, 3), 'griffR': (None, None, 94)}})
