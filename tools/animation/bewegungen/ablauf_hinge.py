@@ -2020,3 +2020,49 @@ mv('ex-hamstring-chokes', _HC,
    {'cam': [-2.6, -0.55, 0.60], 'target': [0.0, -0.40, 0.35], 'lens': 32},
    props=[G.matte((0.0, -0.40), 'y')], ground='floor',
    soll={'A': {'knieR': (92, 3), 'huefteR': (132, 3)}, 'O': {'knieR': (10, 3)}})
+
+
+# ---------- #2525 Hamstring Kicks ----------
+# Stand, Sprunggelenke 12,5 cm neben der Mitte; der Arm der Kickseite zeigt gestreckt waagrecht nach vorn, der andere
+# waagrecht zur Seite. Das Kickbein schwingt gestreckt nach vorn oben, Hüfte 0 → 110°, Zehen angezogen.
+HK_BASE = None
+
+
+def hk_pose(side, e):
+    from ablauf_carry import _arm_len, arm_exact
+    global HK_BASE
+    e = round(e, 4)
+    if HK_BASE is None:
+        HK_BASE = OL['st_body'](2.0, 0.0, 0.125, 0.0, 0.0)
+    p = dict(HK_BASE)
+    sx = 1 if side == 'L' else -1
+    for sd in 'LR':
+        S = joint(p, 'upperarm' + sd)
+        o = 1 if sd == 'L' else -1
+        al = _arm_len(sd) - 1e-4
+        t = [S[0], S[1] - al, S[2]] if sd == side else [S[0] + o * al, S[1], S[2]]
+        p = arm_exact(p, sd, t, [o * 0.3, 0.2, -1.0] if sd == side else [0.0, 0.3, -1.0])
+    if e > 0:
+        h = math.radians(110.0 * e)
+        d = [sx * 0.03 * e, -math.sin(h), -math.cos(h)]
+        p['thigh' + side] = dir_to('thigh' + side, d)
+        p['shin' + side] = dir_to('shin' + side, d)
+        f = math.radians(110.0 * e - 90.0 + 15.0 * (1 - e))
+        p['foot' + side] = dir_to('foot' + side, [0.0, -math.sin(f + math.pi), -math.cos(f + math.pi)])
+    return p
+
+
+mv('ex-hamstring-kicks',
+   {'A': hk_pose('R', 0.0), 'RM': hk_pose('R', 0.5), 'RT': hk_pose('R', 1.0),
+    'B': hk_pose('L', 0.0), 'LM': hk_pose('L', 0.5), 'LT': hk_pose('L', 1.0)},
+   ('Stand, Fersen 25 cm; rechter Arm gestreckt waagrecht nach vorn (Hand 145 cm), linker Arm waagrecht zur Seite.',
+    {'RT': 'Rechtes Bein gestreckt nach vorn oben gekickt, Hüfte 110°, Zehen angezogen, Fuß unter der Hand.',
+     'B': 'Arme wechseln: linker Arm nach vorn, rechter zur Seite.',
+     'LT': 'Gespiegelt: linkes Bein zur linken Hand.'},
+    'Standbein gestreckt, Rumpf aufrecht.',
+    'Rumpf beugt sich dem Fuß entgegen; Knie beugt.'),
+   [['A', 'RM', 9], ['RM', 'RT', 8], ['RT', 'RM', 8], ['RM', 'A', 9], ['A', 'B', 14],
+    ['B', 'LM', 9], ['LM', 'LT', 8], ['LT', 'LM', 8], ['LM', 'B', 9], ['B', 'A', 14]],
+   {'cam': [-3.2, -1.2, 1.10], 'target': [0.0, -0.35, 0.95], 'lens': 30},
+   ground='floor',
+   soll={'RT': {'huefteR': (110, 3), 'knieR': (0, 3)}, 'LT': {'huefteL': (110, 3), 'knieL': (0, 3)}})
