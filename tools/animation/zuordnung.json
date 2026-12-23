@@ -4272,7 +4272,7 @@
   "motion": "a-torso-twist"
  },
  "ex-towel-superman": {
-  "motion": "m-towel-superman"
+  "motion": "a-towel-superman"
  },
  "ex-trail-running-walking": {
   "motion": "a-trail-running-walking"

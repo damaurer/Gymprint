@@ -3211,3 +3211,49 @@ mv('ex-straightarm', _STA,
    seq_of(_STA_KEYS), STA_CAM, props=rsp_props(_STA['A'], STA_ROLLE),
    soll={'A': {'rumpf': (30, 3), 'ellbogenR': (10, 3), 'griffR': (None, None, 160)},
          'O': {'griffR': (None, None, 74)}})
+
+
+# ---------- #2716 Superman mit Handtuch ----------
+# Bauchlage auf der Matte (ablauf_hinge.sup_pose, Beine am Boden); Hände 60 cm auseinander am gespannten Handtuch.
+# Abheben (Brust 10 cm) mit gestreckten Armen → Ellbogen ziehen nach unten hinten neben die Rippen, das Handtuch geht
+# über den Kopf hinter den Nacken → wieder nach vorn → ablegen.
+TSM_HX = 0.30
+
+
+def tsm_pose(lift, pull):
+    lift, pull = round(lift, 4), round(pull, 4)
+    p = HG['sup_pose'](10.0 * lift, 15.0 * lift, -8.0, 0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        z0 = 0.03 + 0.12 * lift
+        y0 = S[1] - math.sqrt(L * L - (TSM_HX - abs(S[0])) ** 2 - (z0 - S[2]) ** 2)
+        a = [sx * TSM_HX, y0, z0]
+        b = [sx * TSM_HX, S[1] + 0.03, 0.30]
+        c = [sx * TSM_HX, -0.56, 0.76]                    # über den Kopf (Handtuch über dem Hinterkopf)
+        t = _bez(a, c, b, pull)
+        p = CA['arm_exact'](p, sd, t, [sx * (1.0 - 0.5 * pull), 1.2 * pull, 1.0 - pull])
+    return palms(p, (0.0, 0.0, -1.0))
+
+
+TSM_KEYS = [(0, 'A', (0.0, 0.0)), (7, 'L7', (0.5, 0.0)), (14, 'L', (1.0, 0.0)), (22, 'P22', (1.0, 0.25)),
+            (30, 'P30', (1.0, 0.75)), (38, 'P', (1.0, 1.0)), (48, 'S48', (1.0, 0.8)), (58, 'S58', (1.0, 0.25)),
+            (67, 'S', (1.0, 0.0)), (77, 'E77', (0.5, 0.0)), (86, 'E', (0.0, 0.0))]
+_TSM, _TSM_KEYS = timed([(f, k, tsm_pose(*v)) for f, k, v in TSM_KEYS], 86)
+mv('ex-towel-superman', _TSM,
+   ('Bauchlage auf der Matte, Arme gestreckt nach vorn, Hände 60 cm auseinander am gespannten Handtuch (80 cm), '
+    '34 cm vor dem Kopf am Boden.',
+    {'L': 'Abheben: Brust und Arme 10 cm vom Boden.',
+     'P': 'Ziehen: Ellbogen beugen und ziehen nach unten hinten neben die Rippen; das Handtuch bleibt gespannt und '
+          'geht über den Kopf hinter den Nacken (Hände neben den Schultern, 30 cm hoch).',
+     'S': 'Strecken: im selben Bogen wieder nach vorn.',
+     'E': 'Ablegen.'},
+    'Becken und Beine am Boden.',
+    'Kopf in den Nacken.'),
+   seq_of(_TSM_KEYS),
+   {'cam': [-2.0, -1.9, 1.00], 'target': [0.0, -0.30, 0.20], 'lens': 32},
+   props=[G.matte((0.0, 0.0), laengs='y'),
+          {'t': 'line', 'from': {'at': 'handL', 'off': [0.0, 0.0, 0.0]}, 'to': {'at': 'handR', 'off': [0.0, 0.0, 0.0]},
+           'r': 0.03, 'color': '#E8E4DA'}],
+   ground='floor',
+   soll={'L': {'ellbogenR': (2, 3)}, 'P': {'griffR': (None, 30, 30)}})
