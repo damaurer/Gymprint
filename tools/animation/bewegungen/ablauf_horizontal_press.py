@@ -4584,3 +4584,32 @@ mv('ex-parallel-bar-dip', _DPX,
    seq_of(_DPX_KEYS),
    {'cam': [-3.0, -1.2, 1.40], 'target': [0.0, 0.05, 1.10], 'lens': 34},
    props=G.dip_barren(DPX_GX, 0.0))
+
+
+# ---------- #2998 Bankdrücken mit Pause ----------
+# Wie #2917 (bp_*), Obergriff 62 cm, Stange 60 kg. Die Stange sinkt zur unteren Brust und bleibt 2 s 1 cm darüber
+# stehen (Spannung bleibt, kein Ablegen), dann Drücken zurück über die Schultergelenke.
+PBN_GX = 0.31
+PBN_LOW = round(BP_LOW + 0.01, 4)
+PBN_YB = bp_bottom_y(_BP_P, PBN_GX, PBN_LOW)
+
+
+def pbn_pose(e):
+    e = round(e, 4)
+    return bp_arms(_BP_P, bp_bar_level(_BP_P, PBN_GX, e, low=PBN_LOW, yb=PBN_YB), PBN_GX, PBN_YB, low=PBN_LOW)
+
+
+_PBN, _PBN_KEYS = _updown(pbn_pose, 34, 48, 24)
+_PBN['P'] = pbn_pose(0.0)
+_PBN_KEYS = _PBN_KEYS + [('P', 9)]
+mv('ex-pause-bench', _PBN,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Obergriff 62 cm, Stange 60 kg ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust, Unterarme senkrecht.',
+     'O2': 'Pause 2 s: Stange steht 1 cm über der Brust, Spannung bleibt.',
+     'D92': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_PBN_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, bp_top(_BP_P, PBN_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))

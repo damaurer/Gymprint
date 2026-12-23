@@ -2831,7 +2831,7 @@
   "motion": "m-parallel-bar-hold"
  },
  "ex-pause-bench": {
-  "motion": "m-bench-press-pause"
+  "motion": "a-pause-bench"
  },
  "ex-pause-hack-squats": {
   "motion": "a-pause-hack-squats"
