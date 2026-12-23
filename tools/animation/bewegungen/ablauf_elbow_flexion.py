@@ -1454,3 +1454,20 @@ mv('ex-drop-curl', _DRC,
    seq_of(_DRC_SEQ), cam_front_right(0), props=dumbbell('L', 10) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': 90, 'ellbogenL': 90, 'griffR': {'xyz': (None, None, 115 + STAND_DZ), 'tol': 4}},
          'RU': {'ellbogenR': (0, 3), 'ellbogenL': 90, 'griffR': {'xyz': (None, None, 82 + STAND_DZ), 'tol': 4}}})
+
+
+# ---------- #2830 Kurzhantelcurl im Wechsel (mit Drehung, oben 1 s) ----------
+_DAC, _DAC_SEQ = track(lambda v: sc_pose(*v, turn0=90.0, turn1=0.0), ('A', (0.0, 0.0)),
+                       [('RO', 17, (1.0, 0.0)), ('RO2', 24, (1.0, 0.0)), ('M', 19, (0.0, 0.0)),
+                        ('LO', 17, (0.0, 1.0)), ('LO2', 24, (0.0, 1.0)), ('A', 19, (0.0, 0.0))])
+_s0, _s1 = sc_soll(sides='R')
+mv('ex-dumbbell-alternate-bicep-curl', _DAC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 12 kg; Arme hängen gestreckt neben dem Rumpf, Handflächen zu '
+    'den Oberschenkeln (Neutralgriff), Hanteln 80 cm; Ellbogen an den Rippen.',
+    {'RO': 'Rechts: Ellbogen beugt 0 → 140°, der Unterarm dreht in den ersten 60° nach außen (Handfläche oben), die '
+           'Hantel steigt bis 140 cm vor die Schulter; 1 s halten.',
+     'M': 'Rechts zurück bis zur Streckung, Neutralgriff.',
+     'LO': 'Links ebenso, 1 s halten.',
+     'A': 'Links zurück.'},
+    'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_DAC_SEQ), cam_front_right(0), props=dumbbell('L', 12) + dumbbell('R', 12), soll={'A': _s0, 'RO': _s1})

@@ -1197,7 +1197,7 @@
   "motion": "a-drop-push"
  },
  "ex-dumbbell-alternate-bicep-curl": {
-  "motion": "m-curl-alternate"
+  "motion": "a-dumbbell-alternate-bicep-curl"
  },
  "ex-dumbbell-bench-press-with-neutral-grip": {
   "axis": "y",
