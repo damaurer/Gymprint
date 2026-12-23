@@ -1459,7 +1459,7 @@
   "motion": "a-fast-skipping"
  },
  "ex-finger-curls": {
-  "motion": "m-finger-curl"
+  "motion": "a-finger-curls"
  },
  "ex-finger-pushup": {
   "motion": "m-pushup-finger"

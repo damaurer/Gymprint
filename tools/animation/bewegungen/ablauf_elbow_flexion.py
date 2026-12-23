@@ -1692,3 +1692,36 @@ mv('ex-ez-bar-curl', _EZB,
      'A': 'Langsam senken bis zur vollen Streckung.'},
     'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
    seq_of(_EZB_SEQ), BC_CAM, props=sz_props(_EZB['A']), soll=BC_SOLL)
+
+
+# ---------- #2840 Fingercurls ----------
+# Wie Handgelenkcurl im Untergriff; Handgelenke 30° nach unten gestreckt. Die Figur kann die Finger nicht öffnen: beim
+# Abrollen wandert die Stange (Pose-Punkt BB) um FC_ROLL an den Fingern entlang zu den Fingerspitzen und zurück in die
+# Handfläche, dann beugt das Handgelenk 40° nach oben.
+FC_ROLL = 0.06
+
+
+def fc_pose(w, k):
+    p = wc_pose(w, palm_up=True)
+    W = joint(p, 'hand' + 'R')
+    out = dict(p)
+    for sd in 'R':
+        g = grip(p, sd)
+        d = _n([g[i] - W[i] for i in range(3)])
+        out.update(BBy=round(p['BBy'] + k * FC_ROLL * d[1], 4), BBz=round(p['BBz'] + k * FC_ROLL * d[2], 4))
+    return out
+
+
+_FC, _FC_SEQ = track(lambda v: fc_pose(*v), ('A', (-30.0, 0.0)),
+                     [('R', 24, (-30.0, 1.0)), ('I', 24, (-30.0, 0.0)), ('F', 14, (40.0, 0.0)), ('A', 10, (-30.0, 0.0))])
+mv('ex-finger-curls', _FC,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; Unterarme '
+    'liegen der Länge nach auf den Oberschenkeln, Handgelenke 3 cm vor den Knien; Langhantel 20 kg im Untergriff, '
+    'Hände 40 cm; Handgelenke 30° nach unten gestreckt.',
+    {'R': 'Abrollen: die Finger öffnen sich, die Stange rollt über die Fingerglieder bis an die vorderen Glieder und '
+          'sinkt dabei.',
+     'I': 'Einrollen: die Finger schließen sich zur Faust, die Stange rollt zurück in die Handfläche.',
+     'F': 'Handgelenke beugen bis 40° nach oben, die Stange steigt.',
+     'A': 'Zurück, Handgelenke 30° nach unten.'},
+    'Unterarme auf den Oberschenkeln.', 'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_FC_SEQ), WC_CAM, props=wc_props())
