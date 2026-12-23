@@ -1010,3 +1010,46 @@ mv('ex-close-grip-ez-bar-press', _EZ,
    props=G.flachbank(0.0, FB_MID) + G.sz_stange('BB', 'x'),
    soll={'A': {'ellbogenR': (0, 4), 'griffR': (-12.5, None, 120)},
          'O': {'griffR': (None, None, 69)}})
+
+
+# ---------- #2744 Kurzhantel-Kickback ----------
+# Stand hüftbreit, Knie 20°, Rumpf 75° vor; Oberarme waagerecht nach hinten am Rumpf, Unterarme hängen, Neutralgriff
+# mit zwei Kurzhanteln 8 kg (Achse nach vorn). Strecken bis der Arm ganz waagerecht ist: die Griffmitte schwenkt auf
+# einem Viertelkreis (33 cm) bis auf Ellbogenhöhe. Mit Knie 20° und Rumpf 75° liegen die Hüftgelenke 92 cm und die
+# Schultergelenke 104 cm hoch (Beschreibung 87/100 berichtigt), Ellbogen 104, Griff 71 → 104 cm.
+DK_KNEE = 20.0
+DK_LEAN = 71.9621                       # lean_param(75.0, DK_KNEE)
+
+
+def db_axis_sag(p, sd):
+    """Hantelachse im Neutralgriff senkrecht zum Unterarm in der Längsebene (hängt der Unterarm: nach vorn)."""
+    E, H = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+    f = [H[i] - E[i] for i in range(3)]
+    return CX['_norm']([0.0, f[2], -f[1]])
+
+
+def dk_pose(e):
+    p = st_body(DK_LEAN, None, DK_KNEE)
+    for sd in 'LR':
+        p = CX['fly_upper'](p, sd, [0.0, 1.0, 0.0], round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
+        p = CA['twist_arms'](p, -90.0 if sd == 'R' else 90.0, sd)
+    for sd in 'LR':
+        p = one_db(p, world(grip(p, sd)), db_axis_sag(p, sd), pre='D' + sd, half=0.0665, head=0.088)
+    return p
+
+
+_DK, _DK_KEYS = _updown(dk_pose, s(0.8), s(0.4), s(1.6))
+mv('ex-db-kickback', _DK,
+   ('Stand hüftbreit, Knie 20°, Oberkörper 75° vor, Rücken gerade; zwei Kurzhanteln (8 kg) im Neutralgriff; Oberarme '
+    f'waagerecht nach hinten am Rumpf (Ellbogen {joint(_DK["A"], "forearmR")[2] * 100:.0f} cm), Unterarme hängen '
+    f'senkrecht (Griff {grip(_DK["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen strecken, bis der Arm ganz waagerecht ist; die Hanteln schwenken auf einem Viertelkreis nach hinten '
+          'oben bis auf Ellbogenhöhe; kurz halten.',
+     'A': 'Zurück, Unterarme hängen.'},
+    'Oberarme, Rumpf.', 'Füße am Boden.'),
+   seq_of(_DK_KEYS),
+   {'cam': [-2.7, 0.1, 0.90], 'target': [0.0, 0.0, 0.75], 'lens': 40},
+   props=one_db_props('DL', 0.0475) + one_db_props('DR', 0.0475),
+   soll={'A': {'ellbogenR': (90, 2), 'rumpf': (75, 2), 'knieR': (20, 2), 'schulterR': (None, None, 104),
+               'griffR': (None, None, 71)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 104)}})

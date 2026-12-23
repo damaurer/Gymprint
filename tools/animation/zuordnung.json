@@ -1023,7 +1023,7 @@
   "motion": "a-db-calfraise"
  },
  "ex-db-kickback": {
-  "motion": "m-tri-kickback-bench"
+  "motion": "a-db-kickback"
  },
  "ex-db-ohp": {
   "motion": "m-db-press-seat"
