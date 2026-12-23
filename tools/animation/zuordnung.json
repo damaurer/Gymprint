@@ -2380,7 +2380,7 @@
   "motion": "m-london-bridges"
  },
  "ex-long-pulley-low-row": {
-  "motion": "m-cable-row"
+  "motion": "a-long-pulley-low-row"
  },
  "ex-long-pulley-narrow": {
   "motion": "m-cable-row"

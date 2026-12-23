@@ -1872,3 +1872,20 @@ mv('ex-leverage-iso-row', _HM,
    seq_of(_HM_KEYS),
    {'cam': [-2.2, 1.6, 1.30], 'target': [0.0, -0.30, 0.80], 'lens': 32},
    props=G.hebel_rudern(0.0, 0.45, (-0.14, 0.88), tuple(round(v, 3) for v in hm_axis())))
+
+
+# ---------- #2620 Rudern am langen Kabelzug, Rumpf senkrecht ----------
+# Wie #2603 (cr_pose, V-Griff 68 cm), Rumpf bleibt die ganze Zeit senkrecht; Griff waagerecht vom gestreckten Arm bis
+# 3 cm vor den Bauch, Schulterblätter zusammen.
+_LPL, _LPL_KEYS = _updown(lambda e: cr_pose(0.0, e, 10.0 * e), 24, 10, 43)
+mv('ex-long-pulley-low-row', _LPL,
+   ('Ruderzug sitzend mit V-Griff; Fußballen an den Platten, Knie 20°; Rumpf senkrecht; Arme gestreckt, Hände am '
+    'V-Griff 68 cm hoch.',
+    {'O': 'Ziehen: Griff waagerecht heran bis 3 cm vor den Bauch, Ellbogen dicht am Rumpf nach hinten, '
+          'Schulterblätter zusammen; halten.',
+     'D52': 'Zurück, bis die Arme gestreckt sind; Rumpf bleibt senkrecht.'},
+    'Oberkörper senkrecht.',
+    'Schaukeln.'),
+   seq_of(_LPL_KEYS),
+   {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
+   props=rz_props(_LPL['A'], 'p:VC', [_LPL['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props())

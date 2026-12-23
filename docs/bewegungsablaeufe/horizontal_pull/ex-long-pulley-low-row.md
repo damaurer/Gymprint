@@ -13,11 +13,13 @@ Oberkörper zu bewegen.
 
 ## Ausgangsposition
 
-Wie [Kabelzug Rudern](ex-cablerow.md), Rumpf senkrecht.
+Wie [Kabelzug Rudern](ex-cablerow.md), Rumpf senkrecht: Arme gestreckt, V-Griff 68 cm hoch, 47 cm vor den
+Hüftgelenken.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Griff 55 cm waagrecht heran zum Bauch.
+1. **Ziehen (0,0–1,0 s):** Griff 31 cm waagrecht heran bis 3 cm vor den Bauch, Ellbogen dicht am Rumpf
+   (92°), Schulterblätter zusammen. Mehr Weg (55 cm) gäbe es nur mit vorgeneigtem Rumpf am Anfang.
 2. **Halten (1,0–1,4 s).**
 3. **Zurück (1,4–3,2 s).**
 
@@ -25,7 +27,7 @@ Wie [Kabelzug Rudern](ex-cablerow.md), Rumpf senkrecht.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 68 cm, vorn | 68 cm, am Bauch | waagrecht |
+| Griff | 68 cm, 47 cm vor | 68 cm, 16 cm vor (am Bauch) | waagrecht |
 
 ## Bleibt ruhig
 
