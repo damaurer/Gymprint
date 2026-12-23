@@ -3308,3 +3308,77 @@ mv('ex-hammerstrength-decline-chest-press', _HSD,
    props=G.hebel_brustpresse_negativ(0.0, CPM_SEAT, cpm_back(), 10.0,
                                      {'L': [round(v, 4) for v in hsd_bearing(1)],
                                       'R': [round(v, 4) for v in hsd_bearing(-1)]}, knie=hsd_knee()))
+
+
+# ---------- #2968 Hindu-Liegestütz ----------
+# Hände und Füße fest: Sprunggelenke ±30 cm bei y 0 (Zehen aufgestellt), Hände flach 120 cm davor (Handmitten ±25 cm,
+# links 2,5 cm weiter außen, damit auch der etwas längere linke Arm gestreckt ist). Körper über anti_extension.pike:
+# Beinwinkel a über der Waagerechten, Rumpf um h zur Beinlinie gebeugt, im Hund nach oben die Brustwirbelsäule um arch
+# zurückgebogen. Umgekehrtes V: a 56°, Arme gestreckt in Verlängerung des Rumpfes (Hüftgelenke 79 cm). Abtauchen: die
+# Schultergelenke sinken im Bogen 46 → 30 cm und gleiten zwischen die Hände (Brust 8 cm über dem Boden, Ellbogen 112°
+# nach hinten). Kobra: a 12°, Hüftgelenke 28 cm, Arme gestreckt, Brust hoch, Blick nach vorn. Zurück ins V mit
+# gestreckten Armen (h je Beinwinkel so, dass die Arme gerade reichen; gerechnet und fest eingetragen).
+HPU_HY, HPU_HX, HPU_XL, HPU_AX = 1.20, 0.25, 0.025, 0.30
+HPU_DIVE = ((48, 0.0, 74.514), (40, 0.0, 64.919), (30, 0.0, 47.7), (20, 0.0, 25.852))
+HPU_BACK = ((12, 20.0, -17.444), (20, 16.36, 3.48), (28, 12.73, 21.388), (36, 9.09, 37.783), (44, 5.45, 54.09),
+            (50, 2.73, 67.503), (56, 0.0, 85.377))
+
+
+def hpu_body(a, h):
+    """Wie anti_extension.pike mit Sprunggelenken bei x ±HPU_AX, y 0: das Bein liegt schräg nach außen, also rechnet der
+    Hüftbogen mit seiner Länge in der Längsebene (sonst rutschen die Füße, wenn sich der Beinwinkel ändert)."""
+    import ablauf_anti_extension as A
+    ank = A.PK_ANK
+    dx = HPU_AX - 0.0705
+    lp = math.sqrt(A.LEG ** 2 - dx ** 2)
+    r = math.radians(a)
+    lean = 90 - a + h
+    p = A.body((0.0, -lp * math.cos(r), ank + lp * math.sin(r)), lean, head=lean)
+    dz = ank - 0.047
+    for side, sx in (('L', 1), ('R', -1)):
+        h0 = joint(p, 'thigh' + side)
+        v = [sx * HPU_AX - h0[0], -h0[1], ank - h0[2]]
+        p['thigh' + side] = dir_to('thigh' + side, v)
+        p['shin' + side] = dir_to('shin' + side, v)
+        p['foot' + side] = dir_to('foot' + side, [0.0, -math.sqrt(0.173 ** 2 - dz ** 2), -dz])
+    return p
+
+
+def hpu_pose(a, h, arch=0.0):
+    from ablauf_carry import palm
+    p = hpu_body(a, h)
+    lean = 90 - a + h
+    if arch:
+        p.update(spine=lean - 0.5 * arch, chest=lean - arch, upperchest=lean - arch, neck=lean - 1.3 * arch,
+                 head=lean - 1.3 * arch)
+    for sd, sx, xx in (('L', 1, HPU_HX + HPU_XL), ('R', -1, HPU_HX)):
+        p = palm(p, sd, sx * xx, HPU_HY)
+    return p
+
+
+def hpu_poses():
+    dd = HPU_BACK[-1]
+    up = HPU_BACK[0]
+    mid = (15.0, 10.0, (HPU_DIVE[-1][2] + up[2]) / 2)
+    keys = [(0, 'V', hpu_pose(dd[0], dd[2], dd[1]))]
+    keys += [(f, 'A%d' % f, hpu_pose(a, h, r)) for f, (a, r, h) in zip((7, 14, 21), HPU_DIVE[:3])]
+    keys.append((29, 'T', hpu_pose(HPU_DIVE[3][0], HPU_DIVE[3][2])))
+    keys.append((38, 'K1', hpu_pose(mid[0], mid[2], mid[1])))
+    keys.append((48, 'K', hpu_pose(up[0], up[2], up[1])))
+    keys += [(f, 'B%d' % f, hpu_pose(a, h, r)) for f, (a, r, h) in zip((53, 58, 63, 68, 72, 75), HPU_BACK[1:])]
+    poses, seq = timed(keys[:-1], 77)
+    return poses, seq
+
+
+_HPU, _HPU_KEYS = hpu_poses()
+mv('ex-hindu-pushups', _HPU,
+   ('Umgekehrtes V auf der Matte: Hände flach 120 cm vor den Sprunggelenken (Handmitten 50 cm), Füße 60 cm, auf den '
+    'Zehen; Arme und Beine gestreckt, Gesäß oben (Hüftgelenke 79 cm).',
+    {'T': 'Abtauchen: Ellbogen nach hinten beugen, Brust gleitet 8 cm über dem Boden zwischen die Hände.',
+     'K': 'Kobra: Arme gestreckt, Brust hoch, Hüfte nah am Boden (Hüftgelenke 28 cm), Blick nach vorn.',
+     'B63': 'Mit gestreckten Armen das Gesäß zurück nach oben ins V.'},
+    'Hände, Füße, gestreckte Beine.',
+    'Hüfte hängt im V durch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_HPU_KEYS),
+   {'cam': [-2.7, -0.9, 0.55], 'target': [0.0, -0.65, 0.40], 'lens': 32},
+   props=[G.matte((0.0, -0.60), laengs='y')])
