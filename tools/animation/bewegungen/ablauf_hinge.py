@@ -269,3 +269,70 @@ mv('ex-atlas-stone-trainer', _ST,
    {'cam': [-3.2, -2.4, 1.20], 'target': [0.0, -0.15, 0.75], 'lens': 32},
    props=st_props(), ground='none',
    soll={'A': {'rumpf': (60, 4)}, 'D': {'knieR': (2, 3)}})
+
+
+# ---------- Kreuzheben (Langhantel vom Boden) ----------
+# Baukasten aus ablauf_olympic: lb_pull (Stange an den gestreckten Armen über der Fußmitte LB_Y, liegt an Schienbeinen
+# und Oberschenkeln an). Sprunggelenke DL_X neben der Mitte (Fersen 30 cm). Start mit Rumpf 55°: Stange 22,5 cm
+# erst mit Knie 90° und Becken 34 cm hinter den Sprunggelenken (DL_START). Über die Knie mit gleichem Rumpf (DL_KNEE),
+# Stand (DL_TOP); Senken: Hüfte zuerst zurück bis über die Knie, dann die Knie beugen.
+DL_X = 0.15
+DL_START = (90.0, 55.0, 0.34, 0.0)
+DL_KNEE = (25.0, 55.0, 0.311, 0.0)
+DL_TOP = (2.0, 0.0, 0.0, 0.0)
+
+
+def dl_pull(v, gx, mixed=False):
+    from ablauf_carry import twist_arms
+    p = OL['lb_pull'](v[0], v[1], v[2], gx=gx, x=DL_X, heel=v[3])
+    return twist_arms(p, -150.0, 'L') if mixed else p
+
+
+def dl_path(f0, f1, a, b, gx, name, step=3, mixed=False):
+    out = []
+    for f in range(f0, f1, step):
+        t = (f - f0) / (f1 - f0)
+        out.append((f, '%s%d' % (name, f), dl_pull([a[i] + (b[i] - a[i]) * t for i in range(4)], gx, mixed)))
+    return out
+
+
+def dl_cycle(gx, mixed=False, t_lift=24, t_up=19, t_hold=10, t_down1=22, t_down2=31):
+    """Ein Kreuzheben: [(Bild, Name, Pose)], Gesamtlänge."""
+    f1 = t_lift
+    f2 = f1 + t_up
+    f3 = f2 + t_hold
+    f4 = f3 + t_down1
+    f5 = f4 + t_down2
+    keys = dl_path(0, f1, DL_START, DL_KNEE, gx, 'A', mixed=mixed) + dl_path(f1, f2, DL_KNEE, DL_TOP, gx, 'B', mixed=mixed)
+    keys += [(f2, 'T', dl_pull(DL_TOP, gx, mixed))]
+    keys += dl_path(f3, f4, DL_TOP, DL_KNEE, gx, 'C', mixed=mixed) + dl_path(f4, f5, DL_KNEE, DL_START, gx, 'D',
+                                                                                 mixed=mixed)
+    return keys, f5
+
+
+def axle(pt='BB', color='#2456B8'):
+    """Dicke Stange (Axle) Ø 50 mm, 210 cm, durchgehend gleich dick; zwei 20-kg-Bumper Ø 45 cm, 6,5 cm, mit Klemmen."""
+    rel = lambda a: {'at': 'p:' + pt, 'off': [a, 0.0, 0.0]}
+    out = [G.rohr(rel(-1.05), rel(1.05), 0.025, G.METALL, 0.8)]
+    for sg in (-1, 1):
+        out.append({'t': 'line', 'from': rel(sg * 0.80), 'to': rel(sg * 0.865), 'r': 0.225, 'color': color})
+        out.append(G.rohr(rel(sg * 0.865), rel(sg * 0.90), 0.04, '#3A3D44'))
+    return out
+
+
+# ---------- #2491 Kreuzheben mit dicker Stange ----------
+_AX_K, _AX_END = dl_cycle(0.25, mixed=True)
+_AX, _AX_KEYS = timed(_AX_K, _AX_END)
+mv('ex-axle-deadlift', _AX,
+   ('Dicke Stange (Ø 50 mm) mit zwei 20-kg-Bumpern, 22,5 cm hoch über der Fußmitte; Fersen 30 cm; Kreuzgriff, Hände '
+    '50 cm auseinander; Rumpf 55° vor, Knie 90°, Arme gestreckt.',
+    {'A12': 'Abheben: Knie strecken, der Rumpfwinkel bleibt, die Stange gleitet an den Schienbeinen bis über die Knie.',
+     'B24': 'Hüfte schiebt vor, der Rumpf richtet sich auf, die Stange gleitet an den Oberschenkeln hoch.',
+     'T': 'Oben: aufrecht, Hüfte und Knie gestreckt; Schulterblätter zurück.',
+     'C53': 'Absenken: Hüfte zuerst zurück, unter den Knien beugen die Knie.'},
+    'Rücken gerade, Arme gestreckt, Stange nah am Körper.',
+    'Rundrücken; mit den Armen ziehen; Zurücklehnen oben.'),
+   seq_of(_AX_KEYS),
+   {'cam': [-3.4, -2.6, 0.90], 'target': [0.0, -0.05, 0.70], 'lens': 30},
+   props=axle(), ground='none',
+   soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})

@@ -170,8 +170,7 @@
   "motion": "m-axe-hold"
  },
  "ex-axle-deadlift": {
-  "gear": "barbell",
-  "motion": "m-deadlift"
+  "motion": "a-axle-deadlift"
  },
  "ex-back-bridge": {
   "motion": "m-back-bridge"

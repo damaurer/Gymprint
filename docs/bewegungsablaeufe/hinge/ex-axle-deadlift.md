@@ -13,13 +13,15 @@ aggressiv zurück an die Oberschenkel ziehen.
 
 ## Ausgangsposition
 
-Wie [Kreuzheben](ex-deadlift.md), Fersen 30 cm; Hände 50 cm im Kreuzgriff, Finger umgreifen die dicke Stange nur zu
+Wie [Kreuzheben](ex-deadlift.md), Fersen 30 cm; Rumpf 55° vor, Knie 90° (erst dann erreichen die gestreckten
+Arme die Stange auf 22,5 cm), Hüftgelenk 57 cm; Hände 50 cm im Kreuzgriff, Finger umgreifen die dicke Stange nur zu
 drei Vierteln (Daumen erreicht die Finger nicht).
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
 1. **Abheben (0,0–1,0 s):** Stange 22,5 → 50 cm an den Schienbeinen.
-2. **Zurückziehen (1,0–1,8 s):** Schulterblätter zusammen, Hüfte vor; Stange bis 72 cm.
+2. **Zurückziehen (1,0–1,8 s):** Schulterblätter zusammen, Hüfte vor; Stange bis 85 cm
+   (gestreckte Arme im Stand).
 3. **Oben (1,8–2,2 s).**
 4. **Absenken (2,2–4,4 s).**
 
@@ -27,7 +29,7 @@ drei Vierteln (Daumen erreicht die Finger nicht).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht |
+| Stange | 22,5 cm | 85 cm | senkrecht |
 
 ## Bleibt ruhig
 
