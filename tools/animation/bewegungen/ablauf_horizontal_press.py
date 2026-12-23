@@ -4877,3 +4877,19 @@ mv('ex-push-ups-close-triceps-position', _CTP,
     'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
    seq_of(_CTP_KEYS),
    {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})
+
+
+# ---------- #3005 Liegestütz mit erhöhten Füßen (Decline) ----------
+# Dieselbe Übung wie #2943 (Negativ-Liegestütz): Bewegung _DPU unverändert.
+mv('ex-push-ups-decline', _DPU,
+   ('Fußspitzen auf der Flachbank (44 cm), Körper gerade, fast waagrecht; Hände flach am Boden 60 cm auseinander unter '
+    'den Schultern, Finger nach vorn, Arme gestreckt (Schultergelenke 57 cm).',
+    {'O': 'Senken als Brett, Ellbogen 45° nach hinten außen, bis die Brust 8 cm über dem Boden ist (Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_DPU_KEYS),
+   {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.35], 'lens': 32},
+   props=G.flachbank(0.0, 0.41))
