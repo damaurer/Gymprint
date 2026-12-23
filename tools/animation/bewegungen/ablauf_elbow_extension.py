@@ -3214,3 +3214,36 @@ mv('ex-triceps-pushdown-rope-attachment', _TRR,
    props=G.mit_seil(_trp_t, seil_len(_TRR['A'], TRI_ROLLE, 'RC')) + rope_props(),
    soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
          'O': {'ellbogenR': (0, 3)}})
+
+
+# ---------- #2799 Trizepsdrücken mit V-Griff ----------
+# Wie ex-tri (#2793), V-Griff: Hände 15 cm auseinander, Handflächen schräg zueinander; Ellbogen 125° → gestreckt.
+def v_grip(pt='BB'):
+    """V-Griff (kabelzug.md): zwei Schenkel Ø 28 mm, 20 cm lang, von der Öse oben schräg nach unten außen."""
+    out = []
+    for sx in (-1, 1):
+        out.append(G.rohr({'at': 'p:' + pt, 'off': [sx * 0.01, 0.0, 0.09]},
+                          {'at': 'p:' + pt, 'off': [sx * 0.10, 0.0, -0.06]}, 0.014, G.METALL, 0.9))
+    out.append(G.rohr({'at': 'p:' + pt, 'off': [0.0, 0.0, 0.08]}, {'at': 'p:' + pt, 'off': [0.0, 0.0, 0.13]}, 0.02,
+                      '#8C93A0'))                                                                 # Öse
+    return out
+
+
+def tv_pose(e):
+    return tri_arms(e, 0.075, -90.0)
+
+
+_TV, _TV_KEYS = _updown(tv_pose, s(0.9), s(0.4), s(1.5))
+mv('ex-triceps-pushdown-v-bar-attachment', _TV,
+   ('Kabelturm, Rolle oben (210 cm), V-Griff; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
+    'Oberarme senkrecht an den Rippen; Hände am V-Griff 15 cm auseinander; Ellbogen 125° gebeugt '
+    f'(Griff {grip(_TV["A"])[2]:.0f} cm).',
+    {'O': f'Nur die Ellbogen strecken; der Griff im Bogen nach unten bis {grip(_TV["O"])[2]:.0f} cm vor die '
+          'Oberschenkel; kurz halten.',
+     'A': 'Zurück bis 125°.'},
+    'Oberarme an den Rippen, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_TV_KEYS),
+   {'cam': [-3.0, -0.6, 1.30], 'target': [0.0, -0.15, 1.10], 'lens': 32},
+   props=G.mit_seil(_tri_t, seil_len(_TV['A'], TRI_ROLLE)) + v_grip(),
+   soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
+         'O': {'ellbogenR': (0, 3)}})

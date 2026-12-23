@@ -4315,7 +4315,7 @@
   "motion": "a-triceps-pushdown-rope-attachment"
  },
  "ex-triceps-pushdown-v-bar-attachment": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-triceps-pushdown-v-bar-attachment"
  },
  "ex-triceps-stretch": {
   "motion": "m-tri-overhead-pull"
