@@ -1571,7 +1571,7 @@
   "motion": "a-front-lever-pull-up"
  },
  "ex-front-lever-tuck": {
-  "motion": "m-front-lever-tuck"
+  "motion": "a-front-lever-tuck"
  },
  "ex-front-neck-stretch": {
   "motion": "m-neck-extend"

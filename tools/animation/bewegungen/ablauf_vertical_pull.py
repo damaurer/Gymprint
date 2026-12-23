@@ -1170,3 +1170,33 @@ mv('ex-front-lever-pull-up', _FLP,
    props=G.klimmzugstange(0.0),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-90, 3), 'schulterR': (None, 45, 183)},
          'O': {'ellbogenR': (110, 4), 'rumpf': (-90, 3), 'schulterR': (None, -28, 205)}})
+
+
+# ---------- #2670 Front Lever gehockt ----------
+FLT_TRACK = [(0, 0, 0, 0, 0), (19, 0, 0, 130, 140), (43, 90, -48, 130, 140), (115, 90, -48, 130, 140),
+             (144, 0, 0, 0, 0)]
+
+
+def flt_poses():
+    names = {0: 'A', 19: 'K', 43: 'O', 115: 'O2', 144: 'E'}
+    frames = sorted(set(range(0, 43, 3)) | {19, 43, 115, 144} | set(range(118, 144, 3)))
+    keys = [(f, names.get(f, 'F%d' % f), track_at(FLT_TRACK, f, fl_pose)) for f in frames]
+    return timed(keys, 144)
+
+
+_FLT, _FLT_KEYS = flt_poses()
+mv('ex-front-lever-tuck', _FLT,
+   ('Toter Hang an der Klimmzugstange (225 cm), Obergriff schulterbreit (50 cm), Schultergelenke 163 cm.',
+    {'K': 'Hocken: Knie 140° und Hüfte 130° beugen, Knie an die Brust.',
+     'O': 'Kippen: gestreckte Arme drücken nach unten, der Rumpf kippt nach hinten, bis der Rücken waagrecht ist; '
+          'Gesicht nach oben, Schultergelenke 183 cm, 45 cm vor der Stange, Becken 96 cm vor.',
+     'O2': 'Halten, Arme gestreckt.',
+     'E': 'Zurück in den senkrechten Hang, Beine strecken.'},
+    'Arme gestreckt, Hocke.',
+    'Ellbogen beugen; Hüfte hängt durch.'),
+   seq_of(_FLT_KEYS),
+   {'cam': [-3.6, -1.0, 1.80], 'target': [0.0, -0.25, 1.65], 'lens': 36},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)},
+         'K': {'knieR': (140, 3), 'huefteR': (130, 3)},
+         'O': {'ellbogenR': (2, 3), 'rumpf': (-90, 3), 'schulterR': (None, 45, 183), 'hueftR': (None, 96, 183)}})
