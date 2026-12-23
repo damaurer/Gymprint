@@ -1346,3 +1346,37 @@ mv('ex-downward-facing-balance', _DFB,
    {'cam': [-3.2, -0.80, 0.60], 'target': [0.0, -0.75, 0.45], 'lens': 32},
    props=[{'t': 'ball', 'r': 0.325, 'pt': 'BALL', 'color': '#3A6FD8'}], ground='none',
    soll={'H': {'ellbogenR': (2, 3), 'huefteR': (7, 4)}})
+
+
+# ---------- #2510 Kreuzheben mit Kurzhanteln ----------
+# Stand Fersen 30 cm (Sprunggelenke ±0,125); Absenken bis Knie 70°, Rumpf 55° vor, Becken 20 cm zurück. Kurzhanteln
+# quer im Obergriff, Griffe 28 cm auseinander, an Oberschenkeln und Schienbeinen entlang (db_hang).
+def dd_pose(e):
+    e = round(e, 4)
+    return db_hang(2.0 + 68.0 * e, 55.0 * e, 0.20 * e)
+
+
+def dd_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, dd_pose(c(f / 48))) for f in (0, 8, 16, 24, 32, 40)]
+    keys.append((48, 'O', dd_pose(1.0)))
+    keys.append((53, 'O2', dd_pose(1.0)))
+    keys += [(f, 'D%d' % f, dd_pose(1 - c((f - 53) / 34))) for f in (60, 67, 73, 80)]
+    keys.append((87, 'T', dd_pose(0.0)))
+    return timed(keys, 97)
+
+
+_DD, _DD_KEYS = dd_poses()
+mv('ex-dumbbell-deadlift', _DD,
+   ('Stand, Fersen 30 cm; zwei Kurzhanteln quer vor den Oberschenkeln im Obergriff, Griffe 28 cm auseinander, Arme '
+    'gestreckt.',
+    {'U16': 'Hüfte zurück, die Knie beugen; die Hanteln gleiten an Oberschenkeln und Schienbeinen hinab.',
+     'O': 'Unten: Knie 70°, Rumpf 55° vor, Becken 20 cm zurück; Griffe 40 cm hoch.',
+     'D67': 'Aufrichten: Hüfte und Knie strecken.',
+     'T': 'Oben kurz halten.'},
+    'Rücken gerade, Arme gestreckt.',
+    'Rundrücken; Hanteln weit vor dem Körper.'),
+   seq_of(_DD_KEYS),
+   {'cam': [-3.2, -0.60, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=[{'t': 'dumbbells'}], ground='none',
+   soll={'A': {'knieR': (2, 2), 'rumpf': (0, 2)}, 'O': {'knieR': (70, 2), 'rumpf': (55, 3)}})

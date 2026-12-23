@@ -1229,7 +1229,7 @@
   "motion": "a-dumbbell-crunches"
  },
  "ex-dumbbell-deadlift": {
-  "motion": "m-deadlift-db"
+  "motion": "a-dumbbell-deadlift"
  },
  "ex-dumbbell-drag-curls": {
   "motion": "m-curl-drag"
