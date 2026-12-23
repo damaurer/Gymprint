@@ -3647,7 +3647,7 @@
   "motion": "m-front-raise-one-db"
  },
  "ex-single-glutebridge": {
-  "motion": "m-glute-bridge-one"
+  "motion": "a-single-glutebridge"
  },
  "ex-single-leg-butt-kick": {
   "motion": "a-single-leg-butt-kick"

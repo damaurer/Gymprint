@@ -14,11 +14,11 @@ Becken bleibt waagrecht.
 ## Ausgangsposition
 
 Rückenlage, rechtes Knie 90°, rechter Fuß flach 35 cm vor dem Gesäß; linkes Bein gestreckt in Verlängerung des
-rechten Oberschenkels (Hüfte 45°, Ferse 72 cm hoch). Arme neben dem Körper.
+rechten Oberschenkels (Hüfte 45°, Sprunggelenk 66 cm hoch). Arme neben dem Körper.
 
 ## Ablauf (eine Wiederholung 3,4 s je Seite)
 
-1. **Heben (0,0–1,0 s):** Becken 10 → 28 cm, linkes Bein bleibt in Verlängerung des rechten Oberschenkels (Bein 22° über der Waagrechten, Ferse 61 cm).
+1. **Heben (0,0–1,0 s):** Becken 10 → 28 cm, linkes Bein bleibt in Verlängerung des rechten Oberschenkels (Sprunggelenk 58 cm, 12 cm weiter vorn).
 2. **Halten (1,0–1,8 s).**
 3. **Senken (1,8–3,4 s).**
 
@@ -27,7 +27,7 @@ rechten Oberschenkels (Hüfte 45°, Ferse 72 cm hoch). Arme neben dem Körper.
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Hüftgelenk | 10 cm | 28 cm | Bogen |
-| Linke Ferse | 72 cm | 61 cm | Bogen mit dem Oberschenkel |
+| Linkes Sprunggelenk | 66 cm | 58 cm | Bogen mit dem Oberschenkel |
 
 ## Bleibt ruhig
 

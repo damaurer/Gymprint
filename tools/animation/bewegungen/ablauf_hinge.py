@@ -3913,3 +3913,33 @@ mv('ex-seated-pancake-good-morning', _PG,
    {'cam': [-1.75, -1.75, 0.60], 'target': [0.0, -0.25, 0.35], 'lens': 30},
    props=[G.matte((0.0, -0.30), laengs='x')], ground='floor',
    soll={'A': {'rumpf': (0, 3), 'knieR': (0, 3)}, 'O': {'rumpf': (45, 3), 'knieR': (0, 3)}})
+
+
+# ---------- #2566 Einbeinige Glute Bridge ----------
+# Rückenlage wie gbr_body (Knie 90° bei Becken 10 cm, Arme neben dem Körper); das linke Bein gestreckt in Verlängerung
+# des rechten Oberschenkels und hebt mit ihm.
+def sgb_pose(e):
+    from lib import fk
+    p = gbr_body(round(0.10 + 0.18 * e, 4), GBR_ANK_Y, arms='floor')
+    f = fk(p, ROOT0)
+    a, b = f['thighR']
+    v = [b[i] - a[i] for i in range(3)]
+    p['thighL'] = dir_to('thighL', v)
+    p['shinL'] = dir_to('shinL', v)
+    p['footL'] = dir_to('footL', [0.0, -0.25 * v[2], 1.0])
+    return p
+
+
+_SGB, _SGB_KEYS = _updown(sgb_pose, 24, 19, 38)
+mv('ex-single-glutebridge', _SGB,
+   ('Rückenlage auf der Matte: rechtes Knie 90°, rechter Fuß flach; linkes Bein gestreckt in Verlängerung des rechten '
+    'Oberschenkels; Arme neben dem Körper.',
+    {'U12': 'Die rechte Ferse drückt, das Becken hebt; das linke Bein bleibt in der Linie des rechten Oberschenkels.',
+     'O': 'Oben: Schultern, Hüfte und rechtes Knie in einer Linie, Becken waagrecht; halten.',
+     'D62': 'Langsam senken.'},
+    'Becken waagrecht (keine Seite sinkt), Schultern.',
+    'Becken kippt zur freien Seite.'),
+   seq_of(_SGB_KEYS),
+   {'cam': [-1.2, -2.3, 0.50], 'target': [0.0, -0.55, 0.25], 'lens': 30},
+   props=[G.matte((0.0, -0.45), 'y')], ground='floor',
+   soll={'A': {'knieR': (90, 3), 'knieL': (0, 3)}, 'O': {'knieL': (0, 3)}})
