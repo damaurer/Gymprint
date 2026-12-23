@@ -8,15 +8,15 @@ Breiter Langhantelcurl: Untergriff weit (Handmitten 70 cm); Stange zu den Schult
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md).
+[Langhantel](../geraete/langhantel.md) 20 kg.
 
 ## Ausgangsposition
 
-Wie [Langhantelcurl](ex-barbellcurl.md), Hände 70 cm.
+Wie [Langhantelcurl](ex-barbellcurl.md), Hände 70 cm; die Arme hängen dafür 15° abgespreizt, die Stange liegt bei 83 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s).**
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 125°, Stange bis 136 cm.
 2. **Halten (1,0–1,6 s).**
 3. **Senken (1,6–3,4 s).**
 
@@ -24,7 +24,7 @@ Wie [Langhantelcurl](ex-barbellcurl.md), Hände 70 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 78 cm | 136 cm | Halbkreis |
+| Stange | 83 cm | 136 cm | Halbkreis |
 
 ## Bleibt ruhig
 

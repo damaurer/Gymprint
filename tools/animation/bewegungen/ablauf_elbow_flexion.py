@@ -1232,7 +1232,7 @@ CEZ_SOLL = {'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (N
 mv('ex-close-grip-ez-bar-curl-with-band', _CEB,
    ('Stand, Fersen 25 cm, Knie locker, beide Füße auf zwei leichten Widerstandsbändern (rot), deren Enden an den '
     'Stangenenden hängen; leere SZ-Stange im engen Untergriff an den inneren Abschnitten (Griffmitten 30 cm), '
-    'Handflächen nach vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln (78 cm), Bänder leicht '
+    'Handflächen nach vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln (83 cm; die weit abgespreizten Arme reichen nicht tiefer). Bänder leicht '
     'gespannt.',
     {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen vor das Schlüsselbein (138 cm), die Bänder dehnen sich '
           'mit; kurz halten.',
@@ -1245,7 +1245,7 @@ _CEZ, _CEZ_SEQ = track(lambda v: ezc_pose(v, half=SZ_INNER), ('A', 0.0),
                        [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 44, 0.0)])
 mv('ex-close-grip-ez-bar-curl', _CEZ,
    ('Stand, Fersen 25 cm, Knie locker; SZ-Stange 30 kg im engen Untergriff an den inneren Abschnitten (Griffmitten '
-    '30 cm), Handflächen nach vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln (78 cm).',
+    '30 cm), Handflächen nach vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln (83 cm; die weit abgespreizten Arme reichen nicht tiefer).',
     {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen vor das Schlüsselbein (138 cm); die Ellbogen bleiben '
           'eng am Körper; 0,6 s halten.',
      'A': 'Langsam senken bis zur vollen Streckung.'},
@@ -1257,7 +1257,7 @@ mv('ex-close-grip-ez-bar-curl', _CEZ,
 _CGB, _CGB_SEQ = track(lambda v: bc_pose(v, half=0.075), ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 44, 0.0)])
 mv('ex-close-grip-standing-barbell-curl', _CGB,
    ('Stand, Fersen 25 cm, Knie locker; Langhantel 30 kg (zwei 5-kg-Scheiben) im Untergriff, Handmitten 15 cm; Arme '
-    'gestreckt, etwas nach innen, Stange vor den Oberschenkeln (78 cm); Ellbogen nah an den Rippen.',
+    'gestreckt, etwas nach innen, Stange vor den Oberschenkeln (83 cm; die weit abgespreizten Arme reichen nicht tiefer). Ellbogen nah an den Rippen.',
     {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen nach vorn oben bis vor das Schlüsselbein (138 cm); die '
           'Ellbogen bleiben eng; 0,6 s halten.',
      'A': 'Senken bis zur vollen Streckung.'},
@@ -1692,7 +1692,7 @@ mv('ex-dumbbells-on-scott-machine', _PRD,
 _EZB, _EZB_SEQ = track(ezc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 44, 0.0)])
 mv('ex-ez-bar-curl', _EZB,
    ('Stand, Fersen 25 cm, Knie locker; SZ-Stange 25 kg an den äußeren Knicken (Griffmitten 50 cm), Handflächen nach '
-    'vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln (78 cm).',
+    'vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln (83 cm; die weit abgespreizten Arme reichen nicht tiefer).',
     {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen vor das Schlüsselbein (138 cm); 0,6 s halten.',
      'A': 'Langsam senken bis zur vollen Streckung.'},
     'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
@@ -2651,7 +2651,7 @@ def rc_pose(v):
 
 
 RC_TEXT = ('Stand, Fersen 25 cm, Knie locker; Langhantel 20 kg im Obergriff (Handrücken nach vorn), Handmitten 48 cm; '
-           'Arme gestreckt, Stange vor den Oberschenkeln (78 cm).',
+           'Arme gestreckt, Stange vor den Oberschenkeln (83 cm; die weit abgespreizten Arme reichen nicht tiefer).',
            {'O': f'Ellbogen beugt auf {RC_FLEX:.0f}°, die Stange steigt im Halbkreis bis 135 cm, die Handgelenke bleiben '
                  'gerade; kurz halten.',
             'A': 'Senken bis zur vollen Streckung.'},
@@ -3572,3 +3572,27 @@ mv('ex-trx-single-arm-bicep-curl', _TSC,
      'A': 'Langsam zurück, bis der Arm gestreckt ist.'},
     'Körperlinie.', 'Rumpf dreht nicht auf.'),
    seq_of(_TSC_SEQ), TC_CAM, props=tc_props('R'), soll=TC_SOLL)
+
+
+# ---------- #2907 Scott-Curl mit zwei Kurzhanteln ----------
+# Scott-Bank wie #2871; je Hand eine Kurzhantel 8 kg im Untergriff, Griffmitten 30 cm auseinander; Ellbogen 15 → 125°:
+# Hanteln 83 → 131 cm.
+def pdc_pose(v):
+    p = prb_pose(v, half=0.15)
+    return {k: x for k, x in p.items() if not k.startswith('BB')}
+
+
+_PDC, _PDC_SEQ = track(pdc_pose, ('A', 0.0), [('O', 29, 1.0), ('O2', 10, 1.0), ('A', 53, 0.0)])
+mv('ex-two-arm-dumbbell-preacher-curl', _PDC,
+   ('Scott-Bank, Polster 45°: Sitz 64 cm, Achseln an der Oberkante, Brust am Polster, Füße flach; Oberarme liegen auf '
+    'dem Polster, Ellbogen 99 cm; zwei Kurzhanteln 8 kg im Untergriff, 30 cm auseinander, Handflächen nach oben; '
+    'Ellbogen 15°, Hanteln 83 cm.',
+    {'O': 'Beide Ellbogen beugen 15 → 125°, die Hanteln steigen im Bogen bis 131 cm und bleiben 30 cm auseinander; '
+          '0,4 s halten.',
+     'A': 'Langsam senken bis 15° vor der Streckung.'},
+    'Oberarme auf dem Polster.', 'Hanteln wandern nicht auseinander.'),
+   seq_of(_PDC_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('L', 8) + dumbbell('R', 8),
+   soll={'A': {'ellbogenR': (15, 3), 'ellbogenL': (15, 3), 'griffR': {'xyz': (-15, None, 83), 'tol': 3}},
+         'O': {'ellbogenR': (125, 3), 'ellbogenL': (125, 3), 'griffR': {'xyz': (-15, None, 131), 'tol': 3}}})
+
