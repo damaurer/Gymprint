@@ -2352,3 +2352,56 @@ mv('ex-horse-stance-side-splits', _HS,
    {'cam': [-1.0, -3.2, 0.80], 'target': [0.0, 0.0, 0.55], 'lens': 30},
    ground='floor',
    soll={'O': {'knieR': (115, 3), 'knieL': (115, 3), 'rumpf': (10, 3)}})
+
+
+# ---------- #2535 Hyperextensions auf der Flachbank ----------
+# Bauchlage auf der Flachbank (Polster 44 cm, lang in y), Hüftgelenke 54 cm knapp hinter der Polsterkante, Beine fast
+# waagrecht auf dem Polster; der Rumpf hängt 35° unter die Waagrechte und hebt bis waagrecht; Arme vor der Brust
+# verschränkt. Die Partnerfigur (grau) steht hinter der Bank vorgebeugt und drückt die Unterschenkel aufs Polster.
+GA = _load('ablauf_gang')
+HN_BENCH_Y = 0.56
+HN_LEAN = (113.1, 81.0)                         # gemessen Hüfte 35° bzw. 0° (Beine 4° geneigt)
+
+
+def hn_partner():
+    from ablauf_carry import arm_exact
+    q = OL['st_body'](35.0, 62.0, 0.15, 10.0)
+    q = dict(q, dy=q['dy'] + 1.42)
+    for sd, sx in (('L', 1), ('R', -1)):
+        q = arm_exact(q, sd, [sx * 0.10, 0.74, 0.535], [sx * 0.7, 0.3, -0.5])
+    return GA['partner_points'](q)
+
+
+HN_PARTNER = None
+
+
+def hn_pose(e):
+    from ablauf_lib import body
+    global HN_PARTNER
+    e = round(e, 4)
+    if HN_PARTNER is None:
+        HN_PARTNER = hn_partner()
+    lean = HN_LEAN[0] + (HN_LEAN[1] - HN_LEAN[0]) * e
+    p = body((0.0, 0.0, 0.54), lean, head=lean - 20.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * 0.02, 1.0, -0.07]
+        p['thigh' + sd] = dir_to('thigh' + sd, d)
+        p['shin' + sd] = dir_to('shin' + sd, d)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, 0.55, -0.6])
+    p = CF['bf_arms'](p, 0.0)
+    return dict(p, **HN_PARTNER)
+
+
+_HN, _HN_KEYS = _updown(hn_pose, 38, 10, 38)
+mv('ex-hyperextensions-with-no-hyperextension-bench', _HN,
+   ('Bauchlage auf der Flachbank, Becken am Polsterende, Beine auf dem Polster; eine Partnerin oder ein Partner hält die '
+    'Unterschenkel; der Oberkörper hängt 35° unter der Waagrechten, Arme vor der Brust verschränkt.',
+    {'U16': 'Rücken gerade, Hüfte streckt, der Oberkörper hebt.',
+     'O': 'Oben: Oberkörper waagrecht in Linie mit den Beinen.',
+     'D64': 'Senken.'},
+    'Beine, Rücken gerade.',
+    'Über die Waagrechte hinaus; Schwung.'),
+   seq_of(_HN_KEYS),
+   {'cam': [-3.2, -0.40, 0.85], 'target': [0.0, 0.25, 0.55], 'lens': 30},
+   props=G.flachbank(0.0, HN_BENCH_Y) + GA['partner_props'](), ground='none',
+   soll={'A': {'huefteR': (35, 3)}, 'O': {'huefteR': (0, 3)}})

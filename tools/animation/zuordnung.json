@@ -1857,7 +1857,7 @@
   "motion": "m-hyperextension"
  },
  "ex-hyperextensions-with-no-hyperextension-bench": {
-  "motion": "m-hyperextension-bench"
+  "motion": "a-hyperextensions-with-no-hyperextension-bench"
  },
  "ex-ice-scream-maker": {
   "motion": "m-ice-cream-maker"

@@ -14,12 +14,12 @@ Fersen.
 
 ## Ausgangsposition
 
-Bauchlage, Becken am Polsterende, Hüftgelenke 54 cm; Oberkörper hängt schräg nach vorn unten, 35° unter der Waagrechten (Hüfte 35° gebeugt), Scheitel 5 cm über dem Boden; senkrecht hängen geht nicht, dafür ist die Bank zu niedrig; Arme vor der Brust
+Bauchlage, Becken am Polsterende, Hüftgelenke 54 cm; Oberkörper hängt schräg nach vorn unten, 35° unter der Waagrechten (Hüfte 35° gebeugt), Scheitel 33 cm über dem Boden; senkrecht hängen geht nicht, dafür ist die Bank zu niedrig; Arme vor der Brust
 gekreuzt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Heben (0,0–1,6 s):** Hüfte streckt 35 → 0°, Rumpf bis waagrecht (Scheitel 54 cm).
+1. **Heben (0,0–1,6 s):** Hüfte streckt 35 → 0°, Rumpf bis in Linie mit den leicht geneigten Beinen (Scheitel 77 cm).
 2. **Oben (1,6–2,0 s).**
 3. **Senken (2,0–3,6 s).**
 
@@ -27,7 +27,7 @@ gekreuzt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Scheitel | 5 cm | 54 cm, 90 cm vor dem Hüftgelenk | Viertelkreis |
+| Scheitel | 33 cm | 77 cm, 77 cm vor dem Hüftgelenk | Bogen um das Hüftgelenk |
 
 ## Bleibt ruhig
 
