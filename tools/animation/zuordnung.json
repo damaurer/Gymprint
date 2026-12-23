@@ -1869,7 +1869,7 @@
   "motion": "m-inchworm"
  },
  "ex-incline": {
-  "motion": "m-incline-db-45"
+  "motion": "a-incline"
  },
  "ex-incline-bar": {
   "motion": "a-incline-bar"

@@ -3926,3 +3926,22 @@ mv('ex-incline-static-hold', _ISH,
    seq_of(_ISH_KEYS),
    {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
    props=idb_props())
+
+
+# ---------- #2983 Schrägbankdrücken (Kurzhanteln) ----------
+# Gleiche Bewegung wie #2970 (idp_pose), aber nach der Beschreibung von unten begonnen: Drücken 1,0 s, oben 0,3 s,
+# Senken 1,5 s, unten 0,2 s.
+_INC, _INC_KEYS = _updown(lambda e: idp_pose(1.0 - e), 24, 7, 36)
+_INC['P'] = idp_pose(1.0)
+_INC_KEYS = _INC_KEYS + [('P', 5)]
+mv('ex-incline', _INC,
+   ('Hantelbank Lehne 30°, Sitz 15°: Gesäß in der Ecke, Rücken an der Lehne, Füße flach am Boden; zwei '
+    '22-kg-Kurzhanteln im Obergriff quer neben der oberen Brust (96 cm, Griffmitten 74 cm auseinander), Ellbogen 120°.',
+    {'O': 'Drücken nach oben, bis die Arme gestreckt über den Schultergelenken stehen (141 cm, Innenköpfe 10 cm).',
+     'O2': 'Oben kurz halten.',
+     'D38': 'Senken neben die obere Brust, Oberarme etwa 50° vom Rumpf.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz.'),
+   seq_of(_INC_KEYS),
+   {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
+   props=idb_props())
