@@ -13,11 +13,13 @@ Ellbogen bis zum Kinn senken, Oberarme ruhig; strecken.
 
 ## Ausgangsposition
 
-Rückenlage, Kopf frei über der Kante; Obergriff eng; Arme senkrecht (112 cm).
+Rückenlage, Kopf frei über der Kante (Polsterende 5 cm hinter den Schultergelenken), Füße flach; Obergriff eng
+(Handmitten 25 cm); Arme senkrecht (120 cm: Schultergelenke 59 cm plus Arm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Stange zum Kinn (68 cm).
+1. **Senken (0,0–1,4 s):** Ellbogen gehen zu den Füßen und leicht nach außen; Stange im Bogen bis knapp über das Kinn
+   (78 cm; das Kinn liegt 72 cm hoch).
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +27,7 @@ Rückenlage, Kopf frei über der Kante; Obergriff eng; Arme senkrecht (112 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 112 cm | 68 cm, über dem Kinn | Bogen |
+| Stange | 120 cm | 78 cm, über dem Kinn | Bogen |
 
 ## Bleibt ruhig
 
@@ -37,4 +39,4 @@ Stange auf das Kinn.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts, etwa 30° aus dem Profil, Höhe 120 cm (im Profil verdecken die Scheiben Kopf und Stange).

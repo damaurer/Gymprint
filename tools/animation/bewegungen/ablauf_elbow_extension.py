@@ -1946,3 +1946,41 @@ mv('ex-lying-close-grip-barbell-triceps-extension-behind-the-head', _LB,
    props=G.flachbank(0.0, FB_MID) + G.langhantel('BB', scheibe=LIGHT_PLATE),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 118)},
          'O': {'griffR': (None, None, 50)}})
+
+
+# ---------- #2764 Enges Drücken zum Kinn (SZ-Stange, liegend) ----------
+# Flachbank so weit nach vorn, dass der Kopf frei über der Kante liegt (Polsterende 5 cm hinter den Schultergelenken);
+# SZ-Stange im engen Obergriff (Handmitten 25 cm), Arme senkrecht (120 cm, Beschreibung 112 berichtigt). Die Ellbogen
+# beugen und gehen zu den Füßen und leicht nach außen, die Stange senkt sich im Bogen bis über das Kinn: 78 cm (das Kinn
+# liegt 72 cm hoch; Beschreibung 68 berichtigt).
+PC_BENCH = joint(fb_body(), 'upperarmR')[1] + 0.05 - 0.61
+PC_LOW = (joint(fb_body(), 'upperarmR')[1] + 0.05, 0.78)
+
+
+def pc_pose(e):
+    e = round(e, 4)
+    p = fb_body()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    top = (S[1], S[2] + math.sqrt(L * L - (abs(S[0]) - EZ_GX) ** 2))
+    a = math.pi * e
+    y = top[0] + (PC_LOW[0] - top[0]) * e + 0.06 * math.sin(a)
+    z = top[1] + (PC_LOW[1] - top[1]) * e
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * EZ_GX, y, z], [sx * 0.5, -1.0, -0.3])
+    return dict(p, BBx=0.0, BBy=round(y, 4), BBz=round(z, 4))
+
+
+_PC, _PC_KEYS = _updown(pc_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-lying-close-grip-barbell-triceps-press-to-chin', _PC,
+   ('Rückenlage auf der Flachbank, Kopf frei über der Kante, Füße flach am Boden; SZ-Stange im engen Obergriff (Handmitten '
+    f'25 cm); Arme senkrecht ({grip(_PC["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen, sie gehen zu den Füßen und leicht nach außen; die Stange senkt sich im Bogen bis über das Kinn '
+          '(78 cm).',
+     'A': 'Drücken bis die Arme senkrecht stehen.'},
+    'Rumpf und Gesäß auf der Bank, Kopf, Füße.', 'Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_PC_KEYS),
+   {'cam': [-2.4, -1.2, 1.20], 'target': [0.0, 0.35, 0.75], 'lens': 36},
+   props=G.flachbank(0.0, PC_BENCH) + G.sz_stange('BB', 'x'),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': (None, None, 120)},
+         'O': {'griffR': (None, None, 78)}})
