@@ -2230,3 +2230,49 @@ mv('ex-one-arm-chin-up', _OAC,
    props=G.klimmzugstange(0.0) + oac_towel_props(),
    soll={'A': {'ellbogenR': (3, 3), 'rumpf': (-29, 3), 'schulterR': (None, 0, 163)},
          'O': {'schulterR': (None, 0, 214)}})
+
+
+# ---------- #2693 Einarmiges Latziehen ----------
+# Sitz mit Knierollen, Oberkörper aufrecht; rechte Hand am Einhandgriff senkrecht über der rechten Schulter, Arm
+# gestreckt; Zug senkrecht bis neben die Schulter (112 cm), Hand dreht 45° nach innen; zurück bis 3 cm unter die
+# Streckung. Linke Hand auf dem linken Oberschenkel.
+OAL_BODY = lz_body(0.0)
+OAL_S = joint(OAL_BODY, 'upperarmR')
+OAL_TOP = OAL_S[2] + CA['_arm_len']('R') - 1e-4
+
+
+def oal_pose(z, e):
+    e = round(e, 4)
+    p = OAL_BODY
+    x = OAL_S[0] - 0.04 * e
+    p = CA['arm_exact'](p, 'R', [x, OAL_S[1], round(z, 4)], [-1.0, -0.3, -0.6])
+    p = CA['arm_exact'](p, 'L', [joint(p, 'thighL')[0] + 0.07, joint(p, 'thighL')[1] + 0.02, 0.50], [0.3, 1.0, 0.0])
+    w = [0.7 * e, -1.0 + 0.3 * e, 0.0]
+    p = palm(p, 'R', w)
+    p = palm(p, 'L', (0.0, 0.0, -1.0))
+    g = CX['griff_punkt'](p, 'R')
+    return dict(p, LBx=g[0] / 100, LBy=-g[1] / 100, LBz=g[2] / 100)
+
+
+OAL_Z0 = round(OAL_TOP - 0.03, 4)
+
+
+def _OAL_at(e):
+    return oal_pose(OAL_Z0 + (1.12 - OAL_Z0) * e, e)
+
+
+_OAL, _OAL_KEYS = _updown(_OAL_at, 29, 7, 46)
+mv('ex-one-arm-lat-pulldown', _OAL,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen, Oberkörper aufrecht; rechte Hand am Einhandgriff '
+    'senkrecht über der rechten Schulter, Arm fast gestreckt (Griff 166 cm); linke Hand auf dem Oberschenkel.',
+    {'O': 'Ziehen: rechter Ellbogen nach unten an die Flanke, Griff neben die Schulter (112 cm); die Hand dreht '
+          '45° nach innen.',
+     'O2': 'Unten kurz.',
+     'D46': 'Zurück, bis der Arm fast gestreckt ist.'},
+    'Oberkörper aufrecht, keine Drehung.',
+    'Zur Seite kippen.'),
+   seq_of(_OAL_KEYS),
+   {'cam': [-2.6, -2.0, 1.40], 'target': [0.0, -0.05, 1.20], 'lens': 32},
+   props=lz_props(_OAL['A'], aufsatz=[CX['d_griff']('R')], saeule=0.45),
+   soll={'A': {'rumpf': (0, 3), 'griffR': (None, None, 166)},
+         'O': {'griffR': (None, None, 112)}})

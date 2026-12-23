@@ -13,21 +13,21 @@ um die Spannung zu halten.
 
 ## Ausgangsposition
 
-Sitz mit Knierollen; rechter Arm gestreckt nach oben, Griff 176 cm über der rechten Schulter; linke Hand auf dem
+Sitz mit Knierollen; rechter Arm gestreckt nach oben, Griff 169 cm, senkrecht über der rechten Schulter; linke Hand auf dem
 Oberschenkel.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Ziehen (0,0–1,2 s):** rechter Ellbogen nach unten an die rechte Flanke, Griff 176 → 112 cm neben der Schulter;
+1. **Ziehen (0,0–1,2 s):** rechter Ellbogen nach unten an die rechte Flanke, Griff 166 → 112 cm neben der Schulter;
    Hand dreht 45° nach innen.
 2. **Unten (1,2–1,5 s).**
-3. **Zurück (1,5–3,4 s):** bis 170 cm (Arm fast gestreckt).
+3. **Zurück (1,5–3,4 s):** bis 166 cm (Arm fast gestreckt).
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | 176 cm | 112 cm | senkrecht über der Schulter |
+| Rechte Hand | 166 cm | 112 cm | senkrecht über der Schulter |
 
 ## Bleibt ruhig
 
