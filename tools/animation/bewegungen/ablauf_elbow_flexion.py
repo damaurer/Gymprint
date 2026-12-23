@@ -3557,3 +3557,18 @@ mv('ex-trx-hammer-curl', _THC,
     'Oberarme, Körperlinie.', 'Hüfte knickt nicht.'),
    seq_of(_THC_SEQ), TC_CAM, props=tc_props(), soll=TC_SOLL)
 
+
+
+# ---------- #2906 Einarmiger Curl am Schlingentrainer ----------
+# Nur der rechte Gurt; der linke Arm ist seitlich abgespreizt. Der Rumpf dreht nicht auf.
+_TSC, _TSC_SEQ = track(lambda v: tc_pose(v, 'R', 0.0), ('A', 0.0), [('O', 29, 1.0), ('O2', 7, 1.0), ('A', 46, 0.0)])
+TC_TH1S = tc_theta(1.0, 0.0)
+mv('ex-trx-single-arm-bicep-curl', _TSC,
+   ('Schlingentrainer an der Querstange eines Racks (Anker 225 cm, 40 cm vor den Fersen), ein Griff; Stand mit Blick '
+    'zum Anker, Körper gestreckt 30° zurückgelehnt; rechter Arm gestreckt nach vorn oben in Linie mit dem Gurt, '
+    'Untergriff; linker Arm seitlich abgespreizt.',
+    {'O': f'Ellbogen beugt 0 → 130°, der Oberarm senkt sich in die Waagerechte, die Hand kommt neben die Stirn; der '
+          f'Körper kommt mit dem gespannten Gurt auf {90 - TC_TH1S:.0f}° hoch, der Rumpf dreht nicht; kurz halten.',
+     'A': 'Langsam zurück, bis der Arm gestreckt ist.'},
+    'Körperlinie.', 'Rumpf dreht nicht auf.'),
+   seq_of(_TSC_SEQ), TC_CAM, props=tc_props('R'), soll=TC_SOLL)

@@ -4341,7 +4341,7 @@
   "motion": "a-trx-roll-out"
  },
  "ex-trx-single-arm-bicep-curl": {
-  "motion": "m-curl-suspension"
+  "motion": "a-trx-single-arm-bicep-curl"
  },
  "ex-trx-tricep-extension": {
   "motion": "m-tri-suspension"
