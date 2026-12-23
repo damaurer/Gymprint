@@ -1631,7 +1631,7 @@
   "motion": "m-pullup-sternum"
  },
  "ex-glute-bridge-single-arm-press": {
-  "motion": "m-bridge-press-one"
+  "motion": "a-glute-bridge-single-arm-press"
  },
  "ex-glute-drive": {
   "motion": "m-hip-thrust-machine"

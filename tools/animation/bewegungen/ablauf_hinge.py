@@ -1627,3 +1627,50 @@ mv('ex-flutter-kicks', _FK,
    seq_of(_FK_KEYS),
    {'cam': [-3.0, 0.10, 0.70], 'target': [0.0, 0.0, 0.50], 'lens': 30},
    props=G.flachbank(0.0, FK_BENCH_Y), ground='none', soll={'N': {'knieR': (0, 3)}})
+
+
+# ---------- #2517 Glute Bridge mit einarmigem Drücken ----------
+# Brücke oben (gbr_body, Becken 28 cm, linker Arm am Boden); rechter Arm drückt eine Kurzhantel (Neutralgriff) senkrecht
+# über der Schulter. Unten: Oberarm 45° vom Rumpf zur Seite, Ellbogen am Boden, Unterarm senkrecht.
+def bsp_pose(e):
+    from ablauf_carry import _arm_len, arm_exact
+    from lib import _blen
+    e = round(e, 4)
+    p = gbr_body(0.28, GBR_ANK_Y, arms='floor')
+    S = joint(p, 'upperarmR')
+    top = [S[0], S[1], S[2] + _arm_len('R') - 1e-4]
+    ua = _blen('upperarmR')
+    el = [S[0] - ua * 0.70, S[1] - ua * 0.69, 0.06]
+    u = [el[i] - S[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in u))
+    u = [c / n for c in u]
+    f = [-u[2] * u[0], -u[2] * u[1], 1.0 - u[2] * u[2]]                 # senkrecht zum Oberarm, nach oben (Ellbogen 90°)
+    n = math.sqrt(sum(c * c for c in f))
+    low = [el[i] + f[i] / n * (_blen('forearmR') + 0.07) for i in range(3)]
+    t = [top[i] + (low[i] - top[i]) * e for i in range(3)]
+    return arm_exact(p, 'R', t, [-0.8, -0.6, -0.8])
+
+
+def bsp_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, bsp_pose(c(f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys.append((34, 'O', bsp_pose(1.0)))
+    keys += [(f, 'D%d' % f, bsp_pose(1 - c((f - 34) / 29))) for f in (40, 46, 52, 57)]
+    keys.append((63, 'T', bsp_pose(0.0)))
+    return timed(keys, 73)
+
+
+_BSP, _BSP_KEYS = bsp_poses()
+mv('ex-glute-bridge-single-arm-press', _BSP,
+   ('Glute Bridge oben (Becken 28 cm) auf der Matte; rechter Arm senkrecht gestreckt über der Schulter, Kurzhantel im '
+    'Neutralgriff; linker Arm am Boden.',
+    {'U14': 'Absenken: der Ellbogen beugt, der Oberarm geht 45° vom Rumpf zur Seite.',
+     'O': 'Unten: Ellbogen 90° am Boden.',
+     'D46': 'Drücken, bis der Arm gestreckt ist.',
+     'T': 'Oben kurz halten.'},
+    'Becken oben und waagrecht, Füße.',
+    'Becken sinkt; Ellbogen schlägt auf.'),
+   seq_of(_BSP_KEYS),
+   {'cam': [-2.2, -1.9, 0.60], 'target': [0.0, -0.35, 0.30], 'lens': 32},
+   props=[G.matte((0.0, -0.45), 'y'), {'t': 'dumbbells', 'hand': 'R', 'axis': 'y'}], ground='floor',
+   soll={'O': {'ellbogenR': (90, 3)}, 'A': {'ellbogenR': (2, 3)}})

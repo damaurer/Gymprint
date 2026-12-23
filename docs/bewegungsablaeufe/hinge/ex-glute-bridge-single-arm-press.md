@@ -13,13 +13,13 @@ Boden berührt, und wieder hochdrücken; die Hüfte bleibt oben.
 
 ## Ausgangsposition
 
-Glute Bridge oben (Hüftgelenk 28 cm); rechter Arm senkrecht gestreckt über der Schulter, Hantel 70 cm über dem Boden,
+Glute Bridge oben (Hüftgelenk 28 cm); rechter Arm senkrecht gestreckt über der Schulter, Hantel 76 cm über dem Boden,
 Neutralgriff; linker Arm am Boden.
 
 ## Ablauf (eine Wiederholung 3,0 s je Seite)
 
 1. **Absenken (0,0–1,4 s):** Ellbogen beugt 0 → 90°, Oberarm 45° vom Rumpf, bis der Ellbogen den Boden berührt; Hantel
-   sinkt 70 → 38 cm (Unterarm senkrecht über dem Ellbogen).
+   sinkt 76 → 36 cm (Unterarm senkrecht zum Oberarm, leicht zum Kopf geneigt).
 2. **Drücken (1,4–2,6 s):** zurück bis Arm gestreckt.
 3. **Oben (2,6–3,0 s).**
 
@@ -27,7 +27,7 @@ Neutralgriff; linker Arm am Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 70 cm | 38 cm | senkrecht über der Schulter |
+| Hantel | 76 cm | 36 cm | von über der Schulter zum Ellbogen |
 | Hüftgelenk | 28 cm | 28 cm | steht |
 
 ## Bleibt ruhig
