@@ -387,3 +387,82 @@ mv('ex-assisted-pull-up', _BP,
    props=G.klimmzugstange(0.0) + band_loop(),
    soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3), 'knieL': (6, 3)},
          'O': {'schulterR': (None, None, 214)}})
+
+
+# ---------- #2656 Back Lever ----------
+# An den Turnringen (230 cm, 50 cm auseinander; an der Stange liefen Hüfte und Beine beim Durchdrehen durch die Stange).
+# Hände fest, Arme gestreckt: die Schultermitte liegt auf einem Kreis um die Achse durch die Hände (Winkel phi, 0 =
+# senkrecht darunter, negativ = nach vorn). Der Körper dreht um die Querachse (theta: 0 Hang, 90 Rücken waagrecht mit
+# den Füßen vorn, 180 kopfüber, 270 waagrecht Bauch nach unten, Füße hinten); Hüfte und Knie beugen beim Durchziehen.
+# Back Lever: Arme 30° hinter dem Körper (zu den Füßen hin), also Schultern 52 cm vor und 30 cm unter den Händen.
+BL_H = 2.30
+BL_HX = 0.25
+
+
+def bl_legs(p, hip, knee):
+    a = math.radians(hip)
+    b = math.radians(hip - knee)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.02, -math.sin(a), -math.cos(a)])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, -math.sin(b), -math.cos(b)])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(b) - 0.25 * math.cos(b), -math.cos(b) + 0.25 * math.sin(b)])
+    return p
+
+
+def bl_pose(theta, phi, hip, knee):
+    from ablauf_lib import body
+    from lib import tilt
+    p = bl_legs(body((0.0, 0.0, 1.0), 0.0, head=0.0), hip, knee)
+    p = tilt(p, gx=-theta)
+    L = CA['_arm_len']('L') - 1e-4          # der längere Arm; der rechte ist dann gerade gestreckt
+    r = math.sqrt(L * L - (BL_HX - 0.166) ** 2)
+    f = math.radians(phi)
+    S = [0.0, r * math.sin(f), BL_H - r * math.cos(f)]
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] + S[0] - m[0], dy=p['dy'] + S[1] - m[1], dz=p['dz'] + S[2] - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * BL_HX, 0.0, BL_H], [sx * 1.0, 0.0, 0.0])
+    return p
+
+
+# Stützstellen (Bild, theta, phi, Hüfte, Knie); dazwischen linear, Posen alle 3 Bilder
+BL_TRACK = [(0, 0, 0, 0, 0), (10, 20, 0, 70, 90), (20, 75, 0, 125, 130), (28, 135, 0, 115, 110),
+            (34, 180, 0, 20, 10), (40, 195, -10, 0, 0), (62, 270, -60, 0, 0), (110, 270, -60, 0, 0),
+            (116, 225, -35, 20, 10), (122, 180, 0, 60, 60), (130, 120, 0, 125, 130), (138, 50, 0, 100, 110),
+            (144, 0, 0, 0, 0)]
+
+
+def bl_at(f):
+    for (f0, *a), (f1, *b) in zip(BL_TRACK, BL_TRACK[1:]):
+        if f0 <= f <= f1:
+            t = (f - f0) / (f1 - f0)
+            t = 0.5 - 0.5 * math.cos(math.pi * t)
+            return bl_pose(*[round(a[i] + (b[i] - a[i]) * t, 3) for i in range(4)])
+
+
+def bl_poses():
+    names = {0: 'A', 34: 'K', 62: 'O', 110: 'O2'}
+    frames = sorted(set(range(0, 62, 3)) | {34, 62, 110} | set(range(113, 144, 3)))
+    keys = [(f, names.get(f, 'F%d' % f), bl_at(f)) for f in frames]
+    return timed(keys, 144)
+
+
+def bl_props():
+    return G.turnringe({'L': [BL_HX, 0.0, 3.60], 'R': [-BL_HX, 0.0, 3.60]})
+
+
+_BL, _BL_KEYS = bl_poses()
+mv('ex-back-lever', _BL,
+   ('Toter Hang an den Turnringen (230 cm, 50 cm auseinander), Arme gestreckt.',
+    {'K': 'Einrollen: Knie zur Brust, Beine zwischen den Armen hindurch nach vorn oben, bis der Körper kopfüber hängt '
+          '(Füße rund 300 cm).',
+     'O': 'Absenken: Hüfte gestreckt, der Körper senkt sich gestreckt hinter die Hände bis waagrecht, Bauch nach unten; '
+          'Arme gestreckt 30° hinter dem Körper (Schultern 200 cm); halten.',
+     'F122': 'Zurück: Hüfte beugen, Beine durch die Arme zurück in den Hang.'},
+    'Arme gestreckt.',
+    'Ellbogen beugen; Hohlkreuz.'),
+   seq_of(_BL_KEYS),
+   {'cam': [-4.0, 0.15, 2.00], 'target': [0.0, 0.10, 2.05], 'lens': 36},
+   props=bl_props(),
+   soll={'A': {'ellbogenR': (3, 4)}, 'K': {'knoechelR': (None, None, 302)},
+         'O': {'schulterR': (None, None, 200), 'rumpf': (90, 4), 'ellbogenR': (3, 4)}})
