@@ -2974,3 +2974,29 @@ mv('ex-seated-dumbbell-palms-up-wrist-curl', _SDU,
     'Unterarme auf den Oberschenkeln, Ellbogen, Rumpf.', 'Gesäß auf der Bank, Füße flach am Boden.'),
    seq_of(_SDU_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('L', 8) + dumbbell('R', 8),
    soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
+
+
+# ---------- #2885/#2886 Handgelenkcurl einarmig im Sitz ----------
+# Wie #2883/#2884, nur der rechte Unterarm liegt mit der Hantel auf dem rechten Oberschenkel; die linke Hand liegt
+# flach oben auf dem rechten Unterarm (Mitte) und hält ihn fest.
+def wco_pose(w, palm_up):
+    p = wc_body()
+    want = [0.0, 0.0, 1.0 if palm_up else -1.0]
+    p = arm_wrist(p, 'R', wc_wrist(p, 'R'), [0.0, 0.4, -1.0], want, round(w, 3))
+    E, W = joint(p, 'forearmR'), joint(p, 'handR')
+    tgt = [(E[i] + W[i]) / 2 + (0.06 if i == 2 else 0.0) for i in range(3)]
+    return arm_wrist(p, 'L', tgt, [0.6, 0.2, -0.6], [0.0, 0.0, -1.0], 0.0)
+
+
+_SOD, _SOD_SEQ = track(lambda v: wco_pose(v, False), ('A', 0.0),
+                       [('D', 24, 60.0), ('U', 24, -50.0), ('U2', 10, -50.0), ('A', 14, 0.0)])
+mv('ex-seated-one-arm-dumbbell-palms-down-wrist-curl', _SOD,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; der rechte '
+    'Unterarm liegt der Länge nach auf dem rechten Oberschenkel, Handgelenk 3 cm vor dem Knie; Kurzhantel 8 kg im '
+    'Obergriff; die linke Hand hält den rechten Unterarm fest.',
+    {'D': 'Handgelenk beugt nach unten 0 → 60°, die Hantel sinkt auf 48 cm.',
+     'U': 'Handgelenk streckt bis 50° nach oben, der Handrücken zeigt zum Rumpf (61 cm); kurz halten.',
+     'A': 'Zurück, Handgelenk gerade.'},
+    'Unterarm auf dem Oberschenkel, linke Hand.', 'Füße flach am Boden.'),
+   seq_of(_SOD_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('R', 8),
+   soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 48)}, 'U': {'griffR': (None, None, 61)}})
