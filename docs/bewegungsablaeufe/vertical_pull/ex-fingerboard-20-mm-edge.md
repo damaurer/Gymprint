@@ -14,12 +14,12 @@ gestreckt, Schultern aktiv; 10 s halten, absteigen.
 
 ## Ausgangsposition
 
-Auf dem Tritt (20 cm) stehend, Arme gestreckt nach oben, Finger auf der Kante, Hände 45 cm auseinander, Daumen frei; Schultergelenke 161 cm hoch, die Fersen tragen noch das Gewicht.
+Auf dem Tritt (20 cm) stehend, Arme nach oben, Finger auf der Kante, Hände 45 cm auseinander, Daumen frei; Schultergelenke 165 cm hoch, Ellbogen dadurch 51° gebeugt (gestreckt reichen die Arme vom Tritt aus nicht bis zur Leiste), die Fersen tragen noch das Gewicht; Körper 11 cm vor der Wand.
 
 ## Ablauf (Clip 6,0 s)
 
-1. **Abheben (0,0–0,6 s):** Knie beugen 90° nach hinten, die Füße lösen sich vom Tritt; der Körper sinkt 3 cm, bis die Arme das Gewicht tragen (Schultergelenke 158 cm, Hüftgelenke 107 cm, Knie 62 cm, Füße hinter den Knien 62 cm hoch, also 42 cm über dem Tritt).
-2. **Hängen (0,6–5,2 s):** Arme gestreckt, Schulterblätter 3 cm nach unten gezogen (Rumpf und Schultergelenke heben sich dadurch 3 cm, auf 161 cm); Finger im Halbcrimp (Mittelglieder 90°);
+1. **Abheben (0,0–0,6 s):** Knie beugen 90° nach hinten, die Füße lösen sich vom Tritt; der Körper sinkt 7 cm, bis die gestreckten Arme das Gewicht tragen (Schultergelenke 158 cm, Hüftgelenke 107 cm, Knie 62 cm, Füße hinter den Knien 61 cm hoch, also 41 cm über dem Tritt).
+2. **Hängen (0,6–5,2 s):** Arme gestreckt, Schulterblätter nach unten gezogen (das hebt den Rumpf, die Schultergelenke bleiben bei gestreckten Armen auf 158 cm); Finger im Halbcrimp (Mittelglieder 90°);
    Körper ruhig.
 3. **Absteigen (5,2–6,0 s).**
 
@@ -27,7 +27,7 @@ Auf dem Tritt (20 cm) stehend, Arme gestreckt nach oben, Finger auf der Kante, H
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 161 cm (Stand auf dem Tritt) | 158 cm beim Abheben, 161 cm aktiv hängend | 3 cm ab, 3 cm auf, senkrecht |
+| Schultergelenke | 165 cm (Stand auf dem Tritt) | 158 cm hängend | 7 cm ab, senkrecht |
 
 ## Bleibt ruhig
 
@@ -39,4 +39,4 @@ Daumen um die Leiste.
 
 ## Kamera
 
-Von vorn rechts 45°, Höhe 180 cm, Nahaufnahme der Hände im Bild.
+Von hinten rechts 45°, Höhe 200 cm, Hände im Bild (vorn steht die Wand).

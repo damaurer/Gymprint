@@ -1466,7 +1466,7 @@
   "motion": "m-pushup-finger"
  },
  "ex-fingerboard-20-mm-edge": {
-  "motion": "m-dead-hang"
+  "motion": "a-fingerboard-20-mm-edge"
  },
  "ex-flat-bench-cable-flyes": {
   "motion": "a-flat-bench-cable-flyes"

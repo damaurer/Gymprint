@@ -1026,3 +1026,63 @@ mv('ex-deadhang', _DH,
    props=G.klimmzugstange(0.0) + [G.quader(-0.30, 0.30, -0.22, 0.22, 0.0, DH_STEP, G.SCHWARZ)],
    soll={'A': {'ellbogenR': (43, 4), 'schulterR': (None, None, 167)},
          'H': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)}})
+
+
+# ---------- #2668 Fingerboard, 20-mm-Leiste ----------
+# Leiste an der Wand vor der Figur, Oberkante 220 cm, 2 cm tief; die Hand greift die Kante (Griffpunkt 2 cm unter der
+# Oberkante, 1 cm vor der Leiste), Handmitten 45 cm. Stand flach auf einem 20 cm hohen Tritt (Schultergelenke 161 cm,
+# Ellbogen leicht gebeugt), dann Knie 90° nach hinten beugen, Körper sinkt in den Hang mit gestreckten Armen.
+FB_EDGE = 2.20
+FB_WALL = -0.07
+FB_GRIPS = {'L': (0.225, -0.01, FB_EDGE - 0.02), 'R': (-0.225, -0.01, FB_EDGE - 0.02)}
+FB_SHY = 0.11
+
+
+def fb_legs(k):
+    def legs(p):
+        a = math.radians(k)
+        for sd in 'LR':
+            p['thigh' + sd] = dir_to('thigh' + sd, [0.0, 0.0, -1.0])
+            p['shin' + sd] = dir_to('shin' + sd, [0.0, math.sin(a), -math.cos(a)])
+            p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(a) * 0.3 + math.sin(a) * 0.4, -1.0])
+        return p
+    return legs
+
+
+FB_Z0 = dead_hang_z(FB_GRIPS, y=FB_SHY, legs=fb_legs(90))
+
+
+def fb_stand():
+    p = CR['stand_calf'](-20.0, (0.12 - FB_SHY, DH_STEP), x=0.10)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, list(FB_GRIPS[sd]), [sx * 1.0, 0.3, 0.0])
+    return palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+
+
+def fb_poses():
+    a = fb_stand()
+    zs = _sh_mid(a)[2]
+    m = hang((0.0, FB_SHY, zs), FB_GRIPS, legs=fb_legs(60))
+    h = hang((0.0, FB_SHY, FB_Z0), FB_GRIPS, legs=fb_legs(90))
+    keys = [(0, 'A', a), (7, 'M', m), (14, 'H', h), (125, 'H2', h), (134, 'M2', m), (144, 'E', a)]
+    return timed(keys, 144)
+
+
+_FB, _FB_KEYS = fb_poses()
+mv('ex-fingerboard-20-mm-edge', _FB,
+   ('Fingerboard an der Wand, Leiste 2 cm tief, Oberkante 220 cm; Stand auf einem 20 cm hohen Tritt, Finger auf der '
+    'Kante, Hände 45 cm auseinander, Ellbogen 51° gebeugt, Schultergelenke 165 cm.',
+    {'M': 'Knie beugen nach hinten, die Füße lösen sich vom Tritt.',
+     'H': 'Körper sinkt 7 cm, bis die gestreckten Arme das Gewicht tragen (Schultergelenke 158 cm, Hüftgelenke 107 cm, '
+          'Knie 90°, Füße hinter den Knien 61 cm hoch).',
+     'H2': 'Ruhig hängen, Schulterblätter nach unten gezogen.',
+     'E': 'Absteigen auf den Tritt.'},
+    'Körper ruhig.',
+    'Schwung; Fersen auf dem Tritt beim Hängen.'),
+   seq_of(_FB_KEYS),
+   {'cam': [-1.9, 2.4, 2.00], 'target': [0.0, 0.0, 1.75], 'lens': 32},
+   props=[G.quader(-1.20, 1.20, FB_WALL - 0.05, FB_WALL, 0.0, 2.70, '#1D2027'),
+          G.quader(-0.35, 0.35, FB_WALL, -0.01, FB_EDGE - 0.10, FB_EDGE, G.HOLZ),
+          G.quader(-0.40, 0.40, FB_WALL, 0.33, 0.0, DH_STEP, G.SCHWARZ)],
+   soll={'A': {'ellbogenR': (51, 4), 'schulterR': (None, None, 165)},
+         'H': {'ellbogenR': (2, 3), 'knieR': (90, 3), 'schulterR': (None, None, 158), 'hueftR': (None, None, 107)}})
