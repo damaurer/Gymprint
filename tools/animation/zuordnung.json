@@ -908,7 +908,7 @@
   "motion": "m-curl-stand"
  },
  "ex-close-grip-ez-bar-press": {
-  "motion": "m-tri-close-press"
+  "motion": "a-close-grip-ez-bar-press"
  },
  "ex-close-grip-front-lat-pulldown": {
   "motion": "m-pulldown-close-lean"

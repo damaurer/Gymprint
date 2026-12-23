@@ -971,3 +971,42 @@ mv('ex-close-grip-dumbbell-press', _CD,
    props=HG['ht_bench']() + one_db_props(),
    soll={'A': {'griffR': (None, None, 115), 'becken': (None, None, 44), 'knieR': (90, 3)},
          'O': {'griffR': (None, None, 66), 'becken': (None, None, 44)}})
+
+
+# ---------- #2743 Enges Bankdrücken mit der SZ-Stange ----------
+# Flachbank (fb_body), SZ-Stange (je Seite 10-kg-Bumper) im Obergriff innen, Handmitten 25 cm. Arme senkrecht über den
+# Schultern (Stange 120 cm, Beschreibung 112 berichtigt); senken mit den Ellbogen dicht am Rumpf leicht schräg zu den
+# Füßen, bis die Stange die untere Brust berührt (69 cm: Brustkorb 67 cm hoch, Stange Ø 2,8 cm).
+EZ_GX = 0.125
+EZ_LOW = (0.30, 0.69)                   # Stangenmitte unten (y intern, Höhe)
+
+
+def press_pose(p, e, gx, low, pole=(0.3, -1.0, -0.5)):
+    """Stange (Pose-Punkt BB) von senkrecht über den Schultern (Arme gestreckt) bis low = (y, z), Kosinusverlauf."""
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    top = (S[1], S[2] + math.sqrt(L * L - (abs(S[0]) - gx) ** 2))
+    c = 0.5 - 0.5 * math.cos(math.pi * e)
+    y = top[0] + (low[0] - top[0]) * c
+    z = top[1] + (low[1] - top[1]) * c
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * gx, y, z], [sx * pole[0], pole[1], pole[2]])
+    return dict(p, BBx=0.0, BBy=round(y, 4), BBz=round(z, 4))
+
+
+def ez_pose(e):
+    return press_pose(fb_body(), round(e, 4), EZ_GX, EZ_LOW)
+
+
+_EZ, _EZ_KEYS = _updown(ez_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-close-grip-ez-bar-press', _EZ,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; SZ-Stange (je Seite 10 kg) im Obergriff innen, Handmitten '
+    f'25 cm; Arme senkrecht, Stange {grip(_EZ["A"])[2]:.0f} cm.',
+    {'O': 'Ellbogen dicht am Rumpf; Stange leicht schräg zu den Füßen bis auf die untere Brust (69 cm).',
+     'A': 'Drücken bis zur Streckung.'},
+    'Rücken, Kopf und Gesäß auf der Bank, Füße.', 'Ellbogen nicht abspreizen.'),
+   seq_of(_EZ_KEYS),
+   {'cam': [-2.8, 0.20, 0.80], 'target': [0.0, 0.20, 0.70], 'lens': 40},
+   props=G.flachbank(0.0, FB_MID) + G.sz_stange('BB', 'x'),
+   soll={'A': {'ellbogenR': (0, 4), 'griffR': (-12.5, None, 120)},
+         'O': {'griffR': (None, None, 69)}})
