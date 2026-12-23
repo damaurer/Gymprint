@@ -8,24 +8,25 @@ Leicht schräges Drücken an der Multipresse: Bank 15°; Stange zur oberen Brust
 
 ## Gerät und Aufbau
 
-[Multipresse](../geraete/multipresse.md); [Schrägbank](../geraete/schraegbank.md) 15°.
+[Multipresse](../geraete/multipresse.md); [Schrägbank](../geraete/schraegbank.md): Lehne 15°, Sitz 15°, mittig in der Führung; Stange über der oberen Brust (6 cm von den Schultergelenken zur Hüfte).
 
 ## Ausgangsposition
 
-Wie [Schrägbankdrücken mit Langhantel](ex-incline-bar.md); Obergriff 62 cm.
+Gesäß in der Ecke von Sitz und Lehne, Rücken und Hinterkopf an der Lehne (Schultergelenke 67 cm), Füße flach; Obergriff 62 cm (Griffmitten); Stange aus den Haken gedreht, Arme gestreckt, Stange 126 cm (die Arme stehen leicht schräg, weil die Führung die Stange über der oberen Brust hält).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Last zur oberen Brust unter dem Schlüsselbein, Ellbogen 45–60°, Unterarme senkrecht.
+1. **Senken (0,0–1,4 s):** Last zur oberen Brust unter dem Schlüsselbein, Ellbogen 45–60° vom Rumpf, unten unter den Händen (47 cm), Ellbogen 142° gebeugt, Unterarme senkrecht.
 2. **Unten (1,4–1,6 s).**
-3. **Drücken (1,6–2,6 s):** senkrecht nach oben, oben über den Schultergelenken.
+3. **Drücken (1,6–2,6 s):** senkrecht nach oben, bis die Arme gestreckt sind (die Stange bleibt über der oberen Brust).
 4. **Oben (2,6–3,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Last | 128 cm | 85 cm | fast senkrecht |
+| Stange | 126 cm | 79 cm | senkrecht (Führung) |
+| Ellbogen | 95 cm | 47 cm | nach unten, zuletzt unter die Hände |
 
 ## Bleibt ruhig
 
@@ -37,4 +38,4 @@ Gesäß hebt; Hohlkreuz.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 110 cm.
+Vorn rechts schräg vom Fußende, Höhe 150 cm (von der Seite verdecken die Pfosten der Multipresse die Arme).

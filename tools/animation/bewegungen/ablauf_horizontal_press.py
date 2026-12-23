@@ -5619,3 +5619,51 @@ mv('ex-smith-machine-incline-bench-press', _ISM,
    seq_of(_ISM_KEYS),
    {'cam': [-2.4, -1.6, 1.5], 'target': [0.0, 0.25, 0.95], 'lens': 30},
    props=G.multipresse(round(ISM_LOW[1], 4), 'BB', scheiben=1) + G.hantelbank(ISM_DEG, 15, IBP2_PIVOT))
+
+
+# ---------- #3024 Leicht schräges Drücken an der Multipresse ----------
+# Wie #2981 (ism_*), aber Lehne 15° statt 35°, Obergriff 62 cm. Die Führung hält die Stange senkrecht über der oberen
+# Brust unter dem Schlüsselbein (6 cm von den Schultergelenken zur Hüfte, 13 cm vor der Rumpfachse); oben so hoch, wie
+# beide Arme gestreckt reichen; unten Ellbogen unter den Händen.
+SSI_DEG = 15
+SSI_GX = 0.31
+
+
+def ssi_ends():
+    p = CX['lying'](SSI_DEG, IBP2_PIVOT, feet_x=0.25)
+    H, S, u, n = HP['trunk_axes'](p)
+    n = [0.0, -u[2], u[1]]
+    low = [0.0] + [S[i] - IBP2_DOWN * u[i] + IBP2_FRONT * n[i] for i in (1, 2)]
+    lo, hi = -0.03, 0.03
+    for _ in range(30):
+        dx = (lo + hi) / 2
+        d = bp_reach(p, 'L', dx + SSI_GX, low[1]) - bp_reach(p, 'R', dx - SSI_GX, low[1])
+        lo, hi = (dx, hi) if d > 0 else (lo, dx)
+    top = [dx, low[1], min(bp_reach(p, 'L', dx + SSI_GX, low[1]), bp_reach(p, 'R', dx - SSI_GX, low[1]))]
+    return p, top, low
+
+
+_SSI_P, SSI_TOP, SSI_LOW = ssi_ends()
+
+
+def ssi_pose(e):
+    e = round(e, 4)
+    bar = [SSI_TOP[0] * (1 - e), SSI_LOW[1], SSI_TOP[2] + (SSI_LOW[2] - SSI_TOP[2]) * e]
+    return bp_arms(_SSI_P, bar, SSI_GX, SSI_LOW[1], low=SSI_LOW[2])
+
+
+_SSI, _SSI_KEYS = _updown(ssi_pose, 34, 5, 24)
+_SSI['P'] = ssi_pose(0.0)
+_SSI_KEYS = _SSI_KEYS + [('P', 9)]
+mv('ex-smith-machine-slight-incline-press', _SSI,
+   ('Hantelbank Lehne 15°, Sitz 15° in der Multipresse: Gesäß in der Ecke, Rücken an der Lehne, Füße flach; Obergriff '
+    '62 cm, Stange aus den Haken gedreht über der oberen Brust, Arme gestreckt.',
+    {'O': 'Senken: Stange senkrecht in der Führung auf die obere Brust unter dem Schlüsselbein, Ellbogen unter den '
+          'Händen.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken: senkrecht nach oben, bis die Arme gestreckt sind; oben kurz halten.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz.'),
+   seq_of(_SSI_KEYS),
+   {'cam': [-2.4, -1.6, 1.5], 'target': [0.0, 0.25, 0.85], 'lens': 30},
+   props=G.multipresse(round(SSI_LOW[1], 4), 'BB', scheiben=1) + G.hantelbank(SSI_DEG, 15, IBP2_PIVOT))
