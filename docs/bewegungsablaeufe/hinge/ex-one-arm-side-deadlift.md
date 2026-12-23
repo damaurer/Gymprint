@@ -15,12 +15,12 @@ neben der Figur.
 ## Ausgangsposition
 
 Stange 10 cm rechts neben dem rechten Fuß, Griffmitte neben der Fußmitte. Fersen 30 cm. Hocke: Hüftgelenk 55 cm,
-Knie 100°, Rumpf 30° vor; rechte Hand greift die Stange mittig (Handfläche zum Körper), Arm gestreckt; linker Arm
+Knie 100°, Rumpf 51° vor (mit gestrecktem Arm erreicht die Hand erst so die Stange auf 22,5 cm); rechte Hand greift die Stange mittig (Handfläche zum Körper), Arm gestreckt; linker Arm
 seitlich abgespreizt 30°.
 
 ## Ablauf (eine Wiederholung 3,8 s je Seite)
 
-1. **Aufstehen (0,0–1,4 s):** aus den Beinen, Rumpf aufrecht und ohne seitliches Kippen; Stange 22,5 → 72 cm.
+1. **Aufstehen (0,0–1,4 s):** aus den Beinen, Rumpf aufrecht und ohne seitliches Kippen; Stange 22,5 → 85 cm (gestreckter Arm im Stand).
 2. **Oben (1,4–1,8 s).**
 3. **Absenken (1,8–3,8 s):** Knie beugen, Scheiben setzen auf.
 
@@ -28,7 +28,7 @@ seitlich abgespreizt 30°.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht neben dem Bein |
+| Stange | 22,5 cm | 85 cm | senkrecht neben dem Bein |
 
 ## Bleibt ruhig
 
@@ -40,4 +40,4 @@ Rumpf neigt zur Stange; Stange kippt nach vorn.
 
 ## Kamera
 
-Von vorn, Höhe 80 cm.
+Von vorn links erhöht (Höhe 170 cm), damit die vordere Scheibe die Figur nicht verdeckt.

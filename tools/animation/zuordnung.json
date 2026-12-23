@@ -2736,7 +2736,7 @@
   "motion": "m-tri-skull-one"
  },
  "ex-one-arm-side-deadlift": {
-  "motion": "m-one-arm-side-deadlift"
+  "motion": "a-one-arm-side-deadlift"
  },
  "ex-one-arm-side-laterals": {
   "motion": "m-lateral-one-lean"

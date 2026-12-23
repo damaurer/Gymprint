@@ -3063,3 +3063,59 @@ mv('ex-one-arm-kettlebell-swings', _OS,
    {'cam': [-2.6, -3.0, 1.00], 'target': [0.0, -0.20, 0.85], 'lens': 32},
    props=ks_props(OL['KB_BLUE']), ground='none',
    soll={'S': {'rumpf': (60, 3)}, 'B': {'rumpf': (70, 4), 'knieR': (25, 3)}, 'T1': {'knieR': (2, 3)}})
+
+
+# ---------- #2548 Einarmiges seitliches Kreuzheben (Langhantel längs) ----------
+# Langhantel 2 × 10 kg (Bumper Ø 45 cm) längs rechts neben der Figur, Stangenmitte 10 cm rechts neben dem rechten Fuß auf
+# Höhe der Fußmitte. Becken wie lv_body so verschoben, dass das rechte Schultergelenk über der Griffmitte liegt; der
+# rechte Arm hängt gestreckt zur Stange, der linke ist 30° seitlich abgespreizt. Rumpf 30° vor, das Knie folgt aus der
+# Reichweite bis zur Stange am Boden (22,5 cm).
+SD_BAR = (-0.31, -0.06)
+SD_PLATE = (0.225, 0.045, '#2E7D4F')
+
+
+def sd_at(knee, lean):
+    from ablauf_carry import _arm_len
+    arm = _arm_len('R') - 1e-4
+    p = lv_body(knee, lean, SD_BAR[1])
+    sh = joint(p, 'upperarmR')
+    z = sh[2] - math.sqrt(arm ** 2 - (SD_BAR[0] - sh[0]) ** 2)
+    p = OL['arm_exact'](p, 'R', [SD_BAR[0], SD_BAR[1], z], [-0.6, 0.3, 0.0])
+    a = math.radians(30.0)
+    for b in ('upperarm', 'forearm', 'hand'):
+        p[b + 'L'] = dir_to(b + 'L', [math.sin(a), 0.0, -math.cos(a)])
+    from ablauf_carry import _grip
+    g = _grip(p, 'R')
+    return dict(p, BBx=g[0], BBy=g[1], BBz=g[2])
+
+
+SD_LOW = (100.0, 50.9)                          # Knie 100°: Stange am Boden erst mit Rumpf 51° vor
+
+
+def sd_pose(e):
+    e = round(e, 4)
+    return sd_at(*[SD_LOW[i] + ((2.0, 0.0)[i] - SD_LOW[i]) * e for i in range(2)])
+
+
+def sd_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, sd_pose(c(f / 34))) for f in (0, 9, 17, 26)]
+    keys.append((34, 'O', sd_pose(1.0)))
+    keys += [(f, 'D%d' % f, sd_pose(1 - c((f - 43) / 48))) for f in (55, 67, 79)]
+    return timed(keys, 91)
+
+
+_SD, _SD_KEYS = sd_poses()
+mv('ex-one-arm-side-deadlift', _SD,
+   ('Langhantel 2 × 10 kg (Ø 45 cm) längs rechts neben der Figur, 10 cm neben dem rechten Fuß; Fersen 30 cm. Hocke: '
+    'Hüftgelenk 55 cm, Knie 100°, Rumpf 51° vor; die rechte Hand greift die Stange mittig, Arm gestreckt; linker Arm '
+    '30° seitlich abgespreizt.',
+    {'U17': 'Aus den Beinen aufstehen, ohne seitliches Kippen; die Stange steigt senkrecht neben dem Bein.',
+     'O': 'Oben: Stand, Stange 85 cm, waagrecht.',
+     'D67': 'Knie beugen, die Scheiben setzen auf.'},
+    'Stange waagrecht, Schultern waagrecht.',
+    'Rumpf neigt zur Stange; Stange kippt nach vorn.'),
+   seq_of(_SD_KEYS),
+   {'cam': [1.9, -2.9, 1.70], 'target': [-0.15, 0.0, 0.55], 'lens': 30},
+   props=G.langhantel('BB', achse='y', scheibe=SD_PLATE), ground='none',
+   soll={'A': {'knieR': (100, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3)}})
