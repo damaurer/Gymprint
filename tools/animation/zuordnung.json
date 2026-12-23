@@ -2803,7 +2803,7 @@
   "motion": "m-seated-overhead-partner"
  },
  "ex-overhead-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-overhead-triceps-extension"
  },
  "ex-pallof": {
   "motion": "a-pallof"

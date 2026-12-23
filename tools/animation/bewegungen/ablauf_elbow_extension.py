@@ -2319,3 +2319,26 @@ mv('ex-one-arm-supinated-dumbbell-triceps-extension', _SU,
    props=G.flachbank(0.0, FB_MID) + one_db_props('DB', 0.0475),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'griffR': (None, None, 83)}})
+
+
+# ---------- #2773 Trizepsstrecken über Kopf mit der SZ-Stange ----------
+# Stand hüftbreit; SZ-Stange (20 kg) im Obergriff an den inneren Knicken (Handmitten 25 cm), gestreckt über dem Kopf
+# (205 cm, Beschreibung 203 berichtigt). Oberarme bleiben neben dem Kopf (4° vor), die Unterarme senken die Stange im
+# Viertelkreis bis Ellbogen 90°: Stange waagerecht 30 cm hinter den Ellbogen, hinter dem Scheitel.
+def ohz_pose(e):
+    return bar_pt(oh_arms(st_body(), BT_FWD, round(90.0 * e, 3), EZ_GX))
+
+
+_OHZ, _OHZ_KEYS = _updown(ohz_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-overhead-triceps-extension', _OHZ,
+   ('Stand hüftbreit; SZ-Stange (20 kg) im Obergriff an den inneren Knicken (Handmitten 25 cm); Arme gestreckt über dem '
+    f'Kopf (Stange {grip(_OHZ["A"])[2]:.0f} cm).',
+    {'O': f'Die Oberarme bleiben neben dem Kopf; die Unterarme senken die Stange bis Ellbogen 90° hinter den Scheitel '
+          f'({grip(_OHZ["O"])[2]:.0f} cm, 30 cm hinter den Ellbogen).',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_OHZ_KEYS),
+   {'cam': [-2.6, -1.4, 1.60], 'target': [0.0, 0.05, 1.35], 'lens': 32},
+   props=G.sz_stange('BB', 'x'),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)},
+         'O': {'ellbogenR': (90, 2)}})
