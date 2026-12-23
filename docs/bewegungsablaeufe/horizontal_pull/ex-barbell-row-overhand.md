@@ -36,4 +36,4 @@ Schwung.
 
 ## Kamera
 
-Profil von rechts, Höhe 90 cm.
+Von vorn rechts 30° (im Profil verdecken die Scheiben Hände und Stange), Höhe 95 cm.
