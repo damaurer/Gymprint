@@ -907,3 +907,49 @@ mv('ex-bench-press-with-chains', _BPC,
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, bp_top(_BP_P, BPC_GX)[1] + 0.12)
    + bpc_props(round((bp_top(_BP_P, BPC_GX)[1] + BPC_YB) / 2, 4)))
+
+
+# ---------- #2926 Bankdrücken mit der Langhantel ----------
+# Aufbau und Bahn wie #2917 (bp_*), Obergriff 62 cm, 60 kg. Der linke Arm des Modells ist 2 mm länger und das linke
+# Schultergelenk 1 cm höher: mittig gegriffen bliebe der linke Ellbogen oben 21° gebeugt. Die Stange liegt deshalb
+# 2 cm zur linken Seite versetzt in den Händen (Griff je Seite 31 cm von der Stangenmitte, Stangenmitte 2 cm links
+# der Körpermitte), dann sind oben beide Arme gestreckt (Stange 113 cm).
+BPX_GX = 0.31
+BPX_DX = 0.02
+
+
+def bpx_top_z(p, gx=BPX_GX, dx=BPX_DX):
+    m = bp_shoulders(p)
+    zs = []
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        zs.append(S[2] + math.sqrt(L * L - (dx + sx * gx - S[0]) ** 2 - (m[1] - S[1]) ** 2))
+    return min(zs)
+
+
+BPX_YB = bp_bottom_y(_BP_P, BPX_GX)
+BPX_TOP = [BPX_DX, bp_shoulders(_BP_P)[1], bpx_top_z(_BP_P)]
+
+
+def bpx_pose(e):
+    e = round(e, 4)
+    t = BPX_TOP
+    bar = [BPX_DX, t[1] + (BPX_YB - t[1]) * e ** 0.6, t[2] + (BP_LOW - t[2]) * e]
+    return bp_arms(_BP_P, bar, BPX_GX, BPX_YB)
+
+
+_BPX, _BPX_KEYS = _updown(bpx_pose, 34, 5, 24)
+_BPX['P'] = bpx_pose(0.0)
+_BPX_KEYS = _BPX_KEYS + [('P', 9)]
+mv('ex-bench-press', _BPX,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Obergriff 62 cm, Stange 60 kg ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Ellbogen 45–60° abgespreizt, Unterarme senkrecht.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_BPX_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, BPX_TOP[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
