@@ -2231,3 +2231,45 @@ mv('ex-machine-preacher-curls', _BMP,
      'A': 'Langsam senken bis Ellbogen 15°; der Gewichtsstapel setzt nicht ab.'},
     'Oberarme auf dem Pult, Gesäß auf dem Sitz.', 'Füße flach am Boden.'),
    seq_of(_BMP_SEQ), BM_CAM, props=bizeps_maschine(), soll=BM_SOLL)
+
+
+# ---------- #2859 Einarmiger Kurzhantel-Preacher-Curl ----------
+# Scott-Bank wie #2871; der rechte Oberarm liegt mittig auf dem Polster (in der Polsterebene nach innen geschwenkt,
+# Ellbogen 3 cm rechts der Mitte), die linke Hand liegt auf dem rechten Ellbogen. Kurzhantel 10 kg im Untergriff,
+# Ellbogen 15 → 125°: Hantel 88 → 131 cm (der nach innen geschwenkte Oberarm liegt flacher, der Ellbogen höher).
+def osp_upper():
+    S = joint(pr_body(), 'upperarmR')
+    lo, hi = 0.0, 2.0
+    for _ in range(40):
+        a = (lo + hi) / 2
+        u = _n([a, PR_D[1], PR_D[2]])
+        if S[0] + 0.29 * u[0] < -0.03:
+            lo = a
+        else:
+            hi = a
+    return _n([(lo + hi) / 2, PR_D[1], PR_D[2]])
+
+
+OSP_U = osp_upper()
+
+
+def osp_pose(v, sd='R'):
+    flex = PR_FLEX0 + (PR_FLEX1 - PR_FLEX0) * v
+    p = curl_arm(pr_body(), 'R', flex, 0.0, upper=OSP_U, bend=list(PR_N))
+    E = joint(p, 'forearmR')
+    return CA['arm_exact'](p, 'L', [E[i] + 0.06 * PR_N[i] + (0.02 if i == 0 else 0.0) for i in range(3)],
+                           [1.0, -0.2, -0.6])
+
+
+_OSP, _OSP_SEQ = track(osp_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-one-arm-dumbbell-preacher-curl', _OSP,
+   ('Scott-Bank: Sitz 64 cm, Oberkörper 20° vor, Achsel an der Oberkante des Polsters; der rechte Oberarm liegt mittig '
+    'auf dem Polster; die linke Hand liegt auf dem rechten Ellbogen; Kurzhantel 10 kg im Untergriff, Ellbogen 15°, '
+    'Hantel 88 cm.',
+    {'O': 'Ellbogen beugt 15 → 125°, die Hantel steigt im Bogen um den Ellbogen bis 131 cm; kurz halten.',
+     'A': 'Ohne Schwung senken bis 15° vor der Streckung.'},
+    'Oberarm auf dem Polster, linke Hand am Ellbogen, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_OSP_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 88), 'tol': 3}},
+         'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})

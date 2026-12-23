@@ -2659,7 +2659,7 @@
   "motion": "m-db-bench-one"
  },
  "ex-one-arm-dumbbell-preacher-curl": {
-  "motion": "m-curl-preacher-one"
+  "motion": "a-one-arm-dumbbell-preacher-curl"
  },
  "ex-one-arm-flat-bench-dumbbell-flye": {
   "motion": "a-one-arm-flat-bench-dumbbell-flye"
