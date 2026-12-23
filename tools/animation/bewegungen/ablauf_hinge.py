@@ -4673,3 +4673,104 @@ mv('ex-unilateral-hip-thrust', _UHT,
    {'cam': [-1.2, -2.3, 0.50], 'target': [0.0, -0.55, 0.25], 'lens': 30},
    props=[G.matte((0.0, -0.45), 'y')], ground='floor',
    soll={'A': {'knieR': (90, 3), 'knieL': (0, 3)}, 'O': {'knieL': (0, 3)}})
+
+
+# ---------- #2585 Walking Bridge (Inchworm) ----------
+# Füße bleiben am Platz (Sprunggelenke ±12,5 cm). Die fast gestreckten Beine (Knie WB_KNEE) kippen um die Sprunggelenke
+# um alpha nach vorn (Hüftgelenk auf dem Kreis um das Sprunggelenk); der Rumpf neigt sich so weit, dass die gestreckten
+# Arme die Hände flach auf den Boden D vor den Füßen setzen (wb_pose löst die Neigung). Ab alpha 30° gehen die Füße
+# auf die Ballen.
+WB_KNEE = 10.0
+WB_LEG = 0.849                                  # Hüft- bis Sprunggelenk bei Knie 10°
+
+
+def wb_body(alpha, lean):
+    from ablauf_carry import foot_dir
+    from ablauf_lib import ankle_to, body
+    s = max(0.0, min(1.0, (alpha - 30.0) / 40.0))
+    az = 0.088 + 0.045 * s
+    a = math.radians(alpha)
+    hip = (0.0, -WB_LEG * math.sin(a), az + WB_LEG * math.cos(a))
+    p = body(hip, round(lean, 3), head=min(lean, 70.0))
+    for sd, sx in (('L', 1), ('R', -1)):
+        fd = foot_dir(sx, 0.0)
+        fd = [fd[0], fd[1] * (1 - s) - 0.55 * s, fd[2] * (1 - s) - 1.0 * s]
+        p = ankle_to(p, sd, [sx * 0.125, 0.012 * s, az], pole=(0.0, -1.0, 0.0), foot=fd)
+    return p
+
+
+WB_D = (0.20, 1.10)                             # Hände vor den Füßen: aufgesetzt, Liegestütz
+WB_ALPHA = (5.0, 66.0)                          # Beinkippung dazu (66°: Körper im Stütz gerade)
+
+
+def wb_pose(dr, dl, lift=None):
+    """Hände dr/dl vor den Füßen; lift = ('R'|'L', Höhe) hebt eine Hand zum Schritt. Neigung so, dass der Arm zur
+    mittleren Handstelle gestreckt ist."""
+    from ablauf_carry import _arm_len
+    from ablauf_lib import hand_to
+    D = (dr + dl) / 2
+    alpha = WB_ALPHA[0] + (WB_ALPHA[1] - WB_ALPHA[0]) * (D - WB_D[0]) / (WB_D[1] - WB_D[0])
+    L = _arm_len('R') - 1e-4
+
+    def gap(lean):
+        S = joint(wb_body(alpha, lean), 'upperarmR')
+        return math.dist(S, [-0.17, -D, 0.072]) - L
+    lean = _bis(gap, 20.0, 170.0)
+    p = wb_body(alpha, round(lean, 3))
+    for sd, sx, d in (('L', 1, dl), ('R', -1, dr)):
+        z = 0.072 + (lift[1] if lift and lift[0] == sd else 0.0)
+        p = hand_to(p, sd, [sx * 0.17, -d, z], (sx * 0.5, 0.6, 0.2), hand=[sx * 0.05, -1.0, -0.03])
+    return p
+
+
+def wb_poses():
+    st = OL['st_body'](10.0, 2.0, 0.125, 0.0, 0.0)
+    A = stp_hang(dict(st))
+    F1 = stp_hang(wb_body(3.0, 70.0))
+    d0, d1 = WB_D
+    step = (d1 - d0) / 4
+    keys = [(0, 'A', A), (12, 'F1', F1), (24, 'F', wb_pose(d0, d0))]
+    f = 24
+    dr = dl = d0
+    for k in range(4):                          # vor: rechts, dann links
+        for sd in 'RL':
+            n0 = dr if sd == 'R' else dl
+            n1 = n0 + step
+            m = (n0 + n1) / 2
+            keys.append((f + 3, 'V%d%s' % (k, sd), wb_pose(m if sd == 'R' else dr, m if sd == 'L' else dl,
+                                                         (sd, 0.05))))
+            if sd == 'R':
+                dr = n1
+            else:
+                dl = n1
+            keys.append((f + 6, 'W%d%s' % (k, sd), wb_pose(dr, dl)))
+            f += 6
+    for k in range(4):                          # zurück
+        for sd in 'RL':
+            n0 = dr if sd == 'R' else dl
+            n1 = n0 - step
+            m = (n0 + n1) / 2
+            keys.append((f + 3, 'X%d%s' % (k, sd), wb_pose(m if sd == 'R' else dr, m if sd == 'L' else dl,
+                                                         (sd, 0.05))))
+            if sd == 'R':
+                dr = n1
+            else:
+                dl = n1
+            keys.append((f + 6, 'Y%d%s' % (k, sd), wb_pose(dr, dl)))
+            f += 6
+    keys.append((f + 12, 'F2', F1))
+    return timed(keys, 144)
+
+
+_WB, _WB_KEYS = wb_poses()
+mv('ex-walking-bridge', _WB,
+   ('Stand, Fersen 25 cm, Knie 10°, Arme hängen.',
+    {'F': 'Vorbeugen, bis die Hände 20 cm vor den Füßen flach aufliegen.',
+     'W1L': 'Handschritte nach vorn, je 22,5 cm, abwechselnd rechts und links.',
+     'W3L': 'Hoher Liegestütz: Hände 110 cm vor den Füßen, Körper gerade.',
+     'Y1L': 'Handschritte zurück zu den Füßen.',
+     'F2': 'Aufrichten.'},
+    'Füße am Platz, Knie fast gestreckt.',
+    'Hüfte hängt im Stütz durch.'),
+   seq_of(_WB_KEYS),
+   {'cam': [-3.0, -0.7, 0.70], 'target': [0.0, -0.55, 0.50], 'lens': 30}, ground='none')

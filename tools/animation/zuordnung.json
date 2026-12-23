@@ -4442,7 +4442,7 @@
   "motion": "a-walking"
  },
  "ex-walking-bridge": {
-  "motion": "m-walking-bridge"
+  "motion": "a-walking-bridge"
  },
  "ex-walking-treadmill": {
   "motion": "a-walking-treadmill"
