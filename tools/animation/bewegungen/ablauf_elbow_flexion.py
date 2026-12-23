@@ -1822,3 +1822,29 @@ mv('ex-hand-grip', _HG,
     'Unterarm, Handgelenk gerade.', 'Füße flach am Boden.'),
    seq_of(_HG_SEQ), cam_front_right(30, 1.10, dist=2.2, target=(0.0, -0.25, 1.05)), props=hg_props(),
    soll={'A': {'ellbogenR': 90, 'griffR': {'xyz': (None, None, 110 + STAND_DZ), 'tol': 4}}})
+
+
+# ---------- #2846 Curls am oberen Kabelzug ----------
+# Doppelturm, Rollen 175 cm; Oberarme waagerecht seitlich (Schulterhöhe), Untergriff (Handflächen nach oben bzw. zum
+# Kopf). Beugen nach oben innen bis 145°: Griffe 163 cm, 20 cm neben der Körpermitte (neben dem Kopf).
+HCC_FLEX = 145.0
+
+
+def hcc_pose(v):
+    p = ef_stand()
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = curl_arm(p, sd, HCC_FLEX * v, 0.0, upper=[sx, 0.0, 0.0], bend=[0.0, 0.0, 1.0])
+    return p
+
+
+_HCC, _HCC_SEQ = track(hcc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 43, 0.0)])
+mv('ex-high-cable-curls', _HCC,
+   ('Doppelkabelzug, Rollen 175 cm, D-Griffe. Stand mittig, Fersen 25 cm, Knie locker; Arme seitlich gestreckt auf '
+    'Schulterhöhe (145 cm, Griffe 77 cm seitlich), Untergriff.',
+    {'O': 'Unterarme kippen nach innen oben, Ellbogen 145°; Griffe neben den Kopf (163 cm, 20 cm seitlich); 0,6 s halten.',
+     'A': 'Strecken bis die Arme wieder gerade seitlich zeigen.'},
+    'Oberarme waagerecht, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_HCC_SEQ), cam_front_right(0, 1.50, dist=4.2, target=(0.0, 0.0, 1.30)),
+   props=CX['cable_props'](_HCC['A'], 1.75, 0.0),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (-77, None, 141 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': HCC_FLEX, 'griffR': {'xyz': (-20, None, 160 + STAND_DZ), 'tol': 4}}})

@@ -1754,7 +1754,7 @@
   "motion": "m-tri-high-cross"
  },
  "ex-high-cable-curls": {
-  "motion": "m-curl-high-cable"
+  "motion": "a-high-cable-curls"
  },
  "ex-high-cable-lateral-raise": {
   "motion": "m-cable-lateral-hip"

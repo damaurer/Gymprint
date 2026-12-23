@@ -17,7 +17,7 @@ Stand mittig; Arme seitlich gestreckt auf Schulterhöhe (141 cm), Untergriff.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Unterarme kippen nach innen oben, Griffe neben die Ohren.
+1. **Beugen (0,0–1,0 s):** Unterarme kippen nach innen oben, Griffe neben den Kopf, Ellbogen 145°.
 2. **Halten (1,0–1,6 s).**
 3. **Strecken (1,6–3,4 s).**
 
@@ -25,7 +25,7 @@ Stand mittig; Arme seitlich gestreckt auf Schulterhöhe (141 cm), Untergriff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 141 cm, 85 cm seitlich | 160 cm, neben den Ohren | Halbkreis um die Ellbogen |
+| Griffe | 141 cm, 77 cm seitlich | 160 cm, 20 cm seitlich neben dem Kopf (Ellbogen 145°) | Halbkreis um die Ellbogen |
 
 ## Bleibt ruhig
 
