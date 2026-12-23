@@ -5378,3 +5378,62 @@ mv('ex-shoulder-width-three-point-push-up', _TPP,
    {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32},
    soll={'A': {'ellbogenR': (2, 3), 'knieR': (0, 3)},
          'O': {'ellbogenR': (107, 4), 'knieR': (0, 3)}})
+
+
+# ---------- #3018 Liegestütz von Seite zu Seite ----------
+# Hoher Stütz am Boden wie #3003 (Brett von den Fußballen, A.pike), Hände flach, Handmitten 80 cm (die linke 0,5 cm
+# weiter außen: der linke Arm des Modells ist etwas länger). Oben Mitte bei 19,48° (Bisektion: Arme gerade gestreckt,
+# Schultergelenke 52 cm). Beim Senken dreht das ganze Brett um die Mitte der Füße (Hochachse 9°), bis die Brust
+# 20 cm zur Seite über der Hand ist; unten 10° wie ex-clap-push-up (Brust 8 cm, Schultergelenke 31 cm). Der Arm der
+# Seite beugt 117°, der andere bleibt fast gestreckt (6–15°).
+STS_HX = {'L': 0.405, 'R': 0.40}
+STS_TOP, STS_LOW, STS_YAW = 19.48, 10.0, 9.0
+
+
+def sts_pose(e, sx):
+    """e 0 = oben Mitte, 1 = unten; sx −1 nach rechts, +1 nach links."""
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    from lib import tilt
+    e = round(e, 4)
+    a = STS_TOP + (STS_LOW - STS_TOP) * e
+    p = A.pike(a, 0, head=90 - a + 12)
+    f0 = [(joint(p, 'footL')[i] + joint(p, 'footR')[i]) / 2 for i in range(2)]
+    q = tilt(p, gz=sx * STS_YAW * e)
+    f1 = [(joint(q, 'footL')[i] + joint(q, 'footR')[i]) / 2 for i in range(2)]
+    q['dx'] += f0[0] - f1[0]
+    q['dy'] += f0[1] - f1[1]
+    for sd, s in (('L', 1), ('R', -1)):
+        q = palm(q, sd, s * STS_HX[sd], JP['DP_HY'], up=0.0)
+    return q
+
+
+def sts_poses():
+    keys = []
+    for name, sx, t0 in (('R', -1, 0), ('L', 1, 58)):
+        for f in range(0, 29, 6):
+            keys.append((t0 + f, ('A' if name == 'R' else 'M') if f == 0 else '%s%d' % (name, f),
+                         sts_pose(0.5 - 0.5 * math.cos(math.pi * f / 29), sx)))
+        keys.append((t0 + 29, name, sts_pose(1.0, sx)))
+        for f in range(6, 29, 6):
+            keys.append((t0 + 29 + f, '%sU%d' % (name, f), sts_pose(0.5 + 0.5 * math.cos(math.pi * f / 29), sx)))
+    return timed(keys, 116)
+
+
+_STS, _STS_KEYS = sts_poses()
+mv('ex-side-to-side-push-ups', _STS,
+   ('Hoher Stütz am Boden: Hände flach, Handmitten 80 cm, Finger nach vorn; auf den Fußballen, Körper gerade, '
+    'Arme gestreckt (Schultergelenke 52 cm).',
+    {'A': 'Senken nach rechts: das Brett dreht um die Füße, die Brust wandert 20 cm nach rechts über die rechte Hand; '
+          'rechter Ellbogen beugt, linker Arm streckt sich.',
+     'R': 'Unten rechts: Brust 8 cm über dem Boden über der rechten Hand (Schultergelenke 31 cm), rechter Ellbogen '
+          '117°, linker fast gestreckt; dann drücken zurück zur Mitte.',
+     'M': 'Oben Mitte, dann gleich nach links senken.',
+     'L': 'Unten links: Brust über der linken Hand, linker Ellbogen 117°; zurück zur Mitte.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_STS_KEYS),
+   {'cam': [-1.3, -3.4, 0.75], 'target': [0.0, -0.85, 0.30], 'lens': 32},
+   soll={'A': {'ellbogenL': (2, 4), 'ellbogenR': (2, 4), 'schulterR': (None, None, 52)},
+         'R': {'ellbogenR': (117, 5), 'schulterR': (None, None, 31)},
+         'L': {'ellbogenL': (117, 5), 'schulterL': (None, None, 31)}})

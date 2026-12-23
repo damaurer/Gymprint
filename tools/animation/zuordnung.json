@@ -3613,7 +3613,7 @@
   "motion": "m-pullup-side"
  },
  "ex-side-to-side-push-ups": {
-  "motion": "m-pushup-side"
+  "motion": "a-side-to-side-push-ups"
  },
  "ex-side-wrist-pull": {
   "motion": "m-side-wrist-pull"
