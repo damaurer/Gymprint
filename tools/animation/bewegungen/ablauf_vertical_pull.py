@@ -2629,3 +2629,50 @@ mv('ex-ring-muscle-up', _RMU,
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 179)},
          'P': {'schulterR': (None, None, 258)}, 'T': {'schulterR': (None, None, 252)},
          'F': {'ellbogenR': (2, 3), 'schulterR': (None, None, 300)}})
+
+
+# ---------- #2703 Rocky-Klimmzüge (vor und hinter dem Nacken) ----------
+# Obergriff 85 cm; Hang mit Oberkörper 20° zurück. Vor: obere Brust an die Stange (Schultergelenke 220 cm, 12 cm hinter
+# der Stange). Hinter: Oberkörper senkrecht, Kopf vor, Stange hinter dem Nacken (215 cm, 8 cm vor der Stange).
+RK_GRIPS = grips_bar(0.85)
+RK_Z0 = dead_hang_z(RK_GRIPS, lean=-20.0)
+
+
+def rk_at(e, behind):
+    e = round(e, 4)
+    if behind:
+        f = min(1.0, 1.8 * e)                       # Kopf und Schultern früh nach vorn, unter der Stange durch
+        return hang((0.0, -0.08 * f, RK_Z0 + (2.15 - RK_Z0) * e), RK_GRIPS,
+                    {'L': [1.0, 0.4, -0.4], 'R': [-1.0, 0.4, -0.4]}, lean=-20.0 + 20.0 * f, head=25.0 * f)
+    return hang((0.0, 0.12 * e, RK_Z0 + (2.20 - RK_Z0) * e), RK_GRIPS,
+                {'L': [1.0, 0.0, -0.4], 'R': [-1.0, 0.0, -0.4]}, lean=-20.0)
+
+
+def rk_poses():
+    keys = []
+    for t0, behind, nm in ((0, False, 'V'), (72, True, 'H')):
+        for f in range(0, 26, 5):
+            keys.append((t0 + f, ('A' if t0 == 0 else 'B') if f == 0 else '%sU%d' % (nm, t0 + f),
+                         rk_at(0.5 - 0.5 * math.cos(math.pi * f / 26), behind)))
+        keys.append((t0 + 26, nm, rk_at(1.0, behind)))
+        for f in range(9, 46, 9):
+            keys.append((t0 + 26 + f, '%sD%d' % (nm, t0 + 26 + f), rk_at(0.5 + 0.5 * math.cos(math.pi * f / 46), behind)))
+    keys.append((144, 'E', rk_at(0.0, True)))
+    return timed(keys, 144)
+
+
+_RK, _RK_KEYS = rk_poses()
+mv('ex-rocky-pull-ups-pulldowns', _RK,
+   ('Toter Hang an der Klimmzugstange, Obergriff, Handmitten 85 cm, Oberkörper 20° zurück, Brust raus.',
+    {'V': 'Vor: Ellbogen nach unten hinten, obere Brust an die Stange (Schultergelenke 220 cm, 12 cm hinter der Stange).',
+     'VD35': 'Absenken.',
+     'H': 'Hinter: Oberkörper senkrecht, Kopf vor unter der Stange durch; Ellbogen nach unten außen, Stange hinter dem '
+          'Nacken (Schultergelenke 215 cm, 8 cm vor der Stange).',
+     'HD107': 'Absenken.'},
+    'Beine ruhig.',
+    'Nacken gegen die Stange.'),
+   seq_of(_RK_KEYS),
+   {'cam': [-3.3, -1.5, 1.90], 'target': [0.0, 0.0, 1.85], 'lens': 34},
+   props=G.klimmzugstange(0.0, breit=1.40),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-19, 3)},
+         'V': {'schulterR': (None, -12, 220)}, 'H': {'schulterR': (None, 8, 215), 'rumpf': (0, 3)}})

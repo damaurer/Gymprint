@@ -3232,7 +3232,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-rocky-pull-ups-pulldowns": {
-  "motion": "m-pullup-rocky"
+  "motion": "a-rocky-pull-ups-pulldowns"
  },
  "ex-roll-down": {
   "motion": "a-roll-down"
