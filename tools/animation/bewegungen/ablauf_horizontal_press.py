@@ -2520,3 +2520,37 @@ mv('ex-dumbbell-close-grip-bench-press', _DBC,
    seq_of(_DBC_KEYS),
    {'cam': [-2.6, 0.40, 1.0], 'target': [0.0, 0.40, 0.80], 'lens': 40},
    props=dbb_props(_DBC_P))
+
+
+# ---------- #2951 Dips (Trizepsvariante) ----------
+# Wie #2950 (dip_*), aber Holme 50 cm: die Ellbogen stehen unten nur 8 cm seitlich (streifen die Rippen), Oberkörper
+# fast senkrecht (3° → 8° vor), Beine gestreckt unter dem Körper.
+DPT_GX = 0.25
+DPT_LEAN = (3.0, 8.0)
+
+
+def dpt_pose(e):
+    """dip_pose, Arme mit dem Pol nach hinten statt nach außen: Ellbogen unten 6 cm außerhalb der Schultergelenke, eng
+    an den Rippen, Unterarme senkrecht über den Händen."""
+    p = dip_pose(e, DPT_GX, DPT_LEAN, 'straight')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * DPT_GX, 0.0, DIP_GZ], [sx * 0.2, 1.0, 0.1])
+    return p
+
+
+_DPT, _DPT_KEYS = _updown(dpt_pose, 34, 5, 24)
+_DPT['P'] = dpt_pose(0.0)
+_DPT_KEYS = _DPT_KEYS + [('P', 9)]
+mv('ex-dips-triceps-version', _DPT,
+   ('Dip-Barren, Holme 125 cm hoch, Mitten 50 cm auseinander; Stütz mit gestreckten Armen, Neutralgriff, Schultern '
+    'tief, Oberkörper senkrecht, Beine gestreckt unter dem Körper.',
+    {'O': 'Unten: Oberarme waagrecht nach hinten, Ellbogen 90° eng an den Rippen, Unterarme senkrecht über den Händen; '
+          'Oberkörper fast senkrecht (8° vor).',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken bis zur Streckung, Schultern bleiben tief.',
+     'P': 'Oben kurz halten.'},
+    'Beine, Becken schwingt nicht.',
+    'Schultern zu den Ohren; zu tief; Schwung aus den Beinen.'),
+   seq_of(_DPT_KEYS),
+   {'cam': [-3.0, -0.6, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 34},
+   props=G.dip_barren(DPT_GX, 0.0))
