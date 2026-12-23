@@ -4420,7 +4420,7 @@
   "motion": "m-upright-row-band"
  },
  "ex-uprightrow": {
-  "motion": "m-upright-row"
+  "motion": "a-uprightrow"
  },
  "ex-upward-stretch": {
   "motion": "m-upward-back"

@@ -3205,3 +3205,47 @@ mv('ex-unilateral-cable-row', _UCR,
    seq_of(_UCR_KEYS),
    {'cam': [-2.8, 0.7, 1.15], 'target': [0.0, -0.30, 0.70], 'lens': 32},
    props=ucr_props())
+# ---------- #2650 Hochzug (Aufrechtes Rudern) ----------
+# Stand (Fersen 25 cm, Knie 5°), Obergriff Handmitten 25 cm. Gestreckte Arme halten die Stange 84 cm hoch (nicht 75); sie
+# gleitet senkrecht 3 cm vor dem Brustbein bis 125 cm, die Ellbogen führen seitlich nach oben außen.
+UPR_GX = 0.125
+UPR_TOP = 1.25
+
+
+def upr_body():
+    return OL['lb_body'](5.0, 2.0, 0.0, x=0.125, out=5.0)
+
+
+def _upr_line():
+    p = upr_body()
+    H, S, u, n = trunk_axes(p)
+    a = (UPR_TOP - H[2]) / u[2]
+    y = H[1] + a * u[1] + (BR_BELLY - 0.01) * n[1]
+    SR = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    z0 = SR[2] - math.sqrt(L * L - (y - SR[1]) ** 2 - (UPR_GX - abs(SR[0])) ** 2)
+    return y, z0
+
+
+UPR_Y, UPR_Z0 = _upr_line()
+
+
+def upr_pose(e):
+    e = round(e, 4)
+    p = upr_body()
+    bar = [0.0, UPR_Y, UPR_Z0 + (UPR_TOP - UPR_Z0) * e]
+    return OL['lb_set'](p, bar, UPR_GX, pole=lambda sx: [sx * 1.0, 0.25 - 0.15 * e, 0.3 + 0.9 * e])
+
+
+_UPR, _UPR_KEYS = _updown(upr_pose, 24, 7, 41)
+mv('ex-uprightrow', _UPR,
+   ('Stand, Fersen 25 cm; Langhantel 30 kg im Obergriff, Handmitten 25 cm; Arme gestreckt, Stange vor den '
+    'Oberschenkeln (84 cm).',
+    {'O': 'Hochziehen: Ellbogen seitlich nach oben außen bis knapp unter Schulterhöhe (141 cm), Stange senkrecht dicht am Körper unter das Brustbein (125 cm).',
+     'O2': 'Oben kurz halten.',
+     'D39': 'Kontrolliert absenken, bis die Arme gestreckt sind.'},
+    'Rumpf, Kopf.',
+    'Ellbogen über Schulterhöhe; Schwung aus den Knien.'),
+   seq_of(_UPR_KEYS),
+   {'cam': [-1.6, -2.8, 1.30], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+   props=G.langhantel('BB', scheibe=(0.1675, 0.03, '#24272F')))

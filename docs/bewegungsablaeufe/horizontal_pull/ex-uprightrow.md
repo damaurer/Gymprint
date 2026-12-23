@@ -13,12 +13,13 @@ Kinn ziehen, Ellbogen führen bis Schulterhöhe; kontrolliert ab.
 
 ## Ausgangsposition
 
-Stand, Fersen 25 cm; Obergriff Handmitten 25 cm; Arme gestreckt, Stange 75 cm vor den Oberschenkeln.
+Stand, Fersen 25 cm; Obergriff Handmitten 25 cm; Arme gestreckt, Stange 84 cm vor den Oberschenkeln
+(tiefer reichen gestreckte Arme im Stand nicht).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Hochziehen (0,0–1,0 s):** Ellbogen heben seitlich nach oben außen bis auf Schulterhöhe (141 cm), über den Händen;
-   Stange gleitet 3 cm vor dem Körper senkrecht 75 → 125 cm (unter das Brustbein, Handgelenke unter dem Kinn).
+1. **Hochziehen (0,0–1,0 s):** Ellbogen heben seitlich nach oben außen bis knapp unter Schulterhöhe (141 cm,
+   Schultergelenke 144 cm), über den Händen; Stange gleitet 3 cm vor dem Körper senkrecht 84 → 125 cm (unter das Brustbein, Handgelenke unter dem Kinn).
 2. **Oben (1,0–1,3 s).**
 3. **Absenken (1,3–3,0 s).**
 
@@ -26,8 +27,8 @@ Stand, Fersen 25 cm; Obergriff Handmitten 25 cm; Arme gestreckt, Stange 75 cm vo
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 75 cm | 125 cm | senkrecht am Körper |
-| Ellbogen | 105 cm | 141 cm, 30 cm außen | Bogen seitlich nach oben |
+| Stange | 84 cm | 125 cm | senkrecht am Körper |
+| Ellbogen | 116 cm | 141 cm, 22 cm außerhalb der Schultergelenke | Bogen seitlich nach oben |
 
 ## Bleibt ruhig
 
