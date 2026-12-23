@@ -2016,3 +2016,67 @@ mv('ex-lying-cambered-barbell-row', _LCR,
    seq_of(_LCR_KEYS),
    {'cam': [-2.4, -1.4, 0.70], 'target': [0.0, -0.20, 0.50], 'lens': 32},
    props=G.flachbank(0.0, LCR_BENCH_Y, oben=LCR_TOP) + cambered_bar())
+
+
+# ---------- #2624 T-Bar-Rudern liegend an der Hebelmaschine (geraete.hebel_tbar_liegend) ----------
+# Lage wie #2612 (ics_body, Polster 45°), alles 10 cm höher: Füße auf der Fußplatte (Oberkante 10 cm). Quergriff mit
+# zwei Neutralgriffen 40 cm auseinander am Hebel; Achse vorn am Boden (TBL_AX vor den Schultern, 15 cm hoch). Arme hängen
+# senkrecht; Zug: Ellbogen nach oben hinten, der Griff läuft auf dem Kreis um die Achse 35 cm hoch.
+TBL_LIFT = 0.10
+TBL_GX = 0.20
+TBL_AX = (-1.40, 0.40)                         # Achse: 140 cm vor den Schultergelenken, 40 cm hoch (Griffe fast senkrecht)
+TBL_RISE = 0.35
+
+
+def tbl_body():
+    p = ics_body(45)
+    return dict(p, dz=p['dz'] + TBL_LIFT)
+
+
+def tbl_geo():
+    p = tbl_body()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    g0 = [S[1], S[2] - math.sqrt(L * L - (TBL_GX - abs(S[0])) ** 2)]
+    ax = [S[1] + TBL_AX[0], TBL_AX[1]]
+    r = math.hypot(g0[0] - ax[0], g0[1] - ax[1])
+    a0 = math.atan2(g0[1] - ax[1], g0[0] - ax[0])
+    a1 = math.asin(min(1.0, (g0[1] + TBL_RISE - ax[1]) / r))
+    a1 = math.pi - a1 if a0 > math.pi / 2 else a1
+    return ax, r, a0, a1
+
+
+def tbl_pose(e):
+    e = round(e, 4)
+    p = tbl_body()
+    ax, r, a0, a1 = tbl_geo()
+    t = a0 + (a1 - a0) * e
+    g = [ax[0] + r * math.cos(t), ax[1] + r * math.sin(t)]
+    if e:
+        p = retract(p, 6.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * TBL_GX, g[0], g[1]], [sx * 0.6, 1.0, 0.5])
+    h = [ax[0] + 0.55 * (g[0] - ax[0]), ax[1] + 0.55 * (g[1] - ax[1])]
+    return dict(p, TBx=0.0, TBy=g[0], TBz=g[1], THx=0.0, THy=h[0], THz=h[1])
+
+
+def tbl_props():
+    p = tbl_body()
+    S = joint(p, 'upperarmR')
+    A = joint(p, 'footR')
+    return G.hebel_tbar_liegend((ICS_PIVOT_Y, 0.44 + TBL_LIFT), 45.0, (round(A[1] - 0.06, 3), TBL_LIFT),
+                                (round(S[1] + TBL_AX[0], 3), TBL_AX[1]))
+
+
+_TBL, _TBL_KEYS = _updown(tbl_pose, 24, 10, 43)
+mv('ex-lying-t-bar-row', _TBL,
+   ('T-Bar-Rudern liegend an der Hebelmaschine (je Seite eine 20-kg-Scheibe): Füße auf der Fußplatte, Brust auf dem '
+    '45°-Polster; Arme hängen senkrecht, Neutralgriffe 40 cm auseinander, 57 cm hoch.',
+    {'O': 'Ziehen: Ellbogen nach oben hinten, der Griff läuft auf dem Bogen um die vordere Achse 35 cm hoch (92 cm), '
+          'Schulterblätter zusammen; halten.',
+     'D52': 'Zurück, bis die Arme gestreckt hängen.'},
+    'Brust am Polster.',
+    'Brust hebt ab.'),
+   seq_of(_TBL_KEYS),
+   {'cam': [-2.8, -0.20, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 30},
+   props=tbl_props())

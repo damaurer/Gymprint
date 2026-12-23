@@ -2506,7 +2506,7 @@
   "motion": "m-curl-lying-supine"
  },
  "ex-lying-t-bar-row": {
-  "motion": "m-row-tbar-lying"
+  "motion": "a-lying-t-bar-row"
  },
  "ex-lying-triceps-kickback": {
   "motion": "m-tri-kickback-prone"

@@ -31,7 +31,7 @@ schräg, negativ), Schulterpresse, Rudern (Iso Row, High Row), Latzug, Kreuzhebe
 | Latzug | Sitz mit Knierollen | oben vorn | Griffe von gestreckt über Kopf nach unten auf Schulterhöhe, Bogen |
 | Kreuzheben | Standplattform | hinten am Boden | Griffe seitlich der Füße von 30 cm auf 75 cm Höhe, Bogen leicht nach hinten |
 | Shrug | Standplattform | hinten am Boden | Griffe seitlich, Weg 8–10 cm senkrecht |
-| T-Bar-Rudern liegend | Brustpolster 45° geneigt, Fußplatte | vorn am Boden | Griffe unter der Brust, Weg 35 cm nach oben |
+| T-Bar-Rudern liegend | Brustpolster 45° geneigt (unteres Ende 54 cm) auf zwei Stützenpaaren beidseits des Hebels, Fußplatte 10 cm | vorn unten, 140 cm vor den Schultern, 40 cm hoch; ein Hebel mit Quergriff (zwei Neutralgriffe 40 cm auseinander) und Scheibenhorn quer | Griffe unter der Brust, Weg 35 cm nach oben (9 cm nach vorn) |
 
 ## In der Animation
 

@@ -13,11 +13,13 @@ ziehen.
 
 ## Ausgangsposition
 
-Füße auf der Fußplatte, Brust auf dem Polster; Arme gestreckt nach unten, Griffe 55 cm.
+Füße auf der Fußplatte (10 cm), Knie 20°, Brust auf dem 45°-Polster (Schultergelenke 118 cm); Arme hängen senkrecht,
+Neutralgriffe 40 cm auseinander, 57 cm hoch.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Ellbogen nach oben hinten; Griffe 55 → 90 cm.
+1. **Ziehen (0,0–1,0 s):** Ellbogen nach oben hinten; Griffe 57 → 92 cm (35 cm Weg), auf dem Bogen um die Achse 9 cm nach
+   vorn.
 2. **Halten (1,0–1,4 s).**
 3. **Zurück (1,4–3,2 s).**
 
@@ -25,7 +27,7 @@ Füße auf der Fußplatte, Brust auf dem Polster; Arme gestreckt nach unten, Gri
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 55 cm | 90 cm | Bogen um die vordere Achse |
+| Griffe | 57 cm | 92 cm | Bogen um die vordere Achse |
 
 ## Bleibt ruhig
 
