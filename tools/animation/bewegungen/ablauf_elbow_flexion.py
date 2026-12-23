@@ -1617,3 +1617,27 @@ mv('ex-dumbbell-prone-incline-curl', _DPI,
    seq_of(_DPI_SEQ), SP_CAM, props=sp_props() + dumbbell('L', 10) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 63), 'tol': 3}},
          'O': {'ellbogenR': SP_FLEX, 'griffR': {'xyz': (None, None, 116), 'tol': 3}}})
+
+
+# ---------- #2836 Weite Bizepscurls ----------
+# Arme 15° abgespreizt, Hanteln 65 cm auseinander; beim Beugen schwenkt die Beugeebene so weit nach außen, dass die
+# Hanteln außen bleiben (wie bei einer Stange mit fester Griffbreite).
+WBC_HALF = 0.325
+
+
+def wbc_pose(v):
+    p = bar_arms(ef_stand(), SC_FLEX * v, WBC_HALF, 0.0, fwd=SC_FWD * v, out=15.0)
+    return {k: x for k, x in p.items() if not k.startswith('BB')}
+
+
+_WBC, _WBC_SEQ = track(wbc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+_s0, _s1 = sc_soll(low=80 + STAND_DZ)
+mv('ex-dumbbell-wide-bicep-curls', _WBC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 10 kg im Untergriff, Arme hängen 15° abgespreizt, Hanteln '
+    '65 cm auseinander (80 cm hoch).',
+    {'O': 'Ellbogen beugt auf 140°, die Hanteln steigen im Halbkreis bis 140 cm und bleiben 65 cm auseinander, außerhalb '
+          'der Schultern; kurz halten.',
+     'A': 'Senken bis zur Streckung.'},
+    'Oberarme 15° abgespreizt, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_WBC_SEQ), cam_front_right(0), props=dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': _s0, 'O': dict(_s1, griffR={'xyz': (-WBC_HALF * 100, None, 140 + STAND_DZ), 'tol': 5})})

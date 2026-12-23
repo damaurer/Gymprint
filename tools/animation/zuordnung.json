@@ -1351,7 +1351,7 @@
   "motion": "a-dumbbell-underhand-dead-row"
  },
  "ex-dumbbell-wide-bicep-curls": {
-  "motion": "m-curl-wide"
+  "motion": "a-dumbbell-wide-bicep-curls"
  },
  "ex-dumbbell-wrist-extension": {
   "motion": "m-wrist-curl-seated"
