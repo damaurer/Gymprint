@@ -1047,7 +1047,7 @@
   "motion": "m-dead-hang"
  },
  "ex-deadlift": {
-  "motion": "m-deadlift"
+  "motion": "a-deadlift"
  },
  "ex-deadlift-with-bands": {
   "motion": "a-deadlift-with-bands"

@@ -1170,3 +1170,24 @@ mv('ex-deadlift-with-chains', _DCH,
    {'cam': [-1.7, -3.2, 0.70], 'target': [0.0, 0.0, 0.60], 'lens': 32},
    props=chain_props(), ground='none',
    soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
+
+
+# ---------- #2506 Kreuzheben ----------
+# Ablauf wie #2491 (dl_cycle) im Obergriff, Hände 52 cm; zuerst 0,4 s Spannen in der Ausgangslage, dann 0,8 s bis über
+# die Knie, 0,6 s bis zum Stand, 0,4 s oben, 2,0 s Absenken.
+_DL_K, _DL_END = dl_cycle(0.26, t_lift=19, t_up=14, t_hold=10, t_down1=22, t_down2=26)
+_DLS, _DLS_KEYS = timed([(0, 'S', _DL_K[0][2])] + [(f + 10, n, p) for f, n, p in _DL_K], _DL_END + 10)
+mv('ex-deadlift', _DLS,
+   ('Langhantel mit zwei 20-kg-Bumpern (Ø 45 cm) über der Fußmitte, Stange 22,5 cm hoch; Fersen 30 cm, Fußspitzen 10° '
+    'außen; Obergriff, Hände 52 cm direkt außen neben den Beinen; Knie 90°, Rumpf 55° vor, Arme gestreckt, Brust hoch.',
+    {'S': 'Spannen: Arme ziehen die Stange an die Schienbeine.',
+     'A9': 'Abheben bis über die Knie: Knie strecken, der Rumpfwinkel bleibt 55°, die Stange gleitet an den Schienbeinen.',
+     'B25': 'Hüfte schiebt zur Stange, der Rumpf richtet sich auf, die Stange gleitet an den Oberschenkeln.',
+     'T': 'Oben: aufrecht, Hüfte und Knie gestreckt, kein Zurücklehnen.',
+     'C52': 'Absenken: Hüfte zuerst zurück, unter den Knien beugen die Knie; Scheiben setzen weich auf.'},
+    'Rücken gerade (keine Rundung der Lende), Arme gestreckt, Füße.',
+    'Rundrücken; Zurücklehnen oben; Stange weg vom Körper.'),
+   seq_of(_DLS_KEYS),
+   {'cam': [-3.6, -1.9, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=G.langhantel('BB', scheibe=DB_PLATE), ground='none',
+   soll={'S': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
