@@ -1622,7 +1622,7 @@
   "motion": "a-frontsq"
  },
  "ex-full-range-of-motion-lat-pulldown": {
-  "motion": "m-pulldown-cross"
+  "motion": "a-full-range-of-motion-lat-pulldown"
  },
  "ex-full-sit-outs": {
   "motion": "a-full-sit-outs"

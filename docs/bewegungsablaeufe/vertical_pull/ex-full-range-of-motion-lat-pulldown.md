@@ -13,13 +13,14 @@ Bogen nach unten ziehen und dabei die Hände von Obergriff in Neutralgriff drehe
 
 ## Ausgangsposition
 
-Sitz auf der Flachbank mittig zwischen den Türmen; Arme über dem Kopf gekreuzt, Hände an den Griffen, Handflächen
-nach vorn; Brust hoch, Lendenwirbelsäule leicht hohl.
+Sitz quer auf der Flachbank mittig zwischen den Türmen (3 m auseinander), Füße flach; jede Hand am Griff ihres Turms,
+Arme über dem Kopf gekreuzt und fast gestreckt (Ellbogen 5°, rechte Hand vorn); Handflächen nach vorn; Brust hoch,
+Lendenwirbelsäule leicht hohl.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,4 s):** Ellbogen nach unten außen bis neben die Rippen; Griffe ziehen im Bogen von 190 cm über Kreuz
-   bis auf Schulterhöhe (100 cm) seitlich der Schultern; Hände drehen 90° in Neutralgriff.
+1. **Ziehen (0,0–1,4 s):** Ellbogen nach unten außen bis neben die Rippen; Griffe ziehen im Bogen von 156 cm über Kreuz
+   bis auf Schulterhöhe (104 cm) seitlich der Schultern; Hände drehen 90° in Neutralgriff.
 2. **Unten (1,4–1,7 s).**
 3. **Zurück (1,7–3,6 s):** Arme kreuzen wieder über dem Kopf.
 
@@ -27,7 +28,7 @@ nach vorn; Brust hoch, Lendenwirbelsäule leicht hohl.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | 190 cm, 15 cm links der Mitte | 100 cm, 25 cm rechts der Schulter | Bogen diagonal |
+| Rechte Hand | 156 cm, 15 cm links der Mitte | 104 cm, 25 cm rechts der Schulter | Bogen diagonal |
 
 ## Bleibt ruhig
 

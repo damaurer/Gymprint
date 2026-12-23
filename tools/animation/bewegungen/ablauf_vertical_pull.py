@@ -1328,3 +1328,83 @@ mv('ex-frontlever', _FLV,
          'K': {'knieR': (140, 3), 'huefteR': (130, 3)},
          'O': {'ellbogenR': (2, 3), 'rumpf': (-90, 3), 'huefteR': (0, 3), 'schulterR': (None, 45, 183),
                'knoechelR': (None, 181, 183)}})
+
+
+# ---------- #2675 Latziehen mit vollem Bewegungsweg (Doppelturm) ----------
+# Sitz quer auf der Flachbank (44 cm) mittig zwischen zwei Kabeltürmen (Rollen 210 cm, 3 m auseinander), Füße flach.
+# Jede Hand hält den D-Griff ihres Turms; oben kreuzen die Arme über dem Kopf (rechte Hand 15 cm links der Mitte, vor
+# der linken), fast gestreckt. Ziehen: Ellbogen nach unten außen neben die Rippen, Griffe im Bogen bis auf Schulterhöhe
+# 25 cm außerhalb der Schultern; die Hände drehen dabei 90° in den Neutralgriff.
+FR_SEAT = 0.44
+FR_TX = 1.50
+FR_ROLLE_Z = 2.10
+
+
+def fr_body():
+    from ablauf_lib import ankle_to
+    p = CX['seated_upright'](FR_SEAT, 0.15)
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + sd)
+        p = ankle_to(p, sd, [sx * 0.15, h[1] - 0.42, 0.088], pole=(sx * 0.2, -1.0, 0.6))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    return p
+
+
+FR_BODY = fr_body()
+FR_S = {sd: joint(FR_BODY, 'upperarm' + sd) for sd in 'LR'}
+
+
+def fr_top(sd):
+    """Hand oben über Kreuz: 15 cm jenseits der Mitte, rechte Hand vorn; Ellbogen 5°."""
+    sx = 1 if sd == 'L' else -1
+    S = FR_S[sd]
+    t = [-sx * 0.15, S[1] + (0.04 if sd == 'L' else -0.04), 0.0]
+    L = po_radius(sd, 5.0)
+    t[2] = S[2] + math.sqrt(L * L - (t[0] - S[0]) ** 2 - (t[1] - S[1]) ** 2)
+    return t
+
+
+def fr_pose(e):
+    e = round(e, 4)
+    p = FR_BODY
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = FR_S[sd]
+        a = fr_top(sd)
+        b = [S[0] + sx * 0.25, S[1], S[2]]
+        # Bogen: seitlich linear, Höhe über einen Viertelkreis (erst nach außen, dann nach unten)
+        u = 0.5 - 0.5 * math.cos(math.pi * e)
+        t = [a[0] + (b[0] - a[0]) * math.sin(u * math.pi / 2), a[1] + (b[1] - a[1]) * u,
+             a[2] + (b[2] - a[2]) * (1 - math.cos(u * math.pi / 2))]
+        p = CA['arm_exact'](p, sd, t, [sx * 1.0, 0.0, -0.4])
+        w = [-sx * e, -(1 - e), 0.0]
+        p = palm(p, sd, w)
+    return p
+
+
+def fr_props(a):
+    from ablauf_carry import _grip
+    out = G.flachbank(0.0, 0.05, laengs='x')
+    for sd, sx, seite in (('L', 1, 'links'), ('R', -1, 'rechts')):
+        r = [sx * FR_TX, 0.0, FR_ROLLE_Z]
+        out += G.mit_seil(G.kabelturm(r, seite, 'hand' + sd, last=2, seil_id='seil' + sd),
+                          round(math.dist(r, _grip(a, sd)), 4))
+        out.append({'t': 'handle', 'hand': sd, 'len': 0.13})
+    return out
+
+
+_FR, _FR_KEYS = _updown(fr_pose, 34, 7, 45)
+mv('ex-full-range-of-motion-lat-pulldown', _FR,
+   ('Sitz quer auf der Flachbank (44 cm) mittig zwischen zwei Kabeltürmen, Rollen oben (210 cm); Füße flach; jede Hand '
+    'hält den D-Griff ihres Turms, die Arme kreuzen fast gestreckt über dem Kopf (rechte Hand 15 cm links der Mitte, '
+    '156 cm), Handflächen nach vorn; Brust hoch.',
+    {'O': 'Ziehen: Ellbogen nach unten außen bis neben die Rippen; Griffe im Bogen bis auf Schulterhöhe (104 cm), 25 cm '
+          'außerhalb der Schultern; die Hände drehen 90° in den Neutralgriff.',
+     'O2': 'Unten kurz.',
+     'D50': 'Zurück: die Arme kreuzen wieder über dem Kopf.'},
+    'Oberkörper aufrecht, Beine.',
+    'Zurücklehnen; Schwung.'),
+   seq_of(_FR_KEYS),
+   {'cam': [0.0, -4.2, 1.40], 'target': [0.0, 0.0, 1.20], 'lens': 30},
+   props=fr_props(_FR['A']),
+   soll={'A': {'ellbogenR': (5, 3), 'griffR': (15, None, 156)},
+         'O': {'griffR': (-41, None, 104)}})
