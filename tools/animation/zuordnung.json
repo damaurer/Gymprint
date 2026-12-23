@@ -3947,7 +3947,7 @@
   "motion": "m-tri-kickback"
  },
  "ex-standing-bicep-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-standing-bicep-curl"
  },
  "ex-standing-biceps-cable-curl": {
   "motion": "m-curl-stand"

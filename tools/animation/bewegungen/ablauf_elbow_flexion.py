@@ -3136,3 +3136,17 @@ mv('ex-spider-curl', _SPZ,
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'schulterR': (None, None, 124), 'griffR': (None, None, 64)},
          'O': {'ellbogenR': SP_FLEX, 'ellbogenL': SP_FLEX, 'griffR': (None, None, 116)}})
 
+
+
+# ---------- #2893 Bizepscurl im Stand (Untergriff von Anfang an) ----------
+_SBC, _SBC_SEQ = track(lambda v: sc_pose(v, v), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+_s0, _s1 = sc_soll()
+mv('ex-standing-bicep-curl', _SBC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 12 kg; Arme hängen gestreckt neben dem Rumpf, Handflächen '
+    'von Anfang an nach vorn, Hanteln 80 cm; Oberarme senkrecht.',
+    {'O': 'Ellbogen beugt 0 → 140°, die Hanteln steigen im Halbkreis um die Ellbogen bis 140 cm vor die Schultern; '
+          'kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_SBC_SEQ), cam_front_right(30), props=dumbbell('L', 12) + dumbbell('R', 12),
+   soll={'A': _s0, 'O': _s1})
