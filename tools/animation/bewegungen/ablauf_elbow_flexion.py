@@ -1269,3 +1269,36 @@ mv('ex-concentration-curl', _CCU,
      'A': 'Vollständig senken bis zur Streckung.'},
     'Oberarm am Oberschenkel, Oberkörper.', 'Gesäß auf der Bank, Füße flach am Boden.'),
    seq_of(_CCU_SEQ), CC_CAM, props=G.flachbank(0.0, 0.05, laengs='x') + dumbbell('R', 10), soll=cc_soll())
+
+
+# ---------- #2824 Hammercurl quer vor den Körper ----------
+# Neutralgriff (turn 90 − XB_IN, weil die Beugeebene schon gedreht ist); der Unterarm beugt in einer um XB_IN nach innen gedrehten Ebene, der Oberarm schwenkt dabei 15° vor und
+# 10° nach innen (bleibt am Körper); oben liegt die Hantel vor der Gegenbrust (130 cm).
+XB_IN, XB_FLEX = 55.0, 110.0
+
+
+def xb_arm(p, sd, v):
+    sx = 1 if sd == 'L' else -1
+    a = math.radians(XB_IN)
+    return curl_arm(p, sd, XB_FLEX * v, 90.0 - XB_IN, fwd=15.0 * v, out=-10.0 * v, bend=[-sx * math.sin(a), -math.cos(a), 0.0])
+
+
+def xb_pose(vr, vl):
+    return xb_arm(xb_arm(ef_stand(), 'R', vr), 'L', vl)
+
+
+_XB, _XB_SEQ = track(lambda v: xb_pose(*v), ('A', (0.0, 0.0)),
+                     [('RO', 28, (1.0, 0.0)), ('M', 32, (0.0, 0.0)), ('LO', 28, (0.0, 1.0)), ('A', 32, (0.0, 0.0))])
+mv('ex-cross-body-hammer-curl', _XB,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 10 kg im Neutralgriff (Handflächen zum Körper), Arme hängen '
+    'seitlich, Hanteln neben den Oberschenkeln (80 cm).',
+    {'RO': 'Rechts: der Unterarm beugt schräg nach innen oben, die Hantel wandert quer vor den Körper bis vor die linke '
+           'Brust (130 cm), Daumen oben; der Oberarm bleibt am Körper (15° vor, 10° einwärts).',
+     'M': 'Zurück, Arm hängt.',
+     'LO': 'Links ebenso vor die rechte Brust.',
+     'A': 'Zurück.'},
+    'Oberarme am Körper, Rumpf ohne Drehung.', 'Füße flach am Boden.'),
+   seq_of(_XB_SEQ), cam_front_right(0), props=dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
+         'RO': {'griffR': {'xyz': (None, None, 130 + STAND_DZ), 'tol': 3}},
+         'LO': {'griffL': {'xyz': (None, None, 130 + STAND_DZ), 'tol': 3}}})

@@ -965,7 +965,7 @@
  },
  "ex-cross-body-hammer-curl": {
   "axis": "y",
-  "motion": "m-curl-alternate"
+  "motion": "a-cross-body-hammer-curl"
  },
  "ex-cross-over-with-bands": {
   "motion": "m-band-cross-over"
