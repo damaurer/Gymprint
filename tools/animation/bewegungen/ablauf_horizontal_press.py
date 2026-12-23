@@ -4412,3 +4412,20 @@ mv('ex-machine-bench-press', _CPM,
    {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.10, 0.90], 'lens': 32},
    props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
                        {'L': [round(v, 4) for v in cpm_bearing(1)], 'R': [round(v, 4) for v in cpm_bearing(-1)]}))
+# ---------- #2993 Nackendrücken ----------
+# Gleicher Ablauf wie das Guillotine-Bankdrücken (#2918): Obergriff 80 cm, Stange 110 cm über den Schultergelenken,
+# im leichten Bogen 4 cm Richtung Kopf bis über den Hals (64 cm), Oberarme 85° abgespreizt, Ellbogen 32 cm.
+mv('ex-neck-press', _GBP[0],
+   ('Rückenlage auf der Flachbank im Rack: Hinterkopf, Schulterblätter und Gesäß auf dem Polster, Füße flach, Knie 85°; '
+    'Langhantel 30 kg im Obergriff 80 cm, Arme gestreckt senkrecht über den Schultergelenken (Stange 110 cm).',
+    {'O': 'Senken: Stange im leichten Bogen 4 cm Richtung Kopf bis über den Hals (64 cm), Ellbogen außen, '
+          '12 cm unter Bankhöhe.',
+     'O2': 'Kurz unten, ohne Abfedern.',
+     'D44': 'Drücken: Stange im Bogen zurück über die Schultergelenke, Arme gestreckt.',
+     'P': 'Oben.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange berührt den Hals; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_GBP[1]),
+   {'cam': [-1.7, -1.3, 1.45], 'target': [0.0, 0.45, 0.62], 'lens': 32},
+   props=G.flachbank(0.0, 0.30) + G.rack(0.0, round(GBP_BAR0[1] + 0.10, 3), haken=round(GBP_BAR0[2] - 0.084, 3),
+                                         ablage=0.55) + G.langhantel('BB'))

@@ -2611,7 +2611,7 @@
   "motion": "m-neck-half-circles"
  },
  "ex-neck-press": {
-  "motion": "m-bench-press-neck"
+  "motion": "a-neck-press"
  },
  "ex-neck-smr": {
   "motion": "m-neck-stick"
