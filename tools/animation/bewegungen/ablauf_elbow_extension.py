@@ -1350,10 +1350,10 @@ mv('ex-dumbbell-one-arm-triceps-extension', _SB,
 
 
 # ---------- #2750 Skull Crusher mit Kurzhanteln ----------
-# Flachbank (fb_body), zwei Kurzhanteln (12,5 kg) im Neutralgriff; Oberarme senkrecht, Hände 40 cm auseinander, damit
+# Flachbank (fb_body), zwei Kurzhanteln (12,5 kg) im Neutralgriff; Oberarme senkrecht, Hände 48 cm auseinander, damit
 # die Hanteln neben dem Kopf vorbeigehen. Gestreckt 120 cm (Beschreibung 112 berichtigt); die Unterarme senken die
 # Hanteln im Bogen um die Ellbogen neben die Ohren (Griffmitten 65 cm, Ellbogen etwa 136°).
-DS_HX = 0.20
+DS_HX = 0.24                            # Helm reicht 18 cm zur Seite, Hantelköpfe Ø 11 cm
 
 
 def ds_arms(p, elbow, hx=DS_HX, axis=None):

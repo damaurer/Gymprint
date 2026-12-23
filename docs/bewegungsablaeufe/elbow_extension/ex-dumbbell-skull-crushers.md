@@ -13,7 +13,7 @@ neben den Kopf senken und wieder strecken.
 
 ## Ausgangsposition
 
-Rückenlage; Arme senkrecht, Hände 40 cm auseinander (so gehen die Hanteln neben dem Kopf vorbei), Hanteln 120 cm,
+Rückenlage; Arme senkrecht, Hände 48 cm auseinander (so gehen die Hanteln neben dem Kopf vorbei), Hanteln 120 cm,
 Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,0 s)
