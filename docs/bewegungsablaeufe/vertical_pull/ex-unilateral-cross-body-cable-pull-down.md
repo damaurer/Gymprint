@@ -9,7 +9,8 @@ quer vor dem Körper nach unten zur linken Hüfte.
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle hoch, rechts neben der Person.
+[Kabelzug](../geraete/kabelzug.md), Rolle 220 cm, rechts neben der Person und 65 cm vor ihr, damit das Seil am Ende vor
+der Brust läuft.
 
 ## Ausgangsposition
 
@@ -17,7 +18,7 @@ Stand, Fersen 30 cm, rechte Schulter 60 cm vom Turm; linker Arm gestreckt quer n
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Ziehen (0,0–1,2 s):** gestreckter linker Arm schwenkt diagonal vor dem Körper nach links unten; Griff 195 → 85 cm
+1. **Ziehen (0,0–1,2 s):** gestreckter linker Arm schwenkt diagonal im Bogen nach vorn vor dem Körper nach links unten; Griff 195 → 85 cm
    neben der linken Hüfte.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,4 s).**

@@ -3325,3 +3325,57 @@ mv('ex-underhand-cable-pulldowns', _UCP,
    props=lz_props(_UCP['A'], saeule=0.80),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-30, 3), 'griffR': (None, None, 163)},
          'O': {'griffR': (None, None, 92)}})
+
+
+# ---------- #2719 Einarmiger Kabel-Pulldown quer vor dem Körper ----------
+# Stand, Fersen 30 cm; Kabelturm rechts (Rolle 220 cm, 65 cm vor der Person, damit das Seil vor der Brust läuft),
+# rechte Schulter 60 cm vom Turm. Linker Arm gestreckt quer nach rechts oben (Griff 195 cm), schwenkt diagonal vor dem
+# Körper (Bogen nach vorn) nach links unten neben die linke Hüfte (85 cm). Einhandgriff.
+UXB_BODY = CX['stand'](0.0, {'L': (0.15, 0.0), 'R': (-0.15, 0.0)}, 5.0)
+UXB_S = joint(UXB_BODY, 'upperarmL')
+UXB_ROLLE = [round(joint(UXB_BODY, 'upperarmR')[0] - 0.60, 4), -0.65, 2.20]
+UXB_L = CA['_arm_len']('L') - 1e-4
+
+
+def _unit(v):
+    n = math.sqrt(sum(c * c for c in v))
+    return [c / n for c in v]
+
+
+def uxb_dirs():
+    S = UXB_S
+    dz = 1.95 - S[2]
+    h = math.sqrt(UXB_L ** 2 - dz * dz)
+    a = [-h * 0.96, -h * 0.28, dz]
+    dz1 = 0.85 - S[2]
+    b = [math.sqrt(UXB_L ** 2 - dz1 * dz1 - 0.03 ** 2), -0.03, dz1]
+    return _unit(a), _unit([-0.15, -1.0, -0.05]), _unit(b)
+
+
+def uxb_pose(e):
+    e = round(e, 4)
+    a, c, b = uxb_dirs()
+    d = _unit(_bez(a, c, b, e))
+    g = [UXB_S[i] + UXB_L * d[i] for i in range(3)]
+    p = CA['arm_exact'](UXB_BODY, 'L', g, [1.0, 0.6, -0.3])
+    p = CA['arm_exact'](p, 'R', [joint(p, 'thighR')[0] - 0.08, joint(p, 'thighR')[1] - 0.02, 0.88], [-1.0, 0.3, 0.0])
+    return palm(p, 'L', [-1.0, 0.0, 0.0])
+
+
+_UXB, _UXB_KEYS = _updown(uxb_pose, 29, 7, 46)
+mv('ex-unilateral-cross-body-cable-pull-down', _UXB,
+   ('Stand, Fersen 30 cm; Kabelturm rechts (Rolle 220 cm, 65 cm vor der Person), rechte Schulter 60 cm vom Turm; '
+    'Einhandgriff in der linken Hand, Arm gestreckt quer nach rechts oben (Griff 195 cm); rechte Hand an der Hüfte.',
+    {'O': 'Ziehen: der gestreckte linke Arm schwenkt diagonal vor dem Körper nach links unten bis neben die linke '
+          'Hüfte (85 cm).',
+     'O2': 'Unten kurz.',
+     'D45': 'Zurück im selben Bogen.'},
+    'Rumpf aufrecht, dreht nicht.',
+    'Ellbogen beugen; Rumpf dreht mit.'),
+   seq_of(_UXB_KEYS),
+   {'cam': [0.4, -3.8, 1.40], 'target': [0.0, 0.0, 1.35], 'lens': 32},
+   props=G.mit_seil(G.kabelturm(UXB_ROLLE, 'rechts', 'handL', last=2),
+                    round(math.dist(UXB_ROLLE, [c / 100 * (-1 if i == 1 else 1) for i, c in
+                                                enumerate(CX['griff_punkt'](_UXB['A'], 'L'))]), 4))
+   + [CX['d_griff']('L')],
+   soll={'A': {'ellbogenL': (2, 3), 'griffL': (None, None, 195)}, 'O': {'griffL': (None, None, 85)}})
