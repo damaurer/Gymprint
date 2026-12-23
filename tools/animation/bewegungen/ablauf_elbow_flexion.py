@@ -1961,3 +1961,49 @@ mv('ex-lying-bicep-curl', _LB,
    soll={'A': {'ellbogenR': (0, 3), 'schulterR': {'xyz': (None, None, 56), 'tol': 3},
                'griffR': {'xyz': (None, None, 12), 'tol': 4}},
          'O': {'ellbogenR': LB_FLEX, 'griffR': {'xyz': (None, None, 68), 'tol': 4}}})
+
+
+# ---------- #2852 Curl liegend am Kabelzug ----------
+# Rückenlage auf der Matte, Kopf hinten, Füße 45 cm vor der Hüfte und 40 cm vor dem Turm (Rolle 10 cm). Oberarme am
+# Boden neben dem Rumpf (nach vorn zu den Füßen). Gestreckt läge die Stange in Becken und Oberschenkeln: sie beginnt bei
+# Ellbogen 30° knapp über den Oberschenkeln (25 cm) und wandert im Bogen um die Ellbogen bis über die Schultern
+# (Ellbogen 160°, 20 cm).
+LC_BASE = CX['lying'](0, (0.0, 0.0), feet_y=0.45)
+LC_FLEX0, LC_FLEX, LC_HALF = 30.0, 160.0, 0.22
+LC_ROLLE = [0.0, -0.85, 0.10]
+
+
+def lc_pose(v, pt='BB'):
+    p = LC_BASE
+    flex = LC_FLEX0 + (LC_FLEX - LC_FLEX0) * v
+    for sd, sx in (('R', -1), ('L', 1)):
+        def arm(beta, q=p):
+            b = math.radians(beta)
+            return curl_arm(q, sd, flex, 0.0, fwd=90.0, out=8.0, bend=[sx * math.sin(b), 0.0, math.cos(b)],
+                            axis=(1.0, 0.0, 0.0))
+        lo, hi = -70.0, 70.0
+        for _ in range(30):
+            m = (lo + hi) / 2
+            if abs(grip(arm(m), sd)[0]) < LC_HALF:
+                lo = m
+            else:
+                hi = m
+        p = arm((lo + hi) / 2)
+    gl, gr = grip(p, 'L'), grip(p, 'R')
+    return dict(p, **{pt + 'x': 0.0, pt + 'y': round((gl[1] + gr[1]) / 2, 4), pt + 'z': round((gl[2] + gr[2]) / 2, 4)})
+
+
+_LCC, _LCC_SEQ = track(lc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-lying-cable-curl', _LCC,
+   ('Kabelturm am Fußende, Rolle tief (10 cm), gerade Stange. Rückenlage auf dem Boden, Füße flach 40 cm vor dem Turm, '
+    'Knie gebeugt; Oberarme am Boden neben dem Rumpf; Untergriff, Handmitten 44 cm; Ellbogen 30° gebeugt, Stange knapp '
+    'über Becken und Oberschenkeln (25 cm); das Seil läuft schräg zwischen den Knien zur Rolle.',
+    {'O': 'Unterarme kippen nach oben hinten, die Stange steigt im Bogen über die Brust (höchster Punkt 39 cm) bis über '
+          'die Schultern (Ellbogen 160°, 20 cm); kurz halten.',
+     'A': 'Langsam zurück bis über die Oberschenkel.'},
+    'Oberarme am Boden, Rumpf, Beine.', 'Kopf, Rücken und Füße am Boden.'),
+   seq_of(_LCC_SEQ), {'cam': [-1.5, -1.3, 1.3], 'target': [0.0, 0.05, 0.20], 'lens': 35}, ground='none',
+   props=turm_vorn(LC_ROLLE, 'p:BB', round(math.dist(LC_ROLLE, [_LCC['A']['BB' + k] for k in 'xyz']), 4), last=2)
+   + kabel_stange(),
+   soll={'A': {'ellbogenR': LC_FLEX0, 'griffR': {'xyz': (None, None, 25), 'tol': 3}},
+         'O': {'ellbogenR': LC_FLEX, 'griffR': {'xyz': (None, None, 20), 'tol': 3}}})
