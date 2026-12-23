@@ -2080,3 +2080,32 @@ mv('ex-lying-t-bar-row', _TBL,
    seq_of(_TBL_KEYS),
    {'cam': [-2.8, -0.20, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 30},
    props=tbl_props())
+
+
+# ---------- #2625 Rudern an der Rudermaschine ----------
+MR_POLE = (0.25, 1.0, -0.3)                     # Neutralgriff: Ellbogen eng am Körper
+MR_AZ = 1.85                                    # Achse hoch oben: Griffe laufen fast waagrecht (Bogen 3 cm)
+
+
+def mr_ends(drop=0.13, way=0.45):
+    """Griffmitte auf Brustwarzenhöhe (13 cm unter den Schultergelenken), Arme gestreckt; 45 cm waagrecht heran."""
+    p = rm_body(0.0)
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    y = S[1] - math.sqrt(L * L - (abs(S[0]) - RM_GX) ** 2 - drop * drop)
+    return [-RM_GX, y, S[2] - drop], [-RM_GX, y + way, S[2] - drop]
+
+
+MR_ENDS = mr_ends()
+MR_AXIS = ((MR_ENDS[0][1] + MR_ENDS[1][1]) / 2, MR_AZ)
+_MR, _MR_KEYS = _updown(lambda e: rm_pose(0.0, round(e, 4), MR_ENDS, MR_AXIS, pole=MR_POLE), 24, 10, 43)
+mv('ex-machine-row', _MR,
+   ('Rudermaschine, Brustpolster senkrecht; Sitz 55 cm, Brust am Polster, Füße flach am Boden; Arme gestreckt nach '
+    'vorn an den senkrechten Griffen (Neutralgriff) auf Brustwarzenhöhe.',
+    {'O': 'Ziehen: Griffe 45 cm fast waagrecht heran bis neben die Rippen, Ellbogen eng nach hinten; halten.',
+     'D53': 'Zurück, bis die Arme gestreckt sind.'},
+    'Brust am Polster.',
+    'Brust löst sich.'),
+   seq_of(_MR_KEYS),
+   {'cam': [-2.4, 1.5, 1.40], 'target': [0.0, -0.30, 0.90], 'lens': 32},
+   props=rm_props(0.0, MR_AXIS))

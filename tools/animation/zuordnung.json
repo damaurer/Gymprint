@@ -2533,7 +2533,7 @@
   "motion": "m-curl-preacher"
  },
  "ex-machine-row": {
-  "motion": "m-machine-row"
+  "motion": "a-machine-row"
  },
  "ex-machine-side-lateral-raises": {
   "motion": "m-machine-lateral"

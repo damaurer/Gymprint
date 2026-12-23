@@ -13,11 +13,14 @@ Schulterblätter zusammen.
 
 ## Ausgangsposition
 
-Sitz so, dass die Griffe auf Brustwarzenhöhe (115 cm) sind; Brust am Polster; Neutralgriff, Arme gestreckt nach vorn.
+Sitz 55 cm, Griffe auf Brustwarzenhöhe (101 cm, 13 cm unter den Schultergelenken bei 114 cm); Brust am Polster;
+Neutralgriff an den senkrechten Griffen, 40 cm auseinander, Arme gestreckt nach vorn (Griffe 58 cm vor den
+Schultergelenken).
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Griffe 45 cm waagrecht heran bis neben die Rippen; Ellbogen 15 cm hinter den Rücken.
+1. **Ziehen (0,0–1,0 s):** Griffe 45 cm heran bis neben die Rippen, fast waagrecht (Hebel
+   von der Achse oben, in der Mitte 3 cm tiefer); Ellbogen eng, 15 cm hinter die Schultergelenke, Ellbogen 143°.
 2. **Halten (1,0–1,4 s).**
 3. **Zurück (1,4–3,2 s).**
 
@@ -25,7 +28,7 @@ Sitz so, dass die Griffe auf Brustwarzenhöhe (115 cm) sind; Brust am Polster; N
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 115 cm, 55 cm vor | 115 cm, neben den Rippen | waagrecht |
+| Griffe | 101 cm, 58 cm vor den Schultergelenken | 101 cm, 13 cm vor den Schultergelenken | flacher Bogen, Mitte 3 cm tiefer |
 
 ## Bleibt ruhig
 
@@ -37,4 +40,4 @@ Brust löst sich.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Schräg von hinten rechts, Höhe 140 cm (Ständer der Achse verdecken das Profil).
