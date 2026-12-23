@@ -1613,7 +1613,7 @@
   "motion": "a-front-wood-chop"
  },
  "ex-frontlever": {
-  "motion": "m-front-lever"
+  "motion": "a-frontlever"
  },
  "ex-frontrise": {
   "motion": "m-front-raise-alt"

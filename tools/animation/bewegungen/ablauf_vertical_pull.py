@@ -1297,3 +1297,34 @@ mv('ex-front-raise-and-pullover', _FRP,
    props=po_bench(FRP_BASE) + G.langhantel('BB'),
    soll={'A': {'ellbogenR': (10, 3), 'griffR': (None, None, 64)},
          'O': {'ellbogenR': (10, 3), 'griffR': (None, None, 48)}})
+
+
+# ---------- #2674 Front Lever ----------
+FLV_TRACK = [(0, 0, 0, 0, 0), (14, 0, 0, 130, 140), (26, 90, -48, 130, 140), (38, 90, -48, 0, 0),
+             (110, 90, -48, 0, 0), (144, 0, 0, 0, 0)]
+
+
+def flv_poses():
+    names = {0: 'A', 26: 'K', 38: 'O', 110: 'O2', 144: 'E'}
+    frames = sorted(set(range(0, 38, 3)) | {26, 38, 110, 144} | set(range(113, 144, 3)))
+    keys = [(f, names.get(f, 'F%d' % f), track_at(FLV_TRACK, f, fl_pose)) for f in frames]
+    return timed(keys, 144)
+
+
+_FLV, _FLV_KEYS = flv_poses()
+mv('ex-frontlever', _FLV,
+   ('Toter Hang an der Klimmzugstange (225 cm), Obergriff schulterbreit (50 cm), Schultergelenke 163 cm.',
+    {'K': 'Heben über den gehockten Front Lever: Knie zur Brust, Rücken waagrecht.',
+     'O': 'Beine gestreckt nach vorn schieben: Körper waagrecht auf 183 cm, Gesicht nach oben, Schultergelenke 45 cm '
+          'vor der Stange, Sprunggelenke 181 cm vor der Stange.',
+     'O2': 'Halten: Hüfte gestreckt, Becken hängt nicht durch, Zehen gestreckt.',
+     'E': 'Gestreckt zurück in den Hang.'},
+    'Arme gestreckt, Körper gerade.',
+    'Ellbogen beugen; Hüfte knickt ab.'),
+   seq_of(_FLV_KEYS),
+   {'cam': [-4.4, -1.3, 1.90], 'target': [0.0, -0.75, 1.55], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)},
+         'K': {'knieR': (140, 3), 'huefteR': (130, 3)},
+         'O': {'ellbogenR': (2, 3), 'rumpf': (-90, 3), 'huefteR': (0, 3), 'schulterR': (None, 45, 183),
+               'knoechelR': (None, 181, 183)}})
