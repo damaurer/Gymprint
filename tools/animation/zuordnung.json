@@ -658,7 +658,7 @@
   "motion": "a-cable-lying-triceps-extension"
  },
  "ex-cable-one-arm-tricep-extension": {
-  "motion": "m-tri-pushdown-one"
+  "motion": "a-cable-one-arm-tricep-extension"
  },
  "ex-cable-overhead-tri": {
   "motion": "m-tri-overhead-cable"

@@ -131,6 +131,11 @@ def grip(p, sd='R'):
     return CX['griff_punkt'](p, sd)
 
 
+def world(c):
+    """Beschreibungs-cm (x, vorn, hoch) → Welt (m, vorn = −y)."""
+    return [c[0] / 100, -c[1] / 100, c[2] / 100]
+
+
 # ---------- #2728 Skull Crusher mit Widerstandsband ----------
 # Band (Loop, rot) um den T-Fuß der Bank unter dem Kopfende, zwei Stränge zu den Fäusten; Oberarme senkrecht,
 # Ellbogen 110° → 0°: Hände 77 → 120 cm (Schultergelenke 59 cm; Beschreibung berichtigt, vorher 70 → 112).
@@ -514,3 +519,40 @@ mv('ex-cable-lying-triceps-extension', _CL,
    props=G.flachbank(0.0, FB_MID) + G.mit_seil(_cl_t, seil_len(_CL['A'], CL_ROLLE)) + cable_bar(),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'griffR': (None, None, 70)}})
+
+
+def hang_arm(p, sd, out=8.0, elbow=5.0):
+    """Arm hängt neben dem Körper, out Grad abgespreizt, Ellbogen leicht gebeugt nach vorn."""
+    sx = 1 if sd == 'L' else -1
+    a = math.radians(out)
+    return CX['fly_upper'](p, sd, [sx * math.sin(a), 0.0, -math.cos(a)], elbow, [0.0, -1.0, 0.0])
+
+
+# ---------- #2734 Einarmiges Trizepsdrücken am Kabel im Untergriff ----------
+# Stand hüftbreit 35 cm vor dem Turm (Rolle oben 210 cm, Einhandgriff), Gesicht zum Stapel. Rechte Hand im Untergriff,
+# Oberarm senkrecht am Körper, Ellbogen 125° → gestreckt: Griff 134 → 84 cm im Viertelkreis nach unten (Beschreibung
+# 128 → 82 berichtigt: Schultergelenke 144 cm). Links hängt.
+OA_ROLLE = (-0.165, -0.30, 2.10)
+
+
+def oa_pose(e, sd='R'):
+    p = st_body()
+    sx = 1 if sd == 'L' else -1
+    p = CX['fly_upper'](p, sd, [0.0, 0.0, -1.0], round(125.0 * (1 - e), 3), [0.0, -1.0, 0.0])
+    p = CA['twist_arms'](p, 180.0, sd)
+    return hang_arm(p, 'L' if sd == 'R' else 'R')
+
+
+_OA, _OA_KEYS = _updown(oa_pose, s(0.9), s(0.4), s(1.5))
+_oa_t = turm_y(OA_ROLLE, 'handR', last=3, hinten=False)
+mv('ex-cable-one-arm-tricep-extension', _OA,
+   ('Kabelturm, Rolle oben (210 cm), Einhandgriff; Stand hüftbreit vor dem Stapel; rechte Hand im Untergriff, Oberarm '
+    f'senkrecht am Körper, Ellbogen 125° gebeugt, Griff {grip(oa_pose(0))[2]:.0f} cm.',
+    {'O': f'Ellbogen gestreckt, Griff im Viertelkreis nach unten auf {grip(oa_pose(1))[2]:.0f} cm; kurz halten.',
+     'A': 'Zurück.'},
+    'Ellbogen am Körper, Rumpf, linker Arm.', 'Füße am Boden.'),
+   seq_of(_OA_KEYS),
+   {'cam': [-3.0, 0.9, 1.30], 'target': [0.0, -0.15, 1.10], 'lens': 32},
+   props=G.mit_seil(_oa_t, math.dist(OA_ROLLE, world(grip(_OA['A'])))) + [CX['d_griff']('R')],
+   soll={'A': {'ellbogenR': (125, 2), 'griffR': (None, None, 134)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 84)}})
