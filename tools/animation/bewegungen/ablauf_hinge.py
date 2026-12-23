@@ -1978,3 +1978,45 @@ mv('ex-goodmorning', _GMH,
    {'cam': [-2.7, -2.0, 2.10], 'target': [0.0, 0.05, 0.85], 'lens': 30},
    props=G.langhantel('BB', scheibe=(0.225, 0.045, '#2E7D4F')) + G.rack(0.0, 0.95), ground='floor',
    soll={'A': {'knieR': (10, 3), 'rumpf': (2, 3)}, 'O': {'rumpf': (80, 3), 'knieR': (20, 3)}})
+
+
+# ---------- #2524 Hamstring Chokes ----------
+# Langsitz (long_sit, Hüftgelenke 10 cm), Rumpf aufrecht; rechter Oberschenkel 42° aufgerichtet (Hüfte 132°, mehr gibt
+# das Hüftgelenk nicht her), Hände fassen ihn hinten kurz vor dem Knie; das Knie streckt 92 → 10° (bei 92° steht die
+# Ferse am Boden), die Fußspitze zeigt zum Kopf.
+HC_THIGH = 42.0
+HC_LEAN = 0.0
+
+
+def hc_pose(e):
+    from ablauf_calf_raise import long_sit
+    from ablauf_carry import arm_exact
+    from lib import fk
+    e = round(e, 4)
+    p = long_sit(0.0, lean=HC_LEAN)
+    k = 92.0 + (10.0 - 92.0) * e
+    v = lambda a: [0.0, -math.cos(math.radians(a)), math.sin(math.radians(a))]
+    p['thighR'] = dir_to('thighR', [0.02] + v(HC_THIGH)[1:])
+    p['shinR'] = dir_to('shinR', v(HC_THIGH - k))
+    p['footR'] = dir_to('footR', v(HC_THIGH - k + 80.0))
+    H, K = fk(p, ROOT0)['thighR']
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [K[0] + sx * 0.055 + (H[0] - K[0]) * 0.25, H[1] + (K[1] - H[1]) * 0.75 + 0.03,
+             H[2] + (K[2] - H[2]) * 0.75 - 0.065]
+        p = arm_exact(p, sd, t, [sx * 0.5, 0.3, -1.0])
+    return p
+
+
+_HC, _HC_KEYS = _updown(hc_pose, 38, 10, 38)
+mv('ex-hamstring-chokes', _HC,
+   ('Langsitz auf der Matte, linkes Bein gestreckt, Rumpf aufrecht; rechter Oberschenkel 42° aufgerichtet nah an der '
+    'Brust, die Hände umfassen ihn hinten; Knie 92°, Ferse am Boden.',
+    {'U16': 'Das rechte Knie streckt, der Fuß hebt, Fußspitze zum Kopf.',
+     'O': 'Oben: Knie fast gestreckt (10°), Fuß 77 cm hoch; halten.',
+     'D64': 'Knie beugen.'},
+    'Oberschenkel in den Händen, Rumpf aufrecht.',
+    'Rumpf lehnt zurück.'),
+   seq_of(_HC_KEYS),
+   {'cam': [-2.6, -0.55, 0.60], 'target': [0.0, -0.40, 0.35], 'lens': 32},
+   props=[G.matte((0.0, -0.40), 'y')], ground='floor',
+   soll={'A': {'knieR': (92, 3), 'huefteR': (132, 3)}, 'O': {'knieR': (10, 3)}})

@@ -13,12 +13,12 @@ zur Decke zeigt; wieder beugen.
 
 ## Ausgangsposition
 
-Langsitz, linkes Bein gestreckt; rechtes Knie gebeugt (130°) an der Brust, Hände umfassen den rechten Oberschenkel hinten.
+Langsitz, linkes Bein gestreckt; rechter Oberschenkel 42° aufgerichtet nah an der Brust (Hüfte 132°), Knie 92°, Ferse am Boden; Hände umfassen den rechten Oberschenkel hinten.
 
 ## Ablauf (eine Wiederholung 3,6 s je Seite)
 
-1. **Strecken (0,0–1,6 s):** rechtes Knie 130 → 10°, Fuß zeigt nach oben (95 cm über dem Boden; Oberschenkel 70° aufgerichtet); Oberschenkel bleibt an
-   der Brust.
+1. **Strecken (0,0–1,6 s):** rechtes Knie 92 → 10°, Fuß zeigt nach oben (Sprunggelenk 61 cm, Zehen 77 cm über dem Boden); Oberschenkel bleibt in
+   den Händen.
 2. **Halten (1,6–2,0 s).**
 3. **Beugen (2,0–3,6 s).**
 
@@ -26,11 +26,11 @@ Langsitz, linkes Bein gestreckt; rechtes Knie gebeugt (130°) an der Brust, Hän
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | 15 cm | 95 cm | Bogen um das Knie |
+| Rechtes Sprunggelenk | 6 cm | 61 cm | Bogen um das Knie |
 
 ## Bleibt ruhig
 
-Oberschenkel an der Brust, Rumpf aufrecht.
+Oberschenkel in den Händen, Rumpf aufrecht.
 
 ## Nicht zeigen
 

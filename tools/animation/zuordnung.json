@@ -1686,7 +1686,7 @@
   "motion": "m-machine-press-decline"
  },
  "ex-hamstring-chokes": {
-  "motion": "m-hamstring-choke"
+  "motion": "a-hamstring-chokes"
  },
  "ex-hamstring-kicks": {
   "motion": "m-hamstring-kick"
