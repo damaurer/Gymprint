@@ -13,7 +13,9 @@ Oberkörper aufrichten und zugleich zum Bauch ziehen.
 
 ## Ausgangsposition
 
-Sitz auf der Stufe (57 cm), Füße an der Platte, Knie 20°; Rumpf 40° vor; Arme gestreckt, V-Griff 70 cm vor.
+Sitz auf der Stufe (57 cm, Hüftgelenke 65 cm), Füße an der Platte, Knie 20°; Rumpf 40° vor, Schultern vorgezogen
+(Schultergelenke 101 cm); Arme gestreckt, V-Griff 75 cm hoch, 86 cm vor den Hüftgelenken (gestreckte Arme reichen so
+weit; 70 cm wären mit gebeugten Ellbogen).
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -26,7 +28,7 @@ Sitz auf der Stufe (57 cm), Füße an der Platte, Knie 20°; Rumpf 40° vor; Arm
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 75 cm, 70 cm vor | 75 cm, am Bauch | waagrecht |
+| Griff | 75 cm, 86 cm vor | 75 cm, am Bauch | waagrecht |
 | Schultern | 40° vor | senkrecht | Bogen um die Hüfte |
 
 ## Bleibt ruhig

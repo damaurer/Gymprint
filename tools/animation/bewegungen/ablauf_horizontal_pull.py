@@ -1221,3 +1221,53 @@ mv('ex-dumbbell-underhand-dead-row', _UDR[0],
    seq_of(_UDR[1]),
    {'cam': [-2.6, -0.10, 0.70], 'target': [0.0, -0.10, 0.50], 'lens': 32},
    props=[{'t': 'dumbbells'}])
+
+
+# ---------- #2608 Rudern am Kabelzug sitzend erhöht ----------
+# Ruderzug mit 12-cm-Stufe auf dem Sitzpolster (Sitz 57 cm, Hüftgelenke 65,5 cm); Füße an den Platten wie #2603,
+# Becken so weit zurück, dass die Knie 20° gebeugt sind (ER_HY, _bis). Start Rumpf 40° vor, Arme gestreckt, V-Griff
+# 75 cm hoch; Aufrichten und Ziehen zugleich: Griff waagerecht zum Bauch, Rumpf senkrecht, Schulterblätter zusammen.
+ER_STEP = 0.12
+ER_HY = -0.0604                                # _bis: Hüftgelenke 6 cm vor der Sitzmitte für Knie 20°
+ER_Z = 0.75
+
+
+def er_body(lean, hy=None):
+    from ablauf_lib import ankle_to, body
+    hy = ER_HY if hy is None else hy
+    p = body((RZ_HIP[0], hy, RZ_HIP[2] + ER_STEP), lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * RZ_ANK[0], RZ_ANK[1], RZ_ANK[2]], pole=(0.0, -1.0, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(math.radians(25)), math.cos(math.radians(25))])
+    return p
+
+
+def _er_reach(p, sd):
+    S = joint(p, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    return S[1] - math.sqrt(L * L - (S[2] - ER_Z) ** 2 - (abs(S[0]) - 0.075) ** 2)
+
+
+def er_pose(e):
+    e = round(e, 4)
+    p = retract(er_body(40.0 * (1 - e)), -8.0 + 18.0 * e)
+    y0 = _er_reach(retract(er_body(40.0), -8.0), 'R')
+    for sd, sx in (('L', 1), ('R', -1)):
+        y = max(y0 + (ER_HY + CR_BELLY - y0) * e, _er_reach(p, sd))
+        p = CA['arm_exact'](p, sd, [sx * 0.075, y, ER_Z], [sx * 0.25, 1.0, -0.3])
+    return vgrip_at(p)
+
+
+_ER, _ER_KEYS = _updown(er_pose, 29, 10, 43)
+mv('ex-elevated-cable-rows', _ER,
+   ('Ruderzug, 12-cm-Stufe auf dem Sitz (Sitz 57 cm); Füße an den Platten, Knie 20°; Rumpf 40° vor, Schultern '
+    'vorgezogen; Arme gestreckt, V-Griff 75 cm hoch.',
+    {'O': 'Aufrichten und Ziehen: Rumpf senkrecht, Ellbogen nach hinten, Griff waagerecht zum Bauch, Schulterblätter '
+          'zusammen; halten.',
+     'D57': 'Zurück: Arme strecken, Rumpf 40° vor.'},
+    'Lendenwirbelsäule gerade.',
+    'Rundrücken.'),
+   seq_of(_ER_KEYS),
+   {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.70], 'lens': 32},
+   props=rz_props(_ER['A'], 'p:VC', [_ER['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props() +
+   [G.quader(-0.15, 0.15, RZ_FRONT, RZ_FRONT + 0.40, 0.45, 0.45 + ER_STEP, '#2B2F38')])
