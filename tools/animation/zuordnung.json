@@ -1896,7 +1896,7 @@
   "motion": "m-machine-press-incline"
  },
  "ex-incline-chest-supported-dumbbell-row": {
-  "motion": "m-row-incline-db"
+  "motion": "a-incline-chest-supported-dumbbell-row"
  },
  "ex-incline-close-grip-barbell-bench-press": {
   "motion": "m-incline-press-close"

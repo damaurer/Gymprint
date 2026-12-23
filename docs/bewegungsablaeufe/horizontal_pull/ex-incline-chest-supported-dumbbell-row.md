@@ -9,16 +9,16 @@ Brust bleibt am Polster.
 
 ## Gerät und Aufbau
 
-[Schrägbank](../geraete/schraegbank.md) 40°; zwei [Kurzhanteln](../geraete/kurzhantel.md).
+[Schrägbank](../geraete/schraegbank.md) 45°, Sitz 0° (40° hat das Raster der Lehne nicht); zwei [Kurzhanteln](../geraete/kurzhantel.md).
 
 ## Ausgangsposition
 
-Brust auf der Lehne, Kinn über der Oberkante, Füße am Boden hinter der Bank (Knie 20°); Arme hängen senkrecht,
-Hanteln 30 cm, Neutralgriff.
+Brust auf der Lehne, Kinn über der Oberkante (Schultergelenke 108 cm, Rumpf 45° vor), Füße breit beidseits des Sitzes
+am Boden hinter der Bank (Knie 20°); Arme hängen senkrecht, Hanteln 47 cm, Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Ziehen (0,0–0,9 s):** Ellbogen nach hinten oben, Hanteln 30 → 75 cm neben dem Rumpf.
+1. **Ziehen (0,0–0,9 s):** Ellbogen nach hinten oben, Hanteln 47 → 75 cm neben dem Rumpf.
 2. **Oben (0,9–1,2 s).**
 3. **Absenken (1,2–3,0 s).**
 
@@ -26,7 +26,7 @@ Hanteln 30 cm, Neutralgriff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 30 cm | 75 cm | Bogen nach hinten oben |
+| Hanteln | 47 cm | 75 cm | Bogen nach hinten oben |
 
 ## Bleibt ruhig
 

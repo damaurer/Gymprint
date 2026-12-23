@@ -1082,7 +1082,7 @@ ICS_PIVOT_Y = 0.20                             # Drehpunkt der Lehne (Weltlage y
 ICS_D = 0.12
 ICS_SH_S = 0.78                                # Schultergelenke so weit entlang der Lehne (Oberkante 0,86)
 ICS_FOOT_X = 0.22
-ICS_ANK = {30: 0.5405}                          # _bis: Sprunggelenk so weit hinter der Hüfte für Knie 20°
+ICS_ANK = {30: 0.5405, 45: 0.4954}                        # _bis: Sprunggelenk so weit hinter der Hüfte für Knie 20°
 
 
 def ics_pad(deg, s):
@@ -1436,3 +1436,18 @@ mv('ex-incline-bench-pull', _IBP,
    seq_of(_IBP_KEYS),
    {'cam': [-2.0, -1.9, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 32},
    props=ics_props(30)[:-1] + [{'t': 'dumbbells'}])
+
+
+# ---------- #2612 Kurzhantelrudern brustgestützt auf der Schrägbank 45° ----------
+# Wie #2606 (ics_*), Lehne 45° (Rumpf 45° vor, Schultergelenke 108 cm); Neutralgriff, Hanteln neben den Rumpf (75 cm).
+_ICS, _ICS_KEYS = _updown(lambda e: ics_pose(45, e, 0.75), 22, 7, 43)
+mv('ex-incline-chest-supported-dumbbell-row', _ICS,
+   ('Schrägbank 45°, Sitz 0°; bäuchlings, Brust auf der Lehne, Kinn über der Oberkante; Füße breit am Boden hinter '
+    'der Bank, Knie 20°; Arme hängen senkrecht, Kurzhanteln im Neutralgriff.',
+    {'O': 'Ziehen: Ellbogen nach hinten oben, Hanteln neben den Rumpf (75 cm), Schulterblätter zusammen; kurz halten.',
+     'D47': 'Absenken, bis die Arme gestreckt hängen.'},
+    'Brust am Polster.',
+    'Brust hebt ab.'),
+   seq_of(_ICS_KEYS),
+   {'cam': [-2.6, -0.10, 0.80], 'target': [0.0, -0.10, 0.70], 'lens': 32},
+   props=ics_props(45))
