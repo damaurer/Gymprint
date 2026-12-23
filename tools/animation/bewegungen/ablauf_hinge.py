@@ -3578,3 +3578,56 @@ mv('ex-reverse-hyperextension', _RH,
    {'cam': [-3.2, -0.8, 1.30], 'target': [0.0, 0.10, 0.80], 'lens': 30},
    props=rh_props(), ground='none',
    soll={'A': {'huefteR': (90, 3), 'knieR': (0, 3)}, 'O1': {'huefteR': (0, 3)}, 'B1': {'huefteR': (100, 3)}})
+
+
+# ---------- #2559 Rickshaw-Kreuzheben ----------
+# Wie Trap-Bar-Kniebeuge (tb_pose: Neutralgriffe neben der Fußmitte, Schultern über den Griffen, Arme gestreckt);
+# Knie 90°, mit den Griffen auf 25 cm steht der Rumpf RK_LEAN. Der Rickshaw-Rahmen (200 × 64 cm, Griffe auf den
+# Seitenholmen) hängt am Pose-Punkt TB und hebt waagrecht mit; Scheiben auf Hörnern hinter der Figur.
+RK_LEAN = 51.089                                # Griffe 25 cm bei Knie 90°
+
+
+def rk_pose(e):
+    e = round(e, 4)
+    return SQ['tb_pose'](90.0 - 88.0 * e, RK_LEAN * (1 - e))
+
+
+def rk_props():
+    rel = lambda x, y, z=0.0: {'at': 'p:TB', 'off': [x, y, z]}
+    gx, low = 0.32, -0.20
+    out = []
+    for sx in (-1, 1):
+        out += [G.rohr(rel(sx * gx, -0.40, low), rel(sx * gx, 1.60, low), 0.03, G.SCHWARZ, 0.3),      # Seitenholm
+                G.rohr(rel(sx * gx, -0.30, low), rel(sx * gx, -0.30, 0.0), 0.03, G.SCHWARZ, 0.3),      # Stütze vorn
+                G.rohr(rel(sx * gx, 0.20, low), rel(sx * gx, 0.20, 0.0), 0.03, G.SCHWARZ, 0.3),        # Stütze hinten
+                G.rohr(rel(sx * gx, -0.30, 0.0), rel(sx * gx, 0.20, 0.0), 0.02, G.SCHWARZ, 0.3),       # Griffholm
+                G.rohr(rel(sx * gx, -0.12, 0.0), rel(sx * gx, 0.12, 0.0), 0.0175, G.METALL, 0.9),     # Griff
+                G.rohr(rel(sx * gx, 1.20, low), rel(sx * gx, 1.20, 0.01), 0.03, G.SCHWARZ, 0.3),        # Hornstütze
+                G.rohr(rel(sx * gx, 1.20, 0.01), rel(sx * (gx + 0.30), 1.20, 0.01), 0.025, G.METALL, 0.9),
+                G.rohr(rel(sx * (gx + 0.03), 1.20, 0.01), rel(sx * (gx + 0.10), 1.20, 0.01), 0.225, RD_PLATE[2])]
+    for y in (-0.40, 1.20, 1.60):
+        out.append(G.rohr(rel(-gx, y, low), rel(gx, y, low), 0.03, G.SCHWARZ, 0.3))                  # Querstreben
+    return out
+
+
+def rk_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, rk_pose(c(f / 38))) for f in (0, 10, 19, 29)]
+    keys.append((38, 'O', rk_pose(1.0)))
+    keys += [(f, 'D%d' % f, rk_pose(1 - c((f - 53) / 48))) for f in (53, 65, 77, 89)]
+    return timed(keys, 101)
+
+
+_RK, _RK_KEYS = rk_poses()
+mv('ex-rickshaw-deadlift', _RK,
+   ('Im Rickshaw-Rahmen: Fersen 30 cm, Griffe neben der Fußmitte 25 cm hoch; Knie 90°, Rumpf 52° vor, Neutralgriff, '
+    'Arme gestreckt.',
+    {'U19': 'Heben wie beim Kreuzheben: die Griffe steigen senkrecht, der Rahmen hebt waagrecht.',
+     'O': 'Oben: aufrecht, Griffe 85 cm; Rahmen ruhig halten.',
+     'D77': 'Absenken, bis der Rahmen aufsetzt.'},
+    'Rahmen waagrecht, Rücken gerade.',
+    'Rahmen kippt nach vorn.'),
+   seq_of(_RK_KEYS),
+   {'cam': [-2.6, -2.6, 1.20], 'target': [0.0, 0.30, 0.55], 'lens': 30},
+   props=rk_props(), ground='none',
+   soll={'A': {'knieR': (90, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3)}})

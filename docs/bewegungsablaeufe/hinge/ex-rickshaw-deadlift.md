@@ -14,11 +14,11 @@ Scheiben beladen.
 
 ## Ausgangsposition
 
-Fersen 30 cm, Griffe neben der Fußmitte; Hüftgelenk 60 cm, Knie 90°, Rumpf 45°, Neutralgriff.
+Fersen 30 cm, Griffe neben der Fußmitte; Hüftgelenk 56 cm, Knie 90°, Rumpf 52° (erst so erreichen die gestreckten Arme die Griffe auf 25 cm), Neutralgriff.
 
 ## Ablauf (eine Wiederholung 4,2 s)
 
-1. **Heben (0,0–1,6 s):** Griffe 25 → 72 cm senkrecht, Rahmen hebt waagrecht.
+1. **Heben (0,0–1,6 s):** Griffe 25 → 85 cm senkrecht (gestreckte Arme im Stand), Rahmen hebt waagrecht.
 2. **Oben (1,6–2,2 s):** Rahmen ruhig halten (pendelt höchstens 3 cm).
 3. **Absenken (2,2–4,2 s).**
 
@@ -26,7 +26,7 @@ Fersen 30 cm, Griffe neben der Fußmitte; Hüftgelenk 60 cm, Knie 90°, Rumpf 45
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 25 cm | 72 cm | senkrecht |
+| Griffe | 25 cm | 85 cm | senkrecht |
 
 ## Bleibt ruhig
 
