@@ -441,3 +441,98 @@ mv('ex-barbell-curls-lying-against-an-incline', _SPB,
    seq_of(_SPB_SEQ), SP_CAM, props=sp_props() + barbell(PLATE_5),
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'schulterR': (None, None, 124), 'griffR': (None, None, 64)},
          'O': {'ellbogenR': SP_FLEX, 'ellbogenL': SP_FLEX, 'griffR': (None, None, 116)}})
+
+
+# ---------- Arm zu einem Handgelenkpunkt ----------
+def arm_wrist(p, sd, W, pole, palm_want, wrist=0.0):
+    """Arm mit Handgelenk bei W (Welt), Ellbogen Richtung pole, Hand in Verlängerung des Unterarms, Handfläche Richtung
+    palm_want (senkrecht zum Unterarm gestellt), dann Handgelenk um wrist Grad zur Handfläche gebeugt."""
+    from lib import _blen, _two_bone
+    S = joint(p, 'upperarm' + sd)
+    E, W2 = _two_bone(S, list(W), _blen('upperarm' + sd), _blen('forearm' + sd), list(pole))
+    fd = [W2[i] - E[i] for i in range(3)]
+    q = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, [E[i] - S[i] for i in range(3)]),
+                   'forearm' + sd: dir_to('forearm' + sd, fd), 'hand' + sd: dir_to('hand' + sd, fd)})
+    q = set_palm(q, sd, palm_want)
+    return bend_wrist(q, sd, wrist) if wrist else q
+
+
+# ---------- Sitz am Ende einer Flachbank ----------
+def bench_sit(lean, hip_z=0.53, feet_x=0.17, ank_y=-0.46, head=None):
+    """Sitz auf der Flachbank (44 cm) quer zum Ende: Hüftgelenke hip_z, Oberkörper lean nach vorn, Füße flach
+    ank_y vor den Hüftgelenken, feet_x seitlich."""
+    from ablauf_lib import ankle_to, body
+    p = body((0.0, 0.0, hip_z), lean, head=lean if head is None else head)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = ankle_to(p, sd, [sx * feet_x, ank_y, 0.088], pole=(sx * 0.15, -1.0, 0.3))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    return p
+
+
+# ---------- Handgelenkcurls sitzend mit Langhantel (#2807, #2808 und weitere) ----------
+# Sitz am Bankende, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Unterarme liegen der Länge nach auf den
+# Oberschenkeln, Handgelenke 3 cm vor den Knien auf der Oberseite der Oberschenkel (7 cm über der Achse). Damit die
+# Ellbogen auf den Oberschenkeln liegen, ist der Oberkörper WC_LEAN vorgeneigt (bei 30° schweben sie 8 cm darüber).
+WC_LEAN = 46.0
+WC_UP = 0.07
+
+
+def wc_body(lean=WC_LEAN):
+    return bench_sit(lean)
+
+
+def wc_wrist(p, sd, ahead=0.03, half=0.20):
+    """Handgelenk ahead vor dem Knie auf der Oberseite des Oberschenkels, seitlich bei half (Griffbreite)."""
+    K, H = joint(p, 'shin' + sd), joint(p, 'thigh' + sd)
+    d = _n([K[i] - H[i] for i in range(3)])
+    w = [K[i] + ahead * d[i] + (WC_UP if i == 2 else 0.0) for i in range(3)]
+    return [(1 if sd == 'L' else -1) * half, w[1], w[2]]
+
+
+def wc_pose(w, palm_up=True, body=None, pt='BB'):
+    """w: Handgelenk zur Handfläche gebeugt (Grad), negativ gestreckt; palm_up Untergriff, sonst Obergriff."""
+    p = wc_body() if body is None else body
+    want = [0.0, 0.0, 1.0 if palm_up else -1.0]
+    for sd in 'RL':
+        p = arm_wrist(p, sd, wc_wrist(p, sd), [0.0, 0.4, -1.0], want, round(w, 3))
+    if pt:
+        gl, gr = grip(p, 'L'), grip(p, 'R')
+        p = dict(p, **{pt + 'x': 0.0, pt + 'y': round((gl[1] + gr[1]) / 2, 4), pt + 'z': round((gl[2] + gr[2]) / 2, 4)})
+    return p
+
+
+def wc_props(plate=None):
+    return G.flachbank(0.0, 0.50, laengs='y') + G.langhantel('BB', scheibe=plate)
+
+
+WC_CAM = cam_front_right(40, 0.80, dist=2.6, target=(0.0, -0.40, 0.55))    # seitlich würde die Stange auf die Kamera zeigen
+
+# ---------- #2807 Reverse-Handgelenkcurl mit Langhantel ----------
+_BRW, _BRW_SEQ = track(lambda v: wc_pose(v, palm_up=False), ('A', 0.0),
+                       [('D', 24, 60.0), ('U', 24, -50.0), ('U2', 10, -50.0), ('A', 14, 0.0)])
+mv('ex-barbell-reverse-wrist-curl', _BRW,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; Unterarme '
+    'liegen der Länge nach auf den Oberschenkeln, Handgelenke 3 cm vor den Knien; Langhantel 15 kg im Obergriff, '
+    'Hände 40 cm.',
+    {'D': 'Handgelenke beugen nach unten (60°), die Stange sinkt vor den Knien.',
+     'U': 'Handgelenke strecken bis 50° nach oben, Handrücken zum Rumpf; kurz halten.',
+     'A': 'Zurück in die gerade Stellung.'},
+    'Unterarme auf den Oberschenkeln, Ellbogen, Rumpf.',
+    'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_BRW_SEQ), WC_CAM, props=wc_props(),
+   soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 48)}, 'U': {'griffR': (None, None, 61)}})
+
+# ---------- #2808 Handgelenkcurl mit Langhantel ----------
+_BWC, _BWC_SEQ = track(lambda v: wc_pose(v, palm_up=True), ('A', 0.0),
+                       [('D', 24, -60.0), ('U', 24, 70.0), ('U2', 10, 70.0), ('A', 14, 0.0)])
+mv('ex-barbell-wrist-curl', _BWC,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; Unterarme '
+    'liegen der Länge nach auf den Oberschenkeln, Handgelenke 3 cm vor den Knien; Langhantel 20 kg im Untergriff, '
+    'Hände 40 cm über den Knien.',
+    {'D': 'Handgelenke strecken nach unten (60°), die Stange sinkt 8 cm unter Kniehöhe.',
+     'U': 'Handgelenke beugen bis 70° nach oben, Handflächen zum Rumpf; kurz halten.',
+     'A': 'Zurück in die Mitte.'},
+    'Unterarme auf den Oberschenkeln, Ellbogen, Rumpf.',
+    'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_BWC_SEQ), WC_CAM, props=wc_props(),
+   soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
