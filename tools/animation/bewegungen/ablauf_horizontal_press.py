@@ -4092,3 +4092,63 @@ mv('ex-knee-pushup', _KPU,
    seq_of(_KPU_KEYS),
    {'cam': [-2.4, -1.0, 0.55], 'target': [0.0, -0.40, 0.30], 'lens': 32},
    props=[G.matte((0.0, -0.20), laengs='y')])
+
+
+# ---------- #2987 Larsen Press ----------
+# Bankdrücken wie #2917 (Oberkörper aus bp_body, Rack, J-Bahn, beide Arme oben gestreckt über bp_bar_level), aber die
+# Beine gestreckt und frei schwebend, Fersen zusammen. Damit die gestreckten Beine von den Hüftgelenken (54 cm) bis
+# 15 cm über den Boden schräg abfallen können, endet das Polster knapp vor den Hüftgelenken (Gesäß liegt am Fußende der
+# Bank auf); bei der üblichen Lage stieße der Oberschenkel in die Polsterkante.
+LSP_GX = 0.31
+LSP_ANKLE_Z = 0.215          # Sprunggelenke; die Fersen schweben dann etwa 15 cm über dem Boden
+LSP_ANKLE_X = 0.05           # Fersen zusammen
+LSP_PAD_END = -0.06          # Fußende des Polsters vor den Hüftgelenken
+
+
+def lsp_body():
+    from lib import _blen
+    from ablauf_lib import ankle_to
+    p = bp_body()
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        L = _blen('thigh' + sd) + _blen('shin' + sd) - 1e-4
+        dz = H[2] - LSP_ANKLE_Z
+        dx = sx * LSP_ANKLE_X - H[0]
+        dy = math.sqrt(L * L - dz * dz - dx * dx)
+        p = ankle_to(p, sd, [sx * LSP_ANKLE_X, H[1] - dy, LSP_ANKLE_Z], pole=(0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(30)), math.sin(math.radians(30))])  # locker, Zehen 30° hoch
+    return p
+
+
+_LSP_P = lsp_body()
+LSP_YB = bp_bottom_y(_LSP_P, LSP_GX)
+
+
+def lsp_pose(e):
+    e = round(e, 4)
+    return bp_arms(_LSP_P, bp_bar_level(_LSP_P, LSP_GX, e, yb=LSP_YB), LSP_GX, LSP_YB)
+
+
+def lsp_props():
+    H = joint(_LSP_P, 'thighR')
+    rack_y = bp_top(_LSP_P, LSP_GX)[1] + 0.12
+    return (G.rack(0.0, round(rack_y, 4), haken=BP_HOOK, ablage=0.60)
+            + G.flachbank(0.0, round(H[1] + LSP_PAD_END + 0.61, 4), oben=BP_BENCH)
+            + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+_LSP, _LSP_KEYS = _updown(lsp_pose, 34, 5, 24)
+_LSP['P'] = lsp_pose(0.0)
+_LSP_KEYS = _LSP_KEYS + [('P', 9)]
+mv('ex-larsen-press', _LSP,
+   ('Rückenlage auf der Flachbank im Rack, Gesäß am Fußende des Polsters; Beine gestreckt und frei schwebend, Fersen '
+    'zusammen etwa 15 cm über dem Boden; Obergriff 62 cm, Stange 60 kg ausgehoben über den Schultergelenken, Arme '
+    'gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Unterarme senkrecht.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Beine schweben ruhig, Gesäß auf der Bank.',
+    'Beine schwingen; Brücke.'),
+   seq_of(_LSP_KEYS),
+   {'cam': [-2.3, -1.8, 1.5], 'target': [0.0, 0.05, 0.65], 'lens': 30},
+   props=lsp_props())
