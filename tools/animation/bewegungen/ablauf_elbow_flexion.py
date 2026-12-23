@@ -960,3 +960,31 @@ mv('ex-cable-curl', _KC,
    + kabel_stange(),
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': BC_FLEX, 'ellbogenL': BC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 4}}})
+
+
+# ---------- #2817 Hammercurl am Kabelzug mit Seil ----------
+# Trizepsseil an der tiefen Rolle, Seilenden im Neutralgriff, unten 20 cm auseinander vor den Oberschenkeln; beim Beugen
+# wandern die Enden neben die Schultern.
+KH_ROLLE = (0.0, -0.45, 0.10)
+KH_FLEX = 135.0
+
+
+def kh_pose(v):
+    p = ef_stand(5.0)
+    for sd in 'RL':
+        p = curl_arm(p, sd, KH_FLEX * v, 90.0, fwd=8.0 + 2.0 * v, out=-6.0 + 10.0 * v)
+    return HP['rope_at'](p, rolle=KH_ROLLE, strand=0.30)
+
+
+_KH, _KH_SEQ = track(kh_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 44, 0.0)])
+mv('ex-cable-hammer-curls-rope-attachment', _KH,
+   ('Kabelturm vor der Figur, Rolle tief (10 cm), Trizepsseil. Stand 30 cm vor dem Turm, Fersen 25 cm, Knie locker; '
+    'Seilenden im Neutralgriff (Daumen oben), Arme gestreckt, Hände vor den Oberschenkeln (80 cm).',
+    {'O': 'Ellbogen beugt auf 135°, die Seilenden steigen im Bogen bis neben die Schultern (136 cm); 0,6 s halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_KH_SEQ), cam_front_right(65, 1.20, target=(0.0, -0.25, 1.00)),
+   props=turm_vorn(list(KH_ROLLE), 'p:RC', round(math.dist(KH_ROLLE, [_KH['A']['RC' + k] for k in 'xyz']), 4), last=3)
+   + HP['rope_props']('RC'),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
+         'O': {'ellbogenR': KH_FLEX, 'ellbogenL': KH_FLEX, 'griffR': {'xyz': (None, None, 136 + STAND_DZ), 'tol': 4}}})

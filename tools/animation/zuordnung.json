@@ -630,7 +630,7 @@
  },
  "ex-cable-hammer-curls-rope-attachment": {
   "axis": "y",
-  "motion": "m-curl-stand"
+  "motion": "a-cable-hammer-curls-rope-attachment"
  },
  "ex-cable-hip-adduction": {
   "motion": "a-cable-hip-adduction"
