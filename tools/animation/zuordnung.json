@@ -4128,7 +4128,7 @@
   "motion": "a-straddle-l-sit"
  },
  "ex-straight-arm-dumbbell-pullover": {
-  "motion": "m-pullover-db-straight"
+  "motion": "a-straight-arm-dumbbell-pullover"
  },
  "ex-straight-arm-pull-down-bar-attachment": {
   "motion": "m-straight-arm-bar"

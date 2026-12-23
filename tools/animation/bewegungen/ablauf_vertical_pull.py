@@ -3064,3 +3064,42 @@ mv('ex-sloper-hanging', _FB,
           G.quader(-0.40, 0.40, FB_WALL, 0.33, 0.0, DH_STEP, G.SCHWARZ)],
    soll={'A': {'schulterR': (None, None, 165)},
          'H': {'ellbogenR': (2, 3), 'knieR': (90, 3), 'schulterR': (None, None, 158)}})
+
+
+# ---------- #2712 Überzug mit gestreckten Armen (Kurzhantel) ----------
+# Wie #2666 quer über der Flachbank (CBP_BASE), Arme gestreckt (Ellbogen 3°): Hantel 115 cm über der Brust → im Bogen
+# bis 50 cm hinter den Kopf → zurück → oben halten.
+SAP_EL = 3.0
+SAP_PSI0 = -7.4105                 # _bis: Griff 115 cm
+SAP_PSI1 = po_psi_at(CBP_BASE, 0.50, SAP_EL, CBP_GX)
+
+
+def sap_pose(e):
+    p, g = po_arms(CBP_BASE, SAP_PSI0 + (SAP_PSI1 - SAP_PSI0) * round(e, 4), SAP_EL, CBP_GX)
+    return db_heads(db_axis(p, g))
+
+
+def sap_poses():
+    def ease(t):
+        return 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'S%d' % f, sap_pose(ease(f / 48))) for f in range(0, 48, 10)]
+    keys.append((48, 'U', sap_pose(1.0)))
+    keys += [(48 + f, 'Z%d' % (48 + f), sap_pose(ease(1 - f / 34))) for f in range(7, 34, 7)]
+    keys += [(82, 'O', sap_pose(0.0)), (106, 'O2', sap_pose(0.0))]
+    return timed(keys, 106)
+
+
+_SAP, _SAP_KEYS = sap_poses()
+mv('ex-straight-arm-dumbbell-pullover', _SAP,
+   ('Quer über der Flachbank, nur die Schultern auf dem Polster (Schultergelenke 56 cm), Becken 35 cm, Füße flach; eine '
+    'Kurzhantel senkrecht, beide Handflächen unter der oberen Scheibe; Arme gestreckt, Hantel 115 cm über der Brust.',
+    {'U': 'Senken: Hantel mit gestreckten Armen im Bogen über das Gesicht bis 50 cm, 59 cm hinter den Schultern.',
+     'O': 'Zurück im selben Bogen über die Brust.',
+     'O2': 'Oben halten.'},
+    'Arme gestreckt, Becken, Füße.',
+    'Ellbogen beugen.'),
+   seq_of(_SAP_KEYS),
+   {'cam': [-3.0, -0.20, 0.75], 'target': [0.0, -0.20, 0.60], 'lens': 32},
+   props=HG['ht_bench']() + db_props(),
+   soll={'A': {'ellbogenR': (3, 3), 'griffR': (None, None, 115)},
+         'U': {'ellbogenR': (3, 3), 'griffR': (None, -59, 50)}})
