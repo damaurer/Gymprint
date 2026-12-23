@@ -4485,7 +4485,7 @@
   "motion": "m-bench-dip-weighted"
  },
  "ex-weighted-crunches": {
-  "motion": "m-crunch-weight"
+  "motion": "a-weighted-crunches"
  },
  "ex-weighted-jump-squat": {
   "motion": "a-weighted-jump-squat"

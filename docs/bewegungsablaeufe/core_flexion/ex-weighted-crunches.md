@@ -13,12 +13,12 @@ Crunch mit Medizinball an der Brust; Unterschenkel liegen auf einer Bank, Hüfte
 
 ## Ausgangsposition
 
-Rückenlage, Gesäß 15 cm vor der Bank, Unterschenkel liegen auf dem Polster, Hüfte 90°, Knie 90°. Ball mit beiden
+Rückenlage, Gesäß 15 cm vor der Bank, Waden liegen auf dem Polster, Hüfte 90°, Knie 100°. Ball mit beiden
 Händen auf dem Brustbein, Ellbogen seitlich am Boden.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Einrollen (0,0–1,2 s):** ausatmen; Brustwirbelsäule 35°, Schultergelenke 8 → 26 cm; Ball steigt mit der Brust.
+1. **Einrollen (0,0–1,2 s):** ausatmen; Brustwirbelsäule 35°, Schultergelenke 9 → 24 cm; Ball steigt mit der Brust.
 2. **Oben (1,2–1,5 s).**
 3. **Ablegen (1,5–3,0 s).**
 
@@ -26,8 +26,8 @@ Händen auf dem Brustbein, Ellbogen seitlich am Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ballmitte | 30 cm | 50 cm | Bogen |
-| Schultergelenk | 8 cm | 26 cm | Bogen |
+| Ballmitte | 30 cm | 43 cm, 11 cm zu den Knien | Bogen |
+| Schultergelenk | 9 cm | 24 cm | Bogen |
 
 ## Bleibt ruhig
 

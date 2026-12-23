@@ -1992,3 +1992,42 @@ mv('ex-w-raise', _WR,
    {'cam': [-1.6, -3.0, 1.30], 'target': [0.0, -0.40, 0.45], 'lens': 32},
    props=[mat(_WR_B)], ground='floor',
    soll={'A': {'huefteR': (90, 2), 'knieR': (0, 3)}, 'R': {'becken_quer': (-20, 3)}, 'M': {'huefteR': (30, 2)}})
+
+
+# ---------- #2485 Crunch mit Gewicht ----------
+# Rückenlage, Waden auf der Flachbank (Polster 44 cm, quer), Hüfte 90°, Knie WCR_KNEE. Medizinball (Ø 30 cm) mit
+# beiden Händen auf dem Brustbein (Mitte WCR_OFF über dem Brustrahmen), Ellbogen seitlich unten. Die Brustwirbelsäule
+# rollt 35° ein (cf_curl), der Ball geht mit der Brust.
+WCR_OFF = 0.2049                               # Ballmitte 30 cm über dem Boden
+WCR_KNEE = 100.0                               # Waden liegen auf dem Polster
+
+
+def wcr_pose(base, e):
+    from ablauf_carry import arm_exact
+    from lib import chest_frame
+    e = round(e, 4)
+    p = cf_curl(base, 0.0, 35.0 * e, head=10.0 * e)
+    p = leg_set(leg_set(p, 'R', 90.0, WCR_KNEE, -70.0), 'L', 90.0, WCR_KNEE, -70.0)
+    O, u, n, x = chest_frame(p, ROOT0)
+    C = [O[i] + WCR_OFF * n[i] for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [C[i] + sx * 0.14 * x[i] for i in range(3)], [sx * 0.3 * x[i] - n[i] for i in range(3)])
+    p.update(BALLx=C[0], BALLy=C[1], BALLz=C[2])
+    return p
+
+
+_WCR_B = cf_base()
+_WCR, _WCR_KEYS = _updown(lambda e: wcr_pose(_WCR_B, e), 29, 7, 36)
+mv('ex-weighted-crunches', _WCR,
+   ('Rückenlage auf der Matte, Waden auf der quer stehenden Flachbank, Oberschenkel senkrecht; Medizinball mit beiden '
+    'Händen auf dem Brustbein, Ellbogen seitlich unten.',
+    {'U12': 'Ausatmen, die Brustwirbelsäule rollt ein, der Ball steigt mit der Brust.',
+     'O': 'Oben: Brust 35° eingerollt, Schultergelenke 24 cm über dem Boden; kurz halten.',
+     'D50': 'Langsam ablegen.'},
+    'Becken, Beine auf der Bank, Ball an der Brust.',
+    'Mit dem Ball nach vorn stoßen; Nacken ziehen.'),
+   seq_of(_WCR_KEYS),
+   {'cam': [-2.6, -1.2, 1.10], 'target': [0.0, -0.40, 0.35], 'lens': 34},
+   props=[mat(_WCR_B)] + G.flachbank(0.0, -0.75, laengs='x')
+   + [{'t': 'ball', 'r': 0.15, 'pt': 'BALL', 'color': '#3A3F4A'}], ground='floor',
+   soll={'A': {'huefteR': (90, 2), 'knieR': (100, 2)}, 'O': {'knieR': (100, 2)}})
