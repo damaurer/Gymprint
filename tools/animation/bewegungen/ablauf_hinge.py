@@ -1139,24 +1139,24 @@ def chain_links(a, b, pitch=0.04, w=None):
     return out
 
 
-def chain_props():
+def chain_props(cx=CH_X):
     out = G.langhantel('BB', scheibe=DB_PLATE)
     for sd, sx in (('L', 1), ('R', -1)):
         for n, dy in (('F', -0.035), ('B', 0.035)):
             for k in range(26):                     # Glieder 4 cm, abwechselnd quer und längs; unter dem Boden verdeckt
                 z0 = 0.012 - k * 0.04
                 if k % 2:
-                    out.append(G.rohr({'at': 'p:BB', 'off': [sx * CH_X, dy, z0 - 0.006]},
-                                      {'at': 'p:BB', 'off': [sx * CH_X, dy, z0 - 0.034]}, 0.007, G.METALL, 0.6))
+                    out.append(G.rohr({'at': 'p:BB', 'off': [sx * cx, dy, z0 - 0.006]},
+                                      {'at': 'p:BB', 'off': [sx * cx, dy, z0 - 0.034]}, 0.007, G.METALL, 0.6))
                 else:
                     for ex in (-0.011, 0.011):
-                        out.append(G.rohr({'at': 'p:BB', 'off': [sx * CH_X + ex, dy, z0 - 0.004]},
-                                          {'at': 'p:BB', 'off': [sx * CH_X + ex, dy, z0 - 0.036]}, 0.005, G.METALL, 0.6))
-        out.append(G.rohr({'at': 'p:BB', 'off': [sx * CH_X, -0.035, 0.012]},
-                          {'at': 'p:BB', 'off': [sx * CH_X, 0.035, 0.012]}, 0.011, G.METALL, 0.6))
+                        out.append(G.rohr({'at': 'p:BB', 'off': [sx * cx + ex, dy, z0 - 0.004]},
+                                          {'at': 'p:BB', 'off': [sx * cx + ex, dy, z0 - 0.036]}, 0.005, G.METALL, 0.6))
+        out.append(G.rohr({'at': 'p:BB', 'off': [sx * cx, -0.035, 0.012]},
+                          {'at': 'p:BB', 'off': [sx * cx, 0.035, 0.012]}, 0.011, G.METALL, 0.6))
         loop = [(-0.05, -0.06), (0.06, -0.10), (0.02, -0.20), (-0.07, -0.16), (-0.05, -0.06)]      # Schlaufe am Boden
         for side in (-1, 1):
-            pts = [[sx * (CH_X + 0.02 + px), side * (0.05 - py) - 0.0, 0.009] for px, py in loop]
+            pts = [[sx * (cx + 0.02 + px), side * (0.05 - py) - 0.0, 0.009] for px, py in loop]
             for a, b in zip(pts, pts[1:]):
                 out += chain_links(a, b)
     return out
@@ -4486,4 +4486,23 @@ mv('ex-sumo-deadlift-with-bands', _SUB,
    seq_of(_SUB_KEYS),
    {'cam': [-1.9, -3.1, 1.50], 'target': [0.0, 0.0, 0.70], 'lens': 28},
    props=G.langhantel('BB', scheibe=RD_PLATE) + sub_bands(),
+   ground='none', soll={'A': {'rumpf': (35, 2), 'knieR': (100, 3)}, 'O': {'knieR': (3, 3)}})
+
+
+# ---------- #2579 Sumo-Kreuzheben mit Ketten ----------
+# Bewegung wie #2578 (Sumo, Fersen 85 cm, su_poses); je Seite eine 10-kg-Kette mit der Mitte über die Hülse außen an
+# der Scheibe (±0,90) wie chain_props: zwei Stränge hängen bis zum Boden, der Rest liegt in Schlaufen daneben.
+_SCH, _SCH_KEYS = su_poses(SU85_LOW, 46, 10, 50, top=SU85_TOP, x=0.425)
+mv('ex-sumo-deadlift-with-chains', _SCH,
+   ('Langhantel 2 × 20 kg 22,5 cm hoch über der Fußmitte; je Seite eine 10-kg-Kette mit der Mitte über die Hülse außen '
+    'an der Scheibe, die Enden liegen am Boden. Breiter Stand, Fersen 85 cm, Fußspitzen 45° außen; Hände 35 cm '
+    'auseinander innen an den Beinen, Arme senkrecht, Rumpf 35° vor.',
+    {'U18': 'Knie und Hüfte strecken gleichzeitig; die Ketten heben sich Glied für Glied vom Boden.',
+     'O': 'Oben: aufrecht, Stange 76 cm; je zwei Stränge hängen frei.',
+     'D72': 'Absenken: die Ketten legen sich wieder ab.'},
+    'Ketten außen.',
+    'Ketten schlagen gegen die Scheiben.'),
+   seq_of(_SCH_KEYS),
+   {'cam': [-1.9, -3.1, 1.20], 'target': [0.0, 0.0, 0.60], 'lens': 28},
+   props=chain_props(0.90),
    ground='none', soll={'A': {'rumpf': (35, 2), 'knieR': (100, 3)}, 'O': {'knieR': (3, 3)}})

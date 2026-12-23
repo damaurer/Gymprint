@@ -18,7 +18,7 @@ Wie [Sumo-Kreuzheben](ex-sumo.md); Ketten liegen außen neben den Scheiben am Bo
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Heben (0,0–1,9 s):** Ketten heben sich, oben je 2 × 50 cm frei.
+1. **Heben (0,0–1,9 s):** Ketten heben sich, oben hängen je zwei Stränge 76 cm frei bis zum Boden.
 2. **Oben (1,9–2,3 s).**
 3. **Absenken (2,3–4,4 s).**
 
@@ -26,7 +26,7 @@ Wie [Sumo-Kreuzheben](ex-sumo.md); Ketten liegen außen neben den Scheiben am Bo
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht |
+| Stange | 22,5 cm | 76 cm | senkrecht |
 
 ## Bleibt ruhig
 
