@@ -51,9 +51,41 @@ SOLL = {}
 
 def mv(slug, poses, spec, seq, cam, props=(), ground='none', soll=None):
     mid = 'a-' + slug[3:]
-    M[mid] = dict(cam, anchor=ROOT0, ground=ground, hold='none', props=list(props), poses=poses, seq=seq, slug=slug)
+    M[mid] = dict(cam, anchor=ROOT0, ground=ground, hold='none', props=list(props), poses=poses, seq=seq,
+                  slug=slug)
     SPEC[mid] = {'start': spec[0], 'pose': spec[1], 'ruhig': spec[2], 'boden': spec[3]}
     SOLL[mid] = soll or {}
+
+
+def _closest(ref, v):
+    """Gleiche Drehung wie v (Rz·Ry·Rx), Winkel so nah wie möglich an ref: (x, y, z) ≡ (x+180, 180−y, z+180) und
+    jeder Winkel modulo 360."""
+    def near(a, r):
+        return a + 360.0 * round((r - a) / 360.0)
+    best = None
+    for c in (v, [v[0] + 180.0, 180.0 - v[1], v[2] + 180.0]):
+        w = [round(near(c[i], ref[i]), 2) for i in range(3)]
+        d = max(abs(w[i] - ref[i]) for i in range(3))
+        if best is None or d < best[0]:
+            best = (d, w)
+    return best[1]
+
+
+def unwrap(poses, seq):
+    """Der Renderer blendet die Winkel linear über; springt eine Darstellung zwischen zwei Posen (gleiche Drehung,
+    andere Winkel), dreht sich der Knochen unterwegs. Darum entlang der Folge je Pose die Darstellung wählen, die der
+    vorigen am nächsten liegt."""
+    out = {k: dict(v) for k, v in poses.items()}
+    done = {seq[0][0]}
+    for a, b, *_ in seq:
+        if b in done:
+            continue
+        done.add(b)
+        for k, v in out[b].items():
+            r = out[a].get(k)
+            if isinstance(v, list) and len(v) == 3 and isinstance(r, list) and len(r) == 3:
+                out[b][k] = _closest(r, v)
+    return out
 
 
 # ---------- Vektoren ----------
@@ -102,7 +134,7 @@ def set_palm(p, sd, want):
     a = _n([want[i] - _dot(want, f) * f[i] for i in range(3)])
     c = _n([cur[i] - _dot(cur, f) * f[i] for i in range(3)])
     deg = math.degrees(math.atan2(_dot(_cross(c, a), f), _dot(c, a)))
-    return turn_about(p, ['forearm' + sd, 'hand' + sd], f, deg)
+    return forearm_like_hand(turn_about(p, ['forearm' + sd, 'hand' + sd], f, deg), sd)
 
 
 def _medial(sd, f, sup):
@@ -138,6 +170,33 @@ def curl_arm(p, sd, flex, turn=0.0, upper=None, bend=None, fwd=0.0, out=0.0, wri
     q = set_palm(q, sd, want)
     if wrist:
         q = bend_wrist(q, sd, wrist)
+    return q
+
+
+def _rot_between(a, b):
+    """Kleinste Drehung (Matrix) von Richtung a nach b."""
+    a, b = _n(a), _n(b)
+    v, c = _cross(a, b), _dot(a, b)
+    if c < -0.999999:
+        raise ValueError('entgegengesetzt')
+    K = [[0.0, -v[2], v[1]], [v[2], 0.0, -v[0]], [-v[1], v[0], 0.0]]
+    K2 = [[sum(K[i][k] * K[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return [[(1.0 if i == j else 0.0) + K[i][j] + K2[i][j] / (1.0 + c) for j in range(3)] for i in range(3)]
+
+
+def forearm_like_hand(p, sd):
+    """Unterarm in derselben Drehlage wie die Hand (wie in der Ruhelage zueinander), nur auf seine Richtung gebracht.
+    dir_to wählt die Drehung um die Längsachse bei fast entgegengesetzter Richtung sprunghaft; ohne diesen Abgleich
+    verdreht sich der Unterarm zwischen zwei Posen gegen die Hand (bis 140° in vier Bildern)."""
+    from lib import _matrix, _skeleton, _angles
+    e, w = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+    f = [w[i] - e[i] for i in range(3)]
+    Rh = _matrix('hand' + sd, p['hand' + sd])
+    m = _skeleton()['forearm' + sd]['m']
+    d0 = [sum(Rh[i][k] * m[k][1] for k in range(3)) for i in range(3)]
+    Q = _rot_between(d0, f)
+    Rf = [[sum(Q[i][k] * Rh[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    q = dict(p, **{'forearm' + sd: _angles('forearm' + sd, Rf)})
     return q
 
 
@@ -192,7 +251,7 @@ def track(at, start, segs, step=4):
             k = max(1, round(n / step))
             for j in range(1, k):
                 t = 0.5 - 0.5 * math.cos(math.pi * j / k)
-                keys.append((f + round(n * j / k), '%s%d' % (name, j), at(mix(v, w, t))))
+                keys.append((f + round(n * j / k), '%s_%d' % (name, j), at(mix(v, w, t))))   # '_': nie gleich einem Haltenamen wie O2
         f += n
         last = i == len(segs) - 1
         if not (last and w == v0):
@@ -650,14 +709,24 @@ def tf_pose(phase, vr, vl=None):
     return tf_arm(p, 'L', phase, vr if vl is None else vl)
 
 
+def tf_turn():
+    p = ef_stand()
+    a = math.radians(TF_IN)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = curl_arm(p, sd, 0.0, 90.0, bend=[-sx * math.sin(a), -math.cos(a), 0.0], out=SC_OUT / 2)
+    return p
+
+
 def tf_keys():
     """Quer abwechselnd je Arm 1 s (beide zugleich träfen sich die Hanteln vor der Brust), dann No-Money mit beiden."""
     keys, f = [], 0
     for phase, name in (('up', 'U'), ('pro', 'P')):
         for sd in 'RL':
-            for t, v in ((0, 0.0), (4, 0.35), (8, 0.85), (10, 1.0), (12, 1.0), (16, 0.75), (20, 0.25)):
+            for t, v in ((0, 0.0), (4, 0.35), (8, 0.85), (10, 1.0), (12, 1.0), (15, 0.7), (18, 0.15)):
                 tag = {0: 'A', 10: 'O'}.get(t, str(t))
                 keys.append((f + t, name + sd + tag, tf_pose(phase, v, 0.0) if sd == 'R' else tf_pose(phase, 0.0, v)))
+            if sd == 'L':       # Griffwechsel mit hängenden Armen über den Neutralgriff (180° nicht in einem Schritt)
+                keys.append((f + 21, name + 'X', tf_turn()))
             f += 24
     keys.append((f, 'N0', tf_pose('up', 0.0)))
     for t, name, v in ((8, 'N90', 0.0), (14, 'N1', 0.5), (20, 'NO', 1.0), (26, 'NO2', 1.0), (32, 'N2', 0.5),
@@ -988,3 +1057,4 @@ mv('ex-cable-hammer-curls-rope-attachment', _KH,
    + HP['rope_props']('RC'),
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'O': {'ellbogenR': KH_FLEX, 'ellbogenL': KH_FLEX, 'griffR': {'xyz': (None, None, 136 + STAND_DZ), 'tol': 4}}})
+
