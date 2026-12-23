@@ -3790,3 +3790,43 @@ mv('ex-romanian-deadlift-single-leg', _SL,
    {'cam': [-3.4, -1.0, 1.00], 'target': [0.0, 0.05, 0.75], 'lens': 32},
    props=[{'t': 'dumbbells', 'hand': 'R', 'axis': 'y'}], ground='none',
    soll={'A': {'knieL': (15, 2)}, 'O': {'knieL': (15, 2), 'rumpf': (80, 3), 'knieR': (0, 3)}})
+
+
+# ---------- #2563 Glute Kickback mit Miniband im Vierfüßlerstand ----------
+# Vierfüßlerstand (kq_leg/quad_stance); das rechte Bein streckt aus Knie 90° unter der Hüfte nach hinten oben, bis es
+# gestreckt waagrecht steht (Hüfte = Rumpfneigung − 90°). Miniband um den rechten Mittelfuß (Pose-Punkt MF), beide
+# Enden unter den Handflächen.
+def rbk_pose(e):
+    from ablauf_hip_abduction import QA_LEAN
+    from lib import fk
+    e = round(e, 4)
+    p = kq_leg('R', QA_LEAN - 90.0 * e, 90.0 * (1 - e))
+    a, t = fk(p, ROOT0)['footR']
+    m = [a[i] + 0.45 * (t[i] - a[i]) for i in range(3)]
+    return dict(p, MFx=m[0], MFy=m[1], MFz=m[2])
+
+
+def rbk_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, rbk_pose(c(f / 19))) for f in (0, 5, 10, 14)]
+    keys.append((19, 'O', rbk_pose(1.0)))
+    keys.append((29, 'O2', rbk_pose(1.0)))
+    keys += [(f, 'D%d' % f, rbk_pose(1 - c((f - 29) / 34))) for f in (37, 46, 54)]
+    return timed(keys, 63)
+
+
+_RBK, _RBK_KEYS = rbk_poses()
+mv('ex-rubber-band-glute-kickback', _RBK,
+   ('Vierfüßlerstand auf der Matte; Miniband um den rechten Mittelfuß, beide Enden unter den Handflächen, leicht '
+    'gespannt.',
+    {'U10': 'Die rechte Ferse stößt nach hinten oben, das Knie streckt; das Band dehnt sich.',
+     'O': 'Oben: Bein gestreckt waagrecht auf Hüfthöhe; kurz halten.',
+     'D46': 'Zurück unter die Hüfte.'},
+    'Rücken, Becken.',
+    'Hohlkreuz.'),
+   seq_of(_RBK_KEYS),
+   {'cam': [-2.6, -0.6, 0.75], 'target': [0.0, 0.05, 0.40], 'lens': 30},
+   props=[G.matte((0.0, -0.05), laengs='y')] + [{'t': 'line', 'from': 'p:MF', 'to': 'hand' + sd, 'r': 0.007,
+                                                  'color': '#C8323A'} for sd in 'LR'],
+   ground='floor',
+   soll={'A': {'knieR': (90, 3)}, 'O': {'knieR': (0, 3)}})

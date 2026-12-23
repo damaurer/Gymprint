@@ -3287,7 +3287,7 @@
   "motion": "m-suspension-row"
  },
  "ex-rubber-band-glute-kickback": {
-  "motion": "m-kickback-band"
+  "motion": "a-rubber-band-glute-kickback"
  },
  "ex-run-interval-training": {
   "motion": "a-run-interval-training"
