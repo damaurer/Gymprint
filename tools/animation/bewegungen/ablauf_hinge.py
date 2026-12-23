@@ -534,3 +534,70 @@ mv('ex-backext', _HX,
    {'cam': [-3.2, -1.0, 1.10], 'target': [0.0, -0.10, 0.80], 'lens': 32},
    props=hx_props(_HX['A']), ground='none',
    soll={'A': {'rumpf': (45, 2), 'huefteR': (0, 3)}, 'O': {'huefteR': (85, 3)}})
+
+
+# ---------- #2495 Good Morning mit Band ----------
+# Loop-Band um den Pfosten eines Power Racks (40 cm hoch, 100 cm hinter der Figur), läuft zwischen den Beinen nach vorn
+# hoch zu den Händen vor den Schultern und um den Nacken (Pose-Punkte NK, SL/SR, HL/HR, CR zwischen den Beinen).
+# Stand Fersen 45 cm, Knie 10°; Hüftbeuge: Gesäß 30 cm zurück, Rumpf 0 → 90° vor.
+GB_POST = (0.0, 1.0, 0.40)
+GB_LEAN = 85.5                                  # gemessen Rumpf 90°
+
+
+def gb_pose(e):
+    from ablauf_carry import arm_exact
+    from lib import chest_frame, fk
+    e = round(e, 4)
+    p = OL['st_body'](10.0, GB_LEAN * e, KS_X, KS_OUT, 0.30 * e)
+    O, u, n, x = chest_frame(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        t = [S[i] + 0.10 * n[i] - 0.07 * u[i] - sx * 0.06 * x[i] for i in range(3)]
+        p = arm_exact(p, sd, t, [sx * 0.4 * x[i] - u[i] + 0.5 * n[i] for i in range(3)])
+    f = fk(p, ROOT0)
+    S = {sd: f['upperarm' + sd][0] for sd in 'LR'}
+    m = [(S['L'][i] + S['R'][i]) / 2 for i in range(3)]
+    pts = {'NK': [m[i] - 0.07 * n[i] + 0.09 * u[i] for i in range(3)]}
+    for sd in 'LR':
+        pts['S' + sd] = [S[sd][i] + 0.07 * u[i] - 0.01 * n[i] for i in range(3)]
+        h0, h1 = f['hand' + sd]
+        pts['H' + sd] = [h0[i] + 0.45 * (h1[i] - h0[i]) for i in range(3)]
+    hc = [(f['thighL'][0][i] + f['thighR'][0][i]) / 2 for i in range(3)]
+    pts['CR'] = [0.0, hc[1], hc[2] - 0.22]
+    for k, v in pts.items():
+        p.update({k + a: v[i] for i, a in enumerate('xyz')})
+    return p
+
+
+def gb_props():
+    band = '#2F6FD0'
+    out = G.rack(0.6375, GB_POST[1] - 0.0375)
+    for a, b in (('NK', 'SL'), ('NK', 'SR'), ('SL', 'HL'), ('SR', 'HR'), ('HL', 'CR'), ('HR', 'CR')):
+        out.append(G.rohr('p:' + a, 'p:' + b, 0.010, band))
+    out.append(G.rohr('p:CR', list(GB_POST), 0.012, band))
+    return out
+
+
+def gb_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, gb_pose(c(f / 34))) for f in (0, 7, 14, 21, 28)]
+    keys.append((34, 'O', gb_pose(1.0)))
+    keys += [(f, 'D%d' % f, gb_pose(1 - c((f - 34) / 34))) for f in (41, 48, 55, 62)]
+    keys.append((68, 'T', gb_pose(0.0)))
+    return timed(keys, 78)
+
+
+_GB, _GB_KEYS = gb_poses()
+mv('ex-band-good-morning-pull-through', _GB,
+   ('Stand mit dem Rücken zum Rack, Fersen 45 cm, Knie 10°; das Band läuft vom Pfosten (40 cm) zwischen den Beinen '
+    'nach vorn und um den Nacken, die Hände halten es vor den Schultern.',
+    {'U14': 'Gesäß nach hinten, der Rumpf neigt sich mit geradem Rücken vor.',
+     'O': 'Unten: Rumpf 90° vor, Gesäß 30 cm zurück.',
+     'D48': 'Hüfte nach vorn strecken, das Band dehnt sich.',
+     'T': 'Oben aufrecht.'},
+    'Knie leicht gebeugt, Rücken gerade.',
+    'Kniebeuge.'),
+   seq_of(_GB_KEYS),
+   {'cam': [-3.2, 0.10, 0.95], 'target': [0.0, 0.10, 0.85], 'lens': 32},
+   props=gb_props(), ground='floor',
+   soll={'A': {'knieR': (10, 3), 'rumpf': (0, 3)}, 'O': {'rumpf': (90, 3), 'knieR': (10, 3)}})

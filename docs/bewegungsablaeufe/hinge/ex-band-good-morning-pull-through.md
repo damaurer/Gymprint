@@ -26,7 +26,7 @@ Stand, Fersen 45 cm, Knie 10°; Band liegt um den Nacken, Hände halten es vor d
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Nacken | 145 cm | 92 cm, 45 cm vor | Bogen |
+| Nacken | 147 cm | 87 cm, 20 cm vor | Bogen |
 
 ## Bleibt ruhig
 
