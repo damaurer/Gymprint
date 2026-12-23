@@ -2916,3 +2916,31 @@ mv('ex-seated-dumbbell-curl', _SDC,
    soll={'A': {'ellbogenR': (0, 3), 'schulterR': {'xyz': (None, None, 105), 'tol': 3},
                'griffR': {'xyz': (None, None, 43), 'tol': 3}},
          'O': {'ellbogenR': SD_FLEX, 'griffR': {'xyz': (None, None, 101), 'tol': 2}}})
+
+
+# ---------- #2882 Kurzhantelcurl im Sitz nach außen ----------
+# Wie #2881; gebeugt wird fast in der Seitebene (80° aus der Vorwärtsrichtung nach außen) bis 123°: Hanteln 100 cm,
+# 30 cm außerhalb der Schultern.
+SDI_FLEX, SDI_BEND = 123.0, 80.0
+
+
+def sdi_pose(v):
+    p = bench_sit(0.0)
+    a = math.radians(SDI_BEND)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = curl_arm(p, sd, SDI_FLEX * v, 0.0, out=SD_OUT, bend=[sx * math.sin(a), -math.cos(a), 0.0])
+    return p
+
+
+_SDI, _SDI_SEQ = track(sdi_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-seated-dumbbell-inner-biceps-curl', _SDI,
+   ('Sitz am Ende der Flachbank (44 cm), Füße flach; Arme hängen gestreckt neben der Bank, 15° abgespreizt, '
+    'Handflächen nach vorn; Kurzhanteln 10 kg, Griffe 43 cm.',
+    {'O': 'Beide Ellbogen beugen nach außen auf 123°, die Hanteln steigen im Bogen bis 100 cm, 30 cm außerhalb der '
+          'Schultern; kurz halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Ellbogen, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_SDI_SEQ), cam_front_right(25, 1.00, dist=3.0, target=(0.0, 0.0, 0.75)),
+   props=G.flachbank(0.0, 0.50) + dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 43), 'tol': 3}},
+         'O': {'ellbogenR': SDI_FLEX, 'griffR': {'xyz': (-16.5 - 30, None, 100), 'tol': 3}}})

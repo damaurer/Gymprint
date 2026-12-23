@@ -3379,7 +3379,7 @@
   "motion": "a-seated-dumbbell-curl"
  },
  "ex-seated-dumbbell-inner-biceps-curl": {
-  "motion": "m-curl-seated"
+  "motion": "a-seated-dumbbell-inner-biceps-curl"
  },
  "ex-seated-dumbbell-palms-down-wrist-curl": {
   "motion": "m-wrist-curl-seated"
