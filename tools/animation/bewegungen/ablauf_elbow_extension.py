@@ -2957,3 +2957,43 @@ mv('ex-standing-low-pulley-one-arm-triceps-extension', _LP,
    props=G.mit_seil(_lp_t, math.dist(LP_ROLLE, world(grip(_LP['A'], 'L')))) + [CX['d_griff']('L')],
    soll={'A': {'ellbogenL': (0, 2), 'griffL': (None, None, 205)},
          'O': {'griffL': (None, None, 150)}})
+
+
+# ---------- #2789 Einarmiges Trizepsstrecken stehend mit Kurzhantel ----------
+# Stand hüftbreit; rechter Arm senkrecht gestreckt, Kurzhantel (10 kg) quer, Handfläche nach vorn (205 cm, Beschreibung
+# 203 berichtigt); linke Hand an der Hüfte. Der Oberarm bleibt senkrecht, der Unterarm senkt die Hantel hinter dem Kopf
+# zur linken Schulter (Griff 150 cm).
+def hip_hand(p, sd='L'):
+    sx = 1 if sd == 'L' else -1
+    H = joint(p, 'thigh' + sd)
+    return CA['arm_exact'](p, sd, [sx * 0.19, H[1] + 0.02, H[2] + 0.07], [sx * 1.0, 0.6, 0.0])
+
+
+def sod_axis(p, sd='R'):
+    E, H = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+    f = CX['_norm']([H[i] - E[i] for i in range(3)])
+    return CX['_norm']([1.0 - f[0] * f[0], -f[0] * f[1], -f[0] * f[2]])
+
+
+def sod_pose(e, low=None):
+    p = st_body()
+    elbow = round((SOD_LOW if low is None else low) * e, 3)
+    p = CX['fly_upper'](p, 'R', CX['_norm']([-0.03, 0.0, 1.0]), elbow, CX['_norm']([0.6, 1.0, 0.0]))
+    p = CA['twist_arms'](p, 0.0, 'R')
+    p = hip_hand(p)
+    return one_db(p, world(grip(p)), sod_axis(p), pre='DB', half=0.06, head=0.06)
+
+
+SOD_LOW = bis(lambda a: grip(sod_pose(1.0, a))[2] - 150.0, 90, 175)
+_SOD, _SOD_KEYS = _updown(sod_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-standing-one-arm-dumbbell-triceps-extension', _SOD,
+   ('Stand hüftbreit; rechter Arm senkrecht gestreckt, Kurzhantel (10 kg) quer, Handfläche nach vorn '
+    f'({grip(_SOD["A"])[2]:.0f} cm); linke Hand an der Hüfte.',
+    {'O': 'Der Oberarm bleibt senkrecht; der Unterarm senkt die Hantel hinter dem Kopf zur linken Schulter (150 cm).',
+     'A': 'Strecken bis über den Kopf.'},
+    'Rechter Oberarm, Rumpf, Beine, linke Hand an der Hüfte.', 'Füße am Boden.'),
+   seq_of(_SOD_KEYS),
+   {'cam': [-2.6, 2.0, 1.60], 'target': [0.0, 0.10, 1.35], 'lens': 34},
+   props=one_db_props('DB', 0.05),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)},
+         'O': {'griffR': (None, None, 150)}})

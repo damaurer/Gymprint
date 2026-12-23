@@ -13,7 +13,8 @@ Eine [Kurzhantel](../geraete/kurzhantel.md) 10 kg.
 
 ## Ausgangsposition
 
-Stand; rechter Arm gestreckt senkrecht, Hantel 203 cm, Handfläche nach vorn; linke Hand an der Hüfte.
+Stand hüftbreit; rechter Arm gestreckt senkrecht, Hantel quer, 205 cm (Schultergelenke 144 cm plus Arm), Handfläche nach
+vorn; linke Hand an der Hüfte.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
@@ -25,7 +26,7 @@ Stand; rechter Arm gestreckt senkrecht, Hantel 203 cm, Handfläche nach vorn; li
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 203 cm | 150 cm, hinter dem Kopf | Halbkreis |
+| Hantel | 205 cm | 150 cm, hinter dem Kopf | Bogen um den Ellbogen |
 
 ## Bleibt ruhig
 

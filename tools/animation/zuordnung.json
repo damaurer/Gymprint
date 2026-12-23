@@ -4048,7 +4048,7 @@
   "motion": "m-curl-preacher-stand-one"
  },
  "ex-standing-one-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-overhead-one"
+  "motion": "a-standing-one-arm-dumbbell-triceps-extension"
  },
  "ex-standing-overhead-barbell-triceps-extension": {
   "motion": "m-tri-overhead"
