@@ -2662,3 +2662,47 @@ mv('ex-kettlebell-sumo-deadlift', _KSD,
    {'cam': [-1.7, -3.0, 0.90], 'target': [0.0, -0.05, 0.60], 'lens': 32},
    props=ks_props(KD_GREEN), ground='none',
    soll={'G': {'rumpf': (30, 3), 'ellbogenR': (2, 3)}, 'O': {'knieR': (2, 3)}})
+
+
+# ---------- #2541 Kickstand-RDL ----------
+# Wie Hip Hinge (#2528, lb_pull: Stange mit gestreckten Armen über der Fußmitte), Langhantel 2 × 10 kg (Ø 33 cm). Der
+# linke Fuß steht nur auf dem Ballen (Pose-Punkt-frei über ankle_to): Ballen 20 cm hinter der rechten Ferse und 15 cm
+# links vom rechten Fuß, Fuß steil.
+KK_BALL = (0.025, 0.26, 0.030)
+KK_PLATE = (0.165, 0.035, '#2E7D4F')
+
+
+def kk_pose(e):
+    from ablauf_lib import ankle_to
+    e = round(e, 4)
+    p = OL['lb_pull'](15.0, 72.0 * e, 0.25 * e, gx=0.26)
+    a = math.radians(60.0)
+    d = [0.0, -math.cos(a), -math.sin(a)]
+    t = [KK_BALL[i] - 0.15 * d[i] for i in range(3)]
+    return ankle_to(p, 'L', t, pole=(0.1, -1.0, 0.0), foot=d)
+
+
+def kk_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, kk_pose(c(f / 53))) for f in (0, 11, 21, 32, 42)]
+    keys.append((53, 'O', kk_pose(1.0)))
+    keys += [(f, 'D%d' % f, kk_pose(1 - c((f - 53) / 43))) for f in (62, 70, 79, 87)]
+    keys.append((96, 'T', kk_pose(0.0)))
+    return timed(keys, 106)
+
+
+_KK, _KK_KEYS = kk_poses()
+mv('ex-kickstand-rdl', _KK,
+   ('Rechter Fuß flach, Knie 15°; linker Fuß 20 cm hinter der rechten Ferse und 15 cm seitlich, nur auf dem Ballen. '
+    'Langhantel 2 × 10 kg mit gestreckten Armen an den Oberschenkeln, Obergriff 52 cm.',
+    {'U21': 'Wie das rumänische Kreuzheben auf dem rechten Bein: Hüfte zurück, Rumpf neigt vor, Stange gleitet an den '
+            'Beinen.',
+     'O': 'Unten: Rumpf 75° vor, Stange unter den Knien; der linke Fuß bleibt auf dem Ballen.',
+     'D70': 'Aufrichten.',
+     'T': 'Oben kurz stehen.'},
+    'Becken waagrecht, linker Fuß.',
+    'Becken dreht auf.'),
+   seq_of(_KK_KEYS),
+   {'cam': [-3.2, -1.0, 0.95], 'target': [0.0, 0.0, 0.70], 'lens': 30},
+   props=G.langhantel('BB', scheibe=KK_PLATE), ground='none',
+   soll={'A': {'knieR': (15, 3)}, 'O': {'rumpf': (75, 3), 'knieR': (15, 3)}})
