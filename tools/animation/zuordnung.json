@@ -893,7 +893,7 @@
   "motion": "a-cleanjerk"
  },
  "ex-clock-push-up": {
-  "motion": "m-pushup-clock"
+  "motion": "a-clock-push-up"
  },
  "ex-clockwise-neck-circles": {
   "motion": "m-neck-circles-cw"

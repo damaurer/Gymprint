@@ -1528,3 +1528,144 @@ mv('ex-clap-push-up', _CL,
     'Hüfte knickt nicht; keine Landung auf gestreckten Armen.'),
    [[k, _CL_KEYS[(i + 1) % len(_CL_KEYS)][0], f] for i, (k, f) in enumerate(_CL_KEYS)],
    {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})
+
+
+# ---------- #2937 Uhr-Liegestütz ----------
+# Liegestütz wie ex-pushup: Hände flach 55 cm auseinander (Handmitten), Handgelenke unter den Schultern, Körper als Brett
+# von den Fußballen (pike); unten Schultergelenke 30 cm (Brust 8 cm über dem Boden). Danach dreht der Körper als Brett
+# 20° um die Mitte der Füße nach rechts; die rechte Hand setzt zuerst um, dann die linke (je 6 cm angehoben).
+CPU_HX = 0.275
+CPU_TURN = -20.0                         # Grad um die Hochachse; negativ = Hände wandern zur rechten Seite (−x)
+CPU_LIFT = 0.06
+CPU_DIP = 0.12                           # Anteil des Liegestützes, um den der Körper beim Drehen nachgibt
+
+
+def cpu_base(alpha):
+    from ablauf_anti_extension import pike
+    return pike(alpha, 0, head=90 - alpha + 12)
+
+
+def _cpu_feet(p):
+    a, b = joint(p, 'footL'), joint(p, 'footR')
+    return [(a[i] + b[i]) / 2 for i in range(3)]
+
+
+CPU_C = _cpu_feet(cpu_base(20.0))         # Drehpunkt: Mitte der Sprunggelenke (bleibt bei jeder Neigung)
+
+
+def _cpu_rot(v, th, about=None):
+    c, s = math.cos(math.radians(th)), math.sin(math.radians(th))
+    o = about or [0.0, 0.0, 0.0]
+    x, y = v[0] - o[0], v[1] - o[1]
+    return [o[0] + c * x - s * y, o[1] + s * x + c * y, v[2]]
+
+
+CPU_OFF = 0.072                          # Griffmitte vor dem Handgelenk bei flacher Hand (wie BDF_WRIST)
+
+
+def cpu_grip(sd, hand_y):
+    """Griffmitte der flachen Hand (Drehung 0), Handgelenk bei hand_y."""
+    sx = 1 if sd == 'L' else -1
+    return [sx * CPU_HX, hand_y - CPU_OFF, 0.05]
+
+
+def cpu_place(alpha, th):
+    """Brett mit Neigung alpha, um th um die Füße gedreht (Füße bleiben)."""
+    from lib import tilt
+    p = tilt(cpu_base(alpha), gz=th)
+    f = _cpu_feet(p)
+    return dict(p, dx=p['dx'] + CPU_C[0] - f[0], dy=p['dy'] + CPU_C[1] - f[1], dz=p['dz'] + CPU_C[2] - f[2])
+
+
+def cpu_hands(p, th, hand_y, phi, lift, bend=0.0):
+    from ablauf_lib import hand_to
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = _cpu_rot(cpu_grip(sd, hand_y), phi[sd], CPU_C)
+        g[2] += lift[sd]
+        pole = _cpu_rot([sx * 1.0, 1.0, 1.0 + bend], th)
+        hd = _cpu_rot([0.0, -1.0, -0.02], phi[sd])
+        p = hand_to(p, sd, g, pole, hand=hd)
+    return p
+
+
+def cpu_top_alpha():
+    """Neigung, bei der die Arme auf den flachen Händen gestreckt sind (Handgelenke unter den Schultergelenken)."""
+    import messung
+    lo, hi = 12.0, 32.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        p = cpu_base(m)
+        hy = joint(p, 'upperarmR')[1]
+        q = cpu_hands(p, 0.0, hy, {'L': 0.0, 'R': 0.0}, {'L': 0.0, 'R': 0.0})
+        w = messung.winkel(q, ROOT0)[0]
+        e = max(w['ellbogenR'], w['ellbogenL'])
+        lo, hi = (m, hi) if e > 4.0 else (lo, m)
+    return lo
+
+
+CPU_TOP = round(cpu_top_alpha(), 3)
+CPU_HY = joint(cpu_base(CPU_TOP), 'upperarmR')[1]
+
+
+def cpu_bottom_alpha():
+    lo, hi = 3.0, CPU_TOP
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (lo, m) if joint(cpu_base(m), 'upperarmR')[2] > 0.30 else (m, hi)
+    return m
+
+
+CPU_BOT = round(cpu_bottom_alpha(), 3)
+
+
+def cpu_pose(e=0.0, th=0.0, phi=None, lift=None):
+    """e: 0 oben, 1 unten (Liegestütz); th: Drehung des Körpers; phi/lift je Hand."""
+    a = CPU_TOP + (CPU_BOT - CPU_TOP) * e
+    phi = phi or {'L': th, 'R': th}
+    lift = lift or {'L': 0.0, 'R': 0.0}
+    return cpu_hands(cpu_place(a, th), th, CPU_HY, phi, lift)
+
+
+def cpu_poses():
+    keys = [(0, 'A', cpu_pose())]
+    for f in range(5, 29, 5):
+        keys.append((f, 'D%d' % f, cpu_pose(0.5 - 0.5 * math.cos(math.pi * f / 29))))
+    keys += [(29, 'B', cpu_pose(1.0)), (34, 'B2', cpu_pose(1.0))]
+    for f in range(38, 53, 4):
+        keys.append((f, 'U%d' % f, cpu_pose(0.5 + 0.5 * math.cos(math.pi * (f - 34) / 19))))
+    keys.append((53, 'T', cpu_pose()))
+    keys.append((58, 'T2', cpu_pose()))
+    # 58–86 Drehen: der Körper dreht stetig, die Hände setzen in vier Schritten um (rechts, links, rechts, links, je 10°);
+    # dabei sinkt der Körper leicht (Ellbogen geben nach), damit die Stützhand auch seitlich versetzt am Boden bleibt.
+    steps = (('R', 0.0, 61, 67), ('L', 0.0, 66, 72), ('R', -10.0, 72, 78), ('L', -10.0, 77, 83))
+    for f in range(60, 86, 2):
+        u = (f - 58) / 28.0
+        th = CPU_TURN * (0.5 - 0.5 * math.cos(math.pi * u))
+        ph, lf = {}, {'L': 0.0, 'R': 0.0}
+        for sd in 'LR':
+            ph[sd] = 0.0
+            for s_, a0, f0, f1 in steps:
+                if s_ != sd or f < f0:
+                    continue
+                v = min(1.0, (f - f0) / (f1 - f0))
+                ph[sd] = a0 - 10.0 * (0.5 - 0.5 * math.cos(math.pi * v))
+                if v < 1.0:
+                    lf[sd] = CPU_LIFT * math.sin(math.pi * v)
+        keys.append((f, 'R%d' % f, cpu_pose(CPU_DIP * math.sin(math.pi * u), th, ph, lf)))
+    keys.append((86, 'E', cpu_pose(0.0, CPU_TURN)))
+    return timed(keys, 86)
+
+
+_CPU, _CPU_KEYS = cpu_poses()
+mv('ex-clock-push-up', _CPU,
+   ('Liegestütz: Hände flach 55 cm auseinander, Handgelenke unter den Schultern, Arme gestreckt, Körper von den '
+    'Fußballen bis zum Kopf eine Linie (Schultergelenke 58 cm).',
+    {'B': 'Liegestütz: der Körper sinkt als Brett, bis die Brust 8 cm über dem Boden ist (Schultergelenke 30 cm), '
+          'Ellbogen 45° vom Rumpf nach hinten außen; hoch.',
+     'T': 'Oben, Arme gestreckt.',
+     'E': 'Weiterdrehen: der Körper dreht als Brett 20° um die Füße nach rechts, die Hände setzen abwechselnd um '
+          '(rechts, links, rechts, links), je Hand 42 cm auf einem Kreisbogen um die Füße.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch.'),
+   seq_of(_CPU_KEYS),
+   {'cam': [-2.8, -0.70, 0.40], 'target': [0.0, -0.70, 0.30], 'lens': 32}, ground='floor')
