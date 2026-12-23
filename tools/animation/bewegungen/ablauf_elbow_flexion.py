@@ -3364,3 +3364,34 @@ mv('ex-standing-one-arm-dumbbell-curl-over-incline-bench', _OBC,
    props=G.hantelbank(60, 0, OBC_PIVOT) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 76), 'tol': 3}},
          'O': {'ellbogenR': OBC_FLEX, 'griffR': {'xyz': (None, None, round(100 * OBC_S[2])), 'tol': 2}}})
+
+
+# ---------- #2901 Handgelenkcurl hinter dem Rücken im Stand ----------
+# Stand, Fersen 30 cm; Arme hängen gestreckt, 10° nach hinten, Langhantel 30 kg hinter dem Gesäß, Handflächen nach
+# hinten, schulterbreit. Abrollen wie bei den Fingercurls (#2840): die Stange wandert BB_ROLL an den Fingern entlang
+# bis an die Fingerspitzen (84 → 77 cm); dann schließen die Finger und das Handgelenk beugt 65° nach hinten oben (90 cm).
+BTB_FEET = {'L': (0.15, 0.0), 'R': (-0.15, 0.0)}
+BTB_ROLL, BTB_W = 0.07, 65.0
+
+
+def btb_pose(w, k):
+    p = bar_arms(ef_stand(feet=BTB_FEET), 0.0, 0.20, turn=180.0, fwd=-10.0, wrist=round(w, 3))
+    W, g = joint(p, 'handR'), grip(p, 'R')
+    d = _n([g[i] - W[i] for i in range(3)])
+    return dict(p, BBy=round(p['BBy'] + k * BTB_ROLL * d[1], 4), BBz=round(p['BBz'] + k * BTB_ROLL * d[2], 4))
+
+
+_BTB, _BTB_SEQ = track(lambda v: btb_pose(*v), ('A', (0.0, 0.0)),
+                       [('R', 24, (0.0, 1.0)), ('F', 24, (BTB_W, 0.0)), ('F2', 10, (BTB_W, 0.0)), ('A', 14, (0.0, 0.0))])
+mv('ex-standing-palms-up-barbell-behind-the-back-wrist-curl', _BTB,
+   ('Stand, Fersen 30 cm; Arme hängen gestreckt, leicht hinter dem Körper; Langhantel 30 kg hinter dem Gesäß (84 cm), '
+    'Griff schulterbreit, Handflächen nach hinten.',
+    {'R': 'Abrollen: die Finger öffnen sich, die Stange sinkt bis an die Fingerspitzen (77 cm).',
+     'F': 'Die Finger schließen, die Handgelenke beugen nach hinten oben; die Stange steigt auf 90 cm, hinter dem '
+          'Gesäß; kurz halten.',
+     'A': 'Zurück, Handgelenke gerade.'},
+    'Arme gestreckt, Rumpf.', 'Ellbogen bleiben gestreckt, Schultern ruhig.'),
+   seq_of(_BTB_SEQ), {'cam': [-1.8, 1.9, 0.90], 'target': [0.0, 0.10, 0.85], 'lens': 40},
+   props=barbell(PLATE_10),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 84), 'tol': 3}},
+         'F': {'ellbogenR': (0, 3)}})

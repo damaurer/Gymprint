@@ -4058,7 +4058,7 @@
   "motion": "m-db-press-neutral-stand"
  },
  "ex-standing-palms-up-barbell-behind-the-back-wrist-curl": {
-  "motion": "m-wrist-curl-behind"
+  "motion": "a-standing-palms-up-barbell-behind-the-back-wrist-curl"
  },
  "ex-standing-pancake": {
   "motion": "a-standing-pancake"
