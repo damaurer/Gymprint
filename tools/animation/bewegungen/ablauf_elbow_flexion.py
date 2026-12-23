@@ -3029,3 +3029,18 @@ mv('ex-seated-palm-up-barbell-wrist-curl', _SPU,
     'Unterarme auf den Oberschenkeln, Ellbogen, Rumpf.', 'Gesäß auf der Bank, Füße flach am Boden.'),
    seq_of(_SPU_SEQ), WC_CAM, props=wc_props(),
    soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
+
+
+# ---------- #2888 Handgelenkstrecken mit der Langhantel im Sitz ----------
+_SPD, _SPD_SEQ = track(lambda v: wc_pose(v, palm_up=False), ('A', 0.0),
+                       [('D', 24, 60.0), ('U', 24, -50.0), ('U2', 10, -50.0), ('A', 14, 0.0)])
+mv('ex-seated-palms-down-barbell-wrist-curl', _SPD,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor; Unterarme '
+    'liegen der Länge nach auf den Oberschenkeln, Handgelenke 3 cm vor den Knien; Langhantel 15 kg im Obergriff, '
+    'Hände 40 cm.',
+    {'D': 'Handgelenke beugen nach unten 0 → 60°, die Stange sinkt auf 48 cm.',
+     'U': 'Handgelenke strecken bis 50° nach oben, Handrücken zum Rumpf (61 cm); kurz halten.',
+     'A': 'Zurück, Handgelenke gerade.'},
+    'Unterarme auf den Oberschenkeln.', 'Füße flach am Boden; Finger bleiben geschlossen.'),
+   seq_of(_SPD_SEQ), WC_CAM, props=wc_props(),
+   soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 48)}, 'U': {'griffR': (None, None, 61)}})
