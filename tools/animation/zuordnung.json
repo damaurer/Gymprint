@@ -1001,7 +1001,7 @@
   "motion": "m-cuban-press"
  },
  "ex-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-curl"
  },
  "ex-curl-with-kettlebell-two-hands": {
   "motion": "a-curl-with-kettlebell-two-hands"

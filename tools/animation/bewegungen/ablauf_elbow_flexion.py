@@ -229,7 +229,7 @@ def ef_stand(knee=5.0, lean=0.0, feet=EF_FEET):
 def dumbbell(sd, kg=12.5, color='#24272F'):
     """Kurzhantel in der Faust (Maße Geräteblatt Kurzhantel), geht starr mit der Hand."""
     total, head, r_head, r_grip = {5: (0.28, 0.065, 0.0425, 0.016), 10: (0.33, 0.09, 0.0525, 0.0165),
-                                   12.5: (0.34, 0.10, 0.055, 0.0165), 14: (0.35, 0.105, 0.0575, 0.0168),
+                                   12: (0.34, 0.098, 0.054, 0.0165), 12.5: (0.34, 0.10, 0.055, 0.0165), 14: (0.35, 0.105, 0.0575, 0.0168),
                                    20: (0.38, 0.12, 0.065, 0.017)}[kg]
     return CA['db_in_hand'](sd, total, head, r_head, r_grip, color)
 
@@ -1373,3 +1373,19 @@ mv('ex-curl-with-shoulder-elevated', _SE,
    props=dumbbell('L', 5) + dumbbell('R', 5),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 141 + STAND_DZ), 'tol': 3}},
          'O': {'ellbogenR': SE_FLEX, 'griffR': {'xyz': (None, None, 157 + STAND_DZ), 'tol': 3}}})
+
+
+# ---------- #2827 Kurzhantelcurl (beidarmig, aus dem Neutralgriff) ----------
+_CU, _CU_SEQ = track(lambda v: sc_pose(v, v, turn0=90.0, turn1=0.0), ('A', 0.0),
+                     [('O', 24, 1.0), ('O2', 7, 1.0), ('U', 36, 0.0), ('A', 5, 0.0)])
+_s0, _s1 = sc_soll()
+mv('ex-curl', _CU,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 12 kg; Arme hängen gestreckt neben dem Rumpf, Handflächen zu '
+    'den Oberschenkeln (Neutralgriff), Hanteln 80 cm; Oberarme senkrecht, Ellbogen an den Rippen; Schultern unten.',
+    {'O': 'Ellbogen beugt 0 → 140°, der Unterarm dreht in den ersten 60° nach außen, die Handflächen zeigen nach oben; '
+          'die Hanteln steigen im Bogen um die Ellbogen bis 140 cm vor die Schultern, Ellbogen höchstens 5 cm vor; '
+          'Bizeps fest, Handgelenke gerade.',
+     'U': 'Derselbe Bogen zurück bis zur vollen Streckung, der Unterarm dreht zurück in den Neutralgriff.'},
+    'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_CU_SEQ), cam_front_right(30), props=dumbbell('L', 12) + dumbbell('R', 12),
+   soll={'A': _s0, 'O': _s1})
