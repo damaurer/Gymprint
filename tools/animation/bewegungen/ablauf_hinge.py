@@ -4529,3 +4529,51 @@ mv('ex-sumo', _SUM,
    {'cam': [-1.9, -3.1, 1.20], 'target': [0.0, 0.0, 0.60], 'lens': 28},
    props=G.langhantel('BB', scheibe=RD_PLATE),
    ground='none', soll={'S': {'rumpf': (35, 2), 'knieR': (100, 3)}, 'O': {'knieR': (3, 3)}})
+
+
+# ---------- #2581 Superman ----------
+# Bauchlage auf der Matte (wie prone_floor: aufrecht gebaut, dann mit tilt gx 90 hingelegt, Becken 11 cm). Arme
+# gestreckt über dem Kopf (nach vorn), 30 cm auseinander, Handflächen unten; Beine gestreckt hüftbreit. Heben: die
+# Wirbelsäule streckt (Lende ext, Brust weiter ext2), Arme um ah und Beine um lh Grad nach oben.
+def sup_pose(ext, ext2, ah, lh):
+    from ablauf_lib import body
+    from lib import tilt
+    p = body((0.0, 0.0, 0.9), 0.0)
+    p.update(spine=-ext, chest=-ext - ext2, upperchest=-ext - ext2, neck=-(ext + ext2) * 0.3 - 12.0, head=-(ext + ext2) * 0.3 - 12.0)
+    a = math.radians(ah)
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * 0.08, math.sin(a), math.cos(a)]
+        for b in ('upperarm', 'forearm'):
+            p[b + sd] = dir_to(b + sd, d)
+        p['hand' + sd] = dir_to('hand' + sd, [sx * 0.05, math.sin(a) + 0.15, math.cos(a)])
+        l = math.radians(lh)
+        v = [sx * 0.03, math.sin(l), -math.cos(l)]
+        p['thigh' + sd] = dir_to('thigh' + sd, v)
+        p['shin' + sd] = dir_to('shin' + sd, v)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, math.sin(l) - 0.25, -math.cos(l)])
+    p = tilt(p, gx=90)
+    p = dict(p, dx=0.0, dy=0.0, dz=0.0)
+    return dict(p, dz=0.11 - joint(p, 'thighR')[2])
+
+
+SUP_REST = (0.0, 0.0, -8.0, 0.0)
+SUP_UP = (15.0, 25.0, -12.0, 11.0)
+
+
+def sup_at(e):
+    e = round(e, 4)
+    return sup_pose(*[a + (b - a) * e for a, b in zip(SUP_REST, SUP_UP)])
+
+
+_SUP, _SUP_KEYS = _updown(sup_at, 19, 24, 29)
+mv('ex-superman', _SUP,
+   ('Bauchlage auf der Matte: Arme gestreckt nach vorn, Handflächen unten, 30 cm auseinander; Beine gestreckt, '
+    'hüftbreit; Stirn knapp über der Matte.',
+    {'U8': 'Arme, Brust und Beine heben gleichzeitig; die Lende streckt.',
+     'O': 'Oben: Hände und Füße 15 cm, Brustbein 10 cm über dem Boden, Becken am Boden; halten.',
+     'D55': 'Langsam ablegen.'},
+    'Becken am Boden, Blick zum Boden.',
+    'Kopf in den Nacken.'),
+   seq_of(_SUP_KEYS),
+   {'cam': [-2.6, -0.3, 0.45], 'target': [0.0, 0.0, 0.18], 'lens': 32},
+   props=[G.matte((0.0, 0.0), laengs='y')], ground='floor')
