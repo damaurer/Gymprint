@@ -4429,7 +4429,7 @@
   "motion": "a-v-bar-pulldown"
  },
  "ex-v-bar-pullup": {
-  "motion": "m-pullup-v"
+  "motion": "a-v-bar-pullup"
  },
  "ex-vertical-swing": {
   "motion": "a-vertical-swing"

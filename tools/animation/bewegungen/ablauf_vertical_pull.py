@@ -3406,3 +3406,44 @@ mv('ex-v-bar-pulldown', _VBP,
    props=lz_props(_VBP['A'], aufsatz=HP['vgrip_props']('LB'), saeule=0.80),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-30, 3), 'griffR': (None, None, 162)},
          'O': {'griffR': (None, None, 95)}})
+
+
+# ---------- #2721 Klimmzug am V-Griff ----------
+# V-Griff mittig über die Stange gelegt, Griffe (längs, 15 cm auseinander) 12 cm unter der Stange; Neutralgriff,
+# Knie 90°, Füße gekreuzt (png_legs), Oberkörper 20° zurück. Oben ist die Brust 5 cm vor den Griffen, der Kopf geht
+# hinter der Stange vorbei.
+VPU_Z = BAR - 0.12
+VPU_GRIPS = {'L': (0.075, 0.0, VPU_Z), 'R': (-0.075, 0.0, VPU_Z)}
+VPU_POLES = {'L': [0.4, -1.0, -0.4], 'R': [-0.4, -1.0, -0.4]}
+VPU_Z0 = dead_hang_z(VPU_GRIPS, legs=png_legs, lean=-20.0, poles=VPU_POLES)
+
+
+def vpu_at(e):
+    e = round(e, 4)
+    return hang((0.0, 0.14 * e, VPU_Z0 + (2.05 - VPU_Z0) * e), VPU_GRIPS, VPU_POLES, lean=-20.0, legs=png_legs,
+                grip='neutral')
+
+
+def vpu_props():
+    out = G.klimmzugstange(0.0)
+    for sx in (-1, 1):
+        x = sx * 0.075
+        out.append(G.rohr([x, -0.07, VPU_Z], [x, 0.07, VPU_Z], 0.016, '#2A2E37'))
+        out.append(G.rohr([x, 0.0, VPU_Z], [0.0, 0.0, BAR + 0.02], 0.012, G.METALL, 0.8))
+    return out
+_VPU, _VPU_KEYS = _updown(vpu_at, 34, 10, 43)
+mv('ex-v-bar-pullup', _VPU,
+   ('V-Griff mittig über die Klimmzugstange gelegt, Griffe 12 cm unter der Stange; beide Hände am V-Griff '
+    '(Neutralgriff, 15 cm auseinander), Arme gestreckt, Schultergelenke 151 cm; Knie 90°, Füße gekreuzt; Oberkörper 20° '
+    'zurück, Brust raus.',
+    {'O': 'Zug: Ellbogen beugen nah am Körper; die Brust kommt bis 5 cm an die Griffe, der Kopf geht hinter der Stange '
+          'vorbei (Schultergelenke 205 cm).',
+     'O2': 'Oben kurz.',
+     'D53': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper 20° zurück, Beine ruhig.',
+    'Schwung.'),
+   seq_of(_VPU_KEYS),
+   {'cam': [-3.3, -1.5, 1.80], 'target': [0.0, 0.0, 1.70], 'lens': 32},
+   props=vpu_props(),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 151), 'rumpf': (-19, 3)},
+         'O': {'schulterR': (None, -14, 205)}})
