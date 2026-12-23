@@ -1593,3 +1593,27 @@ mv('ex-dumbbell-drag-curls', _DDC,
    props=dumbbell('L', 10) + dumbbell('R', 10),
    soll={'A': {'griffR': {'xyz': (None, None, 87), 'tol': 2}},
          'O': {'griffR': {'xyz': (None, None, 125 + STAND_DZ), 'tol': 2}}})
+
+
+# ---------- #2835 Kurzhantelcurl bäuchlings auf der Schrägbank ----------
+# Wie Spider Curl (Bank umgedreht, Lehne 45°), Kurzhanteln im Untergriff; die Arme hängen 8° abgespreizt, damit sich
+# die inneren Hantelköpfe nicht berühren.
+def dpi_pose(v, flex=SP_FLEX):
+    p = sp_body()
+    for sd in 'RL':
+        p = curl_arm(p, sd, flex * v, 0.0, out=8.0)
+    return p
+
+
+_DPI, _DPI_SEQ = track(dpi_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-dumbbell-prone-incline-curl', _DPI,
+   ('Hantelbank umgedreht, Lehne 45°: Brust auf dem Polster, Schultergelenke knapp vor der Oberkante (124 cm), Beine '
+    'fast gestreckt, Füße hinter der Bank am Boden; zwei Kurzhanteln 10 kg im Untergriff (Handflächen nach vorn), Arme '
+    'hängen senkrecht, leicht abgespreizt (Hanteln 63 cm).',
+    {'O': 'Ellbogen beugt auf 130°, die Hanteln steigen im Halbkreis um die Ellbogen bis vor die Schultern (116 cm); '
+          'kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme senkrecht, Brust auf dem Polster.', 'Füße am Boden.'),
+   seq_of(_DPI_SEQ), SP_CAM, props=sp_props() + dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 63), 'tol': 3}},
+         'O': {'ellbogenR': SP_FLEX, 'griffR': {'xyz': (None, None, 116), 'tol': 3}}})
