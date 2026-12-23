@@ -2252,3 +2252,59 @@ mv('ex-one-arm-kettlebell-row', _OKR,
    seq_of(_OKR_KEYS),
    {'cam': [-1.8, 1.8, 0.80], 'target': [0.0, -0.20, 0.50], 'lens': 30},
    props=kr_props(['KR']))
+
+
+# ---------- #2629 Einarmiges Langhantelrudern an der Landmine, Füße parallel ----------
+# Landmine hinter der Figur, die Stange läuft 30 cm rechts der Mitte am rechten Bein vorbei; Hand direkt hinter der Hülse
+# (1,72 m vom Drehpunkt), Scheibe davor. Steigt die Hand, rückt sie auf der Kugel um den Drehpunkt 12 cm nach hinten.
+OAL_FEET = {'L': (0.12, 0.0), 'R': (-0.12, 0.0)}
+OAL_LEAN = 57.5                                 # gemessen Rumpf 60°
+OAL_R = 1.72
+OAL_X = (-0.30, -0.27)                          # Hand unten, oben (x)
+OAL_PX = -0.32
+
+
+def oal_body():
+    return CX['stand'](OAL_LEAN, OAL_FEET, 25.0, hip_y=0.10, knee_leg='R')
+
+
+def oal_low():
+    """Hand bei OAL_X[0] mit gestrecktem Arm so tief wie möglich, senkrecht fast unter der Schulter."""
+    S = joint(oal_body(), 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    dx = abs(OAL_X[0] - S[0])
+    z = round(S[2] - math.sqrt(L * L - dx * dx) + 0.005, 3)
+    return [OAL_X[0], S[1] - math.sqrt(max(L * L - dx * dx - (S[2] - z) ** 2, 0.0)), z]
+
+
+def oal_pivot():
+    a = oal_low()
+    h = math.sqrt(OAL_R ** 2 - (a[0] - OAL_PX) ** 2 - (a[2] - 0.05) ** 2)
+    return [OAL_PX, a[1] + h, 0.05]
+
+
+OAL_P = oal_pivot()
+
+
+def oal_pose(e):
+    e = round(e, 4)
+    a = oal_low()
+    z = a[2] + (0.85 - a[2]) * e
+    x = OAL_X[0] + (OAL_X[1] - OAL_X[0]) * e
+    g = lm_on_sphere(OAL_P, OAL_R, x, z, front=True)
+    p = CA['arm_exact'](oal_body(), 'R', g, [-0.2, 0.6 + 0.3 * e, 0.4 + 0.4 * e])
+    return lm_points(p, g, OAL_P)
+
+
+_OAL, _OAL_KEYS = _updown(oal_pose, 19, 7, 41)
+mv('ex-one-arm-long-bar-row', _OAL,
+   ('Landmine hinter der Figur, Langhantel mit 20-kg-Scheibe vorn, läuft 30 cm rechts der Mitte am rechten Bein vorbei; '
+    'Füße parallel zur Stange, Knie 25°, Oberkörper 60° vor; rechte Hand im Neutralgriff direkt hinter der Hülse, '
+    'Arm gestreckt, Hand 55 cm.',
+    {'O': 'Ziehen: rechter Ellbogen nach hinten, Hand im Bogen um den Drehpunkt auf 85 cm neben den Bauch; kurz halten.',
+     'D42': 'Absenken, bis der Arm gestreckt ist.'},
+    'Rumpf dreht nicht.',
+    'Aufdrehen.'),
+   seq_of(_OAL_KEYS),
+   {'cam': [-2.0, 2.0, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 30},
+   props=G.landmine(tuple(OAL_P), scheibe=LM_PLATE))
