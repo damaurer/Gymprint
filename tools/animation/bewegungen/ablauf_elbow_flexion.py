@@ -1302,3 +1302,47 @@ mv('ex-cross-body-hammer-curl', _XB,
    soll={'A': {'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'RO': {'griffR': {'xyz': (None, None, 130 + STAND_DZ), 'tol': 3}},
          'LO': {'griffL': {'xyz': (None, None, 130 + STAND_DZ), 'tol': 3}}})
+
+
+# ---------- #2825 Kettlebell-Curl mit beiden Händen ----------
+# Beide Hände im Untergriff nebeneinander am Henkel (Griffmitten 9 cm auseinander); die Kugel hängt immer senkrecht
+# unter dem Henkel. Damit die Kugel unten nicht in die Oberschenkel fährt, hängen die Arme 18° vor dem Körper.
+KC2_FEET = {'L': (0.20, 0.0), 'R': (-0.20, 0.0)}
+
+
+def kc2_pose(flex):
+    from ablauf_lunge import kb_at
+    p = bar_arms(CX['stand'](0.0, KC2_FEET, 5.0), flex, 0.045, 0.0, fwd=18.0 - 8.0 * min(flex, 90.0) / 90.0)
+    return kb_at(p, [p['BBx'], p['BBy'], p['BBz']], [1.0, 0.0, 0.0])
+
+
+KC2_FLEX = 112.7          # Henkel oben 130 cm (+ STAND_DZ): kc2_solve()
+
+
+def kc2_solve(z=1.30 + STAND_DZ / 100):
+    lo, hi = 90.0, 150.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        if kc2_pose(m)['BBz'] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+def kc2_props():
+    from ablauf_lunge import kb_props
+    return kb_props('#1C1E24')
+
+
+_KC2, _KC2_SEQ = track(lambda v: kc2_pose(KC2_FLEX * v), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-curl-with-kettlebell-two-hands', _KC2,
+   ('Stand, Fersen 40 cm, Knie locker; Kettlebell 16 kg, beide Hände im Untergriff nebeneinander am Henkel, Arme '
+    'gestreckt, etwas vor dem Körper, Kugel hängt vor dem Becken (Henkel 80 cm).',
+    {'O': 'Ellbogen beugen bis %d°, der Henkel steigt im Bogen auf 130 cm, die Kugel hängt vor der Brust; kurz '
+          'halten.' % round(KC2_FLEX),
+     'A': 'Senken bis zur Streckung.'},
+    'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_KC2_SEQ), {'cam': [-3.4, -0.20, 1.20], 'target': [0.0, -0.20, 1.00], 'lens': 35}, props=kc2_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
+         'O': {'griffR': {'xyz': (None, None, 130 + STAND_DZ), 'tol': 2}}})

@@ -1004,7 +1004,7 @@
   "motion": "m-curl-stand"
  },
  "ex-curl-with-kettlebell-two-hands": {
-  "motion": "m-curl-stand"
+  "motion": "a-curl-with-kettlebell-two-hands"
  },
  "ex-curl-with-shoulder-elevated": {
   "motion": "m-curl-shoulder-high"
