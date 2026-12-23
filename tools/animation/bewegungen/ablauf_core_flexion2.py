@@ -2080,3 +2080,33 @@ mv('ex-weighted-sit-ups-with-bands', _WSB,
    + [G.rohr('p:H%s' % sd, [sx * WSB_FOOT[0], WSB_FOOT[1], WSB_FOOT[2]], 0.011, '#C8283A')
       for sd, sx in (('L', 1), ('R', -1))],
    soll={'A': {'huefteR': (15, 3)}, 'O': {'huefteR': (90, 3)}})
+
+
+# ---------- #2487 Wind Sprints im Hang ----------
+# Hang im Obergriff 55 cm (hang_base), Arme und Beine gestreckt. Abwechselnd zieht ein Knie schnell hoch: Hüfte und
+# Knie 0 → 110° (Unterschenkel senkrecht unter dem Knie), in 0,3 s hoch und 0,3 s zurück.
+def ws_pose(sd, e):
+    p = dict(_WS_BASE)
+    a = math.radians(110.0 * e)
+    br = math.radians(0.0)
+    sx = 1 if sd == 'L' else -1
+    p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.02, -math.sin(a), -math.cos(a)])
+    p['shin' + sd] = dir_to('shin' + sd, [sx * 0.02, -math.sin(br), -math.cos(br)])
+    cr = math.radians(20.0)
+    p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(cr), -math.cos(cr)])
+    return p
+
+
+_WS_BASE = hang_legs(hang_base(0.55), 0.0, 0.0, 0.0, foot=20.0)
+_WS = {'A': _WS_BASE, 'R': ws_pose('R', 1.0), 'L': ws_pose('L', 1.0)}
+mv('ex-wind-sprints', _WS,
+   ('Hang im Obergriff an der Klimmzugstange (225 cm), Hände 55 cm auseinander, Arme und Beine gestreckt, Füße frei '
+    'über dem Boden.',
+    {'R': 'Rechtes Knie schnell hoch: Hüfte und Knie 110°, Knie 42 cm vor der Hüfte; sofort zurück.',
+     'L': 'Gespiegelt links.'},
+    'Arme gestreckt, Rumpf ruhig, kein Pendeln.',
+    'Schwung aus dem Oberkörper.'),
+   [['A', 'R', 7], ['R', 'A', 7], ['A', 'L', 8], ['L', 'A', 7]] * 4,
+   {'cam': [-2.9, -2.0, 1.50], 'target': [0.0, -0.10, 1.35], 'lens': 32},
+   props=G.klimmzugstange(0.0), ground='none',
+   soll={'A': {'ellbogenR': (3, 3), 'knieR': (0, 3)}, 'R': {'huefteR': (110, 3), 'knieR': (110, 3), 'knieL': (0, 3)}})

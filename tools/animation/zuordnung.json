@@ -4539,7 +4539,7 @@
   "motion": "m-stiff-leg-deadlift-wide"
  },
  "ex-wind-sprints": {
-  "motion": "m-hanging-knee-alt"
+  "motion": "a-wind-sprints"
  },
  "ex-windmills": {
   "motion": "m-windmills"
