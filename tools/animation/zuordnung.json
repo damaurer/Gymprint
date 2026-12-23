@@ -2538,7 +2538,7 @@
   "motion": "m-machine-lateral"
  },
  "ex-machine-triceps-extension": {
-  "motion": "m-tri-ext-machine"
+  "motion": "a-machine-triceps-extension"
  },
  "ex-man-maker": {
   "motion": "a-man-maker"

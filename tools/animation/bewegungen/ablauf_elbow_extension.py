@@ -2075,3 +2075,87 @@ mv('ex-lying-triceps-press', _LT,
    props=G.flachbank(0.0, FB_MID) + G.sz_stange('BB', 'x'),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'ellbogenR': (110, 2), 'griffR': (None, None, 77)}})
+
+
+# ---------- #2768 Trizepsmaschine (auch #2796 ex-triceps-on-machine) ----------
+# Sitz 45 cm, aufrecht, Oberschenkel waagerecht, Füße flach; Oberarme liegen auf dem Pult, 45° nach vorn unten,
+# Ellbogen an der Drehachse (seitliche Naben in Flucht der Ellbogen); Neutralgriff an zwei senkrechten Griffen.
+# Ellbogen 110° (Hände vor dem Gesicht) → gestreckt (Hände in Verlängerung der Oberarme), Stapel hebt sich 20 cm.
+TM_SEAT = 0.45
+TM_UP = 45.0
+TM_X = 0.06                             # Oberarme leicht nach außen
+TM_LEAN = -15.0                         # Rumpf 15° zurück an der Lehne (sonst liegt der Oberarm an der Brust, kein Platz
+                                        # für das Pult)
+
+
+def tm_pose(e):
+    p = CX['seated_upright'](TM_SEAT, 0.16, TM_LEAN)
+    a = math.radians(TM_UP)
+    for sd, sx in (('L', 1), ('R', -1)):
+        u = CX['_norm']([sx * TM_X, -math.cos(a), -math.sin(a)])
+        p = CX['fly_upper'](p, sd, u, round(110.0 * (1 - e), 3), [0.0, 0.0, 1.0])
+    p = CA['twist_arms'](p, -90.0)
+    for sd in 'LR':
+        g = world(grip(p, sd))
+        p = dict(p, **{'G%sx' % sd: round(g[0], 4), 'G%sy' % sd: round(g[1], 4), 'G%sz' % sd: round(g[2], 4)})
+    return dict(p, STKx=0.0, STKy=TM_STACK_Y, STKz=round(0.45 + 0.20 * e, 4))
+
+
+TM_STACK_Y = -0.95
+
+
+def tm_props(p):
+    a = math.radians(TM_UP)
+    S = joint(p, 'upperarmR')
+    E = joint(p, 'forearmR')
+    ay, az = E[1], E[2]
+    m = [(S[i] + E[i]) / 2 for i in range(3)]
+    n = (0.0, math.sin(a), -math.cos(a))                     # vom Oberarm zum Polster (hinten unten)
+    m = [S[i] + 0.62 * (E[i] - S[i]) for i in range(3)]
+    pad = [0.0, m[1] + 0.085 * n[1], m[2] + 0.085 * n[2]]
+    out = [G.quader(-0.20, 0.20, -0.19, 0.19, TM_SEAT - 0.07, TM_SEAT, G.POLSTER),
+           G.quader(-0.04, 0.04, -0.05, 0.05, 0.05, TM_SEAT - 0.07, G.SCHWARZ),
+           G.kipp_quader(pad, [0.20, 0.03, 0.11], -TM_UP, G.POLSTER),
+           G.quader(-0.42, 0.42, TM_STACK_Y - 0.20, 0.40, 0.0, 0.05, G.SCHWARZ)]
+    bl = math.radians(-TM_LEAN)                                # Lehne 15° zurück
+    bm = [0.0, 0.17 + 0.32 * math.sin(bl), TM_SEAT + 0.05 + 0.32 * math.cos(bl)]
+    out.append(G.kipp_quader(bm, [0.175, 0.03, 0.30], TM_LEAN, G.POLSTER))
+    out.append(G.rohr([0.0, bm[1] + 0.04, bm[2]], [0.0, 0.30, 0.05], 0.035))
+    lo = [0.0, pad[1] - 0.06 * math.cos(a) + 0.03 * n[1], pad[2] - 0.06 * math.sin(a) + 0.03 * n[2]]
+    out.append(G.rohr([-0.38, lo[1], lo[2]], [0.38, lo[1], lo[2]], 0.03))                      # Träger des Pults
+    for sx in (-1, 1):
+        out.append(G.rohr([sx * 0.38, ay, 0.05], [sx * 0.38, ay, az], 0.035))                  # Ständer der Achse
+        out.append(G.rohr([sx * 0.38, lo[1], lo[2]], [sx * 0.38, ay, lo[2]], 0.03))
+        out.append(G.rohr([sx * 0.30, ay, az], [sx * 0.42, ay, az], 0.05, G.METALL, 0.8))       # Nabe
+    sy = TM_STACK_Y
+    out.append(G.rohr([0.0, ay, 0.05], [0.0, sy, 0.05], 0.035))
+    out.append(G.quader(-0.20, 0.20, sy - 0.15, sy + 0.10, 0.05, 1.80, '#16181E'))             # Säule mit Abdeckung
+    for i in range(10):
+        z0 = 0.08 + i * 0.026
+        out.append(G.quader(-0.12, 0.12, sy + 0.10, sy + 0.22, z0, z0 + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F',
+                'pt': 'STK'})
+    for x in (-0.06, 0.06):
+        out.append(G.rohr([x, sy + 0.16, 0.05], [x, sy + 0.16, 1.75], 0.0125, G.METALL, 0.8))
+    for sx, g in ((1, 'GL'), (-1, 'GR')):
+        gx = p[g + 'x']
+        bot = {'at': 'p:' + g, 'off': [0.0, 0.0, -0.07]}
+        out.append(G.rohr(bot, {'at': 'p:' + g, 'off': [0.0, 0.0, 0.07]}, 0.016, '#2A2E37'))   # Griff
+        out.append(G.rohr(bot, {'at': 'p:' + g, 'off': [sx * 0.36 - gx, 0.0, -0.07]}, 0.02))
+        out.append(G.rohr({'at': 'p:' + g, 'off': [sx * 0.36 - gx, 0.0, -0.07]}, [sx * 0.36, ay, az], 0.025))
+    return out
+
+
+_TM, _TM_KEYS = _updown(tm_pose, s(1.0), s(0.3), s(1.7))
+TM_PROPS = tm_props(_TM['A'])
+mv('ex-machine-triceps-extension', _TM,
+   ('Trizepsmaschine: Sitz 45 cm, aufrecht, Oberschenkel waagerecht, Füße flach; Oberarme auf dem Pult, 45° nach vorn '
+    'unten, Ellbogen an der Drehachse; Neutralgriff an den Griffen, Ellbogen 110° (Hände vor dem Gesicht, '
+    f'{grip(_TM["A"])[2]:.0f} cm).',
+    {'O': 'Die Unterarme drehen um die Achse, bis die Arme gestreckt sind; kurz halten.',
+     'A': 'Langsam zurück bis 110°.'},
+    'Oberarme auf dem Pult, Rumpf, Beine.', 'Gesäß im Sitz, Oberarme auf dem Polster, Füße am Boden.'),
+   seq_of(_TM_KEYS),
+   {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.25, 0.85], 'lens': 36},
+   props=TM_PROPS,
+   soll={'A': {'ellbogenR': (110, 2)}, 'O': {'ellbogenR': (0, 2)}})
