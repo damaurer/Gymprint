@@ -2075,7 +2075,7 @@
   "motion": "a-kettlebell-dead-clean"
  },
  "ex-kettlebell-deadlifts": {
-  "motion": "m-deadlift-kb"
+  "motion": "a-kettlebell-deadlifts"
  },
  "ex-kettlebell-farmers-walk": {
   "motion": "a-kettlebell-farmers-walk"

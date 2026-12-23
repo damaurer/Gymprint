@@ -2452,3 +2452,86 @@ mv('ex-kb-swing', _KSW,
    {'cam': [-4.0, -0.6, 1.00], 'target': [0.0, -0.20, 0.85], 'lens': 32},
    props=ks_props(), ground='none',
    soll={'S': {'rumpf': (60, 3)}, 'B': {'rumpf': (70, 4), 'knieR': (25, 3)}, 'T1': {'knieR': (2, 3)}})
+
+
+# ---------- #2538 Kreuzheben mit Kettlebell ----------
+# Kettlebell 24 kg (grün) mittig zwischen den Fußgewölben (Fersen 35 cm), Henkel quer. Die gestreckten Arme hängen
+# senkrecht über dem Henkel (Linie KD_Y); unten Rumpf 55° vor, Becken 20 cm zurück, das Knie so tief, dass die Hände
+# den Henkel am Boden erreichen (KD_K). Die Kugel hängt immer senkrecht unter dem Henkel.
+KD_Y = -0.05
+KD_GREEN = '#2E7D4F'
+
+
+def kd_body(knee, lean, hy):
+    return OL['st_body'](knee, lean, 0.175, 10.0, hy)
+
+
+def kd_hands(p, y=KD_Y):
+    from ablauf_carry import _arm_len, arm_exact
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        x = sx * KS_GX
+        L = _arm_len(sd) - 1e-4
+        z = S[2] - math.sqrt(max(L * L - (x - S[0]) ** 2 - (y - S[1]) ** 2, 0.0))
+        p = arm_exact(p, sd, [x, y, z], [sx * 0.6, 0.3, 0.0])
+    gl, gr = ks_grips(p)
+    h = [(gl[i] + gr[i]) / 2 for i in range(3)]
+    return ks_set(p, [h[0], h[1], h[2] - KS_DROP], h)
+
+
+def kd_handle_z(knee, lean=55.0, hy=0.20):
+    from ablauf_carry import _arm_len
+    S = joint(kd_body(knee, lean, hy), 'upperarmR')
+    L = _arm_len('R') - 1e-4
+    return S[2] - math.sqrt(max(L * L - (-KS_GX - S[0]) ** 2 - (KD_Y - S[1]) ** 2, 0.0))
+
+
+KD_K = 89.78                                   # Hände am Henkel am Boden (Henkel 31,5 cm)
+
+
+def kd_pose(e):
+    e = round(e, 4)
+    return kd_hands(kd_body(KD_K + (2.0 - KD_K) * e, 55.0 * (1 - e), 0.20 * (1 - e)), KD_Y - 0.11 * e)
+
+
+def kd_stand():
+    """Stand ohne Kettlebell, Arme hängen; die Kugel steht am Boden."""
+    p = kd_body(2.0, 0.0, 0.0)
+    for sd in 'LR':
+        p = OL['kb_hang_arm'](p, sd, 0.0, 0.20)
+    h = [0.0, KD_Y, KS_R + KS_DROP]
+    p = {k: v for k, v in p.items() if not k.startswith('KB')}
+    q = dict(p, KBRx=0.0, KBRy=KD_Y, KBRz=KS_R)
+    return dict(q, KHAx=-0.075, KHAy=KD_Y, KHAz=h[2], KHBx=0.075, KHBy=KD_Y, KHBz=h[2])
+
+
+def kd_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    A = kd_stand()
+    keys = [(0, 'A', A), (15, 'G1', lerp_kd(A, kd_pose(0.0), 0.5)), (29, 'G', kd_pose(0.0))]
+    keys += [(f, 'U%d' % f, kd_pose(c((f - 29) / 29))) for f in (36, 43, 51)]
+    keys += [(58, 'O', kd_pose(1.0)), (67, 'O2', kd_pose(1.0))]
+    keys += [(f, 'D%d' % f, kd_pose(1 - c((f - 67) / 29))) for f in (74, 81, 89)]
+    keys.append((96, 'G2', kd_pose(0.0)))
+    return timed(keys, 120)
+
+
+def lerp_kd(a, b, t):
+    p = OL['lerp_pose'](a, b, t)
+    return dict(p, **{k: b[k] for k in b if k.startswith('KB') or k.startswith('KH')})
+
+
+_KD, _KD_KEYS = kd_poses()
+mv('ex-kettlebell-deadlifts', _KD,
+   ('Fersen 35 cm; Kettlebell 24 kg mittig zwischen den Fußgewölben, Henkel quer.',
+    {'G': 'Hüfte zurück, Rumpf 55° vor, Knie beugen, bis beide Hände den Henkel fassen (Obergriff, Hände nebeneinander).',
+     'U43': 'Aufrichten: der Henkel steigt nah an den Beinen.',
+     'O': 'Oben: aufrecht, die Kettlebell hängt vor den Oberschenkeln.',
+     'D81': 'Absetzen.',
+     'G2': 'Loslassen und aufrichten.'},
+    'Rücken gerade, Arme gestreckt.',
+    'Rundrücken; Kettlebell schwingt.'),
+   seq_of(_KD_KEYS),
+   {'cam': [-3.4, -0.80, 0.85], 'target': [0.0, -0.05, 0.65], 'lens': 32},
+   props=ks_props(KD_GREEN), ground='none',
+   soll={'G': {'rumpf': (55, 3), 'ellbogenR': (2, 3)}, 'O': {'knieR': (2, 3)}})
