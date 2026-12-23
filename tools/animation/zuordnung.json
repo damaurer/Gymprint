@@ -2224,10 +2224,10 @@
   "motion": "m-larsen-press"
  },
  "ex-lat-pull-down-leaning-back": {
-  "motion": "m-pulldown-lean"
+  "motion": "a-lat-pull-down-leaning-back"
  },
  "ex-lat-pull-down-straight-back": {
-  "motion": "m-pulldown"
+  "motion": "a-lat-pull-down-straight-back"
  },
  "ex-lat-pull-dumbbell": {
   "motion": "m-lat-pull-db"

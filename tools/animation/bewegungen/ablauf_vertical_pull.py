@@ -1637,3 +1637,38 @@ mv('ex-l-sit-pull-ups', _LS,
    soll={'A': {'ellbogenR': (2, 3), 'huefteR': (90, 3), 'schulterR': (None, None, 163),
                'knoechelR': (None, 85, 112)},
          'O': {'huefteR': (90, 3), 'schulterR': (None, None, 214), 'knoechelR': (None, None, 163)}})
+
+
+# ---------- #2681 Latziehen zurückgelehnt ----------
+_LLB_at, LLB_TOP, LLB_S = lz_moves(-30.0, 0.275, (0.12, 1.05), lambda sx: [sx * 0.5, 1.0, -1.0])
+_LLB, _LLB_KEYS = _updown(_LLB_at, 31, 7, 48)
+
+# ---------- #2682 Latziehen mit geradem Rücken ----------
+_LSB_at, LSB_TOP, LSB_S = lz_moves(0.0, 0.325, (0.14, 1.22), lambda sx: [sx * 1.0, 0.2, -0.4])
+_LSB, _LSB_KEYS = _updown(_LSB_at, 31, 7, 48)
+mv('ex-lat-pull-down-leaning-back', _LLB,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen, Füße flach; Oberkörper 30° zurück; Obergriff an der '
+    'Latzugstange, Handmitten 55 cm, Arme gestreckt (Stange 161 cm).',
+    {'O': 'Ziehen: Stange schräg nach unten hinten an die obere Brust (105 cm), Ellbogen gehen hinter den Rumpf.',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper bleibt bei 30°.',
+    'Mit dem Oberkörper wippen.'),
+   seq_of(_LLB_KEYS),
+   {'cam': [-3.2, -0.30, 1.40], 'target': [0.0, -0.10, 1.20], 'lens': 32},
+   props=lz_props(_LLB['A'], saeule=0.80),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-30, 3), 'griffR': (None, None, 161)},
+         'O': {'griffR': (None, None, 105)}})
+mv('ex-lat-pull-down-straight-back', _LSB,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen, Füße flach; Oberkörper senkrecht; Obergriff an der '
+    'Latzugstange, Handmitten 65 cm, Arme gestreckt (Stange 165 cm).',
+    {'O': 'Ziehen: Ellbogen seitlich nach unten, die Stange senkrecht knapp vor dem Kinn vorbei bis 122 cm.',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper senkrecht.',
+    'Zurücklehnen; Schwung.'),
+   seq_of(_LSB_KEYS),
+   {'cam': [-3.2, -0.30, 1.40], 'target': [0.0, -0.10, 1.20], 'lens': 32},
+   props=lz_props(_LSB['A']),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'griffR': (None, None, 165)},
+         'O': {'griffR': (None, None, 122)}})
