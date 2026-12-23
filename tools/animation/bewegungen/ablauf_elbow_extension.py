@@ -2394,14 +2394,14 @@ TRI_FEET = {'L': (0.15, 0.0), 'R': (-0.15, 0.0)}
 TRI_ROLLE = (0.0, -0.45, 2.10)              # 45 cm vor den Füßen (Beschreibung 35: Helm am Turm)
 
 
-def tri_body():
-    return st_body(10.0, TRI_FEET, 10.0)
+def tri_body(feet=None):
+    return st_body(10.0, feet or TRI_FEET, 10.0)
 
 
-def tri_arms(e, gx, tw, start=125.0):
-    p = tri_body()
+def tri_arms(e, gx, tw, start=125.0, feet=None, hx=None):
+    p = tri_body(feet)
     ut, _ = trunk_dirs(p)
-    p = axis_arms(p, round(start * (1 - e), 3), gx, u=[-c for c in ut], bend=[0.0, -1.0, 0.0])
+    p = axis_arms(p, round(start * (1 - e), 3), gx, u=[-c for c in ut], bend=[0.0, -1.0, 0.0], hx=hx)
     return bar_pt(CA['twist_arms'](p, tw))
 
 
@@ -3103,5 +3103,28 @@ mv('ex-tri', _TRI,
    seq_of(_TRI_KEYS),
    {'cam': [-3.0, -0.6, 1.30], 'target': [0.0, -0.15, 1.10], 'lens': 32},
    props=G.mit_seil(_tri_t, seil_len(_TRI['A'], TRI_ROLLE)) + cable_bar(),
+   soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
+         'O': {'ellbogenR': (0, 2)}})
+
+
+# ---------- #2794 Trizepsdrücken am Kabel mit Stange (Füße schulterbreit) ----------
+# Wie #2793 (ex-tri), Füße schulterbreit (Sprunggelenke ±18 cm).
+def tcb_pose(e):
+    return tri_arms(e, 0.125, TRI_TW, feet=SDT_FEET)
+
+
+_TCB, _TCB_KEYS = _updown(tcb_pose, s(0.9), 0, s(1.5))
+_tcb_t = turm_y(TRI_ROLLE, 'p:BB', last=3, hinten=False)
+mv('ex-triceps-extensions-on-cable-with-bar', _TCB,
+   ('Kabelturm, Rolle oben (210 cm), gerade Stange; Stand 45 cm vor dem Turm, Füße schulterbreit, Knie 10°, Oberkörper '
+    '10° vor; Oberarme senkrecht an den Rippen; Obergriff, Handmitten 25 cm; Ellbogen 125° gebeugt, Stange '
+    f'{grip(_TCB["A"])[2]:.0f} cm vor der Brust.',
+    {'O': f'Nur die Ellbogen strecken; die Stange im Bogen nach unten bis {grip(_TCB["O"])[2]:.0f} cm vor die '
+          'Oberschenkel.',
+     'A': 'Gleicher Bogen zurück bis 125°.'},
+    'Oberarme an den Rippen, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_TCB_KEYS),
+   {'cam': [-3.0, -0.6, 1.30], 'target': [0.0, -0.15, 1.10], 'lens': 32},
+   props=G.mit_seil(_tcb_t, seil_len(_TCB['A'], TRI_ROLLE)) + cable_bar(),
    soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
          'O': {'ellbogenR': (0, 2)}})

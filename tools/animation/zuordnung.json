@@ -4303,7 +4303,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-triceps-extensions-on-cable-with-bar": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-triceps-extensions-on-cable-with-bar"
  },
  "ex-triceps-on-machine": {
   "motion": "m-tri-ext-machine"
