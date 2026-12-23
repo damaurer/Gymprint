@@ -2238,3 +2238,20 @@ mv('ex-hip-lift-with-band', _HL,
    {'cam': [-1.4, -3.0, 1.40], 'target': [0.0, -0.50, 0.20], 'lens': 30},
    props=[G.matte((0.0, -0.45), 'y')] + hl_props(hl_pose(0.0)['BBy']), ground='floor',
    soll={'A': {'knieR': (90, 4)}})
+
+
+# ---------- #2530 Hip Raise liegend ----------
+# Wie Glute Bridge (#2521, gbl_pose), länger oben gehalten.
+_HRL, _HRL_KEYS = _updown(gbl_pose, 24, 34, 38)
+mv('ex-hip-raise-lying', _HRL,
+   ('Rückenlage auf der Matte, Arme neben dem Körper, Handflächen unten; Knie 90°, Fersen 25 cm auseinander.',
+    {'U10': 'Becken heben.',
+     'O': 'Oben: Becken 28 cm, Schulter, Hüfte und Knie fast in einer Linie.',
+     'O2': 'Halten.',
+     'D74': 'Ablegen.'},
+    'Schultern, Füße, Arme.',
+    'Hohlkreuz.'),
+   seq_of(_HRL_KEYS),
+   {'cam': [-3.0, -0.65, 0.40], 'target': [0.0, -0.55, 0.20], 'lens': 32},
+   props=[G.matte((0.0, -0.45), 'y')], ground='floor',
+   soll={'A': {'knieR': (90, 4)}})
