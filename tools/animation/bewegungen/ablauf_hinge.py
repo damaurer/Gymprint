@@ -4577,3 +4577,55 @@ mv('ex-superman', _SUP,
    seq_of(_SUP_KEYS),
    {'cam': [-2.6, -0.3, 0.45], 'target': [0.0, 0.0, 0.18], 'lens': 32},
    props=[G.matte((0.0, 0.0), laengs='y')], ground='floor')
+
+
+# ---------- #2582 Toe Touch ----------
+# Stand (Fersen 25 cm, Knie gestreckt; st_body mit Knie 2°); das Becken kippt um lean, die Wirbelsäule rundet
+# zusätzlich bis 30° (Lende 10°, Brust 20°), Gesäß wenig zurück (hy). Die gestreckten Arme zeigen von den Schultern zu
+# den Zehenspitzen; unten berühren die Fingerspitzen (Ende der Hand) die Zehen.
+def tt_body(lean, rnd, hy):
+    p = OL['st_body'](2.0, round(lean, 3), 0.125, 10.0, round(hy, 4))
+    p.update(spine=lean + rnd / 3, chest=lean + rnd, upperchest=lean + rnd, neck=lean + rnd, head=lean + rnd)
+    return p
+
+
+def tt_arms(p, e):
+    from lib import fk
+    f = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = f['upperarm' + sd][0]
+        t = f['foot' + sd][1]
+        dn = [sx * 0.04, 0.0, -1.0]
+        to = [t[i] - S[i] for i in range(3)]
+        n = math.sqrt(sum(c * c for c in to))
+        d = [dn[i] * (1 - e) + to[i] / n * e for i in range(3)]
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, d)
+    return p
+
+
+def tt_tip_gap(p):
+    from lib import fk
+    f = fk(p, ROOT0)
+    return math.dist(f['handR'][1], f['footR'][1])
+
+
+TT_LEAN = 91.09                                 # Fingerspitzen an den Zehen (gelöst)
+
+
+def tt_pose(e):
+    e = round(e, 4)
+    return tt_arms(tt_body(TT_LEAN * e, 30.0 * e, 0.10 * e), e)
+
+
+_TT, _TT_KEYS = _updown(tt_pose, 43, 10, 43)
+mv('ex-toe-touch', _TT,
+   ('Stand, Fersen 25 cm, Knie gestreckt; Arme hängen.',
+    {'U18': 'Die Hüfte beugt, die Wirbelsäule rundet sich; die Fingerspitzen gleiten nach vorn unten.',
+     'O': 'Unten: Fingerspitzen berühren die Zehen, Knie gestreckt; kurz halten.',
+     'D71': 'Aufrichten, Wirbel für Wirbel.'},
+    'Knie gestreckt, Füße.',
+    'Wippen.'),
+   seq_of(_TT_KEYS),
+   {'cam': [-3.2, -0.6, 0.80], 'target': [0.0, -0.05, 0.75], 'lens': 32}, ground='none',
+   soll={'A': {'knieR': (2, 2)}, 'O': {'knieR': (2, 2)}})
