@@ -4011,3 +4011,60 @@ mv('ex-single-leg-deadlift-with-dumbbell', _SDL,
    {'cam': [-3.4, -1.0, 1.00], 'target': [0.0, 0.05, 0.80], 'lens': 32},
    props=[{'t': 'dumbbells', 'hand': 'R', 'axis': 'y'}], ground='none',
    soll={'A': {'knieL': (15, 2)}, 'O': {'knieL': (15, 2), 'huefteL': (80, 3), 'knieR': (0, 3)}})
+
+
+# ---------- #2568 Sit and Reach ----------
+# Langsitz (long_sit, Fußsohlen senkrecht); das Becken kippt um lean, der Rücken rundet zusätzlich um bis zu SR_ROUND
+# (Brustwirbelsäule), der Kopf folgt. Arme gestreckt, die Fingerspitzen (Ende der Hand) gleiten von Schulterhöhe nach
+# vorn unten bis knapp über die Zehenspitzen.
+SR_ROUND = 20.0
+
+
+def sr_body(lean, rnd):
+    from ablauf_calf_raise import long_sit
+    p = long_sit(0.0, lean=round(lean, 3))
+    p.update(spine=lean + rnd * 0.5, chest=lean + rnd, upperchest=lean + rnd, neck=lean + rnd, head=lean + rnd * 0.6)
+    return p
+
+
+def sr_arms(p, tip_z):
+    from lib import fk
+    f = fk(p, ROOT0)
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = f['upperarm' + sd][0]
+        La = sum(math.dist(*f[b + sd]) for b in ('upperarm', 'forearm', 'hand'))
+        s = max(-1.0, min(1.0, (S[2] - tip_z) / La))
+        d = [-sx * 0.03, -math.sqrt(1 - s * s), -s]
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, d)
+    return p
+
+
+def sr_tip(p):
+    from lib import fk
+    return fk(p, ROOT0)['handR'][1]
+
+
+SR_LEAN = 35.0                                  # gemessen Hüfte 134°
+SR_TIP_Z = (0.61, 0.30)                         # Fingerspitzen: waagrechte Arme im Sitz, vorn über den Zehen (24 cm)
+
+
+def sr_pose(e):
+    e = round(e, 4)
+    return sr_arms(sr_body(SR_LEAN * e, SR_ROUND * e), SR_TIP_Z[0] + (SR_TIP_Z[1] - SR_TIP_Z[0]) * e)
+
+
+_SR, _SR_KEYS = _updown(sr_pose, 43, 14, 38)
+mv('ex-sit-reach', _SR,
+   ('Langsitz auf der Matte: Beine gestreckt geschlossen, Fußsohlen senkrecht; Rumpf aufrecht, Arme gestreckt waagrecht '
+    'nach vorn.',
+    {'U17': 'Die Hüfte beugt, der Rücken rundet sich; die Fingerspitzen gleiten nach vorn zu den Zehen.',
+     'O': 'Vorn: Fingerspitzen über die Zehen hinaus; halten, ohne zu wippen.',
+     'D73': 'Zurück in den aufrechten Sitz.'},
+    'Knie gestreckt am Boden.',
+    'Knie beugen; Wippen.'),
+   seq_of(_SR_KEYS),
+   {'cam': [-2.6, -0.55, 0.50], 'target': [0.0, -0.45, 0.35], 'lens': 30},
+   props=[G.matte((0.0, -0.45), 'y')], ground='floor',
+   soll={'A': {'huefteR': (90, 3), 'knieR': (0, 3)}, 'O': {'huefteR': (135, 3), 'knieR': (0, 3)}})

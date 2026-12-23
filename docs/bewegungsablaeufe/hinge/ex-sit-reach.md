@@ -16,7 +16,7 @@ Langsitz, Beine gestreckt geschlossen, Fußsohlen senkrecht; Rumpf aufrecht, Arm
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Greifen (0,0–1,8 s):** Hüfte beugt 90 → 135°, Rücken rundet 20°; Fingerspitzen gleiten bis 5 cm über die Zehen hinaus.
+1. **Greifen (0,0–1,8 s):** Hüfte beugt 90 → 135°, Rücken rundet 20°; Fingerspitzen gleiten nach vorn unten bis 14 cm über die Zehen hinaus (30 cm hoch, knapp über den Zehenspitzen).
 2. **Halten (1,8–2,4 s).**
 3. **Zurück (2,4–4,0 s).**
 
@@ -24,7 +24,7 @@ Langsitz, Beine gestreckt geschlossen, Fußsohlen senkrecht; Rumpf aufrecht, Arm
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fingerspitzen | 40 cm vor den Knien | 5 cm über die Zehen | waagrecht nach vorn |
+| Fingerspitzen | 26 cm vor den Knien, 61 cm hoch | 14 cm über die Zehen, 30 cm hoch | nach vorn unten |
 
 ## Bleibt ruhig
 
