@@ -3053,7 +3053,7 @@
   "motion": "a-pushup"
  },
  "ex-pushups-close-and-wide-hand-positions": {
-  "motion": "m-pushup-close-wide"
+  "motion": "a-pushups-close-and-wide-hand-positions"
  },
  "ex-pyramid": {
   "motion": "m-pyramid"

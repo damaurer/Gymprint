@@ -5034,3 +5034,61 @@ mv('ex-pushup', _SPU,
     'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
    seq_of(_SPU_KEYS),
    {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})
+
+
+# ---------- #3010 Liegestütz eng und breit im Wechsel ----------
+# Ein enger Liegestütz wie #3004 (Handmitten 35 cm, oben 22,1°), dann senkt sich das Brett auf 18,83° (oberer Winkel
+# des breiten, #3003), die rechte Hand hebt 5 cm ab und setzt 25 cm weiter außen auf, dann die linke (Handmitten
+# 85 cm); ein breiter Liegestütz wie #3003; zurück in derselben Reihenfolge nach innen, dann hebt sich das Brett
+# wieder auf 22,1°. 144 Bilder (6,0 s).
+def cwp_pose(a, hx, up=None):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    up = up or {}
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * hx[sd], JP['DP_HY'], up=up.get(sd, 0.0))
+    return p
+
+
+def _cwp_keys():
+    close, ck = _updown(ctp_pose, 29, 5, 19)
+    wide, wk = _updown(wpu_pose, 29, 5, 19)
+    keys, f = [], 0
+    for n, d in ck:
+        keys.append((f, n, close[n]))
+        f += d
+    keys.append((f, 'P', ctp_pose(0.0)))                               # 53: oben kurz halten
+    a = WPU_TOP
+    mid = {sd: (CTP_HX[sd] + WPU_HX[sd]) / 2 for sd in 'LR'}
+    c, w = dict(CTP_HX), dict(WPU_HX)
+    keys += [(58, 'T0', cwp_pose(a, c)),                                # Brett auf 18,83°
+             (61, 'T1', cwp_pose(a, {'L': c['L'], 'R': mid['R']}, {'R': 0.05})),
+             (64, 'T2', cwp_pose(a, {'L': c['L'], 'R': w['R']})),
+             (67, 'T3', cwp_pose(a, {'L': mid['L'], 'R': w['R']}, {'L': 0.05}))]
+    f = 72
+    for n, d in wk:
+        keys.append((f, 'B' + n, wide[n]))
+        f += d
+    keys.append((f, 'BP', wpu_pose(0.0)))                              # 125
+    keys += [(130, 'R1', cwp_pose(a, {'L': w['L'], 'R': mid['R']}, {'R': 0.05})),
+             (133, 'R2', cwp_pose(a, {'L': w['L'], 'R': c['R']})),
+             (136, 'R3', cwp_pose(a, {'L': mid['L'], 'R': c['R']}, {'L': 0.05})),
+             (139, 'R4', cwp_pose(a, c))]                               # dann zurück auf 22,1° (A)
+    return timed(keys, 144)
+
+
+_CWP, _CWP_KEYS = _cwp_keys()
+mv('ex-pushups-close-and-wide-hand-positions', _CWP,
+   ('Hoher Stütz am Boden: Hände flach unter den Schultern, Handmitten 35 cm, Finger nach vorn; auf den Fußballen, '
+    'Körper gerade, Arme gestreckt (Schultergelenke 58 cm).',
+    {'O': 'Eng: senken als Brett, Ellbogen am Rumpf nach hinten, bis die Brust 8 cm über dem Boden ist '
+          '(Schultergelenke 31 cm), dann drücken bis zur Streckung.',
+     'T0': 'Brett etwas tiefer (Schultergelenke 51 cm).',
+     'T1': 'Rechte Hand hebt 5 cm ab und setzt 25 cm weiter außen auf, dann die linke: Handmitten 85 cm.',
+     'BO': 'Breit: senken, Ellbogen weit seitlich, bis die Brust 8 cm über dem Boden ist, dann drücken.',
+     'R1': 'Rechte, dann linke Hand zurück auf 35 cm; Brett wieder auf Schultergelenke 58 cm.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_CWP_KEYS),
+   {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})
