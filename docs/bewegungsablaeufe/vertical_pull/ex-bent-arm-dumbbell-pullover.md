@@ -14,12 +14,12 @@ Scheibe.
 
 ## Ausgangsposition
 
-Quer über der Bank, nur Schultern auf dem Polster, Hüfte 35 cm, Füße flach; Ellbogen 60° gebeugt, Hantel 90 cm über der
-Brust.
+Quer über der Bank, nur Schultern auf dem Polster (Schultergelenke 56 cm), Hüfte 35 cm, Füße flach; Ellbogen 60°
+gebeugt, Hantel über der Brust (Griff 107 cm; mit 60° Ellbogen liegt der Griff immer 52 cm vom Schultergelenk).
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Senken (0,0–2,0 s):** Hantel im Bogen hinter den Kopf bis 42 cm, 45 cm hinter den Schultern; Ellbogen zeigen zur
+1. **Senken (0,0–2,0 s):** Hantel im Bogen hinter den Kopf bis 42 cm, 49 cm hinter den Schultern; Ellbogen zeigen zur
    Decke schräg nach hinten.
 2. **Zurück (2,0–3,4 s).**
 3. **Halten (3,4–4,4 s).**
@@ -28,7 +28,7 @@ Brust.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 90 cm | 42 cm, hinter dem Kopf | Bogen |
+| Hantel (Griff) | 107 cm | 42 cm, 49 cm hinter den Schultern | Bogen um das Schultergelenk |
 
 ## Bleibt ruhig
 

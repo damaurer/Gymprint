@@ -573,3 +573,75 @@ mv('ex-bent-arm-barbell-pullover', _BAP,
    props=po_bench(BAP_BASE) + G.sz_stange('BB', achse='x', scheibe=PO_PLATE),
    soll={'A': {'ellbogenR': (60, 3), 'griffR': (None, None, None)}, 'O': {'ellbogenR': (60, 3),
                                                                         'griffR': (None, None, 44)}})
+
+
+# ---------- #2659 Kurzhantel-Überzug mit gebeugten Armen, quer zur Bank ----------
+# Quer über der Flachbank, nur die Schultern auf dem Polster (ablauf_hinge.ht_body: Schultergelenke 56 cm, Becken 35 cm),
+# Füße flach. Eine Kurzhantel (12,5 kg, 34 cm) senkrecht, beide Handflächen unter der oberen Scheibe (Hände an der
+# Mitte); die Hantel hängt in der Linie Griff–Schulter (Pose-Punkte DA oben, DB Ende). Ellbogen fest 60°.
+HG = _load('ablauf_hinge')
+HG.update(timed=timed, seq_of=seq_of, _bis=_bis)
+CBP_EL, CBP_GX = 60.0, 0.035
+CBP_BASE = HG['ht_body'](0.35, -0.85, ('db', 0.15))
+
+
+def db_axis(p, g, sd='R'):
+    """Punkte einer senkrecht von beiden Händen gehaltenen Kurzhantel: DA äußeres Ende der oberen Scheibe, DB Ende der
+    unteren; die Hantel zeigt vom Griff zum Schultergelenk."""
+    S = _sh_mid(p)
+    u = [S[i] - g[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in u))
+    u = [c / n for c in u]
+    a = [g[i] - 0.10 * u[i] for i in range(3)]
+    b = [g[i] + 0.24 * u[i] for i in range(3)]
+    return dict(p, DAx=a[0], DAy=a[1], DAz=a[2], DBx=b[0], DBy=b[1], DBz=b[2])
+
+
+def db_props(color='#24272F'):
+    """Kurzhantel zwischen DA und DB (Köpfe DA–DC und DD–DB je 10 cm, Ø 11 cm; Griff 14 cm)."""
+    return [{'t': 'line', 'from': 'p:DA', 'to': 'p:DB', 'r': 0.0165, 'color': '#8A8F99', 'metal': 1.0},
+            {'t': 'line', 'from': 'p:DA', 'to': 'p:DC', 'r': 0.055, 'color': color},
+            {'t': 'line', 'from': 'p:DD', 'to': 'p:DB', 'r': 0.055, 'color': color}]
+
+
+def db_heads(p):
+    a = [p['DAx'], p['DAy'], p['DAz']]
+    b = [p['DBx'], p['DBy'], p['DBz']]
+    c = [a[i] + (b[i] - a[i]) * 10 / 34 for i in range(3)]
+    d = [a[i] + (b[i] - a[i]) * 24 / 34 for i in range(3)]
+    return dict(p, DCx=c[0], DCy=c[1], DCz=c[2], DDx=d[0], DDy=d[1], DDz=d[2])
+
+
+CBP_PSI0 = math.degrees(math.asin(-0.05 / po_radius('R', CBP_EL)))
+CBP_PSI1 = po_psi_at(CBP_BASE, 0.42, CBP_EL, CBP_GX)
+
+
+def cbp_pose(e):
+    p, g = po_arms(CBP_BASE, CBP_PSI0 + (CBP_PSI1 - CBP_PSI0) * round(e, 4), CBP_EL, CBP_GX)
+    return db_heads(db_axis(p, g))
+
+
+def cbp_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, cbp_pose(c(f / 48))) for f in (0, 10, 19, 29, 38)]
+    keys.append((48, 'O', cbp_pose(1.0)))
+    keys += [(f, 'D%d' % f, cbp_pose(c(1 - (f - 48) / 34))) for f in (55, 62, 69, 75)]
+    keys += [(82, 'E', cbp_pose(0.0)), (106, 'E2', cbp_pose(0.0))]
+    return timed(keys, 106)
+
+
+_CBP, _CBP_KEYS = cbp_poses()
+mv('ex-bent-arm-dumbbell-pullover', _CBP,
+   ('Quer über der Flachbank, nur die Schultern auf dem Polster, Becken 35 cm, Füße flach; eine Kurzhantel senkrecht, '
+    'beide Handflächen unter der oberen Scheibe; Ellbogen 60° gebeugt, Hantel über der Brust.',
+    {'O': 'Senken: Hantel im Bogen hinter den Kopf bis 42 cm, 49 cm hinter den Schultern; Ellbogen zeigen schräg zur '
+          'Decke.',
+     'E': 'Zurück über die Brust.',
+     'E2': '1 s halten.'},
+    'Ellbogen 60°.',
+    'Strecken der Ellbogen.'),
+   seq_of(_CBP_KEYS),
+   {'cam': [-3.0, -0.20, 0.75], 'target': [0.0, -0.20, 0.55], 'lens': 32},
+   props=HG['ht_bench']() + db_props(),
+   soll={'A': {'ellbogenR': (60, 3), 'schulterR': (None, None, 56), 'hueftR': (None, None, 35)},
+         'O': {'ellbogenR': (60, 3), 'griffR': (None, None, 42)}})

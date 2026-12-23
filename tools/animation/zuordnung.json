@@ -399,7 +399,7 @@
   "motion": "a-bent-arm-barbell-pullover"
  },
  "ex-bent-arm-dumbbell-pullover": {
-  "motion": "m-pullover-db-bent"
+  "motion": "a-bent-arm-dumbbell-pullover"
  },
  "ex-bent-high-pulls": {
   "motion": "m-bent-high-pull"
