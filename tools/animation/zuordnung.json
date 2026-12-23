@@ -4475,7 +4475,7 @@
   "motion": "a-wallsit"
  },
  "ex-weighted-ball-hyperextension": {
-  "motion": "m-ball-hyperextension"
+  "motion": "a-weighted-ball-hyperextension"
  },
  "ex-weighted-ball-side-bend": {
   "motion": "a-weighted-ball-side-bend"

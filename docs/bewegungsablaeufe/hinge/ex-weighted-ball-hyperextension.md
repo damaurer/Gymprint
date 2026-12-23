@@ -18,7 +18,7 @@ nach vorn unten (40° unter waagrecht); Scheibe hinter dem Nacken, beide Hände 
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Heben (0,0–1,2 s):** Rumpf hebt bis in die Beinlinie (10° über waagrecht).
+1. **Heben (0,0–1,2 s):** Rumpf hebt bis 10° über waagrecht (die Beine fallen nach hinten zum Boden ab, die Beinlinie liegt tiefer).
 2. **Halten (1,2–2,0 s).**
 3. **Senken (2,0–3,4 s).**
 
@@ -26,7 +26,7 @@ nach vorn unten (40° unter waagrecht); Scheibe hinter dem Nacken, beide Hände 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 45 cm | 95 cm | Bogen um den Ball |
+| Kopf | 42 cm | 103 cm | Bogen um den Ball |
 
 ## Bleibt ruhig
 

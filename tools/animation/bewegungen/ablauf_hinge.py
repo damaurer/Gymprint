@@ -4774,3 +4774,53 @@ mv('ex-walking-bridge', _WB,
     'Hüfte hängt im Stütz durch.'),
    seq_of(_WB_KEYS),
    {'cam': [-3.0, -0.7, 0.70], 'target': [0.0, -0.55, 0.50], 'lens': 30}, ground='none')
+
+
+# ---------- #2586 Hyperextension auf dem Ball mit Scheibe ----------
+# Bauch und Becken auf der Kuppe des Gymnastikballs (Ø 65 cm): Hüftgelenke WBH_HIP über dem Boden, die Ballmitte
+# 10 cm vor den Hüftgelenken; Beine gestreckt nach hinten unten, Fußballen 30 cm auseinander am Boden. Der Rumpf
+# hängt 40° unter der Waagrechten (lean 130) und hebt bis 10° darüber (lean 80). Hände halten die 5-kg-Scheibe hinter
+# dem Nacken (Pose-Punkte PL Mitte, PN Achse).
+WBH_HIP = (0.0, 0.74)
+
+
+def wbh_pose(lean):
+    from ablauf_lib import ankle_to, body, hand_body
+    from lib import chest_frame
+    p = body((0.0, WBH_HIP[0], WBH_HIP[1]), round(lean, 3), head=lean - 20.0)
+    dz = WBH_HIP[1] - 0.12
+    back = math.sqrt(0.848 ** 2 - dz ** 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.15, WBH_HIP[0] + back, 0.12], pole=(0.0, -1.0, -0.3), foot=[0.0, -0.156, -0.075])
+    for sd in 'LR':
+        p = hand_body(p, sd, (-0.12, 0.15, 0.07), (0.0, 0.3, 1.0), hand=(0.1, 0.2, -1.0))
+    O, u, n, x = chest_frame(p, ROOT0)
+    hl, hr = joint(p, 'handL'), joint(p, 'handR')
+    c = [(hl[i] + hr[i]) / 2 - 0.03 * n[i] for i in range(3)]
+    return dict(p, PLx=c[0], PLy=c[1], PLz=c[2], PNx=c[0] + n[0] * 0.0125, PNy=c[1] + n[1] * 0.0125,
+                PNz=c[2] + n[2] * 0.0125, PMx=c[0] - n[0] * 0.0125, PMy=c[1] - n[1] * 0.0125, PMz=c[2] - n[2] * 0.0125)
+
+
+WBH_LEAN = (121.25, 76.48)                      # gemessen Rumpf 130° (40° unter waagrecht) und 80° (10° darüber)
+
+
+def wbh_at(e):
+    e = round(e, 4)
+    p = wbh_pose(WBH_LEAN[0] + (WBH_LEAN[1] - WBH_LEAN[0]) * e)
+    return dict(p, BALLx=0.0, BALLy=WBH_HIP[0] - 0.10, BALLz=0.325)
+
+
+_WBH, _WBH_KEYS = _updown(wbh_at, 29, 19, 34)
+mv('ex-weighted-ball-hyperextension', _WBH,
+   ('Bauch und Becken auf der Kuppe des Gymnastikballs (Ø 65 cm), Beine gestreckt, Fußballen 30 cm auseinander am '
+    'Boden; der Rumpf hängt 40° unter der Waagrechten nach vorn; beide Hände halten eine 5-kg-Scheibe hinter dem Nacken.',
+    {'U12': 'Der Rumpf hebt sich mit geradem Rücken um den Ball.',
+     'O': 'Oben: Rumpf 10° über der Waagrechten; halten.',
+     'D62': 'Langsam senken.'},
+    'Ball, Füße.',
+    'Ball rollt; Hohlkreuz.'),
+   seq_of(_WBH_KEYS),
+   {'cam': [-3.0, -0.2, 0.75], 'target': [0.0, -0.10, 0.55], 'lens': 32}, ground='none',
+   props=[{'t': 'ball', 'r': 0.325, 'pt': 'BALL', 'color': '#3B4A6B'},
+          {'t': 'line', 'from': 'p:PM', 'to': 'p:PN', 'r': 0.10, 'color': '#24272F'}],
+   soll={'A': {'rumpf': (130, 2), 'knieR': (2, 3)}, 'O': {'rumpf': (80, 2)}})
