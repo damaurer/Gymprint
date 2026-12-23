@@ -1985,3 +1985,50 @@ mv('ex-decline-barbell-bench-press', _DCL,
    seq_of(_DCL_KEYS),
    {'cam': [-2.0, -1.6, 1.5], 'target': [0.0, 0.25, 0.65], 'lens': 30},
    props=dcl_props(_DCL_P, DCL_TOP, DCL_LOW, (0.225, 0.045, '#2A2E37')))
+
+
+# ---------- #2942 Negativ-Bankdrücken mit Kurzhanteln ----------
+# Hantelbank in Negativstellung −15° wie ex-decline-dumbbell-flyes (#1981), Beine hinter den Fußrollen eingehakt; zwei
+# 22-kg-Kurzhanteln im Obergriff wie #2940 (dbb_*). Oben Arme gestreckt über den Schultergelenken (100 cm), unten
+# Griffmitten 60 cm auseinander neben der unteren Brust auf 58 cm, Unterarme senkrecht; Bahn im Bogen nach außen unten,
+# 23 cm zu den Füßen.
+DCD_PIVOT = (0.05, 0.44)
+DCD_LOW = 0.58
+
+
+def dcd_body():
+    return CX['lying'](-15, DCD_PIVOT, feet='hook')
+
+
+_DCD_P = dcd_body()
+DCD_ENDS = dbb_ends(_DCD_P, low=DCD_LOW)
+
+
+def dcd_pose(e):
+    e = round(e, 4)
+    return dbb_arms(_DCD_P, DCD_ENDS, e)
+
+
+def dcd_props(p):
+    a = joint(p, 'footR')
+    out = G.hantelbank(-15, 0.0, DCD_PIVOT, rollen=(round(a[1] - 0.075, 4), round(a[2] + 0.07, 4)))
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=DBB_LEN, head=DBB_HEAD, r_head=DBB_RHEAD)
+    return out
+
+
+_DCD, _DCD_KEYS = _updown(dcd_pose, 34, 5, 24)
+_DCD['P'] = dcd_pose(0.0)
+_DCD_KEYS = _DCD_KEYS + [('P', 9)]
+mv('ex-decline-dumbbell-bench-press', _DCD,
+   ('Rückenlage auf der Hantelbank in Negativstellung (−15°, Kopf tiefer), Unterschenkel hinter den Fußrollen '
+    'eingehakt; zwei 22-kg-Kurzhanteln im Obergriff über den Schultern, Arme gestreckt (100 cm), Hantelachsen quer.',
+    {'O': 'Senken im Bogen nach außen unten neben die untere Brust (58 cm, Griffmitten 60 cm auseinander), Ellbogen '
+          '45° abgespreizt, Unterarme senkrecht.',
+     'O2': 'Unten kurz halten.',
+     'D44': 'Drücken im Bogen nach oben innen, bis die Arme gestreckt sind.'},
+    'Beine eingehakt.',
+    'Gesäß hebt.'),
+   seq_of(_DCD_KEYS),
+   {'cam': [-2.0, -0.6, 1.25], 'target': [0.0, 0.30, 0.62], 'lens': 40},
+   props=dcd_props(_DCD_P))

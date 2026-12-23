@@ -1071,7 +1071,7 @@
   "motion": "a-decline-crunch"
  },
  "ex-decline-dumbbell-bench-press": {
-  "motion": "m-decline-db"
+  "motion": "a-decline-dumbbell-bench-press"
  },
  "ex-decline-dumbbell-flyes": {
   "motion": "a-decline-dumbbell-flyes"
