@@ -4328,7 +4328,7 @@
   "motion": "m-trx-dip"
  },
  "ex-trx-gorilla-biceps-curl": {
-  "motion": "m-curl-suspension"
+  "motion": "a-trx-gorilla-biceps-curl"
  },
  "ex-trx-hammer-curl": {
   "axis": "y",

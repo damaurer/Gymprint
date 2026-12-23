@@ -3472,3 +3472,75 @@ mv('ex-straight-bar-cable-curls', _SBK,
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': BC_FLEX, 'ellbogenL': BC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 4}}})
 
+
+
+# ---------- Curls am Schlingentrainer (#2904–#2906) ----------
+# Schlingentrainer an der hinteren oberen Querstange eines Racks (Anker 225 cm, 40 cm vor den Fersen), Körper gestreckt
+# von den Fersen (wie Rudern am Schlingentrainer #2638), Start 30° zurückgelehnt (60° zum Boden), Arme gestreckt in
+# Linie mit den Gurten (42° über der Waagerechten), Neutralgriff. Beim Beugen senken sich die Oberarme in die
+# Waagerechte, die Ellbogen beugen 0 → 130°, die Fäuste kommen neben die Stirn. Die Hände bleiben auf dem Kreis der
+# gespannten Gurte: der Körper richtet sich dabei so weit auf, wie die Gurte es verlangen (oben 78°, 12° zurück).
+TC_A = [0.0, -0.40, 2.25]
+TC_TH0, TC_FLEX = 60.0, 130.0
+
+
+def _tc_setup():
+    S0 = joint(HP['irs_body'](TC_TH0), 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    v = [TC_A[1] - S0[1], TC_A[2] - S0[2]]
+    e0 = math.atan2(v[1], -v[0])
+    g0 = [S0[1] + L * math.cos(e0) * -1, S0[2] + L * math.sin(e0)]
+    return e0, math.hypot(g0[0] - TC_A[1], g0[1] - TC_A[2])
+
+
+TC_E0, TC_R = _tc_setup()
+
+
+def tc_arm(p, sd, v, turn=90.0):
+    el = TC_E0 * (1.0 - v)
+    return curl_arm(p, sd, TC_FLEX * v, turn, upper=[0.0, -math.cos(el), math.sin(el)],
+                    bend=[0.0, math.sin(el), math.cos(el)])
+
+
+def tc_theta(v, turn=90.0):
+    lo, hi = TC_TH0 - 5.0, 90.0
+    for _ in range(36):
+        m = (lo + hi) / 2
+        g = grip(tc_arm(HP['irs_body'](m), 'R', v, turn), 'R')
+        if math.hypot(g[1] - TC_A[1], g[2] - TC_A[2]) > TC_R:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 3)
+
+
+def tc_pose(v, sides='RL', turn=90.0):
+    v = round(v, 4)
+    p = HP['irs_body'](tc_theta(v, turn) if v else TC_TH0)
+    for sd in sides:
+        p = tc_arm(p, sd, v, turn)
+    if sides == 'R':
+        p = curl_arm(p, 'L', 0.0, 90.0, out=75.0)
+    return p
+
+
+TC_TH1 = tc_theta(1.0)
+
+
+def tc_props(sides='LR'):
+    return (G.rack(0.0, TC_A[1] - 1.175, ablage=0.30)
+            + [G.rohr([0.0, TC_A[1], 2.28], [0.0, TC_A[1], TC_A[2]], 0.012, G.SCHWARZ)]
+            + G.schlingentrainer(tuple(TC_A), seiten=sides, stange=0))
+
+
+TC_CAM = {'cam': [-3.2, 0.30, 1.30], 'target': [0.0, 0.10, 1.20], 'lens': 28}
+TC_SOLL = {'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (TC_FLEX, 3)}}
+_TGC, _TGC_SEQ = track(tc_pose, ('A', 0.0), [('O', 29, 1.0), ('O2', 7, 1.0), ('A', 46, 0.0)])
+mv('ex-trx-gorilla-biceps-curl', _TGC,
+   ('Schlingentrainer an der Querstange eines Racks (Anker 225 cm, 40 cm vor den Fersen); Stand, Füße flach, Körper '
+    'gestreckt 30° zurückgelehnt; Arme gestreckt schulterbreit nach vorn oben in Linie mit den Gurten, Neutralgriff.',
+    {'O': f'Ellbogen beugen 0 → 130°, die Oberarme senken sich in die Waagerechte, die Fäuste kommen neben die Stirn; '
+          f'der Körper richtet sich mit den gespannten Gurten auf {90 - TC_TH1:.0f}° auf; kurz halten.',
+     'A': 'Langsam zurück, bis die Arme gestreckt sind.'},
+    'Körperlinie, Oberarme oben waagerecht.', 'Ellbogen sinken nicht, Hüfte knickt nicht.'),
+   seq_of(_TGC_SEQ), TC_CAM, props=tc_props(), soll=TC_SOLL)
