@@ -13,12 +13,12 @@ waagrecht, durch Hüftstreckung zurück.
 
 ## Ausgangsposition
 
-Stange 145 cm auf dem oberen Trapez, Hände 80 cm, Ellbogen unten; Fersen 35 cm, Knie 10°; Rumpf aufrecht.
+Stange 150 cm auf dem oberen Trapez, Hände 80 cm, Ellbogen unten; Fersen 35 cm, Knie 10°; Rumpf aufrecht.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
 1. **Beugen (0,0–2,2 s):** Hüfte 25 cm nach hinten, Rumpf 0 → 80° vor, Knie 10 → 20°; Stange beschreibt einen Bogen
-   nach vorn unten bis 98 cm, 40 cm vor der Ausgangslage, über den Zehen.
+   nach vorn unten bis 101 cm, 26 cm vor der Ausgangslage, über den Zehen.
 2. **Unten (2,2–2,4 s).**
 3. **Aufrichten (2,4–4,0 s).**
 4. **Oben (4,0–4,4 s).**
@@ -27,8 +27,8 @@ Stange 145 cm auf dem oberen Trapez, Hände 80 cm, Ellbogen unten; Fersen 35 cm,
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 145 cm | 98 cm, 25 cm vor der Fußmitte | Bogen um die Hüfte |
-| Hüftgelenk | 90 cm | 86 cm, 25 cm hinten | waagrecht |
+| Stange | 150 cm | 101 cm, 22 cm vor der Fußmitte | Bogen um die Hüfte |
+| Hüftgelenk | 93 cm | 89 cm, 26 cm hinten | waagrecht |
 
 ## Bleibt ruhig
 
@@ -40,4 +40,4 @@ Rundrücken; Knie beugen tief.
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Von rechts, 35° von vorn, erhöht (Höhe 210 cm): im flachen Profil verdeckt die Scheibe den Rumpf.

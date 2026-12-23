@@ -1900,14 +1900,14 @@ mv('ex-glutebridge', _GBL,
 # ---------- #2522 Good Morning von den Ablagen ----------
 # Stand Knie 15°, Rumpf lean vor, Gesäß hy zurück (st_body); Langhantel tief auf den hinteren Deltamuskeln
 # (Pose-Punkt BB im Brustrahmen 7,5 cm hinter und 1 cm über der Schulterachse), Hände 85 cm auseinander.
-def gm_body(lean, hy, knee=15.0, gx=0.15, hands=0.425):
+def gm_body(lean, hy, knee=15.0, gx=0.15, hands=0.425, bb=(0.075, 0.01)):
     from ablauf_carry import arm_exact
     from lib import chest_frame, fk
     p = OL['st_body'](knee, round(lean, 3), gx, KS_OUT, round(hy, 4))
     O, u, n, x = chest_frame(p, ROOT0)
     f = fk(p, ROOT0)
     m = [(f['upperarmL'][0][i] + f['upperarmR'][0][i]) / 2 for i in range(3)]
-    bar = [m[i] - 0.075 * n[i] + 0.01 * u[i] for i in range(3)]
+    bar = [m[i] - bb[0] * n[i] + bb[1] * u[i] for i in range(3)]
     for sd, sx in (('L', 1), ('R', -1)):
         t = [bar[0] + sx * hands, bar[1], bar[2]]
         p = arm_exact(p, sd, t, [sx * 0.2 - 0.6 * n[0] - u[0], -0.6 * n[1] - u[1], -0.6 * n[2] - u[2]])
@@ -1941,3 +1941,40 @@ mv('ex-good-morning-off-pins', _GMP,
    {'cam': [-2.9, -1.3, 2.40], 'target': [0.0, 0.0, 0.80], 'lens': 30},
    props=G.langhantel('BB', scheibe=DB_PLATE) + G.rack(0.0, -0.55, ablage=0.975), ground='floor',
    soll={'A': {'knieR': (15, 3), 'rumpf': (80, 3)}, 'O': {'rumpf': (5, 3)}})
+
+
+# ---------- #2523 Good Morning (Langhantel) ----------
+# Stange hoch auf dem oberen Trapez (5 cm hinter, 6 cm über der Schulterachse), Hände 80 cm, Fersen 35 cm; Rumpf
+# 0 → 80° vor, Knie 10 → 20°, Gesäß 25 cm zurück.
+GMH_BB = (0.05, 0.06)
+
+
+def gmh_pose(e):
+    e = round(e, 4)
+    return gm_body(2.0 + 76.0 * e, -0.05 + 0.27 * e, knee=10.0 + 10.0 * e, gx=0.175, hands=0.40, bb=GMH_BB)
+
+
+def gmh_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, gmh_pose(c(f / 53))) for f in (0, 11, 21, 32, 42)]
+    keys.append((53, 'O', gmh_pose(1.0)))
+    keys.append((58, 'O2', gmh_pose(1.0)))
+    keys += [(f, 'D%d' % f, gmh_pose(1 - c((f - 58) / 38))) for f in (66, 77, 87)]
+    keys.append((96, 'T', gmh_pose(0.0)))
+    return timed(keys, 106)
+
+
+_GMH, _GMH_KEYS = gmh_poses()
+mv('ex-goodmorning', _GMH,
+   ('Langhantel (2 × 10 kg) hoch auf dem oberen Trapez, Hände 80 cm, Ellbogen unten; Fersen 35 cm, Knie 10°, Rumpf '
+    'aufrecht.',
+    {'U21': 'Hüfte nach hinten schieben, Rumpf neigt mit geradem Rücken vor.',
+     'O': 'Unten: Rumpf 80° vor, Knie 20°, Stange 101 cm über den Zehen.',
+     'D77': 'Hüfte nach vorn, aufrichten.',
+     'T': 'Oben kurz stehen.'},
+    'Rücken gerade, Stange auf dem Rücken, Kopf in Verlängerung.',
+    'Rundrücken; Knie beugen tief.'),
+   seq_of(_GMH_KEYS),
+   {'cam': [-2.7, -2.0, 2.10], 'target': [0.0, 0.05, 0.85], 'lens': 30},
+   props=G.langhantel('BB', scheibe=(0.225, 0.045, '#2E7D4F')) + G.rack(0.0, 0.95), ground='floor',
+   soll={'A': {'knieR': (10, 3), 'rumpf': (2, 3)}, 'O': {'rumpf': (80, 3), 'knieR': (20, 3)}})
