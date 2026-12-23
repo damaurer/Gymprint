@@ -2346,3 +2346,34 @@ mv('ex-overhead-cable-curl', _OHC,
    props=CX['cable_props'](_OHC['A'], 1.75, 0.0),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (-77, None, 141 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': HCC_FLEX, 'griffR': {'xyz': (-20, None, 160 + STAND_DZ), 'tol': 4}}})
+
+
+# ---------- #2863 Handgelenkstrecken mit Kurzhanteln über der Bank (Obergriff) ----------
+# Kniestand wie #2819 (Unterarme der Länge nach auf dem Polster der quer stehenden Flachbank, Handgelenke an der vorderen
+# Kante), Handrücken oben. Handgelenke 60° nach unten (zur Handfläche), dann 60° nach oben.
+def kwo_pose(w, pt='BB'):
+    p = kw_body(KW_LEAN)
+    for sd in 'RL':
+        S, E, W = kw_points(p, sd)
+        pole = [E[i] - (S[i] + W[i]) / 2 for i in range(3)]
+        p = arm_wrist(p, sd, W, pole, [0.0, 0.0, -1.0], round(w, 3))
+    gl, gr = grip(p, 'L'), grip(p, 'R')
+    return dict(p, **{pt + 'x': 0.0, pt + 'y': round((gl[1] + gr[1]) / 2, 4), pt + 'z': round((gl[2] + gr[2]) / 2, 4)})
+
+
+KWO_SOLL = {'A': {'griffR': {'xyz': (None, None, 47), 'tol': 2}}, 'D': {'griffR': {'xyz': (None, None, 41), 'tol': 2}},
+            'U': {'griffR': {'xyz': (None, None, 54), 'tol': 2}}}
+KWO_CAM = cam_front_right(60, 0.75, dist=2.8, target=(0.0, KW_BENCH_Y, 0.50))
+_KWD, _KWD_SEQ = track(lambda w: {k: x for k, x in kwo_pose(w).items() if not k.startswith('BB')}, ('A', 0.0),
+                       [('D', 24, 60.0), ('U', 24, -60.0), ('U2', 10, -60.0), ('A', 14, 0.0)])
+mv('ex-palms-down-dumbbell-wrist-curl-over-a-bench', _KWD,
+   ('Flachbank quer, Kniestand dahinter, Gesäß über den Fersen; Oberkörper %d° vor, die Unterarme liegen parallel der '
+    'Länge nach auf dem Polster (44 cm; Ellbogen an der hinteren, Handgelenke an der vorderen Kante); je Hand eine '
+    'Kurzhantel 8 kg, Handrücken oben, Handgelenke gerade.' % round(KW_LEAN),
+    {'D': 'Handgelenke sinken 60° nach unten, die Hanteln auf 41 cm.',
+     'U': 'Handgelenke bis 60° nach oben strecken, die Hanteln auf 54 cm; kurz halten.',
+     'A': 'Zurück, Handgelenke gerade.'},
+    'Unterarme auf dem Polster, Oberkörper.', 'Knie und Fußrücken am Boden.'),
+   seq_of(_KWD_SEQ), KWO_CAM,
+   props=G.flachbank(0.0, KW_BENCH_Y, laengs='x') + dumbbell('L', 8) + dumbbell('R', 8),
+   soll=KWO_SOLL)
