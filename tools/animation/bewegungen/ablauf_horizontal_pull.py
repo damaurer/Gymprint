@@ -1172,3 +1172,52 @@ mv('ex-dumbbell-incline-row', _IDR,
    seq_of(_IDR_KEYS),
    {'cam': [-2.6, -0.10, 0.80], 'target': [0.0, -0.10, 0.65], 'lens': 32},
    props=ics_props(30))
+
+
+# ---------- #2607 Kurzhantel-Dead-Row im Untergriff ----------
+# Jede Wiederholung vom Boden: Kurzhanteln liegen außen neben den Füßen (Griffmitte 5,5 cm, 6 cm vor den
+# Sprunggelenken). Oberkörper 80° vor (UDR_LEAN gemessen); damit die gestreckten Arme die Griffe erreichen, beugen die
+# Knie auf 82° (UDR_KNEE, _bis), Becken 40 cm zurück. Untergriff: Handflächen nach vorn. Explosiv senkrecht hoch und
+# oben nach hinten neben die Hüfte (75 cm), absetzen, Pause.
+UDR_LEAN = 76.48                               # _bis: Rumpf 80°
+UDR_KNEE = 81.85                               # _bis: Arm gestreckt zum Griff am Boden
+UDR_HY = 0.40
+UDR_GX = 0.25
+
+
+def udr_body():
+    return OL['lb_body'](UDR_KNEE, UDR_LEAN, UDR_HY, x=0.15, out=10.0)
+
+
+def udr_target(p, sd, e):
+    sx = 1 if sd == 'L' else -1
+    A = joint(p, 'foot' + sd)
+    H = joint(p, 'thigh' + sd)
+    b = [sx * UDR_GX, A[1] - 0.06, 0.055]
+    t = [sx * 0.20, H[1] - 0.05, 0.75]
+    c = [b[0], b[1], t[2]]
+    return [(1 - e) ** 2 * b[i] + 2 * e * (1 - e) * c[i] + e * e * t[i] for i in range(3)]
+
+
+def udr_pose(e):
+    e = round(e, 4)
+    p = udr_body()
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, udr_target(p, sd, e), [sx * 0.4, 0.5 + 0.4 * e, 0.2 + 0.5 * e])
+    return CA['twist_arms'](p, 180)
+
+
+_UDR_P, _UDR_K = _updown(udr_pose, 12, 0, 17)
+_UDR = (_UDR_P, _UDR_K + [('P', 29)])
+_UDR[0]['P'] = udr_pose(0.0)
+mv('ex-dumbbell-underhand-dead-row', _UDR[0],
+   ('Kurzhanteln liegen außen neben den Füßen; Oberkörper 80° vor, Knie 82°, Becken weit zurück; Untergriff '
+    '(Handflächen nach vorn), Arme gestreckt.',
+    {'O': 'Explosiv: Hanteln senkrecht hoch und oben nach hinten neben die Hüfte (75 cm), Ellbogen eng.',
+     'D24': 'Hanteln zurück auf den Boden.',
+     'P': 'Pause am Boden.'},
+    'Oberkörper.',
+    'Hüfte streckt mit.'),
+   seq_of(_UDR[1]),
+   {'cam': [-2.6, -0.10, 0.70], 'target': [0.0, -0.10, 0.50], 'lens': 32},
+   props=[{'t': 'dumbbells'}])

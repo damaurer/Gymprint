@@ -9,15 +9,17 @@ und jede Wiederholung ganz am Boden absetzen.
 
 ## Gerät und Aufbau
 
-Zwei [Kurzhanteln](../geraete/kurzhantel.md), Scheiben Ø 20 cm (Griff 10 cm hoch).
+Zwei [Kurzhanteln](../geraete/kurzhantel.md) (Sechskant, am Boden Griffmitte 5,5 cm hoch).
 
 ## Ausgangsposition
 
-Hanteln neben den Füßen außen, Knie 35°, Oberkörper 80° vor; Untergriff (Handflächen nach vorn).
+Hanteln außen neben den Füßen (Griffmitte 6 cm vor den Sprunggelenken), Oberkörper 80° vor, Becken 40 cm zurück, Knie
+82° (mit 35° erreichen die gestreckten Arme die Griffe am Boden nicht; Schultergelenke 66 cm); Untergriff (Handflächen
+nach vorn).
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Explosiv (0,0–0,5 s):** Hanteln 10 → 75 cm neben die Hüfte, Ellbogen eng.
+1. **Explosiv (0,0–0,5 s):** Hanteln 5,5 → 75 cm neben die Hüfte, Ellbogen eng.
 2. **Absetzen (0,5–1,2 s).**
 3. **Pause (1,2–2,4 s).**
 
@@ -25,7 +27,7 @@ Hanteln neben den Füßen außen, Knie 35°, Oberkörper 80° vor; Untergriff (H
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 10 cm (Griff) | 75 cm | senkrecht, oben 15 cm nach hinten |
+| Hanteln | 5,5 cm (Griff) | 75 cm | senkrecht, oben 15 cm nach hinten |
 
 ## Bleibt ruhig
 
