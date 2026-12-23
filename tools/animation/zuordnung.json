@@ -3950,7 +3950,7 @@
   "motion": "a-standing-bicep-curl"
  },
  "ex-standing-biceps-cable-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-standing-biceps-cable-curl"
  },
  "ex-standing-biceps-stretch": {
   "motion": "m-biceps-behind"

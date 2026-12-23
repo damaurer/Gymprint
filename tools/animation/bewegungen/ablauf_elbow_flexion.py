@@ -3150,3 +3150,19 @@ mv('ex-standing-bicep-curl', _SBC,
     'Oberarme, Rumpf.', 'Füße flach am Boden.'),
    seq_of(_SBC_SEQ), cam_front_right(30), props=dumbbell('L', 12) + dumbbell('R', 12),
    soll={'A': _s0, 'O': _s1})
+
+
+# ---------- #2894 Kabelcurl im Stand (Hände 48 cm) ----------
+_SCC2, _SCC2_SEQ = track(lambda v: bc_pose(v, half=0.24), ('A', 0.0),
+                         [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 43, 0.0)])
+mv('ex-standing-biceps-cable-curl', _SCC2,
+   ('Kabelturm vor der Figur, Rolle tief (10 cm), gerade Stange. Stand 30 cm vor dem Turm, Fersen 25 cm, Knie locker; '
+    'Untergriff, Handmitten 48 cm; Arme gestreckt, Stange vor den Oberschenkeln (80 cm).',
+    {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen bis vor das Schlüsselbein (138 cm); 0,6 s halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_SCC2_SEQ), cam_front_right(65, 1.20, target=(0.0, -0.25, 1.00)),
+   props=turm_vorn(KC_ROLLE, 'p:BB', round(math.dist(KC_ROLLE, [_SCC2['A']['BB' + k] for k in 'xyz']), 4), last=3)
+   + kabel_stange(),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': BC_FLEX, 'ellbogenL': BC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 4}}})
