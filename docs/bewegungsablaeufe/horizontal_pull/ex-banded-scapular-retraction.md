@@ -9,7 +9,7 @@ Ellbogen und Schulter nach hinten ziehen, Schulterblatt zur Wirbelsäule.
 
 ## Gerät und Aufbau
 
-[Widerstandsband](../geraete/band.md) an einem Pfosten auf 140 cm.
+[Widerstandsband](../geraete/band.md) an einem Pfosten auf 145 cm (Schulterhöhe der Figur, Oberarm waagerecht).
 
 ## Ausgangsposition
 
@@ -26,7 +26,7 @@ Band um den Oberarm, gespannt; Schulter nach vorn gezogen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Ellbogen | 140 cm, 30 cm vor dem Rumpf | 12 cm weiter hinten | waagrecht |
+| Rechter Ellbogen | 145 cm, 30 cm vor dem Rumpf | 12 cm weiter hinten | waagrecht |
 
 ## Bleibt ruhig
 

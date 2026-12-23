@@ -245,7 +245,7 @@
   "motion": "a-banded-clamshell"
  },
  "ex-banded-scapular-retraction": {
-  "motion": "m-retract-band-arm"
+  "motion": "a-banded-scapular-retraction"
  },
  "ex-banded-shoulder-drills": {
   "motion": "m-band-shoulder-drill"

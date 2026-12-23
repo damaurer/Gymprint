@@ -273,3 +273,62 @@ mv('ex-alternative-dumbbell-gorilla-rows', _GR,
    seq_of(_GR_KEYS),
    {'cam': [-1.75, -1.75, 0.80], 'target': [0.0, -0.10, 0.45], 'lens': 30},
    props=[{'t': 'dumbbells', 'axis': 'y'}])
+
+
+# ---------- #2591 Schulterblatt zurückziehen mit Band ----------
+# Pfosten (Stahlrohr Ø 8 cm) 70 cm vor dem Körper vor der rechten Schulter, langes Loop-Band (rot) auf 145 cm um den
+# Pfosten und um den rechten Oberarm über dem Ellbogen. Stand; rechter Oberarm waagerecht nach vorn, Ellbogen 90°,
+# Unterarm senkrecht. Der Zug zieht die Schulter nach vorn (Schlüsselbein 25° vor); Zurückziehen bis zur Ruhelage
+# (Schlüsselbein 18° hinter der Querachse), Ellbogen 12 cm zurück; Ellbogenwinkel und Rumpf bleiben.
+from ablauf_lib import on, rest_of  # noqa: E402
+
+BSR_POST = (-0.165, -0.70)
+BSR_CLAV = (-25.0, 18.0)
+
+
+def bsr_pose(e):
+    p = CX['stand'](0.0, {'L': (0.10, 0.0), 'R': (-0.10, 0.0)}, 3.0)
+    phi = math.radians(BSR_CLAV[0] + (BSR_CLAV[1] - BSR_CLAV[0]) * e)
+    p['clavR'] = dir_to('clavR', [-0.162 * math.cos(phi), 0.162 * math.sin(phi), 0.011])
+    p['upperarmR'] = dir_to('upperarmR', [0.0, -1.0, 0.0])
+    p['forearmR'] = dir_to('forearmR', [0.0, 0.0, 1.0])
+    p['handR'] = dir_to('handR', [0.0, 0.08, 1.0])
+    return p
+
+
+def bsr_band(pa):
+    """Loop-Band (band.md) um den Pfosten auf 145 cm und um den rechten Oberarm 4 cm über dem Ellbogen."""
+    from lib import fk
+    s, el = fk(pa, ROOT0)['upperarmR']
+    d = [el[i] - s[i] for i in range(3)]
+    n = math.sqrt(sum(x * x for x in d))
+    c0 = [el[i] - d[i] / n * 0.06 for i in range(3)]
+    c1 = [el[i] - d[i] / n * 0.03 for i in range(3)]
+    out = [{'t': 'line', 'from': on('upperarmR', rest_of(pa, 'upperarmR', c0)),
+            'to': on('upperarmR', rest_of(pa, 'upperarmR', c1)), 'r': 0.05, 'band': True}]
+    m = [el[i] - d[i] / n * 0.045 for i in range(3)]
+    for dz in (-0.012, 0.012):
+        end = [m[0], m[1], m[2] + dz + (0.045 if dz > 0 else -0.045)]
+        out.append({'t': 'line', 'from': [BSR_POST[0], BSR_POST[1] + 0.04, 1.45 + dz],
+                    'to': on('upperarmR', rest_of(pa, 'upperarmR', end)), 'r': 0.006, 'band': True})
+    return out
+
+
+def bsr_props():
+    x, y = BSR_POST
+    return [G.rohr([x, y, 0.0], [x, y, 1.80], 0.04, G.SCHWARZ),
+            G.quader(x - 0.20, x + 0.20, y - 0.20, y + 0.20, 0.0, 0.02, G.SCHWARZ)] + bsr_band(bsr_pose(0.0))
+
+
+_BSR, _BSR_KEYS = _updown(bsr_pose, 19, 15, 33)
+mv('ex-banded-scapular-retraction', _BSR,
+   ('Pfosten 70 cm vor dem Körper, langes Loop-Band auf 145 cm (Schulterhöhe) um den Pfosten und um den rechten Oberarm über dem '
+    'Ellbogen; Stand, rechter Oberarm waagerecht nach vorn, Ellbogen 90°, Unterarm senkrecht; das gespannte Band zieht '
+    'die Schulter nach vorn.',
+    {'O': 'Schulterblatt zur Wirbelsäule ziehen: Ellbogen 12 cm nach hinten, waagerecht; halten.',
+     'D48': 'Langsam lösen, die Schulter geht wieder nach vorn.'},
+    'Ellbogenwinkel, Rumpf.',
+    'Rumpf dreht.'),
+   seq_of(_BSR_KEYS),
+   {'cam': [-2.3, 0.3, 1.90], 'target': [0.0, -0.25, 1.25], 'lens': 35},
+   props=bsr_props())
