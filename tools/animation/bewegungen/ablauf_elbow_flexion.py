@@ -1258,3 +1258,14 @@ mv('ex-close-grip-standing-barbell-curl', _CGB,
      'A': 'Senken bis zur vollen Streckung.'},
     'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
    seq_of(_CGB_SEQ), cam_front_right(30), props=barbell(PLATE_5), soll=BC_SOLL)
+
+
+# ---------- #2823 Konzentrationscurl (langsam hoch, ohne Halten) ----------
+_CCU, _CCU_SEQ = track(cc_pose, ('A', 0.0), [('O', 29, 1.0), ('A', 53, 0.0)])
+mv('ex-concentration-curl', _CCU,
+   ('Flachbank quer, eine Kurzhantel 10 kg. ' + CC_TEXT,
+    {'O': 'Langsam beugen, Ellbogen 0 → 140°, die Hantel steigt im Halbkreis um den Ellbogen Richtung rechte Schulter '
+          '(77 cm), Handfläche zur Schulter.',
+     'A': 'Vollständig senken bis zur Streckung.'},
+    'Oberarm am Oberschenkel, Oberkörper.', 'Gesäß auf der Bank, Füße flach am Boden.'),
+   seq_of(_CCU_SEQ), CC_CAM, props=G.flachbank(0.0, 0.05, laengs='x') + dumbbell('R', 10), soll=cc_soll())

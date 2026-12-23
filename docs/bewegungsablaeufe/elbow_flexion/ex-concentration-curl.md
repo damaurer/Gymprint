@@ -12,7 +12,8 @@ Konzentrationscurl: Ellbogen an der Innenseite des Oberschenkels; Hantel langsam
 
 ## Ausgangsposition
 
-Wie [Konzentrationscurl](ex-dumbbell-concentration-curl.md).
+Wie [Konzentrationscurl](ex-dumbbell-concentration-curl.md), aber Oberkörper 57° vor (bei 40° reicht der Oberarm
+nicht bis an den Oberschenkel); Kurzhantel 10 kg hängt am gestreckten Arm zwischen den Füßen, Griff 19 cm.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
@@ -23,7 +24,7 @@ Wie [Konzentrationscurl](ex-dumbbell-concentration-curl.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 25 cm | 77 cm | Halbkreis |
+| Hantel | 19 cm | 77 cm | Halbkreis um den Ellbogen |
 
 ## Bleibt ruhig
 
