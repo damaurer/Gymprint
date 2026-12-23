@@ -486,3 +486,90 @@ mv('ex-band-assisted-pull-up', _BW,
    {'cam': [-2.2, -3.4, 1.60], 'target': [0.0, 0.05, 1.45], 'lens': 32},
    props=G.klimmzugstange(0.0) + band_loop(),
    soll={'A': {'ellbogenR': (3, 3), 'knieR': (90, 3)}, 'O': {'schulterR': (None, None, 214)}})
+
+
+# ---------- Überzüge in Rückenlage (#2658 und folgende) ----------
+# Rückenlage längs auf der Flachbank (ablauf_chest_fly.lying, Kopf nach hinten +y, Füße flach am Boden). Der Arm behält
+# seinen Ellbogenwinkel; die Griffmitte liegt deshalb immer gleich weit vom Schultergelenk und läuft auf einem Bogen in
+# der Ebene längs des Körpers (psi: 0 senkrecht über der Schulter, positiv zum Kopf hin). Ellbogen zeigen zur
+# Fußseite bzw. zur Decke (senkrecht zur Linie Schulter–Griff).
+CX = _load('ablauf_chest_fly')
+PO_PAD = 0.44
+PO_PLATE = (0.115, 0.03, '#24272F')    # leichte Last: je Seite eine 5-kg-Scheibe Ø 23 cm
+
+
+def po_base(pivot_y=0.0):
+    return CX['lying'](0, (pivot_y, PO_PAD))
+
+
+def po_radius(sd, elbow):
+    from ablauf_carry import _blen
+    l1, l2 = _blen('upperarm' + sd), _blen('forearm' + sd) + 0.45 * _blen('hand' + sd)
+    return math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(elbow)))
+
+
+def po_arms(p, psi, elbow, gx, sides='LR'):
+    """Griffe gx neben der Mitte; gibt Pose und Griffmitte (Mitte beider Hände) zurück."""
+    a = math.radians(psi)
+    g = None
+    for sd in sides:
+        sx = 1 if sd == 'L' else -1
+        S = joint(p, 'upperarm' + sd)
+        r = po_radius(sd, elbow) - (1e-4 if elbow < 1 else 0.0)
+        ryz = math.sqrt(max(r * r - (sx * gx - S[0]) ** 2, 1e-6))
+        t = [sx * gx, S[1] + ryz * math.sin(a), S[2] + ryz * math.cos(a)]
+        pole = [sx * 0.15, -math.cos(a), math.sin(a)]
+        p = CA['arm_exact'](p, sd, t, pole)
+        g = t if g is None else [(g[i] + t[i]) / 2 for i in range(3)]
+    return p, g
+
+
+def po_psi_at(p, z, elbow, gx, sd='R'):
+    """psi hinter dem Kopf, bei dem die Griffmitte auf Höhe z liegt."""
+    return _bis(lambda s: po_arms(p, s, elbow, gx, sd)[1][2] - z, 90.0, 175.0)
+
+
+def po_bench(p):
+    """Flachbank längs so, dass ihr Kopfende mit dem Scheitel abschließt."""
+    from lib import fk
+    top = fk(p, ROOT0)['head'][1]
+    return G.flachbank(0.0, round(top[1] + 0.10 - 0.61, 4))
+
+
+# ---------- #2658 Langhantel-Überzug mit gebeugten Armen ----------
+# SZ-Stange im Obergriff 50 cm, Ellbogen fest 60°: Start senkrecht über der Brust (Griff 10 cm fußwärts der Schultern),
+# Senken im Bogen über das Gesicht hinter den Kopf bis auf Höhe des Polsters (44 cm).
+BAP_EL, BAP_GX = 60.0, 0.25
+BAP_BASE = po_base()
+BAP_PSI0 = math.degrees(math.asin(-0.10 / po_radius('R', BAP_EL)))
+BAP_PSI1 = po_psi_at(BAP_BASE, PO_PAD, BAP_EL, BAP_GX)
+
+
+def bap_pose(e):
+    p, g = po_arms(BAP_BASE, BAP_PSI0 + (BAP_PSI1 - BAP_PSI0) * round(e, 4), BAP_EL, BAP_GX)
+    return dict(p, BBx=0.0, BBy=g[1], BBz=g[2])
+
+
+def bap_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, bap_pose(c(f / 48))) for f in (0, 10, 19, 29, 38)]
+    keys.append((48, 'O', bap_pose(1.0)))
+    keys += [(f, 'D%d' % f, bap_pose(c(1 - (f - 48) / 34))) for f in (55, 62, 69, 75)]
+    keys += [(82, 'E', bap_pose(0.0)), (106, 'E2', bap_pose(0.0))]
+    return timed(keys, 106)
+
+
+_BAP, _BAP_KEYS = bap_poses()
+mv('ex-bent-arm-barbell-pullover', _BAP,
+   ('Rückenlage längs auf der Flachbank, Kopf am Bankende auf dem Polster, Füße flach am Boden; SZ-Stange im Obergriff '
+    '(50 cm), Ellbogen 60° gebeugt, Stange senkrecht über der Brust.',
+    {'O': 'Senken: die Stange im Bogen über das Gesicht hinter den Kopf bis auf Höhe des Polsters (44 cm).',
+     'E': 'Zurück über die Brust.',
+     'E2': 'Halten.'},
+    'Ellbogen 60°, Rücken auf der Bank.',
+    'Stange schlägt an den Kopf.'),
+   seq_of(_BAP_KEYS),
+   {'cam': [-3.0, 0.30, 0.75], 'target': [0.0, 0.30, 0.65], 'lens': 32},
+   props=po_bench(BAP_BASE) + G.sz_stange('BB', achse='x', scheibe=PO_PLATE),
+   soll={'A': {'ellbogenR': (60, 3), 'griffR': (None, None, None)}, 'O': {'ellbogenR': (60, 3),
+                                                                        'griffR': (None, None, 44)}})
