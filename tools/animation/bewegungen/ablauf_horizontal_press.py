@@ -642,3 +642,48 @@ mv('ex-bench-dips-on-floor', _BDF,
    seq_of(_BDF_KEYS),
    {'cam': [-2.6, -0.4, 0.70], 'target': [0.0, -0.30, 0.50], 'lens': 32},
    props=G.flachbank(0.0, BDF_EDGE + 0.145, laengs='x'))
+
+
+# ---------- #2921 Bank-Dips ----------
+# Rücken zur Flachbank (quer, Kante bei y = 0), Hände auf der Kante (Griffmitte 4 cm auf dem Polster, Finger nach
+# vorn), Beine gestreckt, Fersen fest am Boden. Mit gestreckten Beinen läuft die Hüfte auf einem Kreis um die Fersen
+# und rückt beim Senken zur Bank; damit das Gesäß unten dicht vor der Kante bleibt (Hüftgelenke 12 cm davor), stehen
+# die Fersen 95 cm vor der Bank. Höhe der Hüftgelenke oben, wo die Arme gerade gestreckt sind, und unten, wo die
+# Ellbogen 90° haben, per Bisektion (46 → 26 cm); Schultergelenke 97 → 76 cm.
+BDB_LEG, BDB_AZ, BDB_AY = 0.849, 0.085, -0.95
+BDB_HAND = (0.22, 0.04, 0.49)
+BDB_HZ = (0.457, 0.2582)
+BDB_LEAN = (-5.0, 5.0)
+
+
+def bdb_pose(e):
+    from ablauf_lib import body, ankle_to, hand_to
+    e = round(e, 4)
+    hz = BDB_HZ[0] + (BDB_HZ[1] - BDB_HZ[0]) * e
+    hy = BDB_AY + math.sqrt(BDB_LEG ** 2 - (hz - BDB_AZ) ** 2)
+    p = body((0.0, hy, hz), BDB_LEAN[0] + (BDB_LEAN[1] - BDB_LEAN[0]) * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.10, BDB_AY, BDB_AZ], (0.0, -1, 0.3))
+        p = hand_to(p, sd, [sx * BDB_HAND[0], BDB_HAND[1], BDB_HAND[2]], [sx * 0.15, 1.0, 0.2],
+                    hand=[0.0, -1.0, -0.02])
+    return p
+
+
+def bdb_poses():
+    P, K = _updown(bdb_pose, 34, 5, 24)
+    P['P'] = bdb_pose(0.0)
+    return P, K + [('P', 9)]
+
+
+_BDB, _BDB_KEYS = bdb_poses()
+mv('ex-bench-dips', _BDB,
+   ('Rücken zur Flachbank (44 cm), Hände hinter der Hüfte auf der Bankkante, Finger nach vorn, Arme gestreckt; Beine '
+    'gestreckt, Fersen 95 cm vor der Bank am Boden; Hüftgelenke 46 cm, 21 cm vor der Kante; Schultergelenke 97 cm.',
+    {'O': 'Unten: Ellbogen 90° gerade nach hinten, Hüftgelenke 26 cm dicht vor der Bankkante, Schultergelenke 76 cm.',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken, bis die Arme gestreckt sind.'},
+    'Beine gestreckt, Fersen.',
+    'Ellbogen nach außen; Gesäß weit vor der Bank.'),
+   seq_of(_BDB_KEYS),
+   {'cam': [-2.6, -0.45, 0.70], 'target': [0.0, -0.25, 0.55], 'lens': 32},
+   props=G.flachbank(0.0, 0.145, laengs='x'))
