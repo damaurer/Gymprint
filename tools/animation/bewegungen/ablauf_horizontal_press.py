@@ -5152,3 +5152,51 @@ mv('ex-reverse-band-bench-press', _RBB,
    seq_of(_RBB_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.95], 'lens': 28},
    props=bp_props(_BP_P, _RBB_RACK_Y) + rbb_bar(None) + rbb_bands(_RBB_RACK_Y))
+
+
+# ---------- #3012 Bankdrücken im Untergriff ----------
+# Wie #2922 (bp_*, bpn_*), Untergriff 50 cm (Handflächen zum Kopf, Unterarme 180° gedreht). Ellbogen nah am Körper:
+# Oberarme unten 15° vom Rumpf abgespreizt (Pol RTB_EX neben der Mitte), Unterarme senkrecht; Stange unten auf der
+# unteren Brust (68 cm).
+RTB_GX = 0.25
+RTB_YB = bp_bottom_y(_BP_P, RTB_GX)
+RTB_DZ = bp_level_dz(_BP_P, RTB_GX)
+
+
+def rtb_ex():
+    S = joint(_BP_P, 'upperarmR')
+    return abs(S[0]) + math.tan(math.radians(15.0)) * (S[1] - RTB_YB)
+
+
+RTB_EX = rtb_ex()
+
+
+def rtb_pose(e):
+    e = round(e, 4)
+    bar = bp_bar_level(_BP_P, RTB_GX, e, yb=RTB_YB)
+    l1, l2 = bp_lengths()
+    p = _BP_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        E = [sx * RTB_EX, RTB_YB, BP_LOW - l2]
+        z = bar[2] + (RTB_DZ * (1 - e) if sd == 'L' else 0.0)
+        p = CA['arm_exact'](p, sd, [bar[0] + sx * RTB_GX, bar[1], z], [E[i] - S[i] for i in range(3)])
+    p = CA['twist_arms'](p, 180.0, 'LR')
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+_RTB, _RTB_KEYS = _updown(rtb_pose, 34, 5, 24)
+_RTB['P'] = rtb_pose(0.0)
+_RTB_KEYS = _RTB_KEYS + [('P', 9)]
+mv('ex-reverse-triceps-bench-press', _RTB,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Untergriff 50 cm (Handflächen zum Kopf), Stange 60 kg ausgehoben über den '
+    'Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur unteren Brust (68 cm), Ellbogen nah am Körper (15° vom Rumpf).',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_RTB_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, bp_top(_BP_P, RTB_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))

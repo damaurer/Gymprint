@@ -3192,7 +3192,7 @@
   "motion": "m-reverse-snow-angel"
  },
  "ex-reverse-triceps-bench-press": {
-  "motion": "m-bench-press-reverse-close"
+  "motion": "a-reverse-triceps-bench-press"
  },
  "ex-reverse-wood-chops": {
   "motion": "a-reverse-wood-chops"
