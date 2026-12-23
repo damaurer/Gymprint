@@ -372,7 +372,8 @@ def trunk_axes(p):
 
 
 def retract(p, deg):
-    """Schulterblätter zusammen: beide Schlüsselbeine um die Rumpfachse deg° nach hinten drehen."""
+    """Schulterblätter zusammen: beide Schlüsselbeine um die Rumpfachse deg° nach hinten drehen (negativ: nach vorn,
+    Schultern vorgezogen)."""
     from lib import fk
     H, S, u, n = trunk_axes(p)
     f = fk(p, ROOT0)
@@ -381,8 +382,8 @@ def retract(p, deg):
         a, b = f['clav' + sd]
         v = [b[i] - a[i] for i in range(3)]
         for sg in (1, -1):
-            w = _rot(v, u, sg * math.radians(deg))
-            if sum((w[i] - v[i]) * n[i] for i in range(3)) <= 0:
+            w = _rot(v, u, sg * math.radians(abs(deg)))
+            if (sum((w[i] - v[i]) * n[i] for i in range(3)) <= 0) == (deg >= 0):
                 break
         q['clav' + sd] = dir_to('clav' + sd, w)
     return q
@@ -863,3 +864,69 @@ mv('ex-cable-rope-rear-delt-rows', _RDR,
    seq_of(_RDR_KEYS),
    {'cam': [-1.9, 1.2, 1.80], 'target': [0.0, -0.30, 0.85], 'lens': 30},
    props=rz_props(_RDR['A'], 'p:RC', _RDR_C) + rope_props())
+
+
+def vgrip_props(c='VC'):
+    """V-Griff (ruderzug.md): zwei Neutralgriffe 15 cm auseinander (in den Händen), Bügel zur Öse c vor den Händen."""
+    out = []
+    for h in ('handL', 'handR'):
+        out.append({'t': 'line', 'from': {'at': h, 'off': [0.0, 0.0, -0.06]}, 'to': {'at': h, 'off': [0.0, 0.0, 0.06]},
+                    'r': 0.016, 'color': '#2A2E37'})
+        out.append({'t': 'line', 'from': {'at': h, 'off': [0.0, 0.0, -0.06]}, 'to': 'p:' + c, 'r': 0.012,
+                    'color': '#8C93A0', 'metal': 0.8})
+    return out + [{'t': 'ball', 'r': 0.02, 'pt': c, 'color': '#8C93A0'}]
+
+
+def vgrip_at(p, fwd=0.13):
+    from ablauf_carry import _grip
+    gl, gr = _grip(p, 'L'), _grip(p, 'R')
+    m = [(gl[i] + gr[i]) / 2 for i in range(3)]
+    d = [RZ_ROLLE[i] - m[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in d))
+    return dict(p, VCx=m[0] + fwd * d[0] / n, VCy=m[1] + fwd * d[1] / n, VCz=m[2] - 0.06 + fwd * d[2] / n)
+
+
+# ---------- #2603 Rudern am Kabelzug sitzend (V-Griff) ----------
+# Sitz am Ruderzug, Knie 20°; Rumpf 10° vor, Schultern vorgezogen, Arme gestreckt, Hände am V-Griff (15 cm, Neutral-
+# griff) 68 cm hoch. Aufrichten, ziehen: Griff waagerecht bis 3 cm vor den Bauch, Ellbogen dicht am Rumpf nach hinten,
+# Schulterblätter zusammen; halten; zurück; Schultern und Rumpf gehen wieder vor.
+CR_Z = 0.68
+CR_BELLY = -0.16                              # Griffmitte 3 cm vor dem Bauch
+
+
+def cr_pose(lean, e, sh):
+    """lean Rumpf vor, e Zug 0…1, sh Schlüsselbeine (−8 vorgezogen … +10 zusammen)."""
+    p = retract(rz_body(lean), sh)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        y0 = S[1] - math.sqrt(L * L - (S[2] - CR_Z) ** 2 - (abs(S[0]) - 0.075) ** 2)
+        t = [sx * 0.075, y0 + (CR_BELLY - y0) * e, CR_Z]
+        p = CA['arm_exact'](p, sd, t, [sx * 0.25, 1.0, -0.3])
+    return vgrip_at(p)
+
+
+def cr_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', cr_pose(10.0, 0.0, -8.0)), (4, 'A4', cr_pose(5.0, 0.0, -4.0)), (7, 'B', cr_pose(0.0, 0.0, 0.0))]
+    keys += [(f, 'Z%d' % f, cr_pose(0.0, c((f - 7) / 19), 10.0 * c((f - 7) / 19))) for f in (12, 17, 22)]
+    keys += [(26, 'O', cr_pose(0.0, 1.0, 10.0)), (34, 'O2', cr_pose(0.0, 1.0, 10.0))]
+    keys += [(f, 'D%d' % f, cr_pose(0.0, c(1 - (f - 34) / 38), 10.0 * c(1 - (f - 34) / 38))) for f in (44, 53, 63)]
+    keys += [(72, 'V', cr_pose(0.0, 0.0, 0.0))]
+    return timed(keys, 77)
+
+
+_CR, _CR_KEYS = cr_poses()
+mv('ex-cablerow', _CR,
+   ('Ruderzug sitzend mit V-Griff; Sitz, Fußballen an den Platten, Knie 20°; Rumpf 10° vor, Schultern vorgezogen; '
+    'Arme gestreckt, Hände am V-Griff 68 cm hoch.',
+    {'B': 'Aufrichten: Rumpf senkrecht, Brust hebt sich.',
+     'O': 'Ziehen: Ellbogen dicht am Rumpf nach hinten, Griff waagerecht bis 3 cm vor den Bauch, Schulterblätter '
+          'zusammen; kurz halten.',
+     'D53': 'Zurück: Arme strecken, Griff waagerecht nach vorn.',
+     'V': 'Schultern und Rumpf gehen wieder 10° vor.'},
+    'Beine, Lendenwirbelsäule.',
+    'Zurücklehnen mit Schwung; Schultern zu den Ohren.'),
+   seq_of(_CR_KEYS),
+   {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
+   props=rz_props(_CR['A'], 'p:VC', [_CR['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props())

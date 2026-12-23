@@ -727,7 +727,7 @@
   "motion": "a-cablecrunch"
  },
  "ex-cablerow": {
-  "motion": "m-cable-row"
+  "motion": "a-cablerow"
  },
  "ex-calf-machine-shoulder-shrug": {
   "motion": "m-calf-machine-shrug"
