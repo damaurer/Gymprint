@@ -4554,7 +4554,7 @@
   "motion": "a-wrist-roller"
  },
  "ex-wrist-rotations-with-straight-bar": {
-  "motion": "m-wrist-rotation-bar"
+  "motion": "a-wrist-rotations-with-straight-bar"
  },
  "ex-yoke-walk": {
   "motion": "a-yoke-walk"

@@ -3648,3 +3648,46 @@ mv('ex-wrist-curl-dumbbells', _WCD,
 _WRL, _WRL_SEQ = track(wr_pose, ('A', (-40.0, -40.0, 0.0)), WR_SEQ)
 mv('ex-wrist-roller', _WRL, WR_TEXT, seq_of(_WRL_SEQ), cam_front_right(30, 1.20, target=(0.0, -0.30, 1.05)),
    props=wr_props(), soll=WR_SOLL)
+
+
+
+# ---------- #2911 Unterarmdrehen mit kurzer Stange ----------
+# Sitz am Bankende wie #2885; der rechte Unterarm liegt auf dem rechten Oberschenkel, die Hand ragt über das Knie, die
+# linke Hand hält den rechten Unterarm. Eine kurze Stange (40 cm, 1,5 kg) ist am unteren Ende gefasst und steht aus der
+# Faust senkrecht nach oben (Daumen oben, Stangenende 35 cm über der Hand). Der Unterarm dreht 90° nach innen (Stange
+# kippt nach links bis waagerecht) und 90° nach außen (nach rechts).
+WRS_LEN = 0.35
+
+
+def wrs_pose(a):
+    p = wc_body()
+    t = math.radians(a)
+    p = arm_wrist(p, 'R', wc_wrist(p, 'R'), [0.0, 0.4, -1.0], [math.cos(t), 0.0, -math.sin(t)], 0.0)
+    E, W = joint(p, 'forearmR'), joint(p, 'handR')
+    tgt = [E[i] + 0.35 * (W[i] - E[i]) + (0.06 if i == 2 else 0.0) for i in range(3)]
+    p = arm_wrist(p, 'L', tgt, [0.6, 0.2, -0.6], [0.0, 0.0, -1.0], 0.0)
+    g, ax = grip(p, 'R'), grip_axis(p, 'R')
+    tip = [g[i] - WRS_LEN * ax[i] for i in range(3)]
+    low = [g[i] + 0.05 * ax[i] for i in range(3)]
+    out = dict(p)
+    for k, v in (('H0', low), ('H1', tip)):
+        out.update({k + 'x': round(v[0], 4), k + 'y': round(v[1], 4), k + 'z': round(v[2], 4)})
+    return out
+
+
+def wrs_props():
+    return [G.rohr({'at': 'p:H0'}, {'at': 'p:H1'}, 0.014, G.METALL, 0.9)]
+
+
+_WRS, _WRS_SEQ = track(wrs_pose, ('A', 0.0), [('I', 36, 90.0), ('M', 12, 0.0), ('O', 36, -90.0), ('A', 12, 0.0)])
+mv('ex-wrist-rotations-with-straight-bar', _WRS,
+   ('Sitz am Ende einer Flachbank, Füße 34 cm auseinander, Oberkörper 46° vor; der rechte Unterarm liegt der Länge nach '
+    'auf dem rechten Oberschenkel, die Hand ragt über das Knie; die linke Hand hält den Unterarm. Eine kurze Stange '
+    '(1,5 kg) ist am unteren Ende gefasst und steht senkrecht nach oben, Daumen oben.',
+    {'I': 'Der Unterarm dreht nach innen, die Stange kippt 90° nach links, bis sie waagerecht liegt.',
+     'M': 'Zurück, die Stange steht wieder senkrecht.',
+     'O': 'Der Unterarm dreht nach außen, die Stange kippt 90° nach rechts bis waagerecht.',
+     'A': 'Zurück in die Senkrechte.'},
+    'Unterarm auf dem Oberschenkel.', 'Der Ellbogen hebt nicht ab.'),
+   seq_of(_WRS_SEQ), cam_front_right(10, 0.80, dist=2.4, target=(-0.10, -0.40, 0.65)),
+   props=G.flachbank(0.0, 0.50, laengs='y') + wrs_props())
