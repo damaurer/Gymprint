@@ -1475,3 +1475,56 @@ mv('ex-chestpress', _CPM,
    {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.10, 0.90], 'lens': 32},
    props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
                        {'L': [round(v, 4) for v in cpm_bearing(1)], 'R': [round(v, 4) for v in cpm_bearing(-1)]}))
+
+
+# ---------- #2936 Liegestütz mit Klatschen ----------
+# Liegestütz-Grundlage pu_*: hoher Stütz auf den Zehen (Sprunggelenke fest), Körper gerade als Brett um die
+# Sprunggelenke gekippt (Winkel a über dem Boden, wie ablauf_jump.dp_pose), Hände flach am Boden (Handmitten ±hx),
+# Finger nach vorn, Ellbogen nach hinten. Mit Handmitten 60 cm sind die Arme bei a = 22° gestreckt (Schultergelenke
+# 58 cm); unten (a = 10°) Schultergelenke 31 cm, Brust 8 cm über dem Boden, Ellbogen 104°. Klatschen: Schultergelenke
+# 75 cm (a = 30°), die Hände treffen sich vor der Brust.
+JP = _load('ablauf_jump')
+PU_HX = 0.30
+PU_TOP, PU_LOW, PU_PUSH, PU_FLY, PU_LAND = 22.0, 10.0, 25.0, 30.0, 20.5
+PU_CLAP = (0.022, -1.17, 0.42)                 # Griffmitte rechts gespiegelt: x, y (vorn −), z
+
+
+def pu_pose(a, hx=PU_HX, up=0.0):
+    """Liegestütz-Grundpose: Brettwinkel a, Hände flach am Boden (up = Hände angehoben)."""
+    return JP['dp_pose'](a, hx, up)
+
+
+def cl_clap(a, t=1.0):
+    """t = 1: Hände vor der Brust zusammen (Handflächen zueinander), t = 0: Hände über ihrem Platz am Boden."""
+    from ablauf_lib import hand_to
+    p = pu_pose(a, PU_HX, 0.10)
+    if t <= 0:
+        return p
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = joint(dict(p), 'hand' + sd)
+        tgt = [sx * PU_CLAP[0], PU_CLAP[1], PU_CLAP[2]]
+        base = [g[0], g[1], g[2]]
+        q = [base[i] + (tgt[i] - base[i]) * t for i in range(3)]
+        p = hand_to(p, sd, q, [sx * 1.0, 0.4, 0.4], hand=[0.0, -0.6, -0.8])
+        p = CA['twist_arms'](p, 90.0 * t, sd)
+    return p
+
+
+def cl_poses():
+    P = {'S': pu_pose(PU_TOP), 'D': pu_pose(PU_LOW), 'U': pu_pose(PU_PUSH, up=0.03),
+         'C': cl_clap(PU_FLY), 'C2': cl_clap(PU_FLY), 'F': pu_pose(27.0, up=0.08), 'L': pu_pose(PU_LAND)}
+    keys = [('S', 19), ('D', 4), ('U', 3), ('C', 3), ('C2', 4), ('F', 3), ('L', 2)]
+    return P, keys
+
+
+_CL, _CL_KEYS = cl_poses()
+mv('ex-clap-push-up', _CL,
+   ('Hoher Stütz: Hände flach 60 cm auseinander (Handmitten) unter den Schultern, Finger nach vorn, Arme gestreckt; '
+    'auf den Fußballen, Körper gerade; Schultergelenke 58 cm.',
+    {'D': 'Senken als Brett, bis die Brust 8 cm über dem Boden ist (Schultergelenke 31 cm).',
+     'C': 'Explosiv hoch: die Hände verlassen den Boden, Schultergelenke 75 cm; die Hände klatschen vor der Brust.',
+     'L': 'Hände zurück an ihren Platz, Landung mit Ellbogen 25°, weich abfangen.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte knickt nicht; keine Landung auf gestreckten Armen.'),
+   [[k, _CL_KEYS[(i + 1) % len(_CL_KEYS)][0], f] for i, (k, f) in enumerate(_CL_KEYS)],
+   {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})

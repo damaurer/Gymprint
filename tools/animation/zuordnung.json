@@ -866,7 +866,7 @@
   "motion": "a-clamshell"
  },
  "ex-clap-push-up": {
-  "motion": "m-pushup-clap"
+  "motion": "a-clap-push-up"
  },
  "ex-claps-over-the-head": {
   "motion": "m-claps-overhead"
