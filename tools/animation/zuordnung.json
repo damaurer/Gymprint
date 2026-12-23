@@ -2342,7 +2342,7 @@
   "motion": "m-machine-press-wide"
  },
  "ex-leverage-deadlift": {
-  "motion": "m-lever-deadlift"
+  "motion": "a-leverage-deadlift"
  },
  "ex-leverage-decline-chest-press": {
   "motion": "m-machine-press-decline"

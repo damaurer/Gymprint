@@ -2860,3 +2860,96 @@ mv('ex-lateral-walk', _LW,
    props=AB['miniband'](_LW['A'], 'thighL', 'thighR', 1, 0.05, 0.064), ground='clamp',
    soll={'A': {'knieR': (60, 3), 'knieL': (60, 3), 'rumpf': (30, 2), 'fussabstand': (30, 1)},
          'S0': {'fussabstand': (70, 1)}, 'S1': {'fussabstand': (30, 1)}})
+
+
+# ---------- #2545 Kreuzheben an der Hebelmaschine ----------
+# Wie Trap-Bar-Kniebeuge (#ablauf_squat tb_pose: Schultern über den Griffen, Neutralgriff neben der Fußmitte, Arme
+# gestreckt), auf einer Plattform 5 cm (Pose dz). Unten Knie 85°, Rumpf 45°; oben Stand. Die Griffe sitzen an zwei
+# Hebelarmen, die hinter der Figur am Boden lagern (Achse LV_AX, auf gleichem Abstand zu den Griffen unten und oben).
+SQ = _load('ablauf_squat')
+LV_PL = 0.05
+LV_LOW, LV_TOP = (85.0, 45.0), (2.0, 0.0)
+LV_GX = 0.30
+LV_HY = (-0.08, 0.05)     # Griffe unten über dem Vorfuß, oben 5 cm hinter den Sprunggelenken
+LV_AX, LV_R = (1.932, 0.12), 2.036
+
+
+def lv_body(knee, lean, hy):
+    """Becken so weit verschoben, dass das rechte Schultergelenk senkrecht über y = hy liegt."""
+    lo, hi = -0.6, 0.4
+    p = None
+    for _ in range(30):
+        m = (lo + hi) / 2
+        p = SQ['sq_body'](knee, lean, m, x=SQ['TB_X'], out=0.0)
+        lo, hi = (lo, m) if joint(p, 'upperarmR')[1] > hy else (m, hi)
+    return p
+
+
+def lv_at(knee, lean, hy):
+    from ablauf_carry import _arm_len
+    arm = _arm_len('R') - 1e-4
+    p = lv_body(knee, lean, hy)
+    sh = joint(p, 'upperarmR')
+    z = sh[2] - math.sqrt(arm ** 2 - (LV_GX + sh[0]) ** 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = OL['arm_exact'](p, sd, [sx * LV_GX, hy, z], [sx * 0.3, 0.2, -1.0])
+    return dict(p, dz=p.get('dz', 0.0) + LV_PL, TBx=0.0, TBy=hy, TBz=z + LV_PL)
+
+
+def lv_arc(z):
+    return LV_AX[0] - math.sqrt(LV_R ** 2 - (z - LV_AX[1]) ** 2)
+
+
+def lv_pose(e):
+    e = round(e, 4)
+    k, l = [LV_LOW[i] + (LV_TOP[i] - LV_LOW[i]) * e for i in range(2)]
+    hy = LV_HY[0] + (LV_HY[1] - LV_HY[0]) * e
+    for _ in range(3):
+        p = lv_at(k, l, hy)
+        hy = lv_arc(p['TBz'])
+    return lv_at(k, l, hy)
+
+
+def lv_props():
+    """Standplattform 5 cm (80 × 70 cm), Grundrahmen nach hinten zu den Lagern (Achse 12 cm hoch, 1,93 m hinter den
+    Sprunggelenken); je Seite ein Hebelarm (Rohr Ø 6 cm) vom Lager zum Griffstück: senkrechter Neutralgriff bei
+    x ±30 cm, Querstück nach außen, Scheibenhorn mit einer 20-kg-Scheibe (Ø 45 cm)."""
+    rel = lambda x, y, z=0.0: {'at': 'p:TB', 'off': [x, y, z]}
+    ax, az = LV_AX
+    out = [{'t': 'box', 'loc': [0.0, -0.05, LV_PL / 2], 'scale': [0.40, 0.35, LV_PL / 2], 'color': G.SCHWARZ},
+           {'t': 'box', 'loc': [0.0, -0.05, LV_PL + 0.002], 'scale': [0.38, 0.33, 0.002], 'color': '#2A2D33'}]
+    for sx in (1, -1):
+        out += [G.rohr([sx * 0.45, 0.25, 0.04], [sx * 0.45, ax, 0.04], 0.04, G.SCHWARZ),
+                G.rohr([sx * 0.45, ax, 0.0], [sx * 0.45, ax, az], 0.05, G.SCHWARZ),
+                G.rohr([sx * 0.42, ax, az], [sx * 0.48, ax, az], 0.06, G.METALL, 0.8),
+                G.rohr([sx * 0.42, ax, az], rel(sx * 0.42, 0.0, -0.08), 0.03, G.SCHWARZ, 0.3),
+                G.rohr(rel(sx * 0.30, 0.0, -0.08), rel(sx * 0.42, 0.0, -0.08), 0.025, G.SCHWARZ, 0.3),
+                G.rohr(rel(sx * 0.30, 0.0, -0.08), rel(sx * 0.30, 0.0, 0.08), 0.016, '#2B2B2B', 0.1),
+                G.rohr(rel(sx * 0.42, 0.0, -0.08), rel(sx * 0.70, 0.0, -0.08), 0.025, G.METALL, 0.8),
+                G.rohr(rel(sx * 0.48, 0.0, -0.08), rel(sx * 0.54, 0.0, -0.08), 0.225, '#1C1E24')]
+    out.append(G.rohr([0.45, ax, 0.04], [-0.45, ax, 0.04], 0.04, G.SCHWARZ))
+    return out
+
+
+def lv_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, lv_pose(c(f / 38))) for f in (0, 10, 19, 29)]
+    keys.append((38, 'O', lv_pose(1.0)))
+    keys += [(f, 'D%d' % f, lv_pose(1 - c((f - 48) / 48))) for f in (60, 72, 84)]
+    return timed(keys, 96)
+
+
+_LV, _LV_KEYS = lv_poses()
+mv('ex-leverage-deadlift', _LV,
+   ('Hebelmaschine Kreuzheben, je Arm 20 kg: Figur steht auf der Plattform (5 cm), Fersen 30 cm, Neutralgriffe neben den '
+    'Füßen, Knie 85°, Rumpf 45° vor, Arme gestreckt.',
+    {'U19': 'Heben wie beim Kreuzheben: Knie und Hüfte strecken, die Griffe laufen auf einem Bogen um die hintere Achse '
+            'nach oben und leicht nach hinten.',
+     'O': 'Oben: aufrecht, Arme hängen gestreckt.',
+     'D72': 'Langsam absenken.'},
+    'Rücken gerade, Arme lang.',
+    'Mit den Armen ziehen.'),
+   seq_of(_LV_KEYS),
+   {'cam': [-2.9, -1.6, 1.10], 'target': [0.0, 0.25, 0.60], 'lens': 30},
+   props=lv_props(), ground='none',
+   soll={'A': {'knieR': (85, 3), 'rumpf': (45, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3), 'rumpf': (0, 3)}})

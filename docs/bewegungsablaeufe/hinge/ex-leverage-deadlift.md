@@ -9,16 +9,16 @@ langen Armen aufstehen; die Griffe beschreiben einen flachen Bogen.
 
 ## Gerät und Aufbau
 
-[Hebelmaschine](../geraete/hebelmaschine.md) Kreuzheben: Plattform 5 cm, Drehachse hinter der Figur am Boden, Griffe
-seitlich neben den Füßen auf 30 cm; je 2 × 20 kg.
+[Hebelmaschine](../geraete/hebelmaschine.md) Kreuzheben: Plattform 5 cm, Drehachse hinter der Figur am Boden (12 cm hoch,
+1,93 m hinter den Sprunggelenken, Hebel 2,04 m), Griffe seitlich neben den Füßen auf 44 cm; je Arm 20 kg.
 
 ## Ausgangsposition
 
-Fersen 30 cm, Griffe neben der Fußmitte; Hüftgelenk 64 cm, Knie 85°, Rumpf 45° vor; Neutralgriff, Arme gestreckt.
+Fersen 30 cm, Griffe neben dem Vorfuß; Hüftgelenk 66 cm, Knie 85°, Rumpf 45° vor; Neutralgriff, Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Heben (0,0–1,6 s):** wie Kreuzheben; Griffe 30 → 75 cm, auf einem Bogen um die hintere Achse (5 cm nach hinten).
+1. **Heben (0,0–1,6 s):** wie Kreuzheben; Griffe 44 → 90 cm (gestreckte Arme im Stand), auf einem Bogen um die hintere Achse (13 cm nach hinten).
 2. **Oben (1,6–2,0 s).**
 3. **Absenken (2,0–4,0 s).**
 
@@ -26,7 +26,7 @@ Fersen 30 cm, Griffe neben der Fußmitte; Hüftgelenk 64 cm, Knie 85°, Rumpf 45
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 30 cm | 75 cm, 5 cm weiter hinten | flacher Bogen |
+| Griffe | 44 cm | 90 cm, 13 cm weiter hinten | flacher Bogen |
 
 ## Bleibt ruhig
 
