@@ -1920,7 +1920,7 @@
  },
  "ex-incline-hammer-curls": {
   "axis": "y",
-  "motion": "m-curl-incline"
+  "motion": "a-incline-hammer-curls"
  },
  "ex-incline-inner-biceps-curl": {
   "motion": "m-curl-incline"

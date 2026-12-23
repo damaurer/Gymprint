@@ -1860,3 +1860,15 @@ mv('ex-incline-dumbbell-curl', _IDC,
      'A': 'Langsam senken bis zur vollen Streckung, Bizeps gedehnt.'},
     'Schultern an der Lehne, Oberarme senkrecht.', 'Füße flach am Boden.'),
    seq_of(_IDC_SEQ), IB_CAM, props=ib_props(), soll=IB_SOLL)
+
+
+# ---------- #2848 Hammer Curls auf der Schrägbank ----------
+_IHC, _IHC_SEQ = track(lambda v: ib_pose(v, v, turn=90.0), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-incline-hammer-curls', _IHC,
+   ('Hantelbank Lehne 45°, Sitz 15°: Gesäß in der Ecke, Rücken und Hinterkopf an der Lehne, Füße flach; zwei '
+    'Kurzhanteln 10 kg im Neutralgriff (Daumen oben), Arme hängen senkrecht.',
+    {'O': 'Beide Ellbogen beugen auf 135°, die Hanteln steigen im Halbkreis vor die Schultern (87 cm), ohne dass die '
+          'Hände drehen; kurz halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme senkrecht, Hand dreht nicht.', 'Füße flach am Boden.'),
+   seq_of(_IHC_SEQ), IB_CAM, props=ib_props(), soll=IB_SOLL)
