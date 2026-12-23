@@ -3338,7 +3338,7 @@
   "motion": "m-machine-press"
  },
  "ex-seated-bent-over-one-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-kickback-seated"
+  "motion": "a-seated-bent-over-one-arm-dumbbell-triceps-extension"
  },
  "ex-seated-bent-over-rear-delt-raise": {
   "motion": "m-rear-raise-seat75"

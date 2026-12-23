@@ -2461,3 +2461,54 @@ mv('ex-rocking-triceps-pushdown', _RK,
    {'cam': [-3.0, -0.6, 1.30], 'target': [0.0, -0.05, 1.10], 'lens': 32},
    props=G.mit_seil(_rk_t, seil_len(_RK['A'], RK_ROLLE, 'RC')) + rope_props(),
    soll={'A': {'ellbogenR': (125, 3)}, 'O': {'ellbogenR': (0, 3), 'griffR': (None, -36, 82)}})
+
+
+# ---------- #2778/#2777 Trizepsstrecken sitzend vorgebeugt (Kurzhanteln) ----------
+# Sitz am Ende der Flachbank, Füße flach; Oberkörper 70° vor, Brust über den Knien; Oberarme waagerecht nach hinten
+# neben dem Rumpf (etwas abgespreizt, damit die Unterarme neben den Oberschenkeln hängen), Unterarme hängen senkrecht,
+# Neutralgriff. Strecken: die Unterarme schwenken im Viertelkreis nach hinten bis in Verlängerung der Oberarme
+# (Hanteln auf Ellbogenhöhe hinter den Ellbogen).
+SBO_BENCH = 0.51
+
+
+def sbo_body():
+    return CX['seated_upright'](0.44, 0.16, 67.2)          # gemessen 70° (Schultern über den Hüften)
+
+
+def sbo_arm(p, sd, e):
+    sx = 1 if sd == 'L' else -1
+    p = CX['fly_upper'](p, sd, CX['_norm']([sx * 0.22, 1.0, 0.0]), round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
+    p = CA['twist_arms'](p, -90.0, sd)
+    return one_db(p, world(grip(p, sd)), db_axis_sag(p, sd), pre='D' + sd, half=0.0665, head=0.088)
+
+
+def sbo2_pose(e):
+    p = sbo_body()
+    for sd in 'LR':
+        p = sbo_arm(p, sd, e)
+    return p
+
+
+_SBO2, _SBO2_KEYS = _updown(sbo2_pose, s(0.9), s(0.5), s(1.6))
+
+
+def sbo1_pose(e):
+    p = sbo_arm(sbo_body(), 'R', e)
+    K = joint(p, 'shinL')
+    H = joint(p, 'thighL')
+    return CA['arm_exact'](p, 'L', [K[0] + 0.01, H[1] + 0.65 * (K[1] - H[1]), K[2] + 0.07], [0.6, 0.3, 0.6])
+
+
+_SBO1, _SBO1_KEYS = _updown(sbo1_pose, s(0.9), s(0.5), s(1.6))
+mv('ex-seated-bent-over-one-arm-dumbbell-triceps-extension', _SBO1,
+   ('Sitz am Ende der Flachbank, Füße flach; Oberkörper 70° vor, Brust über den Knien; linke Hand auf dem linken '
+    'Oberschenkel; rechter Oberarm waagerecht nach hinten neben dem Rumpf, Unterarm hängt, Kurzhantel im Neutralgriff '
+    f'({grip(_SBO1["A"])[2]:.0f} cm, neben dem Oberschenkel).',
+    {'O': 'Der Unterarm schwenkt im Viertelkreis nach hinten, bis der Arm gestreckt ist (Hantel auf Ellbogenhöhe, '
+          f'{grip(_SBO1["O"])[2]:.0f} cm); kurz halten.',
+     'A': 'Zurück, Unterarm hängt.'},
+    'Rechter Oberarm, Rumpf, Beine, linke Hand.', 'Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_SBO1_KEYS),
+   {'cam': [-2.6, -0.5, 0.90], 'target': [0.0, 0.0, 0.60], 'lens': 34},
+   props=G.flachbank(0.0, SBO_BENCH) + one_db_props('DR', 0.0475),
+   soll={'A': {'ellbogenR': (90, 2), 'rumpf': (70, 2)}, 'O': {'ellbogenR': (0, 2)}})
