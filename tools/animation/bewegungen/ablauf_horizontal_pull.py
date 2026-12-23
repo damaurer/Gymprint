@@ -487,3 +487,83 @@ mv('ex-bent-over-dumbbell-rows', _DRB,
    seq_of(_DRB_KEYS),
    {'cam': [-3.0, 0.0, 0.80], 'target': [0.0, -0.05, 0.70], 'lens': 35},
    props=[{'t': 'dumbbells', 'axis': 'y'}])
+
+
+# ---------- Landmine (Langhantel mit einem Ende in der Bodenhülse) ----------
+# Drehpunkt 5 cm über dem Boden; Pose-Punkte LM0 (Drehpunkt) … LM8 (Stangenende) wie ablauf_rotation.with_landmine,
+# Scheibe 20 kg (Ø 45 cm, 6,5 cm) an der äußeren Hülse.
+LM_PLATE = (0.225, 0.065, '#2456B8')
+
+
+def lm_points(p, g, P, plate=LM_PLATE):
+    """Stange vom Drehpunkt P durch den Punkt g."""
+    d = [g[i] - P[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in d))
+    u = [c / n for c in d]
+    q = dict(p)
+    for k, r in enumerate((0.0, 0.30, 0.415, 0.445, 1.755, 1.785, 1.79, 1.79 + plate[1], 2.20)):
+        q.update({'LM%d%s' % (k, ax): P[i] + r * u[i] for i, ax in enumerate('xyz')})
+    return q
+
+
+def lm_on_sphere(P, r, x, z, front=True):
+    """Punkt mit x und z im Abstand r vom Drehpunkt P (vor oder hinter dem Drehpunkt)."""
+    h = math.sqrt(max(r * r - (x - P[0]) ** 2 - (z - P[2]) ** 2, 0.0))
+    return [x, P[1] - h if front else P[1] + h, z]
+
+
+# ---------- #2595 Einarmiges Langhantelrudern an der Landmine, vorgebeugt ----------
+# Landmine 1,66 m hinter der rechten Hand, Stange 15° nach außen (läuft außen am rechten Bein vorbei), Scheibe vorn.
+# Schrittstellung links vorn (Knie links 36°, rechts 41°), Oberkörper 70° vor; die rechte Hand greift die Stange 1,70 m
+# vom Drehpunkt (kurz vor dem Bund) senkrecht unter der Schulter auf 40 cm; linke Hand auf dem linken Knie.
+# Zug: Hand im Bogen um den Drehpunkt an die Hüfte (80 cm), Ellbogen nach hinten oben.
+OLB_FEET = {'L': (0.15, -0.35), 'R': (-0.15, 0.10)}
+OLB_KNEE = 36.05                               # _bis: Griff gestreckt senkrecht unter der Schulter auf 40 cm
+OLB_LEAN = 67.5                                # gemessen Rumpf 70°
+OLB_HY = -0.10
+OLB_R = 1.70
+OLB_OUT = 15.0
+
+
+def olb_body():
+    p = CX['stand'](OLB_LEAN, OLB_FEET, OLB_KNEE, hip_y=OLB_HY, knee_leg='L')
+    K = joint(p, 'shinL')
+    return CA['arm_exact'](p, 'L', [K[0] - 0.01, K[1] - 0.05, K[2] + 0.07], [0.6, 0.3, 0.2])
+
+
+def olb_pivot():
+    p = olb_body()
+    S = joint(p, 'upperarmR')
+    g = [S[0], S[1], S[2] - CA['_arm_len']('R') + 1e-4]
+    h = math.sqrt(OLB_R ** 2 - (g[2] - 0.05) ** 2)
+    a = math.radians(OLB_OUT)
+    return [g[0] - h * math.sin(a), g[1] + h * math.cos(a), 0.05]
+
+
+OLB_P = olb_pivot()
+
+
+def olb_pose(e, P=None):
+    P = P or OLB_P
+    p = olb_body()
+    S = joint(p, 'upperarmR')
+    H = joint(p, 'thighR')
+    z = S[2] - CA['_arm_len']('R') + 1e-4 + (0.80 - (S[2] - CA['_arm_len']('R') + 1e-4)) * e
+    x = S[0] + (-0.21 - S[0]) * e
+    g = lm_on_sphere(P, OLB_R, x, z, front=True)
+    p = CA['arm_exact'](p, 'R', g, [-0.2, 0.6 + 0.3 * e, 0.4 + 0.4 * e])
+    return lm_points(p, g, P)
+
+
+_OLB, _OLB_KEYS = _updown(lambda e: olb_pose(round(e, 4)), 19, 7, 41)
+mv('ex-bent-over-one-arm-long-bar-row', _OLB,
+   ('Landmine hinter der Figur, Langhantel mit 20-kg-Scheibe vorn, läuft außen am rechten Bein vorbei; Schrittstellung '
+    'links vorn, Oberkörper 70° vor, linke Hand auf dem linken Knie; rechte Hand an der Stange kurz vor dem Bund, Arm '
+    'gestreckt, Hand 40 cm.',
+    {'O': 'Ziehen: Hand im Bogen um den Drehpunkt an die Hüfte (80 cm), Ellbogen nach hinten oben; kurz halten.',
+     'D42': 'Absenken, bis der Arm gestreckt ist.'},
+    'Rumpf.',
+    'Aufdrehen.'),
+   seq_of(_OLB_KEYS),
+   {'cam': [-2.0, 2.0, 0.90], 'target': [0.0, -0.20, 0.60], 'lens': 30},
+   props=G.landmine(tuple(OLB_P), scheibe=LM_PLATE))

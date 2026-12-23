@@ -426,7 +426,7 @@
   "motion": "m-cable-bent-lateral-one"
  },
  "ex-bent-over-one-arm-long-bar-row": {
-  "motion": "m-row-landmine-one"
+  "motion": "a-bent-over-one-arm-long-bar-row"
  },
  "ex-bent-over-row-to-external-rotation": {
   "motion": "m-row-external-rotation"
