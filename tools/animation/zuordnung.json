@@ -1978,7 +1978,7 @@
   "motion": "m-pulldown-underhand"
  },
  "ex-inverted-row": {
-  "motion": "m-inverted-row"
+  "motion": "a-inverted-row"
  },
  "ex-inverted-row-with-straps": {
   "motion": "a-inverted-row-with-straps"

@@ -1546,3 +1546,55 @@ mv('ex-inverted-row-with-straps', _IRS,
    seq_of(_IRS_KEYS),
    {'cam': [-3.0, 1.30, 0.90], 'target': [0.0, 0.70, 0.70], 'lens': 26},
    props=irs_props())
+
+
+# ---------- #2614 Inverted Row an der Langhantel im Rack ----------
+# Langhantel ohne Scheiben auf den J-Haken (Stangenmitte 100 cm). Körper wie #2613 (irs_body, Fersen als Drehpunkt).
+# Oben liegt das obere Brustbein an der Stange (IVR_TH[1], _bis; Stange 1,5 cm Radius plus 1 cm), daraus die Lage der
+# Stange; unten Arme gestreckt im Obergriff 60 cm (IVR_TH[0], _bis). Die Fersen drehen, die Brust wandert dabei 26 cm
+# zu den Füßen: unten zeigen die Arme schräg zur Stange. Ellbogen 45° vom Körper nach unten hinten.
+IVR_BAR_Z = 1.00
+IVR_GX = 0.30
+
+
+def ivr_sternum(theta):
+    """Kontaktpunkt oben am Brustbein: halb zwischen Brustansatz und Hals, 10 cm vor der Rumpfachse."""
+    from lib import fk
+    f = fk(irs_body(theta), ROOT0)
+    u, n = f['upperchest'][0], f['neck'][0]
+    t = math.radians(theta)
+    return [0.0, (u[1] + n[1]) / 2 - 0.10 * math.sin(t), (u[2] + n[2]) / 2 + 0.10 * math.cos(t)]
+
+
+def ivr_reach(theta, bar_y):
+    """Abstand Schultergelenk – Griff an der Stange minus Armlänge."""
+    S = joint(irs_body(theta), 'upperarmR')
+    return math.dist(S, [-IVR_GX, bar_y, IVR_BAR_Z]) - (CA['_arm_len']('R') - 1e-4)
+
+
+IVR_TH = (18.10, 40.01)                        # _bis (Werte eingetragen)
+IVR_BAR_Y = 0.9505
+
+
+def ivr_pose(e):
+    e = round(e, 4)
+    p = irs_body(IVR_TH[0] + (IVR_TH[1] - IVR_TH[0]) * e)
+    if e:
+        p = retract(p, 8.0 * e)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, [sx * IVR_GX, IVR_BAR_Y, IVR_BAR_Z], [sx * 0.7, -0.5, -0.5])
+    return dict(p, BBx=0.0, BBy=IVR_BAR_Y, BBz=IVR_BAR_Z)
+
+
+_IVR, _IVR_KEYS = _updown(ivr_pose, 24, 7, 41)
+mv('ex-inverted-row', _IVR,
+   ('Rack, Langhantel auf den J-Haken (Stange 100 cm); Rückenlage unter der Stange, Fersen am Boden, Körper gestreckt '
+    '18° zum Boden; Obergriff 60 cm, Arme gestreckt schräg zur Stange.',
+    {'O': 'Ziehen: Ellbogen 45° vom Körper nach unten hinten, oberes Brustbein an die Stange, Körper 40°; die Fersen '
+          'drehen am Boden; kurz halten.',
+     'D47': 'Absenken, bis die Arme gestreckt sind.'},
+    'Körper gerade (Becken hängt nicht).',
+    'Becken sackt durch; Kinn reckt zur Stange.'),
+   seq_of(_IVR_KEYS),
+   {'cam': [-3.0, 0.40, 0.85], 'target': [0.0, 0.70, 0.65], 'lens': 28},
+   props=G.rack(0.0, IVR_BAR_Y, haken=IVR_BAR_Z - 0.015, ablage=0.30) + G.langhantel('BB', scheibe=None))
