@@ -1416,14 +1416,21 @@ HT_Z0 = 0.15
 HT_Z1 = 0.52                                   # oben: Schulter, Hüfte und Knie in einer Linie
 
 
-def ht_body(hz, ank_y, hands=('bar', 0.30)):
+def ht_body(hz, ank_y, hands=('bar', 0.30), lift=None, ax=0.14):
+    """lift = 'L': linkes Bein angehoben (Oberschenkel senkrecht, Knie 90°, Unterschenkel waagrecht), rechter Fuß in
+    der Mitte unter dem Becken."""
     from ablauf_carry import arm_exact
     from ablauf_lib import ankle_to
     lean = _bis(lambda l: gbr_trunk(hz, l)[1] + hz - HT_SH, -150.0, -20.0)
     p = gbr_trunk(hz, lean)[0]
     hy = joint(p, 'thighR')[1]
     for sd, sx in (('L', 1), ('R', -1)):
-        p = ankle_to(p, sd, [sx * 0.14, ank_y, 0.088], pole=(sx * 0.1, -1.0, 0.8))
+        if sd == lift:
+            p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.02, 0.0, 1.0])
+            p['shin' + sd] = dir_to('shin' + sd, [0.0, -1.0, 0.0])
+            p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.15, 1.0])
+        else:
+            p = ankle_to(p, sd, [sx * (0.08 if lift else ax), ank_y, 0.088], pole=(sx * 0.1, -1.0, 0.8))
     bar = [0.0, hy + GBR_BAR[0], hz + GBR_BAR[1]]
     for sd, sx in (('L', 1), ('R', -1)):
         p = arm_exact(p, sd, [sx * hands[1], bar[1], bar[2]], [sx * 0.8, 0.3, 0.5])
@@ -1454,3 +1461,23 @@ mv('ex-dumbbell-hip-thrust', _HTD,
    {'cam': [-3.0, -0.70, 0.55], 'target': [0.0, -0.45, 0.40], 'lens': 32},
    props=ht_bench() + [{'t': 'dumbbells', 'hand': 'M'}], ground='none',
    soll={'A': {'huefteR': (81, 3)}, 'O': {'huefteR': (7, 3)}})
+
+
+# ---------- #2513 Einbeiniges Beckenheben mit Kurzhantel ----------
+def hts_pose(e):
+    return ht_body(round(HT_Z0 + (HT_Z1 - HT_Z0) * e, 4), HT_ANK_Y, ('db', 0.15), lift='L')
+
+
+_HTS, _HTS_KEYS = _updown(hts_pose, 24, 14, 43)
+mv('ex-dumbbell-single-leg-hip-thrust', _HTS,
+   ('Schulterblätter an der Polsterkante einer quer stehenden Flachbank; rechter Fuß flach in der Mitte, linkes Knie 90° '
+    'angehoben (Oberschenkel senkrecht); Kurzhantel quer auf der Hüfte, beide Hände an den Köpfen.',
+    {'U10': 'Über das rechte Bein drücken, das linke bleibt angehoben.',
+     'O': 'Oben: Schulter, Hüfte und rechtes Knie in einer Linie, Becken waagrecht.',
+     'D55': 'Senken.'},
+    'Becken waagrecht, linkes Bein angehoben.',
+    'Becken kippt zur Seite; Hohlkreuz.'),
+   seq_of(_HTS_KEYS),
+   {'cam': [-2.4, -2.0, 0.55], 'target': [0.0, -0.45, 0.40], 'lens': 32},
+   props=ht_bench() + [{'t': 'dumbbells', 'hand': 'M'}], ground='none',
+   soll={'O': {'huefteR': (4, 3), 'knieL': (90, 4)}})

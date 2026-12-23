@@ -13,12 +13,13 @@ das rechte Bein strecken.
 
 ## Ausgangsposition
 
-Wie [Beckenheben](ex-hip-thrust.md), rechter Fuß 40 cm vor dem Gesäß; linkes Knie 90° angehoben (Oberschenkel senkrecht);
+Wie [Beckenheben](ex-hip-thrust.md), rechter Fuß in der Mitte, Sprunggelenk 64 cm vor den Hüftgelenken
+(oben stehen die Schienbeine senkrecht); linkes Knie 90° angehoben (Oberschenkel senkrecht);
 Hantel quer auf der Hüfte.
 
 ## Ablauf (eine Wiederholung 3,4 s je Seite)
 
-1. **Drücken (0,0–1,0 s):** Becken 15 → 48 cm über das rechte Bein; linkes Bein bleibt angehoben.
+1. **Drücken (0,0–1,0 s):** Becken 15 → 52 cm über das rechte Bein; linkes Bein bleibt angehoben.
 2. **Oben (1,0–1,6 s).**
 3. **Senken (1,6–3,4 s).**
 
@@ -26,7 +27,7 @@ Hantel quer auf der Hüfte.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 15 cm | 48 cm | Bogen |
+| Hüftgelenk | 15 cm | 52 cm | Bogen |
 
 ## Bleibt ruhig
 

@@ -1322,7 +1322,7 @@
   "motion": "a-dumbbell-side-squat"
  },
  "ex-dumbbell-single-leg-hip-thrust": {
-  "motion": "m-hip-thrust-db-one"
+  "motion": "a-dumbbell-single-leg-hip-thrust"
  },
  "ex-dumbbell-skull-crushers": {
   "motion": "m-tri-skull"
