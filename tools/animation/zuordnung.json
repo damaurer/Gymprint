@@ -919,7 +919,7 @@
   "motion": "m-pushup-on-db"
  },
  "ex-close-grip-standing-barbell-curl": {
-  "motion": "m-curl-stand"
+  "motion": "a-close-grip-standing-barbell-curl"
  },
  "ex-cobra-stretch": {
   "motion": "m-cobra"

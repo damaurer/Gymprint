@@ -1246,3 +1246,15 @@ mv('ex-close-grip-ez-bar-curl', _CEZ,
      'A': 'Langsam senken bis zur vollen Streckung.'},
     'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
    seq_of(_CEZ_SEQ), BC_CAM, props=sz_props(_CEZ['A']), soll=CEZ_SOLL)
+
+
+# ---------- #2822 Enger Langhantelcurl ----------
+_CGB, _CGB_SEQ = track(lambda v: bc_pose(v, half=0.075), ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 44, 0.0)])
+mv('ex-close-grip-standing-barbell-curl', _CGB,
+   ('Stand, Fersen 25 cm, Knie locker; Langhantel 30 kg (zwei 5-kg-Scheiben) im Untergriff, Handmitten 15 cm; Arme '
+    'gestreckt, etwas nach innen, Stange vor den Oberschenkeln (78 cm); Ellbogen nah an den Rippen.',
+    {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen nach vorn oben bis vor das Schlüsselbein (138 cm); die '
+          'Ellbogen bleiben eng; 0,6 s halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_CGB_SEQ), cam_front_right(30), props=barbell(PLATE_5), soll=BC_SOLL)
