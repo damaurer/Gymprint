@@ -564,3 +564,63 @@ BC_SOLL = {'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (No
 _BC, _BC_SEQ = track(bc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
 for _slug in ('ex-barbellcurl', 'ex-biceps-curls-with-barbell'):
     mv(_slug, _BC, BC_TEXT, seq_of(_BC_SEQ), BC_CAM, props=barbell(PLATE_5), soll=BC_SOLL)
+
+
+# ---------- SZ-Stange (#1916): starr an der rechten Hand ----------
+# Die W-Kröpfung liegt in der Ebene aus Stangenachse und Griffachse; die Stange geht starr mit der rechten Hand (beide
+# Hände bewegen sich gleich). Äußere Griffabschnitte: Mitte bei ±21,5 cm, 25° gegen die Achse geneigt; innere: ±11,5 cm.
+SZ_W = [(-0.35, 0.0), (-0.28, 0.0), (-0.15, 0.06), (-0.08, 0.0), (0.08, 0.0), (0.15, 0.06), (0.28, 0.0), (0.35, 0.0)]
+SZ_OUTER, SZ_INNER = 0.25, 0.15       # Griffmitten: äußere Knicke 50 cm, innere 30 cm (sz-stange.md)
+SZ_TILT = 25.0
+
+
+def sz_twist(p, deg=SZ_TILT, sides='RL'):
+    """Unterarme um deg Grad aus dem Untergriff zum Neutralgriff drehen (Griff auf den schrägen Abschnitten)."""
+    for sd in sides:
+        sx = 1 if sd == 'L' else -1
+        e, w = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+        p = turn_about(p, ['forearm' + sd, 'hand' + sd], [w[i] - e[i] for i in range(3)], -sx * deg)
+    return p
+
+
+def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False):
+    """SZ-Stange in Pose p (Hände schon an den Griffabschnitten), als Requisiten starr an bone."""
+    from ablauf_lib import rest_of
+    gl, gr = grip(p, 'L'), grip(p, 'R')
+    x = _n([gl[i] - gr[i] for i in range(3)])
+    g = grip_axis(p, 'R')
+    q = _n([g[i] - _dot(g, x) * x[i] for i in range(3)])
+    if pronated:
+        q = [-c for c in q]
+    a = abs(gl[0] - gr[0]) / 2
+    qa = next(q0 + (q1 - q0) * (-a - a0) / (a1 - a0)                    # Kröpfung an der Griffstelle
+              for (a0, q0), (a1, q1) in zip(SZ_W, SZ_W[1:]) if a0 <= -a <= a1)
+    c = [(gl[i] + gr[i]) / 2 - qa * q[i] for i in range(3)]
+
+    def at(a, qo=0.0):
+        return on(bone, rest_of(p, bone, [c[i] + a * x[i] + qo * q[i] for i in range(3)]))
+    out = [G.rohr(at(a0, q0), at(a1, q1), 0.014, G.METALL, 0.9) for (a0, q0), (a1, q1) in zip(SZ_W, SZ_W[1:])]
+    for sg in (-1, 1):
+        out.append(G.rohr(at(sg * 0.35), at(sg * 0.375), 0.0375, G.METALL, 0.9))
+        out.append(G.rohr(at(sg * 0.375), at(sg * 0.60), 0.025, G.METALL, 0.9))
+        if plates:
+            out.append({'t': 'line', 'from': at(sg * 0.38), 'to': at(sg * 0.43), 'r': 0.225, 'color': '#2E6B45'})
+    return out
+
+
+from ablauf_lib import on  # noqa: E402
+
+
+# ---------- SZ-Curl stehend (#2811 und ex-ez-bar-curl) ----------
+# Wie Langhantelcurl, Hände an den äußeren Knicken (Griffmitten 50 cm), Unterarme 25° zum Neutralgriff gedreht.
+def ezc_pose(v, half=SZ_OUTER, **kw):
+    return sz_twist(bc_pose(v, half=half, **kw))
+
+
+_EZC, _EZC_SEQ = track(ezc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 44, 0.0)])
+EZC_TEXT = ('Stand, Fersen 25 cm, Knie locker; SZ-Stange 30 kg an den äußeren Knicken (Griffmitten 50 cm), Handflächen '
+            'nach vorn, leicht einwärts; Arme gestreckt, Stange vor den Oberschenkeln.',
+            {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Bogen vor das Schlüsselbein; 0,6 s halten.',
+             'A': 'Langsam senken bis zur vollen Streckung.'},
+            'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.')
+mv('ex-biceps-curls-with-ez-bar', _EZC, EZC_TEXT, seq_of(_EZC_SEQ), BC_CAM, props=sz_props(_EZC['A']), soll=BC_SOLL)
