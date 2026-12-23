@@ -3637,7 +3637,7 @@
   "motion": "m-pushup-one-arm"
  },
  "ex-single-arm-row": {
-  "motion": "m-pulldown-floor-one"
+  "motion": "a-single-arm-row"
  },
  "ex-single-cone-sprint-drill": {
   "motion": "a-single-cone-sprint-drill"

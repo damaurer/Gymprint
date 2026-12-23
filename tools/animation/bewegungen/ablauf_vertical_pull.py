@@ -2992,3 +2992,52 @@ mv('ex-side-to-side-chins', _SSC,
    props=G.klimmzugstange(0.0, breit=1.40),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-29, 3)},
          'L': {'schulterL': (37, -12, 218)}, 'R': {'schulterR': (-37, -12, 218)}})
+
+
+# ---------- #2710 Einarmiges Rudern im Schneidersitz (Rolle hoch) ----------
+# Schneidersitz auf der Matte (Hüftgelenke 10 cm über dem Boden, Knie seitlich, Unterschenkel gekreuzt), Rumpf aufrecht;
+# Kabelturm vorn (gedreht), Rolle 210 cm, 55 cm vor den Schultern über der rechten Schulter. Rechter Arm gestreckt zur
+# Rolle; Zug schräg nach unten hinten bis neben die rechte Brust.
+def xs_body():
+    from ablauf_lib import body
+    p = body((0.0, 0.0, 0.10), 0.0)
+    for sd, sx, ay, az in (('L', 1, -0.24, 0.075), ('R', -1, -0.16, 0.13)):      # rechter Unterschenkel oben
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.72, -0.69, 0.02])
+        k = joint(p, 'shin' + sd)
+        p['shin' + sd] = dir_to('shin' + sd, [-sx * 0.12 - k[0], ay - k[1], az - k[2]])
+        p['foot' + sd] = dir_to('foot' + sd, [-sx * 0.7, -0.5, -0.3])
+    return p
+
+
+XS_BODY = xs_body()
+XS_S = joint(XS_BODY, 'upperarmR')
+XS_ROLLE = [round(XS_S[0], 4), round(XS_S[1] - 0.55, 4), 2.10]
+XS_END = [XS_S[0] - 0.04, XS_S[1] - 0.10, 0.55]
+
+
+def xs_pose(e):
+    e = round(e, 4)
+    a = _straight(XS_S, XS_ROLLE, 'R')
+    t = [a[i] + (XS_END[i] - a[i]) * e for i in range(3)]
+    p = CA['arm_exact'](XS_BODY, 'R', t, [-0.4, 1.0, -0.6])
+    p = CA['arm_exact'](p, 'L', [joint(p, 'thighL')[0] + 0.22, joint(p, 'thighL')[1] - 0.12, 0.17], [1.0, 0.2, 0.0])
+    return palm(p, 'R', [0.8, -0.6 * (1 - e), 0.0])
+
+
+_XS, _XS_KEYS = _updown(xs_pose, 29, 7, 46)
+mv('ex-single-arm-row', _XS,
+   ('Schneidersitz auf der Matte vor dem Kabelturm (Rolle 210 cm, 55 cm vor den Schultern), Rumpf aufrecht '
+    '(Schultergelenke 61 cm); rechte Hand am Einhandgriff, Arm gestreckt schräg nach oben vorn zur Rolle (Griff 118 cm); '
+    'linke Hand auf dem linken Knie.',
+    {'O': 'Ziehen: Ellbogen nach unten hinten; Griff schräg nach unten hinten bis neben die rechte Brust (55 cm).',
+     'O2': 'Unten kurz.',
+     'D45': 'Zurück, bis der Arm gestreckt zur Rolle zeigt.'},
+    'Rumpf aufrecht, Sitz.',
+    'Zurücklehnen; Rumpf dreht.'),
+   seq_of(_XS_KEYS),
+   {'cam': [-3.0, -0.60, 0.90], 'target': [0.0, -0.25, 0.80], 'lens': 32},
+   props=G.drehen_z90(G.mit_seil(G.kabelturm(XS_ROLLE, 'rechts', 'handR', last=2),
+                                 round(math.dist(XS_ROLLE, _straight(XS_S, XS_ROLLE, 'R')), 4)),
+                      (XS_ROLLE[0], XS_ROLLE[1])) + [CX['d_griff']('R'), G.matte((0.0, -0.05), 'y')],
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 61), 'griffR': (None, None, 118)},
+         'O': {'griffR': (None, None, 55)}})
