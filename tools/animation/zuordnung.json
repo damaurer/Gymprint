@@ -661,7 +661,7 @@
   "motion": "a-cable-one-arm-tricep-extension"
  },
  "ex-cable-overhead-tri": {
-  "motion": "m-tri-overhead-cable"
+  "motion": "a-cable-overhead-tri"
  },
  "ex-cable-preacher-curl": {
   "motion": "m-curl-preacher"

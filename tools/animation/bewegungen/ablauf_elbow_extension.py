@@ -425,10 +425,10 @@ def ic_body():
     return bench_body(IC_INC, IC_PIVOT, IC_EXTRA, IC_LIFT, IC_NECK)
 
 
-def axis_arms(p, elbow, gx, u=None, bend=None):
+def axis_arms(p, elbow, gx, u=None, bend=None, hx=None):
     """Oberarme in Richtung u (Standard: Rumpfachse), nach innen geneigt, so dass die gestreckten Griffe bei ±gx stehen;
     Unterarme um elbow Richtung bend gebeugt (Standard: nach hinten, gegen die Brustnormale) und so weit nach innen,
-    dass die Griffe in jeder Beugung bei ±gx bleiben (feste Stange)."""
+    dass die Griffe in jeder Beugung bei ±gx bleiben (feste Stange); hx: Griffe stattdessen bei ±hx (Seil)."""
     ut, f = trunk_dirs(p)
     u = u or ut
     if bend is not None:
@@ -445,7 +445,7 @@ def axis_arms(p, elbow, gx, u=None, bend=None):
         fd = [math.cos(e) * uu[i] + math.sin(e) * b[i] for i in range(3)]
         Sx = joint(p, 'upperarm' + sd)[0]
         Ex = Sx + l1 * uu[0]
-        fx = (sx * gx - Ex) / l2
+        fx = (sx * (gx if hx is None else hx) - Ex) / l2
         r = math.sqrt(max(1e-9, 1 - fx * fx) / max(1e-9, fd[1] ** 2 + fd[2] ** 2))
         fd = [fx, fd[1] * r, fd[2] * r]
         p = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, uu), 'forearm' + sd: dir_to('forearm' + sd, fd),
@@ -556,3 +556,62 @@ mv('ex-cable-one-arm-tricep-extension', _OA,
    props=G.mit_seil(_oa_t, math.dist(OA_ROLLE, world(grip(_OA['A'])))) + [CX['d_griff']('R')],
    soll={'A': {'ellbogenR': (125, 2), 'griffR': (None, None, 134)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 84)}})
+
+
+def rope_props(c='RC'):
+    """Trizepsseil (kabelzug.md): zwei Stränge Ø 3 cm von der Öse (Pose-Punkt c) zu den Händen, Gummikugeln an den
+    Enden in den Fäusten."""
+    return [{'t': 'line', 'from': 'p:' + c, 'to': h, 'r': 0.015, 'color': '#2A2E37'} for h in ('handL', 'handR')] + \
+        [{'t': 'ball', 'r': 0.025, 'pt': c, 'color': '#8C93A0'}]
+
+
+def rope_at(p, rolle, strand=0.35, c='RC'):
+    """Öse des Seils: von der Mitte der Hände Richtung Rolle, so dass die Stränge (strand) gespannt sind."""
+    gl, gr = world(grip(p, 'L')), world(grip(p, 'R'))
+    m = [(gl[i] + gr[i]) / 2 for i in range(3)]
+    h = math.dist(gl, gr) / 2
+    d = [rolle[i] - m[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in d))
+    k = math.sqrt(max(strand * strand - h * h, 0.0))
+    o = [m[i] + k * d[i] / n for i in range(3)]
+    return dict(p, **{c + 'x': round(o[0], 4), c + 'y': round(o[1], 4), c + 'z': round(o[2], 4)})
+
+
+# ---------- #2735 Trizepsstrecken über Kopf am Kabel mit Seil ----------
+# Rolle 145 cm; Schrittstellung (links vorn) mit dem Rücken zum Turm, Fußmitte 60 cm vor der Rolle; Rumpf 20° vor.
+# Oberarme neben dem Kopf schräg nach vorn oben (60° über der Waagerechten), Ellbogen 130° gebeugt, Hände hinter dem
+# Kopf, Seilenden 10 cm auseinander; strecken nach vorn oben in Verlängerung der Oberarme, Seilenden 30 cm auseinander.
+# Mit 60° stehen die Ellbogen 163 cm hoch, die Hände 158 → 190 cm, gestreckt 20 cm vor dem Kopf (Beschreibung 170,
+# 150 → 192, 40 cm berichtigt).
+OT_ROLLE = (0.0, 0.60, 1.45)
+OT_FEET = {'L': (0.10, -0.20), 'R': (-0.10, 0.20)}
+
+
+def ot_body():
+    return CX['stand'](20.0, OT_FEET, 10.0)
+
+
+def ot_pose(e):
+    p = ot_body()
+    c, sn = math.cos(math.radians(60)), math.sin(math.radians(60))
+    p = axis_arms(p, round(130.0 * (1 - e), 3), 0.15, u=[0.0, -c, sn], bend=[0.0, 1.0, 0.0],
+                  hx=round(0.05 + 0.10 * e, 4))
+    return rope_at(p, OT_ROLLE)
+
+
+_OT, _OT_KEYS = _updown(ot_pose, s(1.0), s(0.3), s(1.7))
+_ot_t = turm_y(OT_ROLLE, 'p:RC', last=3)
+mv('ex-cable-overhead-tri', _OT,
+   ('Kabelturm, Rolle 145 cm, Trizepsseil; Schrittstellung (links vorn) mit dem Rücken zum Turm, 60 cm davor; '
+    'Oberkörper 20° vor; Oberarme neben dem Kopf schräg nach vorn oben (60° über der Waagerechten, Ellbogen '
+    f'{joint(_OT["A"], "forearmR")[2] * 100:.0f} cm), Ellbogen 130° gebeugt, Hände hinter dem Kopf '
+    f'({grip(_OT["A"])[2]:.0f} cm).',
+    {'O': f'Unterarme strecken nach vorn oben in Verlängerung der Oberarme: Hände {grip(_OT["O"])[2]:.0f} cm, 20 cm vor '
+          'dem Kopf; Seilenden 30 cm auseinander; kurz halten.',
+     'A': 'Zurück hinter den Kopf.'},
+    'Oberarme, Rumpf, Füße.', 'Füße am Boden.'),
+   seq_of(_OT_KEYS),
+   {'cam': [-3.2, -0.4, 1.50], 'target': [0.0, 0.15, 1.25], 'lens': 32},
+   props=G.mit_seil(_ot_t, seil_len(_OT['A'], OT_ROLLE, 'RC')) + rope_props(),
+   soll={'A': {'ellbogenR': (130, 5), 'rumpf': (20, 2), 'griffR': (None, None, 158)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (None, 46, 190)}})
