@@ -2384,3 +2384,43 @@ mv('ex-pin-presses', _PP,
    props=G.rack(0.0, PP_Y - 0.55, haken=1.37, ablage=PP_LOW - 0.034) + G.flachbank(0.0, FB_MID)
    + G.langhantel('BB', 'x', PP_PLATE),
    soll={'A': {'griffR': (None, None, 75)}, 'O': {'ellbogenR': (0, 3)}})
+
+
+# ---------- #2775 Trizepsdrücken am Kabel im Untergriff (gerade Stange) ----------
+# Wie ex-tri (#2793): Stand 45 cm vor dem Turm (Rolle oben 210 cm), Füße 30 cm, Knie 10°, Oberkörper 10° vor; Oberarme
+# senkrecht an den Rippen (in Rumpfrichtung); gerade Stange im Untergriff, Handmitten 40 cm. Ellbogen 125° → gestreckt:
+# Stange 127 → 82 cm im Bogen um die Ellbogen.
+TRI_FEET = {'L': (0.15, 0.0), 'R': (-0.15, 0.0)}
+TRI_ROLLE = (0.0, -0.45, 2.10)              # 45 cm vor den Füßen (Beschreibung 35: Helm am Turm)
+
+
+def tri_body():
+    return st_body(10.0, TRI_FEET, 10.0)
+
+
+def tri_arms(e, gx, tw, start=125.0):
+    p = tri_body()
+    ut, _ = trunk_dirs(p)
+    p = axis_arms(p, round(start * (1 - e), 3), gx, u=[-c for c in ut], bend=[0.0, -1.0, 0.0])
+    return bar_pt(CA['twist_arms'](p, tw))
+
+
+def rg_pose(e):
+    return tri_arms(e, 0.20, 180.0)
+
+
+_RG, _RG_KEYS = _updown(rg_pose, s(0.9), s(0.4), s(1.5))
+_rg_t = turm_y(TRI_ROLLE, 'p:BB', last=3, hinten=False)
+mv('ex-reverse-grip-triceps-pushdown', _RG,
+   ('Kabelturm, Rolle oben (210 cm), gerade Stange; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
+    'Oberarme senkrecht an den Rippen; Untergriff, Handmitten 40 cm; Ellbogen 125° gebeugt, Stange '
+    f'{grip(_RG["A"])[2]:.0f} cm.',
+    {'O': f'Nur die Ellbogen strecken; die Stange im Bogen nach unten bis {grip(_RG["O"])[2]:.0f} cm vor die '
+          'Oberschenkel; kurz halten.',
+     'A': 'Langsam zurück bis 125°.'},
+    'Oberarme an den Rippen, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_RG_KEYS),
+   {'cam': [-3.0, -0.6, 1.30], 'target': [0.0, -0.15, 1.10], 'lens': 32},
+   props=G.mit_seil(_rg_t, seil_len(_RG['A'], TRI_ROLLE)) + cable_bar(),
+   soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 82)}})

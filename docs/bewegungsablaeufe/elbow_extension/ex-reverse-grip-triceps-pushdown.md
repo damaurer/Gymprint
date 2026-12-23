@@ -13,11 +13,12 @@ strecken.
 
 ## Ausgangsposition
 
-Wie [Trizeps-Pushdown](ex-tri.md), Untergriff Handmitten 40 cm, Stange 130 cm.
+Wie [Trizeps-Pushdown](ex-tri.md), aber 45 cm vor dem Turm (bei 35 cm stößt der Kopf bei 10° Vorneigung an den
+Turm), Untergriff Handmitten 40 cm; Ellbogen 125°, Stange 127 cm.
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Drücken (0,0–0,9 s):** 130 → 82 cm.
+1. **Drücken (0,0–0,9 s):** nur die Ellbogen strecken; Stange 127 → 82 cm vor die Oberschenkel.
 2. **Halten (0,9–1,3 s).**
 3. **Zurück (1,3–2,8 s).**
 
@@ -25,7 +26,7 @@ Wie [Trizeps-Pushdown](ex-tri.md), Untergriff Handmitten 40 cm, Stange 130 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 130 cm | 82 cm | Viertelkreis |
+| Stange | 127 cm | 82 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
