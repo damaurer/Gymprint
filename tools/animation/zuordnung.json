@@ -706,7 +706,7 @@
   "motion": "a-cable-tri-extension-external-rotation"
  },
  "ex-cable-tri-extension-internal-rotation": {
-  "motion": "m-cable-tri-ir"
+  "motion": "a-cable-tri-extension-internal-rotation"
  },
  "ex-cable-tricep-kickback": {
   "motion": "m-tri-kickback-one"

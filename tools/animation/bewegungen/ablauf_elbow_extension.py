@@ -734,3 +734,34 @@ mv('ex-cable-tri-extension-external-rotation', _ER,
    + [CX['d_griff']('R')],
    soll={'A': {'ellbogenR': (100, 2), 'griffR': (4, 20, 119)},
          'O': {'ellbogenR': (0, 2), 'griffR': (-31, 9, 87)}})
+
+
+# ---------- #2738 Trizepsstrecken am Kabel mit Innendrehung ----------
+# Stand hüftbreit, Turm links vorn (Rolle 145 cm, Einhandgriff). Rechter Oberarm steht still schräg vor dem Körper (so
+# endet der gestreckte Arm mit der Hand vor der rechten Hüfte); Ellbogen 110° gebeugt, Unterarm quer nach links oben,
+# Hand vor der linken Brust. Strecken quer vor dem Körper nach rechts unten (Diagonale).
+IR_U = CX['_norm']([0.02, -0.36, -0.93])
+IR_BEND = (0.75, -0.15, 0.65)
+IR_ROLLE = (0.75, -0.75, 1.45)
+
+
+def ir_pose(e):
+    p = CX['fly_upper'](st_body(), 'R', list(IR_U), round(110.0 * (1 - e), 3), list(IR_BEND))
+    p = CA['twist_arms'](p, round(-90.0 + 40.0 * e, 3), 'R')
+    return hang_arm(p, 'L')
+
+
+_IR, _IR_KEYS = _updown(ir_pose, s(0.9), s(0.4), s(1.5))
+mv('ex-cable-tri-extension-internal-rotation', _IR,
+   ('Kabelturm links vorn (Rolle 145 cm, Einhandgriff); Stand hüftbreit; rechter Oberarm schräg vor dem Körper, Ellbogen '
+    f'110° gebeugt vor dem Bauch, Hand am Griff vor der linken Brust ({grip(_IR["A"])[2]:.0f} cm).',
+    {'O': f'Unterarm streckt quer vor dem Körper nach rechts unten; Hand vor der rechten Hüfte '
+          f'({grip(_IR["O"])[2]:.0f} cm); kurz halten.',
+     'A': 'Zurück.'},
+    'Oberarm, Rumpf.', 'Füße am Boden.'),
+   seq_of(_IR_KEYS),
+   {'cam': [-0.6, -3.2, 1.20], 'target': [0.15, -0.10, 1.05], 'lens': 32},
+   props=G.mit_seil(G.kabelturm(list(IR_ROLLE), 'links', 'handR', last=2), math.dist(IR_ROLLE, world(grip(_IR['A']))))
+   + [CX['d_griff']('R')],
+   soll={'A': {'ellbogenR': (110, 2), 'griffR': (11, 17, 133)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (-15, 21, 88)}})
