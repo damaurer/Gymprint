@@ -2219,3 +2219,15 @@ mv('ex-machine-bicep-curl', _BMC,
      'A': 'Ohne Schwung senken bis Ellbogen 15°; der Stapel setzt nicht ab.'},
     'Oberarme auf dem Pult, Gesäß auf dem Sitz.', 'Füße flach am Boden.'),
    seq_of(_BMC_SEQ), BM_CAM, props=bizeps_maschine(), soll=BM_SOLL)
+
+
+# ---------- #2858 Preacher Curls an der Maschine ----------
+_BMP, _BMP_SEQ = track(lambda v: bm_pose(BM_FLEX0 + (BM_FLEX1 - BM_FLEX0) * v), ('A', 0.0),
+                       [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-machine-preacher-curls', _BMP,
+   ('Bizepsmaschine, Pult 45°: Sitz so, dass die Ellbogen auf der Drehachse liegen (92 cm), Oberkörper 20° vor; '
+    'Griffstange im Untergriff 36 cm, Arme 15° gebeugt, Griffe 75 cm.',
+    {'O': f'Griffe im Kreisbogen um die Drehachse bis 120 cm (Ellbogen {BM_FLEX1:.0f}°); kurz halten.',
+     'A': 'Langsam senken bis Ellbogen 15°; der Gewichtsstapel setzt nicht ab.'},
+    'Oberarme auf dem Pult, Gesäß auf dem Sitz.', 'Füße flach am Boden.'),
+   seq_of(_BMP_SEQ), BM_CAM, props=bizeps_maschine(), soll=BM_SOLL)

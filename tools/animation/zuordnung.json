@@ -2529,7 +2529,7 @@
   "motion": "m-machine-press-seat"
  },
  "ex-machine-preacher-curls": {
-  "motion": "m-curl-preacher"
+  "motion": "a-machine-preacher-curls"
  },
  "ex-machine-row": {
   "motion": "a-machine-row"
