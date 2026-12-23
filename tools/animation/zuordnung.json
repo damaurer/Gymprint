@@ -2275,7 +2275,7 @@
   "motion": "m-roll-lat"
  },
  "ex-latpull": {
-  "motion": "m-pulldown-wide"
+  "motion": "a-latpull"
  },
  "ex-leg-curl": {
   "motion": "a-leg-curl"

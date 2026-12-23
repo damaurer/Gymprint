@@ -1784,3 +1784,76 @@ mv('ex-lat-pulldown-cross-body-single-arm', _XB,
    {'cam': [0.0, -3.6, 1.20], 'target': [-0.20, 0.0, 1.10], 'lens': 30},
    props=xb_props(),
    soll={'A': {'ellbogenL': (2, 3)}, 'O': {'ellbogenL': (90, 4)}})
+
+
+# ---------- #2685 Latziehen (Lat-Pulldown) ----------
+# Obergriff an den Knickstellen (Handmitten 80 cm). Oben aufrecht, Schultern hochgezogen (Schlüsselbeine gekippt,
+# shrug wie ablauf_olympic), Arme gestreckt 10° nach vorn; Einleiten: 15° zurücklehnen, Schultern runter; Ziehen bis
+# vor das obere Brustbein (Ellbogen neben die Rippen, hinter die Körperlinie); halten; zurück; oben Schultern hoch.
+def shrug(p, dz):
+    from lib import fk
+    f = fk(p, ROOT0)
+    q = dict(p)
+    for sd in 'LR':
+        a, b = f['clav' + sd]
+        q['clav' + sd] = dir_to('clav' + sd, [b[0] - a[0], b[1] - a[1], b[2] - a[2] + dz])
+    return q
+
+
+LP_GX = 0.40
+LP_DZ = 0.04                     # Kippen der Schlüsselbeine: Schultergelenke 4 cm höher
+LP_FWD = 0.11                    # gestreckter Arm 10° nach vorn
+
+
+def lp_body(lean, up):
+    return shrug(lz_body(lean), LP_DZ * up) if up else lz_body(lean)
+
+
+LP_TOP = lz_top(lp_body(0.0, 1.0), LP_GX, fwd=LP_FWD)
+
+
+def lp_pose(lean_e, pull_e, up):
+    """lean_e 0 → 1: 0 → 15° zurück; pull_e 0 → 1: Arme gestreckt → Stange vor dem Brustbein; up: Schultern hoch."""
+    body = lp_body(-15.0 * lean_e, up)
+    if pull_e == 0:
+        bar = lz_top(body, LP_GX, fwd=LP_FWD)
+    else:
+        S = _sh_mid(body)
+        a = lz_top(body, LP_GX, fwd=LP_FWD)
+        b = [0.0, S[1] - LP_END[0], LP_END[1]]
+        bar = [a[i] + (b[i] - a[i]) * pull_e for i in range(3)]
+    return lz_set(body, bar, LP_GX, lambda sx: [sx * 1.0, 0.5, -0.5])
+
+
+LP_END = (0.18, 1.13)
+
+
+def lp_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', lp_pose(0, 0, 1)), (7, 'I', lp_pose(1, 0, 0))]
+    keys += [(f, 'P%d' % f, lp_pose(1, round(c((f - 7) / 24), 4), 0)) for f in (13, 19, 25)]
+    keys += [(31, 'O', lp_pose(1, 1, 0)), (38, 'O2', lp_pose(1, 1, 0))]
+    keys += [(f, 'R%d' % f, lp_pose(round(1 - 0.8 * c((f - 38) / 44), 4), round(1 - c((f - 38) / 44), 4), 0))
+             for f in (49, 60, 71)]
+    keys += [(82, 'R', lp_pose(0.2, 0, 0)), (86, 'E', lp_pose(0, 0, 1))]
+    return timed(keys, 86)
+
+
+_LP, _LP_KEYS = lp_poses()
+mv('ex-latpull', _LP,
+   ('Latzugstation, Sitz 48 cm, Füße flach 30 cm auseinander, Knie 90°, Oberschenkel unter den Rollen; Obergriff an '
+    'den Knickstellen (Handmitten 80 cm), Arme gestreckt 10° nach vorn, Stange 167 cm; Schultern hochgezogen '
+    '(Schultergelenke 112 cm), Oberkörper senkrecht.',
+    {'I': 'Einleiten: Oberkörper lehnt 15° zurück, Brust hebt sich, Schultern ziehen 4 cm nach unten.',
+     'O': 'Ziehen: Ellbogen beugen und ziehen seitlich nach unten hinten neben die Rippen; Stange 113 cm, 8 cm vor dem '
+          'oberen Brustbein; der Gewichtsstapel hebt sich gleich weit.',
+     'O2': 'Halten: Schulterblätter zusammen.',
+     'R': 'Zurück: die Arme strecken sich gleichmäßig.',
+     'E': 'Oben: Schultern lassen sich nach oben ziehen, Oberkörper senkrecht.'},
+    'Beine, Becken.',
+    'Schwung; Stange hinter den Kopf.'),
+   seq_of(_LP_KEYS),
+   {'cam': [-1.7, -3.0, 1.40], 'target': [0.0, -0.10, 1.25], 'lens': 32},
+   props=lz_props(_LP['A'], saeule=0.60),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'schulterR': (None, None, 112), 'griffR': (None, None, 167)},
+         'O': {'rumpf': (-15, 3), 'griffR': (None, None, 113), 'schulterR': (None, -14, 107), 'ellbogenR': (121, 4)}})
