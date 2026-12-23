@@ -1953,7 +1953,7 @@
   "motion": "m-scap-pushup-incline"
  },
  "ex-incline-skull-crush": {
-  "motion": "m-tri-skull-incline"
+  "motion": "a-incline-skull-crush"
  },
  "ex-incline-smith-press": {
   "motion": "m-smith-incline"

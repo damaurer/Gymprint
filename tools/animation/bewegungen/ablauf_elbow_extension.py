@@ -1670,3 +1670,36 @@ mv('ex-incline-barbell-triceps-extension', _IB,
    {'cam': [-3.0, 0.3, 1.30], 'target': [0.0, 0.30, 1.05], 'lens': 32},
    props=G.hantelbank(IB_INC, 15, IB_PIVOT) + G.langhantel('BB', scheibe=LIGHT_PLATE),
    soll={'A': {'ellbogenR': (0, 2)}, 'O': {'griffR': (None, None, 122)}})
+
+
+# ---------- #2758 Skull Crusher auf der Schrägbank 45° ----------
+# Hantelbank, Lehne 45°, Sitz 15°; Rücken und Kopf an der Lehne, Füße flach. Zwei Kurzhanteln (12,5 kg) im Neutralgriff,
+# Arme gestreckt in Verlängerung des Rumpfes über dem Kopf, Hände 50 cm auseinander (die Hanteln gehen neben Kopf und
+# Lehne vorbei). Die Unterarme senken die Hanteln hinter den Kopf, bis sie an den Bizepsen liegen (Ellbogen 137°).
+IS_INC = 45.0
+IS_HX = 0.25
+
+
+def is_body():
+    return bench_body(IS_INC, (0.0, 0.44), 6.0, -0.004, 15.0)
+
+
+def is_pose(e):
+    p = axis_arms(is_body(), round(140.0 * e, 3), IS_HX, hx=IS_HX)
+    for sd in 'LR':
+        p = one_db(p, world(grip(p, sd)), db_axis_sag(p, sd), pre='D' + sd)
+    return p
+
+
+_IS, _IS_KEYS = _updown(is_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-incline-skull-crush', _IS,
+   ('Hantelbank, Lehne 45°: Rücken und Kopf an der Lehne, Füße flach am Boden; zwei Kurzhanteln im Neutralgriff; Arme '
+    f'gestreckt in Verlängerung des Rumpfes über dem Kopf, Hände 50 cm auseinander (Hanteln {grip(_IS["A"])[2]:.0f} cm).',
+    {'O': 'Die Oberarme bleiben stehen; die Unterarme senken die Hanteln im Halbkreis hinter den Kopf, bis sie an den '
+          'Bizepsen liegen.',
+     'A': 'Strecken bis in Verlängerung des Rumpfes.'},
+    'Oberarme, Rumpf an der Lehne, Füße.', 'Rücken und Kopf an der Lehne, Füße am Boden.'),
+   seq_of(_IS_KEYS),
+   {'cam': [-3.0, 0.3, 1.20], 'target': [0.0, 0.30, 0.95], 'lens': 32},
+   props=G.hantelbank(IS_INC, 15, (0.0, 0.44)) + one_db_props('DL') + one_db_props('DR'),
+   soll={'A': {'ellbogenR': (0, 2)}, 'O': {'ellbogenR': (137, 3)}})
