@@ -4336,3 +4336,21 @@ mv('ex-leverage-chest-press', _LCP,
    props=G.hebel_brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
                              {'L': [round(v, 4) for v in lcp_bearing(1)],
                               'R': [round(v, 4) for v in lcp_bearing(-1)]}))
+
+
+# ---------- #2990 Negativ-Brustpresse an der Hebelmaschine ----------
+# Gleiche Übung wie #2967: Bewegung und Gerät unverändert übernommen.
+mv('ex-leverage-decline-chest-press', _HSD,
+   ('Negativ-Brustpresse an der Hebelmaschine, je Arm eine 20-kg-Scheibe: Sitz 40 cm, Füße flach, Polster über den '
+    'Knien; Kopf, Schultern und Gesäß an der 10° geneigten Lehne; Obergriff neben der unteren Brust (87 cm).',
+    {'O': 'Drücken: Griffe nach vorn unten (20° fallend) und zueinander, bis die Arme fast gestreckt sind (Ellbogen '
+          '10°).',
+     'O2': 'Kurz halten.',
+     'D37': 'Zurück, bis die Griffe neben der Brust sind; Scheiben setzen nicht ab.'},
+    'Rücken an der Lehne, Schultern.',
+    'Schultern rollen nach vorn; Ellbogen durchgestreckt.'),
+   seq_of(_HSD_KEYS),
+   {'cam': [-2.7, -0.7, 1.35], 'target': [0.0, -0.25, 0.95], 'lens': 32},
+   props=G.hebel_brustpresse_negativ(0.0, CPM_SEAT, cpm_back(), 10.0,
+                                     {'L': [round(v, 4) for v in hsd_bearing(1)],
+                                      'R': [round(v, 4) for v in hsd_bearing(-1)]}, knie=hsd_knee()))
