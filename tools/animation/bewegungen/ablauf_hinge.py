@@ -221,3 +221,51 @@ mv('ex-arabesque', _AR,
    {'cam': [-3.6, -1.6, 1.10], 'target': [0.0, 0.05, 0.95], 'lens': 32},
    ground='none',
    soll={'A': {'knieL': (5, 2)}, 'O': {'knieL': (5, 2), 'rumpf': (85, 3), 'knieR': (0, 3)}})
+
+
+# ---------- #2490 Stein-Trainer ----------
+# Senkrechter Ladepin 40 cm (Ø 5 cm) mit zwei 20-kg-Scheiben (Ø 45 cm, je 5 cm) übereinander; Pose-Punkt ST = Mitte des
+# Scheibenpakets, der Pin reicht 25 cm darunter und 15 cm darüber. Ablauf wie die Atlas-Steine #1997
+# (ablauf_carry.figure/stone_hands): Arme umschlingen die Scheiben am Rand, über die Knie, Schoß (Pin zwischen den
+# Oberschenkeln), an die Brust, zurück.
+ST_FX = 0.30
+ST_RIM = 0.235
+
+
+def st_props():
+    pt = lambda dz: {'at': 'p:ST', 'off': [0.0, 0.0, dz]}
+    return [G.rohr(pt(-0.25), pt(0.15), 0.025, G.METALL, 0.8), G.rohr(pt(-0.05), pt(0.05), 0.225, G.SCHWARZ),
+            G.rohr(pt(-0.002), pt(0.002), 0.226, '#3A3D44')]
+
+
+def st_hold(hip, lean, back, c, normals, hand, pole, heel=0.0):
+    from ablauf_carry import figure, stone, stone_hands
+    p = figure(hip, lean, back, {'L': (ST_FX, 0.0), 'R': (-ST_FX, 0.0)}, heel=heel)
+    return stone(stone_hands(p, c, normals, hand, pole, r=ST_RIM), 'ST', c)
+
+
+def st_poses():
+    A = st_hold((0.0, -0.34, 0.50), 45, 64, [0.0, -0.05, 0.25], (0.8, -0.4, -0.3), (-0.45, 0.0, -0.9), (1.0, 0.6, 0.6))
+    B = st_hold((0.0, -0.24, 0.76), 45, 62, [0.0, -0.30, 0.55], (0.8, -0.4, -0.3), (-0.45, 0.0, -0.9), (1.0, 0.6, 0.4))
+    lap = ((0.0, -0.198, 0.546), 20, 30, [0.0, -0.18, 0.70])
+    C1 = st_hold(*lap, (1.0, 0.1, 0.5), None, (1.0, 0.2, 0.6))
+    C = st_hold(*lap, (0.45, -0.85, 0.1), (0.0, -0.3, -1.0), (1.0, 0.0, 1.0))
+    D = st_hold((0.0, 0.0, 0.93), 0, 0, [0.0, -0.36, 1.20], (1.0, -0.15, -0.25), (0.0, -0.5, -1.0), (1.0, 0.3, -0.4))
+    keys = [(0, 'A', A), (29, 'B', B), (40, 'C1', C1), (48, 'C', C), (77, 'D', D), (98, 'C2', C), (108, 'B2', B)]
+    return timed(keys, 120)
+
+
+_ST, _ST_KEYS = st_poses()
+mv('ex-atlas-stone-trainer', _ST,
+   ('Füße links und rechts des Stein-Trainers (Ladepin mit zwei 20-kg-Scheiben), Fersen 60 cm; tief gebeugt, Rumpf '
+    '60° vor, beide Arme umschlingen die Scheiben, Hände unten an der Rückseite.',
+    {'B': 'Über die Knie: die Hüfte streckt teilweise, das Gerät steigt auf 55 cm.',
+     'C1': 'Schoß: zurücksetzen (Hüftgelenk 55 cm), das Gerät liegt auf den Oberschenkeln, die Arme fassen oben nach.',
+     'D': 'Hochstrecken: Hüfte und Knie strecken, das Gerät an der Brust (120 cm).',
+     'C2': 'Zurück auf den Schoß, dann auf den Boden.'},
+    'Gerät nah am Körper, Füße.',
+    'Mit gestrecktem Rundrücken ziehen; Gerät vom Körper weg.'),
+   seq_of(_ST_KEYS),
+   {'cam': [-3.2, -2.4, 1.20], 'target': [0.0, -0.15, 0.75], 'lens': 32},
+   props=st_props(), ground='none',
+   soll={'A': {'rumpf': (60, 4)}, 'D': {'knieR': (2, 3)}})
