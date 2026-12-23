@@ -1416,12 +1416,13 @@ HT_Z0 = 0.15
 HT_Z1 = 0.52                                   # oben: Schulter, Hüfte und Knie in einer Linie
 
 
-def ht_body(hz, ank_y, hands=('bar', 0.30), lift=None, ax=0.14):
+def ht_body(hz, ank_y, hands=('bar', 0.30), lift=None, ax=0.14, sh=None, ank_z=0.088):
     """lift = 'L': linkes Bein angehoben (Oberschenkel senkrecht, Knie 90°, Unterschenkel waagrecht), rechter Fuß in
     der Mitte unter dem Becken."""
     from ablauf_carry import arm_exact
     from ablauf_lib import ankle_to
-    lean = _bis(lambda l: gbr_trunk(hz, l)[1] + hz - HT_SH, -150.0, -20.0)
+    sh = HT_SH if sh is None else sh
+    lean = _bis(lambda l: gbr_trunk(hz, l)[1] + hz - sh, -150.0, -20.0)
     p = gbr_trunk(hz, lean)[0]
     hy = joint(p, 'thighR')[1]
     for sd, sx in (('L', 1), ('R', -1)):
@@ -1430,7 +1431,7 @@ def ht_body(hz, ank_y, hands=('bar', 0.30), lift=None, ax=0.14):
             p['shin' + sd] = dir_to('shin' + sd, [0.0, -1.0, 0.0])
             p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.15, 1.0])
         else:
-            p = ankle_to(p, sd, [sx * (0.08 if lift else ax), ank_y, 0.088], pole=(sx * 0.1, -1.0, 0.8))
+            p = ankle_to(p, sd, [sx * (0.08 if lift else ax), ank_y, ank_z], pole=(sx * 0.1, -1.0, 0.8))
     bar = [0.0, hy + GBR_BAR[0], hz + GBR_BAR[1]]
     for sd, sx in (('L', 1), ('R', -1)):
         p = arm_exact(p, sd, [sx * hands[1], bar[1], bar[2]], [sx * 0.8, 0.3, 0.5])
@@ -1674,3 +1675,59 @@ mv('ex-glute-bridge-single-arm-press', _BSP,
    {'cam': [-2.2, -1.9, 0.60], 'target': [0.0, -0.35, 0.30], 'lens': 32},
    props=[G.matte((0.0, -0.45), 'y'), {'t': 'dumbbells', 'hand': 'R', 'axis': 'y'}], ground='floor',
    soll={'O': {'ellbogenR': (90, 3)}, 'A': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #2518 Glute Drive (Hip-Thrust-Maschine) ----------
+# Schultern auf dem waagrechten Rückenpolster (40 cm), Füße auf der Plattform (3 cm), Knie 100°; Hüftpolster am Hebel
+# über dem Becken (Pose-Punkt BB), Hände an den Griffen am Polster; Becken 30 → 55 cm. Stapel seitlich vorn, hebt
+# sich halb so weit wie das Becken (Pose-Punkt STK).
+GD_SH = 0.52
+GD_ANK = (-1.0149, 0.118)
+GD_Z = (0.30, 0.55)
+GD_PIV = (0.42, -1.30, 0.40)
+
+
+def gd_pose(e):
+    e = round(e, 4)
+    hz = GD_Z[0] + (GD_Z[1] - GD_Z[0]) * e
+    p = ht_body(hz, GD_ANK[0], ('bar', 0.31), sh=GD_SH, ax=0.17, ank_z=GD_ANK[1])
+    return dict(p, STKx=0.75, STKy=-1.05, STKz=0.5 * (hz - GD_Z[0]))
+
+
+def gd_props():
+    out = [G.quader(-0.45, 0.45, -1.45, 0.30, 0.0, 0.04, G.SCHWARZ),                                  # Grundrahmen
+           G.quader(-0.35, 0.35, GD_ANK[0] - 0.22, GD_ANK[0] + 0.16, 0.04, 0.03 + 0.03, '#3A3D44'),   # Fußplattform
+           G.quader(-0.30, 0.30, -0.02, 0.26, 0.34, 0.40, G.POLSTER)]                                 # Rückenpolster
+    for sx in (-1, 1):
+        out.append(G.rohr([sx * 0.22, 0.12, 0.04], [sx * 0.22, 0.12, 0.34], 0.03, G.SCHWARZ))
+        pv = [sx * GD_PIV[0], GD_PIV[1], GD_PIV[2]]
+        out.append(G.rohr([sx * GD_PIV[0], GD_PIV[1], 0.04], pv, 0.035, G.SCHWARZ))                  # Lagerbock
+        out.append(G.rohr(pv, {'at': 'p:BB', 'off': [sx * 0.42, 0.0, 0.0]}, 0.03, G.SCHWARZ))           # Hebelarm
+        out.append(G.rohr({'at': 'p:BB', 'off': [sx * 0.27, 0.0, 0.0]}, {'at': 'p:BB', 'off': [sx * 0.42, 0.0, 0.0]},
+                          0.022, '#2A2D33'))                                                           # Griff
+    out.append(G.rohr({'at': 'p:BB', 'off': [-0.25, 0.0, 0.0]}, {'at': 'p:BB', 'off': [0.25, 0.0, 0.0]}, 0.07,
+                      G.POLSTER))                                                                      # Hüftpolster
+    x, y = 0.75, -1.05                                                                                 # Stapelturm (links, hinter der Figur)
+    for dx in (-0.20, 0.20):
+        for dy in (-0.12, 0.12):
+            out.append(G.quader(x + dx - 0.025, x + dx + 0.025, y + dy - 0.025, y + dy + 0.025, 0.0, 1.30, G.SCHWARZ))
+    out.append(G.quader(x - 0.225, x + 0.225, y - 0.145, y + 0.145, 1.30, 1.36, G.SCHWARZ))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, 0.27], 'scale': [0.15, 0.08, 0.20], 'color': '#3A3D44', 'pt': 'STK'})
+    for k in range(2):
+        out.append(G.rohr([x + (k - 0.5) * 0.12, y, 0.02], [x + (k - 0.5) * 0.12, y, 1.30], 0.008, G.METALL))
+    return out
+
+
+_GD, _GD_KEYS = _updown(gd_pose, 24, 14, 38)
+mv('ex-glute-drive', _GD,
+   ('An der Hip-Thrust-Maschine: Schultern auf dem waagrechten Rückenpolster (40 cm), Hüftpolster über dem Becken, Hände '
+    'an den Griffen; Füße schulterbreit auf der Plattform, Knie 100°.',
+    {'U10': 'Über die Fersen drücken, das Becken steigt, das Polster hebt den Hebel.',
+     'O': 'Oben: Becken 25 cm höher, Schulter, Hüfte und Knie in einer Linie; Stapel gehoben.',
+     'D54': 'Senken.'},
+    'Rücken, Füße.',
+    'Hohlkreuz oben; Fersen heben.'),
+   seq_of(_GD_KEYS),
+   {'cam': [-2.6, -2.6, 0.90], 'target': [0.0, -0.55, 0.45], 'lens': 30},
+   props=gd_props(), ground='none',
+   soll={'A': {'knieR': (100, 3)}})

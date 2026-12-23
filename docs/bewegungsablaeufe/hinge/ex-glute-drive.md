@@ -25,7 +25,7 @@ Rücken auf dem Polster, Gurt über der Hüfte, Füße schulterbreit, Fußspitze
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüftgelenk | 30 cm über dem Sitz | 55 cm | Bogen |
+| Hüftgelenk | 30 cm über dem Boden | 55 cm | Bogen |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Hohlkreuz.
 
 ## Kamera
 
-Profil von rechts, Höhe 60 cm.
+Vorn rechts 45°, Höhe 90 cm (im reinen Profil verdecken Hebel und Rahmen das Becken).
