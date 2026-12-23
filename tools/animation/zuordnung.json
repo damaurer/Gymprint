@@ -4069,7 +4069,7 @@
   "motion": "m-standing-pancake"
  },
  "ex-standing-pancake-good-morning": {
-  "motion": "m-pancake-gm-stand"
+  "motion": "a-standing-pancake-good-morning"
  },
  "ex-standing-pelvic-tilt": {
   "motion": "m-pelvic-tilt-stand"

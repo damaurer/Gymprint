@@ -4169,3 +4169,28 @@ mv('ex-speed-deadlift', _SPD,
    {'cam': [-3.6, -1.9, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=G.langhantel('BB', scheibe=SPD_PLATE), ground='none',
    soll={'A0': {'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
+
+
+# ---------- #2572 Pancake Good Morning im Stand ----------
+# Weiter Stand (Fersen 90 cm, Fußspitzen 15° außen, Knie gestreckt; st_body mit Knie 2°), Hände am Hinterkopf wie
+# pg_pose; Gesäß 25 cm zurück, Rumpf 0 → 90°.
+def spg_pose(lean, hy):
+    from ablauf_lib import hand_body
+    p = OL['st_body'](2.0, round(lean, 3), 0.45, 15.0, round(hy, 4))
+    for sd in 'LR':
+        p = hand_body(p, sd, (-0.10, 0.17, 0.04), (0.0, 0.3, 1.0), hand=(0.1, 0.2, -1.0))
+    return p
+
+
+SPG_LEAN = 85.46                                # gemessen Rumpf 90°
+_SPG, _SPG_KEYS = _updown(lambda e: spg_pose(SPG_LEAN * e, 0.25 * e), 43, 10, 43)
+mv('ex-standing-pancake-good-morning', _SPG,
+   ('Weiter Stand: Fersen 90 cm, Fußspitzen 15° außen, Knie gestreckt; Hände am Hinterkopf, Ellbogen seitlich.',
+    {'U17': 'Gesäß nach hinten, der gerade Rumpf neigt sich zwischen die Beine.',
+     'O': 'Unten: Rumpf waagrecht (90° vor), Gesäß 25 cm zurück; kurz halten.',
+     'D70': 'Aufrichten.'},
+    'Rücken gerade, Füße.',
+    'Rundrücken.'),
+   seq_of(_SPG_KEYS),
+   {'cam': [-2.4, -2.4, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32}, ground='none',
+   soll={'A': {'knieR': (2, 2), 'fussabstand': (90, 2)}, 'O': {'rumpf': (90, 2), 'knieR': (2, 2)}})

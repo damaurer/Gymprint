@@ -17,7 +17,7 @@ Fersen 90 cm, Fußspitzen 15° außen, Knie gestreckt; Hände am Hinterkopf, Ell
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Beugen (0,0–1,8 s):** Hüfte 25 cm zurück, Rumpf 0 → 90° vor; Kopf 165 → 88 cm.
+1. **Beugen (0,0–1,8 s):** Hüfte 25 cm zurück, Rumpf 0 → 90° vor; Kopf 166 → 101 cm.
 2. **Unten (1,8–2,2 s).**
 3. **Aufrichten (2,2–4,0 s).**
 
@@ -25,7 +25,7 @@ Fersen 90 cm, Fußspitzen 15° außen, Knie gestreckt; Hände am Hinterkopf, Ell
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 165 cm | 88 cm, 50 cm vor | Bogen |
+| Kopf | 166 cm | 101 cm, 32 cm vor den Hüftgelenken | Bogen |
 
 ## Bleibt ruhig
 
