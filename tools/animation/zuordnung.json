@@ -2969,7 +2969,7 @@
   "motion": "a-preacher-hammer-dumbbell-curl"
  },
  "ex-preachercurl": {
-  "motion": "m-curl-preacher"
+  "motion": "a-preachercurl"
  },
  "ex-press-sit-up": {
   "motion": "a-press-sit-up"

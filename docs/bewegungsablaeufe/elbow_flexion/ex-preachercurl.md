@@ -14,14 +14,14 @@ Ablage vor dem Polster.
 
 ## Ausgangsposition
 
-Sitz auf 62 cm eingestellt, sodass die Achseln die Oberkante des Polsters berühren; Brust am Polster, Füße flach.
-Oberarme liegen ganz auf dem Polster (45° nach vorn unten), Ellbogen 92 cm, 28 cm vor den Schultern; Untergriff an den
-äußeren Knicken; Arme 15° vor der Streckung, Stange 75 cm, 50 cm vor dem Brustbein.
+Sitz auf 64 cm eingestellt, sodass die Achseln die Oberkante des Polsters berühren; Brust am Polster, Füße flach.
+Oberarme liegen ganz auf dem Polster (45° nach vorn unten), Ellbogen 99 cm, 21 cm vor den Schultern (Oberarm 29 cm unter 45°); Untergriff an den
+äußeren Knicken; Arme 15° vor der Streckung, Stange 83 cm, 50 cm vor dem Brustbein.
 
 ## Ablauf (eine Wiederholung 3,8 s)
 
-1. **Beugen (0,0–1,2 s):** Ellbogen 15 → 140°; Stange im Bogen nach oben hinten bis 120 cm, 10 cm vor den Schultern;
-   Unterarme stehen am Ende fast senkrecht.
+1. **Beugen (0,0–1,2 s):** Ellbogen 15 → 125°; Stange im Bogen nach oben hinten bis 131 cm, 10 cm vor den Schultern;
+   Unterarme stehen am Ende fast senkrecht (bei 140° lägen sie bei 45° Oberarm schon über der Senkrechten).
 2. **Halten (1,2–1,6 s).**
 3. **Senken (1,6–3,8 s):** langsam bis 15° vor der Streckung; Oberarme heben sich nicht vom Polster.
 
@@ -29,8 +29,8 @@ Oberarme liegen ganz auf dem Polster (45° nach vorn unten), Ellbogen 92 cm, 28 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 75 cm, 50 cm vor der Brust | 120 cm, vor den Schultern | Viertel- bis Halbkreis um die Ellbogen, Radius 33 cm |
-| Ellbogen | 92 cm auf dem Polster | 92 cm | ruhig |
+| Stange | 83 cm, 50 cm vor der Brust | 131 cm, vor den Schultern | Viertel- bis Halbkreis um die Ellbogen, Radius 33 cm |
+| Ellbogen | 99 cm auf dem Polster | 99 cm | ruhig |
 
 ## Bleibt ruhig
 
@@ -42,4 +42,4 @@ Gesäß hebt ab; ganz gestreckt durchhängen; Stange über die Senkrechte hinaus
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von rechts vorn 65°, Höhe 110 cm (im Profil verdecken Polster und Scheiben die Arme).

@@ -642,7 +642,7 @@ def sz_twist(p, deg=SZ_TILT, sides='RL'):
     return p
 
 
-def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False, band=None):
+def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False, band=None, plate=(0.225, 0.05, '#2E6B45')):
     """SZ-Stange in Pose p (Hände schon an den Griffabschnitten), als Requisiten starr an bone."""
     from ablauf_lib import rest_of
     gl, gr = grip(p, 'L'), grip(p, 'R')
@@ -663,7 +663,8 @@ def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False, b
         out.append(G.rohr(at(sg * 0.35), at(sg * 0.375), 0.0375, G.METALL, 0.9))
         out.append(G.rohr(at(sg * 0.375), at(sg * 0.60), 0.025, G.METALL, 0.9))
         if plates:
-            out.append({'t': 'line', 'from': at(sg * 0.38), 'to': at(sg * 0.43), 'r': 0.225, 'color': '#2E6B45'})
+            out.append({'t': 'line', 'from': at(sg * 0.38), 'to': at(sg * (0.38 + plate[1])), 'r': plate[0],
+                        'color': plate[2]})
     if band:                     # band = (Farbe, {Seite: Bodenpunkt}): Band vom Boden unter dem Fuß zum Stangenende
         color, ground = band
         for sd, sg in (('R', -1), ('L', 1)):
@@ -2560,3 +2561,25 @@ mv('ex-preacher-hammer-dumbbell-curl', _OSH,
    props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 88), 'tol': 3}},
          'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
+
+
+# ---------- #2871 Preacher Curl (SZ-Stange) ----------
+# Scott-Bank wie #2818 (Sitz 64 cm, Ellbogen 99 cm); SZ-Stange an den äußeren Knicken (Griffmitten 50 cm), Ellbogen
+# 15 → 125°: bei 45° Oberarm stehen die Unterarme dann fast senkrecht (140° läge über der Senkrechten zum Gesicht).
+def psz_pose(v):
+    return sz_twist(prb_pose(v, half=SZ_OUTER))
+
+
+_PSZ, _PSZ_SEQ = track(psz_pose, ('A', 0.0), [('O', 29, 1.0), ('O2', 10, 1.0), ('A', 53, 0.0)])
+mv('ex-preachercurl', _PSZ,
+   ('Scott-Bank, Polster 45°, Oberkante 115 cm: Sitz 64 cm, Achseln an der Oberkante, Brust am Polster, Füße flach; '
+    'Oberarme liegen ganz auf dem Polster (45° nach vorn unten), Ellbogen 99 cm; SZ-Stange 20 kg im Untergriff an den '
+    'äußeren Knicken (Griffmitten 50 cm); Ellbogen 15°, Stange 83 cm.',
+    {'O': 'Ellbogen beugt 15 → 125°, die Stange steigt im Bogen nach oben hinten bis 131 cm vor die Schultern, die '
+          'Unterarme stehen fast senkrecht; 0,4 s halten.',
+     'A': 'Langsam senken bis 15° vor der Streckung; die Oberarme heben sich nicht vom Polster.'},
+    'Oberarme auf dem Polster, Rumpf, Gesäß auf dem Sitz.', 'Füße flach am Boden.'),
+   seq_of(_PSZ_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT) + sz_props(_PSZ['A'], plate=PLATE_5),
+   soll={'A': {'ellbogenR': (15, 3), 'ellbogenL': (15, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}},
+         'O': {'ellbogenR': (125, 3), 'ellbogenL': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
