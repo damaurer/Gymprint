@@ -2222,3 +2222,63 @@ mv('ex-one-arm-overhead-cable-tricep-extension', _OC,
    props=G.mit_seil(_oc_t, math.dist(OC_ROLLE, world(grip(_OC['A'])))) + [CX['d_griff']('R')],
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)},
          'O': {'griffR': (None, None, 150)}})
+
+
+# ---------- #2771 Einarmiges Trizepsstrecken quer im Obergriff (Kurzhantel, liegend) ----------
+# Flachbank wie #2750: rechter Arm senkrecht (Hantel 120 cm, Beschreibung 112 berichtigt), Obergriff (Handfläche zu den
+# Füßen, Hantelachse quer); die linke Hand hält den rechten Oberarm von innen. Der Unterarm kippt nach links quer über
+# den Körper, bis die Hantel vor der linken Schulter steht: Griff 10 cm links der Mitte, 80 cm hoch. Im Obergriff steht
+# die Hantel dort fast senkrecht, der untere Kopf endet knapp über der Brust (bei 65 cm läge die Hantel in der Brust);
+# der Oberarm neigt sich dafür 12° zu den Füßen (sonst träfe der Kopf das Kinn), Ellbogen 112°.
+PD_E, PD_T = 111.7774, -8.7994          # solve2(Griff x, z von pd_arm, (10, 80), (112, -8))
+PD_TW = -90.0
+
+
+PD_FT = 12.0                            # Oberarm zu den Füßen geneigt (Hantel unten über der Brust, nicht am Kinn)
+
+
+def pd_arm(p, e, t, tw=PD_TW, sd='R', ft=None):
+    sx = 1 if sd == 'L' else -1
+    a = math.radians(t)
+    f = math.radians(PD_FT if ft is None else ft)
+    u = [-sx * math.sin(a), -math.sin(f), math.cos(a) * math.cos(f)]
+    p = CX['fly_upper'](p, sd, CX['_norm'](u), e, [-sx, 0.0, 0.0])
+    return CA['twist_arms'](p, tw, sd)
+
+
+def db_axis_cross(p, sd):
+    """Hantelachse im Obergriff (liegend, Unterarm quer): senkrecht zum Unterarm in der Querebene."""
+    E, H = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+    f = [H[i] - E[i] for i in range(3)]
+    return CX['_norm']([-f[2], 0.0, f[0]])
+
+
+def support_arm(p, sd, at=0.55, side=0.05):
+    """Hand sd hält den anderen Oberarm bei at (Anteil von der Schulter) von innen."""
+    o = 'R' if sd == 'L' else 'L'
+    sx = 1 if sd == 'L' else -1
+    S, E = joint(p, 'upperarm' + o), joint(p, 'forearm' + o)
+    t = [S[i] + at * (E[i] - S[i]) for i in range(3)]
+    t[0] += sx * side
+    return CA['arm_exact'](p, sd, t, [sx * 0.6, 0.6, -0.4])
+
+
+def pd_pose(e, sd='R'):
+    p = pd_arm(fb_body(), round(PD_E * e, 3), round(PD_T * e, 4), sd=sd, ft=round(PD_FT * e, 4))
+    p = support_arm(p, 'L' if sd == 'R' else 'R')
+    return one_db(p, world(grip(p, sd)), db_axis_cross(p, sd), half=0.0665, head=0.088)
+
+
+_PD, _PD_KEYS = _updown(pd_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-one-arm-pronated-dumbbell-triceps-extension', _PD,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; rechter Arm senkrecht, Kurzhantel im Obergriff (Handfläche zu den '
+    f'Füßen, Hantel {grip(_PD["A"])[2]:.0f} cm); die linke Hand hält den rechten Oberarm.',
+    {'O': 'Der Oberarm neigt sich leicht zu den Füßen; der Unterarm kippt nach links quer über den Körper, bis die Hantel vor der linken '
+          'Schulter steht (80 cm; der untere Kopf knapp über der Brust).',
+     'A': 'Strecken bis über die rechte Schulter.'},
+    'Rechter Oberarm, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_PD_KEYS),
+   {'cam': [-1.2, -0.9, 1.80], 'target': [0.0, 0.35, 0.75], 'lens': 36},
+   props=G.flachbank(0.0, FB_MID) + one_db_props('DB', 0.0475),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
+         'O': {'griffR': (10, None, 80)}})
