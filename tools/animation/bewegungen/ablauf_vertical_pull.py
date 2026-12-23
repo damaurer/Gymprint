@@ -1672,3 +1672,68 @@ mv('ex-lat-pull-down-straight-back', _LSB,
    props=lz_props(_LSB['A']),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'griffR': (None, None, 165)},
          'O': {'griffR': (None, None, 122)}})
+
+
+# ---------- Kurzhanteln in der Hand (Achse folgt der Hand) ----------
+def hand_db(p, sd, pre, half=0.15, head=0.09):
+    """Kurzhantel in der Hand sd: Griffmitte am Griffpunkt, Achse quer durch die Faust (Unterarmrichtung × Handfläche);
+    Pose-Punkte pre+'A' … pre+'D' (Enden A/B, innere Kopfkanten C/D)."""
+    from ablauf_carry import _grip
+    from lib import fk
+    g = _grip(p, sd)
+    h0, h1 = fk(p, ROOT0)['hand' + sd]
+    l = [h1[i] - h0[i] for i in range(3)]
+    n = palm_normal(p, sd)
+    ax = [l[1] * n[2] - l[2] * n[1], l[2] * n[0] - l[0] * n[2], l[0] * n[1] - l[1] * n[0]]
+    m = math.sqrt(sum(c * c for c in ax))
+    ax = [c / m for c in ax]
+    out = {}
+    for k, t in (('A', -half), ('C', -half + head), ('D', half - head), ('B', half)):
+        for i, c in enumerate('xyz'):
+            out[pre + k + c] = g[i] + t * ax[i]
+    return dict(p, **out)
+
+
+def hand_db_props(pre, r=0.05, color='#24272F'):
+    return [{'t': 'line', 'from': 'p:%sA' % pre, 'to': 'p:%sB' % pre, 'r': 0.015, 'color': '#8A8F99', 'metal': 1.0},
+            {'t': 'line', 'from': 'p:%sA' % pre, 'to': 'p:%sC' % pre, 'r': r, 'color': color},
+            {'t': 'line', 'from': 'p:%sD' % pre, 'to': 'p:%sB' % pre, 'r': r, 'color': color}]
+
+
+# ---------- #2683 Überzug vorgebeugt mit Kurzhanteln ----------
+# Stand hüftbreit, Knie 20°, Oberkörper 80° vor (ablauf_horizontal_pull.br_body); gestreckte Arme schwenken von senkrecht
+# unter den Schultern nach hinten, bis sie parallel zum Rumpf neben der Hüfte sind; Neutralgriff, Kurzhanteln 8 kg.
+HP = _load('ablauf_horizontal_pull')
+LPD_BODY = HP['br_body'](76.5, 0.20)
+
+
+def lpd_pose(e):
+    e = round(e, 4)
+    from ablauf_lib import joint as jt
+    p = LPD_BODY
+    S, H = _sh_mid(p), [(jt(p, 'thighL')[i] + jt(p, 'thighR')[i]) / 2 for i in range(3)]
+    u = [H[i] - S[i] for i in range(3)]
+    end = math.degrees(math.atan2(u[1], -u[2]))           # Winkel der Rumpfrichtung gegen senkrecht unten
+    a = math.radians(end * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        Sj = jt(p, 'upperarm' + sd)
+        t = _straight(Sj, [Sj[0] + sx * 0.15 * math.sin(a), Sj[1] + math.sin(a), Sj[2] - math.cos(a)], sd)
+        p = CA['arm_exact'](p, sd, t, [sx * 1.0, 0.0, 0.0])
+        p = palm(p, sd, GRIP_WANT['neutral'][sd])
+        p = hand_db(p, sd, 'E' if sd == 'L' else 'F')
+    return p
+_LPD, _LPD_KEYS = _updown(lpd_pose, 29, 10, 38)
+mv('ex-lat-pull-dumbbell', _LPD,
+   ('Stand hüftbreit, Knie 20°, Oberkörper 80° vor, Rücken gerade (Schultergelenke 97 cm); Kurzhanteln 8 kg im '
+    'Neutralgriff, Arme gestreckt senkrecht unter den Schultern (Hanteln 36 cm).',
+    {'O': 'Nach hinten: gestreckte Arme schwenken, bis sie parallel zum Rumpf sind; Hanteln knapp hinter der Hüfte '
+          '(87 cm).',
+     'O2': 'Halten.',
+     'D47': 'Zurück, bis die Arme senkrecht hängen.'},
+    'Oberkörper 80°, Knie.',
+    'Ellbogen beugen (Rudern); Oberkörper richtet sich auf.'),
+   seq_of(_LPD_KEYS),
+   {'cam': [-3.0, -0.10, 0.90], 'target': [0.0, -0.05, 0.70], 'lens': 32},
+   props=hand_db_props('E') + hand_db_props('F'),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (80, 3), 'schulterR': (None, None, 97), 'griffR': (None, None, 36)},
+         'O': {'ellbogenR': (2, 3), 'rumpf': (80, 3), 'griffR': (None, None, 87)}})

@@ -13,12 +13,12 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 8 kg.
 
 ## Ausgangsposition
 
-Hüftbreit, Knie 20°, Oberkörper 80° vor; Arme gestreckt senkrecht unter den Schultern, Hanteln 38 cm hoch (Schultergelenke 100 cm), Neutralgriff.
+Hüftbreit, Knie 20°, Oberkörper 80° vor; Arme gestreckt senkrecht unter den Schultern, Hanteln 36 cm hoch (Schultergelenke 97 cm), Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Nach hinten (0,0–1,2 s):** gestreckte Arme schwenken nach hinten, bis die Hanteln neben der Hüfte sind (Arme parallel
-   zum Rumpf, 80 cm hoch).
+1. **Nach hinten (0,0–1,2 s):** gestreckte Arme schwenken nach hinten, bis sie parallel zum Rumpf sind; die Hanteln
+   sind dann knapp hinter der Hüfte (die Arme sind länger als der Rumpf), 87 cm hoch, etwas außerhalb der Hüften.
 2. **Halten (1,2–1,6 s).**
 3. **Zurück (1,6–3,2 s).**
 
@@ -26,7 +26,7 @@ Hüftbreit, Knie 20°, Oberkörper 80° vor; Arme gestreckt senkrecht unter den 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 38 cm, unter den Schultern | 80 cm, neben der Hüfte | Viertelkreis nach hinten |
+| Hanteln | 36 cm, unter den Schultern | 87 cm, knapp hinter der Hüfte | Viertelkreis nach hinten |
 
 ## Bleibt ruhig
 

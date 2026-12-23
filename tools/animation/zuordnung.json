@@ -2230,7 +2230,7 @@
   "motion": "a-lat-pull-down-straight-back"
  },
  "ex-lat-pull-dumbbell": {
-  "motion": "m-lat-pull-db"
+  "motion": "a-lat-pull-dumbbell"
  },
  "ex-lat-pulldown-cross-body-single-arm": {
   "motion": "m-cross-body-pulldown-kneel"
