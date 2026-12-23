@@ -2377,7 +2377,7 @@
   "motion": "m-log-lift"
  },
  "ex-london-bridges": {
-  "motion": "m-london-bridges"
+  "motion": "a-london-bridges"
  },
  "ex-long-pulley-low-row": {
   "motion": "a-long-pulley-low-row"

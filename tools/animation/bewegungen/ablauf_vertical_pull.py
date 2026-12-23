@@ -1933,3 +1933,87 @@ mv('ex-leverage-high-row', _HR,
    props=G.hebel_hochrudern(0.0, HR_SEAT, (-0.13, 0.62), tuple(round(v, 3) for v in hr_axis())),
    soll={'A': {'ellbogenR': (2, 3), 'griffR': (None, 41, 147)},
          'O': {'griffR': (None, None, 107)}})
+
+
+# ---------- #2687 London Bridges ----------
+# Multipresse, Stange bei 100 cm verriegelt (y 0); Kletterseil von einem Träger in 4 m Höhe, 40 cm vor der Stange.
+# Stand auf der Stange (Fußballen, ablauf_calf_raise.stand_calf), Körper gestreckt; er kippt um die Fußballen nach
+# hinten (lib.tilt) bis 15° über der Waagrechten. Die Hände greifen Hand über Hand am Seil: oben liegt das Seil gerade
+# vom Träger zur oberen Hand, die Arme zeigen zum Träger; im Stand hängt das Seil senkrecht, Hände auf Brusthöhe.
+LB_Z = 1.00
+LB_ROPE = (0.0, -0.40, 4.00)
+LB_END = 70.0                    # Schultergelenke 140 cm
+
+
+def lb_stand():
+    return CR['stand_calf'](-20.0, (0.0, LB_Z + 0.015), x=0.10)
+
+
+def lb_ball(p):
+    from lib import fk
+    f = fk(p, ROOT0)
+    return [(f['footL'][1][i] + f['footR'][1][i]) / 2 for i in range(3)]
+
+
+LB_BALL = lb_ball(lb_stand())
+
+
+def lb_pose(phi, up='R'):
+    from lib import tilt
+    p = tilt(lb_stand(), gx=-phi)
+    b = lb_ball(p)
+    p = dict(p, dx=p['dx'] + LB_BALL[0] - b[0], dy=p['dy'] + LB_BALL[1] - b[1], dz=p['dz'] + LB_BALL[2] - b[2])
+    S = _sh_mid(p)
+    d0 = [0.0, LB_ROPE[1] - S[1], (S[2] - 0.15) - S[2]]
+    u = [LB_ROPE[i] - S[i] for i in range(3)]
+    n0, n1 = math.sqrt(sum(c * c for c in d0)), math.sqrt(sum(c * c for c in u))
+    s = min(1.0, phi / 20.0)
+    d = [(1 - s) * d0[i] / n0 + s * u[i] / n1 for i in range(3)]
+    n = math.sqrt(sum(c * c for c in d))
+    d = [c / n for c in d]
+    for sd, sx in (('L', 1), ('R', -1)):
+        L = CA['_arm_len'](sd) - 1e-4
+        r = L - (0.0 if sd == up else 0.10)
+        if phi < 20:                                   # im Stand: Hände am senkrechten Seil
+            r = min(r, abs(d0[1]) / max(1e-6, abs(d[1])) - (0.0 if sd == up else -0.0))
+        t = [sx * 0.03, S[1] + r * d[1], S[2] + r * d[2] + (0.0 if sd == up else -0.10 * (1 - s))]
+        p = CA['arm_exact'](p, sd, t, [sx * 1.0, 0.3, -0.5])
+    p = palms(p, (-0.6, -0.8, 0.0), (0.6, -0.8, 0.0))
+    from ablauf_carry import _grip
+    g = _grip(p, up)
+    return dict(p, BBx=0.0, BBy=0.0, BBz=LB_Z, RPx=g[0], RPy=g[1], RPz=g[2])
+
+
+def lb_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = []
+    for i, f in enumerate(range(0, 145, 9)):
+        ph = LB_END * c(f / 72) if f <= 72 else LB_END * c(1 - (f - 72) / 72)
+        nm = 'A' if f == 0 else ('O' if f == 72 else ('E' if f == 144 else 'F%d' % f))
+        keys.append((f, nm, lb_pose(round(ph, 3), 'R' if i % 2 == 0 else 'L')))
+    return timed(keys, 144)
+
+
+def lb_props():
+    rope = {'t': 'line', 'from': list(LB_ROPE), 'to': 'p:RP', 'r': 0.016, 'color': '#C9B48A'}
+    hang = {'t': 'line', 'from': 'p:RP', 'to': {'at': 'p:RP', 'off': [0.0, 0.0, -0.95]}, 'r': 0.016, 'color': '#C9B48A'}
+    beam = G.quader(-0.60, 0.60, LB_ROPE[1] - 0.06, LB_ROPE[1] + 0.06, LB_ROPE[2], LB_ROPE[2] + 0.12, G.SCHWARZ)
+    rel = lambda x: {'at': 'p:BB', 'off': [x, 0.0, 0.0]}
+    return (G.multipresse(0.0, 'BB', scheiben=0) + [beam, rope, hang]
+            + [{'t': 'line', 'from': rel(s * 0.785), 'to': rel(s * 0.815), 'r': 0.165, 'color': '#24272F'}
+               for s in (-1, 1)])
+
+
+_LB, _LB_KEYS = lb_poses()
+mv('ex-london-bridges', _LB,
+   ('Multipresse, Stange bei 100 cm verriegelt; Kletterseil von einem Träger in 4 m Höhe, 40 cm vor der Stange. Stand '
+    'mit den Fußballen auf der Stange, Körper senkrecht, Hände am Seil auf Brusthöhe.',
+    {'O': 'Herunterlassen: Hand über Hand je 10 cm tiefer greifen; der gestreckte Körper kippt um die Füße nach hinten, '
+          'bis er 22° über der Waagrechten ist (Schultergelenke 140 cm, 140 cm hinter der Stange).',
+     'E': 'Hand über Hand wieder hinauf, der Körper richtet sich auf.'},
+    'Körper gestreckt, Füße auf der Stange.',
+    'Hüfte knickt ab; Rutschen.'),
+   seq_of(_LB_KEYS),
+   {'cam': [-5.0, -0.70, 1.80], 'target': [0.0, -0.70, 1.80], 'lens': 30},
+   props=lb_props(),
+   soll={'A': {'rumpf': (0, 4)}, 'O': {'schulterR': (None, -140, 140)}})

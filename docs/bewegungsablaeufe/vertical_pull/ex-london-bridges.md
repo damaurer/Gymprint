@@ -10,23 +10,24 @@ gestrecktem Körper nach hinten lehnen und Hand über Hand am Seil herunterlasse
 ## Gerät und Aufbau
 
 [Kletterseil](../geraete/seile.md) an einem Träger 4 m hoch; [Multipresse](../geraete/multipresse.md), Stange in den
-Sicherungen bei 100 cm verriegelt, 40 cm vor der Seillinie.
+Sicherungen bei 100 cm verriegelt; das Seil hängt 40 cm vor der Stange (auf der Seite, zu der die Person blickt).
 
 ## Ausgangsposition
 
 Stand auf der Stange (Fußballen), Hände am Seil auf Brusthöhe; Körper senkrecht.
 
-## Ablauf (eine Wiederholung 8,0 s)
+## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Herunterlassen (0,0–4,0 s):** Hand über Hand je 20 cm tiefer greifen; Körper gestreckt kippt um die Füße nach hinten,
-   bis er 15° über der Waagrechten ist (Schultergelenke 140 cm, 130 cm hinter der Stange).
-2. **Hoch (4,0–8,0 s):** Hand über Hand wieder hinauf, Körper richtet sich auf.
+1. **Herunterlassen (0,0–3,0 s):** Hand über Hand je 10 cm tiefer greifen; Körper gestreckt kippt um die Fußballen nach
+   hinten, bis er 22° über der Waagrechten ist (Schultergelenke 140 cm, 140 cm hinter der Stange); die Füße kippen mit,
+   die Fersen gehen unter die Stange; die Arme zeigen am gespannten Seil zum Träger.
+2. **Hoch (3,0–6,0 s):** Hand über Hand wieder hinauf, Körper richtet sich auf.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 245 cm, über der Stange | 140 cm, 130 cm dahinter | Viertelkreis um die Füße |
+| Schultergelenke | 246 cm, über der Stange | 140 cm, 140 cm dahinter | Viertelkreis um die Fußballen |
 
 ## Bleibt ruhig
 
