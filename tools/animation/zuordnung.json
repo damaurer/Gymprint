@@ -4489,7 +4489,7 @@
   "motion": "a-weighted-jump-squat"
  },
  "ex-weighted-pull-ups": {
-  "motion": "m-pullup-weighted"
+  "motion": "a-weighted-pull-ups"
  },
  "ex-weighted-push-ups": {
   "motion": "m-pushup-weighted"

@@ -3447,3 +3447,58 @@ mv('ex-v-bar-pullup', _VPU,
    props=vpu_props(),
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 151), 'rumpf': (-19, 3)},
          'O': {'schulterR': (None, -14, 205)}})
+
+
+# ---------- #2722 Klimmzug mit Zusatzgewicht ----------
+# Obergriff 55 cm, Oberkörper 20° zurück, Knie 30° (Beine leicht geöffnet, damit die Scheibe frei hängt). Gewichtsgürtel
+# um die Hüfte, Kette zu einer 20-kg-Scheibe (Ø 45 cm), deren Mitte 45 cm unter dem Becken zwischen den Knien hängt
+# (Pose-Punkte BL, BR Gürtel vorn seitlich, PW Scheibenmitte).
+WPU_GRIPS = grips_bar(0.55)
+
+
+def wpu_legs(p):
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.12, 0.0, -1.0])
+        p['shin' + sd] = dir_to('shin' + sd, [sx * 0.10, math.sin(math.radians(30)), -math.cos(math.radians(30))])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.3, -1.0])
+    return p
+
+
+WPU_POLES = {'L': [1.0, 0.1, -0.4], 'R': [-1.0, 0.1, -0.4]}
+WPU_Z0 = dead_hang_z(WPU_GRIPS, legs=wpu_legs, lean=-20.0, poles=WPU_POLES)
+
+
+def wpu_at(e):
+    e = round(e, 4)
+    p = hang((0.0, PU_BACK * e, WPU_Z0 + (PU_TOP - WPU_Z0) * e), WPU_GRIPS, WPU_POLES, lean=-20.0, legs=wpu_legs)
+    hl, hr = joint(p, 'thighL'), joint(p, 'thighR')
+    m = [(hl[i] + hr[i]) / 2 for i in range(3)]
+    return dict(p, BLx=hl[0] + 0.06, BLy=hl[1] - 0.09, BLz=hl[2] + 0.07,
+                BRx=hr[0] - 0.06, BRy=hr[1] - 0.09, BRz=hr[2] + 0.07,
+                PWx=0.0, PWy=m[1] - 0.10, PWz=m[2] - 0.45)
+
+
+def wpu_props():
+    out = G.klimmzugstange(0.0)
+    out.append({'t': 'line', 'from': 'p:BL', 'to': 'p:BR', 'r': 0.03, 'color': '#2A2E37'})
+    for b in ('BL', 'BR'):
+        out.append({'t': 'line', 'from': 'p:' + b, 'to': {'at': 'p:PW', 'off': [0.0, 0.0, 0.03]}, 'r': 0.006,
+                    'color': G.METALL})
+    out.append({'t': 'line', 'from': {'at': 'p:PW', 'off': [-0.015, 0.0, 0.0]},
+                'to': {'at': 'p:PW', 'off': [0.015, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'})
+    return out
+_WPU, _WPU_KEYS = _updown(wpu_at, 38, 10, 48)
+mv('ex-weighted-pull-ups', _WPU,
+   ('Toter Hang, Obergriff 55 cm; Gewichtsgürtel mit 20-kg-Scheibe an der Kette, die Scheibe hängt zwischen den '
+    'Knien (Mitte 45 cm unter dem Becken, 69 cm hoch); Oberkörper 20° zurück, Brust raus; Knie 30° gebeugt.',
+    {'O': 'Zug: Ellbogen nach unten hinten, Schultergelenke 163 → 214 cm; Brust zur Stange, Kinn darüber; die Scheibe '
+          'steigt mit (119 cm).',
+     'O2': 'Oben kurz.',
+     'D58': 'Absenken, bis die Arme gestreckt sind.'},
+    'Scheibe pendelt nicht, Beine ruhig.',
+    'Schwung aus den Beinen.'),
+   seq_of(_WPU_KEYS),
+   {'cam': [-3.3, -1.5, 1.70], 'target': [0.0, -0.05, 1.45], 'lens': 32},
+   props=wpu_props(),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163), 'knieR': (30, 3)},
+         'O': {'schulterR': (None, -14, 214)}})
