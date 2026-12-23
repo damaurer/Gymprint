@@ -8,15 +8,18 @@ Erhöhter Liegestütz im Untergriff: Hände umgreifen die Kante mit nach hinten 
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md).
+[Flachbank](../geraete/flachbank.md) 44 cm, quer vor der Figur.
 
 ## Ausgangsposition
 
-Wie [Erhöhter Liegestütz](ex-incline-pushup.md); Hände 45 cm, Finger zeigen zu den Füßen.
+Wie [Erhöhter Liegestütz](ex-incline-pushup.md); Hände flach auf dem Polster, Handmitten 45 cm, Finger zeigen zu den Füßen,
+Fingerspitzen an der fußseitigen Kante; auf den Fußballen, Körper gerade 38° geneigt, Arme gestreckt (Schultergelenke
+90 cm; mit den gedrehten Händen liegen sie 27 cm fußseitig der Hände, steiler geht es mit gestreckten Armen nicht).
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Senken (0,0–1,2 s):** Ellbogen am Körper nach hinten; der ganze Körper sinkt als Brett, bis die Brust 8 cm über dem Boden ist; Unterarme bleiben fast senkrecht.
+1. **Senken (0,0–1,2 s):** Ellbogen am Körper nach hinten; der ganze Körper sinkt als Brett, bis die Brust 4 cm über dem Polster ist (48 cm, die Bank
+   ist im Weg; Körper 27°, Ellbogen 113°); Unterarme kippen zu den Füßen.
 2. **Unten (1,2–1,4 s).**
 3. **Drücken (1,4–2,2 s):** zurück bis zur Streckung, Schulterblätter gehen oben auseinander.
 4. **Oben (2,2–2,4 s).**
@@ -25,11 +28,12 @@ Wie [Erhöhter Liegestütz](ex-incline-pushup.md); Hände 45 cm, Finger zeigen z
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 95 cm | 58 cm | Bogen |
+| Schultern | 90 cm | 69 cm | Bogen um die Sprunggelenke |
+| Brust | 72 cm | 48 cm, 4 cm über dem Polster | Bogen um die Sprunggelenke |
 
 ## Bleibt ruhig
 
-Körperlinie, Füße, Kopf in Verlängerung.
+Körperlinie, Füße, Hände, Kopf in Verlängerung.
 
 ## Nicht zeigen
 
@@ -37,4 +41,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Profil von rechts, leicht von vorn, Höhe 75 cm.

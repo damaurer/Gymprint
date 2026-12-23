@@ -1942,7 +1942,7 @@
   "motion": "a-incline-push-up-medium"
  },
  "ex-incline-push-up-reverse-grip": {
-  "motion": "m-pushup-bar-reverse"
+  "motion": "a-incline-push-up-reverse-grip"
  },
  "ex-incline-push-up-wide": {
   "motion": "m-pushup-bar-wide"

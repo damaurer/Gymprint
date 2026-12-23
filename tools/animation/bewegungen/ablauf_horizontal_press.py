@@ -3695,3 +3695,54 @@ mv('ex-incline-push-up-medium', _IPM,
    seq_of(_IPM_KEYS),
    {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.70, 0.55], 'lens': 32},
    props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
+
+
+# ---------- #2977 Erhöhter Liegestütz im Rückgriff ----------
+# Wie #2976 (Flachbank 44 cm quer, Handmitten 45 cm, Brett von den Fußballen), aber die Hände um 180° gedreht: Finger
+# zeigen zu den Füßen, Fingerspitzen an der fußseitigen Polsterkante, Handgelenke 8 cm weiter zum Kopf; Ellbogen eng
+# nach hinten. Oben gestreckte Arme, unten Brust 4 cm über Kantenhöhe (Neigungen per Bisektion).
+IPR_HX, IPR_UP = 0.225, 0.44
+IPR_HY = JP['DP_HY'] + 0.04                    # Handmitte 4 cm weiter zum Kopf als bei #2976
+
+
+def ipr_pose_a(alpha):
+    import ablauf_anti_extension as A
+    from ablauf_lib import hand_to
+    p = A.pike(alpha, 0, head=90 - alpha + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * IPR_HX, -IPR_HY - 0.04, 0.05 + IPR_UP], [sx * 0.15, 1.0, 0.0], hand=[0.0, 1.0, -0.02])
+    return p
+
+
+def ipr_chest(p):
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    H = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    u = [S[i] - H[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in u))
+    u = [c / n for c in u]
+    return [S[0], S[1] - 0.23 * u[2], S[2] + 0.23 * u[1]]
+
+
+IPR_TOP, IPR_LOW = 37.7, 27.0          # gestreckte Arme erreichen die Hände; Brust 4 cm über dem Polster (48 cm)
+
+
+def ipr_pose(e):
+    return ipr_pose_a(IPR_TOP + (IPR_LOW - IPR_TOP) * round(e, 4))
+
+
+_IPR, _IPR_KEYS = _updown(ipr_pose, 29, 5, 19)
+_IPR['P'] = ipr_pose(0.0)
+_IPR_KEYS = _IPR_KEYS + [('P', 5)]
+mv('ex-incline-push-up-reverse-grip', _IPR,
+   ('Flachbank 44 cm quer; Hände flach auf dem Polster, Finger zu den Füßen, Fingerspitzen an der Kante, Handmitten '
+    '45 cm; auf den Fußballen, Körper gerade 38° geneigt, Arme gestreckt (Schultergelenke 90 cm).',
+    {'O': 'Senken als Brett, Ellbogen eng am Körper nach hinten, bis die Brust 4 cm über dem Polster ist '
+          '(Schultergelenke 69 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Hände, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen seitlich; halber Weg.'),
+   seq_of(_IPR_KEYS),
+   {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.70, 0.55], 'lens': 32},
+   props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
