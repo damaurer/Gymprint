@@ -1615,3 +1615,58 @@ mv('ex-high-cable-cross-tricep-extention', _HX,
    + [CX['d_griff']('L'), CX['d_griff']('R')],
    soll={'A': {'ellbogenR': (90, 2)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 145)}})
+
+
+# ---------- #2757 Trizepsstrecken mit Langhantel auf der Schrägbank 60° ----------
+# Hantelbank, Lehne 60°, Sitz 15°; Rücken und Kopf an der Lehne, Füße flach. Leichte Langhantel im Obergriff, Handmitten
+# 40 cm. Arme gestreckt über dem Kopf; lägen sie in Verlängerung des Rumpfes, stieße die Stange beim Senken in Kopf und
+# Lehne: die Oberarme stehen 23° vor der Rumpflinie, und die Stange senkt sich im Halbkreis hinter den Kopf bis knapp
+# über das obere Lehnenende (Stange 122 cm, 4 cm über der Lehnenkante, hinter dem Kopf; Ellbogen 104°).
+IB_INC = 60.0
+IB_PIVOT = (0.0, 0.44)
+
+
+def ib_body():
+    return bench_body(IB_INC, IB_PIVOT, 6.0, -0.004, 10.0)
+
+
+def ib_arms(p, elbow, beta):
+    return bar_pt(axis_arms(p, elbow, 0.20, u=tilt_front(p, beta)))
+
+
+def solve2(f, target, x0, step=0.5, n=12):
+    """Zwei Größen x so, dass f(x) = (y, z) den Zielpunkt trifft (Newton mit Differenzen)."""
+    x = list(x0)
+    for _ in range(n):
+        q = f(*x)
+        r = [q[0] - target[0], q[1] - target[1]]
+        J = []
+        for k in range(2):
+            d = list(x)
+            d[k] += step
+            qq = f(*d)
+            J.append([(qq[0] - q[0]) / step, (qq[1] - q[1]) / step])
+        det = J[0][0] * J[1][1] - J[1][0] * J[0][1]
+        x = [x[0] - (r[0] * J[1][1] - r[1] * J[1][0]) / det, x[1] - (J[0][0] * r[1] - J[0][1] * r[0]) / det]
+    return x
+
+
+IB_LOW, IB_BETA = 103.5889, 22.7001         # solve2(lambda e, b: (BBy, BBz) von ib_arms, (0.47, 1.22), (105, 30))
+
+
+def ib_pose(e):
+    return ib_arms(ib_body(), round(IB_LOW * e, 3), IB_BETA)
+
+
+_IB, _IB_KEYS = _updown(ib_pose, s(1.5), s(0.2), s(1.5))
+mv('ex-incline-barbell-triceps-extension', _IB,
+   ('Hantelbank, Lehne 60°: Rücken und Kopf an der Lehne, Füße flach am Boden; leichte Langhantel (je Seite 5 kg) im '
+    f'Obergriff, Handmitten 40 cm; Arme gestreckt über dem Kopf (Stange {grip(_IB["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen, die Oberarme bleiben stehen; die Stange senkt sich im Halbkreis hinter den Kopf bis knapp über '
+          'das obere Lehnenende.',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarme, Rumpf an der Lehne, Füße.', 'Rücken und Kopf an der Lehne, Füße am Boden.'),
+   seq_of(_IB_KEYS),
+   {'cam': [-3.0, 0.3, 1.30], 'target': [0.0, 0.30, 1.05], 'lens': 32},
+   props=G.hantelbank(IB_INC, 15, IB_PIVOT) + G.langhantel('BB', scheibe=LIGHT_PLATE),
+   soll={'A': {'ellbogenR': (0, 2)}, 'O': {'griffR': (None, None, 122)}})
