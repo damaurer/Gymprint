@@ -2007,3 +2007,56 @@ mv('ex-lying-cable-curl', _LCC,
    + kabel_stange(),
    soll={'A': {'ellbogenR': LC_FLEX0, 'griffR': {'xyz': (None, None, 25), 'tol': 3}},
          'O': {'ellbogenR': LC_FLEX, 'griffR': {'xyz': (None, None, 20), 'tol': 3}}})
+
+
+# ---------- #2853 Enger Stangencurl liegend am oberen Kabelzug ----------
+# Flachbank längs vor dem Turm (Kopfende), Kopf 30 cm vor dem Turm, Rolle hoch (210 cm). Oberarme senkrecht nach oben
+# (leicht einwärts, Untergriff 20 cm), Arme gestreckt; Unterarme beugen zum Kopf, bis die Stange über der Stirn auf
+# 65 cm steht (Ellbogen 132°). Die Schultern der Figur liegen 3 cm tiefer als in der Doku (53 statt 56 cm).
+LP_FLEX, LP_HALF = 132.0, 0.10
+
+
+def lp_pose(v, pt='BB'):
+    p = LB_BASE
+    for sd, sx in (('R', -1), ('L', 1)):
+        S = joint(p, 'upperarm' + sd)
+        k = (abs(S[0]) - LP_HALF) / CA['_arm_len'](sd)
+        up = [-sx * k, 0.0, math.sqrt(1 - k * k)]
+
+        def arm(beta, q=p, up=up, sx=sx, sd=sd):
+            b = math.radians(beta)
+            return curl_arm(q, sd, LP_FLEX * v, 0.0, upper=up, bend=[sx * math.sin(b), math.cos(b), 0.0],
+                            axis=(1.0, 0.0, 0.0))
+        if v < 1e-3:
+            p = arm(0.0)
+            continue
+        lo, hi = -70.0, 70.0
+        for _ in range(30):
+            m = (lo + hi) / 2
+            if abs(grip(arm(m), sd)[0]) < LP_HALF:
+                lo = m
+            else:
+                hi = m
+        p = arm((lo + hi) / 2)
+    gl, gr = grip(p, 'L'), grip(p, 'R')
+    return dict(p, **{pt + 'x': 0.0, pt + 'y': round((gl[1] + gr[1]) / 2, 4), pt + 'z': round((gl[2] + gr[2]) / 2, 4)})
+
+
+_LP, _LP_SEQ = track(lp_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+LP_KOPF = joint(LB_BASE, 'head')[1] + 0.25
+LP_ROLLE = [0.0, round(LP_KOPF + 0.30, 3), 2.10]
+mv('ex-lying-close-grip-bar-curl-on-high-pulley', _LP,
+   ('Flachbank 44 cm längs vor dem Kabelturm, Rolle hoch (210 cm), gerade Stange. Rückenlage, Kopf 30 cm vor dem Turm, '
+    'Füße flach am Boden; Oberarme senkrecht nach oben (Ellbogen 85 cm); Arme gestreckt, Untergriff, Handmitten 20 cm, '
+    'Stange 118 cm; das Seil läuft schräg nach oben hinten zur Rolle.',
+    {'O': 'Unterarme beugen zum Kopf, die Stange kommt im Bogen um die Ellbogen über die Stirn (65 cm, Ellbogen 132°); '
+          'kurz halten.',
+     'A': 'Langsam strecken.'},
+    'Oberarme senkrecht.', 'Kopf, Schulterblätter, Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_LP_SEQ), {'cam': [-2.6, 0.45, 0.80], 'target': [0.0, 0.50, 0.85], 'lens': 35}, ground='none',
+   props=G.flachbank(0.0, 0.30)
+   + turm_hinten(LP_ROLLE, 'p:BB', round(math.dist(LP_ROLLE, [_LP['A']['BB' + k] for k in 'xyz']), 4), last=3)
+   + kabel_stange(),
+   soll={'A': {'ellbogenR': (0, 3), 'schulterR': {'xyz': (None, None, 56), 'tol': 3},
+               'griffR': {'xyz': (None, None, 118 - 3), 'tol': 3}},
+         'O': {'ellbogenR': LP_FLEX, 'griffR': {'xyz': (None, None, 65 - 3), 'tol': 3}}})
