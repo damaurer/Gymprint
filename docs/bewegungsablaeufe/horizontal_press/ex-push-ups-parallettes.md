@@ -8,15 +8,15 @@ Liegestütz auf Parallettes: Hände auf den Holmen; Körper mit Ellbogen nah am 
 
 ## Gerät und Aufbau
 
-[Parallettes](../geraete/kleingeraete.md) 20 cm hoch.
+[Parallettes](../geraete/kleingeraete.md) 20 cm hoch, längs parallel, Holmmitten 40 cm auseinander, Griffmitten 3 cm vor den Schultergelenken der oberen Position.
 
 ## Ausgangsposition
 
-Wie [Liegestütz](ex-pushup.md); Hände an den Holmen, Neutralgriff; Schultern 80 cm.
+Hoher Stütz auf den Fußballen, Körper gerade (Beine 32° zum Boden); Hände im Neutralgriff an den Holmen, Arme gestreckt senkrecht; Schultergelenke 79 cm.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Senken (0,0–1,2 s):** Ellbogen beugen 45° vom Rumpf nach hinten außen; der ganze Körper sinkt als Brett, bis die Brust 8 cm über dem Boden ist; Unterarme bleiben fast senkrecht.
+1. **Senken (0,0–1,2 s):** Ellbogen beugen 45° vom Rumpf nach hinten außen; der ganze Körper sinkt als Brett um die Fußballen, bis die Brust 8 cm unter der Holmhöhe ist (12 cm über dem Boden, Beine 12° zum Boden); Ellbogen unten 139° gebeugt, Unterarme neigen sich mit den Ellbogen nach hinten außen.
 2. **Unten (1,2–1,4 s).**
 3. **Drücken (1,4–2,2 s):** zurück bis zur Streckung, Schulterblätter gehen oben auseinander.
 4. **Oben (2,2–2,4 s).**
@@ -25,8 +25,9 @@ Wie [Liegestütz](ex-pushup.md); Hände an den Holmen, Neutralgriff; Schultern 8
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 80 cm | 25 cm | Bogen |
-| Brust | 70 cm | 8 cm unter Holmhöhe | senkrecht |
+| Schultergelenke | 79 cm | 34 cm, 16 cm vor den Griffen | Bogen um die Fußballen |
+| Brust | 59 cm | 12 cm (8 cm unter Holmhöhe) | Bogen |
+| Ellbogen | 50 cm | 44 cm, 22 cm außen | nach hinten außen |
 
 ## Bleibt ruhig
 
@@ -38,4 +39,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Vorn rechts schräg, Höhe 60 cm (im Profil verdeckt der rechte Holm den linken Arm).

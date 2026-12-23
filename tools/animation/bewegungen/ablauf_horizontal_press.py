@@ -4893,3 +4893,43 @@ mv('ex-push-ups-decline', _DPU,
    seq_of(_DPU_KEYS),
    {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.35], 'lens': 32},
    props=G.flachbank(0.0, 0.41))
+
+
+# ---------- #3006 Liegestütz auf Parallettes ----------
+# Parallettes (kleingeraete.md) 20 cm hoch, Holmmitten x ±20 cm, längs; Neutralgriff, Griffmitte 3 cm vor den
+# Schultergelenken der oberen Position (y −1,14). Brett um die Fußballen (pike). Oben Arme gestreckt bei PPL_TOP
+# (Bisektion: Abstand Schultergelenk–Griffmitte = Armlänge; Schultergelenke 79 cm), unten bei PPL_LOW Schultergelenke
+# 34 cm (Brust 12 cm über dem Boden, 8 cm unter der Holmoberkante); Ellbogen 45° vom Rumpf nach hinten außen.
+PPL_X, PPL_Y, PPL_H = 0.20, -1.14, 0.20
+PPL_GZ = PPL_H - 0.0175
+PPL_TOP, PPL_LOW = 31.93, 11.6
+
+
+def ppl_pose(e):
+    import ablauf_anti_extension as A
+    from ablauf_carry import arm_exact
+    a = PPL_TOP + (PPL_LOW - PPL_TOP) * round(e, 4)
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = arm_exact(p, sd, [sx * PPL_X, PPL_Y, PPL_GZ], [sx * 1.0, 1.0, 0.0])
+    return p
+
+
+_PPL, _PPL_KEYS = _updown(ppl_pose, 29, 5, 19)
+_PPL['P'] = ppl_pose(0.0)
+_PPL_KEYS = _PPL_KEYS + [('P', 5)]
+mv('ex-push-ups-parallettes', _PPL,
+   ('Hoher Stütz auf den Fußballen, Körper gerade; Hände im Neutralgriff an den Holmen zweier Parallettes (20 cm hoch, '
+    'Holmmitten 40 cm auseinander), Arme gestreckt senkrecht, Schultergelenke 79 cm.',
+    {'O': 'Senken als Brett, Ellbogen 45° vom Rumpf nach hinten außen, bis die Brust 8 cm unter der Holmhöhe ist '
+          '(12 cm über dem Boden, Schultergelenke 34 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Hände an den Holmen, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_PPL_KEYS),
+   {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.40], 'lens': 32},
+   props=G.parallettes(PPL_X, PPL_Y, oben=PPL_H),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 79)},
+         'O': {'schulterR': (None, None, 34)}})
