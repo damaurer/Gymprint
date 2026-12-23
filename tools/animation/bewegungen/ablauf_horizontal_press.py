@@ -1351,3 +1351,110 @@ mv('ex-chain-press', _CHP,
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_CHP_P, bp_top(_CHP_P, CHP_GX)[1] + 0.12)
    + chp_props(round((bp_top(_CHP_P, CHP_GX)[1] + CHP_YB) / 2, 4)))
+
+
+# ---------- #2934 Brustpresse an der Maschine (geraete.brustpresse, #1914) ----------
+# Sitz 40 cm (niedrigste Stufe: so stehen die Füße flach), Lehne 10° zurück, Schultergelenke 100 cm; waagerechte Griffe
+# 13 cm unter den Schultergelenken (87 cm, 2 cm unter den Brustwarzen). Hinten 24 cm neben der Mitte, 3 cm vor der
+# Brust, Ellbogen außen hinten unten; vorn 15 cm neben der Mitte (30 cm auseinander), Ellbogen 10° gebeugt: 45 cm vor
+# der Brust. Jeder Griff hängt an einem Hebel (85 cm) von einem Lager über der Mitte seines Wegs (22 cm nach außen versetzt).
+CPM_SEAT, CPM_LEAN = 0.40, -10.0
+CPM_X0, CPM_X1 = 0.24, 0.15
+CPM_DZ, CPM_R = 0.13, 0.85
+
+
+def cpm_body():
+    return CX['seated_upright'](CPM_SEAT, 0.12, CPM_LEAN)
+
+
+def cpm_ends():
+    p = cpm_body()
+    H, S, u, n = HP['trunk_axes'](p)
+    gz = S[2] - CPM_DZ
+    a = (gz - H[2]) / u[2]
+    y0 = H[1] + a * u[1] + 0.125 * n[1] - 0.03
+
+    def put(y):
+        q = p
+        for sd, sx in (('L', 1), ('R', -1)):
+            q = CA['arm_exact'](q, sd, [sx * CPM_X1, y, gz], [sx, 0.3, -1.0])
+        return messung.winkel(q, ROOT0)[0]['ellbogenR']
+    lo, hi = y0 - 0.9, y0
+    for _ in range(25):
+        y = (lo + hi) / 2
+        lo, hi = (y, hi) if put(y) < 10 else (lo, y)
+    return gz, y0, round(y, 4)
+
+
+import messung  # noqa: E402
+CPM_Z, CPM_Y0, CPM_Y1 = cpm_ends()
+
+
+def cpm_pivot(sx):
+    a = [sx * CPM_X0, CPM_Y0]
+    b = [sx * CPM_X1, CPM_Y1]
+    c = math.hypot(b[0] - a[0], b[1] - a[1]) / 2
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, CPM_Z + math.sqrt(CPM_R ** 2 - c * c)], c
+
+
+def cpm_bearing(sx):
+    """Lager des Hebels: auf der Drehachse 22 cm nach außen versetzt, damit der Hebel neben Kopf und Schultern läuft."""
+    P, c = cpm_pivot(sx)
+    dx, dy = sx * (CPM_X1 - CPM_X0), CPM_Y1 - CPM_Y0
+    m = math.hypot(dx, dy)
+    ax = [-dy / m, dx / m] if sx > 0 else [dy / m, -dx / m]
+    if ax[0] * sx < 0:
+        ax = [-ax[0], -ax[1]]
+    return [P[0] + 0.22 * ax[0], P[1] + 0.22 * ax[1], P[2]]
+
+
+def cpm_grip(sx, e):
+    P, c = cpm_pivot(sx)
+    a = [sx * CPM_X0, CPM_Y0]
+    b = [sx * CPM_X1, CPM_Y1]
+    d = [(b[0] - a[0]) / (2 * c), (b[1] - a[1]) / (2 * c)]
+    t = math.asin(c / CPM_R) * (2 * e - 1)
+    return [P[0] + CPM_R * math.sin(t) * d[0], P[1] + CPM_R * math.sin(t) * d[1], P[2] - CPM_R * math.cos(t)]
+
+
+def cpm_pose(e):
+    e = round(e, 4)
+    p = cpm_body()
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = cpm_grip(sx, e)
+        pole = [sx * (1.0 - 0.0 * e), 0.6 * (1 - e) + 0.3 * e, -0.6 * (1 - e) - 1.0 * e]
+        p = CA['arm_exact'](p, sd, g, pole)
+        pts.update({'G%sx' % sd: g[0], 'G%sy' % sd: g[1], 'G%sz' % sd: g[2]})
+    p = CA['twist_arms'](p, -90)
+    pts.update({'STKx': 0.0, 'STKy': cpm_stack_y(), 'STKz': 0.08 + 14 * 0.026 + 0.20 * e})
+    return dict(p, **pts)
+
+
+def cpm_back():
+    H, S, u, n = HP['trunk_axes'](cpm_body())
+    m = [H[i] + 0.28 * u[i] - 0.14 * n[i] for i in range(3)]
+    return m[1], m[2]
+
+
+def cpm_stack_y():
+    ly, _ = cpm_back()
+    return ly + 0.03 * math.cos(math.radians(10.0)) + 0.30 + 0.16
+
+
+_CPM, _CPM_KEYS = _updown(cpm_pose, 24, 5, 38)
+_CPM['P'] = cpm_pose(0.0)
+_CPM_KEYS = _CPM_KEYS + [('P', 5)]
+mv('ex-chest-press', _CPM,
+   ('Brustpresse, 6 Platten (30 kg): Sitz 40 cm, Füße flach, Rücken an der 10° geneigten Lehne, Schulterblätter '
+    'zurück; Obergriff an den waagerechten Griffen neben der Brust (87 cm), Ellbogen außen.',
+    {'O': 'Drücken: Griffe nach vorn und zueinander, 45 cm vor die Brust, bis die Arme fast gestreckt sind '
+          '(Ellbogen 10°).',
+     'O2': 'Kurz halten.',
+     'D37': 'Zurück, bis die Griffe neben der Brust sind; Stapel setzt nicht ab.'},
+    'Rücken an der Lehne, Schultern.',
+    'Schultern rollen nach vorn.'),
+   seq_of(_CPM_KEYS),
+   {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.10, 0.90], 'lens': 32},
+   props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
+                       {'L': [round(v, 4) for v in cpm_bearing(1)], 'R': [round(v, 4) for v in cpm_bearing(-1)]}))

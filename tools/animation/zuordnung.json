@@ -821,7 +821,7 @@
   "motion": "m-stick-over"
  },
  "ex-chest-press": {
-  "motion": "m-machine-press"
+  "motion": "a-chest-press"
  },
  "ex-chest-push-from-3-point-stance": {
   "motion": "a-chest-push-from-3-point-stance"

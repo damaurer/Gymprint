@@ -1336,3 +1336,42 @@ def unterstuetzte_dip_maschine(griff_x, griff_y, griff_z, front_y, polster_pt='K
     for x in (-0.06, 0.06):
         out.append(rohr([x, sy + 0.16, 0.05], [x, sy + 0.16, 1.95], 0.0125, METALL, 0.8))
     return out
+
+
+def brustpresse(hip_y, sitz, lehne, lehne_deg, achsen, griffe=('GL', 'GR'), stapel_pt='STK'):
+    """Brustpresse (stapelmaschine-oberkoerper.md, #1914), Blick nach vorn (−y): Sitz 40 × 38 cm (Höhe sitz, Mitte
+    10 cm vor den Hüftgelenken hip_y), Rückenlehne 60 × 35 × 6 cm mit Mitte lehne = (y, z), oben lehne_deg° nach hinten
+    geneigt; je Seite ein Hebel vom Lager oben (achsen = {'L': [x, y, z], 'R': …}) hinab zum äußeren Ende des
+    waagerechten Griffs (15 cm, Ø 32 mm, Mitte am Pose-Punkt griffe); oben ein Querrohr zwischen den Lagern und ein
+    Träger nach hinten zur Säule hinter der Lehne mit dem Gewichtsstapel (20 × 5 kg), dessen obere 6 Platten dem
+    Pose-Punkt stapel_pt (Oberkante) folgen."""
+    import math
+    ly, lz = lehne
+    a = math.radians(lehne_deg)
+    sy = ly + 0.03 * math.cos(a) + 0.30                                                        # Säule hinter der Lehne
+    out = [quader(-0.20, 0.20, hip_y - 0.30, hip_y + 0.08, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, hip_y - 0.15, hip_y - 0.05, 0.05, sitz - 0.07, SCHWARZ),
+           kipp_quader([0.0, ly, lz], [0.175, 0.03, 0.30], -lehne_deg, POLSTER)]
+    out.append(rohr([0.0, ly + 0.03 * math.cos(a) + 0.02, lz], [0.0, sy - 0.15, lz], 0.03))  # Träger der Lehne
+    out.append(quader(-0.06, 0.06, hip_y - 0.15, sy, 0.0, 0.05, SCHWARZ))                     # Längsträger am Boden
+    out.append(quader(-0.40, 0.40, sy - 0.10, sy + 0.30, 0.0, 0.05, SCHWARZ))
+    L, R = achsen['L'], achsen['R']
+    top = max(L[2], R[2])
+    out.append(rohr([L[0] + 0.06, L[1], L[2]], [R[0] - 0.06, R[1], R[2]], 0.035))             # Querrohr der Lager
+    my, mz = (L[1] + R[1]) / 2, (L[2] + R[2]) / 2
+    out.append(rohr([0.0, my, mz], [0.0, sy - 0.10, top + 0.05], 0.04))                        # Träger nach hinten
+    out.append(quader(-0.20, 0.20, sy - 0.15, sy + 0.10, 0.05, top + 0.12, '#16181E'))         # Säule mit Abdeckung
+    for i in range(14):
+        z0 = 0.08 + i * 0.026
+        out.append(quader(-0.12, 0.12, sy + 0.10, sy + 0.22, z0, z0 + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F',
+                'pt': stapel_pt})
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, sy + 0.16, 0.05], [x, sy + 0.16, top + 0.05], 0.0125, METALL, 0.8))
+    for sx, g, A in ((1, griffe[0], L), (-1, griffe[1], R)):
+        out.append(rohr([A[0] - 0.07, A[1], A[2]], [A[0] + 0.07, A[1], A[2]], 0.05, METALL, 0.8))   # Lager
+        end = {'at': 'p:' + g, 'off': [sx * 0.075, 0.0, 0.0]}
+        out.append(rohr({'at': 'p:' + g, 'off': [-sx * 0.075, 0.0, 0.0]}, end, 0.016, '#2A2E37'))  # Griff
+        out.append(rohr(end, {'at': 'p:' + g, 'off': [sx * 0.11, 0.0, 0.0]}, 0.022))
+        out.append(rohr({'at': 'p:' + g, 'off': [sx * 0.11, 0.0, 0.0]}, A, 0.03))                # Hebel
+    return out
