@@ -3663,3 +3663,63 @@ mv('ex-wide-grip-pulldown', _WGL,
    props=lz_props(_WGL['A'], saeule=0.60),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-15, 3), 'griffR': (None, None, 158)},
          'O': {'griffR': (None, None, 115), 'ellbogenR': (113, 4)}})
+
+
+# ---------- #2727 Klimmzug hinter den Nacken, weiter Griff ----------
+# Handmitten 90 cm, Kopf 30° vorgeneigt; der Körper steigt, die Schultergelenke kommen 11–12 cm vor die Stange,
+# die Stange kommt hinter den Nacken.
+RPU_GRIPS = grips_bar(0.90)
+
+
+def rpu_pose(sh, up, head=0.0):
+    from ablauf_lib import body
+    p = dict(body((0.0, 0.0, 1.0), 0.0), neck=0.6 * head, head=0.4 * head)
+    if up:
+        p = shrug(p, 0.04 * up)
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] + sh[0] - m[0], dy=p['dy'] + sh[1] - m[1], dz=p['dz'] + sh[2] - m[2])
+    for sd in 'LR':
+        p = CA['arm_exact'](p, sd, list(RPU_GRIPS[sd]), WGP_POLES[sd])
+    return palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+
+
+RPU_Z0 = 1.668
+RPU_Y = 0.11
+RPU_HEAD = 30.0
+
+
+def rpu_at(e):
+    e = round(e, 4)
+    y = RPU_Y * math.sin(math.pi / 2 * e) + 0.04 * math.sin(math.pi * e)   # Kopf früh vor die Stange
+    return rpu_pose((0.0, -y, RPU_Z0 + (2.12 - RPU_Z0) * e), 0.0, RPU_HEAD)
+
+
+def rpu_poses():
+    keys = [(0, 'A', rpu_pose((0.0, 0.0, RPU_Z0), 1.0, RPU_HEAD)), (6, 'S', rpu_at(0.0))]
+    for f in (12, 18, 24, 30):
+        keys.append((f, 'U%d' % f, rpu_at(0.5 - 0.5 * math.cos(math.pi * (f - 6) / 30))))
+    top = rpu_at(1.0)
+    keys += [(36, 'O', top), (43, 'O2', top)]
+    for f in (52, 61, 70, 79):
+        keys.append((f, 'D%d' % f, rpu_at(0.5 + 0.5 * math.cos(math.pi * (f - 43) / 45))))
+    keys += [(88, 'S2', keys[1][2]), (91, 'A2', keys[0][2])]
+    return timed(keys, 91)
+
+
+_RPU, _RPU_KEYS = rpu_poses()
+mv('ex-wide-grip-rear-pull-up', _RPU,
+   ('Toter Hang an der Klimmzugstange, Obergriff, Handmitten 90 cm; Oberkörper senkrecht, Kopf 30° vorgeneigt; '
+    'Schultergelenke 167 cm.',
+    {'S': 'Schulterblätter nach unten, der Rumpf steigt 4 cm.',
+     'O': 'Zug: Ellbogen gerade nach unten unter die Hände; der Körper steigt senkrecht vor der Stange, die Stange kommt '
+          'hinter den Nacken (Schultergelenke 212 cm, 11 cm vor der Stange; auf halbem Weg 12 cm, damit der Kopf vorbeikommt).',
+     'O2': 'Oben kurz.',
+     'D52': 'Absenken bis zur vollen Streckung …',
+     'A2': '… Schultern lösen.'},
+    'Kopf vorgeneigt, Beine gestreckt.',
+    'Nacken an die Stange schlagen.'),
+   seq_of(_RPU_KEYS),
+   {'cam': [-2.6, 2.4, 1.90], 'target': [0.0, 0.0, 1.75], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'schulterR': (None, None, 167)},
+         'O': {'schulterR': (None, 11, 212)}})

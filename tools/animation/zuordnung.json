@@ -4525,7 +4525,7 @@
   "motion": "a-wide-grip-pulldown-behind-the-neck"
  },
  "ex-wide-grip-rear-pull-up": {
-  "motion": "m-pullup-behind"
+  "motion": "a-wide-grip-rear-pull-up"
  },
  "ex-wide-grip-standing-barbell-curl": {
   "motion": "m-curl-wide"
