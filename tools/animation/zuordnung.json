@@ -1872,7 +1872,7 @@
   "motion": "m-incline-db-45"
  },
  "ex-incline-bar": {
-  "motion": "m-incline-press"
+  "motion": "a-incline-bar"
  },
  "ex-incline-barbell-triceps-extension": {
   "motion": "m-tri-skull-incline"

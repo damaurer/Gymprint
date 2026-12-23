@@ -3382,3 +3382,19 @@ mv('ex-hindu-pushups', _HPU,
    seq_of(_HPU_KEYS),
    {'cam': [-2.7, -0.9, 0.55], 'target': [0.0, -0.65, 0.40], 'lens': 32},
    props=[G.matte((0.0, -0.60), laengs='y')])
+
+
+# ---------- #2969 Schrägbankdrücken mit Langhantel ----------
+# Gleiche Übung wie #2919 (Lehne 30°, Obergriff 55 cm, Stange 140 → 88 cm): Bewegung und Aufbau übernommen.
+mv('ex-incline-bar', _IBP2,
+   ('Hantelbank Lehne 30°, Sitz 15°: Gesäß in der Ecke, Rücken an der Lehne, Füße flach am Boden; Obergriff 55 cm, '
+    'Arme gestreckt senkrecht über den Schultergelenken (Stange 140 cm).',
+    {'O': 'Senken: Stange zur oberen Brust unter dem Schlüsselbein (88 cm), Unterarme senkrecht, Ellbogen etwa 50° '
+          'vom Rumpf.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken, bis die Arme gestreckt über den Schultergelenken stehen; oben kurz halten.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz.'),
+   seq_of(_IBP2_KEYS),
+   {'cam': [-2.3, -1.9, 1.35], 'target': [0.0, 0.25, 0.85], 'lens': 32},
+   props=G.hantelbank(30, 15, IBP2_PIVOT) + G.langhantel('BB', scheibe=HP['BR_PLATE']))

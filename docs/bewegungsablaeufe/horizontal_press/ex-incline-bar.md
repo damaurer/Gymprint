@@ -8,11 +8,13 @@ Schrägbankdrücken mit Langhantel: Bank 30–45°, Stange schulterbreit; zur ob
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md) 50 kg; [Schrägbank](../geraete/schraegbank.md) im [Rack](../geraete/rack.md).
+[Langhantel](../geraete/langhantel.md) 60 kg (je Seite eine 20-kg-Scheibe Ø 45 cm); [Schrägbank](../geraete/schraegbank.md),
+Lehne 30°, Sitz 15°.
 
 ## Ausgangsposition
 
-Rückenlage auf der [Schrägbank](../geraete/schraegbank.md) 30–45°, Sitz 45 cm, Füße flach, Gesäß an der Lehne; Obergriff 60 cm.
+Rückenlage auf der [Schrägbank](../geraete/schraegbank.md), Lehne 30°, Sitz 15°, Gesäß in der Ecke, Füße flach
+(Schultergelenke 80 cm); Obergriff 55 cm, Arme gestreckt senkrecht über den Schultergelenken (Stange 140 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,7 +27,7 @@ Rückenlage auf der [Schrägbank](../geraete/schraegbank.md) 30–45°, Sitz 45 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Last | 142 cm, über den Schultern | 102 cm, auf der oberen Brust | fast senkrecht |
+| Last | 140 cm, über den Schultern | 88 cm, auf der oberen Brust (12 cm zum Fußende) | fast senkrecht |
 
 ## Bleibt ruhig
 
@@ -37,4 +39,4 @@ Gesäß hebt; Hohlkreuz.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 110 cm.
+Vorn rechts 40°, Höhe 135 cm (von der Seite verdeckt die Scheibe die Figur).
