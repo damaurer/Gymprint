@@ -2798,3 +2798,34 @@ mv('ex-dumbbell-underhand-bench-press', _DBU,
    seq_of(_DBU_KEYS),
    {'cam': [-2.0, -1.9, 1.5], 'target': [0.0, 0.30, 0.75], 'lens': 32},
    props=dbb_props(_DBB_P))
+
+
+# ---------- #2959 Kurzhantel-Bankdrücken mit angelegten Ellbogen ----------
+# Wie #2958 (Ellbogen 20° am Rumpf, Unterarme senkrecht, Griffmitten unten 50 cm auseinander auf 70 cm), aber im
+# Obergriff wie #2940: Hantelachsen quer, Handflächen zu den Füßen.
+def det_pose(e):
+    e = round(e, 4)
+    p = _DBB_P
+    for sd in 'LR':
+        S = joint(p, 'upperarm' + sd)
+        E = DBU_ENDS[sd][2]
+        p = CA['arm_exact'](p, sd, dbb_hand(DBU_ENDS, sd, e), [E[i] - S[i] for i in range(3)])
+        p = dbb_grip(p, sd)
+    return p
+
+
+_DET, _DET_KEYS = _updown(det_pose, 34, 5, 24)
+_DET['P'] = det_pose(0.0)
+_DET_KEYS = _DET_KEYS + [('P', 9)]
+mv('ex-elbows-tucked-dumbbell-bench-press', _DET,
+   ('Rückenlage auf der Flachbank (44 cm), Füße flach, Knie 90°; Gesäß, Schulterblätter und Hinterkopf auf der Bank; '
+    'zwei 22-kg-Kurzhanteln im Obergriff über den Schultern, Arme gestreckt, Hantelachsen quer, innere Köpfe 10 cm '
+    'auseinander.',
+    {'O': 'Senken neben die Brust (70 cm, Griffmitten 50 cm auseinander), Ellbogen 20° am Rumpf, Unterarme senkrecht.',
+     'O2': 'Unten kurz halten, Dehnung in der Brust.',
+     'D44': 'Drücken im Bogen nach oben innen, bis die Arme gestreckt sind.'},
+    'Gesäß, Füße.',
+    'Hanteln schlagen oben zusammen; Ellbogen 90°.'),
+   seq_of(_DET_KEYS),
+   {'cam': [-2.0, -1.9, 1.5], 'target': [0.0, 0.30, 0.75], 'lens': 32},
+   props=dbb_props(_DBB_P))

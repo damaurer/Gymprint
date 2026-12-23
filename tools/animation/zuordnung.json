@@ -1385,7 +1385,7 @@
   "motion": "m-elbows-back"
  },
  "ex-elbows-tucked-dumbbell-bench-press": {
-  "motion": "m-db-bench-tucked"
+  "motion": "a-elbows-tucked-dumbbell-bench-press"
  },
  "ex-elephant-walks": {
   "motion": "a-elephant-walks"
