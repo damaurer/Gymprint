@@ -2599,3 +2599,18 @@ mv('ex-rowing-lying-on-bench', _LRB,
    seq_of(_LRB_KEYS),
    {'cam': [-2.4, -1.4, 0.70], 'target': [0.0, -0.10, 0.50], 'lens': 32},
    props=G.flachbank(0.0, LCR_BENCH_Y, oben=LCR_TOP) + [{'t': 'dumbbells', 'axis': 'y'}])
+
+
+# ---------- #2637 Enges Rudern sitzend am Ruderzug ----------
+# Wie #2621 (gleiche Posen und Zeiten).
+mv('ex-rowing-seated-narrow-grip', _LPN,
+   ('Ruderzug sitzend mit V-Griff; Fußballen an den Platten, Knie 20°; Rumpf senkrecht; Arme gestreckt, Hände am '
+    'V-Griff 68 cm hoch.',
+    {'O': 'Ziehen: Ellbogen streifen die Rippen und gehen hinter den Rücken; Griff waagerecht bis an den Bauch, '
+          'Schulterblätter zusammen; halten.',
+     'D52': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Zurücklehnen.'),
+   seq_of(_LPN_KEYS),
+   {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
+   props=rz_props(_LPN['A'], 'p:VC', [_LPN['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props())

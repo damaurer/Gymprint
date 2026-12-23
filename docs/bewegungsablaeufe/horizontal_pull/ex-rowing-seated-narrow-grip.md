@@ -24,7 +24,7 @@ Wie [Long-Pulley (eng)](ex-long-pulley-narrow.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 55 cm vor der Brust | am Bauch | waagrecht 68 cm hoch |
+| Griff | 36 cm vor der Brust (48 cm vor den Schultergelenken) | am Bauch | waagrecht 68 cm hoch |
 
 ## Bleibt ruhig
 
