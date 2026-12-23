@@ -2343,3 +2343,56 @@ mv('ex-pendelay-rows', _PR_P,
    seq_of(_PR_K + [('P', 29)]),
    {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.55], 'lens': 32},
    props=G.langhantel('BB', scheibe=BR_PLATE))
+
+
+# ---------- #2631 Einarmiges Rudern an der Landmine, quer ----------
+# Landmine rechts, die Stange liegt quer (in x); Hand ganz am Ende der Hülse unter der rechten Schulter, Scheibe rechts
+# davon. Steigt die Hand, rückt sie auf dem Kreis um den Drehpunkt 12 cm nach außen neben die Brust.
+PUR_FEET = {'L': (0.30, 0.0), 'R': (-0.30, 0.0)}
+PUR_LEAN = 57.5                                 # gemessen Rumpf 60°
+PUR_R = 2.17
+
+
+def pur_body():
+    from lib import fk
+    p = CX['stand'](PUR_LEAN, PUR_FEET, 30.0, hip_y=0.10, knee_leg='R')
+    h, t = fk(p, ROOT0)['thighL']
+    m = [(h[i] + t[i]) / 2 for i in range(3)]
+    return CA['arm_exact'](p, 'L', [m[0] + 0.01, m[1] - 0.04, m[2] + 0.08], [0.6, 0.3, 0.2])
+
+
+def pur_low():
+    S = joint(pur_body(), 'upperarmR')
+    return [S[0], S[1], S[2] - CA['_arm_len']('R') + 1e-4]
+
+
+def pur_pivot():
+    a = pur_low()
+    return [a[0] - math.sqrt(PUR_R ** 2 - (a[2] - 0.05) ** 2), a[1], 0.05]
+
+
+PUR_P = pur_pivot()
+
+
+def pur_pose(e):
+    e = round(e, 4)
+    a = pur_low()
+    z = a[2] + (0.85 - a[2]) * e
+    g = [PUR_P[0] + math.sqrt(PUR_R ** 2 - (z - 0.05) ** 2), a[1], z]
+    p = CA['arm_exact'](pur_body(), 'R', g, [-1.0, 0.1, 0.3 + 0.8 * e])
+    return lm_points(CA['twist_arms'](p, -90, sides='R'), g, PUR_P)
+
+
+_PUR, _PUR_KEYS = _updown(pur_pose, 19, 7, 41)
+mv('ex-perpendicular-unilateral-landmine-row', _PUR,
+   ('Landmine rechts, Langhantel mit 20-kg-Scheibe liegt quer; Fersen 60 cm, Knie 30°, Oberkörper 60° vor; rechte Hand '
+    'im Obergriff ganz am Ende der Hülse unter der rechten Schulter, Arm gestreckt (49 cm); linke Hand auf dem '
+    'Oberschenkel.',
+    {'O': 'Ziehen: Ellbogen abgespreizt nach außen oben, Hand im Bogen um den Drehpunkt auf 85 cm neben die Brust; '
+          'kurz halten.',
+     'D42': 'Absenken, bis der Arm gestreckt ist.'},
+    'Rumpf.',
+    'Aufdrehen.'),
+   seq_of(_PUR_KEYS),
+   {'cam': [-2.0, -2.0, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 30},
+   props=G.landmine(tuple(PUR_P), scheibe=LM_PLATE))

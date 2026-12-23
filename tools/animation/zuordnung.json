@@ -2861,7 +2861,7 @@
   "motion": "m-foot-belt-invert"
  },
  "ex-perpendicular-unilateral-landmine-row": {
-  "motion": "m-row-landmine-perp"
+  "motion": "a-perpendicular-unilateral-landmine-row"
  },
  "ex-physioball-hip-bridge": {
   "motion": "a-physioball-hip-bridge"
