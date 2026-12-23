@@ -5603,3 +5603,19 @@ mv('ex-smith-machine-decline-press', _DSM,
    {'cam': [-2.4, -1.3, 1.4], 'target': [0.0, 0.15, 0.65], 'lens': 30},
    props=G.multipresse(round(DCL_YB, 4), 'BB', scheiben=1)
    + G.hantelbank(DCL_DEG, 0.0, DCL_PIVOT, rollen=dcl_rolle(_DCL_P)))
+
+
+# ---------- #3023 Schrägbankdrücken an der Multipresse (Smith Machine Incline Bench Press) ----------
+# Dieselbe Übung wie #2981 (Lehne 35°, Sitz 15°, Obergriff 65 cm, Stange senkrecht zur oberen Brust): Bewegung _ISM.
+mv('ex-smith-machine-incline-bench-press', _ISM,
+   ('Hantelbank Lehne 35°, Sitz 15° in der Multipresse: Gesäß in der Ecke, Rücken an der Lehne, Füße flach; Obergriff '
+    '65 cm, Stange aus den Haken gedreht über der oberen Brust, Arme gestreckt.',
+    {'O': 'Senken: Stange senkrecht in der Führung auf die obere Brust unter dem Schlüsselbein, Ellbogen unter den '
+          'Händen.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken: senkrecht nach oben, bis die Arme gestreckt sind; oben kurz halten.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz.'),
+   seq_of(_ISM_KEYS),
+   {'cam': [-2.4, -1.6, 1.5], 'target': [0.0, 0.25, 0.95], 'lens': 30},
+   props=G.multipresse(round(ISM_LOW[1], 4), 'BB', scheiben=1) + G.hantelbank(ISM_DEG, 15, IBP2_PIVOT))
