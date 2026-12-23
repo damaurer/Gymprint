@@ -204,3 +204,82 @@ mv('ex-barbell-triceps-extension', _BT,
    props=G.langhantel('BB', scheibe=LIGHT_PLATE),
    soll={'A': {'griffR': (None, None, 205), 'ellbogenR': (0, 2), 'rumpf': (0, 2)},
          'O': {'griffR': (None, None, 155), 'rumpf': (0, 2)}})
+
+
+def mirror_y(props, y0):
+    """Requisiten an der Querebene y = y0 spiegeln (z. B. Rack, dessen Haken zur Figur zeigen sollen)."""
+    out = []
+    for o in props:
+        o = dict(o)
+        for k in ('loc', 'from', 'to'):
+            if isinstance(o.get(k), list):
+                o[k] = [o[k][0], 2 * y0 - o[k][1], o[k][2]]
+        if 'rot' in o:
+            o['rot'] = -o['rot']
+        out.append(o)
+    return out
+
+
+# ---------- #2730 Körpergewichts-Trizepsdrücken ----------
+# Stange im Rack auf 125 cm, Füße geschlossen 120 cm hinter der Stange (Fußballen am Boden, Fersen leicht hoch),
+# Körper gerade (Knie und Hüfte gestreckt), Obergriff schulterbreit. Mit gestreckten Armen liegt der Körper unter
+# BP_TH0 = 63° zum Boden (Beschreibung 55° berichtigt: dann stünde die Stange nur 41 cm vor den Schultern); die
+# Ellbogen beugen nach unten bis 110°, der Körper kippt um die Füße auf 47°, der Kopf kommt an die Stange (Scheitel 8 cm
+# hinter und 8 cm über der Stange; Beschreibung „10 cm unter“ berichtigt, das ginge erst mit stärkerer Beugung).
+BP_BAR = (-1.20, 1.25)          # Stange (y intern, Höhe); Sprunggelenke bei y = 0
+BP_FOOT = 20.0                  # Fuß 20° gesenkt (Ballen am Boden)
+BP_ANK_Z = 0.046 + 0.173 * math.sin(math.radians(BP_FOOT))
+
+
+def bp_body(th):
+    """Gerader Körper unter th Grad zum Boden, Sprunggelenke bei (0, 0, BP_ANK_Z)."""
+    from ablauf_lib import body, leg_dir
+    a = math.radians(th)
+    d = [0.0, -math.cos(a), math.sin(a)]
+    L = 0.849
+    hip = [0.0, d[1] * L, BP_ANK_Z + d[2] * L]
+    p = body(hip, 90.0 - th, head=90.0 - th)
+    fd = [0.0, -math.cos(math.radians(BP_FOOT)), -math.sin(math.radians(BP_FOOT))]
+    for sd in 'LR':
+        p = leg_dir(p, sd, [-d[0], -d[1], -d[2]], foot=fd)
+    return p
+
+
+def bp_arms(p, pole=(0.0, 0.0, -1.0)):
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p = CA['arm_exact'](p, sd, [S[0], BP_BAR[0], BP_BAR[1]], [pole[0], pole[1], pole[2]])
+    return p
+
+
+def bp_dist(th):
+    S = joint(bp_body(th), 'upperarmR')
+    return math.hypot(S[1] - BP_BAR[0], S[2] - BP_BAR[1])
+
+
+BP_TH0 = bis(lambda t: bp_dist(t) - (CA['_arm_len']('R') - 1e-4), 50, 80)
+BP_TH1 = bis(lambda t: bp_dist(t) - CX['reach_len']('R', 110.0), 45, BP_TH0)
+
+
+def bp_pose(e):
+    return bar_pt(bp_arms(bp_body(round(BP_TH0 + (BP_TH1 - BP_TH0) * e, 4))))
+
+
+def _kopf(p):
+    import messung
+    return messung.winkel(p, ROOT0)[1]['kopf']
+
+
+_BPP, _BPP_KEYS = _updown(bp_pose, s(1.2), s(0.2), s(1.4))
+mv('ex-body-tricep-press', _BPP,
+   ('Langhantel im Rack auf 125 cm, Obergriff schulterbreit; Füße geschlossen 120 cm hinter der Stange auf den Ballen, '
+    f'Körper gerade unter {BP_TH0:.0f}° zum Boden, Arme gestreckt.',
+    {'O': f'Ellbogen nach unten auf 110° gebeugt, der Körper kippt um die Füße auf {BP_TH1:.0f}°, der Kopf taucht unter '
+          'die Stange.',
+     'A': 'Mit dem Trizeps zurückdrücken.'},
+    'Körperlinie, Füße, Hände an der Stange.', 'Fußballen am Boden.'),
+   seq_of(_BPP_KEYS),
+   {'cam': [-3.2, 0.6, 1.20], 'target': [0.0, -0.60, 0.80], 'lens': 30},
+   props=mirror_y(G.rack(0.0, BP_BAR[0], haken=BP_BAR[1] - 0.015, ablage=0.60), BP_BAR[0]) + G.langhantel('BB', scheibe=None),
+   soll={'A': {'ellbogenR': (0, 3), 'knieR': (0, 2), 'griffR': (None, 120, 125), 'rumpf': (27, 2)},
+         'O': {'ellbogenR': (110, 2), 'knieR': (0, 2), 'griffR': (None, 120, 125), 'kopf': (None, 112, 133)}})

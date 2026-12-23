@@ -480,7 +480,7 @@
   "motion": "m-tri-close-press"
  },
  "ex-body-tricep-press": {
-  "motion": "m-tri-body-bar"
+  "motion": "a-body-tricep-press"
  },
  "ex-body-up": {
   "motion": "m-tri-body-up"
