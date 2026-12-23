@@ -1697,7 +1697,7 @@
   "motion": "m-leg-up-belt"
  },
  "ex-hand-grip": {
-  "motion": "m-grip-squeeze"
+  "motion": "a-hand-grip"
  },
  "ex-handstand": {
   "motion": "m-handstand"

@@ -1784,3 +1784,41 @@ mv('ex-hammercurls-on-cable', _KH2,
    + HP['rope_props']('RC'),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'O': {'ellbogenR': KH_FLEX, 'griffR': {'xyz': (None, None, 136 + STAND_DZ), 'tol': 4}}})
+
+
+# ---------- #2845 Handtrainer ----------
+# Rechter Ellbogen 90°, Unterarm waagerecht nach vorn, Daumenseite oben. Handtrainer (kleingeraete.md): zwei Griffe
+# 11 cm, oben (Daumenseite) über eine Feder verbunden; der Griff an der Handfläche bleibt, der Griff in den Fingern
+# kommt beim Drücken von 6 cm Abstand bis an ihn heran (Figur ohne bewegliche Finger: nur das Gerät schließt sich).
+HG_R = 0.012
+
+
+def hg_pose(gap):
+    p = curl_arm(ef_stand(), 'R', 90.0, 90.0)
+    g, n, a = grip(p, 'R'), palm(p, 'R'), grip_axis(p, 'R')
+    p1 = [g[i] - 0.01 * n[i] for i in range(3)]
+    p2 = [p1[i] + (gap + 2 * HG_R) * n[i] for i in range(3)]
+    pts = {'HA1': [p1[i] - 0.055 * a[i] for i in range(3)], 'HA2': [p1[i] + 0.055 * a[i] for i in range(3)],
+           'HB1': [p2[i] - 0.055 * a[i] for i in range(3)], 'HB2': [p2[i] + 0.055 * a[i] for i in range(3)]}
+    pts['HC'] = [(pts['HA1'][i] + pts['HB1'][i]) / 2 - 0.03 * a[i] for i in range(3)]
+    for k, v in pts.items():
+        p.update({k + 'x': round(v[0], 4), k + 'y': round(v[1], 4), k + 'z': round(v[2], 4)})
+    return p
+
+
+def hg_props():
+    c, m = '#C8283A', '#8C93A0'
+    return [G.rohr('p:HA1', 'p:HA2', HG_R, c), G.rohr('p:HB1', 'p:HB2', HG_R, c),
+            G.rohr('p:HA1', 'p:HC', 0.004, m, 0.8), G.rohr('p:HB1', 'p:HC', 0.004, m, 0.8),
+            {'t': 'ball', 'r': 0.012, 'pt': 'HC', 'color': m}]
+
+
+_HG, _HG_SEQ = track(hg_pose, ('A', 0.06), [('Z', 14, 0.0), ('Z2', 14, 0.0), ('A', 29, 0.06)])
+mv('ex-hand-grip', _HG,
+   ('Stand, Fersen 25 cm, Knie locker; rechter Ellbogen 90°, Unterarm waagerecht vor dem Körper (Hand 110 cm), Daumenseite '
+    'oben; Handtrainer in der Hand (Griffe 11 cm, offen 6 cm auseinander); linker Arm hängt.',
+    {'Z': 'Drücken: die Finger schließen, die Griffe kommen von 6 cm bis aneinander; halten.',
+     'A': 'Langsam öffnen.'},
+    'Unterarm, Handgelenk gerade.', 'Füße flach am Boden.'),
+   seq_of(_HG_SEQ), cam_front_right(30, 1.10, dist=2.2, target=(0.0, -0.25, 1.05)), props=hg_props(),
+   soll={'A': {'ellbogenR': 90, 'griffR': {'xyz': (None, None, 110 + STAND_DZ), 'tol': 4}}})
