@@ -797,7 +797,7 @@
   "motion": "m-bench-press-close"
  },
  "ex-chain-handle-extension": {
-  "motion": "m-tri-skull"
+  "motion": "a-chain-handle-extension"
  },
  "ex-chain-press": {
   "motion": "m-chain-press"

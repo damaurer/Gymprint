@@ -863,3 +863,49 @@ mv('ex-cable-triceps-press', _TP,
    props=G.mit_seil(turm_y(TP_ROLLE, 'handR', last=2), math.dist(TP_ROLLE, world(grip(_TP['A'])))) + [CX['d_griff']('R')],
    soll={'A': {'griffR': (-22, 2, 125)},
          'O': {'ellbogenR': (0, 3), 'griffR': (None, 44, 105)}})
+
+
+# ---------- #2741 Skull Crusher mit Ketten an Kabelgriffen ----------
+# Wie #2728 auf der Flachbank; zwei Einhandgriffe, an deren Mitte je eine Kette (130 cm, Glieder 5 cm) hängt. Die
+# Oberarme stehen leicht nach außen (Hände 52 cm auseinander), damit die Ketten neben den Schultern senkrecht hängen;
+# der Rest liegt nach außen am Boden. Beim Strecken heben sich die Ketten Glied für Glied.
+CH_LEN, CH_N, CH_R = 1.30, 27, 0.011
+
+
+def chain_pts(p, pre='C'):
+    """Pose-Punkte der Ketten: von der Griffmitte senkrecht nach unten, der Rest liegt am Boden nach außen."""
+    p = dict(p)
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = world(grip(p, sd))
+        hang = g[2] - CH_R
+        for k in range(CH_N):
+            d = CH_LEN * k / (CH_N - 1)
+            q = [g[0], g[1], g[2] - d] if d <= hang else [g[0] + sx * (d - hang), g[1], CH_R]
+            p.update({'%s%s%dx' % (pre, sd, k): round(q[0], 4), '%s%s%dy' % (pre, sd, k): round(q[1], 4),
+                      '%s%s%dz' % (pre, sd, k): round(q[2], 4)})
+    return p
+
+
+def chain_props(pre='C'):
+    return [G.rohr({'at': 'p:%s%s%d' % (pre, sd, k)}, {'at': 'p:%s%s%d' % (pre, sd, k + 1)}, CH_R, '#5A5F69', 0.9)
+            for sd in 'LR' for k in range(CH_N - 1)]
+
+
+def ch_pose(e):
+    p = axis_arms(fb_body(), round(110.0 * (1 - e), 3), 0.26, u=[0.0, 0.0, 1.0], bend=[0.0, 1.0, 0.0])
+    return chain_pts(p)
+
+
+_CH, _CH_KEYS = _updown(ch_pose, s(0.9), s(0.3), s(1.6))
+mv('ex-chain-handle-extension', _CH,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; zwei Einhandgriffe mit je einer Kette (130 cm) in der Mitte; '
+    'Oberarme senkrecht, leicht nach außen (Hände 52 cm auseinander), Ellbogen 110°, Griffe über der Stirn '
+    f'({grip(_CH["A"])[2]:.0f} cm); die Ketten hängen neben den Schultern, die Enden liegen am Boden.',
+    {'O': f'Ellbogen gestreckt, Griffe {grip(_CH["O"])[2]:.0f} cm; die Ketten heben sich Glied für Glied.',
+     'A': 'Zurück; die Ketten legen sich wieder ab.'},
+    'Oberarme, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße und Kettenenden am Boden.'),
+   seq_of(_CH_KEYS),
+   {'cam': [-2.8, 0.20, 0.80], 'target': [0.0, 0.20, 0.70], 'lens': 40},
+   props=G.flachbank(0.0, FB_MID) + [CX['d_griff']('L'), CX['d_griff']('R')] + chain_props(),
+   soll={'A': {'ellbogenR': (110, 3), 'griffR': (None, None, 77)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)}})
