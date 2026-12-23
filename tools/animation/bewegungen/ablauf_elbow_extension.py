@@ -765,3 +765,56 @@ mv('ex-cable-tri-extension-internal-rotation', _IR,
    + [CX['d_griff']('R')],
    soll={'A': {'ellbogenR': (110, 2), 'griffR': (11, 17, 133)},
          'O': {'ellbogenR': (0, 2), 'griffR': (-15, 21, 88)}})
+
+
+def rumpf_of(p):
+    import messung
+    return messung.winkel(p, ROOT0)[0]['rumpf']
+
+
+def lean_param(rumpf, knee=10.0, feet=None):
+    """Neigung für st_body, bei der der Rumpf (Hüfte → Schultern) rumpf Grad misst."""
+    return bis(lambda l: rumpf_of(st_body(l, feet, knee)) - rumpf, rumpf - 15, rumpf + 10, n=30)
+
+
+def knee_on(p, sd, knee_off=(0.0, -0.06, 0.06)):
+    """Hand flach auf dem Knie (Griffmitte knapp vor und über dem Kniegelenk), Ellbogen nach außen hinten."""
+    from ablauf_lib import hand_to
+    sx = 1 if sd == 'L' else -1
+    K = joint(p, 'shin' + sd)
+    return hand_to(p, sd, [K[0] + knee_off[0], K[1] + knee_off[1], K[2] + knee_off[2]], [sx * 0.6, 0.6, 0.2],
+                   hand=[0.0, -0.7, -0.7])
+
+
+# ---------- #2739 Kabel-Kickback ----------
+# Stand 90 cm vor dem Turm (Rolle tief, Einhandgriff) mit Blick zum Turm; Rumpf 70° vor, Knie 30°, linke Hand auf dem
+# linken Knie. Rechter Oberarm waagerecht nach hinten am Rumpf, Ellbogen 90°, Unterarm hängt; der Unterarm schwenkt
+# nach hinten bis waagerecht (Griff auf Ellbogenhöhe hinter dem Ellbogen).
+KB_KNEE = 42.0
+KB_LEAN = 67.4224                     # lean_param(70.0, KB_KNEE): Schultern 103 cm
+KB_ROLLE = (-0.25, -0.90, 0.10)          # 90 cm (Beschreibung 70: dann stieße der Kopf an den Turm)
+
+
+def kb_body():
+    return knee_on(st_body(KB_LEAN, None, KB_KNEE), 'L')
+
+
+def kb_pose(e):
+    p = CX['fly_upper'](kb_body(), 'R', [0.0, 1.0, 0.0], round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
+    return CA['twist_arms'](p, -90.0, 'R')
+
+
+_KB, _KB_KEYS = _updown(kb_pose, s(0.9), s(0.4), s(1.5))
+mv('ex-cable-tricep-kickback', _KB,
+   ('Kabelturm, Rolle tief, Einhandgriff; Stand 90 cm vor dem Turm mit Blick zum Turm, Knie 42°, Oberkörper 70° vor, '
+    'linke Hand auf dem linken Knie; rechter Oberarm waagerecht am Rumpf, Ellbogen 90°, Unterarm hängt (Schultergelenke '
+    f'und Ellbogen {joint(_KB["A"], "upperarmR")[2] * 100:.0f} cm, Griff {grip(_KB["A"])[2]:.0f} cm).',
+    {'O': 'Unterarm schwenkt nach hinten bis waagerecht, Griff auf Ellbogenhöhe 32 cm hinter dem Ellbogen; kurz halten.',
+     'A': 'Zurück, Unterarm hängt.'},
+    'Oberarm waagerecht, Rumpf, linke Hand auf dem Knie.', 'Füße am Boden.'),
+   seq_of(_KB_KEYS),
+   {'cam': [-3.0, 0.2, 0.90], 'target': [0.0, -0.10, 0.75], 'lens': 32},
+   props=G.mit_seil(turm_y(KB_ROLLE, 'handR', last=2, hinten=False), math.dist(KB_ROLLE, world(grip(_KB['A']))))
+   + [CX['d_griff']('R')],
+   soll={'A': {'ellbogenR': (90, 2), 'rumpf': (70, 2), 'schulterR': (None, None, 104), 'griffR': (None, None, 71)},
+         'O': {'ellbogenR': (0, 2), 'griffR': (None, -19, 104)}})

@@ -709,7 +709,7 @@
   "motion": "a-cable-tri-extension-internal-rotation"
  },
  "ex-cable-tricep-kickback": {
-  "motion": "m-tri-kickback-one"
+  "motion": "a-cable-tricep-kickback"
  },
  "ex-cable-triceps-press": {
   "motion": "m-tri-pushdown"
