@@ -19,7 +19,7 @@ Bar), Hüftgelenke 54 cm, Schultergelenke 105 cm, Stange 102 cm (3 cm unter und 
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Beugen (0,0–2,0 s):** Rumpf 0 → 70° vor, zwischen die Knie; Stange 102 → 70 cm (5 cm über den Ablagen), Kreisbogen mit 48 cm Radius um die Hüftgelenke.
+1. **Beugen (0,0–2,0 s):** Rumpf 0 → 70° vor, zwischen die Knie; Stange 102 → 73 cm (8 cm über den Ablagen), Kreisbogen mit 48 cm Radius um die Hüftgelenke.
 2. **Pause (2,0–2,4 s).**
 3. **Aufrichten (2,4–4,0 s).**
 
@@ -27,7 +27,7 @@ Bar), Hüftgelenke 54 cm, Schultergelenke 105 cm, Stange 102 cm (3 cm unter und 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 102 cm | 70 cm | Bogen um das Hüftgelenk |
+| Stange | 102 cm | 73 cm | Bogen um das Hüftgelenk |
 
 ## Bleibt ruhig
 
@@ -39,4 +39,4 @@ Rundrücken.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts zwischen den Rack-Pfosten, Höhe 155 cm (im Profil verdecken Scheiben und Pfosten den Rumpf).

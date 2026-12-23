@@ -3830,3 +3830,48 @@ mv('ex-rubber-band-glute-kickback', _RBK,
                                                   'color': '#C8323A'} for sd in 'LR'],
    ground='floor',
    soll={'A': {'knieR': (90, 3)}, 'O': {'knieR': (0, 3)}})
+
+
+# ---------- #2564 Good Morning im Sitzen ----------
+# Sitz auf einer Box (45 cm) im Power Rack: Hüftgelenke SG_HZ (gemessen 54 cm) bleiben fest, Fersen 70 cm, Schienbeine
+# senkrecht (Sprunggelenke unter den Knien). Stange tief auf den hinteren Schultern (3 cm unter, 5 cm hinter den
+# Schultergelenken, Hände 85 cm) wie gm_body; der Rumpf neigt 0 → 70° zwischen die Knie.
+SG_HZ = 0.535
+SG_AX = 0.35
+SG_STEEL = (0.165, 0.03, '#24272F')
+
+
+def sg_pose(lean):
+    from ablauf_carry import arm_exact, foot_dir
+    from ablauf_lib import ankle_to, body
+    from lib import chest_frame, fk
+    p = body((0.0, 0.0, SG_HZ), round(lean, 3), head=-lean * 0.6)
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + sd)
+        ky = h[1] - math.sqrt(0.45 ** 2 - (SG_AX - abs(h[0])) ** 2)
+        p = ankle_to(p, sd, [sx * SG_AX, ky, 0.088], pole=(sx * 0.5, -1.0, 0.3), foot=foot_dir(sx, 0.3))
+    O, u, n, x = chest_frame(p, ROOT0)
+    f = fk(p, ROOT0)
+    m = [(f['upperarmL'][0][i] + f['upperarmR'][0][i]) / 2 for i in range(3)]
+    bar = [m[i] - 0.05 * n[i] - 0.03 * u[i] for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = [bar[0] + sx * 0.425, bar[1], bar[2]]
+        p = arm_exact(p, sd, t, [sx * 0.2 - 0.6 * n[0] - u[0], -0.6 * n[1] - u[1], -0.6 * n[2] - u[2]])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+SG_LEAN = 67.0                                  # gemessen Rumpf 70°
+_SG, _SG_KEYS = _updown(lambda e: sg_pose(SG_LEAN * e), 48, 10, 38)
+mv('ex-seated-good-mornings', _SG,
+   ('Im Power Rack auf einer Box (45 cm): Füße breit (Fersen 70 cm), Schienbeine senkrecht; Langhantel 2 × 10 kg tief '
+    'auf den hinteren Schultern, Hände 85 cm; Rumpf aufrecht.',
+    {'U19': 'Der Rumpf neigt sich mit geradem Rücken zwischen die Knie; die Stange beschreibt einen Bogen um die Hüfte.',
+     'O': 'Unten: Rumpf 70° vor, Stange 8 cm über den Sicherheitsablagen; kurz halten.',
+     'D72': 'Aufrichten.'},
+    'Gesäß auf der Box, Füße, Rücken gerade.',
+    'Rundrücken.'),
+   seq_of(_SG_KEYS),
+   {'cam': [-1.05, -3.0, 1.55], 'target': [0.0, -0.10, 0.62], 'lens': 30},
+   props=G.kasten(0.0, 0.20, hoehe=0.45, breit=0.40, tief=0.40) + G.rack(0.0, -0.70, ablage=0.65)
+   + G.langhantel('BB', scheibe=SG_STEEL), ground='none',
+   soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (70, 3)}})
