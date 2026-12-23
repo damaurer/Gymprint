@@ -3128,3 +3128,31 @@ mv('ex-triceps-extensions-on-cable-with-bar', _TCB,
    props=G.mit_seil(_tcb_t, seil_len(_TCB['A'], TRI_ROLLE)) + cable_bar(),
    soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
          'O': {'ellbogenR': (0, 2)}})
+
+
+# ---------- #2795 Trizepsdrücken am Seil (wie #2798) ----------
+# Wie ex-tri, mit Trizepsseil: Hände an den Seilenden über den Kugeln, Handflächen zueinander, 8 cm auseinander; die
+# letzten 10 cm wandern die Hände nach außen (35 cm auseinander).
+def trp_pose(e):
+    e = round(e, 4)
+    k = max(0.0, (e - 0.75) / 0.25)
+    out = 0.5 - 0.5 * math.cos(math.pi * k)
+    p = tri_arms(e, 0.175, -90.0, hx=round(0.04 + 0.135 * out, 4))
+    return rope_at(p, TRI_ROLLE, strand=0.30)
+
+
+_TRP, _TRP_KEYS = _updown(trp_pose, s(0.9), 0, s(1.5))
+_trp_t = turm_y(TRI_ROLLE, 'p:RC', last=3, hinten=False)
+mv('ex-triceps-extensions-on-cable', _TRP,
+   ('Kabelturm, Rolle oben (210 cm), Trizepsseil; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
+    'Oberarme senkrecht an den Rippen; Hände an den Seilenden über den Kugeln, Handflächen zueinander, 8 cm auseinander; '
+    f'Ellbogen 125° gebeugt (Hände {grip(_TRP["A"])[2]:.0f} cm).',
+    {'O': f'Nur die Ellbogen strecken; die Hände im Bogen nach unten bis {grip(_TRP["O"])[2]:.0f} cm, die letzten 10 cm '
+          'nach außen (35 cm auseinander).',
+     'A': 'Zurück bis 125°.'},
+    'Oberarme an den Rippen, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_TRP_KEYS),
+   {'cam': [-3.0, -0.8, 1.30], 'target': [0.0, -0.15, 1.05], 'lens': 32},
+   props=G.mit_seil(_trp_t, seil_len(_TRP['A'], TRI_ROLLE, 'RC')) + rope_props(),
+   soll={'A': {'ellbogenR': (125, 3), 'rumpf': (10, 2)},
+         'O': {'ellbogenR': (0, 3)}})
