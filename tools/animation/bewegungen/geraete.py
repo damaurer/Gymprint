@@ -1481,3 +1481,11 @@ def hebel_brustpresse_negativ(hip_y, sitz, lehne, lehne_deg, lager, griffe=('GL'
         out.append({'t': 'line', 'from': {'at': 'p:' + h, 'off': [sx * 0.03, 0.0, 0.0]},
                     'to': {'at': 'p:' + h, 'off': [sx * 0.09, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'})
     return out
+
+
+def hebel_brustpresse(hip_y, sitz, lehne, lehne_deg, lager, griffe=('GL', 'GR'), hoerner=('HL', 'HR')):
+    """Brustpresse flach an der Hebelmaschine mit Scheiben (hebelmaschine.md, #1895): Aufbau wie
+    hebel_brustpresse_negativ (Sitz, Lehne, je Seite ein Hebelarm vom Lager zum Griff, über das Lager hinaus verlängert
+    bis zum Scheibenhorn), ohne Oberschenkelpolster; die Lager liegen über dem Kopf, so dass die Griffe auf
+    Brusthöhe einen flachen Bogen nach vorn beschreiben."""
+    return hebel_brustpresse_negativ(hip_y, sitz, lehne, lehne_deg, lager, griffe, hoerner, knie=None)

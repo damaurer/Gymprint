@@ -4232,3 +4232,107 @@ mv('ex-leg-over-floor-press', _LOF,
    seq_of(_LOF_KEYS),
    {'cam': [-1.9, -1.2, 0.9], 'target': [0.0, 0.30, 0.25], 'lens': 35},
    props=[G.matte((0.0, 0.35), laengs='y')] + HP['kr_props'](('KR',), OL['KB_YELLOW']))
+
+
+# ---------- #2989 Brustpresse an der Hebelmaschine (geraete.hebel_brustpresse, #1895) ----------
+# Sitz wie #2934 (40 cm, Lehne 10° zurück, Schultergelenke 100 cm); Griffe hinten neben der unteren Brust (87 cm, 24 cm
+# neben der Mitte). Sehne waagerecht nach vorn und zueinander (vorn 15 cm neben der Mitte), bis die Ellbogen 10°
+# gebeugt sind (Bisektion). Jeder Griff läuft auf einem Kreis (Hebel LCP_R) um ein Lager senkrecht über der Mitte der
+# Sehne (über dem Kopf), 22 cm nach außen versetzt: flacher Bogen, in der Mitte etwas tiefer.
+LCP_X0, LCP_X1 = 0.24, 0.15
+LCP_R, LCP_EXT = 0.95, 0.30
+
+
+def lcp_line(s):
+    return [0.0, CPM_Y0 - s, CPM_Z]
+
+
+def lcp_travel():
+    p = cpm_body()
+
+    def put(s):
+        g = lcp_line(s)
+        q = p
+        for sd, sx in (('L', 1), ('R', -1)):
+            q = CA['arm_exact'](q, sd, [sx * LCP_X1, g[1], g[2]], [sx, 0.3, -1.0])
+        w = messung.winkel(q, ROOT0)[0]
+        return max(w['ellbogenR'], w['ellbogenL'])
+    lo, hi = 0.0, 0.9
+    for _ in range(25):
+        s = (lo + hi) / 2
+        lo, hi = (s, hi) if put(s) > 10 else (lo, s)
+    return round(s, 4)
+
+
+LCP_S = lcp_travel()
+
+
+def lcp_pivot(sx):
+    a = [sx * LCP_X0] + lcp_line(0.0)[1:]
+    b = [sx * LCP_X1] + lcp_line(LCP_S)[1:]
+    v = [b[i] - a[i] for i in range(3)]
+    c = math.sqrt(sum(x * x for x in v)) / 2
+    m = [(a[i] + b[i]) / 2 for i in range(3)]
+    h = math.sqrt(LCP_R ** 2 - c * c)
+    return [m[0], m[1], m[2] + h], a, b
+
+
+def lcp_bearing(sx):
+    P, a, b = lcp_pivot(sx)
+    ax = [b[1] - a[1], -(b[0] - a[0])]
+    m = math.hypot(*ax)
+    ax = [ax[0] / m, ax[1] / m]
+    if ax[0] * sx < 0:
+        ax = [-ax[0], -ax[1]]
+    return [P[0] + 0.22 * ax[0], P[1] + 0.22 * ax[1], P[2]]
+
+
+def lcp_grip(sx, e):
+    P, a, b = lcp_pivot(sx)
+    ra = [a[i] - P[i] for i in range(3)]
+    rb = [b[i] - P[i] for i in range(3)]
+    ang = math.acos(max(-1.0, min(1.0, sum(ra[i] * rb[i] for i in range(3)) / LCP_R ** 2)))
+    t = ang * e
+    s0, s1 = math.sin(ang - t) / math.sin(ang), math.sin(t) / math.sin(ang)
+    return [P[i] + s0 * ra[i] + s1 * rb[i] for i in range(3)]
+
+
+def lcp_horn(sx, g):
+    B = lcp_bearing(sx)
+    d = [B[i] - g[i] for i in range(3)]
+    m = math.sqrt(sum(x * x for x in d))
+    return [B[i] + LCP_EXT * d[i] / m for i in range(3)]
+
+
+def lcp_pose(e):
+    e = round(e, 4)
+    p = cpm_body()
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = lcp_grip(sx, e)
+        pole = [sx, 0.6 * (1 - e) + 0.3 * e, -0.6 * (1 - e) - 1.0 * e]
+        p = CA['arm_exact'](p, sd, g, pole)
+        h = lcp_horn(sx, g)
+        pts.update({'G%sx' % sd: g[0], 'G%sy' % sd: g[1], 'G%sz' % sd: g[2],
+                    'H%sx' % sd: h[0], 'H%sy' % sd: h[1], 'H%sz' % sd: h[2]})
+    p = CA['twist_arms'](p, -90)
+    return dict(p, **pts)
+
+
+_LCP, _LCP_KEYS = _updown(lcp_pose, 24, 5, 38)
+_LCP['P'] = lcp_pose(0.0)
+_LCP_KEYS = _LCP_KEYS + [('P', 5)]
+mv('ex-leverage-chest-press', _LCP,
+   ('Hebelmaschine Brustpresse mit je einer 20-kg-Scheibe: Sitz 40 cm, Rücken an der Lehne (10° zurück); Obergriff an '
+    'den waagerechten Griffen neben der unteren Brust (87 cm, 24 cm neben der Mitte), Ellbogen hinten außen.',
+    {'O': 'Drücken: Griffe im flachen Bogen nach vorn und zueinander (vorn 15 cm neben der Mitte), bis die Ellbogen '
+          '10° gebeugt sind.',
+     'O2': 'Kurz halten.',
+     'D37': 'Zurück, bis die Griffe neben der Brust sind; Scheiben setzen nicht ab.'},
+    'Rücken an der Lehne, Schultern.',
+    'Schultern rollen nach vorn; Ellbogen durchgestreckt.'),
+   seq_of(_LCP_KEYS),
+   {'cam': [-2.7, -0.7, 1.35], 'target': [0.0, -0.25, 0.95], 'lens': 32},
+   props=G.hebel_brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
+                             {'L': [round(v, 4) for v in lcp_bearing(1)],
+                              'R': [round(v, 4) for v in lcp_bearing(-1)]}))

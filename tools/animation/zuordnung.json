@@ -2338,7 +2338,7 @@
   "motion": "m-levator"
  },
  "ex-leverage-chest-press": {
-  "motion": "m-machine-press-wide"
+  "motion": "a-leverage-chest-press"
  },
  "ex-leverage-deadlift": {
   "motion": "a-leverage-deadlift"
