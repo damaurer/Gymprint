@@ -17,7 +17,7 @@ Fersen 120 cm, Fußspitzen gerade, Knie gestreckt.
 
 ## Ablauf (Clip 6,0 s)
 
-1. **Beugen (0,0–2,0 s):** Rumpf bis 100° vor, Hände legen 30 cm vor der Fußlinie auf den Boden.
+1. **Beugen (0,0–2,0 s):** Rumpf bis 107° vor, Hände legen 30 cm vor der Fußlinie flach auf den Boden.
 2. **Halten (2,0–4,5 s).**
 3. **Aufrichten (4,5–6,0 s):** Hände an die Oberschenkel, hochschieben.
 
@@ -25,7 +25,7 @@ Fersen 120 cm, Fußspitzen gerade, Knie gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 75 cm | Boden | Bogen |
+| Hände | 65 cm | Boden, 30 cm vor der Fußlinie | Bogen |
 
 ## Bleibt ruhig
 

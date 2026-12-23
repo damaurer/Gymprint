@@ -4194,3 +4194,67 @@ mv('ex-standing-pancake-good-morning', _SPG,
    seq_of(_SPG_KEYS),
    {'cam': [-2.4, -2.4, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 32}, ground='none',
    soll={'A': {'knieR': (2, 2), 'fussabstand': (90, 2)}, 'O': {'rumpf': (90, 2), 'knieR': (2, 2)}})
+
+
+# ---------- #2573 Pancake-Dehnung im Stand ----------
+# Sehr weiter Stand (Fersen 120 cm, Fußspitzen gerade, Knie gestreckt; st_body mit Knie 2°); der Rumpf neigt bis 100°
+# vor, die Hände legen 30 cm vor der Fußlinie flach auf den Boden; zum Aufrichten schieben sich die Hände an den
+# Oberschenkeln hoch.
+def stp_body(lean, hy):
+    return OL['st_body'](2.0, round(lean, 3), 0.60, 0.0, round(hy, 4))
+
+
+STP_LEAN = 101.0                                # Rumpf 107°: Hände flach am Boden 30 cm vor der Fußlinie
+
+
+def stp_hang(p):
+    """Arme hängen gestreckt senkrecht."""
+    for sd, sx in (('L', 1), ('R', -1)):
+        for b in ('upperarm', 'forearm'):
+            p[b + sd] = dir_to(b + sd, [sx * 0.05, 0.0, -1.0])
+        p['hand' + sd] = dir_to('hand' + sd, [sx * 0.05, -0.05, -1.0])
+    return p
+
+
+def stp_floor(e):
+    from ablauf_lib import hand_to
+    p = stp_body(STP_LEAN * e, 0.10 * e)
+    if e < 1.0:
+        return stp_hang(p)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * 0.18, -0.30, 0.072], (sx * 0.6, 0.4, 0.2), hand=[sx * 0.05, -1.0, -0.03])
+    return p
+
+
+def stp_thigh(e, u):
+    """Aufrichten mit den Händen am Oberschenkel, u = Stelle am Oberschenkel (0 Knie, 1 Hüfte)."""
+    from ablauf_lib import hand_to
+    from lib import fk
+    p = stp_body(STP_LEAN * e, 0.10 * e)
+    f = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        h, k = f['thigh' + sd]
+        m = [k[i] + u * (h[i] - k[i]) for i in range(3)]
+        p = hand_to(p, sd, [m[0] - sx * 0.02, m[1] - 0.08, m[2]], (sx * 0.8, 0.5, 0.0), hand=[sx * 0.3, -0.3, -1.0])
+    return p
+
+
+def stp_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, stp_floor(min(0.97, c(f / 44)))) for f in (0, 12, 24, 36)]
+    keys += [(48, 'O', stp_floor(1.0)), (108, 'O2', stp_floor(1.0)),
+             (118, 'R1', stp_thigh(0.6, 0.3)), (130, 'R2', stp_thigh(0.25, 0.7))]
+    return timed(keys, 144)
+
+
+_STP, _STP_KEYS = stp_poses()
+mv('ex-standing-pancake', _STP,
+   ('Sehr weiter Stand: Fersen 120 cm, Fußspitzen gerade, Knie gestreckt; Arme hängen.',
+    {'U24': 'Der Rumpf neigt sich mit geradem Rücken zwischen die Beine.',
+     'O': 'Unten: Rumpf 107° vor, Hände flach auf dem Boden 30 cm vor der Fußlinie; halten.',
+     'R1': 'Aufrichten: die Hände an die Oberschenkel und hochschieben.'},
+    'Füße, Knie gestreckt.',
+    'Wippen.'),
+   seq_of(_STP_KEYS),
+   {'cam': [-2.4, -2.4, 0.80], 'target': [0.0, -0.05, 0.65], 'lens': 32}, ground='none',
+   soll={'A': {'knieR': (2, 2), 'fussabstand': (120, 2)}, 'O': {'rumpf': (107, 3), 'knieR': (2, 2)}})

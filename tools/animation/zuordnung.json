@@ -4066,7 +4066,7 @@
   "motion": "m-wrist-curl-behind"
  },
  "ex-standing-pancake": {
-  "motion": "m-standing-pancake"
+  "motion": "a-standing-pancake"
  },
  "ex-standing-pancake-good-morning": {
   "motion": "a-standing-pancake-good-morning"
