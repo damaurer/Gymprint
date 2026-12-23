@@ -2521,3 +2521,19 @@ mv('ex-preacher-curl-externally-rotated', _PRE,
    seq_of(_PRE_SEQ), cam_front_right(45, 1.10, target=(0.0, -0.40, 0.95)),
    props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
    soll=PRR_SOLL)
+
+
+# ---------- #2869 Preacher Curl innenrotiert ----------
+_PRI, _PRI_SEQ = track(lambda v: prr_pose(v, -20.0, 0.30, -15.0), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-preacher-curl-internally-rotated', _PRI,
+   ('Scott-Bank: Sitz 64 cm, Oberkörper 20° vor und 20° nach rechts gedreht; rechter Oberarm der Länge nach nahe der '
+    'Polstermitte, der Ellbogen zeigt etwas nach außen; linke Hand auf dem Polster; Kurzhantel 10 kg im Untergriff, '
+    'Ellbogen 15°, Hantel 85 cm.',
+    {'O': 'Ellbogen beugt 15 → 125°, der Unterarm leicht nach innen geneigt; die Hantel steigt im Bogen bis 132 cm; '
+          'kurz halten.',
+     'A': 'Senken bis 15° vor der Streckung; der Rumpf bleibt gedreht.'},
+    'Drehung des Rumpfs, Oberarm auf dem Polster.', 'Füße flach am Boden.'),
+   seq_of(_PRI_SEQ), cam_front_right(45, 1.10, target=(0.0, -0.40, 0.95)),
+   props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 85), 'tol': 3}},
+         'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 132), 'tol': 3}}})

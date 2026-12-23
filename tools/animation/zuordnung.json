@@ -2962,7 +2962,7 @@
   "motion": "a-preacher-curl-externally-rotated"
  },
  "ex-preacher-curl-internally-rotated": {
-  "motion": "m-curl-preacher-one-in"
+  "motion": "a-preacher-curl-internally-rotated"
  },
  "ex-preacher-hammer-dumbbell-curl": {
   "axis": "y",
