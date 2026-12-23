@@ -1053,3 +1053,113 @@ mv('ex-db-kickback', _DK,
    soll={'A': {'ellbogenR': (90, 2), 'rumpf': (75, 2), 'knieR': (20, 2), 'schulterR': (None, None, 104),
                'griffR': (None, None, 71)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 104)}})
+
+
+# ---------- #2745 Negativbank: enges Drücken zum Skull Crusher ----------
+# Hantelbank −15° (Kopf tiefer), Beine unter den Rollen eingehakt (wie ablauf_chest_fly #1981), Rücken und Kopf liegen
+# auf dem Polster (bench_body). Langhantel (leicht) im Obergriff, Handmitten 40 cm. Arme senkrecht; Ellbogen beugen bis
+# die Stange 3 cm über der Stirn liegt (Oberarme neigen sich dabei 22° zu den Füßen, Ellbogen 134°), dann schwenken die
+# Oberarme zum Rumpf und die Stange gleitet über das Gesicht zur unteren Brust; drücken. Kamera vorn rechts (Scheiben
+# verdecken im Profil Kopf und Stange).
+DC_PIVOT = (0.05, 0.44)
+DC_EXTRA, DC_LIFT, DC_NECK = 6.0, -0.004, 20.0
+
+
+def dc_body():
+    base = CX['lying'](-15, DC_PIVOT, feet='hook')
+    p = bench_body(-15, DC_PIVOT, DC_EXTRA, DC_LIFT, DC_NECK)
+    for k in ('thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR'):
+        p[k] = base[k]
+    return p
+
+
+def dc_rollen():
+    a = joint(CX['lying'](-15, DC_PIVOT, feet='hook'), 'footR')
+    return (a[1] - 0.075, a[2] + 0.07)
+
+
+DC_GX = 0.20
+DC_FORE = (0.80, 0.594)                  # Stangenmitte 3 cm über der Stirn (Stirn 55 cm hoch bei y 0,80)
+DC_CHEST = (0.37, 0.61)                  # Stangenmitte an der unteren Brust (Brust 59 cm hoch)
+
+
+def dc_bar(p):
+    g = [(world(grip(p, 'L'))[i] + world(grip(p, 'R'))[i]) / 2 for i in range(3)]
+    return dict(p, BBx=0.0, BBy=round(g[1], 4), BBz=round(g[2], 4))
+
+
+def dc_arc(elbow, tilt):
+    """Oberarme um tilt Grad aus der Senkrechten zu den Füßen geneigt, Unterarme um elbow zum Kopf gebeugt."""
+    a = math.radians(tilt)
+    return dc_bar(axis_arms(dc_body(), elbow, DC_GX, u=[0.0, -math.sin(a), math.cos(a)], bend=[0.0, 1.0, 0.0]))
+
+
+def dc_solve():
+    """Ellbogen und Neigung der Oberarme, bei denen die Stange über der Stirn (DC_FORE) liegt (Newton)."""
+    x = [130.0, 20.0]
+    for _ in range(12):
+        q = dc_arc(*x)
+        r = [q['BBy'] - DC_FORE[0], q['BBz'] - DC_FORE[1]]
+        J = []
+        for k in range(2):
+            d = list(x)
+            d[k] += 0.5
+            qq = dc_arc(*d)
+            J.append([(qq['BBy'] - q['BBy']) / 0.5, (qq['BBz'] - q['BBz']) / 0.5])
+        det = J[0][0] * J[1][1] - J[1][0] * J[0][1]
+        x = [x[0] - (r[0] * J[1][1] - r[1] * J[1][0]) / det, x[1] - (J[0][0] * r[1] - J[0][1] * r[0]) / det]
+    return x
+
+
+DC_E1, DC_T1 = 134.4283, 21.9212          # dc_solve()
+
+
+def dc_crush(e):
+    return dc_arc(round(DC_E1 * e, 3), round(DC_T1 * e, 3))
+
+
+def dc_glide(t):
+    p = dc_body()
+    F = dc_crush(1.0)
+    c = 0.5 - 0.5 * math.cos(math.pi * t)
+    y = F['BBy'] + (DC_CHEST[0] - F['BBy']) * c
+    z = F['BBz'] + (DC_CHEST[1] - F['BBz']) * c + 0.04 * math.sin(math.pi * c)
+    for sd, sx in (('L', 1), ('R', -1)):
+        pole = CX['_norm']([sx * (0.1 + 0.2 * c), -c, 1.0 - 1.5 * c])
+        p = CA['arm_exact'](p, sd, [sx * DC_GX, y, z], pole)
+    return dict(p, BBx=0.0, BBy=round(y, 4), BBz=round(z, 4))
+
+
+def dc_press(e):
+    return press_pose(dc_body(), round(1 - e, 4), DC_GX, DC_CHEST)
+
+
+def dc_keys():
+    n1, n2, n3, n4 = s(1.2), s(1.2), s(1.4), s(0.6)
+    keys = []
+    for f in range(0, n1, max(1, n1 // 5)):
+        keys.append((f, 'A' if f == 0 else 'S%d' % f, dc_crush(round(0.5 - 0.5 * math.cos(math.pi * f / n1), 4))))
+    t0 = n1
+    for f in range(0, n2, max(1, n2 // 5)):
+        keys.append((t0 + f, 'F' if f == 0 else 'G%d' % (t0 + f), dc_glide(round(f / n2, 4))))
+    t0 += n2
+    for f in range(0, n3, max(1, n3 // 5)):
+        keys.append((t0 + f, 'C' if f == 0 else 'P%d' % (t0 + f), dc_press(round(0.5 - 0.5 * math.cos(math.pi * f / n3), 4))))
+    t0 += n3
+    keys.append((t0, 'T', dc_press(1.0)))
+    return timed(keys, t0 + n4)
+
+
+_DC, _DC_KEYS = dc_keys()
+mv('ex-decline-close-grip-bench-to-skull-crusher', _DC,
+   ('Negativbank −15° (Kopf tiefer), Beine unter den Rollen eingehakt; Rücken und Kopf auf dem Polster; leichte '
+    'Langhantel im Obergriff, Handmitten 40 cm; Arme senkrecht, Stange über der Brust.',
+    {'F': 'Ellbogen beugen, die Stange im Bogen bis 3 cm über die Stirn.',
+     'C': 'Oberarme schwenken zum Rumpf, die Stange gleitet über das Gesicht zur unteren Brust.',
+     'T': 'Drücken bis zur Streckung; oben kurz halten.'},
+    'Rumpf und Kopf auf der Bank, Beine eingehakt.', 'Rücken und Kopf auf der Bank.'),
+   seq_of(_DC_KEYS),
+   {'cam': [-2.3, -1.3, 1.40], 'target': [0.0, 0.45, 0.60], 'lens': 36},
+   props=G.hantelbank(-15, 0.0, DC_PIVOT, rollen=dc_rollen()) + G.langhantel('BB', scheibe=LIGHT_PLATE),
+   soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3)}, 'F': {'griffR': (None, None, 59)},
+         'C': {'griffR': (None, None, 61)}, 'T': {'ellbogenR': (0, 3)}})
