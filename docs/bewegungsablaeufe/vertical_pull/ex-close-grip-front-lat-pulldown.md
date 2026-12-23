@@ -17,7 +17,7 @@ Sitz mit Knierollen, Obergriff Handmitten 35 cm; Oberkörper 30° zurück, Hohlk
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Ziehen (0,0–1,3 s):** Stange 167 → 104 cm, berührt die obere Brust; Ellbogen nach unten hinten.
+1. **Ziehen (0,0–1,3 s):** Stange 163 → 104 cm, berührt die obere Brust; Ellbogen nach unten hinten.
 2. **Halten (1,3–2,3 s):** Schulterblätter zusammen.
 3. **Zurück (2,3–4,0 s):** bis zur vollen Streckung.
 
@@ -25,7 +25,7 @@ Sitz mit Knierollen, Obergriff Handmitten 35 cm; Oberkörper 30° zurück, Hohlk
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 167 cm | 104 cm | senkrecht |
+| Stange | 163 cm | 104 cm | senkrecht |
 
 ## Bleibt ruhig
 

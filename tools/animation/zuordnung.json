@@ -911,7 +911,7 @@
   "motion": "m-tri-close-press"
  },
  "ex-close-grip-front-lat-pulldown": {
-  "motion": "m-pulldown-close-lean"
+  "motion": "a-close-grip-front-lat-pulldown"
  },
  "ex-close-grip-lat-pull-down": {
   "motion": "m-pulldown"

@@ -724,10 +724,10 @@ def lz_set(p, bar, gx, pole, grip='ober'):
     return dict(p, LBx=bar[0], LBy=bar[1], LBz=bar[2])
 
 
-def lz_props(pose_a, aufsatz=None):
+def lz_props(pose_a, aufsatz=None, saeule=0.45):
     a = [0.0, LZ_VORN, 2.25]
     b = [pose_a['LBx'], pose_a['LBy'], pose_a['LBz']]
-    return G.latzug(LZ_VORN, LZ_SEAT, pt='LB', l0=round(math.dist(a, b), 4), aufsatz=aufsatz)
+    return G.latzug(LZ_VORN, LZ_SEAT, pt='LB', l0=round(math.dist(a, b), 4), aufsatz=aufsatz, saeule=saeule)
 
 
 # ---------- #2660 Enger Bizeps-Latzug ----------
@@ -847,3 +847,36 @@ mv('ex-chinup', _CU,
    props=G.klimmzugstange(0.0),
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)},
          'O': {'ellbogenR': (148, 4), 'schulterR': (None, None, 214)}})
+
+
+# ---------- #2663 Enges Latziehen zur Brust, 30° zurückgelehnt ----------
+def lz_moves(lean, gx, end, pole, grip='ober'):
+    """Latziehen: Körper lean (negativ = zurück), Griffe gx neben der Mitte, Stange senkrecht über dem Anfang …
+    end = (vor den Schultergelenken, Höhe) der Stangenmitte unten."""
+    body = lz_body(lean)
+    top = lz_top(body, gx)
+    S = _sh_mid(body)
+
+    def at(e):
+        e = round(e, 4)
+        b = [0.0, S[1] - end[0], end[1]]
+        bar = [top[i] + (b[i] - top[i]) * e for i in range(3)]
+        return lz_set(body, bar, gx, pole, grip)
+    return at, top, S
+
+
+_CGF_at, CGF_TOP, CGF_S = lz_moves(-30.0, 0.175, (0.12, 1.04), lambda sx: [sx * 0.4, 0.3, -1.0])
+_CGF, _CGF_KEYS = _updown(_CGF_at, 31, 24, 41)
+mv('ex-close-grip-front-lat-pulldown', _CGF,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen, Füße flach; Oberkörper 30° zurück, Brust raus; '
+    'Obergriff an der Latzugstange, Handmitten 35 cm, Arme gestreckt (Stange 163 cm).',
+    {'O': 'Ziehen: Ellbogen nach unten hinten, Stange an die obere Brust (104 cm).',
+     'O2': 'Halten, Schulterblätter zusammen.',
+     'D63': 'Zurück bis zur vollen Streckung.'},
+    'Oberkörper bleibt bei 30°.',
+    'Mit dem Oberkörper wippen.'),
+   seq_of(_CGF_KEYS),
+   {'cam': [-3.2, -0.30, 1.40], 'target': [0.0, -0.10, 1.20], 'lens': 32},
+   props=lz_props(_CGF['A'], saeule=0.80),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-30, 3), 'griffR': (None, None, 163)},
+         'O': {'griffR': (None, None, 104)}})

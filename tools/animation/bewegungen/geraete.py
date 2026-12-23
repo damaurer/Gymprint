@@ -196,17 +196,18 @@ def stuhl_vorn(lehne):
 LATZUG_SITZ_T = 0.35      # Sitz 40 cm breit, 35 cm tief
 
 
-def latzug(vorn_y, sitz=0.48, rolle_u=None, pt=None, l0=None, aufsatz=None, last=6, seil_id='latseil'):
+def latzug(vorn_y, sitz=0.48, rolle_u=None, pt=None, l0=None, aufsatz=None, last=6, seil_id='latseil', saeule=0.45):
     """Latzugstation, Blick der sitzenden Person nach vorn (−y). vorn_y = Sitzvorderkante, sitz = Sitzhöhe
     (verstellbar 40–55 cm); rolle_u = Unterkante der Knierollen (sonst 3 cm über dem Oberschenkel einer sitzenden
     Figur, sitz + 0,18). Knierollen Ø 12 × 20 cm quer, 13 cm hinter der Sitzvorderkante; Säule mit Stapel
     hinter dem Sitz, Ausleger bis zur Umlenkrolle 230 cm hoch über der Sitzvorderkante, Stange 120 cm in Ruhe 185 cm.
     pt: Pose-Punkt, an dem der Aufsatz hängt (Seil von der Rolle dorthin, 1:1 mit dem Stapel, l0 = Seillänge der
-    Ausgangslage, oberste last Platten folgen); aufsatz: Requisiten des Aufsatzes (sonst Latzugstange in Ruhe)."""
+    Ausgangslage, oberste last Platten folgen); aufsatz: Requisiten des Aufsatzes (sonst Latzugstange in Ruhe);
+    saeule: Abstand der Säulenmitte hinter der Sitzhinterkante (weiter weg, wenn sich die Figur weit zurücklehnt)."""
     y0, y1 = vorn_y, vorn_y + LATZUG_SITZ_T
     ru = sitz + 0.18 if rolle_u is None else rolle_u
     ry, rz = y0 + 0.13, ru + 0.06
-    sy = y1 + 0.45                                   # Säule (Mitte) hinter dem Sitz
+    sy = y1 + saeule                                 # Säule (Mitte) hinter dem Sitz
     out = [quader(-0.20, 0.20, y0, y1, sitz - 0.07, sitz, POLSTER),                   # Sitz
            quader(-0.03, 0.03, y0 + 0.12, y0 + 0.20, 0.04, sitz - 0.07, SCHWARZ),     # Sitzstütze
            quader(-0.04, 0.04, y0 + 0.12, sy, 0.0, 0.06, SCHWARZ),                    # Längsträger am Boden
