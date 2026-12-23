@@ -15,7 +15,7 @@ senkrecht gegen die Stange strecken.
 ## Ausgangsposition
 
 Rückenlage zwischen den Scheiben, Stange über den Hüftbeugen (Stangenmitte 22,5 cm, liegt auf dem Becken); Knie 90°,
-Fersen 35 cm vor dem Gesäß; Hände halten die Stange 60 cm auseinander.
+Fersen 60 cm vor den Hüftgelenken; Hände halten die Stange 60 cm auseinander.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 

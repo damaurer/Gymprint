@@ -266,7 +266,7 @@
   "motion": "a-barbell-full-squat"
  },
  "ex-barbell-glute-bridge": {
-  "motion": "m-glute-bridge-bar"
+  "motion": "a-barbell-glute-bridge"
  },
  "ex-barbell-guillotine-bench-press": {
   "motion": "m-bench-press-guillotine"

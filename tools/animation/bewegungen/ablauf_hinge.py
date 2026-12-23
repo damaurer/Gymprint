@@ -654,3 +654,63 @@ mv('ex-band-good-morning', _BGM,
    {'cam': [-3.2, 0.10, 0.95], 'target': [0.0, 0.10, 0.85], 'lens': 32},
    props=bgm_props(), ground='floor',
    soll={'A': {'knieR': (10, 3), 'rumpf': (80, 3)}, 'O': {'rumpf': (5, 3), 'knieR': (10, 3)}})
+
+
+# ---------- #2497 Glute Bridge mit Langhantel ----------
+# Rückenlage, Schultergelenke fest 9,5 cm über dem Boden (y = 0, Kopf nach +y); Hüftgelenk gbr_hz hoch, der Rumpf
+# zeigt gerade von der Hüfte zu den Schultern. Füße flach (Sprunggelenke GBR_ANK), Knie 90° unten. Stange (Pose-Punkt
+# BB) über den Hüftbeugen, 12,5 cm über den Hüftgelenken; Hände 60 cm auseinander.
+GBR_SH = 0.150
+GBR_HEAD = -70.0                                # Kopf liegt mit dem Hinterkopf auf
+GBR_BAR = (-0.02, 0.125)
+GBR_PLATE = (0.225, 0.065, '#2456B8')
+
+
+def gbr_trunk(hz, lean):
+    from ablauf_lib import body
+    p = body((0.0, 0.0, 0.9), lean, head=GBR_HEAD)
+    h, sh = joint(p, 'thighR'), joint(p, 'upperarmR')
+    return dict(p, dy=p.get('dy', 0.0) - sh[1], dz=p.get('dz', 0.0) + hz - h[2]), sh[2] - h[2]
+
+
+def gbr_body(hz, ank_y, arms=True):
+    from ablauf_carry import arm_exact
+    from ablauf_lib import ankle_to
+    lean = _bis(lambda l: gbr_trunk(hz, l)[1] + hz - GBR_SH, -150.0, -60.0)
+    p = gbr_trunk(hz, lean)[0]
+    hy = joint(p, 'thighR')[1]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.14, ank_y, 0.088], pole=(sx * 0.1, -1.0, 0.8))
+    bar = [0.0, hy + GBR_BAR[0], hz + GBR_BAR[1]]
+    if arms:
+        for sd, sx in (('L', 1), ('R', -1)):
+            p = arm_exact(p, sd, [sx * 0.30, bar[1], bar[2]], [sx * 0.8, 0.3, 0.5])
+    return dict(p, BBx=0.0, BBy=bar[1], BBz=bar[2])
+
+
+GBR_ANK_Y = -1.1472                             # Knie 90° bei Becken 10 cm (gelöst)
+
+
+def gbr_pose(e):
+    return gbr_body(round(0.10 + 0.18 * e, 4), GBR_ANK_Y)
+
+
+def gbr_props():
+    rel = lambda a: {'at': 'p:BB', 'off': [a, 0.0, 0.0]}
+    return ([G.matte((0.0, -0.45), 'y')] + G.langhantel("BB", scheibe=GBR_PLATE)
+            + [G.rohr(rel(-0.20), rel(0.20), 0.045, G.SCHWARZ, 0.6)])
+
+
+_GBR, _GBR_KEYS = _updown(gbr_pose, 24, 10, 43)
+mv('ex-barbell-glute-bridge', _GBR,
+   ('Rückenlage zwischen den Scheiben, Langhantel mit Polster über den Hüftbeugen (Stangenmitte 22,5 cm); Knie 90°, '
+    'Füße flach; die Hände halten die Stange 60 cm auseinander.',
+    {'U10': 'Das Becken hebt, die Stange hebt mit.',
+     'O': 'Oben: Becken 28 cm, Stange 40 cm; Scheiben 18 cm über dem Boden.',
+     'D61': 'Langsam senken, die Scheiben setzen weich auf.'},
+    'Schultern, Füße, Stange waagrecht.',
+    'Hohlkreuz oben; Abheben der Schultern.'),
+   seq_of(_GBR_KEYS),
+   {'cam': [-2.3, -1.7, 1.45], 'target': [0.0, -0.50, 0.20], 'lens': 32},
+   props=gbr_props(), ground='floor',
+   soll={'A': {'knieR': (90, 3)}})
