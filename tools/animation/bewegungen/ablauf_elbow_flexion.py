@@ -3071,3 +3071,31 @@ mv('ex-seated-two-arm-palms-up-low-pulley-wrist-curl', _WCC,
    + turm_vorn(WCC_ROLLE, 'p:BB', round(math.dist(WCC_ROLLE, [_WCC['A']['BB' + k] for k in 'xyz']), 4), last=1)
    + kabel_stange(),
    soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
+
+
+# ---------- #2890 W-Curl an der Schrägbank ----------
+# Schrägbank Lehne 60°, Sitz 48 cm: Schultern 103 cm. Arme hängen 20° abgespreizt (Hanteln 45 cm); gebeugt wird
+# seitlich nach außen oben (85° aus der Vorwärtsrichtung) bis 110°: Hanteln 96 cm, 34 cm außerhalb der Schultern.
+SW_PIVOT, SW_FLEX, SW_BEND = (0.0, 0.48), 110.0, 85.0
+
+
+def sw_pose(v):
+    p = CX['lying'](60, SW_PIVOT, feet_x=0.22)
+    a = math.radians(SW_BEND)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = curl_arm(p, sd, SW_FLEX * v, 0.0, out=20, bend=[sx * math.sin(a), -math.cos(a), 0.0])
+    return p
+
+
+_SW, _SW_SEQ = track(sw_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-seated-w-curl', _SW,
+   ('Schrägbank, Lehne 60°, Sitz 48 cm: Gesäß in der Ecke, Rücken an der Lehne, Schultergelenke 103 cm; zwei '
+    'Kurzhanteln 8 kg, Arme hängen 20° abgespreizt, Handflächen nach vorn außen (Hanteln 45 cm).',
+    {'O': 'Beide Ellbogen beugen auf 110°, die Hanteln steigen schräg nach außen oben bis 96 cm, 34 cm außerhalb der '
+          'Schultern (W-Form); kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Rücken an der Lehne, Oberarme 20° abgespreizt.', 'Füße flach am Boden.'),
+   seq_of(_SW_SEQ), {'cam': [-1.2, -2.2, 1.2], 'target': [0.0, 0.15, 0.8], 'lens': 40},
+   props=G.hantelbank(60, 0, SW_PIVOT) + dumbbell('L', 8) + dumbbell('R', 8),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 45), 'tol': 3}},
+         'O': {'ellbogenR': SW_FLEX, 'griffR': {'xyz': (-16.5 - 34, None, 96), 'tol': 3}}})
