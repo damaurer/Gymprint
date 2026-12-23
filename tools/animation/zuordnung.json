@@ -1583,7 +1583,7 @@
   "motion": "a-front-pull-narrow"
  },
  "ex-front-pull-wide": {
-  "motion": "m-pulldown-wide"
+  "motion": "a-front-pull-wide"
  },
  "ex-front-rack-carry": {
   "motion": "a-front-rack-carry"

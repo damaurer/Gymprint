@@ -1219,3 +1219,37 @@ mv('ex-front-pull-narrow', _FPN,
    props=lz_props(_FPN['A'], saeule=0.60),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-15, 3), 'griffR': (None, None, 166)},
          'O': {'ellbogenR': (130, 4), 'griffR': (None, None, 110)}})
+
+
+# ---------- #2672 Latziehen breit vor die Brust ----------
+# Wie ex-latpull: Start aufrecht, beim Ziehen lehnt der Oberkörper 15° zurück; Handmitten 85 cm, Ellbogen seitlich
+# nach unten; die Stange geht senkrecht 10 cm vor dem Gesicht vorbei bis vor die obere Brust.
+FPW_GX = 0.425
+FPW_TOP = lz_top(lz_body(0.0), FPW_GX, fwd=0.05)
+FPW_END = (0.10, 1.15)
+
+
+def fpw_pose(e):
+    e = round(e, 4)
+    body = lz_body(-15.0 * min(1.0, e / 0.3))
+    S = _sh_mid(body)
+    b = [0.0, S[1] - FPW_END[0], FPW_END[1]]
+    bar = [FPW_TOP[i] + (b[i] - FPW_TOP[i]) * e for i in range(3)]
+    return lz_set(body, bar, FPW_GX, lambda sx: [sx * 1.0, 0.1, -0.3])
+
+
+_FPW, _FPW_KEYS = _updown(fpw_pose, 31, 7, 48)
+mv('ex-front-pull-wide', _FPW,
+   ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen, Füße flach; Oberkörper senkrecht; Obergriff an der '
+    'Latzugstange, Handmitten 85 cm, Arme gestreckt (Stange 163 cm).',
+    {'O': 'Ziehen: Oberkörper lehnt 15° zurück, Ellbogen seitlich nach unten; die Stange geht senkrecht vor dem Gesicht '
+          'vorbei bis vor die obere Brust (115 cm).',
+     'O2': 'Unten kurz.',
+     'D48': 'Zurück, bis die Arme gestreckt sind; Oberkörper senkrecht.'},
+    'Beine, Becken.',
+    'Schwung; Stange hinter den Kopf.'),
+   seq_of(_FPW_KEYS),
+   {'cam': [-1.7, -3.0, 1.40], 'target': [0.0, -0.10, 1.25], 'lens': 32},
+   props=lz_props(_FPW['A'], saeule=0.60),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'griffR': (None, None, 163)},
+         'O': {'rumpf': (-15, 3), 'griffR': (None, None, 115)}})
