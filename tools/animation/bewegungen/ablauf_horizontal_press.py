@@ -2073,3 +2073,42 @@ mv('ex-decline-push-up', _DPU,
    seq_of(_DPU_KEYS),
    {'cam': [-2.6, -0.9, 0.55], 'target': [0.0, -0.70, 0.35], 'lens': 32},
    props=G.flachbank(0.0, 0.41))
+
+
+# ---------- #2944 Negativ-Bankdrücken an der Multipresse ----------
+# Wie #2941 (dcl_*: Hantelbank −15°, Beine eingehakt, Obergriff 62 cm), aber die Führung hält die Stange senkrecht: Bahn
+# über der unteren Brust, dort wo die Stange unten mit senkrechten Unterarmen aufliegt (DCL_YB, DCL_LOW). Oben so hoch,
+# wie beide Arme gestreckt reichen (Stangenmitte etwas nach links wie bp_level_top).
+def dsm_top():
+    lo, hi = -0.03, 0.03
+    for _ in range(30):
+        dx = (lo + hi) / 2
+        d = bp_reach(_DCL_P, 'L', dx + DCL_GX, DCL_YB) - bp_reach(_DCL_P, 'R', dx - DCL_GX, DCL_YB)
+        lo, hi = (dx, hi) if d > 0 else (lo, dx)
+    return [dx, DCL_YB, min(bp_reach(_DCL_P, 'L', dx + DCL_GX, DCL_YB), bp_reach(_DCL_P, 'R', dx - DCL_GX, DCL_YB))]
+
+
+DSM_TOP = dsm_top()
+
+
+def dsm_pose(e):
+    e = round(e, 4)
+    bar = [DSM_TOP[0] * (1 - e), DCL_YB, DSM_TOP[2] + (DCL_LOW - DSM_TOP[2]) * e]
+    return bp_arms(_DCL_P, bar, DCL_GX, DCL_YB, low=DCL_LOW)
+
+
+_DSM, _DSM_KEYS = _updown(dsm_pose, 34, 5, 24)
+_DSM['P'] = dsm_pose(0.0)
+_DSM_KEYS = _DSM_KEYS + [('P', 9)]
+mv('ex-decline-smith-press', _DSM,
+   ('Hantelbank in Negativstellung (−15°, Kopf tiefer) in der Multipresse, Unterschenkel hinter den Fußrollen '
+    'eingehakt (Knie 90°); Obergriff 62 cm, Stange aus den Haken gedreht über der unteren Brust, Arme gestreckt.',
+    {'O': 'Senken: Stange senkrecht in der Führung auf die untere Brust, Ellbogen abgespreizt, Unterarme senkrecht.',
+     'O2': 'Kurzer Kontakt.',
+     'D44': 'Drücken: senkrecht nach oben, bis die Arme gestreckt sind.'},
+    'Beine eingehakt, Gesäß auf der Bank.',
+    'Gesäß hebt.'),
+   seq_of(_DSM_KEYS),
+   {'cam': [-2.4, -1.3, 1.4], 'target': [0.0, 0.15, 0.65], 'lens': 30},
+   props=G.multipresse(round(DCL_YB, 4), 'BB', scheiben=1)
+   + G.hantelbank(DCL_DEG, 0.0, DCL_PIVOT, rollen=dcl_rolle(_DCL_P)))
