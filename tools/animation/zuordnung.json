@@ -2996,7 +2996,7 @@
  },
  "ex-pull-ups-neutral-grip": {
   "axis": "y",
-  "motion": "m-pullup-neutral"
+  "motion": "a-pull-ups-neutral-grip"
  },
  "ex-pull-ups-on-machine": {
   "motion": "m-pullup-machine"
