@@ -1191,7 +1191,7 @@
   "motion": "a-dragonflag"
  },
  "ex-drop-curl": {
-  "motion": "m-curl-drop"
+  "motion": "a-drop-curl"
  },
  "ex-drop-push": {
   "motion": "a-drop-push"

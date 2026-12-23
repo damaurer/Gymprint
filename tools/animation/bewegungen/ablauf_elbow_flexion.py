@@ -1429,3 +1429,28 @@ mv('ex-drag-curl', _DC,
    seq_of(_DC_SEQ), cam_front_right(35), props=barbell(PLATE_5),
    soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}},
          'O': {'griffR': {'xyz': (None, None, 122 + STAND_DZ), 'tol': 2}}})
+
+
+# ---------- #2829 Drop Curl ----------
+# Beide Ellbogen 90°, Hanteln vor dem Rumpf, Handflächen oben, 20° zueinander geneigt; abwechselnd senkt ein Arm bis
+# zur Streckung und beugt zurück auf 90°, der andere hält.
+def drc_pose(vr, vl):
+    p = ef_stand()
+    p = sc_arm(p, 'R', vr, flex=90.0, turn0=20.0, turn1=20.0, fwd=0.0)
+    return sc_arm(p, 'L', vl, flex=90.0, turn0=20.0, turn1=20.0, fwd=0.0)
+
+
+_DRC, _DRC_SEQ = track(lambda v: drc_pose(*v), ('A', (1.0, 1.0)),
+                       [('RU', 34, (0.0, 1.0)), ('M', 34, (1.0, 1.0)), ('M2', 4, (1.0, 1.0)),
+                        ('LU', 34, (1.0, 0.0)), ('A2', 34, (1.0, 1.0)), ('A', 4, (1.0, 1.0))])
+mv('ex-drop-curl', _DRC,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 10 kg; beide Ellbogen 90° gebeugt, Oberarme am Rumpf, Hanteln '
+    'vor dem Rumpf (115 cm), Handflächen oben, leicht zueinander geneigt.',
+    {'RU': 'Rechts langsam senken bis zur Streckung (82 cm), die linke Hantel bleibt bei 90°.',
+     'M': 'Rechts zurück auf 90°.',
+     'LU': 'Links ebenso senken, rechts hält.',
+     'A2': 'Links zurück auf 90°.'},
+    'Haltende Hantel bei 90°, Oberarme, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_DRC_SEQ), cam_front_right(0), props=dumbbell('L', 10) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': 90, 'ellbogenL': 90, 'griffR': {'xyz': (None, None, 115 + STAND_DZ), 'tol': 4}},
+         'RU': {'ellbogenR': (0, 3), 'ellbogenL': 90, 'griffR': {'xyz': (None, None, 82 + STAND_DZ), 'tol': 4}}})
