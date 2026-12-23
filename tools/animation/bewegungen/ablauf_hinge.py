@@ -3371,3 +3371,40 @@ mv('ex-rack-pulls', _RPL,
    {'cam': [-2.9, -1.7, 1.50], 'target': [0.0, 0.05, 0.70], 'lens': 30},
    props=rd_props(0.40), ground='none',
    soll={'A': {'knieR': (30, 3), 'ellbogenR': (0, 4)}, 'O': {'knieR': (2, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- #2555 Rumänisches Kreuzheben (RDL) ----------
+# Wie Hip Hinge (#2528, lb_pull): Stange mit gestreckten Armen über der Fußmitte, Langhantel 2 × 20-kg-Bumper; Knie
+# 15 → 18°, Becken 28 cm zurück, Rumpf 0 → 80° vor (gemessen; Parameter RL_LEAN).
+RL_LEAN = 76.5
+
+
+def rl_pose(e):
+    e = round(e, 4)
+    return OL['lb_pull'](15.0 + 3.0 * e, RL_LEAN * e, 0.28 * e, gx=0.26)
+
+
+def rl_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, rl_pose(c(f / 53))) for f in (0, 11, 21, 32, 42)]
+    keys.append((53, 'O', rl_pose(1.0)))
+    keys.append((58, 'O2', rl_pose(1.0)))
+    keys += [(f, 'D%d' % f, rl_pose(1 - c((f - 58) / 38))) for f in (66, 73, 81, 88)]
+    keys.append((96, 'T', rl_pose(0.0)))
+    return timed(keys, 106)
+
+
+_RL, _RL_KEYS = rl_poses()
+mv('ex-rdl', _RL,
+   ('Stand, Fersen 30 cm, Knie 15°; Langhantel 2 × 20 kg mit gestreckten Armen vor den Oberschenkeln, Obergriff 52 cm, '
+    'Schulterblätter zurück.',
+    {'U21': 'Hüfte nach hinten, der Rumpf neigt vor; die Stange gleitet an den Oberschenkeln und Knien.',
+     'O': 'Unten: Rumpf 80° vor, Stange an der Mitte des Schienbeins über der Fußmitte; Rücken gerade.',
+     'D73': 'Hüfte nach vorn, die Stange gleitet am Bein hoch.',
+     'T': 'Oben kurz stehen.'},
+    'Kniewinkel, Rücken gerade, Stange am Bein.',
+    'Rundrücken; Stange schwebt weg vom Bein; Scheiben berühren den Boden.'),
+   seq_of(_RL_KEYS),
+   {'cam': [-2.9, -1.6, 1.10], 'target': [0.0, 0.0, 0.70], 'lens': 30},
+   props=G.langhantel('BB', scheibe=RD_PLATE), ground='none',
+   soll={'A': {'knieR': (15, 3)}, 'O': {'rumpf': (80, 3), 'knieR': (18, 3)}})

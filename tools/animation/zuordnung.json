@@ -3090,7 +3090,7 @@
   "motion": "a-rack-pulls"
  },
  "ex-rdl": {
-  "motion": "m-rdl"
+  "motion": "a-rdl"
  },
  "ex-reach-ups": {
   "motion": "a-reach-ups"

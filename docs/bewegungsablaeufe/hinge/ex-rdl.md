@@ -13,7 +13,7 @@ entlang bis unter die Knie senken, bis die Oberschenkelrückseiten stark gedehnt
 
 ## Ausgangsposition
 
-Stand, Fersen 30 cm, Knie 15°; Stange 72 cm vor den Oberschenkeln, Obergriff 52 cm, Arme gestreckt, Schulterblätter
+Stand, Fersen 30 cm, Knie 15°; Stange 85 cm vor den Oberschenkeln (gestreckte Arme), Obergriff 52 cm, Arme gestreckt, Schulterblätter
 zurück.
 
 ## Ablauf (eine Wiederholung 4,4 s)
@@ -28,9 +28,9 @@ zurück.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 72 cm | 35 cm | senkrecht über der Fußmitte |
-| Hüftgelenk | 90 cm | 84 cm, 28 cm hinten | fast waagrecht nach hinten |
-| Schultergelenk | 141 cm | 93 cm, 22 cm vor | Bogen |
+| Stange | 85 cm | 35 cm | senkrecht über der Fußmitte |
+| Hüftgelenk | 93 cm | 88 cm, 28 cm hinten | fast waagrecht nach hinten |
+| Schultergelenk | 144 cm | 95 cm, 17 cm vor | Bogen |
 
 ## Bleibt ruhig
 
@@ -42,4 +42,4 @@ Rundrücken; Stange schwebt weg vom Bein; Scheiben berühren den Boden.
 
 ## Kamera
 
-Profil von rechts, Höhe 90 cm.
+Vorn rechts erhöht (Höhe 110 cm), damit die Scheiben den Rumpf nicht verdecken.
