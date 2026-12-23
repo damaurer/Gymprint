@@ -13,7 +13,8 @@ MODULES = ['arme', 'mobilitaet', 'druecken', 'schulter', 'beine', 'ziehen', 'rum
 ABLAUF = ['ablauf_hip_abduction', 'ablauf_hip_adduction', 'ablauf_knee_extension', 'ablauf_knee_flexion', 'ablauf_calf_raise',
           'ablauf_chest_fly', 'ablauf_carry', 'ablauf_anti_extension', 'ablauf_anti_rotation', 'ablauf_lunge',
           'ablauf_sprint', 'ablauf_rotation', 'ablauf_cardio', 'ablauf_jump', 'ablauf_olympic', 'ablauf_squat',
-          'ablauf_core_flexion', 'ablauf_core_flexion2', 'ablauf_hinge']
+          'ablauf_core_flexion', 'ablauf_core_flexion2', 'ablauf_hinge',
+          'ablauf_horizontal_pull']
 
 
 def soll_pruefen(mid, m, soll):

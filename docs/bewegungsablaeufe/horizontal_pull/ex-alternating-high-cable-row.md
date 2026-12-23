@@ -13,7 +13,7 @@ Schulter, der andere bleibt gestreckt vorn oben; wechseln.
 
 ## Ausgangsposition
 
-Stand mittig, 60 cm vor der Turmlinie, Schrittstellung; beide Arme gestreckt schräg nach vorn oben außen, Hände 180 cm.
+Stand mittig, 60 cm vor der Turmlinie, Schrittstellung; beide Arme gestreckt schräg nach vorn oben außen zu den Rollen, Hände 169 cm.
 
 ## Ablauf (ein Wechsel 3,2 s)
 
@@ -25,7 +25,7 @@ Stand mittig, 60 cm vor der Turmlinie, Schrittstellung; beide Arme gestreckt sch
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Arbeitender Griff | 180 cm | 140 cm, an der Schulter | schräg nach hinten unten |
+| Arbeitender Griff | 169 cm | 140 cm, an der Schulter | schräg nach hinten unten |
 
 ## Bleibt ruhig
 
