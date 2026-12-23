@@ -1346,7 +1346,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-dumbbell-underhand-bench-press": {
-  "motion": "m-db-bench-underhand"
+  "motion": "a-dumbbell-underhand-bench-press"
  },
  "ex-dumbbell-underhand-dead-row": {
   "motion": "a-dumbbell-underhand-dead-row"
