@@ -4378,7 +4378,7 @@
   "motion": "m-row-kb"
  },
  "ex-typewriter-pull-ups": {
-  "motion": "m-pullup-typewriter"
+  "motion": "a-typewriter-pull-ups"
  },
  "ex-underhand-cable-pulldowns": {
   "motion": "m-pulldown-underhand"

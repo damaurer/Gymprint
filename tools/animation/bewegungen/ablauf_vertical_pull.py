@@ -3257,3 +3257,52 @@ mv('ex-towel-superman', _TSM,
            'r': 0.03, 'color': '#E8E4DA'}],
    ground='floor',
    soll={'L': {'ellbogenR': (2, 3)}, 'P': {'griffR': (None, 30, 30)}})
+
+
+# ---------- #2717 Schreibmaschinen-Klimmzüge ----------
+# Obergriff, Handmitten 110 cm. Hoch (Brust an die Stange, Schultergelenke 218 cm, 10 cm hinter der Stange), dann auf
+# Stangenhöhe zur rechten Hand gleiten, bis der linke Arm fast gestreckt ist, hinüber nach links, zurück zur Mitte,
+# absenken.
+TW_GRIPS = grips_bar(1.10)
+TW_Z0 = dead_hang_z(TW_GRIPS)
+TW_SIDE = 0.20
+TW_POLES = {'L': [1.0, 0.1, -0.4], 'R': [-1.0, 0.1, -0.4]}
+
+
+def tw_pose(x, e):
+    e = round(e, 4)
+    return hang((round(x, 4), 0.10 * e, TW_Z0 + (2.18 - TW_Z0) * e), TW_GRIPS, TW_POLES)
+
+
+def tw_poses():
+    def ease(t):
+        return 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, tw_pose(0.0, ease(f / 29))) for f in range(0, 29, 6)]
+    keys.append((29, 'O', tw_pose(0.0, 1.0)))
+    keys += [(29 + f, 'R%d' % (29 + f), tw_pose(-TW_SIDE * ease(f / 24), 1.0)) for f in (8, 16)]
+    keys.append((53, 'R', tw_pose(-TW_SIDE, 1.0)))
+    keys += [(53 + f, 'L%d' % (53 + f), tw_pose(-TW_SIDE + 2 * TW_SIDE * ease(f / 46), 1.0)) for f in (9, 18, 27, 36)]
+    keys.append((99, 'L', tw_pose(TW_SIDE, 1.0)))
+    keys.append((105, 'M105', tw_pose(TW_SIDE * 0.5, 1.0)))
+    keys.append((111, 'M', tw_pose(0.0, 1.0)))
+    keys += [(111 + f, 'D%d' % (111 + f), tw_pose(0.0, ease(1 - f / 33))) for f in (8, 16, 24)]
+    keys.append((144, 'E', tw_pose(0.0, 0.0)))
+    return timed(keys, 144)
+
+
+_TW, _TW_KEYS = tw_poses()
+mv('ex-typewriter-pull-ups', _TW,
+   ('Toter Hang an der Klimmzugstange, Obergriff, Handmitten 110 cm; Schultergelenke 178 cm.',
+    {'O': 'Hoch: beide Arme beugen, Brust an die Stange (Schultergelenke 218 cm).',
+     'R': 'Nach rechts: rechter Ellbogen beugt weiter, linker Arm streckt sich; der Körper gleitet 20 cm nach rechts.',
+     'L': 'Nach links: 40 cm hinüber, bis der rechte Arm gestreckt ist.',
+     'M': 'Zur Mitte.',
+     'E': 'Absenken.'},
+    'Höhe bleibt beim Gleiten; Beine ruhig.',
+    'Absinken beim Gleiten.'),
+   seq_of(_TW_KEYS),
+   {'cam': [-0.4, -4.0, 1.80], 'target': [0.0, 0.0, 1.75], 'lens': 34},
+   props=G.klimmzugstange(0.0, breit=1.40),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 178)},
+         'O': {'schulterR': (None, None, 218)}, 'R': {'ellbogenL': (2, 3), 'schulterR': (-37, None, 218)},
+         'L': {'ellbogenR': (2, 3)}})
