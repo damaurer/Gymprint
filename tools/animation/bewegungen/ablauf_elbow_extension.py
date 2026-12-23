@@ -2811,3 +2811,37 @@ mv('ex-sled-overhead-triceps-extension', _SO2,
    {'cam': [-6.5, 1.6, 1.50], 'target': [0.0, 1.7, 0.75], 'lens': 24},
    props=so2_props(),
    soll={'A': {'ellbogenR': (130, 5), 'rumpf': (20, 2)}, 'O': {'ellbogenR': (0, 3)}})
+
+
+# ---------- #2784 Schnelles Trizepsstrecken über Kopf mit Band ----------
+# Hantelbank flach gestellt, längs unter der Figur; Stand breit über der Bank (Füße beidseits, Sprunggelenke ±32 cm,
+# damit die Beine neben dem Polster stehen), Rücken zum Anker: das Band (rot) liegt um den hinteren Fuß der Bank, zwei
+# Stränge hinter dem Rücken hoch zu den Fäusten. Oberarme senkrecht neben dem Kopf (Ellbogen 170 cm), Hände hinter dem
+# Kopf (150 cm); schnell strecken bis über den Kopf (202 cm: im breiten Stand stehen die Schultern 3 cm tiefer),
+# langsam zurück.
+SBT_FEET = {'L': (0.32, 0.0), 'R': (-0.32, 0.0)}
+SBT_PIVOT = 0.05
+
+
+def sbt_pose(e, low=None):
+    p = st_body(0.0, SBT_FEET)
+    elbow = (SBT_LOW if low is None else low) * (1 - round(e, 4))
+    return axis_arms(p, elbow, 0.15, u=[0.0, 0.0, 1.0], bend=[0.0, 1.0, 0.0], hx=round(0.05 + 0.10 * e, 4))
+
+
+SBT_LOW = bis(lambda a: grip(sbt_pose(0.0, a))[2] - 150.0, 90, 175)
+SBT_ANCHOR_Y = SBT_PIVOT + 0.80                          # hinterer Fuß der Bank
+
+
+_SBT, _SBT_KEYS = _updown(sbt_pose, s(0.3), 0, s(0.9))
+mv('ex-speed-band-overhead-triceps', _SBT,
+   ('Hantelbank flach, längs; Stand breit über der Bank mit dem Rücken zum Anker, Widerstandsband (rot) um den hinteren '
+    'Fuß der Bank, die Stränge hinter dem Rücken hoch; Oberarme senkrecht neben dem Kopf (Ellbogen '
+    f'{joint(_SBT["A"], "forearmR")[2] * 100:.0f} cm), Hände hinter dem Kopf ({grip(_SBT["A"])[2]:.0f} cm).',
+    {'O': f'Schnell strecken bis über den Kopf ({grip(_SBT["O"])[2]:.0f} cm); das Band dehnt sich.',
+     'A': 'Langsam zurück hinter den Kopf.'},
+    'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_SBT_KEYS),
+   {'cam': [-3.0, -1.4, 1.60], 'target': [0.0, 0.15, 1.20], 'lens': 32},
+   props=G.hantelbank(0, 0.0, (SBT_PIVOT, 0.44)) + band_two(SBT_ANCHOR_Y, 0.05, 0.10),
+   soll={'A': {'griffR': (None, None, 150)}, 'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 202)}})
