@@ -894,14 +894,15 @@ CR_Z = 0.68
 CR_BELLY = -0.16                              # Griffmitte 3 cm vor dem Bauch
 
 
-def cr_pose(lean, e, sh):
-    """lean Rumpf vor, e Zug 0…1, sh Schlüsselbeine (−8 vorgezogen … +10 zusammen)."""
+def cr_pose(lean, e, sh, belly=None):
+    """lean Rumpf vor, e Zug 0…1, sh Schlüsselbeine (−8 vorgezogen … +10 zusammen); belly = Griffmitte am Ende (y)."""
+    belly = CR_BELLY if belly is None else belly
     p = retract(rz_body(lean), sh)
     for sd, sx in (('L', 1), ('R', -1)):
         S = joint(p, 'upperarm' + sd)
         L = CA['_arm_len'](sd) - 1e-4
         y0 = S[1] - math.sqrt(L * L - (S[2] - CR_Z) ** 2 - (abs(S[0]) - 0.075) ** 2)
-        t = [sx * 0.075, y0 + (CR_BELLY - y0) * e, CR_Z]
+        t = [sx * 0.075, y0 + (belly - y0) * e, CR_Z]
         p = CA['arm_exact'](p, sd, t, [sx * 0.25, 1.0, -0.3])
     return vgrip_at(p)
 
@@ -1889,3 +1890,20 @@ mv('ex-long-pulley-low-row', _LPL,
    seq_of(_LPL_KEYS),
    {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
    props=rz_props(_LPL['A'], 'p:VC', [_LPL['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props())
+
+
+# ---------- #2621 Enges Rudern am langen Kabelzug ----------
+# Wie #2620, Ellbogen streifen die Rippen: Griff bis an den Bauch (Griffmitte 13 cm vor den Hüftgelenken, die Hände
+# berühren den Bauch); Ellbogen enden 5 cm hinter dem Rücken, dicht neben dem Rumpf.
+_LPN, _LPN_KEYS = _updown(lambda e: cr_pose(0.0, e, 10.0 * e, belly=-0.13), 24, 10, 43)
+mv('ex-long-pulley-narrow', _LPN,
+   ('Ruderzug sitzend mit V-Griff; Fußballen an den Platten, Knie 20°; Rumpf senkrecht; Arme gestreckt, Hände am '
+    'V-Griff 68 cm hoch.',
+    {'O': 'Ziehen: Ellbogen streifen die Rippen und gehen hinter den Rücken; Griff waagerecht bis an den Bauch, '
+          'Schulterblätter zusammen; halten.',
+     'D52': 'Zurück, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Ellbogen abgespreizt.'),
+   seq_of(_LPN_KEYS),
+   {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
+   props=rz_props(_LPN['A'], 'p:VC', [_LPN['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props())

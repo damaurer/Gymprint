@@ -2383,7 +2383,7 @@
   "motion": "a-long-pulley-low-row"
  },
  "ex-long-pulley-narrow": {
-  "motion": "m-cable-row"
+  "motion": "a-long-pulley-narrow"
  },
  "ex-looking-at-ceiling": {
   "motion": "m-looking-ceiling"

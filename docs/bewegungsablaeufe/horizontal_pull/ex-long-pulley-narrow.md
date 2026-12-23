@@ -16,7 +16,8 @@ Wie [Kabelzug Rudern](ex-cablerow.md), Rumpf senkrecht.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Ellbogen streifen die Rippen; Griff zum Bauch.
+1. **Ziehen (0,0–1,0 s):** Ellbogen streifen die Rippen; Griff waagerecht bis an den Bauch (68 cm, Hände
+   berühren den Bauch), Ellbogen 96°, Schulterblätter zusammen.
 2. **Halten (1,0–1,4 s).**
 3. **Zurück (1,4–3,2 s).**
 
@@ -24,7 +25,7 @@ Wie [Kabelzug Rudern](ex-cablerow.md), Rumpf senkrecht.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | vorn | 15 cm hinter dem Rücken, 5 cm neben dem Rumpf | waagrecht |
+| Ellbogen | vorn | 5 cm hinter dem Rücken, dicht neben dem Rumpf (weiter hinten ginge nur mit den Händen im Bauch) | waagrecht |
 
 ## Bleibt ruhig
 
