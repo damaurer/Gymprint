@@ -1821,7 +1821,7 @@
   "motion": "a-hip-raise-lying"
  },
  "ex-hip-thrust": {
-  "motion": "m-hip-thrust"
+  "motion": "a-hip-thrust"
  },
  "ex-hip-thrust-machine": {
   "motion": "a-hip-thrust-machine"

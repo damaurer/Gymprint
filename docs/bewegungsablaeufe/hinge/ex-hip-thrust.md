@@ -19,7 +19,7 @@ Fersen 30 cm, 40 cm vor dem Gesäß. Gesäß 15 cm über dem Boden, Kinn zur Bru
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Drücken (0,0–1,0 s):** über die Fersen, Hüfte streckt 90 → 0°; Becken steigt 15 → 48 cm; der Rumpf schwenkt über die
+1. **Drücken (0,0–1,0 s):** über die Fersen, Hüfte streckt 90 → 0°; Becken steigt 15 → 52 cm; der Rumpf schwenkt über die
    Polsterkante bis waagrecht; Schienbeine stehen oben senkrecht; Blick bleibt nach vorn (Kinn unten).
 2. **Oben (1,0–1,6 s):** Gesäß fest, Rippen unten.
 3. **Senken (1,6–3,2 s).**
@@ -28,8 +28,8 @@ Fersen 30 cm, 40 cm vor dem Gesäß. Gesäß 15 cm über dem Boden, Kinn zur Bru
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 30 cm | 60 cm | senkrecht |
-| Hüftgelenk | 15 cm | 48 cm | Bogen um die Polsterkante |
+| Stange | 28 cm (Scheiben 5 cm über dem Boden) | 65 cm | schräg nach vorn oben (19 cm) |
+| Hüftgelenk | 15 cm | 52 cm | Bogen um die Polsterkante |
 | Schultern | an der Polsterkante | gleich | Drehpunkt |
 
 ## Bleibt ruhig
@@ -42,4 +42,4 @@ Hohlkreuz oben; Kopf in den Nacken; Schultern rutschen über die Bank.
 
 ## Kamera
 
-Profil von rechts, Höhe 50 cm.
+Vorn rechts 40°, Höhe 105 cm (im Profil verdeckt die Scheibe Becken und Rumpf).

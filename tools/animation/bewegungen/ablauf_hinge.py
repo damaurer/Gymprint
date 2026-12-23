@@ -2271,3 +2271,26 @@ mv('ex-hip-thrust-machine', _GD,
    {'cam': [-2.6, -2.6, 0.90], 'target': [0.0, -0.55, 0.45], 'lens': 30},
    props=gd_props(), ground='none',
    soll={'A': {'knieR': (100, 3)}})
+
+
+# ---------- #2532 Hip Thrust mit Langhantel ----------
+# Wie #2512 (ht_body) mit Langhantel (2 × 20-kg-Bumper) und Stangenpolster über den Hüftbeugen, Hände 60 cm.
+def htb_pose(e):
+    return ht_body(round(HT_Z0 + (HT_Z1 - HT_Z0) * e, 4), HT_ANK_Y, ('bar', 0.30))
+
+
+_HTB, _HTB_KEYS = _updown(htb_pose, 24, 14, 38)
+mv('ex-hip-thrust', _HTB,
+   ('Sitz am Boden, Unterkante der Schulterblätter an der Polsterkante einer quer stehenden Flachbank (44 cm); '
+    'Langhantel mit Polster über den Hüftbeugen, Hände 60 cm; Füße flach, Fersen 28 cm; Kinn zur Brust.',
+    {'U10': 'Über die Fersen drücken: die Hüfte streckt, der Rumpf schwenkt über die Polsterkante.',
+     'O': 'Oben: Rumpf waagrecht auf dem Polster, Schienbeine senkrecht; Gesäß fest.',
+     'D54': 'Senken.'},
+    'Schulterblätter auf der Kante, Füße, Kopf (Kinn zur Brust).',
+    'Hohlkreuz oben; Kopf in den Nacken; Schultern rutschen über die Bank.'),
+   seq_of(_HTB_KEYS),
+   {'cam': [-2.3, -2.7, 1.05], 'target': [0.0, -0.45, 0.40], 'lens': 32},
+   props=ht_bench() + G.langhantel('BB', scheibe=DB_PLATE)
+   + [G.rohr({'at': 'p:BB', 'off': [-0.20, 0.0, 0.0]}, {'at': 'p:BB', 'off': [0.20, 0.0, 0.0]}, 0.045, G.POLSTER)],
+   ground='none',
+   soll={'A': {'huefteR': (81, 3)}, 'O': {'huefteR': (7, 3)}})
