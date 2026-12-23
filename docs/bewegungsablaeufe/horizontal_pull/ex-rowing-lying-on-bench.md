@@ -12,11 +12,13 @@ Hohe [Flachbank](../geraete/flachbank.md) auf Blöcken (Polster 70 cm); zwei [Ku
 
 ## Ausgangsposition
 
-Bauchlage längs, Kinn über dem Ende; Arme hängen senkrecht, Hanteln 10 cm über dem Boden.
+Bauchlage längs, Kinn über dem Ende (Schultergelenke 18 cm dahinter, 81 cm hoch); Kurzhanteln 12,5 kg im
+Neutralgriff, Arme hängen senkrecht neben dem Polster (Hände 21 cm neben der Mitte), Griffe 20 cm, Hanteln 14 cm über
+dem Boden.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Ziehen (0,0–0,9 s):** Ellbogen nach oben, Hanteln 10 → 60 cm, neben die Bankkante.
+1. **Ziehen (0,0–0,9 s):** Ellbogen nach oben hinten, Griffe 20 → 60 cm, neben die Bankkante.
 2. **Oben (0,9–1,2 s).**
 3. **Absenken (1,2–3,0 s).**
 
@@ -24,7 +26,7 @@ Bauchlage längs, Kinn über dem Ende; Arme hängen senkrecht, Hanteln 10 cm üb
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 10 cm | 60 cm | senkrecht |
+| Griffe | 20 cm | 60 cm | senkrecht |
 
 ## Bleibt ruhig
 

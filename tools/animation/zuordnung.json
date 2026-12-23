@@ -3268,7 +3268,7 @@
   "motion": "a-row"
  },
  "ex-rowing-lying-on-bench": {
-  "motion": "m-row-prone-bench"
+  "motion": "a-rowing-lying-on-bench"
  },
  "ex-rowing-machine": {
   "motion": "a-rowing-machine"

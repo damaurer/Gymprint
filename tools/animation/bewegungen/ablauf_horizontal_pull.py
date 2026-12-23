@@ -2559,3 +2559,43 @@ mv('ex-row', _ROW_P,
    seq_of(_ROW_K + [('P', 5)]),
    {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.05, 0.80], 'lens': 32},
    props=G.langhantel('BB', scheibe=BR_PLATE))
+
+
+# ---------- #2636 Kurzhantelrudern bäuchlings auf der hohen Flachbank ----------
+# Wie #2623 (Polster 70 cm), Kinn über dem Polsterende: Schultergelenke 18 cm dahinter auf dem Polster; Kurzhanteln
+# (12,5 kg) im Neutralgriff hängen neben dem Polster (Hände 21 cm neben der Mitte, Köpfe außen an der Bankkante).
+LRB_BACK = 0.18
+LRB_GX = 0.21
+LRB_TOP = 0.60
+
+
+def lrb_body():
+    p = lcr_body()
+    return dict(p, dy=p['dy'] + LRB_BACK + 0.08)
+
+
+def lrb_pose(e):
+    e = round(e, 4)
+    p = lrb_body()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    z0 = S[2] - math.sqrt(L * L - (LRB_GX - abs(S[0])) ** 2)
+    z = z0 + (LRB_TOP - z0) * e
+    if e:
+        p = retract(p, 6.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * LRB_GX, S[1], z], [sx * 0.6, 0.6, 0.5])
+    return p
+
+
+_LRB, _LRB_KEYS = _updown(lrb_pose, 22, 7, 43)
+mv('ex-rowing-lying-on-bench', _LRB,
+   ('Hohe Flachbank (70 cm); Bauchlage längs, Kinn über dem Polsterende, Beine gestreckt; Kurzhanteln im Neutralgriff, '
+    'Arme hängen senkrecht neben dem Polster.',
+    {'O': 'Ziehen: Ellbogen nach oben hinten, Hanteln senkrecht hoch neben die Bankkante (Griffe 60 cm); kurz halten.',
+     'D38': 'Absenken, bis die Arme gestreckt hängen.'},
+    'Brust, Beine.',
+    'Kopf heben.'),
+   seq_of(_LRB_KEYS),
+   {'cam': [-2.4, -1.4, 0.70], 'target': [0.0, -0.10, 0.50], 'lens': 32},
+   props=G.flachbank(0.0, LCR_BENCH_Y, oben=LCR_TOP) + [{'t': 'dumbbells', 'axis': 'y'}])
