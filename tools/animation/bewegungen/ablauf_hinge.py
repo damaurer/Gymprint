@@ -4458,3 +4458,32 @@ mv('ex-suitcase-deadlift', _SC,
    {'cam': [-1.2, -3.2, 1.00], 'target': [-0.05, 0.0, 0.70], 'lens': 32},
    props=sc_props(), ground='none',
    soll={'A': {'knieR': (3, 2)}, 'G': {'knieR': (110, 2), 'ellbogenR': (2, 3)}})
+
+
+# ---------- #2578 Sumo-Kreuzheben mit Bändern ----------
+# Sumo mit Fersen 85 cm (su_poses, x 0,425): mit Rumpf 35° und gestreckten Armen liegt die Stange (22,5 cm) bei Becken
+# 44 cm (Knie 100°) in den Händen; oben steht sie 76 cm hoch (Becken 86 cm, Knie 3°). Je Seite ein kurzes Band
+# (schwarz, mittel) über die Stange 40 cm neben der Mitte und unter die hintere Hälfte des gleichseitigen Fußes.
+SU85_LOW = (0.4374, 35.0)
+SU85_TOP = (0.8586, 0.0)
+
+
+def sub_bands():
+    return [{'t': 'line', 'from': {'at': 'p:BB', 'off': [sx * 0.40, 0.0, 0.0]}, 'to': [sx * 0.425, 0.03, 0.005],
+             'r': 0.008, 'color': '#1E2026'} for sx in (-1, 1)]
+
+
+_SUB, _SUB_KEYS = su_poses(SU85_LOW, 46, 10, 50, top=SU85_TOP, x=0.425)
+mv('ex-sumo-deadlift-with-bands', _SUB,
+   ('Langhantel 2 × 20 kg 22,5 cm hoch über der Fußmitte; je Seite ein kurzes Band über die Stange und unter die '
+    'hintere Hälfte des gleichseitigen Fußes, locker. Breiter Stand, Fersen 85 cm, Fußspitzen 45° außen; Hände 35 cm '
+    'auseinander innen an den Beinen, Arme senkrecht, Rumpf 35° vor, Knie über den Füßen.',
+    {'U18': 'Knie und Hüfte strecken gleichzeitig, die Hüfte kommt zur Stange; die Bänder dehnen sich, oben langsamer.',
+     'O': 'Oben: aufrecht, Stange 76 cm, Bänder gespannt.',
+     'D72': 'Absenken, die Knie bleiben über den Füßen.'},
+    'Füße auf den Bändern.',
+    'Knie nach innen.'),
+   seq_of(_SUB_KEYS),
+   {'cam': [-1.9, -3.1, 1.50], 'target': [0.0, 0.0, 0.70], 'lens': 28},
+   props=G.langhantel('BB', scheibe=RD_PLATE) + sub_bands(),
+   ground='none', soll={'A': {'rumpf': (35, 2), 'knieR': (100, 3)}, 'O': {'knieR': (3, 3)}})

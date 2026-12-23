@@ -4165,7 +4165,7 @@
   "motion": "m-sumo-deadlift"
  },
  "ex-sumo-deadlift-with-bands": {
-  "motion": "m-sumo-deadlift-bands"
+  "motion": "a-sumo-deadlift-with-bands"
  },
  "ex-sumo-deadlift-with-chains": {
   "motion": "m-sumo-deadlift-chains"

@@ -17,7 +17,7 @@ Wie [Sumo-Kreuzheben](ex-sumo.md); Bänder 25 cm, locker.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Heben (0,0–1,9 s):** Bänder dehnen sich auf 75 cm, oben langsamer.
+1. **Heben (0,0–1,9 s):** Bänder dehnen sich auf 76 cm (Stange oben 76 cm), oben langsamer.
 2. **Oben (1,9–2,3 s).**
 3. **Absenken (2,3–4,4 s).**
 
@@ -25,7 +25,7 @@ Wie [Sumo-Kreuzheben](ex-sumo.md); Bänder 25 cm, locker.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht |
+| Stange | 22,5 cm | 76 cm | senkrecht |
 | Band | 25 cm | 75 cm | senkrecht |
 
 ## Bleibt ruhig
