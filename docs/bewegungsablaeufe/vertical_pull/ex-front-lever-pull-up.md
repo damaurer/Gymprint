@@ -13,12 +13,14 @@ in gestreckte Arme senken.
 
 ## Ausgangsposition
 
-Gehockter Front Lever wie [Front Lever gehockt](ex-front-lever-tuck.md): Rücken waagrecht 185 cm hoch, Arme gestreckt.
+Gehockter Front Lever wie [Front Lever gehockt](ex-front-lever-tuck.md): Rücken waagrecht 183 cm hoch (Schultergelenke
+45 cm vor der Stange), Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,4 s):** Ellbogen beugen bis 110°, ziehen nach unten zum Becken; Körper bleibt waagrecht und gleitet
-   nach oben an die Stange: Bauch bzw. Becken 5 cm unter der Stange, Schultergelenke 205 cm, 15 cm vor der Stange.
+1. **Ziehen (0,0–1,4 s):** Ellbogen beugen bis 110°, zeigen zu den Füßen; Körper bleibt waagrecht und gleitet unter
+   der Stange hindurch nach oben, bis der Bauch unter der Stange liegt: Schultergelenke 205 cm, 28 cm hinter der Stange
+   (auf der Seite des Kopfes), Becken 23 cm vor der Stange.
 2. **Oben (1,4–1,8 s).**
 3. **Zurück (1,8–3,6 s):** in die gestreckten Arme.
 
@@ -26,7 +28,8 @@ Gehockter Front Lever wie [Front Lever gehockt](ex-front-lever-tuck.md): Rücken
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Becken | 185 cm, 85 cm vor | 220 cm, 5 cm vor | schräg nach oben zur Stange |
+| Becken | 183 cm, 96 cm vor | 205 cm, 23 cm vor | schräg nach oben zur Stange |
+| Schultergelenke | 183 cm, 45 cm vor | 205 cm, 28 cm hinter | unter der Stange hindurch nach oben |
 
 ## Bleibt ruhig
 
@@ -38,4 +41,4 @@ Körper kippt in die Senkrechte.
 
 ## Kamera
 
-Profil von rechts, Höhe 190 cm.
+Profil von rechts, etwas von vorn (15°, damit der Pfosten die Figur nicht verdeckt), Höhe 190 cm.

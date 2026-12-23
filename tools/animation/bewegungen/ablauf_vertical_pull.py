@@ -1086,3 +1086,87 @@ mv('ex-fingerboard-20-mm-edge', _FB,
           G.quader(-0.40, 0.40, FB_WALL, 0.33, 0.0, DH_STEP, G.SCHWARZ)],
    soll={'A': {'ellbogenR': (51, 4), 'schulterR': (None, None, 165)},
          'H': {'ellbogenR': (2, 3), 'knieR': (90, 3), 'schulterR': (None, None, 158), 'hueftR': (None, None, 107)}})
+
+
+# ---------- Front Lever an der Stange (#2669, #2670, #2674 und folgende) ----------
+# Wie bl_pose, aber an der Klimmzugstange (Griffe auf BAR, Handmitten 2·FL_HX, Obergriff). theta 90: Rücken waagrecht,
+# Gesicht nach oben, Füße vorn; phi negativ: Schultern vor der Stange.
+FL_HX = 0.25
+
+
+def fl_pose(theta, phi, hip, knee, hx=FL_HX):
+    from ablauf_lib import body
+    from lib import tilt
+    p = bl_legs(body((0.0, 0.0, 1.0), 0.0, head=0.0), hip, knee)
+    p = tilt(p, gx=-theta)
+    L = CA['_arm_len']('L') - 1e-4
+    r = math.sqrt(L * L - (hx - 0.166) ** 2)
+    f = math.radians(phi)
+    S = [0.0, r * math.sin(f), BAR - r * math.cos(f)]
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] + S[0] - m[0], dy=p['dy'] + S[1] - m[1], dz=p['dz'] + S[2] - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * hx, 0.0, BAR], [sx * 1.0, 0.0, 0.0])
+    return palms(p, (0.0, -1.0, 0.0))
+
+
+def track_at(track, f, pose):
+    for (f0, *a), (f1, *b) in zip(track, track[1:]):
+        if f0 <= f <= f1:
+            t = (f - f0) / (f1 - f0)
+            t = 0.5 - 0.5 * math.cos(math.pi * t)
+            return pose(*[round(a[i] + (b[i] - a[i]) * t, 3) for i in range(len(a))])
+
+
+def fl_free(theta, S, hip, knee, pole, hx=FL_HX):
+    """Wie fl_pose, aber Schultermitte frei bei S (Arme gebeugt, Ellbogen zur Seite pole)."""
+    from ablauf_lib import body
+    from lib import tilt
+    p = bl_legs(body((0.0, 0.0, 1.0), 0.0, head=0.0), hip, knee)
+    p = tilt(p, gx=-theta)
+    m = _sh_mid(p)
+    p = dict(p, dx=p['dx'] + S[0] - m[0], dy=p['dy'] + S[1] - m[1], dz=p['dz'] + S[2] - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * hx, 0.0, BAR], [sx * pole[0], pole[1], pole[2]])
+    return palms(p, (0.0, -1.0, 0.0))
+
+
+# ---------- #2669 Front-Lever-Klimmzug ----------
+# Aus dem gehockten Front Lever (Rücken waagrecht, Schultergelenke 45 cm vor der Stange) zieht die Figur waagrecht
+# zur Stange: die Schultermitte wandert in Polarkoordinaten um die Stange (Winkel linear, der Abstand schrumpft früh,
+# damit der Körper unter der Stange nicht absackt) unter der Stange
+# hindurch bis 28 cm hinter sie auf 205 cm (Ellbogen 110°, zeigen zu den Füßen); das Becken kommt bis 23 cm vor die
+# Stange, der Bauch liegt unter ihr.
+FL_TUCK = (90.0, -48.0, 130.0, 140.0)
+FLP_POLE = (0.4, -1.0, -0.6)
+FLP_END = (0.28, 2.05)
+
+
+def flp_pose(e):
+    e = round(e, 4)
+    a = fl_pose(*FL_TUCK)
+    s0 = _sh_mid(a)
+    v0 = (s0[1], s0[2] - BAR)
+    v1 = (FLP_END[0], FLP_END[1] - BAR)
+    r0, r1 = math.hypot(*v0), math.hypot(*v1)
+    t0, t1 = math.atan2(v0[0], -v0[1]), math.atan2(v1[0], -v1[1])
+    r, t = r1 + (r0 - r1) * (1 - e) ** 3, t0 + (t1 - t0) * e
+    return fl_free(90.0, (0.0, r * math.sin(t), BAR - r * math.cos(t)), FL_TUCK[2], FL_TUCK[3], FLP_POLE)
+
+
+_FLP, _FLP_KEYS = _updown(flp_pose, 34, 10, 43)
+mv('ex-front-lever-pull-up', _FLP,
+   ('Gehockter Front Lever an der Klimmzugstange (225 cm), Obergriff 50 cm: Rücken waagrecht, Gesicht nach oben, '
+    'Arme gestreckt, Schultergelenke 183 cm, 45 cm vor der Stange; Knie über der Brust.',
+    {'O': 'Ziehen: Ellbogen beugen bis 110°, zeigen zu den Füßen; der Körper bleibt waagrecht und gleitet unter der '
+          'Stange hindurch nach oben, bis der Bauch unter der Stange liegt (Schultergelenke 205 cm, 28 cm hinter der '
+          'Stange).',
+     'O2': 'Oben kurz.',
+     'D53': 'Zurück in die gestreckten Arme.'},
+    'Rücken waagrecht, Hocke.',
+    'Hüfte knickt ab; Schwung.'),
+   seq_of(_FLP_KEYS),
+   {'cam': [-3.6, -1.0, 1.90], 'target': [0.0, -0.25, 1.80], 'lens': 40},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-90, 3), 'schulterR': (None, 45, 183)},
+         'O': {'ellbogenR': (110, 4), 'rumpf': (-90, 3), 'schulterR': (None, -28, 205)}})

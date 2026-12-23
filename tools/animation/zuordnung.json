@@ -1568,7 +1568,7 @@
   "motion": "m-leg-swing-front"
  },
  "ex-front-lever-pull-up": {
-  "motion": "m-front-lever-pull"
+  "motion": "a-front-lever-pull-up"
  },
  "ex-front-lever-tuck": {
   "motion": "m-front-lever-tuck"
