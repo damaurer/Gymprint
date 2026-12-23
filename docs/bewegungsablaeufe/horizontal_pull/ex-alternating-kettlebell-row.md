@@ -17,7 +17,7 @@ Wie [Beidarmiges Kettlebell-Rudern](ex-two-arm-kettlebell-row.md).
 
 ## Ablauf (ein Wechsel 3,0 s)
 
-1. **Rechts (0,0–0,9 s):** rechte Kettlebell 20 → 78 cm, Schulterblatt zurück; linke Hand hält die Kettlebell am Boden.
+1. **Rechts (0,0–0,9 s):** rechte Kettlebell 28 → 78 cm, Schulterblatt zurück; linke Hand hält die Kettlebell am Boden.
 2. **Absetzen (0,9–1,5 s).**
 3. **Links (1,5–3,0 s).**
 
@@ -25,7 +25,7 @@ Wie [Beidarmiges Kettlebell-Rudern](ex-two-arm-kettlebell-row.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Arbeitende Kettlebell | 20 cm | 78 cm | Bogen |
+| Arbeitende Kettlebell | 28 cm | 78 cm | Bogen |
 
 ## Bleibt ruhig
 

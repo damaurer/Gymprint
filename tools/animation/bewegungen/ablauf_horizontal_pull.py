@@ -125,3 +125,90 @@ mv('ex-alternating-high-cable-row', _AHC,
    {'cam': [-1.6, -3.4, 1.30], 'target': [0.0, -0.30, 1.20], 'lens': 30},
    props=CX['cable_props'](ahc_pose(0.0, 0.0), AHC_ROLLE[0], AHC_ROLLE[1]),
    soll={'A': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3)}})
+
+
+# ---------- Kettlebell-Rudern vorgebeugt (#2589 und folgende) ----------
+# Fersen 35 cm, Knie 25°, Becken 20 cm hinter den Sprunggelenken; damit die gestreckten Arme den Henkel einer
+# Kettlebell am Boden (Bügelmitte 28 cm, Geräteblatt) erreichen, steht der Rücken gerade und fast waagerecht (KR_LEAN,
+# gemessen Rumpf 89°). Kettlebells hängen senkrecht unter dem Griff (Kugelmitte KR_DROP tiefer), Henkel quer.
+# Zug: Griff vom Boden schräg nach hinten oben an den Bauch (78 cm), Ellbogen nach hinten oben.
+KR_LEAN = 85.07                                # _bis: Arm gestreckt zum Henkel am Boden 12,5 cm neben der Mitte
+KR_HY = 0.20
+KR_R, KR_DROP, KR_HW = 0.105, 0.175, 0.09
+KR_FLOOR = KR_R + KR_DROP                      # Bügelmitte am Boden 28 cm
+KR_VIOLET = '#6B3FA0'
+
+
+def kr_body():
+    return OL['lb_body'](25.0, KR_LEAN, KR_HY, x=0.175, out=10.0)
+
+
+def kr_target(p, sd, e, gx, low=KR_FLOOR):
+    """e = 0 unten (Bügelmitte low senkrecht unter der Schulter, gx neben der Mitte), 1 am Bauch (78 cm)."""
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    H = joint(p, 'thigh' + sd)
+    b = [sx * gx, S[1], low]
+    t = [sx * 0.19, H[1] + 0.40 * (S[1] - H[1]), 0.78]
+    return [b[i] + (t[i] - b[i]) * e for i in range(3)]
+
+
+def kr_arm(p, sd, e, gx, low=KR_FLOOR):
+    sx = 1 if sd == 'L' else -1
+    return CA['arm_exact'](p, sd, kr_target(p, sd, e, gx, low), [sx * 0.35, 0.5 + 0.4 * e, 0.3 + 0.5 * e])
+
+
+def kr_bell(p, sd, name):
+    """Kettlebell name hängt senkrecht unter dem Griff der Hand sd (Henkel quer)."""
+    from ablauf_carry import _grip
+    g = _grip(p, sd)
+    return dict(p, **{name + 'Rx': g[0], name + 'Ry': g[1], name + 'Rz': g[2] - KR_DROP,
+                      name + 'Ax': g[0] - KR_HW, name + 'Ay': g[1], name + 'Az': g[2],
+                      name + 'Bx': g[0] + KR_HW, name + 'By': g[1], name + 'Bz': g[2]})
+
+
+def kr_props(names, color=KR_VIOLET):
+    out = []
+    for n in names:
+        out += [{'t': 'ball', 'r': KR_R, 'pt': n + 'R', 'color': color},
+                G.rohr('p:%sA' % n, 'p:%sB' % n, 0.0165, '#2A2E37'),
+                G.rohr('p:%sA' % n, 'p:%sR' % n, 0.0165, '#2A2E37'),
+                G.rohr('p:%sB' % n, 'p:%sR' % n, 0.0165, '#2A2E37')]
+    return out
+
+
+# ---------- #2589 Wechselseitiges Kettlebell-Rudern ----------
+# Zwei Kettlebells 16 kg (gelb), 25 cm auseinander (Griffe 12,5 cm neben der Mitte). Rechts vom Boden an den Bauch und zurück
+# auf den Boden, die linke Hand hält ihre Kettlebell am Boden; dann links.
+def akr_pose(er, el):
+    p = kr_body()
+    p = kr_arm(p, 'R', round(er, 4), 0.125)
+    p = kr_arm(p, 'L', round(el, 4), 0.125)
+    return kr_bell(kr_bell(p, 'R', 'KR'), 'L', 'KL')
+
+
+def akr_poses():
+    up = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', akr_pose(0.0, 0.0))]
+    keys += [(f, 'R%d' % f, akr_pose(up(f / 22), 0.0)) for f in (7, 14)]
+    keys.append((22, 'RO', akr_pose(1.0, 0.0)))
+    keys.append((29, 'RB29', akr_pose(up(1 - 7 / 14), 0.0)))
+    keys.append((36, 'M', akr_pose(0.0, 0.0)))
+    keys += [(f, 'L%d' % f, akr_pose(0.0, up((f - 36) / 22))) for f in (43, 50)]
+    keys.append((58, 'LO', akr_pose(0.0, 1.0)))
+    keys.append((65, 'LB65', akr_pose(0.0, up(1 - 7 / 14))))
+    return timed(keys, 72)
+
+
+_AKR, _AKR_KEYS = akr_poses()
+mv('ex-alternating-kettlebell-row', _AKR,
+   ('Zwei Kettlebells 16 kg 25 cm auseinander; Fersen 35 cm, Knie 25°, Rücken gerade fast waagerecht; beide Hände am '
+    'Henkel, Kettlebells am Boden.',
+    {'RO': 'Rechts: Kettlebell vom Boden (Bügelmitte 28 cm) an den Bauch (78 cm), Schulterblatt zurück; links hält am Boden.',
+     'M': 'Rechts absetzen.',
+     'LO': 'Links genauso.'},
+    'Becken und Rumpf bleiben ruhig.',
+    'Rumpfdrehung.'),
+   seq_of(_AKR_KEYS),
+   {'cam': [-1.75, 1.75, 0.80], 'target': [0.0, -0.15, 0.55], 'lens': 30},
+   props=kr_props(('KR', 'KL'), OL['KB_YELLOW']))

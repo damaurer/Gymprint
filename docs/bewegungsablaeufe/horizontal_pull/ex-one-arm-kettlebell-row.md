@@ -13,12 +13,12 @@ ziehen, Schulterblatt zurück.
 
 ## Ausgangsposition
 
-Fersen 35 cm, Knie 25°, Oberkörper 70° vor, Rücken gerade; rechte Hand am Henkel, Kettlebell 15 cm vor den Zehen
-(Henkel 20 cm); linke Hand auf dem linken Oberschenkel.
+Fersen 35 cm, Knie 25°, Oberkörper 89° vor (Rücken gerade, fast waagerecht, Becken 20 cm hinter den
+Sprunggelenken); rechte Hand am Henkel, Kettlebell senkrecht unter der Schulter 8 cm vor den Zehen (Bügelmitte 28 cm); linke Hand auf dem linken Oberschenkel.
 
 ## Ablauf (eine Wiederholung 3,0 s je Seite)
 
-1. **Ziehen (0,0–0,9 s):** Henkel 20 → 78 cm an den Bauch, Ellbogen nach hinten.
+1. **Ziehen (0,0–0,9 s):** Henkel 28 → 78 cm an den Bauch, Ellbogen nach hinten.
 2. **Oben (0,9–1,2 s).**
 3. **Absenken (1,2–3,0 s):** bis kurz über den Boden (3 cm).
 
@@ -26,7 +26,7 @@ Fersen 35 cm, Knie 25°, Oberkörper 70° vor, Rücken gerade; rechte Hand am He
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Henkel | 20 cm | 78 cm | Bogen nach hinten oben |
+| Henkel | 28 cm | 78 cm | Bogen nach hinten oben |
 
 ## Bleibt ruhig
 
