@@ -2736,3 +2736,85 @@ mv('ex-rope-climb', _RC,
    props=[{'t': 'line', 'from': [0.0, RC_Y, 5.0], 'to': [0.0, RC_Y, 0.0], 'r': 0.02, 'color': '#C9B48A'},
           G.quader(-0.60, 0.60, RC_Y - 0.06, RC_Y + 0.06, 5.0, 5.12, G.SCHWARZ)],
    soll={'A': {'becken': (None, None, 94)}, 'S': {'becken': (None, None, 143)}})
+
+
+# ---------- #2705 Überzug mit Rudern am Seil ----------
+# Kniestand (ablauf_anti_extension.kneel, Rumpf 15° vor), Kabelturm 70 cm vor den Knien (gedreht, Rolle 210 cm),
+# Trizepsseil (HP rope_props/rope_at). Arme gestreckt nach vorn oben (Hände 150 cm) → Überzug mit gestreckten Armen bis
+# vor die Oberschenkel → Rudern: Ellbogen beugen nach hinten, Hände an die Hüfte → zurück: erst strecken, dann im Bogen
+# nach oben.
+def ror_base():
+    from ablauf_anti_extension import kneel
+    return kneel(0.0, 15.0)
+
+
+ROR_BASE = ror_base()
+ROR_S = joint(ROR_BASE, 'upperarmR')
+ROR_HX = 0.08
+ROR_ROLLE = [0.0, -0.70, 2.10]
+ROR_L = CA['_arm_len']('R') - 1e-4
+
+
+def ror_straight(z):
+    dx = abs(ROR_S[0]) - ROR_HX
+    dz = z - ROR_S[2]
+    return math.sqrt(ROR_L ** 2 - dx * dx - dz * dz)
+
+
+def ror_hand(phase, e):
+    """phase 'p' Überzug (e 0 oben → 1 unten), 'r' Rudern (e 0 unten → 1 an der Hüfte)."""
+    if phase == 'p':
+        a0 = math.atan2(1.50 - ROR_S[2], ror_straight(1.50))
+        a1 = math.atan2(0.60 - ROR_S[2], ror_straight(0.60))
+        a = a0 + (a1 - a0) * e
+        r = math.sqrt(ROR_L ** 2 - (abs(ROR_S[0]) - ROR_HX) ** 2)
+        return [ROR_S[1] - r * math.cos(a), ROR_S[2] + r * math.sin(a)]
+    b0 = ror_hand('p', 1.0)
+    hip = joint(ROR_BASE, 'thighR')
+    b1 = [hip[1] - 0.08, hip[2] + 0.06]
+    return [b0[i] + (b1[i] - b0[i]) * e for i in range(2)]
+
+
+def ror_pose(phase, e):
+    e = round(e, 4)
+    y, z = ror_hand(phase, e)
+    p = ROR_BASE
+    for sd, sx in (('L', 1), ('R', -1)):
+        hx = ROR_HX + (0.10 * e if phase == 'r' else 0.0)
+        p = CA['arm_exact'](p, sd, [sx * hx, y, z], [sx * 0.6, 1.0, -0.3])
+    p = palms(p, GRIP_WANT['neutral']['L'], GRIP_WANT['neutral']['R'])
+    return HP['rope_at'](p, ROR_ROLLE)
+
+
+def ror_poses():
+    def ease(t):
+        return 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'P%d' % f, ror_pose('p', ease(f / 29))) for f in range(0, 29, 6)]
+    keys.append((29, 'P', ror_pose('p', 1.0)))
+    keys += [(29 + f, 'R%d' % (29 + f), ror_pose('r', ease(f / 19))) for f in (6, 12)]
+    keys += [(48, 'R', ror_pose('r', 1.0)), (58, 'R2', ror_pose('r', 1.0))]
+    keys += [(58 + f, 'S%d' % (58 + f), ror_pose('r', ease(1 - f / 22))) for f in (7, 14)]
+    keys.append((80, 'S', ror_pose('p', 1.0)))
+    keys += [(80 + f, 'Z%d' % (80 + f), ror_pose('p', ease(1 - f / 40))) for f in (8, 16, 24, 32)]
+    keys.append((120, 'E', ror_pose('p', 0.0)))
+    return timed(keys, 120)
+
+
+_ROR, _ROR_KEYS = ror_poses()
+mv('ex-rope-pullover-row', _ROR,
+   ('Kniestand 70 cm vor dem Kabelturm (Rolle oben, 210 cm), Trizepsseil; Oberkörper 15° vor, Arme gestreckt nach vorn '
+    'oben, Hände 150 cm.',
+    {'P': 'Überzug: die gestreckten Arme schwenken nach unten, Hände vor die Oberschenkel (60 cm).',
+     'R': 'Rudern: Ellbogen beugen und ziehen nach hinten, Hände an die Hüfte.',
+     'R2': 'Halten.',
+     'S': 'Zurück: erst die Arme strecken …',
+     'E': '… dann im Bogen nach oben.'},
+    'Kniestand, Oberkörper 15° vor.',
+    'Mit dem Oberkörper schwingen.'),
+   seq_of(_ROR_KEYS),
+   {'cam': [-3.4, -0.40, 1.00], 'target': [0.0, -0.30, 0.90], 'lens': 32},
+   props=G.drehen_z90(G.mit_seil(G.kabelturm(ROR_ROLLE, 'rechts', 'p:RC', last=3),
+                                 round(math.dist(ROR_ROLLE, [_ROR['A'][k] for k in ('RCx', 'RCy', 'RCz')]), 4)),
+                      (ROR_ROLLE[0], ROR_ROLLE[1])) + HP['rope_props']('RC') + [G.matte((0.0, 0.10), 'x')],
+   soll={'A': {'griffR': (None, None, 150), 'ellbogenR': (2, 3)}, 'P': {'griffR': (None, None, 60)},
+         'R': {'ellbogenR': (92, 4)}})

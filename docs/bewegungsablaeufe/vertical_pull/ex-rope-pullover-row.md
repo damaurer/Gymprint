@@ -17,7 +17,8 @@ Kniestand 70 cm vor dem Turm, Oberkörper 15° vor; Arme gestreckt nach oben vor
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
-1. **Überzug (0,0–1,2 s):** gestreckte Arme schwenken nach unten, Hände bis vor die Oberschenkel (60 cm).
+1. **Überzug (0,0–1,2 s):** gestreckte Arme schwenken nach unten, Hände bis 60 cm Höhe vor die Oberschenkel (57 cm vor den Knien, weiter
+   reichen gestreckte Arme im Kniestand auf dieser Höhe nicht).
 2. **Rudern (1,2–2,0 s):** Ellbogen beugen und ziehen nach hinten, Hände an die Hüfte.
 3. **Halten (2,0–2,4 s).**
 4. **Zurück (2,4–5,0 s):** erst Arme strecken, dann im Bogen nach oben.
