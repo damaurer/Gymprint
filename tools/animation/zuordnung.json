@@ -899,7 +899,7 @@
   "motion": "m-neck-circles-cw"
  },
  "ex-close-grip-dumbbell-press": {
-  "motion": "m-tri-press-across"
+  "motion": "a-close-grip-dumbbell-press"
  },
  "ex-close-grip-ez-bar-curl": {
   "motion": "m-curl-stand"

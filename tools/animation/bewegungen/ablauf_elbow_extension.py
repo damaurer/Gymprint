@@ -909,3 +909,65 @@ mv('ex-chain-handle-extension', _CH,
    props=G.flachbank(0.0, FB_MID) + [CX['d_griff']('L'), CX['d_griff']('R')] + chain_props(),
    soll={'A': {'ellbogenR': (110, 3), 'griffR': (None, None, 77)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)}})
+
+
+HG = _load('ablauf_hinge')
+HG['_bis'] = CF['_bis']
+
+
+def one_db(p, c, axis=(1.0, 0.0, 0.0), pre='DB', half=0.0675, head=0.10):
+    """Pose-Punkte einer Kurzhantel um die Griffmitte c entlang axis: Griffenden pre+A/B (Griff 13,5 cm), Außenkanten
+    der Köpfe pre+C/D (Köpfe 10 cm lang)."""
+    a = CX['_norm'](list(axis))
+    p = dict(p)
+    for k, sg, d in (('A', 1, half), ('B', -1, half), ('C', 1, half + head), ('D', -1, half + head)):
+        e = [c[i] + sg * d * a[i] for i in range(3)]
+        p.update({pre + k + 'x': round(e[0], 4), pre + k + 'y': round(e[1], 4), pre + k + 'z': round(e[2], 4)})
+    return p
+
+
+def one_db_props(pre='DB', r=0.055):
+    """Kurzhantel 12,5 kg (kurzhantel.md): Griff Ø 33 mm zwischen A und B, Köpfe Ø 11 cm bis C bzw. D."""
+    return [G.rohr('p:%sA' % pre, 'p:%sB' % pre, 0.0165, G.METALL, 0.8),
+            G.rohr('p:%sA' % pre, 'p:%sC' % pre, r, '#24272F'), G.rohr('p:%sB' % pre, 'p:%sD' % pre, r, '#24272F')]
+
+
+# ---------- #2742 Enges Drücken mit einer Kurzhantel ----------
+# Quer über der Flachbank (ablauf_hinge.ht_body): Schultern auf dem Polster, Becken 44 cm, Knie 90°, Füße flach. Eine
+# Kurzhantel (12,5 kg) waagerecht quer über der Brust, die Hände liegen zwischen den Köpfen und drücken nach außen gegen
+# sie; Arme gestreckt; senkrecht bis auf die Brust senken, Ellbogen eng (zu den Füßen hin).
+CD_HZ = 0.44
+
+
+def cd_knee(ank):
+    import messung
+    return messung.winkel(HG['ht_body'](CD_HZ, ank), ROOT0)[0]['knieR']
+
+
+CD_ANK = -1.0251                       # bis(lambda a: cd_knee(a) - 90.0, -1.4, -0.7): Knie 90°
+
+
+def cd_pose(e):
+    p = HG['ht_body'](CD_HZ, CD_ANK)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    y = S[1] - 0.08
+    top = S[2] + math.sqrt((CA['_arm_len']('R') - 2e-3) ** 2 - 0.08 ** 2 - 0.125 ** 2)
+    z = top + (0.66 - top) * (0.5 - 0.5 * math.cos(math.pi * e))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * 0.04, y, z], [sx * 0.25, -1.0, -0.2])
+    return one_db(p, [0.0, y, z + 0.01])
+
+
+_CD, _CD_KEYS = _updown(cd_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-close-grip-dumbbell-press', _CD,
+   ('Quer über der Flachbank: Schultern auf dem Polster, Hüfte gestreckt in Brückenstellung (Becken 44 cm), Knie 90°, '
+    'Füße flach; eine Kurzhantel (12,5 kg) waagerecht quer über der Brust, die Hände liegen zwischen den Köpfen und '
+    f'drücken nach außen gegen sie; Arme gestreckt ({grip(_CD["A"])[2]:.0f} cm).',
+    {'O': 'Senkrecht bis auf die Brust (66 cm), Ellbogen eng zu den Füßen hin.',
+     'A': 'Drücken bis zur Streckung.'},
+    'Becken, Schultern auf dem Polster, Füße.', 'Schultern auf der Bank, Füße am Boden.'),
+   seq_of(_CD_KEYS),
+   {'cam': [-2.8, -0.2, 0.80], 'target': [0.0, -0.40, 0.65], 'lens': 32},
+   props=HG['ht_bench']() + one_db_props(),
+   soll={'A': {'griffR': (None, None, 115), 'becken': (None, None, 44), 'knieR': (90, 3)},
+         'O': {'griffR': (None, None, 66), 'becken': (None, None, 44)}})
