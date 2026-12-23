@@ -3455,3 +3455,20 @@ WR_SOLL = {'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (No
 _WRF, _WRF_SEQ = track(wr_pose, ('A', (-40.0, -40.0, 0.0)), WR_SEQ)
 mv('ex-standing-rope-forearm', _WRF, WR_TEXT, seq_of(_WRF_SEQ), cam_front_right(30, 1.20, target=(0.0, -0.30, 1.05)),
    props=wr_props(), soll=WR_SOLL)
+
+
+# ---------- #2903 Kabelcurl mit gerader Stange ----------
+# Wie #2816 (Stand 30 cm vor dem Turm, Rolle tief, Untergriff 40 cm, Ellbogen 0 → 140°, Stange 80 → 138 cm).
+_SBK, _SBK_SEQ = track(lambda v: bc_pose(v, half=KC_HALF), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-straight-bar-cable-curls', _SBK,
+   ('Kabelturm vor der Figur, Rolle tief (10 cm), gerade Stange. Stand 30 cm vor dem Turm, Fersen 25 cm, Knie locker; '
+    'Untergriff, Handmitten 40 cm; Arme gestreckt, Stange vor den Oberschenkeln (80 cm).',
+    {'O': 'Ellbogen beugt auf 140°, die Stange steigt im Halbkreis bis vor das Schlüsselbein (138 cm); kurz halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf.', 'Kein Schwung.'),
+   seq_of(_SBK_SEQ), cam_front_right(65, 1.20, target=(0.0, -0.25, 1.00)),
+   props=turm_vorn(KC_ROLLE, 'p:BB', round(math.dist(KC_ROLLE, [_SBK['A']['BB' + k] for k in 'xyz']), 4), last=3)
+   + kabel_stange(),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': BC_FLEX, 'ellbogenL': BC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 4}}})
+
