@@ -2393,3 +2393,29 @@ mv('ex-palms-down-wrist-curl-over-a-bench', _KWB,
    seq_of(_KWB_SEQ), KWO_CAM,
    props=G.flachbank(0.0, KW_BENCH_Y, laengs='x') + barbell(None),
    soll=KWO_SOLL)
+
+
+# ---------- #2865 Handgelenkcurl mit der Langhantel über der Bank (Untergriff) ----------
+def kwu_pose(w, pt='BB', half=KW_HALF):
+    p = kw_body(KW_LEAN)
+    for sd in 'RL':
+        S, E, W = kw_points(p, sd, half)
+        pole = [E[i] - (S[i] + W[i]) / 2 for i in range(3)]
+        p = arm_wrist(p, sd, W, pole, [0.0, 0.0, 1.0], round(w, 3))
+    gl, gr = grip(p, 'L'), grip(p, 'R')
+    return dict(p, **{pt + 'x': 0.0, pt + 'y': round((gl[1] + gr[1]) / 2, 4), pt + 'z': round((gl[2] + gr[2]) / 2, 4)})
+
+
+_KUB, _KUB_SEQ = track(lambda w: kwu_pose(w, half=0.20), ('A', 0.0),
+                       [('D', 24, -60.0), ('U', 24, 60.0), ('U2', 10, 60.0), ('A', 14, 0.0)])
+mv('ex-palms-up-barbell-wrist-curl-over-a-bench', _KUB,
+   ('Flachbank quer, Kniestand dahinter, Gesäß über den Fersen; Oberkörper %d° vor, die Unterarme liegen parallel der '
+    'Länge nach auf dem Polster (44 cm; Ellbogen an der hinteren, Handgelenke an der vorderen Kante); Langhantel ohne '
+    'Scheiben im Untergriff 40 cm, Handgelenke gerade.' % round(KW_LEAN),
+    {'D': 'Handgelenke sinken 60° nach unten, die Stange auf 41 cm.',
+     'U': 'Handgelenke bis 60° nach oben beugen, die Stange auf 54 cm; kurz halten.',
+     'A': 'Zurück, Handgelenke gerade.'},
+    'Unterarme auf dem Polster, Oberkörper.', 'Knie und Fußrücken am Boden.'),
+   seq_of(_KUB_SEQ), KWO_CAM,
+   props=G.flachbank(0.0, KW_BENCH_Y, laengs='x') + barbell(None),
+   soll=KWO_SOLL)
