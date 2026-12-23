@@ -12,7 +12,8 @@ Schrägbankdrücken mit mittlerem Griff: Unterarme unten senkrecht.
 
 ## Ausgangsposition
 
-Wie [Schrägbankdrücken mit Langhantel](ex-incline-bar.md); Obergriff 55 cm.
+Wie [Schrägbankdrücken mit Langhantel](ex-incline-bar.md): Lehne 30°, Sitz 15°, Gesäß in der Ecke, Füße flach
+(Schultergelenke 80 cm); Obergriff 55 cm, Arme gestreckt senkrecht über den Schultergelenken (Stange 140 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -25,7 +26,7 @@ Wie [Schrägbankdrücken mit Langhantel](ex-incline-bar.md); Obergriff 55 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Last | 142 cm, über den Schultern | 102 cm, auf der oberen Brust | fast senkrecht |
+| Last | 140 cm, über den Schultern | 88 cm, auf der oberen Brust (12 cm zum Fußende) | fast senkrecht |
 
 ## Bleibt ruhig
 
@@ -37,4 +38,4 @@ Gesäß hebt; Hohlkreuz.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 110 cm.
+Vorn rechts 40°, Höhe 135 cm (von der Seite verdeckt die Scheibe die Figur).

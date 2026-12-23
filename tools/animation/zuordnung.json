@@ -275,7 +275,7 @@
   "motion": "a-barbell-hack-squat"
  },
  "ex-barbell-incline-bench-press-medium-grip": {
-  "motion": "m-incline-press"
+  "motion": "a-barbell-incline-bench-press-medium-grip"
  },
  "ex-barbell-incline-shoulder-raise": {
   "motion": "m-incline-protraction"

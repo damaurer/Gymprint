@@ -488,3 +488,52 @@ mv('ex-barbell-guillotine-bench-press', _GBP[0],
    {'cam': [-1.7, -1.3, 1.45], 'target': [0.0, 0.45, 0.62], 'lens': 32},
    props=G.flachbank(0.0, 0.30) + G.rack(0.0, round(GBP_BAR0[1] + 0.10, 3), haken=round(GBP_BAR0[2] - 0.084, 3),
                                          ablage=0.55) + G.langhantel('BB'))
+# ---------- #2919 Schrägbankdrücken mit mittlerem Griff ----------
+# Hantelbank Lehne 30°, Sitz 15° (wie chest_fly #1987): Gesäß in der Ecke, Schultergelenke 80 cm. Obergriff 55 cm.
+# Oben Arme gestreckt senkrecht über den Schultergelenken (Stange 140 cm); unten liegt die Stange auf der oberen Brust
+# unter dem Schlüsselbein (6 cm von den Schultergelenken zur Hüfte, 13 cm vor der Rumpfachse: 88 cm), Unterarme
+# senkrecht, Ellbogen etwa 50° vom Rumpf.
+IBP2_PIVOT = (0.0, 0.44)
+IBP2_GX = 0.275
+IBP2_DOWN, IBP2_FRONT = 0.06, 0.13
+
+
+def ibp2_body():
+    return CX['lying'](30, IBP2_PIVOT, feet_x=0.25)
+
+
+def ibp2_ends():
+    p = ibp2_body()
+    H, S, u, n = HP['trunk_axes'](p)
+    n = [0.0, -u[2], u[1]]                                   # senkrecht zur Lehne, nach vorn oben
+    SR = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    top = [0.0, S[1], SR[2] + math.sqrt(L * L - (IBP2_GX - abs(SR[0])) ** 2)]
+    low = [0.0] + [S[i] - IBP2_DOWN * u[i] + IBP2_FRONT * n[i] for i in (1, 2)]
+    return top, low
+
+
+IBP2_TOP, IBP2_LOW = ibp2_ends()
+
+
+def ibp2_pose(e):
+    e = round(e, 4)
+    bar = [IBP2_TOP[i] + (IBP2_LOW[i] - IBP2_TOP[i]) * e for i in range(3)]
+    return OL['lb_set'](ibp2_body(), bar, IBP2_GX, pole=lambda sx: [sx * 1.0, -1.0, -0.3])
+
+
+_IBP2, _IBP2_KEYS = _updown(ibp2_pose, 34, 5, 24)
+_IBP2['P'] = ibp2_pose(0.0)
+_IBP2_KEYS = _IBP2_KEYS + [('P', 9)]
+mv('ex-barbell-incline-bench-press-medium-grip', _IBP2,
+   ('Hantelbank Lehne 30°, Sitz 15°: Gesäß in der Ecke, Rücken an der Lehne, Füße flach am Boden; Obergriff 55 cm, '
+    'Arme gestreckt senkrecht über den Schultergelenken (Stange 140 cm).',
+    {'O': 'Senken: Stange zur oberen Brust unter dem Schlüsselbein (88 cm), Unterarme senkrecht, Ellbogen etwa 50° '
+          'vom Rumpf.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken, bis die Arme gestreckt über den Schultergelenken stehen; oben kurz halten.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz.'),
+   seq_of(_IBP2_KEYS),
+   {'cam': [-2.3, -1.9, 1.35], 'target': [0.0, 0.25, 0.85], 'lens': 32},
+   props=G.hantelbank(30, 15, IBP2_PIVOT) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
