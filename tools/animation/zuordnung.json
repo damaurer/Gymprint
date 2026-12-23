@@ -3610,7 +3610,7 @@
   "motion": "a-side-to-side-box-shuffle"
  },
  "ex-side-to-side-chins": {
-  "motion": "m-pullup-side"
+  "motion": "a-side-to-side-chins"
  },
  "ex-side-to-side-push-ups": {
   "motion": "m-pushup-side"

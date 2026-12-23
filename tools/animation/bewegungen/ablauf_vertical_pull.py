@@ -2949,3 +2949,46 @@ mv('ex-side-straight-arm-pulldown-cable', _SSP,
                                                 enumerate(CX['griff_punkt'](_SSP['A'], 'R'))]), 4))
    + [CX['d_griff']('R')],
    soll={'A': {'ellbogenR': (2, 3), 'griffR': (None, None, 200)}, 'O': {'griffR': (None, None, 85)}})
+
+
+# ---------- #2709 Klimmzüge von Seite zu Seite ----------
+# Obergriff 85 cm, Oberkörper 30° zurück; abwechselnd hoch zur linken und zur rechten Hand: Schultermitte 20 cm zur
+# Seite, Schultergelenke 218 cm, obere Brust 5 cm vor der Stange.
+SSC_GRIPS = grips_bar(0.85)
+SSC_Z0 = dead_hang_z(SSC_GRIPS, lean=-30.0)
+
+
+def ssc_at(e, sx):
+    e = round(e, 4)
+    return hang((sx * 0.20 * e, 0.12 * e, SSC_Z0 + (2.18 - SSC_Z0) * e), SSC_GRIPS,
+                {'L': [1.0, 0.0, -0.4], 'R': [-1.0, 0.0, -0.4]}, lean=-30.0)
+
+
+def ssc_poses():
+    keys = []
+    for t0, sx, nm in ((0, 1, 'L'), (72, -1, 'R')):
+        for f in range(0, 29, 6):
+            keys.append((t0 + f, ('A' if t0 == 0 else 'B') if f == 0 else '%sU%d' % (nm, t0 + f),
+                         ssc_at(0.5 - 0.5 * math.cos(math.pi * f / 29), sx)))
+        keys.append((t0 + 29, nm, ssc_at(1.0, sx)))
+        for f in range(9, 43, 9):
+            keys.append((t0 + 29 + f, '%sD%d' % (nm, t0 + 29 + f), ssc_at(0.5 + 0.5 * math.cos(math.pi * f / 43), sx)))
+    keys.append((144, 'E', ssc_at(0.0, 1)))
+    return timed(keys, 144)
+
+
+_SSC, _SSC_KEYS = ssc_poses()
+mv('ex-side-to-side-chins', _SSC,
+   ('Toter Hang an der Klimmzugstange, Obergriff, Handmitten 85 cm, Oberkörper 30° zurück, Brust raus.',
+    {'L': 'Links hoch: der Körper steigt und wandert 20 cm nach links, obere Brust bis 5 cm an die Stange neben der '
+          'linken Hand (Schultergelenke 218 cm).',
+     'LD38': 'Absenken.',
+     'R': 'Rechts hoch: gespiegelt.',
+     'RD110': 'Absenken.'},
+    'Oberkörper 30° zurück, Beine ruhig.',
+    'Schwung; halbe Wiederholungen.'),
+   seq_of(_SSC_KEYS),
+   {'cam': [-0.4, -4.0, 1.70], 'target': [0.0, 0.0, 1.70], 'lens': 34},
+   props=G.klimmzugstange(0.0, breit=1.40),
+   soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-29, 3)},
+         'L': {'schulterL': (37, -12, 218)}, 'R': {'schulterR': (-37, -12, 218)}})
