@@ -3210,7 +3210,7 @@
   "motion": "m-muscle-up-rings"
  },
  "ex-ring-push-up": {
-  "motion": "m-pushup-rings"
+  "motion": "a-ring-push-up"
  },
  "ex-ring-row": {
   "motion": "a-ring-row"

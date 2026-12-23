@@ -5200,3 +5200,48 @@ mv('ex-reverse-triceps-bench-press', _RTB,
    seq_of(_RTB_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, bp_top(_BP_P, RTB_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #3013 Liegestütz an den Ringen ----------
+# Turnringe (#1909) an der Klimmzugstange eines Racks, Gurte gerade bis 222 cm, Ringe 10 cm über dem Boden (Griffmitte
+# 11,5 cm), Ringe 48 cm auseinander (links 0,5 cm weiter: der linke Arm des Modells ist etwas länger). Körper als Brett
+# um die Fußballen wie #3009; oben hängen die gestreckten Arme senkrecht über den Ringen (Bisektion: Beine 28,52°,
+# Schultergelenke 72 cm), Ringe 30° nach außen gedreht; unten 10° wie #3009 (Brust 8 cm über dem Boden,
+# Schultergelenke 31 cm, 13 cm vor den Ringen), Neutralgriff, Ellbogen 45° vom Rumpf nach hinten außen.
+RPU_GZ = 0.115
+RPU_GY = -1.1515
+RPU_HX = {'L': 0.245, 'R': 0.240}
+RPU_TOP, RPU_LOW = 28.52, 10.0
+RPU_AZ = 2.22
+
+
+def rpu_pose(e):
+    import ablauf_anti_extension as A
+    e = round(e, 4)
+    a = RPU_TOP + (RPU_LOW - RPU_TOP) * e
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * RPU_HX[sd], RPU_GY, RPU_GZ], [sx * 0.8, 0.8, 0.4])
+    return CA['twist_arms'](p, 30.0 * (1.0 - e)) if e < 1.0 else p
+
+
+_RPU, _RPU_KEYS = _updown(rpu_pose, 29, 5, 19)
+_RPU['P'] = rpu_pose(0.0)
+_RPU_KEYS = _RPU_KEYS + [('P', 5)]
+mv('ex-ring-push-up', _RPU,
+   ('Turnringe an der Klimmzugstange des Racks, 10 cm über dem Boden, 48 cm auseinander; hoher Stütz auf den '
+    'Fußballen, Hände in den Ringen, Körper gerade, Arme gestreckt senkrecht über den Ringen (Schultergelenke 72 cm), '
+    'Ringe nach außen gedreht.',
+    {'O': 'Senken als Brett, Ringe in den Neutralgriff drehen, Ellbogen 45° vom Rumpf nach hinten außen, bis die Brust '
+          '8 cm über dem Boden ist (Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung, oben die Ringe nach außen drehen.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung; Ringe schwanken nicht.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_RPU_KEYS),
+   {'cam': [-1.9, -3.3, 0.85], 'target': [0.0, -0.85, 0.35], 'lens': 32},
+   props=G.rack(0.0, RPU_GY, ablage=0.30)
+   + G.turnringe({sd: [(1 if sd == 'L' else -1) * RPU_HX[sd], RPU_GY, RPU_AZ] for sd in 'LR'}),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 72)},
+         'O': {'schulterR': (None, None, 31)}})
