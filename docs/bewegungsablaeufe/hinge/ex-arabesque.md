@@ -17,7 +17,7 @@ Stand auf dem linken Bein, Knie 5°; rechter Fuß tippt neben dem linken; Arme s
 
 ## Ablauf (eine Wiederholung 5,0 s je Seite)
 
-1. **Kippen (0,0–2,0 s):** Rumpf 0 → 85° vor, rechtes Bein hebt gestreckt nach hinten bis waagrecht (Ferse 95 cm);
+1. **Kippen (0,0–2,0 s):** Rumpf 0 → 85° vor, rechtes Bein hebt gestreckt nach hinten bis fast waagrecht in die Rumpflinie (Ferse 81 cm);
    Körper bildet von Kopf bis Ferse eine Linie; Arme bleiben seitlich ausgebreitet.
 2. **Halten (2,0–3,0 s).**
 3. **Zurück (3,0–5,0 s):** linkes Gesäß zieht in den Stand.
@@ -26,8 +26,8 @@ Stand auf dem linken Bein, Knie 5°; rechter Fuß tippt neben dem linken; Arme s
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 170 cm | 98 cm, 80 cm vor | Bogen |
-| Rechte Ferse | 5 cm | 95 cm, 90 cm hinten | Bogen |
+| Kopf | 170 cm | 106 cm, 70 cm vor | Bogen |
+| Rechte Ferse | 5 cm | 81 cm, 94 cm hinten | Bogen |
 
 ## Bleibt ruhig
 

@@ -49,6 +49,20 @@ def mv(slug, poses, spec, seq, cam, props=(), ground='none', soll=None):
     SOLL[mid] = soll or {}
 
 
+def _updown(at, up, hold, down):
+    """Schlüssel hin (Kosinus), halten, zurück: [(Bild, Name, Pose)] und Gesamtlänge."""
+    step_u, step_d = max(1, round(up / 5)), max(1, round(down / 5))
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / up)))
+            for f in range(0, up - step_u // 2, step_u)]
+    keys.append((up, 'O', at(1.0)))
+    if hold:
+        keys.append((up + hold, 'O2', at(1.0)))
+    t0 = up + hold
+    keys += [(f, 'D%d' % f, at(0.5 + 0.5 * math.cos(math.pi * (f - t0) / down)))
+             for f in range(t0 + step_d, t0 + down - step_d // 2, step_d)]
+    return timed(keys, t0 + down)
+
+
 # ---------- Kettlebell-Swing (beidhändig) ----------
 # Kettlebell 16 kg frei als Requisite (Kugel KBR Ø 21 cm, Henkelenden KHA/KHB, Kugelmitte KS_DROP unter der Griffmitte).
 # Stand über ablauf_olympic.st_body (Sprunggelenke KS_X neben der Mitte, Fußspitzen 10° außen). Beide Arme gestreckt,
@@ -162,3 +176,48 @@ mv('ex-2-handed-kettlebell-swing', _KS2,
    {'cam': [-4.0, -0.6, 1.00], 'target': [0.0, -0.20, 0.85], 'lens': 32},
    props=ks_props(), ground='none',
    soll={'S': {'rumpf': (60, 3)}, 'B': {'rumpf': (70, 4), 'knieR': (25, 3)}, 'T1': {'knieR': (2, 3)}})
+
+
+# ---------- #2489 Arabeske ----------
+# Stand auf dem linken Bein (Sprunggelenk unter dem linken Hüftgelenk, Knie 5° über die Beckenhöhe gesucht). Rumpf
+# kippt um das Standbein 0 → 85° vor, das rechte Bein bleibt gestreckt in der Rumpflinie (Kopf bis Ferse eine Linie),
+# das Becken weicht AR_BACK zurück. Arme seitlich in Schulterhöhe ausgebreitet (quer zur Rumpfachse).
+AR_BACK = 0.10
+AR_LEAN = 81.3                                 # gemessen Rumpf 85°
+AR_ANK = (0.085, 0.0, 0.088)
+
+
+def ar_build(lean, hz, back):
+    from ablauf_lib import ankle_to, body
+    p = body((0.0, back, hz), lean, head=lean)
+    p = ankle_to(p, 'L', list(AR_ANK), pole=(0.0, -1.0, 0.0))
+    a = math.radians(lean)
+    d = [-0.02 * math.cos(a), math.sin(a), -math.cos(a)]
+    for b in ('thigh', 'shin', 'foot'):              # gestreckt, Fuß in der Linie (am Anfang hebt feet_on_floor ihn)
+        p[b + 'R'] = dir_to(b + 'R', d)
+    for sd, sx in (('L', 1), ('R', -1)):
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, [sx * 1.0, 0.0, 0.0])
+    return p
+
+
+def ar_pose(e):
+    import messung
+    e = round(e, 4)
+    lean, back = AR_LEAN * e, AR_BACK * e
+    hz = _bis(lambda z: messung.winkel(ar_build(lean, z, back), ROOT0)[0]['knieL'] - 5.0, 0.80, 0.97)
+    return ar_build(lean, hz, back)
+
+
+_AR, _AR_KEYS = _updown(ar_pose, 48, 24, 48)
+mv('ex-arabesque', _AR,
+   ('Stand auf dem linken Bein, Knie 5°; der rechte Fuß tippt neben dem linken; Arme seitlich in Schulterhöhe.',
+    {'U20': 'Der Rumpf kippt nach vorn, das rechte Bein hebt gestreckt nach hinten.',
+     'O': 'Rumpf 85° vor, rechtes Bein waagrecht nach hinten: Kopf bis Ferse eine Linie; Arme ausgebreitet; halten.',
+     'D92': 'Das linke Gesäß zieht zurück in den Stand.'},
+    'Standbein (Knie 5°), Becken waagrecht, Arme ausgebreitet.',
+    'Rundrücken; Becken dreht auf.'),
+   seq_of(_AR_KEYS),
+   {'cam': [-3.6, -1.6, 1.10], 'target': [0.0, 0.05, 0.95], 'lens': 32},
+   ground='none',
+   soll={'A': {'knieL': (5, 2)}, 'O': {'knieL': (5, 2), 'rumpf': (85, 3), 'knieR': (0, 3)}})

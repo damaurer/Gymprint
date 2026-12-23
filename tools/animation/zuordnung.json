@@ -122,7 +122,7 @@
   "motion": "m-anti-gravity-press"
  },
  "ex-arabesque": {
-  "motion": "m-arabesque"
+  "motion": "a-arabesque"
  },
  "ex-archer-pull-up": {
   "motion": "m-pullup-archer"
