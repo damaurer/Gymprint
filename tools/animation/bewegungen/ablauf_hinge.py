@@ -139,8 +139,8 @@ KS2_C = (0.0, -0.42, KS_R)
 KS2_SK = 85.99                                 # ks_floor_knee(60, KS2_C, 30)
 
 
-def ks2_poses():
-    S = ks_floor(KS2_SK, 60.0, KS2_C, 30.0)
+def ks2_poses(S=None):
+    S = S or ks_floor(KS2_SK, 60.0, KS2_C, 30.0)
     H = ks_swing(ks_body(50.0, 64.0, 0.27), -5.0)
     B = ks_swing(ks_body(25.0, 70.0, 0.35), -35.0)
     C = ks_swing(ks_body(18.0, 45.0, 0.22), -12.0)
@@ -2429,3 +2429,26 @@ mv('ex-hyperextensions', _HY,
    {'cam': [-3.2, -1.0, 1.10], 'target': [0.0, -0.10, 0.80], 'lens': 32},
    props=hx_props(_HX['A']), ground='none',
    soll={'A': {'huefteR': (90, 3)}, 'O': {'rumpf': (45, 2), 'huefteR': (0, 3)}})
+
+
+# ---------- #2537 Kettlebell Swing ----------
+# Ablauf wie #2488 (ks2_poses), die Kettlebell steht zu Beginn 30 cm vor den Zehen; mit gestreckten Armen braucht das
+# Ansetzen Knie KSW_SK.
+KSW_C = (0.0, -0.47, KS_R)
+KSW_SK = 87.96                                 # ks_floor_knee(60, KSW_C, 30)
+_KSW, _KSW_KEYS = ks2_poses(ks_floor(KSW_SK, 60.0, KSW_C, 30.0))
+mv('ex-kb-swing', _KSW,
+   ('Fersen 45 cm, Fußspitzen 10° außen; Kettlebell 16 kg 30 cm vor den Zehen am Boden. Hüftbeuge, Rumpf 60° vor, '
+    'beide Hände am Henkel (Obergriff), Kettlebell zum Körper gekippt.',
+    {'H': 'Ansetzen: die Kettlebell schwingt zwischen die Beine zurück.',
+     'B': 'Zurückschwingen: Unterarme an den Oberschenkelinnenseiten, Rumpf 70° vor, Knie 25°, Hüfte 35 cm zurück.',
+     'D1': 'Hüftstoß: Hüfte und Knie strecken explosiv, Gesäß fest; Arme gestreckt und locker.',
+     'T1': 'Oben: Körper aufrecht, Kettlebell auf Schulterhöhe, Boden der Kettlebell nach vorn.',
+     'F1': 'Fallen: erst wenn die Unterarme die Hüfte erreichen, beugt die Hüfte.',
+     'H2': 'Nach dem Satz zurück auf den Boden vor die Füße.'},
+    'Arme gestreckt, Rücken gerade, Fersen am Boden.',
+    'Hocke statt Hüftbeuge; Arme heben die Kettlebell; Hohlkreuz oben.'),
+   seq_of(_KSW_KEYS),
+   {'cam': [-4.0, -0.6, 1.00], 'target': [0.0, -0.20, 0.85], 'lens': 32},
+   props=ks_props(), ground='none',
+   soll={'S': {'rumpf': (60, 3)}, 'B': {'rumpf': (70, 4), 'knieR': (25, 3)}, 'T1': {'knieR': (2, 3)}})

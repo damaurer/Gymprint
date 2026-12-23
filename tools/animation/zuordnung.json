@@ -2057,7 +2057,7 @@
   "motion": "m-kb-press-one"
  },
  "ex-kb-swing": {
-  "motion": "m-kb-swing"
+  "motion": "a-kb-swing"
  },
  "ex-kb-windmill": {
   "motion": "a-kb-windmill"
