@@ -17,9 +17,11 @@ Stand, Arme hängen.
 
 ## Ablauf (ein Durchgang 6,0 s)
 
-1. **Quer, Handfläche oben (0,0–2,0 s):** beide Hanteln quer zur gegenüberliegenden Schulter beugen und zurück.
-2. **Quer, Handfläche unten (2,0–4,0 s):** ebenso im Obergriff.
-3. **No-Money (4,0–6,0 s):** Ellbogen 90° am Körper, Hände drehen 45° nach außen, zurück.
+1. **Quer, Handfläche oben (0,0–2,0 s):** rechte Hantel schräg nach vorn innen zur gegenüberliegenden Schulter beugen
+   (Ellbogen 125°) und zurück, dann links, je 1 s (beide zugleich würden sich die Hanteln vor der Brust berühren).
+2. **Quer, Handfläche unten (2,0–4,0 s):** ebenso im Obergriff, rechts, dann links.
+3. **No-Money (4,0–6,0 s):** beide Ellbogen 90° am Körper, Handflächen oben; Unterarme schwenken 45° nach außen, zurück,
+   Arme senken.
 
 ## Wege
 

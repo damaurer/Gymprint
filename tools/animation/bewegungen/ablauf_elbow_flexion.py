@@ -624,3 +624,59 @@ EZC_TEXT = ('Stand, Fersen 25 cm, Knie locker; SZ-Stange 30 kg an den äußeren 
              'A': 'Langsam senken bis zur vollen Streckung.'},
             'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.')
 mv('ex-biceps-curls-with-ez-bar', _EZC, EZC_TEXT, seq_of(_EZC_SEQ), BC_CAM, props=sz_props(_EZC['A']), soll=BC_SOLL)
+
+
+# ---------- #2812 Bizeps-Curls Trifecta ----------
+# Stand, leichte Kurzhanteln 5 kg. 1) Querbeugen im Untergriff: Unterarm beugt schräg nach vorn innen (TF_IN) zur
+# Gegenschulter, beide Arme zugleich, und zurück; 2) dasselbe im Obergriff; 3) No-Money: Ellbogen 90° am Körper,
+# Untergriff, die Unterarme schwenken 45° nach außen (Außendrehung im Schultergelenk) und zurück.
+TF_IN = 35.0                    # Beugerichtung so weit nach innen gedreht
+TF_FLEX = 125.0                 # oben: Hanteln vor der Brust, 12 cm auseinander
+
+
+def tf_arm(p, sd, phase, v):
+    sx = 1 if sd == 'L' else -1
+    if phase in ('up', 'pro'):
+        a = math.radians(TF_IN)
+        return curl_arm(p, sd, TF_FLEX * v, 0.0 if phase == 'up' else 180.0,
+                        bend=[-sx * math.sin(a), -math.cos(a), 0.0], out=SC_OUT * (1 - v) if phase == 'up' else 0.0)
+    a = math.radians(45.0 * v)
+    return curl_arm(p, sd, 90.0, 0.0, bend=[sx * math.sin(a), -math.cos(a), 0.0])
+
+
+def tf_pose(phase, vr, vl=None):
+    """phase 'up' (Untergriff), 'pro' (Obergriff) mit v = Anteil der Beugung je Arm; 'nm' mit v = Anteil der 45°."""
+    p = tf_arm(ef_stand(), 'R', phase, vr)
+    return tf_arm(p, 'L', phase, vr if vl is None else vl)
+
+
+def tf_keys():
+    """Quer abwechselnd je Arm 1 s (beide zugleich träfen sich die Hanteln vor der Brust), dann No-Money mit beiden."""
+    keys, f = [], 0
+    for phase, name in (('up', 'U'), ('pro', 'P')):
+        for sd in 'RL':
+            for t, v in ((0, 0.0), (4, 0.35), (8, 0.85), (10, 1.0), (12, 1.0), (16, 0.75), (20, 0.25)):
+                tag = {0: 'A', 10: 'O'}.get(t, str(t))
+                keys.append((f + t, name + sd + tag, tf_pose(phase, v, 0.0) if sd == 'R' else tf_pose(phase, 0.0, v)))
+            f += 24
+    keys.append((f, 'N0', tf_pose('up', 0.0)))
+    for t, name, v in ((8, 'N90', 0.0), (14, 'N1', 0.5), (20, 'NO', 1.0), (26, 'NO2', 1.0), (32, 'N2', 0.5),
+                       (38, 'NB', 0.0)):
+        keys.append((f + t, name, tf_pose('nm', v)))
+    return timed(keys, 144)
+
+
+_TF, _TF_SEQ = tf_keys()
+mv('ex-bizeps-curls-trifecta', _TF,
+   ('Stand, Fersen 25 cm, Knie locker; zwei leichte Kurzhanteln (5 kg), Arme hängen.',
+    {'URO': 'Querbeugen im Untergriff: rechte Hantel schräg nach vorn innen zur Gegenschulter (Ellbogen 125°) und '
+            'zurück, dann links (je 1 s).',
+     'PRO': 'Ebenso im Obergriff (Handrücken oben), rechts, dann links.',
+     'N90': 'No-Money: Ellbogen 90° am Körper, Handflächen oben.',
+     'NO': 'Unterarme schwenken 45° nach außen, Ellbogen bleiben an den Rippen; zurück, dann Arme senken.'},
+    'Oberarme am Körper, Rumpf.',
+    'Füße flach am Boden.'),
+   seq_of(_TF_SEQ), cam_front_right(0), props=dumbbell('L', 5) + dumbbell('R', 5),
+   soll={'URO': {'ellbogenR': TF_FLEX, 'ellbogenL': (0, 3)}, 'ULO': {'ellbogenL': TF_FLEX},
+         'PRO': {'ellbogenR': TF_FLEX}, 'PLO': {'ellbogenL': TF_FLEX},
+         'N90': {'ellbogenR': 90, 'ellbogenL': 90}, 'NO': {'ellbogenR': 90}})
