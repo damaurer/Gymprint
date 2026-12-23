@@ -1756,3 +1756,16 @@ mv('ex-forearm-curls-underhand-grip', _FCU,
    seq_of(_FCU_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('L', 8) + dumbbell('R', 8),
    soll={'A': {'griffR': (None, None, 55)}, 'D': {'griffR': (None, None, 47)}, 'U': {'griffR': (None, None, 62)}})
 
+
+# ---------- #2843 Hammercurl ----------
+_HCB, _HCB_SEQ = track(lambda v: hc_pose(v, v), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-hammercurl', _HCB,
+   ('Stand, Fersen 25 cm, Knie locker; zwei Kurzhanteln 14 kg im Neutralgriff (Handflächen zum Körper, Daumen oben), '
+    'Arme hängen, Hanteln neben den Oberschenkeln (80 cm), Achsen zeigen nach vorn.',
+    {'O': 'Beide Ellbogen beugen auf 135°, die Hanteln steigen im Halbkreis um die Ellbogen vor die Schultern (138 cm), '
+          'Daumen oben; kurz halten.',
+     'A': 'Senken bis zur vollen Streckung.'},
+    'Oberarme, Handgelenke, Rumpf.', 'Füße flach am Boden.'),
+   seq_of(_HCB_SEQ), cam_front_right(30), props=dumbbell('L', 14) + dumbbell('R', 14),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
+         'O': {'ellbogenR': HC_FLEX, 'ellbogenL': HC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 5}}})

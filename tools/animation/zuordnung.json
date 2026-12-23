@@ -1674,7 +1674,7 @@
  },
  "ex-hammercurl": {
   "axis": "y",
-  "motion": "m-curl-stand"
+  "motion": "a-hammercurl"
  },
  "ex-hammercurls-on-cable": {
   "axis": "y",
