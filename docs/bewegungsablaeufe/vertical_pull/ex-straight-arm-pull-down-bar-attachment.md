@@ -17,7 +17,7 @@ Wie [Gestreckter Lat-Pulldown](ex-straightarm.md), Obergriff schulterbreit (45 c
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Ziehen (0,0–1,2 s):** Stange 165 → 80 cm, 5 cm vor den Oberschenkeln.
+1. **Ziehen (0,0–1,2 s):** Stange 165 → 74 cm, 4 cm vor den Oberschenkeln.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,4 s).**
 
@@ -25,7 +25,7 @@ Wie [Gestreckter Lat-Pulldown](ex-straightarm.md), Obergriff schulterbreit (45 c
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 165 cm | 80 cm | Bogen |
+| Stange | 165 cm | 74 cm | Bogen um die Schulter |
 
 ## Bleibt ruhig
 

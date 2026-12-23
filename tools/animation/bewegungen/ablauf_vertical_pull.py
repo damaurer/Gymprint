@@ -3103,3 +3103,111 @@ mv('ex-straight-arm-dumbbell-pullover', _SAP,
    props=HG['ht_bench']() + db_props(),
    soll={'A': {'ellbogenR': (3, 3), 'griffR': (None, None, 115)},
          'U': {'ellbogenR': (3, 3), 'griffR': (None, -59, 50)}})
+
+
+# ---------- Pulldown mit gestreckten Armen im Stand (#2713, #2714, #2715) ----------
+# Stand 80 cm vor dem Kabelturm (gedreht, vorn), Rolle 210 cm; Fersen 30 cm, Knie 15°, Oberkörper 30° vor. Die Arme
+# (Ellbogen STA_EL gebeugt) schwenken im Bogen um die Schulter von schräg vorn oben (Winkel a aus der Senkrechten) nach
+# unten neben die Hüften; Hände hx neben der Mitte.
+STA_BODY = CX['stand'](30.0, {'L': (0.15, 0.0), 'R': (-0.15, 0.0)}, 15.0)
+STA_S = joint(STA_BODY, 'upperarmR')
+STA_ROLLE = [0.0, -0.95, 2.10]
+STA_EL = 10.0
+
+
+def sta_reach(el):
+    """Abstand Schulter–Griff bei Ellbogen el."""
+    p = CA['arm_exact'](STA_BODY, 'R', [STA_S[0], STA_S[1], STA_S[2] - 0.3], [-1.0, 0.3, 0.0])
+    from ablauf_carry import _grip
+    lo, hi = 0.30, CA['_arm_len']('R')
+    for _ in range(30):
+        m = (lo + hi) / 2
+        q = CA['arm_exact'](STA_BODY, 'R', [STA_S[0], STA_S[1], STA_S[2] - m], [-1.0, 0.3, 0.0])
+        if _elbow(q, 'R') > el:
+            lo = m
+        else:
+            hi = m
+    return lo
+
+
+STA_R = round(sta_reach(STA_EL), 4)
+
+
+def sta_pose(a, hx, rope=True):
+    t = math.radians(a)
+    p = STA_BODY
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        r = math.sqrt(STA_R ** 2 - (abs(S[0]) - hx) ** 2)
+        p = CA['arm_exact'](p, sd, [sx * hx, S[1] - r * math.sin(t), S[2] - r * math.cos(t)], [sx * 1.0, 0.4, 0.0])
+    if rope:
+        p = palms(p, GRIP_WANT['neutral']['L'], GRIP_WANT['neutral']['R'])
+        return HP['rope_at'](p, STA_ROLLE)
+    return palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+
+
+def sta_at(a0, a1, h0, h1, rope=True):
+    def at(e):
+        e = round(e, 4)
+        p = sta_pose(a0 + (a1 - a0) * e, h0 + (h1 - h0) * e, rope)
+        if rope:
+            return p
+        from ablauf_carry import _grip
+        gl, gr = _grip(p, 'L'), _grip(p, 'R')
+        return dict(p, CBx=(gl[0] + gr[0]) / 2, CBy=(gl[1] + gr[1]) / 2, CBz=(gl[2] + gr[2]) / 2)
+    return at
+
+
+def sta_bar_props(a):
+    l0 = round(math.dist(STA_ROLLE, [a['CBx'], a['CBy'], a['CBz']]), 4)
+    return G.drehen_z90(G.mit_seil(G.kabelturm(STA_ROLLE, 'rechts', 'p:CB', last=3), l0),
+                        (STA_ROLLE[0], STA_ROLLE[1])) + G.gerade_stange('CB')
+
+
+STA_INTRO = ('Stand 80 cm vor dem Kabelturm (Rolle oben, 210 cm), Fersen 30 cm, Knie 15°, Oberkörper 30° vor; ')
+STA_CAM = {'cam': [-3.4, -0.50, 1.30], 'target': [0.0, -0.35, 1.15], 'lens': 32}
+
+
+# ---------- #2713 Pulldown mit gestreckten Armen an der geraden Stange ----------
+_STB, _STB_KEYS = _updown(sta_at(120.5179, -5.0, 0.225, 0.225, rope=False), 29, 7, 46)
+mv('ex-straight-arm-pull-down-bar-attachment', _STB,
+   (STA_INTRO + 'gerade Stange im Obergriff, Hände 45 cm, Arme fast gestreckt (Ellbogen 10°) schräg nach vorn oben, '
+    'Stange 165 cm.',
+    {'O': 'Ziehen: Arme schwenken gestreckt im Bogen um die Schulter nach unten; Stange 4 cm vor die Oberschenkel '
+          '(74 cm).',
+     'O2': 'Unten kurz.',
+     'D45': 'Zurück im selben Bogen.'},
+    'Oberkörper 30° vor, Ellbogenwinkel.',
+    'Ellbogen beugen; mit dem Oberkörper ziehen.'),
+   seq_of(_STB_KEYS), STA_CAM, props=sta_bar_props(_STB['A']),
+   soll={'A': {'rumpf': (30, 3), 'griffR': (None, None, 165)}, 'O': {'griffR': (None, 18, 74)}})
+
+
+# ---------- #2714 Pulldown mit gestreckten Armen am Seil (Enden neben die Hüften) ----------
+_STR, _STR_KEYS = _updown(sta_at(124.2752, -15.0, 0.06, 0.125), 29, 7, 46)
+mv('ex-straight-arm-pull-down-rope-attachment', _STR,
+   (STA_INTRO + 'Trizepsseil, Arme fast gestreckt (Ellbogen 10°) schräg nach vorn oben, Hände 168 cm.',
+    {'O': 'Ziehen: Arme schwenken gestreckt nach unten, die Seilenden gehen auseinander (25 cm) und neben die '
+          'Hüften (76 cm).',
+     'O2': 'Unten kurz.',
+     'D45': 'Zurück im selben Bogen.'},
+    'Oberkörper 30° vor, Ellbogenwinkel.',
+    'Ellbogen beugen; mit dem Oberkörper ziehen.'),
+   seq_of(_STR_KEYS), STA_CAM, props=rsp_props(_STR['A'], STA_ROLLE),
+   soll={'A': {'rumpf': (30, 3), 'griffR': (None, None, 168)}, 'O': {'griffR': (-12, None, 76)}})
+
+
+# ---------- #2715 Gestreckter Lat-Pulldown (Seil) ----------
+_STA, _STA_KEYS = _updown(sta_at(115.4281, -5.0, 0.06, 0.11), 29, 7, 46)
+mv('ex-straightarm', _STA,
+   (STA_INTRO + 'Trizepsseil, Arme fast gestreckt (Ellbogen 10°) schräg nach vorn oben, Hände 160 cm, 55 cm vor den '
+    'Schultern.',
+    {'O': 'Ziehen: Schultern strecken, Arme schwenken gestreckt nach unten; Seilenden vor die Oberschenkel (74 cm), '
+          '10 cm auseinander gezogen.',
+     'O2': 'Unten kurz.',
+     'D45': 'Zurück im selben Bogen.'},
+    'Oberkörper 30° vor, Ellbogenwinkel.',
+    'Ellbogen beugen; mit dem Oberkörper ziehen.'),
+   seq_of(_STA_KEYS), STA_CAM, props=rsp_props(_STA['A'], STA_ROLLE),
+   soll={'A': {'rumpf': (30, 3), 'ellbogenR': (10, 3), 'griffR': (None, None, 160)},
+         'O': {'griffR': (None, None, 74)}})

@@ -4131,10 +4131,10 @@
   "motion": "a-straight-arm-dumbbell-pullover"
  },
  "ex-straight-arm-pull-down-bar-attachment": {
-  "motion": "m-straight-arm-bar"
+  "motion": "a-straight-arm-pull-down-bar-attachment"
  },
  "ex-straight-arm-pull-down-rope-attachment": {
-  "motion": "m-straight-arm-rope"
+  "motion": "a-straight-arm-pull-down-rope-attachment"
  },
  "ex-straight-bar-bench-mid-rows": {
   "motion": "a-straight-bar-bench-mid-rows"
@@ -4149,7 +4149,7 @@
   "motion": "m-front-raise-incline-prone"
  },
  "ex-straightarm": {
-  "motion": "m-straight-arm-rope"
+  "motion": "a-straightarm"
  },
  "ex-stride-jump-crossover": {
   "motion": "a-stride-jump-crossover"
