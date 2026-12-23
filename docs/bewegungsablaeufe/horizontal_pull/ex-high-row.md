@@ -9,12 +9,13 @@ gestreckt; Ellbogen seitlich nach unten zur Hüfte ziehen.
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle hoch, [Einhandgriff](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle hoch (210 cm), [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Halber Kniestand, linke Schulter zum Turm (50 cm), rechtes Knie am Boden; rechter Arm gestreckt nach links oben über dem
-Kopf, Griff 180 cm.
+Halber Kniestand, linke Schulter zum Turm (50 cm), rechtes Knie am Boden (Schultergelenke 101 cm); linke Hand am linken
+Knie; rechter Arm gestreckt nach links oben über dem Kopf zur Rolle, Griff 150 cm (weiter reicht der gestreckte Arm im
+Kniestand nicht).
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
@@ -26,7 +27,7 @@ Kopf, Griff 180 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 180 cm | 110 cm | Bogen seitlich nach unten |
+| Griff | 150 cm | 110 cm | Bogen seitlich nach unten |
 
 ## Bleibt ruhig
 

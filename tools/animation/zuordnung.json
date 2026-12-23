@@ -1779,7 +1779,7 @@
   "motion": "a-high-pull"
  },
  "ex-high-row": {
-  "motion": "m-pulldown-half-kneel-one"
+  "motion": "a-high-row"
  },
  "ex-hiking": {
   "motion": "a-hiking"

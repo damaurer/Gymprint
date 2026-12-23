@@ -1343,3 +1343,60 @@ mv('ex-helms-row', _HR,
    seq_of(_HR_KEYS),
    {'cam': [-2.6, 0.30, 1.00], 'target': [0.0, -0.10, 0.80], 'lens': 32},
    props=G.hantelbank(HR_DEG, 0.0, hr_pivot(hr_body())) + [{'t': 'dumbbells', 'axis': 'y'}])
+
+
+# ---------- #2610 High Row im halben Kniestand ----------
+# Halber Kniestand (ablauf_sprint.half_kneel: linkes Bein vorn, rechtes Knie am Boden, Hüftgelenke 51 cm, Schulter-
+# gelenke 101 cm), linke Schulter zum Kabelturm (Schiene 50 cm neben dem linken Schultergelenk), Rolle 210 cm.
+# Rechter Arm gestreckt zur Rolle nach links oben über dem Kopf; Zug: Ellbogen seitlich nach unten an die Taille, Griff
+# neben die rechte Schulter (110 cm). Rumpf aufrecht.
+SPR = _load('ablauf_sprint')
+HRW_ROLLE_Z = 2.10
+HRW_END = 1.10
+
+
+def hrw_body():
+    return SPR['half_kneel']()
+
+
+def hrw_rolle(p):
+    return [joint(p, 'upperarmL')[0] + 0.50, joint(p, 'upperarmL')[1], HRW_ROLLE_Z]
+
+
+def hrw_pose(e):
+    e = round(e, 4)
+    p = hrw_body()
+    S = joint(p, 'upperarmR')
+    r = hrw_rolle(p)
+    L = CA['_arm_len']('R') - 1e-4
+    v = [r[i] - S[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in v))
+    ext = [S[i] + L * v[i] / n for i in range(3)]
+    end = [S[0] - 0.09, S[1] - 0.06, HRW_END]
+    mid = [ext[0] - 0.10, ext[1] - 0.40, end[2] + 0.20]
+    t = [(1 - e) ** 2 * ext[i] + 2 * e * (1 - e) * mid[i] + e * e * end[i] for i in range(3)]
+    p = CA['arm_exact'](p, 'R', t, [-1.0, 0.1, -1.2 * e])
+    p = CA['arm_exact'](p, 'L', [joint(p, 'thighL')[0] + 0.06, joint(p, 'thighL')[1] - 0.20, 0.57], [1.0, 0.0, 0.0])
+    return p
+
+
+def hrw_props():
+    from ablauf_carry import _grip
+    a = hrw_pose(0.0)
+    r = hrw_rolle(a)
+    return G.mit_seil(G.kabelturm(r, 'links', 'handR', last=2), round(math.dist(r, _grip(a, 'R')), 4)) + [
+        {'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+_HRW, _HRW_KEYS = _updown(hrw_pose, 24, 7, 41)
+mv('ex-high-row', _HRW,
+   ('Halber Kniestand, linkes Bein vorn, rechtes Knie am Boden; linke Schulter zum Kabelturm (Rolle 210 cm, 50 cm '
+    'neben der Schulter); rechter Arm gestreckt nach links oben zur Rolle, Einhandgriff 150 cm; linke Hand am Knie.',
+    {'O': 'Ziehen: rechter Ellbogen seitlich nach unten an die Taille, Griff neben die rechte Schulter (110 cm); kurz '
+          'halten.',
+     'D47': 'Zurück, bis der Arm gestreckt zur Rolle zeigt.'},
+    'Oberkörper aufrecht.',
+    'Seitneigung.'),
+   seq_of(_HRW_KEYS),
+   {'cam': [-0.9, -3.2, 1.10], 'target': [0.15, 0.0, 0.95], 'lens': 32},
+   props=hrw_props())
