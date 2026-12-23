@@ -2888,3 +2888,44 @@ mv('ex-extended-range-one-arm-kettlebell-floor-press', _ERK,
    seq_of(_ERK_KEYS),
    {'cam': [-1.9, -1.2, 0.9], 'target': [0.0, 0.40, 0.30], 'lens': 35},
    props=erk_props())
+
+
+# ---------- #2961 Finger-Liegestütz ----------
+# Liegestütz wie #2936 (pu_pose, Handmitten 60 cm), aber auf den Fingerspitzen: die Hand ist um die Fingerspitzen
+# (fest am Boden, 12 cm vor der Griffmitte der flachen Hand) um FPU_TILT nach oben gekippt, so dass die Handfläche
+# angehoben ist und das Handgelenk höher steht. Die Finger des Modells beugen sich nicht: die gestreckten Finger
+# stehen schräg auf. Oben gestreckte Arme bei FPU_TOP (per Bisektion), unten wie #2936 bei 10°.
+FPU_TILT = 40.0
+FPU_TIP_Z = 0.01
+FPU_TOP, FPU_LOW = 26.4, 10.0
+
+
+def fpu_hands(p, hx=PU_HX, tilt=FPU_TILT):
+    from ablauf_lib import hand_to
+    y, r = JP['DP_HY'], math.radians(tilt)
+    for sd, sx in (('L', 1), ('R', -1)):
+        tip = (sx * hx, -y + 0.04 - 0.12, FPU_TIP_Z)
+        v = (0.12 * math.cos(r) - 0.02 * math.sin(r), 0.02 * math.cos(r) + 0.12 * math.sin(r))
+        p = hand_to(p, sd, [tip[0], tip[1] + v[0], tip[2] + v[1]], [sx * 0.3, 1.0, 0.0],
+                    hand=[0.0, -math.cos(r), -math.sin(r)])
+    return p
+
+
+def fpu_pose(e):
+    return fpu_hands(pu_pose(FPU_TOP + (FPU_LOW - FPU_TOP) * round(e, 4), PU_HX, 0.0))
+
+
+_FPU, _FPU_KEYS = _updown(fpu_pose, 29, 5, 19)
+_FPU['P'] = fpu_pose(0.0)
+_FPU_KEYS = _FPU_KEYS + [('P', 5)]
+mv('ex-finger-pushup', _FPU,
+   ('Liegestütz auf den Fingerspitzen: Handmitten 60 cm auseinander unter den Schultern, Hände um die Fingerspitzen '
+    '40° aufgekippt (Handflächen angehoben), Arme gestreckt; auf den Fußballen, Körper gerade (Schultergelenke 67 cm).',
+    {'O': 'Senken als Brett, Ellbogen 45° nach hinten außen, bis die Brust 8 cm über dem Boden ist.',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Fingerspitzen, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Handflächen setzen auf; halber Weg.'),
+   seq_of(_FPU_KEYS),
+   {'cam': [-2.6, -0.9, 0.45], 'target': [0.0, -0.70, 0.30], 'lens': 32})

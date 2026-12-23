@@ -1463,7 +1463,7 @@
   "motion": "m-finger-curl"
  },
  "ex-finger-pushup": {
-  "motion": "m-pushup-finger"
+  "motion": "a-finger-pushup"
  },
  "ex-fingerboard-20-mm-edge": {
   "motion": "m-dead-hang"
