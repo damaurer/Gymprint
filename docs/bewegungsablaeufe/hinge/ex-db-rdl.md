@@ -13,7 +13,8 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 12,5 kg.
 
 ## Ausgangsposition
 
-Stand, Fersen 25 cm, Knie 15°; Hanteln vor den Oberschenkeln, Obergriff, Griffe 72 cm, 20 cm auseinander.
+Stand, Fersen 25 cm, Knie 15°; Hanteln vor den Oberschenkeln, Obergriff, Griffe 85 cm, 28 cm auseinander (die
+Scheiben liegen an den Oberschenkeln).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
@@ -27,8 +28,8 @@ Stand, Fersen 25 cm, Knie 15°; Hanteln vor den Oberschenkeln, Obergriff, Griffe
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 72 cm | 40 cm | senkrecht an den Beinen |
-| Hüftgelenk | 90 cm | 85 cm, 25 cm hinten | waagrecht |
+| Hanteln | 85 cm | 41 cm | an den Beinen entlang |
+| Hüftgelenk | 93 cm | 89 cm, 25 cm hinten | waagrecht |
 
 ## Bleibt ruhig
 

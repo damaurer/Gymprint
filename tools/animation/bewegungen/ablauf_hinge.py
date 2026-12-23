@@ -1024,3 +1024,50 @@ mv('ex-car-deadlift', _CAR,
    {'cam': [-3.4, -3.6, 1.30], 'target': [0.0, 0.9, 0.55], 'lens': 30},
    props=car_props(), ground='none',
    soll={'A': {'knieR': (90, 2), 'rumpf': (45, 2)}})
+
+
+# ---------- #2503 Rumänisches Kreuzheben mit Kurzhanteln ----------
+# Stand Fersen 25 cm, Knie 15° → 18°; Rumpf 0 → 70° vor, Becken 25 cm zurück. Arme gestreckt, die Kurzhanteln
+# (Obergriff, Griffe 28 cm auseinander) gleiten mit 2 cm Abstand an den Beinen (Scheiben Ø 15 cm).
+DR_GX = 0.14
+
+
+def db_hang(knee, lean, hy, gx=DR_GX, clear=0.055):
+    """Lange Arme, Hantelgriffe über der Fußmitte oder, wo die Beine im Weg sind, Scheiben 2 cm vor den Beinen."""
+    keep = OL['LB_R']
+    OL['LB_R'] = {k: v + clear for k, v in keep.items()}
+    try:
+        return OL['lb_pull'](knee, lean, hy, gx=gx)
+    finally:
+        OL['LB_R'] = keep
+
+
+def dr_pose(e):
+    e = round(e, 4)
+    return db_hang(15.0 + 3.0 * e, 70.0 * e, 0.25 * e)
+
+
+def dr_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, dr_pose(c(f / 48))) for f in (0, 8, 16, 24, 32, 40)]
+    keys.append((48, 'O', dr_pose(1.0)))
+    keys.append((53, 'O2', dr_pose(1.0)))
+    keys += [(f, 'D%d' % f, dr_pose(1 - c((f - 53) / 34))) for f in (60, 67, 73, 80)]
+    keys.append((87, 'T', dr_pose(0.0)))
+    return timed(keys, 97)
+
+
+_DR, _DR_KEYS = dr_poses()
+mv('ex-db-rdl', _DR,
+   ('Stand, Fersen 25 cm, Knie 15°; zwei Kurzhanteln im Obergriff vor den Oberschenkeln, Griffe 28 cm auseinander, Arme '
+    'gestreckt.',
+    {'U16': 'Hüfte zurück, der Rumpf neigt sich mit geradem Rücken vor; die Hanteln gleiten an den Beinen hinab.',
+     'O': 'Unten: Rumpf 70° vor, Becken 25 cm zurück, Knie 18°; Hanteln knapp unter den Knien.',
+     'D67': 'Hüfte nach vorn, aufrichten.',
+     'T': 'Oben kurz halten.'},
+    'Knie, Rücken, Arme.',
+    'Rundrücken; Kniebeuge.'),
+   seq_of(_DR_KEYS),
+   {'cam': [-3.2, -0.30, 0.90], 'target': [0.0, 0.0, 0.75], 'lens': 32},
+   props=[{'t': 'dumbbells'}], ground='none',
+   soll={'A': {'knieR': (15, 2), 'rumpf': (0, 2)}, 'O': {'knieR': (18, 2), 'rumpf': (70, 4)}})

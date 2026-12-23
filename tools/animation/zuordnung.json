@@ -1029,7 +1029,7 @@
   "motion": "m-db-press-seat"
  },
  "ex-db-rdl": {
-  "motion": "m-rdl-db"
+  "motion": "a-db-rdl"
  },
  "ex-db-row": {
   "motion": "m-row-db-bench"
