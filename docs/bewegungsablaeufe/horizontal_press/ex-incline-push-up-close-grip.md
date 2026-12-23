@@ -8,15 +8,16 @@ Erhöhter Liegestütz eng: Hände 25 cm auf der Kante, Ellbogen am Körper.
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md).
+[Flachbank](../geraete/flachbank.md) 44 cm, quer vor der Figur.
 
 ## Ausgangsposition
 
-Wie [Erhöhter Liegestütz](ex-incline-pushup.md); Hände 25 cm.
+Wie [Erhöhter Liegestütz](ex-incline-pushup.md), aber Hände flach auf dem Polster an der fußseitigen Kante,
+Handmitten 25 cm auseinander; auf den Fußballen, Körper gerade, 43° geneigt; Arme gestreckt (Schultergelenke 101 cm).
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Senken (0,0–1,2 s):** Ellbogen am Körper; der ganze Körper sinkt als Brett, bis die Brust 8 cm über dem Boden ist; Unterarme bleiben fast senkrecht.
+1. **Senken (0,0–1,2 s):** Ellbogen am Körper; der ganze Körper sinkt als Brett, bis die Brust zwischen den Händen 4 cm über dem Polster ist (Körper 27°); Ellbogen 137°, Oberarme am Rumpf nach hinten.
 2. **Unten (1,2–1,4 s).**
 3. **Drücken (1,4–2,2 s):** zurück bis zur Streckung, Schulterblätter gehen oben auseinander.
 4. **Oben (2,2–2,4 s).**
@@ -25,7 +26,8 @@ Wie [Erhöhter Liegestütz](ex-incline-pushup.md); Hände 25 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 95 cm | 58 cm | Bogen |
+| Schultern | 101 cm | 68 cm | Bogen um die Füße |
+| Brust | 85 cm | 48 cm, 4 cm über dem Polster | Bogen um die Füße |
 
 ## Bleibt ruhig
 
@@ -37,4 +39,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Profil von rechts, leicht von vorn, Höhe 75 cm.

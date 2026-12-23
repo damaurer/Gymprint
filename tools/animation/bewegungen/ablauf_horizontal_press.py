@@ -3634,3 +3634,35 @@ mv('ex-incline-dumbbell-bench-with-palms-facing-in', _IDB,
    seq_of(_IDB_KEYS),
    {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
    props=idb_props())
+
+
+# ---------- #2975 Erhöhter Liegestütz eng ----------
+# Flachbank quer (44 cm), Hände flach auf dem Polster nahe der fußseitigen Kante, Handmitten 25 cm auseinander
+# (dp_pose mit angehobenen Händen, Sprunggelenke fest, Körper als Brett). Oben gestreckte Arme bei 43,1° (Schulter-
+# gelenke 101 cm); unten 26,85°: Brust (23 cm unter der Schulterlinie) 4 cm über dem Polster zwischen den Händen,
+# Schultergelenke 68 cm, Ellbogen 137° nah am Körper nach hinten.
+IPC_HX, IPC_UP = 0.125, 0.44
+IPC_TOP, IPC_LOW = 43.1, 26.85
+IPC_EDGE = -1.13                               # fußseitige Polsterkante (y)
+
+
+def ipc_pose(e):
+    return JP['dp_pose'](IPC_TOP + (IPC_LOW - IPC_TOP) * round(e, 4), IPC_HX, IPC_UP)
+
+
+_IPC, _IPC_KEYS = _updown(ipc_pose, 29, 5, 19)
+_IPC['P'] = ipc_pose(0.0)
+_IPC_KEYS = _IPC_KEYS + [('P', 5)]
+mv('ex-incline-push-up-close-grip', _IPC,
+   ('Flachbank quer (44 cm); Hände flach auf dem Polster an der Kante, Handmitten 25 cm auseinander, Arme gestreckt; '
+    'auf den Fußballen, Körper gerade, 43° geneigt (Schultergelenke 101 cm).',
+    {'O': 'Senken als Brett, Ellbogen am Körper nach hinten, bis die Brust zwischen den Händen 4 cm über dem Polster '
+          'ist (Schultergelenke 68 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_IPC_KEYS),
+   {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.65, 0.55], 'lens': 32},
+   props=G.flachbank(0.0, IPC_EDGE - 0.145, laengs='x'))

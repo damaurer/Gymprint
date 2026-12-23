@@ -1933,7 +1933,7 @@
   "motion": "a-incline-plank-with-alternate-floor-touch"
  },
  "ex-incline-push-up-close-grip": {
-  "motion": "m-pushup-bar-close"
+  "motion": "a-incline-push-up-close-grip"
  },
  "ex-incline-push-up-depth-jump": {
   "motion": "a-incline-push-up-depth-jump"
