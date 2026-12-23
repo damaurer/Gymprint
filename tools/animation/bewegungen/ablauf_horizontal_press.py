@@ -440,3 +440,51 @@ mv('ex-barbell-bench-press-medium-grip', _BP,
    seq_of(_BP_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, bp_top(_BP_P, BP_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+# ---------- #2918 Guillotine-Bankdrücken ----------
+# Rückenlage auf der Flachbank wie beim Fliegen (fly_base, Schultergelenke 53 cm), im Rack (J-Haken auf Augenhöhe).
+# Obergriff 80 cm. Oben Arme gestreckt senkrecht über den Schultergelenken (Stange 110 cm). Die Stange sinkt in einem
+# leichten Bogen 4 cm Richtung Kopf über den Hals (64 cm); die Oberarme bleiben quer zum Rumpf (85° abgespreizt) und
+# sinken neben der Bank 48° unter die Waagerechte, die Ellbogen stehen dann 12 cm unter Bankhöhe.
+GBP_GX = 0.40
+GBP_LOW = 0.64
+GBP_HEAD = 0.04
+
+
+def gbp_top():
+    p = CX['fly_base'](85.0)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    L = CA['_arm_len']('R') - 1e-4
+    dx = GBP_GX - abs(joint(p, 'upperarmR')[0] - S[0])
+    return p, [S[0], S[1], S[2] + math.sqrt(L * L - dx * dx)]
+
+
+GBP_BASE, GBP_BAR0 = gbp_top()
+
+
+def gbp_pose(e):
+    """e = 0 oben (Arme gestreckt), 1 unten über dem Hals."""
+    e = round(e, 4)
+    y = GBP_BAR0[1] + GBP_HEAD * math.sin(math.pi / 2 * e)
+    z = GBP_BAR0[2] + (GBP_LOW - GBP_BAR0[2]) * e
+    p = HP['retract'](GBP_BASE, 6.0)
+    p = OL['lb_set'](p, [GBP_BAR0[0], y, z], GBP_GX, pole=lambda sx: [sx * 1.0, 0.05, -0.9])
+    return CA['twist_arms'](p, -90.0, 'LR')
+
+
+_GBP_P, _GBP_K = _updown(gbp_pose, 34, 5, 24)
+_GBP_P['P'] = gbp_pose(0.0)
+_GBP = (_GBP_P, _GBP_K + [('P', 9)])
+mv('ex-barbell-guillotine-bench-press', _GBP[0],
+   ('Rückenlage auf der Flachbank im Rack: Hinterkopf, Schulterblätter und Gesäß auf dem Polster, Füße flach, Knie 85°; '
+    'Langhantel 30 kg im Obergriff 80 cm, Arme gestreckt senkrecht über den Schultergelenken (Stange 110 cm).',
+    {'O': 'Senken: Stange im leichten Bogen 4 cm Richtung Kopf bis über den Hals (64 cm), Oberarme quer zum Rumpf, '
+          'Ellbogen 12 cm unter Bankhöhe.',
+     'O2': 'Kurz unten, ohne Abfedern.',
+     'D44': 'Drücken: Stange im Bogen zurück über die Schultergelenke, Arme gestreckt.',
+     'P': 'Oben.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Kopf, Schulterblätter, Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_GBP[1]),
+   {'cam': [-1.7, -1.3, 1.45], 'target': [0.0, 0.45, 0.62], 'lens': 32},
+   props=G.flachbank(0.0, 0.30) + G.rack(0.0, round(GBP_BAR0[1] + 0.10, 3), haken=round(GBP_BAR0[2] - 0.084, 3),
+                                         ablage=0.55) + G.langhantel('BB'))
