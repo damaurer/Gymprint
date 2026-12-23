@@ -13,7 +13,8 @@ eines tiefer wie beim Kraulbeinschlag.
 
 ## Ausgangsposition
 
-Bauchlage, Hüfte an der Polsterkante, Hände halten die vordere Kante; Beine gestreckt waagrecht in Polsterhöhe (Füße 50 cm).
+Bauchlage, Hüfte an der Polsterkante, Hände fassen die Polsterseiten vor dem Kopf (die vordere Kante liegt
+80 cm vor den Schultern, außer Reichweite); Beine gestreckt waagrecht (Sprunggelenke 55 cm).
 
 ## Ablauf (ein Zyklus 1,0 s)
 
@@ -24,7 +25,7 @@ Bauchlage, Hüfte an der Polsterkante, Hände halten die vordere Kante; Beine ge
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 50 cm | 35 bzw. 65 cm | gegenläufig auf und ab |
+| Sprunggelenke | 55 cm | 40 bzw. 70 cm | gegenläufig auf und ab |
 
 ## Bleibt ruhig
 

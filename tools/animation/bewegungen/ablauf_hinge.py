@@ -1580,3 +1580,50 @@ mv('ex-elephant-walks', _EW,
    seq_of(_EW_KEYS),
    {'cam': [-3.0, -0.40, 0.70], 'target': [0.0, 0.0, 0.55], 'lens': 32},
    ground='none', soll={'R': {'knieL': (4, 2), 'becken_quer': (-4, 2)}, 'L': {'knieR': (4, 2)}})
+
+
+# ---------- #2516 Flutter Kicks auf der Flachbank ----------
+# Bauchlage längs auf der Flachbank (Polster 44 cm), Hüftgelenke über dem hinteren Polsterende, Beine frei dahinter.
+# Rumpf waagrecht (FK_Z), Hände fassen die Polsterseiten vor dem Kopf. Beine gestreckt, gegenläufig ±10° um die
+# Waagrechte (Füße ±15 cm).
+FK_Z = 0.55
+FK_BENCH_Y = -0.61                             # Bankmitte: hinteres Polsterende bei y 0 (Hüftgelenke)
+
+
+def fk_pose(a):
+    from ablauf_lib import body, hand_to
+    p = body((0.0, 0.0, FK_Z), 90.0, head=70.0)
+    h = joint(p, 'thighR')
+    p = dict(p, dy=p.get('dy', 0.0) - h[1] + 0.02, dz=p.get('dz', 0.0) + FK_Z - h[2])
+    for sd, sx, sg in (('L', 1, 1), ('R', -1, -1)):
+        r = math.radians(a * sg)
+        d = [sx * 0.03, math.cos(r), math.sin(r)]
+        p['thigh' + sd] = dir_to('thigh' + sd, d)
+        p['shin' + sd] = dir_to('shin' + sd, d)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, math.cos(r) * 0.25, -1.0])
+    sh = joint(p, 'upperarmR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * 0.165, sh[1] - 0.42, 0.40], [sx * 1.0, 0.2, -0.3], hand=[-sx * 1.0, -0.3, -0.3])
+    return p
+
+
+def fk_poses():
+    keys = []
+    for c in range(4):
+        b = 24 * c
+        keys += [(b, 'N' if c == 0 else 'N%d' % b, fk_pose(0.0)), (b + 6, 'L' if c == 0 else 'L%d' % b, fk_pose(10.0)),
+                 (b + 12, 'M' if c == 0 else 'M%d' % b, fk_pose(0.0)), (b + 18, 'R' if c == 0 else 'R%d' % b, fk_pose(-10.0))]
+    return timed(keys, 96)
+
+
+_FK, _FK_KEYS = fk_poses()
+mv('ex-flutter-kicks', _FK,
+   ('Bauchlage längs auf der Flachbank, Hüftgelenke über dem Polsterende, Beine gestreckt waagrecht dahinter; die Hände '
+    'fassen die Polsterseiten vor dem Kopf.',
+    {'L': 'Linkes Bein 15 cm über, rechtes 15 cm unter die Waagrechte.',
+     'R': 'Gespiegelt.'},
+    'Oberkörper, Becken auf dem Polster.',
+    'Knie beugen; Becken hebt ab.'),
+   seq_of(_FK_KEYS),
+   {'cam': [-3.0, 0.10, 0.70], 'target': [0.0, 0.0, 0.50], 'lens': 30},
+   props=G.flachbank(0.0, FK_BENCH_Y), ground='none', soll={'N': {'knieR': (0, 3)}})

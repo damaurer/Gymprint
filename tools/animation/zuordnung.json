@@ -1499,7 +1499,7 @@
   "motion": "m-tri-skull-floor"
  },
  "ex-flutter-kicks": {
-  "motion": "m-flutter-kicks"
+  "motion": "a-flutter-kicks"
  },
  "ex-fly": {
   "motion": "a-fly"
