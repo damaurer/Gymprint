@@ -3869,7 +3869,7 @@
   "motion": "a-spider-crawl"
  },
  "ex-spider-curl": {
-  "motion": "m-curl-prone-incline"
+  "motion": "a-spider-curl"
  },
  "ex-spinal-stretch": {
   "motion": "m-chair-spinal"

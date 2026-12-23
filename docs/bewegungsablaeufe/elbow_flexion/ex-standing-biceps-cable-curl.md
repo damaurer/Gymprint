@@ -16,7 +16,7 @@ Wie [Bizepscurl am Kabelzug](ex-cable-curl.md), Hände 48 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s).**
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 140°, Stange 80 → 138 cm vor das Schlüsselbein.
 2. **Halten (1,0–1,6 s).**
 3. **Senken (1,6–3,4 s).**
 
@@ -36,4 +36,4 @@ Schwung.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von vorn rechts 65°, Höhe 120 cm (im Profil verdeckt der Turm die Stange).

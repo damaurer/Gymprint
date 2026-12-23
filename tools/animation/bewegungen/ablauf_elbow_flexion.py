@@ -3116,3 +3116,23 @@ mv('ex-single-arm-preacher-curl', _SAP,
    props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 88), 'tol': 3}},
          'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
+
+
+# ---------- #2892 Spider Curl (SZ-Stange) ----------
+def spz_pose(v):
+    return sz_twist(spb_pose(v, half=SZ_OUTER))
+
+
+_SPZ, _SPZ_SEQ = track(spz_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-spider-curl', _SPZ,
+   ('Hantelbank umgedreht, Lehne 45°: Brust auf dem Polster, Schultergelenke knapp vor der Oberkante (124 cm), '
+    'Beine fast gestreckt, Füße hinter der Bank am Boden; SZ-Stange an den äußeren Knicken, Arme hängen senkrecht, '
+    'Ellbogen 95 cm, Stange 64 cm.',
+    {'O': 'Ellbogen beugt auf 130°, die Stange steigt im Bogen nach vorn oben bis 116 cm vor die Schultern; kurz '
+          'halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme senkrecht.', 'Brust auf dem Polster, Füße am Boden.'),
+   seq_of(_SPZ_SEQ), SP_CAM, props=sp_props() + sz_props(_SPZ['A'], plate=PLATE_5),
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'schulterR': (None, None, 124), 'griffR': (None, None, 64)},
+         'O': {'ellbogenR': SP_FLEX, 'ellbogenL': SP_FLEX, 'griffR': (None, None, 116)}})
+

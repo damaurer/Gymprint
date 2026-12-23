@@ -9,7 +9,7 @@ Oberarme bleiben senkrecht.
 
 ## Gerät und Aufbau
 
-[Schrägbank](../geraete/schraegbank.md) 45°, Brust auf der Lehne; [SZ-Stange](../geraete/sz-stange.md).
+[Schrägbank](../geraete/schraegbank.md) 45°, Brust auf der Lehne; [SZ-Stange](../geraete/sz-stange.md) mit 5-kg-Scheiben, Griff an den äußeren Knicken.
 
 ## Ausgangsposition
 
@@ -19,7 +19,7 @@ lägen die Schultern hinter der Kante und die Oberarme am Polster); Ellbogen 95 
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Stange im Bogen nach vorn oben bis 116 cm, 20 cm vor den Schultern.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 130°, Stange im Bogen nach vorn oben bis 116 cm, 20 cm vor den Schultern.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -39,4 +39,4 @@ Brust hebt ab.
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Von vorn rechts 60°, Höhe 100 cm (im Profil verdecken die Scheiben das Gesicht).
