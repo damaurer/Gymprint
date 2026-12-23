@@ -17,7 +17,7 @@ Wie RDL, auf der Erhöhung, Fußspitzen an der Vorderkante.
 
 ## Ablauf (eine Wiederholung 4,8 s)
 
-1. **Absenken (0,0–2,4 s):** Hüfte 30 cm zurück, Rumpf bis 95° (Kopf etwas unter der Hüfte); Stange 72 → 20 cm über
+1. **Absenken (0,0–2,4 s):** Hüfte 30 cm zurück, Rumpf bis 95° (Kopf etwa auf Hüfthöhe); Stange 85 → 22 cm über
    der Standfläche (Schienbeinmitte bis Sprunggelenk). Scheiben hängen vor dem Podest.
 2. **Unten (2,4–2,6 s).**
 3. **Aufrichten (2,6–4,4 s).**
@@ -27,7 +27,7 @@ Wie RDL, auf der Erhöhung, Fußspitzen an der Vorderkante.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange (über Standfläche) | 72 cm | 20 cm | senkrecht an den Beinen |
+| Stange (über Standfläche) | 85 cm | 22 cm | senkrecht an den Beinen |
 
 ## Bleibt ruhig
 

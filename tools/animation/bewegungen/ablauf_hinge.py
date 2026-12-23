@@ -3687,3 +3687,42 @@ mv('ex-roll-down', _RO,
    {'cam': [-3.2, -0.6, 0.90], 'target': [0.0, -0.05, 0.75], 'lens': 32},
    ground='none',
    soll={'A': {'knieR': (2, 3)}, 'O': {'knieR': (10, 3)}})
+
+
+# ---------- #2561 RDL aus dem Defizit ----------
+# Wie RDL (#2555, lb_pull) auf einer Box 15 cm (Fußspitzen an der Vorderkante, Pose dz); Langhantel 2 × 10 kg (Ø 33 cm
+# Stahl). Knie 15 → 18°, Becken 30 cm zurück, Rumpf 0 → 95° (Parameter RDF_LEAN): Stange 22,5 cm über der Standfläche.
+RDF_LEAN = 90.0
+RDF_H = 0.15
+
+
+def rdf_pose(e):
+    e = round(e, 4)
+    p = OL['lb_pull'](15.0 + 3.0 * e, RDF_LEAN * e, 0.30 * e, gx=0.26)
+    return dict(p, dz=p.get('dz', 0.0) + RDF_H, BBz=p['BBz'] + RDF_H)
+
+
+def rdf_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, rdf_pose(c(f / 58))) for f in (0, 12, 23, 35, 46)]
+    keys.append((58, 'O', rdf_pose(1.0)))
+    keys.append((62, 'O2', rdf_pose(1.0)))
+    keys += [(f, 'D%d' % f, rdf_pose(1 - c((f - 62) / 43))) for f in (71, 79, 88, 96)]
+    keys.append((105, 'T', rdf_pose(0.0)))
+    return timed(keys, 115)
+
+
+_RDF, _RDF_KEYS = rdf_poses()
+mv('ex-romanian-deadlift-from-deficit', _RDF,
+   ('Auf einer Box (15 cm), Fußspitzen an der Vorderkante; Stand, Fersen 30 cm, Knie 15°; Langhantel 2 × 10 kg mit '
+    'gestreckten Armen vor den Oberschenkeln, Obergriff 52 cm.',
+    {'U23': 'Hüfte nach hinten, der Rumpf neigt vor; die Stange gleitet an den Beinen.',
+     'O': 'Unten: Rumpf 95° vor, Stange 22 cm über der Standfläche; die Scheiben hängen tiefer als die Box.',
+     'D79': 'Aufrichten, die Stange gleitet am Bein hoch.',
+     'T': 'Oben kurz stehen.'},
+    'Rücken gerade, Stange am Bein.',
+    'Rundrücken am Ende.'),
+   seq_of(_RDF_KEYS),
+   {'cam': [-2.9, -1.6, 1.00], 'target': [0.0, 0.0, 0.70], 'lens': 30},
+   props=G.kasten(0.0, 0.44, hoehe=RDF_H) + G.langhantel('BB', scheibe=(0.165, 0.03, '#24272F')), ground='none',
+   soll={'A': {'knieR': (15, 3)}, 'O': {'rumpf': (95, 3), 'knieR': (18, 3)}})

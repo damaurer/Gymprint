@@ -3242,7 +3242,7 @@
   "motion": "a-roman-chair"
  },
  "ex-romanian-deadlift-from-deficit": {
-  "motion": "m-rdl-deficit"
+  "motion": "a-romanian-deadlift-from-deficit"
  },
  "ex-romanian-deadlift-single-leg": {
   "motion": "m-sl-rdl"
