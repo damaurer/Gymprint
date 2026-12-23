@@ -12,11 +12,13 @@ Iron Cross am Kabelzug: zwischen zwei hohen Rollen, Arme seitlich hoch; gestreck
 
 ## Ausgangsposition
 
-Stand mittig, Schrittstellung; Arme seitlich 45° über Schulterhöhe gestreckt, Ellbogen 10°.
+Stand mittig auf der Rollenlinie, Schrittstellung (links 30 cm vor); Arme seitlich 45° über Schulterhöhe gestreckt,
+Ellbogen 10° (Schultergelenke 143 cm, Griffe 186 cm, je 60 cm seitlich der Mitte).
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Zusammenziehen (0,0–1,2 s):** Arme im Bogen seitlich nach unten vor die Hüfte, Hände kreuzen sich 10 cm.
+1. **Zusammenziehen (0,0–1,2 s):** Arme im Bogen seitlich nach unten vor die Hüfte, Hände kreuzen sich 10 cm (rechte Hand
+   vorn, 93–95 cm hoch).
 2. **Halten (1,2–1,6 s).**
 3. **Zurück (1,6–3,4 s).**
 
@@ -24,7 +26,7 @@ Stand mittig, Schrittstellung; Arme seitlich 45° über Schulterhöhe gestreckt,
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 183 cm, seitlich außen | 95 cm, vor der Hüfte gekreuzt | Viertelkreise seitlich nach unten innen |
+| Griffe | 186 cm, seitlich außen | 93–95 cm, vor der Hüfte gekreuzt | Viertelkreise seitlich nach unten innen |
 
 ## Bleibt ruhig
 

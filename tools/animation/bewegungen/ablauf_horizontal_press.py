@@ -1209,3 +1209,58 @@ mv('ex-cable-chest-press', _CCP,
    seq_of(_CCP_KEYS),
    {'cam': [-1.9, -2.3, 1.80], 'target': [0.0, -0.10, 1.05], 'lens': 30},
    props=CX['cable_props'](ccp_pose(0.0), CCP_ROLLE[0], CCP_ROLLE[1]))
+
+
+# ---------- #2931 Iron Cross am Kabelzug ----------
+# Doppelkabelzug mit Rollen auf 200 cm, Stand mittig auf der Rollenlinie in Schrittstellung (links 30 cm vor). Arme
+# mit festem Ellbogen 10° in der Schulterebene 45° über der Waagerechten; im Bogen seitlich nach unten und nach vorn
+# vor die Hüfte, bis sich die Hände 10 cm kreuzen (rechte Hand vorn).
+CIC_ELBOW = 10.0
+CIC_ROLLE_Z, CIC_ROLLE_Y = 2.00, 0.0
+CIC_END = {'L': (-0.05, -0.22, 0.98), 'R': (0.05, -0.30, 0.95)}
+
+
+def cic_base():
+    return CX['stand'](0, CX['SPLIT_L30'], 10, knee_leg='L')
+
+
+def cic_dirs(p, side):
+    """Anfangs- und Endrichtung der Griffmitte vom Schultergelenk."""
+    sx = 1 if side == 'L' else -1
+    S = joint(p, 'upperarm' + side)
+    a = [sx * math.cos(math.radians(45)), 0.0, math.sin(math.radians(45))]
+    e = CIC_END[side]
+    b = [e[0] - S[0], e[1] - S[1], e[2] - S[2]]
+    n = math.sqrt(sum(c * c for c in b))
+    return a, [c / n for c in b]
+
+
+def _cic_slerp(a, b, t):
+    om = math.acos(max(-1.0, min(1.0, sum(a[i] * b[i] for i in range(3)))))
+    if om < 1e-6:
+        return a
+    return [(math.sin((1 - t) * om) * a[i] + math.sin(t * om) * b[i]) / math.sin(om) for i in range(3)]
+
+
+def cic_pose(e):
+    e = round(e, 4)
+    p = cic_base()
+    for side, sx in (('L', 1), ('R', -1)):
+        a, b = cic_dirs(p, side)
+        d = _cic_slerp(a, b, e)
+        p = CX['fly_arm'](p, side, d, CIC_ELBOW, [sx * 0.2, 1.0, -0.6 + 0.4 * e])
+    return p
+
+
+_CIC, _CIC_KEYS = _updown(cic_pose, 29, 10, 43)
+mv('ex-cable-iron-cross', _CIC,
+   ('Zwischen zwei Kabeltürmen (Rollen 200 cm, Einhandgriffe): Stand mittig auf der Rollenlinie, Schrittstellung; '
+    'Arme seitlich 45° über der Waagerechten, Ellbogen 10°.',
+    {'O': 'Arme im Bogen seitlich nach unten vor die Hüfte, Hände kreuzen sich 10 cm (95 cm hoch).',
+     'O2': 'Halten.',
+     'D48': 'Zurück in die Ausgangslage.'},
+    'Ellbogenwinkel, Rumpf.',
+    'Füße flach am Boden.'),
+   seq_of(_CIC_KEYS),
+   {'cam': [-0.6, -3.2, 1.40], 'target': [0.0, 0.0, 1.30], 'lens': 30},
+   props=CX['cable_props'](cic_pose(0), CIC_ROLLE_Z, CIC_ROLLE_Y, last=2))

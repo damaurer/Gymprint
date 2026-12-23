@@ -646,7 +646,7 @@
   "motion": "m-ir-seat-cable"
  },
  "ex-cable-iron-cross": {
-  "motion": "m-cable-iron-cross"
+  "motion": "a-cable-iron-cross"
  },
  "ex-cable-judo-flip": {
   "motion": "a-cable-judo-flip"
