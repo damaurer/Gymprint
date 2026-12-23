@@ -13,7 +13,8 @@ Rumpf richtet sich auf, Ellbogen nah am Körper.
 
 ## Ausgangsposition
 
-Sitz, Knie 20°, Rumpf 20° vor; linke Hand im Obergriff, Arm gestreckt, linke Schulter nach vorn.
+Sitz, Fußballen an den Platten, Knie 20°, Rumpf 20° vor; linke Hand im Obergriff, Arm gestreckt, linke Schulter nach
+vorn; rechte Hand auf dem rechten Oberschenkel.
 
 ## Ablauf (eine Wiederholung je Seite 3,2 s)
 
@@ -26,7 +27,7 @@ Sitz, Knie 20°, Rumpf 20° vor; linke Hand im Obergriff, Arm gestreckt, linke S
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 68 cm, 65 cm vor | 68 cm, am Bauch | waagrecht mit Drehung |
+| Griff | 68 cm, 70 cm vor den Hüftgelenken | 68 cm, neben dem Bauch (12 cm vor den Hüftgelenken) | waagrecht mit Drehung |
 
 ## Bleibt ruhig
 

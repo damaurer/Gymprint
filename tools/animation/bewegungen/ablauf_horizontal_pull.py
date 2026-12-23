@@ -2668,3 +2668,49 @@ mv('ex-rowing-with-trx-band', _TRX,
    props=G.rack(0.0, TRX_A[0] - 1.175, ablage=0.30) + [G.rohr([0.0, TRX_A[0], 2.28], [0.0, TRX_A[0], TRX_A[1]],
                                                                0.012, G.SCHWARZ)] +
    G.schlingentrainer((0.0, TRX_A[0], TRX_A[1]), stange=0))
+
+
+# ---------- #2639 Einarmiges Rudern sitzend am Ruderzug (links) ----------
+# Ruderzug wie #2620; Einhandgriff links im Obergriff, Rumpf 20° vor, linke Schulter vorgezogen, Arm gestreckt auf
+# 68 cm. Zug: Rumpf richtet sich auf, Ellbogen dicht am Rumpf nach hinten, die Hand dreht 90° in den Neutralgriff,
+# Griff neben den Bauch. Rechte Hand liegt auf dem rechten Oberschenkel.
+OSC_GX = 0.12
+OSC_END = (0.17, -0.12)                         # Griff am Ende: x, y (neben dem Bauch)
+
+
+def osc_pose(e):
+    from lib import fk
+    e = round(e, 4)
+    p = rz_body(20.0 * (1 - e))
+    p = dict(p, clavL=retract(p, -8.0 * (1 - e) + 10.0 * e)['clavL'])
+    L = CA['_arm_len']('L') - 1e-4
+    p0 = rz_body(20.0)
+    p0 = dict(p0, clavL=retract(p0, -8.0)['clavL'])
+    S0 = joint(p0, 'upperarmL')
+    a = [OSC_GX, S0[1] - math.sqrt(L * L - (S0[2] - CR_Z) ** 2 - (abs(S0[0]) - OSC_GX) ** 2), CR_Z]
+    b = [OSC_END[0], OSC_END[1], CR_Z]
+    t = [a[i] + (b[i] - a[i]) * e for i in range(3)]
+    p = CA['arm_exact'](p, 'L', t, [0.25, 1.0, -0.3])
+    h, k = fk(p, ROOT0)['thighR']
+    m = [h[i] + 0.6 * (k[i] - h[i]) for i in range(3)]
+    p = CA['arm_exact'](p, 'R', [m[0] - 0.01, m[1], m[2] + 0.08], [-0.6, 0.3, 0.2])
+    return CA['twist_arms'](p, -90.0 * (1 - e), 'L')
+
+
+def osc_props():
+    from ablauf_carry import _grip
+    return rz_props(None, 'handL', _grip(osc_pose(0.0), 'L')) + [{'t': 'handle', 'hand': 'L', 'len': 0.13}]
+
+
+_OSC, _OSC_KEYS = _updown(osc_pose, 24, 10, 43)
+mv('ex-seated-one-arm-cable-pulley-rows', _OSC,
+   ('Ruderzug sitzend mit Einhandgriff; Fußballen an den Platten, Knie 20°; Rumpf 20° vor, linke Schulter vorgezogen; '
+    'linke Hand im Obergriff, Arm gestreckt, Griff 68 cm hoch; rechte Hand auf dem rechten Oberschenkel.',
+    {'O': 'Ziehen: Rumpf richtet sich auf, linker Ellbogen dicht am Rumpf nach hinten, die Hand dreht 90° in den '
+          'Neutralgriff; Griff waagerecht neben den Bauch; halten.',
+     'D43': 'Zurück: Arm strecken, Rumpf 20° vor, Schulter vorgezogen.'},
+    'Beine.',
+    'Rumpf dreht mit.'),
+   seq_of(_OSC_KEYS),
+   {'cam': [2.2, -2.2, 0.90], 'target': [0.0, -0.35, 0.65], 'lens': 32},
+   props=osc_props())
