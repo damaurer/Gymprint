@@ -4159,7 +4159,7 @@
   "motion": "a-suitcase-carry"
  },
  "ex-suitcase-deadlift": {
-  "motion": "m-suitcase-deadlift"
+  "motion": "a-suitcase-deadlift"
  },
  "ex-sumo": {
   "motion": "m-sumo-deadlift"

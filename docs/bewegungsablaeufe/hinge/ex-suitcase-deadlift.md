@@ -9,25 +9,26 @@ aufrichten, ohne dass der Rumpf zur Seite kippt.
 
 ## Gerät und Aufbau
 
-Eine [Kurzhantel](../geraete/kurzhantel.md) 20 kg, steht auf einem Kopf (senkrecht) 10 cm rechts neben dem rechten Fuß.
+Eine [Kurzhantel](../geraete/kurzhantel.md) 20 kg (34 cm lang), steht auf einem Kopf (senkrecht) 15 cm rechts neben dem rechten Fuß, 14 cm vor dem Sprunggelenk; Griffmitte 14 cm hoch.
 
 ## Ausgangsposition
 
 Stand, Fersen 30 cm.
 
-## Ablauf (eine Wiederholung 4,4 s je Seite)
+## Ablauf (eine Wiederholung 5,2 s je Seite)
 
-1. **Absenken (0,0–1,4 s):** Hüfte 15 cm zurück, Knie 90°, Rumpf 35° vor; rechte Hand greift den Griff (38 cm hoch),
+1. **Absenken (0,0–1,4 s):** Hüfte 25 cm zurück, Knie 110°, Rumpf 58° vor; rechte Hand greift den Griff (14 cm hoch) mit gestrecktem Arm,
    Neutralgriff; linker Arm seitlich locker.
-2. **Aufrichten (1,4–2,6 s):** aus den Beinen, Hantel hängt senkrecht am gestreckten Arm (Griff 75 cm).
+2. **Aufrichten (1,4–2,6 s):** aus den Beinen, Hantel hängt senkrecht am gestreckten Arm (Griff 85 cm, unter der Schulter).
 3. **Oben (2,6–3,0 s).**
 4. **Absetzen (3,0–4,4 s):** gleiche Bahn, Hantel steht wieder auf.
+5. **Loslassen (4,4–5,2 s):** ohne Hantel aufrichten.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantelgriff | 38 cm | 75 cm | senkrecht neben dem rechten Fuß |
+| Hantelgriff | 14 cm | 85 cm, 13 cm weiter hinten | neben dem rechten Fuß, leichter Bogen unter die Schulter |
 
 ## Bleibt ruhig
 

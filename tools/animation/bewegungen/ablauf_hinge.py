@@ -4372,3 +4372,89 @@ mv('ex-stiff-legged-dumbbell-deadlift', _SDD,
    {'cam': [-3.4, -1.0, 1.00], 'target': [0.0, 0.0, 0.75], 'lens': 32},
    props=[{'t': 'dumbbells', 'axis': 'y'}], ground='none',
    soll={'A': {'knieR': (10, 2)}, 'O': {'knieR': (10, 2), 'huefteR': (97, 3)}})
+
+
+# ---------- #2577 Suitcase Deadlift ----------
+# Kurzhantel 20 kg steht auf einem Kopf neben dem rechten Fuß (Mitte bei x SC_DX, Griffmitte SC_GZ hoch: halbe Länge
+# 34 cm, Kopf 4,5 cm). Stand Fersen 30 cm (st_body, Fußspitzen 10° außen); die rechte Hand fasst den senkrechten Griff
+# mit gestrecktem Arm. Das Gesäß geht 25 cm zurück; die Rumpfneigung ergibt sich aus der Reichweite des Arms (sc_low).
+SC_DX = -0.30
+SC_GZ = 0.1425
+SC_KNEE = 110.0
+
+
+def sc_body(knee, lean, hy):
+    return OL['st_body'](round(knee, 3), round(lean, 3), 0.15, 10.0, round(hy, 4))
+
+
+def sc_arm(p, gz=None):
+    """Rechter Arm gestreckt zum Griff neben dem Fuß (gz None: senkrecht hängend unter der Schulter)."""
+    from ablauf_carry import _arm_len, arm_exact
+    S = joint(p, 'upperarmR')
+    L = _arm_len('R') - 1e-4
+    dx = SC_DX - S[0]
+    z = S[2] - math.sqrt(L ** 2 - dx ** 2) if gz is None else gz
+    return arm_exact(p, 'R', [SC_DX, S[1], z], [-0.6, 0.3, 0.0])
+
+
+def sc_left(p):
+    for b in ('upperarm', 'forearm'):
+        p[b + 'L'] = dir_to(b + 'L', [0.25, 0.0, -1.0])
+    p['handL'] = dir_to('handL', [0.25, -0.05, -1.0])
+    return p
+
+
+SC_LEAN = 56.69                                 # Griff mit gestrecktem Arm bei Knie 110° (gelöst)
+
+
+def sc_pose(e, held):
+    """e = 0 Stand, 1 unten; held: Hand am Griff (Hantel folgt), sonst steht die Hantel am Boden."""
+    from ablauf_carry import _grip
+    e = round(e, 4)
+    p = sc_left(sc_body(3.0 + (SC_KNEE - 3.0) * e, 2.0 + (SC_LEAN - 2.0) * e, 0.25 * e))
+    if held:
+        p = sc_arm(p, SC_GZ if e >= 1.0 else None)
+        g = _grip(p, 'R')
+    else:
+        p = sc_arm(p, SC_GZ if e >= 1.0 else None)
+        g = [SC_DX, SC_FLOOR_Y, SC_GZ]
+    return dict(p, DBx=g[0], DBy=g[1], DBz=g[2])
+
+
+SC_FLOOR_Y = joint(sc_body(SC_KNEE, SC_LEAN, 0.25), 'upperarmR')[1]
+
+
+def sc_props():
+    rel = lambda z: {'at': 'p:DB', 'off': [0.0, 0.0, z]}
+    out = [G.rohr(rel(-0.17), rel(0.17), 0.015, G.METALL, 0.9)]
+    for s in (-1, 1):
+        out.append({'t': 'line', 'from': rel(s * 0.0975), 'to': rel(s * 0.1425), 'r': 0.075, 'color': '#24272F'})
+    return out
+
+
+def sc_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'S%d' % f, sc_pose(c(f / 34), False)) for f in (0, 9, 17, 26)]
+    keys.append((34, 'G', sc_pose(1.0, True)))
+    keys += [(f, 'U%d' % f, sc_pose(1 - c((f - 34) / 29), True)) for f in (41, 48, 56)]
+    keys.append((63, 'O', sc_pose(0.0, True)))
+    keys += [(f, 'D%d' % f, sc_pose(c((f - 73) / 34), True)) for f in (73, 81, 90, 98)]
+    keys.append((107, 'B', sc_pose(1.0, True)))
+    keys += [(f, 'R%d' % f, sc_pose(1 - c((f - 107) / 18), False)) for f in (111, 116, 120)]
+    return timed(keys, 125)
+
+
+_SC, _SC_KEYS = sc_poses()
+mv('ex-suitcase-deadlift', _SC,
+   ('Stand, Fersen 30 cm; eine Kurzhantel (20 kg) steht auf einem Kopf neben dem rechten Fuß.',
+    {'S17': 'Absenken: Gesäß zurück, Knie beugen, Rumpf neigt vor, ohne zur Seite zu kippen.',
+     'G': 'Unten: die rechte Hand fasst den Griff mit gestrecktem Arm; linker Arm locker.',
+     'U48': 'Aufrichten aus den Beinen, die Hantel hängt senkrecht am gestreckten Arm.',
+     'O': 'Oben: Schultern und Becken waagrecht.',
+     'D90': 'Auf der gleichen Bahn absetzen; die Hand lässt los, aufrichten.'},
+    'Schultern und Becken waagrecht, Rumpf ohne Seitneigung.',
+    'Rumpf kippt zur Hantel; Schulter hängt.'),
+   seq_of(_SC_KEYS),
+   {'cam': [-1.2, -3.2, 1.00], 'target': [-0.05, 0.0, 0.70], 'lens': 32},
+   props=sc_props(), ground='none',
+   soll={'A': {'knieR': (3, 2)}, 'G': {'knieR': (110, 2), 'ellbogenR': (2, 3)}})
