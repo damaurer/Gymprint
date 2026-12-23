@@ -1253,3 +1253,47 @@ mv('ex-front-pull-wide', _FPW,
    props=lz_props(_FPW['A'], saeule=0.60),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (0, 3), 'griffR': (None, None, 163)},
          'O': {'rumpf': (-15, 3), 'griffR': (None, None, 115)}})
+
+
+# ---------- #2673 Frontheben mit Überzug ----------
+# Rückenlage längs auf der Flachbank (po_base), Langhantel 25 kg (Scheiben Ø 23 cm), Obergriff 38 cm, Ellbogen fest 10°:
+# die Stange liegt auf den Oberschenkeln, schwenkt im Halbkreis über die Brust hinter den Kopf bis auf Polsterhöhe und
+# zurück.
+FRP_EL, FRP_GX = 10.0, 0.19
+FRP_BASE = po_base()
+FRP_PSI0 = _bis(lambda s: po_arms(FRP_BASE, s, FRP_EL, FRP_GX, 'R')[1][2] - 0.64, -90.0, 0.0)
+FRP_PSI1 = po_psi_at(FRP_BASE, 0.48, FRP_EL, FRP_GX)
+
+
+def frp_pose(e):
+    psi = FRP_PSI0 + (FRP_PSI1 - FRP_PSI0) * round(e, 4)
+    p, g = po_arms(FRP_BASE, psi, FRP_EL, FRP_GX)
+    a = math.radians(psi)
+    p = palms(p, (0.0, -math.cos(a), math.sin(a)))
+    return dict(p, BBx=0.0, BBy=g[1], BBz=g[2])
+
+
+def frp_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, frp_pose(c(f / 48))) for f in (0, 10, 19, 29, 38)]
+    keys.append((48, 'O', frp_pose(1.0)))
+    keys += [(f, 'D%d' % f, frp_pose(c(1 - (f - 48) / 48))) for f in (58, 67, 77, 86)]
+    keys += [(96, 'E', frp_pose(0.0)), (106, 'E2', frp_pose(0.0))]
+    return timed(keys, 106)
+
+
+_FRP, _FRP_KEYS = frp_poses()
+mv('ex-front-raise-and-pullover', _FRP,
+   ('Rückenlage längs auf der Flachbank, Kopf am Bankende auf dem Polster, Füße flach am Boden; Langhantel im Obergriff '
+    '(38 cm), Arme bis auf 10° gestreckt, Stange liegt vorn auf den Oberschenkeln (64 cm).',
+    {'O': 'Hoch und über: Arme schwenken im Halbkreis über die Brust (114 cm) bis hinter den Kopf auf Polsterhöhe '
+          '(48 cm, 61 cm hinter den Schultern).',
+     'E': 'Derselbe Halbkreis zurück bis auf die Oberschenkel.',
+     'E2': 'Pause.'},
+    'Ellbogen 10°, Rücken auf der Bank.',
+    'Ellbogen beugen; Hohlkreuz.'),
+   seq_of(_FRP_KEYS),
+   {'cam': [-3.2, 0.30, 0.75], 'target': [0.0, 0.25, 0.70], 'lens': 30},
+   props=po_bench(FRP_BASE) + G.langhantel('BB'),
+   soll={'A': {'ellbogenR': (10, 3), 'griffR': (None, None, 64)},
+         'O': {'ellbogenR': (10, 3), 'griffR': (None, None, 48)}})

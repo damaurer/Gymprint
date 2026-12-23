@@ -1589,7 +1589,7 @@
   "motion": "a-front-rack-carry"
  },
  "ex-front-raise-and-pullover": {
-  "motion": "m-front-raise-pullover"
+  "motion": "a-front-raise-and-pullover"
  },
  "ex-front-raises": {
   "motion": "m-front-raise-eye"
