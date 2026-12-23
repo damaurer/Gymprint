@@ -12,11 +12,11 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Wie [Liegestütz](ex-pushup.md); Hände 85 cm, Finger leicht nach außen.
+Hoher Stütz am Boden wie [Liegestütz](ex-pushup.md), aber Hände flach mit Handmitten 85 cm, Finger nach vorn; auf den Fußballen, Körper gerade als Brett, etwa 19° geneigt; Arme gestreckt, Schultergelenke 51 cm hoch.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Senken (0,0–1,2 s):** Ellbogen 70° seitlich; der ganze Körper sinkt als Brett, bis die Brust 8 cm über dem Boden ist; Unterarme bleiben fast senkrecht.
+1. **Senken (0,0–1,2 s):** Ellbogen gehen weit seitlich; der ganze Körper sinkt als Brett (Neigung 19° → 10°), bis die Brust 8 cm über dem Boden ist; Ellbogen unten 85° gebeugt.
 2. **Unten (1,2–1,4 s).**
 3. **Drücken (1,4–2,2 s):** zurück bis zur Streckung, Schulterblätter gehen oben auseinander.
 4. **Oben (2,2–2,4 s).**
@@ -25,9 +25,9 @@ Wie [Liegestütz](ex-pushup.md); Hände 85 cm, Finger leicht nach außen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 62 cm | 17 cm | Bogen um die Füße, 3 cm nach vorn |
-| Brustbein | 52 cm | 8 cm über dem Boden | senkrecht zum Boden |
-| Hüfte | 45 cm | 12 cm | in Körperlinie |
+| Schultergelenke | 51 cm | 31 cm | Bogen um die Füße, 5 cm nach vorn |
+| Brustbein | 29 cm | 8 cm über dem Boden | mit den Schultern |
+| Hüftgelenke | 39 cm | 26 cm | in Körperlinie, 3 cm nach vorn |
 
 ## Bleibt ruhig
 
@@ -39,4 +39,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Von rechts vorn (etwa 35° vor dem Profil), Höhe 60 cm, damit beide Hände zu sehen sind.

@@ -4806,3 +4806,38 @@ mv('ex-punches', _PCH,
    soll={'G': {'knieL': (15, 3), 'griffL': (None, None, 150), 'griffR': (None, None, 150)},
          'J': {'ellbogenL': (5, 2), 'griffL': (None, None, 145)},
          'C': {'knieL': (15, 3), 'ellbogenR': (5, 2), 'griffR': (None, None, 145)}})
+
+
+# ---------- #3003 Breiter Liegestütz ----------
+# Hoher Stütz am Boden wie #2978, nur ohne Bank: Brett von den Fußballen (pike), Hände flach am Boden, Handmitten
+# 85 cm, die linke 1 cm weiter außen (der linke Arm des Modells ist etwas länger). Oben sind die Arme bei 18,8°
+# gestreckt (Bisektion: Handgelenke gerade noch am Boden; Schultergelenke 51 cm), unten 10° wie ex-clap-push-up
+# (Brust 8 cm über dem Boden, Schultergelenke 31 cm, Ellbogen 84°).
+WPU_HX = {'L': 0.43, 'R': 0.42}
+WPU_TOP, WPU_LOW = 18.83, 10.0
+
+
+def wpu_pose(e):
+    import ablauf_anti_extension as A
+    from ablauf_carry import palm
+    a = WPU_TOP + (WPU_LOW - WPU_TOP) * round(e, 4)
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * WPU_HX[sd], JP['DP_HY'], up=0.0)
+    return p
+
+
+_WPU, _WPU_KEYS = _updown(wpu_pose, 29, 5, 19)
+_WPU['P'] = wpu_pose(0.0)
+_WPU_KEYS = _WPU_KEYS + [('P', 5)]
+mv('ex-push-up-wide', _WPU,
+   ('Hoher Stütz am Boden: Hände flach, Handmitten 85 cm, Finger nach vorn; auf den Fußballen, Körper gerade, '
+    'Arme gestreckt (Schultergelenke 51 cm).',
+    {'O': 'Senken als Brett, Ellbogen weit seitlich, bis die Brust 8 cm über dem Boden ist (Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_WPU_KEYS),
+   {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32})
