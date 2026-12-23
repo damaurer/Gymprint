@@ -1475,3 +1475,55 @@ mv('ex-gironda-sternum-chins', _GS,
    props=G.klimmzugstange(0.0),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-20, 3), 'knieR': (90, 3)},
          'O': {'ellbogenR': (116, 4), 'rumpf': (-47, 4), 'schulterR': (None, -25, 228)}})
+
+
+# ---------- #2677 Ice Cream Maker ----------
+# Toter Hang → gestreckter Front Lever (fl_pose) → Klimmzug, bei dem sich der Körper aufrichtet, bis die Brust an der
+# Stange ist (Schultermitte 14 cm hinter der Stange auf 218 cm, Körper senkrecht) → zurück in die Waagrechte → Hang.
+# Während des Klimmzugs wandert die Schultermitte in Polarkoordinaten um die Griffe (wie flp_pose).
+ICE_TOP = (0.14, 2.18)
+ICE_POLE = (0.6, -0.6, -0.8)
+
+
+def ice_pull(e):
+    e = round(e, 4)
+    a = fl_pose(90.0, -48.0, 0.0, 0.0)
+    s0 = _sh_mid(a)
+    v0 = (s0[1], s0[2] - BAR)
+    v1 = (ICE_TOP[0], ICE_TOP[1] - BAR)
+    r0, r1 = math.hypot(*v0), math.hypot(*v1)
+    t0, t1 = math.atan2(v0[0], -v0[1]), math.atan2(v1[0], -v1[1])
+    r, t = r1 + (r0 - r1) * (1 - e) ** 2, t0 + (t1 - t0) * e
+    return fl_free(round(90.0 * (1 - e), 3), (0.0, r * math.sin(t), BAR - r * math.cos(t)), 0.0, 0.0, ICE_POLE)
+
+
+def ice_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'S%d' % f, fl_pose(90 * c(f / 29), -48 * c(f / 29), 0, 0)) for f in (0, 7, 14, 22)]
+    keys.append((29, 'W', fl_pose(90, -48, 0, 0)))
+    keys += [(f, 'P%d' % f, ice_pull(c((f - 29) / 33))) for f in (36, 42, 49, 55)]
+    keys.append((62, 'O', ice_pull(1.0)))
+    keys += [(f, 'R%d' % f, ice_pull(c(1 - (f - 62) / 44))) for f in (71, 80, 89, 97)]
+    keys.append((106, 'W2', fl_pose(90, -48, 0, 0)))
+    keys += [(f, 'H%d' % f, fl_pose(90 * c(1 - (f - 106) / 38), -48 * c(1 - (f - 106) / 38), 0, 0))
+             for f in (114, 121, 129, 136)]
+    keys.append((144, 'E', fl_pose(0, 0, 0, 0)))
+    return timed(keys, 144)
+
+
+_ICE, _ICE_KEYS = ice_poses()
+mv('ex-ice-scream-maker', _ICE,
+   ('Toter Hang an der Klimmzugstange (225 cm), Obergriff schulterbreit (50 cm), Schultergelenke 163 cm.',
+    {'W': 'Schwenken: gestreckte Arme drücken nach unten, der gestreckte Körper hebt sich bis waagrecht (183 cm).',
+     'O': 'Klimmzug: Ellbogen beugen, der Körper richtet sich dabei auf, bis die Brust an der Stange ist '
+          '(Schultergelenke 218 cm, Körper senkrecht).',
+     'W2': 'Ellbogen strecken, der Körper kippt wieder in die Waagrechte.',
+     'E': 'Gestreckt nach unten in den Hang schwenken.'},
+    'Körper gestreckt, Hüfte knickt nicht.',
+    'Schwung aus den Beinen.'),
+   seq_of(_ICE_KEYS),
+   {'cam': [-4.4, -1.3, 1.90], 'target': [0.0, -0.75, 1.55], 'lens': 32},
+   props=G.klimmzugstange(0.0),
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 163)},
+         'W': {'rumpf': (-90, 3), 'schulterR': (None, None, 183)},
+         'O': {'rumpf': (0, 3), 'schulterR': (None, -14, 218)}})
