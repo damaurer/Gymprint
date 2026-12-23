@@ -685,7 +685,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-cable-rope-rear-delt-rows": {
-  "motion": "m-cable-row-neck"
+  "motion": "a-cable-rope-rear-delt-rows"
  },
  "ex-cable-russian-twists": {
   "motion": "a-cable-russian-twists"

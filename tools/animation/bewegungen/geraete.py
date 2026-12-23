@@ -230,6 +230,47 @@ def latzug(vorn_y, sitz=0.48, rolle_u=None):
     return out
 
 
+# ---------- Ruderzug sitzend (ruderzug.md, #1907) ----------
+def ruderzug(vorn_y, ziel, rolle=(0.0, -0.80, 0.40), sitz=0.45, platte=(-0.84, 0.225), last=6, seil_id='seil'):
+    """Ruderzugstation, Blick der sitzenden Person nach vorn (−y). vorn_y = vorderes Bankende; Polster 100 × 30 cm,
+    sitz hoch, nach hinten; zwei Fußplatten je 16 × 25 cm (zusammen 40 cm breit, Spalt für das Seil), Mitte platte
+    (y, z), oben 25° nach vorn geneigt; Umlenkrolle zwischen den Füßen bei rolle; Längsträger zum Turm 40 cm vor den
+    Platten mit Gewichtsstapel 20 × 5 kg (1:1). ziel = Ende des Seils (Griff). Rückgabe wie kabelturm."""
+    import math
+    out = [quader(-0.15, 0.15, vorn_y, vorn_y + 1.00, sitz - 0.07, sitz, POLSTER),
+           quader(-0.03, 0.03, vorn_y + 0.15, vorn_y + 0.85, 0.06, sitz - 0.07, SCHWARZ)]
+    for yy in (vorn_y + 0.15, vorn_y + 0.85):
+        out.append(quader(-0.25, 0.25, yy - 0.04, yy + 0.04, 0.0, 0.06, SCHWARZ))
+    ty = platte[0] - 0.40                                     # Turm (Mitte) vor den Fußplatten
+    out.append(quader(-0.04, 0.04, ty, vorn_y + 0.85, 0.0, 0.07, SCHWARZ))            # Längsträger
+    a = math.radians(25.0)
+    for sx in (-1, 1):                                        # Fußplatten, oben nach vorn geneigt
+        out.append(kipp_quader([sx * 0.12, platte[0] - 0.02 * math.cos(a), platte[1]], [0.08, 0.02, 0.125],
+                               math.degrees(a), SCHWARZ))
+        out.append(rohr([sx * 0.12, platte[0] - 0.06, 0.07], [sx * 0.12, platte[0] - 0.06, platte[1] - 0.05], 0.02))
+    rx, ry, rz = rolle
+    out.append(quader(rx - 0.03, rx + 0.03, ry - 0.06, ry + 0.04, 0.07, rz - 0.05, '#2B2F38'))   # Rollenstütze
+    out.append({'t': 'line', 'from': [rx - 0.015, ry, rz], 'to': [rx + 0.015, ry, rz], 'r': 0.05, 'color': '#3A3F4A',
+                'metal': 0.6})
+    out.append(quader(-0.32, 0.32, ty - 0.20, ty + 0.20, 0.0, 0.04, TURM))           # Turm mit Stapel
+    for xx in (-0.30, 0.30):
+        out.append(quader(xx - 0.025, xx + 0.025, ty - 0.18, ty + 0.18, 0.04, 1.60, TURM))
+    out.append(quader(-0.32, 0.32, ty - 0.20, ty + 0.20, 1.60, 1.65, TURM))
+    out.append(quader(-0.30, 0.30, ty - 0.20, ty - 0.18, 0.04, 1.60, '#1D2027'))
+    for xx in (-0.12, 0.12):
+        out.append(rohr([xx, ty, 0.04], [xx, ty, 1.60], 0.0125, METALL, 0.8))
+    out.append(rohr([rx, ry, rz], [0.0, ty, 0.05], 0.004, '#0E0F12'))                 # Seil im Träger zum Turm
+    seil = {'t': 'line', 'from': [rx, ry + 0.05, rz], 'to': ziel, 'r': 0.005, 'color': '#0E0F12', 'id': seil_id}
+    platten = []
+    for i in range(20):
+        z0 = 0.06 + i * 0.026
+        pl = quader(-0.15, 0.15, ty - 0.10, ty + 0.10, z0, z0 + 0.025, '#24272F')
+        if i >= 20 - last:
+            pl = dict(pl, follow={'line': seil_id, 'ratio': 1.0, 'l0': None})
+        platten.append(pl)
+    return out, seil, platten
+
+
 # ---------- Beinpresse 45° (beinpresse.md, #1885) ----------
 def beinpresse(hip, sled_u, sled_pt='SLED', rail_u=-0.32, rail_lo=0.55, rail_hi=2.35):
     """Beinpresse 45° um die Hüftgelenke hip = (y, z) einer Figur mit Blick nach vorn (−y). Schienen 45° parallel

@@ -17,8 +17,8 @@ Sitz, Rumpf senkrecht; Seil im Obergriff, Arme gestreckt waagrecht vor der Brust
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Ziehen (0,0–1,0 s):** Ellbogen auf Schulterhöhe nach außen hinten bis hinter die Schultern; Seil zum Hals, Enden
-   20 cm auseinander.
+1. **Ziehen (0,0–1,0 s):** Ellbogen auf Schulterhöhe nach außen hinten bis hinter die Schultern; Unterarme schräg nach vorn
+   innen, Hände neben dem Kopf; die Seilenden gehen etwa 50 cm auseinander (die Stränge sind je 35 cm lang).
 2. **Halten (1,0–1,6 s).**
 3. **Zurück (1,6–3,4 s).**
 
@@ -26,7 +26,7 @@ Sitz, Rumpf senkrecht; Seil im Obergriff, Arme gestreckt waagrecht vor der Brust
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | vorn, 100 cm | 100 cm, 10 cm hinter den Schultern | waagrechter Bogen |
+| Ellbogen | vorn, 104 cm | 105 cm, 10 cm hinter den Schultern | waagrechter Bogen |
 
 ## Bleibt ruhig
 

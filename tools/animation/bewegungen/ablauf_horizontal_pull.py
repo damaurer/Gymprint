@@ -769,3 +769,97 @@ mv('ex-bodyweight-mid-row', _HMR,
    seq_of(_HMR_KEYS),
    {'cam': [-2.6, 1.4, 1.90], 'target': [0.0, -0.05, 1.95], 'lens': 40},
    props=G.klimmzugstange(0.0))
+
+
+# ---------- Ruderzug sitzend (#1907, geraete.ruderzug) ----------
+# Hüftgelenke über der Bank (Sitz 45 cm, Hüftgelenk 53,5 cm), 12 cm hinter dem vorderen Bankende; Fußballen an den
+# Fußplatten (Sprunggelenke 22 cm hoch, RZ_ANK: Knie 20°), Umlenkrolle zwischen den Füßen auf 40 cm.
+RZ_HIP = (0.0, 0.0, 0.535)
+RZ_ANK = (0.12, -0.7606, 0.22)                 # _bis: Knie 20°
+RZ_ROLLE = (0.0, -0.80, 0.40)
+RZ_FRONT = -0.12
+
+
+def rz_body(lean=0.0, head=None):
+    from ablauf_lib import ankle_to, body
+    p = body(RZ_HIP, lean, head=head)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * RZ_ANK[0], RZ_ANK[1], RZ_ANK[2]], pole=(0.0, -1.0, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(math.radians(25)), math.cos(math.radians(25))])
+    return p
+
+
+def rz_props(pa, ziel, pt=None, last=6):
+    """Station mit Seil zum Griff; ziel = Ende des Seils (Pose-Punkt 'p:…' oder 'handR' usw.), pt = dessen Lage in
+    der Ausgangspose pa (Welt) für die Seillänge."""
+    out = G.ruderzug(RZ_FRONT, ziel, rolle=RZ_ROLLE, last=last)
+    r = [RZ_ROLLE[0], RZ_ROLLE[1] + 0.05, RZ_ROLLE[2]]
+    return G.mit_seil(out, round(math.dist(r, pt), 4))
+
+
+def rope_props(c='RC'):
+    """Trizepsseil (kabelzug.md): zwei Stränge Ø 3 cm von der Öse (Pose-Punkt c) zu den Händen."""
+    return [{'t': 'line', 'from': 'p:' + c, 'to': h, 'r': 0.015, 'color': '#2A2E37'} for h in ('handL', 'handR')] + \
+        [{'t': 'ball', 'r': 0.025, 'pt': c, 'color': '#8C93A0'}]
+
+
+def rope_at(p, rolle=RZ_ROLLE, strand=0.35):
+    """Öse des Seils: von der Mitte der Hände Richtung Rolle, so dass die Stränge (strand) gespannt sind."""
+    from ablauf_carry import _grip
+    gl, gr = _grip(p, 'L'), _grip(p, 'R')
+    m = [(gl[i] + gr[i]) / 2 for i in range(3)]
+    h = math.dist(gl, gr) / 2
+    d = [rolle[i] - m[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in d))
+    k = math.sqrt(max(strand * strand - h * h, 0.0))
+    c = [m[i] + k * d[i] / n for i in range(3)]
+    return dict(p, RCx=c[0], RCy=c[1], RCz=c[2])
+
+
+# ---------- #2602 Rudern für die hintere Schulter am Seil ----------
+# Sitz am Ruderzug, Rumpf senkrecht; Trizepsseil im Obergriff, Arme gestreckt waagerecht vor der Brust (Hände 10 cm
+# auseinander), Ellbogen nach außen gedreht. Zug: Ellbogen auf Schulterhöhe im waagerechten Bogen nach außen hinten bis
+# 10 cm hinter die Schultern, Seil zum Hals (Enden 20 cm auseinander).
+def rdr_top(p, sd):
+    """Oben: Ellbogen auf Schulterhöhe 27 cm außen und 10 cm hinter dem Schultergelenk; Unterarm schräg nach vorn
+    innen, Hände neben dem Kopf (Seilenden etwa 50 cm auseinander, mehr lassen die Stränge nicht zu)."""
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    E = [S[0] + sx * 0.27, S[1] + 0.10, S[2]]
+    lf = CA['_blen']('forearm' + sd) + 0.45 * CA['_blen']('hand' + sd) - 1e-4
+    d = [-sx * 0.5, -0.85, 0.15]
+    n = math.sqrt(sum(c * c for c in d))
+    return E, [E[i] + lf * d[i] / n for i in range(3)]
+
+
+def rdr_pose(e):
+    p = rz_body()
+    e = round(e, 4)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        a = [sx * 0.05, S[1] - math.sqrt(L * L - (abs(S[0]) - 0.05) ** 2), S[2]]
+        E, b = rdr_top(p, sd)
+        c = [b[0] + sx * 0.20, (a[1] + b[1]) / 2, S[2] + 0.02]        # Bogen nach außen
+        t = [(1 - e) ** 2 * a[i] + 2 * e * (1 - e) * c[i] + e * e * b[i] for i in range(3)]
+        m = [(S[i] + b[i]) / 2 for i in range(3)]
+        pe = [E[i] - m[i] for i in range(3)]
+        pole = [sx * 1.0 * (1 - e) + pe[0] * 4 * e, 0.25 * (1 - e) + pe[1] * 4 * e, -0.15 * (1 - e) + pe[2] * 4 * e]
+        p = CA['arm_exact'](p, sd, t, pole)
+    return rope_at(CA['twist_arms'](p, -90.0))
+
+
+_RDR, _RDR_KEYS = _updown(rdr_pose, 24, 14, 44)
+_RDR_C = [_RDR['A']['RCx'], _RDR['A']['RCy'], _RDR['A']['RCz']]
+mv('ex-cable-rope-rear-delt-rows', _RDR,
+   ('Ruderzug sitzend mit Trizepsseil; Sitz, Fußballen an den Platten, Rumpf senkrecht; Seil im Obergriff, Arme '
+    'gestreckt waagerecht vor der Brust, Ellbogen nach außen gedreht.',
+    {'O': 'Ziehen: Ellbogen auf Schulterhöhe im waagerechten Bogen nach außen hinten bis hinter die Schultern, Seil '
+          'zum Hals (Enden 20 cm auseinander).',
+     'O2': 'Halten.',
+     'D56': 'Zurück, bis die Arme gestreckt sind.'},
+    'Rumpf.',
+    'Ellbogen sinken.'),
+   seq_of(_RDR_KEYS),
+   {'cam': [-1.9, 1.2, 1.80], 'target': [0.0, -0.30, 0.85], 'lens': 30},
+   props=rz_props(_RDR['A'], 'p:RC', _RDR_C) + rope_props())
