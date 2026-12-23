@@ -1746,7 +1746,7 @@
   "motion": "a-heel-touches"
  },
  "ex-helms-row": {
-  "motion": "m-row-helms"
+  "motion": "a-helms-row"
  },
  "ex-hercules-pillars": {
   "motion": "m-hercules-hold"

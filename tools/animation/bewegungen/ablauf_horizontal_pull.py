@@ -1271,3 +1271,75 @@ mv('ex-elevated-cable-rows', _ER,
    {'cam': [-3.0, 0.0, 0.90], 'target': [0.0, -0.35, 0.70], 'lens': 32},
    props=rz_props(_ER['A'], 'p:VC', [_ER['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + vgrip_props() +
    [G.quader(-0.15, 0.15, RZ_FRONT, RZ_FRONT + 0.40, 0.45, 0.45 + ER_STEP, '#2B2F38')])
+
+
+# ---------- #2609 Helms-Rudern ----------
+# Stand hinter der Hantelbank, Brustbein an der Stirnseite der Lehne; Oberkörper 50° vor (HR_LEAN gemessen), Knie 10°.
+# Lehne 45°: deren Oberkante liegt (Drehpunkt 44 cm, Polster 85 cm) auf der Höhe des Brustbeins; bei 60° läge sie 12 cm
+# darüber. Die Bank steht so, dass die Stirnseite das Brustbein berührt (hr_pivot). Arme hängen, Hanteln im Neutral-
+# griff etwas außen am Polster vorbei; Zug nach hinten an die Hüfte (88 cm).
+HR_LEAN = 48.97                                # _bis: Rumpf 50°
+HR_DEG = 45.0
+
+
+def hr_body():
+    return OL['lb_body'](10.0, HR_LEAN, 0.10, x=0.15, out=5.0)
+
+
+def hr_sternum(p):
+    from lib import fk
+    f = fk(p, ROOT0)
+    c, u = f['chest'][0], f['upperchest'][0]
+    m = [(c[i] + u[i]) / 2 for i in range(3)]
+    ax = [u[i] - c[i] for i in range(3)]
+    n = math.sqrt(ax[1] ** 2 + ax[2] ** 2)
+    front = [0.0, -ax[2] / n, ax[1] / n]        # senkrecht zur Rumpfachse nach vorn unten
+    if front[2] > 0:
+        front = [0.0, -front[1], -front[2]]
+    return [m[0], m[1] + 0.10 * front[1], m[2] + 0.10 * front[2]]
+
+
+def hr_pivot(p):
+    """Drehpunkt (y, z) der Lehne, so dass die Mitte der Stirnseite 1 cm vor dem Brustbein liegt."""
+    a = math.radians(HR_DEG)
+    s = hr_sternum(p)
+    d, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+    ez = 0.44 + 0.86 * d[1] - 0.03 * n[1]              # Höhe der Mitte der Stirnseite
+    lean = math.radians(HR_LEAN)
+    y = s[1] + (s[2] - ez) * math.tan(lean)            # Brustlinie (parallel zur Rumpfachse) auf dieser Höhe
+    return (y - 0.01 * d[0] + 0.03 * n[0] - 0.86 * d[0], 0.44)
+
+
+def hr_target(p, sd, e, top=0.88):
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    H = joint(p, 'thigh' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    bx = sx * 0.21
+    b = [bx, S[1], S[2] - math.sqrt(L * L - (bx - S[0]) ** 2)]
+    t = [sx * 0.21, H[1] - 0.05, top]
+    c = [b[0], b[1], t[2]]
+    return [(1 - e) ** 2 * b[i] + 2 * e * (1 - e) * c[i] + e * e * t[i] for i in range(3)]
+
+
+def hr_pose(e):
+    e = round(e, 4)
+    p = hr_body()
+    if e:
+        p = retract(p, 6.0 * e)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, hr_target(p, sd, e), [sx * 0.4, 0.6 + 0.3 * e, 0.4 + 0.4 * e])
+    return p
+
+
+_HR, _HR_KEYS = _updown(hr_pose, 22, 7, 43)
+mv('ex-helms-row', _HR,
+   ('Hantelbank, Lehne 45°; Stand hinter der Bank, Knie 10°, Oberkörper 50° vor, Brust an der Stirnseite der Lehne; '
+    'Arme hängen, Kurzhanteln im Neutralgriff.',
+    {'O': 'Ziehen: Ellbogen nach hinten, Hanteln im Bogen an die Hüfte (88 cm), Schulterblätter zusammen; kurz halten.',
+     'D47': 'Absenken, bis die Arme gestreckt hängen.'},
+    'Brust bleibt angelehnt.',
+    'Brust löst sich.'),
+   seq_of(_HR_KEYS),
+   {'cam': [-2.6, 0.30, 1.00], 'target': [0.0, -0.10, 0.80], 'lens': 32},
+   props=G.hantelbank(HR_DEG, 0.0, hr_pivot(hr_body())) + [{'t': 'dumbbells', 'axis': 'y'}])
