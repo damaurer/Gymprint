@@ -5245,3 +5245,54 @@ mv('ex-ring-push-up', _RPU,
    + G.turnringe({sd: [(1 if sd == 'L' else -1) * RPU_HX[sd], RPU_GY, RPU_AZ] for sd in 'LR'}),
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': (None, None, 72)},
          'O': {'schulterR': (None, None, 31)}})
+
+
+# ---------- #3014 Stützhalten an den Ringen ----------
+# Turnringe an einer freistehenden Klimmzugstange (260 cm, über dem Kopf frei), Griffe auf Holmhöhe des Dip-Barrens (Griffmitten 122,75 cm, je
+# 24 cm neben der Mitte), Gurte senkrecht. Stütz wie dip_* mit senkrechtem Rumpf: Arme gestreckt an den Seiten,
+# Schultergelenke über den Händen; Beine gestreckt zusammen, leicht vor dem Körper (Hohlkörper), Fußspitzen gestreckt.
+# Aufspringen aus dem Zehenstand mit gebeugten Armen (Oberarme waagrecht nach hinten, Unterarme senkrecht wie unten bei
+# den Dips) in den Stütz, Absteigen umgekehrt. Ringe um 20° nach außen gedreht (Daumen zeigen nach außen vorn).
+RSH_GX = 0.24
+RSH_AZ = 2.60
+RSH_TWIST = 20.0
+
+
+def rsh_anchor(sd):
+    return [(1 if sd == 'L' else -1) * (RSH_GX + 0.01), 0.0, RSH_AZ]
+
+
+def rsh_pose(e):
+    """e = 0 Stütz, 1 Zehenstand mit gebeugten Armen."""
+    from ablauf_lib import body
+    from lib import point
+    e = round(e, 4)
+    top, low, _ = dip_ends(RSH_GX)
+    T = [top[i] + (low[i] - top[i]) * e for i in range(3)]
+    p = body((0.0, 0.0, 1.0), 0.0)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    p = dict(p, dx=p['dx'] + T[0] - S[0], dy=p['dy'] + T[1] - S[1], dz=p['dz'] + T[2] - S[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * -0.01, -0.12, -1.0]
+        p['thigh' + sd] = point('thigh' + sd, d)
+        p['shin' + sd] = point('shin' + sd, d)
+        p['foot' + sd] = point('foot' + sd, [0.0, -0.25, -1.0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * RSH_GX, 0.0, DIP_GZ], [sx * 0.3, 1.0, -0.6 + 0.7 * e])
+    return CA['twist_arms'](p, RSH_TWIST, 'LR')
+
+
+_RSH = {'A': rsh_pose(1.0), 'U': rsh_pose(0.5), 'O': rsh_pose(0.0), 'O2': rsh_pose(0.0), 'D': rsh_pose(0.5)}
+_RSH_KEYS = [('A', 7), ('U', 7), ('O', 92), ('O2', 7), ('D', 7)]
+mv('ex-ring-support-hold', _RSH,
+   ('Turnringe an einer hohen Klimmzugstange (260 cm), Gurte senkrecht, Griffe 123 cm hoch, 48 cm auseinander; '
+    'Zehenstand zwischen den Ringen, Hände in den Ringen, Arme gebeugt (Oberarme waagrecht nach hinten).',
+    {'O': 'Aufspringen in den Stütz (0,6 s): Arme gestreckt an den Rumpf gedrückt, Schultergelenke 183 cm über den '
+          'Händen, Ringe 20° nach außen gedreht; Beine gestreckt zusammen, leicht vor dem Körper, Füße 42 cm über dem '
+          'Boden. Halten (3,8 s), Schultern tief.',
+     'O2': 'Absteigen (0,6 s) in den Zehenstand.'},
+    'Ringe, Rumpf und Beine im Halten.',
+    'Ringe wandern auseinander; Schultern hoch.'),
+   seq_of(_RSH_KEYS),
+   {'cam': [-0.9, -3.2, 1.40], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=G.klimmzugstange(0.0, oben=RSH_AZ + 0.016) + G.turnringe({sd: rsh_anchor(sd) for sd in 'LR'}))

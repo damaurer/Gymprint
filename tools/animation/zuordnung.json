@@ -3216,7 +3216,7 @@
   "motion": "a-ring-row"
  },
  "ex-ring-support-hold": {
-  "motion": "m-ring-support"
+  "motion": "a-ring-support-hold"
  },
  "ex-ringdips": {
   "motion": "m-dip-rings"
