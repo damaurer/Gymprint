@@ -2050,3 +2050,28 @@ mv('ex-lying-triceps-kickback', _LK,
    + one_db_props('DL', 0.0475) + one_db_props('DR', 0.0475),
    soll={'A': {'ellbogenR': (90, 2), 'rumpf': (30, 2), 'knieR': (20, 2)},
          'O': {'ellbogenR': (0, 2)}})
+
+
+# ---------- #2767 Trizepsdrücken liegend (SZ-Stange, mittlerer Griff) ----------
+# Wie #2754, aber Obergriff mittel (Handmitten 35 cm); Arme senkrecht (120 cm, Beschreibung 112 berichtigt); Ellbogen
+# 0 → 110°, die Stange im Bogen bis über die Stirn (77 cm; bei 70 cm läge sie im Kopf, Beschreibung berichtigt).
+LT_GX = 0.175
+
+
+def lt_pose(e):
+    return bar_pt(vert_arms(fb_body(), round(110.0 * e, 3), LT_GX))
+
+
+_LT, _LT_KEYS = _updown(lt_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-lying-triceps-press', _LT,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; SZ-Stange im Obergriff mittel (Handmitten 35 cm); Arme senkrecht '
+    f'über den Schultern (Stange {grip(_LT["A"])[2]:.0f} cm).',
+    {'O': f'Ellbogen beugen bis 110°, die Oberarme bleiben senkrecht; die Stange im Bogen bis über die Stirn '
+          f'({grip(_LT["O"])[2]:.0f} cm).',
+     'A': 'Strecken bis die Arme senkrecht stehen.'},
+    'Oberarme, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_LT_KEYS),
+   {'cam': [-2.4, -1.2, 1.20], 'target': [0.0, 0.40, 0.75], 'lens': 36},
+   props=G.flachbank(0.0, FB_MID) + G.sz_stange('BB', 'x'),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
+         'O': {'ellbogenR': (110, 2), 'griffR': (None, None, 77)}})
