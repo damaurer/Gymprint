@@ -1098,7 +1098,7 @@
   "motion": "m-deep-squat"
  },
  "ex-deficit-deadlift": {
-  "motion": "m-deadlift-deficit"
+  "motion": "a-deficit-deadlift"
  },
  "ex-deficit-push-ups": {
   "motion": "m-pushup-deficit"

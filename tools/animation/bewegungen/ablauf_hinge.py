@@ -1213,3 +1213,37 @@ mv('ex-deadlifts', _DLX,
    {'cam': [-2.6, -3.1, 0.80], 'target': [0.0, 0.0, 0.70], 'lens': 32},
    props=G.langhantel('BB', scheibe=DB_PLATE), ground='none',
    soll={'A0': {'rumpf': (55, 2), 'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
+
+
+# ---------- #2508 Defizit-Kreuzheben ----------
+# Stand auf einem Podest 5 cm (70 × 50 cm); gebaut über der Standfläche, dann 5 cm angehoben. Ausgangslage Knie 85°,
+# Rumpf 58°, Becken so weit hinten, dass die gestreckten Arme die Stange 17,5 cm über der Standfläche (22,5 cm über
+# dem Boden) erreichen. Danach wie #2506.
+DF_H = 0.05
+DF_START = (85.0, 58.0, 0.432, 0.0)
+
+
+def raised(keys, dz):
+    out = []
+    for f, n, p in keys:
+        q = dict(p, dz=p.get('dz', 0.0) + dz)
+        out.append((f, n, dict(q, BBz=q['BBz'] + dz) if 'BBz' in q else q))
+    return out
+
+
+_DF_K, _DF_END = dl_cycle(0.26, t_lift=34, t_up=14, t_hold=10, t_down1=22, t_down2=26, start=DF_START)
+_DF, _DF_KEYS = timed(raised(_DF_K, DF_H), _DF_END)
+mv('ex-deficit-deadlift', _DF,
+   ('Auf einem 5 cm hohen Podest vor der Langhantel (zwei 20-kg-Bumper, Stange 22,5 cm über dem Boden = 17,5 cm über der '
+    'Standfläche); Fersen 30 cm; Obergriff 52 cm; Knie 85°, Rumpf 58° vor, Arme gestreckt.',
+    {'A15': 'Abheben: Knie strecken zuerst, die Stange gleitet an den Schienbeinen.',
+     'B40': 'Ab Knie: Hüfte nach vorn, Schulterblätter zurück.',
+     'T': 'Oben aufrecht.',
+     'C67': 'Absenken: Hüfte zuerst zurück, unter den Knien beugen die Knie.'},
+    'Rücken gerade, Füße auf dem Podest.',
+    'Rundrücken; Zurücklehnen oben.'),
+   seq_of(_DF_KEYS),
+   {'cam': [-3.6, -1.9, 0.80], 'target': [0.0, 0.0, 0.65], 'lens': 32},
+   props=G.langhantel('BB', scheibe=DB_PLATE) + [G.quader(-0.35, 0.35, -0.30, 0.20, 0.0, DF_H, '#22252C')],
+   ground='none',
+   soll={'A0': {'rumpf': (58, 2), 'knieR': (85, 2)}, 'T': {'knieR': (2, 2)}})
