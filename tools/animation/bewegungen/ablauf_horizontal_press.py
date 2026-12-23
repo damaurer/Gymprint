@@ -3848,3 +3848,56 @@ mv('ex-incline-shoulder-press-up', _ISP,
    seq_of(_ISP_KEYS),
    {'cam': [-2.6, -0.9, 0.75], 'target': [0.0, -0.70, 0.60], 'lens': 32},
    props=G.flachbank(0.0, -(JP['DP_HY'] - 0.04) - 0.145, laengs='x'))
+
+
+# ---------- #2981 Schrägbankdrücken an der Multipresse ----------
+# Hantelbank Lehne 35°, Sitz 15°, in der Multipresse; Obergriff 65 cm. Die Führung hält die Stange senkrecht: Bahn über
+# der oberen Brust unter dem Schlüsselbein (Brustpunkt wie #2919: 6 cm von den Schultergelenken zur Hüfte, 13 cm vor der
+# Rumpfachse). Oben so hoch, wie beide Arme gestreckt reichen (Stangenmitte etwas nach links wie bp_level_top); unten
+# Ellbogen unter den Händen.
+ISM_DEG = 35
+ISM_GX = 0.325
+
+
+def ism_body():
+    return CX['lying'](ISM_DEG, IBP2_PIVOT, feet_x=0.25)
+
+
+def ism_ends():
+    p = ism_body()
+    H, S, u, n = HP['trunk_axes'](p)
+    n = [0.0, -u[2], u[1]]
+    low = [0.0] + [S[i] - IBP2_DOWN * u[i] + IBP2_FRONT * n[i] for i in (1, 2)]
+    lo, hi = -0.03, 0.03
+    for _ in range(30):
+        dx = (lo + hi) / 2
+        d = bp_reach(p, 'L', dx + ISM_GX, low[1]) - bp_reach(p, 'R', dx - ISM_GX, low[1])
+        lo, hi = (dx, hi) if d > 0 else (lo, dx)
+    top = [dx, low[1], min(bp_reach(p, 'L', dx + ISM_GX, low[1]), bp_reach(p, 'R', dx - ISM_GX, low[1]))]
+    return p, top, low
+
+
+_ISM_P, ISM_TOP, ISM_LOW = ism_ends()
+
+
+def ism_pose(e):
+    e = round(e, 4)
+    bar = [ISM_TOP[0] * (1 - e), ISM_LOW[1], ISM_TOP[2] + (ISM_LOW[2] - ISM_TOP[2]) * e]
+    return bp_arms(_ISM_P, bar, ISM_GX, ISM_LOW[1], low=ISM_LOW[2])
+
+
+_ISM, _ISM_KEYS = _updown(ism_pose, 34, 5, 24)
+_ISM['P'] = ism_pose(0.0)
+_ISM_KEYS = _ISM_KEYS + [('P', 9)]
+mv('ex-incline-smith-press', _ISM,
+   ('Hantelbank Lehne 35°, Sitz 15° in der Multipresse: Gesäß in der Ecke, Rücken an der Lehne, Füße flach; Obergriff '
+    '65 cm, Stange aus den Haken gedreht über der oberen Brust, Arme gestreckt.',
+    {'O': 'Senken: Stange senkrecht in der Führung auf die obere Brust unter dem Schlüsselbein, Ellbogen unter den '
+          'Händen.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken: senkrecht nach oben, bis die Arme gestreckt sind; oben kurz halten.'},
+    'Gesäß an der Lehne.',
+    'Gesäß hebt; Hohlkreuz.'),
+   seq_of(_ISM_KEYS),
+   {'cam': [-2.4, -1.6, 1.5], 'target': [0.0, 0.25, 0.95], 'lens': 30},
+   props=G.multipresse(round(ISM_LOW[1], 4), 'BB', scheiben=1) + G.hantelbank(ISM_DEG, 15, IBP2_PIVOT))

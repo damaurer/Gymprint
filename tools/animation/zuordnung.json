@@ -1957,7 +1957,7 @@
   "motion": "m-tri-skull-incline"
  },
  "ex-incline-smith-press": {
-  "motion": "m-smith-incline"
+  "motion": "a-incline-smith-press"
  },
  "ex-incline-static-hold": {
   "motion": "m-incline-db-hold"
