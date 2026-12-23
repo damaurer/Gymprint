@@ -3901,3 +3901,28 @@ mv('ex-incline-smith-press', _ISM,
    seq_of(_ISM_KEYS),
    {'cam': [-2.4, -1.6, 1.5], 'target': [0.0, 0.25, 0.95], 'lens': 30},
    props=G.multipresse(round(ISM_LOW[1], 4), 'BB', scheiben=1) + G.hantelbank(ISM_DEG, 15, IBP2_PIVOT))
+
+
+# ---------- #2982 Statisches Halten auf der Schrägbank ----------
+# Wie #2970 (Lehne 30°, Obergriff quer, idb_*): aus dem gestreckten Arm (141 cm) senken bis die Ellbogen 90° gebeugt
+# sind (Griffmitten 66 cm auseinander, Hanteln 111 cm über der oberen Brust), dort ruhig halten, dann hochdrücken.
+ISH_LOW_X = 0.33
+ISH_ENDS = idb_ends(_IDB_P, top_x=IDP_TOP_X, low_x=ISH_LOW_X, bend=90.0)
+
+
+def ish_pose(e):
+    return idb_arms(_IDB_P, ISH_ENDS, round(e, 4), neutral=False)
+
+
+_ISH, _ISH_KEYS = _updown(ish_pose, 24, 82, 14)
+mv('ex-incline-static-hold', _ISH,
+   ('Hantelbank Lehne 30°, Sitz 15°: Gesäß in der Ecke, Rücken an der Lehne, Füße flach am Boden; zwei '
+    '22-kg-Kurzhanteln im Obergriff quer über den Schultergelenken, Arme gestreckt (141 cm).',
+    {'O': 'Senken, bis die Ellbogen 90° gebeugt sind (Hanteln 111 cm, Griffmitten 66 cm auseinander).',
+     'O2': 'Halten: nichts bewegt sich.',
+     'D109': 'Hochdrücken, bis die Arme gestreckt sind.'},
+    'Alles im Halten.',
+    'Hanteln sinken.'),
+   seq_of(_ISH_KEYS),
+   {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
+   props=idb_props())

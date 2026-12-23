@@ -1960,7 +1960,7 @@
   "motion": "a-incline-smith-press"
  },
  "ex-incline-static-hold": {
-  "motion": "m-incline-db-hold"
+  "motion": "a-incline-static-hold"
  },
  "ex-incline-treadmill-walk": {
   "motion": "a-incline-treadmill-walk"
