@@ -2989,3 +2989,56 @@ mv('ex-straight-bar-bench-mid-rows', _SBM,
    seq_of(_SBM_KEYS),
    {'cam': [-2.6, 1.6, 1.25], 'target': [0.0, 0.0, 0.75], 'lens': 32},
    props=G.flachbank(0.0, round(SBM_Y + 0.59, 4)) + G.langhantel('BB', scheibe=BR_PLATE))
+
+
+# ---------- #2645 Rudern am Schlingentrainer (Griffe 125 cm) ----------
+# Wie #2638 (irs_body, Anker 225 cm an der hinteren oberen Querstange des Racks), Gurte so lang, dass die Griffe frei
+# hängend 125 cm hoch sind (Gurt 100 cm): Anker 43 cm vor den Fersen. Start Körper 55° zum Boden, Arme gestreckt in
+# Linie mit den Gurten; Zug: Hände neben die Brust (12 cm entlang des Rumpfs zu den Füßen, 12 cm davor). Die
+# gespannten Gurte halten die Hände dort erst bei 88,7° (Bisektion), der Körper richtet sich also fast ganz auf.
+SUS_A = (-0.4334, 2.25)                         # _bis: Gurt 100 cm bei Start 55°
+SUS_TH = (55.0, 88.69)                          # _bis: Hände an der Brust auf dem Kreis der gespannten Gurte
+SUS_DN, SUS_UP = 0.12, 0.12
+
+
+def sus_grips():
+    L = CA['_arm_len']('R') - 1e-4
+    S0 = joint(irs_body(SUS_TH[0]), 'upperarmR')
+    v = [SUS_A[0] - S0[1], SUS_A[1] - S0[2]]
+    n = math.hypot(v[0], v[1])
+    g0 = [S0[0] - 0.03, S0[1] + L * v[0] / n, S0[2] + L * v[1] / n]
+    S = joint(irs_body(SUS_TH[1]), 'upperarmR')
+    t = math.radians(SUS_TH[1])
+    g1 = [S[0] - 0.03, S[1] - SUS_DN * math.cos(t) - SUS_UP * math.sin(t),
+          S[2] - SUS_DN * math.sin(t) + SUS_UP * math.cos(t)]
+    return g0, g1
+
+
+def sus_pose(e):
+    e = round(e, 4)
+    ay, az = SUS_A
+    g0, g1 = sus_grips()
+    p = irs_body(SUS_TH[0] + (SUS_TH[1] - SUS_TH[0]) * e)
+    a0, a1 = math.atan2(g0[2] - az, g0[1] - ay), math.atan2(g1[2] - az, g1[1] - ay)
+    r = math.hypot(g0[1] - ay, g0[2] - az)
+    a = a0 + (a1 - a0) * e
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, [sx * abs(g0[0]), ay + r * math.cos(a), az + r * math.sin(a)], [sx * 1.0, 0.5, -0.6])
+    return retract(p, 8.0 * e) if e else p
+
+
+_SUS, _SUS_KEYS = _updown(sus_pose, 24, 7, 41)
+mv('ex-suspended-row', _SUS,
+   ('Schlingentrainer an der hinteren Querstange des Racks, Anker 225 cm, 43 cm vor den Fersen, Griffe frei hängend '
+    '125 cm; Fersen am Boden, Körper gestreckt 55° zum Boden nach hinten gelehnt; Arme gestreckt in Linie mit den '
+    'Gurten, Neutralgriff.',
+    {'O': 'Ziehen: Hände neben die Brust, Ellbogen nach hinten; der Körper richtet sich dabei fast ganz auf (89°); '
+          'Schulterblätter zusammen; kurz halten.',
+     'D39': 'Zurück, bis die Arme gestreckt sind.'},
+    'Körperlinie.',
+    'Hüfte knickt.'),
+   seq_of(_SUS_KEYS),
+   {'cam': [-3.2, 0.30, 1.10], 'target': [0.0, 0.20, 1.10], 'lens': 28},
+   props=G.rack(0.0, SUS_A[0] - 1.175, ablage=0.30) + [G.rohr([0.0, SUS_A[0], 2.28], [0.0, SUS_A[0], SUS_A[1]],
+                                                               0.012, G.SCHWARZ)] +
+   G.schlingentrainer((0.0, SUS_A[0], SUS_A[1]), stange=0))
