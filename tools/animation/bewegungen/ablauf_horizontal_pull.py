@@ -603,3 +603,62 @@ mv('ex-bent-over-rowing', _BRW,
    seq_of(_BRW_KEYS),
    {'cam': [-2.6, -1.6, 0.90], 'target': [0.0, -0.05, 0.70], 'lens': 32},
    props=G.langhantel('BB', scheibe=BR_PLATE))
+
+
+# ---------- #2598 Beidarmiges Rudern an der Landmine (T-Stange ohne Griff) ----------
+# Stange zwischen den Füßen (Fersen 40 cm), Drehpunkt hinter der Figur, Scheibe 10 kg (Stahl, Ø 33 cm) vorn. Knie 25°,
+# Oberkörper 70° vor; beide Hände hintereinander an der Stange kurz hinter der Scheibe (rechts 1,70 m, links 1,745 m vom
+# Drehpunkt), Arme gestreckt (Hände 47 cm). Zug im Bogen um den Drehpunkt, bis die Scheibe an der Brust anliegt
+# (Hände 71 cm, TLB_TOP: Scheibenrand 12 cm vor der Rumpfachse).
+TLB_LEAN = 67.0                                # gemessen Rumpf 70°
+TLB_HY = 0.15
+TLB_R = (1.70, 1.745)
+TLB_PLATE = (0.165, 0.03, '#24272F')
+TLB_TOP = 0.71
+
+
+def tlb_body():
+    return OL['lb_body'](25.0, TLB_LEAN, TLB_HY, x=0.20, out=10.0)
+
+
+def _tlb_grip(p):
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    dz = math.sqrt((CA['_arm_len']('R') - 1e-4) ** 2 - 0.165 ** 2)
+    return [0.0, S[1], S[2] - dz]
+
+
+def tlb_pivot():
+    g = _tlb_grip(tlb_body())
+    return [0.0, g[1] + math.sqrt(TLB_R[0] ** 2 - (g[2] - 0.05) ** 2), 0.05]
+
+
+TLB_P = tlb_pivot()
+
+
+def tlb_pose(e, top=TLB_TOP, P=None):
+    P = P or TLB_P
+    p = tlb_body()
+    g0 = _tlb_grip(p)
+    z = g0[2] + (top - g0[2]) * e
+    gr = lm_on_sphere(P, TLB_R[0], 0.0, z)
+    u = [gr[i] - P[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in u))
+    gl = [P[i] + u[i] / n * TLB_R[1] for i in range(3)]
+    p = CA['arm_exact'](p, 'R', [gr[0] - 0.01, gr[1], gr[2]], [-0.5, 0.5 + 0.3 * e, 0.3 + 0.4 * e])
+    p = CA['arm_exact'](p, 'L', [gl[0] + 0.01, gl[1], gl[2]], [0.5, 0.5 + 0.3 * e, 0.3 + 0.4 * e])
+    return lm_points(p, gr, P, TLB_PLATE)
+
+
+_TLB, _TLB_KEYS = _updown(lambda e: tlb_pose(round(e, 4)), 19, 7, 41)
+mv('ex-bent-over-two-arm-long-bar-row', _TLB,
+   ('Langhantel mit einem Ende in der Landmine hinter der Figur, 10-kg-Scheibe vorn; Stand über der Stange (Fersen '
+    '40 cm), Knie 25°, Oberkörper 70° vor; beide Hände hintereinander an der Stange kurz hinter der Scheibe, Arme '
+    'gestreckt.',
+    {'O': 'Ziehen: Hände im Bogen um den Drehpunkt von 47 auf 71 cm, bis die Scheibe an der Brust anliegt; kurz '
+          'halten.',
+     'D42': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Aufrichten.'),
+   seq_of(_TLB_KEYS),
+   {'cam': [-2.6, -1.0, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 32},
+   props=G.landmine(tuple(TLB_P), scheibe=TLB_PLATE))

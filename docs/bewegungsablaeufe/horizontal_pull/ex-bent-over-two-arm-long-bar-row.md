@@ -9,16 +9,16 @@ Gewicht zur Brust ziehen.
 
 ## Gerät und Aufbau
 
-[Landmine](../geraete/kleingeraete.md) bzw. Stangenende in einer Ecke; [Langhantel](../geraete/langhantel.md).
+[Landmine](../geraete/kleingeraete.md) bzw. Stangenende in einer Ecke; [Langhantel](../geraete/langhantel.md) mit einer 10-kg-Scheibe (Stahl, Ø 33 cm) am freien Ende.
 
 ## Ausgangsposition
 
-Über der Stange, Oberkörper fast waagrecht (70° vor), Knie 25°; beide Hände greifen die Stange überkreuzt hinter den
-Scheiben.
+Über der Stange (Fersen 40 cm, Stange zwischen den Füßen, Drehpunkt hinten), Oberkörper 70° vor, Knie 25°; beide
+Hände greifen die Stange überkreuzt kurz hinter der Scheibe, Arme gestreckt, Hände 47 cm.
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Ziehen (0,0–0,8 s):** Stange 40 → 80 cm.
+1. **Ziehen (0,0–0,8 s):** Hände 47 → 71 cm, bis die Scheibe an der Brust anliegt.
 2. **Oben (0,8–1,1 s).**
 3. **Absenken (1,1–2,8 s).**
 
@@ -26,7 +26,7 @@ Scheiben.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 40 cm | 80 cm | Bogen um die Ecke |
+| Hände | 47 cm | 71 cm, Scheibe an der Brust | Bogen um den Drehpunkt |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Aufrichten.
 
 ## Kamera
 
-Profil von rechts, Höhe 90 cm.
+Von vorn rechts 20°, Höhe 90 cm.
