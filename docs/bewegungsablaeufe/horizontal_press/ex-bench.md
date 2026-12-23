@@ -8,7 +8,8 @@ Bankdrücken: Rückenlage auf der Flachbank, Stange etwas weiter als schulterbre
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md) 60 kg; [Rack](../geraete/rack.md) mit Ablagen auf 105 cm (7 cm unter der Stange bei gestreckten Armen)
+[Langhantel](../geraete/langhantel.md) 60 kg; [Rack](../geraete/rack.md) mit J-Haken auf 105 cm (8 cm unter der Stange bei gestreckten Armen) und
+Sicherheitsablagen auf 60 cm
 
 ## Ausgangsposition
 
@@ -25,8 +26,8 @@ Rückenlage auf der [Flachbank](../geraete/flachbank.md) 44 cm, Augen unter der 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 112 cm, über den Schultern | 68 cm, auf der unteren Brust (Brustbeinspitze) | leicht schräger Bogen (J-Form), 8 cm nach Fußrichtung unten |
-| Ellbogen | seitlich gestreckt | 48 cm, knapp unter Bankhöhe | Bogen nach unten außen |
+| Stange | 113 cm, über den Schultergelenken | 68 cm, auf der unteren Brust (Brustbeinspitze) | J-Bogen, beim Senken früh 19 cm fußwärts |
+| Ellbogen | seitlich gestreckt | 36 cm, neben der Bank 8 cm unter dem Polster (Unterarme senkrecht) | Bogen nach unten außen |
 
 ## Bleibt ruhig
 
@@ -38,4 +39,4 @@ Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 90 cm.
+Schräg von rechts vorn (Fußende), Höhe 170 cm (von der Seite verdecken Scheibe und Rackpfosten die Figur).
