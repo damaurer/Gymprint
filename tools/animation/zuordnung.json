@@ -1357,7 +1357,7 @@
   "motion": "a-dumbbell-wrist-extension"
  },
  "ex-dumbbells-on-scott-machine": {
-  "motion": "m-curl-preacher"
+  "motion": "a-dumbbells-on-scott-machine"
  },
  "ex-dumbell-tate-press": {
   "motion": "m-tri-tate"

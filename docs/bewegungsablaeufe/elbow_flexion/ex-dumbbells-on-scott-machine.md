@@ -13,11 +13,13 @@ senken.
 
 ## Ausgangsposition
 
-Wie [Beidarmiger Preacher Curl](ex-two-arm-dumbbell-preacher-curl.md).
+Wie [Beidarmiger Preacher Curl](ex-two-arm-dumbbell-preacher-curl.md): Sitz 64 cm, Oberkörper 20° vor, Achseln an der
+Oberkante (115 cm), Oberarme 45° auf dem Polster, Ellbogen 99 cm; Kurzhanteln im Untergriff, Griffmitten 50 cm
+auseinander (enger stoßen die inneren Hantelköpfe zusammen); Ellbogen 15°, Hanteln 83 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s).**
+1. **Beugen (0,0–1,0 s):** Ellbogen 15 → 125°, die Unterarme stehen dann fast senkrecht.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -25,7 +27,7 @@ Wie [Beidarmiger Preacher Curl](ex-two-arm-dumbbell-preacher-curl.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 75 cm | 120 cm | Bogen um die Ellbogen |
+| Hanteln | 83 cm | 131 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
@@ -37,4 +39,4 @@ Gesäß hebt ab.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von rechts vorn 65°, Höhe 110 cm (im Profil verdeckt der rechte Arm Polster und Hanteln).

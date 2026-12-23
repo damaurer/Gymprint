@@ -1655,3 +1655,29 @@ mv('ex-dumbbell-wrist-extension', _DWE,
      'A': 'Zurück, Handgelenke gerade.'},
     'Unterarme auf den Oberschenkeln.', 'Füße flach am Boden.'),
    seq_of(_DWE_SEQ), WC_CAM, props=G.flachbank(0.0, 0.50, laengs='y') + dumbbell('L', 8) + dumbbell('R', 8))
+
+
+# ---------- #2838 Kurzhantelcurl an der Scott-Bank ----------
+# Wie Preacher Curl (pr_body, Oberarme 45° auf dem Polster), Kurzhanteln im Untergriff, Griffmitten 50 cm auseinander
+# (bei 30 cm stießen die inneren Hantelköpfe zusammen).
+PRD_HALF = 0.25
+
+
+def prd_pose(v, flex0=PR_FLEX0, flex1=PR_FLEX1, half=PRD_HALF, turn=0.0):
+    p = prb_pose(v, flex0, flex1, half, turn)
+    return {k: x for k, x in p.items() if not k.startswith('BB')}
+
+
+PRD_SOLL = {'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 83), 'tol': 3}},
+            'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}}
+_PRD, _PRD_SEQ = track(prd_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-dumbbells-on-scott-machine', _PRD,
+   ('Scott-Bank: Sitz 64 cm, Oberkörper 20° vor, Achseln an der Oberkante des Polsters (115 cm); die Oberarme liegen '
+    'ganz auf dem Polster, 45° nach vorn unten, Ellbogen 99 cm; zwei Kurzhanteln 10 kg im Untergriff, Griffmitten 50 cm '
+    'auseinander; Ellbogen 15°, Hanteln 83 cm.',
+    {'O': 'Ellbogen beugt 15 → 125°, die Hanteln steigen im Bogen um die Ellbogen bis 131 cm, die Unterarme stehen fast '
+          'senkrecht; kurz halten.',
+     'A': 'Langsam senken bis 15° vor der Streckung.'},
+    'Oberarme auf dem Polster, Rumpf, Gesäß auf dem Sitz.', 'Füße flach am Boden.'),
+   seq_of(_PRD_SEQ), cam_front_right(65, 1.10, target=(0.0, -0.40, 0.90)),
+   props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('L', 10) + dumbbell('R', 10), soll=PRD_SOLL)
