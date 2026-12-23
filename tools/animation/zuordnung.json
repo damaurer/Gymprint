@@ -3858,7 +3858,7 @@
   "motion": "a-speed-box-squat"
  },
  "ex-speed-deadlift": {
-  "motion": "m-deadlift"
+  "motion": "a-speed-deadlift"
  },
  "ex-speed-squats": {
   "motion": "a-speed-squats"

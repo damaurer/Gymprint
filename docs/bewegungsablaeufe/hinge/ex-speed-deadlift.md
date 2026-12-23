@@ -16,7 +16,7 @@ Wie [Kreuzheben](ex-deadlift.md).
 
 ## Ablauf (eine Wiederholung 2,6 s)
 
-1. **Heben (0,0–0,7 s):** explosiv, gleiche Bahn wie Kreuzheben, Stange 22,5 → 72 cm.
+1. **Heben (0,0–0,7 s):** explosiv, gleiche Bahn wie Kreuzheben, Stange 22,5 → 85 cm.
 2. **Oben (0,7–0,9 s).**
 3. **Absetzen (0,9–2,0 s).**
 4. **Pause (2,0–2,6 s):** Scheiben stehen, Hände bleiben am Griff.
@@ -25,7 +25,7 @@ Wie [Kreuzheben](ex-deadlift.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 22,5 cm | 72 cm | senkrecht |
+| Stange | 22,5 cm | 85 cm | senkrecht |
 
 ## Bleibt ruhig
 

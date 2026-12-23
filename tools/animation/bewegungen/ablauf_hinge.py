@@ -4148,3 +4148,24 @@ mv('ex-snap-down', _SND,
    seq_of(_SND_KEYS),
    {'cam': [-3.4, -1.0, 1.10], 'target': [0.0, 0.0, 0.95], 'lens': 32}, ground='none',
    soll={'S': {'knieR': (3, 2)}, 'L': {'knieR': (70, 2), 'huefteR': (80, 3), 'rumpf': (45, 2), 'fussabstand': (35, 2)}})
+
+
+# ---------- #2571 Speed Deadlift ----------
+# Bahn wie Kreuzheben (dl_cycle, Obergriff 52 cm), aber explosiv: 0,7 s heben, 0,2 s oben, 1,1 s absetzen, 0,6 s
+# Pause mit den Händen am Griff. 15-kg-Bumper Ø 45 cm, gelb.
+SPD_PLATE = (0.225, 0.05, '#D8A520')
+_SPD_K, _SPD_END = dl_cycle(0.26, t_lift=9, t_up=8, t_hold=5, t_down1=11, t_down2=15)
+_SPD, _SPD_KEYS = timed(_SPD_K + [(_SPD_END, 'P', _SPD_K[0][2])], _SPD_END + 14)
+mv('ex-speed-deadlift', _SPD,
+   ('Langhantel mit zwei 15-kg-Bumpern (Ø 45 cm) über der Fußmitte, Stange 22,5 cm hoch; Ausgangslage wie beim '
+    'Kreuzheben: Fersen 30 cm, Obergriff 52 cm, Knie 90°, Rumpf 55° vor, Arme gestreckt.',
+    {'A3': 'Explosiv abheben, gleiche Bahn wie beim Kreuzheben.',
+     'T': 'Oben: aufrecht, kurz.',
+     'C28': 'Kontrolliert absetzen.',
+     'P': 'Scheiben stehen; die Hände bleiben am Griff, kurze Pause.'},
+    'Rücken gerade.',
+    'Stange springt vom Boden zurück (Touch and Go).'),
+   seq_of(_SPD_KEYS),
+   {'cam': [-3.6, -1.9, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+   props=G.langhantel('BB', scheibe=SPD_PLATE), ground='none',
+   soll={'A0': {'knieR': (90, 2)}, 'T': {'knieR': (2, 2)}})
