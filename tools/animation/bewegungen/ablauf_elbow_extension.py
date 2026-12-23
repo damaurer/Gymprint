@@ -1216,3 +1216,27 @@ mv('ex-decline-dumbbell-triceps-extension', _DT,
    {'cam': [-2.3, -1.3, 1.40], 'target': [0.0, 0.45, 0.60], 'lens': 36},
    props=G.hantelbank(-15, 0.0, DC_PIVOT, rollen=dc_rollen()) + one_db_props('DL') + one_db_props('DR'),
    soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3)}, 'O': {'ellbogenR': (145, 3), 'griffR': (None, None, 56)}})
+
+
+# ---------- #2747 Negativbank: Trizepsstrecken mit der SZ-Stange ----------
+# Wie #2745 gelagert; SZ-Stange im engen Obergriff (Handmitten 25 cm), Arme senkrecht zum Boden. Die Stange senkt sich im
+# Bogen bis 3 cm über die Stirn; mit senkrechten Oberarmen liefe sie hinter dem Kopf vorbei, daher neigen sich die
+# Oberarme 22° zu den Füßen (Ellbogen 134°).
+SE_E1, SE_T1 = 134.3812, 21.8530          # solve_arc(dc_body(), EZ_GX, None, DC_FORE)
+
+
+def se_pose(e):
+    return tilt_arc(dc_body(), round(SE_E1 * e, 3), round(SE_T1 * e, 3), EZ_GX)
+
+
+_SE, _SE_KEYS = _updown(se_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-decline-ez-bar-triceps-extension', _SE,
+   ('Negativbank −15° (Kopf tiefer), Beine unter den Rollen eingehakt; Rücken und Kopf auf dem Polster; SZ-Stange im '
+    f'engen Obergriff (Handmitten 25 cm), Arme senkrecht zum Boden (Stange {grip(_SE["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen, die Stange im Bogen bis 3 cm über die Stirn; die Oberarme neigen sich dabei leicht zu den Füßen.',
+     'A': 'Strecken bis die Arme wieder senkrecht stehen.'},
+    'Rumpf und Kopf auf der Bank, Beine eingehakt.', 'Rücken und Kopf auf der Bank.'),
+   seq_of(_SE_KEYS),
+   {'cam': [-2.3, -1.3, 1.40], 'target': [0.0, 0.45, 0.60], 'lens': 36},
+   props=G.hantelbank(-15, 0.0, DC_PIVOT, rollen=dc_rollen()) + G.sz_stange('BB', 'x'),
+   soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3)}, 'O': {'ellbogenR': (134, 3), 'griffR': (None, None, 59)}})
