@@ -1495,7 +1495,7 @@
   "motion": "m-floor-press-chains"
  },
  "ex-floor-skull-crusher": {
-  "motion": "m-tri-skull-floor"
+  "motion": "a-floor-skull-crusher"
  },
  "ex-flutter-kicks": {
   "motion": "a-flutter-kicks"

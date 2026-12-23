@@ -1545,3 +1545,34 @@ mv('ex-ez-bar-skullcrusher', _EZS,
    props=G.flachbank(0.0, FB_MID) + G.sz_stange('BB', 'x'),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'ellbogenR': (110, 2), 'griffR': (None, None, 77)}})
+
+
+# ---------- #2755 Skull Crusher am Boden ----------
+# Rückenlage auf der Matte (ablauf_core_flexion.cf_base), Knie 90°, Füße flach; SZ-Stange mit Scheiben Ø 25 cm im
+# Obergriff (Handmitten 25 cm), Arme senkrecht über den Schultern (Stange 70 cm). Ellbogen beugen, die Oberarme kippen
+# zum Kopf; die Scheiben setzen 25 cm hinter dem Scheitel auf (Stangenmitte 12,5 cm, 53 cm hinter den Schultergelenken).
+# Dorthin reicht der Arm nur mit Oberarmen 56° zum Kopf gekippt und Ellbogen 59° (Beschreibung: 20° gekippt).
+FS_E1, FS_T1 = 59.2846, -55.9473        # solve_arc(fs_body(), EZ_GX, None, (0.53, 0.125), x0=(60, -60))
+
+
+def fs_body():
+    return CF['cf_base'](90.0)
+
+
+def fs_pose(e):
+    return tilt_arc(fs_body(), round(FS_E1 * e, 3), round(FS_T1 * e, 3), EZ_GX)
+
+
+_FS, _FS_KEYS = _updown(fs_pose, s(1.3), s(0.4), s(1.5))
+mv('ex-floor-skull-crusher', _FS,
+   ('Rückenlage auf der Matte, Knie 90°, Füße flach; SZ-Stange mit Scheiben Ø 25 cm im Obergriff (Handmitten 25 cm); '
+    f'Arme senkrecht über den Schultern (Stange {grip(_FS["A"])[2]:.0f} cm über dem Boden).',
+    {'O': 'Ellbogen beugen, die Oberarme kippen zum Kopf; die Scheiben setzen 25 cm hinter dem Kopf auf (Stange '
+          '12,5 cm); kurz absetzen.',
+     'A': 'Strecken bis die Arme senkrecht stehen.'},
+    'Rumpf, Beine.', 'Kopf, Schultern, Becken und Füße am Boden.'),
+   seq_of(_FS_KEYS),
+   {'cam': [-2.6, 0.2, 0.60], 'target': [0.0, 0.10, 0.30], 'lens': 36},
+   props=[G.matte((0.0, -0.20), laengs='y')] + G.sz_stange('BB', 'x', scheibe=(0.125, '#24272F')),
+   soll={'A': {'ellbogenR': (0, 2), 'knieR': (90, 3), 'griffR': (None, None, 70)},
+         'O': {'griffR': (None, None, 12.5), 'ellbogenR': (59, 3)}})
