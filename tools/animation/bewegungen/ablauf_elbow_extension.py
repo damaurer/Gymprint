@@ -2159,3 +2159,35 @@ mv('ex-machine-triceps-extension', _TM,
    {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.25, 0.85], 'lens': 36},
    props=TM_PROPS,
    soll={'A': {'ellbogenR': (110, 2)}, 'O': {'ellbogenR': (0, 2)}})
+
+
+# ---------- #2769 Einarmiges Trizepsstrecken über Kopf am hohen Kabel („Neck Extension“) ----------
+# Wie #2735, aber Rolle oben (200 cm) und Einhandgriff rechts: Schrittstellung (links vorn) mit dem Rücken zum Turm,
+# Oberkörper 20° vor; rechter Oberarm neben dem Kopf 60° über der Waagerechten, Ellbogen 130° → gestreckt in
+# Verlängerung des Oberarms. Linke Hand hängt.
+NE_ROLLE = (-0.165, 0.60, 2.00)
+
+
+def ne_pose(e):
+    p = ot_body()
+    c, sn = math.cos(math.radians(60)), math.sin(math.radians(60))
+    p = CX['fly_upper'](p, 'R', CX['_norm']([-0.12, -c, sn]), round(130.0 * (1 - e), 3), [0.0, 1.0, 0.0])
+    p = CA['twist_arms'](p, -90.0, 'R')
+    return hang_arm(p, 'L')
+
+
+_NE, _NE_KEYS = _updown(ne_pose, s(1.0), s(0.3), s(1.7))
+_ne_t = turm_y(NE_ROLLE, 'handR', last=3)
+mv('ex-neck-extension', _NE,
+   ('Kabelturm, Rolle oben (200 cm), Einhandgriff; Schrittstellung (links vorn) mit dem Rücken zum Turm, Oberkörper 20° '
+    'vor; rechter Oberarm neben dem Kopf schräg nach vorn oben (60° über der Waagerechten), Ellbogen 130° gebeugt, Hand '
+    f'hinter dem Kopf ({grip(_NE["A"])[2]:.0f} cm); linker Arm hängt.',
+    {'O': f'Der Unterarm streckt nach vorn oben in Verlängerung des Oberarms: Hand {grip(_NE["O"])[2]:.0f} cm, vor dem '
+          'Kopf; kurz halten.',
+     'A': 'Zurück hinter den Kopf.'},
+    'Oberarm, Rumpf, Füße, linker Arm.', 'Füße am Boden.'),
+   seq_of(_NE_KEYS),
+   {'cam': [-3.2, -0.4, 1.50], 'target': [0.0, 0.15, 1.25], 'lens': 32},
+   props=G.mit_seil(_ne_t, math.dist(NE_ROLLE, world(grip(_NE['A'])))) + [CX['d_griff']('R')],
+   soll={'A': {'ellbogenR': (130, 3), 'rumpf': (20, 2)},
+         'O': {'ellbogenR': (0, 2)}})
