@@ -3316,3 +3316,51 @@ mv('ex-standing-one-arm-cable-curl', _OAC,
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': SC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 3}}})
 
+
+
+# ---------- #2900 Einarmiger Curl über der Schrägbank im Stand ----------
+# Stand hinter der Lehne (60°), Knie 15°, Oberkörper 40° vor: Schultergelenk 129 cm. Der rechte Oberarm liegt auf dem
+# Polster, 60° nach vorn unten; die Lehne ist so gestellt, dass die Achsel an der Oberkante liegt (Oberkante 124 cm,
+# die Figur steht 4 cm höher als die Bezugsfigur). Ellbogen 0 → OBC_FLEX: Hantel 76 → 129 cm, vor die Schulter.
+OBC_A = math.radians(60.0)
+OBC_U = [0.0, -math.cos(OBC_A), -math.sin(OBC_A)]
+OBC_B = [0.0, -math.sin(OBC_A), math.cos(OBC_A)]
+OBC_BODY = ef_stand(15.0, 40.0)
+
+
+def obc_pose(flex):
+    p = curl_arm(OBC_BODY, 'R', flex, 0.0, upper=OBC_U, bend=OBC_B)
+    S, E = joint(OBC_BODY, 'upperarmR'), joint(OBC_BODY, 'thighL')
+    return CA['arm_exact'](p, 'L', [0.10, S[1] + 0.02, 1.20], [1.0, 0.0, -0.3])
+
+
+def obc_flex(z):
+    lo, hi = 60.0, 160.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if grip(obc_pose(m), 'R')[2] < z:
+            lo = m
+        else:
+            hi = m
+    return round((lo + hi) / 2, 1)
+
+
+OBC_S = joint(OBC_BODY, 'upperarmR')
+OBC_FLEX = obc_flex(OBC_S[2])
+_obc_d = [0.0, math.cos(OBC_A), math.sin(OBC_A)]            # entlang der Lehne nach oben
+_obc_n = [0.0, -math.sin(OBC_A), math.cos(OBC_A)]
+_obc_top = [OBC_S[i] - 0.065 * OBC_U[i] * 0 - 0.06 * _obc_n[i] - 0.02 * _obc_d[i] for i in range(3)]
+OBC_PIVOT = (round(_obc_top[1] - 0.85 * _obc_d[1], 3), round(_obc_top[2] - 0.85 * _obc_d[2], 3))
+_OBC, _OBC_SEQ = track(lambda v: obc_pose(OBC_FLEX * v), ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-standing-one-arm-dumbbell-curl-over-incline-bench', _OBC,
+   ('Schrägbank, Lehne 60°, Oberkante 124 cm. Stand hinter der Lehne, Knie 15°, Oberkörper 40° vor; die rechte Achsel '
+    'liegt an der Oberkante, der Oberarm liegt auf der Lehne (60° nach vorn unten); die linke Hand hält die Oberkante; '
+    'Kurzhantel 10 kg im Untergriff, Arm gestreckt (Hantel 76 cm).',
+    {'O': f'Ellbogen beugt 0 → {OBC_FLEX:.0f}°, die Hantel steigt im Bogen um den Ellbogen vor die Schulter (129 cm); '
+          'kurz halten.',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarm auf der Lehne, Beine.', 'Kein Schwung aus den Beinen.'),
+   seq_of(_OBC_SEQ), cam_front_right(60, 1.10, target=(0.0, -0.45, 1.00)),
+   props=G.hantelbank(60, 0, OBC_PIVOT) + dumbbell('R', 10),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 76), 'tol': 3}},
+         'O': {'ellbogenR': OBC_FLEX, 'griffR': {'xyz': (None, None, round(100 * OBC_S[2])), 'tol': 2}}})
