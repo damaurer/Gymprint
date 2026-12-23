@@ -4613,3 +4613,40 @@ mv('ex-pause-bench', _PBN,
    seq_of(_PBN_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, bp_top(_BP_P, PBN_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #2999 Pike-Liegestütz ----------
+# Umgekehrtes V: Füße auf den Fußballen (anti_extension.pike, Sprunggelenke 10 cm bei y 0), Beine gestreckt, Hüfte
+# fest 110° zur Beinlinie gebeugt (Hüftbeugung 120°), Kopf in Verlängerung des Rumpfs. Hände flach schulterbreit
+# (Handmitten 33 cm), Griffmitten 86 cm vor den Sprunggelenken, Finger nach vorn, Ellbogen beugen nach hinten.
+# Das V kippt als Ganzes um die Füße: oben Beine 69,6° (Arme gerade gestreckt, Hüftgelenke 91 cm, Kopf 38 cm, 7 cm vor
+# den Händen), unten 49,8° (Kopf 5 cm über dem Boden, 11 cm vor den Griffmitten; Hüftgelenke 76 cm, Ellbogen 121°).
+PIK_HX = 0.165
+PIK_HY = 0.90
+PIK_H = 110.0
+PIK_TOP, PIK_LOW = 69.65, 49.82          # Bisektion: Ellbogen 3° bzw. Kopf 5 cm
+
+
+def pik_pose(e):
+    """e = 0 oben (Arme gestreckt), 1 unten (Kopf 5 cm über dem Boden)."""
+    import ablauf_anti_extension as A
+    a = PIK_TOP + (PIK_LOW - PIK_TOP) * round(e, 4)
+    p = A.pike(a, PIK_H)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['palm'](p, sd, sx * PIK_HX, PIK_HY)
+    return p
+
+
+_PIK, _PIK_KEYS = _updown(pik_pose, 29, 5, 24)
+mv('ex-pike-pushup', _PIK,
+   ('Umgekehrtes V: Hände flach schulterbreit am Boden (Handmitten 33 cm), Finger nach vorn, Arme gestreckt in '
+    'Verlängerung des Rumpfs; Beine gestreckt auf den Fußballen, Sprunggelenke 86 cm hinter den Griffmitten; '
+    'Hüftgelenke 91 cm, Hüfte 120° gebeugt; Kopf zwischen den Armen, 38 cm über dem Boden.',
+    {'O': 'Senken: Ellbogen beugen nach hinten, das V kippt um die Fußballen nach vorn; Kopf schräg nach vorn unten '
+          'bis 5 cm über den Boden, 11 cm vor den Händen; Hüftgelenke 76 cm, Ellbogen 121°.',
+     'O2': 'Unten kurz halten.',
+     'D39': 'Zurückdrücken bis die Arme gestreckt sind.'},
+    'Hüftwinkel (V), Beine gestreckt, Hände und Füße am Platz, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_PIK_KEYS),
+   {'cam': [-3.0, -0.45, 0.45], 'target': [0.0, -0.45, 0.40], 'lens': 40})

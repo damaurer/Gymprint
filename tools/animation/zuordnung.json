@@ -2873,7 +2873,7 @@
   "motion": "m-pike-pushup"
  },
  "ex-pike-pushup": {
-  "motion": "m-pike-pushup"
+  "motion": "a-pike-pushup"
  },
  "ex-pin-bench-press-barbell": {
   "motion": "m-bench-press-pins"
