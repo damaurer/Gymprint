@@ -2710,3 +2710,56 @@ mv('ex-dumbbell-hex-press', _DHX,
    seq_of(_DHX_KEYS),
    {'cam': [-2.6, 0.35, 1.0], 'target': [0.0, 0.25, 0.80], 'lens': 35},
    props=dbb_props(_DHX_P))
+
+
+# ---------- #2957 Liegestütz auf Kurzhanteln ----------
+# Zwei Kurzhanteln mit sechseckigen Köpfen (Schlüsselweite 20 cm) längs am Boden (Achse in Körperrichtung), Griffmitten
+# 10 cm hoch, 56 cm auseinander (die Brust passt unten zwischen die Köpfe), 6 cm fußwärts der Schultergelenke im
+# Stütz. Brett von den Fußballen (anti_extension.pike), Neutralgriff. Oben gestreckte Arme bei 27,5° Beinwinkel
+# (Schultergelenke 70 cm), unten 10° wie #2936 (Schultergelenke 31 cm, Brust 8 cm über dem Boden), Ellbogen 130°,
+# Oberarme 45° vom Rumpf nach hinten außen.
+DPU2_GX, DPU2_GY, DPU2_GZ = 0.28, -1.18, 0.10
+DPU2_TOP, DPU2_LOW = 27.5, 10.0
+
+
+def dpu2_pose(a):
+    import ablauf_anti_extension as A
+    p = A.pike(a, 0, head=90 - a + 12)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * DPU2_GX, DPU2_GY, DPU2_GZ], [sx * 0.8, 0.7, 0.3])
+    return p
+
+
+def dpu2_dumbbells():
+    """Zwei Kurzhanteln fest am Boden, Achse längs (y): Griff 13 cm, Köpfe sechseckig (drei um y gedrehte Quader)."""
+    r = CGD_HEX / math.cos(math.radians(30))
+    out = []
+    for gx in (DPU2_GX, -DPU2_GX):
+        out.append(G.rohr([gx, DPU2_GY - 0.068, DPU2_GZ], [gx, DPU2_GY + 0.068, DPU2_GZ], 0.016, '#8C93A0', 0.8))
+        for sy in (1, -1):
+            for i, rot in enumerate((0.0, 60.0, 120.0)):
+                out.append({'t': 'box', 'loc': [gx, DPU2_GY + sy * 0.098, DPU2_GZ],
+                            'scale': [r / 2, 0.03 - 0.0004 * i, CGD_HEX], 'roty': rot, 'color': '#1C1E22'})
+    return out
+
+
+def _dpu2(e):
+    return dpu2_pose(DPU2_TOP + (DPU2_LOW - DPU2_TOP) * round(e, 4))
+
+
+_DPU2, _DPU2_KEYS = _updown(_dpu2, 29, 5, 19)
+_DPU2['P'] = _dpu2(0.0)
+_DPU2_KEYS = _DPU2_KEYS + [('P', 5)]
+mv('ex-dumbbell-push-up', _DPU2,
+   ('Zwei Kurzhanteln mit sechseckigen Köpfen längs am Boden, Griffmitten 56 cm auseinander; Liegestütz auf den '
+    'Fußballen, Körper gerade; Hände an den Griffen, Neutralgriff, Arme gestreckt (Schultergelenke 70 cm).',
+    {'O': 'Senken als Brett, Ellbogen 45° nach hinten außen, bis die Brust zwischen den Hanteln 8 cm über dem Boden '
+          'ist (Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_DPU2_KEYS),
+   {'cam': [-2.4, -1.6, 0.55], 'target': [0.0, -0.75, 0.28], 'lens': 32},
+   props=dpu2_dumbbells())

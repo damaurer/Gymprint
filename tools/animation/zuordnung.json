@@ -1292,7 +1292,7 @@
   "motion": "m-curl-prone-incline"
  },
  "ex-dumbbell-push-up": {
-  "motion": "m-pushup-db"
+  "motion": "a-dumbbell-push-up"
  },
  "ex-dumbbell-raise": {
   "motion": "m-upright-row-db"

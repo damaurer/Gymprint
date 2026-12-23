@@ -139,7 +139,7 @@ for p in EX.get('props', []):
     if t == 'box':  # Bank, Polster, Kasten, Kabelturm; "rot" kippt um die Querachse (Schrägbank), in Grad
         bpy.ops.mesh.primitive_cube_add(location=p['loc'], scale=p['scale'])
         b = bpy.context.active_object
-        b.rotation_euler = (math.radians(p.get('rot', 0)), 0, 0)
+        b.rotation_euler = (math.radians(p.get('rot', 0)), math.radians(p.get('roty', 0)), 0)  # roty: um die Längsachse
         if p.get('alpha') is not None:  # durchscheinende Fläche, z. B. Wasseroberfläche
             wm = mkmat('alpha' + p.get('color', '') + str(p['alpha']), p.get('color', '#2A3142'), 0.0, .6)
             wm.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = p['alpha']
