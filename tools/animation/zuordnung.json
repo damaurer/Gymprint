@@ -1678,7 +1678,7 @@
  },
  "ex-hammercurls-on-cable": {
   "axis": "y",
-  "motion": "m-curl-stand"
+  "motion": "a-hammercurls-on-cable"
  },
  "ex-hammerstrength-decline-chest-press": {
   "axis": "y",

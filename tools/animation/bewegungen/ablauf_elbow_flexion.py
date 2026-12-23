@@ -1769,3 +1769,18 @@ mv('ex-hammercurl', _HCB,
    seq_of(_HCB_SEQ), cam_front_right(30), props=dumbbell('L', 14) + dumbbell('R', 14),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'O': {'ellbogenR': HC_FLEX, 'ellbogenL': HC_FLEX, 'griffR': {'xyz': (None, None, 138 + STAND_DZ), 'tol': 5}}})
+
+
+# ---------- #2844 Hammercurl am Kabelzug ----------
+_KH2, _KH2_SEQ = track(kh_pose, ('A', 0.0), [('O', 24, 1.0), ('A', 43, 0.0)])
+mv('ex-hammercurls-on-cable', _KH2,
+   ('Kabelturm vor der Figur, Rolle tief (10 cm), Trizepsseil. Stand 30 cm vor dem Turm, Fersen 25 cm, Knie locker; '
+    'Seilenden im Neutralgriff (Daumen oben), Arme gestreckt, Hände vor den Oberschenkeln (80 cm).',
+    {'O': 'Ellbogen beugt auf 135°, die Seilenden steigen im Bogen bis neben die Schultern (136 cm).',
+     'A': 'Langsam senken bis zur vollen Streckung.'},
+    'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
+   seq_of(_KH2_SEQ), cam_front_right(65, 1.20, target=(0.0, -0.25, 1.00)),
+   props=turm_vorn(list(KH_ROLLE), 'p:RC', round(math.dist(KH_ROLLE, [_KH2['A']['RC' + k] for k in 'xyz']), 4), last=3)
+   + HP['rope_props']('RC'),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
+         'O': {'ellbogenR': KH_FLEX, 'griffR': {'xyz': (None, None, 136 + STAND_DZ), 'tol': 4}}})
