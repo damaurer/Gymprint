@@ -3165,7 +3165,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-reverse-hyperextension": {
-  "motion": "m-reverse-hyper"
+  "motion": "a-reverse-hyperextension"
  },
  "ex-reverse-lunge": {
   "motion": "a-reverse-lunge"

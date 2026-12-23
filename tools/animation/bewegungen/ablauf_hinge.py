@@ -3497,3 +3497,84 @@ mv('ex-reverse-band-sumo-deadlift', _RBS,
    {'cam': [-1.9, -3.1, 1.70], 'target': [0.0, 0.0, 0.85], 'lens': 28},
    props=G.rack(0.0, -0.60, ablage=0.15) + G.langhantel('BB', scheibe=RD_PLATE) + G.rack_band_oben('BB', y=SU_BAR_Y),
    ground='none', soll={'A': {'rumpf': (35, 2), 'knieR': (94, 3)}, 'O': {'knieR': (3, 3)}})
+
+
+# ---------- #2558 Reverse Hyperextension ----------
+# Bauchlage auf dem Polster (rueckenstrecker.md: 60 × 40 cm, Oberkante 110 cm), Rumpf waagrecht, Hüftgelenke über der
+# Hinterkante 8 cm über dem Polster; Hände an den Griffen vorn. Die gestreckten Beine pendeln um die Hüfte: rh_leg = 0
+# senkrecht hängend (Hüfte 90°), 90 waagrecht nach hinten (Hüfte 0°), −10 unter das Polster (Hüfte 100°). Pendelarm
+# (0,70 m) um die Achse 15 cm unter der Hinterkante zeigt zu den Füßen, ein Riemen führt zur Fußschlaufe (Pose-Punkte).
+RH_HIP = (0.0, 1.18)
+RH_AX = (0.03, 0.95)
+RH_ARM = 0.70
+
+
+def rh_pose(leg):
+    from ablauf_lib import body, hand_to
+    from lib import fk
+    p = body((0.0, RH_HIP[0], RH_HIP[1]), 85.0, head=60.0)          # Rumpf gemessen waagrecht
+    a = math.radians(leg)
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * 0.02, math.sin(a), -math.cos(a)]
+        p['thigh' + sd] = dir_to('thigh' + sd, d)
+        p['shin' + sd] = dir_to('shin' + sd, d)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(a), -math.sin(a)])
+    h = joint(p, 'thighR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * 0.20, h[1] - 0.66, 1.00], [sx * 0.8, 0.2, 0.3])
+    F = fk(p, ROOT0)
+    an = [(F['shinL'][1][i] + F['shinR'][1][i]) / 2 for i in range(3)]
+    ax = [0.0, h[1] + RH_AX[0], RH_AX[1]]
+    v = [an[i] - ax[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in v))
+    e = [ax[i] + RH_ARM * v[i] / n for i in range(3)]
+    return dict(p, PENx=e[0], PENy=e[1], PENz=e[2], ANKx=an[0], ANKy=an[1], ANKz=an[2] + 0.02)
+
+
+def rh_props():
+    hy = RH_HIP[0]
+    pad = lambda x0, x1, y0, y1, z0, z1, c: G.quader(x0, x1, y0, y1, z0, z1, c)
+    out = [pad(-0.20, 0.20, hy - 0.62, hy - 0.02, 1.02, 1.10, G.POLSTER)]
+    out.append(pad(-0.25, 0.25, hy - 0.66, hy + 0.02, 0.97, 1.02, G.SCHWARZ))                 # Rahmen unter dem Polster
+    for sx in (-1, 1):
+        out.append(G.rohr([sx * 0.22, hy - 0.60, 0.0], [sx * 0.22, hy - 0.60, 0.97], 0.035))       # vordere Stützen
+        out.append(G.rohr([sx * 0.22, hy + 0.03, 0.0], [sx * 0.22, hy + 0.03, 0.97], 0.035))       # hintere Stützen
+        out.append(G.rohr([sx * 0.22, hy - 0.70, 0.02], [sx * 0.22, hy + 0.30, 0.02], 0.03))       # Fußholm
+        out.append(G.rohr([sx * 0.20, hy - 0.66, 0.97], [sx * 0.20, hy - 0.66, 1.03], 0.016, '#2A2D33'))  # Griff
+        out.append(G.rohr([sx * 0.04, hy + RH_AX[0], RH_AX[1]], [sx * 0.22, hy + 0.03, RH_AX[1]], 0.02))  # Lager
+    out.append(G.rohr([0.0, hy + RH_AX[0], RH_AX[1]], 'p:PEN', 0.03, G.SCHWARZ, 0.3))         # Pendelarm
+    out.append(G.rohr({'at': 'p:PEN', 'off': [-0.13, 0.0, 0.0]}, {'at': 'p:PEN', 'off': [0.13, 0.0, 0.0]}, 0.02))
+    for sx in (-1, 1):                                                                          # Riemen zur Schlaufe
+        out.append(G.rohr({'at': 'p:PEN', 'off': [sx * 0.12, 0.0, 0.0]}, {'at': 'p:ANK', 'off': [sx * 0.12, 0.0, 0.0]},
+                          0.012, '#2B2B2B'))
+    out.append(G.rohr({'at': 'p:ANK', 'off': [-0.14, 0.0, 0.0]}, {'at': 'p:ANK', 'off': [0.14, 0.0, 0.0]}, 0.045,
+                      '#202329'))
+    return out
+
+
+def rh_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = []
+    for r, f0 in ((1, 0), (2, 58)):
+        keys.append((f0, 'A' if r == 1 else 'A2', rh_pose(0.0)))
+        keys += [(f0 + f, 'U%d' % (f0 + f), rh_pose(90.0 * c(f / 22))) for f in (6, 11, 17)]
+        keys.append((f0 + 22, 'O%d' % r, rh_pose(90.0)))
+        keys.append((f0 + 27, 'H%d' % r, rh_pose(90.0)))
+        keys += [(f0 + f, 'D%d' % (f0 + f), rh_pose(90.0 - 100.0 * c((f - 27) / 25))) for f in (33, 40, 46)]
+        keys.append((f0 + 52, 'B%d' % r, rh_pose(-10.0)))
+    return timed(keys, 116)
+
+
+_RH, _RH_KEYS = rh_poses()
+mv('ex-reverse-hyperextension', _RH,
+   ('Bauchlage auf dem Polster der Reverse-Hyper-Maschine (110 cm), Becken an der Hinterkante, Hände an den Griffen vorn; '
+    'Füße in der Schlaufe des Pendels, Beine hängen gestreckt senkrecht.',
+    {'U11': 'Die Hüfte streckt, die gestreckten Beine schwingen nach hinten oben; das Pendel schwingt mit.',
+     'O1': 'Oben: Beine waagrecht in Verlängerung des Rumpfs, nicht überstrecken.',
+     'D40': 'Die Beine schwingen zurück unter das Polster, Hüfte bis 100° gebeugt.'},
+    'Oberkörper auf dem Polster.',
+    'Überstrecken; Rumpf hebt ab.'),
+   seq_of(_RH_KEYS),
+   {'cam': [-3.2, -0.8, 1.30], 'target': [0.0, 0.10, 0.80], 'lens': 30},
+   props=rh_props(), ground='none',
+   soll={'A': {'huefteR': (90, 3), 'knieR': (0, 3)}, 'O1': {'huefteR': (0, 3)}, 'B1': {'huefteR': (100, 3)}})
