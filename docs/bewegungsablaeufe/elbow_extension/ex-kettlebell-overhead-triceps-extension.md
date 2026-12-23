@@ -13,11 +13,13 @@ den Kopf senken und strecken.
 
 ## Ausgangsposition
 
-Stand hüftbreit; Hände an den Hörnern, Arme gestreckt, Henkel 203 cm, Kugel darunter hinter den Händen.
+Stand hüftbreit; Hände an den Hörnern, Arme gestreckt, Hände 205 cm, Kugel darunter hinter den Händen (etwa 60° nach
+hinten gekippt, frei vom Kopf).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Henkel 203 → 155 cm, Kugel hinter dem Nacken.
+1. **Senken (0,0–1,4 s):** Ellbogen 0 → 130°, Oberarme bleiben neben dem Kopf; Hände 205 → 155 cm, Kugel hängt hinter
+   dem Nacken (20° nach hinten, frei vom Rücken).
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +27,7 @@ Stand hüftbreit; Hände an den Hörnern, Arme gestreckt, Henkel 203 cm, Kugel d
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Henkel | 203 cm | 155 cm | Halbkreis |
+| Hände | 205 cm | 155 cm | Halbkreis |
 
 ## Bleibt ruhig
 

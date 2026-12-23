@@ -1754,3 +1754,83 @@ mv('ex-jm-press', _JM,
    props=G.flachbank(0.0, FB_MID) + G.langhantel('BB', scheibe=(0.225, 0.045, '#24272F')),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': (None, None, 119)},
          'O': {'ellbogenR': (110, 3), 'griffR': (None, None, 94)}})
+
+
+# ---------- #2760 Trizepsstrecken mit Kettlebell über Kopf ----------
+# Stand hüftbreit; Kettlebell 12 kg (Wettkampf, blau), beide Hände an den Hörnern (Griffmitten 19 cm auseinander), Kugel
+# unter dem Henkel hinter den Händen (oben 60° nach hinten gekippt, sonst läge sie auf dem Kopf; unten 20°, frei vom Rücken). Arme gestreckt über dem Kopf (Henkel 202 cm); Ellbogen beugen bis 130°, der Henkel senkt sich
+# im Bogen hinter den Kopf auf 155 cm, die Kugel hängt hinter dem Nacken; die Oberarme bleiben neben dem Kopf.
+KO_HX = 0.095
+KO_DROP = 0.21
+KO_COLOR = '#2F6FD0'
+
+
+def oh_ends(p, hx, low, flex, pole):
+    """Überkopf mit beiden Händen an einem Gerät: Griff oben (Arme gestreckt, Hände ±hx), unten hinter dem Kopf
+    (Höhe low, Ellbogen flex) und Ellbogen der Endlage (Mittelpunkt des Bogens)."""
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    T = [-hx, S[1], S[2] + math.sqrt(L * L - (abs(S[0]) - hx) ** 2)]
+    l1 = CA['_blen']('upperarmR')
+    l2 = CA['_arm_len']('R') - l1
+    d = math.sqrt(l1 * l1 + l2 * l2 - 2 * l1 * l2 * math.cos(math.radians(180.0 - flex)))
+    dx, dz = abs(S[0]) - hx, low - S[2]
+    B = [-hx, S[1] + math.sqrt(max(0.0, d * d - dx * dx - dz * dz)), low]
+    q = CA['arm_exact'](p, 'R', B, [-pole[0], pole[1], pole[2]])
+    return T, B, joint(q, 'forearmR')
+
+
+def oh_grip(e, T, B, C, hx):
+    a0, a1 = math.atan2(T[2] - C[2], T[1] - C[1]), math.atan2(B[2] - C[2], B[1] - C[1])
+    r0, r1 = math.hypot(T[1] - C[1], T[2] - C[2]), math.hypot(B[1] - C[1], B[2] - C[2])
+    a, r = a0 + (a1 - a0) * e, r0 + (r1 - r0) * e
+    return [-hx, C[1] + r * math.cos(a), C[2] + r * math.sin(a)]
+
+
+def oh_two(p, e, ends, hx, pole):
+    g = oh_grip(round(e, 4), *ends, hx)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * hx, g[1], g[2]], [sx * pole[0], pole[1], pole[2]])
+    return p
+
+
+def kb_at(p, g, axis, half=0.095, drop=KO_DROP, back=0.0):
+    """Kettlebell mit Henkelmitte g (Henkel in Richtung axis, waagerecht), Kugel darunter, um back Grad nach hinten
+    gekippt: KG1/KG2, KB."""
+    n = math.sqrt(sum(v * v for v in axis))
+    a = [v / n * half for v in axis]
+    b = math.radians(back)
+    q = dict(p, KBx=round(g[0], 4), KBy=round(g[1] + drop * math.sin(b), 4), KBz=round(g[2] - drop * math.cos(b), 4))
+    for k, sg in (('KG1', 1), ('KG2', -1)):
+        q.update({k + 'x': round(g[0] + sg * a[0], 4), k + 'y': round(g[1] + sg * a[1], 4), k + 'z': round(g[2] + sg * a[2], 4)})
+    return q
+
+
+def kb_props(color=KO_COLOR):
+    c = '#2A2E37'
+    return [{'t': 'ball', 'r': 0.105, 'pt': 'KB', 'color': color},
+            G.rohr('p:KG1', 'p:KG2', 0.0165, c), G.rohr('p:KG1', 'p:KB', 0.0165, c), G.rohr('p:KG2', 'p:KB', 0.0165, c)]
+
+
+KO_ENDS = oh_ends(st_body(), KO_HX, 1.55, 130.0, TO_POLE)
+
+
+def ko_pose(e):
+    p = oh_two(st_body(), e, KO_ENDS, KO_HX, TO_POLE)
+    c = [(world(grip(p, 'L'))[i] + world(grip(p, 'R'))[i]) / 2 for i in range(3)]
+    return kb_at(p, [c[0], c[1], c[2] + 0.03], [1.0, 0.0, 0.0], back=round(60.0 - 40.0 * e, 3))
+
+
+_KO, _KO_KEYS = _updown(ko_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-kettlebell-overhead-triceps-extension', _KO,
+   ('Stand hüftbreit; Kettlebell 12 kg, beide Hände an den Hörnern, die Kugel unter dem Henkel hinter den Händen; Arme gestreckt über '
+    f'dem Kopf (Hände {grip(_KO["A"])[2]:.0f} cm).',
+    {'O': 'Ellbogen beugen bis 130°, die Oberarme bleiben neben dem Kopf; der Henkel senkt sich im Bogen hinter den Kopf '
+          '(Hände 155 cm), die Kugel hängt hinter dem Nacken.',
+     'A': 'Strecken bis über den Kopf.'},
+    'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
+   seq_of(_KO_KEYS),
+   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.35], 'lens': 40},
+   props=kb_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
+         'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 155)}})
