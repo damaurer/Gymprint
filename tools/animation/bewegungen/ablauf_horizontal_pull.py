@@ -662,3 +662,19 @@ mv('ex-bent-over-two-arm-long-bar-row', _TLB,
    seq_of(_TLB_KEYS),
    {'cam': [-2.6, -1.0, 0.90], 'target': [0.0, -0.20, 0.70], 'lens': 32},
    props=G.landmine(tuple(TLB_P), scheibe=TLB_PLATE))
+
+
+# ---------- #2599 Vorgebeugtes Kurzhantelrudern, Handflächen innen ----------
+# Wie #2594; Ellbogen eng am Körper (Hanteln 4 cm neben dem Rumpf an die Hüfte), oben 0,7 s halten.
+_DRP, _DRP_KEYS = _updown(lambda e: dr_pose(e, side=0.19), 22, 17, 43)
+mv('ex-bent-over-two-dumbbell-row-with-palms-in', _DRP,
+   ('Zwei Kurzhanteln; Fersen 30 cm, Knie 20°, Oberkörper 75° vor, Rücken gerade; Handflächen zueinander, Arme hängen '
+    'unter den Schultern.',
+    {'O': 'Ziehen: Ellbogen eng am Körper nach hinten, Hanteln im Bogen an die Hüfte (78 cm).',
+     'O2': 'Oben halten.',
+     'D57': 'Absenken, bis die Arme gestreckt sind.'},
+    'Oberkörper.',
+    'Ellbogen abgespreizt.'),
+   seq_of(_DRP_KEYS),
+   {'cam': [-3.0, 0.0, 0.80], 'target': [0.0, -0.05, 0.70], 'lens': 35},
+   props=[{'t': 'dumbbells', 'axis': 'y'}])
