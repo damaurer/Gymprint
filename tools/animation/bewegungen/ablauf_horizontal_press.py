@@ -2829,3 +2829,62 @@ mv('ex-elbows-tucked-dumbbell-bench-press', _DET,
    seq_of(_DET_KEYS),
    {'cam': [-2.0, -1.9, 1.5], 'target': [0.0, 0.30, 0.75], 'lens': 32},
    props=dbb_props(_DBB_P))
+
+
+# ---------- #2960 Einarmiger Kettlebell-Floor-Press mit erweitertem Bewegungsumfang ----------
+# Wie #2914, aber Rücken und Kopf liegen auf einem 10 cm hohen Kasten (nur unter der linken Rückenhälfte und der Wirbelsäule,
+# die rechte Kante 4 cm rechts der Mitte): das rechte Schulterblatt liegt über der Kante, der rechte Ellbogen sinkt
+# neben dem Kasten bis auf den Boden, 10 cm unter Rückenhöhe. Die linke Hand liegt gestreckt seitlich auf dem Boden.
+ERK_PAD = 0.10
+ERK_EDGE = -0.04                         # rechte Kastenkante (x)
+
+
+def erk_body():
+    return CX['lying'](0.0, (0.0, AFP_PIVOT_Z + ERK_PAD), feet_y=AFP_FEET_Y)
+
+
+def erk_left(p):
+    S = joint(p, 'upperarmL')
+    L = CA['_arm_len']('L') - 1e-4
+    dy, z = -0.15, 0.07
+    d = math.sqrt(L * L - dy * dy - (S[2] - z) ** 2)
+    return CA['arm_exact'](p, 'L', [S[0] + d, S[1] + dy, z], [0.0, 0.0, 1.0])
+
+
+def erk_pose(e):
+    p = erk_left(erk_body())
+    p = afp_arm(p, 'R', round(e, 4))
+    return afp_bell(p, 'R', 'KR')
+
+
+def erk_props():
+    p = erk_body()
+    H = joint(p, 'thighR')
+    S = joint(p, 'upperarmR')
+    return [G.quader(ERK_EDGE, 0.30, H[1] - 0.05, S[1] + 0.40, 0.0, ERK_PAD, '#2A2E37'),
+            G.matte((0.0, 0.35), laengs='y')] + HP['kr_props'](('KR',), OL['KB_YELLOW'])
+
+
+def erk_poses():
+    dn = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', erk_pose(0.0))]
+    keys += [(f, 'S%d' % f, erk_pose(dn(f / 34))) for f in (8, 17, 26)]
+    keys += [(34, 'U', erk_pose(1.0)), (44, 'U2', erk_pose(1.0))]
+    keys += [(f, 'D%d' % f, erk_pose(dn(1 - (f - 44) / 24))) for f in (50, 56, 62)]
+    keys.append((68, 'O', erk_pose(0.0)))
+    return timed(keys, 72)
+
+
+_ERK, _ERK_KEYS = erk_poses()
+mv('ex-extended-range-one-arm-kettlebell-floor-press', _ERK,
+   ('Rückenlage mit dem Rücken auf einem 10 cm hohen Kasten, das rechte Schulterblatt über der rechten Kante; Knie '
+    'gebeugt, Füße flach am Boden; Kettlebell 16 kg rechts im Neutralgriff, Arm gestreckt senkrecht über der Schulter; '
+    'linker Arm seitlich am Boden.',
+    {'U': 'Gesenkt: rechter Oberarm 45° vom Rumpf neben dem Kasten am Boden, 10 cm unter Rückenhöhe, Unterarm senkrecht.',
+     'U2': 'Oberarm ruht kurz am Boden, keine Federung.',
+     'O': 'Wieder gestreckt oben.'},
+    'Füße, Rücken, linker Arm.',
+    'Ellbogen prallen auf.'),
+   seq_of(_ERK_KEYS),
+   {'cam': [-1.9, -1.2, 0.9], 'target': [0.0, 0.40, 0.30], 'lens': 35},
+   props=erk_props())
