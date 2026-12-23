@@ -1,6 +1,6 @@
 {
  "ex-1-arm-half-kneeling-lat-pulldown": {
-  "motion": "m-pulldown-half-kneel-one"
+  "motion": "a-1-arm-half-kneeling-lat-pulldown"
  },
  "ex-2-handed-kettlebell-swing": {
   "motion": "a-2-handed-kettlebell-swing"
