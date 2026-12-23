@@ -5900,3 +5900,102 @@ mv('ex-triceps-dips-assisted', _TDA,
    seq_of(_TDA_KEYS),
    {'cam': [-3.2, -0.6, 1.40], 'target': [0.0, -0.10, 1.15], 'lens': 34},
    props=G.unterstuetzte_dip_maschine(ADM_GX, ADM_GY, ADM_GZ, ADM_FRONT))
+
+# ---------- #3030 Dips am TRX ----------
+# Schlingentrainer (#1909) an der Klimmzugstange eines Racks hinter der Figur (vordere Pfosten 60 cm hinter den
+# Hüftgelenken, Ankerschlaufe 220 cm, beide Gurte aus einem Anker); Rücken zum Rack, Griffe neben der Hüfte
+# (Griffmitten 40 cm auseinander, Neutralgriff). Füße flach am Boden, Sprunggelenke 50 cm vor den Hüftgelenken, Knie
+# oben 90° (Hüftgelenke 42 cm, Oberkörper senkrecht, Schultergelenke 93 cm über den Griffen mit gestreckten Armen).
+# Senken: Rumpf senkrecht 25 cm nach unten, bis die Ellbogen 90° haben; die Griffe hängen an den Gurten und schwingen
+# dabei auf dem Kreis um den Anker nach hinten (Ellbogen nach hinten).
+TXD_GX = 0.20
+TXD_AZ, TXD_AY = 0.085, -0.50                 # Sprunggelenke
+TXD_RACK = 0.60
+TXD_ANK = (0.0, TXD_RACK, 2.20)               # Ankerschlaufe an der Klimmzugstange (y hinter den Hüftgelenken)
+TXD_DROP = 0.25
+
+
+def txd_hip0():
+    from lib import _blen
+    a, b = _blen('thighR'), _blen('shinR')
+    return TXD_AZ + math.sqrt(a * a + b * b - TXD_AY ** 2)
+
+
+TXD_HZ = txd_hip0()
+
+
+def txd_trunk(e):
+    from ablauf_lib import body
+    return body((0.0, 0.0, TXD_HZ - TXD_DROP * e), 0.0)
+
+
+def txd_grip_at(sx, t):
+    """Griffmitte am Gurt (Länge TXD_LEN) um t Grad vor der Senkrechten unter dem Anker (Ebene x = sx · TXD_GX)."""
+    a = math.radians(t)
+    return [sx * TXD_GX, TXD_ANK[1] - TXD_LEN * math.sin(a), TXD_ANK[2] - TXD_LEN * math.cos(a)]
+
+
+def txd_t(S, sx, d):
+    """Gurtwinkel, bei dem die Griffmitte den Abstand d zum Schultergelenk S hat (Griff hinter der Schulter)."""
+    lo, hi = 0.0, TXD_T0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        g = txd_grip_at(sx, m)
+        dd = math.sqrt(sum((g[i] - S[i]) ** 2 for i in range(3)))
+        lo, hi = (m, hi) if dd > d else (lo, m)
+    return (lo + hi) / 2
+
+
+def txd_len():
+    from lib import _blen
+    S = joint(txd_trunk(0.0), 'upperarmR')
+    L = _blen('upperarmR') + _blen('forearmR') + 0.45 * _blen('handR') - 1e-4
+    dx = TXD_GX - abs(S[0])
+    gz = S[2] - math.sqrt(L * L - dx * dx)
+    gy = S[1]
+    return math.sqrt((TXD_ANK[1] - gy) ** 2 + (TXD_ANK[2] - gz) ** 2)
+
+
+TXD_LEN = txd_len()
+TXD_T0 = math.degrees(math.asin((TXD_ANK[1] - joint(txd_trunk(0.0), 'upperarmR')[1]) / TXD_LEN))
+
+
+def txd_pose(e):
+    from ablauf_lib import ankle_to
+    e = round(e, 4)
+    p = txd_trunk(e)
+    t = TXD_T0 + (TXD_T1 - TXD_T0) * e
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.11, TXD_AY, TXD_AZ], pole=(0.0, -1.0, 1.0))
+        p = CA['arm_exact'](p, sd, txd_grip_at(sx, t), [sx * 0.3, 1.0, 0.0])
+    return p
+
+
+def txd_t1():
+    from lib import _blen
+    l1, l2 = _blen('upperarmR'), _blen('forearmR') + 0.45 * _blen('handR')
+    return txd_t(joint(txd_trunk(1.0), 'upperarmR'), -1, math.sqrt(l1 * l1 + l2 * l2))
+
+
+TXD_T1 = txd_t1()
+_TXD, _TXD_KEYS = _updown(txd_pose, 34, 5, 24)
+_TXD['P'] = txd_pose(0.0)
+_TXD_KEYS = _TXD_KEYS + [('P', 9)]
+mv('ex-trx-dips', _TXD,
+   ('Schlingentrainer an der Klimmzugstange eines Racks hinter der Figur, Griffe 32 cm hoch neben der Hüfte, 40 cm '
+    'auseinander; Rücken zum Rack, Stütz in den Griffen mit gestreckten Armen (Neutralgriff), Oberkörper senkrecht; '
+    'Füße flach 50 cm vor den Hüftgelenken, Knie 90°, Hüftgelenke 42 cm, Schultergelenke 93 cm.',
+    {'O': 'Senken: Oberkörper senkrecht 25 cm nach unten, Ellbogen nach hinten bis 90°; die Griffe schwingen mit den '
+          'Gurten 16 cm nach hinten; Hüftgelenke 17 cm, Knie 105°.',
+     'O2': 'Unten kurz halten.',
+     'D44': 'Hochdrücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Füße, Oberkörper senkrecht; Griffe nah am Körper.',
+    'Griffe schwingen nach außen; Schultern zu den Ohren; Gesäß setzt auf.'),
+   seq_of(_TXD_KEYS),
+   {'cam': [-2.7, -0.6, 0.80], 'target': [0.0, 0.0, 0.60], 'lens': 32},
+   props=G.rack(0.0, TXD_RACK, ablage=0.30)
+   + [G.rohr([0.0, TXD_RACK, 2.27], [0.0, TXD_RACK, TXD_ANK[2] - 0.05], 0.012, G.SCHWARZ)]
+   + G.schlingentrainer(TXD_ANK, stange=0),
+   soll={'A': {'ellbogenR': (0, 4), 'knieR': (85, 92), 'schulterR': (None, None, 93)},
+         'O': {'ellbogenR': (85, 95), 'schulterR': (None, None, 68)}})

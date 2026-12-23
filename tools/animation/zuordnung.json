@@ -4329,7 +4329,7 @@
   "motion": "a-trunk-rotation-with-cable"
  },
  "ex-trx-dips": {
-  "motion": "m-trx-dip"
+  "motion": "a-trx-dips"
  },
  "ex-trx-gorilla-biceps-curl": {
   "motion": "m-curl-suspension"
