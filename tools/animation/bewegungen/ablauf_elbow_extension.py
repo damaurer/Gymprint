@@ -1347,3 +1347,39 @@ mv('ex-dumbbell-one-arm-triceps-extension', _SB,
    props=G.hantelbank(85, 15, (0.0, 0.44)) + one_db_props('DR'),
    soll={'A': {'ellbogenR': (0, 3), 'knieR': (90, 3), 'schulterR': (None, None, 104)},
          'O': {'griffR': (None, None, 118)}})
+
+
+# ---------- #2750 Skull Crusher mit Kurzhanteln ----------
+# Flachbank (fb_body), zwei Kurzhanteln (12,5 kg) im Neutralgriff; Oberarme senkrecht, Hände 40 cm auseinander, damit
+# die Hanteln neben dem Kopf vorbeigehen. Gestreckt 120 cm (Beschreibung 112 berichtigt); die Unterarme senken die
+# Hanteln im Bogen um die Ellbogen neben die Ohren (Griffmitten 65 cm, Ellbogen etwa 136°).
+DS_HX = 0.20
+
+
+def ds_arms(p, elbow, hx=DS_HX, axis=None):
+    p = axis_arms(p, elbow, hx, u=[0.0, 0.0, 1.0], bend=[0.0, 1.0, 0.0], hx=hx)
+    for sd in 'LR':
+        p = one_db(p, world(grip(p, sd)), axis or db_axis_sag(p, sd), pre='D' + sd)
+    return p
+
+
+DS_LOW = bis(lambda e: grip(ds_arms(fb_body(), e))[2] - 65.0, 90.0, 160.0)
+
+
+def ds_pose(e):
+    return ds_arms(fb_body(), round(DS_LOW * e, 3))
+
+
+_DS, _DS_KEYS = _updown(ds_pose, s(1.4), s(0.2), s(1.4))
+mv('ex-dumbbell-skull-crushers', _DS,
+   ('Rückenlage auf der Flachbank, Füße flach am Boden; zwei Kurzhanteln im Neutralgriff, Arme senkrecht (Hanteln '
+    f'{grip(_DS["A"])[2]:.0f} cm).',
+    {'O': 'Die Oberarme bleiben senkrecht; die Unterarme senken die Hanteln im Bogen um die Ellbogen neben die Ohren '
+          '(65 cm).',
+     'A': 'Strecken bis die Arme senkrecht stehen.'},
+    'Oberarme, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_DS_KEYS),
+   {'cam': [-2.8, 0.20, 0.80], 'target': [0.0, 0.20, 0.70], 'lens': 40},
+   props=G.flachbank(0.0, FB_MID) + one_db_props('DL') + one_db_props('DR'),
+   soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
+         'O': {'griffR': (None, None, 65)}})
