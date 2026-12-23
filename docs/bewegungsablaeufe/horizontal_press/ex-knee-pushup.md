@@ -12,7 +12,9 @@ Matte.
 
 ## Ausgangsposition
 
-Wie [Liegestütz](ex-pushup.md); Knie am Boden, Unterschenkel angehoben; Hüfte 40 cm.
+Knie hüftbreit auf der Matte (Kniegelenke 6 cm), Unterschenkel 40° nach hinten oben angehoben, Füße gestreckt; Knie,
+Hüfte und Schultern eine Linie, 33° über der Waagerechten (Hüftgelenke 32 cm); Hände flach 60 cm auseinander (Handmitten),
+76 cm vor den Knien unter den Schultern, Finger nach vorn, Arme gestreckt (Schultergelenke 56 cm).
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
@@ -25,11 +27,12 @@ Wie [Liegestütz](ex-pushup.md); Knie am Boden, Unterschenkel angehoben; Hüfte 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 58 cm | 15 cm | Bogen um die Knie |
+| Schultergelenke | 56 cm | 31 cm (Brust 8 cm über dem Boden) | Bogen um die Knie, 10 cm nach vorn |
+| Hüftgelenke | 32 cm | 20 cm | Bogen um die Knie |
 
 ## Bleibt ruhig
 
-Körperlinie, Füße, Kopf in Verlängerung.
+Körperlinie, Knie und Hände am Boden, Füße, Kopf in Verlängerung.
 
 ## Nicht zeigen
 
@@ -37,4 +40,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Profil von rechts, leicht von vorn, Höhe 55 cm.

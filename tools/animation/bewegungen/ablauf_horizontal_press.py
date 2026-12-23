@@ -4048,3 +4048,47 @@ mv('ex-isometric-wipers', _IWP,
     'Hüfte dreht.'),
    seq_of(_IWP_KEYS),
    {'cam': [-0.5, -3.3, 1.35], 'target': [0.0, -0.75, 0.25], 'lens': 32})
+
+
+# ---------- #2986 Knie-Liegestütz ----------
+# Kniegelenke fest 6 cm über der Matte (anti_extension.kneel), Oberschenkel und Rumpf eine Linie (Brettwinkel alpha über
+# der Waagerechten, Drehpunkt Knie), Unterschenkel 40° nach hinten oben angehoben, Füße gestreckt. Hände flach
+# (carry.palm) 76 cm vor den Knien, Handmitten 60 cm auseinander (links 2 cm weiter außen: der linke Arm des Modells ist
+# etwas länger). Oben gestreckte Arme (Bisektion: 33,35°), unten Schultergelenke 31 cm, Brust 8 cm über dem Boden
+# wie bei #2936 (17,00°).
+AE = _load('ablauf_anti_extension')
+KPU_SHIN = [0.0, 0.77, 0.64]
+KPU_FOOT = [0.0, 0.55, 0.83]
+KPU_HY = 0.7618
+KPU_TOP, KPU_LOW = 33.348, 17.004
+
+
+def kpu_pose(alpha):
+    from ablauf_carry import palm
+    p = AE['kneel'](90 - alpha, 90 - alpha, head=90 - alpha + 12, shin=KPU_SHIN, foot=KPU_FOOT)
+    for sd, x in (('L', 0.32), ('R', -0.30)):
+        p = palm(p, sd, x, KPU_HY)
+    return p
+
+
+def _kpu(e):
+    return kpu_pose(KPU_TOP + (KPU_LOW - KPU_TOP) * round(e, 4))
+
+
+_KPU, _KPU_KEYS = _updown(_kpu, 29, 5, 19)
+_KPU['P'] = _kpu(0.0)
+_KPU_KEYS = _KPU_KEYS + [('P', 5)]
+mv('ex-knee-pushup', _KPU,
+   ('Knie-Liegestütz auf der Matte: Knie hüftbreit am Boden, Unterschenkel angehoben, Füße gestreckt; Knie, Hüfte und '
+    'Schultern eine Linie (33° über der Waagerechten, Hüftgelenke 32 cm); Hände flach 60 cm auseinander unter den '
+    'Schultern, Arme gestreckt (Schultergelenke 56 cm).',
+    {'O': 'Senken als Brett um die Knie, Ellbogen 45° vom Rumpf nach hinten außen, bis die Brust 8 cm über dem Boden ist '
+          '(Schultergelenke 31 cm).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_KPU_KEYS),
+   {'cam': [-2.4, -1.0, 0.55], 'target': [0.0, -0.40, 0.30], 'lens': 32},
+   props=[G.matte((0.0, -0.20), laengs='y')])
