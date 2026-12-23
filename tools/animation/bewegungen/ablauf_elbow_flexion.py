@@ -2690,3 +2690,18 @@ mv('ex-reverse-barbell-preacher-curls', _PSR,
    props=scott_bank(PR_TOP, PR_SEAT) + sz_props(_PSR['A'], plate=PLATE_5, pronated=True),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 84), 'tol': 3}},
          'O': {'ellbogenR': PSR_FLEX, 'griffR': {'xyz': (None, None, 126), 'tol': 2}}})
+
+
+# ---------- #2875 Curl im Obergriff am Kabelzug ----------
+_RCC, _RCC_SEQ = track(rc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+RCC_TEXT = ('Kabelturm vor der Figur, Rolle tief (10 cm), gerade Stange. Stand 30 cm vor dem Turm, Fersen 25 cm, Knie '
+            'locker; Obergriff, Handmitten 48 cm; Arme gestreckt, Stange vor den Oberschenkeln (80 cm).',
+            {'O': f'Ellbogen beugt auf {RC_FLEX:.0f}°, die Stange steigt im Halbkreis bis 135 cm, Handgelenke gerade; '
+                  'kurz halten.',
+             'A': 'Senken bis zur vollen Streckung.'},
+            'Oberarme, Handgelenke, Rumpf.', 'Füße flach am Boden.')
+mv('ex-reverse-cable-curl', _RCC, RCC_TEXT, seq_of(_RCC_SEQ), cam_front_right(65, 1.20, target=(0.0, -0.25, 1.00)),
+   props=turm_vorn(KC_ROLLE, 'p:BB', round(math.dist(KC_ROLLE, [_RCC['A']['BB' + k] for k in 'xyz']), 4), last=3)
+   + kabel_stange(),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': RC_FLEX, 'griffR': {'xyz': (None, None, 135 + STAND_DZ), 'tol': 2}}})
