@@ -1489,3 +1489,42 @@ def hebel_brustpresse(hip_y, sitz, lehne, lehne_deg, lager, griffe=('GL', 'GR'),
     bis zum Scheibenhorn), ohne Oberschenkelpolster; die Lager liegen über dem Kopf, so dass die Griffe auf
     Brusthöhe einen flachen Bogen nach vorn beschreiben."""
     return hebel_brustpresse_negativ(hip_y, sitz, lehne, lehne_deg, lager, griffe, hoerner, knie=None)
+
+
+def hebel_brustpresse_schraeg(hip_y, sitz, lehne, lehne_deg, lager, griffe=('GL', 'GR'), hoerner=('HL', 'HR')):
+    """Schräge Brustpresse an der Hebelmaschine mit Scheiben (hebelmaschine.md, #1895), Blick nach vorn (−y): Sitz
+    40 × 38 cm (Höhe sitz, Mitte 10 cm vor den Hüftgelenken hip_y), Rückenlehne 60 × 35 × 6 cm (Mitte lehne = (y, z),
+    lehne_deg° zurück). Hinter der Lehne eine Säule bis über den Kopf, von dort ein Ausleger nach vorn zu einem
+    Querrohr mit den Lagern oben über dem Kopf (lager = {'L': [x, y, z], 'R': …}). Je Seite ein Hebelarm (Rohr Ø 6 cm)
+    vom Lager schräg hinab zum äußeren Ende des waagerechten Griffs (15 cm, Ø 32 mm, Mitte am Pose-Punkt griffe); auf
+    dem Hebel am Pose-Punkt hoerner ein Scheibenhorn (Ø 5 cm, 25 cm nach außen) mit einer 20-kg-Scheibe (Ø 45 cm),
+    die mit dem Hebel steigt. Die Arme bewegen sich unabhängig."""
+    import math
+    ly, lz = lehne
+    a = math.radians(lehne_deg)
+    by = ly + 0.03 * math.cos(a) + 0.22                                                       # Säule hinter der Lehne
+    L, R = lager['L'], lager['R']
+    top = max(L[2], R[2]) + 0.10
+    xs = max(abs(L[0]), abs(R[0])) + 0.06
+    fy = (L[1] + R[1]) / 2
+    out = [quader(-0.20, 0.20, hip_y - 0.30, hip_y + 0.08, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, hip_y - 0.15, hip_y - 0.05, 0.05, sitz - 0.07, SCHWARZ),
+           kipp_quader([0.0, ly, lz], [0.175, 0.03, 0.30], -lehne_deg, POLSTER)]
+    out.append(rohr([0.0, ly + 0.03 * math.cos(a) + 0.02, lz], [0.0, by, lz], 0.03))          # Träger der Lehne
+    out.append(quader(-0.06, 0.06, hip_y - 0.20, by + 0.10, 0.0, 0.05, SCHWARZ))              # Längsträger am Boden
+    out.append(quader(-0.35, 0.35, by - 0.08, by + 0.08, 0.0, 0.05, SCHWARZ))                 # Querträger hinten
+    out.append(rohr([0.0, by, 0.05], [0.0, by, top], 0.05))                                  # Säule
+    out.append(rohr([0.0, by, top], [0.0, fy, top], 0.04))                                   # Ausleger nach vorn
+    out.append(rohr([-xs, fy, top], [xs, fy, top], 0.035))                                   # Querrohr
+    for A, sx in ((L, 1), (R, -1)):
+        out.append(rohr([sx * xs, fy, top], [sx * xs, A[1], A[2]], 0.035))                    # Lagerbock
+        out.append(rohr([A[0] - 0.06, A[1], A[2]], [A[0] + 0.06, A[1], A[2]], 0.05, METALL, 0.8))  # Lager
+    for sx, g, h, A in ((1, griffe[0], hoerner[0], L), (-1, griffe[1], hoerner[1], R)):
+        end = {'at': 'p:' + g, 'off': [sx * 0.075, 0.0, 0.0]}
+        out.append(rohr({'at': 'p:' + g, 'off': [-sx * 0.075, 0.0, 0.0]}, end, 0.016, '#2A2E37'))  # Griff
+        out.append(rohr(end, {'at': 'p:' + g, 'off': [sx * 0.11, 0.0, 0.0]}, 0.022))
+        out.append(rohr({'at': 'p:' + g, 'off': [sx * 0.11, 0.0, 0.0]}, A, 0.03))              # Hebelarm
+        out.append(rohr('p:' + h, {'at': 'p:' + h, 'off': [sx * 0.25, 0.0, 0.0]}, 0.025, METALL, 0.8))  # Horn
+        out.append({'t': 'line', 'from': {'at': 'p:' + h, 'off': [sx * 0.04, 0.0, 0.0]},
+                    'to': {'at': 'p:' + h, 'off': [sx * 0.10, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'})
+    return out

@@ -2350,7 +2350,7 @@
   "motion": "m-machine-high-row"
  },
  "ex-leverage-incline-chest-press": {
-  "motion": "m-machine-press-incline"
+  "motion": "a-leverage-incline-chest-press"
  },
  "ex-leverage-iso-row": {
   "motion": "a-leverage-iso-row"

@@ -4354,3 +4354,44 @@ mv('ex-leverage-decline-chest-press', _HSD,
    props=G.hebel_brustpresse_negativ(0.0, CPM_SEAT, cpm_back(), 10.0,
                                      {'L': [round(v, 4) for v in hsd_bearing(1)],
                                       'R': [round(v, 4) for v in hsd_bearing(-1)]}, knie=hsd_knee()))
+
+
+# ---------- #2991 Schräge Brustpresse an der Hebelmaschine ----------
+# Sitz, Haltung und Griffbahn wie #2972 (icm_*): Griffe neben der oberen Brust (92 cm), Kreisbogen 30° nach vorn oben
+# und zueinander um je ein Lager oben über dem Kopf (175 cm), bis der Ellbogen 10° gebeugt ist. Statt des Stapels trägt
+# jeder Hebel 30 % des Wegs vom Griff zum Lager ein Scheibenhorn mit einer 20-kg-Scheibe, die mit dem Hebel steigt.
+LIC_HORN = 0.30
+
+
+def lic_horn(sx, g):
+    A = icm_bearing(sx)
+    s = [g[0] + sx * 0.11, g[1], g[2]]
+    return [s[i] + LIC_HORN * (A[i] - s[i]) for i in range(3)]
+
+
+def lic_pose(e):
+    q = icm_pose(e)
+    q = {k: v for k, v in q.items() if not k.startswith('STK')}
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = lic_horn(sx, icm_grip(sx, round(e, 4)))
+        q.update({'H%sx' % sd: h[0], 'H%sy' % sd: h[1], 'H%sz' % sd: h[2]})
+    return q
+
+
+_LIC, _LIC_KEYS = _updown(lic_pose, 24, 5, 38)
+_LIC['P'] = lic_pose(0.0)
+_LIC_KEYS = _LIC_KEYS + [('P', 5)]
+mv('ex-leverage-incline-chest-press', _LIC,
+   ('Schräge Brustpresse an der Hebelmaschine, je Hebel eine 20-kg-Scheibe: Sitz 40 cm, Füße flach, Rücken an der '
+    '10° geneigten Lehne, Schulterblätter zurück; Obergriff an den waagerechten Griffen neben der oberen Brust (92 cm), '
+    'Ellbogen außen.',
+    {'O': 'Drücken: Griffe im Bogen 30° nach vorn oben und zueinander, bis die Arme fast gestreckt sind (Ellbogen 10°).',
+     'O2': 'Vorn kurz halten.',
+     'D37': 'Zurück, bis die Griffe neben der Brust sind; Scheiben setzen nicht ab.'},
+    'Rücken an der Lehne, Schultern.',
+    'Schultern rollen nach vorn; Ellbogen durchgestreckt.'),
+   seq_of(_LIC_KEYS),
+   {'cam': [-1.2, -2.9, 1.45], 'target': [0.0, -0.10, 0.95], 'lens': 30},
+   props=G.hebel_brustpresse_schraeg(0.0, CPM_SEAT, cpm_back(), 10.0,
+                                     {'L': [round(v, 4) for v in icm_bearing(1)],
+                                      'R': [round(v, 4) for v in icm_bearing(-1)]}))
