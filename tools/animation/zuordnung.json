@@ -2263,7 +2263,7 @@
   "motion": "m-lateral-raise"
  },
  "ex-lateral-rows-on-cable-one-armed": {
-  "motion": "m-lateral-row-cable-one"
+  "motion": "a-lateral-rows-on-cable-one-armed"
  },
  "ex-lateral-to-front-raises": {
   "motion": "m-lateral-to-front"

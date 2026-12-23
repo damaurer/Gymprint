@@ -1751,3 +1751,50 @@ mv('ex-kroc-row', _KROC[0],
    seq_of(_KROC[1]),
    {'cam': [-2.2, 2.0, 0.90], 'target': [0.0, -0.10, 0.60], 'lens': 32},
    props=G.flachbank(KROC_HAND[0], round(-KROC_HAND[1] - 0.45, 3)) + CA['db_in_hand']('R', 0.46, 0.17, 0.09))
+
+
+# ---------- #2618 Einarmiges seitliches Rudern am Kabelzug ----------
+# Stand hüftbreit, Knie 5°, linke Schulter zum Turm (Schiene 70 cm neben dem linken Schultergelenk), Rolle 95 cm,
+# 15 cm vor den Fersen. Rechte Hand am Einhandgriff quer vor dem Bauch links, Arm leicht gebeugt. Zug waagerecht quer:
+# Ellbogen beugt auf 90° und führt nach rechts außen hinten, Griff endet 20 cm rechts neben dem Rumpf; mit Ellbogen 90°
+# liegt er dort 108 cm hoch.
+LRC_FEET = {'L': (0.12, 0.0), 'R': (-0.12, 0.0)}
+
+
+def lrc_body():
+    return CX['stand'](0.0, LRC_FEET, 5.0)
+
+
+def lrc_pose(e):
+    e = round(e, 4)
+    p = lrc_body()
+    a = [0.11, -0.26, 0.98]                    # Ellbogen 13°
+    b = [-0.40, 0.0, 1.085]                    # Ellbogen 90°: Griff 108 cm
+    t = [a[i] + (b[i] - a[i]) * e for i in range(3)]
+    p = CA['arm_exact'](p, 'R', t, [-0.4, 0.8, -0.6])
+    return CA['twist_arms'](p, -90.0, 'R')
+
+
+def lrc_rolle():
+    return [round(joint(lrc_body(), 'upperarmL')[0] + 0.70, 3), -0.15, 0.95]
+
+
+def lrc_props():
+    from ablauf_carry import _grip
+    r = lrc_rolle()
+    return G.mit_seil(G.kabelturm(r, 'links', 'handR', last=2), round(math.dist(r, _grip(lrc_pose(0.0), 'R')), 4)) + [
+        {'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+_LRC, _LRC_KEYS = _updown(lrc_pose, 24, 7, 41)
+mv('ex-lateral-rows-on-cable-one-armed', _LRC,
+   ('Stand hüftbreit, Knie 5°, linke Schulter zum Kabelturm (70 cm), Rolle 95 cm; rechte Hand am Einhandgriff quer vor '
+    'dem Bauch links, Arm leicht gebeugt (13°).',
+    {'O': 'Ziehen: waagerecht quer, rechter Ellbogen beugt 90° und führt nach rechts außen hinten; Griff endet 20 cm '
+          'rechts neben dem Rumpf (108 cm); kurz halten.',
+     'D47': 'Zurück, bis der Griff wieder links vor dem Bauch ist.'},
+    'Rumpf.',
+    'Rumpf dreht.'),
+   seq_of(_LRC_KEYS),
+   {'cam': [0.25, -3.4, 1.00], 'target': [0.25, 0.0, 1.00], 'lens': 32},
+   props=lrc_props())
