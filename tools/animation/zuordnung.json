@@ -1683,7 +1683,7 @@
  },
  "ex-hammerstrength-decline-chest-press": {
   "axis": "y",
-  "motion": "m-machine-press-decline"
+  "motion": "a-hammerstrength-decline-chest-press"
  },
  "ex-hamstring-chokes": {
   "motion": "a-hamstring-chokes"

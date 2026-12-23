@@ -3186,3 +3186,125 @@ mv('ex-hammer-grip-incline-db-bench-press', _IDB,
    seq_of(_IDB_KEYS),
    {'cam': [-2.6, 0.2, 1.10], 'target': [0.0, 0.35, 0.95], 'lens': 32},
    props=idb_props())
+
+
+# ---------- #2967 Negativ-Brustpresse an der Hebelmaschine (geraete.hebel_brustpresse_negativ, #1895) ----------
+# Sitz wie #2934 (40 cm, Lehne 10° zurück, Schultergelenke 100 cm), Oberschenkelpolster über den Knien. Griffe hinten
+# wie #2934 neben der unteren Brust (87 cm, 24 cm neben der Mitte); Bahn 20° fallend nach vorn und zueinander (vorn
+# 15 cm neben der Mitte), bis die Ellbogen 10° gebeugt sind (Bisektion). Jeder Griff läuft auf einem Kreis (Hebel
+# HSD_R) um ein Lager oben vor dem Kopf, 22 cm nach außen versetzt; die Verlängerung über das Lager trägt das Horn.
+HSD_FALL = 20.0
+HSD_X0, HSD_X1 = 0.24, 0.15
+HSD_R, HSD_EXT = 0.95, 0.30
+
+
+def hsd_line(s):
+    """Griffmitte (rechts gespiegelt über sx) bei s Metern Weg auf der Sehne."""
+    f = math.radians(HSD_FALL)
+    return [0.0, CPM_Y0 - s * math.cos(f), CPM_Z - s * math.sin(f)]
+
+
+def hsd_travel():
+    p = cpm_body()
+
+    def put(s):
+        g = hsd_line(s)
+        q = p
+        for sd, sx in (('L', 1), ('R', -1)):
+            q = CA['arm_exact'](q, sd, [sx * HSD_X1, g[1], g[2]], [sx, 0.3, -1.0])
+        w = messung.winkel(q, ROOT0)[0]
+        return max(w['ellbogenR'], w['ellbogenL'])
+    lo, hi = 0.0, 0.9
+    for _ in range(25):
+        s = (lo + hi) / 2
+        lo, hi = (s, hi) if put(s) > 10 else (lo, s)
+    return round(s, 4)
+
+
+HSD_S = hsd_travel()
+
+
+def hsd_pivot(sx):
+    a = [sx * HSD_X0] + hsd_line(0.0)[1:]
+    b = [sx * HSD_X1] + hsd_line(HSD_S)[1:]
+    v = [b[i] - a[i] for i in range(3)]
+    c = math.sqrt(sum(x * x for x in v)) / 2
+    m = [(a[i] + b[i]) / 2 for i in range(3)]
+    d = [x / (2 * c) for x in v]
+    up = [0.0, 0.0, 1.0]
+    k = sum(up[i] * d[i] for i in range(3))
+    nrm = [up[i] - k * d[i] for i in range(3)]
+    nl = math.sqrt(sum(x * x for x in nrm))
+    nrm = [x / nl for x in nrm]
+    h = math.sqrt(HSD_R ** 2 - c * c)
+    return [m[i] + h * nrm[i] for i in range(3)], a, b
+
+
+def hsd_bearing(sx):
+    P, a, b = hsd_pivot(sx)
+    ax = [b[1] - a[1], -(b[0] - a[0]), 0.0]                         # waagerecht senkrecht zur Sehne
+    ax = [ax[0], ax[1]]
+    m = math.hypot(*ax)
+    ax = [ax[0] / m, ax[1] / m]
+    if ax[0] * sx < 0:
+        ax = [-ax[0], -ax[1]]
+    return [P[0] + 0.22 * ax[0], P[1] + 0.22 * ax[1], P[2]]
+
+
+def hsd_grip(sx, e):
+    P, a, b = hsd_pivot(sx)
+    ra = [a[i] - P[i] for i in range(3)]
+    rb = [b[i] - P[i] for i in range(3)]
+    ang = math.acos(max(-1.0, min(1.0, sum(ra[i] * rb[i] for i in range(3)) / HSD_R ** 2)))
+    t = ang * e
+    # Kugel-Interpolation (Slerp) zwischen ra und rb: Kreisbogen um P
+    s0, s1 = math.sin(ang - t) / math.sin(ang), math.sin(t) / math.sin(ang)
+    return [P[i] + s0 * ra[i] + s1 * rb[i] for i in range(3)]
+
+
+def hsd_horn(sx, g):
+    B = hsd_bearing(sx)
+    d = [B[i] - g[i] for i in range(3)]
+    m = math.sqrt(sum(x * x for x in d))
+    return [B[i] + HSD_EXT * d[i] / m for i in range(3)]
+
+
+def hsd_knee():
+    f = fk(cpm_body(), ROOT0)
+    k = [(f['shinL'][0][i] + f['shinR'][0][i]) / 2 for i in range(3)]
+    return round(k[1] + 0.06, 4), round(k[2] + 0.06, 4)
+
+
+def hsd_pose(e):
+    e = round(e, 4)
+    p = cpm_body()
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = hsd_grip(sx, e)
+        pole = [sx, 0.6 * (1 - e) + 0.3 * e, -0.6 * (1 - e) - 1.0 * e]
+        p = CA['arm_exact'](p, sd, g, pole)
+        h = hsd_horn(sx, g)
+        pts.update({'G%sx' % sd: g[0], 'G%sy' % sd: g[1], 'G%sz' % sd: g[2],
+                    'H%sx' % sd: h[0], 'H%sy' % sd: h[1], 'H%sz' % sd: h[2]})
+    p = CA['twist_arms'](p, -90)
+    return dict(p, **pts)
+
+
+from lib import fk  # noqa: E402
+_HSD, _HSD_KEYS = _updown(hsd_pose, 24, 5, 38)
+_HSD['P'] = hsd_pose(0.0)
+_HSD_KEYS = _HSD_KEYS + [('P', 5)]
+mv('ex-hammerstrength-decline-chest-press', _HSD,
+   ('Negativ-Brustpresse an der Hebelmaschine, je Arm eine 20-kg-Scheibe: Sitz 40 cm, Füße flach, Polster über den '
+    'Knien; Kopf, Schultern und Gesäß an der 10° geneigten Lehne; Obergriff neben der unteren Brust (87 cm).',
+    {'O': 'Drücken: Griffe nach vorn unten (20° fallend) und zueinander, bis die Arme fast gestreckt sind (Ellbogen '
+          '10°).',
+     'O2': 'Kurz halten.',
+     'D37': 'Zurück, bis die Griffe neben der Brust sind; Scheiben setzen nicht ab.'},
+    'Rücken an der Lehne, Schultern.',
+    'Schultern rollen nach vorn; Ellbogen durchgestreckt.'),
+   seq_of(_HSD_KEYS),
+   {'cam': [-2.7, -0.7, 1.35], 'target': [0.0, -0.25, 0.95], 'lens': 32},
+   props=G.hebel_brustpresse_negativ(0.0, CPM_SEAT, cpm_back(), 10.0,
+                                     {'L': [round(v, 4) for v in hsd_bearing(1)],
+                                      'R': [round(v, 4) for v in hsd_bearing(-1)]}, knie=hsd_knee()))

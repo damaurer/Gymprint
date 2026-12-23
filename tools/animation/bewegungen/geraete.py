@@ -1435,3 +1435,49 @@ def dip_barren(gx, y_hand, z=1.25, vorn=0.40, hinten=0.20):
         out.append(quader(xo - 0.04, xo + 0.04, y0 - 0.15, y1 + 0.15, 0.0, 0.05, SCHWARZ))  # Bodenkufe
     out.append(rohr([-(gx + 0.12), y0 + 0.05, 0.10], [gx + 0.12, y0 + 0.05, 0.10], 0.025))  # Querstrebe vorn
     return out
+
+
+def hebel_brustpresse_negativ(hip_y, sitz, lehne, lehne_deg, lager, griffe=('GL', 'GR'), hoerner=('HL', 'HR'),
+                              knie=None):
+    """Negativ-Brustpresse an der Hebelmaschine mit Scheiben (hebelmaschine.md, #1895), Blick nach vorn (−y): Sitz
+    40 × 38 cm (Höhe sitz, Mitte 10 cm vor den Hüftgelenken hip_y), Rückenlehne 60 × 35 × 6 cm (Mitte lehne = (y, z),
+    lehne_deg° zurück); Oberschenkelpolster quer über den Knien (knie = (y, z) der Polsterunterkante, Rolle Ø 10 cm,
+    44 cm breit) auf einem Träger vom Sitz. Je Seite ein Hebelarm (Rohr Ø 6 cm) vom Lager oben vor dem Kopf
+    (lager = {'L': [x, y, z], 'R': …}, auf zwei Säulen neben den Knien, oben ein Querrohr) hinab zum äußeren Ende des
+    waagerechten Griffs (15 cm, Ø 32 mm, Mitte am Pose-Punkt griffe); über das Lager hinaus verlängert bis zum
+    Pose-Punkt hoerner, dort das Scheibenhorn (Ø 5 cm, 25 cm nach außen) mit einer 20-kg-Scheibe (Ø 45 cm). Beim
+    Drücken sinken die Griffe, die Scheiben steigen. Die Arme bewegen sich unabhängig."""
+    import math
+    ly, lz = lehne
+    a = math.radians(lehne_deg)
+    by = ly + 0.03 * math.cos(a) + 0.18                                                       # Rahmen hinter der Lehne
+    out = [quader(-0.20, 0.20, hip_y - 0.30, hip_y + 0.08, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, hip_y - 0.15, hip_y - 0.05, 0.05, sitz - 0.07, SCHWARZ),
+           kipp_quader([0.0, ly, lz], [0.175, 0.03, 0.30], -lehne_deg, POLSTER)]
+    out.append(rohr([0.0, ly + 0.03 * math.cos(a) + 0.02, lz], [0.0, by, lz], 0.03))          # Träger der Lehne
+    out.append(rohr([0.0, by, lz], [0.0, by, 0.05], 0.035))
+    L, R = lager['L'], lager['R']
+    fy = (L[1] + R[1]) / 2
+    xs = max(abs(L[0]), abs(R[0])) + 0.10
+    out.append(quader(-0.06, 0.06, fy - 0.10, by + 0.10, 0.0, 0.05, SCHWARZ))                  # Längsträger am Boden
+    out.append(quader(-xs - 0.06, xs + 0.06, fy - 0.10, fy + 0.10, 0.0, 0.05, SCHWARZ))        # Querträger vorn
+    for A, sx in ((L, 1), (R, -1)):
+        out.append(rohr([sx * xs, A[1], 0.05], [sx * xs, A[1], A[2] + 0.08], 0.045))           # Säule
+        out.append(rohr([sx * xs, A[1], A[2]], [A[0] - sx * 0.04, A[1], A[2]], 0.035))         # Ausleger zum Lager
+        out.append(rohr([A[0] - 0.06, A[1], A[2]], [A[0] + 0.06, A[1], A[2]], 0.05, METALL, 0.8))  # Lager
+    out.append(rohr([-xs, fy, max(L[2], R[2]) + 0.08], [xs, fy, max(L[2], R[2]) + 0.08], 0.035))  # Querrohr oben
+    if knie:
+        ky, kz = knie
+        out.append(rohr([-0.22, ky, kz + 0.05], [0.22, ky, kz + 0.05], 0.05, POLSTER))          # Oberschenkelpolster
+        out.append(rohr([0.0, ky, kz + 0.10], [0.0, ky + 0.02, sitz - 0.07], 0.025))
+        out.append(rohr([0.0, ky + 0.02, sitz - 0.07], [0.0, hip_y - 0.15, sitz - 0.07], 0.025))
+    for sx, g, h, A in ((1, griffe[0], hoerner[0], L), (-1, griffe[1], hoerner[1], R)):
+        end = {'at': 'p:' + g, 'off': [sx * 0.075, 0.0, 0.0]}
+        out.append(rohr({'at': 'p:' + g, 'off': [-sx * 0.075, 0.0, 0.0]}, end, 0.016, '#2A2E37'))  # Griff
+        out.append(rohr(end, {'at': 'p:' + g, 'off': [sx * 0.11, 0.0, 0.0]}, 0.022))
+        out.append(rohr({'at': 'p:' + g, 'off': [sx * 0.11, 0.0, 0.0]}, A, 0.03))              # Hebelarm
+        out.append(rohr(A, 'p:' + h, 0.03))                                                     # Verlängerung
+        out.append(rohr('p:' + h, {'at': 'p:' + h, 'off': [sx * 0.25, 0.0, 0.0]}, 0.025, METALL, 0.8))  # Horn
+        out.append({'t': 'line', 'from': {'at': 'p:' + h, 'off': [sx * 0.03, 0.0, 0.0]},
+                    'to': {'at': 'p:' + h, 'off': [sx * 0.09, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'})
+    return out

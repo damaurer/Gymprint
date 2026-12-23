@@ -24,7 +24,7 @@ schräg, negativ), Schulterpresse, Rudern (Iso Row, High Row), Latzug, Kreuzhebe
 |---|---|---|---|
 | Brustpresse flach | Sitz 45 cm, Lehne 10° zurück | über und hinter dem Kopf, 180 cm hoch | Griffe auf Brusthöhe, Bogen nach vorn, leicht nach unten und zur Mitte (Endabstand 30 cm) |
 | Brustpresse schräg | Lehne 30° zurück | hinter dem Kopf, 200 cm hoch | Bogen nach vorn oben, 30° steigend |
-| Brustpresse negativ | Lehne 10° zurück, Oberschenkelpolster | über dem Kopf | Bogen nach vorn unten, 20° fallend |
+| Brustpresse negativ | Sitz 40 cm, Lehne 10° zurück, Oberschenkelpolster über den Knien | oben vor dem Kopf (168 cm hoch, auf zwei Säulen vor den Knien); Hebel über das Lager verlängert, dort die Scheibenhörner (Scheiben steigen beim Drücken) | Bogen nach vorn unten, 20° fallend (Griffe 87 → 73 cm) |
 | Schulterpresse | Lehne 80° (fast senkrecht) | hinter dem Rücken, 100 cm hoch | Bogen nach oben und leicht vor, Griffe von Schulterhöhe bis gestreckt über Kopf |
 | Rudern (Iso Row) | Brustpolster senkrecht, 30 cm breit (die Arme gehen vorbei), Sitz 45 cm | vorn unten (100 cm vor dem Sitz, 19 cm hoch) | Griffe von gestreckten Armen vorn auf Schulterhöhe (110 cm) im flachen Bogen nach hinten vor den Bauch (85 cm), Ellbogen hinter dem Rumpf; Scheibenhorn mitten am Hebel nach außen |
 | Hohes Rudern | Sitz mit Knierollen | vorn oben | Griffe von schräg oben vorn (45°) nach unten hinten an die Schultern |
