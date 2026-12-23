@@ -2779,7 +2779,7 @@
   "motion": "a-overhand-cable-curl"
  },
  "ex-overhead-cable-curl": {
-  "motion": "m-curl-high-cable"
+  "motion": "a-overhead-cable-curl"
  },
  "ex-overhead-carry": {
   "motion": "a-overhead-carry"

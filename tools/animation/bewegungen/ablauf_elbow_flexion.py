@@ -2332,3 +2332,17 @@ mv('ex-overhand-cable-curl', _HCO,
    props=CX['cable_props'](_HCO['A'], 1.75, 0.0),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (-77, None, 141 + STAND_DZ), 'tol': 4}},
          'O': {'ellbogenR': HCC_FLEX, 'griffR': {'xyz': (-20, None, 160 + STAND_DZ), 'tol': 4}}})
+
+
+# ---------- #2862 Curl am oberen Kabelzug über Kopf ----------
+_OHC, _OHC_SEQ = track(hcc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 14, 1.0), ('A', 43, 0.0)])
+mv('ex-overhead-cable-curl', _OHC,
+   ('Doppelkabelzug, Rollen 175 cm, D-Griffe. Stand mittig, Fersen 25 cm, Knie locker; Arme seitlich gestreckt auf '
+    'Schulterhöhe (Griffe 77 cm seitlich), Untergriff.',
+    {'O': 'Unterarme kippen nach innen oben, Ellbogen 145°; Griffe neben den Kopf (163 cm, 20 cm seitlich); 0,6 s halten.',
+     'A': 'Strecken, bis die Arme wieder gerade seitlich zeigen.'},
+    'Oberarme waagerecht.', 'Füße flach am Boden.'),
+   seq_of(_OHC_SEQ), cam_front_right(0, 1.50, dist=4.2, target=(0.0, 0.0, 1.30)),
+   props=CX['cable_props'](_OHC['A'], 1.75, 0.0),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (-77, None, 141 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': HCC_FLEX, 'griffR': {'xyz': (-20, None, 160 + STAND_DZ), 'tol': 4}}})
