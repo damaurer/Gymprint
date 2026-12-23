@@ -2353,7 +2353,7 @@
   "motion": "m-machine-press-incline"
  },
  "ex-leverage-iso-row": {
-  "motion": "m-machine-row"
+  "motion": "a-leverage-iso-row"
  },
  "ex-leverage-shoulder-press": {
   "motion": "m-machine-press-seat"

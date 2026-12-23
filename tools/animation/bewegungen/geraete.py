@@ -1169,6 +1169,38 @@ def rudermaschine(hip_y, sitz, polster, neig, achse, griffe=('GL', 'GR'), stapel
     return out
 
 
+def hebel_rudern(hip_y, sitz, polster, achse, griffe=('GL', 'GR'), hoerner=('HL', 'HR'), breit=0.24):
+    """Rudern an der Hebelmaschine mit Scheiben (Iso Row, hebelmaschine.md, #1895), Blick nach vorn (−y): Sitz
+    40 × 38 cm (Mitte unter den Hüftgelenken, hip_y, Höhe sitz) auf einer Säule, senkrechtes Brustpolster 30 × 35 × 6 cm
+    (Mitte polster = (y, z), schmal 30 cm, damit die Arme vorbeigehen) auf einem Träger zum Rahmen; je Seite ein Hebelarm (Rohr Ø 6 cm) von seinem Lager auf der
+    Achse (y, z) = achse bei x ±(breit + 0,08) zum senkrechten Griff (Pose-Punkte griffe, Ø 32 mm, 14 cm, bei x ±breit)
+    und ein Scheibenhorn (Ø 5 cm, 25 cm nach außen) am Pose-Punkt hoerner mit einer 20-kg-Scheibe (Ø 45 cm). Die Arme
+    bewegen sich unabhängig."""
+    ay, az = achse
+    py, pz = polster
+    out = [quader(-0.20, 0.20, hip_y - 0.19, hip_y + 0.19, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, hip_y - 0.05, hip_y + 0.05, 0.05, sitz - 0.07, SCHWARZ),
+           quader(-0.15, 0.15, py - 0.03, py + 0.03, pz - 0.175, pz + 0.175, POLSTER)]
+    out.append(rohr([0.0, py - 0.03, pz], [0.0, py - 0.15, pz], 0.03))                          # Träger des Polsters
+    out.append(rohr([0.0, py - 0.15, pz], [0.0, py - 0.15, 0.05], 0.035))
+    out.append(quader(-0.06, 0.06, min(ay, py - 0.15) - 0.10, hip_y + 0.25, 0.0, 0.05, SCHWARZ))    # Längsträger
+    lx = breit + 0.08
+    out.append(quader(-lx - 0.06, lx + 0.06, ay - 0.06, ay + 0.06, 0.0, 0.05, SCHWARZ))           # Querträger am Boden
+    for sx in (-1, 1):
+        out.append(rohr([sx * (lx + 0.04), ay, 0.05], [sx * (lx + 0.04), ay, az], 0.035))          # Lagerbock
+        out.append(rohr([sx * (lx - 0.03), ay, az], [sx * (lx + 0.07), ay, az], 0.05, METALL, 0.8))  # Lager
+    for sx, g, h in ((1, griffe[0], hoerner[0]), (-1, griffe[1], hoerner[1])):
+        top = {'at': 'p:' + g, 'off': [0.0, 0.0, 0.07]}
+        out.append(rohr({'at': 'p:' + g, 'off': [0.0, 0.0, -0.07]}, top, 0.016, '#2A2E37'))   # Griff
+        out.append(rohr({'at': 'p:' + g, 'off': [sx * 0.08, 0.0, -0.07]}, {'at': 'p:' + g, 'off': [0.0, 0.0, -0.07]},
+                        0.02))
+        out.append(rohr({'at': 'p:' + g, 'off': [sx * 0.08, 0.0, -0.07]}, [sx * lx, ay, az], 0.03))     # Hebelarm
+        out.append(rohr('p:' + h, {'at': 'p:' + h, 'off': [sx * 0.25, 0.0, 0.0]}, 0.025, METALL, 0.8))  # Horn
+        out.append({'t': 'line', 'from': {'at': 'p:' + h, 'off': [sx * 0.03, 0.0, 0.0]},
+                    'to': {'at': 'p:' + h, 'off': [sx * 0.09, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'})
+    return out
+
+
 def captains_chair(pad_x, elb_y, elb_z, back_y):
     """Captain's Chair (dip-barren.md): Unterarmpolster 60 × 10 cm bei x ±pad_x mit der Oberkante 4,5 cm unter den
     Ellbogengelenken (elb_z), hinten 5 cm hinter dem Ellbogen; senkrechte Handgriffe (15 cm) vorn; Rückenpolster

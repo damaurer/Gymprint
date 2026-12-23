@@ -13,11 +13,14 @@ zusammen.
 
 ## Ausgangsposition
 
-Sitz 45 cm, Brust am Polster; Obergriff oder Neutralgriff, Arme gestreckt; Griffe 110 cm.
+Sitz 45 cm, Füße flach am Boden, Rumpf senkrecht, Brust am Polster (Schultergelenke 104 cm); Neutralgriff, Arme
+gestreckt; Griffe 110 cm, 59 cm vor den Schultergelenken; Achse vorn unten (100 cm vor dem Sitz, 19 cm hoch), Hebel
+100 cm.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Griffe im Bogen um die vordere Achse nach hinten bis an den Bauch (100 cm).
+1. **Ziehen (0,0–1,0 s):** Griffe im Bogen um die vordere Achse nach hinten vor den Bauch (85 cm, 26 cm vor den
+   Schultergelenken), Ellbogen hinter dem Rumpf (114°). Auf 100 cm am Rumpf wäre der Ellbogen ganz gebeugt.
 2. **Halten (1,0–1,4 s).**
 3. **Zurück (1,4–3,2 s).**
 
@@ -25,7 +28,7 @@ Sitz 45 cm, Brust am Polster; Obergriff oder Neutralgriff, Arme gestreckt; Griff
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 110 cm, 55 cm vor | 100 cm, am Bauch | flacher Bogen |
+| Griffe | 110 cm, 59 cm vor | 85 cm, vor dem Bauch | flacher Bogen um die Achse |
 
 ## Bleibt ruhig
 
@@ -37,4 +40,4 @@ Ruck.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von hinten rechts 35°, Höhe 130 cm (im Profil verdeckt die rechte Scheibe die Hände).

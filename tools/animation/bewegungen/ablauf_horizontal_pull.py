@@ -1798,3 +1798,77 @@ mv('ex-lateral-rows-on-cable-one-armed', _LRC,
    seq_of(_LRC_KEYS),
    {'cam': [0.25, -3.4, 1.00], 'target': [0.25, 0.0, 1.00], 'lens': 32},
    props=lrc_props())
+
+
+# ---------- #2619 Rudern an der Hebelmaschine (Iso Row, geraete.hebel_rudern, #1895) ----------
+# Sitz 45 cm (Hüftgelenke 53,5 cm), Füße flach am Boden, Knie etwa 90°; Rumpf senkrecht, Brust am senkrechten
+# Polster. Griffe senkrecht (Neutralgriff) 24 cm neben der Mitte: vorn mit gestreckten Armen auf 110 cm, hinten vor dem
+# Bauch auf 85 cm (26 cm vor den Schultergelenken, Ellbogen hinter dem Rumpf); beide laufen auf einem Kreis um die
+# Achse (vorn unten, Hebel 100 cm, hm_axis).
+HM_HIP = (0.0, 0.0, 0.535)
+HM_GX = 0.24
+HM_R = 1.00
+
+
+def hm_body():
+    from ablauf_lib import ankle_to, body
+    p = body(HM_HIP, 0.0, head=0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.15, -0.47, 0.088], pole=(0.0, -1.0, 0.3))
+    return p
+
+
+def hm_ends():
+    p = hm_body()
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    dx = HM_GX - abs(S[0])
+    a = [-HM_GX, S[1] - math.sqrt(L * L - dx * dx - (1.10 - S[2]) ** 2), 1.10]
+    b = [-HM_GX, S[1] - 0.26, 0.85]             # vor dem Bauch, Ellbogen 114° hinter dem Rumpf
+    return a, b
+
+
+def hm_axis():
+    a, b = hm_ends()
+    my, mz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
+    dy, dz = b[1] - a[1], b[2] - a[2]
+    c = math.hypot(dy, dz)
+    h = math.sqrt(HM_R ** 2 - (c / 2) ** 2)
+    ny, nz = -dz / c, dy / c                    # senkrecht zur Sehne
+    if nz > 0:
+        ny, nz = -ny, -nz
+    return (my + h * ny, mz + h * nz)
+
+
+def hm_pose(e):
+    e = round(e, 4)
+    p = hm_body()
+    a, b = hm_ends()
+    ay, az = hm_axis()
+    a0, a1 = math.atan2(a[2] - az, a[1] - ay), math.atan2(b[2] - az, b[1] - ay)
+    t = a0 + (a1 - a0) * e
+    g = [HM_GX, ay + HM_R * math.cos(t), az + HM_R * math.sin(t)]
+    if e:
+        p = retract(p, 8.0 * e)
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        gs = [sx * HM_GX, g[1], g[2]]
+        p = CA['arm_exact'](p, sd, gs, [sx * 0.3, 1.0, -0.5])
+        h = [ay + 0.40 * (g[1] - ay), az + 0.40 * (g[2] - az)]
+        pts.update({'G%sx' % sd: gs[0], 'G%sy' % sd: gs[1], 'G%sz' % sd: gs[2],
+                    'H%sx' % sd: sx * (HM_GX + 0.08), 'H%sy' % sd: h[0], 'H%sz' % sd: h[1]})
+    return dict(p, **pts)
+
+
+_HM, _HM_KEYS = _updown(hm_pose, 24, 10, 43)
+mv('ex-leverage-iso-row', _HM,
+   ('Rudern an der Hebelmaschine (je Arm eine 20-kg-Scheibe): Sitz 45 cm, Füße flach am Boden, Rumpf senkrecht, Brust '
+    'am Polster; Neutralgriff, Arme gestreckt, Griffe 110 cm.',
+    {'O': 'Ziehen: Griffe im Bogen um die vordere untere Achse nach hinten vor den Bauch (85 cm), Ellbogen hinter den '
+          'Rumpf, Schulterblätter zusammen; halten.',
+     'D52': 'Zurück, bis die Arme gestreckt sind.'},
+    'Brust am Polster.',
+    'Ruck.'),
+   seq_of(_HM_KEYS),
+   {'cam': [-2.2, 1.6, 1.30], 'target': [0.0, -0.30, 0.80], 'lens': 32},
+   props=G.hebel_rudern(0.0, 0.45, (-0.14, 0.88), tuple(round(v, 3) for v in hm_axis())))
