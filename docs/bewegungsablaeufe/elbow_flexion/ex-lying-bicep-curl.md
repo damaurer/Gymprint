@@ -19,7 +19,7 @@ Boden.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Unterarme drehen um die Ellbogen nach oben, bis sie senkrecht zur Decke zeigen; Hanteln 12 → 68 cm, senkrecht über den Ellbogen.
+1. **Beugen (0,0–1,0 s):** Unterarme drehen um die Ellbogen nach oben, bis sie senkrecht zur Decke zeigen (Ellbogen 135°); Hanteln 12 → 68 cm, senkrecht über den Ellbogen.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s):** zurück bis zur Streckung, Bizeps gedehnt.
 
@@ -40,4 +40,4 @@ Ellbogen heben sich; Hanteln berühren den Boden.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Vom Fußende schräg rechts, Höhe 130 cm (die Unterarme schwingen quer zum Körper; von der Seite laufen sie auf die Kamera zu).

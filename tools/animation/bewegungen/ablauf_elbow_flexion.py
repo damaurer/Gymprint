@@ -1930,3 +1930,34 @@ mv('ex-kong-curl', _KG,
    props=dumbbell('L', 10) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': KG_FLEX0, 'griffR': {'xyz': (None, None, 82 + STAND_DZ), 'tol': 4}},
          'RO': {'ellbogenR': KG_FLEX, 'griffR': {'xyz': (0, None, 130 + STAND_DZ), 'tol': 3}}})
+
+
+# ---------- #2851 Bizepscurl liegend ----------
+# Rückenlage auf der Flachbank (44 cm, längs, Kopf hinten); Oberarme hängen 45° seitlich nach unten neben der Bank
+# (Ellbogen 35 cm), Arme gestreckt, Handflächen zur Decke. Unterarme drehen um die Ellbogen nach oben bis senkrecht
+# (Ellbogen 135°).
+LB_BASE = CX['lying'](0, (0.0, 0.44), feet_y=0.45)
+LB_FLEX = 135.0
+
+
+def lb_pose(v):
+    p = LB_BASE
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = curl_arm(p, sd, LB_FLEX * v, 0.0, upper=[sx * 0.7071, 0.0, -0.7071], bend=[0.0, 0.0, 1.0])
+    return p
+
+
+_LB, _LB_SEQ = track(lb_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 51, 0.0)])
+mv('ex-lying-bicep-curl', _LB,
+   ('Flachbank 44 cm, Rückenlage, Füße flach am Boden; Schultergelenke 56 cm am Bankrand; Oberarme hängen 45° seitlich '
+    'nach unten neben der Bank (Ellbogen 35 cm); Arme gestreckt, Handflächen zur Decke, Kurzhanteln 8 kg 12 cm über dem '
+    'Boden.',
+    {'O': 'Unterarme drehen um die Ellbogen nach oben, bis sie senkrecht stehen (Ellbogen 135°); Hanteln 68 cm über den '
+          'Ellbogen; kurz halten.',
+     'A': 'Langsam zurück bis zur Streckung, Bizeps gedehnt.'},
+    'Oberarme, Rücken auf der Bank.', 'Kopf, Schulterblätter, Gesäß auf der Bank, Füße am Boden.'),
+   seq_of(_LB_SEQ), {'cam': [-0.9, -2.3, 1.3], 'target': [0.0, 0.35, 0.45], 'lens': 35}, ground='none',
+   props=G.flachbank(0.0, 0.30) + dumbbell('L', 8) + dumbbell('R', 8),
+   soll={'A': {'ellbogenR': (0, 3), 'schulterR': {'xyz': (None, None, 56), 'tol': 3},
+               'griffR': {'xyz': (None, None, 12), 'tol': 4}},
+         'O': {'ellbogenR': LB_FLEX, 'griffR': {'xyz': (None, None, 68), 'tol': 4}}})
