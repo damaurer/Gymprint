@@ -2515,7 +2515,7 @@
   "motion": "m-tri-skull"
  },
  "ex-machine-bench-press": {
-  "motion": "m-machine-press-low"
+  "motion": "a-machine-bench-press"
  },
  "ex-machine-bicep-curl": {
   "motion": "m-curl-preacher"

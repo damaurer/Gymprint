@@ -4395,3 +4395,20 @@ mv('ex-leverage-incline-chest-press', _LIC,
    props=G.hebel_brustpresse_schraeg(0.0, CPM_SEAT, cpm_back(), 10.0,
                                      {'L': [round(v, 4) for v in icm_bearing(1)],
                                       'R': [round(v, 4) for v in icm_bearing(-1)]}))
+
+
+# ---------- #2992 Bankdrücken an der Maschine ----------
+# Gleiche Brustpresse und gleicher Ablauf wie #2934/#2935 (cpm_*): Sitz 40 cm, Griffe 87 cm neben der Brust statt 115 cm
+# (sonst Sitz 70 cm, Füße in der Luft), nach vorn innen bis Ellbogen 10°, 45 cm vor der Brust (nicht 55 cm).
+mv('ex-machine-bench-press', _CPM,
+   ('Brustpresse: Sitz 40 cm, Füße flach, Rücken an der 10° geneigten Lehne, Schulterblätter zurück, Brust gehoben; '
+    'Griffe neben der Brust (87 cm), Ellbogen 45° vom Rumpf.',
+    {'O': 'Drücken: Griffe nach vorn, bis die Arme fast gestreckt sind (Ellbogen 10°), 45 cm vor der Brust.',
+     'O2': 'Vorn kurz halten.',
+     'D37': 'Zurück, bis die Griffe neben der Brust sind; Stapel setzt nicht ab.'},
+    'Rücken an der Lehne, Schultern.',
+    'Schultern rollen nach vorn; Ellbogen durchgestreckt.'),
+   seq_of(_CPM_KEYS),
+   {'cam': [-2.6, -0.9, 1.30], 'target': [0.0, -0.10, 0.90], 'lens': 32},
+   props=G.brustpresse(0.0, CPM_SEAT, cpm_back(), 10.0,
+                       {'L': [round(v, 4) for v in cpm_bearing(1)], 'R': [round(v, 4) for v in cpm_bearing(-1)]}))
