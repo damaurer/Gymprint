@@ -2776,7 +2776,7 @@
   "motion": "a-outdoor-running"
  },
  "ex-overhand-cable-curl": {
-  "motion": "m-curl-high-cable"
+  "motion": "a-overhand-cable-curl"
  },
  "ex-overhead-cable-curl": {
   "motion": "m-curl-high-cable"

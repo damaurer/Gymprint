@@ -2310,3 +2310,25 @@ mv('ex-one-handed-kettlebell-curls', _OKB,
    seq_of(_OKB_SEQ), cam_front_right(30, 1.20), props=kc2_props(),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'O': {'ellbogenR': OKB_FLEX, 'griffR': {'xyz': (None, None, 129 + STAND_DZ), 'tol': 3}}})
+
+
+# ---------- #2861 Curls am oberen Kabelzug im Obergriff ----------
+def hco_pose(v):
+    p = ef_stand()
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = curl_arm(p, sd, HCC_FLEX * v, 180.0, upper=[sx, 0.0, 0.0], bend=[0.0, 0.0, 1.0])
+    return p
+
+
+_HCO, _HCO_SEQ = track(hco_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A', 41, 0.0)])
+mv('ex-overhand-cable-curl', _HCO,
+   ('Doppelkabelzug, Rollen 175 cm, D-Griffe. Stand mittig, Fersen 25 cm, Knie locker; Arme seitlich gestreckt auf '
+    'Schulterhöhe (Griffe 77 cm seitlich), Obergriff (Handrücken nach oben).',
+    {'O': 'Unterarme kippen nach innen oben, Ellbogen 145°; Hände neben die Schläfen (163 cm, 20 cm seitlich), '
+          'Handgelenke gerade; kurz halten.',
+     'A': 'Strecken, bis die Arme wieder gerade seitlich zeigen.'},
+    'Oberarme waagerecht, Handgelenke gerade.', 'Füße flach am Boden.'),
+   seq_of(_HCO_SEQ), cam_front_right(0, 1.50, dist=4.2, target=(0.0, 0.0, 1.30)),
+   props=CX['cable_props'](_HCO['A'], 1.75, 0.0),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (-77, None, 141 + STAND_DZ), 'tol': 4}},
+         'O': {'ellbogenR': HCC_FLEX, 'griffR': {'xyz': (-20, None, 160 + STAND_DZ), 'tol': 4}}})
