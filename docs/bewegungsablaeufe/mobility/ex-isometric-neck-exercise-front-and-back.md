@@ -14,18 +14,19 @@ Ohne Gerät.
 
 Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Handflächen an der Stirn.
 
-## Ablauf (ein Durchgang 10,0 s)
+## Ablauf (ein Durchgang; im Clip 6,0 s)
 
-1. **Vorn (0,0–4,0 s):** Kopf drückt nach vorn gegen die Hände.
-2. **Umgreifen (4,0–5,0 s):** Hände an den Hinterkopf.
-3. **Hinten (5,0–9,0 s).**
-4. **Lösen (9,0–10,0 s).**
+1. **Vorn (0,0–2,1 s):** Kopf drückt nach vorn gegen die Hände.
+2. **Umgreifen (2,1–3,1 s):** Hände gehen seitlich am Kopf vorbei an den Hinterkopf.
+3. **Hinten (3,1–5,1 s):** Kopf drückt nach hinten gegen die Hände.
+4. **Lösen (5,1–6,0 s):** Hände seitlich zurück an die Stirn.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Kopf | aufrecht | aufrecht | keine Bewegung |
+| Hände | an der Stirn | am Hinterkopf | Bogen seitlich um den Kopf |
 
 ## Bleibt ruhig
 
@@ -37,4 +38,4 @@ Kopf nickt.
 
 ## Kamera
 
-Profil von rechts, Höhe 160 cm.
+Von rechts, 20° nach vorn gedreht, Höhe 165 cm, nah an Kopf und Schultern.

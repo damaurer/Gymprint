@@ -4078,3 +4078,50 @@ aok_mv('ex-iron-crosses-stretch', _H3116,
         'Brust und Arme am Boden.', 'Schulter hebt.'),
        seq_of(_H3116_KEYS), {'cam': [0.0, 1.6, 2.60], 'target': [0.0, 0.15, 0.10], 'lens': 32, 'knoechel': (0.045, 0.02)}, ground='floor',
        props=[G.matte((0.0, 0.32), 'y')], soll={'A': {'knieR': (0, 5)}})
+
+
+# ---------- #3117 Isometrische Nackenübung vorn und hinten ----------
+# Stand. Beide Handflächen drücken gegen die Stirn, gleiten dann seitlich um den Helm an den Hinterkopf und am Ende zurück;
+# der Kopf bleibt dabei stehen. Die Hände laufen auf einer Kugel um den Helm.
+H3117_HELM = (0.0, 0.014, 1.645)                 # Mitte des Helms in der Ruhepose
+
+
+def h3117_pose(u):
+    """u: 0 Hände an der Stirn, 1 am Hinterkopf."""
+    import numpy as np
+    from ablauf_lib import carried
+    u = round(u, 4)
+    p = SR['srh_stand']()
+    m = np.array(carried(p, 'head', H3117_HELM))
+    phi, hoch = math.radians(20.0 + 141.0 * u), math.radians(18.0 - 8.0 * u)
+    r = 0.172 - 0.018 * u + 0.055 * math.sin(math.pi * u)
+    for sd, sx in (('L', 1), ('R', -1)):
+        n = np.array([sx * math.sin(phi) * math.cos(hoch), -math.cos(phi) * math.cos(hoch), math.sin(hoch)])
+        p = aok_arm(p, sd, m + r * n, (-sx * (0.45 + 0.35 * u), 0.0, 0.9 - 0.35 * u), -n,
+                    (sx * (0.55 + 0.45 * math.sin(math.pi * u / 2)), -0.8 + 0.5 * u, -0.75 + 0.45 * u))
+    return p
+
+
+def h3117_keys():
+    """Vorn bis 2,1 s, umgreifen bis 3,1 s, hinten bis 5,1 s, zurück an die Stirn bis 6 s."""
+    def weich(t):
+        return 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'A', h3117_pose(0.0)), (50, 'V', h3117_pose(0.0))]
+    keys += [(50 + f, 'W%d' % f, h3117_pose(weich(f / 24))) for f in range(3, 24, 3)]
+    keys += [(74, 'O', h3117_pose(1.0)), (122, 'O2', h3117_pose(1.0))]
+    keys += [(122 + f, 'Z%d' % f, h3117_pose(1.0 - weich(f / 22))) for f in range(3, 21, 3)]
+    return timed(keys, 144)
+
+
+_H3117, _H3117_KEYS = h3117_keys()
+aok_mv('ex-isometric-neck-exercise-front-and-back', _H3117,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; beide Handflächen an der Stirn.',
+        {'V': 'Der Kopf drückt nach vorn gegen die Hände, nichts bewegt sich.',
+         'W12': 'Die Hände wechseln seitlich am Kopf vorbei an den Hinterkopf.',
+         'O': 'Der Kopf drückt nach hinten gegen die Hände, nichts bewegt sich.',
+         'Z12': 'Lösen, Hände zurück an die Stirn.'},
+        'Kopf.', 'Kopf nickt.'),
+       seq_of(_H3117_KEYS), {'cam': [-2.6, -0.9, 1.65], 'target': [0.0, -0.06, 1.42], 'lens': 58},
+       soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}})
+M['a-isometric-neck-exercise-front-and-back'].update(cam=[-2.6, -0.9, 1.65], target=[0.0, -0.03, 1.45], lens=78)
+

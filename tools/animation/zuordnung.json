@@ -1992,10 +1992,10 @@
   "motion": "a-isometric-chest-squeezes"
  },
  "ex-isometric-neck-exercise-front-and-back": {
-  "motion": "m-neck-iso-front"
+  "motion": "a-isometric-neck-exercise-front-and-back"
  },
  "ex-isometric-neck-exercise-sides": {
-  "motion": "m-neck-iso-side"
+  "motion": "a-isometric-neck-exercise-sides"
  },
  "ex-isometric-squat-to-failure": {
   "motion": "a-isometric-squat-to-failure"
@@ -2004,7 +2004,7 @@
   "motion": "a-isometric-wipers"
  },
  "ex-it-band-and-glute-stretch": {
-  "motion": "m-it-belt-supine"
+  "motion": "a-it-band-and-glute-stretch"
  },
  "ex-jackknife-sit-up": {
   "motion": "a-jackknife-sit-up"
@@ -2136,10 +2136,10 @@
   "motion": "m-muscle-up-kip"
  },
  "ex-knee-across-the-body": {
-  "motion": "m-knee-across"
+  "motion": "a-knee-across-the-body"
  },
  "ex-knee-circles": {
-  "motion": "m-knee-circles"
+  "motion": "a-knee-circles"
  },
  "ex-knee-hip-raise-on-parallel-bars": {
   "motion": "a-knee-hip-raise-on-parallel-bars"
@@ -2163,7 +2163,7 @@
   "motion": "m-tri-kneel-cable"
  },
  "ex-kneeling-forearm-stretch": {
-  "motion": "m-kneel-forearm"
+  "motion": "a-kneeling-forearm-stretch"
  },
  "ex-kneeling-high-pulley-row": {
   "motion": "a-kneeling-high-pulley-row"
