@@ -1259,3 +1259,51 @@ mb_mv('ex-the-straddle', _STR,
       props=[G.matte((0.0, -0.20), 'x')],
       soll={'A': {'knieR': (2, 4), 'knieL': (2, 4), 'rumpf': (18, 3)}, 'O': {'knieR': (2, 4), 'rumpf': (35, 3)},
             'Weg': {'griffR': ('A', 'O', (None, 40, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3217 Brustwirbelsäulen-Streckung auf der Faszienrolle ----------
+# Gesäß am Boden, Rolle (Ø 15 cm, 45 cm lang) quer unter dem mittleren Rücken. Becken und Lende bleiben liegen, der Rücken streckt sich
+# oberhalb der Rolle nach hinten.
+TXR_R, TXR_RUECKEN = 0.075, (0.0, 0.110, 1.19)
+
+
+def txr_rolle(lean):
+    """Mitte der Rolle, die am Rücken anliegt."""
+    from ablauf_lib import carried
+    p = CX['body']((0.0, 0.0, 0.10), lean, head=lean)
+    b, a = carried(p, 'chest', list(TXR_RUECKEN)), math.radians(-lean)
+    return [0.0, b[1] + TXR_R * math.cos(a), b[2] - TXR_R * math.sin(a)]
+
+
+TXR_LEAN = -_bis(lambda x: txr_rolle(-x)[2] - TXR_R, 20.0, 85.0)
+
+
+def txr_pose(e):
+    import numpy as np
+    from ablauf_lib import carried, turn
+    from lib import _matrix
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.10), TXR_LEAN, head=TXR_LEAN + 22.0)
+    p = turn(p, ['neck'], 10.0, 'x')
+    for n, k in (('chest', 8.0), ('upperchest', 24.0), ('clavL', 24.0), ('clavR', 24.0), ('neck', 32.0), ('head', 40.0)):
+        p = turn(p, [n], -k * e, 'x')
+    m = np.array(_matrix('upperchest', p['upperchest']))
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p = aok_bein(p, sd, (sx * 0.11, H[1] - 0.50, 0.088), (0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, SOHLE)
+        p = aok_arm(p, sd, carried(p, 'upperchest', [-sx * 0.095, -0.150 - (0.030 if sd == 'L' else 0.0), 1.36 + (0.02 if sd == 'L' else -0.02)]),
+                    m @ np.array([-sx * 0.80, 0.15, 0.60]), m @ np.array([0.0, 1.0, 0.0]), m @ np.array([sx * 0.75, -0.55, -0.70]))
+    return p
+
+
+_TXR, _TXR_KEYS = _updown(txr_pose, 36, 24, 36)
+mb_mv('ex-thoracic-extension-on-foam-roller', _TXR,
+      ('Gesäß am Boden, Knie gebeugt, Füße flach, Oberkörper zurückgelehnt auf der Faszienrolle quer unter dem mittleren Rücken; Arme vor '
+       'der Brust gekreuzt.',
+       {'O': 'Der obere Rücken streckt sich über die Rolle nach hinten, der Kopf sinkt; kurz halten.',
+        'D81': 'Zurück in die Ausgangsposition.'},
+       'Gesäß und Füße am Boden, Rolle.', 'Hohlkreuz im unteren Rücken.'),
+      seq_of(_TXR_KEYS), {'cam': [-3.0, -0.05, 0.60], 'target': [0.0, -0.02, 0.28], 'lens': 36, 'knoechel': (0.088, 0.045)},
+      props=[G.matte((0.0, 0.05), 'y'), G.rohr([-0.225, *txr_rolle(TXR_LEAN)[1:]], [0.225, *txr_rolle(TXR_LEAN)[1:]], TXR_R, '#2B2F38')],
+      soll={'Weg': {'hueftR': ('A', 'O', (0, 0, 0)), 'knieR': ('A', 'O', (0, 0, 0))}})
