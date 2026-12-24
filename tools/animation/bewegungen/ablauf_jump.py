@@ -567,15 +567,17 @@ mv('ex-boxjump', _BJX,
 
 
 # ---------- #2204 Burpee mit Box-Sprung ----------
-# Kasten 50 cm (#1897), Vorderkante 40 cm vor den Zehen (Sprunggelenke bei y 0). Burpee wie #2157 (Hocke, Füße 98 cm
-# zurück in den Stütz, Brust 8 cm über den Boden, zurück in die Hocke), dann beidbeinig auf den Kasten (Landung Knie
-# 30°, Abfangen Knie 80°), aufrichten, über die hintere Kante hinunter (Landung 40 cm hinter der Kiste auf den Ballen,
+# Kasten 50 cm (#1897), Vorderkante 70 cm vor den Zehen (Sprunggelenke bei y 0), sonst stößt der Kopf im Stütz an. Burpee
+# wie #2157 (Hocke, Füße 98 cm zurück in den Stütz, Brust 8 cm über den Boden), die Füße springen bis an die Hände vor
+# (40 cm vor den Kasten), die Hände lösen sich; dann beidbeinig auf den Kasten (Landung Knie
+# 30°, Abfangen Knie 80°), aufrichten, über die hintere Kante hinunter (Landung 70 cm hinter der Kiste auf den Ballen,
 # Knie 40°), umdrehen. 4,5 s; nach dem Umdrehen beginnt der Clip von vorn.
 BB_H = 0.50
-BB_EDGE = -0.60
-BB_TOP = -0.90
+BB_VOR = -0.30                                 # Absprung: Füße neben den Händen
+BB_EDGE = BB_VOR - 0.60
+BB_TOP = BB_EDGE - 0.30
 BB_DEPTH = 0.61
-BB_DOWN = BB_EDGE - BB_DEPTH - 0.40 + 0.20     # Sprunggelenke nach der Landung hinter der Kiste (Zehen 40 cm dahinter)
+BB_DOWN = BB_EDGE - BB_DEPTH - 0.70 + 0.20     # Sprunggelenke nach der Landung hinter der Kiste (Zehen 70 cm dahinter)
 
 
 def bb_poses():
@@ -586,8 +588,9 @@ def bb_poses():
     J = bp_air(0.30, 0.55, 75, 0.50, 0.30)
     for sd, sx in (('L', 1), ('R', -1)):
         J = palm(J, sd, sx * 0.20, 0.34)
-    C, _ = bj_stand(0.08, 0.0, 70.0, 37.0, (-55.0, 5.0), x=X)
-    T, zt = bj_stand(-0.22, 0.0, 5.0, 15.0, (110.0, 10.0), heel=0.15, x=X)
+    Q1, _ = bj_stand(BB_VOR + 0.12, BB_VOR, 105.0, 50.0, (10.0, 15.0), x=X)
+    C, _ = bj_stand(BB_VOR + 0.08, BB_VOR, 70.0, 37.0, (-55.0, 5.0), x=X)
+    T, zt = bj_stand(BB_VOR - 0.22, BB_VOR, 5.0, 15.0, (110.0, 10.0), heel=0.15, x=X)
     D, zd = bj_stand(BB_TOP + 0.10, BB_TOP, 30.0, 20.0, (90.0, 10.0), up=BB_H, x=X)
     Dl, _ = bj_stand(BB_TOP + 0.05, BB_TOP, 80.0, 30.0, (70.0, 15.0), up=BB_H, x=X)
     U, _ = bj_stand(BB_TOP + 0.02, BB_TOP, 5.0, 3.0, (0.0, 10.0), up=BB_H, x=X)
@@ -596,11 +599,11 @@ def bb_poses():
     Gl, _ = bj_stand(BB_DOWN + 0.08, BB_DOWN, 40.0, 25.0, (30.0, 15.0), heel=0.03, x=X)
     E, _ = bj_stand(BB_DOWN + 0.02, BB_DOWN, 5.0, 3.0, (0.0, 10.0), x=X)
     keys = [(0, 'S', bu['S']), (10, 'Q', bu['Q']), (13, 'J', J), (17, 'T', bu['T']), (30, 'B', bu['B']),
-            (43, 'T1', bu['T']), (47, 'J1', J), (52, 'Q1', bu['Q']), (55, 'C', C), (58, 'U0', T)]
+            (43, 'T1', bu['T']), (47, 'J1', J), (52, 'Q1', Q1), (55, 'C', C), (58, 'U0', T)]
     zf, _ = ballistic(zt, zd, 8)
     for f, legs in ((60, ('t', 70.0, 110.0, -10.0)), (63, ('t', 75.0, 100.0, -10.0))):
         u = (f - 58) / 8
-        keys.append((f, 'A%d' % f, bj_air(-0.22 + (BB_TOP + 0.10 + 0.22) * u, zf(f - 58), legs, (100.0, 15.0), 25.0)))
+        keys.append((f, 'A%d' % f, bj_air(BB_VOR - 0.22 + (BB_TOP + 0.10 - BB_VOR + 0.22) * u, zf(f - 58), legs, (100.0, 15.0), 25.0)))
     keys += [(66, 'D', D), (72, 'Dl', Dl), (84, 'U', U), (88, 'P', P)]
     zf, _ = ballistic(zp, zg, 8)
     for f, legs in ((91, ('t', 40.0, 80.0, -15.0)), (94, ('t', 30.0, 40.0, -10.0))):
@@ -614,20 +617,20 @@ def bb_poses():
 
 _BB, _BB_KEYS = bb_poses()
 mv('ex-burpee-box-jump-over', _BB,
-   ('Kasten 50 cm, Vorderkante 40 cm vor den Zehen; Stand hüftbreit.',
+   ('Kasten 50 cm, Vorderkante 70 cm vor den Zehen; Stand hüftbreit.',
     {'Q': 'Burpee: Hocke, Hände flach 30 cm vor den Sprunggelenken.',
      'T': 'Füße 98 cm zurück in den hohen Stütz.',
      'B': 'Brust bis 8 cm über den Boden.',
-     'Q1': 'Füße springen zurück in die Hocke.',
+     'Q1': 'Füße springen bis an die Hände vor in die Hocke, die Hände lösen sich.',
      'U0': 'Absprung beidbeinig über die Ballen.',
      'D': 'Landung auf der Kiste, Knie 30°, dann Abfangen mit Knie 80°.',
      'U': 'Aufrichten: Hüfte und Knie gestreckt.',
      'P': 'Sprung über die hintere Kante.',
-     'G': 'Landung 40 cm hinter der Kiste auf den Ballen, Knie 20°, dann 40°; umdrehen.'},
+     'G': 'Landung 70 cm hinter der Kiste auf den Ballen, Knie 20°, dann 40°; umdrehen.'},
     'Rumpf im Stütz.',
     'Springen, nicht steigen.'),
    bt_seq(_BB_KEYS),
-   {'cam': [-4.2, -0.70, 1.10], 'target': [0.0, -0.70, 0.70], 'lens': 30},
+   {'cam': [-4.2, -0.90, 1.10], 'target': [0.0, -0.90, 0.70], 'lens': 30},
    props=__import__('geraete').kasten(0.0, BB_EDGE, hoehe=BB_H),
    soll={'D': {'knieR': (30, 2)}, 'Dl': {'knieR': (80, 2)}, 'U': {'knieR': (5, 2)}, 'Gl': {'knieR': (40, 2)}})
 
