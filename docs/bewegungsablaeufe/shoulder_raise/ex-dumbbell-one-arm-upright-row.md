@@ -16,16 +16,17 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Ablauf (eine Wiederholung je Seite 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Ellbogen führen nach außen oben, bis sie über den Händen auf Schulterhöhe sind (Ellbogen 145 cm); Last gleitet 3 cm vor dem Körper nach oben bis unter das Kinn (135 cm).
-2. **Oben (1,0–1,3 s):** Handgelenke unter den Ellbogen, Schultern unten.
+1. **Ziehen (0,0–1,0 s):** rechter Ellbogen führt nach außen oben, bis er über der Hand auf Schulterhöhe ist (Ellbogen 143 cm);
+   Last gleitet 3 cm vor dem Körper nach oben bis vor die obere Brust (125 cm; höher läge die Hand neben statt unter dem Ellbogen).
+2. **Oben (1,0–1,3 s):** Handgelenk unter dem Ellbogen, Schultern unten.
 3. **Senken (1,3–3,2 s):** derselbe Weg.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 78 cm, vor den Oberschenkeln | 135 cm, unter dem Kinn | senkrecht, 3 cm vor dem Körper |
-| Ellbogen | 112 cm, seitlich | 145 cm, seitlich über den Händen | Bogen nach außen oben |
+| Hantel | 85 cm, vor dem rechten Oberschenkel | 125 cm, vor der oberen Brust | senkrecht, 3 cm vor dem Körper |
+| Ellbogen | 116 cm, seitlich | 143 cm, seitlich über der Hand | Bogen nach außen oben |
 
 ## Bleibt ruhig
 

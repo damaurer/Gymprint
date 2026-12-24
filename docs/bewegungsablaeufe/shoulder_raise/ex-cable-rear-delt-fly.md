@@ -8,11 +8,13 @@ Reverse Flys am Kabelzug: zwischen zwei Rollen auf Schulterhöhe, Kabel gekreuzt
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen 141 cm; Kabel ohne Griff oder mit D-Griffen.
+[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen 141 cm, 50 cm vor der Schulterlinie (sonst
+liefen die gekreuzten Kabel durch Hals und Brust); D-Griffe.
 
 ## Ausgangsposition
 
-Stand mittig; linke Hand hält das rechte Kabel, rechte Hand das linke; Arme vor der Brust gekreuzt, Ellbogen 10°.
+Stand mittig; linke Hand hält das rechte Kabel, rechte Hand das linke; Arme waagrecht vor der Brust gekreuzt
+(linker oben), Daumen oben, Ellbogen 10°.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -36,4 +38,4 @@ Zurücklehnen.
 
 ## Kamera
 
-Von oben hinten 45°, Höhe 190 cm.
+Von rechts hinten 40°, Höhe 220 cm.

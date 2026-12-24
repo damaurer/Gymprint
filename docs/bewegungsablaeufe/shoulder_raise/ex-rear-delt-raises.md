@@ -12,11 +12,11 @@ Heben für die hintere Schulter: am Bankende sitzend, 45° vorgebeugt; Hanteln s
 
 ## Ausgangsposition
 
-Sitz am Bankende; Oberkörper 45° vor; Hanteln neben den Füßen.
+Sitz am Bankende, Füße zusammen, 8 cm vor den Knien; Oberkörper 45° vor (Schultergelenke 86 cm); Arme hängen, Hanteln neben den Unterschenkeln, Neutralgriff, Ellbogen 15°.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Heben (0,0–1,0 s).**
+1. **Heben (0,0–1,0 s):** Arme seitlich bis waagrecht, Handflächen nach unten, Schulterblätter zusammen.
 2. **Halten (1,0–3,0 s).**
 3. **Senken (3,0–4,4 s).**
 
@@ -24,7 +24,7 @@ Sitz am Bankende; Oberkörper 45° vor; Hanteln neben den Füßen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | hängen 58 cm unter den Schultern (31 cm über dem Boden) | auf Schulterhöhe, seitlich | Viertelkreis seitlich um die Schultern |
+| Hanteln | hängen 59 cm unter den Schultern (27 cm über dem Boden) | auf Schulterhöhe (86 cm), seitlich | Viertelkreis seitlich um die Schultern |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Schwung.
 
 ## Kamera
 
-Von vorn, Höhe 90 cm.
+Von vorn, 17° von rechts, Höhe 90 cm.

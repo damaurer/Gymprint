@@ -12,11 +12,11 @@ Schulterheben mit Langhantel auf der Schrägbank: Stange mit gestreckten Armen �
 
 ## Ausgangsposition
 
-Rückenlage auf der Schrägbank 30°; Arme gestreckt senkrecht über der Brust, Obergriff 50 cm, Stange 60 cm über der Brust.
+Rückenlage auf der Schrägbank 30°; Arme gestreckt senkrecht über den Schultergelenken, Obergriff 50 cm, Stange 60 cm über den Schultergelenken (140 cm hoch).
 
 ## Ablauf (eine Wiederholung 2,6 s)
 
-1. **Vorschieben (0,0–0,8 s):** Schulterblätter lösen sich von der Lehne und schieben 7 cm nach vorn oben; Ellbogen bleiben gestreckt.
+1. **Vorschieben (0,0–0,8 s):** Schulterblätter lösen sich von der Lehne und schieben die Schultergelenke senkrecht nach oben, bis die Stange 7 cm höher steht; Ellbogen bleiben gestreckt.
 2. **Halten (0,8–1,2 s).**
 3. **Zurück (1,2–2,6 s):** Schulterblätter sinken zurück auf die Lehne.
 
@@ -24,11 +24,11 @@ Rückenlage auf der Schrägbank 30°; Arme gestreckt senkrecht über der Brust, 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | über der Brust | 7 cm höher | entlang der Armachse |
+| Stange | 140 cm, über den Schultergelenken | 147 cm | senkrecht, entlang der Armachse |
 
 ## Bleibt ruhig
 
-Ellbogen.
+Ellbogen gestreckt, Rumpf auf der Lehne.
 
 ## Nicht zeigen
 

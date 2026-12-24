@@ -8,15 +8,15 @@ Y-Heben auf der Schrägbank: bäuchlings, Daumen oben; gestreckte Arme nach vorn
 
 ## Gerät und Aufbau
 
-[Schrägbank](../geraete/schraegbank.md) 30–45°; zwei leichte [Kurzhanteln](../geraete/kurzhantel.md).
+[Schrägbank](../geraete/schraegbank.md) 30°; zwei leichte [Kurzhanteln](../geraete/kurzhantel.md).
 
 ## Ausgangsposition
 
-Bauchlage auf der Lehne; Arme hängen, Daumen nach vorn.
+Bauchlage auf der Lehne; Rumpf 60° vor, Schultergelenke 93 cm, Füße breit am Boden hinter der Bank, Knie 20°; Arme hängen gestreckt, Handflächen zueinander, Daumen nach vorn.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Heben (0,0–1,0 s):** Arme gestreckt nach vorn oben, 30° außen, bis in Rumpflinie.
+1. **Heben (0,0–1,0 s):** Arme gestreckt nach vorn oben, 30° außen, bis in Rumpflinie (Y), Daumen oben.
 2. **Oben (1,0–1,4 s).**
 3. **Senken (1,4–3,4 s).**
 
@@ -24,7 +24,7 @@ Bauchlage auf der Lehne; Arme hängen, Daumen nach vorn.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 25 cm | 115 cm, vor dem Kopf | Bogen |
+| Hanteln | 32 cm | 121 cm, vor dem Kopf | Bogen |
 
 ## Bleibt ruhig
 

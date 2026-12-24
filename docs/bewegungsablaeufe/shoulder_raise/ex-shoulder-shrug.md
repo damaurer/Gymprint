@@ -12,11 +12,11 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Arme hängen.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Arme hängen gestreckt neben dem Körper, Handflächen innen, Hände locker offen.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Hoch (0,0–0,8 s).**
+1. **Hoch (0,0–0,8 s):** Schultern ziehen senkrecht zu den Ohren 10 cm hoch; Arme hängen gestreckt mit.
 2. **Halten (0,8–1,2 s).**
 3. **Senken (1,2–2,4 s).**
 
@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 151 cm | senkrecht nach oben |
+| Schultern | 145 cm | 155 cm | senkrecht nach oben |
 
 ## Bleibt ruhig
 

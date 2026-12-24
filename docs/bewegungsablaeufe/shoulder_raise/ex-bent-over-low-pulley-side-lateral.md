@@ -12,7 +12,7 @@ Vorgebeugtes Seitheben am unteren Kabelzug: vorgebeugt, Griff der tiefen Rolle i
 
 ## Ausgangsposition
 
-Stand, linke Seite 50 cm neben dem Turm; Oberkörper 75° vor; rechte Hand hängt vor dem linken Knie mit dem Griff, linke Hand auf dem linken Oberschenkel.
+Stand, linke Seite 50 cm neben dem Turm, Knie 20°; Oberkörper 75° vor; rechte Hand hängt vor dem linken Knie mit dem Griff, linke Hand auf dem linken Oberschenkel.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
@@ -24,7 +24,7 @@ Stand, linke Seite 50 cm neben dem Turm; Oberkörper 75° vor; rechte Hand häng
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | vor dem linken Knie | rechts seitlich, 105 cm | Bogen quer |
+| Griff | vor dem linken Knie, 44 cm | rechts seitlich auf Schulterhöhe, 99 cm | Bogen quer |
 
 ## Bleibt ruhig
 

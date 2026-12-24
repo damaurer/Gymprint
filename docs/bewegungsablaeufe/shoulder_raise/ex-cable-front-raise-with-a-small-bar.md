@@ -16,7 +16,8 @@ Wie [Frontheben mit gerader Stange](ex-straight-bar-cable-front-raise.md), Händ
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Heben (0,0–1,0 s):** Arme gestreckt (Ellbogen 10°) vor dem Körper 0 → 90°, bis Schulterhöhe.
+1. **Heben (0,0–1,0 s):** Arme gestreckt (Ellbogen 10°) vor dem Körper 15 → 88° (unten liegt die Stange knapp
+   vor den Oberschenkeln), bis Schulterhöhe.
 2. **Halten (1,0–1,5 s).**
 3. **Senken (1,5–3,6 s).**
 
@@ -24,7 +25,7 @@ Wie [Frontheben mit gerader Stange](ex-straight-bar-cable-front-raise.md), Händ
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 80 cm | 141 cm | Viertelkreis |
+| Stange | 86 cm, 14 cm vor den Schultergelenken | 141 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

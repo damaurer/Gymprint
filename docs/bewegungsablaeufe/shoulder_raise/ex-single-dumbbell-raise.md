@@ -12,11 +12,11 @@ eine [Kurzhantel](../geraete/kurzhantel.md) 10 kg.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; beide Hände umfassen den Griff (Hände überlappen), Hantel quer vor den Oberschenkeln.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; beide Hände umfassen den Griff eng nebeneinander im Obergriff (Mitten 8 cm auseinander), Hantel quer vor den Oberschenkeln, Arme 17° vor der Senkrechten.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Heben (0,0–1,0 s):** Arme gestreckt (Ellbogen 10°) vor dem Körper 0 → 90°, bis Schulterhöhe.
+1. **Heben (0,0–1,0 s):** Arme gestreckt (Ellbogen 10°) vor dem Körper 17 → 89°, bis Schulterhöhe.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 80 cm | 141 cm | Viertelkreis |
+| Hantel | 88 cm | 144 cm | Viertelkreis |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Schwung.
 
 ## Kamera
 
-Profil von rechts, Höhe 130 cm.
+Von rechts, 25° nach vorn gedreht, Höhe 130 cm.

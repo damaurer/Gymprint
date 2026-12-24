@@ -12,7 +12,8 @@ Zwei [Hantelscheiben](../geraete/hantelscheibe.md) 5 kg am Rand gefasst.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Scheiben senkrecht neben den Oberschenkeln, oben am Rand gekniffen.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Scheiben senkrecht neben den Oberschenkeln, oben am
+Rand gekniffen (Finger außen, Daumen innen), Arme 10° abgespreizt.
 
 ## Ablauf (ein Halten 30 s; im Clip 5 s)
 
@@ -24,7 +25,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Scheiben | neben den Oberschenkeln | 141 cm, seitlich | Viertelkreis, dann ruhig |
+| Scheiben | neben den Oberschenkeln | Hände 142 cm, seitlich; Scheiben flach vor den Fingerspitzen | Viertelkreis, dann ruhig |
 
 ## Bleibt ruhig
 
@@ -36,4 +37,4 @@ Hohlkreuz.
 
 ## Kamera
 
-Von vorn, Höhe 130 cm.
+Von vorn rechts 20°, Höhe 210 cm (genau von vorn sind die Scheiben oben nur als Kante zu sehen).

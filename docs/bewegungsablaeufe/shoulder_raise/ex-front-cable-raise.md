@@ -12,11 +12,11 @@ Frontheben am Kabelzug: mit dem Rücken zur tiefen Rolle, Griff in einer Hand, S
 
 ## Ausgangsposition
 
-Stand mit dem Rücken 40 cm vor dem Turm; rechte Hand hält den Griff vor dem Oberschenkel, Seil läuft zwischen den Beinen nach hinten.
+Stand mit dem Rücken 40 cm vor dem Turm; Füße 35 cm auseinander, Knie locker; rechte Hand hält den Griff im Obergriff mittig vor dem Becken (88 cm), damit das Seil frei am Oberschenkel vorbeiläuft, linker Arm hängt; Seil läuft zwischen den Beinen nach hinten.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Heben (0,0–1,0 s):** Arme gestreckt (Ellbogen 10°) vor dem Körper 0 → 90°, bis Schulterhöhe.
+1. **Heben (0,0–1,0 s):** rechter Arm gestreckt (Ellbogen 10°) vor dem Körper 15 → 88°, bis Schulterhöhe.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -24,11 +24,11 @@ Stand mit dem Rücken 40 cm vor dem Turm; rechte Hand hält den Griff vor dem Ob
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 80 cm | 141 cm, vorn | Viertelkreis |
+| Griff | 88 cm, vor dem Becken | 141 cm, vorn, 9 cm rechts der Mitte | Viertelkreis |
 
 ## Bleibt ruhig
 
-Rumpf.
+Rumpf, linker Arm.
 
 ## Nicht zeigen
 

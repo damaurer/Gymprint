@@ -8,7 +8,8 @@ Schulterzucken an der Wadenmaschine: unter den Schulterpolstern stehen, Knie ges
 
 ## Gerät und Aufbau
 
-[Wadenmaschine](../geraete/wadenmaschine.md) stehend, Polster auf 141 cm.
+[Wadenmaschine](../geraete/wadenmaschine.md) stehend, Unterkante der Polster auf 146 cm; Polster Ø 9 cm, 39 cm
+auseinander (Mitte zu Mitte), damit sie beim Hochziehen neben dem Kopf vorbeilaufen.
 
 ## Ausgangsposition
 
@@ -24,7 +25,7 @@ Stand flach auf dem Boden (nicht auf dem Block); Schultern unter den Polstern, H
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 151 cm | senkrecht nach oben |
+| Schultern | 145 cm | 155 cm | senkrecht nach oben |
 
 ## Bleibt ruhig
 

@@ -8,11 +8,12 @@ Schulterzucken mit Langhantel: Obergriff vor dem Körper; Schultern so hoch wie 
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md) 60 kg aus dem [Rack](../geraete/rack.md).
+[Langhantel](../geraete/langhantel.md) 60 kg aus dem [Rack](../geraete/rack.md); Stand im Rack,
+48 cm hinter den Haken.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Obergriff 50 cm; Stange vor den Oberschenkeln.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Obergriff 50 cm, Handflächen zum Körper; Stange vor den Oberschenkeln.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -24,8 +25,8 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 151 cm | senkrecht nach oben |
-| Last | 78 cm | 88 cm | senkrecht |
+| Schultern | 145 cm | 155 cm | senkrecht nach oben |
+| Last | 86 cm | 96 cm | senkrecht |
 
 ## Bleibt ruhig
 
