@@ -42,12 +42,12 @@
       "webm": "clip-2cc875f7-543bd21b.webm"
     },
     "ex-90-90-hamstring": {
-      "bytes": 21819,
-      "durationMs": 3333,
-      "poster": "clip-2f29b6c7-9775a10b.webp",
+      "bytes": 32192,
+      "durationMs": 6000,
+      "poster": "clip-f7a98a69-eccde820.webp",
       "size": 480,
-      "video": "clip-2f29b6c7-ba0f4586.mp4",
-      "webm": "clip-2f29b6c7-33c66df3.webm"
+      "video": "clip-f7a98a69-86dd8360.mp4",
+      "webm": "clip-f7a98a69-bc9cc8c8.webm"
     },
     "ex-ab-crunch-machine": {
       "bytes": 50390,
@@ -106,20 +106,20 @@
       "webm": "clip-26d51b4f-63a244c3.webm"
     },
     "ex-adductor-2": {
-      "bytes": 24998,
-      "durationMs": 3333,
-      "poster": "clip-77bb32d2-8313f8b3.webp",
+      "bytes": 79964,
+      "durationMs": 4000,
+      "poster": "clip-7f72f763-cd71a67f.webp",
       "size": 480,
-      "video": "clip-77bb32d2-8ab4e7c2.mp4",
-      "webm": "clip-77bb32d2-83a5c6c6.webm"
+      "video": "clip-7f72f763-f2d1c934.mp4",
+      "webm": "clip-7f72f763-5ec72bbb.webm"
     },
     "ex-adductor-groin": {
-      "bytes": 23812,
+      "bytes": 65195,
       "durationMs": 6000,
-      "poster": "clip-c74555de-032a1188.webp",
+      "poster": "clip-4cc1327d-9d4cbb17.webp",
       "size": 480,
-      "video": "clip-c74555de-98c297f1.mp4",
-      "webm": "clip-c74555de-6d0f600b.webm"
+      "video": "clip-4cc1327d-13ebd1f4.mp4",
+      "webm": "clip-4cc1327d-6e2a3ff0.webm"
     },
     "ex-advanced-kettlebell-windmill": {
       "bytes": 78428,
@@ -138,12 +138,12 @@
       "webm": "clip-cec23945-b9c8b8cd.webm"
     },
     "ex-all-fours-quad-stretch": {
-      "bytes": 32747,
-      "durationMs": 4833,
-      "poster": "clip-23814449-c86b0561.webp",
+      "bytes": 48464,
+      "durationMs": 6000,
+      "poster": "clip-717d978a-35c881ac.webp",
       "size": 480,
-      "video": "clip-23814449-9dd53c9e.mp4",
-      "webm": "clip-23814449-904a42b6.webm"
+      "video": "clip-717d978a-4b59efbb.mp4",
+      "webm": "clip-717d978a-9e38de98.webm"
     },
     "ex-alternate-back-lunges": {
       "bytes": 103228,
@@ -274,12 +274,12 @@
       "webm": "clip-b0f22ac9-45f8eecd.webm"
     },
     "ex-ankle-circles": {
-      "bytes": 27318,
-      "durationMs": 3500,
-      "poster": "clip-c8cdcbb4-a1880066.webp",
+      "bytes": 33382,
+      "durationMs": 6000,
+      "poster": "clip-88b604ce-fd78d1bc.webp",
       "size": 480,
-      "video": "clip-c8cdcbb4-986e7e3e.mp4",
-      "webm": "clip-c8cdcbb4-fba55911.webm"
+      "video": "clip-88b604ce-5f7320b7.mp4",
+      "webm": "clip-88b604ce-5a65dafb.webm"
     },
     "ex-ankle-dorsiflexion-rocks": {
       "bytes": 62481,
@@ -290,28 +290,28 @@
       "webm": "clip-5f2eba01-bcf40095.webm"
     },
     "ex-ankle-on-the-knee": {
-      "bytes": 34847,
-      "durationMs": 4833,
-      "poster": "clip-c2f3d9b8-cc7a0e21.webp",
+      "bytes": 51277,
+      "durationMs": 6000,
+      "poster": "clip-980e6812-e2f24a43.webp",
       "size": 480,
-      "video": "clip-c2f3d9b8-c47c62b1.mp4",
-      "webm": "clip-c2f3d9b8-6ed130cd.webm"
+      "video": "clip-980e6812-d5943f08.mp4",
+      "webm": "clip-980e6812-84c3921c.webm"
     },
     "ex-ankle-roll": {
-      "bytes": 17923,
-      "durationMs": 3333,
-      "poster": "clip-aaf43820-12dd8e10.webp",
+      "bytes": 32041,
+      "durationMs": 6000,
+      "poster": "clip-ae7a8371-4df6d69c.webp",
       "size": 480,
-      "video": "clip-aaf43820-2db5bdf9.mp4",
-      "webm": "clip-aaf43820-eec311ea.webm"
+      "video": "clip-ae7a8371-6db3a03b.mp4",
+      "webm": "clip-ae7a8371-0a2028f5.webm"
     },
     "ex-anterior-tibialis-smr": {
-      "bytes": 28094,
-      "durationMs": 3333,
-      "poster": "clip-52e0bbec-5bf9b096.webp",
+      "bytes": 66059,
+      "durationMs": 4000,
+      "poster": "clip-4da8217f-c8466dae.webp",
       "size": 480,
-      "video": "clip-52e0bbec-30aa59e1.mp4",
-      "webm": "clip-52e0bbec-9f5f4a0e.webm"
+      "video": "clip-4da8217f-c085d54b.mp4",
+      "webm": "clip-4da8217f-38bb90b5.webm"
     },
     "ex-anti-gravity-press": {
       "bytes": 46764,
@@ -338,12 +338,12 @@
       "webm": "clip-d7c96c1e-c1c739ef.webm"
     },
     "ex-arm-circles": {
-      "bytes": 22143,
-      "durationMs": 2000,
-      "poster": "clip-3c893622-beba4edc.webp",
+      "bytes": 74102,
+      "durationMs": 6000,
+      "poster": "clip-19eacaf2-50e3b63d.webp",
       "size": 480,
-      "video": "clip-3c893622-33381f9e.mp4",
-      "webm": "clip-3c893622-78a93446.webm"
+      "video": "clip-19eacaf2-547a63a2.mp4",
+      "webm": "clip-19eacaf2-c3563791.webm"
     },
     "ex-arm-raises-t-y-i": {
       "bytes": 71772,
@@ -490,12 +490,12 @@
       "webm": "clip-86135061-bc726692.webm"
     },
     "ex-back-neck-stretch": {
-      "bytes": 36093,
-      "durationMs": 4833,
-      "poster": "clip-1452b893-5499cf2b.webp",
+      "bytes": 43025,
+      "durationMs": 6000,
+      "poster": "clip-1b841872-6ce667d4.webp",
       "size": 480,
-      "video": "clip-1452b893-1df2d00b.mp4",
-      "webm": "clip-1452b893-0a5bd690.webm"
+      "video": "clip-1b841872-06fa2128.mp4",
+      "webm": "clip-1b841872-6d654d16.webm"
     },
     "ex-backext": {
       "bytes": 64658,
@@ -506,12 +506,12 @@
       "webm": "clip-bd0a2cca-9ea6d8bd.webm"
     },
     "ex-backward-arm-circles": {
-      "bytes": 21948,
-      "durationMs": 2000,
-      "poster": "clip-1c97a751-b50407d9.webp",
+      "bytes": 74057,
+      "durationMs": 6000,
+      "poster": "clip-1c3be54e-8f71fc68.webp",
       "size": 480,
-      "video": "clip-1c97a751-322c111c.mp4",
-      "webm": "clip-1c97a751-d005884c.webm"
+      "video": "clip-1c3be54e-59ef7f73.mp4",
+      "webm": "clip-1c3be54e-b48fe2d6.webm"
     },
     "ex-backward-drag": {
       "bytes": 51100,
@@ -546,12 +546,12 @@
       "webm": "clip-9ec4e730-18ba3888.webm"
     },
     "ex-balance-board": {
-      "bytes": 39314,
-      "durationMs": 3333,
-      "poster": "clip-f5c185db-84030366.webp",
+      "bytes": 91415,
+      "durationMs": 6000,
+      "poster": "clip-bedf0c51-d47164a3.webp",
       "size": 480,
-      "video": "clip-f5c185db-70d3c738.mp4",
-      "webm": "clip-f5c185db-5f7ac34c.webm"
+      "video": "clip-bedf0c51-77b0abaa.mp4",
+      "webm": "clip-bedf0c51-03e53fda.webm"
     },
     "ex-ball-crunches": {
       "bytes": 46780,
@@ -634,12 +634,12 @@
       "webm": "clip-3d8d840b-a99015f9.webm"
     },
     "ex-banded-ankle-mobility": {
-      "bytes": 48746,
-      "durationMs": 3500,
-      "poster": "clip-d29d8f0f-a7d78938.webp",
+      "bytes": 59761,
+      "durationMs": 6000,
+      "poster": "clip-2e28d4c2-8a1d9b1c.webp",
       "size": 480,
-      "video": "clip-d29d8f0f-99eb0c69.mp4",
-      "webm": "clip-d29d8f0f-af0b4da5.webm"
+      "video": "clip-2e28d4c2-5b15f6ae.mp4",
+      "webm": "clip-2e28d4c2-aea94555.webm"
     },
     "ex-banded-clamshell": {
       "bytes": 38538,
@@ -658,12 +658,12 @@
       "webm": "clip-fd4ad03d-8df9b262.webm"
     },
     "ex-banded-shoulder-drills": {
-      "bytes": 31750,
-      "durationMs": 2833,
-      "poster": "clip-8bdb4996-3b167cf3.webp",
+      "bytes": 60844,
+      "durationMs": 4000,
+      "poster": "clip-b95bbdcf-baed767b.webp",
       "size": 480,
-      "video": "clip-8bdb4996-0e0cee0d.mp4",
-      "webm": "clip-8bdb4996-4693e672.webm"
+      "video": "clip-b95bbdcf-35248dba.mp4",
+      "webm": "clip-b95bbdcf-3079557f.webm"
     },
     "ex-barbell-ab-rollout": {
       "bytes": 98446,
@@ -946,12 +946,12 @@
       "webm": "clip-4f9f928d-e6004c9e.webm"
     },
     "ex-behind-head-chest-stretch": {
-      "bytes": 25120,
+      "bytes": 32735,
       "durationMs": 6000,
-      "poster": "clip-c74d69a8-489d3bde.webp",
+      "poster": "clip-8a6ce426-a41ad409.webp",
       "size": 480,
-      "video": "clip-c74d69a8-79cda0f9.mp4",
-      "webm": "clip-c74d69a8-cf294a33.webm"
+      "video": "clip-8a6ce426-671073a6.mp4",
+      "webm": "clip-8a6ce426-77860a20.webm"
     },
     "ex-behind-the-back-cable-lateral-raise": {
       "bytes": 41006,
@@ -1082,12 +1082,12 @@
       "webm": "clip-140cb4da-db92bd6d.webm"
     },
     "ex-bent-leg-hamstring-stretch": {
-      "bytes": 34194,
-      "durationMs": 4833,
-      "poster": "clip-12df3ba1-a645a8c4.webp",
+      "bytes": 50634,
+      "durationMs": 6000,
+      "poster": "clip-1f718625-03053e0b.webp",
       "size": 480,
-      "video": "clip-12df3ba1-7f40b3cf.mp4",
-      "webm": "clip-12df3ba1-66b303df.webm"
+      "video": "clip-1f718625-e5ff4711.mp4",
+      "webm": "clip-1f718625-2d00bf4d.webm"
     },
     "ex-bent-over-cable-flye": {
       "bytes": 52632,
@@ -1258,12 +1258,12 @@
       "webm": "clip-b65ce63c-82967e87.webm"
     },
     "ex-blackroll": {
-      "bytes": 24909,
-      "durationMs": 3333,
-      "poster": "clip-30ad3e3a-527ceb8a.webp",
+      "bytes": 73409,
+      "durationMs": 4000,
+      "poster": "clip-46f33bc9-9dd9f62c.webp",
       "size": 480,
-      "video": "clip-30ad3e3a-4f49b372.mp4",
-      "webm": "clip-30ad3e3a-e6794e2a.webm"
+      "video": "clip-46f33bc9-d4436969.mp4",
+      "webm": "clip-46f33bc9-da98d35c.webm"
     },
     "ex-board-press": {
       "bytes": 48681,
@@ -1410,12 +1410,12 @@
       "webm": "clip-60df3b73-7fa8c1f3.webm"
     },
     "ex-brachialis-smr": {
-      "bytes": 21515,
-      "durationMs": 3333,
-      "poster": "clip-7cfd2b61-299369cf.webp",
+      "bytes": 117158,
+      "durationMs": 4000,
+      "poster": "clip-f3eb6bbd-261382ca.webp",
       "size": 480,
-      "video": "clip-7cfd2b61-69021885.mp4",
-      "webm": "clip-7cfd2b61-64e59058.webm"
+      "video": "clip-f3eb6bbd-b075cd0f.mp4",
+      "webm": "clip-f3eb6bbd-b0c831c7.webm"
     },
     "ex-bradford-rocky-presses": {
       "bytes": 47904,
@@ -1426,12 +1426,12 @@
       "webm": "clip-09e3ee83-6bce6e26.webm"
     },
     "ex-bretzel-stretch": {
-      "bytes": 36461,
-      "durationMs": 4833,
-      "poster": "clip-70836da4-455028b3.webp",
+      "bytes": 90050,
+      "durationMs": 6000,
+      "poster": "clip-dcaf797a-5cb20804.webp",
       "size": 480,
-      "video": "clip-70836da4-cb60c00e.mp4",
-      "webm": "clip-70836da4-9573254b.webm"
+      "video": "clip-dcaf797a-8b08a85a.mp4",
+      "webm": "clip-dcaf797a-d74084da.webm"
     },
     "ex-bronco": {
       "bytes": 40468,
@@ -1482,12 +1482,12 @@
       "webm": "clip-4b84fb63-d1d6db3d.webm"
     },
     "ex-butchers-block-stretch": {
-      "bytes": 42933,
-      "durationMs": 4833,
-      "poster": "clip-d1691438-83de1544.webp",
+      "bytes": 73455,
+      "durationMs": 6000,
+      "poster": "clip-59c88465-7fe38049.webp",
       "size": 480,
-      "video": "clip-d1691438-6a32ffca.mp4",
-      "webm": "clip-d1691438-00a99a87.webm"
+      "video": "clip-59c88465-bd58381c.mp4",
+      "webm": "clip-59c88465-638fc40c.webm"
     },
     "ex-butt-lift-bridge": {
       "bytes": 38874,
@@ -1530,20 +1530,20 @@
       "webm": "clip-f43bc1ed-124ba59b.webm"
     },
     "ex-butterfly-stretch": {
-      "bytes": 31520,
-      "durationMs": 4833,
-      "poster": "clip-86c45933-e9e116cb.webp",
+      "bytes": 68164,
+      "durationMs": 6000,
+      "poster": "clip-e75071ac-bd88e463.webp",
       "size": 480,
-      "video": "clip-86c45933-ef985da9.mp4",
-      "webm": "clip-86c45933-7d0be963.webm"
+      "video": "clip-e75071ac-ce453734.mp4",
+      "webm": "clip-e75071ac-7983404f.webm"
     },
     "ex-butterfly-superman": {
-      "bytes": 28663,
-      "durationMs": 2833,
-      "poster": "clip-f54b1f10-effbde52.webp",
+      "bytes": 31772,
+      "durationMs": 3000,
+      "poster": "clip-632efd45-b8a92de6.webp",
       "size": 480,
-      "video": "clip-f54b1f10-81f86dea.mp4",
-      "webm": "clip-f54b1f10-9b9543b5.webm"
+      "video": "clip-632efd45-45ee214c.mp4",
+      "webm": "clip-632efd45-b22c292d.webm"
     },
     "ex-bw-calfraise": {
       "bytes": 35897,
@@ -2010,20 +2010,20 @@
       "webm": "clip-a841e950-ea263f67.webm"
     },
     "ex-calf-stretch-elbows-against-wall": {
-      "bytes": 30782,
-      "durationMs": 4833,
-      "poster": "clip-0c4aff58-71d9ac4a.webp",
+      "bytes": 46733,
+      "durationMs": 6000,
+      "poster": "clip-0b261e47-8ae0a934.webp",
       "size": 480,
-      "video": "clip-0c4aff58-915fd412.mp4",
-      "webm": "clip-0c4aff58-20880381.webm"
+      "video": "clip-0b261e47-f5d0f895.mp4",
+      "webm": "clip-0b261e47-11631b52.webm"
     },
     "ex-calf-stretch-hands-against-wall": {
-      "bytes": 33991,
-      "durationMs": 4833,
-      "poster": "clip-3b1db3ca-3a8d0405.webp",
+      "bytes": 54065,
+      "durationMs": 6000,
+      "poster": "clip-b8059916-0c1997d8.webp",
       "size": 480,
-      "video": "clip-3b1db3ca-52f0edc7.mp4",
-      "webm": "clip-3b1db3ca-299ba3ea.webm"
+      "video": "clip-b8059916-8cf3d70d.mp4",
+      "webm": "clip-b8059916-02626665.webm"
     },
     "ex-calfrise": {
       "bytes": 39652,
@@ -2034,12 +2034,12 @@
       "webm": "clip-5bf3b609-7461ecb5.webm"
     },
     "ex-calves-smr": {
-      "bytes": 29691,
-      "durationMs": 3333,
-      "poster": "clip-2b7b08dd-de7d1eae.webp",
+      "bytes": 60935,
+      "durationMs": 4000,
+      "poster": "clip-e59c5a9a-761ee576.webp",
       "size": 480,
-      "video": "clip-2b7b08dd-1395da49.mp4",
-      "webm": "clip-2b7b08dd-13eef7f6.webm"
+      "video": "clip-e59c5a9a-3f7dfc73.mp4",
+      "webm": "clip-e59c5a9a-d1ac61fc.webm"
     },
     "ex-captains-chair-leg-raise": {
       "bytes": 44851,
@@ -2098,12 +2098,12 @@
       "webm": "clip-f40d0462-c14de2ea.webm"
     },
     "ex-catcow": {
-      "bytes": 33087,
-      "durationMs": 3667,
-      "poster": "clip-bdf8fe1d-68986ed9.webp",
+      "bytes": 67564,
+      "durationMs": 5000,
+      "poster": "clip-692d398d-318a0aed.webp",
       "size": 480,
-      "video": "clip-bdf8fe1d-7401ebbf.mp4",
-      "webm": "clip-bdf8fe1d-76e5684d.webm"
+      "video": "clip-692d398d-9999bf27.mp4",
+      "webm": "clip-692d398d-c91c8ba3.webm"
     },
     "ex-cgbench": {
       "bytes": 51791,
@@ -2146,12 +2146,12 @@
       "webm": "clip-8edbc6c0-13ea581d.webm"
     },
     "ex-chair-lower-back-stretch": {
-      "bytes": 45189,
-      "durationMs": 4833,
-      "poster": "clip-4cdfe8b2-e3c1ea9e.webp",
+      "bytes": 81273,
+      "durationMs": 6000,
+      "poster": "clip-28e02007-62faea48.webp",
       "size": 480,
-      "video": "clip-4cdfe8b2-1850f7a4.mp4",
-      "webm": "clip-4cdfe8b2-d61bb63c.webm"
+      "video": "clip-28e02007-d92de2d0.mp4",
+      "webm": "clip-28e02007-0841a860.webm"
     },
     "ex-chair-squat": {
       "bytes": 80590,
@@ -2170,12 +2170,12 @@
       "webm": "clip-1141ad91-f4ea3cef.webm"
     },
     "ex-chest-and-front-of-shoulder-stretch": {
-      "bytes": 48917,
-      "durationMs": 4500,
-      "poster": "clip-39c3a735-8b01f298.webp",
+      "bytes": 38427,
+      "durationMs": 6000,
+      "poster": "clip-e368bc29-f0b2363d.webp",
       "size": 480,
-      "video": "clip-39c3a735-7affc1ce.mp4",
-      "webm": "clip-39c3a735-6bb5861f.webm"
+      "video": "clip-e368bc29-11a00c11.mp4",
+      "webm": "clip-e368bc29-2c8839de.webm"
     },
     "ex-chest-press": {
       "bytes": 40254,
@@ -2250,12 +2250,12 @@
       "webm": "clip-f533744b-03882872.webm"
     },
     "ex-childs-pose": {
-      "bytes": 52330,
-      "durationMs": 5667,
-      "poster": "clip-4d173469-ca3e243f.webp",
+      "bytes": 81909,
+      "durationMs": 6000,
+      "poster": "clip-6711759f-17f12acd.webp",
       "size": 480,
-      "video": "clip-4d173469-d4b51fe8.mp4",
-      "webm": "clip-4d173469-2a238717.webm"
+      "video": "clip-6711759f-92efc03d.mp4",
+      "webm": "clip-6711759f-522ed0ea.webm"
     },
     "ex-chin-to-chest-stretch": {
       "bytes": 55122,
@@ -2266,12 +2266,12 @@
       "webm": "clip-b3eae5d2-8eaff1db.webm"
     },
     "ex-chin-tuck": {
-      "bytes": 23219,
-      "durationMs": 4333,
-      "poster": "clip-335e6fcb-feb9e966.webp",
+      "bytes": 32882,
+      "durationMs": 5000,
+      "poster": "clip-1e97a6ec-8ae83b26.webp",
       "size": 480,
-      "video": "clip-335e6fcb-1b1edd3a.mp4",
-      "webm": "clip-335e6fcb-d701d84f.webm"
+      "video": "clip-1e97a6ec-1fcb86f3.mp4",
+      "webm": "clip-1e97a6ec-8f1a9cd7.webm"
     },
     "ex-chinup": {
       "bytes": 34659,
@@ -2450,12 +2450,12 @@
       "webm": "clip-754494d0-e8d5b947.webm"
     },
     "ex-cobra-stretch": {
-      "bytes": 40921,
-      "durationMs": 4833,
-      "poster": "clip-2ee6f333-0728d6ec.webp",
+      "bytes": 50341,
+      "durationMs": 6000,
+      "poster": "clip-70a4f0a3-bd110551.webp",
       "size": 480,
-      "video": "clip-2ee6f333-7d838496.mp4",
-      "webm": "clip-2ee6f333-eb6b0f52.webm"
+      "video": "clip-70a4f0a3-48432ca1.mp4",
+      "webm": "clip-70a4f0a3-1630ee30.webm"
     },
     "ex-cocoons": {
       "bytes": 55180,
@@ -2530,12 +2530,12 @@
       "webm": "clip-777f0d02-f3595988.webm"
     },
     "ex-counterclockwise-neck-circles": {
-      "bytes": 70939,
-      "durationMs": 4917,
-      "poster": "clip-afa4cd77-ebac2216.webp",
+      "bytes": 119618,
+      "durationMs": 6000,
+      "poster": "clip-57c39c20-6524ccfd.webp",
       "size": 480,
-      "video": "clip-afa4cd77-e5f735ba.mp4",
-      "webm": "clip-afa4cd77-94653ded.webm"
+      "video": "clip-57c39c20-9abe4885.mp4",
+      "webm": "clip-57c39c20-ac71beb3.webm"
     },
     "ex-cross-bench-dumbbell-pullovers": {
       "bytes": 25627,
@@ -2586,12 +2586,12 @@
       "webm": "clip-3cf91ad6-7ebcf2f9.webm"
     },
     "ex-crossbody-leg-swings": {
-      "bytes": 30141,
-      "durationMs": 2667,
-      "poster": "clip-79a1edab-63065469.webp",
+      "bytes": 23902,
+      "durationMs": 1583,
+      "poster": "clip-a9dea7f7-8ee72ca1.webp",
       "size": 480,
-      "video": "clip-79a1edab-ada6e061.mp4",
-      "webm": "clip-79a1edab-957d980b.webm"
+      "video": "clip-a9dea7f7-a5a7e174.mp4",
+      "webm": "clip-a9dea7f7-4a974098.webm"
     },
     "ex-crossover-reverse-lunge": {
       "bytes": 61383,
@@ -2690,12 +2690,12 @@
       "webm": "clip-86734f03-1f472fec.webm"
     },
     "ex-dancers-stretch": {
-      "bytes": 34294,
-      "durationMs": 4833,
-      "poster": "clip-0290d822-061f97b8.webp",
+      "bytes": 70188,
+      "durationMs": 6000,
+      "poster": "clip-a890ef5c-4e629fad.webp",
       "size": 480,
-      "video": "clip-0290d822-0bdd8497.mp4",
-      "webm": "clip-0290d822-41d67bd5.webm"
+      "video": "clip-a890ef5c-4d719ef7.mp4",
+      "webm": "clip-a890ef5c-dbb36ba9.webm"
     },
     "ex-db-bench": {
       "bytes": 45401,
@@ -2930,12 +2930,12 @@
       "webm": "clip-f0f4fcde-6b61d897.webm"
     },
     "ex-delt-stretch": {
-      "bytes": 28341,
-      "durationMs": 4833,
-      "poster": "clip-a4225f2f-27c6192a.webp",
+      "bytes": 39283,
+      "durationMs": 6000,
+      "poster": "clip-fc9847cf-03bcb0a1.webp",
       "size": 480,
-      "video": "clip-a4225f2f-ea420d63.mp4",
-      "webm": "clip-a4225f2f-d4675c60.webm"
+      "video": "clip-fc9847cf-8b06f71f.mp4",
+      "webm": "clip-fc9847cf-648ac8f3.webm"
     },
     "ex-depth-jump-leap": {
       "bytes": 48460,
@@ -3114,12 +3114,12 @@
       "webm": "clip-c1725233-6407e059.webm"
     },
     "ex-downward-dog": {
-      "bytes": 41246,
-      "durationMs": 4833,
-      "poster": "clip-450b5cb1-ba7b69f7.webp",
+      "bytes": 82322,
+      "durationMs": 6000,
+      "poster": "clip-3a027c8d-b3b15740.webp",
       "size": 480,
-      "video": "clip-450b5cb1-41631cc4.mp4",
-      "webm": "clip-450b5cb1-c3bee8e4.webm"
+      "video": "clip-3a027c8d-04052724.mp4",
+      "webm": "clip-3a027c8d-4de238b5.webm"
     },
     "ex-downward-facing-balance": {
       "bytes": 77186,
@@ -3626,12 +3626,12 @@
       "webm": "clip-2b6df310-516520b8.webm"
     },
     "ex-dynamic-chest-stretch": {
-      "bytes": 30533,
-      "durationMs": 2417,
-      "poster": "clip-b408cedb-4939f482.webp",
+      "bytes": 31143,
+      "durationMs": 1583,
+      "poster": "clip-d29355a6-22271fb9.webp",
       "size": 480,
-      "video": "clip-b408cedb-70ece427.mp4",
-      "webm": "clip-b408cedb-e1ba2efb.webm"
+      "video": "clip-d29355a6-cc799a1d.mp4",
+      "webm": "clip-d29355a6-b6a58b91.webm"
     },
     "ex-dynamic-planche": {
       "bytes": 31880,
@@ -3666,12 +3666,12 @@
       "webm": "clip-27f4f48a-2df54550.webm"
     },
     "ex-elbows-back": {
-      "bytes": 24865,
-      "durationMs": 4833,
-      "poster": "clip-b690ff90-76ee1e1a.webp",
+      "bytes": 51676,
+      "durationMs": 6000,
+      "poster": "clip-2979a0d6-3bbd5428.webp",
       "size": 480,
-      "video": "clip-b690ff90-4cc7d2ce.mp4",
-      "webm": "clip-b690ff90-bb06638c.webm"
+      "video": "clip-2979a0d6-ba6b5c08.mp4",
+      "webm": "clip-2979a0d6-46ce5ec4.webm"
     },
     "ex-elbows-tucked-dumbbell-bench-press": {
       "bytes": 43913,
@@ -3770,12 +3770,12 @@
       "webm": "clip-aa4e59ad-68261461.webm"
     },
     "ex-external-rotation-stretch": {
-      "bytes": 23969,
-      "durationMs": 3333,
-      "poster": "clip-33b78d9a-fa50cfa7.webp",
+      "bytes": 37453,
+      "durationMs": 4000,
+      "poster": "clip-e6b0c3fe-3f06506a.webp",
       "size": 480,
-      "video": "clip-33b78d9a-012ee5ca.mp4",
-      "webm": "clip-33b78d9a-8a1b9f70.webm"
+      "video": "clip-e6b0c3fe-9dbc443c.mp4",
+      "webm": "clip-e6b0c3fe-03369585.webm"
     },
     "ex-external-rotation-with-band": {
       "bytes": 29039,
@@ -3802,12 +3802,12 @@
       "webm": "clip-14be309c-231e0fdd.webm"
     },
     "ex-extreme-pec-stretch": {
-      "bytes": 17658,
-      "durationMs": 5000,
-      "poster": "clip-28fbd6e3-75e2aee9.webp",
+      "bytes": 42267,
+      "durationMs": 6000,
+      "poster": "clip-50132bd0-edb574f2.webp",
       "size": 480,
-      "video": "clip-28fbd6e3-7a0f5cc7.mp4",
-      "webm": "clip-28fbd6e3-a28683ba.webm"
+      "video": "clip-50132bd0-f9bb3467.mp4",
+      "webm": "clip-50132bd0-c5f4791b.webm"
     },
     "ex-extreme-shoulder-stretch": {
       "bytes": 39340,
@@ -4010,12 +4010,12 @@
       "webm": "clip-541e74cd-23161913.webm"
     },
     "ex-foam-roller-gluteus": {
-      "bytes": 27577,
-      "durationMs": 3333,
-      "poster": "clip-1fccba8f-c8dcfd70.webp",
+      "bytes": 87392,
+      "durationMs": 4000,
+      "poster": "clip-a41d0bf6-7e449994.webp",
       "size": 480,
-      "video": "clip-1fccba8f-e7abf0aa.mp4",
-      "webm": "clip-1fccba8f-84baeb0f.webm"
+      "video": "clip-a41d0bf6-846cd86d.mp4",
+      "webm": "clip-a41d0bf6-4970f6ff.webm"
     },
     "ex-foam-roller-upper-back": {
       "bytes": 59436,
@@ -4026,12 +4026,12 @@
       "webm": "clip-9d5aba58-f4e8db44.webm"
     },
     "ex-foot-smr": {
-      "bytes": 19198,
-      "durationMs": 3333,
-      "poster": "clip-106fb7bf-a7ff5591.webp",
+      "bytes": 44889,
+      "durationMs": 4000,
+      "poster": "clip-9744261d-4535719a.webp",
       "size": 480,
-      "video": "clip-106fb7bf-fdbeee42.mp4",
-      "webm": "clip-106fb7bf-57d54aa1.webm"
+      "video": "clip-9744261d-12fa6a40.mp4",
+      "webm": "clip-9744261d-95af03b8.webm"
     },
     "ex-forearm-curls-underhand-grip": {
       "bytes": 16097,
@@ -4106,12 +4106,12 @@
       "webm": "clip-8addec17-02099bec.webm"
     },
     "ex-frog-stretch": {
-      "bytes": 30050,
-      "durationMs": 3583,
-      "poster": "clip-4ee22a27-9898f77d.webp",
+      "bytes": 42163,
+      "durationMs": 6000,
+      "poster": "clip-8870ff65-d4a8ad4f.webp",
       "size": 480,
-      "video": "clip-4ee22a27-5cb45b22.mp4",
-      "webm": "clip-4ee22a27-66ed24b8.webm"
+      "video": "clip-8870ff65-2f890838.mp4",
+      "webm": "clip-8870ff65-f83e2a7c.webm"
     },
     "ex-front-barbell-squat-to-a-bench": {
       "bytes": 62194,
@@ -4178,12 +4178,12 @@
       "webm": "clip-b8e5a5f7-b57129b5.webm"
     },
     "ex-front-neck-stretch": {
-      "bytes": 24886,
-      "durationMs": 4833,
-      "poster": "clip-7e52ebaa-a382b2f6.webp",
+      "bytes": 47228,
+      "durationMs": 6000,
+      "poster": "clip-776335bb-9c9e8de7.webp",
       "size": 480,
-      "video": "clip-7e52ebaa-99641636.mp4",
-      "webm": "clip-7e52ebaa-66682034.webm"
+      "video": "clip-776335bb-f9f9b337.mp4",
+      "webm": "clip-776335bb-2f47f27a.webm"
     },
     "ex-front-plate-raise": {
       "bytes": 38497,
@@ -4418,12 +4418,12 @@
       "webm": "clip-dc908b1b-5d27ac4d.webm"
     },
     "ex-groiners": {
-      "bytes": 57472,
-      "durationMs": 4000,
-      "poster": "clip-7a44358a-f51d0bdc.webp",
+      "bytes": 55480,
+      "durationMs": 3000,
+      "poster": "clip-9d578ec7-27f36200.webp",
       "size": 480,
-      "video": "clip-7a44358a-d6f1f71d.mp4",
-      "webm": "clip-7a44358a-b95df80d.webm"
+      "video": "clip-9d578ec7-1e1a346c.mp4",
+      "webm": "clip-9d578ec7-fbed1163.webm"
     },
     "ex-hacksquat": {
       "bytes": 65817,
@@ -4490,12 +4490,12 @@
       "webm": "clip-fbaefb1c-ea73a986.webm"
     },
     "ex-hamstring-stretch": {
-      "bytes": 24848,
-      "durationMs": 4833,
-      "poster": "clip-a9a9b377-97536501.webp",
+      "bytes": 65664,
+      "durationMs": 6000,
+      "poster": "clip-b6715e47-7c8fa238.webp",
       "size": 480,
-      "video": "clip-a9a9b377-962b80df.mp4",
-      "webm": "clip-a9a9b377-2440b2b0.webm"
+      "video": "clip-b6715e47-69124e5c.mp4",
+      "webm": "clip-b6715e47-d912e6ac.webm"
     },
     "ex-hand-grip": {
       "bytes": 13480,
@@ -4594,12 +4594,12 @@
       "webm": "clip-0c215434-38e99be8.webm"
     },
     "ex-head-turns": {
-      "bytes": 33853,
-      "durationMs": 5833,
-      "poster": "clip-0c4e6767-37484e35.webp",
+      "bytes": 76690,
+      "durationMs": 6000,
+      "poster": "clip-64eee713-8e06fabe.webp",
       "size": 480,
-      "video": "clip-0c4e6767-f762a3f7.mp4",
-      "webm": "clip-0c4e6767-949ed9d2.webm"
+      "video": "clip-64eee713-5d731bba.mp4",
+      "webm": "clip-64eee713-db4a7365.webm"
     },
     "ex-heaving-snatch-balance": {
       "bytes": 55156,
@@ -4754,12 +4754,12 @@
       "webm": "clip-794beedb-43186c3d.webm"
     },
     "ex-hip-circles": {
-      "bytes": 45797,
-      "durationMs": 3333,
-      "poster": "clip-c63837fc-dd97a8be.webp",
+      "bytes": 111335,
+      "durationMs": 6000,
+      "poster": "clip-3a591f5c-4b566ce3.webp",
       "size": 480,
-      "video": "clip-c63837fc-38567f5a.mp4",
-      "webm": "clip-c63837fc-5a434acc.webm"
+      "video": "clip-3a591f5c-e1eb696d.mp4",
+      "webm": "clip-3a591f5c-97cbbad6.webm"
     },
     "ex-hip-circles-prone": {
       "bytes": 91968,
@@ -4842,12 +4842,12 @@
       "webm": "clip-1ced7b2f-9b3834d3.webm"
     },
     "ex-hipflex": {
-      "bytes": 33738,
-      "durationMs": 4833,
-      "poster": "clip-398a467d-a46ae7e3.webp",
+      "bytes": 44669,
+      "durationMs": 6000,
+      "poster": "clip-2f116105-8e016f4e.webp",
       "size": 480,
-      "video": "clip-398a467d-4a2f0767.mp4",
-      "webm": "clip-398a467d-3c78185f.webm"
+      "video": "clip-2f116105-f13bbf85.mp4",
+      "webm": "clip-2f116105-30175c88.webm"
     },
     "ex-hipthrust": {
       "bytes": 66573,
@@ -4890,12 +4890,12 @@
       "webm": "clip-4d816d07-84b8b230.webm"
     },
     "ex-hug-a-ball": {
-      "bytes": 44553,
-      "durationMs": 4833,
-      "poster": "clip-019430a5-0a665d27.webp",
+      "bytes": 56834,
+      "durationMs": 6000,
+      "poster": "clip-0c7a0b5d-f84a03ee.webp",
       "size": 480,
-      "video": "clip-019430a5-59f65cbe.mp4",
-      "webm": "clip-019430a5-658d176e.webm"
+      "video": "clip-0c7a0b5d-1f4670d3.mp4",
+      "webm": "clip-0c7a0b5d-398973c9.webm"
     },
     "ex-hug-knees-to-chest": {
       "bytes": 74069,
@@ -4938,12 +4938,12 @@
       "webm": "clip-959ce0f6-efb2a8a2.webm"
     },
     "ex-iliotibial-tract-smr": {
-      "bytes": 22201,
-      "durationMs": 3333,
-      "poster": "clip-ee986fe6-5ba16534.webp",
+      "bytes": 77050,
+      "durationMs": 4000,
+      "poster": "clip-d15aebc9-bf9b68db.webp",
       "size": 480,
-      "video": "clip-ee986fe6-0ad19ace.mp4",
-      "webm": "clip-ee986fe6-588ba98d.webm"
+      "video": "clip-d15aebc9-330f3435.mp4",
+      "webm": "clip-d15aebc9-ed70d296.webm"
     },
     "ex-inchworm": {
       "bytes": 137657,
@@ -5210,12 +5210,12 @@
       "webm": "clip-8e8f6a93-c87d2989.webm"
     },
     "ex-intermediate-groin-stretch": {
-      "bytes": 22879,
-      "durationMs": 4833,
-      "poster": "clip-2d17cc57-9568c3ca.webp",
+      "bytes": 80030,
+      "durationMs": 6000,
+      "poster": "clip-5c029f09-b14f5429.webp",
       "size": 480,
-      "video": "clip-2d17cc57-023fc4c5.mp4",
-      "webm": "clip-2d17cc57-04844921.webm"
+      "video": "clip-5c029f09-2b6910ca.mp4",
+      "webm": "clip-5c029f09-54fa4d6b.webm"
     },
     "ex-intermediate-hip-flexor-and-quad-stretch": {
       "bytes": 52343,
@@ -5266,12 +5266,12 @@
       "webm": "clip-ef274c94-66c088fe.webm"
     },
     "ex-iron-crosses-stretch": {
-      "bytes": 50693,
-      "durationMs": 4667,
-      "poster": "clip-90a20cc4-51e03648.webp",
+      "bytes": 86968,
+      "durationMs": 6000,
+      "poster": "clip-0a5ff8dd-03af9cd0.webp",
       "size": 480,
-      "video": "clip-90a20cc4-632df87c.mp4",
-      "webm": "clip-90a20cc4-5d25db3b.webm"
+      "video": "clip-0a5ff8dd-eb413bc5.mp4",
+      "webm": "clip-0a5ff8dd-f94b3498.webm"
     },
     "ex-isometric-chest-squeezes": {
       "bytes": 23371,
@@ -5290,12 +5290,12 @@
       "webm": "clip-dee46ae8-b807ef60.webm"
     },
     "ex-isometric-neck-exercise-sides": {
-      "bytes": 31928,
+      "bytes": 69386,
       "durationMs": 6000,
-      "poster": "clip-b9d803ec-6c68aede.webp",
+      "poster": "clip-2efcdb31-eae1d637.webp",
       "size": 480,
-      "video": "clip-b9d803ec-c0745036.mp4",
-      "webm": "clip-b9d803ec-bd605993.webm"
+      "video": "clip-2efcdb31-611d8c51.mp4",
+      "webm": "clip-2efcdb31-2d2d80f1.webm"
     },
     "ex-isometric-squat-to-failure": {
       "bytes": 53983,
@@ -5666,12 +5666,12 @@
       "webm": "clip-488957cc-1aac7ea2.webm"
     },
     "ex-knee-across-the-body": {
-      "bytes": 33346,
-      "durationMs": 4833,
-      "poster": "clip-7eecd7a8-9c108104.webp",
+      "bytes": 66474,
+      "durationMs": 6000,
+      "poster": "clip-f3e823a2-73bd53d0.webp",
       "size": 480,
-      "video": "clip-7eecd7a8-6884db92.mp4",
-      "webm": "clip-7eecd7a8-3c58bbde.webm"
+      "video": "clip-f3e823a2-e11efe8b.mp4",
+      "webm": "clip-f3e823a2-49895f8b.webm"
     },
     "ex-knee-circles": {
       "bytes": 120754,
@@ -5738,12 +5738,12 @@
       "webm": "clip-c1575887-576c3f17.webm"
     },
     "ex-kneeling-forearm-stretch": {
-      "bytes": 38327,
-      "durationMs": 4833,
-      "poster": "clip-1506be7d-30547399.webp",
+      "bytes": 50590,
+      "durationMs": 6000,
+      "poster": "clip-50412ac1-89dfdd68.webp",
       "size": 480,
-      "video": "clip-1506be7d-6e5cabd7.mp4",
-      "webm": "clip-1506be7d-cdae0d2e.webm"
+      "video": "clip-50412ac1-2cb6fe40.mp4",
+      "webm": "clip-50412ac1-97578e3f.webm"
     },
     "ex-kneeling-high-pulley-row": {
       "bytes": 37493,
@@ -6026,12 +6026,12 @@
       "webm": "clip-76778f06-cbfb4e72.webm"
     },
     "ex-latissimus-dorsi-smr": {
-      "bytes": 24909,
-      "durationMs": 3333,
-      "poster": "clip-30ad3e3a-527ceb8a.webp",
+      "bytes": 72865,
+      "durationMs": 4000,
+      "poster": "clip-dd466cb2-30ac5fdd.webp",
       "size": 480,
-      "video": "clip-30ad3e3a-4f49b372.mp4",
-      "webm": "clip-30ad3e3a-e6794e2a.webm"
+      "video": "clip-dd466cb2-92422eb4.mp4",
+      "webm": "clip-dd466cb2-40e3edee.webm"
     },
     "ex-latpull": {
       "bytes": 28119,
@@ -6194,12 +6194,12 @@
       "webm": "clip-67074b7e-89bf40b6.webm"
     },
     "ex-levator-scapulae-stretch": {
-      "bytes": 35222,
-      "durationMs": 4833,
-      "poster": "clip-471fba4b-da093499.webp",
+      "bytes": 36918,
+      "durationMs": 6000,
+      "poster": "clip-f0270f77-bef98921.webp",
       "size": 480,
-      "video": "clip-471fba4b-c5a549a8.mp4",
-      "webm": "clip-471fba4b-55d7cfbf.webm"
+      "video": "clip-f0270f77-7b2564e3.mp4",
+      "webm": "clip-f0270f77-bea52efa.webm"
     },
     "ex-leverage-chest-press": {
       "bytes": 34722,
@@ -6378,12 +6378,12 @@
       "webm": "clip-e5190537-2bab7f4d.webm"
     },
     "ex-lower-back-curl": {
-      "bytes": 45605,
-      "durationMs": 3333,
-      "poster": "clip-0d932b8d-dc7f3525.webp",
+      "bytes": 47065,
+      "durationMs": 4000,
+      "poster": "clip-93a36d72-07c3cea1.webp",
       "size": 480,
-      "video": "clip-0d932b8d-ce8e2747.mp4",
-      "webm": "clip-0d932b8d-2a1d991f.webm"
+      "video": "clip-93a36d72-5c0c73d4.mp4",
+      "webm": "clip-93a36d72-d3e01295.webm"
     },
     "ex-lower-back-extensions": {
       "bytes": 71367,
@@ -6434,12 +6434,12 @@
       "webm": "clip-1743f21f-4989e9eb.webm"
     },
     "ex-lunge-with-twist-stretch": {
-      "bytes": 76210,
-      "durationMs": 4833,
-      "poster": "clip-e96862bf-05bb1feb.webp",
+      "bytes": 91632,
+      "durationMs": 6000,
+      "poster": "clip-c4bcb322-2a5d96d9.webp",
       "size": 480,
-      "video": "clip-e96862bf-629e8a06.mp4",
-      "webm": "clip-e96862bf-eb0a27d9.webm"
+      "video": "clip-c4bcb322-7789b601.mp4",
+      "webm": "clip-c4bcb322-2e0b2776.webm"
     },
     "ex-lunges": {
       "bytes": 107241,
@@ -6506,12 +6506,12 @@
       "webm": "clip-61c44375-c2c9151f.webm"
     },
     "ex-lying-crossover": {
-      "bytes": 33035,
-      "durationMs": 4833,
-      "poster": "clip-7d3f4e8d-21f3212f.webp",
+      "bytes": 60162,
+      "durationMs": 6000,
+      "poster": "clip-531a6809-be1a0d30.webp",
       "size": 480,
-      "video": "clip-7d3f4e8d-a3b3a9bd.mp4",
-      "webm": "clip-7d3f4e8d-ba876fb2.webm"
+      "video": "clip-531a6809-176d5c3c.mp4",
+      "webm": "clip-531a6809-a39845d2.webm"
     },
     "ex-lying-dumbbell-curls": {
       "bytes": 18242,
@@ -6538,12 +6538,12 @@
       "webm": "clip-47556e6e-66ac6845.webm"
     },
     "ex-lying-face-up-plate-neck-resistance": {
-      "bytes": 32738,
-      "durationMs": 3333,
-      "poster": "clip-e9779396-26a01c66.webp",
+      "bytes": 65179,
+      "durationMs": 3000,
+      "poster": "clip-01db58af-db508a80.webp",
       "size": 480,
-      "video": "clip-e9779396-78b01035.mp4",
-      "webm": "clip-e9779396-265410f5.webm"
+      "video": "clip-01db58af-617f3cb8.mp4",
+      "webm": "clip-01db58af-37790c2e.webm"
     },
     "ex-lying-figure-four-stretch": {
       "bytes": 50223,
@@ -6554,20 +6554,20 @@
       "webm": "clip-f20affa9-264da1f0.webm"
     },
     "ex-lying-glute": {
-      "bytes": 22612,
+      "bytes": 53366,
       "durationMs": 6000,
-      "poster": "clip-15e8eec8-4624cd99.webp",
+      "poster": "clip-757f0cf5-e55fe197.webp",
       "size": 480,
-      "video": "clip-15e8eec8-1167d1df.mp4",
-      "webm": "clip-15e8eec8-a62acd2f.webm"
+      "video": "clip-757f0cf5-dffdd7f5.mp4",
+      "webm": "clip-757f0cf5-278a4dc4.webm"
     },
     "ex-lying-hamstring": {
-      "bytes": 22449,
+      "bytes": 42346,
       "durationMs": 6000,
-      "poster": "clip-3aee8806-e17d5bea.webp",
+      "poster": "clip-dab21bfc-4fee2fbc.webp",
       "size": 480,
-      "video": "clip-3aee8806-a5604e15.mp4",
-      "webm": "clip-3aee8806-3823cd29.webm"
+      "video": "clip-dab21bfc-2b2c6d2a.mp4",
+      "webm": "clip-dab21bfc-dff5497a.webm"
     },
     "ex-lying-hamstring-stretch-with-band": {
       "bytes": 66075,
@@ -6618,12 +6618,12 @@
       "webm": "clip-e77a022f-4c28104d.webm"
     },
     "ex-lying-prone-quadriceps": {
-      "bytes": 19054,
+      "bytes": 40912,
       "durationMs": 6000,
-      "poster": "clip-0ba5639c-93068095.webp",
+      "poster": "clip-4c056b0c-b8968e8b.webp",
       "size": 480,
-      "video": "clip-0ba5639c-942dd244.mp4",
-      "webm": "clip-0ba5639c-22954ffe.webm"
+      "video": "clip-4c056b0c-69153365.mp4",
+      "webm": "clip-4c056b0c-44a88099.webm"
     },
     "ex-lying-rear-delt-raise": {
       "bytes": 42190,
@@ -6922,12 +6922,12 @@
       "webm": "clip-5e107bad-57f27f42.webm"
     },
     "ex-neck-half-circles": {
-      "bytes": 52398,
-      "durationMs": 4333,
-      "poster": "clip-d8dbace6-299b9b3a.webp",
+      "bytes": 113365,
+      "durationMs": 6000,
+      "poster": "clip-eb1f4e2b-28c7274c.webp",
       "size": 480,
-      "video": "clip-d8dbace6-dadbdb3a.mp4",
-      "webm": "clip-d8dbace6-714bf468.webm"
+      "video": "clip-eb1f4e2b-7021eb86.mp4",
+      "webm": "clip-eb1f4e2b-bc317f8b.webm"
     },
     "ex-neck-press": {
       "bytes": 42621,
@@ -6946,12 +6946,12 @@
       "webm": "clip-08cae46e-40838e47.webm"
     },
     "ex-neck-stretch": {
-      "bytes": 35634,
-      "durationMs": 4833,
-      "poster": "clip-97656e76-59e09572.webp",
+      "bytes": 54416,
+      "durationMs": 6000,
+      "poster": "clip-f5ab8587-43c265d0.webp",
       "size": 480,
-      "video": "clip-97656e76-33c2c0b3.mp4",
-      "webm": "clip-97656e76-5fdf4598.webm"
+      "video": "clip-f5ab8587-a0468eaa.mp4",
+      "webm": "clip-f5ab8587-4edb4271.webm"
     },
     "ex-negative-crunches": {
       "bytes": 55219,
@@ -7026,12 +7026,12 @@
       "webm": "clip-1173f278-ef269ba4.webm"
     },
     "ex-on-your-side-quad-stretch": {
-      "bytes": 23212,
-      "durationMs": 4833,
-      "poster": "clip-f7c85595-03a5e055.webp",
+      "bytes": 47587,
+      "durationMs": 6000,
+      "poster": "clip-0648afad-94f5312c.webp",
       "size": 480,
-      "video": "clip-f7c85595-51315cb7.mp4",
-      "webm": "clip-f7c85595-e83fc025.webm"
+      "video": "clip-0648afad-4707d0f4.mp4",
+      "webm": "clip-0648afad-5dfdf099.webm"
     },
     "ex-one-arm-against-wall": {
       "bytes": 65169,
@@ -7282,12 +7282,12 @@
       "webm": "clip-76b5ed6b-927fb756.webm"
     },
     "ex-one-half-locust": {
-      "bytes": 34460,
-      "durationMs": 4833,
-      "poster": "clip-dac611a3-c44d44ba.webp",
+      "bytes": 37728,
+      "durationMs": 6000,
+      "poster": "clip-e4062eb7-6ce6014d.webp",
       "size": 480,
-      "video": "clip-dac611a3-9fa2bcea.mp4",
-      "webm": "clip-dac611a3-01b4488b.webm"
+      "video": "clip-e4062eb7-939f4ea4.mp4",
+      "webm": "clip-e4062eb7-db50da0c.webm"
     },
     "ex-one-handed-hang": {
       "bytes": 66944,
@@ -7306,12 +7306,12 @@
       "webm": "clip-2f04fa17-0a9010f6.webm"
     },
     "ex-one-knee-to-chest": {
-      "bytes": 34146,
-      "durationMs": 4833,
-      "poster": "clip-efd68747-adfb1ff8.webp",
+      "bytes": 59580,
+      "durationMs": 6000,
+      "poster": "clip-1e471af6-d926c212.webp",
       "size": 480,
-      "video": "clip-efd68747-7c4c97cc.mp4",
-      "webm": "clip-efd68747-13277d6f.webm"
+      "video": "clip-1e471af6-28390448.mp4",
+      "webm": "clip-1e471af6-ab7ee9a6.webm"
     },
     "ex-one-leg-barbell-squat": {
       "bytes": 72838,
@@ -7394,12 +7394,12 @@
       "webm": "clip-bb42a864-15a76ead.webm"
     },
     "ex-overhead-lat": {
-      "bytes": 15418,
+      "bytes": 64262,
       "durationMs": 6000,
-      "poster": "clip-b8a7fa7a-2393fadc.webp",
+      "poster": "clip-2ea446ff-1c426726.webp",
       "size": 480,
-      "video": "clip-b8a7fa7a-89181568.mp4",
-      "webm": "clip-b8a7fa7a-46d9aa7d.webm"
+      "video": "clip-2ea446ff-fc615851.mp4",
+      "webm": "clip-2ea446ff-b5ccbc46.webm"
     },
     "ex-overhead-press": {
       "bytes": 49165,
@@ -7434,12 +7434,12 @@
       "webm": "clip-245e7ba9-0c35267e.webm"
     },
     "ex-overhead-triceps": {
-      "bytes": 15973,
+      "bytes": 58704,
       "durationMs": 6000,
-      "poster": "clip-86d1dcf1-c2b17c97.webp",
+      "poster": "clip-9cbf6ea4-abccc76e.webp",
       "size": 480,
-      "video": "clip-86d1dcf1-0660e3f3.mp4",
-      "webm": "clip-86d1dcf1-2e65c57d.webm"
+      "video": "clip-9cbf6ea4-2c917dd9.mp4",
+      "webm": "clip-9cbf6ea4-100cd733.webm"
     },
     "ex-overhead-triceps-extension": {
       "bytes": 30111,
@@ -7578,12 +7578,12 @@
       "webm": "clip-058925e8-b23cc6cf.webm"
     },
     "ex-peroneals-smr": {
-      "bytes": 22381,
-      "durationMs": 3333,
-      "poster": "clip-1dea8c55-32230a66.webp",
+      "bytes": 78647,
+      "durationMs": 4000,
+      "poster": "clip-1c273d48-71a1be82.webp",
       "size": 480,
-      "video": "clip-1dea8c55-345893e5.mp4",
-      "webm": "clip-1dea8c55-38d004cf.webm"
+      "video": "clip-1c273d48-9dc61d35.mp4",
+      "webm": "clip-1c273d48-3e3b5a62.webm"
     },
     "ex-peroneals-stretch": {
       "bytes": 30831,
@@ -7610,12 +7610,12 @@
       "webm": "clip-94097f7b-ca8e1d5e.webm"
     },
     "ex-pigeonpose": {
-      "bytes": 41274,
-      "durationMs": 4833,
-      "poster": "clip-7f726e83-9c41afe3.webp",
+      "bytes": 62855,
+      "durationMs": 6000,
+      "poster": "clip-103a889d-43be3f24.webp",
       "size": 480,
-      "video": "clip-7f726e83-c48693a4.mp4",
-      "webm": "clip-7f726e83-ce76cfde.webm"
+      "video": "clip-103a889d-bf3323ba.mp4",
+      "webm": "clip-103a889d-0eddc71c.webm"
     },
     "ex-pike-push-ups": {
       "bytes": 38421,
@@ -7722,12 +7722,12 @@
       "webm": "clip-04828cdd-34775d24.webm"
     },
     "ex-plantarflexion-stretch-with-band": {
-      "bytes": 19948,
-      "durationMs": 4833,
-      "poster": "clip-2ae2e1e8-72d884b4.webp",
+      "bytes": 41012,
+      "durationMs": 6000,
+      "poster": "clip-e1fd7214-c61b95e5.webp",
       "size": 480,
-      "video": "clip-2ae2e1e8-93b9cfce.mp4",
-      "webm": "clip-2ae2e1e8-bada8bec.webm"
+      "video": "clip-e1fd7214-f0d2f0e5.mp4",
+      "webm": "clip-e1fd7214-2c8d1e58.webm"
     },
     "ex-plate-loaded-lat-pulldown": {
       "bytes": 28766,
@@ -8106,12 +8106,12 @@
       "webm": "clip-17f29096-1feb38bd.webm"
     },
     "ex-pyramid": {
-      "bytes": 23788,
-      "durationMs": 4833,
-      "poster": "clip-5203339f-870ed673.webp",
+      "bytes": 61129,
+      "durationMs": 6000,
+      "poster": "clip-a1ac10f3-322e7331.webp",
       "size": 480,
-      "video": "clip-5203339f-cb8a3634.mp4",
-      "webm": "clip-5203339f-d435cefa.webm"
+      "video": "clip-a1ac10f3-0528766c.mp4",
+      "webm": "clip-a1ac10f3-6e7c15c0.webm"
     },
     "ex-quad-stretch": {
       "bytes": 43600,
