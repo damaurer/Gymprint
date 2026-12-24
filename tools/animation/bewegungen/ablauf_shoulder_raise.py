@@ -3867,3 +3867,21 @@ mv('ex-seated-side-lateral-raise', _SSL,
    soll={'A': {'rumpf': (0, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 44), 'tol': 2}},
          'O': {'rumpf': (0, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (-76, None, 96), 'tol': 2},
                'griffL': {'xyz': (76, None, 96), 'tol': 2}}})
+
+
+# ---------- #3320 Schulter-Außenrotation am Kabelzug ----------
+# Dieselbe Bewegung wie #3275 (aro_pose, erk_props): Griff im Neutralgriff auf 115 cm, Schwenk 80° nach rechts außen.
+_SEC, _SEC_KEYS = _updown(aro_pose, 24, 10, 43)
+mv('ex-shoulder-external-rotation-cable', _SEC,
+   ('Stand hüftbreit, linke Seite 50 cm neben dem Kabelturm, Rolle auf Unterarmhöhe (115 cm); Einhandgriff in der '
+    'rechten Hand (Daumen oben) vor dem Bauch, Ellbogen 90° an den Rippen, gerolltes Handtuch dazwischen.',
+    {'O': 'Nach außen: Oberarm dreht 80° nach außen, der Unterarm schwenkt waagrecht vom Bauch weg nach rechts außen, '
+          'Ellbogen bleibt an den Rippen; kurz halten.',
+     'D67': 'Langsam zurück, bis der Griff wieder vor dem Bauch ist.'},
+    'Ellbogen an den Rippen, Rumpf.',
+    'Ellbogen löst sich; Rumpf dreht mit.'),
+   seq_of(_SEC_KEYS),
+   {'cam': [-1.05, -3.0, 1.80], 'target': [0.18, -0.05, 1.00], 'lens': 32},
+   props=erk_props(),
+   soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (3, 19, 115), 'tol': 3}},
+         'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-37, 26, 115), 'tol': 3}}})
