@@ -51,6 +51,16 @@ def _vorderseiten(becken, t, s, f):
     return vt, vs, vf
 
 
+def _sohle(becken, f, vorn, hoehe):
+    """Spann eines Fußes am Boden: Sohle flach, auch wenn der Unterschenkel zur Seite geneigt ist (Sumo, Ausfallschritt zur
+    Seite). Nicht in Seitlage, dort liegt der Fuß auf der Kante; angehobene Füße folgen dem Unterschenkel."""
+    auf = _quer(np.array([0, 0, 1.0]), f)
+    g = np.linalg.norm(auf)
+    w = (1 - _anteil(hoehe, 0.16, 0.3)) * _anteil(g, 0.3, 0.6) * (1 - _anteil(abs(becken[2, 0]), 0.5, 0.8))
+    oben = becken[2, 2] > 0.3 and f @ becken[:, 1] < 0.3 or vorn @ auf > 0     # sonst zeigt die Sohle nach oben (Bauchlage, Knien)
+    return _norm(_quer(w * auf / max(g, 1e-6) * (1 if oben else -1) + (1 - w) * vorn, f))
+
+
 def _rollung(n, p, q):
     """Drehung des Knochens n um die eigene Achse zwischen zwei Posen (Grad)."""
     P, Q = (np.array(_matrix(n, x.get(n, 0.0))) for x in (p, q))
@@ -79,9 +89,12 @@ def beine_gerade(m):
             for n, d0, v0, d1, v1 in zip(kette, ruhe, vorn0, d, _vorderseiten(becken, *d)):
                 if n in fest:
                     continue
+                R = np.array(_matrix(n, p.get(n, 0.0)))
+                if n[:4] == 'foot':
+                    v1 = _sohle(becken, d1, v1, r[n][0][2])
                 A, B = (np.stack([x, y, np.cross(x, y)], 1) for x, y in ((d0, v0), (d1, v1)))
                 neu[k][n] = _angles(n, (B @ A.T).tolist())
-                if np.array(_matrix(n, p.get(n, 0.0))) @ v0 @ v1 < math.cos(math.radians(ROLLT)):
+                if R @ v0 @ v1 < math.cos(math.radians(ROLLT)):
                     schief.add(sd)
     wege = [w for a, b, _, *via in m['seq'] for weg in ([a, *(via[0] if via else []), b],) for w in zip(weg, weg[1:]) if w[0] != w[1]]
     for sd in schief:

@@ -1487,7 +1487,10 @@ mv('ex-dumbbell-single-leg-hip-thrust', _HTS,
 
 # ---------- #2514 Sumo-Kreuzheben mit Kurzhantel ----------
 # Fersen 75 cm, Fußspitzen 40° außen; Knie 2 → 100° über den Fußspitzen, Rumpf 0 → 30° vor, Becken 10 cm zurück. Arme
-# gestreckt nach unten, beide Hände am Griff unter dem oberen Kopf; die Hantel hängt senkrecht.
+# gestreckt nach unten, beide Hände am Griff unter dem oberen Kopf; die Hantel hängt senkrecht, im Stand vor dem Becken.
+SD_VOR = 0.16
+
+
 def sd_pose(e):
     from ablauf_carry import _arm_len, arm_exact
     e = round(e, 4)
@@ -1496,8 +1499,8 @@ def sd_pose(e):
     m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
     L = _arm_len('R') - 1e-4
     for sd, sx in (('L', 1), ('R', -1)):
-        dx = abs(S[0][0] - m[0]) - 0.03
-        p = arm_exact(p, sd, [m[0] + sx * 0.03, m[1], m[2] - math.sqrt(L * L - dx * dx)], [sx * 0.6, 0.3, 0.0])
+        dx, vor = abs(S[0][0] - m[0]) - 0.03, SD_VOR * (1.0 - 0.7 * e)
+        p = arm_exact(p, sd, [m[0] + sx * 0.03, m[1] - vor, m[2] - math.sqrt(L * L - dx * dx - vor * vor)], [sx * 0.6, 0.3, 0.0])
     return p
 
 
