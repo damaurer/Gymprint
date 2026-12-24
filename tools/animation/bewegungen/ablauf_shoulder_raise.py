@@ -241,3 +241,35 @@ mv('ex-arm-raises-t-y-i', _ATY,
    soll={'OT': {'griffR': {'xyz': (None, None, 142), 'tol': 3}, 'ellbogenR': (2, 3)},
          'OY': {'griffR': {'xyz': (None, None, 188), 'tol': 4}, 'ellbogenR': (2, 3)},
          'OI': {'griffR': {'xyz': (None, None, 204), 'tol': 4}, 'ellbogenR': (2, 3)}})
+
+
+# ---------- #3233 Axe Hold ----------
+# Stand hüftbreit, zwei 5-kg-Kurzhanteln. Gestreckte Arme in 1,0 s seitlich auf Schulterhöhe (Griffe 141 cm), 3,4 s
+# ruhig halten (im Bild 5 s statt 30 s), in 0,6 s senken. Handflächen oben nach unten.
+def axh_pose(p, e):
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = adr_dir(sx, 'seite', e)
+        p = srh_arm(p, sd, d, srh_seitlich(d, -sx))
+    return p
+
+
+def axh_keys():
+    b = srh_stand()
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, axh_pose(b, 0.5 - 0.5 * math.cos(math.pi * f / 24))) for f in range(0, 24, 4)]
+    keys += [(24, 'O', axh_pose(b, 1.0)), (105, 'H', axh_pose(b, 1.0))]
+    keys += [(105 + f, 'D%d' % f, axh_pose(b, 0.5 + 0.5 * math.cos(math.pi * f / 15))) for f in (3, 6, 9, 12)]
+    return timed(keys, 120)
+
+
+_AXH, _AXH_KEYS = axh_keys()
+griffseite.FLAECHE['axe-hold'] = srh_seitlich
+mv('ex-axe-hold', _AXH,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Arme hängen gestreckt, je eine '
+    '5-kg-Kurzhantel neben dem Oberschenkel, Handflächen zum Körper.',
+    {'O': 'Arme gestreckt seitlich auf Schulterhöhe (T), Handflächen nach unten.',
+     'H': 'Position so lange wie möglich halten, Schultern unten, weiteratmen; dann kontrolliert senken.'},
+    'Arme waagrecht, Rumpf aufrecht, Schultern unten.', 'Arme sinken ab; Schultern zu den Ohren.'),
+   seq_of(_AXH_KEYS), {'cam': [0.0, -3.7, 1.30], 'target': [0.0, 0.0, 0.98], 'lens': 32},
+   props=srh_db('L', 0.27, 0.07, 0.052) + srh_db('R', 0.27, 0.07, 0.052),
+   soll={'O': {'griffR': {'xyz': (-77, None, 141), 'tol': 3}, 'griffL': {'xyz': (77, None, 141), 'tol': 3},
+               'ellbogenR': (2, 3)}})
