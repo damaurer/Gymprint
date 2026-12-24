@@ -2541,3 +2541,36 @@ mv('ex-front-raises-with-plates', _FRP,
    soll={'A': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-21, None, 90), 'tol': 3}},
          'O': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-21, None, 150), 'tol': 3}},
          'O2': {'griffR': {'xyz': (-21, None, 150), 'tol': 3}}})
+
+
+# ---------- #3285 Frontheben mit Langhantel ----------
+# Stand hüftbreit, leere Langhantel (20 kg) im Obergriff 48 cm. Arme leicht gebeugt (10°) im Kreisbogen um die Schultern von
+# knapp vor den Oberschenkeln (15° vor der Senkrechten) bis auf Augenhöhe (Stange 165 cm, Arme 110°).
+FRL_GX, FRL_W = 0.24, (15.0, 110.0)
+
+
+def srv_flaeche(h, sg, t=0.0):
+    """Obergriff beim Heben nach vorn: unten zum Körper, auf Schulterhöhe nach unten."""
+    return [0.0, -h[2], h[1]]
+
+
+def frl_pose(e):
+    from ablauf_carry import _grip
+    p = srv_arme(srh_stand(), FRL_W[0] + (FRL_W[1] - FRL_W[0]) * round(e, 4), FRL_GX, aussen=0.8)
+    a, b = _grip(p, 'L'), _grip(p, 'R')
+    return dict(p, **{'BB' + c: round((a[i] + b[i]) / 2, 4) for i, c in enumerate('xyz')})
+
+
+_FRL, _FRL_KEYS = _updown(frl_pose, 26, 5, 51)
+griffseite.FLAECHE['front-raises'] = srv_flaeche
+mv('ex-front-raises', _FRL,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Langhantel (20 kg) im Obergriff 48 cm vor den '
+    'Oberschenkeln, Ellbogen leicht gebeugt.',
+    {'O': 'Heben: Arme leicht gebeugt vor dem Körper, bis die Stange auf Augenhöhe ist; kurz halten.',
+     'D71': 'Langsam senken, bis die Stange wieder vor den Oberschenkeln ist.'},
+    'Rumpf.',
+    'Zurücklehnen.'),
+   seq_of(_FRL_KEYS), {'cam': [-3.35, -1.81, 1.30], 'target': [0.0, -0.25, 1.00], 'lens': 32},
+   props=G.langhantel('BB', scheibe=None),
+   soll={'A': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-24, None, 86), 'tol': 3}},
+         'O': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-24, None, 165), 'tol': 3}}})

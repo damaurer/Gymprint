@@ -1591,7 +1591,7 @@
   "motion": "m-front-raise-pullover"
  },
  "ex-front-raises": {
-  "motion": "m-front-raise-eye"
+  "motion": "a-front-raises"
  },
  "ex-front-raises-with-plates": {
   "motion": "a-front-raises-with-plates"
