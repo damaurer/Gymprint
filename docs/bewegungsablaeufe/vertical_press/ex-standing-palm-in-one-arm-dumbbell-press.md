@@ -13,11 +13,15 @@ Eine [Kurzhantel](../geraete/kurzhantel.md); [Schrägbank](../geraete/schraegban
 
 ## Ausgangsposition
 
-Stand; linke Hand an der Lehne; rechte Hantel vor der Schulter (142 cm), Handfläche nach innen, Ellbogen vorn 90°.
+Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; links neben der Figur die
+Schrägbank (Lehne 45°, steigt nach hinten), die linke Hand liegt oben auf dem Lehnenende (104 cm); rechte
+10-kg-Kurzhantel vor der Schulter (Griff 142 cm, 11 cm vor dem Schultergelenk), Hantelachse von vorn nach hinten,
+Handfläche nach innen, Ellbogen vorn außen unten, Unterarm fast senkrecht.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** 142 → 205 cm.
+1. **Drücken (0,0–1,0 s):** 142 → 205 cm, erst senkrecht, im oberen Drittel 9 cm zurück über die Schulter; Arm
+   gestreckt, Handfläche bleibt innen.
 2. **Oben (1,0–1,3 s).**
 3. **Absenken (1,3–3,0 s).**
 
@@ -25,7 +29,8 @@ Stand; linke Hand an der Lehne; rechte Hantel vor der Schulter (142 cm), Handfl�
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hantel | 142 cm | 205 cm | senkrecht |
+| Rechte Hantel | 142 cm, 11 cm vor dem Schultergelenk | 205 cm, über der Schulter | erst senkrecht, oben 9 cm zurück |
+| Linke Hand | 104 cm auf dem Lehnenende | unverändert | ruht |
 
 ## Bleibt ruhig
 

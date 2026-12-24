@@ -4055,7 +4055,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-standing-palm-in-one-arm-dumbbell-press": {
-  "motion": "m-db-press-neutral-one"
+  "motion": "a-standing-palm-in-one-arm-dumbbell-press"
  },
  "ex-standing-palms-in-dumbbell-press": {
   "motion": "m-db-press-neutral-stand"

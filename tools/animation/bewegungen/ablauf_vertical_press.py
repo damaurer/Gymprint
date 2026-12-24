@@ -4699,3 +4699,67 @@ mv('ex-standing-dumbbell-press', _SDB,
    props=ssp_props(),
    soll={'A': {'ellbogenR': (85, 95), 'griffR': {'xyz': (None, None, 176), 'tol': 3}, 'griffL': {'xyz': (None, None, 176), 'tol': 3}},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 5), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3417 Einarmiges Kurzhanteldrücken stehend im Neutralgriff ----------
+# Stand wie #3406 (st_body, hüftbreit, Knie 4°, Rumpf aufrecht); links neben der Figur eine Schrägbank (Lehne 45°,
+# steigt nach hinten), die linke Hand liegt oben auf dem Lehnenende. Rechte 10-kg-Kurzhantel vor der Schulter (Griff
+# 142 cm, 11 cm vor dem Schultergelenk), Hantelachse von vorn nach hinten, Handfläche nach innen, Ellbogen vorn unten;
+# drücken bis zum gestreckten Arm über der Schulter, Handfläche bleibt innen. 1,0 s hoch, 0,3 s oben, 1,7 s ab.
+SPI_LOW_Z, SPI_LOW_DY, SPI_LOW_DX = 1.42, 0.11, 0.03
+SPI_TOP_DIR = (0.04, -0.03, 1.0)
+SPI_BENCH_X, SPI_BENCH_Y0, SPI_BENCH_DEG = 0.50, -0.45, 45.0
+_SPI_END = (SPI_BENCH_Y0 + 0.86 * math.cos(math.radians(SPI_BENCH_DEG)),
+            0.44 + 0.85 * math.sin(math.radians(SPI_BENCH_DEG)))          # Oberfläche am oberen Lehnenende
+
+
+def spi_left(p):
+    """Linke Hand flach oben auf dem Lehnenende (Handballen auf der Kante, Finger nach hinten unten)."""
+    g = [SPI_BENCH_X - 0.04, _SPI_END[0] - 0.03, _SPI_END[1] + 0.035]
+    return CA['arm_exact'](p, 'L', g, [1.0, 0.3, -0.6])
+
+
+def spi_pose(e):
+    e = round(e, 4)
+    p = spi_left(_SSP_B0)
+    S = joint(_SSP_B0, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    lo = [S[0] + SPI_LOW_DX, S[1] - SPI_LOW_DY, SPI_LOW_Z]
+    d = [-SPI_TOP_DIR[0], SPI_TOP_DIR[1], SPI_TOP_DIR[2]]
+    n = math.sqrt(sum(c * c for c in d))
+    hi = [S[i] + L * d[i] / n for i in range(3)]
+    w = (e, e ** 2.5, e)                                    # erst senkrecht hoch, oben über die Schulter zurück
+    g = [lo[i] + (hi[i] - lo[i]) * w[i] for i in range(3)]
+    p = CA['arm_exact'](p, 'R', g, [-1.0, -0.3, -0.6])         # Ellbogen vorn außen, Unterarm fast senkrecht
+    return spi_grip(p)
+
+
+def spi_grip(p):
+    """Unterarm drehen, bis die Hantelachse möglichst genau von vorn nach hinten zeigt (Handfläche innen)."""
+    def score(d):
+        q = CA['twist_arms'](p, d, 'R')
+        a = HPR['dbb_axis'](q, 'R')
+        return abs(a[1]) - (0.0 if a[1] < 0 else 0.01)
+    best = max(range(-180, 180, 5), key=score)
+    best = max([best + d / 2 for d in range(-5, 6)], key=score)
+    return CA['twist_arms'](p, best, 'R')
+
+
+_SPI, _SPI_KEYS = _updown(spi_pose, 24, 7, 41)
+mv('ex-standing-palm-in-one-arm-dumbbell-press', _SPI,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; links neben der Figur eine '
+    'Schrägbank (Lehne 45°), die linke Hand liegt oben auf dem Lehnenende (104 cm); rechte 10-kg-Kurzhantel vor der '
+    'Schulter, Griff 142 cm, 11 cm vor dem Schultergelenk, Hantelachse von vorn nach hinten, Handfläche nach innen, '
+    'Ellbogen vorn außen unten.',
+    {'O': 'Drücken: die Hantel steigt senkrecht 142 → 205 cm, oben rückt sie über die Schulter; Arm gestreckt, '
+          'Handfläche bleibt innen.',
+     'O2': 'Oben kurz halten.',
+     'D39': 'Langsam zurück vor die Schulter.'},
+    'Rumpf, Becken, linke Hand auf der Lehne.',
+    'Seitneigen.'),
+   seq_of(_SPI_KEYS),
+   {'cam': [-1.8, -3.1, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=CA['db_in_hand']('R', total=SSP_LEN, head=SSP_HEAD, r_head=SSP_RHEAD)
+   + G.hantelbank(SPI_BENCH_DEG, 0.0, (SPI_BENCH_Y0, 0.44), SPI_BENCH_X),
+   soll={'A': {'griffR': {'xyz': (None, None, 142), 'tol': 3}},
+         'O': {'ellbogenR': (0, 5), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
