@@ -2679,3 +2679,31 @@ aok_mv('ex-elbow-circles', _EBC,
         'Oberarme.', 'Schultern kreisen mit.'),
        seq_of(_EBC_KEYS), {'cam': [-0.9, -2.9, 1.30], 'target': [0.0, 0.0, 1.27], 'lens': 62},
        soll={'A': {'ellbogenR': (90, 28), 'rumpf': (0, 3)}, 'K48': {'ellbogenR': (90, 28)}})
+
+
+# ---------- #3086 Ellbogen zurück ----------
+# Fingerspitzen an den Schläfen. Die Ellbogen schwenken von schräg vorn nach außen bis hinter die Kopfebene, die
+# Schulterblätter ziehen zusammen; die Fingerspitzen bleiben am Helm.
+ELB_POL, ELB_BLATT = (46.0, 112.0), (-14.0, 18.0)
+
+
+def elb_pose(e):
+    from ablauf_lib import carried
+    e = round(e, 4)
+    p = HP['retract'](SR['srh_stand'](), ELB_BLATT[0] + (ELB_BLATT[1] - ELB_BLATT[0]) * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = carried(p, 'head', (sx * 0.160, -0.035, 1.655))
+        w = math.radians(ELB_POL[0] + (ELB_POL[1] - ELB_POL[0]) * e)
+        p = aok_arm(p, sd, t, (-sx * 0.42, 0.35 - 0.65 * e, 0.8), (-sx * 1.0, 0.0, -0.4),
+                    (sx * math.sin(w), -math.cos(w), -0.1), bis=1.0)
+    return p
+
+
+_ELB, _ELB_KEYS = mob_halten(elb_pose)
+aok_mv('ex-elbows-back', _ELB,
+       ('Stand hüftbreit, Knie locker, Rumpf aufrecht; Fingerspitzen an den Schläfen, Ellbogen nach vorn.',
+        {'O': 'Die Ellbogen ziehen 35 cm nach hinten bis hinter die Kopfebene, Schulterblätter zusammen; halten.',
+         'D130': 'Langsam zurück nach vorn.'},
+        'Kopf.', 'Kopf nach vorn.'),
+       seq_of(_ELB_KEYS), {'cam': [-1.5, -1.9, 2.00], 'target': [0.0, 0.0, 1.48], 'lens': 58},
+       soll={'A': {'rumpf': (4, 3)}, 'O': {'rumpf': (-5, 3)}, 'Weg': {'ellbogenR': ('A', 'O', (None, -35, None))}})
