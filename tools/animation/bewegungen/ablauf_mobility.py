@@ -6966,3 +6966,60 @@ aok_mv('ex-seated-front-deltoid', _H3174,
        props=[G.matte((0.0, -0.10), 'y')],
        soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)}, 'O': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)},
              'Weg': {'hueftR': ('A', 'O', (0, 15, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3175 Gesäßdehnung im Sitzen ----------
+# Langsitz, rechter Fuß außen neben dem linken Knie. Der Fuß bleibt stehen, das rechte Knie kippt um die Achse Hüfte–Sprunggelenk
+# 15 cm nach links hinten zur Brust; der linke Arm legt sich außen um das Knie und zieht.
+H3175_FUSS = (0.185, -0.43, 0.088)
+H3175_KNIE = (-18.0, 9.0)                         # Kippung des rechten Knies aus der Senkrechten (Grad)
+
+
+def h3175_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.10), -3.0, head=0.0)
+    H, L = joint(p, 'thighL'), CX['_blen']('thighL') + CX['_blen']('shinL') - 3e-4
+    p = aok_bein(p, 'L', [0.075, H[1] - math.sqrt(L * L - (0.075 - H[0]) ** 2 - (H[2] - 0.075) ** 2), 0.075], (0.0, 0.0, 1.0))
+    H = np.array(joint(p, 'thighR'))
+    d = np.array(H3175_FUSS) - H
+    d /= np.linalg.norm(d)
+    oben = np.array([0.0, 0.0, 1.0]) - d[2] * d
+    oben /= np.linalg.norm(oben)
+    quer = np.cross(d, oben)
+    quer = quer if quer[0] > 0 else -quer                                        # nach links hinten, zur linken Brust
+    w = math.radians(H3175_KNIE[0] + (H3175_KNIE[1] - H3175_KNIE[0]) * e)
+    p = aok_bein(p, 'R', H3175_FUSS, math.cos(w) * oben + math.sin(w) * quer)
+    p = mob_fuss(p, 'R', [0.18, -0.97, -0.15], [0.0, 0.0, -1.0])
+    K, F = np.array(joint(p, 'shinR')), np.array(joint(p, 'footR'))
+    s_ = (F - K) / np.linalg.norm(F - K)
+    vorn = -d - (-d @ s_) * s_                                                   # vom Schienbein weg nach vorn
+    vorn = -vorn / np.linalg.norm(vorn)
+    aussen = np.cross(s_, vorn)
+    aussen = aussen if aussen[0] < 0 else -aussen
+    # linke Hand: anfangs vorn oben auf dem Knie, dann außen herum
+    v = min(1.0, e / 0.8)
+    v = v * v * (3 - 2 * v)
+    a = math.radians(20.0 + 65.0 * v)
+    n = math.cos(a) * vorn + math.sin(a) * aussen
+    t = -math.sin(a) * vorn + math.cos(a) * aussen
+    p = aok_arm(p, 'L', K + 0.055 * s_ + 0.080 * n, t + 0.15 * s_, -n, (0.9, -0.6, -0.5))
+    p['faustL'] = 0.25
+    S = np.array(joint(p, 'upperarmR'))
+    return aok_arm(p, 'R', [S[0] - 0.05, H3175_HAND, 0.050], (-0.45, 1.0, -0.12), (0.0, 0.0, -1.0), (-0.6, 1.0, 0.0), bis=0.0)
+
+
+H3175_HAND = 0.21                                 # rechtes Handgelenk hinter den Hüftgelenken
+
+_H3175, _H3175_KEYS = mob_halten(h3175_pose)
+aok_mv('ex-seated-glute', _H3175,
+       ('Sitz auf der Matte, linkes Bein gestreckt, rechter Fuß außen neben dem linken Knie aufgestellt; rechte Hand hinter dem '
+        'Gesäß am Boden, linke Hand am rechten Knie.',
+        {'U21': 'Der linke Arm legt sich außen um das rechte Knie und zieht es zur linken Brust.',
+         'O': 'Rechtes Knie 15 cm näher an der Brust, Oberkörper aufrecht; halten, Dehnung im rechten Gesäß.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rücken gerade, rechter Fuß am Boden, linkes Bein gestreckt.', 'Rundrücken.'),
+       seq_of(_H3175_KEYS), {'cam': [-2.1, -2.1, 0.60], 'target': [0.0, -0.20, 0.38], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.35), 'y')],
+       soll={'A': {'rumpf': (-3, 3), 'knieL': (0, 4)}, 'O': {'rumpf': (-3, 3), 'knieL': (0, 4)},
+             'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})

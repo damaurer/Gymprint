@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Sitz am Boden, linkes Bein gestreckt; rechter Fuß außen neben dem linken Knie aufgestellt; rechte Hand hinter dem Gesäß.
+Sitz am Boden, linkes Bein gestreckt; rechter Fuß außen neben dem linken Knie aufgestellt; rechte Hand hinter dem Gesäß, linke Hand am rechten Knie.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Sitz am Boden, linkes Bein gestreckt; rechter Fuß außen neben dem linken Knie 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | über dem Fuß | 15 cm zur Brust | schräg nach links |
+| Rechtes Knie | 20 cm rechts vom Fuß | 15 cm zur Brust | schräg nach links hinten, der Fuß bleibt stehen |
 
 ## Bleibt ruhig
 
