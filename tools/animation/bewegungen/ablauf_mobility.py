@@ -1826,3 +1826,70 @@ mv('ex-chest-and-front-of-shoulder-stretch', _CFS,
    seq_of(_CFS_KEYS), {'cam': [-2.85, 1.70, 1.35], 'target': [0.0, 0.1, 0.95], 'lens': 32},
    props=[G.rohr('p:SA', 'p:SB', 0.014, '#B98A55')],
    soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 4)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (-4, 3)}})
+
+
+# ---------- #3067 Brustdehnung auf dem Gymnastikball ----------
+# Kniestand, Oberkörper weit vorgeneigt, linke Hand am Boden. Der rechte Arm liegt gestreckt seitlich auf dem Ball (Unterarm
+# und Hand). Der Oberkörper sinkt 20 cm und dreht nach links; der Arm schwenkt um den Ball nach oben, dafür rückt die
+# Schulter etwas vom Ball weg.
+CSB_R, CSB_ARM, CSB_AUF = 0.325, 0.045, 0.50     # Ball, halbe Dicke des Unterarms, Auflage auf der Armlänge
+CSB_Z, CSB_BALL, CSB_ROLL = (0.578, 0.378), [0.0, 0.0], 14.0
+
+
+def csb_rumpf(hx, lean, rolle):
+    from ablauf_lib import turn_about
+    hy = -0.02
+    p = CX['body']((hx, hy, 0.05 + math.sqrt(0.449 ** 2 - hy * hy - hx * hx)), lean, head=lean + 6.0)
+    H, C = joint(p, 'root'), joint(p, 'neck')
+    ax = [C[i] - H[i] for i in range(3)]
+    p = turn_about(p, ['spine'], ax, rolle * 0.4)
+    return turn_about(p, CF['UPPER'], ax, rolle)
+
+
+def csb_pose(e):
+    import armdrehung as A
+    import numpy as np
+    e = round(e, 4)
+    z, r = CSB_Z[0] + (CSB_Z[1] - CSB_Z[0]) * e, CSB_R + CSB_ARM
+    D = math.hypot(CSB_AUF, r)
+    dx = math.sqrt(D * D - (z - CSB_R) ** 2)       # Schulter – Ballmitte, sodass der Arm den Ball berührt
+    hx, lean = 0.0, 80.0
+    for _ in range(4):
+        lean = _bis(lambda a: z - joint(csb_rumpf(hx, a, CSB_ROLL * e), 'upperarmR')[2], 55.0, 125.0)
+        if CSB_BALL[0]:
+            hx += CSB_BALL[0] + dx - joint(csb_rumpf(hx, lean, CSB_ROLL * e), 'upperarmR')[0]
+    p = csb_rumpf(hx, lean, CSB_ROLL * e)
+    for sd, x in (('L', 0.09), ('R', -0.09)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [x - H[0], -H[1], 0.05 - H[2]])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 1.0, 0.0])
+        p = mob_fuss(p, sd, [0.0, 1.0, -0.12], [0.0, 0.0, 1.0])
+    S = np.array(joint(p, 'upperarmR'))
+    if not CSB_BALL[0]:
+        CSB_BALL[:] = [float(S[0]) - dx, float(S[1])]
+    dy = CSB_BALL[1] - S[1]
+    w = math.asin(r / D) - math.asin((z - CSB_R) / D)
+    u = A._norm(np.array([-math.cos(w), dy / CSB_AUF, math.sin(w)]))
+    unten = np.array([-math.sin(w), 0.0, -math.cos(w)])
+    p['upperarmR'] = A._lage('upperarmR', u, np.array([0.0, -1.0, 0.0]))
+    p['forearmR'] = A._lage('forearmR', u, A._norm(np.array([0.0, -1.0, 0.0]) + 0.8 * unten))
+    hw = w - math.radians(30.0)
+    p['handR'] = A._lage('handR', np.array([-math.cos(hw), 0.0, math.sin(hw)]), np.array([-math.sin(hw), 0.0, -math.cos(hw)]))
+    p = aok_arm(p, 'L', CSB_HAND, (0.12, -1.0, -0.12), (0.0, 0.0, -1.0), (1.0, 0.55, 0.3), bis=0.0)
+    return p
+
+
+CSB_HAND = (0.20, -0.46, 0.033)
+_CSB, _CSB_KEYS = mob_halten(csb_pose)
+aok_mv('ex-chest-stretch-on-stability-ball', _CSB,
+       ('Kniestand neben dem Ball, Oberkörper weit vorgeneigt, linke Hand unter der Schulter am Boden; rechter Arm gestreckt '
+        'zur Seite, Unterarm und Hand auf dem Ball.',
+        {'U21': 'Der Oberkörper sinkt und dreht leicht nach links, der linke Ellbogen beugt.',
+         'O': 'Rechte Schulter 20 cm tiefer; halten, Dehnung vorn in der rechten Brust und Schulter.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Arm auf dem Ball, Ball, Knie und linke Hand am Platz.', 'Ball rollt weg.'),
+       seq_of(_CSB_KEYS),
+       {'cam': [1.25, -2.75, 1.25], 'target': [-0.2, 0.0, 0.40], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.12, 0.05), 'y'), {'t': 'ball', 'r': CSB_R, 'loc': [CSB_BALL[0], CSB_BALL[1], CSB_R], 'color': '#7C8494'}],
+       ground='clamp',
+       soll={'A': {'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (0, 4)}, 'Weg': {'schulterR': ('A', 'O', (None, None, -20))}})
