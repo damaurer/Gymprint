@@ -2244,3 +2244,52 @@ mv('ex-external-rotation', _ERS,
    soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
          'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 48), 'tol': 2}},
          'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3277 Face Pulls mit Widerstandsband ----------
+# Stand 1 m vor dem Pfosten, gelbgrünes Band auf 170 cm darum gelegt, je ein Ende im Neutralgriff. Aus gestreckten Armen
+# wandern die Fäuste auf 170 cm waagrecht zum Gesicht und auseinander; die Ellbogen laufen nach außen hinten bis auf
+# Schulterhöhe hinter die Körperebene, die Unterarme drehen dabei nach oben. Fäuste neben den Ohren, 52 cm auseinander.
+FPB_ANKER, FPB_FARBE = [0.0, -1.0, 1.70], '#B4D42A'
+FPB_A, FPB_B = (0.10, -0.535, 1.70), (0.26, 0.06, 1.70)
+
+
+def fpb_pose(e):
+    e = round(e, 4)
+    p = HP['retract'](srh_stand(), 10.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        x, y, z = (a + (b - a) * e for a, b in zip(FPB_A, FPB_B))
+        p = CA['arm_exact'](p, sd, [sx * x, y, z], [sx * 1.0, 0.35 * e, -0.55])
+        p = srh_hand(p, sd, fpb_flaeche)
+    return p
+
+
+def fpb_flaeche(h, sg, t=0.0):
+    """Neutralgriff: Handflächen zueinander, oben zum Kopf."""
+    return [sg, 0.0, 0.0]
+
+
+def fpb_props():
+    x, y, z = FPB_ANKER
+    out = aro_pfosten(x, y, 2.10) + [G.rohr([x, y, z - 0.012], [x, y, z + 0.012], 0.044, FPB_FARBE)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        steg, (ende,) = band_faust(sd, (1,), FPB_FARBE)
+        out += [steg, dict(G.rohr([x + sx * 0.03, y + 0.03, z], ende, 0.009, FPB_FARBE), frei=True)]
+    return out
+
+
+griffseite.FLAECHE['face-pulls-with-yellow-green-band'] = fpb_flaeche
+_FPB, _FPB_KEYS = _updown(fpb_pose, 24, 10, 43)
+mv('ex-face-pulls-with-yellow-green-band', _FPB,
+   ('Stand hüftbreit 1 m vor dem Pfosten, Band auf Gesichtshöhe (170 cm) darum gelegt; je ein Bandende im Neutralgriff, '
+    'Arme gestreckt nach vorn oben, Band gespannt.',
+    {'O': 'Zum Gesicht ziehen: Ellbogen weit außen auf Schulterhöhe und hinter dem Körper, Unterarme nach oben gedreht, '
+          'Fäuste neben den Ohren (52 cm auseinander), Schulterblätter zusammen; kurz halten.',
+     'D67': 'Langsam zurück, bis die Arme wieder gestreckt sind.'},
+    'Rumpf aufrecht.',
+    'Zurücklehnen.'),
+   seq_of(_FPB_KEYS),
+   {'cam': [-2.3, -2.6, 1.90], 'target': [0.0, -0.30, 1.05], 'lens': 32},
+   props=fpb_props(),
+   soll={'A': {'ellbogenR': (4, 6), 'rumpf': (0, 3), 'griffR': {'xyz': (-10, 53, 170), 'tol': 2}},
+         'O': {'rumpf': (0, 3), 'griffR': {'xyz': (-26, -6, 170), 'tol': 2}}})

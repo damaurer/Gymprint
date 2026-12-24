@@ -1444,7 +1444,7 @@
   "motion": "m-tri-skull"
  },
  "ex-face-pulls-with-yellow-green-band": {
-  "motion": "m-face-pull-band"
+  "motion": "a-face-pulls-with-yellow-green-band"
  },
  "ex-facepull": {
   "motion": "m-face-pull-cable"
