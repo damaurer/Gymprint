@@ -6384,3 +6384,51 @@ aok_mv('ex-pyramid', _H3162,
        props=[{'t': 'ball', 'r': H3162_R, 'pt': 'BM', 'color': '#7C8494'}],
        soll={'A': {'knieR': (0, 5), 'rumpf': (77, 5), 'ellbogenR': (0, 14)},
              'O': {'knieR': (0, 5), 'rumpf': (101, 5), 'ellbogenR': (0, 14)}, 'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3163 Quadrizepsdehnung ----------
+# Stand vor der Wand, linke Hand daran. Die rechte Ferse geht um das Knie zum Gesäß, die rechte Hand fasst unterwegs den Fußrücken
+# und zieht die letzten Grad; das Knie bleibt neben dem linken.
+H3163_W, H3163_GRIFF, H3163_WAND = (5.0, 138.0, 149.0), 0.72, 0.50
+
+
+def h3163_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    b = min(1.0, e / H3163_GRIFF)
+    b = b * b * (3 - 2 * b)
+    zug = max(0.0, (e - H3163_GRIFF) / (1 - H3163_GRIFF))
+    p = SR['srh_stand']()
+    p = HP['retract'](p, 8.0 * b)
+    p = aok_arm(p, 'L', (0.16, -H3163_WAND + 0.020, 1.32), (0.05, -0.13, 1.0), (0.0, -1.0, 0.0), (0.45, 0.2, -1.0))
+    w = math.radians(H3163_W[0] + (H3163_W[1] - H3163_W[0]) * b + (H3163_W[2] - H3163_W[1]) * zug)
+    s_, rist = np.array([0.0, math.sin(w), -math.cos(w)]), np.array([0.0, -math.cos(w), -math.sin(w)])
+    K0 = np.array(joint(p, 'shinR'))
+    H = np.array(joint(p, 'thighR'))
+    v = np.array([-0.095, 0.0 * b + K0[1] * (1 - b), K0[2]]) - H
+    K = H + CX['_blen']('thighR') * v / np.linalg.norm(v)
+    if b:
+        q = aok_bein(p, 'R', K + CX['_blen']('shinR') * s_, np.array([0.0, -1.0, 0.0]) if w < 1.5 else np.array([0.0, -1.0, -0.6]))
+        a = math.radians(90.0 * min(1.0, 1.6 * b))           # Fuß streckt beim Anheben
+        zehen = math.cos(a) * rist + math.sin(a) * s_ + 0.12 * rist * b
+        p = mob_fuss(q, 'R', zehen, np.cross([1.0, 0.0, 0.0], zehen) * -1.0)
+    A_, S = np.array(joint(p, 'footR')), np.array(joint(p, 'upperarmR'))
+    fuss = A_ + 0.060 * s_ + 0.056 * rist
+    ruhe = np.array([S[0] - 0.045, S[1] - 0.02, S[2] - 0.60])
+    bogen = math.sin(math.pi * b)
+    ziel = (1 - b) * ruhe + b * fuss + np.array([-0.10, 0.05, 0.0]) * bogen
+    h = (1 - b) * np.array([0.0, -0.05, -1.0]) + b * np.array([0.55, 0.45, -0.70])
+    f = (1 - b) * np.array([1.0, 0.0, 0.0]) - b * rist
+    p = aok_arm(p, 'R', ziel, h, f, (-0.5, 1.0, 0.0))
+    return dict(p, faustR=round(0.15 + 0.5 * max(0.0, (b - 0.7) / 0.3), 3))
+
+
+_H3163, _H3163_KEYS = mob_halten(h3163_pose)
+aok_mv('ex-quad-stretch', _H3163,
+       ('Stand vor der Wand, Füße hüftbreit, Knie locker, Rumpf aufrecht; linke Hand an der Wand, rechter Arm hängt.',
+        {'U21': 'Die rechte Ferse geht zum Gesäß, die rechte Hand fasst den Fußrücken.',
+         'O': 'Ferse am Gesäß, rechtes Knie neben dem linken nach unten; halten, Dehnung vorn am rechten Oberschenkel.',
+         'D132': 'Lösen, Fuß langsam zurück auf den Boden.'},
+        'Standbein, Oberkörper aufrecht, Hand an der Wand.', 'Knie wandert nach vorn; Hohlkreuz.'),
+       seq_of(_H3163_KEYS), {'cam': [-3.4, 0.35, 0.90], 'target': [0.0, -0.05, 0.88], 'lens': 36}, props=wdw_wand(H3163_WAND),
+       soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3), 'knieR': (149, 4)}, 'Weg': {'knieR': ('A', 'O', (None, 0, None))}})
