@@ -8970,28 +8970,28 @@
       "webm": "clip-abc61fe4-626496bf.webm"
     },
     "ex-seated-dumbbell-inner-biceps-curl": {
-      "bytes": 23390,
-      "durationMs": 2000,
-      "poster": "clip-8395e61b-5ae74985.webp",
+      "bytes": 35657,
+      "durationMs": 3000,
+      "poster": "clip-cd637b93-9fee4598.webp",
       "size": 480,
-      "video": "clip-8395e61b-16abe2f4.mp4",
-      "webm": "clip-8395e61b-dcfba12e.webm"
+      "video": "clip-cd637b93-4f45e643.mp4",
+      "webm": "clip-cd637b93-d3e50d8e.webm"
     },
     "ex-seated-dumbbell-palms-down-wrist-curl": {
-      "bytes": 16097,
-      "durationMs": 2000,
-      "poster": "clip-62cda6ea-4506c15d.webp",
+      "bytes": 32186,
+      "durationMs": 3000,
+      "poster": "clip-5bee0344-570a7bf6.webp",
       "size": 480,
-      "video": "clip-62cda6ea-340cfc80.mp4",
-      "webm": "clip-62cda6ea-06ccad2f.webm"
+      "video": "clip-5bee0344-be635554.mp4",
+      "webm": "clip-5bee0344-ad932bf9.webm"
     },
     "ex-seated-dumbbell-palms-up-wrist-curl": {
-      "bytes": 16097,
-      "durationMs": 2000,
-      "poster": "clip-62cda6ea-4506c15d.webp",
+      "bytes": 33571,
+      "durationMs": 3000,
+      "poster": "clip-fb66cb94-d2de5472.webp",
       "size": 480,
-      "video": "clip-62cda6ea-340cfc80.mp4",
-      "webm": "clip-62cda6ea-06ccad2f.webm"
+      "video": "clip-fb66cb94-967d9b8e.mp4",
+      "webm": "clip-fb66cb94-95b3c6be.webm"
     },
     "ex-seated-dumbbell-press": {
       "bytes": 26142,
@@ -9122,20 +9122,20 @@
       "webm": "clip-dc4ed16b-45c53ee4.webm"
     },
     "ex-seated-one-arm-dumbbell-palms-down-wrist-curl": {
-      "bytes": 12640,
-      "durationMs": 2000,
-      "poster": "clip-039e41d4-2cb95f31.webp",
+      "bytes": 25550,
+      "durationMs": 3000,
+      "poster": "clip-0d5e9d8d-c973912e.webp",
       "size": 480,
-      "video": "clip-039e41d4-c3755163.mp4",
-      "webm": "clip-039e41d4-5969372e.webm"
+      "video": "clip-0d5e9d8d-79d32fb4.mp4",
+      "webm": "clip-0d5e9d8d-57425643.webm"
     },
     "ex-seated-one-arm-dumbbell-palms-up-wrist-curl": {
-      "bytes": 12640,
-      "durationMs": 2000,
-      "poster": "clip-039e41d4-2cb95f31.webp",
+      "bytes": 25946,
+      "durationMs": 3000,
+      "poster": "clip-b8753aa9-75b3b534.webp",
       "size": 480,
-      "video": "clip-039e41d4-c3755163.mp4",
-      "webm": "clip-039e41d4-5969372e.webm"
+      "video": "clip-b8753aa9-c44db052.mp4",
+      "webm": "clip-b8753aa9-a888673d.webm"
     },
     "ex-seated-overhead-stretch": {
       "bytes": 37588,
@@ -9146,20 +9146,20 @@
       "webm": "clip-26f19f64-bed7cbfb.webm"
     },
     "ex-seated-palm-up-barbell-wrist-curl": {
-      "bytes": 17174,
-      "durationMs": 2000,
-      "poster": "clip-d0253fee-99990bfc.webp",
+      "bytes": 31344,
+      "durationMs": 3000,
+      "poster": "clip-b186d4de-16b67234.webp",
       "size": 480,
-      "video": "clip-d0253fee-72d2c7ec.mp4",
-      "webm": "clip-d0253fee-2fe11a24.webm"
+      "video": "clip-b186d4de-35cdd5f6.mp4",
+      "webm": "clip-b186d4de-905a2e15.webm"
     },
     "ex-seated-palms-down-barbell-wrist-curl": {
-      "bytes": 17174,
-      "durationMs": 2000,
-      "poster": "clip-d0253fee-99990bfc.webp",
+      "bytes": 30709,
+      "durationMs": 3000,
+      "poster": "clip-2bb5f6ac-95f0a455.webp",
       "size": 480,
-      "video": "clip-d0253fee-72d2c7ec.mp4",
-      "webm": "clip-d0253fee-2fe11a24.webm"
+      "video": "clip-2bb5f6ac-5c8ddb75.mp4",
+      "webm": "clip-2bb5f6ac-9422f8c4.webm"
     },
     "ex-seated-pancake-good-morning": {
       "bytes": 31132,
@@ -9194,12 +9194,12 @@
       "webm": "clip-1f58c428-1fefbb16.webm"
     },
     "ex-seated-two-arm-palms-up-low-pulley-wrist-curl": {
-      "bytes": 15374,
-      "durationMs": 2000,
-      "poster": "clip-a0cb35e7-551fa489.webp",
+      "bytes": 34898,
+      "durationMs": 3000,
+      "poster": "clip-b967a50e-191e963a.webp",
       "size": 480,
-      "video": "clip-a0cb35e7-9e1b1eb4.mp4",
-      "webm": "clip-a0cb35e7-91bbfee1.webm"
+      "video": "clip-b967a50e-ca679db1.mp4",
+      "webm": "clip-b967a50e-b8895fcf.webm"
     },
     "ex-seated-v-grip-row": {
       "bytes": 28161,
