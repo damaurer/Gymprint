@@ -222,3 +222,34 @@ mb_mv('ex-standing-hip-flexors', _SHX,
         'D132': 'Langsam zurück in die Ausgangsposition.'},
        'Oberkörper aufrecht, linker Fuß flach, rechtes Bein gestreckt.', 'Hohlkreuz.'),
       seq_of(_SHX_KEYS), mb_profil(1.0, 0.25, 0.85), soll=SFX_SOLL)
+
+
+# ---------- #3201 Bizepsdehnung im Stehen ----------
+# Hände hinter dem Rücken verschränkt, Arme gestreckt. Die Hände steigen vom Gesäß auf 100 cm, 28 cm hinter dem Gesäß.
+SBS_HAND = ((0.17, 0.82), (0.43, 1.00))            # Mitte der Hände (hinten, hoch)
+
+
+def sbs_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = MO['HP']['retract'](SR['srh_stand'](), 6.0 + 14.0 * e)
+    a, b = (np.array([0.0, *v]) for v in SBS_HAND)
+    m = np.array(joint(p, 'upperarmL')) * [0, 1, 1]
+    d = mb_mische(a - m, b - m, e)
+    n = np.array([0.0, -abs(d[2]), -d[1]])          # Handflächen erst zum Gesäß, dann nach unten
+    for sd, (g, h) in mb_gefaltet(p, m + d, 0.9 * d, n, versatz=0.016 * n).items():
+        sx = 1 if sd == 'L' else -1
+        p = aok_arm(p, sd, g, h, n, (sx * 1.0, 0.4, 0.0))
+        p['faust' + sd] = 0.35
+    return p
+
+
+_SBS, _SBS_KEYS = mob_halten(sbs_pose)
+mb_mv('ex-standing-biceps-stretch', _SBS,
+      ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Hände hinter dem Gesäß verschränkt, Arme gestreckt.',
+       {'U21': 'Die gestreckten Arme heben sich nach hinten oben, die Handflächen drehen nach unten.',
+        'O': 'Hände 100 cm hoch hinter dem Körper; halten, Dehnung vorn in Armen, Schultern und Brust.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Oberkörper aufrecht.', 'Vorbeugen.'),
+      seq_of(_SBS_KEYS), mb_profil(1.10, 0.10, 0.95),
+      soll={'A': {'rumpf': (0, 3), 'ellbogenR': (0, 12)}, 'O': {'rumpf': (0, 6), 'ellbogenR': (0, 12), 'griffR': (None, None, 100)}})
