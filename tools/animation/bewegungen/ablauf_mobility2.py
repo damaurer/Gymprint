@@ -710,3 +710,33 @@ mb_mv('ex-spinal-stretch', _SPS,
       seq_of(_SPS_KEYS), {'cam': [-0.5, -3.0, 0.95], 'target': [0.0, -0.1, 0.42], 'lens': 34, 'knoechel': (0.07, 0.03)},
       props=[G.matte((0.0, -0.40), 'y')],
       soll={'A': {'knieL': (2, 4), 'rumpf': (0, 3)}, 'O': {'knieL': (2, 4), 'rumpf': (0, 4)}, 'Weg': {'knieR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3203 Quadrizeps-Dehnung mit erhöhtem Fuß ----------
+SEQ_FUSS = (-0.10, 0.665, 0.495)                     # rechtes Sprunggelenk, Fußrücken auf dem Polster
+
+
+def seq_pose(e):
+    from ablauf_lib import turn
+    e = round(e, 4)
+
+    def stand(z):
+        q = CX['body']((0.0, 0.02, z), 0.0, head=0.0)
+        q = turn(q, ['root'], -7.0 * e, 'x')
+        q = aok_bein(q, 'L', (0.10, 0.0, 0.088), (0.0, -1.0, 0.0))
+        return dict(q, footL=dir_to('footL', SOHLE))
+    p = stand(_bis(lambda z: 6.0 + 24.0 * e - mb_knie(stand(z), 'L'), 0.70, 0.96))
+    p = aok_bein(p, 'R', SEQ_FUSS, (0.0, -0.6, -1.0))
+    p = mob_fuss(p, 'R', [0.0, 1.0, -0.12], [0.0, 0.12, 1.0])
+    return LU['hands_on_hips'](p)
+
+
+_SEQ, _SEQ_KEYS = mob_halten(seq_pose)
+mb_mv('ex-standing-elevated-quad-stretch', _SEQ,
+      ('Stand mit dem Rücken zur Bank, rechter Fußrücken auf dem Polster hinter dem Körper, linkes Bein fast gestreckt, Hände an den '
+       'Hüften.',
+       {'O': 'Linkes Knie beugt auf 30°, das Becken rollt ein, das rechte Knie sinkt nach unten; halten, Dehnung vorn rechts.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Oberkörper aufrecht, linker Fuß flach, rechter Fuß auf der Bank.', 'Hohlkreuz.'),
+      seq_of(_SEQ_KEYS), mb_profil(0.80, 0.25, 0.85), props=G.flachbank(0.0, 0.70 + 0.145, laengs='x'),
+      soll={'A': {'knieL': (6, 3), 'rumpf': (0, 3)}, 'O': {'knieL': (30, 3), 'rumpf': (0, 4)}})
