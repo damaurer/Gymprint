@@ -3507,7 +3507,7 @@
   "motion": "a-shoulder-press-on-multi-press"
  },
  "ex-shoulder-press-with-bands": {
-  "motion": "m-band-press-stand"
+  "motion": "a-shoulder-press-with-bands"
  },
  "ex-shoulder-raise": {
   "motion": "m-shrug-mob"

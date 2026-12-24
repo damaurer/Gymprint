@@ -4101,3 +4101,87 @@ mv('ex-shoulder-press-on-multi-press', _SMP,
    props=smp_props(),
    soll={'A': {'ellbogenR': (10, 3), 'knieR': (90, 3)},
          'O': {'griffR': {'xyz': (None, None, 120), 'tol': 2}}})
+
+
+# ---------- #3409 Schulterdrücken mit Widerstandsband ----------
+# Stand wie #3380 (st_body, Sprunggelenke 30 cm, Knie 4°), langes Loop-Band (schwarz, mittel, flach 104 cm) mittig
+# unter beiden Fußballen, die Schlaufenenden in den Fäusten. Fäuste vor den Schultern, Handflächen nach vorn,
+# Unterarme senkrecht, Oberarme 50° unter der Waagerechten nach außen vorn (Fäuste dann 154 cm hoch); drücken bis zum
+# gestreckten Arm über der Schulter (Fäuste leicht innen), das Band dehnt sich gerade zwischen Fuß und Faust.
+SBP_UPPER = 50.0                                         # Oberarm unten: Grad unter der Waagerechten
+SBP_OUT, SBP_FWD = 0.8, 0.6                              # Richtung des Oberarms in der Waagerechten
+SBP_TOP_DIR = (-0.06, -0.03, 1.0)                        # gestreckter Arm, oben leicht innen und vor
+SBP_BAND = '#16181D'
+_SBP_B0 = OL['st_body'](AKP_KNEE, 0.0, AKP_X, AKP_OUT)
+
+
+def sbp_low():
+    """Faust relativ zum Schultergelenk: Oberarm SBP_UPPER° nach unten außen vorn, Unterarm senkrecht darüber."""
+    from lib import fk
+    f = fk(_SBP_B0, ROOT0)
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(_SBP_B0, 'upperarm' + sd)
+        E = f['forearm' + sd][0]
+        h0, h1 = f['hand' + sd]
+        g = [h0[i] + 0.45 * (h1[i] - h0[i]) for i in range(3)]
+        lu, lf = math.dist(S, E), math.dist(E, g)
+        a = math.radians(SBP_UPPER)
+        hd = lu * math.cos(a)
+        out[sd] = [round(sx * hd * SBP_OUT, 4), round(-hd * SBP_FWD, 4), round(lf - lu * math.sin(a), 4)]
+    return out
+
+
+SBP_LOW = sbp_low()
+
+
+def sbp_pose(e):
+    e = round(e, 4)
+    p = dict(_SBP_B0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        lo = SBP_LOW[sd]
+        d = [sx * SBP_TOP_DIR[0], SBP_TOP_DIR[1], SBP_TOP_DIR[2]]
+        n = math.sqrt(sum(c * c for c in d))
+        hi = [L * c / n for c in d]
+        g = [S[i] + lo[i] + (hi[i] - lo[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, g, [sx * SBP_OUT, -SBP_FWD, -0.5])
+        p = HPR['dbb_grip'](p, sd, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0))
+    return p
+
+
+def sbp_feet():
+    from lib import fk
+    f = fk(_SBP_B0, ROOT0)
+    out = {}
+    for sd in 'LR':
+        a, b = f['foot' + sd]
+        out[sd] = [round(a[0] + 0.6 * (b[0] - a[0]), 4), round(a[1] + 0.6 * (b[1] - a[1]), 4), 0.004]
+    return out
+
+
+def sbp_props():
+    ft = sbp_feet()
+    out = [G.rohr(ft['L'], ft['R'], 0.011, SBP_BAND)]
+    for sd in 'LR':
+        out.append(G.rohr(ft[sd], 'hand' + sd, 0.011, SBP_BAND))
+    return out
+
+
+_SBP, _SBP_KEYS = _updown(sbp_pose, 24, 7, 41)
+mv('ex-shoulder-press-with-bands', _SBP,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; langes Loop-Band (schwarz) '
+    'mittig unter beiden Fußballen, die Enden in den Fäusten; Fäuste vor den Schultern auf %d cm, Handflächen nach '
+    'vorn, Unterarme senkrecht, Ellbogen außen vorn unter den Fäusten.' % round((SBP_LOW['R'][2] + 1.445) * 100),
+    {'O': 'Drücken: Fäuste nach oben bis zum gestreckten Arm über der Schulter (205 cm), leicht nach innen; das Band '
+          'dehnt sich gerade zwischen Fuß und Faust.',
+     'O2': 'Oben kurz halten.',
+     'D39': 'Kontrolliert zurück vor die Schultern, das Band bleibt leicht gespannt.'},
+    'Füße auf dem Band, Becken, Rumpf aufrecht.',
+    'Band rutscht unter den Füßen weg; Hohlkreuz.'),
+   seq_of(_SBP_KEYS),
+   {'cam': [0.0, -3.6, 1.50], 'target': [0.0, 0.0, 1.20], 'lens': 32},
+   props=sbp_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 154), 'tol': 3}, 'griffL': {'xyz': (None, None, 154), 'tol': 3}},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 5)}})
