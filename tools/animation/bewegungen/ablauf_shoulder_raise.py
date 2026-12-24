@@ -1051,3 +1051,37 @@ mv('ex-cable-front-raise-with-a-small-bar', _CFR,
    props=cfr_props(),
    soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3)},
          'O': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 141), 'tol': 3}}})
+
+
+# ---------- #3250 Innenrotation am Kabelzug ----------
+# Rechte Seite 60 cm neben dem Kabelturm, Rolle auf Unterarmhöhe (115 cm), Einhandgriff in der nahen rechten Hand.
+# Ellbogen 90° an den Rippen: Der Unterarm schwenkt waagrecht um den Ellbogen von 45° außen bis quer vor den Bauch
+# (Griff 6 cm links der Mitte); das Seil bleibt waagrecht vor dem Unterarm.
+CIR_ROLLE = [-0.80, -0.25, 1.15]
+CIR_AZ = (45.0, -56.0)
+
+
+def cir_pose(e):
+    p = CX['stand'](0.0, {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}, 5.0)
+    return bpa_arm(p, 'R', CIR_AZ[0] + (CIR_AZ[1] - CIR_AZ[0]) * e)
+
+
+def cir_props():
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm(CIR_ROLLE, 'rechts', 'handR', last=2),
+                      round(math.dist(CIR_ROLLE, _grip(cir_pose(0.0), 'R')), 4)) + [{'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+_CIR, _CIR_KEYS = _updown(cir_pose, 24, 10, 43)
+mv('ex-cable-internal-rotation', _CIR,
+   ('Stand hüftbreit, rechte Seite 60 cm neben dem Kabelturm, Rolle auf Unterarmhöhe (115 cm); Einhandgriff in der '
+    'rechten Hand, Ellbogen 90° an den Rippen, Unterarm 45° nach außen gedreht.',
+    {'O': 'Nach innen: Unterarm waagrecht quer vor den Bauch gedreht, Ellbogen bleibt an den Rippen; kurz halten.',
+     'D68': 'Langsam zurück, bis der Unterarm wieder nach außen zeigt.'},
+    'Ellbogen an den Rippen.',
+    'Rumpf dreht.'),
+   seq_of(_CIR_KEYS),
+   {'cam': [1.35, -2.75, 1.80], 'target': [-0.25, -0.05, 1.00], 'lens': 32},
+   props=cir_props(),
+   soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 115), 'tol': 2}},
+         'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (6, None, 115), 'tol': 3}}})

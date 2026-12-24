@@ -643,7 +643,7 @@
   "motion": "m-tri-skull-incline"
  },
  "ex-cable-internal-rotation": {
-  "motion": "m-ir-seat-cable"
+  "motion": "a-cable-internal-rotation"
  },
  "ex-cable-iron-cross": {
   "motion": "a-cable-iron-cross"
