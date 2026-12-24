@@ -3303,3 +3303,32 @@ mv('ex-lying-rotator-cuff-exercise', _RCL,
 # Dieselbe Maschine und Bahn wie #3294 (Ellbogen 76 → 105 cm), oben länger gehalten. 3,6 s: 1,0 hoch, 0,6 halten,
 # 2,0 senken.
 lrm_mv('ex-machine-side-lateral-raises', 24, 14, 48, 'Rumpf.', 'Schwung.')
+
+
+# ---------- #3304 Schulterblatt-Zusammenziehen für den mittleren Rücken ----------
+# Bäuchlings auf der Schrägbank 30° (ics_body), zwei 10-kg-Kurzhanteln im Neutralgriff, Arme hängen gestreckt. Nur die
+# Schulterblätter ziehen zusammen: Die Schultergelenke gehen 6 cm hoch und 3 cm nach hinten, die Hanteln steigen mit
+# (32 → 38 cm). 3,0 s: 0,8 zusammenziehen, 0,8 halten, 1,4 lösen.
+def mbs_pose(e):
+    e = round(e, 4)
+    p = heben(HP['ics_body'](30.0), [0.0, 0.035 * e, 0.06 * e])
+    for sd, sx in (('L', 1), ('R', -1)):
+        a = math.radians(3.0)
+        p = srh_arm(p, sd, [sx * math.sin(a), 0.0, -math.cos(a)], [-sx * math.cos(a), 0.0, -math.sin(a)])
+    return p
+
+
+griffseite.FLAECHE['middle-back-shrug'] = csd_flaeche
+_MBS, _MBS_KEYS = _updown(mbs_pose, 19, 19, 34)
+mv('ex-middle-back-shrug', _MBS,
+   ('Bäuchlings auf der Schrägbank 30°, Brust auf der Lehne, Kinn über der Oberkante, Füße breit am Boden hinter der Bank, '
+    'Knie 20°; zwei 10-kg-Kurzhanteln im Neutralgriff, Arme hängen gestreckt, Schultern vorn unten.',
+    {'O': 'Zusammenziehen: Schulterblätter zur Wirbelsäule, Schultern nach hinten oben, Arme bleiben gestreckt; Hanteln '
+          '6 cm höher; halten.',
+     'D65': 'Lösen, bis die Schultern wieder tief hängen.'},
+    'Arme gestreckt, Brust auf der Lehne.', 'Ellbogen beugen.'),
+   seq_of(_MBS_KEYS), {'cam': [-3.4, -0.9, 0.95], 'target': [0.0, -0.20, 0.62], 'lens': 32},
+   props=HP['ics_props'](30)[:-1] + srh_db('L', 0.30, 0.085, 0.055) + srh_db('R', 0.30, 0.085, 0.055),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (60, 4), 'griffR': {'xyz': (None, None, 32), 'tol': 2}},
+         'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 38), 'tol': 2}},
+         'Weg': {'schulterR': ('A', 'O', (None, None, 6)), 'griffR': ('A', 'O', (None, None, 6))}})
