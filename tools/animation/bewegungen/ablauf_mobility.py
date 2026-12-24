@@ -4445,3 +4445,23 @@ aok_mv('ex-kneeling-hip-flexor', _H3123,
        props=[G.matte((0.0, 0.0), 'y')],
        soll={'A': {'knieL': (90, 4), 'becken': (None, 0, 50), 'ellbogenR': (0, 3)}, 'O': {'knieL': (105, 4), 'ellbogenR': (0, 3)},
              'Weg': {'hueftR': ('A', 'O', (0, 10, -1)), 'knieR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3124 Latissimus auf der Faszienrolle ----------
+# Dieselbe Seitlage und derselbe Weg wie #3052, mit der 33 cm langen Rolle aus dem Geräteblatt.
+def h3124_pose(e):
+    e = round(e, 4)
+    return blr_rolle(blr_pose(e), -0.20 - 0.20 * e, 0.02, -0.20 * e / BLR_R, breit=0.165)
+
+
+_H3124, _H3124_KEYS = _updown(h3124_pose, 48, 0, 48)
+aok_mv('ex-latissimus-dorsi-smr', _H3124,
+       ('Rechte Seitlage, Faszienrolle quer unter der rechten Achsel, Becken knapp über dem Boden; rechter Arm gestreckt '
+        'über dem Kopf, linke Hand stützt vor der Brust; Knie gebeugt, linker Fuß vor dem rechten am Boden.',
+        {'U30': 'Die Beine strecken sich und schieben den Körper zum Kopf, die Rolle wandert am Latissimus hinab.',
+         'O': 'Rolle an der Rückenmitte, 20 cm unter der Achsel.',
+         'D77': 'Zurück, bis die Rolle wieder unter der Achsel liegt.'},
+        'Rumpf fest, Füße und linke Hand am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3124_KEYS),
+       {'cam': [-0.2, -3.0, 0.60], 'target': [0.0, 0.0, 0.28], 'lens': 34, 'knoechel': (0.045, 0.03)},
+       props=[G.matte((-0.1, -0.05), 'x')] + blr_props(), soll={'Weg': {'hueftR': ('A', 'O', (None, 0, None))}})
