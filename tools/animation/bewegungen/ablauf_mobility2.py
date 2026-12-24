@@ -1128,3 +1128,72 @@ mb_mv('ex-wall-slides', _WSD,
       seq_of(_WSD_KEYS), {'cam': [-0.9, -3.4, 1.50], 'target': [0.0, 0.0, 1.05], 'lens': 32},
       props=[G.quader(-1.1, 1.1, WSL_WAND, WSL_WAND + 0.10, 0.0, 2.4)],
       soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3228 Windmühlen ----------
+# Füße 90 cm auseinander, Beine gestreckt. Der Rumpf beugt aus der Hüfte und dreht, bis die Fingerspitzen der einen Hand den Fuß
+# gegenüber berühren; der andere Arm zeigt in Verlängerung nach oben.
+WMU_FUSS, WMU_DREH = 0.45, 58.0
+
+
+def wmu_rumpf(e, lean, s_):
+    """s_ = 1: rechte Hand zum linken Fuß."""
+    from ablauf_lib import turn_about
+
+    def hoch(z):
+        q = CX['body']((0.0, 0.14 * e, z), lean, head=lean)
+        for sd, sx in (('L', 1), ('R', -1)):
+            q = aok_bein(q, sd, [sx * WMU_FUSS, 0.0, 0.088], (sx * 0.15, -1.0, 0.0))
+            q['foot' + sd] = dir_to('foot' + sd, [sx * 0.20, -0.97, -0.148])
+        return q
+    p = hoch(_bis(lambda z: 5.0 - max(mb_knie(hoch(z), sd) for sd in 'LR'), 0.60, 0.95))
+    r = 18.0 * e
+    p.update(spine=lean + 0.4 * r, chest=lean + r, upperchest=lean + r, neck=lean + r, head=lean + r)
+    from ablauf_lib import turn
+    for sd in 'LR':
+        p['clav' + sd] = turn(p, ['clav' + sd], r, 'x')['clav' + sd]
+    a = math.radians(lean + r)
+    achse = [0.0, -math.sin(a), math.cos(a)]
+    for n, k in (('spine', 0.33), ('chest', 0.7), ('upperchest', 1.0), ('neck', 1.0), ('head', 1.0), ('clavL', 1.0), ('clavR', 1.0)):
+        p = turn_about(p, [n], achse, s_ * WMU_DREH * e * k)
+    return p
+
+
+def wmu_ziel(s_):
+    return [s_ * (WMU_FUSS + 0.01), -0.150, 0.065]
+
+
+WMU_LEAN = _bis(lambda x: mb_lang('R') + 0.96 * CX['_blen']('handR')
+                - math.dist(joint(wmu_rumpf(1.0, x, 1), 'upperarmR'), wmu_ziel(1)), 40.0, 120.0)
+
+
+def wmu_pose(e, s_):
+    import numpy as np
+    e = round(e, 4)
+    p = wmu_rumpf(e, WMU_LEAN * e, s_)
+    tief, hoch = ('R', 'L') if s_ > 0 else ('L', 'R')
+    d = np.array(wmu_ziel(s_)) - np.array(joint(p, 'upperarm' + tief))
+    d = mb_mische([-s_, 0.0, 0.0], d, e)
+    S = np.array(joint(p, 'upperarm' + tief))      # Fingerspitzen streifen nicht am Boden: der Ellbogen gibt unterwegs etwas nach
+    lang = min(mb_lang(tief) + 0.96 * CX['_blen']('hand' + tief), (S[2] - 0.055) / max(1e-3, -d[2]))
+    p = aok_arm(p, tief, S + lang * d, d, mb_flaeche(tief, d, [0.0, 1.0, 0.0], 0.8 * e), (-0.5 * s_ * e, 0.9, -0.3), bis=0.96)
+    u = mb_mische([s_, 0.0, 0.0], [-0.25 * s_, 0.10, 1.0], e)
+    return mb_arm(p, hoch, u, mb_flaeche(hoch, u, [0.0, -1.0, 0.0], e), pole=(0.0, 0.9, -0.3))
+
+
+def wmu_keys():
+    namen = {0: 'A', 18: 'R', 36: 'M', 54: 'L'}
+    return timed([(f, namen.get(f, 'K%d' % f), wmu_pose(0.5 - 0.5 * math.cos(math.pi * (f % 36) / 18), 1 if f < 36 else -1))
+                  for f in range(0, 72, 3)], 72)
+
+
+_WMU, _WMU_KEYS = wmu_keys()
+mb_mv('ex-windmills', _WMU,
+      ('Stand, Füße 90 cm auseinander, Beine gestreckt, Rumpf aufrecht, Arme waagrecht zur Seite.',
+       {'R': 'Oberkörper gebeugt und gedreht, die rechte Hand berührt den linken Fuß, der linke Arm zeigt nach oben.',
+        'M': 'Zurück in den aufrechten Stand.',
+        'L': 'Die linke Hand berührt den rechten Fuß, der rechte Arm zeigt nach oben.'},
+       'Füße, Knie gestreckt.', 'Knie beugen stark.'),
+      seq_of(_WMU_KEYS), {'cam': [0.0, -4.1, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 32},
+      soll={'A': {'fussabstand': (90, 3), 'rumpf': (0, 3)}, 'R': {'knieR': (5, 6), 'knieL': (5, 6), 'ellbogenR': (0, 8)},
+            'L': {'knieR': (5, 6), 'knieL': (5, 6), 'ellbogenL': (0, 8)}})
