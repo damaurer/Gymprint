@@ -5658,3 +5658,48 @@ aok_mv('ex-one-handed-hang', _H3149,
        seq_of(_H3149_KEYS), {'cam': [0.0, -4.2, 1.50], 'target': [0.0, 0.0, 1.25], 'lens': 34},
        props=G.klimmzugstange(0.0),
        soll={'A': {'ellbogenR': (0, 4)}, 'H': {'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #3150 Ein Knie zur Brust ----------
+# Rückenlage wie #3111, das linke Bein bleibt gestreckt liegen. Die rechte Ferse gleitet erst am Boden heran, dann schwenkt das
+# Knie bis über die Brust (35 cm); beide Hände umfassen das Schienbein dicht unter dem Knie.
+def h3150_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = h3111_becken(0.012 * e)
+    H = np.array(joint(p, 'thighL'))
+    p = aok_bein(p, 'L', [H[0] + 0.02, H[1] - math.sqrt((CX['_blen']('thighL') + CX['_blen']('shinL') - 2e-4) ** 2 - 0.0004 - (H[2] - 0.088) ** 2), 0.088], (0.0, 0.0, 1.0))
+    H, w = np.array(joint(p, 'thighR')), math.radians(-1.0 + 149.0 * e)
+    t = np.array([0.0, -math.cos(w), math.sin(w)])
+    K = H + CX['_blen']('thighR') * t
+    fz = 0.088 + 0.32 * e * e
+    ab = math.asin(max(-0.97, (fz - K[2]) / CX['_blen']('shinR')))
+    F = K + CX['_blen']('shinR') * np.array([0.0, -math.cos(ab), math.sin(ab)])
+    p = aok_bein(p, 'R', F, K - H if e > 0.03 else (0.0, 0.0, 1.0), 25.0 * (1 - e))
+    K, F = np.array(joint(p, 'shinR')), np.array(joint(p, 'footR'))
+    s_ = (F - K) / np.linalg.norm(F - K)
+    n = t - (t @ s_) * s_ if e > 0.03 else np.array([0.0, 0.0, 1.0])
+    n /= np.linalg.norm(n)
+    g = max(0.0, (e - 0.12) / 0.88)
+    g = g * g * (3 - 2 * g)
+    b = math.sin(math.pi * g)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        an = np.array([S[0] + sx * 0.10, S[1] - 0.56, 0.05])
+        zu = K + (0.10 if sd == 'L' else 0.17) * s_ + 0.078 * n + np.array([sx * 0.035, 0.0, 0.0])
+        ziel = (1 - g) * an + g * zu + np.array([sx * 0.10 * b, 0.0, 0.20 * b])
+        finger = (1 - g) * np.array([sx * 0.12, -1.0, -0.05]) + g * np.array([-sx * 1.0, 0.0, 0.0]) + np.array([0, 0, 0.6 * b])
+        flaeche = (1 - g) * np.array([0.0, 0.0, -1.0]) - g * n + np.array([-sx * 0.5 * b, 0, 0])
+        p = aok_arm(p, sd, ziel, finger, flaeche, (sx * 1.0, 0.1, -0.15))
+    return p
+
+
+_H3150, _H3150_KEYS = mob_halten(h3150_pose)
+aok_mv('ex-one-knee-to-chest', _H3150,
+       ('Rückenlage auf der Matte, beide Beine gestreckt, Arme neben dem Körper.',
+        {'U21': 'Das rechte Knie schwenkt zur Brust, beide Hände greifen zum Schienbein.',
+         'O': 'Knie über der Brust (35 cm), Hände auf dem Schienbein dicht unter dem Knie; halten, Dehnung in Gesäß und unterem Rücken.',
+         'D132': 'Langsam zurück, bis das Bein wieder gestreckt liegt.'},
+        'Linkes Bein gestreckt am Boden, Kopf liegt.', 'Kopf hebt.'),
+       seq_of(_H3150_KEYS), {'cam': [-3.2, -0.8, 0.75], 'target': [0.0, -0.05, 0.22], 'lens': 32},
+       props=[G.matte((0.0, 0.0), 'y')], soll={'A': {'knieR': (0, 4), 'knieL': (0, 4)}, 'O': {'knieL': (0, 4)}})
