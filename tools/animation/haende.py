@@ -330,7 +330,7 @@ class Haende:
                     e = np.linalg.norm(g - a - t * d)
                     rand = 0.25 * max(0.0, 0.04 - min(t, lang - t))        # lieber der Griff als eine Strebe, die an ihm endet
                     if e < (max(fang, r + 0.03) if auflage else fang) and (best is None or e + rand < best[0] - 1e-4):
-                        best = e + rand, k, t / lang, t
+                        best = e + rand, k, t / lang, t, lang - t
                         # Liegt die Stange längs der Hand, kippt die Kleinfingerseite zum Unterarm (nicht die Daumenseite)
                         cos = float((M[:3, :3] @ (self.seite[s]['quer'] - 0.3 * self.seite[s]['u'])) @ d)
                 self.plan[s, name] = best and best[1:]
@@ -351,7 +351,9 @@ class Haende:
             w = abs(1 - 2 * t)
             w = w * w * (3 - 2 * w)
             if a[0] == b[0]:
-                return a[0], a[1] + (b[1] - a[1]) * t, w if abs(b[2] - a[2]) > UMGREIFEN else 1.0
+                # Abstand zum näheren Ende: Ein Band, das sich dehnt, rutscht nicht durch die Hand
+                weg = min(abs(b[2] - a[2]), abs(b[3] - a[3]))
+                return a[0], a[1] + (b[1] - a[1]) * t, w if weg > UMGREIFEN else 1.0
             return (*(a if t < 0.5 else b)[:2], w)
         if a or b:
             w = 1 - t if a else t
