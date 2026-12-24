@@ -286,3 +286,7 @@ def wst_mv(slug, extra):
 
 # ---------- #3202 Wadendehnung im Stehen ----------
 wst_mv('ex-standing-calf-stretch', 'Ferse hebt; Fuß dreht aus.')
+
+
+# ---------- #3204 Wadendehnung stehend (Zwillingswadenmuskel) ----------
+wst_mv('ex-standing-gastrocnemius-calf-stretch', 'Ferse hebt; Fuß dreht aus.')
