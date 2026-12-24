@@ -5351,3 +5351,57 @@ aok_mv('ex-neck-smr', _H3143,
         'Rumpf, Schultern und Rolle.', 'Kopf hebt von der Rolle ab; Rollen über Knochen.'),
        seq_of(_H3143_KEYS), {'cam': [-1.9, 0.35, 1.50], 'target': [0.0, -0.05, 0.10], 'lens': 40},
        props=h3143_props(), ground='clamp', soll={'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3144 Seitliche Nackendehnung ----------
+# Stand. Der Kopf neigt 35° nach links, die linke Hand kommt seitlich hoch über den Kopf, legt sich oben auf die rechte Kopfhälfte
+# und zieht 10° weiter; der rechte Arm hängt.
+H3144_N = (-0.42, -0.06, 0.90)                   # Stelle der Hand am Helm (Ruhepose)
+
+
+def h3144_pose(k):
+    """k: 0 aufrecht, 0,75 Kopf 35° geneigt und Hand liegt an, 1 Kopf 45°."""
+    import numpy as np
+    from ablauf_lib import carried, turn_about
+    from lib import _matrix
+    u, zug = min(1.0, k / 0.75), max(0.0, (k - 0.75) / 0.25)
+    neig = 35.0 * u * u * (3 - 2 * u) + 10.0 * zug * zug * (3 - 2 * zug)
+    p = SR['srh_stand']()
+    p = SR['srh_arm'](p, 'R', (-0.10, 0.0, -1.0), (1.0, 0.0, 0.0))
+    p = turn_about(turn_about(p, ['neck', 'head'], (0.0, 1.0, 0.0), 0.3 * neig), ['head'], (0.0, 1.0, 0.0), 0.7 * neig)
+    m = np.array(_matrix('head', p['head']))
+    n = np.array(H3144_N) / np.linalg.norm(H3144_N)
+    g1 = np.array(carried(p, 'head', H3117_HELM)) + H3118_R * (m @ n)
+    a = SR['srh_arm'](p, 'L', [0.10, 0.0, -1.0], [-1.0, 0.0, 0.0])
+    g0 = np.array(joint(a, 'handL')) + 0.45 * CX['_blen']('handL') * np.array([0.10, 0.0, -1.0]) + [0.0, 0.0, 0.01]
+    v = u * u * (3 - 2 * u)
+    b1, b2 = np.array([0.72, -0.16, 1.20]), np.array([0.52, -0.10, 1.98])
+    g = (1 - v) ** 3 * g0 + 3 * v * (1 - v) ** 2 * b1 + 3 * v * v * (1 - v) * b2 + v ** 3 * g1
+    t = m @ np.array([-0.90, 0.0, -0.42])
+    ende = 360.0 + math.degrees(math.atan2(t[0], -t[2]))
+    w, d = math.radians(5.7 + (ende - 5.7) * v), math.radians(180.0 * v)
+    h = np.array([math.sin(w), 0.0, -math.cos(w)])
+    quer = np.array([-math.cos(w), 0.0, -math.sin(w)])
+    f = math.cos(d) * quer + math.sin(d) * np.array([0.0, -1.0, 0.0])
+    p = aok_arm(p, 'L', g, h, f, (1.0, 0.7 - 0.9 * v, -0.3 + 0.7 * v))
+    return dict(p, faustL=round(0.1 + 0.15 * v, 3))
+
+
+def h3144_keys():
+    """Einnehmen 1,5 s, halten bis 5 s, lösen 1 s; dichte Zwischenposen für den Arm."""
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, h3144_pose(f / 36)) for f in range(0, 36, 3)]
+    keys += [(36, 'O', h3144_pose(1.0)), (120, 'O2', h3144_pose(1.0))]
+    keys += [(120 + f, 'D%d' % (120 + f), h3144_pose(1 - f / 24)) for f in range(2, 24, 2)]
+    return timed(keys, 144)
+
+
+_H3144, _H3144_KEYS = h3144_keys()
+aok_mv('ex-neck-stretch', _H3144,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen, Blick geradeaus.',
+        {'U27': 'Der Kopf neigt 35° nach links, die linke Hand legt sich über den Kopf auf die rechte Kopfhälfte.',
+         'O': 'Die Hand zieht sanft bis 45°; halten, Dehnung rechts am Hals.',
+         'D132': 'Hand lösen und Kopf langsam aufrichten.'},
+        'Rechte Schulter unten, Blick geradeaus.', 'Schulter hebt.'),
+       seq_of(_H3144_KEYS), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.40], 'lens': 60},
+       soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}})
+M['a-neck-stretch'].update(cam=[0.0, -3.2, 1.60], target=[0.08, 0.0, 1.46], lens=62)
