@@ -7076,3 +7076,28 @@ aok_mv('ex-seated-hamstring-and-calf-stretch', _H3176,
        seq_of(_H3176_KEYS), {'cam': [-2.8, -0.95, 0.70], 'target': [0.0, -0.45, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
        props=[G.matte((0.0, -0.45), 'y')] + h3176_props(),
        soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (30, 3)}})
+
+
+# ---------- #3177 Dehnung der Oberschenkelrückseite im Sitzen ----------
+# Wie #3173, nur 35° vor; die Hände gleiten bis auf die Schienbeine.
+def h3177_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = h3171_sitz(35.0 * e, 0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        K, F = np.array(joint(p, 'shin' + sd)), np.array(joint(p, 'foot' + sd))
+        ende = K + 0.33 * (F - K) + np.array([sx * 0.018, 0.0, 0.066]), np.array([-sx * 0.12, -1.0, -0.15]), np.array([-sx * 0.25, 0.0, -1.0])
+        p = dict(h3171_gleiten(p, sd, e, ende, 0.02), **{'faust' + sd: round(0.1 + 0.15 * e, 3)})
+    return p
+
+
+_H3177, _H3177_KEYS = mob_halten(h3177_pose)
+aok_mv('ex-seated-hamstring', _H3177,
+       ('Sitz auf der Matte, Beine gestreckt zusammen, Zehen nach oben, Rücken lang, Hände auf den Oberschenkeln.',
+        {'U21': 'Der Oberkörper neigt sich mit langem Rücken aus der Hüfte vor, die Hände gleiten zu den Schienbeinen.',
+         'O': 'Rumpf 35° vor, Hände auf den Schienbeinen; halten, Dehnung hinten in den Oberschenkeln.',
+         'D132': 'Langsam aufrichten.'},
+        'Knie gestreckt, Rücken gerade.', 'Rundrücken; Wippen.'),
+       seq_of(_H3177_KEYS), {'cam': [-2.9, -0.40, 0.50], 'target': [0.0, -0.40, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')],
+       soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (35, 3)}})

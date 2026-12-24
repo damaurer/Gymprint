@@ -24,7 +24,7 @@ Sitz am Boden, Beine gestreckt zusammen, Zehen nach oben; Rücken lang, Hände a
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 65 cm, über dem Becken | 45 cm, 35 cm weiter vorn | Bogen nach vorn unten |
+| Schultern | 61 cm, über dem Becken | 50 cm, 28 cm weiter vorn | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 
