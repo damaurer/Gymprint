@@ -4,7 +4,7 @@ import math
 
 import geraete as G
 import griffseite  # noqa: F401  (Ausnahmen je Übung: griffseite.FEST['<slug ohne ex->'] = …)
-from ablauf_lib import ROOT0, dir_to, joint  # noqa: F401
+from ablauf_lib import ROOT0, dir_to, joint, on  # noqa: F401
 from lib import fk  # noqa: F401
 
 
@@ -81,3 +81,103 @@ def _finish(m):
     m['sole'] = 0.043
     HPR['bildausschnitt'](m)
     m['fluss'] = True                             # ohne Halt durch die Zwischenposen (render.py)
+
+
+# ---------- Gemeinsame Helfer: Heben mit gestreckten Armen ----------
+def srh_stand():
+    """Stand hüftbreit (Fersen 25 cm), Knie locker (5°), Rumpf aufrecht."""
+    return CX['stand'](0.0, {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}, 5.0)
+
+
+def srh_arm(p, sd, d, palm):
+    """Arm gestreckt in Richtung d (Welt), Handfläche nach palm (quer zu d)."""
+    import armdrehung as A
+    import numpy as np
+    S, L = joint(p, 'upperarm' + sd), CA['_arm_len'](sd) - 1e-4
+    d = A._norm(np.array(d, float))
+    q = CA['arm_exact'](p, sd, [S[i] + L * d[i] for i in range(3)], [0.0, 0.3, -1.0])
+    return dict(q, **{'hand' + sd: A._lage('hand' + sd, d, np.array(palm, float))})
+
+
+def srh_db(sd, total=0.28, head=0.075, r_head=0.055):
+    """Kurzhantel in der Faust, Achse von Zeigefinger zu kleinem Finger; geht starr mit der Hand."""
+    h0, u, q = griffseite._griffachse(sd)
+    from lib import _skeleton
+    g = h0 + 0.45 * (_skeleton()['hand' + sd]['tail'] - h0)
+
+    def at(x):
+        return on('hand' + sd, [float(v) for v in g + x * q])
+    a = total / 2
+    return [G.rohr(at(-a + head), at(a - head), 0.0175, '#8A8F99', 1.0),
+            G.rohr(at(-a), at(-a + head), r_head, '#24272F'), G.rohr(at(a - head), at(a), r_head, '#24272F')]
+
+
+def srh_seitlich(h, sg, t=0.0):
+    """Handfläche beim Heben zur Seite: unten zum Körper, auf Schulterhöhe nach unten."""
+    import numpy as np
+    return sg * np.cross(h, [0, 1.0, 0])
+
+
+def srh_vorn(h, sg, t=0.0):
+    """Handfläche beim Heben nach vorn: unten zum Körper, bis zur Schulterhöhe in den Obergriff gedreht."""
+    import numpy as np
+    a = min(1.0, math.degrees(math.acos(max(-1.0, min(1.0, -h[2])))) / 80.0) * math.pi / 2
+    return math.cos(a) * np.array([sg, 0, 0.0]) + math.sin(a) * np.cross([1.0, 0, 0], h)
+
+
+# ---------- #3231 Schulterheben im Wechsel ----------
+# Stand hüftbreit, zwei 6-kg-Kurzhanteln neben den Oberschenkeln (Arme 6° abgespreizt). Der eine Arm hebt gestreckt nach
+# vorn und dreht dabei in den Obergriff, der andere zugleich zur Seite, beide bis auf Schulterhöhe (Griffe 141 cm);
+# 1,0 s hoch, 0,4 s halten, 1,6 s senken, danach mit getauschten Rollen. Ein Wechsel 6,0 s.
+ADR_HANG, ADR_TOP = 6.0, 88.0
+
+
+def adr_dir(sx, art, e):
+    a = math.radians(ADR_HANG + (ADR_TOP - ADR_HANG) * e)
+    if art == 'seite':
+        return [sx * math.sin(a), 0.0, -math.cos(a)]
+    x = sx * math.sin(math.radians(ADR_HANG)) * (1.0 - e)     # nach vorn: Arm schwenkt genau vor die Schulter
+    b = math.radians(ADR_TOP * e)
+    k = math.sqrt(1.0 - x * x)
+    return [x, -k * math.sin(b), -k * math.cos(b)]
+
+
+def adr_flaeche(h, sg, t=0.0):
+    return srh_seitlich(h, sg) if abs(h[1]) < 1e-3 else srh_vorn(h, sg)
+
+
+def adr_pose(p, vorn, e):
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = adr_dir(sx, 'vorn' if sd == vorn else 'seite', e)
+        p = srh_arm(p, sd, d, adr_flaeche(d, -sx))
+    return p
+
+
+def adr_keys():
+    base, keys = srh_stand(), []
+    for t0, vorn in ((0, 'R'), (72, 'L')):
+        n = 'A' if vorn == 'R' else 'B'
+        keys += [(t0 + f, n if f == 0 else 'U%s%d' % (vorn, f), adr_pose(base, vorn, 0.5 - 0.5 * math.cos(math.pi * f / 24)))
+                 for f in range(0, 24, 4)]
+        keys += [(t0 + 24, 'O' + vorn, adr_pose(base, vorn, 1.0)), (t0 + 34, 'H' + vorn, adr_pose(base, vorn, 1.0))]
+        keys += [(t0 + f, 'D%s%d' % (vorn, f), adr_pose(base, vorn, 0.5 + 0.5 * math.cos(math.pi * (f - 34) / 38)))
+                 for f in range(39, 71, 5)]
+    return timed(keys, 144)
+
+
+_ADR, _ADR_KEYS = adr_keys()
+griffseite.FLAECHE['alternating-deltoid-raise'] = adr_flaeche
+mv('ex-alternating-deltoid-raise', _ADR,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Arme hängen gestreckt, je eine '
+    '6-kg-Kurzhantel neben dem Oberschenkel, Handflächen zum Körper.',
+    {'OR': 'Rechter Arm gestreckt nach vorn, linker Arm gestreckt zur Seite, beide bis auf Schulterhöhe; Handflächen '
+           'zeigen nach unten.',
+     'HR': 'Kurz halten, dann beide Arme kontrolliert senken.',
+     'B': 'Arme hängen wieder, die Rollen werden getauscht.',
+     'OL': 'Linker Arm nach vorn, rechter Arm zur Seite bis auf Schulterhöhe.',
+     'HL': 'Kurz halten und senken.'},
+    'Rumpf dreht nicht, Knie, Schultern unten.', 'Schwung aus dem Rumpf; Schultern zu den Ohren.'),
+   seq_of(_ADR_KEYS), {'cam': [-1.26, -3.46, 1.50], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=srh_db('L') + srh_db('R'),
+   soll={'OR': {'griffR': {'xyz': (None, None, 141), 'tol': 4}, 'griffL': {'xyz': (None, None, 141), 'tol': 4},
+                'ellbogenR': (2, 3), 'ellbogenL': (2, 3)}})

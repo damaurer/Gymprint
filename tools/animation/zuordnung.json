@@ -76,7 +76,7 @@
   "motion": "a-alternating-cable-shoulder-press"
  },
  "ex-alternating-deltoid-raise": {
-  "motion": "m-front-side-raise"
+  "motion": "a-alternating-deltoid-raise"
  },
  "ex-alternating-dumbbell-hammer-curl": {
   "axis": "y",
