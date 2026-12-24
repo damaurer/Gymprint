@@ -6288,3 +6288,50 @@ aok_mv('ex-plantarflexion-stretch-with-band', _H3160,
        props=[G.matte((0.0, -0.35), 'y')] + h3160_props(),
        soll={'A': {'knieR': (0, 3), 'rumpf': (-4, 4)}, 'O': {'knieR': (0, 3), 'rumpf': (-4, 4)},
              'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3161 Dehnung des hinteren Schienbeinmuskels ----------
+# Sitz auf dem Stuhl wie #3040, rechtes Sprunggelenk auf dem linken Knie. Die linke Hand hält den Unterschenkel, die rechte den
+# Vorfuß: Die Sohle dreht 20° nach außen (hier: nach unten), die Zehen gehen 15° zum Schienbein.
+def h3161_pose(e):
+    import numpy as np
+    from ablauf_lib import carried
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.535), H3161_LEAN, head=H3161_LEAN + 12.0)
+    p = CX['ankle_to'](p, 'L', [0.10, -0.43, 0.088], pole=(0.0, -1.0, 0.3))
+    p = mob_fuss(p, 'L', [0.08, -1.0, -0.15], [0.0, 0.0, -1.0])
+    K = joint(p, 'shinL')
+    p = ankle_adg(p, 'R', joint(p, 'thighR'), [K[0] + 0.065, K[1] + 0.05, K[2] + 0.105], [-1.0, -0.35, 0.15])
+    k, a = np.array(joint(p, 'shinR')), np.array(joint(p, 'footR'))
+    s_ = (a - k) / np.linalg.norm(a - k)
+    d = np.array([0.0, -1.0, 0.0]) - (np.array([0.0, -1.0, 0.0]) @ s_) * s_
+    d /= np.linalg.norm(d)
+    innen = np.cross(d, s_)                                  # Großzehenseite, hier oben
+    innen = innen if innen[2] > 0 else -innen
+    w, r = math.radians(-10.0 + 25.0 * e), math.radians(20.0 * e)
+    zehen = math.cos(w) * d - math.sin(w) * s_               # zum Schienbein hin
+    sohle = math.cos(w) * s_ + math.sin(w) * d
+    sohle = math.cos(r) * sohle - math.sin(r) * innen        # Sohle nach außen (von der Großzehenseite weg)
+    p = mob_fuss(p, 'R', zehen, sohle)
+    oben = -np.cross(zehen, sohle)
+    oben = oben if oben[2] > 0 else -oben
+    b = np.array(carried(p, 'footR', (-0.125, -0.105, 0.030)))
+    p = aok_arm(p, 'R', b + 0.052 * oben - 0.012 * sohle, 0.95 * sohle + 0.25 * zehen + 0.10 * oben, -oben, (-1.0, 0.2, -0.1))
+    p['faustR'] = 0.55
+    g = a + 0.30 * (k - a)
+    p = aok_arm(p, 'L', [g[0], g[1] - 0.005, g[2] + 0.050], (-0.75, -0.65, -0.15), (0.0, -0.2, -1.0), (1.0, 0.4, -0.2))
+    return dict(p, faustL=0.4)
+
+
+H3161_LEAN = 14.0
+
+_H3161, _H3161_KEYS = aok_halten(h3161_pose)
+aok_mv('ex-posterior-tibialis-stretch', _H3161,
+       ('Sitz auf dem Stuhl, linker Fuß flach; rechter Knöchel auf dem linken Knie, linke Hand hält den Unterschenkel, rechte '
+        'Hand den Vorfuß.',
+        {'U18': 'Die rechte Hand dreht die Sohle nach außen und zieht die Zehen zum Schienbein.',
+         'O': 'Sohle 20° nach außen gedreht, Zehen hochgezogen; halten, Dehnung innen hinten am Unterschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Unterschenkel.', 'Ruckartig.'),
+       seq_of(_H3161_KEYS), {'cam': [-0.9, -2.5, 1.35], 'target': [0.0, -0.2, 0.68], 'lens': 40}, props=G.stuhl_vorn((0.0, 0.17)),
+       soll={'A': {'knieL': (90, 6)}, 'O': {'knieL': (90, 6)}, 'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
