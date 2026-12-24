@@ -1810,3 +1810,36 @@ mv('ex-dumbbell-lying-one-arm-rear-lateral-raise', _LOR,
    props=G.flachbank(0.0, HP['LCR_BENCH_Y'], oben=LYB_TOP) + srh_db('R'),
    soll={'A': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 11), 'tol': 1.5}},
          'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 67), 'tol': 2}}})
+
+
+# ---------- #3266 Außenrotation in Bauchlage mit Kurzhantel ----------
+# Bauchlage auf der Flachbank (44 cm), linke Hand am vorderen Bankbein. Rechter Oberarm steht frei waagrecht neben der Bank
+# (90° abgespreizt), Ellbogen 90°: Der Unterarm hängt (Griff 23 cm) und klappt um die Oberarmachse nach vorn oben, bis er
+# waagrecht steht (55 cm).
+def dlp_flaeche(h, sg, t=0.0):
+    return rer_flaeche(h, sg) if sg > 0 else lyb_flaeche(h, sg)
+
+
+def dlp_pose(e):
+    e = round(e, 4)
+    p = lyb_body(0.44)
+    b = math.radians(90.0 * e)
+    d = [0.0, -math.sin(b), -math.cos(b)]
+    p = dict(p, upperarmR=dir_to('upperarmR', [-1.0, 0.0, 0.0]), forearmR=dir_to('forearmR', d), handR=dir_to('handR', d))
+    return srh_hand(p, 'R', dlp_flaeche)
+
+
+griffseite.FLAECHE['dumbbell-lying-pronation'] = dlp_flaeche
+_DLP, _DLP_KEYS = _updown(dlp_pose, 24, 10, 48)
+mv('ex-dumbbell-lying-pronation', _DLP,
+   ('Bauchlage auf der Flachbank, Kopf ragt über das Polsterende, linke Hand am vorderen Bankbein; rechter Oberarm frei '
+    'waagrecht zur Seite, Ellbogen 90°, Unterarm hängt senkrecht, Kurzhantel 2 kg quer im Obergriff (23 cm).',
+    {'O': 'Heben: Oberarm dreht nach außen, Unterarm schwenkt nach vorn oben, bis er waagrecht steht (55 cm); kurz halten.',
+     'D72': 'Langsam zurückdrehen, bis der Unterarm wieder hängt.'},
+    'Oberarm waagrecht, Ellbogen an seinem Platz, Rumpf.',
+    'Ellbogen sinkt oder rutscht.'),
+   seq_of(_DLP_KEYS),
+   {'cam': [-2.6, -1.9, 0.90], 'target': [0.0, -0.10, 0.38], 'lens': 32},
+   props=G.flachbank(0.0, HP['LCR_BENCH_Y']) + srh_db('R', 0.20, 0.05, 0.036),
+   soll={'A': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 23), 'tol': 2}},
+         'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 55), 'tol': 2}}})
