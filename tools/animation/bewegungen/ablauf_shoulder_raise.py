@@ -3696,3 +3696,21 @@ mv('ex-reverse-flyes-with-external-rotation', _RFX,
    props=srh_db('L', 0.25, 0.065, 0.045) + srh_db('R', 0.25, 0.065, 0.045),
    soll={'A': {'knieR': (20, 2), 'rumpf': (75, 3), 'ellbogenR': (15, 2)},
          'O': {'rumpf': (75, 3), 'ellbogenR': (15, 2)}, 'V': {'rumpf': (75, 3), 'ellbogenR': (15, 2)}})
+
+
+# ---------- #3315 Reverse Flys an der Maschine ----------
+# Gerät und Bewegung wie #3248 (brv_pose, brv_maschine).
+_RMF, _RMF_KEYS = _updown(brv_pose, 24, 10, 48)
+mv('ex-reverse-machine-flyes', _RMF,
+   ('Sitz verkehrt herum im Butterfly-Gerät (45 cm), Brust am Polster, Füße flach; Hände an den senkrechten Griffen vor '
+    'der Brust 15 cm auseinander auf Schulterhöhe (105 cm), Arme fast gestreckt (Ellbogen 10°).',
+    {'O': 'Öffnen: Arme im waagrechten Bogen nach außen hinten, bis sie seitlich auf Höhe des Körpers sind, '
+          'Schulterblätter zusammen; kurz halten.',
+     'D72': 'Langsam zurück, bis die Griffe wieder vor der Brust stehen.'},
+    'Brust am Polster.',
+    'Ellbogen beugen.'),
+   seq_of(_RMF_KEYS),
+   {'cam': [-2.35, 2.35, 1.80], 'target': [0.0, -0.30, 0.92], 'lens': 32},
+   props=brv_maschine(),
+   soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffL': {'xyz': (7.5, None, 105), 'tol': 2}},
+         'O': {'ellbogenR': (10, 6), 'rumpf': (0, 3), 'griffL': {'xyz': (77, None, 105), 'tol': 2}}})
