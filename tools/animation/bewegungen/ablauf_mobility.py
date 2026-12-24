@@ -2841,3 +2841,49 @@ aok_mv('ex-extreme-lat-stretch', _ELS,
        props=G.klimmzugstange(0.0),
        soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 5)}, 'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 5)},
              'Weg': {'hueftR': ('A', 'O', (0, 0, -4))}})
+
+
+# ---------- #3090 Intensive Brustdehnung ----------
+# Rückenlage auf der Flachbank, unterste Lage des Kurzhanteldrückens im Neutralgriff. Die Ellbogen sinken von Bankhöhe
+# 12 cm tiefer; der Unterarm bleibt in der Ebene des Oberarms und fast senkrecht.
+EPE_AUS, EPE_BEUGE = 48.0, (90.0, 104.0)
+
+
+def epe_pose(e):
+    import numpy as np
+    import armdrehung as A
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = HPR['bp_body']()
+    p = turn(turn(turn(p, ['spine', 'chest', 'upperchest'], EPE_HUB * e, 'x'), ['clavL', 'clavR'], EPE_HUB * e, 'x'),
+             ['upperchest', 'clavL', 'clavR'], -0.5 * EPE_HUB * e, 'x')
+    z = 0.44 - 0.12 * e
+    a, b = math.radians(EPE_AUS), EPE_BEUGE[0] + (EPE_BEUGE[1] - EPE_BEUGE[0]) * e
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        lo = CX['_blen']('upperarm' + sd)
+        t = math.asin((S[2] - z) / lo)
+        aus = np.array([sx * math.sin(a), -math.cos(a), 0.0])
+        u = math.cos(t) * aus - math.sin(t) * np.array([0, 0, 1.0])
+        n = math.sin(t) * aus + math.cos(t) * np.array([0, 0, 1.0])          # senkrecht zum Oberarm nach oben
+        v = math.cos(math.radians(b)) * u + math.sin(math.radians(b)) * n
+        ziel = S + lo * u + (CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)) * v
+        innen = np.array([-sx, 0.0, 0.0])
+        p = aok_arm(p, sd, ziel, v, A._norm(innen - (innen @ v) * v), u)
+    return p
+
+
+EPE_HUB = -6.0
+_EPE, _EPE_KEYS = mob_halten(epe_pose)
+aok_mv('ex-extreme-pec-stretch', _EPE,
+       ('Rückenlage auf der Flachbank, Füße flach; zwei 6-kg-Kurzhanteln im Neutralgriff neben der Brust, Ellbogen 90° '
+        'gebeugt auf Bankhöhe.',
+        {'U21': 'Die Ellbogen sinken neben der Bank, die Brust hebt sich, Schulterblätter zusammen.',
+         'O': 'Ellbogen 12 cm unter Bankhöhe; halten, Dehnung in der Brust.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Gesäß, Füße.', 'Arme strecken.'),
+       seq_of(_EPE_KEYS), {'cam': [-2.6, -1.3, 1.10], 'target': [0.0, 0.25, 0.55], 'lens': 38},
+       props=G.flachbank(0.0, round(joint(HPR['bp_body'](), 'head')[1] + 0.25 - 0.61, 4), oben=HPR['BP_BENCH'])
+       + SR['srh_db']('L', 0.26, 0.075, 0.045) + SR['srh_db']('R', 0.26, 0.075, 0.045),
+       soll={'A': {'ellbogenR': (90, 3), 'knieR': (90, 4)}, 'O': {'ellbogenR': (104, 3)},
+             'Weg': {'ellbogenR': ('A', 'O', (None, None, -12))}})
