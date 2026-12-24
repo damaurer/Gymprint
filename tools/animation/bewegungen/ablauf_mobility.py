@@ -3201,3 +3201,81 @@ aok_mv('ex-groin-and-back-stretch', _H3099,
        {'cam': [-1.6, -2.6, 0.60], 'target': [0.0, -0.05, 0.36], 'lens': 32, 'knoechel': (0.055, 0.04)},
        ground='clamp', props=[G.matte((0.0, 0.0), 'x')],
        soll={'A': {'rumpf': (20, 3)}, 'Weg': {'knieR': ('A', 'O', (None, None, -15))}})
+
+
+# ---------- #3100 Groiners ----------
+# Liegestütz, Hände 44 cm auseinander, Arme gestreckt senkrecht. Ein Fuß tritt im flachen Bogen außen neben die Hand auf die ganze
+# Sohle, die Hüfte sinkt dabei auf 35 cm; das andere Bein bleibt gestreckt auf dem Fußballen. Zurück, dann die andere Seite.
+H3100_X, H3100_HAND, H3100_W, H3100_HZ = 0.22, -0.55, 62.0, 0.35
+
+
+def h3100_rumpf(hz, dy):
+    """Hüfte auf hz, Schultern eine Armlänge über den Händen und dy dahinter."""
+    oben = 0.033 + math.sqrt(DWD_ARM ** 2 - dy ** 2 - 0.04 ** 2)
+
+    def b(lean):
+        return CX['body']((0.0, 0.0, hz), lean, head=lean - 14.0)
+    p = b(_bis(lambda x: oben - joint(b(x), 'upperarmR')[2], 45.0, 95.0))
+    return dict(p, dy=p['dy'] + H3100_HAND + dy - joint(p, 'upperarmR')[1])
+
+
+H3100_KZ = dwd_knoechel(H3100_W)[1]
+
+
+def h3100_linie(hz):
+    p = h3100_rumpf(hz, 0.0)
+    H, S = joint(p, 'thighR'), joint(p, 'upperarmR')
+    return (S[2] - H[2]) / math.dist(S[1:], H[1:]) - (H[2] - H3100_KZ) / WDW_BEIN
+
+
+H3100_HZ0 = _bis(lambda z: -h3100_linie(z), 0.30, 0.50) if h3100_linie(0.30) * h3100_linie(0.50) < 0 else 0.43
+H3100_Y0 = joint(h3100_rumpf(H3100_HZ0, 0.0), 'thighR')[1] + math.sqrt((WDW_BEIN - 1e-3) ** 2 - (H3100_HZ0 - H3100_KZ) ** 2)
+
+
+def h3100_pose(e, vor):
+    """e = 0 Liegestütz, 1 Fuß der Seite vor neben der Hand."""
+    import numpy as np
+    e = round(e, 4)
+    hz = H3100_HZ0 + (H3100_HZ - H3100_HZ0) * e
+
+    def weit(dy):
+        H = joint(h3100_rumpf(hz, dy), 'thighR')
+        return math.dist(H[1:], (H3100_Y0, H3100_KZ)) - (WDW_BEIN - 1e-3)
+    p = h3100_rumpf(hz, _bis(weit, -0.05, 0.15) if weit(-0.05) * weit(0.15) < 0 else 0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        t = e if sd == vor else 0.0
+        b = math.sin(math.pi * t)
+        x0 = 0.09
+        hinten, vorn = np.array([sx * x0, H3100_Y0, H3100_KZ]), np.array([sx * 0.40, H3100_HAND + 0.09, 0.090])
+        A_ = hinten + t * (vorn - hinten) + np.array([sx * 0.07 * b, 0.0, 0.05 * b])
+        p = aok_bein(p, sd, A_, (sx * 1.2 * t, -1.0 + 0.6 * t, -0.6 + 1.6 * t))
+        w = math.radians((H3100_W + 8.5) * (1 - t) + 8.5 * t)
+        a = math.radians(18.0 * t)
+        p['foot' + sd] = dir_to('foot' + sd, [sx * math.sin(a) * math.cos(w), -math.cos(a) * math.cos(w), -math.sin(w)])
+        p = aok_arm(p, sd, (sx * H3100_X, H3100_HAND, 0.033), (sx * 0.05, -1.0, -0.12), (0.0, 0.0, -1.0),
+                    (sx * 0.5, 1.0, 0.0), bis=0.0)
+    return p
+
+
+def h3100_keys():
+    keys = []
+    for t0, sd in ((0, 'R'), (36, 'L')):
+        for f in (0, 3, 6, 9, 12, 15, 18, 22, 25, 28, 31, 34):
+            e = 0.5 - 0.5 * math.cos(math.pi * f / 18) if f <= 18 else 0.5 + 0.5 * math.cos(math.pi * (f - 18) / 18)
+            n = 'A' if (t0, f) == (0, 0) else 'S' if f == 0 else 'O' + sd if f == 18 else '%s%d' % (sd, t0 + f)
+            keys.append((t0 + f, n, h3100_pose(e, sd)))
+    return timed(keys, 72)
+
+
+_H3100, _H3100_KEYS = h3100_keys()
+aok_mv('ex-groiners', _H3100,
+       ('Liegestütz: Hände flach unter den Schultern, Arme gestreckt, Körper gerade auf den Fußballen.',
+        {'OR': 'Rechter Fuß flach außen neben der rechten Hand, Knie nach außen, Hüfte tief (35 cm).',
+         'S': 'Zurück in den Liegestütz.',
+         'OL': 'Linker Fuß außen neben der linken Hand, Hüfte tief; danach zurück.'},
+        'Hände, Schultern über den Händen.', 'Fuß landet innen.'),
+       seq_of(_H3100_KEYS), {'cam': [-2.3, -2.6, 0.75], 'target': [0.0, 0.05, 0.30], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       ground='clamp',
+       soll={'A': {'knieR': (0, 6), 'knieL': (0, 8), 'ellbogenR': (0, 9), 'huefteR': (0, 6)},
+             'OR': {'knieL': (0, 8), 'ellbogenR': (0, 9), 'hueftR': (None, None, 35)},
+             'OL': {'knieR': (0, 6), 'ellbogenR': (0, 9), 'hueftL': (None, None, 35)}})
