@@ -197,6 +197,7 @@ import {
   type RoundTask,
 } from './group-panel';
 import { RecordText } from './record-text';
+import { RestDrawer } from './rest-drawer';
 import { RestTimer } from './rest-timer';
 import { SetEditSheet, type SetEditResult, type SetEditSheetData } from './set-edit-sheet';
 import { SetText } from './set-text';
@@ -297,6 +298,7 @@ interface Band {
     HowToRow,
     Icon,
     NgTemplateOutlet,
+    RestDrawer,
     RestTimer,
     RoundPanel,
     TrainingGym,
@@ -307,7 +309,7 @@ interface Band {
   templateUrl: './training.html',
   styleUrl: './training.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.columns]': 'columns()', '[class.resting]': 'resting() && !columns()' },
+  host: { '[class.columns]': 'columns()' },
 })
 export class Training {
   private readonly workouts = inject(WorkoutService);

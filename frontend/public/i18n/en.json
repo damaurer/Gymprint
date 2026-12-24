@@ -825,6 +825,8 @@
       "skip": "Skip",
       "extend": "+{{seconds}} s",
       "extendLabel": "+{{seconds}} s: extend rest",
+      "expand": "expand",
+      "collapse": "Collapse rest timer to a bar",
       "started": "Rest started: {{duration}}",
       "skipped": "Rest skipped",
       "over": "Rest is over"
