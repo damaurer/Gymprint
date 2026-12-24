@@ -4694,3 +4694,62 @@ mv('ex-trap-3-raise', _T3R,
    props=srh_db('R', 0.21, 0.05, 0.038),
    soll={'A': {'knieR': (20, 2), 'rumpf': (70, 3), 'ellbogenR': (0, 3)},
          'O': {'rumpf': (70, 3), 'ellbogenR': (0, 3)}})
+
+
+# ---------- #3346 Upper Back ----------
+# Bauchlage auf der Matte (Beine bleiben liegen). Oberarme 90° zur Seite, Ellbogen 90°, Unterarme nach vorn
+# (Kaktus). Die Brustwirbelsäule streckt und hebt das Brustbein 8 cm, die Arme heben 10 cm und bleiben waagrecht, die
+# Schulterblätter ziehen zusammen. 3,0 s: 0,8 heben, 1,0 halten, 1,2 ablegen.
+UPB_EXT = (6.0, 14.0)
+UPB_NACKEN = 6.0                             # so liegt der Helm gerade auf der Matte statt darin
+UPB_Z = (0.05, 0.15)                           # Höhe der Ellbogen unten und oben
+
+
+def upb_flaeche(h, sg, t=0.0):
+    return [0.0, 0.0, -1.0]
+
+
+def upb_body(e):
+    """Bauchlage, Beine leicht nach hinten unten auf der Matte; die Brustwirbelsäule streckt mit e = 0 … 1."""
+    from lib import tilt
+    p = CX['body']((0.0, 0.0, 0.9), 0.0)
+    x = 3.0 + UPB_EXT[0] * e                   # 3° in Ruhe: die Brust ist dicker als das Becken
+    y = x + UPB_EXT[1] * e
+    kopf = -0.3 * y - 12.0
+    p.update(spine=-x, chest=-y, upperchest=-y, neck=kopf - UPB_NACKEN * (1.0 - e), head=kopf)
+    l = math.radians(-3.5)
+    for sd, sx in (('L', 1), ('R', -1)):
+        for b in ('thigh', 'shin'):
+            p[b + sd] = dir_to(b + sd, [sx * 0.03, math.sin(l), -math.cos(l)])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, math.sin(l) - 0.25, -math.cos(l)])
+    p = dict(tilt(p, gx=90), dx=0.0, dy=0.0, dz=0.0)
+    return dict(p, dz=0.138 - joint(p, 'thighR')[2])
+
+
+def upb_pose(e):
+    e = round(e, 4)
+    p = HP['retract'](upb_body(e), 6.0 * e)
+    z = UPB_Z[0] + (UPB_Z[1] - UPB_Z[0]) * e
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        l1, l2 = CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+        E = [S[0] + sx * math.sqrt(l1 * l1 - (S[2] - z) ** 2), S[1], z]
+        p = CA['arm_exact'](p, sd, [E[0], E[1] - l2, z - 0.025], [E[i] - S[i] for i in range(3)])
+        p = srh_hand(p, sd, upb_flaeche)
+    return p
+
+
+griffseite.FLAECHE['upper-back'] = upb_flaeche
+_UPB, _UPB_KEYS = _updown(upb_pose, 19, 24, 29)
+mv('ex-upper-back', _UPB,
+   ('Bauchlage auf der Matte, Blick zum Boden, Beine lang; Oberarme 90° zur Seite, Ellbogen 90°, Unterarme nach vorn, '
+    'Handflächen auf dem Boden (Kaktus).',
+    {'O': 'Heben: Brustbein 8 cm und Arme 10 cm vom Boden, Unterarme bleiben waagrecht, Schulterblätter zusammen.',
+     'O2': '1 s halten.',
+     'D55': 'Langsam ablegen.'},
+    'Beine, Becken.',
+    'Kopf in den Nacken.'),
+   seq_of(_UPB_KEYS),
+   {'cam': [-2.6, -1.3, 0.75], 'target': [0.0, 0.0, 0.15], 'lens': 32},
+   props=[G.matte((0.0, 0.0), laengs='y')], ground='floor',
+   soll={'A': {'ellbogenR': (90, 4)}, 'O': {'ellbogenR': (90, 4)}})

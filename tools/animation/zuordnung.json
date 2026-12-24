@@ -4395,7 +4395,7 @@
   "motion": "a-unilateral-lunges"
  },
  "ex-upper-back": {
-  "motion": "m-upper-back-lift"
+  "motion": "a-upper-back"
  },
  "ex-upper-back-leg-grab": {
   "motion": "m-leg-grab"
