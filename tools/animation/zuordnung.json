@@ -2948,7 +2948,7 @@
   "motion": "a-power-jerk"
  },
  "ex-power-partials": {
-  "motion": "m-lateral-raise"
+  "motion": "a-power-partials"
  },
  "ex-power-snatch-from-blocks": {
   "motion": "a-power-snatch-from-blocks"

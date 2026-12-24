@@ -3447,3 +3447,44 @@ mv('ex-pec-deck-rear-delt-fly', _PDR,
    props=brv_maschine(),
    soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffL': {'xyz': (7.5, None, 105), 'tol': 2}},
          'O': {'ellbogenR': (10, 6), 'rumpf': (0, 3), 'griffL': {'xyz': (77, None, 105), 'tol': 2}}})
+
+
+# ---------- #3308 Power Partials ----------
+# Stand hüftbreit, zwei 4-kg-Kurzhanteln, Arme schon seitlich auf Schulterhöhe (Ellbogen 10°, Griffe 144 cm). Schnelle kurze
+# Bögen von 90 auf 160° (Griffe 201 cm, 75 cm auseinander) und zurück bis Schulterhöhe; die Handflächen drehen dabei von unten
+# nach vorn. 1,2 s: 0,5 hoch, 0,7 zurück.
+def ppa_flaeche(h, sg, t=0.0):
+    import numpy as np
+    w = math.degrees(math.acos(max(-1.0, min(1.0, -h[2]))))
+    a = max(0.0, min(1.0, (w - 90.0) / 70.0)) * math.pi / 2
+    return math.cos(a) * srh_seitlich(h, sg) + math.sin(a) * np.array([0.0, -1.0, 0.0])
+
+
+def ppa_pose(e):
+    p, w, k = srh_stand(), math.radians(90.0 + 70.0 * round(e, 4)), math.radians(10.0)
+    l1, l2 = CX['_blen']('upperarmL'), CX['_blen']('forearmL') + 0.45 * CX['_blen']('handL')
+    vor = math.atan2(l2 * math.sin(k), l1 + l2 * math.cos(k))     # Oberarm so weit hinter, Unterarm vor der Linie zum Griff
+    for sd, sx in (('L', 1), ('R', -1)):
+        def dreh(a):
+            return [sx * math.cos(a) * math.sin(w), -math.sin(a), -math.cos(a) * math.cos(w)]
+        p.update({'upperarm' + sd: dir_to('upperarm' + sd, dreh(-vor)), 'forearm' + sd: dir_to('forearm' + sd, dreh(k - vor)),
+                  'hand' + sd: dir_to('hand' + sd, dreh(k - vor))})
+        p = srh_hand(p, sd, ppa_flaeche)
+    return p
+
+
+_PPA, _PPA_KEYS = _updown(ppa_pose, 12, 0, 17)
+griffseite.FLAECHE['power-partials'] = ppa_flaeche
+mv('ex-power-partials', _PPA,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Arme seitlich auf Schulterhöhe gehoben (Hanteln '
+    '144 cm), Ellbogen 10° gebeugt, Handflächen nach unten; zwei 4-kg-Kurzhanteln.',
+    {'O': 'Schnell hoch: Arme seitlich weiter bis 160°, Hanteln über Kopfhöhe (201 cm), Handflächen nach vorn.',
+     'D14': 'Zurück bis Schulterhöhe, nicht tiefer; ohne Pause weiter.'},
+    'Rumpf, Knie.',
+    'Hohlkreuz.'),
+   seq_of(_PPA_KEYS), {'cam': [0.0, -4.1, 1.40], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+   props=srh_db('L', 0.26, 0.06, 0.042) + srh_db('R', 0.26, 0.06, 0.042),
+   soll={'A': {'griffR': {'xyz': (-77, None, 144), 'tol': 3}, 'griffL': {'xyz': (77, None, 144), 'tol': 3},
+               'ellbogenR': (10, 2), 'rumpf': (0, 3)},
+         'O': {'griffR': {'xyz': (-37, None, 201), 'tol': 3}, 'griffL': {'xyz': (37, None, 201), 'tol': 3},
+               'ellbogenR': (10, 2), 'rumpf': (0, 3)}})
