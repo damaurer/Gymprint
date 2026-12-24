@@ -290,3 +290,7 @@ wst_mv('ex-standing-calf-stretch', 'Ferse hebt; Fuß dreht aus.')
 
 # ---------- #3204 Wadendehnung stehend (Zwillingswadenmuskel) ----------
 wst_mv('ex-standing-gastrocnemius-calf-stretch', 'Ferse hebt; Fuß dreht aus.')
+
+
+# ---------- #3215 Gestützte Wadendehnung ----------
+wst_mv('ex-supported-calf-stretch', 'Ferse hebt ab.')
