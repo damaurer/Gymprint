@@ -8,11 +8,11 @@ Schulterzucken hinter dem Rücken an der Multipresse: Stange hinter dem Gesäß 
 
 ## Gerät und Aufbau
 
-[Multipresse](../geraete/multipresse.md).
+[Multipresse](../geraete/multipresse.md), je Seite eine 20-kg-Scheibe.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, vor der Stange mit dem Rücken zu ihr; Stange hinter dem Gesäß (78 cm), Obergriff 50 cm, Handflächen nach hinten.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, vor der Stange mit dem Rücken zu ihr; Stange hinter dem Gesäß (87 cm), Obergriff 50 cm, Handflächen nach hinten.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -24,8 +24,8 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 151 cm | senkrecht nach oben |
-| Last | 78 cm | 88 cm | senkrecht |
+| Schultern | 145 cm | 155 cm | senkrecht nach oben |
+| Last | 87 cm | 98 cm | senkrecht |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Vorbeugen.
 
 ## Kamera
 
-Von hinten rechts 45°, Höhe 140 cm.
+Von hinten rechts 30°, Höhe 140 cm.

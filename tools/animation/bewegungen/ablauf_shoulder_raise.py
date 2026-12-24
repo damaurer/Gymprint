@@ -4355,3 +4355,20 @@ mv('ex-smith-incline-shoulder-raise', _SIS,
    seq_of(_SIS_KEYS), {'cam': [-2.4, -1.6, 1.50], 'target': [0.0, 0.1, 0.95], 'lens': 30},
    props=G.multipresse(round(_SIS['A']['BBy'], 4), 'BB', scheiben=1) + G.hantelbank(30, 15, HPR['IBP2_PIVOT']),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': (-25, -43, 140)}, 'O': {'ellbogenR': (0, 3), 'griffR': (-25, -43, 147)}})
+
+
+# ---------- #3336 Schulterzucken hinter dem Rücken an der Multipresse ----------
+# Bewegung wie #3240 (sbb_*), Stange in der Führung der Multipresse, je Seite eine 20-kg-Scheibe.
+griffseite.FLAECHE['smith-machine-behind-the-back-shrug'] = lambda h, sg, t: [0.0, -h[2], h[1]]
+_SMB, _SMB_KEYS = _updown(sbb_pose, 19, 19, 34)
+mv('ex-smith-machine-behind-the-back-shrug', _SMB,
+   ('Multipresse, je Seite eine 20-kg-Scheibe; Stand vor der Stange mit dem Rücken zu ihr, Füße hüftbreit, Knie locker, '
+    'Rumpf aufrecht; Stange hinter dem Gesäß (87 cm), Obergriff 50 cm, Handflächen nach hinten, Arme gestreckt.',
+    {'O': 'Hochziehen: Schultern steigen senkrecht zu den Ohren um 10 cm, Arme bleiben gestreckt; Stange 98 cm; halten.',
+     'D66': 'Senken, bis die Schultern tief hängen.'},
+    'Arme gestreckt, Rumpf aufrecht.',
+    'Vorbeugen.'),
+   seq_of(_SMB_KEYS), {'cam': [-2.0, 3.3, 1.40], 'target': [0.0, 0.05, 1.00], 'lens': 32},
+   props=G.multipresse(SBB_Y, 'BB', scheiben=1),
+   soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
+         'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})
