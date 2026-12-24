@@ -12,7 +12,7 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 8 kg; [Flachbank](../geraete/flachb
 
 ## Ausgangsposition
 
-Sitz am Bankende, Füße 30 cm auseinander, Oberschenkel waagrecht (55 cm); Oberkörper 30° vor. Unterarme liegen der Länge nach auf den Oberschenkeln, die Handgelenke ragen 3 cm über die Knie hinaus. Je Hand eine Hantel im Obergriff.
+Sitz am Bankende, Füße 34 cm auseinander, Oberschenkel fast waagrecht (Knie 49 cm); Oberkörper 46° vor (bei 30° schweben die Ellbogen 8 cm über den Oberschenkeln). Unterarme liegen der Länge nach auf den Oberschenkeln, die Handgelenke ragen 3 cm über die Knie hinaus. Je Hand eine Hantel im Obergriff.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -37,4 +37,4 @@ Unterarme heben ab; Finger öffnen sich.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 70 cm, nah an den Händen.
+Von vorn rechts 40°, Höhe 80 cm, nah an den Händen (von der Seite zeigt die Stange auf die Kamera).

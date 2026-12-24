@@ -9,16 +9,18 @@ Handgelenke beugen.
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md) quer vor dem [Kabelzug](../geraete/kabelzug.md), Rolle tief; [gerade Stange](../geraete/kabelzug.md).
+[Flachbank](../geraete/flachbank.md) quer, vordere Kante 45 cm vor dem [Kabelzug](../geraete/kabelzug.md), Rolle tief; [gerade Stange](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Kniestand vor der Bank, Blick zum Turm; Unterarme auf dem Polster (44 cm), Hände über der Kante zum Turm hin; Untergriff 35 cm.
+Kniestand vor der Bank, Blick zum Turm; Oberkörper 63° vor (so reichen die Oberarme bis zu den Ellbogen auf dem
+Polster); Unterarme liegen waagerecht auf dem Polster (Oberseite 44 cm, Achse 47 cm), Ellbogen an der hinteren,
+Handgelenke an der vorderen Kante, Hände über der Kante zum Turm hin; Untergriff 35 cm; Stange 47 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,0 s):** Handgelenke 60° nach unten, Stange 36 cm.
-2. **Beugen (1,0–2,0 s):** bis 60° nach oben, Stange 52 cm.
+1. **Senken (0,0–1,0 s):** Handgelenke 60° nach unten, Stange 41 cm.
+2. **Beugen (1,0–2,0 s):** bis 60° nach oben, Stange 54 cm.
 3. **Halten (2,0–2,4 s).**
 4. **Zurück (2,4–3,0 s).**
 
@@ -26,7 +28,7 @@ Kniestand vor der Bank, Blick zum Turm; Unterarme auf dem Polster (44 cm), Händ
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 44 cm | 36 cm unten, 52 cm oben | Viertelkreis |
+| Stange | 47 cm | 41 cm unten, 54 cm oben | Viertelkreis um das Handgelenk |
 
 ## Bleibt ruhig
 
@@ -38,4 +40,4 @@ Ellbogen heben ab.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Von rechts vorn 60°, Höhe 75 cm (seitlich zeigt die Stange auf die Kamera).

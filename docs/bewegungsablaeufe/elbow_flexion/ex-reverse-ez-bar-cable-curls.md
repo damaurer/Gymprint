@@ -16,7 +16,7 @@ Wie [Curl im Obergriff am Kabelzug](ex-reverse-cable-curl.md).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Beugen (0,0–1,0 s).**
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 125°, Griff 80 → 135 cm; Obergriff an den äußeren Knicken (50 cm).
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,0 s).**
 
@@ -36,4 +36,4 @@ Handgelenke knicken.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von rechts vorn 65°, Höhe 120 cm (im Profil verdeckt der rechte Arm Seil und linken Arm; wie Curl am Kabelzug).

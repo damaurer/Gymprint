@@ -13,22 +13,22 @@ rechten, dann zur linken Hand schieben, zurück zur Mitte und absenken.
 
 ## Ausgangsposition
 
-Toter Hang, Handmitten 110 cm; Schultergelenke 176 cm.
+Toter Hang, Handmitten 110 cm; Schultergelenke 178 cm.
 
-## Ablauf (eine Wiederholung 7,0 s)
+## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Hoch (0,0–1,5 s):** beide Arme beugen, Brust an die Stange (Schultergelenke 218 cm).
-2. **Nach rechts (1,5–2,7 s):** rechter Ellbogen beugt weiter, linker Arm streckt sich fast; Körper gleitet 35 cm nach
-   rechts, Kinn über der rechten Hand.
-3. **Nach links (2,7–5,0 s):** 70 cm zur linken Hand.
-4. **Mitte (5,0–5,6 s).**
-5. **Absenken (5,6–7,0 s).**
+1. **Hoch (0,0–1,2 s):** beide Arme beugen, Brust an die Stange (Schultergelenke 218 cm).
+2. **Nach rechts (1,2–2,2 s):** rechter Ellbogen beugt weiter, linker Arm streckt sich; Körper gleitet 20 cm nach
+   rechts, dann ist der linke Arm gestreckt (die rechte Hand liegt 55 cm neben der Mitte, das Kinn erreicht sie nicht).
+3. **Nach links (2,2–4,1 s):** 40 cm hinüber, bis der rechte Arm gestreckt ist.
+4. **Mitte (4,1–4,6 s).**
+5. **Absenken (4,6–6,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kinn | Mitte | 35 cm rechts, 35 cm links | waagrecht entlang der Stange 228 cm |
+| Kinn | Mitte | 20 cm rechts, 20 cm links | waagrecht entlang der Stange 228 cm |
 
 ## Bleibt ruhig
 

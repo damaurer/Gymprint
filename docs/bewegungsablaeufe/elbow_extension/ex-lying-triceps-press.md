@@ -13,11 +13,12 @@ Stange zur Stirn senken und strecken.
 
 ## Ausgangsposition
 
-Rückenlage, Füße am Boden; Obergriff mittel (35 cm); Arme senkrecht, Stange 112 cm.
+Rückenlage, Füße am Boden; Obergriff mittel (35 cm); Arme senkrecht, Stange 120 cm (Schultergelenke 59 cm plus Arm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** 112 → 70 cm, über der Stirn.
+1. **Senken (0,0–1,4 s):** Ellbogen 0 → 110°, Oberarme bleiben senkrecht; Stange 120 → 77 cm, über der Stirn (tiefer läge
+   sie im Kopf).
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +26,7 @@ Rückenlage, Füße am Boden; Obergriff mittel (35 cm); Arme senkrecht, Stange 1
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 112 cm | 70 cm | Bogen |
+| Stange | 120 cm | 77 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
@@ -37,4 +38,4 @@ Ellbogen nach außen.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts, etwa 30° aus dem Profil, Höhe 120 cm (im Profil verdecken die Scheiben Kopf und Stange).

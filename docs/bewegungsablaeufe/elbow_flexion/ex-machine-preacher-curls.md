@@ -17,7 +17,7 @@ Sitz so, dass die Ellbogen auf der Drehachse liegen (92 cm); Griffe 75 cm, Arme 
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Griffe bis 120 cm.
+1. **Beugen (0,0–1,0 s):** Griffe bis 120 cm (Ellbogen 106°).
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s):** Gewichtsstapel setzt nicht ab.
 
@@ -37,4 +37,4 @@ Gesäß hebt ab.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von rechts vorn 50°, Höhe 130 cm (im Profil verdecken Pult und Hebel die Arme).

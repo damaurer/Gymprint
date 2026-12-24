@@ -12,11 +12,12 @@ Frontziehen breit: Stange weit im Obergriff, vor dem Gesicht zur oberen Brust, E
 
 ## Ausgangsposition
 
-Wie [Lat-Pulldown](ex-latpull.md), Handmitten 85 cm.
+Wie [Lat-Pulldown](ex-latpull.md), Handmitten 85 cm; Oberkörper senkrecht, Arme gestreckt, Stange 163 cm (die breiten
+Hände reichen weniger hoch als beim Lat-Pulldown).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Stange 169 → 115 cm, 10 cm vor dem Gesicht vorbei.
+1. **Ziehen (0,0–1,3 s):** Oberkörper lehnt 15° zurück; Stange 163 → 115 cm, 10 cm vor dem Gesicht vorbei.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,7 +25,7 @@ Wie [Lat-Pulldown](ex-latpull.md), Handmitten 85 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 169 cm | 115 cm | senkrecht vor dem Gesicht |
+| Stange | 163 cm | 115 cm | senkrecht vor dem Gesicht |
 
 ## Bleibt ruhig
 

@@ -36,4 +36,4 @@ Schwung.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Vom Fußende schräg rechts, Höhe 130 cm (wie Bizepscurl liegend; die Unterarme schwingen quer zum Körper).

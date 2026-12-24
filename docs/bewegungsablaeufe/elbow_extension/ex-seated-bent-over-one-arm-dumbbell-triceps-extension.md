@@ -14,11 +14,12 @@ strecken.
 ## Ausgangsposition
 
 Wie [Beidarmiges Trizepsstrecken sitzend vorgebeugt](ex-seated-bent-over-two-arm-dumbbell-triceps-extension.md), linke Hand
-auf dem Oberschenkel.
+auf dem linken Oberschenkel; rechter Oberarm waagerecht nach hinten neben dem Rumpf, Unterarm hängt, Hantel 36 cm neben dem
+Oberschenkel.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Strecken (0,0–0,9 s).**
+1. **Strecken (0,0–0,9 s):** Unterarm schwenkt nach hinten bis in Verlängerung des Oberarms (Hantel auf Ellbogenhöhe).
 2. **Halten (0,9–1,4 s).**
 3. **Zurück (1,4–3,0 s).**
 
@@ -26,7 +27,7 @@ auf dem Oberschenkel.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 37 cm | 70 cm | Viertelkreis |
+| Hantel | 36 cm | 67 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

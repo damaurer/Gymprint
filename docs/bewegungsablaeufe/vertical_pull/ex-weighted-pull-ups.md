@@ -14,12 +14,12 @@ langsamer.
 
 ## Ausgangsposition
 
-Toter Hang, Obergriff schulterbreit (55 cm); Scheibe hängt zwischen den Oberschenkeln, Unterkante 45 cm unter dem Becken;
+Toter Hang, Obergriff schulterbreit (55 cm); Scheibe hängt zwischen den Knien, Mitte 45 cm unter dem Becken;
 Oberkörper 20° zurück, Brust raus; Knie 30° gebeugt, damit die Scheibe frei hängt.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Zug (0,0–1,6 s):** Ellbogen nach unten hinten, Schultergelenke 164 → 214 cm; Brust zur Stange, Kinn darüber;
+1. **Zug (0,0–1,6 s):** Ellbogen nach unten hinten, Schultergelenke 163 → 214 cm; Brust zur Stange, Kinn darüber;
    Scheibe steigt mit.
 2. **Oben (1,6–2,0 s).**
 3. **Absenken (2,0–4,0 s).**
@@ -28,8 +28,8 @@ Oberkörper 20° zurück, Brust raus; Knie 30° gebeugt, damit die Scheibe frei 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 164 cm | 214 cm | senkrecht |
-| Scheibe (Mitte) | 68 cm | 118 cm | senkrecht, pendelt höchstens 3 cm |
+| Schultergelenke | 163 cm | 214 cm | senkrecht, oben 14 cm hinter der Stange |
+| Scheibe (Mitte) | 69 cm | 119 cm | senkrecht, pendelt höchstens 3 cm |
 
 ## Bleibt ruhig
 

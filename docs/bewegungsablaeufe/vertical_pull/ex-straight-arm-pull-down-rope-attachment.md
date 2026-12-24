@@ -16,7 +16,7 @@ Wie [Gestreckter Lat-Pulldown](ex-straightarm.md), Hände 168 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Ziehen (0,0–1,2 s):** Seil 168 → 85 cm, Enden 25 cm auseinander neben den Hüften.
+1. **Ziehen (0,0–1,2 s):** Seil 168 → 76 cm, Enden 25 cm auseinander neben den Hüften.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,4 s).**
 
@@ -24,7 +24,7 @@ Wie [Gestreckter Lat-Pulldown](ex-straightarm.md), Hände 168 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 168 cm | 85 cm | Bogen |
+| Hände | 168 cm | 76 cm | Bogen um die Schulter |
 
 ## Bleibt ruhig
 

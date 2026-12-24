@@ -22,14 +22,15 @@ CELL, COLS, PER_PAGE, TEXT = 200, 2, 40, 64
 
 
 def frames_of(motion):
-    """Bildnummern: Start, Arbeitsposition (Beginn des zweiten Abschnitts) und Mitte des Rückwegs."""
+    """Bildnummern: Start, Arbeitsposition und Mitte des Rückwegs. Arbeitsposition ist die Pose O, sonst der Beginn des
+    zweiten Abschnitts, bei dichten Zwischenposen die Mitte des Clips."""
     seq, starts, i = motion['seq'], [], 0
     for segment in seq:
         starts.append(i)
         i += segment[2]
-    work = starts[1] if len(starts) > 1 else i // 2
-    back = starts[2] + seq[2][2] // 2 if len(seq) > 2 else i - 1
-    return [0, work, back]
+    work = next((s for s, segment in zip(starts, seq) if segment[0] == 'O'),
+                i // 2 if len(starts) > 4 else starts[1] if len(starts) > 1 else i // 2)
+    return [0, work, min(i - 1, (work + i) // 2)]
 
 
 def grab(video, numbers, work):

@@ -19,7 +19,7 @@ Bauchlage, Arme gestreckt vor dem Kopf, Hände 60 cm auseinander am gespannten H
 
 1. **Abheben (0,0–0,6 s):** Brust und Arme 10 cm vom Boden.
 2. **Ziehen (0,6–1,6 s):** Ellbogen beugen und ziehen nach unten hinten neben die Rippen; Handtuch bleibt gespannt
-   und kommt hinter den Kopf.
+   und geht über den Kopf hinter den Nacken.
 3. **Strecken (1,6–2,8 s):** wieder nach vorn.
 4. **Ablegen (2,8–3,6 s).**
 
@@ -27,7 +27,7 @@ Bauchlage, Arme gestreckt vor dem Kopf, Hände 60 cm auseinander am gespannten H
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 60 cm vor dem Kopf, 10 cm hoch | neben den Schultern, 20 cm hoch | Bogen nach hinten |
+| Hände | 34 cm vor dem Kopf, 15 cm hoch | neben den Schultern, 30 cm hoch | Bogen über den Kopf nach hinten |
 
 ## Bleibt ruhig
 

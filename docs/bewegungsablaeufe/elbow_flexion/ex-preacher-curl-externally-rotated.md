@@ -14,11 +14,11 @@ Hantel hochbeugen, langsam senken.
 ## Ausgangsposition
 
 Sitz an der Scott-Bank; Rumpf 20° nach links gedreht; rechter Oberarm auf der rechten Polsterhälfte, Ellbogen zeigt etwas
-nach innen; Hantel 75 cm.
+nach innen; Hantel 83 cm (Ellbogen 15°; an der Scott-Bank liegt der Ellbogen auf etwa 100 cm).
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Hantel bis 118 cm, Unterarm leicht nach außen geneigt.
+1. **Beugen (0,0–1,0 s):** Ellbogen 15 → 125°, Hantel bis 129 cm, Unterarm leicht nach außen geneigt.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -26,7 +26,7 @@ nach innen; Hantel 75 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 75 cm | 118 cm | Bogen |
+| Hantel | 83 cm | 129 cm | Bogen um den Ellbogen |
 
 ## Bleibt ruhig
 

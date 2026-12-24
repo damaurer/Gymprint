@@ -14,7 +14,9 @@ Unterarme strecken, bis die Arme gerade nach vorn oben zeigen.
 
 ## Ausgangsposition
 
-Rücken an der Lehne; Obergriff 25 cm; Oberarme in Verlängerung des Rumpfes, Ellbogen 120° gebeugt, Stange hinter dem Kopf.
+Rücken an der Lehne; Obergriff 25 cm; Oberarme neben dem Kopf 45° vor der Rumpflinie (75° über der Waagerechten; in
+Verlängerung des Rumpfes stieße die Stange in die Lehne), Ellbogen 120° gebeugt, Stange hinter dem Kopf 7 cm über der
+Lehne.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 

@@ -17,7 +17,7 @@ Stand mittig; Arme seitlich gestreckt, Obergriff.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Beugen (0,0–1,0 s):** Hände bis neben die Schläfen.
+1. **Beugen (0,0–1,0 s):** Ellbogen 145°, Hände bis neben die Schläfen (160 cm, 20 cm seitlich).
 2. **Oben (1,0–1,3 s).**
 3. **Strecken (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Stand mittig; Arme seitlich gestreckt, Obergriff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 85 cm seitlich | neben den Schläfen | Halbkreis |
+| Hände | 141 cm, 77 cm seitlich | 160 cm, 20 cm seitlich neben den Schläfen | Halbkreis um die Ellbogen |
 
 ## Bleibt ruhig
 

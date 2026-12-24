@@ -13,12 +13,13 @@ Brust nach hinten bis über den Kopf führen und denselben Weg zurück.
 
 ## Ausgangsposition
 
-Rückenlage längs auf der Bank; Obergriff 38 cm; Stange auf den Oberschenkeln (60 cm), Arme gestreckt, Ellbogen 10° gebeugt.
+Rückenlage längs auf der Bank; Obergriff 38 cm; Stange vorn auf den Oberschenkeln (64 cm, direkt vor den Hüftgelenken:
+weiter reichen die Arme nicht), Arme gestreckt, Ellbogen 10° gebeugt.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
-1. **Hoch und über (0,0–2,0 s):** Arme schwenken im Halbkreis: über die Brust (115 cm) bis hinter den Kopf auf Polsterhöhe
-   (48 cm, 62 cm hinter den Schultern).
+1. **Hoch und über (0,0–2,0 s):** Arme schwenken im Halbkreis: über die Brust (114 cm) bis hinter den Kopf auf Polsterhöhe
+   (48 cm, 61 cm hinter den Schultern).
 2. **Zurück (2,0–4,0 s):** derselbe Halbkreis zurück bis auf die Oberschenkel.
 3. **Pause (4,0–4,4 s).**
 
@@ -26,7 +27,7 @@ Rückenlage längs auf der Bank; Obergriff 38 cm; Stange auf den Oberschenkeln (
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 60 cm, auf den Oberschenkeln | 48 cm, hinter dem Kopf | Halbkreis 180° um die Schultern |
+| Stange | 64 cm, auf den Oberschenkeln | 48 cm, hinter dem Kopf | Halbkreis 175° um die Schultern |
 
 ## Bleibt ruhig
 

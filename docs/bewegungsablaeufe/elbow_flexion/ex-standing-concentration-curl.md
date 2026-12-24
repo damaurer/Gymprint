@@ -9,15 +9,15 @@ zur Schulter beugen.
 
 ## Gerät und Aufbau
 
-Eine [Kurzhantel](../geraete/kurzhantel.md).
+Eine [Kurzhantel](../geraete/kurzhantel.md) 10 kg.
 
 ## Ausgangsposition
 
-Stand, Füße 50 cm; Knie 20°; Oberkörper 70° vor, Schultern 105 cm; rechter Arm hängt, Ellbogen 76 cm, Hantel 43 cm.
+Stand, Füße 50 cm; Knie 20°; Oberkörper 70° vor, Schultern 104 cm; linke Hand stützt sich auf den linken Oberschenkel über dem Knie; rechter Arm hängt senkrecht, Ellbogen 75 cm, Hantel 43 cm.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Hantel 43 → 100 cm, zur Schulter.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 145°, Hantel 43 → 101 cm, zur Schulter.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -25,7 +25,7 @@ Stand, Füße 50 cm; Knie 20°; Oberkörper 70° vor, Schultern 105 cm; rechter 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 43 cm | 100 cm | Halbkreis |
+| Hantel | 43 cm | 101 cm | Halbkreis |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Oberkörper richtet sich auf.
 
 ## Kamera
 
-Von vorn rechts 30°, Höhe 90 cm.
+Von vorn rechts 70°, Höhe 90 cm (von vorn verdeckt der Oberkörper die Hantel oben).

@@ -9,11 +9,11 @@ Untergriff zur Brust beugen.
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md); [Langhantel](../geraete/langhantel.md) 20 kg.
+[Flachbank](../geraete/flachbank.md); kurze Hantelstange 50 cm (Ø 28 mm) mit zwei 5-kg-Scheiben (eine 220-cm-[Langhantel](../geraete/langhantel.md) läge zwischen den Füßen quer durch die Unterschenkel).
 
 ## Ausgangsposition
 
-Sitz, Füße 80 cm; Oberkörper 40° vor; beide Ellbogen an den Oberschenkelinnenseiten; Untergriff 20 cm; Stange 25 cm über
+Sitz, Füße 80 cm; Oberkörper 57° vor (so reichen die Oberarme bis an die Oberschenkel, wie beim Konzentrationscurl); beide Ellbogen an den Oberschenkelinnenseiten 8 cm vor den Knien; Untergriff 20 cm; Arme gestreckt, Stange 19 cm über
 dem Boden.
 
 ## Ablauf (eine Wiederholung 3,4 s)
@@ -26,7 +26,7 @@ dem Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 25 cm | 77 cm | Halbkreis |
+| Stange | 19 cm | 77 cm | Halbkreis |
 
 ## Bleibt ruhig
 

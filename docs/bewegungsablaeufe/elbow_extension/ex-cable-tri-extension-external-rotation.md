@@ -13,12 +13,14 @@ gebeugt; Arm nach außen drehen und den Ellbogen seitlich nach unten außen stre
 
 ## Ausgangsposition
 
-Stand, linke Seite zum Turm (60 cm); rechte Hand am Griff vor dem Bauch links (100 cm), Ellbogen 100° gebeugt.
+Stand, linke Seite zum Turm (60 cm); rechter Oberarm am Körper, 14° abgespreizt und 10° vor; Ellbogen 100° gebeugt,
+Unterarm quer vor dem Körper, Hand am Griff knapp links der Mitte vor dem unteren Brustbein (119 cm; mit 100° Beugung
+liegt die Hand nicht tiefer).
 
 ## Ablauf (eine Wiederholung je Seite 2,8 s)
 
 1. **Strecken (0,0–0,9 s):** Unterarm dreht nach außen und streckt nach rechts unten; Hand endet 15 cm neben dem rechten
-   Oberschenkel (80 cm).
+   Oberschenkel (87 cm, Arm gestreckt).
 2. **Halten (0,9–1,3 s).**
 3. **Zurück (1,3–2,8 s).**
 
@@ -26,7 +28,7 @@ Stand, linke Seite zum Turm (60 cm); rechte Hand am Griff vor dem Bauch links (1
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hand | 100 cm, vor dem Bauch | 80 cm, rechts außen | Bogen nach außen unten |
+| Hand | 119 cm, vor dem Brustbein | 87 cm, rechts außen | Bogen nach außen unten |
 
 ## Bleibt ruhig
 

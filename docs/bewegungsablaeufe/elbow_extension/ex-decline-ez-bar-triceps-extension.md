@@ -12,11 +12,12 @@ Trizepsstrecken mit SZ-Stange auf der Negativbank: Arme senkrecht; Stange zur St
 
 ## Ausgangsposition
 
-Beine unter den Rollen; Obergriff eng; Arme senkrecht zum Boden.
+Beine unter den Rollen; Obergriff eng (Handmitten 25 cm); Arme senkrecht zum Boden.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Stange im Bogen bis über die Stirn.
+1. **Senken (0,0–1,4 s):** Stange im Bogen bis 3 cm über die Stirn (Stangenmitte 59 cm hoch); Ellbogen 0 → 134°, die
+   Oberarme neigen sich dabei 22° zu den Füßen (mit senkrechten Oberarmen liefe die Stange hinter dem Kopf vorbei).
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -24,7 +25,7 @@ Beine unter den Rollen; Obergriff eng; Arme senkrecht zum Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | über der Brust | über der Stirn | Bogen um die Ellbogen |
+| Stange | über der Brust | 3 cm über der Stirn | Bogen, Oberarme neigen sich leicht zu den Füßen |
 
 ## Bleibt ruhig
 
@@ -36,4 +37,4 @@ Ellbogen nach außen.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts, etwa 30° aus dem Profil, Höhe 140 cm (im Profil verdecken die Scheiben Kopf und Stange).

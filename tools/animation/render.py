@@ -218,14 +218,17 @@ POINTS = {}
 LENGTHS = {}
 # "sole" (Meter): Die Bewegungsabläufe rechnen mit dem Sprunggelenk 8,8 cm über der Sohle, am Modell sind es 4,5 cm.
 # Der Fuß rückt um diese Strecke senkrecht zur eigenen Sohle nach unten, der Unterschenkel streckt sich bis dorthin.
+# Ein Paar [links, rechts] gilt je Fuß (Halbkniestand: nur der stehende Fuß).
 SOLE = EX.get('sole', 0.0)
+SOLES = dict(zip('LR', SOLE if isinstance(SOLE, (list, tuple)) else (SOLE, SOLE)))
 if SOLE:
     for n_ in ('footL', 'footR'): arm.data.bones[n_].inherit_scale = 'NONE'
 def lower_soles(posed):
     for s in 'LR':
+        if not SOLES[s]: continue
         shin, foot = 'shin' + s, 'foot' + s
         turn = posed[foot].to_3x3() @ arm.data.bones[foot].matrix_local.to_3x3().inverted()
-        down = turn @ Vector((0, 0, -SOLE))
+        down = turn @ Vector((0, 0, -SOLES[s]))
         knee = posed[shin].translation.copy(); ankle = posed[foot].translation.copy()
         old, new = ankle - knee, ankle + down - knee
         aim = old.rotation_difference(new).to_matrix().to_4x4()

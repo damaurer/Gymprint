@@ -16,7 +16,7 @@ Wie [Kurzhantelcurl sitzend](ex-seated-dumbbell-curl.md).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Beugen (0,0–1,0 s):** bis 100 cm, 30 cm außerhalb der Schultern.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 123°, fast in der Seitebene nach außen gebeugt; Hanteln bis 100 cm, 30 cm außerhalb der Schultern.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,0 s).**
 
@@ -36,4 +36,4 @@ Ellbogen lösen sich.
 
 ## Kamera
 
-Von vorn, Höhe 100 cm.
+Von vorn rechts 25°, Höhe 100 cm (genau von vorn zeigen die Hantelachsen oben auf die Kamera).

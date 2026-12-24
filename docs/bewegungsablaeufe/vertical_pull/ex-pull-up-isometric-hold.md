@@ -17,15 +17,15 @@ Toter Hang, Obergriff 55 cm.
 
 ## Ablauf (Clip 6,0 s)
 
-1. **Hoch (0,0–1,2 s):** Schultergelenke 164 → 214 cm.
-2. **Halten (1,2–4,5 s):** Kinn 5 cm über der Stange, Ellbogen 120° an den Rippen, Körper ruhig.
+1. **Hoch (0,0–1,2 s):** Schultergelenke 163 → 214 cm.
+2. **Halten (1,2–4,5 s):** Kinn 5 cm über der Stange, Ellbogen 142° gebeugt, seitlich vor den Schultern, Körper ruhig.
 3. **Absenken (4,5–6,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 164 cm | 214 cm | senkrecht |
+| Schultergelenke | 163 cm | 214 cm | senkrecht, oben 14 cm hinter der Stange |
 
 ## Bleibt ruhig
 

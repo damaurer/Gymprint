@@ -196,37 +196,52 @@ def stuhl_vorn(lehne):
 LATZUG_SITZ_T = 0.35      # Sitz 40 cm breit, 35 cm tief
 
 
-def latzug(vorn_y, sitz=0.48, rolle_u=None):
+def latzug(vorn_y, sitz=0.48, rolle_u=None, pt=None, l0=None, aufsatz=None, last=6, seil_id='latseil', saeule=0.45,
+           ohne_sitz=False):
     """Latzugstation, Blick der sitzenden Person nach vorn (−y). vorn_y = Sitzvorderkante, sitz = Sitzhöhe
     (verstellbar 40–55 cm); rolle_u = Unterkante der Knierollen (sonst 3 cm über dem Oberschenkel einer sitzenden
     Figur, sitz + 0,18). Knierollen Ø 12 × 20 cm quer, 13 cm hinter der Sitzvorderkante; Säule mit Stapel
-    hinter dem Sitz, Ausleger bis zur Umlenkrolle 230 cm hoch über der Sitzvorderkante, Stange 120 cm in Ruhe 185 cm."""
+    hinter dem Sitz, Ausleger bis zur Umlenkrolle 230 cm hoch über der Sitzvorderkante, Stange 120 cm in Ruhe 185 cm.
+    pt: Pose-Punkt, an dem der Aufsatz hängt (Seil von der Rolle dorthin, 1:1 mit dem Stapel, l0 = Seillänge der
+    Ausgangslage, oberste last Platten folgen); aufsatz: Requisiten des Aufsatzes (sonst Latzugstange in Ruhe);
+    saeule: Abstand der Säulenmitte hinter der Sitzhinterkante (weiter weg, wenn sich die Figur weit zurücklehnt);
+    ohne_sitz: nur Säule, Ausleger, Seil und Stapel (Sitz, Stütze und Knierollen fehlen, z. B. mit einer Bank davor)."""
     y0, y1 = vorn_y, vorn_y + LATZUG_SITZ_T
     ru = sitz + 0.18 if rolle_u is None else rolle_u
     ry, rz = y0 + 0.13, ru + 0.06
-    sy = y1 + 0.45                                   # Säule (Mitte) hinter dem Sitz
+    sy = y1 + saeule                                 # Säule (Mitte) hinter dem Sitz
     out = [quader(-0.20, 0.20, y0, y1, sitz - 0.07, sitz, POLSTER),                   # Sitz
            quader(-0.03, 0.03, y0 + 0.12, y0 + 0.20, 0.04, sitz - 0.07, SCHWARZ),     # Sitzstütze
            quader(-0.04, 0.04, y0 + 0.12, sy, 0.0, 0.06, SCHWARZ),                    # Längsträger am Boden
            quader(-0.35, 0.35, y0 + 0.10, y0 + 0.22, 0.0, 0.05, SCHWARZ),             # Fuß quer vorn
            quader(-0.35, 0.35, sy - 0.20, sy + 0.25, 0.0, 0.05, SCHWARZ)]             # Grundplatte Säule
-    for x in (-0.11, 0.11):                                                            # Knierollen
-        out.append({'t': 'line', 'from': [x - 0.10, ry, rz], 'to': [x + 0.10, ry, rz], 'r': 0.06, 'color': POLSTER})
-    out.append(rohr([-0.01, ry, rz], [0.01, ry, rz], 0.02))
-    out.append(rohr([0.0, ry, rz], [0.0, ry + 0.05, sitz - 0.07], 0.03))             # Rollenstütze (verstellbar)
+    if ohne_sitz:
+        out = out[4:]                                                                  # Grundplatte der Säule bleibt
+    else:
+        for x in (-0.11, 0.11):                                                        # Knierollen
+            out.append({'t': 'line', 'from': [x - 0.10, ry, rz], 'to': [x + 0.10, ry, rz], 'r': 0.06,
+                        'color': POLSTER})
+        out.append(rohr([-0.01, ry, rz], [0.01, ry, rz], 0.02))
+        out.append(rohr([0.0, ry, rz], [0.0, ry + 0.05, sitz - 0.07], 0.03))         # Rollenstütze (verstellbar)
     # Säule mit Gewichtsstapel (20 × 5 kg) und Abdeckung, Ausleger nach vorn zur Umlenkrolle
     out.append(quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 2.20, '#16181E'))
     for x in (-0.06, 0.06):
         out.append(rohr([x, sy - 0.13, 0.05], [x, sy - 0.13, 2.10], 0.0125, METALL, 0.8))
-    for i in range(20):
-        z0 = 0.08 + i * 0.026
-        out.append(quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z0, z0 + 0.025, '#24272F'))
+    platten = [quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z, z + 0.025, '#24272F') for z in (0.08 + i * 0.026 for i in range(20))]
+    if pt is None:
+        out += platten
     out.append(quader(-0.04, 0.04, y0, sy, 2.26, 2.34, SCHWARZ))                       # Ausleger
     out.append({'t': 'line', 'from': [-0.015, y0, 2.30], 'to': [0.015, y0, 2.30], 'r': 0.05, 'color': '#3A3F4A', 'metal': 0.6})
-    out.append({'t': 'line', 'from': [0.0, y0, 2.25], 'to': [0.0, y0, 1.85], 'r': 0.005, 'color': '#0E0F12'})  # Seil
-    out.append(rohr([-0.45, y0, 1.85], [0.45, y0, 1.85], 0.014, METALL, 0.8))           # Stange, Enden 30° gekröpft
-    for d in (-1, 1):
-        out.append(rohr([d * 0.45, y0, 1.85], [d * 0.58, y0, 1.85 - 0.075], 0.014, METALL, 0.8))
+    if pt is None:
+        out.append({'t': 'line', 'from': [0.0, y0, 2.25], 'to': [0.0, y0, 1.85], 'r': 0.005, 'color': '#0E0F12'})  # Seil
+        out.append(rohr([-0.45, y0, 1.85], [0.45, y0, 1.85], 0.014, METALL, 0.8))           # Stange, Enden 30° gekröpft
+        for d in (-1, 1):
+            out.append(rohr([d * 0.45, y0, 1.85], [d * 0.58, y0, 1.85 - 0.075], 0.014, METALL, 0.8))
+    else:
+        seil = {'t': 'line', 'from': [0.0, y0, 2.25], 'to': 'p:' + pt, 'r': 0.005, 'color': '#0E0F12', 'id': seil_id}
+        out.append(seil)
+        out += aufsatz if aufsatz is not None else latstange(pt)
+        out += platten[:20 - last] + [dict(p, follow={'line': seil_id, 'ratio': 1.0, 'l0': l0}) for p in platten[20 - last:]]
     return out
 
 
@@ -373,10 +388,10 @@ def doppelkabelzug(rolle_z, rolle_y, ziele, l0, last=4, mitte_x=0.0):
     return out
 
 
-def sz_stange(pt, achse='y', scheiben=True):
+def sz_stange(pt, achse='y', scheiben=True, scheibe=(0.225, 0.05, '#2E6B45')):
     """SZ-Stange (#1916, sz-stange.md) am Pose-Punkt pt (Mitte der Griffstrecke), Achse 'x' oder 'y'. Griffstrecke 70 cm
     mit W-Kröpfung (6 cm tief in der Ebene der Stange, waagerecht), Innenbünde Ø 75 mm, Hülsen Ø 50 mm bis 60 cm;
-    je Seite eine 10-kg-Bumper-Scheibe Ø 45 cm (grün)."""
+    je Seite eine Scheibe (Radius, Dicke, Farbe), sonst 10-kg-Bumper Ø 45 cm (grün)."""
     def rel(a, q=0.0, z=0.0):
         off = [q, a, z] if achse == 'y' else [a, q, z]
         return {'at': 'p:' + pt, 'off': off}
@@ -386,7 +401,8 @@ def sz_stange(pt, achse='y', scheiben=True):
         out.append(rohr(rel(sg * 0.35), rel(sg * 0.375), 0.0375, METALL, 0.9))       # Innenbund
         out.append(rohr(rel(sg * 0.375), rel(sg * 0.60), 0.025, METALL, 0.9))       # Hülse
         if scheiben:
-            out.append({'t': 'line', 'from': rel(sg * 0.38), 'to': rel(sg * 0.43), 'r': 0.225, 'color': '#2E6B45'})
+            r, d, c = scheibe
+            out.append({'t': 'line', 'from': rel(sg * 0.38), 'to': rel(sg * (0.38 + d)), 'r': r, 'color': c})
     return out
 
 
@@ -1578,3 +1594,183 @@ def hebel_schulterpresse(hip_y, sitz, lehne, lehne_deg, lager, griffe=('GL', 'GR
     vorn unten zum äußeren Ende des waagerechten Griffs (Mitte am Pose-Punkt griffe) mit Scheibenhorn und
     20-kg-Scheibe am Pose-Punkt hoerner; beim Drücken schwenken die Griffe im Bogen nach oben und leicht vor."""
     return hebel_brustpresse_schraeg(hip_y, sitz, lehne, lehne_deg, lager, griffe, hoerner)
+
+
+def latstange(pt, breit=0.90, rot=0.0):
+    """Latzugstange am Pose-Punkt pt (Mitte): gerade 90 cm, Enden 30° nach unten gekröpft (120 cm), Ø 28 mm, quer."""
+    def rel(x, z=0.0):
+        return {'at': 'p:' + pt, 'off': [x, 0.0, z]}
+    h = breit / 2
+    out = [rohr(rel(-h), rel(h), 0.014, METALL, 0.8)]
+    for d in (-1, 1):
+        out.append(rohr(rel(d * h), rel(d * (h + 0.13), -0.075), 0.014, METALL, 0.8))
+    out.append(rohr(rel(-0.02, 0.0), rel(0.02, 0.0), 0.025, '#2B2F38'))               # Öse
+    return out
+
+
+def parallelgriff(pt, abstand=0.55):
+    """Breiter Parallelgriff am Pose-Punkt pt (Öse, Mitte des Querholms): Querholm 70 cm; zwei Neutralgriffe (Ø 3 cm,
+    14 cm lang, längs) abstand auseinander, 8 cm unter dem Holm, je zwei Streben zum Holm."""
+    def rel(x, y=0.0, z=0.0):
+        return {'at': 'p:' + pt, 'off': [x, y, z]}
+    h = abstand / 2
+    out = [rohr(rel(-0.35), rel(0.35), 0.014, METALL, 0.8)]
+    for d in (-1, 1):
+        out.append(rohr(rel(d * h, -0.07, -0.08), rel(d * h, 0.07, -0.08), 0.016, '#2B2F38'))
+        for yy in (-0.07, 0.07):
+            out.append(rohr(rel(d * h, yy, -0.08), rel(d * h), 0.008, METALL, 0.8))
+    out.append(rohr(rel(-0.02), rel(0.02), 0.025, '#2B2F38'))                         # Öse
+    return out
+
+
+# ---------- Unterstützte Klimmzugmaschine (stapelmaschine-oberkoerper.md, #1914) ----------
+KZM_GRIFF = 2.30       # Griffe oben (Mitte)
+KZM_KINN_Y = -0.20     # gerade Mittelstange für den Untergriff 20 cm vor den Schultern (Kopf frei)
+
+
+def klimmzugmaschine(pad0, schiene_y=0.62, stapel_pt='ST', pad_pt='PD'):
+    """Blick der knienden Person nach vorn (−y). Kniepolster 40 × 30 × 6 cm auf einem Schlitten, der an einer senkrechten
+    Schiene hinter den Unterschenkeln (schiene_y) gleitet; es folgt dem Pose-Punkt pad_pt (Mitte der Oberseite,
+    Ausgangslage pad0). Säule mit Stapel und zwei Ständer hinten, Ausleger oben, vorn offen; die obersten 6 Platten folgen stapel_pt (Ausgangslage 0, sie heben sich,
+    wenn das Polster sinkt). Oben: Weitgriffe (Obergriff, Mitten 75 cm), Neutralgriffe innen (55 cm, 5 cm tiefer),
+    gerade Mittelstange 20 cm vor den Schultern."""
+    g = KZM_GRIFF
+    out = [quader(-0.60, 0.60, -0.50, 0.90, 0.0, 0.04, SCHWARZ)]                       # Grundplatte 120 × 140
+    for sx in (-1, 1):                                       # Ausleger oben von den hinteren Ständern nach vorn (vorn offen)
+        out.append(quader(sx * 0.55 - 0.04, sx * 0.55 + 0.04, -0.34, 0.98, 2.66, 2.74, SCHWARZ))
+    out.append(quader(-0.59, 0.59, -0.34, -0.26, 2.66, 2.74, SCHWARZ))                  # Querträger vorn
+    # Säule mit Gewichtsstapel hinten
+    sy = 0.80
+    out.append(quader(-0.25, 0.25, sy + 0.10, sy + 0.18, 0.04, 2.74, SCHWARZ))
+    out.append(quader(-0.59, 0.59, sy + 0.10, sy + 0.18, 2.66, 2.74, SCHWARZ))           # Querträger hinten
+    for sx in (-1, 1):                                                                  # hintere Ständer
+        out.append(quader(sx * 0.55 - 0.04, sx * 0.55 + 0.04, sy + 0.10, sy + 0.18, 0.04, 2.70, SCHWARZ))
+    out.append(quader(-0.20, 0.20, sy + 0.08, sy + 0.10, 0.04, 2.20, '#16181E'))
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, sy, 0.05], [x, sy, 2.10], 0.0125, METALL, 0.8))
+    for i in range(20):
+        z0 = 0.08 + i * 0.026
+        pl = quader(-0.12, 0.12, sy - 0.06, sy + 0.06, z0, z0 + 0.025, '#24272F')
+        if i >= 14:
+            pl = dict(pl, pt=stapel_pt)
+        out.append(pl)
+    # Griffe: Weitgriff vom Längsträger nach innen, Neutralgriffe an Bügeln, Mittelstange am Querträger
+    for sx in (-1, 1):
+        out.append(rohr([sx * 0.51, 0.0, 2.70], [sx * 0.51, 0.0, g], 0.016, SCHWARZ))
+        out.append(rohr([sx * 0.51, 0.0, g], [sx * 0.30, 0.0, g], 0.016, '#2A2E37'))
+        out.append(rohr([sx * 0.275, 0.10, 2.66], [sx * 0.275, 0.10, g - 0.05], 0.014, SCHWARZ))
+        out.append(rohr([sx * 0.275, 0.10, g - 0.05], [sx * 0.275, 0.22, g - 0.05], 0.016, '#2A2E37'))
+        out.append(rohr([sx * 0.275, 0.22, g - 0.05], [sx * 0.275, 0.22, 2.66], 0.014, SCHWARZ))
+        out.append(rohr([sx * 0.28, -0.30, 2.68], [sx * 0.28, KZM_KINN_Y, g], 0.016, SCHWARZ))
+    out.append(rohr([-0.28, KZM_KINN_Y, g], [0.28, KZM_KINN_Y, g], 0.016, '#2A2E37'))
+    # senkrechte Schiene hinter den Unterschenkeln, Schlitten mit Arm unter das Polster
+    out.append(quader(-0.03, 0.03, schiene_y - 0.03, schiene_y + 0.03, 0.04, 1.50, SCHWARZ))
+    out.append(quader(-0.03, 0.03, schiene_y + 0.03, sy - 0.06, 1.44, 1.50, SCHWARZ))
+    px, py, pz = pad0
+    pad = [quader(-0.20, 0.20, py - 0.15, py + 0.15, pz - 0.06, pz, POLSTER),
+           quader(-0.03, 0.03, py - 0.02, schiene_y - 0.03, pz - 0.12, pz - 0.06, SCHWARZ),
+           quader(-0.05, 0.05, schiene_y - 0.05, schiene_y + 0.05, pz - 0.20, pz - 0.04, '#2B2F38')]
+    out += [dict(o, loc=[o['loc'][i] - pad0[i] for i in range(3)], pt=pad_pt) for o in pad]
+    return out
+
+
+def drehen_z90(props, um):
+    """Requisiten aus achsparallelen Quadern (ohne Kippung) und Linien um +90° um die Hochachse durch um = (x, y)
+    drehen (+x wird +y), z. B. einen Kabelturm, der sonst seitlich steht, hinter die Figur. Enden, die an Knochen oder
+    Pose-Punkten hängen, bleiben."""
+    cx, cy = um
+
+    def rot(v):
+        if isinstance(v, list) and len(v) == 3 and all(isinstance(c, (int, float)) for c in v):
+            return [cx - (v[1] - cy), cy + (v[0] - cx), v[2]]
+        return v
+    out = []
+    for o in props:
+        o = dict(o)
+        if o['t'] == 'box':
+            assert not o.get('rot'), 'gekippte Quader lassen sich so nicht drehen'
+            o['loc'] = rot(o['loc'])
+            o['scale'] = [o['scale'][1], o['scale'][0], o['scale'][2]]
+        elif o['t'] == 'line':
+            o['from'], o['to'] = rot(o['from']), rot(o['to'])
+        out.append(o)
+    return out
+
+
+def gerade_stange(pt, breit=0.50):
+    """Gerade Stange des Kabelzugs (kabelzug.md): 50 cm, Ø 28 mm, mittige Öse; quer am Pose-Punkt pt (Mitte)."""
+    def rel(x):
+        return {'at': 'p:' + pt, 'off': [x, 0.0, 0.0]}
+    return [rohr(rel(-breit / 2), rel(breit / 2), 0.014, METALL, 0.8), rohr(rel(-0.02), rel(0.02), 0.025, '#2B2F38')]
+
+
+def hebel_hochrudern(hip_y, sitz, rolle, achse, griffe=('GL', 'GR'), hoerner=('HL', 'HR'), breit=0.30):
+    """Hohes Rudern an der Hebelmaschine (hebelmaschine.md, #1895), Blick nach vorn (−y): Sitz 40 × 38 cm (Mitte unter
+    den Hüftgelenken, hip_y, Höhe sitz) auf einer Säule, Knierollen (Ø 12 cm, 2 × 20 cm quer) mit Unterkante rolle =
+    (y, z); Rahmen vorn: zwei Säulen bis zur Achse (y, z) = achse oben vorn, Lager bei x ±(breit + 0,08); je Seite ein
+    Hebelarm von der Achse schräg nach hinten unten zum waagerechten Griff (Pose-Punkte griffe, Ø 32 mm, 20 cm quer,
+    Hand bei x ±breit) und ein Scheibenhorn (Pose-Punkt hoerner, 25 cm nach außen) mit einer 20-kg-Scheibe (Ø 45 cm)."""
+    ay, az = achse
+    ry, rz = rolle
+    out = [quader(-0.20, 0.20, hip_y - 0.19, hip_y + 0.19, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, hip_y - 0.05, hip_y + 0.05, 0.05, sitz - 0.07, SCHWARZ)]
+    for x in (-0.11, 0.11):
+        out.append({'t': 'line', 'from': [x - 0.10, ry, rz + 0.06], 'to': [x + 0.10, ry, rz + 0.06], 'r': 0.06,
+                    'color': POLSTER})
+    out.append(rohr([0.0, ry, rz + 0.06], [0.0, hip_y - 0.05, sitz - 0.07], 0.03))         # Rollenstütze
+    out.append(quader(-0.06, 0.06, ay - 0.10, hip_y + 0.25, 0.0, 0.05, SCHWARZ))            # Längsträger
+    lx = breit + 0.08
+    out.append(quader(-lx - 0.06, lx + 0.06, ay - 0.06, ay + 0.06, 0.0, 0.05, SCHWARZ))     # Querträger am Boden
+    for sx in (-1, 1):
+        out.append(rohr([sx * (lx + 0.04), ay, 0.05], [sx * (lx + 0.04), ay, az], 0.035))    # Säule zum Lager
+        out.append(rohr([sx * (lx - 0.03), ay, az], [sx * (lx + 0.07), ay, az], 0.05, METALL, 0.8))
+    out.append(rohr([-(lx + 0.04), ay, az + 0.05], [lx + 0.04, ay, az + 0.05], 0.03))       # Querrohr oben
+    for sx, g, h in ((1, griffe[0], hoerner[0]), (-1, griffe[1], hoerner[1])):
+        out.append(rohr({'at': 'p:' + g, 'off': [-sx * 0.06, 0.0, 0.0]}, {'at': 'p:' + g, 'off': [sx * 0.14, 0.0, 0.0]},
+                        0.016, '#2A2E37'))                                                      # Griff quer
+        out.append(rohr({'at': 'p:' + g, 'off': [sx * 0.14, 0.0, 0.0]}, [sx * lx, ay, az], 0.03))     # Hebelarm
+        out.append(rohr('p:' + h, {'at': 'p:' + h, 'off': [sx * 0.25, 0.0, 0.0]}, 0.025, METALL, 0.8))
+        out.append({'t': 'line', 'from': {'at': 'p:' + h, 'off': [sx * 0.03, 0.0, 0.0]},
+                    'to': {'at': 'p:' + h, 'off': [sx * 0.09, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'})
+    return out
+
+
+# ---------- Überzug-Maschine (stapelmaschine-oberkoerper.md) ----------
+def ueberzug_maschine(sitz, achse, lehne_y=0.14, polster=('PL', 'PR'), griffe=('handL', 'handR'), breit=0.50,
+                      stapel_pt='STK'):
+    """Überzug-Maschine, Blick nach vorn (−y): Sitz 40 × 40 cm (Höhe sitz) mit Beckengurt, Rückenlehne bei lehne_y bis
+    90 cm; Achse (y, z) seitlich auf Höhe der Schultergelenke mit Kurvenscheiben (Ø 24 cm) außen bei x ±breit; je Seite
+    ein Hebel von der Achse zum Ellbogenpolster (Pose-Punkte polster, Polster Ø 10 cm, 12 cm quer); Querstange zwischen
+    den Händen mit Streben zu den Polstern; Turm mit Gewichtsstapel (20 × 5 kg) hinter der Lehne, die oberen 6 Platten
+    folgen dem Pose-Punkt stapel_pt (Oberkante)."""
+    ay, az = achse
+    out = [quader(-0.20, 0.20, lehne_y - 0.40, lehne_y, sitz - 0.07, sitz, POLSTER),
+           quader(-0.04, 0.04, lehne_y - 0.25, lehne_y - 0.15, 0.05, sitz - 0.07, SCHWARZ),
+           quader(-0.20, 0.20, lehne_y, lehne_y + 0.08, sitz, 0.90, POLSTER),                  # Lehne
+           quader(-0.21, 0.21, lehne_y - 0.24, lehne_y - 0.18, sitz + 0.10, sitz + 0.14, SCHWARZ),  # Gurt
+           quader(-0.50, 0.50, lehne_y - 0.45, lehne_y + 0.75, 0.0, 0.05, SCHWARZ)]           # Rahmen am Boden
+    for sx in (-1, 1):
+        x = sx * (breit + 0.10)
+        out.append(rohr([x, ay, 0.05], [x, ay, az], 0.035))                                  # Säule zur Achse
+        out.append(rohr([x, ay, 0.05], [x, lehne_y + 0.55, 0.05], 0.03))
+        out.append({'t': 'line', 'from': [sx * (breit + 0.02), ay, az], 'to': [sx * (breit + 0.05), ay, az],
+                    'r': 0.12, 'color': '#24272F'})                                             # Kurvenscheibe
+        out.append(rohr([sx * breit, ay, az], [x, ay, az], 0.03, METALL, 0.8))
+        pt = polster[0] if sx > 0 else polster[1]
+        out.append(rohr([sx * breit, ay, az], 'p:' + pt, 0.025))                              # Hebel
+        out.append({'t': 'line', 'from': {'at': 'p:' + pt, 'off': [-sx * 0.12, 0.0, 0.0]}, 'to': 'p:' + pt,
+                    'r': 0.05, 'color': POLSTER})
+        h = griffe[0] if sx > 0 else griffe[1]
+        out.append(rohr({'at': 'p:' + pt, 'off': [-sx * 0.06, 0.0, 0.0]}, h, 0.012, METALL, 0.8))
+    out.append(rohr({'at': griffe[0], 'off': [0.06, 0.0, 0.0]}, {'at': griffe[1], 'off': [-0.06, 0.0, 0.0]}, 0.016,
+                    '#2A2E37'))                                                               # Querstange
+    sy = lehne_y + 0.55                                                                       # Turm mit Stapel
+    out.append(quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 1.80, '#16181E'))
+    for i in range(14):
+        z0 = 0.08 + i * 0.026
+        out.append(quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z0, z0 + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F',
+                'pt': stapel_pt})
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, sy - 0.13, 0.05], [x, sy - 0.13, 1.75], 0.0125, METALL, 0.8))
+    return out

@@ -9,16 +9,18 @@ hoch vor dem Körper; Arme seitlich nach außen strecken.
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen hoch.
+[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen 210 cm, 120 cm seitlich der Körpermitte; zwei Einhandgriffe.
 
 ## Ausgangsposition
 
-Stand mittig; Kabel kreuzen sich vor dem Gesicht; Ellbogen auf Schulterhöhe vor dem Körper, 90° gebeugt, Hände vor der
-Stirn.
+Stand mittig; Kabel kreuzen sich vor dem Gesicht (rechte Hand am Kabel des linken Turms); Oberarme waagerecht auf
+Schulterhöhe, 30° vor der Schulterebene; Ellbogen 90° gebeugt, Unterarme schräg nach vorn oben innen, Hände vor der Stirn
+(165 cm, 34 cm vor den Schultern).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Strecken (0,0–1,0 s):** Unterarme strecken seitlich nach außen; Hände 50 cm seitlich der Schultern auf Schulterhöhe.
+1. **Strecken (0,0–1,0 s):** Unterarme strecken seitlich nach außen, bis die Arme gestreckt sind; Hände 53 cm seitlich
+   der Schultern auf Schulterhöhe (145 cm, Griffmitte).
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 

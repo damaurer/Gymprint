@@ -13,12 +13,13 @@ beugen nach vorn und kippen dabei Richtung Füße; zurück strecken.
 
 ## Ausgangsposition
 
-Rückenlage; Obergriff 35 cm; Arme 10° zu den Füßen geneigt, Stange 110 cm über der unteren Brust.
+Rückenlage; Obergriff 35 cm; Arme gestreckt, 10° zu den Füßen geneigt, Stange 119 cm über der unteren Brust
+(Schultergelenke 59 cm plus Arm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Ellbogen beugen bis 110° und wandern 8 cm Richtung Füße; Stange sinkt senkrecht bis 72 cm
-   über den Hals.
+1. **Senken (0,0–1,4 s):** Ellbogen beugen bis 110° und zeigen zu den Füßen; Stange sinkt fast senkrecht und 10 cm zum
+   Kopf bis über den Halsansatz, 94 cm hoch (72 cm gingen erst mit Ellbogen etwa 150°).
 2. **Unten (1,4–1,6 s).**
 3. **Drücken (1,6–3,0 s).**
 
@@ -26,7 +27,7 @@ Rückenlage; Obergriff 35 cm; Arme 10° zu den Füßen geneigt, Stange 110 cm ü
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 110 cm | 72 cm, über dem Hals | fast senkrecht, 10 cm zum Kopf |
+| Stange | 119 cm | 94 cm, über dem Halsansatz | fast senkrecht, 10 cm zum Kopf |
 
 ## Bleibt ruhig
 
@@ -38,4 +39,4 @@ Stange auf den Hals.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts, etwa 30° aus dem Profil, Höhe 120 cm (im Profil verdecken die Scheiben Kopf und Stange).

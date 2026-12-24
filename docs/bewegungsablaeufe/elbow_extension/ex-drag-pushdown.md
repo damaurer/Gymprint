@@ -13,8 +13,9 @@ und hinten an den Hüften vorbei drücken.
 
 ## Ausgangsposition
 
-Stand 30 cm vor dem Turm, Oberkörper 15° vor, Brust hoch; Ellbogen 10 cm hinter dem Rumpf, gebeugt 110°; Hände 125 cm,
-5 cm vor der Brust.
+Stand 50 cm vor dem Turm (näher stieße der vorgeneigte Kopf an den Turm), Oberkörper 15° vor, Brust hoch; Ellbogen 10 cm
+hinter dem Rumpf, gebeugt 110°, Unterarme waagerecht nach vorn; Hände 110 cm hoch, etwa 10 cm vor der Brust (125 cm und
+5 cm vor der Brust gingen nur mit Ellbogen 135°).
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
@@ -27,7 +28,7 @@ Stand 30 cm vor dem Turm, Oberkörper 15° vor, Brust hoch; Ellbogen 10 cm hinte
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 125 cm, vor der Brust | 85 cm, neben den Hüften | dicht am Körper nach unten hinten |
+| Hände | 110 cm, vor der Brust | 85 cm, neben den Hüften | dicht am Körper nach unten hinten |
 
 ## Bleibt ruhig
 

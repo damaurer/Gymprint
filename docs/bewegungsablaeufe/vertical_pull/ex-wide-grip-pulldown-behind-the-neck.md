@@ -16,7 +16,7 @@ Sitz, Obergriff Handmitten 90 cm, Oberkörper senkrecht, Kopf 20° vorgeneigt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten unter die Hände; Stange 167 → 118 cm, hinter dem Kopf bis an den
+1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten unter die Hände; Stange 161 → 118 cm (bei 90 cm Griffbreite und gestreckten Armen oben 161 cm), hinter dem Kopf bis an den
    siebten Halswirbel.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
@@ -25,7 +25,7 @@ Sitz, Obergriff Handmitten 90 cm, Oberkörper senkrecht, Kopf 20° vorgeneigt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 167 cm | 118 cm, hinter dem Nacken | senkrecht |
+| Stange | 161 cm, über den Schultern, 12 cm hinter dem Kopf | 118 cm, hinter dem Nacken | senkrecht |
 
 ## Bleibt ruhig
 

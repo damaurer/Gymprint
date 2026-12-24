@@ -13,12 +13,13 @@ oben; Arme nach oben strecken.
 
 ## Ausgangsposition
 
-Stand mit dem Rücken zum Turm, Seil läuft zwischen den Beinen hinter dem Rücken hoch; Ellbogen senkrecht nach oben
-(170 cm), Hände hinter dem Nacken (148 cm).
+Stand hüftbreit mit dem Rücken zum Turm (Rolle 55 cm hinter den Fersen), das Seil läuft hinter dem Rücken hoch (nicht
+zwischen den Beinen: dann liefe es vor dem Körper und käme nicht zu den Händen hinter dem Nacken); Oberarme senkrecht, Ellbogen
+nach oben (174 cm), Hände hinter dem Nacken (148 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Strecken (0,0–1,0 s):** Hände 148 → 203 cm.
+1. **Strecken (0,0–1,0 s):** Hände 148 → 205 cm (Schultergelenke 144 cm plus Arm), Seilenden auseinander.
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -26,7 +27,7 @@ Stand mit dem Rücken zum Turm, Seil läuft zwischen den Beinen hinter dem Rück
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 148 cm | 203 cm | Halbkreis |
+| Hände | 148 cm | 205 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 

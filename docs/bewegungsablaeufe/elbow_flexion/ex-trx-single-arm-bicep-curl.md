@@ -9,16 +9,15 @@ durch Beugen des Ellbogens zur Hand ziehen.
 
 ## Gerät und Aufbau
 
-[Schlingentrainer](../geraete/schlingentrainer.md), Griffe auf 130 cm (gestreckt).
+[Schlingentrainer](../geraete/schlingentrainer.md), ein Griff, Anker 225 cm, 40 cm vor den Fersen.
 
 ## Ausgangsposition
 
-Stand mit Blick zum Anker; Körper 30° zurückgelehnt; rechter Arm gestreckt nach vorn oben in Gurtlinie, Oberarm auf
-Schulterhöhe; linker Arm seitlich.
+Stand mit Blick zum Anker; Körper 30° zurückgelehnt; rechter Arm gestreckt nach vorn oben in Gurtlinie (42° über der Waagerechten), Untergriff; Schultergelenke 127 cm; linker Arm seitlich.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Ziehen (0,0–1,2 s):** Ellbogen beugt 0 → 130°, Oberarm bleibt waagrecht; Körper kommt nach vorn hoch, Hand neben die
+1. **Ziehen (0,0–1,2 s):** Ellbogen beugt 0 → 130°, der Oberarm senkt sich in die Waagerechte; Körper kommt mit dem gespannten Gurt bis 12° zurückgelehnt hoch, Hand neben die
    Stirn; Rumpf dreht nicht.
 2. **Oben (1,2–1,5 s).**
 3. **Zurück (1,5–3,4 s).**
@@ -27,7 +26,7 @@ Schulterhöhe; linker Arm seitlich.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 120 cm | 132 cm | Bogen um die Fersen |
+| Schultern | 127 cm | 141 cm | Bogen um die Fersen |
 
 ## Bleibt ruhig
 

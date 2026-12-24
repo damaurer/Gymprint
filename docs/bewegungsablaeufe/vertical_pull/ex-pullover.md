@@ -13,9 +13,9 @@ Brust im Bogen hinter den Kopf senken und zurückführen.
 
 ## Ausgangsposition
 
-Quer über der Bank, obere Rückenpartie auf dem Polster (Schultergelenke 52 cm), Kopf frei über der Kante; Hüfte 35 cm
-(etwas tiefer), Knie 90°, Füße flach 40 cm auseinander; beide Handflächen umfassen von unten die obere Hantelscheibe
-(Daumen verschränkt), Arme gestreckt bis auf 15°, Hantel 108 cm über der Brust.
+Quer über der Bank, obere Rückenpartie auf dem Polster (Schultergelenke 56 cm), Kopf frei über der Kante; Hüfte 35 cm
+(etwas tiefer), Knie 120°, Füße flach 40 cm auseinander; beide Handflächen umfassen von unten die obere Hantelscheibe
+(Daumen verschränkt), Arme gestreckt bis auf 15°, Hantel 103 cm über der Brust.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
@@ -28,7 +28,7 @@ Quer über der Bank, obere Rückenpartie auf dem Polster (Schultergelenke 52 cm)
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 108 cm, über der Brust | 45 cm, 58 cm hinter den Schultern | Halbkreis um die Schulter |
+| Hantel | 103 cm, über der Brust | 45 cm, 58 cm hinter den Schultern | Halbkreis um die Schulter |
 
 ## Bleibt ruhig
 

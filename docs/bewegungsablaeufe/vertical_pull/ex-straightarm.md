@@ -18,8 +18,8 @@ oben, Hände an den Seilenden 160 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Ziehen (0,0–1,2 s):** Schultern strecken, Arme schwenken gestreckt nach unten; Seilenden 160 → 85 cm neben den
-   Hüften, Enden 10 cm auseinander gezogen.
+1. **Ziehen (0,0–1,2 s):** Schultern strecken, Arme schwenken gestreckt nach unten; Seilenden 160 → 74 cm vor die
+   Oberschenkel (neben den Hüften stünden die Hände in den Oberschenkeln), Enden 10 cm auseinander gezogen.
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,4 s).**
 
@@ -27,7 +27,7 @@ oben, Hände an den Seilenden 160 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 160 cm, 60 cm vor | 85 cm, an der Hüfte | Bogen um die Schulter |
+| Hände | 160 cm, 55 cm vor den Schultern | 74 cm, vor den Oberschenkeln | Bogen um die Schulter |
 
 ## Bleibt ruhig
 

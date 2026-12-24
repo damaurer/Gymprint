@@ -8,7 +8,7 @@ Bizepscurl stehend: Handflächen nach vorn, Oberarme ruhig; Hanteln zu den Schul
 
 ## Gerät und Aufbau
 
-Zwei [Kurzhanteln](../geraete/kurzhantel.md).
+Zwei [Kurzhanteln](../geraete/kurzhantel.md) je 12 kg.
 
 ## Ausgangsposition
 
@@ -16,7 +16,7 @@ Wie [Bizepscurl](ex-curl.md), Handflächen von Anfang an nach vorn.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Beugen (0,0–1,0 s):** 80 → 140 cm.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 140°, Hanteln 80 → 140 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,0 s).**
 

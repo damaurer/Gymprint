@@ -15,14 +15,14 @@ Kopf (Nacken zur Stange).
 
 Toter Hang, Handmitten 85 cm, Oberkörper 20° zurück, Brust raus.
 
-## Ablauf (zwei Wiederholungen 8,0 s)
+## Ablauf (zwei Wiederholungen 6,0 s)
 
-1. **Vor (0,0–1,5 s):** Ellbogen nach unten hinten, obere Brust an die Stange (Schultergelenke 220 cm, 12 cm hinter der
+1. **Vor (0,0–1,1 s):** Ellbogen nach unten hinten, obere Brust an die Stange (Schultergelenke 220 cm, 12 cm hinter der
    Stange).
-2. **Absenken (1,5–4,0 s).**
-3. **Hinter (4,0–5,5 s):** Oberkörper senkrecht, Kopf leicht vor; Ellbogen nach unten außen; Stange 5 cm hinter dem
+2. **Absenken (1,1–3,0 s).**
+3. **Hinter (3,0–4,1 s):** Oberkörper senkrecht, Kopf und Schultern gehen früh nach vorn unter der Stange durch; Ellbogen nach unten außen; Stange 5 cm hinter dem
    Nacken (Schultergelenke 215 cm, 8 cm vor der Stange).
-4. **Absenken (5,5–8,0 s).**
+4. **Absenken (4,1–6,0 s).**
 
 ## Wege
 
@@ -40,4 +40,4 @@ Kopf stößt an die Stange.
 
 ## Kamera
 
-Profil von rechts, Höhe 170 cm.
+Von vorn rechts 25°, Höhe 190 cm (im Profil verdeckt der Pfosten der Stange die Figur).

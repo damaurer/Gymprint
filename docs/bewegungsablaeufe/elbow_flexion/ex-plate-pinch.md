@@ -16,7 +16,7 @@ Wie [Scheiben-Griffpressen](ex-standing-olympic-plate-hand-squeeze.md), kleinere
 
 ## Ablauf (ein Halten je Seite 20 s; im Clip 4 s)
 
-1. **Anheben (0,0–0,8 s).**
+1. **Anheben (0,0–0,8 s):** aus den Beinen (Knie 32 → 5°) 3 cm vom Ständer, Arm gestreckt, 10° abgespreizt (die Scheiben schleifen nicht am Oberschenkel).
 2. **Halten (0,8–3,4 s).**
 3. **Absetzen (3,4–4,0 s).**
 
@@ -24,7 +24,7 @@ Wie [Scheiben-Griffpressen](ex-standing-olympic-plate-hand-squeeze.md), kleinere
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Scheiben | Boden | 3 cm hoch | senkrecht |
+| Scheiben | auf dem Ständer (unten 57 cm) | 3 cm höher | senkrecht |
 
 ## Bleibt ruhig
 

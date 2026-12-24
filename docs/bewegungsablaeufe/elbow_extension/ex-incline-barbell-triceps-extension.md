@@ -13,11 +13,13 @@ den Kopf senken, bis die Unterarme die Bizepse berühren.
 
 ## Ausgangsposition
 
-Rücken an der Lehne; Obergriff 40 cm; Arme gestreckt in Verlängerung des Rumpfes.
+Rücken und Kopf an der Lehne, Füße flach; Obergriff 40 cm; Arme gestreckt über dem Kopf, 23° vor der Rumpflinie (in
+Verlängerung des Rumpfes stieße die Stange beim Senken in Kopf und Lehne).
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Senken (0,0–1,5 s):** Stange hinter den Kopf.
+1. **Senken (0,0–1,5 s):** Oberarme bleiben stehen, Ellbogen 0 → 104°; die Stange senkt sich im Halbkreis hinter den
+   Kopf bis knapp über das obere Lehnenende (122 cm, 4 cm über der Lehnenkante).
 2. **Unten (1,5–1,7 s).**
 3. **Strecken (1,7–3,2 s).**
 
@@ -25,7 +27,7 @@ Rücken an der Lehne; Obergriff 40 cm; Arme gestreckt in Verlängerung des Rumpf
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | über dem Kopf | hinter dem Kopf | Halbkreis |
+| Stange | über dem Kopf | hinter dem Kopf, 122 cm, knapp über der Lehnenkante | Halbkreis um die Ellbogen |
 
 ## Bleibt ruhig
 

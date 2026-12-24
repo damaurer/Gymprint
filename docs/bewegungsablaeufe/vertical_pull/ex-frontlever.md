@@ -13,12 +13,12 @@ angespannt von Kopf bis Fuß; halten.
 
 ## Ausgangsposition
 
-Toter Hang, Obergriff schulterbreit.
+Toter Hang, Obergriff schulterbreit (Handmitten 50 cm), Schultergelenke 163 cm.
 
 ## Ablauf (Clip 6,0 s)
 
 1. **Heben (0,0–1,6 s):** über den gehockten Front Lever (Knie zur Brust), dann Beine gestreckt nach vorn schieben;
-   Schulterstreckung 50°, Körper waagrecht in 181 cm Höhe (Schultergelenke 44 cm vor der Stange), Füße 185 cm vor der Stange.
+   Schulterstreckung 50°, Körper waagrecht in 183 cm Höhe (Schultergelenke 45 cm vor der Stange), Sprunggelenke 181 cm vor der Stange.
 2. **Halten (1,6–4,6 s):** Hüfte gestreckt, Becken nicht durchhängend, Zehen gestreckt.
 3. **Ablassen (4,6–6,0 s):** gestreckt zurück in den Hang.
 
@@ -26,7 +26,7 @@ Toter Hang, Obergriff schulterbreit.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Füße | 22 cm, unter der Stange | 180 cm, 190 cm vor | erst eingezogen, dann gestreckt nach vorn |
+| Sprunggelenke | 27 cm, unter der Stange | 183 cm, 181 cm vor | erst eingezogen, dann gestreckt nach vorn |
 
 ## Bleibt ruhig
 

@@ -13,11 +13,13 @@ senken, bis die Unterarme die Bizepse berühren; strecken.
 
 ## Ausgangsposition
 
-Rückenlage, Kopf an der Bankkante; Obergriff 30 cm; Arme 15° hinter der Senkrechten, Stange über der Stirn (110 cm).
+Rückenlage, Kopf an der Bankkante; Obergriff 30 cm; Arme gestreckt 15° hinter der Senkrechten, Stange über der Stirn
+(118 cm: Schultergelenke 59 cm plus Arm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Stange hinter den Kopf bis 50 cm (6 cm über Polsterhöhe, hinter dem Bankende, 25 cm hinter dem Scheitel).
+1. **Senken (0,0–1,4 s):** Stange hinter den Kopf bis 50 cm (6 cm über Polsterhöhe, hinter dem Bankende, knapp hinter dem
+   Kopf: 25 cm hinter dem Scheitel reicht der Arm nicht); die Oberarme kippen dabei bis 61° zum Kopf, Ellbogen 77°.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +27,7 @@ Rückenlage, Kopf an der Bankkante; Obergriff 30 cm; Arme 15° hinter der Senkre
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 110 cm | 50 cm, hinter dem Kopf | Bogen um die Ellbogen |
+| Stange | 118 cm | 50 cm, hinter dem Kopf | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
@@ -37,4 +39,4 @@ Stange stößt an die Bank.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts, etwa 30° aus dem Profil, Höhe 120 cm (im Profil verdecken die Scheiben Kopf und Stange).

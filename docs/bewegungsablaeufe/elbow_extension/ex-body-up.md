@@ -13,11 +13,11 @@ Unterarme); zurück auf die Unterarme.
 
 ## Ausgangsposition
 
-Unterarmstütz: Unterarme schulterbreit, Hände flach; Körper gerade, Schultergelenke 34 cm.
+Unterarmstütz: Unterarme schulterbreit, Hände flach; Körper gerade, Schultergelenke 35 cm.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Hochdrücken (0,0–0,9 s):** Ellbogen strecken, Unterarme heben ab, Hände bleiben; Schultergelenke 34 → 55 cm;
+1. **Hochdrücken (0,0–0,9 s):** Ellbogen strecken, Unterarme heben ab, Hände bleiben; Schultergelenke 35 → 51 cm (die Hände liegen 31 cm vor den Schultern);
    Körper gerade.
 2. **Oben (0,9–1,1 s).**
 3. **Zurück (1,1–2,4 s).**
@@ -26,8 +26,8 @@ Unterarmstütz: Unterarme schulterbreit, Hände flach; Körper gerade, Schulterg
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | Boden | 28 cm | Bogen nach oben |
-| Schultergelenke | 34 cm | 55 cm | Bogen um die Zehen |
+| Ellbogen | Boden | 26 cm | Bogen nach oben |
+| Schultergelenke | 35 cm | 51 cm | Bogen um die Zehen |
 
 ## Bleibt ruhig
 

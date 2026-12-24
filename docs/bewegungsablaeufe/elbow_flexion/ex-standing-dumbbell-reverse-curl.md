@@ -9,7 +9,7 @@ fast berühren, Handrücken vorn.
 
 ## Gerät und Aufbau
 
-Zwei [Kurzhanteln](../geraete/kurzhantel.md).
+Zwei [Kurzhanteln](../geraete/kurzhantel.md) je 10 kg.
 
 ## Ausgangsposition
 
@@ -37,4 +37,4 @@ Handgelenke knicken.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von vorn rechts 30°, Höhe 120 cm (im Profil verdeckt die rechte Hantel die linke).

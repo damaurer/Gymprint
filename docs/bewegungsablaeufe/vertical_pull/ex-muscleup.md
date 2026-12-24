@@ -30,7 +30,7 @@ Toter Hang, Obergriff schulterbreit (falscher Griff: Handgelenke etwas über der
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Schultergelenke | 163 cm, unter der Stange | 280 cm, 10 cm vor der Stange | Bogen nach hinten oben, dann nach vorn über die Stange |
-| Füße | 22 cm | 135 cm | folgt |
+| Füße | 22 cm | 142 cm | folgt |
 
 ## Bleibt ruhig
 
@@ -42,4 +42,4 @@ Ein Arm nach dem anderen (Hühnerflügel).
 
 ## Kamera
 
-Profil von rechts, Höhe 200 cm, Abstand 4 m.
+Von vorn rechts 45°, Höhe 200 cm, Abstand 4 m (im Profil verdecken die Pfosten der Stange die Figur).

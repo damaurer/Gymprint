@@ -9,15 +9,15 @@ gleichzeitig zu den Schultern beugen und langsam senken.
 
 ## Gerät und Aufbau
 
-[Scott-Bank](../geraete/scott-bank.md); zwei [Kurzhanteln](../geraete/kurzhantel.md).
+[Scott-Bank](../geraete/scott-bank.md); zwei [Kurzhanteln](../geraete/kurzhantel.md) je 8 kg.
 
 ## Ausgangsposition
 
-Wie [Preacher Curl](ex-preachercurl.md), Hanteln 75 cm, 30 cm auseinander, Handflächen nach oben.
+Wie [Preacher Curl](ex-preachercurl.md), Ellbogen 15°, Hanteln 83 cm, 30 cm auseinander, Handflächen nach oben.
 
 ## Ablauf (eine Wiederholung 3,8 s)
 
-1. **Beugen (0,0–1,2 s):** beide Hanteln bis 120 cm.
+1. **Beugen (0,0–1,2 s):** Ellbogen 15 → 125°, beide Hanteln bis 131 cm.
 2. **Halten (1,2–1,6 s).**
 3. **Senken (1,6–3,8 s).**
 
@@ -25,7 +25,7 @@ Wie [Preacher Curl](ex-preachercurl.md), Hanteln 75 cm, 30 cm auseinander, Handf
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 75 cm | 120 cm | Bogen um die Ellbogen |
+| Hanteln | 83 cm | 131 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Hanteln wandern auseinander.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von vorn rechts 65°, Höhe 110 cm (im Profil verdeckt das Polster die Arme).

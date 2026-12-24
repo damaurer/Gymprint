@@ -13,12 +13,13 @@ Kabel gedreht; den Ellbogen quer über den Körper nach unten strecken.
 
 ## Ausgangsposition
 
-Stand, Turm links vorn; rechte Hand am Griff vor der linken Schulter, Ellbogen 110° gebeugt vor der Brust.
+Stand, Turm links vorn; rechter Oberarm schräg vor dem Körper, Ellbogen 110° gebeugt vor dem Bauch; Hand am Griff vor
+der linken Brust (133 cm; vor der linken Schulter reicht der Unterarm mit 110° nicht).
 
 ## Ablauf (eine Wiederholung je Seite 2,8 s)
 
 1. **Strecken (0,0–0,9 s):** Unterarm streckt quer vor dem Körper nach rechts unten; Hand endet vor der rechten Hüfte
-   (90 cm).
+   (88 cm).
 2. **Halten (0,9–1,3 s).**
 3. **Zurück (1,3–2,8 s).**
 
@@ -26,7 +27,7 @@ Stand, Turm links vorn; rechte Hand am Griff vor der linken Schulter, Ellbogen 1
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hand | 140 cm, links | 90 cm, rechts | Diagonale vor dem Körper |
+| Hand | 133 cm, links | 88 cm, rechts | Diagonale vor dem Körper |
 
 ## Bleibt ruhig
 

@@ -9,17 +9,17 @@ Ellbogen nach unten hinten.
 
 ## Gerät und Aufbau
 
-[Hebelmaschine Latzug](../geraete/hebelmaschine.md): Achse oben vorn, getrennte Arme, je Arm eine 20-kg-Scheibe.
+[Hebelmaschine Latzug](../geraete/hebelmaschine.md): Achse vorn (94 cm vor den Schultern, 110 cm hoch), Hebel 90 cm, getrennte Arme, je Arm eine 20-kg-Scheibe.
 
 ## Ausgangsposition
 
-Sitz 45 cm, Knierollen auf den Oberschenkeln; Hände an den Obergriffen 70 cm auseinander, 195 cm hoch, 20 cm vor dem
+Sitz 45 cm, Knierollen auf den Oberschenkeln; Hände an den Obergriffen 70 cm auseinander, 159 cm hoch, 20 cm vor dem
 Kopf; Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
 1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten hinten; Griffe auf Bogen um die vordere Achse nach unten und leicht zurück
-   bis 125 cm, seitlich der Brust.
+   bis 107 cm (Schulterhöhe), seitlich der Brust.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -27,7 +27,7 @@ Kopf; Arme gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 195 cm, 20 cm vor | 125 cm, an der Brust | Bogen nach unten hinten |
+| Griffe | 159 cm, 20 cm vor | 107 cm, an der Brust | Bogen nach unten hinten |
 
 ## Bleibt ruhig
 

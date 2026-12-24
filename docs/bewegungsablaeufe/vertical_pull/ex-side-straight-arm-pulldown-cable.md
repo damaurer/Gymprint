@@ -9,7 +9,8 @@ seitlich im Bogen nach unten zur Hüfte.
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle hoch, links neben der Person.
+[Kabelzug](../geraete/kabelzug.md), Rolle 230 cm, links neben der Person und 60 cm vor ihr, damit das Seil vor Kopf
+und Brust läuft.
 
 ## Ausgangsposition
 

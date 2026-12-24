@@ -13,11 +13,12 @@ Einarmiges Trizeps-Überkopfstrecken am Kabelzug: Rolle ganz unten, mit dem Rüc
 
 ## Ausgangsposition
 
-Stand mit dem Rücken zum Turm; rechter Arm gestreckt über dem Kopf (203 cm).
+Stand hüftbreit mit dem Rücken zum Turm, das Kabel läuft hinter dem Rücken hoch; rechter Arm senkrecht gestreckt über
+dem Kopf (205 cm: Schultergelenke 144 cm plus Arm); linker Arm hängt.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Senken (0,0–1,4 s):** 203 → 150 cm.
+1. **Senken (0,0–1,4 s):** Oberarm bleibt senkrecht neben dem Kopf; Hand 205 → 150 cm hinter den Kopf.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +26,7 @@ Stand mit dem Rücken zum Turm; rechter Arm gestreckt über dem Kopf (203 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 203 cm | 150 cm | Halbkreis |
+| Griff | 205 cm | 150 cm | Bogen um den Ellbogen |
 
 ## Bleibt ruhig
 

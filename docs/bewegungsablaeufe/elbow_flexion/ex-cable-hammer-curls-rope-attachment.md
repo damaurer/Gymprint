@@ -36,4 +36,4 @@ Schwung.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von rechts vorn 65°, Höhe 120 cm (im Profil verdeckt der rechte Arm das Seil und den linken Arm).

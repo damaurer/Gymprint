@@ -16,7 +16,7 @@ Sitz, Untergriff Handmitten 35 cm; Oberkörper 30° zurück, Brust raus.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten hinten; Stange 167 → 92 cm, an der unteren Brust.
+1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten hinten; Stange 163 → 92 cm, an der unteren Brust.
 2. **Halten (1,3–2,3 s).**
 3. **Zurück (2,3–4,0 s).**
 
@@ -24,7 +24,7 @@ Sitz, Untergriff Handmitten 35 cm; Oberkörper 30° zurück, Brust raus.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 167 cm | 92 cm | senkrecht |
+| Stange | 163 cm | 92 cm | schräg nach unten zur Brust |
 
 ## Bleibt ruhig
 

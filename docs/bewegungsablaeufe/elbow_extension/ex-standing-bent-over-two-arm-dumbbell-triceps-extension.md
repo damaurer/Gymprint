@@ -17,7 +17,8 @@ Wie [Kurzhantel-Kickback](ex-db-kickback.md), Handflächen zum Körper.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Strecken (0,0–0,9 s).**
+1. **Strecken (0,0–0,9 s):** bis der Arm ganz waagerecht ist; Hantel auf Ellbogenhöhe (Schultergelenke 104 cm bei Knie
+   20° und 75° Vorneigung).
 2. **Halten (0,9–1,4 s).**
 3. **Zurück (1,4–3,0 s).**
 
@@ -25,7 +26,7 @@ Wie [Kurzhantel-Kickback](ex-db-kickback.md), Handflächen zum Körper.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 67 cm | 100 cm | Viertelkreis |
+| Hanteln | 71 cm | 104 cm | Viertelkreis |
 
 ## Bleibt ruhig
 

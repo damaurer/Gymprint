@@ -13,7 +13,8 @@ abrollen lassen, dann mit den Fingern einrollen und das Handgelenk zum Schluss b
 
 ## Ausgangsposition
 
-Sitz am Bankende, Oberschenkel waagrecht (55 cm); Unterarme auf den Oberschenkeln, Handgelenke 3 cm über den Knien;
+Sitz am Bankende, Füße 34 cm auseinander, Oberschenkel fast waagerecht; Oberkörper 46° vor (sonst liegen die
+Unterarme nicht auf); Unterarme auf den Oberschenkeln, Handgelenke 3 cm über den Knien;
 Untergriff 40 cm, Handgelenke 30° nach unten gestreckt.
 
 ## Ablauf (eine Wiederholung 3,0 s)
@@ -40,4 +41,4 @@ Stange rutscht aus den Fingern.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 70 cm, nah an den Händen.
+Von vorn rechts 40°, Höhe 80 cm, nah an den Händen (von der Seite zeigt die Stange auf die Kamera).

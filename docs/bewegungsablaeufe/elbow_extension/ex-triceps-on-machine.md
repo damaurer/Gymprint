@@ -12,11 +12,13 @@ Trizepsmaschine: Oberarme auf dem Polster, Griffe mit gebeugten Ellbogen; gegen 
 
 ## Ausgangsposition
 
-Sitz; Oberarme auf dem Pult (45°), Ellbogen an der Achse; Hände an den Griffen, Ellbogen 110°.
+Sitz 45 cm, Rücken an der Lehne (15° zurück; aufrecht läge der 40° nach vorn unten gerichtete Oberarm an der Brust und
+das Pult hätte keinen Platz), Oberschenkel waagerecht, Füße flach; Oberarme auf dem Pult (40° nach vorn unten),
+Ellbogen an der Achse; Hände an senkrechten Griffen (Neutralgriff), Ellbogen 110°.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Strecken (0,0–1,0 s):** Unterarme drehen um die Achse bis gestreckt.
+1. **Strecken (0,0–1,0 s):** Unterarme drehen um die Achse bis gestreckt; der Stapel hebt sich 20 cm.
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -36,4 +38,4 @@ Ellbogen heben ab.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Vorn rechts, etwa 20° aus dem Profil, Höhe 130 cm.

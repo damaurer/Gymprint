@@ -17,7 +17,7 @@ Wie [Preacher Curl](ex-preachercurl.md), Obergriff an den äußeren Knicken.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s).**
+1. **Beugen (0,0–1,0 s):** Ellbogen 15 → 101°, Stange 84 → 126 cm (im Obergriff 5 cm weniger hoch als im Untergriff).
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -25,7 +25,7 @@ Wie [Preacher Curl](ex-preachercurl.md), Obergriff an den äußeren Knicken.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 75 cm | 115 cm | Bogen |
+| Stange | 84 cm | 126 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Handgelenke knicken.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von rechts vorn 65°, Höhe 110 cm (im Profil verdecken Polster und Scheiben die Arme).
