@@ -8,15 +8,15 @@ Waden-Faszienrolle: Sitz, Rolle unter den Waden, Hände hinter dem Körper; Ges�
 
 ## Gerät und Aufbau
 
-[Faszienrolle](../geraete/baelle-rollen.md) Ø 15 cm, 45 cm lang; Matte.
+[Faszienrolle](../geraete/baelle-rollen.md) Ø 14 cm, 33 cm lang; Matte.
 
 ## Ausgangsposition
 
-Sitz; Rolle quer unter beiden Waden über den Achillessehnen; Hände hinter dem Körper; Gesäß 10 cm hoch.
+Sitz; Rolle quer unter beiden Waden über den Achillessehnen; Hände hinter dem Körper flach auf der Matte, Finger nach hinten, Arme gestreckt; Beine gestreckt, Gesäß 10 cm hoch.
 
 ## Ablauf (ein Durchgang 4,0 s)
 
-1. **Hin (0,0–2,0 s):** Rolle wandert von über der Achillessehne bis unter den Kniekehlen (25 cm).
+1. **Hin (0,0–2,0 s):** Rolle wandert von über der Achillessehne bis unter den Kniekehlen (25 cm). Dafür schiebt sich der Körper 50 cm zu den Füßen, die Rolle rollt halb so weit mit; die Arme schwenken gestreckt über den Händen.
 2. **Zurück (2,0–4,0 s).**
 
 ## Wege
@@ -27,7 +27,7 @@ Sitz; Rolle quer unter beiden Waden über den Achillessehnen; Hände hinter dem 
 
 ## Bleibt ruhig
 
-Rumpf fest.
+Rumpf fest, Hände am Platz, Arme und Beine gestreckt.
 
 ## Nicht zeigen
 

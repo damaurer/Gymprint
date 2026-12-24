@@ -1514,3 +1514,58 @@ aok_mv('ex-calf-stretch-hands-against-wall', _WDH,
         'Rechte Ferse am Boden, Hände.', 'Ferse hebt; Fuß dreht aus.'),
        seq_of(_WDH_KEYS), {'cam': [-3.3, 0.1, 0.90], 'target': [0.0, 0.12, 0.80], 'lens': 32}, props=wdw_wand(WDH_WAND),
        soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)}, 'Weg': {'hueftR': ('A', 'O', (0, 15, None))}})
+
+
+# ---------- #3060 Waden-Faszienrolle ----------
+# Stütz rücklings auf gestreckten Armen, Gesäß 10 cm hoch, Rolle (Ø 14 cm, 33 cm lang) quer unter beiden Waden. Der Körper
+# schiebt sich 50 cm zu den Füßen; die Rolle rollt halb so weit mit und wandert so 25 cm von über der Achillessehne bis
+# unter die Kniekehlen. Die Hände bleiben stehen, die Arme schwenken gestreckt darüber.
+CSM_R, CSM_HZ, CSM_HAND = 0.07, 0.20, 0.44
+
+
+def csm_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    y = 0.25 - 0.50 * e
+    haende = {sd: np.array([sx * 0.23, CSM_HAND, 0.033]) for sd, sx in (('L', 1), ('R', -1))}
+    arm = CX['_blen']('upperarmR') + CX['_blen']('forearmR') - 2e-4
+
+    def rumpf(lean):
+        return CX['body']((0.0, y, CSM_HZ), lean, head=-12.0)
+    p = rumpf(_bis(lambda x: np.linalg.norm(np.array(joint(rumpf(x), 'upperarmR')) - haende['R']) - arm, -75.0, -15.0))
+    ry = y - 0.75 + 0.25 * e                       # Rolle: Abstand zum Hüftgelenk 75 → 50 cm
+    z = 2 * CSM_R + 0.032 + 0.020 * e              # Mitte des Unterschenkels darüber, die Wade ist dicker als die Fessel
+    for sd in 'LR':
+        H = joint(p, 'thigh' + sd)
+        k = 0.8495 / (H[1] - ry)
+        ziel = [H[0] * 0.9, H[1] - 0.8495, H[2] + (z - H[2]) * k]
+        p = aok_bein(p, sd, ziel, (0.0, 0.0, 1.0), 12.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, haende[sd], (sx * 0.35, 1.0, -0.10), (0.0, 0.0, -1.0), (sx * 0.3, 1.0, 0.0), bis=0.0)
+    w = (ry + 0.50) / CSM_R
+    pts = {'RO': (0.0, ry, CSM_R)}
+    for k in range(6):
+        a = w + k * math.pi / 3
+        pts['R%d' % k] = (0.0, ry - CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    for n, v in pts.items():
+        p.update({n + c: round(float(v[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+def csm_rolle():
+    def quer(n, r, farbe, h):
+        return G.rohr({'at': 'p:' + n, 'off': [-h, 0, 0]}, {'at': 'p:' + n, 'off': [h, 0, 0]}, r, farbe)
+    return [quer('RO', CSM_R, '#1B1D22', 0.165)] + [quer('R%d' % k, 0.007, '#5A6070', 0.167) for k in range(6)]
+
+
+_CSM, _CSM_KEYS = _updown(csm_pose, 48, 0, 48)
+aok_mv('ex-calves-smr', _CSM,
+       ('Stütz rücklings: Hände hinter dem Körper auf der Matte, Arme gestreckt, Gesäß 10 cm hoch, Beine gestreckt; '
+        'Faszienrolle quer unter beiden Waden knapp über den Achillessehnen.',
+        {'O': 'Der Körper schiebt sich zu den Füßen, die Rolle wandert bis unter die Kniekehlen.',
+         'D77': 'Zurück, bis die Rolle wieder über den Achillessehnen liegt.'},
+        'Rumpf fest, Arme und Beine gestreckt, Hände am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_CSM_KEYS), {'cam': [-3.2, -0.4, 0.60], 'target': [0.0, -0.1, 0.35], 'lens': 32},
+       props=[G.matte((0.0, 0.0), laengs='y')] + csm_rolle(), ground='clamp',
+       soll={'A': {'ellbogenR': (0, 4), 'knieR': (0, 4)}, 'O': {'ellbogenR': (0, 4), 'knieR': (0, 4)},
+             'Weg': {'hueftR': ('A', 'O', (0, 50, 0))}})
