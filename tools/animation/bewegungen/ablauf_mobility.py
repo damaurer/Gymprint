@@ -4363,3 +4363,53 @@ aok_mv('ex-knee-circles', _H3121,
        soll={'A': {'knieR': (30, 3), 'knieL': (30, 3)},
              'Weg': {'knieR': ('R18', 'R36', (0, 10, None)), 'hueftR': ('R18', 'R36', (0, 0, None))}})
 
+
+# ---------- #3122 Unterarmdehnung im Knien ----------
+# Vierfüßlerstand wie #3061, aber die Hände sind nach außen gedreht, die Finger zeigen zu den Knien. Das Gesäß schiebt 15 cm
+# zurück; Handflächen und Knie bleiben, die Arme bleiben gestreckt.
+def h3122_pose(e):
+    import numpy as np
+    from lib import _blen, torso
+    e = round(e, 4)
+    arm = sum(_blen(n + sd) for n in ('upperarm', 'forearm') for sd in 'LR') / 2 - 3e-4
+    hx, hy, hz = 0.165, -0.46, 0.033
+
+    def rumpf(v, d):
+        a = [w + d for w in KBK_RUHE]
+        t = dict(torso(a[0], spine=a[1], chest=a[2], head=a[5]), upperchest=a[3], neck=a[4], dx=0.0, dy=0.0, dz=0.0)
+        m = [(joint(t, 'thighL')[i] + joint(t, 'thighR')[i]) / 2 for i in range(3)]
+        return dict(t, dx=-m[0], dy=0.449 * math.sin(v) - m[1], dz=0.05 + 0.449 * math.cos(v) - m[2])
+
+    def fehler(x):
+        p = rumpf(*x)
+        a, b = joint(p, 'upperarmL'), joint(p, 'upperarmR')
+        s_ = [(a[i] + b[i]) / 2 for i in range(3)]
+        return np.array([s_[1] - hy + 0.01 - 0.16 * e,
+                         math.hypot(math.hypot(s_[2] - hz, (a[0] - b[0]) / 2 - hx), s_[1] - hy) - arm])
+    x = np.array([0.0, 0.0])
+    for _ in range(12):
+        f = fehler(x)
+        if abs(f).max() < 1e-6:
+            break
+        J = np.stack([(fehler(x + d) - f) / 1e-3 for d in (np.array([1e-3, 0]), np.array([0, 1e-3]))], 1)
+        x = x - np.linalg.solve(J, f)
+    p = rumpf(*x)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.09 - H[0], -H[1], 0.05 - H[2]])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 1.0, 0.0])
+        p = mob_fuss(p, sd, [0.0, 1.0, -0.12], [0.0, 0.0, 1.0])
+        p = aok_arm(p, sd, (sx * hx, hy, hz), (0.0, 1.0, -0.22), (0.0, 0.0, -1.0), (sx * 0.2, 1.0, 0.0), bis=0.0)
+    return p
+
+
+_H3122, _H3122_KEYS = aok_halten(h3122_pose)
+aok_mv('ex-kneeling-forearm-stretch', _H3122,
+       ('Vierfüßlerstand auf der Matte: Hände unter den Schultern, Finger zeigen zu den Knien, Arme gestreckt, Rücken gerade.',
+        {'U18': 'Das Gesäß schiebt langsam nach hinten.',
+         'O': 'Gesäß 15 cm weiter hinten, Handflächen am Boden; halten, Dehnung innen am Unterarm.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Handflächen und Knie am Boden, Arme gestreckt.', 'Handflächen heben.'),
+       seq_of(_H3122_KEYS), dict(KBK_CAM), ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': {'ellbogenR': (3, 6), 'ellbogenL': (3, 6)}, 'O': {'ellbogenR': (3, 6), 'ellbogenL': (3, 6)},
+             'Weg': {'hueftR': ('A', 'O', (None, -15, None)), 'schulterR': ('A', 'O', (None, -15, None))}})
