@@ -2085,7 +2085,7 @@
   "motion": "m-kb-halo"
  },
  "ex-kettlebell-halo-with-overhead-extension": {
-  "motion": "m-kb-halo-press"
+  "motion": "a-kettlebell-halo-with-overhead-extension"
  },
  "ex-kettlebell-hang-clean": {
   "motion": "a-kettlebell-hang-clean"

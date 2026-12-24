@@ -16,15 +16,15 @@ Wie [Kettlebell Halo](ex-kettlebell-halo.md).
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
-1. **Kreis (0,0–3,0 s):** wie beim Halo.
-2. **Strecken (3,0–4,0 s):** Arme strecken, Kettlebell bis 205 cm über den Kopf.
+1. **Kreis (0,0–3,0 s):** wie beim Halo, rechts herum; vorn Griffe 141 cm, 30 cm vor der Kopfachse, Kugel 152 cm; hinter dem Kopf Griffe 34 cm hinter der Kopfachse auf 172 cm, Kugel hängt hinter dem Nacken auf 159 cm.
+2. **Strecken (3,0–4,0 s):** Arme strecken, Griffe 205 cm, Kugel 220 cm über dem Kopf.
 3. **Zurück (4,0–5,0 s):** vor die Brust.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kugel | vor der Brust | 205 cm | Kreis, dann senkrecht |
+| Kugel | vor der Brust (152 cm) | 220 cm (Griffe 205 cm) | Kreis, dann senkrecht |
 
 ## Bleibt ruhig
 

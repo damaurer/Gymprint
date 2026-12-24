@@ -2064,3 +2064,117 @@ mv('ex-kettlebell-arnold-press', _KAP,
    props=OL['kb_rack_props']('R', OL['KB_YELLOW']),
    soll={'A': {'griffR': {'xyz': (None, None, 141), 'tol': 3}},
          'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3382 Kettlebell Halo mit Überkopfstrecken ----------
+# Stand hüftbreit wie #3355; Kettlebell 12 kg kopfüber an den Hörnern (Hände 19 cm auseinander), Kugel über den Händen.
+# Kreis: die Griffmitte wandert rechts herum um die Kopfachse (vorn 30 cm vor der Achse auf 141 cm, hinten 24 cm
+# dahinter auf 160 cm), die Henkelachse dreht an den Seiten 45° mit; die Kugel liegt in Verlängerung der Unterarme
+# (vorn oben, hinten hängt sie hinter dem Nacken). Der Helm (Halbmesser 17 cm) bleibt frei. Danach vorn über den Kopf
+# strecken, bis die Arme gestreckt sind, und zurück vor die Brust.
+KHE_HALF = 0.095                       # halbe Fensterbreite: Hände an den Hörnern
+KHE_BALL = 0.14                        # Kugelmitte vor der Griffmitte entlang der Unterarme
+
+
+def khe_body():
+    return OL['st_body'](AKP_KNEE, 0.0, AKP_X, AKP_OUT)
+
+
+def _khe_set(p, mid, axis, poles, hang=0.0, out=(0.0, 0.0)):
+    """Hände an den Hörnern um mid (Henkelachse axis), Ellbogen Richtung poles; Kettlebell in Verlängerung der Unterarme,
+    mit hang (0 bis 1) nach unten und um out nach außen hängend (Pose-Punkte KB, HL/HR am Fuß der Hörner, BL/BR Bügel)."""
+    from ablauf_lib import hand_to
+    from lib import fk
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [mid[i] + sx * KHE_HALF * axis[i] for i in range(3)], poles[sd])
+    f = fk(p, ROOT0)
+    el = [(f['forearmL'][0][i] + f['forearmR'][0][i]) / 2 for i in range(3)]
+    d = [mid[i] - el[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in d))
+    d = [c / n for c in d]
+    d = [(1 - hang) * d[0] + hang * out[0], (1 - hang) * d[1] + hang * out[1], (1 - hang) * d[2] - hang]
+    n = math.sqrt(sum(c * c for c in d))
+    d = [c / n for c in d]
+    q = dict(p, KBx=mid[0] + KHE_BALL * d[0], KBy=mid[1] + KHE_BALL * d[1], KBz=mid[2] + KHE_BALL * d[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = [mid[i] + sx * KHE_HALF * axis[i] for i in range(3)]
+        for k, s in (('H', 0.045), ('B', -0.04)):
+            for i, c in enumerate('xyz'):
+                q[k + sd + c] = h[i] + s * d[i]
+    return q
+
+
+def khe_circle(phi):
+    """phi 0 vorn, rechts herum (pi hinter dem Kopf). Hinten liegen die Hände 34 cm hinter der Kopfachse in Höhe des
+    Scheitels, die Kugel hängt darunter; an den hinteren Seiten senkt sich die innere Hand, damit die Henkelachse am
+    Kopf vorbeikommt. Ellbogen vorn unten, hinten vorn und außen;
+    der Arm, der über die andere Seite greift, führt den Ellbogen vor dem Gesicht und hinten nach außen."""
+    p = khe_body()
+    hd = joint(p, 'head')
+    b = 0.5 - 0.5 * math.cos(phi)
+    r, z = 0.30 + 0.04 * b, 1.41 + 0.31 * b
+    u = (-math.sin(phi), -math.cos(phi))
+    mid = [r * u[0], hd[1] + r * u[1], z]
+    psi = math.pi / 3 * math.sin(phi)
+    ah = (math.cos(psi), -math.sin(psi))
+    axis = [ah[0], ah[1], 2.0 * (ah[0] * u[0] + ah[1] * u[1])]
+    n = math.sqrt(sum(c * c for c in axis))
+    axis = [c / n for c in axis]
+    t = max(0.0, 2.0 * b - 1.0)
+    poles = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        c = max(0.0, sx * math.sin(phi))                                 # Arm greift über die andere Seite
+        near = (sx * (0.5 + 0.5 * b), -0.3 - 0.7 * b, -1.0 + b)
+        cross = (sx * 1.0, -1.0 + 1.8 * t, -1.0 + b)
+        poles[sd] = tuple(near[i] * (1 - c) + cross[i] * c for i in range(3))
+    return _khe_set(p, mid, axis, poles, hang=b * b, out=(0.4 * u[0], 0.4 * u[1]))
+
+
+KHE_TOP = 2.06                          # Arme gestreckt (Ellbogen etwa 3°)
+
+
+def khe_up(e):
+    """e 0 vorn (wie phi 0), 1 Arme gestreckt über dem Kopf."""
+    p = khe_body()
+    hd = joint(p, 'head')
+    a = [0.0, hd[1] - 0.30, 1.41]
+    t = [0.0, hd[1] - 0.02, KHE_TOP]
+    mid = [a[i] + (t[i] - a[i]) * e for i in range(3)]
+    poles = {sd: (sx * 0.5, -0.3 - 0.6 * e, -1.0 + 0.5 * e) for sd, sx in (('L', 1), ('R', -1))}
+    return _khe_set(p, mid, [1.0, 0.0, 0.0], poles)
+
+
+def _khe_keys():
+    keys = [(f, 'A' if f == 0 else 'K%d' % f, khe_circle(2 * math.pi * f / 72)) for f in range(0, 72, 6)]
+    keys.append((72, 'S', khe_up(0.0)))
+    keys += [(72 + f, 'U%d' % (72 + f), khe_up(0.5 - 0.5 * math.cos(math.pi * f / 24))) for f in (6, 12, 18)]
+    keys.append((96, 'O', khe_up(1.0)))
+    keys += [(96 + f, 'D%d' % (96 + f), khe_up(0.5 + 0.5 * math.cos(math.pi * f / 24))) for f in (6, 12, 18)]
+    return timed(keys, 120)
+
+
+def khe_props():
+    c = '#2A2E37'
+    return [{'t': 'ball', 'r': 0.105, 'pt': 'KB', 'color': OL['KB_BLUE']},
+            G.rohr('p:BL', 'p:BR', 0.0165, c), G.rohr('p:HL', 'p:BL', 0.0165, c), G.rohr('p:HR', 'p:BR', 0.0165, c)]
+
+
+_KHE, _KHE_KEYS = _khe_keys()
+mv('ex-kettlebell-halo-with-overhead-extension', _KHE,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; eine Kettlebell 12 kg kopfüber '
+    'an den Hörnern (Hände 19 cm auseinander), Griffe 141 cm, 30 cm vor der Kopfachse, Ellbogen unten, Kugel oben vor '
+    'der Brust auf 152 cm.',
+    {'K18': 'Kreis rechts herum: die Kettlebell rechts neben dem Kopf, rechter Ellbogen am Ohr, der linke Unterarm vor '
+            'dem Gesicht.',
+     'K36': 'Hinter dem Kopf: Griffe 34 cm hinter der Kopfachse auf 172 cm, Kugel hängt hinter dem Nacken auf 159 cm, '
+            'Ellbogen zeigen nach vorn und außen.',
+     'K54': 'Links neben dem Kopf, linker Ellbogen am Ohr; dann wieder vor die Brust.',
+     'O': 'Strecken: vor der Brust senkrecht über den Kopf, Arme gestreckt, Griffe 205 cm, Kugel 220 cm.',
+     'D102': 'Zurück vor die Brust.'},
+    'Rumpf, Becken, Kopf, Beine.',
+    'Kopf weicht aus; Hohlkreuz beim Strecken.'),
+   seq_of(_KHE_KEYS),
+   {'cam': [-1.7, -2.95, 1.60], 'target': [0.0, 0.0, 1.55], 'lens': 32},
+   props=khe_props(),
+   soll={'A': {'griffL': {'xyz': (None, None, 141), 'tol': 3}, 'griffR': {'xyz': (None, None, 141), 'tol': 3}},
+         'O': {'ellbogenL': (0, 4), 'ellbogenR': (0, 4), 'griffL': {'xyz': (None, None, 205), 'tol': 3}}})
