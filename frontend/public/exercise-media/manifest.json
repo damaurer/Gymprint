@@ -10402,20 +10402,20 @@
       "webm": "clip-0b6ed067-7f5a6280.webm"
     },
     "ex-squats": {
-      "bytes": 47691,
-      "durationMs": 2250,
-      "poster": "clip-6acd8540-543bcc01.webp",
+      "bytes": 106402,
+      "durationMs": 6000,
+      "poster": "clip-7fcb2ef9-d1710e17.webp",
       "size": 480,
-      "video": "clip-6acd8540-86edcaa0.mp4",
-      "webm": "clip-6acd8540-cbd61638.webm"
+      "video": "clip-7fcb2ef9-8881ddd7.mp4",
+      "webm": "clip-7fcb2ef9-33a8ebaf.webm"
     },
     "ex-squats-on-multipress": {
-      "bytes": 40756,
-      "durationMs": 2250,
-      "poster": "clip-58ebca24-f43f326f.webp",
+      "bytes": 83464,
+      "durationMs": 4000,
+      "poster": "clip-21c77479-057af69d.webp",
       "size": 480,
-      "video": "clip-58ebca24-d9a182cf.mp4",
-      "webm": "clip-58ebca24-7149c25d.webm"
+      "video": "clip-21c77479-927589cb.mp4",
+      "webm": "clip-21c77479-0ff03d66.webm"
     },
     "ex-stair-climbing": {
       "bytes": 69193,
@@ -11258,12 +11258,12 @@
       "webm": "clip-cf399959-26259577.webm"
     },
     "ex-thruster": {
-      "bytes": 63621,
-      "durationMs": 3000,
-      "poster": "clip-7fece533-8c8c3644.webp",
+      "bytes": 62961,
+      "durationMs": 3417,
+      "poster": "clip-01d910bd-e09d7607.webp",
       "size": 480,
-      "video": "clip-7fece533-eb61affe.mp4",
-      "webm": "clip-7fece533-26241a94.webm"
+      "video": "clip-01d910bd-6b9f4ceb.mp4",
+      "webm": "clip-01d910bd-5f3dbbf3.webm"
     },
     "ex-tibialis-raises": {
       "bytes": 13436,
@@ -11274,12 +11274,12 @@
       "webm": "clip-1b27dafc-acba10cb.webm"
     },
     "ex-tire-flip": {
-      "bytes": 73434,
-      "durationMs": 3333,
-      "poster": "clip-b4faa81f-8dcc5d24.webp",
+      "bytes": 114894,
+      "durationMs": 5000,
+      "poster": "clip-0de9b4f6-6461eed7.webp",
       "size": 480,
-      "video": "clip-b4faa81f-73528de7.mp4",
-      "webm": "clip-b4faa81f-ef64eca9.webm"
+      "video": "clip-0de9b4f6-b0fbc641.mp4",
+      "webm": "clip-0de9b4f6-3d50e259.webm"
     },
     "ex-toe-taps": {
       "bytes": 23200,
