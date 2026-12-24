@@ -3638,3 +3638,60 @@ aok_mv('ex-horizontal-shoulder-flexion-stretch', _H3109,
        props=[G.quader(H3109_WAND, H3109_WAND + 0.10, -0.8, 1.2, 0.0, 2.2, '#5A6070')],
        soll={'A': {'ellbogenL': (0, 3), 'rumpf': (0, 2)}, 'O': {'ellbogenL': (0, 3), 'rumpf': (0, 3)},
              'Weg': {'handgelenkL': ('A', 'O', (0, 0, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3110 Ball umarmen ----------
+# Kniestand vor dem Gymnastikball, Brust am Ball, Arme außen herum. Der Rücken rundet sich über dem Ball, der Kopf hängt; die
+# Hüfte geht mit, der Ball rollt 15 cm nach vorn. Die Ballmitte folgt aus der Auflage der Brust.
+H3110_R, H3110_BRUST = 0.325, 0.100                 # Ball; Abstand Brustwirbelsäule – Brust (Ball gibt etwas nach)
+H3110_RUMPF = ((44.0, 48.0, 52.0, 54.0, 50.0, 42.0), (14.0, 45.0, 64.0, 66.0, 78.0, 113.0))
+
+
+def h3110_rumpf(e):
+    from lib import torso
+    a = [u + (v - u) * e for u, v in zip(*H3110_RUMPF)]
+    t = dict(torso(a[0], spine=a[1], chest=a[2], head=a[5]), upperchest=a[3], neck=a[4], dx=0.0, dy=0.0, dz=0.0)
+    m = [(joint(t, 'thighL')[i] + joint(t, 'thighR')[i]) / 2 for i in range(3)]
+    hy = 0.06 - 0.24 * e
+    return dict(t, dx=-m[0], dy=hy - m[1], dz=0.05 + math.sqrt(0.449 ** 2 - hy * hy) - m[2])
+
+
+def h3110_ball(p):
+    """Ballmitte y, sodass die Wirbelsäule den Ball gerade mit der Dicke der Brust berührt."""
+    import numpy as np
+    pts = [np.array(joint(p, b)) for b in ('spine', 'chest', 'upperchest', 'neck')]
+    fein = [a + (b - a) * k / 12 for a, b in zip(pts, pts[1:]) for k in range(13)]
+    d = H3110_R + H3110_BRUST
+    return min(float(q[1]) - math.sqrt(max(0.0, d * d - (q[2] - H3110_R) ** 2)) for q in fein)
+
+
+def h3110_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = h3110_rumpf(e)
+    C = np.array([0.0, h3110_ball(p), H3110_R])
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p = aok_bein(p, sd, [sx * 0.12, CX['_blen']('shin' + sd), 0.05], (0.0, -1.0, -1.0))
+        p = mob_fuss(p, sd, [0.0, 1.0, -0.12], [0.0, 0.0, 1.0])
+        n = np.array([sx * H3110_HAND[0], H3110_HAND[1], H3110_HAND[2]])
+        n /= np.linalg.norm(n)
+        f = np.array([-sx * 0.75, -0.55, -0.25])
+        f = f - (f @ n) * n
+        p = aok_arm(p, sd, C + (H3110_R + 0.030) * n, f / np.linalg.norm(f), -n, (sx * 1.0, 0.0, H3110_POL))
+    return dict(p, BMx=0.0, BMy=round(float(C[1]), 4), BMz=H3110_R)
+
+
+H3110_HAND, H3110_POL = (0.62, -0.72, 0.05), 0.1
+
+
+_H3110, _H3110_KEYS = mob_halten(h3110_pose)
+aok_mv('ex-hug-a-ball', _H3110,
+       ('Kniestand vor dem Gymnastikball (Ø 65 cm), Oberkörper vorgeneigt, Brust am Ball, die Arme umschließen ihn.',
+        {'U21': 'Der Rücken rundet sich über dem Ball, der Ball rollt nach vorn.',
+         'O': 'Rücken rund, Kopf hängt; halten, Dehnung zwischen den Schulterblättern.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Knie am Platz, Arme um den Ball.', 'Ball rollt weg.'),
+       seq_of(_H3110_KEYS), {'cam': [-3.0, -0.5, 0.70], 'target': [0.0, -0.2, 0.45], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       ground='clamp', props=[G.matte((0.0, 0.1), 'y'), {'t': 'ball', 'r': H3110_R, 'pt': 'BM', 'color': '#7C8494'}],
+       soll={'Weg': {'knieR': ('A', 'O', (0, 0, 0))}})
