@@ -1,0 +1,212 @@
+"""Neubau nach den Bewegungsabläufen (Epic #1861), Muster mobility, zweiter Teil (#3195 bis #3230). Der erste Teil steht in
+ablauf_mobility.py; dessen Helfer und die anderer Ablauf-Module kommen über _load (nur Funktionen und Konstanten)."""
+import math
+
+import geraete as G
+import griffseite  # noqa: F401  (Ausnahmen je Übung: griffseite.FEST['<slug ohne ex->'] = …)
+from ablauf_lib import ROOT0, dir_to, joint, on  # noqa: F401
+from lib import fk  # noqa: F401
+
+
+def _load(module):
+    """Nur Importe, Funktionen und Konstanten (Großbuchstaben) eines Ablauf-Moduls ausführen; Konstanten, die auf
+    berechnete Posen verweisen, fallen weg."""
+    import ast
+    import os
+    from ablauf_lib import HELFER              # jedes Modul nur einmal laden, auch verschachtelt
+    if module in HELFER:
+        return HELFER[module]
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), module + '.py')
+    tree = ast.parse(open(path, encoding='utf-8').read())
+
+    def plain(node):
+        return not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id.endswith('_poses')
+                       for n in ast.walk(node))
+
+    def const(t):
+        names = t.elts if isinstance(t, ast.Tuple) else [t]
+        return all(isinstance(e, ast.Name) and ((e.id.isupper() and not e.id.startswith('_')) or e.id == '_GR')
+                   for e in names)
+    ns = {'__name__': module + '_helpers', '__file__': path}
+    for n in tree.body:
+        if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef)) or (
+                isinstance(n, ast.Assign) and plain(n) and all(const(t) for t in n.targets)):
+            try:
+                exec(compile(ast.Module(body=[n], type_ignores=[]), path, 'exec'), ns)
+            except NameError:
+                pass
+    HELFER[module] = ns
+    return ns
+
+
+MO = _load('ablauf_mobility')
+CX, CA, SR, KF, LU = (MO[n] for n in ('CX', 'CA', 'SR', 'KF', 'LU'))
+_updown = MO['_updown']
+timed, seq_of, _bis = (MO['CF'][n] for n in ('timed', 'seq_of', '_bis'))
+MO.update(timed=timed, seq_of=seq_of, _bis=_bis)   # _load übernimmt nur Funktionen und Konstanten
+mob_hand, mob_fuss, mob_halten = (MO[n] for n in ('mob_hand', 'mob_fuss', 'mob_halten'))
+aok_bein, aok_halten = MO['aok_bein'], MO['aok_halten']
+SOHLE = [0.0, -0.989, -0.148]                     # Fuß flach, Zehen nach vorn
+
+M = {}
+SPEC = {}
+SOLL = {}
+
+
+def mb_mv(slug, poses, spec, seq, cam, props=(), ground='none', soll=None):
+    """Wie mv und aok_mv in ablauf_mobility: Bildausschnitt, Sohle und Fluss, die Drehung der Glieder bleibt wie gebaut."""
+    mid = 'a-' + slug[3:]
+    m = dict(cam, anchor=ROOT0, ground=ground, hold='none', props=list(props), poses=dict(poses), seq=seq, slug=slug)
+    MO['_finish'](m)
+    M[mid] = dict(m, poses=dict(poses))
+    SPEC[mid] = {'start': spec[0], 'pose': spec[1], 'ruhig': spec[2], 'boden': spec[3]}
+    SOLL[mid] = soll or {}
+    griffseite.EIGEN.add(slug[3:])
+
+
+# ---------- Gemeinsame Helfer: Arme und Stand ----------
+def aok_arm(p, sd, ziel, hand, flaeche, pole, bis=0.45):
+    """Wie aok_arm in ablauf_mobility, aber die Drehung des Unterarms liegt immer zwischen 60° Supination und 300° Pronation
+    gegen die Beugeseite: Um 180° (Handfläche an der Wand) kippt sie sonst von Pose zu Pose auf die andere Seite."""
+    import armdrehung as A
+    import numpy as np
+    q = MO['aok_arm'](p, sd, ziel, hand, flaeche, pole, bis)
+    S, E, W = (np.array(joint(q, n + sd)) for n in ('upperarm', 'forearm', 'hand'))
+    u, v, f = A._norm(E - S), A._norm(W - E), np.array(flaeche, float)
+    quer = v - (v @ u) * u
+    vorn = -u + (u @ v) * v if np.linalg.norm(quer) > 0.05 else -np.array(pole, float)
+    ziel_f = f - (f @ v) * v
+    if np.linalg.norm(ziel_f) <= 0.05:
+        return q
+    sg = 1.0 if sd == 'L' else -1.0
+    dreh = (sg * A._winkel(A._norm(vorn), A._norm(ziel_f), v) + 60.0) % 360.0 - 60.0
+    return dict(q, **{'forearm' + sd: A._lage('forearm' + sd, v, A._um(v, sg * dreh / 2, A._norm(vorn)))})
+
+
+def mb_weich(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def mb_mische(a, b, t):
+    """Richtung auf dem kürzesten Bogen zwischen a und b."""
+    import numpy as np
+    a, b = np.array(a, float), np.array(b, float)
+    a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
+    w = math.acos(float(np.clip(a @ b, -1, 1)))
+    if w < 1e-6:
+        return a
+    return (math.sin((1 - t) * w) * a + math.sin(t * w) * b) / math.sin(w)
+
+
+def mb_lang(sd, luft=1e-3):
+    """Schultergelenk bis Handgelenk bei gestrecktem Arm."""
+    return CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) - luft
+
+
+def mb_haengen(p, sd, aus=0.10):
+    sx = 1 if sd == 'L' else -1
+    return mb_arm(p, sd, [sx * aus, 0.0, -1.0], [-sx, 0.0, 0.0])
+
+
+def mb_arm(p, sd, d, flaeche, hand=None, pole=None):
+    """Arm gestreckt in Weltrichtung d, Handfläche nach flaeche."""
+    import numpy as np
+    S, d = np.array(joint(p, 'upperarm' + sd)), np.array(d, float)
+    d = d / np.linalg.norm(d)
+    f = np.array(flaeche, float)
+    return aok_arm(p, sd, S + mb_lang(sd) * d, d if hand is None else hand, f, -f if pole is None else pole, bis=0.0)
+
+
+def mb_gefaltet(p, ziel, quer, flaeche, luft=0.001, versatz=(0.0, 0.0, 0.0), strecken=True):
+    """Beide Hände verschränkt in Richtung ziel − Schultermitte, so weit weg, dass die Arme gestreckt sind (sonst genau bei
+    ziel). quer = Zusatz zur Fingerrichtung (die Finger zeigen zur Mitte), versatz = Versatz der linken Hand (übereinander)."""
+    import numpy as np
+    S = {sd: np.array(joint(p, 'upperarm' + sd)) for sd in 'LR'}
+    m, ziel = (S['L'] + S['R']) / 2, np.array(ziel, float)
+    d = (ziel - m) / np.linalg.norm(ziel - m)
+    seite = S['L'] - S['R']
+    seite = seite / np.linalg.norm(seite)
+
+    def lage(c, sd):
+        sx = 1 if sd == 'L' else -1
+        h = -sx * seite + np.array(quer, float)
+        h = h / np.linalg.norm(h)
+        g = c + sx * 0.026 * seite + (np.array(versatz, float) if sd == 'L' else 0.0)
+        return g, h
+
+    def frei(t):
+        r = []
+        for sd in 'LR':
+            g, h = lage(m + t * d, sd)
+            r.append(np.linalg.norm(g - 0.45 * CX['_blen']('hand' + sd) * h - S[sd]) - mb_lang(sd, luft))
+        return max(r)
+    c = m + _bis(frei, 0.2, 0.75) * d if strecken else ziel
+    return {sd: lage(c, sd) for sd in 'LR'}
+
+
+def mb_ballen(w):
+    """Sprunggelenk (y, z) gegen den flachen Stand, wenn der Fuß w Grad geneigt auf dem Ballen steht: Der Ballen bleibt am Platz."""
+    f = CX['_blen']('footR') * 0.80
+    a, b = math.radians(8.5), math.radians(w)
+    return f * (math.cos(b) - math.cos(a)), 0.088 + f * (math.sin(b) - math.sin(a))
+
+
+def mb_knie(p, sd='R'):
+    import messung
+    return messung.winkel(p, ROOT0)[0]['knie' + sd]
+
+
+def mb_profil(z, mitte_y=0.0, mitte_z=None, lens=32, weit=3.3):
+    return {'cam': [-weit, mitte_y, z], 'target': [0.0, mitte_y, 0.85 if mitte_z is None else mitte_z], 'lens': lens}
+
+
+# ---------- Schrittstellung: #3198 Hüftbeugerdehnung allein, #3207 im Stehen ----------
+# Linker Fuß vorn flach, der Ballen des rechten 80 cm hinter dem linken. Die Hüftgelenke wandern 10 cm vor, das linke Knie
+# beugt von 20 auf 45°, das rechte Bein bleibt gestreckt: Dafür rollt der rechte Fuß weiter auf den Ballen.
+SFX_X, SFX_SCHRITT = 0.095, 0.80
+
+
+def sfx_pose(e):
+    e = round(e, 4)
+    y = 0.36 - 0.10 * e
+    voll = CX['_blen']('thighR') + CX['_blen']('shinR') - 3e-4
+
+    def links(z):
+        q = CX['body']((0.0, y, z), 0.0, head=0.0)
+        q = aok_bein(q, 'L', [SFX_X, 0.0, 0.088], (0.0, -1.0, 0.0))
+        return dict(q, footL=dir_to('footL', SOHLE))
+    p = links(_bis(lambda z: 20.0 + 25.0 * e - mb_knie(links(z), 'L'), 0.70, 0.92))
+    H = joint(p, 'thighR')
+
+    def fuss(w):
+        dy, z = mb_ballen(w)
+        return [-SFX_X, SFX_SCHRITT + dy, z]
+    w = _bis(lambda x: voll - math.dist(H, fuss(x)), 8.5, 75.0)
+    p = aok_bein(p, 'R', fuss(w), (0.0, -1.0, 0.0))
+    p['footR'] = dir_to('footR', [0.0, -math.cos(math.radians(w)), -math.sin(math.radians(w))])
+    return p
+
+
+SFX_SOLL = {'A': {'knieL': (20, 2), 'knieR': (0, 4), 'rumpf': (0, 2)}, 'O': {'knieL': (45, 2), 'knieR': (0, 4), 'rumpf': (0, 2)},
+            'Weg': {'hueftR': ('A', 'O', (0, 10, None)), 'knoechelL': ('A', 'O', (0, 0, 0))}}
+
+
+# ---------- #3198 Hüftbeugerdehnung allein ----------
+def shf_pose(e):
+    """Der rechte Arm schwingt gestreckt nach vorn oben, Handfläche immer zur Mitte; oben neigt er sich leicht nach links."""
+    e = round(e, 4)
+    p = LU['hands_on_hips'](sfx_pose(e))
+    w = math.radians(176.0 * e)
+    return mb_arm(p, 'R', [-0.14 * (1 - e) + 0.17 * e, -math.sin(w), -math.cos(w)], [1.0, 0.0, 0.0])
+
+
+_SHF, _SHF_KEYS = mob_halten(shf_pose)
+mb_mv('ex-solo-hip-flexor-stretch', _SHF,
+      ('Schrittstellung, linker Fuß 80 cm vor dem rechten, linkes Knie 20°, rechtes Bein gestreckt auf dem Ballen; Rumpf '
+       'aufrecht, linke Hand an der Hüfte, rechter Arm hängt.',
+       {'U21': 'Hüfte schiebt vor, das linke Knie beugt, der rechte Arm steigt vorn über den Kopf.',
+        'O': 'Linkes Knie 45°, rechter Arm gestreckt über dem Kopf, leicht nach links; halten, Dehnung vorn an der rechten Hüfte.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Oberkörper aufrecht, linker Fuß flach, rechtes Bein gestreckt.', 'Hohlkreuz.'),
+      seq_of(_SHF_KEYS), mb_profil(1.0, 0.25, 0.95), soll=SFX_SOLL)
