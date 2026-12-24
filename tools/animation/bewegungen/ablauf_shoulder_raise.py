@@ -2649,3 +2649,53 @@ mv('ex-hercules-pillars', _HCP,
    props=CX['cable_props'](hcp_pose(0.0), 1.20, 0.0, last=2),
    soll={'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, 0, 100), 'tol': 3},
                'griffL': {'xyz': (None, 0, 100), 'tol': 3}}})
+
+
+# ---------- #3289 Seitheben am Kabelzug (Rolle auf Hüfthöhe) ----------
+# Linke Seite 50 cm neben dem Kabelturm, Rolle auf 95 cm und 36 cm vor der Schulterlinie, damit das Seil vor dem Bauch frei
+# läuft. Einhandgriff in der fernen rechten Hand: Er beginnt vor dem Bauch (100 cm) mit gebeugtem Ellbogen; der Ellbogen führt
+# im Bogen zur Seite bis auf Schulterhöhe, der Arm streckt sich dabei bis auf 15°. Der linke Arm hängt.
+HCL_ROLLE = [0.74, -0.36, 0.95]
+HCL_A = [0.03, -0.27, 1.00]                                    # Griff unten vor dem Bauch
+HCL_OBEN = ((-0.985, 0.03, -0.12), (-0.970, -0.23, -0.10))      # Oberarm und Unterarm oben
+
+
+def hcl_pose(e):
+    p = srh_stand()
+    p = srh_arm(p, 'L', [math.sin(math.radians(8.0)), 0.0, -math.cos(math.radians(8.0))], [-1.0, 0.0, 0.0])
+    r = fk(CA['arm_exact'](p, 'R', HCL_A, [-1.0, 0.45, 0.1]), ROOT0)
+    for k, b, t in (('upperarmR', HCL_OBEN[0], e), ('forearmR', HCL_OBEN[1], e ** 1.25)):   # der Ellbogen führt
+        p[k] = dir_to(k, dreh_weg(CX['_norm']([r[k][1][i] - r[k][0][i] for i in range(3)]), CX['_norm'](b), t))
+        if k == 'forearmR':
+            p['handR'] = dir_to('handR', dreh_weg(CX['_norm']([r[k][1][i] - r[k][0][i] for i in range(3)]), CX['_norm'](b), t))
+    return p
+
+
+def hcl_props():
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm(HCL_ROLLE, 'links', 'handR', last=2),
+                      round(math.dist(HCL_ROLLE, _grip(hcl_pose(0.0), 'R')), 4)) + [CX['d_griff']('R')]
+
+
+def hcl_flaeche(h, sg, t=0.0):
+    """Rechts: unten Neutralgriff (Handfläche nach links, der Griff steht quer zum Seil), oben zum Boden. Links: zum Körper."""
+    import numpy as np
+    if sg < 0:
+        return np.array([-1.0, 0.0, 0.0])
+    s = min(1.0, max(0.0, (0.5 - h[0]) / 1.4))
+    return (1 - s) * np.array([1.0, 0.0, 0.0]) + s * np.array([0.0, 0.0, -1.0])
+
+
+griffseite.FLAECHE['high-cable-lateral-raise'] = hcl_flaeche
+_HCL, _HCL_KEYS = _updown(hcl_pose, 24, 10, 48)
+mv('ex-high-cable-lateral-raise', _HCL,
+   ('Stand hüftbreit, linke Seite 50 cm neben dem Kabelturm, Rolle auf Hüfthöhe (95 cm); Einhandgriff in der rechten Hand '
+    'vor dem Bauch (100 cm), Ellbogen 45° gebeugt, Neutralgriff, Seil waagrecht; linker Arm hängt.',
+    {'O': 'Heben: Der Ellbogen führt im Bogen zur Seite bis auf Schulterhöhe, der Arm streckt sich fast (15°), Handfläche nach '
+          'unten; kurz halten.',
+     'D72': 'Langsam auf demselben Weg zurück, bis der Griff wieder vor dem Bauch ist.'},
+    'Rumpf aufrecht, linker Arm.', 'Schultern zucken.'),
+   seq_of(_HCL_KEYS), {'cam': [-0.10, -4.0, 1.30], 'target': [0.12, 0.0, 1.00], 'lens': 32},
+   props=hcl_props(),
+   soll={'A': {'rumpf': (0, 3), 'griffR': {'xyz': (3, 27, 100), 'tol': 3}},
+         'O': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 2}}})
