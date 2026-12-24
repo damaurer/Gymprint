@@ -5256,3 +5256,33 @@ aok_mv('ex-middle-back-stretch', _H3141,
         'Beine.', 'Hohlkreuz.'),
        seq_of(_H3141_KEYS), {'cam': [-3.4, -0.35, 1.20], 'target': [0.0, -0.20, 1.00], 'lens': 34},
        soll={'O': {'ellbogenR': (5, 4)}})
+
+
+# ---------- #3142 Nacken-Halbkreise ----------
+# Stand wie bei den Halskreisen. Der Kopf rollt von der rechten Schulter über die Brust zur linken und zurück; das Kinn zeigt
+# dabei zur jeweiligen Schulter, nach hinten geht der Kopf nie.
+def h3142_pose(t):
+    """t: 0 rechte Schulter, 0,5 Kinn zur Brust, 1 linke Schulter."""
+    from ablauf_lib import turn_about
+    p = SR['srh_stand']()
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = SR['srh_arm'](p, sd, (sx * 0.13, 0.0, -1.0), (-sx, 0.0, 0.0))
+    w = math.pi * t
+    s_, c = math.sin(w), math.cos(w)
+    p = turn_about(turn_about(p, ['neck', 'head'], [0, 0, -1.0], 8.0 * c), ['head'], [0, 0, -1.0], 17.0 * c)
+    achse = [s_, -c, 0.0]
+    return turn_about(turn_about(p, ['neck'], achse, 13.0 + 13.0 * s_), ['head'], achse, 34.0 + 18.0 * s_)
+
+
+_H3142, _H3142_KEYS = timed([(f, {0: 'A', 72: 'O'}.get(f, '%s%d' % ('U' if f < 72 else 'D', f)),
+                              h3142_pose(0.5 - 0.5 * math.cos(math.pi * f / 72))) for f in range(0, 144, 6)], 144)
+mv('ex-neck-half-circles', _H3142,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen; Kopf zur rechten Schulter geneigt, Kinn '
+    'zeigt zu ihr.',
+    {'U36': 'Der Kopf rollt nach vorn, das Kinn liegt auf der Brust.',
+     'O': 'Weiter bis zur linken Schulter.',
+     'D108': 'Zurück über die Brust zur rechten Schulter.'},
+    'Schultern.', 'Kopf nach hinten.'),
+   seq_of(_H3142_KEYS), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.45], 'lens': 60},
+   soll={'A': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}, 'O': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}})
+M['a-neck-half-circles'].update(cam=[0.0, -3.2, 1.60], target=[0.0, 0.0, 1.42], lens=95)  # nah an Kopf und Schultern
