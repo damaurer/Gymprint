@@ -2644,13 +2644,13 @@
   "motion": "a-omni-cable-cross-over"
  },
  "ex-on-your-back-quad-stretch": {
-  "motion": "m-quad-bench-hang"
+  "motion": "a-on-your-back-quad-stretch"
  },
  "ex-on-your-side-quad-stretch": {
-  "motion": "m-quad-side"
+  "motion": "a-on-your-side-quad-stretch"
  },
  "ex-one-arm-against-wall": {
-  "motion": "m-lat-wall-arm"
+  "motion": "a-one-arm-against-wall"
  },
  "ex-one-arm-chin-up": {
   "motion": "m-pullup-one-arm"
@@ -2743,10 +2743,10 @@
   "motion": "m-tri-skull-one"
  },
  "ex-one-half-locust": {
-  "motion": "m-half-locust"
+  "motion": "a-one-half-locust"
  },
  "ex-one-handed-hang": {
-  "motion": "m-hang-one-feet"
+  "motion": "a-one-handed-hang"
  },
  "ex-one-handed-kettlebell-curls": {
   "motion": "m-curl-stand-one"

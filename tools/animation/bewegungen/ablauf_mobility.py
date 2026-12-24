@@ -5405,3 +5405,50 @@ aok_mv('ex-neck-stretch', _H3144,
        seq_of(_H3144_KEYS), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.40], 'lens': 60},
        soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}})
 M['a-neck-stretch'].update(cam=[0.0, -3.2, 1.60], target=[0.08, 0.0, 1.46], lens=62)
+
+
+# ---------- #3145 Quadrizepsdehnung in Rückenlage ----------
+# Sitz, linkes Bein lang, rechte Ferse neben dem Gesäß, Knie auf der Matte. Der Oberkörper lehnt aus 15° Rücklage zurück, bis
+# der Rücken liegt; die Hände bleiben seitlich hinter dem Becken stehen, die Ellbogen gehen dabei nach hinten zum Boden.
+H3145_LEAN, H3145_HAND = (18.0, 90.0), (0.29, 0.20)
+H3145_HZ = joint(KF['supine'](0.0), 'thighR')[2]
+
+
+def h3145_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    from lib import tilt
+    e = round(e, 4)
+    w = H3145_LEAN[0] + (H3145_LEAN[1] - H3145_LEAN[0]) * e
+    p = CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0)
+    p = tilt(p, gx=-w)
+    for b, k in (('neck', 8.0), ('head', 14.0)):                 # Kinn leicht zur Brust, solange der Rumpf schräg ist
+        p = turn(p, [b], k * math.sin(math.pi * e) ** 2 + (0.6 * w * (1 - e) if b == 'head' else 0.0), 'x')
+    p = dict(p, dx=0.0, dy=0.0, dz=0.0)
+    H = joint(p, 'thighR')
+    p = dict(p, dy=-H[1], dz=0.105 + (H3145_HZ - 0.105) * e - H[2])
+    H = np.array(joint(p, 'thighL'))
+    p = aok_bein(p, 'L', [H[0] + 0.05, H[1] - math.sqrt(CBS_BEIN_L ** 2 - 0.0025 - (H[2] - 0.075) ** 2), 0.075], (0.0, 0.0, 1.0))
+    p = mob_fuss(p, 'L', [0.10, -0.35, 0.90], [0.0, -1.0, -0.3])
+    H = np.array(joint(p, 'thighR'))
+    ferse = [H[0] - 0.135, H[1] + 0.02, 0.055]
+    k = _bis(lambda z: joint(aok_bein(p, 'R', ferse, (-0.18, -1.0, z)), 'shinR')[2] - 0.062, -0.6, 0.6)   # Knie auf der Matte
+    p = aok_bein(p, 'R', ferse, (-0.18, -1.0, k))
+    p = mob_fuss(p, 'R', [-0.12, 1.0, -0.08], [0.0, 0.1, 1.0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = [sx * H3145_HAND[0], H3145_HAND[1] + 0.03 * e, 0.046]
+        p = aok_arm(p, sd, g, (sx * 0.35, -1.0, -0.06), (0.0, 0.0, -1.0), (sx * (0.25 + 0.9 * e), 1.0 - 0.6 * e, 0.12 - 0.05 * e))
+    return p
+
+
+_H3145, _H3145_KEYS = mob_halten(h3145_pose)
+aok_mv('ex-on-your-back-quad-stretch', _H3145,
+       ('Sitz auf der Matte, linkes Bein gestreckt; rechtes Bein im Fersensitz gebeugt, Ferse neben dem Gesäß, Knie am Boden; '
+        'Hände seitlich hinter dem Becken, Rumpf leicht zurückgelehnt.',
+        {'U18': 'Der Oberkörper lehnt sich über die Unterarme zurück, die Ellbogen gehen zum Boden.',
+         'O': 'Der Rücken liegt auf der Matte; halten, Dehnung vorn am rechten Oberschenkel.',
+         'D132': 'Über die Unterarme langsam zurück in den Sitz.'},
+        'Rechtes Knie am Boden, Hände am Platz.', 'Knie hebt ab.'),
+       seq_of(_H3145_KEYS), {'cam': [-2.7, -1.1, 0.95], 'target': [0.0, -0.05, 0.30], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.1), 'y')],
+       soll={'Weg': {'knieR': ('A', 'O', (0, 0, 0))}})
