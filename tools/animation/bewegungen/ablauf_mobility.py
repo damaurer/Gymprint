@@ -1490,3 +1490,27 @@ aok_mv('ex-calf-stretch-elbows-against-wall', _WDE,
         'Rechte Ferse am Boden, rechtes Knie gestreckt.', 'Ferse hebt.'),
        seq_of(_WDE_KEYS), {'cam': [-3.3, 0.1, 0.90], 'target': [0.0, 0.15, 0.80], 'lens': 32}, props=wdw_wand(WDE_WAND),
        soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)}, 'Weg': {'hueftR': ('A', 'O', (0, 15, None))}})
+
+
+# ---------- #3059 Wadendehnung mit Händen an der Wand ----------
+WDH_WAND, WDH_LEAN, WDH_Z = 0.40, (22.0, 27.0), 1.36
+
+
+def wdh_pose(e):
+    e = round(e, 4)
+    p = wdw_body(e, WDH_LEAN[0] + (WDH_LEAN[1] - WDH_LEAN[0]) * e, 8.0)
+    for sd, sx in (('L', 1), ('R', -1)):            # Handfläche an der Wand, Finger nach oben
+        p = aok_arm(p, sd, (sx * 0.19, -WDH_WAND + 0.020, WDH_Z), (sx * 0.08, -0.13, 1.0), (0.0, -1.0, 0.0),
+                    (sx * 0.45, 0.2, -1.0))
+    return p
+
+
+_WDH, _WDH_KEYS = mob_halten(wdh_pose)
+aok_mv('ex-calf-stretch-hands-against-wall', _WDH,
+       ('Schrittstellung vor der Wand, linkes Sprunggelenk 40 cm davor, rechter Fuß 70 cm dahinter, beide Sohlen flach, rechtes '
+        'Bein gestreckt; Hände flach auf Schulterhöhe an der Wand.',
+        {'O': 'Linkes Knie beugt, Hüfte schiebt 15 cm zur Wand; Dehnung in der rechten Wade, halten.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rechte Ferse am Boden, Hände.', 'Ferse hebt; Fuß dreht aus.'),
+       seq_of(_WDH_KEYS), {'cam': [-3.3, 0.1, 0.90], 'target': [0.0, 0.12, 0.80], 'lens': 32}, props=wdw_wand(WDH_WAND),
+       soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)}, 'Weg': {'hueftR': ('A', 'O', (0, 15, None))}})
