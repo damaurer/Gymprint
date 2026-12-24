@@ -7392,3 +7392,38 @@ aok_mv('ex-shoulder-dislocates', _H3183,
        seq_of(_H3183_KEYS), {'cam': [-3.0, -2.2, 1.40], 'target': [0.0, 0.0, 1.02], 'lens': 32},
        props=[G.rohr('p:SA', 'p:SB', 0.0125, G.HOLZ)],
        soll={n: {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 3)} for n in ('A', 'K24', 'K48')})
+
+
+# ---------- #3184 Schulterpendeln mit Kurzhantel ----------
+# Stand, Oberkörper 80° vorgebeugt, linke Hand auf der Stuhllehne. Der Rumpf schaukelt auf einem Kreis von 3 cm, der rechte Arm
+# hängt gestreckt und pendelt im gleichen Takt mit: 3 Kreise zu je 2 s, Hantel 2 kg auf 25 cm Durchmesser.
+H3184_STUHL = (0.27, -0.81)
+
+
+def h3184_pose(w):
+    import numpy as np
+    w = math.radians(w)
+    k = np.array([math.cos(w), math.sin(w), 0.0])
+    p = CX['body']((0.015 * k[0], 0.07 + 0.015 * k[1], 0.895), 80.0, head=72.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.125, 0.0, 0.088), (0.0, -1.0, 0.0))
+        p = mob_fuss(p, sd, [sx * 0.10, -1.0, -0.15], [0.0, 0.0, -1.0])
+    p = aok_arm(p, 'L', (H3184_STUHL[0] - 0.02, H3184_STUHL[1] + 0.01, 0.925), (0.0, -1.0, -0.15), (0.0, 0.10, -1.0), (1.0, 0.3, -0.5))
+    S, lang = np.array(joint(p, 'upperarmR')), CA['_arm_len']('R') - 0.003
+    x, y = 0.115 * k[0], 0.115 * k[1]                            # dazu 1,5 cm Rumpf: Kreis der Hantel 25 cm
+    d = np.array([x, y, -math.sqrt((lang + 0.045) ** 2 - x * x - y * y)]) / (lang + 0.045)
+    p = aok_arm(p, 'R', S + lang * d, d, (1.0, 0.0, 0.0), (-0.2, 1.0, 0.0), bis=0.0)
+    return dict(p, faustL=0.35, faustR=1.0)
+
+
+_H3184, _H3184_KEYS = timed([(f, 'A' if f == 0 else 'K%d' % f, h3184_pose(7.5 * f)) for f in range(0, 144, 4)], 144)
+aok_mv('ex-shoulder-dumbbell-pendular-exercise', _H3184,
+       ('Stand, Oberkörper 80° vorgebeugt, linke Hand auf der Stuhllehne; der rechte Arm hängt locker und hält eine '
+        '2-kg-Kurzhantel.',
+        {'K12': 'Der Oberkörper schaukelt 3 cm, der Arm pendelt passiv mit: Kreis mit 25 cm Durchmesser.',
+         'K72': 'Drei Kreise, einer alle 2 Sekunden.'},
+        'Arm locker, linke Hand auf der Lehne, Füße.', 'Kreise aus Muskelkraft.'),
+       seq_of(_H3184_KEYS), {'cam': [-2.9, -0.9, 0.80], 'target': [0.0, -0.25, 0.55], 'lens': 36},
+       props=G.stuhl_vorn(H3184_STUHL) + SR['srh_db']('R', 0.20, 0.05, 0.035),
+       soll={'A': {'rumpf': (80, 5), 'ellbogenR': (5, 6)},
+             'Weg': {'griffR': ('A', 'K24', (-25, 0, 0)), 'hueftR': ('A', 'K24', (-3, 0, 0))}})
