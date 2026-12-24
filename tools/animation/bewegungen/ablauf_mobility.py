@@ -2887,3 +2887,35 @@ aok_mv('ex-extreme-pec-stretch', _EPE,
        + SR['srh_db']('L', 0.26, 0.075, 0.045) + SR['srh_db']('R', 0.26, 0.075, 0.045),
        soll={'A': {'ellbogenR': (90, 3), 'knieR': (90, 4)}, 'O': {'ellbogenR': (104, 3)},
              'Weg': {'ellbogenR': ('A', 'O', (None, None, -12))}})
+
+
+# ---------- #3091 Intensive Schulterdehnung ----------
+# Aufrechter Sitz am Ende der Flachbank, Hanteln in der untersten Lage des Schulterdrückens, Unterarme senkrecht. Die
+# Ellbogen sinken 25° vor der Körperebene von Schulterhöhe 10 cm tiefer.
+ESS_VOR = 25.0
+
+
+def ess_pose(e):
+    import numpy as np
+    p, a = SR['ssl_body'](), math.radians(ESS_VOR)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        lo = CX['_blen']('upperarm' + sd)
+        t = math.asin(0.10 * round(e, 4) / lo)
+        E = S + lo * np.array([sx * math.cos(t) * math.cos(a), -math.cos(t) * math.sin(a), -math.sin(t)])
+        ziel = E + np.array([0, 0, CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)])
+        p = aok_arm(p, sd, ziel, (0.0, 0.0, 1.0), (0.0, -1.0, 0.0), E - S)
+    return p
+
+
+_ESS, _ESS_KEYS = mob_halten(ess_pose)
+aok_mv('ex-extreme-shoulder-stretch', _ESS,
+       ('Aufrechter Sitz am Ende der Flachbank, Füße flach; zwei 6-kg-Kurzhanteln im Obergriff über den Ellbogen, Ellbogen auf '
+        'Schulterhöhe, Unterarme senkrecht.',
+        {'U21': 'Die Ellbogen sinken seitlich, die Hanteln gehen auf Ohrhöhe.',
+         'O': 'Ellbogen 10 cm unter Schulterhöhe; halten, Dehnung vorn an den Schultern.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rücken aufrecht.', 'Hohlkreuz.'),
+       seq_of(_ESS_KEYS), {'cam': [-1.6, -2.77, 1.10], 'target': [0.0, 0.0, 0.80], 'lens': 34},
+       props=G.flachbank(0.0, 0.46) + SR['srh_db']('L', 0.26, 0.075, 0.045) + SR['srh_db']('R', 0.26, 0.075, 0.045),
+       soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}, 'Weg': {'ellbogenR': ('A', 'O', (None, None, -10))}})

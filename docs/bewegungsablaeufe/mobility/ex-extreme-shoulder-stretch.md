@@ -8,15 +8,15 @@ Intensive Schulterdehnung: aufrecht auf der Bank, Hanteln in der untersten Posit
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md); zwei leichte [Kurzhanteln](../geraete/kurzhantel.md).
+[Flachbank](../geraete/flachbank.md); zwei leichte [Kurzhanteln](../geraete/kurzhantel.md) (6 kg).
 
 ## Ausgangsposition
 
-Sitz; Hanteln neben den Ohren, Ellbogen unter den Hanteln.
+Sitz; Obergriff, Hanteln neben dem Kopf (135 cm), Ellbogen unter den Hanteln auf Schulterhöhe (104 cm) und etwa 25° vor der Körperebene.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Ellbogen sinken bis 10 cm unter Schulterhöhe, Hanteln auf Ohrhöhe.
+1. **Einnehmen (0,0–1,5 s):** Ellbogen sinken bis 10 cm unter Schulterhöhe, Hanteln knapp unter Ohrhöhe (125 cm).
 2. **Halten (1,5–5,0 s):** Dehnung vorn an den Schultern.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,8 @@ Sitz; Hanteln neben den Ohren, Ellbogen unter den Hanteln.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | Schulterhöhe | 10 cm darunter | nach unten |
+| Ellbogen | 104 cm (Schulterhöhe) | 94 cm | nach unten |
+| Hanteln | 135 cm | 125 cm | senkrecht nach unten |
 
 ## Bleibt ruhig
 
