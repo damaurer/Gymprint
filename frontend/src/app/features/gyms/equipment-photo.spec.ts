@@ -9,6 +9,7 @@ import type { EquipmentCatalog } from '../../core/gyms/equipment-catalog';
 import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
 import type { PhotoResult } from '../../core/gyms/equipment-photo';
 import { EquipmentPhotoService } from '../../core/gyms/equipment-photo.service';
+import { type GymEquipment, toGymEquipment } from '../../core/gyms/equipment';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { SettingsService } from '../../core/settings/settings.service';
@@ -128,8 +129,10 @@ function providers({
   };
 }
 
-function fakeStore() {
+function fakeStore(inventory: readonly GymEquipment[] = []) {
   return {
+    inGym: vi.fn(() => inventory),
+    update: vi.fn(async () => undefined),
     search: vi.fn(async () => ({ models: [], offline: false })),
     model: vi.fn(async () => null),
     adopt: vi.fn(async () => 'e-new'),
@@ -339,6 +342,42 @@ describe('EquipmentAddSheet with photo', () => {
         }),
       ),
     );
+    expect(store.adoptAll).not.toHaveBeenCalled();
+  });
+
+  it('asks whether to add one more when the recognized device is already in the gym', async () => {
+    const legPress = toGymEquipment({
+      id: 'e1',
+      gymId: 'g1',
+      modelId: 'type-model-eq-leg-press-45',
+      deviceTypeId: 'eq-leg-press-45',
+      name: 'Beinpresse 45°',
+      quantity: 2,
+    });
+    const store = fakeStore([legPress]);
+    const close = vi.fn();
+    const { http } = await openPhoto({ gymId: 'g1' }, store, close);
+    await photo();
+    (await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'))).flush(RESULT);
+    await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(1));
+
+    expect(screen.getByTestId('photo-in-gym').textContent).toContain('Schon im Gym: 2 Geräte');
+    const question = screen.getByRole('group', { name: /schon hinterlegt \(2 Geräte\)/ });
+    expect(question).toBeTruthy();
+    // Ohne Antwort kommt nichts dazu
+    expect(
+      (screen.getByRole('radio', { name: 'Nein, nichts hinzufügen' }) as HTMLInputElement).checked,
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: '0 Geräte übernehmen' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    await expectNoA11yViolations(document.body);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Ja, eines hinzufügen (dann 3)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gerät übernehmen' }));
+    await vi.waitFor(() => expect(close).toHaveBeenCalledWith({ kind: 'adopted', id: 'e1' }));
+    expect(store.update).toHaveBeenCalledWith(legPress, { quantity: 3 });
+    expect(store.adopt).not.toHaveBeenCalled();
     expect(store.adoptAll).not.toHaveBeenCalled();
   });
 

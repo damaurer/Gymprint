@@ -12,11 +12,12 @@ import {
   EQUIPMENT_LIMITS,
   type EquipmentModel,
   type EquipmentValues,
+  type GymEquipment,
   blankToNull,
 } from '../../core/gyms/equipment';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
-import type { PhotoCandidateView } from '../../core/gyms/equipment-photo';
+import type { PhotoCandidateView, PhotoChoice } from '../../core/gyms/equipment-photo';
 import { EquipmentPhotoService } from '../../core/gyms/equipment-photo.service';
 import { typeModel } from '../../core/gyms/gym-stock';
 import { PreferencesService } from '../../core/preferences/preferences.service';
@@ -139,7 +140,11 @@ export type EquipmentAddResult =
         </div>
       </section>
     } @else if (photo()) {
-      <gp-equipment-photo (devicesChosen)="fromPhoto($event)" (cancelled)="photo.set(false)" />
+      <gp-equipment-photo
+        [inventory]="inventory()"
+        (devicesChosen)="fromPhoto($event)"
+        (cancelled)="photo.set(false)"
+      />
     } @else {
       @if (photoEnabled()) {
         <button
@@ -327,6 +332,12 @@ export class EquipmentAddSheet {
   protected readonly photo = signal(false);
   private readonly catalog = inject(EquipmentCatalogService);
   private readonly language = inject(PreferencesService).language;
+  /**
+   * Geräte des Gyms für „schon im Gym“ beim Foto; in der Abhakliste (`pick`) nicht, dort entscheidet die Liste.
+   */
+  protected readonly inventory = computed(() =>
+    this.data.mode === 'pick' ? [] : this.store.inGym(this.data.gymId),
+  );
 
   private timer?: ReturnType<typeof setTimeout>;
   private request = 0;
@@ -355,13 +366,24 @@ export class EquipmentAddSheet {
    * des Gerätetyps. Ein Gerät geht wie bei der Suche in den Schritt Anzahl und Bereich, erst „Speichern“ legt es an.
    * Mehrere Geräte übernimmt das Blatt in einem Schritt mit Anzahl 1 und dem vorbelegten Bereich (`adoptAll`, offline
    * über die Warteschlange) bzw. gibt sie in der Abhakliste zurück; Anzahl und Bereich lassen sich danach am Gerät
-   * ändern.
+   * ändern. Geräte, die es im Gym schon gibt, bekommen auf Wunsch eines mehr (Anzahl + 1 am vorhandenen Gerät, gilt als
+   * Bestätigung) statt eines zweiten Eintrags.
    */
-  protected async fromPhoto(views: readonly PhotoCandidateView[]): Promise<void> {
+  protected async fromPhoto(choices: readonly PhotoChoice[]): Promise<void> {
+    const more = new Map<string, { item: GymEquipment; add: number }>();
     const models: EquipmentModel[] = [];
-    for (const view of views) {
+    for (const { view, existing } of choices) {
+      if (existing) {
+        const entry = more.get(existing.item.id) ?? { item: existing.item, add: 0 };
+        more.set(existing.item.id, { ...entry, add: entry.add + 1 });
+        continue;
+      }
       const model = await this.photoModel(view);
       if (model) models.push(model);
+    }
+    if (more.size > 0) {
+      await this.addMore([...more.values()], models);
+      return;
     }
     if (models.length === 0) return;
     if (models.length === 1) {
@@ -395,6 +417,53 @@ export class EquipmentAddSheet {
         ),
       );
       this.ref.close({ kind: 'adoptedMany', count: result.adopted });
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** „Eines mehr“ an vorhandenen Geräten, neue Geräte aus demselben Durchgang direkt dazu. */
+  private async addMore(
+    more: readonly { item: GymEquipment; add: number }[],
+    models: readonly EquipmentModel[],
+  ): Promise<void> {
+    this.busy.set(true);
+    try {
+      let count = 0;
+      for (const { item, add } of more) {
+        const quantity = Math.min(item.quantity + add, EQUIPMENT_LIMITS.quantity);
+        if (quantity > item.quantity) await this.store.update(item, { quantity });
+        count += quantity - item.quantity;
+      }
+      let queued = false;
+      if (models.length > 0) {
+        const result = await this.store.adoptAll(
+          this.data.gymId,
+          models.map((model) => ({
+            model,
+            values: {
+              quantity: 1,
+              area: blankToNull(this.area()),
+              weightMin: model.weightMin,
+              weightMax: model.weightMax,
+              weightStep: model.weightStep,
+            },
+          })),
+        );
+        queued = result.kind === 'queued';
+        count += result.adopted;
+      }
+      if (more.length === 1 && models.length === 0) {
+        const { item, add } = more[0];
+        const quantity = Math.min(item.quantity + add, EQUIPMENT_LIMITS.quantity);
+        this.toast.show(this.t('equipmentPhoto.addedMore', { name: item.name, count: quantity }));
+        this.ref.close({ kind: 'adopted', id: item.id });
+        return;
+      }
+      this.toast.show(
+        this.t(queued ? 'equipmentPhoto.queuedMany' : 'equipmentPhoto.savedMany', { count }),
+      );
+      this.ref.close({ kind: 'adoptedMany', count });
     } finally {
       this.busy.set(false);
     }
