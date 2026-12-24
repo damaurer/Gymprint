@@ -1513,16 +1513,16 @@
   "motion": "a-foam-roller-gluteus"
  },
  "ex-foam-roller-upper-back": {
-  "motion": "m-roll-upper-back-hands"
+  "motion": "a-foam-roller-upper-back"
  },
  "ex-foot-smr": {
-  "motion": "m-foot-roll"
+  "motion": "a-foot-smr"
  },
  "ex-forearm-curls-underhand-grip": {
   "motion": "m-wrist-curl-seated"
  },
  "ex-forward-arm-circles": {
-  "motion": "m-arm-circles"
+  "motion": "a-forward-arm-circles"
  },
  "ex-forward-drag-with-press": {
   "motion": "a-forward-drag-with-press"
@@ -1546,7 +1546,7 @@
   "motion": "a-frog-stand"
  },
  "ex-frog-stretch": {
-  "motion": "m-frog-rock"
+  "motion": "a-frog-stretch"
  },
  "ex-front-barbell-squat-to-a-bench": {
   "motion": "a-front-barbell-squat-to-a-bench"
@@ -1564,7 +1564,7 @@
   "motion": "a-front-incline-dumbbell-raise"
  },
  "ex-front-leg-raises": {
-  "motion": "m-leg-swing-front"
+  "motion": "a-front-leg-raises"
  },
  "ex-front-lever-pull-up": {
   "motion": "m-front-lever-pull"
@@ -1573,7 +1573,7 @@
   "motion": "m-front-lever-tuck"
  },
  "ex-front-neck-stretch": {
-  "motion": "m-neck-extend"
+  "motion": "a-front-neck-stretch"
  },
  "ex-front-plate-raise": {
   "motion": "a-front-plate-raise"

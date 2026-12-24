@@ -2964,3 +2964,50 @@ aok_mv('ex-foam-roller-gluteus', _FRG,
        seq_of(_FRG_KEYS), {'cam': [-2.6, -1.5, 0.80], 'target': [0.0, 0.05, 0.38], 'lens': 38},
        props=[G.matte((0.0, 0.0), laengs='y')] + csm_rolle(), ground='clamp',
        soll={'Weg': {'hueftR': ('A', 'O', (0, -24, 0))}})
+
+
+# ---------- #3093 Faszienrolle oberer Rücken ----------
+# Rückenlage auf der Rolle (Ø 14 cm, 33 cm lang), Hüftgelenke 25 cm hoch, Füße fest, Hände am Hinterkopf. Der Körper schiebt
+# sich 30 cm zu den Füßen; die Rolle rollt halb so weit mit und wandert so 15 cm von den unteren Schulterblattspitzen bis zu
+# den oberen Rändern.
+FRU_HZ, FRU_FUSS, FRU_RUECKEN = 0.25, 0.73, ((0.112, 1.17), (0.122, 1.32))   # Rücken in Ruhe (hinten, hoch)
+
+
+def fru_pose(e):
+    import numpy as np
+    from ablauf_lib import carried, turn
+    from lib import _matrix, tilt
+    e = round(e, 4)
+    stelle = [0.0] + [a + (b - a) * e for a, b in zip(*FRU_RUECKEN)]
+
+    def rumpf(g):
+        p = dict(tilt(CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0), gx=-g), dx=0.0, dy=0.0, dz=0.0)
+        H = joint(p, 'thighR')
+        return dict(p, dy=-0.30 * e - H[1], dz=FRU_HZ - H[2])
+    p = rumpf(_bis(lambda g: carried(rumpf(g), 'chest', stelle)[2] - 2 * CSM_R, 70.0, 110.0))
+    ry = carried(p, 'chest', stelle)[1]
+    p = turn(turn(p, ['neck', 'head'], 14.0, 'x'), ['head'], 10.0, 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.12, -FRU_FUSS, 0.088), (0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    m = np.array(_matrix('head', p['head']))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, carried(p, 'head', [sx * 0.062, 0.150, 1.60]), m @ np.array([-sx * 1.0, 0.45, 0.40]),
+                    m @ np.array([-sx * 0.4, -1.0, 0.0]), (sx * 1.0, 0.25, 0.35))
+    pts = {'RO': (0.0, ry, CSM_R)}
+    for k in range(6):
+        a = -0.15 * e / CSM_R + k * math.pi / 3
+        pts['R%d' % k] = (0.0, ry + CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    return dict(p, **{n + c: round(float(v[i]), 4) for n, v in pts.items() for i, c in enumerate('xyz')})
+
+
+_FRU, _FRU_KEYS = _updown(fru_pose, 48, 0, 48)
+aok_mv('ex-foam-roller-upper-back', _FRU,
+       ('Rückenlage, Faszienrolle quer unter den unteren Schulterblattspitzen; Hände hinter dem Kopf, Gesäß abgehoben, Knie '
+        'gebeugt, Füße flach.',
+        {'O': 'Die Beine ziehen den Körper zu den Füßen, die Rolle wandert bis zu den oberen Schulterblatträndern.',
+         'D77': 'Zurück, bis die Rolle wieder unter den Schulterblattspitzen liegt.'},
+        'Rumpf fest, Füße am Platz, Hände am Kopf.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_FRU_KEYS), {'cam': [-3.1, -0.9, 0.60], 'target': [0.0, -0.10, 0.24], 'lens': 38},
+       props=[G.matte((0.0, 0.0), laengs='y')] + csm_rolle(), ground='clamp',
+       soll={'A': {'knieR': (57, 6)}, 'O': {'knieR': (115, 6)}, 'Weg': {'hueftR': ('A', 'O', (0, 30, 0))}})
