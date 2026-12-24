@@ -6579,3 +6579,70 @@ aok_mv('ex-rhomboids-smr', _H3166,
        seq_of(_H3166_KEYS), {'cam': [-3.1, -0.9, 0.60], 'target': [0.0, -0.10, 0.24], 'lens': 38},
        props=[G.matte((0.0, 0.0), laengs='y')] + h3166_props(), ground='clamp',
        soll={'Weg': {'hueftR': ('A', 'O', (0, 24, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3167 Schulterdehnung rund um die Welt ----------
+# Stand, Holzstab 150 cm (Ø 25 mm) über dem Kopf, Hände 120 cm auseinander. Der rechte Arm schwenkt gestreckt nach hinten unten,
+# bis die Hand hinter der Schulter 130 cm hoch steht; der linke bleibt oben und gibt so weit nach, dass der Griffabstand
+# gleich bleibt. Der Stab läuft hinter dem Helm.
+H3167_GRIFF, H3167_ENDE = 1.20, (-0.78, 0.55, -0.32)
+
+
+def h3167_griff(S, sd, d, s_):
+    """Arm gestreckt von der Schulter S in Richtung d, Stab von der linken zur rechten Hand s_: Griffmitte und Hand."""
+    import numpy as np
+    import armdrehung as A
+    d = A._norm(np.array(d, float))
+    W = np.array(S) + (CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) - 2e-4) * d
+    h = A._norm(d - 0.85 * (d @ s_) * s_)                     # Hand fast quer zum Stab
+    return W + 0.45 * CX['_blen']('hand' + sd) * h, h, W
+
+
+def h3167_pose(e):
+    import numpy as np
+    import armdrehung as A
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = SR['srh_stand']()
+    p = turn(turn(p, ['clavL'], -14.0, 'y'), ['clavR'], 14.0 * (1 - 0.8 * e), 'y')
+    S = {sd: joint(p, 'upperarm' + sd) for sd in 'LR'}
+
+    def seite(sx, w, hinten):
+        return np.array([sx * math.sin(w), math.cos(w) * math.sin(hinten), math.cos(w) * math.cos(hinten)])
+
+    def paar(wl, dr=None):
+        s_ = np.array([-1.0, 0.0, 0.0])
+        for _ in range(30):
+            gl, hl, WL = h3167_griff(S['L'], 'L', seite(1, wl, math.radians(4 + 16 * e)), s_)
+            gr, hr, WR = h3167_griff(S['R'], 'R', seite(-1, wl, math.radians(4)) if dr is None else dr, s_)
+            s_ = A._norm(gr - gl)
+        return gl, gr, hl, hr, WL, WR, s_
+    f = lambda w, dr=None: float(np.linalg.norm(np.subtract(*paar(w, dr)[:2]))) - H3167_GRIFF  # noqa: E731
+    if 'w0' not in H3167:
+        H3167['w0'] = _bis(f, 0.1, 1.2)             # die erste Pose ist A (e = 0)
+    a, b = seite(-1, H3167['w0'], math.radians(4)), A._norm(np.array(H3167_ENDE))
+    achse = np.cross(a, b)
+    dr = A._um(achse, math.degrees(math.acos(a @ b)) * e, a)
+    gl, gr, hl, hr, WL, WR, s_ = paar(_bis(lambda w: f(w, dr), -0.3, 1.3), dr)
+    for sd, h, W, aus in (('L', hl, WL, -s_), ('R', hr, WR, s_)):
+        d = A._norm(W - np.array(S[sd]))
+        q = A._norm(aus - (aus @ d) * d)                       # Ellbogen zeigt nach außen, die Beuge nach innen
+        p = aok_arm(p, sd, W, h, np.cross(h, aus) * (1 if sd == 'R' else -1), q, bis=0.0)
+    m = (gl + gr) / 2
+    return dict(p, **{n + c: round(float(v[i]), 4) for n, v in (('SA', m - 0.75 * s_), ('SB', m + 0.75 * s_))
+                      for i, c in enumerate('xyz')})
+
+
+H3167 = {}
+_H3167, _H3167_KEYS = _updown(h3167_pose, 48, 0, 48)
+aok_mv('ex-round-the-world-shoulder-stretch', _H3167,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht; Holzstab 150 cm gestreckt über dem Kopf, Hände 120 cm '
+        'auseinander.',
+        {'O': 'Die rechte Hand ist gestreckt nach hinten unten geführt (130 cm), die linke bleibt oben; der Stab steht schräg '
+              'hinter dem Kopf.',
+         'D77': 'Auf demselben Bogen zurück über den Kopf.'},
+        'Rumpf, Arme gestreckt.', 'Arme beugen.'),
+       seq_of(_H3167_KEYS), {'cam': [-1.2, 3.4, 1.50], 'target': [0.0, 0.0, 1.12], 'lens': 32},
+       props=[G.rohr('p:SA', 'p:SB', 0.0125, G.HOLZ)],
+       soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 2)},
+             'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 2), 'griffR': {'xyz': (None, None, 130), 'tol': 3}}})
