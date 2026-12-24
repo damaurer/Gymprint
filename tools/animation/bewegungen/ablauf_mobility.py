@@ -7309,3 +7309,38 @@ aok_mv('ex-shinbox-ir-stretch', _H3181,
        props=[G.matte((-0.1, -0.03), 'x')],
        soll={'A': {'knieL': (90, 8), 'knieR': (90, 8), 'rumpf': (0, 4), 'becken_quer': (0, 2)},
              'O': {'knieL': (90, 8), 'knieR': (90, 8), 'rumpf': (-20, 5), 'becken_quer': (0, 2)}})
+
+
+# ---------- #3182 Schulterkreisen ----------
+# Stand, Arme hängen. Die Schultergelenke laufen auf Kreisen von 8 cm in der Seitenebene, Anfang unten: 2 s rückwärts (vorn hoch,
+# hinten tief), 2 s vorwärts. Die Schlüsselbeine führen, die Arme hängen senkrecht mit.
+H3182_R = 0.04
+
+
+def h3182_pose(w):
+    """w: Winkel auf dem Kreis (0 unten, 90 vorn, 180 oben, 270 hinten)."""
+    p = SR['srh_stand']()
+    f, w = fk(p, ROOT0), math.radians(w)
+    for sd, sx in (('L', 1), ('R', -1)):
+        a, b = f['clav' + sd]
+        y, z = b[1] - a[1] - H3182_R * math.sin(w), b[2] - a[2] + H3182_R * (1 - math.cos(w))
+        p['clav' + sd] = dir_to('clav' + sd, [sx * math.sqrt(math.dist(a, b) ** 2 - y * y - z * z), y, z])
+        p = SR['srh_arm'](p, sd, (sx * 0.13, 0.0, -1.0), (-sx * 1.0, 0.0, -0.13))
+        p['faust' + sd] = 0.2
+    return p
+
+
+def h3182_keys():
+    u = lambda t: 360.0 * (0.5 - 0.5 * math.cos(math.pi * t / 48))  # noqa: E731
+    return timed([(f, 'A' if f == 0 else 'K%d' % f, h3182_pose(u(f) if f <= 48 else 360.0 - u(f - 48))) for f in range(0, 96, 3)], 96)
+
+
+_H3182, _H3182_KEYS = h3182_keys()
+aok_mv('ex-shoulder-circles', _H3182,
+       ('Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen.',
+        {'K24': 'Rückwärts: Schultern vorn hoch, nach hinten und wieder tief, Kreis 8 cm.',
+         'K72': 'Vorwärts: hinten hoch, nach vorn und wieder tief.'},
+        'Arme hängen locker, Rumpf und Kopf.', 'Arme schwingen.'),
+       seq_of(_H3182_KEYS), {'cam': [-2.4, -0.9, 1.50], 'target': [0.0, 0.0, 1.38], 'lens': 72},
+       soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'K24': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
+             'Weg': {'schulterR': ('A', 'K24', (None, 0, 8))}})
