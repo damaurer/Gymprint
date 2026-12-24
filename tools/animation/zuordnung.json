@@ -2836,7 +2836,7 @@
   "motion": "a-pause-hack-squats"
  },
  "ex-pec-deck-rear-delt-fly": {
-  "motion": "m-reverse-pec-deck"
+  "motion": "a-pec-deck-rear-delt-fly"
  },
  "ex-pecdeck": {
   "motion": "a-pecdeck"
