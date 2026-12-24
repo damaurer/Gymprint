@@ -1068,3 +1068,36 @@ mb_mv('ex-upper-back-stretch', _UBS,
        'Beine und Becken.', 'Hohlkreuz.'),
       seq_of(_UBS_KEYS), mb_profil(1.20, -0.15, 0.98),
       soll={'A': {'rumpf': (0, 3)}, 'O': {'ellbogenR': (20, 12)}, 'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3226 Streckung nach oben ----------
+UWS_W = _bis(lambda w: mb_ballen(w)[1] - 0.088 - 0.05, 8.5, 60.0)
+
+
+def uws_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    b = mb_weich((e - 0.35) / 0.65)
+    w = 8.5 + (UWS_W - 8.5) * b
+    dy, z = mb_ballen(w)
+    p = SR['srh_stand']()
+    p = dict(p, dy=p['dy'] + dy, dz=p['dz'] + z - 0.088)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(w)), -math.sin(math.radians(w))])
+        a = math.radians(9.0 + 164.0 * e)
+        d = np.array([sx * math.sin(a), -0.04 * e, -math.cos(a)])
+        f = np.array([-sx * math.cos(a), 0.0, -math.sin(a)])
+        k = math.radians(80.0) * mb_weich((e - 0.35) / 0.65)      # oben klappen die Hände nach innen, Handflächen zur Decke
+        p = mb_arm(p, sd, d, math.cos(k) * f + math.sin(k) * d, math.cos(k) * d - math.sin(k) * f, pole=(sx * 0.3, 1.0, 0.0))
+    return p
+
+
+_UWS, _UWS_KEYS = mob_halten(uws_pose)
+mb_mv('ex-upward-stretch', _UWS,
+      ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Arme hängen.',
+       {'U21': 'Die gestreckten Arme heben seitlich nach oben, die Fersen lösen sich.',
+        'O': 'Arme über dem Kopf, Handflächen zur Decke, Fersen 5 cm hoch; halten, der ganze Körper streckt sich.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Rumpf aufrecht, Fußballen am Platz.', 'Hohlkreuz.'),
+      seq_of(_UWS_KEYS), {'cam': [0.0, -3.9, 1.50], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+      soll={'A': {'rumpf': (0, 3), 'ellbogenR': (0, 8)}, 'O': {'rumpf': (0, 3), 'ellbogenR': (0, 8)}, 'Weg': {'knoechelR': ('A', 'O', (0, None, 5))}})
