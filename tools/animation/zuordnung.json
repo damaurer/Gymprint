@@ -3561,7 +3561,7 @@
   "motion": "a-side-lateral-raise-back-cable"
  },
  "ex-side-lateral-raise-front-cable": {
-  "motion": "m-cable-lateral"
+  "motion": "a-side-lateral-raise-front-cable"
  },
  "ex-side-laterals-to-front-raise": {
   "motion": "m-lateral-to-front"

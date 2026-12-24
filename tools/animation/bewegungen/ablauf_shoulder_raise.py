@@ -4134,3 +4134,23 @@ mv('ex-side-lateral-raise-back-cable', _SLB,
    props=bcl_props(),
    soll={'A': {'rumpf': (0, 3), 'ellbogenR': (10, 6), 'griffR': {'tol': 3, 'xyz': (None, None, 86)}},
          'O': {'rumpf': (0, 3), 'griffR': {'tol': 3, 'xyz': (None, None, 138)}}})
+
+
+# ---------- #3329 Seitheben vor dem Körper (Kabelzug) ----------
+# Dieselbe Bewegung wie #3251: Seil vor den Oberschenkeln zur fernen rechten Hand, Griff 92 → 138 cm im Bogen quer vor
+# dem Körper nach außen oben, linke Hand am Haltegriff des Turms.
+griffseite.FLAECHE['side-lateral-raise-front-cable'] = cla_flaeche
+_SLF, _SLF_KEYS = _updown(cla_pose, 24, 7, 51)
+mv('ex-side-lateral-raise-front-cable', _SLF,
+   ('Stand hüftbreit, linke Seite 40 cm neben dem Kabelturm, Rolle tief, linke Hand am Haltegriff des Turms; das Seil '
+    'läuft vor den Oberschenkeln zum Einhandgriff in der rechten Hand vor der linken Hüfte (92 cm), Ellbogen 15°.',
+    {'O': 'Heben: rechter Arm im Bogen quer vor dem Körper nach außen bis auf Schulterhöhe (Griff 138 cm), Handfläche '
+          'nach unten; kurz halten.',
+     'D72': 'Langsam senken, bis der Griff wieder vor der linken Hüfte ist.'},
+    'Rumpf aufrecht, linker Arm.',
+    'Seitneigung.'),
+   seq_of(_SLF_KEYS),
+   {'cam': [-0.10, -4.0, 1.30], 'target': [0.12, 0.0, 1.00], 'lens': 32},
+   props=cla_props(),
+   soll={'A': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (7, 18, 92), 'tol': 3}},
+         'O': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 2}}})
