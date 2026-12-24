@@ -1255,7 +1255,7 @@
   "motion": "a-dumbbell-incline-row"
  },
  "ex-dumbbell-incline-shoulder-raise": {
-  "motion": "m-incline-protraction"
+  "motion": "a-dumbbell-incline-shoulder-raise"
  },
  "ex-dumbbell-lunges": {
   "motion": "a-dumbbell-lunges"

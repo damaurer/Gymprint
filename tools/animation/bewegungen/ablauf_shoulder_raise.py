@@ -1724,3 +1724,41 @@ mv('ex-dumbbell-bent-over-face-pull', _DBF,
    props=srh_db_quer('DBL', 0.27, 0.07, 0.048) + srh_db_quer('DBR', 0.27, 0.07, 0.048),
    soll={'A': {'knieR': (20, 2), 'rumpf': (70, 3), 'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 43), 'tol': 2}},
          'O': {'rumpf': (70, 3), 'griffR': (-34, 39, 122)}})
+
+
+# ---------- #3264 Schulterheben mit Kurzhanteln auf der Schrägbank ----------
+# Lage und Weg wie #3238 (Lehne 30°, nur der Schultergürtel schiebt die Schultergelenke senkrecht hoch), zwei 15-kg-Kurzhanteln
+# quer im Obergriff, Griffe 44 cm auseinander, damit sich die Köpfe nicht berühren; Arme gestreckt über den Schultergelenken.
+DIS_GX = 0.22
+
+
+def dis_hand(p, sd):
+    S, sx = joint(p, 'upperarm' + sd), 1 if sd == 'L' else -1
+    return [sx * DIS_GX, S[1], S[2] + math.sqrt((CA['_arm_len'](sd) - 1e-4) ** 2 - (DIS_GX - abs(S[0])) ** 2)]
+
+
+def dis_pose(t):
+    p0 = HPR['ibp2_body']()
+    ziel, lo, hi = dis_hand(p0, 'R')[2] + BIS_UP * t, 0.0, 0.10
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if dis_hand(bis_shoulders(p0, m), 'R')[2] < ziel else (lo, m)
+    p = bis_shoulders(p0, (lo + hi) / 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = dis_hand(p, sd)
+        p = CA['arm_exact'](p, sd, g, [sx, -1.0, -0.3])
+        p = dict(p, **{'DB%s%s' % (sd, c): round(x, 4) for c, x in zip('xyz', g)})
+    return p
+
+
+griffseite.FEST['dumbbell-incline-shoulder-raise'] = 180
+_DIS, _DIS_KEYS = _updown(dis_pose, 19, 10, 33)
+mv('ex-dumbbell-incline-shoulder-raise', _DIS,
+   ('Rückenlage auf der Schrägbank 30°, Füße flach neben der Bank; zwei Kurzhanteln (15 kg) quer im Obergriff, Arme '
+    'gestreckt senkrecht über den Schultergelenken.',
+    {'O': 'Schulterblätter von der Lehne gelöst, Hanteln 7 cm höher, Ellbogen gestreckt; kurz halten.'},
+    'Ellbogen gestreckt, Rumpf auf der Lehne.',
+    'Ellbogen beugen.'),
+   seq_of(_DIS_KEYS), {'cam': [-2.7, -1.6, 1.30], 'target': [0.0, 0.1, 0.9], 'lens': 40},
+   props=G.hantelbank(30, 15, HPR['IBP2_PIVOT']) + srh_db_quer('DBL', 0.34, 0.095, 0.06) + srh_db_quer('DBR', 0.34, 0.095, 0.06),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': (-22, -43, 140)}, 'O': {'ellbogenR': (0, 3), 'griffR': (-22, -43, 147)}})
