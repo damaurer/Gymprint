@@ -424,3 +424,126 @@ mv('ex-ankle-circles', _ANC,
    seq_of(_ANC_KEYS),
    {'cam': [0.35, -3.0, 0.75], 'target': [0.0, 0.0, 0.66], 'lens': 32}, props=G.stuhl_vorn((0.0, 0.17)),
    soll={'A': {'knieL': (90, 6), 'rumpf': (0, 4)}})
+
+
+# ---------- #3041 Gesäßdehnung mit Knöchel auf dem Knie ----------
+# Gemeinsame Helfer ab hier: aok_arm und aok_bein legen auch die Drehung um die Längsachse fest (Handfläche, Kniescheibe),
+# aok_mv setzt die Posen nach mv ein, damit legs_untwisted sie nicht zurückdreht; griffseite lässt diese Arme in Ruhe.
+def aok_arm(p, sd, ziel, hand, flaeche, pole, bis=0.45):
+    """Arm so, dass der Punkt bei bis (Anteil der Handlänge) auf ziel liegt; hand = Richtung der Finger, flaeche =
+    Richtung der Handfläche; Oberarm mit dem Bizeps zur Beuge, Unterarm nimmt die halbe Drehung der Hand."""
+    import armdrehung as A
+    import numpy as np
+    from lib import _blen, _two_bone
+    h, f = A._norm(np.array(hand, float)), np.array(flaeche, float)
+    W = np.array(ziel, float) - bis * _blen('hand' + sd) * h
+    S = np.array(joint(p, 'upperarm' + sd))
+    E, W = (np.array(x) for x in _two_bone(list(S), list(W), _blen('upperarm' + sd), _blen('forearm' + sd), list(pole)))
+    u, v = A._norm(E - S), A._norm(W - E)
+    quer = v - (v @ u) * u
+    if np.linalg.norm(quer) < 0.05:
+        quer = -np.array(pole, float)
+    vorn = -u + (u @ v) * v if np.linalg.norm(u - (u @ v) * v) > 0.05 else quer
+    ziel_f = f - (f @ v) * v
+    dreh = A._winkel(A._norm(vorn), A._norm(ziel_f), v) if np.linalg.norm(ziel_f) > 0.05 else 0.0
+    return dict(p, **{'upperarm' + sd: A._lage('upperarm' + sd, u, quer),
+                      'forearm' + sd: A._lage('forearm' + sd, v, A._um(v, dreh / 2, A._norm(vorn))),
+                      'hand' + sd: A._lage('hand' + sd, h, f)})
+
+
+def aok_bein(p, sd, knoechel, pole, fuss=0.0):
+    """Bein zum Sprunggelenk knoechel, Knie Richtung pole, Kniescheibe auf der Streckseite; der Fuß steht 90° zum
+    Schienbein, fuss = Grad Streckung (Zehen weg vom Schienbein)."""
+    import armdrehung as A
+    import numpy as np
+    from ablauf_lib import turn_about
+    from lib import _angles, _blen, _matrix, _two_bone
+    H = np.array(joint(p, 'thigh' + sd))
+    K, F = (np.array(x) for x in _two_bone(list(H), list(knoechel), _blen('thigh' + sd), _blen('shin' + sd), list(pole)))
+    t, s_ = A._norm(K - H), A._norm(F - K)
+    vorn = (t @ s_) * t - s_
+    if np.linalg.norm(vorn) < 0.05:
+        vorn = np.array(pole, float)
+    vs = t - (t @ s_) * s_
+    p = dict(p, **{'thigh' + sd: A._lage('thigh' + sd, t, vorn),
+                   'shin' + sd: A._lage('shin' + sd, s_, vs if np.linalg.norm(vs) > 0.05 else vorn)})
+    m = _matrix('shin' + sd, p['shin' + sd])
+    p['foot' + sd] = _angles('foot' + sd, m)
+    return turn_about(p, ['foot' + sd], [m[i][0] for i in range(3)], fuss) if fuss else p
+
+
+def aok_mv(slug, poses, spec, seq, cam, props=(), ground='none', soll=None):
+    mv(slug, dict(poses), spec, seq, cam, props, ground, soll)
+    M['a-' + slug[3:]]['poses'] = dict(poses)
+    griffseite.EIGEN.add(slug[3:])
+
+
+def aok_halten(at, ein=36, halt=84, aus=24):
+    """Einnehmen, Halten, Lösen: at(u) mit u von 0 bis 1; Zwischenposen etwa alle 6 Bilder."""
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / ein))) for f in range(0, ein - 2, 6)]
+    keys += [(ein, 'O', at(1.0)), (ein + halt, 'O2', at(1.0))]
+    t0 = ein + halt
+    keys += [(t0 + f, 'D%d' % (t0 + f), at(0.5 + 0.5 * math.cos(math.pi * f / aus))) for f in range(6, aus - 2, 6)]
+    return timed(keys, t0 + aus)
+
+
+AOK_ZUG = 0.38                            # Weg des linken Knies zur Brust
+
+
+def aok_pose(base, u):
+    """u = 0 linker Fuß am Boden, 1 linkes Knie 20 cm näher an der Brust; das Knie bleibt 90° gebeugt. Die Hände liegen
+    anfangs seitlich am linken Oberschenkel und schließen sich beim Ziehen dahinter."""
+    import numpy as np
+    from ablauf_lib import turn
+    p = CF['cf_sit'](base, 0.0)
+    y0 = joint(p, 'shinL')[1]
+    beine = ['thighL', 'shinL', 'footL']
+
+    def auf(d):
+        return turn(p, beine, d, 'x')
+    vz = 1 if joint(auf(5.0), 'shinL')[1] > y0 else -1
+    d = _bis(lambda x: joint(auf(vz * x), 'shinL')[1] - y0 - AOK_ZUG * u, 0.0, 60.0)
+    p = auf(vz * d)
+    H, K = np.array(joint(p, 'thighL')), np.array(joint(p, 'shinL'))
+    t = (K - H) / np.linalg.norm(K - H)
+    hinten = np.cross([1.0, 0, 0], t)
+    if hinten[2] > 0 and hinten[1] > 0:
+        hinten = -hinten
+    p = aok_bein(p, 'R', K - 0.045 * t + 0.105 * (-hinten) + np.array([0.035, 0, 0]), (-1.0, -0.35, 0.10), 10.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+
+        def griff(w):
+            """Hand um w Grad um den Oberschenkel gelegt: 0 seitlich, 90 dahinter."""
+            w = math.radians(w)
+            n = np.array([sx * math.cos(w), 0, 0]) + math.sin(w) * hinten
+            tang = np.array([-sx * math.sin(w), 0, 0]) + math.cos(w) * hinten
+            ziel = H + (0.34 + (0.08 + 0.02 * sx) * u) * np.linalg.norm(K - H) * t + (0.088 + 0.006 * (1 + sx) * u) * n
+            return ziel, tang + 0.35 * t, -n
+
+        def weit(w):
+            ziel, h, _ = griff(w)
+            return float(np.linalg.norm(ziel - 0.45 * 0.161 * h / np.linalg.norm(h) - S)) - 0.530
+        w = 78.0 if weit(78.0) < 0 else _bis(weit, -60.0, 78.0)      # so weit herum, wie der Arm reicht
+        p = aok_arm(p, sd, *griff(w), (sx * 1.0, 0.0, -0.25))
+    return p
+
+
+def aok_poses():
+    base = CF['cf_base']()
+    poses, seq = aok_halten(lambda u: aok_pose(base, u))
+    return poses, seq, base
+
+
+_AOK, _AOK_SEQ, _AOK_B = aok_poses()
+aok_mv('ex-ankle-on-the-knee', _AOK,
+       ('Rückenlage auf der Matte, linkes Knie 90°, Fuß flach; das rechte Sprunggelenk liegt auf dem linken Knie, das '
+        'rechte Knie zeigt nach außen; Hände seitlich am linken Oberschenkel.',
+        {'U18': 'Linker Fuß hebt sich, die Hände greifen hinter den linken Oberschenkel.',
+         'O': 'Linkes Knie 38 cm näher an der Brust, Dehnung im rechten Gesäß; halten.',
+         'D132': 'Langsam zurück, bis der linke Fuß wieder steht.'},
+        'Kopf und Schultern am Boden, linkes Knie 90°.', 'Kopf heben.'),
+       seq_of(_AOK_SEQ), {'cam': [-2.5, -1.3, 1.05], 'target': [0.0, -0.15, 0.30], 'lens': 40},
+       props=[CF['mat'](_AOK_B)],
+       soll={'A': {'knieL': (90, 3)}, 'O': {'knieL': (90, 3)},
+             'Weg': {'knieL': ('A', 'O', (None, -38, None))}})

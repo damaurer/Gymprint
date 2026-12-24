@@ -110,13 +110,13 @@
   "motion": "a-ankle-dorsiflexion-rocks"
  },
  "ex-ankle-on-the-knee": {
-  "motion": "m-figure-four"
+  "motion": "a-ankle-on-the-knee"
  },
  "ex-ankle-roll": {
-  "motion": "m-ankle-roll"
+  "motion": "a-ankle-roll"
  },
  "ex-anterior-tibialis-smr": {
-  "motion": "m-shin-stick"
+  "motion": "a-anterior-tibialis-smr"
  },
  "ex-anti-gravity-press": {
   "motion": "a-anti-gravity-press"
@@ -128,7 +128,7 @@
   "motion": "m-pullup-archer"
  },
  "ex-arm-circles": {
-  "motion": "m-arm-circles"
+  "motion": "a-arm-circles"
  },
  "ex-arm-raises-t-y-i": {
   "motion": "a-arm-raises-t-y-i"
@@ -185,7 +185,7 @@
   "motion": "m-back-lever"
  },
  "ex-back-neck-stretch": {
-  "motion": "m-neck-flex-chair"
+  "motion": "a-back-neck-stretch"
  },
  "ex-backext": {
   "motion": "a-backext"
