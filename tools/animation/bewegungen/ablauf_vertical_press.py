@@ -3670,3 +3670,77 @@ mv('ex-push-press-behind-the-neck', _PPN,
    soll={'R': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (4, 3)},
          'D': {'knieR': (25, 3)},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
+
+
+# ---------- #3402 Push Press ----------
+# Wie #3393 (ohp2_*): Langhantel 50 kg im Obergriff (Handmitten 55 cm) vorn auf den Schultern (147 cm) über dem
+# Mittelfuß, Fersen 30 cm. Dip wie #3396/#3401: Knie 3 → 25°, Rumpf senkrecht (Stange nur 2 cm tiefer), schnell
+# umkehren, Fersen 3 cm hoch; der Schwung löst die Stange von den Schultern, dann drücken die Arme wie beim
+# Schulterdrücken (Kopf weicht zurück, oben unter die Stange). Absenken zurück auf die Schultern, Knie federn leicht.
+def bpp_body(u, knee=3.0, heel=0.0):
+    head = OHP2_HEAD[0] * _ohp2_s(u, 0.0, 0.3) + (OHP2_HEAD[1] - OHP2_HEAD[0]) * _ohp2_s(u, 0.62, 1.0)
+    p = OL['lb_body'](knee, 0.0, OHP2_HY * _ohp2_s(u, 0.55, 1.0), x=0.15, heel=heel, head=head)
+    return OL['shrug'](p, 0.03 * _ohp2_s(u, 0.6, 1.0))
+
+
+def _bpp_sh(p):
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    return (S[0][2] + S[1][2]) / 2
+
+
+BPP_RACK_DZ = OHP2_Z0 - _bpp_sh(ohp2_body(0.0))          # Stange über den Schultergelenken (Rack)
+
+
+def bpp_pose(u, knee=3.0, heel=0.0):
+    """u = 0 Stange auf den Schultern … 1 Arme gestreckt; Knie und Fersen frei."""
+    u = round(u, 4)
+    p = bpp_body(u, knee, heel)
+    if u >= 1.0:
+        return OL['lb_over'](p, bar_y=OHP2_Y, gx=OHP2_GX)
+    zr = _bpp_sh(bpp_body(0.0, knee, heel)) + BPP_RACK_DZ
+    zt = OL['lb_over'](bpp_body(1.0, knee, heel), bar_y=OHP2_Y, gx=OHP2_GX)['BBz']
+    z = zr + (zt - zr) * u
+    y = OHP2_Y - 0.02 * math.sin(math.pi * min(1.0, u / 0.6))
+    w = _ohp2_s(u, 0.0, 0.6)
+
+    def pole(sx):
+        a, b = [sx * 0.25, -1.0, -0.4], [sx * 0.35, 0.05, -1.0]
+        return [a[i] + (b[i] - a[i]) * w for i in range(3)]
+    return OL['lb_set'](p, [0.0, y, z], OHP2_GX, pole=pole)
+
+
+def bpp_keys():
+    R = bpp_pose(0.0)
+    keys = [(0, 'R', R)]
+    for f in (3, 5):                                              # Dip
+        keys.append((f, 'D%d' % f, bpp_pose(0.0, 3.0 + 22.0 * _ohp2_s(f / 7, 0.0, 1.0))))
+    keys += [(7, 'D', bpp_pose(0.0, 25.0)), (10, 'T', bpp_pose(0.12, 3.0, 0.03))]
+    for f in (13, 16):                                            # Drücken, Fersen zurück
+        t = (f - 10) / 9
+        keys.append((f, 'U%d' % f, bpp_pose(0.12 + 0.88 * math.sin(math.pi / 2 * t), 3.0, 0.03 * (1 - t))))
+    O = bpp_pose(1.0)
+    keys += [(19, 'O', O), (26, 'O2', O)]
+    for f in range(32, 56, 6):                                    # langsam zurück auf die Schultern
+        t = (f - 26) / 30
+        keys.append((f, 'L%d' % f, bpp_pose(0.5 + 0.5 * math.cos(math.pi * t))))
+    keys += [(56, 'F', bpp_pose(0.0, 12.0)), (62, 'R2', R)]
+    return timed(keys, 63)
+
+
+_BPP, _BPP_KEYS = bpp_keys()
+mv('ex-pushpress', _BPP,
+   ('Stand, Fersen 30 cm, Knie fast gestreckt; Langhantel 50 kg im Obergriff (Handmitten 55 cm) vorn auf den Schultern '
+    'am Schlüsselbein (147 cm), über dem Mittelfuß; Ellbogen etwas vor der Stange.',
+    {'D': 'Dip: Knie 25°, Rumpf bleibt senkrecht, Stange 145 cm.',
+     'T': 'Explosiv strecken, Fersen 3 cm hoch: der Schwung löst die Stange von den Schultern.',
+     'O': 'Arme drücken bis gestreckt (%d cm), Kopf unter der Stange, Fersen wieder am Boden.' % round(OHP2_TOP * 100),
+     'L38': 'Absenken zurück auf die Schultern.',
+     'F': 'Knie federn beim Auffangen leicht.'},
+    'Rumpf senkrecht im Dip.',
+    'Gesäß nach hinten im Dip; zu tief.'),
+   seq_of(_BPP_KEYS),
+   {'cam': [-1.55, -2.6, 1.50], 'target': [0.0, -0.05, 1.30], 'lens': 32},
+   props=G.langhantel('BB', scheibe=(0.225, 0.04, '#24272F')),
+   soll={'R': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
+         'D': {'knieR': (25, 3)},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
