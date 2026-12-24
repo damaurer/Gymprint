@@ -4877,3 +4877,44 @@ mv('ex-upright-row-with-bands', _URB,
     'Füße.', 'Band rutscht.'),
    seq_of(_URB_KEYS), {'cam': [-1.8, -3.1, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
    props=lrb_props(), soll=aur_soll(URB_GX))
+
+
+# ---------- #3351 Wand-Engel ----------
+# Stand mit dem Rücken an der Wand, Fersen 10 cm davor. Gesäß, Rücken und Helm liegen an, die Arme bewegen sich in der Ebene
+# der Wand. W: Oberarme 30° unter der Waagrechten, Ellbogen 90°. Hoch: Arme fast gestreckt, Handmitten 42 cm auseinander knapp
+# neben dem Helm (enger liefen die Unterarme durch den Helm). Handrücken an der Wand, 2,0 s hoch, 2,0 s zurück.
+WAE_WAND = 0.15
+WAE_W, WAE_ELL = (-30.0, 76.0), (90.0, 18.0)
+
+
+def wae_flaeche(h, sg, t=0.0):
+    return [0.0, -1.0, 0.0]
+
+
+def wae_pose(e):
+    e, p = round(e, 4), CX['stand'](0.0, {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}, WAE_KNIE)
+    a, b = (math.radians(w[0] + (w[1] - w[0]) * e) for w in (WAE_W, WAE_ELL))
+    for sd, sx in (('L', 1), ('R', -1)):
+        l1, l2 = CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd) + CX['_blen']('hand' + sd)
+        S = joint(p, 'upperarm' + sd)
+        v = [(WAE_WAND - 0.055 - S[1]) / l1, 0.02 / l2]                 # Ellbogen und Handrücken an der Wand
+        u, f = ([sx * math.cos(w) * math.sqrt(1 - y * y), y, math.sin(w) * math.sqrt(1 - y * y)] for w, y in ((a, v[0]), (a + b, v[1])))
+        p = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, u), 'forearm' + sd: dir_to('forearm' + sd, f),
+                       'hand' + sd: dir_to('hand' + sd, f)})
+        p = srh_hand(p, sd, wae_flaeche)
+    return p
+
+
+WAE_KNIE = 3.0
+griffseite.FLAECHE['wall-angels'] = wae_flaeche
+_WAE, _WAE_KEYS = _updown(wae_pose, 48, 0, 48)
+mv('ex-wall-angels', _WAE,
+   ('Stand mit dem Rücken an der Wand, Fersen 10 cm davor, Füße hüftbreit; Gesäß, Rücken und Hinterkopf an der Wand; Arme als '
+    'W: Oberarme 30° unter Schulterhöhe, Ellbogen 90°, Handrücken an der Wand.',
+    {'O': 'Hoch: Arme gleiten an der Wand nach oben, bis sie fast gestreckt sind (Hände 203 cm), Handrücken bleiben an der '
+          'Wand.',
+     'D91': 'Zurück ins W, Ellbogen unter Schulterhöhe.'},
+    'Rücken, Kopf an der Wand.', 'Hände lösen sich; Hohlkreuz.'),
+   seq_of(_WAE_KEYS), {'cam': [-0.9, -3.7, 1.40], 'target': [0.0, 0.0, 1.08], 'lens': 32},
+   props=[G.quader(-1.3, 1.3, WAE_WAND, WAE_WAND + 0.10, 0.0, 2.4, '#5A6070')],
+   soll={'A': {'ellbogenR': (90, 2), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (20, 4)}})
