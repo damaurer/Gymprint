@@ -16,7 +16,7 @@ Wie [Gesäßdehnung mit Knöchel auf dem Knie](ex-ankle-on-the-knee.md).
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** linkes Bein zur Brust.
+1. **Einnehmen (0,0–1,5 s):** linker Fuß hebt sich; Hände hinter dem linken Oberschenkel ziehen das Knie 38 cm zur Brust, das Knie bleibt 90° gebeugt.
 2. **Halten (1,5–5,0 s):** Dehnung im rechten Gesäß.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,11 +24,11 @@ Wie [Gesäßdehnung mit Knöchel auf dem Knie](ex-ankle-on-the-knee.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Linkes Knie | 50 cm | 20 cm näher zur Brust | Bogen |
+| Linkes Knie | 39 cm | 54 cm, 38 cm näher zur Brust | Bogen um das Hüftgelenk |
 
 ## Bleibt ruhig
 
-Kopf.
+Kopf und Schultern am Boden.
 
 ## Nicht zeigen
 
@@ -36,4 +36,4 @@ Kopf hebt.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 50 cm.
+Von rechts, 25° von den Füßen her, Höhe 105 cm.

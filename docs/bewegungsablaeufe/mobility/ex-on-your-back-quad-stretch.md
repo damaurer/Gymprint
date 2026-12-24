@@ -12,11 +12,11 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Sitz, rechtes Bein im Fersensitz neben dem Gesäß gebeugt, linkes Bein gestreckt; Hände hinter dem Körper.
+Sitz, rechtes Bein im Fersensitz neben dem Gesäß gebeugt, linkes Bein gestreckt; Oberkörper 18° zurückgelehnt, Hände flach seitlich hinter dem Becken (26 cm neben und hinter der Hüfte).
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Oberkörper lehnt über die Unterarme zurück bis auf die Matte.
+1. **Einnehmen (0,0–1,5 s):** Oberkörper lehnt über die Unterarme zurück bis auf die Matte; die Hände bleiben stehen, die Ellbogen gehen nach außen hinten zum Boden.
 2. **Halten (1,5–5,0 s):** Dehnung vorn rechts.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,11 +24,11 @@ Sitz, rechtes Bein im Fersensitz neben dem Gesäß gebeugt, linkes Bein gestreck
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 65 cm | 10 cm | Bogen nach hinten |
+| Schultern | 59 cm | 10 cm | Bogen nach hinten |
 
 ## Bleibt ruhig
 
-Rechtes Knie am Boden.
+Rechtes Knie am Boden, Hände am Platz.
 
 ## Nicht zeigen
 
@@ -36,4 +36,4 @@ Knie hebt ab.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 40 cm.
+Von rechts schräg vorn, Höhe 95 cm (reine Seitenansicht verdeckt das gestreckte Bein).

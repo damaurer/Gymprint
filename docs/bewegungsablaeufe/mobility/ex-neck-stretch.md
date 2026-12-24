@@ -12,11 +12,11 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Kopf neigt 40° nach links; linke Hand auf der rechten Kopfseite zieht 10° weiter; rechte Schulter unten.
+1. **Einnehmen (0,0–1,5 s):** Kopf neigt 35° nach links; die linke Hand kommt seitlich hoch über den Kopf, liegt oben auf der rechten Kopfhälfte (weiter reicht sie am Helm vorbei nicht) und zieht 10° weiter bis 45°; rechte Schulter unten.
 2. **Halten (1,5–5,0 s):** Dehnung rechts am Hals.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -28,7 +28,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Bleibt ruhig
 
-Rechte Schulter.
+Rechte Schulter, rechter Arm, Rumpf.
 
 ## Nicht zeigen
 
