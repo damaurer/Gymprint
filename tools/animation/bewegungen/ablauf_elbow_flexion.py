@@ -3751,6 +3751,25 @@ mv('ex-zottman-preacher-curl', _ZP,
          'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
 
 
+# ---------- Beine ohne Drehung um die eigene Achse ----------
+def legs_untwisted(m):
+    """Beine mit gleichen Richtungen, aber nicht um die eigene Achse gerollt: Bei gebeugter Hüfte wählt ankle_to sonst
+    einen um rund 60 Grad verdrehten Oberschenkel, am Schlingentrainer gerollte Füße. Nur wo mehr als 25 Grad anliegen."""
+    from lib import _matrix, feet_on_floor, fk
+    legs = [b + sd for b in ('thigh', 'shin', 'foot') for sd in 'LR']
+    poses = {k: feet_on_floor(p, ROOT0, *m.get('knoechel', (0.088, 0.045)))  # wie bauen.py
+             for k, p in m['poses'].items()}
+    if not any(abs(_matrix(b, p.get(b, 0.0))[2][0]) > math.sin(math.radians(25.0)) for p in poses.values() for b in legs):
+        return
+    for k, p in poses.items():
+        r = fk(p, ROOT0)
+        m['poses'][k] = dict(p, **{b: dir_to(b, [r[b][1][i] - r[b][0][i] for i in range(3)]) for b in legs})
+
+
+for _m in M.values():
+    legs_untwisted(_m)
+
+
 # ---------- Sohle ----------
 # Die Abläufe setzen das Sprunggelenk 8,8 cm über die Sohle, am Modell sind es 4,5 cm: Ohne Ausgleich schwebt die Figur.
 for _m in M.values():
