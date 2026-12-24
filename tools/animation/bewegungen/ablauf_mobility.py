@@ -5546,3 +5546,51 @@ aok_mv('ex-one-arm-against-wall', _H3147,
        props=[G.rohr([*H3147_POST, 0.0], [*H3147_POST, 1.90], H3147_R, G.SCHWARZ),
               G.quader(H3147_POST[0] - 0.20, H3147_POST[0] + 0.20, H3147_POST[1] - 0.20, H3147_POST[1] + 0.20, 0.0, 0.02, G.SCHWARZ)],
        soll={'A': {'ellbogenR': (0, 5), 'rumpf': (28, 3)}, 'O': {'ellbogenR': (0, 5), 'rumpf': (80, 3), 'knieR': (0, 5)}})
+
+
+# ---------- #3148 Halbe Heuschrecke ----------
+# Bauchlage, Arme gestreckt unter dem Körper, die Handflächen liegen unter den Oberschenkeln. Erst das rechte, dann das linke
+# Bein hebt gestreckt 25 cm (1,0 s heben, 1,4 s halten, 0,6 s senken); die andere Seite ist genau gleich.
+H3148_HUB = 0.25
+
+
+def h3148_pose(r, li):
+    from ablauf_lib import turn
+    p = SR['upb_body'](0.0)
+    p = dict(p, dz=p['dz'] + 0.025)
+    for sd, k in (('R', r), ('L', li)):
+        kette = ['thigh' + sd, 'shin' + sd, 'foot' + sd]
+        z0 = joint(p, 'foot' + sd)[2]
+        p = turn(p, kette, _bis(lambda a: joint(turn(p, kette, a, 'x'), 'foot' + sd)[2] - z0 - H3148_HUB * k, 0.0, 40.0) if k else 0.0, 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p = aok_arm(p, sd, [sx * 0.09, S[1] + 0.625, 0.03], (-sx * 0.05, 1.0, 0.0), (0.0, 0.0, -1.0), (sx * 1.0, 0.0, 0.1))
+    return p
+
+
+def h3148_keys():
+    def hub(f):
+        f %= 144
+        if f <= 24:
+            return 0.5 - 0.5 * math.cos(math.pi * f / 24)
+        return 1.0 if f <= 58 else 0.5 + 0.5 * math.cos(math.pi * (f - 58) / 14) if f < 72 else 0.0
+    keys = []
+    for t0, sd in ((0, 'R'), (72, 'L')):
+        for f in (0, 4, 8, 12, 16, 20, 24, 58, 62, 65, 68):
+            h = hub(f)
+            name = {0: 'A' if sd == 'R' else 'M', 24: 'O' if sd == 'R' else 'P'}.get(f, '%s%d' % (sd, t0 + f))
+            keys.append((t0 + f, name, h3148_pose(h, 0.0) if sd == 'R' else h3148_pose(0.0, h)))
+    return timed(keys, 144)
+
+
+_H3148, _H3148_KEYS = h3148_keys()
+aok_mv('ex-one-half-locust', _H3148,
+       ('Bauchlage auf der Matte, Kopf in Verlängerung der Wirbelsäule; Arme gestreckt unter dem Körper, Handflächen nach unten '
+        'unter den Oberschenkeln.',
+        {'O': 'Rechtes Bein gestreckt 25 cm gehoben; halten.',
+         'M': 'Rechtes Bein abgesenkt, beide Beine liegen.',
+         'P': 'Linkes Bein gestreckt 25 cm gehoben; halten, dann senken.'},
+        'Becken und Brust auf der Matte.', 'Becken dreht.'),
+       seq_of(_H3148_KEYS), {'cam': [-3.0, 0.9, 0.75], 'target': [0.0, 0.1, 0.15], 'lens': 32, 'knoechel': (0.045, 0.02)}, ground='floor',
+       props=[G.matte((0.0, 0.1), 'y')],
+       soll={'O': {'knieR': (0, 4)}, 'Weg': {'knoechelR': ('A', 'O', (None, None, 25)), 'knoechelL': ('A', 'P', (None, None, 25))}})

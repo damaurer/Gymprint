@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Bauchlage, Kinn auf der Matte; Arme gestreckt unter dem Körper, Handflächen nach unten unter den Oberschenkeln.
+Bauchlage, Gesicht zur Matte, Kopf in Verlängerung der Wirbelsäule; Arme gestreckt unter dem Körper, Handflächen nach unten unter den Oberschenkeln.
 
 ## Ablauf (ein Wechsel 6,0 s)
 
@@ -25,7 +25,8 @@ Bauchlage, Kinn auf der Matte; Arme gestreckt unter dem Körper, Handflächen na
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | Matte | 25 cm | Viertelkreis um die Hüfte |
+| Rechter Fuß | Matte | 25 cm | Bogen um die Hüfte (17°) |
+| Linker Fuß | Matte | 25 cm | wie rechts, 3,0 s später |
 
 ## Bleibt ruhig
 
@@ -37,4 +38,4 @@ Becken dreht.
 
 ## Kamera
 
-Profil von rechts, Höhe 40 cm.
+Von rechts, leicht von den Füßen her, Höhe 75 cm (im reinen Profil verdecken sich die Beine).
