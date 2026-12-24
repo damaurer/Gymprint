@@ -1230,3 +1230,47 @@ mv('ex-diagonal-shoulder-press', _DSP,
           + G.hantelbank(70, 15, (0.0, 0.44))),
    soll={'A': {'knieR': (90, 3), 'griffR': {'xyz': (None, None, 110), 'tol': 2}},
          'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4)}})
+
+
+# ---------- #3370 Push Press mit zwei Kettlebells ----------
+# Wie #3355: Stand hüftbreit, zwei 16-kg-Kettlebells im Rack (Griffe 141 cm). Dip: Knie 4 → 25°, Rumpf senkrecht;
+# schnell umkehren, Fersen 3 cm hoch, der Schwung treibt beide Kettlebells hoch, die Arme drücken bis gestreckt
+# (Griffe 205 cm, Kugeln hinten auf den Unterarmen); langsam zurück ins Rack.
+DKP_DIP = 25.0
+
+
+def dkp_body(knee, heel=0.0):
+    return OL['st_body'](knee, 0.0, AKP_X, AKP_OUT, heel=heel)
+
+
+def dkp_poses():
+    R = OL['kp_both'](dkp_body(AKP_KNEE), OL['kb_rack_arm'])
+    D = OL['kp_both'](dkp_body(DKP_DIP), OL['kb_rack_arm'])
+    U = OL['kp_both'](dkp_body(AKP_KNEE), OL['kb_up_arm'], 0.15)
+    X = OL['lerp_pose'](R, U, 0.5)
+    for sd, sx in (('L', 1), ('R', -1)):
+        X['KB%sx' % sd] += sx * OL['KP_SWING']
+    T = OL['kp_both'](dkp_body(AKP_KNEE, heel=0.03), OL['kb_up_arm'], 0.35)
+    M = OL['kp_both'](dkp_body(AKP_KNEE), OL['kb_up_arm'], 0.35)
+    O = OL['kp_both'](dkp_body(AKP_KNEE), OL['kb_up_arm'], 0.70)
+    keys = [(0, 'R', R), (7, 'D', D), (11, 'X', X), (15, 'T', T), (19, 'O', O), (26, 'O2', O), (36, 'M', M),
+            (42, 'U', U), (48, 'X2', X), (54, 'R2', R)]
+    return timed(keys, 58)
+
+
+_DKP, _DKP_KEYS = dkp_poses()
+mv('ex-double-kettlebell-push-press', _DKP,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; zwei Kettlebells 16 kg im '
+    'Rack: Griffe 141 cm vor der Brust, 15 cm auseinander, Kugeln außen auf den Unterarmen, Ellbogen an den Rippen.',
+    {'D': 'Dip: Knie 25°, Rumpf bleibt senkrecht, Kettlebells bleiben im Rack.',
+     'T': 'Schnell umkehren: Beine strecken, Fersen 3 cm hoch, der Schwung treibt beide Kettlebells hoch.',
+     'O': 'Arme gestreckt neben den Ohren, Griffe 205 cm, Kugeln hinten auf den Unterarmen.',
+     'R2': 'Langsam zurück ins Rack.'},
+    'Rumpf.',
+    'Gesäß zurück; Hohlkreuz.'),
+   seq_of(_DKP_KEYS),
+   {'cam': [-3.4, -0.7, 1.40], 'target': [0.0, 0.0, 1.20], 'lens': 32},
+   props=OL['kb_rack_props']('L', OL['KB_YELLOW']) + OL['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'R': {'griffR': {'xyz': (None, None, 141), 'tol': 3}, 'knieR': (4, 3)},
+         'D': {'knieR': (25, 3)},
+         'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
