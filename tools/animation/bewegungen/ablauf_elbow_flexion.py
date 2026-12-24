@@ -430,7 +430,7 @@ def bar_arms(p, flex, half, turn=0.0, fwd=0.0, pt='BB', axis=(1.0, 0.0, 0.0), ou
         lo, hi = -70.0, 70.0
         for _ in range(32):
             m = (lo + hi) / 2
-            if abs(grip(arm(m), sd)[0]) < half:
+            if sx * grip(arm(m), sd)[0] < half:
                 lo = m
             else:
                 hi = m
@@ -660,7 +660,9 @@ def sz_props(p, grip_half=SZ_OUTER, plates=True, bone='handR', pronated=False, b
 
     def at(a, qo=0.0):
         return on(bone, rest_of(p, bone, [c[i] + a * x[i] + qo * q[i] for i in range(3)]))
-    out = [G.rohr(at(a0, q0), at(a1, q1), 0.014, G.METALL, 0.9) for (a0, q0), (a1, q1) in zip(SZ_W, SZ_W[1:])]
+    # Die Hände liegen auf den äußeren Schrägen (15 bis 28 cm): an der Knickstelle nicht auf das Mittelstück greifen
+    out = [dict(G.rohr(at(a0, q0), at(a1, q1), 0.014, G.METALL, 0.9), **({'frei': True} if abs(a0 + a1) < 0.24 else {}))
+           for (a0, q0), (a1, q1) in zip(SZ_W, SZ_W[1:])]
     for sg in (-1, 1):
         if not sleeves:                      # SZ-Griff am Kabel: nur die gekröpfte Stange mit Endkappen
             out.append(G.rohr(at(sg * 0.33), at(sg * 0.35), 0.02, '#2B2F38'))
@@ -1046,6 +1048,19 @@ mv('ex-cable-curl', _KC,
 # Trizepsseil an der tiefen Rolle, Seilenden im Neutralgriff, unten 20 cm auseinander vor den Oberschenkeln; beim Beugen
 # wandern die Enden neben die Schultern.
 KH_ROLLE = (0.0, -0.45, 0.10)
+
+
+def rope_faust(c='RC'):
+    """Trizepsseil wie HP['rope_props'], die Enden liegen aber quer in der Faust: Das Seil knickt an der
+    Kleinfingerseite und läuft von dort zur Öse c."""
+    out = []
+    for sd in 'LR':
+        griff = dict(d_griff(sd), r=0.015)
+        klein = griff['from' if (griff['from']['rest'][0] - griff['to']['rest'][0]) * (1 if sd == 'R' else -1) > 0 else 'to']
+        out += [griff, {'t': 'line', 'from': 'p:' + c, 'to': klein, 'r': 0.015, 'color': griff['color'], 'frei': True}]
+    return out + [{'t': 'ball', 'r': 0.025, 'pt': c, 'color': '#8C93A0'}]
+
+
 KH_FLEX = 135.0
 
 
@@ -1065,7 +1080,7 @@ mv('ex-cable-hammer-curls-rope-attachment', _KH,
     'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
    seq_of(_KH_SEQ), cam_front_right(65, 1.20, target=(0.0, -0.25, 1.00)),
    props=turm_vorn(list(KH_ROLLE), 'p:RC', round(math.dist(KH_ROLLE, [_KH['A']['RC' + k] for k in 'xyz']), 4), last=3)
-   + HP['rope_props']('RC'),
+   + rope_faust('RC'),
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'O': {'ellbogenR': KH_FLEX, 'ellbogenL': KH_FLEX, 'griffR': {'xyz': (None, None, 136 + STAND_DZ), 'tol': 4}}})
 
@@ -1788,7 +1803,7 @@ mv('ex-hammercurls-on-cable', _KH2,
     'Oberarme, Rumpf, Knie.', 'Füße flach am Boden.'),
    seq_of(_KH2_SEQ), cam_front_right(65, 1.20, target=(0.0, -0.25, 1.00)),
    props=turm_vorn(list(KH_ROLLE), 'p:RC', round(math.dist(KH_ROLLE, [_KH2['A']['RC' + k] for k in 'xyz']), 4), last=3)
-   + HP['rope_props']('RC'),
+   + rope_faust('RC'),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 80 + STAND_DZ), 'tol': 5}},
          'O': {'ellbogenR': KH_FLEX, 'griffR': {'xyz': (None, None, 136 + STAND_DZ), 'tol': 4}}})
 
@@ -1796,8 +1811,9 @@ mv('ex-hammercurls-on-cable', _KH2,
 # ---------- #2845 Handtrainer ----------
 # Rechter Ellbogen 90°, Unterarm waagerecht nach vorn, Daumenseite oben. Handtrainer (kleingeraete.md): zwei Griffe
 # 11 cm, oben (Daumenseite) über eine Feder verbunden; der Griff an der Handfläche bleibt, der Griff in den Fingern
-# kommt beim Drücken von 6 cm Abstand bis an ihn heran (Figur ohne bewegliche Finger: nur das Gerät schließt sich).
+# kommt beim Drücken von 6 cm Abstand bis an ihn heran; die Finger öffnen und schließen mit (faustR).
 HG_R = 0.012
+HG_OFFEN = 0.5
 
 
 def hg_pose(gap):
@@ -1810,7 +1826,7 @@ def hg_pose(gap):
     pts['HC'] = [(pts['HA1'][i] + pts['HB1'][i]) / 2 - 0.03 * a[i] for i in range(3)]
     for k, v in pts.items():
         p.update({k + 'x': round(v[0], 4), k + 'y': round(v[1], 4), k + 'z': round(v[2], 4)})
-    return p
+    return dict(p, faustR=round(1.0 - HG_OFFEN * gap / 0.06, 3))
 
 
 def hg_props():
@@ -1991,7 +2007,7 @@ def lc_pose(v, pt='BB'):
         lo, hi = -70.0, 70.0
         for _ in range(30):
             m = (lo + hi) / 2
-            if abs(grip(arm(m), sd)[0]) < LC_HALF:
+            if sx * grip(arm(m), sd)[0] < LC_HALF:
                 lo = m
             else:
                 hi = m
@@ -2040,7 +2056,7 @@ def lp_pose(v, pt='BB'):
         lo, hi = -70.0, 70.0
         for _ in range(30):
             m = (lo + hi) / 2
-            if abs(grip(arm(m), sd)[0]) < LP_HALF:
+            if sx * grip(arm(m), sd)[0] < LP_HALF:
                 lo = m
             else:
                 hi = m
@@ -2630,6 +2646,8 @@ mv('ex-recruitment-pulls', _RPL,
     'Alles; nur Spannung.', 'Füße flach am Boden, Fersen bleiben unten.'),
    seq_of(_RPL_SEQ), cam_front_right(140, 2.00, dist=3.0, target=(0.0, -0.05, 1.35)), props=rp_props(),
    soll={'A': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 185 + STAND_DZ), 'tol': 3}}})
+M['a-recruitment-pulls']['auflage'] = {'y': round(RP_G[1] + 0.025, 4), 'z': round(RP_G[2] + 0.06, 4), 'hand': 'R',
+                                       'posen': {'A': 1, 'A2': 1, 'R_1': 0.5}}
 
 
 # ---------- #2873 Langhantelcurl im Obergriff (Grundlage auch für #2876) ----------
@@ -3776,6 +3794,7 @@ for _m in M.values():
     _m['sole'] = 0.043
 
 
-# ---------- Bildausschnitt ----------
+# ---------- Ohne Halt durch die Zwischenposen, Bildausschnitt ----------
 for _m in M.values():
+    _m['fluss'] = True
     bildausschnitt(_m)
