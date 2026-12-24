@@ -1364,3 +1364,32 @@ mb_mv('ex-thoracic', _THR,
       props=[G.matte((0.0, -0.15), 'y')],
       soll={'A': {'knieR': (92, 5), 'ellbogenL': (8, 8)}, 'O': {'ellbogenL': (8, 8)},
             'Weg': {'hueftR': ('U', 'O', (0, 0, 0)), 'griffL': ('U', 'O', (0, 0, 0))}})
+
+
+# ---------- #3219 Toe Touchers ----------
+def ttc_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = KF['supine'](0.0)
+    for sd in 'LR':
+        p = mb_bein_lang(p, sd, [0.0, 0.03, 1.0], (0.0, 1.0, 0.0), fuss=4.0)
+    for n, k in (('spine', 8.0), ('chest', 31.0), ('upperchest', 46.0), ('clavL', 50.0), ('clavR', 50.0), ('neck', 50.0), ('head', 46.0)):
+        p = turn(p, [n], k * e, 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        Z = np.array(fk(p, ROOT0)['foot' + sd][1]) + [sx * 0.03, 0.06, -0.02]
+        d = mb_mische([sx * 0.04, 0.0, 1.0], Z - np.array(joint(p, 'upperarm' + sd)), e)
+        p = mb_arm(p, sd, d, [-sx, 0.0, 0.0], pole=(sx * 0.7, 0.6, -0.2))
+    return p
+
+
+_TTC, _TTC_KEYS = _updown(ttc_pose, 19, 0, 29)
+mb_mv('ex-toe-touchers', _TTC,
+      ('Rückenlage auf der Matte, Beine gestreckt senkrecht nach oben, Arme gestreckt zur Decke.',
+       {'O': 'Schulterblätter vom Boden gelöst, die Hände greifen zu den Zehen.',
+        'D37': 'Langsam ablegen.'},
+       'Beine senkrecht, unterer Rücken am Boden.', 'Beine sinken.'),
+      seq_of(_TTC_KEYS), {'cam': [-3.2, -0.25, 0.65], 'target': [0.0, -0.25, 0.48], 'lens': 34}, ground='floor',
+      props=[G.matte((0.0, -0.10), 'y')],
+      soll={'A': {'knieR': (2, 4), 'ellbogenR': (0, 8)}, 'O': {'knieR': (2, 4), 'ellbogenR': (0, 8)},
+            'Weg': {'hueftR': ('A', 'O', (0, 0, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})

@@ -16,8 +16,8 @@ Rückenlage, Beine gestreckt senkrecht; Arme zur Decke.
 
 ## Ablauf (eine Wiederholung 2,0 s)
 
-1. **Hoch (0,0–0,8 s):** Schulterblätter lösen sich, Hände zu den Zehen.
-2. **Ab (0,8–2,0 s).**
+1. **Hoch (0,0–0,8 s):** Kopf und Schulterblätter lösen sich, Hände greifen zu den Zehen.
+2. **Ab (0,8–2,0 s):** langsam ablegen.
 
 ## Wege
 
