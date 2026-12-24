@@ -698,12 +698,12 @@
       "webm": "clip-b24e237c-2c29955d.webm"
     },
     "ex-barbell-full-squat": {
-      "bytes": 48417,
-      "durationMs": 2250,
-      "poster": "clip-7e91f6b2-f6cffdc9.webp",
+      "bytes": 74775,
+      "durationMs": 4583,
+      "poster": "clip-9aedcd93-e7e4f3cb.webp",
       "size": 480,
-      "video": "clip-7e91f6b2-69656b2a.mp4",
-      "webm": "clip-7e91f6b2-0575fae0.webm"
+      "video": "clip-9aedcd93-0211bdfe.mp4",
+      "webm": "clip-9aedcd93-2d92c0e7.webm"
     },
     "ex-barbell-glute-bridge": {
       "bytes": 29262,
@@ -722,12 +722,12 @@
       "webm": "clip-1e0ee9e4-9eb7fdff.webm"
     },
     "ex-barbell-hack-squat": {
-      "bytes": 41944,
-      "durationMs": 2250,
-      "poster": "clip-e6a45539-9ce9a5b1.webp",
+      "bytes": 58512,
+      "durationMs": 4000,
+      "poster": "clip-b93e80d3-1c132cc1.webp",
       "size": 480,
-      "video": "clip-e6a45539-ce1ba5e6.mp4",
-      "webm": "clip-e6a45539-25ca71d5.webm"
+      "video": "clip-b93e80d3-ef8b542f.mp4",
+      "webm": "clip-b93e80d3-f8a0fdd2.webm"
     },
     "ex-barbell-incline-bench-press-medium-grip": {
       "bytes": 28530,
@@ -842,12 +842,12 @@
       "webm": "clip-d659176a-743b0c3f.webm"
     },
     "ex-barbell-squat-to-a-bench": {
-      "bytes": 43849,
-      "durationMs": 2583,
-      "poster": "clip-e43ea59d-f6f4cad8.webp",
+      "bytes": 64086,
+      "durationMs": 4000,
+      "poster": "clip-1e2956f7-4e31d23c.webp",
       "size": 480,
-      "video": "clip-e43ea59d-220732f1.mp4",
-      "webm": "clip-e43ea59d-e105a0c6.webm"
+      "video": "clip-1e2956f7-796775d5.mp4",
+      "webm": "clip-1e2956f7-baa5385c.webm"
     },
     "ex-barbell-step-back-lunge": {
       "bytes": 56910,
@@ -962,12 +962,12 @@
       "webm": "clip-fb069e37-1d38f7fb.webm"
     },
     "ex-belt-squat": {
-      "bytes": 39084,
-      "durationMs": 2250,
-      "poster": "clip-dd83c0d9-100de4b5.webp",
+      "bytes": 60931,
+      "durationMs": 4000,
+      "poster": "clip-a5a07277-f16d2b68.webp",
       "size": 480,
-      "video": "clip-dd83c0d9-619d1c69.mp4",
-      "webm": "clip-dd83c0d9-82741d6f.webm"
+      "video": "clip-a5a07277-673ff3c9.mp4",
+      "webm": "clip-a5a07277-025a04b3.webm"
     },
     "ex-bench": {
       "bytes": 29724,
