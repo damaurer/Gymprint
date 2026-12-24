@@ -3279,3 +3279,46 @@ aok_mv('ex-groiners', _H3100,
        soll={'A': {'knieR': (0, 6), 'knieL': (0, 8), 'ellbogenR': (0, 9), 'huefteR': (0, 6)},
              'OR': {'knieL': (0, 8), 'ellbogenR': (0, 9), 'hueftR': (None, None, 35)},
              'OL': {'knieR': (0, 6), 'ellbogenR': (0, 9), 'hueftL': (None, None, 35)}})
+
+
+# ---------- #3101 Faszienrolle Oberschenkelrückseite ----------
+# Stütz rücklings wie #3060, Rolle (Ø 14 cm, 33 cm lang) quer unter beiden Oberschenkeln. Der Körper schiebt sich 50 cm nach hinten
+# über die Hände, die Rolle rollt halb so weit mit und wandert so 25 cm von unter dem Gesäß bis über die Kniekehlen.
+def h3101_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    y, hz = -0.35 + 0.50 * e, 0.232 - 0.012 * e
+    haende = {sd: np.array([sx * 0.25, 0.34, 0.033]) for sd, sx in (('L', 1), ('R', -1))}
+    arm = CX['_blen']('upperarmR') + CX['_blen']('forearmR') - 2e-4
+
+    def rumpf(lean):
+        return CX['body']((0.0, y, hz), lean, head=min(-6.0, 0.35 * lean))
+    p = rumpf(_bis(lambda x: np.linalg.norm(np.array(joint(rumpf(x), 'upperarmR')) - haende['R']) - arm, -75.0, -2.0))
+    d = 0.10 + 0.25 * e
+    ry, z = y - d, 2 * CSM_R + 0.088 - 0.022 * e   # Oberschenkelmitte über der Rolle, zum Knie hin dünner
+    for sd in 'LR':
+        H = joint(p, 'thigh' + sd)
+        p = aok_bein(p, sd, [H[0] * 0.9, H[1] - 0.8495, H[2] + (z - H[2]) * 0.8495 / d], (0.0, 0.0, 1.0), 12.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, haende[sd], (sx * 0.35, 1.0, -0.10), (0.0, 0.0, -1.0), (sx * 0.3, 1.0, 0.0), bis=0.0)
+    w = ry / CSM_R
+    pts = {'RO': (0.0, ry, CSM_R)}
+    for k in range(6):
+        a = w + k * math.pi / 3
+        pts['R%d' % k] = (0.0, ry - CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    for n, v in pts.items():
+        p.update({n + c: round(float(v[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+_H3101, _H3101_KEYS = _updown(h3101_pose, 48, 0, 48)
+aok_mv('ex-hamstring-smr', _H3101,
+       ('Stütz rücklings: Hände hinter dem Körper auf der Matte, Arme gestreckt, Gesäß schwebt, Beine gestreckt; '
+        'Faszienrolle quer unter beiden Oberschenkeln dicht am Gesäß.',
+        {'O': 'Der Körper schiebt sich nach hinten, die Rolle wandert bis über die Kniekehlen.',
+         'D77': 'Zurück, bis die Rolle wieder am Gesäß liegt.'},
+        'Rumpf fest, Arme und Beine gestreckt, Hände am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3101_KEYS), {'cam': [-3.2, -0.7, 0.60], 'target': [0.0, -0.25, 0.38], 'lens': 32},
+       props=[G.matte((0.0, -0.20), laengs='y')] + csm_rolle(), ground='clamp',
+       soll={'A': {'ellbogenR': (0, 4), 'knieR': (0, 4)}, 'O': {'ellbogenR': (0, 4), 'knieR': (0, 4)},
+             'Weg': {'hueftR': ('A', 'O', (0, -50, None))}})
