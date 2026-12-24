@@ -11946,12 +11946,12 @@
       "webm": "clip-9bbbd43b-3e0984e7.webm"
     },
     "ex-weighted-squat": {
-      "bytes": 38119,
-      "durationMs": 2250,
-      "poster": "clip-3dee4764-10b83430.webp",
+      "bytes": 70867,
+      "durationMs": 4000,
+      "poster": "clip-35594ac8-edeea547.webp",
       "size": 480,
-      "video": "clip-3dee4764-7dc1b345.mp4",
-      "webm": "clip-3dee4764-dff2152e.webm"
+      "video": "clip-35594ac8-d722ed26.mp4",
+      "webm": "clip-35594ac8-39e86f97.webm"
     },
     "ex-weighted-step-ups": {
       "bytes": 54702,
@@ -12130,12 +12130,12 @@
       "webm": "clip-4cecaa62-c8390ed1.webm"
     },
     "ex-zercher-squats": {
-      "bytes": 47646,
-      "durationMs": 2250,
-      "poster": "clip-18d8a890-4ef64cc7.webp",
+      "bytes": 78555,
+      "durationMs": 4000,
+      "poster": "clip-b4b5e484-bfd682b9.webp",
       "size": 480,
-      "video": "clip-18d8a890-bba76960.mp4",
-      "webm": "clip-18d8a890-1ba122e1.webm"
+      "video": "clip-b4b5e484-991ae785.mp4",
+      "webm": "clip-b4b5e484-34bf7d21.webm"
     },
     "ex-zone-2-running": {
       "bytes": 119217,
