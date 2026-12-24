@@ -4560,3 +4560,23 @@ mv('ex-standing-front-barbell-raise-over-head', _SFB,
    soll={'A': {'ellbogenR': (5, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-24, None, 86), 'tol': 3}},
          'O': {'ellbogenR': (5, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-24, None, 209), 'tol': 3},
                'griffL': {'xyz': (24, None, 209), 'tol': 3}}})
+
+
+# ---------- #3342 Schulterheben am unteren Kabelzug ----------
+# Dieselbe Bahn wie #3251 (linke Seite 40 cm neben dem Turm, Griff in der fernen rechten Hand, 92 → 138 cm), oben 0,6 s halten.
+griffseite.FLAECHE['standing-low-pulley-deltoid-raise'] = cla_flaeche
+_SLP, _SLP_KEYS = _updown(cla_pose, 24, 14, 48)
+mv('ex-standing-low-pulley-deltoid-raise', _SLP,
+   ('Stand hüftbreit, linke Seite 40 cm neben dem Kabelturm, Rolle tief, linke Hand am Haltegriff des Turms; das Seil '
+    'läuft vor den Oberschenkeln zum Einhandgriff in der rechten Hand vor der linken Hüfte (92 cm), Ellbogen 15°.',
+    {'O': 'Heben: rechter Arm im Bogen quer vor dem Körper nach außen bis auf Schulterhöhe (Griff 138 cm), Handfläche '
+          'nach unten.',
+     'O2': '0,6 s halten.',
+     'D76': 'Langsam senken, bis der Griff wieder vor der linken Hüfte ist.'},
+    'Rumpf aufrecht, linker Arm.',
+    'Seitneigung.'),
+   seq_of(_SLP_KEYS),
+   {'cam': [-0.10, -4.0, 1.30], 'target': [0.12, 0.0, 1.00], 'lens': 32},
+   props=cla_props(),
+   soll={'A': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (7, 18, 92), 'tol': 3}},
+         'O': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 2}}})

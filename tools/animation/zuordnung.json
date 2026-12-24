@@ -4033,7 +4033,7 @@
   "motion": "a-standing-long-jump"
  },
  "ex-standing-low-pulley-deltoid-raise": {
-  "motion": "m-cable-cross-raise"
+  "motion": "a-standing-low-pulley-deltoid-raise"
  },
  "ex-standing-low-pulley-one-arm-triceps-extension": {
   "motion": "m-tri-overhead-one"

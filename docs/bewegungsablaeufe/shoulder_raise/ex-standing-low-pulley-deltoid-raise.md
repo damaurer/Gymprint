@@ -12,7 +12,7 @@ Schulterheben am unteren Kabelzug: einarmig, Griff in der fernen Hand vor der H�
 
 ## Ausgangsposition
 
-Wie [Seitheben am Kabelzug](ex-cable-lateral.md).
+Wie [Seitheben am Kabelzug](ex-cable-lateral.md), Ellbogen 15°, linke Hand am Haltegriff der Turmsäule.
 
 ## Ablauf (eine Wiederholung je Seite 3,6 s)
 
@@ -24,7 +24,7 @@ Wie [Seitheben am Kabelzug](ex-cable-lateral.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 20 cm vor der linken Hüfte, 85 cm | 138 cm, rechts seitlich | Bogen quer vor dem Körper nach außen oben |
+| Griff | 17 cm vor der linken Hüfte, 92 cm | 138 cm, rechts seitlich | Bogen quer vor dem Körper nach außen oben |
 
 ## Bleibt ruhig
 
