@@ -3744,3 +3744,94 @@ mv('ex-pushpress', _BPP,
    soll={'R': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
          'D': {'knieR': (25, 3)},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
+
+
+# ---------- #3403 Military Press sitzend mit Langhantel ----------
+# Military-Press-Bank: Sitz 45 cm, Lehne senkrecht (90°), J-Haken an zwei Ständern hinter der Lehne. Rücken an der
+# Lehne, Füße flach, Knie 90°; Obergriff 70 cm. Die Stange läuft senkrecht 17 cm vor den Schultergelenken (knapp vor
+# dem Visier) von 120 cm vor dem Kinn bis über den Kopf, oben Arme gestreckt; Ellbogen seitlich und etwas vor dem Rumpf.
+# Der Kopf ist unten 20° zurückgeneigt und kommt nach vorn, sobald die Stange über dem Helm ist.
+SBM_GX = 0.35
+SBM_DY = -0.17
+SBM_LOW = 1.20
+SBM_SEAT = 0.45
+SBM_HEAD = 20.0                             # Kopf unten 20° zurückgeneigt
+
+
+def sbm_body(knee=90.0):
+    lo, hi = 0.20, 0.80
+    for _ in range(40):
+        m = (lo + hi) / 2
+        k = messung.winkel(CX['lying'](90, (0.0, SBM_SEAT), feet_y=m, feet_x=0.20), ROOT0)[0]['knieR']
+        lo, hi = (m, hi) if k > knee else (lo, m)
+    return CX['lying'](90, (0.0, SBM_SEAT), feet_y=(lo + hi) / 2, feet_x=0.20)
+
+
+_SBM_P = sbm_body()
+_SBM_S = [joint(_SBM_P, 'upperarm' + sd) for sd in 'LR']
+SBM_Y = round((_SBM_S[0][1] + _SBM_S[1][1]) / 2 + SBM_DY, 4)
+
+
+def _sbm_reach(x0):
+    z = []
+    for sd, sx, S in (('L', 1, _SBM_S[0]), ('R', -1, _SBM_S[1])):
+        L = CA['_arm_len'](sd) - 1e-4
+        dx = x0 + sx * SBM_GX - S[0]
+        z.append(S[2] + math.sqrt(L * L - dx * dx - (SBM_Y - S[1]) ** 2))
+    return z
+
+
+def _sbm_top():
+    lo, hi = -0.05, 0.05
+    for _ in range(40):
+        m = (lo + hi) / 2
+        zl, zr = _sbm_reach(m)
+        lo, hi = (m, hi) if zl > zr else (lo, m)
+    m = (lo + hi) / 2
+    return m, min(_sbm_reach(m))
+
+
+SBM_X0, SBM_TOP = _sbm_top()
+
+
+def sbm_pose(e):
+    """e = 0 unten (120 cm vor dem Kinn) … 1 oben (Arme gestreckt)."""
+    e = round(e, 4)
+    z = SBM_LOW + (SBM_TOP - SBM_LOW) * e
+    x0 = SBM_X0 * e
+    t = min(1.0, max(0.0, (1.52 - z) / 0.12))            # Kopf zurück, bis die Stange über dem Helm ist
+    a = math.radians(SBM_HEAD * (3 * t * t - 2 * t ** 3))
+    p = dict(_SBM_P, head=dir_to('head', [0.0, math.sin(a), math.cos(a)]))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [x0 + sx * SBM_GX, SBM_Y, z], [sx * 1.0, -0.45, -0.5])
+    return dict(p, BBx=x0, BBy=SBM_Y, BBz=z)
+
+
+def sbm_props():
+    hook = round(SBM_TOP - 0.05, 3)
+    out = G.hantelbank(90, 0, (0.0, SBM_SEAT))
+    for sx in (-1, 1):                                   # Ständer hinter der Lehne mit J-Haken
+        x = sx * 0.55
+        out.append(G.rohr([x, 0.30, 0.0], [x, 0.30, hook + 0.10], 0.025))
+        out.append(G.rohr([x, 0.30, hook], [x, SBM_Y, hook], 0.015))
+        out.append(G.rohr([x, SBM_Y, hook], [x, SBM_Y, hook + 0.04], 0.015))
+        out.append(G.rohr([x, 0.30, 0.02], [x, 0.05, 0.02], 0.03))
+    return out + G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F'))
+
+
+_SBM, _SBM_KEYS = _updown(sbm_pose, 24, 7, 41)
+mv('ex-seated-barbell-military-press', _SBM,
+   ('Sitz auf der Military-Press-Bank (Sitz 45 cm, Lehne senkrecht), Rücken an der Lehne, Füße flach, Knie 90°; '
+    'Obergriff 70 cm, Langhantel 30 kg vor den Schultern auf 120 cm vor dem Kinn, Ellbogen seitlich und etwas vor '
+    'dem Rumpf.',
+    {'U10': 'Drücken: Stange senkrecht vor dem Gesicht vorbei nach oben.',
+     'O': 'Arme gestreckt über dem Kopf (%d cm), 17 cm vor den Schultergelenken.' % round(SBM_TOP * 100),
+     'O2': 'Oben kurz halten.',
+     'D47': 'Absenken: Stange senkrecht zurück bis 120 cm vor das Kinn.'},
+    'Rücken an der Lehne, Beine.',
+    'Hohlkreuz; Ellbogen nach hinten.'),
+   seq_of(_SBM_KEYS),
+   {'cam': [-2.3, -1.6, 1.30], 'target': [0.0, -0.10, 1.10], 'lens': 32},
+   props=sbm_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 120), 'tol': 2}, 'knieR': (90, 3)},
+         'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4)}})
