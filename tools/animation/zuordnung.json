@@ -4145,7 +4145,7 @@
   "motion": "a-straight-bar-cable-front-raise"
  },
  "ex-straight-raises-on-incline-bench": {
-  "motion": "m-front-raise-incline-prone"
+  "motion": "a-straight-raises-on-incline-bench"
  },
  "ex-straightarm": {
   "motion": "m-straight-arm-rope"

@@ -4618,3 +4618,37 @@ mv('ex-straight-bar-cable-front-raise', _SCF,
    props=scf_props(),
    soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 86), 'tol': 3}},
          'O': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 141), 'tol': 3}}})
+
+
+# ---------- #3344 Gestrecktes Armheben auf der Schrägbank ----------
+# Bäuchlings auf der Schrägbank 30° (Lage wie #3258: Schultergelenke 93 cm), kurze 10-kg-Stange (1,20 m) im Obergriff 48 cm. Die
+# gestreckten Arme schwenken von senkrecht hängend (33 cm) nach vorn oben, bis sie in Verlängerung des Rumpfs zeigen (123 cm).
+SRI_GX = 0.24
+
+
+def sri_pose(e):
+    from ablauf_carry import _grip
+    p = srv_arme(HP['ics_body'](30.0), 120.0 * round(e, 4), SRI_GX, r=min(CA['_arm_len'](s) for s in 'LR') - 1e-4)
+    a, b = _grip(p, 'L'), _grip(p, 'R')
+    return dict(p, **{'BAR' + c: round((a[i] + b[i]) / 2, 4) for i, c in enumerate('xyz')})
+
+
+def sri_stange():
+    def rel(x):
+        return {'at': 'p:BAR', 'off': [x, 0.0, 0.0]}
+    return [G.rohr(rel(-0.60), rel(0.60), 0.014, G.METALL, 0.9)] + [
+        G.rohr(rel(s * a), rel(s * b), r, '#2A2E37') for s in (-1, 1) for a, b, r in ((0.43, 0.46, 0.03), (0.46, 0.50, 0.085))]
+
+
+griffseite.FLAECHE['straight-raises-on-incline-bench'] = srv_flaeche
+_SRI, _SRI_KEYS = _updown(sri_pose, 29, 10, 47)
+mv('ex-straight-raises-on-incline-bench', _SRI,
+   ('Bäuchlings auf der Schrägbank 30°, Brust auf der Lehne, Kinn über der Oberkante, Füße breit am Boden hinter der Bank; '
+    'kurze Stange (10 kg) im Obergriff 48 cm, Arme hängen gestreckt (33 cm).',
+    {'O': 'Heben: Arme gestreckt nach vorn oben, bis sie in Verlängerung des Rumpfs zeigen (Stange 123 cm); halten.',
+     'D77': 'Langsam senken, bis die Arme wieder senkrecht hängen.'},
+    'Brust auf der Lehne.', 'Kopf hebt.'),
+   seq_of(_SRI_KEYS), {'cam': [-3.3, -1.2, 0.95], 'target': [0.0, -0.30, 0.70], 'lens': 32},
+   props=HP['ics_props'](30)[:-1] + sri_stange(),
+   soll={'A': {'ellbogenR': (0, 4), 'rumpf': (60, 4), 'griffR': {'xyz': (-24, None, 33), 'tol': 2}},
+         'O': {'ellbogenR': (0, 4), 'rumpf': (60, 4), 'griffR': {'xyz': (-24, None, 123), 'tol': 2}}})

@@ -12,11 +12,11 @@ Gestrecktes Armheben auf der Schrägbank: bäuchlings auf der 30°-Lehne; Stange
 
 ## Ausgangsposition
 
-Bauchlage auf der Lehne, Kinn über der Oberkante; Arme hängen gestreckt, Obergriff 48 cm, Stange 23 cm über dem Boden (Schultergelenke 85 cm).
+Bauchlage auf der Lehne, Kinn über der Oberkante; Arme hängen gestreckt, Obergriff 48 cm, Stange 33 cm über dem Boden (Schultergelenke 93 cm).
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Heben (0,0–1,2 s):** Arme gestreckt nach vorn oben, bis sie in Verlängerung des Rumpfs zeigen (Stange 116 cm).
+1. **Heben (0,0–1,2 s):** Arme gestreckt nach vorn oben, bis sie in Verlängerung des Rumpfs zeigen (Stange 123 cm).
 2. **Halten (1,2–1,6 s).**
 3. **Senken (1,6–3,6 s).**
 
@@ -24,7 +24,7 @@ Bauchlage auf der Lehne, Kinn über der Oberkante; Arme hängen gestreckt, Oberg
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 23 cm | 116 cm, vor dem Kopf | Bogen nach vorn oben |
+| Stange | 33 cm | 123 cm, vor dem Kopf | Bogen nach vorn oben |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Kopf hebt.
 
 ## Kamera
 
-Profil von rechts, Höhe 90 cm.
+Von rechts, 20° nach vorn gedreht, Höhe 95 cm.
