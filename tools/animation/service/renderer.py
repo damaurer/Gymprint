@@ -120,7 +120,8 @@ def encode(exercise, frames, media, res):
     key = exercise['id']
     with tempfile.TemporaryDirectory() as work:
         seq = exercise['seq']
-        poster_frame = seq[0][2] if len(seq) > 1 else 0
+        # Standbild: Ende des ersten Abschnitts; bei dichten Zwischenposen nennt die Bewegung das Bild selbst
+        poster_frame = exercise.get('standbild', seq[0][2] if len(seq) > 1 else 0)
         total = sum(s[2] for s in seq)
         pattern = os.path.join(frames, 'f%03d.png')
         out = {name: os.path.join(work, name) for name in ('clip.mp4', 'clip.webm', 'poster.webp')}
