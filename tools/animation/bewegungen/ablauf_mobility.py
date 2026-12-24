@@ -2338,3 +2338,38 @@ aok_mv('ex-dancers-stretch', _DNS,
         'Schultern.', 'Schulter hebt.'),
        seq_of(_DNS_KEYS), {'cam': [0.0, -1.1, 2.90], 'target': [0.0, -0.45, 0.10], 'lens': 32, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, -0.45), 'y')], soll={'A': {'knieR': (90, 3), 'knieL': (0, 3)}, 'O': {'knieR': (90, 5), 'knieL': (0, 3)}})
+
+
+# ---------- #3079 Tiefe Hocke halten ----------
+# Fersen 45 cm auseinander, Zehen 20° nach außen. Aus dem Stand sinken die Hüftgelenke auf 33 cm (Gesäß dicht über den
+# Fersen), Knie über den Zehen; die Hände liegen vor der Brust aneinander, die Ellbogen drücken innen gegen die Knie.
+DSH = {'x': 0.225, 'aus': 20.0, 'hy': (0.02, 0.17), 'hz': (0.915, 0.33), 'lean': (0.0, 30.0)}
+
+
+def dsh_pose(e):
+    import numpy as np
+    from ablauf_lib import carried
+    from lib import _matrix
+    e = round(e, 4)
+    hy = DSH['hy'][0] + (DSH['hy'][1] - DSH['hy'][0]) * math.sin(math.pi / 2 * e)
+    lean = DSH['lean'][1] * math.sin(math.pi / 2 * e)
+    p = CX['body']((0.0, hy, DSH['hz'][0] + (DSH['hz'][1] - DSH['hz'][0]) * e), lean, head=0.35 * lean)
+    a = math.radians(DSH['aus'])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, [sx * DSH['x'], 0.0, 0.088], (sx * (0.36 + 0.47 * e), -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [sx * math.sin(a) * 0.989, -math.cos(a) * 0.989, -0.148])
+    m = np.array(_matrix('chest', p['chest']))
+    for sd, sx in (('L', 1), ('R', -1)):
+        ziel = np.array(carried(p, 'chest', [sx * 0.019, -0.27 - 0.03 * e, 1.32 - 0.03 * e]))
+        p = aok_arm(p, sd, ziel, m @ np.array([0.0, -0.30, 1.0]), (-sx * 1.0, 0.0, 0.0), (sx * (0.9 - 0.75 * e), -0.15 - 0.2 * e, -0.8 - 0.2 * e))
+    return p
+
+
+_DSH, _DSH_KEYS = mob_halten(dsh_pose)
+aok_mv('ex-deep-squat-hold', _DSH,
+       ('Stand, Fersen 45 cm auseinander, Zehen 20° außen, Rumpf aufrecht; Hände vor der Brust aneinander.',
+        {'O': 'Tiefste Hocke: Fersen am Boden, Knie über den Zehen, Ellbogen drücken innen gegen die Knie; halten.',
+         'D132': 'Langsam zurück in den Stand.'},
+        'Fersen am Boden.', 'Fersen heben; Rundrücken.'),
+       seq_of(_DSH_KEYS), {'cam': [-2.4, -2.4, 0.70], 'target': [0.0, 0.0, 0.80], 'lens': 32},
+       soll={'O': {'rumpf': (30, 3), 'becken': (None, None, 33)}})
