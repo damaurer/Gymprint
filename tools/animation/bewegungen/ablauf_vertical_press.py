@@ -1071,3 +1071,60 @@ mv('ex-claps-over-the-head', _COH[0],
    seq_of(_COH[1]),
    {'cam': [0.0, -3.2, 1.40], 'target': [0.0, 0.0, 1.20], 'lens': 30},
    soll={'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 204), 'tol': 3}}})
+
+
+# ---------- #3368 Kurzhantel-Schulterdrücken sitzend ----------
+# Hantelbank Lehne 85° (sit85, Schultergelenke 104 cm, Knie 90°), zwei 20-kg-Kurzhanteln. Unten neben den Ohren,
+# Hantelachsen in einer Linie quer, Handflächen nach vorn, Unterarme senkrecht, Ellbogen unter den Hanteln etwas vor
+# der Körperebene; gerade nach oben und leicht nach innen bis zum gestreckten Arm über den Schultern.
+DOP_LEN, DOP_HEAD, DOP_RHEAD = 0.36, 0.11, 0.075
+DOP_LOW_X, DOP_LOW_Z = 0.35, 1.18        # Griffmitten 70 cm auseinander
+DOP_TOP_X = 0.23                          # oben 46 cm auseinander
+DOP_LOW_DY = 0.12                         # Griff unten so weit vor dem Schultergelenk
+_DOP_P = CX['sit85']()
+
+
+def dop_ends(sd):
+    sx = 1 if sd == 'L' else -1
+    S = joint(_DOP_P, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    lo = [sx * DOP_LOW_X, S[1] - DOP_LOW_DY, DOP_LOW_Z]
+    dx, dy = sx * DOP_TOP_X - S[0], -0.02
+    hi = [sx * DOP_TOP_X, S[1] + dy, S[2] + math.sqrt(L * L - dx * dx - dy * dy)]
+    return lo, hi
+
+
+DOP_ENDS = {sd: dop_ends(sd) for sd in 'LR'}
+
+
+def dop_pose(e):
+    e = round(e, 4)
+    p = _DOP_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        lo, hi = DOP_ENDS[sd]
+        g = [lo[i] + (hi[i] - lo[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, g, [sx, -0.55, -0.5])
+        p = HPR['dbb_grip'](p, sd, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0))
+    return p
+
+
+def dop_props():
+    out = G.hantelbank(85, 15, (0.0, 0.44))
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=DOP_LEN, head=DOP_HEAD, r_head=DOP_RHEAD)
+    return out
+
+
+_DOP, _DOP_KEYS = _updown(dop_pose, 24, 7, 41)
+mv('ex-db-ohp', _DOP,
+   ('Sitz auf der Hantelbank (Lehne 85°, Sitz 15°), Rücken an der Lehne, Füße flach, Knie 90°; zwei 20-kg-Kurzhanteln '
+    'neben den Ohren, Griffmitten 118 cm hoch und 70 cm auseinander, Hantelachsen in einer Linie, Handflächen nach '
+    'vorn; Unterarme senkrecht, Ellbogen unter den Hanteln, 30° vor der Körperebene.',
+    {'O': 'Drücken: Ellbogen strecken, die Hanteln steigen 118 → 165 cm und wandern nach innen (46 cm auseinander).',
+     'O2': 'Oben kurz halten, Arme gestreckt über den Schultern, Hanteln berühren sich nicht.',
+     'D39': 'Absenken auf derselben Bahn zurück.'},
+    'Rücken an der Lehne, Füße.', 'Hanteln schlagen oben zusammen; Hohlkreuz.'),
+   seq_of(_DOP_KEYS), {'cam': [-1.4, -2.42, 1.30], 'target': [0.0, -0.10, 1.15], 'lens': 32},
+   props=dop_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 118), 'tol': 3}, 'knieR': (90, 3)},
+         'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3)}})
