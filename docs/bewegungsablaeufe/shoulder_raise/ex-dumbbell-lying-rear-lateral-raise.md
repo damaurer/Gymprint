@@ -12,7 +12,7 @@ Seitheben liegend für die hintere Schulter: bäuchlings auf der Schrägbank; Ar
 
 ## Ausgangsposition
 
-Wie [Reverse Fly auf der Schrägbank](ex-incline-bench-reverse-fly.md).
+Wie [Reverse Fly auf der Schrägbank](ex-incline-bench-reverse-fly.md): bäuchlings auf der Lehne, Kinn über der Oberkante, Schultergelenke 93 cm, Füße beidseits hinter der Bank; Arme hängen im Neutralgriff, Ellbogen 15° gebeugt.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -24,7 +24,7 @@ Wie [Reverse Fly auf der Schrägbank](ex-incline-bench-reverse-fly.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 25 cm | 85 cm | Viertelkreis |
+| Hanteln | 33 cm | 93 cm, auf Schulterhöhe, Handflächen nach unten | Viertelkreis |
 
 ## Bleibt ruhig
 

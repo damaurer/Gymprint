@@ -1843,3 +1843,23 @@ mv('ex-dumbbell-lying-pronation', _DLP,
    props=G.flachbank(0.0, HP['LCR_BENCH_Y']) + srh_db('R', 0.20, 0.05, 0.036),
    soll={'A': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 23), 'tol': 2}},
          'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 55), 'tol': 2}}})
+
+
+# ---------- #3267 Seitheben liegend für die hintere Schulter ----------
+# Bauchlage auf der Schrägbank 30° (Lage wie #2599: Kinn über der Oberkante, Schultergelenke 93 cm, Füße beidseits der Bank).
+# Beide Arme mit 15° gebeugten Ellbogen: Viertelkreis seitlich um die Schultern, Griffe 33 → 93 cm.
+_DLR, _DLR_KEYS = _updown(lambda e: srh_vorgebeugt(HP['ics_body'](30), 5.0, 88.0, e), 24, 10, 48)
+griffseite.FLAECHE['dumbbell-lying-rear-lateral-raise'] = srh_seitlich
+mv('ex-dumbbell-lying-rear-lateral-raise', _DLR,
+   ('Bauchlage auf der Schrägbank 30°, Kinn über der Oberkante, Füße beidseits hinter der Bank; zwei 6-kg-Kurzhanteln im '
+    'Neutralgriff, Arme hängen mit leicht gebeugten Ellbogen (Griffe 33 cm).',
+    {'O': 'Heben: Arme seitlich im Viertelkreis bis auf Schulterhöhe (92 cm), Schulterblätter zusammen, Handflächen '
+          'nach unten; kurz halten.',
+     'D72': 'Langsam senken, bis die Arme wieder hängen.'},
+    'Brust auf der Lehne, Ellbogenwinkel.',
+    'Schwung.'),
+   seq_of(_DLR_KEYS),
+   {'cam': [-1.0, -3.3, 1.00], 'target': [0.0, -0.20, 0.65], 'lens': 32},
+   props=[HP['_spiegel'](o) for o in G.hantelbank(30, 0.0, (-HP['ICS_PIVOT_Y'], 0.44))] + srh_db('L') + srh_db('R'),
+   soll={'A': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 33), 'tol': 2}},
+         'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 92), 'tol': 2}}})
