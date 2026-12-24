@@ -2373,7 +2373,7 @@
   "motion": "a-linear-depth-jump"
  },
  "ex-log-lift": {
-  "motion": "m-log-lift"
+  "motion": "a-log-lift"
  },
  "ex-london-bridges": {
   "motion": "m-london-bridges"

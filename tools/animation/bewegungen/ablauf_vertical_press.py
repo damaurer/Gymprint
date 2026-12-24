@@ -2959,3 +2959,134 @@ mv('ex-leverage-shoulder-press', _LSP,
                                  'R': [round(v, 4) for v in lsp_bearing(-1)]}),
    soll={'A': {'griffR': {'xyz': (None, None, 118), 'tol': 2}},
          'O': {'ellbogenR': (9, 5)}})
+
+
+# ---------- #3391 Baumstamm-Heben (Log Lift) ----------
+# Log (Stahlrohr Ø 30 cm, 200 cm lang, Griffe innen 60 cm auseinander in Aussparungen 16 cm breit, Hülsen Ø 5 cm an den
+# Enden) quer vor den Schienbeinen, Achse 15 cm hoch und 25 cm vor den Sprunggelenken; Füße hüftbreit. Unten Knie 120°,
+# Rumpf 45° vor, Arme gestreckt an den Neutralgriffen. Hochziehen vor die Knie (38 cm), auf die Oberschenkel legen
+# (Achse 70 cm, Knie 70°, Rumpf 35° vor), Hüfte stößt nach vorn, der Log rollt den Bauch hinauf, Ellbogen schnell unter
+# den Log: Fangen auf der Brust (Knie 30°), aufrichten (Achse 135 cm, 27 cm vor den Schultergelenken). Dip (Knie 25°),
+# Beine strecken (Fersen 5 cm hoch), der Kopf weicht zurück, der Log steigt vor dem Gesicht und im Bogen um den Helm
+# (Abstand Achse–Helm-Mitte ≥ 33 cm) über den Kopf, Arme gestreckt (Achse 204 cm). Zurück auf die Brust, über die
+# Oberschenkel zum Boden. Länge 6,0 s.
+LGL_GX = 0.30
+LGL_R = 0.15
+LGL_FLOOR = (120.0, 45.0)                 # Knie, Rumpf unten
+LGL_Y0 = -0.25                            # Achse vor den Sprunggelenken am Boden
+LGL_RACK_FWD = 0.27                       # Achse vor den Schultergelenken auf der Brust
+LGL_HELM = (0.01, 1.68)                   # Helm-Mitte (y, z) im aufrechten Stand
+LGL_COL, LGL_GRIP_COL = '#2B2E36', '#8A8F99'
+
+
+def lgl_body(knee, lean, hy, head=None, heel=0.0):
+    return OL['lb_body'](knee, lean, hy, heel=heel, head=head)
+
+
+def lgl_log(p, c):
+    """Pose-Punkte des Logs um die Achsmitte c: Rohrstücke außen, Mittelstück, Griffe in den Aussparungen, Hülsen."""
+    q = dict(p, BBx=c[0], BBy=c[1], BBz=c[2])
+    for i, dx in enumerate((-1.15, -1.00, -0.38, -0.22, 0.22, 0.38, 1.00, 1.15)):
+        q['LG%dx' % i], q['LG%dy' % i], q['LG%dz' % i] = c[0] + dx, c[1], c[2]
+    return q
+
+
+def lgl_hold(p, c, pole):
+    return lgl_log(OL['lb_set'](p, list(c), LGL_GX, pole=pole), c)
+
+
+def lgl_floor_hy():
+    k, l = LGL_FLOOR
+    return OL['_bisect'](lambda h: OL['lb_hang'](lgl_body(k, l, h), LGL_Y0, LGL_GX)['BBz'] - LGL_R, -0.2, 0.5)
+
+
+def lgl_hang(knee, lean, hy, y=LGL_Y0):
+    q = OL['lb_hang'](lgl_body(knee, lean, hy), y, LGL_GX)
+    return lgl_log(q, [q['BBx'], q['BBy'], q['BBz']])
+
+
+def lgl_lap(knee, lean, hy, z=0.70):
+    """Log liegt auf den Oberschenkeln: Achse 22,5 cm (Oberschenkel 7,5 + Log 15) über der Oberschenkelachse."""
+    from lib import fk
+    p = lgl_body(knee, lean, hy)
+    a, e = fk(p, ROOT0)['thighR']
+    d = [e[i] - a[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in d))
+    d = [c / n for c in d]
+    nr = [0.0, d[2], -d[1]]
+    if nr[2] < 0:
+        nr = [-c for c in nr]
+    t = min((i / 100 for i in range(101)), key=lambda t: abs(a[2] + d[2] * n * t + nr[2] * (LGL_R + 0.075) - z))
+    c = [0.0] + [a[j] + d[j] * n * t + nr[j] * (LGL_R + 0.075) for j in (1, 2)]
+    return lgl_hold(p, c, lambda sx: [sx * 0.8, 0.2, -0.6])
+
+
+def lgl_rack(knee, lean, hy=0.0, heel=0.0, head=None, z=None):
+    """Log auf der Brust, Achse LGL_RACK_FWD vor den Schultergelenken, 9,5 cm unter ihnen; Ellbogen vorn unten."""
+    p = lgl_body(knee, lean, hy, head=head, heel=heel)
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    c = [m[0], m[1] - LGL_RACK_FWD, m[2] - 0.095 if z is None else z]
+    return lgl_hold(p, c, lambda sx: [sx * 0.5, -1.0, -1.0])
+
+
+def lgl_press(knee, lean, hy, u, heel=0.0, head=0.0):
+    """Drücken: u 0 → 1 vom Gesicht (Achse 33 cm vor der Helm-Mitte auf ihrer Höhe) im Bogen bis über den Kopf."""
+    p = lgl_body(knee, lean, hy, head=head, heel=heel)
+    hy0, hz0 = LGL_HELM
+    a = math.radians(90.0 * u)
+    c = [0.0, hy0 - 0.34 * math.cos(a) + 0.0 * u, hz0 + 0.34 * math.sin(a) + heel]
+    return lgl_hold(p, c, lambda sx: [sx * (0.4 + 0.6 * u), -1.0 + 1.2 * u, -0.3])
+
+
+def lgl_over(head=0.0):
+    q = OL['lb_over'](lgl_body(4.0, 0.0, 0.0, head=head), bar_y=-0.02, gx=LGL_GX)
+    return lgl_log(q, [q['BBx'], q['BBy'], q['BBz']])
+
+
+def lgl_poses():
+    F = lgl_hang(*LGL_FLOOR, lgl_floor_hy())
+    K = lgl_hang(95.0, 45.0, 0.26, y=-0.33)
+    L = lgl_lap(70.0, 35.0, 0.20)
+    X = lgl_hold(lgl_body(12.0, -6.0, 0.0), [0.0, -0.27, 1.02], lambda sx: [sx * 0.8, 0.4, -0.2])
+    C = lgl_rack(30.0, 4.0, 0.05)
+    R = lgl_rack(4.0, 2.0)
+    D = lgl_rack(25.0, 2.0, 0.04)
+    J1 = lgl_press(3.0, -3.0, 0.02, 0.0, heel=0.05, head=-12.0)
+    J2 = lgl_press(4.0, -3.0, 0.01, 0.5, head=-8.0)
+    O = lgl_over()
+    keys = [(0, 'F', F), (4, 'F1', F), (14, 'K', K), (24, 'L', L), (36, 'X', X), (46, 'C', C), (56, 'R', R),
+            (64, 'D', D), (70, 'J1', J1), (76, 'J2', J2), (82, 'O', O), (92, 'O1', O), (100, 'J3', J2),
+            (108, 'R2', R), (120, 'L2', L), (132, 'K2', K), (142, 'F2', F)]
+    return timed(keys, 144)
+
+
+def lgl_props():
+    def at(i):
+        return {'at': 'p:LG%d' % i}
+    return [G.rohr(at(1), at(2), LGL_R, LGL_COL), G.rohr(at(3), at(4), LGL_R, LGL_COL),
+            G.rohr(at(5), at(6), LGL_R, LGL_COL), G.rohr(at(2), at(3), 0.018, LGL_GRIP_COL, 1.0),
+            G.rohr(at(4), at(5), 0.018, LGL_GRIP_COL, 1.0), G.rohr(at(0), at(1), 0.025, LGL_GRIP_COL, 1.0),
+            G.rohr(at(6), at(7), 0.025, LGL_GRIP_COL, 1.0)]
+
+
+_LGL, _LGL_KEYS = lgl_poses()
+mv('ex-log-lift', _LGL,
+   ('Log (Stahlrohr Ø 30 cm, 200 cm lang, Neutralgriffe 60 cm auseinander in Aussparungen) quer vor den Schienbeinen, '
+    'Achse 15 cm hoch, 25 cm vor den Sprunggelenken; Füße hüftbreit, Knie 120°, Rumpf 45° vor, Rücken gerade, Arme '
+    'gestreckt an den Griffen.',
+    {'K': 'Abheben: Hüfte streckt teilweise, Log vor die Knie (Achse 38 cm).',
+     'L': 'Auf die Oberschenkel: Log liegt auf den Oberschenkeln (Achse 70 cm), Knie 70°, Rumpf 35° vor.',
+     'X': 'Hüfte stößt nach vorn, der Log rollt den Bauch hinauf.',
+     'C': 'Ellbogen schnell unter den Log, Fangen auf der Brust (Knie 30°).',
+     'R': 'Aufgerichtet: Log auf der Brust (Achse 135 cm), Ellbogen vorn.',
+     'D': 'Dip: Knie 25°, Rumpf aufrecht.',
+     'J1': 'Stoß: Beine strecken explosiv, Fersen 5 cm hoch, Kopf zurück; der Log steigt vor dem Gesicht.',
+     'O': 'Oben: Arme gestreckt, Achse 204 cm über dem Mittelfuß, Kopf wieder vorn.',
+     'R2': 'Ablassen auf die Brust, dann über die Oberschenkel zum Boden.'},
+    'Füße.',
+    'Rundrücken beim Abheben.'),
+   seq_of(_LGL_KEYS),
+   {'cam': [-3.0, -2.6, 1.30], 'target': [0.0, -0.10, 1.00], 'lens': 30},       # vorn rechts 40° (Log verdeckt im Profil)
+   props=lgl_props(),
+   soll={'F': {'knieR': (120, 3)}, 'D': {'knieR': (25, 3)}, 'O': {'ellbogenR': (2, 4)}})
