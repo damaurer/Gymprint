@@ -6432,3 +6432,54 @@ aok_mv('ex-quad-stretch', _H3163,
         'Standbein, Oberkörper aufrecht, Hand an der Wand.', 'Knie wandert nach vorn; Hohlkreuz.'),
        seq_of(_H3163_KEYS), {'cam': [-3.4, 0.35, 0.90], 'target': [0.0, -0.05, 0.88], 'lens': 36}, props=wdw_wand(H3163_WAND),
        soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3), 'knieR': (149, 4)}, 'Weg': {'knieR': ('A', 'O', (None, 0, None))}})
+
+
+# ---------- #3164 Quadrizeps-Faszienrolle ----------
+# Unterarmstütz, Rolle quer unter beiden Oberschenkeln. Die Ellbogen bleiben fest, der Körper schiebt sich 46 cm zum Kopf, die
+# Rolle rollt halb so weit mit und wandert so 23 cm von unter der Hüfte bis über die Knie. Die Füße schweben.
+H3164_WEG, H3164_T, H3164_ELL = 0.46, (0.10, 0.33), -0.445
+
+
+def h3164_pose(e):
+    import numpy as np
+    from lib import tilt
+    e = round(e, 4)
+    hy, t, steig = 0.5 * H3164_WEG - H3164_WEG * e, H3164_T[0] + (H3164_T[1] - H3164_T[0]) * e, -0.05
+    hz = 2 * CSM_R + 0.080 - 0.022 * e - steig * t
+    ell = {'L': [0.18, H3164_ELL, 0.05], 'R': [-0.18, H3164_ELL, 0.05]}
+
+    def rumpf(lean):
+        return CX['body']((0.0, hy, hz), lean, head=lean - 24.0)
+
+    def weit(lean):
+        return math.dist(joint(rumpf(lean), 'upperarmR'), ell['R']) - CX['_blen']('upperarmR')
+    p = rumpf(_bis(lambda x: -weit(x), 45.0, 95.0))
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = np.array(joint(p, 'thigh' + sd))
+        v = np.array([sx * 0.02, 1.0, steig])
+        p = aok_bein(p, sd, H + 0.8495 * v / np.linalg.norm(v), (0.0, 0.0, -1.0), 55.0)
+        S, l = np.array(joint(p, 'upperarm' + sd)), CX['_blen']('forearm' + sd)
+        p = aok_arm(p, sd, (ell[sd][0] - sx * 0.05, H3164_ELL - math.sqrt(l * l - 0.0025 - 0.016 ** 2), 0.034), (-sx * 0.10, -1.0, -0.06),
+                    (0.0, 0.0, -1.0), np.array(ell[sd]) - S, bis=0.0)
+    ry = hy + t
+    w = ry / CSM_R
+    pts = {'RO': (0.0, ry, CSM_R)}
+    for k in range(6):
+        a = w + k * math.pi / 3
+        pts['R%d' % k] = (0.0, ry - CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    for n, v in pts.items():
+        p.update({n + c: round(float(v[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+_H3164, _H3164_KEYS = _updown(h3164_pose, 48, 0, 48)
+aok_mv('ex-quadriceps-smr', _H3164,
+       ('Unterarmstütz auf der Matte, Beine gestreckt; Faszienrolle quer unter beiden Oberschenkeln knapp unter der Hüfte.',
+        {'U29': 'Der Körper schiebt sich über den festen Ellbogen zum Kopf, die Rolle wandert zu den Knien.',
+         'O': 'Rolle 12 cm über den Knien.',
+         'D77': 'Zurück, bis die Rolle wieder unter der Hüfte liegt.'},
+        'Rumpf fest, Ellbogen am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3164_KEYS), {'cam': [-3.1, -0.3, 0.60], 'target': [0.0, 0.05, 0.25], 'lens': 32, 'knoechel': (0.05, 0.03)}, ground='clamp',
+       props=[G.matte((0.0, 0.0), 'y')] + csm_rolle(),
+       soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)},
+             'Weg': {'hueftR': ('A', 'O', (0, 46, None)), 'ellbogenR': ('A', 'O', (0, 0, 0))}})
