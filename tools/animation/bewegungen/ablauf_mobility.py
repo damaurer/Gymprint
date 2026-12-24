@@ -1336,3 +1336,46 @@ aok_mv('ex-butchers-block-stretch', _BCB,
        {'cam': [-2.9, -0.5, 0.60], 'target': [0.0, -0.15, 0.42], 'lens': 36, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, 0.15), 'y')] + G.flachbank(0.0, BCB_KANTE - 0.145, laengs='x'),
        soll={'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3056 Schmetterlings-Dehnung ----------
+# Sitz am Boden, Fußsohlen aneinander. Die Hände fassen die Füße und ziehen sie 15 cm zur Leiste, der Rumpf neigt sich dabei mit
+# geradem Rücken 15° weiter vor, die Knie sinken nach außen auf 20 cm.
+BFS_KNOECHEL, BFS_LEAN, BFS_KNIE = (-0.33, -0.18), (22.0, 37.0), (0.35, 0.20)
+
+
+def bfs_bein(p, sd, y, z):
+    """Fußsohle an der Mitte, Sprunggelenk y vor den Hüftgelenken, Knie nach außen in Höhe z."""
+    sx = 1 if sd == 'L' else -1
+    H = joint(p, 'thigh' + sd)
+
+    def bein(phi):
+        return ankle_adg(p, sd, H, [sx * 0.045, y, 0.06], [sx * math.cos(math.radians(phi)), 0.0, math.sin(math.radians(phi))])
+    q = bein(_bis(lambda f: joint(bein(f), 'shin' + sd)[2] - z, -10.0, 85.0))
+    return mob_fuss(q, sd, [sx * 0.06, -1.0, 0.03], [-sx, 0.0, 0.0])
+
+
+def bfs_pose(e):
+    e = round(e, 4)
+    y, lean, z = (a + (b - a) * e for a, b in (BFS_KNOECHEL, BFS_LEAN, BFS_KNIE))
+    p = CX['body']((0.0, 0.0, 0.10), lean, head=lean - 12.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = bfs_bein(p, sd, y, z)
+        p = mob_hand(p, sd, [sx * 0.085, y - 0.11, 0.085], [sx * 1.0, 0.35, 0.25 + 0.35 * e],
+                     [-sx * 0.25, -0.75, -0.6], [-sx, 0.0, -0.3])
+        p['faust' + sd] = 0.35
+    return p
+
+
+_BFS, _BFS_KEYS = mob_halten(bfs_pose)
+mv('ex-butterfly-stretch', _BFS,
+   ('Sitz auf der Matte, Rücken lang, Rumpf 22° vorgeneigt; Fußsohlen aneinander, Fersen 30 cm vor dem Becken, Knie 35 cm '
+    'hoch; Hände um die Füße.',
+    {'U21': 'Die Hände ziehen die Füße zur Leiste, der Oberkörper neigt sich mit geradem Rücken vor.',
+     'O': 'Fersen 15 cm vor dem Becken, Rumpf 37° vor, Knie 20 cm hoch; halten, Dehnung innen an den Oberschenkeln.',
+     'D132': 'Langsam zurück in die Ausgangsposition.'},
+    'Rücken gerade.', 'Wippen.'),
+   seq_of(_BFS_KEYS),
+   {'cam': [0.0, -3.1, 0.50], 'target': [0.0, 0.0, 0.36], 'lens': 32, 'knoechel': (0.055, 0.04)},
+   props=[G.matte((0.0, 0.0), 'x')],
+   soll={'A': {'rumpf': (22, 3)}, 'O': {'rumpf': (37, 3)}, 'Weg': {'knieR': ('A', 'O', (None, None, -15))}})

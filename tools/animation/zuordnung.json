@@ -576,10 +576,10 @@
   "motion": "a-butterfly-sit-up"
  },
  "ex-butterfly-stretch": {
-  "motion": "m-butterfly"
+  "motion": "a-butterfly-stretch"
  },
  "ex-butterfly-superman": {
-  "motion": "m-butterfly-superman"
+  "motion": "a-butterfly-superman"
  },
  "ex-bw-calfraise": {
   "motion": "a-bw-calfraise"
@@ -757,16 +757,16 @@
   "motion": "a-calf-raises-with-bands"
  },
  "ex-calf-stretch-elbows-against-wall": {
-  "motion": "m-calf-wall-elbows"
+  "motion": "a-calf-stretch-elbows-against-wall"
  },
  "ex-calf-stretch-hands-against-wall": {
-  "motion": "m-calf-wall-straight"
+  "motion": "a-calf-stretch-hands-against-wall"
  },
  "ex-calfrise": {
   "motion": "a-calfrise"
  },
  "ex-calves-smr": {
-  "motion": "m-roll-calves"
+  "motion": "a-calves-smr"
  },
  "ex-captains-chair-leg-raise": {
   "motion": "a-captains-chair-leg-raise"
