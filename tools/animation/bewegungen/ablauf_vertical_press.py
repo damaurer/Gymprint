@@ -4644,3 +4644,58 @@ mv('ex-standing-dowel-shoulder-press', _SDW,
    soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)},
          'O2': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
+
+
+# ---------- #3416 Kurzhanteldrücken stehend ----------
+# Stand mit Sprunggelenken 35 cm auseinander (Fußspitzen 15° außen), Knie 4°, Rumpf aufrecht; zwei 10-kg-Kurzhanteln
+# (#3406) neben dem Kopf, Oberarme waagerecht auf Schulterhöhe (30° vor der Schulterebene), Ellbogen 90°, Unterarme
+# senkrecht: Griffmitten 176 cm hoch, 84 cm auseinander, Hantelachsen quer, Handflächen nach vorn. Beide Arme drücken gleichzeitig (Bahn wie #3412: erst senkrecht, oben nach innen über die Schulter)
+# bis zu gestreckten Armen, Griffmitten 205 cm, 35 cm auseinander (Hanteln innen 5 cm auseinander).
+SDB_B0 = OL['st_body'](AKP_KNEE, 0.0, 0.175, AKP_OUT)
+SDB_FWD = 30.0                                              # Oberarm unten waagerecht, 30° vor der Schulterebene
+SDB_TOP_X = 0.175
+
+
+def sdb_low(sd):
+    """Griffmitte unten: Oberarm waagerecht seitlich (30° nach vorn), Ellbogen 90°, Unterarm senkrecht."""
+    sx = 1 if sd == 'L' else -1
+    S, E0 = joint(SDB_B0, 'upperarm' + sd), joint(SDB_B0, 'forearm' + sd)
+    ua = math.dist(S, E0)
+    fa = CA['_arm_len'](sd) - ua
+    a = math.radians(SDB_FWD)
+    return [S[0] + sx * ua * math.cos(a), S[1] - ua * math.sin(a), S[2] + fa]
+
+
+def sdb_pose(e):
+    e = round(e, 4)
+    p = SDB_B0
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(SDB_B0, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        lo = sdb_low(sd)
+        dx, dy = sx * SDB_TOP_X - S[0], -0.02
+        hi = [S[0] + dx, S[1] + dy, S[2] + math.sqrt(L * L - dx * dx - dy * dy)]
+        w = (e ** 2.5, e, e)                                # erst senkrecht hoch, oben nach innen über die Schulter
+        g = [lo[i] + (hi[i] - lo[i]) * w[i] for i in range(3)]
+        p = CA['arm_exact'](p, sd, g, [sx * 1.0, -0.6, -0.2])
+        p = sad_grip(p, sd)
+    return p
+
+
+_SDB, _SDB_KEYS = _updown(sdb_pose, 24, 7, 41)
+mv('ex-standing-dumbbell-press', _SDB,
+   ('Stand, Sprunggelenke 35 cm auseinander, Fußspitzen 15° außen, Knie 4°, Rumpf aufrecht; zwei 10-kg-Kurzhanteln '
+    'neben dem Kopf, Oberarme waagerecht auf Schulterhöhe, Ellbogen 90°, Unterarme senkrecht, Griffmitten 176 cm '
+    'hoch und 84 cm auseinander, Hantelachsen quer, Handflächen nach vorn.',
+    {'O': 'Beide Arme drücken gleichzeitig ohne Beinschwung und ohne Zurücklehnen: die Hanteln steigen erst senkrecht, '
+          'oben rücken sie nach innen über die Schultern, bis die Arme gestreckt sind (Griffe 205 cm, Hanteln innen '
+          '5 cm auseinander).',
+     'O2': 'Kurz oben halten.',
+     'D39': 'Langsam auf demselben Weg zurück neben den Kopf.'},
+    'Beine, Becken, Rumpf, Kopf.',
+    'Zurücklehnen; Hanteln oben zusammenschlagen.'),
+   seq_of(_SDB_KEYS),
+   {'cam': [-1.8, -3.1, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=ssp_props(),
+   soll={'A': {'ellbogenR': (85, 95), 'griffR': {'xyz': (None, None, 176), 'tol': 3}, 'griffL': {'xyz': (None, None, 176), 'tol': 3}},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 5), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
