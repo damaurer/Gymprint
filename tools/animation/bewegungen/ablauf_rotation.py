@@ -2397,7 +2397,7 @@ def bs_pose(bend, incl=None):
         p['foot' + sd] = dir_to('foot' + sd, [0.0, -1.0, -0.15])
     import messung
     K = messung.winkel(p, ROOT0)[1]['kopf']
-    p = hand_to(p, 'R', [K[0] / 100 - 0.21, -K[1] / 100, K[2] / 100 - 0.02], [-1.0, 0.2, -0.2], hand=[0.0, 0.0, 1.0])
+    p = hand_to(p, 'R', [K[0] / 100 - 0.25, -K[1] / 100, K[2] / 100 - 0.02], [-1.0, 0.2, -0.2], hand=[0.0, 0.0, 1.0])
     p = hand_body(p, 'L', (0.12, -0.02, -0.10), (0.3, -0.6, 0.6), hand=(0.2, 0.0, -1.0))
     if bend:
         p = side_bend(p, bend)
@@ -2442,7 +2442,7 @@ mv('ex-weighted-ball-side-bend', _BS,
    [['A', 'B', s(1.2)], ['B', 'A', s(1.8)]] * 2,
    {'cam': [0.2, -2.8, 0.70], 'target': [0.05, 0.0, 0.70], 'lens': 32},
    props=[{'t': 'ball', 'loc': bs_ball(), 'r': BS_BALL_R, 'color': '#2B3A55'},
-          {'t': 'line', 'from': 'p:PL0', 'to': 'p:PL1', 'r': 0.115, 'color': '#24272F'}],
+          {'t': 'line', 'from': 'p:PL0', 'to': 'p:PL1', 'r': 0.115, 'color': '#7C8594'}],
    soll={'A': {'knoechelL': (None, None, 9), 'kopf': (None, None, 74)}, 'B': {'kopf': (None, None, 112)}})
 
 
