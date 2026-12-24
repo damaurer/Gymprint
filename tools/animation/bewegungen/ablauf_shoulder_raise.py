@@ -3631,3 +3631,68 @@ mv('ex-reverse-fly-standing', _RFS,
    props=kreuz_props(crf_pose(0.0), (1.31, 1.29), CRF_ROLLE_Y),
    soll={'A': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'rumpf': (0, 3)},
          'O': {'ellbogenR': (10, 2), 'griffR': {'xyz': (None, None, 141), 'tol': 3}, 'griffL': {'xyz': (None, None, 141), 'tol': 3}}})
+
+
+# ---------- #3314 Reverse Flys mit Außenrotation ----------
+# Stand hüftbreit, Knie 20°, Rumpf 75° vor, zwei 4-kg-Kurzhanteln. Heben wie #3245 (Ellbogen 15°) bis auf Schulterhöhe, dort
+# drehen die ganzen Arme 90° nach außen: Die Daumen gehen von vorn nach oben, die Handflächen vom Boden nach vorn. 3,6 s:
+# 1,0 heben, 0,6 drehen, 0,5 zurückdrehen, 1,5 senken.
+RFX_W0, RFX_W1, RFX_ELL = 3.0, 88.0, 15.0
+
+
+def rfx_body():
+    return OL['lb_body'](20.0, 72.0, 0.26, x=0.125, out=5.0, head=60.0)
+
+
+def rfx_flaeche(r):
+    """Handfläche für den Drehwinkel r (Grad): 0 wie beim Seitheben, 90 nach vorn (Daumen oben)."""
+    def f(h, sg, t=0.0):
+        import numpy as np
+        a = math.radians(r)
+        return math.cos(a) * srh_seitlich(h, sg) + math.sin(a) * np.array([0, -1.0, 0])
+    return f
+
+
+def rfx_pose(e, r):
+    """e = 0 Arme hängen, 1 waagrecht; r = Außenrotation in Grad (der Ellbogen dreht von oben nach hinten)."""
+    if not r:
+        return srh_vorgebeugt(rfx_body(), RFX_W0, RFX_W1, e, RFX_ELL)
+    p, w, b = HP['retract'](rfx_body(), 8.0), math.radians(RFX_W1), math.radians(r)
+    for sd, sx in (('L', 1), ('R', -1)):
+        l1, l2 = CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+        n = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(RFX_ELL)))
+        S = joint(p, 'upperarm' + sd)
+        p = CA['arm_exact'](p, sd, [S[0] + sx * n * math.sin(w), S[1], S[2] - n * math.cos(w)],
+                            [sx * math.cos(w) * math.cos(b), math.sin(b), math.sin(w) * math.cos(b)])
+        p = srh_hand(p, sd, rfx_flaeche(r))
+    return p
+
+
+def rfx_keys():
+    def k(f, n):
+        return 0.5 - 0.5 * math.cos(math.pi * f / n)
+    plan = [(f, 'A' if f == 0 else 'U%d' % f, k(f, 24), 0.0) for f in range(0, 24, 4)] + [(24, 'O', 1.0, 0.0)]
+    plan += [(24 + f, 'R%d' % f, 1.0, 90.0 * k(f, 14)) for f in range(2, 14, 2)] + [(38, 'V', 1.0, 90.0)]
+    plan += [(38 + f, 'Z%d' % f, 1.0, 90.0 * (1.0 - k(f, 13))) for f in range(2, 13, 2)] + [(51, 'P', 1.0, 0.0)]
+    plan += [(51 + f, 'D%d' % f, 1.0 - k(f, 36), 0.0) for f in range(5, 33, 5)]
+    return timed([(f, n, rfx_pose(e, r)) for f, n, e, r in plan], 87), [r for *_, r in plan]
+
+
+(_RFX, _RFX_KEYS), RFX_R = rfx_keys()
+griffseite.FLAECHE['reverse-flyes-with-external-rotation'] = lambda h, sg, t: rfx_flaeche(
+    RFX_R[min(len(RFX_R) - 1, round(t * len(RFX_R)))])(h, sg)
+mv('ex-reverse-flyes-with-external-rotation', _RFX,
+   ('Stand hüftbreit, Knie 20°, Oberkörper 75° vor; zwei 4-kg-Kurzhanteln, Arme hängen mit 15° gebeugten Ellbogen, '
+    'Handflächen zueinander.',
+    {'O': 'Heben: Arme seitlich im Viertelkreis bis auf Schulterhöhe, Schulterblätter zusammen, Handflächen zum Boden, '
+          'Daumen nach vorn.',
+     'V': 'Drehen: Arme drehen auf der Stelle 90° nach außen, bis die Daumen zur Decke und die Handflächen nach vorn zeigen.',
+     'P': 'Zurückdrehen, Handflächen wieder zum Boden.',
+     'D81': 'Langsam senken, bis die Arme wieder hängen.'},
+    'Rumpf, Ellbogenwinkel.',
+    'Schwung.'),
+   seq_of(_RFX_KEYS),
+   {'cam': [-1.0, -3.3, 1.20], 'target': [0.0, -0.25, 0.65], 'lens': 32},
+   props=srh_db('L', 0.25, 0.065, 0.045) + srh_db('R', 0.25, 0.065, 0.045),
+   soll={'A': {'knieR': (20, 2), 'rumpf': (75, 3), 'ellbogenR': (15, 2)},
+         'O': {'rumpf': (75, 3), 'ellbogenR': (15, 2)}, 'V': {'rumpf': (75, 3), 'ellbogenR': (15, 2)}})
