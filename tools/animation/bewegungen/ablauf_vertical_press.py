@@ -2189,8 +2189,8 @@ mv('ex-kettlebell-halo-with-overhead-extension', _KHE,
 # Bahn der Kugelmitte je Winkel |φ| (symmetrisch): Abstand von der Kopfachse, Höhe, Kippung der Glocke um die
 # Hörnerlinie (0 = Kugel oben, 180 = Kugel hängt unter den Händen). Die Glocke kippt erst hinter der Schulter, wo
 # sie weit genug vom Kopf weg ist, damit die Griffe nicht in den Helm geraten.
-KLH_PATH = [(0, 0.27, 1.55, 0.0), (45, 0.28, 1.565, 5.0), (90, 0.29, 1.575, 20.0), (135, 0.34, 1.50, 95.0),
-            (180, 0.30, 1.50, 180.0)]
+KLH_PATH = [(0, 0.27, 1.55, 0.0), (45, 0.28, 1.565, 5.0), (90, 0.29, 1.575, 20.0), (135, 0.35, 1.49, 95.0),
+            (158, 0.36, 1.47, 125.0), (180, 0.30, 1.50, 180.0)]
 KLH_DROP, KLH_HW = 0.16, 0.06           # Griffe unter der Kugelmitte, halber Abstand der Hände
 KLH_BALL = 0.105
 
@@ -2232,9 +2232,9 @@ def klh_pose(deg):
         T = [g[i] + s * KLH_HW * t[i] for i in range(3)]
         c = max(0.0, sx * math.sin(phi))                           # Arm greift über die andere Seite
         ns = max(0.0, -sx * math.sin(phi))                         # Kugel auf dieser Seite
-        tt = 1.0 if up > 0.74 else 0.0                             # Ellbogen wechselt hinter den Kopf
+        tt = min(1.0, max(0.0, (up - 0.45) / 0.5))                 # Ellbogen wandert nach hinten: erst vor dem
         near = (sx * (0.3 + 1.1 * up + 0.7 * ns), -0.8 + 0.1 * up, -1.0 + 1.1 * up + 1.2 * ns)
-        cross = (sx * 1.0, -1.0 + 1.8 * tt, -1.0 + up)
+        cross = (sx * 1.0, -1.0 + 1.8 * tt, -1.0 + up - 4.0 * tt * (1.0 - tt))  # Gesicht, dann unten außen
         pole = [near[i] * (1 - c) + cross[i] * c for i in range(3)]
         p = CA['arm_exact'](p, sd, T, pole)
     for i, k in enumerate('xyz'):
@@ -2246,10 +2246,10 @@ def klh_pose(deg):
 
 
 def _klh_keys():
-    """Erster Kreis rechts herum (5° je Bild), zweiter links herum; der Ellbogen des übergreifenden Arms wechselt
-    zwischen zwei Bildern von vor das Gesicht hinter den Nacken."""
+    """Erster Kreis rechts herum (5° je Bild), zweiter links herum; ein Schlüssel je Bild, damit der Ellbogen des
+    übergreifenden Arms gleichmäßig von vor dem Gesicht über außen hinter den Nacken wandert."""
     names = {0: 'A', 18: 'R', 36: 'B', 54: 'L', 90: 'L2', 108: 'B2', 126: 'R2'}
-    frames = sorted(set(range(0, 144, 3)) | {23, 49, 95, 121})
+    frames = range(144)
     keys = []
     for f in frames:
         deg = 5 * f if f <= 72 else 360 - 5 * (f - 72)

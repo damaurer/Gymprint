@@ -26,7 +26,7 @@ Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Kni
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kugel | vor der Brust | hinter dem Nacken | Kreis um den Kopf, 27 bis 30 cm von der Kopfachse (Ø etwa 58 cm), Abstand zum Kopf mindestens 2 cm |
+| Kugel | vor der Brust | hinter dem Nacken | Kreis um den Kopf, 27 bis 36 cm von der Kopfachse (Ø etwa 58 cm), Abstand zum Kopf mindestens 2 cm |
 
 ## Bleibt ruhig
 
