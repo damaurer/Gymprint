@@ -328,3 +328,61 @@ mv('ex-back-flyes-with-bands', _BFB,
    soll={'A': {'griffL': {'xyz': (20, 60, 142), 'tol': 3}, 'ellbogenR': (2, 3)},
          'O': {'griffL': {'xyz': (77, 7, 142), 'tol': 3}, 'griffR': {'xyz': (-77, 7, 142), 'tol': 3},
                'ellbogenR': (2, 3)}})
+
+
+# ---------- #3235 Rückwärtsdrehung der Schulter ----------
+# Stand hüftbreit, Knie locker. Fingerspitzen der locker gekrümmten Finger oben auf den Schultern (Handgelenk gebeugt).
+# Die Ellbogen laufen auf Kreisen um eine Achse, die 25° nach vorn zeigt (so weit nach hinten reicht das Schultergelenk):
+# vorn, oben, hinten, unten; das Schlüsselbein hebt sich oben und geht vorn und hinten mit, zusammen rund 50 cm
+# Durchmesser. Ein Kreis 2,0 s, gleichmäßig.
+BSC_R = 0.22                                     # Halbmesser um das Schultergelenk
+BSC_AXIS = 25.0                                  # Kreisachse nach vorn gedreht
+BSC_TIP = (0.0, 0.0, 0.025)                     # Fingerspitzen über dem Schultergelenk: außen, hinten, oben
+BSC_CHORD, BSC_CURL, BSC_FAUST = 0.137, 20.0, 0.4   # Handgelenk–Fingerspitzen bei gekrümmten Fingern, deren Winkel
+
+
+def bsc_pose(w):
+    """w = Kreiswinkel in Grad: 0 vorn, 90 oben, 180 hinten, 270 unten."""
+    import armdrehung as AD
+    import numpy as np
+    from lib import _two_bone
+    p = CX['stand'](0.0, {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}, 5.0)
+    c, s = math.cos(math.radians(w)), math.sin(math.radians(w))
+    a = math.asin(BSC_R / CX['_blen']('upperarmR'))
+    ax, cu = math.radians(BSC_AXIS), math.radians(BSC_CURL)
+    for sd, sx in (('L', 1), ('R', -1)):
+        lift, vor = math.radians(6.0 + 14.0 * s), math.radians(-4.0 + 12.0 * c)
+        p['clav' + sd] = dir_to('clav' + sd, [sx * math.cos(vor) * math.cos(lift), -math.sin(vor), math.sin(lift)])
+        aussen = np.array([sx * math.cos(ax), -math.sin(ax), 0.0])
+        vorn = np.array([-sx * math.sin(ax), -math.cos(ax), 0.0])
+        d = math.cos(a) * aussen + math.sin(a) * (c * vorn + s * np.array([0, 0, 1.0]))
+        S = np.array(joint(p, 'upperarm' + sd))
+        E = S + CX['_blen']('upperarm' + sd) * d
+        T = S + np.array([sx * BSC_TIP[0], BSC_TIP[1], BSC_TIP[2]])
+        ax_e = (T - E) / np.linalg.norm(T - E)                       # Handgelenk oben nach hinten außen, frei vom Helm
+        hoch = np.array([0, 0, 1.0]) - ax_e[2] * ax_e
+        hoch /= np.linalg.norm(hoch)
+        ps = math.radians(-40.0 - 37.0 * math.cos(math.radians(w - 110.0)))
+        W = np.array(_two_bone(list(E), list(T), CX['_blen']('forearm' + sd), BSC_CHORD,
+                               list(math.cos(ps) * hoch - sx * math.sin(ps) * np.cross(ax_e, hoch)))[0])
+        fa, ch = (W - E) / np.linalg.norm(W - E), (T - W) / np.linalg.norm(T - W)
+        quer = fa - (fa @ ch) * ch
+        h = math.cos(cu) * ch + math.sin(cu) * quer / np.linalg.norm(quer)
+        flach = -fa + (fa @ h) * h
+        p['upperarm' + sd] = dir_to('upperarm' + sd, list(d))
+        p['forearm' + sd] = dir_to('forearm' + sd, list(fa))
+        p['hand' + sd] = AD._lage('hand' + sd, h, flach / np.linalg.norm(flach))
+        p['faust' + sd] = BSC_FAUST
+    return p
+
+
+_BSC, _BSC_KEYS = timed([(4 * i, 'A' if i == 0 else 'K%d' % (4 * i), bsc_pose(30.0 * i)) for i in range(12)], 48)
+mv('ex-backward-shoulder-rotation', _BSC,
+   ('Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht; Fingerspitzen auf den Schultern, Ellbogen vorn.',
+    {'K12': 'Die Ellbogen kreisen vorn hoch bis über die Schultern, die Schultern heben sich mit.',
+     'K24': 'Weiter nach hinten, Schulterblätter zusammen.',
+     'K36': 'Unten durch und wieder nach vorn.'},
+    'Fingerspitzen auf den Schultern, Rumpf.',
+    'Rumpf schwingt.'),
+   seq_of(_BSC_KEYS), {'cam': [-3.2, -0.4, 1.40], 'target': [0.0, -0.05, 1.15], 'lens': 40},
+   soll={'K12': {'ellbogenL': (149, 4), 'ellbogenR': (149, 4)}, 'K36': {'ellbogenL': (152, 4), 'ellbogenR': (152, 4)}})
