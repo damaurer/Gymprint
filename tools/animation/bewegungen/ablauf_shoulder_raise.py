@@ -4854,3 +4854,26 @@ mv('ex-upright-row-on-multi-press', _UMP,
     'Rumpf.', 'Stange schleift am Körper.'),
    seq_of(_UMP_KEYS), {'cam': [-1.8, -3.1, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
    props=G.multipresse(HP['UPR_Y'], 'BB', scheiben=0), soll=aur_soll(UMP_GX))
+
+
+# ---------- #3350 Aufrechtes Rudern mit Widerstandsband ----------
+# Stand auf der Mitte eines leichten Bandes (rot), die Schlaufenenden liegen um die Fäuste, Obergriff, Handmitten 30 cm.
+URB_GX = 0.15
+
+
+def urb_pose(e):
+    p = aur_pose(e, URB_GX)
+    return srh_hand(srh_hand(p, 'L', cup_flaeche), 'R', cup_flaeche)
+
+
+griffseite.FLAECHE['upright-row-with-bands'] = cup_flaeche
+_URB, _URB_KEYS = _updown(urb_pose, 24, 7, 46)
+mv('ex-upright-row-with-bands', _URB,
+   ('Stand, Füße hüftbreit auf der Mitte des Bandes, Knie locker, Rumpf aufrecht, Schultern unten; Bandenden im Obergriff '
+    '(Handmitten 30 cm) vor den Oberschenkeln, Arme gestreckt.',
+    {'O': 'Ziehen: Ellbogen führen nach außen oben bis etwa auf Schulterhöhe, die Hände gleiten dicht am Körper bis vor '
+          'die obere Brust (125 cm); Handgelenke unter den Ellbogen, Schultern unten; kurz halten.',
+     'D68': 'Langsam gegen das Band senken, bis die Arme gestreckt sind.'},
+    'Füße.', 'Band rutscht.'),
+   seq_of(_URB_KEYS), {'cam': [-1.8, -3.1, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=lrb_props(), soll=aur_soll(URB_GX))
