@@ -236,7 +236,7 @@
   "motion": "a-band-pull-apart-with-external-rotation"
  },
  "ex-band-skull-crusher": {
-  "motion": "m-tri-skull"
+  "motion": "a-band-skull-crusher"
  },
  "ex-banded-ankle-mobility": {
   "motion": "a-banded-ankle-mobility"
@@ -326,7 +326,7 @@
   "motion": "a-barbell-step-ups"
  },
  "ex-barbell-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-barbell-triceps-extension"
  },
  "ex-barbell-walking-lunge": {
   "motion": "a-barbell-walking-lunge"
@@ -480,10 +480,10 @@
   "motion": "a-board-press"
  },
  "ex-body-tricep-press": {
-  "motion": "m-tri-body-bar"
+  "motion": "a-body-tricep-press"
  },
  "ex-body-up": {
-  "motion": "m-tri-body-up"
+  "motion": "a-body-up"
  },
  "ex-bodyweight-biceps-curl": {
   "motion": "m-curl-body-bar"
@@ -640,7 +640,7 @@
   "motion": "a-cable-incline-pushdown"
  },
  "ex-cable-incline-triceps-extension": {
-  "motion": "m-tri-skull-incline"
+  "motion": "a-cable-incline-triceps-extension"
  },
  "ex-cable-internal-rotation": {
   "motion": "a-cable-internal-rotation"
@@ -655,13 +655,13 @@
   "motion": "a-cable-lateral"
  },
  "ex-cable-lying-triceps-extension": {
-  "motion": "m-tri-skull"
+  "motion": "a-cable-lying-triceps-extension"
  },
  "ex-cable-one-arm-tricep-extension": {
-  "motion": "m-tri-pushdown-one"
+  "motion": "a-cable-one-arm-tricep-extension"
  },
  "ex-cable-overhead-tri": {
-  "motion": "m-tri-overhead-cable"
+  "motion": "a-cable-overhead-tri"
  },
  "ex-cable-preacher-curl": {
   "motion": "m-curl-preacher"
@@ -682,7 +682,7 @@
   "motion": "a-cable-reverse-crunch"
  },
  "ex-cable-rope-overhead-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-cable-rope-overhead-triceps-extension"
  },
  "ex-cable-rope-rear-delt-rows": {
   "motion": "a-cable-rope-rear-delt-rows"
@@ -703,16 +703,16 @@
   "motion": "a-cable-shrugs"
  },
  "ex-cable-tri-extension-external-rotation": {
-  "motion": "m-cable-tri-er"
+  "motion": "a-cable-tri-extension-external-rotation"
  },
  "ex-cable-tri-extension-internal-rotation": {
-  "motion": "m-cable-tri-ir"
+  "motion": "a-cable-tri-extension-internal-rotation"
  },
  "ex-cable-tricep-kickback": {
-  "motion": "m-tri-kickback-one"
+  "motion": "a-cable-tricep-kickback"
  },
  "ex-cable-triceps-press": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-cable-triceps-press"
  },
  "ex-cable-woodchoppers": {
   "motion": "a-cable-woodchoppers"
@@ -796,7 +796,7 @@
   "motion": "a-cgbench"
  },
  "ex-chain-handle-extension": {
-  "motion": "m-tri-skull"
+  "motion": "a-chain-handle-extension"
  },
  "ex-chain-press": {
   "motion": "a-chain-press"
@@ -898,7 +898,7 @@
   "motion": "a-clockwise-neck-circles"
  },
  "ex-close-grip-dumbbell-press": {
-  "motion": "m-tri-press-across"
+  "motion": "a-close-grip-dumbbell-press"
  },
  "ex-close-grip-ez-bar-curl": {
   "motion": "m-curl-stand"
@@ -907,7 +907,7 @@
   "motion": "m-curl-stand"
  },
  "ex-close-grip-ez-bar-press": {
-  "motion": "m-tri-close-press"
+  "motion": "a-close-grip-ez-bar-press"
  },
  "ex-close-grip-front-lat-pulldown": {
   "motion": "a-close-grip-front-lat-pulldown"
@@ -1022,7 +1022,7 @@
   "motion": "a-db-calfraise"
  },
  "ex-db-kickback": {
-  "motion": "m-tri-kickback-bench"
+  "motion": "a-db-kickback"
  },
  "ex-db-ohp": {
   "motion": "a-db-ohp"
@@ -1064,7 +1064,7 @@
   "motion": "a-decline-bench-leg-raise"
  },
  "ex-decline-close-grip-bench-to-skull-crusher": {
-  "motion": "m-tri-skull-decline"
+  "motion": "a-decline-close-grip-bench-to-skull-crusher"
  },
  "ex-decline-crunch": {
   "motion": "a-decline-crunch"
@@ -1076,10 +1076,10 @@
   "motion": "a-decline-dumbbell-flyes"
  },
  "ex-decline-dumbbell-triceps-extension": {
-  "motion": "m-tri-skull-decline"
+  "motion": "a-decline-dumbbell-triceps-extension"
  },
  "ex-decline-ez-bar-triceps-extension": {
-  "motion": "m-tri-skull-decline"
+  "motion": "a-decline-ez-bar-triceps-extension"
  },
  "ex-decline-oblique-crunch": {
   "motion": "a-decline-oblique-crunch"
@@ -1181,8 +1181,7 @@
   "motion": "m-curl-drag"
  },
  "ex-drag-pushdown": {
-  "gear": "cable",
-  "motion": "m-tri-pushdown"
+  "motion": "a-drag-pushdown"
  },
  "ex-dragon-squat": {
   "motion": "a-dragon-squat"
@@ -1282,7 +1281,7 @@
   "motion": "a-dumbbell-one-arm-shoulder-press"
  },
  "ex-dumbbell-one-arm-triceps-extension": {
-  "motion": "m-tri-overhead-one"
+  "motion": "a-dumbbell-one-arm-triceps-extension"
  },
  "ex-dumbbell-one-arm-upright-row": {
   "motion": "a-dumbbell-one-arm-upright-row"
@@ -1324,7 +1323,7 @@
   "motion": "a-dumbbell-single-leg-hip-thrust"
  },
  "ex-dumbbell-skull-crushers": {
-  "motion": "m-tri-skull"
+  "motion": "a-dumbbell-skull-crushers"
  },
  "ex-dumbbell-squat-to-a-bench": {
   "motion": "a-dumbbell-squat-to-a-bench"
@@ -1339,10 +1338,10 @@
   "motion": "a-dumbbell-thruster"
  },
  "ex-dumbbell-tricep-extension-pronated-grip": {
-  "motion": "m-tri-skull"
+  "motion": "a-dumbbell-tricep-extension-pronated-grip"
  },
  "ex-dumbbell-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-dumbbell-triceps-extension"
  },
  "ex-dumbbell-underhand-bench-press": {
   "motion": "a-dumbbell-underhand-bench-press"
@@ -1360,7 +1359,7 @@
   "motion": "m-curl-preacher"
  },
  "ex-dumbell-tate-press": {
-  "motion": "m-tri-tate"
+  "motion": "a-dumbell-tate-press"
  },
  "ex-dynamic-back-stretch": {
   "motion": "a-dynamic-back-stretch"
@@ -1441,7 +1440,7 @@
   "motion": "m-curl-stand"
  },
  "ex-ez-bar-skullcrusher": {
-  "motion": "m-tri-skull"
+  "motion": "a-ez-bar-skullcrusher"
  },
  "ex-face-pulls-with-yellow-green-band": {
   "motion": "a-face-pulls-with-yellow-green-band"
@@ -1495,7 +1494,7 @@
   "motion": "a-floor-press-with-chains"
  },
  "ex-floor-skull-crusher": {
-  "motion": "m-tri-skull-floor"
+  "motion": "a-floor-skull-crusher"
  },
  "ex-flutter-kicks": {
   "motion": "a-flutter-kicks"
@@ -1751,7 +1750,7 @@
   "motion": "a-hercules-pillars"
  },
  "ex-high-cable-cross-tricep-extention": {
-  "motion": "m-tri-high-cross"
+  "motion": "a-high-cable-cross-tricep-extention"
  },
  "ex-high-cable-curls": {
   "motion": "m-curl-high-cable"
@@ -1874,7 +1873,7 @@
   "motion": "a-incline-bar"
  },
  "ex-incline-barbell-triceps-extension": {
-  "motion": "m-tri-skull-incline"
+  "motion": "a-incline-barbell-triceps-extension"
  },
  "ex-incline-bench-press-dumbbell": {
   "motion": "a-incline-bench-press-dumbbell"
@@ -1953,7 +1952,7 @@
   "motion": "a-incline-shoulder-press-up"
  },
  "ex-incline-skull-crush": {
-  "motion": "m-tri-skull-incline"
+  "motion": "a-incline-skull-crush"
  },
  "ex-incline-smith-press": {
   "motion": "a-incline-smith-press"
@@ -2025,7 +2024,7 @@
   "motion": "a-jerk-dip-squat"
  },
  "ex-jm-press": {
-  "motion": "m-tri-close-press"
+  "motion": "a-jm-press"
  },
  "ex-jogging": {
   "motion": "a-jogging"
@@ -2094,7 +2093,7 @@
   "motion": "a-kettlebell-one-legged-deadlift"
  },
  "ex-kettlebell-overhead-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-kettlebell-overhead-triceps-extension"
  },
  "ex-kettlebell-pass-between-the-legs": {
   "motion": "a-kettlebell-pass-between-the-legs"
@@ -2160,7 +2159,7 @@
   "motion": "a-kneeling-cable-crunch-with-alternating-oblique-twists"
  },
  "ex-kneeling-cable-triceps-extension": {
-  "motion": "m-tri-kneel-cable"
+  "motion": "a-kneeling-cable-triceps-extension"
  },
  "ex-kneeling-forearm-stretch": {
   "motion": "a-kneeling-forearm-stretch"
@@ -2394,7 +2393,7 @@
   "motion": "a-low-cable-crossover"
  },
  "ex-low-cable-triceps-extension": {
-  "motion": "m-tri-skull"
+  "motion": "a-low-cable-triceps-extension"
  },
  "ex-low-pulley-cable-fly": {
   "motion": "a-low-pulley-cable-fly"
@@ -2445,10 +2444,10 @@
   "motion": "m-curl-lying-high-cable"
  },
  "ex-lying-close-grip-barbell-triceps-extension-behind-the-head": {
-  "motion": "m-tri-skull"
+  "motion": "a-lying-close-grip-barbell-triceps-extension-behind-the-head"
  },
  "ex-lying-close-grip-barbell-triceps-press-to-chin": {
-  "motion": "m-tri-skull"
+  "motion": "a-lying-close-grip-barbell-triceps-press-to-chin"
  },
  "ex-lying-crossover": {
   "motion": "a-lying-crossover"
@@ -2457,7 +2456,7 @@
   "motion": "m-curl-lying-supine"
  },
  "ex-lying-dumbbell-tricep-extension": {
-  "motion": "m-tri-skull"
+  "motion": "a-lying-dumbbell-tricep-extension"
  },
  "ex-lying-face-down-plate-neck-resistance": {
   "motion": "a-lying-face-down-plate-neck-resistance"
@@ -2508,10 +2507,10 @@
   "motion": "a-lying-t-bar-row"
  },
  "ex-lying-triceps-kickback": {
-  "motion": "m-tri-kickback-prone"
+  "motion": "a-lying-triceps-kickback"
  },
  "ex-lying-triceps-press": {
-  "motion": "m-tri-skull"
+  "motion": "a-lying-triceps-press"
  },
  "ex-machine-bench-press": {
   "motion": "a-machine-bench-press"
@@ -2538,7 +2537,7 @@
   "motion": "a-machine-side-lateral-raises"
  },
  "ex-machine-triceps-extension": {
-  "motion": "m-tri-ext-machine"
+  "motion": "a-machine-triceps-extension"
  },
  "ex-man-maker": {
   "motion": "a-man-maker"
@@ -2604,7 +2603,7 @@
   "motion": "a-natural-glute-ham-raise"
  },
  "ex-neck-extension": {
-  "motion": "m-tri-overhead-cable-one"
+  "motion": "a-neck-extension"
  },
  "ex-neck-half-circles": {
   "motion": "a-neck-half-circles"
@@ -2725,13 +2724,13 @@
   "motion": "a-one-arm-open-palm-kettlebell-clean"
  },
  "ex-one-arm-overhead-cable-tricep-extension": {
-  "motion": "m-tri-overhead-one"
+  "motion": "a-one-arm-overhead-cable-tricep-extension"
  },
  "ex-one-arm-overhead-kettlebell-squats": {
   "motion": "a-one-arm-overhead-kettlebell-squats"
  },
  "ex-one-arm-pronated-dumbbell-triceps-extension": {
-  "motion": "m-tri-skull-one"
+  "motion": "a-one-arm-pronated-dumbbell-triceps-extension"
  },
  "ex-one-arm-side-deadlift": {
   "motion": "a-one-arm-side-deadlift"
@@ -2740,7 +2739,7 @@
   "motion": "a-one-arm-side-laterals"
  },
  "ex-one-arm-supinated-dumbbell-triceps-extension": {
-  "motion": "m-tri-skull-one"
+  "motion": "a-one-arm-supinated-dumbbell-triceps-extension"
  },
  "ex-one-half-locust": {
   "motion": "a-one-half-locust"
@@ -2803,7 +2802,7 @@
   "motion": "a-overhead-triceps"
  },
  "ex-overhead-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-overhead-triceps-extension"
  },
  "ex-pallof": {
   "motion": "a-pallof"
@@ -2881,7 +2880,7 @@
   "motion": "a-pin-overhead-press"
  },
  "ex-pin-presses": {
-  "motion": "m-tri-close-press"
+  "motion": "a-pin-presses"
  },
  "ex-pin-squat": {
   "motion": "a-pin-squat"
@@ -3160,7 +3159,7 @@
   "motion": "a-reverse-grip-bent-over-rows"
  },
  "ex-reverse-grip-triceps-pushdown": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-reverse-grip-triceps-pushdown"
  },
  "ex-reverse-hyperextension": {
   "motion": "a-reverse-hyperextension"
@@ -3227,8 +3226,7 @@
   "motion": "a-rocking-standing-calf-raise"
  },
  "ex-rocking-triceps-pushdown": {
-  "gear": "cable",
-  "motion": "m-tri-pushdown"
+  "motion": "a-rocking-triceps-pushdown"
  },
  "ex-rocky-pull-ups-pulldowns": {
   "motion": "a-rocky-pull-ups-pulldowns"
@@ -3339,13 +3337,13 @@
   "motion": "a-seated-bench-press"
  },
  "ex-seated-bent-over-one-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-kickback-seated"
+  "motion": "a-seated-bent-over-one-arm-dumbbell-triceps-extension"
  },
  "ex-seated-bent-over-rear-delt-raise": {
   "motion": "a-seated-bent-over-rear-delt-raise"
  },
  "ex-seated-bent-over-two-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-kickback-seated"
+  "motion": "a-seated-bent-over-two-arm-dumbbell-triceps-extension"
  },
  "ex-seated-biceps": {
   "motion": "a-seated-biceps"
@@ -3372,7 +3370,7 @@
   "motion": "a-seated-corkscrew"
  },
  "ex-seated-dip-machine": {
-  "motion": "m-tri-dip-machine"
+  "motion": "a-seated-dip-machine"
  },
  "ex-seated-dumbbell-calf-raise": {
   "motion": "a-seated-dumbbell-calf-raise"
@@ -3462,7 +3460,7 @@
   "motion": "a-seated-side-lateral-raise"
  },
  "ex-seated-triceps-press": {
-  "motion": "m-tri-overhead-seated"
+  "motion": "a-seated-triceps-press"
  },
  "ex-seated-two-arm-palms-up-low-pulley-wrist-curl": {
   "motion": "m-wrist-curl-seated"
@@ -3717,10 +3715,10 @@
   "motion": "a-skipping-standard"
  },
  "ex-skullcrusher": {
-  "motion": "m-tri-skull"
+  "motion": "a-skullcrusher"
  },
  "ex-skullcrusher-dumbbells": {
-  "motion": "m-tri-skull"
+  "motion": "a-skullcrusher-dumbbells"
  },
  "ex-skydiver-with-arms-in-t-position": {
   "motion": "a-skydiver-with-arms-in-t-position"
@@ -3735,7 +3733,7 @@
   "motion": "a-sled-overhead-backward-walk"
  },
  "ex-sled-overhead-triceps-extension": {
-  "motion": "m-sled-overhead-triceps"
+  "motion": "a-sled-overhead-triceps-extension"
  },
  "ex-sled-pull": {
   "motion": "a-sled-pull"
@@ -3850,7 +3848,7 @@
   "motion": "a-spanish-squat"
  },
  "ex-speed-band-overhead-triceps": {
-  "motion": "m-tri-overhead"
+  "motion": "a-speed-band-overhead-triceps"
  },
  "ex-speed-box-squat": {
   "motion": "a-speed-box-squat"
@@ -3943,10 +3941,10 @@
   "motion": "a-standing-barbell-press-behind-neck"
  },
  "ex-standing-bent-over-one-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-kickback-one"
+  "motion": "a-standing-bent-over-one-arm-dumbbell-triceps-extension"
  },
  "ex-standing-bent-over-two-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-kickback"
+  "motion": "a-standing-bent-over-two-arm-dumbbell-triceps-extension"
  },
  "ex-standing-bicep-curl": {
   "motion": "m-curl-stand"
@@ -3991,7 +3989,7 @@
   "motion": "a-standing-dumbbell-straight-arm-front-delt-raise-above-head"
  },
  "ex-standing-dumbbell-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-standing-dumbbell-triceps-extension"
  },
  "ex-standing-dumbbell-upright-row": {
   "motion": "a-standing-dumbbell-upright-row"
@@ -4036,7 +4034,7 @@
   "motion": "a-standing-low-pulley-deltoid-raise"
  },
  "ex-standing-low-pulley-one-arm-triceps-extension": {
-  "motion": "m-tri-overhead-one"
+  "motion": "a-standing-low-pulley-one-arm-triceps-extension"
  },
  "ex-standing-olympic-plate-hand-squeeze": {
   "gear": "plates",
@@ -4049,10 +4047,10 @@
   "motion": "m-curl-preacher-stand-one"
  },
  "ex-standing-one-arm-dumbbell-triceps-extension": {
-  "motion": "m-tri-overhead-one"
+  "motion": "a-standing-one-arm-dumbbell-triceps-extension"
  },
  "ex-standing-overhead-barbell-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-standing-overhead-barbell-triceps-extension"
  },
  "ex-standing-palm-in-one-arm-dumbbell-press": {
   "motion": "a-standing-palm-in-one-arm-dumbbell-press"
@@ -4091,7 +4089,7 @@
   "motion": "a-standing-toe-touches"
  },
  "ex-standing-towel-triceps-extension": {
-  "motion": "m-tri-overhead"
+  "motion": "a-standing-towel-triceps-extension"
  },
  "ex-standing-two-arm-overhead-throw": {
   "motion": "a-standing-two-arm-overhead-throw"
@@ -4223,7 +4221,7 @@
   "motion": "a-tabata-bodyweight-circuit"
  },
  "ex-tate-press": {
-  "motion": "m-tri-tate"
+  "motion": "a-tate-press"
  },
  "ex-tbar-row": {
   "motion": "a-tbar-row"
@@ -4292,7 +4290,7 @@
   "motion": "a-treadmill-intervals"
  },
  "ex-tri": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-tri"
  },
  "ex-tricep-side-stretch": {
   "motion": "a-tricep-side-stretch"
@@ -4301,28 +4299,28 @@
   "motion": "a-triceps-dips-assisted"
  },
  "ex-triceps-extensions-on-cable": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-triceps-extensions-on-cable"
  },
  "ex-triceps-extensions-on-cable-with-bar": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-triceps-extensions-on-cable-with-bar"
  },
  "ex-triceps-on-machine": {
-  "motion": "m-tri-ext-machine"
+  "motion": "a-triceps-on-machine"
  },
  "ex-triceps-overhead-extension-with-rope": {
-  "motion": "m-tri-overhead"
+  "motion": "a-triceps-overhead-extension-with-rope"
  },
  "ex-triceps-pushdown-rope-attachment": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-triceps-pushdown-rope-attachment"
  },
  "ex-triceps-pushdown-v-bar-attachment": {
-  "motion": "m-tri-pushdown"
+  "motion": "a-triceps-pushdown-v-bar-attachment"
  },
  "ex-triceps-stretch": {
   "motion": "a-triceps-stretch"
  },
  "ex-trioverhead": {
-  "motion": "m-tri-overhead"
+  "motion": "a-trioverhead"
  },
  "ex-trunk-rotation-with-cable": {
   "motion": "a-trunk-rotation-with-cable"
@@ -4347,7 +4345,7 @@
   "motion": "m-curl-suspension"
  },
  "ex-trx-tricep-extension": {
-  "motion": "m-tri-suspension"
+  "motion": "a-trx-tricep-extension"
  },
  "ex-tuck-crunch": {
   "motion": "a-tuck-crunch"

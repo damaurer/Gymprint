@@ -9,15 +9,17 @@ Arm nach vorn oben strecken, langsam zurück.
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle hoch, [Einhandgriff](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle oben (200 cm), [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Schrittstellung mit dem Rücken zum Turm; rechter Oberarm neben dem Kopf, Ellbogen 130°, Hand hinter dem Kopf (155 cm).
+Schrittstellung (links vorn) mit dem Rücken zum Turm, Oberkörper 20° vor; rechter Oberarm neben dem Kopf, 60° über der
+Waagerechten, Ellbogen 130°, Hand hinter dem Kopf (157 cm); linker Arm hängt.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Strecken (0,0–1,0 s):** Hand nach vorn oben bis 195 cm, 40 cm vor dem Kopf (Arm 60° über der Waagrechten).
+1. **Strecken (0,0–1,0 s):** Hand nach vorn oben bis 190 cm, etwa 20 cm vor dem Kopf (Arm 60° über der Waagerechten;
+   weiter reicht der gestreckte Arm nicht).
 2. **Halten (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +27,7 @@ Schrittstellung mit dem Rücken zum Turm; rechter Oberarm neben dem Kopf, Ellbog
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hand | 155 cm, hinter dem Kopf | 195 cm, vor dem Kopf | Halbkreis |
+| Hand | 157 cm, hinter dem Kopf | 190 cm, vor dem Kopf | Bogen um den Ellbogen |
 
 ## Bleibt ruhig
 

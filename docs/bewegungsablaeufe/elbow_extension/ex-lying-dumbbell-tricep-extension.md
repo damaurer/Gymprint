@@ -13,11 +13,12 @@ senken, Oberarme ruhig.
 
 ## Ausgangsposition
 
-Wie [Skull Crusher mit Kurzhanteln](ex-dumbbell-skull-crushers.md).
+Wie [Skull Crusher mit Kurzhanteln](ex-dumbbell-skull-crushers.md): Rückenlage, Neutralgriff, Arme senkrecht, Hände
+48 cm auseinander, Hanteln 120 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Hanteln bis neben die Wangen (68 cm).
+1. **Senken (0,0–1,4 s):** Oberarme bleiben senkrecht; Hanteln bis neben die Wangen (68 cm).
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +26,7 @@ Wie [Skull Crusher mit Kurzhanteln](ex-dumbbell-skull-crushers.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 112 cm | 68 cm | Bogen |
+| Hanteln | 120 cm | 68 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 

@@ -13,11 +13,12 @@ neben den Kopf senken und wieder strecken.
 
 ## Ausgangsposition
 
-Rückenlage; Arme senkrecht, Hanteln 112 cm, Neutralgriff.
+Rückenlage; Arme senkrecht, Hände 48 cm auseinander (so gehen die Hanteln neben dem Kopf vorbei), Hanteln 120 cm,
+Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Hanteln neben die Ohren (65 cm).
+1. **Senken (0,0–1,4 s):** Oberarme bleiben senkrecht; Hanteln neben die Ohren (65 cm), Ellbogen etwa 136°.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +26,7 @@ Rückenlage; Arme senkrecht, Hanteln 112 cm, Neutralgriff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 112 cm | 65 cm, neben den Ohren | Bogen um die Ellbogen |
+| Hanteln | 120 cm | 65 cm, neben den Ohren | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 

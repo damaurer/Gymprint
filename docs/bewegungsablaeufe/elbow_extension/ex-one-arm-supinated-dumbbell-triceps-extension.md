@@ -12,11 +12,14 @@ Einarmiges Trizepsstrecken liegend im Untergriff: Handfläche zum Gesicht; Hante
 
 ## Ausgangsposition
 
-Rückenlage; rechter Arm senkrecht, Handfläche zum Gesicht; linke Hand stützt den Oberarm.
+Rückenlage, Füße flach am Boden; rechter Arm senkrecht, Untergriff (Handfläche zum Gesicht, Hantel quer), Hantel
+120 cm (Schultergelenke 59 cm plus Arm); linke Hand hält den rechten Oberarm von innen.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Hantel 112 → 65 cm vor die rechte Schulter.
+1. **Senken (0,0–1,4 s):** Oberarm bleibt senkrecht; der Unterarm senkt die Hantel zum Kopf hin, 120 → 83 cm, bis sie
+   knapp über der rechten Stirnhälfte steht. Vor die rechte Schulter auf 65 cm kommt sie bei senkrechtem Oberarm nicht
+   (der Unterarm müsste dafür über 150° falten); tiefer läge sie im Kopf.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -24,7 +27,7 @@ Rückenlage; rechter Arm senkrecht, Handfläche zum Gesicht; linke Hand stützt 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 112 cm | 65 cm | Bogen |
+| Hantel | 120 cm | 83 cm, über der rechten Stirnhälfte | Bogen um den Ellbogen |
 
 ## Bleibt ruhig
 

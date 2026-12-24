@@ -13,11 +13,13 @@ etwas hinter den Kopf senken, strecken.
 
 ## Ausgangsposition
 
-Rückenlage; Oberarme 15° hinter der Senkrechten; Hanteln 108 cm, Neutralgriff.
+Rückenlage, Füße flach; Arme gestreckt, Oberarme 15° hinter der Senkrechten; Hanteln 118 cm (Schultergelenke 59 cm
+plus Arm), Neutralgriff, Hände 50 cm auseinander (die Hanteln gehen neben dem Kopf vorbei).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Hanteln bis 55 cm, 10 cm hinter dem Scheitel neben dem Kopf.
+1. **Senken (0,0–1,4 s):** Oberarme neigen sich weiter zum Kopf bis 59° hinter die Senkrechte, Ellbogen bis 70°;
+   Hanteln bis 55 cm, 10 cm hinter dem Scheitel neben dem Bankende (mit 15° Neigung reichte der Unterarm nicht so tief).
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +27,7 @@ Rückenlage; Oberarme 15° hinter der Senkrechten; Hanteln 108 cm, Neutralgriff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 108 cm | 55 cm | Bogen um die Ellbogen |
+| Hanteln | 118 cm | 55 cm | Bogen nach hinten unten |
 
 ## Bleibt ruhig
 

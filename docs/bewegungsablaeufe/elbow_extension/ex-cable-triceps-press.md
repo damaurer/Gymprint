@@ -14,11 +14,12 @@ nach vorn unten drücken, bis der Arm gestreckt ist; Oberarm bleibt ruhig.
 ## Ausgangsposition
 
 Stand mit dem Rücken zum Turm, 50 cm davor; rechte Hand am Griff neben der rechten Brust (125 cm), Ellbogen außen und
-hinten, Oberarm 45° abgespreizt.
+hinten, Oberarm 45° abgespreizt, Ellbogen 140° gebeugt.
 
 ## Ablauf (eine Wiederholung je Seite 2,8 s)
 
-1. **Drücken (0,0–0,9 s):** Unterarm streckt nach vorn unten, Hand endet 45 cm vor dem Rumpf auf 105 cm.
+1. **Drücken (0,0–0,9 s):** Unterarm streckt nach vorn unten, der Oberarm folgt nach vorn (mit festem Oberarm reichte
+   der Unterarm nicht nach vorn); Hand endet mit gestrecktem Arm 45 cm vor den Schultergelenken auf 105 cm.
 2. **Halten (0,9–1,3 s).**
 3. **Zurück (1,3–2,8 s).**
 
@@ -26,15 +27,15 @@ hinten, Oberarm 45° abgespreizt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hand | 125 cm, an der Brust | 105 cm, 45 cm vor | Bogen um den Ellbogen |
+| Hand | 125 cm, an der Brust | 105 cm, 45 cm vor den Schultern | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 
-Oberarm, Rumpf.
+Rumpf.
 
 ## Nicht zeigen
 
-Oberarm wandert mit.
+Rumpf dreht mit.
 
 ## Kamera
 

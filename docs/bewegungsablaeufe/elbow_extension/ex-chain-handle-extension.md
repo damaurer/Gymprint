@@ -13,11 +13,12 @@ Griffen; Arme strecken, die Ketten heben sich vom Boden.
 
 ## Ausgangsposition
 
-Rückenlage; Oberarme senkrecht, Ellbogen 110°, Griffe über der Stirn (70 cm); Kettenenden liegen am Boden.
+Rückenlage; Oberarme senkrecht, leicht nach außen (Hände 52 cm auseinander, damit die Ketten neben den Schultern
+hängen), Ellbogen 110°, Griffe über der Stirn (77 cm); Kettenenden liegen am Boden.
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Strecken (0,0–0,9 s):** Griffe 70 → 112 cm; Ketten heben sich Glied für Glied.
+1. **Strecken (0,0–0,9 s):** Griffe 77 → 120 cm; Ketten heben sich Glied für Glied.
 2. **Halten (0,9–1,2 s).**
 3. **Zurück (1,2–2,8 s).**
 
@@ -25,7 +26,7 @@ Rückenlage; Oberarme senkrecht, Ellbogen 110°, Griffe über der Stirn (70 cm);
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 70 cm | 112 cm | Bogen |
+| Griffe | 77 cm | 120 cm | Bogen |
 | Ketten | großteils am Boden | großteils frei | hängen senkrecht |
 
 ## Bleibt ruhig

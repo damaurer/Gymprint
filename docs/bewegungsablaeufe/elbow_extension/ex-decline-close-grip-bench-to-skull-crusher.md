@@ -38,4 +38,4 @@ Stange schlägt ins Gesicht.
 
 ## Kamera
 
-Profil von rechts, Höhe 80 cm.
+Vorn rechts, etwa 30° aus dem Profil, Höhe 140 cm (im Profil verdecken die Scheiben Kopf und Stange).

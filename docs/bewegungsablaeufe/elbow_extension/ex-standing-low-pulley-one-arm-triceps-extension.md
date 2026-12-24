@@ -13,11 +13,12 @@ bringen, dann links allein hinter den Kopf senken und strecken.
 
 ## Ausgangsposition
 
-Stand mit dem Rücken zum Turm; linker Arm gestreckt über dem Kopf (203 cm), Handfläche nach vorn.
+Stand hüftbreit mit dem Rücken zum Turm, das Kabel läuft hinter dem Rücken hoch; linker Arm senkrecht gestreckt über dem
+Kopf (205 cm: Schultergelenke 144 cm plus Arm), Handfläche nach vorn; rechter Arm hängt.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Senken (0,0–1,4 s):** 203 → 150 cm.
+1. **Senken (0,0–1,4 s):** Oberarm bleibt senkrecht neben dem Kopf; Griff 205 → 150 cm hinter den Kopf.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -25,7 +26,7 @@ Stand mit dem Rücken zum Turm; linker Arm gestreckt über dem Kopf (203 cm), Ha
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 203 cm | 150 cm | Halbkreis |
+| Griff | 205 cm | 150 cm | Bogen um den Ellbogen |
 
 ## Bleibt ruhig
 

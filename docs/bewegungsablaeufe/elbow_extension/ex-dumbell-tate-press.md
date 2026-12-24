@@ -12,11 +12,13 @@ Tate Press mit Kurzhanteln: wie die Tate Press, Ellbogen nach außen, Hanteln zu
 
 ## Ausgangsposition
 
-Wie [Tate Press](ex-tate-press.md).
+Wie [Tate Press](ex-tate-press.md): Rückenlage, Obergriff, Hanteln quer in einer Linie, innere Enden berühren sich
+(Hände 33,5 cm auseinander) über der Brustmitte; Arme gestreckt, Hanteln 119 cm.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s).**
+1. **Senken (0,0–1,4 s):** Ellbogen gehen seitlich nach außen, die Hände senkrecht nach unten; die Hanteln kippen mit
+   den inneren Enden 45° nach unten, bis die inneren Köpfe auf der Brust aufsetzen (Griffmitten 76 cm).
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -24,7 +26,7 @@ Wie [Tate Press](ex-tate-press.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 112 cm | 64 cm | senkrecht |
+| Hanteln | 119 cm | 76 cm, innere Köpfe auf der Brust | senkrecht |
 
 ## Bleibt ruhig
 

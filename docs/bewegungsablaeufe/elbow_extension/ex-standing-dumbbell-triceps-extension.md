@@ -13,11 +13,12 @@ den Kopf senken, bis die Unterarme die Bizepse berühren; strecken.
 
 ## Ausgangsposition
 
-Wie [Trizeps-Überkopfstrecken](ex-trioverhead.md), Füße schulterbreit.
+Wie [Trizeps-Überkopfstrecken](ex-trioverhead.md), Füße schulterbreit: eine Kurzhantel senkrecht, beide Handflächen von
+unten an der oberen Scheibe, Arme gestreckt über dem Kopf (Hände 197 cm).
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Senken (0,0–1,5 s):** bis die Unterarme die Bizepse berühren (Ellbogen 145°), Hantel 148 cm.
+1. **Senken (0,0–1,5 s):** bis die Unterarme die Bizepse berühren (Ellbogen 145°), Hände 156 cm.
 2. **Unten (1,5–1,7 s).**
 3. **Strecken (1,7–3,2 s).**
 
@@ -25,7 +26,7 @@ Wie [Trizeps-Überkopfstrecken](ex-trioverhead.md), Füße schulterbreit.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 203 cm | 148 cm | Halbkreis |
+| Hantel | 197 cm (Hände) | 156 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
