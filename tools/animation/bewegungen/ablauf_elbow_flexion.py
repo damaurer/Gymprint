@@ -116,14 +116,15 @@ def _hand_cols(p, sd):
 
 
 def palm(p, sd):
-    """Weltrichtung, in die die Handfläche zeigt (Spalte 0 der Hand: rechts Handfläche, links Handrücken)."""
-    c = _hand_cols(p, sd)[0]
-    return c if sd == 'R' else [-x for x in c]
+    """Weltrichtung, in die die Handfläche zeigt (Spalte 2 der Hand ist der Handrücken; in Ruhe zeigt die Handfläche
+    nach vorn, Daumen außen)."""
+    return [-x for x in _hand_cols(p, sd)[2]]
 
 
 def grip_axis(p, sd):
     """Weltrichtung der Griffachse in der Faust, vom Zeigefinger zum kleinen Finger."""
-    return _hand_cols(p, sd)[2]
+    c = _hand_cols(p, sd)[0]
+    return c if sd == 'R' else [-x for x in c]
 
 
 def set_palm(p, sd, want):
@@ -232,7 +233,18 @@ def dumbbell(sd, kg=12.5, color='#24272F'):
     total, head, r_head, r_grip = {5: (0.28, 0.065, 0.0425, 0.016), 8: (0.31, 0.08, 0.048, 0.016), 10: (0.33, 0.09, 0.0525, 0.0165),
                                    12: (0.34, 0.098, 0.054, 0.0165), 12.5: (0.34, 0.10, 0.055, 0.0165), 14: (0.35, 0.105, 0.0575, 0.0168),
                                    20: (0.38, 0.12, 0.065, 0.017)}[kg]
-    return CA['db_in_hand'](sd, total, head, r_head, r_grip, color)
+    from ablauf_lib import on
+    from lib import _skeleton
+    sk = _skeleton()['hand' + sd]
+    h = [sk['m'][i][3] for i in range(3)]
+    g = [h[i] + 0.45 * (sk['tail'][i] - h[i]) for i in range(3)]
+    ax = [sk['m'][i][0] for i in range(3)]                             # Griffachse: Zeigefinger zu kleinem Finger
+
+    def at(d):
+        return on('hand' + sd, [g[i] + d * ax[i] for i in range(3)])
+    a = total / 2
+    return [G.rohr(at(-a + head), at(a - head), r_grip, '#8A8F99', 1.0),
+            G.rohr(at(-a), at(-a + head), r_head, color), G.rohr(at(a - head), at(a), r_head, color)]
 
 
 # ---------- Zeitverlauf ----------
@@ -639,7 +651,7 @@ def sz_twist(p, deg=SZ_TILT, sides='RL'):
     for sd in sides:
         sx = 1 if sd == 'L' else -1
         e, w = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
-        p = turn_about(p, ['forearm' + sd, 'hand' + sd], [w[i] - e[i] for i in range(3)], -sx * deg)
+        p = turn_about(p, ['forearm' + sd, 'hand' + sd], [w[i] - e[i] for i in range(3)], sx * deg)
     return p
 
 
@@ -837,7 +849,7 @@ def bw_pose(flex):
         p = CA['arm_exact'](p, sd, [sx * BW_HALF, BW_BAR_Y, BW_BAR_Z], [sx * 0.2, feet[1], feet[2] - 0.3])
         e, w = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
         c = _cross(_n([w[i] - e[i] for i in range(3)]), [1.0, 0.0, 0.0])
-        p = set_palm(p, sd, c if _dot(c, feet) > 0 else [-x for x in c])
+        p = set_palm(p, sd, c if _dot(c, feet) < 0 else [-x for x in c])        # Untergriff: zum Kopf
     return p
 
 
@@ -2779,7 +2791,7 @@ RPC_R, RPC_D = 0.165, 0.025
 def rpc_pose(v, flex):
     p = bc_pose(v, half=RPC_R, flex=flex, turn=180.0, fwd0=15.0)          # Scheibe frei vor den Oberschenkeln
     n = palm(p, 'R')
-    c = [p['BBx'], p['BBy'], p['BBz']]
+    c = [p['BB' + k] + (RPC_D / 2 + 0.013) * n[i] for i, k in enumerate('xyz')]       # Scheibe liegt an der Handfläche
     out = dict(p)
     for k, sg in (('PA', 1), ('PB', -1)):
         out.update({k + 'x': round(c[0] + sg * RPC_D / 2 * n[0], 4), k + 'y': round(c[1] + sg * RPC_D / 2 * n[1], 4),
@@ -3199,7 +3211,7 @@ CCS_FLEX = 145.0
 def ccs_pose(v):
     p = curl_arm(ef_stand(20.0, 70.0, feet=CCS_FEET), 'R', CCS_FLEX * v, 0.0)
     K, H = joint(p, 'shinL'), joint(p, 'thighL')
-    t = [K[i] + 0.12 * (H[i] - K[i]) + (0.07 if i == 2 else 0.0) for i in range(3)]
+    t = [K[i] + 0.25 * (H[i] - K[i]) - (0.085 if i == 1 else 0.0) for i in range(3)]         # vorn auf dem Oberschenkel
     return CA['arm_exact'](p, 'L', t, [1.0, 0.3, 0.2])
 
 
@@ -3283,7 +3295,7 @@ PP2_R, PP2_D = 0.225, 0.03
 def pp2_pose(knee):
     p = curl_arm(ef_stand(knee), 'R', 0.0, 90.0, out=12.0)
     g = grip(p, 'R')
-    return dict(p, PLx=round(g[0] - 0.01, 4), PLy=round(g[1], 4), PLz=round(g[2] + 0.01 - PP2_R, 4))
+    return dict(p, PLx=round(g[0] + 0.01, 4), PLy=round(g[1], 4), PLz=round(g[2] + 0.01 - PP2_R, 4))
 
 
 _PP2_0 = pp2_pose(32.0)
@@ -3767,6 +3779,38 @@ mv('ex-zottman-preacher-curl', _ZP,
    props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 88), 'tol': 3}},
          'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
+
+
+# ---------- Arme anatomisch gedreht ----------
+def arme_laengs(m):
+    """Oberarm mit dem Bizeps zur Beugeseite des Ellbogens, Unterarm halb zwischen Oberarm und Hand gedreht. Richtungen und
+    Hände bleiben (armdrehung.py; dort legt arme_drehen auch die Hand fest, hier tun das curl_arm und set_palm)."""
+    import armdrehung as AD
+    from lib import _matrix
+    namen = AD._reihe(m)
+    neu = {n: dict(m['poses'][n]) for n in namen}
+    for sd, sg in (('R', 1), ('L', -1)):
+        lage, dirs, vorn, _ = AD._ellbogen(m, sd, namen)
+        if vorn is None:
+            continue
+        frei = ("'hand%s'" % sd) not in repr(m['props']) and all(
+            AD._achse(m, m['poses'][n], lage[n], sd) is None for n in namen)
+        for n in namen:
+            u, f, h = dirs[n]
+            vf = AD._mit(u, f, vorn[n])
+            vh = AD._mit(f, h, vf)
+            hand = AD.np.array(_matrix('hand' + sd, neu[n].get('hand' + sd, 0.0)))[:3, :3] @ AD.VORN
+            w = (sg * AD._winkel(vh, hand, h) + 270.0) % 360.0 - 270.0     # 0 Untergriff, −90 neutral, −180 Obergriff
+            if frei and not -190.0 < w < 30.0:          # aufgestützte Hand: Handfläche zur Unterlage statt nach außen verdreht
+                w = -180.0
+                neu[n]['hand' + sd] = AD._lage('hand' + sd, h, AD._um(h, sg * w, vh))
+            neu[n]['upperarm' + sd] = AD._lage('upperarm' + sd, u, vorn[n])
+            neu[n]['forearm' + sd] = AD._lage('forearm' + sd, f, AD._um(f, sg * w / 2, vf))
+    m['poses'].update(neu)
+
+
+for _m in M.values():
+    arme_laengs(_m)
 
 
 # ---------- Beine ohne Drehung um die eigene Achse ----------
