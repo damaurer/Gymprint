@@ -4,7 +4,7 @@ Slug `ex-plantarflexion-stretch-with-band` · Plantarflexion Stretch with Band �
 
 ## Kurzbild
 
-Plantarflexions-Dehnung mit Band: Sitz, rechtes Bein gestreckt, Band über dem Fußrücken; Fuß strecken, Zehen nach unten drücken.
+Plantarflexions-Dehnung mit Band: Sitz, rechtes Bein gestreckt, Band über dem Fußrücken und unter der Ferse durch; Fuß strecken, Zehen nach unten drücken.
 
 ## Gerät und Aufbau
 
@@ -12,7 +12,8 @@ Plantarflexions-Dehnung mit Band: Sitz, rechtes Bein gestreckt, Band über dem F
 
 ## Ausgangsposition
 
-Sitz, rechtes Bein gestreckt; Band über dem Fußrücken, Enden in den Händen.
+Sitz, rechtes Bein gestreckt, linker Fuß aufgestellt; das Band liegt über dem Fußrücken, läuft beidseits unter die Ferse und
+von dort zu den Händen (nur so zieht es die Zehen nach unten statt zum Körper).
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -36,4 +37,4 @@ Ruck.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 40 cm.
+Von rechts vorn, Höhe 75 cm: So sind Band, Fuß und beide Hände sichtbar.

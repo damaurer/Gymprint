@@ -12,7 +12,7 @@ Dehnung der Wadenbeinmuskulatur: im Sitzen den rechten Fuß in die Hand nehmen u
 
 ## Ausgangsposition
 
-Sitz; rechter Knöchel auf dem linken Knie; linke Hand hält den Unterschenkel, rechte Hand den Vorfuß.
+Sitz; rechter Knöchel auf dem linken Knie; linke Hand hält den Unterschenkel, rechte Hand liegt auf dem Rist und um die Außenkante des Vorfußes.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Sitz; rechter Knöchel auf dem linken Knie; linke Hand hält den Unterschenkel, 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fußsohle | zeigt nach unten innen | zeigt nach oben | Drehung um die Fußachse |
+| Fußsohle | zeigt nach links | 30° weiter nach oben | Drehung um die Fußachse |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Ruckartig.
 
 ## Kamera
 
-Von vorn, Höhe 70 cm.
+Von vorn links, Höhe 105 cm, nah: die gedrehte Fußsohle ist zu sehen.

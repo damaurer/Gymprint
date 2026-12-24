@@ -8,7 +8,7 @@ Quadrizeps-Faszienrolle: Unterarmstütz in Bauchlage, Rolle unter den Oberschenk
 
 ## Gerät und Aufbau
 
-[Faszienrolle](../geraete/baelle-rollen.md) Ø 15 cm, 45 cm lang; Matte.
+[Faszienrolle](../geraete/baelle-rollen.md) Ø 14 cm, 33 cm lang; Matte.
 
 ## Ausgangsposition
 
@@ -16,14 +16,15 @@ Unterarmstütz; Rolle quer unter beiden Oberschenkeln knapp unter der Hüfte; Be
 
 ## Ablauf (ein Durchgang 4,0 s)
 
-1. **Hin (0,0–2,0 s):** Rolle wandert von unter der Hüfte bis 5 cm über den Knien (35 cm).
+1. **Hin (0,0–2,0 s):** Der Körper schiebt sich 46 cm über den festen Ellbogen zum Kopf, die Rolle rollt halb so weit und wandert
+   von unter der Hüfte bis 12 cm über den Knien (23 cm).
 2. **Zurück (2,0–4,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rolle unter dem Körper | unter der Hüfte | 5 cm über den Knien (35 cm) | entlang des Muskels |
+| Rolle unter dem Körper | unter der Hüfte | 12 cm über den Knien (23 cm) | entlang des Muskels |
 
 ## Bleibt ruhig
 

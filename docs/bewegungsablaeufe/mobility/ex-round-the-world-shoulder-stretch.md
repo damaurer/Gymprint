@@ -16,14 +16,14 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Schräg (0,0–2,0 s):** rechte Hand führt nach hinten unten, linke bleibt oben; Stab steht schräg hinter dem Kopf.
+1. **Schräg (0,0–2,0 s):** rechte Hand führt nach hinten unten, linke bleibt oben; Stab steht schräg hinter dem Kopf, der Griffabstand bleibt 120 cm (die linke Hand gibt dafür nach innen nach).
 2. **Zurück (2,0–4,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Hand | 203 cm | hinter der Schulter, 130 cm | Bogen nach hinten unten |
+| Rechte Hand | 188 cm | hinter der Schulter, 130 cm | Bogen nach hinten unten |
 
 ## Bleibt ruhig
 
@@ -35,4 +35,4 @@ Arme beugen.
 
 ## Kamera
 
-Von hinten, Höhe 150 cm.
+Von hinten, 20° nach rechts versetzt, Höhe 150 cm.

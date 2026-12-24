@@ -36,4 +36,4 @@ Ruckartig.
 
 ## Kamera
 
-Von vorn, Höhe 70 cm.
+Von vorn leicht rechts, Höhe 135 cm: So sind Fuß und beide Hände sichtbar.
