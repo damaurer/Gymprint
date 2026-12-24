@@ -7497,3 +7497,43 @@ aok_mv('ex-side-leg-raises', _H3187,
        props=[G.quader(FLR_WAND, FLR_WAND + 0.10, -0.9, 0.9, 0.0, 2.2, '#5A6070')],
        soll={'A': {'rumpf': (0, 3), 'knieL': (0, 5)},
              'O': {'rumpf': (0, 3), 'knieR': (0, 3), 'abduktionR': (40, 3), 'becken_quer': (0, 2)}})
+
+
+# ---------- #3188 Dehnung in Seitlage am Boden ----------
+# Linke Seitlage, der Kopf liegt auf dem gestreckten linken Arm. Der rechte Arm schwingt von der Hüfte im Halbkreis über den
+# Kopf, der rechte Fuß schiebt gestreckt nach hinten; Rumpf und Bein bilden einen flachen Bogen nach hinten.
+def h3188_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    p = SR['dls_body']()
+    for b in (CF['UPPER'], CF['UPPER'][1:]):
+        p = turn_about(p, ['spine'] + b if b is CF['UPPER'] else b, [0.0, 0.0, 1.0], 9.0 * e)
+    H = np.array(joint(p, 'thighL'))
+    p = aok_bein(p, 'L', H + np.array([-math.sqrt(CBS_BEIN_L ** 2 - 0.05 ** 2 - (H[2] - 0.075) ** 2), -0.05, 0.075 - H[2]]),
+                 (0.0, -1.0, 0.0), 35.0)
+    H = np.array(joint(p, 'thighR'))
+    y = 0.15 + 0.15 * e
+    p = aok_bein(p, 'R', H + np.array([-math.sqrt(WDW_BEIN ** 2 - y ** 2 - (H[2] - 0.085) ** 2), y, 0.085 - H[2]]),
+                 (0.0, -1.0, 0.0), 35.0 + 10.0 * e)
+    S = np.array(joint(p, 'upperarmR'))
+    w = math.radians(180.0 - 167.0 * e)
+    d = np.array([math.cos(w), 0.16 * e, math.sin(w)])
+    d /= np.linalg.norm(d)
+    m = math.sin(math.pi * e)
+    return aok_arm(p, 'R', S + 0.600 * d, d - np.array([0.0, 0.0, 0.15 * e * e]),
+                   np.array([0.0, -m, 0.0]) + (1 - m) * np.array([0.0, 0.0, -1.0]), (0.0, 0.6 * (1 - e), 1.0))
+
+
+_H3188, _H3188_KEYS = mob_halten(h3188_pose)
+aok_mv('ex-side-lying-floor-stretch', _H3188,
+       ('Linke Seitlage auf der Matte, der Kopf liegt auf dem gestreckten linken Arm; linkes Bein lang, rechtes Bein gestreckt '
+        'hinter dem linken, rechte Hand an der Hüfte.',
+        {'U18': 'Der rechte Arm geht im Halbkreis nach oben, der rechte Fuß schiebt nach hinten.',
+         'O': 'Der rechte Arm streckt über den Kopf, der Körper bildet einen flachen Bogen; halten, Dehnung an der rechten Seite.',
+         'D132': 'Arm und Bein langsam zurück.'},
+        'Seitlage, Kopf auf dem Arm.', 'Rumpf rollt.'),
+       seq_of(_H3188_KEYS), {'cam': [-0.1, -0.8, 2.90], 'target': [0.0, 0.0, 0.12], 'lens': 34, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.0), 'x')],
+       soll={'A': {'knieR': (0, 5), 'knieL': (0, 5)}, 'O': {'knieR': (0, 5), 'knieL': (0, 5), 'ellbogenR': (15, 12)},
+             'Weg': {'hueftL': ('A', 'O', (0, 0, 0))}})
