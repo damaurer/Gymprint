@@ -4028,3 +4028,76 @@ mv('ex-shoulder-press-on-machine', _SPM,
                        {'L': mop_bearing(1), 'R': mop_bearing(-1)}),
    soll={'A': {'griffR': {'xyz': (None, None, 117), 'tol': 2}},
          'O': {'ellbogenR': (10, 3), 'ellbogenL': (10, 3)}})
+
+
+# ---------- #3408 Frontdrücken an der Multipresse ----------
+# Hantelbank Lehne 85°, Sitz 15° (CX sit85: Schultergelenke 104 cm, Knie 90°) in der Multipresse; Obergriff 50 cm. Die
+# Führung hält die Stange senkrecht vor dem Gesicht (so weit vor den Schultergelenken, dass sie den zurückgeneigten
+# Helm frei passiert). Oben 10° vor der Streckung, unten 120 cm vor der vorderen Schulter. Der Kopf neigt sich unten
+# zurück und kommt nach vorn, sobald die Stange über dem Helm ist.
+SMP_GX = 0.25
+SMP_DY = -0.15
+SMP_LOW = 1.20
+SMP_HEAD = 20.0
+SMP_BEND = 10.0
+_SMP_P = CX['sit85']()
+_SMP_S = [joint(_SMP_P, 'upperarm' + sd) for sd in 'LR']
+SMP_Y = round((_SMP_S[0][1] + _SMP_S[1][1]) / 2 + SMP_DY, 4)
+
+
+def _smp_reach(x0, sd):
+    sx, S = (1, _SMP_S[0]) if sd == 'L' else (-1, _SMP_S[1])
+    l1 = CX['_blen']('upperarm' + sd)
+    l2 = CA['_arm_len'](sd) - l1
+    L = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(SMP_BEND)))
+    dx = x0 + sx * SMP_GX - S[0]
+    return S[2] + math.sqrt(L * L - dx * dx - (SMP_Y - S[1]) ** 2)
+
+
+def _smp_top():
+    lo, hi = -0.05, 0.05
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if _smp_reach(m, 'L') > _smp_reach(m, 'R') else (lo, m)
+    m = (lo + hi) / 2
+    return m, min(_smp_reach(m, 'L'), _smp_reach(m, 'R'))
+
+
+SMP_X0, SMP_TOP = _smp_top()
+
+
+def smp_pose(e):
+    """e = 0 oben (Ellbogen 10°) … 1 unten (120 cm vor der Schulter)."""
+    e = round(e, 4)
+    z = SMP_TOP + (SMP_LOW - SMP_TOP) * e
+    x0 = SMP_X0 * (1 - e)
+    t = min(1.0, max(0.0, (1.40 - z) / 0.12))
+    a = math.radians(SMP_HEAD * (3 * t * t - 2 * t ** 3))
+    p = dict(_SMP_P, head=dir_to('head', [0.0, math.sin(a), math.cos(a)]))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [x0 + sx * SMP_GX, SMP_Y, z], [sx * 1.0, -0.45, -0.5])
+    return dict(p, BBx=x0, BBy=SMP_Y, BBz=z)
+
+
+def smp_props():
+    return (G.multipresse(SMP_Y, 'BB', scheiben=1) + G.hantelbank(85, 15, (0.0, 0.44)))
+
+
+_SMP, _SMP_KEYS = _updown(smp_pose, 34, 5, 24)
+_SMP['P'] = smp_pose(0.0)
+_SMP_KEYS = _SMP_KEYS + [('P', 9)]
+mv('ex-shoulder-press-on-multi-press', _SMP,
+   ('Hantelbank Lehne 85°, Sitz 15° in der Multipresse, Rücken an der Lehne, Füße flach, Knie 90°; Obergriff 50 cm, '
+    'Stange aus den Haken gedreht senkrecht vor dem Gesicht, oben %d cm, Ellbogen 10° gebeugt.' % round(SMP_TOP * 100),
+    {'U7': 'Senken: Stange senkrecht in der Führung vor dem Gesicht nach unten, Kopf leicht zurück.',
+     'O': 'Unten: Stange auf 120 cm vor der vorderen Schulter, Ellbogen unter der Stange.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken: senkrecht nach oben, bis die Ellbogen nur noch 10° gebeugt sind; Kopf wieder gerade.',
+     'P': 'Oben kurz halten, nicht durchstrecken.'},
+    'Rücken an der Lehne.',
+    'Durchstrecken; Hohlkreuz.'),
+   seq_of(_SMP_KEYS),
+   {'cam': [-2.4, -1.6, 1.40], 'target': [0.0, 0.0, 1.20], 'lens': 30},
+   props=smp_props(),
+   soll={'A': {'ellbogenR': (10, 3), 'knieR': (90, 3)},
+         'O': {'griffR': {'xyz': (None, None, 120), 'tol': 2}}})

@@ -3504,7 +3504,7 @@
   "motion": "a-shoulder-press-on-machine"
  },
  "ex-shoulder-press-on-multi-press": {
-  "motion": "m-smith-press-seat"
+  "motion": "a-shoulder-press-on-multi-press"
  },
  "ex-shoulder-press-with-bands": {
   "motion": "m-band-press-stand"
