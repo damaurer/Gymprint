@@ -1396,7 +1396,7 @@
   "motion": "a-elevated-cable-rows"
  },
  "ex-elevated-prayer-stretch": {
-  "motion": "m-prayer-bench"
+  "motion": "a-elevated-prayer-stretch"
  },
  "ex-elliptical-trainer": {
   "motion": "a-elliptical-trainer"
@@ -1420,7 +1420,7 @@
   "motion": "a-external-rotation"
  },
  "ex-external-rotation-stretch": {
-  "motion": "m-ext-rot-seated"
+  "motion": "a-external-rotation-stretch"
  },
  "ex-external-rotation-with-band": {
   "motion": "a-external-rotation-with-band"
@@ -1429,13 +1429,13 @@
   "motion": "a-external-rotation-with-cable"
  },
  "ex-extreme-lat-stretch": {
-  "motion": "m-dead-hang"
+  "motion": "a-extreme-lat-stretch"
  },
  "ex-extreme-pec-stretch": {
-  "motion": "m-pec-db-bench"
+  "motion": "a-extreme-pec-stretch"
  },
  "ex-extreme-shoulder-stretch": {
-  "motion": "m-db-press-bottom"
+  "motion": "a-extreme-shoulder-stretch"
  },
  "ex-ez-bar-curl": {
   "motion": "m-curl-stand"
@@ -1510,7 +1510,7 @@
   "motion": "a-fly-with-dumbbells-decline-bench"
  },
  "ex-foam-roller-gluteus": {
-  "motion": "m-roll-glute"
+  "motion": "a-foam-roller-gluteus"
  },
  "ex-foam-roller-upper-back": {
   "motion": "m-roll-upper-back-hands"

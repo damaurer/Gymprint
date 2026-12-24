@@ -2707,3 +2707,41 @@ aok_mv('ex-elbows-back', _ELB,
         'Kopf.', 'Kopf nach vorn.'),
        seq_of(_ELB_KEYS), {'cam': [-1.5, -1.9, 2.00], 'target': [0.0, 0.0, 1.48], 'lens': 58},
        soll={'A': {'rumpf': (4, 3)}, 'O': {'rumpf': (-5, 3)}, 'Weg': {'ellbogenR': ('A', 'O', (None, -35, None))}})
+
+
+# ---------- #3087 Erhöhte Gebetsdehnung ----------
+# Rumpf und Ellbogen wie bei #3055 (bcb_pose), aber nur bis zur Brusthöhe 35 cm; die Handflächen bleiben zusammen, die
+# Finger zeigen anfangs nach oben, dann klappen die Unterarme weiter bis über den Nacken Richtung Schultern.
+EPS_WEIT = 0.90
+
+
+def eps_pose(e):
+    import numpy as np
+    import armdrehung as A
+    e = round(e, 4)
+    p = bcb_pose(EPS_WEIT * e)
+    k = max(0.0, 2 * e - 1.0)                     # erst wenn der Kopf vorbei ist, klappen die Hände weiter zum Nacken
+    w = math.radians(-47.0 + 88.0 * e + 27.0 * k * k * (3 - 2 * k))
+    s_ = np.array([0.0, math.sin(w), math.cos(w)])
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, E = np.array(joint(p, 'upperarm' + sd)), np.array(joint(p, 'forearm' + sd))
+        u, quer = A._norm(E - S), 0.17 - 0.011
+        v = A._norm(np.array([-sx * quer, 0, 0]) + math.sqrt(CX['_blen']('forearm' + sd) ** 2 - quer ** 2) * s_)
+        p['upperarm' + sd] = A._lage('upperarm' + sd, u, A._norm(v - (v @ u) * u))
+        p['forearm' + sd] = A._lage('forearm' + sd, v, A._norm(-u + (u @ v) * v))
+        p['hand' + sd] = A._lage('hand' + sd, s_, np.array([-sx, 0.0, 0.0]))
+    return p
+
+
+_EPS, _EPS_KEYS = mob_halten(eps_pose)
+aok_mv('ex-elevated-prayer-stretch', _EPS,
+       ('Kniestand vor der quer stehenden Flachbank, Ellbogen schulterbreit auf dem Polster, Handflächen zusammen, Finger '
+        'nach oben.',
+        {'U21': 'Die Hüfte schiebt nach hinten, die Brust sinkt; die Hände klappen zu den Schultern.',
+         'O': 'Brust tief, Kopf zwischen den Armen, Hände über dem Nacken; halten, Dehnung in Trizeps und Latissimus.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Ellbogen auf der Bank, Rücken gerade.', 'Hohlkreuz.'),
+       seq_of(_EPS_KEYS),
+       {'cam': [-2.9, -0.5, 0.60], 'target': [0.0, -0.15, 0.42], 'lens': 36, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.15), 'y')] + G.flachbank(0.0, BCB_KANTE - 0.145, laengs='x'),
+       soll={'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
