@@ -3151,10 +3151,10 @@
   "motion": "m-curl-stand"
  },
  "ex-reverse-fly-standing": {
-  "motion": "m-cable-tywl"
+  "motion": "a-reverse-fly-standing"
  },
  "ex-reverse-flyes-with-external-rotation": {
-  "motion": "m-reverse-fly-incline"
+  "motion": "a-reverse-flyes-with-external-rotation"
  },
  "ex-reverse-grip-bent-over-rows": {
   "motion": "a-reverse-grip-bent-over-rows"
@@ -3169,7 +3169,7 @@
   "motion": "a-reverse-lunge"
  },
  "ex-reverse-machine-flyes": {
-  "motion": "m-reverse-pec-deck"
+  "motion": "a-reverse-machine-flyes"
  },
  "ex-reverse-nordic-curl": {
   "motion": "a-reverse-nordic-curl"
@@ -3188,7 +3188,7 @@
   "motion": "a-reverse-sled-drag"
  },
  "ex-reverse-snow-angel": {
-  "motion": "m-reverse-snow-angel"
+  "motion": "a-reverse-snow-angel"
  },
  "ex-reverse-triceps-bench-press": {
   "motion": "a-reverse-triceps-bench-press"
@@ -3342,7 +3342,7 @@
   "motion": "m-tri-kickback-seated"
  },
  "ex-seated-bent-over-rear-delt-raise": {
-  "motion": "m-rear-raise-seat75"
+  "motion": "a-seated-bent-over-rear-delt-raise"
  },
  "ex-seated-bent-over-two-arm-dumbbell-triceps-extension": {
   "motion": "m-tri-kickback-seated"

@@ -3613,3 +3613,21 @@ mv('ex-rearfly', _RFL,
    soll={'A': {'knieR': (20, 2), 'rumpf': (75, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 40), 'tol': 2}},
          'O': {'rumpf': (75, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 99), 'tol': 3},
                'griffL': {'xyz': (None, None, 99), 'tol': 3}}})
+
+
+# ---------- #3313 Reverse Fly stehend ----------
+# Wie #3253, aber Rollen auf Brusthöhe (130 cm), 50 cm vor der Schulterlinie: Die gekreuzten Seile steigen leicht zu den
+# Händen an, die Arme bleiben auf Schulterhöhe (141 cm).
+griffseite.FLAECHE['reverse-fly-standing'] = griffseite.FLAECHE['cable-rear-delt-fly']
+_RFS, _RFS_KEYS = _updown(crf_pose, 24, 10, 48)
+mv('ex-reverse-fly-standing', _RFS,
+   ('Stand mittig zwischen zwei Kabeltürmen, Füße hüftbreit, Knie locker, Rumpf aufrecht; Rollen auf Brusthöhe (130 cm), '
+    '50 cm vor der Schulterlinie. Linke Hand am rechten Seil, rechte am linken, Einhandgriffe, Daumen oben; Arme '
+    'waagrecht vor der Brust gekreuzt, Ellbogen 10°.',
+    {'O': 'Öffnen: Arme waagrecht nach außen in ein T, Schulterblätter zusammen; kurz halten.',
+     'D74': 'Langsam zurück, bis die Hände wieder gekreuzt sind.'},
+    'Rumpf, Ellbogen 10°.', 'Ellbogen beugen.'),
+   seq_of(_RFS_KEYS), {'cam': [-1.9, 2.3, 2.20], 'target': [0.0, -0.10, 1.10], 'lens': 30},
+   props=kreuz_props(crf_pose(0.0), (1.31, 1.29), CRF_ROLLE_Y),
+   soll={'A': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'rumpf': (0, 3)},
+         'O': {'ellbogenR': (10, 2), 'griffR': {'xyz': (None, None, 141), 'tol': 3}, 'griffL': {'xyz': (None, None, 141), 'tol': 3}}})
