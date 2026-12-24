@@ -4507,7 +4507,7 @@
   "motion": "a-weighted-step-ups"
  },
  "ex-wide-grip-barbell-bench-press": {
-  "motion": "m-bench-press-wide"
+  "motion": "a-wide-grip-barbell-bench-press"
  },
  "ex-wide-grip-decline-barbell-bench-press": {
   "motion": "m-decline-press-wide"

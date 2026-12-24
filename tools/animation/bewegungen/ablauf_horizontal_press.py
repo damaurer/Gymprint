@@ -6113,3 +6113,35 @@ mv('ex-weighted-push-ups', _SPU,
    seq_of(_SPU_KEYS),
    {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32},
    props=wpp_plate())
+
+
+# ---------- #3034 Breites Langhantel-Bankdrücken ----------
+# Aufbau wie #2917 (bp_*: Flachbank im Rack, Knie 90°), Obergriff 85 cm, 60 kg. Oben über bp_level_top (beide Arme
+# gestreckt, Stange 109 cm über den Schultergelenken). Bei 85 cm Griff können die Unterarme unten nicht senkrecht unter
+# den Händen stehen (Oberarm zu kurz, bp_bottom_y hat keine Lösung): die Stange sinkt in J-Form 12 cm Richtung Füße auf
+# die Brustmitte (70 cm), die Ellbogen zeigen nach außen unten, Oberarme 69–70° vom Rumpf abgespreizt (Ellbogen 38 cm,
+# neben der Bank), Ellbogen 115° gebeugt.
+WGB_GX = 0.425
+WGB_LOW = 0.70
+WGB_YB = round(bp_shoulders(_BP_P)[1] - 0.12, 4)
+
+
+def wgb_pose(e):
+    e = round(e, 4)
+    return bp_arms(_BP_P, bp_bar_level(_BP_P, WGB_GX, e, low=WGB_LOW, yb=WGB_YB), WGB_GX, WGB_YB, low=WGB_LOW)
+
+
+_WGB, _WGB_KEYS = _updown(wgb_pose, 34, 5, 24)
+_WGB['P'] = wgb_pose(0.0)
+_WGB_KEYS = _WGB_KEYS + [('P', 9)]
+mv('ex-wide-grip-barbell-bench-press', _WGB,
+   ('Rückenlage auf der Flachbank im Rack, Augen unter der Stange; Füße flach, Knie 90°; Gesäß, Schulterblätter und '
+    'Hinterkopf auf der Bank; Obergriff 85 cm, Stange 60 kg ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange leicht schräg zur Brustmitte (70 cm), Ellbogen 70° abgespreizt nach außen unten.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Gesäß auf der Bank, Füße, Schulterblätter.',
+    'Stange prallt von der Brust; Gesäß hebt ab; Ellbogen 90° abgespreizt.'),
+   seq_of(_WGB_KEYS),
+   {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
+   props=bp_props(_BP_P, bp_top(_BP_P, BPG_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
