@@ -3439,3 +3439,9 @@ h3103_mv('ex-head-tilts', (0.0, -1.0, 0.0), 12.0, 28.0,
           {'OR': 'Kopf 40° zur rechten Schulter geneigt; halten.', 'M': 'Zurück zur Mitte.',
            'OL': 'Kopf 40° zur linken Schulter geneigt; halten, danach zur Mitte.'},
           'Schultern unten.', 'Schulter zieht hoch.'))
+# ---------- #3104 Kopf drehen ----------
+h3103_mv('ex-head-turns', (0.0, 0.0, -1.0), 25.0, 45.0,
+         (H3103_START,
+          {'OR': 'Kopf 70° nach rechts gedreht; halten.', 'M': 'Zurück zur Mitte.',
+           'OL': 'Kopf 70° nach links gedreht; halten, danach zur Mitte.'},
+          'Schultern.', 'Kopf neigt.'))
