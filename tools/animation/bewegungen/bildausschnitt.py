@@ -51,10 +51,29 @@ def _achsen(cam, ziel):
     return v, r, [r[1] * v[2], -r[0] * v[2], r[0] * v[1] - r[1] * v[0]]
 
 
-def bildausschnitt(m):
-    """Setzt 'target' und 'lens' der Bewegung m neu."""
+def _baelle(m, pose):
+    """[(Mittelpunkt, Halbmesser)] der großen Bälle (Gymnastikball); er gehört ganz ins Bild."""
+    return [([pose.get(q['pt'] + c, 0.0) for c in 'xyz'] if q.get('pt') else list(q['loc']), q['r'])
+            for q in m['props'] if q['t'] == 'ball' and q.get('r', 0.0) > 0.2 and (q.get('pt') or 'loc' in q)]
+
+
+def baelle_im_bild(m):
+    """Liegen alle großen Bälle in allen Posen im Bild?"""
+    v, r, u = _achsen(m['cam'], m['target'])
+    halb = SENSOR / m.get('lens', 50) / 2
+    for pose in m['poses'].values():
+        for p, rad in _baelle(m, pose):
+            d = [p[i] - m['cam'][i] for i in range(3)]
+            t = sum(d[i] * v[i] for i in range(3))
+            if any(abs(sum(d[i] * a[i] for i in range(3))) + rad > halb * t for a in (r, u)):
+                return False
+    return True
+
+
+def bildausschnitt(m, mit_ball=False):
+    """Setzt 'target' und 'lens' der Bewegung m neu; mit_ball: große Bälle ganz ins Bild, notfalls weiter als vorgegeben."""
     cam, ziel, weit = m['cam'], list(m['target']), m.get('lens', 50)
-    punkte = [p for pose in m['poses'].values() for p in _bewegte_punkte(m, pose)]
+    punkte = [p for pose in m['poses'].values() for p in _bewegte_punkte(m, pose) + (_baelle(m, pose) if mit_ball else [])]
     abstand = math.dist(cam, ziel)
     for _ in range(6):
         v, r, u = _achsen(cam, ziel)
@@ -71,5 +90,5 @@ def bildausschnitt(m):
         ziel = [cam[i] + abstand * (v[i] + mx * r[i] + my * u[i]) for i in range(3)]
     spanne = max(g[1] - g[0] for g in grenzen)
     lens = min(FUELLUNG * SENSOR / spanne, weit * HOECHSTENS)
-    if lens > weit:
+    if lens > weit or mit_ball:
         m['target'], m['lens'] = [round(c, 3) for c in ziel], round(lens, 1)

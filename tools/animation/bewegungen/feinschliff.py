@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from ablauf_lib import ROOT0
-from bildausschnitt import bildausschnitt
+from bildausschnitt import baelle_im_bild, bildausschnitt
 from lib import BONES, _angles, _lerp_pose, _matrix, _rest_dir, feet_on_floor, fk, hands_on_floor
 
 SOHLE = 0.043              # Die Abläufe rechnen mit dem Sprunggelenk 8,8 cm über der Sohle, am Modell sind es 4,5 cm
@@ -97,7 +97,7 @@ def beine_gerade(m):
                 if R @ v0 @ v1 < math.cos(math.radians(ROLLT)):
                     schief.add(sd)
     wege = [w for a, b, _, *via in m['seq'] for weg in ([a, *(via[0] if via else []), b],) for w in zip(weg, weg[1:]) if w[0] != w[1]]
-    for sd in schief:
+    for sd in sorted(schief):
         kette = [n for n in (b + sd for b in ('thigh', 'shin', 'foot')) if n not in fest]
         alt, besser = (max((_rollung(n, q[a], q[b]) for a, b in wege for n in kette), default=0.0) for q in (posen, neu))
         if besser <= max(alt + 5.0, ROLLT):              # nur wenn das Bein danach nicht stärker umschlägt als vorher
@@ -176,6 +176,8 @@ def schleifen(mid, m):
     kuerzen(m)
     m['sole'] = SOHLE
     bildausschnitt(m)
+    if not baelle_im_bild(m):
+        bildausschnitt(m, mit_ball=True)
     if len(m['poses']) > DICHT and not m.get('fluss'):
         rund = m['seq'][0][0] == m['seq'][-1][1]
         m['seq'] = ohne_via(m['seq'])
