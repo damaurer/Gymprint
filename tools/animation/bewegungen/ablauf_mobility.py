@@ -4125,3 +4125,58 @@ aok_mv('ex-isometric-neck-exercise-front-and-back', _H3117,
        soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}})
 M['a-isometric-neck-exercise-front-and-back'].update(cam=[-2.6, -0.9, 1.65], target=[0.0, -0.03, 1.45], lens=78)
 
+
+# ---------- #3118 Isometrische Nackenübung seitlich ----------
+# Stand. Die rechte Handfläche drückt gegen die rechte Schläfe, dann senkt sich dieser Arm und der linke hebt sich an die linke
+# Schläfe; der Kopf bleibt stehen.
+def h3118_arm(p, sd, u):
+    """u: 0 Arm hängt, 1 Handfläche an der Schläfe."""
+    import numpy as np
+    from ablauf_lib import carried
+    sx = 1 if sd == 'L' else -1
+    a = SR['srh_arm'](p, sd, [sx * 0.10, 0.0, -1.0], [-sx, 0.0, 0.0])
+    g0 = np.array(joint(a, 'hand' + sd)) + 0.45 * CX['_blen']('hand' + sd) * np.array([sx * 0.10, 0.0, -1.0]) + [0.0, 0.0, 0.01]
+    n = np.array([sx * 0.89, -0.44, 0.12])
+    g1 = np.array(carried(p, 'head', H3117_HELM)) + H3118_R * n
+    b = np.array([sx * 0.52, -0.42, 1.22])
+    g = (1 - u) ** 2 * g0 + 2 * u * (1 - u) * b + u * u * g1
+    w = math.radians(165.0 * u)
+    return aok_arm(p, sd, g, (sx * 0.10 * (1 - u), -math.sin(w), -math.cos(w)),
+                   (-sx * (1.0 - 0.11 * u), 0.44 * u * u, 0.0),
+                   (sx * (0.15 + 0.85 * u), 0.9 - 1.2 * u, -0.3))
+
+
+H3118_R = 0.172
+
+
+def h3118_pose(r, li):
+    return h3118_arm(h3118_arm(SR['srh_stand'](), 'R', round(r, 4)), 'L', round(li, 4))
+
+
+def h3118_keys():
+    """Rechts bis 2 s, Wechsel bis 3 s, links bis 5 s, Wechsel bis 6 s."""
+    def weich(t):
+        return 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = []
+    for t0, von, n in ((0, (1.0, 0.0), 'A'), (72, (0.0, 1.0), 'O')):
+        keys += [(t0, n, h3118_pose(*von)), (t0 + 48, n + '2', h3118_pose(*von))]
+        for f in range(2, 24, 2):
+            k = weich(f / 24)
+            keys.append((t0 + 48 + f, '%s%d' % ('W' if n == 'A' else 'Z', f),
+                         h3118_pose(von[0] + (von[1] - von[0]) * k, von[1] + (von[0] - von[1]) * k)))
+    return timed(keys, 144)
+
+
+_H3118, _H3118_KEYS = h3118_keys()
+aok_mv('ex-isometric-neck-exercise-sides', _H3118,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; rechte Handfläche an der rechten Schläfe, linker '
+        'Arm hängt.',
+        {'A2': 'Der Kopf drückt gegen die rechte Hand, nichts bewegt sich.',
+         'W12': 'Rechter Arm senkt sich, linke Hand geht an die linke Schläfe.',
+         'O2': 'Der Kopf drückt gegen die linke Hand, nichts bewegt sich.',
+         'Z12': 'Wechsel zurück nach rechts.'},
+        'Kopf.', 'Kopf neigt.'),
+       seq_of(_H3118_KEYS), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.32], 'lens': 60},
+       soll={'A': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}, 'O': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}})
+M['a-isometric-neck-exercise-sides'].update(cam=[0.0, -3.2, 1.60], target=[0.0, 0.0, 1.36], lens=78)
+

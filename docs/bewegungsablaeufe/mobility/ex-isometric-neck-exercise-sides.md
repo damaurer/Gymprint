@@ -12,13 +12,14 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; rechte Handfläche an der rechten Schläfe.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; rechte Handfläche an der rechten Schläfe vor dem Ohr, linker Arm hängt.
 
-## Ablauf (ein Wechsel 10,0 s)
+## Ablauf (ein Wechsel; im Clip 6,0 s)
 
-1. **Rechts drücken (0,0–4,0 s):** Kopf drückt gegen die Hand, nichts bewegt sich.
-2. **Lösen (4,0–5,0 s).**
-3. **Links (5,0–10,0 s).**
+1. **Rechts drücken (0,0–2,0 s):** Kopf drückt gegen die Hand, nichts bewegt sich.
+2. **Wechseln (2,0–3,0 s):** rechter Arm senkt sich, linke Handfläche geht an die linke Schläfe.
+3. **Links drücken (3,0–5,0 s):** Kopf drückt gegen die linke Hand.
+4. **Wechseln (5,0–6,0 s):** zurück nach rechts.
 
 ## Wege
 
@@ -36,4 +37,4 @@ Kopf neigt.
 
 ## Kamera
 
-Von vorn, Höhe 160 cm.
+Von vorn, Höhe 160 cm, nah an Kopf und Oberkörper.
