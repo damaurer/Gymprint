@@ -1307,3 +1307,60 @@ mb_mv('ex-thoracic-extension-on-foam-roller', _TXR,
       seq_of(_TXR_KEYS), {'cam': [-3.0, -0.05, 0.60], 'target': [0.0, -0.02, 0.28], 'lens': 36, 'knoechel': (0.088, 0.045)},
       props=[G.matte((0.0, 0.05), 'y'), G.rohr([-0.225, *txr_rolle(TXR_LEAN)[1:]], [0.225, *txr_rolle(TXR_LEAN)[1:]], TXR_R, '#2B2F38')],
       soll={'Weg': {'hueftR': ('A', 'O', (0, 0, 0)), 'knieR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3218 Brustwirbelsäulen-Rotation ----------
+# Vierfüßlerstand, rechte Hand am Hinterkopf. Der Oberkörper dreht um die Wirbelsäule: rechte Schulter 38° nach unten, dann 55° nach
+# oben. Die Rumpfneigung folgt so, dass der linke Stützarm gestreckt bleibt; Becken und Beine bleiben stehen.
+def thr_rumpf(w, lean):
+    from ablauf_lib import turn_about
+    p = CX['body']((0.0, 0.0, 0.50), lean, head=lean + 8.0)
+    a = math.radians(lean)
+    achse = [0.0, -math.sin(a), math.cos(a)]
+    for n, k in (('spine', 0.25), ('chest', 0.65), ('upperchest', 1.0), ('clavL', 1.0), ('clavR', 1.0), ('neck', 1.1), ('head', 1.2)):
+        p = turn_about(p, [n], achse, -w * k)
+    return p
+
+
+def thr_pose(w):
+    import numpy as np
+    from ablauf_lib import carried
+    from lib import _matrix
+    q = MO['HA']['quad_stance'](0)
+    W = np.array(joint(q, 'handL'))
+    W = np.array([W[0] - 0.02, W[1], 0.050])
+    lean = _bis(lambda x: math.dist(joint(thr_rumpf(w, 115.0 - x), 'upperarmL'), W) - (mb_lang('L') - 0.004), 0.0, 60.0)
+    p = thr_rumpf(w, 115.0 - lean)
+    for b in ('thigh', 'shin', 'foot'):
+        for sd in 'LR':
+            p[b + sd] = q[b + sd]
+    p = aok_arm(p, 'L', W, (0.05, -1.0, -0.12), (0.0, 0.0, -1.0), (0.5, 0.8, 0.0), bis=0.0)
+    m, u = np.array(_matrix('head', p['head'])), np.array(_matrix('upperchest', p['upperchest']))
+    zu = mb_weich(-w / 38.0)                        # beim Eindrehen schließt der Ellbogen nach vorn
+    return aok_arm(p, 'R', carried(p, 'head', [-0.075, 0.150, 1.60]), m @ np.array([1.0, 0.45, 0.40]), m @ np.array([0.4, -1.0, 0.0]),
+                   u @ np.array([-1.0 + 0.45 * zu, -0.25 - 0.75 * zu, 0.10 - 0.30 * zu]))
+
+
+def thr_keys():
+    def w(f):
+        if f <= 29:
+            return -38.0 * mb_weich(f / 29)
+        if f <= 67:
+            return -38.0 + 93.0 * mb_weich((f - 29) / 38)
+        return 55.0 * (1 - mb_weich((f - 67) / 29))
+    namen = {0: 'A', 29: 'U', 67: 'O'}
+    return timed([(f, namen.get(f, 'K%d' % f), thr_pose(w(f)))
+                  for f in (0, 5, 10, 15, 20, 25, 29, 34, 38, 43, 48, 53, 58, 63, 67, 72, 77, 82, 87, 92)], 96)
+
+
+_THR, _THR_KEYS = thr_keys()
+mb_mv('ex-thoracic', _THR,
+      ('Vierfüßlerstand auf der Matte, linke Hand unter der Schulter, rechte Hand am Hinterkopf, Ellbogen nach rechts.',
+       {'U': 'Der Oberkörper dreht nach links unten, der rechte Ellbogen zeigt unter der Brust zum linken Handgelenk.',
+        'O': 'Der Oberkörper dreht nach rechts oben, der Ellbogen zeigt zur Decke, der Blick folgt.',
+        'K82': 'Zurück zur Mitte.'},
+       'Becken, Knie und linke Hand.', 'Becken dreht mit.'),
+      seq_of(_THR_KEYS), {'cam': [-2.3, -2.5, 1.00], 'target': [0.0, -0.10, 0.42], 'lens': 34, 'knoechel': (0.05, 0.03)},
+      props=[G.matte((0.0, -0.15), 'y')],
+      soll={'A': {'knieR': (92, 5), 'ellbogenL': (8, 8)}, 'O': {'ellbogenL': (8, 8)},
+            'Weg': {'hueftR': ('U', 'O', (0, 0, 0)), 'griffL': ('U', 'O', (0, 0, 0))}})
