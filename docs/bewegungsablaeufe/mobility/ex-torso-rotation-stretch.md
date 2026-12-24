@@ -16,8 +16,9 @@ Stand, Füße 45 cm; Hände in den Hüften.
 
 ## Ablauf (ein Wechsel 6,0 s)
 
-1. **Links (0,0–3,0 s):** Schultern drehen 45° nach links, halten.
-2. **Rechts (3,0–6,0 s).**
+1. **Links (0,0–2,5 s):** Schultern und Kopf drehen 45° nach links, 1 s halten.
+2. **Rechts (2,5–5,0 s):** 45° nach rechts, 1 s halten.
+3. **Zurück (5,0–6,0 s).**
 
 ## Wege
 
@@ -35,4 +36,4 @@ Becken dreht mit.
 
 ## Kamera
 
-Von oben, Höhe 200 cm.
+Von vorn oben, Höhe 235 cm.

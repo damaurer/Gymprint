@@ -50,7 +50,7 @@ FLAECHE = {
     'cable-iron-cross': lambda h, sg, t: sg * np.cross(h, [0, 1.0, 0]),
 }
 MUSTER = ('horizontal_pull', 'horizontal_press', 'vertical_press', 'shoulder_raise', 'mobility')
-MODULE = tuple('ablauf_' + m for m in MUSTER)
+MODULE = tuple('ablauf_' + m for m in MUSTER) + ('ablauf_mobility2',)
 BEREICH = (-20.0, 200.0)    # so weit dreht ein Arm aus dem Untergriff
 
 

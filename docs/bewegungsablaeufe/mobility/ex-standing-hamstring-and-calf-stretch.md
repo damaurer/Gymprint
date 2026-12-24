@@ -12,11 +12,11 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Schrittstellung, rechter Fuß 40 cm vor, nur Ferse am Boden, Zehen hoch; linkes Knie 20°; Hände auf dem linken Oberschenkel.
+Schrittstellung, rechter Fuß 40 cm vor, nur Ferse am Boden, Zehen hoch; linkes Knie 20°; Rumpf 20° vor, Hände auf dem linken Oberschenkel.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Hüfte schiebt nach hinten, Oberkörper neigt 45° vor.
+1. **Einnehmen (0,0–1,5 s):** Hüfte schiebt 12 cm nach hinten, linkes Knie beugt auf 48°, Oberkörper neigt 45° vor.
 2. **Halten (1,5–5,0 s):** Dehnung hinten am rechten Bein.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Schrittstellung, rechter Fuß 40 cm vor, nur Ferse am Boden, Zehen hoch; linkes 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 115 cm | Bogen nach vorn unten |
+| Schultern | 137 cm | 119 cm | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 

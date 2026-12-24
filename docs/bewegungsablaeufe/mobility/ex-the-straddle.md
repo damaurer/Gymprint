@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Sitz am Boden; Beine gestreckt 110° gegrätscht, Zehen oben; Hände vor dem Körper am Boden.
+Sitz am Boden; Beine gestreckt 110° gegrätscht, Zehen oben; Rumpf 18° vor, Hände vor dem Körper am Boden.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 

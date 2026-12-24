@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Sitz, linkes Bein gestreckt; rechter Fuß außen neben dem linken Knie.
+Sitz, linkes Bein gestreckt; rechter Fuß außen neben dem linken Knie; linke Hand auf dem rechten Knie, rechte Hand neben dem Gesäß.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 

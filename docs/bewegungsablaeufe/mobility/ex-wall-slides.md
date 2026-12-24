@@ -23,7 +23,7 @@ Stand mit dem Rücken an der Wand; Oberarme auf Schulterhöhe, Ellbogen 90°, Ha
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 165 cm | 200 cm | an der Wand senkrecht |
+| Hände | 177 cm | 200 cm | an der Wand senkrecht |
 
 ## Bleibt ruhig
 

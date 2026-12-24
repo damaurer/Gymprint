@@ -12,7 +12,7 @@ Quadrizepsdehnung stehend mit erhöhtem Fuß: rechten Fußrücken hinten auf ein
 
 ## Ausgangsposition
 
-Stand 70 cm vor der Bank, Rücken dazu; rechter Fußrücken auf dem Polster.
+Stand 70 cm vor der Bank, Rücken dazu; rechter Fußrücken auf dem Polster, linkes Bein fast gestreckt; Hände an den Hüften.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Stand 70 cm vor der Bank, Rücken dazu; rechter Fußrücken auf dem Polster.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 90 cm | 80 cm | nach unten |
+| Hüfte | 94 cm | 91 cm | nach unten |
 
 ## Bleibt ruhig
 

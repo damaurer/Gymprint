@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Seitlage links, Gewicht auf dem Schulterblatt; linker Oberarm 90° vor dem Körper am Boden, Unterarm zeigt nach oben.
+Seitlage links, Gewicht auf dem Schulterblatt; linker Oberarm 90° vor dem Körper am Boden, Unterarm zeigt nach oben; Hüften 45° und Knie 90° gebeugt; rechte Hand am linken Handrücken.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Seitlage links, Gewicht auf dem Schulterblatt; linker Oberarm 90° vor dem Körp
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Linke Hand | über dem Ellbogen | 30 cm, vor dem Bauch | Bogen nach unten |
+| Linke Hand | über dem Ellbogen | 18 cm hoch, vor dem Bauch | Bogen nach unten |
 
 ## Bleibt ruhig
 

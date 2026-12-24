@@ -16,7 +16,7 @@ Wie [Hüftbeugerdehnung allein](ex-solo-hip-flexor-stretch.md), Hände in den H�
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Hüfte vor.
+1. **Einnehmen (0,0–1,5 s):** Hüfte 10 cm vor, linkes Knie 45°; rechtes Bein bleibt gestreckt.
 2. **Halten (1,5–5,0 s):** Dehnung vorn.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Wie [Hüftbeugerdehnung allein](ex-solo-hip-flexor-stretch.md), Hände in den H�
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 90 cm | 82 cm | schräg |
+| Hüfte | 84 cm | 83 cm, 10 cm weiter vorn | fast waagrecht nach vorn |
 
 ## Bleibt ruhig
 

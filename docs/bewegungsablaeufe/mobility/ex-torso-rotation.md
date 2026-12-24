@@ -12,12 +12,12 @@ Rumpfrotation mit Ball: im Sitz auf dem Gymnastikball, Arme vor der Brust gestre
 
 ## Ausgangsposition
 
-Sitz auf dem Ball, Füße 50 cm, Knie 90°; Arme gestreckt vor der Brust, Hände zusammen.
+Aufrechter Sitz auf dem Ball (sinkt auf 60 cm ein), Füße 50 cm, Knie 70°; Arme gestreckt vor der Brust, Hände zusammen.
 
 ## Ablauf (ein Wechsel 4,0 s)
 
 1. **Links (0,0–2,0 s):** Oberkörper und Arme drehen 60° nach links und zurück.
-2. **Rechts (2,0–4,0 s).**
+2. **Rechts (2,0–4,0 s):** spiegelbildlich.
 
 ## Wege
 
@@ -35,4 +35,4 @@ Ball rollt.
 
 ## Kamera
 
-Von oben, Höhe 200 cm.
+Von vorn oben, Höhe 205 cm.
