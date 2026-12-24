@@ -3408,3 +3408,34 @@ aok_mv('ex-hamstring-stretch', _H3102,
        seq_of(_H3102_KEYS), {'cam': [-3.3, -0.5, 0.60], 'target': [0.0, -0.05, 0.42], 'lens': 32},
        ground='clamp', props=[G.matte((0.0, 0.0), 'y')] + h3102_props(),
        soll={'A': {'knieR': (0, 3), 'knieL': (0, 3)}, 'O': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (80, 5)}})
+
+
+# ---------- Kopf im Stand: #3103 neigen, #3104 drehen ----------
+def h3103_mv(slug, achse, hals, kopf, spec):
+    """Kopf um achse: rechts (1,0 s), halten bis 2,5 s, Mitte bei 3,0 s, dann links genauso."""
+    from ablauf_lib import turn_about
+
+    def pose(k):
+        p = SR['srh_stand']()
+        for sd, sx in (('L', 1), ('R', -1)):
+            p = SR['srh_arm'](p, sd, (sx * 0.13, 0.0, -1.0), (-sx, 0.0, 0.0))
+        return turn_about(turn_about(p, ['neck', 'head'], achse, k * hals), ['head'], achse, k * kopf)
+    keys = []
+    for t0, s, n in ((0, 1, 'R'), (72, -1, 'L')):
+        for f in (0, 5, 10, 15, 20, 24, 60, 63, 66, 69):
+            k = 0.5 - 0.5 * math.cos(math.pi * f / 24) if f <= 24 else 0.5 + 0.5 * math.cos(math.pi * (f - 60) / 12)
+            name = {(0, 0): 'A', (72, 0): 'M'}.get((t0, f)) or {24: 'O' + n, 60: 'O2' + n}.get(f, '%s%d' % (n, t0 + f))
+            keys.append((t0 + f, name, pose(s * k)))
+    poses, seq = timed(keys, 144)
+    mv(slug, poses, spec, seq_of(seq), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.45], 'lens': 60},
+       soll={'A': {'rumpf': (0, 3)}, 'OR': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}, 'OL': {'schultern_quer': (0, 2)}})
+    M['a-' + slug[3:]].update(cam=[0.0, -3.2, 1.60], target=[0.0, 0.0, 1.42], lens=95)  # nah an Kopf und Schultern
+
+
+H3103_START = 'Stand hüftbreit, Knie locker, Rumpf aufrecht, Blick geradeaus; Arme hängen, Schultern tief.'
+# ---------- #3103 Kopf neigen ----------
+h3103_mv('ex-head-tilts', (0.0, -1.0, 0.0), 12.0, 28.0,
+         (H3103_START,
+          {'OR': 'Kopf 40° zur rechten Schulter geneigt; halten.', 'M': 'Zurück zur Mitte.',
+           'OL': 'Kopf 40° zur linken Schulter geneigt; halten, danach zur Mitte.'},
+          'Schultern unten.', 'Schulter zieht hoch.'))
