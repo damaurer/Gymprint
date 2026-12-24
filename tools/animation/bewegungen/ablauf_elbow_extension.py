@@ -3,7 +3,8 @@ Helfer anderer Ablauf-Module kommen über _load (nur Funktionen und Konstanten, 
 import math
 
 import geraete as G
-from ablauf_lib import ROOT0, dir_to, joint, on, rest_of, s
+from bildausschnitt import bildausschnitt
+from ablauf_lib import ROOT0, ankle_to, dir_to, joint, on, rest_of, s
 
 
 def _load(module):
@@ -1473,7 +1474,7 @@ mv('ex-dumbbell-triceps-extension', _TO,
      'A': 'Strecken bis über den Kopf; oben kurz halten.'},
     'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
    seq_of(_TO_KEYS),
-   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.35], 'lens': 40},
+   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.18], 'lens': 34},
    props=one_db_props('DB', 0.065),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
          'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 152), 'rumpf': (0, 2)}})
@@ -1572,7 +1573,7 @@ mv('ex-floor-skull-crusher', _FS,
      'A': 'Strecken bis die Arme senkrecht stehen.'},
     'Rumpf, Beine.', 'Kopf, Schultern, Becken und Füße am Boden.'),
    seq_of(_FS_KEYS),
-   {'cam': [-2.6, 0.2, 0.60], 'target': [0.0, 0.10, 0.30], 'lens': 36},
+   {'cam': [-2.6, 0.2, 0.60], 'target': [0.0, 0.10, 0.30], 'lens': 30},
    props=[G.matte((0.0, -0.20), laengs='y')] + G.sz_stange('BB', 'x', scheibe=(0.125, '#24272F')),
    soll={'A': {'ellbogenR': (0, 2), 'knieR': (90, 3), 'griffR': (None, None, 70)},
          'O': {'griffR': (None, None, 12.5), 'ellbogenR': (59, 3)}})
@@ -1830,7 +1831,7 @@ mv('ex-kettlebell-overhead-triceps-extension', _KO,
      'A': 'Strecken bis über den Kopf.'},
     'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
    seq_of(_KO_KEYS),
-   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.35], 'lens': 40},
+   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.18], 'lens': 34},
    props=kb_props(),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
          'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 155)}})
@@ -2278,7 +2279,7 @@ mv('ex-one-arm-pronated-dumbbell-triceps-extension', _PD,
      'A': 'Strecken bis über die rechte Schulter.'},
     'Rechter Oberarm, Rumpf, Beine.', 'Kopf, Schultern und Gesäß auf der Bank, Füße am Boden.'),
    seq_of(_PD_KEYS),
-   {'cam': [-1.2, -0.9, 1.80], 'target': [0.0, 0.35, 0.75], 'lens': 36},
+   {'cam': [-1.5, -1.5, 2.00], 'target': [0.0, 0.05, 0.55], 'lens': 26},
    props=G.flachbank(0.0, FB_MID) + one_db_props('DB', 0.0475),
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 120)},
          'O': {'griffR': (10, None, 80)}})
@@ -2808,7 +2809,7 @@ mv('ex-sled-overhead-triceps-extension', _SO2,
      'E': 'Ein Schritt nach vorn (links, rechts zieht nach), bis das Seil wieder gespannt ist; danach von vorn.'},
     'Oberarme, Rumpfneigung.', 'Füße am Boden (außer beim Schritt).'),
    seq_of(_SO2_KEYS),
-   {'cam': [-6.5, 1.6, 1.50], 'target': [0.0, 1.7, 0.75], 'lens': 24},
+   {'cam': [-2.3, -2.9, 1.50], 'target': [0.0, 0.4, 0.95], 'lens': 26},
    props=so2_props(),
    soll={'A': {'ellbogenR': (130, 5), 'rumpf': (20, 2)}, 'O': {'ellbogenR': (0, 3)}})
 
@@ -2921,7 +2922,7 @@ mv('ex-standing-dumbbell-triceps-extension', _SDT,
      'A': 'Strecken bis über den Kopf.'},
     'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
    seq_of(_SDT_KEYS),
-   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.35], 'lens': 40},
+   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.18], 'lens': 34},
    props=one_db_props('DB', 0.065),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
          'O': {'ellbogenR': (145, 3), 'griffR': (None, None, 148)}})
@@ -3261,7 +3262,7 @@ mv('ex-trioverhead', _TOV,
      'A': 'Strecken bis über den Kopf; oben kurz halten.'},
     'Oberarme, Rumpf (kein Hohlkreuz), Beine.', 'Füße am Boden.'),
    seq_of(_TO_KEYS),
-   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.35], 'lens': 40},
+   {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.18], 'lens': 34},
    props=one_db_props('DB', 0.065),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
          'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 152), 'rumpf': (0, 2)}})
@@ -3352,3 +3353,40 @@ mv('ex-trx-tricep-extension', _TXR,
                                                       G.SCHWARZ)] +
    G.schlingentrainer((0.0, TXR_A[0], TXR_A[1] + 0.05), stange=0),
    soll={'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (106, 3)}})
+
+
+# ---------- Sohle ----------
+# Die Abläufe setzen das Sprunggelenk 8,8 cm über die Sohle, am Modell sind es 4,5 cm: Ohne Ausgleich schwebt die Figur.
+def feet_down(m):
+    """Sitz: Füße flach auf den Boden (Sprunggelenk 8,8 cm), die Hüfte bleibt, die Knie sinken etwas unter die Hüfte."""
+    for k, p in m['poses'].items():
+        for sd in 'LR':
+            a = joint(p, 'foot' + sd)
+            p = ankle_to(p, sd, [a[0], a[1], 0.088], near=p)
+        m['poses'][k] = p
+
+
+def legs_untwisted(m):
+    """Ober-, Unterschenkel und Füße ohne Drehung um die eigene Achse (gleiche Richtungen): die Fußsohle liegt flach, statt
+    auf der Außenkante zu stehen (point und stand_on wählen bei gebeugtem Knie eine um bis zu 90° gerollte Lösung)."""
+    from lib import feet_on_floor, fk
+    for k, p in m['poses'].items():
+        p = feet_on_floor(p, ROOT0)                  # wie bauen.py, damit dort nichts mehr zu heben ist
+        r = fk(p, ROOT0)
+        m['poses'][k] = dict(p, **{n: dir_to(n, [r[n][1][i] - r[n][0][i] for i in range(3)])
+                                   for n in ('thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR')})
+
+
+for _k in ('seated-triceps-press', 'seated-bent-over-one-arm-dumbbell-triceps-extension',
+           'seated-bent-over-two-arm-dumbbell-triceps-extension'):
+    feet_down(M['a-' + _k])
+for _m in M.values():
+    legs_untwisted(_m)
+    _m['sole'] = 0.043
+for _k in ('body-tricep-press', 'body-up'):
+    M['a-' + _k]['sole'] = 0.025                     # Fußballen aufgestellt
+
+
+# ---------- Bildausschnitt ----------
+for _m in M.values():
+    bildausschnitt(_m)

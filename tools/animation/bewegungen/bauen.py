@@ -47,7 +47,9 @@ def motions(only=None):
             if mid not in spec:
                 raise SystemExit(f'{mid}: Spezifikation fehlt')
             if m.get('ground') == 'none':  # ohne Bodenkorrektur: Füße und Hände nie unter den Boden
-                fix = lambda p, an=m.get('anchor'): hands_on_floor(feet_on_floor(p, an), an)
+                # "knoechel": kleinste Höhe von Sprung- und Zehengelenk, wenn nicht die Sohle, sondern die Ferse aufliegt
+                fix = lambda p, an=m.get('anchor'), k=m.get('knoechel', (0.088, 0.045)): hands_on_floor(
+                    feet_on_floor(p, an, *k), an)
                 m = {**m, 'poses': {k: fix(p) for k, p in m['poses'].items()}}
             m = {**m, 'poses': continuous(m['poses'], m['seq'])}  # Überblendung ohne Umweg über ±180 Grad
             if m.get('ground') == 'none':

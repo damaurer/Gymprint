@@ -39,4 +39,4 @@ Rumpf beugt sich.
 
 ## Kamera
 
-Profil von rechts, Höhe 150 cm.
+Von vorn rechts 40°, Höhe 150 cm; der Schlitten steht hinten im Bild (im Profil wäre die Figur bei 3,5 m Seil zu klein).
