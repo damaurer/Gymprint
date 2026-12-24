@@ -4073,3 +4073,29 @@ mv('ex-shoulder-y-pull-cable', _SYP,
    props=kreuz_props(syp_pose(0.0), (0.12, 0.10), CYR_ROLLE_Y, last=1),
    soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
          'O': {'rumpf': (0, 3), 'griffR': {'xyz': (-13, None, 130), 'tol': 2}, 'griffL': {'xyz': (13, None, 130), 'tol': 2}}})
+
+
+# ---------- #3326 Schulterzucken mit Langhantel ----------
+# Langhantel 60 kg aus dem Rack (Stand im Rack, einen Schritt hinter den Haken), Obergriff 50 cm, Stange vor den
+# Oberschenkeln, Arme gestreckt. Der Schultergürtel hebt sich senkrecht 10 cm. 3,0 s: 0,8 hoch, 0,8 halten, 1,4 senken.
+SHB_GX, SHB_Y = 0.25, -0.12
+
+
+def shb_pose(e):
+    return OL['lb_hang'](heben(srh_stand(), [0.0, 0.0, 0.10 * round(e, 4)]), SHB_Y, SHB_GX)
+
+
+# Arme gestreckt: Handflächen zum Körper (Obergriff)
+for _s in ('shrug', 'shrugs-on-multipress'):
+    griffseite.FLAECHE[_s] = lambda h, sg, t: [0.0, -h[2], h[1]]
+_SHB, _SHB_KEYS = _updown(shb_pose, 19, 19, 34)
+mv('ex-shrug', _SHB,
+   ('Langhantel 60 kg aus dem Rack; Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern tief; Stange im '
+    'Obergriff 50 cm vor den Oberschenkeln (86 cm), Arme gestreckt.',
+    {'O': 'Hochziehen: Schultern steigen senkrecht zu den Ohren um 10 cm, Arme bleiben gestreckt; Stange 96 cm; halten.',
+     'D65': 'Senken, bis die Schultern tief hängen.'},
+    'Arme gestreckt, Kopf neutral.', 'Kreisen; Ellbogen beugen; Kopf nach vorn.'),
+   seq_of(_SHB_KEYS), {'cam': [-1.95, -3.35, 1.40], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=G.langhantel('BB', scheibe=HP['BR_PLATE']) + G.rack(0.0, -0.60, haken=0.90, ablage=0.45),
+   soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
+         'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})
