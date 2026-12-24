@@ -2905,3 +2905,47 @@ def lrm_mv(slug, up, hold, down, ruhig, nicht):
 
 
 lrm_mv('ex-lateral-raise-machine', 24, 7, 51, 'Rumpf am Polster.', 'Schultern zucken.')
+
+
+# ---------- #3295 Seitheben mit Widerstandsband ----------
+# Stand hüftbreit auf der Mitte eines leichten Bandes (rot), die Schlaufenenden liegen um die Fäuste. Bewegung wie #3270
+# (Ellbogen 15°, 15° vor der Körperebene, Griffe 85 → 138 cm); oben steht der kleine Finger etwas höher als der Daumen.
+def lrb_flaeche(h, sg, t=0.0):
+    import numpy as np
+    k = math.radians(10.0) * min(1.0, math.degrees(math.acos(max(-1.0, min(1.0, -h[2])))) / 80.0)
+    b = math.radians(DRA_VOR)
+    return math.cos(k) * schraeg_flaeche(DRA_VOR)(h, sg) + math.sin(k) * np.array([-sg * math.sin(b), math.cos(b), 0.0])
+
+
+def lrb_pose(e):
+    p = dra_pose(e)
+    return srh_hand(srh_hand(p, 'L', lrb_flaeche), 'R', lrb_flaeche)
+
+
+def lrb_props():
+    y, out = -0.07, []                             # unter der Fußmitte
+    aussen = {'L': [0.178, y, 0.008], 'R': [-0.178, y, 0.008]}
+    for sd in 'LR':
+        steg, enden = band_faust(sd)
+        out.append(steg)
+        out += [dict(G.rohr([aussen[sd][0], y + dy, 0.010], q, 0.007, BFB_BAND), frei=True)
+                for dy, q in zip((0.012, -0.012), sorted(enden, key=lambda q: -q['rest'][1]))]
+    return out + [G.rohr([aussen['L'][0], y + dy, 0.008], [aussen['R'][0], y + dy, 0.008], 0.007, BFB_BAND)
+                  for dy in (-0.012, 0.012)]
+
+
+_LRB, _LRB_KEYS = _updown(lrb_pose, 24, 7, 51)
+griffseite.FLAECHE['lateral-raise-with-bands'] = lrb_flaeche
+mv('ex-lateral-raise-with-bands', _LRB,
+   ('Stand, Füße hüftbreit auf der Mitte des Bandes, Knie locker, Rumpf aufrecht, Schultern unten; Bandenden in den Händen '
+    'neben den Oberschenkeln, Ellbogen 15° gebeugt, Handflächen zum Körper, Band leicht gespannt.',
+    {'O': 'Heben: beide Arme seitlich, 15° vor der Körperebene, bis auf Schulterhöhe (Hände 138 cm); Ellbogen etwas über '
+          'den Händen, kleiner Finger leicht höher als der Daumen; kurz halten.',
+     'D72': 'Langsam gegen das Band senken, bis die Hände wieder neben den Oberschenkeln sind.'},
+    'Füße auf dem Band.',
+    'Band rutscht.'),
+   seq_of(_LRB_KEYS), {'cam': [0.0, -3.7, 1.30], 'target': [0.0, 0.0, 0.98], 'lens': 32},
+   props=lrb_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}, 'ellbogenR': (15, 2)},
+         'O': {'griffR': {'xyz': (-76, None, 138), 'tol': 2}, 'griffL': {'xyz': (76, None, 138), 'tol': 2},
+               'ellbogenR': (15, 2)}})

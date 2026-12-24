@@ -2256,7 +2256,7 @@
   "motion": "a-lateral-raise-machine"
  },
  "ex-lateral-raise-with-bands": {
-  "motion": "m-band-lateral"
+  "motion": "a-lateral-raise-with-bands"
  },
  "ex-lateral-raises": {
   "motion": "m-lateral-raise"
