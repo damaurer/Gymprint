@@ -5452,3 +5452,52 @@ aok_mv('ex-on-your-back-quad-stretch', _H3145,
        seq_of(_H3145_KEYS), {'cam': [-2.7, -1.1, 0.95], 'target': [0.0, -0.05, 0.30], 'lens': 32, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, -0.1), 'y')],
        soll={'Weg': {'knieR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3146 Quadrizepsdehnung in Seitlage ----------
+# Linke Seitlage, der Kopf liegt auf dem gestreckten linken Arm. Das rechte Knie beugt von 60 auf 145°, die rechte Hand geht
+# vom Oberschenkel zum Fuß, fasst ihn ab 65 % des Wegs und zieht die Ferse ans Gesäß; der Oberschenkel geht 14° nach hinten.
+H3146_KNIE, H3146_HINTEN = (60.0, 146.0), (-12.0, 14.0)
+
+
+def h3146_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = SR['dls_body']()
+    H = np.array(joint(p, 'thighL'))
+    p = aok_bein(p, 'L', H + np.array([-0.80, -0.16, 0.075 - H[2]]), (0.0, -1.0, 0.0), 35.0)
+    H = np.array(joint(p, 'thighR'))
+    a = math.radians(H3146_HINTEN[0] + (H3146_HINTEN[1] - H3146_HINTEN[0]) * e)
+    t = np.array([-math.cos(a), math.sin(a), -0.05])
+    t /= np.linalg.norm(t)
+    b = math.radians(H3146_KNIE[0] + (H3146_KNIE[1] - H3146_KNIE[0]) * e)
+    q = np.array([math.sin(a), math.cos(a), 0.0])
+    s_ = math.cos(b) * t + math.sin(b) * q + np.array([0.0, 0.0, 0.03])
+    s_ /= np.linalg.norm(s_)
+    K = H + CX['_blen']('thighR') * t
+    p = aok_bein(p, 'R', K + CX['_blen']('shinR') * s_, K - H + 0.001 * np.array([0, -1.0, 0]), 25.0 + 35.0 * e)
+    f0, f1 = (np.array(x) for x in fk(p, ROOT0)['footR'])
+    f = (f1 - f0) / np.linalg.norm(f1 - f0)
+    rist = -(s_ - (s_ @ f) * f)                                   # vom Fußrücken weg zeigt nach außen
+    rist /= np.linalg.norm(rist)
+    fuss = f0 + 0.45 * (f1 - f0) - 0.045 * rist
+    lage = H + 0.16 * t + np.array([0.0, -0.01, 0.085])
+    u = min(1.0, e / 0.65)
+    u = u * u * (3 - 2 * u)
+    ziel = (1 - u) * lage + u * fuss + np.array([0.0, 0.05, 0.07]) * math.sin(math.pi * u)
+    p = aok_arm(p, 'R', ziel, (1 - u) * t + u * np.array([-0.55, 0.15, -0.75]),
+                (1 - u) * np.array([0.0, 0.0, -1.0]) + u * rist, (0.1, 1.0, 0.9))
+    p['faustR'] = round(0.65 * max(0.0, (u - 0.75) / 0.25), 3)
+    return p
+
+
+_H3146, _H3146_KEYS = mob_halten(h3146_pose)
+aok_mv('ex-on-your-side-quad-stretch', _H3146,
+       ('Linke Seitlage auf der Matte, der Kopf liegt auf dem gestreckten linken Arm; linkes Bein lang, rechtes Knie leicht '
+        'gebeugt, rechte Hand auf dem Oberschenkel.',
+        {'U18': 'Der rechte Unterschenkel klappt nach hinten, die rechte Hand fasst den Fuß.',
+         'O': 'Die Hand zieht die Ferse ans Gesäß, das Knie zeigt nach unten hinten; halten, Dehnung vorn am Oberschenkel.',
+         'D132': 'Langsam lösen, Bein und Hand zurück.'},
+        'Seitlage, Kopf auf dem Arm.', 'Knie wandert nach vorn.'),
+       seq_of(_H3146_KEYS), {'cam': [-0.2, 1.2, 2.75], 'target': [0.0, 0.0, 0.10], 'lens': 34, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.0), 'x')], soll={'O': {'knieR': (146, 4)}})
