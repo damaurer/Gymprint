@@ -1504,3 +1504,57 @@ mv('ex-cross-body-cable-y-raise', _XYR,
    props=xyr_props(),
    soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (8, 25, None), 'tol': 2}},
          'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 180), 'tol': 2}}})
+
+
+# ---------- #3260 Crucifix-Halten ----------
+# Stand hüftbreit, zwei 5-kg-Scheiben (Ø 23 cm, 2 cm) am Rand gekniffen: Finger außen, Daumen innen, Fingerspitzen 6 cm über
+# dem Rand. Gestreckte Arme in 1,0 s im Viertelkreis zur Seite auf Schulterhöhe, 3,4 s ruhig halten (im Bild 5 s statt
+# 30 s), in 0,6 s senken. Die Scheiben gehen starr mit den Händen: unten senkrecht, oben flach mit der Handfläche nach unten.
+CFX_HANG, CFX_TOP, CFX_R = 10.0, 88.0, 0.115
+
+
+def cfx_pose(p, e):
+    a = math.radians(CFX_HANG + (CFX_TOP - CFX_HANG) * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * math.sin(a), 0.0, -math.cos(a)]
+        p = srh_arm(p, sd, d, srh_seitlich(d, -sx))
+    return p
+
+
+def cfx_scheibe(sd):
+    import numpy as np
+    from lib import _skeleton
+    h0, u, q = griffseite._griffachse(sd)
+    t = np.array(_skeleton()['hand' + sd]['tail'])
+    u = (t - h0) / np.linalg.norm(t - h0)
+    n = np.cross(q, u)
+    n = n / np.linalg.norm(n) * (-1.0 if n[1] > 0 else 1.0)          # Handfläche (Ruhelage: vorn)
+    c = t + (CFX_R - 0.06) * u + 0.024 * n
+
+    def at(x, r=0.0):
+        return on('hand' + sd, [float(v) for v in c + x * n + r * u])
+    return [dict(G.rohr(at(-0.010), at(0.010), CFX_R, '#24272F'), metal=0.4),
+            dict(G.rohr(at(-0.0115), at(0.0115), 0.045, '#3A3F4A'), metal=0.4),
+            dict(G.rohr(at(-0.012), at(0.012), 0.025, '#0E0F12'))]
+
+
+def cfx_keys():
+    b = srh_stand()
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, cfx_pose(b, 0.5 - 0.5 * math.cos(math.pi * f / 24))) for f in range(0, 24, 4)]
+    keys += [(24, 'O', cfx_pose(b, 1.0)), (105, 'H', cfx_pose(b, 1.0))]
+    keys += [(105 + f, 'D%d' % f, cfx_pose(b, 0.5 + 0.5 * math.cos(math.pi * f / 15))) for f in (3, 6, 9, 12)]
+    return timed(keys, 120)
+
+
+_CFX, _CFX_KEYS = cfx_keys()
+griffseite.FLAECHE['crucifix'] = srh_seitlich
+mv('ex-crucifix', _CFX,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Arme hängen gestreckt, je eine 5-kg-Scheibe '
+    'senkrecht neben dem Oberschenkel, oben am Rand gekniffen.',
+    {'O': 'Arme gestreckt seitlich auf Schulterhöhe (T), Handflächen nach unten, Scheiben flach vor den Fingerspitzen.',
+     'H': 'Position so lange wie möglich halten, Schultern unten, weiteratmen; dann kontrolliert senken.'},
+    'Arme waagrecht, Rumpf aufrecht.', 'Hohlkreuz.'),
+   seq_of(_CFX_KEYS), {'cam': [-1.35, -3.70, 2.10], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=cfx_scheibe('L') + cfx_scheibe('R'),
+   soll={'O': {'griffR': {'xyz': (-78, None, 141), 'tol': 3}, 'griffL': {'xyz': (78, None, 141), 'tol': 3},
+               'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'A': {'ellbogenR': (0, 3)}})
