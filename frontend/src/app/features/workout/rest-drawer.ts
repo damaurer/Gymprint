@@ -90,11 +90,11 @@ export const REST_DRAWER_SWIPE_PX = 40;
     .handle {
       display: grid;
       flex: none;
-      align-content: start;
+      align-content: center;
       justify-items: center;
       gap: var(--gp-space-1);
       width: 100%;
-      min-height: 44px;
+      min-height: var(--gp-touch-training);
       margin: 0;
       padding: var(--gp-space-2) 0;
       border: 0;

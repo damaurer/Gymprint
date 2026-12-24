@@ -526,6 +526,10 @@ test.describe('Aktives Training', () => {
     await expect(countdown).toHaveText(/^(2:00|1:5\d)$/);
 
     // Die Pause fährt von unten aus; nach unten wischen lässt nur die Zeit in einer Leiste stehen, nach oben öffnet sie
+    // Trefferfläche im Training mindestens 56 px (docs/04)
+    expect((await page.getByTestId('rest-toggle').boundingBox())!.height).toBeGreaterThanOrEqual(
+      56,
+    );
     // Auch auf einem niedrigen Bildschirm bleibt der Griff erreichbar
     const size = page.viewportSize()!;
     await page.setViewportSize({ width: 360, height: 568 });
