@@ -2715,3 +2715,19 @@ mv('ex-incline-bench-reverse-fly', _DLR,
    props=[HP['_spiegel'](o) for o in G.hantelbank(30, 0.0, (-HP['ICS_PIVOT_Y'], 0.44))] + srh_db('L') + srh_db('R'),
    soll={'A': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 33), 'tol': 2}},
          'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 92), 'tol': 2}}})
+
+
+# ---------- #3291 Y-Heben mit Kurzhanteln auf der Schrägbank ----------
+# Lage und Bahn wie #3258 (Schrägbank 30°, Arme gestreckt von senkrecht in ein Y 30° nach außen und in Rumpflinie, Griffe
+# 32 → 121 cm), hier mit leichten 3-kg-Kurzhanteln.
+griffseite.FLAECHE['incline-dumbbell-y-raise'] = csd_flaeche
+mv('ex-incline-dumbbell-y-raise', _CSD,
+   ('Bäuchlings auf der Schrägbank 30°, Brust auf der Lehne, Füße breit am Boden hinter der Bank, Knie 20°; zwei leichte '
+    '3-kg-Kurzhanteln, Arme hängen gestreckt, Daumen vorn, Handflächen zueinander.',
+    {'O': 'Heben: Arme gestreckt nach vorn oben und 30° nach außen bis in Rumpflinie (Y), Daumen oben; kurz halten.',
+     'D72': 'Langsam senken, bis die Arme wieder senkrecht hängen.'},
+    'Brust auf der Lehne, Ellbogen gestreckt.', 'Kopf hebt.'),
+   seq_of(_CSD_KEYS), {'cam': [-3.5, -0.35, 1.00], 'target': [0.0, -0.25, 0.70], 'lens': 32},
+   props=HP['ics_props'](30)[:-1] + srh_db('L', 0.24, 0.06, 0.045) + srh_db('R', 0.24, 0.06, 0.045),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (60, 4), 'griffR': {'xyz': (None, None, 32), 'tol': 2}},
+         'O': {'ellbogenR': (0, 3), 'rumpf': (60, 4), 'griffR': {'xyz': (None, None, 121), 'tol': 2}}})
