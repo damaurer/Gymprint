@@ -1587,6 +1587,9 @@ def hop_poses(c):
         for f, n, p in rep:
             P['%s%d' % (n, k)] = hop_follow(shift(p, (0.0, -d * k, 0.0)), c)
             keys.append(('%s%d' % (n, k), f + per * k))
+    # Ende der Runde mit weitergezählten Hütchen, sonst wandern sie zurück auf ihre Startplätze
+    P['B3'] = hop_follow(shift(B, (0.0, -d * 3, 0.0)), c)
+    keys.append(('B3', 3 * per - 1))
     keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else 3 * per) - f) for i, (n, f) in enumerate(keys)]
     return P, keys, (zb, apex, zd)
 
@@ -2085,6 +2088,9 @@ def lc_poses():
             hx = x - LC_D * k
             P['%s%d' % (n, k)] = lc_follow(shift(p, (hx, 0.0, 0.0)), hx)
             keys.append(('%s%d' % (n, k), f + LC_PER * k))
+    # Ende der Runde mit weitergezählten Hütchen (wie hop_poses)
+    P['B3'] = lc_follow(shift(rep[0][2], (-LC_D * 3, 0.0, 0.0)), -LC_D * 3)
+    keys.append(('B3', 3 * LC_PER - 1))
     keys = [(n, (keys[i + 1][1] if i + 1 < len(keys) else 3 * LC_PER) - f) for i, (n, f) in enumerate(keys)]
     return P, keys, z
 
