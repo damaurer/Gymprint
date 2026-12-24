@@ -3141,3 +3141,14 @@ aok_mv('ex-front-leg-raises', _FLR,
        seq_of(_FLR_KEYS), {'cam': [-3.3, -0.35, 0.85], 'target': [0.0, -0.25, 0.86], 'lens': 32},
        props=[G.quader(FLR_WAND, FLR_WAND + 0.10, -1.2, 1.0, 0.0, 2.2, '#5A6070')],
        soll={'A': {'rumpf': (0, 3), 'knieL': (0, 5)}, 'O': {'knieR': (0, 3), 'rumpf': (0, 3), 'beugungR': (80, 3)}})
+
+
+# ---------- #3098 Dehnung der vorderen Halsseite ----------
+_FNS, _FNS_KEYS = mob_halten(lambda e: ctc_pose(-12.0 * e, -28.0 * e))
+mv('ex-front-neck-stretch', _FNS,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen, Blick geradeaus.',
+    {'U21': 'Der Kopf neigt langsam nach hinten, der Mund ist leicht offen.',
+     'O': 'Kopf 40° nach hinten geneigt; Mund schließen und halten, Dehnung vorn am Hals.',
+     'D132': 'Langsam zurück in die Ausgangsposition.'},
+    'Schultern, Rumpf aufrecht.', 'Ruck.'),
+   seq_of(_FNS_KEYS), dict(CTC_CAM), soll={'A': {'rumpf': (0, 4)}, 'O': {'rumpf': (0, 4)}})
