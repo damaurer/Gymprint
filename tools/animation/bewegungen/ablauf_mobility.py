@@ -4535,3 +4535,81 @@ aok_mv('ex-levator-scapulae-stretch', _H3126,
        seq_of(_H3126_KEYS), {'cam': [-2.0, -2.0, 1.20], 'target': [0.0, -0.10, 0.75], 'lens': 40},
        props=G.stuhl_vorn((0.0, 0.17)),
        soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'O': {'rumpf': (4, 4), 'schultern_quer': (0, 2)}})
+
+
+# ---------- #3127 Kamelhaltung ----------
+# Kniestand mit aufgestellten Zehen. Die Hüfte schiebt 10 cm vor, der Oberkörper legt sich Wirbel für Wirbel zurück (Anteil k gelöst),
+# bis die gestreckten Arme mit den Händen auf den Fersen stehen; der Blick geht zur Decke.
+H3127_BIEGE = (14.0, 36.0, 62.0, 72.0, 82.0, 92.0)            # Becken, Lende, Brust, obere Brust, Hals, Kopf bei k = 1
+H3127_ZEHEN = 58.0                               # Ferse gegen die flache Sohle angehoben
+
+
+def h3127_koerper(e, k):
+    from lib import torso
+    a = [-x * k for x in H3127_BIEGE]
+    t = dict(torso(a[0], spine=a[1], chest=a[2], head=a[5]), upperchest=a[3], neck=a[4], dx=0.0, dy=0.0, dz=0.0)
+    m = [(joint(t, 'thighL')[i] + joint(t, 'thighR')[i]) / 2 for i in range(3)]
+    hy = -0.10 * e
+    p = dict(t, dx=-m[0], dy=hy - m[1], dz=0.05 + math.sqrt(0.449 ** 2 - hy * hy) - m[2])
+    w = math.radians(H3127_ZEHEN)
+    f = CX['_blen']('footR') * math.cos(math.radians(8.5)) + 0.055
+    z = f * math.sin(w) + 0.088 * math.cos(w)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.10 - H[0], -H[1], 0.05 - H[2]])
+        K = joint(p, 'shin' + sd)
+        ls = CX['_blen']('shin' + sd)
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, math.sqrt(ls ** 2 - (z - K[2]) ** 2), z - K[2]])
+        p = mob_fuss(p, sd, [0.0, -math.cos(w), -math.sin(w)], [0.0, math.sin(w), -math.cos(w)])
+    return p
+
+
+def h3127_ferse(p, sd):
+    """Griffmitte der Hand auf der Ferse: über und hinter dem Sprunggelenk."""
+    F = joint(p, 'foot' + sd)
+    return [F[0], F[1] + 0.040, F[2] + 0.030]
+
+
+H3127_FINGER = (0.0, 0.75, -0.66)                # Richtung der Finger auf der Ferse (Länge 1)
+
+
+def h3127_rest(k):
+    """Fehlende Armlänge bis zum Handgelenk bei der Hand auf der Ferse; positiv = zu weit weg."""
+    p = h3127_koerper(1.0, k)
+    return max(math.dist(joint(p, 'upperarm' + sd), [z - 0.45 * CX['_blen']('hand' + sd) * h
+                                                     for z, h in zip(h3127_ferse(p, sd), H3127_FINGER)])
+               - CX['_blen']('upperarm' + sd) - CX['_blen']('forearm' + sd) for sd in 'LR')
+
+
+H3127_K = next(k / 1000 for k in range(600, 1601, 2) if h3127_rest(k / 1000) < -0.0004)
+
+
+def h3127_pose(e):
+    import numpy as np
+    from ablauf_lib import carried
+    from lib import _matrix
+    e = round(e, 4)
+    p = h3127_koerper(e, H3127_K * e)
+    m = np.array(_matrix('root', p.get('root', 0.0)))
+    w = max(0.0, min(1.0, (e - 0.10) / 0.90))
+    for sd, sx in (('L', 1), ('R', -1)):
+        a = np.array(carried(p, 'root', [sx * 0.075, 0.115, 1.02]))
+        b = np.array(h3127_ferse(p, sd))
+        bogen = np.array([sx * 0.10, 0.10, 0.0]) * 4 * w * (1 - w) * 0.6
+        finger = (1 - w) * (m @ np.array([-sx * 0.25, 0.0, -1.0])) + w * np.array(H3127_FINGER)
+        flaeche = (1 - w) * (m @ np.array([0.0, -1.0, 0.0])) + w * np.array([0.0, -0.45, -0.85])
+        p = aok_arm(p, sd, a + (b - a) * w + bogen, finger, flaeche, (sx * 0.7, 1.0, 0.1))
+    return p
+
+
+_H3127, _H3127_KEYS = mob_halten(h3127_pose)
+aok_mv('ex-looking-at-ceiling', _H3127,
+       ('Kniestand auf der Matte, Knie hüftbreit, Zehen aufgestellt, Rumpf aufrecht; Hände am unteren Rücken, Finger nach unten.',
+        {'U21': 'Die Hüfte schiebt vor, der Oberkörper legt sich Wirbel für Wirbel zurück, die Hände gehen zu den Fersen.',
+         'O': 'Hüfte 10 cm vor den Knien, Hände auf den Fersen, Brust hoch, Blick zur Decke; halten.',
+         'D132': 'Langsam zurück in den Kniestand.'},
+        'Knie und Zehen am Platz.', 'Hüfte sinkt nach hinten.'),
+       seq_of(_H3127_KEYS), {'cam': [-3.2, 0.0, 0.80], 'target': [0.0, 0.10, 0.65], 'lens': 34, 'knoechel': (0.05, 0.02)},
+       props=[G.matte((0.0, 0.15), 'y')],
+       soll={'A': {'rumpf': (0, 4)}, 'O': {'ellbogenR': (10, 10)},
+             'Weg': {'hueftR': ('A', 'O', (0, 10, None)), 'knieR': ('A', 'O', (0, 0, 0))}})
