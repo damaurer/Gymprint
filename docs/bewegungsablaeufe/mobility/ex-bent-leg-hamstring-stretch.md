@@ -12,11 +12,11 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Rückenlage, beide Beine gestreckt.
+Rückenlage, beide Beine gestreckt, Arme neben dem Körper.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** rechtes Knie zur Brust (Knie 40 cm über dem Boden, Oberschenkel 30° zur Brust), Hände hinter dem Oberschenkel.
+1. **Einnehmen (0,0–1,5 s):** die rechte Ferse gleitet heran und hebt ab, das rechte Knie geht zur Brust (Knie 48 cm über dem Boden, Oberschenkel 30° über die Senkrechte zur Brust, Knie 112° gebeugt); die Hände gehen außen herum und fassen hinter dem Oberschenkel.
 2. **Halten (1,5–5,0 s):** Dehnung im Gesäß und oben hinten im Oberschenkel.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Rückenlage, beide Beine gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | Boden | 50 cm, über der Brust | Bogen |
+| Rechtes Knie | 9 cm, am Boden | 48 cm, über dem Bauch | Bogen |
 
 ## Bleibt ruhig
 

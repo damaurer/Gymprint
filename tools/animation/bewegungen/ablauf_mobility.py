@@ -1038,3 +1038,60 @@ mv('ex-behind-head-chest-stretch', _BHC,
     'Kopf nach vorn drücken.'),
    seq_of(_BHC_KEYS), {'cam': [-1.5, -1.9, 2.10], 'target': [0.0, 0.0, 1.35], 'lens': 40},
    soll={'O': {'rumpf': (-5, 3), 'schulterR': {'xyz': (-14, -6, 145), 'tol': 2}}, 'A': {'rumpf': (4, 3)}})
+
+
+# ---------- #3051 Beinbeuger-Dehnung mit gebeugtem Bein ----------
+# Rückenlage, beide Beine gestreckt. Die rechte Ferse gleitet erst über den Boden heran, ab Oberschenkel 45° hebt der Fuß
+# ab und der Oberschenkel geht bis 120° (30° über die Senkrechte zur Brust, Knie 50 cm hoch). Die Hände gehen vom Boden
+# außen um den Oberschenkel und fassen ihn hinten.
+BLH_HUEFTE, BLH_KNIE = 120.0, 112.0
+
+
+def blh_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = KF['supine'](0.0)
+    H = joint(p, 'thighL')
+    v = [0.02, -math.sqrt(0.85 ** 2 - (H[2] - 0.09) ** 2), 0.09 - H[2]]
+    p.update(thighL=dir_to('thighL', v), shinL=dir_to('shinL', v), footL=dir_to('footL', [0.12, -0.25, 0.97]))
+    H = np.array(joint(p, 'thighR'))
+    l1, l2 = CX['_blen']('thighR'), CX['_blen']('shinR')
+
+    def knie(w):                                  # Unterschenkel unter der Waagrechten, Ferse am Boden
+        return math.degrees(math.asin(min(1.0, (H[2] + l1 * math.sin(math.radians(w)) - 0.09) / l2)))
+    w0 = -math.degrees(math.asin((H[2] - 0.09) / (l1 + l2)))
+    w = w0 + (BLH_HUEFTE - w0) * e
+    t = max(0.0, (w - 45.0) / (BLH_HUEFTE - 45.0))
+    b = w + knie(w) if w <= 45.0 else 45.0 + knie(45.0) + (BLH_KNIE - 45.0 - knie(45.0)) * t
+    th, sh = math.radians(w), math.radians(w - b)
+    d = np.array([0.0, -math.cos(th), math.sin(th)])
+    p['thighR'] = dir_to('thighR', [-0.02 * (1 - e)] + list(d[1:]))
+    p['shinR'] = dir_to('shinR', [-0.02 * (1 - e), -math.cos(sh), math.sin(sh)])
+    f = sh + math.radians(76.0 - 26.0 * math.sin(math.pi * min(1.0, w / 60.0)) if 0 < w < 60 else 76.0)
+    p['footR'] = dir_to('footR', [-0.12 * (1 - e), -math.cos(f), math.sin(f)])
+    hinten = np.array([0.0, -math.sin(th), -math.cos(th)])
+    u = max(0.0, min(1.0, (e - 0.25) / 0.75))
+    u = 0.5 - 0.5 * math.cos(math.pi * u)
+    for sd, sx, dz in (('L', 1, 0.0), ('R', -1, 0.035)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        a = S + np.array([sx * 0.13, -0.57, 0.035 - S[2]])
+        z = H + np.array([sx * 0.035, 0, 0]) + (0.24 + dz) * d + (0.095 + (0.012 if sd == 'R' else 0.0)) * hinten
+        g = a + u * (z - a) + np.array([sx * (0.10 if sd == 'R' else 0.16) * math.sin(math.pi * u), 0.0, 0.0])
+        n = np.array([-sx * 0.95 * u, -(1 - u) - 0.12 * u, 0.25 * u])
+        fl = -hinten * u + np.array([-sx * 1.2 * u * (1 - u), 0.0, -(1 - u)])
+        p = mob_hand(p, sd, g, [sx * 1.0, 0.2, 0.3 * (1 - u) - 0.1 * u], n, fl)
+    return p
+
+
+_BLH, _BLH_KEYS = mob_halten(blh_pose)
+mv('ex-bent-leg-hamstring-stretch', _BLH,
+   ('Rückenlage auf der Matte, beide Beine gestreckt, Arme neben dem Körper.',
+    {'U14': 'Die rechte Ferse gleitet heran, das Knie beugt sich.',
+     'O': 'Rechtes Knie über der Brust (50 cm hoch), beide Hände hinter dem Oberschenkel; halten, Dehnung im Gesäß und oben '
+          'hinten im Oberschenkel.',
+     'D132': 'Langsam zurück in die Ausgangsposition.'},
+    'Linkes Bein gestreckt am Boden, Kopf liegt.', 'Kopf hebt.'),
+   seq_of(_BLH_KEYS),
+   {'cam': [-3.3, -0.25, 0.50], 'target': [0.0, 0.0, 0.30], 'lens': 32}, props=[G.matte((0.0, 0.0), 'y')],
+   soll={'A': {'knieR': (0, 4), 'knieL': (0, 3)}, 'O': {'huefteR': (120, 5), 'knieR': (112, 3), 'knieL': (0, 3)},
+         'Weg': {'knieR': ('A', 'O', (None, None, 41))}})

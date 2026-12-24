@@ -408,7 +408,7 @@
   "motion": "a-bent-knee-hip-raise"
  },
  "ex-bent-leg-hamstring-stretch": {
-  "motion": "m-knee-to-chest-one"
+  "motion": "a-bent-leg-hamstring-stretch"
  },
  "ex-bent-over-cable-flye": {
   "motion": "a-bent-over-cable-flye"
@@ -474,7 +474,7 @@
   "motion": "a-black-widow-knee-slides"
  },
  "ex-blackroll": {
-  "motion": "m-roll-lat"
+  "motion": "a-blackroll"
  },
  "ex-board-press": {
   "motion": "a-board-press"
@@ -531,13 +531,13 @@
   "motion": "a-braced-squat"
  },
  "ex-brachialis-smr": {
-  "motion": "m-roll-brachialis"
+  "motion": "a-brachialis-smr"
  },
  "ex-bradford-rocky-presses": {
   "motion": "a-bradford-rocky-presses"
  },
  "ex-bretzel-stretch": {
-  "motion": "m-pretzel"
+  "motion": "a-bretzel-stretch"
  },
  "ex-bronco": {
   "motion": "a-bronco"
@@ -558,7 +558,7 @@
   "motion": "a-burpees"
  },
  "ex-butchers-block-stretch": {
-  "motion": "m-prayer-bench"
+  "motion": "a-butchers-block-stretch"
  },
  "ex-butt-lift-bridge": {
   "motion": "a-butt-lift-bridge"
