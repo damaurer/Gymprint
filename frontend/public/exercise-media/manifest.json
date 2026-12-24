@@ -2066,12 +2066,12 @@
       "webm": "clip-80abad9a-2d8b615c.webm"
     },
     "ex-carioca-quick-step": {
-      "bytes": 104040,
-      "durationMs": 5250,
-      "poster": "clip-27fe6e36-f37ec6a2.webp",
+      "bytes": 65125,
+      "durationMs": 4750,
+      "poster": "clip-a621c40e-ed250a68.webp",
       "size": 480,
-      "video": "clip-27fe6e36-ae43c451.mp4",
-      "webm": "clip-27fe6e36-8d0d9ac9.webm"
+      "video": "clip-a621c40e-62c57900.mp4",
+      "webm": "clip-a621c40e-376d01c7.webm"
     },
     "ex-cat-plank": {
       "bytes": 37851,
@@ -2090,12 +2090,12 @@
       "webm": "clip-8e3f08f4-54dc0852.webm"
     },
     "ex-catch-and-overhead-throw": {
-      "bytes": 69513,
-      "durationMs": 5000,
-      "poster": "clip-90d2bf80-192de6f5.webp",
+      "bytes": 24386,
+      "durationMs": 2208,
+      "poster": "clip-e23802a4-42927d8f.webp",
       "size": 480,
-      "video": "clip-90d2bf80-f69f78e1.mp4",
-      "webm": "clip-90d2bf80-68bbf90d.webm"
+      "video": "clip-e23802a4-e52aac49.mp4",
+      "webm": "clip-e23802a4-cad124f7.webm"
     },
     "ex-catcow": {
       "bytes": 33087,
@@ -2186,28 +2186,28 @@
       "webm": "clip-b3f3b5d8-7176b513.webm"
     },
     "ex-chest-push-from-3-point-stance": {
-      "bytes": 88245,
-      "durationMs": 5500,
-      "poster": "clip-e275b2ec-52b4eb00.webp",
+      "bytes": 43289,
+      "durationMs": 2000,
+      "poster": "clip-cc2d51dc-ba074ca8.webp",
       "size": 480,
-      "video": "clip-e275b2ec-c2451963.mp4",
-      "webm": "clip-e275b2ec-b8158c61.webm"
+      "video": "clip-cc2d51dc-18526a64.mp4",
+      "webm": "clip-cc2d51dc-4dfc28df.webm"
     },
     "ex-chest-push-multiple-response": {
-      "bytes": 89619,
-      "durationMs": 5250,
-      "poster": "clip-ade40793-7b89c056.webp",
+      "bytes": 52668,
+      "durationMs": 2417,
+      "poster": "clip-fdb95b76-b41bec16.webp",
       "size": 480,
-      "video": "clip-ade40793-f67d0d9a.mp4",
-      "webm": "clip-ade40793-d05dbb9a.webm"
+      "video": "clip-fdb95b76-4d0d2eef.mp4",
+      "webm": "clip-fdb95b76-48ddbc38.webm"
     },
     "ex-chest-push-single-response": {
-      "bytes": 89619,
-      "durationMs": 5250,
-      "poster": "clip-ade40793-7b89c056.webp",
+      "bytes": 63100,
+      "durationMs": 2000,
+      "poster": "clip-48c54499-a03b9e1f.webp",
       "size": 480,
-      "video": "clip-ade40793-f67d0d9a.mp4",
-      "webm": "clip-ade40793-d05dbb9a.webm"
+      "video": "clip-48c54499-a8a41f26.mp4",
+      "webm": "clip-48c54499-46c64383.webm"
     },
     "ex-chest-push-with-run-release": {
       "bytes": 79558,
@@ -2346,28 +2346,28 @@
       "webm": "clip-1c687189-264d4b86.webm"
     },
     "ex-clean-pull": {
-      "bytes": 89596,
-      "durationMs": 4917,
-      "poster": "clip-267b5d80-4b094c5e.webp",
+      "bytes": 54872,
+      "durationMs": 3500,
+      "poster": "clip-4fb9a9b8-3d4dd1b8.webp",
       "size": 480,
-      "video": "clip-267b5d80-fba38ec5.mp4",
-      "webm": "clip-267b5d80-3ba9fd64.webm"
+      "video": "clip-4fb9a9b8-281ff48d.mp4",
+      "webm": "clip-4fb9a9b8-2440217c.webm"
     },
     "ex-clean-shrug": {
-      "bytes": 31771,
-      "durationMs": 4667,
-      "poster": "clip-e6e0c058-1c0fe262.webp",
+      "bytes": 24450,
+      "durationMs": 2167,
+      "poster": "clip-a9fa4ef1-a09d5910.webp",
       "size": 480,
-      "video": "clip-e6e0c058-592e3750.mp4",
-      "webm": "clip-e6e0c058-6bed4210.webm"
+      "video": "clip-a9fa4ef1-2369e6f2.mp4",
+      "webm": "clip-a9fa4ef1-a6598700.webm"
     },
     "ex-cleanjerk": {
-      "bytes": 87507,
-      "durationMs": 4292,
-      "poster": "clip-22c2762c-61dcc712.webp",
+      "bytes": 96666,
+      "durationMs": 6000,
+      "poster": "clip-daaec5f7-01d80cb9.webp",
       "size": 480,
-      "video": "clip-22c2762c-3673e659.mp4",
-      "webm": "clip-22c2762c-ca360cd1.webm"
+      "video": "clip-daaec5f7-22861ca0.mp4",
+      "webm": "clip-daaec5f7-45bd0dde.webm"
     },
     "ex-clock-push-up": {
       "bytes": 64494,
@@ -2938,20 +2938,20 @@
       "webm": "clip-a4225f2f-d4675c60.webm"
     },
     "ex-depth-jump-leap": {
-      "bytes": 56101,
-      "durationMs": 3750,
-      "poster": "clip-6cac0e6f-c66b3fc0.webp",
+      "bytes": 48460,
+      "durationMs": 2000,
+      "poster": "clip-c9028711-2138caed.webp",
       "size": 480,
-      "video": "clip-6cac0e6f-855d39b1.mp4",
-      "webm": "clip-6cac0e6f-4a1c2a82.webm"
+      "video": "clip-c9028711-1c5697f6.mp4",
+      "webm": "clip-c9028711-93575f25.webm"
     },
     "ex-devil-press": {
-      "bytes": 123489,
-      "durationMs": 5833,
-      "poster": "clip-e47a02d4-4c30acc6.webp",
+      "bytes": 123300,
+      "durationMs": 5500,
+      "poster": "clip-779bfdc4-b922aeec.webp",
       "size": 480,
-      "video": "clip-e47a02d4-a7e02c84.mp4",
-      "webm": "clip-e47a02d4-89629044.webm"
+      "video": "clip-779bfdc4-0f63021d.mp4",
+      "webm": "clip-779bfdc4-c9063166.webm"
     },
     "ex-diagonal-shoulder-press": {
       "bytes": 24337,
@@ -3090,12 +3090,12 @@
       "webm": "clip-766b78a4-26e4637d.webm"
     },
     "ex-double-leg-butt-kick": {
-      "bytes": 105429,
-      "durationMs": 4750,
-      "poster": "clip-71c99ad8-e6a73b19.webp",
+      "bytes": 23575,
+      "durationMs": 1000,
+      "poster": "clip-f6c4af2a-3fafcdee.webp",
       "size": 480,
-      "video": "clip-71c99ad8-51aade2f.mp4",
-      "webm": "clip-71c99ad8-1113991b.webm"
+      "video": "clip-f6c4af2a-df0a2138.mp4",
+      "webm": "clip-f6c4af2a-8706e3ee.webm"
     },
     "ex-double-leg-calf-raise": {
       "bytes": 28218,
@@ -3106,12 +3106,12 @@
       "webm": "clip-f168bd50-7b298866.webm"
     },
     "ex-double-unders": {
-      "bytes": 93445,
-      "durationMs": 5000,
-      "poster": "clip-4e0643ba-0583b20d.webp",
+      "bytes": 127654,
+      "durationMs": 5833,
+      "poster": "clip-c1725233-f5755620.webp",
       "size": 480,
-      "video": "clip-4e0643ba-cf5d3d69.mp4",
-      "webm": "clip-4e0643ba-779655b9.webm"
+      "video": "clip-c1725233-2a69d72a.mp4",
+      "webm": "clip-c1725233-6407e059.webm"
     },
     "ex-downward-dog": {
       "bytes": 41246,
