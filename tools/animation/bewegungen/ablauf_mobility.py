@@ -1964,3 +1964,21 @@ mv('ex-chin-to-chest-stretch', _CTC,
      'D132': 'Langsam aufrichten.'},
     'Schultern, Rumpf aufrecht.', 'Rundrücken.'),
    seq_of(_CTC_KEYS), dict(CTC_CAM), soll={'A': {'rumpf': (0, 4)}, 'O': {'rumpf': (0, 4)}})
+
+
+# ---------- #3070 Kinn zurückziehen ----------
+# Der Hals kippt nach hinten, der Kopf gegengleich nach vorn: Er bleibt waagrecht und schiebt 3 cm zurück.
+def cht_pose(e):
+    from ablauf_lib import carried
+    ruhe = carried(ctc_pose(0.0, 0.0), 'head', CTC_KINN)[1]
+    w = _bis(lambda x: carried(ctc_pose(-x, x), 'head', CTC_KINN)[1] - ruhe - 0.03, 0.0, 40.0)
+    return ctc_pose(-w * e, w * e)
+
+
+_CHT, _CHT_KEYS = _updown(cht_pose, 24, 72, 24)
+mv('ex-chin-tuck', _CHT,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen, Blick geradeaus.',
+    {'O': 'Kinn 3 cm waagrecht nach hinten geschoben (Doppelkinn), Blick geradeaus; 3 s halten.',
+     'D111': 'Lösen, Kopf wieder neutral.'},
+    'Blick geradeaus, Rumpf und Schultern.', 'Kopf nickt.'),
+   seq_of(_CHT_KEYS), dict(CTC_CAM), soll={'A': {'rumpf': (0, 4)}, 'O': {'rumpf': (0, 4)}})

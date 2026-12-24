@@ -12,7 +12,7 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen, Blick geradeaus.
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
@@ -36,4 +36,4 @@ Kopf nickt.
 
 ## Kamera
 
-Profil von rechts, Höhe 160 cm.
+Profil von rechts, Höhe 160 cm, nah an Kopf und Oberkörper.
