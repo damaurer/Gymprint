@@ -16,7 +16,7 @@ Stand; rechte Hand am Henkel, Kugel hängt unter der Hand (Henkel 80 cm).
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Beugen (0,0–1,0 s):** Henkel 80 → 138 cm, Kugel hängt unter dem Handgelenk.
+1. **Beugen (0,0–1,0 s):** Henkel 80 → 129 cm (Ellbogen 119°), Kugel hängt unter dem Handgelenk, bis sie am Unterarm anliegt.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,0 s).**
 
@@ -24,7 +24,7 @@ Stand; rechte Hand am Henkel, Kugel hängt unter der Hand (Henkel 80 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Henkel | 80 cm | 138 cm | Halbkreis |
+| Henkel | 80 cm | 129 cm | Halbkreis |
 
 ## Bleibt ruhig
 

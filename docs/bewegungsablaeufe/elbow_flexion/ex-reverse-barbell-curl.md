@@ -16,7 +16,7 @@ Wie [Reverse Curls](ex-reverse-curl.md).
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s).**
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 125°, Stange 78 → 135 cm.
 2. **Halten (1,0–1,6 s).**
 3. **Senken (1,6–3,4 s).**
 
@@ -36,4 +36,4 @@ Schwung.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von vorn rechts 35°, Höhe 120 cm (im Profil zeigt die Stange auf die Kamera und verdeckt die Hände).

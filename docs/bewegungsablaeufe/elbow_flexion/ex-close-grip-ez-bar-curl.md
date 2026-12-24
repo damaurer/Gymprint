@@ -12,11 +12,12 @@ Enger SZ-Curl: SZ-Stange an den inneren Griffen; zu den Schultern beugen, 1 s ha
 
 ## Ausgangsposition
 
-Stand; Hände an den inneren Knicken (25 cm).
+Stand, Fersen 25 cm, Knie locker; Hände an den inneren Abschnitten (Griffmitten 30 cm, siehe SZ-Stange),
+Arme gestreckt, Stange 78 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s).**
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 140°, Stange im Bogen vor das Schlüsselbein (138 cm).
 2. **Halten (1,0–1,6 s).**
 3. **Senken (1,6–3,4 s).**
 
@@ -36,4 +37,4 @@ Ellbogen nach außen.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von vorn rechts 35°, Höhe 120 cm (im Profil verdecken die Scheiben Arme und Gesicht).

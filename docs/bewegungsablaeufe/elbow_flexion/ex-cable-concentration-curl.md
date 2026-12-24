@@ -9,11 +9,13 @@ Schulter beugen.
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md) quer 50 cm vor dem [Kabelzug](../geraete/kabelzug.md), Rolle tief; [Einhandgriff](../geraete/kabelzug.md).
+[Flachbank](../geraete/flachbank.md) quer, Vorderkante 60 cm vor dem [Kabelzug](../geraete/kabelzug.md), Rolle tief; [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Wie [Konzentrationscurl](ex-dumbbell-concentration-curl.md); Seil läuft schräg vom Turm zur Hand.
+Wie [Konzentrationscurl](ex-dumbbell-concentration-curl.md), aber Oberkörper 57° vor (bei 40° reicht der Oberarm
+nicht bis an den Oberschenkel); Arm hängt gestreckt, Griff 19 cm über dem Boden zwischen den Füßen; Seil läuft schräg
+vom Turm (Rolle 10 cm hoch, unter dem Griff) zur Hand.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
@@ -25,7 +27,7 @@ Wie [Konzentrationscurl](ex-dumbbell-concentration-curl.md); Seil läuft schräg
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 25 cm | 77 cm | Halbkreis |
+| Griff | 19 cm | 77 cm | Halbkreis um den Ellbogen |
 
 ## Bleibt ruhig
 
@@ -37,4 +39,4 @@ Schwung.
 
 ## Kamera
 
-Von vorn rechts 30°, Höhe 80 cm.
+Von rechts vorn 75° (der Turm vor der Bank verdeckt sonst die Figur), Höhe 90 cm.

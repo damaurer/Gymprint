@@ -17,7 +17,7 @@ Wie [Curls am oberen Kabelzug](ex-high-cable-curls.md).
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s).**
+1. **Beugen (0,0–1,0 s):** Ellbogen 145°, Griffe neben den Kopf.
 2. **Halten (1,0–1,6 s).**
 3. **Strecken (1,6–3,4 s).**
 
@@ -25,7 +25,7 @@ Wie [Curls am oberen Kabelzug](ex-high-cable-curls.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 85 cm seitlich | neben den Ohren | Halbkreis |
+| Griffe | 141 cm, 77 cm seitlich | 160 cm, 20 cm seitlich neben dem Kopf | Halbkreis um die Ellbogen |
 
 ## Bleibt ruhig
 

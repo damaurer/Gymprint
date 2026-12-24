@@ -12,11 +12,12 @@ Kurzhantelcurl in Bauchlage auf der Schrägbank: Brust auf der Lehne, Arme häng
 
 ## Ausgangsposition
 
-Wie [Spider Curl](ex-spider-curl.md), Handflächen nach vorn.
+Wie [Spider Curl](ex-spider-curl.md) (Schultergelenke 124 cm), Handflächen nach vorn; Arme 8° abgespreizt, damit sich
+die inneren Hantelköpfe nicht berühren.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Hanteln 53 → 109 cm.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 130°, Hanteln 63 → 116 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -24,7 +25,7 @@ Wie [Spider Curl](ex-spider-curl.md), Handflächen nach vorn.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 53 cm | 109 cm | Halbkreis |
+| Hanteln | 63 cm | 116 cm | Halbkreis |
 
 ## Bleibt ruhig
 
@@ -36,4 +37,4 @@ Brust hebt ab.
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Von vorn rechts 60°, Höhe 100 cm (wie Spider Curl; im Profil verdeckt die Lehne die Arme).

@@ -9,16 +9,16 @@ zur Schulter beugen und bis gestreckt senken.
 
 ## Gerät und Aufbau
 
-[Schrägbank](../geraete/schraegbank.md), Lehne 60°, Oberkante 120 cm; eine [Kurzhantel](../geraete/kurzhantel.md).
+[Schrägbank](../geraete/schraegbank.md), Lehne 60°, Oberkante 120 cm; eine [Kurzhantel](../geraete/kurzhantel.md) 10 kg.
 
 ## Ausgangsposition
 
-Stand hinter der Lehne; rechte Achsel auf der Oberkante, Oberarm liegt auf der Lehne (60° nach vorn unten); Arm gestreckt,
-Hantel 70 cm vor der Lehne.
+Stand hinter der Lehne, Knie 15°, Oberkörper 40° vor (Schultergelenk 125 cm); rechte Achsel auf der Oberkante, linke Hand hält die Oberkante; Oberarm liegt auf der Lehne (60° nach vorn unten); Arm gestreckt,
+Hantel 72 cm vor der Lehne.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** Hantel im Bogen bis 125 cm, vor die Schulter.
+1. **Beugen (0,0–1,0 s):** Ellbogen 0 → 113°, Hantel im Bogen bis 125 cm, vor die Schulter.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -26,7 +26,7 @@ Hantel 70 cm vor der Lehne.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 70 cm | 125 cm | Bogen um den Ellbogen |
+| Hantel | 72 cm | 125 cm | Bogen um den Ellbogen |
 
 ## Bleibt ruhig
 
@@ -38,4 +38,4 @@ Schwung aus den Beinen.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von vorn rechts 60°, Höhe 110 cm (im Profil verdeckt die Lehne den Arm).

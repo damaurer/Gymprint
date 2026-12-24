@@ -13,7 +13,7 @@ Kurze gerade Stange (Kurzhantelstange ohne Scheiben auf einer Seite, 1,5 kg) ode
 
 ## Ausgangsposition
 
-Sitz am Bankende; rechter Unterarm auf dem rechten Oberschenkel, Hand über dem Knie; Stange am einen Ende gefasst, steht
+Sitz am Bankende, Füße 34 cm auseinander, Oberkörper 46° vor; rechter Unterarm der Länge nach auf dem rechten Oberschenkel, Hand über dem Knie, die linke Hand hält den Unterarm; Stange am einen Ende gefasst, steht
 senkrecht nach oben (Daumen oben).
 
 ## Ablauf (eine Wiederholung je Seite 4,0 s)
@@ -39,4 +39,4 @@ Ellbogen hebt ab.
 
 ## Kamera
 
-Von vorn, Höhe 70 cm.
+Von vorn, 10° nach rechts versetzt, Höhe 80 cm.

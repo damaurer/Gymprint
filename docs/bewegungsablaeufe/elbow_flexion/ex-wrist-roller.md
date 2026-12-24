@@ -16,7 +16,7 @@ Handgelenkroller (Stab 40 cm, Ø 4 cm, Seil 140 cm) mit [Hantelscheibe](../gerae
 Stand; Arme gestreckt waagrecht vor dem Körper auf Schulterhöhe (141 cm), Hände 25 cm auseinander im Obergriff; Gewicht hängt
 am Boden auf.
 
-## Ablauf (ein Durchgang 20 s; im Clip 4 Viertel-Drehungen)
+## Ablauf (ein Durchgang 20 s; im Clip 4 Viertel-Drehungen aus der Mitte eines Durchgangs: bei 140 cm Seil unter dem Stab in 141 cm Höhe hängt die Scheibe erst nach etwa vier Vierteldrehungen frei)
 
 1. **Rechts drehen (0,0–0,6 s):** rechtes Handgelenk beugt sich von 40° gestreckt zu 40° gebeugt, Stab dreht 90° zum Körper hin;
    linke Hand lockert den Griff.
@@ -28,7 +28,7 @@ am Boden auf.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Gewicht | Boden | 141 cm, unter dem Stab | senkrecht, Stück für Stück |
+| Gewicht | Boden | 141 cm, unter dem Stab | senkrecht, Stück für Stück; im Clip Scheibenmitte 70 → 82 cm und zurück |
 | Hände | 141 cm | 141 cm | drehen am Platz |
 
 ## Bleibt ruhig

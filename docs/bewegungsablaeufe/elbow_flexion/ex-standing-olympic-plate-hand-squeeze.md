@@ -13,12 +13,12 @@ Zwei [Hantelscheiben](../geraete/hantelscheibe.md) 10 kg, Ø 45 cm.
 
 ## Ausgangsposition
 
-Stand; rechter Arm hängt; Scheiben aneinander, mit den Fingern auf der einen, dem Daumen auf der anderen Seite am oberen Rand
+Stand, Knie 32° gebeugt; rechter Arm hängt gestreckt, 12° abgespreizt; Scheiben aneinander, mit den Fingern auf der einen, dem Daumen auf der anderen Seite am oberen Rand
 gefasst (Rand 82 cm, Scheiben unten 37 cm).
 
 ## Ablauf (ein Halten je Seite 15 s; im Clip 4 s)
 
-1. **Anheben (0,0–0,8 s):** Scheiben vom Ständer 3 cm hoch.
+1. **Anheben (0,0–0,8 s):** Scheiben aus den Beinen (Knie 32 → 5°) 3 cm vom Ständer hoch.
 2. **Halten (0,8–3,4 s):** Finger und Daumen pressen; Unterarm fest.
 3. **Absetzen (3,4–4,0 s).**
 
@@ -26,7 +26,7 @@ gefasst (Rand 82 cm, Scheiben unten 37 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Scheiben | 34 cm unten | 37 cm unten | 3 cm senkrecht |
+| Scheiben | 37 cm unten | 40 cm unten | 3 cm senkrecht |
 
 ## Bleibt ruhig
 

@@ -37,4 +37,4 @@ Zurücklehnen.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von rechts vorn 65°, Höhe 120 cm (im reinen Profil zeigt die Stange auf die Kamera und ist nicht zu sehen).

@@ -13,11 +13,11 @@ bis fast gestreckt senken.
 
 ## Ausgangsposition
 
-Wie [Preacher Curl](ex-preachercurl.md); Obergriff an den inneren Knicken (25 cm).
+Wie [Preacher Curl](ex-preachercurl.md); Obergriff an den inneren Knicken (Griffmitten 30 cm, sz-stange.md).
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Beugen (0,0–1,0 s):** 75 → 115 cm.
+1. **Beugen (0,0–1,0 s):** Ellbogen 15 → 102°, Stange 84 → 126 cm.
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,4 s).**
 
@@ -25,7 +25,7 @@ Wie [Preacher Curl](ex-preachercurl.md); Obergriff an den inneren Knicken (25 cm
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 75 cm | 115 cm | Bogen |
+| Stange | 84 cm | 126 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Handgelenke knicken nach unten.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von rechts vorn 65°, Höhe 110 cm (im Profil verdecken Polster und Scheiben die Arme).

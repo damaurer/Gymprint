@@ -13,7 +13,7 @@ Stange im Untergriff; nur die Handgelenke beugen gegen den Zug.
 
 ## Ausgangsposition
 
-Sitz mit Blick zum Turm, Oberschenkel waagrecht (55 cm); Unterarme auf den Oberschenkeln, Handgelenke 3 cm über den Knien;
+Sitz am Bankende mit Blick zum Turm, Füße 34 cm auseinander, Oberschenkel waagrecht (55 cm); Oberkörper 46° vor; Unterarme auf den Oberschenkeln, Handgelenke 3 cm über den Knien;
 Untergriff 35 cm; Seil läuft schräg vom Turm zur Stange.
 
 ## Ablauf (eine Wiederholung 3,0 s)
@@ -39,4 +39,4 @@ Unterarme heben ab.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 70 cm.
+Von rechts, leicht von hinten, Höhe 110 cm (von vorn verdeckt der Turm die Hände).

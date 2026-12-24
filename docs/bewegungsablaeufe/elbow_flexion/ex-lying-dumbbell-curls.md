@@ -19,7 +19,7 @@ Wie [Bizepscurl liegend](ex-lying-bicep-curl.md).
 
 1. **Beugen (0,0–1,0 s).**
 2. **Oben (1,0–1,3 s).**
-3. **Senken (1,3–3,4 s):** bis 5 cm über dem Boden.
+3. **Senken (1,3–3,4 s):** bis die Hantelscheiben 5 cm über dem Boden hängen (Griffmitte 10 cm).
 
 ## Wege
 
@@ -37,4 +37,4 @@ Hantel setzt auf.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Vom Fußende schräg rechts, Höhe 130 cm (wie Bizepscurl liegend; die Unterarme schwingen quer zum Körper).
