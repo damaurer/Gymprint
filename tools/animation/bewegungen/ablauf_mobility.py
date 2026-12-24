@@ -5049,3 +5049,17 @@ aok_mv('ex-lying-glute', _H3136,
         'Schultern und linkes Bein am Boden.', 'Schulter hebt.'),
        seq_of(_H3136_KEYS), {'cam': [0.0, -0.75, 2.90], 'target': [0.0, -0.10, 0.12], 'lens': 32}, ground='clamp',
        props=[G.matte((0.0, 0.0), 'y')], soll={'A': {'knieL': (0, 3), 'knieR': (0, 4)}, 'O': {'knieL': (0, 3)}})
+
+
+# ---------- #3137 Dehnung der Oberschenkelrückseite mit Band ----------
+# Wie #3102, statt des Gurts ein rotes Band, das gespannt bleibt.
+aok_mv('ex-lying-hamstring-stretch-with-band', _H3102,
+       ('Rückenlage auf der Matte, beide Beine gestreckt; Band um den rechten Fußballen, die Enden um beide Hände gewickelt, '
+        'Hände neben der Hüfte.',
+        {'U18': 'Die Hände ziehen das Band zur Brust, das rechte Bein steigt gestreckt.',
+         'O': 'Rechtes Bein gestreckt auf 80°, Band gespannt; halten, Dehnung hinten im Oberschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Linkes Bein und Becken am Boden.', 'Knie beugt; Kopf hebt.'),
+       seq_of(_H3102_KEYS), {'cam': [-3.3, -0.5, 0.60], 'target': [0.0, -0.05, 0.42], 'lens': 32}, ground='clamp',
+       props=[G.matte((0.0, 0.0), 'y')] + [{**q, 'color': SR['BFB_BAND']} if 'color' in q else q for q in h3102_props()],
+       soll={'A': {'knieR': (0, 3), 'knieL': (0, 3)}, 'O': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (80, 5)}})
