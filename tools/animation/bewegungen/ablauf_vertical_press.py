@@ -72,11 +72,12 @@ HPR = _load('ablauf_horizontal_press')
 
 def _finish(m):
     """Wie am Ende von ablauf_horizontal_press: Beine nicht um die eigene Achse gerollt, Sohle 4,3 cm (Sprunggelenk am
-    Modell 4,5 statt 8,8 cm über der Sohle), Bildausschnitt näher heran. Läuft in mv, damit angehängte Bewegungen es
+    Modell 4,5 statt 8,8 cm über der Sohle), Bildausschnitt näher heran, Fluss ohne Halt an Zwischenposen. Läuft in mv, damit angehängte Bewegungen es
     auch bekommen."""
     HPR['legs_untwisted'](m)
     m['sole'] = 0.043
     HPR['bildausschnitt'](m)
+    m['fluss'] = True                             # ohne Halt durch die Zwischenposen (render.py)
 
 
 # ---------- #3354 Schulterdrücken am Kabelzug im Wechsel ----------

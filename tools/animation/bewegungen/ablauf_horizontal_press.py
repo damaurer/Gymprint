@@ -6208,3 +6208,7 @@ for _m in M.values():
 # ---------- Bildausschnitt ----------
 for _m in M.values():
     bildausschnitt(_m)
+
+# ---------- Fluss ----------
+for _m in M.values():
+    _m['fluss'] = True                            # ohne Halt durch die Zwischenposen (render.py)

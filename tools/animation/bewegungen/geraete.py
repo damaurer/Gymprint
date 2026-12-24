@@ -589,7 +589,7 @@ def schlingentrainer(anker, seiten='LR', stange=1.2):
         sk = _skeleton()['hand' + side]
         h = [sk['m'][i][3] for i in range(3)]
         g = [h[i] + 0.45 * (sk['tail'][i] - h[i]) for i in range(3)]
-        a = [sk['m'][i][2] for i in range(3)]
+        a = [sk['m'][i][0] for i in range(3)]
         end = lambda d: {'at': 'hand' + side, 'rest': [round(g[i] + d * a[i], 4) for i in range(3)]}
         out.append(rohr([ax_, ay, az - 0.05], end(0.0), 0.012, SCHWARZ))
         out.append(rohr(end(-0.065), end(0.065), 0.016, '#1C1F26'))
@@ -611,7 +611,7 @@ def turnringe(anker, seiten='LR', r_innen=0.09, quer=0.014, n=64):
         ln = math.sqrt(sum(c * c for c in lv))
         lu = [c / ln for c in lv]
         g = [h[i] + 0.45 * lv[i] for i in range(3)]
-        a = [sk['m'][i][2] for i in range(3)]
+        a = [sk['m'][i][0] for i in range(3)]
         c = [g[i] - r * lu[i] for i in range(3)]
         at = lambda q: {'at': 'hand' + side, 'rest': [round(v, 4) for v in q]}
         pts = [[c[i] + r * (math.sin(2 * math.pi * k / n) * a[i] + math.cos(2 * math.pi * k / n) * lu[i])
@@ -619,7 +619,7 @@ def turnringe(anker, seiten='LR', r_innen=0.09, quer=0.014, n=64):
         for k in range(n):
             out.append(rohr(at(pts[k]), at(pts[k + 1]), quer, HOLZ))
         top = [c[i] - r * lu[i] for i in range(3)]
-        out.append(rohr(list(anker[side]), at(top), 0.012, SCHWARZ))
+        out.append(dict(rohr(list(anker[side]), at(top), 0.012, SCHWARZ), frei=True))
     return out
 
 
