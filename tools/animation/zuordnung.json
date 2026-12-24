@@ -1426,7 +1426,7 @@
   "motion": "a-external-rotation-with-band"
  },
  "ex-external-rotation-with-cable": {
-  "motion": "m-er-stand-cable"
+  "motion": "a-external-rotation-with-cable"
  },
  "ex-extreme-lat-stretch": {
   "motion": "m-dead-hang"

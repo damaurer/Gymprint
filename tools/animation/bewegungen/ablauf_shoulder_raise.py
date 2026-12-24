@@ -2197,3 +2197,28 @@ mv('ex-external-rotation-with-band', _ERB,
    props=erb_props(),
    soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (3, 19, 115), 'tol': 3}},
          'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-37, 26, 115), 'tol': 3}}})
+
+
+# ---------- #3275 Außenrotation am Kabelzug ----------
+# Wie #3274, mit Einhandgriff am Seil des Kabelturms (Rolle auf 115 cm) statt Band.
+def erk_props():
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm(ARO_ANKER, 'links', 'handR', last=2),
+                      round(math.dist(ARO_ANKER, _grip(aro_pose(0.0), 'R')), 4)) + aro_tuch() + [
+        {'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+_ERK, _ERK_KEYS = _updown(aro_pose, 24, 10, 43)
+mv('ex-external-rotation-with-cable', _ERK,
+   ('Stand hüftbreit, linke Seite 50 cm neben dem Kabelturm, Rolle auf Unterarmhöhe (115 cm); Einhandgriff in der '
+    'rechten Hand (Daumen oben) vor dem Bauch, Ellbogen 90° an den Rippen, gerolltes Handtuch dazwischen.',
+    {'O': 'Nach außen: Oberarm dreht 80° nach außen, der Unterarm schwenkt waagrecht vom Bauch weg nach rechts außen, '
+          'Ellbogen bleibt an den Rippen; kurz halten.',
+     'D67': 'Langsam zurück, bis der Griff wieder vor dem Bauch ist.'},
+    'Ellbogen an den Rippen, Rumpf.',
+    'Rumpf dreht.'),
+   seq_of(_ERK_KEYS),
+   {'cam': [-1.05, -3.0, 1.80], 'target': [0.18, -0.05, 1.00], 'lens': 32},
+   props=erk_props(),
+   soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (3, 19, 115), 'tol': 3}},
+         'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-37, 26, 115), 'tol': 3}}})
