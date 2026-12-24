@@ -4459,7 +4459,7 @@
   "motion": "m-wall-handstand"
  },
  "ex-wall-pushup": {
-  "motion": "m-pushup-wall"
+  "motion": "a-wall-pushup"
  },
  "ex-wall-slides": {
   "motion": "m-wall-slides"

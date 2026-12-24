@@ -5999,3 +5999,41 @@ mv('ex-trx-dips', _TXD,
    + G.schlingentrainer(TXD_ANK, stange=0),
    soll={'A': {'ellbogenR': (0, 4), 'knieR': (85, 92), 'schulterR': (None, None, 93)},
          'O': {'ellbogenR': (85, 95), 'schulterR': (None, None, 68)}})
+
+
+# ---------- #3031 Wand-Liegestütz ----------
+# Sprunggelenke 92 cm vor der Wand, auf den Fußballen, Körper als Brett um die Füße gekippt (A.pike). Hände flach an
+# der Wand auf 141 cm (Schulterhöhe im Stand), Handmitten 45 cm, Finger nach oben. Oben 15° Vorlage (Beine 75° über
+# der Waagerechten): bei 92 cm sind beide Arme gestreckt (bei 70 cm bliebe der Ellbogen 104° gebeugt). Unten 62,64°
+# (Bisektion): Gesicht 10 cm vor der Wand, Schultergelenke 129 cm, Ellbogen 120°, 45° vom Rumpf nach hinten außen.
+WLP_W, WLP_HX, WLP_Z = 0.92, 0.225, 1.41
+WLP_TOP, WLP_LOW = 75.0, 62.64
+
+
+def wlp_pose(e):
+    import ablauf_anti_extension as A
+    from ablauf_lib import hand_to
+    a = WLP_TOP + (WLP_LOW - WLP_TOP) * round(e, 4)
+    p = A.pike(a, 0, head=90 - a)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * WLP_HX, -WLP_W + 0.05, WLP_Z - 0.04], [sx * 0.6, 0.3, -1.0], hand=[0.0, -0.02, 1.0])
+    return p
+
+
+_WLP, _WLP_KEYS = _updown(wlp_pose, 29, 5, 19)
+_WLP['P'] = wlp_pose(0.0)
+_WLP_KEYS = _WLP_KEYS + [('P', 5)]
+mv('ex-wall-pushup', _WLP,
+   ('Vor einer Wand, Sprunggelenke 92 cm davor, auf den Fußballen; Hände flach an der Wand auf Schulterhöhe (141 cm), '
+    'Handmitten 45 cm, Finger nach oben; Körper gerade, 15° vorgeneigt, Arme gestreckt.',
+    {'O': 'Senken als Brett zur Wand, Ellbogen 45° vom Rumpf nach hinten außen, bis das Gesicht 10 cm vor der Wand ist '
+          '(Ellbogen 120°).',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Zurückdrücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Hände, Kopf in Verlängerung.',
+    'Hüfte hängt durch oder geht nach hinten; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_WLP_KEYS),
+   {'cam': [-2.6, -0.55, 1.20], 'target': [0.0, -0.50, 1.00], 'lens': 32},
+   props=[G.quader(-1.2, 1.2, -WLP_W - 0.10, -WLP_W, 0.0, 2.4, '#5A6070')],
+   soll={'A': {'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (120, 5)}})

@@ -8,15 +8,15 @@ Wand-Liegestütz: eine Armlänge vor der Wand, Hände schulterbreit auf Schulter
 
 ## Gerät und Aufbau
 
-Wand.
+Wand (glatt, senkrecht).
 
 ## Ausgangsposition
 
-Wie [Liegestütz](ex-pushup.md); Stand 70 cm vor der Wand; Hände auf 141 cm an der Wand, 45 cm auseinander; Körper 15° vorgeneigt.
+Stand vor der Wand, Sprunggelenke 92 cm davor (eine Armlänge plus Vorlage: bei 70 cm blieben die Ellbogen bei 15° Vorlage 104° gebeugt), hüftbreit auf den Fußballen; Hände flach an der Wand auf Schulterhöhe (141 cm), Handmitten 45 cm auseinander, Finger nach oben; Körper gerade vom Sprunggelenk bis zum Kopf, 15° vorgeneigt; Arme gestreckt, Schultergelenke 140 cm, 59 cm vor der Wand.
 
 ## Ablauf (eine Wiederholung 2,4 s)
 
-1. **Senken (0,0–1,2 s):** Ellbogen beugen 45° vom Rumpf nach hinten außen; der ganze Körper sinkt als Brett, bis die Brust 8 cm über dem Boden ist; Unterarme bleiben fast senkrecht.
+1. **Senken (0,0–1,2 s):** Ellbogen beugen 45° vom Rumpf nach hinten außen; der ganze Körper kippt als Brett um die Füße zur Wand (Vorlage 15° → 27°), bis das Gesicht 10 cm vor der Wand ist; Ellbogen 120°, Schultergelenke 129 cm, 32 cm vor der Wand; Hände bleiben an der Wand.
 2. **Unten (1,2–1,4 s).**
 3. **Drücken (1,4–2,2 s):** zurück bis zur Streckung, Schulterblätter gehen oben auseinander.
 4. **Oben (2,2–2,4 s).**
@@ -25,11 +25,13 @@ Wie [Liegestütz](ex-pushup.md); Stand 70 cm vor der Wand; Hände auf 141 cm an 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Gesicht | 45 cm vor der Wand | 10 cm vor der Wand | waagrecht, Körper kippt um die Füße |
+| Gesicht | 42 cm vor der Wand | 10 cm vor der Wand | Bogen leicht abwärts (163 → 148 cm), Körper kippt um die Füße |
+| Schultergelenke | 140 cm, 59 cm vor der Wand | 129 cm, 32 cm vor der Wand | Bogen zur Wand |
+| Ellbogen | gestreckt | 120°, 45° vom Rumpf nach hinten außen | |
 
 ## Bleibt ruhig
 
-Körperlinie, Füße, Kopf in Verlängerung.
+Körperlinie, Füße, Hände an der Wand, Kopf in Verlängerung.
 
 ## Nicht zeigen
 
@@ -37,4 +39,4 @@ Hüfte hängt durch oder geht hoch; Ellbogen 90° seitlich; halber Weg.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von rechts, leicht von vorn, Höhe 120 cm.
