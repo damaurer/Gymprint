@@ -588,3 +588,42 @@ mb_mv('ex-skydiver-with-arms-in-t-position', _SKY,
       props=[G.matte((0.0, 0.10), 'y')],
       soll={'O': {'knieR': (0, 4), 'ellbogenR': (0, 8)}, 'W': {'fussabstand': (60, 3), 'knieR': (0, 4)},
             'Weg': {'schulterR': ('O', 'W', (0, 0, 0))}})
+
+
+# ---------- #3197 Schulter-Innenrotation in Seitlage ----------
+# Linke Seitlage, linker Oberarm 90° nach vorn am Boden, Unterarm 90° dazu. Die rechte Hand liegt am linken Handgelenk und drückt
+# den Unterarm von senkrecht 60° nach unten zu den Füßen. Kopf liegt auf einem Kissen (Helm).
+SLP_KIPP, SLP_KOPF = -5.5, -4.0
+
+
+def slp_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = MO['HA']['clam_base']()
+    z, k = joint(p, 'thighL')[2], list(MO['CF']['UPPER']) + ['spine', 'root']
+    p = turn(p, k, SLP_KIPP, 'y')                   # die Schultern sind breiter als das Becken: Rumpf zum Kopf hin ansteigend
+    p = turn(p, ['neck', 'head'], SLP_KOPF, 'y')
+    p = dict(p, dz=p['dz'] + z - joint(p, 'thighL')[2])
+    S = np.array(joint(p, 'upperarmL'))
+    f = np.sign(joint(p, 'thighL')[0] - S[0])        # Richtung zu den Füßen
+    u = np.array([0.0, -math.sqrt(CX['_blen']('upperarmL') ** 2 - (S[2] - 0.06) ** 2), 0.06 - S[2]])
+    w = math.radians(60.0 * e)
+    d, n = np.array([f * math.sin(w), 0.0, math.cos(w)]), np.array([f * math.cos(w), 0.0, -math.sin(w)])
+    p = mb_ellbogen(p, 'L', S + u, d, n)
+    W = np.array(joint(p, 'handL'))
+    g = W - 0.015 * d - 0.050 * n
+    return aok_arm(p, 'R', g, [0.0, -1.0, 0.0] - 0.25 * n, n, (f * 0.7, 0.2, 0.8))
+
+
+_SLP, _SLP_KEYS = mob_halten(slp_pose)
+mb_mv('ex-sleeper-stretch', _SLP,
+      ('Linke Seitlage auf der Matte, Hüften und Knie gebeugt; linker Oberarm 90° vor dem Körper am Boden, Unterarm zeigt '
+       'senkrecht nach oben, rechte Hand am linken Handrücken.',
+       {'U21': 'Die rechte Hand drückt den linken Unterarm zu den Füßen nach unten.',
+        'O': 'Unterarm 60° gedreht, Hand etwa 20 cm über dem Boden; halten, Dehnung hinten an der linken Schulter.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Linke Schulter und linker Ellbogen am Boden, Rumpf.', 'Rumpf rollt nach hinten.'),
+      seq_of(_SLP_KEYS), {'cam': [-0.2, -2.7, 0.95], 'target': [-0.2, 0.0, 0.25], 'lens': 34}, ground='floor',
+      props=[G.matte((-0.25, -0.12))],
+      soll={'A': {'ellbogenL': (90, 4)}, 'O': {'ellbogenL': (90, 4)}, 'Weg': {'ellbogenL': ('A', 'O', (0, 0, 0))}})
