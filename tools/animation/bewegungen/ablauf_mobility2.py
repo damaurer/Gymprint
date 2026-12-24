@@ -337,3 +337,17 @@ mb_mv('ex-standing-soleus-stretch', _SOL,
        'Beide Fersen am Boden, Hände.', 'Ferse hebt.'),
       seq_of(_SOL_KEYS), mb_profil(0.70, 0.05, 0.85), props=MO['wdw_wand'](0.38),
       soll={'A': {'knieR': (2, 3), 'knieL': (2, 4)}, 'O': {'knieR': (25, 3)}, 'Weg': {'hueftR': ('A', 'O', (0, 10, None))}})
+
+
+# ---------- #3206 Hüftkreisen im Stehen ----------
+# Dieselbe Bewegung wie #3106 (ex-hip-circles).
+_SHC, _SHC_KEYS = MO['h3106_keys']()
+mb_mv('ex-standing-hip-circles', _SHC,
+      ('Stand, Füße 40 cm auseinander, Knie 10°, Rumpf aufrecht, Hände an den Hüften.',
+       {'R36': 'Das Becken kreist rechtsherum: vorn, rechts, hinten, links (Ø 16 cm), zwei Kreise.',
+        'M': 'Durch die Mitte in die andere Richtung.',
+        'L36': 'Zwei Kreise linksherum.'},
+       'Kopf und Schultern über den Füßen, beide Füße am Boden.', 'Oberkörper kreist mit.'),
+      seq_of(_SHC_KEYS), {'cam': [-2.5, -2.5, 1.00], 'target': [0.0, 0.0, 0.90], 'lens': 34},
+      soll={'A': {'knieR': (10, 4), 'fussabstand': 40, 'rumpf': (0, 2)}, 'M': {'becken': (0, 0, None)},
+            'Weg': {'hueftR': ('R18', 'R36', (0, 16, 0)), 'schulterR': ('R18', 'R36', (0, 0, 0))}})
