@@ -657,3 +657,48 @@ mv('ex-behind-the-back-cable-lateral-raise', _BCL,
    {'cam': [1.7, 2.95, 1.30], 'target': [-0.05, 0.05, 0.95], 'lens': 32},
    props=bcl_props(),
    soll={'A': {'rumpf': (0, 3), 'ellbogenR': (10, 6)}, 'O': {'rumpf': (0, 3), 'griffR': {'tol': 3, 'xyz': (None, None, 138)}}})
+
+
+# ---------- #3243 Vorgebeugter High Pull ----------
+# Zwei 8-kg-Kurzhanteln im Obergriff. Stand hüftbreit, Knie 15°, Rumpf 30° vor (Schultergelenke 133 cm): die Hanteln hängen
+# vor den Oberschenkeln (72 cm). Ellbogen hoch nach außen bis 6 cm über die Schultergelenke, Hanteln nahe am Körper
+# bis vor die untere Brust (115 cm). 3,2 s: 1,0 hoch, 0,3 halten, 1,9 senken.
+BHP_TOP = (0.26, -0.22, 1.15)
+
+
+def srh_db_quer(pt, total=0.30, head=0.075, r_head=0.05):
+    """Kurzhantel (8 kg) waagrecht quer (Achse x), Mitte am Posenpunkt pt."""
+    def at(x):
+        return {'at': 'p:' + pt, 'off': [round(x, 4), 0, 0]}
+    a = total / 2
+    return [G.rohr(at(-a + head), at(a - head), 0.0175, '#8A8F99', 1.0),
+            G.rohr(at(-a), at(-a + head), r_head, '#24272F'), G.rohr(at(a - head), at(a), r_head, '#24272F')]
+
+
+def bhp_pose(e):
+    e = round(e, 4)
+    p = OL['lb_body'](15.0, 30.0, 0.15, x=0.125, out=5.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, y0 = joint(p, 'upperarm' + sd), -0.12
+        z0 = S[2] - math.sqrt((CA['_arm_len'](sd) - 1e-4) ** 2 - (y0 - S[1]) ** 2 - (0.19 - abs(S[0])) ** 2)
+        a = (0.19, y0, z0)
+        t = [a[i] + (BHP_TOP[i] - a[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, [sx * t[0], t[1], t[2]], [sx, 0.0, 0.8 * e])
+        p = dict(p, **{'DB%s%s' % (sd, c): v for c, v in zip('xyz', [sx * t[0], t[1], t[2]])})
+    return p
+
+
+_BHP, _BHP_KEYS = _updown(bhp_pose, 24, 7, 46)
+mv('ex-bent-high-pulls', _BHP,
+   ('Zwei Kurzhanteln 8 kg; Stand hüftbreit, Knie 15°, Oberkörper 30° vor, Rücken gerade; Obergriff, Arme hängen '
+    'gestreckt, Hanteln vor den Oberschenkeln (72 cm).',
+    {'O': 'Ziehen: Ellbogen hoch nach außen bis über Schulterhöhe, Hanteln nah am Körper bis vor die untere Brust '
+          '(115 cm); kurz halten.',
+     'D68': 'Langsam senken, bis die Arme gestreckt sind.'},
+    'Rumpfwinkel.',
+    'Aufrichten.'),
+   seq_of(_BHP_KEYS),
+   {'cam': [-3.3, -0.6, 1.10], 'target': [0.0, -0.02, 0.90], 'lens': 32},
+   props=srh_db_quer('DBL') + srh_db_quer('DBR'),
+   soll={'A': {'knieR': (15, 2), 'rumpf': (30, 2), 'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 72), 'tol': 2}},
+         'O': {'rumpf': (30, 2), 'griffR': (-26, 22, 115)}})

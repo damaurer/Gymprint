@@ -402,7 +402,7 @@
   "motion": "m-pullover-db-bent"
  },
  "ex-bent-high-pulls": {
-  "motion": "m-bent-high-pull"
+  "motion": "a-bent-high-pulls"
  },
  "ex-bent-knee-hip-raise": {
   "motion": "a-bent-knee-hip-raise"
