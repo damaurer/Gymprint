@@ -616,3 +616,44 @@ mv('ex-barbell-silverback-shrug', _SIL,
    {'cam': [-3.4, 0.0, 1.00], 'target': [0.0, 0.05, 0.75], 'lens': 32},
    props=G.langhantel('BB', scheibe=SIL_PLATE),
    soll={'A': {'knieR': (20, 2), 'rumpf': (45, 2), 'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #3242 Seitheben am Kabelzug hinter dem Rücken ----------
+# Kabelturm 30 cm neben der linken Körperseite, Rolle tief (17 cm) und hinter der Figur; das Seil läuft schräg hinter den
+# Oberschenkeln zur rechten Hand am Einhandgriff neben der rechten Hüfte. Der leicht gebeugte Arm hebt seitlich im Viertelkreis
+# auf Schulterhöhe (Griff 138 cm), Handfläche unten; linker Arm hängt.
+BCL_ROLLE = [0.50, 0.32, 0.17]
+BCL_R = 0.606
+
+
+def bcl_pose(e):
+    e = round(e, 4)
+    p = CX['stand'](0.0, {'L': (0.10, 0.0), 'R': (-0.10, 0.0)}, 4.0)
+    s = joint(p, 'upperarmR')
+    a = math.radians(12.0 + 71.0 * e)
+    y = 0.06 * (1 - e)                                          # unten knapp hinter der Hüfte, damit das Seil frei läuft
+    r = math.sqrt(BCL_R ** 2 - y ** 2)
+    return CA['arm_exact'](p, 'R', [s[0] - r * math.sin(a), s[1] + y, s[2] - r * math.cos(a)], [0.0, 1.0, 0.2])
+
+
+def bcl_props():
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm(BCL_ROLLE, 'links', 'handR', last=2),
+                      round(math.dist(BCL_ROLLE, _grip(bcl_pose(0.0), 'R')), 4)) + [{'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+# Handfläche unten zum Oberschenkel, oben zum Boden
+griffseite.FLAECHE['behind-the-back-cable-lateral-raise'] = lambda h, sg, t: [-sg * h[2], 0.0, sg * h[0]]
+_BCL, _BCL_KEYS = _updown(bcl_pose, 24, 7, 51)
+mv('ex-behind-the-back-cable-lateral-raise', _BCL,
+   ('Stand hüftbreit, linke Seite 30 cm neben dem Kabelturm, Rolle tief hinter der Figur; Seil läuft frei hinter den '
+    'Oberschenkeln zum Einhandgriff in der rechten Hand neben der rechten Hüfte (86 cm), Arm leicht gebeugt.',
+    {'O': 'Heben: rechter Arm seitlich im Viertelkreis bis auf Schulterhöhe (Griff 138 cm), Handfläche nach unten; '
+          'kurz halten.',
+     'D72': 'Langsam senken, bis der Griff wieder neben der Hüfte ist.'},
+    'Rumpf, linker Arm.',
+    'Seil schleift am Körper.'),
+   seq_of(_BCL_KEYS),
+   {'cam': [1.7, 2.95, 1.30], 'target': [-0.05, 0.05, 0.95], 'lens': 32},
+   props=bcl_props(),
+   soll={'A': {'rumpf': (0, 3), 'ellbogenR': (10, 6)}, 'O': {'rumpf': (0, 3), 'griffR': {'tol': 3, 'xyz': (None, None, 138)}}})
