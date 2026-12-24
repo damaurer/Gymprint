@@ -3695,3 +3695,58 @@ aok_mv('ex-hug-a-ball', _H3110,
        seq_of(_H3110_KEYS), {'cam': [-3.0, -0.5, 0.70], 'target': [0.0, -0.2, 0.45], 'lens': 32, 'knoechel': (0.05, 0.03)},
        ground='clamp', props=[G.matte((0.0, 0.1), 'y'), {'t': 'ball', 'r': H3110_R, 'pt': 'BM', 'color': '#7C8494'}],
        soll={'Weg': {'knieR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3111 Knie zur Brust ziehen ----------
+# Rückenlage, beide Füße flach. Die Oberschenkel schwenken zur Brust, das Becken rollt ein und hebt sich 3 cm; die Arme kommen
+# außen herum und umfassen die Schienbeine dicht unter den Knien.
+def h3111_becken(hub):
+    from ablauf_lib import turn
+    p = KF['supine'](0.0)
+    z0 = joint(p, 'thighR')[2]
+
+    def rollen(a):
+        return turn(turn(p, ['root'], -a, 'x'), ['spine'], -0.5 * a, 'x')
+    return rollen(_bis(lambda a: joint(rollen(a), 'thighR')[2] - z0 - hub, 0.0, 40.0)) if hub else p
+
+
+def h3111_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = h3111_becken(0.03 * e)
+    w = math.radians(55.0 + 93.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = np.array(joint(p, 'thigh' + sd))
+        t = np.array([0.0, -math.cos(w), math.sin(w)])
+        K = H + CX['_blen']('thigh' + sd) * t
+        ab = -math.asin((K[2] - 0.088) / CX['_blen']('shin' + sd)) if e == 0 else math.radians(-75.0 + 83.0 * e)
+        F = K + CX['_blen']('shin' + sd) * np.array([0.0, -math.cos(ab), math.sin(ab)])
+        F[2] = max(F[2], 0.088)
+        p = aok_bein(p, sd, F, K - H, 0.0)
+        g = min(1.0, e / 0.35)
+        p = mob_fuss(p, sd, [sx * 0.05, -1.0, -0.15 * (1 - g) + 0.55 * g], [0.0, -0.55 * g, -1.0])
+        K, F = np.array(joint(p, 'shin' + sd)), np.array(joint(p, 'foot' + sd))
+        s_ = (F - K) / np.linalg.norm(F - K)
+        n = t - (t @ s_) * s_
+        n /= np.linalg.norm(n)
+        S = np.array(joint(p, 'upperarm' + sd))
+        an = np.array([S[0] + sx * 0.10, S[1] - 0.56, 0.035])
+        zu = np.array([sx * 0.055, *(K + (0.10 if sd == 'L' else 0.17) * s_ + 0.078 * n)[1:]])
+        g = e * e * (3 - 2 * e)
+        b = math.sin(math.pi * g)
+        ziel = (1 - g) * an + g * zu + np.array([sx * 0.16 * b, 0.0, 0.10 * b])
+        finger = (1 - g) * np.array([sx * 0.12, -1.0, -0.05]) + g * np.array([-sx * 1.0, 0.0, 0.0]) + np.array([0, 0, 0.6 * b])
+        flaeche = (1 - g) * np.array([0.0, 0.0, -1.0]) - g * n + np.array([-sx * 0.5 * b, 0, 0])
+        p = aok_arm(p, sd, ziel, finger, flaeche, (sx * 1.0, 0.1, -0.15))
+    return p
+
+
+_H3111, _H3111_KEYS = mob_halten(h3111_pose)
+aok_mv('ex-hug-knees-to-chest', _H3111,
+       ('Rückenlage auf der Matte, Knie gebeugt (46 cm hoch), Füße flach, Arme neben dem Körper.',
+        {'U21': 'Beide Knie schwenken zur Brust, die Arme kommen außen herum.',
+         'O': 'Arme umfassen die Schienbeine unter den Knien, Becken 3 cm angehoben; halten, Dehnung im unteren Rücken.',
+         'D132': 'Langsam zurück, bis die Füße wieder stehen.'},
+        'Kopf und Schultern am Boden.', 'Kopf hebt.'),
+       seq_of(_H3111_KEYS), {'cam': [-3.0, -1.1, 0.75], 'target': [0.0, -0.2, 0.25], 'lens': 36},
+       props=[G.matte((0.0, -0.35), 'y')], soll={'Weg': {'hueftR': ('A', 'O', (0, None, 3))}})

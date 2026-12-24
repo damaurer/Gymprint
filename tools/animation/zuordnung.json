@@ -1847,7 +1847,7 @@
   "motion": "a-hug-a-ball"
  },
  "ex-hug-knees-to-chest": {
-  "motion": "m-knees-to-chest"
+  "motion": "a-hug-knees-to-chest"
  },
  "ex-hurdle-hops": {
   "motion": "a-hurdle-hops"
@@ -1862,10 +1862,10 @@
   "motion": "m-ice-cream-maker"
  },
  "ex-iliotibial-tract-smr": {
-  "motion": "m-roll-it"
+  "motion": "a-iliotibial-tract-smr"
  },
  "ex-inchworm": {
-  "motion": "m-inchworm"
+  "motion": "a-inchworm"
  },
  "ex-incline": {
   "motion": "a-incline"
@@ -1965,10 +1965,10 @@
   "motion": "a-incline-treadmill-walk"
  },
  "ex-intermediate-groin-stretch": {
-  "motion": "m-groin-belt-supine"
+  "motion": "a-intermediate-groin-stretch"
  },
  "ex-intermediate-hip-flexor-and-quad-stretch": {
-  "motion": "m-quad-prone-belt"
+  "motion": "a-intermediate-hip-flexor-and-quad-stretch"
  },
  "ex-internal-rotation-with-band": {
   "motion": "a-internal-rotation-with-band"
@@ -1986,7 +1986,7 @@
   "motion": "a-iron-cross"
  },
  "ex-iron-crosses-stretch": {
-  "motion": "m-iron-cross"
+  "motion": "a-iron-crosses-stretch"
  },
  "ex-isometric-chest-squeezes": {
   "motion": "a-isometric-chest-squeezes"
