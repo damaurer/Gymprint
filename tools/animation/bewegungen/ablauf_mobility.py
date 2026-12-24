@@ -6335,3 +6335,52 @@ aok_mv('ex-posterior-tibialis-stretch', _H3161,
         'Unterschenkel.', 'Ruckartig.'),
        seq_of(_H3161_KEYS), {'cam': [-0.9, -2.5, 1.35], 'target': [0.0, -0.2, 0.68], 'lens': 40}, props=G.stuhl_vorn((0.0, 0.17)),
        soll={'A': {'knieL': (90, 6)}, 'O': {'knieL': (90, 6)}, 'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3162 Pyramide mit Gymnastikball ----------
+# Stand 80 cm hinter dem Ball, Beine gestreckt. Der Ball rollt 25 cm nach vorn, die Hände bleiben an derselben Stelle des Balls
+# und wandern mit seiner Drehung von hinten oben auf den Scheitel. Die Hüfte folgt aus den gestreckten Armen.
+H3162_R, H3162_Y, H3162_W, H3162_LEAN = 0.325, (-0.80, -1.05), -34.0, (74.0, 97.0)
+H3162_EXP = 2.0                                  # erst rollen, dann sinken: Die Hüfte pendelt kaum
+
+
+def h3162_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    y = H3162_Y[0] + (H3162_Y[1] - H3162_Y[0]) * e
+    w = math.radians(H3162_W) + (H3162_Y[0] - y) / H3162_R
+    n = np.array([0.0, -math.sin(w), math.cos(w)])           # vom Ballmittelpunkt zur Hand
+    t = np.array([0.0, -math.cos(w), -math.sin(w)])          # am Ball entlang nach vorn
+    lean = H3162_LEAN[0] + (H3162_LEAN[1] - H3162_LEAN[0]) * e ** H3162_EXP
+    griff = {sd: np.array([sx * 0.13, y, H3162_R]) + math.sqrt((H3162_R + 0.022) ** 2 - 0.13 ** 2) * n
+             for sd, sx in (('L', 1), ('R', -1))}
+    lang = CX['_blen']('upperarmR') + CX['_blen']('forearmR') - 0.004
+
+    def rumpf(hy):
+        z = 0.088 + math.sqrt((WDW_BEIN - 0.001) ** 2 - hy * hy)
+        return CX['body']((0.0, hy, z), lean, head=lean - 4.0 + 16.0 * e)
+
+    def weit(hy):
+        W = griff['R'] - 0.45 * CX['_blen']('handR') * t
+        return math.dist(joint(rumpf(hy), 'upperarmR'), W) - lang
+    p = rumpf(_bis(weit, -0.14, 0.30))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, [sx * 0.11, 0.0, 0.088], (0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+        nn = griff[sd] - np.array([0.0, y, H3162_R])
+        p = aok_arm(p, sd, griff[sd], t + np.array([sx * 0.10, 0.0, 0.0]), -nn, (sx * 1.0, 0.0, -0.4))
+    return dict(p, BMx=0.0, BMy=round(y, 4), BMz=H3162_R)
+
+
+_H3162, _H3162_KEYS = aok_halten(h3162_pose)
+aok_mv('ex-pyramid', _H3162,
+       ('Stand hüftbreit 80 cm hinter dem Gymnastikball (Ø 65 cm), Beine gestreckt, Rücken gerade vorgeneigt, beide Hände auf '
+        'dem Ball.',
+        {'U18': 'Der Ball rollt nach vorn, die Hüfte bleibt hoch, der Oberkörper sinkt.',
+         'O': 'Oberkörper fast waagrecht, Kopf zwischen den Armen; halten, Dehnung in Schultern und Rückseite der Beine.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Beine gestreckt, Füße am Platz.', 'Hohlkreuz.'),
+       seq_of(_H3162_KEYS), {'cam': [-3.4, -0.6, 0.90], 'target': [0.0, -0.55, 0.60], 'lens': 32},
+       props=[{'t': 'ball', 'r': H3162_R, 'pt': 'BM', 'color': '#7C8494'}],
+       soll={'A': {'knieR': (0, 5), 'rumpf': (77, 5), 'ellbogenR': (0, 14)},
+             'O': {'knieR': (0, 5), 'rumpf': (101, 5), 'ellbogenR': (0, 14)}, 'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
