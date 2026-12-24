@@ -2759,3 +2759,65 @@ mv('ex-internal-rotation-with-band', _IRB,
    props=irb_props(),
    soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 115), 'tol': 2}},
          'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (6, None, 115), 'tol': 3}}})
+
+
+# ---------- #3293 Kettlebell Sumo High Pull ----------
+# Fersen 80 cm, Fußspitzen 30° außen, Kettlebell 16 kg (#2540: Kugel Ø 21 cm, Henkel 31,5 cm) mittig zwischen den Füßen.
+# Unten Rumpf 45°, Arme gestreckt; das Knie so tief (84°), dass die Hände den Henkel am Boden erreichen. In 0,5 s
+# strecken Hüfte und Knie, der Schwung geht in 0,4 s in den Zug: Henkel vor dem Körper bis 135 cm unter das Kinn, die
+# Ellbogen führen darüber. In 1,5 s zurück, die Kugel setzt auf.
+HI = _load('ablauf_hinge')
+SHP_Y, SHP_OBEN, SHP_TOP, SHP_LEAN, SHP_HY = -0.12, -0.20, [0.0, -0.245, 1.35], 45.0, 0.20
+
+
+def shp_body(k, e):
+    return OL['st_body'](k + (2.0 - k) * e, SHP_LEAN * (1.0 - e), 0.40, 30.0, SHP_HY * (1.0 - e))
+
+
+def shp_arm_z(p, y):
+    """Griffhöhe bei gestreckten Armen, wenn der Henkel y vor den Füßen hängt."""
+    S = joint(p, 'upperarmR')
+    return S[2] - math.sqrt((CA['_arm_len']('R') - 1e-4) ** 2 - (HI['KS_GX'] + S[0]) ** 2 - (y - S[1]) ** 2)
+
+
+SHP_K = _bis(lambda k: shp_arm_z(shp_body(k, 0.0), SHP_Y) - (HI['KS_R'] + HI['KS_DROP']), 60.0, 110.0)
+
+
+def shp_pose(e, zug):
+    """e = 0 unten, 1 aufrecht; zug = 0 Arme gestreckt, 1 Henkel unter dem Kinn."""
+    p = shp_body(SHP_K, e)
+    y = SHP_Y + (SHP_OBEN - SHP_Y) * e
+    g = [0.0, y, shp_arm_z(p, y)]
+    g = [g[i] + (SHP_TOP[i] - g[i]) * zug for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * HI['KS_GX'], g[1], g[2]], [sx * 1.0, 0.3, 0.45])
+    gl, gr = HI['ks_grips'](p)
+    h = [(gl[i] + gr[i]) / 2 for i in range(3)]
+    return HI['ks_set'](p, [h[0], h[1], h[2] - HI['KS_DROP']], h)
+
+
+def shp_keys():
+    def c(f, a, b):
+        return 0.5 - 0.5 * math.cos(math.pi * max(0.0, min(1.0, (f - a) / (b - a))))
+
+    def at(f):
+        return shp_pose(c(f, 0, 13) if f < 30 else 1.0 - c(f, 30, 56), c(f, 9, 22) if f < 25 else 1.0 - c(f, 25, 44))
+    return timed([(f, {0: 'A', 12: 'S', 22: 'O', 25: 'H', 56: 'B'}.get(f, 'U%d' % f), at(f))
+                  for f in (0, 3, 6, 9, 12, 15, 18, 20, 22, 25, 28, 31, 34, 37, 40, 43, 46, 49, 52, 56)], 58)
+
+
+_SHP, _SHP_KEYS = shp_keys()
+mv('ex-kettlebell-sumo-high-pull', _SHP,
+   ('Stand, Fersen 80 cm, Fußspitzen 30° außen; Hüfte gebeugt, Knie 84°, Rücken gerade 45° vor; beide Hände im Obergriff '
+    'am Henkel der 16-kg-Kettlebell, Arme gestreckt, Kugel am Boden zwischen den Füßen.',
+    {'S': 'Strecken: Hüfte und Knie strecken kräftig, die Arme bleiben gestreckt.',
+     'O': 'Ziehen: Ellbogen führen hoch nach außen, der Henkel steigt dicht vor dem Körper bis unter das Kinn (135 cm).',
+     'U40': 'Senken: Arme strecken, dann beugt die Hüfte.',
+     'B': 'Die Kugel tippt auf den Boden.'},
+    'Rücken gerade.',
+    'Rundrücken; Kugel schwingt.'),
+   seq_of(_SHP_KEYS), {'cam': [-3.3, -1.5, 1.20], 'target': [0.0, -0.05, 0.85], 'lens': 32},
+   props=HI['ks_props'](),
+   soll={'A': {'rumpf': (45, 2), 'knieR': (84, 2), 'fussabstand': (80, 2), 'ellbogenR': (0, 3),
+               'griffR': {'xyz': (-4.5, 12, 31.5), 'tol': 1}},
+         'O': {'rumpf': (0, 3), 'knieR': (2, 3), 'griffR': {'xyz': (-4.5, None, 135), 'tol': 1}}})

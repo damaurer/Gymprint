@@ -2118,7 +2118,7 @@
   "motion": "a-kettlebell-sumo-deadlift"
  },
  "ex-kettlebell-sumo-high-pull": {
-  "motion": "m-sumo-high-pull"
+  "motion": "a-kettlebell-sumo-high-pull"
  },
  "ex-kettlebell-thruster": {
   "motion": "a-kettlebell-thruster"
