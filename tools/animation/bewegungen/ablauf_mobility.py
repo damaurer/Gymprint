@@ -3582,3 +3582,13 @@ aok_mv('ex-hip-flexor-stretch', _H3107,
          'D132': 'Langsam zurück in die Ausgangsposition.'},
         'Oberkörper aufrecht, linker Fuß flach.', 'Hohlkreuz.'),
        seq_of(_H3107_KEYS), H3107_CAM, props=[G.matte((0.0, 0.0), 'y')], soll=H3107_SOLL)
+
+
+# ---------- #3108 Hüftbeuger-Dehnung kniend ----------
+aok_mv('ex-hipflex', _H3107,
+       ('Halbkniestand: rechtes Knie auf der Matte unter der Hüfte, linker Fuß flach davor (Sprunggelenk 45 cm), linkes Knie '
+        '90°; Rumpf aufrecht, Hände in den Hüften.',
+        {'O': 'Hüfte 10 cm nach vorn geschoben; halten, Dehnung vorn an Hüfte und Oberschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Oberkörper aufrecht.', 'Hohlkreuz.'),
+       seq_of(_H3107_KEYS), H3107_CAM, props=[G.matte((0.0, 0.0), 'y')], soll=H3107_SOLL)
