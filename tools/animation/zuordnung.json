@@ -3390,7 +3390,7 @@
   "motion": "m-wrist-curl-seated"
  },
  "ex-seated-dumbbell-press": {
-  "motion": "m-db-press-seat"
+  "motion": "a-seated-dumbbell-press"
  },
  "ex-seated-figure-four": {
   "motion": "m-figure-four-seated"

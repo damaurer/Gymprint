@@ -3885,3 +3885,48 @@ mv('ex-seated-cable-shoulder-press', _SCS,
    props=G.hantelbank(85, 15, (0.0, 0.44)) + CX['cable_props'](scs_pose(0), 0.10, round(SCS_ENDS['R'][0][1], 2)),
    soll={'A': {'griffR': {'xyz': (None, None, 136), 'tol': 3}, 'knieR': (90, 3), 'ellbogenR': (90, 5)},
          'O': {'griffR': {'xyz': (None, None, 164), 'tol': 3}}})
+
+
+# ---------- #3405 Kurzhanteldrücken sitzend ----------
+# Wie #3368 (dop_*: Lehne 85°, Sitz 15°, zwei 20-kg-Kurzhanteln, unten 118 cm neben den Ohren), nur oben enger:
+# die inneren Hantelköpfe kommen sich bis auf 5 cm nahe (Griffmitten 41 cm auseinander), Arme gestreckt.
+SDP_TOP_X = 0.025 + DOP_LEN / 2
+
+
+def sdp_ends(sd):
+    sx = 1 if sd == 'L' else -1
+    S = joint(_DOP_P, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    lo = DOP_ENDS[sd][0]
+    dx, dy = sx * SDP_TOP_X - S[0], -0.02
+    hi = [sx * SDP_TOP_X, S[1] + dy, S[2] + math.sqrt(L * L - dx * dx - dy * dy)]
+    return lo, hi
+
+
+SDP_ENDS = {sd: sdp_ends(sd) for sd in 'LR'}
+
+
+def sdp_pose(e):
+    e = round(e, 4)
+    p = _DOP_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        lo, hi = SDP_ENDS[sd]
+        g = [lo[i] + (hi[i] - lo[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, g, [sx, -0.55, -0.5])
+        p = HPR['dbb_grip'](p, sd, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0))
+    return p
+
+
+_SDP, _SDP_KEYS = _updown(sdp_pose, 24, 7, 41)
+mv('ex-seated-dumbbell-press', _SDP,
+   ('Sitz auf der Hantelbank (Lehne 85°, Sitz 15°), Rücken an der Lehne, Füße flach, Knie 90°; zwei 20-kg-Kurzhanteln '
+    'neben den Ohren, Griffmitten 118 cm hoch und 70 cm auseinander, Handflächen nach vorn; Unterarme senkrecht.',
+    {'O': 'Drücken: Ellbogen strecken, die Hanteln steigen 118 → %d cm und wandern nach innen, bis die inneren '
+          'Hantelköpfe nur noch 5 cm auseinander sind.' % round(SDP_ENDS['R'][1][2] * 100),
+     'O2': 'Oben kurz halten, Arme gestreckt, Hanteln berühren sich nicht.',
+     'D39': 'Absenken auf derselben Bahn zurück.'},
+    'Rücken an der Lehne.', 'Hanteln schlagen zusammen.'),
+   seq_of(_SDP_KEYS), {'cam': [-1.4, -2.42, 1.30], 'target': [0.0, -0.10, 1.15], 'lens': 32},
+   props=dop_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 118), 'tol': 3}, 'knieR': (90, 3)},
+         'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3)}})
