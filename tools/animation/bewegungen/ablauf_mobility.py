@@ -2373,3 +2373,46 @@ aok_mv('ex-deep-squat-hold', _DSH,
         'Fersen am Boden.', 'Fersen heben; Rundrücken.'),
        seq_of(_DSH_KEYS), {'cam': [-2.4, -2.4, 0.70], 'target': [0.0, 0.0, 0.80], 'lens': 32},
        soll={'O': {'rumpf': (30, 3), 'becken': (None, None, 33)}})
+
+
+# ---------- #3080 Schulterdehnung (Deltamuskel) ----------
+# Stand hüftbreit. Der linke Arm geht gestreckt auf Schulterhöhe waagrecht von der Seite quer vor die Brust; die rechte Hand
+# fasst ihn von vorn am Oberarm kurz über dem Ellbogen und zieht ihn 10 cm an die Brust.
+DLS_QUER = (120.0, 146.0)                        # Winkel des linken Arms von der Seite über vorn: gefasst, herangezogen
+
+
+def dls_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    a, z = min(1.0, e / 0.65), max(0.0, (e - 0.65) / 0.35)
+    g = a * a * (3 - 2 * a)
+    zug = z * z * (3 - 2 * z)
+    p = SR['srh_stand']()
+    q = HP['retract'](p, -18.0)
+    p['clavL'] = [u + (v - u) * g for u, v in zip(p['clavL'], q['clavL'])] if isinstance(p.get('clavL'), list) else (
+        q['clavL'] if g > 0.999 else dir_to('clavL', [0.159, 0.053 - 0.05 * g, 0.015]))
+    w = math.radians(DLS_QUER[0] * g + (DLS_QUER[1] - DLS_QUER[0]) * zug)
+    d = np.array([math.cos(w), -math.sin(w), 0.0])
+    p = SR['srh_arm'](p, 'L', d, (0.0, 0.0, -1.0))
+    S = np.array(joint(p, 'upperarmL'))
+    vorn = np.array([math.sin(w), math.cos(w), 0.0])                 # weg von der Brust
+    fass = S + 0.215 * d + 0.066 * vorn
+    haengt = np.array(joint(p, 'upperarmR')) + np.array([-0.10, -0.10, -0.57])
+    b = min(1.0, max(0.0, (e - 0.10) / 0.55))
+    b = b * b * (3 - 2 * b)
+    ziel = (1 - b) * haengt + b * fass + np.array([-0.05, -0.16, 0.0]) * math.sin(math.pi * b)
+    c = math.radians(180.0 * b)
+    h = np.array([0.35 * b, -math.sin(c) * 0.7, -math.cos(c)])
+    f = (1 - b) * np.array([1.0, 0.2, 0.0]) + b * -vorn
+    return aok_arm(p, 'R', ziel, h, f, (-0.7, 0.2 - 0.6 * b, -1.0))
+
+
+_DLS, _DLS_KEYS = mob_halten(dls_pose)
+aok_mv('ex-delt-stretch', _DLS,
+       ('Stand hüftbreit, Knie locker, Rumpf aufrecht; linker Arm gestreckt auf Schulterhöhe zur Seite, rechter Arm hängt.',
+        {'U24': 'Der linke Arm ist quer vor der Brust, die rechte Hand fasst ihn von vorn über dem Ellbogen.',
+         'O': 'Die rechte Hand zieht den gestreckten linken Arm 10 cm an die Brust; halten, Schultern bleiben unten.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Schultern unten.', 'Rumpf dreht.'),
+       seq_of(_DLS_KEYS), {'cam': [0.0, -3.2, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 40},
+       soll={'A': {'ellbogenL': (0, 3)}, 'O': {'ellbogenL': (0, 3), 'rumpf': (0, 3)}})
