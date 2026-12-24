@@ -1447,10 +1447,10 @@
   "motion": "a-face-pulls-with-yellow-green-band"
  },
  "ex-facepull": {
-  "motion": "m-face-pull-cable"
+  "motion": "a-facepull"
  },
  "ex-facepull-2": {
-  "motion": "m-face-pull-cable"
+  "motion": "a-facepull-2"
  },
  "ex-farmerswalk": {
   "motion": "a-farmerswalk"
@@ -1528,7 +1528,7 @@
   "motion": "a-forward-drag-with-press"
  },
  "ex-forward-shoulder-rotation": {
-  "motion": "m-elbow-circles-fwd"
+  "motion": "a-forward-shoulder-rotation"
  },
  "ex-frankenstein-squat": {
   "motion": "a-frankenstein-squat"
@@ -1555,13 +1555,13 @@
   "motion": "a-front-box-jump"
  },
  "ex-front-cable-raise": {
-  "motion": "m-cable-front-raise-one"
+  "motion": "a-front-cable-raise"
  },
  "ex-front-cone-hops-or-hurdle-hops": {
   "motion": "a-front-cone-hops-or-hurdle-hops"
  },
  "ex-front-incline-dumbbell-raise": {
-  "motion": "m-front-raise-incline-seat"
+  "motion": "a-front-incline-dumbbell-raise"
  },
  "ex-front-leg-raises": {
   "motion": "m-leg-swing-front"

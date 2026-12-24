@@ -2293,3 +2293,79 @@ mv('ex-face-pulls-with-yellow-green-band', _FPB,
    props=fpb_props(),
    soll={'A': {'ellbogenR': (4, 6), 'rumpf': (0, 3), 'griffR': {'xyz': (-10, 53, 170), 'tol': 2}},
          'O': {'rumpf': (0, 3), 'griffR': {'xyz': (-26, -6, 170), 'tol': 2}}})
+
+
+# ---------- Face Pull am Kabelzug: #3278 und #3279 ----------
+# Blick zum Kabelturm (nach +x), Schrittstellung (links vorn), Rumpf senkrecht. Rolle 170 cm, Trizepsseil im Neutralgriff:
+# Der Strang kommt an der Kleinfingerseite in die Faust. Seilenden waagrecht auf 170 cm von gestreckten Armen bis neben
+# die Ohren (50 cm auseinander), Ellbogen dabei weit nach außen auf Schulterhöhe, am Ende zeigen die Unterarme nach oben.
+FCP_ROLLE = [1.12, 0.0, 1.70]
+FCP_Z, FCP_X, FCP_END, FCP_STRANG = 1.70, (0.055, 0.25), -0.025, 0.37     # Griffe: Höhe, halber Abstand, Ende vor den Schultergelenken (Seil läuft vor dem Helm)
+
+
+def fcp_hand(p, sd):
+    """Handfläche zur Mitte, die Hand in Verlängerung des Unterarms."""
+    import armdrehung as AD
+    import numpy as np
+    a, b = fk(p, ROOT0)['forearm' + sd]
+    h = AD._norm(np.array(b) - np.array(a))
+    n = np.array([1.0 if sd == 'R' else -1.0, 0.0, 0.0])
+    return dict(p, **{'hand' + sd: AD._lage('hand' + sd, h, AD._norm(n - (n @ h) * h)), 'faust' + sd: 1.0})
+
+
+def fcp_seilende(sd):
+    """Seilstück in der Faust: Punkt x entlang der Griffachse, x > 0 zum Daumen."""
+    from lib import _skeleton
+    h0, u, q = griffseite._griffachse(sd)
+    g = h0 + 0.45 * (_skeleton()['hand' + sd]['tail'] - h0)
+    q = q if q[1] < 0 else -q                              # Daumenseite (Ruhelage: vorn)
+    return lambda x: on('hand' + sd, [float(v) for v in g + x * q])
+
+
+def fcp_pose(e):
+    from lib import tilt
+    e = round(e, 4)
+    p = HP['retract'](CX['stand'](0.0, {'L': (0.11, -0.17), 'R': (-0.11, 0.17)}, 8.0), -4.0 + 14.0 * e)
+    y1 = joint(srh_stand(), 'upperarmR')[1] + FCP_END
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        y0 = S[1] - math.sqrt(L * L - (FCP_Z - S[2]) ** 2 - (abs(S[0]) - FCP_X[0]) ** 2)
+        x = FCP_X[0] + (FCP_X[1] - FCP_X[0]) * e ** 1.5    # die Enden gehen vor allem im letzten Teil auseinander
+        p = fcp_hand(CA['arm_exact'](p, sd, [sx * x, y0 + (y1 - y0) * e, FCP_Z], [sx, 0.35 * e, -0.45]), sd)
+    p = tilt(p, gz=90.0)
+    r = fk(p, ROOT0)
+    a, b = (griffseite._welt(fcp_seilende(sd)(-0.055), p, r) for sd in 'LR')
+    m = [(a[i] + b[i]) / 2 for i in range(3)]
+    d = math.dist(m, FCP_ROLLE)
+    k = math.sqrt(FCP_STRANG ** 2 - (math.dist(a, b) / 2) ** 2)
+    return dict(p, **{'RC' + c: round(float(m[i] + k * (FCP_ROLLE[i] - m[i]) / d), 4) for i, c in enumerate('xyz')})
+
+
+def fcp_props():
+    a, seil = fcp_pose(0.0), '#2A2E37'
+    out = G.mit_seil(G.kabelturm(FCP_ROLLE, 'links', 'p:RC', last=4), round(math.dist(FCP_ROLLE, [a['RC' + c] for c in 'xyz']), 4))
+    for sd in 'LR':
+        at = fcp_seilende(sd)
+        out += [dict(G.rohr('p:RC', at(-0.055), 0.013, seil), frei=True), G.rohr(at(-0.055), at(0.055), 0.013, seil),
+                dict(G.rohr(at(0.05), at(0.075), 0.024, '#15171C'), frei=True)]
+    return out + [{'t': 'ball', 'r': 0.025, 'pt': 'RC', 'color': '#8C93A0'}]
+
+
+def fcp_mv(slug):
+    griffseite.FLAECHE[slug[3:]] = lambda h, sg, t: [0.0, sg, 0.0]
+    poses, keys = _updown(fcp_pose, 24, 10, 43)
+    mv(slug, poses,
+       ('Stand 110 cm vor dem Kabelturm, Schrittstellung, Knie locker, Rumpf aufrecht; Rolle auf 170 cm, Seilenden im '
+        'Neutralgriff, Arme gestreckt auf Gesichtshöhe.',
+        {'O': 'Ziehen: Seil zum Gesicht, Ellbogen weit außen auf Schulterhöhe, Unterarme drehen nach oben, Fäuste neben den '
+              'Ohren (50 cm auseinander), Schulterblätter zusammen; kurz halten.',
+         'D70': 'Langsam zurück, bis die Arme gestreckt sind.'},
+        'Rumpf aufrecht.', 'Zurücklehnen; Ellbogen fallen unter Schulterhöhe.'),
+       seq_of(keys), {'cam': [2.7, -2.5, 1.90], 'target': [0.28, 0.0, 1.05], 'lens': 32},
+       props=fcp_props(),
+       soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 170), 'tol': 1}},
+             'O': {'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 170), 'tol': 1}}})
+
+
+fcp_mv('ex-facepull-2')
