@@ -3354,7 +3354,7 @@
   "motion": "a-seated-cable-chest-fly"
  },
  "ex-seated-cable-mid-trap-shrug": {
-  "motion": "m-cable-retract-seat"
+  "motion": "a-seated-cable-mid-trap-shrug"
  },
  "ex-seated-cable-shoulder-press": {
   "motion": "a-seated-cable-shoulder-press"
@@ -3459,7 +3459,7 @@
   "motion": "m-seated-shoulder-ext"
  },
  "ex-seated-side-lateral-raise": {
-  "motion": "m-lateral-seat"
+  "motion": "a-seated-side-lateral-raise"
  },
  "ex-seated-triceps-press": {
   "motion": "m-tri-overhead-seated"
@@ -3492,13 +3492,13 @@
   "motion": "m-pendulum"
  },
  "ex-shoulder-external-rotation-cable": {
-  "motion": "m-er-stand-cable"
+  "motion": "a-shoulder-external-rotation-cable"
  },
  "ex-shoulder-external-rotation-with-dumbbell": {
-  "motion": "m-er-side-floor"
+  "motion": "a-shoulder-external-rotation-with-dumbbell"
  },
  "ex-shoulder-internal-rotation-cable": {
-  "motion": "m-ir-stand-cable"
+  "motion": "a-shoulder-internal-rotation-cable"
  },
  "ex-shoulder-press-on-machine": {
   "motion": "a-shoulder-press-on-machine"

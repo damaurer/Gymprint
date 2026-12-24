@@ -3795,3 +3795,36 @@ mv('ex-seated-bent-over-rear-delt-raise', _SBR,
    props=G.flachbank(0.0, 0.46) + srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
    soll={'A': {'rumpf': (70, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 9), 'tol': 2}},
          'O': {'rumpf': (70, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 70), 'tol': 3}}})
+
+
+# ---------- #3318 Schulterzucken sitzend am Kabelzug für den mittleren Trapez ----------
+# Ruderzug (rz_body, Rumpf senkrecht, Knie 20°), V-Griff im Neutralgriff 68 cm hoch. Die Arme bleiben gestreckt: Die
+# Schultergelenke gehen waagrecht 8 cm nach hinten (von 4 cm vor bis 4 cm hinter die Ruhelage), der Griff wandert um
+# dieselben 8 cm mit (SOLL misst den Rumpf bis zu den Schultergelenken, daher bis 5°). 3,0 s: 0,8 zurück, 0,8 halten, 1,4 vor.
+SMT_WEG = 0.08
+
+
+def smt_pose(e):
+    p = heben(HP['rz_body'](0.0), [0.0, SMT_WEG * (round(e, 4) - 0.5), 0.0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, L = joint(p, 'upperarm' + sd), CA['_arm_len'](sd) - 1e-4
+        y = S[1] - math.sqrt(L * L - (S[2] - HP['CR_Z']) ** 2 - (abs(S[0]) - 0.075) ** 2)
+        p = CA['arm_exact'](p, sd, [sx * 0.075, y, HP['CR_Z']], [sx * 0.25, 1.0, -0.3])
+    return HP['vgrip_at'](p)
+
+
+_SMT, _SMT_KEYS = _updown(smt_pose, 19, 19, 34)
+mv('ex-seated-cable-mid-trap-shrug', _SMT,
+   ('Ruderzug sitzend mit V-Griff; Fußballen an den Platten, Knie 20°, Rumpf senkrecht; Arme gestreckt, Hände im '
+    'Neutralgriff 68 cm hoch, Schultern vorn gelöst.',
+    {'O': 'Zurück: Schultern waagrecht 8 cm nach hinten, Schulterblätter zusammen; die Arme bleiben gestreckt, der Griff '
+          'kommt 8 cm zum Körper; halten.',
+     'D65': 'Langsam vor, bis die Schultern wieder vorn gelöst sind.'},
+    'Arme gestreckt, Rumpf aufrecht.',
+    'Ellbogen beugen; Rumpf lehnt zurück.'),
+   seq_of(_SMT_KEYS),
+   {'cam': [-3.0, 0.0, 1.00], 'target': [0.0, -0.35, 0.65], 'lens': 32},
+   props=HP['rz_props'](_SMT['A'], 'p:VC', [_SMT['A'][k] for k in ('VCx', 'VCy', 'VCz')]) + HP['vgrip_props'](),
+   soll={'A': {'rumpf': (0, 5), 'knieR': (20, 4), 'ellbogenR': (0, 4), 'griffR': {'xyz': (-7.5, None, 68), 'tol': 1}},
+         'O': {'rumpf': (0, 5), 'knieR': (20, 4), 'ellbogenR': (0, 4), 'griffR': {'xyz': (-7.5, None, 68), 'tol': 1}},
+         'Weg': {'griffR': ('A', 'O', (0, -8, 0))}})
