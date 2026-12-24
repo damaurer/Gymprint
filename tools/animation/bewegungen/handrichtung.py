@@ -30,7 +30,7 @@ GRIFF = {
 # Handfläche freier Hände in Körperrichtungen (links, vorn, oben) statt zur Körpermitte; rechte Hand, links gespiegelt
 FREI = {}
 # Arme schwingen frei mit: Berührungen mit Körper und Gerät zählen nicht, nur Boden und Ball
-SCHWUNG = re.compile(r'jog|running|run-|walk|treadmill|sprint|stair|skat|skip|march|bound|hop|leap|jump|knees|bronco|claw|cone|kick')
+SCHWUNG = re.compile(r'jog|running|run-|walk|treadmill|sprint|stair|skat|skip|march|bound|hop|leap|jump|knees|bronco|claw|cone|kick|shrimp')
 FAUST = re.compile(r'bag-training|bag-thrust|punch')   # geschlossene, leere Fäuste
 WECHSEL = {'man-maker', 'devil-press'}                   # die Hantel dreht sich unterwegs in der Hand um (haende.py, griffwechsel)
 # Hände, die neben dem Griff schweben: an den nächsten Griff legen
