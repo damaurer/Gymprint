@@ -1037,3 +1037,34 @@ mb_mv('ex-upper-back-leg-grab', _UBG,
        'Beine, Hände an den Knien.', 'Loslassen.'),
       seq_of(_UBG_KEYS), mb_profil(0.90, 0.0, 0.62, lens=38, weit=3.2),
       soll={'A': {'knieR': (60, 4)}, 'O': {'knieR': (60, 4), 'ellbogenR': (8, 8)}, 'Weg': {'griffR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3225 Dehnung des oberen Rückens ----------
+def ubs_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = SR['srh_stand']()
+    for n, k in (('spine', 4.0), ('chest', 14.0), ('upperchest', 24.0), ('clavL', 24.0), ('clavR', 24.0), ('neck', 40.0), ('head', 52.0)):
+        p = turn(p, [n], k * e, 'x')
+    p = MO['HP']['retract'](p, -18.0 * e) if e else p
+    m = (np.array(joint(p, 'upperarmL')) + np.array(joint(p, 'upperarmR'))) / 2
+    d = np.array([0.0, -1.0, -0.42 + 0.34 * e])
+    a = math.pi * e                                   # Handflächen von der Brust über unten nach außen
+    n = np.array([0.0, math.cos(a), -math.sin(a)])
+    for sd, (g, h) in mb_gefaltet(p, m + d, [0.0, 0.0, 0.0], n, versatz=0.016 * n, e=e, kurz=0.30).items():
+        sx = 1 if sd == 'L' else -1
+        p = aok_arm(p, sd, g, h, n, (sx * 1.0, 0.0, -0.45))
+        p['faust' + sd] = 0.35
+    return p
+
+
+_UBS, _UBS_KEYS = mob_halten(ubs_pose)
+mb_mv('ex-upper-back-stretch', _UBS,
+      ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht; Hände vor der Brust verschränkt.',
+       {'U21': 'Die Arme strecken nach vorn, die Handflächen drehen nach außen.',
+        'O': 'Oberer Rücken rund, Schulterblätter auseinander, Kopf zwischen den Armen; halten.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Beine und Becken.', 'Hohlkreuz.'),
+      seq_of(_UBS_KEYS), mb_profil(1.20, -0.15, 0.98),
+      soll={'A': {'rumpf': (0, 3)}, 'O': {'ellbogenR': (20, 12)}, 'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
