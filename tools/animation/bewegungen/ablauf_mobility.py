@@ -5063,3 +5063,51 @@ aok_mv('ex-lying-hamstring-stretch-with-band', _H3102,
        seq_of(_H3102_KEYS), {'cam': [-3.3, -0.5, 0.60], 'target': [0.0, -0.05, 0.42], 'lens': 32}, ground='clamp',
        props=[G.matte((0.0, 0.0), 'y')] + [{**q, 'color': SR['BFB_BAND']} if 'color' in q else q for q in h3102_props()],
        soll={'A': {'knieR': (0, 3), 'knieL': (0, 3)}, 'O': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (80, 5)}})
+
+
+# ---------- #3138 Dehnung der Oberschenkelrückseite liegend ----------
+# Rückenlage, Kopf und Schultern angehoben, sonst reichen die Hände nicht um das Bein. Das gestreckte rechte Bein geht
+# von 70 auf 100°, die Hände wandern dabei vom Oberschenkel zum oberen Ende der Wade.
+def h3138_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = KF['supine'](0.0)
+    for b, w in (('spine', 24.0), ('chest', 18.0), ('upperchest', 12.0), ('neck', 6.0)):
+        p = turn(p, [b], w, 'x')
+    lang = {sd: CX['_blen']('thigh' + sd) + CX['_blen']('shin' + sd) - 1e-4 for sd in 'LR'}
+    H = joint(p, 'thighL')
+    p = aok_bein(p, 'L', [H[0], H[1] - math.sqrt(lang['L'] ** 2 - (H[2] - 0.09) ** 2), 0.09], (0.0, 0.0, 1.0), 8.0)
+    H, a = np.array(joint(p, 'thighR')), math.radians(70.0 + 30.0 * e)
+    d, hinten = np.array([0.0, -math.cos(a), math.sin(a)]), np.array([0.0, -math.sin(a), -math.cos(a)])
+    p = aok_bein(p, 'R', H + lang['R'] * d, -hinten, 0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, dick = np.array(joint(p, 'upperarm' + sd)), 0.088 - 0.020 * e
+        r = 0.26 + 0.24 * e + (0.03 if sd == 'R' else 0.0)
+
+        def griff(w):
+            """Hand um w Grad um das Bein gelegt: 0 seitlich, 90 dahinter."""
+            w = math.radians(w)
+            n = np.array([sx * math.cos(w), 0, 0]) + math.sin(w) * hinten
+            tang = np.array([-sx * math.sin(w), 0, 0]) + math.cos(w) * hinten
+            return H + r * d + (dick + (0.010 if sd == 'R' else 0.0)) * n, tang + 0.35 * d, -n
+
+        def weit(w):
+            ziel, h, _ = griff(w)
+            return float(np.linalg.norm(ziel - 0.45 * 0.161 * h / np.linalg.norm(h) - S)) - 0.575
+        w = 80.0 if weit(80.0) < 0 else _bis(weit, -60.0, 80.0)       # so weit herum, wie der Arm reicht
+        p = aok_arm(p, sd, *griff(w), (sx * 1.0, 0.2, -0.3))
+    return p
+
+
+_H3138, _H3138_KEYS = aok_halten(h3138_pose)
+aok_mv('ex-lying-hamstring', _H3138,
+       ('Rückenlage auf der Matte, Kopf und Schultern angehoben, linkes Bein gestreckt am Boden; rechtes Bein gestreckt '
+        'auf 70°, beide Hände seitlich um den Oberschenkel.',
+        {'U18': 'Die Hände wandern zur Wade und ziehen das gestreckte Bein zum Kopf.',
+         'O': 'Rechtes Bein gestreckt 10° über der Senkrechten, Hände oben an der Wade; halten, Dehnung hinten im Oberschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Becken und linkes Bein am Boden.', 'Knie beugt.'),
+       seq_of(_H3138_KEYS), {'cam': [-3.3, -0.5, 0.60], 'target': [0.0, -0.05, 0.42], 'lens': 32}, ground='clamp',
+       props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': {'knieR': (0, 3), 'knieL': (0, 3)}, 'O': {'knieR': (0, 3), 'knieL': (0, 3)}})

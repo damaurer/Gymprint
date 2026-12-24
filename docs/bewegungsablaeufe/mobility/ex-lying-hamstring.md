@@ -12,11 +12,11 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Rückenlage, linkes Bein gestreckt am Boden; rechtes Bein gestreckt hoch, Hände an der Wade.
+Rückenlage, linkes Bein gestreckt am Boden; rechtes Bein gestreckt auf 70°; Kopf und Schultern 10 cm angehoben, damit die Hände das Bein erreichen; Hände seitlich um den Oberschenkel.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Hände ziehen das Bein bis 85°.
+1. **Einnehmen (0,0–1,5 s):** die Hände wandern zum oberen Ende der Wade und ziehen das Bein bis 10° über die Senkrechte zum Kopf.
 2. **Halten (1,5–5,0 s):** Dehnung hinten.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,11 +24,12 @@ Rückenlage, linkes Bein gestreckt am Boden; rechtes Bein gestreckt hoch, Hände
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Ferse | 80 cm (Bein 55°) | 94 cm (Bein 10° über die Senkrechte zum Kopf) | Bogen zum Kopf |
+| Rechtes Sprunggelenk | 89 cm (Bein 70°) | 93 cm (Bein 10° über die Senkrechte zum Kopf) | Bogen zum Kopf |
+| Hände | Oberschenkel, 26 cm vom Hüftgelenk | oben an der Wade, 50 cm vom Hüftgelenk | am Bein entlang |
 
 ## Bleibt ruhig
 
-Becken am Boden.
+Becken und linkes Bein am Boden.
 
 ## Nicht zeigen
 
@@ -36,4 +37,4 @@ Knie beugt.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 50 cm.
+Von der Seite rechts, Höhe 60 cm.
