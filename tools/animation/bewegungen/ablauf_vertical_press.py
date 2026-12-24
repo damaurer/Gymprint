@@ -4317,3 +4317,79 @@ mv('ex-smith-machine-overhead-shoulder-press', _SMO,
    props=(G.multipresse(SMO_Y, 'BB', scheiben=1) + G.hantelbank(80, 15, (0.0, 0.44))),
    soll={'A': {'ellbogenR': (4, 3), 'ellbogenL': (4, 3), 'knieR': (90, 3)},
          'O': {'griffR': {'xyz': (None, None, 122), 'tol': 2}}})
+
+
+# ---------- #3412 Kurzhanteldrücken stehend im Wechsel ----------
+# Stand wie #3406 (st_body, hüftbreit, Knie 4°, Rumpf aufrecht), zwei 10-kg-Kurzhanteln an den Schultern, Griffe 148 cm,
+# Hantelachsen quer, Handflächen nach vorn, Unterarme senkrecht, Ellbogen seitlich unter Schulterhöhe. Erst drückt
+# rechts bis zum gestreckten Arm über der Schulter und senkt zurück, dann links; die ruhende Hantel bleibt an der
+# Schulter. 0–1,0 s rechts hoch, 1,0–2,0 s zurück, 2,0–3,0 s links hoch, 3,0–4,0 s zurück.
+SAD_LOW_Z, SAD_LOW_DX, SAD_LOW_DY = 1.48, 0.20, -0.02    # Griff neben dem Kopf, 20 cm außerhalb der Schulter
+SAD_TOP_DIR = (0.04, -0.03, 1.0)                          # gestreckter Arm, fast senkrecht über der Schulter
+
+
+def sad_pose(eL, eR):
+    eL, eR = round(eL, 4), round(eR, 4)
+    p = _SSP_B0
+    for sd, sx, e in (('L', 1, eL), ('R', -1, eR)):
+        S = joint(_SSP_B0, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        lo = [S[0] + sx * SAD_LOW_DX, S[1] + SAD_LOW_DY, SAD_LOW_Z]
+        d = [sx * SAD_TOP_DIR[0], SAD_TOP_DIR[1], SAD_TOP_DIR[2]]
+        n = math.sqrt(sum(c * c for c in d))
+        hi = [S[i] + L * d[i] / n for i in range(3)]
+        w = (e ** 2.5, e, e)                                # erst senkrecht hoch, oben nach innen über die Schulter
+        g = [lo[i] + (hi[i] - lo[i]) * w[i] for i in range(3)]
+        p = CA['arm_exact'](p, sd, g, [sx * 1.0, 0.1, -0.5])
+        p = sad_grip(p, sd)
+    return p
+
+
+def sad_grip(p, sd):
+    """Unterarm drehen, bis die Hantelachse waagerecht quer liegt (stark gewichtet) und die Handfläche nach vorn zeigt."""
+    S, W = joint(p, 'forearm' + sd), joint(p, 'hand' + sd)
+    fd = [W[i] - S[i] for i in range(3)]
+    sx = 1 if sd == 'L' else -1
+
+    def score(deg):
+        q = CA['twist_arms'](p, deg, sd)
+        a = HPR['dbb_axis'](q, sd)
+        n = [fd[1] * a[2] - fd[2] * a[1], fd[2] * a[0] - fd[0] * a[2], fd[0] * a[1] - fd[1] * a[0]]
+        m = math.sqrt(sum(c * c for c in n)) or 1.0
+        return 4.0 * (1 - abs(a[0])) + 0.5 * sx * n[1] / m
+    best = min((score(d), d) for d in range(-180, 180, 4))[1]
+    best = min((score(best + d / 4), best + d / 4) for d in range(-8, 9))[1]
+    return CA['twist_arms'](p, best, sd)
+
+
+def sad_keys():
+    pts = [(0, 0.0, 0.0), (24, 0.0, 1.0), (48, 0.0, 0.0), (72, 1.0, 0.0), (96, 0.0, 0.0)]
+    names = ['A', 'R', 'M', 'L', 'E']
+    keys = []
+    for k in range(4):
+        (f0, a0, b0), (f1, a1, b1) = pts[k], pts[k + 1]
+        for j in range(0, f1 - f0, 3):
+            w = 0.5 - 0.5 * math.cos(math.pi * j / (f1 - f0))
+            nm = names[k] if j == 0 else 'S%d' % (f0 + j)
+            keys.append((f0 + j, nm, sad_pose(a0 + (a1 - a0) * w, b0 + (b1 - b0) * w)))
+    return timed(keys, 96)
+
+
+_SAD, _SAD_KEYS = sad_keys()
+mv('ex-standing-alternating-dumbbell-press', _SAD,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; zwei 10-kg-Kurzhanteln an den '
+    'Schultern, Griffmitten 148 cm hoch, 20 cm außerhalb der Schultergelenke, Hantelachsen quer, Handflächen nach '
+    'vorn, Unterarme senkrecht, Ellbogen außen.',
+    {'R': 'Rechts drücken: der rechte Arm streckt sich, die Hantel steigt 148 → 205 cm und rückt über die Schulter; '
+          'die linke Hantel bleibt an der Schulter.',
+     'M': 'Rechts zurück zur Schulter.',
+     'L': 'Links drücken: dieselbe Bahn mit dem linken Arm, die rechte Hantel ruht an der Schulter.',
+     'S84': 'Links zurück zur Schulter.'},
+    'Ruhende Hantel, Rumpf, Becken, Beine.',
+    'Seitneigen; beide Arme gleichzeitig oben.'),
+   seq_of(_SAD_KEYS),
+   {'cam': [0.0, -3.6, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=ssp_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 148), 'tol': 3}, 'griffL': {'xyz': (None, None, 148), 'tol': 3}},
+         'R': {'ellbogenR': (0, 5), 'griffR': {'xyz': (None, None, 205), 'tol': 3}},
+         'L': {'ellbogenL': (0, 5)}})
