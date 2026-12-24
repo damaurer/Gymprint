@@ -5137,3 +5137,188 @@ mv('ex-two-arm-kettlebell-military-press', _TKM,
    soll={'A': {'griffL': {'xyz': (None, None, 141), 'tol': 3}, 'griffR': {'xyz': (None, None, 141), 'tol': 3}},
          'O': {'ellbogenL': (0, 4), 'ellbogenR': (0, 4), 'griffL': {'xyz': (None, None, 205), 'tol': 3},
                'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3424 Wall Balls ----------
+# Medizinball 9 kg (Ø 35 cm), Wand mit Ziel (Mitte 305 cm) vor der Figur. Stand wie sq_body (ablauf_squat), Fersen
+# 40 cm, Fußspitzen 20° außen; Hände unten seitlich am Ball, Ellbogen unter dem Ball, Ball vor der Brust. Tief in die
+# Beuge (Hüftgelenke 45 cm, Rumpf 30° vor), explosiv aufstehen und den Ball mit gestreckten Armen nach oben vorn
+# abwerfen; er fliegt im Wurfbogen zum Ziel (dort oben, senkrecht in Ruhe), fällt zurück und wird mit hohen Armen
+# gefangen, dann zur Brust. Der Ball folgt nur der Schwerkraft (Flugzeiten aus den Höhen).
+WLB_SQ = _load('ablauf_squat')
+WLB_R = 0.175                              # Ball Ø 35 cm
+WLB_WALL = -0.80                           # Wandfläche (60 cm vor den Fußspitzen)
+WLB_TARGET = 3.05
+WLB_FEET = dict(x=0.20, out=20.0)
+WLB_TOP = (3.0, 0.0, 0.03)                 # Knie, Rumpf vor, Becken hinter den Sprunggelenken
+WLB_LOW = (120.93, 30.0, 0.16)            # Knie per wlb_solve: Hüftgelenke 45 cm
+WLB_HAND = (0.165, -0.085)                 # Griffmitte zur Ballmitte: seitlich, darunter
+WLB_CHEST = 0.275                          # Ballmitte vor der Schulterlinie (quer zum Rumpf)
+WLB_UP = -0.135                            # Ballmitte entlang des Rumpfes unter den Schultergelenken
+WLB_REL, WLB_CATCH = 2.10, 1.90            # Abwurf, Fang (Ballmitte)
+WLB_F = dict(low=19, rel=29, catch=51, end=66)
+WLB_G = 9.81
+
+
+def wlb_body(e):
+    """e 0 = Stand, 1 = tiefe Beuge."""
+    k, lean, hy = (WLB_TOP[i] + (WLB_LOW[i] - WLB_TOP[i]) * e for i in range(3))
+    return WLB_SQ['sq_body'](round(k, 3), round(lean, 3), round(hy, 4), **WLB_FEET)
+
+
+def wlb_chest(p):
+    """Ballmitte vor der Brust im Rahmen des Rumpfes (Schulterlinie, Rumpfachse aus Hüft- und Schultergelenken)."""
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    H = [joint(p, 'thigh' + sd) for sd in 'LR']
+    s = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    h = [(H[0][i] + H[1][i]) / 2 for i in range(3)]
+    u = [s[i] - h[i] for i in range(3)]
+    n = math.sqrt(u[1] ** 2 + u[2] ** 2)
+    u = [0.0, u[1] / n, u[2] / n]
+    f = [0.0, -u[2], u[1]]                                        # nach vorn, quer zum Rumpf
+    return [0.0, s[1] + WLB_CHEST * f[1] + WLB_UP * u[1], s[2] + WLB_CHEST * f[2] + WLB_UP * u[2]]
+
+
+def wlb_hold(p, c, up=0.0):
+    """Hände unten seitlich am Ball (Mitte c); up 0 = Ellbogen unter dem Ball, 1 = Arme über Kopf (Ellbogen außen)."""
+    from ablauf_lib import hand_to
+    for sd, sx in (('L', 1), ('R', -1)):
+        pole = [sx * (0.3 + 0.7 * up), 0.3 * up, -1.0 + 1.0 * up]
+        p = hand_to(p, sd, [c[0] + sx * WLB_HAND[0], c[1], c[2] + WLB_HAND[1]], pole)
+    return dict(p, BALLx=c[0], BALLy=c[1], BALLz=c[2])
+
+
+def wlb_overhead_y(z):
+    """y der Ballmitte, bei der die Arme im Stand mit Ballmitte auf Höhe z gestreckt sind."""
+    import messung
+    p0 = wlb_body(0.0)
+
+    def bend(y):
+        return messung.winkel(wlb_hold(p0, [0.0, y, z], 1.0), ROOT0)[0]['ellbogenR'] - 4.0
+    lo, hi = -0.60, -0.05                               # weit vorn gestreckt, nah über dem Kopf gebeugt
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        if bend(mid) > 0:
+            hi = mid
+        else:
+            lo = mid
+    return round((lo + hi) / 2, 4)
+
+
+def wlb_solve():
+    import messung
+    lo, hi = 90.0, 140.0
+    for _ in range(30):
+        k = (lo + hi) / 2
+        p = WLB_SQ['sq_body'](k, WLB_LOW[1], WLB_LOW[2], **WLB_FEET)
+        if joint(p, 'thighR')[2] > 0.45:
+            lo = k
+        else:
+            hi = k
+    return round((lo + hi) / 2, 2), wlb_overhead_y(WLB_REL), wlb_overhead_y(WLB_CATCH)
+
+
+WLB_Y_REL, WLB_Y_CATCH = -0.1476, -0.38   # Abwurf gestreckt (wlb_solve), Fang leicht gebeugt
+WLB_CLEAR = WLB_R + 0.17 + 0.015           # Ballmitte zur Helmmitte (Helm 17 cm)
+
+
+def _wlb_ss(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def wlb_helmet(p):
+    from lib import fk
+    a, b = fk(p, ROOT0)['head']
+    return [(a[i] + b[i]) / 2 for i in range(3)]
+
+
+def wlb_clear(p, c):
+    """Ball vor dem Gesicht nach vorn schieben, bis er den Helm nicht berührt."""
+    h = wlb_helmet(p)
+    dz = c[2] - h[2]
+    if abs(dz) < WLB_CLEAR:
+        c = [c[0], min(c[1], h[1] - math.sqrt(WLB_CLEAR ** 2 - dz * dz)), c[2]]
+    return c
+
+
+def wlb_flight():
+    """Ballmitte im Flug je Bild: Abwurf → Ziel (dort senkrecht in Ruhe) → Fang."""
+    F = WLB_F
+    yw = WLB_WALL + 0.012 + WLB_R
+    t1 = math.sqrt(2 * (WLB_TARGET - WLB_REL) / WLB_G)
+    f_hit = F['rel'] + t1 * 24
+    t2 = (F['catch'] - f_hit) / 24
+    vy1, vz1 = (yw - WLB_Y_REL) / t1, WLB_G * t1
+    vy2, vz2 = (WLB_Y_CATCH - yw) / t2, (WLB_CATCH - WLB_TARGET + WLB_G * t2 * t2 / 2) / t2
+
+    def at(f):
+        if f <= f_hit:
+            t = (f - F['rel']) / 24
+            return [0.0, WLB_Y_REL + vy1 * t, WLB_REL + vz1 * t - WLB_G * t * t / 2]
+        t = (f - f_hit) / 24
+        return [0.0, yw + vy2 * t, WLB_TARGET + vz2 * t - WLB_G * t * t / 2]
+    return at, f_hit
+
+
+def wlb_frame(f):
+    F = WLB_F
+    rel, cat = [0.0, WLB_Y_REL, WLB_REL], [0.0, WLB_Y_CATCH, WLB_CATCH]
+    if f <= F['low']:                                         # in die Beuge
+        e = 0.5 - 0.5 * math.cos(math.pi * f / F['low'])
+        p = wlb_body(e)
+        return wlb_hold(p, wlb_clear(p, wlb_chest(p)), 0.0)
+    if f <= F['rel']:                                         # aufstehen und abwerfen
+        s = (f - F['low']) / (F['rel'] - F['low'])
+        p = wlb_body(1.0 - _wlb_ss(s / 0.7))
+        u = _wlb_ss((s - 0.35) / 0.65)
+        c0 = wlb_chest(p)
+        c = [c0[i] + (rel[i] - c0[i]) * u for i in range(3)]
+        return wlb_hold(p, wlb_clear(p, c), u)
+    p = wlb_body(0.0)
+    if f <= F['catch']:                                       # Flug: Arme bleiben oben, gehen zur Fangstelle
+        at, _ = wlb_flight()
+        u = _wlb_ss((f - F['rel']) / (F['catch'] - F['rel']))
+        c = [rel[i] + (cat[i] - rel[i]) * u for i in range(3)]
+        q = wlb_hold(p, c, 1.0)
+        b = at(f)
+        return dict(q, BALLx=b[0], BALLy=b[1], BALLz=b[2])
+    s = (f - F['catch']) / (F['end'] - F['catch'])            # Fang und zur Brust
+    u = _wlb_ss(s)
+    c0 = wlb_chest(p)
+    c = [cat[i] + (c0[i] - cat[i]) * u for i in range(3)]
+    return wlb_hold(p, wlb_clear(p, c), 1.0 - u)
+
+
+def wlb_poses():
+    F = WLB_F
+    names = {0: 'A', F['low']: 'S', F['rel']: 'R', F['catch']: 'C'}
+    keys = []
+    for f in range(F['end']):
+        n = names.get(f) or ('D%d' % f if f < F['low'] else 'U%d' % f if f < F['rel'] else
+                             'F%d' % f if f < F['catch'] else 'B%d' % f)
+        keys.append((f, n, wlb_frame(f)))
+    return timed(keys, F['end'])
+
+
+_WLB, _WLB_KEYS = wlb_poses()
+mv('ex-wall-balls', _WLB,
+   ('Stand 60 cm vor der Wand (Fußspitzen), Fersen 40 cm, Fußspitzen 20° außen; Medizinball 9 kg (Ø 35 cm) vor der '
+    'Brust (Mitte 130 cm), Hände unten seitlich am Ball, Ellbogen unter dem Ball. Ziel an der Wand, Mitte 305 cm.',
+    {'S': 'In die tiefe Beuge: Hüftgelenke 93 → 45 cm, Knie 121°, Rumpf 30° vor; der Ball bleibt vor der Brust '
+          '(Mitte 61 cm).',
+     'R': 'Explosiv aufstehen, dabei die Arme nach oben vorn strecken; der Ball verlässt die Hände bei 210 cm, '
+          '19 cm vor den Schultergelenken, und weicht am Gesicht vorbei.',
+     'F40': 'Der Ball fliegt im Bogen zur Wand und trifft das Ziel oben im Bogen (305 cm), dann fällt er zurück.',
+     'C': 'Fangen mit hohen, leicht gebeugten Armen bei 190 cm.',
+     'B59': 'Den Ball vor dem Gesicht vorbei zur Brust führen; von dort in die nächste Beuge.'},
+    'Füße, Abstand zur Wand.', 'Ball fällt ins Gesicht; Fersen heben.'),
+   seq_of(_WLB_KEYS), {'cam': [-2.9, 2.9, 1.90], 'target': [0.0, -0.40, 1.70], 'lens': 42},
+   props=[{'t': 'ball', 'r': WLB_R, 'pt': 'BALL', 'color': '#3B4A6B'},
+          {'t': 'box', 'loc': [0.0, WLB_WALL - 0.05, 1.9], 'scale': [1.6, 0.05, 1.9], 'color': '#3A3F4A'},
+          {'t': 'box', 'loc': [0.0, WLB_WALL + 0.006, WLB_TARGET], 'scale': [0.25, 0.006, 0.25], 'color': '#D0D4DC'},
+          {'t': 'box', 'loc': [0.0, WLB_WALL + 0.0125, WLB_TARGET], 'scale': [0.15, 0.0005, 0.15],
+           'color': '#C2185B'}],
+   soll={'A': {'knieR': (3, 2)}, 'S': {'knieR': (121, 2)}, 'R': {'ellbogenR': (4, 3), 'knieR': (3, 2)}})
+# Ball im Flug bis 3,2 m: Bildausschnitt nicht auf die Figur allein zuschneiden.
+M['a-wall-balls'].update(target=[0.0, -0.40, 1.70], lens=42)

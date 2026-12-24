@@ -4449,7 +4449,7 @@
   "motion": "m-wall-slides"
  },
  "ex-wall-balls": {
-  "motion": "m-wall-ball"
+  "motion": "a-wall-balls"
  },
  "ex-wall-drills": {
   "motion": "a-wall-drills"
