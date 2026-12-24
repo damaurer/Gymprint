@@ -868,3 +868,99 @@ mv('ex-balance-board', _BBO,
     'Kante setzt dauerhaft auf.'),
    seq_of(_BBO_KEYS), {'cam': [0.0, -3.6, 0.80], 'target': [0.0, 0.0, 0.85], 'lens': 32}, props=bbo_props(),
    soll={'A': {'rumpf': (0, 3)}, 'K92': {'rumpf': (0, 3), 'fussabstand': (22, 2)}})
+
+
+# ---------- #3048 Sprunggelenk-Mobilisation mit Widerstandsband ----------
+# Halbkniestand, rechtes Knie auf der Matte, linker Fuß flach vorn. Das Knie schiebt vom Sprunggelenk aus 10 cm über die
+# Zehenspitzen; Becken auf den Kreisen um beide Knie. Band am Pfosten hinten (10 cm hoch) vorn um das Sprunggelenk.
+BAM_ANK, BAM_KNIE = (0.09, -0.36, 0.088), (-0.09, 0.0, 0.06)
+BAM_WINKEL = 46.0                                # Schienbein nach vorn: Knie 10 cm vor den Zehenspitzen
+BAM_PFOSTEN = (0.09, 1.10)
+
+
+def bam_arm(p, sd, griff, pole, richtung, flaeche):
+    """Arm mit vorgegebener Hand: Griffmitte bei griff (Welt), Hand in richtung, Handfläche nach flaeche, Ellbogen
+    Richtung pole. Anders als arm_exact bleibt die Griffmitte auch bei abgewinkelter Hand am Ziel."""
+    import armdrehung as AD
+    import numpy as np
+    from lib import _two_bone
+    d = np.array(richtung, float) / np.linalg.norm(richtung)
+    S = joint(p, 'upperarm' + sd)
+    ziel = [griff[i] - 0.45 * CX['_blen']('hand' + sd) * d[i] for i in range(3)]
+    E, W = _two_bone(S, ziel, CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd), list(pole))
+    return dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, [E[i] - S[i] for i in range(3)]),
+                      'forearm' + sd: dir_to('forearm' + sd, [W[i] - E[i] for i in range(3)]),
+                      'hand' + sd: AD._lage('hand' + sd, d, np.array(flaeche, float))})
+
+
+def bam_pose(d):
+    import numpy as np
+    from ablauf_lib import body
+    thigh, shin = CX['_blen']('thighL'), CX['_blen']('shinL')
+    r = math.radians(d)
+    k = np.array([BAM_ANK[1] - shin * math.sin(r), BAM_ANK[2] + shin * math.cos(r)])   # linkes Knie (y, z)
+    b = np.array(BAM_KNIE[1:])
+    v = b - k
+    m, n = (k + b) / 2, np.linalg.norm(v)
+    q = np.array([-v[1], v[0]]) / n
+    q = q if q[1] > 0 else -q
+    hy, hz = m + math.sqrt(thigh ** 2 - n * n / 4) * q
+    p = body((0.0, float(hy), float(hz)), 4.0, head=0.0)
+    h = joint(p, 'thighR')
+    p['thighR'] = dir_to('thighR', [BAM_KNIE[i] - h[i] for i in range(3)])
+    p['shinR'] = dir_to('shinR', [0.0, 1.0, 0.0])
+    p['footR'] = dir_to('footR', [0.0, 1.0, -0.12])
+    h, K = joint(p, 'thighL'), [BAM_ANK[0], float(k[0]), float(k[1])]
+    p['thighL'] = dir_to('thighL', [K[i] - h[i] for i in range(3)])
+    K = joint(p, 'shinL')
+    p['shinL'] = dir_to('shinL', [BAM_ANK[i] - K[i] for i in range(3)])
+    p['footL'] = dir_to('footL', [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    t = [h[i] - K[i] for i in range(3)]
+    lt = math.sqrt(sum(x * x for x in t))
+    u = np.array(t) / lt                          # Knie → Hüfte
+    oben = np.cross(u, [1.0, 0.0, 0.0])
+    oben = oben if oben[2] > 0 else -oben
+    for sd, sx in (('L', 1), ('R', -1)):          # Hände flach auf dem Oberschenkel gleich hinter dem Knie
+        g = np.array(K) + (0.10 if sd == 'L' else 0.05) * u + BAM_HAND * oben + sx * 0.035 * np.array([1.0, 0, 0])
+        p = bam_arm(p, sd, list(g), [sx * 0.8, 0.5, -0.4], -u + np.array([-sx * 0.45, 0.0, 0.0]), -oben)
+    return p
+
+
+BAM_HAND = 0.055                                 # Handmitte über der Achse des Oberschenkels
+
+
+def bam_props():
+    from ablauf_lib import rest_of
+    p = bam_pose(0.0)
+    a = joint(p, 'footL')
+    farbe = SR['BFB_BAND']
+    pt = [on('shinL', rest_of(p, 'shinL', [a[0] + 0.048 * math.sin(w), a[1] - 0.055 * math.cos(w), a[2] + 0.055]))
+          for w in (math.radians(d) for d in (-90, -60, -30, 0, 30, 60, 90))]
+    x, y = BAM_PFOSTEN
+    out = SR['aro_pfosten'](x, y, 1.20) + [G.matte((0.0, -0.05), laengs='y'),
+                                          G.rohr([x, y, 0.088], [x, y, 0.112], 0.044, farbe)]
+    out += [dict(G.rohr(u, v, 0.009, farbe), frei=True) for u, v in zip(pt, pt[1:])]
+    return out + [dict(G.rohr([x - 0.044, y, 0.10], pt[0], 0.009, farbe), frei=True),
+                  dict(G.rohr([x + 0.044, y, 0.10], pt[-1], 0.009, farbe), frei=True)]
+
+
+def bam_halten(at, hin=36, halt=84, zurueck=24):
+    """Einnehmen, Halten, Lösen als dichte Posen: [(Bild, Name, Pose)] über 6 s."""
+    n = hin + halt
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, at(0.5 - 0.5 * math.cos(math.pi * f / hin))) for f in range(0, hin, 6)]
+    keys += [(hin, 'O', at(1.0)), (n, 'O2', at(1.0))]
+    keys += [(n + f, 'D%d' % (n + f), at(0.5 + 0.5 * math.cos(math.pi * f / zurueck))) for f in range(6, zurueck, 6)]
+    return timed(keys, n + zurueck)
+
+
+_BAM, _BAM_KEYS = bam_halten(lambda e: bam_pose(BAM_WINKEL * e))
+mv('ex-banded-ankle-mobility', _BAM,
+   ('Halbkniestand: linker Fuß flach vorn, rechtes Knie auf der Matte, Hände auf dem linken Oberschenkel; Band 10 cm '
+    'hoch hinten am Pfosten, vorn um das linke Sprunggelenk.',
+    {'O': 'Das linke Knie schiebt über die Zehen nach vorn, 10 cm vor die Zehenspitzen; Ferse am Boden, halten.',
+     'D132': 'Langsam zurück, Knie über dem Sprunggelenk.'},
+    'Linke Ferse am Boden, rechtes Knie auf der Matte, Rumpf.',
+    'Ferse hebt.'),
+   seq_of(_BAM_KEYS), {'cam': [-3.0, -0.10, 0.50], 'target': [0.0, -0.05, 0.50], 'lens': 40}, props=bam_props(),
+   soll={'O': {'knoechelL': {'xyz': (9, 36, 8.8), 'tol': 1}, 'rumpf': (4, 3)},
+         'A': {'knoechelL': {'xyz': (9, 36, 8.8), 'tol': 1}}})
