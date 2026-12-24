@@ -7682,3 +7682,37 @@ aok_mv('ex-side-wrist-pull', _H3192,
        seq_of(_H3192_KEYS), {'cam': [-1.7, -2.0, 1.75], 'target': [0.0, -0.25, 1.30], 'lens': 50},
        soll={'A': {'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (0, 4)}, 'Weg': {'handgelenkR': ('A', 'O', (0, 0, 0))}})
 M['a-side-wrist-pull'].update(cam=[-2.3, -1.2, 1.65], target=[-0.02, -0.25, 1.33], lens=58)
+
+
+# ---------- #3193 Einbeinige Dehnung der Oberschenkelrückseite ----------
+# Sitz wie #3171, linkes Knie nach außen abgelegt, linke Sohle innen am rechten Oberschenkel. Der Rumpf dreht sich etwas zum
+# rechten Bein und neigt sich mit geradem Rücken vor, die Hände gleiten zum rechten Knöchel.
+H3193_LEAN, H3193_DREH = 50.0, 9.0
+
+
+def h3193_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = turn(h3171_sitz(H3193_LEAN * e, 0.0), H3123_OBEN, -H3193_DREH * e, 'z')
+    p = aok_bein(p, 'L', (0.045, -0.31, 0.075), (1.0, 0.0, 0.06))
+    p = mob_fuss(p, 'L', (-0.12, -1.0, 0.05), (-1.0, 0.12, 0.0))
+    K, F = np.array(joint(p, 'shinR')), np.array(joint(p, 'footR'))
+    for sd, sx in (('L', 1), ('R', -1)):
+        ende = F + 0.12 * (K - F) + np.array([sx * 0.035, 0.0, 0.062]), np.array([-sx * 0.12, -1.0, -0.30]), np.array([-sx * 0.45, 0.0, -1.0])
+        p = dict(h3171_gleiten(p, sd, e, ende, 0.03), **{'faust' + sd: round(0.1 + 0.2 * e, 3)})
+    return p
+
+
+_H3193, _H3193_KEYS = mob_halten(h3193_pose)
+aok_mv('ex-single-leg-hamstring-stretch', _H3193,
+       ('Sitz auf der Matte, rechtes Bein gestreckt, Zehen nach oben; linkes Knie nach außen abgelegt, linke Sohle innen am '
+        'rechten Oberschenkel; Rücken lang, Hände auf den Oberschenkeln.',
+        {'U21': 'Der Oberkörper neigt sich mit geradem Rücken über das rechte Bein, die Hände gleiten zum rechten Knöchel.',
+         'O': 'Hände am rechten Knöchel, Rumpf 50° vor; halten, Dehnung hinten im rechten Oberschenkel.',
+         'D132': 'Langsam aufrichten.'},
+        'Rechtes Knie gestreckt, Rücken gerade.', 'Rundrücken.'),
+       seq_of(_H3193_KEYS), {'cam': [-2.7, -1.2, 0.80], 'target': [0.0, -0.40, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')],
+       soll={'A': {'knieR': (0, 5), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 5), 'rumpf': (H3193_LEAN, 3)},
+             'Weg': {'knoechelR': ('A', 'O', (0, 0, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
