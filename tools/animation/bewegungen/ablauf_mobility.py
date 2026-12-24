@@ -552,11 +552,17 @@ aok_mv('ex-ankle-on-the-knee', _AOK,
 # ---------- #3042 Fußgelenkrollen ----------
 # Sitz auf dem Stuhl (Sitz 45 cm), das rechte Sprunggelenk liegt auf dem linken Knie, der Fuß ragt frei darüber hinaus.
 # Der Fuß kreist um das Sprunggelenk (Fußspitze auf einem Kreis von 12 cm): Zehen hoch (zum Schienbein), außen, unten, innen.
+def akr_standbein(p, sd):
+    """Fuß im Sitz flach am Boden (Sprunggelenk 8,8 cm), Knie 90°; Hüfte und Fußabstand bleiben."""
+    import sitzfuss
+    p = sitzfuss.bein(p, fk(p, ROOT0), sd)
+    return aok_bein(p, sd, joint(p, 'foot' + sd), (0.0, -1.0, 0.0))
+
+
 def akr_sitz():
     import numpy as np
-    p = CX['seated_upright'](0.45, 0.12, 4.0)
+    p = akr_standbein(CX['seated_upright'](0.45, 0.12, 4.0), 'L')
     K = np.array(joint(p, 'shinL'))
-    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
     p['footL'] = dir_to('footL', [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
     p = aok_bein(p, 'R', K + np.array([0.075, 0.075, 0.105]), (-1.0, -0.55, 0.05), 12.0)
     KR = np.array(joint(p, 'shinR'))
@@ -596,7 +602,7 @@ aok_mv('ex-ankle-roll', _AKR,
         {'R20': 'Zwei große Kreise rechtsherum nur aus dem Sprunggelenk: Zehen hoch, außen, unten, innen.',
          'L20': 'Zwei Kreise linksherum.'},
         'Unterschenkel, Knie, Rumpf.', 'Kreisen aus dem Knie.'),
-       seq_of(_AKR_SEQ), {'cam': [0.95, -2.4, 0.95], 'target': [0.0, -0.1, 0.78], 'lens': 47},
+       seq_of(_AKR_SEQ), {'cam': [0.95, -2.4, 0.95], 'target': [0.0, -0.1, 0.70], 'lens': 45},
        props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}})
 
 
@@ -3022,8 +3028,7 @@ FSM_R, FSM_Y = 0.04, -0.63
 def fsm_pose(e):
     import numpy as np
     e = round(e, 4)
-    p = CX['seated_upright'](0.45, 0.12, 4.0)
-    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
+    p = akr_standbein(CX['seated_upright'](0.45, 0.12, 4.0), 'L')
     y = FSM_Y + 0.30 * e
     p = aok_bein(p, 'R', (-0.12, y, 0.088 + 2 * FSM_R), (0.0, -1.0, 0.6))
     for sd in 'LR':
@@ -6090,7 +6095,7 @@ aok_mv('ex-peroneals-stretch', _H3157,
          'O': 'Sohle 30° gedreht; halten, Dehnung außen am Unterschenkel.',
          'D132': 'Langsam zurück in die Ausgangsposition.'},
         'Unterschenkel, Knie, Rumpf.', 'Ruckartig ziehen.'),
-       seq_of(_H3157_KEYS), {'cam': [1.75, -1.95, 1.05], 'target': [0.02, -0.18, 0.80], 'lens': 60},
+       seq_of(_H3157_KEYS), {'cam': [1.75, -1.95, 1.05], 'target': [0.02, -0.18, 0.72], 'lens': 54},
        props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'O': {'knieL': (90, 4), 'rumpf': (4, 4)}})
 
 
