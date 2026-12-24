@@ -1558,3 +1558,75 @@ mv('ex-crucifix', _CFX,
    props=cfx_scheibe('L') + cfx_scheibe('R'),
    soll={'O': {'griffR': {'xyz': (-78, None, 141), 'tol': 3}, 'griffL': {'xyz': (78, None, 141), 'tol': 3},
                'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'A': {'ellbogenR': (0, 3)}})
+
+
+# ---------- #3261 Cuban Press ----------
+# Stand hüftbreit, zwei 5-kg-Kurzhanteln im Obergriff, Hantelachsen immer quer. Rudern: Ellbogen seitlich auf Schulterhöhe, die
+# Unterarme hängen senkrecht (Hanteln 113 cm). Drehen: Oberarme bleiben, die Unterarme klappen über vorn nach oben, bis
+# sie senkrecht stehen (177 cm). Drücken bis über den Kopf (205 cm). Zurück auf demselben Weg in 3,0 s, zusammen 6,0 s.
+CUP_X, CUP_Y, CUP_VOR = 0.20, -0.20, 10.0
+CUP_OBEN = (0.20, 0.0, 2.08)
+
+
+def cup_flaeche(h, sg, t=0.0):
+    """Unten zum Körper, vorn zum Boden, oben nach vorn."""
+    return [0.0, -h[2], h[1]]
+
+
+def cup_pose(rudern, drehen=0.0, druecken=0.0):
+    p = srh_stand()
+    v = math.radians(CUP_VOR)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, L = joint(p, 'upperarm' + sd), CA['_arm_len'](sd)
+        x, y = sx * CUP_X - S[0], CUP_Y - S[1]
+        a = CX['_norm']([x, y, -math.sqrt(L * L - x * x - y * y)])
+        o = [sx * math.cos(v), -math.sin(v), 0.0]
+        w = math.acos(sum(a[i] * o[i] for i in range(3)))
+        if druecken:
+            l1, l2 = CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+            t0 = [S[0] + l1 * o[0], S[1] + l1 * o[1], S[2] + l2]
+            t1 = [sx * CUP_OBEN[0], S[1] + CUP_OBEN[1], CUP_OBEN[2]]
+            r = min(1.0, (L - 1e-4) / math.dist(S, t1))
+            t1 = [S[i] + (t1[i] - S[i]) * r for i in range(3)]
+            z = [t0[i] + (t1[i] - t0[i]) * druecken for i in range(3)]
+            p = CA['arm_exact'](p, sd, z, [sx, -math.tan(v), -1.0])
+        else:
+            u = [(math.sin((1 - rudern) * w) * a[i] + math.sin(rudern * w) * o[i]) / math.sin(w) for i in range(3)]
+            b = math.pi * drehen
+            f = CX['_norm']([a[i] * (1 - rudern) + [0.0, 0.0, -1.0][i] * rudern for i in range(3)])
+            if drehen:
+                f = [0.0, -math.sin(b), -math.cos(b)]
+            p = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, u), 'forearm' + sd: dir_to('forearm' + sd, f),
+                           'hand' + sd: dir_to('hand' + sd, f)})
+        p = srh_hand(p, sd, cup_flaeche)
+    return p
+
+
+def cup_keys():
+    def k(f, n=24):
+        return 0.5 - 0.5 * math.cos(math.pi * f / n)
+    weg = [lambda e: cup_pose(e), lambda e: cup_pose(1.0, e), lambda e: cup_pose(1.0, 1.0, e)]
+    ecken, keys = ('A', 'O', 'V', 'T', 'V2', 'O2'), []
+    for i, (teil, hin) in enumerate(((0, 1), (1, 1), (2, 1), (2, 0), (1, 0), (0, 0))):
+        keys.append((24 * i, ecken[i], weg[teil](0.0 if hin else 1.0)))
+        keys += [(24 * i + f, 'K%d' % (24 * i + f), weg[teil](k(f) if hin else 1.0 - k(f))) for f in range(3, 24, 3)]
+    return timed(keys, 144)
+
+
+_CUP, _CUP_KEYS = cup_keys()
+griffseite.FLAECHE['cuban-press'] = cup_flaeche
+mv('ex-cuban-press', _CUP,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 5-kg-Kurzhanteln im Obergriff vor den '
+    'Oberschenkeln, Arme gestreckt.',
+    {'O': 'Rudern: Ellbogen seitlich auf Schulterhöhe, Unterarme hängen senkrecht darunter (Hanteln 113 cm).',
+     'V': 'Drehen: Oberarme bleiben waagrecht, die Unterarme klappen über vorn nach oben, bis sie senkrecht stehen (177 cm).',
+     'T': 'Drücken: Arme strecken, Hanteln über dem Kopf (205 cm).',
+     'V2': 'Senken, bis die Oberarme wieder waagrecht sind.',
+     'O2': 'Unterarme zurückdrehen, danach die Arme vor die Oberschenkel senken.'},
+    'Rumpf, Ellbogen beim Drehen auf Schulterhöhe.', 'Ellbogen sinken beim Drehen.'),
+   seq_of(_CUP_KEYS), {'cam': [-1.95, -3.38, 1.40], 'target': [0.0, 0.0, 1.08], 'lens': 32},
+   props=srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3)},
+         'O': {'ellbogenR': (90, 3), 'griffR': {'xyz': (None, None, 113), 'tol': 3}},
+         'V': {'ellbogenR': (90, 3), 'griffR': {'xyz': (None, None, 177), 'tol': 3}},
+         'T': {'ellbogenR': (0, 6), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
