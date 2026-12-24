@@ -2574,3 +2574,36 @@ mv('ex-front-raises', _FRL,
    props=G.langhantel('BB', scheibe=None),
    soll={'A': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-24, None, 86), 'tol': 3}},
          'O': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-24, None, 165), 'tol': 3}}})
+
+
+# ---------- #3286 Frontheben mit zwei Kurzhanteln ----------
+# Stand hüftbreit, zwei 7-kg-Kurzhanteln im Obergriff vor den Oberschenkeln, Arme fast gestreckt (Ellbogen 10°, Beginn 17°
+# vor der Senkrechten, damit die Hantelköpfe frei bleiben). Beide Arme zugleich im Viertelkreis bis auf Schulterhöhe
+# (144 cm); die Hanteln gehen starr mit den Händen und bleiben quer.
+FTD_GX, FTD_W = 0.185, (17.0, 89.0)
+
+
+def ftd_pose(e):
+    p = srv_arme(srh_stand(), FTD_W[0] + (FTD_W[1] - FTD_W[0]) * round(e, 4), FTD_GX, aussen=0.8)
+    for sd in 'LR':
+        p = srh_hand(p, sd, srv_flaeche)
+    return p
+
+
+def ftd_mv(slug, nicht):
+    poses, keys = _updown(ftd_pose, 24, 7, 51)
+    griffseite.FLAECHE[slug[3:]] = srv_flaeche
+    mv(slug, poses,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 7-kg-Kurzhanteln im Obergriff vor den '
+        'Oberschenkeln, Arme fast gestreckt.',
+        {'O': 'Heben: beide Arme gleichzeitig fast gestreckt nach vorn bis auf Schulterhöhe (144 cm); kurz halten.',
+         'D71': 'Langsam senken, bis die Hanteln wieder vor den Oberschenkeln sind.'},
+        'Rumpf.', nicht),
+       seq_of(keys), {'cam': [-3.35, -1.81, 1.30], 'target': [0.0, -0.25, 1.00], 'lens': 32},
+       props=srh_db('L') + srh_db('R'),
+       soll={'A': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-18.5, None, 87), 'tol': 3}},
+             'O': {'ellbogenR': (10, 4), 'ellbogenL': (10, 4), 'rumpf': (0, 3),
+                   'griffR': {'xyz': (-18.5, None, 144), 'tol': 3}, 'griffL': {'xyz': (18.5, None, 144), 'tol': 3}}})
+
+
+ftd_mv('ex-front-two-dumbbell-raise', 'Schwung.')
