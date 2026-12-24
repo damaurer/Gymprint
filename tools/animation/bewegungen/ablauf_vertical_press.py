@@ -1981,3 +1981,86 @@ mv('ex-kb-press', _KBP,
    props=OL['kb_rack_props']('R', OL['KB_YELLOW']),
    soll={'R': {'griffR': {'xyz': (None, None, 141), 'tol': 3}},
          'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3381 Arnold Press mit Kettlebell ----------
+# Stand hüftbreit wie #3355 (Sprunggelenke 15 cm neben der Mitte, Fußspitzen 15° außen, Knie 4°), eine 16-kg-
+# Kettlebell rechts. Anfang im Rack (Oberarm 20° vor, Ellbogen vorn, Griff 141 cm vor der Brust), aber Handfläche zum
+# Gesicht: die Kugel liegt vorn am Handrücken. Beim Drücken schwenkt der Ellbogen nach außen, der Unterarm dreht 180°
+# außen herum; oben Arm gestreckt neben dem Ohr (Griff 205 cm), Handfläche nach vorn, Kugel hinten auf dem Unterarm.
+# Die Kugel liegt immer auf der Handrückenseite am Handgelenk (wie kb_rack / kb_up_arm). Linker Arm hängt.
+def kap_body():
+    return OL['st_body'](AKP_KNEE, 0.0, AKP_X, AKP_OUT)
+
+
+def kap_ends(p):
+    """(Griff unten im Rack, Griff oben gestreckt) rechts."""
+    R = OL['kb_rack_arm'](p, 'R')
+    O = OL['kb_up_arm'](p, 'R', 0.70)
+    return OL['_grip'](R, 'R'), OL['_grip'](O, 'R')
+
+
+def kap_bell(q, sd='R'):
+    """Kugelmitte auf der Handrückenseite am Handgelenk."""
+    from lib import fk
+    sx = 1 if sd == 'L' else -1
+    e, w = fk(q, ROOT0)['forearm' + sd]
+    f = [w[i] - e[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in f))
+    f = [c / n for c in f]
+    a = HPR['dbb_axis'](q, sd)
+    pal = [-sx * c for c in (f[1] * a[2] - f[2] * a[1], f[2] * a[0] - f[0] * a[2], f[0] * a[1] - f[1] * a[0])]
+    k = sum(pal[i] * f[i] for i in range(3))
+    back = [-(pal[i] - k * f[i]) for i in range(3)]
+    m = math.sqrt(sum(c * c for c in back))
+    c = [w[i] - 0.09 * f[i] + 0.11 * back[i] / m for i in range(3)]
+    return dict(q, **{'KB' + sd + 'x': c[0], 'KB' + sd + 'y': c[1], 'KB' + sd + 'z': c[2]})
+
+
+def _kap_s(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def kap_arm(p, ends, e):
+    """e = 0 Rack (Handfläche zum Gesicht) … 1 oben (Handfläche nach vorn)."""
+    sd, sx = 'R', -1
+    lo, hi = ends
+    bulge = 0.08 * math.sin(math.pi * min(e / 0.8, 1.0))                  # Spirale: nach außen über die Mitte
+    g = [lo[0] + (hi[0] - lo[0]) * e + sx * bulge,
+         lo[1] + (hi[1] - lo[1]) * e,
+         lo[2] + (hi[2] - lo[2]) * e]
+    w = _kap_s(e / 0.6)                                                      # Ellbogen schwenkt nach außen
+    pole = [sx * (0.25 + 0.75 * w), -0.3 * (1 - w) + 0.1 * w, -1.0 * (1 - w) - 0.2 * w]
+    q = CA['arm_exact'](p, sd, g, pole)
+    r = math.pi * _kap_s(e / 0.9)                                            # Drehung über den ganzen Weg
+    palm = (sx * math.sin(r), math.cos(r), 0.0)                              # +y = zum Gesicht, außen herum
+    want = (math.cos(r), -sx * math.sin(r), 0.0)
+    q = HPR['dbb_grip'](q, sd, want, palm)
+    return kap_bell(q, sd)
+
+
+_KAP_P = kap_body()
+KAP_ENDS = kap_ends(_KAP_P)
+
+
+def kap_pose(e):
+    return kap_arm(_KAP_P, KAP_ENDS, round(e, 4))
+
+
+_KAP, _KAP_KEYS = _updown(kap_pose, 29, 7, 41)
+mv('ex-kettlebell-arnold-press', _KAP,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; eine Kettlebell 16 kg rechts '
+    'vor der Schulter: Griff 141 cm vor der Brust, Oberarm 20° vor, Ellbogen vorn, Handfläche zum Gesicht, Kugel vorn '
+    'am Handrücken; linker Arm hängt.',
+    {'O': 'Drücken mit Drehung: der Ellbogen schwenkt nach außen, der Unterarm dreht 180° außen herum; oben Arm '
+          'gestreckt neben dem Ohr, Griff 205 cm, Handfläche nach vorn, Kugel hinten auf dem Unterarm.',
+     'O2': 'Oben kurz halten.',
+     'D52': 'Zurück: senken, Ellbogen schwenkt nach vorn, Handfläche dreht zum Gesicht.'},
+    'Rumpf, Beine, linker Arm.',
+    'Drehung erst oben; Seitneigen.'),
+   seq_of(_KAP_KEYS),
+   {'cam': [-1.7, -2.95, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=OL['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'A': {'griffR': {'xyz': (None, None, 141), 'tol': 3}},
+         'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})

@@ -2064,7 +2064,7 @@
   "motion": "a-keg-load"
  },
  "ex-kettlebell-arnold-press": {
-  "motion": "m-kb-arnold-one"
+  "motion": "a-kettlebell-arnold-press"
  },
  "ex-kettlebell-clean-and-press": {
   "motion": "a-kettlebell-clean-and-press"
