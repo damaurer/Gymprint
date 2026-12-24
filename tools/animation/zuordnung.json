@@ -1615,7 +1615,7 @@
   "motion": "m-front-lever"
  },
  "ex-frontrise": {
-  "motion": "m-front-raise-alt"
+  "motion": "a-frontrise"
  },
  "ex-frontsq": {
   "motion": "a-frontsq"

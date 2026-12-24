@@ -2607,3 +2607,8 @@ def ftd_mv(slug, nicht):
 
 
 ftd_mv('ex-front-two-dumbbell-raise', 'Schwung.')
+
+
+# ---------- #3287 Vorwärtsheben ----------
+# Ablauf und Haltung wie #3286 (beide Arme zugleich).
+ftd_mv('ex-frontrise', 'Schwung; Arme über Kopfhöhe.')
