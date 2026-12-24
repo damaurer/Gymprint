@@ -11,6 +11,7 @@ FPS = 24
 R = 0.18                   # Beckenknochen: Hüftgelenk bis Ende (wie beine.py)
 ROOT0 = ['root', [0, 0, 0]]
 FOOT_FLAT = [0.0, -1, -0.15]   # Fuß flach, Zehen nach vorn
+HELFER = {}                                       # Helfer der Ablauf-Module je Name (_load)
 
 
 def s(sec):

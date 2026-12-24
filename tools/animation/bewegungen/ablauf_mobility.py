@@ -13,6 +13,9 @@ def _load(module):
     berechnete Posen verweisen, fallen weg."""
     import ast
     import os
+    from ablauf_lib import HELFER              # jedes Modul nur einmal laden, auch verschachtelt
+    if module in HELFER:
+        return HELFER[module]
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), module + '.py')
     tree = ast.parse(open(path, encoding='utf-8').read())
 
@@ -32,6 +35,7 @@ def _load(module):
                 exec(compile(ast.Module(body=[n], type_ignores=[]), path, 'exec'), ns)
             except NameError:
                 pass
+    HELFER[module] = ns
     return ns
 
 
