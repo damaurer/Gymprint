@@ -11786,12 +11786,12 @@
       "webm": "clip-81054b41-f49c7a2b.webm"
     },
     "ex-walking-bridge": {
-      "bytes": 59612,
-      "durationMs": 4083,
-      "poster": "clip-9b06494a-0ca1339f.webp",
+      "bytes": 147512,
+      "durationMs": 6000,
+      "poster": "clip-ff0aa54b-ab8f5bba.webp",
       "size": 480,
-      "video": "clip-9b06494a-ad562b57.mp4",
-      "webm": "clip-9b06494a-e4195d91.webm"
+      "video": "clip-ff0aa54b-690ba370.mp4",
+      "webm": "clip-ff0aa54b-23ca1fe4.webm"
     },
     "ex-walking-treadmill": {
       "bytes": 91162,
