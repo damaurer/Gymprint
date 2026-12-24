@@ -1452,3 +1452,154 @@ mv('ex-frog-stand', _FRS,
    seq_of(_FRS_KEYS), {'cam': [-2.6, -0.15, 0.50], 'target': [0.0, -0.10, 0.35], 'lens': 32},
    props=[G.matte((0.0, -0.10), laengs='y')],
    soll={'B': {'ellbogenR': (62, 4)}, 'O': {'ellbogenR': (59, 4)}})
+
+
+# ---------- #3374 Handstand halten ----------
+# Aus dem Stand (rechter Fuß vorn, linker 35 cm dahinter, Arme über dem Kopf) kippt der gestreckte Rumpf nach vorn,
+# die Hände setzen 80 cm vor dem rechten Fuß flach auf (Handmitten 40 cm, Finger nach vorn); dann dreht der Körper um
+# die Schultergelenke, die senkrecht über den Handgelenken bleiben (Arme gestreckt), bis in den Handstand (Rumpf 176°:
+# Sprunggelenke über den Handgelenken). Ein Bein bleibt am
+# Boden, solange die Hüfte es erreicht (Sprunggelenk fest), danach ist es gestreckt und richtet sich zur Körperlinie
+# aus (Fuß gestreckt). Halten mit kleinem Pendeln von ±1,5°, zurück auf demselben Weg.
+HSH_YH = -0.84                      # Handmitten 80 cm vor dem rechten Fuß
+HSH_HX = {'L': 0.212, 'R': 0.20}    # Handgelenke 20 cm neben der Mitte; links 1,2 cm weiter außen (längerer Arm)
+HSH_FEET = {'R': (-0.10, 0.0), 'L': (0.10, 0.35)}
+HSH_HIP0 = (0.0, 0.175, 0.925)      # Stand: Hüftmitte zwischen den Füßen
+HSH_LEAN_A = 100.0                  # Rumpf beim Aufsetzen der Hände
+HSH_LEAN_H = 176.0                  # Handstand: Sprunggelenke senkrecht über den Handgelenken
+HSH_SY = HSH_YH + 0.11              # Schultergelenke senkrecht über den Handgelenken
+HSH_D_OFF, HSH_D_UP = 0.835, 0.25   # Bein löst sich ab diesem Abstand Hüfte–Sprunggelenk, ist 25 cm später in Linie
+
+
+def _hsh_shoulders(p):
+    a, b = joint(p, 'upperarmL'), joint(p, 'upperarmR')
+    return [(a[i] + b[i]) / 2 for i in range(3)]
+
+
+def hsh_trunk(lean, sh):
+    """Gestreckter Rumpf um lean nach vorn, Mitte der Schultergelenke bei sh."""
+    from ablauf_lib import body
+    p = body((0.0, 0.0, 1.0), lean)
+    c = _hsh_shoulders(p)
+    for i, k in enumerate(('dx', 'dy', 'dz')):
+        p[k] += sh[i] - c[i]
+    return p
+
+
+def _hsh_palms(p):
+    from ablauf_carry import palm
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * HSH_HX[sd], -HSH_YH)
+    return p
+
+
+def _hsh_height():
+    """Höhe der Schultergelenke, bei der das rechte Handgelenk mit gestrecktem Arm 5,2 cm über dem Boden ist."""
+    from lib import fk
+    lo, hi = 0.56, 0.60
+    for _ in range(25):
+        hs = (lo + hi) / 2
+        f = fk(_hsh_palms(hsh_trunk(HSH_LEAN_H, [0.0, HSH_SY, hs])), ROOT0)
+        lo, hi = (hs, hi) if f['forearmR'][1][2] < 0.052 else (lo, hs)
+    return round(hs, 4)
+
+
+HSH_HS = _hsh_height()
+
+
+def _hsh_legs(p, lean):
+    """Beine nach der Regel oben: Fuß am Boden, solange erreichbar, sonst gestreckt zur Körperlinie."""
+    from ablauf_lib import FOOT_FLAT, ankle_to
+    a = math.radians(lean)
+    line = [0.0, math.sin(a), -math.cos(a)]          # Körperlinie von der Hüfte weg (von den Schultern weg)
+    for sd in 'LR':
+        x, y = HSH_FEET[sd]
+        foot = [x, y, 0.088]
+        h = joint(p, 'thigh' + sd)
+        v = [foot[i] - h[i] for i in range(3)]
+        d = math.sqrt(sum(c * c for c in v))
+        if d <= HSH_D_OFF:
+            p = ankle_to(p, sd, foot, near=p)
+            continue
+        k = min(1.0, (d - HSH_D_OFF) / HSH_D_UP)
+        k = 0.5 - 0.5 * math.cos(math.pi * k)
+        u = [c / d for c in v]
+        w = [u[i] + (line[i] - u[i]) * k for i in range(3)]
+        sx = 0.012 if sd == 'L' else -0.012                     # Beine leicht geschlossen, nicht überkreuzt
+        w = [w[0] * (1 - k) + sx * k, w[1], w[2]]
+        ft = [FOOT_FLAT[i] + (w[i] - FOOT_FLAT[i]) * k for i in range(3)]
+        p['thigh' + sd] = dir_to('thigh' + sd, w)
+        p['shin' + sd] = dir_to('shin' + sd, w)
+        p['foot' + sd] = dir_to('foot' + sd, ft)
+    return p
+
+
+def _hsh_hip(p):
+    a, b = joint(p, 'thighL'), joint(p, 'thighR')
+    return [(a[i] + b[i]) / 2 for i in range(3)]
+
+
+HSH_HIPA = _hsh_hip(hsh_trunk(HSH_LEAN_A, [0.0, HSH_SY, HSH_HS]))
+
+
+def hsh_down(v):
+    """v = 0 Stand, Arme über dem Kopf; 1 Hände am Boden (Rumpf 100°)."""
+    from ablauf_lib import body
+    v = round(v, 4)
+    if v >= 1.0:
+        return hsh_up(0.0)
+    lean = HSH_LEAN_A * v
+    hip = [HSH_HIP0[i] + (HSH_HIPA[i] - HSH_HIP0[i]) * v for i in range(3)]
+    p = body(hip, lean)
+    a = math.radians(lean + (180.0 - HSH_LEAN_A) * v)
+    for sd, sx in (('L', 1), ('R', -1)):
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, [sx * 0.06, -math.sin(a), math.cos(a)])
+    return _hsh_legs(p, lean)
+
+
+def hsh_up(u, sway=0.0):
+    """u = 0 Hände gerade aufgesetzt (Rumpf 100°), 1 Handstand (176°); sway: Pendeln im Handstand (Grad)."""
+    u = round(u, 4)
+    lean = HSH_LEAN_A + (HSH_LEAN_H - HSH_LEAN_A) * u + sway
+    p = _hsh_palms(hsh_trunk(lean, [0.0, HSH_SY, HSH_HS]))
+    return _hsh_legs(p, lean)
+
+
+def _hsh_keys():
+    """Stand → Hände auf (0,6 s) → Handstand (0,8 s) → halten mit Pendeln (3,6 s) → zurück (0,6 + 0,4 s); 144 Bilder."""
+    ease = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'S', hsh_down(0.0))]
+    for f in range(3, 14, 3):
+        keys.append((f, 'V%d' % f, hsh_down(ease(f / 14))))
+    keys.append((14, 'A', hsh_up(0.0)))
+    for f in range(17, 33, 3):
+        keys.append((f, 'W%d' % f, hsh_up(ease((f - 14) / 19))))
+    keys.append((33, 'H', hsh_up(1.0)))
+    for f, sw in ((48, 1.5), (63, -1.0), (78, 1.2), (93, -1.5), (108, 0.8)):
+        keys.append((f, 'P%d' % f, hsh_up(1.0, sw)))
+    keys.append((120, 'Z', hsh_up(1.0)))
+    for f in range(123, 133, 3):
+        keys.append((f, 'B%d' % f, hsh_up(1.0 - ease((f - 120) / 14))))
+    keys.append((134, 'E', hsh_up(0.0)))
+    for f in range(136, 144, 3):
+        keys.append((f, 'R%d' % f, hsh_down(1.0 - ease((f - 134) / 10))))
+    return timed(keys, 144)
+
+
+_HSH, _HSH_KEYS = _hsh_keys()
+mv('ex-handstand-hold', _HSH,
+   ('Stand auf der Matte, rechter Fuß vorn, linker 35 cm dahinter, Arme gestreckt über dem Kopf.',
+    {'A': 'Gestreckter Rumpf kippt nach vorn, die Hände setzen 80 cm vor dem rechten Fuß flach auf (Handmitten 40 cm, '
+          'Finger nach vorn); das linke Bein hebt gestreckt nach hinten ab.',
+     'H': 'Hochschwingen: der Körper dreht um die Schultergelenke über den Händen, linkes Bein voraus, das rechte drückt '
+          'ab und folgt; Beine schließen über den Händen.',
+     'Z': 'Halten: Arme gestreckt, Schultergelenke %d cm über dem Boden, Körper eine Linie, Zehen gestreckt; kleines '
+          'Pendeln wird mit den Fingern ausgeglichen.' % round(HSH_HS * 100),
+     'E': 'Herunterkommen: auf demselben Weg, das rechte Bein setzt zuerst auf.',
+     'R139': 'Aufrichten in den Stand.'},
+    'Arme gestreckt, Hände, Körperlinie im Handstand.', 'Hohlkreuz (Bananenhaltung); Ellbogen beugen.'),
+   seq_of(_HSH_KEYS),
+   {'cam': [-4.0, -0.40, 1.10], 'target': [0.0, -0.40, 0.95], 'lens': 30},
+   props=[G.matte((0.0, -0.40), 'y')],
+   soll={'Z': {'ellbogenR': (2, 4)}})

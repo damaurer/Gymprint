@@ -1703,7 +1703,7 @@
   "motion": "m-handstand"
  },
  "ex-handstand-hold": {
-  "motion": "m-handstand"
+  "motion": "a-handstand-hold"
  },
  "ex-hang-clean-below-the-knees": {
   "motion": "a-hang-clean-below-the-knees"
