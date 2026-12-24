@@ -23,9 +23,11 @@ import { PlanService } from '../../../core/plans/plan.service';
 import { trackingTypeOf } from '../../../core/plans/set-fields';
 import { WorkoutService } from '../../../core/workout/workout.service';
 import { applyTargetChanges, type PlanProposal } from '../../../core/workout/workout-settings';
+import { trainedMuscles, type TrainedMuscle } from '../../../core/workout/trained-muscles';
 import {
   WorkoutResults,
   type Comparison,
+  type ExerciseResult,
   type GroupResult,
 } from '../../../core/workout/workout-result';
 import { Button } from '../../../shared/ui/button/button';
@@ -37,6 +39,7 @@ import { Icon } from '../../../shared/icon/icon';
 import type { IconName } from '../../../shared/icon/icon-names';
 import { RecordText } from '../record-text';
 import { SummaryText } from '../summary-text';
+import { TrainedMuscles } from './trained-muscles';
 
 const RATINGS = [1, 2, 3, 4, 5] as const;
 
@@ -51,7 +54,17 @@ const RATINGS = [1, 2, 3, 4, 5] as const;
  */
 @Component({
   selector: 'gp-result',
-  imports: [Button, EmptyState, Field, Icon, Input, RouterLink, Skeleton, TranslatePipe],
+  imports: [
+    Button,
+    EmptyState,
+    Field,
+    Icon,
+    Input,
+    RouterLink,
+    Skeleton,
+    TrainedMuscles,
+    TranslatePipe,
+  ],
   templateUrl: './result.html',
   styleUrl: './result.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -86,6 +99,11 @@ export class Result {
   /** Danke-Text nach der Antwort (in einer Live-Region). */
   protected readonly upkeepDone = signal<string | null>(null);
   protected readonly upkeepBusy = signal(false);
+  /**
+   * Trainierte Muskeln für die Körperkarte (ADR 0121), aus den Muskelgruppen der Bibliothek je Übung mit Sätzen;
+   * leer, solange nichts geladen ist oder keine Übung Muskelgruppen hat.
+   */
+  protected readonly muscles = signal<readonly TrainedMuscle[]>([]);
 
   constructor() {
     // Karte einmal laden, sobald die Einheit da ist
@@ -95,6 +113,7 @@ export class Result {
       if (!result || loaded) return;
       loaded = true;
       untracked(() => {
+        void this.loadMuscles(result.exercises);
         void this.upkeep
           .card(result)
           .then((card) => this.upkeepCard.set(card))
@@ -145,6 +164,17 @@ export class Result {
     } finally {
       this.answering.set(false);
     }
+  }
+
+  private async loadMuscles(exercises: readonly ExerciseResult[]): Promise<void> {
+    const sources = await Promise.all(
+      exercises.map(async (exercise) => ({
+        setCount: exercise.summary.setCount,
+        muscleGroups:
+          (await this.library.find(exercise.exerciseId).catch(() => undefined))?.muscleGroups ?? [],
+      })),
+    );
+    this.muscles.set(trainedMuscles(sources));
   }
 
   protected answers(item: GymEquipment): readonly QuestionAnswer[] {

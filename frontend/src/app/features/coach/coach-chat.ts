@@ -14,7 +14,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import {
@@ -48,6 +48,10 @@ import { ReadAloudService } from '../../core/voice/read-aloud.service';
 import { VoiceLanguage } from '../../core/voice/voice-protocol';
 import { CoachDebugService } from '../../core/coach/coach-debug.service';
 import { CoachDebugView } from './coach-debug';
+import { PlanPhotoService } from '../../core/coach/plan-photo.service';
+import { BackStackService } from '../../core/navigation/back-stack.service';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { ToastService } from '../../shared/ui/toast/toast.service';
 import { ExerciseProposalCard } from './exercise-proposal-card';
 
 /** Schnellaktionen bei leerem Verlauf (FA-AI-11); jede schickt einen festen, übersetzten Text. */
@@ -138,6 +142,12 @@ export class CoachChat {
   private readonly plans = inject(PlanService);
   private readonly library = inject(ExerciseLibraryService);
   private readonly language = inject(LocaleService).language;
+  /** Trainingsplan vom Foto (ADR 0122): nur mit eingeschalteter KI. */
+  protected readonly planPhoto = inject(PlanPhotoService);
+  private readonly sheets = inject(SheetService);
+  private readonly toast = inject(ToastService);
+  private readonly backStack = inject(BackStackService);
+  private readonly router = inject(Router);
 
   protected readonly quickActions = QUICK_ACTIONS;
   protected readonly maxLength = COACH_MAX_TEXT;
@@ -323,6 +333,24 @@ export class CoachChat {
   protected async quick(action: (typeof QUICK_ACTIONS)[number]): Promise<void> {
     this.stick = true;
     await this.coach.send(this.translate.instant(`coach.quick.${action}.prompt`));
+  }
+
+  /**
+   * „Plan vom Foto“ (ADR 0122): Sheet erst beim Öffnen laden; nach dem Übernehmen der einzige Plan bzw. die Planliste.
+   */
+  protected async planFromPhoto(): Promise<void> {
+    const { PlanPhotoSheet } = await import('./plan-photo-sheet');
+    const ids = await this.sheets.open<string[]>(PlanPhotoSheet, {
+      label: this.translate.instant('planPhoto.title'),
+    }).result;
+    if (!ids?.length) return;
+    this.toast.show(
+      ids.length === 1
+        ? this.translate.instant('planPhoto.adoptedOne')
+        : this.translate.instant('planPhoto.adopted', { count: ids.length }),
+    );
+    await this.backStack.beforeNavigation();
+    await this.router.navigate(ids.length === 1 ? ['/plans', ids[0]] : ['/plans']);
   }
 
   protected async clear(): Promise<void> {
