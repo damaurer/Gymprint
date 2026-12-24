@@ -2422,3 +2422,56 @@ mv('ex-kettlebell-seated-press', _KSP2,
    {'cam': [-1.5, -2.6, 0.80], 'target': [0.0, -0.10, 0.65], 'lens': 32},
    props=[G.matte((0.0, -0.30), laengs='x')] + OL['kb_rack_props']('R', OL['KB_YELLOW']), ground='floor',
    soll={'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #3386 Kettlebell Seesaw Press ----------
+# Wie #3355 (Stand hüftbreit, zwei 16-kg-Kettlebells, Rack mit Griffen 141 cm); rechts beginnt oben (Griff 205 cm).
+# Gegenläufig: die rechte senkt sich auf demselben Weg wie in akp_side zurück ins Rack, die linke drückt gleichzeitig
+# hoch; auf halber Höhe kreuzen sie sich. Je Seite dieselben Stufen wie akp_side (Rack, Schwung, 0,15/0,35/0,70 m).
+def kss_stages(sd):
+    """Stufen einer Seite von unten nach oben: Rack, Ansatz, drei Höhen über dem Schultergelenk."""
+    R = akp_rack()
+    sx = 1 if sd == 'L' else -1
+    M1, M2, O = (OL['kb_up_arm'](R, sd, u) for u in (0.15, 0.35, 0.70))
+    X = OL['lerp_pose'](R, M1, 0.5)
+    X['KB%sx' % sd] += sx * OL['KP_SWING']
+    return [R, X, M1, M2, O]
+
+
+def kss_merge(r, l):
+    """Rechte Seite aus r, linke aus l (beide gehen vom selben Rack aus)."""
+    R = akp_rack()
+    q = dict(R)
+    for src in (r, l):
+        for k, v in src.items():
+            if R.get(k) != v:
+                q[k] = v
+    return q
+
+
+def kss_poses():
+    sr, sl = kss_stages('R'), kss_stages('L')
+    t = [0, 7, 14, 22, 29]
+    keys = [(t[i], 'S%d' % i, kss_merge(sr[4 - i], sl[i])) for i in range(5)]
+    keys += [(29 + t[i], 'T%d' % i, kss_merge(sr[i], sl[4 - i])) for i in range(1, 4)]
+    return timed(keys, 58)
+
+
+_KSS, _KSS_KEYS = kss_poses()
+mv('ex-kettlebell-seesaw-press', _KSS,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; zwei Kettlebells 16 kg: '
+    'rechte oben, Arm gestreckt neben dem Ohr (Griff 205 cm, Kugel hinten auf dem Unterarm), linke im Rack (Griff '
+    '141 cm vor der Brust, Kugel außen auf dem Unterarm).',
+    {'S0': 'Gegenläufig: rechte senkt sich zurück ins Rack, gleichzeitig drückt die linke hoch.',
+     'S2': 'Auf halber Höhe kreuzen sich die Kettlebells.',
+     'S4': 'Linke oben (205 cm), rechte im Rack (141 cm).',
+     'T2': 'Gegenläufig zurück: rechte hoch, linke ins Rack.'},
+    'Rumpf, Beine.',
+    'Seitneigen; Hohlkreuz.'),
+   seq_of(_KSS_KEYS),
+   {'cam': [-0.9, -3.4, 1.50], 'target': [0.0, 0.0, 1.20], 'lens': 32},
+   props=OL['kb_rack_props']('L', OL['KB_YELLOW']) + OL['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'S0': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3},
+                'griffL': {'xyz': (None, None, 141), 'tol': 3}},
+         'S4': {'ellbogenL': (0, 4), 'griffL': {'xyz': (None, None, 205), 'tol': 3},
+                'griffR': {'xyz': (None, None, 141), 'tol': 3}}})
