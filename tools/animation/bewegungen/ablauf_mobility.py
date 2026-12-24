@@ -552,11 +552,17 @@ aok_mv('ex-ankle-on-the-knee', _AOK,
 # ---------- #3042 Fußgelenkrollen ----------
 # Sitz auf dem Stuhl (Sitz 45 cm), das rechte Sprunggelenk liegt auf dem linken Knie, der Fuß ragt frei darüber hinaus.
 # Der Fuß kreist um das Sprunggelenk (Fußspitze auf einem Kreis von 12 cm): Zehen hoch (zum Schienbein), außen, unten, innen.
+def akr_standbein(p, sd):
+    """Fuß im Sitz flach am Boden (Sprunggelenk 8,8 cm), Knie 90°; Hüfte und Fußabstand bleiben."""
+    import sitzfuss
+    p = sitzfuss.bein(p, fk(p, ROOT0), sd)
+    return aok_bein(p, sd, joint(p, 'foot' + sd), (0.0, -1.0, 0.0))
+
+
 def akr_sitz():
     import numpy as np
-    p = CX['seated_upright'](0.45, 0.12, 4.0)
+    p = akr_standbein(CX['seated_upright'](0.45, 0.12, 4.0), 'L')
     K = np.array(joint(p, 'shinL'))
-    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
     p['footL'] = dir_to('footL', [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
     p = aok_bein(p, 'R', K + np.array([0.075, 0.075, 0.105]), (-1.0, -0.55, 0.05), 12.0)
     KR = np.array(joint(p, 'shinR'))
@@ -596,7 +602,7 @@ aok_mv('ex-ankle-roll', _AKR,
         {'R20': 'Zwei große Kreise rechtsherum nur aus dem Sprunggelenk: Zehen hoch, außen, unten, innen.',
          'L20': 'Zwei Kreise linksherum.'},
         'Unterschenkel, Knie, Rumpf.', 'Kreisen aus dem Knie.'),
-       seq_of(_AKR_SEQ), {'cam': [0.95, -2.4, 0.95], 'target': [0.0, -0.1, 0.78], 'lens': 47},
+       seq_of(_AKR_SEQ), {'cam': [0.95, -2.4, 0.95], 'target': [0.0, -0.1, 0.70], 'lens': 45},
        props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}})
 
 
@@ -3022,8 +3028,7 @@ FSM_R, FSM_Y = 0.04, -0.63
 def fsm_pose(e):
     import numpy as np
     e = round(e, 4)
-    p = CX['seated_upright'](0.45, 0.12, 4.0)
-    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
+    p = akr_standbein(CX['seated_upright'](0.45, 0.12, 4.0), 'L')
     y = FSM_Y + 0.30 * e
     p = aok_bein(p, 'R', (-0.12, y, 0.088 + 2 * FSM_R), (0.0, -1.0, 0.6))
     for sd in 'LR':
@@ -6090,7 +6095,7 @@ aok_mv('ex-peroneals-stretch', _H3157,
          'O': 'Sohle 30° gedreht; halten, Dehnung außen am Unterschenkel.',
          'D132': 'Langsam zurück in die Ausgangsposition.'},
         'Unterschenkel, Knie, Rumpf.', 'Ruckartig ziehen.'),
-       seq_of(_H3157_KEYS), {'cam': [1.75, -1.95, 1.05], 'target': [0.02, -0.18, 0.80], 'lens': 60},
+       seq_of(_H3157_KEYS), {'cam': [1.75, -1.95, 1.05], 'target': [0.02, -0.18, 0.72], 'lens': 54},
        props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'O': {'knieL': (90, 4), 'rumpf': (4, 4)}})
 
 
@@ -6961,3 +6966,793 @@ aok_mv('ex-seated-front-deltoid', _H3174,
        props=[G.matte((0.0, -0.10), 'y')],
        soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)}, 'O': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)},
              'Weg': {'hueftR': ('A', 'O', (0, 15, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3175 Gesäßdehnung im Sitzen ----------
+# Langsitz, rechter Fuß außen neben dem linken Knie. Der Fuß bleibt stehen, das rechte Knie kippt um die Achse Hüfte–Sprunggelenk
+# 15 cm nach links hinten zur Brust; der linke Arm legt sich außen um das Knie und zieht.
+H3175_FUSS = (0.185, -0.43, 0.088)
+H3175_KNIE = (-18.0, 9.0)                         # Kippung des rechten Knies aus der Senkrechten (Grad)
+
+
+def h3175_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.10), -3.0, head=0.0)
+    H, L = joint(p, 'thighL'), CX['_blen']('thighL') + CX['_blen']('shinL') - 3e-4
+    p = aok_bein(p, 'L', [0.075, H[1] - math.sqrt(L * L - (0.075 - H[0]) ** 2 - (H[2] - 0.075) ** 2), 0.075], (0.0, 0.0, 1.0))
+    H = np.array(joint(p, 'thighR'))
+    d = np.array(H3175_FUSS) - H
+    d /= np.linalg.norm(d)
+    oben = np.array([0.0, 0.0, 1.0]) - d[2] * d
+    oben /= np.linalg.norm(oben)
+    quer = np.cross(d, oben)
+    quer = quer if quer[0] > 0 else -quer                                        # nach links hinten, zur linken Brust
+    w = math.radians(H3175_KNIE[0] + (H3175_KNIE[1] - H3175_KNIE[0]) * e)
+    p = aok_bein(p, 'R', H3175_FUSS, math.cos(w) * oben + math.sin(w) * quer)
+    p = mob_fuss(p, 'R', [0.18, -0.97, -0.15], [0.0, 0.0, -1.0])
+    K, F = np.array(joint(p, 'shinR')), np.array(joint(p, 'footR'))
+    s_ = (F - K) / np.linalg.norm(F - K)
+    vorn = -d - (-d @ s_) * s_                                                   # vom Schienbein weg nach vorn
+    vorn = -vorn / np.linalg.norm(vorn)
+    aussen = np.cross(s_, vorn)
+    aussen = aussen if aussen[0] < 0 else -aussen
+    # linke Hand: anfangs vorn oben auf dem Knie, dann außen herum
+    v = min(1.0, e / 0.8)
+    v = v * v * (3 - 2 * v)
+    a = math.radians(20.0 + 65.0 * v)
+    n = math.cos(a) * vorn + math.sin(a) * aussen
+    t = -math.sin(a) * vorn + math.cos(a) * aussen
+    p = aok_arm(p, 'L', K + 0.055 * s_ + 0.080 * n, t + 0.15 * s_, -n, (0.9, -0.6, -0.5))
+    p['faustL'] = 0.25
+    S = np.array(joint(p, 'upperarmR'))
+    return aok_arm(p, 'R', [S[0] - 0.05, H3175_HAND, 0.050], (-0.45, 1.0, -0.12), (0.0, 0.0, -1.0), (-0.6, 1.0, 0.0), bis=0.0)
+
+
+H3175_HAND = 0.21                                 # rechtes Handgelenk hinter den Hüftgelenken
+
+_H3175, _H3175_KEYS = mob_halten(h3175_pose)
+aok_mv('ex-seated-glute', _H3175,
+       ('Sitz auf der Matte, linkes Bein gestreckt, rechter Fuß außen neben dem linken Knie aufgestellt; rechte Hand hinter dem '
+        'Gesäß am Boden, linke Hand am rechten Knie.',
+        {'U21': 'Der linke Arm legt sich außen um das rechte Knie und zieht es zur linken Brust.',
+         'O': 'Rechtes Knie 15 cm näher an der Brust, Oberkörper aufrecht; halten, Dehnung im rechten Gesäß.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rücken gerade, rechter Fuß am Boden, linkes Bein gestreckt.', 'Rundrücken.'),
+       seq_of(_H3175_KEYS), {'cam': [-2.1, -2.1, 0.60], 'target': [0.0, -0.20, 0.38], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.35), 'y')],
+       soll={'A': {'rumpf': (-3, 3), 'knieL': (0, 4)}, 'O': {'rumpf': (-3, 3), 'knieL': (0, 4)},
+             'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3176 Dehnung von Oberschenkelrückseite und Wade im Sitzen ----------
+# Langsitz, Handtuch um beide Fußballen. Der Rumpf neigt sich mit geradem Rücken 30° vor, das gespannte Handtuch zieht die Zehen
+# 15° zum Körper; es bleibt gleich lang, darum gehen die Hände mit den Füßen.
+H3176_SOHLE = {'L': (0.150, -0.112, -0.002), 'R': (-0.150, -0.112, -0.002)}        # Handtuch außen am Fußballen, Ruhepose
+H3176_TUCH, H3176_ENDE, H3176_FARBE = 0.36, 1, '#C9CED8'
+
+
+def h3176_pose(e):
+    import numpy as np
+    from ablauf_lib import carried
+    e = round(e, 4)
+    p = h3171_sitz(30.0 * e, -15.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        b = np.array(carried(p, 'foot' + sd, H3176_SOHLE[sd]))
+        innen = np.array(carried(p, 'foot' + sd, (sx * 0.045,) + H3176_SOHLE[sd][1:]))
+        S = np.array(joint(p, 'upperarm' + sd))
+        r = S + np.array([0.0, -0.05, -0.16 - 0.06 * e]) - b                     # zum Bauch hin
+        d = r / np.linalg.norm(r)
+        p = aok_arm(p, sd, b + H3176_TUCH * d, -d + np.array([0.0, 0.0, 0.20]), (-sx * 1.0, 0.0, -0.2), (sx * 0.7, 0.6, -0.8))
+        p['faust' + sd] = 1.0
+        for n, v in (('S', b), ('I', innen)):
+            for i, c in enumerate('xyz'):
+                p[n + sd + c] = round(float(v[i]), 4)
+    return p
+
+
+def h3176_props():
+    from lib import _skeleton
+    out = [dict(G.rohr('p:SL', 'p:IL', 0.014, H3176_FARBE), frei=True), dict(G.rohr('p:SR', 'p:IR', 0.014, H3176_FARBE), frei=True),
+           dict(G.rohr('p:IL', 'p:IR', 0.014, H3176_FARBE), frei=True)]
+    for sd in 'LR':
+        h0, u, q = griffseite._griffachse(sd)
+        m = h0 + 0.45 * (_skeleton()['hand' + sd]['tail'] - h0)
+        q = q if sd == 'L' else -q                                                # das freie Ende hängt unten aus der Faust
+        out.append(G.rohr(on('hand' + sd, [float(v) for v in m - H3176_ENDE * 0.040 * q]),
+                          on('hand' + sd, [float(v) for v in m + H3176_ENDE * 0.100 * q]), 0.0145, H3176_FARBE))
+        out.append(dict(G.rohr(on('hand' + sd, [float(v) for v in m]), 'p:S' + sd, 0.014, H3176_FARBE), frei=True))
+    return out
+
+
+_H3176, _H3176_KEYS = mob_halten(h3176_pose)
+aok_mv('ex-seated-hamstring-and-calf-stretch', _H3176,
+       ('Sitz auf der Matte, Beine gestreckt nebeneinander, Rücken lang; Handtuch um beide Fußballen, je ein Ende in jeder '
+        'Hand.',
+        {'U21': 'Der Oberkörper neigt sich mit geradem Rücken vor, das Handtuch zieht die Zehen zum Körper.',
+         'O': 'Rumpf 30° vor, Zehen 15° angezogen; halten, Dehnung in Wade und Oberschenkelrückseite.',
+         'D132': 'Zug lösen und langsam aufrichten.'},
+        'Knie gestreckt, Rücken gerade.', 'Rundrücken.'),
+       seq_of(_H3176_KEYS), {'cam': [-2.8, -0.95, 0.70], 'target': [0.0, -0.45, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')] + h3176_props(),
+       soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (30, 3)}})
+
+
+# ---------- #3177 Dehnung der Oberschenkelrückseite im Sitzen ----------
+# Wie #3173, nur 35° vor; die Hände gleiten bis auf die Schienbeine.
+def h3177_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = h3171_sitz(35.0 * e, 0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        K, F = np.array(joint(p, 'shin' + sd)), np.array(joint(p, 'foot' + sd))
+        ende = K + 0.33 * (F - K) + np.array([sx * 0.018, 0.0, 0.066]), np.array([-sx * 0.12, -1.0, -0.15]), np.array([-sx * 0.25, 0.0, -1.0])
+        p = dict(h3171_gleiten(p, sd, e, ende, 0.02), **{'faust' + sd: round(0.1 + 0.15 * e, 3)})
+    return p
+
+
+_H3177, _H3177_KEYS = mob_halten(h3177_pose)
+aok_mv('ex-seated-hamstring', _H3177,
+       ('Sitz auf der Matte, Beine gestreckt zusammen, Zehen nach oben, Rücken lang, Hände auf den Oberschenkeln.',
+        {'U21': 'Der Oberkörper neigt sich mit langem Rücken aus der Hüfte vor, die Hände gleiten zu den Schienbeinen.',
+         'O': 'Rumpf 35° vor, Hände auf den Schienbeinen; halten, Dehnung hinten in den Oberschenkeln.',
+         'D132': 'Langsam aufrichten.'},
+        'Knie gestreckt, Rücken gerade.', 'Rundrücken; Wippen.'),
+       seq_of(_H3177_KEYS), {'cam': [-2.9, -0.40, 0.50], 'target': [0.0, -0.40, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')],
+       soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (35, 3)}})
+
+
+# ---------- #3178 Nackenwiderstand sitzend mit Kopfgeschirr ----------
+# Sitz am Bankende, Rumpf 30° vor, Hände auf den Knien. Kopfgeschirr: Stirnring über dem Visier, Scheitelriemen und zwei
+# Seitenriemen vor den Ohren mit Ringen; daran hängt senkrecht die Kette durch die Bohrung einer 5-kg-Scheibe (Ø 23 cm). Der
+# Kopf hebt sich vom Kinn an der Brust (40° gebeugt) bis 15° über die Rückenlinie.
+H3178_WEG, H3178_RING, H3178_KETTE = (40.0, -15.0), 0.176, 0.47                   # Ring am Helm (halbe Breite), Kette bis zum Rand
+H3178_VORN = (-0.055, -0.060)                     # Ringe am Helm: y und z gegen die Helmmitte
+H3178_GURT, H3178_STAHL = '#8A5A2B', '#B8BEC9'
+
+
+def h3178_sitz(lean, breit=0.12):
+    """Sitz auf 44 cm Höhe, Rumpf lean Grad vor, Füße flach am Boden unter den Knien (Mitten 2 × breit)."""
+    p = CX['body']((0.0, 0.0, 0.53), lean, head=lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H, z, x = joint(p, 'thigh' + sd), 0.088 + CX['_blen']('shin' + sd), sx * breit
+        y = H[1] - math.sqrt(CX['_blen']('thigh' + sd) ** 2 - (H[2] - z) ** 2 - (x - H[0]) ** 2)
+        p = aok_bein(p, sd, (x, y, 0.088), (x - H[0], y - H[1], 0.0))
+        w = math.radians(100.0 * (breit - 0.12))
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.989 * math.sin(w), -0.989 * math.cos(w), -0.148])
+    return p
+
+
+def h3178_pose(e):
+    import numpy as np
+    from ablauf_lib import carried, turn
+    e = round(e, 4)
+    p = h3178_sitz(30.0, 0.24)
+    w = H3178_WEG[0] + (H3178_WEG[1] - H3178_WEG[0]) * e
+    p = turn(turn(p, ['neck'], 0.45 * w, 'x'), ['head'], w, 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        H, K = (np.array(joint(p, n + sd)) for n in ('thigh', 'shin'))
+        t = (K - H) / np.linalg.norm(K - H)
+        oben = np.array([0.0, 0.0, 1.0]) - t[2] * t
+        oben /= np.linalg.norm(oben)
+        p = aok_arm(p, sd, H + 0.90 * (K - H) + 0.078 * oben, t - 0.15 * oben, -oben, (sx * 1.0, 0.5, 0.1))
+        p['faust' + sd] = 0.2
+    a = np.array(carried(p, 'head', h3178_ring(1)))
+    for c, v in zip('xyz', (0.0, a[1], a[2] - H3178_KETTE - 0.115)):              # Scheibenmitte lotrecht unter den Ringen
+        p['HS' + c] = round(float(v), 4)
+    return p
+
+
+def h3178_ring(sx):
+    return [sx * H3178_RING, H3117_HELM[1] + H3178_VORN[0], H3117_HELM[2] + H3178_VORN[1]]
+
+
+def h3178_props():
+    """Riemen auf dem Helm, Ringe, Kette aus abwechselnd hochkanten Gliedern, Scheibe."""
+    import numpy as np
+    c, r = np.array(H3117_HELM), 0.172
+
+    def auf(v):
+        v = np.array(v, float)
+        return on('head', [round(float(x), 4) for x in c + r * v / np.linalg.norm(v)])
+
+    def riemen(pts, b=0.0075):
+        return [dict(G.rohr(auf(u), auf(v), b, H3178_GURT), frei=True) for u, v in zip(pts, pts[1:])]
+    ringel = [(math.cos(math.radians(w)), math.sin(math.radians(w)), 0.62) for w in range(0, 361, 6)]
+    out = riemen(ringel)
+    out += riemen([(math.cos(math.radians(w)), 0.0, math.sin(math.radians(w))) for w in range(38, 143, 8)])
+    for sx in (1, -1):
+        ende = np.array(h3178_ring(sx)) - c
+        oben = np.array([sx * 0.80, -0.28, 0.45])
+        out += riemen([(1 - t) * oben / np.linalg.norm(oben) + t * ende / np.linalg.norm(ende) for t in np.linspace(0.0, 1.0, 9)])
+        rg = np.array(h3178_ring(sx))
+        out.append(dict(G.rohr(on('head', list(rg + [sx * -0.004, 0, 0])), on('head', list(rg + [sx * 0.010, 0, 0])), 0.016,
+                               H3178_STAHL, 0.9), frei=True))
+        u, v = np.array([sx * H3178_RING, 0.0, 0.115 + H3178_KETTE]), np.array([sx * 0.016, 0.0, 0.115])
+        n = 16
+        for k in range(n):
+            a, b = u + (v - u) * (k - 0.1) / n, u + (v - u) * (k + 1.1) / n
+            for dy in ((-0.007, 0.007) if k % 2 else (0.0,)):
+                out.append(dict(G.rohr({'at': 'p:HS', 'off': [round(float(x), 4) for x in a + [0, dy, 0]]},
+                                       {'at': 'p:HS', 'off': [round(float(x), 4) for x in b + [0, dy, 0]]}, 0.0035, H3178_STAHL, 0.9),
+                                frei=True))
+        out.append(dict(G.rohr({'at': 'p:HS', 'off': [sx * 0.016, 0.0, 0.12]}, {'at': 'p:HS', 'off': [sx * 0.016, 0.0, 0.0]}, 0.005,
+                               H3178_STAHL, 0.9), frei=True))
+    for b, r_, farbe, metall in ((0.010, 0.115, '#3A3F4A', 0.4), (0.012, 0.095, '#6B7280', 0.5), (0.0135, 0.045, '#3A3F4A', 0.4),
+                                 (0.0145, 0.025, H3178_STAHL, 0.9)):
+        out.append(dict(G.rohr({'at': 'p:HS', 'off': [-b, 0.0, 0.0]}, {'at': 'p:HS', 'off': [b, 0.0, 0.0]}, r_, farbe, metall), frei=True))
+    return out
+
+
+_H3178, _H3178_KEYS = _updown(h3178_pose, 29, 0, 43)
+aok_mv('ex-seated-head-harness-neck-resistance', _H3178,
+       ('Sitz am Bankende, Füße breit und flach, Oberkörper 30° vor, Hände auf den Knien; Kopfgeschirr am Kopf, Kinn zur Brust, '
+        'eine 5-kg-Scheibe hängt an der Kette zwischen den Knien.',
+        {'O': 'Der Kopf richtet sich langsam bis 15° über die Rückenlinie auf, die Scheibe steigt.',
+         'D51': 'Langsam senken, bis das Kinn wieder zur Brust zeigt.'},
+        'Rumpf, Hände auf den Knien.', 'Ruck; schwere Last.'),
+       seq_of(_H3178_KEYS), {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.20, 0.68], 'lens': 40},
+       props=G.flachbank(0.0, H3172_Y) + h3178_props(),
+       soll={'A': {'rumpf': (30, 3)}, 'O': {'rumpf': (30, 3)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3179 Überkopf-Dehnung im Sitzen ----------
+# Aufrechter Sitz auf dem Stuhl. Die Hände gehen von den Oberschenkeln vorn im Bogen nach oben, die Finger verschränken sich
+# unterwegs, die Handflächen drehen dabei über vorn nach oben.
+def h3179_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = h3178_sitz(2.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        q = turn(p, ['clav' + sd], -sx * 14.0 * e, 'y')
+        S0, S = np.array(joint(p, 'upperarm' + sd)), np.array(joint(q, 'upperarm' + sd))
+        H, K = (np.array(joint(p, n + sd)) for n in ('thigh', 'shin'))
+        t = (K - H) / np.linalg.norm(K - H)
+        g0 = H + 0.62 * (K - H) + np.array([0.0, 0.0, 0.082]) - S0
+        W1 = np.array([sx * 0.115, 0.045 + (0.012 if sd == 'L' else 0.0), 0.0]) + np.array([-S[0], 0.0, 0.505])
+        a0, a1 = math.atan2(-g0[1], -g0[2]), math.pi + math.atan2(W1[1], W1[2])
+        # Winkel im Profil von unten über vorn nach oben, Abstand und seitliche Lage gehen mit
+        a = a0 + (a1 - a0) * e
+        r = math.hypot(g0[1], g0[2]) + (math.hypot(W1[1], W1[2]) - math.hypot(g0[1], g0[2])) * e
+        r += 0.05 * math.sin(math.pi * e)
+        x0, x1 = S0[0] + g0[0], S[0] + W1[0]
+        v = min(1.0, e / 0.6)
+        x = x0 + (x1 - x0) * v * v * (3 - 2 * v)
+        f = math.pi * e
+        b = math.radians(80.0) * v * v * (3 - 2 * v)
+        finger = math.cos(b) * np.array([0.0, -math.cos(f), math.sin(f)]) + math.sin(b) * np.array([-sx, 0.0, 0.0])
+        flaeche = np.array([0.0, -math.sin(f), -math.cos(f)])
+        z = np.array([x, S[1] - r * math.sin(a), S[2] - r * math.cos(a)])
+        p = aok_arm(q, sd, z, finger, flaeche, (sx * 1.0, 0.8 * (1 - e) + 0.25 * e, -0.4 * (1 - e) + 0.1 * e), bis=0.45 * (1 - v))
+    return p
+
+
+_H3179, _H3179_KEYS = mob_halten(h3179_pose)
+aok_mv('ex-seated-overhead-stretch', _H3179,
+       ('Aufrechter Sitz auf dem Stuhl, Füße flach, Hände auf den Oberschenkeln.',
+        {'U21': 'Die Hände verschränken sich und gehen im Bogen vorn nach oben, die Handflächen drehen nach oben.',
+         'O': 'Hände verschränkt über dem Kopf, Handflächen zur Decke; lang nach oben strecken und halten.',
+         'D132': 'Im Bogen zurück auf die Oberschenkel.'},
+        'Rücken gerade, Füße flach.', 'Hohlkreuz.'),
+       seq_of(_H3179_KEYS), {'cam': [-3.2, -1.2, 1.20], 'target': [0.0, -0.10, 0.80], 'lens': 38},
+       props=G.stuhl_vorn((0.0, 0.17)),
+       soll={'A': {'rumpf': (2, 3)}, 'O': {'rumpf': (2, 3), 'schultern_quer': (0, 2)}})
+
+
+# ---------- #3180 Schulterstreckungs-Dehnung im Sitzen ----------
+# Wie #3170, aber die Hände liegen schulterbreit 30 cm hinter dem Gesäß und die Hüfte rutscht 20 statt 15 cm vor.
+def h3180_pose(e):
+    return h3170_pose(e * 0.20 / 0.15, hinten=0.40, breit=0.0, brust=6.0)
+
+
+_H3180, _H3180_KEYS = mob_halten(h3180_pose)
+aok_mv('ex-seated-shoulder-extension-stretch', _H3180,
+       ('Sitz auf der Matte, Knie gebeugt, Füße flach; Hände 30 cm hinter dem Gesäß schulterbreit am Boden, Finger nach '
+        'hinten, Arme gestreckt.',
+        {'U21': 'Die Hüfte rutscht nach vorn, die Schultern sinken nach hinten unten.',
+         'O': 'Hüfte 20 cm weiter vorn, Arme gestreckt weit hinter dem Körper; halten, Dehnung vorn an den Schultern.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Hände am Boden, Arme gestreckt, Füße.', 'Ellbogen beugen.'),
+       seq_of(_H3180_KEYS), {'cam': [-2.9, 0.0, 0.50], 'target': [0.0, -0.10, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.10), 'y')],
+       soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)}, 'O': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)},
+             'Weg': {'hueftR': ('A', 'O', (0, 20, 0)), 'knoechelR': ('A', 'O', (0, 0, 0)), 'griffR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3181 Shinbox-Innenrotations-Dehnung ----------
+# 90/90-Sitz: linker Unterschenkel quer vor dem Körper, rechter Oberschenkel zur Seite, Unterschenkel nach hinten. Becken und
+# Beine liegen still; der Rumpf dreht von der Wirbelsäule aus zum rechten Bein und neigt sich 20° darüber. Die Hände gehen
+# von den Oberschenkeln auf die Matte vor und hinter dem rechten Oberschenkel.
+H3181_DREH, H3181_NEIG = 55.0, 20.0
+
+
+def h3181_sitz():
+    p = CX['body']((0.0, 0.0, 0.115), 0.0, head=2.0)
+    p = aok_bein(p, 'L', (-0.27, -0.48, 0.055), (1.0, -0.55, -0.06))
+    p = mob_fuss(p, 'L', (-0.35, -0.94, -0.05), (-0.94, 0.35, 0.0))
+    p = aok_bein(p, 'R', (-0.54, 0.39, 0.055), (-1.0, -0.55, -0.06))
+    return mob_fuss(p, 'R', (-0.80, 0.60, -0.05), (0.60, 0.80, 0.0))
+
+
+def h3181_pose(e):
+    import numpy as np
+    from ablauf_lib import turn, turn_about
+    e = round(e, 4)
+    p = h3181_sitz()
+    w = math.radians(H3181_DREH)
+    quer = (-math.cos(w), math.sin(w), 0.0)                     # Achse waagrecht, quer zur Blickrichtung am Ende
+    for bones, d, n in ((['spine'], 0.30, 1.05), (['chest'], 0.65, 1.45), ([b for b in CF['UPPER'] if b != 'chest'], 1.0, 1.6)):
+        p = turn_about(turn(p, bones, -H3181_DREH * d * e, 'z'), bones, quer, H3181_NEIG * n * e)
+    bogen = 0.06 * math.sin(math.pi * e)
+    for sd, sx, a, b in (('L', 1, H3181_L, (-0.29, -0.25, 0.035)), ('R', -1, H3181_R, (-0.33, 0.17, 0.035))):
+        g = np.array(a) + e * (np.array(b) - np.array(a)) + np.array([0.0, 0.0, bogen])
+        f0 = np.array([-0.15, -1.0, -0.20]) if sd == 'L' else np.array([-1.0, -0.25, -0.20])
+        f1 = np.array([-0.9, -0.5, -0.06]) if sd == 'L' else np.array([-0.95, 0.1, -0.06])
+        p = aok_arm(p, sd, g, (1 - e) * f0 + e * f1, (0.0, 0.0, -1.0), (sx * 1.0, 0.7, -0.1))
+        p['faust' + sd] = 0.1
+    return p
+
+
+H3181_L, H3181_R = (0.13, -0.24, 0.185), (-0.33, -0.05, 0.185)
+_H3181, _H3181_KEYS = mob_halten(h3181_pose)
+aok_mv('ex-shinbox-ir-stretch', _H3181,
+       ('Sitz auf der Matte: linker Unterschenkel quer vor dem Körper, Knie 90°; rechtes Bein seitlich hinten, Knie 90°; Rumpf '
+        'aufrecht, Hände auf den Oberschenkeln.',
+        {'U21': 'Der Oberkörper dreht zum rechten Bein.',
+         'O': 'Der Oberkörper ist 20° über den rechten Oberschenkel geneigt, die Hände stützen davor und dahinter; halten, '
+              'Dehnung in der rechten Hüfte.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Knie am Boden, Becken.', 'Becken kippt.'),
+       seq_of(_H3181_KEYS), {'cam': [-1.5, -2.2, 2.00], 'target': [-0.10, -0.03, 0.30], 'lens': 40, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((-0.1, -0.03), 'x')],
+       soll={'A': {'knieL': (90, 8), 'knieR': (90, 8), 'rumpf': (0, 4), 'becken_quer': (0, 2)},
+             'O': {'knieL': (90, 8), 'knieR': (90, 8), 'rumpf': (-20, 5), 'becken_quer': (0, 2)}})
+
+
+# ---------- #3182 Schulterkreisen ----------
+# Stand, Arme hängen. Die Schultergelenke laufen auf Kreisen von 8 cm in der Seitenebene, Anfang unten: 2 s rückwärts (vorn hoch,
+# hinten tief), 2 s vorwärts. Die Schlüsselbeine führen, die Arme hängen senkrecht mit.
+H3182_R = 0.04
+
+
+def h3182_pose(w):
+    """w: Winkel auf dem Kreis (0 unten, 90 vorn, 180 oben, 270 hinten)."""
+    p = SR['srh_stand']()
+    f, w = fk(p, ROOT0), math.radians(w)
+    for sd, sx in (('L', 1), ('R', -1)):
+        a, b = f['clav' + sd]
+        y, z = b[1] - a[1] - H3182_R * math.sin(w), b[2] - a[2] + H3182_R * (1 - math.cos(w))
+        p['clav' + sd] = dir_to('clav' + sd, [sx * math.sqrt(math.dist(a, b) ** 2 - y * y - z * z), y, z])
+        p = SR['srh_arm'](p, sd, (sx * 0.13, 0.0, -1.0), (-sx * 1.0, 0.0, -0.13))
+        p['faust' + sd] = 0.2
+    return p
+
+
+def h3182_keys():
+    u = lambda t: 360.0 * (0.5 - 0.5 * math.cos(math.pi * t / 48))  # noqa: E731
+    return timed([(f, 'A' if f == 0 else 'K%d' % f, h3182_pose(u(f) if f <= 48 else 360.0 - u(f - 48))) for f in range(0, 96, 3)], 96)
+
+
+_H3182, _H3182_KEYS = h3182_keys()
+aok_mv('ex-shoulder-circles', _H3182,
+       ('Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen.',
+        {'K24': 'Rückwärts: Schultern vorn hoch, nach hinten und wieder tief, Kreis 8 cm.',
+         'K72': 'Vorwärts: hinten hoch, nach vorn und wieder tief.'},
+        'Arme hängen locker, Rumpf und Kopf.', 'Arme schwingen.'),
+       seq_of(_H3182_KEYS), {'cam': [-2.4, -0.9, 1.50], 'target': [0.0, 0.0, 1.38], 'lens': 72},
+       soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'K24': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
+             'Weg': {'schulterR': ('A', 'K24', (None, 0, 8))}})
+
+
+# ---------- #3183 Schulter-Dislocates ----------
+# Stand, Holzstab 150 cm (Ø 25 mm) im Obergriff 120 cm. Die gestreckten Arme kreisen um die Querachse der Schultern: vor der
+# Hüfte, über den Kopf, bis hinter das Gesäß und zurück. Über dem Kopf heben sich die Schultern etwas.
+H3183_WEG = (20.0, 335.0)                         # Winkel ab der Senkrechten nach unten, 90 = vorn, 180 = oben
+
+
+def h3183_pose(e):
+    import numpy as np
+    import armdrehung as A
+    from ablauf_lib import turn
+    phi = math.radians(H3183_WEG[0] + (H3183_WEG[1] - H3183_WEG[0]) * round(e, 4))
+    hoch = 14.0 * max(0.0, -math.cos(phi))
+    p = SR['srh_stand']()
+    p = turn(turn(p, ['clavL'], -hoch, 'y'), ['clavR'], hoch, 'y')
+
+    def griff(sd, w):
+        sx = 1 if sd == 'L' else -1
+        d = [sx * math.sin(w), -math.cos(w) * math.sin(phi), -math.cos(w) * math.cos(phi)]
+        return h3167_griff(joint(p, 'upperarm' + sd), sd, d, np.array([-1.0, 0.0, 0.0]))
+    lage = {sd: griff(sd, _bis(lambda w: abs(griff(sd, w)[0][0]) - 0.60, 0.1, 1.2)) for sd in 'LR'}  # noqa: B023
+    gl, gr = lage['L'][0], lage['R'][0]
+    s_ = A._norm(gr - gl)
+    for sd, sx in (('L', 1), ('R', -1)):
+        _, h, W = lage[sd]
+        d, aus = A._norm(W - np.array(joint(p, 'upperarm' + sd))), np.array([float(sx), 0.0, 0.0])
+        p = aok_arm(p, sd, W, h, np.cross([1.0, 0.0, 0.0], h), A._norm(aus - (aus @ d) * d), bis=0.0)
+    m = (gl + gr) / 2
+    return dict(p, **{n + c: round(float(v[i]), 4) for n, v in (('SA', m - 0.75 * s_), ('SB', m + 0.75 * s_))
+                      for i, c in enumerate('xyz')})
+
+
+def h3183_keys():
+    return timed([(f, 'A' if f == 0 else 'K%d' % f, h3183_pose(0.5 - 0.5 * math.cos(math.pi * f / 48))) for f in range(0, 96, 2)], 96)
+
+
+_H3183, _H3183_KEYS = h3183_keys()
+aok_mv('ex-shoulder-dislocates', _H3183,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Holzstab 150 cm vor der Hüfte, Obergriff '
+        '120 cm, Arme gestreckt.',
+        {'K24': 'Der Stab geht mit gestreckten Armen im Halbkreis über den Kopf.',
+         'K48': 'Der Stab ist hinter dem Gesäß angekommen.',
+         'K72': 'Auf demselben Weg über den Kopf zurück.'},
+        'Arme gestreckt, Rumpf.', 'Ellbogen beugen; Hohlkreuz.'),
+       seq_of(_H3183_KEYS), {'cam': [-3.0, -2.2, 1.40], 'target': [0.0, 0.0, 1.02], 'lens': 32},
+       props=[G.rohr('p:SA', 'p:SB', 0.0125, G.HOLZ)],
+       soll={n: {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 3)} for n in ('A', 'K24', 'K48')})
+
+
+# ---------- #3184 Schulterpendeln mit Kurzhantel ----------
+# Stand, Oberkörper 80° vorgebeugt, linke Hand auf der Stuhllehne. Der Rumpf schaukelt auf einem Kreis von 3 cm, der rechte Arm
+# hängt gestreckt und pendelt im gleichen Takt mit: 3 Kreise zu je 2 s, Hantel 2 kg auf 25 cm Durchmesser.
+H3184_STUHL = (0.27, -0.81)
+
+
+def h3184_pose(w):
+    import numpy as np
+    w = math.radians(w)
+    k = np.array([math.cos(w), math.sin(w), 0.0])
+    p = CX['body']((0.015 * k[0], 0.07 + 0.015 * k[1], 0.895), 80.0, head=72.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.125, 0.0, 0.088), (0.0, -1.0, 0.0))
+        p = mob_fuss(p, sd, [sx * 0.10, -1.0, -0.15], [0.0, 0.0, -1.0])
+    p = aok_arm(p, 'L', (H3184_STUHL[0] - 0.02, H3184_STUHL[1] + 0.01, 0.925), (0.0, -1.0, -0.15), (0.0, 0.10, -1.0), (1.0, 0.3, -0.5))
+    S, lang = np.array(joint(p, 'upperarmR')), CA['_arm_len']('R') - 0.003
+    x, y = 0.115 * k[0], 0.115 * k[1]                            # dazu 1,5 cm Rumpf: Kreis der Hantel 25 cm
+    d = np.array([x, y, -math.sqrt((lang + 0.045) ** 2 - x * x - y * y)]) / (lang + 0.045)
+    p = aok_arm(p, 'R', S + lang * d, d, (1.0, 0.0, 0.0), (-0.2, 1.0, 0.0), bis=0.0)
+    return dict(p, faustL=0.35, faustR=1.0)
+
+
+_H3184, _H3184_KEYS = timed([(f, 'A' if f == 0 else 'K%d' % f, h3184_pose(7.5 * f)) for f in range(0, 144, 4)], 144)
+aok_mv('ex-shoulder-dumbbell-pendular-exercise', _H3184,
+       ('Stand, Oberkörper 80° vorgebeugt, linke Hand auf der Stuhllehne; der rechte Arm hängt locker und hält eine '
+        '2-kg-Kurzhantel.',
+        {'K12': 'Der Oberkörper schaukelt 3 cm, der Arm pendelt passiv mit: Kreis mit 25 cm Durchmesser.',
+         'K72': 'Drei Kreise, einer alle 2 Sekunden.'},
+        'Arm locker, linke Hand auf der Lehne, Füße.', 'Kreise aus Muskelkraft.'),
+       seq_of(_H3184_KEYS), {'cam': [-2.9, -0.9, 0.80], 'target': [0.0, -0.25, 0.55], 'lens': 36},
+       props=G.stuhl_vorn(H3184_STUHL) + SR['srh_db']('R', 0.20, 0.05, 0.035),
+       soll={'A': {'rumpf': (80, 5), 'ellbogenR': (5, 6)},
+             'Weg': {'griffR': ('A', 'K24', (-25, 0, 0)), 'hueftR': ('A', 'K24', (-3, 0, 0))}})
+
+
+# ---------- #3185 Schulterheben (Dehnung) ----------
+# Stand, Arme hängen. Nur der Schultergürtel arbeitet: Die Schultern steigen 8 cm zu den Ohren, halten kurz und fallen.
+def h3185_pose(e):
+    e = round(e, 4)
+    p = SR['heben'](SR['srh_stand'](), [0.0, 0.0, 0.08 * e])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = SR['srh_arm'](p, sd, [sx * (0.13 + 0.05 * e), -0.03, -1.0], [-sx * 1.0, 0.0, 0.0])
+    return p
+
+
+_H3185, _H3185_KEYS = _updown(h3185_pose, 19, 24, 29)
+aok_mv('ex-shoulder-raise', _H3185,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen.',
+        {'O': 'Die Schultern sind 8 cm hoch zu den Ohren gezogen; kurz halten.',
+         'D49': 'Schultern fallen lassen.'},
+        'Arme hängen, Kopf und Rumpf aufrecht.', 'Kopf nach vorn.'),
+       seq_of(_H3185_KEYS), {'cam': [0.0, -3.0, 1.50], 'target': [0.0, 0.0, 1.25], 'lens': 40},
+       soll={'A': {'rumpf': (0, 3), 'ellbogenR': (0, 3)}, 'O': {'rumpf': (0, 3), 'ellbogenR': (0, 3)},
+             'Weg': {'schulterR': ('A', 'O', (None, None, 8)), 'schulterL': ('A', 'O', (None, None, 8)),
+                     'kopf': ('A', 'O', (0, 0, 0))}})
+M['a-shoulder-raise'].update(cam=[0.0, -3.0, 1.50], target=[0.0, 0.0, 1.36], lens=58)     # nah, die 8 cm sollen auffallen
+
+
+# ---------- #3186 Schulterdehnung ----------
+# Dieselbe Bewegung wie #3080: linker Arm quer vor die Brust, die rechte Hand zieht ihn am Oberarm heran.
+_H3186, _H3186_KEYS = mob_halten(dls_pose)
+aok_mv('ex-shoulder-stretch', _H3186,
+       ('Stand hüftbreit, Knie locker, Rumpf aufrecht; linker Arm gestreckt auf Schulterhöhe zur Seite, rechter Arm hängt.',
+        {'U24': 'Der linke Arm ist quer vor der Brust, die rechte Hand fasst ihn von vorn über dem Ellbogen.',
+         'O': 'Die rechte Hand zieht den gestreckten linken Arm heran; halten, Dehnung hinten an der linken Schulter.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rumpf, Schultern unten.', 'Rumpf dreht.'),
+       seq_of(_H3186_KEYS), {'cam': [0.0, -3.2, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 40},
+       soll={'A': {'ellbogenL': (0, 3)}, 'O': {'ellbogenL': (0, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- #3187 Seitliches Beinheben ----------
+# Stand neben der Wand, linke Hand auf 125 cm daran, rechte Hand an der Hüfte (ein hängender Arm wäre dem Bein im Weg). Das
+# gestreckte rechte Bein hebt sich 40° zur Seite; Becken und Rumpf bleiben.
+def h3187_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    p = CX['stand'](0.0, {'L': (0.09, 0.0), 'R': (-0.09, 0.0)}, 3.0, knee_leg='L')
+    p = LU['hands_on_hips'](p)
+    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    A_, H = np.array(joint(p, 'footR')), np.array(joint(p, 'thighR'))
+    v = A_ - H
+    w0 = math.atan2(-v[0], -v[2])
+    w = w0 + (math.radians(40.0) - w0) * e
+    r = math.hypot(v[0], v[2]) * (1 - e) + math.sqrt(WDW_BEIN ** 2 - v[1] ** 2) * e
+    p = aok_bein(p, 'R', H + np.array([-r * math.sin(w), v[1], -r * math.cos(w)]), (0.0, -1.0, 0.0))
+    p['footR'] = dir_to('footR', [0.0, -0.989, -0.148])
+    p = turn_about(p, ['footR'], [0.0, 1.0, 0.0], math.degrees(w - w0))
+    return aok_arm(p, 'L', (FLR_WAND - 0.020, -0.18, 1.25), (-0.10, -0.45, 1.0), (1.0, 0.0, 0.0), (0.3, 0.5, -1.0))
+
+
+_H3187, _H3187_KEYS = _updown(h3187_pose, 19, 0, 29)
+aok_mv('ex-side-leg-raises', _H3187,
+       ('Stand neben der Wand, linke Hand auf 125 cm daran, rechte Hand an der Hüfte, Füße nebeneinander, Rumpf aufrecht.',
+        {'O': 'Das rechte Bein ist gestreckt 40° zur Seite gehoben, Zehen nach vorn.',
+         'D37': 'Langsam senken bis neben das Standbein.'},
+        'Oberkörper aufrecht, Standbein.', 'Seitneigung.'),
+       seq_of(_H3187_KEYS), {'cam': [-0.5, -3.4, 0.80], 'target': [-0.05, 0.0, 0.86], 'lens': 32},
+       props=[G.quader(FLR_WAND, FLR_WAND + 0.10, -0.9, 0.9, 0.0, 2.2, '#5A6070')],
+       soll={'A': {'rumpf': (0, 3), 'knieL': (0, 5)},
+             'O': {'rumpf': (0, 3), 'knieR': (0, 3), 'abduktionR': (40, 3), 'becken_quer': (0, 2)}})
+
+
+# ---------- #3188 Dehnung in Seitlage am Boden ----------
+# Linke Seitlage, der Kopf liegt auf dem gestreckten linken Arm. Der rechte Arm schwingt von der Hüfte im Halbkreis über den
+# Kopf, der rechte Fuß schiebt gestreckt nach hinten; Rumpf und Bein bilden einen flachen Bogen nach hinten.
+def h3188_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    p = SR['dls_body']()
+    for b in (CF['UPPER'], CF['UPPER'][1:]):
+        p = turn_about(p, ['spine'] + b if b is CF['UPPER'] else b, [0.0, 0.0, 1.0], 9.0 * e)
+    H = np.array(joint(p, 'thighL'))
+    p = aok_bein(p, 'L', H + np.array([-math.sqrt(CBS_BEIN_L ** 2 - 0.05 ** 2 - (H[2] - 0.075) ** 2), -0.05, 0.075 - H[2]]),
+                 (0.0, -1.0, 0.0), 35.0)
+    H = np.array(joint(p, 'thighR'))
+    y = 0.15 + 0.15 * e
+    p = aok_bein(p, 'R', H + np.array([-math.sqrt(WDW_BEIN ** 2 - y ** 2 - (H[2] - 0.085) ** 2), y, 0.085 - H[2]]),
+                 (0.0, -1.0, 0.0), 35.0 + 10.0 * e)
+    S = np.array(joint(p, 'upperarmR'))
+    w = math.radians(180.0 - 167.0 * e)
+    d = np.array([math.cos(w), 0.16 * e, math.sin(w)])
+    d /= np.linalg.norm(d)
+    m = math.sin(math.pi * e)
+    return aok_arm(p, 'R', S + 0.600 * d, d - np.array([0.0, 0.0, 0.15 * e * e]),
+                   np.array([0.0, -m, 0.0]) + (1 - m) * np.array([0.0, 0.0, -1.0]), (0.0, 0.6 * (1 - e), 1.0))
+
+
+_H3188, _H3188_KEYS = mob_halten(h3188_pose)
+aok_mv('ex-side-lying-floor-stretch', _H3188,
+       ('Linke Seitlage auf der Matte, der Kopf liegt auf dem gestreckten linken Arm; linkes Bein lang, rechtes Bein gestreckt '
+        'hinter dem linken, rechte Hand an der Hüfte.',
+        {'U18': 'Der rechte Arm geht im Halbkreis nach oben, der rechte Fuß schiebt nach hinten.',
+         'O': 'Der rechte Arm streckt über den Kopf, der Körper bildet einen flachen Bogen; halten, Dehnung an der rechten Seite.',
+         'D132': 'Arm und Bein langsam zurück.'},
+        'Seitlage, Kopf auf dem Arm.', 'Rumpf rollt.'),
+       seq_of(_H3188_KEYS), {'cam': [-0.1, -0.8, 2.90], 'target': [0.0, 0.0, 0.12], 'lens': 34, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.0), 'x')],
+       soll={'A': {'knieR': (0, 5), 'knieL': (0, 5)}, 'O': {'knieR': (0, 5), 'knieL': (0, 5), 'ellbogenR': (15, 12)},
+             'Weg': {'hueftL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3189 Leistendehnung in Seitlage ----------
+# Linke Seitlage, der Kopf liegt auf dem gestreckten linken Arm. Das rechte Bein hebt sich gestreckt vom linken bis 90°; die
+# rechte Hand gleitet dabei außen am Bein vom Oberschenkel bis unter das Knie. Weiter hinauf an die Wade reicht der Arm in
+# Seitlage erst ab diesem Winkel.
+H3189_HAND = (0.16, 0.50)                         # Hand am Bein ab der Hüfte (m)
+
+
+def h3189_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = SR['dls_body']()
+    H = np.array(joint(p, 'thighL'))
+    p = aok_bein(p, 'L', H + np.array([-math.sqrt(CBS_BEIN_L ** 2 - 0.05 ** 2 - (H[2] - 0.075) ** 2), -0.05, 0.075 - H[2]]),
+                 (0.0, -1.0, 0.0), 35.0)
+    H = np.array(joint(p, 'thighR'))
+    w = math.radians(-5.5 + 95.5 * e)
+    d = np.array([-math.cos(w), -0.05, math.sin(w)])
+    d /= np.linalg.norm(d)
+    p = aok_bein(p, 'R', H + WDW_BEIN * d, (0.8 * e, -1.0 + 0.4 * e, 0.0), 35.0 - 15.0 * e)
+    n = np.array([math.sin(w), 0.0, math.cos(w)])                       # Außenseite des Beins
+    r = H3189_HAND[0] + (H3189_HAND[1] - H3189_HAND[0]) * e
+    seite = np.array([0.0, -1.0, 0.0])
+    nn = n + 0.6 * e * seite
+    nn /= np.linalg.norm(nn)
+    p = aok_arm(p, 'R', H + r * d + (0.095 - 0.030 * e) * nn, d + 0.5 * e * np.array([0.0, 1.0, 0.0]), -nn, (0.2, 0.5 - 1.2 * e, 1.0 - 1.4 * e))
+    p['faustR'] = round(0.15 + 0.35 * e, 3)
+    return p
+
+
+_H3189, _H3189_KEYS = mob_halten(h3189_pose)
+aok_mv('ex-side-lying-groin-stretch', _H3189,
+       ('Linke Seitlage auf der Matte, der Kopf liegt auf dem gestreckten linken Arm; beide Beine lang aufeinander, rechte Hand '
+        'auf dem Oberschenkel.',
+        {'U18': 'Das rechte Bein hebt sich gestreckt zur Seite, die rechte Hand gleitet am Bein entlang.',
+         'O': 'Das Bein steht senkrecht, die Hand hält es unter dem Knie; halten, Dehnung innen am rechten Oberschenkel.',
+         'D132': 'Bein langsam senken.'},
+        'Rumpf, Kopf auf dem Arm.', 'Rumpf rollt.'),
+       seq_of(_H3189_KEYS), {'cam': [-0.3, -3.3, 0.60], 'target': [0.0, 0.0, 0.50], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.0), 'x')],
+       soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3190 Seitliche Nackendehnung, Seite gegenüber #3144 ----------
+# Spiegelbild von #3144: Der Kopf neigt 40° nach rechts (30° allein, 10° mit dem Zug), die rechte Hand liegt oben auf der linken
+# Kopfhälfte, der linke Arm hängt.
+H3190_K = 0.875                                  # h3144_pose neigt hier 40°
+
+
+def h3190_pose(k):
+    """h3144_pose an der Körpermitte gespiegelt; Beine und Rumpf stehen ohnehin symmetrisch und bleiben."""
+    import numpy as np
+    from lib import _angles, _matrix
+    q = h3144_pose(H3190_K * k)
+    p, s_ = {n: v for n, v in q.items() if not n.startswith('faust')}, np.diag([-1.0, 1.0, 1.0])
+    for n in ('neck', 'head', 'upperarmL', 'forearmL', 'handL', 'upperarmR', 'forearmR', 'handR'):
+        z = n if n[-1] not in 'LR' else n[:-1] + ('R' if n[-1] == 'L' else 'L')
+        p[z] = _angles(z, (s_ @ np.array(_matrix(n, q[n])) @ s_).tolist())
+    return dict(p, faustR=q['faustL'])
+
+
+def h3190_keys():
+    """Einnehmen 1,5 s, halten bis 5 s, lösen 1 s; dichte Zwischenposen für den Arm."""
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, h3190_pose(f / 36)) for f in range(0, 36, 3)]
+    keys += [(36, 'O', h3190_pose(1.0)), (120, 'O2', h3190_pose(1.0))]
+    keys += [(120 + f, 'D%d' % (120 + f), h3190_pose(1 - f / 24)) for f in range(2, 24, 2)]
+    return timed(keys, 144)
+
+
+_H3190, _H3190_KEYS = h3190_keys()
+aok_mv('ex-side-neck-stretch', _H3190,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen, Blick geradeaus.',
+        {'U27': 'Der Kopf neigt nach rechts, die rechte Hand legt sich über den Kopf auf die linke Kopfhälfte.',
+         'O': 'Die Hand zieht sanft bis 40°; halten, Dehnung links am Hals.',
+         'D132': 'Hand lösen und Kopf langsam aufrichten.'},
+        'Linke Schulter unten, Blick geradeaus.', 'Schulter hebt.'),
+       seq_of(_H3190_KEYS), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.40], 'lens': 60},
+       soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}})
+M['a-side-neck-stretch'].update(cam=[0.0, -3.2, 1.60], target=[-0.08, 0.0, 1.46], lens=62)
+
+
+# ---------- #3191 Seitdehnung ----------
+# Stand, rechte Hand am Beckenkamm. Der linke Arm schwenkt seitlich über den Kopf, der Oberkörper neigt sich 25° nach rechts
+# (Lende, Brust, obere Brust; die Schulterlinie steht mit der gehobenen linken Schulter 31° schräg); das Becken bleibt gerade. Der Arm bleibt gestreckt neben dem Helm.
+def h3191_pose(e, w=26.0, kopf=10.0):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = SR['srh_stand']()
+    H = np.array(joint(p, 'thighR'))
+    for i in range(3):
+        p = turn(p, H3123_OBEN[i:], -(10.0, 9.0, 6.0)[i] * e, 'y')
+    p = turn(p, ['neck', 'head'], -kopf * e, 'y')                    # der Helm macht dem gestreckten Arm Platz
+    p = aok_arm(p, 'R', H + np.array([-0.075, -0.045, 0.10]), (0.45, -0.75, -0.45), (0.85, 0.5, 0.0), (-1.0, 0.45, 0.0))
+    q = turn(p, ['clavL'], -12.0, 'y')
+    d = np.array([-math.sin(math.radians(w)), 0.0, math.cos(math.radians(w))])
+    lang = CX['_blen']('upperarmL') + CX['_blen']('forearmL') + 0.45 * CX['_blen']('handL') - 0.002
+    return h3152_arm(p, 'L', e, np.array(joint(q, 'upperarmL')) + lang * d, d, (-math.cos(math.radians(w)), 0.0, -math.sin(math.radians(w))),
+                     (1.0, 0.2, 0.2), heben=12.0)
+
+
+_H3191, _H3191_KEYS = mob_halten(h3191_pose)
+aok_mv('ex-side-stretch', _H3191,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; rechte Hand in der Hüfte, linker Arm hängt.',
+        {'U21': 'Der linke Arm schwenkt gestreckt seitlich über den Kopf, der Oberkörper neigt sich nach rechts.',
+         'O': 'Oberkörper 25° nach rechts geneigt, linke Hand über dem Kopf; halten, Dehnung links an der Rumpfseite.',
+         'D132': 'Aufrichten, der Arm geht im Bogen zurück.'},
+        'Becken gerade.', 'Vorbeugen.'),
+       seq_of(_H3191_KEYS), {'cam': [0.0, -3.9, 1.4], 'target': [0.0, 0.0, 1.08], 'lens': 40},
+       soll={'A': {'rumpf': (0, 3)}, 'O': {'schultern_quer': (-31, 2), 'becken_quer': (0, 1), 'ellbogenL': (10, 3)}})
+
+
+# ---------- #3192 Seitlicher Handgelenkzug ----------
+# Stand. Der rechte Arm zeigt gestreckt waagrecht nach vorn, 20° zur Mitte, damit die linke Hand ihn erreicht; Daumen oben. Die
+# linke Hand liegt von oben über Daumenseite und Fingern und kippt die Hand 30° zur Kleinfingerseite nach unten.
+H3192_W = 20.0
+
+
+def h3192_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = HP['retract'](SR['srh_stand'](), -14.0)
+    w, k = math.radians(H3192_W), math.radians(30.0 * e)
+    d, innen, oben = np.array([math.sin(w), -math.cos(w), 0.0]), np.array([math.cos(w), math.sin(w), 0.0]), np.array([0.0, 0.0, 1.0])
+    p = SR['srh_arm'](p, 'R', d, innen)
+    W = np.array(joint(p, 'handR'))
+    h, o = math.cos(k) * d - math.sin(k) * oben, math.sin(k) * d + math.cos(k) * oben     # Finger und Daumenseite der Hand
+    p = aok_arm(p, 'R', W + 0.45 * CX['_blen']('handR') * h, h, innen, (-0.4, 0.3, -1.0))
+    g = W + 0.095 * h + 0.052 * o + 0.012 * innen
+    p = aok_arm(p, 'L', g, -0.92 * innen + 0.15 * h - 0.25 * o, -o, (1.0, 0.2, -0.7))
+    return dict(p, faustL=0.55)
+
+
+_H3192, _H3192_KEYS = mob_halten(h3192_pose)
+aok_mv('ex-side-wrist-pull', _H3192,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht; rechter Arm gestreckt waagrecht nach vorn, Daumen oben, die linke '
+        'Hand liegt von oben auf der rechten Hand.',
+        {'U21': 'Die linke Hand kippt die rechte Hand zur Kleinfingerseite nach unten.',
+         'O': 'Rechte Hand 30° nach unten geknickt; halten, Dehnung an der Daumenseite des Unterarms.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rechter Arm gestreckt und waagrecht.', 'Ruck.'),
+       seq_of(_H3192_KEYS), {'cam': [-1.7, -2.0, 1.75], 'target': [0.0, -0.25, 1.30], 'lens': 50},
+       soll={'A': {'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (0, 4)}, 'Weg': {'handgelenkR': ('A', 'O', (0, 0, 0))}})
+M['a-side-wrist-pull'].update(cam=[-2.3, -1.2, 1.65], target=[-0.02, -0.25, 1.33], lens=58)
+
+
+# ---------- #3193 Einbeinige Dehnung der Oberschenkelrückseite ----------
+# Sitz wie #3171, linkes Knie nach außen abgelegt, linke Sohle innen am rechten Oberschenkel. Der Rumpf dreht sich etwas zum
+# rechten Bein und neigt sich mit geradem Rücken vor, die Hände gleiten zum rechten Knöchel.
+H3193_LEAN, H3193_DREH = 50.0, 9.0
+
+
+def h3193_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = turn(h3171_sitz(H3193_LEAN * e, 0.0), H3123_OBEN, -H3193_DREH * e, 'z')
+    p = aok_bein(p, 'L', (0.045, -0.31, 0.075), (1.0, 0.0, 0.06))
+    p = mob_fuss(p, 'L', (-0.12, -1.0, 0.05), (-1.0, 0.12, 0.0))
+    K, F = np.array(joint(p, 'shinR')), np.array(joint(p, 'footR'))
+    for sd, sx in (('L', 1), ('R', -1)):
+        ende = F + 0.12 * (K - F) + np.array([sx * 0.035, 0.0, 0.062]), np.array([-sx * 0.12, -1.0, -0.30]), np.array([-sx * 0.45, 0.0, -1.0])
+        p = dict(h3171_gleiten(p, sd, e, ende, 0.03), **{'faust' + sd: round(0.1 + 0.2 * e, 3)})
+    return p
+
+
+_H3193, _H3193_KEYS = mob_halten(h3193_pose)
+aok_mv('ex-single-leg-hamstring-stretch', _H3193,
+       ('Sitz auf der Matte, rechtes Bein gestreckt, Zehen nach oben; linkes Knie nach außen abgelegt, linke Sohle innen am '
+        'rechten Oberschenkel; Rücken lang, Hände auf den Oberschenkeln.',
+        {'U21': 'Der Oberkörper neigt sich mit geradem Rücken über das rechte Bein, die Hände gleiten zum rechten Knöchel.',
+         'O': 'Hände am rechten Knöchel, Rumpf 50° vor; halten, Dehnung hinten im rechten Oberschenkel.',
+         'D132': 'Langsam aufrichten.'},
+        'Rechtes Knie gestreckt, Rücken gerade.', 'Rundrücken.'),
+       seq_of(_H3193_KEYS), {'cam': [-2.7, -1.2, 0.80], 'target': [0.0, -0.40, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')],
+       soll={'A': {'knieR': (0, 5), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 5), 'rumpf': (H3193_LEAN, 3)},
+             'Weg': {'knoechelR': ('A', 'O', (0, 0, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3194 Sitz-Kniebeugen ----------
+# Stand 10 cm vor dem Stuhl (Sitz 45 cm, Lehne hinten), Arme vor der Brust gekreuzt. Die Hüfte geht schräg nach hinten unten auf
+# den Sitz, der Rumpf neigt sich dabei bis 36° vor, damit der Körper über den Füßen bleibt, und richtet sich im Sitz auf 28° auf.
+H3194_SITZ = (0.36, 0.54)                         # Hüftgelenke im Sitz: hinter den Sprunggelenken, Höhe
+H3194_LEHNE = 0.57                                # Lehne hinter den Sprunggelenken; Vorderkante des Sitzes bei 15 cm
+
+
+def h3194_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    s = SR['srh_stand']()
+    y0, z0 = joint(s, 'root')[1] * 0.0, 0.5 * (joint(s, 'thighL')[2] + joint(s, 'thighR')[2])
+    lean = 36.0 * math.sin(math.pi / 2 * min(1.0, e / 0.8)) - 8.0 * max(0.0, (e - 0.8) / 0.2) ** 2
+    p = CX['body']((0.0, y0 + H3194_SITZ[0] * e, z0 + (H3194_SITZ[1] - z0) * e), lean, head=lean * 0.45)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.125, 0.0, 0.088), (sx * 0.12, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.08, -0.986, -0.148])
+    r = math.radians(lean)
+    vor, hoch = np.array([0.0, -math.cos(r), -math.sin(r)]), np.array([0.0, -math.sin(r), math.cos(r)])
+    m = 0.5 * (np.array(joint(p, 'upperarmL')) + np.array(joint(p, 'upperarmR')))
+    for sd, sx, d in (('L', 1, 0.150), ('R', -1, 0.115)):              # linker Unterarm außen
+        g = m + np.array([-sx * 0.115, 0.0, 0.0]) - 0.065 * hoch + d * vor
+        p = aok_arm(p, sd, g, np.array([-sx * 0.80, 0.0, 0.0]) + 0.55 * hoch - 0.10 * vor, -vor, np.array([sx * 0.55, 0.0, 0.0]) - 1.0 * hoch + 0.25 * vor)
+    return p
+
+
+_H3194, _H3194_KEYS = _updown(h3194_pose, 34, 10, 28)
+aok_mv('ex-sit-squats', _H3194,
+       ('Stand 10 cm vor dem Stuhl, Füße hüftbreit, Arme vor der Brust gekreuzt.',
+        {'U21': 'Die Hüfte geht nach hinten, die Knie beugen, der Rumpf neigt sich gerade vor.',
+         'O': 'Kurzer Sitz auf dem Stuhl, Füße flach, Arme bleiben vor der Brust.',
+         'D56': 'Aufstehen ohne Abstützen der Hände, Druck über die ganze Sohle.'},
+        'Füße; Knie über den Füßen.', 'Knie fallen nach innen; Hände stützen sich ab.'),
+       seq_of(_H3194_KEYS), {'cam': [-3.3, -0.9, 0.95], 'target': [0.0, 0.15, 0.80], 'lens': 36},
+       props=G.stuhl_vorn((0.0, H3194_LEHNE)),
+       soll={'A': {'knieR': (5, 5), 'rumpf': (0, 3)}, 'O': {'rumpf': (28, 3), 'becken': (None, -36, 54)},
+             'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})

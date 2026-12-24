@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Sitz, Hände 30 cm hinter dem Gesäß, Finger nach hinten, Knie gebeugt.
+Sitz, Hände 30 cm hinter dem Gesäß, Finger nach hinten, Knie gebeugt, Füße flach (sie bleiben am Platz).
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Sitz, Hände 30 cm hinter dem Gesäß, Finger nach hinten, Knie gebeugt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 30 cm vor den Händen | 50 cm vor den Händen | waagrecht |
+| Hüfte (Gesäßkante) | 30 cm vor den Händen | 50 cm vor den Händen | waagrecht |
 
 ## Bleibt ruhig
 

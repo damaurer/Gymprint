@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Linke Hand | neben dem Bein | über dem Kopf, 40 cm rechts | Bogen |
+| Linke Hand | neben dem Bein | 2,10 m hoch über dem Kopf, 25 cm rechts der Körpermitte (weiter ließe der Helm den gestreckten Arm nicht) | Bogen |
 
 ## Bleibt ruhig
 

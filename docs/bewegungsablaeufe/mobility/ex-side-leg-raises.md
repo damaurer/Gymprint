@@ -12,7 +12,7 @@ Wand.
 
 ## Ausgangsposition
 
-Stand, linke Hand an der Wand.
+Stand neben der Wand (50 cm links), linke Hand auf 125 cm daran, rechte Hand an der Hüfte (ein hängender Arm wäre dem Bein im Weg), Füße nebeneinander.
 
 ## Ablauf (eine Wiederholung je Seite 2,0 s)
 
@@ -23,7 +23,7 @@ Stand, linke Hand an der Wand.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | Boden | 55 cm seitlich, 30 cm hoch | Viertelkreis |
+| Rechtes Sprunggelenk | 9 cm hoch | 53 cm weiter außen, 29 cm hoch | Kreisbogen um die Hüfte |
 
 ## Bleibt ruhig
 

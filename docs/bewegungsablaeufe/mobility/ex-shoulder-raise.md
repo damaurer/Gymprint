@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 149 cm | senkrecht |
+| Schultern | 145 cm | 153 cm | senkrecht |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Kopf nach vorn.
 
 ## Kamera
 
-Von vorn, Höhe 150 cm.
+Von vorn, Höhe 150 cm, nah am Oberkörper.
