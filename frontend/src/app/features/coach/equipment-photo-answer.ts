@@ -485,6 +485,7 @@ export class EquipmentPhotoAnswer {
         offer.gym.id,
         view,
         offer.kind === 'more' ? offer.existing : null,
+        device,
       );
       if (added) this.decide(device.key, { kind: 'added', ...added, gym: offer.gym });
       else this.undecide(device.key);

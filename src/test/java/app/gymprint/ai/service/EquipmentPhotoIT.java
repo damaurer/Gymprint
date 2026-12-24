@@ -2,6 +2,7 @@ package app.gymprint.ai.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,6 +35,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
@@ -106,7 +108,7 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
     @Test
     void unknownAndDuplicateIdsAreDroppedAndCatalogModelsMatched() throws Exception {
         UUID model = fotomarkeModel();
-        // Große Datei: der Server verkleinert auf 1.024 px lange Kante (die Aufzeichnung passt nur auf 1024x768)
+        // Große Datei: der Server verkleinert auf 1.568 px lange Kante (die Aufzeichnung passt nur auf 1568x1176)
         JsonNode candidates = body(recognize(newUser(), png(2048, 1536))).path("devices").get(0).path("candidates");
         assertThat(candidates).hasSize(2);
         // Sicherheit über 1 wird auf 1 begrenzt und steht damit vorn; die erfundene ID fehlt, die doppelte auch
@@ -209,7 +211,100 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
         assertThat(output.getAll()).doesNotContain(GPS_MARKER).doesNotContain("Schlitten im 45").doesNotContain("base64");
     }
 
+    // --- Studio erfassen (ADR 0124) ---
+
+    @Test
+    void surveyListsEachDeviceOnceWithItsPhotosCountAndReadWeights() throws Exception {
+        // Erstes Foto 800x600 (die Aufzeichnung passt über die Abmessungen des ersten gesendeten Bildes)
+        JsonNode devices = body(survey(newUser(), jpeg(800, 600, true), png(640, 480))).path("devices");
+
+        // Das dritte Gerät behält nur den gültigen Kandidaten, die Fotonummer 7 gibt es nicht
+        assertThat(devices).hasSize(3);
+        JsonNode lat = devices.get(0);
+        assertThat(lat.path("candidates").get(0).path("deviceTypeId").asString()).isEqualTo("eq-lat-pulldown");
+        assertThat(lat.path("photos").valueStream().map(JsonNode::asInt).toList()).containsExactly(2, 1);
+        assertThat(lat.path("explanation").isNull()).isTrue();
+        // Pfund in kg umgerechnet
+        assertThat(lat.path("weights").path("min").asDouble()).isEqualTo(4.54);
+        assertThat(lat.path("weights").path("max").asDouble()).isEqualTo(90.72);
+        assertThat(lat.path("weights").path("step").asDouble()).isEqualTo(4.54);
+        assertThat(devices.get(1).path("weights").path("max").asDouble()).isEqualTo(40.0);
+        JsonNode treadmills = devices.get(2);
+        assertThat(treadmills.path("count").asInt()).isEqualTo(3);
+        assertThat(treadmills.path("photos").valueStream().map(JsonNode::asInt).toList()).containsExactly(2);
+        assertThat(treadmills.path("weights").isNull()).isTrue();
+        assertThat(treadmills.path("candidates")).hasSize(1);
+        assertThat(devices.toString()).doesNotContain("observation").doesNotContain("eq-invented");
+    }
+
+    @Test
+    void surveySendsAllPhotosInOneCallWithoutMetadata() throws Exception {
+        String model = "photo-survey-" + UUID.randomUUID();
+        AiTestSupport.activate(tx, entityManager, configs, AiPurpose.EQUIPMENT_PHOTO, AiTestSupport.mistral(model));
+
+        survey(newUser(), jpeg(640, 480, true), jpeg(320, 240, true), png(2048, 1536)).andExpect(status().isServiceUnavailable());
+
+        List<String> sent = WireMockTestcontainer.requestBodies(COMPLETIONS).stream().filter(body -> body.contains("\"" + model + "\"")).toList();
+        assertThat(sent).hasSize(1);
+        assertThat(sent.getFirst()).contains("Here are 3 photos of one gym").doesNotContain(GPS_MARKER).doesNotContain("Test Person");
+        Matcher image = Pattern.compile("data:image/jpeg;base64,([A-Za-z0-9+/=]+)").matcher(sent.getFirst());
+        List<Integer> widths = new java.util.ArrayList<>();
+        while (image.find()) {
+            byte[] bytes = Base64.getDecoder().decode(image.group(1));
+            assertThat(new String(bytes, StandardCharsets.ISO_8859_1)).doesNotContain("Exif").doesNotContain(GPS_MARKER);
+            widths.add(ImageIO.read(new java.io.ByteArrayInputStream(bytes)).getWidth());
+        }
+        // In der Reihenfolge der Teile, das große Foto auf 1.568 px verkleinert
+        assertThat(widths).containsExactly(640, 320, 1568);
+    }
+
+    @Test
+    void surveyRejectsMissingTooManyAndInvalidPhotosBeforeAnythingIsSent() throws Exception {
+        String model = "photo-survey-invalid-" + UUID.randomUUID();
+        AiTestSupport.activate(tx, entityManager, configs, AiPurpose.EQUIPMENT_PHOTO, AiTestSupport.mistral(model));
+        byte[] photo = jpeg(64, 48, false);
+
+        survey(newUser()).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorKey").value("error.ai.photoInvalid"));
+        byte[][] many = new byte[EquipmentPhotoService.MAX_SURVEY_PHOTOS + 1][];
+        java.util.Arrays.fill(many, photo);
+        survey(newUser(), many).andExpect(status().isBadRequest());
+        survey(newUser(), photo, "kein bild".getBytes(StandardCharsets.UTF_8)).andExpect(status().isBadRequest());
+        mockMvc
+            .perform(
+                multipart("/api/ai/equipment-photos")
+                    .file(new MockMultipartFile("photo", "foto-1.txt", MediaType.TEXT_PLAIN_VALUE, photo))
+                    .with(newUser().login())
+                    .with(csrf())
+            )
+            .andExpect(status().isBadRequest());
+        assertThat(WireMockTestcontainer.requestBodies(COMPLETIONS).stream().filter(body -> body.contains("\"" + model + "\""))).isEmpty();
+    }
+
+    @Test
+    void surveyHasItsOwnRateLimit() throws Exception {
+        TestUser user = newUser();
+        long capacity = rateLimits.rateLimits().get("equipment-survey").capacity();
+        assertThat(capacity).isEqualTo(10);
+        byte[] first = jpeg(800, 600, false);
+        byte[] second = jpeg(640, 480, false);
+        for (int i = 0; i < capacity; i++) {
+            survey(user, first, second).andExpect(status().isOk());
+        }
+        survey(user, first, second).andExpect(status().isTooManyRequests());
+        // Die Einzelerkennung zählt getrennt
+        recognize(user, jpeg(640, 480, false)).andExpect(status().isOk());
+    }
+
     // --- Hilfen ---
+
+    private ResultActions survey(TestUser user, byte[]... photos) throws Exception {
+        var request = multipart("/api/ai/equipment-photos");
+        for (int i = 0; i < photos.length; i++) {
+            boolean png = photos[i].length > 4 && photos[i][1] == 'P' && photos[i][2] == 'N' && photos[i][3] == 'G';
+            request.file(new MockMultipartFile("photo", "foto-" + (i + 1) + (png ? ".png" : ".jpg"), png ? MediaType.IMAGE_PNG_VALUE : MediaType.IMAGE_JPEG_VALUE, photos[i]));
+        }
+        return mockMvc.perform(request.with(user.login()).with(csrf()));
+    }
 
     private ResultActions recognize(TestUser user, byte[] photo) throws Exception {
         return mockMvc.perform(post("/api/ai/equipment-photo").with(user.login()).with(csrf()).contentType(MediaType.IMAGE_JPEG).content(photo));

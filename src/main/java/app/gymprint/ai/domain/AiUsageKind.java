@@ -36,7 +36,7 @@ public enum AiUsageKind implements WireValue {
             case CHAT, ONBOARDING, EXERCISE_SEARCH, EXERCISE_DESCRIPTION -> CHAT;
             case PLAN_GENERATION, PLAN_PHOTO -> PLAN;
             case VOICE_COMMAND -> VOICE;
-            case EQUIPMENT_PHOTO -> EQUIPMENT_PHOTO;
+            case EQUIPMENT_PHOTO, EQUIPMENT_SURVEY -> EQUIPMENT_PHOTO;
             case LIBRARY_DESCRIPTION, CONNECTION_TEST -> ADMIN;
         };
     }

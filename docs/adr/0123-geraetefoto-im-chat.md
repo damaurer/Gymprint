@@ -26,7 +26,7 @@ Wer im Studio vor einem unbekannten Gerät steht, fotografiert es und will wisse
 ### Frage nach dem aktiven Gym
 
 - Regel `photoGymOffer` (`core/gyms/equipment-photo.ts`): ohne aktives Gym (`CurrentGymService`) „Gym wählen“ (Gym-Auswahl), in einem Homegym nur zum Ansehen (`canMaintainGym`) keine Frage, sonst „Soll ich es zu … hinzufügen?“ bzw. mit `photoExisting` (PR #3433) „… schon hinterlegt (n Geräte). Soll eines dazukommen?“.
-- Standard ist nichts hinzufügen; erst „Ja“ übernimmt über `EquipmentPhotoService.addToGym`: schon hinterlegt eines mehr am vorhandenen Gerät (`EquipmentStore.update`, Anzahl + 1, gilt als Bestätigung), sonst ein neues Gerät mit Anzahl 1 und den Gewichten des Datensatzes (`EquipmentStore.adopt`, lokal und Warteschlange). Den Datensatz wählt `EquipmentPhotoService.modelFor` wie beim Gerät hinzufügen (Herstellermodell bei eindeutigem Treffer, sonst Typmodell); das Blatt „Gerät hinzufügen“ nutzt dieselbe Methode.
+- Standard ist nichts hinzufügen; erst „Ja“ übernimmt über `EquipmentPhotoService.addToGym`: schon hinterlegt eines mehr am vorhandenen Gerät (`EquipmentStore.update`, Anzahl + 1, gilt als Bestätigung), sonst ein neues Gerät mit der erkannten Anzahl und den abgelesenen Gewichten, sonst denen des Datensatzes (ADR 0124) (`EquipmentStore.adopt`, lokal und Warteschlange). Den Datensatz wählt `EquipmentPhotoService.modelFor` wie beim Gerät hinzufügen (Herstellermodell bei eindeutigem Treffer, sonst Typmodell); das Blatt „Gerät hinzufügen“ nutzt dieselbe Methode.
 - Danach zeigt die Karte „Zu … hinzugefügt, jetzt n im Gym“ mit Link zum Gerät; „Nein“ zeigt „Okay, ich habe nichts hinzugefügt.“ Den Bestand des aktiven Gyms holt die Karte vorher frisch (`EquipmentStore.refresh`), damit die Zahl stimmt.
 
 ## Folgen

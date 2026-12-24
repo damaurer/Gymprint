@@ -1,5 +1,5 @@
 import { type DeviceType, type EquipmentCatalog, deviceTypeName } from './equipment-catalog';
-import type { GymEquipment } from './equipment';
+import type { EquipmentModel, EquipmentValues, GymEquipment } from './equipment';
 
 /**
  * Regeln der Geräteerkennung per Foto (#253, ADR 0109): Größe des gesendeten Bildes, Zahl der Fotos je Erkennung,
@@ -8,10 +8,15 @@ import type { GymEquipment } from './equipment';
  * dieselben Regeln nutzen.
  */
 
-/** Lange Kante des Bildes, das an den Server geht (dort noch einmal geprüft). */
-export const PHOTO_MAX_EDGE = 1024;
-/** Höchstens so viele Fotos auf einmal; jedes ist eine eigene Anfrage (Tagesgrenze `equipment-photo`). */
+/** Lange Kante des Bildes, das an den Server geht (dort noch einmal geprüft); so groß für Zahlen am Steckgewicht. */
+export const PHOTO_MAX_EDGE = 1568;
+/** Höchstens so viele Fotos auf einmal, wenn jedes eine eigene Anfrage ist (Übung ersetzen, Grenze `equipment-photo`). */
 export const PHOTO_MAX_FILES = 5;
+/**
+ * Höchstens so viele Fotos beim Erfassen eines Studios (ADR 0124): alle gehen in einer Anfrage an
+ * `POST /api/ai/equipment-photos` (Grenze `equipment-survey`, wie `EquipmentPhotoService.MAX_SURVEY_PHOTOS`).
+ */
+export const PHOTO_SURVEY_MAX_FILES = 20;
 /** JPEG-Qualität beim Neukodieren im Client. */
 export const PHOTO_QUALITY = 0.85;
 /** Ab dieser Sicherheit gilt ein Kandidat als „wahrscheinlich“, ab der unteren als „möglich“. */
@@ -43,11 +48,30 @@ export interface PhotoDevice {
   readonly position: string | null;
   readonly explanation?: string | null;
   readonly candidates: readonly PhotoCandidate[];
+  /** Gleiche Geräte nebeneinander (ADR 0124; fehlt in älteren Antworten = 1). */
+  readonly count?: number;
+  /** Nummern der Fotos dieser Anfrage (ab 1), auf denen das Gerät zu sehen ist, das deutlichste zuerst. */
+  readonly photos?: readonly number[];
+  /** Abgelesene Gewichte in kg; fehlt, wenn nichts lesbar war. */
+  readonly weights?: PhotoWeights | null;
 }
 
-/** Antwort für ein Foto: die erkannten Geräte, das auffälligste zuerst. */
+/** Vom Foto abgelesene Gewichte in kg wie `EquipmentPhotoService.Weights`; jede Angabe darf fehlen. */
+export interface PhotoWeights {
+  readonly min: number | null;
+  readonly max: number | null;
+  readonly step: number | null;
+}
+
+/**
+ * Antwort für eine Anfrage: die erkannten Geräte, das auffälligste zuerst. `photoCount` setzt der Client: so viele
+ * Fotos gingen mit dieser Anfrage hinaus (eines je Foto einzeln, alle beim Erfassen eines Studios).
+ */
 export interface PhotoResult {
   readonly devices: readonly PhotoDevice[];
+  readonly photoCount?: number;
+  /** Die Antwort für ein Studio brach ab oder war voll: Es fehlen womöglich Geräte. */
+  readonly incomplete?: boolean;
 }
 
 export type ConfidenceLevel = 'high' | 'medium' | 'low';
@@ -63,9 +87,15 @@ export interface PhotoCandidateView {
 
 /** Ein erkanntes Gerät für die Anzeige: aus welchem Foto (ab 1), Lage und Kandidaten, die der Spiegel kennt. */
 export interface PhotoDeviceView {
-  /** Fest je Foto und Gerät, für `track` und die Auswahl. */
+  /** Fest je Anfrage und Gerät, für `track` und die Auswahl. */
   readonly key: string;
+  /** Deutlichstes Foto (ab 1, über alle Anfragen gezählt). */
   readonly photo: number;
+  /** Alle Fotos mit diesem Gerät (ab 1, über alle Anfragen gezählt). */
+  readonly photos: readonly number[];
+  /** Gleiche Geräte nebeneinander, mindestens 1. */
+  readonly count: number;
+  readonly weights: PhotoWeights | null;
   readonly position: string | null;
   readonly explanation: string | null;
   readonly candidates: readonly PhotoCandidateView[];
@@ -127,20 +157,66 @@ export function photoDevices(
   known: (exerciseId: string) => boolean = () => true,
 ): PhotoDeviceView[] {
   const views: PhotoDeviceView[] = [];
-  results.forEach((result, photo) =>
+  let offset = 0;
+  results.forEach((result, request) => {
+    const total = Math.max(1, result.photoCount ?? 1);
     result.devices.forEach((device, index) => {
       const candidates = photoCandidates(device, catalog, language, known);
+      const numbers = (device.photos ?? []).filter(
+        (n, i, all) => Number.isInteger(n) && n >= 1 && n <= total && all.indexOf(n) === i,
+      );
+      const photos = (numbers.length > 0 ? numbers : [1]).map((n) => offset + n);
       if (candidates.length > 0)
         views.push({
-          key: `${photo}-${index}`,
-          photo: photo + 1,
+          key: `${request}-${index}`,
+          photo: photos[0],
+          photos,
+          count: Math.max(1, Math.round(device.count ?? 1)),
+          weights: usableWeights(device.weights),
           position: device.position,
           explanation: device.explanation ?? null,
           candidates,
         });
-    }),
-  );
+    });
+    offset += total;
+  });
   return views;
+}
+
+/** Gewichte nur mit mindestens einer Angabe (sonst `null`). */
+function usableWeights(weights: PhotoWeights | null | undefined): PhotoWeights | null {
+  if (!weights) return null;
+  const value = (v: number | null | undefined) =>
+    typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null;
+  const clean = { min: value(weights.min), max: value(weights.max), step: value(weights.step) };
+  return clean.min === null && clean.max === null && clean.step === null ? null : clean;
+}
+
+/**
+ * Werte für ein neues Gerät aus dem Foto (ADR 0124): Anzahl wie erkannt (höchstens `maxQuantity`). Am Gerät abgelesene
+ * Gewichte gehen vor, denn Gerätetypen im Katalog nennen nur übliche Werte; was nicht lesbar war, kommt aus dem
+ * Datensatz, außer es widerspricht dem Abgelesenen (kleinstes über größtem Gewicht).
+ */
+export function photoValues(
+  model: Pick<EquipmentModel, 'weightMin' | 'weightMax' | 'weightStep'>,
+  device: Pick<PhotoDeviceView, 'count' | 'weights'> | null,
+  maxQuantity: number,
+  area: string | null = null,
+): EquipmentValues {
+  const read = device?.weights ?? null;
+  let weightMin = read?.min ?? model.weightMin;
+  let weightMax = read?.max ?? model.weightMax;
+  if (weightMin !== null && weightMax !== null && weightMin > weightMax) {
+    weightMin = read?.min ?? null;
+    weightMax = read?.max ?? null;
+  }
+  return {
+    quantity: Math.min(Math.max(1, device?.count ?? 1), maxQuantity),
+    area,
+    weightMin,
+    weightMax,
+    weightStep: read?.step ?? model.weightStep,
+  };
 }
 
 /** Typ-IDs aller Kandidaten, um vor der Anzeige zu prüfen, ob der Spiegel sie kennt. */
@@ -167,10 +243,14 @@ export interface PhotoExisting {
   readonly count: number;
 }
 
-/** Gewählter Kandidat eines Geräts; mit `existing` heißt übernehmen „eines mehr“ am vorhandenen Gerät. */
+/**
+ * Gewählter Kandidat eines Geräts; mit `existing` heißt übernehmen „eines mehr“ am vorhandenen Gerät. `device` trägt
+ * Anzahl und abgelesene Gewichte für ein neues Gerät (`photoValues`).
+ */
 export interface PhotoChoice {
   readonly view: PhotoCandidateView;
   readonly existing: PhotoExisting | null;
+  readonly device?: Pick<PhotoDeviceView, 'count' | 'weights'>;
 }
 
 /**

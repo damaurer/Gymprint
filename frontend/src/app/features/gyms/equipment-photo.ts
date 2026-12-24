@@ -14,8 +14,10 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
 import type { GymEquipment } from '../../core/gyms/equipment';
+import { FormatService } from '../../core/format/format.service';
 import {
   PHOTO_MAX_FILES,
+  PHOTO_SURVEY_MAX_FILES,
   type PhotoCandidateView,
   type PhotoChoice,
   type PhotoDeviceView,
@@ -41,12 +43,16 @@ import { EquipmentPictogramTile } from './equipment-pictogram';
 /** So viele Übungen je Kandidat sichtbar, der Rest hinter „Alle zeigen“. */
 export const PHOTO_EXERCISES_SHOWN = 6;
 
-type PhotoState = 'start' | 'working' | 'result' | 'error';
+type PhotoState = 'start' | 'collect' | 'working' | 'result' | 'error';
 
-/** Fortschritt der Erkennung: Index des Fotos, das gerade ausgewertet wird, und Zahl der Fotos. */
+/**
+ * Fortschritt der Erkennung: Index des Fotos, das gerade ausgewertet wird, und Zahl der Fotos; `all`, wenn alle Fotos
+ * in einer Anfrage ausgewertet werden (Studio erfassen).
+ */
 interface PhotoProgress {
   readonly current: number;
   readonly total: number;
+  readonly all?: boolean;
 }
 
 /**
@@ -60,6 +66,12 @@ interface PhotoProgress {
  * meldet je übernommenem Gerät den gewählten Kandidaten, bei vorhandenen mit dem Gerät, das eines mehr bekommt (der
  * Aufrufer übernimmt über die bestehenden Wege), `exerciseChosen` eine Übung daraus (Übung ersetzen im Training).
  * „Von Hand suchen“ führt jederzeit zurück.
+ *
+ * Geräte übernehmen (`equipment`, ADR 0124): Fotos werden erst gesammelt (Kamera nacheinander oder Galerie, bis zu
+ * {@link PHOTO_SURVEY_MAX_FILES}, einzeln wieder entfernbar), „Fotos auswerten“ schickt alle in einer Anfrage
+ * (`EquipmentPhotoService.survey`, ein Foto allein über die Einzelerkennung). Jedes Gerät erscheint einmal mit den
+ * Fotos, auf denen es zu sehen ist, der erkannten Anzahl und den abgelesenen Gewichten; beides geht mit `device` an den
+ * Aufrufer.
  */
 @Component({
   selector: 'gp-equipment-photo',
@@ -70,7 +82,67 @@ interface PhotoProgress {
       @switch (state()) {
         @case ('start') {
           <p class="hint">{{ 'equipmentPhoto.privacy' | translate }}</p>
+          @if (mode() === 'equipment') {
+            <p class="hint">{{ 'equipmentPhoto.surveyHint' | translate: { count: surveyMax } }}</p>
+          }
           <ng-container *ngTemplateOutlet="pickers" />
+        }
+        @case ('collect') {
+          <div class="collect" data-testid="photo-collect">
+            @for (note of notes(); track note.key) {
+              <p class="hint" role="alert" data-testid="photo-collect-note">
+                {{ note.key | translate: note.params }}
+              </p>
+            }
+            <p class="hint" role="status">
+              {{
+                'equipmentPhoto.collected' | translate: { count: pending().length, max: surveyMax }
+              }}
+            </p>
+            <ul class="thumbs" [attr.aria-label]="'equipmentPhoto.collectedList' | translate">
+              @for (url of pendingPreviews(); track $index; let number = $index) {
+                <li class="thumb pending" data-testid="photo-pending">
+                  @if (url) {
+                    <img [src]="url" alt="" />
+                  }
+                  <span class="number" aria-hidden="true">{{ number + 1 }}</span>
+                  <button
+                    gpButton="icon"
+                    type="button"
+                    class="remove"
+                    data-testid="photo-remove"
+                    [attr.aria-label]="'equipmentPhoto.remove' | translate: { number: number + 1 }"
+                    (click)="remove(number)"
+                  >
+                    <gp-icon name="close" />
+                  </button>
+                </li>
+              }
+            </ul>
+            <p class="hint">{{ 'equipmentPhoto.collectHint' | translate }}</p>
+            @if (pending().length < surveyMax) {
+              <ng-container *ngTemplateOutlet="pickers" />
+            }
+            <div class="actions">
+              <button
+                gpButton="primary"
+                type="button"
+                gpOnlineOnly="equipmentPhoto.offline"
+                data-testid="photo-evaluate"
+                (click)="evaluate()"
+              >
+                {{
+                  (pending().length === 1
+                    ? 'equipmentPhoto.evaluateOne'
+                    : 'equipmentPhoto.evaluate'
+                  ) | translate: { count: pending().length }
+                }}
+              </button>
+              <button gpButton="text" type="button" (click)="discard()">
+                {{ 'equipmentPhoto.discard' | translate }}
+              </button>
+            </div>
+          </div>
         }
         @case ('working') {
           <div class="working" role="status" data-testid="photo-working">
@@ -78,7 +150,7 @@ interface PhotoProgress {
               @for (url of previews(); track $index) {
                 <div
                   class="thumb"
-                  [class.gp-scan]="$index === progress().current"
+                  [class.gp-scan]="progress().all || $index === progress().current"
                   [class.done]="$index < progress().current"
                 >
                   @if (url) {
@@ -88,7 +160,9 @@ interface PhotoProgress {
               }
             </div>
             <p class="hint">
-              @if (progress().total > 1) {
+              @if (progress().all) {
+                {{ 'equipmentPhoto.workingSurvey' | translate: { count: progress().total } }}
+              } @else if (progress().total > 1) {
                 {{
                   'equipmentPhoto.workingMany'
                     | translate: { current: progress().current + 1, total: progress().total }
@@ -191,6 +265,9 @@ interface PhotoProgress {
               } @else {
                 <fieldset class="device" data-testid="photo-device">
                   <legend class="device-title">{{ deviceTitle(device, number) }}</legend>
+                  @if (foundText(device); as found) {
+                    <p class="sub found" data-testid="photo-found">{{ found }}</p>
+                  }
                   <ul class="candidates">
                     @for (view of device.candidates; track view.type.id) {
                       <li
@@ -461,6 +538,47 @@ interface PhotoProgress {
       opacity: 1;
     }
 
+    .collect {
+      display: grid;
+      gap: var(--gp-space-3);
+    }
+
+    ul.thumbs {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      justify-content: flex-start;
+    }
+
+    .thumb.pending {
+      position: relative;
+      width: 96px;
+      opacity: 1;
+    }
+
+    .thumb .number {
+      position: absolute;
+      inset-block-start: var(--gp-space-1);
+      inset-inline-start: var(--gp-space-1);
+      min-width: 24px;
+      padding: 0 var(--gp-space-1);
+      border-radius: var(--gp-radius-s);
+      background: var(--gp-color-surface);
+      color: var(--gp-color-text);
+      font: var(--gp-text-label);
+      text-align: center;
+    }
+
+    .thumb .remove {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+    }
+
+    .found {
+      font: var(--gp-text-label);
+    }
+
     .thumb img {
       display: block;
       width: 100%;
@@ -646,6 +764,12 @@ export class EquipmentPhoto {
   private readonly library = inject(ExerciseLibraryService);
   private readonly language = inject(PreferencesService).language;
   private readonly translate = inject(TranslateService);
+  private readonly format = inject(FormatService);
+
+  protected readonly surveyMax = PHOTO_SURVEY_MAX_FILES;
+  /** Gesammelte, noch nicht ausgewertete Fotos (Geräte übernehmen); nur im Speicher des Geräts. */
+  protected readonly pending = signal<readonly File[]>([]);
+  protected readonly pendingPreviews = signal<readonly (string | null)[]>([]);
 
   protected readonly state = signal<PhotoState>('start');
   protected readonly failure = signal<PhotoFailure>('unavailable');
@@ -702,21 +826,57 @@ export class EquipmentPhoto {
       if (!view) return [];
       const existing = this.existing(view);
       if (existing && again[device.key] !== true) return [];
-      return [{ view, existing }];
+      return [{ view, existing, device: { count: device.count, weights: device.weights } }];
     });
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.releasePreviews());
+    inject(DestroyRef).onDestroy(() => {
+      this.releasePreviews();
+      this.releasePending();
+    });
   }
 
   protected deviceTitle(device: PhotoDeviceView, index: number): string {
     const parts: string[] = [];
-    if (this.results().length > 1)
-      parts.push(this.t('equipmentPhoto.photoNumber', { number: device.photo }));
+    const photos = this.results().reduce((sum, result) => sum + (result.photoCount ?? 1), 0);
+    if (photos > 1)
+      parts.push(
+        device.photos.length > 1
+          ? this.t('equipmentPhoto.photoNumbers', { numbers: device.photos.join(', ') })
+          : this.t('equipmentPhoto.photoNumber', { number: device.photo }),
+      );
     parts.push(this.t('equipmentPhoto.deviceNumber', { number: index + 1 }));
     if (device.position) parts.push(device.position);
     return parts.join(' · ');
+  }
+
+  /** „3 Stück · abgelesen 5–100 kg · Schritt 5 kg“; `null` ohne Anzahl über 1 und ohne Gewichte. */
+  protected foundText(device: PhotoDeviceView): string | null {
+    const parts: string[] = [];
+    if (device.count > 1) parts.push(this.t('equipmentPhoto.count', { count: device.count }));
+    const weights = device.weights;
+    if (weights) {
+      const kg = (value: number) => this.format.number(value, 2);
+      const range =
+        weights.min !== null && weights.max !== null
+          ? this.t('equipmentPhoto.weightRange', { min: kg(weights.min), max: kg(weights.max) })
+          : weights.min !== null
+            ? this.t('equipmentPhoto.weightFrom', { min: kg(weights.min) })
+            : weights.max !== null
+              ? this.t('equipmentPhoto.weightTo', { max: kg(weights.max) })
+              : null;
+      const read = [
+        range,
+        weights.step !== null
+          ? this.t('equipmentPhoto.weightStep', { step: kg(weights.step) })
+          : null,
+      ]
+        .filter((part) => part !== null)
+        .join(' · ');
+      parts.push(this.t('equipmentPhoto.weightsRead', { weights: read }));
+    }
+    return parts.length > 0 ? parts.join(' · ') : null;
   }
 
   protected select(key: string, typeId: string | null): void {
@@ -753,6 +913,7 @@ export class EquipmentPhoto {
   }
 
   protected restart(): void {
+    this.releasePending();
     this.results.set([]);
     this.selection.set({});
     this.again.set({});
@@ -771,6 +932,78 @@ export class EquipmentPhoto {
     // Dateien sofort aus dem Feld lösen: die Bilder bleiben nur bis zur Antwort im Speicher
     field.value = '';
     if (all.length === 0) return;
+    if (this.mode() === 'equipment') {
+      this.collect(all);
+      return;
+    }
+    await this.oneByOne(all);
+  }
+
+  /** Fotos zum Sammeln hinzufügen (höchstens {@link PHOTO_SURVEY_MAX_FILES}, der Rest mit Hinweis nicht). */
+  private collect(files: readonly File[]): void {
+    const free = PHOTO_SURVEY_MAX_FILES - this.pending().length;
+    const added = files.slice(0, Math.max(0, free));
+    this.notes.set(
+      files.length > added.length
+        ? [{ key: 'equipmentPhoto.tooMany', params: { count: PHOTO_SURVEY_MAX_FILES } }]
+        : [],
+    );
+    this.pending.update((pending) => [...pending, ...added]);
+    this.pendingPreviews.update((previews) => [...previews, ...added.map(preview)]);
+    this.state.set('collect');
+  }
+
+  protected remove(index: number): void {
+    this.notes.set([]);
+    const url = this.pendingPreviews()[index];
+    if (url) URL.revokeObjectURL(url);
+    this.pending.update((pending) => pending.filter((_, i) => i !== index));
+    this.pendingPreviews.update((previews) => previews.filter((_, i) => i !== index));
+    if (this.pending().length === 0) this.state.set(this.results().length > 0 ? 'result' : 'start');
+  }
+
+  protected discard(): void {
+    this.releasePending();
+    this.notes.set([]);
+    this.state.set(this.results().length > 0 ? 'result' : 'start');
+  }
+
+  /**
+   * Wertet alle gesammelten Fotos in einer Anfrage aus (ein Foto allein über die Einzelerkennung) und hängt die Geräte
+   * an die bisherigen an. Fällt die Auswertung aus, bleiben die Fotos gesammelt und der Grund steht darüber.
+   */
+  protected async evaluate(): Promise<void> {
+    const files = this.pending();
+    if (files.length === 0) return;
+    this.notes.set([]);
+    this.previews.set(this.pendingPreviews());
+    this.progress.set({ current: 0, total: files.length, all: files.length > 1 });
+    this.state.set('working');
+    let result: PhotoResult;
+    try {
+      result =
+        files.length === 1
+          ? await this.photos.recognize(files[0])
+          : await this.photos.survey(files);
+    } catch (error) {
+      // Die Fotos bleiben gesammelt (Vorschau inklusive), damit niemand das Studio noch einmal fotografieren muss
+      this.previews.set([]);
+      const failed = error instanceof PhotoRecognitionError ? error : null;
+      this.notes.set([
+        failed?.photo
+          ? { key: 'equipmentPhoto.unreadable', params: { number: failed.photo } }
+          : { key: 'equipmentPhoto.failure.' + (failed?.reason ?? 'unavailable') },
+      ]);
+      this.state.set('collect');
+      return;
+    }
+    this.previews.set([]);
+    this.releasePending();
+    await this.show([result], result.incomplete ? [{ key: 'equipmentPhoto.incomplete' }] : []);
+  }
+
+  /** Übung ersetzen: Fotos einzeln nacheinander, je Foto eine Anfrage. */
+  private async oneByOne(all: readonly File[]): Promise<void> {
     const files = all.slice(0, PHOTO_MAX_FILES);
     const notes: { key: string; params?: Record<string, unknown> }[] = [];
     if (all.length > files.length)
@@ -809,6 +1042,14 @@ export class EquipmentPhoto {
         params: { count: failed },
       });
     if (stop) notes.push({ key: 'equipmentPhoto.failure.' + stop });
+    await this.show(results, notes);
+  }
+
+  /** Neue Ergebnisse anzeigen: unbekannte Typen nachladen, anhängen, neue Geräte vorauswählen. */
+  private async show(
+    results: readonly PhotoResult[],
+    notes: readonly { key: string; params?: Record<string, unknown> }[],
+  ): Promise<void> {
     // Typen, die der Spiegel (noch) nicht kennt, fielen sonst still weg („Kein bekanntes Gerät erkannt“):
     // einmal nachladen, bevor das Ergebnis erscheint
     const known = new Set(this.catalog.catalog()?.deviceTypes.map((type) => type.id) ?? []);
@@ -832,6 +1073,12 @@ export class EquipmentPhoto {
   private releasePreviews(): void {
     for (const url of this.previews()) if (url) URL.revokeObjectURL(url);
     this.previews.set([]);
+  }
+
+  private releasePending(): void {
+    for (const url of this.pendingPreviews()) if (url) URL.revokeObjectURL(url);
+    this.pendingPreviews.set([]);
+    this.pending.set([]);
   }
 }
 

@@ -8,6 +8,7 @@ import {
   photoExisting,
   photoGymOffer,
   photoTypeIds,
+  photoValues,
   preselect,
   scaledSize,
 } from './equipment-photo';
@@ -47,9 +48,9 @@ function candidate(deviceTypeId: string, confidence: number): PhotoCandidate {
 }
 
 describe('equipment photo rules', () => {
-  it('scales the long edge down to 1024 px and keeps small images', () => {
-    expect(scaledSize(4032, 3024)).toEqual({ width: 1024, height: 768 });
-    expect(scaledSize(3024, 4032)).toEqual({ width: 768, height: 1024 });
+  it('scales the long edge down to 1568 px and keeps small images', () => {
+    expect(scaledSize(4032, 3024)).toEqual({ width: 1568, height: 1176 });
+    expect(scaledSize(3024, 4032)).toEqual({ width: 1176, height: 1568 });
     expect(scaledSize(800, 600)).toEqual({ width: 800, height: 600 });
   });
 
@@ -159,5 +160,71 @@ describe('equipment photo rules', () => {
       kind: 'add',
       gym,
     });
+  });
+
+  it('numbers the photos of a whole-gym request across requests and keeps counts and read weights', () => {
+    const devices = photoDevices(
+      [
+        {
+          photoCount: 1,
+          devices: [{ position: 'a', candidates: [candidate('eq-leg-press-45', 0.8)] }],
+        },
+        {
+          photoCount: 3,
+          devices: [
+            {
+              position: 'b',
+              photos: [3, 1, 3, 7],
+              count: 2,
+              weights: { min: 5, max: 100, step: null },
+              candidates: [candidate('eq-leg-press-45', 0.8)],
+            },
+            {
+              position: 'c',
+              weights: { min: null, max: null, step: 0 },
+              candidates: [candidate('eq-leg-press-45', 0.8)],
+            },
+          ],
+        },
+      ],
+      CATALOG,
+      'de',
+    );
+
+    // Fotos der zweiten Anfrage zählen nach dem ersten weiter; fremde und doppelte Nummern fallen weg
+    expect(devices.map((device) => device.photos)).toEqual([[1], [4, 2], [2]]);
+    expect(devices.map((device) => device.photo)).toEqual([1, 4, 2]);
+    expect(devices.map((device) => device.count)).toEqual([1, 2, 1]);
+    expect(devices[1].weights).toEqual({ min: 5, max: 100, step: null });
+    expect(devices[2].weights).toBeNull();
+  });
+
+  it('takes the weights read from the device first and fills gaps from the record', () => {
+    const none = { weightMin: null, weightMax: null, weightStep: null };
+    const type = { weightMin: 5, weightMax: 150, weightStep: 5 };
+    const read = { count: 3, weights: { min: 7, max: 100, step: 7 } };
+
+    // Der Gerätetyp nennt nur übliche Werte, am Gerät steht etwas anderes
+    expect(photoValues(type, read, 99, 'Kraft')).toEqual({
+      quantity: 3,
+      area: 'Kraft',
+      weightMin: 7,
+      weightMax: 100,
+      weightStep: 7,
+    });
+    // Nur die Abstufung war lesbar, der Rest kommt aus dem Datensatz
+    expect(
+      photoValues(type, { count: 1, weights: { min: null, max: null, step: 2.5 } }, 99),
+    ).toMatchObject({ weightMin: 5, weightMax: 150, weightStep: 2.5 });
+    // Der Datensatz widerspricht dem Abgelesenen: dann bleibt sein Wert weg
+    expect(
+      photoValues(type, { count: 1, weights: { min: null, max: 4, step: null } }, 99),
+    ).toMatchObject({ weightMin: null, weightMax: 4, weightStep: 5 });
+    // Ohne Gewichte auf dem Foto wie bisher; Anzahl höchstens wie am Gerät erlaubt
+    expect(photoValues(type, { count: 150, weights: null }, 99)).toMatchObject({
+      quantity: 99,
+      ...type,
+    });
+    expect(photoValues(none, null, 99)).toMatchObject({ quantity: 1, ...none });
   });
 });
