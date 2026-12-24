@@ -1696,3 +1696,49 @@ aok_mv('ex-chair-leg-extended-stretch', _CLE,
        seq_of(_CLE_SEQ), {'cam': [-3.1, -0.75, 0.90], 'target': [0.0, -0.2, 0.68], 'lens': 40, 'knoechel': (0.08, 0.04)},
        props=G.stuhl_vorn((0.0, 0.30)),
        soll={'A': {'knieR': (0, 3), 'knieL': (90, 4), 'rumpf': (0, 4)}, 'O': {'knieR': (0, 3), 'rumpf': (30, 4)}})
+
+
+# ---------- #3064 Dehnung des unteren Rückens auf dem Stuhl ----------
+# Sitz, Füße 60 cm auseinander, Knie 90°. Der Oberkörper rollt vom Kopf her zwischen die Knie, die Hände gehen von den
+# Oberschenkeln vor den Knien nach unten auf den Boden; das Gesäß bleibt sitzen.
+CLB_ENDE = (52.0, 82.0, 112.0, 126.0, 146.0, 160.0)
+
+
+def clb_pose(u):
+    import numpy as np
+    from lib import torso
+    u = round(u, 4)
+    v = [min(1.0, u * f) for f in (1.0, 1.0, 1.0, 1.06, 1.12, 1.18)]
+    a = [e * x for e, x in zip(CLB_ENDE, v)]
+    a[5] += 4.0 * (1.0 - u)
+    p = dict(torso(a[0], spine=a[1], chest=a[2], head=a[5]), upperchest=a[3], neck=a[4], dx=0.0, dy=0.0, dz=0.0)
+    m = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    p = dict(p, dx=-m[0], dy=-m[1], dz=CLE_H - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        dx = 0.30 - abs(H[0])
+        fuss = (sx * 0.30, H[1] - math.sqrt(0.405 ** 2 - dx ** 2), 0.088)
+        p = aok_bein(p, sd, fuss, (sx * 0.3, -1.0, 0.6))
+        p = mob_fuss(p, sd, [sx * 0.35, -1.0, -0.15], [0.0, 0.0, -1.0])
+        H, K = np.array(joint(p, 'thigh' + sd)), np.array(joint(p, 'shin' + sd))
+        t = (K - H) / np.linalg.norm(K - H)
+        g0 = H + 0.27 * t + np.array([0.0, 0.0, 0.083])
+        g1 = np.array([sx * 0.13, -0.50, 0.024])
+        b = math.sin(math.pi * u)
+        g = g0 + u * (g1 - g0) + np.array([-sx * 0.05 * b, -0.17 * b, 0.10 * b])
+        h = (1 - u) * (t + np.array([-sx * 0.15, 0, 0])) + u * np.array([0.0, -1.0, -0.12]) + b * np.array([0, 0, -0.9])
+        f = (1 - u) * np.array([0, 0, -1.0]) + u * np.array([0, 0, -1.0]) + b * np.array([0, 0.9, 0])
+        p = aok_arm(p, sd, g, h, f, (sx * 1.0, 0.35, 0.1))
+    return p
+
+
+_CLB, _CLB_SEQ = aok_halten(clb_pose)
+aok_mv('ex-chair-lower-back-stretch', _CLB,
+       ('Aufrechter Sitz auf dem Stuhl, Füße 60 cm auseinander, Knie 90°, Hände auf den Oberschenkeln.',
+        {'U18': 'Der Oberkörper rollt vom Kopf her zwischen die Knie, die Hände gehen zum Boden.',
+         'O': 'Kopf und Rumpf hängen zwischen den Knien, Hände am Boden; halten, Dehnung im unteren Rücken.',
+         'D132': 'Langsam wieder aufrollen, bis der Rumpf aufrecht ist.'},
+        'Gesäß auf dem Stuhl, Füße flach.', 'Aufspringen beim Aufrichten.'),
+       seq_of(_CLB_SEQ), {'cam': [-2.6, -1.8, 0.95], 'target': [0.0, -0.1, 0.65], 'lens': 40},
+       ground='clamp', props=G.stuhl_vorn((0.0, 0.17)),
+       soll={'A': {'knieR': (90, 4), 'rumpf': (0, 4), 'fussabstand': (60, 2)}, 'O': {'knieR': (90, 4), 'fussabstand': (60, 2)}})
