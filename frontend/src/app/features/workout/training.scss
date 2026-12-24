@@ -4,6 +4,8 @@
 :host {
   display: grid;
   grid-template-rows: auto auto 1fr auto;
+  /* Kein Inhalt macht die Spalte breiter als das Display (zugeklapptes Foldable ab 280 px) */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gp-space-3);
   width: 100%;
   max-width: 640px;
