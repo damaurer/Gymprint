@@ -1418,3 +1418,75 @@ aok_mv('ex-butterfly-superman', _BSM,
        seq_of(_BSM_KEYS), {'cam': [-2.6, -1.0, 0.65], 'target': [0.0, 0.0, 0.15], 'lens': 32},
        props=[G.matte((0.0, 0.0), laengs='y')], ground='floor',
        soll={'Weg': {'ellbogenR': ('A', 'O', (None, None, 15))}})
+
+
+# ---------- Wadendehnung an der Wand: #3058 Unterarme, #3059 Hände ----------
+# Schrittstellung, linker Fuß vorn, rechter 70 cm dahinter, beide Sohlen flach. Das hintere Bein bleibt gestreckt: Schiebt die
+# Hüfte 15 cm zur Wand, kippt es von 24 auf 36° und die Hüftgelenke sinken von 87 auf 78 cm; das vordere Knie beugt.
+WDW_SCHRITT, WDW_HUEFTE = 0.70, (0.35, 0.20)      # Abstand der Füße; Hüftgelenke hinter dem linken Sprunggelenk
+WDW_BEIN = CX['_blen']('thighR') + CX['_blen']('shinR') - 2e-4
+
+
+def wdw_body(e, lean, kopf):
+    y = WDW_HUEFTE[0] + (WDW_HUEFTE[1] - WDW_HUEFTE[0]) * e
+
+    def weit(z):
+        q = CX['body']((0.0, y, z), lean, head=kopf)
+        return math.dist(joint(q, 'thighR'), [joint(q, 'thighR')[0], WDW_SCHRITT, 0.088]) - WDW_BEIN
+    p = CX['body']((0.0, y, _bis(weit, 0.6, 1.0)), lean, head=kopf)
+    p = aok_bein(p, 'R', [joint(p, 'thighR')[0], WDW_SCHRITT, 0.088], (0.0, -1.0, 0.0))
+    p = aok_bein(p, 'L', [joint(p, 'thighL')[0], 0.0, 0.088], (0.0, -1.0, 0.0))
+    return dict(p, footL=dir_to('footL', [0.0, -0.989, -0.148]), footR=dir_to('footR', [0.0, -0.989, -0.148]))
+
+
+def wdw_wand(d):
+    return [G.quader(-1.0, 1.0, -d - 0.10, -d, 0.0, 2.2, '#5A6070')]
+
+
+# ---------- #3058 Wadendehnung mit Unterarmen an der Wand ----------
+WDE_WAND = 0.30                                  # Wand vor dem linken Sprunggelenk
+WDE_STIRN = (0.0, -0.165, 1.70)                  # Punkt vorn am Helm in der Ruhepose
+
+
+def wde_pose(e, suche=False):
+    import numpy as np
+    from ablauf_lib import carried
+    e = round(e, 4)
+    ziel_y = -WDE_WAND + WDE_HAND + 0.02
+
+    def rumpf(lean):
+        return HP['retract'](wdw_body(e, lean, WDE_KOPF), -16.0)
+    lean = _bis(lambda x: carried(rumpf(x), 'head', WDE_STIRN)[1] - ziel_y, 0.0, 60.0)
+    p = rumpf(lean)
+    if suche:
+        return lean, carried(p, 'head', WDE_STIRN), joint(p, 'upperarmR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        yh = -WDE_WAND + (0.022 if sd == 'L' else WDE_HAND - 0.005)
+        W = np.array([sx * 0.075, yh, WDE_Z - 0.02])
+        ye = -WDE_WAND + 0.045
+        l1, l2 = CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd)
+        r = math.sqrt(l2 * l2 - (ye - W[1]) ** 2)
+
+        def ell(a):
+            return np.array([W[0] + sx * r * math.cos(a), ye, W[2] - r * math.sin(a)])
+        a = min((math.radians(k / 4) for k in range(0, 361)), key=lambda x: abs(np.linalg.norm(ell(x) - S) - l1))
+        E = ell(a)
+        p.update({'upperarm' + sd: dir_to('upperarm' + sd, list(E - S))})
+        E = np.array(joint(p, 'forearm' + sd))
+        p = aok_arm(p, sd, W, (-sx * 0.95, 0.0, 0.32), (0.0, -1.0, 0.0), E - (S + W) / 2, bis=0.0)
+    return p
+
+
+WDE_HAND, WDE_KOPF, WDE_Z = 0.055, 12.0, 1.50       # Dicke der Hände, Neigung des Helms, Höhe der Stirn
+
+
+_WDE, _WDE_KEYS = mob_halten(wde_pose)
+aok_mv('ex-calf-stretch-elbows-against-wall', _WDE,
+       ('Schrittstellung vor der Wand, linkes Sprunggelenk 30 cm davor, rechter Fuß 70 cm dahinter, beide Sohlen flach, rechtes '
+        'Bein gestreckt; Unterarme auf Kopfhöhe an der Wand, Hände übereinander, Stirn auf den Händen.',
+        {'O': 'Hüfte schiebt 15 cm zur Wand, das linke Knie beugt; Dehnung in der rechten Wade, halten.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rechte Ferse am Boden, rechtes Knie gestreckt.', 'Ferse hebt.'),
+       seq_of(_WDE_KEYS), {'cam': [-3.3, 0.1, 0.90], 'target': [0.0, 0.15, 0.80], 'lens': 32}, props=wdw_wand(WDE_WAND),
+       soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)}, 'Weg': {'hueftR': ('A', 'O', (0, 15, None))}})
