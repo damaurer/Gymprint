@@ -3187,3 +3187,68 @@ mv('ex-machine-ohp', _MOP,
                        {'L': mop_bearing(1), 'R': mop_bearing(-1)}),
    soll={'A': {'griffR': {'xyz': (None, None, 117), 'tol': 2}},
          'O': {'ellbogenR': (10, 3), 'ellbogenL': (10, 3)}})
+
+
+# ---------- #3393 Schulterdrücken ----------
+# Stand, Fersen 30 cm, Knie 3°; Langhantel 40 kg im Obergriff (Handmitten 55 cm) vorn auf den Schultern (147 cm), 10 cm
+# vor den Sprunggelenken über dem Mittelfuß. Beim Drücken weicht der Kopf zurück und die Stange geht knapp vor dem Helm
+# (Halbmesser 17 cm) vorbei, höchstens 2 cm vor der Mittelfußlinie; über dem Helm schiebt sich der Kopf nach vorn unter
+# die Stange, der Körper rückt dabei 5 cm vor (Schultern unter die Stange) und die Schultern heben sich 3 cm, oben Arme
+# gestreckt.
+OHP2_GX = 0.275
+OHP2_Y = -0.10                                   # Stange über dem Mittelfuß
+OHP2_Z0 = 1.475                                  # auf den vorderen Schultern
+OHP2_HY = -0.05                                  # oben: Körper 5 cm vor
+OHP2_HEAD = (-22.0, 10.0)                        # Kopf zurück, oben vor
+
+
+def _ohp2_s(u, a, b):
+    """Weicher Übergang 0 → 1 zwischen u = a und u = b."""
+    t = min(1.0, max(0.0, (u - a) / (b - a)))
+    return 0.5 - 0.5 * math.cos(math.pi * t)
+
+
+def ohp2_body(u):
+    head = OHP2_HEAD[0] * _ohp2_s(u, 0.0, 0.3) + (OHP2_HEAD[1] - OHP2_HEAD[0]) * _ohp2_s(u, 0.62, 1.0)
+    p = OL['lb_body'](3.0, 0.0, OHP2_HY * _ohp2_s(u, 0.55, 1.0), x=0.15, head=head)
+    return OL['shrug'](p, 0.03 * _ohp2_s(u, 0.6, 1.0))              # Schulterblätter drehen nach oben
+
+
+OHP2_TOP = OL['lb_over'](ohp2_body(1.0), bar_y=OHP2_Y, gx=OHP2_GX)['BBz']
+
+
+def ohp2_pose(u):
+    """u = 0 Stange auf den Schultern … 1 Arme gestreckt über dem Kopf."""
+    u = round(u, 4)
+    p = ohp2_body(u)
+    if u >= 1.0:
+        return OL['lb_over'](p, bar_y=OHP2_Y, gx=OHP2_GX)
+    z = OHP2_Z0 + (OHP2_TOP - OHP2_Z0) * u
+    y = OHP2_Y - 0.02 * math.sin(math.pi * min(1.0, u / 0.6))     # vor dem Helm etwas vor
+    w = _ohp2_s(u, 0.0, 0.6)
+
+    def pole(sx):
+        a, b = [sx * 0.25, -1.0, -0.4], [sx * 0.35, 0.05, -1.0]
+        return [a[i] + (b[i] - a[i]) * w for i in range(3)]
+    return OL['lb_set'](p, [0.0, y, z], OHP2_GX, pole=pole)
+
+
+_OHP2, _OHP2_KEYS = _updown(ohp2_pose, 22, 7, 34)
+_OHP2['P'] = ohp2_pose(0.0)
+_OHP2_KEYS = _OHP2_KEYS + [('P', 5)]
+mv('ex-ohp', _OHP2,
+   ('Stand, Fersen 30 cm, Knie fast gestreckt, Gesäß und Bauch fest; Langhantel 40 kg im Obergriff (Handmitten 55 cm) '
+    'vorn auf den Schultern am Schlüsselbein (147 cm), über dem Mittelfuß; Unterarme fast senkrecht, Ellbogen etwas vor '
+    'der Stange.',
+    {'O': 'Drücken: Kopf weicht zurück, die Stange steigt senkrecht knapp vor dem Gesicht vorbei; über dem Kopf schiebt '
+          'sich der Kopf nach vorn unter die Stange, Arme gestreckt (%d cm).' % round(OHP2_TOP * 100),
+     'O2': 'Oben kurz halten, Stange über dem Mittelfuß.',
+     'D36': 'Absenken: Kopf weicht wieder aus, Stange senkrecht zurück auf die Schultern.',
+     'P': 'Unten kurz halten.'},
+    'Beine gestreckt, Becken, Lendenwirbelsäule.',
+    'Zurücklehnen; Knie beugen (Schwung); Stange im Bogen um den Kopf.'),
+   seq_of(_OHP2_KEYS),
+   {'cam': [-1.55, -2.6, 1.50], 'target': [0.0, -0.05, 1.30], 'lens': 32},
+   props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')),
+   soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
