@@ -4372,3 +4372,63 @@ mv('ex-smith-machine-behind-the-back-shrug', _SMB,
    props=G.multipresse(SBB_Y, 'BB', scheiben=1),
    soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
          'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})
+
+
+# ---------- Aufrechtes Rudern an der Multipresse: #3337 einarmig, #3338 beidarmig ----------
+# Körper, Bahn und Endhöhe wie beim aufrechten Rudern mit der Langhantel (#2650, UPR_*): die Stange gleitet senkrecht in der
+# Führung bis vor die obere Brust (125 cm), so bleiben die Handgelenke unter den Ellbogen (Schulterhöhe).
+UMR_Y = round(HP['UPR_Y'] - 0.04, 4)                         # frei vor der Brustmuskulatur
+
+
+def umr_griff(p, sd, x, e):
+    """Griff bei x auf der Stange: unten Arm gestreckt, oben UPR_TOP."""
+    S = joint(p, 'upperarm' + sd)
+    z0 = S[2] - math.sqrt((CA['_arm_len'](sd) - 1e-4) ** 2 - (UMR_Y - S[1]) ** 2 - (abs(x) - abs(S[0])) ** 2)
+    return z0 + (HP['UPR_TOP'] - z0) * e
+
+
+def umr_seitlich(props, dx):
+    """Gerät um dx zur Seite rücken (Teile am Pose-Punkt wandern mit ihm)."""
+    out = []
+    for o in props:
+        o = dict(o)
+        for k in ('loc', 'from', 'to'):
+            if isinstance(o.get(k), list) and 'pt' not in o:
+                o[k] = [o[k][0] + dx] + o[k][1:]
+        out.append(o)
+    return out
+
+
+# ---------- #3337 Einarmiges aufrechtes Rudern an der Multipresse ----------
+# Blick zur Stange, so weit nach links versetzt, dass die rechte Hand die Stange in der Mitte fasst; linke Hand an der Hüfte.
+UME_X = 0.17
+
+
+def ume_pose(e):
+    e = round(e, 4)
+    p = ume_huefte(HP['upr_body']())
+    t = [-UME_X, UMR_Y, umr_griff(p, 'R', UME_X, e)]
+    p = CA['arm_exact'](p, 'R', t, [-1.0, 0.25 + 0.05 * e, 0.3 + 0.9 * e])
+    return dict(p, **{'BB' + c: round(v, 4) for c, v in zip('xyz', t)})
+
+
+def ume_huefte(p):
+    """Linke Hand flach an die Hüfte, Ellbogen seitlich."""
+    H = joint(p, 'thighL')
+    return CA['hand_to'](p, 'L', [H[0] + 0.085, H[1] - 0.05, H[2] + 0.10], [1.0, 0.55, -0.1], hand=[-0.45, -0.75, -0.45])
+
+
+_UME, _UME_KEYS = _updown(ume_pose, 24, 7, 46)
+mv('ex-smith-machine-one-arm-upright-row', _UME,
+   ('Multipresse, je Seite eine 5-kg-Scheibe; Stand mit Blick zur Stange, Füße hüftbreit, Knie locker, Rumpf aufrecht; '
+    'rechte Hand im Obergriff in der Mitte der Stange vor dem rechten Oberschenkel, Arm gestreckt; linke Hand an der Hüfte.',
+    {'O': 'Ziehen: Ellbogen führt nach außen oben bis auf Schulterhöhe, die Stange gleitet senkrecht bis vor die obere '
+          'Brust (125 cm); Handgelenk unter dem Ellbogen; kurz halten.',
+     'D67': 'Auf demselben Weg senken, bis der Arm gestreckt ist.'},
+    'Rumpf dreht nicht.',
+    'Seitneigung.'),
+   seq_of(_UME_KEYS), {'cam': [-0.6, -3.7, 1.30], 'target': [-0.05, 0.0, 1.00], 'lens': 30},
+   props=umr_seitlich(G.multipresse(UMR_Y, 'BB', scheiben=0), -UME_X)
+   + [G.rohr({'at': 'p:BB', 'off': [s * 0.78, 0, 0]}, {'at': 'p:BB', 'off': [s * 0.805, 0, 0]}, 0.115, '#24272F') for s in (-1, 1)],
+   soll={'A': {'ellbogenR': (0, 6), 'griffR': {'xyz': (-17, None, 85), 'tol': 2}},
+         'O': {'griffR': {'xyz': (-17, None, 125), 'tol': 1}, 'rumpf': (2, 3)}})

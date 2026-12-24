@@ -4,19 +4,19 @@ Slug `ex-smith-machine-one-arm-upright-row` · Smith Machine One-Arm Upright Row
 
 ## Kurzbild
 
-Einarmiges aufrechtes Rudern an der Multipresse: seitlich zur Stange, rechte Hand in der Mitte; Stange am Körper bis zur Brust ziehen.
+Einarmiges aufrechtes Rudern an der Multipresse: Blick zur Stange, rechte Hand in der Mitte; Stange am Körper bis zur oberen Brust ziehen.
 
 ## Gerät und Aufbau
 
-[Multipresse](../geraete/multipresse.md).
+[Multipresse](../geraete/multipresse.md), je Seite eine 5-kg-Scheibe.
 
 ## Ausgangsposition
 
-Stand mit der rechten Seite an der Stange; rechte Hand im Obergriff in der Mitte, Stange vor dem rechten Oberschenkel; linke Hand an der Hüfte.
+Stand mit Blick zur Stange, so weit nach links versetzt, dass die rechte Hand die Stange in der Mitte fasst; Füße hüftbreit; rechte Hand im Obergriff vor dem rechten Oberschenkel, Arm gestreckt; linke Hand an der Hüfte.
 
 ## Ablauf (eine Wiederholung je Seite 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Ellbogen führen nach außen oben, bis sie über den Händen auf Schulterhöhe sind (Ellbogen 145 cm); Last gleitet 3 cm vor dem Körper nach oben bis unter das Kinn (135 cm).
+1. **Ziehen (0,0–1,0 s):** Ellbogen führen nach außen oben, bis sie über den Händen auf Schulterhöhe sind (Ellbogen 145 cm); die Stange gleitet senkrecht 3 cm vor dem Körper nach oben bis vor die obere Brust (125 cm).
 2. **Oben (1,0–1,3 s):** Handgelenke unter den Ellbogen, Schultern unten.
 3. **Senken (1,3–3,2 s):** derselbe Weg.
 
@@ -24,8 +24,8 @@ Stand mit der rechten Seite an der Stange; rechte Hand im Obergriff in der Mitte
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 78 cm, vor den Oberschenkeln | 135 cm, unter dem Kinn | senkrecht, 3 cm vor dem Körper |
-| Ellbogen | 112 cm, seitlich | 145 cm, seitlich über den Händen | Bogen nach außen oben |
+| Stange | 85 cm, vor den Oberschenkeln | 125 cm, vor der oberen Brust | senkrecht, 3 cm vor dem Körper |
+| Ellbogen | 116 cm, seitlich | 145 cm, seitlich über den Händen | Bogen nach außen oben |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Seitneigung.
 
 ## Kamera
 
-Von vorn, Höhe 130 cm.
+Von vorn, 10° nach rechts, Höhe 130 cm.
