@@ -1085,3 +1085,61 @@ mv('ex-cable-internal-rotation', _CIR,
    props=cir_props(),
    soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 115), 'tol': 2}},
          'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (6, None, 115), 'tol': 3}}})
+
+
+# ---------- #3251 Seitheben am Kabelzug ----------
+# Linke Seite 40 cm neben dem Kabelturm, Rolle tief und etwas vor der Figur; das Seil läuft vor den Oberschenkeln zum
+# Einhandgriff in der fernen rechten Hand. Sie beginnt 18 cm vor der linken Hüfte (92 cm hoch, weiter reicht der Arm
+# nicht) und steigt mit fast gestrecktem Arm (Ellbogen 15°) quer vor dem Körper in einem Bogen seitlich auf
+# Schulterhöhe. Die linke Hand hält einen senkrechten Haltegriff an der Turmsäule.
+CLA_ROLLE = [0.60, -0.28, 0.17]
+CLA_R = 0.6026
+CLA_A, CLA_B = (0.238, -0.185, -0.523), (-0.993, -0.06, -0.115)      # Armrichtung unten und oben
+CLA_HALT = [0.55, -0.03, 1.18]
+
+
+def cla_pose(e):
+    p = CX['stand'](0.0, {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}, 5.0)
+    a, b = ([c / math.sqrt(sum(x * x for x in v)) for c in v] for v in (CLA_A, CLA_B))
+    w = math.acos(sum(x * y for x, y in zip(a, b)))
+    d = [(math.sin((1 - e) * w) * x + math.sin(e * w) * y) / math.sin(w) for x, y in zip(a, b)]
+    s = joint(p, 'upperarmR')
+    p = CA['arm_exact'](p, 'R', [s[i] + CLA_R * d[i] for i in range(3)], [-0.5, 1.0, 0.1])
+    return CA['arm_exact'](p, 'L', CLA_HALT, [0.2, 0.5, -1.0])
+
+
+def cla_props():
+    from ablauf_carry import _grip
+    x, y, z = CLA_HALT
+    sx = CLA_ROLLE[0] + 0.03
+    return G.mit_seil(G.kabelturm(CLA_ROLLE, 'links', 'handR', last=2),
+                      round(math.dist(CLA_ROLLE, _grip(cla_pose(0.0), 'R')), 4)) + [
+        {'t': 'handle', 'hand': 'R', 'len': 0.13}, G.rohr([x, y, z - 0.11], [x, y, z + 0.11], 0.016, '#2A2E37'),
+        G.rohr([x, y, z - 0.11], [sx, y, z - 0.11], 0.016, '#2A2E37'),
+        G.rohr([x, y, z + 0.11], [sx, y, z + 0.11], 0.016, '#2A2E37')]
+
+
+def cla_flaeche(h, sg, t=0.0):
+    """Rechts: unten zeigt die Handfläche zum Oberschenkel, oben zum Boden. Links: am senkrechten Haltegriff nach vorn."""
+    import numpy as np
+    if sg < 0:
+        return np.array([0.0, -1.0, 0.0])
+    s = min(1.0, max(0.0, (0.4 - h[0]) / 1.39))
+    return np.cross(h, (1 - s) * np.array([-0.8, 0.5, -0.3]) + s * np.array([0.0, 1.0, 0.0]))
+
+
+griffseite.FLAECHE['cable-lateral'] = cla_flaeche
+_CLA, _CLA_KEYS = _updown(cla_pose, 24, 7, 51)
+mv('ex-cable-lateral', _CLA,
+   ('Stand hüftbreit, linke Seite 40 cm neben dem Kabelturm, Rolle tief, linke Hand am Haltegriff des Turms; das Seil '
+    'läuft vor den Oberschenkeln zum Einhandgriff in der rechten Hand vor der linken Hüfte (92 cm), Ellbogen 15°.',
+    {'O': 'Heben: rechter Arm im Bogen quer vor dem Körper nach außen bis auf Schulterhöhe (Griff 138 cm), Handfläche '
+          'nach unten; kurz halten.',
+     'D72': 'Langsam senken, bis der Griff wieder vor der linken Hüfte ist.'},
+    'Rumpf aufrecht, linker Arm.',
+    'Seitneigung vom Turm weg.'),
+   seq_of(_CLA_KEYS),
+   {'cam': [-0.10, -4.0, 1.30], 'target': [0.12, 0.0, 1.00], 'lens': 32},
+   props=cla_props(),
+   soll={'A': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (7, 18, 92), 'tol': 3}},
+         'O': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 2}}})

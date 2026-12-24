@@ -652,7 +652,7 @@
   "motion": "a-cable-judo-flip"
  },
  "ex-cable-lateral": {
-  "motion": "m-cable-lateral"
+  "motion": "a-cable-lateral"
  },
  "ex-cable-lying-triceps-extension": {
   "motion": "m-tri-skull"
