@@ -1376,3 +1376,46 @@ mv('ex-cable-y-raise', _CYR,
    props=kreuz_props(cyr_pose(0.0), (0.12, 0.10), CYR_ROLLE_Y, last=1),
    soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
          'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 180), 'tol': 3}, 'griffL': {'xyz': (None, None, 180), 'tol': 3}}})
+
+
+# ---------- #3257 Schulterzucken an der Wadenmaschine ----------
+# Stehende Wadenmaschine (ablauf_calf_raise.waden_stehend, 40 kg) ohne Trittblock: Stand flach am Boden, Schultern unter
+# den Polstern, Hände an den Griffen vorn an den Polstern. Nur der Schultergürtel hebt sich 10 cm und schiebt den Schlitten
+# hoch; Fersen und Knie bleiben.
+CR = _load('ablauf_calf_raise')
+CMS_AUF = 0.060                                             # Polstermitte über den Schultergelenken
+CMS_X, CMS_R, CMS_GX = 0.195, 0.045, 0.215                 # Polster außen auf den Schultern, neben dem Helm
+
+
+def cms_pose(e):
+    p = CR['with_pad'](heben(srh_stand(), [0.0, 0.0, 0.10 * e]))
+    p['PADz'] = joint(p, 'upperarmR')[2] + CMS_AUF
+    for sd, sx in (('L', 1), ('R', -1)):                     # Mitte des schrägen Griffs an den Polstern
+        p = CA['arm_exact'](p, sd, [sx * (CMS_X + CMS_GX) / 2, p['PADy'] - 0.18, p['PADz'] - 0.072], [sx * 0.6, 0.2, -1.0])
+    return p
+
+
+def cms_props(p0):
+    """Wadenmaschine mit weiter außen sitzenden, schmaleren Polstern: Beim Zucken steigen sie neben dem Helm hoch."""
+    neu = {round(0.22 * 0.55, 3): CMS_X, round(0.22 * 0.80, 3): CMS_GX}
+
+    def ende(e):
+        if not (isinstance(e, dict) and 'off' in e and round(abs(e['off'][0]), 3) in neu):
+            return e
+        x = e['off'][0]
+        return dict(e, off=[math.copysign(neu[round(abs(x), 3)], x)] + list(e['off'][1:]))
+    out = [dict(q, **{'from': ende(q['from']), 'to': ende(q['to'])}) if q['t'] == 'line' else q
+           for q in CR['waden_stehend'](p0)]
+    return [dict(q, r=CMS_R) if q['t'] == 'line' and q.get('color') == G.POLSTER else q for q in out]
+
+
+_CMS, _CMS_KEYS = _updown(cms_pose, 19, 19, 34)
+mv('ex-calf-machine-shoulder-shrug', _CMS,
+   ('Stehende Wadenmaschine, Stand flach auf dem Boden vor dem Gestell (nicht auf dem Block), Füße hüftbreit, Knie '
+    'locker; Schultern tief unter den Polstern, Hände an den Griffen.',
+    {'O': 'Hochdrücken: Die Schultern heben die Polster senkrecht um 10 cm, Fersen bleiben am Boden; halten.',
+     'D65': 'Senken, bis die Schultern tief hängen.'},
+    'Fersen, Knie, Rumpf.', 'Wadenheben statt Schulterheben.'),
+   seq_of(_CMS_KEYS), {'cam': [-3.4, -0.5, 1.40], 'target': [0.0, 0.1, 1.05], 'lens': 32},
+   props=cms_props(cms_pose(0.0)),
+   soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}, 'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})

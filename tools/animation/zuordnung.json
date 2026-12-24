@@ -730,7 +730,7 @@
   "motion": "a-cablerow"
  },
  "ex-calf-machine-shoulder-shrug": {
-  "motion": "m-calf-machine-shrug"
+  "motion": "a-calf-machine-shoulder-shrug"
  },
  "ex-calf-press": {
   "motion": "a-calf-press"
