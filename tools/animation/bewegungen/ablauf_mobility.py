@@ -7648,3 +7648,37 @@ aok_mv('ex-side-stretch', _H3191,
         'Becken gerade.', 'Vorbeugen.'),
        seq_of(_H3191_KEYS), {'cam': [0.0, -3.9, 1.4], 'target': [0.0, 0.0, 1.08], 'lens': 40},
        soll={'A': {'rumpf': (0, 3)}, 'O': {'schultern_quer': (-31, 2), 'becken_quer': (0, 1), 'ellbogenL': (10, 3)}})
+
+
+# ---------- #3192 Seitlicher Handgelenkzug ----------
+# Stand. Der rechte Arm zeigt gestreckt waagrecht nach vorn, 20° zur Mitte, damit die linke Hand ihn erreicht; Daumen oben. Die
+# linke Hand liegt von oben über Daumenseite und Fingern und kippt die Hand 30° zur Kleinfingerseite nach unten.
+H3192_W = 20.0
+
+
+def h3192_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = HP['retract'](SR['srh_stand'](), -14.0)
+    w, k = math.radians(H3192_W), math.radians(30.0 * e)
+    d, innen, oben = np.array([math.sin(w), -math.cos(w), 0.0]), np.array([math.cos(w), math.sin(w), 0.0]), np.array([0.0, 0.0, 1.0])
+    p = SR['srh_arm'](p, 'R', d, innen)
+    W = np.array(joint(p, 'handR'))
+    h, o = math.cos(k) * d - math.sin(k) * oben, math.sin(k) * d + math.cos(k) * oben     # Finger und Daumenseite der Hand
+    p = aok_arm(p, 'R', W + 0.45 * CX['_blen']('handR') * h, h, innen, (-0.4, 0.3, -1.0))
+    g = W + 0.095 * h + 0.052 * o + 0.012 * innen
+    p = aok_arm(p, 'L', g, -0.92 * innen + 0.15 * h - 0.25 * o, -o, (1.0, 0.2, -0.7))
+    return dict(p, faustL=0.55)
+
+
+_H3192, _H3192_KEYS = mob_halten(h3192_pose)
+aok_mv('ex-side-wrist-pull', _H3192,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht; rechter Arm gestreckt waagrecht nach vorn, Daumen oben, die linke '
+        'Hand liegt von oben auf der rechten Hand.',
+        {'U21': 'Die linke Hand kippt die rechte Hand zur Kleinfingerseite nach unten.',
+         'O': 'Rechte Hand 30° nach unten geknickt; halten, Dehnung an der Daumenseite des Unterarms.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rechter Arm gestreckt und waagrecht.', 'Ruck.'),
+       seq_of(_H3192_KEYS), {'cam': [-1.7, -2.0, 1.75], 'target': [0.0, -0.25, 1.30], 'lens': 50},
+       soll={'A': {'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (0, 4)}, 'Weg': {'handgelenkR': ('A', 'O', (0, 0, 0))}})
+M['a-side-wrist-pull'].update(cam=[-2.3, -1.2, 1.65], target=[-0.02, -0.25, 1.33], lens=58)
