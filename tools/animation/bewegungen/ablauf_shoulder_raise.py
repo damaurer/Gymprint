@@ -2373,3 +2373,17 @@ fcp_mv('ex-facepull-2')
 
 # ---------- #3279 Face Pulls (wie #3278) ----------
 fcp_mv('ex-facepull')
+
+
+# ---------- #3280 Vorwärtsdrehung der Schulter ----------
+# Wie #3235, die Ellbogen kreisen andersherum: vorn, unten, hinten, oben, vorn. Ein Kreis 2,0 s.
+_FSR, _FSR_KEYS = timed([(4 * i, 'A' if i == 0 else 'K%d' % (4 * i), bsc_pose(-30.0 * i)) for i in range(12)], 48)
+mv('ex-forward-shoulder-rotation', _FSR,
+   ('Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht; Fingerspitzen auf den Schultern, Ellbogen vorn.',
+    {'K12': 'Die Ellbogen kreisen vorn nach unten.',
+     'K24': 'Weiter nach hinten, Schulterblätter zusammen.',
+     'K36': 'Hinten hoch und über oben nach vorn, die Schultern heben sich mit.'},
+    'Fingerspitzen auf den Schultern, Rumpf.',
+    'Rumpf schwingt.'),
+   seq_of(_FSR_KEYS), {'cam': [-3.2, -0.4, 1.40], 'target': [0.0, -0.05, 1.15], 'lens': 40},
+   soll={'K12': {'ellbogenL': (152, 4), 'ellbogenR': (152, 4)}, 'K36': {'ellbogenL': (149, 4), 'ellbogenR': (149, 4)}})
