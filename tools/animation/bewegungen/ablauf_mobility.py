@@ -3107,3 +3107,37 @@ aok_mv('ex-frog-stretch', _FRG,
        props=[G.matte((-0.30, -0.10), 'y'), G.matte((0.30, -0.10), 'y')], ground='clamp',
        soll={'A': {'knieR': (90, 4), 'knieabstand': (84, 2)}, 'O': {'knieabstand': (84, 2)},
              'Weg': {'hueftR': ('A', 'O', (0, -15, None)), 'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3097 Beinheben nach vorn ----------
+# Stand neben der Wand, linke Hand auf 125 cm daran. Das gestreckte rechte Bein schwingt vom Boden 80° nach vorn und zurück.
+FLR_WAND = 0.50
+
+
+def flr_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = CX['stand'](0.0, {'L': (0.09, 0.0), 'R': (-0.09, 0.0)}, 3.0, knee_leg='L')
+    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    A_, H = np.array(joint(p, 'footR')), np.array(joint(p, 'thighR'))
+    v = A_ - H
+    w = math.atan2(-v[1], -v[2]) * (1 - e) + math.radians(80.0) * e
+    r = math.hypot(v[1], v[2]) * (1 - e) + math.sqrt(WDW_BEIN ** 2 - v[0] ** 2) * e
+    p = aok_bein(p, 'R', H + np.array([v[0], -r * math.sin(w), -r * math.cos(w)]), (0.0, -1.0, 0.3))
+    from ablauf_lib import turn_about
+    p['footR'] = dir_to('footR', [0.0, -0.989, -0.148])
+    p = turn_about(p, ['footR'], [1.0, 0.0, 0.0], -80.0 * e)
+    p = SR['srh_arm'](p, 'R', [-0.16, 0.04, -1.0], [1.0, 0.0, 0.0])
+    return aok_arm(p, 'L', (FLR_WAND - 0.020, -0.18, 1.25), (-0.10, -0.45, 1.0), (1.0, 0.0, 0.0), (0.3, 0.5, -1.0))
+
+
+_FLR, _FLR_KEYS = _updown(flr_pose, 19, 0, 19)
+aok_mv('ex-front-leg-raises', _FLR,
+       ('Stand neben der Wand, linke Hand auf 125 cm daran, rechter Arm hängt, Füße nebeneinander, Rumpf aufrecht.',
+        {'O': 'Das rechte Bein ist gestreckt nach vorn geschwungen, 80°, Zehen knapp 1 m hoch.',
+         'D34': 'Zurück bis neben das Standbein.'},
+        'Standbein, Oberkörper aufrecht.', 'Rundrücken.'),
+       seq_of(_FLR_KEYS), {'cam': [-3.3, -0.35, 0.85], 'target': [0.0, -0.25, 0.86], 'lens': 32},
+       props=[G.quader(FLR_WAND, FLR_WAND + 0.10, -1.2, 1.0, 0.0, 2.2, '#5A6070')],
+       soll={'A': {'rumpf': (0, 3), 'knieL': (0, 5)}, 'O': {'knieR': (0, 3), 'rumpf': (0, 3), 'beugungR': (80, 3)}})
