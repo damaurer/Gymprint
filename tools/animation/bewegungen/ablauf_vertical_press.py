@@ -3090,3 +3090,100 @@ mv('ex-log-lift', _LGL,
    {'cam': [-3.0, -2.6, 1.30], 'target': [0.0, -0.10, 1.00], 'lens': 30},       # vorn rechts 40° (Log verdeckt im Profil)
    props=lgl_props(),
    soll={'F': {'knieR': (120, 3)}, 'D': {'knieR': (25, 3)}, 'O': {'ellbogenR': (2, 4)}})
+
+
+# ---------- #3392 Schulterpresse an der Maschine ----------
+# Gleiche Stapelmaschine wie die Brustpresse (geraete.brustpresse, #1914, cpm_* aus ablauf_horizontal_press): Sitz 40 cm,
+# Füße flach, Lehne 10° zurück (80°), Schultergelenke 100 cm. Waagerechte Griffe (Obergriff) unten 117 cm, 60 cm
+# auseinander, 6 cm vor den Schultergelenken; oben zusammen 5 cm weiter innen und 8 cm vor den Schultergelenken, so hoch, dass
+# der rechte Arm 10° gebeugt ist (der im Rig längere linke Arm greift dafür etwas weiter außen). Jeder Griff hängt an
+# einem Hebel von einem Lager hinter dem Kopf; die Griffe laufen auf dem Kreisbogen um dieses Lager.
+MOP_X0, MOP_Y0, MOP_Z0 = 0.30, 0.04, 1.17
+MOP_X1, MOP_Y1 = 0.26, 0.02
+MOP_BACK = 0.42                                    # Lager so weit hinter der Mitte des Griffwegs
+_MOP_P = HPR['cpm_body']()
+
+
+def mop_top(sd='R', x=MOP_X1):
+    sx = 1 if sd == 'L' else -1
+    lo, hi = 1.40, 1.70
+    for _ in range(30):
+        z = (lo + hi) / 2
+        q = CA['arm_exact'](_MOP_P, sd, [sx * x, MOP_Y1, z], [sx, -0.3, -0.5])
+        lo, hi = (z, hi) if messung.winkel(q, ROOT0)[0]['ellbogen' + sd] > 10 else (lo, z)
+    return round(lo, 4)
+
+
+import messung  # noqa: E402
+MOP_Z1 = mop_top()
+
+
+def mop_left_x():
+    lo, hi = MOP_X1, MOP_X1 + 0.08
+    for _ in range(30):
+        x = (lo + hi) / 2
+        q = CA['arm_exact'](_MOP_P, 'L', [x, MOP_Y1, MOP_Z1], [1, -0.3, -0.5])
+        lo, hi = (lo, x) if messung.winkel(q, ROOT0)[0]['ellbogenL'] < 10 else (x, hi)
+    return round(lo, 4)
+
+
+MOP_X1L = mop_left_x()
+
+
+def mop_arc(sx):
+    """Kreis um das Lager: Mittelpunkt P, Radius, Einheitsvektoren der Sehne (unten → oben) und zum Lager."""
+    a = [sx * MOP_X0, MOP_Y0, MOP_Z0]
+    b = [sx * (MOP_X1L if sx > 0 else MOP_X1), MOP_Y1, MOP_Z1]
+    m = [(a[i] + b[i]) / 2 for i in range(3)]
+    c = math.dist(a, b) / 2
+    d = [(b[i] - a[i]) / (2 * c) for i in range(3)]
+    n = [0.0, d[2], -d[1]]                           # senkrecht zur Sehne, nach hinten
+    k = math.hypot(*n)
+    n = [v / k for v in n]
+    if n[1] < 0:
+        n = [-v for v in n]
+    P = [m[i] + MOP_BACK * n[i] for i in range(3)]
+    return P, math.hypot(c, MOP_BACK), d, n, c
+
+
+def mop_grip(sx, e):
+    P, R, d, n, c = mop_arc(sx)
+    t = math.asin(c / R) * (2 * e - 1)
+    return [P[i] + R * math.sin(t) * d[i] - R * math.cos(t) * n[i] for i in range(3)]
+
+
+def mop_pose(e):
+    e = round(e, 4)
+    p = _MOP_P
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = mop_grip(sx, e)
+        p = CA['arm_exact'](p, sd, g, [sx, -0.3, -0.5])
+        p = HPR['dbb_grip'](p, sd, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0))
+        pts.update({'G%sx' % sd: g[0], 'G%sy' % sd: g[1], 'G%sz' % sd: g[2]})
+    pts.update({'STKx': 0.0, 'STKy': HPR['cpm_stack_y'](), 'STKz': 0.08 + 14 * 0.026 + 0.20 * e})
+    return dict(p, **pts)
+
+
+def mop_bearing(sx):
+    P = mop_arc(sx)[0]
+    return [round(P[0] + sx * 0.11, 4), round(P[1], 4), round(P[2], 4)]
+
+
+_MOP, _MOP_KEYS = _updown(mop_pose, 24, 7, 41)
+mv('ex-machine-ohp', _MOP,
+   ('Schulterpresse (Stapelmaschine), 6 Platten (30 kg): Sitz 40 cm, Füße flach, Rücken an der Lehne (80°); Obergriff '
+    'an den waagerechten Griffen 117 cm hoch, 60 cm auseinander, knapp vor den Schultern; Ellbogen seitlich unter den '
+    'Griffen.',
+    {'O': 'Drücken: Griffe auf dem Bogen fast senkrecht nach oben (in der Mitte 6 cm vor der geraden Linie), zusammen 5 cm nach innen, bis %d cm, Ellbogen 10° gebeugt.'
+          % round(MOP_Z1 * 100),
+     'O2': 'Oben kurz halten.',
+     'D39': 'Kontrolliert auf derselben Bahn zurück bis 117 cm; Stapel setzt nicht ab.'},
+    'Rücken und Kopf an der Lehne, Gesäß, Füße.',
+    'Gesäß rutscht vor; Ellbogen durchgestreckt.'),
+   seq_of(_MOP_KEYS),
+   {'cam': [-1.45, -2.4, 1.30], 'target': [0.0, 0.05, 1.10], 'lens': 32},
+   props=G.brustpresse(0.0, HPR['CPM_SEAT'], HPR['cpm_back'](), 10.0,
+                       {'L': mop_bearing(1), 'R': mop_bearing(-1)}),
+   soll={'A': {'griffR': {'xyz': (None, None, 117), 'tol': 2}},
+         'O': {'ellbogenR': (10, 3), 'ellbogenL': (10, 3)}})

@@ -9,15 +9,15 @@ zu blockieren, kontrolliert bis Schulterhöhe ab.
 
 ## Gerät und Aufbau
 
-[Schulterpresse](../geraete/stapelmaschine-oberkoerper.md): Lehne 80°, Griffe 5 cm über Schulterhöhe.
+[Schulterpresse](../geraete/stapelmaschine-oberkoerper.md): Lehne 80°, Sitz 40 cm (Schultergelenke 100 cm), Griffe 5 cm über Schulterhöhe.
 
 ## Ausgangsposition
 
-Sitz, Rücken an der Lehne, Füße flach; Obergriff, Griffe 117 cm, 60 cm auseinander.
+Sitz, Rücken an der Lehne, Füße flach; Obergriff, Griffe 117 cm, 60 cm auseinander, 6 cm vor den Schultergelenken.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** Griffe senkrecht bzw. leicht nach innen bis 168 cm (Ellbogen 10°).
+1. **Drücken (0,0–1,0 s):** Griffe auf dem Bogen des Hebels fast senkrecht und leicht nach innen bis 159 cm (Ellbogen 10°; bei Schultergelenken auf 100 cm reicht der Arm nicht höher).
 2. **Oben (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Sitz, Rücken an der Lehne, Füße flach; Obergriff, Griffe 117 cm, 60 cm ausein
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 117 cm | 168 cm | fast senkrecht, 8 cm nach innen |
+| Griffe | 117 cm | 159 cm | flacher Bogen (in der Mitte 6 cm vor der Geraden), zusammen 5 cm nach innen |
 
 ## Bleibt ruhig
 

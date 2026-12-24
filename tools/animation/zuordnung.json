@@ -2526,7 +2526,7 @@
   "motion": "a-machine-hip-abduction"
  },
  "ex-machine-ohp": {
-  "motion": "m-machine-press-seat"
+  "motion": "a-machine-ohp"
  },
  "ex-machine-preacher-curls": {
   "motion": "m-curl-preacher"
