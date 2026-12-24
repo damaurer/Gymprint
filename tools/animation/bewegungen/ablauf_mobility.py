@@ -3750,3 +3750,49 @@ aok_mv('ex-hug-knees-to-chest', _H3111,
         'Kopf und Schultern am Boden.', 'Kopf hebt.'),
        seq_of(_H3111_KEYS), {'cam': [-3.0, -1.1, 0.75], 'target': [0.0, -0.2, 0.25], 'lens': 36},
        props=[G.matte((0.0, -0.35), 'y')], soll={'Weg': {'hueftR': ('A', 'O', (0, None, 3))}})
+
+
+# ---------- #3112 Faszienrolle Oberschenkelaußenseite ----------
+# Rechte Seitlage im Unterarmstütz, Ellbogen und linker Fuß fest. Der Körper schiebt sich 46 cm zum Kopf, die Rolle rollt halb
+# so weit (23 cm) mit und wandert so 23 cm am Oberschenkel entlang. Der Oberarm pendelt dabei um den festen Ellbogen.
+H3112_WEG, H3112_T, H3112_ELL = 0.46, (0.09, 0.32), (-0.52, -0.02, 0.05)
+
+
+def h3112_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    from lib import tilt
+    e = round(e, 4)
+    hx, t, steig = 0.5 * H3112_WEG - H3112_WEG * e, H3112_T[0] + (H3112_T[1] - H3112_T[0]) * e, -0.07
+
+    def lage(b):
+        q = dict(tilt(CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0), gy=-(90.0 - b)), dx=0.0, dy=0.0, dz=0.0)
+        q = turn(q, ['neck', 'head'], 0.75 * b, 'y')
+        H = joint(q, 'thighR')
+        return dict(q, dx=hx - H[0], dy=-H[1], dz=2 * BLR_R + 0.068 - steig * t - H[2])
+    oben = CX['_blen']('upperarmR')
+    b = _bis(lambda x: math.dist(joint(lage(x), 'upperarmR'), H3112_ELL) - oben, 0.0, 50.0)
+    p = lage(b)
+    H = np.array(joint(p, 'thighR'))
+    v = np.array([1.0, 0.0, steig])
+    p = aok_bein(p, 'R', H + (CX['_blen']('thighR') + CX['_blen']('shinR') - 2e-4) * v / np.linalg.norm(v), (0.0, -1.0, 0.0))
+    p = aok_bein(p, 'L', (0.47, -0.34, 0.088), (0.0, -0.8, 1.0))
+    p = mob_fuss(p, 'L', [0.35, -1.0, -0.15], [0.0, -0.15, -1.0])
+    l = CX['_blen']('forearmR')
+    p = aok_arm(p, 'R', (H3112_ELL[0], H3112_ELL[1] - l + 0.001, 0.034), (0.0, -1.0, -0.08), (0.0, 0.0, -1.0),
+                np.array(H3112_ELL) - joint(p, 'upperarmR'), bis=0.0)
+    p = aok_arm(p, 'L', np.array(joint(p, 'thighL')) + [-0.13, -0.03, 0.105], (1.0, -0.15, -0.15), (0.0, 0.0, -1.0), (0.0, -0.5, 1.0))
+    return blr_rolle(p, hx + t, 0.0, -0.5 * H3112_WEG * e / BLR_R, breit=0.165)
+
+
+_H3112, _H3112_KEYS = _updown(h3112_pose, 48, 0, 48)
+aok_mv('ex-iliotibial-tract-smr', _H3112,
+       ('Rechte Seitlage, Faszienrolle quer unter der Außenseite des rechten Oberschenkels knapp unter dem Hüftknochen; rechter '
+        'Unterarm stützt, linke Hand auf der Hüfte, linker Fuß vor dem rechten Bein am Boden.',
+        {'U29': 'Der Körper schiebt sich über dem festen Ellbogen zum Kopf, die Rolle wandert zum Knie.',
+         'O': 'Rolle 13 cm über dem Knie.',
+         'D77': 'Zurück, bis die Rolle wieder unter dem Hüftknochen liegt.'},
+        'Rumpf fest, Ellbogen und linker Fuß am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3112_KEYS), {'cam': [0.0, -3.1, 0.75], 'target': [0.0, 0.0, 0.32], 'lens': 34}, ground='clamp',
+       props=[G.matte((0.0, 0.0), 'x')] + blr_props(),
+       soll={'A': {'knieR': (0, 3)}, 'O': {'knieR': (0, 3)}, 'Weg': {'hueftR': ('A', 'O', (-46, 0, None)), 'ellbogenR': ('A', 'O', (0, 0, 0))}})
