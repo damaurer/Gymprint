@@ -1095,3 +1095,61 @@ mv('ex-bent-leg-hamstring-stretch', _BLH,
    {'cam': [-3.3, -0.25, 0.50], 'target': [0.0, 0.0, 0.30], 'lens': 32}, props=[G.matte((0.0, 0.0), 'y')],
    soll={'A': {'knieR': (0, 4), 'knieL': (0, 3)}, 'O': {'huefteR': (120, 5), 'knieR': (112, 3), 'knieL': (0, 3)},
          'Weg': {'knieR': ('A', 'O', (None, None, 41))}})
+
+
+# ---------- #3052 Faszienrolle seitlicher Rücken ----------
+# Rechte Seitlage auf der Rolle, Becken knapp über dem Boden, beide Füße fest. Die Beine strecken sich und schieben den
+# Körper 40 cm zum Kopf; die Rolle rollt halb so weit mit und wandert so 20 cm von der Achsel zur Rückenmitte.
+BLR_R, BLR_SEITE = 0.075, ((-0.150, 1.32), (-0.140, 1.12))       # Rumpfseite in Ruhe (quer, hoch): Achsel, Rückenmitte
+
+
+def blr_rolle(p, x, y, w, breit=0.225, laengs='y'):
+    """Rolle mit sechs Rippen als Posenpunkte: Mitte (x, y), um w gedreht; Achse in y."""
+    pts = {'RA': (x, y - breit, BLR_R), 'RB': (x, y + breit, BLR_R)}
+    for k in range(6):
+        c, s_ = math.cos(w + k * math.pi / 3), math.sin(w + k * math.pi / 3)
+        for n, dy in (('A', 0.01 - breit), ('B', breit - 0.01)):
+            pts['R%d%s' % (k, n)] = (x + BLR_R * s_, y + dy, BLR_R + BLR_R * c)
+    return dict(p, **{n + c: round(float(v[i]), 4) for n, v in pts.items() for i, c in enumerate('xyz')})
+
+
+def blr_props():
+    return [G.rohr('p:RA', 'p:RB', BLR_R, '#1B1D22')] + [G.rohr('p:R%dA' % k, 'p:R%dB' % k, 0.007, '#3A3F4A')
+                                                        for k in range(6)]
+
+
+def blr_pose(e):
+    from lib import tilt
+    from ablauf_lib import carried, turn
+    e = round(e, 4)
+    p = dict(tilt(CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0), gy=-78.0), dx=0.0, dy=0.0, dz=0.0)
+    p = turn(p, ['neck', 'head'], -8.0, 'y')
+    x, zr = -0.20 - 0.20 * e, [a + (b - a) * e for a, b in zip(*BLR_SEITE)]
+    c = carried(p, 'chest', [zr[0], 0.02, zr[1]])
+    n = (math.sin(math.radians(12.0)), math.cos(math.radians(12.0)))
+    p.update(dx=x + BLR_R * n[0] - c[0], dy=-c[1], dz=BLR_R + BLR_R * n[1] - c[2])
+    p = aok_bein(p, 'R', (0.66, -0.10, 0.055), (0.0, -1.0, -0.15))
+    p = mob_fuss(p, 'R', [0.45, -1.0, 0.0], [1.0, 0.45, -0.1])
+    p = aok_bein(p, 'L', (0.58, -0.36, 0.088), (-0.1, -0.7, 1.0))
+    p = mob_fuss(p, 'L', [0.25, -1.0, -0.15], [0.0, -0.15, -1.0])
+    S = joint(p, 'upperarmR')
+    lang = CX['_blen']('upperarmR') + CX['_blen']('forearmR')
+    h = (S[2] - 0.055) / lang
+    d = [-math.sqrt(1 - h * h - 0.01), -0.10, -h]
+    p = aok_arm(p, 'R', [S[i] + (lang - 1e-4) * d[i] for i in range(3)], [-1.0, -0.1, 0.0], [0.0, -0.5, 1.0],
+                (0.0, -0.3, 1.0), bis=0.0)
+    p = aok_arm(p, 'L', (-0.66, -0.36, 0.030), (-0.35, -1.0, -0.10), (0.0, 0.0, -1.0), (0.3, -0.2, 1.0), bis=0.2)
+    return blr_rolle(p, x, 0.02, -0.20 * e / BLR_R)
+
+
+_BLR, _BLR_KEYS = _updown(blr_pose, 48, 0, 48)
+aok_mv('ex-blackroll', _BLR,
+       ('Rechte Seitlage, Faszienrolle quer unter der rechten Achsel, Becken knapp über dem Boden; rechter Arm gestreckt '
+        'über dem Kopf, linke Hand stützt vor der Brust; Knie gebeugt, linker Fuß vor dem rechten am Boden.',
+        {'U30': 'Die Beine strecken sich und schieben den Körper zum Kopf, die Rolle wandert den seitlichen Rücken hinab.',
+         'O': 'Rolle an der Rückenmitte, 20 cm unter der Achsel.',
+         'D77': 'Zurück, bis die Rolle wieder unter der Achsel liegt.'},
+        'Rumpf fest, Füße und linke Hand am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_BLR_KEYS),
+       {'cam': [-0.2, -3.0, 0.60], 'target': [0.0, 0.0, 0.28], 'lens': 34, 'knoechel': (0.045, 0.03)},
+       props=[G.matte((-0.1, -0.05), 'x')] + blr_props(), soll={'Weg': {'hueftR': ('A', 'O', (None, 0, None))}})
