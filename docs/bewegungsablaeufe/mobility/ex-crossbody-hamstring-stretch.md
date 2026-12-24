@@ -12,11 +12,11 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, linker Fuß hinter dem rechten gekreuzt.
+Stand, linker Fuß 26 cm hinter und 18 cm rechts neben dem rechten, Beine gestreckt gekreuzt; Arme hängen.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Oberkörper beugt vor, Hände zu den linken Zehen.
+1. **Einnehmen (0,0–1,5 s):** Oberkörper beugt vor, der Rücken rundet sich und neigt sich leicht nach rechts; Fingerspitzen beiderseits an die linken Zehen.
 2. **Halten (1,5–5,0 s):** Dehnung hinten am linken Bein und außen.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -36,4 +36,4 @@ Ruck.
 
 ## Kamera
 
-Profil von rechts, Höhe 90 cm.
+Von rechts, 20° nach vorn gedreht, Höhe 90 cm.

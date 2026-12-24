@@ -2118,3 +2118,73 @@ aok_mv('ex-couch-stretch', _COU,
 
 # ---------- #3074 Halskreise gegen den Uhrzeigersinn ----------
 nck_mv('ex-counterclockwise-neck-circles', -1, 'linken', 'rechten', 'gegen den Uhrzeigersinn')
+
+
+# ---------- #3075 Überkreuz-Dehnung der Oberschenkelrückseite ----------
+# Stand, linker Fuß 26 cm hinter und rechts neben dem rechten; beide Beine gestreckt und gekreuzt. Der Rumpf beugt aus Hüfte
+# und rundem Rücken vor (CHS_LEAN gelöst), bis die Fingerspitzen beiderseits an den linken Zehen liegen.
+CHS_FUSS = {'L': (-0.10, 0.23), 'R': (0.08, -0.03)}
+
+
+def chs_rumpf(e, lean):
+    rnd = 34.0 * e
+    hy = 0.10                                   # so sind beide gekreuzten Beine gleich lang
+
+    def hoch(z):
+        return CX['body']((0.0, hy, z), lean, head=lean)
+
+    def frei(z):
+        q = hoch(z)
+        return max(math.dist(joint(q, 'thigh' + sd), [x, y, 0.088]) - CX['_blen']('thigh' + sd) - CX['_blen']('shin' + sd)
+                   for sd, (x, y) in CHS_FUSS.items())
+    p = hoch(_bis(lambda z: frei(z) + 2e-4, 0.6, 1.0))
+    p.update(spine=lean + rnd / 3, chest=lean + rnd, upperchest=lean + rnd, neck=lean + rnd, head=lean + rnd)
+    for sd, (x, y) in CHS_FUSS.items():
+        p = aok_bein(p, sd, [x, y, 0.088], (0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    from ablauf_lib import turn
+    return turn(p, CHS_OBEN, CHS_NEIGE * e, 'y')  # der hängende Oberkörper neigt sich nach rechts, zum linken Fuß
+
+
+CHS_NEIGE = 6.3
+CHS_OBEN = ['spine', 'chest', 'upperchest', 'neck', 'head'] + [b + sd for sd in 'LR' for b in ('clav', 'upperarm', 'forearm', 'hand')]
+
+
+def chs_ziel(sd):
+    sx = 1 if sd == 'L' else -1
+    return [CHS_FUSS['L'][0] + sx * 0.062, CHS_FUSS['L'][1] - 0.175, 0.045]
+
+
+def chs_weit(lean):
+    p = chs_rumpf(1.0, lean)
+    return max(math.dist(joint(p, 'upperarm' + sd), chs_ziel(sd)) for sd in 'LR')
+
+
+CHS_LEAN = _bis(lambda a: CA['_arm_len']('R') + 0.55 * CX['_blen']('handR') - 0.004 - chs_weit(a), 60.0, 125.0)
+
+
+def chs_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = chs_rumpf(e, CHS_LEAN * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        d = np.array(chs_ziel(sd)) - S
+        r = np.linalg.norm(d)
+        a = np.array([sx * 0.13, -0.02, -1.0])
+        a = a / np.linalg.norm(a) * (1 - e) + d / r * e
+        a = a / np.linalg.norm(a)
+        voll = CA['_arm_len'](sd) + 0.55 * CX['_blen']('hand' + sd) - 1e-3
+        p = aok_arm(p, sd, S + a * (voll + (min(voll, r) - voll) * e), a, (-sx * 1.0, 0.0, 0.0), (sx * 0.6, -0.4, 0.3), bis=1.0)
+    return p
+
+
+_CHS, _CHS_SEQ = aok_halten(chs_pose)
+aok_mv('ex-crossbody-hamstring-stretch', _CHS,
+       ('Stand, linker Fuß gekreuzt hinter dem rechten, beide Knie gestreckt; Arme hängen neben dem Körper.',
+        {'U18': 'Der Oberkörper beugt vor, die Hände gleiten an den Beinen nach unten.',
+         'O': 'Fingerspitzen an den linken Zehen; halten, Dehnung hinten am linken Bein.',
+         'D132': 'Langsam aufrichten.'},
+        'Knie gestreckt, Füße.', 'Ruck.'),
+       seq_of(_CHS_SEQ), {'cam': [-3.0, -1.1, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
+       soll={'A': {'knieL': (2, 4), 'knieR': (2, 6)}, 'O': {'knieL': (2, 5), 'knieR': (2, 6)}})
