@@ -4495,3 +4495,37 @@ mv('ex-standing-dumbbell-straight-arm-front-delt-raise-above-head', _FKO,
    props=srh_db('L', 0.24, 0.06, 0.045) + srh_db('R', 0.24, 0.06, 0.045),
    soll={'A': {'ellbogenR': (0, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-20, None, 89), 'tol': 3}},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-20, None, 204), 'tol': 3}}})
+
+
+# ---------- #3340 Aufrechtes Rudern mit Kurzhanteln ----------
+# Wie #3269 mit beiden Armen: Stand hüftbreit, zwei 10-kg-Kurzhanteln quer im Obergriff vor den Oberschenkeln (Köpfe 15 cm
+# auseinander, Griffe 43 cm). Die Ellbogen führen nach außen oben bis Schulterhöhe, die Hanteln gleiten senkrecht 3 cm vor
+# dem Körper bis vor die obere Brust (125 cm), das Handgelenk bleibt unter dem Ellbogen.
+SDU_X = 0.215
+
+
+def sdu_pose(e):
+    e, p = round(e, 4), HP['upr_body']()
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        z0 = S[2] - math.sqrt((CA['_arm_len'](sd) - 1e-4) ** 2 - (DOU_Y - S[1]) ** 2 - (SDU_X - abs(S[0])) ** 2)
+        t = [sx * SDU_X, DOU_Y, z0 + (DOU_TOP - z0) * e]
+        p = CA['arm_exact'](p, sd, t, [sx, 0.25 + 0.25 * e, 0.3 + 0.9 * e])
+        p = dict(p, **{'DB%s%s' % (sd, c): v for c, v in zip('xyz', t)})
+    return p
+
+
+_SDU, _SDU_KEYS = _updown(sdu_pose, 24, 7, 46)
+mv('ex-standing-dumbbell-upright-row', _SDU,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 10-kg-Kurzhanteln im Obergriff quer vor '
+    'den Oberschenkeln (85 cm), 15 cm auseinander, Arme gestreckt.',
+    {'O': 'Ziehen: Ellbogen führen nach außen oben bis auf Schulterhöhe, die Hanteln gleiten dicht am Körper bis vor die '
+          'obere Brust (125 cm); Handgelenke unter den Ellbogen, Schultern unten; kurz halten.',
+     'D68': 'Auf demselben Weg senken, bis die Arme gestreckt sind.'},
+    'Rumpf.',
+    'Ellbogen unten.'),
+   seq_of(_SDU_KEYS), {'cam': [-1.85, -3.2, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=srh_db_quer('DBL', 0.28, 0.08, 0.05) + srh_db_quer('DBR', 0.28, 0.08, 0.05),
+   soll={'A': {'ellbogenR': (0, 6), 'griffR': {'xyz': (-21.5, None, 85), 'tol': 2}},
+         'O': {'griffR': {'xyz': (-21.5, None, 125), 'tol': 1}, 'griffL': {'xyz': (21.5, None, 125), 'tol': 1},
+               'rumpf': (2, 3)}})

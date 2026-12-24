@@ -3994,7 +3994,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-standing-dumbbell-upright-row": {
-  "motion": "m-upright-row-db"
+  "motion": "a-standing-dumbbell-upright-row"
  },
  "ex-standing-elevated-quad-stretch": {
   "motion": "m-quad-elevated"
