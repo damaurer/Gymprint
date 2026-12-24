@@ -118,8 +118,8 @@ const FAILURE_ALIASES: Readonly<Record<string, string>> = {
   host: { '[class]': "'variant-' + variant()" },
 })
 export class CoachChat {
-  /** `page` unter `/coach`, `panel` rechts neben jedem Bildschirm (Desktop). */
-  readonly variant = input<'page' | 'panel'>('page');
+  /** `page` unter `/coach`, `panel` rechts neben jedem Bildschirm (Desktop), `sheet` im Training. */
+  readonly variant = input<'page' | 'panel' | 'sheet'>('page');
   readonly closePanel = output<void>();
 
   protected readonly coach = inject(CoachService);
@@ -157,7 +157,7 @@ export class CoachChat {
 
   private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
   private readonly mic = viewChild<VoiceInput>('mic');
-  private readonly end = viewChild<ElementRef<HTMLElement>>('end');
+  private readonly body = viewChild<ElementRef<HTMLElement>>('body');
   /** Das Ende des Verlaufs ist sichtbar: neue Teile scrollen mit. */
   private stick = true;
 
@@ -226,8 +226,8 @@ export class CoachChat {
     effect(() => {
       this.messages();
       untracked(() => {
-        if (this.stick)
-          queueMicrotask(() => this.end()?.nativeElement.scrollIntoView?.({ block: 'end' }));
+        // Nur den Verlauf scrollen, nie die Seite: die Eingabe bleibt, wo sie ist
+        if (this.stick) queueMicrotask(() => this.scrollToEnd());
       });
     });
 
@@ -254,13 +254,28 @@ export class CoachChat {
 
     afterNextRender(() => {
       const view = this.document.defaultView;
-      const end = this.end()?.nativeElement;
-      if (end && view && 'IntersectionObserver' in view) {
-        const observer = new IntersectionObserver((entries) => {
-          this.stick = entries.some((entry) => entry.isIntersecting);
+      // Mitscrollen, solange das Ende des Verlaufs sichtbar ist: gemessen beim Scrollen des Verlaufs, nicht beim
+      // Wachsen der Antwort (sonst ginge das Mitscrollen mitten im Strom verloren)
+      const body = this.body()?.nativeElement;
+      if (body && view) {
+        const onScroll = () => {
+          this.stick = body.scrollTop + body.clientHeight >= body.scrollHeight - 32;
+        };
+        body.addEventListener('scroll', onScroll, { passive: true });
+        // Wächst der Verlauf (Text, Chips, Karten), bleibt das Ende im Blick
+        const growth =
+          'ResizeObserver' in view
+            ? new ResizeObserver(() => {
+                if (this.stick) this.scrollToEnd();
+              })
+            : null;
+        const list = body.firstElementChild;
+        if (list) growth?.observe(list);
+        growth?.observe(body);
+        this.destroyRef.onDestroy(() => {
+          body.removeEventListener('scroll', onScroll);
+          growth?.disconnect();
         });
-        observer.observe(end);
-        this.destroyRef.onDestroy(() => observer.disconnect());
       }
       // Eingabe über der Tastatur: Abstand aus dem sichtbaren Fensterausschnitt (docs/04 §5.11)
       const viewport = view?.visualViewport;
@@ -279,6 +294,23 @@ export class CoachChat {
           viewport.removeEventListener('scroll', update);
         });
         update();
+      }
+      // Seite: Oberkante des Chats im Dokument, damit er genau den Platz bis unten füllt (Kopfzeile, Statusleiste)
+      if (this.variant() === 'page' && view) {
+        const host = this.host.nativeElement;
+        const measure = () => {
+          const top = host.getBoundingClientRect().top + view.scrollY;
+          host.style.setProperty('--coach-top', `${Math.max(0, Math.round(top))}px`);
+        };
+        view.addEventListener('resize', measure);
+        const observer = 'ResizeObserver' in view ? new ResizeObserver(() => measure()) : null;
+        observer?.observe(this.document.body);
+        this.destroyRef.onDestroy(() => {
+          view.removeEventListener('resize', measure);
+          observer?.disconnect();
+        });
+        measure();
+        this.scrollToEnd();
       }
     });
   }
@@ -434,9 +466,17 @@ export class CoachChat {
     return `${this.format.date(notice.resetAt, 'short')}, ${this.format.date(notice.resetAt, 'time')}`;
   }
 
+  private scrollToEnd(): void {
+    const body = this.body()?.nativeElement;
+    // Das Willkommen beginnt oben; nur ein Verlauf rückt ans Ende
+    if (body && !this.empty()) body.scrollTop = body.scrollHeight;
+  }
+
   /** Mehrzeiliges Feld wächst mit, höchstens etwa sechs Zeilen (Rest per Bildlauf). */
   private grow(field: HTMLTextAreaElement): void {
     field.style.height = 'auto';
-    if (field.scrollHeight) field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
+    // Rahmen mitzählen (border-box), sonst schrumpft das Feld nach dem Senden um ihn und die Eingabe springt
+    const border = field.offsetHeight - field.clientHeight;
+    if (field.scrollHeight) field.style.height = `${Math.min(field.scrollHeight + border, 160)}px`;
   }
 }

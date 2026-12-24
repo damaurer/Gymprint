@@ -1595,7 +1595,12 @@
       "title": "Delete chat?",
       "message": "This chat will be deleted on all your devices. This cannot be undone.",
       "confirm": "Delete"
-    }
+    },
+    "sheet": {
+      "close": "Close chat",
+      "label": "AI coach"
+    },
+    "openInWorkout": "Open AI coach"
   },
   "plan": {
     "field": {

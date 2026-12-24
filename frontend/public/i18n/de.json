@@ -1595,7 +1595,12 @@
       "title": "Chat löschen?",
       "message": "Dieser Chat wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
       "confirm": "Löschen"
-    }
+    },
+    "sheet": {
+      "close": "Chat schließen",
+      "label": "KI-Trainer"
+    },
+    "openInWorkout": "KI-Trainer öffnen"
   },
   "plan": {
     "field": {

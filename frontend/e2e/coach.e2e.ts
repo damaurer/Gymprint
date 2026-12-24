@@ -181,9 +181,13 @@ test.describe('KI-Trainer', () => {
     ]);
     await page.goto('/coach');
     const field = page.getByRole('textbox', { name: 'Nachricht an den Trainer' });
+    const before = await field.boundingBox();
     await field.fill('Wie viele Sätze?');
     await field.press('Enter');
     await expect(page.locator('gp-markdown').getByText('Drei Sätze reichen.')).toBeVisible();
+    // Die Eingabe bleibt am unteren Rand und springt nicht mit der Antwort
+    expect((await field.boundingBox())?.y).toBe(before?.y);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
 
     // Verlauf als Sheet, daraus ein neuer Chat
     await page.getByRole('button', { name: 'Chat-Verlauf' }).click();

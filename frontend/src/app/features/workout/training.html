@@ -9,13 +9,27 @@
   <p class="clock gp-num" role="timer" [attr.aria-label]="'workout.elapsed' | translate">
     {{ elapsed() }}
   </p>
-  @if (voiceShown()) {
-    <gp-voice-indicator />
-  }
+  <div class="top-actions">
+    @if (voiceShown()) {
+      <gp-voice-indicator />
+    }
+    @if (!readOnly()) {
+      <!-- KI-Trainer im Training (ADR 0123): Chat als Sheet, das Training läuft dahinter weiter -->
+      <button
+        gpButton="icon"
+        type="button"
+        data-testid="workout-coach"
+        [attr.aria-label]="'coach.openInWorkout' | translate"
+        (click)="openCoach()"
+      >
+        <gp-icon name="ai" />
+      </button>
+      <button gpButton="secondary" type="button" data-testid="workout-end" (click)="end()">
+        {{ 'workout.end' | translate }}
+      </button>
+    }
+  </div>
   @if (!readOnly()) {
-    <button gpButton="secondary" type="button" data-testid="workout-end" (click)="end()">
-      {{ 'workout.end' | translate }}
-    </button>
     <!-- Gym des Trainings und Hinweis vor dem ersten Satz (#86, TrainingHinweis) -->
     <gp-training-gym
       [name]="gymName()"

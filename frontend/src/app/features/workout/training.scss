@@ -35,9 +35,14 @@
   min-width: 0;
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+}
+
 .plan {
   overflow: hidden;
-  margin: 0;
   font: var(--gp-text-title-m);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -47,7 +52,6 @@
   display: flex;
   align-items: center;
   gap: var(--gp-space-1);
-  margin: 0;
   color: var(--gp-color-text-muted);
   font: var(--gp-text-body-s);
   --gp-icon-size: 16px;
@@ -58,7 +62,6 @@
 }
 
 .clock {
-  margin: 0;
   color: var(--gp-color-text-strong);
   font: var(--gp-text-metric-m);
 }
@@ -83,7 +86,6 @@
   display: grid;
   align-content: start;
   gap: var(--gp-space-2);
-  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -99,7 +101,6 @@
 }
 
 .exercise-head {
-  margin: 0;
   font: inherit;
 }
 
@@ -149,7 +150,6 @@
 .sets {
   display: grid;
   gap: var(--gp-space-1);
-  margin: 0;
   padding: 0;
   list-style: none;
 }
