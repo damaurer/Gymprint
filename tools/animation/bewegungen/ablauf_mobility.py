@@ -1001,3 +1001,40 @@ mv('ex-banded-shoulder-drills', _BSD,
     'Hohlkreuz.'),
    seq_of(_BSD_KEYS), {'cam': [-3.4, -0.6, 1.40], 'target': [0.0, 0.25, 1.05], 'lens': 32}, props=bsd_props(),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- #3050 Brustdehnung mit Händen hinter dem Kopf ----------
+# Finger am Hinterkopf verschränkt, Schultern anfangs vorgezogen. Die Ellbogen schwenken von schräg vorn, so weit der
+# Helm die Unterarme vorbeilässt, nach außen bis hinter die Kopfebene; die Schulterblätter ziehen zusammen.
+BHC_POL = (62.0, 112.0)                          # Ellbogen: Schwenk (0 = vorn, 90 = seitlich)
+BHC_BLATT = (-14.0, 18.0)                        # Schulterblätter vorgezogen, zusammen
+
+
+def bhc_hand(p, sd):
+    h0, h1 = fk(p, ROOT0)['head']
+    sx = 1 if sd == 'L' else -1
+    return [h0[0] + sx * BHC_HAND[0], h0[1] + BHC_HAND[1], h0[2] + BHC_HAND[2]]
+
+
+BHC_HAND = (0.05, 0.160, 0.07)                   # Handmitten gegen das Kopfgelenk: außen, hinten, oben
+
+
+def bhc_pose(e):
+    p = SR['srh_stand']()
+    p = HP['retract'](p, BHC_BLATT[0] + (BHC_BLATT[1] - BHC_BLATT[0]) * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        w = math.radians(BHC_POL[0] + (BHC_POL[1] - BHC_POL[0]) * e)
+        p = bam_arm(p, sd, bhc_hand(p, sd), [sx * math.sin(w), -math.cos(w), 0.25], [-sx * 0.95, 0.15, 0.28],
+                     [0.0, -1.0, 0.0])
+    return p
+
+
+_BHC, _BHC_KEYS = bam_halten(bhc_pose)
+mv('ex-behind-head-chest-stretch', _BHC,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht; Finger am Hinterkopf verschränkt, Ellbogen schräg nach vorn außen.',
+    {'O': 'Die Ellbogen öffnen sich nach außen und hinten bis hinter die Kopfebene, Schulterblätter zusammen; halten.',
+     'D132': 'Langsam zurück nach vorn.'},
+    'Kopf neutral, Rumpf.',
+    'Kopf nach vorn drücken.'),
+   seq_of(_BHC_KEYS), {'cam': [-1.5, -1.9, 2.10], 'target': [0.0, 0.0, 1.35], 'lens': 40},
+   soll={'O': {'rumpf': (-5, 3), 'schulterR': {'xyz': (-14, -6, 145), 'tol': 2}}, 'A': {'rumpf': (4, 3)}})
