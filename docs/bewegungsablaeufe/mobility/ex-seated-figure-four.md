@@ -12,7 +12,7 @@ Vierer-Dehnung im Sitzen: auf der Bank, linker Knöchel auf dem rechten Knie, R�
 
 ## Ausgangsposition
 
-Sitz, Füße flach; linker Knöchel auf dem rechten Knie; linke Hand auf dem linken Knie.
+Sitz, Füße flach; linker Knöchel auf dem rechten Knie; linke Hand auf dem linken Knie, rechte Hand auf dem linken Unterschenkel; rechtes Knie 85° (Bank 44 cm hoch, Schienbein senkrecht).
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 

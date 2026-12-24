@@ -5935,3 +5935,1029 @@ aok_mv('ex-overhead-triceps', _H3154,
          'D132': 'Linke Hand lässt los, beide Arme gehen zurück.'},
         'Rumpf und Becken.', 'Hohlkreuz.'),
        seq_of(_H3154_KEYS), {'cam': [-2.65, 2.65, 1.5], 'target': [0.0, 0.0, 1.05], 'lens': 40})
+
+
+# ---------- #3155 Beckenkippen in die Brücke ----------
+# Rückenlage, Füße flach. Erst rollt nur das Becken ein (8°, die Lende liegt auf), dann folgen Lende, Brust und obere Brust
+# nacheinander, bis die Hüftgelenke 30 cm hoch sind; zurück in umgekehrter Reihenfolge. Schultern, Arme und Füße bleiben am Platz.
+H3155_ROLLE = (('root', 0.0, 1.0), ('spine', 0.18, 0.95), ('chest', 0.42, 0.85), ('upperchest', 0.65, 0.42))
+
+
+def h3155_rumpf(u, w):
+    """u = 0 bis 1: Becken einrollen, 1 bis 2: hochrollen; w = Winkel des Rumpfs oben. Die Schultern bleiben liegen."""
+    from ablauf_lib import turn
+    p = KF['supine'](0.0)
+    s0 = joint(p, 'upperarmR')
+    kipp, t = 8.0 * min(1.0, u), max(0.0, u - 1.0)
+    for n, ab, teil in H3155_ROLLE:
+        v = min(1.0, max(0.0, (t - ab) / (1.0 - ab)))
+        v = v * v * (3 - 2 * v) if ab else t
+        a = kipp + (w * teil - 8.0) * v if n == 'root' else (0.4 * kipp * (1 - v) if n == 'spine' else 0.0) + w * teil * v
+        p = turn(p, [n], -a, 'x')
+    s1 = joint(p, 'upperarmR')
+    return dict(p, dy=p['dy'] + s0[1] - s1[1], dz=p['dz'] + s0[2] - s1[2])
+
+
+H3155_W = _bis(lambda w: joint(h3155_rumpf(2.0, w), 'thighR')[2] - 0.30, 10.0, 50.0)
+
+
+def h3155_pose(u):
+    p = h3155_rumpf(round(u, 4), H3155_W)
+    H = joint(KF['supine'](0.0), 'thighR')
+    t, s_ = CX['_blen']('thighR'), CX['_blen']('shinR')
+    weit = _bis(lambda y: y - math.sqrt(max(0.0, t * t + s_ * s_ - (0.088 - H[2]) ** 2)), 0.1, 0.8)      # Knie 90° in der Ausgangslage
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.10, H[1] - weit, 0.088), (0.0, -0.4, 1.0))
+        p = mob_fuss(p, sd, [sx * 0.05, -1.0, -0.15], [0.0, 0.0, -1.0])
+        S = joint(p, 'upperarm' + sd)
+        lang = CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) - 1e-4
+        h = (S[2] - 0.035) / lang
+        d = [sx * 0.16, -math.sqrt(1 - h * h - 0.16 ** 2), -h]
+        p = aok_arm(p, sd, [S[i] + lang * d[i] for i in range(3)], (sx * 0.12, -1.0, -0.05), (0.0, 0.0, -1.0), (sx * 1.0, 0.0, 0.2), bis=0.0)
+    return p
+
+
+def h3155_keys():
+    """Einrollen 1 s, hochrollen 1,5 s, halten 0,5 s, abrollen 3 s."""
+    def weich(x):
+        return 0.5 - 0.5 * math.cos(math.pi * x)
+    keys = [(f, 'A' if f == 0 else 'K%d' % f, h3155_pose(weich(f / 24))) for f in range(0, 24, 6)]
+    keys += [(f, 'U%d' % f, h3155_pose(1.0 + weich((f - 24) / 36))) for f in range(24, 60, 4)]
+    keys += [(60, 'O', h3155_pose(2.0)), (72, 'O2', h3155_pose(2.0))]
+    keys += [(f, 'D%d' % f, h3155_pose(1.0 + weich((124 - f) / 52))) for f in range(77, 125, 6)]
+    keys += [(f, 'D%d' % f, h3155_pose(weich((144 - f) / 20))) for f in range(129, 144, 5)]
+    return timed(keys, 144)
+
+
+_H3155, _H3155_KEYS = h3155_keys()
+aok_mv('ex-pelvic-tilt-into-bridge', _H3155,
+       ('Rückenlage auf der Matte, Knie 90°, Füße flach hüftbreit, Arme neben dem Körper.',
+        {'U24': 'Zuerst rollt nur das Becken ein, die Lendenwirbelsäule liegt am Boden.',
+         'O': 'Wirbel für Wirbel hochgerollt, bis die Hüfte 30 cm hoch ist, Knie, Hüfte und Schultern auf einer Linie.',
+         'D101': 'Langsam abrollen, vom oberen Rücken bis zum Becken.'},
+        'Füße und Schultern am Boden.', 'Hohlkreuz oben.'),
+       seq_of(_H3155_KEYS), {'cam': [-3.1, -0.5, 0.60], 'target': [0.0, -0.5, 0.25], 'lens': 38},
+       props=[G.matte((0.0, -0.45), 'y')],
+       soll={'A': {'knieR': (90, 3), 'knieL': (90, 3)}, 'O': {'hueftR': (None, None, 30)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3156 Faszienrolle Wadenbeinmuskulatur ----------
+# Stütz rücklings wie #3060, Becken nach rechts gerollt, das rechte Bein liegt gestreckt mit der Außenseite des Unterschenkels
+# auf der Rolle, der linke Fuß steht. Der Körper schiebt sich 46 cm nach hinten; die Rolle rollt halb so weit mit und wandert
+# so 23 cm von unter dem Knie bis über den Außenknöchel.
+H3156_WEG, H3156_X = 0.46, -0.15
+
+
+def h3156_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    y = H3156_WEG * (e - 0.5)
+    haende = {'L': np.array([0.21, 0.48, 0.033]), 'R': np.array([-0.25, 0.48, 0.033])}
+    arm = CX['_blen']('upperarmR') + CX['_blen']('forearmR') - 2e-4
+
+    def rumpf(lean):
+        p = CX['body']((0.0, y, 0.215), lean, head=-10.0)
+        return turn(turn(p, ['root'], -24.0, 'y'), ['spine'], -10.0, 'y')
+    p = rumpf(_bis(lambda x: max(np.linalg.norm(np.array(joint(rumpf(x), 'upperarm' + sd)) - haende[sd]) for sd in 'LR') - arm, -75.0, -15.0))
+    ry = y - 0.55 - 0.5 * H3156_WEG * e
+    H = np.array(joint(p, 'thighR'))
+    z = 2 * CSM_R + 0.048 - 0.012 * e                               # Mitte des Unterschenkels über der Rolle
+    v = np.array([H3156_X - H[0], ry - H[1], z - H[2]])
+    p = aok_bein(p, 'R', H + 0.8495 * v / np.linalg.norm(v), (-1.0, 0.0, 0.25), 15.0)
+    p = aok_bein(p, 'L', (0.17, -0.56, 0.088), (0.25, -0.3, 1.0))
+    p = mob_fuss(p, 'L', [0.15, -1.0, -0.15], [0.0, -0.15, -1.0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, haende[sd], (sx * 0.35, 1.0, -0.10), (0.0, 0.0, -1.0), (sx * 0.3, 1.0, 0.0), bis=0.0)
+    w = ry / CSM_R
+    pts = {'RO': (H3156_X, ry, CSM_R)}
+    for k in range(6):
+        a = w + k * math.pi / 3
+        pts['R%d' % k] = (H3156_X, ry - CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    for n, q in pts.items():
+        p.update({n + c: round(float(q[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+_H3156, _H3156_KEYS = _updown(h3156_pose, 48, 0, 48)
+aok_mv('ex-peroneals-smr', _H3156,
+       ('Stütz rücklings, Hände hinter dem Körper, Becken nach rechts gerollt; die Außenseite des rechten Unterschenkels liegt '
+        'knapp unter dem Knie auf der Faszienrolle, der linke Fuß steht daneben.',
+        {'O': 'Der Körper schiebt sich nach hinten, die Rolle wandert bis über den Außenknöchel.',
+         'D77': 'Zurück, bis die Rolle wieder unter dem Knie liegt.'},
+        'Rumpf fest, Hände und linker Fuß am Platz, rechtes Bein gestreckt.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3156_KEYS), {'cam': [-2.8, -1.5, 0.75], 'target': [0.0, -0.25, 0.30], 'lens': 36},
+       props=[G.matte((0.0, -0.15), laengs='y')] + csm_rolle(), ground='clamp',
+       soll={'A': {'knieR': (0, 8), 'ellbogenR': (8, 9), 'ellbogenL': (8, 9)}, 'O': {'knieR': (0, 8), 'ellbogenR': (8, 9), 'ellbogenL': (8, 9)},
+             'Weg': {'hueftR': ('A', 'O', (0, -46, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3157 Dehnung der Wadenbeinmuskulatur ----------
+# Sitz wie #3042, rechtes Sprunggelenk auf dem linken Knie. Die rechte Hand liegt auf dem Rist und um die Außenkante des
+# Vorfußes; sie dreht die Sohle 30° nach oben (Supination) und streckt den Fuß 10°. Die linke Hand hält den Unterschenkel.
+def h3157_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    from lib import _matrix
+    e = round(e, 4)
+    p = akr_sitz()
+    m = np.array(_matrix('shinR', p['shinR']))
+    k = fk(p, ROOT0)['footR']
+    lang = np.array(k[1]) - np.array(k[0])
+    p = turn_about(p, ['footR'], list(lang), H3157_SINN[0] * 30.0 * e)
+    p = turn_about(p, ['footR'], [float(x) for x in m[:, 0]], H3157_SINN[1] * 10.0 * e)
+    k = fk(p, ROOT0)['footR']
+    F, Z = np.array(k[0]), np.array(k[1])
+    zehen = (Z - F) / np.linalg.norm(Z - F)
+    f0, f1 = np.array(_matrix('footR', 0.0)), np.array(_matrix('footR', p['footR']))
+    R = f1 @ f0.T
+    sohle, aussen = R @ np.array([0, 0, -1.0]), R @ np.array([-1.0, 0, 0])        # Richtungen des Fußes aus der Ruhelage
+    sohle = sohle - (sohle @ zehen) * zehen
+    sohle /= np.linalg.norm(sohle)
+    KR = np.array(joint(p, 'shinR'))                          # linke Hand weiter zum Knie, damit der Fuß frei bleibt
+    s_ = (F - KR) / np.linalg.norm(F - KR)
+    oben = np.array([0.0, 0.0, 1.0]) - s_[2] * s_
+    p = aok_arm(p, 'L', KR + 0.60 * (F - KR) + 0.058 * oben, -0.45 * s_ + np.array([0.0, -1.0, -0.2]), -oben, (1.0, 0.5, -0.3))
+    return aok_arm(p, 'R', F + 0.115 * zehen - 0.046 * sohle + 0.012 * aussen, aussen + 0.25 * zehen + 0.15 * sohle, sohle, (-1.0, 0.3, -0.5))
+
+
+H3157_SINN = (1.0, 1.0)
+_H3157, _H3157_KEYS = mob_halten(h3157_pose)
+aok_mv('ex-peroneals-stretch', _H3157,
+       ('Aufrechter Sitz auf dem Stuhl, linker Fuß flach; das rechte Sprunggelenk liegt auf dem linken Knie. Linke Hand hält den '
+        'Unterschenkel, rechte Hand den Vorfuß.',
+        {'U21': 'Die rechte Hand dreht die Fußsohle nach innen oben und zieht die Zehen leicht nach unten.',
+         'O': 'Sohle 30° gedreht; halten, Dehnung außen am Unterschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Unterschenkel, Knie, Rumpf.', 'Ruckartig ziehen.'),
+       seq_of(_H3157_KEYS), {'cam': [1.75, -1.95, 1.05], 'target': [0.02, -0.18, 0.80], 'lens': 60},
+       props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'O': {'knieL': (90, 4), 'rumpf': (4, 4)}})
+
+
+# ---------- #3158 Tauben-Pose ----------
+# Aus dem Vierfüßlerstand gleitet das rechte Knie nach hinten, bis das Bein liegt. Das linke Bein schwingt unter dem Körper
+# nach vorn, der Unterschenkel legt sich quer vor das Becken: Knie links außen, Sprunggelenk vor der rechten Hüfte. Die Hüfte
+# sinkt von 50 auf 20 cm, der Rumpf auf die Unterarme (Ellbogen unter den Schultern).
+H3158_ENDE = (0.20, (-0.07, -0.23, 0.060), 0.060)                          # Hüfte, linkes Sprunggelenk, linkes Knie
+
+
+def h3158_mitte(a, b, t):
+    """Fußlage zwischen a und b auf dem kürzesten Weg."""
+    import numpy as np
+    from ablauf_lib import turn_about
+    from lib import _matrix
+    R = np.array(_matrix('footL', b)) @ np.array(_matrix('footL', a)).T
+    w = math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(R) - 1) / 2))))
+    achse = [R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]
+    return b if w < 0.1 or t >= 1 else turn_about({'footL': a}, ['footL'], achse, w * t)['footL']
+
+
+def h3158_pose(e):
+    import numpy as np
+    from lib import torso
+    e = round(e, 4)
+    ober, unter, fuss_l = CX['_blen']('thighL'), CX['_blen']('shinL'), np.array(H3158_ENDE[1])
+    g = min(1.0, e / 0.75)
+    g = g * g * (3 - 2 * g)
+    hz = 0.05 + ober - 2e-4 + (H3158_ENDE[0] - 0.05 - ober) * e ** 1.6
+    schulter = CX['_blen']('upperarmL') + 0.066
+
+    def rumpf(lean, z):
+        w = [lean, lean - 1.0 * e, lean + 2.0 * e, lean + 4.0 * e, lean + 5.0, lean + 12.0 + 6.0 * e]
+        t = dict(torso(w[0], spine=w[1], chest=w[2], head=w[5]), upperchest=w[3], neck=w[4], dx=0.0, dy=0.0, dz=0.0)
+        m = [(joint(t, 'thighL')[i] + joint(t, 'thighR')[i]) / 2 for i in range(3)]
+        return dict(t, dx=-m[0], dy=-m[1], dz=z - m[2])
+    ende = _bis(lambda x: schulter - joint(rumpf(x, hz if e == 1 else H3158_ENDE[0]), 'upperarmL')[2], 50.0, 100.0)
+    p = rumpf(81.0 + (ende - 81.0) * e, hz)
+    H = np.array(joint(p, 'thighR'))                                        # rechts: Knie gleitet am Boden nach hinten
+    ky = math.sqrt(max(0.0, ober ** 2 - (H[2] - 0.05) ** 2))
+    K = np.array([H[0], H[1] + ky, 0.05])
+    p['thighR'] = dir_to('thighR', K - H)
+    p['shinR'] = dir_to('shinR', [0.0, 1.0, 0.0])
+    p = mob_fuss(p, 'R', [0.0, 1.0, -0.12], [0.0, 0.0, 1.0])
+    H = np.array(joint(p, 'thighL'))
+    a0 = np.array([0.09, unter, 0.05])
+    A_ = a0 + g * (fuss_l - a0) + np.array([0.03 * math.sin(math.pi * g), 0.0, 0.16 * math.sin(math.pi * g)])
+    n = (A_ - H) / np.linalg.norm(A_ - H)                                    # Knie auf dem Kreis um Hüfte – Sprunggelenk
+    vor = np.array([1.2 * g, -1.0, 0.0])
+    ab = np.array([0.0, 0.0, -1.0])
+    pole = (1 - g) * np.array([0.0, -1.0, -1.0]) + g * vor
+
+    def knie(k):
+        q = aok_bein(p, 'L', A_, pole + k * ab, 80.0 - 45.0 * g)
+        return q, joint(q, 'shinL')[2]
+    k = 0.0
+    kz = H3158_ENDE[2] + 0.04 * math.sin(math.pi * g)                         # unterwegs streift das Knie den Boden nicht
+    if knie(0.0)[1] < kz or e == 1.0:
+        k = _bis(lambda x: kz - knie(x)[1], -3.0, 3.0)
+    p = knie(k)[0]
+    f = max(0.0, min(1.0, (e - 0.2) / 0.4))                                            # der Fuß dreht unterwegs auf die Außenkante
+    if f:
+        s_ = np.array(joint(p, 'footL')) - np.array(joint(p, 'shinL'))
+        s_ /= np.linalg.norm(s_)
+        vorn = np.array([s_[1], -s_[0], 0.0])
+        vorn = vorn if vorn[1] < 0 else -vorn
+        z = p['footL']
+        q = mob_fuss(p, 'L', 0.75 * s_ + 0.65 * vorn + np.array([0, 0, -0.03]), 0.65 * s_ - 0.75 * vorn)
+        p['footL'] = h3158_mitte(z, q['footL'], f)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        h0 = np.array([sx * 0.165, -0.46, 0.033])
+        S1 = np.array(joint(rumpf(ende, H3158_ENDE[0]), 'upperarm' + sd))
+        h1 = np.array([sx * 0.17, S1[1] - CX['_blen']('forearm' + sd) + 0.004, 0.045])
+        W = h0 + e * (h1 - h0) + np.array([0.0, 0.0, 0.03 * math.sin(math.pi * e)])
+        p = aok_arm(p, sd, W, (0.0, -1.0, -0.12 + 0.02 * e), (0.0, 0.0, -1.0), (sx * 0.25 * (1 - e), 0.6, -1.0 * e), bis=0.0)
+    return p
+
+
+_H3158, _H3158_KEYS = mob_halten(h3158_pose)
+aok_mv('ex-pigeonpose', _H3158,
+       ('Vierfüßlerstand auf der Matte: Hände unter den Schultern, Knie unter den Hüften.',
+        {'U21': 'Das linke Knie schwingt nach vorn außen, das rechte Bein gleitet gestreckt nach hinten.',
+         'O': 'Linker Unterschenkel liegt quer vor dem Becken, Hüfte 20 cm hoch, Oberkörper auf den Unterarmen; halten, Dehnung im '
+              'linken Gesäß.',
+         'D132': 'Langsam zurück in den Vierfüßlerstand.'},
+        'Becken gerade.', 'Becken kippt zur Seite.'),
+       seq_of(_H3158_KEYS), {'cam': [2.2, -2.5, 1.10], 'target': [0.0, 0.0, 0.30], 'lens': 34, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.0), 'y')], ground='clamp',
+       soll={'A': {'hueftR': (None, None, 50)}, 'O': {'hueftR': (None, None, 20), 'knieR': (20, 6), 'becken_quer': (0, 3)}})
+
+
+# ---------- #3159 Piriformis-Faszienrolle ----------
+# Wie #3092, Körper 20° zur rechten Seite gekippt, Gewicht auf der rechten Gesäßhälfte. Der Körper schiebt sich 16 cm nach
+# hinten, die Rolle rollt 8 cm mit und wandert so 8 cm von der Gesäßmitte zur Hüfte.
+H3159_X = -0.06
+
+
+def h3159_pose(e):
+    import numpy as np
+    from lib import tilt
+    e = round(e, 4)
+    y = 0.06 + 0.16 * e
+    p = tilt(CX['body']((0.0, y, 0.232), FRG_LEAN, head=-12.0), gy=-20.0)
+    m = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    p = dict(p, dx=p.get('dx', 0.0) - m[0], dy=p['dy'] + y - m[1], dz=p['dz'] + 0.232 - m[2])
+    p = aok_bein(p, 'L', (0.12, FRG_FUSS, 0.088), (0.0, -0.3, 1.0))
+    p = mob_fuss(p, 'L', [0.05, -1.0, -0.15], [0.0, -0.15, -1.0])
+    H, K = np.array(joint(p, 'thighL')), np.array(joint(p, 'shinL'))
+    t = (K - H) / np.linalg.norm(K - H)
+    oben = np.cross([1.0, 0, 0], t)
+    oben = oben if oben[2] > 0 else -oben
+    p = aok_bein(p, 'R', K - 0.045 * t + 0.105 * oben + np.array([0.035, 0, 0]), (-1.0, -0.35, 0.10), 10.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p = aok_arm(p, sd, (sx * 0.24 - 0.09, FRG_HAND + 0.02, 0.033), (sx * 0.35, 1.0, -0.10), (0.0, 0.0, -1.0),
+                    (sx * 0.5, 1.0, 0.0), bis=0.0)
+    ry = 0.10 + 0.08 * e
+    pts = {'RO': (H3159_X, ry, CSM_R)}
+    for k in range(6):
+        a = ry / CSM_R + k * math.pi / 3
+        pts['R%d' % k] = (H3159_X, ry - CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    for n, v in pts.items():
+        p.update({n + c: round(float(v[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+_H3159, _H3159_KEYS = _updown(h3159_pose, 48, 0, 48)
+aok_mv('ex-piriformis-smr', _H3159,
+       ('Sitz auf der quer liegenden Faszienrolle, Körper 20° nach rechts gekippt, Hände hinter dem Körper auf der Matte; linker '
+        'Fuß flach, rechtes Sprunggelenk auf dem linken Knie, Gewicht auf der rechten Gesäßhälfte.',
+        {'O': 'Der Körper schiebt sich ein kleines Stück nach hinten, die Rolle wandert 8 cm zur Hüfte.',
+         'D77': 'Zurück, bis die Rolle wieder unter der Gesäßmitte liegt.'},
+        'Rumpf fest, Hände und linker Fuß am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3159_KEYS), {'cam': [-2.6, -1.5, 0.80], 'target': [0.0, 0.05, 0.38], 'lens': 38},
+       props=[G.matte((0.0, 0.0), laengs='y')] + csm_rolle(), ground='clamp',
+       soll={'Weg': {'hueftR': ('A', 'O', (0, -16, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3160 Plantarflexions-Dehnung mit Widerstandsband ----------
+# Sitz, rechtes Bein gestreckt auf der Ferse. Das Band liegt über dem Fußrücken, läuft beidseits unter die Ferse und von dort zu
+# den Händen: So zieht es die Ferse zum Körper und die Zehen nach unten. Die Hände gehen mit, das Band bleibt gespannt.
+H3160_BAND = {'RL': (-0.068, -0.045, 0.062), 'RR': (-0.142, -0.045, 0.050),       # Fußrücken innen und außen (Ruhepose)
+              'KL': (-0.066, 0.035, 0.022), 'KR': (-0.128, 0.035, 0.022),         # unter dem Knöchel
+              'FL': (-0.076, 0.070, 0.000), 'FR': (-0.114, 0.070, 0.000)}         # unter der Ferse
+
+
+def h3160_pose(e):
+    import numpy as np
+    from ablauf_lib import carried
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.105), -4.0, head=8.0)
+    H = joint(p, 'thighL')
+    p = aok_bein(p, 'L', [H[0] + 0.05, H[1] - 0.44, 0.088], (0.15, -0.3, 1.0))
+    p = mob_fuss(p, 'L', [0.10, -1.0, -0.15], [0.0, 0.0, -1.0])
+    H = np.array(joint(p, 'thighR'))
+    p = aok_bein(p, 'R', [H[0] - 0.03, H[1] - math.sqrt(CBS_BEIN_L ** 2 - 0.0009 - (H[2] - 0.078) ** 2), 0.078], (0.0, 0.0, 1.0))
+    w = math.radians(82.0 - 45.0 * e)                       # Zehen über der Waagrechten
+    p = mob_fuss(p, 'R', [-0.10, -math.cos(w), math.sin(w)], [0.0, -math.sin(w), -math.cos(w)])
+    for n, r in H3160_BAND.items():
+        for c, v in zip('xyz', carried(p, 'footR', r)):
+            p[n + c] = round(float(v), 4)
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = np.array([-0.09 + sx * 0.155, -0.30 + 0.09 * e, 0.27 + 0.02 * e])
+        d = np.array([p['F%s%s' % (sd, c)] for c in 'xyz']) - g
+        d /= np.linalg.norm(d)
+        p = aok_arm(p, sd, g, d + np.array([0.0, 0.0, 0.25]), (-sx * 1.0, 0.0, 0.0), (sx * 0.5, 1.0, -0.2))
+        p['faust' + sd] = 1.0
+    return p
+
+
+def h3160_props():
+    from lib import _skeleton
+    farbe, out = SR['BFB_BAND'], []
+    for a, b in (('RL', 'RR'), ('RL', 'KL'), ('KL', 'FL'), ('FL', 'FR'), ('FR', 'KR'), ('KR', 'RR')):
+        out.append(dict(G.rohr('p:' + a, 'p:' + b, 0.008, farbe), frei=True))
+    for sd in 'LR':
+        h0, u, q = griffseite._griffachse(sd)
+        m = h0 + 0.45 * (_skeleton()['hand' + sd]['tail'] - h0)
+        out.append(G.rohr(on('hand' + sd, [float(v) for v in m - 0.055 * q]), on('hand' + sd, [float(v) for v in m + 0.055 * q]),
+                          0.012, farbe))
+        out.append(dict(G.rohr(on('hand' + sd, [float(v) for v in m]), 'p:F' + sd, 0.008, farbe), frei=True))
+    return out
+
+
+_H3160, _H3160_KEYS = aok_halten(h3160_pose)
+aok_mv('ex-plantarflexion-stretch-with-band', _H3160,
+       ('Sitz auf der Matte, rechtes Bein gestreckt, Zehen nach oben, linker Fuß aufgestellt; Band über dem rechten Fußrücken '
+        'und unter der Ferse durch, je ein Ende in jeder Hand.',
+        {'U18': 'Der Fuß streckt sich, die Hände ziehen das Band nach hinten.',
+         'O': 'Zehen 45° nach unten; halten, Dehnung vorn am Sprunggelenk.',
+         'D132': 'Langsam zurück, bis die Zehen wieder nach oben zeigen.'},
+        'Rechtes Knie gestreckt, Rumpf.', 'Ruck.'),
+       seq_of(_H3160_KEYS), {'cam': [-2.7, -1.35, 0.75], 'target': [0.0, -0.40, 0.33], 'lens': 34, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.35), 'y')] + h3160_props(),
+       soll={'A': {'knieR': (0, 3), 'rumpf': (-4, 4)}, 'O': {'knieR': (0, 3), 'rumpf': (-4, 4)},
+             'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3161 Dehnung des hinteren Schienbeinmuskels ----------
+# Sitz auf dem Stuhl wie #3040, rechtes Sprunggelenk auf dem linken Knie. Die linke Hand hält den Unterschenkel, die rechte den
+# Vorfuß: Die Sohle dreht 20° nach außen (hier: nach unten), die Zehen gehen 15° zum Schienbein.
+def h3161_pose(e):
+    import numpy as np
+    from ablauf_lib import carried
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.535), H3161_LEAN, head=H3161_LEAN + 12.0)
+    p = CX['ankle_to'](p, 'L', [0.10, -0.43, 0.088], pole=(0.0, -1.0, 0.3))
+    p = mob_fuss(p, 'L', [0.08, -1.0, -0.15], [0.0, 0.0, -1.0])
+    K = joint(p, 'shinL')
+    p = ankle_adg(p, 'R', joint(p, 'thighR'), [K[0] + 0.065, K[1] + 0.05, K[2] + 0.105], [-1.0, -0.35, 0.15])
+    k, a = np.array(joint(p, 'shinR')), np.array(joint(p, 'footR'))
+    s_ = (a - k) / np.linalg.norm(a - k)
+    d = np.array([0.0, -1.0, 0.0]) - (np.array([0.0, -1.0, 0.0]) @ s_) * s_
+    d /= np.linalg.norm(d)
+    innen = np.cross(d, s_)                                  # Großzehenseite, hier oben
+    innen = innen if innen[2] > 0 else -innen
+    w, r = math.radians(-10.0 + 25.0 * e), math.radians(20.0 * e)
+    zehen = math.cos(w) * d - math.sin(w) * s_               # zum Schienbein hin
+    sohle = math.cos(w) * s_ + math.sin(w) * d
+    sohle = math.cos(r) * sohle - math.sin(r) * innen        # Sohle nach außen (von der Großzehenseite weg)
+    p = mob_fuss(p, 'R', zehen, sohle)
+    oben = -np.cross(zehen, sohle)
+    oben = oben if oben[2] > 0 else -oben
+    b = np.array(carried(p, 'footR', (-0.125, -0.105, 0.030)))
+    p = aok_arm(p, 'R', b + 0.052 * oben - 0.012 * sohle, 0.95 * sohle + 0.25 * zehen + 0.10 * oben, -oben, (-1.0, 0.2, -0.1))
+    p['faustR'] = 0.55
+    g = a + 0.30 * (k - a)
+    p = aok_arm(p, 'L', [g[0], g[1] - 0.005, g[2] + 0.050], (-0.75, -0.65, -0.15), (0.0, -0.2, -1.0), (1.0, 0.4, -0.2))
+    return dict(p, faustL=0.4)
+
+
+H3161_LEAN = 14.0
+
+_H3161, _H3161_KEYS = aok_halten(h3161_pose)
+aok_mv('ex-posterior-tibialis-stretch', _H3161,
+       ('Sitz auf dem Stuhl, linker Fuß flach; rechter Knöchel auf dem linken Knie, linke Hand hält den Unterschenkel, rechte '
+        'Hand den Vorfuß.',
+        {'U18': 'Die rechte Hand dreht die Sohle nach außen und zieht die Zehen zum Schienbein.',
+         'O': 'Sohle 20° nach außen gedreht, Zehen hochgezogen; halten, Dehnung innen hinten am Unterschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Unterschenkel.', 'Ruckartig.'),
+       seq_of(_H3161_KEYS), {'cam': [-0.9, -2.5, 1.35], 'target': [0.0, -0.2, 0.68], 'lens': 40}, props=G.stuhl_vorn((0.0, 0.17)),
+       soll={'A': {'knieL': (90, 6)}, 'O': {'knieL': (90, 6)}, 'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3162 Pyramide mit Gymnastikball ----------
+# Stand 80 cm hinter dem Ball, Beine gestreckt. Der Ball rollt 25 cm nach vorn, die Hände bleiben an derselben Stelle des Balls
+# und wandern mit seiner Drehung von hinten oben auf den Scheitel. Die Hüfte folgt aus den gestreckten Armen.
+H3162_R, H3162_Y, H3162_W, H3162_LEAN = 0.325, (-0.80, -1.05), -34.0, (74.0, 97.0)
+H3162_EXP = 2.0                                  # erst rollen, dann sinken: Die Hüfte pendelt kaum
+
+
+def h3162_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    y = H3162_Y[0] + (H3162_Y[1] - H3162_Y[0]) * e
+    w = math.radians(H3162_W) + (H3162_Y[0] - y) / H3162_R
+    n = np.array([0.0, -math.sin(w), math.cos(w)])           # vom Ballmittelpunkt zur Hand
+    t = np.array([0.0, -math.cos(w), -math.sin(w)])          # am Ball entlang nach vorn
+    lean = H3162_LEAN[0] + (H3162_LEAN[1] - H3162_LEAN[0]) * e ** H3162_EXP
+    griff = {sd: np.array([sx * 0.13, y, H3162_R]) + math.sqrt((H3162_R + 0.022) ** 2 - 0.13 ** 2) * n
+             for sd, sx in (('L', 1), ('R', -1))}
+    lang = CX['_blen']('upperarmR') + CX['_blen']('forearmR') - 0.004
+
+    def rumpf(hy):
+        z = 0.088 + math.sqrt((WDW_BEIN - 0.001) ** 2 - hy * hy)
+        return CX['body']((0.0, hy, z), lean, head=lean - 4.0 + 16.0 * e)
+
+    def weit(hy):
+        W = griff['R'] - 0.45 * CX['_blen']('handR') * t
+        return math.dist(joint(rumpf(hy), 'upperarmR'), W) - lang
+    p = rumpf(_bis(weit, -0.14, 0.30))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, [sx * 0.11, 0.0, 0.088], (0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+        nn = griff[sd] - np.array([0.0, y, H3162_R])
+        p = aok_arm(p, sd, griff[sd], t + np.array([sx * 0.10, 0.0, 0.0]), -nn, (sx * 1.0, 0.0, -0.4))
+    return dict(p, BMx=0.0, BMy=round(y, 4), BMz=H3162_R)
+
+
+_H3162, _H3162_KEYS = aok_halten(h3162_pose)
+aok_mv('ex-pyramid', _H3162,
+       ('Stand hüftbreit 80 cm hinter dem Gymnastikball (Ø 65 cm), Beine gestreckt, Rücken gerade vorgeneigt, beide Hände auf '
+        'dem Ball.',
+        {'U18': 'Der Ball rollt nach vorn, die Hüfte bleibt hoch, der Oberkörper sinkt.',
+         'O': 'Oberkörper fast waagrecht, Kopf zwischen den Armen; halten, Dehnung in Schultern und Rückseite der Beine.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Beine gestreckt, Füße am Platz.', 'Hohlkreuz.'),
+       seq_of(_H3162_KEYS), {'cam': [-3.4, -0.6, 0.90], 'target': [0.0, -0.55, 0.60], 'lens': 32},
+       props=[{'t': 'ball', 'r': H3162_R, 'pt': 'BM', 'color': '#7C8494'}],
+       soll={'A': {'knieR': (0, 5), 'rumpf': (77, 5), 'ellbogenR': (0, 14)},
+             'O': {'knieR': (0, 5), 'rumpf': (101, 5), 'ellbogenR': (0, 14)}, 'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3163 Quadrizepsdehnung ----------
+# Stand vor der Wand, linke Hand daran. Die rechte Ferse geht um das Knie zum Gesäß, die rechte Hand fasst unterwegs den Fußrücken
+# und zieht die letzten Grad; das Knie bleibt neben dem linken.
+H3163_W, H3163_GRIFF, H3163_WAND = (5.0, 138.0, 149.0), 0.72, 0.50
+
+
+def h3163_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    b = min(1.0, e / H3163_GRIFF)
+    b = b * b * (3 - 2 * b)
+    zug = max(0.0, (e - H3163_GRIFF) / (1 - H3163_GRIFF))
+    p = SR['srh_stand']()
+    p = HP['retract'](p, 8.0 * b)
+    p = aok_arm(p, 'L', (0.16, -H3163_WAND + 0.020, 1.32), (0.05, -0.13, 1.0), (0.0, -1.0, 0.0), (0.45, 0.2, -1.0))
+    w = math.radians(H3163_W[0] + (H3163_W[1] - H3163_W[0]) * b + (H3163_W[2] - H3163_W[1]) * zug)
+    s_, rist = np.array([0.0, math.sin(w), -math.cos(w)]), np.array([0.0, -math.cos(w), -math.sin(w)])
+    K0 = np.array(joint(p, 'shinR'))
+    H = np.array(joint(p, 'thighR'))
+    v = np.array([-0.095, 0.0 * b + K0[1] * (1 - b), K0[2]]) - H
+    K = H + CX['_blen']('thighR') * v / np.linalg.norm(v)
+    if b:
+        q = aok_bein(p, 'R', K + CX['_blen']('shinR') * s_, np.array([0.0, -1.0, 0.0]) if w < 1.5 else np.array([0.0, -1.0, -0.6]))
+        a = math.radians(90.0 * min(1.0, 1.6 * b))           # Fuß streckt beim Anheben
+        zehen = math.cos(a) * rist + math.sin(a) * s_ + 0.12 * rist * b
+        p = mob_fuss(q, 'R', zehen, np.cross([1.0, 0.0, 0.0], zehen) * -1.0)
+    A_, S = np.array(joint(p, 'footR')), np.array(joint(p, 'upperarmR'))
+    fuss = A_ + 0.060 * s_ + 0.056 * rist
+    ruhe = np.array([S[0] - 0.045, S[1] - 0.02, S[2] - 0.60])
+    bogen = math.sin(math.pi * b)
+    ziel = (1 - b) * ruhe + b * fuss + np.array([-0.10, 0.05, 0.0]) * bogen
+    h = (1 - b) * np.array([0.0, -0.05, -1.0]) + b * np.array([0.55, 0.45, -0.70])
+    f = (1 - b) * np.array([1.0, 0.0, 0.0]) - b * rist
+    p = aok_arm(p, 'R', ziel, h, f, (-0.5, 1.0, 0.0))
+    return dict(p, faustR=round(0.15 + 0.5 * max(0.0, (b - 0.7) / 0.3), 3))
+
+
+_H3163, _H3163_KEYS = mob_halten(h3163_pose)
+aok_mv('ex-quad-stretch', _H3163,
+       ('Stand vor der Wand, Füße hüftbreit, Knie locker, Rumpf aufrecht; linke Hand an der Wand, rechter Arm hängt.',
+        {'U21': 'Die rechte Ferse geht zum Gesäß, die rechte Hand fasst den Fußrücken.',
+         'O': 'Ferse am Gesäß, rechtes Knie neben dem linken nach unten; halten, Dehnung vorn am rechten Oberschenkel.',
+         'D132': 'Lösen, Fuß langsam zurück auf den Boden.'},
+        'Standbein, Oberkörper aufrecht, Hand an der Wand.', 'Knie wandert nach vorn; Hohlkreuz.'),
+       seq_of(_H3163_KEYS), {'cam': [-3.4, 0.35, 0.90], 'target': [0.0, -0.05, 0.88], 'lens': 36}, props=wdw_wand(H3163_WAND),
+       soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3), 'knieR': (149, 4)}, 'Weg': {'knieR': ('A', 'O', (None, 0, None))}})
+
+
+# ---------- #3164 Quadrizeps-Faszienrolle ----------
+# Unterarmstütz, Rolle quer unter beiden Oberschenkeln. Die Ellbogen bleiben fest, der Körper schiebt sich 46 cm zum Kopf, die
+# Rolle rollt halb so weit mit und wandert so 23 cm von unter der Hüfte bis über die Knie. Die Füße schweben.
+H3164_WEG, H3164_T, H3164_ELL = 0.46, (0.10, 0.33), -0.445
+
+
+def h3164_pose(e):
+    import numpy as np
+    from lib import tilt
+    e = round(e, 4)
+    hy, t, steig = 0.5 * H3164_WEG - H3164_WEG * e, H3164_T[0] + (H3164_T[1] - H3164_T[0]) * e, -0.05
+    hz = 2 * CSM_R + 0.080 - 0.022 * e - steig * t
+    ell = {'L': [0.18, H3164_ELL, 0.05], 'R': [-0.18, H3164_ELL, 0.05]}
+
+    def rumpf(lean):
+        return CX['body']((0.0, hy, hz), lean, head=lean - 24.0)
+
+    def weit(lean):
+        return math.dist(joint(rumpf(lean), 'upperarmR'), ell['R']) - CX['_blen']('upperarmR')
+    p = rumpf(_bis(lambda x: -weit(x), 45.0, 95.0))
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = np.array(joint(p, 'thigh' + sd))
+        v = np.array([sx * 0.02, 1.0, steig])
+        p = aok_bein(p, sd, H + 0.8495 * v / np.linalg.norm(v), (0.0, 0.0, -1.0), 55.0)
+        S, l = np.array(joint(p, 'upperarm' + sd)), CX['_blen']('forearm' + sd)
+        p = aok_arm(p, sd, (ell[sd][0] - sx * 0.05, H3164_ELL - math.sqrt(l * l - 0.0025 - 0.016 ** 2), 0.034), (-sx * 0.10, -1.0, -0.06),
+                    (0.0, 0.0, -1.0), np.array(ell[sd]) - S, bis=0.0)
+    ry = hy + t
+    w = ry / CSM_R
+    pts = {'RO': (0.0, ry, CSM_R)}
+    for k in range(6):
+        a = w + k * math.pi / 3
+        pts['R%d' % k] = (0.0, ry - CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    for n, v in pts.items():
+        p.update({n + c: round(float(v[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+_H3164, _H3164_KEYS = _updown(h3164_pose, 48, 0, 48)
+aok_mv('ex-quadriceps-smr', _H3164,
+       ('Unterarmstütz auf der Matte, Beine gestreckt; Faszienrolle quer unter beiden Oberschenkeln knapp unter der Hüfte.',
+        {'U29': 'Der Körper schiebt sich über den festen Ellbogen zum Kopf, die Rolle wandert zu den Knien.',
+         'O': 'Rolle 12 cm über den Knien.',
+         'D77': 'Zurück, bis die Rolle wieder unter der Hüfte liegt.'},
+        'Rumpf fest, Ellbogen am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3164_KEYS), {'cam': [-3.1, -0.3, 0.60], 'target': [0.0, 0.05, 0.25], 'lens': 32, 'knoechel': (0.05, 0.03)}, ground='clamp',
+       props=[G.matte((0.0, 0.0), 'y')] + csm_rolle(),
+       soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)},
+             'Weg': {'hueftR': ('A', 'O', (0, 46, None)), 'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3165 Beinheben nach hinten ----------
+# Stand hinter dem Stuhl, beide Hände oben auf der Lehne (90 cm), Rumpf 10° vor. Das gestreckte rechte Bein hebt 30° gegen die
+# Senkrechte nach hinten; das Sprunggelenk läuft auf dem Kreis um die Hüfte und steht oben 20 cm hoch.
+H3165_LEHNE = -0.44
+
+
+def h3165_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    p = CX['stand'](10.0, {'L': (0.09, 0.0), 'R': (-0.09, 0.0)}, 3.0, knee_leg='L')
+    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    A_, H = np.array(joint(p, 'footR')), np.array(joint(p, 'thighR'))
+    v = A_ - H
+    w = math.atan2(v[1], -v[2]) * (1 - e) + math.radians(30.0) * e
+    r = math.hypot(v[1], v[2]) * (1 - e) + math.sqrt(WDW_BEIN ** 2 - v[0] ** 2) * e
+    p = aok_bein(p, 'R', H + np.array([v[0], r * math.sin(w), -r * math.cos(w)]), (0.0, -1.0, 0.0))
+    p['footR'] = dir_to('footR', [0.0, -0.989, -0.148])
+    p = turn_about(p, ['footR'], [1.0, 0.0, 0.0], 45.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, (sx * 0.17, H3165_LEHNE, 0.925), (0.0, -1.0, -0.22), (0.0, 0.10, -1.0), (sx * 0.8, 0.6, -0.5))
+        p['faust' + sd] = 0.35
+    return p
+
+
+_H3165, _H3165_KEYS = _updown(h3165_pose, 24, 10, 24)
+aok_mv('ex-rear-leg-raises', _H3165,
+       ('Stand hinter dem Stuhl, beide Hände oben auf der Lehne, Oberkörper 10° vor, Füße nebeneinander.',
+        {'O': 'Das rechte Bein ist gestreckt 30° nach hinten gehoben, Gesäß angespannt; kurz halten.',
+         'D44': 'Langsam senken, bis der Fuß wieder neben dem Standbein steht.'},
+        'Becken gerade, Oberkörper, Standbein.', 'Hohlkreuz; Becken dreht auf.'),
+       seq_of(_H3165_KEYS), {'cam': [-3.4, 0.0, 0.80], 'target': [0.0, 0.0, 0.82], 'lens': 32},
+       props=G.stuhl_vorn((0.0, H3165_LEHNE)),
+       soll={'A': {'rumpf': (10, 3), 'knieL': (3, 4)}, 'O': {'rumpf': (10, 3), 'knieR': (0, 3), 'knieL': (3, 4)},
+             'Weg': {'knoechelR': ('A', 'O', (0, -44, 11)), 'hueftR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3166 Rhomboiden-Faszienrolle ----------
+# Rückenlage auf der Rolle (Ø 15 cm, 45 cm lang), Hüftgelenke 25 cm hoch, Füße fest, Arme vor der Brust gekreuzt. Der Körper
+# schiebt sich 24 cm zu den Füßen; die Rolle rollt halb so weit mit und wandert so 12 cm vom unteren zum oberen Rand der
+# Schulterblätter.
+H3166_HZ, H3166_FUSS, H3166_RUECKEN = 0.25, 0.71, ((0.113, 1.185), (0.122, 1.305))   # Rücken in Ruhe (hinten, hoch)
+
+
+def h3166_pose(e):
+    import numpy as np
+    from ablauf_lib import carried, turn
+    from lib import _matrix, tilt
+    e = round(e, 4)
+    stelle = [0.0] + [a + (b - a) * e for a, b in zip(*H3166_RUECKEN)]
+
+    def rumpf(g):
+        p = dict(tilt(CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0), gx=-g), dx=0.0, dy=0.0, dz=0.0)
+        H = joint(p, 'thighR')
+        return dict(p, dy=-0.24 * e - H[1], dz=H3166_HZ - H[2])
+    p = rumpf(_bis(lambda g: carried(rumpf(g), 'chest', stelle)[2] - 2 * BLR_R, 70.0, 110.0))
+    ry = carried(p, 'chest', stelle)[1]
+    p = turn(turn(p, ['neck', 'head'], 14.0, 'x'), ['head'], 10.0, 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.12, -H3166_FUSS, 0.088), (0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    m = np.array(_matrix('upperchest', p['upperchest']))
+    for sd, sx, vorn in (('L', 1, -0.085), ('R', -1, -0.120)):       # Hände auf der Gegenschulter, rechter Arm oben
+        p = aok_arm(p, sd, carried(p, 'upperchest', [-sx * 0.150, vorn, 1.415]), m @ np.array([-sx * 1.0, 0.25, 0.50]),
+                    m @ np.array([-sx * 0.15, 1.0, -0.25]), m @ np.array([sx * 0.6, -1.0, -0.8]))
+    return h3166_rolle(p, ry, -0.12 * e / BLR_R)
+
+
+def h3166_rolle(p, y, w):
+    """Rolle quer (Achse x) bei y, um w gedreht: Mitte und sechs Rippen als Posenpunkte."""
+    pts = {'RO': (0.0, y, BLR_R)}
+    for k in range(6):
+        a = w + k * math.pi / 3
+        pts['R%d' % k] = (0.0, y + BLR_R * math.sin(a), BLR_R + BLR_R * math.cos(a))
+    return dict(p, **{n + c: round(float(v[i]), 4) for n, v in pts.items() for i, c in enumerate('xyz')})
+
+
+def h3166_props():
+    def quer(n, r, farbe, h):
+        return G.rohr({'at': 'p:' + n, 'off': [-h, 0, 0]}, {'at': 'p:' + n, 'off': [h, 0, 0]}, r, farbe)
+    return [quer('RO', BLR_R, '#1B1D22', 0.225)] + [quer('R%d' % k, 0.007, '#5A6070', 0.227) for k in range(6)]
+
+
+_H3166, _H3166_KEYS = _updown(h3166_pose, 48, 0, 48)
+aok_mv('ex-rhomboids-smr', _H3166,
+       ('Rückenlage, Faszienrolle quer unter dem unteren Rand der Schulterblätter; Arme vor der Brust gekreuzt, Hände an den '
+        'Gegenschultern, Gesäß 25 cm hoch, Knie gebeugt, Füße flach.',
+        {'O': 'Die Beine ziehen den Körper zu den Füßen, die Rolle wandert 12 cm bis zum oberen Rand der Schulterblätter.',
+         'D77': 'Zurück, bis die Rolle wieder am unteren Rand liegt.'},
+        'Rumpf fest, Füße am Platz, Arme gekreuzt.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3166_KEYS), {'cam': [-3.1, -0.9, 0.60], 'target': [0.0, -0.10, 0.24], 'lens': 38},
+       props=[G.matte((0.0, 0.0), laengs='y')] + h3166_props(), ground='clamp',
+       soll={'Weg': {'hueftR': ('A', 'O', (0, 24, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3167 Schulterdehnung rund um die Welt ----------
+# Stand, Holzstab 150 cm (Ø 25 mm) über dem Kopf, Hände 120 cm auseinander. Der rechte Arm schwenkt gestreckt nach hinten unten,
+# bis die Hand hinter der Schulter 130 cm hoch steht; der linke bleibt oben und gibt so weit nach, dass der Griffabstand
+# gleich bleibt. Der Stab läuft hinter dem Helm.
+H3167_GRIFF, H3167_ENDE = 1.20, (-0.78, 0.55, -0.32)
+
+
+def h3167_griff(S, sd, d, s_):
+    """Arm gestreckt von der Schulter S in Richtung d, Stab von der linken zur rechten Hand s_: Griffmitte und Hand."""
+    import numpy as np
+    import armdrehung as A
+    d = A._norm(np.array(d, float))
+    W = np.array(S) + (CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) - 2e-4) * d
+    h = A._norm(d - 0.85 * (d @ s_) * s_)                     # Hand fast quer zum Stab
+    return W + 0.45 * CX['_blen']('hand' + sd) * h, h, W
+
+
+def h3167_pose(e):
+    import numpy as np
+    import armdrehung as A
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = SR['srh_stand']()
+    p = turn(turn(p, ['clavL'], -14.0, 'y'), ['clavR'], 14.0 * (1 - 0.8 * e), 'y')
+    S = {sd: joint(p, 'upperarm' + sd) for sd in 'LR'}
+
+    def seite(sx, w, hinten):
+        return np.array([sx * math.sin(w), math.cos(w) * math.sin(hinten), math.cos(w) * math.cos(hinten)])
+
+    def paar(wl, dr=None):
+        s_ = np.array([-1.0, 0.0, 0.0])
+        for _ in range(30):
+            gl, hl, WL = h3167_griff(S['L'], 'L', seite(1, wl, math.radians(4 + 16 * e)), s_)
+            gr, hr, WR = h3167_griff(S['R'], 'R', seite(-1, wl, math.radians(4)) if dr is None else dr, s_)
+            s_ = A._norm(gr - gl)
+        return gl, gr, hl, hr, WL, WR, s_
+    f = lambda w, dr=None: float(np.linalg.norm(np.subtract(*paar(w, dr)[:2]))) - H3167_GRIFF  # noqa: E731
+    if 'w0' not in H3167:
+        H3167['w0'] = _bis(f, 0.1, 1.2)             # die erste Pose ist A (e = 0)
+    a, b = seite(-1, H3167['w0'], math.radians(4)), A._norm(np.array(H3167_ENDE))
+    achse = np.cross(a, b)
+    dr = A._um(achse, math.degrees(math.acos(a @ b)) * e, a)
+    gl, gr, hl, hr, WL, WR, s_ = paar(_bis(lambda w: f(w, dr), -0.3, 1.3), dr)
+    for sd, h, W, aus in (('L', hl, WL, -s_), ('R', hr, WR, s_)):
+        d = A._norm(W - np.array(S[sd]))
+        q = A._norm(aus - (aus @ d) * d)                       # Ellbogen zeigt nach außen, die Beuge nach innen
+        p = aok_arm(p, sd, W, h, np.cross(h, aus) * (1 if sd == 'R' else -1), q, bis=0.0)
+    m = (gl + gr) / 2
+    return dict(p, **{n + c: round(float(v[i]), 4) for n, v in (('SA', m - 0.75 * s_), ('SB', m + 0.75 * s_))
+                      for i, c in enumerate('xyz')})
+
+
+H3167 = {}
+_H3167, _H3167_KEYS = _updown(h3167_pose, 48, 0, 48)
+aok_mv('ex-round-the-world-shoulder-stretch', _H3167,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht; Holzstab 150 cm gestreckt über dem Kopf, Hände 120 cm '
+        'auseinander.',
+        {'O': 'Die rechte Hand ist gestreckt nach hinten unten geführt (130 cm), die linke bleibt oben; der Stab steht schräg '
+              'hinter dem Kopf.',
+         'D77': 'Auf demselben Bogen zurück über den Kopf.'},
+        'Rumpf, Arme gestreckt.', 'Arme beugen.'),
+       seq_of(_H3167_KEYS), {'cam': [-1.2, 3.4, 1.50], 'target': [0.0, 0.0, 1.12], 'lens': 32},
+       props=[G.rohr('p:SA', 'p:SB', 0.0125, G.HOLZ)],
+       soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 2)},
+             'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 2), 'griffR': {'xyz': (None, None, 130), 'tol': 3}}})
+
+
+# ---------- #3168 Läufer-Ausfallschritt-Dehnung ----------
+# Liegestütz, Hände 58 cm auseinander, Arme gestreckt. Der linke Fuß tritt im flachen Bogen zwischen die Hände auf die ganze
+# Sohle, das Knie geht außen am Rumpf vorbei; die Hüfte sinkt auf 40 cm. Das rechte Bein bleibt gestreckt auf dem Ballen.
+H3168_X, H3168_HZ, H3168_FUSS = 0.29, 0.40, (0.195, H3100_HAND + 0.18, 0.090)
+
+
+def h3168_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    hz = H3100_HZ0 + (H3168_HZ - H3100_HZ0) * e
+
+    def weit(dy):
+        H = joint(h3100_rumpf(hz, dy), 'thighR')
+        return math.dist(H[1:], (H3100_Y0, H3100_KZ)) - (WDW_BEIN - 1e-3)
+    p = h3100_rumpf(hz, _bis(weit, -0.05, 0.15) if weit(-0.05) * weit(0.15) < 0 else 0.0)
+    hinten, b = np.array([0.09, H3100_Y0, H3100_KZ]), math.sin(math.pi * e)
+    p = aok_bein(p, 'R', [-0.09, H3100_Y0, H3100_KZ], (0.0, -1.0, -0.6))
+    p['footR'] = dir_to('footR', [0.0, -math.cos(math.radians(H3100_W)), -math.sin(math.radians(H3100_W))])
+    p = aok_bein(p, 'L', hinten + e * (np.array(H3168_FUSS) - hinten) + np.array([0.10 * b, 0.0, 0.05 * b]),
+                 (0.44 * e + 0.35 * b, -1.0 + 0.6 * e, -0.6 + 1.6 * e))
+    w, a = math.radians(H3100_W + (8.5 - H3100_W) * e), math.radians(6.0 * e)
+    p['footL'] = dir_to('footL', [math.sin(a) * math.cos(w), -math.cos(a) * math.cos(w), -math.sin(w)])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, (sx * H3168_X, H3100_HAND, 0.033), (sx * 0.05, -1.0, -0.12), (0.0, 0.0, -1.0),
+                    (sx * 0.5, 1.0, 0.0), bis=0.0)
+    return p
+
+
+_H3168, _H3168_KEYS = mob_halten(h3168_pose)
+aok_mv('ex-runners-lunge-stretch', _H3168,
+       ('Liegestütz: Hände flach auf der Matte, Arme gestreckt, Körper gerade auf den Fußballen.',
+        {'U21': 'Der linke Fuß tritt nach vorn, die Hüfte sinkt.',
+         'O': 'Linker Fuß flach zwischen den Händen, Knie über dem Fuß, Hüfte 40 cm hoch; rechtes Bein gestreckt auf dem '
+              'Ballen; halten, Dehnung vorn in der rechten Hüfte.',
+         'D132': 'Langsam zurück in den Liegestütz.'},
+        'Hände am Boden, rechtes Bein gestreckt.', 'Rechtes Knie am Boden.'),
+       seq_of(_H3168_KEYS), {'cam': [2.9, -1.7, 0.80], 'target': [0.0, 0.05, 0.32], 'lens': 40, 'knoechel': (0.05, 0.03)},
+       ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': {'knieR': (0, 6), 'knieL': (0, 8), 'ellbogenR': (0, 9), 'huefteR': (0, 6)},
+             'O': {'knieL': (122, 5), 'knieR': (0, 6), 'ellbogenR': (0, 9), 'hueftR': (None, None, 40)},
+             'Weg': {'handgelenkR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3169 Läuferdehnung ----------
+# Aus dem tiefen Ausfallschritt (#3168) schiebt die Hüfte nach hinten über das rechte Knie, das sich dabei auf die Matte legt;
+# rechter Fußballen und linke Ferse bleiben am Platz, das linke Bein streckt, die Zehen kommen hoch. Die Hände wandern flach
+# mit zurück unter die Schultern, sonst reichen die Arme nicht. Der Rücken bleibt gerade.
+H3169_HAND = (H3100_HAND, -0.13)                  # Handgelenke (y) am Anfang und am Umkehrpunkt
+
+
+def h3169_hueft():
+    """Hüfte (y, z) am Umkehrpunkt: eine Oberschenkellänge über dem rechten Knie am Boden, linkes Bein gestreckt."""
+    a = h3168_pose(1.0)
+    xr, L = joint(a, 'thighR')[0], joint(a, 'thighL')
+    dy, dz = L[1] - joint(a, 'thighR')[1], L[2] - joint(a, 'thighR')[2]
+    ky = H3100_Y0 - math.sqrt(CX['_blen']('shinR') ** 2 - (H3100_KZ - 0.052) ** 2 - 0.01 ** 2)
+    t = math.sqrt((CX['_blen']('thighR') - 3e-4) ** 2 - (xr + 0.08) ** 2)
+
+    def hueft(w):
+        return ky - t * math.sin(w), 0.052 + t * math.cos(w)
+
+    def weit(w):
+        y, z = hueft(w)
+        return WDW_BEIN + 2.0e-3 - math.dist((L[0], y + dy, z + dz), (H3168_FUSS[0], H3168_FUSS[1] + 0.012, 0.084))
+    return hueft(_bis(weit, -0.6, 0.6))
+
+
+H3169_ENDE = h3169_hueft()
+
+
+def h3169_pose(e):
+    e = round(e, 4)
+    H0, b = joint(h3168_pose(1.0), 'thighR'), math.sin(math.pi * e)
+    hy, hz = H0[1] + (H3169_ENDE[0] - H0[1]) * e, H0[2] + (H3169_ENDE[1] - H0[2]) * e + 0.03 * b
+    gy, gz = H3169_HAND[0] + (H3169_HAND[1] - H3169_HAND[0]) * e, 0.033 + 0.04 * b
+
+    def rumpf(lean):
+        p = CX['body']((0.0, 0.0, hz), lean, head=lean - 14.0 + 10.0 * e)
+        return dict(p, dy=p['dy'] + hy - joint(p, 'thighR')[1], dz=p['dz'] + hz - joint(p, 'thighR')[2])
+
+    def frei(lean):
+        return math.dist(joint(rumpf(lean), 'upperarmR'), (-H3168_X, gy, gz)) - DWD_ARM
+    p = rumpf(_bis(frei, 50.0, 105.0))
+    p = aok_bein(p, 'R', [-0.09, H3100_Y0, H3100_KZ], (0.0, -0.5, -1.0))
+    p['footR'] = dir_to('footR', [0.0, -math.cos(math.radians(H3100_W)), -math.sin(math.radians(H3100_W))])
+    p = aok_bein(p, 'L', (H3168_FUSS[0], H3168_FUSS[1] + 0.012 * e, 0.090 - 0.006 * e), (0.44 * (1 - e) ** 2, -0.4, 1.0))
+    w, a = math.radians(-8.5 + 76.0 * e), math.radians(6.0)
+    p['footL'] = dir_to('footL', [math.sin(a) * math.cos(w), -math.cos(a) * math.cos(w), math.sin(w)])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, (sx * H3168_X, gy, gz), (sx * 0.05, -1.0, -0.12), (0.0, 0.0, -1.0), (sx * 0.5, 1.0, 0.0), bis=0.0)
+    return p
+
+
+_H3169, _H3169_KEYS = mob_halten(h3169_pose)
+aok_mv('ex-runners-stretch', _H3169,
+       ('Tiefer Ausfallschritt: linker Fuß flach zwischen den Händen, rechtes Bein gestreckt auf dem Ballen, Hände am Boden.',
+        {'U21': 'Die Hüfte schiebt nach hinten, das rechte Knie senkt sich, die Hände wandern mit zurück.',
+         'O': 'Hüfte über dem rechten Knie am Boden, linkes Bein gestreckt auf der Ferse, Zehen hoch, Rücken gerade; halten, '
+              'Dehnung hinten im linken Oberschenkel.',
+         'D132': 'Langsam wieder nach vorn in den Ausfallschritt.'},
+        'Rechter Fußballen, linke Ferse, gerader Rücken.', 'Rundrücken.'),
+       seq_of(_H3169_KEYS), {'cam': [2.9, -1.7, 0.80], 'target': [0.0, 0.10, 0.32], 'lens': 40, 'knoechel': (0.05, 0.03)},
+       ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': {'knieL': (122, 5), 'knieR': (0, 6)}, 'O': {'knieL': (0, 5), 'ellbogenR': (0, 9), 'knieR': (120, 5)}})
+
+
+# ---------- #3170 Bizepsdehnung im Sitzen ----------
+# Sitz, Hände flach hinter dem Gesäß, Finger nach hinten, Füße flach. Das Gesäß rutscht 15 cm vor; die Rumpfneigung ergibt
+# sich daraus, dass die Arme gestreckt bleiben und die Hände liegen.
+H3170_FUSS = -0.62
+
+
+def h3170_lang(sd):
+    return CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) - 0.0004
+
+
+def h3170_rumpf(e, lean, brust):
+    """brust: Grad, um die sich der Brustkorb gegen das Becken aufrichtet (Brust heben)."""
+    p = CX['body']((0.0, -0.15 * e, 0.10), lean, head=lean * 0.35)
+    if brust:
+        p.update(chest=lean - 0.4 * brust, upperchest=lean - brust)
+        p = HP['retract'](p, 0.8 * brust)
+        p['head'] = lean * 0.35 - 0.3 * brust
+    return p
+
+
+def h3170_pose(e, hinten=0.35, breit=0.05, brust=0.0):
+    """hinten: Handgelenke hinter den Hüftgelenken der Ausgangsposition (Gesäßkante 10 cm hinter dem Hüftgelenk)."""
+    e = round(e, 4)
+
+    def ziel(p, sd):
+        sx = 1 if sd == 'L' else -1
+        return [joint(h3170_rumpf(0.0, -20.0, 0.0), 'upperarm' + sd)[0] + sx * breit, hinten, 0.050]
+
+    def weit(lean):
+        p = h3170_rumpf(e, -lean, brust * e)
+        return sum(math.dist(joint(p, 'upperarm' + sd), ziel(p, sd)) - h3170_lang(sd) for sd in 'LR')
+    p = h3170_rumpf(e, -_bis(lambda a: -weit(a), 0.0, 65.0), brust * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.12, H3170_FUSS, 0.088), (0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+        p = aok_arm(p, sd, ziel(p, sd), (sx * 0.08, 1.0, -0.12), (0.0, 0.0, -1.0), (sx * 0.5, 1.0, 0.0), bis=0.0)
+    return p
+
+
+_H3170, _H3170_KEYS = mob_halten(h3170_pose)
+aok_mv('ex-seated-biceps', _H3170,
+       ('Sitz auf der Matte, Knie gebeugt, Füße flach; Hände 25 cm hinter dem Gesäß flach am Boden, Finger nach hinten, Arme '
+        'gestreckt.',
+        {'U21': 'Das Gesäß rutscht nach vorn, die Hände bleiben liegen.',
+         'O': 'Gesäß 15 cm weiter vorn, Arme gestreckt weit hinter dem Körper; halten, Dehnung vorn in Oberarm und Schulter.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Hände am Boden, Arme gestreckt, Füße.', 'Ellbogen beugen.'),
+       seq_of(_H3170_KEYS), {'cam': [-2.9, 0.0, 0.50], 'target': [0.0, -0.10, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.10), 'y')],
+       soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)}, 'O': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)},
+             'Weg': {'hueftR': ('A', 'O', (0, 15, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3171 Wadendehnung im Sitzen ----------
+# Langsitz, Rumpf mit geradem Rücken aus der Hüfte vor, bis die Hände die Zehen fassen (erste zwei Drittel); dann ziehen sie
+# die Zehen 15° zum Körper.
+def h3171_sitz(lean, fuss):
+    p = CX['body']((0.0, 0.0, 0.10), lean, head=lean * 0.75)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        L = CX['_blen']('thigh' + sd) + CX['_blen']('shin' + sd) - 3e-4
+        x, z = sx * 0.085, 0.075
+        p = aok_bein(p, sd, [x, H[1] - math.sqrt(L * L - (x - H[0]) ** 2 - (H[2] - z) ** 2), z], (0.0, 0.0, 1.0), fuss)
+    return p
+
+
+def h3171_schenkel(p, sd, anteil=0.55):
+    """Hand flach auf dem Oberschenkel: Punkt, Finger, Handfläche."""
+    import numpy as np
+    sx = 1 if sd == 'L' else -1
+    H, K = np.array(joint(p, 'thigh' + sd)), np.array(joint(p, 'shin' + sd))
+    return H + anteil * (K - H) + np.array([sx * 0.02, 0.0, 0.088]), np.array([-sx * 0.15, -1.0, -0.12]), np.array([0.0, 0.0, -1.0])
+
+
+def h3171_gleiten(p, sd, u, ende, bogen=0.05):
+    """Hand vom Oberschenkel (u = 0) über das Bein zum Ende (Punkt, Finger, Handfläche; u = 1)."""
+    import numpy as np
+    sx = 1 if sd == 'L' else -1
+    a = h3171_schenkel(p, sd)
+    g, h, f = ((1 - u) * np.array(x) + u * np.array(y) for x, y in zip(a, ende))
+    return aok_arm(p, sd, g + np.array([0.0, 0.0, bogen * 4 * u * (1 - u)]), h, f, (sx * 1.0, 0.35, -0.35))
+
+
+H3171_LEAN = 46.0
+
+
+def h3171_pose(e):
+    import numpy as np
+    from lib import _matrix
+    e = round(e, 4)
+    u, zug = min(1.0, e / 0.7), max(0.0, (e - 0.7) / 0.3)
+    u, zug = 0.5 - 0.5 * math.cos(math.pi * u), 0.5 - 0.5 * math.cos(math.pi * zug)
+    p = h3171_sitz(H3171_LEAN * u, -15.0 * zug)
+    for sd, sx in (('L', 1), ('R', -1)):
+        A_, Z = (np.array(x) for x in fk(p, ROOT0)['foot' + sd])
+        z = (Z - A_) / np.linalg.norm(Z - A_)
+        ende = A_ + H3171_ZEH * z + np.array([sx * 0.030, -0.045, 0.0]), np.array([-sx * 0.05, -0.85, -0.52]), np.array([0.0, 0.3, -1.0])
+        p = dict(h3171_gleiten(p, sd, u, ende, 0.09), **{'faust' + sd: round(0.1 + 0.5 * max(0.0, u - 0.6) / 0.4, 3)})
+    return p
+
+
+H3171_ZEH = 0.215                                 # Griffmitte über den Zehenspitzen, ab Sprunggelenk; Finger greifen auf die Sohle
+
+_H3171, _H3171_KEYS = mob_halten(h3171_pose)
+aok_mv('ex-seated-calf-stretch', _H3171,
+       ('Sitz auf der Matte, Beine gestreckt nebeneinander, Zehen nach oben, Rücken lang, Hände auf den Oberschenkeln.',
+        {'U21': 'Der Oberkörper neigt sich mit geradem Rücken aus der Hüfte vor, die Hände gleiten zu den Zehen.',
+         'O': 'Die Hände halten die Zehen und ziehen sie 15° zum Körper; halten, Dehnung in den Waden.',
+         'D132': 'Zehen loslassen und langsam aufrichten.'},
+        'Knie gestreckt, Rücken gerade.', 'Rundrücken.'),
+       seq_of(_H3171_KEYS), {'cam': [-2.9, -0.40, 0.50], 'target': [0.0, -0.40, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')],
+       soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (H3171_LEAN, 3)}})
+
+
+# ---------- #3172 Vierer-Dehnung im Sitzen ----------
+# Sitz am Ende der Flachbank, linkes Sprunggelenk auf dem rechten Knie. Das linke Knie sinkt von 55 auf 47 cm unter dem Druck
+# der linken Hand, der Rumpf neigt sich mit geradem Rücken 20° vor.
+H3172_Y = 0.42                                    # Bankmitte
+
+
+def h3172_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = CX['seated_upright'](0.44, 0.12, 0.0)
+    q = CX['body']((0.0, 0.0, 0.53), 20.0 * e, head=14.0 * e)
+    p.update({k: q[k] for k in q if not k.startswith(('thigh', 'shin', 'foot'))})
+    H, z = joint(p, 'thighR'), 0.088 + CX['_blen']('shinR')            # Schienbein senkrecht, Sohle am Boden
+    y = H[1] - math.sqrt(CX['_blen']('thighR') ** 2 - (H[2] - z) ** 2 - (0.10 + H[0]) ** 2)
+    p = aok_bein(p, 'R', (-0.10, y, 0.088), (0.0, -1.0, 0.0))
+    p['footR'] = dir_to('footR', [0.0, -0.989, -0.148])
+    K = np.array(joint(p, 'shinR'))
+    kn = K + np.array([-0.055, 0.075, 0.105])
+
+    def bein(w):
+        w = math.radians(w)
+        return aok_bein(p, 'L', kn, (math.cos(w), -0.35 * math.cos(w), math.sin(w)), 8.0)
+    z = 0.55 - 0.08 * e
+    p = bein(_bis(lambda w: joint(bein(w), 'shinL')[2] - z, -80.0, 60.0))
+    KL, F = np.array(joint(p, 'shinL')), np.array(joint(p, 'footL'))
+    s_ = (F - KL) / np.linalg.norm(F - KL)
+    oben = np.array([0.0, 0.0, 1.0]) - s_[2] * s_
+    oben /= np.linalg.norm(oben)
+    p = aok_arm(p, 'L', KL + 0.02 * s_ + 0.072 * oben, (0.35, -1.0, -0.25), -oben, (1.0, 0.5, 0.1))
+    return aok_arm(p, 'R', KL + 0.80 * (F - KL) + 0.060 * oben, 0.45 * s_ * -1.0 + np.array([0.0, -1.0, -0.2]), -oben, (-1.0, 0.5, -0.3))
+
+
+_H3172, _H3172_KEYS = mob_halten(h3172_pose)
+aok_mv('ex-seated-figure-four', _H3172,
+       ('Aufrechter Sitz am Ende der Flachbank, rechter Fuß flach; das linke Sprunggelenk liegt auf dem rechten Knie, linke '
+        'Hand auf dem linken Knie, rechte Hand auf dem linken Unterschenkel.',
+        {'U21': 'Die linke Hand drückt das Knie sanft nach unten, der Oberkörper neigt sich mit geradem Rücken vor.',
+         'O': 'Linkes Knie 8 cm tiefer, Rumpf 20° vor; halten, Dehnung im linken Gesäß.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rücken gerade, rechter Fuß.', 'Rundrücken.'),
+       seq_of(_H3172_KEYS), {'cam': [0.0, -3.0, 0.80], 'target': [0.0, 0.0, 0.66], 'lens': 36},
+       props=G.flachbank(0.0, H3172_Y),
+       soll={'A': {'rumpf': (0, 3), 'knieR': (85, 4)}, 'O': {'rumpf': (20, 3), 'knieR': (85, 4)},
+             'Weg': {'knieL': ('A', 'O', (None, None, -8))}})
+
+
+# ---------- #3173 Dehnung der Oberschenkelrückseite im Sitzen am Boden ----------
+# Langsitz wie #3171; der Rumpf neigt sich mit geradem Rücken vor, die Hände gleiten über die Beine zu den Knöcheln.
+H3173_LEAN = 50.0
+
+
+def h3173_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = h3171_sitz(H3173_LEAN * e, 0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        K, F = np.array(joint(p, 'shin' + sd)), np.array(joint(p, 'foot' + sd))
+        ende = F + 0.12 * (K - F) + np.array([sx * 0.025, 0.0, 0.065]), np.array([-sx * 0.10, -1.0, -0.30]), np.array([-sx * 0.35, 0.0, -1.0])
+        p = dict(h3171_gleiten(p, sd, e, ende, 0.02), **{'faust' + sd: round(0.1 + 0.2 * e, 3)})
+    return p
+
+
+_H3173, _H3173_KEYS = mob_halten(h3173_pose)
+aok_mv('ex-seated-floor-hamstring-stretch', _H3173,
+       ('Sitz auf der Matte, Beine gestreckt nebeneinander, Zehen nach oben, Rücken lang, Hände auf den Oberschenkeln.',
+        {'U21': 'Der Oberkörper neigt sich mit geradem Rücken aus der Hüfte vor, die Hände gleiten über die Schienbeine.',
+         'O': 'Hände an den Knöcheln, Rumpf 50° vor; halten, Dehnung hinten in den Oberschenkeln.',
+         'D132': 'Langsam aufrichten.'},
+        'Knie gestreckt, Rücken gerade.', 'Rundrücken.'),
+       seq_of(_H3173_KEYS), {'cam': [-2.9, -0.40, 0.50], 'target': [0.0, -0.40, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')],
+       soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (H3173_LEAN, 3)}})
+
+
+# ---------- #3174 Dehnung der vorderen Schulter im Sitzen ----------
+# Wie #3170, die Hände liegen 10 cm weiter hinten und schulterbreit; die Schulterblätter ziehen zusammen, die Brust hebt sich.
+def h3174_pose(e):
+    return h3170_pose(e, hinten=0.45, breit=0.0, brust=14.0)
+
+
+_H3174, _H3174_KEYS = mob_halten(h3174_pose)
+aok_mv('ex-seated-front-deltoid', _H3174,
+       ('Sitz auf der Matte, Knie gebeugt, Füße flach; Hände 35 cm hinter dem Gesäß schulterbreit am Boden, Finger nach '
+        'hinten, Arme gestreckt.',
+        {'U21': 'Das Gesäß rutscht nach vorn, die Schultern sinken nach hinten unten.',
+         'O': 'Gesäß 15 cm weiter vorn, Brust gehoben; halten, Dehnung vorn an den Schultern.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Hände am Boden, Arme gestreckt, Füße.', 'Ellbogen beugen.'),
+       seq_of(_H3174_KEYS), {'cam': [-2.9, 0.0, 0.50], 'target': [0.0, -0.05, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.10), 'y')],
+       soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)}, 'O': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)},
+             'Weg': {'hueftR': ('A', 'O', (0, 15, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})

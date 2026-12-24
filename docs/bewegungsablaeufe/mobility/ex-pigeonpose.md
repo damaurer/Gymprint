@@ -16,7 +16,7 @@ Vierfüßlerstand.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** linkes Knie hinter die linke Hand, Fuß vor der rechten Hüfte; rechtes Bein gleitet gestreckt nach hinten; Oberkörper sinkt auf die Unterarme.
+1. **Einnehmen (0,0–1,5 s):** linkes Knie nach vorn außen neben den linken Ellbogen, Fuß vor der rechten Hüfte; rechtes Bein gleitet gestreckt nach hinten; Oberkörper sinkt auf die Unterarme, Ellbogen unter den Schultern.
 2. **Halten (1,5–5,0 s):** Dehnung im linken Gesäß.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -36,4 +36,4 @@ Becken kippt zur Seite.
 
 ## Kamera
 
-Profil von rechts, Höhe 50 cm.
+Von vorn links, Höhe 110 cm: das vordere Bein ist zu sehen.

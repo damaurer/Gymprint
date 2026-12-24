@@ -16,7 +16,7 @@ Rückenlage, Knie 90°, Füße flach hüftbreit; Arme neben dem Körper.
 
 ## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Einrollen (0,0–1,0 s):** Becken kippt nach hinten, Lendenwirbel am Boden.
+1. **Einrollen (0,0–1,0 s):** Becken kippt 8° nach hinten, Lendenwirbel am Boden.
 2. **Hochrollen (1,0–2,5 s):** Wirbel für Wirbel, bis die Hüfte 30 cm hoch ist.
 3. **Oben (2,5–3,0 s).**
 4. **Abrollen (3,0–6,0 s):** vom oberen Rücken bis zum Becken.
@@ -37,4 +37,4 @@ Hohlkreuz oben.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 50 cm.
+Von der Seite rechts, Höhe 60 cm.

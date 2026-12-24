@@ -8,7 +8,7 @@ Beinheben nach hinten: an einer Stütze stehend das gestreckte Bein nach hinten 
 
 ## Gerät und Aufbau
 
-Stuhllehne oder Wand.
+Stuhl, Lehne 90 cm hoch, 44 cm vor den Füßen.
 
 ## Ausgangsposition
 
@@ -16,7 +16,7 @@ Stand, beide Hände an der Stuhllehne; Oberkörper 10° vor.
 
 ## Ablauf (eine Wiederholung je Seite 2,4 s)
 
-1. **Heben (0,0–1,0 s):** rechtes Bein gestreckt 30° nach hinten, Fuß 40 cm.
+1. **Heben (0,0–1,0 s):** rechtes Bein gestreckt 30° nach hinten, Sprunggelenk 20 cm hoch und 44 cm weiter hinten.
 2. **Oben (1,0–1,4 s).**
 3. **Senken (1,4–2,4 s).**
 
@@ -24,7 +24,7 @@ Stand, beide Hände an der Stuhllehne; Oberkörper 10° vor.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | Boden | 40 cm, hinten | Viertelkreis um die Hüfte |
+| Rechter Fuß | Boden | Sprunggelenk 20 cm hoch, 44 cm weiter hinten | Viertelkreis um die Hüfte |
 
 ## Bleibt ruhig
 

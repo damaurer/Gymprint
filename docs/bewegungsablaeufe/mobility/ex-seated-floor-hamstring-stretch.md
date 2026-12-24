@@ -16,7 +16,7 @@ Wie [Dehnung im Sitzen](ex-seated-hamstring.md).
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Oberkörper vor, Hände zu den Knöcheln.
+1. **Einnehmen (0,0–1,5 s):** Oberkörper mit geradem Rücken aus der Hüfte 50° vor, Hände zu den Knöcheln.
 2. **Halten (1,5–5,0 s):** Dehnung.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Wie [Dehnung im Sitzen](ex-seated-hamstring.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 65 cm | 42 cm | Bogen |
+| Schultern | 61 cm | 40 cm | Bogen |
 
 ## Bleibt ruhig
 

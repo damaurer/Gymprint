@@ -12,11 +12,11 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Sitz, Beine gestreckt.
+Sitz, Beine gestreckt, Rücken lang, Hände auf den Oberschenkeln.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Oberkörper vor, Hände fassen die Zehen und ziehen sie 15° zum Körper.
+1. **Einnehmen (0,0–1,5 s):** Oberkörper mit geradem Rücken aus der Hüfte 46° vor, Hände fassen die Zehen und ziehen sie 15° zum Körper.
 2. **Halten (1,5–5,0 s):** Dehnung in den Waden.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 

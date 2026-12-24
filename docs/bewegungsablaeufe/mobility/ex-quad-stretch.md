@@ -8,7 +8,7 @@ Quadrizepsdehnung: auf einem Bein stehen, rechten Fuß hinten fassen und die Fer
 
 ## Gerät und Aufbau
 
-Wand zum Abstützen.
+Wand zum Abstützen, 50 cm vor den Füßen.
 
 ## Ausgangsposition
 
