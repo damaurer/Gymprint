@@ -5073,3 +5073,33 @@ mv('ex-tuck-planche', _TPL,
    props=[G.matte((0.0, -0.15), laengs='y')],
    soll={'A': {'ellbogenR': (2, 3), 'schulterR': {'xyz': (None, None, 58), 'tol': 2}},
          'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 5), 'becken': {'xyz': (None, None, 57), 'tol': 2}}})
+
+
+# ---------- #3422 Turkish Get-Up mit Kurzhantel ----------
+# Ablauf wie #3419 (tg_poses aus ablauf_lunge über TGU_LU, unverändert), statt der Kettlebell eine 10-kg-Kurzhantel
+# (Maße wie #3406) quer in der rechten Faust. Clip 6 s (je 3 s hoch und zurück) statt 16 s.
+_TGX = TGU_LU['tg_poses']()
+mv('ex-turkish-get-up', _TGX,
+   ('Rückenlage auf der Matte (Hüftgelenke 10 cm, Schultern 9,5 cm); rechter Arm senkrecht gestreckt, Kurzhantel 10 kg '
+    'quer in der Faust (Griff 70 cm über dem Boden); rechtes Knie aufgestellt, Fuß flach 45 cm fußwärts und 20 cm '
+    'rechts; linkes Bein gestreckt 45° zur Seite; linker Arm 45° vom Körper am Boden; Blick zur Hantel.',
+    {'E': 'Auf den Ellbogen: der rechte Fuß drückt, der Rumpf rollt 25° nach links auf den linken Unterarm, Schultern '
+          '35 cm hoch.',
+     'H': 'Auf die Hand: linker Arm gestreckt, Hand 42 cm links neben dem Becken, Rumpf aufrecht im Sitz; Griff 125 cm.',
+     'B': 'Hohe Brücke: Hüftgelenke 40 cm, Stütz auf linker Hand, rechtem Fuß und linker Ferse.',
+     'V': 'Linkes Bein zieht gebeugt unter dem Körper nach hinten.',
+     'K': 'Linkes Knie setzt unter der Hüfte ab, 50 cm hinter dem rechten Sprunggelenk; linke Hand noch am Boden.',
+     'U': 'Kniestand: Hand vom Boden, Rumpf aufrecht, linker Unterschenkel parallel nach hinten gedreht, Zehen '
+          'aufgestellt; Griff 162 cm.',
+     'S': 'Aus dem Ausfallschritt in den Stand, Füße 18 cm auseinander; Griff 205 cm. Danach alles rückwärts.'},
+    'Rechter Arm senkrecht gestreckt, Hantel über der rechten Schulter; Blick zur Hantel bis zum Kniestand.',
+    'Rücken, Unterarm, Hand, Fuß und Knie liegen jeweils auf dem Boden auf; Ellbogen beugt nicht.'),
+   [['A', 'E', 13], ['E', 'H', 9], ['H', 'B', 9], ['B', 'K', 14, ['V']], ['K', 'U', 13], ['U', 'S', 14],
+    ['S', 'U', 14], ['U', 'K', 13], ['K', 'B', 14, ['V']], ['B', 'H', 9], ['H', 'E', 9], ['E', 'A', 13]],
+   {'cam': [-2.83, -2.83, 1.00], 'target': [0.0, -0.15, 0.60], 'lens': 46},
+   props=CA['db_in_hand']('R', total=SSP_LEN, head=SSP_HEAD, r_head=SSP_RHEAD) + [G.matte((0.10, -0.10), 'y')],
+   soll={'A': {'griffR': (None, None, 70), 'becken': (None, None, 10), 'ellbogenR': (0, 1)},
+         'H': {'griffR': (None, None, 125.6), 'ellbogenR': (0, 1)},
+         'B': {'becken': (None, 20, 40), 'ellbogenR': (0, 1)},
+         'U': {'rumpf': (0, 2), 'griffR': (None, None, 162.4)},
+         'S': {'knieR': (2, 3), 'griffR': (None, None, 205)}})
