@@ -4,7 +4,7 @@ Slug `ex-runners-lunge-stretch` · Runners Lunge Stretch · Muster `mobility` ·
 
 ## Kurzbild
 
-Läufer-Ausfallschritt-Dehnung: aus dem Liegestütz linken Fuß zwischen die Hände, Knie 90°; rechtes Bein hinten gestreckt auf dem Ballen; halten.
+Läufer-Ausfallschritt-Dehnung: aus dem Liegestütz linken Fuß zwischen die Hände, Knie über dem Fuß; rechtes Bein hinten gestreckt auf dem Ballen; halten.
 
 ## Gerät und Aufbau
 
@@ -12,11 +12,11 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Liegestütz.
+Liegestütz, Hände 58 cm auseinander, Arme gestreckt.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** linker Fuß zwischen die Hände; Hüfte sinkt auf 40 cm; rechtes Bein gestreckt.
+1. **Einnehmen (0,0–1,5 s):** linker Fuß knapp hinter die Linie der Hände, Knie 122° gebeugt und außen am Rumpf (die Schultern bleiben über den Händen); Hüfte sinkt auf 40 cm; rechtes Bein gestreckt.
 2. **Halten (1,5–5,0 s):** Dehnung vorn rechts und im linken Gesäß.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -36,4 +36,4 @@ Rechtes Knie am Boden.
 
 ## Kamera
 
-Profil von rechts, Höhe 50 cm.
+Von links vorn (60° zur Seite), Höhe 80 cm: von rechts verdeckt der Arm das vordere Bein.

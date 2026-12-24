@@ -6646,3 +6646,46 @@ aok_mv('ex-round-the-world-shoulder-stretch', _H3167,
        props=[G.rohr('p:SA', 'p:SB', 0.0125, G.HOLZ)],
        soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 2)},
              'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 2), 'griffR': {'xyz': (None, None, 130), 'tol': 3}}})
+
+
+# ---------- #3168 Läufer-Ausfallschritt-Dehnung ----------
+# Liegestütz, Hände 58 cm auseinander, Arme gestreckt. Der linke Fuß tritt im flachen Bogen zwischen die Hände auf die ganze
+# Sohle, das Knie geht außen am Rumpf vorbei; die Hüfte sinkt auf 40 cm. Das rechte Bein bleibt gestreckt auf dem Ballen.
+H3168_X, H3168_HZ, H3168_FUSS = 0.29, 0.40, (0.195, H3100_HAND + 0.18, 0.090)
+
+
+def h3168_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    hz = H3100_HZ0 + (H3168_HZ - H3100_HZ0) * e
+
+    def weit(dy):
+        H = joint(h3100_rumpf(hz, dy), 'thighR')
+        return math.dist(H[1:], (H3100_Y0, H3100_KZ)) - (WDW_BEIN - 1e-3)
+    p = h3100_rumpf(hz, _bis(weit, -0.05, 0.15) if weit(-0.05) * weit(0.15) < 0 else 0.0)
+    hinten, b = np.array([0.09, H3100_Y0, H3100_KZ]), math.sin(math.pi * e)
+    p = aok_bein(p, 'R', [-0.09, H3100_Y0, H3100_KZ], (0.0, -1.0, -0.6))
+    p['footR'] = dir_to('footR', [0.0, -math.cos(math.radians(H3100_W)), -math.sin(math.radians(H3100_W))])
+    p = aok_bein(p, 'L', hinten + e * (np.array(H3168_FUSS) - hinten) + np.array([0.10 * b, 0.0, 0.05 * b]),
+                 (0.44 * e + 0.35 * b, -1.0 + 0.6 * e, -0.6 + 1.6 * e))
+    w, a = math.radians(H3100_W + (8.5 - H3100_W) * e), math.radians(6.0 * e)
+    p['footL'] = dir_to('footL', [math.sin(a) * math.cos(w), -math.cos(a) * math.cos(w), -math.sin(w)])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, (sx * H3168_X, H3100_HAND, 0.033), (sx * 0.05, -1.0, -0.12), (0.0, 0.0, -1.0),
+                    (sx * 0.5, 1.0, 0.0), bis=0.0)
+    return p
+
+
+_H3168, _H3168_KEYS = mob_halten(h3168_pose)
+aok_mv('ex-runners-lunge-stretch', _H3168,
+       ('Liegestütz: Hände flach auf der Matte, Arme gestreckt, Körper gerade auf den Fußballen.',
+        {'U21': 'Der linke Fuß tritt nach vorn, die Hüfte sinkt.',
+         'O': 'Linker Fuß flach zwischen den Händen, Knie über dem Fuß, Hüfte 40 cm hoch; rechtes Bein gestreckt auf dem '
+              'Ballen; halten, Dehnung vorn in der rechten Hüfte.',
+         'D132': 'Langsam zurück in den Liegestütz.'},
+        'Hände am Boden, rechtes Bein gestreckt.', 'Rechtes Knie am Boden.'),
+       seq_of(_H3168_KEYS), {'cam': [2.9, -1.7, 0.80], 'target': [0.0, 0.05, 0.32], 'lens': 40, 'knoechel': (0.05, 0.03)},
+       ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': {'knieR': (0, 6), 'knieL': (0, 8), 'ellbogenR': (0, 9), 'huefteR': (0, 6)},
+             'O': {'knieL': (122, 5), 'knieR': (0, 6), 'ellbogenR': (0, 9), 'hueftR': (None, None, 40)},
+             'Weg': {'handgelenkR': ('A', 'O', (0, 0, 0))}})
