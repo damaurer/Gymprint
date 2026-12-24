@@ -4892,7 +4892,7 @@ def h3133_scheibe(n):
 
     def rohr(a, b, r, farbe, metall=0.0):
         return G.rohr(on('head', pkt(a)), on('head', pkt(b)), r, farbe, metall)
-    return pkt, [dict(rohr(-0.012, 0.006, 0.07, '#C9CED8')), rohr(0.006, 0.026, H3133_R, '#24272F', 0.3),
+    return pkt, [dict(rohr(-0.012, 0.006, 0.07, '#C9CED8')), rohr(0.006, 0.026, H3133_R, '#A3272F', 0.1),
                  rohr(0.0055, 0.0275, 0.045, '#3A3F4A', 0.3), rohr(0.005, 0.0285, 0.026, '#8C93A0', 0.8)]
 
 
@@ -4934,7 +4934,7 @@ aok_mv('ex-lying-face-down-plate-neck-resistance', _H3133,
         {'O': 'Der Kopf hebt sich langsam bis 15° über die Rückenlinie.',
          'D51': 'Langsam senken, bis das Kinn wieder zur Brust zeigt.'},
         'Rumpf, Schultern.', 'Ruck; schwere Last.'),
-       seq_of(_H3133_KEYS), {'cam': [-2.9, -1.0, 0.75], 'target': [0.0, -0.20, 0.52], 'lens': 40},
+       seq_of(_H3133_KEYS), {'cam': [-1.8, -2.4, 1.50], 'target': [0.0, -0.25, 0.52], 'lens': 40},
        props=G.flachbank(0.0, HP['LCR_BENCH_Y'], oben=0.44) + h3133_scheibe(H3133_N)[1],
        soll={'A': {'knieR': (5, 3)}, 'O': {'knieR': (5, 3)}})
 
@@ -4962,7 +4962,7 @@ aok_mv('ex-lying-face-up-plate-neck-resistance', _H3134,
         {'O': 'Der Kopf hebt sich langsam, das Kinn geht zur Brust.',
          'D51': 'Langsam senken bis 15° unter die Rückenlinie.'},
         'Rumpf, Schultern.', 'Ruck; schwere Last.'),
-       seq_of(_H3134_KEYS), {'cam': [-2.9, 0.6, 0.75], 'target': [0.0, 0.10, 0.52], 'lens': 40},
+       seq_of(_H3134_KEYS), {'cam': [-1.6, 2.2, 1.50], 'target': [0.0, 0.10, 0.52], 'lens': 40},
        props=G.flachbank(0.0, round(HPR['bp_shoulders'](HPR['bp_body']())[1] + 0.02 - 0.61, 4), oben=HPR['BP_BENCH'])
        + h3133_scheibe(H3134_N)[1],
        soll={'A': {'knieR': (90, 4)}, 'O': {'knieR': (90, 4)}})
@@ -5383,7 +5383,7 @@ def h3144_pose(k):
     h = np.array([math.sin(w), 0.0, -math.cos(w)])
     quer = np.array([-math.cos(w), 0.0, -math.sin(w)])
     f = math.cos(d) * quer + math.sin(d) * np.array([0.0, -1.0, 0.0])
-    p = aok_arm(p, 'L', g, h, f, (1.0, 0.7 - 0.9 * v, -0.3 + 0.7 * v))
+    p = aok_arm(p, 'L', g, h, f, (1.0, 0.7 - 0.9 * v, -0.3 + 0.7 * v - 6.0 * v * (1 - v)))  # Ellbogen unterwegs unter der Hand
     return dict(p, faustL=round(0.1 + 0.15 * v, 3))
 
 
