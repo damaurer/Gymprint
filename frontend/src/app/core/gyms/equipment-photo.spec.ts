@@ -6,6 +6,7 @@ import {
   photoCandidates,
   photoDevices,
   photoExisting,
+  photoGymOffer,
   photoTypeIds,
   preselect,
   scaledSize,
@@ -85,7 +86,11 @@ describe('equipment photo rules', () => {
     const results = [
       {
         devices: [
-          { position: 'vorne', candidates: [candidate('eq-leg-press-45', 0.8)] },
+          {
+            position: 'vorne',
+            explanation: 'Beinpresse für Oberschenkel.',
+            candidates: [candidate('eq-leg-press-45', 0.8)],
+          },
           { position: 'rechts', candidates: [candidate('eq-removed', 0.9)] },
         ],
       },
@@ -93,9 +98,9 @@ describe('equipment photo rules', () => {
       { devices: [{ position: null, candidates: [candidate('eq-leg-press-45', 0.2)] }] },
     ];
     const views = photoDevices(results, CATALOG, 'de');
-    expect(views.map((view) => [view.key, view.photo, view.position])).toEqual([
-      ['0-0', 1, 'vorne'],
-      ['2-0', 3, null],
+    expect(views.map((view) => [view.key, view.photo, view.position, view.explanation])).toEqual([
+      ['0-0', 1, 'vorne', 'Beinpresse für Oberschenkel.'],
+      ['2-0', 3, null, null],
     ]);
     expect(photoTypeIds(results)).toEqual(new Set(['eq-leg-press-45', 'eq-removed']));
     // „Möglich“ und besser sind vorausgewählt, „unsicher“ nicht
@@ -128,5 +133,31 @@ describe('equipment photo rules', () => {
     expect(byModel?.item.id).toBe('a');
     expect(photoExisting(candidate('eq-cable', 0.8), inventory)).toBeNull();
     expect(photoExisting(candidate('eq-leg-press-45', 0.8), [])).toBeNull();
+  });
+
+  it('asks to add a recognized device to the active gym, or for one more when it is there', () => {
+    const inventory = [
+      toGymEquipment({
+        id: 'a',
+        gymId: 'g1',
+        modelId: 'model-eq-leg-press-45',
+        deviceTypeId: 'eq-leg-press-45',
+        quantity: 2,
+        name: 'Beinpresse',
+      }),
+    ];
+    const gym = { id: 'g1', name: 'Studio', maintain: true };
+    expect(photoGymOffer(candidate('eq-leg-press-45', 0.8), null, inventory)).toEqual({
+      kind: 'noGym',
+    });
+    expect(
+      photoGymOffer(candidate('eq-leg-press-45', 0.8), { ...gym, maintain: false }, inventory).kind,
+    ).toBe('readOnly');
+    const more = photoGymOffer(candidate('eq-leg-press-45', 0.8), gym, inventory);
+    expect(more.kind === 'more' && more.existing.count).toBe(2);
+    expect(photoGymOffer(candidate('eq-cable', 0.8), gym, inventory)).toEqual({
+      kind: 'add',
+      gym,
+    });
   });
 });

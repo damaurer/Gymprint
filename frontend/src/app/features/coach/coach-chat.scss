@@ -384,3 +384,13 @@ a.action {
 .stop {
   background: var(--gp-color-ai-working);
 }
+
+.file {
+  display: none;
+}
+
+// Gerätefotos (ADR 0123) unter dem Verlauf, gleiche Breite wie die Nachrichten
+.photo-answer {
+  max-width: 72ch;
+  margin-top: var(--gp-space-4);
+}

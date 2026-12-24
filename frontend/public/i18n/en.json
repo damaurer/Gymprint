@@ -1957,6 +1957,34 @@
     "againKeep": "No, don't add anything",
     "addedMore": "{{name}}: now {{count}} in the gym"
   },
+  "equipmentChat": {
+    "menu": "Send a photo",
+    "camera": "Take a photo of a device",
+    "gallery": "Device photo from gallery",
+    "photoAlt": "Your photo",
+    "working": "Taking a look at the device …",
+    "none": "I can't see any gym equipment in this photo. Try a photo that shows the whole device.",
+    "found": "I can see {{count}} devices in the photo.",
+    "others": "Or is it:",
+    "exercises": "Exercises on it: {{names}}",
+    "exercisesMore": "Exercises on it: {{names}} and {{count}} more",
+    "noGym": "Choose your active gym, then I can add the device there.",
+    "chooseGym": "Choose gym",
+    "readOnly": "You can only view “{{gym}}”, so I can't add the device there.",
+    "question": "Shall I add it to “{{gym}}”?",
+    "againQuestion": "This device is already listed in “{{gym}}” ({{count}} devices). Add one more?",
+    "againQuestionOne": "This device is already listed in “{{gym}}” (1 device). Add one more?",
+    "yes": "Yes, add it",
+    "yesMore": "Yes, one more (then {{count}})",
+    "no": "No",
+    "added": "Added to “{{gym}}”, now {{count}} in the gym.",
+    "open": "Open device",
+    "declined": "Okay, I didn't add anything.",
+    "tile": {
+      "title": "Explain a device",
+      "text": "Photo of a device: what it is, how to use it, and add it to your gym if you like"
+    }
+  },
   "bodyMap": {
     "front": "Front",
     "back": "Back"

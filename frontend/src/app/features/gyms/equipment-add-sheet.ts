@@ -16,11 +16,8 @@ import {
   blankToNull,
 } from '../../core/gyms/equipment';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
-import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
 import type { PhotoCandidateView, PhotoChoice } from '../../core/gyms/equipment-photo';
 import { EquipmentPhotoService } from '../../core/gyms/equipment-photo.service';
-import { typeModel } from '../../core/gyms/gym-stock';
-import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
@@ -328,10 +325,9 @@ export class EquipmentAddSheet {
   protected readonly busy = signal(false);
   protected readonly invalid = computed(() => rangeInvalid(this.weightMin(), this.weightMax()));
   /** „Per Foto erkennen“ (#253): nur mit eingeschalteter KI sichtbar, offline deaktiviert. */
-  protected readonly photoEnabled = inject(EquipmentPhotoService).enabled;
+  private readonly photos = inject(EquipmentPhotoService);
+  protected readonly photoEnabled = this.photos.enabled;
   protected readonly photo = signal(false);
-  private readonly catalog = inject(EquipmentCatalogService);
-  private readonly language = inject(PreferencesService).language;
   /**
    * Geräte des Gyms für „schon im Gym“ beim Foto; in der Abhakliste (`pick`) nicht, dort entscheidet die Liste.
    */
@@ -469,14 +465,8 @@ export class EquipmentAddSheet {
     }
   }
 
-  private async photoModel(view: PhotoCandidateView): Promise<EquipmentModel | null> {
-    const match = view.candidate.catalogModel;
-    const model = match ? await this.store.model(match.id).catch(() => null) : null;
-    if (model) return model;
-    const catalog = this.catalog.catalog();
-    return catalog
-      ? typeModel(view.type, view.candidate.typeModelId, catalog, this.language())
-      : null;
+  private photoModel(view: PhotoCandidateView): Promise<EquipmentModel | null> {
+    return this.photos.modelFor(view);
   }
 
   protected createNew(): void {

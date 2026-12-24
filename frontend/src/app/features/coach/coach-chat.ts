@@ -53,6 +53,8 @@ import { BackStackService } from '../../core/navigation/back-stack.service';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { ExerciseProposalCard } from './exercise-proposal-card';
+import { EquipmentPhotoAnswer } from './equipment-photo-answer';
+import { PHOTO_MAX_FILES } from '../../core/gyms/equipment-photo';
 
 /** Schnellaktionen bei leerem Verlauf (FA-AI-11); jede schickt einen festen, übersetzten Text. */
 export const QUICK_ACTIONS = ['analyzePlan', 'tip', 'recovery', 'newPlan'] as const;
@@ -99,6 +101,7 @@ const FAILURE_ALIASES: Readonly<Record<string, string>> = {
     Button,
     CoachDebugView,
     EmptyState,
+    EquipmentPhotoAnswer,
     ExerciseProposalCard,
     Icon,
     Input,
@@ -162,7 +165,17 @@ export class CoachChat {
   private stick = true;
 
   protected readonly messages = this.coach.messages;
-  protected readonly empty = computed(() => this.coach.loaded() && this.messages().length === 0);
+  /**
+   * Gerätefotos dieses Chats (ADR 0123): nur auf dem Gerät und nur solange der Chat offen ist, nicht im Verlauf des
+   * Servers; jede Karte erkennt ihr Foto selbst und fragt nach dem aktiven Gym.
+   */
+  protected readonly photoCards = signal<readonly { readonly id: number; readonly photo: Blob }[]>(
+    [],
+  );
+  private nextCard = 0;
+  protected readonly empty = computed(
+    () => this.coach.loaded() && this.messages().length === 0 && this.photoCards().length === 0,
+  );
   /** Eingabe ersetzt durch einen Hinweis (FA-AI-14, FA-AI-15). */
   protected readonly locked = computed<'offline' | 'disabled' | null>(() =>
     !this.aiEnabled() ? 'disabled' : !this.online() ? 'offline' : null,
@@ -351,6 +364,27 @@ export class CoachChat {
     );
     await this.backStack.beforeNavigation();
     await this.router.navigate(ids.length === 1 ? ['/plans', ids[0]] : ['/plans']);
+  }
+
+  /** Gewählte Gerätefotos als Karten an den Chat hängen (höchstens {@link PHOTO_MAX_FILES} auf einmal). */
+  protected devicePhotos(event: Event): void {
+    const field = event.target as HTMLInputElement;
+    const files = [...(field.files ?? [])].slice(0, PHOTO_MAX_FILES);
+    field.value = '';
+    if (files.length === 0) return;
+    this.stick = true;
+    this.readAloud.stop();
+    this.photoCards.update((cards) => [
+      ...cards,
+      ...files.map((photo) => ({ id: this.nextCard++, photo })),
+    ]);
+  }
+
+  /** Kachel „Gerät erklären lassen“: Kamera bzw. Auswahl des Systems öffnen. */
+  protected deviceTile(): void {
+    this.host.nativeElement
+      .querySelector<HTMLInputElement>('[data-testid="coach-device-camera-input"]')
+      ?.click();
   }
 
   protected async clear(): Promise<void> {
