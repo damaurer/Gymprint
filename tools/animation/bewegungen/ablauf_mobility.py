@@ -1569,3 +1569,64 @@ aok_mv('ex-calves-smr', _CSM,
        props=[G.matte((0.0, 0.0), laengs='y')] + csm_rolle(), ground='clamp',
        soll={'A': {'ellbogenR': (0, 4), 'knieR': (0, 4)}, 'O': {'ellbogenR': (0, 4), 'knieR': (0, 4)},
              'Weg': {'hueftR': ('A', 'O', (0, 50, 0))}})
+
+
+# ---------- #3061 Katzenbuckel-Dehnung ----------
+# Vierfüßlerstand: Hände und Knie bleiben am Platz, die Arme gestreckt und senkrecht. Die Wirbelsäule biegt sich über die
+# Winkel ihrer Knochen; Hüfte (auf dem Kreis um das Knie) und Gesamtneigung folgen so, dass die Schultern über den Händen
+# bleiben. kbk_pose(k): k = 1 Katze (Rundrücken), 0 neutral, −1 Kuh (Hohlkreuz).
+KBK_RUHE = (81.0, 81.0, 81.0, 81.0, 84.0, 92.0)               # Becken, Lende, Brust, obere Brust, Hals, Kopf (Neigung)
+KBK_KATZE = (-36.0, -17.0, 24.0, 40.0, 54.0, 62.0)
+KBK_KUH = (21.0, 13.0, -11.0, -18.0, -32.0, -46.0)
+
+
+def kbk_pose(k):
+    import numpy as np
+    from lib import _blen
+    k = round(k, 4)
+    dazu = KBK_KATZE if k > 0 else KBK_KUH
+    w = [a + abs(k) * b for a, b in zip(KBK_RUHE, dazu)]
+    arm = sum(_blen(n + sd) for n in ('upperarm', 'forearm') for sd in 'LR') / 2 - 3e-4
+    hx, hy, hz = 0.165, -0.46, 0.033
+
+    def rumpf(v, d):
+        from lib import torso
+        a = [x + d for x in w]
+        t = torso(a[0], spine=a[1], chest=a[2], head=a[5])
+        t = dict(t, upperchest=a[3], neck=a[4], dx=0.0, dy=0.0, dz=0.0)
+        m = [(joint(t, 'thighL')[i] + joint(t, 'thighR')[i]) / 2 for i in range(3)]
+        return dict(t, dx=-m[0], dy=0.449 * math.sin(v) - m[1], dz=0.05 + 0.449 * math.cos(v) - m[2])
+
+    def fehler(x):
+        p = rumpf(*x)
+        a, b = joint(p, 'upperarmL'), joint(p, 'upperarmR')
+        s_ = [(a[i] + b[i]) / 2 for i in range(3)]
+        return np.array([s_[1] - hy + 0.01, math.hypot(s_[2] - hz, (a[0] - b[0]) / 2 - hx) - arm])
+    x = np.array([0.0, 0.0])
+    for _ in range(12):
+        f = fehler(x)
+        J = np.stack([(fehler(x + d) - f) / 1e-3 for d in (np.array([1e-3, 0]), np.array([0, 1e-3]))], 1)
+        x = x - np.linalg.solve(J, f)
+        if abs(f).max() < 1e-6:
+            break
+    p = rumpf(*x)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        K = [sx * 0.09, 0.0, 0.05]
+        p['thigh' + sd] = dir_to('thigh' + sd, [K[i] - H[i] for i in range(3)])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 1.0, 0.0])
+        p = mob_fuss(p, sd, [0.0, 1.0, -0.12], [0.0, 0.0, 1.0])
+        p = aok_arm(p, sd, (sx * hx, hy, hz), (0.0, -1.0, -0.12), (0.0, 0.0, -1.0), (sx * 0.4, 1.0, 0.0), bis=0.0)
+    return p
+
+
+KBK_CAM = {'cam': [-3.1, -0.15, 0.60], 'target': [0.0, -0.15, 0.38], 'lens': 40, 'knoechel': (0.05, 0.03)}
+KBK_FEST = {'ellbogenR': (3, 6), 'ellbogenL': (3, 6), 'griffR': (None, 53, None), 'knieR': (90, 25)}
+_KST, _KST_SEQ = aok_halten(kbk_pose)
+aok_mv('ex-cat-stretch', _KST,
+       ('Vierfüßlerstand auf der Matte: Hände unter den Schultern, Knie unter der Hüfte, Arme gestreckt, Rücken gerade.',
+        {'U18': 'Der Rücken wölbt sich rund nach oben, das Becken rollt ein, das Kinn geht zur Brust.',
+         'O': 'Rückenmitte am höchsten; halten, Dehnung im ganzen Rücken.',
+         'D132': 'Langsam lösen, bis der Rücken wieder gerade ist.'},
+        'Hände, Knie, Arme gestreckt.', 'Arme beugen.'),
+       seq_of(_KST_SEQ), KBK_CAM, ground='clamp', props=[G.matte((0.0, 0.0), 'y')], soll={'A': KBK_FEST, 'O': KBK_FEST})

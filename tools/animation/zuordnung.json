@@ -784,13 +784,13 @@
   "motion": "a-cat-plank"
  },
  "ex-cat-stretch": {
-  "motion": "m-cat"
+  "motion": "a-cat-stretch"
  },
  "ex-catch-and-overhead-throw": {
   "motion": "a-catch-and-overhead-throw"
  },
  "ex-catcow": {
-  "motion": "m-cat-cow"
+  "motion": "a-catcow"
  },
  "ex-cgbench": {
   "motion": "a-cgbench"
@@ -805,16 +805,16 @@
   "motion": "a-chair-dips"
  },
  "ex-chair-leg-extended-stretch": {
-  "motion": "m-chair-leg-ext"
+  "motion": "a-chair-leg-extended-stretch"
  },
  "ex-chair-lower-back-stretch": {
-  "motion": "m-chair-side-bend"
+  "motion": "a-chair-lower-back-stretch"
  },
  "ex-chair-squat": {
   "motion": "a-chair-squat"
  },
  "ex-chair-upper-body-stretch": {
-  "motion": "m-chair-chest"
+  "motion": "a-chair-upper-body-stretch"
  },
  "ex-chest-and-front-of-shoulder-stretch": {
   "motion": "m-stick-over"
