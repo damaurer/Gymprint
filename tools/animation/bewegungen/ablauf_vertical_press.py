@@ -185,3 +185,54 @@ mv('ex-alternating-kettlebell-press', _AKP,
    soll={'RR': {'griffR': {'xyz': (None, None, 141), 'tol': 3}},
          'OR': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}},
          'OL': {'ellbogenL': (0, 4), 'griffL': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3356 Anti-Gravity Press ----------
+# Bäuchlings auf der umgedrehten Hantelbank 45° wie #2606 (HP ics_body: Brust auf der Lehne, Kinn über der Oberkante,
+# Füße breit hinter der Bank, Knie 20°). Leichte Langhantel im Obergriff 50 cm (Griffmitten ±25 cm). Unten liegt die
+# Stange vor dem Kopf unter dem Kinn: 25 cm vor den Schultergelenken in Lehnenrichtung und 15 cm zur Lehnenseite
+# (Ellbogen 120°). Gedrückt wird gerade in Verlängerung der Lehne (45° nach vorn oben), bis die Arme gestreckt sind.
+AGP_DEG = 45
+AGP_GX = 0.25
+AGP_A = math.radians(AGP_DEG)
+AGP_U = (0.0, -math.cos(AGP_A), math.sin(AGP_A))        # entlang der Lehne nach vorn oben
+AGP_N = (0.0, -math.sin(AGP_A), -math.cos(AGP_A))       # von der Brust zur Lehnenseite
+AGP_LOW = (0.25, 0.15)                                  # unten: entlang, zur Lehnenseite (Ellbogen 120°)
+AGP_TOP = 0.604195                                      # _bis: beide Arme gestreckt
+AGP_TOP_DX = 0.003535                                   # _bis: linker Arm etwas länger, Stangenmitte nach links
+
+
+def agp_bar(p, e):
+    """Stangenmitte: e = 0 unten unter dem Kinn, 1 oben gestreckt."""
+    SR, SL = joint(p, 'upperarmR'), joint(p, 'upperarmL')
+    mid = [(SR[i] + SL[i]) / 2 for i in range(3)]
+    low = [mid[i] + AGP_LOW[0] * AGP_U[i] + AGP_LOW[1] * AGP_N[i] for i in range(3)]
+    low[0] = 0.0
+    top = [mid[i] + AGP_TOP * AGP_U[i] for i in range(3)]
+    top[0] = mid[0] + AGP_TOP_DX
+    return [low[i] + (top[i] - low[i]) * e for i in range(3)]
+
+
+def agp_pose(e):
+    e = round(e, 4)
+    p = HP['ics_body'](AGP_DEG)
+    bar = agp_bar(p, e)
+    for sd, sx in (('R', -1), ('L', 1)):
+        p = CA['arm_exact'](p, sd, [bar[0] + sx * AGP_GX, bar[1], bar[2]], [sx * 0.4, 0.3, -0.5])
+    return dict(p, BBx=bar[0], BBy=bar[1], BBz=bar[2])
+
+
+_AGP, _AGP_KEYS = _updown(agp_pose, 29, 10, 38)
+mv('ex-anti-gravity-press', _AGP,
+   ('Hantelbank umgedreht, Lehne 45°; bäuchlings, Brust auf der Lehne, Kinn über der Oberkante; Füße breit am Boden '
+    'hinter der Bank, Knie 20°; leichte Langhantel im Obergriff 50 cm, Stange vor dem Kopf unter dem Kinn, '
+    'Ellbogen 120°.',
+    {'O': 'Drücken: Arme strecken in Verlängerung der Lehne nach vorn oben, die Stange geht gerade 45° schräg hoch '
+          'bis 60 cm vor die Schultergelenke; kurz halten.',
+     'D47': 'Zurück unter das Kinn.'},
+    'Brust auf der Lehne, Kopf.',
+    'Kopf hebt; Brust löst sich von der Lehne.'),
+   seq_of(_AGP_KEYS),
+   {'cam': [-2.4, -1.2, 1.30], 'target': [0.0, -0.45, 1.05], 'lens': 32},
+   props=[HP['_spiegel'](o) for o in G.hantelbank(AGP_DEG, 0.0, (-HP['ICS_PIVOT_Y'], 0.44))] + G.langhantel('BB'),
+   soll={'A': {'ellbogenR': (120, 6)}, 'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 5)}})

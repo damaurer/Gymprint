@@ -9,32 +9,33 @@ bringen; dann die Stange nach vorn oben in Verlängerung des Rumpfes drücken un
 
 ## Gerät und Aufbau
 
-[Schrägbank](../geraete/schraegbank.md) 45°; [Langhantel](../geraete/langhantel.md) leicht.
+[Schrägbank](../geraete/schraegbank.md) umgedreht (Lehne steigt nach vorn), Lehne 45°, Sitz 0°, Drehpunkt 44 cm; leichte [Langhantel](../geraete/langhantel.md) mit 5-kg-Scheiben.
 
 ## Ausgangsposition
 
-Bauchlage auf der Lehne, Kinn über der Oberkante; Obergriff 50 cm; Stange vor der Brust unter dem Kinn (Ellbogen 120°).
+Bauchlage auf der Lehne, Brust auf dem Polster, Kinn über der Oberkante (Schultergelenke 108 cm); Füße breit am Boden hinter der Bank, Knie 20°; Obergriff 50 cm (Griffmitten); Stange vor dem Kopf unter dem Kinn auf 115 cm, 25 cm vor den Schultergelenken in Lehnenrichtung und 15 cm zur Lehnenseite (Ellbogen 120°).
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Drücken (0,0–1,2 s):** Arme strecken in Verlängerung der Lehne nach vorn oben, Stange vor dem Kopf (45° nach oben).
+1. **Drücken (0,0–1,2 s):** Arme strecken in Verlängerung der Lehne nach vorn oben, die Stange geht gerade 45° schräg hoch bis 60 cm vor die Schultergelenke (151 cm, rund 30 cm vor dem Kopf), Ellbogen gestreckt.
 2. **Halten (1,2–1,6 s).**
-3. **Zurück (1,6–3,2 s).**
+3. **Zurück (1,6–3,2 s):** auf derselben Bahn unter das Kinn.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | unter dem Kinn | 60 cm vor dem Kopf in Rumpfverlängerung | gerade, schräg nach oben |
+| Stange | unter dem Kinn (115 cm) | 60 cm vor den Schultergelenken in Rumpfverlängerung (151 cm) | gerade, 45° schräg nach vorn oben |
+| Ellbogen | 120° | gestreckt | |
 
 ## Bleibt ruhig
 
-Brust auf der Lehne.
+Brust auf der Lehne, Kopf, Beine.
 
 ## Nicht zeigen
 
-Kopf hebt.
+Kopf hebt; Brust löst sich von der Lehne.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Vorn rechts schräg, Höhe 130 cm (im Profil verdeckt die rechte Scheibe Kopf und Hände).
