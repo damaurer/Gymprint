@@ -253,3 +253,36 @@ mb_mv('ex-standing-biceps-stretch', _SBS,
        'Oberkörper aufrecht.', 'Vorbeugen.'),
       seq_of(_SBS_KEYS), mb_profil(1.10, 0.10, 0.95),
       soll={'A': {'rumpf': (0, 3), 'ellbogenR': (0, 12)}, 'O': {'rumpf': (0, 6), 'ellbogenR': (0, 12), 'griffR': (None, None, 100)}})
+
+
+# ---------- Wadendehnung an der Wand: gemeinsame Haltung ----------
+# Wie #3059 (Schritt 70 cm, hinteres Bein gestreckt), aber näher an der Wand: Hüftgelenke 60, dann 45 cm davor. Der Rumpf
+# bleibt fast aufrecht, die Ellbogen beugen nach unten.
+WST_WAND, WST_Z = 0.25, 1.38
+
+
+def wst_haende(p, wand, z):
+    for sd, sx in (('L', 1), ('R', -1)):            # Handfläche an der Wand, Finger nach oben
+        p = aok_arm(p, sd, (sx * 0.19, -wand + 0.020, z), (sx * 0.08, -0.13, 1.0), (0.0, -1.0, 0.0), (sx * 0.45, 0.2, -1.0))
+    return p
+
+
+def wst_pose(e):
+    e = round(e, 4)
+    return wst_haende(MO['wdw_body'](e, 7.0 + 3.0 * e, 4.0), WST_WAND, WST_Z)
+
+
+def wst_mv(slug, extra):
+    poses, keys = mob_halten(wst_pose)
+    mb_mv(slug, poses,
+          ('Schrittstellung vor der Wand, linkes Sprunggelenk 25 cm davor, rechter Fuß 70 cm dahinter, beide Sohlen flach, rechtes '
+           'Bein gestreckt; Hände flach auf Schulterhöhe an der Wand.',
+           {'O': 'Linkes Knie beugt, Hüfte 15 cm näher an der Wand; halten, Dehnung in der rechten Wade.',
+            'D132': 'Langsam zurück in die Ausgangsposition.'},
+           'Rechte Ferse am Boden, rechtes Knie gestreckt, Hände.', extra),
+          seq_of(keys), mb_profil(0.90, 0.20, 0.85), props=MO['wdw_wand'](WST_WAND),
+          soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)}, 'Weg': {'hueftR': ('A', 'O', (0, 15, None))}})
+
+
+# ---------- #3202 Wadendehnung im Stehen ----------
+wst_mv('ex-standing-calf-stretch', 'Ferse hebt; Fuß dreht aus.')
