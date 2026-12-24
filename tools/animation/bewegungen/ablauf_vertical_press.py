@@ -144,3 +144,44 @@ mv('ex-alternating-cable-shoulder-press', _ACS,
    seq_of(_ACS_KEYS),
    {'cam': [0.9, -3.2, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 30},
    props=CX['cable_props'](acs_pose(0, 0), 0.10, 0.0))
+
+
+# ---------- #3355 Kettlebell-Drücken im Wechsel ----------
+# Stand hüftbreit (Sprunggelenke 15 cm neben der Mitte, Fußspitzen 15° außen, Knie 4°), zwei 16-kg-Kettlebells im
+# Rack (Griffe 141 cm vor der Brust, Kugeln außen auf den Unterarmen). Rechts drücken wie beim Clean and Press
+# (#2283): die Kugel dreht außen um den Unterarm nach hinten, Arm gestreckt neben dem Ohr (Griff 205 cm); zurück ins
+# Rack, dann links. Die ruhende Kettlebell bleibt im Rack.
+AKP_X, AKP_OUT, AKP_KNEE = 0.15, 15.0, 4.0
+
+
+def akp_rack():
+    return OL['kp_both'](OL['st_body'](AKP_KNEE, 0.0, AKP_X, AKP_OUT), OL['kb_rack_arm'])
+
+
+def akp_side(sd, t0):
+    """Schlüssel einer Seite ab Bild t0: 1,0 s hoch, 2,0 s zurück."""
+    R = akp_rack()
+    sx = 1 if sd == 'L' else -1
+    M1, M2, O = (OL['kb_up_arm'](R, sd, u) for u in (0.15, 0.35, 0.70))
+    X = OL['lerp_pose'](R, M1, 0.5)
+    X['KB%sx' % sd] += sx * OL['KP_SWING']
+    return [(t0, 'R' + sd, R), (t0 + 6, 'X' + sd, X), (t0 + 12, 'M' + sd, M1), (t0 + 18, 'N' + sd, M2),
+            (t0 + 24, 'O' + sd, O), (t0 + 36, 'P' + sd, M2), (t0 + 48, 'Q' + sd, M1), (t0 + 60, 'Y' + sd, X)]
+
+
+_AKP, _AKP_KEYS = timed(akp_side('R', 0) + akp_side('L', 72), 144)
+mv('ex-alternating-kettlebell-press', _AKP,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; zwei Kettlebells 16 kg im '
+    'Rack: Griffe 141 cm vor der Brust, 15 cm auseinander, Kugeln außen auf den Unterarmen, Ellbogen an den Rippen.',
+    {'XR': 'Rechts drücken: der Ellbogen löst sich von den Rippen, die Kugel dreht außen um den Unterarm nach hinten.',
+     'OR': 'Arm gestreckt neben dem Ohr, Griff 205 cm, Kugel hinten auf dem Unterarm.',
+     'QR': 'Langsam zurück ins Rack (2 s).',
+     'OL': 'Dann links genauso; die rechte bleibt im Rack.'},
+    'Ruhende Kettlebell im Rack, Rumpf, Beine.',
+    'Seitneigen; Hohlkreuz.'),
+   seq_of(_AKP_KEYS),
+   {'cam': [-0.9, -3.4, 1.50], 'target': [0.0, 0.0, 1.20], 'lens': 32},
+   props=OL['kb_rack_props']('L', OL['KB_YELLOW']) + OL['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'RR': {'griffR': {'xyz': (None, None, 141), 'tol': 3}},
+         'OR': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}},
+         'OL': {'ellbogenL': (0, 4), 'griffL': {'xyz': (None, None, 205), 'tol': 3}}})
