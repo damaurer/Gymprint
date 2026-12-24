@@ -2949,3 +2949,22 @@ mv('ex-lateral-raise-with-bands', _LRB,
    soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}, 'ellbogenR': (15, 2)},
          'O': {'griffR': {'xyz': (-76, None, 138), 'tol': 2}, 'griffL': {'xyz': (76, None, 138), 'tol': 2},
                'ellbogenR': (15, 2)}})
+
+
+# ---------- #3296 Seitheben KH ----------
+# Bewegung wie #3295 (lrb_pose), mit zwei 8-kg-Kurzhanteln: 1,0 s hoch, 0,3 s halten, 2,1 s senken.
+_LRS, _LRS_KEYS = _updown(lrb_pose, 24, 7, 51)
+griffseite.FLAECHE['lateral-raises'] = lrb_flaeche
+mv('ex-lateral-raises', _LRS,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 8-kg-Kurzhanteln neben den Oberschenkeln, '
+    'Ellbogen 15° gebeugt, Handflächen zum Körper.',
+    {'O': 'Heben: beide Arme seitlich, 15° vor der Körperebene, bis auf Schulterhöhe (Hanteln 138 cm); Ellbogen etwas über '
+          'den Händen, kleiner Finger leicht höher als der Daumen; kurz halten.',
+     'D72': 'Langsam auf demselben Bogen senken, bis die Hanteln wieder neben den Oberschenkeln hängen.'},
+    'Rumpf.',
+    'Schwung.'),
+   seq_of(_LRS_KEYS), {'cam': [0.0, -3.7, 1.30], 'target': [0.0, 0.0, 0.98], 'lens': 32},
+   props=srh_db('L', 0.30, 0.08, 0.05) + srh_db('R', 0.30, 0.08, 0.05),
+   soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}, 'ellbogenR': (15, 2)},
+         'O': {'griffR': {'xyz': (-76, None, 138), 'tol': 2}, 'griffL': {'xyz': (76, None, 138), 'tol': 2},
+               'ellbogenR': (15, 2)}})
