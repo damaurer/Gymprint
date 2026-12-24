@@ -7,6 +7,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import griffseite  # noqa: E402
 from lib import continuous, feet_on_floor, floor_vias, hands_on_floor  # noqa: E402
 MODULES = ['arme', 'mobilitaet', 'druecken', 'schulter', 'beine', 'ziehen', 'rumpf', 'kondition', 'beinisolation']
 # Neubau nach den Bewegungsabläufen (Epic #1861): je Übung eine Bewegung a-<slug> mit Messprüfung (SOLL, messung.py)
@@ -46,10 +47,14 @@ def motions(only=None):
                 raise SystemExit(f'{mid} doppelt')
             if mid not in spec:
                 raise SystemExit(f'{mid}: Spezifikation fehlt')
+            if name in griffseite.MODULE:
+                m, _ = griffseite.richten(mid, m)
             if m.get('ground') == 'none':  # ohne Bodenkorrektur: Füße und Hände nie unter den Boden
                 # "knoechel": kleinste Höhe von Sprung- und Zehengelenk, wenn nicht die Sohle, sondern die Ferse aufliegt
                 fix = lambda p, an=m.get('anchor'), k=m.get('knoechel', (0.088, 0.045)): hands_on_floor(
                     feet_on_floor(p, an, *k), an)
+                if name in griffseite.MODULE:
+                    fix = griffseite.boden(m, fix, mid)
                 m = {**m, 'poses': {k: fix(p) for k, p in m['poses'].items()}}
             m = {**m, 'poses': continuous(m['poses'], m['seq'])}  # Überblendung ohne Umweg über ±180 Grad
             if m.get('ground') == 'none':

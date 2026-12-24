@@ -4,6 +4,7 @@ import math
 
 import geraete as G
 from ablauf_lib import ROOT0, dir_to, joint
+from lib import fk
 
 
 def _load(module):
@@ -3011,6 +3012,14 @@ def lgl_log(p, c):
     q = dict(p, BBx=c[0], BBy=c[1], BBz=c[2])
     for i, dx in enumerate((-1.15, -1.00, -0.38, -0.22, 0.22, 0.38, 1.00, 1.15)):
         q['LG%dx' % i], q['LG%dy' % i], q['LG%dz' % i] = c[0] + dx, c[1], c[2]
+    # Neutralgriffe quer zur Achse, sie rollen mit der Hand: senkrecht zu deren Längsachse
+    hand = fk(q, ROOT0)['handR']
+    hy, hz = hand[1][1] - hand[0][1], hand[1][2] - hand[0][2]
+    d = math.hypot(hy, hz)
+    for sd, gx in (('L', LGL_GX), ('R', -LGL_GX)):
+        for e, w in (('A', 0.10), ('B', -0.10)):
+            q['LGG' + sd + e + 'x'] = c[0] + gx
+            q['LGG' + sd + e + 'y'], q['LGG' + sd + e + 'z'] = c[1] - w * hz / d, c[2] + w * hy / d
     return q
 
 
@@ -3087,10 +3096,13 @@ def lgl_poses():
 def lgl_props():
     def at(i):
         return {'at': 'p:LG%d' % i}
+    griffe = [G.rohr('p:LGG%sA' % sd, 'p:LGG%sB' % sd, 0.018, LGL_GRIP_COL, 1.0) for sd in 'LR']
+    # Holme der Aussparungen: tragen die Griffe und verbinden die Rohrstücke
+    holme = [G.rohr({'at': 'p:LGG%s%s' % (sd, e), 'off': [-0.085, 0.0, 0.0]},
+                    {'at': 'p:LGG%s%s' % (sd, e), 'off': [0.085, 0.0, 0.0]}, 0.012, LGL_COL) for sd in 'LR' for e in 'AB']
     return [G.rohr(at(1), at(2), LGL_R, LGL_COL), G.rohr(at(3), at(4), LGL_R, LGL_COL),
-            G.rohr(at(5), at(6), LGL_R, LGL_COL), G.rohr(at(2), at(3), 0.018, LGL_GRIP_COL, 1.0),
-            G.rohr(at(4), at(5), 0.018, LGL_GRIP_COL, 1.0), G.rohr(at(0), at(1), 0.025, LGL_GRIP_COL, 1.0),
-            G.rohr(at(6), at(7), 0.025, LGL_GRIP_COL, 1.0)]
+            G.rohr(at(5), at(6), LGL_R, LGL_COL), G.rohr(at(0), at(1), 0.025, LGL_GRIP_COL, 1.0),
+            G.rohr(at(6), at(7), 0.025, LGL_GRIP_COL, 1.0)] + griffe + holme
 
 
 _LGL, _LGL_KEYS = lgl_poses()

@@ -19,6 +19,7 @@ GLIEDER = 3
 FINGER_R = 0.008            # halbe Dicke eines Fingers
 HANDTELLER = 0.013          # Mitte der Mittelhandknochen bis zur Handfläche
 FANG = 0.028                # so nah muss die Achse der Requisite am Griffpunkt liegen
+LEERE_FAUST = 0.012     # Halbmesser, um den sich eine leere Faust schließt
 DICK = (0.009, 0.045)       # Halbmesser greifbarer Requisiten (dünner: Drahtseil, dicker: Polster, Scheibe)
 HANDGELENK = 45.0
 UMGREIFEN = 0.12
@@ -310,12 +311,12 @@ class Haende:
         M = np.array(posed[hand]) @ np.linalg.inv(ruhe)               # Ruhelage → Welt
         return M, M[:3, :3] @ self.seite[s]['grip'] + M[:3, 3]
 
-    def plane(self, posen, fang=FANG, auflage=None):
+    def plane(self, posen, fang=FANG, auflage=None, griffwechsel=False):
         """posen = {Name: (posed, linien)}: Welche Requisite hält welche Hand in welcher Pose, und in welcher Richtung?
         Zwischen zwei Posen mit demselben Griff bleibt die Hand daran, auch wenn die Überblendung sie abrücken würde."""
-        self.plan, self.sinn, self.auflage = {}, {}, auflage
+        self.plan, self.sinn, self.auflage, self.wechsel = {}, {}, auflage, set()
         for s in 'LR':
-            summe = {}
+            summe, seiten = {}, {}
             for name, (posed, linien) in posen.items():
                 M, g = self._wo(s, posed)
                 best = None
@@ -335,8 +336,12 @@ class Haende:
                 self.plan[s, name] = best and best[1:]
                 if best:
                     summe[best[1]] = summe.get(best[1], 0.0) + cos
+                    if griffwechsel and abs(cos) > 0.25:
+                        seiten.setdefault(best[1], set()).add(cos > 0)
             for k, c in summe.items():
                 self.sinn[s, k] = 1 if c >= 0 else -1
+                if len(seiten.get(k, ())) > 1:                                 # die Hand greift unterwegs um
+                    self.wechsel.add((s, k))
 
     def griff(self, s, von, nach, t):
         """(Requisite, Stelle darauf, Stärke 0–1) zwischen zwei Posen; None = freie Hand. Wandert die Hand auf der
@@ -353,9 +358,19 @@ class Haende:
             return (*(a or b)[:2], w * w * (3 - 2 * w)) if w > 0 else None
         return None
 
+    def _leiste(self, s, von, nach, t):
+        """Wie fest die Hand auf der Leiste liegt (0–1): in allen Posen beide Hände, außer die auflage nennt hand und posen
+        ({Pose: 0–1}, übrige 0)."""
+        if not self.auflage or 'z' not in self.auflage or s not in self.auflage.get('hand', 'LR'):
+            return 0.0
+        posen = self.auflage.get('posen')
+        w = 1.0 if posen is None else posen.get(von, 0.0) * (1 - t) + posen.get(nach, 0.0) * t
+        return w * w * (3 - 2 * w)
+
     # ---------- je Bild ----------
-    def greife(self, posed, linien, von, nach, t):
-        """Neue Lage von Arm, Hand und Fingern; linien = [(a, b, r)] der Requisiten dieses Bildes (Welt)."""
+    def greife(self, posed, linien, von, nach, t, werte=None):
+        """Neue Lage von Arm, Hand und Fingern; linien = [(a, b, r)] der Requisiten dieses Bildes (Welt);
+        werte: Pose-Werte faustL/faustR (0 offen, 1 geschlossen; ohne Wert geschlossen)."""
         out = dict(posed)
         for s in 'LR':
             hand = 'hand' + s
@@ -366,8 +381,9 @@ class Haende:
             halt = self.griff(s, von, nach, t)
             finger, w = None, 0.0
             Rn, ort = R, M[:3, 3]
-            if self.auflage and 'z' in self.auflage:                       # Leiste mit Vorderkante (y, z)
-                w = 1.0
+            leiste = self._leiste(s, von, nach, t)
+            if leiste:                                                     # Leiste mit Vorderkante (y, z)
+                w = leiste
                 finger, stelle = self.kante(s)
                 quer = np.array([1.0, 0, 0]) * (1 if (R @ h['quer'])[0] >= 0 else -1)
                 Rn = self._ausrichten(R, h, quer) @ R
@@ -375,16 +391,23 @@ class Haende:
                 Rn = _dreh([1, 0, 0], math.degrees(math.atan2(u[1], u[2]))) @ Rn     # Hand senkrecht vor der Leiste
                 ort = np.array([g[0], self.auflage['y'], self.auflage['z']]) - Rn @ stelle
                 ort[0] = g[0] - (Rn @ h['grip'])[0]
-            elif halt:
+            elif halt and not (self.auflage and 'z' in self.auflage):
                 k, stelle, w = halt
                 a, b, r = linien[k]
                 a, b = np.array(a), np.array(b)
                 d = (b - a) / np.linalg.norm(b - a)
                 finger, mitte = self.faust(s, r)
-                Rn = self._ausrichten(R, h, self.sinn[s, k] * d) @ R
+                sinn = self.sinn[s, k]
+                if (s, k) in self.wechsel:                             # am Übergang löst sich der Griff kurz
+                    cos = float((R @ h['quer']) @ d)
+                    sinn, x = 1 if cos >= 0 else -1, min(1.0, max(0.0, abs(cos) - 0.35) / 0.5)
+                    w *= x * x * (3 - 2 * x)
+                Rn = self._ausrichten(R, h, sinn * d) @ R
                 if self.auflage:                                       # dicker Rundgriff: Hand liegt schräg oben auf
                     Rn = _dreh([1, 0, 0], self.auflage['neigung']) @ Rn
                 ort = a + stelle * (b - a) - Rn @ mitte
+            elif not leiste and (werte or {}).get('faust' + s, 0.0) > 0:     # leere Faust, z. B. Boxschlag
+                finger, w = self.faust(s, LEERE_FAUST)[0], 1.0
             if finger is not None and w < 1:
                 neu = Rn @ h['grip'] + ort
                 qa, qb = Matrix(R).to_quaternion(), Matrix(Rn).to_quaternion()
@@ -398,9 +421,9 @@ class Haende:
                     continue
                 F = np.eye(3)
                 if finger is not None:
-                    F = finger[n]
-                    if w < 1:
-                        F = np.array(Quaternion().slerp(Matrix(F).to_quaternion(), w).to_matrix())
+                    F, zu = finger[n], w * (werte or {}).get('faust' + s, 1.0)
+                    if zu < 1:
+                        F = np.array(Quaternion().slerp(Matrix(F).to_quaternion(), zu).to_matrix())
                 e = self.eltern[n]
                 bezug = Mn if e == hand else np.array(out[e]) @ np.linalg.inv(self.ruhe[e])
                 X = np.eye(4)

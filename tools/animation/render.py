@@ -319,7 +319,7 @@ def pose(phi, anchor, halt=None):  # halt = (Pose, Pose, Anteil) für die Hände
                 d = o.rotation_euler.to_matrix() @ Vector((.05, 0, 0)); hs = [kind] if kind != 'hands' else ['handL', 'handR']
                 lines.extend((point(h) - d, point(h) + d, o['grip_r']) for h in hs)
     if halt is None: return posed, lines
-    apply(HAENDE.greife(posed, lines, *halt))
+    apply(HAENDE.greife(posed, lines, *halt, werte=phi))
     POINTS.update(hands=point('hands'), handL=grip('handL'), handR=grip('handR'), ankles=(tail(posed, 'shinL') + tail(posed, 'shinR')) / 2)
 
 def ease(t): return 4 * t ** 3 if t < .5 else 1 - (-2 * t + 2) ** 3 / 2
@@ -391,7 +391,8 @@ P = EX['poses']
 FLOW = flow(EX['seq'], P) if EX.get('fluss') else None
 if FLOW: timeline = [x[:3] for x in FLOW]
 HAENDE.plane({k: pose(P[k], EX.get('anchor')) for k in sorted({k for a, b, _ in timeline for k in (a, b)})},
-             EX.get('fang', haende.FANG), EX.get('auflage'))  # fang: Reichweite des Griffs, auflage: Griffbrett
+             EX.get('fang', haende.FANG), EX.get('auflage'),
+             EX.get('griffwechsel', False))  # fang: Reichweite des Griffs, auflage: Griffbrett
 os.makedirs(OUT, exist_ok=True)
 fr = os.environ.get('FRAMES', 'all')
 idx = range(len(timeline)) if fr == 'all' else [int(x) for x in fr.split(',')]
