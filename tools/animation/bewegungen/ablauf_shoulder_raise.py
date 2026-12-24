@@ -446,3 +446,50 @@ mv('ex-band-pull-apart', _BPS,
     'Schultern zucken.'),
    seq_of(_BPS_KEYS), {'cam': [-0.5, -3.2, 1.40], 'target': [0.0, -0.1, 1.05], 'lens': 40}, props=BPA_BAND,
    soll={'A': {'griffL': (20, 59.5, 138), 'ellbogenR': 0}, 'O': {'griffL': (74.5, 9.5, 138), 'ellbogenR': 0}})
+
+
+# ---------- #3238 Schulterheben mit Langhantel auf der Schrägbank ----------
+# Rückenlage wie Schrägbankdrücken (Lehne 30°), 30 kg (Stange 20 kg, 2 × 5 kg), Obergriff 50 cm, Arme senkrecht und
+# gestreckt. Nur der Schultergürtel arbeitet: die Schlüsselbeine heben die Schultergelenke senkrecht (Armachse) an, bis
+# die Stange 7 cm höher steht. 2,6 s: 0,8 vor, 0,4 halten, 1,4 zurück.
+BIS_GX, BIS_UP = 0.25, 0.07
+
+
+def bis_shoulders(p, up):
+    """Beide Schultergelenke um up nach oben, Schlüsselbeinlänge bleibt (die Schultern rücken dabei etwas zur Mitte)."""
+    from lib import fk
+    f = fk(p, ROOT0)
+    q = dict(p)
+    for sd, sx in (('L', 1), ('R', -1)):
+        a, b = f['clav' + sd][:2]
+        y, z = b[1] - a[1], b[2] - a[2] + up
+        q['clav' + sd] = dir_to('clav' + sd, [sx * math.sqrt(CX['_blen']('clav' + sd) ** 2 - y * y - z * z), y, z])
+    return q
+
+
+def bis_bar(p):
+    """Stangenmitte über den Schultergelenken bei gestreckten Armen."""
+    S = joint(p, 'upperarmR')
+    return [0.0, S[1], S[2] + math.sqrt((CA['_arm_len']('R') - 1e-4) ** 2 - (BIS_GX - abs(S[0])) ** 2)]
+
+
+def bis_pose(t):
+    p0 = HPR['ibp2_body']()
+    ziel, lo, hi = bis_bar(p0)[2] + BIS_UP * t, 0.0, 0.10
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if bis_bar(bis_shoulders(p0, m))[2] < ziel else (lo, m)
+    p = bis_shoulders(p0, (lo + hi) / 2)
+    return OL['lb_set'](p, bis_bar(p), BIS_GX, pole=lambda sx: [sx * 1.0, -1.0, -0.3])
+
+
+_BIS, _BIS_KEYS = _updown(bis_pose, 19, 10, 33)
+mv('ex-barbell-incline-shoulder-raise', _BIS,
+   ('Rückenlage auf der Schrägbank 30°, Füße flach neben der Bank; Langhantel (30 kg) im Obergriff 50 cm, Arme gestreckt '
+    'senkrecht über den Schultern.',
+    {'O': 'Schulterblätter von der Lehne gelöst, Stange 7 cm höher, Ellbogen gestreckt; kurz halten.'},
+    'Ellbogen gestreckt, Rumpf auf der Lehne.',
+    'Ellbogen beugen.'),
+   seq_of(_BIS_KEYS), {'cam': [-3.2, -0.6, 1.20], 'target': [0.0, 0.1, 0.9], 'lens': 40},
+   props=G.hantelbank(30, 15, HPR['IBP2_PIVOT']) + G.langhantel('BB'),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': (-25, -43, 140)}, 'O': {'ellbogenR': (0, 3), 'griffR': (-25, -43, 147)}})
