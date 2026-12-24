@@ -4020,3 +4020,61 @@ aok_mv('ex-intermediate-hip-flexor-and-quad-stretch', _H3115,
         'Oberkörper aufrecht.', 'Hohlkreuz.'),
        seq_of(_H3115_KEYS), {'cam': [-3.1, 0.35, 0.85], 'target': [0.0, -0.05, 0.62], 'lens': 34, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, -0.15), 'y')], soll={'O': {'rumpf': (0, 6)}, 'Weg': {'hueftR': ('A', 'O', (None, 8, None))}})
+
+
+# ---------- #3116 Iron Cross (Dehnung) ----------
+# Bauchlage, Arme in T. Das rechte Knie beugt sich, der Fuß schwenkt im Bogen über den Rücken nach links neben die Hüfte, das
+# Becken rollt 45° mit; Brust und Arme bleiben liegen. Die linke Seite ist das Spiegelbild.
+RO = _load('ablauf_rotation')
+RO['_UPB'] = ('root', 'spine', 'chest', 'upperchest', 'neck', 'head')
+
+
+def h3116_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    p = SR['upb_body'](0.0)
+    m0 = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    S0 = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    ank = {sd: np.array(joint(p, 'foot' + sd)) for sd in 'LR'}
+    r = 45.0 * e
+    for n, k in (('root', 1.0), ('spine', 0.6), ('chest', 0.2)):
+        p = turn_about(p, [n], [0.0, 1.0, 0.0], r * k)
+    S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
+    p = dict(p, dx=p['dx'] + S0[0] - S[0], dy=p['dy'] + S0[1] - S[1], dz=p['dz'] + S0[2] - S[2])
+    H = np.array(joint(p, 'thighL'))
+    v = ank['L'] - H
+    p = aok_bein(p, 'L', H + v / np.linalg.norm(v) * (CX['_blen']('thighL') + CX['_blen']('shinL') - 2e-4), (0.0, 0.0, -1.0))
+    p = mob_fuss(p, 'L', [0.03, 1.0, -0.25], [0.0, 0.25, 1.0])
+    H = np.array(joint(p, 'thighR'))
+    lang = CX['_blen']('thighR') + CX['_blen']('shinR') - 2e-4
+    P0, P1, P2 = ank['R'], np.array([-0.12, m0[1] + 0.62, 0.72]), np.array([0.30, m0[1] + 0.03, 0.50])
+    F = (1 - e) ** 2 * P0 + 2 * e * (1 - e) * P1 + e * e * P2
+    if e == 0 or np.linalg.norm(F - H) > lang:
+        F = H + (F - H) / np.linalg.norm(F - H) * lang
+    pol = np.array([0.15 * e, 1.6 * e, -1.0 + 0.8 * e])
+    p = aok_bein(p, 'R', F, pol, 75.0 - 45.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        p = aok_arm(p, sd, (S[0] + sx * 0.550, S[1], 0.033), (sx * 1.0, 0.0, -0.10), (0.0, 0.0, -1.0), (0.0, 1.0, 0.4), bis=0.0)
+    return p
+
+
+def h3116_keys():
+    def k(f):
+        return 0.5 - 0.5 * math.cos(math.pi * f / 36)
+    r = {f: h3116_pose(k(f) if f <= 36 else 1 - k(f - 36)) for f in range(0, 73, 4)}
+    keys = [(f, 'A' if f == 0 else 'O' if f == 36 else 'R%d' % f, q) for f, q in r.items() if f < 72]
+    keys += [(72 + f, 'M' if f == 0 else 'P' if f == 36 else 'L%d' % f, RO['mirror'](q)) for f, q in r.items() if f < 72]
+    return timed(keys, 144)
+
+
+_H3116, _H3116_KEYS = h3116_keys()
+aok_mv('ex-iron-crosses-stretch', _H3116,
+       ('Bauchlage auf der Matte, Arme seitlich gestreckt, Handflächen unten, Beine lang.',
+        {'O': 'Rechtes Knie gebeugt, der Fuß ist im Bogen über den Rücken nach links geschwenkt, Becken 45° gedreht.',
+         'M': 'Zurück in die Bauchlage.',
+         'P': 'Dasselbe mit dem linken Bein nach rechts.'},
+        'Brust und Arme am Boden.', 'Schulter hebt.'),
+       seq_of(_H3116_KEYS), {'cam': [0.0, 1.6, 2.60], 'target': [0.0, 0.15, 0.10], 'lens': 32, 'knoechel': (0.045, 0.02)}, ground='floor',
+       props=[G.matte((0.0, 0.32), 'y')], soll={'A': {'knieR': (0, 5)}})
