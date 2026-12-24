@@ -926,3 +926,115 @@ mv('ex-chair-dips', _CHD,
    {'cam': [-2.6, -0.45, 0.80], 'target': [0.0, -0.25, 0.55], 'lens': 32},
    props=chd_props(),
    soll={'A': {'ellbogenR': (2, 4)}, 'O': {'ellbogenR': (90, 4), 'ellbogenL': (90, 4)}})
+
+
+# ---------- #3366 Circus Bell ----------
+# Circus-Hantel 50 kg: Köpfe Ø 25 cm (als Zylinder 25 cm lang), Griff Ø 6 cm und 24 cm lang; Achse über die Pose-Punkte
+# CBA (vorderer Kopf) und CBB (hinterer Kopf), Griffmitte CBG. Am Boden liegt sie längs zwischen den Füßen (Griffmitte
+# 12,5 cm hoch), rechte Hand vorn, linke Hand dahinter am Griff. Umsetzen an die rechte Schulter, die linke lässt los;
+# Achse 45° schräg (hinterer Kopf auf der Schulter), Dip, Stoß über den Kopf, zurück an die Schulter und zum Boden.
+CIB_R, CIB_HEAD, CIB_GRIP = 0.125, 0.25, 0.24
+CIB_X, CIB_OUT = 0.22, 20.0             # Sprunggelenke 22 cm neben der Mitte (die Köpfe passen zwischen die Füße)
+CIB_FLOOR = (0.0, -0.06, CIB_R)         # Griffmitte am Boden (Welt: −y vorn)
+
+
+def cib_body(knee, lean, hy=None, heel=0.0):
+    return OL['st_body'](knee, lean, CIB_X, CIB_OUT, hy, heel)
+
+
+def cib_bell(p, g, ax):
+    """Pose-Punkte der Hantel: Griffmitte g, Achse ax (vom hinteren zum vorderen Kopf); Enden des Griffs CBGA/CBGB,
+    Außenenden der Köpfe CBHA/CBHB."""
+    n = math.sqrt(sum(c * c for c in ax))
+    ax = [c / n for c in ax]
+    q = dict(p)
+    for nm, s in (('CBGA', CIB_GRIP / 2), ('CBGB', -CIB_GRIP / 2), ('CBHA', CIB_GRIP / 2 + CIB_HEAD),
+                  ('CBHB', -CIB_GRIP / 2 - CIB_HEAD)):
+        for i, c in enumerate('xyz'):
+            q[nm + c] = g[i] + s * ax[i]
+    return q
+
+
+def cib_two(p, g, ax, pole_r=(-0.6, 0.3, 0.2), pole_l=(0.6, 0.3, 0.2)):
+    """Beide Hände am Griff: rechte 6 cm vor, linke 6 cm hinter der Griffmitte."""
+    n = math.sqrt(sum(c * c for c in ax))
+    ax = [c / n for c in ax]
+    p = CA['arm_exact'](p, 'R', [g[i] + 0.06 * ax[i] for i in range(3)], list(pole_r))
+    p = CA['arm_exact'](p, 'L', [g[i] - 0.06 * ax[i] for i in range(3)], list(pole_l))
+    return cib_bell(p, g, ax)
+
+
+def cib_left_free(p):
+    """Linker Arm hängt locker neben dem Oberschenkel."""
+    S = joint(p, 'upperarmL')
+    return CA['arm_exact'](p, 'L', [S[0] + 0.06, S[1] - 0.03, S[2] - 0.60], [0.3, 1.0, 0.0])
+
+
+CIB_TILT = (0.4, -0.65, -0.65)          # Achse 45° schräg: vorderer Kopf vorn unten zur Mitte, hinterer hinten oben außen
+
+
+def cib_shoulder(p, fwd=0.15, up=0.03):
+    """Griff vor der rechten Schulter, Ellbogen tief vorn unter dem Griff, hinterer Kopf liegt oben auf der Schulter."""
+    S = joint(p, 'upperarmR')
+    g = [S[0] - 0.02, S[1] - fwd, S[2] + up]
+    p = CA['arm_exact'](p, 'R', g, [-0.3, -1.0, -0.8])
+    return cib_bell(cib_left_free(p), g, CIB_TILT)
+
+
+def cib_up(p, up, out=0.03):
+    """Griff up über dem rechten Schultergelenk, Ellbogen außen; Achse 30° schräg (hinterer Kopf hinter dem Arm)."""
+    S = joint(p, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    up = min(up, math.sqrt(L * L - out * out))
+    g = [S[0] - out, S[1], S[2] + up]
+    p = CA['arm_exact'](p, 'R', g, [-1.0, 0.1, -0.2])
+    return cib_bell(cib_left_free(p), g, (0.0, -0.866, -0.5))
+
+
+def cib_poses():
+    F = cib_two(cib_body(108.0, 65.0, 0.22), list(CIB_FLOOR), (0.0, -1.0, 0.0))
+    H = cib_body(5.0, -3.0, 0.0, heel=0.05)
+    hp = [(joint(H, 'thighL')[i] + joint(H, 'thighR')[i]) / 2 for i in range(3)]
+    X = cib_two(H, [hp[0], hp[1] - 0.12, hp[2] + 0.02], (0.0, -1.0, 0.0))
+    P = cib_body(8.0, 0.0, 0.0, heel=0.03)
+    hp = [(joint(P, 'thighL')[i] + joint(P, 'thighR')[i]) / 2 for i in range(3)]
+    P = cib_two(P, [hp[0] - 0.08, hp[1] - 0.14, hp[2] + 0.36], (0.0, -0.9, -0.44), (-1.0, 0.3, 0.6), (1.0, 0.3, 0.6))
+    C = cib_shoulder(cib_body(35.0, 4.0))
+    R = cib_shoulder(cib_body(4.0, 2.0))
+    D = cib_shoulder(cib_body(35.0, 2.0))
+    J = cib_up(cib_body(3.0, 0.0, heel=0.05), 0.25)
+    K = cib_up(cib_body(25.0, 0.0), 0.70)
+    O = cib_up(cib_body(4.0, 0.0), 0.70)
+    keys = [(0, 'F', F), (8, 'F1', F), (16, 'X', X), (21, 'P', P), (28, 'C', C), (40, 'R', R), (48, 'R1', R),
+            (56, 'D', D), (61, 'J', J), (67, 'K', K), (76, 'O', O), (94, 'O1', O), (108, 'R2', R), (122, 'P2', P),
+            (132, 'F2', F)]
+    return timed(keys, 144)
+
+
+def cib_props():
+    def at(n):
+        return {'at': 'p:' + n}
+    return [G.rohr(at('CBGB'), at('CBGA'), 0.03, '#8A8F99', 1.0), G.rohr(at('CBGA'), at('CBHA'), CIB_R, '#24272F'),
+            G.rohr(at('CBGB'), at('CBHB'), CIB_R, '#24272F')]
+
+
+_CIB, _CIB_KEYS = cib_poses()
+mv('ex-circus-bell', _CIB,
+   ('Circus-Hantel 50 kg (Köpfe Ø 25 cm, Griff Ø 6 cm, 24 cm lang) längs zwischen den Füßen, Griffmitte 12,5 cm hoch; '
+    'Stand 44 cm (Sprunggelenke), Fußspitzen 20° außen; Knie 108°, Rumpf 67° vor, Arme gestreckt: rechte Hand vorn, '
+    'linke dahinter am Griff.',
+    {'F': 'Unten: beide Hände am Griff, Rücken gerade.',
+     'C': 'Umsetzen: Hüfte und Knie strecken explosiv (Fersen 5 cm hoch), Zug dicht am Körper, Fangen an der rechten '
+          'Schulter in einer Viertelkniebeuge (Knie 35°); die linke Hand lässt los.',
+     'R': 'Aufrichten: Griff vor der rechten Schulter (146 cm), Achse 45° schräg, der hintere Kopf liegt oben auf der '
+          'Schulter, Ellbogen vorn unter dem Griff.',
+     'D': 'Dip: Knie 35°, Rumpf aufrecht.',
+     'O': 'Stoß: Beine strecken, Fersen hoch, der Arm stößt die Hantel hoch; Nachsetzen (Knie 25°) mit gestrecktem Arm, '
+          'Aufrichten: Griff 204 cm über der rechten Schulter.',
+     'R2': 'Zurück an die Schulter und mit beiden Händen zum Boden.'},
+    'Füße; Rumpf aufrecht beim Stoß.',
+    'Seitneigung beim Stoß.'),
+   seq_of(_CIB_KEYS),
+   {'cam': [-1.6, -2.8, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 30},
+   props=cib_props(),
+   soll={'F': {'knieR': (108, 3)}, 'D': {'knieR': (35, 3)}, 'O': {'ellbogenR': (0, 4), 'griffR': (None, None, 204)}})
