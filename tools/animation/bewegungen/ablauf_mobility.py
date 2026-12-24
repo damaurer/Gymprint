@@ -6867,3 +6867,49 @@ aok_mv('ex-seated-calf-stretch', _H3171,
        seq_of(_H3171_KEYS), {'cam': [-2.9, -0.40, 0.50], 'target': [0.0, -0.40, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
        props=[G.matte((0.0, -0.45), 'y')],
        soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (H3171_LEAN, 3)}})
+
+
+# ---------- #3172 Vierer-Dehnung im Sitzen ----------
+# Sitz am Ende der Flachbank, linkes Sprunggelenk auf dem rechten Knie. Das linke Knie sinkt von 55 auf 47 cm unter dem Druck
+# der linken Hand, der Rumpf neigt sich mit geradem Rücken 20° vor.
+H3172_Y = 0.42                                    # Bankmitte
+
+
+def h3172_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = CX['seated_upright'](0.44, 0.12, 0.0)
+    q = CX['body']((0.0, 0.0, 0.53), 20.0 * e, head=14.0 * e)
+    p.update({k: q[k] for k in q if not k.startswith(('thigh', 'shin', 'foot'))})
+    H, z = joint(p, 'thighR'), 0.088 + CX['_blen']('shinR')            # Schienbein senkrecht, Sohle am Boden
+    y = H[1] - math.sqrt(CX['_blen']('thighR') ** 2 - (H[2] - z) ** 2 - (0.10 + H[0]) ** 2)
+    p = aok_bein(p, 'R', (-0.10, y, 0.088), (0.0, -1.0, 0.0))
+    p['footR'] = dir_to('footR', [0.0, -0.989, -0.148])
+    K = np.array(joint(p, 'shinR'))
+    kn = K + np.array([-0.055, 0.075, 0.105])
+
+    def bein(w):
+        w = math.radians(w)
+        return aok_bein(p, 'L', kn, (math.cos(w), -0.35 * math.cos(w), math.sin(w)), 8.0)
+    z = 0.55 - 0.08 * e
+    p = bein(_bis(lambda w: joint(bein(w), 'shinL')[2] - z, -80.0, 60.0))
+    KL, F = np.array(joint(p, 'shinL')), np.array(joint(p, 'footL'))
+    s_ = (F - KL) / np.linalg.norm(F - KL)
+    oben = np.array([0.0, 0.0, 1.0]) - s_[2] * s_
+    oben /= np.linalg.norm(oben)
+    p = aok_arm(p, 'L', KL + 0.02 * s_ + 0.072 * oben, (0.35, -1.0, -0.25), -oben, (1.0, 0.5, 0.1))
+    return aok_arm(p, 'R', KL + 0.80 * (F - KL) + 0.060 * oben, 0.45 * s_ * -1.0 + np.array([0.0, -1.0, -0.2]), -oben, (-1.0, 0.5, -0.3))
+
+
+_H3172, _H3172_KEYS = mob_halten(h3172_pose)
+aok_mv('ex-seated-figure-four', _H3172,
+       ('Aufrechter Sitz am Ende der Flachbank, rechter Fuß flach; das linke Sprunggelenk liegt auf dem rechten Knie, linke '
+        'Hand auf dem linken Knie, rechte Hand auf dem linken Unterschenkel.',
+        {'U21': 'Die linke Hand drückt das Knie sanft nach unten, der Oberkörper neigt sich mit geradem Rücken vor.',
+         'O': 'Linkes Knie 8 cm tiefer, Rumpf 20° vor; halten, Dehnung im linken Gesäß.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rücken gerade, rechter Fuß.', 'Rundrücken.'),
+       seq_of(_H3172_KEYS), {'cam': [0.0, -3.0, 0.80], 'target': [0.0, 0.0, 0.66], 'lens': 36},
+       props=G.flachbank(0.0, H3172_Y),
+       soll={'A': {'rumpf': (0, 3), 'knieR': (85, 4)}, 'O': {'rumpf': (20, 3), 'knieR': (85, 4)},
+             'Weg': {'knieL': ('A', 'O', (None, None, -8))}})
