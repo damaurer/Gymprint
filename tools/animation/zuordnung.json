@@ -4121,7 +4121,7 @@
   "motion": "a-stiff-legged-dumbbell-deadlift"
  },
  "ex-stomach-vacuum": {
-  "motion": "m-stand-vacuum"
+  "motion": "a-stomach-vacuum"
  },
  "ex-straddle-l-sit": {
   "motion": "a-straddle-l-sit"
@@ -4265,7 +4265,7 @@
   "motion": "m-twist-ball"
  },
  "ex-torso-rotation-stretch": {
-  "motion": "m-twist-hips"
+  "motion": "a-torso-rotation-stretch"
  },
  "ex-torso-twist": {
   "motion": "a-torso-twist"
@@ -4295,7 +4295,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-tricep-side-stretch": {
-  "motion": "m-tri-cross"
+  "motion": "a-tricep-side-stretch"
  },
  "ex-triceps-dips-assisted": {
   "motion": "a-triceps-dips-assisted"
@@ -4319,7 +4319,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-triceps-stretch": {
-  "motion": "m-tri-overhead-pull"
+  "motion": "a-triceps-stretch"
  },
  "ex-trioverhead": {
   "motion": "m-tri-overhead"
@@ -4398,10 +4398,10 @@
   "motion": "a-upper-back"
  },
  "ex-upper-back-leg-grab": {
-  "motion": "m-leg-grab"
+  "motion": "a-upper-back-leg-grab"
  },
  "ex-upper-back-stretch": {
-  "motion": "m-upper-back-reach"
+  "motion": "a-upper-back-stretch"
  },
  "ex-upper-external-oblique": {
   "motion": "a-upper-external-oblique"
@@ -4422,7 +4422,7 @@
   "motion": "a-uprightrow"
  },
  "ex-upward-stretch": {
-  "motion": "m-upward-back"
+  "motion": "a-upward-stretch"
  },
  "ex-v-bar-pulldown": {
   "motion": "m-pulldown-v"
@@ -4461,7 +4461,7 @@
   "motion": "a-wall-pushup"
  },
  "ex-wall-slides": {
-  "motion": "m-wall-slides"
+  "motion": "a-wall-slides"
  },
  "ex-wall-squat": {
   "motion": "a-wall-squat"
@@ -4539,7 +4539,7 @@
   "motion": "a-wind-sprints"
  },
  "ex-windmills": {
-  "motion": "m-windmills"
+  "motion": "a-windmills"
  },
  "ex-windshield-wipers": {
   "motion": "a-windshield-wipers"
@@ -4548,7 +4548,7 @@
   "motion": "m-worlds-greatest"
  },
  "ex-wrist-circles": {
-  "motion": "m-wrist-circles"
+  "motion": "a-wrist-circles"
  },
  "ex-wrist-curl-dumbbells": {
   "motion": "m-wrist-curl-seated"
