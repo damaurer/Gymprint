@@ -66,6 +66,8 @@ def motions(only=None):
                 fehler += soll_pruefen(mid, m, module.SOLL[mid])
             if name in handrichtung.MODULE:  # ältere Muster: Hände und Arme gegen die Griffart, Fluss, Sohle, Bildausschnitt
                 m = feinschliff.schleifen(handrichtung.richten(mid, m)[0])
+            if name in griffseite.MODULE and len(m['poses']) > feinschliff.DICHT:
+                m = {**m, 'standbild': min(feinschliff.standbild(m), sum(s[2] for s in m['seq']) - 1)}  # dichte Zwischenposen: weiteste Pose statt fast der Ausgangslage
             out[mid] = {**m, 'spec': spec[mid]}
     if fehler:
         raise SystemExit('Abweichung von der Beschreibung:\n' + '\n'.join(fehler))

@@ -49,7 +49,7 @@ def standbild(m):
         r = fk(m['poses'][n], ROOT0)
         return [v for b in sorted(r) for v in r[b][1]]
     start, bild, best = lage(m['seq'][0][0]), 0, (0.0, 0)
-    for _, b, bilder in m['seq']:
+    for _, b, bilder, *_ in m['seq']:
         bild += bilder
         weite = round(math.dist(start, lage(b)), 3)
         if weite > best[0] + 0.02:                       # bei gleich weiten Posen die erste
