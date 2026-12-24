@@ -740,3 +740,43 @@ mb_mv('ex-standing-elevated-quad-stretch', _SEQ,
        'Oberkörper aufrecht, linker Fuß flach, rechter Fuß auf der Bank.', 'Hohlkreuz.'),
       seq_of(_SEQ_KEYS), mb_profil(0.80, 0.25, 0.85), props=G.flachbank(0.0, 0.70 + 0.145, laengs='x'),
       soll={'A': {'knieL': (6, 3), 'rumpf': (0, 3)}, 'O': {'knieL': (30, 3), 'rumpf': (0, 4)}})
+
+
+# ---------- #3205 Beinbeuger- und Wadendehnung im Stehen ----------
+# Rechte Ferse 40 cm vor dem linken Fuß, Bein gestreckt, Zehen hoch. Die Hüftgelenke schieben zurück; dafür beugt das linke Knie
+# von 20 auf 45°, das rechte Bein bleibt gestreckt.
+SHC_Y = (-0.19, -0.075)
+
+
+def shc_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    y, lean = SHC_Y[0] + (SHC_Y[1] - SHC_Y[0]) * e, 20.0 + 25.0 * e
+    F = (-0.10, -0.40, 0.090)
+    p = CX['body']((0.0, y, 0.9), lean, head=0.6 * lean)
+    H, L = joint(p, 'thighR'), CX['_blen']('thighR') + CX['_blen']('shinR') - 4e-4
+    p = dict(p, dz=p['dz'] + F[2] + math.sqrt(L * L - (H[0] - F[0]) ** 2 - (H[1] - F[1]) ** 2) - H[2])
+    p = aok_bein(p, 'R', F, (0.0, -0.5, 1.0))
+    p = mob_fuss(p, 'R', [0.0, -0.80, 0.60], [0.0, -0.60, -0.80])
+    p = aok_bein(p, 'L', (0.10, 0.0, 0.088), (0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', SOHLE)
+    H, K = np.array(joint(p, 'thighL')), np.array(joint(p, 'shinL'))
+    d = (K - H) / np.linalg.norm(K - H)
+    n = np.array([0.0, d[2], -d[1]])                  # Streckseite des Oberschenkels
+    n = n / np.linalg.norm(n) * (1 if n[1] < 0 else -1)
+    for sd, sx, t in (('L', 1, 0.72), ('R', -1, 0.60)):
+        p = aok_arm(p, sd, H + t * (K - H) + 0.078 * n + np.array([0.02 if sd == 'L' else -0.03, 0, 0]),
+                    d + np.array([-sx * 0.55, 0.0, 0.0]), -n, (sx * 0.9, 0.5, 0.2))
+    return p
+
+
+_SHM, _SHM_KEYS = mob_halten(shc_pose)
+mb_mv('ex-standing-hamstring-and-calf-stretch', _SHM,
+      ('Schrittstellung, rechte Ferse 40 cm vor dem linken Fuß, Zehen hoch, rechtes Bein gestreckt; linkes Knie 20°, Rumpf leicht '
+       'vorgeneigt, Hände auf dem linken Oberschenkel.',
+       {'O': 'Hüfte 12 cm zurück und tiefer, Rumpf mit geradem Rücken 45° vor; halten, Dehnung hinten am rechten Bein.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Rechtes Knie gestreckt, Ferse am Platz, Rücken gerade.', 'Rundrücken.'),
+      seq_of(_SHM_KEYS), mb_profil(1.0, -0.15, 0.80),
+      soll={'A': {'knieR': (2, 4), 'knieL': (20, 4), 'rumpf': (20, 3)}, 'O': {'knieR': (2, 4), 'rumpf': (45, 3)},
+            'Weg': {'hueftR': ('A', 'O', (0, -11.5, None))}})
