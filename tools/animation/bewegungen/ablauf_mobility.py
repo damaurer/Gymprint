@@ -6483,3 +6483,41 @@ aok_mv('ex-quadriceps-smr', _H3164,
        props=[G.matte((0.0, 0.0), 'y')] + csm_rolle(),
        soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)},
              'Weg': {'hueftR': ('A', 'O', (0, 46, None)), 'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3165 Beinheben nach hinten ----------
+# Stand hinter dem Stuhl, beide Hände oben auf der Lehne (90 cm), Rumpf 10° vor. Das gestreckte rechte Bein hebt 30° gegen die
+# Senkrechte nach hinten; das Sprunggelenk läuft auf dem Kreis um die Hüfte und steht oben 20 cm hoch.
+H3165_LEHNE = -0.44
+
+
+def h3165_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    p = CX['stand'](10.0, {'L': (0.09, 0.0), 'R': (-0.09, 0.0)}, 3.0, knee_leg='L')
+    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    A_, H = np.array(joint(p, 'footR')), np.array(joint(p, 'thighR'))
+    v = A_ - H
+    w = math.atan2(v[1], -v[2]) * (1 - e) + math.radians(30.0) * e
+    r = math.hypot(v[1], v[2]) * (1 - e) + math.sqrt(WDW_BEIN ** 2 - v[0] ** 2) * e
+    p = aok_bein(p, 'R', H + np.array([v[0], r * math.sin(w), -r * math.cos(w)]), (0.0, -1.0, 0.0))
+    p['footR'] = dir_to('footR', [0.0, -0.989, -0.148])
+    p = turn_about(p, ['footR'], [1.0, 0.0, 0.0], 45.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, (sx * 0.17, H3165_LEHNE, 0.925), (0.0, -1.0, -0.22), (0.0, 0.10, -1.0), (sx * 0.8, 0.6, -0.5))
+        p['faust' + sd] = 0.35
+    return p
+
+
+_H3165, _H3165_KEYS = _updown(h3165_pose, 24, 10, 24)
+aok_mv('ex-rear-leg-raises', _H3165,
+       ('Stand hinter dem Stuhl, beide Hände oben auf der Lehne, Oberkörper 10° vor, Füße nebeneinander.',
+        {'O': 'Das rechte Bein ist gestreckt 30° nach hinten gehoben, Gesäß angespannt; kurz halten.',
+         'D44': 'Langsam senken, bis der Fuß wieder neben dem Standbein steht.'},
+        'Becken gerade, Oberkörper, Standbein.', 'Hohlkreuz; Becken dreht auf.'),
+       seq_of(_H3165_KEYS), {'cam': [-3.4, 0.0, 0.80], 'target': [0.0, 0.0, 0.82], 'lens': 32},
+       props=G.stuhl_vorn((0.0, H3165_LEHNE)),
+       soll={'A': {'rumpf': (10, 3), 'knieL': (3, 4)}, 'O': {'rumpf': (10, 3), 'knieR': (0, 3), 'knieL': (3, 4)},
+             'Weg': {'knoechelR': ('A', 'O', (0, -44, 11)), 'hueftR': ('A', 'O', (0, 0, 0))}})
