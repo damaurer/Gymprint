@@ -4879,3 +4879,61 @@ aok_mv('ex-lying-crossover', _H3132,
         'Schultern.', 'Schulter hebt.'),
        seq_of(_H3132_KEYS), {'cam': [0.10, -1.35, 2.95], 'target': [0.10, -0.45, 0.10], 'lens': 32, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, -0.45), 'y')], soll={'A': {'knieR': (0, 4), 'knieL': (0, 4)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4)}})
+
+
+# ---------- Nackenwiderstand auf der Bank mit 2,5-kg-Scheibe (Ø 17 cm): #3133 Bauchlage, #3134 Rückenlage ----------
+H3133_R = 0.085
+
+
+def h3133_scheibe(n):
+    """Scheibe auf einem Handtuch am Helm; n = Richtung vom Helm weg in der Ruhepose. Liefert (Punkt bei Abstand d, Requisiten)."""
+    def pkt(d):
+        return [0.0, 0.014 + (0.165 + d) * n[1], 1.645 + (0.165 + d) * n[2]]
+
+    def rohr(a, b, r, farbe, metall=0.0):
+        return G.rohr(on('head', pkt(a)), on('head', pkt(b)), r, farbe, metall)
+    return pkt, [dict(rohr(-0.012, 0.006, 0.07, '#C9CED8')), rohr(0.006, 0.026, H3133_R, '#24272F', 0.3),
+                 rohr(0.0055, 0.0275, 0.045, '#3A3F4A', 0.3), rohr(0.005, 0.0285, 0.026, '#8C93A0', 0.8)]
+
+
+def h3133_haende(p, n, pole):
+    """Beide Hände außen am Rand der Scheibe, Finger zum Scheitel."""
+    import numpy as np
+    from ablauf_lib import carried
+    from lib import _matrix
+    m, pkt, n = np.array(_matrix('head', p['head'])), h3133_scheibe(n)[0], np.array(n, float)
+    t = np.array([0.0, -n[2], n[1]]) if n[1] > 0 else np.array([0.0, n[2], -n[1]])       # am Helm entlang zum Scheitel
+    for sd, sx in (('L', 1), ('R', -1)):
+        c = np.array(pkt(0.030)) + np.array([sx * (H3133_R + 0.004), 0.0, 0.0])
+        p = aok_arm(p, sd, carried(p, 'head', list(c)), m @ (t + np.array([-sx * 0.35, 0.0, 0.0])),
+                    m @ (-0.75 * n + np.array([-sx * 0.65, 0.0, 0.0])), pole(sx))
+        p['faust' + sd] = 0.35
+    return p
+
+
+# ---------- #3133 Nackenwiderstand in Bauchlage ----------
+# Bauchlage auf der Flachbank, Schultergelenke knapp vor dem Bankende, Kopf frei. Der Kopf hebt sich vom Kinn an der Brust (40°
+# gebeugt) bis 15° über die Rückenlinie; die Hände halten die Scheibe am Hinterkopf und gehen mit.
+H3133_N, H3133_WEG = (0.0, 0.94, 0.342), (40.0, -15.0)
+
+
+def h3133_pose(e):
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = HP['lcr_body']()
+    p = dict(p, dz=p['dz'] + 0.44 - HP['LCR_TOP'])
+    w = H3133_WEG[0] + (H3133_WEG[1] - H3133_WEG[0]) * e
+    p = turn(turn(p, ['neck'], 0.45 * w, 'x'), ['head'], w, 'x')
+    return h3133_haende(p, H3133_N, lambda sx: (sx * 1.0, 0.1, 0.10))
+
+
+_H3133, _H3133_KEYS = _updown(h3133_pose, 29, 0, 43)
+aok_mv('ex-lying-face-down-plate-neck-resistance', _H3133,
+       ('Bauchlage auf der Flachbank, Schultern am Bankende, Kopf hängt frei, Kinn zur Brust; beide Hände halten eine '
+        '2,5-kg-Scheibe auf einem Handtuch am Hinterkopf.',
+        {'O': 'Der Kopf hebt sich langsam bis 15° über die Rückenlinie.',
+         'D51': 'Langsam senken, bis das Kinn wieder zur Brust zeigt.'},
+        'Rumpf, Schultern.', 'Ruck; schwere Last.'),
+       seq_of(_H3133_KEYS), {'cam': [-2.9, -1.0, 0.75], 'target': [0.0, -0.20, 0.52], 'lens': 40},
+       props=G.flachbank(0.0, HP['LCR_BENCH_Y'], oben=0.44) + h3133_scheibe(H3133_N)[1],
+       soll={'A': {'knieR': (5, 3)}, 'O': {'knieR': (5, 3)}})

@@ -8,11 +8,11 @@ Nackenwiderstand in Bauchlage mit Scheibe: bäuchlings auf der Bank, Kopf frei, 
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md); [Hantelscheibe](../geraete/hantelscheibe.md) 2,5 kg auf einem Handtuch.
+[Flachbank](../geraete/flachbank.md); [Hantelscheibe](../geraete/hantelscheibe.md) 2,5 kg (Ø 17 cm) auf einem Handtuch.
 
 ## Ausgangsposition
 
-Bauchlage, Schultern am Bankende, Kopf hängt; beide Hände halten die Scheibe am Hinterkopf.
+Bauchlage, Beine gestreckt auf der Bank, Schultern am Bankende, Kopf hängt frei, Kinn zur Brust (40° gebeugt); beide Hände halten die Scheibe am Hinterkopf.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -23,11 +23,11 @@ Bauchlage, Schultern am Bankende, Kopf hängt; beide Hände halten die Scheibe a
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | neutral | Endstellung | Bogen um den Hals |
+| Kopf | 40° gebeugt, Kinn zur Brust | 15° über der Rückenlinie | Bogen um den Hals |
 
 ## Bleibt ruhig
 
-Rumpf.
+Rumpf und Schultern; die Hände gehen mit dem Kopf mit.
 
 ## Nicht zeigen
 
@@ -35,4 +35,4 @@ Ruck; schwere Last.
 
 ## Kamera
 
-Profil von rechts, Höhe 60 cm.
+Von rechts, leicht vom Kopfende, Höhe 75 cm.
