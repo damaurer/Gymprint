@@ -607,3 +607,84 @@ mv('ex-bent-press', _BNP,
    {'cam': [0.0, -3.6, 1.30], 'target': [0.0, 0.0, 1.10], 'lens': 34},
    props=CA['kb_rack_props']('R', OL['KB_YELLOW']),
    soll={'B': {'ellbogenR': (0, 4), 'knieR': (3, 4)}, 'O': {'ellbogenR': (0, 4)}})
+
+
+# ---------- #3361 Bradford Press sitzend ----------
+# Hantelbank Lehne 85° (sit85: Schultergelenke 104 cm) im Rack (Ablagen 140 cm vor der Bank), Obergriff 75 cm. Die
+# Stange läuft im Bogen um den Kopf (Helm-Mitte 126 cm, Halbmesser 17 cm): vorn vor der Stirn und hinten auf Ohrhöhe
+# mit Ober- und Unterarm 90°, dazwischen knapp über den Kopf (152 cm), die Arme strecken nie ganz.
+BRP_GX = 0.375
+BRP_C = (-0.02, 1.26)                        # Helm-Mitte (y, z)
+BRP_P = CX['sit85']()
+
+
+def _brp_bar90(y):
+    """Stangenhöhe bei Stangenlage y, wenn das Ellbogengelenk 90° gebeugt ist (rechte Seite)."""
+    from lib import _blen
+    S = joint(BRP_P, 'upperarmR')
+    l1, l2 = _blen('upperarmR'), _blen('forearmR') + 0.45 * _blen('handR')
+    d2 = l1 * l1 + l2 * l2
+    dx = BRP_GX - abs(S[0])
+    return S[2] + math.sqrt(d2 - dx * dx - (y - S[1]) ** 2)
+
+
+BRP_FRONT = (-0.22, _brp_bar90(-0.22))
+BRP_BACK = (0.17, _brp_bar90(0.17))
+BRP_TOP = (BRP_C[0], 1.52)
+
+
+def _brp_polar(pt):
+    dy, dz = pt[0] - BRP_C[0], pt[1] - BRP_C[1]
+    return math.atan2(dz, dy), math.hypot(dy, dz)
+
+
+def brp_bar(u):
+    """u = 0 vorn … 1 oben … 2 hinten: Stange im Bogen um den Helm (Winkel und Abstand gleiten mit)."""
+    a0, r0 = _brp_polar(BRP_FRONT)
+    a1, r1 = _brp_polar(BRP_TOP)
+    a2, r2 = _brp_polar(BRP_BACK)
+    if u <= 1:
+        t = 0.5 - 0.5 * math.cos(math.pi * u)
+        a, r = a0 + (a1 - a0) * t, r0 + (r1 - r0) * t
+    else:
+        t = 0.5 - 0.5 * math.cos(math.pi * (u - 1))
+        a, r = a1 + (a2 - a1) * t, r1 + (r2 - r1) * t
+    return [0.0, BRP_C[0] + r * math.cos(a), BRP_C[1] + r * math.sin(a)]
+
+
+def brp_pose(u):
+    bar = brp_bar(u)
+    back = max(0.0, u - 1.0)
+    return OL['lb_set'](dict(BRP_P), bar, BRP_GX, pole=lambda sx: [sx * 1.0, 0.1 + 0.3 * back, -0.5])
+
+
+def _brp_keys():
+    """Vorn → oben (0,7 s) → hinten (0,7 s) → oben (1,0 s) → vorn (1,6 s); 96 Bilder."""
+    segs = [(0, 17, 0.0, 1.0, 'U'), (17, 34, 1.0, 2.0, 'H'), (34, 58, 2.0, 1.0, 'R'), (58, 96, 1.0, 0.0, 'V')]
+    keys = [(0, 'A', brp_pose(0.0))]
+    for f0, f1, u0, u1, nm in segs:
+        n = max(2, round((f1 - f0) / 4))
+        for i in range(1, n + 1):
+            f = f0 + round((f1 - f0) * i / n)
+            if f == 96:
+                break
+            t = 0.5 - 0.5 * math.cos(math.pi * i / n)
+            name = {17: 'O', 34: 'B', 58: 'O2'}.get(f, '%s%d' % (nm, f))
+            keys.append((f, name, brp_pose(u0 + (u1 - u0) * t)))
+    return timed(keys, 96)
+
+
+_BRP, _BRP_KEYS = _brp_keys()
+mv('ex-bradford-rocky-presses', _BRP,
+   ('Sitz auf der Hantelbank im Rack, Lehne 85°, Rücken an der Lehne, Füße flach, Knie 90°; Langhantel im Obergriff '
+    '75 cm vor der Stirn (%d cm), Ober- und Unterarm 90°, Ellbogen seitlich.' % round(BRP_FRONT[1] * 100),
+    {'O': 'Im Bogen knapp über den Kopf drücken (152 cm), Arme nicht ganz strecken.',
+     'B': 'Hinter den Kopf senken bis auf Ohrhöhe (%d cm), Ober- und Unterarm 90°.' % round(BRP_BACK[1] * 100),
+     'O2': 'Wieder knapp über den Kopf.',
+     'V62': 'Langsam nach vorn vor die Stirn senken.'},
+    'Rücken an der Lehne, Beine.',
+    'Hohlkreuz; Arme ganz strecken; Stange berührt Kopf oder Lehne.'),
+   seq_of(_BRP_KEYS),
+   {'cam': [-1.9, -2.5, 1.75], 'target': [0.0, 0.0, 1.10], 'lens': 32},
+   props=G.hantelbank(85, 15, (0.0, 0.44)) + G.rack(0.0, -0.45, haken=1.40, ablage=0.80) + G.langhantel('BB'),
+   soll={'A': {'knieR': (90, 3), 'ellbogenR': (90, 4)}, 'B': {'ellbogenR': (90, 4)}})
