@@ -104,11 +104,6 @@ def mb_lang(sd, luft=1e-3):
     return CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) - luft
 
 
-def mb_haengen(p, sd, aus=0.10):
-    sx = 1 if sd == 'L' else -1
-    return mb_arm(p, sd, [sx * aus, 0.0, -1.0], [-sx, 0.0, 0.0])
-
-
 def mb_arm(p, sd, d, flaeche, hand=None, pole=None):
     """Arm gestreckt in Weltrichtung d, Handfläche nach flaeche."""
     import numpy as np
@@ -846,14 +841,6 @@ def mb_bogen(p, sd, e, u1, v1, flaeche):
         return [sx * k * math.sin(w), y, -k * math.cos(w)]
     S, u, v = joint(p, 'upperarm' + sd), richtung(9.0, u1), richtung(12.0, v1)
     return mb_ellbogen(p, sd, [S[i] + u[i] for i in range(3)], v, mb_flaeche(sd, v, flaeche, mb_weich(1.2 * e)))
-
-
-def mb_drehen(p, w):
-    """Oberkörper um w Grad nach links gedreht, das Becken bleibt stehen."""
-    from ablauf_lib import turn
-    for n, k in (('spine', 0.33), ('chest', 0.7), ('upperchest', 1.0), ('neck', 1.0), ('head', 1.0), ('clavL', 1.0), ('clavR', 1.0)):
-        p = turn(p, [n], w * k, 'z')
-    return p
 
 
 def mb_neigen(p, w):
