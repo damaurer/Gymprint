@@ -775,8 +775,7 @@
   "motion": "a-car-deadlift"
  },
  "ex-car-drivers": {
-  "gear": "other",
-  "motion": "m-car-drivers"
+  "motion": "a-car-drivers"
  },
  "ex-carioca-quick-step": {
   "motion": "a-carioca-quick-step"

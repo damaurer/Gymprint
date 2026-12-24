@@ -9,30 +9,32 @@ so weit wie möglich nach links drehen, dann nach rechts.
 
 ## Gerät und Aufbau
 
-[Hantelscheibe](../geraete/hantelscheibe.md) 10 kg, Ø 45 cm.
+[Hantelscheibe](../geraete/hantelscheibe.md) 10 kg, Ø 45 cm; gegriffen am Rand, Griffmitten 23,5 cm von der Scheibenmitte.
 
 ## Ausgangsposition
 
-Stand; Arme gestreckt nach vorn waagrecht, Scheibe senkrecht vor der Brust (Mitte 141 cm), Hände bei 3 und 9 Uhr.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker (5°); Arme fast gestreckt (Ellbogen 11–15°) waagrecht nach vorn, Scheibe senkrecht vor der Brust, Mitte auf Schulterhöhe (145 cm) 59 cm vor den Schultergelenken, Hände bei 3 und 9 Uhr.
 
-## Ablauf (ein Zyklus 3,0 s)
+## Ablauf (ein Zyklus 4,0 s)
 
-1. **Links (0,0–1,0 s):** Scheibe dreht 90° gegen den Uhrzeigersinn.
-2. **Rechts (1,0–3,0 s):** 180° zurück im Uhrzeigersinn.
+1. **Links (0,0–1,0 s):** Scheibe dreht 90° gegen den Uhrzeigersinn (rechte Hand oben auf 168 cm, linke unten auf 121 cm); weil die Hände dabei weiter von den Schultern weg liegen, kommt die Scheibe mit fast gestreckten Armen 7 cm näher (52 cm vor den Schultergelenken).
+2. **Rechts (1,0–3,0 s):** 180° zurück im Uhrzeigersinn, bis die linke Hand oben ist.
+3. **Mitte (3,0–4,0 s):** 90° zurück, Hände wieder bei 3 und 9 Uhr.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 3 und 9 Uhr | 12 und 6 Uhr | Kreisbogen um die Scheibenmitte |
+| Hände | 3 und 9 Uhr (145 cm) | 12 und 6 Uhr (168 und 121 cm) | Kreisbogen um die Scheibenmitte |
+| Scheibenmitte | 145 cm, 59 cm vor den Schultergelenken | 145 cm, 52 cm davor | waagrecht vor und zurück |
 
 ## Bleibt ruhig
 
-Arme waagrecht, Rumpf.
+Arme fast gestreckt, Rumpf, Füße.
 
 ## Nicht zeigen
 
-Arme sinken.
+Arme sinken; Rumpf dreht mit.
 
 ## Kamera
 

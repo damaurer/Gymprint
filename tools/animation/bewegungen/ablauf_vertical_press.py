@@ -782,3 +782,90 @@ mv('ex-cable-shoulder-press', _CSP[0],
    seq_of(_CSP[1]),
    {'cam': [0.6, -3.2, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 30},
    props=CX['cable_props'](csp_pose(0), 0.10, 0.0))
+
+
+# ---------- #3364 Car Drivers (Scheibendrehen) ----------
+# Stand, 10-kg-Scheibe (Ø 45 cm) senkrecht vor der Brust, Hände am Rand bei 3 und 9 Uhr (Griffmitte 23,5 cm von der
+# Mitte), Arme fast gestreckt waagrecht nach vorn. Die Scheibe dreht wie ein Lenkrad bis 90° nach links (rechte Hand
+# nach oben) und 90° nach rechts. Gedreht liegen die Hände weiter von den Schultern entfernt: mit gestreckten Armen kommt
+# die Scheibe dafür näher an die Brust (Abstand je Winkel so, dass die fernere Hand gerade noch reicht).
+CDR_FEET = {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}
+CDR_R = 0.235                                  # Griffmitte vom Scheibenmittelpunkt
+CDR_Z = 1.445                                  # Scheibenmitte auf Höhe der Schultergelenke (beide Arme gleich weit)
+CDR_SHORT = 0.003                              # Griff so viel näher als die gestreckte Armlänge (Ellbogen ~10°)
+
+
+def cdr_body():
+    return CX['stand'](0.0, CDR_FEET, 5.0)
+
+
+def cdr_grips(th, cy):
+    t = math.radians(th)
+    return {sd: [sx * CDR_R * math.cos(t), cy, CDR_Z - sx * CDR_R * math.sin(t)] for sd, sx in (('R', -1), ('L', 1))}
+
+
+def cdr_y(p, th):
+    """Scheibenmitte vorn: so weit, wie die fernere Hand bei fast gestreckten Armen reicht."""
+    ys = []
+    for sd, g in cdr_grips(th, 0.0).items():
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - CDR_SHORT
+        ys.append(S[1] - math.sqrt(L * L - (g[0] - S[0]) ** 2 - (g[2] - S[2]) ** 2))
+    return max(ys)
+
+
+def cdr_palm(p, sd, th):
+    """Unterarm drehen, bis die Knöchelachse tangential zum Scheibenrand liegt (Handfläche zur Scheibenmitte)."""
+    from ablauf_lib import carried
+    from lib import _skeleton
+    sk = _skeleton()['hand' + sd]
+    h = [sk['m'][i][3] for i in range(3)]
+    a = [h[i] + 0.1 * sk['m'][i][2] for i in range(3)]
+    t = math.radians(th)
+    tan = [math.sin(t), 0.0, math.cos(t)]
+
+    def fit(q):
+        A, B = carried(q, 'hand' + sd, h), carried(q, 'hand' + sd, a)
+        return abs(sum((B[i] - A[i]) * tan[i] for i in range(3))) / 0.1
+    best = max(range(-120, 121, 5), key=lambda d: fit(CA['twist_arms'](p, d, sd)))
+    return CA['twist_arms'](p, best, sd)
+
+
+def cdr_pose(th):
+    th = round(th, 3)
+    p = cdr_body()
+    gs = cdr_grips(th, cdr_y(p, th))
+    for sd, sx in (('R', -1), ('L', 1)):   # Hand in Verlängerung des Unterarms: das Drehen verschiebt den Griff nicht
+        p = CA['arm_exact'](p, sd, gs[sd], [sx * 0.6, 0.3, -0.8])
+        p = cdr_palm(p, sd, th)
+    return p
+
+
+def _cdr_keys():
+    """Mitte → 90° links (1,0 s) → 90° rechts (2,0 s) → Mitte (1,0 s): 96 Bilder."""
+    segs = [(0, 24, 0.0, 90.0, 'L'), (24, 72, 90.0, -90.0, 'W'), (72, 96, -90.0, 0.0, 'M')]
+    keys = [(0, 'A', cdr_pose(0.0))]
+    for f0, f1, a0, a1, nm in segs:
+        n = max(2, round((f1 - f0) / 4))
+        for i in range(1, n + 1):
+            f = f0 + round((f1 - f0) * i / n)
+            if f == 96:
+                break
+            t = 0.5 - 0.5 * math.cos(math.pi * i / n)
+            name = {24: 'O', 72: 'B'}.get(f, '%s%d' % (nm, f))
+            keys.append((f, name, cdr_pose(a0 + (a1 - a0) * t)))
+    return timed(keys, 96)
+
+
+_CDR, _CDR_KEYS = _cdr_keys()
+mv('ex-car-drivers', _CDR,
+   ('Stand, Füße hüftbreit (Fersen 25 cm), Knie locker; 10-kg-Scheibe (Ø 45 cm) senkrecht vor der Brust, Mitte '
+    '145 cm, 59 cm vor den Schultern, Hände am Rand bei 3 und 9 Uhr, Arme fast gestreckt waagrecht nach vorn.',
+    {'O': 'Wie ein Lenkrad 90° nach links drehen: rechte Hand oben, linke unten; die Scheibe kommt etwas näher.',
+     'B': 'In einem Zug 180° zurück, bis die linke Hand oben ist.',
+     'M84': 'Zurück in die Mitte, Hände wieder bei 3 und 9 Uhr.'},
+    'Arme fast gestreckt, Rumpf, Füße.',
+    'Arme sinken; Rumpf dreht mit.'),
+   seq_of(_CDR_KEYS),
+   {'cam': [-1.6, -2.8, 1.40], 'target': [0.0, -0.30, 1.20], 'lens': 40},
+   props=[{'t': 'plate', 'r': 0.225, 'w': 0.035}])
