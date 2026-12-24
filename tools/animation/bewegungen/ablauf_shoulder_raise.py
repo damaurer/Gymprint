@@ -2821,3 +2821,87 @@ mv('ex-kettlebell-sumo-high-pull', _SHP,
    soll={'A': {'rumpf': (45, 2), 'knieR': (84, 2), 'fussabstand': (80, 2), 'ellbogenR': (0, 3),
                'griffR': {'xyz': (-4.5, 12, 31.5), 'tol': 1}},
          'O': {'rumpf': (0, 3), 'knieR': (2, 3), 'griffR': {'xyz': (-4.5, None, 135), 'tol': 1}}})
+
+
+# ---------- #3294 Seitheben an der Maschine ----------
+# Seitheben-Maschine (#1914): Sitz 45 cm, Rücken an der Lehne, Füße flach; die Achsen der beiden Hebel laufen von vorn nach
+# hinten durch die Schultergelenke (105 cm). Polsterrollen liegen außen an den Oberarmen, die Ellbogen sind 90° gebeugt,
+# die Hände am Griff vor dem Ellbogen. Arm, Polster und Griff drehen als Ganzes: Oberarme 10 → 90°.
+LRM_SEAT, LRM_W, LRM_YL, LRM_U, LRM_N = 0.45, (10.0, 90.0), 0.25, 0.20, 0.10
+LRM_SY = 0.72                                     # Säule mit dem Gewichtsstapel hinter der Lehne
+
+
+def lrm_achsen(sx, w):
+    """Richtung des Oberarms und Richtung nach außen, quer dazu (Welt)."""
+    a = math.radians(w)
+    return [sx * math.sin(a), 0.0, -math.cos(a)], [sx * math.cos(a), 0.0, math.sin(a)]
+
+
+def lrm_pose(e):
+    e = round(e, 4)
+    p, w = CX['seated_upright'](LRM_SEAT), LRM_W[0] + (LRM_W[1] - LRM_W[0]) * e
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, (u, n) = joint(p, 'upperarm' + sd), lrm_achsen(sx, w)
+        l1, l2 = CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+        g = [S[0] + l1 * u[0], S[1] - l2, S[2] + l1 * u[2]]
+        p = CA['arm_exact'](p, sd, g, u)
+
+        def pt(name, a, b, y):
+            out.update({name + sd + c: round(v, 4) for c, v in zip('xyz', [S[0] + a * u[0] + b * n[0], y,
+                                                                           S[2] + a * u[2] + b * n[2]])})
+        pt('LA', 0.0, 0.0, LRM_YL)                 # Lager hinter der Schulter
+        pt('LB', LRM_U, LRM_N, LRM_YL)             # Hebel hinten außen
+        pt('LC', LRM_U, LRM_N, g[1])               # nach vorn, am Oberarm vorbei bis zum Griff
+        pt('LD', LRM_U, 0.0, g[1])
+        pt('LE', l1 + 0.06, 0.0, g[1])
+    return dict(p, STKx=0.0, STKy=LRM_SY, STKz=round(0.606 + 0.30 * e, 4), **out)
+
+
+def lrm_maschine():
+    sy, s, rahmen, hebel = LRM_SY, LRM_SEAT, G.SCHWARZ, '#2A2E37'
+    z = joint(CX['seated_upright'](s), 'upperarmR')[2]
+    out = [G.quader(-0.20, 0.20, -0.28, 0.10, s - 0.07, s, G.POLSTER),
+           G.quader(-0.04, 0.04, -0.13, -0.03, 0.05, s - 0.07, rahmen),
+           G.quader(-0.05, 0.05, -0.15, sy, 0.0, 0.05, rahmen), G.quader(-0.30, 0.30, -0.18, -0.10, 0.0, 0.05, rahmen),
+           G.quader(-0.35, 0.35, sy - 0.14, sy + 0.14, 0.0, 0.05, rahmen),
+           G.quader(-0.15, 0.15, 0.125, 0.185, s + 0.04, z - 0.06, G.POLSTER),
+           G.quader(-0.03, 0.03, 0.185, 0.36, s + 0.26, s + 0.32, rahmen),
+           G.quader(-0.03, 0.03, 0.32, 0.38, 0.05, z + 0.03, rahmen),
+           G.quader(-0.22, 0.22, 0.32, 0.38, z - 0.03, z + 0.03, rahmen),
+           G.quader(-0.03, 0.03, 0.35, sy, z - 0.03, z + 0.03, rahmen)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        def p(n):
+            return 'p:' + n + sd
+        out += [G.rohr({'at': p('LA'), 'off': [0.0, -0.03, 0.0]}, {'at': p('LA'), 'off': [0.0, 0.10, 0.0]}, 0.035, G.METALL, 0.8),
+                G.rohr(p('LA'), p('LB'), 0.02, hebel), G.rohr(p('LB'), p('LC'), 0.014, hebel),
+                G.rohr({'at': p('LB'), 'off': [0.0, -0.30, 0.0]}, {'at': p('LB'), 'off': [0.0, -0.12, 0.0]}, 0.045, G.POLSTER),
+                G.rohr(p('LC'), p('LD'), 0.012, hebel), G.rohr(p('LD'), p('LE'), 0.016, G.POLSTER)]
+        x = sx * 0.19
+        out += [G.quader(x - 0.03, x + 0.03, sy - 0.04, sy + 0.04, 0.05, 1.62, rahmen),
+                G.rohr([sx * 0.10, sy, 0.05], [sx * 0.10, sy, 1.58], 0.0125, G.METALL, 0.8)]
+    out += [G.quader(-0.22, 0.22, sy - 0.04, sy + 0.04, 1.56, 1.63, rahmen),
+            G.quader(-0.17, 0.17, sy + 0.11, sy + 0.13, 0.05, 1.56, '#1D2027'),
+            {'t': 'line', 'from': 'p:STK', 'to': [0.0, sy, 1.58], 'r': 0.004, 'color': '#0E0F12'}]
+    out += [G.quader(-0.15, 0.15, sy - 0.10, sy + 0.10, 0.06 + i * 0.026, 0.085 + i * 0.026, '#24272F') for i in range(17)]
+    return out + [{'t': 'box', 'loc': [0.0, 0.0, -0.0126 - 0.026 * i], 'scale': [0.15, 0.10, 0.0125], 'color': '#24272F',
+                   'pt': 'STK'} for i in range(4)]
+
+
+def lrm_mv(slug, up, hold, down, ruhig, nicht):
+    poses, keys = _updown(lrm_pose, up, hold, down)
+    mv(slug, poses,
+       ('Sitz in der Seitheben-Maschine (45 cm), Rücken an der Lehne, Füße flach; Schultergelenke auf Höhe der Drehachsen '
+        '(105 cm), Oberarme an den Polstern seitlich am Rumpf, Ellbogen 90°, Griffe im Neutralgriff gefasst.',
+        {'O': 'Heben: Oberarme drücken die Polster seitlich nach oben, bis die Ellbogen auf Schulterhöhe sind (105 cm); '
+              'kurz halten.',
+         keys[-1][0]: 'Langsam senken, der Gewichtsstapel setzt nicht ab.'},
+        ruhig, nicht),
+       seq_of(keys), {'cam': [-1.55, -3.2, 1.35], 'target': [0.0, 0.0, 0.80], 'lens': 32},
+       props=lrm_maschine(),
+       soll={'A': {'ellbogenR': (90, 2), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 77), 'tol': 2}},
+             'O': {'ellbogenR': (90, 2), 'ellbogenL': (90, 2), 'rumpf': (0, 3),
+                   'griffR': {'xyz': (-45, None, 105), 'tol': 2}}})
+
+
+lrm_mv('ex-lateral-raise-machine', 24, 7, 51, 'Rumpf am Polster.', 'Schultern zucken.')

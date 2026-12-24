@@ -2253,7 +2253,7 @@
   "motion": "a-lateral-push-off"
  },
  "ex-lateral-raise-machine": {
-  "motion": "m-machine-lateral"
+  "motion": "a-lateral-raise-machine"
  },
  "ex-lateral-raise-with-bands": {
   "motion": "m-band-lateral"
