@@ -10914,28 +10914,28 @@
       "webm": "clip-b17e4569-23af743a.webm"
     },
     "ex-stiff-leg-barbell-good-morning": {
-      "bytes": 50412,
-      "durationMs": 2333,
-      "poster": "clip-11a7920f-df5f10e1.webp",
+      "bytes": 85911,
+      "durationMs": 4417,
+      "poster": "clip-9e887f8c-5be21502.webp",
       "size": 480,
-      "video": "clip-11a7920f-96ed3feb.mp4",
-      "webm": "clip-11a7920f-b9412f80.webm"
+      "video": "clip-9e887f8c-a82e0b2c.mp4",
+      "webm": "clip-9e887f8c-8d54e2ec.webm"
     },
     "ex-stiff-legged-barbell-deadlift": {
-      "bytes": 55365,
-      "durationMs": 2333,
-      "poster": "clip-1781779b-b8cb2006.webp",
+      "bytes": 69205,
+      "durationMs": 4417,
+      "poster": "clip-b8965c14-096d1ef7.webp",
       "size": 480,
-      "video": "clip-1781779b-7a2f9f3e.mp4",
-      "webm": "clip-1781779b-65aa2e04.webm"
+      "video": "clip-b8965c14-38c8c201.mp4",
+      "webm": "clip-b8965c14-21b55f4f.webm"
     },
     "ex-stiff-legged-dumbbell-deadlift": {
-      "bytes": 51772,
-      "durationMs": 2333,
-      "poster": "clip-5b71b52a-8e0fb69d.webp",
+      "bytes": 75575,
+      "durationMs": 4417,
+      "poster": "clip-aa6e1759-1e4cb5aa.webp",
       "size": 480,
-      "video": "clip-5b71b52a-7f95b563.mp4",
-      "webm": "clip-5b71b52a-b5e52ec9.webm"
+      "video": "clip-aa6e1759-1ce3e56c.mp4",
+      "webm": "clip-aa6e1759-ac7b1275.webm"
     },
     "ex-stomach-vacuum": {
       "bytes": 28017,
@@ -11034,36 +11034,36 @@
       "webm": "clip-757d8f68-598dc69d.webm"
     },
     "ex-suitcase-deadlift": {
-      "bytes": 50636,
-      "durationMs": 2333,
-      "poster": "clip-c64e6013-d1032ea2.webp",
+      "bytes": 110555,
+      "durationMs": 5208,
+      "poster": "clip-7e0ef877-c4f99852.webp",
       "size": 480,
-      "video": "clip-c64e6013-a33f31f2.mp4",
-      "webm": "clip-c64e6013-371319a6.webm"
+      "video": "clip-7e0ef877-c350694d.mp4",
+      "webm": "clip-7e0ef877-4b94f0a6.webm"
     },
     "ex-sumo": {
-      "bytes": 52805,
-      "durationMs": 2333,
-      "poster": "clip-09133675-1b62a0b6.webp",
+      "bytes": 77807,
+      "durationMs": 4250,
+      "poster": "clip-3487f35e-e2387e85.webp",
       "size": 480,
-      "video": "clip-09133675-7edbc647.mp4",
-      "webm": "clip-09133675-ba45833a.webm"
+      "video": "clip-3487f35e-e150fdd0.mp4",
+      "webm": "clip-3487f35e-472c83e2.webm"
     },
     "ex-sumo-deadlift-with-bands": {
-      "bytes": 52264,
-      "durationMs": 2333,
-      "poster": "clip-71137870-9ff04a08.webp",
+      "bytes": 83183,
+      "durationMs": 4417,
+      "poster": "clip-45dfa71f-9866733f.webp",
       "size": 480,
-      "video": "clip-71137870-b0120769.mp4",
-      "webm": "clip-71137870-a1e31706.webm"
+      "video": "clip-45dfa71f-3593e89d.mp4",
+      "webm": "clip-45dfa71f-9998d5e3.webm"
     },
     "ex-sumo-deadlift-with-chains": {
-      "bytes": 53935,
-      "durationMs": 2333,
-      "poster": "clip-a251fc2d-dd3858e3.webp",
+      "bytes": 80452,
+      "durationMs": 4417,
+      "poster": "clip-c8969b0c-2cce2bce.webp",
       "size": 480,
-      "video": "clip-a251fc2d-36b3099d.mp4",
-      "webm": "clip-a251fc2d-8f49f75c.webm"
+      "video": "clip-c8969b0c-07fa3079.mp4",
+      "webm": "clip-c8969b0c-38793b31.webm"
     },
     "ex-sumo-squats": {
       "bytes": 85697,
@@ -11290,12 +11290,12 @@
       "webm": "clip-e638f394-aa5a3835.webm"
     },
     "ex-toe-touch": {
-      "bytes": 54376,
-      "durationMs": 2500,
-      "poster": "clip-7d52a67f-23e57218.webp",
+      "bytes": 77080,
+      "durationMs": 4000,
+      "poster": "clip-a84902aa-4dbb88f4.webp",
       "size": 480,
-      "video": "clip-7d52a67f-607e92ee.mp4",
-      "webm": "clip-7d52a67f-2b960a14.webm"
+      "video": "clip-a84902aa-a938f9ae.mp4",
+      "webm": "clip-a84902aa-bdc61e33.webm"
     },
     "ex-toe-touchers": {
       "bytes": 46717,
@@ -11362,12 +11362,12 @@
       "webm": "clip-fcb1d3dd-61546fde.webm"
     },
     "ex-trap-bar-deadlift": {
-      "bytes": 48512,
-      "durationMs": 2333,
-      "poster": "clip-a2012f14-4a77e7cc.webp",
+      "bytes": 82278,
+      "durationMs": 4000,
+      "poster": "clip-4a58dd7e-8c2a9ea4.webp",
       "size": 480,
-      "video": "clip-a2012f14-048560cd.mp4",
-      "webm": "clip-a2012f14-4df497da.webm"
+      "video": "clip-4a58dd7e-052c2600.mp4",
+      "webm": "clip-4a58dd7e-145b151b.webm"
     },
     "ex-trap-bar-squat": {
       "bytes": 76933,
