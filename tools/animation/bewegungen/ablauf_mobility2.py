@@ -982,3 +982,58 @@ mb_mv('ex-triceps-stretch', _TZS,
        'Rumpf und Beine.', 'Hohlkreuz.'),
       seq_of(_TZS_KEYS), {'cam': [-2.2, 2.4, 1.60], 'target': [0.0, 0.0, 1.20], 'lens': 38},
       soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}, 'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3224 Dehnung des oberen Rückens mit Griff an die Beine ----------
+UBG_FUSS = 0.075
+
+
+def ubg_rumpf(lean, rnd):
+    from ablauf_lib import turn
+
+    def hoch(z):
+        q = CX['body']((0.0, 0.16, z), lean, head=lean)
+        for sd, sx in (('L', 1), ('R', -1)):
+            q = aok_bein(q, sd, [sx * UBG_FUSS, 0.0, 0.088], (0.0, -1.0, 0.0))
+            q['foot' + sd] = dir_to('foot' + sd, SOHLE)
+        return q
+    p = hoch(_bis(lambda z: 60.0 - mb_knie(hoch(z)), 0.60, 0.92))
+    p.update(spine=lean + 0.35 * rnd, chest=lean + 0.8 * rnd, upperchest=lean + rnd, neck=lean + rnd + 5.0, head=lean + rnd + 5.0)
+    for sd in 'LR':
+        p['clav' + sd] = turn(p, ['clav' + sd], rnd, 'x')['clav' + sd]
+    return p
+
+
+def ubg_arm(p, sd):
+    sx = 1 if sd == 'L' else -1
+    K = joint(p, 'shin' + sd)
+    return aok_arm(p, sd, [K[0] + sx * 0.045, K[1] + 0.075, K[2] - 0.015], [-sx * 0.75, 0.10, -0.65], [-sx * 0.3, -1.0, 0.0],
+                   (sx * 1.0, 0.2, 0.3))
+
+
+def ubg_pose(e, lean1=None):
+    e = round(e, 4)
+    l1 = UBG_LEAN if lean1 is None else lean1
+    p = ubg_rumpf(98.0 + (l1 - 98.0) * e, 34.0 + 30.0 * e)
+    p = MO['HP']['retract'](p, -16.0 * e) if e else p
+    for sd in 'LR':
+        p = dict(ubg_arm(p, sd), **{'faust' + sd: 0.55})
+    return p
+
+
+def ubg_beuge(lean):
+    p = ubg_pose(1.0, lean)
+    a, b, c = (joint(p, n) for n in ('upperarmR', 'forearmR', 'handR'))
+    return math.dist(a, c) - (mb_lang('R') - 0.004)
+
+
+UBG_LEAN = _bis(lambda x: ubg_beuge(98.0 - x), 5.0, 98.0)
+UBG_LEAN = 98.0 - UBG_LEAN
+_UBG, _UBG_KEYS = mob_halten(ubg_pose)
+mb_mv('ex-upper-back-leg-grab', _UBG,
+      ('Stand, Füße zusammen, Knie 60° gebeugt, Oberkörper auf den Oberschenkeln; Hände greifen von außen in die Kniekehlen.',
+       {'O': 'Der Rücken drückt rund nach oben, Arme gestreckt, Schulterblätter auseinander; halten.',
+        'D132': 'Langsam zurück auf die Oberschenkel.'},
+       'Beine, Hände an den Knien.', 'Loslassen.'),
+      seq_of(_UBG_KEYS), mb_profil(0.90, 0.0, 0.62, lens=38, weit=3.2),
+      soll={'A': {'knieR': (60, 4)}, 'O': {'knieR': (60, 4), 'ellbogenR': (8, 8)}, 'Weg': {'griffR': ('A', 'O', (0, 0, 0))}})

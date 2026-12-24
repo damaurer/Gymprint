@@ -24,7 +24,7 @@ Stand, Füße zusammen, Knie 60°; Oberkörper auf den Oberschenkeln; Hände gre
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Brustwirbel | 90 cm | 100 cm | nach oben |
+| Schultern | 60 cm | 101 cm | nach oben |
 
 ## Bleibt ruhig
 
