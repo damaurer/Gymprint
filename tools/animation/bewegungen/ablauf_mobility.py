@@ -3048,3 +3048,17 @@ aok_mv('ex-foot-smr', _FSM,
        seq_of(_FSM_KEYS), {'cam': [-2.8, -1.1, 0.50], 'target': [0.0, -0.25, 0.55], 'lens': 40},
        props=G.stuhl_vorn((0.0, 0.17)) + [{'t': 'ball', 'r': FSM_R, 'pt': 'B', 'color': '#D9622B'}],
        soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'Weg': {'knoechelR': ('A', 'O', (0, -30, 0))}})
+
+
+# ---------- #3095 Armkreisen vorwärts ----------
+_FAC, _FAC_KEYS = bac_keys(-1)
+mv('ex-forward-arm-circles', _FAC,
+   ('Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht; Arme gestreckt seitlich auf Schulterhöhe, '
+    'Handflächen nach unten.',
+    {'K12': 'Kleine Kreise (15 cm): oben nach vorn, unten nach hinten, 2 je Sekunde.',
+     'K123': 'Die Kreise wachsen bis 50 cm Durchmesser, 1 je Sekunde.'},
+    'Rumpf, Kopf.',
+    'Arme sinken; Oberkörper schwingt.'),
+   seq_of(_FAC_KEYS), {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 32},
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'rumpf': (0, 3)},
+         'K120': {'griffR': {'xyz': (-73, None, 166), 'tol': 5}}, 'K132': {'ellbogenR': (0, 3)}})
