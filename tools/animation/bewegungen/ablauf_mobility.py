@@ -7579,3 +7579,41 @@ aok_mv('ex-side-lying-groin-stretch', _H3189,
        seq_of(_H3189_KEYS), {'cam': [-0.3, -3.3, 0.60], 'target': [0.0, 0.0, 0.50], 'lens': 32, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, 0.0), 'x')],
        soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3190 Seitliche Nackendehnung, Seite gegenüber #3144 ----------
+# Spiegelbild von #3144: Der Kopf neigt 40° nach rechts (30° allein, 10° mit dem Zug), die rechte Hand liegt oben auf der linken
+# Kopfhälfte, der linke Arm hängt.
+H3190_K = 0.875                                  # h3144_pose neigt hier 40°
+
+
+def h3190_pose(k):
+    """h3144_pose an der Körpermitte gespiegelt; Beine und Rumpf stehen ohnehin symmetrisch und bleiben."""
+    import numpy as np
+    from lib import _angles, _matrix
+    q = h3144_pose(H3190_K * k)
+    p, s_ = {n: v for n, v in q.items() if not n.startswith('faust')}, np.diag([-1.0, 1.0, 1.0])
+    for n in ('neck', 'head', 'upperarmL', 'forearmL', 'handL', 'upperarmR', 'forearmR', 'handR'):
+        z = n if n[-1] not in 'LR' else n[:-1] + ('R' if n[-1] == 'L' else 'L')
+        p[z] = _angles(z, (s_ @ np.array(_matrix(n, q[n])) @ s_).tolist())
+    return dict(p, faustR=q['faustL'])
+
+
+def h3190_keys():
+    """Einnehmen 1,5 s, halten bis 5 s, lösen 1 s; dichte Zwischenposen für den Arm."""
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, h3190_pose(f / 36)) for f in range(0, 36, 3)]
+    keys += [(36, 'O', h3190_pose(1.0)), (120, 'O2', h3190_pose(1.0))]
+    keys += [(120 + f, 'D%d' % (120 + f), h3190_pose(1 - f / 24)) for f in range(2, 24, 2)]
+    return timed(keys, 144)
+
+
+_H3190, _H3190_KEYS = h3190_keys()
+aok_mv('ex-side-neck-stretch', _H3190,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen, Blick geradeaus.',
+        {'U27': 'Der Kopf neigt nach rechts, die rechte Hand legt sich über den Kopf auf die linke Kopfhälfte.',
+         'O': 'Die Hand zieht sanft bis 40°; halten, Dehnung links am Hals.',
+         'D132': 'Hand lösen und Kopf langsam aufrichten.'},
+        'Linke Schulter unten, Blick geradeaus.', 'Schulter hebt.'),
+       seq_of(_H3190_KEYS), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.40], 'lens': 60},
+       soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}})
+M['a-side-neck-stretch'].update(cam=[0.0, -3.2, 1.60], target=[-0.08, 0.0, 1.46], lens=62)
