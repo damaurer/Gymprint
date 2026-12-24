@@ -2,27 +2,126 @@
 eigene Achse gerollt, Sohle am Boden, Bildausschnitt näher an der Figur, Ablauf ohne Halt an den Zwischenposen."""
 import math
 
-from ablauf_lib import ROOT0, dir_to
+import numpy as np
+
+from ablauf_lib import ROOT0
 from bildausschnitt import bildausschnitt
-from lib import _matrix, feet_on_floor, fk
+from lib import BONES, _angles, _lerp_pose, _matrix, _rest_dir, feet_on_floor, fk, hands_on_floor
 
 SOHLE = 0.043              # Die Abläufe rechnen mit dem Sprunggelenk 8,8 cm über der Sohle, am Modell sind es 4,5 cm
+ROLLT = 25.0               # ab dieser Verdrehung um die eigene Achse wird ein Bein neu ausgerichtet
+BILDER = 144
+STANDBILD = {'a-box-step-over': None, 'a-front-squats-with-two-kettlebells': 90}
 DICHT = 6                  # ab mehr Posen läuft die Bewegung durch die Zwischenposen hindurch (render.py, "fluss")
 
 
+def _norm(v):
+    return v / np.linalg.norm(v)
+
+
+def _quer(v, d):
+    """Anteil von v quer zu d."""
+    return v - (v @ d) * d
+
+
+def _mit(a, b, v):
+    """v mitgeführt, wenn die Richtung a auf kürzestem Weg nach b dreht."""
+    c, w = np.cross(a, b), a @ b
+    return v if w < -0.9999 else v * w + np.cross(c, v) + c * (c @ v) / (1 + w)
+
+
+def _anteil(x, von, bis):
+    return min(1.0, max(0.0, (x - von) / (bis - von)))
+
+
+def _vorderseiten(becken, t, s, f):
+    """Vorderseite von Ober-, Unterschenkel und Fuß (Spann) aus deren Richtungen: Das Knie beugt nach hinten, der Fuß zeigt
+    nach vorn. Wo beides nichts hergibt (gestrecktes Knie, gestreckter Fuß), zählt das Becken."""
+    ref = _mit(becken @ np.array([0, 0, -1.0]), t, becken @ np.array([0, -1.0, 0]))
+    vorn = _mit(t, s, ref)
+    knie, fuss = _quer(t, s), _quer(f, s)
+    k, g = np.linalg.norm(knie), np.linalg.norm(fuss)
+    b = _anteil(fuss @ vorn, 0.1, 0.5)
+    vs = b * fuss / max(g, 1e-6) + (1 - b) * vorn
+    a = 1.0 if t @ s < 0 else _anteil(max(knie @ vorn, k - 0.45), 0.1, 0.5)   # überstrecktes Knie: Richtung zählt nicht
+    vs = _norm(_quer(a * knie / max(k, 1e-6) + (1 - a) * vs, s))
+    vt = _norm(_quer(a * -_quer(s, t) / max(k, 1e-6) + (1 - a) * _mit(s, t, vs), t))
+    b = _anteil(f @ vs, 0.2, 0.5)
+    vf = _norm(_quer(b * -s + (1 - b) * _mit(s, f, vs), f))
+    return vt, vs, vf
+
+
+def _rollung(n, p, q):
+    """Drehung des Knochens n um die eigene Achse zwischen zwei Posen (Grad)."""
+    P, Q = (np.array(_matrix(n, x.get(n, 0.0))) for x in (p, q))
+    d = _norm(np.array(_rest_dir(n)))
+    o = _norm(np.cross(d, [1.0, 0.0, 0.0]))
+    return math.degrees(math.acos(max(-1.0, min(1.0, _mit(P @ d, Q @ d, P @ o) @ (Q @ o)))))
+
+
 def beine_gerade(m):
-    """Beine mit gleichen Richtungen, aber ohne Rollung um die eigene Achse (sonst schiebt "sole" den Fuß seitwärts);
-    nur wo eine Rollung über 25 Grad anliegt."""
-    knochen = [b + sd for b in ('thigh', 'shin', 'foot') for sd in 'LR']
-    if any(isinstance(q.get(e), dict) and q[e].get('at') in knochen for q in m['props'] for e in ('from', 'to')) or any(
-            q.get('at') in knochen for q in m['props']):
-        return                                           # Manschetten und Polster drehen mit dem Bein
+    """Ober-, Unterschenkel und Füße, die um die eigene Achse verdreht sind oder zwischen zwei Posen umschlagen (Folge der
+    Winkelrechnung bei waagerechten und senkrechten Beinen), bekommen die Drehung aus Knie und Fuß; Knochenrichtungen
+    bleiben. Knochen mit Manschette oder Polster bleiben, das Gerät dreht mit."""
+    fest = {q[e]['at'] for q in m['props'] for e in ('from', 'to') if isinstance(q.get(e), dict) and 'at' in q[e]} | {
+        q.get('at') for q in m['props'] if isinstance(q.get('at'), str)}
     posen = {k: feet_on_floor(p, ROOT0, *m.get('knoechel', (0.088, 0.045))) for k, p in m['poses'].items()}
-    if not any(abs(_matrix(b, p.get(b, 0.0))[2][0]) > math.sin(math.radians(25.0)) for p in posen.values() for b in knochen):
-        return
-    for k, p in posen.items():
-        r = fk(p, ROOT0)
-        m['poses'][k] = dict(p, **{b: dir_to(b, [r[b][1][i] - r[b][0][i] for i in range(3)]) for b in knochen})
+    neu = {k: {} for k in posen}
+    schief = set()
+    for sd in 'LR':
+        kette = [b + sd for b in ('thigh', 'shin', 'foot')]
+        ruhe = [_norm(np.array(_rest_dir(n))) for n in kette]
+        vorn0 = _vorderseiten(np.eye(3), *ruhe)
+        for k, p in posen.items():
+            r = fk(p, ROOT0)
+            becken = np.array(_matrix('root', p.get('root', 0.0)))
+            d = [_norm(np.subtract(r[n][1], r[n][0])) for n in kette]
+            for n, d0, v0, d1, v1 in zip(kette, ruhe, vorn0, d, _vorderseiten(becken, *d)):
+                if n in fest:
+                    continue
+                A, B = (np.stack([x, y, np.cross(x, y)], 1) for x, y in ((d0, v0), (d1, v1)))
+                neu[k][n] = _angles(n, (B @ A.T).tolist())
+                if np.array(_matrix(n, p.get(n, 0.0))) @ v0 @ v1 < math.cos(math.radians(ROLLT)):
+                    schief.add(sd)
+    wege = [w for a, b, _, *via in m['seq'] for weg in ([a, *(via[0] if via else []), b],) for w in zip(weg, weg[1:]) if w[0] != w[1]]
+    for sd in schief:
+        kette = [n for n in (b + sd for b in ('thigh', 'shin', 'foot')) if n not in fest]
+        alt, besser = (max((_rollung(n, q[a], q[b]) for a, b in wege for n in kette), default=0.0) for q in (posen, neu))
+        if besser <= max(alt + 5.0, ROLLT):              # nur wenn das Bein danach nicht stärker umschlägt als vorher
+            for k in posen:
+                posen[k] = dict(posen[k], **{n: neu[k][n] for n in kette})
+    if schief:
+        m['poses'].update(posen)
+
+
+def _mitte(a, b):
+    """Pose auf halbem Weg, jeder Knochen auf dem kurzen Drehweg."""
+    out = _lerp_pose(a, b, 0.5)
+    for n in BONES:
+        if n in a or n in b:
+            p, q = (np.array(_matrix(n, x.get(n, 0.0))) for x in (a, b))
+            u, _, v = np.linalg.svd(p + q)
+            out[n] = _angles(n, (u @ np.diag([1.0, 1.0, np.linalg.det(u @ v)]) @ v).tolist())
+    return out
+
+
+def zwischenposen(m):
+    """Die Zwischenposen "A~B" aus floor_vias mitteln die Winkel einzeln; gespreizte Beine und gedrehte Arme klappen dabei
+    um. Hier neu auf dem kurzen Drehweg, Füße und Hände auf dem Boden."""
+    poses = dict(m['poses'])
+    for a, b, _, *via in m['seq']:
+        if via and via[0] == [f'{a}~{b}']:
+            p = feet_on_floor(_mitte(poses[a], poses[b]), m.get('anchor'), *m.get('knoechel', (0.088, 0.045)))
+            poses[via[0][0]] = hands_on_floor(p, m.get('anchor')) if m.get('ground') == 'none' else p
+    return {**m, 'poses': poses}
+
+
+def kuerzen(m):
+    """Clips dürfen höchstens 6 s dauern: Überhang aus den längsten Abschnitten nehmen."""
+    seq = [list(s) for s in m['seq']]
+    while sum(s[2] for s in seq) > BILDER:
+        max(seq, key=lambda s: s[2])[2] -= 1
+    m['seq'] = seq
 
 
 def ohne_via(seq):
@@ -57,16 +156,17 @@ def standbild(m):
     return best[1]
 
 
-def schleifen(m):
+def schleifen(mid, m):
     """Neue Bewegung mit Sohle, Bildausschnitt, Fluss und Standbild."""
     m = {**m, 'poses': {k: dict(p) for k, p in m['poses'].items()}}
     beine_gerade(m)
+    kuerzen(m)
     m['sole'] = SOHLE
     bildausschnitt(m)
     if len(m['poses']) > DICHT and not m.get('fluss'):
         rund = m['seq'][0][0] == m['seq'][-1][1]
         m['seq'] = ohne_via(m['seq'])
-        m['standbild'] = min(standbild(m), sum(s[2] for s in m['seq']) - 1)
+        m['standbild'] = min(STANDBILD.get(mid) or standbild(m), sum(s[2] for s in m['seq']) - 1)
         m['fluss'] = 'rund' if rund else True            # rund: Der Clip läuft auch über den Schleifenpunkt hinweg weiter
     if not m.get('fluss'):
         m['fluss'] = 'kurz'                              # Halt an jeder Pose, aber jeder Knochen dreht auf dem kurzen Weg
