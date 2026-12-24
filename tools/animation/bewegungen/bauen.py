@@ -39,6 +39,15 @@ def soll_pruefen(mid, m, soll):
     return fehler
 
 
+def spec_posen(spec, poses):
+    """Texte der Spezifikation an vorhandene Posen: Bei dichten Zwischenposen fehlt oft genau das genannte Bild, dann das nächste."""
+    def nahe(k):
+        zahl = lambda p: int(p[1:]) if p[1:].isdigit() else 0
+        gleich = [p for p in poses if p[0] == k[0]]
+        return k if k in poses or not gleich else min(gleich, key=lambda p: abs(zahl(p) - (zahl(k) or 999)))
+    return {**spec, 'pose': {nahe(k): v for k, v in spec['pose'].items()}} if 'pose' in spec else spec
+
+
 def motions(only=None):
     out = {}
     fehler = []
@@ -68,7 +77,7 @@ def motions(only=None):
                 m = feinschliff.schleifen(handrichtung.richten(mid, m)[0])
             if name in griffseite.MODULE and len(m['poses']) > feinschliff.DICHT:
                 m = {**m, 'standbild': min(feinschliff.standbild(m), sum(s[2] for s in m['seq']) - 1)}  # dichte Zwischenposen: weiteste Pose statt fast der Ausgangslage
-            out[mid] = {**m, 'spec': spec[mid]}
+            out[mid] = {**m, 'spec': spec_posen(spec[mid], m['poses'])}
     if fehler:
         raise SystemExit('Abweichung von der Beschreibung:\n' + '\n'.join(fehler))
     return out
