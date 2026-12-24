@@ -702,3 +702,34 @@ aok_mv('ex-arm-circles', _AMK,
         'Rumpf, Kopf, Ellbogen gestreckt.', 'Arme sinken; Oberkörper schwingt.'),
        seq_of(_AMK_SEQ), {'cam': [-2.4, -2.4, 1.40], 'target': [0.0, 0.0, 0.92], 'lens': 50},
        soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'K114': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3)}})
+
+
+# ---------- #3045 Nackendehnung mit den Händen am Hinterkopf ----------
+# Aufrechter Sitz auf dem Stuhl; Hände verschränkt am Hinterkopf. Der Nacken beugt, das Kinn sinkt zur Brust; Hände und
+# Kopf gehen starr zusammen, die Ellbogen kommen dabei nach vorn unten.
+BNS_HAND = (0.028, 0.152, 1.625)          # Griffmitte am Hinterkopf in der Ruhepose (links, hinten, hoch)
+
+
+def bns_pose(u, hals=22.0, kopf=48.0):
+    import numpy as np
+    from ablauf_lib import carried, turn
+    from lib import _matrix
+    p = CX['seated_upright'](0.45, 0.12, 4.0)
+    p = turn(turn(p, ['neck'], hals * u, 'x'), ['head'], kopf * u, 'x')
+    m = np.array(_matrix('head', p['head']))
+    for sd, sx in (('L', 1), ('R', -1)):
+        ziel = carried(p, 'head', [sx * BNS_HAND[0], BNS_HAND[1] + (0.014 if sd == 'L' else 0.0), BNS_HAND[2]])
+        p = aok_arm(p, sd, ziel, m @ np.array([-sx * 1.0, 0.12, 0.45]), m @ np.array([0.0, -1.0, 0.0]),
+                    (sx * 1.0, -0.40 - 0.4 * u, -0.10 - 0.5 * u))
+    return p
+
+
+_BNS, _BNS_SEQ = aok_halten(bns_pose)
+aok_mv('ex-back-neck-stretch', _BNS,
+       ('Aufrechter Sitz auf dem Stuhl, Füße flach; Hände hinter dem Kopf verschränkt, Ellbogen seitlich.',
+        {'U18': 'Kinn sinkt zur Brust.',
+         'O': 'Hände ziehen sanft weiter, Dehnung hinten im Nacken; halten.',
+         'D132': 'Langsam aufrichten.'},
+        'Rücken aufrecht, Becken, Füße.', 'Rundrücken.'),
+       seq_of(_BNS_SEQ), {'cam': [-2.6, -0.45, 1.20], 'target': [0.0, -0.12, 0.72], 'lens': 48},
+       props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'O': {'rumpf': (4, 4)}})
