@@ -35,4 +35,4 @@ Ruck; schwere Last.
 
 ## Kamera
 
-Von rechts, leicht vom Kopfende, Höhe 75 cm.
+Vom Kopfende schräg rechts, Höhe 150 cm: so bleibt die Scheibe zwischen den Händen sichtbar.
