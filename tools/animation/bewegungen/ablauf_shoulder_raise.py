@@ -1630,3 +1630,32 @@ mv('ex-cuban-press', _CUP,
          'O': {'ellbogenR': (90, 3), 'griffR': {'xyz': (None, None, 113), 'tol': 3}},
          'V': {'ellbogenR': (90, 3), 'griffR': {'xyz': (None, None, 177), 'tol': 3}},
          'T': {'ellbogenR': (0, 6), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3262 Kurzhantel-Schulterzucken ----------
+# Stand hüftbreit, zwei 25-kg-Kurzhanteln neben den Oberschenkeln, Neutralgriff, Arme gestreckt. Der Schultergürtel hebt sich
+# senkrecht 10 cm, die Hanteln steigen auf einer senkrechten Linie mit. 3,0 s: 0,8 hoch, 0,8 halten, 1,4 senken.
+DSH_X = 0.255
+
+
+def dsh_pose(e):
+    p = heben(srh_stand(), [0.0, 0.0, 0.10 * e])
+    for sd, sx in (('L', 1), ('R', -1)):
+        s = (sx * DSH_X - joint(p, 'upperarm' + sd)[0]) / CA['_arm_len'](sd)
+        d = [s, 0.0, -math.sqrt(1.0 - s * s)]
+        p = srh_arm(p, sd, d, srh_seitlich(d, -sx))
+    return p
+
+
+griffseite.FLAECHE['db-shrug'] = srh_seitlich
+_DSH, _DSH_KEYS = _updown(dsh_pose, 19, 19, 34)
+mv('ex-db-shrug', _DSH,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern tief; je eine 25-kg-Kurzhantel neben dem Oberschenkel, '
+    'Handflächen innen, Arme gestreckt.',
+    {'O': 'Hochziehen: Schultern steigen senkrecht zu den Ohren um 10 cm, Arme bleiben gestreckt; halten.',
+     'D65': 'Senken, bis die Schultern tief hängen.'},
+    'Arme gestreckt, Rumpf aufrecht.', 'Kreisen.'),
+   seq_of(_DSH_KEYS), {'cam': [0.0, -3.7, 1.40], 'target': [0.0, 0.0, 0.98], 'lens': 32},
+   props=srh_db('L', 0.35, 0.105, 0.07) + srh_db('R', 0.35, 0.105, 0.07),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 3), 'rumpf': (0, 3)},
+         'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})
