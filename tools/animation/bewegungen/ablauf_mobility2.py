@@ -325,3 +325,15 @@ mb_mv('ex-standing-soleus-and-achilles-stretch', _SOA,
        'Rechte Ferse am Boden, Hände.', 'Ferse hebt.'),
       seq_of(_SOA_KEYS), mb_profil(0.70, 0.05, 0.85), props=MO['wdw_wand'](0.42),
       soll={'A': {'knieR': (2, 3)}, 'O': {'knieR': (25, 3)}, 'Weg': {'knieR': ('A', 'O', (0, 10, None))}})
+
+
+# ---------- #3212 Schollenmuskel-Dehnung im Stehen ----------
+_SOL, _SOL_KEYS = mob_halten(lambda e: wsl_pose(e, 0.20, 0.10, 25.0, 0.38))
+mb_mv('ex-standing-soleus-stretch', _SOL,
+      ('Schrittstellung vor der Wand, linkes Sprunggelenk 38 cm davor, rechter Fuß 40 cm dahinter, beide Sohlen flach, Knie fast '
+       'gestreckt; Hände flach auf Schulterhöhe an der Wand.',
+       {'O': 'Beide Knie beugen, das rechte 25°, die Hüfte sinkt und schiebt 10 cm zur Wand; halten, Dehnung tief in der rechten Wade.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Beide Fersen am Boden, Hände.', 'Ferse hebt.'),
+      seq_of(_SOL_KEYS), mb_profil(0.70, 0.05, 0.85), props=MO['wdw_wand'](0.38),
+      soll={'A': {'knieR': (2, 3), 'knieL': (2, 4)}, 'O': {'knieR': (25, 3)}, 'Weg': {'hueftR': ('A', 'O', (0, 10, None))}})

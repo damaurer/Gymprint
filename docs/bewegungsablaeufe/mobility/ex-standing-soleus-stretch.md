@@ -12,11 +12,11 @@ Wand.
 
 ## Ausgangsposition
 
-Stand vor der Wand, Hände auf Schulterhöhe; rechter Fuß 40 cm hinter dem linken.
+Stand vor der Wand, Hände auf Schulterhöhe; rechter Fuß 40 cm hinter dem linken, linkes Sprunggelenk 38 cm vor der Wand.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** beide Knie beugen 25°, Hüfte sinkt 8 cm und schiebt zur Wand.
+1. **Einnehmen (0,0–1,5 s):** beide Knie beugen (rechts 25°, links 45°), Hüfte sinkt 5 cm und schiebt 10 cm zur Wand.
 2. **Halten (1,5–5,0 s):** Dehnung tief in der rechten Wade.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Stand vor der Wand, Hände auf Schulterhöhe; rechter Fuß 40 cm hinter dem link
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 95 cm | 87 cm | nach unten vorn |
+| Hüfte | 92 cm | 87 cm | nach unten vorn |
 
 ## Bleibt ruhig
 
