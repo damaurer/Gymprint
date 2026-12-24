@@ -1654,3 +1654,45 @@ aok_mv('ex-catcow', _CCO,
         'Hände, Knie, Arme gestreckt.', 'Arme beugen.'),
        seq_of(_CCO_SEQ), KBK_CAM, ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
        soll={'A': KBK_FEST, 'KUH': KBK_FEST, 'KATZE': KBK_FEST})
+
+
+# ---------- #3063 Dehnung mit gestrecktem Bein auf dem Stuhl ----------
+# Sitz vorn auf dem Stuhl, rechtes Bein gestreckt auf der Ferse, linkes Knie 90°. Der Rumpf neigt sich gerade um 30° vor,
+# beide Hände gleiten auf dem rechten Oberschenkel bis zum Knie.
+CLE_H = 0.535
+
+
+def cle_pose(u):
+    import numpy as np
+    u = round(u, 4)
+    p = CX['body']((0.0, 0.0, CLE_H), 30.0 * u, head=4.0 + 22.0 * u)
+    H = joint(p, 'thighL')
+    p = aok_bein(p, 'L', (H[0] + 0.03, H[1] - 0.405, 0.088), (0.0, -1.0, 0.6))
+    p = mob_fuss(p, 'L', [0.08, -1.0, -0.15], [0.0, 0.0, -1.0])
+    H = np.array(joint(p, 'thighR'))
+    z = 0.082
+    y = math.sqrt(0.8498 ** 2 - (H[2] - z) ** 2 - 0.03 ** 2)
+    p = aok_bein(p, 'R', (H[0] - 0.03, H[1] - y, z), (0.0, -1.0, 1.5))
+    p = mob_fuss(p, 'R', [-0.08, -0.42, 1.0], [0.0, -1.0, -0.42])
+    K = np.array(joint(p, 'shinR'))
+    t = (K - H) / np.linalg.norm(K - H)
+    oben = np.array([0.0, 0.0, 1.0]) - t[2] * t
+    oben /= np.linalg.norm(oben)
+    for sd, sx, weit, seit in (('R', -1, 0.20 + 0.20 * u, -0.030), ('L', 1, 0.13 + 0.17 * u, 0.040)):
+        n = oben * math.cos(math.asin(seit / 0.085)) + np.array([seit / 0.085, 0, 0])
+        dick = 0.092 - 0.045 * weit
+        p = aok_arm(p, sd, H + weit * t + dick * n, t + np.array([-sx * 0.25, 0.0, 0.0]), -n, (sx * 1.0, 0.55, -0.2))
+    return p
+
+
+_CLE, _CLE_SEQ = aok_halten(cle_pose)
+aok_mv('ex-chair-leg-extended-stretch', _CLE,
+       ('Sitz vorn auf dem Stuhl, Rücken gerade; rechtes Bein gestreckt nach vorn, Ferse am Boden, Zehen hoch; linkes Knie '
+        '90°, Fuß flach; beide Hände auf dem rechten Oberschenkel.',
+        {'U18': 'Der Oberkörper neigt sich mit geradem Rücken vor, die Hände gleiten zum Knie.',
+         'O': 'Rumpf 30° vor; halten, Dehnung hinten im rechten Oberschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rechtes Knie gestreckt, Gesäß auf dem Stuhl.', 'Rundrücken.'),
+       seq_of(_CLE_SEQ), {'cam': [-3.1, -0.75, 0.90], 'target': [0.0, -0.2, 0.68], 'lens': 40, 'knoechel': (0.08, 0.04)},
+       props=G.stuhl_vorn((0.0, 0.30)),
+       soll={'A': {'knieR': (0, 3), 'knieL': (90, 4), 'rumpf': (0, 4)}, 'O': {'knieR': (0, 3), 'rumpf': (30, 4)}})
