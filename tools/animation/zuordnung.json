@@ -3624,7 +3624,7 @@
   "motion": "a-single-arm-cable-crossover"
  },
  "ex-single-arm-linear-jammer": {
-  "motion": "m-jammer-one"
+  "motion": "a-single-arm-linear-jammer"
  },
  "ex-single-arm-plank-to-row": {
   "motion": "a-single-arm-plank-to-row"

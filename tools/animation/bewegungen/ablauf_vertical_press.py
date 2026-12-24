@@ -4185,3 +4185,75 @@ mv('ex-shoulder-press-with-bands', _SBP,
    props=sbp_props(),
    soll={'A': {'griffR': {'xyz': (None, None, 154), 'tol': 3}, 'griffL': {'xyz': (None, None, 154), 'tol': 3}},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 5)}})
+
+
+# ---------- #3410 Einarmiger Linear Jammer ----------
+# Breiter Stand (Fersen 60 cm quer, Füße parallel) mit Blick zur Landmine, Knie 10°, Oberkörper 5° vor. Die rechte Hand
+# hält das Stangenende (Hülse hinter einer 10-kg-Scheibe) vor der rechten Schulter auf 140 cm, Ellbogen unten am Rumpf.
+# Drücken: die Hand läuft auf der Kugel um den Drehpunkt nach vorn oben, bis der Arm gestreckt ist (Hand 177 cm, 41 cm
+# vor dem Anfang, Arm 37° über der Waagerechten). Der Drehpunkt liegt 1,7 m vor der Figur, so dass Anfang und Ende auf
+# derselben Kugel liegen (Griff 2,10 m vom Drehpunkt auf der Hülse, Stangenende 2,20 m); bei 180 cm läge der Griff
+# jenseits des Stangenendes. Der Rumpf bleibt ruhig.
+import copy  # noqa: E402
+SJL_FEET = {'L': (0.30, 0.0), 'R': (-0.30, 0.0)}
+SJL_LEAN, SJL_KNEE = 5.0, 10.0
+SJL_Z = (1.40, 1.77)
+SJL_FRONT = 0.08
+SJL_REACH = 0.996
+
+
+def sjl_body():
+    return CX['stand'](SJL_LEAN, SJL_FEET, SJL_KNEE)
+
+
+def sjl_ends():
+    p = sjl_body()
+    S = joint(p, 'upperarmR')
+    x = S[0] + 0.01
+    st = [x, S[1] - SJL_FRONT, SJL_Z[0]]
+    L = CA['_arm_len']('R') * SJL_REACH
+    dx = x - S[0]
+    L = math.sqrt(L * L - dx * dx)
+    en = [x, S[1] - math.sqrt(L * L - (SJL_Z[1] - S[2]) ** 2), SJL_Z[1]]
+    return st, en
+
+
+def sjl_pivot():
+    st, en = sjl_ends()
+    a, b = st[2] - 0.05, en[2] - 0.05
+    yp = (b * b - a * a + en[1] ** 2 - st[1] ** 2) / (2 * (en[1] - st[1]))
+    return [st[0], yp, 0.05], math.sqrt((yp - st[1]) ** 2 + a * a)
+
+
+SJL_P, SJL_RR = sjl_pivot()
+_SJL_BODY = sjl_body()
+_SJL_ENDS = sjl_ends()
+
+
+def sjl_pose(e):
+    e = round(e, 4)
+    st, en = _SJL_ENDS
+    P = SJL_P
+    a0 = math.atan2(st[2] - P[2], P[1] - st[1])
+    a1 = math.atan2(en[2] - P[2], P[1] - en[1])
+    a = a0 + (a1 - a0) * e
+    g = [st[0], P[1] - SJL_RR * math.cos(a), P[2] + SJL_RR * math.sin(a)]
+    pole = [-0.4, 0.3 - 0.2 * e, -1.0]
+    p = CA['arm_exact'](copy.deepcopy(_SJL_BODY), 'R', g, pole)
+    return HP['lm_points'](p, g, P, LMP_PLATE)
+
+
+_SJL, _SJL_KEYS = _updown(sjl_pose, 19, 0, 39)
+mv('ex-single-arm-linear-jammer', _SJL,
+   ('Landmine 1,7 m vor der Figur, Langhantel mit 10-kg-Scheibe; breiter Stand mit Blick zur Landmine, Fersen 60 cm, Knie '
+    '10°, Oberkörper 5° vor; rechte Hand hält das Stangenende vor der rechten Schulter (140 cm), Ellbogen unten am '
+    'Rumpf; linker Arm hängt.',
+    {'O': 'Drücken: Ellbogen strecken, Stangenende im Bogen um die Landmine nach vorn oben auf 177 cm, 41 cm vor.',
+     'D35': 'Im selben Bogen zurück an die Schulter.'},
+    'Rumpf, Becken, Füße.',
+    'Rumpf dreht.'),
+   seq_of(_SJL_KEYS),
+   {'cam': [-3.4, -0.6, 1.40], 'target': [0.0, -0.70, 0.95], 'lens': 30},
+   props=G.landmine(tuple(SJL_P), scheibe=LMP_PLATE),
+   soll={'A': {'griffR': {'xyz': (None, None, 140), 'tol': 3}},
+         'O': {'griffR': {'xyz': (None, None, 177), 'tol': 3}, 'ellbogenR': (5, 6)}})
