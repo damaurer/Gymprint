@@ -2409,7 +2409,7 @@
   "motion": "a-lower-back-extensions"
  },
  "ex-lower-back-smr": {
-  "motion": "m-roll-low-back"
+  "motion": "a-lower-back-smr"
  },
  "ex-lsit": {
   "motion": "a-lsit"
@@ -2424,13 +2424,13 @@
   "motion": "a-lunge-sprint"
  },
  "ex-lunge-with-twist-stretch": {
-  "motion": "m-lunge-twist"
+  "motion": "a-lunge-with-twist-stretch"
  },
  "ex-lunges": {
   "motion": "a-lunges"
  },
  "ex-lying-bent-leg-groin": {
-  "motion": "m-groin-bent-supine"
+  "motion": "a-lying-bent-leg-groin"
  },
  "ex-lying-bicep-curl": {
   "motion": "m-curl-lying-supine"
@@ -2451,7 +2451,7 @@
   "motion": "m-tri-skull"
  },
  "ex-lying-crossover": {
-  "motion": "m-knee-across"
+  "motion": "a-lying-crossover"
  },
  "ex-lying-dumbbell-curls": {
   "motion": "m-curl-lying-supine"
@@ -2460,10 +2460,10 @@
   "motion": "m-tri-skull"
  },
  "ex-lying-face-down-plate-neck-resistance": {
-  "motion": "m-neck-plate-prone"
+  "motion": "a-lying-face-down-plate-neck-resistance"
  },
  "ex-lying-face-up-plate-neck-resistance": {
-  "motion": "m-neck-plate-supine"
+  "motion": "a-lying-face-up-plate-neck-resistance"
  },
  "ex-lying-figure-four-stretch": {
   "motion": "m-figure-four"

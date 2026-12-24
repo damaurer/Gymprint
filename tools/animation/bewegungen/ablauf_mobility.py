@@ -4640,3 +4640,46 @@ aok_mv('ex-lower-back-curl', _H3128,
         'Becken und Beine am Boden, Hände am Platz.', 'Ruck.'),
        seq_of(_H3128_KEYS), {'cam': [-3.3, 0.0, 0.40], 'target': [0.0, 0.0, 0.30], 'lens': 32}, ground='floor',
        props=[G.matte((0.0, 0.32), 'y')], soll={'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3129 Faszienrolle unterer Rücken ----------
+# Rückenlage auf der Rolle (Ø 14 cm, 33 cm lang), Oberkörper 10° angehoben, Hände gekreuzt auf der Brust, Füße fest. Die Beine
+# schieben den Körper 24 cm zum Kopf; die Rolle rollt halb so weit mit und wandert so 12 cm von den untersten Rippen zum Becken.
+H3129_RUECKEN, H3129_FUSS = ((0.108, 1.155), (0.108, 1.035)), 0.46
+
+
+def h3129_pose(e):
+    import numpy as np
+    from ablauf_lib import carried, turn
+    from lib import _matrix, tilt
+    e = round(e, 4)
+    stelle = [0.0] + [a + (b - a) * e for a, b in zip(*H3129_RUECKEN)]
+    p = dict(tilt(CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0), gx=-80.0), dx=0.0, dy=0.0, dz=0.0)
+    p['dy'] = 0.24 * e - joint(p, 'thighR')[1]
+    p['dz'] = 2 * CSM_R - carried(p, 'root', stelle)[2]
+    ry = carried(p, 'root', stelle)[1]
+    p = turn(turn(p, ['neck', 'head'], 8.0, 'x'), ['head'], 8.0, 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.11, -H3129_FUSS, 0.088), (0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    m = np.array(_matrix('chest', p['chest']))
+    for sd, sx, z, y in (('L', 1, 1.265, -0.135), ('R', -1, 1.335, -0.150)):
+        p = aok_arm(p, sd, carried(p, 'chest', [-sx * 0.045, y, z]), m @ np.array([-sx * 1.0, -0.05, 0.28]),
+                    m @ np.array([0.0, 1.0, 0.0]), m @ np.array([sx * 1.0, -0.2, -0.7]))
+    pts = {'RO': (0.0, ry, CSM_R)}
+    for k in range(6):
+        a = 0.12 * e / CSM_R + k * math.pi / 3
+        pts['R%d' % k] = (0.0, ry + CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    return dict(p, **{n + c: round(float(v[i]), 4) for n, v in pts.items() for i, c in enumerate('xyz')})
+
+
+_H3129, _H3129_KEYS = _updown(h3129_pose, 48, 0, 48)
+aok_mv('ex-lower-back-smr', _H3129,
+       ('Rückenlage, Faszienrolle quer unter den untersten Rippen, Oberkörper leicht angehoben; Hände gekreuzt auf der '
+        'Brust, Knie gebeugt, Füße flach.',
+        {'O': 'Die Beine schieben den Körper sanft zum Kopf, die Rolle wandert bis zum Becken.',
+         'D77': 'Zurück, bis die Rolle wieder unter den untersten Rippen liegt.'},
+        'Bauch fest, Becken leicht eingerollt, Füße am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3129_KEYS), {'cam': [-3.1, -0.9, 0.60], 'target': [0.0, 0.10, 0.28], 'lens': 38},
+       props=[G.matte((0.0, 0.10), laengs='y')] + csm_rolle(), ground='clamp',
+       soll={'Weg': {'hueftR': ('A', 'O', (0, -24, None))}})
