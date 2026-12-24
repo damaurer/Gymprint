@@ -7716,3 +7716,43 @@ aok_mv('ex-single-leg-hamstring-stretch', _H3193,
        props=[G.matte((0.0, -0.45), 'y')],
        soll={'A': {'knieR': (0, 5), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 5), 'rumpf': (H3193_LEAN, 3)},
              'Weg': {'knoechelR': ('A', 'O', (0, 0, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3194 Sitz-Kniebeugen ----------
+# Stand 10 cm vor dem Stuhl (Sitz 45 cm, Lehne hinten), Arme vor der Brust gekreuzt. Die Hüfte geht schräg nach hinten unten auf
+# den Sitz, der Rumpf neigt sich dabei bis 36° vor, damit der Körper über den Füßen bleibt, und richtet sich im Sitz auf 28° auf.
+H3194_SITZ = (0.36, 0.54)                         # Hüftgelenke im Sitz: hinter den Sprunggelenken, Höhe
+H3194_LEHNE = 0.57                                # Lehne hinter den Sprunggelenken; Vorderkante des Sitzes bei 15 cm
+
+
+def h3194_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    s = SR['srh_stand']()
+    y0, z0 = joint(s, 'root')[1] * 0.0, 0.5 * (joint(s, 'thighL')[2] + joint(s, 'thighR')[2])
+    lean = 36.0 * math.sin(math.pi / 2 * min(1.0, e / 0.8)) - 8.0 * max(0.0, (e - 0.8) / 0.2) ** 2
+    p = CX['body']((0.0, y0 + H3194_SITZ[0] * e, z0 + (H3194_SITZ[1] - z0) * e), lean, head=lean * 0.45)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.125, 0.0, 0.088), (sx * 0.12, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.08, -0.986, -0.148])
+    r = math.radians(lean)
+    vor, hoch = np.array([0.0, -math.cos(r), -math.sin(r)]), np.array([0.0, -math.sin(r), math.cos(r)])
+    m = 0.5 * (np.array(joint(p, 'upperarmL')) + np.array(joint(p, 'upperarmR')))
+    for sd, sx, d in (('L', 1, 0.150), ('R', -1, 0.115)):              # linker Unterarm außen
+        g = m + np.array([-sx * 0.115, 0.0, 0.0]) - 0.065 * hoch + d * vor
+        p = aok_arm(p, sd, g, np.array([-sx * 0.80, 0.0, 0.0]) + 0.55 * hoch - 0.10 * vor, -vor, np.array([sx * 0.55, 0.0, 0.0]) - 1.0 * hoch + 0.25 * vor)
+    return p
+
+
+_H3194, _H3194_KEYS = _updown(h3194_pose, 34, 10, 28)
+aok_mv('ex-sit-squats', _H3194,
+       ('Stand 10 cm vor dem Stuhl, Füße hüftbreit, Arme vor der Brust gekreuzt.',
+        {'U21': 'Die Hüfte geht nach hinten, die Knie beugen, der Rumpf neigt sich gerade vor.',
+         'O': 'Kurzer Sitz auf dem Stuhl, Füße flach, Arme bleiben vor der Brust.',
+         'D56': 'Aufstehen ohne Abstützen der Hände, Druck über die ganze Sohle.'},
+        'Füße; Knie über den Füßen.', 'Knie fallen nach innen; Hände stützen sich ab.'),
+       seq_of(_H3194_KEYS), {'cam': [-3.3, -0.9, 0.95], 'target': [0.0, 0.15, 0.80], 'lens': 36},
+       props=G.stuhl_vorn((0.0, H3194_LEHNE)),
+       soll={'A': {'knieR': (5, 5), 'rumpf': (0, 3)}, 'O': {'rumpf': (28, 3), 'becken': (None, -36, 54)},
+             'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
