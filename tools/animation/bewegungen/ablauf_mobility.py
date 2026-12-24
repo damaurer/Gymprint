@@ -1153,3 +1153,70 @@ aok_mv('ex-blackroll', _BLR,
        seq_of(_BLR_KEYS),
        {'cam': [-0.2, -3.0, 0.60], 'target': [0.0, 0.0, 0.28], 'lens': 34, 'knoechel': (0.045, 0.03)},
        props=[G.matte((-0.1, -0.05), 'x')] + blr_props(), soll={'Weg': {'hueftR': ('A', 'O', (None, 0, None))}})
+
+
+# ---------- #3053 Brachialis auf der Faszienrolle ----------
+# Kniestand, die rechte Schulter ist unter dem Körper abgelegt: Der rechte Oberarm liegt mit der Außenseite quer unter der
+# Brust auf der Rolle, die linke Hand stützt. Der Oberkörper schiebt sich über den festen Knien 30 cm nach links, die
+# Rolle rollt halb so weit mit und wandert am Oberarm 15 cm zur Schulter.
+BRS_Z, BRS_TIEF = 0.075, 0.075 + 0.075 + 0.045            # Rollenmitte; Oberarmachse über dem Boden
+
+
+def brs_rumpf(hx, hy, lean, psi, e):
+    from ablauf_lib import turn_about
+    from lib import tilt
+    p = dict(tilt(CX['body']((0.0, 0.0, 0.9), lean, head=lean - 42.0), gz=psi), dx=0.0, dy=0.0, dz=0.0)
+    H, C = joint(p, 'root'), joint(p, 'neck')
+    ax = [C[i] - H[i] for i in range(3)]
+    p = turn_about(p, ['root'], ax, BRS_ROLL[0])
+    p = turn_about(p, ['spine'], ax, BRS_ROLL[0] + 14.0)
+    p = turn_about(p, CF['UPPER'], ax, BRS_ROLL[1])
+    m = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    hz = 0.055 + math.sqrt(0.449 ** 2 - hy * hy - hx * hx)
+    return dict(p, dx=hx - m[0], dy=hy - m[1], dz=hz - m[2])
+
+
+BRS_ROLL = (18.0, 58.0)
+
+
+def brs_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    sx, hx, hy = -0.24 + 0.30 * e, -0.03 + 0.06 * e, 0.06
+    lean, psi = 100.0, 0.0
+    for _ in range(5):
+        lean = _bis(lambda a: BRS_TIEF - joint(brs_rumpf(hx, hy, a, psi, e), 'upperarmR')[2], 80.0, 135.0)
+        psi = _bis(lambda a: joint(brs_rumpf(hx, hy, lean, a, e), 'upperarmR')[0] - sx, -50.0, 50.0)
+    p = brs_rumpf(hx, hy, lean, psi, e)
+    for sd, x in (('L', 0.10), ('R', -0.10)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [x - H[0], 0.0 - H[1], 0.055 - H[2]])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 1.0, 0.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, 1.0, -0.12])
+    import armdrehung as A
+    S = np.array(joint(p, 'upperarmR'))
+    p['upperarmR'] = A._lage('upperarmR', np.array([1.0, 0.0, 0.0]), np.array([0.0, -1.0, 0.0]))
+    v = A._norm(np.array([0.10, -1.0, -0.32]))
+    p['forearmR'] = A._lage('forearmR', v, A._norm(np.array([-1.0, -0.1, 0.0])))
+    p['handR'] = A._lage('handR', A._norm(np.array([0.05, -1.0, -0.15])), np.array([-0.5, 0.0, -1.0]))
+    p = aok_arm(p, 'L', (0.50, -0.52, 0.030), (0.15, -1.0, -0.10), (0.0, 0.0, -1.0), (1.0, 0.5, 0.6), bis=0.2)
+    x = float(S[0]) + 0.24 - 0.15 * e
+    return blr_rolle(p, x, float(S[1]) - 0.06 if e == 0 else BRS_Y[0], 0.15 * e / BLR_R)
+
+
+BRS_Y = [0.0]
+_BRS_A = brs_pose(0.0)
+BRS_Y[0] = _BRS_A['RAy'] + 0.225
+_BRS, _BRS_KEYS = _updown(brs_pose, 48, 0, 48)
+aok_mv('ex-brachialis-smr', _BRS,
+       ('Kniestand, rechte Schulter abgelegt; der rechte Oberarm liegt quer unter der Brust mit der Außenseite knapp über '
+        'dem Ellbogen auf der Faszienrolle, Unterarm nach vorn, linke Hand stützt am Boden.',
+        {'U30': 'Der Oberkörper schiebt sich nach links, die Rolle wandert zur Schulter.',
+         'O': 'Rolle unter dem Deltamuskel.',
+         'D77': 'Zurück bis knapp über den Ellbogen.'},
+        'Knie und linke Hand am Platz, Oberarm waagrecht.', 'Rollen über den Ellbogen.'),
+       seq_of(_BRS_KEYS),
+       {'cam': [2.0, -2.1, 0.90], 'target': [0.05, -0.15, 0.28], 'lens': 40, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.15), 'y')] + blr_props(),
+       soll={'A': {'ellbogenR': (90, 12)}, 'O': {'ellbogenR': (90, 12)},
+             'Weg': {'schulterR': ('A', 'O', (30, None, 0)), 'knieR': ('A', 'O', (0, 0, 0))}})
