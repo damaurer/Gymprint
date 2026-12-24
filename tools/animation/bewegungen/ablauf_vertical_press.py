@@ -2178,3 +2178,111 @@ mv('ex-kettlebell-halo-with-overhead-extension', _KHE,
    props=khe_props(),
    soll={'A': {'griffL': {'xyz': (None, None, 141), 'tol': 3}, 'griffR': {'xyz': (None, None, 141), 'tol': 3}},
          'O': {'ellbogenL': (0, 4), 'ellbogenR': (0, 4), 'griffL': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3383 Kettlebell Halo ----------
+# Stand hüftbreit wie #3355 (Knie 4°). Kettlebell 12 kg kopfüber: beide Hände an den Hörnern, Kugel oben. Die Kugel
+# kreist um den Kopf, rechts herum nach hinten und links zurück, danach in Gegenrichtung. Der Helm (Halbmesser 17 cm
+# um die Mitte des Kopfknochens) braucht Platz: Kugelmitte vorn 27 cm vor, seitlich 29 cm neben, hinten 24 cm hinter
+# der Kopfachse; Höhe vorn 155, seitlich 160, hinten 150 cm. Die Hände greifen 16 cm unter der Kugelmitte, 12 cm
+# auseinander, quer zur Bahn.
+# Bahn der Kugelmitte je Winkel |φ| (symmetrisch): Abstand von der Kopfachse, Höhe, Kippung der Glocke um die
+# Hörnerlinie (0 = Kugel oben, 180 = Kugel hängt unter den Händen). Die Glocke kippt erst hinter der Schulter, wo
+# sie weit genug vom Kopf weg ist, damit die Griffe nicht in den Helm geraten.
+KLH_PATH = [(0, 0.27, 1.55, 0.0), (45, 0.28, 1.565, 5.0), (90, 0.29, 1.575, 20.0), (135, 0.34, 1.50, 95.0),
+            (180, 0.30, 1.50, 180.0)]
+KLH_DROP, KLH_HW = 0.16, 0.06           # Griffe unter der Kugelmitte, halber Abstand der Hände
+KLH_BALL = 0.105
+
+
+def _klh_path(deg):
+    a = abs((deg + 180.0) % 360.0 - 180.0)
+    for (d0, *v0), (d1, *v1) in zip(KLH_PATH, KLH_PATH[1:]):
+        if a <= d1:
+            s = (a - d0) / (d1 - d0)
+            s = s * s * (3 - 2 * s)
+            return [v0[i] + s * (v1[i] - v0[i]) for i in range(3)]
+    return list(KLH_PATH[-1][1:])
+
+
+def klh_body():
+    return OL['st_body'](AKP_KNEE, 0.0, AKP_X, AKP_OUT)
+
+
+_KLH_P = klh_body()
+_KLH_HEAD = [0.0, 0.017, 1.669]          # Helmmitte (Mitte des Kopfknochens) in diesem Stand
+
+
+def klh_pose(deg):
+    """Kugel bei deg Grad um den Kopf (0 vorn, 90 rechts, 180 hinten, 270 links). Die Glocke dreht sich um die
+    Linie der Hörner: vorn Kugel oben, seitlich schräg nach oben außen, hinten hängt die Kugel unter den Händen."""
+    p = dict(_KLH_P)
+    phi = math.radians(deg)
+    R, z, th = _klh_path(deg)
+    th = math.radians(th)
+    hx, hy = _KLH_HEAD[0], _KLH_HEAD[1]
+    n = [-math.sin(phi), -math.cos(phi), 0.0]                     # nach außen
+    C = [hx + R * n[0], hy + R * n[1], z]
+    t = [-math.cos(phi), math.sin(phi), 0.0]                      # Bahnrichtung (rechts herum)
+    u = [math.sin(th) * n[0], math.sin(th) * n[1], math.cos(th)]  # Griff -> Kugel
+    g = [C[i] - KLH_DROP * u[i] for i in range(3)]
+    up = 0.5 - 0.5 * math.cos(phi)                                # 0 vorn, 1 hinten
+    for sd, s in (('R', 1), ('L', -1)):
+        sx = 1 if sd == 'L' else -1
+        T = [g[i] + s * KLH_HW * t[i] for i in range(3)]
+        c = max(0.0, sx * math.sin(phi))                           # Arm greift über die andere Seite
+        ns = max(0.0, -sx * math.sin(phi))                         # Kugel auf dieser Seite
+        tt = 1.0 if up > 0.74 else 0.0                             # Ellbogen wechselt hinter den Kopf
+        near = (sx * (0.3 + 1.1 * up + 0.7 * ns), -0.8 + 0.1 * up, -1.0 + 1.1 * up + 1.2 * ns)
+        cross = (sx * 1.0, -1.0 + 1.8 * tt, -1.0 + up)
+        pole = [near[i] * (1 - c) + cross[i] * c for i in range(3)]
+        p = CA['arm_exact'](p, sd, T, pole)
+    for i, k in enumerate('xyz'):
+        p['KLHC' + k] = C[i]
+        for nm, d, w in (('A', 0.085, 0.055), ('B', 0.20, 0.06)):
+            p['KLH' + nm + 'L' + k] = C[i] - d * u[i] - w * t[i]
+            p['KLH' + nm + 'R' + k] = C[i] - d * u[i] + w * t[i]
+    return p
+
+
+def _klh_keys():
+    """Erster Kreis rechts herum (5° je Bild), zweiter links herum; der Ellbogen des übergreifenden Arms wechselt
+    zwischen zwei Bildern von vor das Gesicht hinter den Nacken."""
+    names = {0: 'A', 18: 'R', 36: 'B', 54: 'L', 90: 'L2', 108: 'B2', 126: 'R2'}
+    frames = sorted(set(range(0, 144, 3)) | {23, 49, 95, 121})
+    keys = []
+    for f in frames:
+        deg = 5 * f if f <= 72 else 360 - 5 * (f - 72)
+        keys.append((f, names.get(f, 'K%d' % f), klh_pose(deg)))
+    return timed(keys, 144)
+
+
+def klh_props():
+    def at(n):
+        return {'at': 'p:' + n}
+    c = '#2A2E37'
+    return [{'t': 'ball', 'r': KLH_BALL, 'pt': 'KLHC', 'color': OL['KB_BLUE']},
+            G.rohr(at('KLHBL'), at('KLHBR'), 0.0165, c), G.rohr(at('KLHAL'), at('KLHBL'), 0.0165, c),
+            G.rohr(at('KLHAR'), at('KLHBR'), 0.0165, c)]
+
+
+_KLH, _KLH_KEYS = _klh_keys()
+mv('ex-kettlebell-halo', _KLH,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; eine Kettlebell 12 kg kopfüber '
+    'an den Hörnern (Hände 12 cm auseinander), Kugel oben vor der Brust auf 155 cm, 27 cm vor der Kopfachse, Griffe '
+    '139 cm, Ellbogen unten.',
+    {'R': 'Kreis rechts herum: Kugel rechts neben dem Kopf auf 158 cm, 29 cm neben der Kopfachse, rechter Ellbogen am '
+          'Ohr, der linke Unterarm vor dem Kinn.',
+     'B': 'Hinter dem Kopf: die Glocke hat sich um die Hörner gedreht, Kugel hängt hinter dem Nacken auf 150 cm, 30 cm '
+          'hinter der Kopfachse, Griffe 166 cm; Ellbogen zeigen nach außen oben.',
+     'L': 'Links neben dem Kopf, linker Ellbogen am Ohr; zurück vor die Brust.',
+     'L2': 'Zweiter Kreis links herum: links neben dem Kopf.',
+     'B2': 'Hinter dem Kopf.',
+     'R2': 'Rechts neben dem Kopf; zurück vor die Brust.'},
+    'Rumpf, Becken, Kopf, Beine.',
+    'Kopf weicht aus; Hohlkreuz.'),
+   seq_of(_KLH_KEYS),
+   {'cam': [-1.7, -2.95, 1.60], 'target': [0.0, 0.0, 1.50], 'lens': 32},
+   props=klh_props(),
+   soll={'A': {'griffL': {'xyz': (None, None, 139), 'tol': 3}, 'griffR': {'xyz': (None, None, 139), 'tol': 3}},
+         'B': {'griffL': {'xyz': (None, None, 166), 'tol': 3}, 'griffR': {'xyz': (None, None, 166), 'tol': 3}}})

@@ -13,12 +13,12 @@ links zurück), Rippen unten, Gesäß fest.
 
 ## Ausgangsposition
 
-Stand hüftbreit; Kettlebell kopfüber an den Hörnern, Kugel oben, vor der Brust (Kugel 155 cm).
+Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; Kettlebell kopfüber an den Hörnern (Hände 12 cm auseinander), Kugel oben, vor der Brust (Kugel 155 cm, 27 cm vor der Kopfachse; Griffe 139 cm).
 
 ## Ablauf (ein Kreis 3,0 s)
 
-1. **Rechts vorbei (0,0–0,8 s):** Kettlebell wandert an der rechten Kopfseite nach hinten; rechter Ellbogen am Ohr.
-2. **Hinter dem Kopf (0,8–1,5 s):** Kugel hängt hinter dem Nacken (150 cm), Ellbogen zeigen nach vorn oben.
+1. **Rechts vorbei (0,0–0,8 s):** Kettlebell wandert an der rechten Kopfseite nach hinten; rechter Ellbogen am Ohr, linker Unterarm vor dem Kinn (Kugel 158 cm, 29 cm neben der Kopfachse).
+2. **Hinter dem Kopf (0,8–1,5 s):** die Glocke dreht sich um die Hörner, Kugel hängt hinter dem Nacken (150 cm, 30 cm hinter der Kopfachse, Griffe 166 cm), Ellbogen zeigen nach außen oben.
 3. **Links vorbei (1,5–2,3 s).**
 4. **Vorn (2,3–3,0 s).** Nächster Kreis in Gegenrichtung.
 
@@ -26,7 +26,7 @@ Stand hüftbreit; Kettlebell kopfüber an den Hörnern, Kugel oben, vor der Brus
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kugel | vor der Brust | hinter dem Nacken | Kreis Ø 35 cm um den Kopf |
+| Kugel | vor der Brust | hinter dem Nacken | Kreis um den Kopf, 27 bis 30 cm von der Kopfachse (Ø etwa 58 cm), Abstand zum Kopf mindestens 2 cm |
 
 ## Bleibt ruhig
 
