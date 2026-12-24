@@ -5111,3 +5111,36 @@ aok_mv('ex-lying-hamstring', _H3138,
        seq_of(_H3138_KEYS), {'cam': [-3.3, -0.5, 0.60], 'target': [0.0, -0.05, 0.42], 'lens': 32}, ground='clamp',
        props=[G.matte((0.0, 0.0), 'y')],
        soll={'A': {'knieR': (0, 3), 'knieL': (0, 3)}, 'O': {'knieR': (0, 3), 'knieL': (0, 3)}})
+
+
+# ---------- #3139 Knie-zur-Brust-Dehnung liegend ----------
+# Rückenlage, linkes Bein gestreckt. Das rechte Knie kommt über die Brust (35 cm hoch), beide Hände fassen übereinander hinter
+# den Oberschenkel dicht am Knie; der Unterschenkel zeigt schräg nach oben, damit die Hände in die Kniekehle passen.
+def h3139_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    w = math.radians(145.0)
+    p = h3136_beine(e, (0.05, -math.cos(w), math.sin(w)), (0.0, -math.cos(math.radians(40)), math.sin(math.radians(40))), 60.0)
+    H, K = np.array(joint(p, 'thighR')), np.array(joint(p, 'shinR'))
+    t = (K - H) / np.linalg.norm(K - H)
+    hinten = np.cross([1.0, 0, 0], t)
+    hinten /= np.linalg.norm(hinten)
+    if hinten[1] > 0 and e > 0.3:
+        hinten = -hinten
+    for sd, sx in (('L', 1), ('R', -1)):
+        zu = K - (0.13 if sd == 'L' else 0.095) * t + (0.080 + (0.012 if sd == 'R' else 0.0)) * hinten
+        zu = zu + np.array([sx * 0.035, 0, 0])
+        p = h3136_arm(p, sd, e, zu, np.array([-sx * 0.95, 0, 0]) + 0.25 * hinten, -hinten, bogen=(0.16, 0.16),
+                      pole=(1.0, 0.0, -0.1))
+    return p
+
+
+_H3139, _H3139_KEYS = mob_halten(h3139_pose)
+aok_mv('ex-lying-knee-to-chest-stretch', _H3139,
+       ('Rückenlage auf der Matte, beide Beine gestreckt, Arme neben dem Körper.',
+        {'U21': 'Das rechte Knie beugt sich zur Brust, die Hände kommen außen herum.',
+         'O': 'Beide Hände hinter dem Knie ziehen es über die Brust (35 cm hoch); halten, Dehnung im Gesäß.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Linkes Bein, Kopf und Schultern am Boden.', 'Kopf hebt.'),
+       seq_of(_H3139_KEYS), {'cam': [-3.0, -1.1, 0.75], 'target': [0.0, -0.1, 0.30], 'lens': 34}, ground='clamp',
+       props=[G.matte((0.0, 0.0), 'y')], soll={'A': {'knieL': (0, 3), 'knieR': (0, 4)}, 'O': {'knieL': (0, 3)}})
