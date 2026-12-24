@@ -3352,3 +3352,42 @@ mv('ex-one-arm-kettlebell-para-press', _KPP,
    props=OL['kb_rack_props']('R', OL['KB_YELLOW']),
    soll={'A': {'ellbogenR': (90, 4)},
          'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3396 Einarmiger Kettlebell-Push-Press ----------
+# Stand wie #3380 (kbp_rack): rechte Kettlebell 16 kg im Rack, linke Hand hängt. Dip wie #3370 (Knie 4 → 25°, Rumpf
+# senkrecht), schnell umkehren, Fersen 3 cm hoch, der Schwung treibt die Kettlebell hoch, der Arm drückt bis gestreckt
+# (Griff 205 cm, Kugel hinten auf dem Unterarm); langsam zurück ins Rack. 2,4 s.
+def kpu_body(knee, heel=0.0):
+    return OL['st_body'](knee, 0.0, AKP_X, AKP_OUT, heel=heel)
+
+
+def kpu_keys():
+    R = OL['kb_rack_arm'](kpu_body(AKP_KNEE), 'R')
+    D = OL['kb_rack_arm'](kpu_body(DKP_DIP), 'R')
+    U = OL['kb_up_arm'](R, 'R', 0.15)
+    X = OL['lerp_pose'](R, U, 0.5)
+    X['KBRx'] -= OL['KP_SWING']
+    T = OL['kb_up_arm'](OL['kb_rack_arm'](kpu_body(AKP_KNEE, heel=0.03), 'R'), 'R', 0.35)
+    M = OL['kb_up_arm'](R, 'R', 0.35)
+    O = OL['kb_up_arm'](R, 'R', 0.70)
+    return [(0, 'R', R), (7, 'D', D), (11, 'X', X), (15, 'T', T), (19, 'O', O), (26, 'O2', O), (36, 'M', M),
+            (42, 'U', U), (48, 'X2', X), (54, 'R2', R)]
+
+
+_KPU, _KPU_KEYS = timed(kpu_keys(), 58)
+mv('ex-one-arm-kettlebell-push-press', _KPU,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; rechte Kettlebell 16 kg im '
+    'Rack: Griff 141 cm vor dem Schlüsselbein, Kugel außen auf dem Unterarm, Ellbogen an den Rippen; linke Hand locker.',
+    {'D': 'Dip: Knie 25°, Rumpf bleibt senkrecht, die Kettlebell bleibt im Rack.',
+     'T': 'Schnell umkehren: Beine strecken, Fersen 3 cm hoch, der Schwung treibt die Kettlebell hoch.',
+     'O': 'Arm gestreckt neben dem Ohr, Griff 205 cm, Kugel hinten auf dem Unterarm.',
+     'R2': 'Langsam zurück ins Rack.'},
+    'Rumpf, linke Hand.',
+    'Gesäß zurück im Dip; Hohlkreuz.'),
+   seq_of(_KPU_KEYS),
+   {'cam': [-3.6, -0.6, 1.40], 'target': [0.0, 0.0, 1.20], 'lens': 32},
+   props=OL['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'R': {'griffR': {'xyz': (None, None, 141), 'tol': 3}, 'knieR': (4, 3)},
+         'D': {'knieR': (25, 3)},
+         'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})

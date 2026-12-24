@@ -13,12 +13,12 @@ den Schwung nutzen, um sie über den Kopf zu treiben.
 
 ## Ausgangsposition
 
-Stand, rechte Kettlebell im Rack (140 cm).
+Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; rechte Kettlebell 16 kg im Rack: Griff 141 cm vor dem Schlüsselbein, Kugel außen auf dem Unterarm, Ellbogen an den Rippen; linke Hand locker.
 
 ## Ablauf (eine Wiederholung je Seite 2,4 s)
 
-1. **Dip (0,0–0,3 s):** Knie 25°, Faust 140 → 128 cm.
-2. **Antrieb und Drücken (0,3–0,8 s):** Beine strecken, Faust bis 205 cm.
+1. **Dip (0,0–0,3 s):** Knie 4 → 25°, Rumpf senkrecht, Faust 141 → 139 cm (bei senkrechtem Rumpf senkt ein Knie von 25° die Hüfte nur um 2 cm).
+2. **Antrieb und Drücken (0,3–0,8 s):** Beine strecken, Fersen 3 cm hoch, der Schwung treibt die Kettlebell hoch; der Arm drückt bis gestreckt, Faust 205 cm, Kugel hinten auf dem Unterarm.
 3. **Oben (0,8–1,1 s).**
 4. **Zurück (1,1–2,4 s).**
 
@@ -26,7 +26,8 @@ Stand, rechte Kettlebell im Rack (140 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Faust | 140 cm | 128 cm, dann 205 cm | senkrecht |
+| Faust | 141 cm | 139 cm, dann 205 cm | senkrecht |
+| Hüftgelenke | 93 cm | 91 cm | senkrecht |
 
 ## Bleibt ruhig
 
