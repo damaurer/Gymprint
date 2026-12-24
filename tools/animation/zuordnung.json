@@ -4232,13 +4232,13 @@
   "motion": "a-tgu"
  },
  "ex-the-straddle": {
-  "motion": "m-straddle"
+  "motion": "a-the-straddle"
  },
  "ex-thoracic": {
-  "motion": "m-thoracic-rot"
+  "motion": "a-thoracic"
  },
  "ex-thoracic-extension-on-foam-roller": {
-  "motion": "m-roll-thoracic-ext"
+  "motion": "a-thoracic-extension-on-foam-roller"
  },
  "ex-thruster": {
   "motion": "a-thruster"
@@ -4256,13 +4256,13 @@
   "motion": "a-toe-touch"
  },
  "ex-toe-touchers": {
-  "motion": "m-toe-touchers"
+  "motion": "a-toe-touchers"
  },
  "ex-toes-to-bar": {
   "motion": "a-toes-to-bar"
  },
  "ex-torso-rotation": {
-  "motion": "m-twist-ball"
+  "motion": "a-torso-rotation"
  },
  "ex-torso-rotation-stretch": {
   "motion": "a-torso-rotation-stretch"
@@ -4545,7 +4545,7 @@
   "motion": "a-windshield-wipers"
  },
  "ex-worldgreatest": {
-  "motion": "m-worlds-greatest"
+  "motion": "a-worldgreatest"
  },
  "ex-wrist-circles": {
   "motion": "a-wrist-circles"
