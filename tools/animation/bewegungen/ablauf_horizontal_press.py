@@ -6079,3 +6079,37 @@ mv('ex-weighted-bench-dip', _WBD,
    {'cam': [-2.6, -0.45, 0.80], 'target': [0.0, -0.40, 0.50], 'lens': 30},
    props=G.flachbank(0.0, 0.145, laengs='x') + G.flachbank(0.0, DTB_AY, laengs='x')
    + [{'t': 'plate', 'r': 0.225, 'w': 0.035, 'lie': True, 'pt': 'WBD', 'tilt': 'WBDa'}])
+
+
+# ---------- #3033 Liegestütze mit Zusatzgewicht ----------
+# Liegestütz wie #3009 (spu_pose unverändert), dazu eine 20-kg-Griffscheibe (Ø 45 cm, 3 cm dick) flach auf dem oberen
+# Rücken zwischen den Schulterblättern. Die Scheibe geht starr mit dem oberen Brustkorb (upperchest): ihre Lage ist
+# in der Ruhepose angegeben, Unterseite auf der Rückenfläche, Achse senkrecht zum Rücken.
+WPP_BACK = (0.0, 0.095, 1.22)          # Rückenfläche zwischen den Schulterblättern (Ruhepose)
+WPP_T = 0.03                           # Dicke der Scheibe
+
+
+def wpp_plate():
+    from ablauf_lib import on
+    x, y, z = WPP_BACK
+    disc = {'t': 'line', 'from': on('upperchest', [x, y, z]), 'to': on('upperchest', [x, y + WPP_T, z]),
+            'r': 0.225, 'color': '#1A1F2B', 'metal': 0.2}
+    hole = {'t': 'line', 'from': on('upperchest', [x, y - 0.001, z]), 'to': on('upperchest', [x, y + WPP_T + 0.001, z]),
+            'r': 0.025, 'color': '#07080B'}
+    return [disc, hole]
+
+
+mv('ex-weighted-push-ups', _SPU,
+   ('Hoher Stütz am Boden wie beim Liegestütz: Hände flach, Handmitten 57 cm, Finger nach vorn; auf den Fußballen, '
+    'Körper gerade, Arme gestreckt (Schultergelenke 57 cm); eine 20-kg-Scheibe liegt flach zwischen den '
+    'Schulterblättern.',
+    {'O': 'Senken als Brett, Ellbogen 45° vom Rumpf nach hinten außen, bis die Brust 8 cm über dem Boden ist '
+          '(Schultergelenke 31 cm); die Scheibe bleibt flach auf dem Rücken.',
+     'O2': 'Unten kurz halten.',
+     'D38': 'Drücken bis zur Streckung.',
+     'P': 'Oben kurz halten.'},
+    'Körperlinie, Füße, Kopf in Verlängerung, Scheibe auf dem Rücken.',
+    'Hüfte hängt durch oder geht hoch; Scheibe rutscht; Ellbogen 90° seitlich; halber Weg.'),
+   seq_of(_SPU_KEYS),
+   {'cam': [-2.6, -2.0, 0.60], 'target': [0.0, -0.80, 0.35], 'lens': 32},
+   props=wpp_plate())
