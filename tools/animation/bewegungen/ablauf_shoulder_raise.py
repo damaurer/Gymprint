@@ -181,3 +181,63 @@ mv('ex-alternating-deltoid-raise', _ADR,
    props=srh_db('L') + srh_db('R'),
    soll={'OR': {'griffR': {'xyz': (None, None, 141), 'tol': 4}, 'griffL': {'xyz': (None, None, 141), 'tol': 4},
                 'ellbogenR': (2, 3), 'ellbogenL': (2, 3)}})
+
+
+# ---------- #3232 Armheben T/Y/I ----------
+# Stand hüftbreit, ohne Gerät. Drei Bögen mit gestreckten Armen, je 2,0 s: T seitlich bis Schulterhöhe, Y seitlich weiter
+# bis 45° über die Waagrechte, I vor dem Körper über den Kopf. Bei T und Y drehen die Daumen beim Heben nach oben
+# (Handflächen nach vorn), bei I zeigen die Handflächen zueinander.
+ATY_I_X = 0.11                            # oben laufen die Arme knapp außen am Helm vorbei
+
+
+def aty_dir(sx, art, e):
+    x0 = math.sin(math.radians(ADR_HANG))
+    if art != 'I':
+        a = math.radians(ADR_HANG + ({'T': 88.0, 'Y': 135.0}[art] - ADR_HANG) * e)
+        return [sx * math.sin(a), 0.0, -math.cos(a)]
+    x = sx * (x0 + (ATY_I_X - x0) * e)
+    b, k = math.radians(172.0 * e), math.sqrt(1.0 - x * x)
+    return [x, -k * math.sin(b), -k * math.cos(b)]
+
+
+def aty_flaeche(h, sg, t=0.0):
+    import numpy as np
+    if h[1] < -1e-3:
+        return np.array([sg, 0, 0.0])
+    a = min(1.0, math.degrees(math.acos(max(-1.0, min(1.0, -h[2])))) / 80.0) * math.pi / 2
+    return math.cos(a) * sg * np.cross(h, [0, 1.0, 0]) + math.sin(a) * np.array([0, -1.0, 0])
+
+
+def aty_pose(p, art, e):
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = aty_dir(sx, art, e)
+        p = srh_arm(p, sd, d, aty_flaeche(d, -sx))
+    return p
+
+
+def aty_keys():
+    base, keys = srh_stand(), []
+    for t0, art in ((0, 'T'), (48, 'Y'), (96, 'I')):
+        keys += [(t0 + f, 'A' + art if f == 0 else 'U%s%d' % (art, f),
+                  aty_pose(base, art, 0.5 - 0.5 * math.cos(math.pi * f / 21))) for f in range(0, 21, 3)]
+        keys += [(t0 + 21, 'O' + art, aty_pose(base, art, 1.0)), (t0 + 25, 'H' + art, aty_pose(base, art, 1.0))]
+        keys += [(t0 + 25 + f, 'D%s%d' % (art, f), aty_pose(base, art, 0.5 + 0.5 * math.cos(math.pi * f / 23)))
+                 for f in range(3, 22, 3)]
+    return timed(keys, 144)
+
+
+_ATY, _ATY_KEYS = aty_keys()
+griffseite.FLAECHE['arm-raises-t-y-i'] = aty_flaeche
+mv('ex-arm-raises-t-y-i', _ATY,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Arme hängen gestreckt neben dem Körper, '
+    'Handflächen zum Körper.',
+    {'OT': 'T: Arme gestreckt seitlich auf Schulterhöhe, Daumen nach oben.',
+     'AY': 'Arme zurück neben den Körper.',
+     'OY': 'Y: Arme gestreckt schräg nach oben, 45° über der Waagrechten, Daumen zeigen nach oben.',
+     'AI': 'Arme zurück neben den Körper.',
+     'OI': 'I: Arme vor dem Körper gestreckt über den Kopf geführt, Handflächen zueinander; auf gleichem Weg zurück.'},
+    'Rumpf aufrecht, Rippen unten, Beine ruhig.', 'Hohlkreuz; gebeugte Ellbogen.'),
+   seq_of(_ATY_KEYS), {'cam': [0.0, -4.1, 1.40], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+   soll={'OT': {'griffR': {'xyz': (None, None, 142), 'tol': 3}, 'ellbogenR': (2, 3)},
+         'OY': {'griffR': {'xyz': (None, None, 188), 'tol': 4}, 'ellbogenR': (2, 3)},
+         'OI': {'griffR': {'xyz': (None, None, 204), 'tol': 4}, 'ellbogenR': (2, 3)}})

@@ -131,7 +131,7 @@
   "motion": "m-arm-circles"
  },
  "ex-arm-raises-t-y-i": {
-  "motion": "m-tyi"
+  "motion": "a-arm-raises-t-y-i"
  },
  "ex-arnold": {
   "motion": "a-arnold"
