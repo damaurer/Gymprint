@@ -1425,3 +1425,91 @@ mb_mv('ex-torso-rotation', _TRB,
       seq_of(_TRB_KEYS), {'cam': [-0.9, -2.7, 2.05], 'target': [0.0, -0.05, 0.68], 'lens': 32},
       props=[{'t': 'ball', 'r': TRB_R, 'loc': [0.0, 0.03, TRB_R], 'color': '#3B4A6B'}],
       soll={'A': {'rumpf': (0, 3), 'ellbogenR': (5, 8)}, 'Weg': {'hueftR': ('L', 'R', (0, 0, 0))}})
+
+
+# ---------- #3229 World's Greatest Stretch ----------
+# Schritt links 110 cm nach vorn, das rechte Bein bleibt gestreckt auf dem Ballen. Der Rumpf senkt sich, die rechte Hand stützt, der linke
+# Ellbogen sinkt innen neben den linken Fuß; dann dreht der Rumpf auf und der linke Arm zeigt gestreckt zur Decke.
+WGS_X, WGS_SCHRITT = 0.125, 1.10
+WGS_G = (-0.20, -1.24, 0.050)                      # rechtes Handgelenk am Boden
+WGS_E = (0.005, -1.20, 0.130)                      # linker Ellbogen innen neben dem Fuß
+
+
+def wgs_rumpf(s_, t, o, lean):
+    from ablauf_lib import turn_about
+    y = -0.70 * s_ - 0.10 * t
+    w = 8.5 + 46.0 * s_ + 8.0 * t
+    dy, z = mb_ballen(w)
+    F = [-WGS_X, dy, z]
+    p = CX['body']((0.0, y, 0.9), lean, head=0.75 * lean)
+    H = joint(p, 'thighR')
+    L = CX['_blen']('thighR') + CX['_blen']('shinR') - 4e-4 - 1.5e-3 * (1 - mb_weich(4 * s_))
+    p = dict(p, dz=p['dz'] + F[2] + math.sqrt(L * L - (H[0] - F[0]) ** 2 - (H[1] - F[1]) ** 2) - H[2])
+    p = aok_bein(p, 'R', F, (0.0, -1.0, -0.3))
+    p['footR'] = dir_to('footR', [0.0, -math.cos(math.radians(w)), -math.sin(math.radians(w))])
+    p = aok_bein(p, 'L', [WGS_X, -WGS_SCHRITT * s_, 0.088 + 0.09 * math.sin(math.pi * s_)], (0.12, -1.0, 0.35 * t))
+    p['footL'] = dir_to('footL', SOHLE)
+    a = math.radians(lean)
+    achse = [0.0, -math.sin(a), math.cos(a)]
+    for n, k in (('spine', 0.33), ('chest', 0.7), ('upperchest', 1.0), ('clavL', 1.0), ('clavR', 1.0), ('neck', 1.15), ('head', 1.3)):
+        p = turn_about(p, [n], achse, 62.0 * o * k)
+    return p
+
+
+WGS_LEAN0 = _bis(lambda x: joint(wgs_rumpf(1.0, 1.0, 0.0, 130.0 - x), 'upperarmL')[2] - (WGS_E[2] + 0.272), 0.0, 70.0)
+WGS_LEAN0 = 130.0 - WGS_LEAN0
+WGS_LEAN1 = 130.0 - _bis(lambda x: math.dist(joint(wgs_rumpf(1.0, 1.0, 1.0, 130.0 - x), 'upperarmR'), WGS_G) - (mb_lang('R') - 0.004), 0.0, 90.0)
+
+
+def wgs_pose(s_, t, o):
+    import numpy as np
+    from ablauf_lib import joint as J
+    p = wgs_rumpf(s_, t, o, WGS_LEAN0 * t + (WGS_LEAN1 - WGS_LEAN0) * o)
+    # rechte Hand: vom Hängen zum festen Punkt am Boden
+    S, k = np.array(J(p, 'upperarmR')), mb_weich(t / 0.85)
+    d = np.array([-0.10, 0.0, -1.0])
+    W = (1 - k) * (S + (mb_lang('R') - 0.002) * d / np.linalg.norm(d)) + k * np.array(WGS_G)
+    r = np.linalg.norm(W - S)
+    W = S + (W - S) * min(1.0, (mb_lang('R') - 0.002) / r)
+    W[2] = max(W[2], 0.050)
+    h = mb_mische([-0.05, 0.0, -1.0], [-0.15, -1.0, -0.12], k)
+    p = aok_arm(p, 'R', W, h, mb_mische([1.0, 0.0, 0.0], [0.0, 0.0, -1.0], k), (-0.9, 0.7, 0.2), bis=0.0)
+    # linker Arm: hängt, Ellbogen zum Boden, dann außen herum zur Decke
+    S = np.array(J(p, 'upperarmL'))
+    S1 = np.array(J(wgs_rumpf(1.0, 1.0, 0.0, WGS_LEAN0), 'upperarmL'))
+    u0, v0 = np.array(WGS_E) - S1, np.array([-0.30, -0.93, -0.24])
+    if o == 0:
+        u, v = mb_mische([0.10, 0.0, -1.0], u0, t), mb_mische([0.08, -0.05, -1.0], v0, t)
+        f = mb_mische([-1.0, 0.0, 0.0], [0.0, 0.0, -1.0], t)
+    else:
+        a0 = math.atan2(u0[0], -u0[2])
+        a, y = a0 + (math.radians(178.0) - a0) * o, u0[1] / np.linalg.norm(u0) * (1 - o)
+        u = np.array([math.sqrt(1 - y * y) * math.sin(a), y, -math.sqrt(1 - y * y) * math.cos(a)])
+        v = mb_mische(v0, [0.03, -0.16, 1.0], mb_weich(o))
+        f = mb_mische([0.0, 0.0, -1.0], [0.0, -1.0, 0.0], mb_weich(o))
+    return mb_ellbogen(p, 'L', S + u, v, f)
+
+
+def wgs_keys():
+    def bei(f):
+        if f <= 72:
+            return wgs_pose(mb_weich(f / 24), mb_weich((f - 18) / 36), mb_weich((f - 62) / 34))
+        if f <= 104:
+            return wgs_pose(1.0, 1.0, mb_weich((f - 62) / 34))
+        return wgs_pose(1 - mb_weich((f - 122) / 22), 1 - mb_weich((f - 118) / 24), 1 - mb_weich((f - 104) / 20))
+    namen = {0: 'A', 24: 'S', 54: 'E', 62: 'E2', 96: 'O', 104: 'O2'}
+    b = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 49, 54, 62, 67, 72, 77, 82, 87, 91, 96, 104, 108, 112, 116, 120, 124, 127, 130, 133, 136, 140]
+    return timed([(f, namen.get(f, 'K%d' % f), bei(f)) for f in b], 144)
+
+
+_WGS, _WGS_KEYS = wgs_keys()
+mb_mv('ex-worldgreatest', _WGS,
+      ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Arme hängen.',
+       {'S': 'Linker Fuß 110 cm vorn aufgesetzt, rechtes Bein gestreckt auf dem Ballen.',
+        'E': 'Rechte Hand am Boden, linker Ellbogen innen neben dem linken Fuß.',
+        'O': 'Der Oberkörper dreht nach links auf, der linke Arm zeigt gestreckt zur Decke, der Blick folgt.',
+        'K127': 'Zurück in den Stand.'},
+       'Rechtes Bein gestreckt, linker Fuß flach.', 'Knie fällt nach innen.'),
+      seq_of(_WGS_KEYS), {'cam': [-2.9, -3.1, 0.95], 'target': [0.0, -0.65, 0.80], 'lens': 32, 'knoechel': (0.088, 0.015)},
+      soll={'E': {'knieR': (2, 5)}, 'O': {'knieR': (2, 5), 'ellbogenL': (4, 8), 'ellbogenR': (8, 10)},
+            'Weg': {'griffR': ('E', 'O', (0, 0, 0)), 'knoechelL': ('E', 'O', (0, 0, 0))}})
