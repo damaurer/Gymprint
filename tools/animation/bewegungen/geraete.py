@@ -1528,3 +1528,44 @@ def hebel_brustpresse_schraeg(hip_y, sitz, lehne, lehne_deg, lager, griffe=('GL'
         out.append({'t': 'line', 'from': {'at': 'p:' + h, 'off': [sx * 0.04, 0.0, 0.0]},
                     'to': {'at': 'p:' + h, 'off': [sx * 0.10, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'})
     return out
+
+
+def schulterpresse_diagonal(start, neig, weg, bar_pt='BAR', stapel_pt='STK', stapel_y=0.80, breit=0.42):
+    """Schulterpresse mit gerader Griffstange (stapelmaschine-oberkoerper.md, #1914), Blick nach vorn (−y): die Stange
+    läuft auf zwei Führungsstangen (Ø 40 mm, x = ±breit), die neig° vor der Senkrechten nach vorn oben stehen; start =
+    (y, z) der Stangenmitte unten, weg = Länge der Führung über start. Gerade Griffstange Ø 32 mm zwischen zwei
+    Laufwagen, Mitte am Pose-Punkt bar_pt; oben ein Querrohr und ein Träger nach hinten zur Säule mit dem
+    Gewichtsstapel (20 × 5 kg) bei stapel_y, dessen obere 6 Platten dem Pose-Punkt stapel_pt (Oberkante) folgen.
+    Sitz und Lehne liefert die verstellbare Bank (hantelbank) in der Maschine."""
+    import math
+    a = math.radians(neig)
+    d = (-math.sin(a), math.cos(a))
+    y0, z0 = start
+    lo = (y0 - 0.20 * d[0], z0 - 0.20 * d[1])
+    hi = (y0 + weg * d[0], z0 + weg * d[1])
+    out = []
+    for x in (-breit, breit):
+        out.append(rohr([x, lo[0], lo[1]], [x, hi[0], hi[1]], 0.02, METALL, 0.8))           # Führung
+        out.append(rohr([x, lo[0], 0.05], [x, lo[0], lo[1]], 0.035))                          # Fuß der Führung
+        out.append(quader(x - 0.05, x + 0.05, lo[0] - 0.25, lo[0] + 0.10, 0.0, 0.05, SCHWARZ))
+        out.append(rohr([x, hi[0], hi[1]], [x, stapel_y - 0.10, hi[1]], 0.035))               # Träger nach hinten
+        out.append({'t': 'box', 'loc': [x, 0.0, 0.0], 'scale': [0.04, 0.05, 0.08], 'color': '#2A2E37',
+                    'pt': bar_pt})                                                             # Laufwagen
+    out.append(rohr([-breit, hi[0], hi[1]], [breit, hi[0], hi[1]], 0.035))                     # Querrohr oben
+    out.append(rohr([-breit, lo[0], 0.05], [breit, lo[0], 0.05], 0.035))                       # Querrohr unten
+    out.append(quader(-breit - 0.05, breit + 0.05, lo[0] + 0.05, stapel_y, 0.0, 0.05, SCHWARZ))   # Bodenrahmen
+    top = hi[1] + 0.05
+    out.append(rohr([-breit, stapel_y - 0.10, hi[1]], [breit, stapel_y - 0.10, hi[1]], 0.035))
+    out.append(quader(-0.20, 0.20, stapel_y - 0.15, stapel_y + 0.10, 0.05, top, '#16181E'))   # Säule mit Abdeckung
+    for i in range(14):
+        z = 0.08 + i * 0.026
+        out.append(quader(-0.12, 0.12, stapel_y + 0.10, stapel_y + 0.22, z, z + 0.025, '#24272F'))
+    out.append({'t': 'box', 'loc': [0.0, 0.0, -0.078], 'scale': [0.12, 0.06, 0.078], 'color': '#24272F',
+                'pt': stapel_pt})
+    for x in (-0.06, 0.06):
+        out.append(rohr([x, stapel_y + 0.16, 0.05], [x, stapel_y + 0.16, top], 0.0125, METALL, 0.8))
+    rel = lambda o: {'at': 'p:' + bar_pt, 'off': [o, 0.0, 0.0]}
+    out.append(rohr(rel(-breit), rel(breit), 0.016, METALL, 0.8))                              # Griffstange
+    for sg in (-1, 1):
+        out.append(rohr(rel(sg * 0.12), rel(sg * 0.36), 0.019, '#2A2E37'))                    # Griffbezug
+    return out

@@ -1128,3 +1128,105 @@ mv('ex-db-ohp', _DOP,
    props=dop_props(),
    soll={'A': {'griffR': {'xyz': (None, None, 118), 'tol': 3}, 'knieR': (90, 3)},
          'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3)}})
+
+
+# ---------- #3369 Diagonales Schulterdrücken ----------
+# Schulterpresse mit gerader Griffstange (G.schulterpresse_diagonal), verstellbare Bank in der Maschine, Lehne 70°,
+# Sitz 15°, Rücken an der Lehne, Knie 90°. Obergriff 60 cm; die Stange läuft auf Führungen 20° vor der Senkrechten:
+# unten 30 cm vor den Schultergelenken auf 110 cm (20 cm vor der oberen Brust), oben, wo der kürzere rechte Arm
+# gestreckt ist.
+DSP_GX = 0.30
+DSP_NEIG = 20.0
+DSP_LOW_Z = 1.10
+DSP_DY0 = 0.30                               # Stange unten vor den Schultergelenken
+DSP_STACK_Y = 0.95
+
+
+def dsp_body(knee=90.0):
+    import messung
+    lo, hi = 0.20, 0.80
+    for _ in range(40):
+        m = (lo + hi) / 2
+        k = messung.winkel(CX['lying'](70, (0.0, 0.44), feet_y=m, feet_x=0.20), ROOT0)[0]['knieR']
+        if k > knee:
+            lo = m
+        else:
+            hi = m
+    return CX['lying'](70, (0.0, 0.44), feet_y=(lo + hi) / 2, feet_x=0.20)
+
+
+_DSP_P = dsp_body()
+_DSP_S = [joint(_DSP_P, 'upperarm' + sd) for sd in 'LR']
+DSP_Y0 = round((_DSP_S[0][1] + _DSP_S[1][1]) / 2 - DSP_DY0, 4)
+_DSP_D = (-math.sin(math.radians(DSP_NEIG)), math.cos(math.radians(DSP_NEIG)))
+
+
+def dsp_bar(t):
+    return [0.0, DSP_Y0 + t * _DSP_D[0], DSP_LOW_Z + t * _DSP_D[1]]
+
+
+def dsp_top():
+    """Weg auf der Führung, bei dem der rechte (kürzere) Arm gestreckt ist."""
+    S = joint(_DSP_P, 'upperarmR')
+    L = CA['_arm_len']('R') - 1e-4
+    lo, hi = 0.0, 0.8
+    for _ in range(50):
+        m = (lo + hi) / 2
+        b = dsp_bar(m)
+        if math.dist(S, [b[0] - DSP_GX, b[1], b[2]]) < L:
+            lo = m
+        else:
+            hi = m
+    return lo
+
+
+DSP_T = dsp_top()
+
+
+def dsp_left_gx():
+    """Linke Griffmitte so weit außen, dass auch der (im Rig etwas längere) linke Arm oben gestreckt ist."""
+    S = joint(_DSP_P, 'upperarmL')
+    L = CA['_arm_len']('L') - 1e-4
+    b = dsp_bar(DSP_T)
+    lo, hi = DSP_GX, DSP_GX + 0.10
+    for _ in range(50):
+        m = (lo + hi) / 2
+        if math.dist(S, [b[0] + m, b[1], b[2]]) < L:
+            lo = m
+        else:
+            hi = m
+    return lo
+
+
+DSP_GXL = dsp_left_gx()
+
+
+def dsp_pose(e):
+    """e = 0 unten (110 cm) … 1 oben (Arme gestreckt)."""
+    e = round(e, 4)
+    b = dsp_bar(DSP_T * e)
+    p = _DSP_P
+    for sd, sx, gx in (('L', 1, DSP_GXL), ('R', -1, DSP_GX)):
+        p = CA['arm_exact'](p, sd, [b[0] + sx * gx, b[1], b[2]], [sx * 1.0, -0.3, -0.6])
+    return dict(p, BARx=b[0], BARy=b[1], BARz=b[2], STKx=0.0, STKy=DSP_STACK_Y + 0.16,
+                STKz=0.08 + 14 * 0.026 + 0.20 * e)
+
+
+_DSP, _DSP_KEYS = _updown(dsp_pose, 24, 7, 41)
+DSP_TOP_Z = round(dsp_bar(DSP_T)[2], 3)
+mv('ex-diagonal-shoulder-press', _DSP,
+   ('Sitz an der Schulterpresse mit gerader Griffstange, Lehne 70°, Sitz 15°, Rücken an der Lehne, Füße flach, Knie '
+    '90°; Obergriff 60 cm, Stange 110 cm, 20 cm vor der oberen Brust (30 cm vor den Schultergelenken), Ellbogen '
+    'gebeugt unter und neben der Stange.',
+    {'O': 'Drücken: Stange auf der Führung schräg nach vorn oben (20° vor der Senkrechten), bis die Arme gestreckt '
+          'sind (%d cm).' % round(DSP_TOP_Z * 100),
+     'O2': 'Oben kurz halten.',
+     'D39': 'Zurück: Stange langsam auf derselben Bahn bis vor die obere Brust senken.'},
+    'Rücken an der Lehne, Kopf an der Lehne, Beine.',
+    'Hohlkreuz; Rücken löst sich von der Lehne.'),
+   seq_of(_DSP_KEYS),
+   {'cam': [-2.4, -1.0, 1.30], 'target': [0.0, -0.05, 1.10], 'lens': 32},
+   props=(G.schulterpresse_diagonal((DSP_Y0, DSP_LOW_Z), DSP_NEIG, 0.75, stapel_y=DSP_STACK_Y)
+          + G.hantelbank(70, 15, (0.0, 0.44))),
+   soll={'A': {'knieR': (90, 3), 'griffR': {'xyz': (None, None, 110), 'tol': 2}},
+         'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4)}})
