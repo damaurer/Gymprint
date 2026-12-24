@@ -3070,7 +3070,7 @@ mv('ex-forward-arm-circles', _FAC,
 FRG_KNIE, FRG_Z, FRG_ELL = 0.42, 0.055, (0.18, -0.47, 0.050)
 
 
-def frg_pose(e):
+def fro_pose(e):
     e = round(e, 4)
     y = 0.15 * e
 
@@ -3095,7 +3095,7 @@ def frg_pose(e):
     return p
 
 
-_FRG, _FRG_KEYS = mob_halten(frg_pose)
+_FRG, _FRG_KEYS = mob_halten(fro_pose)
 aok_mv('ex-frog-stretch', _FRG,
        ('Unterarmstütz auf der Matte, Ellbogen unter den Schultern; Knie 84 cm auseinander, Knie 90°, Unterschenkel parallel '
         'nach hinten, Füße auswärts gedreht, Rücken gerade.',
