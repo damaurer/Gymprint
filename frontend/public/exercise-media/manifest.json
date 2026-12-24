@@ -1298,12 +1298,12 @@
       "webm": "clip-b7a23dc7-2d02c0f9.webm"
     },
     "ex-bodyweight-flyes": {
-      "bytes": 52392,
-      "durationMs": 2833,
-      "poster": "clip-9db756eb-67458810.webp",
+      "bytes": 87818,
+      "durationMs": 5000,
+      "poster": "clip-5fca1f73-490abec7.webp",
       "size": 480,
-      "video": "clip-9db756eb-0be96237.mp4",
-      "webm": "clip-9db756eb-4709a1d6.webm"
+      "video": "clip-5fca1f73-e55690cd.mp4",
+      "webm": "clip-5fca1f73-128e52ec.webm"
     },
     "ex-bodyweight-mid-row": {
       "bytes": 35123,
@@ -1602,20 +1602,20 @@
       "webm": "clip-83fe3bb5-b584b8cb.webm"
     },
     "ex-cable-crossover": {
-      "bytes": 35704,
-      "durationMs": 3250,
-      "poster": "clip-92292ff4-5ef5c6ba.webp",
+      "bytes": 54365,
+      "durationMs": 4000,
+      "poster": "clip-bc531270-c3f78c24.webp",
       "size": 480,
-      "video": "clip-92292ff4-0ac28e01.mp4",
-      "webm": "clip-92292ff4-d9f31790.webm"
+      "video": "clip-bc531270-ac0698da.mp4",
+      "webm": "clip-bc531270-1850d581.webm"
     },
     "ex-cable-crossover-high-to-low": {
-      "bytes": 30304,
-      "durationMs": 3250,
-      "poster": "clip-8d4eb7f0-ff6d9450.webp",
+      "bytes": 52487,
+      "durationMs": 4000,
+      "poster": "clip-49aa77d5-a19b6ef4.webp",
       "size": 480,
-      "video": "clip-8d4eb7f0-acd0729c.mp4",
-      "webm": "clip-8d4eb7f0-ad28dff3.webm"
+      "video": "clip-49aa77d5-c170247d.mp4",
+      "webm": "clip-49aa77d5-c9389fb7.webm"
     },
     "ex-cable-curl": {
       "bytes": 27823,
@@ -1634,28 +1634,28 @@
       "webm": "clip-3901c175-b5513709.webm"
     },
     "ex-cable-fly-lower-chest": {
-      "bytes": 38403,
-      "durationMs": 3250,
-      "poster": "clip-2b22bdd4-9f22bbf4.webp",
+      "bytes": 56001,
+      "durationMs": 5000,
+      "poster": "clip-a45a2315-22bc366e.webp",
       "size": 480,
-      "video": "clip-2b22bdd4-7c64f0bc.mp4",
-      "webm": "clip-2b22bdd4-5f978974.webm"
+      "video": "clip-a45a2315-48c3c912.mp4",
+      "webm": "clip-a45a2315-51ab6aba.webm"
     },
     "ex-cable-fly-middle-chest": {
-      "bytes": 31581,
-      "durationMs": 3250,
-      "poster": "clip-188c8d37-68c65835.webp",
+      "bytes": 36051,
+      "durationMs": 4000,
+      "poster": "clip-09a9f445-da9b98e7.webp",
       "size": 480,
-      "video": "clip-188c8d37-5b6505d4.mp4",
-      "webm": "clip-188c8d37-df4f457b.webm"
+      "video": "clip-09a9f445-2ee69187.mp4",
+      "webm": "clip-09a9f445-9d2e7358.webm"
     },
     "ex-cable-fly-upper-chest": {
-      "bytes": 30570,
-      "durationMs": 3250,
-      "poster": "clip-06763513-e88f4c71.webp",
+      "bytes": 54396,
+      "durationMs": 5000,
+      "poster": "clip-436a9411-1834bd1d.webp",
       "size": 480,
-      "video": "clip-06763513-c6a0c370.mp4",
-      "webm": "clip-06763513-2d4feb79.webm"
+      "video": "clip-436a9411-3de40757.mp4",
+      "webm": "clip-436a9411-45e28231.webm"
     },
     "ex-cable-front-raise-with-a-small-bar": {
       "bytes": 28930,
@@ -2850,12 +2850,12 @@
       "webm": "clip-e7183f85-379b47ba.webm"
     },
     "ex-decline-dumbbell-flyes": {
-      "bytes": 28481,
-      "durationMs": 2500,
-      "poster": "clip-78204de6-b6d0c045.webp",
+      "bytes": 69386,
+      "durationMs": 4500,
+      "poster": "clip-acc78ccd-c31aa75b.webp",
       "size": 480,
-      "video": "clip-78204de6-e6190a46.mp4",
-      "webm": "clip-78204de6-b5c0fd13.webm"
+      "video": "clip-acc78ccd-e45f7e40.mp4",
+      "webm": "clip-acc78ccd-cab659c3.webm"
     },
     "ex-decline-dumbbell-triceps-extension": {
       "bytes": 22695,
@@ -3994,20 +3994,20 @@
       "webm": "clip-02e41b5b-37f67bf2.webm"
     },
     "ex-fly-with-cable": {
-      "bytes": 31581,
-      "durationMs": 3250,
-      "poster": "clip-188c8d37-68c65835.webp",
+      "bytes": 36267,
+      "durationMs": 4000,
+      "poster": "clip-8d9bcca8-c0ed3f6b.webp",
       "size": 480,
-      "video": "clip-188c8d37-5b6505d4.mp4",
-      "webm": "clip-188c8d37-df4f457b.webm"
+      "video": "clip-8d9bcca8-61d8cc00.mp4",
+      "webm": "clip-8d9bcca8-2687c726.webm"
     },
     "ex-fly-with-dumbbells-decline-bench": {
-      "bytes": 28481,
-      "durationMs": 2500,
-      "poster": "clip-78204de6-b6d0c045.webp",
+      "bytes": 74713,
+      "durationMs": 4000,
+      "poster": "clip-541e74cd-43604522.webp",
       "size": 480,
-      "video": "clip-78204de6-e6190a46.mp4",
-      "webm": "clip-78204de6-b5c0fd13.webm"
+      "video": "clip-541e74cd-1762e27e.mp4",
+      "webm": "clip-541e74cd-23161913.webm"
     },
     "ex-foam-roller-gluteus": {
       "bytes": 27577,
@@ -6346,12 +6346,12 @@
       "webm": "clip-f604169a-cdadf4ce.webm"
     },
     "ex-low-cable-crossover": {
-      "bytes": 30355,
-      "durationMs": 3250,
-      "poster": "clip-b0607641-a09927cb.webp",
+      "bytes": 51056,
+      "durationMs": 4000,
+      "poster": "clip-a24e7197-eb8aa6a9.webp",
       "size": 480,
-      "video": "clip-b0607641-763d5d26.mp4",
-      "webm": "clip-b0607641-9f599167.webm"
+      "video": "clip-a24e7197-cba2b48c.mp4",
+      "webm": "clip-a24e7197-8ecb2302.webm"
     },
     "ex-low-cable-triceps-extension": {
       "bytes": 20834,
@@ -6362,12 +6362,12 @@
       "webm": "clip-ab73935f-a16b9fcd.webm"
     },
     "ex-low-pulley-cable-fly": {
-      "bytes": 28556,
-      "durationMs": 2500,
-      "poster": "clip-0788b136-bfaf5d0c.webp",
+      "bytes": 50715,
+      "durationMs": 4000,
+      "poster": "clip-f34df0e9-6ac4a73b.webp",
       "size": 480,
-      "video": "clip-0788b136-72a3f440.mp4",
-      "webm": "clip-0788b136-9becb33b.webm"
+      "video": "clip-f34df0e9-e02af1a0.mp4",
+      "webm": "clip-f34df0e9-c6084a77.webm"
     },
     "ex-low-pulley-row-to-neck": {
       "bytes": 26795,
