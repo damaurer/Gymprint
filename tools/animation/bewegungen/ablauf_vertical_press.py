@@ -397,3 +397,89 @@ mv('ex-arnold', _ARN,
    seq_of(_ARN_KEYS), {'cam': [-1.6, -2.77, 1.30], 'target': [0.0, -0.10, 1.10], 'lens': 32},
    props=arn_props(),
    soll={'A': {'ellbogenR': (114, 4), 'rumpf': (-5, 2)}, 'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3)}})
+
+
+# ---------- #3359 Schulterdrücken LH sitzend im Rack ----------
+# Hantelbank mit Lehne 80° (Schultergelenke 104 cm, Knie 90°) mittig im Rack, Obergriff 65 cm. Die Stange läuft
+# senkrecht 15 cm vor den Schultergelenken (knapp vor dem Visier); oben Arme gestreckt, unten 120 cm vor dem Kinn,
+# Ellbogen seitlich und etwas vor dem Rumpf, nie nach hinten.
+BSP_GX = 0.325
+BSP_DY = -0.15                              # Stange vor den Schultergelenken
+BSP_LOW = 1.20
+
+
+def bsp_body(knee=90.0):
+    import messung
+    lo, hi = 0.20, 0.80
+    for _ in range(40):
+        m = (lo + hi) / 2
+        k = messung.winkel(CX['lying'](80, (0.0, 0.44), feet_y=m, feet_x=0.20), ROOT0)[0]['knieR']
+        if k > knee:
+            lo = m
+        else:
+            hi = m
+    return CX['lying'](80, (0.0, 0.44), feet_y=(lo + hi) / 2, feet_x=0.20)
+
+
+def _bsp_reach(p, x0):
+    """Höhe, die jeder gestreckte Arm bei Stangenmitte x0 erreicht (Stange BSP_DY vor den Schultergelenken)."""
+    z = []
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        dx = x0 + sx * BSP_GX - S[0]
+        z.append(S[2] + math.sqrt(L * L - dx * dx - BSP_DY * BSP_DY))
+    return z
+
+
+def bsp_top(p):
+    """Stangenmitte x0 und Höhe, bei der beide Arme gestreckt sind (linker Arm im Rig etwas länger)."""
+    lo, hi = -0.05, 0.05
+    for _ in range(40):
+        m = (lo + hi) / 2
+        zl, zr = _bsp_reach(p, m)
+        if zl > zr:
+            lo = m
+        else:
+            hi = m
+    m = (lo + hi) / 2
+    return m, min(_bsp_reach(p, m))
+
+
+_BSP_P = bsp_body()
+_BSP_S = [joint(_BSP_P, 'upperarm' + sd) for sd in 'LR']
+BSP_Y = round((_BSP_S[0][1] + _BSP_S[1][1]) / 2 + BSP_DY, 4)
+BSP_X0, BSP_TOP = bsp_top(_BSP_P)
+
+
+def bsp_pose(e):
+    """e = 0 oben (Arme gestreckt) … 1 unten (120 cm)."""
+    e = round(e, 4)
+    z = BSP_TOP + (BSP_LOW - BSP_TOP) * e
+    x0 = BSP_X0 * (1 - e)
+    p = _BSP_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [x0 + sx * BSP_GX, BSP_Y, z], [sx * 1.0, -0.45, -0.5])
+    return dict(p, BBx=x0, BBy=BSP_Y, BBz=z)
+
+
+_BSP, _BSP_KEYS = _updown(bsp_pose, 34, 5, 24)
+_BSP['P'] = bsp_pose(0.0)
+_BSP_KEYS = _BSP_KEYS + [('P', 9)]
+BSP_HOOK = round(BSP_TOP - 0.05, 3)         # J-Haken knapp unter der gestreckten Stange
+mv('ex-barbell-shoulder-press', _BSP,
+   ('Sitz auf der Hantelbank im Rack, Lehne 80°, Rücken an der Lehne, Füße flach, Knie 90°; Obergriff 65 cm, Stange '
+    '40 kg aus den J-Haken gehoben, Arme gestreckt über dem Kopf (161 cm), 15 cm vor den Schultergelenken.',
+    {'O': 'Senken: Stange senkrecht vor dem Gesicht vorbei bis 120 cm vor das Kinn, Ellbogen seitlich und etwas vor '
+          'dem Rumpf.',
+     'O2': 'Unten kurz halten.',
+     'D44': 'Drücken: Stange senkrecht zurück über den Kopf, Arme gestreckt.',
+     'P': 'Oben kurz halten.'},
+    'Rücken an der Lehne, Beine.',
+    'Ellbogen nach hinten; Hohlkreuz.'),
+   seq_of(_BSP_KEYS),
+   {'cam': [-2.3, -1.6, 1.40], 'target': [0.0, -0.10, 1.15], 'lens': 32},
+   props=(G.rack(0.0, BSP_Y, haken=BSP_HOOK, ablage=0.95) + G.hantelbank(80, 15, (0.0, 0.44))
+          + G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F'))),
+   soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'knieR': (90, 3)},
+         'O': {'griffR': {'xyz': (None, None, 120), 'tol': 2}}})
