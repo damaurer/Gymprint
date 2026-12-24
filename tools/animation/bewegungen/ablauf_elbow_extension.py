@@ -1575,7 +1575,7 @@ mv('ex-floor-skull-crusher', _FS,
     'Rumpf, Beine.', 'Kopf, Schultern, Becken und Füße am Boden.'),
    seq_of(_FS_KEYS),
    {'cam': [-2.6, 0.2, 0.60], 'target': [0.0, 0.10, 0.30], 'lens': 30},
-   props=[G.matte((0.0, -0.20), laengs='y')] + G.sz_stange('BB', 'x', scheibe=(0.125, '#24272F')),
+   props=[G.matte((0.0, -0.20), laengs='y')] + G.sz_stange('BB', 'x', scheibe=(0.125, 0.05, '#24272F')),
    soll={'A': {'ellbogenR': (0, 2), 'knieR': (90, 3), 'griffR': (None, None, 70)},
          'O': {'griffR': (None, None, 12.5), 'ellbogenR': (59, 3)}})
 

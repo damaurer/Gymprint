@@ -332,10 +332,10 @@
     "ex-archer-pull-up": {
       "bytes": 86619,
       "durationMs": 6000,
-      "poster": "clip-a72acb55-93bc49e3.webp",
+      "poster": "clip-c2dbf0b4-93bc49e3.webp",
       "size": 480,
-      "video": "clip-a72acb55-c07e58d7.mp4",
-      "webm": "clip-a72acb55-501f519f.webm"
+      "video": "clip-c2dbf0b4-c07e58d7.mp4",
+      "webm": "clip-c2dbf0b4-501f519f.webm"
     },
     "ex-arm-circles": {
       "bytes": 74102,
@@ -2716,10 +2716,10 @@
     "ex-db-kickback": {
       "bytes": 36702,
       "durationMs": 2792,
-      "poster": "clip-c0333d7e-d8629dce.webp",
+      "poster": "clip-ed45e4d0-d8629dce.webp",
       "size": 480,
-      "video": "clip-c0333d7e-4c973bc4.mp4",
-      "webm": "clip-c0333d7e-5c5ab3f6.webm"
+      "video": "clip-ed45e4d0-4c973bc4.mp4",
+      "webm": "clip-ed45e4d0-5c5ab3f6.webm"
     },
     "ex-db-ohp": {
       "bytes": 49333,
@@ -3140,10 +3140,10 @@
     "ex-drag-pushdown": {
       "bytes": 32370,
       "durationMs": 2833,
-      "poster": "clip-5c549c90-30ea37d1.webp",
+      "poster": "clip-aa6d31c2-30ea37d1.webp",
       "size": 480,
-      "video": "clip-5c549c90-6cfd1014.mp4",
-      "webm": "clip-5c549c90-11ff1999.webm"
+      "video": "clip-aa6d31c2-6cfd1014.mp4",
+      "webm": "clip-aa6d31c2-11ff1999.webm"
     },
     "ex-dragon-squat": {
       "bytes": 72478,
@@ -10468,18 +10468,18 @@
     "ex-standing-bent-over-one-arm-dumbbell-triceps-extension": {
       "bytes": 36644,
       "durationMs": 3000,
-      "poster": "clip-9614ebe1-503deeec.webp",
+      "poster": "clip-f9fec54a-503deeec.webp",
       "size": 480,
-      "video": "clip-9614ebe1-c95efdad.mp4",
-      "webm": "clip-9614ebe1-290b7858.webm"
+      "video": "clip-f9fec54a-c95efdad.mp4",
+      "webm": "clip-f9fec54a-290b7858.webm"
     },
     "ex-standing-bent-over-two-arm-dumbbell-triceps-extension": {
       "bytes": 37486,
       "durationMs": 3000,
-      "poster": "clip-198ae293-375c08b2.webp",
+      "poster": "clip-f7711c01-375c08b2.webp",
       "size": 480,
-      "video": "clip-198ae293-a40eabda.mp4",
-      "webm": "clip-198ae293-04a4374a.webm"
+      "video": "clip-f7711c01-a40eabda.mp4",
+      "webm": "clip-f7711c01-04a4374a.webm"
     },
     "ex-standing-bicep-curl": {
       "bytes": 38371,

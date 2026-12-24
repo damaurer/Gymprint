@@ -227,6 +227,9 @@ def latzug(vorn_y, sitz=0.48, rolle_u=None, pt=None, l0=None, aufsatz=None, last
     out.append(quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 2.20, '#16181E'))
     for x in (-0.06, 0.06):
         out.append(rohr([x, sy - 0.13, 0.05], [x, sy - 0.13, 2.10], 0.0125, METALL, 0.8))
+    platten = [quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z, z + 0.025, '#24272F') for z in (0.08 + i * 0.026 for i in range(20))]
+    if pt is None:
+        out += platten
     out.append(quader(-0.04, 0.04, y0, sy, 2.26, 2.34, SCHWARZ))                       # Ausleger
     out.append({'t': 'line', 'from': [-0.015, y0, 2.30], 'to': [0.015, y0, 2.30], 'r': 0.05, 'color': '#3A3F4A', 'metal': 0.6})
     if pt is None:
@@ -234,17 +237,11 @@ def latzug(vorn_y, sitz=0.48, rolle_u=None, pt=None, l0=None, aufsatz=None, last
         out.append(rohr([-0.45, y0, 1.85], [0.45, y0, 1.85], 0.014, METALL, 0.8))           # Stange, Enden 30° gekröpft
         for d in (-1, 1):
             out.append(rohr([d * 0.45, y0, 1.85], [d * 0.58, y0, 1.85 - 0.075], 0.014, METALL, 0.8))
-        seil = None
     else:
         seil = {'t': 'line', 'from': [0.0, y0, 2.25], 'to': 'p:' + pt, 'r': 0.005, 'color': '#0E0F12', 'id': seil_id}
         out.append(seil)
         out += aufsatz if aufsatz is not None else latstange(pt)
-    for i in range(20):
-        z0 = 0.08 + i * 0.026
-        pl = quader(-0.12, 0.12, sy - 0.19, sy - 0.07, z0, z0 + 0.025, '#24272F')
-        if seil and i >= 20 - last:
-            pl = dict(pl, follow={'line': seil_id, 'ratio': 1.0, 'l0': l0})
-        out.append(pl)
+        out += platten[:20 - last] + [dict(p, follow={'line': seil_id, 'ratio': 1.0, 'l0': l0}) for p in platten[20 - last:]]
     return out
 
 
