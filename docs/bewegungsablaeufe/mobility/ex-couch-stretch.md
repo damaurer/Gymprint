@@ -12,11 +12,11 @@ Couch Stretch: Rücken zur Bank, rechter Spann hinter sich auf der Bank, linker 
 
 ## Ausgangsposition
 
-Halbkniestand: rechtes Knie am Boden 10 cm vor der Bank, rechter Unterschenkel steil an der Bank, Spann auf dem Polster; linker Fuß 60 cm vor, Knie 90°; Hände auf dem linken Knie.
+Halbkniestand: rechtes Knie am Boden 10 cm vor der Bank, rechter Unterschenkel steil an der Bank, Spann auf dem Polster; linkes Sprunggelenk 57 cm vor dem rechten Knie, linkes Knie 90°; Rumpf 40° vorgeneigt, beide Hände hintereinander auf dem linken Knie.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Oberkörper richtet sich senkrecht auf, Gesäß rechts fest, Hüfte schiebt 5 cm vor.
+1. **Einnehmen (0,0–1,5 s):** Oberkörper richtet sich senkrecht auf, Gesäß rechts fest, Hüfte schiebt 5 cm vor; die Hände bleiben liegen, die Arme strecken sich.
 2. **Halten (1,5–5,0 s):** Dehnung vorn an rechtem Oberschenkel und Hüfte.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Halbkniestand: rechtes Knie am Boden 10 cm vor der Bank, rechter Unterschenkel s
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | vor dem Knie, 90 cm | über der Hüfte, 101 cm | Bogen nach oben hinten |
+| Schultern | vor der Hüfte, 89 cm | über der Hüfte, 102 cm | Bogen nach oben hinten |
 
 ## Bleibt ruhig
 

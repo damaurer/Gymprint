@@ -4,15 +4,15 @@ Slug `ex-ankle-circles` · Ankle Circles · Muster `mobility` · Gerät Körperg
 
 ## Kurzbild
 
-Fußkreisen: am Boden oder auf dem Stuhl sitzen, Fuß angehoben; mit dem Fuß langsame Kreise nur aus dem Sprunggelenk, beide Richtungen.
+Fußkreisen: auf dem Stuhl sitzen, rechter Fuß über dem linken Knie frei; mit dem Fuß langsame Kreise nur aus dem Sprunggelenk, beide Richtungen.
 
 ## Gerät und Aufbau
 
-Ohne Gerät.
+Stuhl aus [Kleingeräte](../geraete/kleingeraete.md), Sitzhöhe 45 cm.
 
 ## Ausgangsposition
 
-Sitz; rechter Knöchel über dem linken Knie, Fuß frei.
+Aufrechter Sitz auf dem Stuhl, linker Fuß flach am Boden, Knie 90°; rechter Knöchel über dem linken Knie, Knie nach außen, Fuß frei; rechte Hand auf dem rechten Knie, linke Hand auf dem Unterschenkel.
 
 ## Ablauf (ein Durchgang 6,0 s)
 
@@ -35,4 +35,4 @@ Kreisen aus dem Knie.
 
 ## Kamera
 
-Von vorn, Höhe 60 cm.
+Von vorn, Höhe 75 cm.

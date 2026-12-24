@@ -12,11 +12,11 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen, Blick geradeaus.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Kopf neigt 40° nach hinten, Mund leicht offen, dann schließen.
+1. **Einnehmen (0,0–1,5 s):** Kopf neigt 40° nach hinten (Hals 12°, Kopf 28°), Mund leicht offen, dann schließen (unter dem Helm nicht zu sehen).
 2. **Halten (1,5–5,0 s):** Dehnung vorn am Hals.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -36,4 +36,4 @@ Ruck.
 
 ## Kamera
 
-Profil von rechts, Höhe 160 cm.
+Profil von rechts, nah an Kopf und Schultern, Höhe 160 cm.

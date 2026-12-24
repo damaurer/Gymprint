@@ -8,15 +8,16 @@ Face Pulls mit Band: Band auf Gesichtshöhe befestigt; Ellbogen hoch und weit na
 
 ## Gerät und Aufbau
 
-[Widerstandsband](../geraete/band.md) an einem Pfosten auf 170 cm.
+[Widerstandsband](../geraete/band.md) (gelbgrün) um einen Pfosten auf 170 cm gelegt.
 
 ## Ausgangsposition
 
-Stand 1 m vor dem Pfosten; Bandenden in den Händen, Arme gestreckt.
+Stand hüftbreit 1 m vor dem Pfosten; Bandenden im Neutralgriff (Daumen oben), Arme gestreckt schräg nach vorn oben, Hände
+20 cm auseinander.
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Seil zum Gesicht, Ellbogen hoch und weit außen; am Ende drehen die Unterarme nach oben hinten (Außenrotation), Fäuste neben den Ohren.
+1. **Ziehen (0,0–1,0 s):** Bandenden zum Gesicht, Ellbogen hoch und weit außen; am Ende drehen die Unterarme nach oben hinten (Außenrotation), Fäuste neben den Ohren.
 2. **Halten (1,0–1,4 s):** Schulterblätter zusammen.
 3. **Zurück (1,4–3,2 s):** bis die Arme gestreckt sind.
 
@@ -24,7 +25,7 @@ Stand 1 m vor dem Pfosten; Bandenden in den Händen, Arme gestreckt.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Seilenden | 170 cm, 80 cm vor dem Gesicht | neben den Ohren, 50 cm auseinander | waagrecht zum Gesicht, Enden gehen auseinander |
+| Bandenden | 170 cm, 40 cm vor dem Gesicht | neben den Ohren, 52 cm auseinander | waagrecht zum Gesicht, Enden gehen auseinander |
 | Ellbogen | vorn | seitlich auf Schulterhöhe, hinter der Körperebene | Bogen nach außen hinten |
 
 ## Bleibt ruhig

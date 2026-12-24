@@ -8,15 +8,15 @@ Frontheben mit Scheibe: Scheibe bei 3 und 9 Uhr vor der Hüfte; gestreckt bis kn
 
 ## Gerät und Aufbau
 
-[Hantelscheibe](../geraete/hantelscheibe.md) 10 kg, Ø 45 cm.
+[Hantelscheibe](../geraete/hantelscheibe.md) 10 kg, Ø 45 cm, bei 3 und 9 Uhr am Rand gefasst, Griffmitten 21 cm von der Scheibenmitte.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Scheibe senkrecht vor der Hüfte, Hände seitlich am Rand.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Scheibe vor der Hüfte, Hände seitlich am Rand, Arme 25° vor der Senkrechten; die Oberkante lehnt 30° nach vorn, damit die Fäuste den Rand umschließen und die Unterkante vor den Oberschenkeln bleibt.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Heben (0,0–1,0 s):** Arme gestreckt 0 → 95°.
+1. **Heben (0,0–1,0 s):** Arme fast gestreckt (Ellbogen 10°) vor dem Körper 25 → 95°; die Scheibe richtet sich dabei auf und steht oben senkrecht.
 2. **Halten (1,0–2,0 s).**
 3. **Senken (2,0–4,0 s).**
 
@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Scheibenmitte | 80 cm, vor der Hüfte | 145 cm, vor dem Gesicht | Viertelkreis nach vorn |
+| Scheibenmitte | 90 cm, 24 cm vor den Schultergelenken | 150 cm, vor dem Gesicht | Viertelkreis nach vorn |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Zurücklehnen.
 
 ## Kamera
 
-Profil von rechts, Höhe 130 cm.
+Von rechts, 25° nach vorn gedreht, Höhe 130 cm (im reinen Profil wäre die Scheibe nur als Kante zu sehen).

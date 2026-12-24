@@ -12,12 +12,12 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, Hände an den Hüften.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Schritt (0,0–1,4 s):** rechter Fuß 70 cm schräg hinter den linken; Knie beugen, rechtes Knie 10 cm über dem Boden.
-2. **Zurück (1,4–3,0 s).**
+1. **Schritt (0,0–1,4 s):** rechter Fuß 70 cm schräg hinter den linken (44 cm nach links, 54 cm nach hinten) auf den Ballen; Knie beugen, rechtes Knie 10 cm über dem Boden, Hüftgelenke 50 cm; der linke Fuß bleibt flach.
+2. **Zurück (1,4–3,0 s):** über das linke Bein aufrichten, rechter Fuß neben den linken.
 
 ## Wege
 

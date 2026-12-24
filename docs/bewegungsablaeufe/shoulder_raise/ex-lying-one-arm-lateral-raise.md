@@ -12,11 +12,11 @@ Einarmiges Seitheben liegend: Seitlage auf der Flachbank; oberen Arm von der Hü
 
 ## Ausgangsposition
 
-Seitlage links auf der Bank, Kopf auf dem linken Arm, Knie leicht gebeugt; rechter Arm gestreckt vor der Hüfte, Hantel 60 cm.
+Seitlage links auf der Bank, Kopf auf dem gestreckten linken Arm, Hüfte 20° und Knie 40° gebeugt, Beine übereinander; rechter Arm gestreckt vor der Hüfte, Handfläche zum Körper, Hantel 60 cm hoch.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Heben (0,0–1,2 s):** rechter Arm seitlich 0 → 90°, bis senkrecht (Hantel 120 cm).
+1. **Heben (0,0–1,2 s):** rechter Arm seitlich von vor der Hüfte im Bogen bis senkrecht (90° abgespreizt, Hantel 142 cm), Handfläche oben zu den Füßen.
 2. **Oben (1,2–1,4 s).**
 3. **Senken (1,4–3,4 s).**
 
@@ -24,7 +24,7 @@ Seitlage links auf der Bank, Kopf auf dem linken Arm, Knie leicht gebeugt; recht
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 60 cm, vor der Hüfte | 120 cm, über der Schulter | Viertelkreis |
+| Hantel | 60 cm, vor der Hüfte | 142 cm, senkrecht über der Schulter | Kreisbogen um das Schultergelenk (Armlänge 60 cm) |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Rumpf rollt.
 
 ## Kamera
 
-Von vorn (Kopfende), Höhe 80 cm.
+Von vorn, 20° zum Kopfende, Höhe 125 cm.

@@ -12,11 +12,11 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen, Blick geradeaus.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Kinn sinkt zur Brust.
+1. **Einnehmen (0,0–1,5 s):** Kinn sinkt zur Brust (Hals und Kopf neigen sich zusammen gut 50°).
 2. **Halten (1,5–5,0 s):** Dehnung hinten.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -36,4 +36,4 @@ Rundrücken.
 
 ## Kamera
 
-Profil von rechts, Höhe 160 cm.
+Profil von rechts, Höhe 160 cm, nah an Kopf und Oberkörper.

@@ -12,11 +12,11 @@ Stock 120 cm aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Stock hinter dem Gesäß, Obergriff 60 cm.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Stock hinter dem Gesäß (88 cm), Obergriff 60 cm, Handflächen nach hinten, Arme gestreckt.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Arme gestreckt nach hinten oben, Stock bis 105 cm; Brust hoch.
+1. **Einnehmen (0,0–1,5 s):** Arme gestreckt nach hinten oben, Stock bis 105 cm (Arme gut 50° hinter der Senkrechten); Schulterblätter ziehen zusammen, Brust hoch.
 2. **Halten (1,5–5,0 s):** Dehnung vorn.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,11 +24,11 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stock | 80 cm, am Gesäß | 105 cm, 30 cm hinter dem Rücken | Bogen nach hinten oben |
+| Stock | 88 cm, am Gesäß | 105 cm, 48 cm hinter der Körpermitte | Bogen nach hinten oben |
 
 ## Bleibt ruhig
 
-Oberkörper aufrecht.
+Oberkörper aufrecht, Arme gestreckt.
 
 ## Nicht zeigen
 
@@ -36,4 +36,4 @@ Vorbeugen.
 
 ## Kamera
 
-Profil von rechts, Höhe 110 cm.
+Von rechts, 30° nach hinten gedreht, Höhe 135 cm (im Profil wäre der Stock nur ein Punkt).

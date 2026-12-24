@@ -12,7 +12,8 @@ Schulterblatt-Zusammenziehen auf der Schrägbank: bäuchlings, Hanteln hängen; 
 
 ## Ausgangsposition
 
-Bauchlage auf der Lehne, Kinn über der Kante; Arme hängen senkrecht, Neutralgriff.
+Bauchlage auf der Lehne, Rumpf 60° vor, Kinn über der Kante, Schultergelenke 93 cm; Füße breit am Boden hinter der
+Bank, Knie 20°; Arme hängen senkrecht und gestreckt, Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -24,7 +25,8 @@ Bauchlage auf der Lehne, Kinn über der Kante; Arme hängen senkrecht, Neutralgr
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 25 cm | 31 cm | senkrecht |
+| Hanteln | 32 cm | 38 cm | senkrecht, dabei 3 cm nach hinten |
+| Schultergelenke | 93 cm | 99 cm | nach hinten oben |
 
 ## Bleibt ruhig
 
@@ -36,4 +38,4 @@ Ellbogen beugen.
 
 ## Kamera
 
-Profil von rechts, Höhe 90 cm.
+Profil von rechts, 15° nach vorn gedreht, Höhe 95 cm.

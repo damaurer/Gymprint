@@ -8,11 +8,13 @@ Butterfly Reverse: Brust zum Polster, fast gestreckte Arme in einem Bogen nach h
 
 ## Gerät und Aufbau
 
-[Butterfly-Gerät](../geraete/stapelmaschine-oberkoerper.md).
+[Butterfly-Gerät](../geraete/stapelmaschine-oberkoerper.md), Sitz 45 cm, Arme ganz nach vorn gestellt; Oberkante des
+Brustpolsters unter den Armen (97 cm).
 
 ## Ausgangsposition
 
-Wie [Reverse Fly am Butterfly-Gerät](ex-pec-deck-rear-delt-fly.md).
+Wie [Reverse Fly am Butterfly-Gerät](ex-pec-deck-rear-delt-fly.md); bei 45 cm Sitzhöhe und flachen Füßen liegen Schultern
+und Griffe auf 105 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -24,7 +26,7 @@ Wie [Reverse Fly am Butterfly-Gerät](ex-pec-deck-rear-delt-fly.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | vor der Brust, 15 cm auseinander | seitlich auf Schulterhöhe | waagrechter Halbkreis um die Schultern |
+| Hände | vor der Brust, 15 cm auseinander | seitlich in der Schulterebene, 105 cm hoch, je 60 cm neben dem Schultergelenk | waagrechte Viertelkreise um die Schultern |
 
 ## Bleibt ruhig
 

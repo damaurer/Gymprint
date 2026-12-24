@@ -12,11 +12,11 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 6 kg.
 
 ## Ausgangsposition
 
-Stand, Knie 20°; Oberkörper 75° vor, fast waagrecht; Schultergelenke 100 cm (Hüfte 87 cm); Arme hängen, Neutralgriff.
+Stand, Knie 20°; Oberkörper 75° vor, fast waagrecht; Schultergelenke 100 cm (Hüfte 89 cm); Arme hängen, Ellbogen 15°, Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Heben (0,0–1,0 s).**
+1. **Heben (0,0–1,0 s):** Arme seitlich bis waagrecht, Handflächen nach unten, Schulterblätter zusammen.
 2. **Oben (1,0–1,4 s).**
 3. **Senken (1,4–3,4 s).**
 
@@ -24,7 +24,7 @@ Stand, Knie 20°; Oberkörper 75° vor, fast waagrecht; Schultergelenke 100 cm (
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 38 cm | 100 cm, seitlich | Viertelkreis |
+| Hanteln | 40 cm | 100 cm, seitlich | Viertelkreis |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Aufrichten.
 
 ## Kamera
 
-Von vorn, Höhe 90 cm.
+Von vorn, 17° von rechts, Höhe 95 cm.

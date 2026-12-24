@@ -12,7 +12,7 @@ Vorgebeugtes Seitheben: am Bankende sitzend, Brust nah an den Oberschenkeln, Arm
 
 ## Ausgangsposition
 
-Sitz am Bankende, Füße zusammen; Oberkörper 70° vor, Brust 10 cm über den Oberschenkeln; Arme hängen hinter den Waden, Neutralgriff, Ellbogen 15°.
+Sitz am Bankende, Füße zusammen, 20 cm vor den Knien; Oberkörper 70° vor, Brust dicht über den Oberschenkeln; Arme hängen hinter den Waden, Neutralgriff, Ellbogen 15°.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -24,7 +24,7 @@ Sitz am Bankende, Füße zusammen; Oberkörper 70° vor, Brust 10 cm über den O
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | hängen 58 cm unter den Schultern (12 cm über dem Boden) | auf Schulterhöhe, seitlich | Viertelkreis seitlich um die Schultern |
+| Hanteln | hängen 60 cm unter den Schultern (9 cm über dem Boden) | auf Schulterhöhe, seitlich | Viertelkreis seitlich um die Schultern |
 
 ## Bleibt ruhig
 

@@ -19,7 +19,7 @@ Stand 44 cm (Sprunggelenke 22 cm neben der Mitte), Fußspitzen 20° außen; Knie
 
 1. **Umsetzen (0,0–1,7 s):** Hüfte und Knie strecken explosiv, Fersen 5 cm hoch, Zug dicht am Körper (Griff 128 cm vor
    dem Bauch); Fangen an der rechten Schulter in einer Viertelkniebeuge (Knie 35°), Griff 142 cm, Ellbogen vorn unter dem
-   Griff; die linke Hand lässt los und hängt neben dem Oberschenkel.
+   Griff; die linke Hand lässt los und sinkt beim Aufrichten neben den Oberschenkel.
 2. **Aufrichten und Ausrichten (1,7–2,3 s):** Beine strecken, Griff vor der rechten Schulter auf 146 cm, Achse 45° schräg
    (vorderer Kopf vorn unten zur Mitte, hinterer Kopf hinten oben außen auf der Schulter, neben dem Kopf).
 3. **Dip und Stoß (2,3–3,2 s):** Dip bis Knie 35° (Rumpf aufrecht), Beine strecken, Fersen hoch, der Arm stößt die

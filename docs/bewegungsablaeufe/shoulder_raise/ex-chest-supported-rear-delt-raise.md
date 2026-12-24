@@ -8,15 +8,16 @@ Brustgestütztes Y-Heben für die hintere Schulter: bäuchlings auf der Schrägb
 
 ## Gerät und Aufbau
 
-[Schrägbank](../geraete/schraegbank.md) 30–45°; zwei leichte [Kurzhanteln](../geraete/kurzhantel.md).
+[Schrägbank](../geraete/schraegbank.md) 30°, Bauch zur Lehne; zwei leichte [Kurzhanteln](../geraete/kurzhantel.md).
 
 ## Ausgangsposition
 
-Bauchlage auf der Lehne; Arme hängen, Daumen vorn.
+Bauchlage auf der Lehne, Rumpf 60° vor, Schultergelenke 93 cm, Füße breit am Boden hinter der Bank, Knie 20°; Arme
+hängen gestreckt, Handflächen zueinander, Daumen vorn.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Heben (0,0–1,0 s):** Arme gestreckt nach vorn oben und 30° außen, bis in Rumpflinie (Y).
+1. **Heben (0,0–1,0 s):** Arme gestreckt nach vorn oben und 30° außen, bis in Rumpflinie (Y), Daumen oben.
 2. **Halten (1,0–1,4 s).**
 3. **Senken (1,4–3,4 s).**
 
@@ -24,7 +25,7 @@ Bauchlage auf der Lehne; Arme hängen, Daumen vorn.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 25 cm | vor dem Kopf, 115 cm | Bogen nach vorn außen |
+| Hanteln | 32 cm | vor dem Kopf, 121 cm, 94 cm auseinander | Bogen nach vorn außen |
 
 ## Bleibt ruhig
 

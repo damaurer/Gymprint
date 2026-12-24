@@ -12,11 +12,11 @@ Intensive Lat-Dehnung: an der Klimmzugstange schulterbreit hängen, Arme gestrec
 
 ## Ausgangsposition
 
-Stand unter der Stange (Oberkante 225 cm); Sprung an die Stange, Obergriff schulterbreit; aktiver Hang, Schultergelenke 167 cm, Fußsohlen 26 cm über dem Boden.
+Stand unter der Stange (Oberkante 225 cm); Sprung an die Stange, Obergriff schulterbreit; aktiver Hang: Arme gestreckt, Schultergelenke 163 cm, Hüfte 116 cm, Fußsohlen 26 cm über dem Boden.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Schulterblätter lassen los, der Körper sinkt 4 cm, die Schultern rücken zu den Ohren (Schultergelenke 167 → 163 cm, Fußsohlen 22 cm).
+1. **Einnehmen (0,0–1,5 s):** Schulterblätter lassen los, der Körper sinkt 4 cm, die Schultern rücken zu den Ohren (Hüfte 116 → 112 cm, Fußsohlen 26 → 22 cm); die Schultergelenke bleiben an den gestreckten Armen auf 163 cm.
 2. **Halten (1,5–5,0 s):** Dehnung seitlich am Rücken.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,11 +24,12 @@ Stand unter der Stange (Oberkante 225 cm); Sprung an die Stange, Obergriff schul
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 167 cm (aktiv) | 163 cm (passiv) | senkrecht nach unten |
+| Hüfte | 116 cm (aktiv) | 112 cm (passiv) | senkrecht nach unten |
+| Fußsohlen | 26 cm | 22 cm | senkrecht nach unten |
 
 ## Bleibt ruhig
 
-Beine ruhig.
+Hände an der Stange, Arme gestreckt, Beine ruhig.
 
 ## Nicht zeigen
 

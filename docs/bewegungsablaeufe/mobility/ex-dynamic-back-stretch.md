@@ -16,14 +16,14 @@ Stand, Füße 40 cm, Knie 15°; Arme gestreckt über dem Kopf.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Abrollen (0,0–1,4 s):** Wirbel für Wirbel nach vorn, Knie 30°, Hände schwingen bis 20 cm hinter die Fersen.
+1. **Abrollen (0,0–1,4 s):** Wirbel für Wirbel nach vorn, Knie 30°, Hände schwingen zwischen den Beinen bis knapp 20 cm hinter die Fersen; die Hüfte weicht 14 cm nach hinten aus.
 2. **Aufrollen (1,4–3,0 s):** zurück bis die Arme über dem Kopf sind.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 200 cm | 20 cm, hinter den Fersen | großer Bogen |
+| Hände | 204 cm | 26 cm, knapp 20 cm hinter den Fersen | großer Bogen |
 
 ## Bleibt ruhig
 
@@ -35,4 +35,4 @@ Schwung ohne Kontrolle.
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Von rechts, 7° nach vorn gedreht, Höhe 100 cm.

@@ -12,19 +12,19 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Vierfüßlerstand; Hände unter den Schultern, Knie unter der Hüfte; Rücken neutral (Lendenwirbel 62 cm).
+Vierfüßlerstand; Hände unter den Schultern, Knie unter der Hüfte; Rücken neutral (Rückenmitte 62 cm).
 
 ## Ablauf (ein Durchgang 5,0 s)
 
-1. **Kuh (0,0–2,0 s):** Bauch sinkt, Brust und Blick heben sich, Becken kippt vor; Lendenwirbel 55 cm.
-2. **Katze (2,5–4,5 s):** Rücken wölbt sich hoch, Kinn zur Brust, Becken rollt ein; Brustwirbel 72 cm.
-3. **Übergang (4,5–5,0 s).**
+1. **Kuh (0,0–1,6 s, halten bis 2,0 s):** Bauch sinkt, Brust und Blick heben sich, Becken kippt vor; Rückenmitte 55 cm.
+2. **Katze (2,0–3,75 s, halten bis 4,0 s):** Rücken wölbt sich hoch, Kinn zur Brust, Becken rollt ein, die Hüfte rückt 12 cm nach vorn; Rückenmitte 73 cm.
+3. **Übergang (4,0–5,0 s):** zurück in den neutralen Rücken.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rückenmitte | 62 cm | 55 cm / 72 cm | senkrechte Welle |
+| Rückenmitte | 62 cm | 55 cm / 73 cm | senkrechte Welle |
 
 ## Bleibt ruhig
 

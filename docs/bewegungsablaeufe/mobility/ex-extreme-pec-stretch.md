@@ -8,15 +8,15 @@ Intensive Brustdehnung: auf der Flachbank in die unterste Position eines Kurzhan
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md); zwei leichte [Kurzhanteln](../geraete/kurzhantel.md).
+[Flachbank](../geraete/flachbank.md); zwei leichte [Kurzhanteln](../geraete/kurzhantel.md) (6 kg).
 
 ## Ausgangsposition
 
-Rückenlage; Hanteln neben der Brust, Neutralgriff, Ellbogen 90°.
+Rückenlage; Hanteln neben der Brust, Neutralgriff, Ellbogen 90° auf Bankhöhe (44 cm), Oberarme knapp 50° vom Rumpf abgespreizt; Füße flach am Boden.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Ellbogen sinken 12 cm unter Bankhöhe; Brust hebt sich, Schulterblätter zusammen.
+1. **Einnehmen (0,0–1,5 s):** Ellbogen sinken 12 cm unter Bankhöhe (Ellbogenwinkel 90 → 104°, Unterarme bleiben fast senkrecht); Brust hebt sich, Schulterblätter zusammen.
 2. **Halten (1,5–5,0 s):** Dehnung in der Brust.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,8 @@ Rückenlage; Hanteln neben der Brust, Neutralgriff, Ellbogen 90°.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | Bankhöhe | 12 cm darunter | nach unten |
+| Ellbogen | 44 cm (Bankhöhe) | 32 cm | nach unten |
+| Handgelenke | 67 cm | 54 cm | nach unten |
 
 ## Bleibt ruhig
 
@@ -36,4 +37,4 @@ Arme strecken.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 80 cm.
+Von vorn rechts, Höhe 110 cm (von der Seite verdeckt der nahe Arm die Brust).

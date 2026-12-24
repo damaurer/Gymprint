@@ -12,18 +12,18 @@ Wand.
 
 ## Ausgangsposition
 
-Stand, Fersen 10 cm vor der Wand; Gesäß, Rücken, Hinterkopf an der Wand; Oberarme seitlich, Ellbogen 90° unter Schulterhöhe (W), Handrücken an der Wand.
+Stand hüftbreit, Fersen 10 cm vor der Wand; Gesäß, Rücken, Hinterkopf an der Wand; Oberarme seitlich 30° unter der Waagrechten, Ellbogen 90° gebeugt und unter Schulterhöhe (131 cm), Unterarme nach oben außen (W); Handrücken an der Wand, Handflächen nach vorn.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Hoch (0,0–2,0 s):** Arme gleiten an der Wand nach oben, Hände 200 cm, 30 cm auseinander.
+1. **Hoch (0,0–2,0 s):** Arme gleiten an der Wand nach oben, bis die Ellbogen fast gestreckt sind (22°); Hände 203 cm, 42 cm auseinander, knapp am Helm vorbei (bei 30 cm liefen die Unterarme durch den Helm).
 2. **Zurück (2,0–4,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 130 cm | 200 cm | Bogen an der Wand |
+| Hände | 158 cm, 114 cm auseinander | 203 cm, 42 cm auseinander | Bogen an der Wand |
 
 ## Bleibt ruhig
 
@@ -35,4 +35,4 @@ Hände lösen sich; Hohlkreuz.
 
 ## Kamera
 
-Von vorn, Höhe 140 cm.
+Von vorn, 14° von rechts, Höhe 140 cm (so sieht man die Hände an der Wand liegen).

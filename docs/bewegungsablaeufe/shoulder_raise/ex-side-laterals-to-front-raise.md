@@ -12,7 +12,7 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 5 kg.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Hanteln neben den Oberschenkeln, Ellbogen 10° gebeugt, Handflächen zum Körper; auf Schulterhöhe zeigen sie nach unten.
 
 ## Ablauf (ein Durchgang 6,0 s)
 
@@ -25,7 +25,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 80 cm | 141 cm | Viertelkreis, waagrechter Schwenk, Viertelkreis |
+| Hanteln | 85 cm neben, 87 cm vor den Oberschenkeln | 141 cm | Viertelkreis, waagrechter Schwenk, Viertelkreis |
 
 ## Bleibt ruhig
 

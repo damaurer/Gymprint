@@ -8,11 +8,13 @@ Y-Heben am Kabelzug: zwischen zwei tiefen Rollen, Kabel gekreuzt vor der Hüfte;
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen tief.
+[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen tief und 40 cm vor der Schulterlinie (sonst
+liefen die gekreuzten Kabel oben durch die Brust); D-Griffe.
 
 ## Ausgangsposition
 
-Stand mittig; rechte Hand hält das linke Kabel, linke das rechte; Hände vor der Hüfte gekreuzt.
+Stand mittig; rechte Hand hält das linke Kabel, linke das rechte; Arme gestreckt, Hände vor der Hüfte
+gekreuzt (linke vorn), Handflächen zum Körper; beim Heben drehen die Daumen nach oben.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -24,7 +26,7 @@ Stand mittig; rechte Hand hält das linke Kabel, linke das rechte; Hände vor de
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | vor der Hüfte gekreuzt | 180 cm, schräg außen über dem Kopf | Diagonale nach oben außen |
+| Hände | vor der Hüfte gekreuzt, 93–99 cm | 180 cm, schräg außen über dem Kopf | Diagonale nach oben außen |
 
 ## Bleibt ruhig
 

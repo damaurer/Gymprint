@@ -12,11 +12,11 @@ Matte.
 
 ## Ausgangsposition
 
-Bauchlage, Stirn auf dem Handtuch; Arme gestreckt seitlich 90° auf der Matte, Daumen oben.
+Bauchlage, Stirn auf dem Handtuch; Beine gestreckt, Fußspitzen auf der Matte; Arme gestreckt seitlich 90°, Handkanten neben der Matte am Boden, Daumen oben, Handflächen zum Kopf.
 
 ## Ablauf (eine Wiederholung 5,0 s)
 
-1. **Heben (0,0–1,0 s):** Arme 10 cm von der Matte.
+1. **Heben (0,0–1,0 s):** Schulterblätter zusammen (Schultergelenke 3 cm höher), die gestreckten Arme steigen mit, Hände 10 cm vom Boden.
 2. **Halten (1,0–4,0 s).**
 3. **Ablegen (4,0–5,0 s).**
 
@@ -24,7 +24,7 @@ Bauchlage, Stirn auf dem Handtuch; Arme gestreckt seitlich 90° auf der Matte, D
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | Matte | 10 cm | senkrecht |
+| Hände | Boden | 10 cm höher | senkrecht |
 
 ## Bleibt ruhig
 

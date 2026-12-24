@@ -12,18 +12,18 @@ Zwei leichte [Kurzhanteln](../geraete/kurzhantel.md) 4 kg.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Arme seitlich auf Schulterhöhe gehoben, Ellbogen 10° gebeugt.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Arme seitlich waagrecht auf Schulterhöhe gehoben (Hanteln 144 cm), Ellbogen 10° gebeugt, Handflächen nach unten.
 
 ## Ablauf (eine Wiederholung 1,2 s)
 
-1. **Hoch (0,0–0,5 s):** Arme seitlich weiter 90 → 160°, Hanteln über dem Kopf 30 cm auseinander (195 cm).
+1. **Hoch (0,0–0,5 s):** Arme seitlich weiter 90 → 160°, Hanteln über Kopfhöhe 75 cm auseinander (201 cm); die Handflächen drehen nach vorn.
 2. **Zurück (0,5–1,2 s):** bis Schulterhöhe, nicht tiefer.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 141 cm, seitlich | 195 cm, über dem Kopf | Bogen oberhalb der Schultern |
+| Hanteln | 144 cm, seitlich | 201 cm, über Kopfhöhe | Bogen oberhalb der Schultern |
 
 ## Bleibt ruhig
 

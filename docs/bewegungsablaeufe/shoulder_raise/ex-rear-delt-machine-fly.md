@@ -12,7 +12,7 @@ Reverse Butterfly an der Maschine: Brust zum Polster, fast gestreckte Arme in ei
 
 ## Ausgangsposition
 
-Wie [Reverse Fly am Butterfly-Gerät](ex-pec-deck-rear-delt-fly.md).
+Wie [Butterfly Reverse](ex-butterfly-reverse.md): Sitz 45 cm, Füße flach, Brust am Polster; Schultern und Griffe 105 cm hoch, Ellbogen 10°, Neutralgriff.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
@@ -24,7 +24,7 @@ Wie [Reverse Fly am Butterfly-Gerät](ex-pec-deck-rear-delt-fly.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | vor der Brust, 15 cm auseinander | seitlich auf Schulterhöhe | waagrechter Halbkreis um die Schultern |
+| Hände | vor der Brust, 15 cm auseinander | seitlich in der Schulterebene, 105 cm hoch, je 60 cm neben dem Schultergelenk | waagrechte Viertelkreise um die Schultern |
 
 ## Bleibt ruhig
 
