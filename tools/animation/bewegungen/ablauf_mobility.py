@@ -158,3 +158,71 @@ mv('ex-90-90-hamstring', _HS90,
    {'cam': [-3.3, -0.25, 0.50], 'target': [0.0, 0.0, 0.42], 'lens': 32}, props=[G.matte((0.0, 0.0), 'y')],
    soll={'A': {'knieR': (90, 2), 'huefteR': (90, 5), 'knieL': (0, 3)}, 'O': {'knieR': (20, 2), 'huefteR': (90, 5)},
          'O2': {'knieR': (20, 2)}})
+
+
+# ---------- #3037 Adduktoren-Faszienrolle ----------
+# Unterarmstütz in Bauchlage, Ellbogen fest am Boden. Der Schultergürtel wandert 26 cm über den Ellbogen nach rechts, das
+# Becken durch die Drehung des Rumpfs 50 cm: Die Rolle rollt dabei ohne zu rutschen halb so weit (25 cm) und wandert um
+# 25 cm am quer liegenden rechten Oberschenkel entlang.
+ADR_R = 0.075
+
+
+def adr_pose(e):
+    import armdrehung as A
+    import numpy as np
+    e = round(e, 4)
+    u, psi = 1.0 - 2.0 * e, math.radians(-14.5 * (1.0 - 2.0 * e))          # Schultern +13 → −13 cm, Becken +25 → −25 cm
+    hz, sx0, oben = 0.232, 0.13 * u, CX['_blen']('upperarmR')
+
+    def rumpf(lean):
+        from lib import tilt
+        p = tilt(CX['body']((0.0, 0.0, 0.9), lean, head=lean - 25.0), gz=math.degrees(psi))
+        p = dict(p, dx=0.0, dy=0.0, dz=0.0)
+        a, b = joint(p, 'upperarmL'), joint(p, 'upperarmR')
+        return dict(p, dx=sx0 - (a[0] + b[0]) / 2, dy=-0.45 - (a[1] + b[1]) / 2, dz=hz - joint(p, 'thighR')[2])
+    ell = {'L': [0.17, -0.45, 0.07], 'R': [-0.17, -0.45, 0.07]}
+
+    def weit(lean):
+        p = rumpf(lean)
+        return sum(math.dist(joint(p, 'upperarm' + sd), ell[sd]) for sd in 'LR') / 2
+    p = rumpf(_bis(lambda x: oben - weit(x), 55.0, 88.0))
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p['upperarm' + sd] = dir_to('upperarm' + sd, [ell[sd][i] - S[i] for i in range(3)])
+        v = np.array([-sx * 0.12, -1.0, -0.03])
+        p['forearm' + sd] = A._lage('forearm' + sd, A._norm(v), np.array([0, 0, -1.0]))
+        p['hand' + sd] = A._lage('hand' + sd, A._norm(np.array([0.0, -1.0, -0.06])), np.array([0, 0, -1.0]))
+    H = joint(p, 'thighR')
+    p['thighR'] = dir_to('thighR', [-1.0, 0.0, -0.05])
+    p['shinR'] = dir_to('shinR', [0.0, 0.962, -0.272])
+    p = mob_fuss(p, 'R', [-0.75, 0.66, 0.0], [0.6, 0.75, 0.0])
+    H2 = joint(p, 'thighL')
+    y = H2[1] + math.sqrt(0.8485 ** 2 - (0.30 - H2[0]) ** 2 - (H2[2] - 0.09) ** 2)
+    v = [0.30 - H2[0], y - H2[1], 0.09 - H2[2]]
+    p.update(thighL=dir_to('thighL', v), shinL=dir_to('shinL', v))
+    p = mob_fuss(p, 'L', [0.1, 1.0, -0.22], [0.0, 0.2, 1.0])
+    x, y, w = H[0] - (0.37 - 0.25 * e), H[1], -0.25 * e / ADR_R          # Rolle: Mitte und Drehung um ihre Achse
+    pts = {'RA': (x, y - 0.225, ADR_R), 'RB': (x, y + 0.225, ADR_R)}
+    for k in range(6):
+        c, s_ = math.cos(w + k * math.pi / 3), math.sin(w + k * math.pi / 3)
+        for n, dy in (('A', -0.215), ('B', 0.215)):
+            pts['R%d%s' % (k, n)] = (x + ADR_R * s_, y + dy, ADR_R + ADR_R * c)
+    for n, v in pts.items():
+        p.update({n + c: round(v[i], 4) for i, c in enumerate('xyz')})
+    return p
+
+
+_ADR, _ADR_KEYS = _updown(adr_pose, 48, 0, 48)
+mv('ex-adductor-2', _ADR,
+   ('Unterarmstütz in Bauchlage auf der Matte; rechtes Bein 90° abgespreizt, Knie 90°; Faszienrolle längs unter der '
+    'Innenseite des rechten Oberschenkels knapp über dem Knie; linkes Bein gestreckt.',
+    {'U29': 'Der Körper schiebt sich über den Unterarmen nach rechts, die Rolle wandert zur Leiste.',
+     'O': 'Rolle 5 cm vor der Leiste.',
+     'D77': 'Zurück bis knapp über das Knie.'},
+    'Rumpf im Stütz, Hüfte tief.', 'Rollen über das Knie.'),
+   seq_of(_ADR_KEYS),
+   {'cam': [-1.9, 2.5, 1.50], 'target': [-0.10, 0.0, 0.10], 'lens': 34},
+   props=[G.matte((0.0, 0.05), 'y'), G.rohr('p:RA', 'p:RB', ADR_R, '#1B1D22')]
+   + [G.rohr('p:R%dA' % k, 'p:R%dB' % k, 0.007, '#3A3F4A') for k in range(6)],
+   soll={'A': {'knieR': (90, 6), 'knieL': (0, 3)}, 'O': {'knieR': (90, 6), 'knieL': (0, 3)},
+         'Weg': {'hueftR': ('A', 'O', (-50, None, 0))}})
