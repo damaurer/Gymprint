@@ -12,7 +12,7 @@ Schulterheben an der Multipresse auf der Schrägbank: Stange mit gestreckten Arm
 
 ## Ausgangsposition
 
-Rückenlage auf der Schrägbank 30°; Arme gestreckt senkrecht über der Brust; Stange aus den Haken gedreht.
+Rückenlage auf der Schrägbank 30°; Obergriff 50 cm, Arme gestreckt senkrecht über den Schultergelenken; Stange aus den Haken gedreht.
 
 ## Ablauf (eine Wiederholung 2,6 s)
 
@@ -24,7 +24,7 @@ Rückenlage auf der Schrägbank 30°; Arme gestreckt senkrecht über der Brust; 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | über der Brust | 7 cm höher | senkrecht in der Führung |
+| Stange | 140 cm, über den Schultergelenken | 147 cm | senkrecht in der Führung |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Ellbogen beugen.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 120 cm.
+Von vorn rechts 55°, Höhe 150 cm.

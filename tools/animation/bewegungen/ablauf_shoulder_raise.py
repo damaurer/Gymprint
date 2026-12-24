@@ -4338,3 +4338,20 @@ mv('ex-sled-reverse-flye', _SRF,
    + [{'t': 'line', 'from': 'hand' + sd, 'to': 'p:SL', 'r': 0.012, 'color': '#2A2E37', 'frei': True} for sd in 'LR'],
    soll={'A': {'ellbogenR': (10, 2), 'rumpf': (0, 3), 'griffR': {'xyz': (-13, None, 141), 'tol': 4}},
          'O': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 141), 'tol': 4}}})
+
+
+# ---------- #3335 Schulterheben an der Multipresse auf der Schrägbank ----------
+# Lage und Weg wie #3238 (bis_*: Lehne 30°, Obergriff 50 cm, nur der Schultergürtel schiebt); die Stange läuft senkrecht über
+# den Schultergelenken in der Führung der Multipresse.
+_SIS, _SIS_KEYS = _updown(bis_pose, 19, 10, 33)
+griffseite.FEST['smith-incline-shoulder-raise'] = 180
+mv('ex-smith-incline-shoulder-raise', _SIS,
+   ('Rückenlage auf der Schrägbank 30° in der Multipresse, Füße flach neben der Bank; Stange im Obergriff 50 cm, aus den '
+    'Haken gedreht, Arme gestreckt senkrecht über den Schultergelenken.',
+    {'O': 'Vorschieben: Schulterblätter von der Lehne gelöst, Stange 7 cm höher, Ellbogen gestreckt; kurz halten.',
+     'D57': 'Schulterblätter sinken zurück auf die Lehne.'},
+    'Ellbogen gestreckt, Rumpf auf der Lehne.',
+    'Ellbogen beugen.'),
+   seq_of(_SIS_KEYS), {'cam': [-2.4, -1.6, 1.50], 'target': [0.0, 0.1, 0.95], 'lens': 30},
+   props=G.multipresse(round(_SIS['A']['BBy'], 4), 'BB', scheiben=1) + G.hantelbank(30, 15, HPR['IBP2_PIVOT']),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': (-25, -43, 140)}, 'O': {'ellbogenR': (0, 3), 'griffR': (-25, -43, 147)}})
