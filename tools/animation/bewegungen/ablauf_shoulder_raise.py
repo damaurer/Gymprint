@@ -3067,3 +3067,77 @@ mv('ex-lateral', _LAT,
    soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}, 'ellbogenR': (15, 2)},
          'O': {'griffR': {'xyz': (-76, None, 138), 'tol': 2}, 'griffL': {'xyz': (76, None, 138), 'tol': 2},
                'ellbogenR': (15, 2)}})
+
+
+# ---------- #3299 Schulterzucken an der Hebelmaschine ----------
+# Stand auf der Stahlplatte zwischen zwei Hebeln (#1895), Neutralgriffe neben den Oberschenkeln, Arme gestreckt. Die
+# Hebelachse liegt 1,0 m hinter den Griffen auf halber Höhe ihres Wegs: Die Griffe laufen auf einem flachen Bogen praktisch
+# senkrecht 10 cm hoch. 3,0 s: 0,8 hoch, 0,8 halten, 1,4 senken.
+LSH_X = 0.27
+LSH_AY = 1.00                                  # Lager hinter der Schulterlinie
+LSH_HORN = 0.55                                # Scheibenhorn, Abstand vom Lager
+
+
+def lsh_arme(p):
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        s = (sx * LSH_X - S[0]) / CA['_arm_len'](sd)
+        d = [s, 0.0, -math.sqrt(1.0 - s * s)]
+        p = srh_arm(p, sd, d, srh_seitlich(d, -sx))
+    return p
+
+
+def lsh_griff(p, sd):
+    a, b = fk(p, ROOT0)['hand' + sd]
+    return [a[i] + 0.45 * (b[i] - a[i]) for i in range(3)]
+
+
+def lsh_az():
+    """Höhe der Hebelachse: Mitte des Griffwegs."""
+    z = [lsh_griff(lsh_arme(heben(srh_stand(), [0.0, 0.0, 0.10 * e])), 'R')[2] for e in (0.0, 1.0)]
+    return round((z[0] + z[1]) / 2, 3)
+
+
+def lsh_pose(e):
+    p = lsh_arme(heben(srh_stand(), [0.0, 0.0, 0.10 * round(e, 4)]))
+    az = lsh_az()
+    for sd in 'LR':
+        g = lsh_griff(p, sd)
+        a = math.atan2(g[2] - az, LSH_AY - g[1])
+        h = [(1 if sd == 'L' else -1) * (LSH_X + 0.11), LSH_AY - LSH_HORN * math.cos(a), az + LSH_HORN * math.sin(a)]
+        for n, q in (('G', g), ('H', h)):
+            p.update({n + sd + k: round(v, 4) for k, v in zip('xyz', q)})
+    return p
+
+
+def lsh_maschine():
+    az, lx = lsh_az(), LSH_X + 0.11
+    out = [G.quader(-0.40, 0.40, -0.40, 0.30, 0.0, 0.004, '#3A3E47'),                          # Standplatte aus Stahl
+           G.quader(-lx - 0.06, lx + 0.06, LSH_AY - 0.04, LSH_AY + 0.04, 0.0, 0.05, G.SCHWARZ),
+           G.quader(-0.04, 0.04, 0.30, LSH_AY, 0.0, 0.05, G.SCHWARZ)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        def g(x, y, s=sd, k=sx):
+            return {'at': 'p:G' + s, 'off': [k * x, y, 0.0]}
+        out += [G.rohr([sx * lx, LSH_AY, 0.05], [sx * lx, LSH_AY, az], 0.035),                 # Ständer mit Lager
+                G.rohr([sx * (lx - 0.06), LSH_AY, az], [sx * (lx + 0.06), LSH_AY, az], 0.05, G.METALL, 0.8),
+                G.rohr(g(0.0, -0.09), g(0.0, 0.09), 0.016, '#2A2E37'),                          # Griff
+                G.rohr(g(0.0, 0.09), g(0.11, 0.09), 0.02), G.rohr(g(0.11, 0.09), [sx * lx, LSH_AY, az], 0.03),
+                G.rohr('p:H' + sd, {'at': 'p:H' + sd, 'off': [sx * 0.25, 0.0, 0.0]}, 0.025, G.METALL, 0.8),
+                {'t': 'line', 'from': {'at': 'p:H' + sd, 'off': [sx * 0.05, 0.0, 0.0]},
+                 'to': {'at': 'p:H' + sd, 'off': [sx * 0.11, 0.0, 0.0]}, 'r': 0.225, 'color': '#24272F'}]
+    return out
+
+
+griffseite.FLAECHE['leverage-shrug'] = srh_seitlich
+_LSH, _LSH_KEYS = _updown(lsh_pose, 19, 19, 34)
+mv('ex-leverage-shrug', _LSH,
+   ('Stand auf der Platte zwischen den beiden Hebeln der Hebelmaschine, Füße hüftbreit, Knie locker; Griffe im Neutralgriff '
+    'neben den Oberschenkeln, Arme gestreckt, Schultern tief.',
+    {'O': 'Hochziehen: Schultern steigen senkrecht zu den Ohren um 10 cm, die Hebel schwenken mit; halten.',
+     'D65': 'Senken, bis die Schultern tief hängen.'},
+    'Arme gestreckt, Rumpf aufrecht.', 'Kreisen.'),
+   seq_of(_LSH_KEYS), {'cam': [-1.6, -3.4, 1.40], 'target': [0.0, 0.25, 0.92], 'lens': 32},
+   props=lsh_maschine(),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3), 'griffR': {'xyz': (-27, None, None), 'tol': 2}},
+         'O': {'ellbogenR': (0, 3), 'rumpf': (0, 3)},
+         'Weg': {'schulterR': ('A', 'O', (None, None, 10)), 'griffR': ('A', 'O', (None, None, 10))}})

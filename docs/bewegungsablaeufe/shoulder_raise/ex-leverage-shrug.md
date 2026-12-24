@@ -8,11 +8,11 @@ Schulterzucken an der Hebelmaschine: zwischen den Griffen stehen; Schultern hoch
 
 ## Gerät und Aufbau
 
-[Hebelmaschine](../geraete/hebelmaschine.md) mit Griffen neben dem Körper.
+[Hebelmaschine](../geraete/hebelmaschine.md) für Shrugs: Standplatte, zwei Hebel mit Griffen neben dem Körper, Achse 1 m dahinter auf halber Höhe des Griffwegs, je Hebel eine 20-kg-Scheibe.
 
 ## Ausgangsposition
 
-Stand zwischen den Hebeln; Griffe im Neutralgriff neben den Oberschenkeln (78 cm), Arme gestreckt.
+Stand zwischen den Hebeln; Griffe im Neutralgriff neben den Oberschenkeln (85 cm, 54 cm auseinander), Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -24,8 +24,8 @@ Stand zwischen den Hebeln; Griffe im Neutralgriff neben den Oberschenkeln (78 cm
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 151 cm | senkrecht nach oben |
-| Last | 78 cm | 88 cm | senkrecht |
+| Schultern | 145 cm | 155 cm | senkrecht nach oben |
+| Griffe | 85 cm | 95 cm | flacher Bogen um die Hebelachse, praktisch senkrecht |
 
 ## Bleibt ruhig
 
@@ -37,4 +37,4 @@ Kreisen.
 
 ## Kamera
 
-Von vorn, Höhe 140 cm.
+Von vorn, 25° von rechts, damit die Hebel zu sehen sind, Höhe 140 cm.
