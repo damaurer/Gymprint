@@ -4869,3 +4869,78 @@ mv('ex-tgu', _TGU,
          'B': {'becken': (None, 20, 40), 'ellbogenR': (0, 1)},
          'U': {'rumpf': (0, 2), 'griffR': (None, None, 162.4)},
          'S': {'knieR': (2, 3), 'griffR': (None, None, 205)}})
+
+
+# ---------- #3420 Trap Press (Schulterblatt vorschieben in Rückenlage) ----------
+# Rückenlage auf der Flachbank wie #2940 (bp_body, Bank 44 cm, Schultergelenke 54 cm), rechte 10-kg-Kurzhantel (Maße
+# wie #3406) mit gestrecktem Arm senkrecht über dem Schultergelenk, Hantelachse quer, Handfläche zu den Füßen. Nur das
+# rechte Schlüsselbein dreht um die Rumpfachse nach oben (Schulterblatt löst sich von der Bank), bis das Schultergelenk
+# 8 cm höher liegt; der Arm bleibt gestreckt und senkrecht. Linke Hand liegt auf der Bank neben der Hüfte.
+TRP_RISE = 0.08
+_TRP_B0 = HPR['bp_body']()
+
+
+def trp_protract(p, deg):
+    """Rechtes Schlüsselbein um die Rumpfachse deg° nach oben drehen (Schultergelenk steigt)."""
+    from lib import fk
+    f = fk(p, ROOT0)
+    a, b = f['clavR']
+    v = [b[i] - a[i] for i in range(3)]
+    u = [0.0, 1.0, 0.0]                                       # Rumpfachse in Rückenlage (Hüfte → Kopf, +y)
+    best = None
+    for sg in (1, -1):
+        w = HP['_rot'](v, u, sg * math.radians(deg))
+        if best is None or w[2] > best[2]:
+            best = w
+    q = dict(p)
+    q['clavR'] = dir_to('clavR', best)
+    return q
+
+
+def _trp_deg():
+    z0 = joint(_TRP_B0, 'upperarmR')[2]
+    lo, hi = 0.0, 80.0
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        if joint(trp_protract(_TRP_B0, mid), 'upperarmR')[2] - z0 < TRP_RISE:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+TRP_DEG = _trp_deg()
+
+
+def trp_left(p):
+    """Linke Hand flach auf der Bank neben der Hüfte, Ellbogen leicht gebeugt nach außen."""
+    H = joint(p, 'thighL')
+    return CA['arm_exact'](p, 'L', [0.20, H[1] + 0.05, HPR['BP_BENCH'] + 0.03], [1.0, 0.0, 0.3])
+
+
+def trp_pose(u):
+    p = trp_protract(_TRP_B0, TRP_DEG * u) if u > 1e-6 else dict(_TRP_B0)
+    S = joint(p, 'upperarmR')
+    top = [S[0], S[1], HPR['bp_reach'](p, 'R', S[0], S[1]) - 1e-4]
+    p = CA['arm_exact'](p, 'R', top, [-1.0, 0.0, 0.0])
+    p = HPR['dbb_grip'](p, 'R')
+    return trp_left(p)
+
+
+_TRP, _TRP_KEYS = _updown(trp_pose, 19, 5, 34)
+mv('ex-trap-press', _TRP,
+   ('Rückenlage auf der Flachbank (44 cm), Füße flach, Knie 90°; rechte 10-kg-Kurzhantel mit gestrecktem Arm '
+    'senkrecht über dem Schultergelenk (Griff 115 cm), Hantelachse quer, Handfläche zu den Füßen; linke Hand liegt '
+    'auf der Bank neben der Hüfte.',
+    {'O': 'Vorschieben: das rechte Schulterblatt löst sich von der Bank, Schulter und Hantel steigen 8 cm, der Arm '
+          'bleibt gestreckt.',
+     'O2': 'Oben kurz halten.',
+     'D38': 'Langsam sinken lassen, bis das Schulterblatt wieder auf der Bank liegt.'},
+    'Ellbogen gestreckt, Rumpf, Kopf, Becken.',
+    'Ellbogen beugen.'),
+   seq_of(_TRP_KEYS),
+   {'cam': [-2.6, 0.45, 0.85], 'target': [0.0, 0.45, 0.80], 'lens': 32},
+   props=G.flachbank(0.0, round(joint(_TRP_B0, 'head')[1] + 0.25 - 0.61, 4), oben=HPR['BP_BENCH'])
+   + CA['db_in_hand']('R', total=SSP_LEN, head=SSP_HEAD, r_head=SSP_RHEAD),
+   soll={'A': {'griffR': {'xyz': (None, None, 115), 'tol': 3}, 'ellbogenR': (0, 5)},
+         'O': {'griffR': {'xyz': (None, None, 123), 'tol': 3}, 'ellbogenR': (0, 5)}})
