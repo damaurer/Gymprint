@@ -3357,7 +3357,7 @@
   "motion": "m-cable-retract-seat"
  },
  "ex-seated-cable-shoulder-press": {
-  "motion": "m-machine-press-seat"
+  "motion": "a-seated-cable-shoulder-press"
  },
  "ex-seated-calf": {
   "motion": "a-seated-calf"

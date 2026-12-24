@@ -3835,3 +3835,53 @@ mv('ex-seated-barbell-military-press', _SBM,
    props=sbm_props(),
    soll={'A': {'griffR': {'xyz': (None, None, 120), 'tol': 2}, 'knieR': (90, 3)},
          'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4)}})
+
+
+# ---------- #3404 Schulterdrücken sitzend am Kabelzug ----------
+# Hantelbank Lehne 85° (CX sit85: Schultergelenke 104 cm, Knie 90°) mittig zwischen den Türmen eines Doppelkabelzugs,
+# Rollen tief (10 cm) auf Höhe der Schultergelenke. Anfang: Oberarme waagrecht seitlich, Ellbogen 90°, Unterarme
+# senkrecht, Griffe 3 cm vor den Schultergelenken auf 136 cm. Drücken schräg nach innen oben, bis die Arme gestreckt
+# sind (Ellbogen ~10°): Griffe 12,5 cm neben der Mitte auf 164 cm.
+SCS_FWD = 0.03
+_SCS_P = CX['sit85']()
+
+
+def scs_ends(sd):
+    sx = 1 if sd == 'L' else -1
+    S = joint(_SCS_P, 'upperarm' + sd)
+    l1 = CX['_blen']('upperarm' + sd)
+    l2 = CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+    ex = S[0] + sx * math.sqrt(l1 * l1 - SCS_FWD ** 2)
+    low = [ex, S[1] - SCS_FWD, S[2] + l2 - 1e-4]
+    L = CA['_arm_len'](sd) * ACS_REACH
+    dx = sx * ACS_TOP_X - S[0]
+    top = [sx * ACS_TOP_X, S[1] - SCS_FWD, S[2] + math.sqrt(L * L - dx * dx - SCS_FWD ** 2)]
+    return low, top
+
+
+SCS_ENDS = {sd: scs_ends(sd) for sd in 'LR'}
+
+
+def scs_pose(e):
+    e = round(e, 4)
+    p = _SCS_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        low, top = SCS_ENDS[sd]
+        t = [low[i] + (top[i] - low[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, t, [sx * 1.0, -0.1, -0.4])
+    return p
+
+
+_SCS, _SCS_KEYS = _updown(scs_pose, 24, 7, 41)
+mv('ex-seated-cable-shoulder-press', _SCS,
+   ('Hantelbank mit Lehne 85° (Sitz 15°) mittig zwischen den Türmen eines Doppelkabelzugs, Rollen tief (10 cm), '
+    'Einhandgriffe; Rücken an der Lehne, Füße flach, Knie 90°. Oberarme waagrecht seitlich, Ellbogen 90°, Unterarme '
+    'senkrecht, Griffe neben dem Kopf auf 136 cm.',
+    {'O': 'Drücken: Ellbogen strecken, die Griffe steigen schräg nach innen oben auf 164 cm, 25 cm auseinander.',
+     'O2': 'Oben kurz halten, Arme gestreckt.',
+     'D39': 'Auf demselben Weg zurück, bis die Oberarme wieder waagrecht sind.'},
+    'Rücken an der Lehne, Füße.', 'Hohlkreuz.'),
+   seq_of(_SCS_KEYS), {'cam': [0.5, -3.0, 1.30], 'target': [0.0, 0.0, 1.20], 'lens': 30},
+   props=G.hantelbank(85, 15, (0.0, 0.44)) + CX['cable_props'](scs_pose(0), 0.10, round(SCS_ENDS['R'][0][1], 2)),
+   soll={'A': {'griffR': {'xyz': (None, None, 136), 'tol': 3}, 'knieR': (90, 3), 'ellbogenR': (90, 5)},
+         'O': {'griffR': {'xyz': (None, None, 164), 'tol': 3}}})

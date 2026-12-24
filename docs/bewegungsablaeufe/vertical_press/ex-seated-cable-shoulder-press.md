@@ -9,15 +9,15 @@ den Kopf drücken.
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rollen tief; Bank mit Lehne mittig.
+[Kabelzug](../geraete/kabelzug.md), Rollen tief (10 cm); Hantelbank mit Lehne 85° (Sitz 15°) mittig zwischen den Türmen, Einhandgriffe.
 
 ## Ausgangsposition
 
-Sitz; Griffe neben dem Kopf (118 cm), Oberarme waagrecht seitlich.
+Sitz, Rücken an der Lehne, Füße flach, Knie 90° (Schultergelenke 104 cm); Oberarme waagrecht seitlich, Ellbogen 90°, Unterarme senkrecht, Griffe neben dem Kopf 3 cm vor den Schultergelenken (136 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** 118 → 168 cm.
+1. **Drücken (0,0–1,0 s):** 136 → 164 cm, schräg nach innen bis 25 cm auseinander; oben Arme gestreckt (Ellbogen etwa 10°).
 2. **Oben (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Sitz; Griffe neben dem Kopf (118 cm), Oberarme waagrecht seitlich.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griffe | 118 cm | 168 cm | Λ |
+| Griffe | 136 cm, 92 cm auseinander | 164 cm, 25 cm auseinander | Λ, schräg nach innen |
 
 ## Bleibt ruhig
 
