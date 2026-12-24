@@ -1279,7 +1279,7 @@
   "motion": "m-external-rotation-side"
  },
  "ex-dumbbell-one-arm-shoulder-press": {
-  "motion": "m-db-press-one-seat"
+  "motion": "a-dumbbell-one-arm-shoulder-press"
  },
  "ex-dumbbell-one-arm-triceps-extension": {
   "motion": "m-tri-overhead-one"

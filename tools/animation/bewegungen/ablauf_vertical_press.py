@@ -1359,3 +1359,32 @@ mv('ex-dumbbell-bradford-press', _DBP,
    soll={'A': {'griffR': {'xyz': (None, None, 145), 'tol': 3}},
          'O': {'griffR': {'xyz': (None, None, 192), 'tol': 3}},
          'B': {'griffR': {'xyz': (None, None, 150), 'tol': 3}}})
+
+
+# ---------- #3372 Einarmiges Kurzhantel-Schulterdrücken ----------
+# Wie #3368 (Hantelbank Lehne 85°, sit85), nur rechts eine 20-kg-Kurzhantel auf der Bahn von dop_*; die linke Hand
+# liegt am Beckenkamm (BECKENKAMM) und bleibt ruhig.
+def oas_pose(e):
+    from ablauf_lib import BECKENKAMM, hand_body
+    e = round(e, 4)
+    lo, hi = DOP_ENDS['R']
+    g = [lo[i] + (hi[i] - lo[i]) * e for i in range(3)]
+    p = CA['arm_exact'](_DOP_P, 'R', g, [-1, -0.55, -0.5])
+    p = HPR['dbb_grip'](p, 'R', (1.0, 0.0, 0.0), (0.0, -1.0, 0.0))
+    t, pole, hand = BECKENKAMM
+    return hand_body(p, 'L', t, pole, hand=hand)
+
+
+_OAS, _OAS_KEYS = _updown(oas_pose, 24, 7, 41)
+mv('ex-dumbbell-one-arm-shoulder-press', _OAS,
+   ('Sitz auf der Hantelbank (Lehne 85°, Sitz 15°), Rücken an der Lehne, Füße flach, Knie 90°; rechte 20-kg-Kurzhantel '
+    'neben dem rechten Ohr, Griffmitte 118 cm hoch, 35 cm rechts der Mitte, Handfläche nach vorn, Unterarm senkrecht; '
+    'linke Hand am linken Beckenkamm.',
+    {'O': 'Drücken: rechter Ellbogen streckt, die Hantel steigt 118 → 165 cm und wandert 12 cm nach innen.',
+     'O2': 'Oben kurz halten, Arm gestreckt über der Schulter.',
+     'D39': 'Absenken auf derselben Bahn zurück.'},
+    'Rumpf an der Lehne, linke Hand an der Hüfte, Füße.', 'Seitneigung; Hohlkreuz.'),
+   seq_of(_OAS_KEYS), {'cam': [0.0, -2.8, 1.30], 'target': [0.0, -0.10, 1.15], 'lens': 32},
+   props=G.hantelbank(85, 15, (0.0, 0.44)) + CA['db_in_hand']('R', total=DOP_LEN, head=DOP_HEAD, r_head=DOP_RHEAD),
+   soll={'A': {'griffR': {'xyz': (None, None, 118), 'tol': 3}, 'knieR': (90, 3)},
+         'O': {'ellbogenR': (2, 3)}})
