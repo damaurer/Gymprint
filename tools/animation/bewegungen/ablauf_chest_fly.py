@@ -89,7 +89,7 @@ def d_griff(side):
     sk = _skeleton()['hand' + side]
     h = [sk['m'][i][3] for i in range(3)]
     g = [h[i] + 0.45 * (sk['tail'][i] - h[i]) for i in range(3)]
-    ax = [sk['m'][i][2] for i in range(3)]
+    ax = [sk['m'][i][0] for i in range(3)]
     a = [g[i] - 0.06 * ax[i] for i in range(3)]
     b = [g[i] + 0.06 * ax[i] for i in range(3)]
     return {'t': 'line', 'from': on('hand' + side, a), 'to': on('hand' + side, b), 'r': 0.016, 'color': '#2A2E37'}

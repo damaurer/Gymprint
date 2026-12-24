@@ -12,8 +12,8 @@ Trizepsmaschine: Oberarme auf dem Polster, Griffe mit gebeugten Ellbogen; gegen 
 
 ## Ausgangsposition
 
-Sitz 45 cm, Rücken an der Lehne (15° zurück; aufrecht läge der 45° nach vorn unten gerichtete Oberarm an der Brust und
-das Pult hätte keinen Platz), Oberschenkel waagerecht, Füße flach; Oberarme auf dem Pult (45° nach vorn unten),
+Sitz 45 cm, Rücken an der Lehne (15° zurück; aufrecht läge der 40° nach vorn unten gerichtete Oberarm an der Brust und
+das Pult hätte keinen Platz), Oberschenkel waagerecht, Füße flach; Oberarme auf dem Pult (40° nach vorn unten),
 Ellbogen an der Achse; Hände an senkrechten Griffen (Neutralgriff), Ellbogen 110°.
 
 ## Ablauf (eine Wiederholung 3,0 s)

@@ -12,9 +12,9 @@ Trizepsstrecken an der Maschine: Oberarme gegen die Polster, Griffe; Ellbogen st
 
 ## Ausgangsposition
 
-Wie [Trizepsmaschine](ex-triceps-on-machine.md): Sitz 45 cm, Rücken an der Lehne (15° zurück; aufrecht läge der 45° nach
+Wie [Trizepsmaschine](ex-triceps-on-machine.md): Sitz 45 cm, Rücken an der Lehne (15° zurück; aufrecht läge der 40° nach
 vorn unten gerichtete Oberarm an der Brust und das Pult hätte keinen Platz), Oberschenkel waagerecht, Füße flach;
-Oberarme auf dem Pult, 45° nach vorn unten, Ellbogen an der Achse; Neutralgriff an senkrechten Griffen, Ellbogen 110°.
+Oberarme auf dem Pult, 40° nach vorn unten, Ellbogen an der Achse; Neutralgriff an senkrechten Griffen, Ellbogen 110°.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 

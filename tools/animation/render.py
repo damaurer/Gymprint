@@ -3,7 +3,7 @@
 # Mehrere Übungen mit gleichem Ablauf, die sich nur in den Muskeln unterscheiden (Stapellauf, ADR 0118): EXES mit
 # durch ":" getrennten JSON-Dateien statt EX; jede Pose wird einmal gestellt und je Übung nach OUTDIR/<id>/ gerendert.
 import bpy, os, sys, json, math, shutil
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 bpy.ops.wm.open_mainfile(filepath=os.environ['RIG'])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -75,14 +75,14 @@ def solid(mat_name, col, metal=0.0, rough=.45):
 for p in EX.get('props', []):
     t = p['t']; hands = p.get('hand')
     if t == 'barbell':
-        root_ = group('barbell')
+        root_ = group('barbell'); root_['grip_r'] = .014
         pr = p.get('plates', .225)  # Radius der Scheiben; klein für Handgelenk-Übungen
         for o in [cyl(.014, 1.8 if pr > .15 else 1.3, steel)] + [cyl(pr, .05, plate, (sx * x, 0, 0)) for sx in (-1, 1) for x in ((.62, .68) if pr > .15 else (.5,))]:
             o.parent = root_
         PROPS.append(('hands', root_))
     if t == 'dumbbells':  # beide Hände; "hand": "L"/"R" nur eine
         for side in (hands or 'LR'):
-            root_ = group('db' + side)
+            root_ = group('db' + side); root_['grip_r'] = .015
             for o in [cyl(.015, .34, steel)] + [cyl(.075, .045, plate, (sx * .12, 0, 0)) for sx in (-1, 1)]:
                 o.parent = root_
             if p.get('axis') == 'y': root_.rotation_euler = (0, 0, math.pi / 2)  # Neutralgriff
@@ -100,9 +100,10 @@ for p in EX.get('props', []):
             if p.get('flip'): root_.rotation_euler = (math.pi, 0, 0)  # Kugel oben (Bottoms-up, Goblet)
             PROPS.append((('hand' + side) if side else 'hands', root_))
     if t in ('pullbar', 'handle'):  # Stange ohne Scheiben (Klimmzug, Kabelstange); handle: kurzer Griff einer Hand
-        root_ = group(t)
+        root_ = group(t); root_['grip_r'] = .016
         cyl(.016, p.get('len', 1.3 if t == 'pullbar' else .16), steel).parent = root_
         if p.get('axis') == 'y': root_.rotation_euler = (0, 0, math.pi / 2)
+        if t == 'handle' and hands: root_['mit'] = 1
         PROPS.append(('hand' + hands if hands else 'hands', root_))
     if t == 'plate':  # Hantelscheibe in den Händen, flach zur Brust; "at": an einem Knochen (Ende) mit Versatz "off"
         root_ = group('plate')
@@ -133,8 +134,11 @@ for p in EX.get('props', []):
             mat_ = solid('band' if p.get('band') else 'cable', '#C8354F' if p.get('band') else '#9AA3B2', 0 if p.get('band') else .8, .4)
         o = cyl(p.get('r', .006), 1.0, mat_)
         o.rotation_euler = (0, 0, 0)
+        o['r'] = p.get('r', .006)
         o['ends'] = json.dumps([p['from'], p.get('to', 'hands')])
         if p.get('id'): o['lid'] = p['id']  # Länge für Requisiten, die dem Seil folgen ('follow')  # Ende: Punkt, Knochen/Hand oder {"at": …, "off": […]}
+        o['ueber'] = p.get('ueber', 0.0)  # steht so weit über das Ende hinaus (Seil unter der Faust)
+        o['frei'] = bool(p.get('frei'))  # keine Hand hält sich daran fest
         PROPS.append(('line', o))
     if t == 'box':  # Bank, Polster, Kasten, Kabelturm; "rot" kippt um die Querachse (Schrägbank), in Grad
         bpy.ops.mesh.primitive_cube_add(location=p['loc'], scale=p['scale'])
@@ -176,6 +180,9 @@ ALIAS = {'ankles': ['shinL', 'shinR'], 'hands': ['handL', 'handR'], 'toes': ['fo
          'elbows': ['upperarmL', 'upperarmR'], 'knees': ['thighL', 'thighR']}
 UP = {'root', 'spine', 'chest', 'upperchest', 'neck', 'head'}
 order = [b.name for b in arm.data.bones]  # Eltern stehen vor Kindern
+import haende  # noqa: E402
+HAENDE = haende.Haende(arm, body, haende.info_lesen(os.environ['RIG']))
+for n_ in ('handL', 'handR', 'forearmL', 'forearmR'): arm.data.bones[n_].inherit_scale = 'NONE'
 def lowest():
     """Tiefster Punkt des verformten Körpers (jeder vierte Punkt reicht auf einen Millimeter)."""
     import numpy as np
@@ -188,14 +195,17 @@ POINTS = {}
 LENGTHS = {}
 # "sole" (Meter): Die Bewegungsabläufe rechnen mit dem Sprunggelenk 8,8 cm über der Sohle, am Modell sind es 4,5 cm.
 # Der Fuß rückt um diese Strecke senkrecht zur eigenen Sohle nach unten, der Unterschenkel streckt sich bis dorthin.
+# Ein Paar [links, rechts] gilt je Fuß (Halbkniestand: nur der stehende Fuß).
 SOLE = EX.get('sole', 0.0)
+SOLES = dict(zip('LR', SOLE if isinstance(SOLE, (list, tuple)) else (SOLE, SOLE)))
 if SOLE:
     for n_ in ('footL', 'footR'): arm.data.bones[n_].inherit_scale = 'NONE'
 def lower_soles(posed):
     for s in 'LR':
+        if not SOLES[s]: continue
         shin, foot = 'shin' + s, 'foot' + s
         turn = posed[foot].to_3x3() @ arm.data.bones[foot].matrix_local.to_3x3().inverted()
-        down = turn @ Vector((0, 0, -SOLE))
+        down = turn @ Vector((0, 0, -SOLES[s]))
         knee = posed[shin].translation.copy(); ankle = posed[foot].translation.copy()
         old, new = ankle - knee, ankle + down - knee
         aim = old.rotation_difference(new).to_matrix().to_4x4()
@@ -203,20 +213,24 @@ def lower_soles(posed):
                        @ Matrix.Scale(new.length / old.length, 4, (0, 1, 0)))
         posed[foot] = Matrix.Translation(down) @ posed[foot]
     return posed
-def pose(phi, anchor):
+def turn(n, f):
+    """Drehung eines Knochens aus seinem Wert in der Pose."""
+    if isinstance(f, (list, tuple)):  # [Beugung vor/zurück, Abspreizen seitlich, Drehung um die Hochachse]
+        fx, fy, fz = (list(f) + [0.0, 0.0])[:3]
+    else:
+        fx, fy, fz = f, 0.0, 0.0
+    links = n.endswith('L')
+    R = Quaternion((1, 0, 0), math.radians(fx if n in UP else -fx))
+    if fy: R = Quaternion((0, 1, 0), math.radians(fy if links else -fy)) @ R
+    if fz: R = Quaternion((0, 0, 1), math.radians(fz if links or n in UP else -fz)) @ R
+    return R
+def pose(phi, anchor, halt=None):  # halt = (Pose, Pose, Anteil) für die Hände; None: nur Lage und Requisiten liefern
     def solve(off):
         posed = {}
         for n in order:
             b = arm.data.bones[n]; rest = b.matrix_local
             f = phi.get(n, 0.0)
-            if isinstance(f, (list, tuple)):  # [Beugung vor/zurück, Abspreizen seitlich, Drehung um die Hochachse]
-                fx, fy, fz = (list(f) + [0.0, 0.0])[:3]
-            else:
-                fx, fy, fz = f, 0.0, 0.0
-            th = fx if n in UP else -fx
-            R = Matrix.Rotation(math.radians(th), 4, 'X')
-            if fy: R = Matrix.Rotation(math.radians(fy if n.endswith('L') else -fy), 4, 'Y') @ R
-            if fz: R = Matrix.Rotation(math.radians(fz if n.endswith('L') or n in UP else -fz), 4, 'Z') @ R
+            R = (f if isinstance(f, Quaternion) else turn(n, f)).to_matrix().to_4x4()
             if b.parent:
                 pr = b.parent.matrix_local
                 head = posed[b.parent.name] @ (pr.inverted() @ rest.translation)
@@ -237,8 +251,14 @@ def pose(phi, anchor):
         posed = solve(tv - cur + Vector((phi.get('dx', 0.0), phi.get('dy', 0.0), phi.get('dz', 0.0))))
     if SOLE: posed = lower_soles(posed)
     def apply(posed):
-        for n in order:
-            pb = arm.pose.bones[n]; pb.matrix = posed[n]; bpy.context.view_layer.update()
+        for n in order + HAENDE.knochen:
+            if n not in posed: continue
+            pb = arm.pose.bones[n]; b = pb.bone; x = b.matrix_local
+            if b.parent:  # Lage im Raum des Elternknochens; Fuß, Hand und Finger erben dessen Streckung nicht
+                m = posed[b.parent.name]; off = b.parent.matrix_local.inverted() @ b.matrix_local; x = m @ off
+                if b.inherit_scale == 'NONE': x = Matrix.Translation(x.translation) @ (m.to_3x3().normalized() @ off.to_3x3()).to_4x4()
+            pb.matrix_basis = x.inverted() @ posed[n]
+        bpy.context.view_layer.update()
     apply(posed)
     # Bodenkontakt: Kein Teil des Körpers darf in den Boden sinken. "clamp" (Standard) hebt nur an, wenn etwas unter
     # z = 0 liegt; "floor" setzt den tiefsten Punkt genau auf den Boden (liegend, kniend, sitzend am Boden); "none" nie.
@@ -263,6 +283,7 @@ def pose(phi, anchor):
         if kind == 'handswap':  # Übergabe: Pose-Wert "swap" 0 = rechte Hand, 1 = linke Hand (Kettlebell-Acht)
             return grip('handR') + (grip('handL') - grip('handR')) * phi.get('swap', 0.0)
         return grip(kind) if kind in ('handL', 'handR') else tail(posed, kind)  # sonst Ende eines Knochens, z. B. shinL
+    lines = []  # was die Hände greifen können: (Anfang, Ende, Halbmesser)
     for kind, o in PROPS:
         if kind == 'line':  # Zylinder der Länge 1 entlang z, gestreckt zwischen zwei Enden
             def end(e):  # fester Punkt, Hand bzw. Handmitte, Knochen (Ende, z. B. Band um den Fuß "footR") oder mit Versatz
@@ -270,9 +291,11 @@ def pose(phi, anchor):
                     return posed[e['at']] @ (arm.data.bones[e['at']].matrix_local.inverted() @ Vector(e['rest']))
                 if isinstance(e, dict): return end(e['at']) + Vector(e.get('off', (0, 0, 0)))
                 return point(e) if isinstance(e, str) else Vector(e)
-            f, t_ = json.loads(o['ends']); a = end(f); b = end(t_); d = b - a
+            f, t_ = json.loads(o['ends']); a = end(f); b = end(t_)
+            b = b + (b - a).normalized() * o.get('ueber', 0.0); d = b - a
             o.location = (a + b) / 2; o.scale = (1, 1, d.length)
             o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+            lines.append((a, b, 0.0 if o.get('frei') else o['r']))
             if o.get('lid'): LENGTHS[o['lid']] = d.length
         elif kind == 'follow':  # nach den Seilen (Seile stehen in PROPS davor)
             fo = json.loads(o['follow']); base = Vector(o['base'])
@@ -288,6 +311,14 @@ def pose(phi, anchor):
             o.location = tail(posed, kind[5:]) + Vector(o['off'])
         else:
             o.location = point(kind)
+            if o.get('mit'):  # Einhandgriff am Seil: liegt in der Griffachse der Hand
+                q_ = posed[kind].to_3x3() @ arm.data.bones[kind].matrix_local.to_3x3().inverted() @ Vector(HAENDE.seite[kind[-1]]['quer'])
+                o.rotation_euler = Vector((1, 0, 0)).rotation_difference(q_).to_euler()
+            if o.get('grip_r'):  # Griff quer durch die Hand (Hantel, Stange, Einhandgriff)
+                d = o.rotation_euler.to_matrix() @ Vector((.05, 0, 0)); hs = [kind] if kind != 'hands' else ['handL', 'handR']
+                lines.extend((point(h) - d, point(h) + d, o['grip_r']) for h in hs)
+    if halt is None: return posed, lines
+    apply(HAENDE.greife(posed, lines, *halt))
     POINTS.update(hands=point('hands'), handL=grip('handL'), handR=grip('handR'), ankles=(tail(posed, 'shinL') + tail(posed, 'shinR')) / 2)
 
 def ease(t): return 4 * t ** 3 if t < .5 else 1 - (-2 * t + 2) ** 3 / 2
@@ -303,6 +334,47 @@ def lerpd(a, b, t):
             o[k] = x + (y - x) * t
     return o
 
+# "fluss": Die Zwischenposen liegen schon auf der Zeitkurve der Bewegung; sie läuft ohne Halt hindurch. Jeder Wert folgt
+# einer monotonen kubischen Kurve über alle Posen (ruhig nur an Umkehrpunkten und beim Halten), Drehungen nehmen den
+# kurzen Weg.
+def flow(seq, poses):
+    """Drehungen und Lagen je Bild: [(von, nach, Anteil, Werte)]."""
+    names, times = [seq[0][0]], [0]
+    for a, b, n in (s[:3] for s in seq):
+        if n: names.append(b); times.append(times[-1] + n)
+    keys = set().union(*(poses[n] for n in names))
+    tracks = {}
+    for k in keys:
+        v = [poses[n].get(k, 0.0) for n in names]
+        if k in order:                               # Drehungen als Quaternionen, benachbarte mit gleichem Vorzeichen
+            v = [turn(k, x) for x in v]
+            for i in range(1, len(v)):
+                if v[i].dot(v[i - 1]) < 0: v[i].negate()
+            tracks[k] = [slopes(times, c) for c in zip(*v)]
+        else:
+            tracks[k] = slopes(times, v)
+    out = []
+    for i in range(len(names) - 1):
+        h = times[i + 1] - times[i]
+        for f in range(h):
+            t = f / h
+            at = lambda c: ((1 + 2 * t) * (1 - t) ** 2 * c[0][i] + t * (1 - t) ** 2 * h * c[1][i]
+                            + t * t * (3 - 2 * t) * c[0][i + 1] + t * t * (t - 1) * h * c[1][i + 1])
+            out.append((names[i], names[i + 1], ease(t),
+                        {k: Quaternion([at(c) for c in tr]).normalized() if isinstance(tr, list) else at(tr)
+                         for k, tr in tracks.items()}))
+    return out
+def slopes(x, y):
+    """Steigungen nach Fritsch und Carlson (kein Überschwingen); an den Enden 0."""
+    y = list(y); m = [0.0] * len(y)
+    for i in range(1, len(y) - 1):
+        h0, h1 = x[i] - x[i - 1], x[i + 1] - x[i]
+        d0, d1 = (y[i] - y[i - 1]) / h0, (y[i + 1] - y[i]) / h1
+        if d0 * d1 > 0:
+            w0, w1 = 2 * h1 + h0, h1 + 2 * h0
+            m[i] = (w0 + w1) / (w0 / d0 + w1 / d1)
+    return y, m
+
 # Ablauf: Liste [von, nach, Frames]
 # Optional als vierter Wert Zwischenposen ("via"), durch die der Abschnitt ohne Halt läuft: nötig, wenn Hände und Füße
 # fest bleiben (Stange, Boden) und eine gerade Überblendung der Winkel sie unterwegs verschieben würde.
@@ -315,16 +387,20 @@ for seg in EX['seq']:
         j = min(int(u), len(keys) - 2)
         timeline.append((keys[j], keys[j + 1], u - j))
 P = EX['poses']
+FLOW = flow(EX['seq'], P) if EX.get('fluss') else None
+if FLOW: timeline = [x[:3] for x in FLOW]
+HAENDE.plane({k: pose(P[k], EX.get('anchor')) for k in sorted({k for a, b, _ in timeline for k in (a, b)})},
+             EX.get('fang', haende.FANG), EX.get('auflage'))  # fang: Reichweite des Griffs, auflage: Griffbrett
 os.makedirs(OUT, exist_ok=True)
 fr = os.environ.get('FRAMES', 'all')
 idx = range(len(timeline)) if fr == 'all' else [int(x) for x in fr.split(',')]
 last = None  # gleiche Pose wie das vorige Bild (Halten): kopieren statt rendern
 for i in idx:
     a, b, t = timeline[i]
-    phi = lerpd(P[a], P[b], t)
-    key = json.dumps(phi, sort_keys=True)
+    phi = FLOW[i][3] if FLOW else lerpd(P[a], P[b], t)
+    key = json.dumps(phi, sort_keys=True, default=lambda q: [round(c, 9) for c in q])
     if key != last:
-        pose(phi, EX.get('anchor'))
+        pose(phi, EX.get('anchor'), (a, b, t))
     if CHECK:  # Prüfung ohne Rendern: tiefster Punkt je Bild (ohne Bodenkorrektur), siehe bin/boden.sh
         print('low', i, round(lowest(), 4), flush=True)
         if os.environ.get('POINTS'):  # Lage fester Punkte (Hände, Knöchel) je Bild, für Übungen mit Stange und Füßen
@@ -340,6 +416,10 @@ for i in idx:
             continue
         if VARIANTS:
             paint(v)
+        if os.environ.get('NAH'):  # Prüfung: Nahaufnahme einer Hand (L/R) aus Richtung AZ/EL (Grad)
+            az, el = (math.radians(float(os.environ.get(k, 0))) for k in ('AZ', 'EL')); c_ = POINTS['hand' + os.environ['NAH']]
+            cam.location = c_ + .55 * Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
+            cam.rotation_euler = (c_ - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam_d.lens = 60
         sc.render.filepath = target
         bpy.ops.render.render(write_still=True)
     if key != last:

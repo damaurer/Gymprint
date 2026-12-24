@@ -3,6 +3,7 @@ Helfer anderer Ablauf-Module kommen über _load (nur Funktionen und Konstanten, 
 import math
 
 import geraete as G
+from armdrehung import arme_drehen, sz_griff, unter_scheibe
 from bildausschnitt import bildausschnitt
 from ablauf_lib import ROOT0, ankle_to, dir_to, joint, on, rest_of, s
 
@@ -542,7 +543,7 @@ def hang_arm(p, sd, out=8.0, elbow=5.0):
 
 # ---------- #2734 Einarmiges Trizepsdrücken am Kabel im Untergriff ----------
 # Stand hüftbreit 35 cm vor dem Turm (Rolle oben 210 cm, Einhandgriff), Gesicht zum Stapel. Rechte Hand im Untergriff,
-# Oberarm senkrecht am Körper, Ellbogen 125° → gestreckt: Griff 134 → 84 cm im Viertelkreis nach unten (Beschreibung
+# Oberarm senkrecht am Körper, Ellbogen 125° → gestreckt: Griff 137 → 84 cm im Viertelkreis nach unten (Beschreibung
 # 128 → 82 berichtigt: Schultergelenke 144 cm). Links hängt.
 OA_ROLLE = (-0.165, -0.30, 2.10)
 
@@ -550,7 +551,7 @@ OA_ROLLE = (-0.165, -0.30, 2.10)
 def oa_pose(e, sd='R'):
     p = st_body()
     sx = 1 if sd == 'L' else -1
-    p = CX['fly_upper'](p, sd, [0.0, 0.0, -1.0], round(125.0 * (1 - e), 3), [0.0, -1.0, 0.0])
+    p = CX['fly_upper'](p, sd, CX['_norm']([sx * 0.05, -0.14, -1.0]), round(125.0 * (1 - e), 3), [0.0, -1.0, 0.0])
     p = CA['twist_arms'](p, 180.0, sd)
     return hang_arm(p, 'L' if sd == 'R' else 'R')
 
@@ -566,7 +567,7 @@ mv('ex-cable-one-arm-tricep-extension', _OA,
    seq_of(_OA_KEYS),
    {'cam': [-3.0, 0.9, 1.30], 'target': [0.0, -0.15, 1.10], 'lens': 32},
    props=G.mit_seil(_oa_t, math.dist(OA_ROLLE, world(grip(_OA['A'])))) + [CX['d_griff']('R')],
-   soll={'A': {'ellbogenR': (125, 2), 'griffR': (None, None, 134)},
+   soll={'A': {'ellbogenR': (125, 2), 'griffR': (None, None, 137)},
          'O': {'ellbogenR': (0, 2), 'griffR': (None, None, 84)}})
 
 
@@ -801,7 +802,7 @@ def kb_body():
 
 
 def kb_pose(e):
-    p = CX['fly_upper'](kb_body(), 'R', [0.0, 1.0, 0.0], round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
+    p = CX['fly_upper'](kb_body(), 'R', CX['_norm']([-0.16, 1.0, 0.0]), round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
     return CA['twist_arms'](p, -90.0, 'R')
 
 
@@ -1032,7 +1033,8 @@ def db_axis_sag(p, sd):
 def dk_pose(e):
     p = st_body(DK_LEAN, None, DK_KNEE)
     for sd in 'LR':
-        p = CX['fly_upper'](p, sd, [0.0, 1.0, 0.0], round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
+        p = CX['fly_upper'](p, sd, CX['_norm']([0.16 if sd == 'L' else -0.16, 1.0, 0.0]), round(90.0 * (1 - e), 3),
+                            [0.0, 0.0, -1.0])
         p = CA['twist_arms'](p, -90.0, sd)
     for sd in 'LR':
         p = one_db(p, world(grip(p, sd)), db_axis_sag(p, sd), pre='D' + sd, half=0.0665, head=0.088)
@@ -1416,9 +1418,9 @@ mv('ex-dumbbell-tricep-extension-pronated-grip', _DO,
 
 # ---------- #2752 Trizepsstrecken mit einer Kurzhantel über Kopf (stehend) ----------
 # Wie ex-trioverhead: Stand, Fersen 30 cm; eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an der oberen
-# Scheibe (Griffmitten 7 cm auseinander). Arme gestreckt über dem Kopf (Griff 201 cm: Schultergelenke 142 plus Arm,
-# Beschreibung 203/207 berichtigt); Ellbogen beugen bis 130°, die Hantel senkt sich im Bogen hinter den Kopf
-# (Griff 152 cm, 20 cm hinter den Schultergelenken), die Oberarme bleiben neben dem Kopf.
+# Scheibe (unter_scheibe, Handgelenke nach hinten geklappt). Arme gestreckt über dem Kopf (Hände 198 cm: Schulter-
+# gelenke 142 plus Arm, Beschreibung berichtigt); Ellbogen beugen bis 130°, die Hantel senkt sich im Bogen hinter den Kopf
+# (Hände 158 cm, 23 cm hinter den Schultergelenken), die Oberarme bleiben neben dem Kopf.
 TO_FEET = {'L': (0.15, 0.0), 'R': (-0.15, 0.0)}
 TO_HX = 0.035
 TO_POLE = (0.3, -0.6, 1.0)
@@ -1461,8 +1463,7 @@ def to_pose(e):
     g = to_grip(e)
     for sd, sx in (('L', 1), ('R', -1)):
         p = CA['arm_exact'](p, sd, [sx * TO_HX, g[1], g[2]], [sx * TO_POLE[0], TO_POLE[1], TO_POLE[2]])
-    c = [(world(grip(p, 'L'))[i] + world(grip(p, 'R'))[i]) / 2 for i in range(3)]
-    return one_db(p, [c[0], c[1], c[2] - 0.07], (0.0, 0.0, 1.0), pre='DB', half=0.07, head=0.12)
+    return unter_scheibe(p, 0.07, 0.12)
 
 
 _TO, _TO_KEYS = _updown(to_pose, s(1.4), s(0.2), s(1.2), hold0=s(0.2))
@@ -1470,14 +1471,14 @@ mv('ex-dumbbell-triceps-extension', _TO,
    ('Stand, Fersen 30 cm, Bauch fest; eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an der oberen '
     f'Scheibe; Arme gestreckt über dem Kopf (Griff {grip(_TO["A"])[2]:.0f} cm).',
     {'O': 'Ellbogen beugen bis 130°, die Oberarme bleiben neben dem Kopf; die Hantel senkt sich im Bogen hinter den Kopf '
-          '(152 cm).',
+          '(158 cm).',
      'A': 'Strecken bis über den Kopf; oben kurz halten.'},
     'Oberarme, Rumpf, Beine.', 'Füße am Boden.'),
    seq_of(_TO_KEYS),
    {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.18], 'lens': 34},
    props=one_db_props('DB', 0.065),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
-         'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 152), 'rumpf': (0, 2)}})
+         'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 158), 'rumpf': (0, 2)}})
 
 
 # ---------- #2753 Tate Press mit Kurzhanteln ----------
@@ -2079,11 +2080,11 @@ mv('ex-lying-triceps-press', _LT,
 
 
 # ---------- #2768 Trizepsmaschine (auch #2796 ex-triceps-on-machine) ----------
-# Sitz 45 cm, aufrecht, Oberschenkel waagerecht, Füße flach; Oberarme liegen auf dem Pult, 45° nach vorn unten,
+# Sitz 45 cm, aufrecht, Oberschenkel waagerecht, Füße flach; Oberarme liegen auf dem Pult, 40° nach vorn unten,
 # Ellbogen an der Drehachse (seitliche Naben in Flucht der Ellbogen); Neutralgriff an zwei senkrechten Griffen.
 # Ellbogen 110° (Hände vor dem Gesicht) → gestreckt (Hände in Verlängerung der Oberarme), Stapel hebt sich 20 cm.
 TM_SEAT = 0.45
-TM_UP = 45.0
+TM_UP = 40.0
 TM_X = 0.06                             # Oberarme leicht nach außen
 TM_LEAN = -15.0                         # Rumpf 15° zurück an der Lehne (sonst liegt der Oberarm an der Brust, kein Platz
                                         # für das Pult)
@@ -2150,7 +2151,7 @@ def tm_props(p):
 _TM, _TM_KEYS = _updown(tm_pose, s(1.0), s(0.3), s(1.7))
 TM_PROPS = tm_props(_TM['A'])
 mv('ex-machine-triceps-extension', _TM,
-   ('Trizepsmaschine: Sitz 45 cm, aufrecht, Oberschenkel waagerecht, Füße flach; Oberarme auf dem Pult, 45° nach vorn '
+   ('Trizepsmaschine: Sitz 45 cm, aufrecht, Oberschenkel waagerecht, Füße flach; Oberarme auf dem Pult, 40° nach vorn '
     'unten, Ellbogen an der Drehachse; Neutralgriff an den Griffen, Ellbogen 110° (Hände vor dem Gesicht, '
     f'{grip(_TM["A"])[2]:.0f} cm).',
     {'O': 'Die Unterarme drehen um die Achse, bis die Arme gestreckt sind; kurz halten.',
@@ -2389,10 +2390,11 @@ mv('ex-pin-presses', _PP,
 
 # ---------- #2775 Trizepsdrücken am Kabel im Untergriff (gerade Stange) ----------
 # Wie ex-tri (#2793): Stand 45 cm vor dem Turm (Rolle oben 210 cm), Füße 30 cm, Knie 10°, Oberkörper 10° vor; Oberarme
-# senkrecht an den Rippen (in Rumpfrichtung); gerade Stange im Untergriff, Handmitten 40 cm. Ellbogen 125° → gestreckt:
-# Stange 127 → 82 cm im Bogen um die Ellbogen.
+# 14° vor der Senkrechten an den Rippen; gerade Stange im Untergriff, Handmitten 40 cm. Ellbogen 125° → gestreckt:
+# Stange 138 → 83 cm im Bogen um die Ellbogen.
 TRI_FEET = {'L': (0.15, 0.0), 'R': (-0.15, 0.0)}
 TRI_ROLLE = (0.0, -0.45, 2.10)              # 45 cm vor den Füßen (Beschreibung 35: Helm am Turm)
+TRI_VOR = 14.0                              # Oberarme etwas vor der Senkrechten, sonst endet die Stange im Oberschenkel
 
 
 def tri_body(feet=None):
@@ -2401,8 +2403,8 @@ def tri_body(feet=None):
 
 def tri_arms(e, gx, tw, start=125.0, feet=None, hx=None):
     p = tri_body(feet)
-    ut, _ = trunk_dirs(p)
-    p = axis_arms(p, round(start * (1 - e), 3), gx, u=[-c for c in ut], bend=[0.0, -1.0, 0.0], hx=hx)
+    a = math.radians(TRI_VOR)
+    p = axis_arms(p, round(start * (1 - e), 3), gx, u=[0.0, -math.sin(a), -math.cos(a)], bend=[0.0, -1.0, 0.0], hx=hx)
     return bar_pt(CA['twist_arms'](p, tw))
 
 
@@ -2414,7 +2416,7 @@ _RG, _RG_KEYS = _updown(rg_pose, s(0.9), s(0.4), s(1.5))
 _rg_t = turm_y(TRI_ROLLE, 'p:BB', last=3, hinten=False)
 mv('ex-reverse-grip-triceps-pushdown', _RG,
    ('Kabelturm, Rolle oben (210 cm), gerade Stange; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
-    'Oberarme senkrecht an den Rippen; Untergriff, Handmitten 40 cm; Ellbogen 125° gebeugt, Stange '
+    'Oberarme fast senkrecht an den Rippen; Untergriff, Handmitten 40 cm; Ellbogen 125° gebeugt, Stange '
     f'{grip(_RG["A"])[2]:.0f} cm.',
     {'O': f'Nur die Ellbogen strecken; die Stange im Bogen nach unten bis {grip(_RG["O"])[2]:.0f} cm vor die '
           'Oberschenkel; kurz halten.',
@@ -2443,8 +2445,8 @@ def rk_pose(e):
     ut, f = trunk_dirs(p)
     b = math.radians(RK_BACK * e)                      # Oberarme gehen am Ende etwas hinter die Rumpflinie
     u = [-ut[i] * math.cos(b) - f[i] * math.sin(b) for i in range(3)]
-    p = axis_arms(p, round(125.0 * (1 - e), 3), 0.15, u=u, bend=[0.0, -1.0, 0.0],
-                  hx=round(0.05 + 0.10 * e, 4))
+    p = axis_arms(p, round(125.0 * (1 - e), 3), 0.21, u=u, bend=[0.0, -1.0, 0.0],
+                  hx=round(0.05 + 0.16 * e, 4))
     return rope_at(CA['twist_arms'](p, -90.0), RK_ROLLE)
 
 
@@ -2634,8 +2636,8 @@ mv('ex-seated-dip-machine', _DM,
 # ---------- #2780 Trizepsdrücken sitzend mit einer Kurzhantel über Kopf ----------
 # Hantelbank, Lehne 85°: aufrecht auf dem Sitz, Füße flach, Knie 90°; der Rücken bleibt etwa 18 cm vor der Lehne (die
 # Lehne reicht bis 129 cm, an der Lehne fände die Hantel hinter dem Nacken keinen Platz). Eine Kurzhantel senkrecht,
-# beide Handflächen von unten an der oberen Scheibe; Arme gestreckt über dem Kopf (Griff 163 cm, Schultergelenke 104).
-# Ellbogen beugen bis 120°, die Hantel senkt sich im Bogen hinter den Nacken (Griff 120 cm), die Oberarme bleiben neben
+# beide Handflächen von unten an der oberen Scheibe; Arme gestreckt über dem Kopf (Hände 157 cm, Schultergelenke 104).
+# Ellbogen beugen bis 120°, die Hantel senkt sich im Bogen hinter den Nacken (Hände 124 cm), die Oberarme bleiben neben
 # dem Kopf.
 STP_PIVOT = 0.31                        # Drehpunkt der Lehne (Oberfläche) hinter den Hüftgelenken
 
@@ -2649,8 +2651,7 @@ STP_ENDS = oh_ends(stp_body(), TO_HX, 1.20, 120.0, TO_POLE)
 
 def stp_pose(e):
     p = oh_two(stp_body(), e, STP_ENDS, TO_HX, TO_POLE)
-    c = [(world(grip(p, 'L'))[i] + world(grip(p, 'R'))[i]) / 2 for i in range(3)]
-    return one_db(p, [c[0], c[1], c[2] - 0.0675], (0.0, 0.0, 1.0), pre='DB', half=0.0675, head=0.10)
+    return unter_scheibe(p, 0.0675, 0.10)
 
 
 _STP, _STP_KEYS = _updown(stp_pose, s(1.4), s(0.2), s(1.4))
@@ -2665,7 +2666,7 @@ mv('ex-seated-triceps-press', _STP,
    seq_of(_STP_KEYS),
    {'cam': [-2.8, -1.0, 1.40], 'target': [0.0, 0.10, 1.05], 'lens': 36},
    props=G.hantelbank(85, 0.0, (STP_PIVOT, 0.44)) + one_db_props('DB', 0.055),
-   soll={'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (120, 3), 'griffR': (None, None, 120)}})
+   soll={'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (120, 3), 'griffR': (None, None, 124)}})
 
 
 # ---------- #2781 Skull Crusher mit Kurzhanteln hinter den Kopf ----------
@@ -2853,7 +2854,7 @@ mv('ex-speed-band-overhead-triceps', _SBT,
 # nach hinten am Rumpf, Unterarm hängt, Kurzhantel im Neutralgriff: Griff 71 → 104 cm (Beschreibung 67 → 100 berichtigt).
 def sbs1_pose(e):
     p = st_body(DK_LEAN, None, DK_KNEE)
-    p = CX['fly_upper'](p, 'R', [0.0, 1.0, 0.0], round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
+    p = CX['fly_upper'](p, 'R', CX['_norm']([-0.16, 1.0, 0.0]), round(90.0 * (1 - e), 3), [0.0, 0.0, -1.0])
     p = CA['twist_arms'](p, -90.0, 'R')
     p = one_db(p, world(grip(p, 'R')), db_axis_sag(p, 'R'), pre='DR', half=0.0665, head=0.088)
     K = joint(p, 'shinL')
@@ -2896,7 +2897,7 @@ mv('ex-standing-bent-over-two-arm-dumbbell-triceps-extension', _SBS2,
 # ---------- #2787 Trizepsstrecken stehend mit einer Kurzhantel ----------
 # Wie #2752, Füße schulterbreit (Sprunggelenke ±18 cm): eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an
 # der oberen Scheibe, Arme gestreckt über dem Kopf. Senken, bis die Unterarme die Bizepse berühren (Ellbogen 145°):
-# Hantel hinter dem Kopf auf 148 cm, die Oberarme bleiben neben dem Kopf (leicht nach vorn).
+# Hände hinter dem Kopf auf 156 cm, die Oberarme bleiben neben dem Kopf (leicht nach vorn).
 SDT_FEET = {'L': (0.18, 0.0), 'R': (-0.18, 0.0)}
 
 
@@ -2909,8 +2910,7 @@ SDT_ENDS = oh_ends(sdt_body(), TO_HX, 1.48, 145.0, TO_POLE)
 
 def sdt_pose(e):
     p = oh_two(sdt_body(), e, SDT_ENDS, TO_HX, TO_POLE)
-    c = [(world(grip(p, 'L'))[i] + world(grip(p, 'R'))[i]) / 2 for i in range(3)]
-    return one_db(p, [c[0], c[1], c[2] - 0.07], (0.0, 0.0, 1.0), pre='DB', half=0.07, head=0.12)
+    return unter_scheibe(p, 0.07, 0.12)
 
 
 _SDT, _SDT_KEYS = _updown(sdt_pose, s(1.5), s(0.2), s(1.5))
@@ -2925,7 +2925,7 @@ mv('ex-standing-dumbbell-triceps-extension', _SDT,
    {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.18], 'lens': 34},
    props=one_db_props('DB', 0.065),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
-         'O': {'ellbogenR': (145, 3), 'griffR': (None, None, 148)}})
+         'O': {'ellbogenR': (145, 3), 'griffR': (None, None, 156)}})
 
 
 # ---------- #2788 Einarmiges Trizepsstrecken am tiefen Kabel (links, Handfläche nach vorn) ----------
@@ -3056,7 +3056,8 @@ mv('ex-standing-towel-triceps-extension', _TW,
     'Rechter Oberarm, Rumpf, Beine.', 'Füße am Boden.'),
    seq_of(_TW_KEYS),
    {'cam': [-2.6, 2.0, 1.50], 'target': [0.0, 0.10, 1.30], 'lens': 34},
-   props=[{'t': 'line', 'from': 'handR', 'to': 'handL', 'r': 0.022, 'color': '#D9D4C7'}],
+   props=[{'t': 'line', 'from': 'handR', 'to': 'handL', 'r': 0.022, 'color': '#D9D4C7', 'ueber': 0.08},
+          {'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.022, 'color': '#D9D4C7', 'ueber': 0.08, 'frei': True}],
    soll={'A': {'ellbogenR': (0, 2), 'griffR': (None, None, 205)},
          'O': {'griffR': (None, None, 170)}})
 
@@ -3082,7 +3083,7 @@ mv('ex-tate-press', _TP3,
 
 # ---------- #2793 Trizeps-Pushdown (gerade Stange) ----------
 # Stand 45 cm vor dem Turm (Beschreibung 35: Helm am Turm, wie #2775), Rolle oben 210 cm, gerade Stange 50 cm; Füße
-# 30 cm, Knie 10°, Oberkörper 10° vor; Obergriff, Handmitten 25 cm; Oberarme senkrecht an den Rippen; Ellbogen 125° →
+# 30 cm, Knie 10°, Oberkörper 10° vor; Obergriff, Handmitten 25 cm; Oberarme fast senkrecht an den Rippen; Ellbogen 125° →
 # gestreckt, die Stange im Bogen um die Ellbogen vor die Oberschenkel. Der Stapel hebt sich 25 cm.
 TRI_TW = -90.0
 
@@ -3095,7 +3096,7 @@ _TRI, _TRI_KEYS = _updown(tri_pose, s(0.8), s(0.3), s(1.5))
 _tri_t = turm_y(TRI_ROLLE, 'p:BB', last=3, hinten=False)
 mv('ex-tri', _TRI,
    ('Kabelturm, Rolle oben (210 cm), gerade Stange; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
-    f'Oberarme senkrecht an den Rippen (Ellbogen {joint(_TRI["A"], "forearmR")[2] * 100:.0f} cm); Obergriff, Handmitten '
+    f'Oberarme fast senkrecht an den Rippen (Ellbogen {joint(_TRI["A"], "forearmR")[2] * 100:.0f} cm); Obergriff, Handmitten '
     f'25 cm; Ellbogen 125° gebeugt, Stange {grip(_TRI["A"])[2]:.0f} cm vor der Brust.',
     {'O': f'Nur die Ellbogen strecken; die Stange im Bogen nach unten bis {grip(_TRI["O"])[2]:.0f} cm vor die '
           'Oberschenkel; der Stapel hebt sich; kurz halten.',
@@ -3118,7 +3119,7 @@ _TCB, _TCB_KEYS = _updown(tcb_pose, s(0.9), 0, s(1.5))
 _tcb_t = turm_y(TRI_ROLLE, 'p:BB', last=3, hinten=False)
 mv('ex-triceps-extensions-on-cable-with-bar', _TCB,
    ('Kabelturm, Rolle oben (210 cm), gerade Stange; Stand 45 cm vor dem Turm, Füße schulterbreit, Knie 10°, Oberkörper '
-    '10° vor; Oberarme senkrecht an den Rippen; Obergriff, Handmitten 25 cm; Ellbogen 125° gebeugt, Stange '
+    '10° vor; Oberarme fast senkrecht an den Rippen; Obergriff, Handmitten 25 cm; Ellbogen 125° gebeugt, Stange '
     f'{grip(_TCB["A"])[2]:.0f} cm vor der Brust.',
     {'O': f'Nur die Ellbogen strecken; die Stange im Bogen nach unten bis {grip(_TCB["O"])[2]:.0f} cm vor die '
           'Oberschenkel.',
@@ -3146,7 +3147,7 @@ _TRP, _TRP_KEYS = _updown(trp_pose, s(0.9), 0, s(1.5))
 _trp_t = turm_y(TRI_ROLLE, 'p:RC', last=3, hinten=False)
 mv('ex-triceps-extensions-on-cable', _TRP,
    ('Kabelturm, Rolle oben (210 cm), Trizepsseil; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
-    'Oberarme senkrecht an den Rippen; Hände an den Seilenden über den Kugeln, Handflächen zueinander, 8 cm auseinander; '
+    'Oberarme fast senkrecht an den Rippen; Hände an den Seilenden über den Kugeln, Handflächen zueinander, 8 cm auseinander; '
     f'Ellbogen 125° gebeugt (Hände {grip(_TRP["A"])[2]:.0f} cm).',
     {'O': f'Nur die Ellbogen strecken; die Hände im Bogen nach unten bis {grip(_TRP["O"])[2]:.0f} cm, die letzten 10 cm '
           'nach außen (35 cm auseinander).',
@@ -3163,7 +3164,7 @@ mv('ex-triceps-extensions-on-cable', _TRP,
 _TOM, _TOM_KEYS = _updown(tm_pose, s(1.0), s(0.3), s(1.7))
 mv('ex-triceps-on-machine', _TOM,
    ('Trizepsmaschine: Sitz 45 cm, Rücken an der Lehne (15° zurück), Oberschenkel waagerecht, Füße flach; Oberarme auf dem '
-    'Pult, 45° nach vorn unten, Ellbogen an der Drehachse; Neutralgriff an den Griffen, Ellbogen 110° (Hände vor dem '
+    'Pult, 40° nach vorn unten, Ellbogen an der Drehachse; Neutralgriff an den Griffen, Ellbogen 110° (Hände vor dem '
     f'Gesicht, {grip(_TOM["A"])[2]:.0f} cm).',
     {'O': 'Die Unterarme drehen um die Achse, bis die Arme gestreckt sind; der Stapel hebt sich; kurz halten.',
      'A': 'Langsam zurück bis 110°.'},
@@ -3204,7 +3205,7 @@ mv('ex-triceps-overhead-extension-with-rope', _ROE,
 _TRR, _TRR_KEYS = _updown(trp_pose, s(0.9), s(0.4), s(1.5))
 mv('ex-triceps-pushdown-rope-attachment', _TRR,
    ('Kabelturm, Rolle oben (210 cm), Trizepsseil; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
-    'Oberarme senkrecht an den Rippen; Hände an den Seilenden über den Kugeln, Handflächen zueinander, 8 cm auseinander; '
+    'Oberarme fast senkrecht an den Rippen; Hände an den Seilenden über den Kugeln, Handflächen zueinander, 8 cm auseinander; '
     f'Ellbogen 125° gebeugt (Hände {grip(_TRR["A"])[2]:.0f} cm).',
     {'O': f'Nur die Ellbogen strecken; die Hände im Bogen nach unten bis {grip(_TRR["O"])[2]:.0f} cm, die letzten 10 cm '
           'nach außen (35 cm auseinander); kurz halten.',
@@ -3237,7 +3238,7 @@ def tv_pose(e):
 _TV, _TV_KEYS = _updown(tv_pose, s(0.9), s(0.4), s(1.5))
 mv('ex-triceps-pushdown-v-bar-attachment', _TV,
    ('Kabelturm, Rolle oben (210 cm), V-Griff; Stand 45 cm vor dem Turm, Füße 30 cm, Knie 10°, Oberkörper 10° vor; '
-    'Oberarme senkrecht an den Rippen; Hände am V-Griff 15 cm auseinander; Ellbogen 125° gebeugt '
+    'Oberarme fast senkrecht an den Rippen; Hände am V-Griff 15 cm auseinander; Ellbogen 125° gebeugt '
     f'(Griff {grip(_TV["A"])[2]:.0f} cm).',
     {'O': f'Nur die Ellbogen strecken; der Griff im Bogen nach unten bis {grip(_TV["O"])[2]:.0f} cm vor die '
           'Oberschenkel; kurz halten.',
@@ -3252,20 +3253,20 @@ mv('ex-triceps-pushdown-v-bar-attachment', _TV,
 
 # ---------- #2800 Trizeps-Überkopfstrecken ----------
 # Gleich #2752: Stand, Fersen 30 cm; eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an der oberen Scheibe;
-# gestreckt Griff 201 cm (Beschreibung 207 berichtigt), Ellbogen beugen bis 130°, Hantel hinter den Kopf (152 cm).
+# gestreckt Hände 198 cm, Ellbogen beugen bis 130°, Hantel hinter den Kopf (Hände 158 cm).
 _TOV = _TO
 mv('ex-trioverhead', _TOV,
    ('Stand, Fersen 30 cm, Bauch fest; eine Kurzhantel (20 kg) senkrecht, beide Handflächen von unten an der oberen '
     f'Scheibe; Arme gestreckt über dem Kopf (Griff {grip(_TOV["A"])[2]:.0f} cm).',
     {'O': 'Ellbogen beugen bis 130°, die Oberarme bleiben senkrecht neben dem Kopf (Ellbogen '
-          f'{joint(_TOV["O"], "forearmR")[2] * 100:.0f} cm); die Hantel senkt sich im Bogen hinter den Kopf (152 cm).',
+          f'{joint(_TOV["O"], "forearmR")[2] * 100:.0f} cm); die Hantel senkt sich im Bogen hinter den Kopf (158 cm).',
      'A': 'Strecken bis über den Kopf; oben kurz halten.'},
     'Oberarme, Rumpf (kein Hohlkreuz), Beine.', 'Füße am Boden.'),
    seq_of(_TO_KEYS),
    {'cam': [-3.0, -0.3, 1.60], 'target': [0.0, 0.05, 1.18], 'lens': 34},
    props=one_db_props('DB', 0.065),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 2)},
-         'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 152), 'rumpf': (0, 2)}})
+         'O': {'ellbogenR': (130, 3), 'griffR': (None, None, 158), 'rumpf': (0, 2)}})
 
 
 # ---------- #2801 Trizepsstrecken am TRX ----------
@@ -3353,6 +3354,59 @@ mv('ex-trx-tricep-extension', _TXR,
                                                       G.SCHWARZ)] +
    G.schlingentrainer((0.0, TXR_A[0], TXR_A[1] + 0.05), stange=0),
    soll={'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (106, 3)}})
+
+
+# ---------- Arme und Hände (armdrehung.py, haende.py) ----------
+SZ = {'close-grip-ez-bar-press': EZ_GX, 'decline-ez-bar-triceps-extension': EZ_GX, 'ez-bar-skullcrusher': EZ_GX,
+      'floor-skull-crusher': EZ_GX, 'lying-close-grip-barbell-triceps-press-to-chin': EZ_GX, 'lying-triceps-press': LT_GX,
+      'overhead-triceps-extension': EZ_GX, 'skullcrusher': EZ_GX}
+for _k, _gx in SZ.items():
+    sz_griff(M['a-' + _k], _gx)
+FAUST = {'L': ([0.2109, -0.0413, 0.8162], [0.3301, -0.0486, 0.8276]),
+         'R': ([-0.3201, -0.0549, 0.8372], [-0.2067, -0.0338, 0.8042])}    # quer durch die Hand (Ruhelage)
+for _k in ('band-skull-crusher', 'speed-band-overhead-triceps'):     # Schlaufe des Bands um die Hand
+    for _sd, _h in FAUST.items():
+        M['a-' + _k]['props'].append({'t': 'line', 'from': on('hand' + _sd, _h[0]), 'to': on('hand' + _sd, _h[1]),
+                                      'band': True, 'r': 0.011})
+# Griff (0 Untergriff, 90 Neutralgriff, 180 Obergriff; Paar: gestreckt, gebeugt) und arbeitende Seiten
+GRIFF = {k[2:]: 180 for k in M}
+GRIFF.update({k: 90 for k in (
+    'cable-overhead-tri', 'cable-rope-overhead-triceps-extension', 'cable-tricep-kickback', 'db-kickback',
+    'decline-dumbbell-triceps-extension', 'drag-pushdown', 'dumbbell-skull-crushers', 'incline-skull-crush',
+    'kettlebell-overhead-triceps-extension', 'low-cable-triceps-extension', 'lying-dumbbell-tricep-extension',
+    'lying-triceps-kickback', 'machine-triceps-extension', 'rocking-triceps-pushdown',
+    'seated-bent-over-one-arm-dumbbell-triceps-extension', 'seated-bent-over-two-arm-dumbbell-triceps-extension',
+    'seated-dip-machine', 'skullcrusher-dumbbells', 'sled-overhead-triceps-extension',
+    'standing-bent-over-one-arm-dumbbell-triceps-extension', 'standing-bent-over-two-arm-dumbbell-triceps-extension',
+    'standing-towel-triceps-extension', 'triceps-extensions-on-cable', 'triceps-on-machine',
+    'triceps-overhead-extension-with-rope', 'triceps-pushdown-rope-attachment', 'one-arm-overhead-cable-tricep-extension')})
+GRIFF.update({'cable-one-arm-tricep-extension': 0, 'one-arm-supinated-dumbbell-triceps-extension': 0,
+              'reverse-grip-triceps-pushdown': 0, 'neck-extension': 120, 'cable-triceps-press': 135,
+              'triceps-pushdown-v-bar-attachment': 135, 'cable-tri-extension-external-rotation': (65, 105),
+              'cable-tri-extension-internal-rotation': (114, 134), 'high-cable-cross-tricep-extention': (100, 130)})
+EINARMIG = {'cable-one-arm-tricep-extension', 'cable-tri-extension-external-rotation', 'cable-tri-extension-internal-rotation',
+            'cable-tricep-kickback', 'cable-triceps-press', 'dumbbell-one-arm-triceps-extension', 'neck-extension',
+            'one-arm-overhead-cable-tricep-extension', 'one-arm-pronated-dumbbell-triceps-extension',
+            'one-arm-supinated-dumbbell-triceps-extension', 'seated-bent-over-one-arm-dumbbell-triceps-extension',
+            'standing-bent-over-one-arm-dumbbell-triceps-extension', 'standing-one-arm-dumbbell-triceps-extension'}
+for _k, _g in GRIFF.items():
+    # Unterarme und Handflächen auf dem Boden bzw. unter der Scheibe (unter_scheibe) liegen schon richtig
+    if _k not in ('body-up', 'dumbbell-triceps-extension', 'seated-triceps-press', 'standing-dumbbell-triceps-extension',
+                  'trioverhead'):
+        arme_drehen(M['a-' + _k], _g, 'L' if _k == 'standing-low-pulley-one-arm-triceps-extension' else
+                    'R' if _k in EINARMIG else 'LR')
+for _m in M.values():                                # Trizepsseil: die Enden stehen 6 cm unter der Faust hervor
+    for _q in _m['props']:
+        if _q.get('from') == 'p:RC' and _q.get('to') in ('handL', 'handR'):
+            _q['ueber'] = 0.06
+for _q in M['a-chain-handle-extension']['props']:    # gegriffen wird der Griff, nicht die Kette
+    if isinstance(_q.get('from'), dict) and str(_q['from'].get('at')).startswith('p:C'):
+        _q['frei'] = True
+
+
+# ---------- Fluss ----------
+for _m in M.values():
+    _m['fluss'] = True                               # ohne Halt durch die Zwischenposen (render.py)
 
 
 # ---------- Sohle ----------

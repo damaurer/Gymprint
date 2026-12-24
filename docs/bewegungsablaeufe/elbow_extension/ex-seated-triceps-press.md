@@ -15,11 +15,11 @@ Bank mit Lehne 85°; [Kurzhantel](../geraete/kurzhantel.md).
 
 Aufrecht auf dem Sitz, Knie 90°, Füße flach; der Rücken bleibt etwa 18 cm vor der Lehne (die Lehne reicht bis 129 cm,
 an der Lehne hätte die Hantel hinter dem Nacken keinen Platz); eine Kurzhantel senkrecht, beide Handflächen von unten an
-der oberen Scheibe; Arme gestreckt, Griff 163 cm (Schultergelenke 104 cm plus Arm).
+der oberen Scheibe; Arme gestreckt, Hände 157 cm (Schultergelenke 104 cm plus Arm, Handgelenke nach hinten geklappt).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Oberarme bleiben neben dem Kopf, Ellbogen bis 120°; 163 → 120 cm, hinter dem Nacken.
+1. **Senken (0,0–1,4 s):** Oberarme bleiben neben dem Kopf, Ellbogen bis 120°; 157 → 124 cm, hinter dem Nacken.
 2. **Unten (1,4–1,6 s).**
 3. **Strecken (1,6–3,0 s).**
 
@@ -27,7 +27,7 @@ der oberen Scheibe; Arme gestreckt, Griff 163 cm (Schultergelenke 104 cm plus Ar
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 163 cm | 120 cm | Bogen um die Ellbogen |
+| Hantel | 157 cm (Hände) | 124 cm | Bogen um die Ellbogen |
 
 ## Bleibt ruhig
 
