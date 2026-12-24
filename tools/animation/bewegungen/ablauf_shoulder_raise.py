@@ -859,3 +859,73 @@ mv('ex-bent-over-low-pulley-side-lateral', _BLP,
    props=blp_props(),
    soll={'A': {'knieR': (20, 2), 'rumpf': (75, 3), 'ellbogenR': (15, 2), 'griffR': (11, 18, 44)},
          'O': {'rumpf': (75, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 99), 'tol': 2}}})
+
+
+# ---------- #3247 Vorgebeugtes Rudern mit Außenrotation ----------
+# Ohne Gewicht, lockere Fäuste. Stand hüftbreit, Knie 20°, Rumpf 77° vor, Stirn auf der Oberkante einer Stuhllehne (90 cm; Helm:
+# Halbmesser 17 cm). Rudern: Oberarme seitlich bis waagrecht, Unterarme bleiben senkrecht (Hände 37 → 67 cm);
+# dann drehen die Oberarme um ihre Achse, die Unterarme klappen 90° nach vorn oben (Hände neben dem Kopf, 99 cm);
+# auf demselben Weg zurück. 4,4 s: 1,0 rudern, 1,0 drehen, 1,0 zurück, 1,4 senken.
+RER_W0, RER_W1 = 3.0, 88.0
+
+
+def rer_body():
+    return OL['lb_body'](20.0, 74.0, 0.27, x=0.125, out=5.0, head=90.0)
+
+
+def rer_flaeche(h, sg, t=0.0):
+    """Handfläche unten nach hinten (Obergriff), nach dem Drehen zum Boden."""
+    return [0.0, -h[2], h[1]]
+
+
+def rer_pose(e, r):
+    """e = 0 Arme hängen, 1 Oberarme waagrecht; r = 0 Unterarme senkrecht, 1 waagrecht nach vorn."""
+    p = HP['retract'](rer_body(), 8.0 * e)
+    w, b = math.radians(RER_W0 + (RER_W1 - RER_W0) * e), math.radians(90.0 * r)
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [0.0, -math.sin(b), -math.cos(b)]
+        p = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, [sx * math.sin(w), 0.0, -math.cos(w)]),
+                       'forearm' + sd: dir_to('forearm' + sd, d), 'hand' + sd: dir_to('hand' + sd, d),
+                       'faust' + sd: 0.8})
+        p = srh_hand(p, sd, rer_flaeche)
+    return p
+
+
+def rer_lehne():
+    """Mitte der Stuhllehne (y): die Oberkante liegt vorn unten am Helm (Stirn, 1 cm eingedrückt)."""
+    a, b = fk(rer_body(), ROOT0)['head']
+    dz = (a[2] + b[2]) / 2 - G.STUHL_LEHNE
+    return round((a[1] + b[1]) / 2 - math.sqrt(0.16 ** 2 - dz ** 2) - 0.015, 4)
+
+
+def rer_keys():
+    def k(f, n):
+        return 0.5 - 0.5 * math.cos(math.pi * f / n)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, rer_pose(k(f, 24), 0.0)) for f in range(0, 24, 4)]
+    keys += [(24, 'O', rer_pose(1.0, 0.0))]
+    keys += [(24 + f, 'R%d' % f, rer_pose(1.0, k(f, 24))) for f in range(4, 24, 4)]
+    keys += [(48, 'V', rer_pose(1.0, 1.0))]
+    keys += [(48 + f, 'Z%d' % f, rer_pose(1.0, 1.0 - k(f, 24))) for f in range(4, 24, 4)]
+    keys += [(72, 'P', rer_pose(1.0, 0.0))]
+    keys += [(72 + f, 'D%d' % f, rer_pose(1.0 - k(f, 34), 0.0)) for f in range(5, 32, 5)]
+    return timed(keys, 106)
+
+
+_RER, _RER_KEYS = rer_keys()
+griffseite.FLAECHE['bent-over-row-to-external-rotation'] = rer_flaeche
+mv('ex-bent-over-row-to-external-rotation', _RER,
+   ('Stand hüftbreit, Knie 20°, Oberkörper 77° vor, Stirn auf der Oberkante einer Stuhllehne (90 cm); Arme hängen ohne '
+    'Gewicht, Handflächen nach hinten.',
+    {'O': 'Rudern: Ellbogen seitlich bis auf Schulterhöhe, 90° gebeugt, Unterarme senkrecht nach unten.',
+     'V': 'Drehen: Unterarme klappen nach vorn oben bis waagrecht neben den Kopf (Außenrotation 90°), Ellbogen bleiben '
+          'auf Schulterhöhe.',
+     'P': 'Zurückdrehen, bis die Unterarme wieder senkrecht hängen.',
+     'D102': 'Senken, bis die Arme gestreckt hängen.'},
+    'Stirn auf der Lehne, Rumpf.',
+    'Ellbogen sinken beim Drehen.'),
+   seq_of(_RER_KEYS),
+   {'cam': [-3.1, -1.1, 1.20], 'target': [0.0, -0.30, 0.65], 'lens': 32},
+   props=G.stuhl_vorn((0.0, rer_lehne())),
+   soll={'A': {'knieR': (20, 2), 'rumpf': (77, 3), 'ellbogenR': (0, 5)},
+         'O': {'ellbogenR': (88, 3), 'griffR': {'xyz': (None, None, 67), 'tol': 3}},
+         'V': {'ellbogenR': (90, 3), 'griffR': {'xyz': (None, None, 98), 'tol': 3}}})

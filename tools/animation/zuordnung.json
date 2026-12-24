@@ -429,7 +429,7 @@
   "motion": "a-bent-over-one-arm-long-bar-row"
  },
  "ex-bent-over-row-to-external-rotation": {
-  "motion": "m-row-external-rotation"
+  "motion": "a-bent-over-row-to-external-rotation"
  },
  "ex-bent-over-rowing": {
   "motion": "a-bent-over-rowing"
