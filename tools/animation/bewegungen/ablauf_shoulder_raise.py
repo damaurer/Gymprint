@@ -4812,3 +4812,30 @@ mv('ex-upright-cable-row', _UCB,
    props=ucb_props(),
    soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 6), 'griffR': {'xyz': (None, None, 84), 'tol': 2}},
          'O': {'griffR': {'xyz': (None, None, 125), 'tol': 1}, 'griffL': {'xyz': (None, None, 125), 'tol': 1}}})
+
+
+# ---------- #3348 Aufrechtes Rudern mit SZ-Stange ----------
+# SZ-Stange 20 kg (Stange 10 kg, je Seite 5 kg, Ø 23 cm), Obergriff auf den äußeren schrägen Abschnitten, Handmitten 40 cm
+# (bei 35 cm lägen die Hände auf dem Knick). Die Kröpfung dreht mit den Händen (armdrehung.sz_griff).
+USZ_GX = 0.20
+
+
+def usz_props():
+    def rel(x):
+        return {'at': 'p:BB', 'off': [x, 0.0, 0.0]}
+    return G.sz_stange('BB', 'x', scheiben=False) + [
+        G.rohr(rel(s * 0.38), rel(s * 0.41), 0.115, '#24272F') for s in (-1, 1)]
+
+
+_USZ, _USZ_KEYS = _updown(lambda e: aur_pose(e, USZ_GX), 24, 7, 46)
+mv('ex-upright-row-ez-bar', _USZ,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; SZ-Stange 20 kg im Obergriff auf den äußeren '
+    'schrägen Abschnitten (Handmitten 40 cm) vor den Oberschenkeln, Arme gestreckt.',
+    {'O': 'Ziehen: Ellbogen führen nach außen oben bis etwa auf Schulterhöhe, die Stange gleitet dicht am Körper bis vor '
+          'die obere Brust (125 cm); Handgelenke unter den Ellbogen, Schultern unten; kurz halten.',
+     'D68': 'Auf demselben Weg langsam senken, bis die Arme gestreckt sind.'},
+    'Rumpf aufrecht.', 'Ellbogen unter den Händen; Zurücklehnen.'),
+   seq_of(_USZ_KEYS), {'cam': [-1.8, -3.1, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=usz_props(), soll=aur_soll(USZ_GX))
+from armdrehung import sz_griff  # noqa: E402
+sz_griff(M['a-upright-row-ez-bar'], USZ_GX)
