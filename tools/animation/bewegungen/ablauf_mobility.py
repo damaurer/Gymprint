@@ -4613,3 +4613,30 @@ aok_mv('ex-looking-at-ceiling', _H3127,
        props=[G.matte((0.0, 0.15), 'y')],
        soll={'A': {'rumpf': (0, 4)}, 'O': {'ellbogenR': (10, 10)},
              'Weg': {'hueftR': ('A', 'O', (0, 10, None)), 'knieR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3128 Rückenstrecken in Bauchlage ----------
+# Bauchlage wie #3072, die Hände bleiben neben den Schultern stehen. Kopf und Hals gehen etwas voraus, dann rollt die Brust auf, bis das
+# Brustbein 35 cm hoch ist (Anteil gelöst); das Becken bleibt liegen.
+def h3128_brust(e):
+    from ablauf_lib import carried
+    return carried(cob_pose(e), 'chest', [0.0, -0.095, 1.30])[2]
+
+
+H3128_E = _bis(lambda e: h3128_brust(e) - 0.35, 0.4, 1.0)
+
+
+def h3128_pose(e):
+    from ablauf_lib import turn
+    return turn(cob_pose(H3128_E * e), ['neck', 'head'], -12.0 * math.sin(math.pi * e), 'x')
+
+
+_H3128, _H3128_KEYS = _updown(h3128_pose, 36, 24, 36)
+aok_mv('ex-lower-back-curl', _H3128,
+       ('Bauchlage auf der Matte, Beine lang, Fußrücken am Boden; Hände flach neben den Schultern, Ellbogen am Körper.',
+        {'U21': 'Erst hebt sich der Kopf, dann rollt die Brust Wirbel für Wirbel auf.',
+         'O': 'Brustbein 35 cm hoch; 1 s halten.',
+         'D81': 'Wirbel für Wirbel ablegen, der Kopf zuletzt.'},
+        'Becken und Beine am Boden, Hände am Platz.', 'Ruck.'),
+       seq_of(_H3128_KEYS), {'cam': [-3.3, 0.0, 0.40], 'target': [0.0, 0.0, 0.30], 'lens': 32}, ground='floor',
+       props=[G.matte((0.0, 0.32), 'y')], soll={'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
