@@ -4029,3 +4029,47 @@ mv('ex-shoulder-shrug', _SHS,
    seq_of(_SHS_KEYS), {'cam': [0.0, -3.7, 1.40], 'target': [0.0, 0.0, 0.98], 'lens': 32},
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 3), 'rumpf': (0, 3)},
          'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})
+
+
+# ---------- #3325 Y-Zug für die Schulter am Kabelzug ----------
+# Stand, Doppelkabelzug und Griffe wie #3256 (Seile gekreuzt, Rollen 40 cm vor der Schulterlinie, linke Hand vorn). Die
+# Ellbogen führen nach oben und leicht nach außen bis auf Schulterhöhe, die Hände steigen dicht vor dem Körper bis auf
+# Brusthöhe (130 cm) und lösen sich dabei aus der Kreuzung. 3,2 s: 1,0 ziehen, 0,3 halten, 1,9 senken.
+SYP_X, SYP_TOP = 0.13, 1.30
+
+
+def syp_flaeche(h, sg, t=0.0):
+    """Handfläche immer zum Körper, quer zur Hand."""
+    import numpy as np
+    h = np.array(h, float)
+    v = np.array([0.0, 1.0, 0.0]) - h[1] * h
+    return v / np.linalg.norm(v)
+
+
+def syp_pose(e):
+    p = srh_stand()
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        a = cyr_dirs(p, sd)[0]
+        L = CA['_arm_len'](sd) - 1e-4
+        u = [S[i] + L * a[i] for i in range(3)]
+        t = [u[0] + (sx * SYP_X - u[0]) * e, u[1] + ({'L': -0.27, 'R': -0.23}[sd] - u[1]) * e, u[2] + (SYP_TOP - u[2]) * e]
+        p = CA['arm_exact'](p, sd, t, [sx, 0.15, 0.25 + 0.2 * e])
+        p = srh_hand(p, sd, syp_flaeche)
+    return p
+
+
+griffseite.FLAECHE['shoulder-y-pull-cable'] = syp_flaeche
+_SYP, _SYP_KEYS = _updown(syp_pose, 24, 7, 46)
+mv('ex-shoulder-y-pull-cable', _SYP,
+   ('Stand mittig zwischen zwei Kabeltürmen, Füße hüftbreit, Knie locker, Rumpf aufrecht; Rollen tief, 40 cm vor der '
+    'Schulterlinie. Linke Hand am rechten Seil, rechte am linken, Einhandgriffe; Arme gestreckt vor der Hüfte gekreuzt, '
+    'Handflächen zum Körper.',
+    {'O': 'Ziehen: Ellbogen führen nach oben und leicht nach außen bis auf Schulterhöhe, die Hände steigen dicht vor dem '
+          'Körper bis vor die Brust (130 cm); kurz halten.',
+     'D68': 'Langsam senken, bis die Hände wieder gekreuzt vor der Hüfte sind.'},
+    'Rumpf.', 'Zurücklehnen.'),
+   seq_of(_SYP_KEYS), {'cam': [-0.6, -3.7, 1.40], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+   props=kreuz_props(syp_pose(0.0), (0.12, 0.10), CYR_ROLLE_Y, last=1),
+   soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
+         'O': {'rumpf': (0, 3), 'griffR': {'xyz': (-13, None, 130), 'tol': 2}, 'griffL': {'xyz': (13, None, 130), 'tol': 2}}})
