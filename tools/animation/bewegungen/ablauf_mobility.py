@@ -7259,3 +7259,53 @@ aok_mv('ex-seated-shoulder-extension-stretch', _H3180,
        props=[G.matte((0.0, -0.10), 'y')],
        soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)}, 'O': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)},
              'Weg': {'hueftR': ('A', 'O', (0, 20, 0)), 'knoechelR': ('A', 'O', (0, 0, 0)), 'griffR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3181 Shinbox-Innenrotations-Dehnung ----------
+# 90/90-Sitz: linker Unterschenkel quer vor dem Körper, rechter Oberschenkel zur Seite, Unterschenkel nach hinten. Becken und
+# Beine liegen still; der Rumpf dreht von der Wirbelsäule aus zum rechten Bein und neigt sich 20° darüber. Die Hände gehen
+# von den Oberschenkeln auf die Matte vor und hinter dem rechten Oberschenkel.
+H3181_DREH, H3181_NEIG = 55.0, 20.0
+
+
+def h3181_sitz():
+    p = CX['body']((0.0, 0.0, 0.115), 0.0, head=2.0)
+    p = aok_bein(p, 'L', (-0.27, -0.48, 0.055), (1.0, -0.55, -0.06))
+    p = mob_fuss(p, 'L', (-0.35, -0.94, -0.05), (-0.94, 0.35, 0.0))
+    p = aok_bein(p, 'R', (-0.54, 0.39, 0.055), (-1.0, -0.55, -0.06))
+    return mob_fuss(p, 'R', (-0.80, 0.60, -0.05), (0.60, 0.80, 0.0))
+
+
+def h3181_pose(e):
+    import numpy as np
+    from ablauf_lib import turn, turn_about
+    e = round(e, 4)
+    p = h3181_sitz()
+    w = math.radians(H3181_DREH)
+    quer = (-math.cos(w), math.sin(w), 0.0)                     # Achse waagrecht, quer zur Blickrichtung am Ende
+    for bones, d, n in ((['spine'], 0.30, 1.05), (['chest'], 0.65, 1.45), ([b for b in CF['UPPER'] if b != 'chest'], 1.0, 1.6)):
+        p = turn_about(turn(p, bones, -H3181_DREH * d * e, 'z'), bones, quer, H3181_NEIG * n * e)
+    bogen = 0.06 * math.sin(math.pi * e)
+    for sd, sx, a, b in (('L', 1, H3181_L, (-0.29, -0.25, 0.035)), ('R', -1, H3181_R, (-0.33, 0.17, 0.035))):
+        g = np.array(a) + e * (np.array(b) - np.array(a)) + np.array([0.0, 0.0, bogen])
+        f0 = np.array([-0.15, -1.0, -0.20]) if sd == 'L' else np.array([-1.0, -0.25, -0.20])
+        f1 = np.array([-0.9, -0.5, -0.06]) if sd == 'L' else np.array([-0.95, 0.1, -0.06])
+        p = aok_arm(p, sd, g, (1 - e) * f0 + e * f1, (0.0, 0.0, -1.0), (sx * 1.0, 0.7, -0.1))
+        p['faust' + sd] = 0.1
+    return p
+
+
+H3181_L, H3181_R = (0.13, -0.24, 0.185), (-0.33, -0.05, 0.185)
+_H3181, _H3181_KEYS = mob_halten(h3181_pose)
+aok_mv('ex-shinbox-ir-stretch', _H3181,
+       ('Sitz auf der Matte: linker Unterschenkel quer vor dem Körper, Knie 90°; rechtes Bein seitlich hinten, Knie 90°; Rumpf '
+        'aufrecht, Hände auf den Oberschenkeln.',
+        {'U21': 'Der Oberkörper dreht zum rechten Bein.',
+         'O': 'Der Oberkörper ist 20° über den rechten Oberschenkel geneigt, die Hände stützen davor und dahinter; halten, '
+              'Dehnung in der rechten Hüfte.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Knie am Boden, Becken.', 'Becken kippt.'),
+       seq_of(_H3181_KEYS), {'cam': [-1.5, -2.2, 2.00], 'target': [-0.10, -0.03, 0.30], 'lens': 40, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((-0.1, -0.03), 'x')],
+       soll={'A': {'knieL': (90, 8), 'knieR': (90, 8), 'rumpf': (0, 4), 'becken_quer': (0, 2)},
+             'O': {'knieL': (90, 8), 'knieR': (90, 8), 'rumpf': (-20, 5), 'becken_quer': (0, 2)}})
