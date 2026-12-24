@@ -3152,3 +3152,52 @@ mv('ex-front-neck-stretch', _FNS,
      'D132': 'Langsam zurück in die Ausgangsposition.'},
     'Schultern, Rumpf aufrecht.', 'Ruck.'),
    seq_of(_FNS_KEYS), dict(CTC_CAM), soll={'A': {'rumpf': (0, 4)}, 'O': {'rumpf': (0, 4)}})
+
+
+# ---------- #3099 Leisten- und Rückendehnung ----------
+# Sitz wie #3038 (Fußsohlen aneinander, Hände um die Füße). Der Rücken rollt vom Kopf her rund ein, der Helm sinkt bis dicht über
+# die Hände; die Knie sinken von 35 auf 20 cm, die Ellbogen gehen nach außen über die Unterschenkel.
+H3099_A, H3099_O = (20.0, 20.0, 20.0, 20.0, 14.0, 8.0), (16.0, 52.0, 86.0, 100.0, 122.0, 138.0)
+
+
+def h3099_rumpf(e):
+    from lib import torso
+    a = [x + (y - x) * e for x, y in zip(H3099_A, H3099_O)]
+    p = dict(torso(a[0], spine=a[1], chest=a[2], head=a[5]), upperchest=a[3], neck=a[4], dx=0.0, dy=0.0, dz=0.0)
+    m = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    return dict(p, dx=-m[0], dy=-m[1], dz=0.10 - m[2])
+
+
+def h3099_helm(e):
+    """Luft unter dem Helm (Halbmesser 16,5 cm): zu den Händen an den Füßen und zur Höhe 13 cm."""
+    from ablauf_lib import carried
+    m = carried(h3099_rumpf(e), 'head', (0.0, 0.014, 1.645))
+    return min(math.dist(m, (0.0, -0.39, 0.10)) - 0.225, m[2] - 0.295)
+
+
+H3099_E = min((k / 100 for k in range(40, 121)), key=lambda k: abs(h3099_helm(k)))      # Helm dicht über den Händen
+
+
+def h3099_pose(e):
+    e = round(e, 4)
+    p = h3099_rumpf(H3099_E * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = adg_bein(p, sd, 0.35 - 0.15 * e)
+        p = aok_arm(p, sd, [sx * 0.085, -0.39, 0.085], [-sx * 0.25, -0.75, -0.6], [-sx, 0.0, -0.3],
+                    [sx * 1.0, 0.10, 0.25 + 0.55 * e])
+        p['faust' + sd] = 0.35
+    return p
+
+
+_H3099, _H3099_KEYS = mob_halten(h3099_pose)
+aok_mv('ex-groin-and-back-stretch', _H3099,
+       ('Sitz auf der Matte, Rumpf 20° vorgeneigt; Fußsohlen aneinander, Fersen 25 cm vor dem Becken, Knie 35 cm hoch; '
+        'Hände um die Füße.',
+        {'U21': 'Der Rücken rundet sich, der Kopf sinkt zu den Füßen.',
+         'O': 'Rücken rund, Kopf dicht über den Händen, Knie 20 cm hoch; halten, Dehnung in Leiste und Rücken.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Füße zusammen.', 'Ruck.'),
+       seq_of(_H3099_KEYS),
+       {'cam': [-1.6, -2.6, 0.60], 'target': [0.0, -0.05, 0.36], 'lens': 32, 'knoechel': (0.055, 0.04)},
+       ground='clamp', props=[G.matte((0.0, 0.0), 'x')],
+       soll={'A': {'rumpf': (20, 3)}, 'Weg': {'knieR': ('A', 'O', (None, None, -15))}})

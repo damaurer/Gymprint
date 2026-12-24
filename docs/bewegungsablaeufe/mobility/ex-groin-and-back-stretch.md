@@ -16,7 +16,7 @@ Wie [Adduktoren- und Leistendehnung](ex-adductor-groin.md).
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Rücken rundet, Kopf sinkt zu den Füßen (bis 25 cm).
+1. **Einnehmen (0,0–1,5 s):** Rücken rundet vom Kopf her, der Kopf sinkt, bis der Helm dicht über den Händen ist (Kopfmitte 81 → 30 cm); Knie sinken von 35 auf 20 cm, Ellbogen gehen nach außen über die Unterschenkel.
 2. **Halten (1,5–5,0 s):** Dehnung in Leiste und Rücken.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Wie [Adduktoren- und Leistendehnung](ex-adductor-groin.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 80 cm | 25 cm | Bogen nach vorn unten |
+| Kopfmitte | 81 cm | 30 cm, 58 cm vor den Hüftgelenken | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Ruck.
 
 ## Kamera
 
-Von vorn, Höhe 50 cm.
+30° von vorn rechts, Höhe 60 cm (von vorn verdeckt der Kopf den runden Rücken).

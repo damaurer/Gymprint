@@ -1660,10 +1660,10 @@
   "motion": "a-gorilla-chin-crunch"
  },
  "ex-groin-and-back-stretch": {
-  "motion": "m-groin-back"
+  "motion": "a-groin-and-back-stretch"
  },
  "ex-groiners": {
-  "motion": "m-groiners"
+  "motion": "a-groiners"
  },
  "ex-hacksquat": {
   "motion": "a-hacksquat"
@@ -1691,10 +1691,10 @@
   "motion": "a-hamstring-kicks"
  },
  "ex-hamstring-smr": {
-  "motion": "m-roll-hamstring"
+  "motion": "a-hamstring-smr"
  },
  "ex-hamstring-stretch": {
-  "motion": "m-leg-up-belt"
+  "motion": "a-hamstring-stretch"
  },
  "ex-hand-grip": {
   "motion": "m-grip-squeeze"
@@ -1730,10 +1730,10 @@
   "motion": "a-hanginglegraise"
  },
  "ex-head-tilts": {
-  "motion": "m-head-tilts"
+  "motion": "a-head-tilts"
  },
  "ex-head-turns": {
-  "motion": "m-head-turns"
+  "motion": "a-head-turns"
  },
  "ex-heaving-snatch-balance": {
   "motion": "a-heaving-snatch-balance"
