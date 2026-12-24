@@ -4652,3 +4652,45 @@ mv('ex-straight-raises-on-incline-bench', _SRI,
    props=HP['ics_props'](30)[:-1] + sri_stange(),
    soll={'A': {'ellbogenR': (0, 4), 'rumpf': (60, 4), 'griffR': {'xyz': (-24, None, 33), 'tol': 2}},
          'O': {'ellbogenR': (0, 4), 'rumpf': (60, 4), 'griffR': {'xyz': (-24, None, 123), 'tol': 2}}})
+
+
+# ---------- #3345 Trap-3-Raise ----------
+# Stand hüftbreit, Knie 20°, Rumpf 70° vor, linke Hand auf dem linken Knie. Der rechte Arm hängt gestreckt mit einer
+# 2-kg-Kurzhantel, Daumen vorn, und hebt nach vorn oben und 45° nach außen bis in die Rumpfebene (halbes Y), Daumen oben;
+# das rechte Schulterblatt zieht nach hinten.
+T3R_LEAN = 67.5                                # gemessen Rumpf 70°
+
+
+def t3r_flaeche(h, sg, t=0.0):
+    """Rechts zur Mitte (Daumen vorn und oben), links flach auf dem Knie."""
+    return [1.0, 0.0, 0.0] if sg > 0 else [0.0, 0.6, -0.8]
+
+
+def t3r_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = HP['retract'](OL['lb_body'](20.0, T3R_LEAN, 0.22, x=0.125, out=5.0), 6.0 * e)
+    K = joint(p, 'shinL')
+    p = srh_hand(CA['arm_exact'](p, 'L', [K[0] + 0.01, K[1] - 0.05, K[2] + 0.07], [0.8, 0.3, 0.2]), 'L', t3r_flaeche)
+    a, w = math.radians(20.0), math.radians(45.0)
+    u, o = np.array([0.0, 0.0, -1.0]), np.array([-math.sin(w), -math.cos(w) * math.cos(a), math.cos(w) * math.sin(a)])
+    b = math.acos(float(u @ o))
+    d = (math.sin((1 - e) * b) * u + math.sin(e * b) * o) / math.sin(b)
+    f = np.array([1.0, 0.0, 0.0])
+    return srh_arm(p, 'R', d, f - (f @ d) * d)
+
+
+griffseite.FLAECHE['trap-3-raise'] = t3r_flaeche
+_T3R, _T3R_KEYS = _updown(t3r_pose, 24, 10, 48)
+mv('ex-trap-3-raise', _T3R,
+   ('Stand hüftbreit, Knie 20°, Oberkörper 70° vor, Rücken gerade, linke Hand auf dem linken Knie; rechter Arm hängt '
+    'gestreckt mit einer 2-kg-Kurzhantel, Daumen vorn.',
+    {'O': 'Heben: Schulterblatt nach hinten unten, Arm gestreckt nach vorn oben und 45° nach außen bis in Rumpflinie, '
+          'Daumen oben; kurz halten.',
+     'D72': 'Langsam senken, bis der Arm wieder hängt.'},
+    'Rumpf, linker Arm.',
+    'Schulter zieht zum Ohr.'),
+   seq_of(_T3R_KEYS), {'cam': [-3.4, 0.2, 1.25], 'target': [0.0, -0.15, 0.75], 'lens': 32},
+   props=srh_db('R', 0.21, 0.05, 0.038),
+   soll={'A': {'knieR': (20, 2), 'rumpf': (70, 3), 'ellbogenR': (0, 3)},
+         'O': {'rumpf': (70, 3), 'ellbogenR': (0, 3)}})

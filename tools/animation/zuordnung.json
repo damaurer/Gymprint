@@ -4277,7 +4277,7 @@
   "motion": "a-trail-running-walking"
  },
  "ex-trap-3-raise": {
-  "motion": "m-trap3-raise"
+  "motion": "a-trap-3-raise"
  },
  "ex-trap-bar-deadlift": {
   "motion": "a-trap-bar-deadlift"
