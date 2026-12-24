@@ -3492,3 +3492,63 @@ mv('ex-parallel-bar-hold', _PBH,
    soll={'O': {'ellbogenL': (0, 8), 'ellbogenR': (0, 8), 'knieR': (90, 5), 'rumpf': (0, 3),
                'schulterR': {'xyz': (None, None, 183), 'tol': 2}},
          'A': {'knieR': (0, 8), 'griffR': {'xyz': (None, None, 123), 'tol': 2}}})
+
+
+# ---------- #3399 Hecht-Liegestütz ----------
+# Umgekehrtes V auf der Matte: Füße auf den Fußballen (Sprunggelenke 10 cm, anti_extension.pike), Beine gestreckt;
+# Hände flach, Griffmitten 50 cm auseinander, 111 cm vor den Sprunggelenken, Finger nach vorn. Oben Beine 60° über der
+# Waagerechten und Arme gestreckt in der Rumpflinie (Hüfte 110°). Senken: Ellbogen nach hinten außen beugen, das Becken
+# sinkt mit (Beine 45°), bis der Helm (Halbmesser 17 cm) 3 cm über der Matte knapp vor den Händen ankommt (Rumpfbeugung
+# per Bisektion). Der Kopf bleibt in der Rumpflinie.
+PKP_GX, PKP_GY = 0.25, -1.11
+PKP_TOP = (60.0, 100.0)             # Beinwinkel, Beugung des Rumpfs zur Beinlinie
+PKP_LOW_A = 45.0
+PKP_HELM = 0.03                     # Helm unten über der Matte
+
+
+def pkp_raw(alpha, h):
+    from ablauf_anti_extension import pike
+    from ablauf_lib import hand_to
+    p = pike(alpha, h)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * PKP_GX, PKP_GY, 0.05], [sx * 1.0, 1.0, 0.2], hand=[0.0, -1.0, -0.02])
+    return p
+
+
+def pkp_helm(p):
+    from lib import fk
+    a, b = fk(p, ROOT0)['head']
+    return [(a[i] + b[i]) / 2 for i in range(3)]
+
+
+def pkp_low_h():
+    lo, hi = 70.0, 120.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if pkp_helm(pkp_raw(PKP_LOW_A, m))[2] - 0.17 > PKP_HELM else (lo, m)
+    return round((lo + hi) / 2, 3)
+
+
+PKP_LOW = (PKP_LOW_A, pkp_low_h())
+
+
+def pkp_at(e):
+    return pkp_raw(*[PKP_TOP[i] + (PKP_LOW[i] - PKP_TOP[i]) * e for i in range(2)])
+
+
+_PKP, _PKP_KEYS = _updown(pkp_at, 29, 5, 34)
+mv('ex-pike-push-ups', _PKP,
+   ('Umgekehrtes V auf der Matte: Hände flach 50 cm auseinander, Finger nach vorn; Füße auf den Fußballen 111 cm hinter '
+    'den Griffmitten, Beine gestreckt; Becken 84 cm hoch, Hüfte 110° gebeugt, Arme gestreckt in der Rumpflinie, Kopf '
+    'zwischen den Armen.',
+    {'O': 'Senken: Ellbogen nach hinten außen bis 100° beugen, das Becken sinkt auf 71 cm; der Helm kommt zwischen den '
+          'Händen bis 3 cm über die Matte, knapp vor den Händen.',
+     'O2': 'Unten kurz.',
+     'D41': 'Zurück drücken, bis die Arme gestreckt sind.'},
+    'Füße, Hände, Beine gestreckt, Kopf in der Rumpflinie.',
+    'Hüfte sinkt in den Liegestütz.'),
+   seq_of(_PKP_KEYS),
+   {'cam': [-3.4, -0.55, 0.60], 'target': [0.0, -0.55, 0.45], 'lens': 30},
+   props=[G.matte((0.0, -0.55), laengs='y')],
+   soll={'A': {'ellbogenR': (2, 4), 'becken': {'xyz': (None, None, 84), 'tol': 2}},
+         'O': {'ellbogenR': (100, 6), 'becken': {'xyz': (None, None, 71), 'tol': 2}}})
