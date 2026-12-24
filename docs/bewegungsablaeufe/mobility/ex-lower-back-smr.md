@@ -8,26 +8,28 @@ Faszienrolle unterer Rücken: Rückenlage, Rolle unter dem unteren Rücken, Knie
 
 ## Gerät und Aufbau
 
-[Faszienrolle](../geraete/baelle-rollen.md) Ø 15 cm, 45 cm lang; Matte.
+[Faszienrolle](../geraete/baelle-rollen.md) Ø 14 cm, 33 cm lang; Matte.
 
 ## Ausgangsposition
 
-Rückenlage; Rolle quer unter den untersten Rippen; Knie 90°, Füße flach; Hände auf der Brust.
+Rückenlage; Rolle quer unter den untersten Rippen; Oberkörper 10° angehoben, Kopf in Verlängerung; Knie gebeugt, Füße flach; Hände gekreuzt auf der Brust.
 
 ## Ablauf (ein Durchgang 4,0 s)
 
-1. **Hin (0,0–2,0 s):** Rolle wandert von den untersten Rippen bis dem Becken (12 cm).
-2. **Zurück (2,0–4,0 s).**
+1. **Hin (0,0–2,0 s):** Die Beine schieben den Körper 24 cm zum Kopf, die Füße bleiben am Platz. Die Rolle rollt 12 cm mit und wandert so am Rücken 12 cm von den untersten Rippen bis zum Becken.
+2. **Zurück (2,0–4,0 s):** auf demselben Weg, bis die Rolle wieder unter den untersten Rippen liegt.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rolle unter dem Körper | den untersten Rippen | dem Becken (12 cm) | entlang des Muskels |
+| Rolle am Rücken | unter den untersten Rippen | am Becken (12 cm) | entlang des Muskels |
+| Hüfte | 46 cm vor den Fersen | 70 cm | 24 cm waagrecht zum Kopf |
+| Knie | 47 cm hoch | 37 cm hoch | Bogen um das Sprunggelenk |
 
 ## Bleibt ruhig
 
-Bauch fest, Becken leicht eingerollt.
+Bauch fest, Becken leicht eingerollt; Füße.
 
 ## Nicht zeigen
 

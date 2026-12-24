@@ -12,11 +12,11 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Bauchlage, Hände neben den Schultern.
+Bauchlage, Hände flach am Boden neben den Schultern.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Aufrollen (0,0–1,5 s):** Kopf, dann Brust heben sich bis 35 cm.
+1. **Aufrollen (0,0–1,5 s):** Kopf, dann Brust heben sich, bis das Brustbein 35 cm hoch ist; die Hände bleiben am Boden.
 2. **Halten (1,5–2,5 s).**
 3. **Ablegen (2,5–4,0 s).**
 
@@ -25,6 +25,7 @@ Bauchlage, Hände neben den Schultern.
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
 | Brustbein | Matte | 35 cm | Bogen |
+| Schultern | 15 cm | 48 cm | Bogen |
 
 ## Bleibt ruhig
 
