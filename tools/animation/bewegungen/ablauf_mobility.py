@@ -4291,3 +4291,75 @@ aok_mv('ex-knee-across-the-body', _H3120,
        seq_of(_H3120_KEYS), {'cam': [0.0, -1.1, 2.90], 'target': [0.0, -0.45, 0.10], 'lens': 32, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, -0.45), 'y')], soll={'A': {'knieR': (90, 3), 'knieL': (0, 3)}, 'O': {'knieR': (90, 5), 'knieL': (0, 3)}})
 
+
+# ---------- #3121 Kniekreisen ----------
+# Stand, Füße zusammen, Oberkörper vorgebeugt, Hände auf den Knien. Die Knie kreisen zusammen waagrecht (Ø 10 cm): nach vorn sinkt
+# das Becken, zur Seite kippen beide Beine. Zwei Kreise rechtsherum, zwei linksherum, dazwischen durch die Mitte.
+H3121_LEAN = 62.0
+
+
+def h3121_beine(tief, kipp):
+    """tief: Beckenhöhe (m); kipp: Knie zur Seite (rad, + = links)."""
+    p = CX['body']((0.0, 0.10, tief), H3121_LEAN, head=-30.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, [sx * 0.055, 0.0, 0.088], (math.sin(kipp), -math.cos(kipp), 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    return p
+
+
+def h3121_knie(p):
+    a, b = joint(p, 'shinL'), joint(p, 'shinR')
+    return [(a[i] + b[i]) / 2 for i in range(2)]
+
+
+H3121_Z = _bis(lambda z: math.degrees(math.acos(min(1.0, sum(
+    (joint(q, 'shinR')[i] - joint(q, 'thighR')[i]) * (joint(q, 'footR')[i] - joint(q, 'shinR')[i]) for i in range(3))
+    / CX['_blen']('thighR') / CX['_blen']('shinR')))) - 30.0 if (q := h3121_beine(z, 0.0)) else 0.0, 0.75, 0.925)
+H3121_K = h3121_knie(h3121_beine(H3121_Z, 0.0))
+
+
+def h3121_pose(r, w):
+    """r: Halbmesser (m); w: Winkel (0 vorn, 90° rechts)."""
+    import numpy as np
+    ziel = np.array([-r * math.sin(w), H3121_K[1] - r * math.cos(w)])
+    x = np.array([H3121_Z, 0.0])
+    for _ in range(12):
+        f = np.array(h3121_knie(h3121_beine(*x))) - ziel
+        if abs(f).max() < 1e-5:
+            break
+        J = np.stack([(np.array(h3121_knie(h3121_beine(*(x + d)))) - ziel - f) / 1e-3 for d in (np.array([1e-3, 0]), np.array([0, 1e-3]))], 1)
+        x = x - np.linalg.solve(J, f)
+    p = h3121_beine(*x)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H, K = np.array(joint(p, 'thigh' + sd)), np.array(joint(p, 'shin' + sd))
+        t = (K - H) / np.linalg.norm(K - H)
+        n = np.array([sx * 0.25, -0.85, 0.75])
+        n = n - (n @ t) * t
+        n /= np.linalg.norm(n)
+        p = aok_arm(p, sd, K - 0.035 * t + H3121_HAND * n, t + np.array([-sx * 0.35, 0.0, 0.0]), -n, (sx * 1.0, 0.1, 0.1))
+    return p
+
+
+H3121_HAND = 0.075                                # Handmitte über dem Kniegelenk
+
+
+def h3121_keys():
+    def at(f):                                    # f: 0 bis 72, zwei Kreise mit sanftem Weg aus der Mitte und zurück
+        u = min(1.0, f / 12.0, (72 - f) / 12.0)
+        return 0.05 * (0.5 - 0.5 * math.cos(math.pi * u)), 4 * math.pi * f / 72.0
+    keys = [(f, 'A' if f == 0 else 'R%d' % f, h3121_pose(*at(f))) for f in range(0, 72, 3)]
+    keys += [(72 + f, 'M' if f == 0 else 'L%d' % f, h3121_pose(at(f)[0], -at(f)[1])) for f in range(0, 72, 3)]
+    return timed(keys, 144)
+
+
+_H3121, _H3121_KEYS = h3121_keys()
+aok_mv('ex-knee-circles', _H3121,
+       ('Stand, Füße zusammen, Knie 30° gebeugt, Oberkörper vorgebeugt, Hände auf den Knien.',
+        {'R36': 'Beide Knie kreisen zusammen rechtsherum: vorn, rechts, hinten, links (Ø 10 cm), zwei Kreise.',
+         'M': 'Durch die Mitte in die andere Richtung.',
+         'L36': 'Zwei Kreise linksherum.'},
+        'Füße am Boden, Hände auf den Knien.', 'Füße heben.'),
+       seq_of(_H3121_KEYS), {'cam': [-2.3, -2.3, 0.85], 'target': [0.0, -0.10, 0.62], 'lens': 36},
+       soll={'A': {'knieR': (30, 3), 'knieL': (30, 3)},
+             'Weg': {'knieR': ('R18', 'R36', (0, 10, None)), 'hueftR': ('R18', 'R36', (0, 0, None))}})
+
