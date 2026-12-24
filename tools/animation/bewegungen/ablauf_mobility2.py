@@ -118,9 +118,9 @@ def mb_arm(p, sd, d, flaeche, hand=None, pole=None):
     return aok_arm(p, sd, S + mb_lang(sd) * d, d if hand is None else hand, f, -f if pole is None else pole, bis=0.0)
 
 
-def mb_gefaltet(p, ziel, quer, flaeche, luft=0.001, versatz=(0.0, 0.0, 0.0), strecken=True):
-    """Beide Hände verschränkt in Richtung ziel − Schultermitte, so weit weg, dass die Arme gestreckt sind (sonst genau bei
-    ziel). quer = Zusatz zur Fingerrichtung (die Finger zeigen zur Mitte), versatz = Versatz der linken Hand (übereinander)."""
+def mb_gefaltet(p, ziel, quer, flaeche, luft=0.001, versatz=(0.0, 0.0, 0.0), e=1.0, kurz=0.27):
+    """Beide Hände verschränkt in Richtung ziel − Schultermitte, so weit weg, dass die Arme gestreckt sind (e = 1;
+    bei e = 0 nur kurz Meter vor der Schultermitte). quer = Zusatz zur Fingerrichtung (die Finger zeigen zur Mitte), versatz = Versatz der linken Hand (übereinander)."""
     import numpy as np
     S = {sd: np.array(joint(p, 'upperarm' + sd)) for sd in 'LR'}
     m, ziel = (S['L'] + S['R']) / 2, np.array(ziel, float)
@@ -141,7 +141,7 @@ def mb_gefaltet(p, ziel, quer, flaeche, luft=0.001, versatz=(0.0, 0.0, 0.0), str
             g, h = lage(m + t * d, sd)
             r.append(np.linalg.norm(g - 0.45 * CX['_blen']('hand' + sd) * h - S[sd]) - mb_lang(sd, luft))
         return max(r)
-    c = m + _bis(frei, 0.2, 0.75) * d if strecken else ziel
+    c = m + (kurz + (_bis(frei, 0.2, 0.75) - kurz) * e) * d
     return {sd: lage(c, sd) for sd in 'LR'}
 
 
@@ -818,3 +818,91 @@ mb_mv('ex-standing-it-band-stretch', _SIT,
       seq_of(_SIT_KEYS), {'cam': [0.0, -3.5, 1.00], 'target': [-0.12, 0.0, 0.88], 'lens': 32},
       props=G.stuhl((SIT_H[0], SIT_H[1]), 'rechts'),
       soll={'A': {'knieL': (6, 3)}, 'O': {'knieL': (6, 3), 'knieR': (6, 4)}, 'Weg': {'hueftR': ('A', 'O', (-12, 0, None)), 'griffR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- Gemeinsame Helfer: Arme heben, Drehen, Neigen ----------
+def mb_flaeche(sd, v, ziel, t):
+    """Handfläche beim Schwenk des Arms in der Frontalebene: unten zum Körper, waagrecht nach unten; dreht mit t = 0 … 1 um den Arm
+    nach ziel."""
+    sx, t = 1 if sd == 'L' else -1, math.pi / 2 * t
+    a = math.atan2(sx * v[0], -v[2])
+    f = [-sx * math.cos(a), 0.0, -math.sin(a)]
+    return [math.cos(t) * f[i] + math.sin(t) * ziel[i] for i in range(3)]
+
+
+def mb_bogen(p, sd, e, u1, v1, flaeche):
+    """Arm vom Hängen seitlich hoch nach u1 (Oberarm) und v1 (Unterarm): Beide Winkel laufen in der Frontalebene außen herum,
+    die Handfläche dreht von innen nach flaeche."""
+    sx = 1 if sd == 'L' else -1
+
+    def teile(d):
+        n = math.sqrt(sum(x * x for x in d))
+        return math.degrees(math.atan2(sx * d[0], -d[2])) % 360.0, d[1] / n
+
+    def richtung(w0, ziel):
+        w1, y1 = teile(ziel)
+        w, y = math.radians(w0 + (w1 - w0) * e), y1 * e
+        k = math.sqrt(1 - y * y)
+        return [sx * k * math.sin(w), y, -k * math.cos(w)]
+    S, u, v = joint(p, 'upperarm' + sd), richtung(9.0, u1), richtung(12.0, v1)
+    return mb_ellbogen(p, sd, [S[i] + u[i] for i in range(3)], v, mb_flaeche(sd, v, flaeche, mb_weich(1.2 * e)))
+
+
+def mb_drehen(p, w):
+    """Oberkörper um w Grad nach links gedreht, das Becken bleibt stehen."""
+    from ablauf_lib import turn
+    for n, k in (('spine', 0.33), ('chest', 0.7), ('upperchest', 1.0), ('neck', 1.0), ('head', 1.0), ('clavL', 1.0), ('clavR', 1.0)):
+        p = turn(p, [n], w * k, 'z')
+    return p
+
+
+def mb_neigen(p, w):
+    """Oberkörper samt Armen um w Grad nach links geneigt, das Becken bleibt stehen."""
+    from ablauf_lib import turn
+    p = turn(turn(p, ['spine'], 0.4 * w, 'y'), ['chest'], 0.75 * w, 'y')
+    return turn(p, [b for b in MO['CF']['UPPER'] if b != 'chest'], w, 'y')
+
+
+def mb_wechsel(w, voll, halt=24, hin=36, quer=36, los=24):
+    """Bildwert: 0 → w, halten, → −w, halten, → 0."""
+    a, b, c = hin + halt, hin + halt + quer, hin + 2 * halt + quer
+
+    def bei(f):
+        if f <= a:
+            return w * mb_weich(f / hin)
+        if f <= c:
+            return w - 2 * w * mb_weich((f - a) / quer)
+        return -w * (1 - mb_weich((f - c) / los))
+    assert c + los == voll and b < c
+    return bei
+
+
+# ---------- #3214 Bauch einziehen (Stomach Vacuum) ----------
+# Die Figur hat keine bewegliche Bauchdecke. Gezeigt wird, was das Skelett mitmacht: Beim Ausatmen sinken Brustkorb und Schultern,
+# beim Einziehen rollt das Becken leicht ein, die Lende wird flach und der Nabel wandert nach hinten.
+def svc_pose(aus, ein):
+    from ablauf_lib import turn
+    p = spt_pose(-8.0 * ein)
+    for n, k in (('chest', 4.0), ('upperchest', 7.0), ('clavL', 7.0), ('clavR', 7.0), ('neck', 5.0), ('head', 2.0)):
+        p = turn(p, [n], k * aus, 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = turn(p, ['clav' + sd], sx * 5.0 * aus, 'y')
+    return LU['hands_on_hips'](p)
+
+
+def svc_keys():
+    namen = {0: 'A', 36: 'AUS', 60: 'O', 120: 'O2'}
+    return timed([(f, namen.get(f, 'K%d' % f), svc_pose(mb_weich(f / 36) * (1 - mb_weich((f - 120) / 24)),
+                                                       mb_weich((f - 36) / 24) * (1 - mb_weich((f - 120) / 24))))
+                  for f in (0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 120, 126, 132, 138)], 144)
+
+
+_SVC, _SVC_KEYS = svc_keys()
+mb_mv('ex-stomach-vacuum', _SVC,
+      ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Hände an den Hüften.',
+       {'AUS': 'Vollständig ausgeatmet: Brustkorb und Schultern sind gesunken.',
+        'O': 'Bauchnabel nach innen oben gezogen, Lende flach; halten.',
+        'K132': 'Lösen und einatmen.'},
+       'Füße, Kopf über dem Becken.', 'Rundrücken; Luft holen.'),
+      seq_of(_SVC_KEYS), mb_profil(1.0, 0.0, 1.05, lens=42),
+      soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 6)}, 'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
