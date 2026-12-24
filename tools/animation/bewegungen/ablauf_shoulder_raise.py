@@ -4099,3 +4099,18 @@ mv('ex-shrug', _SHB,
    props=G.langhantel('BB', scheibe=HP['BR_PLATE']) + G.rack(0.0, -0.60, haken=0.90, ablage=0.45),
    soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
          'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})
+
+
+# ---------- #3327 Schulterzucken an der Multipresse ----------
+# Bewegung wie #3326, Stange in der Führung der Multipresse (je Seite eine 20-kg-Scheibe), Obergriff schulterbreit.
+_SHM, _SHM_KEYS = _updown(shb_pose, 19, 19, 34)
+mv('ex-shrugs-on-multipress', _SHM,
+   ('Multipresse, je Seite eine 20-kg-Scheibe; Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern tief; Stange '
+    'aus den Haken gedreht, im Obergriff schulterbreit (50 cm) vor den Oberschenkeln (86 cm), Arme gestreckt.',
+    {'O': 'Hochziehen: Schultern steigen senkrecht zu den Ohren um 10 cm, Arme bleiben gestreckt; Stange 96 cm; halten.',
+     'D65': 'Senken, bis die Schultern tief hängen.'},
+    'Arme gestreckt.', 'Kreisen.'),
+   seq_of(_SHM_KEYS), {'cam': [-1.95, -3.35, 1.40], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=G.multipresse(SHB_Y, 'BB', scheiben=1),
+   soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
+         'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})

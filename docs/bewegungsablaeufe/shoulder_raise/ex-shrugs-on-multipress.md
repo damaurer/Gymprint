@@ -8,11 +8,11 @@ Shrugs an der Multipresse: Obergriff schulterbreit vor den Oberschenkeln; mit ge
 
 ## Gerät und Aufbau
 
-[Multipresse](../geraete/multipresse.md).
+[Multipresse](../geraete/multipresse.md), je Seite eine 20-kg-Scheibe.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Stange aus den Haken gedreht, vor den Oberschenkeln.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Stange aus den Haken gedreht, vor den Oberschenkeln; Obergriff 50 cm, Handflächen zum Körper.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -24,8 +24,8 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 151 cm | senkrecht nach oben |
-| Last | 78 cm | 88 cm | senkrecht |
+| Schultern | 145 cm | 155 cm | senkrecht nach oben |
+| Last | 86 cm | 96 cm | senkrecht |
 
 ## Bleibt ruhig
 

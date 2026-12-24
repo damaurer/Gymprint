@@ -3537,7 +3537,7 @@
   "motion": "a-shrug"
  },
  "ex-shrugs-on-multipress": {
-  "motion": "m-shrug-smith"
+  "motion": "a-shrugs-on-multipress"
  },
  "ex-side-bends-on-machine": {
   "motion": "a-side-bends-on-machine"
