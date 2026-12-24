@@ -2416,3 +2416,71 @@ aok_mv('ex-delt-stretch', _DLS,
         'Schultern unten.', 'Rumpf dreht.'),
        seq_of(_DLS_KEYS), {'cam': [0.0, -3.2, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 40},
        soll={'A': {'ellbogenL': (0, 3)}, 'O': {'ellbogenL': (0, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- #3081 Brustdehnung im Türrahmen ----------
+# Der linke Unterarm liegt senkrecht hinten am Pfosten und bleibt am Platz (Ellbogen 147 cm). Der linke Fuß geht 40 cm vor, der
+# Oberkörper schiebt sich 15 cm durch den Rahmen und dreht 10° nach rechts; so bleibt der Oberarm gleich lang.
+DPS_ELL = (0.0, 1.47)                            # linker Ellbogen: y, Höhe
+DPS_OBEN = ['spine', 'chest', 'upperchest', 'neck', 'head'] + [b + sd for sd in 'LR' for b in ('clav', 'upperarm', 'forearm', 'hand')]
+
+
+def dps_rumpf(e, dx):
+    from ablauf_lib import turn
+    hy = -0.15 * e
+
+    def hoch(z):
+        return CX['body']((dx, hy, z), 0.0, head=0.0)
+    lang = WDW_BEIN - 0.003
+
+    def weit(z):
+        q = hoch(z)
+        return max(math.dist(joint(q, 'thighR'), [-0.125, 0.0, 0.088]), math.dist(joint(q, 'thighL'), [0.125, -0.40 * e, 0.088])) - lang
+    p = turn(hoch(_bis(weit, 0.6, 1.0)), DPS_OBEN, -10.0 * e, 'z')
+    v = min(1.0, e / 0.85)
+    p = aok_bein(p, 'R', [-0.125, 0.0, 0.088], (0.0, -1.0, 0.0))
+    p = aok_bein(p, 'L', [0.125, -0.40 * v, 0.088 + 0.06 * math.sin(math.pi * v)], (0.0, -1.0, 0.0))
+    for sd in 'LR':
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    return p
+
+
+def dps_ellbogen(p):
+    """Ellbogen links auf DPS_ELL, so weit außen, wie der Oberarm reicht."""
+    S = joint(p, 'upperarmL')
+    a, b = DPS_ELL[0] - S[1], DPS_ELL[1] - S[2]
+    return [S[0] + math.sqrt(CX['_blen']('upperarmL') ** 2 - a * a - b * b), DPS_ELL[0], DPS_ELL[1]]
+
+
+DPS_X = dps_ellbogen(dps_rumpf(0.0, 0.0))[0]
+
+
+def dps_pose(e):
+    e = round(e, 4)
+    p = dps_rumpf(e, _bis(lambda dx: dps_ellbogen(dps_rumpf(e, dx))[0] - DPS_X, -0.05, 0.25))
+    E = dps_ellbogen(p)
+    W = [E[0], E[1], E[2] + CX['_blen']('forearmL')]
+    p = aok_arm(p, 'L', W, (0.0, 0.0, 1.0), (0.0, -1.0, 0.0), (1.0, 0.0, -1.0), bis=0.0)
+    R = joint(p, 'upperarmR')
+    return aok_arm(p, 'R', [R[0] - 0.07, R[1] - 0.05, R[2] - 0.60], (0.0, -0.06, -1.0), (1.0, 0.0, 0.0), (-0.4, 0.8, 0.0))
+
+
+def dps_rahmen():
+    y1 = DPS_ELL[0] - 0.045
+    a, b = DPS_X - 0.055, DPS_X - 0.055 - 0.95
+    return [G.quader(a, a + 0.09, y1 - 0.10, y1, 0.0, 2.12, '#5A6070'), G.quader(b - 0.09, b, y1 - 0.10, y1, 0.0, 2.12, '#5A6070'),
+            G.quader(b - 0.09, a + 0.09, y1 - 0.10, y1, 2.12, 2.21, '#5A6070')]
+
+
+_DPS, _DPS_KEYS = mob_halten(dps_pose)
+aok_mv('ex-doorway-pectoral-stretch', _DPS,
+       ('Aufrechter Stand hüftbreit im Türrahmen, linker Oberarm seitlich, Ellbogen knapp 90°, Unterarm senkrecht hinten am linken '
+        'Pfosten (Ellbogen 147 cm); rechter Arm hängt.',
+        {'O': 'Linker Fuß 40 cm vorn, der Oberkörper ist 15 cm durch den Rahmen geschoben und 10° nach rechts gedreht; halten, '
+              'Dehnung in Brust und vorderer Schulter.',
+         'D130': 'Langsam zurück in die Ausgangsposition.'},
+        'Unterarm am Rahmen.', 'Hohlkreuz.'),
+       seq_of(_DPS_KEYS), {'cam': [-2.9, -1.7, 1.90], 'target': [0.0, -0.05, 1.02], 'lens': 32}, props=dps_rahmen(),
+       soll={'A': {'ellbogenL': (86, 4), 'rumpf': (0, 3)},
+             'O': {'ellbogenL': (78, 5), 'rumpf': (0, 4)},
+             'Weg': {'knoechelL': ('A', 'O', (0, 40, 0))}})

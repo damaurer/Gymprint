@@ -1139,7 +1139,7 @@
   "motion": "a-donkey-calf-raises"
  },
  "ex-doorway-pectoral-stretch": {
-  "motion": "m-doorway-pec"
+  "motion": "a-doorway-pectoral-stretch"
  },
  "ex-double-kettlebell-alternating-hang-clean": {
   "motion": "a-double-kettlebell-alternating-hang-clean"
@@ -1172,7 +1172,7 @@
   "motion": "a-double-unders"
  },
  "ex-downward-dog": {
-  "motion": "m-downward-dog"
+  "motion": "a-downward-dog"
  },
  "ex-downward-facing-balance": {
   "motion": "a-downward-facing-balance"
@@ -1363,10 +1363,10 @@
   "motion": "m-tri-tate"
  },
  "ex-dynamic-back-stretch": {
-  "motion": "m-arm-swing-up"
+  "motion": "a-dynamic-back-stretch"
  },
  "ex-dynamic-chest-stretch": {
-  "motion": "m-chest-swing"
+  "motion": "a-dynamic-chest-stretch"
  },
  "ex-dynamic-planche": {
   "motion": "a-dynamic-planche"
@@ -1375,13 +1375,13 @@
   "motion": "a-dynamic-side-hold"
  },
  "ex-elbow-circles": {
-  "motion": "m-elbow-circles"
+  "motion": "a-elbow-circles"
  },
  "ex-elbow-to-knee": {
   "motion": "a-elbow-to-knee"
  },
  "ex-elbows-back": {
-  "motion": "m-elbows-back"
+  "motion": "a-elbows-back"
  },
  "ex-elbows-tucked-dumbbell-bench-press": {
   "motion": "a-elbows-tucked-dumbbell-bench-press"
