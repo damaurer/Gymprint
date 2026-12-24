@@ -190,6 +190,23 @@ def lowest():
     return float((co @ M[:3, :3].T + M[:3, 3])[:, 2].min())
 POINTS = {}
 LENGTHS = {}
+# "sole" (Meter): Die Bewegungsabläufe rechnen mit dem Sprunggelenk 8,8 cm über der Sohle, am Modell sind es 4,5 cm.
+# Der Fuß rückt um diese Strecke senkrecht zur eigenen Sohle nach unten, der Unterschenkel streckt sich bis dorthin.
+SOLE = EX.get('sole', 0.0)
+if SOLE:
+    for n_ in ('footL', 'footR'): arm.data.bones[n_].inherit_scale = 'NONE'
+def lower_soles(posed):
+    for s in 'LR':
+        shin, foot = 'shin' + s, 'foot' + s
+        turn = posed[foot].to_3x3() @ arm.data.bones[foot].matrix_local.to_3x3().inverted()
+        down = turn @ Vector((0, 0, -SOLE))
+        knee = posed[shin].translation.copy(); ankle = posed[foot].translation.copy()
+        old, new = ankle - knee, ankle + down - knee
+        aim = old.rotation_difference(new).to_matrix().to_4x4()
+        posed[shin] = (Matrix.Translation(knee) @ aim @ posed[shin].to_3x3().to_4x4()
+                       @ Matrix.Scale(new.length / old.length, 4, (0, 1, 0)))
+        posed[foot] = Matrix.Translation(down) @ posed[foot]
+    return posed
 def pose(phi, anchor):
     def solve(off):
         posed = {}
@@ -222,6 +239,7 @@ def pose(phi, anchor):
         ref = sum((arm.data.bones[n].tail_local for n in bones), Vector()) / len(bones)
         tv = Vector(target) if target else ref
         posed = solve(tv - cur + Vector((phi.get('dx', 0.0), phi.get('dy', 0.0), phi.get('dz', 0.0))))
+    if SOLE: posed = lower_soles(posed)
     def apply(posed):
         for n in order:
             pb = arm.pose.bones[n]; pb.matrix = posed[n]; bpy.context.view_layer.update()
