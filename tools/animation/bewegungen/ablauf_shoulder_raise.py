@@ -1226,3 +1226,55 @@ mv('ex-cable-rear-delt-fly', _CRF,
    props=kreuz_props(crf_pose(0.0), (1.42, 1.40), CRF_ROLLE_Y),
    soll={'A': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'rumpf': (0, 3)},
          'O': {'ellbogenR': (10, 2), 'griffR': {'xyz': (None, None, 141), 'tol': 3}, 'griffL': {'xyz': (None, None, 141), 'tol': 3}}})
+
+
+# ---------- #3254 Seitheben sitzend am Kabelzug ----------
+# Sitz am Ende der Flachbank (44 cm), linke Seite zum Kabelturm (40 cm neben der Bank), Rolle tief (10 cm) und 90 cm vor der
+# Bankkante: So läuft das Seil vor den Schienbeinen und Knien vorbei statt durch die Oberschenkel. Rechte Hand am
+# Einhandgriff vor den Knien (Arm 15° gebeugt), sie schwenkt im Bogen zur Seite bis auf Schulterhöhe; linke Hand auf dem
+# linken Oberschenkel. Arm 20° vor der Schulterebene.
+CSL_ROLLE = [0.545, -0.95, 0.10]
+CSL_ELB = 15.0
+CSL_HAND = (0.03, -0.53, 0.76)                             # Griff unten: zwischen den Knien, knapp darüber
+
+
+def csl_pose(e):
+    p = CX['seated_upright'](0.44, 0.12)
+    S = joint(p, 'upperarmR')
+    a = CX['_norm']([CSL_HAND[i] - S[i] for i in range(3)])
+    b = [-math.cos(math.radians(20.0)), -math.sin(math.radians(20.0)), 0.0]
+    w = math.acos(sum(a[i] * b[i] for i in range(3)))
+    d = [(math.sin((1 - e) * w) * a[i] + math.sin(e * w) * b[i]) / math.sin(w) for i in range(3)]
+    p = CX['fly_arm'](p, 'R', d, CSL_ELB, [-0.5, 0.6 * e, -1.0 + 0.6 * e])
+    k = joint(p, 'shinL')
+    return CX['hand_to'](p, 'L', [k[0], k[1] + 0.27, k[2] + 0.08], (1.0, 0.5, -0.2), hand=[-0.05, -1.0, -0.18])
+
+
+def csl_props():
+    from ablauf_carry import _grip
+    return (G.flachbank(0.0, 0.51) +
+            G.mit_seil(G.kabelturm(CSL_ROLLE, 'links', 'handR', last=1), round(math.dist(CSL_ROLLE, _grip(csl_pose(0.0), 'R')), 4)) +
+            [CX['d_griff']('R')])
+
+
+def csl_flaeche(h, sg, t=0.0):
+    """Links flach auf dem Oberschenkel; rechts unten zur Mitte, oben zum Boden."""
+    if sg < 0:
+        return [0.0, 0.0, -1.0]
+    e = min(1.0, max(0.0, -h[0]))
+    return [(1 - e), 0.0, -e - 0.3]
+
+
+griffseite.FLAECHE['cable-seated-lateral-raise'] = csl_flaeche
+_CSL, _CSL_KEYS = _updown(csl_pose, 24, 7, 51)
+mv('ex-cable-seated-lateral-raise', _CSL,
+   ('Sitz aufrecht am Ende der Flachbank, linke Seite zum Kabelturm, Füße flach, Knie 90°; Rolle tief vor den Füßen, das '
+    'Seil läuft vor den Schienbeinen zum Einhandgriff in der rechten Hand knapp über den Knien; Arm 15° gebeugt, linke '
+    'Hand auf dem Oberschenkel.',
+    {'O': 'Heben: rechter Arm im Bogen zur Seite bis auf Schulterhöhe, Handfläche nach unten; kurz halten.',
+     'D71': 'Langsam zurück vor die Knie senken.'},
+    'Rumpf aufrecht, linker Arm, Beine.', 'Seitneigung.'),
+   seq_of(_CSL_KEYS), {'cam': [-1.3, -3.2, 1.30], 'target': [0.0, -0.2, 0.75], 'lens': 32},
+   props=csl_props(),
+   soll={'A': {'ellbogenR': (15, 2), 'knieR': (90, 3), 'rumpf': (0, 3)},
+         'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 103), 'tol': 3}}})
