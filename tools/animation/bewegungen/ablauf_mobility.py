@@ -369,3 +369,58 @@ mv('ex-all-fours-quad-stretch', _AFQ,
    {'cam': [-2.1, 2.1, 1.05], 'target': [0.0, 0.0, 0.36], 'lens': 32, 'knoechel': (0.05, 0.03)},
    props=[G.matte((0.0, -0.1), 'y')],
    soll={'A': {'knieR': (90, 4), 'ellbogenL': (8, 8)}, 'O': {'knieR': (155, 4), 'becken_quer': (0, 3)}})
+
+
+# ---------- #3040 Fußkreisen ----------
+# Sitz auf dem Stuhl, rechter Knöchel auf dem linken Oberschenkel knapp hinter dem Knie, Fuß frei. Der Fuß läuft auf einem
+# Kegel um das Sprunggelenk (Großzehengelenk: Kreis Ø 12 cm), je 3 s zwei Kreise rechtsherum und zwei linksherum.
+ANC_W = 20.2
+
+
+def anc_sitz():
+    p = CX['body']((0.0, 0.0, 0.535), 0.0, head=6.0)
+    p = CX['ankle_to'](p, 'L', [0.10, -0.43, 0.088], pole=(0.0, -1.0, 0.3))
+    K = joint(p, 'shinL')
+    p = ankle_adg(p, 'R', joint(p, 'thighR'), [K[0] + 0.065, K[1] + 0.05, K[2] + 0.105], [-1.0, -0.35, 0.15])
+    k = joint(p, 'shinR')
+    p = mob_hand(p, 'R', [k[0] + 0.01, k[1] + 0.035, k[2] + 0.075], [-1.0, 0.3, 0.0], [0.15, -0.95, -0.3], [0.0, -0.15, -1.0])
+    a = joint(p, 'footR')
+    g = [a[i] + 0.30 * (k[i] - a[i]) for i in range(3)]
+    return mob_hand(p, 'L', [g[0], g[1] - 0.005, g[2] + 0.048], [1.0, 0.3, -0.2], [-0.45, -0.85, -0.25], [0.0, -0.3, -1.0])
+
+
+ANC_SITZ = anc_sitz()
+
+
+def anc_pose(phi, amp=1.0):
+    """phi: 0 Zehen oben (zum Schienbein), 90 außen, 180 unten, 270 innen."""
+    import numpy as np
+    p = dict(ANC_SITZ)
+    schaft = np.array(joint(p, 'footR')) - np.array(joint(p, 'shinR'))
+    schaft /= np.linalg.norm(schaft)
+    d0 = np.array([0.22, -1.0, 0.08])
+    d0 /= np.linalg.norm(d0)
+    hoch = -schaft + (schaft @ d0) * d0
+    hoch /= np.linalg.norm(hoch)
+    aussen = -np.cross(d0, -hoch)                            # Zehen × Sohle = Innenseite
+    a, w = math.radians(phi), math.radians(ANC_W * amp)
+    d = math.cos(w) * d0 + math.sin(w) * (math.cos(a) * hoch + math.sin(a) * aussen)
+    return mob_fuss(p, 'R', d, -hoch)
+
+
+def anc_keys():
+    keys = [(f, 'A' if f == 0 else 'R%d' % f, anc_pose(f * 10.0)) for f in range(0, 72, 4)]
+    keys += [(72, 'W', anc_pose(0.0))] + [(72 + f, 'L%d' % f, anc_pose(-f * 10.0)) for f in range(4, 72, 4)]
+    return timed(keys, 144)
+
+
+_ANC, _ANC_KEYS = anc_keys()
+mv('ex-ankle-circles', _ANC,
+   ('Sitz auf dem Stuhl, linker Fuß flach; rechter Knöchel über dem linken Knie, Fuß frei; Hände locker auf dem rechten '
+    'Knie und Unterschenkel.',
+    {'R12': 'Zwei große Kreise nur aus dem Sprunggelenk: Zehen hoch, außen, unten, innen.',
+     'L12': 'Dann zwei Kreise in die andere Richtung.'},
+    'Unterschenkel.', 'Kreisen aus dem Knie.'),
+   seq_of(_ANC_KEYS),
+   {'cam': [0.35, -3.0, 0.75], 'target': [0.0, 0.0, 0.66], 'lens': 32}, props=G.stuhl_vorn((0.0, 0.17)),
+   soll={'A': {'knieL': (90, 6), 'rumpf': (0, 4)}})
