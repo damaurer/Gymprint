@@ -43,8 +43,22 @@ def ohne_via(seq):
     return out
 
 
+def standbild(m):
+    """Bild, in dem der Körper am weitesten von der ersten Pose entfernt ist: Dort zeigt das Standbild die Übung am besten."""
+    def lage(n):
+        r = fk(m['poses'][n], ROOT0)
+        return [v for b in sorted(r) for v in r[b][1]]
+    start, bild, best = lage(m['seq'][0][0]), 0, (0.0, 0)
+    for _, b, bilder in m['seq']:
+        bild += bilder
+        weite = round(math.dist(start, lage(b)), 3)
+        if weite > best[0] + 0.02:                       # bei gleich weiten Posen die erste
+            best = (weite, bild)
+    return best[1]
+
+
 def schleifen(m):
-    """Neue Bewegung mit Sohle, Bildausschnitt und Fluss."""
+    """Neue Bewegung mit Sohle, Bildausschnitt, Fluss und Standbild."""
     m = {**m, 'poses': {k: dict(p) for k, p in m['poses'].items()}}
     beine_gerade(m)
     m['sole'] = SOHLE
@@ -52,6 +66,7 @@ def schleifen(m):
     if len(m['poses']) > DICHT and not m.get('fluss'):
         rund = m['seq'][0][0] == m['seq'][-1][1]
         m['seq'] = ohne_via(m['seq'])
+        m['standbild'] = min(standbild(m), sum(s[2] for s in m['seq']) - 1)
         m['fluss'] = 'rund' if rund else True            # rund: Der Clip läuft auch über den Schleifenpunkt hinweg weiter
     if not m.get('fluss'):
         m['fluss'] = 'kurz'                              # Halt an jeder Pose, aber jeder Knochen dreht auf dem kurzen Weg
