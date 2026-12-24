@@ -4750,3 +4750,65 @@ aok_mv('ex-lunge-with-twist-stretch', _H3130,
        seq_of(_H3130_KEYS), {'cam': [-1.9, -3.4, 1.00], 'target': [0.0, -0.30, 0.80], 'lens': 32},
        soll={'S': {'knieL': (90, 5), 'knieR': (90, 6), 'rumpf': (0, 3)}, 'O': {'knieL': (90, 5), 'knieR': (90, 6)},
              'Weg': {'knoechelL': ('A', 'O', (0, 90, 0))}})
+
+
+# ---------- #3131 Leistendehnung liegend mit gebeugtem Bein ----------
+# Rückenlage. Der rechte Fuß gleitet über die Matte neben das linke Knie (rechtes Knie 45 cm hoch), dann sinkt das Knie nach außen
+# auf 15 cm; die Fußsohle liegt innen am linken Knie, die rechte Hand drückt innen auf den Oberschenkel.
+def h3131_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = KF['supine'](0.0)
+    H = np.array(joint(p, 'thighL'))
+    v = np.array([0.03, 0.0, 0.085 - H[2]])
+    v[1] = -math.sqrt(CBS_BEIN_L ** 2 - v[0] ** 2 - v[2] ** 2)
+    p = aok_bein(p, 'L', H + v, (0.0, 0.0, 1.0))
+    p = mob_fuss(p, 'L', [0.10, -0.35, 0.90], [0.0, -1.0, -0.3])
+    KL = np.array(joint(p, 'shinL'))
+    H = np.array(joint(p, 'thighR'))
+    g = min(1.0, e / 0.6)                                         # Fuß heranziehen
+    g = g * g * (3 - 2 * g)
+    k = min(1.0, max(0.0, (e - 0.38) / 0.62))                     # Knie nach außen sinken
+    k = k * k * (3 - 2 * k)
+    an = np.array([H[0] - 0.03, H[1] - math.sqrt(WDW_BEIN ** 2 - 0.0009 - (H[2] - 0.085) ** 2), 0.085])
+    zu = np.array([KL[0] - 0.135 + 0.03 * k, KL[1] + 0.03, 0.088 - 0.018 * k])
+    F = (1 - g) * an + g * zu
+
+    def bein(phi):
+        return aok_bein(p, 'R', F, (-math.cos(math.radians(phi)), 0.0, math.sin(math.radians(phi))))
+    if k:
+        phi1 = _bis(lambda f: joint(bein(f), 'shinR')[2] - 0.15, 0.0, 85.0)
+        q = bein(90.0 + (phi1 - 90.0) * k)
+    else:
+        q = bein(90.0)
+    w = min(1.0, g / 0.5)
+    zeh = (1 - w) * np.array([-0.10, -0.35, 0.90]) + w * np.array([0.05, -1.0, -0.15 + 0.15 * k])
+    soh = (1 - w) * np.array([0.0, -1.0, -0.3]) + w * np.array([math.sin(math.radians(80 * k)), 0.0, -math.cos(math.radians(80 * k))])
+    p = mob_fuss(q, 'R', zeh, soh)
+    H, K = np.array(joint(p, 'thighR')), np.array(joint(p, 'shinR'))
+    t = (K - H) / np.linalg.norm(K - H)
+    innen = np.array([math.sin(math.radians(70 * (1 - k))), 0.0, math.cos(math.radians(70 * (1 - k)))])
+    innen -= (innen @ t) * t
+    innen /= np.linalg.norm(innen)
+    S = np.array(joint(p, 'upperarmR'))
+    lage = np.array([S[0] - 0.10, S[1] - 0.56, 0.05])
+    druck = H + H3131_AUF * (K - H) + 0.093 * innen
+    b = max(0.0, min(1.0, (e - 0.30) / 0.70))
+    b = b * b * (3 - 2 * b)
+    ziel = (1 - b) * lage + b * druck + np.array([0.0, 0.0, 0.10 * math.sin(math.pi * b)])
+    p = aok_arm(p, 'R', ziel, (1 - b) * np.array([-0.12, -1.0, -0.05]) + b * t,
+                (1 - b) * np.array([0.0, 0.0, -1.0]) - b * innen, (-1.0, 0.3, 0.35))
+    S = joint(p, 'upperarmL')
+    return aok_arm(p, 'L', [S[0] + 0.10, S[1] - 0.56, 0.05], (0.12, -1.0, -0.05), (0.0, 0.0, -1.0), (1.0, 0.1, 0.0))
+
+
+H3131_AUF = 0.52
+_H3131, _H3131_KEYS = aok_halten(h3131_pose)
+aok_mv('ex-lying-bent-leg-groin', _H3131,
+       ('Rückenlage auf der Matte, Beine gestreckt, Arme neben dem Körper.',
+        {'U18': 'Der rechte Fuß gleitet neben das linke Knie, das rechte Knie steht 45 cm hoch.',
+         'O': 'Das rechte Knie sinkt nach außen auf 15 cm, die rechte Hand drückt sanft; halten, Dehnung innen rechts.',
+         'D132': 'Knie wieder hoch, Bein langsam ausstrecken.'},
+        'Becken gerade.', 'Becken dreht.'),
+       seq_of(_H3131_KEYS), {'cam': [-0.12, -1.35, 2.90], 'target': [-0.08, -0.47, 0.10], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')], soll={'A': {'knieR': (0, 5), 'knieL': (0, 4)}, 'O': {'knieL': (0, 4)}, 'Weg': {'knieR': ('A', 'O', (None, None, 6))}})
