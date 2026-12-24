@@ -2968,3 +2968,65 @@ mv('ex-lateral-raises', _LRS,
    soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}, 'ellbogenR': (15, 2)},
          'O': {'griffR': {'xyz': (-76, None, 138), 'tol': 2}, 'griffL': {'xyz': (76, None, 138), 'tol': 2},
                'ellbogenR': (15, 2)}})
+
+
+# ---------- #3297 Seitheben in Frontheben im Wechsel ----------
+# Stand hüftbreit, zwei 5-kg-Kurzhanteln, Ellbogen 10°. Ein Durchgang 6,0 s: seitlich hoch bis auf Schulterhöhe (Griffe
+# 141 cm), waagrecht nach vorn schwenken (Hände 30 cm auseinander), vorn senken; dann vorn hoch, zur Seite schwenken,
+# seitlich senken, jeder Weg 1,0 s. Die Handflächen zeigen unten zum Körper, auf Schulterhöhe immer nach unten.
+LFR_OBEN, LFR_SEITE, LFR_VORN = 86.7, (10.0, 12.0), (17.0, 83.5, 91.5)   # Winkel aus der Senkrechten, Schwenk
+
+
+def lfr_flaeche(h, sg, t=0.0):
+    k = math.hypot(h[0], h[1])
+    return [h[2] * h[0] / k, h[2] * h[1] / k, -k]
+
+
+def lfr_pose(w, az, vorn):
+    """w Grad aus der Senkrechten, az = Schwenk (0 seitlich, 90 vorn), vorn = 0 … 1 für die Lage der Ellbogen."""
+    p, a, b = srh_stand(), math.radians(w), math.radians(az)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        aus = [sx * math.cos(b), -math.sin(b)]
+        seite = [math.cos(a) * aus[0], math.cos(a) * aus[1], math.sin(a)]
+        front = [sx * 0.8, math.cos(a), 0.3 * math.sin(a)]
+        p = CA['arm_exact'](p, sd, [S[0] + FPS_R * math.sin(a) * aus[0], S[1] + FPS_R * math.sin(a) * aus[1],
+                                    S[2] - FPS_R * math.cos(a)],
+                            [seite[i] + (front[i] - seite[i]) * vorn for i in range(3)])
+        p = srh_hand(p, sd, lfr_flaeche)
+    return p
+
+
+def lfr_weg(f):
+    """Pose im Bild f der ersten Hälfte: seitlich hoch, nach vorn, vorn senken."""
+    e = 0.5 - 0.5 * math.cos(math.pi * (f % 24) / 24) if f < 72 else 1.0
+    if f < 24:
+        return lfr_pose(LFR_SEITE[0] + (LFR_OBEN - LFR_SEITE[0]) * e, LFR_SEITE[1], 0.0)
+    if f < 48:
+        return lfr_pose(LFR_OBEN, LFR_SEITE[1] + (LFR_VORN[2] - LFR_SEITE[1]) * e, e)
+    return lfr_pose(LFR_OBEN + (LFR_VORN[0] - LFR_OBEN) * e, LFR_VORN[2] + (LFR_VORN[1] - LFR_VORN[2]) * e, 1.0)
+
+
+def lfr_keys():
+    namen = {0: 'A', 24: 'OS', 48: 'OV', 72: 'B', 96: 'PV', 120: 'PS'}
+    return timed([(f, namen.get(f, 'U%d' % f), lfr_weg(f if f <= 72 else 144 - f)) for f in range(0, 144, 4)], 144)
+
+
+_LFR, _LFR_KEYS = lfr_keys()
+griffseite.FLAECHE['lateral-to-front-raises'] = lfr_flaeche
+mv('ex-lateral-to-front-raises', _LFR,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 5-kg-Kurzhanteln neben den Oberschenkeln, '
+    'Ellbogen leicht gebeugt, Handflächen zum Körper.',
+    {'OS': 'Seitlich hoch: Arme zur Seite bis auf Schulterhöhe (141 cm), Handflächen nach unten.',
+     'OV': 'Auf Schulterhöhe nach vorn schwenken, bis die Hände 30 cm auseinander vor den Schultern stehen.',
+     'B': 'Vorn senken bis vor die Oberschenkel.',
+     'PV': 'Vorn wieder hoch bis auf Schulterhöhe.',
+     'PS': 'Auf Schulterhöhe zur Seite schwenken, dann seitlich senken.'},
+    'Rumpf.',
+    'Schwung.'),
+   seq_of(_LFR_KEYS), {'cam': [-2.62, -2.62, 1.30], 'target': [0.0, -0.10, 0.98], 'lens': 32},
+   props=srh_db('L', 0.26, 0.065, 0.045) + srh_db('R', 0.26, 0.065, 0.045),
+   soll={'A': {'ellbogenR': (10, 2), 'griffR': {'xyz': (None, None, 85), 'tol': 2}},
+         'OS': {'griffR': {'xyz': (-76, None, 141), 'tol': 2}, 'griffL': {'xyz': (76, None, 141), 'tol': 2}},
+         'OV': {'griffR': {'xyz': (-15, None, 141), 'tol': 2}, 'griffL': {'xyz': (15, None, 141), 'tol': 2}},
+         'B': {'griffR': {'xyz': (-18.5, None, 87), 'tol': 2}, 'ellbogenR': (10, 2)}})

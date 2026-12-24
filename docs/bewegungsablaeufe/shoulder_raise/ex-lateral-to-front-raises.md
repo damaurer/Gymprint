@@ -8,22 +8,22 @@ Seitheben in Frontheben im Wechsel: seitlich hoch, auf Schulterhöhe nach vorn s
 
 ## Gerät und Aufbau
 
-Zwei [Kurzhanteln](../geraete/kurzhantel.md).
+Zwei [Kurzhanteln](../geraete/kurzhantel.md) 5 kg.
 
 ## Ausgangsposition
 
-Wie [Seitheben in Frontheben](ex-side-laterals-to-front-raise.md).
+Wie [Seitheben in Frontheben](ex-side-laterals-to-front-raise.md): Hanteln neben den Oberschenkeln, Ellbogen 10° gebeugt, Handflächen zum Körper; auf Schulterhöhe zeigen sie nach unten.
 
 ## Ablauf (ein Durchgang 6,0 s)
 
-1. **Seitlich hoch, nach vorn, senken (0,0–3,0 s).**
-2. **Vorn hoch, zur Seite, senken (3,0–6,0 s).**
+1. **Seitlich hoch, nach vorn, senken (0,0–3,0 s):** je 1,0 s; vorn stehen die Hände 30 cm auseinander.
+2. **Vorn hoch, zur Seite, senken (3,0–6,0 s):** derselbe Weg zurück.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 80 cm | 141 cm | Viertelkreise und Schwenk |
+| Hanteln | 85 cm neben, 87 cm vor den Oberschenkeln | 141 cm | Viertelkreise und waagrechter Schwenk |
 
 ## Bleibt ruhig
 
