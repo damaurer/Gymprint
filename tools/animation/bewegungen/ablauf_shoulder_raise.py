@@ -1323,3 +1323,56 @@ mv('ex-cable-shrugs', _CSH,
    seq_of(_CSH_KEYS), {'cam': [-1.3, -3.1, 1.60], 'target': [0.25, 0.0, 1.00], 'lens': 32},
    props=csh_props(),
    soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}})
+
+
+# ---------- #3256 Y-Heben am Kabelzug ----------
+# Mittig im Doppelkabelzug, Rollen tief (10 cm) und 40 cm vor der Schulterlinie, Seile gekreuzt: linke Hand am rechten Seil,
+# rechte am linken (Einhandgriffe). Gestreckte Arme vor der Hüfte gekreuzt (linker vorn, Griffe 90 cm); sie heben auf
+# schrägen Bögen vor dem Körper nach oben außen in ein Y (Griffe 180 cm), die Daumen drehen dabei nach oben.
+CYR_ROLLE_Y = -0.40
+CYR_X, CYR_Y, CYR_AUS = 0.08, {'L': -0.31, 'R': -0.20}, 42.0
+
+
+def cyr_dirs(p, sd):
+    """Armrichtungen unten (gekreuzt) und oben (Griff 180 cm, Y)."""
+    sx = 1 if sd == 'L' else -1
+    S, L = joint(p, 'upperarm' + sd), CA['_arm_len'](sd)
+    x, y = -sx * CYR_X - S[0], CYR_Y[sd] - S[1]
+    a = [x, y, -math.sqrt(L * L - x * x - y * y)]
+    h = 1.80 - S[2]
+    q = math.sqrt(L * L - h * h)
+    w = math.radians(CYR_AUS)
+    return CX['_norm'](a), CX['_norm']([sx * q * math.cos(w), -q * math.sin(w), h])
+
+
+def cyr_flaeche(h, sg, t=0.0):
+    """Unten zum Körper, über die Körpermitte gedreht, oben nach vorn innen (Daumen oben)."""
+    import numpy as np
+    e = min(1.0, max(0.0, (h[2] + 0.85) / 1.45))
+    w = math.radians(10.0 + 130.0 * e)
+    return np.array([sg * math.sin(w), math.cos(w), 0.0])
+
+
+def cyr_pose(e):
+    p = srh_stand()
+    for sd, sg in (('L', -1), ('R', 1)):
+        a, b = cyr_dirs(p, sd)
+        w = math.acos(sum(a[i] * b[i] for i in range(3)))
+        d = CX['_norm']([(math.sin((1 - e) * w) * a[i] + math.sin(e * w) * b[i]) / math.sin(w) for i in range(3)])
+        p = srh_arm(p, sd, d, cyr_flaeche(d, sg))
+    return p
+
+
+griffseite.FLAECHE['cable-y-raise'] = cyr_flaeche
+_CYR, _CYR_KEYS = _updown(cyr_pose, 24, 10, 48)
+mv('ex-cable-y-raise', _CYR,
+   ('Stand mittig zwischen zwei Kabeltürmen, Füße hüftbreit, Knie locker, Rumpf aufrecht; Rollen tief, 40 cm vor der '
+    'Schulterlinie. Linke Hand am rechten Seil, rechte am linken, Einhandgriffe; Arme gestreckt vor der Hüfte gekreuzt, '
+    'Handflächen zum Körper.',
+    {'O': 'Heben: Arme gestreckt schräg nach oben außen in ein Y, Daumen drehen nach oben; kurz halten.',
+     'D74': 'Langsam auf demselben Weg senken, bis die Hände wieder gekreuzt sind.'},
+    'Rumpf, Rippen unten.', 'Hohlkreuz.'),
+   seq_of(_CYR_KEYS), {'cam': [-0.6, -3.7, 1.40], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+   props=kreuz_props(cyr_pose(0.0), (0.12, 0.10), CYR_ROLLE_Y, last=1),
+   soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
+         'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 180), 'tol': 3}, 'griffL': {'xyz': (None, None, 180), 'tol': 3}}})

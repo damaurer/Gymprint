@@ -721,7 +721,7 @@
   "motion": "m-wrist-curl-seated"
  },
  "ex-cable-y-raise": {
-  "motion": "m-cable-y-raise"
+  "motion": "a-cable-y-raise"
  },
  "ex-cablecrunch": {
   "motion": "a-cablecrunch"
