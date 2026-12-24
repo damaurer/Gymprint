@@ -5999,3 +5999,54 @@ aok_mv('ex-pelvic-tilt-into-bridge', _H3155,
        seq_of(_H3155_KEYS), {'cam': [-3.1, -0.5, 0.60], 'target': [0.0, -0.5, 0.25], 'lens': 38},
        props=[G.matte((0.0, -0.45), 'y')],
        soll={'A': {'knieR': (90, 3), 'knieL': (90, 3)}, 'O': {'hueftR': (None, None, 30)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3156 Faszienrolle Wadenbeinmuskulatur ----------
+# Stütz rücklings wie #3060, Becken nach rechts gerollt, das rechte Bein liegt gestreckt mit der Außenseite des Unterschenkels
+# auf der Rolle, der linke Fuß steht. Der Körper schiebt sich 46 cm nach hinten; die Rolle rollt halb so weit mit und wandert
+# so 23 cm von unter dem Knie bis über den Außenknöchel.
+H3156_WEG, H3156_X = 0.46, -0.15
+
+
+def h3156_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    y = H3156_WEG * (e - 0.5)
+    haende = {'L': np.array([0.21, 0.48, 0.033]), 'R': np.array([-0.25, 0.48, 0.033])}
+    arm = CX['_blen']('upperarmR') + CX['_blen']('forearmR') - 2e-4
+
+    def rumpf(lean):
+        p = CX['body']((0.0, y, 0.215), lean, head=-10.0)
+        return turn(turn(p, ['root'], -24.0, 'y'), ['spine'], -10.0, 'y')
+    p = rumpf(_bis(lambda x: max(np.linalg.norm(np.array(joint(rumpf(x), 'upperarm' + sd)) - haende[sd]) for sd in 'LR') - arm, -75.0, -15.0))
+    ry = y - 0.55 - 0.5 * H3156_WEG * e
+    H = np.array(joint(p, 'thighR'))
+    z = 2 * CSM_R + 0.048 - 0.012 * e                               # Mitte des Unterschenkels über der Rolle
+    v = np.array([H3156_X - H[0], ry - H[1], z - H[2]])
+    p = aok_bein(p, 'R', H + 0.8495 * v / np.linalg.norm(v), (-1.0, 0.0, 0.25), 15.0)
+    p = aok_bein(p, 'L', (0.17, -0.56, 0.088), (0.25, -0.3, 1.0))
+    p = mob_fuss(p, 'L', [0.15, -1.0, -0.15], [0.0, -0.15, -1.0])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, haende[sd], (sx * 0.35, 1.0, -0.10), (0.0, 0.0, -1.0), (sx * 0.3, 1.0, 0.0), bis=0.0)
+    w = ry / CSM_R
+    pts = {'RO': (H3156_X, ry, CSM_R)}
+    for k in range(6):
+        a = w + k * math.pi / 3
+        pts['R%d' % k] = (H3156_X, ry - CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    for n, q in pts.items():
+        p.update({n + c: round(float(q[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+_H3156, _H3156_KEYS = _updown(h3156_pose, 48, 0, 48)
+aok_mv('ex-peroneals-smr', _H3156,
+       ('Stütz rücklings, Hände hinter dem Körper, Becken nach rechts gerollt; die Außenseite des rechten Unterschenkels liegt '
+        'knapp unter dem Knie auf der Faszienrolle, der linke Fuß steht daneben.',
+        {'O': 'Der Körper schiebt sich nach hinten, die Rolle wandert bis über den Außenknöchel.',
+         'D77': 'Zurück, bis die Rolle wieder unter dem Knie liegt.'},
+        'Rumpf fest, Hände und linker Fuß am Platz, rechtes Bein gestreckt.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3156_KEYS), {'cam': [-2.8, -1.5, 0.75], 'target': [0.0, -0.25, 0.30], 'lens': 36},
+       props=[G.matte((0.0, -0.15), laengs='y')] + csm_rolle(), ground='clamp',
+       soll={'A': {'knieR': (0, 8), 'ellbogenR': (8, 9), 'ellbogenL': (8, 9)}, 'O': {'knieR': (0, 8), 'ellbogenR': (8, 9), 'ellbogenL': (8, 9)},
+             'Weg': {'hueftR': ('A', 'O', (0, -46, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
