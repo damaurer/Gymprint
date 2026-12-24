@@ -10,7 +10,7 @@ import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /**
- * Chat-Historie des KI-Trainers (ADR 0123): frühere Konversationen öffnen und weiterführen, einzeln oder alle löschen,
+ * Chat-Historie des KI-Trainers (ADR 0124): frühere Konversationen öffnen und weiterführen, einzeln oder alle löschen,
  * einen neuen Chat beginnen. Lesen geht auch offline (Spiegel), Löschen nur online. Schließt mit `true`, wenn der Chat
  * eine andere Konversation zeigt.
  */

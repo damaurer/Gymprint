@@ -281,7 +281,7 @@ describe('Coach', () => {
     expect(coach.deleteConversation).toHaveBeenCalledWith('c1');
   });
 
-  it('starts a new chat and offers the history (ADR 0123)', async () => {
+  it('starts a new chat and offers the history (ADR 0124)', async () => {
     const { coach } = await setup([QUESTION, ANSWER]);
     expect(screen.getByRole('button', { name: 'Chat-Verlauf' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Neuer Chat' }));

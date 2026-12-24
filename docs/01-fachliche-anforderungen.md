@@ -342,7 +342,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-AI-07 | Jede Aktion des Trainers wird im Chat als Chip angezeigt (z. B. „Trainingsplan erstellt", „Trainingsverlauf gelesen"), inklusive Erfolg oder Fehler. | M | Ü |
 | FA-AI-08 | Antworten erscheinen fortlaufend (gestreamt), während sie entstehen. | M | Ü |
 | FA-AI-09 | Die Verarbeitung läuft auf dem Server weiter, auch wenn der Sportler die Seite wechselt oder die App schließt. Ist die Antwort fertig, erscheint ein Hinweis in der App oder eine Push-Benachrichtigung. | M | V |
-| FA-AI-10 | Konversationen werden gespeichert, sind auf allen Geräten sichtbar und können einzeln oder alle gelöscht werden. Beim Öffnen der App beginnt ein neuer Chat; frühere stehen im Chat-Verlauf und lassen sich dort öffnen und weiterführen (ADR 0123). | M | V |
+| FA-AI-10 | Konversationen werden gespeichert, sind auf allen Geräten sichtbar und können einzeln oder alle gelöscht werden. Beim Öffnen der App beginnt ein neuer Chat; frühere stehen im Chat-Verlauf und lassen sich dort öffnen und weiterführen (ADR 0124). | M | V |
 | FA-AI-11 | Schnellaktionen: „Plan analysieren", „Trainingstipp", „Regeneration", „Neuer Plan". | M | Ü |
 | FA-AI-12 | Spracheingabe über das Mikrofon in Chat und Erstgespräch. Die Umwandlung in Text erfolgt mit demselben Whisper-Modell auf dem Gerät wie bei den Sprachbefehlen; der erkannte Text erscheint im Eingabefeld und wird erst nach Absenden verarbeitet. | S | Ü |
 | FA-AI-13 | Statusanzeige des Trainers in der Navigation: blau = arbeitet, rot = Fehler, gelb = Aktion erforderlich. | M | Ü |

@@ -2,7 +2,7 @@
 
 // Chat des KI-Trainers (docs/04 §5.11): Verlauf über die volle Breite, Eingabe fest am unteren Rand über der
 // Tastatur. Der Chat ist genau so hoch wie der sichtbare Platz und scrollt nur den Verlauf; die Eingabe springt
-// nicht mit, wenn Antworten wachsen (ADR 0123). Oben: Lage des Chats im Dokument (--coach-top, gemessen), unten:
+// nicht mit, wenn Antworten wachsen (ADR 0124). Oben: Lage des Chats im Dokument (--coach-top, gemessen), unten:
 // Navigation samt Abstand des Inhalts oder Tastatur (--gp-keyboard-inset aus visualViewport), was höher ist.
 
 :host {

@@ -576,7 +576,7 @@ test.describe('Aktives Training', () => {
     await other.close();
   });
 
-  test('öffnet den KI-Trainer im Training als Sheet, das Training läuft weiter (ADR 0123)', async ({
+  test('öffnet den KI-Trainer im Training als Sheet, das Training läuft weiter (ADR 0124)', async ({
     browser,
   }, info) => {
     const { page } = await person(browser, info);

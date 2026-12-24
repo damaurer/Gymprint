@@ -281,7 +281,7 @@ Der Trainer stellt keine medizinischen Diagnosen und erfindet keine Daten. Er ve
 
 ### A9.3 Hintergrundverarbeitung
 
-Die Antwort entsteht auf dem Server. Man kann den Chat verlassen oder die App schließen. Ist die Antwort fertig, erscheint in der App ein Hinweis „KI hat geantwortet" bzw. eine Push-Benachrichtigung. Der Verlauf ist auf allen Geräten sichtbar. Beim Öffnen der App beginnt ein neuer Chat, frühere stehen im „Chat-Verlauf“ (ADR 0123); dort löscht man einzelne Chats oder den gesamten Verlauf.
+Die Antwort entsteht auf dem Server. Man kann den Chat verlassen oder die App schließen. Ist die Antwort fertig, erscheint in der App ein Hinweis „KI hat geantwortet" bzw. eine Push-Benachrichtigung. Der Verlauf ist auf allen Geräten sichtbar. Beim Öffnen der App beginnt ein neuer Chat, frühere stehen im „Chat-Verlauf“ (ADR 0124); dort löscht man einzelne Chats oder den gesamten Verlauf.
 
 ### A9.4 Grenzen
 

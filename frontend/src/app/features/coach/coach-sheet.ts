@@ -4,7 +4,7 @@ import { SheetRef } from '../../shared/ui/sheet/sheet-ref';
 import { CoachChat } from './coach-chat';
 
 /**
- * Chat des KI-Trainers als Sheet (ADR 0123): im Vollbild-Training ohne Navigation, damit man fragen kann, ohne das
+ * Chat des KI-Trainers als Sheet (ADR 0124): im Vollbild-Training ohne Navigation, damit man fragen kann, ohne das
  * Training zu verlassen. Derselbe {@link CoachChat} wie auf der Seite, fast über die ganze Höhe.
  */
 @Component({

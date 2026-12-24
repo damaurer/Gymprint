@@ -228,7 +228,7 @@ export class CoachService {
   private readonly fresh = signal(crypto.randomUUID());
   /**
    * Gewählte Konversation. Beim Öffnen der App leer: der Chat beginnt neu, frühere Gespräche stehen in der
-   * {@link history} (ADR 0123). Gesetzt beim Senden, beim Öffnen aus der Historie und beim Verfolgen eines Laufs.
+   * {@link history} (ADR 0124). Gesetzt beim Senden, beim Öffnen aus der Historie und beim Verfolgen eines Laufs.
    */
   private readonly selected = signal<string | null>(null);
   private readonly runState = signal<LiveRun | null>(null);
@@ -246,7 +246,7 @@ export class CoachService {
   private quotaTimer?: ReturnType<typeof setTimeout>;
   private started = false;
 
-  /** Aktuelle Konversation: die gewählte, sonst eine neue (ADR 0123). */
+  /** Aktuelle Konversation: die gewählte, sonst eine neue (ADR 0124). */
   readonly conversationId = computed(() => this.selected() ?? this.fresh());
 
   /** Chat-Historie: frühere Konversationen des Chats, zuletzt aktive zuerst (ohne Erstgespräche). */

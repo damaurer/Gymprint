@@ -385,7 +385,7 @@ export class CoachChat {
     await this.router.navigate(ids.length === 1 ? ['/plans', ids[0]] : ['/plans']);
   }
 
-  /** Chat-Historie (ADR 0123): Sheet erst beim Öffnen laden. */
+  /** Chat-Historie (ADR 0124): Sheet erst beim Öffnen laden. */
   protected async openHistory(): Promise<void> {
     const { CoachHistorySheet } = await import('./coach-history-sheet');
     const switched = await this.sheets.open<boolean>(CoachHistorySheet, {

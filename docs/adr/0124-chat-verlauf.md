@@ -1,4 +1,4 @@
-# ADR 0123: KI-Chat beginnt beim Öffnen der App neu, Chat-Verlauf, feste Eingabe, Chat im Training
+# ADR 0124: KI-Chat beginnt beim Öffnen der App neu, Chat-Verlauf, feste Eingabe, Chat im Training
 
 - Status: angenommen
 - Datum: 24.12.2026

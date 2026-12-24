@@ -1345,7 +1345,7 @@ export class Training {
     });
   }
 
-  /** KI-Trainer aus dem Training (ADR 0123): der Chat als Sheet, erst beim Öffnen geladen. */
+  /** KI-Trainer aus dem Training (ADR 0124): der Chat als Sheet, erst beim Öffnen geladen. */
   protected async openCoach(): Promise<void> {
     const { CoachSheet } = await import('../coach/coach-sheet');
     this.sheets.open(CoachSheet, { label: this.t('coach.sheet.label') });

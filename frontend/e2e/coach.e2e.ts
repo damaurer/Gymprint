@@ -170,7 +170,7 @@ test.describe('KI-Trainer', () => {
     await expect(page.locator('gp-markdown').getByText('Fertig.')).toBeVisible();
   });
 
-  test('beginnt nach dem Öffnen der App mit einem leeren Chat und bietet den Verlauf an (ADR 0123)', async ({
+  test('beginnt nach dem Öffnen der App mit einem leeren Chat und bietet den Verlauf an (ADR 0124)', async ({
     page,
   }) => {
     await fakeCoach(page, [
