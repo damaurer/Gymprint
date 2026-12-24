@@ -3496,3 +3496,52 @@ aok_mv('ex-hip-circles-prone', _H3105,
        props=[G.matte((0.0, 0.0), 'y')],
        soll={'A': {'knieR': (90, 4)}, 'V0': {'knieR': (90, 2), 'abduktionR': (84, 5)}, 'V27': {'knieR': (90, 2)},
              'Weg': {'knieR': ('V0', 'V27', (None, 0, -33))}})
+
+
+# ---------- #3106 Hüftkreisen im Stand ----------
+# Stand, Füße 40 cm auseinander, Hände an den Hüften. Das Becken kreist waagrecht mit 8 cm Halbmesser, der Rumpf neigt sich
+# dagegen, sodass Schultern und Kopf über den Füßen bleiben. Zwei Kreise rechtsherum, zwei linksherum; dazwischen läuft das
+# Becken durch die Mitte.
+H3106_QUER = 0.20 - abs(joint(CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0), 'thighL')[0])      # Fuß außerhalb der Hüfte
+H3106_LANG = CX['_blen']('thighR') + CX['_blen']('shinR')
+H3106_Z = 0.088 + math.sqrt((H3106_LANG * math.cos(math.radians(5.0))) ** 2 - H3106_QUER ** 2)
+H3106_TIEF = H3106_Z - 0.088 - math.sqrt((H3106_LANG - 0.0005) ** 2 - (H3106_QUER + 0.08) ** 2)       # so reicht das ferne Bein
+
+
+def h3106_pose(r, w):
+    """r: Halbmesser (m); w: Winkel (0 vorn, 90° rechts)."""
+    import numpy as np
+    from ablauf_lib import turn_about
+    x, y, z = -r * math.sin(w), -r * math.cos(w), H3106_Z - H3106_TIEF * r / 0.08
+    p = CX['body']((x, y, z), 0.0, head=0.0)
+    S0 = np.array(joint(p, 'spine'))
+    S = (np.array(joint(p, 'upperarmL')) + np.array(joint(p, 'upperarmR'))) / 2
+    von, nach = S - S0, S - np.array([x, y, 0.0]) - S0
+    ax, w_ = np.cross(von, nach), math.degrees(math.acos(float(von @ nach) / np.linalg.norm(von) / np.linalg.norm(nach)))
+    if w_ > 0.01:
+        p = turn_about(p, ['spine', 'chest', 'upperchest', 'clavL', 'clavR'], list(ax), w_)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, [sx * 0.20, 0.0, 0.088], (sx * 0.12, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.10, -0.989, -0.148])
+    return LU['hands_on_hips'](p)
+
+
+def h3106_keys():
+    def at(f):                                    # f: 0 bis 72, zwei Kreise mit sanftem Weg aus der Mitte und zurück
+        u = min(1.0, f / 12.0, (72 - f) / 12.0)
+        return 0.08 * (0.5 - 0.5 * math.cos(math.pi * u)), 4 * math.pi * f / 72.0
+    keys = [(f, 'A' if f == 0 else 'R%d' % f, h3106_pose(*at(f))) for f in range(0, 72, 3)]
+    keys += [(72 + f, 'M' if f == 0 else 'L%d' % f, h3106_pose(at(f)[0], -at(f)[1])) for f in range(0, 72, 3)]
+    return timed(keys, 144)
+
+
+_H3106, _H3106_KEYS = h3106_keys()
+aok_mv('ex-hip-circles', _H3106,
+       ('Stand, Füße 40 cm auseinander, Knie 10°, Rumpf aufrecht, Hände an den Hüften.',
+        {'R36': 'Das Becken kreist rechtsherum: vorn, rechts, hinten, links (Ø 16 cm), zwei Kreise.',
+         'M': 'Durch die Mitte in die andere Richtung.',
+         'L36': 'Zwei Kreise linksherum.'},
+        'Kopf und Schultern über den Füßen, beide Füße am Boden.', 'Oberkörper kreist mit.'),
+       seq_of(_H3106_KEYS), {'cam': [-2.5, -2.5, 1.00], 'target': [0.0, 0.0, 0.90], 'lens': 34},
+       soll={'A': {'knieR': (10, 4), 'fussabstand': 40, 'rumpf': (0, 2)}, 'M': {'becken': (0, 0, None)},
+             'Weg': {'hueftR': ('R18', 'R36', (0, 16, 0)), 'schulterR': ('R18', 'R36', (0, 0, 0))}})
