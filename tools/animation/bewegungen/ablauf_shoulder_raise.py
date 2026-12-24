@@ -2430,3 +2430,33 @@ mv('ex-front-cable-raise', _FCR,
    props=fcr_props(),
    soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3)},
          'O': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 141), 'tol': 3}}})
+
+
+# ---------- #3282 Frontheben mit Kurzhanteln auf der Schrägbank ----------
+# Rückenlage auf der Hantelbank (Lehne 45°, Sitz 15°), zwei 5-kg-Kurzhanteln im Neutralgriff. Die gestreckten Arme hängen
+# senkrecht neben der Bank und gehen im Halbkreis über vorn, bis sie senkrecht über den Schultergelenken stehen.
+FID_X = (8.0, 2.0)                               # Arm nach außen in Grad: unten neben der Bank, oben; dazwischen an der Hüfte 7° weiter
+
+
+def fid_pose(e):
+    p = CX['lying'](45, HPR['IBP2_PIVOT'], feet_x=0.25)
+    w = math.radians(180.0 * e)
+    a = math.radians(FID_X[0] + 7.0 * math.sin(2 * math.pi * e) if e < 0.5 else FID_X[0] + (FID_X[1] - FID_X[0]) * (2 * e - 1))
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * math.sin(a), -math.cos(a) * math.sin(w), -math.cos(a) * math.cos(w)]
+        p = srh_arm(p, sd, d, [-sx, 0.0, 0.0])
+    return p
+
+
+griffseite.FLAECHE['front-incline-dumbbell-raise'] = lambda h, sg, t: [sg, 0.0, 0.0]
+_FID, _FID_KEYS = _updown(fid_pose, 29, 5, 48)
+mv('ex-front-incline-dumbbell-raise', _FID,
+   ('Sitz auf der Schrägbank (Lehne 45°), Rücken an der Lehne, Füße flach neben der Bank; zwei 5-kg-Kurzhanteln im '
+    'Neutralgriff, Arme hängen gestreckt senkrecht neben der Bank.',
+    {'O': 'Heben: Arme gestreckt im Halbkreis über vorn, bis sie senkrecht über den Schultern stehen; kurz halten.',
+     'D77': 'Langsam auf demselben Weg senken, bis die Arme wieder hängen.'},
+    'Rücken an der Lehne.',
+    'Arme beugen.'),
+   seq_of(_FID_KEYS), {'cam': [-3.6, -0.3, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 34},
+   props=G.hantelbank(45, 15, HPR['IBP2_PIVOT']) + srh_db('L', 0.27, 0.07, 0.052) + srh_db('R', 0.27, 0.07, 0.052),
+   soll={'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (0, 3)}})
