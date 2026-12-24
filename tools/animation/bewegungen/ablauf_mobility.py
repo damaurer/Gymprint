@@ -4981,3 +4981,71 @@ aok_mv('ex-lying-figure-four-stretch', _AOK,
        props=[CF['mat'](_AOK_B)],
        soll={'A': {'knieL': (90, 3)}, 'O': {'knieL': (90, 3)},
              'Weg': {'knieL': ('A', 'O', (None, -38, None))}})
+
+
+# ---------- #3136 Gesäßdehnung liegend ----------
+# Rückenlage, linkes Bein gestreckt. Das rechte Knie beugt sich, geht über den Bauch zur linken Schulter (40 cm hoch) und
+# wird dort von der linken Hand gehalten; der rechte Arm bleibt am Boden.
+def h3136_beine(e, ziel, unter, senk):
+    """Rückenlage, links gestreckt am Boden; rechter Oberschenkel schwenkt vom Boden zur Richtung ziel, der Unterschenkel zur
+    Richtung unter, unterwegs um senk Grad gesenkt, das Sprunggelenk nie unter 9 cm."""
+    import armdrehung as A
+    import numpy as np
+    bl = CX['_blen']
+    p = KF['supine'](0.0)
+    lang = {sd: bl('thigh' + sd) + bl('shin' + sd) - 1e-4 for sd in 'LR'}
+    H = joint(p, 'thighL')
+    p = aok_bein(p, 'L', [H[0], H[1] - math.sqrt(lang['L'] ** 2 - (H[2] - 0.09) ** 2), 0.09], (0.0, 0.0, 1.0), 8.0)
+    H = np.array(joint(p, 'thighR'))
+    a0 = math.asin((0.09 - H[2]) / lang['R'])
+    if e == 0:
+        return aok_bein(p, 'R', H + lang['R'] * np.array([0.0, -math.cos(a0), math.sin(a0)]), (0.0, 0.0, 1.0), 8.0)
+    t1, s1 = A._norm(np.array(ziel, float)), A._norm(np.array(unter, float))
+    a1, b1 = math.atan2(t1[2], -t1[1]), math.atan2(s1[2], -s1[1])
+    a = a0 + (a1 - a0) * e
+    t = A._norm(np.array([t1[0] / math.hypot(t1[1], t1[2]) * e, -math.cos(a), math.sin(a)]))
+    K = H + bl('thighR') * t
+    b = a0 + (b1 - a0) * e - math.radians(senk) * math.sin(math.pi * e)
+    b = max(b, math.asin(max(-1.0, (0.09 - K[2]) / bl('shinR'))))
+    s_ = A._norm(np.array([s1[0] / math.hypot(s1[1], s1[2]) * e, -math.cos(b), math.sin(b)]))
+    F = K + bl('shinR') * s_
+    F[2] = max(F[2], 0.09)
+    return aok_bein(p, 'R', F, t - (t @ s_) * s_, 8.0 + 10.0 * e)
+
+
+def h3136_arm(p, sd, e, zu, finger, flaeche, bogen=(0.10, 0.12), pole=(1.0, 0.0, -0.3)):
+    """Hand vom Boden neben dem Körper im Bogen (außen, oben) nach zu; pole mit x nach außen."""
+    import numpy as np
+    sx = 1 if sd == 'L' else -1
+    S = np.array(joint(p, 'upperarm' + sd))
+    an = np.array([S[0] + sx * 0.10, S[1] - 0.56, 0.05])
+    g = e * e * (3 - 2 * e)
+    b = math.sin(math.pi * g)
+    z = (1 - g) * an + g * np.array(zu, float) + np.array([sx * bogen[0] * b, 0.0, bogen[1] * b])
+    f = (1 - g) * np.array([sx * 0.12, -1.0, -0.05]) + g * np.array(finger, float) + np.array([0, 0, 0.5 * b])
+    n = (1 - g) * np.array([0.0, 0.0, -1.0]) + g * np.array(flaeche, float) + np.array([-sx * 0.5 * b, 0, 0])
+    return aok_arm(p, sd, z, f, n, (sx * pole[0], pole[1], pole[2]))
+
+
+def h3136_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = h3136_beine(e, (0.34, 0.63, 0.67), (0.30, -0.95, 0.10), 45.0)
+    H, K, F = (np.array(joint(p, b + 'R')) for b in ('thigh', 'shin', 'foot'))
+    t, s_ = (K - H) / np.linalg.norm(K - H), (F - K) / np.linalg.norm(F - K)
+    vorn = t - s_                                  # Kniespitze
+    vorn /= max(1e-6, np.linalg.norm(vorn))
+    zu = K + 0.046 * vorn
+    p = h3136_arm(p, 'L', e, zu, (-0.85, 0.0, 0.35), -vorn, bogen=(0.10, 0.10), pole=(1.0, 0.0, -0.2))
+    return h3136_arm(p, 'R', 0.0, zu, (0, -1, 0), (0, 0, -1))
+
+
+_H3136, _H3136_KEYS = mob_halten(h3136_pose)
+aok_mv('ex-lying-glute', _H3136,
+       ('Rückenlage auf der Matte, beide Beine gestreckt, Arme neben dem Körper.',
+        {'U21': 'Das rechte Knie beugt sich und geht über den Bauch nach links.',
+         'O': 'Die linke Hand zieht das Knie Richtung linke Schulter (40 cm hoch); halten, Dehnung im rechten Gesäß.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Schultern und linkes Bein am Boden.', 'Schulter hebt.'),
+       seq_of(_H3136_KEYS), {'cam': [0.0, -0.75, 2.90], 'target': [0.0, -0.10, 0.12], 'lens': 32}, ground='clamp',
+       props=[G.matte((0.0, 0.0), 'y')], soll={'A': {'knieL': (0, 3), 'knieR': (0, 4)}, 'O': {'knieL': (0, 3)}})
