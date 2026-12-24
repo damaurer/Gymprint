@@ -1783,3 +1783,46 @@ aok_mv('ex-chair-upper-body-stretch', _CUB,
        seq_of(_CUB_SEQ), {'cam': [-3.6, -0.5, 1.00], 'target': [0.0, -0.5, 0.72], 'lens': 40},
        props=G.stuhl_vorn((0.0, -1.0)),
        soll={'A': {'knieR': (0, 5), 'ellbogenR': (12, 10)}, 'O': {'knieR': (0, 5), 'rumpf': (90, 5), 'ellbogenR': (0, 8)}})
+
+
+# ---------- #3066 Dehnung von Brust und vorderer Schulter ----------
+# Stand hüftbreit, Stock (120 cm) hinter dem Gesäß im Obergriff 60 cm. Die gestreckten Arme heben nach hinten oben, bis
+# der Stock auf 105 cm steht (Arme 51° hinter der Senkrechten); die Schulterblätter ziehen zusammen, der Rumpf bleibt aufrecht.
+CFS_GX, CFS_Y, CFS_Z = 0.30, 0.20, (0.865, 1.05)
+
+
+def cfs_flaeche(h, sg=1, t=0.0):
+    return [0.0, -h[2], h[1]]
+
+
+def cfs_pose(e):
+    e = round(e, 4)
+    p = HP['retract'](SR['srh_stand'](), 14.0 * e)
+    z, lang = CFS_Z[0] + (CFS_Z[1] - CFS_Z[0]) * e, CA['_arm_len']('R')
+    S = joint(p, 'upperarmR')
+    y = S[1] + math.sqrt(max(0.0, lang ** 2 - (S[2] - z) ** 2 - (CFS_GX + S[0]) ** 2))
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        d = [sx * CFS_GX - S[0], max(y, CFS_Y * (1 - e)) - S[1], z - S[2]]
+        n = math.sqrt(sum(c * c for c in d))
+        p = SR['srh_arm'](p, sd, d, cfs_flaeche([c / n for c in d]))
+    import armdrehung as A
+    a, b = (A.griffpunkt(fk(p, ROOT0), sd) for sd in 'RL')
+    v, m = (b - a) / float(math.dist(a, b)), (a + b) / 2
+    for n, pt in (('SA', m - 0.60 * v), ('SB', m + 0.60 * v)):
+        p.update({n + c: round(float(pt[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+griffseite.FLAECHE['chest-and-front-of-shoulder-stretch'] = cfs_flaeche
+_CFS, _CFS_KEYS = mob_halten(cfs_pose)
+mv('ex-chest-and-front-of-shoulder-stretch', _CFS,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Stock hinter dem Gesäß, Obergriff 60 cm, '
+    'Handflächen nach hinten, Arme gestreckt.',
+    {'U21': 'Die gestreckten Arme heben den Stock nach hinten oben, die Schulterblätter ziehen zusammen.',
+     'O': 'Stock auf 105 cm, Brust hoch; halten, Dehnung vorn in Brust und Schultern.',
+     'D132': 'Langsam zurück in die Ausgangsposition.'},
+    'Oberkörper aufrecht, Arme gestreckt.', 'Vorbeugen.'),
+   seq_of(_CFS_KEYS), {'cam': [-2.85, 1.70, 1.35], 'target': [0.0, 0.1, 0.95], 'lens': 32},
+   props=[G.rohr('p:SA', 'p:SB', 0.014, '#B98A55')],
+   soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 4)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (-4, 3)}})

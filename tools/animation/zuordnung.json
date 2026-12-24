@@ -817,7 +817,7 @@
   "motion": "a-chair-upper-body-stretch"
  },
  "ex-chest-and-front-of-shoulder-stretch": {
-  "motion": "m-stick-over"
+  "motion": "a-chest-and-front-of-shoulder-stretch"
  },
  "ex-chest-press": {
   "motion": "a-chest-press"
@@ -835,7 +835,7 @@
   "motion": "a-chest-push-with-run-release"
  },
  "ex-chest-stretch-on-stability-ball": {
-  "motion": "m-chest-ball"
+  "motion": "a-chest-stretch-on-stability-ball"
  },
  "ex-chest-supported-rear-delt-raise": {
   "motion": "a-chest-supported-rear-delt-raise"
@@ -847,13 +847,13 @@
   "motion": "a-chestpress"
  },
  "ex-childs-pose": {
-  "motion": "m-childs-pose"
+  "motion": "a-childs-pose"
  },
  "ex-chin-to-chest-stretch": {
-  "motion": "m-neck-flex-floor"
+  "motion": "a-chin-to-chest-stretch"
  },
  "ex-chin-tuck": {
-  "motion": "m-chin-tuck"
+  "motion": "a-chin-tuck"
  },
  "ex-chinup": {
   "motion": "m-chinup"
