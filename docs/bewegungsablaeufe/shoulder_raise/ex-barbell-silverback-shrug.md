@@ -12,7 +12,7 @@ Silverback Shrug: vorgebeugt mit Langhantel, Knie leicht gebeugt; Schulterblätt
 
 ## Ausgangsposition
 
-Stand, Knie 20°; Oberkörper 45° vor, Rücken gerade; Obergriff 55 cm; Stange hängt vor den Knien (56 cm; Schultergelenke 118 cm).
+Stand, Knie 20°; Oberkörper 45° vor, Rücken gerade; Obergriff 55 cm; Stange hängt vor den Knien (62 cm; Schultergelenke 122 cm).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -24,7 +24,7 @@ Stand, Knie 20°; Oberkörper 45° vor, Rücken gerade; Obergriff 55 cm; Stange 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 56 cm | 62 cm | senkrecht |
+| Stange | 62 cm | 68 cm | senkrecht |
 
 ## Bleibt ruhig
 

@@ -583,3 +583,36 @@ mv('ex-barbell-shrug-behind-the-back', _SBB,
    {'cam': [-2.4, 2.4, 1.40], 'target': [0.0, 0.05, 1.00], 'lens': 32},
    props=G.langhantel('BB', scheibe=HP['BR_PLATE']) + G.rack(0.0, 0.30, haken=0.86, ablage=0.45),
    soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}})
+
+
+# ---------- #3241 Silverback Shrug mit Langhantel ----------
+# Langhantel 40 kg (2 × 10 kg). Stand hüftbreit, Knie 20°, Rumpf 45° vor, Obergriff 55 cm, Arme gestreckt: Stange hängt
+# vor den Knien (62 cm). Die Schulterblätter ziehen nach hinten oben zusammen, die Arme bleiben gestreckt: Stange 6 cm
+# höher; halten, lösen.
+SIL_GX = 0.275
+SIL_PLATE = (0.165, 0.03, '#24272F')
+
+
+def sil_pose(e):
+    b = OL['lb_body'](20.0, 45.0, 0.21, x=0.125, out=5.0)
+    n = HP['trunk_axes'](b)[3]
+    y = OL['lb_hang_clear'](b, gx=SIL_GX)['BBy']
+    d = [-0.048 * n[i] for i in range(3)]                       # nach hinten (vom Bauch weg)
+    d[2] += 0.014                                               # und oben
+    return OL['lb_hang'](heben(b, [c * e for c in d]), y, SIL_GX)
+
+
+# Arme gestreckt vor dem Körper: Handflächen zum Körper (Obergriff)
+griffseite.FLAECHE['barbell-silverback-shrug'] = lambda h, sg, t: [0.0, -h[2], h[1]]
+_SIL, _SIL_KEYS = _updown(sil_pose, 19, 14, 39)
+mv('ex-barbell-silverback-shrug', _SIL,
+   ('Langhantel 40 kg; Stand hüftbreit, Knie 20°, Oberkörper 45° vor, Rücken gerade, Obergriff 55 cm, Arme gestreckt: '
+    'Stange hängt vor den Knien (62 cm).',
+    {'O': 'Zusammenziehen: Schulterblätter nach hinten oben, Arme bleiben gestreckt; Stange 6 cm höher; kurz halten.',
+     'D64': 'Lösen: Schultern sinken wieder nach vorn unten.'},
+    'Arme gestreckt, Rumpfwinkel.',
+    'Rudern.'),
+   seq_of(_SIL_KEYS),
+   {'cam': [-3.4, 0.0, 1.00], 'target': [0.0, 0.05, 0.75], 'lens': 32},
+   props=G.langhantel('BB', scheibe=SIL_PLATE),
+   soll={'A': {'knieR': (20, 2), 'rumpf': (45, 2), 'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (0, 4)}})
