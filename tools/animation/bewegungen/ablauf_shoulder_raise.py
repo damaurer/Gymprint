@@ -3776,3 +3776,22 @@ mv('ex-reverse-snow-angel', _RSA,
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 3.5), 'tol': 2}},
          'H': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 11.5), 'tol': 2}},
          'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 11.5), 'tol': 2}}})
+
+
+# ---------- #3317 Heben für die hintere Schulter sitzend vorgebeugt ----------
+# Bewegung wie #3245 (blr_body: Sitz am Bankende, Rumpf 70° vor).
+_SBR, _SBR_KEYS = _updown(lambda e: srh_vorgebeugt(blr_body(), 5.0, 88.0, e), 24, 10, 48)
+griffseite.FLAECHE['seated-bent-over-rear-delt-raise'] = srh_seitlich
+mv('ex-seated-bent-over-rear-delt-raise', _SBR,
+   ('Sitz am Ende der Flachbank, Füße zusammen, Oberkörper 70° vor, Brust dicht über den Oberschenkeln; zwei '
+    '6-kg-Kurzhanteln im Neutralgriff, Arme hängen hinter den Waden (Griffe 9 cm über dem Boden), Ellbogen 15°.',
+    {'O': 'Heben: Arme seitlich im Viertelkreis bis waagrecht auf Schulterhöhe, Schulterblätter zusammen, Handflächen '
+          'nach unten; kurz halten.',
+     'D72': 'Langsam senken, bis die Arme wieder hängen.'},
+    'Rumpf auf den Oberschenkeln, Ellbogenwinkel.',
+    'Aufrichten.'),
+   seq_of(_SBR_KEYS),
+   {'cam': [-1.0, -3.0, 0.95], 'target': [0.0, -0.25, 0.48], 'lens': 34},
+   props=G.flachbank(0.0, 0.46) + srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
+   soll={'A': {'rumpf': (70, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 9), 'tol': 2}},
+         'O': {'rumpf': (70, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 70), 'tol': 3}}})
