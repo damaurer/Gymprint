@@ -7427,3 +7427,26 @@ aok_mv('ex-shoulder-dumbbell-pendular-exercise', _H3184,
        props=G.stuhl_vorn(H3184_STUHL) + SR['srh_db']('R', 0.20, 0.05, 0.035),
        soll={'A': {'rumpf': (80, 5), 'ellbogenR': (5, 6)},
              'Weg': {'griffR': ('A', 'K24', (-25, 0, 0)), 'hueftR': ('A', 'K24', (-3, 0, 0))}})
+
+
+# ---------- #3185 Schulterheben (Dehnung) ----------
+# Stand, Arme hängen. Nur der Schultergürtel arbeitet: Die Schultern steigen 8 cm zu den Ohren, halten kurz und fallen.
+def h3185_pose(e):
+    e = round(e, 4)
+    p = SR['heben'](SR['srh_stand'](), [0.0, 0.0, 0.08 * e])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = SR['srh_arm'](p, sd, [sx * (0.13 + 0.05 * e), -0.03, -1.0], [-sx * 1.0, 0.0, 0.0])
+    return p
+
+
+_H3185, _H3185_KEYS = _updown(h3185_pose, 19, 24, 29)
+aok_mv('ex-shoulder-raise', _H3185,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen.',
+        {'O': 'Die Schultern sind 8 cm hoch zu den Ohren gezogen; kurz halten.',
+         'D49': 'Schultern fallen lassen.'},
+        'Arme hängen, Kopf und Rumpf aufrecht.', 'Kopf nach vorn.'),
+       seq_of(_H3185_KEYS), {'cam': [0.0, -3.0, 1.50], 'target': [0.0, 0.0, 1.25], 'lens': 40},
+       soll={'A': {'rumpf': (0, 3), 'ellbogenR': (0, 3)}, 'O': {'rumpf': (0, 3), 'ellbogenR': (0, 3)},
+             'Weg': {'schulterR': ('A', 'O', (None, None, 8)), 'schulterL': ('A', 'O', (None, None, 8)),
+                     'kopf': ('A', 'O', (0, 0, 0))}})
+M['a-shoulder-raise'].update(cam=[0.0, -3.0, 1.50], target=[0.0, 0.0, 1.36], lens=58)     # nah, die 8 cm sollen auffallen
