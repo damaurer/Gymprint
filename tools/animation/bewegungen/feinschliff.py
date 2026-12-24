@@ -4,14 +4,17 @@ import math
 
 import numpy as np
 
-from ablauf_lib import ROOT0
+from ablauf_lib import ROOT0, dir_to
 from bildausschnitt import baelle_im_bild, bildausschnitt
-from lib import BONES, _angles, _lerp_pose, _matrix, _rest_dir, feet_on_floor, fk, hands_on_floor
+from lib import BONES, _angles, _lerp_pose, _matrix, _rest_dir, _two_bone, feet_on_floor, fk, hands_on_floor
 
 SOHLE = 0.043              # Die Abläufe rechnen mit dem Sprunggelenk 8,8 cm über der Sohle, am Modell sind es 4,5 cm
 ROLLT = 25.0               # ab dieser Verdrehung um die eigene Achse wird ein Bein neu ausgerichtet
 BILDER = 144
 STANDBILD = {'a-box-step-over': None, 'a-front-squats-with-two-kettlebells': 90}
+BALL_HALTEN = {f'a-{x}': 'BALL' for x in (
+    'overhead-slam', 'medicine-ball-scoop-throw', 'standing-two-arm-overhead-throw', 'backward-medicine-ball-throw',
+    'medicine-ball-chest-pass', 'catch-and-overhead-throw')}
 DICHT = 6                  # ab mehr Posen läuft die Bewegung durch die Zwischenposen hindurch (render.py, "fluss")
 
 
@@ -107,26 +110,103 @@ def beine_gerade(m):
         m['poses'].update(posen)
 
 
-def _mitte(a, b):
-    """Pose auf halbem Weg, jeder Knochen auf dem kurzen Drehweg."""
-    out = _lerp_pose(a, b, 0.5)
-    for n in BONES:
-        if n in a or n in b:
-            p, q = (np.array(_matrix(n, x.get(n, 0.0))) for x in (a, b))
-            u, _, v = np.linalg.svd(p + q)
-            out[n] = _angles(n, (u @ np.diag([1.0, 1.0, np.linalg.det(u @ v)]) @ v).tolist())
-    return out
-
-
-def zwischenposen(m):
+def zwischenposen(mid, m):
     """Die Zwischenposen "A~B" aus floor_vias mitteln die Winkel einzeln; gespreizte Beine und gedrehte Arme klappen dabei
     um. Hier neu auf dem kurzen Drehweg, Füße und Hände auf dem Boden."""
     poses = dict(m['poses'])
     for a, b, _, *via in m['seq']:
         if via and via[0] == [f'{a}~{b}']:
-            p = feet_on_floor(_mitte(poses[a], poses[b]), m.get('anchor'), *m.get('knoechel', (0.088, 0.045)))
+            p = feet_on_floor(_zwischen(poses[a], poses[b], 0.5), m.get('anchor'), *m.get('knoechel', (0.088, 0.045)))
             poses[via[0][0]] = hands_on_floor(p, m.get('anchor')) if m.get('ground') == 'none' else p
-    return {**m, 'poses': poses}
+    return ball_halten(mid, {**m, 'poses': poses})
+
+
+def _zwischen(a, b, t):
+    """Pose zwischen a und b (Anteil t), jeder Knochen auf dem kurzen Drehweg."""
+    out = _lerp_pose(a, b, t)
+    for n in BONES:
+        if n in a or n in b:
+            p, q = (np.array(_matrix(n, x.get(n, 0.0))) for x in (a, b))
+            u, _, v = np.linalg.svd((1 - t) * p + t * q)
+            out[n] = _angles(n, (u @ np.diag([1.0, 1.0, np.linalg.det(u @ v)]) @ v).tolist())
+    return out
+
+
+def _haende(p, ball):
+    """Schultermitte, Ball und je Seite Hand am Ball und Ellbogenrichtung (von der Mitte Schulter–Hand)."""
+    r = fk(p, ROOT0)
+    kugel = np.array([p.get(ball + c, 0.0) for c in 'xyz'])
+    schulter = (np.array(r['upperarmL'][0]) + np.array(r['upperarmR'][0])) / 2
+    seiten = {}
+    for sd in 'LR':
+        s, e, (w, f) = np.array(r['upperarm' + sd][0]), np.array(r['forearm' + sd][0]), map(np.array, r['hand' + sd][:2])
+        g = w + 0.45 * (f - w)
+        seiten[sd] = (g - kugel, e - (s + g) / 2)
+    return schulter, kugel, seiten
+
+
+def ball_halten(mid, m):
+    """Ein mit beiden Händen gehaltener Ball bleibt zwischen zwei Posen in den Händen (BALL_HALTEN): Er schwenkt im Bogen um
+    die Schultern, die Arme folgen ihm. Gerade überblendet löst er sich, weil die Arme einen Bogen beschreiben."""
+    ball = BALL_HALTEN.get(mid)
+    if not ball:
+        return m
+    poses, seq = dict(m['poses']), []
+    lage = {k: _haende(p, ball) for k, p in poses.items()}
+    ab = {k: float(np.linalg.norm(sum(h for h, _ in x[2].values()) / 2)) for k, x in lage.items()}
+    fest = {k for k, x in lage.items() if ab[k] < 0.12 and all(np.linalg.norm(h) < 0.2 for h, _ in x[2].values())}
+    i, alt = 0, [list(s) for s in m['seq']]
+    while i < len(alt):
+        j = i
+        while alt[i][0] in fest and j < len(alt) - 1 and alt[j][1] not in fest and ab[alt[j][1]] < 0.3:
+            j += 1
+        a, b, n = alt[i][0], alt[j][1], sum(s[2] for s in alt[i:j + 1])
+        if a not in fest or b not in fest or n < 3:
+            seq.append(alt[i])
+            i += 1
+            continue
+        weg = [a] + (list(alt[i][3]) if i == j and len(alt[i]) > 3 else []) + [b]
+        schritte = max(2, round(n / 2))
+        (sa, ka, ha), (sb, kb, hb) = lage[a], lage[b]
+        va, vb = ka - sa, kb - sb
+        la, lb = np.linalg.norm(va), np.linalg.norm(vb)
+        winkel = math.acos(max(-1.0, min(1.0, va @ vb / la / lb)))
+        vorher, davor = a, 0
+        for k in range(1, schritte + 1):
+            bild = round(n * k / schritte)
+            if k == schritte:
+                name = b
+            else:
+                x = k / schritte
+                x = x * x * (3 - 2 * x) if n >= 8 else x
+                u = x * (len(weg) - 1)
+                p = _zwischen(poses[weg[int(u)]], poses[weg[int(u) + 1]], u - int(u))
+                r = fk(p, ROOT0)
+                schulter = (np.array(r['upperarmL'][0]) + np.array(r['upperarmR'][0])) / 2
+                f = (1 - x, x) if winkel < 0.05 else [math.sin(z * winkel) / math.sin(winkel) for z in (1 - x, x)]
+                kugel = schulter + ((1 - x) * la + x * lb) * (f[0] * va / la + f[1] * vb / lb)
+                for sd in 'LR':
+                    (g0, e0), (g1, e1) = ha[sd], hb[sd]
+                    p = _arm_an_punkt(p, sd, kugel + (1 - x) * g0 + x * g1, (1 - x) * e0 + x * e1)
+                p.update({ball + c: float(w) for c, w in zip('xyz', kugel)})
+                name = f'{a}+{b}{k}'
+                poses[name] = p
+            seq.append([vorher, name, bild - davor])
+            vorher, davor = name, bild
+        i = j + 1
+    da = {x for s in seq for x in (s[0], s[1], *(s[3] if len(s) > 3 else []))}
+    return {**m, 'seq': seq, 'poses': {k: p for k, p in poses.items() if k in da}}
+
+
+def _arm_an_punkt(p, sd, ziel, ellbogen):
+    """Arm mit der Griffmitte an ziel, Ellbogen Richtung ellbogen, Hand in Verlängerung des Unterarms."""
+    r = fk(p, ROOT0)
+    s = r['upperarm' + sd][0]
+    lang = {n: math.dist(*r[n + sd][:2]) for n in ('upperarm', 'forearm', 'hand')}
+    e, w = _two_bone(s, list(ziel), lang['upperarm'], lang['forearm'] + 0.45 * lang['hand'], list(ellbogen))
+    vor = [w[i] - e[i] for i in range(3)]
+    return dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, [e[i] - s[i] for i in range(3)]),
+                      'forearm' + sd: dir_to('forearm' + sd, vor), 'hand' + sd: dir_to('hand' + sd, vor)})
 
 
 def kuerzen(m):
