@@ -4966,3 +4966,18 @@ aok_mv('ex-lying-face-up-plate-neck-resistance', _H3134,
        props=G.flachbank(0.0, round(HPR['bp_shoulders'](HPR['bp_body']())[1] + 0.02 - 0.61, 4), oben=HPR['BP_BENCH'])
        + h3133_scheibe(H3134_N)[1],
        soll={'A': {'knieR': (90, 4)}, 'O': {'knieR': (90, 4)}})
+
+
+# ---------- #3135 Vierer-Dehnung liegend ----------
+# Dieselbe Bewegung wie #3041: rechtes Sprunggelenk auf dem linken Knie, die Hände ziehen den linken Oberschenkel heran.
+aok_mv('ex-lying-figure-four-stretch', _AOK,
+       ('Rückenlage auf der Matte, linkes Knie 90°, Fuß flach; das rechte Sprunggelenk liegt auf dem linken Knie, das '
+        'rechte Knie zeigt nach außen; Hände seitlich am linken Oberschenkel.',
+        {'U18': 'Linker Fuß hebt sich, die Hände greifen hinter den linken Oberschenkel.',
+         'O': 'Linkes Knie 38 cm näher an der Brust, Dehnung im rechten Gesäß; halten.',
+         'D132': 'Langsam zurück, bis der linke Fuß wieder steht.'},
+        'Kopf und Schultern am Boden, linkes Knie 90°.', 'Kopf heben.'),
+       seq_of(_AOK_SEQ), {'cam': [-2.5, -1.3, 1.05], 'target': [0.0, -0.15, 0.30], 'lens': 40},
+       props=[CF['mat'](_AOK_B)],
+       soll={'A': {'knieL': (90, 3)}, 'O': {'knieL': (90, 3)},
+             'Weg': {'knieL': ('A', 'O', (None, -38, None))}})

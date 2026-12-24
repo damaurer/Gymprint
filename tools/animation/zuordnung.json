@@ -2466,22 +2466,22 @@
   "motion": "a-lying-face-up-plate-neck-resistance"
  },
  "ex-lying-figure-four-stretch": {
-  "motion": "m-figure-four"
+  "motion": "a-lying-figure-four-stretch"
  },
  "ex-lying-glute": {
-  "motion": "m-glute-supine-partner"
+  "motion": "a-lying-glute"
  },
  "ex-lying-hamstring": {
-  "motion": "m-leg-up-partner"
+  "motion": "a-lying-hamstring"
  },
  "ex-lying-hamstring-stretch-with-band": {
-  "motion": "m-leg-up-belt"
+  "motion": "a-lying-hamstring-stretch-with-band"
  },
  "ex-lying-high-bench-barbell-curl": {
   "motion": "m-curl-prone-incline"
  },
  "ex-lying-knee-to-chest-stretch": {
-  "motion": "m-knee-to-chest-one"
+  "motion": "a-lying-knee-to-chest-stretch"
  },
  "ex-lying-legraise": {
   "motion": "a-lying-legraise"
