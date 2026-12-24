@@ -4500,3 +4500,38 @@ aok_mv('ex-leg-up-hamstring-stretch', _H3125,
        props=G.flachbank(0.25, joint(h3125_pose(0.0), 'footR')[1], laengs='x'),
        soll={'A': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (0, 4)},
              'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (30, 4)}, 'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3126 Dehnung des Schulterblatthebers ----------
+# Aufrechter Sitz, die rechte Hand hält die Sitzkante und hält die Schulter unten. Der Kopf dreht 45° nach links und neigt sich in
+# Blickrichtung 30° nach unten; die linke Hand liegt am Hinterkopf, geht mit und zieht die letzten 10°.
+H3126_HAND = (0.030, 0.150, 1.635)               # Griffmitte links am Hinterkopf in der Ruhepose
+
+
+def h3126_pose(e):
+    import numpy as np
+    from ablauf_lib import carried, turn, turn_about
+    from lib import _matrix
+    e = round(e, 4)
+    p = CX['seated_upright'](0.45, 0.12, 4.0)
+    p = turn(turn(p, ['neck', 'head'], 15.0 * e, 'z'), ['head'], 30.0 * e, 'z')
+    w = math.radians(45.0)
+    quer = [math.cos(w), math.sin(w), 0.0]
+    p = turn_about(turn_about(p, ['neck', 'head'], quer, 12.0 * e), ['head'], quer, 18.0 * e)
+    m = np.array(_matrix('head', p['head']))
+    p = aok_arm(p, 'L', carried(p, 'head', list(H3126_HAND)), m @ np.array([-1.0, 0.10, 0.45]), m @ np.array([-0.1, -1.0, 0.0]),
+                (1.0, -0.55, 0.05 - 0.4 * e))
+    return aok_arm(p, 'R', (-0.232, 0.045, 0.432), (0.20, -0.25, -1.0), (1.0, 0.0, 0.10), (-0.6, 1.0, 0.0))
+
+
+_H3126, _H3126_KEYS = mob_halten(h3126_pose)
+aok_mv('ex-levator-scapulae-stretch', _H3126,
+       ('Aufrechter Sitz auf dem Stuhl, Füße flach, Blick geradeaus; rechte Hand hält seitlich die Sitzfläche, linke Hand liegt '
+        'locker am Hinterkopf, Ellbogen seitlich.',
+        {'U21': 'Der Kopf dreht nach links, das Kinn sinkt zur Brust.',
+         'O': 'Kopf 45° nach links gedreht und 30° geneigt, die linke Hand zieht sanft; halten, Dehnung hinten rechts am Nacken.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rechte Schulter unten, rechte Hand an der Sitzfläche, Rumpf aufrecht.', 'Schulter zieht hoch.'),
+       seq_of(_H3126_KEYS), {'cam': [-2.0, -2.0, 1.20], 'target': [0.0, -0.10, 0.75], 'lens': 40},
+       props=G.stuhl_vorn((0.0, 0.17)),
+       soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'O': {'rumpf': (4, 4), 'schultern_quer': (0, 2)}})
