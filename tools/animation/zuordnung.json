@@ -1983,7 +1983,7 @@
   "motion": "a-inverted-row-with-straps"
  },
  "ex-iron-cross": {
-  "motion": "m-iron-cross-raise"
+  "motion": "a-iron-cross"
  },
  "ex-iron-crosses-stretch": {
   "motion": "m-iron-cross"

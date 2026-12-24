@@ -1897,3 +1897,54 @@ mv('ex-incline-overhead-press-dumbbell', _IOP,
    props=iop_props(),
    soll={'A': {'griffR': {'xyz': (None, None, 109), 'tol': 3}},
          'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'griffR': {'xyz': (None, None, 133), 'tol': 3}}})
+
+
+# ---------- #3379 Iron Cross mit Kurzhanteln ----------
+# Stand, Fersen 35 cm (sq_body aus ablauf_squat), zwei 4-kg-Kurzhanteln, Arme gestreckt seitlich waagrecht (T),
+# Handflächen nach vorn, Hantelachsen senkrecht. In die Kniebeuge (Hüftgelenke 93 → 50 cm, Knie 115°, Rumpf 40° vor)
+# und dabei die gestreckten Arme waagrecht auf Schulterhöhe nach vorn zusammenführen (Griffmitten 10 cm auseinander);
+# die Handflächen zeigen dann zueinander. Beim Aufstehen wieder öffnen.
+IRC_SQ = _load('ablauf_squat')
+IRC_TOP = (4.0, 2.0)
+IRC_LOW = (115.18, 40.0)                 # Hüftgelenke 50 cm (Bisektion)
+IRC_HY = (0.03, 0.14)                    # Becken hinter den Sprunggelenken oben, unten
+IRC_GX = 0.05                            # Griffmitte unten 5 cm von der Mitte
+IRC_LEN, IRC_HEAD, IRC_RHEAD = 0.28, 0.07, 0.05
+
+
+def irc_pose(e):
+    e = round(e, 4)
+    k = IRC_TOP[0] + (IRC_LOW[0] - IRC_TOP[0]) * e
+    lean = IRC_TOP[1] + (IRC_LOW[1] - IRC_TOP[1]) * e
+    p = IRC_SQ['sq_body'](k, lean, IRC_HY[0] + (IRC_HY[1] - IRC_HY[0]) * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        te = math.acos((IRC_GX - abs(S[0])) / L)
+        t = te * e
+        g = [S[0] + sx * L * math.cos(t), S[1] - L * math.sin(t), S[2]]
+        p = CA['arm_exact'](p, sd, g, [0.0, 0.3, -1.0])
+        p = HPR['dbb_grip'](p, sd, (0.0, 0.0, 1.0), (-sx * math.sin(t), -math.cos(t), 0.0))
+    return p
+
+
+def irc_props():
+    out = []
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=IRC_LEN, head=IRC_HEAD, r_head=IRC_RHEAD)
+    return out
+
+
+_IRC, _IRC_KEYS = _updown(irc_pose, 38, 5, 43)
+mv('ex-iron-cross', _IRC,
+   ('Stand, Fersen 35 cm, Füße leicht nach außen; in jeder Hand eine 4-kg-Kurzhantel, Arme gestreckt seitlich '
+    'waagrecht auf Schulterhöhe (T, Griffe 143 cm), Handflächen nach vorn, Hantelachsen senkrecht.',
+    {'O': 'In die Kniebeuge (Hüftgelenke 93 → 50 cm, Knie 115°, Rumpf 40° vor); zugleich schwenken die gestreckten '
+          'Arme waagrecht nach vorn zusammen, bis die Hanteln vor der Brust 10 cm auseinander sind (83 cm hoch).',
+     'O2': 'Unten kurz halten.',
+     'D52': 'Aufstehen und die Arme wieder seitlich in die T-Haltung öffnen.'},
+    'Ellbogen gestreckt, Arme auf Schulterhöhe.', 'Arme sinken unter die Schultern; Fersen heben ab.'),
+   seq_of(_IRC_KEYS), {'cam': [-1.5, -2.6, 1.20], 'target': [0.0, -0.10, 0.95], 'lens': 30},
+   props=irc_props(),
+   soll={'A': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4)},
+         'O': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4), 'knieR': (115, 3)}})
