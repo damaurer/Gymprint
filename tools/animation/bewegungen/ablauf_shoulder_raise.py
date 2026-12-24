@@ -3141,3 +3141,50 @@ mv('ex-leverage-shrug', _LSH,
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3), 'griffR': {'xyz': (-27, None, None), 'tol': 2}},
          'O': {'ellbogenR': (0, 3), 'rumpf': (0, 3)},
          'Weg': {'schulterR': ('A', 'O', (None, None, 10)), 'griffR': ('A', 'O', (None, None, 10))}})
+
+
+# ---------- #3300 Einarmiges Seitheben liegend ----------
+# Linke Seitlage auf der Flachbank (44 cm), Kopf auf dem gestreckten linken Arm, Hüfte 20° und Knie 40° gebeugt. Der rechte
+# Arm beginnt gestreckt vor der Hüfte (5-kg-Kurzhantel 60 cm hoch) und hebt seitlich, bis er senkrecht über der Schulter
+# steht (Griff 142 cm). 3,4 s: 1,2 hoch, 0,2 halten, 2,0 senken.
+LLR_UNTEN = 0.60
+
+
+def llr_body():
+    p = dls_body()
+    for sd in 'LR':                                             # Beine flacher: sie bleiben auf der schmalen Bank
+        p['thigh' + sd] = dir_to('thigh' + sd, [-math.cos(math.radians(20)), -math.sin(math.radians(20)), 0.0])
+        p['shin' + sd] = dir_to('shin' + sd, [-math.cos(math.radians(20)), math.sin(math.radians(20)), 0.0])
+        p['foot' + sd] = dir_to('foot' + sd, [-0.80, -0.60, 0.0])
+    return dict(p, dz=round(p['dz'] + 0.44 + 0.02, 4))
+
+
+def llr_flaeche(h, sg, t=0.0):
+    """Rechts: unten zur Hüfte, oben zu den Füßen (wie beim Seitheben im Stand); links liegt sie flach nach oben."""
+    return srh_seitlich(h, sg) if sg > 0 else [0.0, 0.0, 1.0]
+
+
+def llr_pose(e):
+    p = llr_body()
+    S = joint(p, 'upperarmR')
+    l = CA['_arm_len']('R')
+    z, y = (LLR_UNTEN - S[2]) / l, (-0.25 - S[1]) / l
+    d = dreh_weg([-math.sqrt(1.0 - z * z - y * y), y, z], [0.0, 0.0, 1.0], round(e, 4))
+    return srh_arm(p, 'R', d, srh_seitlich(d, 1))
+
+
+griffseite.FLAECHE['lying-one-arm-lateral-raise'] = llr_flaeche
+_LLR, _LLR_KEYS = _updown(llr_pose, 29, 5, 48)
+mv('ex-lying-one-arm-lateral-raise', _LLR,
+   ('Linke Seitlage auf der Flachbank, Kopf auf dem gestreckten linken Arm, Knie leicht gebeugt, Beine übereinander; rechter '
+    'Arm gestreckt vor der Hüfte, 5-kg-Kurzhantel 60 cm hoch, Handfläche zum Körper.',
+    {'O': 'Heben: rechter Arm im Bogen seitlich nach oben, bis er senkrecht über der Schulter steht (Hantel 142 cm); kurz '
+          'halten.',
+     'D72': 'Kontrolliert senken, bis die Hantel wieder vor der Hüfte ist.'},
+    'Seitlage, Arm gestreckt.',
+    'Rumpf rollt.'),
+   seq_of(_LLR_KEYS),
+   {'cam': [1.1, -3.2, 1.25], 'target': [0.0, -0.05, 0.80], 'lens': 32},
+   props=G.flachbank(0.14, 0.02, laengs='x') + srh_db('R', 0.25, 0.06, 0.045),
+   soll={'A': {'ellbogenR': (0, 3), 'knieR': (40, 2), 'griffR': {'xyz': (None, None, 60), 'tol': 2}},
+         'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 142), 'tol': 3}}})
