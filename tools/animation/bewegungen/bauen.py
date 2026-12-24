@@ -64,7 +64,7 @@ def motions(only=None):
             if name in ABLAUF:
                 fehler += soll_pruefen(mid, m, module.SOLL[mid])
             if name in handrichtung.MODULE:  # ältere Muster: Hände und Arme gegen die Griffart, Fluss, Sohle, Bildausschnitt
-                m = feinschliff.schleifen(mid, handrichtung.richten(mid, feinschliff.zwischenposen(m))[0])
+                m = feinschliff.schleifen(mid, handrichtung.richten(mid, feinschliff.zwischenposen(mid, m))[0])
             out[mid] = {**m, 'spec': spec[mid]}
     if fehler:
         raise SystemExit('Abweichung von der Beschreibung:\n' + '\n'.join(fehler))
