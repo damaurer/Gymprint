@@ -8,15 +8,15 @@ Bank-Dips mit Zusatzgewicht: Fersen auf einer zweiten Bank, Scheibe auf den Ober
 
 ## Gerät und Aufbau
 
-Zwei [Flachbänke](../geraete/flachbank.md); [Hantelscheibe](../geraete/hantelscheibe.md) 20 kg.
+Zwei [Flachbänke](../geraete/flachbank.md) (44 cm) quer, 95 cm Abstand; [Hantelscheibe](../geraete/hantelscheibe.md) 20 kg (Ø 45 cm).
 
 ## Ausgangsposition
 
-Wie [Bank-Dips](ex-bench-dips.md); Fersen auf der zweiten Bank 90 cm entfernt, Scheibe auf den Oberschenkeln.
+Wie [Dips zwischen zwei Bänken](ex-dips-between-two-benches.md): Rücken zur hinteren Bank, Hände hinter der Hüfte auf deren Kante, Finger nach vorn, Arme gestreckt; Beine gestreckt, Fersen auf der vorderen Bank 95 cm vor der Kante (Sprunggelenke 52,5 cm); Hüftgelenke 49 cm, 10 cm vor der Kante; Schultergelenke 100 cm. Scheibe flach mitten auf beiden Oberschenkeln (knapp zwei Drittel vom Hüftgelenk zum Knie).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Ellbogen beugen gerade nach hinten bis 90°; Gesäß sinkt dicht an der Bankkante.
+1. **Senken (0,0–1,4 s):** Ellbogen beugen gerade nach hinten bis 90°; Gesäß sinkt dicht an der Bankkante (Hüftgelenke 22 cm, 16 cm vor der Kante); die Oberschenkel steigen zum Knie hin bis 20° an, die Scheibe liegt fest auf und kippt mit.
 2. **Unten (1,4–1,6 s).**
 3. **Drücken (1,6–2,6 s).**
 4. **Oben (2,6–3,0 s).**
@@ -25,12 +25,13 @@ Wie [Bank-Dips](ex-bench-dips.md); Fersen auf der zweiten Bank 90 cm entfernt, S
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 98 cm | 72 cm | senkrecht, 3 cm nach hinten |
-| Gesäß | 50 cm | 22 cm, dicht an der Bank | senkrecht |
+| Schultergelenke | 100 cm | 73 cm | fast senkrecht, 14 cm nach vorn |
+| Hüftgelenke | 49 cm, 10 cm vor der Kante | 22 cm, 16 cm vor der Kante | Bogen um die Sprunggelenke, 6 cm nach vorn |
+| Scheibe (Mitte) | 61 cm, 3° geneigt | 42 cm, 20° geneigt | mit den Oberschenkeln |
 
 ## Bleibt ruhig
 
-Beine, Fersen.
+Beine gestreckt, Fersen; Scheibe auf den Oberschenkeln.
 
 ## Nicht zeigen
 
@@ -38,4 +39,4 @@ Ellbogen nach außen; Gesäß weit vor der Bank; Schultern rollen nach vorn.
 
 ## Kamera
 
-Profil von rechts, Höhe 70 cm.
+Profil von rechts, Höhe 80 cm.

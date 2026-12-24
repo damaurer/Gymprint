@@ -4480,7 +4480,7 @@
   "motion": "a-weighted-ball-side-bend"
  },
  "ex-weighted-bench-dip": {
-  "motion": "m-bench-dip-weighted"
+  "motion": "a-weighted-bench-dip"
  },
  "ex-weighted-crunches": {
   "motion": "a-weighted-crunches"

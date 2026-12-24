@@ -111,6 +111,10 @@ for p in EX.get('props', []):
         if p.get('flat'): o.rotation_euler = (0, math.pi / 2, 0)  # waagrecht (auf dem Kopf liegend)
         if p.get('at'):
             root_['off'] = p.get('off', [0, 0, 0]); PROPS.append(('bone:' + p['at'], root_))
+        elif p.get('pt'):  # bewegt mit einem Punkt aus der Pose (<pt>x/y/z), kippt um die Querachse um <tilt> (Grad)
+            root_['pt'] = p['pt']; root_['off'] = p.get('off', [0, 0, 0]); PROPS.append(('pt', root_))
+            if p.get('lie'): o.rotation_euler = (0, 0, 0)  # liegt waagrecht (z. B. auf den Oberschenkeln)
+            if p.get('tilt'): root_['tilt'] = p['tilt']; root_['rot0'] = 0
         else:
             PROPS.append(('hand' + hands if hands else 'hands', root_))
     if t == 'ball':  # Gymnastik- oder Medizinball: fest (loc) oder in den Händen

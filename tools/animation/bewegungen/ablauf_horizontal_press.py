@@ -6037,3 +6037,45 @@ mv('ex-wall-pushup', _WLP,
    {'cam': [-2.6, -0.55, 1.20], 'target': [0.0, -0.50, 1.00], 'lens': 32},
    props=[G.quader(-1.2, 1.2, -WLP_W - 0.10, -WLP_W, 0.0, 2.4, '#5A6070')],
    soll={'A': {'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (120, 5)}})
+
+
+# ---------- #3032 Bank-Dips mit Zusatzgewicht ----------
+# Wie #2949 (dtb_*: Hände auf der hinteren Flachbank, Fersen auf der zweiten Bank 95 cm vor der Kante) mit einer
+# 20-kg-Scheibe (Ø 45 cm) flach auf den Oberschenkeln. Die Scheibe liegt mitten auf beiden Oberschenkeln (62 % vom
+# Hüftgelenk zum Knie), 10,5 cm über der Knochenachse, und kippt mit den Oberschenkeln (oben 3°, unten 20° zum Knie
+# hin ansteigend); Pose-Werte WBDx/y/z und WBDa.
+WBD_AT, WBD_UP = 0.62, 0.105
+
+
+def wbd_pose(e):
+    p = dict(dtb_pose(e))
+    H = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    K = [(joint(p, 'shinL')[i] + joint(p, 'shinR')[i]) / 2 for i in range(3)]
+    a = math.atan2(K[2] - H[2], H[1] - K[1])
+    c = [H[i] + WBD_AT * (K[i] - H[i]) for i in range(3)]
+    p.update(WBDx=0.0, WBDy=round(c[1] + WBD_UP * math.sin(a), 4), WBDz=round(c[2] + WBD_UP * math.cos(a), 4),
+             WBDa=round(-math.degrees(a), 2))
+    return p
+
+
+def wbd_poses():
+    P, K = _updown(wbd_pose, 34, 5, 24)
+    P['P'] = wbd_pose(0.0)
+    return P, K + [('P', 9)]
+
+
+_WBD, _WBD_KEYS = wbd_poses()
+mv('ex-weighted-bench-dip', _WBD,
+   ('Zwei Flachbänke (44 cm) quer, 95 cm Abstand; Rücken zur hinteren Bank, Hände hinter der Hüfte auf deren Kante, '
+    'Finger nach vorn, Arme gestreckt; Beine gestreckt, Fersen auf der vorderen Bank; Hantelscheibe 20 kg flach auf '
+    'den Oberschenkeln; Hüftgelenke 49 cm, 10 cm vor der Kante; Schultergelenke 100 cm.',
+    {'O': 'Unten: Ellbogen 90° gerade nach hinten, Hüftgelenke 22 cm dicht vor der Bankkante, Schultergelenke 73 cm; '
+          'die Scheibe sinkt mit den Oberschenkeln.',
+     'O2': 'Kurz halten.',
+     'D44': 'Hochdrücken, bis die Arme gestreckt sind.'},
+    'Beine gestreckt, Fersen, Scheibe auf den Oberschenkeln.',
+    'Ellbogen nach außen; Gesäß weit vor der Bank; Scheibe rutscht.'),
+   seq_of(_WBD_KEYS),
+   {'cam': [-2.6, -0.45, 0.80], 'target': [0.0, -0.40, 0.50], 'lens': 30},
+   props=G.flachbank(0.0, 0.145, laengs='x') + G.flachbank(0.0, DTB_AY, laengs='x')
+   + [{'t': 'plate', 'r': 0.225, 'w': 0.035, 'lie': True, 'pt': 'WBD', 'tilt': 'WBDa'}])
