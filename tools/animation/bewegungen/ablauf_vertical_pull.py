@@ -3,7 +3,9 @@ anderer Ablauf-Module kommen über _load (nur Funktionen und Konstanten, ohne de
 import math
 
 import geraete as G
-from ablauf_lib import ROOT0, dir_to, joint
+from ablauf_lib import ROOT0, ankle_to, dir_to, joint
+from bildausschnitt import bildausschnitt
+from lib import feet_on_floor, fk
 
 
 def _load(module):
@@ -3723,3 +3725,68 @@ mv('ex-wide-grip-rear-pull-up', _RPU,
    props=G.klimmzugstange(0.0),
    soll={'A': {'schulterR': (None, None, 167)},
          'O': {'schulterR': (None, 11, 212)}})
+
+
+# ---------- Sohle ----------
+# Die Abläufe setzen das Sprunggelenk 8,8 cm über die Sohle, am Modell sind es 4,5 cm: Ohne Ausgleich schweben Füße, die
+# auf dem Boden stehen. Im Hang, auf Zehenspitzen und auf den Knien bleibt der Fuß, wie er ist.
+SOLE = 0.043
+LEGS = ('thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR')
+
+
+def feet_down(m):
+    """Sitz an der Maschine: Füße flach auf den Boden (Sprunggelenk 8,8 cm), das Becken bleibt, die Knie sinken."""
+    for k, p in m['poses'].items():
+        for sd in 'LR':
+            a = joint(p, 'foot' + sd)
+            p = ankle_to(p, sd, [a[0], a[1], 0.088], near=p)
+        m['poses'][k] = p
+    # Knierollen folgen dem Oberschenkel (dort 3,5 cm tiefer)
+    rollen = [q for q in m['props'] if q['t'] == 'line' and q.get('r') == 0.06 and isinstance(q['from'], list)
+              and abs(q['from'][0]) < 0.22 and 0.6 < q['from'][2] < 0.8 and q['from'][2] == q['to'][2]]
+    for z in {q['from'][2] for q in rollen}:
+        for q in m['props']:
+            if q['t'] == 'line' and isinstance(q['from'], list) and isinstance(q['to'], list) and abs(q['from'][0]) < 0.22:
+                for e in ('from', 'to'):
+                    if q[e][2] == z:
+                        q[e] = [q[e][0], q[e][1], round(z - 0.035, 4)]
+
+
+def legs_untwisted(m):
+    """Beine ohne Drehung um die eigene Achse (gleiche Richtungen): Sohle flach statt auf der Außenkante."""
+    for k, p in m['poses'].items():
+        p = feet_on_floor(p, ROOT0)                  # wie bauen.py, damit dort nichts mehr zu heben ist
+        r = fk(p, ROOT0)
+        m['poses'][k] = dict(p, **{n: dir_to(n, [r[n][1][i] - r[n][0][i] for i in range(3)]) for n in LEGS})
+
+
+def sits(m):
+    """Sitz mit hängenden Füßen: Sprunggelenke in allen Posen 13–18 cm hoch, Füße waagerecht unter den Knien."""
+    for p in m['poses'].values():
+        r = fk(p, ROOT0)
+        for sd in 'LR':
+            a, t, k = r['foot' + sd][0], r['foot' + sd][1], r['shin' + sd][0]
+            if not (0.13 < a[2] < 0.18 and 0.01 < a[2] - t[2] < 0.04 and abs(a[1] - k[1]) < 0.12):
+                return False
+    return True
+
+
+def stands(p, sd):
+    r = fk(p, ROOT0)['foot' + sd]
+    return r[0][2] < 0.095 and 0.05 < r[1][2] < 0.07
+
+
+SITTING = [_k for _k, _m in M.items() if sits(_m)]
+for _k in SITTING:
+    feet_down(M[_k])
+for _m in M.values():
+    _sole = [SOLE if stands(next(iter(_m['poses'].values())), sd) else 0.0 for sd in 'LR']
+    if any(_sole):
+        if all(_sole):
+            legs_untwisted(_m)
+        _m['sole'] = SOLE if all(_sole) else _sole
+
+
+# ---------- Bildausschnitt ----------
+for _m in M.values():
+    bildausschnitt(_m)
