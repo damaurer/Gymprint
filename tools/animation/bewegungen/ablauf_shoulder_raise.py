@@ -3397,3 +3397,35 @@ mv('ex-one-arm-incline-lateral-raise', _OIL,
    props=oil_bank() + srh_db('R', 0.25, 0.06, 0.045),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (-28, 24, 72), 'tol': 2}},
          'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (13, 0, 172), 'tol': 2}}})
+
+
+# ---------- #3306 Einarmiges Seitheben ----------
+# Linke Seite 40 cm neben einem Pfosten, die linke Hand hält ihn auf Hüfthöhe (100 cm). Rechts eine 8-kg-Kurzhantel:
+# Bahn wie #3270 (Ellbogen 15°, 15° vor der Körperebene, Griff 85 → 138 cm). 3,4 s: 1,0 hoch, 0,3 halten, 2,1 senken.
+OSL_PFOSTEN = (0.60, -0.06)
+
+
+def osl_pose(e):
+    p = srh_stand()
+    p = CA['arm_exact'](p, 'L', [OSL_PFOSTEN[0], OSL_PFOSTEN[1], 1.00], [0.4, 1.0, -0.4])
+    return srh_hand(srh_schraeg(p, 'R', 8.0 + 75.0 * round(e, 4), DRA_VOR), 'R', schraeg_flaeche(DRA_VOR))
+
+
+def osl_flaeche(h, sg, t=0.0):
+    """Links: am Pfosten, Handfläche nach vorn, Daumen oben; rechts wie beim Seitheben."""
+    return schraeg_flaeche(DRA_VOR)(h, sg) if sg > 0 else [0.0, -1.0, 0.0]
+
+
+griffseite.FLAECHE['one-arm-side-laterals'] = osl_flaeche
+_OSL, _OSL_KEYS = _updown(osl_pose, 24, 7, 51)
+mv('ex-one-arm-side-laterals', _OSL,
+   ('Stand hüftbreit, linke Seite 40 cm neben einem Pfosten, linke Hand hält ihn auf Hüfthöhe (100 cm); Rumpf aufrecht, '
+    'rechter Arm hängt, 8-kg-Kurzhantel neben dem Oberschenkel, Ellbogen 15°, Handfläche zum Körper.',
+    {'O': 'Heben: rechter Arm seitlich bis auf Schulterhöhe (Hantel 138 cm), Handfläche nach unten; kurz halten.',
+     'D77': 'Kontrolliert senken, bis die Hantel wieder neben dem Oberschenkel hängt.'},
+    'Rumpf aufrecht, keine Seitneigung.', 'Wegkippen vom Arm.'),
+   seq_of(_OSL_KEYS), {'cam': [0.0, -3.7, 1.30], 'target': [0.0, 0.0, 0.98], 'lens': 32},
+   props=aro_pfosten(*OSL_PFOSTEN) + srh_db('R', 0.30, 0.08, 0.05),
+   soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}, 'ellbogenR': (15, 2), 'griffL': {'xyz': (60, None, 100), 'tol': 1.5}},
+         'O': {'griffR': {'xyz': (-76, None, 138), 'tol': 2}, 'griffL': {'xyz': (60, None, 100), 'tol': 1.5},
+               'ellbogenR': (15, 2), 'rumpf': (0, 3)}})
