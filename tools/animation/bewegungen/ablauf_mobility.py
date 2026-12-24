@@ -4683,3 +4683,70 @@ aok_mv('ex-lower-back-smr', _H3129,
        seq_of(_H3129_KEYS), {'cam': [-3.1, -0.9, 0.60], 'target': [0.0, 0.10, 0.28], 'lens': 38},
        props=[G.matte((0.0, 0.10), laengs='y')] + csm_rolle(), ground='clamp',
        soll={'Weg': {'hueftR': ('A', 'O', (0, -24, None))}})
+
+
+# ---------- #3130 Ausfallschritt-Dehnung mit Drehung ----------
+# Schritt links 90 cm nach vorn, Hüfte 92 → 51 cm, beide Knie 90°; dann dreht der Oberkörper 45° nach links, Hände vor der Brust
+# aneinander. Der rechte Fuß rollt um den Ballen, der Ballen bleibt am Platz.
+H3130_OBEN, H3130_X = 0.930, 0.125
+
+
+def h3130_ballen(w):
+    """Sprunggelenk (y, z) des rechten Fußes, w Grad Neigung des Fußes: Der Ballen bleibt am Platz."""
+    f = CX['_blen']('footR') * 0.80
+    a, b = math.radians(8.5), math.radians(w)
+    return f * (math.cos(b) - math.cos(a)) * -1.0, 0.088 + f * (math.sin(b) - math.sin(a))
+
+
+def h3130_pose(s_, t, dreh):
+    """s_ = Schritt, t = Tiefe (beide 0–1), dreh = Drehung in Grad."""
+    import numpy as np
+    from ablauf_lib import carried, turn
+    from lib import _matrix
+    w = 8.5 + 56.5 * max(0.55 * s_, t)
+    hz = H3130_OBEN + (H3130_TIEF - H3130_OBEN) * t
+    p = CX['body']((0.0, -0.47 * s_, hz), 0.0, head=0.0)
+    p = aok_bein(p, 'L', [H3130_X, -0.90 * s_, 0.088 + 0.07 * math.sin(math.pi * s_)], (0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    y, z = h3130_ballen(w)
+    p = aok_bein(p, 'R', [-H3130_X, y, z], (0.0, -1.0, 0.0))
+    p['footR'] = dir_to('footR', [0.0, -math.cos(math.radians(w)), -math.sin(math.radians(w))])
+    for n, k in (('spine', 0.3), ('chest', 0.65), ('upperchest', 1.0), ('neck', 1.0), ('head', 1.0), ('clavL', 1.0), ('clavR', 1.0)):
+        p = turn(p, [n], dreh * k, 'z')
+    m = np.array(_matrix('upperchest', p['upperchest']))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, carried(p, 'upperchest', [sx * 0.019, -0.26, 1.33]), m @ np.array([0.0, -0.45, 1.0]),
+                    m @ np.array([-sx * 1.0, 0.0, 0.0]), m @ np.array([sx * 1.0, -0.1, -0.45]))
+    return p
+
+
+H3130_TIEF = 0.51
+
+
+def h3130_keys():
+    def sm(x):
+        x = min(1.0, max(0.0, x))
+        return x * x * (3 - 2 * x)
+
+    def bei(f):
+        if f <= 72:
+            return h3130_pose(sm(f / 22), sm((f - 5) / 24), 45.0 * sm((f - 29) / 33))
+        r = f - 86
+        return h3130_pose(1 - sm((r - 34) / 23), 1 - sm((r - 26) / 26), 45.0 * (1 - sm(r / 26)))
+    b = list(range(0, 29, 4)) + [29] + list(range(35, 60, 6)) + [62, 86] + list(range(92, 141, 4))
+    namen = {0: 'A', 29: 'S', 62: 'O', 86: 'O2'}
+    keys = [(f, namen.get(f, ('U%d' if f < 62 else 'D%d') % f), bei(f)) for f in b]
+    return timed(keys, 144)
+
+
+_H3130, _H3130_KEYS = h3130_keys()
+aok_mv('ex-lunge-with-twist-stretch', _H3130,
+       ('Stand hüftbreit, Knie locker, Rumpf aufrecht; Hände vor der Brust gefaltet.',
+        {'S': 'Linker Fuß 90 cm nach vorn, beide Knie 90°, rechtes Knie 5 cm über dem Boden.',
+         'O': 'Der Oberkörper dreht 45° nach links zum vorderen Bein.',
+         'O2': 'Eine Sekunde halten.',
+         'D112': 'Zurückdrehen, dann aufstehen.'},
+        'Knie über dem Fuß, Becken gerade.', 'Knie fällt nach innen; Becken dreht mit.'),
+       seq_of(_H3130_KEYS), {'cam': [-1.9, -3.4, 1.00], 'target': [0.0, -0.30, 0.80], 'lens': 32},
+       soll={'S': {'knieL': (90, 5), 'knieR': (90, 6), 'rumpf': (0, 3)}, 'O': {'knieL': (90, 5), 'knieR': (90, 6)},
+             'Weg': {'knoechelL': ('A', 'O', (0, 90, 0))}})
