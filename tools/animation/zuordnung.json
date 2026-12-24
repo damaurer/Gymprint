@@ -1417,7 +1417,7 @@
   "motion": "a-extended-range-one-arm-kettlebell-floor-press"
  },
  "ex-external-rotation": {
-  "motion": "m-external-rotation-side"
+  "motion": "a-external-rotation"
  },
  "ex-external-rotation-stretch": {
   "motion": "m-ext-rot-seated"
