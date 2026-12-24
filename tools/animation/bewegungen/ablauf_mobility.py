@@ -7023,3 +7023,56 @@ aok_mv('ex-seated-glute', _H3175,
        props=[G.matte((0.0, -0.35), 'y')],
        soll={'A': {'rumpf': (-3, 3), 'knieL': (0, 4)}, 'O': {'rumpf': (-3, 3), 'knieL': (0, 4)},
              'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3176 Dehnung von Oberschenkelrückseite und Wade im Sitzen ----------
+# Langsitz, Handtuch um beide Fußballen. Der Rumpf neigt sich mit geradem Rücken 30° vor, das gespannte Handtuch zieht die Zehen
+# 15° zum Körper; es bleibt gleich lang, darum gehen die Hände mit den Füßen.
+H3176_SOHLE = {'L': (0.150, -0.112, -0.002), 'R': (-0.150, -0.112, -0.002)}        # Handtuch außen am Fußballen, Ruhepose
+H3176_TUCH, H3176_ENDE, H3176_FARBE = 0.36, 1, '#C9CED8'
+
+
+def h3176_pose(e):
+    import numpy as np
+    from ablauf_lib import carried
+    e = round(e, 4)
+    p = h3171_sitz(30.0 * e, -15.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        b = np.array(carried(p, 'foot' + sd, H3176_SOHLE[sd]))
+        innen = np.array(carried(p, 'foot' + sd, (sx * 0.045,) + H3176_SOHLE[sd][1:]))
+        S = np.array(joint(p, 'upperarm' + sd))
+        r = S + np.array([0.0, -0.05, -0.16 - 0.06 * e]) - b                     # zum Bauch hin
+        d = r / np.linalg.norm(r)
+        p = aok_arm(p, sd, b + H3176_TUCH * d, -d + np.array([0.0, 0.0, 0.20]), (-sx * 1.0, 0.0, -0.2), (sx * 0.7, 0.6, -0.8))
+        p['faust' + sd] = 1.0
+        for n, v in (('S', b), ('I', innen)):
+            for i, c in enumerate('xyz'):
+                p[n + sd + c] = round(float(v[i]), 4)
+    return p
+
+
+def h3176_props():
+    from lib import _skeleton
+    out = [dict(G.rohr('p:SL', 'p:IL', 0.014, H3176_FARBE), frei=True), dict(G.rohr('p:SR', 'p:IR', 0.014, H3176_FARBE), frei=True),
+           dict(G.rohr('p:IL', 'p:IR', 0.014, H3176_FARBE), frei=True)]
+    for sd in 'LR':
+        h0, u, q = griffseite._griffachse(sd)
+        m = h0 + 0.45 * (_skeleton()['hand' + sd]['tail'] - h0)
+        q = q if sd == 'L' else -q                                                # das freie Ende hängt unten aus der Faust
+        out.append(G.rohr(on('hand' + sd, [float(v) for v in m - H3176_ENDE * 0.040 * q]),
+                          on('hand' + sd, [float(v) for v in m + H3176_ENDE * 0.100 * q]), 0.0145, H3176_FARBE))
+        out.append(dict(G.rohr(on('hand' + sd, [float(v) for v in m]), 'p:S' + sd, 0.014, H3176_FARBE), frei=True))
+    return out
+
+
+_H3176, _H3176_KEYS = mob_halten(h3176_pose)
+aok_mv('ex-seated-hamstring-and-calf-stretch', _H3176,
+       ('Sitz auf der Matte, Beine gestreckt nebeneinander, Rücken lang; Handtuch um beide Fußballen, je ein Ende in jeder '
+        'Hand.',
+        {'U21': 'Der Oberkörper neigt sich mit geradem Rücken vor, das Handtuch zieht die Zehen zum Körper.',
+         'O': 'Rumpf 30° vor, Zehen 15° angezogen; halten, Dehnung in Wade und Oberschenkelrückseite.',
+         'D132': 'Zug lösen und langsam aufrichten.'},
+        'Knie gestreckt, Rücken gerade.', 'Rundrücken.'),
+       seq_of(_H3176_KEYS), {'cam': [-2.8, -0.95, 0.70], 'target': [0.0, -0.45, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')] + h3176_props(),
+       soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (30, 3)}})

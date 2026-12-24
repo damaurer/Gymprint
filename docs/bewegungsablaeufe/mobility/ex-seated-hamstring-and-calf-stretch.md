@@ -36,4 +36,4 @@ Rundrücken.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 50 cm.
+Von rechts, leicht von vorn, Höhe 70 cm: so sind Handtuch und beide Hände zu sehen.
