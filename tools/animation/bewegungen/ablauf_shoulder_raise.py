@@ -433,3 +433,16 @@ mv('ex-band-pull-apart-with-external-rotation', _BPE,
     'Ellbogen lösen sich.'),
    seq_of(_BPE_KEYS), {'cam': [-1.6, -2.4, 1.80], 'target': [0.0, -0.1, 1.05], 'lens': 40}, props=BPA_BAND,
    soll={'A': {'griffL': (15, 30, 115.5), 'ellbogenR': 90}, 'O': {'griffL': (40, 18, 115.5), 'ellbogenR': 90}})
+
+# ---------- #3237 Band Pull-Apart ----------
+# Arme gestreckt, Griff knapp unter Schulterhöhe, Handrücken oben; waagrecht nach außen, bis das gerade Band die Brust
+# berührt. 2,6 s: 0,8 auseinander, 0,4 halten, 1,4 zurück.
+BPS_AZ, BPS_BACK, BPS_TIEF = (3.0, 77.0), (0.0, 12.0), 0.07
+_BPS, _BPS_KEYS = _updown(lambda t: bpa_pose(t, BPS_AZ, BPS_BACK, tief=BPS_TIEF, handfl=-1.0), 19, 10, 33)
+mv('ex-band-pull-apart', _BPS,
+   ('Stand, Füße hüftbreit, Knie locker; Band schulterbreit im Obergriff, Arme gestreckt waagrecht vor der Brust.',
+    {'O': 'Arme gestreckt zur Seite, das Band berührt die Brust, Schulterblätter zusammen; kurz halten.'},
+    'Rumpf, Ellbogen gestreckt.',
+    'Schultern zucken.'),
+   seq_of(_BPS_KEYS), {'cam': [-0.5, -3.2, 1.40], 'target': [0.0, -0.1, 1.05], 'lens': 40}, props=BPA_BAND,
+   soll={'A': {'griffL': (20, 59.5, 138), 'ellbogenR': 0}, 'O': {'griffL': (74.5, 9.5, 138), 'ellbogenR': 0}})

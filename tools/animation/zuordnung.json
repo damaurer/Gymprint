@@ -230,7 +230,7 @@
   "motion": "a-band-hip-adductions"
  },
  "ex-band-pull-apart": {
-  "motion": "m-band-pull-apart"
+  "motion": "a-band-pull-apart"
  },
  "ex-band-pull-apart-with-external-rotation": {
   "motion": "a-band-pull-apart-with-external-rotation"
