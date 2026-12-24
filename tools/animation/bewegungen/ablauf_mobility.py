@@ -547,3 +547,54 @@ aok_mv('ex-ankle-on-the-knee', _AOK,
        props=[CF['mat'](_AOK_B)],
        soll={'A': {'knieL': (90, 3)}, 'O': {'knieL': (90, 3)},
              'Weg': {'knieL': ('A', 'O', (None, -38, None))}})
+
+
+# ---------- #3042 Fußgelenkrollen ----------
+# Sitz auf dem Stuhl (Sitz 45 cm), das rechte Sprunggelenk liegt auf dem linken Knie, der Fuß ragt frei darüber hinaus.
+# Der Fuß kreist um das Sprunggelenk (Fußspitze auf einem Kreis von 12 cm): Zehen hoch (zum Schienbein), außen, unten, innen.
+def akr_sitz():
+    import numpy as np
+    p = CX['seated_upright'](0.45, 0.12, 4.0)
+    K = np.array(joint(p, 'shinL'))
+    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    p = aok_bein(p, 'R', K + np.array([0.075, 0.075, 0.105]), (-1.0, -0.55, 0.05), 12.0)
+    KR = np.array(joint(p, 'shinR'))
+    F = np.array(joint(p, 'footR'))
+    s_ = (F - KR) / np.linalg.norm(F - KR)
+    p = aok_arm(p, 'R', KR + np.array([0.05, 0.04, 0.058]), (-0.25, -1.0, -0.15), (0.0, 0.0, -1.0), (-1.0, 0.4, -0.2))
+    oben = np.array([0.0, 0.0, 1.0]) - s_[2] * s_
+    return aok_arm(p, 'L', KR + 0.76 * (F - KR) + 0.055 * oben, -0.45 * s_ + np.array([0.0, -1.0, -0.2]), -oben, (1.0, 0.5, -0.3))
+
+
+def akr_poses():
+    from ablauf_lib import turn_about
+    from lib import _matrix
+    ruhe = akr_sitz()
+    m = _matrix('shinR', ruhe['shinR'])
+    quer, hoch = [r[0] for r in m], [r[2] for r in m]     # Achsen des Fußes: nach innen, entlang des Schienbeins
+    a = math.degrees(math.asin(0.06 / 0.21))              # Fußspitze 21 cm vor dem Sprunggelenk
+
+    def at(phi):
+        w = math.radians(phi)
+        return turn_about(turn_about(ruhe, ['footR'], quer, -a * math.cos(w)), ['footR'], hoch, -a * math.sin(w))
+
+    def weg(t):
+        """0 → 720 Grad in 72 Bildern, am Anfang und Ende 9 Bilder weich."""
+        b, T = 9.0, 72.0
+        v = 720.0 / (T - b)
+        return v * t * t / (2 * b) if t < b else 720.0 - v * (T - t) ** 2 / (2 * b) if t > T - b else v * (t - b / 2)
+    keys = [(f, 'A' if f == 0 else 'R%d' % f, at(weg(f))) for f in range(0, 72, 4)]
+    keys += [(72 + f, 'L%d' % f, at(-weg(f))) for f in range(0, 72, 4)]
+    return timed(keys, 144)
+
+
+_AKR, _AKR_SEQ = akr_poses()
+aok_mv('ex-ankle-roll', _AKR,
+       ('Aufrechter Sitz auf dem Stuhl, linker Fuß flach; das rechte Sprunggelenk liegt auf dem linken Knie, der Fuß ist '
+        'frei. Rechte Hand auf dem rechten Knie, linke Hand hält den Unterschenkel.',
+        {'R20': 'Zwei große Kreise rechtsherum nur aus dem Sprunggelenk: Zehen hoch, außen, unten, innen.',
+         'L20': 'Zwei Kreise linksherum.'},
+        'Unterschenkel, Knie, Rumpf.', 'Kreisen aus dem Knie.'),
+       seq_of(_AKR_SEQ), {'cam': [0.95, -2.4, 0.95], 'target': [0.0, -0.1, 0.78], 'lens': 47},
+       props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}})
