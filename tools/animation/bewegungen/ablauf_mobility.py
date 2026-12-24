@@ -1630,3 +1630,27 @@ aok_mv('ex-cat-stretch', _KST,
          'D132': 'Langsam lösen, bis der Rücken wieder gerade ist.'},
         'Hände, Knie, Arme gestreckt.', 'Arme beugen.'),
        seq_of(_KST_SEQ), KBK_CAM, ground='clamp', props=[G.matte((0.0, 0.0), 'y')], soll={'A': KBK_FEST, 'O': KBK_FEST})
+
+
+# ---------- #3062 Cat-Cow ----------
+def cco_poses():
+    """Kuh bis 1,6 s, halten bis 2 s, Katze bis 3,75 s, halten bis 4 s, zurück bis 5 s: Die Schleife beginnt und endet neutral."""
+    def weich(t):
+        return 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'K%d' % f, kbk_pose(-weich(f / 38))) for f in range(0, 38, 5)]
+    keys += [(38, 'KUH', kbk_pose(-1.0)), (48, 'KUH2', kbk_pose(-1.0))]
+    keys += [(48 + f, 'W%d' % f, kbk_pose(-1.0 + 2.0 * weich(f / 42))) for f in range(5, 40, 5)]
+    keys += [(90, 'KATZE', kbk_pose(1.0)), (96, 'KATZE2', kbk_pose(1.0))]
+    keys += [(96 + f, 'Z%d' % f, kbk_pose(1.0 - weich(f / 24))) for f in range(4, 24, 4)]
+    return timed(keys, 120)
+
+
+_CCO, _CCO_SEQ = cco_poses()
+aok_mv('ex-catcow', _CCO,
+       ('Vierfüßlerstand auf der Matte: Hände unter den Schultern, Knie unter der Hüfte, Arme gestreckt, Rücken neutral.',
+        {'KUH': 'Kuh: Bauch sinkt, Brust und Blick heben sich, das Becken kippt vor.',
+         'KATZE': 'Katze: Rücken wölbt sich hoch, Kinn zur Brust, das Becken rollt ein.',
+         'Z12': 'Zurück in den neutralen Rücken.'},
+        'Hände, Knie, Arme gestreckt.', 'Arme beugen.'),
+       seq_of(_CCO_SEQ), KBK_CAM, ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': KBK_FEST, 'KUH': KBK_FEST, 'KATZE': KBK_FEST})
