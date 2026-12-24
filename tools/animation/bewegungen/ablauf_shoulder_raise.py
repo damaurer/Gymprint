@@ -1940,3 +1940,36 @@ mv('ex-dumbbell-lying-supination', _DLS,
    soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
          'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 48), 'tol': 2}},
          'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3269 Einarmiges aufrechtes Rudern mit Kurzhantel ----------
+# Stand hüftbreit, 12-kg-Kurzhantel rechts im Obergriff vor dem Oberschenkel (85 cm, Arm gestreckt), linker Arm hängt. Der
+# Ellbogen führt nach außen oben bis Schulterhöhe, die Hantel gleitet senkrecht 3 cm vor dem Körper bis vor die obere
+# Brust (125 cm wie beim Hochzug mit der Langhantel): So bleibt das Handgelenk unter dem Ellbogen.
+DOU_X, DOU_TOP = 0.17, 1.25
+DOU_Y = round(HP['UPR_Y'] - 0.045, 4)
+
+
+def dou_pose(e):
+    e, p = round(e, 4), HP['upr_body']()
+    p = srh_arm(p, 'L', adr_dir(1, 'seite', 0.0), [-1.0, 0.0, -0.1])
+    S = joint(p, 'upperarmR')
+    z0 = S[2] - math.sqrt((CA['_arm_len']('R') - 1e-4) ** 2 - (DOU_Y - S[1]) ** 2 - (DOU_X - abs(S[0])) ** 2)
+    t = [-DOU_X, DOU_Y, z0 + (DOU_TOP - z0) * e]
+    p = CA['arm_exact'](p, 'R', t, [-1.0, 0.25 + 0.25 * e, 0.3 + 0.9 * e])
+    return dict(p, **{'DBR' + c: v for c, v in zip('xyz', t)})
+
+
+_DOU, _DOU_KEYS = _updown(dou_pose, 24, 7, 46)
+mv('ex-dumbbell-one-arm-upright-row', _DOU,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; rechte Hand hält eine 12-kg-Kurzhantel im '
+    'Obergriff vor dem rechten Oberschenkel, Arm gestreckt; linker Arm hängt.',
+    {'O': 'Ziehen: Ellbogen führt nach außen oben bis auf Schulterhöhe, die Hantel gleitet dicht am Körper bis vor die '
+          'obere Brust (125 cm); Handgelenk unter dem Ellbogen, Schulter unten; kurz halten.',
+     'D68': 'Auf demselben Weg senken, bis der Arm gestreckt ist.'},
+    'Rumpf.',
+    'Seitneigung.'),
+   seq_of(_DOU_KEYS), {'cam': [0.0, -3.6, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=srh_db_quer('DBR', 0.34, 0.10, 0.052),
+   soll={'A': {'ellbogenR': (0, 6), 'griffR': {'xyz': (-17, None, 85), 'tol': 2}, 'ellbogenL': (2, 3)},
+         'O': {'griffR': {'xyz': (-17, None, 125), 'tol': 1}, 'rumpf': (2, 3)}})
