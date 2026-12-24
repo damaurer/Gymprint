@@ -2211,7 +2211,7 @@
   "motion": "a-landmine-linear-jammer"
  },
  "ex-landmine-press": {
-  "motion": "m-landmine-press"
+  "motion": "a-landmine-press"
  },
  "ex-landmine-rotation": {
   "motion": "a-landmine-rotation"

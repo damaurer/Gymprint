@@ -9,7 +9,7 @@ Schrittstellung; schräg nach vorn oben drücken, bis der Arm gestreckt ist, zur
 
 ## Gerät und Aufbau
 
-[Landmine](../geraete/kleingeraete.md); [Langhantel](../geraete/langhantel.md), Scheibe am freien Ende.
+[Landmine](../geraete/kleingeraete.md); [Langhantel](../geraete/langhantel.md), 10-kg-Scheibe am freien Ende; die Hand hält die Hülse dahinter.
 
 ## Ausgangsposition
 
@@ -18,7 +18,7 @@ rechten Schulter (140 cm), Ellbogen am Rumpf.
 
 ## Ablauf (eine Wiederholung je Seite 2,8 s)
 
-1. **Drücken (0,0–0,9 s):** Arm streckt schräg nach vorn oben (45°); Stangenende 140 → 180 cm, 45 cm vor.
+1. **Drücken (0,0–0,9 s):** Arm streckt schräg nach vorn oben (40°); Stangenende 140 → 176 cm, 39 cm vor. Bei 45° läge der Griff (Armlänge) jenseits des Stangenendes; die Landmine steht dafür 1,6 m vor der Figur.
 2. **Oben (0,9–1,2 s).**
 3. **Zurück (1,2–2,8 s).**
 
@@ -26,7 +26,7 @@ rechten Schulter (140 cm), Ellbogen am Rumpf.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stangenende | 140 cm, an der Schulter | 180 cm, 45 cm vor | Bogen um die Landmine |
+| Stangenende | 140 cm, an der Schulter | 176 cm, 39 cm vor | Bogen um die Landmine |
 
 ## Bleibt ruhig
 

@@ -2785,3 +2785,81 @@ mv('ex-landmine-linear-jammer', _LLJ,
    soll={'A': {'griffR': {'xyz': (None, None, 138), 'tol': 3}, 'knieR': (8, 3)},
          'D': {'knieR': (50, 3), 'griffR': {'xyz': (None, None, 128), 'tol': 3}},
          'O': {'ellbogenR': (0, 5), 'griffR': {'xyz': (None, 64, 178), 'tol': 3}}})
+
+
+# ---------- #3389 Landmine-Press, einarmig ----------
+# Schrittstellung (links vorn, Fersen 60 cm in Längsrichtung), Knie 10°, Oberkörper 10° vor. Die rechte Hand hält das
+# Ende der Langhantel (Hülse hinter einer 10-kg-Scheibe) direkt vor der rechten Schulter auf 140 cm, Ellbogen unten am
+# Rumpf. Drücken: die Hand läuft auf der Kugel um den Drehpunkt schräg nach vorn oben, bis der Arm 40° über der
+# Waagerechten gestreckt ist (Hand 176 cm, 39 cm vor). Die Landmine steht so weit vorn, dass Anfangs- und Endpunkt auf
+# derselben Kugel liegen (Griff 2,10 m vom Drehpunkt, Stangenende 2,20 m); mit 45° läge der Griff jenseits des
+# Stangenendes.
+LMP_FEET = {'L': (0.12, -0.30), 'R': (-0.12, 0.30)}
+LMP_LEAN = 10.0
+LMP_KNEE = 10.0
+LMP_Z = (1.40, None)                           # Hand unten; oben aus Armlänge und Winkel
+LMP_ANG = 40.0                                 # Arm oben über der Waagerechten
+LMP_FRONT = 0.08                               # Hand unten so weit vor dem Schultergelenk
+LMP_REACH = 0.996                              # Ellbogen oben ~5°
+LMP_PLATE = (0.165, 0.03, '#24272F')
+
+
+def lmp_body():
+    return CX['stand'](LMP_LEAN, LMP_FEET, LMP_KNEE, knee_leg='L')
+
+
+def lmp_ends():
+    p = lmp_body()
+    S = joint(p, 'upperarmR')
+    x = S[0] + 0.01
+    st = [x, S[1] - LMP_FRONT, LMP_Z[0]]
+    L = CA['_arm_len']('R') * LMP_REACH
+    dx = x - S[0]
+    L = math.sqrt(L * L - dx * dx)
+    a = math.radians(LMP_ANG)
+    en = [x, S[1] - L * math.cos(a), S[2] + L * math.sin(a)]
+    return st, en
+
+
+def lmp_pivot():
+    """Drehpunkt (5 cm hoch, vorn) mit Anfang und Ende im Abstand LMP_R."""
+    st, en = lmp_ends()
+    a, b = st[2] - 0.05, en[2] - 0.05
+    # (yp - st_y)^2 + a^2 = (yp - en_y)^2 + b^2
+    yp = (b * b - a * a + en[1] ** 2 - st[1] ** 2) / (2 * (en[1] - st[1]))
+    r = math.sqrt((yp - st[1]) ** 2 + a * a)
+    return [st[0], yp, 0.05], r
+
+
+LMP_P, LMP_RR = lmp_pivot()
+
+
+def lmp_pose(e):
+    e = round(e, 4)
+    st, en = lmp_ends()
+    P = LMP_P
+    a0 = math.atan2(st[2] - P[2], P[1] - st[1])
+    a1 = math.atan2(en[2] - P[2], P[1] - en[1])
+    a = a0 + (a1 - a0) * e
+    g = [st[0], P[1] - LMP_RR * math.cos(a), P[2] + LMP_RR * math.sin(a)]
+    pole = [-0.4, 0.3 - 0.2 * e, -1.0]
+    p = CA['arm_exact'](lmp_body(), 'R', g, pole)
+    return HP['lm_points'](p, g, P, LMP_PLATE)
+
+
+_LMP, _LMP_KEYS = _updown(lmp_pose, 22, 7, 38)
+mv('ex-landmine-press', _LMP,
+   ('Landmine 1,6 m vor der Figur, Langhantel mit 10-kg-Scheibe; Schrittstellung, linker Fuß vorn, Fersen 60 cm in '
+    'Längsrichtung, Knie 10°, Oberkörper 10° vor; rechte Hand hält das Stangenende vor der rechten Schulter (140 cm), '
+    'Ellbogen unten am Rumpf; linker Arm hängt.',
+    {'O': 'Drücken: Arm streckt schräg nach vorn oben (40°), Stangenende im Bogen um die Landmine auf 176 cm, 39 cm '
+          'vor.',
+     'O2': 'Oben kurz halten.',
+     'D37': 'Im selben Bogen zurück an die Schulter.'},
+    'Becken, Füße, Oberkörper 10° vor.',
+    'Zurücklehnen.'),
+   seq_of(_LMP_KEYS),
+   {'cam': [-3.4, -0.6, 1.40], 'target': [0.0, -0.70, 0.95], 'lens': 30},
+   props=G.landmine(tuple(LMP_P), scheibe=LMP_PLATE),
+   soll={'A': {'griffR': {'xyz': (None, None, 140), 'tol': 3}},
+         'O': {'griffR': {'xyz': (None, None, 176), 'tol': 3}, 'ellbogenR': (10, 5)}})
