@@ -16,13 +16,13 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Ablauf (ein Kreis 6,0 s)
 
-1. **Kreis (0,0–6,0 s):** Kopf neigt 30° und kreist gegen den Uhrzeigersinn; Schultern bleiben unten.
+1. **Kreis (0,0–6,0 s):** Kopf neigt sich in der ersten Sekunde 30° zur linken Schulter, kreist gegen den Uhrzeigersinn einmal herum und kommt in der letzten Sekunde zur Mitte zurück; der Blick bleibt vorn, Schultern bleiben unten.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Nase | geradeaus | Kreis 15 cm | Kreis |
+| Nase | geradeaus | Kreis Ø 12 cm | aus der Mitte zur Seite, ein Kreis, zurück zur Mitte |
 
 ## Bleibt ruhig
 
@@ -34,4 +34,4 @@ Schnell; Schultern ziehen hoch.
 
 ## Kamera
 
-Von vorn, Höhe 160 cm.
+Von vorn, Höhe 160 cm, nah an Kopf und Schultern.

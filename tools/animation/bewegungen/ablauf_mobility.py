@@ -2114,3 +2114,7 @@ aok_mv('ex-couch-stretch', _COU,
        + [G.quader(COU_KNIE[0] - 0.17, COU_KNIE[0] + 0.11, -0.13, 0.09, 0.0, 0.05, '#5A6070')],
        soll={'A': {'rumpf': (41, 3), 'knieL': (90, 6)}, 'O': {'rumpf': (0, 3)},
              'Weg': {'hueftR': ('A', 'O', (None, 5, None))}})
+
+
+# ---------- #3074 Halskreise gegen den Uhrzeigersinn ----------
+nck_mv('ex-counterclockwise-neck-circles', -1, 'linken', 'rechten', 'gegen den Uhrzeigersinn')
