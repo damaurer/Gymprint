@@ -5482,20 +5482,20 @@
       "webm": "clip-27426133-8451703d.webm"
     },
     "ex-kettlebell-clean-and-press": {
-      "bytes": 48925,
-      "durationMs": 3208,
-      "poster": "clip-f8b017c4-d8440913.webp",
+      "bytes": 68336,
+      "durationMs": 4000,
+      "poster": "clip-24a35063-349c61ce.webp",
       "size": 480,
-      "video": "clip-f8b017c4-22eff94f.mp4",
-      "webm": "clip-f8b017c4-5a86c3ef.webm"
+      "video": "clip-24a35063-a0b6525d.mp4",
+      "webm": "clip-24a35063-0f9d7f72.webm"
     },
     "ex-kettlebell-dead-clean": {
-      "bytes": 68709,
-      "durationMs": 4000,
-      "poster": "clip-25b0318d-06da58ba.webp",
+      "bytes": 54603,
+      "durationMs": 3000,
+      "poster": "clip-75eedd44-8485224d.webp",
       "size": 480,
-      "video": "clip-25b0318d-4873c245.mp4",
-      "webm": "clip-25b0318d-7ab63277.webm"
+      "video": "clip-75eedd44-ed1c3c47.mp4",
+      "webm": "clip-75eedd44-5a86cb64.webm"
     },
     "ex-kettlebell-deadlifts": {
       "bytes": 41442,
@@ -7410,12 +7410,12 @@
       "webm": "clip-547168c2-e5a7e0ac.webm"
     },
     "ex-overhead-slam": {
-      "bytes": 108069,
-      "durationMs": 4500,
-      "poster": "clip-5551d319-060cf8b1.webp",
+      "bytes": 37343,
+      "durationMs": 2000,
+      "poster": "clip-b80e531a-5a7f17a8.webp",
       "size": 480,
-      "video": "clip-5551d319-7ed7b17b.mp4",
-      "webm": "clip-5551d319-87dad077.webm"
+      "video": "clip-b80e531a-1b47e7a2.mp4",
+      "webm": "clip-b80e531a-0a3aba0a.webm"
     },
     "ex-overhead-squat": {
       "bytes": 46924,
@@ -7778,20 +7778,20 @@
       "webm": "clip-fdc05a05-51e02643.webm"
     },
     "ex-plyo-kettlebell-pushups": {
-      "bytes": 98908,
-      "durationMs": 4333,
-      "poster": "clip-4b100ca0-6ccb699e.webp",
+      "bytes": 71926,
+      "durationMs": 3167,
+      "poster": "clip-2d606995-e2cef859.webp",
       "size": 480,
-      "video": "clip-4b100ca0-36eb34b8.mp4",
-      "webm": "clip-4b100ca0-be8b5593.webm"
+      "video": "clip-2d606995-b5a0e2bb.mp4",
+      "webm": "clip-2d606995-bb8a438f.webm"
     },
     "ex-plyo-push-up": {
-      "bytes": 87763,
-      "durationMs": 4000,
-      "poster": "clip-2cb9f9bb-83b640b1.webp",
+      "bytes": 31239,
+      "durationMs": 1417,
+      "poster": "clip-445312d1-c1f2f9dd.webp",
       "size": 480,
-      "video": "clip-2cb9f9bb-ab5d53bf.mp4",
-      "webm": "clip-2cb9f9bb-a904c3b1.webm"
+      "video": "clip-445312d1-ec5a8c4f.mp4",
+      "webm": "clip-445312d1-5b0c82fa.webm"
     },
     "ex-posterior-tibialis-stretch": {
       "bytes": 25541,
