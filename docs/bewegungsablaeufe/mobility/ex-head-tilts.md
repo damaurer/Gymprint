@@ -12,13 +12,14 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen.
 
 ## Ablauf (ein Wechsel 6,0 s)
 
-1. **Rechts (0,0–1,0 s):** Ohr sinkt 40° zur Schulter.
+1. **Rechts (0,0–1,0 s):** Kopf neigt 40° zur rechten Schulter (Hals 12°, Kopf 28°).
 2. **Halten (1,0–2,5 s).**
-3. **Links (3,0–6,0 s).**
+3. **Mitte (2,5–3,0 s).**
+4. **Links (3,0–6,0 s):** genauso zur linken Schulter.
 
 ## Wege
 
@@ -36,4 +37,4 @@ Schulter zieht hoch.
 
 ## Kamera
 
-Von vorn, Höhe 160 cm.
+Von vorn, Höhe 160 cm, nah an Kopf und Schultern.

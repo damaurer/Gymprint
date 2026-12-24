@@ -12,11 +12,11 @@ Gurt aus [Kleingeräte](../geraete/kleingeraete.md); Matte.
 
 ## Ausgangsposition
 
-Rückenlage, linkes Bein gestreckt; Gurt um die rechte Sohle, Enden in beiden Händen.
+Rückenlage, linkes Bein gestreckt; Gurt um den rechten Fußballen, die Enden um beide Hände gewickelt, Hände neben der Hüfte.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** rechtes Bein gestreckt bis 80° hochziehen (Ferse 95 cm).
+1. **Einnehmen (0,0–1,5 s):** rechtes Bein gestreckt bis 80° hochziehen (Sprunggelenk 93 cm); der Gurt bleibt gespannt und gleich lang, die Hände ziehen dafür von der Hüfte neben die Brust, die Ellbogen gehen zum Boden.
 2. **Halten (1,5–5,0 s):** Dehnung hinten im Oberschenkel.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,8 @@ Rückenlage, linkes Bein gestreckt; Gurt um die rechte Sohle, Enden in beiden H�
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechte Ferse | Boden | 95 cm | Viertelkreis |
+| Rechtes Sprunggelenk | 9 cm | 93 cm | Viertelkreis um die Hüfte |
+| Hände | neben der Hüfte, 26 cm hoch | neben der Brust, 14 cm hoch | zum Kopf hin |
 
 ## Bleibt ruhig
 
@@ -36,4 +37,4 @@ Knie beugt; Kopf hebt.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 50 cm.
+Von der Seite rechts, Höhe 60 cm.

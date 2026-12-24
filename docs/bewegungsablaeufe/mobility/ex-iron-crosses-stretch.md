@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Bauchlage, Arme seitlich gestreckt, Beine lang.
+Bauchlage, Arme seitlich gestreckt auf Schulterhöhe, Handflächen unten, Beine lang.
 
 ## Ablauf (ein Wechsel 6,0 s)
 
@@ -24,7 +24,7 @@ Bauchlage, Arme seitlich gestreckt, Beine lang.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | hinten am Boden | 50 cm hoch, links neben der Hüfte | Bogen über den Rücken |
+| Rechter Fuß | hinten am Boden | 50 cm hoch, 30 cm links der Mitte neben der Hüfte | Bogen über den Rücken |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Schulter hebt.
 
 ## Kamera
 
-Von oben, Höhe 200 cm.
+Schräg von oben, vom Fußende, Höhe 260 cm.

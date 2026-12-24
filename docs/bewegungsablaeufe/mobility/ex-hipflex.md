@@ -24,7 +24,7 @@ Wie [Hüftbeugerdehnung](ex-hip-flexor-stretch.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 50 cm, über dem rechten Knie | 47 cm, 10 cm vor dem Knie | waagrecht nach vorn |
+| Hüfte | 50 cm, über dem rechten Knie | 49 cm, 10 cm vor dem Knie | flacher Bogen um das rechte Knie nach vorn |
 
 ## Bleibt ruhig
 
