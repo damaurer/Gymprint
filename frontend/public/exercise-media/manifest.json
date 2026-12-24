@@ -7658,12 +7658,12 @@
       "webm": "clip-5e1c4a83-027eb46c.webm"
     },
     "ex-pin-squat": {
-      "bytes": 56668,
-      "durationMs": 3917,
-      "poster": "clip-43ddcd96-3f95c288.webp",
+      "bytes": 77546,
+      "durationMs": 5417,
+      "poster": "clip-4d015daa-9e197ba9.webp",
       "size": 480,
-      "video": "clip-43ddcd96-157df0ec.mp4",
-      "webm": "clip-43ddcd96-b16d5841.webm"
+      "video": "clip-4d015daa-eccdefd7.mp4",
+      "webm": "clip-4d015daa-fa587f3f.webm"
     },
     "ex-piriformis-smr": {
       "bytes": 26110,
@@ -7898,12 +7898,12 @@
       "webm": "clip-cd499f3a-6da76eb8.webm"
     },
     "ex-prisoner-squat": {
-      "bytes": 37747,
-      "durationMs": 2250,
-      "poster": "clip-efad762f-6db08917.webp",
+      "bytes": 56229,
+      "durationMs": 3208,
+      "poster": "clip-3b8471c1-5f0fdc77.webp",
       "size": 480,
-      "video": "clip-efad762f-665f7783.mp4",
-      "webm": "clip-efad762f-5e2573e9.webm"
+      "video": "clip-3b8471c1-3b387450.mp4",
+      "webm": "clip-3b8471c1-c21977bc.webm"
     },
     "ex-prone-manual-hamstring": {
       "bytes": 14921,
@@ -8282,12 +8282,12 @@
       "webm": "clip-d65afb88-cfb7a2b2.webm"
     },
     "ex-reverse-band-box-squat": {
-      "bytes": 47347,
-      "durationMs": 2583,
-      "poster": "clip-65012130-9f005223.webp",
+      "bytes": 76518,
+      "durationMs": 5000,
+      "poster": "clip-dc09d582-0d266f5d.webp",
       "size": 480,
-      "video": "clip-65012130-a05050f5.mp4",
-      "webm": "clip-65012130-a0573404.webm"
+      "video": "clip-dc09d582-5de8e43b.mp4",
+      "webm": "clip-dc09d582-d8995cb0.webm"
     },
     "ex-reverse-band-deadlift": {
       "bytes": 56802,
@@ -9762,12 +9762,12 @@
       "webm": "clip-9bedb020-d6fd79c4.webm"
     },
     "ex-single-leg-side-glute-press": {
-      "bytes": 23938,
-      "durationMs": 2250,
-      "poster": "clip-a62edf03-d9a3ad9c.webp",
+      "bytes": 50803,
+      "durationMs": 4417,
+      "poster": "clip-2dbf1cfd-c13c9788.webp",
       "size": 480,
-      "video": "clip-a62edf03-3d8f0936.mp4",
-      "webm": "clip-a62edf03-f6847bd9.webm"
+      "video": "clip-2dbf1cfd-101f0a3d.mp4",
+      "webm": "clip-2dbf1cfd-3f1d794e.webm"
     },
     "ex-single-leg-stride-jump": {
       "bytes": 98275,
@@ -10058,12 +10058,12 @@
       "webm": "clip-bf3f2a2c-3950f5dd.webm"
     },
     "ex-smith-machine-leg-press": {
-      "bytes": 28280,
-      "durationMs": 2250,
-      "poster": "clip-a41941c3-ef1c816e.webp",
+      "bytes": 49623,
+      "durationMs": 3583,
+      "poster": "clip-d28049ab-1c6e8e2e.webp",
       "size": 480,
-      "video": "clip-a41941c3-2018da1a.mp4",
-      "webm": "clip-a41941c3-d480e896.webm"
+      "video": "clip-d28049ab-60bd81ca.mp4",
+      "webm": "clip-d28049ab-8bded6a8.webm"
     },
     "ex-smith-machine-one-arm-upright-row": {
       "bytes": 24361,
@@ -10114,12 +10114,12 @@
       "webm": "clip-308e8f3d-f0a97c58.webm"
     },
     "ex-smith-machine-squat": {
-      "bytes": 41473,
-      "durationMs": 2250,
-      "poster": "clip-b2df8516-0c9f0bfb.webp",
+      "bytes": 90433,
+      "durationMs": 4000,
+      "poster": "clip-e9acc962-6a428626.webp",
       "size": 480,
-      "video": "clip-b2df8516-e3006ec0.mp4",
-      "webm": "clip-b2df8516-bebceec2.webm"
+      "video": "clip-e9acc962-8ad63b12.mp4",
+      "webm": "clip-e9acc962-c5287e88.webm"
     },
     "ex-smith-machine-stiff-legged-deadlift": {
       "bytes": 52489,
