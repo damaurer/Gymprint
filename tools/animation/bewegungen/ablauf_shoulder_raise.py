@@ -3828,3 +3828,42 @@ mv('ex-seated-cable-mid-trap-shrug', _SMT,
    soll={'A': {'rumpf': (0, 5), 'knieR': (20, 4), 'ellbogenR': (0, 4), 'griffR': {'xyz': (-7.5, None, 68), 'tol': 1}},
          'O': {'rumpf': (0, 5), 'knieR': (20, 4), 'ellbogenR': (0, 4), 'griffR': {'xyz': (-7.5, None, 68), 'tol': 1}},
          'Weg': {'griffR': ('A', 'O', (0, -8, 0))}})
+
+
+# ---------- #3319 Seitheben sitzend ----------
+# Bahn wie #3298 (srh_schraeg, 15° vor der Körperebene, Ellbogen 15°, lat_flaeche), aufrecht am Bankende: Hüftgelenke
+# 53 cm, Schienbeine senkrecht, Füße flach. Griffe 44 cm neben der Bank → 96 cm auf Schulterhöhe.
+def ssl_body():
+    p = CX['body']((0.0, 0.0, 0.53), 0.0)
+    lt, zk = CX['_blen']('thighL'), 0.088 + CX['_blen']('shinL')
+    for sd, sx in (('L', 1), ('R', -1)):
+        dz = zk - joint(p, 'thigh' + sd)[2]
+        dx = sx * 0.03
+        p['thigh' + sd] = dir_to('thigh' + sd, [dx, -math.sqrt(lt * lt - dz * dz - dx * dx), dz])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 0.0, -1.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    return p
+
+
+def ssl_pose(e):
+    p, w = ssl_body(), 8.0 + 75.0 * round(e, 4)
+    for sd in 'LR':
+        p = srh_hand(srh_schraeg(p, sd, w, DRA_VOR), sd, lat_flaeche)
+    return p
+
+
+_SSL, _SSL_KEYS = _updown(ssl_pose, 24, 7, 51)
+griffseite.FLAECHE['seated-side-lateral-raise'] = lat_flaeche
+mv('ex-seated-side-lateral-raise', _SSL,
+   ('Sitz am Ende der Flachbank, Füße flach hüftbreit, Rumpf aufrecht, Schultern unten; zwei 8-kg-Kurzhanteln hängen '
+    'neben der Bank, Ellbogen 15° gebeugt, Handflächen zum Körper.',
+    {'O': 'Heben: beide Arme gleichzeitig seitlich, 15° vor der Körperebene, bis auf Schulterhöhe; Ellbogen etwas über '
+          'den Händen, kleiner Finger etwas höher als der Daumen; kurz halten.',
+     'D77': 'Kontrolliert senken, bis die Hanteln wieder neben der Bank hängen.'},
+    'Rumpf aufrecht, Schultern unten.',
+    'Schwung aus dem Rumpf.'),
+   seq_of(_SSL_KEYS), {'cam': [0.0, -3.4, 1.00], 'target': [0.0, 0.0, 0.66], 'lens': 32},
+   props=G.flachbank(0.0, 0.46) + srh_db('L', 0.30, 0.08, 0.05) + srh_db('R', 0.30, 0.08, 0.05),
+   soll={'A': {'rumpf': (0, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 44), 'tol': 2}},
+         'O': {'rumpf': (0, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (-76, None, 96), 'tol': 2},
+               'griffL': {'xyz': (76, None, 96), 'tol': 2}}})
