@@ -20,7 +20,8 @@ ABLAUF = ['ablauf_hip_abduction', 'ablauf_hip_adduction', 'ablauf_knee_extension
           'ablauf_sprint', 'ablauf_rotation', 'ablauf_cardio', 'ablauf_jump', 'ablauf_olympic', 'ablauf_squat',
           'ablauf_core_flexion', 'ablauf_core_flexion2', 'ablauf_hinge',
           'ablauf_horizontal_pull', 'ablauf_horizontal_press', 'ablauf_vertical_press',
-          'ablauf_shoulder_raise', 'ablauf_mobility', 'ablauf_mobility2']
+          'ablauf_shoulder_raise', 'ablauf_mobility', 'ablauf_mobility2',
+          'ablauf_vertical_pull', 'ablauf_elbow_extension', 'ablauf_elbow_flexion']
 
 
 def soll_pruefen(mid, m, soll):

@@ -13,11 +13,13 @@ Kinn über die Stange.
 
 ## Ausgangsposition
 
-Wie [Klimmzug mit Unterstützung](ex-assisted-pull-up.md), Griff 70 cm.
+Wie [Klimmzug mit Unterstützung](ex-assisted-pull-up.md) (Körper 13 cm hinter der Stange, damit das Band vor dem
+Gesicht herabläuft), Griff 70 cm; Schultergelenke 167 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen seitlich nach unten an die Flanken; Schultergelenke 166 → 214 cm.
+1. **Zug (0,0–1,3 s):** Ellbogen seitlich nach unten an die Flanken; Schultergelenke 167 → 214 cm (16 cm hinter der
+   Stange).
 2. **Oben (1,3–1,7 s).**
 3. **Zurück (1,7–3,6 s).**
 
@@ -25,7 +27,7 @@ Wie [Klimmzug mit Unterstützung](ex-assisted-pull-up.md), Griff 70 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 166 cm | 214 cm | senkrecht |
+| Schultergelenke | 167 cm | 214 cm | senkrecht |
 
 ## Bleibt ruhig
 

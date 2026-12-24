@@ -14,11 +14,13 @@ zurück.
 ## Ausgangsposition
 
 Wie [Klimmzüge an der Maschine mit Unterstützung](ex-assisted-pull-up-machine.md), aber Untergriff an der geraden
-Mittelstange, Hände 45 cm.
+Mittelstange (230 cm, 20 cm vor den Schultern, damit der Kopf oben frei bleibt), Hände 45 cm; Arme gestreckt,
+Schultergelenke 173 cm, Polster 72 cm.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,3 s):** Ellbogen nach vorn unten, Polster 67 → 118 cm; Kinn 3 cm über den Griffen.
+1. **Zug (0,0–1,3 s):** Ellbogen nach vorn unten, Polster 72 → 118 cm (gleitet senkrecht mit); Kinn 3 cm über der
+   Stange.
 2. **Oben (1,3–1,6 s).**
 3. **Absenken (1,6–3,6 s).**
 
@@ -26,7 +28,7 @@ Mittelstange, Hände 45 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 168 cm | 219 cm | senkrecht |
+| Schultergelenke | 173 cm | 219 cm | senkrecht |
 
 ## Bleibt ruhig
 
@@ -38,4 +40,4 @@ Schwung.
 
 ## Kamera
 
-Profil von rechts, Höhe 160 cm.
+Von vorn rechts 40°, Höhe 170 cm (im Profil verdecken Stapel und Rahmen die Figur).

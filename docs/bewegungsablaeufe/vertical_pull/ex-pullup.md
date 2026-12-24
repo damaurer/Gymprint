@@ -21,11 +21,11 @@ Blick geradeaus auf die Wand.
 ## Ablauf (eine Wiederholung 3,6 s)
 
 1. **Schulterblätter (0,0–0,3 s):** Schultern ziehen 5 cm nach unten weg von den Ohren, Arme noch gestreckt; Körper
-   steigt 5 cm (Schultergelenke 169 cm).
-2. **Zug (0,3–1,4 s):** Ellbogen beugen 0 → 120° und ziehen nach unten außen zu den Rippen; Schultergelenke 169 → 214 cm,
+   steigt 4 cm; die Schultergelenke bleiben bei gestreckten Armen auf 164 cm.
+2. **Zug (0,3–1,4 s):** Ellbogen beugen 0 → 139° und ziehen nach unten außen zu den Rippen; Schultergelenke 164 → 214 cm,
    Kinn steigt bis 3 cm über die Stangenoberkante (228 cm); Brust kommt bis 8 cm vor die Stange; Körper neigt sich 10° zurück
-   (Füße 15 cm vor der Senkrechten).
-3. **Oben (1,4–1,7 s):** Kinn über der Stange, Ellbogen 25 cm unter der Stange, 15 cm vor der Körperlinie.
+   (Füße 7 cm vor der Linie der Schultern, die 14 cm hinter die Stange gehen).
+3. **Oben (1,4–1,7 s):** Kinn über der Stange, Ellbogen 22 cm unter der Stange (201 cm), 5 cm vor den Schultern.
 4. **Absenken (1,7–3,4 s):** gleichmäßig zurück bis zur vollen Streckung.
 5. **Hang (3,4–3,6 s):** Schultern lösen sich wieder.
 
@@ -33,9 +33,9 @@ Blick geradeaus auf die Wand.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 164 cm | 214 cm | senkrecht, oben 8 cm zur Stange hin |
-| Ellbogen | 193 cm, über den Schultern | 188 cm, neben den Rippen | Bogen nach unten außen |
-| Füße | 22 cm | 72 cm, 15 cm vor | senkrecht mit leichter Neigung |
+| Schultergelenke | 164 cm | 214 cm | hoch, oben 14 cm hinter der Stange |
+| Ellbogen | 192 cm, über den Schultern | 201 cm, seitlich vor den Schultern | Bogen nach unten außen |
+| Füße | 22 cm | 72 cm, 7 cm vor den Schultern | senkrecht mit leichter Neigung |
 
 ## Bleibt ruhig
 

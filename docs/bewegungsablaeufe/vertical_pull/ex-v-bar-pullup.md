@@ -19,8 +19,8 @@ Schultergelenke 151 cm; Knie 90°, Füße gekreuzt; Oberkörper 20° zurückgele
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Zug (0,0–1,4 s):** Ellbogen beugen 0 → 125° nah am Körper; Brust kommt bis 5 cm an die Griffe; Kopf neben der
-   Stange; Schultergelenke 151 → 205 cm.
+1. **Zug (0,0–1,4 s):** Ellbogen beugen 0 → 145° nah am Körper; Brust kommt bis 5 cm an die Griffe; Kopf geht hinter
+   der Stange vorbei (Schultergelenke 14 cm hinter ihr); Schultergelenke 151 → 205 cm.
 2. **Oben (1,4–1,8 s).**
 3. **Absenken (1,8–3,6 s).**
 
@@ -28,7 +28,7 @@ Schultergelenke 151 cm; Knie 90°, Füße gekreuzt; Oberkörper 20° zurückgele
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Brustbein | 136 cm | 210 cm, an den Griffen | leicht schräg nach oben |
+| Brustbein | 136 cm | 190 cm, an den Griffen | leicht schräg nach oben |
 
 ## Bleibt ruhig
 

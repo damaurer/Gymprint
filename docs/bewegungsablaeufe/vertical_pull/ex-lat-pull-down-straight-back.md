@@ -12,11 +12,11 @@ Latzug mit senkrechtem Oberkörper: Stange etwas weiter als schulterbreit senkre
 
 ## Ausgangsposition
 
-Sitz, Obergriff Handmitten 65 cm, Oberkörper senkrecht.
+Sitz, Oberschenkel unter den Rollen; Obergriff Handmitten 65 cm, Oberkörper senkrecht, Arme gestreckt.
 
 ## Ablauf (eine Wiederholung 3,6 s)
 
-1. **Ziehen (0,0–1,3 s):** Stange 172 → 122 cm, knapp vor dem Kinn vorbei.
+1. **Ziehen (0,0–1,3 s):** Stange 165 → 122 cm, knapp vor dem Kinn vorbei.
 2. **Unten (1,3–1,6 s).**
 3. **Zurück (1,6–3,6 s).**
 
@@ -24,7 +24,7 @@ Sitz, Obergriff Handmitten 65 cm, Oberkörper senkrecht.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 172 cm | 122 cm | senkrecht |
+| Stange | 165 cm | 122 cm | senkrecht |
 
 ## Bleibt ruhig
 

@@ -19,7 +19,7 @@ Hände locker an der Querstange.
 ## Ablauf (eine Wiederholung 3,8 s)
 
 1. **Drücken (0,0–1,6 s):** Oberarme schwenken um die Schulterachse nach vorn unten bis vor den Bauch (Schulter 160 → 20°);
-   Querstange 5 cm vor dem Bauch.
+   Querstange vor dem unteren Brustbein (104 cm), 5 cm vor dem Körper.
 2. **Vorn (1,6–2,0 s).**
 3. **Zurück (2,0–3,8 s).**
 
@@ -39,4 +39,4 @@ Mit den Händen ziehen.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von vorn rechts 35°, Höhe 210 cm (im Profil verdecken Kurvenscheibe und Hebel Arme und Polster).

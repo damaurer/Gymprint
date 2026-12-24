@@ -1,6 +1,6 @@
 {
  "ex-1-arm-half-kneeling-lat-pulldown": {
-  "motion": "m-pulldown-half-kneel-one"
+  "motion": "a-1-arm-half-kneeling-lat-pulldown"
  },
  "ex-2-handed-kettlebell-swing": {
   "motion": "a-2-handed-kettlebell-swing"
@@ -125,7 +125,7 @@
   "motion": "a-arabesque"
  },
  "ex-archer-pull-up": {
-  "motion": "m-pullup-archer"
+  "motion": "a-archer-pull-up"
  },
  "ex-arm-circles": {
   "motion": "a-arm-circles"
@@ -149,16 +149,16 @@
   "motion": "a-assault-bike-intervals"
  },
  "ex-assisted-chin-ups": {
-  "motion": "m-pullup-machine"
+  "motion": "a-assisted-chin-ups"
  },
  "ex-assisted-dip-machine": {
   "motion": "a-assisted-dip-machine"
  },
  "ex-assisted-pull-up": {
-  "motion": "m-pullup-band"
+  "motion": "a-assisted-pull-up"
  },
  "ex-assisted-pull-up-machine": {
-  "motion": "m-pullup-machine"
+  "motion": "a-assisted-pull-up-machine"
  },
  "ex-atlas-stone-trainer": {
   "motion": "a-atlas-stone-trainer"
@@ -182,7 +182,7 @@
   "motion": "a-back-flyes-with-bands"
  },
  "ex-back-lever": {
-  "motion": "m-back-lever"
+  "motion": "a-back-lever"
  },
  "ex-back-neck-stretch": {
   "motion": "a-back-neck-stretch"
@@ -218,7 +218,7 @@
   "motion": "a-ball-slams"
  },
  "ex-band-assisted-pull-up": {
-  "motion": "m-pullup-band"
+  "motion": "a-band-assisted-pull-up"
  },
  "ex-band-good-morning": {
   "motion": "a-band-good-morning"
@@ -396,10 +396,10 @@
   "motion": "a-bench-sprint"
  },
  "ex-bent-arm-barbell-pullover": {
-  "motion": "m-pullover-bar-bent"
+  "motion": "a-bent-arm-barbell-pullover"
  },
  "ex-bent-arm-dumbbell-pullover": {
-  "motion": "m-pullover-db-bent"
+  "motion": "a-bent-arm-dumbbell-pullover"
  },
  "ex-bent-high-pulls": {
   "motion": "a-bent-high-pulls"
@@ -450,7 +450,7 @@
   "motion": "a-bent-press"
  },
  "ex-biceps-close-grip-pull-down": {
-  "motion": "m-pulldown-underhand"
+  "motion": "a-biceps-close-grip-pull-down"
  },
  "ex-biceps-curls-with-barbell": {
   "motion": "m-curl-stand"
@@ -637,7 +637,7 @@
   "motion": "a-cable-hip-adduction"
  },
  "ex-cable-incline-pushdown": {
-  "motion": "m-cable-pullover-incline"
+  "motion": "a-cable-incline-pushdown"
  },
  "ex-cable-incline-triceps-extension": {
   "motion": "m-tri-skull-incline"
@@ -856,7 +856,7 @@
   "motion": "a-chin-tuck"
  },
  "ex-chinup": {
-  "motion": "m-chinup"
+  "motion": "a-chinup"
  },
  "ex-circus-bell": {
   "motion": "a-circus-bell"
@@ -910,10 +910,10 @@
   "motion": "m-tri-close-press"
  },
  "ex-close-grip-front-lat-pulldown": {
-  "motion": "m-pulldown-close-lean"
+  "motion": "a-close-grip-front-lat-pulldown"
  },
  "ex-close-grip-lat-pull-down": {
-  "motion": "m-pulldown"
+  "motion": "a-close-grip-lat-pull-down"
  },
  "ex-close-grip-push-up-off-of-a-dumbbell": {
   "motion": "a-close-grip-push-up-off-of-a-dumbbell"
@@ -928,7 +928,7 @@
   "motion": "a-cocoons"
  },
  "ex-commando-pull-ups": {
-  "motion": "m-pullup-commando"
+  "motion": "a-commando-pull-ups"
  },
  "ex-conans-wheel": {
   "motion": "a-conans-wheel"
@@ -955,7 +955,7 @@
   "motion": "a-counterclockwise-neck-circles"
  },
  "ex-cross-bench-dumbbell-pullovers": {
-  "motion": "m-pullover-db"
+  "motion": "a-cross-bench-dumbbell-pullovers"
  },
  "ex-cross-body-cable-y-raise": {
   "motion": "a-cross-body-cable-y-raise"
@@ -1043,7 +1043,7 @@
   "motion": "a-deadbug"
  },
  "ex-deadhang": {
-  "motion": "m-dead-hang"
+  "motion": "a-deadhang"
  },
  "ex-deadlift": {
   "motion": "a-deadlift"
@@ -1465,7 +1465,7 @@
   "motion": "a-finger-pushup"
  },
  "ex-fingerboard-20-mm-edge": {
-  "motion": "m-dead-hang"
+  "motion": "a-fingerboard-20-mm-edge"
  },
  "ex-flat-bench-cable-flyes": {
   "motion": "a-flat-bench-cable-flyes"
@@ -1567,10 +1567,10 @@
   "motion": "a-front-leg-raises"
  },
  "ex-front-lever-pull-up": {
-  "motion": "m-front-lever-pull"
+  "motion": "a-front-lever-pull-up"
  },
  "ex-front-lever-tuck": {
-  "motion": "m-front-lever-tuck"
+  "motion": "a-front-lever-tuck"
  },
  "ex-front-neck-stretch": {
   "motion": "a-front-neck-stretch"
@@ -1579,16 +1579,16 @@
   "motion": "a-front-plate-raise"
  },
  "ex-front-pull-narrow": {
-  "motion": "m-pulldown-close"
+  "motion": "a-front-pull-narrow"
  },
  "ex-front-pull-wide": {
-  "motion": "m-pulldown-wide"
+  "motion": "a-front-pull-wide"
  },
  "ex-front-rack-carry": {
   "motion": "a-front-rack-carry"
  },
  "ex-front-raise-and-pullover": {
-  "motion": "m-front-raise-pullover"
+  "motion": "a-front-raise-and-pullover"
  },
  "ex-front-raises": {
   "motion": "a-front-raises"
@@ -1612,7 +1612,7 @@
   "motion": "a-front-wood-chop"
  },
  "ex-frontlever": {
-  "motion": "m-front-lever"
+  "motion": "a-frontlever"
  },
  "ex-frontrise": {
   "motion": "a-frontrise"
@@ -1621,13 +1621,13 @@
   "motion": "a-frontsq"
  },
  "ex-full-range-of-motion-lat-pulldown": {
-  "motion": "m-pulldown-cross"
+  "motion": "a-full-range-of-motion-lat-pulldown"
  },
  "ex-full-sit-outs": {
   "motion": "a-full-sit-outs"
  },
  "ex-gironda-sternum-chins": {
-  "motion": "m-pullup-sternum"
+  "motion": "a-gironda-sternum-chins"
  },
  "ex-glute-bridge-single-arm-press": {
   "motion": "a-glute-bridge-single-arm-press"
@@ -1859,7 +1859,7 @@
   "motion": "a-hyperextensions-with-no-hyperextension-bench"
  },
  "ex-ice-scream-maker": {
-  "motion": "m-ice-cream-maker"
+  "motion": "a-ice-scream-maker"
  },
  "ex-iliotibial-tract-smr": {
   "motion": "a-iliotibial-tract-smr"
@@ -1974,7 +1974,7 @@
   "motion": "a-internal-rotation-with-band"
  },
  "ex-inverted-lat-pull-down": {
-  "motion": "m-pulldown-underhand"
+  "motion": "a-inverted-lat-pull-down"
  },
  "ex-inverted-row": {
   "motion": "a-inverted-row"
@@ -2133,7 +2133,7 @@
   "motion": "a-kickstand-rdl"
  },
  "ex-kipping-muscle-up": {
-  "motion": "m-muscle-up-kip"
+  "motion": "a-kipping-muscle-up"
  },
  "ex-knee-across-the-body": {
   "motion": "a-knee-across-the-body"
@@ -2202,7 +2202,7 @@
   "motion": "a-l-sit-foot-supported"
  },
  "ex-l-sit-pull-ups": {
-  "motion": "m-pullup-lsit"
+  "motion": "a-l-sit-pull-ups"
  },
  "ex-landmine-180s": {
   "motion": "a-landmine-180s"
@@ -2223,16 +2223,16 @@
   "motion": "a-larsen-press"
  },
  "ex-lat-pull-down-leaning-back": {
-  "motion": "m-pulldown-lean"
+  "motion": "a-lat-pull-down-leaning-back"
  },
  "ex-lat-pull-down-straight-back": {
-  "motion": "m-pulldown"
+  "motion": "a-lat-pull-down-straight-back"
  },
  "ex-lat-pull-dumbbell": {
-  "motion": "m-lat-pull-db"
+  "motion": "a-lat-pull-dumbbell"
  },
  "ex-lat-pulldown-cross-body-single-arm": {
-  "motion": "m-cross-body-pulldown-kneel"
+  "motion": "a-lat-pulldown-cross-body-single-arm"
  },
  "ex-lateral": {
   "motion": "a-lateral"
@@ -2274,7 +2274,7 @@
   "motion": "a-latissimus-dorsi-smr"
  },
  "ex-latpull": {
-  "motion": "m-pulldown-wide"
+  "motion": "a-latpull"
  },
  "ex-leg-curl": {
   "motion": "a-leg-curl"
@@ -2346,7 +2346,7 @@
   "motion": "a-leverage-decline-chest-press"
  },
  "ex-leverage-high-row": {
-  "motion": "m-machine-high-row"
+  "motion": "a-leverage-high-row"
  },
  "ex-leverage-incline-chest-press": {
   "motion": "a-leverage-incline-chest-press"
@@ -2376,7 +2376,7 @@
   "motion": "a-log-lift"
  },
  "ex-london-bridges": {
-  "motion": "m-london-bridges"
+  "motion": "a-london-bridges"
  },
  "ex-long-pulley-low-row": {
   "motion": "a-long-pulley-low-row"
@@ -2571,10 +2571,10 @@
   "motion": "a-middle-back-stretch"
  },
  "ex-mixed-grip-chin": {
-  "motion": "m-pullup-mixed"
+  "motion": "a-mixed-grip-chin"
  },
  "ex-modified-pulldown": {
-  "motion": "m-pulldown-incline-chest"
+  "motion": "a-modified-pulldown"
  },
  "ex-monster-walk": {
   "motion": "a-monster-walk"
@@ -2589,7 +2589,7 @@
   "motion": "a-muscle-snatch"
  },
  "ex-muscleup": {
-  "motion": "m-muscle-up"
+  "motion": "a-muscleup"
  },
  "ex-narrow-stance-hack-squats": {
   "motion": "a-narrow-stance-hack-squats"
@@ -2623,7 +2623,7 @@
  },
  "ex-neutral-grip-lat-pulldown": {
   "axis": "y",
-  "motion": "m-pulldown-neutral"
+  "motion": "a-neutral-grip-lat-pulldown"
  },
  "ex-nordiccurl": {
   "motion": "a-nordiccurl"
@@ -2653,7 +2653,7 @@
   "motion": "a-one-arm-against-wall"
  },
  "ex-one-arm-chin-up": {
-  "motion": "m-pullup-one-arm"
+  "motion": "a-one-arm-chin-up"
  },
  "ex-one-arm-dumbbell-bench-press": {
   "motion": "a-one-arm-dumbbell-bench-press"
@@ -2713,7 +2713,7 @@
   "motion": "a-one-arm-kettlebell-swings"
  },
  "ex-one-arm-lat-pulldown": {
-  "motion": "m-pulldown-one"
+  "motion": "a-one-arm-lat-pulldown"
  },
  "ex-one-arm-long-bar-row": {
   "motion": "a-one-arm-long-bar-row"
@@ -2911,7 +2911,7 @@
   "motion": "a-plantarflexion-stretch-with-band"
  },
  "ex-plate-loaded-lat-pulldown": {
-  "motion": "m-pulldown-lever"
+  "motion": "a-plate-loaded-lat-pulldown"
  },
  "ex-plate-pinch": {
   "gear": "plates",
@@ -2991,29 +2991,29 @@
   "motion": "a-pseudo-planche-push-up"
  },
  "ex-pull-up-isometric-hold": {
-  "motion": "m-pullup-hold"
+  "motion": "a-pull-up-isometric-hold"
  },
  "ex-pull-ups-neutral-grip": {
   "axis": "y",
-  "motion": "m-pullup-neutral"
+  "motion": "a-pull-ups-neutral-grip"
  },
  "ex-pull-ups-on-machine": {
-  "motion": "m-pullup-machine"
+  "motion": "a-pull-ups-on-machine"
  },
  "ex-pullback": {
   "motion": "a-pullback"
  },
  "ex-pullover": {
-  "motion": "m-pullover-db"
+  "motion": "a-pullover"
  },
  "ex-pullover-machine": {
-  "motion": "m-pullover-machine"
+  "motion": "a-pullover-machine"
  },
  "ex-pullup": {
-  "motion": "m-pullup"
+  "motion": "a-pullup"
  },
  "ex-pullup-on-fingerboard": {
-  "motion": "m-pullup-fingerboard"
+  "motion": "a-pullup-on-fingerboard"
  },
  "ex-punches": {
   "motion": "a-punches"
@@ -3206,7 +3206,7 @@
   "motion": "a-rickshaw-deadlift"
  },
  "ex-ring-muscle-up": {
-  "motion": "m-muscle-up-rings"
+  "motion": "a-ring-muscle-up"
  },
  "ex-ring-push-up": {
   "motion": "a-ring-push-up"
@@ -3231,7 +3231,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-rocky-pull-ups-pulldowns": {
-  "motion": "m-pullup-rocky"
+  "motion": "a-rocky-pull-ups-pulldowns"
  },
  "ex-roll-down": {
   "motion": "a-roll-down"
@@ -3246,16 +3246,16 @@
   "motion": "a-romanian-deadlift-single-leg"
  },
  "ex-rope-climb": {
-  "motion": "m-rope-climb"
+  "motion": "a-rope-climb"
  },
  "ex-rope-crunch": {
   "motion": "a-rope-crunch"
  },
  "ex-rope-pullover-row": {
-  "motion": "m-pullover-row-kneel"
+  "motion": "a-rope-pullover-row"
  },
  "ex-rope-straight-arm-pulldown": {
-  "motion": "m-straight-arm-rope-lean"
+  "motion": "a-rope-straight-arm-pulldown"
  },
  "ex-rotary-torso-machine": {
   "motion": "a-rotary-torso-machine"
@@ -3312,7 +3312,7 @@
   "motion": "a-sandbag-load"
  },
  "ex-scapular-pull-up": {
-  "motion": "m-pullup-scap"
+  "motion": "a-scapular-pull-up"
  },
  "ex-scissor-kick": {
   "motion": "a-scissor-kick"
@@ -3600,7 +3600,7 @@
   "motion": "a-side-standing-long-jump"
  },
  "ex-side-straight-arm-pulldown-cable": {
-  "motion": "m-side-straight-arm"
+  "motion": "a-side-straight-arm-pulldown-cable"
  },
  "ex-side-stretch": {
   "motion": "a-side-stretch"
@@ -3609,7 +3609,7 @@
   "motion": "a-side-to-side-box-shuffle"
  },
  "ex-side-to-side-chins": {
-  "motion": "m-pullup-side"
+  "motion": "a-side-to-side-chins"
  },
  "ex-side-to-side-push-ups": {
   "motion": "a-side-to-side-push-ups"
@@ -3636,7 +3636,7 @@
   "motion": "a-single-arm-push-up"
  },
  "ex-single-arm-row": {
-  "motion": "m-pulldown-floor-one"
+  "motion": "a-single-arm-row"
  },
  "ex-single-cone-sprint-drill": {
   "motion": "a-single-cone-sprint-drill"
@@ -3757,7 +3757,7 @@
   "motion": "a-sliding-lateral-lunge"
  },
  "ex-sloper-hanging": {
-  "motion": "m-dead-hang"
+  "motion": "a-sloper-hanging"
  },
  "ex-smith-incline-shoulder-raise": {
   "motion": "a-smith-incline-shoulder-raise"
@@ -4127,13 +4127,13 @@
   "motion": "a-straddle-l-sit"
  },
  "ex-straight-arm-dumbbell-pullover": {
-  "motion": "m-pullover-db-straight"
+  "motion": "a-straight-arm-dumbbell-pullover"
  },
  "ex-straight-arm-pull-down-bar-attachment": {
-  "motion": "m-straight-arm-bar"
+  "motion": "a-straight-arm-pull-down-bar-attachment"
  },
  "ex-straight-arm-pull-down-rope-attachment": {
-  "motion": "m-straight-arm-rope"
+  "motion": "a-straight-arm-pull-down-rope-attachment"
  },
  "ex-straight-bar-bench-mid-rows": {
   "motion": "a-straight-bar-bench-mid-rows"
@@ -4148,7 +4148,7 @@
   "motion": "a-straight-raises-on-incline-bench"
  },
  "ex-straightarm": {
-  "motion": "m-straight-arm-rope"
+  "motion": "a-straightarm"
  },
  "ex-stride-jump-crossover": {
   "motion": "a-stride-jump-crossover"
@@ -4271,7 +4271,7 @@
   "motion": "a-torso-twist"
  },
  "ex-towel-superman": {
-  "motion": "m-towel-superman"
+  "motion": "a-towel-superman"
  },
  "ex-trail-running-walking": {
   "motion": "a-trail-running-walking"
@@ -4377,16 +4377,16 @@
   "motion": "a-two-arm-kettlebell-row"
  },
  "ex-typewriter-pull-ups": {
-  "motion": "m-pullup-typewriter"
+  "motion": "a-typewriter-pull-ups"
  },
  "ex-underhand-cable-pulldowns": {
-  "motion": "m-pulldown-underhand"
+  "motion": "a-underhand-cable-pulldowns"
  },
  "ex-unilateral-cable-row": {
   "motion": "a-unilateral-cable-row"
  },
  "ex-unilateral-cross-body-cable-pull-down": {
-  "motion": "m-cross-body-pulldown"
+  "motion": "a-unilateral-cross-body-cable-pull-down"
  },
  "ex-unilateral-hip-thrust": {
   "motion": "a-unilateral-hip-thrust"
@@ -4425,10 +4425,10 @@
   "motion": "a-upward-stretch"
  },
  "ex-v-bar-pulldown": {
-  "motion": "m-pulldown-v"
+  "motion": "a-v-bar-pulldown"
  },
  "ex-v-bar-pullup": {
-  "motion": "m-pullup-v"
+  "motion": "a-v-bar-pullup"
  },
  "ex-vertical-swing": {
   "motion": "a-vertical-swing"
@@ -4488,7 +4488,7 @@
   "motion": "a-weighted-jump-squat"
  },
  "ex-weighted-pull-ups": {
-  "motion": "m-pullup-weighted"
+  "motion": "a-weighted-pull-ups"
  },
  "ex-weighted-push-ups": {
   "motion": "a-weighted-push-ups"
@@ -4512,19 +4512,19 @@
   "motion": "a-wide-grip-decline-barbell-bench-press"
  },
  "ex-wide-grip-decline-barbell-pullover": {
-  "motion": "m-pullover-decline"
+  "motion": "a-wide-grip-decline-barbell-pullover"
  },
  "ex-wide-grip-pull-up": {
-  "motion": "m-pullup-wide"
+  "motion": "a-wide-grip-pull-up"
  },
  "ex-wide-grip-pulldown": {
-  "motion": "m-pulldown-wide"
+  "motion": "a-wide-grip-pulldown"
  },
  "ex-wide-grip-pulldown-behind-the-neck": {
-  "motion": "m-pulldown-behind"
+  "motion": "a-wide-grip-pulldown-behind-the-neck"
  },
  "ex-wide-grip-rear-pull-up": {
-  "motion": "m-pullup-behind"
+  "motion": "a-wide-grip-rear-pull-up"
  },
  "ex-wide-grip-standing-barbell-curl": {
   "motion": "m-curl-wide"

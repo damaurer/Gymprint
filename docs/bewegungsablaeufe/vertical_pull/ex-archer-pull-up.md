@@ -13,22 +13,23 @@ seitlich an der Stange, bis das Kinn über der rechten Hand ist; im Wechsel.
 
 ## Ausgangsposition
 
-Toter Hang, Handmitten 120 cm auseinander, Arme 44° zur Senkrechten; Schultergelenke 181 cm.
+Toter Hang, Handmitten 120 cm auseinander, Arme 48° zur Senkrechten; Schultergelenke 184 cm.
 
-## Ablauf (eine Wiederholung beidseitig 8,0 s)
+## Ablauf (eine Wiederholung beidseitig 6,0 s)
 
-1. **Zur rechten Hand (0,0–1,6 s):** rechter Ellbogen beugt 0 → 130° nach unten; linker Arm bleibt gestreckt
-   (Ellbogen 10°) und schwenkt bis fast waagrecht; Körper wandert 35 cm nach rechts, Kinn über die rechte Hand;
-   Schultergelenke 181 → 214 cm.
-2. **Oben (1,6–2,0 s).**
-3. **Absenken (2,0–4,0 s):** zurück in die Mitte.
-4. **Zur linken Hand (4,0–8,0 s):** gespiegelt.
+1. **Zur rechten Hand (0,0–1,2 s):** rechter Ellbogen beugt 0 → 92° nach unten; linker Arm bleibt fast gestreckt
+   (Ellbogen 3 → 10°) und schwenkt flacher; weil der linke Arm nicht weiter reicht, wandert der Körper nur 8 cm nach
+   rechts, die Schultern 14 cm hinter die Stange (Kopf frei); Kinn über der Stange rechts der Mitte, Schultergelenke
+   184 → 214 cm.
+2. **Oben (1,2–1,5 s).**
+3. **Absenken (1,5–3,0 s):** zurück in die Mitte.
+4. **Zur linken Hand (3,0–6,0 s):** gespiegelt.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kinn | 195 cm, Mitte | 228 cm, über der rechten Hand | schräg nach rechts oben |
+| Kinn | 195 cm, Mitte | 228 cm, 8 cm rechts der Mitte | schräg nach rechts oben |
 
 ## Bleibt ruhig
 

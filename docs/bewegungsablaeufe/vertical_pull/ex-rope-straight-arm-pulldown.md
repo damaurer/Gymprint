@@ -14,11 +14,11 @@ gestreckt bis an die Oberschenkel ziehen.
 ## Ausgangsposition
 
 Schrittstellung 70 cm vor dem Turm, linker Fuß 30 cm vor; Oberkörper 40° vor, Rücken gerade; Arme gestreckt in Verlängerung
-des Rumpfes nach vorn oben, Hände 150 cm.
+des Rumpfes nach vorn oben, Hände 174 cm.
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Ziehen (0,0–1,2 s):** Arme gestreckt nach unten bis an die Oberschenkel (80 cm).
+1. **Ziehen (0,0–1,2 s):** Arme gestreckt nach unten bis an die Oberschenkel (68 cm).
 2. **Unten (1,2–1,5 s).**
 3. **Zurück (1,5–3,4 s).**
 
@@ -26,7 +26,7 @@ des Rumpfes nach vorn oben, Hände 150 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 150 cm | 80 cm | Bogen um die Schulter |
+| Hände | 174 cm | 68 cm | Bogen um die Schulter |
 
 ## Bleibt ruhig
 

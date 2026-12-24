@@ -17,7 +17,7 @@ Sitz, beide Hände am V-Griff (15 cm auseinander), Arme gestreckt; Oberkörper 3
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten hinten nah am Körper; Griff 167 → 95 cm, 5 cm vor dem Brustbein.
+1. **Ziehen (0,0–1,3 s):** Ellbogen nach unten hinten nah am Körper; Griff 162 → 95 cm, 5 cm vor dem Brustbein.
 2. **Halten (1,3–2,3 s).**
 3. **Zurück (2,3–4,0 s).**
 
@@ -25,7 +25,7 @@ Sitz, beide Hände am V-Griff (15 cm auseinander), Arme gestreckt; Oberkörper 3
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| V-Griff | 167 cm | 95 cm | schräg nach unten zur Brust |
+| V-Griff | 162 cm | 95 cm | schräg nach unten zur Brust |
 
 ## Bleibt ruhig
 

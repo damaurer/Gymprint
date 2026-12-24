@@ -15,19 +15,19 @@ hochziehen, die Stange fast an der oberen Brust.
 
 Toter Hang, Handmitten 85 cm, Oberkörper 30° zurück, Brust raus.
 
-## Ablauf (zwei Wiederholungen 8,0 s)
+## Ablauf (zwei Wiederholungen 6,0 s)
 
-1. **Links hoch (0,0–1,6 s):** Körper steigt und wandert 20 cm nach links, obere Brust bis 5 cm an die Stange neben der
+1. **Links hoch (0,0–1,2 s):** Körper steigt und wandert 20 cm nach links, obere Brust bis 5 cm an die Stange neben der
    linken Hand; Schultergelenke 218 cm.
-2. **Absenken (1,6–4,0 s).**
-3. **Rechts hoch (4,0–5,6 s):** gespiegelt.
-4. **Absenken (5,6–8,0 s).**
+2. **Absenken (1,2–3,0 s).**
+3. **Rechts hoch (3,0–4,2 s):** gespiegelt.
+4. **Absenken (4,2–6,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Brustbein | Mitte, 154 cm | 20 cm links bzw. rechts, 220 cm | schräg nach oben |
+| Brustbein | Mitte, 154 cm | 20 cm links bzw. rechts, 203 cm | schräg nach oben |
 
 ## Bleibt ruhig
 
