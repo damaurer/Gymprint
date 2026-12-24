@@ -4510,7 +4510,7 @@
   "motion": "a-wide-grip-barbell-bench-press"
  },
  "ex-wide-grip-decline-barbell-bench-press": {
-  "motion": "m-decline-press-wide"
+  "motion": "a-wide-grip-decline-barbell-bench-press"
  },
  "ex-wide-grip-decline-barbell-pullover": {
   "motion": "m-pullover-decline"

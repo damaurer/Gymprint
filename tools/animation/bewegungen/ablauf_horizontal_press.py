@@ -6145,3 +6145,34 @@ mv('ex-wide-grip-barbell-bench-press', _WGB,
    seq_of(_WGB_KEYS),
    {'cam': [-2.0, -1.9, 1.7], 'target': [0.0, 0.30, 0.75], 'lens': 30},
    props=bp_props(_BP_P, bp_top(_BP_P, BPG_GX)[1] + 0.12) + G.langhantel('BB', scheibe=HP['BR_PLATE']))
+
+
+# ---------- #3035 Breites Negativ-Bankdrücken mit der Langhantel (wdb_*) ----------
+# Wie #2941 (dcl_*: Hantelbank −15°, Beine eingehakt, Stange unten auf der unteren Brust an derselben Stelle DCL_YB,
+# DCL_LOW), aber Obergriff 85 cm. Mit so weitem Griff können die Unterarme unten nicht mehr senkrecht stehen (der
+# Oberarm reicht dann nicht bis unter die Griffe); die Ellbogen liegen unten 5 cm innerhalb der Griffe, Oberarme etwa
+# 45° vom Rumpf. Oben gestreckt über den Schultergelenken (bp_level_top), mit dem weiten Griff 95 cm hoch.
+WDB_GX = 0.425
+WDB_TOP = bp_level_top(_DCL_P, WDB_GX)
+
+
+def wdb_pose(e):
+    e = round(e, 4)
+    bar = bp_bar_level(_DCL_P, WDB_GX, e, low=DCL_LOW, yb=DCL_YB)
+    return bp_arms(_DCL_P, bar, WDB_GX, DCL_YB, low=DCL_LOW)
+
+
+_WDB, _WDB_KEYS = _updown(wdb_pose, 34, 5, 24)
+_WDB['P'] = wdb_pose(0.0)
+_WDB_KEYS = _WDB_KEYS + [('P', 9)]
+mv('ex-wide-grip-decline-barbell-bench-press', _WDB,
+   ('Rückenlage auf der Hantelbank in Negativstellung (−15°, Kopf tiefer) im Rack, Unterschenkel hinter den Fußrollen '
+    'eingehakt (Knie 90°); weiter Obergriff 85 cm, Stange 50 kg ausgehoben über den Schultergelenken, Arme gestreckt.',
+    {'O': 'Senken: Stange schräg zur unteren Brust (60 cm), Ellbogen etwa 45° abgespreizt, knapp innerhalb der Griffe.',
+     'O2': 'Kurzer Kontakt ohne Abfedern.',
+     'D44': 'Drücken: Stange schräg zurück über die Schultergelenke, Arme gestreckt.'},
+    'Beine eingehakt, Gesäß auf der Bank.',
+    'Gesäß hebt.'),
+   seq_of(_WDB_KEYS),
+   {'cam': [-2.0, -1.6, 1.5], 'target': [0.0, 0.25, 0.65], 'lens': 30},
+   props=dcl_props(_DCL_P, WDB_TOP, DCL_LOW, (0.225, 0.045, '#2A2E37')))
