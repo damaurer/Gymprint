@@ -4177,3 +4177,25 @@ mv('ex-side-laterals-to-front-raise', _SLT,
          'OS': {'griffR': {'xyz': (-76, None, 141), 'tol': 2}, 'griffL': {'xyz': (76, None, 141), 'tol': 2}},
          'OV': {'griffR': {'xyz': (-15, None, 141), 'tol': 2}, 'griffL': {'xyz': (15, None, 141), 'tol': 2}},
          'B': {'griffR': {'xyz': (-18.5, None, 87), 'tol': 2}, 'ellbogenR': (10, 2)}})
+
+
+# ---------- #3331 Innenrotation in Seitlage ----------
+# Dieselbe Bewegung wie #3302: rechte Seitlage, Ellbogen vor den Rippen am Boden, Unterarm im Viertelkreis von flach nach
+# vorn (Griff 8 cm) bis senkrecht am Bauch (38 cm).
+griffseite.FLAECHE['side-laying-interior-rotation'] = rcl_flaeche
+_SIR, _SIR_KEYS = _updown(rcl_pose, 24, 10, 43)
+mv('ex-side-laying-interior-rotation', _SIR,
+   ('Rechte Seitlage auf der Matte, Kopf auf einem Kissen, Knie 45° gebeugt, linke Hand auf der Hüfte; rechter Ellbogen vor '
+    'den Rippen am Boden, 90° gebeugt, Unterarm zeigt nach vorn, 3-kg-Kurzhantel knapp über der Matte.',
+    {'O': 'Heben: Oberarm dreht nach innen, der Unterarm läuft im Viertelkreis um den Ellbogen nach oben innen, bis die '
+          'Hantel am Bauch liegt (38 cm hoch); kurz halten.',
+     'D67': 'Langsam senken, bis die Hantel wieder knapp über der Matte ist.'},
+    'Ellbogen am Boden, Rumpf.',
+    'Rumpf rollt.'),
+   seq_of(_SIR_KEYS),
+   {'cam': [-1.0, -2.6, 1.15], 'target': [0.0, -0.10, 0.22], 'lens': 32},
+   props=[G.matte((0.1, -0.12)), G.quader(-0.74, -0.42, -0.20, 0.20, 0.0, 0.07, '#D8DCE4')]
+   + srh_db('R', 0.24, 0.055, 0.042),
+   soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
+         'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 38), 'tol': 3}},
+         'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})

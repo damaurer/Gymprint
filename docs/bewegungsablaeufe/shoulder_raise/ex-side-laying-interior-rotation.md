@@ -12,7 +12,7 @@ Matte; eine [Kurzhantel](../geraete/kurzhantel.md) 3 kg.
 
 ## Ausgangsposition
 
-Seitlage rechts, Kopf auf einem Kissen; rechter Oberarm unter dem Rumpf nach vorn verschoben, sodass der Ellbogen 90° vor der Brust am Boden liegt; Unterarm zeigt nach vorn, Hantel 3 cm über der Matte; linke Hand auf der Hüfte.
+Seitlage rechts, Kopf auf einem Kissen, Hüften und Knie 45° gebeugt; rechter Oberarm unter dem Rumpf nach vorn verschoben, sodass der Ellbogen 90° vor den Rippen am Boden liegt; Unterarm zeigt nach vorn, Hantel im Neutralgriff knapp über der Matte (Griff 8 cm); linke Hand auf der Hüfte.
 
 ## Ablauf (eine Wiederholung je Seite 3,2 s)
 
@@ -24,7 +24,7 @@ Seitlage rechts, Kopf auf einem Kissen; rechter Oberarm unter dem Rumpf nach vor
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 15 cm vor dem Bauch, 3 cm über der Matte | an den Bauch, 18 cm hoch | Viertelkreis um den Ellbogen nach oben innen |
+| Hantel | eine Unterarmlänge vor dem Ellbogen, Griff 8 cm hoch | an den Bauch, 38 cm hoch, Unterarm senkrecht | Viertelkreis um den Ellbogen nach oben innen |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Rumpf rollt.
 
 ## Kamera
 
-Von vorn (Kopfende) 30° erhöht, Höhe 80 cm.
+Von vorn, 20° zum Kopfende, 20° erhöht (Höhe 115 cm).

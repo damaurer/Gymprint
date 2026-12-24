@@ -3567,7 +3567,7 @@
   "motion": "a-side-laterals-to-front-raise"
  },
  "ex-side-laying-interior-rotation": {
-  "motion": "m-ir-side-floor"
+  "motion": "a-side-laying-interior-rotation"
  },
  "ex-side-leg-raises": {
   "motion": "m-leg-swing-side"
