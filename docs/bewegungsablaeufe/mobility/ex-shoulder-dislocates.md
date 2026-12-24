@@ -12,7 +12,7 @@ Stock 150 cm oder [Band](../geraete/band.md).
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Stab vor den Oberschenkeln, Obergriff 120 cm.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Stab vor der Hüfte (106 cm hoch, weil die Arme weit gespreizt sind), Obergriff 120 cm.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
@@ -23,7 +23,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stab | vor den Oberschenkeln, 80 cm | hinter dem Gesäß, 80 cm | Halbkreis über den Kopf |
+| Stab | vor der Hüfte, 106 cm | hinter dem Gesäß, 107 cm | Halbkreis über den Kopf |
 
 ## Bleibt ruhig
 
@@ -35,4 +35,4 @@ Ellbogen beugen; Hohlkreuz.
 
 ## Kamera
 
-Profil von rechts, Höhe 140 cm.
+Von rechts vorn (55° aus der Mitte), Höhe 140 cm; im Profil zeigt der Stab nur sein Ende.

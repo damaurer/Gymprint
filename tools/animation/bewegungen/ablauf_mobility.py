@@ -7344,3 +7344,51 @@ aok_mv('ex-shoulder-circles', _H3182,
        seq_of(_H3182_KEYS), {'cam': [-2.4, -0.9, 1.50], 'target': [0.0, 0.0, 1.38], 'lens': 72},
        soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'K24': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
              'Weg': {'schulterR': ('A', 'K24', (None, 0, 8))}})
+
+
+# ---------- #3183 Schulter-Dislocates ----------
+# Stand, Holzstab 150 cm (Ø 25 mm) im Obergriff 120 cm. Die gestreckten Arme kreisen um die Querachse der Schultern: vor der
+# Hüfte, über den Kopf, bis hinter das Gesäß und zurück. Über dem Kopf heben sich die Schultern etwas.
+H3183_WEG = (20.0, 335.0)                         # Winkel ab der Senkrechten nach unten, 90 = vorn, 180 = oben
+
+
+def h3183_pose(e):
+    import numpy as np
+    import armdrehung as A
+    from ablauf_lib import turn
+    phi = math.radians(H3183_WEG[0] + (H3183_WEG[1] - H3183_WEG[0]) * round(e, 4))
+    hoch = 14.0 * max(0.0, -math.cos(phi))
+    p = SR['srh_stand']()
+    p = turn(turn(p, ['clavL'], -hoch, 'y'), ['clavR'], hoch, 'y')
+
+    def griff(sd, w):
+        sx = 1 if sd == 'L' else -1
+        d = [sx * math.sin(w), -math.cos(w) * math.sin(phi), -math.cos(w) * math.cos(phi)]
+        return h3167_griff(joint(p, 'upperarm' + sd), sd, d, np.array([-1.0, 0.0, 0.0]))
+    lage = {sd: griff(sd, _bis(lambda w: abs(griff(sd, w)[0][0]) - 0.60, 0.1, 1.2)) for sd in 'LR'}  # noqa: B023
+    gl, gr = lage['L'][0], lage['R'][0]
+    s_ = A._norm(gr - gl)
+    for sd, sx in (('L', 1), ('R', -1)):
+        _, h, W = lage[sd]
+        d, aus = A._norm(W - np.array(joint(p, 'upperarm' + sd))), np.array([float(sx), 0.0, 0.0])
+        p = aok_arm(p, sd, W, h, np.cross([1.0, 0.0, 0.0], h), A._norm(aus - (aus @ d) * d), bis=0.0)
+    m = (gl + gr) / 2
+    return dict(p, **{n + c: round(float(v[i]), 4) for n, v in (('SA', m - 0.75 * s_), ('SB', m + 0.75 * s_))
+                      for i, c in enumerate('xyz')})
+
+
+def h3183_keys():
+    return timed([(f, 'A' if f == 0 else 'K%d' % f, h3183_pose(0.5 - 0.5 * math.cos(math.pi * f / 48))) for f in range(0, 96, 2)], 96)
+
+
+_H3183, _H3183_KEYS = h3183_keys()
+aok_mv('ex-shoulder-dislocates', _H3183,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Holzstab 150 cm vor der Hüfte, Obergriff '
+        '120 cm, Arme gestreckt.',
+        {'K24': 'Der Stab geht mit gestreckten Armen im Halbkreis über den Kopf.',
+         'K48': 'Der Stab ist hinter dem Gesäß angekommen.',
+         'K72': 'Auf demselben Weg über den Kopf zurück.'},
+        'Arme gestreckt, Rumpf.', 'Ellbogen beugen; Hohlkreuz.'),
+       seq_of(_H3183_KEYS), {'cam': [-3.0, -2.2, 1.40], 'target': [0.0, 0.0, 1.02], 'lens': 32},
+       props=[G.rohr('p:SA', 'p:SB', 0.0125, G.HOLZ)],
+       soll={n: {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 3)} for n in ('A', 'K24', 'K48')})
