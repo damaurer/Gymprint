@@ -97,7 +97,7 @@ def beine_gerade(m):
                 if R @ v0 @ v1 < math.cos(math.radians(ROLLT)):
                     schief.add(sd)
     wege = [w for a, b, _, *via in m['seq'] for weg in ([a, *(via[0] if via else []), b],) for w in zip(weg, weg[1:]) if w[0] != w[1]]
-    for sd in schief:
+    for sd in sorted(schief):
         kette = [n for n in (b + sd for b in ('thigh', 'shin', 'foot')) if n not in fest]
         alt, besser = (max((_rollung(n, q[a], q[b]) for a, b in wege for n in kette), default=0.0) for q in (posen, neu))
         if besser <= max(alt + 5.0, ROLLT):              # nur wenn das Bein danach nicht stärker umschlägt als vorher
