@@ -6228,3 +6228,63 @@ aok_mv('ex-piriformis-smr', _H3159,
        seq_of(_H3159_KEYS), {'cam': [-2.6, -1.5, 0.80], 'target': [0.0, 0.05, 0.38], 'lens': 38},
        props=[G.matte((0.0, 0.0), laengs='y')] + csm_rolle(), ground='clamp',
        soll={'Weg': {'hueftR': ('A', 'O', (0, -16, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3160 Plantarflexions-Dehnung mit Widerstandsband ----------
+# Sitz, rechtes Bein gestreckt auf der Ferse. Das Band liegt über dem Fußrücken, läuft beidseits unter die Ferse und von dort zu
+# den Händen: So zieht es die Ferse zum Körper und die Zehen nach unten. Die Hände gehen mit, das Band bleibt gespannt.
+H3160_BAND = {'RL': (-0.068, -0.045, 0.062), 'RR': (-0.142, -0.045, 0.050),       # Fußrücken innen und außen (Ruhepose)
+              'KL': (-0.066, 0.035, 0.022), 'KR': (-0.128, 0.035, 0.022),         # unter dem Knöchel
+              'FL': (-0.076, 0.070, 0.000), 'FR': (-0.114, 0.070, 0.000)}         # unter der Ferse
+
+
+def h3160_pose(e):
+    import numpy as np
+    from ablauf_lib import carried
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.105), -4.0, head=8.0)
+    H = joint(p, 'thighL')
+    p = aok_bein(p, 'L', [H[0] + 0.05, H[1] - 0.44, 0.088], (0.15, -0.3, 1.0))
+    p = mob_fuss(p, 'L', [0.10, -1.0, -0.15], [0.0, 0.0, -1.0])
+    H = np.array(joint(p, 'thighR'))
+    p = aok_bein(p, 'R', [H[0] - 0.03, H[1] - math.sqrt(CBS_BEIN_L ** 2 - 0.0009 - (H[2] - 0.078) ** 2), 0.078], (0.0, 0.0, 1.0))
+    w = math.radians(82.0 - 45.0 * e)                       # Zehen über der Waagrechten
+    p = mob_fuss(p, 'R', [-0.10, -math.cos(w), math.sin(w)], [0.0, -math.sin(w), -math.cos(w)])
+    for n, r in H3160_BAND.items():
+        for c, v in zip('xyz', carried(p, 'footR', r)):
+            p[n + c] = round(float(v), 4)
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = np.array([-0.09 + sx * 0.155, -0.30 + 0.09 * e, 0.27 + 0.02 * e])
+        d = np.array([p['F%s%s' % (sd, c)] for c in 'xyz']) - g
+        d /= np.linalg.norm(d)
+        p = aok_arm(p, sd, g, d + np.array([0.0, 0.0, 0.25]), (-sx * 1.0, 0.0, 0.0), (sx * 0.5, 1.0, -0.2))
+        p['faust' + sd] = 1.0
+    return p
+
+
+def h3160_props():
+    from lib import _skeleton
+    farbe, out = SR['BFB_BAND'], []
+    for a, b in (('RL', 'RR'), ('RL', 'KL'), ('KL', 'FL'), ('FL', 'FR'), ('FR', 'KR'), ('KR', 'RR')):
+        out.append(dict(G.rohr('p:' + a, 'p:' + b, 0.008, farbe), frei=True))
+    for sd in 'LR':
+        h0, u, q = griffseite._griffachse(sd)
+        m = h0 + 0.45 * (_skeleton()['hand' + sd]['tail'] - h0)
+        out.append(G.rohr(on('hand' + sd, [float(v) for v in m - 0.055 * q]), on('hand' + sd, [float(v) for v in m + 0.055 * q]),
+                          0.012, farbe))
+        out.append(dict(G.rohr(on('hand' + sd, [float(v) for v in m]), 'p:F' + sd, 0.008, farbe), frei=True))
+    return out
+
+
+_H3160, _H3160_KEYS = aok_halten(h3160_pose)
+aok_mv('ex-plantarflexion-stretch-with-band', _H3160,
+       ('Sitz auf der Matte, rechtes Bein gestreckt, Zehen nach oben, linker Fuß aufgestellt; Band über dem rechten Fußrücken '
+        'und unter der Ferse durch, je ein Ende in jeder Hand.',
+        {'U18': 'Der Fuß streckt sich, die Hände ziehen das Band nach hinten.',
+         'O': 'Zehen 45° nach unten; halten, Dehnung vorn am Sprunggelenk.',
+         'D132': 'Langsam zurück, bis die Zehen wieder nach oben zeigen.'},
+        'Rechtes Knie gestreckt, Rumpf.', 'Ruck.'),
+       seq_of(_H3160_KEYS), {'cam': [-2.7, -1.35, 0.75], 'target': [0.0, -0.40, 0.33], 'lens': 34, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.35), 'y')] + h3160_props(),
+       soll={'A': {'knieR': (0, 3), 'rumpf': (-4, 4)}, 'O': {'knieR': (0, 3), 'rumpf': (-4, 4)},
+             'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
