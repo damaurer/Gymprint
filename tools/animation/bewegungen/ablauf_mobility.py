@@ -2484,3 +2484,70 @@ aok_mv('ex-doorway-pectoral-stretch', _DPS,
        soll={'A': {'ellbogenL': (86, 4), 'rumpf': (0, 3)},
              'O': {'ellbogenL': (78, 5), 'rumpf': (0, 4)},
              'Weg': {'knoechelL': ('A', 'O', (0, 40, 0))}})
+
+
+# ---------- #3082 Herabschauender Hund ----------
+# Hände und Fußballen bleiben am Platz. Aus dem Vierfüßlerstand mit aufgestellten Zehen lösen sich die Knie, die Hüfte geht auf
+# geradem Weg nach oben hinten, bis Beine gestreckt sind und Arme und Rücken eine Linie bilden (DWD_ENDE gelöst).
+DWD_HAND = {'L': (0.18, -0.46, 0.033), 'R': (-0.18, -0.46, 0.033)}
+DWD_FUSS = (42.0, 7.0)                           # Ferse gegen die flache Sohle angehoben: Zehen aufgestellt, Ferse 3 cm hoch
+DWD_ARM = sum(CX['_blen'](n + sd) for n in ('upperarm', 'forearm') for sd in 'LR') / 2 - 3e-4
+
+
+def dwd_knoechel(h):
+    """Sprunggelenk (y, z), wenn der Fuß um die Zehenspitzen h Grad angehoben ist; die Zehenspitzen bleiben am Platz."""
+    f = CX['_blen']('footR') * math.cos(math.radians(8.5)) + 0.055
+
+    def lage(g):
+        g = math.radians(g)
+        return f * math.cos(g) - 0.088 * math.sin(g), f * math.sin(g) + 0.088 * math.cos(g)
+    y0, z0 = lage(DWD_FUSS[0])
+    y, z = lage(h)
+    return math.sqrt(CX['_blen']('shinR') ** 2 - (z0 - 0.05) ** 2) - y0 + y, z + 0.004
+
+
+def dwd_rumpf(hy, hz, zu=0.0):
+    """Rumpf zur Hüfte so geneigt, dass die Schultern eine Armlänge über den Händen sind; dazu Rest bis zur Streckung."""
+    def frei(lean):
+        p = CX['body']((0.0, hy, hz), lean, head=lean - 4.0)
+        return sum(math.dist(joint(p, 'upperarm' + sd), DWD_HAND[sd]) for sd in 'LR') / 2 - DWD_ARM
+    linie = 90.0 + math.degrees(math.atan2(hz - 0.033, hy + 0.46))
+    best = min((linie - 12 + k for k in range(25)), key=frei)
+    return (CX['body']((0.0, hy, hz), _bis(frei, best - 90.0, best), head=None), frei(best))
+
+
+def dwd_ende():
+    ky, kz = dwd_knoechel(DWD_FUSS[1])
+
+    def hip(a):
+        a = math.radians(a)
+        r = WDW_BEIN - 0.002
+        return ky - r * math.cos(a), kz + r * math.sin(a)
+    return hip(_bis(lambda a: dwd_rumpf(*hip(a))[1] + 0.002, 40.0, 100.0))
+
+
+DWD_ENDE = dwd_ende()
+
+
+def dwd_pose(e):
+    e = round(e, 4)
+    p = dwd_rumpf(DWD_ENDE[0] * e, 0.499 + (DWD_ENDE[1] - 0.499) * e)[0]
+    w = DWD_FUSS[0] + (DWD_FUSS[1] - DWD_FUSS[0]) * e
+    y, z = dwd_knoechel(w)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.09, y, z), (0.0, -1.0, -0.6))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(w + 8.5)), -math.sin(math.radians(w + 8.5))])
+        p = aok_arm(p, sd, DWD_HAND[sd], (sx * 0.05, -1.0, -0.12), (0.0, 0.0, -1.0), (sx * 0.5, 1.0, 0.0), bis=0.0)
+    return p
+
+
+_DWD, _DWD_KEYS = mob_halten(dwd_pose)
+aok_mv('ex-downward-dog', _DWD,
+       ('Vierfüßlerstand auf der Matte, Hände schulterbreit unter den Schultern, Knie unter der Hüfte, Zehen aufgestellt.',
+        {'U21': 'Die Knie lösen sich, die Hüfte schiebt nach oben hinten.',
+         'O': 'Beine gestreckt, Fersen 3 cm über dem Boden, Arme und Rücken in einer Linie, Kopf zwischen den Armen; halten.',
+         'D135': 'Langsam zurück in den Vierfüßlerstand.'},
+        'Hände, Fußballen.', 'Rundrücken; Knie gebeugt bei hohen Fersen.'),
+       seq_of(_DWD_KEYS), {'cam': [-3.4, 0.0, 0.70], 'target': [0.0, 0.0, 0.48], 'lens': 40, 'knoechel': (0.05, 0.03)},
+       ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': {'knieR': (110, 6), 'ellbogenR': (0, 9)}, 'O': {'knieR': (0, 6), 'knieL': (0, 6), 'ellbogenR': (0, 12)}})
