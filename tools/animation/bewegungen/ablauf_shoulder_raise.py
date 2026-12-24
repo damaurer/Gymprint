@@ -3332,3 +3332,68 @@ mv('ex-middle-back-shrug', _MBS,
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (60, 4), 'griffR': {'xyz': (None, None, 32), 'tol': 2}},
          'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 38), 'tol': 2}},
          'Weg': {'schulterR': ('A', 'O', (None, None, 6)), 'griffR': ('A', 'O', (None, None, 6))}})
+
+
+# ---------- #3305 Einarmiges Seitheben auf der Schrägbank ----------
+# Hantelbank quer zur Kamera (Lehne 45°, steigt nach links). Die Figur sitzt seitlich auf dem Sitz, Füße flach vor der Bank, und
+# lehnt mit der linken Körperseite an der Lehne; die linke Hand stützt an deren Vorderkante. Der gestreckte rechte Arm hebt
+# von vor dem rechten Oberschenkel, bis er senkrecht über der Schulter steht. 3,4 s: 1,2 hoch, 0,2 halten, 2,0 senken.
+OIL_KIPP = 40.0                                # Rumpf aus der Senkrechten nach links: die Schulter ist breiter als die Hüfte
+OIL_HUEFTE = (-0.075, 0.0, 0.61)
+OIL_HALT = (0.27, -0.165, 0.69)                # linke Hand an der Vorderkante der Lehne
+OIL_START = (-0.40, -0.24, -0.38)              # Armrichtung am Anfang
+
+
+def oil_body():
+    from ablauf_lib import ankle_to, body
+    from lib import tilt
+    p0 = body((0.0, 0.0, 1.0), 0.0)
+    p = tilt(p0, gy=OIL_KIPP)
+    k = tilt(p0, gy=OIL_KIPP - 18.0)
+    p.update({n: k[n] for n in ('head',) if n in k})           # Kopf etwas aufgerichtet
+    a, b = joint(p, 'thighL'), joint(p, 'thighR')
+    p = dict(p, **{'d' + c: p['d' + c] + OIL_HUEFTE[i] - (a[i] + b[i]) / 2 for i, c in enumerate('xyz')})
+    for sd, x in (('L', 0.10), ('R', -0.22)):
+        p = ankle_to(p, sd, [x, -0.44, 0.088], pole=(0.25 if sd == 'L' else -0.25, -1.0, 0.6))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    p = CA['arm_exact'](p, 'L', list(OIL_HALT), [0.3, -1.0, -0.2])
+    return dict(srh_hand(p, 'L', oil_flaeche), faustL=0.5)
+
+
+def oil_flaeche(h, sg, t=0.0):
+    """Links liegt die Handfläche an der Vorderkante der Lehne (nach hinten); rechts unten zum Körper, oben zu den Füßen."""
+    return srh_seitlich(h, sg) if sg > 0 else [0.0, 1.0, 0.0]
+
+
+def oil_pose(e):
+    n = math.sqrt(sum(c * c for c in OIL_START))
+    d = dreh_weg([c / n for c in OIL_START], [0.0, 0.0, 1.0], round(e, 4))
+    return srh_arm(oil_body(), 'R', d, srh_seitlich(d, 1))
+
+
+def oil_bank():
+    """Hantelbank um 90° gedreht: Die Lehne steigt nach links (+x)."""
+    out = []
+    for o in G.hantelbank(45.0, 0.0):
+        o = dict(o)
+        for k in ('loc', 'from', 'to', 'scale'):
+            if isinstance(o.get(k), list):
+                o[k] = [o[k][1], o[k][0], o[k][2]]
+        if 'rot' in o:
+            o['roty'] = -o.pop('rot')
+        out.append(o)
+    return out
+
+
+griffseite.FLAECHE['one-arm-incline-lateral-raise'] = oil_flaeche
+_OIL, _OIL_KEYS = _updown(oil_pose, 29, 5, 48)
+mv('ex-one-arm-incline-lateral-raise', _OIL,
+   ('Seitlich auf der Schrägbank (Lehne 45°), linke Körperseite an der Lehne, linke Hand an deren Vorderkante, Füße flach vor '
+    'der Bank; rechter Arm gestreckt, 5-kg-Kurzhantel vor dem rechten Oberschenkel, Handfläche zum Körper.',
+    {'O': 'Heben: rechter Arm im Bogen seitlich nach oben, bis er senkrecht über der Schulter steht; kurz halten.',
+     'D72': 'Kontrolliert senken, bis die Hantel wieder vor dem Oberschenkel ist.'},
+    'Lage an der Lehne.', 'Rumpf rollt mit.'),
+   seq_of(_OIL_KEYS), {'cam': [-1.2, -3.4, 1.25], 'target': [0.0, -0.05, 0.85], 'lens': 32},
+   props=oil_bank() + srh_db('R', 0.25, 0.06, 0.045),
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (-28, 24, 72), 'tol': 2}},
+         'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (13, 0, 172), 'tol': 2}}})
