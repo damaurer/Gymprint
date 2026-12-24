@@ -5286,3 +5286,68 @@ mv('ex-neck-half-circles', _H3142,
    seq_of(_H3142_KEYS), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.45], 'lens': 60},
    soll={'A': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}, 'O': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}})
 M['a-neck-half-circles'].update(cam=[0.0, -3.2, 1.60], target=[0.0, 0.0, 1.42], lens=95)  # nah an Kopf und Schultern
+
+
+# ---------- #3143 Nacken-Faszienrolle ----------
+# Rückenlage, Füße flach, Arme neben dem Körper. Eine kleine Rolle (Ø 10 cm) liegt quer unter dem Nackenansatz (weiter oben säße
+# sie im Helm), der Helm lehnt an ihr. Der Kopf dreht langsam von 45° links nach 45° rechts und zurück; die Rolle bleibt liegen.
+H3143_R, H3143_STELLE = 0.05, (0.0, 0.083, 1.458)
+
+
+def h3143_liegen():
+    import numpy as np
+    from ablauf_lib import carried, turn
+    p = KF['supine'](0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        K = np.array(joint(p, 'thigh' + sd))
+        p = aok_bein(p, sd, (sx * 0.12, K[1] - 0.50, 0.088), (0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+
+    def heben(a):
+        q = turn(turn(p, ['chest'], 0.35 * a, 'x'), ['upperchest', 'clavL', 'clavR'], 0.8 * a, 'x')
+        return turn(q, ['neck'], 1.6 * a, 'x')
+    def kopf(q, a):
+        return turn(q, ['neck'], -a, 'x')
+
+    def luft(q):
+        h, n = np.array(carried(q, 'head', H3117_HELM)), carried(q, 'neck', H3143_STELLE)
+        return min(h[2] - 0.167, np.linalg.norm(h - [0.0, n[1], H3143_R]) - H3143_R - 0.168)
+    a, b = 10.0, 0.0
+    for _ in range(4):                           # Rumpf hebt den Nacken auf die Rolle, der Kopf sinkt bis an sie
+        a = _bis(lambda w: carried(kopf(heben(w), b), 'neck', H3143_STELLE)[2] - 2 * H3143_R, 0.0, 40.0)
+        b = max(range(-30, 31, 2), key=lambda w: min(0.0, luft(kopf(heben(a), w))) - 1e-4 * abs(w))
+    q = kopf(heben(a), b)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(q, 'upperarm' + sd)
+        q = aok_arm(q, sd, (sx * 0.25, S[1] - 0.62, 0.045), (sx * 0.08, -1.0, 0.0), (0.0, 0.0, -1.0), (sx * 1.0, 0.2, 0.1))
+    return q
+
+
+H3143_LAGE = h3143_liegen()
+
+
+def h3143_pose(t):
+    """t: 0 Kopf nach links, 1 nach rechts."""
+    from ablauf_lib import turn_about
+    w = 45.0 - 90.0 * t
+    p = turn_about(H3143_LAGE, ['neck'], [0.0, 1.0, 0.0], 0.15 * w)
+    return turn_about(p, ['head'], [0.0, 1.0, 0.0], w)
+
+
+def h3143_props():
+    from ablauf_lib import carried
+    y = carried(H3143_LAGE, 'neck', H3143_STELLE)[1]
+    return [G.matte((0.0, -0.35), 'y'),
+            G.rohr([-0.15, y, H3143_R], [0.15, y, H3143_R], H3143_R, '#2B4A6B')]
+
+
+_H3143, _H3143_KEYS = _updown(h3143_pose, 48, 0, 48)
+aok_mv('ex-neck-smr', _H3143,
+       ('Rückenlage auf der Matte, Knie gebeugt, Füße flach, Arme neben dem Körper; kleine Faszienrolle quer unter dem Nacken, '
+        'Kopf 45° nach links gedreht.',
+        {'U24': 'Der Kopf dreht langsam über die Mitte.',
+         'O': 'Kopf 45° nach rechts gedreht.',
+         'D77': 'Langsam zurück nach links.'},
+        'Rumpf, Schultern und Rolle.', 'Kopf hebt von der Rolle ab; Rollen über Knochen.'),
+       seq_of(_H3143_KEYS), {'cam': [-1.9, 0.35, 1.50], 'target': [0.0, -0.05, 0.10], 'lens': 40},
+       props=h3143_props(), ground='clamp', soll={'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
