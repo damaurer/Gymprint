@@ -7101,3 +7101,97 @@ aok_mv('ex-seated-hamstring', _H3177,
        seq_of(_H3177_KEYS), {'cam': [-2.9, -0.40, 0.50], 'target': [0.0, -0.40, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
        props=[G.matte((0.0, -0.45), 'y')],
        soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (35, 3)}})
+
+
+# ---------- #3178 Nackenwiderstand sitzend mit Kopfgeschirr ----------
+# Sitz am Bankende, Rumpf 30° vor, Hände auf den Knien. Kopfgeschirr: Stirnring über dem Visier, Scheitelriemen und zwei
+# Seitenriemen vor den Ohren mit Ringen; daran hängt senkrecht die Kette durch die Bohrung einer 5-kg-Scheibe (Ø 23 cm). Der
+# Kopf hebt sich vom Kinn an der Brust (40° gebeugt) bis 15° über die Rückenlinie.
+H3178_WEG, H3178_RING, H3178_KETTE = (40.0, -15.0), 0.176, 0.47                   # Ring am Helm (halbe Breite), Kette bis zum Rand
+H3178_VORN = (-0.055, -0.060)                     # Ringe am Helm: y und z gegen die Helmmitte
+H3178_GURT, H3178_STAHL = '#8A5A2B', '#B8BEC9'
+
+
+def h3178_sitz(lean, breit=0.12):
+    """Sitz auf 44 cm Höhe, Rumpf lean Grad vor, Füße flach am Boden unter den Knien (Mitten 2 × breit)."""
+    p = CX['body']((0.0, 0.0, 0.53), lean, head=lean)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H, z, x = joint(p, 'thigh' + sd), 0.088 + CX['_blen']('shin' + sd), sx * breit
+        y = H[1] - math.sqrt(CX['_blen']('thigh' + sd) ** 2 - (H[2] - z) ** 2 - (x - H[0]) ** 2)
+        p = aok_bein(p, sd, (x, y, 0.088), (x - H[0], y - H[1], 0.0))
+        w = math.radians(100.0 * (breit - 0.12))
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.989 * math.sin(w), -0.989 * math.cos(w), -0.148])
+    return p
+
+
+def h3178_pose(e):
+    import numpy as np
+    from ablauf_lib import carried, turn
+    e = round(e, 4)
+    p = h3178_sitz(30.0, 0.24)
+    w = H3178_WEG[0] + (H3178_WEG[1] - H3178_WEG[0]) * e
+    p = turn(turn(p, ['neck'], 0.45 * w, 'x'), ['head'], w, 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        H, K = (np.array(joint(p, n + sd)) for n in ('thigh', 'shin'))
+        t = (K - H) / np.linalg.norm(K - H)
+        oben = np.array([0.0, 0.0, 1.0]) - t[2] * t
+        oben /= np.linalg.norm(oben)
+        p = aok_arm(p, sd, H + 0.90 * (K - H) + 0.078 * oben, t - 0.15 * oben, -oben, (sx * 1.0, 0.5, 0.1))
+        p['faust' + sd] = 0.2
+    a = np.array(carried(p, 'head', h3178_ring(1)))
+    for c, v in zip('xyz', (0.0, a[1], a[2] - H3178_KETTE - 0.115)):              # Scheibenmitte lotrecht unter den Ringen
+        p['HS' + c] = round(float(v), 4)
+    return p
+
+
+def h3178_ring(sx):
+    return [sx * H3178_RING, H3117_HELM[1] + H3178_VORN[0], H3117_HELM[2] + H3178_VORN[1]]
+
+
+def h3178_props():
+    """Riemen auf dem Helm, Ringe, Kette aus abwechselnd hochkanten Gliedern, Scheibe."""
+    import numpy as np
+    c, r = np.array(H3117_HELM), 0.172
+
+    def auf(v):
+        v = np.array(v, float)
+        return on('head', [round(float(x), 4) for x in c + r * v / np.linalg.norm(v)])
+
+    def riemen(pts, b=0.0075):
+        return [dict(G.rohr(auf(u), auf(v), b, H3178_GURT), frei=True) for u, v in zip(pts, pts[1:])]
+    ringel = [(math.cos(math.radians(w)), math.sin(math.radians(w)), 0.62) for w in range(0, 361, 6)]
+    out = riemen(ringel)
+    out += riemen([(math.cos(math.radians(w)), 0.0, math.sin(math.radians(w))) for w in range(38, 143, 8)])
+    for sx in (1, -1):
+        ende = np.array(h3178_ring(sx)) - c
+        oben = np.array([sx * 0.80, -0.28, 0.45])
+        out += riemen([(1 - t) * oben / np.linalg.norm(oben) + t * ende / np.linalg.norm(ende) for t in np.linspace(0.0, 1.0, 9)])
+        rg = np.array(h3178_ring(sx))
+        out.append(dict(G.rohr(on('head', list(rg + [sx * -0.004, 0, 0])), on('head', list(rg + [sx * 0.010, 0, 0])), 0.016,
+                               H3178_STAHL, 0.9), frei=True))
+        u, v = np.array([sx * H3178_RING, 0.0, 0.115 + H3178_KETTE]), np.array([sx * 0.016, 0.0, 0.115])
+        n = 16
+        for k in range(n):
+            a, b = u + (v - u) * (k - 0.1) / n, u + (v - u) * (k + 1.1) / n
+            for dy in ((-0.007, 0.007) if k % 2 else (0.0,)):
+                out.append(dict(G.rohr({'at': 'p:HS', 'off': [round(float(x), 4) for x in a + [0, dy, 0]]},
+                                       {'at': 'p:HS', 'off': [round(float(x), 4) for x in b + [0, dy, 0]]}, 0.0035, H3178_STAHL, 0.9),
+                                frei=True))
+        out.append(dict(G.rohr({'at': 'p:HS', 'off': [sx * 0.016, 0.0, 0.12]}, {'at': 'p:HS', 'off': [sx * 0.016, 0.0, 0.0]}, 0.005,
+                               H3178_STAHL, 0.9), frei=True))
+    for b, r_, farbe, metall in ((0.010, 0.115, '#3A3F4A', 0.4), (0.012, 0.095, '#6B7280', 0.5), (0.0135, 0.045, '#3A3F4A', 0.4),
+                                 (0.0145, 0.025, H3178_STAHL, 0.9)):
+        out.append(dict(G.rohr({'at': 'p:HS', 'off': [-b, 0.0, 0.0]}, {'at': 'p:HS', 'off': [b, 0.0, 0.0]}, r_, farbe, metall), frei=True))
+    return out
+
+
+_H3178, _H3178_KEYS = _updown(h3178_pose, 29, 0, 43)
+aok_mv('ex-seated-head-harness-neck-resistance', _H3178,
+       ('Sitz am Bankende, Füße breit und flach, Oberkörper 30° vor, Hände auf den Knien; Kopfgeschirr am Kopf, Kinn zur Brust, '
+        'eine 5-kg-Scheibe hängt an der Kette zwischen den Knien.',
+        {'O': 'Der Kopf richtet sich langsam bis 15° über die Rückenlinie auf, die Scheibe steigt.',
+         'D51': 'Langsam senken, bis das Kinn wieder zur Brust zeigt.'},
+        'Rumpf, Hände auf den Knien.', 'Ruck; schwere Last.'),
+       seq_of(_H3178_KEYS), {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.20, 0.68], 'lens': 40},
+       props=G.flachbank(0.0, H3172_Y) + h3178_props(),
+       soll={'A': {'rumpf': (30, 3)}, 'O': {'rumpf': (30, 3)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
