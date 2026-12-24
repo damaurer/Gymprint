@@ -702,3 +702,72 @@ mv('ex-bent-high-pulls', _BHP,
    props=srh_db_quer('DBL') + srh_db_quer('DBR'),
    soll={'A': {'knieR': (15, 2), 'rumpf': (30, 2), 'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 72), 'tol': 2}},
          'O': {'rumpf': (30, 2), 'griffR': (-26, 22, 115)}})
+
+
+# ---------- Vorgebeugtes Seitheben (#3244 und folgende) ----------
+def srh_beuge(p, sd, w, ell=15.0):
+    """Arm in der Querebene durch das Schultergelenk, w Grad aus der Senkrechten nach außen, Ellbogen um ell Grad gebeugt;
+    der Ellbogen zeigt unten nach außen und oben zur Decke."""
+    sx = 1 if sd == 'L' else -1
+    S, a = joint(p, 'upperarm' + sd), math.radians(w)
+    l1, l2 = CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+    r = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(ell)))
+    q = CA['arm_exact'](p, sd, [S[0] + sx * r * math.sin(a), S[1], S[2] - r * math.cos(a)],
+                        [sx * math.cos(a), 0.0, math.sin(a)])
+    return srh_hand(q, sd, srh_seitlich)
+
+
+def srh_hand(p, sd, flaeche):
+    """Handfläche nach flaeche(h, sg) legen; eine Hantel aus srh_db liegt dann schon richtig in der Faust."""
+    import armdrehung as A
+    import numpy as np
+    k = fk(p, ROOT0)['hand' + sd]
+    h = A._norm(np.array(k[1]) - np.array(k[0]))
+    v = np.array(flaeche(h, 1 if sd == 'R' else -1), float)
+    return dict(p, **{'hand' + sd: A._lage('hand' + sd, h, A._norm(v - (v @ h) * h))})
+
+
+def srh_vorgebeugt(body, w0, w1, e, ell=15.0, ret=8.0):
+    """Beide Arme heben e = 0 … 1 von w0 auf w1 Grad, die Schulterblätter rücken dabei ret Grad zusammen."""
+    e = round(e, 4)
+    p = HP['retract'](body, ret * e)
+    for sd in 'LR':
+        p = srh_beuge(p, sd, w0 + (w1 - w0) * e, ell)
+    return p
+
+
+# ---------- #3244 Vorgebeugtes Seitheben mit Kopf auf der Bank ----------
+# Hantelbank mit Lehne 30° (Oberkante 87 cm), die Figur steht hinter dem hohen Ende. Knie 10°, Rumpf 80° vor, damit die Stirn
+# auf der Oberkante liegt (Helm: Halbmesser 17 cm). Zwei 6-kg-Kurzhanteln, Ellbogen 15°: Viertelkreis seitlich um
+# die Schultern, Griffe 36 → 97 cm.
+BHB_LEAN = 77.0
+
+
+def bhb_body():
+    return OL['lb_body'](10.0, BHB_LEAN, 0.24, x=0.125, out=5.0, head=90.0)
+
+
+def bhb_pivot():
+    """Drehpunkt (y, z) der Lehne: die Oberkante liegt vorn unten am Helm (Stirn, 1 cm eingedrückt)."""
+    a, b = fk(bhb_body(), ROOT0)['head']
+    a30 = math.radians(30.0)
+    kante = 0.44 + 0.86 * math.sin(a30)
+    dz = (a[2] + b[2]) / 2 - kante
+    return (round((a[1] + b[1]) / 2 - math.sqrt(0.16 ** 2 - dz ** 2) - 0.86 * math.cos(a30), 4), 0.44)
+
+
+_BHB, _BHB_KEYS = _updown(lambda e: srh_vorgebeugt(bhb_body(), 2.0, 88.0, e), 24, 10, 48)
+griffseite.FLAECHE['bent-over-dumbbell-rear-delt-raise-with-head-on-bench'] = srh_seitlich
+mv('ex-bent-over-dumbbell-rear-delt-raise-with-head-on-bench', _BHB,
+   ('Stand hinter dem hohen Ende einer Schrägbank (Lehne 30°, Oberkante 87 cm), Knie 10°, Oberkörper 80° vor, Stirn auf '
+    'der Oberkante; zwei Kurzhanteln, Arme hängen mit leicht gebeugten Ellbogen, Handflächen zueinander.',
+    {'O': 'Heben: Arme seitlich im Viertelkreis bis auf Schulterhöhe (97 cm), Schulterblätter zusammen, Handflächen '
+          'nach unten; kurz halten.',
+     'D72': 'Langsam senken, bis die Arme wieder hängen.'},
+    'Stirn auf dem Polster, Rumpf, Ellbogenwinkel.',
+    'Kopf hebt.'),
+   seq_of(_BHB_KEYS),
+   {'cam': [-1.0, -3.3, 1.30], 'target': [0.0, -0.25, 0.65], 'lens': 32},
+   props=G.hantelbank(30, 15, bhb_pivot()) + srh_db('L') + srh_db('R'),
+   soll={'A': {'knieR': (10, 2), 'rumpf': (80, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 36), 'tol': 2}},
+         'O': {'rumpf': (80, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 96), 'tol': 2}}})
