@@ -3573,7 +3573,7 @@
   "motion": "m-leg-swing-side"
  },
  "ex-side-lying-external-rotation": {
-  "motion": "m-er-side-floor"
+  "motion": "a-side-lying-external-rotation"
  },
  "ex-side-lying-floor-stretch": {
   "motion": "m-side-lying-reach"

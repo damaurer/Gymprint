@@ -4199,3 +4199,25 @@ mv('ex-side-laying-interior-rotation', _SIR,
    soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
          'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 38), 'tol': 3}},
          'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3332 Außenrotation in Seitlage ----------
+# Dieselbe Bewegung wie #3268: linke Seitlage, 3-kg-Kurzhantel in der oberen Hand, Oberarm dreht 80° nach außen,
+# Hantel 8 → 48 cm (Unterarm 35° über der Waagrechten).
+griffseite.FLAECHE['side-lying-external-rotation'] = griffseite.FLAECHE['dumbbell-lying-supination']
+_SLE, _SLE_KEYS = _updown(dls_pose, 24, 10, 48)
+mv('ex-side-lying-external-rotation', _SLE,
+   ('Linke Seitlage auf der Matte, Kopf auf dem gestreckten linken Arm, Knie 45° gebeugt, Beine übereinander; rechter '
+    'Oberarm liegt an der Seite (Handtuch zwischen Ellbogen und Rippen), Ellbogen 90°, Unterarm vor dem Bauch, '
+    '3-kg-Kurzhantel 8 cm über der Matte.',
+    {'O': 'Heben: Oberarm dreht 80° nach außen, die Hantel läuft im Bogen um den Ellbogen nach vorn oben, bis der '
+          'Unterarm 35° über der Waagrechten steht (48 cm); kurz halten.',
+     'D72': 'Langsam senken, bis der Unterarm wieder vor dem Bauch ist.'},
+    'Ellbogen an der Seite, Rumpf rollt nicht nach hinten.',
+    'Rumpf dreht auf; Ellbogen hebt ab.'),
+   seq_of(_SLE_KEYS),
+   {'cam': [1.0, -2.6, 1.15], 'target': [0.0, -0.10, 0.22], 'lens': 32},
+   props=[G.matte((-0.1, -0.12))] + dls_tuch() + srh_db('R', 0.24, 0.055, 0.042),
+   soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
+         'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 48), 'tol': 2}},
+         'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
