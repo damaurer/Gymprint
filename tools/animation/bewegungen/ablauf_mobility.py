@@ -2919,3 +2919,48 @@ aok_mv('ex-extreme-shoulder-stretch', _ESS,
        seq_of(_ESS_KEYS), {'cam': [-1.6, -2.77, 1.10], 'target': [0.0, 0.0, 0.80], 'lens': 34},
        props=G.flachbank(0.0, 0.46) + SR['srh_db']('L', 0.26, 0.075, 0.045) + SR['srh_db']('R', 0.26, 0.075, 0.045),
        soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}, 'Weg': {'ellbogenR': ('A', 'O', (None, None, -10))}})
+
+
+# ---------- #3092 Gesäß-Faszienrolle ----------
+# Sitz auf der Rolle (Ø 14 cm), Rumpf 53° zurückgelehnt, Hände fest hinter dem Körper, linker Fuß fest am Boden, rechtes
+# Sprunggelenk auf dem linken Knie. Der Körper schiebt sich 24 cm nach hinten, die Rolle rollt halb so weit mit und
+# wandert so vom Kreuzbein 12 cm bis zur Gesäßfalte.
+FRG_HZ, FRG_LEAN, FRG_HAND, FRG_FUSS = 0.235, -53.0, 0.51, -0.42
+
+
+def frg_pose(e):
+    import numpy as np
+    from lib import tilt
+    e = round(e, 4)
+    y = 0.24 * e
+    p = CX['body']((0.0, y, FRG_HZ), FRG_LEAN, head=-12.0)
+    p = aok_bein(p, 'L', (0.10, FRG_FUSS, 0.088), (0.0, -0.3, 1.0))
+    p = mob_fuss(p, 'L', [0.05, -1.0, -0.15], [0.0, -0.15, -1.0])
+    H, K = np.array(joint(p, 'thighL')), np.array(joint(p, 'shinL'))
+    t = (K - H) / np.linalg.norm(K - H)
+    oben = np.cross([1.0, 0, 0], t)
+    oben = oben if oben[2] > 0 else -oben
+    p = aok_bein(p, 'R', K - 0.045 * t + 0.105 * oben + np.array([0.035, 0, 0]), (-1.0, -0.35, 0.10), 10.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, (sx * 0.24, FRG_HAND, 0.033), (sx * 0.35, 1.0, -0.10), (0.0, 0.0, -1.0), (sx * 0.5, 1.0, 0.0), bis=0.0)
+    ry = 0.06 + 0.12 * e
+    w = -0.12 * e / CSM_R
+    pts = {'RO': (0.0, ry, CSM_R)}
+    for k in range(6):
+        a = w + k * math.pi / 3
+        pts['R%d' % k] = (0.0, ry - CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    for n, v in pts.items():
+        p.update({n + c: round(float(v[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+_FRG, _FRG_KEYS = _updown(frg_pose, 48, 0, 48)
+aok_mv('ex-foam-roller-gluteus', _FRG,
+       ('Sitz auf der quer liegenden Faszienrolle, Rumpf zurückgelehnt, Hände hinter dem Körper auf der Matte; linker Fuß '
+        'flach, rechtes Sprunggelenk auf dem linken Knie.',
+        {'O': 'Hände und Fuß schieben den Körper nach hinten, die Rolle wandert vom Kreuzbein bis zur Gesäßfalte.',
+         'D77': 'Zurück, bis die Rolle wieder unter dem Kreuzbein liegt.'},
+        'Rumpf fest, Hände und linker Fuß am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_FRG_KEYS), {'cam': [-2.6, -1.5, 0.80], 'target': [0.0, 0.05, 0.38], 'lens': 38},
+       props=[G.matte((0.0, 0.0), laengs='y')] + csm_rolle(), ground='clamp',
+       soll={'Weg': {'hueftR': ('A', 'O', (0, -24, 0))}})

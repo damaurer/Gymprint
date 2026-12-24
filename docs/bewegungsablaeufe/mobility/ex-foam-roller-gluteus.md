@@ -8,26 +8,27 @@ Gesäß-Faszienrolle: auf der Rolle sitzen, Hände hinter dem Körper; mit Händ
 
 ## Gerät und Aufbau
 
-[Faszienrolle](../geraete/baelle-rollen.md) Ø 15 cm, 45 cm lang; Matte.
+[Faszienrolle](../geraete/baelle-rollen.md) Ø 14 cm, 33 cm lang; Matte.
 
 ## Ausgangsposition
 
-Sitz auf der Rolle; Knie gebeugt, Füße flach; Hände 25 cm hinter dem Körper; rechter Knöchel auf dem linken Knie, Gewicht rechts.
+Sitz auf der Rolle; Knie gebeugt, Füße flach; Rumpf gut 50° zurückgelehnt, Hände 50 cm hinter dem Gesäß flach auf der Matte; rechter Knöchel auf dem linken Knie, Gewicht rechts.
 
 ## Ablauf (ein Durchgang 4,0 s)
 
-1. **Hin (0,0–2,0 s):** Rolle wandert von dem Kreuzbein bis der Gesäßfalte (12 cm).
+1. **Hin (0,0–2,0 s):** Der Körper schiebt sich 24 cm nach hinten, die Rolle rollt 12 cm mit und wandert so am Körper vom Kreuzbein bis zur Gesäßfalte (12 cm).
 2. **Zurück (2,0–4,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rolle unter dem Körper | dem Kreuzbein | der Gesäßfalte (12 cm) | entlang des Muskels |
+| Rolle unter dem Körper | Kreuzbein | Gesäßfalte (12 cm) | entlang des Muskels |
+| Hüfte | 50 cm vor den Händen | 25 cm vor den Händen | waagrecht nach hinten |
 
 ## Bleibt ruhig
 
-Rumpf fest.
+Rumpfneigung, Hände, linker Fuß.
 
 ## Nicht zeigen
 
@@ -35,4 +36,4 @@ Rollen über Gelenke oder Knochen.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Von vorn rechts, Höhe 80 cm.
