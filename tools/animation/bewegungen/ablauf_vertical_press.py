@@ -5322,3 +5322,221 @@ mv('ex-wall-balls', _WLB,
    soll={'A': {'knieR': (3, 2)}, 'S': {'knieR': (121, 2)}, 'R': {'ellbogenR': (4, 3), 'knieR': (3, 2)}})
 # Ball im Flug bis 3,2 m: Bildausschnitt nicht auf die Figur allein zuschneiden.
 M['a-wall-balls'].update(target=[0.0, -0.40, 1.70], lens=42)
+
+
+# ---------- #3425 Handstand gegen die Wand ----------
+# Brust zur Wand (Wand bei y = WHS_WALL, +y): aus dem Liegestütz (Hände 140 cm vor der Wand, Zehen am Wandfuß) laufen
+# die Füße die Wand hoch und die Hände zur Wand, Schritt für Schritt im Kreuzgang, bis der gestreckte Körper senkrecht
+# über den Händen steht (Hände 15 cm vor der Wand, Zehen an der Wand). Der Körper bleibt eine Linie (Hüfte 0°, Beine
+# gestreckt); whs_body sucht Rumpfneigung t und Armwinkel beta so, dass Schultergelenke, Hände (Arme gestreckt) und
+# Fußballen (Zehengelenk 4,5 cm vor der Wand bzw. über dem Boden) zusammenpassen. Geht eine Hand oder ein Fuß, trägt
+# der Körper auf den übrigen (die Grundlage ist der Mittelwert der Ziele ohne das Anheben).
+WHS_WALL = 0.70                     # Wandfläche
+WHS_HX = 0.22                       # Handmitten 44 cm auseinander
+WHS_FX = 0.08                       # Fußballen 16 cm auseinander
+WHS_TOE = 0.045                     # Zehengelenk 4,5 cm vor der Wand bzw. über dem Boden
+
+
+def whs_k(t):
+    """Fuß: flach an der Wand fast senkrecht zum Bein (0,3), oben im Handstand gestreckt (Zehen zur Wand)."""
+    u = min(1.0, max(0.0, (t - 110.0) / 55.0))
+    return 0.3 + 1.5 * (0.5 - 0.5 * math.cos(math.pi * u))
+WHS_WY, WHS_WZ = 0.072, 0.055       # Handgelenk 7 cm hinter der Handmitte (zur Wand), 5,5 cm hoch
+WHS_R = 0.538                       # Schultermitte – Handgelenke bei gestreckten Armen (Ellbogen ~2°)
+
+
+def whs_n(t):
+    a = math.radians(t)
+    return [0.0, -math.cos(a), -math.sin(a)]          # Bauchseite
+
+
+def _whs_mid(p, a, b):
+    A, B = joint(p, a), joint(p, b)
+    return [(A[i] + B[i]) / 2 for i in range(3)]
+
+
+def whs_straight(t):
+    """Gestreckter Körper mit Rumpfneigung t, Beine in der Linie Schulter–Hüfte, Fuß senkrecht dazu (Bauchseite)."""
+    from ablauf_lib import body
+    p = body((0.0, 0.0, 1.0), t)
+    S, H = _whs_mid(p, 'upperarmL', 'upperarmR'), _whs_mid(p, 'thighL', 'thighR')
+    d = [H[i] - S[i] for i in range(3)]
+    m = math.sqrt(sum(c * c for c in d))
+    d = [c / m for c in d]
+    n = whs_n(t)
+    f = [n[i] + whs_k(t) * d[i] for i in range(3)]
+    for sd in 'LR':
+        for b in ('thigh', 'shin'):
+            p[b + sd] = dir_to(b + sd, d)
+        p['foot' + sd] = dir_to('foot' + sd, f)
+    return p, S, f
+
+
+def _whs_table():
+    from lib import fk
+    out = {}
+    for t in range(60, 186):
+        p, S, _ = whs_straight(t)
+        k = fk(p, ROOT0)
+        out[t] = [(k['footL'][1][i] + k['footR'][1][i]) / 2 - S[i] for i in range(3)]
+    return out
+
+
+WHS_B0 = _whs_table()                # Fußballen relativ zur Schultermitte je Rumpfneigung
+
+
+def whs_b0(t):
+    a = int(math.floor(t))
+    u = t - a
+    return [WHS_B0[a][i] + (WHS_B0[a + 1][i] - WHS_B0[a][i]) * u for i in range(3)]
+
+
+WHS_MISS = []
+
+
+def whs_solve(hy, by, bz):
+    """Rumpfneigung t und Armwinkel beta (Grad, + = Schultern zur Wand, gemessen am Handgelenk) für Handmitten bei
+    y = hy (Boden) und
+    Fußballen bei (by, bz)."""
+    def err(t):
+        b = whs_b0(t)
+        return math.hypot(by - hy - WHS_WY - b[1], bz - WHS_WZ - b[2]) - WHS_R
+
+    def beta(t):
+        b = whs_b0(t)
+        return math.degrees(math.atan2(by - hy - WHS_WY - b[1], bz - WHS_WZ - b[2]))
+    roots = []
+    ts = [60 + 0.5 * i for i in range(249)]
+    for a, c in zip(ts, ts[1:]):
+        if err(a) * err(c) <= 0:
+            lo, hi = a, c
+            for _ in range(30):
+                m = (lo + hi) / 2
+                lo, hi = (lo, m) if err(lo) * err(m) <= 0 else (m, hi)
+            r = (lo + hi) / 2
+            roots.append((abs(beta(r)), r, beta(r)))
+    if not roots:                       # nicht erreichbar: nächstliegende Lage, die Arme beugen etwas
+        r = min(ts, key=lambda x: abs(err(x)))
+        WHS_MISS.append((round(hy, 3), round(by, 3), round(bz, 3), round(err(r), 3)))
+        roots.append((0.0, r, beta(r)))
+    _, t, b = min(roots)
+    return t, b
+
+
+def whs_body(hands, feet):
+    """hands = {Seite: (y, Anheben)}, feet = {Seite: (y, z, Abstand von der Wand beim Anheben)} der Fußballen."""
+    from ablauf_lib import ankle_to, hand_to
+    from lib import _blen
+    hy = sum(v[0] for v in hands.values()) / 2
+    by = sum(v[0] for v in feet.values()) / 2
+    bz = sum(v[1] for v in feet.values()) / 2
+    t, b = whs_solve(hy, by, bz)
+    p, S, f = whs_straight(t)
+    br = math.radians(b)
+    tgt = [0.0, hy + WHS_WY + WHS_R * math.sin(br), WHS_WZ + WHS_R * math.cos(br)]
+    for i, k in enumerate(('dx', 'dy', 'dz')):
+        p[k] += tgt[i] - S[i]
+    S2, H2 = _whs_mid(p, 'upperarmL', 'upperarmR'), _whs_mid(p, 'thighL', 'thighR')
+    d = [H2[i] - S2[i] for i in range(3)]
+    for sd, sx in (('L', 1), ('R', -1)):
+        y, lift = hands[sd]
+        p = hand_to(p, sd, [sx * WHS_HX, y, 0.05 + lift], [sx * 0.3 + d[0], d[1], d[2]], hand=[0.0, -1.0, -0.02])
+    m = math.sqrt(sum(c * c for c in f))
+    fu = [c / m for c in f]
+    lf = _blen('footR')
+    for sd, sx in (('L', 1), ('R', -1)):
+        y, z, off = feet[sd]
+        B = [sx * WHS_FX, y - off, z]
+        A = [B[i] - lf * fu[i] for i in range(3)]
+        p = ankle_to(p, sd, A, pole=whs_n(t), foot=fu)
+        p['foot' + sd] = dir_to('foot' + sd, fu)
+    return p
+
+
+# Schrittfolge im Kreuzgang, in Takten von WHS_SLOT Bildern: Füße je Schritt erst rechts, dann links (Ballen am Boden,
+# dann an der Wand in den Höhen WHS_FEET_Z, zuletzt WHS_ZF); ab dem dritten Fußschritt geht gleichzeitig die Hand der
+# Gegenseite (Abstand der Handmitten von der Wand WHS_HANDS_D). So bleiben die Schultern nahe über den Händen.
+WHS_FEET_Z = [None, 0.45, 0.90, 1.30, 1.62, 1.86, 2.00, 2.06]   # None: Ballen am Boden
+WHS_HANDS_D = [1.40, 1.25, 1.02, 0.78, 0.52, 0.30, 0.15]
+WHS_SLOT = 4.2
+
+
+def _whs_zf():
+    """Zehengelenk oben: Handmitten 15 cm vor der Wand, Schultern senkrecht über den Handgelenken (beta 0)."""
+    lo, hi = 150.0, 180.0
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if whs_b0(m)[1] > WHS_HANDS_D[-1] - WHS_TOE - WHS_WY else (lo, m)
+    t = (lo + hi) / 2
+    return round(WHS_WZ + WHS_R + whs_b0(t)[2], 4)
+
+
+WHS_ZF = _whs_zf()
+
+
+def _whs_events():
+    ev = []                             # (Glied, Seite, Start, alter Wert, neuer Wert)
+    fz, hd = list(WHS_FEET_Z) + [WHS_ZF], WHS_HANDS_D
+    for k in range(len(fz) - 1):
+        ev.append(('F', 'R', 2 * k * WHS_SLOT, fz[k], fz[k + 1]))
+        ev.append(('F', 'L', (2 * k + 1) * WHS_SLOT, fz[k], fz[k + 1]))
+        m = k - 2
+        if 0 <= m < len(hd) - 1:
+            ev.append(('H', 'L', 2 * k * WHS_SLOT, hd[m], hd[m + 1]))
+            ev.append(('H', 'R', (2 * k + 1) * WHS_SLOT, hd[m], hd[m + 1]))
+    return ev, math.ceil(max(e[2] for e in ev) + WHS_SLOT)
+WHS_EV, WHS_UP = _whs_events()
+
+
+def _whs_foot(v):
+    return (WHS_WALL - WHS_TOE, WHS_TOE) if v is None else (WHS_WALL - WHS_TOE, v)
+
+
+def whs_at(u):
+    """Stand nach u Bildern des Hochlaufens (0 … WHS_UP)."""
+    ease = lambda s: 0.5 - 0.5 * math.cos(math.pi * s)
+    hands = {sd: (WHS_WALL - WHS_HANDS_D[0], 0.0) for sd in 'LR'}
+    feet = {sd: _whs_foot(None) + (0.0,) for sd in 'LR'}
+    for g, sd, st, a, b in WHS_EV:
+        if u <= st:
+            continue
+        s = min(1.0, (u - st) / WHS_SLOT)
+        e, lift = ease(s), math.sin(math.pi * s)
+        if g == 'H':
+            hands[sd] = (WHS_WALL - (a + (b - a) * e), 0.025 * lift)
+        else:
+            A, B = _whs_foot(a), _whs_foot(b)
+            feet[sd] = (A[0], A[1] + (B[1] - A[1]) * e, (0.08 if a is None else 0.05) * lift)
+    return whs_body(hands, feet)
+
+
+def _whs_keys():
+    keys = [(f, 'A' if f == 0 else 'W%d' % f, whs_at(f)) for f in range(0, WHS_UP)]
+    top = whs_at(WHS_UP)
+    keys.append((WHS_UP, 'O', top))
+    keys.append((96, 'O2', top))
+    down = 144 - 96
+    for f in range(97, 144):
+        keys.append((f, 'D%d' % f, whs_at(WHS_UP * (1 - (f - 96) / down))))
+    return timed(keys, 144)
+
+
+_WHS, _WHS_KEYS = _whs_keys()
+mv('ex-wall-handstand', _WHS,
+   ('Liegestütz auf der Matte mit den Füßen zur Wand: Handmitten 140 cm vor der Wand, 44 cm auseinander, Finger von '
+    'der Wand weg; Fußballen am Boden, Zehen am Wandfuß; Arme gestreckt, Körper eine Linie.',
+    {'W3': 'Hochlaufen: erst die Füße, rechts und links im Wechsel, mit den Fußballen an die Wand (45, dann 90 cm).',
+     'W17': 'Ab dem dritten Fußschritt geht im Kreuzgang die Hand der Gegenseite mit zur Wand (140 → 15 cm in sechs '
+            'Schritten), die Füße steigen weiter; der gestreckte Körper richtet sich auf, die Schultern bleiben '
+            'über den Händen (59 cm hoch).',
+     'O': 'Halten: Hände 15 cm vor der Wand, Schultergelenke senkrecht über den Handgelenken (%d cm hoch), Körper '
+          'eine Linie leicht zur Wand geneigt, Brust zur Wand, Zehen an der Wand (Zehengelenk %d cm hoch).'
+          % (round((WHS_WZ + WHS_R) * 100), round(WHS_ZF * 100)),
+     'D97': 'Herunterlaufen: auf demselben Weg zurück, erst die Füße, dann die Hände von der Wand weg.'},
+    'Arme gestreckt, Körperlinie.', 'Hohlkreuz; Ellbogen der stützenden Hand beugen.'),
+   seq_of(_WHS_KEYS),
+   {'cam': [-4.5, -0.10, 1.10], 'target': [0.0, -0.10, 0.95], 'lens': 32},
+   props=[G.quader(-1.2, 1.2, WHS_WALL, WHS_WALL + 0.15, 0.0, 2.6, '#5A6070'), G.matte((0.0, -0.30), 'y')],
+   soll={'A': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'knieR': (2, 4)},
+         'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'knieR': (2, 4), 'huefteR': (1, 4),
+               'schulterR': {'xyz': (None, None, 59), 'tol': 3}}})
