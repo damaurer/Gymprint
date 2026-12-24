@@ -8,11 +8,11 @@ Schulter-Innenrotation am Kabelzug: seitlich zur Rolle auf Ellbogenhöhe, Griff 
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle 112 cm; [Einhandgriff](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle 115 cm (Höhe des Unterarms); [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Stand mit der rechten Seite 60 cm neben dem Turm; rechter Ellbogen 90° an den Rippen; Hand 25 cm rechts außen, Seil waagrecht zum Turm.
+Stand mit der rechten Seite 60 cm neben dem Turm; rechter Ellbogen 90° an den Rippen; Unterarm 45° nach außen gedreht, Griff im Neutralgriff (Daumen oben) 25 cm außen neben der Schulter auf 115 cm, Seil waagrecht zum Turm.
 
 ## Ablauf (eine Wiederholung je Seite 3,2 s)
 
@@ -24,7 +24,7 @@ Stand mit der rechten Seite 60 cm neben dem Turm; rechter Ellbogen 90° an den R
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 25 cm außen | vor dem Nabel, 5 cm | waagrechter Viertelkreis um den Ellbogen |
+| Griff | 25 cm außen neben der Schulter, 115 cm hoch | vor dem Bauch, 6 cm links der Mitte | waagrechter Viertelkreis um den Ellbogen |
 
 ## Bleibt ruhig
 

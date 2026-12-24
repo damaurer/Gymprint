@@ -3907,3 +3907,20 @@ mv('ex-shoulder-external-rotation-with-dumbbell', _SED,
    soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
          'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 48), 'tol': 2}},
          'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3322 Schulter-Innenrotation am Kabelzug ----------
+# Bahn wie #3250 (cir_pose, cir_props), Griff wie bei #3292 im Neutralgriff (irb_pose, Daumen oben).
+_SIC, _SIC_KEYS = _updown(irb_pose, 24, 10, 43)
+mv('ex-shoulder-internal-rotation-cable', _SIC,
+   ('Stand hüftbreit, rechte Seite 60 cm neben dem Kabelturm, Rolle auf Unterarmhöhe (115 cm); Einhandgriff in der '
+    'rechten Hand (Daumen oben), Ellbogen 90° an den Rippen, Unterarm 45° nach außen gedreht.',
+    {'O': 'Nach innen: Unterarm waagrecht quer vor den Bauch gedreht, Ellbogen bleibt an den Rippen; kurz halten.',
+     'D67': 'Langsam zurück, bis der Unterarm wieder nach außen zeigt.'},
+    'Ellbogen an den Rippen, Rumpf.',
+    'Rumpf dreht.'),
+   seq_of(_SIC_KEYS),
+   {'cam': [1.35, -2.75, 1.80], 'target': [-0.25, -0.05, 1.00], 'lens': 32},
+   props=cir_props(),
+   soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 115), 'tol': 2}},
+         'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (6, None, 115), 'tol': 3}}})
