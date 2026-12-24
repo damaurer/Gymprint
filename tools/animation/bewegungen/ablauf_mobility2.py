@@ -1197,3 +1197,34 @@ mb_mv('ex-windmills', _WMU,
       seq_of(_WMU_KEYS), {'cam': [0.0, -4.1, 1.00], 'target': [0.0, 0.0, 0.80], 'lens': 32},
       soll={'A': {'fussabstand': (90, 3), 'rumpf': (0, 3)}, 'R': {'knieR': (5, 6), 'knieL': (5, 6), 'ellbogenR': (0, 8)},
             'L': {'knieR': (5, 6), 'knieL': (5, 6), 'ellbogenL': (0, 8)}})
+
+
+# ---------- #3230 Handgelenkkreisen ----------
+# Ellbogen am Körper, Unterarme waagrecht nach vorn, Fäuste locker. Die Hände laufen auf einem Kegel um das Handgelenk (Fingerknöchel:
+# Kreis Ø 10 cm), 2 s drei Kreise nach außen, 2 s drei nach innen, beide Hände spiegelbildlich.
+WCI_W = 30.0
+
+
+def wci_pose(phi):
+    import numpy as np
+    p = SR['srh_stand']()
+    a, w = math.radians(phi), math.radians(WCI_W)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        E = S + CX['_blen']('upperarm' + sd) * np.array([sx * 0.16, 0.06, -0.985])
+        p = mb_ellbogen(p, sd, E, [0.0, -1.0, 0.06], [-sx * 1.0, 0.0, -0.35])
+        h = [sx * math.sin(w) * math.sin(a), -math.cos(w), math.sin(w) * math.cos(a) + 0.03]
+        import armdrehung as A
+        p['hand' + sd] = A._lage('hand' + sd, A._norm(np.array(h)), np.array([-sx * 1.0, 0.0, -0.35]))
+        p['faust' + sd] = 0.75
+    return p
+
+
+_WCI, _WCI_KEYS = timed([(f, {0: 'A', 48: 'W'}.get(f, 'K%d' % f), wci_pose(22.5 * (f if f <= 48 else 48 - (f - 48)))) for f in range(0, 96, 2)], 96)
+mb_mv('ex-wrist-circles', _WCI,
+      ('Stand, Füße hüftbreit, Rumpf aufrecht; Ellbogen am Körper, Unterarme waagrecht nach vorn, Fäuste locker.',
+       {'K8': 'Die Fäuste kreisen nur aus dem Handgelenk nach außen, drei Kreise.',
+        'W': 'Richtungswechsel: drei Kreise nach innen.'},
+       'Unterarme, Rumpf.', 'Kreisen aus dem Ellbogen.'),
+      seq_of(_WCI_KEYS), {'cam': [-0.8, -2.4, 1.35], 'target': [0.0, -0.15, 1.12], 'lens': 46},
+      soll={'A': {'ellbogenR': (90, 8), 'rumpf': (0, 3)}, 'Weg': {'ellbogenR': ('A', 'W', (0, 0, 0))}})
