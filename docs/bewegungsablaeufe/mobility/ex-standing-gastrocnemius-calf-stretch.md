@@ -24,7 +24,7 @@ Wie [Gestützte Wadendehnung](ex-supported-calf-stretch.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 95 cm, 60 cm vor der Wand | 45 cm vor der Wand | waagrecht |
+| Hüfte | 87 cm, 60 cm vor der Wand | 78 cm, 45 cm vor der Wand | schräg nach vorn unten |
 
 ## Bleibt ruhig
 

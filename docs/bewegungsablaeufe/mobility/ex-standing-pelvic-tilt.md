@@ -12,7 +12,7 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Knie 10°; Hände an den Hüften.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Knie 20°; Hände an den Hüften.
 
 ## Ablauf (ein Durchgang 6,0 s)
 
@@ -24,11 +24,11 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Steißbein | neutral | 4 cm vor / 4 cm hinter | kleine Kippung |
+| Steißbein | neutral | 3 cm hinten / 3 cm vorn | kleine Kippung |
 
 ## Bleibt ruhig
 
-Oberkörper, Knie.
+Oberkörper, Füße; die Knie geben nur leicht nach.
 
 ## Nicht zeigen
 

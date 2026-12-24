@@ -12,7 +12,7 @@ Wand.
 
 ## Ausgangsposition
 
-Wie [Gestützte Wadendehnung](ex-supported-calf-stretch.md), Füße 40 cm.
+Wie [Gestützte Wadendehnung](ex-supported-calf-stretch.md), Füße nur 40 cm auseinander, linkes Sprunggelenk 42 cm vor der Wand.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Wie [Gestützte Wadendehnung](ex-supported-calf-stretch.md), Füße 40 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | 45 cm | 40 cm, 10 cm weiter vorn | nach vorn unten |
+| Rechtes Knie | 47 cm | 43 cm, 10 cm weiter vorn | nach vorn unten |
 
 ## Bleibt ruhig
 

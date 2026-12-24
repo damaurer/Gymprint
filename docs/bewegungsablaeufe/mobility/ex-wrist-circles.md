@@ -17,7 +17,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 ## Ablauf (ein Durchgang 4,0 s)
 
 1. **Außen (0,0–2,0 s):** 3 Kreise.
-2. **Innen (2,0–4,0 s).**
+2. **Innen (2,0–4,0 s):** 3 Kreise; beide Hände spiegelbildlich.
 
 ## Wege
 

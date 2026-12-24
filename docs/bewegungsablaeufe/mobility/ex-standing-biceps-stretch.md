@@ -12,7 +12,7 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Hände hinter dem Gesäß verschränkt.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Hände hinter dem Gesäß verschränkt, Arme gestreckt.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 80 cm, am Gesäß | 100 cm, 30 cm hinter dem Gesäß | Bogen nach hinten oben |
+| Hände | 88 cm, am Gesäß | 100 cm, 30 cm hinter dem Gesäß | Bogen nach hinten oben |
 
 ## Bleibt ruhig
 

@@ -16,7 +16,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** rechter Ellbogen zeigt senkrecht nach oben (175 cm), linke Hand zieht ihn 5 cm hinter den Kopf.
+1. **Einnehmen (0,0–1,5 s):** rechter Ellbogen zeigt neben dem Kopf nach oben (170 cm), linke Hand greift hinter dem Kopf herum an den Ellbogen und zieht ihn 5 cm weiter nach hinten.
 2. **Halten (1,5–5,0 s):** Dehnung im rechten Trizeps.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 

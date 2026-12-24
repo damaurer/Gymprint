@@ -12,11 +12,11 @@ Brustwirbelsäulen-Streckung auf der Rolle: Rolle quer unter dem mittleren Rück
 
 ## Ausgangsposition
 
-Sitz, Knie gebeugt, Füße flach; Rolle quer unter dem mittleren Rücken; Arme vor der Brust verschränkt; Gesäß am Boden.
+Gesäß am Boden, Knie gebeugt, Füße flach, Oberkörper 60° zurückgelehnt; Rolle quer unter dem mittleren Rücken; Arme vor der Brust verschränkt; Gesäß am Boden.
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Zurücklehnen (0,0–1,5 s):** Oberkörper streckt sich über die Rolle nach hinten, Kopf sinkt bis 15 cm über den Boden.
+1. **Zurücklehnen (0,0–1,5 s):** Oberkörper streckt sich über die Rolle nach hinten, Kopf sinkt.
 2. **Halten (1,5–2,5 s).**
 3. **Zurück (2,5–4,0 s).**
 
@@ -24,7 +24,7 @@ Sitz, Knie gebeugt, Füße flach; Rolle quer unter dem mittleren Rücken; Arme v
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 45 cm | 15 cm | Bogen nach hinten unten um die Rolle |
+| Schultern | 37 cm | 29 cm | Bogen nach hinten unten um die Rolle |
 
 ## Bleibt ruhig
 

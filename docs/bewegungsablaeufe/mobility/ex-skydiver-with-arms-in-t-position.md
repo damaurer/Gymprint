@@ -16,7 +16,7 @@ Bauchlage; Arme seitlich gestreckt, Daumen oben; Beine gestreckt zusammen; Stirn
 
 ## Ablauf (ein Durchgang 6,0 s)
 
-1. **Heben (0,0–1,0 s):** Brust 8 cm, Arme 10 cm, Füße 10 cm hoch.
+1. **Heben (0,0–1,0 s):** Brust, Arme und Füße etwa 10 cm hoch.
 2. **Beine öffnen und schließen (1,0–5,0 s):** 2-mal auf 60 cm und zurück.
 3. **Ablegen (5,0–6,0 s).**
 
