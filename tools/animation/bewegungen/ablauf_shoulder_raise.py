@@ -530,3 +530,56 @@ mv('ex-barbell-rear-delt-row', _BRD,
    {'cam': [-3.4, 0.0, 0.90], 'target': [0.0, 0.05, 0.62], 'lens': 32},
    props=G.langhantel('BB'),
    soll={'A': {'knieR': (20, 2), 'rumpf': (80, 3), 'ellbogenR': (0, 4)}, 'O': {'rumpf': (80, 3)}})
+
+
+# ---------- #3240 Schulterzucken mit Langhantel hinter dem Rücken ----------
+# Langhantel 60 kg aus dem Rack (steht hinter der Figur, Haken auf Stangenhöhe). Stand hüftbreit, Knie locker, Rumpf
+# aufrecht; Stange hinter dem Gesäß im Obergriff 50 cm, Handflächen nach hinten, Arme gestreckt. Der Schultergürtel hebt
+# sich senkrecht 10 cm (Schlüsselbeine kippen nach oben), die Stange steigt mit.
+SBB_GX = 0.25
+SBB_Y = 0.20
+
+
+def heben(p, d):
+    """Schultergelenke um d (m, Welt) verschieben: Schlüsselbeine drehen, bis die Verschiebung längs d stimmt."""
+    f = fk(p, ROOT0)
+    q = dict(p)
+    n = math.sqrt(sum(c * c for c in d))
+    if n < 1e-6:
+        return q
+    for sd in 'LR':
+        a, b = f['clav' + sd]
+        v = [b[i] - a[i] for i in range(3)]
+        length = math.sqrt(sum(c * c for c in v))
+        lo, hi = 0.0, 4.0
+        for _ in range(40):
+            k = (lo + hi) / 2
+            w = [v[i] + k * d[i] for i in range(3)]
+            s = length / math.sqrt(sum(c * c for c in w))
+            if sum((w[i] * s - v[i]) * d[i] for i in range(3)) / n < n:
+                lo = k
+            else:
+                hi = k
+        q['clav' + sd] = dir_to('clav' + sd, w)
+    return q
+
+
+def sbb_pose(e):
+    b = CX['stand'](0.0, {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}, 4.0)
+    return OL['lb_hang'](heben(b, [0.0, 0.0, 0.10 * e]), SBB_Y, SBB_GX)
+
+
+# Arme gestreckt am Gesäß: Handflächen nach hinten (Obergriff)
+griffseite.FLAECHE['barbell-shrug-behind-the-back'] = lambda h, sg, t: [0.0, -h[2], h[1]]
+_SBB, _SBB_KEYS = _updown(sbb_pose, 19, 19, 34)
+mv('ex-barbell-shrug-behind-the-back', _SBB,
+   ('Langhantel 60 kg aus dem Rack; Stand hüftbreit, Knie locker, Rumpf aufrecht, Rücken zum Rack; Stange hinter dem '
+    'Gesäß (87 cm), Obergriff 50 cm, Handflächen nach hinten, Arme gestreckt, Schultern tief.',
+    {'O': 'Hochziehen: Schultern steigen senkrecht zu den Ohren um 10 cm, Arme bleiben gestreckt; Stange 98 cm; halten.',
+     'D65': 'Senken, bis die Schultern tief hängen.'},
+    'Arme gestreckt, Rumpf aufrecht.',
+    'Vorbeugen.'),
+   seq_of(_SBB_KEYS),
+   {'cam': [-2.4, 2.4, 1.40], 'target': [0.0, 0.05, 1.00], 'lens': 32},
+   props=G.langhantel('BB', scheibe=HP['BR_PLATE']) + G.rack(0.0, 0.30, haken=0.86, ablage=0.45),
+   soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}})

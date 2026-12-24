@@ -8,11 +8,11 @@ Schulterzucken mit Langhantel hinter dem Rücken: Stange hinter dem Gesäß; Sch
 
 ## Gerät und Aufbau
 
-[Langhantel](../geraete/langhantel.md) aus dem [Rack](../geraete/rack.md).
+[Langhantel](../geraete/langhantel.md) 60 kg aus dem [Rack](../geraete/rack.md); das Rack steht hinter der Figur.
 
 ## Ausgangsposition
 
-Wie [Schulterzucken hinter dem Rücken](ex-smith-machine-behind-the-back-shrug.md).
+Wie [Schulterzucken hinter dem Rücken](ex-smith-machine-behind-the-back-shrug.md); mit gestreckten Armen liegt die Stange hinter dem Gesäß auf 87 cm (Obergriff 50 cm, Handflächen nach hinten).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -24,8 +24,8 @@ Wie [Schulterzucken hinter dem Rücken](ex-smith-machine-behind-the-back-shrug.m
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 151 cm | senkrecht nach oben |
-| Last | 78 cm | 88 cm | senkrecht |
+| Schultern | 145 cm | 155 cm | senkrecht nach oben |
+| Last | 87 cm | 98 cm | senkrecht |
 
 ## Bleibt ruhig
 

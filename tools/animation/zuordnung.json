@@ -305,7 +305,7 @@
   "motion": "a-barbell-shoulder-press"
  },
  "ex-barbell-shrug-behind-the-back": {
-  "motion": "m-shrug-behind"
+  "motion": "a-barbell-shrug-behind-the-back"
  },
  "ex-barbell-side-bend": {
   "motion": "a-barbell-side-bend"
@@ -314,7 +314,7 @@
   "motion": "a-barbell-side-split-squat"
  },
  "ex-barbell-silverback-shrug": {
-  "motion": "m-silverback-shrug"
+  "motion": "a-barbell-silverback-shrug"
  },
  "ex-barbell-squat-to-a-bench": {
   "motion": "a-barbell-squat-to-a-bench"
@@ -360,7 +360,7 @@
   "motion": "m-seated-elbows-back-partner"
  },
  "ex-behind-the-back-cable-lateral-raise": {
-  "motion": "m-cable-lateral-behind"
+  "motion": "a-behind-the-back-cable-lateral-raise"
  },
  "ex-belt-squat": {
   "motion": "a-belt-squat"
