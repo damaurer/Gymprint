@@ -1228,3 +1228,34 @@ mb_mv('ex-wrist-circles', _WCI,
        'Unterarme, Rumpf.', 'Kreisen aus dem Ellbogen.'),
       seq_of(_WCI_KEYS), {'cam': [-0.8, -2.4, 1.35], 'target': [0.0, -0.15, 1.12], 'lens': 46},
       soll={'A': {'ellbogenR': (90, 8), 'rumpf': (0, 3)}, 'Weg': {'ellbogenR': ('A', 'W', (0, 0, 0))}})
+
+
+# ---------- #3216 Grätschsitz ----------
+STR_W = 55.0                                      # halber Grätschwinkel
+
+
+def str_pose(e):
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.10), 18.0 + 17.0 * e, head=8.0 + 12.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        a = math.radians(STR_W)
+        p = mb_bein_lang(p, sd, [sx * math.sin(a), -math.cos(a), -0.029], (0.0, 0.0, 1.0))
+        S, W = joint(p, 'upperarm' + sd), [sx * 0.13, -0.125 - 0.40 * e, 0.045]
+        r = math.dist(S, W)
+        if r > mb_lang(sd) - 0.003:                # Arm höchstens gestreckt
+            W[1] = S[1] - math.sqrt(max(0.0, (mb_lang(sd) - 0.003) ** 2 - (S[0] - W[0]) ** 2 - (S[2] - W[2]) ** 2))
+        p = aok_arm(p, sd, W, (sx * 0.10, -1.0, -0.12), (0.0, 0.0, -1.0), (sx * 1.0, 0.8, 0.2), bis=0.0)
+    return p
+
+
+_STR, _STR_KEYS = mob_halten(str_pose)
+mb_mv('ex-the-straddle', _STR,
+      ('Sitz auf der Matte, Beine gestreckt 110° gegrätscht, Zehen oben; Rumpf leicht vorgeneigt, Hände vor dem Körper am Boden.',
+       {'U21': 'Der Oberkörper neigt sich mit geradem Rücken vor, die Hände wandern nach vorn.',
+        'O': 'Rumpf 35° vor, Hände 60 cm vor dem Becken; halten, Dehnung innen und hinten an den Oberschenkeln.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Knie gestreckt, Zehen oben.', 'Rundrücken; Knie drehen nach vorn.'),
+      seq_of(_STR_KEYS), {'cam': [0.0, -3.5, 0.95], 'target': [0.0, -0.1, 0.36], 'lens': 32, 'knoechel': (0.07, 0.03)},
+      props=[G.matte((0.0, -0.20), 'x')],
+      soll={'A': {'knieR': (2, 4), 'knieL': (2, 4), 'rumpf': (18, 3)}, 'O': {'knieR': (2, 4), 'rumpf': (35, 3)},
+            'Weg': {'griffR': ('A', 'O', (None, 40, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
