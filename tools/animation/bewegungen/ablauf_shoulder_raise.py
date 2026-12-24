@@ -4839,3 +4839,18 @@ mv('ex-upright-row-ez-bar', _USZ,
    props=usz_props(), soll=aur_soll(USZ_GX))
 from armdrehung import sz_griff  # noqa: E402
 sz_griff(M['a-upright-row-ez-bar'], USZ_GX)
+
+
+# ---------- #3349 Aufrechtes Rudern an der Multipresse ----------
+# Stange in der Führung der Multipresse, ohne Scheiben, Obergriff 35 cm. 3,4 s: 1,0 ziehen, 0,3 halten, 2,1 senken.
+UMP_GX = 0.175
+_UMP, _UMP_KEYS = _updown(lambda e: aur_pose(e, UMP_GX), 24, 7, 51)
+mv('ex-upright-row-on-multi-press', _UMP,
+   ('Multipresse, Stange in der Führung ohne Scheiben; Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; '
+    'Stange aus den Haken gedreht, Obergriff 35 cm, vor den Oberschenkeln, Arme gestreckt.',
+    {'O': 'Ziehen: Ellbogen führen nach außen oben bis etwa auf Schulterhöhe, die Stange gleitet dicht vor dem Körper bis '
+          'vor die obere Brust (125 cm); Handgelenke unter den Ellbogen, Schultern unten; kurz halten.',
+     'D72': 'Auf demselben Weg langsam senken, bis die Arme gestreckt sind.'},
+    'Rumpf.', 'Stange schleift am Körper.'),
+   seq_of(_UMP_KEYS), {'cam': [-1.8, -3.1, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=G.multipresse(HP['UPR_Y'], 'BB', scheiben=0), soll=aur_soll(UMP_GX))
