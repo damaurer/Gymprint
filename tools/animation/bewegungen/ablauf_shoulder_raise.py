@@ -2731,3 +2731,31 @@ mv('ex-incline-dumbbell-y-raise', _CSD,
    props=HP['ics_props'](30)[:-1] + srh_db('L', 0.24, 0.06, 0.045) + srh_db('R', 0.24, 0.06, 0.045),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (60, 4), 'griffR': {'xyz': (None, None, 32), 'tol': 2}},
          'O': {'ellbogenR': (0, 3), 'rumpf': (60, 4), 'griffR': {'xyz': (None, None, 121), 'tol': 2}}})
+
+
+# ---------- #3292 Innenrotation mit Widerstandsband ----------
+# Wie #3250, mit rotem Loop-Band um einen Pfosten 60 cm rechts neben der Figur statt Kabel: Das Band (115 cm) läuft um die
+# nahe rechte Faust, beide Stränge kommen oben und unten aus ihr heraus.
+def irb_pose(e):
+    return srh_hand(cir_pose(e), 'R', daumen_oben)
+
+
+def irb_props():
+    x, y, z = CIR_ROLLE
+    steg, enden = band_faust('R')
+    ring = G.rohr([x, y, z - 0.012], [x, y, z + 0.012], 0.044, BFB_BAND)
+    return aro_pfosten(x, y) + [ring, steg] + [
+        dict(G.rohr([x + 0.04, y, z + dz], p, 0.008, BFB_BAND), frei=True) for dz, p in zip((-0.008, 0.008), enden)]
+
+
+_IRB, _IRB_KEYS = _updown(irb_pose, 24, 10, 43)
+mv('ex-internal-rotation-with-band', _IRB,
+   ('Stand hüftbreit, rechte Seite 60 cm neben dem Pfosten, Band auf Unterarmhöhe (115 cm); Bandende in der rechten Hand '
+    '(Daumen oben), Ellbogen 90° an den Rippen, Unterarm 45° nach außen gedreht, Band gespannt.',
+    {'O': 'Nach innen: Unterarm waagrecht quer vor den Bauch gedreht, Ellbogen bleibt an den Rippen; kurz halten.',
+     'D67': 'Langsam zurück, bis der Unterarm wieder nach außen zeigt.'},
+    'Ellbogen an den Rippen, Rumpf.', 'Rumpf dreht.'),
+   seq_of(_IRB_KEYS), {'cam': [1.35, -2.75, 1.80], 'target': [-0.25, -0.05, 1.00], 'lens': 32},
+   props=irb_props(),
+   soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 115), 'tol': 2}},
+         'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (6, None, 115), 'tol': 3}}})

@@ -8,11 +8,11 @@ Innenrotation mit Band: Band seitlich auf Ellbogenhöhe, Ende in der nahen Hand;
 
 ## Gerät und Aufbau
 
-[Widerstandsband](../geraete/band.md) an einem Pfosten auf 112 cm.
+[Widerstandsband](../geraete/band.md) an einem Pfosten auf 115 cm (Höhe des Unterarms), 60 cm neben der rechten Seite; rotes Loop-Band.
 
 ## Ausgangsposition
 
-Wie [Schulter-Innenrotation am Kabelzug](ex-shoulder-internal-rotation-cable.md), Band statt Kabel.
+Wie [Schulter-Innenrotation am Kabelzug](ex-shoulder-internal-rotation-cable.md), Band statt Kabel: Unterarm 45° nach außen gedreht, Daumen oben, das Band läuft um die Faust.
 
 ## Ablauf (eine Wiederholung je Seite 3,2 s)
 
@@ -24,7 +24,7 @@ Wie [Schulter-Innenrotation am Kabelzug](ex-shoulder-internal-rotation-cable.md)
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hand | außen | vor dem Bauch | waagrechter Viertelkreis |
+| Hand | 25 cm außen neben der Schulter, 115 cm hoch | vor dem Bauch, 6 cm links der Mitte | waagrechter Viertelkreis |
 
 ## Bleibt ruhig
 
