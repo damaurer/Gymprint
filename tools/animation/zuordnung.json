@@ -1423,7 +1423,7 @@
   "motion": "m-ext-rot-seated"
  },
  "ex-external-rotation-with-band": {
-  "motion": "m-er-stand-band"
+  "motion": "a-external-rotation-with-band"
  },
  "ex-external-rotation-with-cable": {
   "motion": "m-er-stand-cable"

@@ -2131,3 +2131,69 @@ mv('ex-dumbbell-shoulder-rotations', _DSR,
    soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-19, 30, 115), 'tol': 3}},
          'OU': {'ellbogenR': (90, 5), 'griffR': {'xyz': (-42, 21, 115), 'tol': 3}},
          'OI': {'ellbogenR': (90, 5), 'griffR': {'xyz': (7, 17, 115), 'tol': 3}}})
+
+
+# ---------- Außenrotation im Stand (#3274 Band, #3275 Kabelzug) ----------
+# Linke Seite 50 cm neben der Befestigung auf Unterarmhöhe (115 cm); Griff in der fernen rechten Hand. Ellbogen 90° an den
+# Rippen, ein gerolltes Handtuch dazwischen: Der Unterarm schwenkt waagrecht um 80° von quer vor dem Bauch (Hand 5 cm
+# links der Mitte) nach außen, bis der Griff 35 cm rechts der Mitte ist. Band und Seil bleiben waagrecht vor dem Bauch.
+ARO_ANKER = [0.76, -0.27, 1.15]
+ARO_AZ = (-50.0, 30.0)
+
+
+def aro_pose(e):
+    p = bpa_arm(srh_stand(), 'R', round(ARO_AZ[0] + (ARO_AZ[1] - ARO_AZ[0]) * e, 3))
+    return srh_hand(p, 'R', daumen_oben)
+
+
+def aro_tuch():
+    """Zusammengerolltes Handtuch zwischen rechtem Ellbogen und Rippen, geht starr mit dem Rumpf."""
+    E = joint(aro_pose(0.0), 'forearmR')
+    x, y, z = E[0] + 0.062, E[1], E[2] + 0.05
+    return [dict(G.rohr([round(x, 3), round(y - 0.09, 3), round(z, 3)], [round(x, 3), round(y + 0.09, 3), round(z, 3)],
+                        0.024, '#D8DCE4'), frei=True)]
+
+
+def aro_pfosten(x, y, hoch=1.90):
+    """Stabiler Pfosten (Stahlrohr Ø 8 cm) auf einer Bodenplatte."""
+    return [G.rohr([x, y, 0.0], [x, y, hoch], 0.04, G.SCHWARZ),
+            G.quader(x - 0.20, x + 0.20, y - 0.20, y + 0.20, 0.0, 0.02, G.SCHWARZ)]
+
+
+def band_faust(sd, seiten=(1, -1), farbe=BFB_BAND, r=0.009):
+    """Bandende in der Faust: (Stück durch die Faust, Punkte, an denen das Band austritt); seiten: +1 kleiner Finger,
+    -1 Zeigefinger."""
+    from lib import _skeleton
+    h0, u, q = griffseite._griffachse(sd)
+    q = q if q[0] * (1 if sd == 'R' else -1) > 0 else -q    # vom Zeige- zum kleinen Finger
+    g = h0 + 0.45 * (_skeleton()['hand' + sd]['tail'] - h0)
+
+    def at(x):
+        return on('hand' + sd, [float(v) for v in g + x * q])
+    return G.rohr(at(-0.05), at(0.05), r, farbe), [at(0.05 * s) for s in seiten]
+
+
+# ---------- #3274 Außenrotation mit Widerstandsband ----------
+# Rotes Loop-Band um den Pfosten; es läuft um die Faust, beide Stränge kommen oben und unten aus ihr heraus.
+def erb_props():
+    x, y, z = ARO_ANKER
+    steg, enden = band_faust('R')
+    ring = G.rohr([x, y, z - 0.012], [x, y, z + 0.012], 0.044, BFB_BAND)
+    return aro_pfosten(x, y) + aro_tuch() + [ring, steg] + [
+        dict(G.rohr([x - 0.04, y, z + dz], p, 0.008, BFB_BAND), frei=True) for dz, p in zip((-0.008, 0.008), enden)]
+
+
+_ERB, _ERB_KEYS = _updown(aro_pose, 24, 10, 43)
+mv('ex-external-rotation-with-band', _ERB,
+   ('Stand hüftbreit, linke Seite 50 cm neben dem Pfosten, Band auf Unterarmhöhe (115 cm); Bandende in der rechten Hand '
+    '(Daumen oben) vor dem Bauch, Ellbogen 90° an den Rippen, gerolltes Handtuch dazwischen, Band gespannt.',
+    {'O': 'Nach außen: Oberarm dreht 80° nach außen, der Unterarm schwenkt waagrecht vom Bauch weg nach rechts außen, '
+          'Ellbogen bleibt an den Rippen; kurz halten.',
+     'D67': 'Langsam zurück, bis die Hand wieder vor dem Bauch ist.'},
+    'Ellbogen an den Rippen, Rumpf.',
+    'Rumpf dreht.'),
+   seq_of(_ERB_KEYS),
+   {'cam': [-1.05, -3.0, 1.80], 'target': [0.18, -0.05, 1.00], 'lens': 32},
+   props=erb_props(),
+   soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (3, 19, 115), 'tol': 3}},
+         'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-37, 26, 115), 'tol': 3}}})
