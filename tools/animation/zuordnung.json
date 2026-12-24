@@ -2842,7 +2842,7 @@
   "motion": "a-pecdeck"
  },
  "ex-pelvic-tilt-into-bridge": {
-  "motion": "m-pelvic-bridge"
+  "motion": "a-pelvic-tilt-into-bridge"
  },
  "ex-pendelay-rows": {
   "motion": "a-pendelay-rows"

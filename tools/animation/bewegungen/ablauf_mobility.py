@@ -5935,3 +5935,67 @@ aok_mv('ex-overhead-triceps', _H3154,
          'D132': 'Linke Hand lässt los, beide Arme gehen zurück.'},
         'Rumpf und Becken.', 'Hohlkreuz.'),
        seq_of(_H3154_KEYS), {'cam': [-2.65, 2.65, 1.5], 'target': [0.0, 0.0, 1.05], 'lens': 40})
+
+
+# ---------- #3155 Beckenkippen in die Brücke ----------
+# Rückenlage, Füße flach. Erst rollt nur das Becken ein (8°, die Lende liegt auf), dann folgen Lende, Brust und obere Brust
+# nacheinander, bis die Hüftgelenke 30 cm hoch sind; zurück in umgekehrter Reihenfolge. Schultern, Arme und Füße bleiben am Platz.
+H3155_ROLLE = (('root', 0.0, 1.0), ('spine', 0.18, 0.95), ('chest', 0.42, 0.85), ('upperchest', 0.65, 0.42))
+
+
+def h3155_rumpf(u, w):
+    """u = 0 bis 1: Becken einrollen, 1 bis 2: hochrollen; w = Winkel des Rumpfs oben. Die Schultern bleiben liegen."""
+    from ablauf_lib import turn
+    p = KF['supine'](0.0)
+    s0 = joint(p, 'upperarmR')
+    kipp, t = 8.0 * min(1.0, u), max(0.0, u - 1.0)
+    for n, ab, teil in H3155_ROLLE:
+        v = min(1.0, max(0.0, (t - ab) / (1.0 - ab)))
+        v = v * v * (3 - 2 * v) if ab else t
+        a = kipp + (w * teil - 8.0) * v if n == 'root' else (0.4 * kipp * (1 - v) if n == 'spine' else 0.0) + w * teil * v
+        p = turn(p, [n], -a, 'x')
+    s1 = joint(p, 'upperarmR')
+    return dict(p, dy=p['dy'] + s0[1] - s1[1], dz=p['dz'] + s0[2] - s1[2])
+
+
+H3155_W = _bis(lambda w: joint(h3155_rumpf(2.0, w), 'thighR')[2] - 0.30, 10.0, 50.0)
+
+
+def h3155_pose(u):
+    p = h3155_rumpf(round(u, 4), H3155_W)
+    H = joint(KF['supine'](0.0), 'thighR')
+    t, s_ = CX['_blen']('thighR'), CX['_blen']('shinR')
+    weit = _bis(lambda y: y - math.sqrt(max(0.0, t * t + s_ * s_ - (0.088 - H[2]) ** 2)), 0.1, 0.8)      # Knie 90° in der Ausgangslage
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.10, H[1] - weit, 0.088), (0.0, -0.4, 1.0))
+        p = mob_fuss(p, sd, [sx * 0.05, -1.0, -0.15], [0.0, 0.0, -1.0])
+        S = joint(p, 'upperarm' + sd)
+        lang = CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) - 1e-4
+        h = (S[2] - 0.035) / lang
+        d = [sx * 0.16, -math.sqrt(1 - h * h - 0.16 ** 2), -h]
+        p = aok_arm(p, sd, [S[i] + lang * d[i] for i in range(3)], (sx * 0.12, -1.0, -0.05), (0.0, 0.0, -1.0), (sx * 1.0, 0.0, 0.2), bis=0.0)
+    return p
+
+
+def h3155_keys():
+    """Einrollen 1 s, hochrollen 1,5 s, halten 0,5 s, abrollen 3 s."""
+    def weich(x):
+        return 0.5 - 0.5 * math.cos(math.pi * x)
+    keys = [(f, 'A' if f == 0 else 'K%d' % f, h3155_pose(weich(f / 24))) for f in range(0, 24, 6)]
+    keys += [(f, 'U%d' % f, h3155_pose(1.0 + weich((f - 24) / 36))) for f in range(24, 60, 4)]
+    keys += [(60, 'O', h3155_pose(2.0)), (72, 'O2', h3155_pose(2.0))]
+    keys += [(f, 'D%d' % f, h3155_pose(1.0 + weich((124 - f) / 52))) for f in range(77, 125, 6)]
+    keys += [(f, 'D%d' % f, h3155_pose(weich((144 - f) / 20))) for f in range(129, 144, 5)]
+    return timed(keys, 144)
+
+
+_H3155, _H3155_KEYS = h3155_keys()
+aok_mv('ex-pelvic-tilt-into-bridge', _H3155,
+       ('Rückenlage auf der Matte, Knie 90°, Füße flach hüftbreit, Arme neben dem Körper.',
+        {'U24': 'Zuerst rollt nur das Becken ein, die Lendenwirbelsäule liegt am Boden.',
+         'O': 'Wirbel für Wirbel hochgerollt, bis die Hüfte 30 cm hoch ist, Knie, Hüfte und Schultern auf einer Linie.',
+         'D101': 'Langsam abrollen, vom oberen Rücken bis zum Becken.'},
+        'Füße und Schultern am Boden.', 'Hohlkreuz oben.'),
+       seq_of(_H3155_KEYS), {'cam': [-3.1, -0.5, 0.60], 'target': [0.0, -0.5, 0.25], 'lens': 38},
+       props=[G.matte((0.0, -0.45), 'y')],
+       soll={'A': {'knieR': (90, 3), 'knieL': (90, 3)}, 'O': {'hueftR': (None, None, 30)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
