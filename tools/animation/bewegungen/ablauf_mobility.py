@@ -2266,3 +2266,75 @@ aok_mv('ex-crossover-reverse-lunge', _CRL,
         'Oberkörper aufrecht.', 'Knie fällt nach innen.'),
        seq_of(_CRL_KEYS), {'cam': [0.0, -3.5, 0.80], 'target': [0.05, 0.1, 0.80], 'lens': 32},
        soll={'O': {'rumpf': (6, 3)}, 'Weg': {'knoechelR': ('A', 'O', (44, -54.5, None))}})
+
+
+# ---------- #3078 Tänzer-Dehnung ----------
+# Rückenlage, linkes Bein gestreckt. Das rechte Knie sinkt 90° gebeugt über den Körper nach links bis auf die Matte, das
+# Becken rollt 60° mit, beide Schultern bleiben liegen. Die linke Hand kommt aus der T-Lage auf das Knie.
+DNS_ROLL = 60.0
+
+
+def dns_pose(e):
+    import numpy as np
+    from ablauf_lib import turn, turn_about
+    e = round(e, 4)
+    p = KF['supine'](0.0)
+    sz = joint(p, 'upperarmR')[2]
+    b0 = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    r = DNS_ROLL * e
+    for n, k in (('root', 1.0), ('spine', 0.66), ('chest', 0.33), ('upperchest', 0.08)):
+        p = turn_about(p, [n], [0.0, 1.0, 0.0], r * k)
+    p = turn_about(p, ['neck'], [0.0, 1.0, 0.0], -18.0 * e)
+    p = turn_about(p, ['head'], [0.0, 1.0, 0.0], -50.0 * e)
+    b1 = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    z = b0[2] + 0.055 * math.sin(math.radians(r))
+    p['dy'] += b0[1] - b1[1]
+
+    def neig(a):
+        q = turn(p, ['root', 'spine', 'chest', 'upperchest'], a, 'x')
+        return dict(q, dz=q['dz'] + z - (joint(q, 'thighL')[2] + joint(q, 'thighR')[2]) / 2)
+
+    def hoch(a):
+        q = neig(a)
+        return (joint(q, 'upperarmL')[2] + joint(q, 'upperarmR')[2]) / 2 - sz
+    p = neig(_bis(hoch, -25.0, 25.0))
+    H = np.array(joint(p, 'thighL'))
+    v = np.array([0.03 + 0.02 * e, 0.0, 0.085 - H[2]])
+    v[1] = -math.sqrt(CBS_BEIN_L ** 2 - v[0] ** 2 - v[2] ** 2)
+    p = aok_bein(p, 'L', H + v, (0.7 * e, 0.0, 1.0))
+    p = mob_fuss(p, 'L', [0.10 + 0.55 * e, -0.35, 0.90 - 0.3 * e], [0.0, -1.0, -0.3])
+    H = np.array(joint(p, 'thighR'))
+    lt, ls = CX['_blen']('thighR'), CX['_blen']('shinR')
+    w1 = math.degrees(math.pi / 2 + math.asin(min(1.0, (H[2] - 0.075) / lt)))      # Knie auf der Matte
+    w = math.radians(w1 * e)
+    K = H + lt * np.array([math.sin(w), 0.0, math.cos(w)])
+    fz = -0.02 * e
+    p = aok_bein(p, 'R', K + ls * np.array([0.0, -math.sqrt(1 - fz * fz), fz]), K - H, 25.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        ziel, h, f = np.array([S[0] + sx * 0.575, S[1] + 0.0, 0.035]), np.array([sx * 1.0, 0.0, -0.02]), np.array([0, 0, 1.0])
+        pol = np.array([sx * 0.2, 0.5, -0.1])
+        if sd == 'L':                              # Hand von der Matte auf das Knie
+            g = min(1.0, max(0.0, (e - 0.05) / 0.75))
+            g = g * g * (3 - 2 * g)
+            nor = np.array([-math.cos(w), 0.0, math.sin(w)])            # außen am Oberschenkel, am Umkehrpunkt oben
+            knie = H + 0.90 * (K - H) + 0.075 * nor
+            f1 = -nor
+            ziel = (1 - g) * ziel + g * knie + np.array([0, 0, 0.10 * math.sin(math.pi * g)])
+            h = (1 - g) * h + g * np.array([0.25, -0.95, 0.0])
+            a = math.radians(180.0 * g)                               # Handfläche dreht über vorn nach unten
+            f = np.array([0.0, -math.sin(a), math.cos(a)]) if g < 1 else f1
+            pol = np.array([1.0, 0.3, 0.3])
+        p = aok_arm(p, sd, ziel, h, f, pol)
+    return p
+
+
+_DNS, _DNS_KEYS = mob_halten(dns_pose)
+aok_mv('ex-dancers-stretch', _DNS,
+       ('Rückenlage auf der Matte, linkes Bein gestreckt, rechtes Knie 90° über der Hüfte, Arme in T.',
+        {'U21': 'Das rechte Knie sinkt quer über den Körper, die linke Hand legt sich darauf.',
+         'O': 'Rechtes Knie links auf der Matte, linke Hand drückt darauf, Kopf nach rechts gedreht, beide Schultern liegen; halten.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Schultern.', 'Schulter hebt.'),
+       seq_of(_DNS_KEYS), {'cam': [0.0, -1.1, 2.90], 'target': [0.0, -0.45, 0.10], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')], soll={'A': {'knieR': (90, 3), 'knieL': (0, 3)}, 'O': {'knieR': (90, 5), 'knieL': (0, 3)}})

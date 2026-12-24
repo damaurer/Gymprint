@@ -12,11 +12,11 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Rückenlage, rechtes Knie 90°, Arme in T.
+Rückenlage, linkes Bein gestreckt, rechter Oberschenkel senkrecht, Knie 90°, Arme in T, Handflächen oben.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Knie sinkt nach links auf die Matte, Kopf dreht nach rechts.
+1. **Einnehmen (0,0–1,5 s):** Knie sinkt nach links bis auf den Boden, das Becken rollt 60° mit; die linke Hand kommt von der Matte auf das Knie, der Kopf dreht nach rechts.
 2. **Halten (1,5–5,0 s):** Dehnung in Hüfte und Rücken.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,11 +24,11 @@ Rückenlage, rechtes Knie 90°, Arme in T.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | oben | links am Boden | Viertelkreis |
+| Rechtes Knie | über der Hüfte | links am Boden, auf Hüfthöhe | gut ein Viertelkreis |
 
 ## Bleibt ruhig
 
-Schultern.
+Schultern liegen auf, linkes Bein gestreckt.
 
 ## Nicht zeigen
 
@@ -36,4 +36,4 @@ Schulter hebt.
 
 ## Kamera
 
-Von oben, Höhe 200 cm.
+Von oben, Höhe 290 cm, damit Arme und Beine ganz im Bild sind.
