@@ -808,3 +808,54 @@ mv('ex-bent-over-lateral-raises', _BLR,
    props=G.flachbank(0.0, 0.46) + srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
    soll={'A': {'rumpf': (70, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 9), 'tol': 2}},
          'O': {'rumpf': (70, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 70), 'tol': 3}}})
+
+
+# ---------- #3246 Vorgebeugtes Seitheben am unteren Kabelzug ----------
+# Kabelturm 50 cm neben der linken Seite, Rolle tief (17 cm) auf Höhe der Schultergelenke. Stand hüftbreit, Knie 20°, Rumpf
+# 75° vor, linke Hand auf dem linken Oberschenkel. Rechter Arm (Ellbogen 15°) in der Querebene: Griff von vor dem linken
+# Knie (44 cm) nach rechts außen auf Schulterhöhe (99 cm); das Seil läuft vor den Beinen unter dem Rumpf durch.
+BLP_W0, BLP_W1 = -27.0, 88.0
+
+
+def blp_body():
+    p = OL['lb_body'](20.0, 72.5, 0.26, x=0.125, out=5.0)
+    h, t = fk(p, ROOT0)['thighL']
+    m = [h[i] + 0.62 * (t[i] - h[i]) for i in range(3)]
+    return CA['arm_exact'](p, 'L', [m[0] + 0.02, m[1] - 0.075, m[2] + 0.055], [1.0, 0.1, 0.2])
+
+
+def blp_pose(e):
+    e = round(e, 4)
+    p = blp_body()
+    p = dict(p, clavR=HP['retract'](p, -4.0 + 12.0 * e)['clavR'])
+    return srh_beuge(p, 'R', BLP_W0 + (BLP_W1 - BLP_W0) * e)
+
+
+def blp_rolle():
+    return [0.65, round(joint(blp_body(), 'upperarmR')[1], 3), 0.17]
+
+
+def blp_props():
+    from ablauf_carry import _grip
+    r = blp_rolle()
+    return G.mit_seil(G.kabelturm(r, 'links', 'handR', last=2),
+                      round(math.dist(r, _grip(blp_pose(0.0), 'R')), 4)) + [{'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+# Rechts wie beim Seitheben (unten zur Körpermitte, oben zum Boden), links flach auf dem Oberschenkel
+griffseite.FLAECHE['bent-over-low-pulley-side-lateral'] = (
+    lambda h, sg, t: srh_seitlich(h, sg) if sg > 0 else [0.0, 0.85, -0.5])
+_BLP, _BLP_KEYS = _updown(blp_pose, 24, 10, 48)
+mv('ex-bent-over-low-pulley-side-lateral', _BLP,
+   ('Stand hüftbreit, linke Seite 50 cm neben dem Kabelturm, Rolle tief; Knie 20°, Oberkörper 75° vor; rechte Hand hängt '
+    'mit dem Einhandgriff vor dem linken Knie, linke Hand auf dem linken Oberschenkel.',
+    {'O': 'Heben: rechter Arm quer vor dem Körper nach rechts außen bis auf Schulterhöhe (99 cm), Handfläche nach '
+          'unten; kurz halten.',
+     'D72': 'Langsam senken, bis der Griff wieder vor dem linken Knie ist.'},
+    'Rumpf dreht nicht, linker Arm, Ellbogenwinkel.',
+    'Aufrichten.'),
+   seq_of(_BLP_KEYS),
+   {'cam': [-1.2, -3.3, 1.10], 'target': [0.05, -0.05, 0.75], 'lens': 32},
+   props=blp_props(),
+   soll={'A': {'knieR': (20, 2), 'rumpf': (75, 3), 'ellbogenR': (15, 2), 'griffR': (11, 18, 44)},
+         'O': {'rumpf': (75, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 99), 'tol': 2}}})
