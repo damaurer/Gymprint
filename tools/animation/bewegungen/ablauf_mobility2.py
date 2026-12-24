@@ -440,3 +440,60 @@ mb_mv('ex-standing-pelvic-tilt', _SPT,
        'Oberkörper, Füße.', 'Oberkörper schaukelt.'),
       seq_of(_SPT_KEYS), mb_profil(1.0, 0.0, 0.92, lens=36),
       soll={'A': {'knieR': (18, 5)}, 'Weg': {'schulterR': ('V', 'O', (0, 0, 0)), 'hueftR': ('V', 'O', (0, 6, 0))}})
+
+
+# ---------- #3213 Zehenberühren im Stehen ----------
+# Beine gestreckt, Vorbeugen aus Hüfte und rundem Rücken (STT_LEAN gelöst), bis die Fingerspitzen an den Zehen liegen.
+STT_RUND = 34.0
+
+
+def stt_rumpf(e, lean):
+    rnd = STT_RUND * e
+
+    def hoch(z):
+        q = CX['body']((0.0, 0.11 * e, z), lean, head=lean)
+        for sd, sx in (('L', 1), ('R', -1)):
+            q = aok_bein(q, sd, [sx * 0.125, 0.0, 0.088], (0.0, -1.0, 0.0))
+            q['foot' + sd] = dir_to('foot' + sd, SOHLE)
+        return q
+    p = hoch(_bis(lambda z: 9.0 - max(mb_knie(hoch(z), sd) for sd in 'LR'), 0.70, 0.95))
+    p.update(spine=lean + rnd / 3, chest=lean + rnd, upperchest=lean + rnd, neck=lean + rnd, head=lean + rnd)
+    from ablauf_lib import turn
+    for sd in 'LR':
+        p['clav' + sd] = turn(p, ['clav' + sd], rnd, 'x')['clav' + sd]
+    return p
+
+
+def stt_ziel(sx):
+    return [sx * 0.125, -0.185, 0.050]
+
+
+def stt_weit(lean):
+    p = stt_rumpf(1.0, lean)
+    return max(math.dist(joint(p, 'upperarm' + sd), stt_ziel(sx)) for sd, sx in (('L', 1), ('R', -1)))
+
+
+STT_LEAN = _bis(lambda a: mb_lang('R') + 0.96 * CX['_blen']('handR') - stt_weit(a), 60.0, 125.0)
+
+
+def stt_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = stt_rumpf(e, STT_LEAN * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        d = np.array(stt_ziel(sx)) - S
+        a = mb_mische([sx * 0.13, -0.02, -1.0], d, e)
+        p = mb_arm(p, sd, a, [-sx, 0.0, 0.0], pole=(sx * 0.6, 0.4, 0.3))
+    return p
+
+
+_STT, _STT_KEYS = _updown(stt_pose, 34, 0, 38)
+mb_mv('ex-standing-toe-touches', _STT,
+      ('Stand, Füße hüftbreit, Knie fast gestreckt, Rumpf aufrecht, Arme hängen.',
+       {'U21': 'Der Oberkörper beugt sich aus der Hüfte vor, die Hände gleiten vor den Beinen nach unten.',
+        'O': 'Fingerspitzen an den Zehen, Knie gestreckt.',
+        'D58': 'Langsam aufrichten.'},
+       'Knie gestreckt, Füße.', 'Ruck.'),
+      seq_of(_STT_KEYS), mb_profil(0.90, 0.0, 0.85),
+      soll={'A': {'knieR': (4, 6), 'rumpf': (0, 3)}, 'O': {'knieR': (4, 6), 'knieL': (4, 6), 'ellbogenR': (0, 8)}})

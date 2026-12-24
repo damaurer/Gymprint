@@ -16,7 +16,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Vorbeugen (0,0–1,4 s):** Hände zu den Zehen.
+1. **Vorbeugen (0,0–1,4 s):** Hände gleiten vor den Beinen zu den Zehen, der Rücken wird erst unten rund.
 2. **Aufrichten (1,4–3,0 s).**
 
 ## Wege
