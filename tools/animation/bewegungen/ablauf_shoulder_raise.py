@@ -5001,3 +5001,10 @@ YTW_SOLL = {'AY': {'knieR': (20, 2), 'rumpf': (88, 3), 'ellbogenR': (0, 3)}, 'OY
 ytw_mv('ex-ytw', 'YTW', 48, YTW_TEXTE,
        'Stand hüftbreit, Knie 20°, Oberkörper waagrecht, Rücken gerade; Arme hängen gestreckt, Daumen vorn.',
        'Rumpf waagrecht.', (), YTW_SOLL)
+# ---------- #3353 YTWL-Übung ----------
+ytw_mv('ex-ytwl-exercise', 'YTWL', 36,
+       {**YTW_TEXTE, 'AL': 'Zurück in den Hang.',
+        'OL': 'L: Ellbogen 90° an den Seiten, Unterarme nach außen oben bis fast waagrecht gedreht.'},
+       'Stand hüftbreit, Knie 20°, Oberkörper waagrecht, Rücken gerade; zwei 2-kg-Kurzhanteln, Arme hängen gestreckt, '
+       'Daumen vorn.', 'Rumpf.', srh_db('L', 0.20, 0.05, 0.035) + srh_db('R', 0.20, 0.05, 0.035),
+       {**YTW_SOLL, 'OL': {'ellbogenR': (90, 6), 'rumpf': (88, 3)}})
