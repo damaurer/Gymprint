@@ -2524,3 +2524,20 @@ mv('ex-front-plate-raise', _FPR,
    seq_of(_FPR_KEYS), FPS_CAM, props=fps_props(),
    soll={'A': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-21, None, 90), 'tol': 3}},
          'O': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-21, None, 145), 'tol': 3}}})
+
+
+# ---------- #3284 Frontheben mit Scheibe ----------
+# Haltung und Scheibe wie #3283; bis 95° (Scheibenmitte 150 cm), 1,0 s halten, 2,0 s senken.
+_FRP, _FRP_KEYS = _updown(lambda e: fps_pose(e, 95.0), 24, 24, 48)
+mv('ex-front-raises-with-plates', _FRP,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; 10-kg-Scheibe (Ø 45 cm) bei 3 und 9 Uhr um den '
+    'Rand gefasst vor der Hüfte, Arme fast gestreckt.',
+    {'O': 'Heben: Arme fast gestreckt vor dem Körper bis knapp über Schulterhöhe, Scheibe senkrecht vor dem Gesicht.',
+     'O2': 'Eine Sekunde oben halten.',
+     'D88': 'Langsam senken, bis die Scheibe wieder vor der Hüfte ist.'},
+    'Rumpf.',
+    'Zurücklehnen.'),
+   seq_of(_FRP_KEYS), FPS_CAM, props=fps_props(),
+   soll={'A': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-21, None, 90), 'tol': 3}},
+         'O': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-21, None, 150), 'tol': 3}},
+         'O2': {'griffR': {'xyz': (-21, None, 150), 'tol': 3}}})

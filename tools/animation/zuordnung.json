@@ -1594,7 +1594,7 @@
   "motion": "m-front-raise-eye"
  },
  "ex-front-raises-with-plates": {
-  "motion": "m-front-raise-plate"
+  "motion": "a-front-raises-with-plates"
  },
  "ex-front-squat-clean-grip": {
   "motion": "a-front-squat-clean-grip"
