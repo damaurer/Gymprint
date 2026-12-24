@@ -398,3 +398,45 @@ mb_mv('ex-standing-lateral-stretch', _SLT,
       seq_of(_SLT_KEYS), {'cam': [0.0, -3.6, 1.40], 'target': [0.0, 0.0, 1.05], 'lens': 32},
       soll={'A': {'ellbogenR': (20, 14), 'ellbogenL': (20, 14)}, 'R': {'ellbogenR': (20, 14)},
             'Weg': {'hueftR': ('A', 'R', (0, 0, 0))}})
+
+
+# ---------- #3210 Beckenkippen im Stehen ----------
+# Schultern und Füße stehen, das Becken kippt um die Lende: 10° vor (Hohlkreuz), 10° zurück (eingerollt). Die Hüftgelenke
+# weichen dabei 3 cm nach hinten bzw. vorn aus.
+def spt_pose(w):
+    """w: Kippung des Beckens in Grad, + nach vorn."""
+    from lib import torso
+    ruhe = SPT_RUHE
+    p = dict(torso(w, spine=-0.45 * w, chest=0.0, head=0.0), upperchest=0.0, neck=0.0, dx=0.0, dy=0.0, dz=0.0)
+    d = [joint(ruhe, 'chest')[i] - joint(p, 'chest')[i] for i in range(3)]
+    p = dict(p, dx=d[0], dy=d[1], dz=d[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, [sx * 0.125, 0.0, 0.088], (0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, SOHLE)
+    return LU['hands_on_hips'](p)
+
+
+SPT_RUHE = CX['stand'](0.0, {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}, 20.0)
+
+
+def spt_keys():
+    def w(f):
+        if f <= 24:
+            return 10.0 * mb_weich(f / 24)
+        if f <= 48:
+            return 10.0 - 20.0 * mb_weich((f - 24) / 24)
+        return -10.0 * (1 - mb_weich((f - 126) / 18))
+    namen = {0: 'A', 24: 'V', 48: 'O', 126: 'O2'}
+    return timed([(f, namen.get(f, 'K%d' % f), spt_pose(w(f)))
+                  for f in (0, 5, 10, 14, 19, 24, 29, 33, 38, 43, 48, 126, 131, 135, 140)], 144)
+
+
+_SPT, _SPT_KEYS = spt_keys()
+mb_mv('ex-standing-pelvic-tilt', _SPT,
+      ('Stand, Füße hüftbreit, Knie leicht gebeugt, Rumpf aufrecht, Hände an den Hüften.',
+       {'V': 'Becken 10° nach vorn gekippt, leichtes Hohlkreuz.',
+        'O': 'Becken 10° zurückgekippt, Steißbein nach vorn, Gesäß und Bauch fest.',
+        'O2': 'Eingerollt gehalten.'},
+       'Oberkörper, Füße.', 'Oberkörper schaukelt.'),
+      seq_of(_SPT_KEYS), mb_profil(1.0, 0.0, 0.92, lens=36),
+      soll={'A': {'knieR': (18, 5)}, 'Weg': {'schulterR': ('V', 'O', (0, 0, 0)), 'hueftR': ('V', 'O', (0, 6, 0))}})
