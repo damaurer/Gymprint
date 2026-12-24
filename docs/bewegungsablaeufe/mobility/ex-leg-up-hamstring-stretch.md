@@ -8,7 +8,7 @@ Dehnung mit erhöhtem Bein: Ferse auf einer Bank, Bein gestreckt; mit geradem R�
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md) 44 cm.
+[Flachbank](../geraete/flachbank.md) 44 cm, quer vor dem Körper.
 
 ## Ausgangsposition
 
@@ -24,7 +24,8 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 125 cm, weiter vorn | Bogen |
+| Schultern | 144 cm | 135 cm, 23 cm weiter vorn | Bogen |
+| Rechtes Sprunggelenk | 52 cm hoch, 73 cm vor der Hüfte | gleich | ruht auf der Bank |
 
 ## Bleibt ruhig
 
@@ -36,4 +37,4 @@ Rundrücken.
 
 ## Kamera
 
-Profil von rechts, Höhe 100 cm.
+Von rechts, leicht von vorn, Höhe 100 cm.

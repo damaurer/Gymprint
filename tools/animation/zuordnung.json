@@ -1992,10 +1992,10 @@
   "motion": "a-isometric-chest-squeezes"
  },
  "ex-isometric-neck-exercise-front-and-back": {
-  "motion": "m-neck-iso-front"
+  "motion": "a-isometric-neck-exercise-front-and-back"
  },
  "ex-isometric-neck-exercise-sides": {
-  "motion": "m-neck-iso-side"
+  "motion": "a-isometric-neck-exercise-sides"
  },
  "ex-isometric-squat-to-failure": {
   "motion": "a-isometric-squat-to-failure"
@@ -2004,7 +2004,7 @@
   "motion": "a-isometric-wipers"
  },
  "ex-it-band-and-glute-stretch": {
-  "motion": "m-it-belt-supine"
+  "motion": "a-it-band-and-glute-stretch"
  },
  "ex-jackknife-sit-up": {
   "motion": "a-jackknife-sit-up"
@@ -2136,10 +2136,10 @@
   "motion": "m-muscle-up-kip"
  },
  "ex-knee-across-the-body": {
-  "motion": "m-knee-across"
+  "motion": "a-knee-across-the-body"
  },
  "ex-knee-circles": {
-  "motion": "m-knee-circles"
+  "motion": "a-knee-circles"
  },
  "ex-knee-hip-raise-on-parallel-bars": {
   "motion": "a-knee-hip-raise-on-parallel-bars"
@@ -2163,13 +2163,13 @@
   "motion": "m-tri-kneel-cable"
  },
  "ex-kneeling-forearm-stretch": {
-  "motion": "m-kneel-forearm"
+  "motion": "a-kneeling-forearm-stretch"
  },
  "ex-kneeling-high-pulley-row": {
   "motion": "a-kneeling-high-pulley-row"
  },
  "ex-kneeling-hip-flexor": {
-  "motion": "m-kneel-hip-flexor"
+  "motion": "a-kneeling-hip-flexor"
  },
  "ex-kneeling-jump-squat": {
   "motion": "a-kneeling-jump-squat"
@@ -2271,7 +2271,7 @@
   "motion": "a-lateral-walk"
  },
  "ex-latissimus-dorsi-smr": {
-  "motion": "m-roll-lat"
+  "motion": "a-latissimus-dorsi-smr"
  },
  "ex-latpull": {
   "motion": "m-pulldown-wide"
@@ -2319,7 +2319,7 @@
   "motion": "a-leg-raises-standing"
  },
  "ex-leg-up-hamstring-stretch": {
-  "motion": "m-leg-up-hands"
+  "motion": "a-leg-up-hamstring-stretch"
  },
  "ex-leg-wheel": {
   "motion": "a-leg-wheel"
@@ -2334,7 +2334,7 @@
   "motion": "a-legpress"
  },
  "ex-levator-scapulae-stretch": {
-  "motion": "m-levator"
+  "motion": "a-levator-scapulae-stretch"
  },
  "ex-leverage-chest-press": {
   "motion": "a-leverage-chest-press"
@@ -2385,7 +2385,7 @@
   "motion": "a-long-pulley-narrow"
  },
  "ex-looking-at-ceiling": {
-  "motion": "m-looking-ceiling"
+  "motion": "a-looking-at-ceiling"
  },
  "ex-low-box-squat-wide-stance": {
   "motion": "a-low-box-squat-wide-stance"
@@ -2403,13 +2403,13 @@
   "motion": "a-low-pulley-row-to-neck"
  },
  "ex-lower-back-curl": {
-  "motion": "m-lower-back-curl"
+  "motion": "a-lower-back-curl"
  },
  "ex-lower-back-extensions": {
   "motion": "a-lower-back-extensions"
  },
  "ex-lower-back-smr": {
-  "motion": "m-roll-low-back"
+  "motion": "a-lower-back-smr"
  },
  "ex-lsit": {
   "motion": "a-lsit"
@@ -2424,13 +2424,13 @@
   "motion": "a-lunge-sprint"
  },
  "ex-lunge-with-twist-stretch": {
-  "motion": "m-lunge-twist"
+  "motion": "a-lunge-with-twist-stretch"
  },
  "ex-lunges": {
   "motion": "a-lunges"
  },
  "ex-lying-bent-leg-groin": {
-  "motion": "m-groin-bent-supine"
+  "motion": "a-lying-bent-leg-groin"
  },
  "ex-lying-bicep-curl": {
   "motion": "m-curl-lying-supine"
@@ -2451,7 +2451,7 @@
   "motion": "m-tri-skull"
  },
  "ex-lying-crossover": {
-  "motion": "m-knee-across"
+  "motion": "a-lying-crossover"
  },
  "ex-lying-dumbbell-curls": {
   "motion": "m-curl-lying-supine"
@@ -2460,10 +2460,10 @@
   "motion": "m-tri-skull"
  },
  "ex-lying-face-down-plate-neck-resistance": {
-  "motion": "m-neck-plate-prone"
+  "motion": "a-lying-face-down-plate-neck-resistance"
  },
  "ex-lying-face-up-plate-neck-resistance": {
-  "motion": "m-neck-plate-supine"
+  "motion": "a-lying-face-up-plate-neck-resistance"
  },
  "ex-lying-figure-four-stretch": {
   "motion": "m-figure-four"
