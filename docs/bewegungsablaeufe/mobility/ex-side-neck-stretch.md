@@ -12,23 +12,23 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Wie [Seitliche Nackendehnung](ex-neck-stretch.md), rechte Hand zieht zur Seite nach unten.
+Wie [Seitliche Nackendehnung](ex-neck-stretch.md), aber zur anderen Seite: Der Kopf neigt nach rechts, die rechte Hand zieht.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Kopf neigt 40°.
-2. **Halten (1,5–5,0 s):** Dehnung.
+1. **Einnehmen (0,0–1,5 s):** Kopf neigt 30° nach rechts; die rechte Hand kommt seitlich hoch über den Kopf, liegt oben auf der linken Kopfhälfte und zieht 10° weiter bis 40°; linke Schulter unten.
+2. **Halten (1,5–5,0 s):** Dehnung links am Hals.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ohr | aufrecht | 40° | Bogen |
+| Linkes Ohr | aufrecht | 40° geneigt | Bogen |
 
 ## Bleibt ruhig
 
-Schulter.
+Linke Schulter, linker Arm, Rumpf.
 
 ## Nicht zeigen
 

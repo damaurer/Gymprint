@@ -12,7 +12,7 @@ eine [Kurzhantel](../geraete/kurzhantel.md) 2 kg; [Stuhl](../geraete/kleingeraet
 
 ## Ausgangsposition
 
-Stand, linke Hand auf der Stuhllehne; Oberkörper 80° vor; rechter Arm hängt locker, Hantel 30 cm.
+Stand, linke Hand auf der Stuhllehne; Oberkörper 80° vor; rechter Arm hängt locker, Hantel 35 cm.
 
 ## Ablauf (ein Durchgang 6,0 s)
 
@@ -22,7 +22,7 @@ Stand, linke Hand auf der Stuhllehne; Oberkörper 80° vor; rechter Arm hängt l
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 30 cm | Kreis 25 cm | waagrechter Kreis |
+| Hantel | 35 cm | Kreis 25 cm | waagrechter Kreis |
 
 ## Bleibt ruhig
 

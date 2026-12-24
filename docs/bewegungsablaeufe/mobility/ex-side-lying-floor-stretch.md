@@ -4,7 +4,7 @@ Slug `ex-side-lying-floor-stretch` · Side-Lying Floor Stretch · Muster `mobili
 
 ## Kurzbild
 
-Dehnung in Seitlage am Boden: Seitlage, oberes Bein über das untere nach vorn, Arm über den Kopf gestreckt.
+Dehnung in Seitlage am Boden: Seitlage, oberes Bein gestreckt hinter das untere, oberer Arm über den Kopf gestreckt.
 
 ## Gerät und Aufbau
 
@@ -16,7 +16,7 @@ Seitlage links; linker Arm gestreckt über dem Kopf; rechtes Bein gestreckt hint
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** rechter Arm streckt über den Kopf, rechter Fuß schiebt nach hinten unten; Körper bildet einen Bogen.
+1. **Einnehmen (0,0–1,5 s):** rechter Arm streckt über den Kopf, rechter Fuß schiebt gestreckt 15 cm weiter nach hinten; der Körper bildet einen flachen Bogen nach hinten.
 2. **Halten (1,5–5,0 s):** Dehnung entlang der rechten Seite.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -36,4 +36,4 @@ Rumpf rollt.
 
 ## Kamera
 
-Von oben, Höhe 200 cm.
+Von oben, leicht von vorn, Höhe 290 cm.

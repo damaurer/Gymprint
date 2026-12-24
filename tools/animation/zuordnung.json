@@ -3405,19 +3405,19 @@
   "motion": "a-seated-front-deltoid"
  },
  "ex-seated-glute": {
-  "motion": "m-seated-glute-partner"
+  "motion": "a-seated-glute"
  },
  "ex-seated-good-mornings": {
   "motion": "a-seated-good-mornings"
  },
  "ex-seated-hamstring": {
-  "motion": "m-seated-ham-partner"
+  "motion": "a-seated-hamstring"
  },
  "ex-seated-hamstring-and-calf-stretch": {
-  "motion": "m-seated-ham-belt"
+  "motion": "a-seated-hamstring-and-calf-stretch"
  },
  "ex-seated-head-harness-neck-resistance": {
-  "motion": "m-neck-harness"
+  "motion": "a-seated-head-harness-neck-resistance"
  },
  "ex-seated-hip-abduction": {
   "motion": "a-seated-hip-abduction"
@@ -3444,7 +3444,7 @@
   "motion": "m-wrist-curl-seated-one"
  },
  "ex-seated-overhead-stretch": {
-  "motion": "m-seated-side-bend"
+  "motion": "a-seated-overhead-stretch"
  },
  "ex-seated-palm-up-barbell-wrist-curl": {
   "motion": "m-wrist-curl-seated"
@@ -3456,7 +3456,7 @@
   "motion": "a-seated-pancake-good-morning"
  },
  "ex-seated-shoulder-extension-stretch": {
-  "motion": "m-seated-shoulder-ext"
+  "motion": "a-seated-shoulder-extension-stretch"
  },
  "ex-seated-side-lateral-raise": {
   "motion": "a-seated-side-lateral-raise"
@@ -3477,19 +3477,19 @@
   "motion": "a-see-saw-press-alternating-side-press"
  },
  "ex-shinbox-ir-stretch": {
-  "motion": "m-shinbox"
+  "motion": "a-shinbox-ir-stretch"
  },
  "ex-shotgun-row": {
   "motion": "a-shotgun-row"
  },
  "ex-shoulder-circles": {
-  "motion": "m-shoulder-roll"
+  "motion": "a-shoulder-circles"
  },
  "ex-shoulder-dislocates": {
-  "motion": "m-dislocates"
+  "motion": "a-shoulder-dislocates"
  },
  "ex-shoulder-dumbbell-pendular-exercise": {
-  "motion": "m-pendulum"
+  "motion": "a-shoulder-dumbbell-pendular-exercise"
  },
  "ex-shoulder-external-rotation-cable": {
   "motion": "a-shoulder-external-rotation-cable"
@@ -3510,7 +3510,7 @@
   "motion": "a-shoulder-press-with-bands"
  },
  "ex-shoulder-raise": {
-  "motion": "m-shrug-mob"
+  "motion": "a-shoulder-raise"
  },
  "ex-shoulder-raise-side-and-front-dumbbell": {
   "motion": "a-shoulder-raise-side-and-front-dumbbell"
@@ -3519,7 +3519,7 @@
   "motion": "a-shoulder-shrug"
  },
  "ex-shoulder-stretch": {
-  "motion": "m-cross-body"
+  "motion": "a-shoulder-stretch"
  },
  "ex-shoulder-taps": {
   "motion": "a-shoulder-taps"
@@ -3570,22 +3570,22 @@
   "motion": "a-side-laying-interior-rotation"
  },
  "ex-side-leg-raises": {
-  "motion": "m-leg-swing-side"
+  "motion": "a-side-leg-raises"
  },
  "ex-side-lying-external-rotation": {
   "motion": "a-side-lying-external-rotation"
  },
  "ex-side-lying-floor-stretch": {
-  "motion": "m-side-lying-reach"
+  "motion": "a-side-lying-floor-stretch"
  },
  "ex-side-lying-groin-stretch": {
-  "motion": "m-side-lying-groin"
+  "motion": "a-side-lying-groin-stretch"
  },
  "ex-side-lying-hip-abduction": {
   "motion": "a-side-lying-hip-abduction"
  },
  "ex-side-neck-stretch": {
-  "motion": "m-neck-side-tilt"
+  "motion": "a-side-neck-stretch"
  },
  "ex-side-plank-hip-dip": {
   "motion": "a-side-plank-hip-dip"
@@ -3603,7 +3603,7 @@
   "motion": "m-side-straight-arm"
  },
  "ex-side-stretch": {
-  "motion": "m-side-bend-reach"
+  "motion": "a-side-stretch"
  },
  "ex-side-to-side-box-shuffle": {
   "motion": "a-side-to-side-box-shuffle"
@@ -3615,7 +3615,7 @@
   "motion": "a-side-to-side-push-ups"
  },
  "ex-side-wrist-pull": {
-  "motion": "m-side-wrist-pull"
+  "motion": "a-side-wrist-pull"
  },
  "ex-sideplank": {
   "motion": "a-sideplank"
@@ -3654,7 +3654,7 @@
   "motion": "a-single-leg-deadlift-with-dumbbell"
  },
  "ex-single-leg-hamstring-stretch": {
-  "motion": "m-seated-ham-one"
+  "motion": "a-single-leg-hamstring-stretch"
  },
  "ex-single-leg-high-box-squat": {
   "motion": "a-single-leg-high-box-squat"
@@ -3690,7 +3690,7 @@
   "motion": "a-sit-reach"
  },
  "ex-sit-squats": {
-  "motion": "m-sit-squat"
+  "motion": "a-sit-squats"
  },
  "ex-sit-up": {
   "motion": "a-sit-up"

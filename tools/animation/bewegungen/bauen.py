@@ -11,6 +11,7 @@ import feinschliff  # noqa: E402
 import armfluss  # noqa: E402
 import griffseite  # noqa: E402
 import handrichtung  # noqa: E402
+import sitzfuss  # noqa: E402
 from lib import continuous, feet_on_floor, floor_vias, hands_on_floor  # noqa: E402
 MODULES = ['arme', 'mobilitaet', 'druecken', 'schulter', 'beine', 'ziehen', 'rumpf', 'kondition', 'beinisolation']
 # Neubau nach den Bewegungsabläufen (Epic #1861): je Übung eine Bewegung a-<slug> mit Messprüfung (SOLL, messung.py)
@@ -60,6 +61,7 @@ def motions(only=None):
                 raise SystemExit(f'{mid} doppelt')
             if mid not in spec:
                 raise SystemExit(f'{mid}: Spezifikation fehlt')
+            m = sitzfuss.stellen(mid, m)
             if name in griffseite.MODULE and mid[2:] not in griffseite.EIGEN:
                 m, _ = griffseite.richten(mid, m)
             if m.get('ground') == 'none':  # ohne Bodenkorrektur: Füße und Hände nie unter den Boden
