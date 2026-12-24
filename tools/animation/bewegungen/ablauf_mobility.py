@@ -1742,3 +1742,44 @@ aok_mv('ex-chair-lower-back-stretch', _CLB,
        seq_of(_CLB_SEQ), {'cam': [-2.6, -1.8, 0.95], 'target': [0.0, -0.1, 0.65], 'lens': 40},
        ground='clamp', props=G.stuhl_vorn((0.0, 0.17)),
        soll={'A': {'knieR': (90, 4), 'rumpf': (0, 4), 'fussabstand': (60, 2)}, 'O': {'knieR': (90, 4), 'fussabstand': (60, 2)}})
+
+
+# ---------- #3065 Oberkörperdehnung am Stuhl ----------
+# Stand 100 cm hinter der Stuhllehne, gestreckte Beine, Hände oben auf der Lehne (90 cm). Die Hüfte geht nach hinten, der
+# Rumpf sinkt mit geradem Rücken, bis Arme und Rücken eine waagrechte Linie bilden.
+def cub_pose(u):
+    import numpy as np
+    from lib import _blen
+    u = round(u, 4)
+    lean = 55.0 + 30.0 * u
+    griff = {sd: np.array([sx * 0.16, -1.0, 0.925]) for sd, sx in (('L', 1), ('R', -1))}
+    reicht = (_blen('upperarmR') + _blen('forearmR')) * (0.985 + 0.0145 * u)
+
+    def rumpf(hy):
+        return CX['body']((0.0, hy, 0.088 + math.sqrt(0.848 ** 2 - hy ** 2)), lean, head=lean - 8.0 + 8.0 * u)
+
+    def weit(hy):
+        S = np.array(joint(rumpf(hy), 'upperarmR'))
+        W = griff['R'] + np.array([0.0, 0.45 * _blen('handR'), 0.02])
+        return float(np.linalg.norm(S - W)) - reicht
+    p = rumpf(_bis(weit, -0.25, 0.30))
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p = aok_bein(p, sd, (sx * 0.11, 0.0, 0.088), (0.0, -1.0, 0.0))
+        p = mob_fuss(p, sd, [sx * 0.10, -1.0, -0.15], [0.0, 0.0, -1.0])
+        p = aok_arm(p, sd, griff[sd], (0.0, -1.0, -0.22), (0.0, 0.10, -1.0), (sx * 1.0, 0.0, -0.3))
+        p['faust' + sd] = 0.35
+    return p
+
+
+_CUB, _CUB_SEQ = aok_halten(cub_pose)
+aok_mv('ex-chair-upper-body-stretch', _CUB,
+       ('Stand hüftbreit 100 cm hinter dem Stuhl, Beine gestreckt, Rücken gerade vorgeneigt; Hände schulterbreit oben auf '
+        'der Lehne.',
+        {'U18': 'Die Hüfte geht nach hinten, der Oberkörper sinkt mit geradem Rücken.',
+         'O': 'Arme und Rücken bilden eine waagrechte Linie, Kopf zwischen den Armen; halten, Dehnung in Schultern und Brust.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Hände auf der Lehne, Beine gestreckt.', 'Rundrücken.'),
+       seq_of(_CUB_SEQ), {'cam': [-3.6, -0.5, 1.00], 'target': [0.0, -0.5, 0.72], 'lens': 40},
+       props=G.stuhl_vorn((0.0, -1.0)),
+       soll={'A': {'knieR': (0, 5), 'ellbogenR': (12, 10)}, 'O': {'knieR': (0, 5), 'rumpf': (90, 5), 'ellbogenR': (0, 8)}})
