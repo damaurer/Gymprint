@@ -1379,3 +1379,42 @@ mv('ex-butterfly-stretch', _BFS,
    {'cam': [0.0, -3.1, 0.50], 'target': [0.0, 0.0, 0.36], 'lens': 32, 'knoechel': (0.055, 0.04)},
    props=[G.matte((0.0, 0.0), 'x')],
    soll={'A': {'rumpf': (22, 3)}, 'O': {'rumpf': (37, 3)}, 'Weg': {'knieR': ('A', 'O', (None, None, -15))}})
+
+
+# ---------- #3057 Butterfly-Superman ----------
+# Bauchlage, Hände am Hinterkopf (gehen starr mit dem Kopf), Ellbogen seitlich am Boden. Der Oberkörper streckt sich, bis das
+# Brustbein 12 cm und die Ellbogen 15 cm höher sind; Becken und Beine liegen auf. 1 s hoch, 1 s halten, 1 s ablegen.
+BSM_EXT, BSM_ELL = 1.35, (0.072, 0.222)
+
+
+def bsm_pose(e):
+    import numpy as np
+    from ablauf_lib import carried
+    from lib import _matrix
+    e = round(e, 4)
+    p = HP['retract'](SR['upb_body'](BSM_EXT * e), 10.0 * e)
+    m = np.array(_matrix('head', p['head']))
+    for sd, sx in (('L', 1), ('R', -1)):
+        ziel = carried(p, 'head', [sx * 0.062, 0.140, 1.60])
+
+        def arm(phi):
+            a = math.radians(phi)
+            return aok_arm(p, sd, ziel, m @ np.array([-sx * 1.0, 0.55, 0.30]), m @ np.array([-sx * 0.5, -1.0, 0.0]),
+                           (sx * math.cos(a), 0.0, math.sin(a)))
+        z = BSM_ELL[0] + (BSM_ELL[1] - BSM_ELL[0]) * e
+        phi = min(range(-110, 61, 5), key=lambda f: abs(joint(arm(f), 'forearm' + sd)[2] - z))
+        phi = min((phi + d / 2 for d in range(-10, 11)), key=lambda f: abs(joint(arm(f), 'forearm' + sd)[2] - z))
+        p = arm(phi)
+    return p
+
+
+_BSM, _BSM_KEYS = _updown(bsm_pose, 24, 24, 24)
+aok_mv('ex-butterfly-superman', _BSM,
+       ('Bauchlage auf der Matte, Beine lang, Blick zum Boden; Finger hinter dem Kopf verschränkt, Ellbogen seitlich am Boden.',
+        {'O': 'Heben: Brustbein 12 cm und Ellbogen 15 cm höher, Schulterblätter zusammen.',
+         'O2': '1 s halten.',
+         'D62': 'Langsam ablegen.'},
+        'Beine und Becken am Boden.', 'Kopf in den Nacken.'),
+       seq_of(_BSM_KEYS), {'cam': [-2.6, -1.0, 0.65], 'target': [0.0, 0.0, 0.15], 'lens': 32},
+       props=[G.matte((0.0, 0.0), laengs='y')], ground='floor',
+       soll={'Weg': {'ellbogenR': ('A', 'O', (None, None, 15))}})
