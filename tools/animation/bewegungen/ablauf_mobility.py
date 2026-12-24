@@ -5756,3 +5756,87 @@ aok_mv('ex-open-book', _H3151,
        props=[G.matte((0.0, 0.0), 'y'), G.quader(-0.45, -0.35, -1.0, 1.0, 0.0, 2.0, '#5A6070')],
        soll={'A': {'knieL': (90, 4), 'ellbogenL': (0, 3), 'ellbogenR': (0, 3)}, 'O': {'ellbogenL': (0, 3), 'ellbogenR': (0, 3)},
              'Weg': {'hueftR': ('A', 'O', (0, 0, 0)), 'hueftL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3152 Lat-Dehnung über Kopf ----------
+# Stand. Der rechte Arm schwenkt seitlich über den Kopf, die linke Hand fasst sein Handgelenk; der Oberkörper neigt sich 20°
+# nach links (Lende, Brust, obere Brust), das Becken bleibt gerade.
+def h3152_arm(p, sd, u, ziel, hand, flaeche, pole, bis=0.45, heben=8.0):
+    """Arm vom Hängen (u = 0) seitlich in weitem Bogen nach oben (u = 1): Handpunkt auf ziel, Finger nach hand,
+    Handfläche nach flaeche, Ellbogen Richtung pole; der Schultergürtel hebt um heben Grad mit."""
+    import armdrehung as A
+    import numpy as np
+    from ablauf_lib import turn
+    sx = 1 if sd == 'L' else -1
+    p = turn(p, ['clav' + sd], -sx * heben * u, 'y')
+    S = np.array(joint(p, 'upperarm' + sd))
+    lang = CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) + bis * CX['_blen']('hand' + sd)
+
+    def winkel(v):
+        """Winkel in der Körperebene von unten über außen (0 bis 360)."""
+        return math.degrees(math.atan2(sx * v[0], -v[2])) % 360.0
+
+    def richtung(w):
+        w = math.radians(w)
+        return np.array([sx * math.sin(w), 0.0, -math.cos(w)])
+    d, h1, f1 = np.array(ziel, float) - S, A._norm(np.array(hand, float)), np.array(flaeche, float)
+    r1 = math.hypot(d[0], d[2])
+    a, h = 6.0 + (winkel(d) - 6.0) * u, 6.0 + (winkel(h1) - 6.0) * u
+    v = max(0.0, (u - 0.45) / 0.55)
+    v = v * v * (3 - 2 * v)
+    r = (1 - v) * (lang - 0.004 - 0.03 * u) + v * r1
+    G_ = S + r * richtung(a) + np.array([0.0, d[1] * u, 0.0])
+    hh = A._norm(richtung(h) * math.hypot(h1[0], h1[2]) ** u + np.array([0.0, h1[1] * u, 0.0]))
+
+    def grund(w):
+        w = math.radians(w)
+        return np.array([-sx * math.cos(w), 0.0, -math.sin(w)])
+    b1 = A._norm(grund(winkel(h1)) - (grund(winkel(h1)) @ h1) * h1)
+    dreh = A._winkel(b1, A._norm(f1 - (f1 @ h1) * h1), h1)          # Drehung um die Hand gegenüber dem reinen Schwenken
+    if abs(dreh) > 90 and A._um(h1, dreh / 2, b1)[1] > 0:
+        dreh -= math.copysign(360.0, dreh)                           # unterwegs zeigt die Handfläche nach vorn, nicht nach hinten
+    f = A._um(hh, dreh * u, A._norm(grund(h) - (grund(h) @ hh) * hh))
+    pol = (1 - u) * np.array([0.2 * sx, 1.0, 0.0]) + u * np.array(pole, float)
+    return aok_arm(p, sd, G_, hh, f, pol, bis=bis)
+
+
+def h3152_frei(p):
+    """Abstand der Arme zur Helmmitte in cm: {Glied: Abstand}; unter 20 berühren sie den Helm."""
+    import numpy as np
+    from ablauf_lib import carried
+    r, c = fk(p, ROOT0), np.array(carried(p, 'head', H3117_HELM))
+    out = {}
+    for b in ('upperarmL', 'forearmL', 'handL', 'upperarmR', 'forearmR', 'handR'):
+        a, z = (np.array(x) for x in r[b])
+        t = min(1.0, max(0.0, (c - a) @ (z - a) / ((z - a) @ (z - a))))
+        out[b] = round(100 * float(np.linalg.norm(c - a - t * (z - a))), 1)
+    return out
+
+
+def h3152_pose(e, w=(0.18, 0.16, 0.40), kopf=12.0):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = SR['srh_stand']()
+    for i in range(3):
+        p = turn(p, H3123_OBEN[i:], (8.0, 7.0, 5.0)[i] * e, 'y')
+    p = turn(p, ['neck', 'head'], -kopf * e, 'y')
+    S = np.array(joint(p, 'upperarmR'))
+    W = S + np.array(w)                           # rechtes Handgelenk über dem Kopf
+    p = h3152_arm(p, 'R', e, W, (0.75, 0.0, 0.66), (0.4, -0.7, -0.45), (-1.0, 0.2, 0.2), bis=0.0)
+    g = min(1.0, e / 0.98)
+    F = np.array(fk(p, ROOT0)['forearmR'])
+    d = (F[1] - F[0]) / np.linalg.norm(F[1] - F[0])
+    ziel = W + np.array([0.02, -0.02, 0.0]) if e < 1 else F[1] - 0.02 * d + np.array([0.03, -0.02, 0.0])
+    p = h3152_arm(p, 'L', g, ziel, (-0.85, -0.1, 0.5), (-0.4, 0.75, -0.5), (1.0, 0.1, 0.1))
+    p['faustL'] = 0.7 * max(0.0, 2 * e - 1)
+    return p
+
+_H3152, _H3152_KEYS = mob_halten(h3152_pose)
+aok_mv('ex-overhead-lat', _H3152,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Arme neben dem Körper.',
+        {'U21': 'Der rechte Arm schwenkt seitlich über den Kopf, die linke Hand kommt von links und fasst das rechte Handgelenk.',
+         'O': 'Oberkörper 20° nach links geneigt, die linke Hand zieht am rechten Handgelenk; halten, Dehnung rechts am Rücken.',
+         'D132': 'Oberkörper richtet sich auf, beide Arme gehen im Bogen zurück.'},
+        'Becken gerade.', 'Vorbeugen.'),
+       seq_of(_H3152_KEYS), {'cam': [0.0, -3.9, 1.4], 'target': [0.0, 0.0, 1.08], 'lens': 40})
