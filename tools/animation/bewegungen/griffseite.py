@@ -50,7 +50,7 @@ FLAECHE = {
     'clap-push-up': lambda h, sg, t: np.array([0, 0, -1.0]) if h[2] < 0.2 else np.array([sg, 0, 0.0]),
     'cable-iron-cross': lambda h, sg, t: sg * np.cross(h, [0, 1.0, 0]),
 }
-MUSTER = ('horizontal_pull', 'horizontal_press', 'vertical_press')
+MUSTER = ('horizontal_pull', 'horizontal_press', 'vertical_press', 'shoulder_raise')
 MODULE = tuple('ablauf_' + m for m in MUSTER)
 BEREICH = (-20.0, 200.0)    # so weit dreht ein Arm aus dem Untergriff
 
