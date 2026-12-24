@@ -869,3 +869,60 @@ mv('ex-car-drivers', _CDR,
    seq_of(_CDR_KEYS),
    {'cam': [-1.6, -2.8, 1.40], 'target': [0.0, -0.30, 1.20], 'lens': 40},
    props=[{'t': 'plate', 'r': 0.225, 'w': 0.035}])
+
+
+# ---------- #3365 Stuhl-Dips ----------
+# Wie die Bank-Dips (#2921, bdb_*), aber an der vorderen Sitzkante eines Stuhls (Sitz 45 cm, an der Wand) und mit
+# gebeugten Knien: Füße flach 60 cm vor dem Stuhl (Sprunggelenke 60 cm vor der Kante), Hüftgelenke 15 cm vor der Kante
+# (Gesäß gut 5 cm davor), sinken senkrecht. Hände neben der Hüfte auf der Kante (Griffmitte 4 cm auf dem Sitz, Finger
+# nach vorn, 35 cm auseinander). Höhe der Hüftgelenke oben, wo die Arme gerade gestreckt sind, und unten bei 90° in den
+# Ellbogen per Bisektion (47,5 → 28 cm); Schultergelenke 98 → 79 cm.
+CHD_HAND = (0.175, 0.04, 0.50)
+CHD_HY, CHD_AY = -0.15, -0.60
+CHD_HZ = (0.475, 0.2813)
+
+
+def chd_pose(e):
+    from ablauf_lib import body, ankle_to, hand_to
+    e = round(e, 4)
+    p = body((0.0, CHD_HY, CHD_HZ[0] + (CHD_HZ[1] - CHD_HZ[0]) * e), 0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * 0.10, CHD_AY, 0.088], (0.0, -1, 0.3))
+        p = hand_to(p, sd, [sx * CHD_HAND[0], CHD_HAND[1], CHD_HAND[2]], [sx * 0.15, 1.0, 0.2],
+                    hand=[0.0, -1.0, -0.02])
+    return p
+
+
+def chd_props():
+    """Stuhl hinter der Figur (Sitzvorderkante bei y = 0, Lehne hinten), an der Wand."""
+    b, t = G.STUHL_B, 0.025
+    xs, ys = [-b / 2, b / 2], [0.0, b]
+    out = []
+    for xi in xs:
+        for yi in ys:
+            out.append(G.quader(xi - t / 2, xi + t / 2, yi - t / 2, yi + t / 2, 0.0, G.STUHL_SITZ - 0.03, G.NEUTRAL_D))
+    out.append(G.quader(xs[0] - t / 2, xs[1] + t / 2, -t / 2, b + t / 2, G.STUHL_SITZ - 0.03, G.STUHL_SITZ))
+    for xi in xs:
+        out.append(G.quader(xi - t / 2, xi + t / 2, b - t / 2, b + t / 2, G.STUHL_SITZ, G.STUHL_LEHNE - 0.06,
+                            G.NEUTRAL_D))
+    out.append(G.quader(xs[0] - t / 2, xs[1] + t / 2, b - 0.015, b + 0.015, G.STUHL_LEHNE - 0.08, G.STUHL_LEHNE))
+    out.append(G.quader(xs[0], xs[1], b - 0.012, b + 0.012, G.STUHL_SITZ + 0.14, G.STUHL_SITZ + 0.19, G.NEUTRAL_D))
+    out.append(G.quader(-1.2, 1.2, b + 0.03, b + 0.08, 0.0, 2.2, G.NEUTRAL_D))          # Wand
+    return out
+
+
+_CHD, _CHD_KEYS = _updown(chd_pose, 29, 5, 29)
+_CHD['P'] = chd_pose(0.0)
+mv('ex-chair-dips', _CHD,
+   ('Rücken zum Stuhl (Sitz 45 cm, an der Wand), Hände neben der Hüfte auf der vorderen Sitzkante, Finger nach vorn, '
+    '35 cm auseinander, Arme gestreckt; Knie 90°, Füße flach 60 cm vor dem Stuhl; Hüftgelenke 48 cm, 15 cm vor der '
+    'Kante; Schultergelenke 98 cm.',
+    {'O': 'Unten: Ellbogen 90° gerade nach hinten, Hüftgelenke senkrecht auf 28 cm, Schultergelenke 79 cm.',
+     'O2': 'Kurz halten.',
+     'D46': 'Hochdrücken, bis die Arme gestreckt sind.'},
+    'Füße, Hände.',
+    'Ellbogen nach außen; Schultern nach vorn gerollt.'),
+   seq_of(_CHD_KEYS + [('P', 5)]),
+   {'cam': [-2.6, -0.45, 0.80], 'target': [0.0, -0.25, 0.55], 'lens': 32},
+   props=chd_props(),
+   soll={'A': {'ellbogenR': (2, 4)}, 'O': {'ellbogenR': (90, 4), 'ellbogenL': (90, 4)}})

@@ -13,13 +13,14 @@ Stabiler Stuhl, Sitzfläche 45 cm, an die Wand gestellt.
 
 ## Ausgangsposition
 
-Hände an der Sitzkante, Finger nach vorn, 35 cm auseinander; Gesäß 5 cm vor der Kante; Knie 90°, Füße flach 60 cm vor
+Rücken zum Stuhl; Hände neben der Hüfte an der vorderen Sitzkante (Griffmitte 4 cm auf dem Sitz), Finger nach vorn,
+35 cm auseinander; Hüftgelenke 48 cm hoch, 15 cm vor der Kante (Gesäß gut 5 cm davor); Knie 90°, Füße flach 60 cm vor
 dem Stuhl; Arme gestreckt (Schultergelenke 98 cm).
 
 ## Ablauf (eine Wiederholung 2,8 s)
 
-1. **Senken (0,0–1,2 s):** Ellbogen beugen nach hinten bis 90°; Gesäß sinkt senkrecht vor der Kante 45 → 20 cm;
-   Schultergelenke 98 → 72 cm.
+1. **Senken (0,0–1,2 s):** Ellbogen beugen nach hinten bis 90°; Hüftgelenke sinken senkrecht vor der Kante 48 → 28 cm
+   (Gesäß dicht vor der Kante), Knie öffnen sich auf etwa 110°; Schultergelenke 98 → 79 cm.
 2. **Unten (1,2–1,4 s).**
 3. **Drücken (1,4–2,6 s).**
 4. **Oben (2,6–2,8 s).**
@@ -28,7 +29,8 @@ dem Stuhl; Arme gestreckt (Schultergelenke 98 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Gesäß | 45 cm | 20 cm, dicht vor der Kante | senkrecht |
+| Hüftgelenke | 48 cm, 15 cm vor der Kante | 28 cm | senkrecht |
+| Schultergelenke | 98 cm | 79 cm | senkrecht |
 | Ellbogen | neben dem Rumpf | 20 cm hinter dem Rumpf | Bogen nach hinten |
 
 ## Bleibt ruhig

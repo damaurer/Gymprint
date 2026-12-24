@@ -802,7 +802,7 @@
   "motion": "a-chain-press"
  },
  "ex-chair-dips": {
-  "motion": "m-chair-dip"
+  "motion": "a-chair-dips"
  },
  "ex-chair-leg-extended-stretch": {
   "motion": "m-chair-leg-ext"
