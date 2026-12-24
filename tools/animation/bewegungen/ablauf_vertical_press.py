@@ -4763,3 +4763,73 @@ mv('ex-standing-palm-in-one-arm-dumbbell-press', _SPI,
    + G.hantelbank(SPI_BENCH_DEG, 0.0, (SPI_BENCH_Y0, 0.44), SPI_BENCH_X),
    soll={'A': {'griffR': {'xyz': (None, None, 142), 'tol': 3}},
          'O': {'ellbogenR': (0, 5), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3418 Kurzhanteldrücken stehend im Neutralgriff ----------
+# Stand wie #3406 (st_body, hüftbreit, Knie 4°, Rumpf aufrecht), zwei 10-kg-Kurzhanteln vor den Schultern (Griff 142 cm,
+# 11 cm vor dem Schultergelenk), Hantelachsen von vorn nach hinten, Handflächen zueinander, Ellbogen vorn außen unten;
+# beide Arme drücken gleichzeitig bis gestreckt über den Schultern (wie #3417 je Seite gespiegelt); auf Kopfhöhe laufen
+# die Hanteln 10 cm weiter außen am Helm vorbei. 1,0 s hoch,
+# 0,3 s oben, 1,7 s ab.
+SPN_SIGN = {'R': 1.0, 'L': -1.0}
+SPN_OUT, SPN_BACK = 0.10, 0.03
+
+
+def spn_arm(p, sd, e):
+    s = SPN_SIGN[sd]
+    S = joint(_SSP_B0, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    lo = [S[0] + s * SPI_LOW_DX, S[1] - SPI_LOW_DY, SPI_LOW_Z]
+    d = [-s * SPI_TOP_DIR[0], SPI_TOP_DIR[1], SPI_TOP_DIR[2]]
+    n = math.sqrt(sum(c * c for c in d))
+    hi = [S[i] + L * d[i] / n for i in range(3)]
+    w = (e, e ** 2.5, e)                                    # erst senkrecht hoch, oben über die Schulter zurück
+    g = [lo[i] + (hi[i] - lo[i]) * w[i] for i in range(3)]
+    bb = spn_bump(e)                                        # am Helm vorbei: 10 cm nach außen, 3 cm zurück
+    g[0] -= s * SPN_OUT * bb
+    g[1] += SPN_BACK * bb
+    return CA['arm_exact'](p, sd, g, [-s * 1.0, -0.3, -0.6])  # Ellbogen vorn außen, Unterarm fast senkrecht
+
+
+def spn_bump(e):
+    """0 unten, bis e 0,3 auf 1 (Hanteln neben dem Helm), ab e 0,55 weich zurück auf 0 (oben über den Schultern)."""
+    up = math.sin(math.pi / 2 * min(1.0, e / 0.3))
+    dn = 1.0 if e < 0.55 else 0.5 * (1 + math.cos(math.pi * (e - 0.55) / 0.45))
+    return up * dn
+
+
+def spn_grip(p, sd):
+    """Unterarm drehen, bis die Hantelachse möglichst genau von vorn nach hinten zeigt (Handfläche innen)."""
+    def score(d):
+        a = HPR['dbb_axis'](CA['twist_arms'](p, d, sd), sd)
+        return abs(a[1]) - (0.0 if a[1] < 0 else 0.01)
+    best = max(range(-180, 180, 5), key=score)
+    best = max([best + d / 2 for d in range(-5, 6)], key=score)
+    return CA['twist_arms'](p, best, sd)
+
+
+def spn_pose(e):
+    e = round(e, 4)
+    p = _SSP_B0
+    for sd in 'RL':
+        p = spn_grip(spn_arm(p, sd, e), sd)
+    return p
+
+
+_SPN, _SPN_KEYS = _updown(spn_pose, 24, 7, 41)
+mv('ex-standing-palms-in-dumbbell-press', _SPN,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; zwei 10-kg-Kurzhanteln vor den '
+    'Schultern, Griffe 142 cm, 11 cm vor den Schultergelenken, Hantelachsen von vorn nach hinten, Handflächen '
+    'zueinander, Ellbogen vorn außen unten, Unterarme fast senkrecht.',
+    {'O': 'Drücken: beide Hanteln steigen 142 → 205 cm, auf Kopfhöhe 10 cm weiter außen am Helm vorbei, oben über '
+          'die Schultern; Arme gestreckt, Handflächen bleiben zueinander.',
+     'O2': 'Oben kurz halten.',
+     'D39': 'Langsam zurück vor die Schultern.'},
+    'Rumpf, Becken.',
+    'Hohlkreuz.'),
+   seq_of(_SPN_KEYS),
+   {'cam': [-1.8, -3.1, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=CA['db_in_hand']('R', total=SSP_LEN, head=SSP_HEAD, r_head=SSP_RHEAD)
+   + CA['db_in_hand']('L', total=SSP_LEN, head=SSP_HEAD, r_head=SSP_RHEAD),
+   soll={'A': {'griffR': {'xyz': (None, None, 142), 'tol': 3}, 'griffL': {'xyz': (None, None, 142), 'tol': 3}},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 6), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
