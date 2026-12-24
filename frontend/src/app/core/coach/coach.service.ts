@@ -103,6 +103,18 @@ export interface CoachActionNeeded {
 
 export type CoachStatus = 'ready' | 'writing' | 'queued';
 
+/** Eintrag der Chat-Historie: eine frühere Konversation mit Titel aus der ersten Frage. */
+export interface CoachConversation {
+  readonly id: string;
+  /** Titel des Servers, sonst die erste eigene Nachricht; `null` ohne beides. */
+  readonly title: string | null;
+  readonly lastActivityAt: string;
+  readonly messageCount: number;
+}
+
+/** Höchstlänge eines abgeleiteten Titels in der Historie. */
+export const COACH_TITLE_LENGTH = 80;
+
 /** Speicher für den verfolgten Lauf (überlebt Neuladen, Abnahmekriterium 4); Tests geben einen eigenen. */
 export const COACH_STORAGE = new InjectionToken<
   Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
@@ -212,8 +224,13 @@ export class CoachService {
     null,
   );
 
-  /** Neue Konversation, solange es keine gibt; die ID wählt der Client. */
+  /** Neue Konversation, solange keine gewählt ist; die ID wählt der Client. */
   private readonly fresh = signal(crypto.randomUUID());
+  /**
+   * Gewählte Konversation. Beim Öffnen der App leer: der Chat beginnt neu, frühere Gespräche stehen in der
+   * {@link history} (ADR 0123). Gesetzt beim Senden, beim Öffnen aus der Historie und beim Verfolgen eines Laufs.
+   */
+  private readonly selected = signal<string | null>(null);
   private readonly runState = signal<LiveRun | null>(null);
   private readonly noticeState = signal<CoachNotice | null>(null);
   private readonly needed = signal<ReadonlyMap<string, CoachActionNeeded>>(new Map());
@@ -229,10 +246,29 @@ export class CoachService {
   private quotaTimer?: ReturnType<typeof setTimeout>;
   private started = false;
 
-  /** Aktuelle Konversation: die zuletzt aktive im Spiegel, sonst die des verfolgten Laufs oder eine neue. */
-  readonly conversationId = computed(
-    () => this.conversations()[0]?.id ?? this.runState()?.conversationId ?? this.fresh(),
-  );
+  /** Aktuelle Konversation: die gewählte, sonst eine neue (ADR 0123). */
+  readonly conversationId = computed(() => this.selected() ?? this.fresh());
+
+  /** Chat-Historie: frühere Konversationen des Chats, zuletzt aktive zuerst (ohne Erstgespräche). */
+  readonly history = computed<CoachConversation[]>(() => {
+    const byConversation = new Map<string, ChatMessageRecord[]>();
+    for (const message of this.mirror() ?? []) {
+      const list = byConversation.get(message.conversationId);
+      if (list) list.push(message);
+      else byConversation.set(message.conversationId, [message]);
+    }
+    return this.conversations()
+      .map((conversation) => {
+        const messages = byConversation.get(conversation.id) ?? [];
+        return {
+          id: conversation.id,
+          title: conversationTitle(conversation, messages),
+          lastActivityAt: conversation.lastActivityAt,
+          messageCount: messages.length,
+        };
+      })
+      .filter((conversation) => conversation.messageCount > 0);
+  });
   readonly run = this.runState.asReadonly();
   readonly notice = this.noticeState.asReadonly();
   readonly actionsNeeded = this.needed.asReadonly();
@@ -370,6 +406,7 @@ export class CoachService {
     const content = text.trim();
     if (!content || content.length > COACH_MAX_TEXT || !this.canSend()) return false;
     const conversationId = this.conversationId();
+    this.selected.set(conversationId);
     this.sending.set(true);
     this.noticeState.set(null);
     this.unseenError.set(false);
@@ -380,6 +417,7 @@ export class CoachService {
           { text: content },
         ),
       );
+      this.selected.set(started.conversationId);
       this.resolveAction('quota');
       this.resolveAction('billing');
       if (options.quiet) this.quietRuns.add(started.runId);
@@ -426,7 +464,40 @@ export class CoachService {
     return question ? this.send(question.content) : false;
   }
 
-  /** „Chat leeren“ auf allen Geräten (#98); `false` bei Fehler. */
+  /** „Neuer Chat“: leerer Verlauf, die bisherige Konversation bleibt in der Historie. */
+  newConversation(): void {
+    if (this.selected() === null) return;
+    this.selected.set(null);
+    this.fresh.set(crypto.randomUUID());
+    this.noticeState.set(null);
+  }
+
+  /** Öffnet eine Konversation aus der Historie; weitere Fragen gehen in sie. */
+  openConversation(id: string): void {
+    if (this.selected() === id) return;
+    this.selected.set(id);
+    this.noticeState.set(null);
+  }
+
+  /** Löscht eine Konversation auf allen Geräten; war sie offen, beginnt ein neuer Chat. `false` bei Fehler. */
+  async deleteConversation(id: string): Promise<boolean> {
+    try {
+      await firstValueFrom(
+        this.http.delete<void>(`/api/ai/conversations/${encodeURIComponent(id)}`),
+      );
+    } catch (error) {
+      // Schon gelöscht (anderes Gerät): wie Erfolg
+      if (!(error instanceof HttpErrorResponse && error.status === 404)) {
+        this.noticeState.set({ kind: 'failed' });
+        return false;
+      }
+    }
+    if (this.selected() === id) this.newConversation();
+    await this.sync.sync().catch(() => undefined);
+    return true;
+  }
+
+  /** „Verlauf löschen“: alle Konversationen des Chats auf allen Geräten (#98); `false` bei Fehler. */
   async clear(): Promise<boolean> {
     try {
       await firstValueFrom(this.http.delete<void>('/api/ai/conversations'));
@@ -437,6 +508,7 @@ export class CoachService {
     this.connection?.abort();
     this.connection = null;
     this.forgetRun();
+    this.selected.set(null);
     this.fresh.set(crypto.randomUUID());
     this.noticeState.set(null);
     this.unseenError.set(false);
@@ -495,6 +567,8 @@ export class CoachService {
 
   private follow(run: Omit<StoredRun, 'profileId'>): void {
     this.connection?.abort();
+    // Eine noch laufende Antwort (Neuladen, anderes Gerät) zeigt ihre Konversation, solange keine gewählt ist
+    if (run.conversationId && this.selected() === null) this.selected.set(run.conversationId);
     this.runState.set({
       ...run,
       content: '',
@@ -614,7 +688,10 @@ export class CoachService {
       // „KI hat geantwortet · Chat öffnen“ über der Navigation (Push bei geschlossener App kommt vom Server)
       this.toasts.show(this.translate.instant('coach.toast.answered'), {
         actionLabel: this.translate.instant('coach.toast.open'),
-        action: () => void this.router.navigateByUrl('/coach'),
+        action: () => {
+          if (run.conversationId) this.openConversation(run.conversationId);
+          void this.router.navigateByUrl('/coach');
+        },
       });
     }
     void this.sync.sync().catch(() => undefined);
@@ -692,6 +769,20 @@ export class CoachService {
       Math.max(0, wait),
     );
   }
+}
+
+/** Titel für die Historie: der des Servers, sonst die erste eigene Nachricht in einer Zeile, gekürzt. */
+export function conversationTitle(
+  conversation: ConversationRecord,
+  messages: readonly ChatMessageRecord[],
+): string | null {
+  if (conversation.title?.trim()) return conversation.title.trim();
+  const first = messages.find((message) => message.role === 'user' && message.content?.trim());
+  if (!first) return null;
+  const line = first.content.replace(/\s+/g, ' ').trim();
+  return line.length > COACH_TITLE_LENGTH
+    ? `${line.slice(0, COACH_TITLE_LENGTH - 1).trimEnd()}…`
+    : line;
 }
 
 /** ID der Antwort eines Laufs; ohne bekannte ID (Lauf eines anderen Geräts) über `runId` im Spiegel. */

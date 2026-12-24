@@ -353,14 +353,28 @@ export class CoachChat {
     await this.router.navigate(ids.length === 1 ? ['/plans', ids[0]] : ['/plans']);
   }
 
-  protected async clear(): Promise<void> {
+  /** Chat-Historie (ADR 0123): Sheet erst beim Öffnen laden. */
+  protected async openHistory(): Promise<void> {
+    const { CoachHistorySheet } = await import('./coach-history-sheet');
+    const switched = await this.sheets.open<boolean>(CoachHistorySheet, {
+      label: this.translate.instant('coach.historySheet.title'),
+    }).result;
+    if (switched) {
+      this.stick = true;
+      this.readAloud.stop();
+      this.field()?.nativeElement.focus();
+    }
+  }
+
+  /** „Diesen Chat löschen“: die offene Konversation auf allen Geräten; danach beginnt ein neuer Chat. */
+  protected async deleteCurrent(): Promise<void> {
     const confirmed = await this.confirms.confirm({
-      title: this.translate.instant('coach.clear.title'),
-      message: this.translate.instant('coach.clear.message'),
-      confirmLabel: this.translate.instant('coach.clear.confirm'),
+      title: this.translate.instant('coach.deleteChat.title'),
+      message: this.translate.instant('coach.deleteChat.message'),
+      confirmLabel: this.translate.instant('coach.deleteChat.confirm'),
       danger: true,
     });
-    if (confirmed) await this.coach.clear();
+    if (confirmed) await this.coach.deleteConversation(this.coach.conversationId());
   }
 
   protected retry(message: CoachMessage): void {

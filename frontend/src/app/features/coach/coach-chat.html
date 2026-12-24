@@ -8,6 +8,29 @@
       {{ statusText() | translate: { position: position() } }}
     </p>
   </div>
+  @if (coach.history().length > 0 || messages().length > 0) {
+    <button
+      gpButton="icon"
+      type="button"
+      data-testid="coach-history-open"
+      [attr.aria-label]="'coach.historySheet.title' | translate"
+      (click)="openHistory()"
+    >
+      <gp-icon name="history" />
+    </button>
+  }
+  @if (messages().length > 0) {
+    <button
+      gpButton="icon"
+      type="button"
+      data-testid="coach-new-chat"
+      [disabled]="coach.active()"
+      [attr.aria-label]="'coach.newChat' | translate"
+      (click)="coach.newConversation()"
+    >
+      <gp-icon name="new-chat" />
+    </button>
+  }
   @if ((messages().length > 0 || readAloud.supported) && !locked()) {
     <button
       gpButton="icon"
@@ -47,8 +70,13 @@
       </button>
     }
     @if (messages().length > 0) {
-      <button gpMenuItem type="button" (triggered)="clear()">
-        {{ 'coach.clear.action' | translate }}
+      <button
+        gpMenuItem
+        type="button"
+        data-testid="coach-delete-chat"
+        (triggered)="deleteCurrent()"
+      >
+        {{ 'coach.deleteChat.action' | translate }}
       </button>
     }
     @if (debug.available()) {

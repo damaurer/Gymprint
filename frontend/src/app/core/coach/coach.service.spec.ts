@@ -473,8 +473,12 @@ describe('CoachService', () => {
       status: 'streaming',
       runId: 'r9',
     });
+    await db.records(CHAT_MESSAGE_ENTITY).put({
+      ...message('m1', 'user', 'Frage', '2026-11-27T07:00:00Z'),
+      conversationId: 'chat',
+    });
     await settle();
-    expect(context.coach.conversationId()).toBe('chat');
+    expect(context.coach.history().map((c) => c.id)).toEqual(['chat']);
     context.coach.start();
     await settle();
     expect(context.calls).toHaveLength(0);
@@ -492,6 +496,74 @@ describe('CoachService', () => {
     TestBed.inject(ConnectivityService).markUnreachable();
     expect(await offline.coach.send('Hallo')).toBe(false);
     offline.http.expectNone({ method: 'POST' });
+  });
+
+  it('starts with an empty chat on opening the app and keeps earlier ones in the history', async () => {
+    const context = setup();
+    await context.open();
+    const db = await context.store.database();
+    await db.records(CONVERSATION_ENTITY).bulkPut([
+      { id: 'c1', title: null, lastActivityAt: '2026-11-27T07:00:00Z', fieldClock: {} },
+      { id: 'c2', title: 'Rücken', lastActivityAt: '2026-11-26T07:00:00Z', fieldClock: {} },
+      { id: 'c3', title: null, lastActivityAt: '2026-11-28T07:00:00Z', fieldClock: {} },
+    ]);
+    await db.records(CHAT_MESSAGE_ENTITY).bulkPut([
+      message(
+        'u1',
+        'user',
+        `  Wie   trainiere\nich ${'sehr '.repeat(30)}Beine?`,
+        '2026-11-27T07:00:00Z',
+      ),
+      message('a1', 'assistant', 'So.', '2026-11-27T07:00:00.001Z'),
+      {
+        ...message('u2', 'user', 'Rückenübungen?', '2026-11-26T07:00:00Z'),
+        conversationId: 'c2',
+      },
+    ]);
+    await settle();
+    // Neu geöffnet: leerer Chat, frühere Konversationen in der Historie (ohne leere)
+    expect(context.coach.messages()).toEqual([]);
+    const history = context.coach.history();
+    expect(history.map((c) => c.id)).toEqual(['c1', 'c2']);
+    expect(history[0].title?.startsWith('Wie trainiere ich sehr')).toBe(true);
+    expect(history[0].title?.endsWith('…')).toBe(true);
+    expect(history[0].title?.length).toBe(80);
+    expect(history[0].messageCount).toBe(2);
+    expect(history[1].title).toBe('Rücken');
+
+    context.coach.openConversation('c1');
+    expect(context.coach.conversationId()).toBe('c1');
+    expect(context.coach.messages().map((m) => m.id)).toEqual(['u1', 'a1']);
+
+    // Weitere Fragen gehen in die geöffnete Konversation
+    context.responses.push(new FakeStream());
+    const sent = context.coach.send('Und Waden?');
+    const request = context.http.expectOne({ method: 'POST' });
+    expect(request.request.url).toBe('/api/ai/conversations/c1/messages');
+    request.flush(STARTED);
+    await sent;
+
+    context.coach.newConversation();
+    expect(context.coach.conversationId()).not.toBe('c1');
+    expect(context.coach.messages().map((m) => m.id)).toEqual([]);
+  });
+
+  it('deletes one conversation and starts anew when it was open', async () => {
+    const context = setup();
+    await context.open();
+    context.coach.openConversation('c1');
+    const deleted = context.coach.deleteConversation('c1');
+    context.http.expectOne({ method: 'DELETE', url: '/api/ai/conversations/c1' }).flush(null);
+    expect(await deleted).toBe(true);
+    expect(context.coach.conversationId()).not.toBe('c1');
+    expect(context.sync.sync).toHaveBeenCalled();
+
+    const failed = context.coach.deleteConversation('c2');
+    context.http
+      .expectOne({ method: 'DELETE', url: '/api/ai/conversations/c2' })
+      .flush({}, { status: 500, statusText: 'Error' });
+    expect(await failed).toBe(false);
+    expect(context.coach.notice()).toEqual({ kind: 'failed' });
   });
 
   it('clears the history on all devices', async () => {
