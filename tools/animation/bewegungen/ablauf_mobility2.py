@@ -1101,3 +1101,30 @@ mb_mv('ex-upward-stretch', _UWS,
        'Rumpf aufrecht, Fußballen am Platz.', 'Hohlkreuz.'),
       seq_of(_UWS_KEYS), {'cam': [0.0, -3.9, 1.50], 'target': [0.0, 0.0, 1.05], 'lens': 32},
       soll={'A': {'rumpf': (0, 3), 'ellbogenR': (0, 8)}, 'O': {'rumpf': (0, 3), 'ellbogenR': (0, 8)}, 'Weg': {'knoechelR': ('A', 'O', (0, None, 5))}})
+
+
+# ---------- #3227 Wall Slides ----------
+WSL_WAND = 0.165
+
+
+def wsd_pose(e):
+    e = round(e, 4)
+    p = SR['srh_stand']()
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        W0 = (S[0] + sx * 0.283, S[2] + 0.248)          # Handgelenk über dem Ellbogen, Oberarm waagrecht
+        W1 = (S[0] + sx * 0.195, S[2] + 0.488)
+        x, z = (a + (b - a) * e for a, b in zip(W0, W1))
+        p = aok_arm(p, sd, (x, WSL_WAND - 0.040, z), (sx * 0.04, 0.0, 1.0), (0.0, -1.0, 0.0), (sx * 1.0, 0.30, -0.9), bis=0.0)
+    return p
+
+
+_WSD, _WSD_KEYS = _updown(wsd_pose, 48, 0, 48)
+mb_mv('ex-wall-slides', _WSD,
+      ('Stand mit dem Rücken an der Wand; Oberarme waagrecht, Ellbogen 90°, Handrücken an der Wand.',
+       {'O': 'Die Arme sind an der Wand nach oben geglitten, Ellbogen fast gestreckt.',
+        'D77': 'Zurück, bis die Oberarme wieder waagrecht sind.'},
+       'Rücken und Handrücken an der Wand.', 'Hände lösen sich.'),
+      seq_of(_WSD_KEYS), {'cam': [-0.9, -3.4, 1.50], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+      props=[G.quader(-1.1, 1.1, WSL_WAND, WSL_WAND + 0.10, 0.0, 2.4)],
+      soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
