@@ -1278,3 +1278,48 @@ mv('ex-cable-seated-lateral-raise', _CSL,
    props=csl_props(),
    soll={'A': {'ellbogenR': (15, 2), 'knieR': (90, 3), 'rumpf': (0, 3)},
          'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 103), 'tol': 3}}})
+
+
+# ---------- #3255 Schulterzucken am Kabelzug ----------
+# Stand hüftbreit mit Blick zum Kabelturm (nach +x gedreht), Fußspitzen 20 cm vor dem Turm, Rolle tief (10 cm). Gerade
+# Stange 50 cm im Obergriff (Hände 38 cm auseinander) vor den Oberschenkeln, Arme gestreckt. Der Schultergürtel hebt sich
+# senkrecht 10 cm, die Stange steigt mit.
+CSH_GX = 0.19
+CSH_ROLLE = [0.42, 0.0, 0.10]
+
+
+def csh_pose(e):
+    from ablauf_carry import _grip
+    from lib import tilt
+    b = srh_stand()
+    y = OL['lb_hang_clear'](b, gx=CSH_GX)['BBy']
+    p = tilt(OL['lb_hang'](heben(b, [0.0, 0.0, 0.10 * e]), y, CSH_GX), gz=90.0)
+    p.update({'dx': p.get('dx', 0.0) - joint(p, 'footR')[0], 'dy': p.get('dy', 0.0) - (joint(p, 'footL')[1] + joint(p, 'footR')[1]) / 2})
+    a, c = _grip(p, 'L'), _grip(p, 'R')
+    p.update({'BB' + k: round((a[i] + c[i]) / 2, 4) for i, k in enumerate('xyz')})
+    return p
+
+
+def csh_props():
+    p = csh_pose(0.0)
+
+    def rel(a, x=0.0, z=0.0):
+        return {'at': 'p:BB', 'off': [x, a, z]}
+    return (G.mit_seil(G.kabelturm(CSH_ROLLE, 'links', rel(0.0, 0.02, -0.05), last=8),
+                       round(math.dist(CSH_ROLLE, [p['BBx'] + 0.02, 0.0, p['BBz'] - 0.05]), 4)) +
+            [G.rohr(rel(-0.25), rel(0.25), 0.014, G.METALL, 0.9), G.rohr(rel(-0.02), rel(0.02), 0.022, '#2A2E37'),
+             G.rohr(rel(0.0), rel(0.0, 0.02, -0.05), 0.008, '#2A2E37')])
+
+
+# Arme gestreckt, Blick nach +x: Handflächen zum Körper (Obergriff)
+griffseite.FLAECHE['cable-shrugs'] = lambda h, sg, t: [h[2], 0.0, -h[0]]
+_CSH, _CSH_KEYS = _updown(csh_pose, 19, 19, 34)
+mv('ex-cable-shrugs', _CSH,
+   ('Stand hüftbreit mit Blick zum Kabelturm, Fußspitzen 20 cm davor, Rolle tief; Knie locker, Rumpf aufrecht; gerade '
+    'Stange im Obergriff vor den Oberschenkeln, Arme gestreckt, Schultern tief.',
+    {'O': 'Hochziehen: Schultern steigen senkrecht zu den Ohren um 10 cm, Arme bleiben gestreckt; halten.',
+     'D65': 'Senken, bis die Schultern tief hängen.'},
+    'Arme gestreckt, Rumpf aufrecht.', 'Kreisen.'),
+   seq_of(_CSH_KEYS), {'cam': [-1.3, -3.1, 1.60], 'target': [0.25, 0.0, 1.00], 'lens': 32},
+   props=csh_props(),
+   soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}})

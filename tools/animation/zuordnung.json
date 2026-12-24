@@ -700,7 +700,7 @@
   "motion": "a-cable-shoulder-press"
  },
  "ex-cable-shrugs": {
-  "motion": "m-shrug-cable"
+  "motion": "a-cable-shrugs"
  },
  "ex-cable-tri-extension-external-rotation": {
   "motion": "m-cable-tri-er"
