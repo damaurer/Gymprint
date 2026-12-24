@@ -2745,3 +2745,54 @@ aok_mv('ex-elevated-prayer-stretch', _EPS,
        {'cam': [-2.9, -0.5, 0.60], 'target': [0.0, -0.15, 0.42], 'lens': 36, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, 0.15), 'y')] + G.flachbank(0.0, BCB_KANTE - 0.145, laengs='x'),
        soll={'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3088 Außenrotation sitzend mit Kurzhantel ----------
+# Sitz am Boden, Rumpf etwas zurückgelehnt, linke Hand auf dem linken Oberschenkel. Der rechte Ellbogen liegt auf dem aufgestellten Knie,
+# der Oberarm zeigt fast waagrecht nach vorn; der 90° gebeugte Unterarm dreht um den Oberarm von waagrecht vor dem Körper
+# (nach links) bis senkrecht.
+ERS_ELL = 0.090                                  # Ellbogengelenk über dem Kniegelenk
+
+
+def ers_sitz(lean):
+    """Rumpf, rechter Ellbogen und Kniegelenk bei senkrechtem Schienbein; der Ellbogen liegt auf dem Knie."""
+    import numpy as np
+    p = CX['body']((0.0, 0.0, 0.095), lean, head=-2.0)
+    H, lt, z = np.array(joint(p, 'thighR')), CX['_blen']('thighR'), 0.088 + CX['_blen']('shinR') - 1e-3
+    x = joint(p, 'upperarmR')[0]
+    K = np.array([x, H[1] - math.sqrt(lt ** 2 - (x - H[0]) ** 2 - (z - H[2]) ** 2), z])
+    return p, K + np.array([0.0, 0.015, ERS_ELL]), K
+
+
+ERS_LEAN = _bis(lambda x: math.dist(joint(ers_sitz(-x)[0], 'upperarmR'), ers_sitz(-x)[1]) - CX['_blen']('upperarmR'), 0.0, 30.0)
+
+
+def ers_pose(e):
+    import numpy as np
+    import armdrehung as A
+    p, E, K = ers_sitz(-ERS_LEAN)
+    p = aok_bein(p, 'R', (K[0], K[1], 0.088), (0.0, -0.3, 1.0))
+    p = mob_fuss(p, 'R', [0.0, -1.0, -0.15], [0.0, -0.15, -1.0])
+    H = joint(p, 'thighL')
+    p = aok_bein(p, 'L', (0.16, H[1] - 0.846, 0.075), (0.0, 0.0, 1.0), 12.0)
+    p = aok_arm(p, 'L', (0.115, -0.24, 0.175), (-0.15, -1.0, -0.15), (0.0, 0.0, -1.0), (1.0, 0.3, 0.0))
+    u = A._norm(E - np.array(joint(p, 'upperarmR')))
+    hoch = A._norm(np.array([0, 0, 1.0]) - u[2] * u)
+    w = math.radians(90.0 * e)
+    v = math.cos(w) * np.array([1.0, 0, 0]) + math.sin(w) * hoch            # Unterarm rechtwinklig zum Oberarm
+    v = A._norm(v - (v @ u) * u)
+    ziel = E + (CX['_blen']('forearmR') + 0.45 * CX['_blen']('handR')) * v
+    return aok_arm(p, 'R', ziel, v, math.sin(w) * np.array([1.0, 0, 0]) - math.cos(w) * hoch, u)
+
+
+_ERS, _ERS_KEYS = _updown(ers_pose, 36, 24, 36)
+aok_mv('ex-external-rotation-stretch', _ERS,
+       ('Sitz auf der Matte, rechtes Knie aufgestellt, linkes Bein gestreckt, linke Hand auf dem linken Oberschenkel; rechter '
+        'Ellbogen auf dem Knie, Oberarm fast waagrecht nach vorn, Ellbogen 90°, Unterarm waagrecht vor dem Körper, '
+        '2-kg-Kurzhantel im Neutralgriff.',
+        {'O': 'Der Unterarm dreht um den Oberarm nach oben, bis er senkrecht steht; kurz halten.',
+         'D88': 'Langsam zurück, bis der Unterarm wieder waagrecht ist.'},
+        'Ellbogen auf dem Knie, Rumpf.', 'Ellbogen rutscht.'),
+       seq_of(_ERS_KEYS), {'cam': [-2.75, -1.55, 0.95], 'target': [0.0, -0.15, 0.42], 'lens': 38, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.15), 'y')] + SR['srh_db']('R', 0.20, 0.05, 0.035),
+       soll={'A': {'ellbogenR': (90, 2)}, 'O': {'ellbogenR': (90, 2)}, 'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})

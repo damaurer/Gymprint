@@ -4,7 +4,7 @@ Slug `ex-external-rotation-stretch` · External Rotation Stretch · Muster `mobi
 
 ## Kurzbild
 
-Außenrotation sitzend mit Kurzhantel: rechter Ellbogen auf dem aufgestellten Knie, 90° gebeugt; Unterarm langsam nach hinten oben drehen, kurz halten, zurück.
+Außenrotation sitzend mit Kurzhantel: rechter Ellbogen auf dem aufgestellten Knie, 90° gebeugt; Unterarm aus der Waagrechten nach oben drehen, kurz halten, zurück.
 
 ## Gerät und Aufbau
 
@@ -12,11 +12,11 @@ eine [Kurzhantel](../geraete/kurzhantel.md) 2 kg; Matte.
 
 ## Ausgangsposition
 
-Sitz am Boden, rechtes Knie aufgestellt (Knie 55 cm); rechter Ellbogen liegt auf dem Knie, Oberarm waagrecht nach vorn, Unterarm zeigt nach vorn (Hantel 55 cm, 25 cm vor dem Knie).
+Sitz am Boden, Rumpf gut 10° zurückgelehnt; rechtes Knie aufgestellt (Kniegelenk 49 cm), linkes Bein gestreckt, linke Hand auf dem linken Oberschenkel. Der rechte Ellbogen liegt auf dem Knie (58 cm), Oberarm fast waagrecht nach vorn, Ellbogen 90°: Der Unterarm liegt waagrecht quer vor dem Körper und zeigt nach links (Hantel 58 cm, Neutralgriff).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Drehen (0,0–1,5 s):** Unterarm dreht nach oben hinten bis senkrecht (Hantel 80 cm).
+1. **Drehen (0,0–1,5 s):** Unterarm dreht um die Achse des Oberarms nach oben bis senkrecht (Hantel 89 cm).
 2. **Halten (1,5–2,5 s).**
 3. **Zurück (2,5–4,0 s).**
 
@@ -24,11 +24,11 @@ Sitz am Boden, rechtes Knie aufgestellt (Knie 55 cm); rechter Ellbogen liegt auf
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 55 cm, vorn | 80 cm, über dem Ellbogen | Viertelkreis nach oben |
+| Hantel | 58 cm, links vor dem Körper | 89 cm, über dem Ellbogen | Viertelkreis nach oben |
 
 ## Bleibt ruhig
 
-Ellbogen auf dem Knie.
+Ellbogen auf dem Knie, Ellbogenwinkel 90°, Rumpf.
 
 ## Nicht zeigen
 
@@ -36,4 +36,4 @@ Ellbogen rutscht.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Von rechts, 30° nach vorn, Höhe 95 cm (der Unterarm dreht quer zum Körper).
