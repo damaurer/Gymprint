@@ -3545,3 +3545,40 @@ aok_mv('ex-hip-circles', _H3106,
        seq_of(_H3106_KEYS), {'cam': [-2.5, -2.5, 1.00], 'target': [0.0, 0.0, 0.90], 'lens': 34},
        soll={'A': {'knieR': (10, 4), 'fussabstand': 40, 'rumpf': (0, 2)}, 'M': {'becken': (0, 0, None)},
              'Weg': {'hueftR': ('R18', 'R36', (0, 16, 0)), 'schulterR': ('R18', 'R36', (0, 0, 0))}})
+
+
+# ---------- #3107 Hüftbeugerdehnung, #3108 kniend ----------
+# Halbkniestand: rechtes Knie auf der Matte, linkes Sprunggelenk 45 cm davor (Knie 90°). Das Becken kippt 10° zurück und
+# schiebt 10 cm vor; der Oberschenkel dreht dabei um das rechte Knie, die Hüftgelenke sinken von 50 auf 49 cm.
+H3107_KNIE, H3107_FUSS = (-0.09, 0.0, 0.05), (0.09, -0.45, 0.088)
+
+
+def h3107_pose(e):
+    from lib import torso
+    e = round(e, 4)
+    t = dict(torso(-10.0 * e, spine=-3.0 * e, chest=0.0, head=0.0), upperchest=0.0, neck=0.0, dx=0.0, dy=0.0, dz=0.0)
+    m = [(joint(t, 'thighL')[i] + joint(t, 'thighR')[i]) / 2 for i in range(3)]
+    hy = -0.10 * e
+    p = dict(t, dx=-m[0], dy=hy - m[1], dz=H3107_KNIE[2] + math.sqrt(CX['_blen']('thighR') ** 2 - hy * hy) - m[2])
+    H, fuss = joint(p, 'thighR'), [H3107_KNIE[0], CX['_blen']('shinR'), 0.05]
+    p = aok_bein(p, 'R', fuss, (0.0, -1.0, -1.0))
+    d = [H3107_KNIE[i] - H[i] for i in range(3)]
+    p['thighR'] = p['thighR'] if math.dist(joint(p, 'shinR'), H3107_KNIE) < 0.01 else dir_to('thighR', d)
+    p = mob_fuss(p, 'R', [0.0, 1.0, -0.12], [0.0, 0.0, 1.0])
+    p = aok_bein(p, 'L', H3107_FUSS, (0.0, -1.0, 0.4))
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    return LU['hands_on_hips'](p)
+
+
+H3107_CAM = {'cam': [-3.2, -0.2, 0.80], 'target': [0.0, -0.1, 0.60], 'lens': 34, 'knoechel': (0.05, 0.03)}
+H3107_SOLL = {'A': {'knieL': (90, 4), 'becken': (None, 0, 50)}, 'O': {'knieL': (105, 4), 'rumpf': (0, 5)},
+              'Weg': {'hueftR': ('A', 'O', (0, 10, -1)), 'knieR': ('A', 'O', (0, 0, 0))}}
+_H3107, _H3107_KEYS = mob_halten(h3107_pose)
+aok_mv('ex-hip-flexor-stretch', _H3107,
+       ('Halbkniestand: rechtes Knie auf der Matte unter der Hüfte, linker Fuß flach davor (Sprunggelenk 45 cm), linkes Knie '
+        '90°; Rumpf aufrecht, Hände in den Hüften.',
+        {'U21': 'Das rechte Gesäß spannt an, das Becken rollt ein und schiebt nach vorn.',
+         'O': 'Hüfte 10 cm vor dem rechten Knie; halten, Dehnung vorn an der rechten Hüfte.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Oberkörper aufrecht, linker Fuß flach.', 'Hohlkreuz.'),
+       seq_of(_H3107_KEYS), H3107_CAM, props=[G.matte((0.0, 0.0), 'y')], soll=H3107_SOLL)
