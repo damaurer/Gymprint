@@ -6890,12 +6890,12 @@
       "webm": "clip-d43a5b38-0f676a96.webm"
     },
     "ex-narrow-stance-leg-press": {
-      "bytes": 20938,
-      "durationMs": 2250,
-      "poster": "clip-a6c5ad4e-b48ed3f4.webp",
+      "bytes": 52278,
+      "durationMs": 4000,
+      "poster": "clip-5557dbb6-690e56a3.webp",
       "size": 480,
-      "video": "clip-a6c5ad4e-e59b3116.mp4",
-      "webm": "clip-a6c5ad4e-93d3a8a6.webm"
+      "video": "clip-5557dbb6-c67ec156.mp4",
+      "webm": "clip-5557dbb6-db038b96.webm"
     },
     "ex-narrow-stance-squats": {
       "bytes": 64366,
@@ -7242,12 +7242,12 @@
       "webm": "clip-f2875594-f6eb61e6.webm"
     },
     "ex-one-arm-overhead-kettlebell-squats": {
-      "bytes": 41790,
-      "durationMs": 2250,
-      "poster": "clip-35ac48ca-56decc88.webp",
+      "bytes": 65391,
+      "durationMs": 4583,
+      "poster": "clip-cb66024b-83870d53.webp",
       "size": 480,
-      "video": "clip-35ac48ca-a34ad989.mp4",
-      "webm": "clip-35ac48ca-40bd810f.webm"
+      "video": "clip-cb66024b-b5a6311c.mp4",
+      "webm": "clip-cb66024b-564751c4.webm"
     },
     "ex-one-arm-pronated-dumbbell-triceps-extension": {
       "bytes": 16048,
@@ -7314,12 +7314,12 @@
       "webm": "clip-efd68747-13277d6f.webm"
     },
     "ex-one-leg-barbell-squat": {
-      "bytes": 29564,
-      "durationMs": 2250,
-      "poster": "clip-e381e3e6-d05c5613.webp",
+      "bytes": 72838,
+      "durationMs": 4000,
+      "poster": "clip-0073b931-2971b898.webp",
       "size": 480,
-      "video": "clip-e381e3e6-1a2071ca.mp4",
-      "webm": "clip-e381e3e6-25721064.webm"
+      "video": "clip-0073b931-4a35898e.mp4",
+      "webm": "clip-0073b931-93ad4de9.webm"
     },
     "ex-one-legged-cable-kickback": {
       "bytes": 27873,
@@ -7418,12 +7418,12 @@
       "webm": "clip-5551d319-87dad077.webm"
     },
     "ex-overhead-squat": {
-      "bytes": 46924,
-      "durationMs": 2250,
-      "poster": "clip-32b435e3-276dd750.webp",
+      "bytes": 60024,
+      "durationMs": 4417,
+      "poster": "clip-5c51c3c9-13732c1f.webp",
       "size": 480,
-      "video": "clip-32b435e3-8b09997d.mp4",
-      "webm": "clip-32b435e3-25e4c245.webm"
+      "video": "clip-5c51c3c9-39b1bf2d.mp4",
+      "webm": "clip-5c51c3c9-eb5f226d.webm"
     },
     "ex-overhead-stretch": {
       "bytes": 32456,
@@ -9370,12 +9370,12 @@
       "webm": "clip-c4d21850-48d7aa31.webm"
     },
     "ex-shrimp-squad": {
-      "bytes": 41799,
-      "durationMs": 2250,
-      "poster": "clip-0e270bbe-ffbe07f8.webp",
+      "bytes": 75553,
+      "durationMs": 4000,
+      "poster": "clip-fe408eaf-8303b779.webp",
       "size": 480,
-      "video": "clip-0e270bbe-4316eb27.mp4",
-      "webm": "clip-0e270bbe-dd864948.webm"
+      "video": "clip-fe408eaf-f1066f57.mp4",
+      "webm": "clip-fe408eaf-10c2217f.webm"
     },
     "ex-shrug": {
       "bytes": 24114,
@@ -9706,12 +9706,12 @@
       "webm": "clip-341233ff-622a67d0.webm"
     },
     "ex-single-leg-high-box-squat": {
-      "bytes": 37269,
-      "durationMs": 2500,
-      "poster": "clip-600a10f3-16bb9bfb.webp",
+      "bytes": 59868,
+      "durationMs": 4000,
+      "poster": "clip-3ea63430-241477ca.webp",
       "size": 480,
-      "video": "clip-600a10f3-89b6c5c8.mp4",
-      "webm": "clip-600a10f3-da40cf19.webm"
+      "video": "clip-3ea63430-42fa3f72.mp4",
+      "webm": "clip-3ea63430-d4cdb47c.webm"
     },
     "ex-single-leg-hop-progression": {
       "bytes": 88224,
@@ -9738,12 +9738,12 @@
       "webm": "clip-b03bc96b-597aae77.webm"
     },
     "ex-single-leg-leg-press": {
-      "bytes": 19057,
-      "durationMs": 2250,
-      "poster": "clip-95173be5-b0f4a455.webp",
+      "bytes": 55044,
+      "durationMs": 4000,
+      "poster": "clip-3f61dfd5-718e4720.webp",
       "size": 480,
-      "video": "clip-95173be5-175fee3f.mp4",
-      "webm": "clip-95173be5-2293f011.webm"
+      "video": "clip-3f61dfd5-19c4c8b4.mp4",
+      "webm": "clip-3f61dfd5-efb95373.webm"
     },
     "ex-single-leg-lunge-with-kettlebell": {
       "bytes": 31991,
