@@ -33,6 +33,14 @@ FREI = {}
 SCHWUNG = re.compile(r'jog|running|run-|walk|treadmill|sprint|stair|skat|skip|march|bound|hop|leap|jump|knees|bronco|claw|cone|kick')
 FAUST = re.compile(r'bag-training|bag-thrust|punch')   # geschlossene, leere Fäuste
 WECHSEL = {'man-maker', 'devil-press'}                   # die Hantel dreht sich unterwegs in der Hand um (haende.py, griffwechsel)
+# Hände, die neben dem Griff schweben: an den nächsten Griff legen
+GREIFT = {'legpress', 'leg-presses-narrow', 'leg-presses-wide', 'narrow-stance-leg-press', 'single-leg-leg-press',
+          'single-leg-side-glute-press', 'leg-press-calf-raise', 'leg-press-toe-press', 'calf-press-on-the-leg-press-machine',
+          'seated-calf', 'sitting-calf-raises', 'glute-kickback-machine', 'recumbent-bike', 'step-mill', 'yoke-walk',
+          'band-hip-adductions', 'bw-calfraise', 'calf-raise-on-a-dumbbell', 'calf-raises-leg', 'calf-raises-one-legged'}
+# senkrechte Hantel zwischen beiden Händen am oberen Kopf: Höhe der Griffmitte über dessen Unterkante, Richtung der Hand
+WIEGE = {'goblet': (0.0, (-0.1, -0.25, 1.0)), 'plie-dumbbell-squat': None,
+         'vertical-swing': None}                         # None: Finger unter dem Kopf um den Griff gekrümmt
 LOSE = set()                                             # Übungen, deren Gurte die Hand nicht umschließt (Schlaufe)
 NENN = {0: 15.0, 90: 80.0, 180: 150.0}                   # Drehung des Unterarms bei gestrecktem Arm
 BEREICH = (-20.0, 200.0)                                 # so weit dreht ein Arm aus dem Untergriff
@@ -193,6 +201,74 @@ def beruehrt(m, p, r, sd, schwung=False):
     return min(best, key=lambda e: e[0])[1:]
 
 
+def _arm_an(p, sd, griff, h):
+    """Pose mit der Griffmitte der Hand bei griff und der Hand in Richtung h; der Ellbogen bleibt in seiner Ebene."""
+    r = fk(p, A.ROOT0)
+    S, E = (np.array(r['upperarm' + sd][i]) for i in (0, 1))
+    l1, l2, l3 = (np.linalg.norm(np.subtract(*r[b + sd][:2])) for b in ('upperarm', 'forearm', 'hand'))
+    d = griff - 0.45 * l3 * h - S
+    weite = min(np.linalg.norm(d), (l1 + l2) * 0.999)
+    d = A._norm(d)
+    W, x = S + weite * d, (l1 ** 2 - l2 ** 2 + weite ** 2) / (2 * weite)
+    seit = _quer(E - S, d)
+    if np.linalg.norm(seit) < 0.02:                      # fast gestreckt: Ellbogen nach hinten unten
+        seit = _quer(np.array([0.0, 0.5, -1.0]), d)
+    E = S + x * d + np.sqrt(max(0.0, l1 ** 2 - x ** 2)) * A._norm(seit)
+    return dict(p, **{n: A._lage(n, A._norm(v), A._mit(np.array([0, 0, -1.0]), A._norm(v), np.array([0, -1.0, 0])))
+                      for n, v in (('upperarm' + sd, E - S), ('forearm' + sd, W - E), ('hand' + sd, h))})
+
+
+def _heranfuehren(m, slug):
+    """Hände, die in der Bewegung neben ihrem Griff schweben, an den Griff legen (GREIFT) bzw. außen an den oberen
+    Hantelkopf (WIEGE), damit haende.py sie dort schließt."""
+    if slug not in GREIFT and slug not in WIEGE:
+        return m
+    posen = {}
+    for n, p in m['poses'].items():
+        r = fk(p, A.ROOT0)
+        for sd in 'LR':
+            sx, g, h = (1 if sd == 'L' else -1), A.griffpunkt(r, sd), A._norm(np.subtract(r['hand' + sd][1], r['hand' + sd][0]))
+            if slug in WIEGE and WIEGE[slug] is None:
+                p = dict(p, **{'faust' + sd: 0.6})
+                continue
+            if slug in WIEGE:
+                unten, richtung = WIEGE[slug]
+                kopf = max((q for q in m['props'] if q['t'] == 'line' and q['r'] > 0.05), key=lambda q: q['to']['off'][2])
+                a = G._welt(kopf['from'], p, r)
+                ziel = a + np.array([sx * (kopf['r'] + 0.02), 0.0, unten])
+                p = _arm_an(p, sd, ziel, A._norm(np.array([sx * richtung[0], *richtung[1:]])))
+                p['faust' + sd] = 0.45
+                continue
+            nah = []
+            for q in m['props']:
+                if q['t'] != 'line' or q.get('frei') or not 0.009 <= q['r'] <= 0.045:
+                    continue
+                a, b = (G._welt(q[e], p, r) for e in ('from', 'to'))
+                if a is None or b is None or np.linalg.norm(b - a) < 0.09:
+                    continue
+                d, lang = A._norm(b - a), np.linalg.norm(b - a)
+                t = float(np.clip((g - a) @ d, 0.045, lang - 0.045))
+                nah.append((np.linalg.norm(a + t * d - g), t, a, d, lang))
+            weite, t, a, d, lang = min(nah, key=lambda x: x[0], default=(1.0, 0.0, None, None, 0.0))
+            if weite > 0.10:
+                continue
+            quer, laengs = _quer(h, d), h @ d
+            if np.linalg.norm(quer) < 0.5:               # Hand liegt längs des Griffs: von oben darüber
+                quer = _quer(np.array([0, 0, -1.0]), d)
+            h = A._norm(A._norm(quer) + 0.25 * np.sign(laengs) * min(1.0, abs(laengs) * 2) * d)
+            S, L = np.array(r['upperarm' + sd][0]), {k: np.linalg.norm(np.subtract(*r[k + sd][:2])) for k in ('upperarm', 'forearm', 'hand')}
+
+            def fehlt(x):                                # was dem gestreckten Arm bis zum Griff fehlt
+                return max(0.0, np.linalg.norm(a + x * d - 0.45 * L['hand'] * h - S) - 0.995 * (L['upperarm'] + L['forearm']))
+            stellen = np.linspace(0.045, lang - 0.045, 60) if fehlt(t) else [t]
+            t = min(stellen, key=lambda x: 10 * fehlt(x) + abs(x - t))
+            if fehlt(t) > 0.002:                         # Hand in Verlängerung des Arms reicht weiter
+                h = A._norm(a + t * d - S)
+            p = _arm_an(p, sd, a + t * d, h)
+        posen[n] = p
+    return {**m, 'poses': posen, **({'fang': max(0.035, m.get('fang') or 0)} if slug in GREIFT else {})}
+
+
 def _glaetten(m, namen, dirs, rahmen, sg, palm, wie):
     """Hände ohne festen Griff drehen ruhig: Winkel gegen die Neutrallage über die Zeit geglättet; Boden, Gerät und Ball
     halten am stärksten fest, der eigene Körper weniger, die freie Hand folgt."""
@@ -240,6 +316,7 @@ def _beugeseiten(namen, dirs, beug):
 def richten(mid, m):
     """Neue Bewegung mit gerichteten Armen und ein Bericht je Hand: {Seite: [(Pose, Beugung, Winkel, Art)]}."""
     namen, slug = reihe(m), mid[2:]
+    m = _heranfuehren(m, slug)
     neu = {n: dict(p) for n, p in m['poses'].items()}
     props, bericht = [dict(q) for q in m['props']], {}
     if slug in LOSE:
