@@ -11074,12 +11074,12 @@
       "webm": "clip-495c07f3-4d391b24.webm"
     },
     "ex-superman": {
-      "bytes": 31485,
-      "durationMs": 2917,
-      "poster": "clip-eea009da-ff4b8e88.webp",
+      "bytes": 34059,
+      "durationMs": 3000,
+      "poster": "clip-e8abee6f-8a0653f7.webp",
       "size": 480,
-      "video": "clip-eea009da-dcb0e946.mp4",
-      "webm": "clip-eea009da-ab205c85.webm"
+      "video": "clip-e8abee6f-caa2c79d.mp4",
+      "webm": "clip-e8abee6f-2ba80467.webm"
     },
     "ex-supine-chest-throw": {
       "bytes": 21039,
@@ -11650,12 +11650,12 @@
       "webm": "clip-7cb89461-4094954a.webm"
     },
     "ex-unilateral-hip-thrust": {
-      "bytes": 25584,
-      "durationMs": 2417,
-      "poster": "clip-67ae53de-18f2575e.webp",
+      "bytes": 64455,
+      "durationMs": 3208,
+      "poster": "clip-91433a50-ce884bdd.webp",
       "size": 480,
-      "video": "clip-67ae53de-fc06acde.mp4",
-      "webm": "clip-67ae53de-38df7558.webm"
+      "video": "clip-91433a50-0cffc3a5.mp4",
+      "webm": "clip-91433a50-cdd4c4ea.webm"
     },
     "ex-unilateral-lunges": {
       "bytes": 20720,
@@ -11874,12 +11874,12 @@
       "webm": "clip-fc573bed-9548b116.webm"
     },
     "ex-weighted-ball-hyperextension": {
-      "bytes": 35563,
-      "durationMs": 3000,
-      "poster": "clip-16011fdc-dfba8145.webp",
+      "bytes": 52043,
+      "durationMs": 3417,
+      "poster": "clip-5c872026-0bc5e397.webp",
       "size": 480,
-      "video": "clip-16011fdc-a4798bcb.mp4",
-      "webm": "clip-16011fdc-41638a13.webm"
+      "video": "clip-5c872026-8fdcc072.mp4",
+      "webm": "clip-5c872026-e4f4d2dd.webm"
     },
     "ex-weighted-ball-side-bend": {
       "bytes": 114430,
@@ -12034,12 +12034,12 @@
       "webm": "clip-ffbae81b-1cc8b6be.webm"
     },
     "ex-wide-stance-stiff-legs": {
-      "bytes": 56716,
-      "durationMs": 2333,
-      "poster": "clip-69930f83-0277fd62.webp",
+      "bytes": 91903,
+      "durationMs": 4167,
+      "poster": "clip-63e86d93-b2d0a8c0.webp",
       "size": 480,
-      "video": "clip-69930f83-2f1443b8.mp4",
-      "webm": "clip-69930f83-5533975a.webm"
+      "video": "clip-63e86d93-8efd6b72.mp4",
+      "webm": "clip-63e86d93-d0b238fd.webm"
     },
     "ex-wind-sprints": {
       "bytes": 47116,
