@@ -4000,7 +4000,7 @@
   "motion": "m-quad-elevated"
  },
  "ex-standing-front-barbell-raise-over-head": {
-  "motion": "m-front-raise-overhead"
+  "motion": "a-standing-front-barbell-raise-over-head"
  },
  "ex-standing-gastrocnemius-calf-stretch": {
   "motion": "m-gastro-step-toe"

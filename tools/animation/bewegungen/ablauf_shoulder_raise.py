@@ -4529,3 +4529,34 @@ mv('ex-standing-dumbbell-upright-row', _SDU,
    soll={'A': {'ellbogenR': (0, 6), 'griffR': {'xyz': (-21.5, None, 85), 'tol': 2}},
          'O': {'griffR': {'xyz': (-21.5, None, 125), 'tol': 1}, 'griffL': {'xyz': (21.5, None, 125), 'tol': 1},
                'rumpf': (2, 3)}})
+
+
+# ---------- #3341 Frontheben mit Langhantel über den Kopf ----------
+# Stand hüftbreit, 15-kg-Stange im Obergriff 48 cm. Die gestreckten Arme gehen im Halbkreis nach vorn oben von knapp vor den
+# Oberschenkeln (15° vor der Senkrechten) bis über den Kopf (172°); ab Schulterhöhe hebt der Schultergürtel 4 cm mit.
+SFB_W, SFB_R, SFB_HUB = (15.0, 172.0), 0.6085, 0.04
+
+
+def sfb_pose(e):
+    from ablauf_carry import _grip
+    w = SFB_W[0] + (SFB_W[1] - SFB_W[0]) * round(e, 4)
+    p = heben(srh_stand(), [0.0, 0.0, SFB_HUB * max(0.0, w - 90.0) / (SFB_W[1] - 90.0)])
+    p = srv_arme(p, w, FRL_GX, r=SFB_R, aussen=0.8)
+    a, b = _grip(p, 'L'), _grip(p, 'R')
+    return dict(p, **{'BB' + c: round((a[i] + b[i]) / 2, 4) for i, c in enumerate('xyz')})
+
+
+_SFB, _SFB_KEYS = _updown(sfb_pose, 34, 5, 48)
+griffseite.FLAECHE['standing-front-barbell-raise-over-head'] = srv_flaeche
+mv('ex-standing-front-barbell-raise-over-head', _SFB,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Langhantel (15 kg) im Obergriff 48 cm vor den '
+    'Oberschenkeln, Arme gestreckt.',
+    {'O': 'Heben: Arme gestreckt im Halbkreis nach vorn oben, bis die Stange über dem Kopf ist (209 cm); kurz halten.',
+     'D82': 'Langsam auf demselben Weg senken, bis die Stange wieder vor den Oberschenkeln ist.'},
+    'Rumpf.',
+    'Hohlkreuz.'),
+   seq_of(_SFB_KEYS), {'cam': [-3.7, -2.0, 1.40], 'target': [0.0, -0.20, 1.10], 'lens': 32},
+   props=G.langhantel('BB', scheibe=None),
+   soll={'A': {'ellbogenR': (5, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-24, None, 86), 'tol': 3}},
+         'O': {'ellbogenR': (5, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-24, None, 209), 'tol': 3},
+               'griffL': {'xyz': (24, None, 209), 'tol': 3}}})
