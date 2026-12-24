@@ -3299,3 +3299,56 @@ mv('ex-one-arm-kettlebell-military-press-to-the-side', _KMS,
    props=OL['kb_rack_props']('R', OL['KB_YELLOW']),
    soll={'R': {'griffR': {'xyz': (None, None, 141), 'tol': 3}},
          'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 197), 'tol': 3}}})
+
+
+# ---------- #3395 Einarmiger Kettlebell-Para-Press ----------
+# Stand wie #3380 (kbp_rack ohne Rack), rechte Kettlebell 16 kg. Start in der W-Haltung: Oberarm waagrecht zur Seite
+# (Ellbogen 4 cm vor der Schulterachse), Ellbogen 90°, Unterarm senkrecht, Kugel hinten auf dem Unterarm. Drücken: die
+# Faust steigt und wandert nach innen über die Schulter, bis der Arm neben dem Ohr gestreckt ist (Griff 205 cm);
+# zurück, bis der Oberarm wieder waagrecht ist. Linke Hand hängt locker.
+def kpp_ball(q, side):
+    from lib import fk
+    e, w = fk(q, ROOT0)['forearm' + side]
+    f = [w[i] - e[i] for i in range(3)]
+    n = math.sqrt(sum(v * v for v in f))
+    c = [w[i] - 0.09 * f[i] / n + (0.11 if i == 1 else 0.0) for i in range(3)]
+    return dict(q, **{'KB' + side + k: c[i] for i, k in enumerate('xyz')})
+
+
+def kpp_w(p, side='R'):
+    """W-Haltung: Oberarm waagrecht zur Seite, Ellbogen 90°, Unterarm senkrecht."""
+    from lib import _blen
+    sx = 1 if side == 'L' else -1
+    S = joint(p, 'upperarm' + side)
+    l1 = _blen('upperarm' + side)
+    l2 = _blen('forearm' + side) + 0.45 * _blen('hand' + side)
+    g = [S[0] + sx * l1, S[1] - 0.04, S[2] + l2]
+    return kpp_ball(OL['arm_exact'](p, side, g, [sx * 1.0, 0.1, -0.2]), side)
+
+
+def kpp_at(e):
+    """e = 0 W-Haltung, 1 Arm gestreckt über der Schulter (Griff 3 cm außen); Faust auf gerader Linie."""
+    p = OL['st_body'](AKP_KNEE, 0.0, AKP_X, AKP_OUT)
+    if e <= 0:
+        return kpp_w(p)
+    W = OL['_grip'](kpp_w(p), 'R')
+    T = OL['_grip'](OL['kb_up_arm'](p, 'R', 0.70), 'R')
+    g = [W[i] + (T[i] - W[i]) * e for i in range(3)]
+    return kpp_ball(OL['arm_exact'](p, 'R', g, [-1.0, 0.1, -0.2]), 'R')
+
+
+_KPP, _KPP_KEYS = _updown(kpp_at, 24, 7, 41)
+mv('ex-one-arm-kettlebell-para-press', _KPP,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; rechte Kettlebell 16 kg in der '
+    'W-Haltung: Oberarm waagrecht zur Seite, Ellbogen 90°, Unterarm senkrecht, Faust 173 cm, Handfläche nach vorn, '
+    'Kugel hinten auf dem Unterarm; linke Hand locker.',
+    {'U10': 'Drücken: die Faust steigt und wandert dabei nach innen über die Schulter.',
+     'O': 'Arm gestreckt neben dem Ohr, Griff 205 cm.',
+     'D47': 'Langsam zurück, bis der Oberarm wieder waagrecht zur Seite steht (1,7 s).'},
+    'Rumpf, Beine, linke Hand.',
+    'Ellbogen sinkt unter die Schulter; Seitneigen.'),
+   seq_of(_KPP_KEYS),
+   {'cam': [-0.5, -3.4, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=OL['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'A': {'ellbogenR': (90, 4)},
+         'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
