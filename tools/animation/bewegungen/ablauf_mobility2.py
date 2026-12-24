@@ -671,3 +671,42 @@ mb_mv('ex-sphinx', _SPX,
        'Becken und Beine am Boden, Hände.', 'Schultern sinken ein.'),
       seq_of(_SPX_KEYS), {'cam': [-3.1, 0.0, 0.50], 'target': [0.0, 0.0, 0.25], 'lens': 34}, ground='floor',
       props=[G.matte((0.0, 0.20), 'y')], soll={'O': {'ellbogenR': (90, 6), 'ellbogenL': (90, 6)}})
+
+
+# ---------- #3200 Wirbelsäulendehnung im Drehsitz ----------
+def sps_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.10), 0.0, head=0.0)
+    p = mb_sitzbein(p, 'L', 0.09)
+    p = aok_bein(p, 'R', (0.235, -0.44, 0.088), (-0.25, -0.2, 1.0))
+    p['footR'] = dir_to('footR', [0.10, -0.98, -0.148])
+    for n, k in (('spine', 0.33), ('chest', 0.7), ('upperchest', 1.0), ('neck', 1.1), ('head', 1.2), ('clavL', 1.0), ('clavR', 1.0)):
+        p = turn(p, [n], -60.0 * e * k, 'z')
+    K, S = np.array(joint(p, 'shinR')), np.array(joint(p, 'upperarmL'))
+
+    def ell(z):                                       # Ellbogen außen neben dem Knie
+        return np.array([K[0] - 0.090, K[1] - 0.05, z])
+    z1 = _bis(lambda z: CX['_blen']('upperarmL') - math.dist(S, ell(z)), S[2] - 0.29, S[2] - 0.02) if e > 0.5 else K[2] - 0.05
+    q = aok_arm(p, 'L', K + [0.045, -0.055, 0.075], [-0.9, -0.35, -0.25], (0.0, 0.35, -1.0), (1.0, 0.2, -0.5))   # Hand auf dem Knie
+    E0, W0 = np.array(joint(q, 'forearmL')), np.array(joint(q, 'handL'))
+    ziel = mb_mische(E0 - S, ell(z1) - S, mb_weich(e / 0.95))
+    v = mb_mische(W0 - E0, np.array(joint(p, 'thighR')) - K + [-0.10, 0.0, 0.0], mb_weich(e / 0.95))
+    p = mb_ellbogen(p, 'L', S + ziel, v, mb_mische([-0.5, 0.2, -0.6], [1.0, 0.3, 0.0], mb_weich(e / 0.95)))
+    S = joint(p, 'upperarmR')
+    g = (1 - e) * np.array([-0.30, 0.13, 0.045]) + e * np.array([-0.10, 0.33, 0.045]) + np.array([0, 0, 0.05 * math.sin(math.pi * e)])
+    return aok_arm(p, 'R', g, [-0.5 + 0.2 * e, 0.8, -0.1], (0.0, 0.0, -1.0), (-0.4, 1.0, 0.1), bis=0.0)
+
+
+_SPS, _SPS_KEYS = mob_halten(sps_pose)
+mb_mv('ex-spinal-stretch', _SPS,
+      ('Sitz auf der Matte, linkes Bein gestreckt, rechter Fuß außen neben dem linken Knie; linke Hand am rechten Knie, rechte Hand '
+       'neben dem Gesäß.',
+       {'U21': 'Der Oberkörper dreht nach rechts, die rechte Hand setzt hinter dem Gesäß auf.',
+        'O': 'Schultern 60° nach rechts gedreht, linker Ellbogen außen am rechten Knie, Blick nach rechts; halten.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Rücken aufrecht, Beine.', 'Rundrücken.'),
+      seq_of(_SPS_KEYS), {'cam': [-0.5, -3.0, 0.95], 'target': [0.0, -0.1, 0.42], 'lens': 34, 'knoechel': (0.07, 0.03)},
+      props=[G.matte((0.0, -0.40), 'y')],
+      soll={'A': {'knieL': (2, 4), 'rumpf': (0, 3)}, 'O': {'knieL': (2, 4), 'rumpf': (0, 4)}, 'Weg': {'knieR': ('A', 'O', (0, 0, 0))}})
