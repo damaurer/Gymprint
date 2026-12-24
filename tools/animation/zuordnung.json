@@ -2208,7 +2208,7 @@
   "motion": "a-landmine-180s"
  },
  "ex-landmine-linear-jammer": {
-  "motion": "m-jammer-two"
+  "motion": "a-landmine-linear-jammer"
  },
  "ex-landmine-press": {
   "motion": "m-landmine-press"

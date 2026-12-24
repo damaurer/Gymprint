@@ -2601,3 +2601,187 @@ mv('ex-kreis-press-dumbbell', _KRP,
    props=krp_props(),
    soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4)}, 'T': {'ellbogenR': (0, 4)},
          'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4)}})
+
+
+# ---------- #3388 Landmine Linear Jammer ----------
+# Landmine vor der Figur, Langhantel mit 20-kg-Scheibe; am Hülsenende ein V-Griff (zwei parallele Griffe 15 cm, 15 cm
+# auseinander, Neutralgriff, Streben zur Öse über der Hülse), Griffmitte 5 cm unter der Stangenachse. Öse 2,17 m vom
+# Drehpunkt (Stangenende 3 cm dahinter). Stand, Sprunggelenke 40 cm auseinander, Knie 8°; Griffe an den Schultern
+# (138 cm). Dip: Knie 50°, Hüfte zurück, Rumpf 8° vor; explosiv: Beine strecken, Fersen 5 cm hoch, Körper 10° nach vorn
+# in einer Linie, Arme gestreckt; die Griffe laufen auf der Kugel um den Drehpunkt bis 178 cm.
+LLJ_X, LLJ_OUT = 0.20, 15.0
+LLJ_EYE = 2.17                          # Öse des V-Griffs auf der Hülse, Abstand zum Drehpunkt
+LLJ_DROP = 0.05                         # Griffmitte unter der Stangenachse
+LLJ_HALF = 0.075                        # Griffe 15 cm auseinander, je 15 cm lang
+LLJ_G0 = (-0.24, 1.38)                  # Griffmitte am Anfang (y, z)
+LLJ_TOPZ = 1.78
+LLJ_START = (8.0, 0.0, None, 0.0)       # Knie, Rumpf, Becken hinten, Fersen
+LLJ_DIP = (50.0, 8.0, 0.08, 0.0)
+LLJ_TOP = (3.0, 10.0)
+
+
+def llj_unit(v):
+    n = math.sqrt(sum(c * c for c in v))
+    return [c / n for c in v]
+
+
+def llj_frame(E, P):
+    """Stangenrichtung u (vom Drehpunkt zur Öse) und Normale n (senkrecht dazu, nach oben)."""
+    u = llj_unit([E[i] - P[i] for i in range(3)])
+    return u, [0.0, -u[2], u[1]]
+
+
+def llj_pivot():
+    """Drehpunkt 5 cm über dem Boden, so dass die Öse über der Anfangsgriffmitte im Abstand LLJ_EYE liegt."""
+    gy, gz = LLJ_G0
+
+    def eye(py):
+        P = [0.0, py, 0.05]
+        u = llj_unit([0.0, gy - py, gz - 0.05])
+        for _ in range(20):
+            n = [0.0, -u[2], u[1]]
+            E = [0.0, gy + LLJ_DROP * n[1], gz + LLJ_DROP * n[2]]
+            u = llj_unit([E[i] - P[i] for i in range(3)])
+        return E
+    lo, hi = -3.0, -1.0
+    for _ in range(60):
+        m = (lo + hi) / 2
+        if math.dist(eye(m), [0.0, m, 0.05]) > LLJ_EYE:
+            lo = m
+        else:
+            hi = m
+    return [0.0, (lo + hi) / 2, 0.05]
+
+
+LLJ_P = llj_pivot()
+
+
+def llj_eye(gz):
+    """Öse auf der Kugel um den Drehpunkt, Griffmitte auf Höhe gz."""
+    P = LLJ_P
+    lo, hi = 0.0, LLJ_EYE
+    for _ in range(60):          # Abstand nach hinten (y) der Öse vom Drehpunkt
+        h = (lo + hi) / 2
+        E = [0.0, P[1] + h, P[2] + math.sqrt(max(LLJ_EYE ** 2 - h * h, 0.0))]
+        if E[2] - LLJ_DROP * llj_frame(E, P)[1][2] > gz:
+            lo = h
+        else:
+            hi = h
+    return E
+
+
+def llj_grip(E):
+    n = llj_frame(E, LLJ_P)[1]
+    return [E[i] - LLJ_DROP * n[i] for i in range(3)]
+
+
+def llj_body(knee, lean, hy, heel):
+    return OL['st_body'](knee, lean, LLJ_X, LLJ_OUT, hy=hy, heel=heel)
+
+
+def llj_arms(p, E):
+    u, n = llj_frame(E, LLJ_P)
+    g = llj_grip(E)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [g[0] + sx * LLJ_HALF, g[1], g[2]], [sx * 0.35, 0.10, -1.0])
+        p = HPR['dbb_grip'](p, sd, want=tuple(u), palm=(-sx, 0.0, 0.0))
+    p = HP['lm_points'](p, E, LLJ_P)
+    for nm, r in (('LJF', LLJ_EYE - 0.12), ('LJE', LLJ_EYE)):
+        p.update({nm + ax: LLJ_P[i] + r * u[i] for i, ax in enumerate('xyz')})
+    return p
+
+
+def llj_top_body():
+    """Oberste Lage: Körper 10° vor, Becken so weit vor, dass die gestreckten Arme die Griffe auf 178 cm erreichen."""
+    E = llj_eye(LLJ_TOPZ)
+    g = llj_grip(E)
+    T = [g[0] - LLJ_HALF, g[1], g[2]]
+    L = CA['_arm_len']('R') - 2e-4
+    lo, hi = -0.40, 0.20
+    for _ in range(50):
+        hy = (lo + hi) / 2
+        S = joint(llj_body(LLJ_TOP[0], LLJ_TOP[1], hy, 0.05), 'upperarmR')
+        if math.dist(S, T) > L:
+            hi = hy
+        else:
+            lo = hy
+    return (LLJ_TOP[0], LLJ_TOP[1], lo, 0.05), E
+
+
+LLJ_TOPB, LLJ_TOPE = llj_top_body()
+
+
+def llj_at(body, gz):
+    return llj_arms(llj_body(*body), llj_eye(gz))
+
+
+def llj_poses():
+    s0 = llj_body(*LLJ_START)
+    dz = joint(llj_body(*LLJ_DIP), 'upperarmR')[2] - joint(s0, 'upperarmR')[2]
+    z0, zd = LLJ_G0[1], LLJ_G0[1] + dz
+    hy0 = 0.14 * LLJ_START[1] / 45.0
+
+    def mix(t, e):
+        a, b = (LLJ_START[0], LLJ_START[1], hy0, 0.0), (LLJ_DIP if t == 'd' else LLJ_TOPB)
+        return tuple(a[i] + (b[i] - a[i]) * e for i in range(4))
+
+    def drive(e):              # vom Dip nach oben: Beine zuerst, Arme strecken am Ende
+        b = tuple(LLJ_DIP[i] + (LLJ_TOPB[i] - LLJ_DIP[i]) * min(1.0, 1.25 * e) for i in range(4))
+        return llj_at(b, zd + (LLJ_TOPZ - zd) * e ** 1.4)
+
+    keys = [(0, 'A', llj_at(mix('d', 0.0), z0))]
+    for f in (4, 8):
+        e = 0.5 - 0.5 * math.cos(math.pi * f / 12)
+        keys.append((f, 'S%d' % f, llj_at(mix('d', e), z0 + (zd - z0) * e)))
+    keys.append((12, 'D', llj_at(LLJ_DIP, zd)))
+    for f in (14, 16, 18, 20):
+        keys.append((f, 'X%d' % f, drive((f - 12) / 10)))
+    keys.append((22, 'O', llj_at(LLJ_TOPB, LLJ_TOPZ)))
+    for f in (28, 34, 40, 46, 52):
+        e = 0.5 + 0.5 * math.cos(math.pi * (f - 22) / 36)
+        keys.append((f, 'R%d' % f, llj_at(mix('t', e), z0 + (LLJ_TOPZ - z0) * e)))
+    return timed(keys, 58)
+
+
+def llj_props():
+    """V-Griff: zwei Griffrollen starr in den Fäusten, Streben von beiden Enden zur Hülse über LJF und LJE."""
+    from lib import _skeleton
+    from ablauf_lib import on
+    out = []
+    for sd in 'LR':
+        sk = _skeleton()['hand' + sd]
+        h = [sk['m'][i][3] for i in range(3)]
+        g = [h[i] + 0.45 * (sk['tail'][i] - h[i]) for i in range(3)]
+        ax = [sk['m'][i][2] for i in range(3)]
+        a = on('hand' + sd, [g[i] - LLJ_SIGN[sd] * LLJ_HALF * ax[i] for i in range(3)])   # Ende zum Drehpunkt
+        b = on('hand' + sd, [g[i] + LLJ_SIGN[sd] * LLJ_HALF * ax[i] for i in range(3)])
+        out += [G.rohr(a, b, 0.016, '#2A2E37'), G.rohr(a, 'p:LJF', 0.010, G.METALL, 0.8),
+                G.rohr(b, 'p:LJE', 0.010, G.METALL, 0.8)]
+    return out + [G.rohr('p:LJF', 'p:LJE', 0.033, '#2A2E37', 0.4)]
+
+
+def llj_sign(p):
+    """+1, wenn die Achse Zeigefinger → kleiner Finger vom Drehpunkt weg zeigt."""
+    u = llj_frame([p['LJE' + a] for a in 'xyz'], LLJ_P)[0]
+    return {sd: 1 if sum(a * b for a, b in zip(HPR['dbb_axis'](p, sd), u)) > 0 else -1 for sd in 'LR'}
+
+
+_LLJ, _LLJ_KEYS = llj_poses()
+LLJ_SIGN = llj_sign(_LLJ['A'])
+mv('ex-landmine-linear-jammer', _LLJ,
+   ('Landmine 196 cm vor der Figur (Drehpunkt 5 cm über dem Boden), Langhantel mit 20-kg-Scheibe, am Hülsenende ein '
+    'V-Griff (zwei parallele Griffe 15 cm auseinander, Neutralgriff). Athletischer Stand, Sprunggelenke 40 cm '
+    'auseinander, Knie 8°, Blick zur Landmine; Griffe an den Schultern (138 cm, 24 cm vor dem Becken), Ellbogen unten.',
+    {'D': 'Dip: Knie 50°, Hüfte zurück, Rumpf 8° vor; Griffe sinken mit den Schultern auf 128 cm.',
+     'X18': 'Explosiv: Beine strecken, Fersen heben 5 cm, die Arme drücken das Stangenende im Bogen um die Landmine '
+            'nach vorn oben.',
+     'O': 'Körper 10° nach vorn in einer Linie, Arme gestreckt; Griffe 178 cm, 40 cm weiter vorn als am Anfang.',
+     'R40': 'Langsam zurück: Fersen ab, Stange im Bogen zurück an die Schultern.'},
+    'Rücken gerade.',
+    'Rundrücken.'),
+   seq_of(_LLJ_KEYS),
+   {'cam': [-3.6, -0.9, 1.30], 'target': [0.0, -0.75, 1.00], 'lens': 28},
+   props=G.landmine(tuple(LLJ_P), scheibe=HP['LM_PLATE']) + llj_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 138), 'tol': 3}, 'knieR': (8, 3)},
+         'D': {'knieR': (50, 3), 'griffR': {'xyz': (None, None, 128), 'tol': 3}},
+         'O': {'ellbogenR': (0, 5), 'griffR': {'xyz': (None, 64, 178), 'tol': 3}}})
