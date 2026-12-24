@@ -12,18 +12,20 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Vierfüßlerstand.
+Vierfüßlerstand: Hände unter den Schultern, Knie unter der Hüfte.
 
 ## Ablauf (ein Durchgang je Seite 6,0 s)
 
-1. **Kreise vorwärts (0,0–3,0 s):** rechtes Knie hebt seitlich bis Hüfthöhe, zieht nach vorn, unten, hinten.
-2. **Rückwärts (3,0–6,0 s).**
+1. **Heben (0,0–0,75 s):** rechtes Knie hebt 90° gebeugt seitlich bis knapp unter Hüfthöhe (45 cm).
+2. **Kreis vorwärts (0,75–3,0 s):** Knie zieht nach vorn, unten, hinten und wieder nach oben.
+3. **Kreis rückwärts (3,0–5,25 s):** derselbe Kreis andersherum.
+4. **Senken (5,25–6,0 s):** Knie zurück unter die Hüfte.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | Boden, unter der Hüfte | Kreis 40 cm | Kreis neben dem Körper |
+| Rechtes Knie | Boden, unter der Hüfte | Kreis Ø 40 cm, Höhe 45 bis 12 cm | Kreis neben dem Körper (Mitte bei 58° Abspreizung) |
 
 ## Bleibt ruhig
 

@@ -3445,3 +3445,54 @@ h3103_mv('ex-head-turns', (0.0, 0.0, -1.0), 25.0, 45.0,
           {'OR': 'Kopf 70° nach rechts gedreht; halten.', 'M': 'Zurück zur Mitte.',
            'OL': 'Kopf 70° nach links gedreht; halten, danach zur Mitte.'},
           'Schultern.', 'Kopf neigt.'))
+
+
+# ---------- #3105 Hüftkreisen im Vierfüßlerstand ----------
+# Vierfüßlerstand; das rechte Knie hebt 90° gebeugt seitlich fast bis Hüfthöhe und zieht dann einen Kreis von 40 cm um die
+# Mitte bei 58° Abspreizung: erst nach vorn, unten, hinten, danach andersherum.
+H3105_MITTE, H3105_WEIT = 58.0, 26.0
+
+
+def h3105_pose(heben, w):
+    """heben: 0 Knie am Boden, 1 auf dem Kreis; w: Winkel auf dem Kreis (0 oben, 90° vorn)."""
+    import numpy as np
+    p = kbk_pose(0.0)
+    if heben < 1.0:
+        a = math.radians(3.0 + (H3105_MITTE + H3105_WEIT - 3.0) * heben)
+        t = np.array([-math.sin(a), 0.0, -math.cos(a)])
+    else:
+        m, r = math.radians(H3105_MITTE), math.radians(H3105_WEIT)
+        c, oben = np.array([-math.sin(m), 0.0, -math.cos(m)]), np.array([-math.cos(m), 0.0, math.sin(m)])
+        t = math.cos(r) * c + math.sin(r) * (math.cos(w) * oben + math.sin(w) * np.array([0.0, -1.0, 0.0]))
+    if heben <= 0.0:
+        return p
+    s_ = np.array([0.0, 1.0, 0.0]) - t[1] * t
+    s_ /= np.linalg.norm(s_)
+    H = np.array(joint(p, 'thighR'))
+    p = aok_bein(p, 'R', list(H + CX['_blen']('thighR') * t + CX['_blen']('shinR') * s_), list(t))
+    return mob_fuss(p, 'R', s_ + 0.12 * t, -t)
+
+
+def h3105_keys():
+    def k(f, n):
+        return 0.5 - 0.5 * math.cos(math.pi * f / n)
+    keys = [(f, 'A' if f == 0 else 'H%d' % f, h3105_pose(k(f, 18), 0.0)) for f in range(0, 18, 3)]
+    keys += [(18 + f, 'V%d' % f, h3105_pose(1.0, 2 * math.pi * k(f, 54))) for f in range(0, 54, 3)]
+    keys += [(72 + f, 'R%d' % f, h3105_pose(1.0, -2 * math.pi * k(f, 54))) for f in range(0, 55, 3)]
+    keys += [(126 + f, 'D%d' % f, h3105_pose(1.0 - k(f, 18), 0.0)) for f in range(3, 18, 3)]
+    return timed(keys, 144)
+
+
+_H3105, _H3105_KEYS = h3105_keys()
+aok_mv('ex-hip-circles-prone', _H3105,
+       ('Vierfüßlerstand auf der Matte: Hände unter den Schultern, Knie unter der Hüfte.',
+        {'V0': 'Das rechte Knie ist 90° gebeugt seitlich bis knapp unter Hüfthöhe gehoben.',
+         'V27': 'Kreis vorwärts: Das Knie zieht nach vorn, unten und hinten wieder nach oben (Ø 40 cm).',
+         'R27': 'Derselbe Kreis rückwärts.',
+         'D9': 'Knie zurück unter die Hüfte.'},
+        'Hände, Rumpf, Becken gerade.', 'Becken kippt.'),
+       seq_of(_H3105_KEYS),
+       {'cam': [-2.3, 2.2, 0.80], 'target': [-0.1, -0.1, 0.38], 'lens': 34, 'knoechel': (0.05, 0.03)}, ground='clamp',
+       props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': {'knieR': (90, 4)}, 'V0': {'knieR': (90, 2), 'abduktionR': (84, 5)}, 'V27': {'knieR': (90, 2)},
+             'Weg': {'knieR': ('V0', 'V27', (None, 0, -33))}})

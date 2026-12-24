@@ -1793,10 +1793,10 @@
   "motion": "a-hip-abduction-cable"
  },
  "ex-hip-circles": {
-  "motion": "m-hip-circles"
+  "motion": "a-hip-circles"
  },
  "ex-hip-circles-prone": {
-  "motion": "m-hip-circle-quad"
+  "motion": "a-hip-circles-prone"
  },
  "ex-hip-crossover": {
   "motion": "a-hip-crossover"
@@ -1808,7 +1808,7 @@
   "motion": "a-hip-flexion-with-band"
  },
  "ex-hip-flexor-stretch": {
-  "motion": "m-kneel-hip-flexor"
+  "motion": "a-hip-flexor-stretch"
  },
  "ex-hip-hinge": {
   "motion": "a-hip-hinge"
@@ -1826,7 +1826,7 @@
   "motion": "a-hip-thrust-machine"
  },
  "ex-hipflex": {
-  "motion": "m-kneel-hip-flexor"
+  "motion": "a-hipflex"
  },
  "ex-hipthrust": {
   "motion": "a-hipthrust"
@@ -1835,7 +1835,7 @@
   "motion": "a-hollowhold"
  },
  "ex-horizontal-shoulder-flexion-stretch": {
-  "motion": "m-wall-chest-turn"
+  "motion": "a-horizontal-shoulder-flexion-stretch"
  },
  "ex-horse-stance-side-splits": {
   "motion": "a-horse-stance-side-splits"
@@ -1844,7 +1844,7 @@
   "motion": "a-hspu"
  },
  "ex-hug-a-ball": {
-  "motion": "m-hug-ball"
+  "motion": "a-hug-a-ball"
  },
  "ex-hug-knees-to-chest": {
   "motion": "m-knees-to-chest"
