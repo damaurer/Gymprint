@@ -326,3 +326,74 @@ mv('ex-arnold-shoulder-press', _ASP,
    props=asp_props(_ASP_P),
    soll={'A': {'griffR': {'xyz': (None, None, 125), 'tol': 3}, 'knieR': (90, 3)},
          'O': {'ellbogenR': (10, 3), 'ellbogenL': (10, 3)}})
+
+
+# ---------- #3358 Arnold Press ----------
+# Hantelbank Lehne 85° (wie ex-seated-cable-chest-fly), zwei 12-kg-Kurzhanteln (34 cm). Unten vor dem Gesicht, Hantelachse
+# quer, Handflächen zum Gesicht, Ellbogen vor dem Körper; beim Drücken schwenken die Ellbogen nach außen, die Unterarme
+# drehen 180°, oben Handflächen nach vorn, Arme gestreckt über den Schultern.
+ARN_LEN, ARN_HEAD, ARN_RHEAD = 0.34, 0.10, 0.06
+ARN_LOW_X = 0.02 + ARN_LEN / 2           # innere Köpfe 4 cm auseinander
+ARN_LOW_Z, ARN_LOW_Y = 1.25, -0.30
+ARN_TOP_X = 0.20                         # innere Köpfe oben 6 cm auseinander
+ARN_ELBOW_X = 0.13
+_ARN_P = CX['sit85']()
+
+
+def arn_top(sd):
+    sx = 1 if sd == 'L' else -1
+    S = joint(_ARN_P, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    dx, dy = sx * ARN_TOP_X - S[0], -0.02 - S[1]
+    return [sx * ARN_TOP_X, -0.02, S[2] + math.sqrt(L * L - dx * dx - dy * dy)]
+
+
+def arn_arm(p, sd, e):
+    """e = 0 unten (vor dem Gesicht), 1 oben (gestreckt)."""
+    sx = 1 if sd == 'L' else -1
+    top = arn_top(sd)
+    c = 0.5 - 0.5 * math.cos(math.pi * e)
+    x = ARN_LOW_X + (ARN_TOP_X - ARN_LOW_X) * c + 0.06 * math.sin(math.pi * e)
+    t = [sx * x, ARN_LOW_Y + (top[1] - ARN_LOW_Y) * min(1.0, 1.4 * c), ARN_LOW_Z + (top[2] - ARN_LOW_Z) * c]
+    S = joint(p, 'upperarm' + sd)
+    a = math.pi / 2 * min(1.0, 1.5 * c)                    # Ellbogen: vorn → seitlich
+    if e == 0:
+        pole = [sx * ARN_ELBOW_X - S[0], -1.0, -0.9]
+    else:
+        pole = [sx * math.sin(a) + (1 - math.sin(a)) * (sx * ARN_ELBOW_X - S[0]), -math.cos(a), -0.9 * math.cos(a) - 0.2]
+    p = CA['arm_exact'](p, sd, t, pole)
+    r = math.pi * c                                        # Handfläche: zum Gesicht → außen → vorn
+    palm = (sx * math.sin(r), math.cos(r), 0.0)
+    want = (abs(math.cos(r)), math.sin(r), 0.0) if abs(math.cos(r)) > 0.05 else (0.0, 1.0, 0.0)
+    return HPR['dbb_grip'](p, sd, want, palm)
+
+
+def arn_pose(e):
+    e = round(e, 4)
+    p = _ARN_P
+    for sd in 'LR':
+        p = arn_arm(p, sd, e)
+    return p
+
+
+def arn_props():
+    out = G.hantelbank(85, 15, (0.0, 0.44))
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=ARN_LEN, head=ARN_HEAD, r_head=ARN_RHEAD)
+    return out
+
+
+_ARN, _ARN_KEYS = _updown(arn_pose, 34, 7, 45)
+mv('ex-arnold', _ARN,
+   ('Sitz auf der Hantelbank (Lehne 85°, Sitz 15°), Rücken an der Lehne, Füße flach, Knie 90°; zwei Kurzhanteln '
+    '(12 kg, 34 cm) vor dem Gesicht auf Kinnhöhe (Griffmitten 125 cm, 38 cm auseinander, 25 cm vor den '
+    'Schultergelenken), Hantelachse quer, Handflächen zum Gesicht; Ellbogen vor dem Körper, 34 cm auseinander, '
+    'Unterarme senkrecht.',
+    {'O': 'Öffnen und Drücken: Ellbogen schwenken nach außen, Unterarme drehen 180°, Handflächen nach vorn; Hanteln '
+          'steigen 125 → 165 cm bis über die Schultern, Arme gestreckt, Griffmitten 40 cm auseinander.',
+     'O2': 'Oben kurz halten.',
+     'D': 'Zurück: Hanteln senken, Ellbogen schwenken nach vorn, Handflächen drehen zum Gesicht.'},
+    'Rücken an der Lehne, Beine.', 'Gesäß im Sitz, Füße am Boden.'),
+   seq_of(_ARN_KEYS), {'cam': [-1.6, -2.77, 1.30], 'target': [0.0, -0.10, 1.10], 'lens': 32},
+   props=arn_props(),
+   soll={'A': {'ellbogenR': (114, 4), 'rumpf': (-5, 2)}, 'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3)}})
