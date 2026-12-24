@@ -3011,3 +3011,40 @@ aok_mv('ex-foam-roller-upper-back', _FRU,
        seq_of(_FRU_KEYS), {'cam': [-3.1, -0.9, 0.60], 'target': [0.0, -0.10, 0.24], 'lens': 38},
        props=[G.matte((0.0, 0.0), laengs='y')] + csm_rolle(), ground='clamp',
        soll={'A': {'knieR': (57, 6)}, 'O': {'knieR': (115, 6)}, 'Weg': {'hueftR': ('A', 'O', (0, 30, 0))}})
+
+
+# ---------- #3094 Fußsohle auf der Massagekugel ----------
+# Sitz auf dem Stuhl, rechte Sohle waagrecht auf der Kugel (Ø 8 cm). Der Fuß zieht 30 cm zurück; die Kugel rollt halb so
+# weit mit und wandert 15 cm von der Ferse bis zum Zehenballen.
+FSM_R, FSM_Y = 0.04, -0.63
+
+
+def fsm_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = CX['seated_upright'](0.45, 0.12, 4.0)
+    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
+    y = FSM_Y + 0.30 * e
+    p = aok_bein(p, 'R', (-0.12, y, 0.088 + 2 * FSM_R), (0.0, -1.0, 0.6))
+    for sd in 'LR':
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    for sd, sx in (('L', 1), ('R', -1)):
+        H, K = (np.array(joint(p, n + sd)) for n in ('thigh', 'shin'))
+        t = (K - H) / np.linalg.norm(K - H)
+        oben = np.array([0.0, 0.0, 1.0]) - t[2] * t
+        oben /= np.linalg.norm(oben)
+        p = aok_arm(p, sd, H + 0.72 * (K - H) + 0.078 * oben, t - 0.10 * oben, -oben, (sx * 0.8, 1.0, -0.3))
+    by = y + 0.01 - 0.15 * e
+    return dict(p, Bx=-0.125, By=round(by, 4), Bz=FSM_R)
+
+
+_FSM, _FSM_KEYS = _updown(fsm_pose, 48, 0, 48)
+aok_mv('ex-foot-smr', _FSM,
+       ('Aufrechter Sitz auf dem Stuhl, linker Fuß flach; rechte Ferse auf der Massagekugel, Sohle waagrecht, leichter Druck '
+        'nach unten; Hände auf den Oberschenkeln.',
+        {'O': 'Der Fuß zieht zurück, die Kugel wandert unter der Sohle bis zum Zehenballen.',
+         'D77': 'Der Fuß schiebt vor, bis die Kugel wieder unter der Ferse liegt.'},
+        'Rumpf, Hände und linker Fuß.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_FSM_KEYS), {'cam': [-2.8, -1.1, 0.50], 'target': [0.0, -0.25, 0.55], 'lens': 40},
+       props=G.stuhl_vorn((0.0, 0.17)) + [{'t': 'ball', 'r': FSM_R, 'pt': 'B', 'color': '#D9622B'}],
+       soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'Weg': {'knoechelR': ('A', 'O', (0, -30, 0))}})
