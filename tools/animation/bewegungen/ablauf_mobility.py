@@ -2551,3 +2551,52 @@ aok_mv('ex-downward-dog', _DWD,
        seq_of(_DWD_KEYS), {'cam': [-3.4, 0.0, 0.70], 'target': [0.0, 0.0, 0.48], 'lens': 40, 'knoechel': (0.05, 0.03)},
        ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
        soll={'A': {'knieR': (110, 6), 'ellbogenR': (0, 9)}, 'O': {'knieR': (0, 6), 'knieL': (0, 6), 'ellbogenR': (0, 12)}})
+
+
+# ---------- #3083 Dynamische Rückendehnung ----------
+# Stand 40 cm breit, Arme über dem Kopf. Der Rücken rollt vom Kopf her ab, die gestreckten Arme schwingen in großem Bogen nach
+# vorn unten zwischen den Beinen hindurch bis 20 cm hinter die Fersen; die Hüfte weicht dabei nach hinten aus.
+DYB_ENDE = (82.0, 106.0, 132.0, 143.0, 156.0, 164.0)         # Becken, Lende, Brust, obere Brust, Hals, Kopf
+DYB_HAND = (0.065, 0.27, 0.22)                               # Griffmitte am Umkehrpunkt
+
+
+def dyb_pose(e):
+    import numpy as np
+    from lib import torso
+    e = round(e, 4)
+    v = [min(1.0, e * f) for f in (1.0, 1.0, 1.06, 1.1, 1.16, 1.2)]
+    a = [x * f for x, f in zip(DYB_ENDE, v)]
+
+    def rumpf(z):
+        p = dict(torso(a[0], spine=a[1], chest=a[2], head=a[5]), upperchest=a[3], neck=a[4], dx=0.0, dy=0.0, dz=0.0)
+        m = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+        p = dict(p, dx=-m[0], dy=0.14 * e - m[1], dz=z - m[2])
+        for sd, sx in (('L', 1), ('R', -1)):
+            p = aok_bein(p, sd, (sx * 0.20, 0.0, 0.088), (sx * 0.12, -1.0, 0.0))
+            p['foot' + sd] = dir_to('foot' + sd, [sx * 0.12, -0.982, -0.148])
+        return p
+    import messung
+    p = rumpf(_bis(lambda z: messung.winkel(rumpf(z), ROOT0)[0]['knieR'] - (15.0 + 15.0 * e), 0.6, 0.94))
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        q = np.array([sx * DYB_HAND[0], DYB_HAND[1], DYB_HAND[2]]) - S
+        voll = CA['_arm_len'](sd) - 1e-4
+        ende = math.degrees(math.atan2(q[1], -q[2]))                 # 0 = unten, positiv hinten, −180 = oben
+        w = math.radians(-176.0 + (ende + 176.0) * e)
+        x = q[0] / np.linalg.norm(q) * e + sx * 0.10 * (1 - e)
+        d = np.array([x, math.sin(w) * math.sqrt(1 - x * x), -math.cos(w) * math.sqrt(1 - x * x)])
+        quer = np.cross([1.0, 0, 0], d)
+        p = aok_arm(p, sd, S + d * voll, d, (-sx * 1.0, 0.0, 0.0), -quer)
+    return p
+
+
+_DYB, _DYB_KEYS = _updown(dyb_pose, 34, 0, 38)
+aok_mv('ex-dynamic-back-stretch', _DYB,
+       ('Stand, Füße 40 cm auseinander, Knie 15°, Arme gestreckt über dem Kopf.',
+        {'U21': 'Der Rücken rollt vom Kopf her ab, die Arme schwingen gestreckt nach vorn unten.',
+         'O': 'Rücken rund, Knie 30°, Hände zwischen den Beinen 20 cm hinter den Fersen.',
+         'D58': 'Wirbel für Wirbel aufrollen, bis die Arme wieder über dem Kopf sind.'},
+        'Füße.', 'Schwung ohne Kontrolle.'),
+       seq_of(_DYB_KEYS), {'cam': [-3.9, -0.5, 1.00], 'target': [0.0, -0.10, 1.00], 'lens': 32},
+       soll={'A': {'knieR': (15, 2), 'ellbogenR': (0, 3), 'fussabstand': (40, 1), 'rumpf': (0, 3)},
+             'O': {'knieR': (30, 2), 'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, -27, 22), 'tol': 6}}})
