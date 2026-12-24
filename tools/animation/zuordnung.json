@@ -958,7 +958,7 @@
   "motion": "m-pullover-db"
  },
  "ex-cross-body-cable-y-raise": {
-  "motion": "m-cross-body-y"
+  "motion": "a-cross-body-cable-y-raise"
  },
  "ex-cross-body-crunch": {
   "motion": "a-cross-body-crunch"

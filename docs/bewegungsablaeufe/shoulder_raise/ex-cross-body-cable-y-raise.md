@@ -8,15 +8,18 @@ Y-Heben quer am Kabelzug: seitlich zur tiefen Rolle, Griff in der fernen Hand vo
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle tief; [Einhandgriff](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle tief und 28 cm vor der Schulterlinie, damit das Seil vor dem Körper frei
+läuft; [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Stand mit der linken Seite 40 cm neben dem Turm; rechte Hand hält den Griff vor der linken Hüfte.
+Stand mit der linken Seite 40 cm neben dem Turm; rechte Hand hält den Griff mit gestrecktem Arm 25 cm
+vor der linken Hüfte (95 cm), Handfläche zum Körper; linker Arm hängt.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Heben (0,0–1,0 s):** diagonal nach rechts oben bis 180 cm.
+1. **Heben (0,0–1,0 s):** diagonal nach rechts oben bis 180 cm, Arm gestreckt, die Hand dreht auf dem Weg, bis der
+   Daumen oben ist.
 2. **Oben (1,0–1,4 s).**
 3. **Zurück (1,4–3,4 s).**
 
@@ -24,7 +27,7 @@ Stand mit der linken Seite 40 cm neben dem Turm; rechte Hand hält den Griff vor
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | vor der linken Hüfte | 180 cm, rechts außen | Diagonale |
+| Griff | vor der linken Hüfte, 95 cm | 180 cm, 57 cm rechts der Mitte | Diagonale |
 
 ## Bleibt ruhig
 

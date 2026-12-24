@@ -1458,3 +1458,49 @@ mv('ex-chest-supported-rear-delt-raise', _CSD,
    seq_of(_CSD_KEYS), {'cam': [-3.5, -0.35, 1.00], 'target': [0.0, -0.25, 0.70], 'lens': 32},
    props=HP['ics_props'](30)[:-1] + srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (60, 4)}, 'O': {'ellbogenR': (0, 3), 'rumpf': (60, 4)}})
+
+
+# ---------- #3259 Y-Heben quer am Kabelzug ----------
+# Linke Seite 40 cm neben dem Kabelturm, Rolle tief (17 cm) und 28 cm vor der Schulterlinie, Einhandgriff in der fernen
+# rechten Hand. Der gestreckte Arm führt den Griff wie beim Schwertziehen von vor der linken Hüfte schräg vor dem Körper
+# nach rechts oben außen (180 cm); unten zeigt die Handfläche zum Körper, oben nach vorn innen (Daumen oben).
+XYR_ROLLE = [0.60, -0.28, 0.17]
+XYR_X, XYR_Y, XYR_AUS = 0.08, -0.25, 35.0
+
+
+def xyr_dirs(p):
+    S, L = joint(p, 'upperarmR'), CA['_arm_len']('R')
+    x, y = XYR_X - S[0], XYR_Y - S[1]
+    h = 1.80 - S[2]
+    q, w = math.sqrt(L * L - h * h), math.radians(XYR_AUS)
+    return CX['_norm']([x, y, -math.sqrt(L * L - x * x - y * y)]), CX['_norm']([-q * math.cos(w), -q * math.sin(w), h])
+
+
+def xyr_pose(e):
+    p = srh_stand()
+    a, b = xyr_dirs(p)
+    w = math.acos(sum(a[i] * b[i] for i in range(3)))
+    d = CX['_norm']([(math.sin((1 - e) * w) * a[i] + math.sin(e * w) * b[i]) / math.sin(w) for i in range(3)])
+    p = srh_arm(p, 'L', [math.sin(math.radians(8.0)), 0.0, -math.cos(math.radians(8.0))], [-1.0, 0.0, 0.0])
+    return srh_arm(p, 'R', d, cyr_flaeche(d, 1))
+
+
+def xyr_props():
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm(XYR_ROLLE, 'links', 'handR', last=1),
+                      round(math.dist(XYR_ROLLE, _grip(xyr_pose(0.0), 'R')), 4)) + [CX['d_griff']('R')]
+
+
+griffseite.FLAECHE['cross-body-cable-y-raise'] = lambda h, sg, t: cyr_flaeche(h, sg) if sg > 0 else [1.0, 0.0, 0.0]
+_XYR, _XYR_KEYS = _updown(xyr_pose, 24, 10, 48)
+mv('ex-cross-body-cable-y-raise', _XYR,
+   ('Stand hüftbreit, linke Seite 40 cm neben dem Kabelturm, Rolle tief; Knie locker, Rumpf aufrecht; Einhandgriff in der '
+    'rechten Hand vor der linken Hüfte, Arm gestreckt, Handfläche zum Körper; linker Arm hängt.',
+    {'O': 'Heben: rechter Arm gestreckt wie beim Schwertziehen diagonal vor dem Körper nach rechts oben außen (Griff 180 cm), '
+          'Daumen oben; kurz halten.',
+     'D72': 'Langsam auf demselben Weg zurück vor die linke Hüfte.'},
+    'Rumpf dreht nicht, linker Arm.', 'Rumpf dreht.'),
+   seq_of(_XYR_KEYS), {'cam': [-0.10, -4.0, 1.40], 'target': [0.12, 0.0, 1.05], 'lens': 32},
+   props=xyr_props(),
+   soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (8, 25, None), 'tol': 2}},
+         'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 180), 'tol': 2}}})
