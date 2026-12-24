@@ -2448,8 +2448,7 @@ def tb_squat(hy, hz, lean):
         p['foot' + sd] = dir_to('foot' + sd, _fdir(-sx * 10.0, 8.5))
     S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
     for sd, sx in (('L', 1), ('R', -1)):
-        Sh = joint(p, 'upperarm' + sd)
-        p = arm_exact(p, sd, [S[0] + sx * 0.05, S[1] - 0.24, S[2] - 0.14], [Sh[0] + sx * 0.4, Sh[1] + 0.1, Sh[2] - 0.6])
+        p = arm_exact(p, sd, [S[0] + sx * 0.05, S[1] - 0.24, S[2] - 0.14], [sx * 0.4, 0.1, -0.6])
     return p
 
 
