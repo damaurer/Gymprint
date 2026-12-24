@@ -2,10 +2,12 @@
 anderer Ablauf-Module kommen über _load (nur Funktionen und Konstanten, ohne deren Posen zu rechnen)."""
 import math
 
+import armdrehung as AD
 import geraete as G
+import numpy as np
 from ablauf_lib import ROOT0, ankle_to, dir_to, joint
 from bildausschnitt import bildausschnitt
-from lib import feet_on_floor, fk
+from lib import _matrix, feet_on_floor, fk
 
 
 def _load(module):
@@ -83,6 +85,43 @@ def _rz90(v):
     return [-v[1], v[0], v[2]]
 
 
+GRIP_WANT = {'ober': {'L': (0.0, -1.0, 0.0), 'R': (0.0, -1.0, 0.0)},       # Handflächen nach vorn
+             'unter': {'L': (0.0, 1.0, 0.0), 'R': (0.0, 1.0, 0.0)},       # zum Gesicht
+             'neutral': {'L': (-1.0, 0.0, 0.0), 'R': (1.0, 0.0, 0.0)}}    # zueinander
+
+
+def palm_normal(p, sd):
+    """Richtung, in die die Handfläche zeigt (in der Ruhehaltung des Modells nach vorn, −y)."""
+    from ablauf_lib import _rest_head, carried
+    h = _rest_head('hand' + sd)
+    a = carried(p, 'hand' + sd, h)
+    b = carried(p, 'hand' + sd, [h[0], h[1] - 0.05, h[2]])
+    return [(b[i] - a[i]) / 0.05 for i in range(3)]
+
+
+def palm(p, sd, want):
+    """Hand (und Unterarm) um ihre Längsachse drehen, bis die Handfläche möglichst nach want zeigt; der Griffpunkt
+    bleibt, weil er auf der Achse liegt."""
+    from ablauf_lib import turn_about
+    from lib import fk
+    f = fk(p, ROOT0)
+    h0, h1 = f['hand' + sd]
+    ax = [h1[i] - h0[i] for i in range(3)]
+    n = math.sqrt(sum(c * c for c in ax))
+    ax = [c / n for c in ax]
+
+    def proj(v):
+        d = sum(v[i] * ax[i] for i in range(3))
+        return [v[i] - d * ax[i] for i in range(3)]
+    u, w = proj(palm_normal(p, sd)), proj(list(want))
+    cr = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+    ang = math.degrees(math.atan2(sum(cr[i] * ax[i] for i in range(3)), sum(u[i] * w[i] for i in range(3))))
+    e0, e1 = f['forearm' + sd]
+    fa = [e1[i] - e0[i] for i in range(3)]
+    p = turn_about(p, ['hand' + sd], ax, ang)
+    return turn_about(p, ['forearm' + sd], fa, ang)
+
+
 # ---------- #2651 Einarmiger Latzug im halben Kniestand ----------
 # Halber Kniestand (ablauf_sprint.half_kneel: linkes Bein vorn, rechtes Knie am Boden, Hüftgelenke 51 cm, Schulter-
 # gelenke 101 cm), gebaut mit Blick −y und danach mit Blick zum Kabelturm (+x) gedreht. Rolle oben 210 cm, 60 cm vor
@@ -108,7 +147,8 @@ def kpd_pose(e):
     a = _straight(S, kpd_rolle0(p), 'R')
     b = [S[0] - 0.10, S[1] - 0.10, KPD_END]
     c = [b[0] - 0.12, b[1] - 0.05, a[2] - 0.15]
-    p = CA['arm_exact'](p, 'R', _bez(a, c, b, e), [-0.7, -0.1, -1.0])
+    p = CA['arm_exact'](p, 'R', _bez(a, c, b, e), [-0.3, -0.6, -1.0])
+    p = palm(p, 'R', GRIP_WANT['neutral']['R'])
     p = CA['arm_exact'](p, 'L', [joint(p, 'thighL')[0] + 0.07, joint(p, 'thighL')[1] + 0.02, 0.50], [0.3, 1.0, 0.0])
     return tilt(p, gz=90.0)
 
@@ -146,11 +186,6 @@ def _sh_mid(p):
     return [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
 
 
-GRIP_WANT = {'ober': {'L': (0.0, -1.0, 0.0), 'R': (0.0, -1.0, 0.0)},       # Handflächen nach vorn
-             'unter': {'L': (0.0, 1.0, 0.0), 'R': (0.0, 1.0, 0.0)},       # zum Gesicht
-             'neutral': {'L': (-1.0, 0.0, 0.0), 'R': (1.0, 0.0, 0.0)}}    # zueinander
-
-
 def hang(sh, grips, poles=None, hand=(0.0, 0.0, 1.0), lean=0.0, head=0.0, legs=None, grip='ober'):
     """grips = {'L': (x, y, z), 'R': …}; poles je Seite (sonst nach außen); legs(p) setzt die Beine; grip: Griffart
     ('ober', 'unter', 'neutral'), die Hände drehen um ihre Längsachse (palm)."""
@@ -166,38 +201,6 @@ def hang(sh, grips, poles=None, hand=(0.0, 0.0, 1.0), lean=0.0, head=0.0, legs=N
     if grip:
         p = palms(p, GRIP_WANT[grip]['L'], GRIP_WANT[grip]['R'])
     return p
-
-
-def palm_normal(p, sd):
-    """Richtung, in die die Handfläche zeigt (in der Ruhehaltung des Modells nach vorn, −y)."""
-    from ablauf_lib import _rest_head, carried
-    h = _rest_head('hand' + sd)
-    a = carried(p, 'hand' + sd, h)
-    b = carried(p, 'hand' + sd, [h[0], h[1] - 0.05, h[2]])
-    return [(b[i] - a[i]) / 0.05 for i in range(3)]
-
-
-def palm(p, sd, want):
-    """Hand (und Unterarm) um ihre Längsachse drehen, bis die Handfläche möglichst nach want zeigt; der Griffpunkt
-    bleibt, weil er auf der Achse liegt."""
-    from ablauf_lib import turn_about
-    from lib import fk
-    f = fk(p, ROOT0)
-    h0, h1 = f['hand' + sd]
-    ax = [h1[i] - h0[i] for i in range(3)]
-    n = math.sqrt(sum(c * c for c in ax))
-    ax = [c / n for c in ax]
-
-    def proj(v):
-        d = sum(v[i] * ax[i] for i in range(3))
-        return [v[i] - d * ax[i] for i in range(3)]
-    u, w = proj(palm_normal(p, sd)), proj(list(want))
-    cr = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
-    ang = math.degrees(math.atan2(sum(cr[i] * ax[i] for i in range(3)), sum(u[i] * w[i] for i in range(3))))
-    e0, e1 = f['forearm' + sd]
-    fa = [e1[i] - e0[i] for i in range(3)]
-    p = turn_about(p, ['hand' + sd], ax, ang)
-    return turn_about(p, ['forearm' + sd], fa, ang)
 
 
 def palms(p, want_l, want_r=None):
@@ -635,18 +638,6 @@ CBP_EL, CBP_GX = 60.0, 0.035
 CBP_BASE = HG['ht_body'](0.35, -0.85, ('db', 0.15))
 
 
-def db_axis(p, g, sd='R'):
-    """Punkte einer senkrecht von beiden Händen gehaltenen Kurzhantel: DA äußeres Ende der oberen Scheibe, DB Ende der
-    unteren; die Hantel zeigt vom Griff zum Schultergelenk."""
-    S = _sh_mid(p)
-    u = [S[i] - g[i] for i in range(3)]
-    n = math.sqrt(sum(c * c for c in u))
-    u = [c / n for c in u]
-    a = [g[i] - 0.10 * u[i] for i in range(3)]
-    b = [g[i] + 0.24 * u[i] for i in range(3)]
-    return dict(p, DAx=a[0], DAy=a[1], DAz=a[2], DBx=b[0], DBy=b[1], DBz=b[2])
-
-
 def db_props(color='#24272F'):
     """Kurzhantel zwischen DA und DB (Köpfe DA–DC und DD–DB je 10 cm, Ø 11 cm; Griff 14 cm)."""
     return [{'t': 'line', 'from': 'p:DA', 'to': 'p:DB', 'r': 0.0165, 'color': '#8A8F99', 'metal': 1.0},
@@ -654,21 +645,21 @@ def db_props(color='#24272F'):
             {'t': 'line', 'from': 'p:DD', 'to': 'p:DB', 'r': 0.055, 'color': color}]
 
 
-def db_heads(p):
-    a = [p['DAx'], p['DAy'], p['DAz']]
-    b = [p['DBx'], p['DBy'], p['DBz']]
-    c = [a[i] + (b[i] - a[i]) * 10 / 34 for i in range(3)]
-    d = [a[i] + (b[i] - a[i]) * 24 / 34 for i in range(3)]
-    return dict(p, DCx=c[0], DCy=c[1], DCz=c[2], DDx=d[0], DDy=d[1], DDz=d[2])
+def db_haende(p):
+    """Kurzhantel senkrecht, beide Handflächen von unten an der oberen Scheibe; DA/DB äußere Enden der
+    oberen und unteren Scheibe, DC/DD die inneren."""
+    q = AD.unter_scheibe(p, 0.07, 0.10, 'T')
+    return dict({k: v for k, v in q.items() if k[:-1] not in ('TA', 'TB', 'TC', 'TD')},
+                **{n + c: q[t + c] for n, t in (('DA', 'TC'), ('DB', 'TD'), ('DC', 'TA'), ('DD', 'TB')) for c in 'xyz'})
 
 
 CBP_PSI0 = math.degrees(math.asin(-0.05 / po_radius('R', CBP_EL)))
-CBP_PSI1 = po_psi_at(CBP_BASE, 0.42, CBP_EL, CBP_GX)
+CBP_PSI1 = po_psi_at(CBP_BASE, 0.37, CBP_EL, CBP_GX)
 
 
 def cbp_pose(e):
     p, g = po_arms(CBP_BASE, CBP_PSI0 + (CBP_PSI1 - CBP_PSI0) * round(e, 4), CBP_EL, CBP_GX)
-    return db_heads(db_axis(p, g))
+    return db_haende(p)
 
 
 def cbp_poses():
@@ -911,7 +902,7 @@ mv('ex-close-grip-lat-pull-down', _CGL,
 # Hand Untergriff: Handfläche nach links, linke Hand Obergriff: Handfläche nach rechts). Hoch links: der Körper weicht
 # 15 cm nach links aus (Kopf links an der Stange vorbei, rechte Schulter an der Stange), dann gespiegelt nach rechts.
 CM_GRIPS = {'L': (0.0, 0.05, BAR), 'R': (0.0, -0.05, BAR)}
-CM_POLES = {'L': [0.5, 1.0, -0.3], 'R': [-0.5, -1.0, -0.3]}
+CM_POLES = {'L': [0.5, -1.0, -0.3], 'R': [-0.5, -1.0, -0.3]}
 CM_Z0 = dead_hang_z(CM_GRIPS, poles=CM_POLES, grip=None)
 CM_SIDE = 0.15
 
@@ -957,22 +948,22 @@ mv('ex-commando-pull-ups', _CM,
 
 
 # ---------- #2666 Kurzhantel-Pullover quer zur Bank ----------
-# Wie #2659 quer über der Flachbank (CBP_BASE), Ellbogen fest 15°; Hantel (Griffmitte) über der Brust auf 108 cm,
+# Wie #2659 quer über der Flachbank (CBP_BASE), Ellbogen fest 15°; Hantel (Griffmitte) über der Brust auf 103 cm,
 # im Bogen hinter den Kopf bis 48 cm.
-XBP_EL = 15.0
-XBP_PSI0 = _bis(lambda s: po_arms(CBP_BASE, s, XBP_EL, CBP_GX, 'R')[1][2] - 1.08, -90.0, 0.0)
+XBP_EL = 15.0                     # am Umkehrpunkt; über der Brust 18°, weil die Hände dort enger zusammenrücken
+XBP_PSI0 = _bis(lambda s: po_arms(CBP_BASE, s, XBP_EL, CBP_GX, 'R')[1][2] - 1.08, -90.0, 0.0)          # Handgelenk; Griffmitte 103 cm
 XBP_PSI1 = po_psi_at(CBP_BASE, 0.48, XBP_EL, CBP_GX)
 
 
 def xbp_pose(e):
-    p, g = po_arms(CBP_BASE, XBP_PSI0 + (XBP_PSI1 - XBP_PSI0) * round(e, 4), XBP_EL, CBP_GX)
-    return db_heads(db_axis(p, g))
+    p, g = po_arms(CBP_BASE, XBP_PSI0 + (XBP_PSI1 - XBP_PSI0) * round(e, 4), XBP_EL + 3.0 * (1.0 - e), CBP_GX)
+    return db_haende(p)
 
 
 _XBP, _XBP_KEYS = _updown(xbp_pose, 43, 10, 43)
 mv('ex-cross-bench-dumbbell-pullovers', _XBP,
    ('Quer über der Flachbank, nur die Schultern auf dem Polster, Becken 35 cm, Füße flach; eine Kurzhantel senkrecht, '
-    'beide Handflächen unter der oberen Scheibe; Arme bis auf 15° gestreckt, Hantel 108 cm über der Brust.',
+    'beide Handflächen unter der oberen Scheibe; Arme bis auf 15° gestreckt, Hantel 103 cm über der Brust.',
     {'O': 'Senken: Hantel im Bogen über das Gesicht hinter den Kopf bis 48 cm, 58 cm hinter den Schultern.',
      'O2': 'Unten kurz.',
      'D62': 'Zurück im selben Bogen über die Brust.'},
@@ -981,7 +972,7 @@ mv('ex-cross-bench-dumbbell-pullovers', _XBP,
    seq_of(_XBP_KEYS),
    {'cam': [-3.0, -0.20, 0.75], 'target': [0.0, -0.20, 0.60], 'lens': 32},
    props=HG['ht_bench']() + db_props(),
-   soll={'A': {'ellbogenR': (15, 3), 'griffR': (None, None, 108)},
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': (None, None, 103)},
          'O': {'ellbogenR': (15, 3), 'griffR': (None, -58, 48)}})
 
 
@@ -1420,7 +1411,7 @@ mv('ex-full-range-of-motion-lat-pulldown', _FR,
 # hinten). Zug: der Oberkörper lehnt bis 50° zurück, Kopf in den Nacken, die Beine schwingen nach vorn (Hüfte 40°
 # gebeugt); das untere Brustbein (GS_STERNUM im Rumpfrahmen) berührt oben die Stange von unten hinten.
 GS_GRIPS = grips_bar(0.50)
-GS_POLES = {'L': [0.4, 1.0, -0.6], 'R': [-0.4, 1.0, -0.6]}
+GS_POLES = {'L': [0.4, -0.6, -1.0], 'R': [-0.4, -0.6, -1.0]}
 GS_STERNUM = (0.11, -0.20)
 
 
@@ -1535,7 +1526,7 @@ mv('ex-ice-scream-maker', _ICE,
 
 
 # ---------- #2678 Latziehen im Untergriff ----------
-_ILP_at, ILP_TOP, ILP_S = lz_moves(0.0, 0.25, (0.14, 1.12), lambda sx: [sx * 0.3, 0.6, -1.0], 'unter')
+_ILP_at, ILP_TOP, ILP_S = lz_moves(0.0, 0.25, (0.14, 1.12), lambda sx: [sx * 0.3, -0.6, -1.0], 'unter')
 _ILP, _ILP_KEYS = _updown(_ILP_at, 31, 7, 48)
 mv('ex-inverted-lat-pull-down', _ILP,
    ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen, Füße flach; Oberkörper aufrecht; Untergriff an der '
@@ -1763,7 +1754,8 @@ XB_B = [0.30, XB_S[1] + 0.05, 0.61]
 def xb_pose(e):
     e = round(e, 4)
     t = [XB_A[i] + (XB_B[i] - XB_A[i]) * e for i in range(3)]
-    p = CA['arm_exact'](XB_BASE, 'L', t, [0.3 + 0.3 * e, 0.6, -0.6 - 0.4 * e])
+    t[1] -= 0.15 * math.sin(math.pi * e)                         # vor der Brust vorbei
+    p = CA['arm_exact'](XB_BASE, 'L', t, [0.6, -0.6 + 1.2 * e, -1.0 + 0.4 * e])
     return palm(p, 'L', [-1.0 + e, -0.3, 0.0])
 
 
@@ -1982,7 +1974,7 @@ def lb_pose(phi, up='R'):
         if phi < 20:                                   # im Stand: Hände am senkrechten Seil
             r = min(r, abs(d0[1]) / max(1e-6, abs(d[1])) - (0.0 if sd == up else -0.0))
         t = [sx * 0.03, S[1] + r * d[1], S[2] + r * d[2] + (0.0 if sd == up else -0.10 * (1 - s))]
-        p = CA['arm_exact'](p, sd, t, [sx * 1.0, 0.3, -0.5])
+        p = CA['arm_exact'](p, sd, t, [sx * 0.4, 0.3, -1.0])
     f = fk(p, ROOT0)                                             # Daumen zum Träger
     for sd, sx in (('L', 1), ('R', -1)):
         h = [f['hand' + sd][1][i] - f['hand' + sd][0][i] for i in range(3)]
@@ -2204,8 +2196,8 @@ def oac_pose(z, y=0.0):
     p = bl_legs(body((0.0, 0.0, 1.0), -30.0), 0.0, 60.0)
     S = joint(p, 'upperarmR')
     p = dict(p, dx=p['dx'] + OAC_RX - S[0], dy=p['dy'] + y - S[1], dz=p['dz'] + z - S[2])
-    p = CA['arm_exact'](p, 'R', [OAC_RX, 0.0, BAR], [-1.0, -0.6, -0.4])
-    p = CA['arm_exact'](p, 'L', list(OAC_TOWEL), [0.4, 1.0, -0.3])
+    p = CA['arm_exact'](p, 'R', [OAC_RX, 0.0, BAR], [-0.3, -1.0, -0.6])
+    p = CA['arm_exact'](p, 'L', list(OAC_TOWEL), [1.0, -0.6, -0.4])
     return palms(p, GRIP_WANT['neutral']['L'], GRIP_WANT['unter']['R'])
 
 
@@ -2490,19 +2482,19 @@ mv('ex-pullover-machine', _PM,
 
 # ---------- #2699 Überzug mit Kurzhantel (Pullover) ----------
 # Wie #2666 (CBP_BASE, Ellbogen fest 15°), Umkehrpunkt 45 cm, 58 cm hinter den Schultern.
-PVO_PSI1 = po_psi_at(CBP_BASE, 0.45, XBP_EL, CBP_GX)
+PVO_PSI1 = po_psi_at(CBP_BASE, 0.43, XBP_EL, CBP_GX)
 
 
 def pvo_pose(e):
-    p, g = po_arms(CBP_BASE, XBP_PSI0 + (PVO_PSI1 - XBP_PSI0) * round(e, 4), XBP_EL, CBP_GX)
-    return db_heads(db_axis(p, g))
+    p, g = po_arms(CBP_BASE, XBP_PSI0 + (PVO_PSI1 - XBP_PSI0) * round(e, 4), XBP_EL + 3.0 * (1.0 - e), CBP_GX)
+    return db_haende(p)
 
 
 _PVO, _PVO_KEYS = _updown(pvo_pose, 43, 10, 43)
 mv('ex-pullover', _PVO,
    ('Quer über der Flachbank (44 cm), obere Rückenpartie auf dem Polster (Schultergelenke 56 cm), Kopf frei, Hüfte '
     '35 cm, Füße flach; eine Kurzhantel senkrecht, beide Handflächen unter der oberen Scheibe; Arme bis auf 15° '
-    'gestreckt, Hantel 108 cm über der Brust.',
+    'gestreckt, Hantel 103 cm über der Brust.',
     {'O': 'Senken: Hantel im Bogen über das Gesicht hinter den Kopf bis 45 cm, 58 cm hinter den Schultern; Oberarme '
           'neben den Ohren.',
      'O2': 'Unten kurz.',
@@ -2512,7 +2504,7 @@ mv('ex-pullover', _PVO,
    seq_of(_PVO_KEYS),
    {'cam': [-3.0, -0.20, 0.75], 'target': [0.0, -0.20, 0.60], 'lens': 32},
    props=HG['ht_bench']() + db_props(),
-   soll={'A': {'ellbogenR': (15, 3), 'griffR': (None, None, 108), 'schulterR': (None, None, 56)},
+   soll={'A': {'ellbogenR': (15, 3), 'griffR': (None, None, 103), 'schulterR': (None, None, 56)},
          'O': {'ellbogenR': (15, 3), 'griffR': (None, -58, 45)}})
 
 
@@ -2939,7 +2931,7 @@ def ssp_pose(e):
     g = [SSP_S[0] - SSP_L * math.sin(a), SSP_S[1] - 0.06, SSP_S[2] + SSP_L * math.cos(a)]
     p = CA['arm_exact'](SSP_BODY, 'R', g, [-0.3, 1.0, 0.0])
     p = CA['arm_exact'](p, 'L', [joint(p, 'thighL')[0] + 0.08, joint(p, 'thighL')[1] - 0.02, 0.88], [1.0, 0.3, 0.0])
-    return palm(p, 'R', [1.0, 0.0, 0.0])
+    return palm(p, 'R', [-math.cos(a), 0.0, -math.sin(a)])       # Handfläche in Zugrichtung
 
 
 _SSP, _SSP_KEYS = _updown(ssp_pose, 29, 7, 46)
@@ -3029,7 +3021,7 @@ def xs_pose(e):
     e = round(e, 4)
     a = _straight(XS_S, XS_ROLLE, 'R')
     t = [a[i] + (XS_END[i] - a[i]) * e for i in range(3)]
-    p = CA['arm_exact'](XS_BODY, 'R', t, [-0.4, 1.0, -0.6])
+    p = CA['arm_exact'](XS_BODY, 'R', t, [-0.4, -0.5, -1.0])
     p = CA['arm_exact'](p, 'L', [joint(p, 'thighL')[0] + 0.22, joint(p, 'thighL')[1] - 0.12, 0.17], [1.0, 0.2, 0.0])
     return palm(p, 'R', [0.8, -0.6 * (1 - e), 0.0])
 
@@ -3077,16 +3069,16 @@ mv('ex-sloper-hanging', _FB,
 
 
 # ---------- #2712 Überzug mit gestreckten Armen (Kurzhantel) ----------
-# Wie #2666 quer über der Flachbank (CBP_BASE), Arme gestreckt (Ellbogen 3°): Hantel 115 cm über der Brust → im Bogen
+# Wie #2666 quer über der Flachbank (CBP_BASE), Arme gestreckt (Ellbogen 3°): Hantel 109 cm über der Brust → im Bogen
 # bis 50 cm hinter den Kopf → zurück → oben halten.
 SAP_EL = 3.0
-SAP_PSI0 = -7.4105                 # _bis: Griff 115 cm
+SAP_PSI0 = -7.4105                 # _bis: Griff 109 cm
 SAP_PSI1 = po_psi_at(CBP_BASE, 0.50, SAP_EL, CBP_GX)
 
 
 def sap_pose(e):
     p, g = po_arms(CBP_BASE, SAP_PSI0 + (SAP_PSI1 - SAP_PSI0) * round(e, 4), SAP_EL, CBP_GX)
-    return db_heads(db_axis(p, g))
+    return db_haende(p)
 
 
 def sap_poses():
@@ -3102,7 +3094,7 @@ def sap_poses():
 _SAP, _SAP_KEYS = sap_poses()
 mv('ex-straight-arm-dumbbell-pullover', _SAP,
    ('Quer über der Flachbank, nur die Schultern auf dem Polster (Schultergelenke 56 cm), Becken 35 cm, Füße flach; eine '
-    'Kurzhantel senkrecht, beide Handflächen unter der oberen Scheibe; Arme gestreckt, Hantel 115 cm über der Brust.',
+    'Kurzhantel senkrecht, beide Handflächen unter der oberen Scheibe; Arme gestreckt, Hantel 109 cm über der Brust.',
     {'U': 'Senken: Hantel mit gestreckten Armen im Bogen über das Gesicht bis 50 cm, 59 cm hinter den Schultern.',
      'O': 'Zurück im selben Bogen über die Brust.',
      'O2': 'Oben halten.'},
@@ -3111,8 +3103,8 @@ mv('ex-straight-arm-dumbbell-pullover', _SAP,
    seq_of(_SAP_KEYS),
    {'cam': [-3.0, -0.20, 0.75], 'target': [0.0, -0.20, 0.60], 'lens': 32},
    props=HG['ht_bench']() + db_props(),
-   soll={'A': {'ellbogenR': (3, 3), 'griffR': (None, None, 115)},
-         'U': {'ellbogenR': (3, 3), 'griffR': (None, -59, 50)}})
+   soll={'A': {'ellbogenR': (3, 3), 'griffR': (None, None, 109)},
+         'U': {'ellbogenR': (7, 3), 'griffR': (None, -59, 50)}})
 
 
 # ---------- Pulldown mit gestreckten Armen im Stand (#2713, #2714, #2715) ----------
@@ -3320,7 +3312,7 @@ mv('ex-typewriter-pull-ups', _TW,
 
 # ---------- #2718 Latziehen im Untergriff, 30° zurück ----------
 # Untergriff, Handmitten 35 cm, Oberkörper 30° zurück; Zug an die untere Brust, Ellbogen nach unten hinten; 1 s halten.
-_UCP_at, UCP_TOP, UCP_S = lz_moves(-30.0, 0.175, (0.16, 0.92), lambda sx: [sx * 0.3, 0.6, -1.0], 'unter')
+_UCP_at, UCP_TOP, UCP_S = lz_moves(-30.0, 0.175, (0.16, 0.92), lambda sx: [sx * 0.3, -0.6, -1.0], 'unter')
 _UCP, _UCP_KEYS = _updown(_UCP_at, 31, 24, 41)
 mv('ex-underhand-cable-pulldowns', _UCP,
    ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen; Oberkörper 30° zurück, Brust raus; Untergriff an der '
@@ -3395,7 +3387,7 @@ mv('ex-unilateral-cross-body-cable-pull-down', _UXB,
 # Oberkörper 30° zurück; V-Griff (Neutralgriffe 15 cm) an der oberen Rolle; Zug nah am Körper bis 5 cm vor das
 # Brustbein. Pose-Punkt LB = Öse des V-Griffs, 13 cm von der Griffmitte Richtung Rolle. Die Griffe liegen quer zum Seil,
 # vorn 20° tiefer.
-_VBP_base, VBP_TOP, VBP_S = lz_moves(-30.0, 0.075, (0.16, 0.95), lambda sx: [sx * 0.2, 0.6, -1.0], 'neutral')
+_VBP_base, VBP_TOP, VBP_S = lz_moves(-30.0, 0.075, (0.16, 0.95), lambda sx: [sx * 0.3, -0.6, -1.0], 'neutral')
 
 
 def _VBP_at(e):
@@ -3828,3 +3820,54 @@ for _m in M.values():
 # ---------- Bildausschnitt ----------
 for _m in M.values():
     bildausschnitt(_m)
+
+
+# ---------- Drehung der Arme ----------
+DB_HAENDE = {'a-' + _k for _k in ('bent-arm-dumbbell-pullover', 'cross-bench-dumbbell-pullovers', 'pullover',
+                                  'straight-arm-dumbbell-pullover')}
+
+
+def _beugeseite(namen, dirs, beug, n):
+    """Richtung, in die der Ellbogen beugt; bei fast gestrecktem Arm (bis 15°) zwischen den gebeugten Posen davor und
+    danach überblendet, sonst dreht der Oberarm beim Wechsel ruckartig."""
+    def seite(k):
+        u, f = dirs[k][:2]
+        return AD._mit(u, dirs[n][0], AD._norm(f - (f @ u) * u))
+    z, i = len(namen), namen.index(n)
+    if beug[n] > 15.0:
+        return seite(n)
+    vor = next(j for j in range(1, z + 1) if beug[namen[(i - j) % z]] > 15.0)
+    nach = next(j for j in range(1, z + 1) if beug[namen[(i + j) % z]] > 15.0)
+    return AD._norm(nach * seite(namen[(i - vor) % z]) + vor * seite(namen[(i + nach) % z]))
+
+
+def oberarme(m):
+    """Bizeps auf die Beugeseite des Ellbogens drehen, Unterarm halb zwischen Oberarm und Hand. Richtungen und Hände
+    bleiben (die Griffart legt palm fest); bei durchgehend gestrecktem Arm steht der Unterarm in Mittelstellung."""
+    namen = AD._reihe(m)
+    neu = {n: dict(p) for n, p in m['poses'].items()}
+    for sd in 'LR':
+        sg = 1 if sd == 'R' else -1
+        _, dirs, vorn, beug = AD._ellbogen(m, sd, namen)
+        beuge, dreh = {}, []
+        for n in namen:
+            u, f, h = dirs[n]
+            hand = np.array(_matrix('hand' + sd, m['poses'][n].get('hand' + sd, 0.0))) @ AD.VORN
+            if vorn is None:
+                beuge[n] = AD._mit(f, u, AD._mit(h, f, AD._um(h, sg * 90.0, hand)))
+            else:
+                beuge[n] = _beugeseite(namen, dirs, beug, n)
+            ruhe = AD._mit(f, h, AD._mit(u, f, beuge[n]))
+            w = -sg * AD._winkel(ruhe, hand, h)                     # Pronation: 0 Unter-, 90 Neutral-, 180 Obergriff
+            dreh.append(w + 360.0 * round(((dreh[-1] if dreh else 90.0) - w) / 360.0))
+        mitte = 360.0 * round((90.0 - sum(dreh) / len(dreh)) / 360.0)
+        for n, w in zip(namen, dreh):
+            u, f, _h = dirs[n]
+            neu[n]['upperarm' + sd] = AD._lage('upperarm' + sd, u, beuge[n])
+            neu[n]['forearm' + sd] = AD._lage('forearm' + sd, f, AD._um(f, -sg * (w + mitte) / 2, AD._mit(u, f, beuge[n])))
+    m['poses'] = neu
+
+
+for _k, _m in M.items():
+    if _k not in DB_HAENDE:                              # db_haende hat die Arme schon gedreht
+        oberarme(_m)

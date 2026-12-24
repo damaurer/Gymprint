@@ -13,7 +13,7 @@ zurück über die Brust.
 
 ## Ausgangsposition
 
-Quer über der Bank, Schultern auf dem Polster (Schultergelenke 56 cm), Becken 35 cm, Füße flach; Arme gestreckt, Hantel 115 cm über der Brust.
+Quer über der Bank, Schultern auf dem Polster (Schultergelenke 56 cm), Becken 35 cm, Füße flach; Arme gestreckt (Ellbogen höchstens 10°), Hantel 109 cm über der Brust.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
@@ -25,7 +25,7 @@ Quer über der Bank, Schultern auf dem Polster (Schultergelenke 56 cm), Becken 3
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 115 cm | 50 cm | Halbkreis um die Schulter, Radius 61 cm |
+| Hantel | 109 cm | 50 cm | Halbkreis um die Schulter, Radius 61 cm |
 
 ## Bleibt ruhig
 
