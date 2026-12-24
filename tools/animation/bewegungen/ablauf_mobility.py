@@ -6181,3 +6181,50 @@ aok_mv('ex-pigeonpose', _H3158,
        seq_of(_H3158_KEYS), {'cam': [2.2, -2.5, 1.10], 'target': [0.0, 0.0, 0.30], 'lens': 34, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, 0.0), 'y')], ground='clamp',
        soll={'A': {'hueftR': (None, None, 50)}, 'O': {'hueftR': (None, None, 20), 'knieR': (20, 6), 'becken_quer': (0, 3)}})
+
+
+# ---------- #3159 Piriformis-Faszienrolle ----------
+# Wie #3092, Körper 20° zur rechten Seite gekippt, Gewicht auf der rechten Gesäßhälfte. Der Körper schiebt sich 16 cm nach
+# hinten, die Rolle rollt 8 cm mit und wandert so 8 cm von der Gesäßmitte zur Hüfte.
+H3159_X = -0.06
+
+
+def h3159_pose(e):
+    import numpy as np
+    from lib import tilt
+    e = round(e, 4)
+    y = 0.06 + 0.16 * e
+    p = tilt(CX['body']((0.0, y, 0.232), FRG_LEAN, head=-12.0), gy=-20.0)
+    m = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    p = dict(p, dx=p.get('dx', 0.0) - m[0], dy=p['dy'] + y - m[1], dz=p['dz'] + 0.232 - m[2])
+    p = aok_bein(p, 'L', (0.12, FRG_FUSS, 0.088), (0.0, -0.3, 1.0))
+    p = mob_fuss(p, 'L', [0.05, -1.0, -0.15], [0.0, -0.15, -1.0])
+    H, K = np.array(joint(p, 'thighL')), np.array(joint(p, 'shinL'))
+    t = (K - H) / np.linalg.norm(K - H)
+    oben = np.cross([1.0, 0, 0], t)
+    oben = oben if oben[2] > 0 else -oben
+    p = aok_bein(p, 'R', K - 0.045 * t + 0.105 * oben + np.array([0.035, 0, 0]), (-1.0, -0.35, 0.10), 10.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        p = aok_arm(p, sd, (sx * 0.24 - 0.09, FRG_HAND + 0.02, 0.033), (sx * 0.35, 1.0, -0.10), (0.0, 0.0, -1.0),
+                    (sx * 0.5, 1.0, 0.0), bis=0.0)
+    ry = 0.10 + 0.08 * e
+    pts = {'RO': (H3159_X, ry, CSM_R)}
+    for k in range(6):
+        a = ry / CSM_R + k * math.pi / 3
+        pts['R%d' % k] = (H3159_X, ry - CSM_R * math.sin(a), CSM_R + CSM_R * math.cos(a))
+    for n, v in pts.items():
+        p.update({n + c: round(float(v[i]), 4) for i, c in enumerate('xyz')})
+    return p
+
+
+_H3159, _H3159_KEYS = _updown(h3159_pose, 48, 0, 48)
+aok_mv('ex-piriformis-smr', _H3159,
+       ('Sitz auf der quer liegenden Faszienrolle, Körper 20° nach rechts gekippt, Hände hinter dem Körper auf der Matte; linker '
+        'Fuß flach, rechtes Sprunggelenk auf dem linken Knie, Gewicht auf der rechten Gesäßhälfte.',
+        {'O': 'Der Körper schiebt sich ein kleines Stück nach hinten, die Rolle wandert 8 cm zur Hüfte.',
+         'D77': 'Zurück, bis die Rolle wieder unter der Gesäßmitte liegt.'},
+        'Rumpf fest, Hände und linker Fuß am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3159_KEYS), {'cam': [-2.6, -1.5, 0.80], 'target': [0.0, 0.05, 0.38], 'lens': 38},
+       props=[G.matte((0.0, 0.0), laengs='y')] + csm_rolle(), ground='clamp',
+       soll={'Weg': {'hueftR': ('A', 'O', (0, -16, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
