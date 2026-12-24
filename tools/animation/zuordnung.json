@@ -1210,7 +1210,7 @@
   "motion": "m-curl-to-press"
  },
  "ex-dumbbell-bradford-press": {
-  "motion": "m-bradford-stand"
+  "motion": "a-dumbbell-bradford-press"
  },
  "ex-dumbbell-cheat-curl": {
   "motion": "m-curl-stand"

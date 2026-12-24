@@ -1274,3 +1274,88 @@ mv('ex-double-kettlebell-push-press', _DKP,
    soll={'R': {'griffR': {'xyz': (None, None, 141), 'tol': 3}, 'knieR': (4, 3)},
          'D': {'knieR': (25, 3)},
          'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3371 Bradford Press mit Kurzhanteln ----------
+# Stand, Füße hüftbreit, Knie 5° (Schultergelenke 144 cm). Zwei 10-kg-Kurzhanteln quer, Handflächen nach vorn,
+# Griffmitten 68 cm auseinander (die inneren Köpfe laufen außen am Helm vorbei). Die Griffe laufen im Bogen um den
+# Kopf (Mitte 166,5 cm): vorn vor den Schultern (145 cm), knapp über den Kopf (192 cm, Arme nie ganz gestreckt),
+# hinten auf Höhe der hinteren Schultern (150 cm), wieder hoch und vorn ab.
+DBP_FEET = {'L': (0.13, 0.0), 'R': (-0.13, 0.0)}
+DBP_GX = 0.34
+DBP_LEN, DBP_HEAD, DBP_RHEAD = 0.30, 0.09, 0.06
+DBP_C = (0.0, 1.665)                         # Kopfmitte (y, z)
+DBP_FRONT = (-0.12, 1.45)
+DBP_TOP = (0.0, 1.92)
+DBP_BACK = (0.12, 1.50)
+_DBP_P = CX['stand'](0.0, DBP_FEET, 5.0)
+
+
+def _dbp_polar(pt):
+    dy, dz = pt[0] - DBP_C[0], pt[1] - DBP_C[1]
+    return math.atan2(dz, dy), math.hypot(dy, dz)
+
+
+def dbp_grip(u):
+    """u = 0 vorn … 1 oben … 2 hinten: Griff (y, z) im Bogen um den Kopf."""
+    a0, r0 = _dbp_polar(DBP_FRONT)
+    a1, r1 = _dbp_polar(DBP_TOP)
+    a2, r2 = _dbp_polar(DBP_BACK)
+    if u <= 1:
+        t = 0.5 - 0.5 * math.cos(math.pi * u)
+        a, r = a0 + (a1 - a0) * t, r0 + (r1 - r0) * t
+    else:
+        t = 0.5 - 0.5 * math.cos(math.pi * (u - 1))
+        a, r = a1 + (a2 - a1) * t, r1 + (r2 - r1) * t
+    return DBP_C[0] + r * math.cos(a), DBP_C[1] + r * math.sin(a)
+
+
+def dbp_pose(u):
+    y, z = dbp_grip(u)
+    back = max(0.0, u - 1.0)
+    p = _DBP_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * DBP_GX, y, z], [sx, -0.3 + 0.5 * back, -0.6])
+        p = HPR['dbb_grip'](p, sd, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0))
+    return p
+
+
+def dbp_props():
+    out = []
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=DBP_LEN, head=DBP_HEAD, r_head=DBP_RHEAD)
+    return out
+
+
+def _dbp_keys():
+    """Vorn → oben (0,7 s) → hinten (0,7 s) → oben (1,0 s) → vorn (1,6 s); 96 Bilder."""
+    segs = [(0, 17, 0.0, 1.0, 'U'), (17, 34, 1.0, 2.0, 'H'), (34, 58, 2.0, 1.0, 'R'), (58, 96, 1.0, 0.0, 'V')]
+    keys = [(0, 'A', dbp_pose(0.0))]
+    for f0, f1, u0, u1, nm in segs:
+        n = max(2, round((f1 - f0) / 4))
+        for i in range(1, n + 1):
+            f = f0 + round((f1 - f0) * i / n)
+            if f == 96:
+                break
+            t = 0.5 - 0.5 * math.cos(math.pi * i / n)
+            name = {17: 'O', 34: 'B', 58: 'O2'}.get(f, '%s%d' % (nm, f))
+            keys.append((f, name, dbp_pose(u0 + (u1 - u0) * t)))
+    return timed(keys, 96)
+
+
+_DBP, _DBP_KEYS = _dbp_keys()
+mv('ex-dumbbell-bradford-press', _DBP,
+   ('Stand, Füße hüftbreit, Knie 5°; zwei 10-kg-Kurzhanteln quer vor den Schultern (Griffe 145 cm), Griffmitten 68 cm '
+    'auseinander, Handflächen nach vorn, Ellbogen unten außen.',
+    {'O': 'Im Bogen knapp über den Kopf drücken (192 cm), Arme nicht ganz strecken.',
+     'B': 'Hinter den Kopf senken bis auf Höhe der hinteren Schultern (150 cm), Ellbogen außen.',
+     'O2': 'Wieder knapp über den Kopf.',
+     'V62': 'Langsam vorn vor die Schultern senken.'},
+    'Rumpf, Beine.',
+    'Arme ganz strecken; Hanteln berühren Kopf oder einander; Hohlkreuz.'),
+   seq_of(_DBP_KEYS),
+   {'cam': [-3.0, -0.4, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=dbp_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 145), 'tol': 3}},
+         'O': {'griffR': {'xyz': (None, None, 192), 'tol': 3}},
+         'B': {'griffR': {'xyz': (None, None, 150), 'tol': 3}}})
