@@ -24,7 +24,7 @@ Vierfüßlerstand, Hände unter den Schultern, Knie unter der Hüfte; rechte Han
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Ellbogen | 50 cm, unter der Brust | 108 cm, über der Schulter | Halbkreis um die Wirbelsäule |
+| Rechter Ellbogen | 22 cm, unter der Brust | 108 cm, über der Schulter | Halbkreis um die Wirbelsäule |
 
 ## Bleibt ruhig
 
