@@ -1569,3 +1569,12 @@ def schulterpresse_diagonal(start, neig, weg, bar_pt='BAR', stapel_pt='STK', sta
     for sg in (-1, 1):
         out.append(rohr(rel(sg * 0.12), rel(sg * 0.36), 0.019, '#2A2E37'))                    # Griffbezug
     return out
+
+
+def hebel_schulterpresse(hip_y, sitz, lehne, lehne_deg, lager, griffe=('GL', 'GR'), hoerner=('HL', 'HR')):
+    """Schulterpresse an der Hebelmaschine mit Scheiben (hebelmaschine.md, #1895), Blick nach vorn (−y): Sitz und
+    Lehne wie hebel_brustpresse_schraeg; hinter der Lehne eine Säule, oben ein Querrohr mit den Lagern hinter dem Kopf
+    über Schulterhöhe (lager = {'L': [x, y, z], 'R': …}, außen neben dem Kopf). Je Seite ein Hebelarm vom Lager nach
+    vorn unten zum äußeren Ende des waagerechten Griffs (Mitte am Pose-Punkt griffe) mit Scheibenhorn und
+    20-kg-Scheibe am Pose-Punkt hoerner; beim Drücken schwenken die Griffe im Bogen nach oben und leicht vor."""
+    return hebel_brustpresse_schraeg(hip_y, sitz, lehne, lehne_deg, lager, griffe, hoerner)

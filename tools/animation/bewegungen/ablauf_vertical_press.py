@@ -2863,3 +2863,99 @@ mv('ex-landmine-press', _LMP,
    props=G.landmine(tuple(LMP_P), scheibe=LMP_PLATE),
    soll={'A': {'griffR': {'xyz': (None, None, 140), 'tol': 3}},
          'O': {'griffR': {'xyz': (None, None, 176), 'tol': 3}, 'ellbogenR': (10, 5)}})
+
+
+# ---------- #3390 Schulterpresse an der Hebelmaschine ----------
+# Sitz 40 cm, Lehne 10° zurück (wie die Brustpresse der Hebelmaschine, cpm_body), Schultergelenke 100 cm. Obergriff an
+# waagerechten Griffen 118 cm, 5 cm vor den Schultergelenken, 27 cm neben der Mitte. Je Seite ein Hebel um ein Lager
+# hinter dem Kopf über Schulterhöhe: die Griffe laufen im Kreisbogen nach oben und 10 cm vor, bis der Ellbogen etwa
+# 10° gebeugt ist. Scheibenhorn 80 % des Wegs vom Griff zum Lager (Scheiben hinter dem Kopf, verdecken nichts).
+LSP_LOW_Z, LSP_LOW_DY, LSP_LOW_X, LSP_TOP_X = 1.18, 0.05, 0.27, 0.24
+LSP_FWD = 0.10
+LSP_PIV_Y = 0.45                        # Lager (Drehachse) so weit hinter … (Weltkoordinate y)
+LSP_HORN = 0.80
+_LSP_P = HPR['cpm_body']()
+
+
+def lsp_ends(sx):
+    S = joint(_LSP_P, 'upperarmR')
+    a = [sx * LSP_LOW_X, S[1] - LSP_LOW_DY, LSP_LOW_Z]
+    L = CA['_arm_len']('R') - 0.002
+    dx, dy = sx * LSP_TOP_X - sx * abs(S[0]), -LSP_LOW_DY - LSP_FWD
+    b = [sx * LSP_TOP_X, S[1] + dy, S[2] + math.sqrt(L * L - dx * dx - dy * dy)]
+    if sx > 0:                          # linker Arm im Rig etwas länger: Griff oben etwas weiter außen, gleich hoch
+        SL = joint(_LSP_P, 'upperarmL')
+        LL = CA['_arm_len']('L') - 0.002
+        b[0] = SL[0] + math.sqrt(LL * LL - (b[1] - SL[1]) ** 2 - (b[2] - SL[2]) ** 2)
+    return a, b
+
+
+def lsp_pivot(sx):
+    """Drehpunkt in der Ebene x = Mitte der Griffe, y = LSP_PIV_Y, z gleich weit von Anfang und Ende."""
+    a, b = lsp_ends(sx)
+    px = (a[0] + b[0]) / 2
+    lo, hi = 0.8, 2.2
+    for _ in range(60):
+        z = (lo + hi) / 2
+        P = [px, LSP_PIV_Y, z]
+        if math.dist(P, a) > math.dist(P, b):
+            hi = z
+        else:
+            lo = z
+    return [px, LSP_PIV_Y, (lo + hi) / 2], a, b
+
+
+def lsp_grip(sx, e):
+    P, a, b = lsp_pivot(sx)
+    va, vb = [a[i] - P[i] for i in range(3)], [b[i] - P[i] for i in range(3)]
+    r = math.dist(P, a)
+    om = math.acos(max(-1.0, min(1.0, sum(va[i] * vb[i] for i in range(3)) / (r * math.dist(P, b)))))
+    s = math.sin(om)
+    wa, wb = math.sin((1 - e) * om) / s, math.sin(e * om) / s
+    return [P[i] + wa * va[i] + wb * vb[i] for i in range(3)]
+
+
+def lsp_bearing(sx):
+    P, _, _ = lsp_pivot(sx)
+    return [P[0] + sx * 0.20, P[1], P[2]]
+
+
+def lsp_horn(sx, g):
+    A = lsp_bearing(sx)
+    s = [g[0] + sx * 0.11, g[1], g[2]]
+    return [s[i] + LSP_HORN * (A[i] - s[i]) for i in range(3)]
+
+
+def lsp_pose(e):
+    e = round(e, 4)
+    p = _LSP_P
+    pts = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = lsp_grip(sx, e)
+        p = CA['arm_exact'](p, sd, g, [sx * 1.0, -0.3, -0.6])
+        h = lsp_horn(sx, g)
+        pts.update({'G%sx' % sd: g[0], 'G%sy' % sd: g[1], 'G%sz' % sd: g[2],
+                    'H%sx' % sd: h[0], 'H%sy' % sd: h[1], 'H%sz' % sd: h[2]})
+    return dict(p, **pts)
+
+
+_LSP, _LSP_KEYS = _updown(lsp_pose, 24, 7, 41)
+LSP_TOP_Z = round(lsp_ends(-1)[1][2], 3)
+LSP_PIV_Z = round(lsp_pivot(-1)[0][2], 3)
+mv('ex-leverage-shoulder-press', _LSP,
+   ('Schulterpresse an der Hebelmaschine, je Hebel eine 20-kg-Scheibe: Sitz 40 cm, Füße flach, Rücken und Kopf an der '
+    'Lehne (80°, 10° zurück), Brust hoch; Obergriff an den waagerechten Griffen knapp über den Schultern (118 cm), '
+    'Ellbogen unter den Griffen.',
+    {'O': 'Drücken: Griffe im Bogen um das Lager hinter dem Kopf nach oben und 10 cm vor, bis die Arme fast gestreckt '
+          'sind (%d cm).' % round(LSP_TOP_Z * 100),
+     'O2': 'Oben kurz halten.',
+     'D39': 'Zurück: langsam auf demselben Bogen bis knapp über die Schultern; Scheiben setzen nicht ab.'},
+    'Rücken und Kopf an der Lehne, Beine.',
+    'Ruck; Hohlkreuz; Rücken löst sich von der Lehne.'),
+   seq_of(_LSP_KEYS),
+   {'cam': [-1.35, -2.35, 1.30], 'target': [0.0, 0.0, 1.15], 'lens': 32},
+   props=G.hebel_schulterpresse(0.0, HPR['CPM_SEAT'], HPR['cpm_back'](), 10.0,
+                                {'L': [round(v, 4) for v in lsp_bearing(1)],
+                                 'R': [round(v, 4) for v in lsp_bearing(-1)]}),
+   soll={'A': {'griffR': {'xyz': (None, None, 118), 'tol': 2}},
+         'O': {'ellbogenR': (9, 5)}})

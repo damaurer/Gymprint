@@ -2355,7 +2355,7 @@
   "motion": "a-leverage-iso-row"
  },
  "ex-leverage-shoulder-press": {
-  "motion": "m-machine-press-seat"
+  "motion": "a-leverage-shoulder-press"
  },
  "ex-leverage-shrug": {
   "motion": "m-shrug-lever"
