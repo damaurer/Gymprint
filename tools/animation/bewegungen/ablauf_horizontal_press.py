@@ -5773,3 +5773,79 @@ mv('ex-suspended-push-up', _SPP,
    + G.schlingentrainer((0.0, SPP_GY, SPP_AZ), stange=0),
    soll={'A': {'ellbogenR': (0, 4), 'schulterR': (None, None, 75)},
          'O': {'schulterR': (None, None, 31)}})
+
+
+# ---------- #3028 Svend Press ----------
+# Stand, zwei 5-kg-Scheiben senkrecht zwischen den flachen Händen vor der Brust, waagrecht nach vorn gestreckt.
+SVP_FEET = {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}
+SVP_Z = 1.25                                   # Scheibenmitte (Brustbein)
+SVP_HX = 0.045                                 # Griffmitte seitlich: halbe Scheibenstärke + Hand
+SVP_Y0 = -0.30                                 # Griffe vor den Schultergelenken am Anfang (Scheiben 6 cm vor der Brust)
+SVP_REACH = 0.98
+
+
+def svp_body():
+    return CX['stand'](0.0, SVP_FEET, 5.0)
+
+
+def svp_front(p):
+    """Griffabstand vor den Schultergelenken bei fast gestreckten Armen (Ellbogen ~10°)."""
+    ys = []
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) * SVP_REACH
+        dx, dz = sx * SVP_HX - S[0], SVP_Z - S[2]
+        ys.append(S[1] - math.sqrt(L * L - dx * dx - dz * dz))
+    return max(ys)
+
+
+def svp_pose(e):
+    from ablauf_lib import hand_to
+    e = round(e, 4)
+    p = svp_body()
+    S = joint(p, 'upperarmR')
+    y = S[1] + SVP_Y0 + (svp_front(p) - S[1] - SVP_Y0) * e
+    for sd, sx in (('L', 1), ('R', -1)):
+        want = [sx * SVP_HX, y, SVP_Z]
+        t = list(want)
+        for _ in range(4):   # Drehen verschiebt die Griffmitte: Ziel nachführen
+            p = hand_to(p, sd, t, [sx * (0.9 - 0.5 * e), 0.6 - 0.4 * e, -0.6], hand=[0.0, -1.0, 0.25])
+            p = svp_palm(p, sd)
+            g = svp_grip(p, sd)
+            t = [t[i] + want[i] - g[i] for i in range(3)]
+    return p
+
+
+def svp_grip(p, sd):
+    from lib import fk
+    h, tl = fk(p, ROOT0)['hand' + sd]
+    return [h[i] + 0.45 * (tl[i] - h[i]) for i in range(3)]
+
+
+def svp_palm(p, sd):
+    """Unterarm drehen, bis die Handfläche zur Mitte zeigt (Knöchelachse senkrecht, Daumen oben)."""
+    from ablauf_lib import carried
+    from lib import _skeleton
+    sk = _skeleton()['hand' + sd]
+    h = [sk['m'][i][3] for i in range(3)]
+    a = [h[i] + 0.1 * sk['m'][i][2] for i in range(3)]
+
+    def up(q):
+        A, B = carried(q, 'hand' + sd, h), carried(q, 'hand' + sd, a)
+        return abs(B[2] - A[2]) / 0.1
+    best = max(range(-90, 91, 5), key=lambda d: up(CA['twist_arms'](p, d, sd)))
+    return CA['twist_arms'](p, best, sd)
+
+
+_SVP, _SVP_KEYS = _updown(svp_pose, 24, 10, 38)
+mv('ex-svend-press', _SVP,
+   ('Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht; zwei 5-kg-Scheiben senkrecht zwischen den '
+    'flachen Handflächen vor dem Brustbein (125 cm), Finger nach vorn, Ellbogen gebeugt neben dem Rumpf.',
+    {'O': 'Strecken: Scheiben waagrecht nach vorn, Arme fast gestreckt, weiter fest zusammengepresst.',
+     'O2': 'Vorn kurz halten.',
+     'D42': 'Zurück, bis die Scheiben wieder vor der Brust sind.'},
+    'Rumpf, Füße.',
+    'Scheiben rutschen; Arme sinken.'),
+   seq_of(_SVP_KEYS),
+   {'cam': [-2.3, -1.5, 1.45], 'target': [0.0, -0.25, 1.0], 'lens': 32},
+   props=[{'t': 'plate', 'r': 0.115, 'w': 0.05, 'flat': True}])
