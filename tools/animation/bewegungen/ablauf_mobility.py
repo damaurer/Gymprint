@@ -4465,3 +4465,38 @@ aok_mv('ex-latissimus-dorsi-smr', _H3124,
        seq_of(_H3124_KEYS),
        {'cam': [-0.2, -3.0, 0.60], 'target': [0.0, 0.0, 0.28], 'lens': 34, 'knoechel': (0.045, 0.03)},
        props=[G.matte((-0.1, -0.05), 'x')] + blr_props(), soll={'Weg': {'hueftR': ('A', 'O', (None, 0, None))}})
+
+
+# ---------- #3125 Beinbeugerdehnung mit erhöhtem Bein ----------
+# Stand auf dem linken Bein vor der quer stehenden Bank (44 cm), die rechte Ferse liegt mittig auf dem Polster, beide Beine
+# gestreckt. Der Rumpf neigt sich gerade aus den Hüftgelenken 30° vor, die Hände bleiben an den Hüften.
+H3125_FERSE = 0.44 + 0.082                       # Sprunggelenk über dem Polster, Zehen hoch
+
+
+def h3125_pose(e):
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.930), 30.0 * e, head=24.0 * e)
+    H = joint(p, 'thighL')
+    lang = CX['_blen']('thighL') + CX['_blen']('shinL') - 0.0003
+    fy = math.sqrt(lang ** 2 - (H[2] - 0.088) ** 2 - 0.02 ** 2)
+    p = aok_bein(p, 'L', (H[0] + 0.02, H[1] + fy, 0.088), (0.0, -1.0, 0.0))
+    p = mob_fuss(p, 'L', [0.06, -1.0, -0.15], [0.0, 0.0, -1.0])
+    H = joint(p, 'thighR')
+    y = math.sqrt(lang ** 2 - (H[2] - H3125_FERSE) ** 2)
+    p = aok_bein(p, 'R', (H[0], H[1] - y, H3125_FERSE), (0.0, -0.4, 1.0))
+    p = mob_fuss(p, 'R', [-0.06, -0.30, 1.0], [0.0, -1.0, -0.30])
+    return LU['hands_on_hips'](p)
+
+
+_H3125, _H3125_KEYS = mob_halten(h3125_pose)
+aok_mv('ex-leg-up-hamstring-stretch', _H3125,
+       ('Stand auf dem linken Bein, rechte Ferse mittig auf der Flachbank, beide Beine gestreckt, Zehen hoch; Rumpf aufrecht, '
+        'Hände an den Hüften.',
+        {'U21': 'Der Oberkörper neigt sich mit geradem Rücken aus der Hüfte vor.',
+         'O': 'Rumpf 30° vor; halten, Dehnung hinten im rechten Oberschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Standbein gestreckt, rechte Ferse auf der Bank.', 'Rundrücken.'),
+       seq_of(_H3125_KEYS), {'cam': [-3.4, -0.3, 1.00], 'target': [0.0, -0.3, 0.85], 'lens': 34},
+       props=G.flachbank(0.25, joint(h3125_pose(0.0), 'footR')[1], laengs='x'),
+       soll={'A': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (0, 4)},
+             'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (30, 4)}, 'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
