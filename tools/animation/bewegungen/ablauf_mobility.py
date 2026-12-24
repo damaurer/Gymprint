@@ -7195,3 +7195,47 @@ aok_mv('ex-seated-head-harness-neck-resistance', _H3178,
        seq_of(_H3178_KEYS), {'cam': [-2.6, -1.6, 0.95], 'target': [0.0, -0.20, 0.68], 'lens': 40},
        props=G.flachbank(0.0, H3172_Y) + h3178_props(),
        soll={'A': {'rumpf': (30, 3)}, 'O': {'rumpf': (30, 3)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3179 Überkopf-Dehnung im Sitzen ----------
+# Aufrechter Sitz auf dem Stuhl. Die Hände gehen von den Oberschenkeln vorn im Bogen nach oben, die Finger verschränken sich
+# unterwegs, die Handflächen drehen dabei über vorn nach oben.
+def h3179_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = h3178_sitz(2.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        q = turn(p, ['clav' + sd], -sx * 14.0 * e, 'y')
+        S0, S = np.array(joint(p, 'upperarm' + sd)), np.array(joint(q, 'upperarm' + sd))
+        H, K = (np.array(joint(p, n + sd)) for n in ('thigh', 'shin'))
+        t = (K - H) / np.linalg.norm(K - H)
+        g0 = H + 0.62 * (K - H) + np.array([0.0, 0.0, 0.082]) - S0
+        W1 = np.array([sx * 0.115, 0.045 + (0.012 if sd == 'L' else 0.0), 0.0]) + np.array([-S[0], 0.0, 0.505])
+        a0, a1 = math.atan2(-g0[1], -g0[2]), math.pi + math.atan2(W1[1], W1[2])
+        # Winkel im Profil von unten über vorn nach oben, Abstand und seitliche Lage gehen mit
+        a = a0 + (a1 - a0) * e
+        r = math.hypot(g0[1], g0[2]) + (math.hypot(W1[1], W1[2]) - math.hypot(g0[1], g0[2])) * e
+        r += 0.05 * math.sin(math.pi * e)
+        x0, x1 = S0[0] + g0[0], S[0] + W1[0]
+        v = min(1.0, e / 0.6)
+        x = x0 + (x1 - x0) * v * v * (3 - 2 * v)
+        f = math.pi * e
+        b = math.radians(80.0) * v * v * (3 - 2 * v)
+        finger = math.cos(b) * np.array([0.0, -math.cos(f), math.sin(f)]) + math.sin(b) * np.array([-sx, 0.0, 0.0])
+        flaeche = np.array([0.0, -math.sin(f), -math.cos(f)])
+        z = np.array([x, S[1] - r * math.sin(a), S[2] - r * math.cos(a)])
+        p = aok_arm(q, sd, z, finger, flaeche, (sx * 1.0, 0.8 * (1 - e) + 0.25 * e, -0.4 * (1 - e) + 0.1 * e), bis=0.45 * (1 - v))
+    return p
+
+
+_H3179, _H3179_KEYS = mob_halten(h3179_pose)
+aok_mv('ex-seated-overhead-stretch', _H3179,
+       ('Aufrechter Sitz auf dem Stuhl, Füße flach, Hände auf den Oberschenkeln.',
+        {'U21': 'Die Hände verschränken sich und gehen im Bogen vorn nach oben, die Handflächen drehen nach oben.',
+         'O': 'Hände verschränkt über dem Kopf, Handflächen zur Decke; lang nach oben strecken und halten.',
+         'D132': 'Im Bogen zurück auf die Oberschenkel.'},
+        'Rücken gerade, Füße flach.', 'Hohlkreuz.'),
+       seq_of(_H3179_KEYS), {'cam': [-3.2, -1.2, 1.20], 'target': [0.0, -0.10, 0.80], 'lens': 38},
+       props=G.stuhl_vorn((0.0, 0.17)),
+       soll={'A': {'rumpf': (2, 3)}, 'O': {'rumpf': (2, 3), 'schultern_quer': (0, 2)}})

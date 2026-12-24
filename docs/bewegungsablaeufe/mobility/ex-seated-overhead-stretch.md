@@ -12,7 +12,7 @@ Slug `ex-seated-overhead-stretch` · Seated Overhead Stretch · Muster `mobility
 
 ## Ausgangsposition
 
-Sitz aufrecht.
+Sitz aufrecht, Hände auf den Oberschenkeln.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Sitz aufrecht.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | auf den Oberschenkeln | 170 cm | Bogen |
+| Hände | auf den Oberschenkeln | 158 cm | Bogen vorn nach oben |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Hohlkreuz.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von rechts, 20° von vorn, Höhe 120 cm.
