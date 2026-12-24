@@ -1948,3 +1948,36 @@ mv('ex-iron-cross', _IRC,
    props=irc_props(),
    soll={'A': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4)},
          'O': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4), 'knieR': (115, 3)}})
+
+
+# ---------- #3380 Kettlebell Press ----------
+# Stand wie #3355, aber nur die rechte Kettlebell (16 kg) im Rack; die linke Hand hängt locker neben dem Oberschenkel.
+# Drücken wie akp_side (Kugel dreht außen um den Unterarm nach hinten, Griff 205 cm), 1,0 s hoch, 0,3 s oben,
+# 1,7 s zurück: eine Wiederholung rechts (beidseitig = rechts arbeitet).
+def kbp_rack():
+    return OL['kb_rack_arm'](OL['st_body'](AKP_KNEE, 0.0, AKP_X, AKP_OUT), 'R')
+
+
+def kbp_keys():
+    R = kbp_rack()
+    M1, M2, O = (OL['kb_up_arm'](R, 'R', u) for u in (0.15, 0.35, 0.70))
+    X = OL['lerp_pose'](R, M1, 0.5)
+    X['KBRx'] -= OL['KP_SWING']
+    return [(0, 'R', R), (6, 'X', X), (12, 'M', M1), (18, 'N', M2), (24, 'O', O), (31, 'O2', O),
+            (42, 'P', M2), (52, 'Q', M1), (62, 'Y', X)]
+
+
+_KBP, _KBP_KEYS = timed(kbp_keys(), 72)
+mv('ex-kb-press', _KBP,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; rechte Kettlebell 16 kg im '
+    'Rack: Griff 141 cm vor dem Schlüsselbein, Kugel außen auf dem Unterarm, Ellbogen an den Rippen; linke Hand locker.',
+    {'X': 'Der Ellbogen löst sich von den Rippen und schwenkt nach außen, die Kugel dreht außen um den Unterarm.',
+     'O': 'Arm gestreckt neben dem Ohr, Griff 205 cm über der Schulter, Kugel hinten auf dem Unterarm.',
+     'P': 'Langsam denselben Weg zurück ins Rack (1,7 s).'},
+    'Rumpf, Beine, linke Hand.',
+    'Seitneigen; Handgelenk knickt nach hinten.'),
+   seq_of(_KBP_KEYS),
+   {'cam': [-1.7, -2.9, 1.50], 'target': [0.0, 0.0, 1.20], 'lens': 32},
+   props=OL['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'R': {'griffR': {'xyz': (None, None, 141), 'tol': 3}},
+         'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})

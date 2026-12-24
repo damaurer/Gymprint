@@ -2052,7 +2052,7 @@
   "motion": "a-kb-goblet"
  },
  "ex-kb-press": {
-  "motion": "m-kb-press-one"
+  "motion": "a-kb-press"
  },
  "ex-kb-swing": {
   "motion": "a-kb-swing"
