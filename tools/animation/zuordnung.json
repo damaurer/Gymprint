@@ -3103,7 +3103,7 @@
   "motion": "m-rear-leg-raise"
  },
  "ex-rearfly": {
-  "motion": "m-reverse-fly-incline"
+  "motion": "a-rearfly"
  },
  "ex-recruitment-pulls": {
   "motion": "m-recruitment-pull"

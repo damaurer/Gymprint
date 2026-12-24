@@ -3591,3 +3591,25 @@ mv('ex-rear-delt-raises', _RDR,
    soll={'A': {'rumpf': (45, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 27), 'tol': 2}},
          'O': {'rumpf': (45, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 86), 'tol': 3},
                'griffL': {'xyz': (None, None, 86), 'tol': 3}}})
+
+
+# ---------- #3312 Hintere Schulter Fliegende ----------
+# Stand hüftbreit, Knie 20°, Rumpf 75° vor (Schultergelenke 100 cm, Hüfte 89 cm), zwei 6-kg-Kurzhanteln im Neutralgriff. Die Arme
+# hängen (Griffe 40 cm) und heben mit 15° gebeugten Ellbogen im Viertelkreis seitlich bis auf Schulterhöhe. 3,4 s: 1,0 heben,
+# 0,4 halten, 2,0 senken.
+_RFL, _RFL_KEYS = _updown(
+    lambda e: srh_vorgebeugt(OL['lb_body'](20.0, 72.5, 0.24, x=0.125, out=5.0), 2.0, 88.0, e), 24, 10, 48)
+griffseite.FLAECHE['rearfly'] = srh_seitlich
+mv('ex-rearfly', _RFL,
+   ('Stand hüftbreit, Knie 20°, Oberkörper 75° vor, Rücken gerade; zwei 6-kg-Kurzhanteln im Neutralgriff, Arme hängen unter '
+    'den Schultern (Griffe 40 cm), Ellbogen 15° gebeugt.',
+    {'O': 'Heben: Arme seitlich im Viertelkreis bis auf Schulterhöhe (100 cm), Schulterblätter zusammen, Handflächen nach '
+          'unten; kurz halten.',
+     'D72': 'Langsam senken, bis die Arme wieder hängen.'},
+    'Rumpfwinkel.',
+    'Aufrichten.'),
+   seq_of(_RFL_KEYS), {'cam': [-1.0, -3.2, 0.95], 'target': [0.0, -0.05, 0.70], 'lens': 32},
+   props=srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
+   soll={'A': {'knieR': (20, 2), 'rumpf': (75, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 40), 'tol': 2}},
+         'O': {'rumpf': (75, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 99), 'tol': 3},
+               'griffL': {'xyz': (None, None, 99), 'tol': 3}}})
