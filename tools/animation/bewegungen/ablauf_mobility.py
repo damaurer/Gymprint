@@ -226,3 +226,66 @@ mv('ex-adductor-2', _ADR,
    + [G.rohr('p:R%dA' % k, 'p:R%dB' % k, 0.007, '#3A3F4A') for k in range(6)],
    soll={'A': {'knieR': (90, 6), 'knieL': (0, 3)}, 'O': {'knieR': (90, 6), 'knieL': (0, 3)},
          'Weg': {'hueftR': ('A', 'O', (-50, None, 0))}})
+
+
+# ---------- #3038 Adduktoren- und Leistendehnung ----------
+# Sitz am Boden, Fußsohlen aneinander, Sprunggelenke 28 cm vor den Hüftgelenken. Der Rumpf neigt mit geradem Rücken um 15°
+# weiter vor, die Knie sinken von 35 auf 20 cm; Hände um die Füße, Ellbogen innen auf den Unterschenkeln dicht am Knie.
+ADG_LEAN = (20.0, 35.0)
+
+
+def adg_bein(p, sd, z):
+    """Fußsohle an der Mitte, Knie nach außen in Höhe z."""
+    sx = 1 if sd == 'L' else -1
+    H, A_ = joint(p, 'thigh' + sd), [sx * 0.045, -0.28, 0.06]
+
+    def bein(phi):
+        return ankle_adg(p, sd, H, A_, [sx * math.cos(math.radians(phi)), 0.0, math.sin(math.radians(phi))])
+    q = bein(_bis(lambda f: joint(bein(f), 'shin' + sd)[2] - z, 0.0, 85.0))
+    return mob_fuss(q, sd, [sx * 0.06, -1.0, 0.03], [-sx, 0.0, 0.0])
+
+
+def ankle_adg(p, sd, H, A_, pol):
+    from lib import _two_bone
+    K, F = _two_bone(H, A_, CX['_blen']('thigh' + sd), CX['_blen']('shin' + sd), pol)
+    return dict(p, **{'thigh' + sd: dir_to('thigh' + sd, [K[i] - H[i] for i in range(3)]),
+                      'shin' + sd: dir_to('shin' + sd, [F[i] - K[i] for i in range(3)])})
+
+
+def adg_abstand(q, sd):
+    """Abstand Ellbogen–Unterschenkelachse."""
+    import numpy as np
+    E, K, F = (np.array(joint(q, n + sd)) for n in ('forearm', 'shin', 'foot'))
+    d = F - K
+    t = float(np.clip((E - K) @ d / (d @ d), 0, 1))
+    return float(np.linalg.norm(E - K - t * d)), t
+
+
+def adg_pose(e):
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.10), ADG_LEAN[0] + (ADG_LEAN[1] - ADG_LEAN[0]) * e, head=8.0 + 12.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = adg_bein(p, sd, 0.35 - 0.15 * e)
+
+        def arm(phi):
+            a = math.radians(phi)
+            return mob_hand(p, sd, [sx * 0.085, -0.39, 0.085], [sx * math.cos(a), 0.0, math.sin(a)],
+                            [-sx * 0.25, -0.75, -0.6], [-sx, 0.0, -0.3])
+        phi = min(range(-60, 91, 3), key=lambda f: abs(adg_abstand(arm(f), sd)[0] - 0.085) - 0.0002 * f)
+        phi = min((phi + d / 4 for d in range(-12, 13)), key=lambda f: abs(adg_abstand(arm(f), sd)[0] - 0.085) - 0.0002 * f)
+        p = dict(arm(phi), **{'faust' + sd: 0.35})
+    return p
+
+
+_ADG, _ADG_KEYS = mob_halten(adg_pose)
+mv('ex-adductor-groin', _ADG,
+   ('Sitz auf der Matte, Rücken lang, Rumpf 20° vorgeneigt; Fußsohlen aneinander, Fersen 25 cm vor dem Becken, Knie 35 cm '
+    'hoch; Hände um die Füße, Ellbogen innen auf den Unterschenkeln.',
+    {'U21': 'Der Oberkörper neigt sich mit geradem Rücken weiter vor, die Ellbogen drücken die Beine nach unten.',
+     'O': 'Rumpf 35° vor, Knie 20 cm hoch; halten, Dehnung innen an den Oberschenkeln.',
+     'D132': 'Langsam zurück in die Ausgangsposition.'},
+    'Füße zusammen, Rücken gerade.', 'Rundrücken; Wippen.'),
+   seq_of(_ADG_KEYS),
+   {'cam': [0.0, -3.1, 0.50], 'target': [0.0, 0.0, 0.36], 'lens': 32, 'knoechel': (0.055, 0.04)},
+   props=[G.matte((0.0, 0.0), 'x')],
+   soll={'A': {'rumpf': (20, 3)}, 'O': {'rumpf': (35, 3)}, 'Weg': {'knieR': ('A', 'O', (None, None, -15))}})
