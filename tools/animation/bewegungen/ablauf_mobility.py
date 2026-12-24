@@ -7463,3 +7463,37 @@ aok_mv('ex-shoulder-stretch', _H3186,
         'Rumpf, Schultern unten.', 'Rumpf dreht.'),
        seq_of(_H3186_KEYS), {'cam': [0.0, -3.2, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 40},
        soll={'A': {'ellbogenL': (0, 3)}, 'O': {'ellbogenL': (0, 3), 'rumpf': (0, 3)}})
+
+
+# ---------- #3187 Seitliches Beinheben ----------
+# Stand neben der Wand, linke Hand auf 125 cm daran, rechte Hand an der Hüfte (ein hängender Arm wäre dem Bein im Weg). Das
+# gestreckte rechte Bein hebt sich 40° zur Seite; Becken und Rumpf bleiben.
+def h3187_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    p = CX['stand'](0.0, {'L': (0.09, 0.0), 'R': (-0.09, 0.0)}, 3.0, knee_leg='L')
+    p = LU['hands_on_hips'](p)
+    p = aok_bein(p, 'L', joint(p, 'footL'), (0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    A_, H = np.array(joint(p, 'footR')), np.array(joint(p, 'thighR'))
+    v = A_ - H
+    w0 = math.atan2(-v[0], -v[2])
+    w = w0 + (math.radians(40.0) - w0) * e
+    r = math.hypot(v[0], v[2]) * (1 - e) + math.sqrt(WDW_BEIN ** 2 - v[1] ** 2) * e
+    p = aok_bein(p, 'R', H + np.array([-r * math.sin(w), v[1], -r * math.cos(w)]), (0.0, -1.0, 0.0))
+    p['footR'] = dir_to('footR', [0.0, -0.989, -0.148])
+    p = turn_about(p, ['footR'], [0.0, 1.0, 0.0], math.degrees(w - w0))
+    return aok_arm(p, 'L', (FLR_WAND - 0.020, -0.18, 1.25), (-0.10, -0.45, 1.0), (1.0, 0.0, 0.0), (0.3, 0.5, -1.0))
+
+
+_H3187, _H3187_KEYS = _updown(h3187_pose, 19, 0, 29)
+aok_mv('ex-side-leg-raises', _H3187,
+       ('Stand neben der Wand, linke Hand auf 125 cm daran, rechte Hand an der Hüfte, Füße nebeneinander, Rumpf aufrecht.',
+        {'O': 'Das rechte Bein ist gestreckt 40° zur Seite gehoben, Zehen nach vorn.',
+         'D37': 'Langsam senken bis neben das Standbein.'},
+        'Oberkörper aufrecht, Standbein.', 'Seitneigung.'),
+       seq_of(_H3187_KEYS), {'cam': [-0.5, -3.4, 0.80], 'target': [-0.05, 0.0, 0.86], 'lens': 32},
+       props=[G.quader(FLR_WAND, FLR_WAND + 0.10, -0.9, 0.9, 0.0, 2.2, '#5A6070')],
+       soll={'A': {'rumpf': (0, 3), 'knieL': (0, 5)},
+             'O': {'rumpf': (0, 3), 'knieR': (0, 3), 'abduktionR': (40, 3), 'becken_quer': (0, 2)}})
