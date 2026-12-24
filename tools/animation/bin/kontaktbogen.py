@@ -6,6 +6,7 @@ Mehr als 40 Clips werden auf mehrere Seiten verteilt (<ausgabe>-1.jpg, -2.jpg, �
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,14 +23,17 @@ CELL, COLS, PER_PAGE, TEXT = 200, 2, 40, 64
 
 
 def frames_of(motion):
-    """Bildnummern: Start, Arbeitsposition (Beginn des zweiten Abschnitts) und Mitte des Rückwegs."""
-    seq, starts, i = motion['seq'], [], 0
-    for segment in seq:
-        starts.append(i)
+    """Bildnummern: Start, Arbeitsposition (Beginn des zweiten Abschnitts) und Mitte des Rückwegs. Zwischenposen eines
+    Verlaufs (`O_1`, `O_2`, … der Bewegungsabläufe) beginnen keinen Abschnitt."""
+    starts, i = [], 0
+    for segment in motion['seq']:
+        if not re.search(r'_\d+$', segment[0]):
+            starts.append(i)
         i += segment[2]
-    work = starts[1] if len(starts) > 1 else i // 2
-    back = starts[2] + seq[2][2] // 2 if len(seq) > 2 else i - 1
-    return [0, work, back]
+    starts.append(i)
+    work = starts[1] if len(starts) > 2 else i // 2
+    back = (starts[2] + starts[3]) // 2 if len(starts) > 3 else i - 1
+    return [0, min(work, i - 1), min(back, i - 1)]
 
 
 def grab(video, numbers, work):
