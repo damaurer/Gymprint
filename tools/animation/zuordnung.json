@@ -191,7 +191,7 @@
   "motion": "a-backext"
  },
  "ex-backward-arm-circles": {
-  "motion": "m-arm-circles"
+  "motion": "a-backward-arm-circles"
  },
  "ex-backward-drag": {
   "motion": "a-backward-drag"
@@ -206,7 +206,7 @@
   "motion": "a-bag-training"
  },
  "ex-balance-board": {
-  "motion": "m-balance-board"
+  "motion": "a-balance-board"
  },
  "ex-ball-crunches": {
   "motion": "a-ball-crunches"
@@ -239,7 +239,7 @@
   "motion": "m-tri-skull"
  },
  "ex-banded-ankle-mobility": {
-  "motion": "m-banded-ankle"
+  "motion": "a-banded-ankle-mobility"
  },
  "ex-banded-clamshell": {
   "motion": "a-banded-clamshell"
@@ -248,7 +248,7 @@
   "motion": "a-banded-scapular-retraction"
  },
  "ex-banded-shoulder-drills": {
-  "motion": "m-band-shoulder-drill"
+  "motion": "a-banded-shoulder-drills"
  },
  "ex-barbell-ab-rollout": {
   "motion": "a-barbell-ab-rollout"
@@ -357,7 +357,7 @@
   "motion": "a-bear-walk-2"
  },
  "ex-behind-head-chest-stretch": {
-  "motion": "m-seated-elbows-back-partner"
+  "motion": "a-behind-head-chest-stretch"
  },
  "ex-behind-the-back-cable-lateral-raise": {
   "motion": "a-behind-the-back-cable-lateral-raise"

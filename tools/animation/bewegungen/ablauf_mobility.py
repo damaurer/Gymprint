@@ -733,3 +733,50 @@ aok_mv('ex-back-neck-stretch', _BNS,
         'Rücken aufrecht, Becken, Füße.', 'Rundrücken.'),
        seq_of(_BNS_SEQ), {'cam': [-2.6, -0.45, 1.20], 'target': [0.0, -0.12, 0.72], 'lens': 48},
        props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'O': {'rumpf': (4, 4)}})
+
+
+# ---------- #3046 Armkreisen rückwärts ----------
+# Arme gestreckt zur Seite, Hände auf Schulterhöhe. Rückwärts: oben nach hinten, unten nach vorn. 6,0 s: vier kleine
+# Kreise (Ø 15 cm) in 2,0 s, dann vier Kreise in 4,0 s; der Durchmesser wächst bis 50 cm und geht im letzten Kreis für
+# den Schleifenanschluss zurück.
+BAC_KLEIN, BAC_GROSS = 0.075, 0.25
+
+
+def bac_kreis(f):
+    """(Winkel, Halbmesser) beim Bild f: 0 = oben, 90 = hinten."""
+    if f <= 48:
+        return 30.0 * f, BAC_KLEIN
+    u = (f - 48) / 96.0
+    g = min(1.0, u / 0.78) if u <= 0.78 else 0.5 + 0.5 * math.cos(math.pi * (u - 0.78) / 0.22)
+    return 15.0 * (f - 48), BAC_KLEIN + (BAC_GROSS - BAC_KLEIN) * g
+
+
+def bac_pose(w, r, richtung=1):
+    """Arme gestreckt seitlich, Griffmitte auf einem Kreis (Halbmesser r) in der Seitenebene; richtung +1 rückwärts."""
+    import numpy as np
+    p = SR['srh_stand']()
+    for sd, sx in (('L', 1), ('R', -1)):
+        n = CA['_arm_len'](sd)
+        y, z = richtung * r * math.sin(math.radians(w)), r * math.cos(math.radians(w))
+        d = np.array([sx * math.sqrt(n * n - r * r), y, z]) / n
+        q = np.array([0.0, 0.0, -1.0]) + d[2] * d
+        p = SR['srh_arm'](p, sd, d, q / np.linalg.norm(q))
+    return p
+
+
+def bac_keys(richtung=1):
+    bilder = list(range(0, 48, 2)) + list(range(48, 144, 3))
+    return timed([(f, 'A' if f == 0 else 'K%d' % f, bac_pose(*bac_kreis(f), richtung)) for f in bilder], 144)
+
+
+_BAC, _BAC_KEYS = bac_keys()
+mv('ex-backward-arm-circles', _BAC,
+   ('Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht; Arme gestreckt seitlich auf Schulterhöhe, '
+    'Handflächen nach unten.',
+    {'K12': 'Kleine Kreise (15 cm): oben nach hinten, unten nach vorn, 2 je Sekunde.',
+     'K123': 'Die Kreise wachsen bis 50 cm Durchmesser, 1 je Sekunde.'},
+    'Rumpf, Kopf.',
+    'Arme sinken; Oberkörper schwingt.'),
+   seq_of(_BAC_KEYS), {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 32},
+   soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'rumpf': (0, 3)},
+         'K120': {'griffR': {'xyz': (-73, None, 166), 'tol': 5}}, 'K132': {'ellbogenR': (0, 3)}})
