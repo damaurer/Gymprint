@@ -4937,3 +4937,32 @@ aok_mv('ex-lying-face-down-plate-neck-resistance', _H3133,
        seq_of(_H3133_KEYS), {'cam': [-2.9, -1.0, 0.75], 'target': [0.0, -0.20, 0.52], 'lens': 40},
        props=G.flachbank(0.0, HP['LCR_BENCH_Y'], oben=0.44) + h3133_scheibe(H3133_N)[1],
        soll={'A': {'knieR': (5, 3)}, 'O': {'knieR': (5, 3)}})
+
+
+# ---------- #3134 Nackenwiderstand in Rückenlage ----------
+# Rückenlage auf der Flachbank, Schultergelenke am Bankende, Kopf frei. Der Kopf geht von 15° unter der Rückenlinie bis das Kinn
+# zur Brust zeigt (45°); die Hände halten die Scheibe auf der Stirn und gehen mit.
+H3134_N, H3134_WEG = (0.0, -0.80, 0.60), (15.0, -45.0)
+
+
+def h3134_pose(e):
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = HPR['bp_body']()
+    w = H3134_WEG[0] + (H3134_WEG[1] - H3134_WEG[0]) * e
+    p = turn(turn(p, ['neck'], H3134_SINN * 0.45 * w, 'x'), ['head'], H3134_SINN * w, 'x')
+    return h3133_haende(p, H3134_N, lambda sx: (sx * 1.0, -0.2, 0.35))
+
+
+H3134_SINN = -1.0
+_H3134, _H3134_KEYS = _updown(h3134_pose, 29, 0, 43)
+aok_mv('ex-lying-face-up-plate-neck-resistance', _H3134,
+       ('Rückenlage auf der Flachbank, Schultern am Bankende, Kopf frei und 15° unter der Rückenlinie, Füße flach; beide '
+        'Hände halten eine 2,5-kg-Scheibe auf einem Handtuch auf der Stirn.',
+        {'O': 'Der Kopf hebt sich langsam, das Kinn geht zur Brust.',
+         'D51': 'Langsam senken bis 15° unter die Rückenlinie.'},
+        'Rumpf, Schultern.', 'Ruck; schwere Last.'),
+       seq_of(_H3134_KEYS), {'cam': [-2.9, 0.6, 0.75], 'target': [0.0, 0.10, 0.52], 'lens': 40},
+       props=G.flachbank(0.0, round(HPR['bp_shoulders'](HPR['bp_body']())[1] + 0.02 - 0.61, 4), oben=HPR['BP_BENCH'])
+       + h3133_scheibe(H3134_N)[1],
+       soll={'A': {'knieR': (90, 4)}, 'O': {'knieR': (90, 4)}})

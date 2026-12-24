@@ -8,11 +8,11 @@ Nackenwiderstand in Rückenlage mit Scheibe: rücklings auf der Bank, Kopf frei,
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md); [Hantelscheibe](../geraete/hantelscheibe.md) 2,5 kg auf einem Handtuch.
+[Flachbank](../geraete/flachbank.md); [Hantelscheibe](../geraete/hantelscheibe.md) 2,5 kg (Ø 17 cm) auf einem Handtuch.
 
 ## Ausgangsposition
 
-Rückenlage, Schultern am Bankende, Kopf hängt; Hände halten die Scheibe auf der Stirn.
+Rückenlage, Füße flach am Boden, Schultern am Bankende, Kopf frei und 15° unter der Rückenlinie; Hände halten die Scheibe auf der Stirn.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -23,11 +23,11 @@ Rückenlage, Schultern am Bankende, Kopf hängt; Hände halten die Scheibe auf d
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | neutral | Endstellung | Bogen um den Hals |
+| Kopf | 15° unter der Rückenlinie | 45° gebeugt, Kinn zur Brust | Bogen um den Hals |
 
 ## Bleibt ruhig
 
-Rumpf.
+Rumpf und Schultern; die Hände gehen mit dem Kopf mit.
 
 ## Nicht zeigen
 
@@ -35,4 +35,4 @@ Ruck; schwere Last.
 
 ## Kamera
 
-Profil von rechts, Höhe 60 cm.
+Von rechts, leicht vom Kopfende, Höhe 75 cm.
