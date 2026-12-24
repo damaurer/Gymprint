@@ -483,3 +483,127 @@ mv('ex-barbell-shoulder-press', _BSP,
           + G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F'))),
    soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4), 'knieR': (90, 3)},
          'O': {'griffR': {'xyz': (None, None, 120), 'tol': 2}}})
+
+
+# ---------- #3360 Bent Press ----------
+# Kettlebell 16 kg rechts im Rack; Stand wie beim Windmill (ablauf_rotation.windmill): Fersen 50 cm, Füße 45° nach
+# links gedreht, rechtes Knie gestreckt. Unterdrehen: Becken nach rechts hinten, Rumpf neigt sich aus der Hüfte nach
+# links vorn und dreht die Brust auf, die linke Hand gleitet am linken Oberschenkel bis zum Knie; der rechte Arm
+# streckt sich, die Kettlebell bleibt fast an derselben Stelle (Griff 139 → 161 cm). Unten ist der Arm senkrecht
+# gestreckt, der Rumpf darunter. Aufstehen mit senkrechtem Arm (Griff bis 203 cm), dann zurück ins Rack.
+RT = _load('ablauf_rotation')
+RT['WM_W'] = 0.25                                       # Fersen 50 cm auseinander
+BNP_MIX = 0.4
+BNP_LOW = (90.0, 55.0, 0.10, 40.0, -15.0)               # lean, roll, shift, head, tilt unten (Griff 161 cm)
+
+
+def bnp_turn_pt(p, q, name, deg):
+    """Pose-Punkt name von p mit der Figur um die Senkrechte durch die Hüftmitte drehen (wie RT turned) in q."""
+    c = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(2)]
+    a = math.radians(deg)
+    x, y = p[name + 'x'] - c[0], p[name + 'y'] - c[1]
+    return dict(q, **{name + 'x': c[0] + x * math.cos(a) - y * math.sin(a),
+                      name + 'y': c[1] + x * math.sin(a) + y * math.cos(a), name + 'z': p[name + 'z']})
+
+
+def bnp_framed(p, fn, *a):
+    """fn im Körperrahmen (Figur zurückgedreht) anwenden, danach wieder 45° nach links; Kugel (KBR) dreht mit."""
+    q = fn(RT['turned'](p, -RT['WM_TURN']), *a)
+    return bnp_turn_pt(q, RT['turned'](q, RT['WM_TURN']), 'KBR', RT['WM_TURN'])
+
+
+def bnp_body(t):
+    lean, roll, shift, head, tilt = BNP_LOW
+    if t <= 0.0:
+        return RT['windmill'](0.0, 0.0, 0.0, 'hang')
+    return RT['windmill'](lean * t, roll * t, shift * t, 'hang', head=head * t, tilt=tilt * t)
+
+
+def bnp_left(p, f):
+    """Linke Hand auf dem linken Oberschenkel, Anteil f von der Hüfte zum Knie, so tief der Arm reicht."""
+    S, H, K = joint(p, 'upperarmL'), joint(p, 'thighL'), joint(p, 'shinL')
+    r = CA['_arm_len']('L') - 1e-3
+
+    def pt(u):
+        return [H[i] + u * (K[i] - H[i]) + (0.06 if i == 0 else 0.0) for i in range(3)]   # außen am Oberschenkel
+    u = f
+    if math.dist(S, pt(u)) > r:
+        lo, hi = 0.0, u
+        if math.dist(S, pt(lo)) > r:
+            return p
+        for _ in range(30):
+            m = (lo + hi) / 2
+            lo, hi = (m, hi) if math.dist(S, pt(m)) <= r else (lo, m)
+        u = lo
+    return CA['arm_exact'](p, 'L', pt(u), [1.0, 0.3, 0.0])
+
+
+BNP_A = bnp_framed(bnp_body(0.0), OL['kb_rack_arm'], 'R')
+BNP_GA = CA['_grip'](BNP_A, 'R')
+BNP_B = RT['tg_kb'](RT['tg_arm_up'](bnp_left(bnp_body(1.0), 1.0)))
+BNP_GB = CA['_grip'](BNP_B, 'R')
+
+
+def bnp_under(t):
+    """Unterdrehen, t 0 → 1: Körper zum Windmill unten. Griff zwischen ruhend im Raum (gerade von Rack zu senkrecht über
+    der Schulter) und gleichmäßiger Streckung (Abstand Schulter–Griff wächst, Richtung dreht zur Senkrechten), Anteil
+    BNP_MIX, damit der Ellbogen sich stetig streckt."""
+    if t <= 0.0:
+        return dict(BNP_A)
+    if t >= 1.0:
+        return dict(BNP_B)
+    p = bnp_left(bnp_body(t), 0.3 + 0.7 * t)
+    S0, S = joint(BNP_A, 'upperarmR'), joint(p, 'upperarmR')
+    v0 = [BNP_GA[i] - S0[i] for i in range(3)]
+    d0, L = math.sqrt(sum(c * c for c in v0)), CA['_arm_len']('R') - 1e-4
+    v = [v0[i] / d0 * (1.0 - t) + (t if i == 2 else 0.0) for i in range(3)]      # Richtung zur Senkrechten
+    n = math.sqrt(sum(c * c for c in v))
+    d = d0 + (L - d0) * t                                                     # Arm streckt sich gleichmäßig
+    g = [S[i] + d * v[i] / n for i in range(3)]
+    lin = [BNP_GA[i] + (BNP_GB[i] - BNP_GA[i]) * t for i in range(3)]              # Kettlebell ruhend im Raum
+    g = [BNP_MIX * g[i] + (1.0 - BNP_MIX) * lin[i] for i in range(3)]
+    p = CA['arm_exact'](p, 'R', g, [-1.0, 0.4, -0.6])
+    a, b = CA['kb_rack'](p, 'R'), RT['tg_kb'](p)
+    return dict(p, **{'KBR' + c: a['KBR' + c] + (b['KBR' + c] - a['KBR' + c]) * t for c in 'xyz'})
+
+
+def bnp_up(t):
+    """Aufstehen, t 0 (unten) → 1 (aufrecht), Arm senkrecht; linke Hand zurück am Oberschenkel, oben hängend."""
+    p = bnp_body(1.0 - t)
+    p = bnp_left(p, 1.0 - 0.7 * t) if t < 0.95 else p
+    return RT['tg_kb'](RT['tg_arm_up'](p))
+
+
+def bnp_lower(u):
+    """Ablassen: Griff u m über dem Schultergelenk im Körperrahmen (wie #3355), Kugel hinten auf dem Unterarm."""
+    return bnp_framed(bnp_body(0.0), OL['kb_up_arm'], 'R', u)
+
+
+def bnp_keys():
+    s = lambda x: 0.5 - 0.5 * math.cos(math.pi * x)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, bnp_under(s(f / 60))) for f in range(0, 60, 10)]
+    keys += [(60, 'B', dict(BNP_B)), (72, 'B2', dict(BNP_B))]
+    keys += [(f, 'S%d' % f, bnp_up(s((f - 72) / 48))) for f in range(80, 120, 8)]
+    keys += [(120, 'O', bnp_up(1.0)), (128, 'M2', bnp_lower(0.35)), (134, 'M1', bnp_lower(0.15))]
+    X = OL['lerp_pose'](BNP_A, keys[-1][2], 0.5)
+    keys.append((139, 'X', X))
+    return timed(keys, 144)
+
+
+_BNP, _BNP_KEYS = bnp_keys()
+mv('ex-bent-press', _BNP,
+   ('Stand, Fersen 50 cm auseinander, Fußspitzen 45° nach links gedreht; Kettlebell 16 kg rechts im Rack (Griff 139 cm '
+    'vor der Brust, Kugel außen auf dem Unterarm), Ellbogen an den Rippen; linker Arm hängt.',
+    {'U20': 'Unterdrehen: Becken nach rechts hinten, Rumpf aus der Hüfte nach links vorn, Brust dreht auf; die linke '
+            'Hand gleitet am linken Oberschenkel nach unten, der rechte Arm streckt sich, die Kettlebell bleibt fast '
+            'an derselben Stelle.',
+     'B': 'Unten: rechter Arm senkrecht gestreckt (Griff 161 cm), Rumpf darunter, linke Hand am Knie.',
+     'S96': 'Aufstehen mit senkrechtem Arm, die Kettlebell steigt.',
+     'O': 'Aufrecht, Kettlebell gestreckt über dem Kopf (Griff 203 cm).',
+     'M1': 'Zurück ins Rack.'},
+    'Kettlebell beim Unterdrehen fast ruhend im Raum, Füße, rechtes Knie gestreckt.',
+    'Kettlebell wird aktiv gedrückt.'),
+   seq_of(_BNP_KEYS),
+   {'cam': [0.0, -3.6, 1.30], 'target': [0.0, 0.0, 1.10], 'lens': 34},
+   props=CA['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'B': {'ellbogenR': (0, 4), 'knieR': (3, 4)}, 'O': {'ellbogenR': (0, 4)}})
