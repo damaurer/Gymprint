@@ -12,11 +12,11 @@ Kettlebell-Drücken sitzend am Boden: Grätschsitz, eine Kettlebell im Rack; nac
 
 ## Ausgangsposition
 
-Grätschsitz, Beine 90° auseinander, Rumpf senkrecht (Schultergelenke 62 cm); rechte Kettlebell im Rack (Faust 60 cm).
+Grätschsitz, Beine 90° auseinander, Beine gestreckt, Rumpf senkrecht (Schultergelenke 61 cm); rechte Kettlebell 12 kg im Rack (Oberarm 20° vor, Ellbogen 120°, Faust 58 cm), linke Hand auf dem linken Oberschenkel.
 
 ## Ablauf (eine Wiederholung je Seite 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** Faust 60 → 125 cm.
+1. **Drücken (0,0–1,0 s):** Faust 58 → 122 cm, senkrecht über das Schultergelenk, Arm gestreckt.
 2. **Oben (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -24,7 +24,7 @@ Grätschsitz, Beine 90° auseinander, Rumpf senkrecht (Schultergelenke 62 cm); r
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Faust | 60 cm | 125 cm | senkrecht |
+| Faust | 58 cm | 122 cm | senkrecht über dem Schultergelenk |
 
 ## Bleibt ruhig
 

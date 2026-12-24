@@ -2106,7 +2106,7 @@
   "motion": "a-kettlebell-pistol-squat"
  },
  "ex-kettlebell-seated-press": {
-  "motion": "m-kb-press-floor-seat"
+  "motion": "a-kettlebell-seated-press"
  },
  "ex-kettlebell-seesaw-press": {
   "motion": "m-press-alt-stand"

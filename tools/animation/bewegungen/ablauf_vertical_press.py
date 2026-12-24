@@ -2372,3 +2372,53 @@ mv('ex-kettlebell-pirate-ships', _KPS,
    soll={'M': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4)},
          'R': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4)},
          'L': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4)}})
+
+
+# ---------- #3385 Kettlebell-Drücken sitzend ----------
+# Grätschsitz auf der Matte (Beine gestreckt, je 45° zur Seite), Rumpf senkrecht; rechte Kettlebell im Rack und
+# Drücken wie #3380 (OL kb_rack_arm/kb_up_arm), linke Hand liegt auf dem linken Oberschenkel.
+KSP2_ABD = 45.0
+
+
+def ksp2_body():
+    from ablauf_lib import body
+    from ablauf_calf_raise import LS_ANK_Z, LS_HIP
+    p = body((0.0, -LS_HIP[0], LS_HIP[1]), 0.0, head=0.0)
+    L = 0.45 + 0.402
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + sd)
+        hor = math.sqrt(L ** 2 - (h[2] - LS_ANK_Z) ** 2)
+        a = math.radians(KSP2_ABD)
+        v = [sx * hor * math.sin(a), -hor * math.cos(a), LS_ANK_Z - h[2]]
+        p['thigh' + sd] = dir_to('thigh' + sd, v)
+        p['shin' + sd] = dir_to('shin' + sd, v)
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.15, 1.0])
+    h = joint(p, 'thighL')
+    k = joint(p, 'shinL')
+    t = [h[i] + 0.40 * (k[i] - h[i]) + (0.10 if i == 2 else 0.0) for i in range(3)]
+    return CA['arm_exact'](p, 'L', t, [1.0, 0.3, -0.3])
+
+
+def ksp2_keys():
+    R = OL['kb_rack_arm'](ksp2_body(), 'R')
+    M1, M2, O = (OL['kb_up_arm'](R, 'R', u) for u in (0.15, 0.35, 0.70))
+    X = OL['lerp_pose'](R, M1, 0.5)
+    X['KBRx'] -= OL['KP_SWING']
+    return [(0, 'R', R), (6, 'X', X), (12, 'M', M1), (18, 'N', M2), (24, 'O', O), (31, 'O2', O),
+            (42, 'P', M2), (52, 'Q', M1), (62, 'Y', X)]
+
+
+_KSP2, _KSP2_KEYS = timed(ksp2_keys(), 72)
+mv('ex-kettlebell-seated-press', _KSP2,
+   ('Grätschsitz auf der Matte: Beine gestreckt, 90° auseinander, Rumpf senkrecht; rechte Kettlebell 12 kg im Rack '
+    '(Oberarm 20° vor, Ellbogen 120°), linke Hand auf dem linken Oberschenkel.',
+    {'X': 'Die Kugel dreht außen um den Unterarm.',
+     'N': 'Drücken: die Faust steigt senkrecht über das Schultergelenk, Ellbogen außen.',
+     'O': 'Oben: Arm gestreckt, Kugel liegt hinten auf dem Unterarm; kurz halten.',
+     'Q': 'Zurück: langsam ins Rack senken.'},
+    'Rumpf senkrecht, Beine gestreckt am Boden, linke Hand.',
+    'Zurücklehnen.'),
+   seq_of(_KSP2_KEYS),
+   {'cam': [-1.5, -2.6, 0.80], 'target': [0.0, -0.10, 0.65], 'lens': 32},
+   props=[G.matte((0.0, -0.30), laengs='x')] + OL['kb_rack_props']('R', OL['KB_YELLOW']), ground='floor',
+   soll={'O': {'ellbogenR': (0, 4)}})
