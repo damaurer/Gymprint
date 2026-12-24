@@ -18,12 +18,12 @@
       "webm": "clip-864ca2dd-593bdf6d.webm"
     },
     "ex-3-4-sit-up": {
-      "bytes": 29347,
-      "durationMs": 2167,
-      "poster": "clip-5ba95221-89fb4904.webp",
+      "bytes": 41057,
+      "durationMs": 2792,
+      "poster": "clip-22aef109-0ba2d685.webp",
       "size": 480,
-      "video": "clip-5ba95221-70d8029f.mp4",
-      "webm": "clip-5ba95221-004ff9fe.webm"
+      "video": "clip-22aef109-256e7229.mp4",
+      "webm": "clip-22aef109-405b0ca1.webm"
     },
     "ex-3d-lunge-warmup": {
       "bytes": 67664,
@@ -50,20 +50,20 @@
       "webm": "clip-2f29b6c7-33c66df3.webm"
     },
     "ex-ab-crunch-machine": {
-      "bytes": 32071,
-      "durationMs": 2167,
-      "poster": "clip-cb609983-dffb435c.webp",
+      "bytes": 48810,
+      "durationMs": 3208,
+      "poster": "clip-2cee11e7-8ab718f1.webp",
       "size": 480,
-      "video": "clip-cb609983-c4e42b75.mp4",
-      "webm": "clip-cb609983-74f2fb14.webm"
+      "video": "clip-2cee11e7-5ae3d664.mp4",
+      "webm": "clip-2cee11e7-acc2250d.webm"
     },
     "ex-abdominal-draw-in": {
-      "bytes": 17016,
-      "durationMs": 5000,
-      "poster": "clip-57048327-b1ebd34f.webp",
+      "bytes": 32933,
+      "durationMs": 6000,
+      "poster": "clip-30c97416-ca78a6bb.webp",
       "size": 480,
-      "video": "clip-57048327-fa62bb06.mp4",
-      "webm": "clip-57048327-ca11e822.webm"
+      "video": "clip-30c97416-7442b1f5.mp4",
+      "webm": "clip-30c97416-ef7c29a6.webm"
     },
     "ex-abdominal-stabilization": {
       "bytes": 16797,
@@ -130,12 +130,12 @@
       "webm": "clip-b3f79f47-d2ddfe64.webm"
     },
     "ex-air-bike": {
-      "bytes": 104715,
-      "durationMs": 5833,
-      "poster": "clip-0f76d97f-1b95a64e.webp",
+      "bytes": 60334,
+      "durationMs": 2417,
+      "poster": "clip-cec23945-02ae7186.webp",
       "size": 480,
-      "video": "clip-0f76d97f-2a736475.mp4",
-      "webm": "clip-0f76d97f-c022233f.webm"
+      "video": "clip-cec23945-56157a21.mp4",
+      "webm": "clip-cec23945-b9c8b8cd.webm"
     },
     "ex-all-fours-quad-stretch": {
       "bytes": 32747,
@@ -162,12 +162,12 @@
       "webm": "clip-c65a3ef8-f49712bf.webm"
     },
     "ex-alternate-heel-touchers": {
-      "bytes": 28531,
-      "durationMs": 3333,
-      "poster": "clip-c25ff5fb-017f94a2.webp",
+      "bytes": 30124,
+      "durationMs": 2000,
+      "poster": "clip-904ff498-1f127687.webp",
       "size": 480,
-      "video": "clip-c25ff5fb-f50e4729.mp4",
-      "webm": "clip-c25ff5fb-2d14f827.webm"
+      "video": "clip-904ff498-0b345bd2.mp4",
+      "webm": "clip-904ff498-216e9257.webm"
     },
     "ex-alternate-incline-dumbbell-curl": {
       "bytes": 21115,
