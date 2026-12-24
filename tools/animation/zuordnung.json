@@ -2982,7 +2982,7 @@
   "motion": "a-prone-manual-hamstring"
  },
  "ex-prone-scapular-retraction-arms-at-side": {
-  "motion": "m-prone-retract"
+  "motion": "a-prone-scapular-retraction-arms-at-side"
  },
  "ex-prowler-sprint": {
   "motion": "a-prowler-sprint"

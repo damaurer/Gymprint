@@ -3488,3 +3488,54 @@ mv('ex-power-partials', _PPA,
                'ellbogenR': (10, 2), 'rumpf': (0, 3)},
          'O': {'griffR': {'xyz': (-37, None, 201), 'tol': 3}, 'griffL': {'xyz': (37, None, 201), 'tol': 3},
                'ellbogenR': (10, 2), 'rumpf': (0, 3)}})
+
+
+# ---------- #3309 Schulterblatt-Retraktion in Bauchlage ----------
+# Bauchlage auf der Matte (Kopf nach vorn, −y), Stirn auf einem gefalteten Handtuch, Zehen aufgestellt. Arme gestreckt 90° zur
+# Seite, Daumen oben (Handflächen zum Kopf), Handkanten am Boden. Die Schulterblätter ziehen zusammen und heben die
+# Schultergelenke 3 cm, die gestreckten Arme steigen mit, bis die Hände 10 cm höher sind (Griffmitte 5 → 15 cm). 5,0 s: 1,0 heben,
+# 3,0 halten, 1,0 ablegen.
+def psr_flaeche(h, sg, t=0.0):
+    return [0.0, -1.0, 0.0]
+
+
+def psr_body():
+    from lib import tilt
+    p = CX['body']((0.0, 0.0, 0.9), 0.0, head=-8.0)
+    p['neck'] = -30.0                             # Helm liegt mit der Stirn auf dem Handtuch
+    for sd, sx in (('L', 1), ('R', -1)):
+        for b in ('thigh', 'shin'):
+            p[b + sd] = dir_to(b + sd, [sx * 0.03, 0.0, -1.0])
+    p = dict(tilt(p, gx=90), dx=0.0, dy=0.0, dz=0.0)
+    p['dz'] = round(0.11 - joint(p, 'thighR')[2], 4)
+    for sd in 'LR':
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, math.cos(math.radians(31.0)), -math.sin(math.radians(31.0))])
+    return p
+
+
+def psr_pose(e):
+    e = round(e, 4)
+    p = heben(psr_body(), [0.0, 0.0, 0.03 * e])
+    for sd, sx in (('L', 1), ('R', -1)):
+        z = joint(p, 'upperarm' + sd)[2]
+        r = CA['_arm_len'](sd)
+        s = (0.052 + 0.10 * e - z) / r
+        p = srh_arm(p, sd, [sx * math.sqrt(1.0 - s * s), 0.0, s], psr_flaeche(None, 0))
+    return p
+
+
+_PSR, _PSR_KEYS = _updown(psr_pose, 24, 72, 24)
+griffseite.FLAECHE['prone-scapular-retraction-arms-at-side'] = psr_flaeche
+mv('ex-prone-scapular-retraction-arms-at-side', _PSR,
+   ('Bauchlage auf der Matte, Stirn auf einem Handtuch; Arme gestreckt 90° zur Seite, Daumen oben, Handkanten am Boden.',
+    {'O': 'Heben: Schulterblätter zusammenziehen, die gestreckten Arme 10 cm vom Boden heben.',
+     'O2': '3 s halten.',
+     'D111': 'Langsam ablegen.'},
+    'Stirn, Beine.',
+    'Kopf hebt.'),
+   seq_of(_PSR_KEYS),
+   {'cam': [-1.3, -2.9, 1.50], 'target': [0.0, 0.05, 0.10], 'lens': 32},
+   props=[G.matte((0.0, 0.15), laengs='y'), G.quader(-0.12, 0.12, -0.66, -0.46, 0.0, 0.03, '#D8DCE4')],
+   soll={'A': {'ellbogenR': (2, 3), 'griffR': {'xyz': (-77, None, 5), 'tol': 2}, 'griffL': {'xyz': (77, None, 5), 'tol': 2}},
+         'O': {'ellbogenR': (2, 3), 'griffR': {'xyz': (None, None, 15), 'tol': 1.5},
+               'griffL': {'xyz': (None, None, 15), 'tol': 1.5}}})
