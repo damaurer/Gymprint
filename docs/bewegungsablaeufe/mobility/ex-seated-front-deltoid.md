@@ -24,7 +24,7 @@ Sitz am Boden, Knie gebeugt, Füße flach; Hände 35 cm hinter dem Gesäß, schu
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | über den Händen 20 cm vor | über den Händen 5 cm vor | nach hinten unten |
+| Schultern | 56 cm hoch, 17 cm vor den Händen | 52 cm hoch, 25 cm vor den Händen | nach unten, das Gesäß rutscht darunter nach vorn |
 
 ## Bleibt ruhig
 

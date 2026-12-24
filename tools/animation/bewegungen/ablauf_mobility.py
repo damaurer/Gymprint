@@ -6941,3 +6941,23 @@ aok_mv('ex-seated-floor-hamstring-stretch', _H3173,
        seq_of(_H3173_KEYS), {'cam': [-2.9, -0.40, 0.50], 'target': [0.0, -0.40, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
        props=[G.matte((0.0, -0.45), 'y')],
        soll={'A': {'knieR': (0, 4), 'rumpf': (0, 3)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4), 'rumpf': (H3173_LEAN, 3)}})
+
+
+# ---------- #3174 Dehnung der vorderen Schulter im Sitzen ----------
+# Wie #3170, die Hände liegen 10 cm weiter hinten und schulterbreit; die Schulterblätter ziehen zusammen, die Brust hebt sich.
+def h3174_pose(e):
+    return h3170_pose(e, hinten=0.45, breit=0.0, brust=14.0)
+
+
+_H3174, _H3174_KEYS = mob_halten(h3174_pose)
+aok_mv('ex-seated-front-deltoid', _H3174,
+       ('Sitz auf der Matte, Knie gebeugt, Füße flach; Hände 35 cm hinter dem Gesäß schulterbreit am Boden, Finger nach '
+        'hinten, Arme gestreckt.',
+        {'U21': 'Das Gesäß rutscht nach vorn, die Schultern sinken nach hinten unten.',
+         'O': 'Gesäß 15 cm weiter vorn, Brust gehoben; halten, Dehnung vorn an den Schultern.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Hände am Boden, Arme gestreckt, Füße.', 'Ellbogen beugen.'),
+       seq_of(_H3174_KEYS), {'cam': [-2.9, 0.0, 0.50], 'target': [0.0, -0.05, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.10), 'y')],
+       soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)}, 'O': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)},
+             'Weg': {'hueftR': ('A', 'O', (0, 15, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
