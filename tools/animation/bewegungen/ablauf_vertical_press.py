@@ -1765,3 +1765,73 @@ mv('ex-high-incline-smith-machine-press', _HIS,
    props=G.multipresse(round(HIS_LOW[1], 4), 'BB', scheiben=1) + G.hantelbank(HIS_DEG, 15, HPR['IBP2_PIVOT']),
    soll={'A': {'ellbogenR': (2, 4), 'griffR': {'xyz': (None, None, 154), 'tol': 3}},
          'O': {'griffR': {'xyz': (None, None, 99), 'tol': 3}}})
+
+
+# ---------- #3377 Handstand-Liegestütz an der Wand ----------
+# Handstand mit dem Rücken zur Wand (Finger zur Wand, −y): Griffmitten 20 cm vor der Wand (der Helm braucht Platz),
+# Handgelenke 55 cm auseinander, Fersen an der Wand. Die Schultermitte wandert gerade schräg nach unten zur Bauchseite
+# (+y), bis der Helm auf der gefalteten Matte (5 cm) aufsetzt: Kopf vor den Händen (Dreieck). Der gestreckte Körper lehnt
+# dabei stärker an, die Fersen gleiten an der Wand hinunter (Rumpfneigung je Pose per Bisektion: Ferse an der Wand).
+# Ellbogen nach außen und zu den Füßen. Der Kopf ist 15° zur Bauchseite geneigt (Blick auf den Boden vor den Händen).
+HPU2_HX = 0.275                     # Handgelenke 27,5 cm neben der Mitte
+HPU2_GY = -0.80                     # Griffmitten
+HPU2_WALL = -1.00                   # Wandfläche 20 cm hinter den Griffmitten
+HPU2_HEEL = 0.06                    # Ferse 6 cm hinter dem Sprunggelenk
+HPU2_NECK = 15.0                    # Kopf zur Bauchseite
+
+
+def _hpu2_mid(p, a, b):
+    A, B = joint(p, a), joint(p, b)
+    return [(A[i] + B[i]) / 2 for i in range(3)]
+
+
+def hpu2_raw(sh, t):
+    """Gestreckter Körper mit Rumpfneigung t, Schultermitte bei sh, Hände flach, Beine in der Körperlinie."""
+    from ablauf_lib import body, hand_to
+    p = body((0.0, 0.0, 1.0), t, head=t + HPU2_NECK)
+    c = _hpu2_mid(p, 'upperarmL', 'upperarmR')
+    for i, k in enumerate(('dx', 'dy', 'dz')):
+        p[k] += sh[i] - c[i]
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = hand_to(p, sd, [sx * HPU2_HX, HPU2_GY, 0.05], [sx * 0.6, 0.35, 1.0], hand=[0.0, -1.0, -0.02])
+    S, H = _hpu2_mid(p, 'upperarmL', 'upperarmR'), _hpu2_mid(p, 'thighL', 'thighR')
+    d = [H[i] - S[i] for i in range(3)]
+    for sd in 'LR':
+        p = hst_leg(p, sd, d, t)
+    return p
+
+
+def hpu2_pose(sh):
+    """Rumpfneigung so, dass die Fersen die Wand berühren (größere Neigung: Füße näher zur Wand)."""
+    lo, hi = 160.0, 200.0
+    for _ in range(24):
+        m = (lo + hi) / 2
+        p = hpu2_raw(sh, m)
+        y = min(joint(p, 'footL')[1], joint(p, 'footR')[1]) - HPU2_HEEL
+        lo, hi = (m, hi) if y > HPU2_WALL else (lo, m)
+    return hpu2_raw(sh, (lo + hi) / 2)
+
+
+HPU2_TOP = [0.0, -0.68, 0.59]       # Schultermitte oben: Arme gestreckt (Ellbogen 2°), Kopf zwischen den Händen
+HPU2_LOW = [0.0, -0.6242, 0.4713]   # unten: Scheitel des Helms auf der Matte (5 cm), per Bisektion
+
+
+def hpu2_at(e):
+    return hpu2_pose([HPU2_TOP[i] + (HPU2_LOW[i] - HPU2_TOP[i]) * e for i in range(3)])
+
+
+_HPU2, _HPU2_KEYS = _updown(hpu2_at, 31, 5, 36)
+mv('ex-hspu', _HPU2,
+   ('Handstand mit dem Rücken zur Wand: Griffmitten 20 cm vor der Wand, Handgelenke 55 cm auseinander, Finger zur '
+    'Wand; Fersen an der Wand, Arme gestreckt (Schultergelenke 59 cm), Körper gerade.',
+    {'O': 'Senken: Ellbogen beugen nach außen bis 68°, die Schultern gehen 12 cm tiefer und 6 cm von der Wand weg, der '
+          'Helm setzt 17 cm vor den Händen auf der gefalteten Matte auf (Dreieck); die Fersen gleiten an der Wand '
+          'nach unten.',
+     'O2': 'Unten kurz halten.',
+     'D50': 'Zurück in den Handstand drücken.'},
+    'Körper gerade, Hände, Fersen an der Wand.', 'Kopf schlägt auf; Hohlkreuz.'),
+   seq_of(_HPU2_KEYS),
+   {'cam': [-3.8, 0.40, 1.00], 'target': [0.0, -0.75, 0.95], 'lens': 30},
+   props=[G.quader(-1.2, 1.2, HPU2_WALL - 0.15, HPU2_WALL, 0.0, 2.6, '#5A6070'),
+          G.quader(-0.20, 0.20, -0.82, -0.47, 0.0, 0.05, '#3C4250')],
+   soll={'A': {'ellbogenR': (2, 4)}, 'O': {'ellbogenR': (68, 5)}})

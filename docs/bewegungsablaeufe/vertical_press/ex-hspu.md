@@ -13,13 +13,12 @@ Wand; [Matte](../geraete/kleingeraete.md) gefaltet unter dem Kopf (5 cm).
 
 ## Ausgangsposition
 
-Handstand, Hände 15 cm vor der Wand, 55 cm auseinander; Fersen an der Wand; Arme gestreckt (Schultergelenke 59 cm);
+Handstand, Griffmitten 20 cm vor der Wand (Platz für den Kopf), Handgelenke 55 cm auseinander, Finger zur Wand; Fersen an der Wand; Arme gestreckt (Schultergelenke 59 cm);
 Körper gerade.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,3 s):** Ellbogen beugen nach vorn außen; Kopf sinkt 30 → 5 cm (auf die Matte), Schultergelenke 59 → 33 cm;
-   Fersen gleiten an der Wand 26 cm nach unten.
+1. **Senken (0,0–1,3 s):** Ellbogen beugen nach außen bis 67°; Kopf sinkt 17 → 5 cm (auf die Matte, 17 cm vor den Händen), Schultergelenke 59 → 47 cm und 6 cm von der Wand weg; Fersen gleiten an der Wand 13 cm nach unten.
 2. **Unten (1,3–1,5 s).**
 3. **Drücken (1,5–3,0 s).**
 
@@ -27,8 +26,8 @@ Körper gerade.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | 30 cm | 5 cm | senkrecht, Dreieck mit den Händen |
-| Fersen | 200 cm | 174 cm | an der Wand |
+| Kopf | 17 cm | 5 cm | schräg vor die Hände, Dreieck mit den Händen |
+| Fersen | 191 cm | 178 cm | an der Wand |
 
 ## Bleibt ruhig
 
