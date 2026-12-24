@@ -3389,6 +3389,9 @@ EINARMIG = {'cable-one-arm-tricep-extension', 'cable-tri-extension-external-rota
             'one-arm-overhead-cable-tricep-extension', 'one-arm-pronated-dumbbell-triceps-extension',
             'one-arm-supinated-dumbbell-triceps-extension', 'seated-bent-over-one-arm-dumbbell-triceps-extension',
             'standing-bent-over-one-arm-dumbbell-triceps-extension', 'standing-one-arm-dumbbell-triceps-extension'}
+for _q in M['a-chain-handle-extension']['props']:    # gegriffen wird der Griff, nicht die Kette
+    if isinstance(_q.get('from'), dict) and str(_q['from'].get('at')).startswith('p:C'):
+        _q['frei'] = True
 for _k, _g in GRIFF.items():
     # Unterarme und Handflächen auf dem Boden bzw. unter der Scheibe (unter_scheibe) liegen schon richtig
     if _k not in ('body-up', 'dumbbell-triceps-extension', 'seated-triceps-press', 'standing-dumbbell-triceps-extension',
@@ -3399,9 +3402,6 @@ for _m in M.values():                                # Trizepsseil: die Enden st
     for _q in _m['props']:
         if _q.get('from') == 'p:RC' and _q.get('to') in ('handL', 'handR'):
             _q['ueber'] = 0.06
-for _q in M['a-chain-handle-extension']['props']:    # gegriffen wird der Griff, nicht die Kette
-    if isinstance(_q.get('from'), dict) and str(_q['from'].get('at')).startswith('p:C'):
-        _q['frei'] = True
 
 
 # ---------- Fluss ----------

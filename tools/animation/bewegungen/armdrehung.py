@@ -4,8 +4,9 @@
 eigene Achse dabei beliebig: Der Bizeps liegt auf der falschen Seite, und von Bild zu Bild dreht sich die Hand weg.
 `arme_drehen` behält alle Richtungen und legt nur die Drehung fest:
   Oberarm   die Beugeseite (Bizeps) zeigt dorthin, wohin der Ellbogen beugt,
-  Hand      griff = 0 Untergriff, 90 Neutralgriff, 180 Obergriff (Drehung gegen die Beugeseite); hält die Hand eine
-            Stange, Hantel oder ein Seil, liegt sie genau an deren Achse (die Seite mit dem kleineren Abstand zu griff),
+  Hand      griff = 0 Untergriff, 90 Neutralgriff, 180 Obergriff (Pronation: Aus dem Untergriff dreht die Handfläche zur
+            Körpermitte, nie nach außen); hält die Hand eine Stange, Hantel oder ein Seil, liegt sie genau an deren Achse
+            (die Seite mit dem kleineren Abstand zu griff),
   Unterarm  halb zwischen beiden."""
 import math
 
@@ -127,7 +128,7 @@ def arme_drehen(m, griff, seiten='LR'):
         soll, ist = {}, {}
         for n in namen:
             u, f, h = dirs[n]
-            soll[n] = lo + (hi - lo) * (beug[n] - mn) / max(1e-6, mx - mn)
+            soll[n] = -(lo + (hi - lo) * (beug[n] - mn) / max(1e-6, mx - mn))     # Pronation dreht um −Armachse
             v = _mit(f, h, _mit(u, f, vorn[n]))
             d = _achse(m, m['poses'][n], R[n], sd)
             quer = 0.0 if d is None else np.linalg.norm(np.cross(h, d))
@@ -206,10 +207,13 @@ def unter_scheibe(p, griff, kopf, pre='DB', breit=0.11, zurueck=0.05):
         ziel = w + np.array([sx * breit, 0.0, 0.0])
         aus = np.array(r['forearm' + sd][0]) - (np.array(r['upperarm' + sd][0]) + ziel) / 2
         u, f, vorn = _arm(p, sd, ziel, aus)
+        if u @ f > 0.9:                                  # fast gestreckt: Ellbogen beugt nach hinten, nicht zur Seite
+            vorn = _norm(np.array([0.0, 1.0, 0.0]) - u[1] * u)
         h = _norm(np.array([-sx * (breit - 0.045), zurueck, -0.012 if sd == 'L' else 0.0]))    # links liegt unter rechts
         vf = _mit(u, f, vorn)
         flach = _norm(hoch - (hoch @ h) * h)
-        dreh = _winkel(vf, _mit(h, f, flach), f)         # Rest der Drehung bei gestrecktem Handgelenk
+        # Rest der Drehung bei gestrecktem Handgelenk, immer als Pronation (−60 bis 300), sonst springt er um
+        dreh = sx * ((sx * _winkel(vf, _mit(h, f, flach), f) + 60) % 360 - 60)
         out['upperarm' + sd] = _lage('upperarm' + sd, u, vorn)
         out['forearm' + sd] = _lage('forearm' + sd, f, _um(f, dreh * 0.6, vf))
         out['hand' + sd] = _lage('hand' + sd, h, flach)
