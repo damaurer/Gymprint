@@ -1143,3 +1143,43 @@ mv('ex-cable-lateral', _CLA,
    props=cla_props(),
    soll={'A': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (7, 18, 92), 'tol': 3}},
          'O': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 2}}})
+
+
+# ---------- #3252 Einarmiger Reverse Fly am Kabelzug ----------
+# Linke Seite 60 cm neben dem Kabelturm, Rolle auf Schulterhöhe (141 cm) und so weit vorn wie die Hand am Anfang, damit
+# das Seil waagrecht vor der Brust läuft. Rechter Arm fast gestreckt, Griff vor der linken Schulter: waagrechter Bogen um
+# die rechte Schulter nach außen bis seitlich in die Schulterebene; linker Arm hängt.
+CRF_ROLLE = [0.80, -0.50, 1.41]
+CRF_R, CRF_W = 0.6067, (-34.0, 90.0)              # Schwenk des Arms aus der Vorwärtsrichtung nach außen
+
+
+def crf_pose(e):
+    p = CX['stand'](0.0, {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}, 5.0)
+    s = joint(p, 'upperarmR')
+    w = math.radians(CRF_W[0] + (CRF_W[1] - CRF_W[0]) * e)
+    r = math.sqrt(CRF_R ** 2 - (s[2] - CRF_ROLLE[2]) ** 2)
+    return CA['arm_exact'](p, 'R', [s[0] - r * math.sin(w), s[1] - r * math.cos(w), CRF_ROLLE[2]],
+                           [-math.cos(w), math.sin(w), -0.5])
+
+
+def crf_props():
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm(CRF_ROLLE, 'links', 'handR', last=2),
+                      round(math.dist(CRF_ROLLE, _grip(crf_pose(0.0), 'R')), 4)) + [{'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+# Griff senkrecht: Handfläche vorn nach links, seitlich nach vorn
+griffseite.FLAECHE['cable-rear-delt-fly-single-arm'] = lambda h, sg, t: [-h[1], h[0], 0.0]
+_CRF, _CRF_KEYS = _updown(crf_pose, 24, 10, 48)
+mv('ex-cable-rear-delt-fly-single-arm', _CRF,
+   ('Stand hüftbreit, linke Seite 60 cm neben dem Kabelturm, Rolle auf Schulterhöhe (141 cm); Einhandgriff in der '
+    'rechten Hand vor der linken Schulter, Arm fast gestreckt, Seil waagrecht.',
+    {'O': 'Öffnen: rechter Arm waagrecht im Bogen nach außen bis seitlich auf Schulterhöhe; kurz halten.',
+     'D72': 'Langsam zurück, bis der Griff wieder vor der linken Schulter ist.'},
+    'Rumpf dreht nicht.',
+    'Rumpf dreht auf.'),
+   seq_of(_CRF_KEYS),
+   {'cam': [-2.05, 2.75, 1.90], 'target': [0.10, -0.15, 1.05], 'lens': 32},
+   props=crf_props(),
+   soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (17, 49, 141), 'tol': 3}},
+         'O': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-77, None, 141), 'tol': 2}}})

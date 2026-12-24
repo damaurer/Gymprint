@@ -8,7 +8,7 @@ Einarmiger Reverse Fly am Kabelzug: seitlich zur Rolle auf Schulterhöhe, Griff 
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle 141 cm; [Einhandgriff](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle 141 cm, 50 cm vor der Schulterlinie (das Seil läuft frei vor der Brust); [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 

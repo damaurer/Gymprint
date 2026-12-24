@@ -676,7 +676,7 @@
   "motion": "m-cable-rear-fly"
  },
  "ex-cable-rear-delt-fly-single-arm": {
-  "motion": "m-cable-rear-fly-one"
+  "motion": "a-cable-rear-delt-fly-single-arm"
  },
  "ex-cable-reverse-crunch": {
   "motion": "a-cable-reverse-crunch"
