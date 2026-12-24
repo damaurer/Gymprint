@@ -2190,7 +2190,7 @@
   "motion": "m-curl-kong"
  },
  "ex-kreis-press-dumbbell": {
-  "motion": "m-circle-press"
+  "motion": "a-kreis-press-dumbbell"
  },
  "ex-kroc-row": {
   "motion": "a-kroc-row"

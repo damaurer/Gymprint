@@ -2475,3 +2475,129 @@ mv('ex-kettlebell-seesaw-press', _KSS,
                 'griffL': {'xyz': (None, None, 141), 'tol': 3}},
          'S4': {'ellbogenL': (0, 4), 'griffL': {'xyz': (None, None, 205), 'tol': 3},
                 'griffR': {'xyz': (None, None, 141), 'tol': 3}}})
+
+
+# ---------- #3387 Kreisdrücken mit Kurzhanteln ----------
+# Hantelbank Lehne 45°, Sitz 15°, Rücken an der Lehne, Füße flach. Zwei leichte Kurzhanteln (5 kg, 30 cm). Die Arme
+# bleiben gestreckt (Griff auf der Kugel um das Schultergelenk); gerechnet im Rumpfrahmen (u entlang der Lehne zum
+# Kopf, n senkrecht zur Lehne nach vorn). Oben Arme in Verlängerung des Rumpfes, Hanteln 5 cm auseinander, Handflächen
+# nach vorn; seitlich ab bis T (quer, Schulterhöhe); dabei bleibt die Handfläche bei n. Nach vorn: Arme schwenken um u
+# bis vor die Brust (senkrecht zur Lehne), die Handflächen drehen dabei nach oben (zu u), die Hanteln treffen sich.
+KRP_LEN, KRP_HEAD, KRP_RHEAD = 0.30, 0.08, 0.055
+KRP_TOP_X = 0.05 / 2 + KRP_LEN / 2         # innere Köpfe oben 5 cm auseinander
+KRP_FRONT_X = KRP_LEN / 2 + 0.002          # vorn berühren sich die inneren Köpfe
+KRP_PIVOT = (0.0, 0.44)
+_KRP_P = CX['lying'](45, KRP_PIVOT)
+
+
+def _krp_unit(v):
+    m = math.sqrt(sum(c * c for c in v))
+    return [c / m for c in v]
+
+
+def krp_frame():
+    _, _, u, n = HP['trunk_axes'](_KRP_P)
+    return u, n
+
+
+def krp_dirs(sd):
+    """Richtungen Schulter → Griff: oben, T, vorn (Einheitsvektoren)."""
+    sx = 1 if sd == 'L' else -1
+    u, n = krp_frame()
+    S = joint(_KRP_P, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    dx = sx * KRP_TOP_X - S[0]
+    top = _krp_unit([dx * (i == 0) + math.sqrt(L * L - dx * dx) * u[i] for i in range(3)])
+    lat = [sx * 1.0, 0.0, 0.0]
+    dx = sx * KRP_FRONT_X - S[0]
+    front = _krp_unit([dx * (i == 0) + math.sqrt(L * L - dx * dx) * n[i] for i in range(3)])
+    return top, lat, front
+
+
+def _krp_slerp(a, b, t):
+    c = max(-1.0, min(1.0, sum(a[i] * b[i] for i in range(3))))
+    w = math.acos(c)
+    if w < 1e-6:
+        return list(a)
+    s = math.sin(w)
+    return [(math.sin((1 - t) * w) * a[i] + math.sin(t * w) * b[i]) / s for i in range(3)]
+
+
+def krp_arm(p, sd, s):
+    """s = 0 oben, 1 T, 2 vorn."""
+    sx = 1 if sd == 'L' else -1
+    u, n = krp_frame()
+    top, lat, front = krp_dirs(sd)
+    S = joint(p, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    if s <= 1.0:
+        d = _krp_slerp(top, lat, s)
+        palm = n
+        pole = [-u[i] + n[i] * 0.0 for i in range(3)]
+        pole = [pole[i] - 0.4 * n[i] for i in range(3)]
+    else:
+        b = s - 1.0
+        d = _krp_slerp(lat, front, b)
+        c = math.cos(math.pi / 2 * b)
+        w = [-sx * math.sin(math.pi / 2 * b) * (i == 0) + c * n[i] for i in range(3)]
+        palm = _krp_unit([math.cos(math.pi / 2 * b) * w[i] + math.sin(math.pi / 2 * b) * u[i] for i in range(3)])
+        pole = [-u[i] for i in range(3)]
+    g = [S[i] + L * d[i] for i in range(3)]
+    p = CA['arm_exact'](p, sd, g, pole)
+    ax = [d[1] * palm[2] - d[2] * palm[1], d[2] * palm[0] - d[0] * palm[2], d[0] * palm[1] - d[1] * palm[0]]
+    return HPR['dbb_grip'](p, sd, _krp_unit(ax), palm)
+
+
+def krp_pose(s):
+    s = round(s, 4)
+    p = _KRP_P
+    for sd in 'LR':
+        p = krp_arm(p, sd, s)
+    return p
+
+
+def krp_props():
+    out = G.hantelbank(45, 15, KRP_PIVOT)
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=KRP_LEN, head=KRP_HEAD, r_head=KRP_RHEAD)
+    return out
+
+
+def krp_s(f):
+    """0–38 oben → T (1,6 s), 38–72 T → vorn (3,0 s), 72–144 auf demselben Weg zurück; hin als Hermite-Kurve
+    ohne Ruck an den Enden, zurück Kosinus."""
+    if f <= 72:
+        v = 1.5 * 2.0 / 72
+
+        def herm(t, h, p0, p1, v0, v1):
+            x = t / h
+            return ((2 * x ** 3 - 3 * x ** 2 + 1) * p0 + (x ** 3 - 2 * x ** 2 + x) * h * v0
+                    + (-2 * x ** 3 + 3 * x ** 2) * p1 + (x ** 3 - x ** 2) * h * v1)
+        return herm(f, 38, 0.0, 1.0, 0.0, v) if f <= 38 else herm(f - 38, 34, 1.0, 2.0, v, 0.0)
+    return 1.0 + math.cos(math.pi * (f - 72) / 72)
+
+
+def krp_poses():
+    fr = [0, 6, 12, 19, 25, 32, 38, 44, 50, 56, 62, 67, 72, 80, 88, 96, 104, 112, 120, 128, 136]
+    names = {0: 'A', 38: 'T', 72: 'O', 108: 'R'}
+    keys = []
+    for f in fr:
+        keys.append((f, names.get(f, ('U%d' if f < 72 else 'D%d') % f), krp_pose(krp_s(f))))
+    return timed(keys, 144)
+
+
+_KRP, _KRP_KEYS = krp_poses()
+mv('ex-kreis-press-dumbbell', _KRP,
+   ('Hantelbank Lehne 45°, Sitz 15°: Rücken an der Lehne, Füße flach am Boden; zwei leichte Kurzhanteln (5 kg, '
+    '30 cm), Arme gestreckt über dem Kopf in Verlängerung des Rumpfes, Hanteln 5 cm auseinander, Handflächen nach '
+    'vorn.',
+    {'A': 'Seitlich ab: gestreckte Arme schwenken im weiten Bogen seitlich nach unten bis auf Schulterhöhe (T).',
+     'T': 'Nach vorn: Handflächen drehen nach oben, Arme schwenken nach vorn, bis sich die Hanteln vor der Brust '
+          'treffen (Arme senkrecht zur Lehne).',
+     'O': 'Rückwärts: derselbe Weg zurück über T bis über den Kopf.'},
+    'Ellbogen gestreckt, Rücken an der Lehne, Beine.',
+    'Gesäß im Sitz, Füße am Boden.'),
+   seq_of(_KRP_KEYS), {'cam': [-1.5, -2.6, 1.20], 'target': [0.0, 0.15, 1.00], 'lens': 32},
+   props=krp_props(),
+   soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4)}, 'T': {'ellbogenR': (0, 4)},
+         'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 4)}})
