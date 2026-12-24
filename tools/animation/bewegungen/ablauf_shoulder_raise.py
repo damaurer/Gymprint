@@ -4432,3 +4432,30 @@ mv('ex-smith-machine-one-arm-upright-row', _UME,
    + [G.rohr({'at': 'p:BB', 'off': [s * 0.78, 0, 0]}, {'at': 'p:BB', 'off': [s * 0.805, 0, 0]}, 0.115, '#24272F') for s in (-1, 1)],
    soll={'A': {'ellbogenR': (0, 6), 'griffR': {'xyz': (-17, None, 85), 'tol': 2}},
          'O': {'griffR': {'xyz': (-17, None, 125), 'tol': 1}, 'rumpf': (2, 3)}})
+
+
+# ---------- #3338 Aufrechtes Rudern an der Multipresse ----------
+UMB_GX = 0.175
+
+
+def umb_pose(e):
+    e = round(e, 4)
+    p = HP['upr_body']()
+    z = [umr_griff(p, sd, UMB_GX, e) for sd in 'LR']
+    return OL['lb_set'](p, [0.0, UMR_Y, min(z)], UMB_GX, pole=lambda sx: [sx, 0.25 - 0.15 * e, 0.3 + 0.9 * e])
+
+
+_UMB, _UMB_KEYS = _updown(umb_pose, 24, 7, 46)
+mv('ex-smith-machine-upright-row', _UMB,
+   ('Multipresse, je Seite eine 10-kg-Scheibe; Stand mit Blick zur Stange, Füße hüftbreit, Knie locker, Rumpf aufrecht, '
+    'Schultern unten; Obergriff 35 cm, Stange aus den Haken gedreht vor den Oberschenkeln, Arme gestreckt.',
+    {'O': 'Ziehen: Ellbogen führen nach außen oben bis auf Schulterhöhe, die Stange gleitet senkrecht bis vor die obere '
+          'Brust (125 cm); Handgelenke unter den Ellbogen, Schultern unten; kurz halten.',
+     'D67': 'Auf demselben Weg senken, bis die Arme gestreckt sind.'},
+    'Rumpf.',
+    'Ellbogen unten.'),
+   seq_of(_UMB_KEYS), {'cam': [-1.95, -3.35, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=G.multipresse(UMR_Y, 'BB', scheiben=0)
+   + [G.rohr({'at': 'p:BB', 'off': [s * 0.78, 0, 0]}, {'at': 'p:BB', 'off': [s * 0.81, 0, 0]}, 0.165, '#24272F') for s in (-1, 1)],
+   soll={'A': {'ellbogenR': (0, 6), 'griffR': {'xyz': (-17.5, None, 85), 'tol': 2}},
+         'O': {'griffR': {'xyz': (-17.5, None, 125), 'tol': 1}, 'rumpf': (2, 3)}})
