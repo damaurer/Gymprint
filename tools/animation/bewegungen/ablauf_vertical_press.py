@@ -3587,3 +3587,86 @@ mv('ex-pin-overhead-press', _POP,
    props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')) + G.rack(0.0, -0.70, ablage=POP_PIN),
    soll={'A': {'griffR': {'xyz': (None, None, 158), 'tol': 2}, 'knieR': (3, 3)},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
+
+
+# ---------- #3401 Push Press hinter dem Nacken ----------
+# Langhantel 40 kg hinten auf dem oberen Trapez (147 cm), Obergriff 75 cm, Füße hüftbreit, Rumpf aufrecht. Dip: Knie
+# 4 → 25° (Stange 2 cm tiefer), schnell umkehren, Fersen 3 cm hoch, der Schwung treibt die Stange vom Rücken; der Kopf
+# neigt sich etwas vor, die Stange steigt hinter dem Helm (Halbmesser 17 cm) vorbei und endet mit gestreckten Armen
+# über dem Hinterkopf. Langsam zurück auf den Nacken.
+PPN_GX = 0.375
+PPN_FEET = OL['CP_FEET']
+PPN_HY = (-0.1275, -0.1103)                      # Becken: Stange über der Fußmitte (Stand, Dip)
+PPN_TOP_Y = -0.11                               # oben über dem Hinterkopf
+PPN_CTRL = ((0.03, 1.50), (0.09, 1.90))         # Bézier-Stützpunkte: erst nach hinten, dann hinter dem Helm hoch
+
+
+def ppn_s(u, a, b):
+    t = min(1.0, max(0.0, (u - a) / (b - a)))
+    return 0.5 - 0.5 * math.cos(math.pi * t)
+
+
+def ppn_body(knee=4.0, lean=4.0, hy=PPN_HY[0], heel=0.0, head=None):
+    return OL['lb_body'](knee, lean, hy, heel=heel, head=head, **PPN_FEET)
+
+
+def ppn_head(u):
+    """Kopf neigt sich beim Vorbeiziehen 15° vor, oben wieder neutral."""
+    return -2.4 + 17.4 * ppn_s(u, 0.0, 0.25) - 15.0 * ppn_s(u, 0.6, 1.0)
+
+
+PPN_RACK = OL['lb_back'](ppn_body(), PPN_GX)
+PPN_DIP = OL['lb_back'](ppn_body(25.0, 6.0, PPN_HY[1]), PPN_GX)
+PPN_TOP = OL['lb_over'](ppn_body(head=0.0), bar_y=PPN_TOP_Y, gx=PPN_GX)
+
+
+def ppn_bar(u):
+    """Stange u = 0 auf dem Nacken … 1 oben, kubischer Bogen hinter dem Helm vorbei."""
+    p0, (c1, c2) = (PPN_RACK['BBy'], PPN_RACK['BBz']), PPN_CTRL
+    p3 = (PPN_TOP['BBy'], PPN_TOP['BBz'])
+    v = 1 - u
+    return [v ** 3 * p0[i] + 3 * u * v * v * c1[i] + 3 * u * u * v * c2[i] + u ** 3 * p3[i] for i in range(2)]
+
+
+def ppn_pose(u, heel=0.0):
+    u = round(u, 4)
+    if u <= 0.0:
+        return PPN_RACK
+    if u >= 1.0:
+        return OL['lb_over'](ppn_body(head=0.0, heel=heel), bar_y=PPN_TOP_Y, gx=PPN_GX)
+    y, z = ppn_bar(u)
+    return OL['lb_bar'](ppn_body(head=ppn_head(u), heel=heel), [PPN_RACK['BBx'], y, z], PPN_GX, 'out')
+
+
+def ppn_poses():
+    R, D = PPN_RACK, PPN_DIP
+    keys = [(0, 'R', R), (7, 'D', D), (9, 'T', ppn_pose(0.06, heel=0.03))]
+    for f in range(11, 19, 2):                                   # Antrieb: schnell, dann auslaufen
+        t = (f - 9) / 10
+        keys.append((f, 'U%d' % f, ppn_pose(0.06 + 0.94 * math.sin(math.pi / 2 * t), heel=0.03 * max(0.0, 1 - 2 * t))))
+    O = ppn_pose(1.0)
+    keys += [(19, 'O', O), (26, 'O2', O)]
+    for f in range(31, 60, 5):                                   # langsam zurück auf den Nacken
+        t = (f - 26) / 34
+        keys.append((f, 'L%d' % f, ppn_pose(0.5 + 0.5 * math.cos(math.pi * t))))
+    keys.append((60, 'R2', R))
+    return timed(keys, 62)
+
+
+_PPN, _PPN_KEYS = ppn_poses()
+mv('ex-push-press-behind-the-neck', _PPN,
+   ('Stand, Füße hüftbreit (Sprunggelenke 25 cm auseinander, Fußspitzen 10° außen), Knie 4°; Langhantel 40 kg hinten '
+    'auf dem oberen Trapez (147 cm) über dem Mittelfuß, Obergriff 75 cm, Ellbogen unten hinten; Rumpf aufrecht.',
+    {'D': 'Dip: Knie 25°, Rumpf bleibt senkrecht, Stange 145 cm.',
+     'T': 'Schnell umkehren: Beine strecken, Fersen 3 cm hoch, der Schwung löst die Stange vom Rücken.',
+     'U13': 'Drücken: der Kopf neigt sich etwas vor, die Stange steigt hinter dem Helm vorbei.',
+     'O': 'Arme gestreckt, Stange über dem Hinterkopf (%d cm).' % round(PPN_TOP['BBz'] * 100),
+     'L41': 'Langsam hinter dem Kopf zurück auf den Nacken.'},
+    'Rumpf senkrecht, Füße.',
+    'Kopf nach vorn gestoßen; Hohlkreuz.'),
+   seq_of(_PPN_KEYS),
+   {'cam': [-2.0, -2.3, 1.45], 'target': [0.0, -0.05, 1.30], 'lens': 32},
+   props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')),
+   soll={'R': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (4, 3)},
+         'D': {'knieR': (25, 3)},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
