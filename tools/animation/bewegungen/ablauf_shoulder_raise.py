@@ -3714,3 +3714,65 @@ mv('ex-reverse-machine-flyes', _RMF,
    props=brv_maschine(),
    soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffL': {'xyz': (7.5, None, 105), 'tol': 2}},
          'O': {'ellbogenR': (10, 6), 'rumpf': (0, 3), 'griffL': {'xyz': (77, None, 105), 'tol': 2}}})
+
+
+# ---------- #3316 Umgekehrter Schnee-Engel ----------
+# Bauchlage auf der Matte (wie #2581 Superman, Beine lang). Die gestreckten Arme heben vor dem Kopf 8 cm ab, schwenken in dieser
+# Höhe seitlich im Halbkreis bis neben die Hüfte und zurück; die Handflächen drehen dabei vom Boden über die Fußrichtung
+# zur Decke. 4,0 s: 0,4 abheben, 1,6 hin, 1,6 zurück, 0,4 ablegen.
+RSA_LIEGE = _load('ablauf_hinge')['sup_pose'](0.0, 0.0, 0.0, 0.0)
+RSA_LIEGE['dz'] += 0.033                          # der Helm liegt gerade auf, die Handhöhen gelten so ab der Matte
+RSA_AZ0, RSA_AZ1, RSA_BODEN, RSA_HUB = 5.0, 163.0, 0.035, 0.08
+
+
+def rsa_pose(u, hub):
+    """u = 0 Arme vor dem Kopf, 1 neben der Hüfte; hub = 0 auf der Matte, 1 in 8 cm Höhe (Handmitte)."""
+    import numpy as np
+    p, a = dict(RSA_LIEGE), math.radians(RSA_AZ0 + (RSA_AZ1 - RSA_AZ0) * u)
+    r = math.pi * u
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        n = CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+        dz = (RSA_BODEN + RSA_HUB * hub - S[2]) / n
+        k = math.sqrt(1.0 - dz * dz)
+        d = [sx * k * math.sin(a), -k * math.cos(a), dz]
+        fuss = np.array([sx * math.cos(a), math.sin(a), 0.0])         # quer zum Arm, zu den Füßen hin
+        p = srh_arm(p, sd, d, math.cos(r) * np.array([0, 0, -1.0]) + math.sin(r) * fuss)
+    return p
+
+
+def rsa_flaeche(h, sg, t=0.0):
+    """Handfläche aus der Armrichtung: vor dem Kopf nach unten, seitlich zu den Füßen, neben der Hüfte nach oben."""
+    a = math.degrees(math.acos(max(-1.0, min(1.0, -h[1] / math.hypot(h[0], h[1])))))
+    r = math.pi * max(0.0, min(1.0, (a - RSA_AZ0) / (RSA_AZ1 - RSA_AZ0)))
+    c = math.radians(a)
+    return [-sg * math.cos(c) * math.sin(r), math.sin(c) * math.sin(r), -math.cos(r)]
+
+
+def rsa_keys():
+    def k(f, n):
+        return 0.5 - 0.5 * math.cos(math.pi * f / n)
+    plan = [(0, 'A', 0.0, 0.0), (5, 'U5', 0.0, 0.5), (10, 'H', 0.0, 1.0)]
+    plan += [(10 + f, 'B%d' % f, k(f, 38), 1.0) for f in range(4, 37, 4)] + [(48, 'O', 1.0, 1.0)]
+    plan += [(48 + f, 'Z%d' % f, 1.0 - k(f, 38), 1.0) for f in range(4, 37, 4)] + [(86, 'V', 0.0, 1.0)]
+    plan += [(91, 'D91', 0.0, 0.5)]
+    return timed([(f, n, rsa_pose(u, h)) for f, n, u, h in plan], 96)
+
+
+_RSA, _RSA_KEYS = rsa_keys()
+griffseite.FLAECHE['reverse-snow-angel'] = rsa_flaeche
+mv('ex-reverse-snow-angel', _RSA,
+   ('Bauchlage auf der Matte, Stirn knapp über der Matte, Beine lang; Arme gestreckt vor dem Kopf auf der Matte, '
+    'Handflächen unten.',
+    {'H': 'Abheben: Arme gestreckt 8 cm über die Matte heben.',
+     'O': 'Bogen: Arme schwenken in dieser Höhe seitlich bis neben die Hüfte, die Handflächen drehen nach oben.',
+     'V': 'Im selben Bogen zurück bis vor den Kopf, Handflächen drehen nach unten.',
+     'D91': 'Arme ablegen.'},
+    'Beine, Kopf, Rumpf.',
+    'Arme berühren während des Bogens den Boden.'),
+   seq_of(_RSA_KEYS),
+   {'cam': [-1.1, -0.2, 2.0], 'target': [0.0, -0.15, 0.10], 'lens': 26},
+   props=[G.matte((0.0, -0.20), laengs='y')], ground='floor',
+   soll={'A': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 3.5), 'tol': 2}},
+         'H': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 11.5), 'tol': 2}},
+         'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 11.5), 'tol': 2}}})
