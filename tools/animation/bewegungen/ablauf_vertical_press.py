@@ -761,3 +761,24 @@ mv('ex-cable-press-around', _CPA,
    {'cam': [1.3, -2.6, 2.00], 'target': [0.0, -0.10, 1.10], 'lens': 30},
    props=cpa_props(),
    soll={'O': {'griffR': {'xyz': (None, None, 125), 'tol': 3}}, 'A': {'griffR': {'xyz': (None, None, 125), 'tol': 3}}})
+
+
+# ---------- #3363 Schulterdrücken am Kabelzug ----------
+# Wie #3354 (acs_*), beide Griffe zugleich: von den Schultern (166 cm) schräg nach innen oben auf 205 cm, Hände oben
+# 25 cm auseinander; drücken 1,0 s, oben 0,3 s, zurück 1,7 s.
+def csp_pose(e):
+    return acs_pose(e, e)
+
+
+_CSP = _updown(csp_pose, 24, 7, 41)
+mv('ex-cable-shoulder-press', _CSP[0],
+   ('Doppelkabelzug, Rollen tief (10 cm), Einhandgriffe; Stand mittig zwischen den Türmen, Füße hüftbreit, Knie 5°; '
+    'Griffe neben den Schultern (166 cm), Oberarme 20° unter der Waagerechten seitlich, Ellbogen unter den Händen.',
+    {'O': 'Beide Griffe schräg nach innen oben bis 205 cm, Hände 25 cm auseinander, Arme gestreckt.',
+     'O2': 'Oben kurz halten.',
+     'D39': 'Auf demselben Weg zurück an die Schultern.'},
+    'Rumpf.',
+    'Hohlkreuz.'),
+   seq_of(_CSP[1]),
+   {'cam': [0.6, -3.2, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 30},
+   props=CX['cable_props'](csp_pose(0), 0.10, 0.0))

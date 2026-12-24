@@ -697,7 +697,7 @@
   "motion": "m-cable-seat-bent-lateral"
  },
  "ex-cable-shoulder-press": {
-  "motion": "m-cable-press-stand"
+  "motion": "a-cable-shoulder-press"
  },
  "ex-cable-shrugs": {
   "motion": "m-shrug-cable"
