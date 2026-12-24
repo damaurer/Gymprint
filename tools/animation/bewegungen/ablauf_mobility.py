@@ -964,3 +964,40 @@ mv('ex-banded-ankle-mobility', _BAM,
    seq_of(_BAM_KEYS), {'cam': [-3.0, -0.10, 0.50], 'target': [0.0, -0.05, 0.50], 'lens': 40}, props=bam_props(),
    soll={'O': {'knoechelL': {'xyz': (9, 36, 8.8), 'tol': 1}, 'rumpf': (4, 3)},
          'A': {'knoechelL': {'xyz': (9, 36, 8.8), 'tol': 1}}})
+
+
+# ---------- #3049 Schulter-Drills mit Widerstandsband ----------
+# Rücken zum Pfosten (1 m), Band auf 100 cm. Der rechte Arm bleibt gestreckt und führt den Neutralgriff im Halbkreis von
+# der Hüfte über vorn bis über den Kopf. Der Pfosten steht 40 cm rechts, damit das Band frei am Körper vorbeiläuft.
+BSD_PFOSTEN, BSD_WEG = (-0.40, 1.0), (-4.0, 172.0)
+
+
+def bsd_pose(e):
+    w = math.radians(BSD_WEG[0] + (BSD_WEG[1] - BSD_WEG[0]) * e)
+    p = SR['srh_stand']()
+    lift = math.radians(6.0 + 14.0 * max(0.0, (e - 0.4) / 0.6))
+    p['clavR'] = dir_to('clavR', [-math.cos(lift), 0.06, math.sin(lift)])
+    ab = 0.13 * (1 - e) + 0.04 * e
+    p = SR['srh_arm'](p, 'R', [-ab, -math.sin(w), -math.cos(w)], [1.0, 0.0, 0.0])
+    return SR['srh_arm'](p, 'L', [0.10, 0.0, -1.0], [-1.0, 0.0, 0.0])
+
+
+def bsd_props():
+    x, y = BSD_PFOSTEN
+    steg, enden = SR['band_faust']('R')
+    f = SR['BFB_BAND']
+    return SR['aro_pfosten'](x, y) + [G.rohr([x, y, 0.988], [x, y, 1.012], 0.044, f), steg] + [
+        dict(G.rohr([x, y - 0.04, 1.0 + dz], p, 0.008, f), frei=True) for dz, p in zip((-0.008, 0.008), enden)]
+
+
+_BSD, _BSD_KEYS = _updown(bsd_pose, 48, 0, 48)
+mv('ex-banded-shoulder-drills', _BSD,
+   ('Stand hüftbreit 1 m vor dem Pfosten, Rücken dazu, Band dort auf 100 cm; rechte Hand hält das Band im Neutralgriff '
+    'neben der Hüfte, Arm gestreckt, linker Arm hängt.',
+    {'U20': 'Der gestreckte Arm hebt nach vorn.',
+     'O': 'Arm über dem Kopf, das Band zieht nach hinten.',
+     'D91': 'Auf demselben Weg zurück.'},
+    'Rumpf, Rippen unten.',
+    'Hohlkreuz.'),
+   seq_of(_BSD_KEYS), {'cam': [-3.4, -0.6, 1.40], 'target': [0.0, 0.25, 1.05], 'lens': 32}, props=bsd_props(),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}})
