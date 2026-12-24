@@ -236,3 +236,93 @@ mv('ex-anti-gravity-press', _AGP,
    {'cam': [-2.4, -1.2, 1.30], 'target': [0.0, -0.45, 1.05], 'lens': 32},
    props=[HP['_spiegel'](o) for o in G.hantelbank(AGP_DEG, 0.0, (-HP['ICS_PIVOT_Y'], 0.44))] + G.langhantel('BB'),
    soll={'A': {'ellbogenR': (120, 6)}, 'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 5)}})
+
+
+# ---------- #3357 Arnold Press sitzend ----------
+# Hantelbank mit Lehne 85° (sit85: Schultergelenke 104 cm, Knie 90°), zwei 12-kg-Kurzhanteln (32 cm). Anfang: Griffe vor
+# dem Gesicht auf 125 cm, Hantelachsen quer, innere Köpfe 4 cm auseinander, Handflächen zum Gesicht, Unterarme
+# senkrecht, Ellbogen vorn. Beim Drücken schwenken die Ellbogen nach außen, die Unterarme drehen 180° (Handflächen nach
+# vorn); oben Ellbogen 10°, Griffe 2,5 cm außerhalb der Schultergelenke.
+ASP_LEN, ASP_HEAD, ASP_RHEAD = 0.32, 0.10, 0.06
+ASP_X0 = 0.02 + ASP_LEN / 2                # Griffmitte unten: innere Köpfe 4 cm auseinander
+ASP_Z0 = 1.25
+ASP_TOP_ELBOW = 10.0
+
+
+def asp_body():
+    return CX['sit85']()
+
+
+def asp_ends(p):
+    """{sd: (Griff unten, Griff oben)}: unten Unterarm senkrecht, oben Ellbogen 10° über dem Schultergelenk."""
+    from lib import _blen
+    out = {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        l1, l2 = _blen('upperarm' + sd), _blen('forearm' + sd) + 0.45 * _blen('hand' + sd)
+        ez = ASP_Z0 - l2
+        dx = sx * ASP_X0 - S[0]
+        y0 = S[1] - math.sqrt(l1 * l1 - (ez - S[2]) ** 2 - dx * dx)
+        c = math.cos(math.radians(ASP_TOP_ELBOW))
+        d = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * c) - 1e-4
+        tx, ty = S[0] + sx * 0.025, S[1] - 0.04      # etwas außerhalb: innere Köpfe oben 6 cm auseinander
+        top = [tx, ty, S[2] + math.sqrt(d * d - (tx - S[0]) ** 2 - (ty - S[1]) ** 2)]
+        out[sd] = ([sx * ASP_X0, y0, ASP_Z0], top)
+    return out
+
+
+def _asp_s(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def asp_arms(p, ends, e):
+    """e = 0 unten (Handflächen zum Gesicht) … 1 oben (Handflächen nach vorn)."""
+    for sd, sx in (('L', 1), ('R', -1)):
+        lo, hi = ends[sd]
+        S = joint(p, 'upperarm' + sd)
+        bulge = 0.10 * math.sin(math.pi * min(e / 0.8, 1.0))              # Spirale: nach außen über die Mitte
+        g = [lo[0] + (hi[0] - lo[0]) * e + sx * bulge,
+             lo[1] + (hi[1] - lo[1]) * _asp_s(e / 0.7),
+             lo[2] + (hi[2] - lo[2]) * e]
+        w = _asp_s(e / 0.6)                                                  # Ellbogen schwenken nach außen
+        pole = [sx * w, -(1 - w), -0.4 * (1 - w) - 0.2 * w]
+        p = CA['arm_exact'](p, sd, g, pole)
+        r = math.pi * _asp_s(e / 0.9)                                        # Drehung über den ganzen Weg
+        palm = (sx * math.sin(r), math.cos(r), 0.0)                          # +y = zum Gesicht, außen herum
+        want = (math.cos(r), -sx * math.sin(r), 0.0)
+        p = HPR['dbb_grip'](p, sd, want, palm)
+    return p
+
+
+def asp_props(p):
+    out = G.hantelbank(85, 15, (0.0, 0.44))
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=ASP_LEN, head=ASP_HEAD, r_head=ASP_RHEAD)
+    return out
+
+
+_ASP_P = asp_body()
+ASP_ENDS = asp_ends(_ASP_P)
+
+
+def asp_pose(e):
+    return asp_arms(_ASP_P, ASP_ENDS, round(e, 4))
+
+
+_ASP, _ASP_KEYS = _updown(asp_pose, 34, 7, 45)
+mv('ex-arnold-shoulder-press', _ASP,
+   ('Sitz auf der Hantelbank, Lehne 85°, Rücken an der Lehne, Füße flach, Knie 90°; zwei 12-kg-Kurzhanteln vor dem '
+    'Gesicht auf Kinnhöhe (125 cm), Hantelachsen quer, innere Köpfe 4 cm auseinander, Handflächen zum Gesicht; '
+    'Unterarme senkrecht, Ellbogen vor dem Körper.',
+    {'O': 'Drücken: Ellbogen schwenken nach außen, Unterarme drehen 180°, Handflächen nach vorn; Griffe über den '
+          'Schultern auf 165 cm, Ellbogen 10°.',
+     'O2': 'Oben kurz halten, nicht durchstrecken.',
+     'D59': 'Zurück: senken, Ellbogen schwenken nach vorn, Handflächen drehen zum Gesicht.'},
+    'Rücken an der Lehne, Beine.',
+    'Durchstrecken; Drehung erst oben.'),
+   seq_of(_ASP_KEYS),
+   {'cam': [-1.4, -2.42, 1.30], 'target': [0.0, -0.10, 1.15], 'lens': 32},
+   props=asp_props(_ASP_P),
+   soll={'A': {'griffR': {'xyz': (None, None, 125), 'tol': 3}, 'knieR': (90, 3)},
+         'O': {'ellbogenR': (10, 3), 'ellbogenL': (10, 3)}})

@@ -137,7 +137,7 @@
   "motion": "m-arnold-seat"
  },
  "ex-arnold-shoulder-press": {
-  "motion": "m-arnold-seat"
+  "motion": "a-arnold-shoulder-press"
  },
  "ex-around-the-worlds": {
   "motion": "a-around-the-worlds"
