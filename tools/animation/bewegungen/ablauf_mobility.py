@@ -6050,3 +6050,45 @@ aok_mv('ex-peroneals-smr', _H3156,
        props=[G.matte((0.0, -0.15), laengs='y')] + csm_rolle(), ground='clamp',
        soll={'A': {'knieR': (0, 8), 'ellbogenR': (8, 9), 'ellbogenL': (8, 9)}, 'O': {'knieR': (0, 8), 'ellbogenR': (8, 9), 'ellbogenL': (8, 9)},
              'Weg': {'hueftR': ('A', 'O', (0, -46, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3157 Dehnung der Wadenbeinmuskulatur ----------
+# Sitz wie #3042, rechtes Sprunggelenk auf dem linken Knie. Die rechte Hand liegt auf dem Rist und um die Außenkante des
+# Vorfußes; sie dreht die Sohle 30° nach oben (Supination) und streckt den Fuß 10°. Die linke Hand hält den Unterschenkel.
+def h3157_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    from lib import _matrix
+    e = round(e, 4)
+    p = akr_sitz()
+    m = np.array(_matrix('shinR', p['shinR']))
+    k = fk(p, ROOT0)['footR']
+    lang = np.array(k[1]) - np.array(k[0])
+    p = turn_about(p, ['footR'], list(lang), H3157_SINN[0] * 30.0 * e)
+    p = turn_about(p, ['footR'], [float(x) for x in m[:, 0]], H3157_SINN[1] * 10.0 * e)
+    k = fk(p, ROOT0)['footR']
+    F, Z = np.array(k[0]), np.array(k[1])
+    zehen = (Z - F) / np.linalg.norm(Z - F)
+    f0, f1 = np.array(_matrix('footR', 0.0)), np.array(_matrix('footR', p['footR']))
+    R = f1 @ f0.T
+    sohle, aussen = R @ np.array([0, 0, -1.0]), R @ np.array([-1.0, 0, 0])        # Richtungen des Fußes aus der Ruhelage
+    sohle = sohle - (sohle @ zehen) * zehen
+    sohle /= np.linalg.norm(sohle)
+    KR = np.array(joint(p, 'shinR'))                          # linke Hand weiter zum Knie, damit der Fuß frei bleibt
+    s_ = (F - KR) / np.linalg.norm(F - KR)
+    oben = np.array([0.0, 0.0, 1.0]) - s_[2] * s_
+    p = aok_arm(p, 'L', KR + 0.60 * (F - KR) + 0.058 * oben, -0.45 * s_ + np.array([0.0, -1.0, -0.2]), -oben, (1.0, 0.5, -0.3))
+    return aok_arm(p, 'R', F + 0.115 * zehen - 0.046 * sohle + 0.012 * aussen, aussen + 0.25 * zehen + 0.15 * sohle, sohle, (-1.0, 0.3, -0.5))
+
+
+H3157_SINN = (1.0, 1.0)
+_H3157, _H3157_KEYS = mob_halten(h3157_pose)
+aok_mv('ex-peroneals-stretch', _H3157,
+       ('Aufrechter Sitz auf dem Stuhl, linker Fuß flach; das rechte Sprunggelenk liegt auf dem linken Knie. Linke Hand hält den '
+        'Unterschenkel, rechte Hand den Vorfuß.',
+        {'U21': 'Die rechte Hand dreht die Fußsohle nach innen oben und zieht die Zehen leicht nach unten.',
+         'O': 'Sohle 30° gedreht; halten, Dehnung außen am Unterschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Unterschenkel, Knie, Rumpf.', 'Ruckartig ziehen.'),
+       seq_of(_H3157_KEYS), {'cam': [1.75, -1.95, 1.05], 'target': [0.02, -0.18, 0.80], 'lens': 60},
+       props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}, 'O': {'knieL': (90, 4), 'rumpf': (4, 4)}})
