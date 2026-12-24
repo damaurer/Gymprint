@@ -3030,3 +3030,40 @@ mv('ex-lateral-to-front-raises', _LFR,
          'OS': {'griffR': {'xyz': (-76, None, 141), 'tol': 2}, 'griffL': {'xyz': (76, None, 141), 'tol': 2}},
          'OV': {'griffR': {'xyz': (-15, None, 141), 'tol': 2}, 'griffL': {'xyz': (15, None, 141), 'tol': 2}},
          'B': {'griffR': {'xyz': (-18.5, None, 87), 'tol': 2}, 'ellbogenR': (10, 2)}})
+
+
+# ---------- #3298 Seitheben ----------
+# Dieselbe Bahn wie #3270 mit zwei 8-kg-Kurzhanteln: Ellbogen 15°, Arme 15° vor der Körperebene, Griffe 85 → 138 cm. Zum
+# Umkehrpunkt hin dreht die Hand 12° ein, der kleine Finger liegt dann etwas höher als der Daumen. 3,4 s: 1,0 hoch,
+# 0,3 halten, 2,1 senken.
+def lat_flaeche(h, sg, t=0.0):
+    """Wie schraeg_flaeche, mit steigendem Arm um bis zu 12° nach hinten gekippt."""
+    import numpy as np
+    v = schraeg_flaeche(DRA_VOR)(h, sg)
+    k = math.radians(12.0) * max(0.0, min(1.0, 1.0 + float(h[2]))) ** 2
+    hinten = np.cross(h, v) * (1.0 if np.cross(h, v)[1] > 0 else -1.0)
+    return math.cos(k) * np.array(v) + math.sin(k) * hinten
+
+
+def lat_pose(e):
+    p, w = srh_stand(), 8.0 + 75.0 * round(e, 4)
+    for sd in 'LR':
+        p = srh_hand(srh_schraeg(p, sd, w, DRA_VOR), sd, lat_flaeche)
+    return p
+
+
+_LAT, _LAT_KEYS = _updown(lat_pose, 24, 7, 51)
+griffseite.FLAECHE['lateral'] = lat_flaeche
+mv('ex-lateral', _LAT,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 8-kg-Kurzhanteln neben den Oberschenkeln, '
+    'Ellbogen 15° gebeugt, Handflächen zum Körper.',
+    {'O': 'Heben: beide Arme gleichzeitig seitlich, 15° vor der Körperebene, bis auf Schulterhöhe (Hanteln 138 cm); '
+          'Ellbogen etwas über den Händen, kleiner Finger etwas höher als der Daumen; kurz halten.',
+     'D77': 'Kontrolliert senken, bis die Hanteln wieder neben den Oberschenkeln hängen.'},
+    'Rumpf, Kopf, Beine; Schultern bleiben unten.',
+    'Schwung aus Knien oder Rücken; Hände höher als die Ellbogen; Arme über Schulterhöhe.'),
+   seq_of(_LAT_KEYS), {'cam': [0.0, -3.7, 1.30], 'target': [0.0, 0.0, 0.98], 'lens': 32},
+   props=srh_db('L', 0.30, 0.08, 0.05) + srh_db('R', 0.30, 0.08, 0.05),
+   soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}, 'ellbogenR': (15, 2)},
+         'O': {'griffR': {'xyz': (-76, None, 138), 'tol': 2}, 'griffL': {'xyz': (76, None, 138), 'tol': 2},
+               'ellbogenR': (15, 2)}})

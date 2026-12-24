@@ -2235,7 +2235,7 @@
   "motion": "m-cross-body-pulldown-kneel"
  },
  "ex-lateral": {
-  "motion": "m-lateral-raise"
+  "motion": "a-lateral"
  },
  "ex-lateral-bound": {
   "motion": "a-lateral-bound"
