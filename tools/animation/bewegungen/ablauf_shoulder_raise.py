@@ -2699,3 +2699,19 @@ mv('ex-high-cable-lateral-raise', _HCL,
    props=hcl_props(),
    soll={'A': {'rumpf': (0, 3), 'griffR': {'xyz': (3, 27, 100), 'tol': 3}},
          'O': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 2}}})
+
+
+# ---------- #3290 Reverse Fly auf der Schrägbank ----------
+# Dieselbe Ausführung wie #3267 (Bauchlage auf der Schrägbank 30°, Ellbogen 15°, Griffe 33 → 93 cm): Bewegung übernommen.
+griffseite.FLAECHE['incline-bench-reverse-fly'] = srh_seitlich
+mv('ex-incline-bench-reverse-fly', _DLR,
+   ('Bauchlage auf der Schrägbank 30°, Kinn über der Oberkante, Füße beidseits hinter der Bank; zwei leichte Kurzhanteln im '
+    'Neutralgriff, Arme hängen mit leicht gebeugten Ellbogen (Griffe 33 cm).',
+    {'O': 'Heben: leicht gebeugte Arme seitlich im Viertelkreis bis auf Schulterhöhe (92 cm), Schulterblätter zusammen, '
+          'Handflächen nach unten; kurz halten.',
+     'D72': 'Langsam senken, bis die Arme wieder hängen.'},
+    'Brust auf der Lehne, Kopf, Ellbogenwinkel.', 'Brust hebt.'),
+   seq_of(_DLR_KEYS), {'cam': [-1.0, -3.3, 1.00], 'target': [0.0, -0.20, 0.65], 'lens': 32},
+   props=[HP['_spiegel'](o) for o in G.hantelbank(30, 0.0, (-HP['ICS_PIVOT_Y'], 0.44))] + srh_db('L') + srh_db('R'),
+   soll={'A': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 33), 'tol': 2}},
+         'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 92), 'tol': 2}}})
