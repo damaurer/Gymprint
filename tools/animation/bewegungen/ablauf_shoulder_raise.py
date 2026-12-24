@@ -3539,3 +3539,20 @@ mv('ex-prone-scapular-retraction-arms-at-side', _PSR,
    soll={'A': {'ellbogenR': (2, 3), 'griffR': {'xyz': (-77, None, 5), 'tol': 2}, 'griffL': {'xyz': (77, None, 5), 'tol': 2}},
          'O': {'ellbogenR': (2, 3), 'griffR': {'xyz': (None, None, 15), 'tol': 1.5},
                'griffL': {'xyz': (None, None, 15), 'tol': 1.5}}})
+
+
+# ---------- #3310 Reverse Butterfly an der Maschine ----------
+# Gerät, Lage und Bahn wie #3248 (brv_maschine, brv_pose): waagrechte Viertelkreise der Griffe um die Schultern.
+_RDM, _RDM_KEYS = _updown(brv_pose, 24, 10, 48)
+mv('ex-rear-delt-machine-fly', _RDM,
+   ('Sitz verkehrt herum im Butterfly-Gerät (45 cm), Brust am Polster, Füße flach; Hände an den senkrechten Griffen vor '
+    'der Brust 15 cm auseinander auf Schulterhöhe (105 cm), Ellbogen 10°.',
+    {'O': 'Öffnen: Arme waagrecht nach außen hinten bis in die Schulterebene, Schulterblätter zusammen; kurz halten.',
+     'D72': 'Langsam zurück, bis die Griffe wieder vor der Brust stehen.'},
+    'Brust am Polster.',
+    'Ellbogen beugen.'),
+   seq_of(_RDM_KEYS),
+   {'cam': [-2.35, 2.35, 1.80], 'target': [0.0, -0.30, 0.92], 'lens': 32},
+   props=brv_maschine(),
+   soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffL': {'xyz': (7.5, None, 105), 'tol': 2}},
+         'O': {'ellbogenR': (10, 6), 'rumpf': (0, 3), 'griffL': {'xyz': (77, None, 105), 'tol': 2}}})
