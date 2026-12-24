@@ -3216,3 +3216,84 @@ mv('ex-lying-rear-delt-raise', _LRD,
    soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'griffR': {'xyz': (None, None, 11), 'tol': 1.5}},
          'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 67), 'tol': 2},
                'griffL': {'xyz': (None, None, 67), 'tol': 2}}})
+
+
+# ---------- #3302 Rotatorenmanschetten-Übung liegend ----------
+# Rechte Seitlage auf der Matte, Kopf auf einem Kissen, linke Hand auf der Hüfte. Der rechte Oberarm liegt schräg nach vorn
+# unten am Boden (Ellbogen vor den Rippen), Ellbogen 90°, 3-kg-Kurzhantel im Neutralgriff. Der Oberarm dreht nach innen:
+# Der Unterarm läuft als Viertelkreis um den Ellbogen von flach nach vorn (Griff 8 cm hoch) bis senkrecht, die Hantel liegt dann am
+# Bauch (38 cm). 3,2 s: 1,0 hoch, 0,4 halten, 1,8 senken.
+RCL_U = [0.80, -0.60, 0.0]                      # Richtung des rechten Oberarms: zu den Füßen und nach vorn
+
+
+def rcl_body():
+    from lib import _two_bone, tilt
+    p = CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0)
+    a = math.radians(45.0)
+    for sd in 'LR':
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.sin(a), -math.cos(a)])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 0.0, -1.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.75, -0.66])
+    p = dict(tilt(p, gy=-90), dx=0.0, dy=0.0, dz=0.0)
+    p = dict(p, dz=round(0.13 - joint(p, 'thighR')[2], 4))
+    S, H = joint(p, 'upperarmL'), joint(p, 'thighL')
+    W = [H[0] - 0.10, H[1] - 0.02, H[2] + 0.135]                # linkes Handgelenk oben auf dem Becken
+    E, W = _two_bone(S, W, CX['_blen']('upperarmL'), CX['_blen']('forearmL'), [0.0, 0.6, 1.0])
+    return dict(p, upperarmL=dir_to('upperarmL', [E[i] - S[i] for i in range(3)]),
+                forearmL=dir_to('forearmL', [W[i] - E[i] for i in range(3)]), handL=dir_to('handL', [0.97, -0.10, -0.22]))
+
+
+def rcl_ellbogen(p):
+    """Ellbogen am Boden (Gelenk 5 cm hoch) in Richtung RCL_U vor dem Körper."""
+    S, l1 = joint(p, 'upperarmR'), CX['_blen']('upperarmR')
+    z = (0.05 - S[2]) / l1
+    k = math.sqrt(1.0 - z * z)
+    u = [RCL_U[0] * k, RCL_U[1] * k, z]
+    return [S[i] + l1 * u[i] for i in range(3)], u
+
+
+def rcl_achsen(u):
+    """Zum Oberarm senkrecht: nach vorn (flach am Boden) und nach oben."""
+    vor = [RCL_U[1], -RCL_U[0], 0.0]
+    hoch = [vor[1] * u[2] - vor[2] * u[1], vor[2] * u[0] - vor[0] * u[2], vor[0] * u[1] - vor[1] * u[0]]
+    return vor, hoch if hoch[2] > 0 else [-x for x in hoch]
+
+
+def rcl_pose(e):
+    p = rcl_body()
+    E, u = rcl_ellbogen(p)
+    vor, hoch = rcl_achsen(u)
+    l2 = CX['_blen']('forearmR') + 0.45 * CX['_blen']('handR')
+    w0 = math.asin((0.08 - E[2]) / l2)
+    w = w0 + (math.radians(92.0) - w0) * round(e, 4)
+    f = [math.cos(w) * vor[i] + math.sin(w) * hoch[i] for i in range(3)]
+    p.update(upperarmR=dir_to('upperarmR', u), forearmR=dir_to('forearmR', f), handR=dir_to('handR', f))
+    return srh_hand(p, 'R', rcl_flaeche)
+
+
+def rcl_flaeche(h, sg, t=0.0):
+    """Rechts in Drehrichtung: unten zur Decke, oben zum Bauch; links flach auf dem Becken."""
+    import numpy as np
+    if sg < 0:
+        return [0.0, 0.0, -1.0]
+    v = np.cross(h, RCL_U)
+    return v if v[2] > 0 or v[1] > 0 else -v
+
+
+griffseite.FLAECHE['lying-rotator-cuff-exercise'] = rcl_flaeche
+_RCL, _RCL_KEYS = _updown(rcl_pose, 24, 10, 43)
+mv('ex-lying-rotator-cuff-exercise', _RCL,
+   ('Rechte Seitlage auf der Matte, Kopf auf einem Kissen, Knie 45° gebeugt, linke Hand auf der Hüfte; rechter Ellbogen vor '
+    'den Rippen am Boden, 90° gebeugt, Unterarm zeigt nach vorn, 3-kg-Kurzhantel knapp über der Matte.',
+    {'O': 'Heben: Oberarm dreht nach innen, der Unterarm läuft im Viertelkreis um den Ellbogen nach oben innen, bis die '
+          'Hantel am Bauch liegt (38 cm hoch); kurz halten.',
+     'D67': 'Langsam senken, bis die Hantel wieder knapp über der Matte ist.'},
+    'Ellbogen am Boden, Rumpf.',
+    'Rumpf rollt.'),
+   seq_of(_RCL_KEYS),
+   {'cam': [-1.0, -2.6, 1.15], 'target': [0.0, -0.10, 0.22], 'lens': 32},
+   props=[G.matte((0.1, -0.12)), G.quader(-0.74, -0.42, -0.20, 0.20, 0.0, 0.07, '#D8DCE4')]
+   + srh_db('R', 0.24, 0.055, 0.042),
+   soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
+         'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 38), 'tol': 3}},
+         'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
