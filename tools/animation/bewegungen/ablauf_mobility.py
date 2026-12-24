@@ -1938,3 +1938,29 @@ aok_mv('ex-childs-pose', _CPO,
        {'cam': [-3.2, 0.0, 0.50], 'target': [0.0, 0.0, 0.45], 'lens': 32, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, -0.15), 'y')], ground='clamp',
        soll={'A': {'knieR': (90, 5), 'rumpf': (0, 4)}, 'O': {'ellbogenR': (0, 5)}})
+
+
+# ---------- Nacken im Stand: #3069 Kinn zur Brust, #3070 Kinn zurückziehen ----------
+CTC_KINN = (0.0, -0.10, 1.555)                   # Kinnkante des Helms in der Ruhepose
+
+
+def ctc_pose(hals, kopf):
+    """Stand, Arme hängen; Hals um hals und Kopf gegen den Rumpf um hals + kopf Grad nach vorn geneigt."""
+    from ablauf_lib import turn
+    p = SR['srh_stand']()
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = SR['srh_arm'](p, sd, [sx * 0.10, 0.0, -1.0], [-sx, 0.0, 0.0])
+    return turn(turn(p, ['neck', 'head'], hals, 'x'), ['head'], kopf, 'x')
+
+
+CTC_CAM = {'cam': [-1.7, -0.02, 1.60], 'target': [0.0, -0.02, 1.42], 'lens': 60}
+
+# ---------- #3069 Nackendehnung Kinn zur Brust ----------
+_CTC, _CTC_KEYS = mob_halten(lambda e: ctc_pose(26.0 * e, 26.0 * e))
+mv('ex-chin-to-chest-stretch', _CTC,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten, Arme hängen, Blick geradeaus.',
+    {'U21': 'Das Kinn sinkt langsam zur Brust.',
+     'O': 'Kinn auf der Brust; halten, Dehnung hinten im Nacken.',
+     'D132': 'Langsam aufrichten.'},
+    'Schultern, Rumpf aufrecht.', 'Rundrücken.'),
+   seq_of(_CTC_KEYS), dict(CTC_CAM), soll={'A': {'rumpf': (0, 4)}, 'O': {'rumpf': (0, 4)}})
