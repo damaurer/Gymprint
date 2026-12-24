@@ -2226,3 +2226,43 @@ aok_mv('ex-crossbody-leg-swings', _CBS,
        seq_of(_CBS_KEYS), {'cam': [0.0, 3.4, 0.80], 'target': [-0.05, 0.0, 0.85], 'lens': 32}, props=wdw_wand(CBS_WAND),
        soll={'A': {'knieR': (0, 3), 'knieL': (0, 6)}, 'O': {'knieR': (0, 3)},
              'Weg': {'knoechelR': ('A', 'O', (-100, None, None))}})
+
+
+# ---------- #3077 Überkreuz-Ausfallschritt rückwärts ----------
+# Der rechte Fuß wandert 70 cm schräg hinter den linken (45 cm nach links, 54 cm nach hinten) und setzt auf dem Ballen auf;
+# das rechte Knie sinkt bis 10 cm über den Boden, der Rumpf bleibt aufrecht. Hände an den Hüften.
+LU = _load('ablauf_lunge')
+CRL_WEG, CRL_BALLEN = (0.44, 0.545), 0.165       # Weg des rechten Fußes, Höhe des Sprunggelenks auf dem Ballen
+
+
+def crl_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    st, b = min(1.0, e / 0.55), max(0.0, (e - 0.25) / 0.75)              # zuerst der Schritt, dann die Tiefe
+    st = 0.5 - 0.5 * math.cos(math.pi * st)
+    hub = 0.05 * math.sin(math.pi * st)
+    fuss = [-0.125 + CRL_WEG[0] * st, CRL_WEG[1] * st, 0.088 + (CRL_BALLEN - 0.088) * st + hub]
+    hx, hy = 0.055 * st, 0.02 + 0.20 * st
+
+    def pose(hz):
+        p = LU['hands_on_hips'](CX['body']((hx, hy, hz), 6.0 * b, head=2.0 * b))
+        p = aok_bein(p, 'L', [0.125, 0.0, 0.088], (0.10, -1.0, 0.0))
+        return aok_bein(p, 'R', fuss, (0.05, -1.0, -0.25 * b))
+    tief = _bis(lambda z: joint(pose(z), 'shinR')[2] - 0.155, 0.35, 0.80) if CRL_TIEF is None else CRL_TIEF
+    p = pose(CRL_OBEN + (tief - CRL_OBEN) * b)
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    w = math.radians(8.5 + 46.5 * st)
+    p['footR'] = dir_to('footR', [-0.10 * st, -math.cos(w), -math.sin(w)])
+    return p
+
+
+CRL_OBEN, CRL_TIEF = 0.930, None
+_CRL, _CRL_KEYS = _updown(crl_pose, 34, 0, 38)
+aok_mv('ex-crossover-reverse-lunge', _CRL,
+       ('Stand hüftbreit, Knie locker, Rumpf aufrecht, Hände an den Hüften.',
+        {'U20': 'Der rechte Fuß setzt schräg hinter dem linken auf dem Ballen auf.',
+         'O': 'Beide Knie gebeugt, rechtes Knie 10 cm über dem Boden; der linke Fuß bleibt flach.',
+         'D66': 'Über das linke Bein aufrichten, rechter Fuß zurück neben den linken.'},
+        'Oberkörper aufrecht.', 'Knie fällt nach innen.'),
+       seq_of(_CRL_KEYS), {'cam': [0.0, -3.5, 0.80], 'target': [0.05, 0.1, 0.80], 'lens': 32},
+       soll={'O': {'rumpf': (6, 3)}, 'Weg': {'knoechelR': ('A', 'O', (44, -54.5, None))}})
