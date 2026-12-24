@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from ablauf_lib import ROOT0
-from bildausschnitt import bildausschnitt
+from bildausschnitt import baelle_im_bild, bildausschnitt
 from lib import BONES, _angles, _lerp_pose, _matrix, _rest_dir, feet_on_floor, fk, hands_on_floor
 
 SOHLE = 0.043              # Die Abläufe rechnen mit dem Sprunggelenk 8,8 cm über der Sohle, am Modell sind es 4,5 cm
@@ -176,6 +176,8 @@ def schleifen(mid, m):
     kuerzen(m)
     m['sole'] = SOHLE
     bildausschnitt(m)
+    if not baelle_im_bild(m):
+        bildausschnitt(m, mit_ball=True)
     if len(m['poses']) > DICHT and not m.get('fluss'):
         rund = m['seq'][0][0] == m['seq'][-1][1]
         m['seq'] = ohne_via(m['seq'])
