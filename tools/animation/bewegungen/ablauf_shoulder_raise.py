@@ -2092,3 +2092,42 @@ mv('ex-dumbbell-scaption', _DSC,
    soll={'A': {'griffR': {'xyz': (None, None, 84), 'tol': 2}, 'ellbogenR': (2, 3)},
          'O': {'griffR': {'xyz': (-70, 30, 141), 'tol': 3}, 'griffL': {'xyz': (70, 30, 141), 'tol': 3},
                'ellbogenR': (2, 3)}})
+
+
+# ---------- #3273 Schulterrotationen mit Kurzhanteln ----------
+# Stand hüftbreit, eine 3-kg-Kurzhantel rechts im Neutralgriff. Der Oberarm hängt an den Rippen, Ellbogen 90°: Der Unterarm
+# schwenkt waagrecht (115 cm) von geradeaus 45° nach außen, zurück, quer vor den Bauch und zurück, je 1,0 s.
+DSR_AUSSEN, DSR_INNEN = 45.0, -56.0
+
+
+def daumen_oben(h, sg, t=0.0):
+    """Neutralgriff bei waagrechtem Unterarm: Daumen oben, Handfläche zur Körpermitte."""
+    return [-sg * h[1], sg * h[0], 0.0]
+
+
+def dsr_keys():
+    b = srh_stand()
+    keys = []
+    for t0, az, n in ((0, DSR_AUSSEN, 'U'), (48, DSR_INNEN, 'I')):
+        for f in range(0, 48, 4):
+            name = {0: 'A', 48: 'M', 24: 'OU', 72: 'OI'}.get(t0 + f, '%s%d' % (n, f))
+            keys.append((t0 + f, name, srh_hand(bpa_arm(
+                b, 'R', round(az * (0.5 - 0.5 * math.cos(math.pi * f / 24)), 3)), 'R', daumen_oben)))
+    return timed(keys, 96)
+
+
+_DSR, _DSR_KEYS = dsr_keys()
+mv('ex-dumbbell-shoulder-rotations', _DSR,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; rechter Oberarm an den Rippen, Ellbogen 90°, '
+    'Unterarm waagrecht nach vorn, 3-kg-Kurzhantel im Neutralgriff (Daumen oben) auf 115 cm.',
+    {'OU': 'Nach außen: Unterarm waagrecht 45° nach außen gedreht, Ellbogen bleibt an den Rippen.',
+     'M': 'Zurück, bis der Unterarm wieder nach vorn zeigt.',
+     'OI': 'Nach innen: Unterarm quer vor den Bauch gedreht, dann zurück nach vorn.'},
+    'Ellbogen an den Rippen, Rumpf.',
+    'Ellbogen löst sich.'),
+   seq_of(_DSR_KEYS),
+   {'cam': [-1.55, -2.75, 1.80], 'target': [-0.08, -0.05, 1.00], 'lens': 40},
+   props=srh_db('R', 0.24, 0.06, 0.045),
+   soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-19, 30, 115), 'tol': 3}},
+         'OU': {'ellbogenR': (90, 5), 'griffR': {'xyz': (-42, 21, 115), 'tol': 3}},
+         'OI': {'ellbogenR': (90, 5), 'griffR': {'xyz': (7, 17, 115), 'tol': 3}}})
