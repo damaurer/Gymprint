@@ -23,6 +23,7 @@ Rückenlage; Rolle unter den Schulterblättern; Arme vor der Brust gekreuzt (Sch
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
+| Körper (Hüfte) | – | 24 cm weiter zu den Füßen | waagrecht, doppelt so weit wie die Rolle |
 | Rolle unter dem Körper | dem unteren Schulterblattrand | dem oberen Rand (12 cm) | entlang des Muskels |
 
 ## Bleibt ruhig

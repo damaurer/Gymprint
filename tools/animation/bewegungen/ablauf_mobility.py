@@ -6521,3 +6521,61 @@ aok_mv('ex-rear-leg-raises', _H3165,
        props=G.stuhl_vorn((0.0, H3165_LEHNE)),
        soll={'A': {'rumpf': (10, 3), 'knieL': (3, 4)}, 'O': {'rumpf': (10, 3), 'knieR': (0, 3), 'knieL': (3, 4)},
              'Weg': {'knoechelR': ('A', 'O', (0, -44, 11)), 'hueftR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3166 Rhomboiden-Faszienrolle ----------
+# Rückenlage auf der Rolle (Ø 15 cm, 45 cm lang), Hüftgelenke 25 cm hoch, Füße fest, Arme vor der Brust gekreuzt. Der Körper
+# schiebt sich 24 cm zu den Füßen; die Rolle rollt halb so weit mit und wandert so 12 cm vom unteren zum oberen Rand der
+# Schulterblätter.
+H3166_HZ, H3166_FUSS, H3166_RUECKEN = 0.25, 0.71, ((0.113, 1.185), (0.122, 1.305))   # Rücken in Ruhe (hinten, hoch)
+
+
+def h3166_pose(e):
+    import numpy as np
+    from ablauf_lib import carried, turn
+    from lib import _matrix, tilt
+    e = round(e, 4)
+    stelle = [0.0] + [a + (b - a) * e for a, b in zip(*H3166_RUECKEN)]
+
+    def rumpf(g):
+        p = dict(tilt(CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0), gx=-g), dx=0.0, dy=0.0, dz=0.0)
+        H = joint(p, 'thighR')
+        return dict(p, dy=-0.24 * e - H[1], dz=H3166_HZ - H[2])
+    p = rumpf(_bis(lambda g: carried(rumpf(g), 'chest', stelle)[2] - 2 * BLR_R, 70.0, 110.0))
+    ry = carried(p, 'chest', stelle)[1]
+    p = turn(turn(p, ['neck', 'head'], 14.0, 'x'), ['head'], 10.0, 'x')
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.12, -H3166_FUSS, 0.088), (0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    m = np.array(_matrix('upperchest', p['upperchest']))
+    for sd, sx, vorn in (('L', 1, -0.085), ('R', -1, -0.120)):       # Hände auf der Gegenschulter, rechter Arm oben
+        p = aok_arm(p, sd, carried(p, 'upperchest', [-sx * 0.150, vorn, 1.415]), m @ np.array([-sx * 1.0, 0.25, 0.50]),
+                    m @ np.array([-sx * 0.15, 1.0, -0.25]), m @ np.array([sx * 0.6, -1.0, -0.8]))
+    return h3166_rolle(p, ry, -0.12 * e / BLR_R)
+
+
+def h3166_rolle(p, y, w):
+    """Rolle quer (Achse x) bei y, um w gedreht: Mitte und sechs Rippen als Posenpunkte."""
+    pts = {'RO': (0.0, y, BLR_R)}
+    for k in range(6):
+        a = w + k * math.pi / 3
+        pts['R%d' % k] = (0.0, y + BLR_R * math.sin(a), BLR_R + BLR_R * math.cos(a))
+    return dict(p, **{n + c: round(float(v[i]), 4) for n, v in pts.items() for i, c in enumerate('xyz')})
+
+
+def h3166_props():
+    def quer(n, r, farbe, h):
+        return G.rohr({'at': 'p:' + n, 'off': [-h, 0, 0]}, {'at': 'p:' + n, 'off': [h, 0, 0]}, r, farbe)
+    return [quer('RO', BLR_R, '#1B1D22', 0.225)] + [quer('R%d' % k, 0.007, '#5A6070', 0.227) for k in range(6)]
+
+
+_H3166, _H3166_KEYS = _updown(h3166_pose, 48, 0, 48)
+aok_mv('ex-rhomboids-smr', _H3166,
+       ('Rückenlage, Faszienrolle quer unter dem unteren Rand der Schulterblätter; Arme vor der Brust gekreuzt, Hände an den '
+        'Gegenschultern, Gesäß 25 cm hoch, Knie gebeugt, Füße flach.',
+        {'O': 'Die Beine ziehen den Körper zu den Füßen, die Rolle wandert 12 cm bis zum oberen Rand der Schulterblätter.',
+         'D77': 'Zurück, bis die Rolle wieder am unteren Rand liegt.'},
+        'Rumpf fest, Füße am Platz, Arme gekreuzt.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_H3166_KEYS), {'cam': [-3.1, -0.9, 0.60], 'target': [0.0, -0.10, 0.24], 'lens': 38},
+       props=[G.matte((0.0, 0.0), laengs='y')] + h3166_props(), ground='clamp',
+       soll={'Weg': {'hueftR': ('A', 'O', (0, 24, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
