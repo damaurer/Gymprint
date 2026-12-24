@@ -2640,3 +2640,42 @@ aok_mv('ex-dynamic-chest-stretch', _DYC,
         'Rumpf, Kopf.', 'Hohlkreuz; Arme sinken.'),
        seq_of(_DYC_KEYS), {'cam': [-1.6, -2.7, 1.90], 'target': [0.0, -0.1, 1.30], 'lens': 50},
        soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'rumpf': (0, 3)}, 'K16': {'ellbogenR': (0, 3), 'griffR': (None, None, 144)}})
+
+
+# ---------- #3085 Ellbogenkreisen ----------
+# Oberarme ruhen an den Rippen. Die Unterarme kreisen um die Ellbogen, die Hände auf Kreisen von 25 cm vor dem Körper:
+# zweimal nach innen, zweimal nach außen, am Wechsel und an der Schleife läuft der Kreis weich aus.
+def ebc_pose(w):
+    """w: 0 = unten, 90 = innen."""
+    import numpy as np
+    p = SR['srh_stand']()
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        u = np.array([sx * 0.16, 0.04, -1.0])
+        E = S + u / np.linalg.norm(u) * CX['_blen']('upperarm' + sd)
+        n = CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+        x, z = -sx * 0.125 * math.sin(math.radians(w)), -0.125 * math.cos(math.radians(w))
+        d = np.array([x, -math.sqrt(n * n - 0.125 ** 2), z]) / n
+        p = aok_arm(p, sd, E + d * n, d, (-sx * 1.0, 0.0, 0.0), E - S - 0.5 * d * n)
+        p['faust' + sd] = 0.7
+    return p
+
+
+def ebc_keys():
+    def weg(f, n=48, r=8):
+        """Zwei Umläufe in n Bildern, je r Bilder an- und auslaufen."""
+        v = 720.0 / (n - r)
+        if f < r:
+            return v * f * f / (2 * r)
+        return v * (f - r / 2) if f <= n - r else 720.0 - v * (n - f) ** 2 / (2 * r)
+    return timed([(f, 'A' if f == 0 else 'K%d' % f, ebc_pose(weg(f) if f <= 48 else 720.0 - weg(f - 48))) for f in range(0, 96, 2)], 96)
+
+
+_EBC, _EBC_KEYS = ebc_keys()
+aok_mv('ex-elbow-circles', _EBC,
+       ('Stand hüftbreit, Knie locker, Rumpf aufrecht; Ellbogen 90° an den Rippen, lockere Fäuste vor dem Körper.',
+        {'K24': 'Die Unterarme kreisen 2-mal nach innen um die Ellbogen, Kreise 25 cm.',
+         'K72': 'Dann 2-mal nach außen.'},
+        'Oberarme.', 'Schultern kreisen mit.'),
+       seq_of(_EBC_KEYS), {'cam': [-0.9, -2.9, 1.30], 'target': [0.0, 0.0, 1.27], 'lens': 62},
+       soll={'A': {'ellbogenR': (90, 28), 'rumpf': (0, 3)}, 'K48': {'ellbogenR': (90, 28)}})
