@@ -4918,3 +4918,86 @@ mv('ex-wall-angels', _WAE,
    seq_of(_WAE_KEYS), {'cam': [-0.9, -3.7, 1.40], 'target': [0.0, 0.0, 1.08], 'lens': 32},
    props=[G.quader(-1.3, 1.3, WAE_WAND, WAE_WAND + 0.10, 0.0, 2.4, '#5A6070')],
    soll={'A': {'ellbogenR': (90, 2), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (20, 4)}})
+
+
+# ---------- Vorgebeugte Buchstaben: #3352 Y-T-W, #3353 Y-T-W-L ----------
+# Stand hüftbreit, Knie 20°, Rumpf waagrecht. Je Buchstabe ein Bogen aus dem Hang und zurück. Die Daumen zeigen im Hang nach vorn
+# (Kopfseite) und drehen bei Y, T und W zur Decke; bei L bleiben sie vorn.
+YTW_ENDE = {'Y': ([0.5, -0.866, 0.0], [0.5, -0.866, 0.0]), 'T': ([1.0, 0.0, 0.0], [1.0, 0.0, 0.0]),
+            'W': ([0.71, 0.70, 0.05], [0.70, -0.71, 0.05]), 'L': ([0.12, 0.99, 0.0], [0.98, -0.12, -0.17])}
+
+
+def ytw_body():
+    return OL['lb_body'](20.0, YTW_LEAN, YTW_HY, x=0.125, out=5.0, head=YTW_LEAN - 12.0)
+
+
+YTW_LEAN, YTW_HY = 85.0, 0.30
+
+
+def ytw_slerp(a, b, e):
+    w = math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b)))))
+    if w < 1e-6:
+        return list(b)
+    return [(math.sin((1 - e) * w) * x + math.sin(e * w) * y) / math.sin(w) for x, y in zip(a, b)]
+
+
+def ytw_pose(art, e):
+    """Pose und Handflächen {Seite: Richtung}; e = 0 Hang, 1 Buchstabe. L: bis 0,5 Ellbogen an die Seiten, danach dreht der
+    Unterarm nach außen."""
+    import numpy as np
+    e = round(e, 4)
+    p, palm = HP['retract'](ytw_body(), 8.0 * e), {}
+    for sd, sx in (('L', 1), ('R', -1)):
+        def welt(v):
+            v = [sx * v[0], v[1], v[2]]
+            n = math.sqrt(sum(c * c for c in v))
+            return [c / n for c in v]
+        hang, (u1, f1) = welt([0.05, 0.0, -1.0]), map(welt, YTW_ENDE[art])
+        if art == 'L':
+            u = ytw_slerp(hang, u1, min(1.0, 2 * e))
+            f = ytw_slerp(hang, f1, max(0.0, 2 * e - 1))
+        else:
+            u, f = ytw_slerp(hang, u1, e), ytw_slerp(hang, f1, e)
+        d = math.pi / 2 * (0.0 if art == 'L' else e)
+        v = sx * np.cross(f, [0.0, -math.cos(d), math.sin(d)])
+        palm[sd] = v / np.linalg.norm(v)
+        p = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, u), 'forearm' + sd: dir_to('forearm' + sd, f),
+                       'hand' + sd: dir_to('hand' + sd, f)})
+        p = srh_hand(p, sd, lambda h, sg, v=palm[sd]: v)
+    return p, palm
+
+
+def ytw_mv(slug, arten, dauer, texte, start, ruhig, props, soll):
+    """Je Buchstabe dauer Bilder: 45 % heben, 10 % halten, 45 % senken."""
+    n1, n2 = round(0.45 * dauer), round(0.55 * dauer)
+    keys, palms = [], []
+
+    def dazu(f, name, art, e):
+        p, h = ytw_pose(art, e)
+        keys.append((f, name, p))
+        palms.append(h)
+    for i, art in enumerate(arten):
+        t0, k = i * dauer, max(2, round(n1 / 8))
+        for f in range(0, n1 - k // 2, k):
+            dazu(t0 + f, ('A' + art) if f == 0 else 'U%s%d' % (art, f), art, 0.5 - 0.5 * math.cos(math.pi * f / n1))
+        dazu(t0 + n1, 'O' + art, art, 1.0)
+        dazu(t0 + n2, 'H' + art, art, 1.0)
+        for f in range(k, dauer - n2 - k // 2, k):
+            dazu(t0 + n2 + f, 'D%s%d' % (art, f), art, 0.5 + 0.5 * math.cos(math.pi * f / (dauer - n2)))
+    poses, seq = timed(keys, dauer * len(arten))
+    griffseite.FLAECHE[slug[3:]] = lambda h, sg, t: palms[min(len(palms) - 1, round(t * len(palms)))]['R' if sg == 1 else 'L']
+    mv(slug, poses, (start, texte, ruhig, 'Schwung.'), seq_of(seq),
+       {'cam': [-1.7, -2.3, 2.45], 'target': [0.0, -0.15, 0.62], 'lens': 32}, props=props, soll=soll)
+
+
+YTW_TEXTE = {'OY': 'Y: Arme gestreckt nach vorn und 30° nach außen bis in Rumpflinie, Daumen zur Decke.',
+             'AT': 'Zurück in den Hang.',
+             'OT': 'T: Arme gestreckt seitlich bis waagrecht, Daumen zur Decke, Schulterblätter zusammen.',
+             'AW': 'Zurück in den Hang.',
+             'OW': 'W: Ellbogen 90° seitlich nach hinten oben, Hände neben den Schultern, Daumen zur Decke.'}
+YTW_SOLL = {'AY': {'knieR': (20, 2), 'rumpf': (88, 3), 'ellbogenR': (0, 3)}, 'OY': {'ellbogenR': (0, 3)},
+            'OT': {'ellbogenR': (0, 3)}, 'OW': {'ellbogenR': (90, 3), 'rumpf': (88, 3)}}
+# ---------- #3352 Y-T-W Heben ----------
+ytw_mv('ex-ytw', 'YTW', 48, YTW_TEXTE,
+       'Stand hüftbreit, Knie 20°, Oberkörper waagrecht, Rücken gerade; Arme hängen gestreckt, Daumen vorn.',
+       'Rumpf waagrecht.', (), YTW_SOLL)
