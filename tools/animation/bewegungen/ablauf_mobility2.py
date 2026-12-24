@@ -906,3 +906,24 @@ mb_mv('ex-stomach-vacuum', _SVC,
        'Füße, Kopf über dem Becken.', 'Rundrücken; Luft holen.'),
       seq_of(_SVC_KEYS), mb_profil(1.0, 0.0, 1.05, lens=42),
       soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 6)}, 'Weg': {'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3220 Rumpfdrehung im Stehen (Dehnung) ----------
+def trs_pose(w):
+    from ablauf_lib import turn
+    p = CX['stand'](0.0, {'L': (0.225, 0.0), 'R': (-0.225, 0.0)}, 5.0)
+    p = LU['hands_on_hips'](p)
+    return turn(turn(turn(p, ['spine'], 0.33 * w, 'z'), ['chest'], 0.7 * w, 'z'), [b for b in MO['CF']['UPPER'] if b != 'chest'], w, 'z')
+
+
+_TRS_W = mb_wechsel(45.0, 144)
+_TRS, _TRS_KEYS = timed([(f, {0: 'A', 36: 'L', 60: 'L2', 96: 'R', 120: 'R2'}.get(f, 'K%d' % f), trs_pose(_TRS_W(f)))
+                         for f in (0, 6, 12, 18, 24, 30, 36, 60, 66, 72, 78, 84, 90, 96, 120, 125, 130, 135, 140)], 144)
+mb_mv('ex-torso-rotation-stretch', _TRS,
+      ('Stand, Füße 45 cm auseinander, Rumpf aufrecht, Hände in den Hüften.',
+       {'L': 'Schultern und Kopf 45° nach links gedreht; halten.',
+        'R': 'Dann 45° nach rechts; halten.',
+        'K130': 'Zurück zur Mitte.'},
+       'Becken und Füße.', 'Becken dreht mit.'),
+      seq_of(_TRS_KEYS), {'cam': [-0.9, -2.7, 2.35], 'target': [0.0, 0.0, 0.95], 'lens': 32},
+      soll={'A': {'fussabstand': (45, 2), 'rumpf': (0, 2)}, 'Weg': {'hueftR': ('L', 'R', (0, 0, 0))}})
