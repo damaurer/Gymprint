@@ -210,3 +210,15 @@ mb_mv('ex-solo-hip-flexor-stretch', _SHF,
         'D132': 'Langsam zurück in die Ausgangsposition.'},
        'Oberkörper aufrecht, linker Fuß flach, rechtes Bein gestreckt.', 'Hohlkreuz.'),
       seq_of(_SHF_KEYS), mb_profil(1.0, 0.25, 0.95), soll=SFX_SOLL)
+
+
+# ---------- #3207 Hüftbeugerdehnung im Stehen ----------
+_SHX, _SHX_KEYS = mob_halten(lambda e: LU['hands_on_hips'](sfx_pose(e)))
+mb_mv('ex-standing-hip-flexors', _SHX,
+      ('Schrittstellung, linker Fuß 80 cm vor dem rechten, linkes Knie 20°, rechtes Bein gestreckt auf dem Ballen; Rumpf '
+       'aufrecht, Hände an den Hüften.',
+       {'U21': 'Hüfte schiebt nach vorn, das linke Knie beugt.',
+        'O': 'Hüfte 10 cm weiter vorn, linkes Knie 45°; halten, Dehnung vorn an der rechten Hüfte.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Oberkörper aufrecht, linker Fuß flach, rechtes Bein gestreckt.', 'Hohlkreuz.'),
+      seq_of(_SHX_KEYS), mb_profil(1.0, 0.25, 0.85), soll=SFX_SOLL)
