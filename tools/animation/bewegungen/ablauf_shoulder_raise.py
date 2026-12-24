@@ -4249,3 +4249,92 @@ mv('ex-single-dumbbell-raise', _SDB,
    props=srh_db_quer('DB', 0.37, 0.09, 0.055),
    soll={'A': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-4, None, 87), 'tol': 3}},
          'O': {'ellbogenR': (10, 4), 'ellbogenL': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-4, None, 144), 'tol': 3}}})
+
+
+# ---------- #3334 Reverse Fly am Schlitten ----------
+# Blick zum Schlitten (20 kg), zwei Gurte 3 m von den Griffen zur Zugöse, immer gespannt. Öffnen: Arme waagrecht (Ellbogen
+# 10°) in ein T; weil die Hände nach hinten und außen gehen, rutscht der Schlitten 65 cm heran. Zurück: vier kurze Schritte
+# rückwärts (65 cm), die Arme gehen gleich schnell wieder nach vorn, der Schlitten steht. Die Ansicht geht mit der Person mit:
+# Füße und Schlitten (Pose-Punkt SL = Öse) bewegen sich dabei gegen den Körper.
+SRF_X, SRF_GURT, SRF_BEIN, SRF_FX = 0.13, 3.0, 0.848, 0.125
+SRF_SCHRITTE = {'R': ((0.04, 0.28, 0.34), (0.51, 0.74, 1.0)), 'L': ((0.28, 0.51, 0.68), (0.74, 0.96, 1.0))}   # Anteil am Weg
+
+
+def srf_arme(p, e):
+    p = HP['retract'](p, -4.0 + 12.0 * e)
+    return CX['set_arms'](p, {sd: (SRF_IN[sd] + (CRF_OUT - SRF_IN[sd]) * e, -3.0) for sd in 'LR'}, CRF_ELB)
+
+
+SRF_IN = {sd: CX['solve_phi'](HP['retract'](srh_stand(), -4.0), sd, -3.0, CRF_ELB, sx * SRF_X) for sd, sx in (('L', 1), ('R', -1))}
+
+
+def srf_oese(e):
+    """Lage der Zugöse vor dem Körper (y), wenn die Gurte gespannt sind."""
+    from ablauf_carry import _grip
+    g = _grip(srf_arme(srh_stand(), round(e, 4)), 'R')
+    return g[1] - math.sqrt(SRF_GURT ** 2 - g[0] ** 2 - (g[2] - 0.10) ** 2)
+
+
+SRF_WEG = srf_oese(1.0) - srf_oese(0.0)
+
+
+def srf_fuss(sd, u, b):
+    """Fuß beim Zurückgehen (Zeitanteil u, Körper b zurück): (y gegen den Körper, Höhe über dem Boden)."""
+    y, hoch = 0.0, 0.0
+    for t0, t1, ziel in SRF_SCHRITTE[sd]:
+        if u >= t1:
+            y = ziel * SRF_WEG
+        elif u > t0:
+            s = (u - t0) / (t1 - t0)
+            y += (ziel * SRF_WEG - y) * (0.5 - 0.5 * math.cos(math.pi * s))
+            hoch = 0.06 * math.sin(math.pi * s)
+            break
+    return y - b, hoch
+
+
+def srf_pose(e, u=None):
+    e = round(e, 4)
+    if u is None:
+        p = srh_stand()
+    else:
+        b, f = srf_oese(1.0) - srf_oese(e), {}
+        for sd in 'LR':
+            y, hoch = srf_fuss(sd, u, b)
+            a = math.radians(8.5 + 25.0 * max(0.0, min(1.0, y / 0.15)))          # hinter dem Körper auf dem Fußballen
+            dy, dz = 0.173 * (math.cos(a) - math.cos(math.radians(8.5))), 0.173 * (math.sin(a) - math.sin(math.radians(8.5)))
+            f[sd] = (y + dy, 0.088 + dz + hoch, a)
+        n = srh_stand()
+        z0, hx = joint(n, 'thighR')[2], abs(joint(n, 'thighR')[0])
+        z = min([z0] + [f[sd][1] + math.sqrt(SRF_BEIN ** 2 - f[sd][0] ** 2 - (SRF_FX - hx) ** 2) for sd in 'LR'])
+        p = CX['body']((0.0, 0.0, z), 0.0, head=0.0)
+        for sd, sx in (('L', 1), ('R', -1)):
+            y, h, a = f[sd]
+            p = CX['ankle_to'](p, sd, [sx * SRF_FX, y, h], pole=(0.0, -1.0, 0.0))
+            p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(a), -math.sin(a)])
+    return dict(srf_arme(p, e), SLx=0.0, SLy=round(srf_oese(e), 4), SLz=0.10)
+
+
+def srf_keys():
+    def c(t):
+        return 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, srf_pose(c(f / 24))) for f in (0, 5, 10, 14, 19)]
+    keys.append((24, 'O', srf_pose(1.0)))
+    keys += [(24 + f, 'D%d' % (24 + f), srf_pose(c(1 - f / 48), f / 48)) for f in range(4, 48, 4)]
+    return timed(keys, 72)
+
+
+griffseite.FLAECHE['sled-reverse-flye'] = lambda h, sg, t: [-sg * h[1], sg * h[0], 0.0]
+_SRF, _SRF_KEYS = srf_keys()
+mv('ex-sled-reverse-flye', _SRF,
+   ('Stand mit Blick zum Schlitten (eine 20-kg-Scheibe), Füße hüftbreit, Knie locker, Rumpf aufrecht; zwei Gurte 3 m mit '
+    'Einhandgriffen, gespannt; Arme fast gestreckt vor der Brust, Daumen oben.',
+    {'O': 'Öffnen: Arme waagrecht nach außen in ein T, Schulterblätter zusammen; der Schlitten rutscht 65 cm heran.',
+     'D48': 'Zurück: vier kurze Schritte rückwärts, die Arme gehen dabei nach vorn, die Gurte bleiben gespannt; der '
+            'Schlitten steht.'},
+    'Rumpf aufrecht, Ellbogen 10°.',
+    'Rudern.'),
+   seq_of(_SRF_KEYS), {'cam': [-2.9, 2.2, 1.60], 'target': [0.0, -0.75, 0.80], 'lens': 30},
+   props=CA['moving'](G.schlitten(3.0, scheiben=1), G.schlitten_oese(3.0), 'SL') + [CX['d_griff']('L'), CX['d_griff']('R')]
+   + [{'t': 'line', 'from': 'hand' + sd, 'to': 'p:SL', 'r': 0.012, 'color': '#2A2E37', 'frei': True} for sd in 'LR'],
+   soll={'A': {'ellbogenR': (10, 2), 'rumpf': (0, 3), 'griffR': {'xyz': (-13, None, 141), 'tol': 4}},
+         'O': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 141), 'tol': 4}}})
