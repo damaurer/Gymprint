@@ -5540,3 +5540,235 @@ mv('ex-wall-handstand', _WHS,
    soll={'A': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'knieR': (2, 4)},
          'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'knieR': (2, 4), 'huefteR': (1, 4),
                'schulterR': {'xyz': (None, None, 59), 'tol': 3}}})
+
+
+# ---------- #3426 Wall Walk ----------
+# Liegestütz mit den Zehen an der Wand (Wand hinter den Füßen, +y; Finger von der Wand weg, −y). Die Hände gehen in
+# Schritten zur Wand, die Füße steigen in Schritten an der Wand hoch, bis zum Handstand mit der Brust zur Wand; derselbe
+# Weg zurück. Die Zehen eines aufgesetzten Fußes bleiben an ihrem Punkt der Wand (wwk_foot). wwk_pose stellt den Rumpf
+# (Neigung t per Bisektion) so, dass das längere Bein gestreckt seinen Zehenpunkt erreicht; die Schultermitte liegt über
+# den Händen, die Arme sind gestreckt (Ellbogen 3°).
+WWK_WALL = 0.75                     # Wandfläche
+WWK_HX = 0.20                       # Handgelenke 20 cm neben der Mitte
+WWK_AX = 0.07                       # Füße 7 cm neben der Mitte
+WWK_TOE = 0.03                      # Zehenende 3 cm vor der Wand (Schuhdicke)
+WWK_SOLE = 0.043                    # die Sohle rückt am Modell um 4,3 cm nach außen (render.py, sole)
+WWK_LF = 0.171                      # Sprunggelenk bis Zehenende
+
+
+def wwk_foot(H, toe):
+    """(Sprunggelenk, Fußrichtung) zum festen Zehenpunkt toe: der Fuß steht 40° zur Bauchseite aus der Beinlinie
+    (Fußballen an der Wand), höchstens 60° nach unten oder oben."""
+    e = 0.0
+    for _ in range(40):
+        a = math.radians(max(-60.0, min(60.0, e - 40.0)))
+        d = [0.0, math.cos(a), math.sin(a)]
+        n = [0.0, -d[2], d[1]]                      # Richtung der Sohle
+        ank = [toe[i] - WWK_LF * d[i] - WWK_SOLE * n[i] for i in range(3)]
+        e = 0.75 * e + 0.25 * math.degrees(math.atan2(ank[2] - H[2], ank[1] - H[1]))
+    return ank, d
+
+
+def wwk_upper(t, hands):
+    """hands: {'L': (y, Hebung)}; Rumpf t Grad geneigt, Schultermitte über den Händen, Arme gestreckt."""
+    import messung
+    from ablauf_lib import body, hand_to
+    p0 = body((0.0, 0.0, 0.0), t)
+    S = [(joint(p0, 'upperarmL')[i] + joint(p0, 'upperarmR')[i]) / 2 for i in range(3)]
+    hy = sum(h[0] for h in hands.values()) / 2
+
+    def make(L):
+        q = dict(p0)
+        tgt = [0.0, hy, 0.05 + L]
+        for i, c in enumerate(('dx', 'dy', 'dz')):
+            q[c] = p0[c] + tgt[i] - S[i]
+        for sd, sx in (('L', 1), ('R', -1)):
+            y, lift = hands[sd]
+            q = hand_to(q, sd, [sx * WWK_HX, y, 0.05 + lift], [sx * 0.3, 1.0, 0.0], hand=[0.0, -1.0, -0.02])
+        return q
+    planted = [sd for sd in 'LR' if hands[sd][1] == 0] or ['L', 'R']
+    lo, hi = 0.40, 0.75
+    for _ in range(22):
+        m = (lo + hi) / 2
+        w = messung.winkel(make(m), ROOT0)[0]
+        lo, hi = (m, hi) if max(w['ellbogen' + sd] for sd in planted) > 3.0 else (lo, m)
+    return make((lo + hi) / 2)
+
+
+def wwk_targets(q, feet):
+    """feet: {'L': (Höhe der Zehen, Abstand der Zehen zur Wand)} → {'L': (Sprunggelenk, Fußrichtung)}."""
+    return {sd: wwk_foot(joint(q, 'thigh' + sd), [sx * WWK_AX, WWK_WALL - WWK_TOE - feet[sd][1], feet[sd][0]])
+            for sd, sx in (('L', 1), ('R', -1))}
+
+
+def wwk_excess(q, feet):
+    """Größter Abstand Hüftgelenk–Ziel des Sprunggelenks minus Beinlänge (> 0: Bein reicht nicht)."""
+    from lib import _blen
+    T = wwk_targets(q, feet)
+    return max(math.dist(joint(q, 'thigh' + sd), T[sd][0]) - (_blen('thigh' + sd) + _blen('shin' + sd))
+               for sd in 'LR')
+
+
+def wwk_legs(q, t, feet):
+    from ablauf_lib import ankle_to
+    a = math.radians(t)
+    n = [0.0, -math.cos(a), -math.sin(a)]          # Bauchseite: Knie beugen dorthin
+    T = wwk_targets(q, feet)
+    for sd in 'LR':
+        q = ankle_to(q, sd, T[sd][0], pole=n, foot=T[sd][1])
+    return q
+
+
+def wwk_side(q, t, feet):
+    """Lage der Hüftmitte zur Linie Schultermitte–Sprunggelenke, zur Bauchseite positiv (> 0: Hohlkreuz)."""
+    T = wwk_targets(q, feet)
+    S = [(joint(q, 'upperarmL')[i] + joint(q, 'upperarmR')[i]) / 2 for i in range(3)]
+    H = [(joint(q, 'thighL')[i] + joint(q, 'thighR')[i]) / 2 for i in range(3)]
+    A = [(T['L'][0][i] + T['R'][0][i]) / 2 for i in range(3)]
+    u = [A[i] - S[i] for i in range(3)]
+    m = math.sqrt(sum(c * c for c in u))
+    u = [c / m for c in u]
+    h = [H[i] - S[i] for i in range(3)]
+    k = sum(h[i] * u[i] for i in range(3))
+    off = [h[i] - k * u[i] for i in range(3)]
+    a = math.radians(t)
+    n = [0.0, -math.cos(a), -math.sin(a)]
+    return sum(off[i] * n[i] for i in range(3))
+
+
+def wwk_pose(hands, feet, t0):
+    """Rumpfneigung nahe t0 so, dass das längere Bein gestreckt die Wand erreicht (Knie etwa 5°); von den zwei
+    Lösungen die am wenigsten gebeugte ohne Hohlkreuz (Hüfte höchstens 2 cm zur Bauchseite)."""
+    f = lambda t: wwk_excess(wwk_upper(t, hands), feet) + 0.0012
+    ts = [t0 + d for d in range(-40, 42, 2)]
+    vs = [f(t) for t in ts]
+    roots = []
+    for i in range(len(ts) - 1):
+        if (vs[i] < 0) != (vs[i + 1] < 0):
+            a, b, fa = ts[i], ts[i + 1], vs[i]
+            for _ in range(12):
+                m = (a + b) / 2
+                fm = f(m)
+                a, b, fa = (m, b, fm) if (fm < 0) == (fa < 0) else (a, m, fa)
+            roots.append((a + b) / 2)
+    side = {t: wwk_side(wwk_upper(t, hands), t, feet) for t in roots}
+    ok = [t for t in roots if side[t] <= 0.02]
+    if ok:                                          # am wenigsten gebeugt, ohne Hohlkreuz
+        t = max(ok, key=lambda r: side[r])
+    else:                                           # Bein reicht knapp nicht: Körper gerade (kleinster Abstand)
+        t = min(ts, key=f)
+        for h in (1.0, 0.5, 0.25):
+            t = min((t - h, t, t + h), key=f)
+    return wwk_legs(wwk_upper(t, hands), t, feet), t
+
+
+WWK_D = [1.39, 0.97, 0.56, 0.15]                    # Hände vor der Wand je Stufe
+WWK_Z = [0.95, 1.60, 1.88, 2.07]                    # Zehen an der Wand am Ende jeder Stufe (Vorgabe)
+WWK_Z0 = 0.075                                      # Liegestütz: Zehen am Boden an der Wand
+WWK_LIFT, WWK_AWAY = 0.06, 0.06                     # Hand 6 cm angehoben, Fuß 6 cm von der Wand
+
+
+def wwk_states():
+    """Zustände hoch: (Name, Hände {L,R}: (Abstand, Hebung), Füße {L,R}: (Zehenhöhe, Abstand)). Erst steigen die
+    Füße bei festen Händen, dann je Stufe: linke Hand und linker Fuß, rechte Hand und rechter Fuß, linker Fuß nach."""
+    D0, Z0 = WWK_D[0], WWK_Z0
+    st = [('A', {'L': (D0, 0), 'R': (D0, 0)}, {'L': (Z0, 0), 'R': (Z0, 0)})]
+
+    def step(name, hands, feet):
+        ph, pf = st[-1][1], st[-1][2]
+        st.append((name + 'm', {sd: ((ph[sd][0] + hands[sd]) / 2, WWK_LIFT if hands[sd] != ph[sd][0] else 0)
+                                for sd in 'LR'},
+                   {sd: ((pf[sd][0] + feet[sd]) / 2, WWK_AWAY if feet[sd] != pf[sd][0] else 0) for sd in 'LR'}))
+        st.append((name, {sd: (hands[sd], 0) for sd in 'LR'}, {sd: (feet[sd], 0) for sd in 'LR'}))
+    step('F1', {'L': D0, 'R': D0}, {'L': Z0, 'R': 0.30})
+    step('F2', {'L': D0, 'R': D0}, {'L': WWK_Z[0], 'R': 0.30})
+    step('F3', {'L': D0, 'R': D0}, {'L': WWK_Z[0], 'R': WWK_Z[0]})
+    for k in range(1, 4):
+        d0, d1, z0, z1 = WWK_D[k - 1], WWK_D[k], WWK_Z[k - 1], WWK_Z[k]
+        zm = z0 + (0.6 if k < 3 else 0.75) * (z1 - z0)     # zuletzt weiter: das Knie bliebe sonst in der Wand
+        step('S%da' % k, {'L': d1, 'R': d0}, {'L': zm, 'R': z0})
+        step('S%db' % k, {'L': d1, 'R': d1}, {'L': zm, 'R': z1})
+        step('O' if k == 3 else 'S%dc' % k, {'L': d1, 'R': d1}, {'L': z1, 'R': z1})
+    return st
+
+
+def wwk_top():
+    """Handstand mit der Brust zur Wand: Körper gerade über den Händen, Beine in der Rumpflinie, Füße gestreckt; die
+    Neigung so, dass die Zehen die Wand berühren."""
+    from lib import fk
+    hy = WWK_WALL - WWK_D[-1]
+    hands = {'L': (hy, 0), 'R': (hy, 0)}
+
+    def make(t):
+        q = wwk_upper(t, hands)
+        S = [(joint(q, 'upperarmL')[i] + joint(q, 'upperarmR')[i]) / 2 for i in range(3)]
+        H = [(joint(q, 'thighL')[i] + joint(q, 'thighR')[i]) / 2 for i in range(3)]
+        for sd in 'LR':
+            q = hst_leg(q, sd, [H[i] - S[i] for i in range(3)], t)
+        return q
+    toe = lambda q: max(fk(q, ROOT0)['foot' + sd][1][1] for sd in 'LR') - (WWK_WALL + 0.015)
+    a, b = 150.0, 175.0
+    for _ in range(18):
+        m = (a + b) / 2
+        a, b = (m, b) if toe(make(m)) > 0 else (a, m)
+    return make((a + b) / 2), (a + b) / 2
+
+
+WWK_T = [75.58, 75.95, 75.95, 98.54, 98.54, 120.02, 119.68, 137.36, 143.66, 158.36, 157.16, 157.16,
+         157.16, 170.93, 166.24, 176.68, 176.73, 176.74, 176.73, 183.11, 164.05, 172.48, 173.1, 173.1, 165.13]
+
+
+def wwk_build(solve=False):
+    """[(Name, Pose, Neigung)]; solve: Neigungen neu suchen (dauert Minuten), sonst aus WWK_T."""
+    out, t = [], WWK_T[0]
+    for i, (name, h, f) in enumerate(wwk_states()):
+        hands = {sd: (WWK_WALL - h[sd][0], h[sd][1]) for sd in 'LR'}
+        if solve:
+            p, t = wwk_pose(hands, f, t)
+        else:
+            t = WWK_T[i]
+            p = wwk_legs(wwk_upper(t, hands), t, f)
+        out.append((name, p, t))
+    out[-1] = ('O',) + wwk_top()
+    return out
+
+
+def wwk_keys():
+    """Hoch in 12 Schritten bis Bild 69, oben halten bis 77, auf demselben Weg zurück bis 144."""
+    B = wwk_build()
+    steps = [(B[2 * i + 1], B[2 * i + 2]) for i in range(12)]
+    keys = [(0, 'A', B[0][1])]
+    for i, (m, e) in enumerate(steps):
+        keys.append((round(69 * (i + 0.5) / 12), m[0], m[1]))
+        keys.append((round(69 * (i + 1) / 12), e[0], e[1]))
+    keys.append((77, 'O2', B[-1][1]))
+    back = [B[0]] + [e for _, e in steps]
+    for j in range(12):
+        i = 11 - j
+        keys.append((77 + round(67 * (j + 0.5) / 12), 'D' + steps[i][0][0], steps[i][0][1]))
+        if i > 0:
+            keys.append((77 + round(67 * (j + 1) / 12), 'D' + back[i][0], back[i][1]))
+    return timed(keys, 144)
+
+
+_WWK, _WWK_KEYS = wwk_keys()
+mv('ex-wall-walk', _WWK,
+   ('Liegestütz auf der Matte mit den Zehen an der Wand: Griffmitten 139 cm vor der Wand, 40 cm auseinander, Finger '
+    'von der Wand weg, Arme gestreckt, Schultergelenke 58 cm, Körper gerade.',
+    {'F3': 'Füße hoch: rechts, links, rechts steigen die Füße an der Wand auf 94 cm (Zehen), die Hände bleiben '
+           'stehen, die Hüfte beugt leicht (32°).',
+     'S1c': 'Erste Stufe: linke Hand mit linkem Fuß, rechte Hand mit rechtem Fuß, linker Fuß nach; Hände 97 cm vor der '
+            'Wand, Zehen 155 cm.',
+     'S2c': 'Zweite Stufe ebenso: Hände 56 cm vor der Wand, Zehen 183 cm.',
+     'O': 'Dritte Stufe: Hände 15 cm vor der Wand, Handstand mit der Brust zur Wand, Körper gerade, Zehen an der Wand, '
+          'Hüftgelenke 107 cm, Zehen 209 cm.',
+     'O2': 'Oben kurz halten (0,3 s), dann in denselben Schritten zurück.',
+     'DF3': 'Hände wieder 139 cm vor der Wand; zuletzt gehen die Füße hinunter in den Liegestütz.'},
+    'Stützarm gestreckt; je Schritt lösen sich höchstens eine Hand und ein Fuß.',
+    'Hohlkreuz.'),
+   seq_of(_WWK_KEYS),
+   {'cam': [-4.6, 0.0, 1.10], 'target': [0.0, 0.0, 0.98], 'lens': 34},
+   props=[G.quader(-1.2, 1.2, WWK_WALL, WWK_WALL + 0.15, 0.0, 2.6, '#5A6070'), G.matte((0.0, -0.15), 'y')],
+   soll={'A': {'ellbogenR': (2, 3), 'knieR': (6, 3)},
+         'S1c': {'ellbogenR': (3, 3), 'knieR': (6, 4)},
+         'O': {'ellbogenR': (3, 3), 'knieR': (0, 3), 'huefteR': (0, 5)}})

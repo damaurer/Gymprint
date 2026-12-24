@@ -13,22 +13,28 @@ Wand; [Matte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Bauchlage, Füße an der Wand; in den Liegestütz drücken.
+Liegestütz mit dem Kopf von der Wand weg, Zehen am Boden an der Wand; Hände 139 cm vor der Wand, 40 cm auseinander, Finger
+von der Wand weg; Arme gestreckt, Körper gerade. Die Wiederholung beginnt und endet im Liegestütz (nicht in der Bauchlage).
 
-## Ablauf (eine Wiederholung 8,0 s)
+## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Hoch (0,0–4,0 s):** wie beim [Handstand gegen die Wand](ex-wall-handstand.md), Hände bis 15 cm an die Wand.
-2. **Zurück (4,0–8,0 s):** Hände gehen weg, Füße laufen herunter, bis in die Bauchlage.
+1. **Füße hoch (0,0–0,7 s):** rechts, links, rechts steigen die Füße an der Wand auf 94 cm; die Hände bleiben stehen.
+2. **Zur Wand (0,7–2,9 s):** drei gleiche Stufen: linke Hand mit linkem Fuß, rechte Hand mit rechtem Fuß, linker Fuß nach.
+   Hände 97, 56 und 15 cm vor der Wand, Zehen 155, 183 und 209 cm hoch.
+3. **Oben (2,9–3,2 s):** kurz halten, Handstand mit der Brust zur Wand, Körper gerade, nur Hände und Zehen haben Kontakt.
+4. **Zurück (3,2–6,0 s):** dieselben Schritte rückwärts bis in den Liegestütz.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 140 cm vor der Wand | 15 cm | schrittweise |
+| Hände | 139 cm vor der Wand | 15 cm | drei Schritte je Hand, 6 cm angehoben |
+| Zehen | am Boden an der Wand | 209 cm hoch | in Schritten an der Wand, beim Schritt 6 cm gelöst |
+| Hüfte | gerade (13° gebeugt) | gerade | unterwegs an den Stufenenden bis 48° gebeugt |
 
 ## Bleibt ruhig
 
-Arme gestreckt.
+Stützarm gestreckt (die Hand, die einen Schritt macht, beugt den Ellbogen); aufgesetzte Hände und Zehen bleiben am Ort.
 
 ## Nicht zeigen
 
