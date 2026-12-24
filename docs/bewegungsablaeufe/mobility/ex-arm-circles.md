@@ -16,8 +16,8 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Ablauf (ein Durchgang 6,0 s)
 
-1. **Kleine Kreise (0,0–2,0 s):** Hände ziehen Kreise mit 15 cm Durchmesser, 2 Kreise je Sekunde.
-2. **Größer (2,0–6,0 s):** Durchmesser wächst bis 50 cm, 1 Kreis je Sekunde.
+1. **Kleine Kreise (0,0–2,0 s):** Hände ziehen Kreise mit 15 cm Durchmesser, 2 Kreise je Sekunde, vorwärts (oben, vorn, unten, hinten).
+2. **Größer (2,0–6,0 s):** Durchmesser wächst bis 50 cm, 1 Kreis je Sekunde; der letzte Kreis wird wieder klein, damit der Clip ohne Sprung von vorn beginnt.
 
 ## Wege
 

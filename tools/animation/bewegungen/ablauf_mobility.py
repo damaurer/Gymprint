@@ -658,3 +658,47 @@ aok_mv('ex-anterior-tibialis-smr', _ATS,
        ground='clamp', props=[dict(G.rohr({'at': 'p:RO', 'off': [-0.165, 0, 0]}, {'at': 'p:RO', 'off': [0.165, 0, 0]}, ATS_R, '#1B1D22'))],
        soll={'A': {'ellbogenR': (2, 4)}, 'O': {'ellbogenR': (2, 4)},
              'Weg': {'knieR': ('A', 'O', (0, -50, 0))}})
+
+
+# ---------- #3044 Armkreisen ----------
+# Stand hüftbreit, Arme gestreckt seitlich. Die Hände laufen auf Kreisen in der Seitenebene um die waagrechte Armlage,
+# vorwärts (oben, vorn, unten, hinten): 4 Kreise mit 15 cm in 2 s, dann 4 Kreise mit 1 je Sekunde, die bis 50 cm wachsen;
+# der letzte wird wieder klein, damit der Clip ohne Sprung von vorn beginnt.
+def amk_arm(p, sd, r, w):
+    import numpy as np
+    from lib import _blen
+    sx = 1 if sd == 'L' else -1
+    lang = _blen('upperarm' + sd) + _blen('forearm' + sd) + 0.45 * _blen('hand' + sd) - 1e-4
+    S = np.array(joint(p, 'upperarm' + sd))
+    q = np.array([0.0, -r * math.sin(w), r * math.cos(w)])
+    d = np.array([sx * math.sqrt(lang ** 2 - r * r), q[1], q[2]])
+    return aok_arm(p, sd, S + d, d, (0.0, 0.0, -1.0), (0.0, 0.6, -1.0))
+
+
+def amk_poses():
+    stand = SR['srh_stand']()
+
+    def at(f):
+        if f < 48:
+            r, w = 0.075, 2 * math.pi * f / 12.0
+        else:
+            r = 0.075 + 0.175 * (0.5 - 0.5 * math.cos(math.pi * ((f - 48) / 66.0 if f < 114 else (144 - f) / 30.0)))
+            # von 2 auf 1 Kreis je Sekunde gleitend, am Ende zurück; zusammen 4 Kreise
+            t = (f - 48) / 96.0
+            w = 2 * math.pi * (4 * t + 0.32 * math.sin(2 * math.pi * t) + 0.16 * math.sin(4 * math.pi * t))
+        p = stand
+        for sd in 'LR':
+            p = amk_arm(p, sd, r, w)
+        return p
+    keys = [(f, 'A' if f == 0 else 'K%d' % f, at(f)) for f in list(range(0, 48, 2)) + list(range(48, 144, 3))]
+    return timed(keys, 144)
+
+
+_AMK, _AMK_SEQ = amk_poses()
+aok_mv('ex-arm-circles', _AMK,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht; Arme gestreckt seitlich auf Schulterhöhe, Handflächen unten.',
+        {'K12': 'Kleine Kreise vorwärts, 15 cm Durchmesser, 2 je Sekunde.',
+         'K114': 'Die Kreise werden größer, bis 50 cm Durchmesser, 1 je Sekunde.'},
+        'Rumpf, Kopf, Ellbogen gestreckt.', 'Arme sinken; Oberkörper schwingt.'),
+       seq_of(_AMK_SEQ), {'cam': [-2.4, -2.4, 1.40], 'target': [0.0, 0.0, 0.92], 'lens': 50},
+       soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'K114': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3)}})
