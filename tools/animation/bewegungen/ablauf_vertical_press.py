@@ -5103,3 +5103,37 @@ mv('ex-turkish-get-up', _TGX,
          'B': {'becken': (None, 20, 40), 'ellbogenR': (0, 1)},
          'U': {'rumpf': (0, 2), 'griffR': (None, None, 162.4)},
          'S': {'knieR': (2, 3), 'griffR': (None, None, 205)}})
+
+
+# ---------- #3423 Beidarmiges Kettlebell-Drücken ----------
+# Stand und Rack wie #3355 (akp_rack: zwei 16-kg-Kettlebells, Griffe 141 cm vor der Brust, 15 cm auseinander). Beide
+# Seiten gleichzeitig über dieselben Stufen wie kss_stages (Rack, Schwung, 0,15/0,35/0,70 m über dem Schultergelenk):
+# oben Arme gestreckt neben den Ohren (Griffe 205 cm, Kugeln hinten auf den Unterarmen); 1,0 s hoch, 0,3 s halten,
+# 1,7 s zurück ins Rack.
+def tkm_both(i):
+    return kss_merge(kss_stages('R')[i], kss_stages('L')[i])
+
+
+def tkm_poses():
+    st = [tkm_both(i) for i in range(5)]
+    keys = [(0, 'A', st[0]), (6, 'U6', st[1]), (12, 'U12', st[2]), (18, 'U18', st[3]), (24, 'O', st[4]),
+            (31, 'O2', st[4]), (45, 'D45', st[3]), (59, 'D59', st[2]), (66, 'D66', st[1])]
+    return timed(keys, 72)
+
+
+_TKM, _TKM_KEYS = tkm_poses()
+mv('ex-two-arm-kettlebell-military-press', _TKM,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; zwei Kettlebells 16 kg im '
+    'Rack: Griffe 141 cm vor der Brust, 15 cm auseinander, Kugeln außen auf den Unterarmen, Ellbogen an den Rippen.',
+    {'U6': 'Beide drücken gleichzeitig: die Ellbogen lösen sich von den Rippen, die Kugeln drehen außen um die '
+           'Unterarme nach hinten.',
+     'O': 'Arme gestreckt neben den Ohren, Griffe 205 cm, Kugeln hinten auf den Unterarmen.',
+     'D45': 'Langsam zurück ins Rack (1,7 s).'},
+    'Rumpf, Beine.',
+    'Hohlkreuz.'),
+   seq_of(_TKM_KEYS),
+   {'cam': [-0.6, -3.5, 1.50], 'target': [0.0, 0.0, 1.20], 'lens': 32},
+   props=OL['kb_rack_props']('L', OL['KB_YELLOW']) + OL['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'A': {'griffL': {'xyz': (None, None, 141), 'tol': 3}, 'griffR': {'xyz': (None, None, 141), 'tol': 3}},
+         'O': {'ellbogenL': (0, 4), 'ellbogenR': (0, 4), 'griffL': {'xyz': (None, None, 205), 'tol': 3},
+               'griffR': {'xyz': (None, None, 205), 'tol': 3}}})

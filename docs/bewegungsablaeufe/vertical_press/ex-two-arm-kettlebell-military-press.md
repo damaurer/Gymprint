@@ -13,11 +13,11 @@ Zwei [Kettlebells](../geraete/kettlebell.md) 16 kg.
 
 ## Ausgangsposition
 
-Beide Kettlebells im Rack (Fäuste 140 cm, 20 cm auseinander).
+Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°. Beide Kettlebells im Rack (Fäuste 141 cm, 29 cm vor den Sprunggelenken, 15 cm auseinander), Kugeln außen auf den Unterarmen, Ellbogen an den Rippen.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Drücken (0,0–1,0 s):** beide Fäuste nach oben und leicht außen bis 205 cm, 35 cm auseinander.
+1. **Drücken (0,0–1,0 s):** beide Fäuste nach oben und leicht außen bis 205 cm, 39 cm auseinander (Arme gestreckt neben den Ohren; enger stießen Unterarme und Kugeln an den Helm), Kugeln hinten auf den Unterarmen.
 2. **Oben (1,0–1,3 s).**
 3. **Zurück (1,3–3,0 s).**
 
@@ -25,7 +25,7 @@ Beide Kettlebells im Rack (Fäuste 140 cm, 20 cm auseinander).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Fäuste | 140 cm | 205 cm | V nach oben außen |
+| Fäuste | 141 cm, 15 cm auseinander | 205 cm, 39 cm auseinander | V nach oben außen |
 
 ## Bleibt ruhig
 
