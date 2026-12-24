@@ -1434,12 +1434,12 @@
       "webm": "clip-70836da4-9573254b.webm"
     },
     "ex-bronco": {
-      "bytes": 45851,
-      "durationMs": 6000,
-      "poster": "clip-da9090d9-360dcd22.webp",
+      "bytes": 40468,
+      "durationMs": 3667,
+      "poster": "clip-eba56c50-dc56f666.webp",
       "size": 480,
-      "video": "clip-da9090d9-ebef96e3.mp4",
-      "webm": "clip-da9090d9-2ff1418b.webm"
+      "video": "clip-eba56c50-d92a9900.mp4",
+      "webm": "clip-eba56c50-b1d932e0.webm"
     },
     "ex-bulgarian-squat-with-dumbbells": {
       "bytes": 27410,
@@ -11882,12 +11882,12 @@
       "webm": "clip-5c872026-e4f4d2dd.webm"
     },
     "ex-weighted-ball-side-bend": {
-      "bytes": 114430,
+      "bytes": 117769,
       "durationMs": 6000,
-      "poster": "clip-42dc9b03-a30d1e6f.webp",
+      "poster": "clip-e3b833a4-32f9d1e7.webp",
       "size": 480,
-      "video": "clip-42dc9b03-9ac33738.mp4",
-      "webm": "clip-42dc9b03-9341c714.webm"
+      "video": "clip-e3b833a4-54643e2f.mp4",
+      "webm": "clip-e3b833a4-e1eec912.webm"
     },
     "ex-weighted-bench-dip": {
       "bytes": 30555,
