@@ -1576,7 +1576,7 @@
   "motion": "m-neck-extend"
  },
  "ex-front-plate-raise": {
-  "motion": "m-front-raise-plate"
+  "motion": "a-front-plate-raise"
  },
  "ex-front-pull-narrow": {
   "motion": "m-pulldown-close"

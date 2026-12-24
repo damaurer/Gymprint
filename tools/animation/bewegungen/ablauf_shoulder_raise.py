@@ -2460,3 +2460,67 @@ mv('ex-front-incline-dumbbell-raise', _FID,
    seq_of(_FID_KEYS), {'cam': [-3.6, -0.3, 1.00], 'target': [0.0, 0.0, 0.85], 'lens': 34},
    props=G.hantelbank(45, 15, HPR['IBP2_PIVOT']) + srh_db('L', 0.27, 0.07, 0.052) + srh_db('R', 0.27, 0.07, 0.052),
    soll={'A': {'ellbogenR': (0, 3)}, 'O': {'ellbogenR': (0, 3)}})
+
+
+# ---------- #3283 Frontheben mit Hantelscheibe ----------
+# Stand hüftbreit, 10-kg-Scheibe (Ø 45 cm) bei 3 und 9 Uhr um den Rand gefasst wie bei den Car Drivers (#3364). Arme fast
+# gestreckt (Ellbogen 10°) im Viertelkreis um die Schultern. Unten stehen die Arme 25° vor der Senkrechten und die Scheibe
+# lehnt oben nach vorn (30° aus der Senkrechten), sonst läge der Rand längs in den Fäusten und die Unterkante in den
+# Oberschenkeln; beim Heben richtet sie sich auf und steht oben senkrecht vor dem Gesicht.
+FPS_R = 0.6067                                 # Schultergelenk bis Griffmitte bei 10° Ellbogen
+FPS_HANG, FPS_KNICK = 25.0, 35.0               # Armwinkel unten; so weit ist die Scheibe dort zur Hand gekippt
+
+
+def srv_arme(p, w, gx, r=FPS_R, aussen=0.4):
+    """Beide Arme im Bogen nach vorn, w Grad vor der Senkrechten, Griffe gx neben der Mitte; Ellbogen hinten unten."""
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, a = joint(p, 'upperarm' + sd), math.radians(w)
+        k = math.sqrt(r * r - (gx - abs(S[0])) ** 2)
+        p = CA['arm_exact'](p, sd, [sx * gx, S[1] - k * math.sin(a), S[2] - k * math.cos(a)],
+                            [sx * aussen, math.cos(a), -math.sin(a)])
+    return p
+
+
+def fps_pose(e, oben):
+    from ablauf_carry import _grip
+    e = round(e, 4)
+    w, gx = FPS_HANG + (oben - FPS_HANG) * e, VP['CDR_R']
+    p = srv_arme(srh_stand(), w, gx)
+    a, b = _grip(p, 'L'), _grip(p, 'R')
+    c = [(a[i] + b[i]) / 2 for i in range(3)]
+    k = math.radians(FPS_HANG + FPS_KNICK + (90.0 - FPS_HANG - FPS_KNICK) * e)     # Scheibe gegen den Boden
+    t, n = [0.0, -math.cos(k), math.sin(k)], [0.0, -math.sin(k), -math.cos(k)]     # in der Scheibe nach oben, Vorderseite
+    q = dict(p)
+
+    def punkt(name, v):
+        q.update({name + x: round(v[i], 4) for i, x in enumerate('xyz')})
+    for name, d in (('SA', -0.0175), ('SB', 0.0175), ('SC', -0.0195), ('SD', 0.0195), ('SE', -0.0205), ('SF', 0.0205)):
+        punkt(name, [c[i] + d * n[i] for i in range(3)])
+    for sd, sx in (('R', -1), ('L', 1)):
+        for j in range(8):
+            f = (j / 7 - 0.5) * 2 * VP['CDR_ARC']
+            punkt('C%s%d' % (sd, j), [sx * gx * math.cos(f)] + [c[i] + gx * math.sin(f) * t[i] for i in (1, 2)])
+    return q
+
+
+def fps_props():
+    out = [dict(G.rohr('p:SA', 'p:SB', VP['CDR_PLATE_R'], '#1A1F2B'), metal=0.2),
+           dict(G.rohr('p:SC', 'p:SD', 0.075, '#3A3F4A'), metal=0.4), dict(G.rohr('p:SE', 'p:SF', 0.026, '#8C93A0'), metal=0.8)]
+    for sd in 'LR':
+        out += [G.rohr('p:C%s%d' % (sd, j), 'p:C%s%d' % (sd, j + 1), VP['CDR_RIM'], '#1A1F2B') for j in range(7)]
+    return out
+
+
+FPS_CAM = {'cam': [-3.35, -1.81, 1.30], 'target': [0.0, -0.25, 1.00], 'lens': 32}
+_FPR, _FPR_KEYS = _updown(lambda e: fps_pose(e, 90.0), 24, 7, 51)
+mv('ex-front-plate-raise', _FPR,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; 10-kg-Scheibe (Ø 45 cm) bei 3 und 9 Uhr um den '
+    'Rand gefasst vor der Hüfte, Arme fast gestreckt.',
+    {'O': 'Heben: Arme fast gestreckt vor dem Körper bis auf Schulterhöhe, Scheibe steht senkrecht vor dem Gesicht; kurz '
+          'halten.',
+     'D71': 'Kontrolliert senken, bis die Scheibe wieder vor der Hüfte ist.'},
+    'Rumpf.',
+    'Schwung.'),
+   seq_of(_FPR_KEYS), FPS_CAM, props=fps_props(),
+   soll={'A': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-21, None, 90), 'tol': 3}},
+         'O': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-21, None, 145), 'tol': 3}}})
