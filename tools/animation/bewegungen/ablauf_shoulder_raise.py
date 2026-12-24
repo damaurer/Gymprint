@@ -2053,3 +2053,42 @@ mv('ex-dumbbell-rear-delt-row', _DRD,
    props=srh_db_quer('DBL', 0.31, 0.08, 0.05) + srh_db_quer('DBR', 0.31, 0.08, 0.05),
    soll={'A': {'knieR': (20, 2), 'rumpf': (80, 3), 'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 32), 'tol': 2}},
          'O': {'rumpf': (80, 3), 'ellbogenR': (90, 2), 'ellbogenL': (90, 2), 'griffR': {'xyz': (None, None, 62), 'tol': 2}}})
+
+
+# ---------- #3272 Scaption mit Kurzhanteln ----------
+# Stand hüftbreit, zwei 4-kg-Kurzhanteln. Gestreckte Arme in der Schulterblattebene (30° vor der Seite) bis auf
+# Schulterhöhe (141 cm); unten zeigen die Daumen nach vorn, beim Heben drehen sie nach oben.
+DSC_VOR = 30.0
+
+
+def dsc_flaeche(h, sg, t=0.0):
+    import numpy as np
+    b = math.radians(DSC_VOR)
+    a = min(1.0, math.degrees(math.acos(max(-1.0, min(1.0, -h[2])))) / 80.0) * math.pi / 2
+    return math.cos(a) * schraeg_flaeche(DSC_VOR)(h, sg) + math.sin(a) * np.array([sg * math.sin(b), -math.cos(b), 0.0])
+
+
+def dsc_pose(e):
+    p, b = srh_stand(), math.radians(DSC_VOR)
+    a = math.radians(ADR_HANG + (ADR_TOP - ADR_HANG) * round(e, 4))
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * math.sin(a) * math.cos(b), -math.sin(a) * math.sin(b), -math.cos(a)]
+        p = srh_arm(p, sd, d, dsc_flaeche(d, -sx))
+    return p
+
+
+_DSC, _DSC_KEYS = _updown(dsc_pose, 24, 10, 48)
+griffseite.FLAECHE['dumbbell-scaption'] = dsc_flaeche
+mv('ex-dumbbell-scaption', _DSC,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 4-kg-Kurzhanteln neben den Oberschenkeln, '
+    'Arme gestreckt, Daumen vorn.',
+    {'O': 'Heben: Arme gestreckt schräg 30° vor der Körperebene bis auf Schulterhöhe (141 cm), Daumen nach oben; kurz '
+          'halten.',
+     'D72': 'Langsam senken, bis die Hanteln wieder neben den Oberschenkeln hängen.'},
+    'Rumpf.',
+    'Schultern zucken.'),
+   seq_of(_DSC_KEYS), {'cam': [0.0, -3.7, 1.30], 'target': [0.0, 0.0, 0.98], 'lens': 32},
+   props=srh_db('L', 0.26, 0.06, 0.042) + srh_db('R', 0.26, 0.06, 0.042),
+   soll={'A': {'griffR': {'xyz': (None, None, 84), 'tol': 2}, 'ellbogenR': (2, 3)},
+         'O': {'griffR': {'xyz': (-70, 30, 141), 'tol': 3}, 'griffL': {'xyz': (70, 30, 141), 'tol': 3},
+               'ellbogenR': (2, 3)}})
