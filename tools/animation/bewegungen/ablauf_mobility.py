@@ -289,3 +289,83 @@ mv('ex-adductor-groin', _ADG,
    {'cam': [0.0, -3.1, 0.50], 'target': [0.0, 0.0, 0.36], 'lens': 32, 'knoechel': (0.055, 0.04)},
    props=[G.matte((0.0, 0.0), 'x')],
    soll={'A': {'rumpf': (20, 3)}, 'O': {'rumpf': (35, 3)}, 'Weg': {'knieR': ('A', 'O', (None, None, -15))}})
+
+
+# ---------- #3039 Quadrizeps-Dehnung im Vierfüßlerstand ----------
+# Vierfüßlerstand, das rechte Knie bleibt am Boden. Der Unterschenkel klappt hoch (Knie 90 → 155°) und lehnt zur
+# Körpermitte, damit die linke Hand den Fuß erreicht; dafür zieht die linke Schulter nach hinten (Schultergürtel 8°), das
+# Becken bleibt gerade. Ab 70 % des Wegs hält die Hand den Fuß und zieht ihn zum Gesäß.
+HA = _load('ablauf_hip_abduction')
+AFQ = {'hy': 0.05, 'lean': 82.0, 'dreh': 8.0, 'blatt': 12.0, 'mitte': 0.30}
+
+
+def afq_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    a, zug = min(1.0, e / 0.7), max(0.0, e - 0.7) / 0.3
+    a = 0.5 - 0.5 * math.cos(math.pi * a)
+    q0 = HA['quad_stance'](0)
+    knie = {sd: joint(q0, 'shin' + sd) for sd in 'LR'}
+    hy = AFQ['hy'] * a
+    p = CX['body']((0.0, hy, 0.05 + math.sqrt(0.45 ** 2 - hy ** 2)), HA['QA_LEAN'] + (AFQ['lean'] - HA['QA_LEAN']) * a, head=95)
+    p = turn_about(p, CF['UPPER'], [0, 0, 1.0], AFQ['dreh'] * a)
+    p = HP['retract'](p, AFQ['blatt'] * a) if a else p
+    for sd in 'LR':
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [knie[sd][i] - H[i] for i in range(3)])
+        p['shin' + sd], p['foot' + sd] = q0['shin' + sd], q0['foot' + sd]
+    H, K = np.array(joint(p, 'thighR')), np.array(joint(p, 'shinR'))
+    d = (H - K) / np.linalg.norm(H - K)
+    y = np.array([0, 1.0, 0]) - d[1] * d
+    y /= np.linalg.norm(y)
+    w = math.radians(90.0 - 69.0 * a - 5.0 * zug)
+    s_ = math.cos(w) * d + math.sin(w) * y + np.array([AFQ['mitte'] * a, 0, 0])
+    s_ /= np.linalg.norm(s_)
+    p['shinR'] = dir_to('shinR', s_)
+    v = np.array([-math.sin(w) * d[i] + math.cos(w) * y[i] for i in range(3)])            # Rückseite des Unterschenkels → Rist
+    f = s_ + (0.15 + 0.2 * a) * -v * -1.0 if a > 0.3 else s_ + np.array([0, 0, -0.10 * (1 - a / 0.3)])
+    p = mob_fuss(p, 'R', f, -v if a > 0.0 else [0, 0, 1.0])
+    A_, Z = np.array(joint(p, 'footR')), fk(p, ROOT0)['footR'][1]
+    for sd in ('R', 'L'):
+        g0 = fk(q0, ROOT0)['hand' + sd]
+        g0 = np.array([g0[0][i] + 0.45 * (g0[1][i] - g0[0][i]) for i in range(3)])
+        sx = 1 if sd == 'L' else -1
+        if sd == 'R':
+            p = mob_hand(p, sd, g0, [sx * 0.3, 1.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0])
+            continue
+        u = max(0.0, min(1.0, (e - 0.08) / 0.62))
+        u = 0.5 - 0.5 * math.cos(math.pi * u)
+        ziel = A_ + 0.45 * (np.array(Z) - A_) + np.array([0.05, 0.0, 0.0])
+        b = math.sin(math.pi * u)
+        g = g0 + u * (ziel - g0) + np.array([0.20 * b, 0.0, 0.10 * b])
+        t = math.pi * u
+        p = mob_hand(p, sd, g, [1.0, 0.3 * (1 - u) + 0.1, 0.35 * u],
+                     [math.sin(t) * 0.9 - 0.25 * u, -math.cos(t), -0.5 * math.sin(t)],
+                     [-u, 0.0, -(1.0 - u) - 0.02])
+        if u > 0.6:
+            p['faustL'] = round(min(0.75, (u - 0.6) * 2.0), 3)
+    return p
+
+
+def afq_keys():
+    def k(f, n):
+        return 0.5 - 0.5 * math.cos(math.pi * f / n)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, afq_pose(k(f, 36))) for f in range(0, 36, 4)]
+    keys += [(36, 'O', afq_pose(1.0)), (120, 'O2', afq_pose(1.0))]
+    keys += [(120 + f, 'D%d' % (120 + f), afq_pose(1.0 - k(f, 24))) for f in range(3, 24, 3)]
+    return timed(keys, 144)
+
+
+_AFQ, _AFQ_KEYS = afq_keys()
+mv('ex-all-fours-quad-stretch', _AFQ,
+   ('Vierfüßlerstand auf der Matte: Hände unter den Schultern, Knie unter den Hüften.',
+    {'U20': 'Der rechte Unterschenkel klappt hoch, die linke Hand greift nach hinten zum Fuß; das rechte Knie bleibt am '
+            'Boden, die rechte Hand stützt.',
+     'O': 'Die linke Hand zieht den rechten Fuß zum Gesäß; halten, Dehnung vorn am Oberschenkel.',
+     'D132': 'Langsam lösen, Fuß und Hand zurück auf den Boden.'},
+    'Becken gerade.', 'Rumpf dreht.'),
+   seq_of(_AFQ_KEYS),
+   {'cam': [-2.1, 2.1, 1.05], 'target': [0.0, 0.0, 0.36], 'lens': 32, 'knoechel': (0.05, 0.03)},
+   props=[G.matte((0.0, -0.1), 'y')],
+   soll={'A': {'knieR': (90, 4), 'ellbogenL': (8, 8)}, 'O': {'knieR': (155, 4), 'becken_quer': (0, 3)}})
