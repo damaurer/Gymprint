@@ -4944,3 +4944,132 @@ mv('ex-trap-press', _TRP,
    + CA['db_in_hand']('R', total=SSP_LEN, head=SSP_HEAD, r_head=SSP_RHEAD),
    soll={'A': {'griffR': {'xyz': (None, None, 115), 'tol': 3}, 'ellbogenR': (0, 5)},
          'O': {'griffR': {'xyz': (None, None, 123), 'tol': 3}, 'ellbogenR': (0, 5)}})
+
+
+# ---------- #3421 Planche gehockt ----------
+# Hände flach auf der Matte (palm: Handmitten 50 cm, Finger nach vorn), Arme gestreckt. A Hocke auf den Ballen,
+# Sprunggelenke 8 cm hinter den Griffen, Schultern über den Händen (58 cm), Becken tief (43 cm). F Vorlehnen: Rumpf
+# rund und fast waagerecht, Schultern 14 cm vor den Händen, Füße noch am Boden. O Abheben: die Knie ziehen an die
+# Brust (Oberschenkel 25° unter der Waagerechten nach vorn, Schienbeine 22° nach hinten unten, Fußspitzen gestreckt),
+# Becken auf Schulterhöhe. Schulter-Vorlage so gewählt, dass der Körperschwerpunkt (Segmentmassen) über den Griffen
+# liegt; mehr Vorlage kippt nach vorn. Die Pose wird über die Höhe der Schultern gelöst, bis die Hände genau am Boden
+# liegen (Arme gestreckt).
+TPL_HX, TPL_HY = 0.25, 0.30                     # palm(): Griffmitte Welt y = −0,26
+TPL_ANK = (0.12, -0.18, 0.13)                   # Sprunggelenk auf dem Ballen (Welt)
+TPL_ANG_A = (40.0, 65.0, 85.0, 65.0)            # Becken, Lende, Brust, Kopf (Grad Vorneigung)
+TPL_ANG_O = (65.0, 90.0, 105.0, 80.0)
+TPL_D = 0.14                                    # Schultern vor den Griffen
+TPL_LEGS = (25.0, 22.0)
+TPL_TUCK_FOOT = (0.0, 1.0, -0.4)                # Fußspitzen gestreckt nach hinten
+
+
+def tpl_raw(hip, ang, legs):
+    from ablauf_carry import palm
+    from ablauf_lib import R, ankle_to
+    from lib import torso
+    a = math.radians(ang[0])
+    p = dict(torso(ang[0], spine=ang[1], chest=ang[2], head=ang[3]),
+             dx=hip[0], dy=hip[1] - R * math.sin(a), dz=hip[2] + R * math.cos(a))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * TPL_HX, TPL_HY)
+    return legs(p)
+
+
+def tpl_floor(p):
+    """Füße auf den Ballen am Platz, Knie zwischen den Armen leicht außen."""
+    from ablauf_lib import ankle_to
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = ankle_to(p, sd, [sx * TPL_ANK[0], TPL_ANK[1], TPL_ANK[2]], pole=[sx * 0.12, -1.0, -0.5],
+                     foot=FRS_BALL)
+    return p
+
+
+def tpl_shoulders(p):
+    from lib import fk
+    f = fk(p, ROOT0)
+    return [(f['upperarmL'][0][i] + f['upperarmR'][0][i]) / 2 for i in range(3)]
+
+
+def tpl_pose(ang, d, legs):
+    """Schultermitte d vor den Griffen; Höhe per Bisektion, bis die Griffe am Boden liegen (Arme gestreckt)."""
+    import messung
+    from ablauf_lib import R
+    from lib import torso
+    a = math.radians(ang[0])
+    t = dict(torso(ang[0], spine=ang[1], chest=ang[2], head=ang[3]), dx=0.0, dy=0.0, dz=0.0)
+    sh = tpl_shoulders(t)
+    off = [sh[0], sh[1] - R * math.sin(a), sh[2] + R * math.cos(a)]
+    gy = -TPL_HY + 0.04
+    lo, hi = 0.30, 0.75
+    for _ in range(25):
+        z = (lo + hi) / 2
+        p = tpl_raw([0.0, gy - d - off[1], z - off[2]], ang, legs)
+        lo, hi = (lo, z) if messung.winkel(p, ROOT0)[1]['griffR'][2] > 4.6 else (z, hi)
+    return p
+
+
+def tpl_tuck(p):
+    a, b = (math.radians(v) for v in TPL_LEGS)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.12, -math.cos(a), -math.sin(a)])
+        p['shin' + sd] = dir_to('shin' + sd, [sx * 0.02, math.cos(b), -math.sin(b)])
+        p['foot' + sd] = dir_to('foot' + sd, list(TPL_TUCK_FOOT))
+    return p
+
+
+TPL_A = tpl_pose(TPL_ANG_A, 0.0, tpl_floor)
+TPL_F = tpl_pose(TPL_ANG_O, TPL_D, tpl_floor)
+TPL_O = tpl_pose(TPL_ANG_O, TPL_D, tpl_tuck)
+TPL_KNEE = {sd: joint(TPL_O, 'shin' + sd) for sd in 'LR'}
+TPL_FOOT = {sd: joint(TPL_O, 'foot' + sd) for sd in 'LR'}
+
+
+def tpl_lift(t):
+    """Füße heben ab: Sprunggelenk vom Boden zur Hockstellung, Knie zur Brust (t 0 … 1)."""
+    from ablauf_lib import ankle_to
+
+    def legs(p):
+        for sd, sx in (('L', 1), ('R', -1)):
+            A0 = [sx * TPL_ANK[0], TPL_ANK[1], TPL_ANK[2]]
+            A = [A0[i] + (TPL_FOOT[sd][i] - A0[i]) * t for i in range(3)]
+            H = joint(p, 'thigh' + sd)
+            K0 = joint(TPL_F, 'shin' + sd)
+            K = [K0[i] + (TPL_KNEE[sd][i] - K0[i]) * t for i in range(3)]
+            ft = [FRS_BALL[i] + (TPL_TUCK_FOOT[i] - FRS_BALL[i]) * t for i in range(3)]
+            p = ankle_to(p, sd, A, pole=[K[i] - (H[i] + A[i]) / 2 for i in range(3)], foot=ft)
+        return p
+    return tpl_pose(TPL_ANG_O, TPL_D, legs)
+
+
+def tpl_lean(t):
+    """Vorlehnen aus der Hocke: Rumpf und Schulter-Vorlage gemischt, Füße am Platz."""
+    ang = tuple(TPL_ANG_A[i] + (TPL_ANG_O[i] - TPL_ANG_A[i]) * t for i in range(4))
+    return tpl_pose(ang, TPL_D * t, tpl_floor)
+
+
+def _tpl_keys():
+    c = lambda u: 0.5 - 0.5 * math.cos(math.pi * u)
+    keys = [(0, 'A', TPL_A)]
+    keys += [(f, 'V%d' % f, tpl_lean(c(f / 29))) for f in range(6, 29, 6)]
+    keys += [(29, 'F', TPL_F)]
+    keys += [(29 + f, 'L%d' % (29 + f), tpl_lift(c(f / 14))) for f in (4, 7, 10)]
+    keys += [(43, 'O', TPL_O), (120, 'O2', TPL_O)]
+    keys += [(120 + f, 'R%d' % (120 + f), tpl_lift(c(1 - f / 10))) for f in (3, 6)]
+    keys += [(130, 'F2', TPL_F)]
+    keys += [(130 + f, 'B%d' % (130 + f), tpl_lean(c(1 - f / 14))) for f in (4, 7, 10)]
+    return timed(keys, 144)
+
+
+_TPL, _TPL_KEYS = _tpl_keys()
+mv('ex-tuck-planche', _TPL,
+   ('Auf der Matte Hocke auf den Ballen; Hände flach, Finger nach vorn, Handmitten 50 cm auseinander, Füße 8 cm hinter '
+    'den Händen dazwischen; Arme gestreckt, Schultern über den Händen (58 cm).',
+    {'V12': 'Vorlehnen: Rücken rund, Schultern wandern 14 cm vor die Hände, Arme bleiben gestreckt.',
+     'L36': 'Abheben: Knie an die Brust, Füße heben ab, Fußspitzen gestreckt; Becken auf Schulterhöhe.',
+     'O2': 'Halten: Gewicht über den Händen, Schultern 54 cm hoch, Füße 13 cm über der Matte.',
+     'B137': 'Ab: Füße zurück auf die Ballen, Schultern zurück über die Hände.'},
+    'Hände, Arme gestreckt.', 'Ellbogen beugen; nach vorn kippen.'),
+   seq_of(_TPL_KEYS), {'cam': [-2.6, -0.20, 0.50], 'target': [0.0, -0.20, 0.35], 'lens': 32},
+   props=[G.matte((0.0, -0.15), laengs='y')],
+   soll={'A': {'ellbogenR': (2, 3), 'schulterR': {'xyz': (None, None, 58), 'tol': 2}},
+         'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 5), 'becken': {'xyz': (None, None, 57), 'tol': 2}}})
