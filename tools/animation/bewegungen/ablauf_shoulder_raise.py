@@ -929,3 +929,75 @@ mv('ex-bent-over-row-to-external-rotation', _RER,
    soll={'A': {'knieR': (20, 2), 'rumpf': (77, 3), 'ellbogenR': (0, 5)},
          'O': {'ellbogenR': (88, 3), 'griffR': {'xyz': (None, None, 67), 'tol': 3}},
          'V': {'ellbogenR': (90, 3), 'griffR': {'xyz': (None, None, 98), 'tol': 3}}})
+
+
+# ---------- #3248 Butterfly Reverse ----------
+# Butterfly-Gerät (#1914), umgestellt: Sitz 45 cm verkehrt herum, Brust am Polster, dessen Oberkante unter den Armen
+# bleibt. Die senkrechten Griffe hängen an Hebeln, die um senkrechte Achsen über den Schultergelenken drehen: fast
+# gestreckte Arme (Ellbogen 10°) laufen auf Schulterhöhe (105 cm) von vorn (Griffe 15 cm auseinander) waagrecht nach
+# außen bis in die Schulterebene.
+BRV_SEAT, BRV_TOP, BRV_R = 0.45, 1.62, 0.6045
+BRV_SY = -1.02                                    # Säule mit Gewichtsstapel vor den Händen
+
+
+def brv_achse(sx):
+    s = joint(CX['seated_upright'](BRV_SEAT), 'upperarm' + ('L' if sx > 0 else 'R'))
+    return [s[0], s[1], s[2]]
+
+
+def brv_pose(e):
+    p = HP['retract'](CX['seated_upright'](BRV_SEAT), 3.0 * e ** 3)
+    for sd, sx in (('L', 1), ('R', -1)):
+        a = brv_achse(sx)
+        w0 = math.asin((abs(a[0]) - 0.075) / BRV_R)                   # vorn: Griffe 7,5 cm neben der Mitte
+        w = -w0 + (math.pi / 2 + w0) * e
+        g = [a[0] + sx * BRV_R * math.sin(w), a[1] - BRV_R * math.cos(w), a[2]]
+        p = CA['arm_exact'](p, sd, g, [sx * math.cos(w), math.sin(w), -0.3])
+        p.update({'G' + sd + c: round(v, 4) for c, v in zip('xyz', g)})
+    return dict(p, STKx=0.0, STKy=BRV_SY, STKz=round(0.606 + 0.35 * e, 4))
+
+
+def brv_maschine():
+    """Sitz auf einer Säule, Brustpolster an einem Ausleger der Stapelsäule, oben zwei Träger zu den Achsen über den
+    Schultern; je Arm ein Hebel, eine Stange hinab und der senkrechte Griff (20 cm, Ø 32 mm) am Pose-Punkt GL/GR."""
+    sy, rahmen, hebel = BRV_SY, G.SCHWARZ, '#2A2E37'
+    out = [G.quader(-0.20, 0.20, -0.19, 0.19, BRV_SEAT - 0.07, BRV_SEAT, G.POLSTER),
+           G.quader(-0.04, 0.04, -0.05, 0.05, 0.05, BRV_SEAT - 0.07, rahmen),
+           G.quader(-0.05, 0.05, sy, 0.30, 0.0, 0.05, rahmen), G.quader(-0.30, 0.30, 0.22, 0.30, 0.0, 0.05, rahmen),
+           G.quader(-0.35, 0.35, sy - 0.12, sy + 0.12, 0.0, 0.05, rahmen),
+           G.quader(-0.15, 0.15, BRV_PAD - 0.06, BRV_PAD, 0.60, 0.97, G.POLSTER),
+           G.rohr([0.0, BRV_PAD - 0.05, 0.80], [0.0, sy + 0.24, 0.80], 0.03),
+           G.rohr([0.0, sy + 0.24, 0.05], [0.0, sy + 0.24, 0.83], 0.035)]
+    for sx in (-1, 1):
+        a = brv_achse(sx)
+        out += [G.quader(sx * 0.22 - 0.03, sx * 0.22 + 0.03, sy - 0.04, sy + 0.04, 0.05, BRV_TOP + 0.14, rahmen),
+                G.quader(sx * 0.19 - 0.03, sx * 0.19 + 0.03, sy, a[1] + 0.05, BRV_TOP + 0.07, BRV_TOP + 0.14, rahmen),
+                G.rohr([a[0], a[1], BRV_TOP - 0.04], [a[0], a[1], BRV_TOP + 0.09], 0.04, G.METALL, 0.8),
+                G.rohr([sx * 0.10, sy, 0.05], [sx * 0.10, sy, BRV_TOP + 0.08], 0.0125, G.METALL, 0.8)]
+
+        def rel(z, g='p:G' + ('L' if sx > 0 else 'R')):
+            return {'at': g, 'off': [0.0, 0.0, z]}
+        out += [G.rohr([a[0], a[1], BRV_TOP], rel(BRV_TOP - a[2]), 0.025, hebel),
+                G.rohr(rel(BRV_TOP - a[2]), rel(0.10), 0.018, hebel), G.rohr(rel(-0.10), rel(0.10), 0.016, G.POLSTER)]
+    out += [G.quader(-0.25, 0.25, sy - 0.04, sy + 0.04, BRV_TOP + 0.07, BRV_TOP + 0.14, rahmen),
+            G.quader(-0.19, 0.19, sy - 0.13, sy - 0.11, 0.05, BRV_TOP + 0.07, '#1D2027'),
+            {'t': 'line', 'from': 'p:STK', 'to': [0.0, sy, BRV_TOP + 0.08], 'r': 0.004, 'color': '#0E0F12'}]
+    out += [G.quader(-0.15, 0.15, sy - 0.10, sy + 0.10, 0.06 + i * 0.026, 0.085 + i * 0.026, '#24272F') for i in range(17)]
+    return out + [{'t': 'box', 'loc': [0.0, 0.0, -0.0126 - 0.026 * i], 'scale': [0.15, 0.10, 0.0125], 'color': '#24272F',
+                   'pt': 'STK'} for i in range(4)]
+
+
+BRV_PAD = -0.115
+_BRV, _BRV_KEYS = _updown(brv_pose, 24, 10, 48)
+mv('ex-butterfly-reverse', _BRV,
+   ('Sitz verkehrt herum im Butterfly-Gerät (45 cm), Brust am Polster, Füße flach; Hände an den senkrechten Griffen vor '
+    'der Brust 15 cm auseinander auf Schulterhöhe (105 cm), Ellbogen 10°.',
+    {'O': 'Öffnen: Arme waagrecht nach außen hinten bis in die Schulterebene, Schulterblätter zusammen; kurz halten.',
+     'D72': 'Langsam zurück, bis die Griffe wieder vor der Brust stehen.'},
+    'Brust am Polster, Ellbogen 10°.',
+    'Ellbogen beugen.'),
+   seq_of(_BRV_KEYS),
+   {'cam': [-2.35, 2.35, 1.80], 'target': [0.0, -0.30, 0.92], 'lens': 32},
+   props=brv_maschine(),
+   soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffL': {'xyz': (7.5, None, 105), 'tol': 2}},
+         'O': {'ellbogenR': (10, 6), 'rumpf': (0, 3), 'griffL': {'xyz': (77, None, 105), 'tol': 2}}})
