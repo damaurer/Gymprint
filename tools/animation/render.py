@@ -327,7 +327,9 @@ def lerpd(a, b, t):
     keys = set(a) | set(b); o = {}
     for k in keys:
         x, y = a.get(k, 0.0), b.get(k, 0.0)
-        if isinstance(x, (list, tuple)) or isinstance(y, (list, tuple)):
+        if EX.get('fluss') == 'kurz' and k in order and x != y:
+            o[k] = turn(k, x).slerp(turn(k, y), t)
+        elif isinstance(x, (list, tuple)) or isinstance(y, (list, tuple)):
             x = (list(x) if isinstance(x, (list, tuple)) else [x]) + [0.0, 0.0]
             y = (list(y) if isinstance(y, (list, tuple)) else [y]) + [0.0, 0.0]
             o[k] = [x[i] + (y[i] - x[i]) * t for i in range(3)]
@@ -337,9 +339,10 @@ def lerpd(a, b, t):
 
 # "fluss": Die Zwischenposen liegen schon auf der Zeitkurve der Bewegung; sie läuft ohne Halt hindurch. Jeder Wert folgt
 # einer monotonen kubischen Kurve über alle Posen (ruhig nur an Umkehrpunkten und beim Halten), Drehungen nehmen den
-# kurzen Weg.
-def flow(seq, poses):
-    """Drehungen und Lagen je Bild: [(von, nach, Anteil, Werte)]."""
+# kurzen Weg. "rund" statt true: zyklische Bewegungen (Gehen, Kurbeln) laufen auch über den Schleifenpunkt hinweg.
+# "kurz": Halt an jeder Pose wie ohne "fluss", aber jeder Knochen dreht auf dem kurzen Weg statt über die Winkel.
+def flow(seq, poses, rund=False):
+    """Drehungen und Lagen je Bild: [(von, nach, Anteil, Werte)]; rund: ohne Halt auch über das Ende der Schleife."""
     names, times = [seq[0][0]], [0]
     for a, b, n in (s[:3] for s in seq):
         if n: names.append(b); times.append(times[-1] + n)
@@ -351,9 +354,10 @@ def flow(seq, poses):
             v = [turn(k, x) for x in v]
             for i in range(1, len(v)):
                 if v[i].dot(v[i - 1]) < 0: v[i].negate()
-            tracks[k] = [slopes(times, c) for c in zip(*v)]
+            sinn = -1 if v[0].dot(v[-1]) < 0 else 1
+            tracks[k] = [slopes(times, c, rund and sinn) for c in zip(*v)]
         else:
-            tracks[k] = slopes(times, v)
+            tracks[k] = slopes(times, v, rund and 1)
     out = []
     for i in range(len(names) - 1):
         h = times[i + 1] - times[i]
@@ -365,15 +369,20 @@ def flow(seq, poses):
                         {k: Quaternion([at(c) for c in tr]).normalized() if isinstance(tr, list) else at(tr)
                          for k, tr in tracks.items()}))
     return out
-def slopes(x, y):
-    """Steigungen nach Fritsch und Carlson (kein Überschwingen); an den Enden 0."""
+def slopes(x, y, rund=0):
+    """Steigungen nach Fritsch und Carlson (kein Überschwingen); an den Enden 0. rund (1 oder -1, Vorzeichen des
+    Quaternions am Ende): Der letzte Wert ist der erste, die Steigung läuft dort weiter."""
     y = list(y); m = [0.0] * len(y)
+    def mitte(h0, h1, d0, d1):
+        w0, w1 = 2 * h1 + h0, h1 + 2 * h0
+        return (w0 + w1) / (w0 / d0 + w1 / d1) if d0 * d1 > 0 else 0.0
     for i in range(1, len(y) - 1):
         h0, h1 = x[i] - x[i - 1], x[i + 1] - x[i]
-        d0, d1 = (y[i] - y[i - 1]) / h0, (y[i + 1] - y[i]) / h1
-        if d0 * d1 > 0:
-            w0, w1 = 2 * h1 + h0, h1 + 2 * h0
-            m[i] = (w0 + w1) / (w0 / d0 + w1 / d1)
+        m[i] = mitte(h0, h1, (y[i] - y[i - 1]) / h0, (y[i + 1] - y[i]) / h1)
+    if rund and len(y) > 2:
+        h0, h1 = x[-1] - x[-2], x[1] - x[0]
+        m[0] = mitte(h0, h1, rund * (y[-1] - y[-2]) / h0, (y[1] - y[0]) / h1)
+        m[-1] = rund * m[0]
     return y, m
 
 # Ablauf: Liste [von, nach, Frames]
@@ -388,7 +397,7 @@ for seg in EX['seq']:
         j = min(int(u), len(keys) - 2)
         timeline.append((keys[j], keys[j + 1], u - j))
 P = EX['poses']
-FLOW = flow(EX['seq'], P) if EX.get('fluss') else None
+FLOW = flow(EX['seq'], P, EX['fluss'] == 'rund') if EX.get('fluss') in (True, 'rund') else None
 if FLOW: timeline = [x[:3] for x in FLOW]
 HAENDE.plane({k: pose(P[k], EX.get('anchor')) for k in sorted({k for a, b, _ in timeline for k in (a, b)})},
              EX.get('fang', haende.FANG), EX.get('auflage'),

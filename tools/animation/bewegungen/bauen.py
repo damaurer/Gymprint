@@ -7,7 +7,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import feinschliff  # noqa: E402
 import griffseite  # noqa: E402
+import handrichtung  # noqa: E402
 from lib import continuous, feet_on_floor, floor_vias, hands_on_floor  # noqa: E402
 MODULES = ['arme', 'mobilitaet', 'druecken', 'schulter', 'beine', 'ziehen', 'rumpf', 'kondition', 'beinisolation']
 # Neubau nach den Bewegungsabläufen (Epic #1861): je Übung eine Bewegung a-<slug> mit Messprüfung (SOLL, messung.py)
@@ -61,6 +63,8 @@ def motions(only=None):
                 m = floor_vias(m, fix)
             if name in ABLAUF:
                 fehler += soll_pruefen(mid, m, module.SOLL[mid])
+            if name in handrichtung.MODULE:  # ältere Muster: Hände und Arme gegen die Griffart, Fluss, Sohle, Bildausschnitt
+                m = feinschliff.schleifen(handrichtung.richten(mid, m)[0])
             out[mid] = {**m, 'spec': spec[mid]}
     if fehler:
         raise SystemExit('Abweichung von der Beschreibung:\n' + '\n'.join(fehler))
