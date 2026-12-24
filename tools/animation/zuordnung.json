@@ -1297,7 +1297,7 @@
   "motion": "a-dumbbell-raise"
  },
  "ex-dumbbell-rear-delt-row": {
-  "motion": "m-rear-delt-row"
+  "motion": "a-dumbbell-rear-delt-row"
  },
  "ex-dumbbell-rear-lunge": {
   "motion": "a-dumbbell-rear-lunge"

@@ -12,11 +12,12 @@ Zwei [Kurzhanteln](../geraete/kurzhantel.md) 10 kg.
 
 ## Ausgangsposition
 
-Stand, Knie 20°; Oberkörper 80° vor; Arme hängen, Obergriff.
+Stand, Knie 20°; Oberkörper 80° vor; Arme hängen gestreckt, Obergriff, Hanteln 32 cm hoch unter den Schultern (Schultergelenke 93 cm).
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Ellbogen 90° seitlich bis Schulterhöhe, Unterarme senkrecht; Hanteln 88 cm.
+1. **Ziehen (0,0–1,0 s):** Ellbogen 90° seitlich bis Schulterhöhe, Oberarme waagrecht, Unterarme senkrecht; Hanteln 62 cm
+   (Unterarmlänge unter den Ellbogen).
 2. **Oben (1,0–1,3 s).**
 3. **Senken (1,3–3,2 s).**
 
@@ -24,7 +25,7 @@ Stand, Knie 20°; Oberkörper 80° vor; Arme hängen, Obergriff.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 38 cm | 88 cm | senkrecht neben der Brust |
+| Hanteln | 32 cm, unter den Schultern | 62 cm, unter den Ellbogen | nach oben und mit den Ellbogen nach außen, Unterarme senkrecht |
 | Ellbogen | seitlich unten | seitlich auf Schulterhöhe | Bogen nach außen |
 
 ## Bleibt ruhig

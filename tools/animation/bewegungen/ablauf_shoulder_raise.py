@@ -2022,3 +2022,34 @@ mv('ex-dumbbell-raise', _DRA,
    soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}, 'ellbogenR': (15, 2)},
          'O': {'griffR': {'xyz': (-76, None, 138), 'tol': 2}, 'griffL': {'xyz': (76, None, 138), 'tol': 2},
                'ellbogenR': (15, 2)}})
+
+
+# ---------- #3271 Kurzhantelrudern für die hintere Schulter ----------
+# Haltung wie Langhantelrudern für die hintere Schulter (#3239): Knie 20°, Rumpf 80° vor, Schultergelenke 93 cm. Zwei
+# 10-kg-Kurzhanteln im Obergriff. Die Oberarme heben 90° zum Rumpf seitlich bis waagrecht, die Unterarme bleiben
+# senkrecht: Die Hanteln steigen von 32 auf 62 cm und wandern dabei unter den Ellbogen nach außen.
+def drd_pose(e):
+    e = round(e, 4)
+    p = HP['retract'](brd_body(), 8.0 * e)
+    a = math.radians(1.0 + 89.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        l1, l2 = CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+        t = [S[0] + sx * l1 * math.sin(a), S[1], S[2] - l1 * math.cos(a) - l2]
+        p = dict(CA['arm_exact'](p, sd, t, [sx, 0.0, 0.0]), **{'DB%s%s' % (sd, c): v for c, v in zip('xyz', t)})
+    return p
+
+
+_DRD, _DRD_KEYS = _updown(drd_pose, 24, 7, 46)
+mv('ex-dumbbell-rear-delt-row', _DRD,
+   ('Stand hüftbreit, Knie 20°, Oberkörper 80° vor, Rücken gerade; zwei 10-kg-Kurzhanteln im Obergriff, Arme hängen '
+    'gestreckt.',
+    {'O': 'Ziehen: Ellbogen 90° seitlich bis auf Schulterhöhe, Oberarme waagrecht, Unterarme senkrecht, Schulterblätter '
+          'zusammen; kurz halten.',
+     'D68': 'Kontrolliert senken, bis die Arme gestreckt sind.'},
+    'Rumpf.',
+    'Ellbogen am Körper.'),
+   seq_of(_DRD_KEYS), {'cam': [0.0, -3.4, 0.90], 'target': [0.0, -0.1, 0.65], 'lens': 32},
+   props=srh_db_quer('DBL', 0.31, 0.08, 0.05) + srh_db_quer('DBR', 0.31, 0.08, 0.05),
+   soll={'A': {'knieR': (20, 2), 'rumpf': (80, 3), 'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 32), 'tol': 2}},
+         'O': {'rumpf': (80, 3), 'ellbogenR': (90, 2), 'ellbogenL': (90, 2), 'griffR': {'xyz': (None, None, 62), 'tol': 2}}})
