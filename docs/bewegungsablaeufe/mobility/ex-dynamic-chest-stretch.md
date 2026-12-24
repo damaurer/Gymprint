@@ -16,14 +16,16 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Ablauf (eine Wiederholung 1,6 s)
 
-1. **Öffnen (0,0–0,8 s):** Arme schwingen waagrecht nach hinten bis 20° hinter die Körperebene, Brust hoch.
-2. **Schließen (0,8–1,6 s):** Arme kreuzen vor der Brust, rechter Arm oben.
+1. **Öffnen (0,0–0,6 s):** Arme schwingen waagrecht nach hinten bis 20° hinter die Körperebene, Brust hoch,
+   Handflächen nach vorn.
+2. **Schließen (0,6–1,4 s):** Arme schwingen zurück und kreuzen vor der Brust, rechter Arm oben, Handflächen nach unten.
+3. **Weiter (1,4–1,6 s):** die Arme lösen sich wieder bis 10 cm Handabstand, der nächste Schwung folgt ohne Halt.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | vor der Brust | 20° hinter den Schultern, 141 cm | waagrechter Halbkreis |
+| Hände | 8 cm gekreuzt vor der Brust | 20° hinter den Schultern, 145 cm | waagrechter Halbkreis |
 
 ## Bleibt ruhig
 

@@ -2600,3 +2600,43 @@ aok_mv('ex-dynamic-back-stretch', _DYB,
        seq_of(_DYB_KEYS), {'cam': [-3.9, -0.5, 1.00], 'target': [0.0, -0.10, 1.00], 'lens': 32},
        soll={'A': {'knieR': (15, 2), 'ellbogenR': (0, 3), 'fussabstand': (40, 1), 'rumpf': (0, 3)},
              'O': {'knieR': (30, 2), 'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'griffR': {'xyz': (None, -27, 22), 'tol': 6}}})
+
+
+# ---------- #3084 Dynamische Brustdehnung ----------
+# Arme gestreckt auf Schulterhöhe. Sie schwingen zwischen dem Kreuzen vor der Brust (rechter Arm oben) und 20° hinter der
+# Körperebene; Bild 0 ist die Ausgangslage mit 10 cm Handabstand auf dem Weg nach außen, so läuft der Clip ohne Halt.
+DYC_KREUZ, DYC_AUF, DYC_LANG = -25.0, 110.0, 38   # Winkel der Arme von vorn nach außen; Bilder je Schwung
+
+
+def dyc_pose(w):
+    import numpy as np
+    k = max(0.0, min(1.0, (12.0 - w) / 37.0))
+    k = k * k * (3 - 2 * k)                       # 1 = gekreuzt
+    g = (w - DYC_KREUZ) / (DYC_AUF - DYC_KREUZ)
+    p = HP['retract'](SR['srh_stand'](), -12.0 + 28.0 * g)
+    for sd, sx in (('L', 1), ('R', -1)):
+        a, h = math.radians(w), math.radians((7.0 if sd == 'R' else -7.0) * k)
+        d = np.array([sx * math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), math.sin(h)])
+        innen = np.array([-sx * math.cos(a), -math.sin(a), 0.0])
+        c = math.radians(10.0 + 70.0 * g)
+        f = math.sin(c) * innen + math.cos(c) * np.array([0.0, 0.0, -1.0])
+        S = np.array(joint(p, 'upperarm' + sd))
+        p = aok_arm(p, sd, S + d * (CA['_arm_len'](sd) - 1e-4), d, f, -innen)
+    return p
+
+
+def dyc_keys():
+    m, r = (DYC_AUF + DYC_KREUZ) / 2, (DYC_AUF - DYC_KREUZ) / 2
+    t0 = math.acos((m + 11.5) / r)                # Bild 0: Hände 10 cm auseinander
+    return timed([(f, 'A' if f == 0 else 'K%d' % f, dyc_pose(m - r * math.cos(t0 + 2 * math.pi * f / DYC_LANG)))
+                  for f in range(0, DYC_LANG, 2)], DYC_LANG)
+
+
+_DYC, _DYC_KEYS = dyc_keys()
+aok_mv('ex-dynamic-chest-stretch', _DYC,
+       ('Stand hüftbreit, Knie locker, Rumpf aufrecht; Arme gestreckt waagrecht vor der Brust, Hände 10 cm auseinander.',
+        {'K16': 'Die Arme sind weit offen, 20° hinter der Körperebene, Handflächen nach vorn, Brust hoch.',
+         'K34': 'Die Arme kreuzen vor der Brust, rechter Arm oben.'},
+        'Rumpf, Kopf.', 'Hohlkreuz; Arme sinken.'),
+       seq_of(_DYC_KEYS), {'cam': [-1.6, -2.7, 1.90], 'target': [0.0, -0.1, 1.30], 'lens': 50},
+       soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'rumpf': (0, 3)}, 'K16': {'ellbogenR': (0, 3), 'griffR': (None, None, 144)}})
