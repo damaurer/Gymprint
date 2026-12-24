@@ -438,7 +438,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
         assertThat(sent.getFirst()).contains("data:image/jpeg;base64,");
         assertThat(AiCanary.leaks(sent, today())).isEmpty();
 
-        // Studio erfassen (ADR 0124): bis zu 20 angemeldete Bilder in einem Aufruf, das 21. nicht
+        // Studio erfassen (ADR 0125): bis zu 20 angemeldete Bilder in einem Aufruf, das 21. nicht
         try (AiGateway.Client client = gateway.client(owner, AiTask.EQUIPMENT_SURVEY)) {
             org.springframework.ai.content.Media[] images = new org.springframework.ai.content.Media[app.gymprint.ai.anonymization.AiRun.MAX_SURVEY_IMAGES];
             for (int i = 0; i < images.length; i++) {

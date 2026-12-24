@@ -23,7 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
  * {@code image/png}), höchstens 3 MB; ohne Dateinamen, ohne weitere Angaben. Kein Agentenlauf, nichts wird gespeichert;
  * 503 ohne KI oder Modell. Eigene Ratenbegrenzung je Person ({@code equipment-photo}), zählt nicht zum Tageskontingent.
  *
- * <p>Ein ganzes Studio (ADR 0124): {@code POST /api/ai/equipment-photos} als {@code multipart/form-data} mit 1 bis
+ * <p>Ein ganzes Studio (ADR 0125): {@code POST /api/ai/equipment-photos} als {@code multipart/form-data} mit 1 bis
  * {@link EquipmentPhotoService#MAX_SURVEY_PHOTOS} Teilen {@code photo} (je JPEG oder PNG, höchstens 3 MB), ein
  * Modellaufruf für alle Fotos, eigene Ratenbegrenzung {@code equipment-survey}. Die Teile bleiben im Speicher
  * ({@code spring.servlet.multipart.file-size-threshold} über der Größe eines Fotos), nichts wird auf die Platte

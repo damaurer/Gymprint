@@ -153,7 +153,7 @@ async function photo(...names: string[]): Promise<void> {
   fireEvent.change(input);
 }
 
-/** Fotos wählen und im Blatt „Gerät hinzufügen“ auswerten (dort werden Fotos erst gesammelt, ADR 0124). */
+/** Fotos wählen und im Blatt „Gerät hinzufügen“ auswerten (dort werden Fotos erst gesammelt, ADR 0125). */
 async function photoAndEvaluate(...names: string[]): Promise<void> {
   await photo(...names);
   fireEvent.click(await vi.waitFor(() => screen.getByTestId('photo-evaluate')));

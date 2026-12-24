@@ -68,7 +68,7 @@ export class EquipmentPhotoService {
   }
 
   /**
-   * Ein ganzes Studio erfassen (ADR 0124): alle Fotos (höchstens {@link PHOTO_SURVEY_MAX_FILES}) einzeln verkleinert
+   * Ein ganzes Studio erfassen (ADR 0125): alle Fotos (höchstens {@link PHOTO_SURVEY_MAX_FILES}) einzeln verkleinert
    * und neu kodiert, dann in einer Anfrage (`multipart/form-data`, Teile `photo` mit neutralem Dateinamen) an
    * `POST /api/ai/equipment-photos`; ein Modellaufruf, jedes Gerät nur einmal mit den Nummern seiner Fotos.
    */
@@ -142,7 +142,7 @@ export class EquipmentPhotoService {
   /**
    * Übernimmt ein erkanntes Gerät aus dem KI-Chat ins Gym über die bestehenden Wege: schon hinterlegt eines mehr
    * (Anzahl + 1 am vorhandenen Gerät), sonst ein neues Gerät mit der erkannten Anzahl und den abgelesenen Gewichten,
-   * sonst denen des Datensatzes (`photoValues`, ADR 0124). Liefert die ID des Geräts und die Zahl danach; `null`, wenn
+   * sonst denen des Datensatzes (`photoValues`, ADR 0125). Liefert die ID des Geräts und die Zahl danach; `null`, wenn
    * der Gerätetyp nicht mehr bekannt ist.
    */
   async addToGym(

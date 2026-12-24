@@ -30,7 +30,7 @@ public enum AiTask implements WireValue {
      */
     EQUIPMENT_PHOTO(AiPurpose.EQUIPMENT_PHOTO),
     /**
-     * Alle Geräte eines Studios aus mehreren Fotos in einem Aufruf erfassen (ADR 0124): bis zu
+     * Alle Geräte eines Studios aus mehreren Fotos in einem Aufruf erfassen (ADR 0125): bis zu
      * {@code AiRun.MAX_SURVEY_IMAGES} vom Server neu kodierte Bilder ohne Metadaten, Modell wie {@link #EQUIPMENT_PHOTO}.
      */
     EQUIPMENT_SURVEY(AiPurpose.EQUIPMENT_PHOTO),

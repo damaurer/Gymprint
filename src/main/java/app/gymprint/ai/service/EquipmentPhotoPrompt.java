@@ -19,7 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
  * immer den nächstliegenden Typ, notfalls mit geringer Sicherheit. Für den KI-Chat erklärt es jedes Gerät in
  * {@code explanation} kurz in der Sprache der Person (was es ist, wie man es benutzt, welche Muskeln es trainiert).
  *
- * <p>Je Gerät liest das Modell, soweit erkennbar, die Gewichte ab (kleinstes, größtes Gewicht und Abstufung, ADR 0124)
+ * <p>Je Gerät liest das Modell, soweit erkennbar, die Gewichte ab (kleinstes, größtes Gewicht und Abstufung, ADR 0125)
  * und zählt gleiche Geräte nebeneinander ({@code count}); Pfund rechnet {@link #parse} in kg um, Unplausibles fällt
  * weg. Beim Erfassen eines Studios ({@link Mode#SURVEY}) kommen alle Fotos in einem Aufruf: Jedes Gerät steht nur
  * einmal in der Antwort, auch wenn es auf mehreren Fotos zu sehen ist, mit den Nummern dieser Fotos

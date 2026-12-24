@@ -31,7 +31,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Sprache der Merkmale hinaus, keine Angaben zu Person, Gym oder Ort. Ergebnis sind die erkannten Geräte im Bild
  * (höchstens sechs, das auffälligste zuerst) mit je höchstens drei Kandidaten mit gültiger Typ-ID
  * ({@link EquipmentPhotoPrompt#parse}). Ein ganzes Studio erfasst {@link #survey} aus bis zu
- * {@link #MAX_SURVEY_PHOTOS} Fotos in einem Aufruf (ADR 0124); je Gerät kommen, soweit lesbar, Gewichte und Abstufung
+ * {@link #MAX_SURVEY_PHOTOS} Fotos in einem Aufruf (ADR 0125); je Gerät kommen, soweit lesbar, Gewichte und Abstufung
  * und die Zahl gleicher Geräte mit. Erkannte Herstellermodelle gleicht
  * {@link EquipmentCatalogService#matchModel} gegen den Katalog ab. Gespeichert wird nichts: Das Bild lebt nur für die
  * Dauer der Anfrage, angelegt wird ein Gerät erst nach Bestätigung über die bestehenden Wege.
@@ -55,7 +55,7 @@ public class EquipmentPhotoService {
      * Ein Gerät im Bild: Lage als kurzer Text und Erklärung für den KI-Chat (beide dürfen fehlen) und seine Kandidaten,
      * der wahrscheinlichste zuerst. {@code count} gleiche Geräte nebeneinander, {@code photos} die Nummern der Fotos
      * (ab 1), auf denen es zu sehen ist, das deutlichste zuerst, {@code weights} die abgelesenen Gewichte in kg (fehlt,
-     * wenn nichts lesbar war; ADR 0124).
+     * wenn nichts lesbar war; ADR 0125).
      */
     public record Device(String position, String explanation, List<Candidate> candidates, int count, List<Integer> photos, Weights weights) {}
 
@@ -87,7 +87,7 @@ public class EquipmentPhotoService {
     }
 
     /**
-     * Alle Geräte eines Studios aus mehreren Fotos in einem Aufruf (ADR 0124, Aufgabe {@link AiTask#EQUIPMENT_SURVEY}):
+     * Alle Geräte eines Studios aus mehreren Fotos in einem Aufruf (ADR 0125, Aufgabe {@link AiTask#EQUIPMENT_SURVEY}):
      * jedes Gerät nur einmal, mit den Fotos, auf denen es zu sehen ist; ohne Erklärung.
      *
      * @param photos 1 bis {@link #MAX_SURVEY_PHOTOS} Fotos (JPEG oder PNG)

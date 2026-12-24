@@ -51,7 +51,7 @@ import tools.jackson.databind.node.ObjectNode;
  *       {@link #health} (nur mit Einwilligung).
  *   <li><b>Freitext:</b> {@link #text} maskiert, was eine Person schreibt.
  *   <li><b>Bilder:</b> {@link #image} meldet ein Bild an, das der Server selbst neu kodiert hat (nur
- *       {@link AiTask#EQUIPMENT_PHOTO}, #253, {@link AiTask#EQUIPMENT_SURVEY}, ADR 0124, und {@link AiTask#PLAN_PHOTO}, ADR 0122); nur angemeldete Bilder lässt {@link AnonymizationAdvisor} hinaus.
+ *       {@link AiTask#EQUIPMENT_PHOTO}, #253, {@link AiTask#EQUIPMENT_SURVEY}, ADR 0125, und {@link AiTask#PLAN_PHOTO}, ADR 0122); nur angemeldete Bilder lässt {@link AnonymizationAdvisor} hinaus.
  * </ul>
  *
  * Unabhängig davon geht jede Nachricht beim Senden noch einmal durch {@link #scrub}: Angaben zur Person, Kontaktdaten,
@@ -66,11 +66,11 @@ public final class AiRun implements AutoCloseable {
     /** Höchstens so viele Bilder je Lauf (#253: ein Foto je Erkennung). */
     static final int MAX_IMAGES = 1;
 
-    /** Höchstens so viele Bilder je Lauf beim Erfassen eines ganzen Studios ({@link AiTask#EQUIPMENT_SURVEY}, ADR 0124). */
+    /** Höchstens so viele Bilder je Lauf beim Erfassen eines ganzen Studios ({@link AiTask#EQUIPMENT_SURVEY}, ADR 0125). */
     public static final int MAX_SURVEY_IMAGES = 20;
 
     /**
-     * Aufgaben, die Bilder senden dürfen: Geräteerkennung (#253), Studio erfassen (ADR 0124) und Trainingsplan vom Foto
+     * Aufgaben, die Bilder senden dürfen: Geräteerkennung (#253), Studio erfassen (ADR 0125) und Trainingsplan vom Foto
      * (ADR 0122).
      */
     static final java.util.Set<AiTask> IMAGE_TASKS = java.util.EnumSet.of(AiTask.EQUIPMENT_PHOTO, AiTask.EQUIPMENT_SURVEY, AiTask.PLAN_PHOTO);

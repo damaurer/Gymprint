@@ -365,7 +365,7 @@ export class EquipmentAddSheet {
    * Geräte aus dem Foto: je Gerät das Herstellermodell aus dem Katalog, wenn es eindeutig passt, sonst das Typmodell
    * des Gerätetyps. Ein Gerät geht wie bei der Suche in den Schritt Anzahl und Bereich, erst „Speichern“ legt es an.
    * Mehrere Geräte übernimmt das Blatt in einem Schritt mit der erkannten Anzahl, dem vorbelegten Bereich und den
-   * vom Foto abgelesenen Gewichten, sonst denen des Datensatzes (`photoValues`, ADR 0124; `adoptAll`, offline über
+   * vom Foto abgelesenen Gewichten, sonst denen des Datensatzes (`photoValues`, ADR 0125; `adoptAll`, offline über
    * die Warteschlange) bzw. gibt sie in der Abhakliste zurück; alles lässt sich danach am Gerät ändern. Geräte, die es im Gym schon gibt, bekommen auf Wunsch eines mehr (Anzahl + 1 am vorhandenen Gerät, gilt als
    * Bestätigung) statt eines zweiten Eintrags.
    */

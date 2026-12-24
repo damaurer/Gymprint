@@ -67,7 +67,7 @@ interface PhotoProgress {
  * Aufrufer übernimmt über die bestehenden Wege), `exerciseChosen` eine Übung daraus (Übung ersetzen im Training).
  * „Von Hand suchen“ führt jederzeit zurück.
  *
- * Geräte übernehmen (`equipment`, ADR 0124): Fotos werden erst gesammelt (Kamera nacheinander oder Galerie, bis zu
+ * Geräte übernehmen (`equipment`, ADR 0125): Fotos werden erst gesammelt (Kamera nacheinander oder Galerie, bis zu
  * {@link PHOTO_SURVEY_MAX_FILES}, einzeln wieder entfernbar), „Fotos auswerten“ schickt alle in einer Anfrage
  * (`EquipmentPhotoService.survey`, ein Foto allein über die Einzelerkennung). Jedes Gerät erscheint einmal mit den
  * Fotos, auf denen es zu sehen ist, der erkannten Anzahl und den abgelesenen Gewichten; beides geht mit `device` an den

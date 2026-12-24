@@ -1,4 +1,4 @@
-# ADR 0124: Alle Geräte eines Studios aus Fotos in einer Anfrage erfassen
+# ADR 0125: Alle Geräte eines Studios aus Fotos in einer Anfrage erfassen
 
 - Status: angenommen
 - Datum: 24.12.2026

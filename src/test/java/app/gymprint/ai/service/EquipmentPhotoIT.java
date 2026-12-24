@@ -211,7 +211,7 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
         assertThat(output.getAll()).doesNotContain(GPS_MARKER).doesNotContain("Schlitten im 45").doesNotContain("base64");
     }
 
-    // --- Studio erfassen (ADR 0124) ---
+    // --- Studio erfassen (ADR 0125) ---
 
     @Test
     void surveyListsEachDeviceOnceWithItsPhotosCountAndReadWeights() throws Exception {

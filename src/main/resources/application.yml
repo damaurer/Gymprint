@@ -3,7 +3,7 @@ spring:
   application:
     name: gymprint
   servlet:
-    # Mehrteilige Anfragen nur für „Studio erfassen“ (ADR 0124): bis zu 20 Fotos zu je 3 MB; Teile bleiben im Speicher
+    # Mehrteilige Anfragen nur für „Studio erfassen“ (ADR 0125): bis zu 20 Fotos zu je 3 MB; Teile bleiben im Speicher
     # (Schwelle über der Größe eines Fotos), es wird nichts auf die Platte geschrieben
     multipart:
       max-file-size: 3MB
@@ -364,7 +364,7 @@ gymprint:
       mistral:
         eu: https://api.mistral.ai
     connect-timeout: 5s
-    # 120 s: „Studio erfassen“ (ADR 0124) wertet bis zu 20 Fotos in einem Aufruf aus; Läufe des Trainers enden ohnehin
+    # 120 s: „Studio erfassen“ (ADR 0125) wertet bis zu 20 Fotos in einem Aufruf aus; Läufe des Trainers enden ohnehin
     # nach gymprint.ai.runs.timeout
     read-timeout: 120s
     # Bei 429, 5xx und Netzfehlern: bis zu 3 Wiederholungen, Abstand ab 1 s verdoppelt, höchstens 10 s
@@ -591,7 +591,7 @@ gymprint:
     equipment-photo:
       capacity: 100
       period: 1d
-    # Studio erfassen (ADR 0124): 10 Erfassungen mit bis zu 20 Fotos am Tag je Person, zählt nicht zum Chat-Kontingent
+    # Studio erfassen (ADR 0125): 10 Erfassungen mit bis zu 20 Fotos am Tag je Person, zählt nicht zum Chat-Kontingent
     equipment-survey:
       capacity: 10
       period: 1d

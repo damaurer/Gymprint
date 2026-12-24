@@ -13,7 +13,7 @@ export const PHOTO_MAX_EDGE = 1568;
 /** Höchstens so viele Fotos auf einmal, wenn jedes eine eigene Anfrage ist (Übung ersetzen, Grenze `equipment-photo`). */
 export const PHOTO_MAX_FILES = 5;
 /**
- * Höchstens so viele Fotos beim Erfassen eines Studios (ADR 0124): alle gehen in einer Anfrage an
+ * Höchstens so viele Fotos beim Erfassen eines Studios (ADR 0125): alle gehen in einer Anfrage an
  * `POST /api/ai/equipment-photos` (Grenze `equipment-survey`, wie `EquipmentPhotoService.MAX_SURVEY_PHOTOS`).
  */
 export const PHOTO_SURVEY_MAX_FILES = 20;
@@ -48,7 +48,7 @@ export interface PhotoDevice {
   readonly position: string | null;
   readonly explanation?: string | null;
   readonly candidates: readonly PhotoCandidate[];
-  /** Gleiche Geräte nebeneinander (ADR 0124; fehlt in älteren Antworten = 1). */
+  /** Gleiche Geräte nebeneinander (ADR 0125; fehlt in älteren Antworten = 1). */
   readonly count?: number;
   /** Nummern der Fotos dieser Anfrage (ab 1), auf denen das Gerät zu sehen ist, das deutlichste zuerst. */
   readonly photos?: readonly number[];
@@ -193,7 +193,7 @@ function usableWeights(weights: PhotoWeights | null | undefined): PhotoWeights |
 }
 
 /**
- * Werte für ein neues Gerät aus dem Foto (ADR 0124): Anzahl wie erkannt (höchstens `maxQuantity`). Am Gerät abgelesene
+ * Werte für ein neues Gerät aus dem Foto (ADR 0125): Anzahl wie erkannt (höchstens `maxQuantity`). Am Gerät abgelesene
  * Gewichte gehen vor, denn Gerätetypen im Katalog nennen nur übliche Werte; was nicht lesbar war, kommt aus dem
  * Datensatz, außer es widerspricht dem Abgelesenen (kleinstes über größtem Gewicht).
  */
