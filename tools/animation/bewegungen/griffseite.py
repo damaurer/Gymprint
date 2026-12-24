@@ -30,7 +30,6 @@ QUER = 0.5                  # so weit muss die Requisite quer zur Hand liegen, d
 # Übung ohne „a-“: Griffart, wenn die Beschreibung sie nicht mit einem Wort nennt oder sie wechselt (gestreckt, gebeugt)
 FEST = {
     'arnold': (90, 0), 'arnold-shoulder-press': (90, 0), 'kettlebell-arnold-press': (90, 0),
-    'kettlebell-halo-with-overhead-extension': 20,
     'seated-one-arm-cable-pulley-rows': (180, 90), 'kneeling-single-arm-high-pulley-row': (175, 90),
     'shotgun-row': (180, 5), 'ring-support-hold': 70, 'ring-push-up': (65, 90),
     'see-saw-press-alternating-side-press': (147, 92),
@@ -50,7 +49,7 @@ FLAECHE = {
     'clap-push-up': lambda h, sg, t: np.array([0, 0, -1.0]) if h[2] < 0.2 else np.array([sg, 0, 0.0]),
     'cable-iron-cross': lambda h, sg, t: sg * np.cross(h, [0, 1.0, 0]),
 }
-MUSTER = ('horizontal_pull', 'horizontal_press', 'vertical_press')
+MUSTER = ('horizontal_pull', 'horizontal_press', 'vertical_press', 'shoulder_raise', 'mobility')
 MODULE = tuple('ablauf_' + m for m in MUSTER)
 BEREICH = (-20.0, 200.0)    # so weit dreht ein Arm aus dem Untergriff
 
@@ -280,7 +279,9 @@ STUETZ = re.compile(r'push-?up|dips|handstand|hspu|frog|planche|press-up|wall-wa
 FAUST = {'punches'}           # leere, geschlossene Fäuste
 STARR = {'circus-bell'}      # Requisite dreht unterwegs stark: die Hand bleibt trotzdem auf ihrer Seite
 # Die Requisite dreht sich in der Hand, die Hände greifen unterwegs um (haende.py)
-WECHSEL = {'kettlebell-halo', 'kettlebell-halo-with-overhead-extension', 'kneeling-high-pulley-row'}
+WECHSEL = {'kneeling-high-pulley-row'}
+# Arme und Hände sind schon beim Bauen gerichtet (halo.py)
+EIGEN = {'kettlebell-halo', 'kettlebell-halo-with-overhead-extension'}
 
 
 def ringe_haengen(m, r=0.104, teile=32):

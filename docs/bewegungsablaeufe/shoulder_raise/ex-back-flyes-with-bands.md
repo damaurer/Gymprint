@@ -12,11 +12,11 @@ Reverse Flys mit Band: Band vor der Brust mit gestreckten Armen; Arme in ein T a
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Band schulterbreit gefasst, Arme gestreckt waagrecht vor der Brust.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Band schulterbreit im Obergriff gefasst (Handflächen nach unten), Arme gestreckt waagrecht vor der Brust, Hände 141 cm hoch.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Auseinander (0,0–1,0 s):** Band bis an die Brust.
+1. **Auseinander (0,0–1,0 s):** Arme schwenken gestreckt nach außen, bis das Band dicht vor der Brust steht (Arme 7° vor der Schulterlinie).
 2. **Halten (1,0–1,4 s).**
 3. **Zurück (1,4–3,0 s).**
 
@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | vor der Brust, 40 cm | seitlich, 160 cm auseinander | waagrechter Bogen |
+| Hände | vor der Brust, 40 cm | seitlich, 154 cm auseinander | waagrechter Bogen |
 
 ## Bleibt ruhig
 

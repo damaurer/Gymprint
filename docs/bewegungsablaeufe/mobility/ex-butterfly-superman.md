@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Bauchlage, Beine lang; Finger hinter dem Kopf, Ellbogen seitlich am Boden.
+Bauchlage, Beine lang; Blick zum Boden; Finger hinter dem Kopf, Ellbogen seitlich dicht über dem Boden.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 

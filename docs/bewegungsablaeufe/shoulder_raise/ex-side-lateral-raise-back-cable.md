@@ -8,11 +8,11 @@ Seitheben hinter dem Körper am Kabelzug: Seil hinter dem Körper zur fernen Han
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle tief; [Einhandgriff](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle tief (17 cm), 32 cm hinter den Sprunggelenken; [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Wie [Seitheben hinter dem Rücken](ex-behind-the-back-cable-lateral-raise.md).
+Wie [Seitheben hinter dem Rücken](ex-behind-the-back-cable-lateral-raise.md): linke Seite 30 cm neben dem Turm, Handfläche unten zum Oberschenkel, oben zum Boden.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
@@ -24,7 +24,7 @@ Wie [Seitheben hinter dem Rücken](ex-behind-the-back-cable-lateral-raise.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | neben der rechten Hüfte, 85 cm | 138 cm, rechts seitlich | Viertelkreis seitlich |
+| Griff | neben der rechten Hüfte, 86 cm | 138 cm, rechts seitlich | Viertelkreis seitlich |
 
 ## Bleibt ruhig
 

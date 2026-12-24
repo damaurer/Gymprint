@@ -12,23 +12,23 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Wie [Cat-Cow](ex-catcow.md).
+Wie [Cat-Cow](ex-catcow.md): Vierfüßlerstand, Hände unter den Schultern, Knie unter der Hüfte, Arme gestreckt, Rücken gerade.
 
 ## Ablauf (ein Halten 15 s; im Clip 6 s)
 
-1. **Wölben (0,0–1,5 s).**
-2. **Halten (1,5–5,0 s).**
-3. **Lösen (5,0–6,0 s).**
+1. **Wölben (0,0–1,5 s):** Becken rollt ein, der Rücken wölbt sich rund nach oben, das Kinn geht zur Brust; die Hüfte rückt dabei 12 cm nach vorn.
+2. **Halten (1,5–5,0 s):** Dehnung im ganzen Rücken.
+3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rückenmitte | 62 cm | 72 cm | nach oben |
+| Rückenmitte | 62 cm | 73 cm | nach oben |
 
 ## Bleibt ruhig
 
-Hände, Knie.
+Hände, Knie; Arme gestreckt.
 
 ## Nicht zeigen
 

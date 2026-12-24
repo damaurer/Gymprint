@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 80 cm | 141 cm, schräg vorn | Viertelkreis |
+| Hanteln | 84 cm | 141 cm, schräg vorn, Daumen oben | Viertelkreis |
 
 ## Bleibt ruhig
 

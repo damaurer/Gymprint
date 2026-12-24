@@ -8,15 +8,15 @@ Schulter-Außenrotation am Kabelzug: seitlich zur Rolle auf Ellbogenhöhe, Griff
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle 112 cm; [Einhandgriff](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle 115 cm (Höhe des Unterarms); [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Stand mit der linken Seite 50 cm neben dem Turm; rechter Ellbogen 90° an den Rippen, ein gerolltes Handtuch dazwischen; Griff vor dem Bauch (Hand 5 cm vor dem Nabel), Seil waagrecht zum Turm.
+Stand mit der linken Seite 50 cm neben dem Turm; rechter Ellbogen 90° an den Rippen, ein gerolltes Handtuch dazwischen; Griff im Neutralgriff (Daumen oben) auf 115 cm, 5 cm links der Mitte vor dem Bauch, Seil waagrecht zum Turm.
 
 ## Ablauf (eine Wiederholung je Seite 3,2 s)
 
-1. **Nach außen (0,0–1,0 s):** Oberarm dreht in der Schulter 0 → 80° nach außen; Unterarm schwenkt waagrecht von vorn zur Seite; Ellbogen bleibt an den Rippen.
+1. **Nach außen (0,0–1,0 s):** Oberarm dreht in der Schulter 0 → 80° nach außen; Unterarm schwenkt waagrecht von quer vor dem Bauch nach rechts außen; Ellbogen bleibt an den Rippen.
 2. **Halten (1,0–1,4 s).**
 3. **Zurück (1,4–3,2 s).**
 
@@ -24,7 +24,7 @@ Stand mit der linken Seite 50 cm neben dem Turm; rechter Ellbogen 90° an den Ri
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | vor dem Nabel | 30 cm rechts außen | waagrechter Viertelkreis um den Ellbogen |
+| Griff | vor dem Nabel, 115 cm hoch | 35 cm rechts der Mitte | waagrechter Kreisbogen (80°) um den Ellbogen |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Ellbogen löst sich; Rumpf dreht mit.
 
 ## Kamera
 
-Von oben vorn 45°, Höhe 180 cm.
+Von oben vorn, 20° von rechts, Höhe 180 cm (die Befestigung steht links).

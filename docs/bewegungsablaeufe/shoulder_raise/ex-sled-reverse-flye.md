@@ -12,19 +12,19 @@ Reverse Fly am Schlitten: rückwärts zum Schlitten, Gurte in den Händen; mit g
 
 ## Ausgangsposition
 
-Stand mit Blick zum Schlitten, 3 m entfernt; Gurte gespannt, Arme gestreckt vor der Brust.
+Stand mit Blick zum Schlitten, Füße hüftbreit, Zugöse 330 cm vor der Person; Gurte gespannt, Arme fast gestreckt (Ellbogen 10°) waagrecht vor der Brust, Hände 26 cm auseinander, Daumen oben.
 
 ## Ablauf (ein Zug 3,0 s)
 
-1. **Öffnen (0,0–1,0 s):** Arme in ein T; Schlitten rutscht 40 cm heran.
-2. **Zurückführen und zurückgehen (1,0–3,0 s):** Arme vor, zwei Schritte rückwärts, bis die Gurte wieder gespannt sind.
+1. **Öffnen (0,0–1,0 s):** Arme waagrecht in ein T, Handflächen nach vorn; weil die Hände nach hinten und außen gehen, rutscht der Schlitten 65 cm heran.
+2. **Zurückführen und zurückgehen (1,0–3,0 s):** Arme vor, dabei vier kurze Schritte rückwärts (zusammen 65 cm); die Gurte bleiben gespannt, der Schlitten steht. Die Ansicht geht mit der Person mit.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | vor der Brust | seitlich | waagrecht |
-| Schlitten | 3 m | 2,6 m | am Boden |
+| Hände | vor der Brust, 141 cm | seitlich, 141 cm | waagrecht |
+| Zugöse des Schlittens | 330 cm vor der Person | 265 cm | am Boden |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Rudern.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 130 cm.
+Von hinten rechts 45°, Höhe 160 cm.

@@ -12,11 +12,11 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Sitz, Fußsohlen aneinander, Fersen 30 cm vor dem Becken.
+Sitz, Rumpf 22° vorgeneigt (aufrecht reichen die Hände nicht zu den Füßen), Rücken lang; Fußsohlen aneinander, Fersen 30 cm vor dem Becken; Hände um die Füße, Ellbogen leicht gebeugt nach außen.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Füße zur Leiste (15 cm), Oberkörper neigt 15° vor, Knie sinken auf 20 cm.
+1. **Einnehmen (0,0–1,5 s):** Füße zur Leiste (15 cm), Oberkörper neigt sich um weitere 15° auf 37° vor, Knie sinken auf 20 cm.
 2. **Halten (1,5–5,0 s):** Dehnung innen an den Oberschenkeln.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 

@@ -12,7 +12,8 @@ Schulterzucken am Kabelzug: gerade Stange an der tiefen Rolle; Schultern zu den 
 
 ## Ausgangsposition
 
-Stand 20 cm vor dem Turm; Obergriff 50 cm; Stange vor den Oberschenkeln.
+Stand mit Blick zum Turm, Fußspitzen 20 cm davor; Obergriff, Hände 38 cm auseinander (die Stange ist nur 50 cm
+lang); Stange vor den Oberschenkeln.
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
@@ -24,8 +25,8 @@ Stand 20 cm vor dem Turm; Obergriff 50 cm; Stange vor den Oberschenkeln.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 151 cm | senkrecht nach oben |
-| Last | 78 cm | 88 cm | senkrecht |
+| Schultern | 145 cm | 155 cm | senkrecht nach oben |
+| Last | 85 cm | 95 cm | senkrecht |
 
 ## Bleibt ruhig
 
@@ -37,4 +38,4 @@ Kreisen.
 
 ## Kamera
 
-Von vorn rechts 30°, Höhe 140 cm.
+Von rechts, 25° hinten, Höhe 160 cm (vorn verdeckt der Turm die Figur).

@@ -12,11 +12,11 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Rückenlage, linkes Bein gestreckt am Boden; rechter Oberschenkel senkrecht, Knie 90°, Unterschenkel waagrecht (Ferse 48 cm über dem Boden); beide Hände verschränkt hinter dem Oberschenkel.
+Rückenlage, linkes Bein gestreckt am Boden; rechter Oberschenkel senkrecht, Knie 90°, Unterschenkel waagrecht (Ferse 48 cm über dem Boden); beide Hände liegen von außen kommend übereinander hinter dem Oberschenkel, 20 cm über den Hüftgelenken, Handflächen zum Oberschenkel.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Knie streckt von 90° bis etwa 20°, Ferse steigt 48 → 85 cm; Oberschenkel bleibt senkrecht.
+1. **Einnehmen (0,0–1,5 s):** Knie streckt von 90° bis etwa 20°, Ferse steigt 48 → 95 cm; Oberschenkel bleibt senkrecht.
 2. **Halten (1,5–5,0 s):** Spannung hinten im Oberschenkel; Zehen locker zum Gesicht.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 

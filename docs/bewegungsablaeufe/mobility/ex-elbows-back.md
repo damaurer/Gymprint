@@ -12,7 +12,7 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Fingerspitzen an den Schläfen, Ellbogen nach vorn.
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten; Fingerspitzen an den Schläfen, Ellbogen schräg nach vorn außen auf Schulterhöhe.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Ellbogen | vor dem Gesicht | hinter der Kopfebene | Bogen |
+| Ellbogen | 23 cm vor, 39 cm neben der Körpermitte | 13 cm hinter der Körpermitte | Bogen um die Schulter |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Kopf nach vorn.
 
 ## Kamera
 
-Von oben, Höhe 200 cm.
+Von rechts vorn oben, Höhe 200 cm, nah an Kopf und Brust.

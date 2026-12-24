@@ -16,7 +16,7 @@ Sitz aufrecht; Hände hinter dem Kopf verschränkt.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Kinn sinkt zur Brust, Hände ziehen 10° weiter.
+1. **Einnehmen (0,0–1,5 s):** Kinn sinkt zur Brust, Hände ziehen 10° weiter; der Kopf ist am Ende 48° geneigt, die Ellbogen kommen nach vorn unten.
 2. **Halten (1,5–5,0 s):** Dehnung hinten im Nacken.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -36,4 +36,4 @@ Rundrücken.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Von rechts, 10° von vorn, Höhe 120 cm.

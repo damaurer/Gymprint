@@ -12,11 +12,11 @@ Oberkörperdehnung am Stuhl: Hände auf der Stuhllehne, zurücktreten, Oberkörp
 
 ## Ausgangsposition
 
-Stand 100 cm hinter dem Stuhl; Hände auf der Lehne (90 cm).
+Stand hüftbreit 100 cm hinter der Lehne, Beine gestreckt; Rumpf mit geradem Rücken 55° vorgeneigt, weiter reichen die Arme nicht; Hände schulterbreit oben auf der Lehne (90 cm), Finger darüber.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Hüfte nach hinten, Oberkörper sinkt waagrecht, Kopf zwischen den Armen.
+1. **Einnehmen (0,0–1,5 s):** Hüfte 13 cm nach hinten, Oberkörper sinkt bis waagrecht, Kopf zwischen den Armen.
 2. **Halten (1,5–5,0 s):** Dehnung in Schultern und Rücken.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Stand 100 cm hinter dem Stuhl; Hände auf der Lehne (90 cm).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Brust | 130 cm | 90 cm | nach unten |
+| Schultergelenke | 120 cm | 95 cm | nach unten, 7 cm zurück |
 
 ## Bleibt ruhig
 

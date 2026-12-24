@@ -8,7 +8,8 @@ Reverse Fly stehend: zwischen zwei Kabelzügen auf Brusthöhe, linken Griff rech
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen 130 cm.
+[Kabelzug](../geraete/kabelzug.md), Doppelturm, Rollen 130 cm,
+50 cm vor der Schulterlinie; D-Griffe.
 
 ## Ausgangsposition
 
@@ -24,7 +25,7 @@ Wie [Reverse Flys am Kabelzug](ex-cable-rear-delt-fly.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | gekreuzt | seitlich | Halbkreis |
+| Hände | vor der Brust gekreuzt, 141 cm | seitlich, 141 cm | waagrechter Halbkreis |
 
 ## Bleibt ruhig
 
@@ -36,4 +37,4 @@ Ellbogen beugen.
 
 ## Kamera
 
-Von oben hinten 45°, Höhe 190 cm.
+Von rechts hinten 40°, Höhe 220 cm.

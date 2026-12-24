@@ -24,8 +24,8 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultern | 141 cm | 151 cm | senkrecht nach oben |
-| Last | 78 cm | 88 cm | senkrecht |
+| Schultern | 145 cm | 155 cm | senkrecht nach oben |
+| Last | 84 cm | 95 cm | senkrecht |
 
 ## Bleibt ruhig
 

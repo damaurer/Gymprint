@@ -8,15 +8,15 @@ Heben für die hintere Schulter liegend: bäuchlings auf der Flachbank; Arme sei
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md); zwei [Kurzhanteln](../geraete/kurzhantel.md) 4 kg.
+[Flachbank](../geraete/flachbank.md), auf 60 cm erhöht (bei 44 cm lägen die Hanteln am Boden auf); zwei [Kurzhanteln](../geraete/kurzhantel.md) 4 kg.
 
 ## Ausgangsposition
 
-Bauchlage, Kopf über dem Bankende; Arme hängen senkrecht, Hanteln 5 cm über dem Boden.
+Bauchlage, Kopf über dem Bankende; Arme hängen, Ellbogen 15° gebeugt, Handflächen zueinander, Hanteln 5 cm über dem Boden (Griffe 11 cm).
 
 ## Ablauf (eine Wiederholung 3,4 s)
 
-1. **Heben (0,0–1,0 s):** bis 52 cm, seitlich.
+1. **Heben (0,0–1,0 s):** seitlich bis auf Schulterhöhe (Griffe 67 cm), Handflächen nach unten.
 2. **Oben (1,0–1,4 s).**
 3. **Senken (1,4–3,4 s).**
 
@@ -24,7 +24,7 @@ Bauchlage, Kopf über dem Bankende; Arme hängen senkrecht, Hanteln 5 cm über d
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 5 cm | 52 cm | Viertelkreis |
+| Hanteln | Griffe 11 cm | 67 cm, auf Schulterhöhe | Viertelkreis |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Brust hebt.
 
 ## Kamera
 
-Von vorn, Höhe 70 cm.
+Von vorn, 15° von rechts, Höhe 90 cm.

@@ -12,11 +12,11 @@ Schulterzucken sitzend am Kabelruderzug: Arme gestreckt; ohne Beugen die Schulte
 
 ## Ausgangsposition
 
-Sitz, Knie 20°, Füße an den Platten; Rumpf aufrecht; Arme gestreckt, Griff 68 cm, Schultern vorn gelöst.
+Sitz, Knie 20°, Füße an den Platten; Rumpf aufrecht; Arme gestreckt nach vorn unten, V-Griff im Neutralgriff 68 cm hoch, Schultern vorn gelöst (4 cm vor der Ruhelage).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Zurück (0,0–0,8 s):** Schulterblätter 8 cm nach hinten zusammen; Griff 8 cm zum Körper.
+1. **Zurück (0,0–0,8 s):** Schulterblätter 8 cm waagrecht nach hinten zusammen; Griff knapp 8 cm zum Körper.
 2. **Halten (0,8–1,6 s).**
 3. **Vor (1,6–3,0 s).**
 
@@ -24,8 +24,8 @@ Sitz, Knie 20°, Füße an den Platten; Rumpf aufrecht; Arme gestreckt, Griff 68
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 60 cm vor der Brust | 52 cm vor der Brust | waagrecht |
-| Schultern | vorn | 8 cm hinten | waagrecht |
+| Griff | 51 cm vor den Hüftgelenken, 68 cm hoch | 43 cm vor den Hüftgelenken | waagrecht |
+| Schultern | 4 cm vor der Ruhelage | 4 cm dahinter | waagrecht |
 
 ## Bleibt ruhig
 

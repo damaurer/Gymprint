@@ -8,7 +8,7 @@ Heben für die hintere Schulter sitzend vorgebeugt: Brust auf den Oberschenkeln;
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md); zwei [Kurzhanteln](../geraete/kurzhantel.md).
+[Flachbank](../geraete/flachbank.md); zwei [Kurzhanteln](../geraete/kurzhantel.md) 6 kg.
 
 ## Ausgangsposition
 
@@ -24,7 +24,7 @@ Wie [Vorgebeugtes Seitheben](ex-bent-over-lateral-raises.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | hängen 58 cm unter den Schultern (12 cm über dem Boden) | auf Schulterhöhe, seitlich | Viertelkreis seitlich um die Schultern |
+| Hanteln | hängen 60 cm unter den Schultern (9 cm über dem Boden) | auf Schulterhöhe, seitlich | Viertelkreis seitlich um die Schultern |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Aufrichten.
 
 ## Kamera
 
-Von vorn, Höhe 80 cm.
+Von vorn, 18° von rechts, Höhe 95 cm.

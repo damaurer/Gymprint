@@ -8,11 +8,11 @@ Seitheben am Kabelzug hinter dem Rücken: Seil läuft hinter dem Rücken zur fer
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle tief; [Einhandgriff](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle tief (17 cm), 32 cm hinter den Sprunggelenken; [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Stand mit der linken Seite 30 cm neben dem Turm; Seil läuft hinter dem Gesäß zur rechten Hand, die neben der rechten Hüfte liegt.
+Stand mit der linken Seite 30 cm neben dem Turm; Seil läuft von der tiefen Rolle schräg und frei hinter den Oberschenkeln zur rechten Hand, die neben der rechten Hüfte liegt (Arm leicht gebeugt).
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
@@ -24,7 +24,7 @@ Stand mit der linken Seite 30 cm neben dem Turm; Seil läuft hinter dem Gesäß 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | neben der rechten Hüfte, 85 cm | 138 cm, rechts seitlich | Viertelkreis seitlich |
+| Griff | neben der rechten Hüfte, 86 cm | 138 cm, rechts seitlich | Viertelkreis seitlich |
 
 ## Bleibt ruhig
 

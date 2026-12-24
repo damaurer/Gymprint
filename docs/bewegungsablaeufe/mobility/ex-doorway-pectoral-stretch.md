@@ -4,19 +4,19 @@ Slug `ex-doorway-pectoral-stretch` · Doorway Pectoral Stretch · Muster `mobili
 
 ## Kurzbild
 
-Brustdehnung im Türrahmen: linker Unterarm senkrecht am Rahmen, Ellbogen auf Kopfhöhe; Schritt vor, bis vorn an der Brust Zug entsteht.
+Brustdehnung im Türrahmen: linker Unterarm senkrecht am Rahmen, Ellbogen auf Schulterhöhe; Schritt vor, bis vorn an der Brust Zug entsteht.
 
 ## Gerät und Aufbau
 
-Türrahmen.
+Türrahmen, 95 cm breit.
 
 ## Ausgangsposition
 
-Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten im Türrahmen; linker Oberarm waagrecht seitlich, Ellbogen 90°, Unterarm senkrecht am Rahmen (Ellbogen 150 cm).
+Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern unten im Türrahmen; linker Oberarm waagrecht seitlich, Ellbogen knapp 90°, Unterarm senkrecht mit der Handfläche nach vorn hinten am linken Pfosten (Ellbogen 147 cm); rechter Arm hängt.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** linker Fuß 40 cm vor; Oberkörper schiebt sich 15 cm durch den Rahmen nach vorn, dreht 10° nach rechts.
+1. **Einnehmen (0,0–1,5 s):** linker Fuß 40 cm vor; Oberkörper schiebt sich 15 cm durch den Rahmen nach vorn, dreht 10° nach rechts, die Schultern sinken dabei von 144 auf 140 cm.
 2. **Halten (1,5–5,0 s):** Dehnung in Brust und vorderer Schulter.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -36,4 +36,4 @@ Hohlkreuz.
 
 ## Kamera
 
-Von oben schräg, Höhe 190 cm.
+Von rechts vorn (60° zur Seite), Höhe 190 cm.

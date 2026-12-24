@@ -4,7 +4,7 @@ Slug `ex-dumbbell-lying-pronation` · Dumbbell Lying Pronation · Muster `should
 
 ## Kurzbild
 
-Außenrotation in Bauchlage: bäuchlings auf der Flachbank, rechter Oberarm seitlich waagrecht auf der Bank, Ellbogen 90°, Unterarm hängt; Unterarm nach vorn oben drehen, bis waagrecht.
+Außenrotation in Bauchlage: bäuchlings auf der Flachbank, rechter Oberarm seitlich waagrecht neben der Bank, Ellbogen 90°, Unterarm hängt; Unterarm nach vorn oben drehen, bis waagrecht.
 
 ## Gerät und Aufbau
 
@@ -12,11 +12,11 @@ Außenrotation in Bauchlage: bäuchlings auf der Flachbank, rechter Oberarm seit
 
 ## Ausgangsposition
 
-Bauchlage, Kopf zur Seite; rechter Oberarm liegt seitlich 90° abgespreizt auf dem Bankrand, Ellbogen am Rand, Unterarm hängt senkrecht, Hantel 20 cm über dem Boden.
+Bauchlage, Kopf ragt über das Polsterende, linke Hand außen am vorderen Bankbein; rechter Oberarm 90° abgespreizt frei waagrecht neben der Bank (Ellbogen 30 cm neben dem Schultergelenk), Unterarm hängt senkrecht, Hantel quer im Obergriff, Griff 23 cm über dem Boden.
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
-1. **Heben (0,0–1,0 s):** Oberarm dreht nach außen; Unterarm schwenkt nach vorn oben 0 → 90° bis waagrecht (Hantel 44 cm).
+1. **Heben (0,0–1,0 s):** Oberarm dreht nach außen; Unterarm schwenkt nach vorn oben 0 → 90° bis waagrecht (Hantel 55 cm, Handfläche nach unten).
 2. **Oben (1,0–1,4 s).**
 3. **Senken (1,4–3,4 s).**
 
@@ -24,16 +24,16 @@ Bauchlage, Kopf zur Seite; rechter Oberarm liegt seitlich 90° abgespreizt auf d
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 20 cm | 44 cm, vor dem Ellbogen | Viertelkreis um den Ellbogen |
+| Hantel | 23 cm | 55 cm, vor dem Ellbogen | Viertelkreis um den Ellbogen |
 
 ## Bleibt ruhig
 
-Oberarm auf der Bank.
+Oberarm waagrecht auf Schulterhöhe.
 
 ## Nicht zeigen
 
-Ellbogen rutscht.
+Ellbogen sinkt oder rutscht.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 60 cm.
+Von vorn rechts 35° aus der Seite, Höhe 90 cm.

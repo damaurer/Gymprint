@@ -12,7 +12,7 @@ Seitheben vor dem Körper am Kabelzug: Seil läuft vor dem Körper zur fernen Ha
 
 ## Ausgangsposition
 
-Wie [Seitheben am Kabelzug](ex-cable-lateral.md).
+Wie [Seitheben am Kabelzug](ex-cable-lateral.md): linke Seite 40 cm neben dem Turm, linke Hand am senkrechten Haltegriff der Turmsäule (118 cm).
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
@@ -24,7 +24,7 @@ Wie [Seitheben am Kabelzug](ex-cable-lateral.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 20 cm vor der linken Hüfte, 85 cm | 138 cm, rechts seitlich | Bogen quer vor dem Körper nach außen oben |
+| Griff | 17 cm vor der linken Hüfte, 92 cm | 138 cm, rechts seitlich | Bogen quer vor dem Körper nach außen oben |
 
 ## Bleibt ruhig
 

@@ -17,7 +17,8 @@ ABLAUF = ['ablauf_hip_abduction', 'ablauf_hip_adduction', 'ablauf_knee_extension
           'ablauf_chest_fly', 'ablauf_carry', 'ablauf_anti_extension', 'ablauf_anti_rotation', 'ablauf_lunge',
           'ablauf_sprint', 'ablauf_rotation', 'ablauf_cardio', 'ablauf_jump', 'ablauf_olympic', 'ablauf_squat',
           'ablauf_core_flexion', 'ablauf_core_flexion2', 'ablauf_hinge',
-          'ablauf_horizontal_pull', 'ablauf_horizontal_press', 'ablauf_vertical_press']
+          'ablauf_horizontal_pull', 'ablauf_horizontal_press', 'ablauf_vertical_press',
+          'ablauf_shoulder_raise', 'ablauf_mobility']
 
 
 def soll_pruefen(mid, m, soll):
@@ -38,6 +39,15 @@ def soll_pruefen(mid, m, soll):
     return fehler
 
 
+def spec_posen(spec, poses):
+    """Texte der Spezifikation an vorhandene Posen: Bei dichten Zwischenposen fehlt oft genau das genannte Bild, dann das nächste."""
+    def nahe(k):
+        zahl = lambda p: int(p[1:]) if p[1:].isdigit() else 0
+        gleich = [p for p in poses if p[0] == k[0]]
+        return k if k in poses or not gleich else min(gleich, key=lambda p: abs(zahl(p) - (zahl(k) or 999)))
+    return {**spec, 'pose': {nahe(k): v for k, v in spec['pose'].items()}} if 'pose' in spec else spec
+
+
 def motions(only=None):
     out = {}
     fehler = []
@@ -49,7 +59,7 @@ def motions(only=None):
                 raise SystemExit(f'{mid} doppelt')
             if mid not in spec:
                 raise SystemExit(f'{mid}: Spezifikation fehlt')
-            if name in griffseite.MODULE:
+            if name in griffseite.MODULE and mid[2:] not in griffseite.EIGEN:
                 m, _ = griffseite.richten(mid, m)
             if m.get('ground') == 'none':  # ohne Bodenkorrektur: Füße und Hände nie unter den Boden
                 # "knoechel": kleinste Höhe von Sprung- und Zehengelenk, wenn nicht die Sohle, sondern die Ferse aufliegt
@@ -65,7 +75,9 @@ def motions(only=None):
                 fehler += soll_pruefen(mid, m, module.SOLL[mid])
             if name in handrichtung.MODULE:  # ältere Muster: Hände und Arme gegen die Griffart, Fluss, Sohle, Bildausschnitt
                 m = feinschliff.schleifen(mid, handrichtung.richten(mid, feinschliff.zwischenposen(mid, m))[0])
-            out[mid] = {**m, 'spec': spec[mid]}
+            if name in griffseite.MODULE and len(m['poses']) > feinschliff.DICHT:
+                m = {**m, 'standbild': min(feinschliff.standbild(m), sum(s[2] for s in m['seq']) - 1)}  # dichte Zwischenposen: weiteste Pose statt fast der Ausgangslage
+            out[mid] = {**m, 'spec': spec_posen(spec[mid], m['poses'])}
     if fehler:
         raise SystemExit('Abweichung von der Beschreibung:\n' + '\n'.join(fehler))
     return out

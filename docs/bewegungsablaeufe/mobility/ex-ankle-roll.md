@@ -8,16 +8,16 @@ Fußgelenkrollen: am Boden oder auf dem Stuhl sitzen, Bein über das Knie gelegt
 
 ## Gerät und Aufbau
 
-Ohne Gerät.
+[Stuhl](../geraete/kleingeraete.md), Sitz 45 cm.
 
 ## Ausgangsposition
 
-Sitz; rechter Knöchel über dem linken Knie, Fuß frei.
+Aufrechter Sitz auf dem Stuhl, linker Fuß flach; rechter Knöchel über dem linken Knie, Fuß frei. Rechte Hand auf dem rechten Knie, linke Hand hält den Unterschenkel.
 
 ## Ablauf (ein Durchgang 6,0 s)
 
-1. **Kreise rechtsherum (0,0–3,0 s):** 2 große Kreise: Zehen hoch, außen, unten, innen.
-2. **Linksherum (3,0–6,0 s).**
+1. **Kreise rechtsherum (0,0–3,0 s):** 2 große Kreise: Zehen hoch (zum Schienbein), außen, unten, innen.
+2. **Linksherum (3,0–6,0 s):** 2 Kreise in Gegenrichtung.
 
 ## Wege
 
@@ -35,4 +35,4 @@ Kreisen aus dem Knie.
 
 ## Kamera
 
-Von vorn, Höhe 60 cm.
+Von vorn, 20° von links, Höhe 95 cm.

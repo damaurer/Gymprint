@@ -8,11 +8,12 @@ Innenrotation am Kabelzug: Griff in der nahen Hand, Ellbogen 90° an der Seite; 
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle 112 cm; [Einhandgriff](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle 115 cm (Höhe des Unterarms); [Einhandgriff](../geraete/kabelzug.md).
 
 ## Ausgangsposition
 
-Wie [Schulter-Innenrotation am Kabelzug](ex-shoulder-internal-rotation-cable.md).
+Wie [Schulter-Innenrotation am Kabelzug](ex-shoulder-internal-rotation-cable.md), Unterarm auf Höhe des Seils (115 cm) und
+45° nach außen gedreht.
 
 ## Ablauf (eine Wiederholung je Seite 3,2 s)
 
@@ -24,7 +25,7 @@ Wie [Schulter-Innenrotation am Kabelzug](ex-shoulder-internal-rotation-cable.md)
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | außen | vor dem Bauch | waagrechter Viertelkreis |
+| Griff | 25 cm außen neben der Schulter | vor dem Bauch, 6 cm links der Mitte | waagrechter Viertelkreis um den Ellbogen |
 
 ## Bleibt ruhig
 

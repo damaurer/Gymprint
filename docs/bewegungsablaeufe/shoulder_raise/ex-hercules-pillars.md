@@ -12,18 +12,18 @@ Herkules-Säulen: zwischen zwei Rollen unter Schulterhöhe, Griffe in den Hände
 
 ## Ausgangsposition
 
-Stand mittig; Arme gestreckt 45° seitlich abgespreizt, Hände 110 cm, Seile gespannt nach außen.
+Stand mittig; Arme gestreckt 45° seitlich abgespreizt, Hände 100 cm (bei 45° und gestrecktem Arm), Handflächen zum Körper, Seile gespannt nach außen.
 
 ## Ablauf (ein Halten 30 s; im Clip 5 s)
 
-1. **Spannung aufbauen (0,0–1,0 s).**
+1. **Spannung aufbauen (0,0–1,0 s):** Schultern nach unten, die Arme ziehen die letzten 3° gegen den Zug auf 45°.
 2. **Halten (1,0–5,0 s):** Arme bleiben im selben Winkel.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 110 cm, 45° seitlich | gleich | ruhig |
+| Hände | 100 cm, 45° seitlich | gleich | ruhig |
 
 ## Bleibt ruhig
 

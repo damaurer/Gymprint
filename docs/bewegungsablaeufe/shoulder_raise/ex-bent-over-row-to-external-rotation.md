@@ -12,7 +12,8 @@ Stuhl als Stütze; ohne Gewicht oder leichte Kurzhanteln.
 
 ## Ausgangsposition
 
-Stand, Knie 20°; Oberkörper waagrecht, Stirn auf der Lehne (100 cm); Arme hängen.
+Stand, Knie 20°; Oberkörper 77° vor (fast waagrecht), Stirn auf der Lehne (90 cm); Arme hängen, Handflächen nach
+hinten.
 
 ## Ablauf (eine Wiederholung 4,4 s)
 
@@ -25,7 +26,7 @@ Stand, Knie 20°; Oberkörper waagrecht, Stirn auf der Lehne (100 cm); Arme hän
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | hängen 45 cm | vor dem Kopf, 100 cm | senkrecht hoch, dann Viertelkreis nach vorn |
+| Hände | hängen 37 cm | neben dem Kopf, 99 cm (nach dem Rudern 67 cm) | senkrecht hoch, dann Viertelkreis nach vorn |
 
 ## Bleibt ruhig
 

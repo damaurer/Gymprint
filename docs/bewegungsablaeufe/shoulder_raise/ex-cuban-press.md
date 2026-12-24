@@ -16,8 +16,8 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 ## Ablauf (eine Wiederholung 6,0 s)
 
-1. **Rudern (0,0–1,0 s):** Ellbogen seitlich auf Schulterhöhe, Hände hängen unter den Ellbogen (120 cm).
-2. **Drehen (1,0–2,0 s):** Unterarme drehen nach oben, bis sie senkrecht stehen (Hanteln 165 cm).
+1. **Rudern (0,0–1,0 s):** Ellbogen seitlich auf Schulterhöhe, Hände hängen senkrecht unter den Ellbogen (113 cm).
+2. **Drehen (1,0–2,0 s):** Unterarme drehen nach oben, bis sie senkrecht stehen (Hanteln 177 cm).
 3. **Drücken (2,0–3,0 s):** Hanteln über den Kopf (205 cm).
 4. **Zurück (3,0–6,0 s):** senken, zurückdrehen, Arme senken.
 
@@ -25,7 +25,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hanteln | 78 cm | 203 cm | hoch, Viertelkreis nach oben, senkrecht |
+| Hanteln | 88 cm, 20 cm vor dem Körper | 205 cm | hoch, Viertelkreis nach oben, senkrecht |
 
 ## Bleibt ruhig
 

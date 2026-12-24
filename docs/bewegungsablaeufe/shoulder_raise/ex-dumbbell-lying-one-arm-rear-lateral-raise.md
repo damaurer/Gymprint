@@ -8,11 +8,11 @@ Einarmiges Seitheben liegend für die hintere Schulter: bäuchlings auf der Flac
 
 ## Gerät und Aufbau
 
-[Flachbank](../geraete/flachbank.md); eine [Kurzhantel](../geraete/kurzhantel.md).
+[Flachbank](../geraete/flachbank.md), auf 60 cm erhöht (bei 44 cm läge die Hantel am Boden auf); eine [Kurzhantel](../geraete/kurzhantel.md).
 
 ## Ausgangsposition
 
-Bauchlage; linke Hand am Bankbein; rechter Arm hängt, Hantel 5 cm über dem Boden.
+Bauchlage, Kopf ragt über das Polsterende; linke Hand außen am vorderen Bankbein; rechter Arm hängt, Ellbogen 15° gebeugt, Handfläche zur Bank, Hantelkopf 5 cm über dem Boden (Griff 11 cm).
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
@@ -24,7 +24,7 @@ Bauchlage; linke Hand am Bankbein; rechter Arm hängt, Hantel 5 cm über dem Bod
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hantel | 5 cm | 52 cm | Viertelkreis |
+| Hantel | Griff 11 cm | 67 cm, auf Schulterhöhe, Handfläche nach unten | Viertelkreis |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Rumpf dreht.
 
 ## Kamera
 
-Von vorn, Höhe 70 cm.
+Von vorn, Höhe 90 cm.

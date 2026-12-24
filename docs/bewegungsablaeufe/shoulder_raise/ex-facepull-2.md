@@ -16,7 +16,7 @@ Wie [Face Pulls](ex-facepull.md).
 
 ## Ablauf (eine Wiederholung 3,2 s)
 
-1. **Ziehen (0,0–1,0 s):** Seil zum Gesicht, Ellbogen hoch und weit außen; am Ende drehen die Unterarme nach oben hinten (Außenrotation), Fäuste neben den Ohren.
+1. **Ziehen (0,0–1,0 s):** Seil zum Gesicht, Ellbogen hoch und weit außen; am Ende drehen die Unterarme nach oben (Außenrotation), Fäuste neben den Ohren, Handflächen zueinander, Daumen nach hinten. Das Seil läuft vor dem Helm.
 2. **Halten (1,0–1,4 s):** Schulterblätter zusammen.
 3. **Zurück (1,4–3,2 s):** bis die Arme gestreckt sind.
 
@@ -24,8 +24,8 @@ Wie [Face Pulls](ex-facepull.md).
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Seilenden | 170 cm, 80 cm vor dem Gesicht | neben den Ohren, 50 cm auseinander | waagrecht zum Gesicht, Enden gehen auseinander |
-| Ellbogen | vorn | seitlich auf Schulterhöhe, hinter der Körperebene | Bogen nach außen hinten |
+| Seilenden | 170 cm, 54 cm vor den Schultern (weiter reichen die gestreckten Arme nicht), 11 cm auseinander | 170 cm, neben den Ohren, 50 cm auseinander | waagrecht zum Gesicht, Enden gehen auseinander |
+| Ellbogen | vorn | seitlich auf Schulterhöhe, knapp 10 cm hinter der Körperebene | Bogen nach außen hinten |
 
 ## Bleibt ruhig
 

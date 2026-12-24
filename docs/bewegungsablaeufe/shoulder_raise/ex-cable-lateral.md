@@ -12,7 +12,8 @@ Seitheben am Kabelzug: seitlich zur tiefen Rolle, Griff in der fernen Hand; Arm 
 
 ## Ausgangsposition
 
-Stand mit der linken Seite 40 cm neben dem Turm; rechte Hand hält den Griff vor der linken Hüfte; Seil läuft vor dem Körper; linke Hand am Turm.
+Stand mit der linken Seite 40 cm neben dem Turm; rechte Hand hält den Griff vor der linken Hüfte; Seil läuft vor dem Körper; linke Hand am senkrechten Haltegriff
+der Turmsäule (118 cm).
 
 ## Ablauf (eine Wiederholung je Seite 3,4 s)
 
@@ -24,7 +25,7 @@ Stand mit der linken Seite 40 cm neben dem Turm; rechte Hand hält den Griff vor
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Griff | 20 cm vor der linken Hüfte, 85 cm | 138 cm, rechts seitlich | Bogen quer vor dem Körper nach außen oben |
+| Griff | 17 cm vor der linken Hüfte, 92 cm | 138 cm, rechts seitlich | Bogen quer vor dem Körper nach außen oben |
 
 ## Bleibt ruhig
 

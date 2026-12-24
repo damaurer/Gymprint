@@ -12,11 +12,11 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Füße 45 cm, Zehen 20° außen.
+Stand, Fersen 45 cm auseinander, Zehen 20° außen; Hände vor der Brust aneinander.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Hocke: Gesäß 30 cm, Knie über den Zehen, Ellbogen drücken innen gegen die Knie, Hände vor der Brust.
+1. **Einnehmen (0,0–1,5 s):** Hocke: Hüftgelenke 33 cm hoch, Rumpf 30° vorgeneigt, Knie über den Zehen, Ellbogen drücken innen gegen die Knie, Hände vor der Brust.
 2. **Halten (1,5–5,0 s):** Beweglichkeit in Hüfte und Sprunggelenk.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Stand, Füße 45 cm, Zehen 20° außen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | 90 cm | 30 cm | senkrecht |
+| Hüftgelenke | 90 cm | 33 cm | senkrecht, 15 cm nach hinten |
 
 ## Bleibt ruhig
 

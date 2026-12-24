@@ -8,7 +8,7 @@ Trap-3-Raise: vorgebeugt, eine Hand auf dem Knie; den gestreckten Arm mit dem Da
 
 ## Gerät und Aufbau
 
-Ohne Gerät oder leichte [Kurzhantel](../geraete/kurzhantel.md).
+Leichte [Kurzhantel](../geraete/kurzhantel.md) 2 kg (auch ohne Gerät möglich).
 
 ## Ausgangsposition
 
@@ -36,4 +36,4 @@ Schulter zieht zum Ohr.
 
 ## Kamera
 
-Von vorn rechts 45°, Höhe 100 cm.
+Profil von rechts, Höhe 125 cm (von vorn rechts käme der Arm genau auf die Kamera zu).

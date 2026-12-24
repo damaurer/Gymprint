@@ -12,19 +12,19 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Knie 20°; Oberkörper waagrecht; Arme hängen, Daumen vorn.
+Stand hüftbreit, Knie 20°; Oberkörper waagrecht (88°, Schultergelenke 87 cm); Arme hängen gestreckt, Hände 26 cm hoch, Daumen vorn, Handflächen zueinander.
 
-## Ablauf (ein Durchgang 7,2 s)
+## Ablauf (ein Durchgang 6,0 s)
 
-1. **Y (0,0–2,4 s):** Arme nach vorn oben außen bis in Rumpflinie, zurück.
-2. **T (2,4–4,8 s):** seitlich bis waagrecht, zurück.
-3. **W (4,8–7,2 s):** Ellbogen 90° seitlich nach hinten oben, Hände neben den Schultern, zurück.
+1. **Y (0,0–2,0 s):** Arme gestreckt nach vorn oben und 30° nach außen bis in Rumpflinie, Daumen drehen zur Decke; kurz halten, zurück.
+2. **T (2,0–4,0 s):** gestreckt seitlich bis waagrecht, Daumen zur Decke; kurz halten, zurück.
+3. **W (4,0–6,0 s):** Ellbogen 90° seitlich nach hinten oben, Hände neben den Schultern (92 cm), Daumen zur Decke; kurz halten, zurück.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | hängen | Y vor dem Kopf / T seitlich / W neben den Schultern | drei Bögen |
+| Hände | hängen, 26 cm | Y vor dem Kopf 89 cm / T seitlich 89 cm / W neben den Schultern 92 cm | drei Bögen |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Schwung.
 
 ## Kamera
 
-Von vorn rechts 45°, Höhe 100 cm.
+Von vorn rechts 35°, Höhe 245 cm (von schräg oben sind die Buchstaben zu erkennen).
