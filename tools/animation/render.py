@@ -169,6 +169,7 @@ cam.location = cp; cam.rotation_euler = (tgt - cp).to_track_quat('-Z', 'Y').to_e
 
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
 sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4
+sc.cycles.denoising_prefilter = 'FAST'  # ein Drittel schneller je Bild als 'ACCURATE', am Clip nicht zu sehen
 sc.render.use_persistent_data = True  # Geometrie bleibt zwischen Renderings mit nur anderen Materialien
 sc.render.resolution_x = RES; sc.render.resolution_y = RES
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
