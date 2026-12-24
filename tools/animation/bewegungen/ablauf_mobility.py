@@ -7617,3 +7617,34 @@ aok_mv('ex-side-neck-stretch', _H3190,
        seq_of(_H3190_KEYS), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.40], 'lens': 60},
        soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}})
 M['a-side-neck-stretch'].update(cam=[0.0, -3.2, 1.60], target=[-0.08, 0.0, 1.46], lens=62)
+
+
+# ---------- #3191 Seitdehnung ----------
+# Stand, rechte Hand am Beckenkamm. Der linke Arm schwenkt seitlich über den Kopf, der Oberkörper neigt sich 25° nach rechts
+# (Lende, Brust, obere Brust; die Schulterlinie steht mit der gehobenen linken Schulter 31° schräg); das Becken bleibt gerade. Der Arm bleibt gestreckt neben dem Helm.
+def h3191_pose(e, w=26.0, kopf=10.0):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = SR['srh_stand']()
+    H = np.array(joint(p, 'thighR'))
+    for i in range(3):
+        p = turn(p, H3123_OBEN[i:], -(10.0, 9.0, 6.0)[i] * e, 'y')
+    p = turn(p, ['neck', 'head'], -kopf * e, 'y')                    # der Helm macht dem gestreckten Arm Platz
+    p = aok_arm(p, 'R', H + np.array([-0.075, -0.045, 0.10]), (0.45, -0.75, -0.45), (0.85, 0.5, 0.0), (-1.0, 0.45, 0.0))
+    q = turn(p, ['clavL'], -12.0, 'y')
+    d = np.array([-math.sin(math.radians(w)), 0.0, math.cos(math.radians(w))])
+    lang = CX['_blen']('upperarmL') + CX['_blen']('forearmL') + 0.45 * CX['_blen']('handL') - 0.002
+    return h3152_arm(p, 'L', e, np.array(joint(q, 'upperarmL')) + lang * d, d, (-math.cos(math.radians(w)), 0.0, -math.sin(math.radians(w))),
+                     (1.0, 0.2, 0.2), heben=12.0)
+
+
+_H3191, _H3191_KEYS = mob_halten(h3191_pose)
+aok_mv('ex-side-stretch', _H3191,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; rechte Hand in der Hüfte, linker Arm hängt.',
+        {'U21': 'Der linke Arm schwenkt gestreckt seitlich über den Kopf, der Oberkörper neigt sich nach rechts.',
+         'O': 'Oberkörper 25° nach rechts geneigt, linke Hand über dem Kopf; halten, Dehnung links an der Rumpfseite.',
+         'D132': 'Aufrichten, der Arm geht im Bogen zurück.'},
+        'Becken gerade.', 'Vorbeugen.'),
+       seq_of(_H3191_KEYS), {'cam': [0.0, -3.9, 1.4], 'target': [0.0, 0.0, 1.08], 'lens': 40},
+       soll={'A': {'rumpf': (0, 3)}, 'O': {'schultern_quer': (-31, 2), 'becken_quer': (0, 1), 'ellbogenL': (10, 3)}})
