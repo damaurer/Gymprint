@@ -5703,3 +5703,56 @@ aok_mv('ex-one-knee-to-chest', _H3150,
         'Linkes Bein gestreckt am Boden, Kopf liegt.', 'Kopf hebt.'),
        seq_of(_H3150_KEYS), {'cam': [-3.2, -0.8, 0.75], 'target': [0.0, -0.05, 0.22], 'lens': 32},
        props=[G.matte((0.0, 0.0), 'y')], soll={'A': {'knieR': (0, 4), 'knieL': (0, 4)}, 'O': {'knieL': (0, 4)}})
+
+
+# ---------- #3151 Open Book im Halbkniestand ----------
+# Halbkniestand wie #3107, die Wand steht rechts. Der linke Arm schwenkt gestreckt waagrecht nach links hinten, der Brustkorb
+# dreht 70° mit (Lende ein Drittel, Brust zwei Drittel), das Becken bleibt; der Blick folgt der Hand.
+H3151_OBEN = ['upperchest', 'neck', 'head', 'clavL', 'clavR']
+
+
+def h3151_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = h3107_pose(0.0)
+    w = 70.0 * e
+    p = turn(turn(turn(p, ['spine'], w / 3, 'z'), ['chest'], 2 * w / 3, 'z'), H3151_OBEN, w, 'z')
+    p = turn(p, ['head'], 12.0 * e, 'z')
+    z = joint(h3107_pose(0.0), 'upperarmL')[2]
+    lang = CX['_blen']('upperarmL') + CX['_blen']('forearmL') - 1e-4
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        x0 = sx * 0.016                                               # Handflächen aneinander
+        a = math.asin((x0 - joint(h3107_pose(0.0), 'upperarm' + sd)[0]) / lang)
+        if sd == 'L':
+            a += (math.radians(160.0) - a) * e
+        dz = z - S[2]
+        q = math.sqrt(lang * lang - dz * dz)
+        d = np.array([math.sin(a) * q, -math.cos(a) * q, dz]) / lang
+        h = np.array([math.sin(a * (sd == 'L') * e), -math.cos(a * (sd == 'L') * e), 0.0])
+        p = aok_arm(p, sd, S + lang * d, h, (-sx * math.cos(a), -sx * math.sin(a), 0.0), (sx * 0.3, 0.0, -1.0), bis=0.0)
+    return p
+
+
+def h3151_keys():
+    """Öffnen bis 2 s, Halten bis 3 s, Schließen bis 5 s."""
+    def weich(f):
+        return 0.5 - 0.5 * math.cos(math.pi * f / 48)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, h3151_pose(weich(f))) for f in range(0, 48, 6)]
+    keys += [(48, 'O', h3151_pose(1.0)), (72, 'O2', h3151_pose(1.0))]
+    return timed(keys + [(72 + f, 'D%d' % (72 + f), h3151_pose(1 - weich(f))) for f in range(6, 48, 6)], 120)
+
+
+_H3151, _H3151_KEYS = h3151_keys()
+aok_mv('ex-open-book', _H3151,
+       ('Halbkniestand mit der rechten Seite zur Wand: rechtes Knie auf der Matte, linker Fuß flach davor; beide Arme '
+        'gestreckt auf Schulterhöhe nach vorn (101 cm), Handflächen aneinander.',
+        {'U24': 'Der linke Arm schwenkt waagrecht nach links außen, Brustkorb und Blick folgen.',
+         'O': 'Brustkorb 70° aufgedreht, linke Hand hinten links auf Schulterhöhe; kurz halten.',
+         'D96': 'Im selben Bogen zurück, bis die Handflächen wieder aneinander liegen.'},
+        'Becken, Knie, rechter Arm zeigt nach vorn.', 'Becken dreht mit.'),
+       seq_of(_H3151_KEYS), {'cam': [1.0, -1.9, 2.55], 'target': [0.05, -0.05, 0.65], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.0), 'y'), G.quader(-0.45, -0.35, -1.0, 1.0, 0.0, 2.0, '#5A6070')],
+       soll={'A': {'knieL': (90, 4), 'ellbogenL': (0, 3), 'ellbogenR': (0, 3)}, 'O': {'ellbogenL': (0, 3), 'ellbogenR': (0, 3)},
+             'Weg': {'hueftR': ('A', 'O', (0, 0, 0)), 'hueftL': ('A', 'O', (0, 0, 0))}})
