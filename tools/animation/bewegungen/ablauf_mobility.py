@@ -2069,3 +2069,48 @@ aok_mv('ex-cobra-stretch', _COB,
         'Becken und Beine am Boden, Hände.', 'Schultern zu den Ohren.'),
        seq_of(_COB_SEQ), {'cam': [-3.3, 0.0, 0.45], 'target': [0.0, 0.0, 0.30], 'lens': 32}, ground='floor',
        props=[G.matte((0.0, 0.32), 'y')], soll={'O': {'ellbogenR': (15, 3), 'ellbogenL': (15, 6)}})
+
+
+# ---------- #3073 Couch Stretch ----------
+# Halbkniestand vor der quer stehenden Flachbank: rechtes Knie auf dem 5-cm-Kissen, Unterschenkel fast senkrecht vor der
+# Bankkante, Spann auf dem Polster; linker Fuß 60 cm vor dem Knie. Der Rumpf richtet sich auf, die Hüfte schiebt 5 cm vor;
+# die Hände bleiben auf dem linken Knie.
+COU_KNIE = (-0.09, 0.0, 0.105)
+COU_FUSS = 0.485                                 # rechtes Sprunggelenk: Spann auf dem Polster (44 cm)
+
+
+def cou_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    lean, hy = 41.0 * (1.0 - e), -0.15 - 0.05 * e
+    hz = COU_KNIE[2] + math.sqrt(CX['_blen']('thighR') ** 2 - hy * hy)
+    p = CX['body']((0.0, hy, hz), lean, head=0.35 * lean)
+    H = np.array(joint(p, 'thighR'))
+    fuss = [COU_KNIE[0], math.sqrt(CX['_blen']('shinR') ** 2 - (COU_FUSS - COU_KNIE[2]) ** 2), COU_FUSS]
+    p = aok_bein(p, 'R', fuss, (0.0, -1.0, -0.5))
+    p = mob_fuss(p, 'R', [0.0, 1.0, -0.10], [0.0, 0.1, 1.0])
+    p = aok_bein(p, 'L', [0.10, -0.57, 0.088], (0.0, -1.0, 0.4))
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    K, H = np.array(joint(p, 'shinL')), np.array(joint(p, 'thighL'))
+    t = (K - H) / np.linalg.norm(K - H)
+    oben = np.cross([1.0, 0, 0], t)
+    oben = oben if oben[2] > 0 else -oben
+    for sd, sx, l in (('L', 1, 0.045), ('R', -1, 0.140)):   # hintereinander auf dem Knie
+        p = aok_arm(p, sd, K - l * t + 0.074 * oben + np.array([sx * 0.012, 0, 0]), t * 0.9 - 0.2 * oben + np.array([-sx * 0.35, 0, 0]),
+                    -oben, (sx * 1.0, 0.4, -0.3))
+    return p
+
+
+_COU, _COU_SEQ = aok_halten(cou_pose)
+aok_mv('ex-couch-stretch', _COU,
+       ('Halbkniestand mit dem Rücken zur Bank: rechtes Knie auf dem Kissen, Unterschenkel steil an der Bank, Spann auf dem '
+        'Polster; linker Fuß flach 60 cm davor, Knie 90°; Rumpf 41° vorgeneigt, Hände auf dem linken Knie.',
+        {'U18': 'Der Oberkörper richtet sich auf, die Hüfte schiebt nach vorn.',
+         'O': 'Rumpf senkrecht, Gesäß rechts fest; halten, Dehnung vorn an Oberschenkel und Hüfte.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Becken gerade, beide Füße, rechtes Knie.', 'Hohlkreuz.'),
+       seq_of(_COU_SEQ), {'cam': [-3.2, -0.25, 0.80], 'target': [0.0, -0.2, 0.60], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=G.flachbank(0.0, 0.10 + 0.145, laengs='x')
+       + [G.quader(COU_KNIE[0] - 0.17, COU_KNIE[0] + 0.11, -0.13, 0.09, 0.0, 0.05, '#5A6070')],
+       soll={'A': {'rumpf': (41, 3), 'knieL': (90, 6)}, 'O': {'rumpf': (0, 3)},
+             'Weg': {'hueftR': ('A', 'O', (None, 5, None))}})
