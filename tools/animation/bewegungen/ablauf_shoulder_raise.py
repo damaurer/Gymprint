@@ -2387,3 +2387,46 @@ mv('ex-forward-shoulder-rotation', _FSR,
     'Rumpf schwingt.'),
    seq_of(_FSR_KEYS), {'cam': [-3.2, -0.4, 1.40], 'target': [0.0, -0.05, 1.15], 'lens': 40},
    soll={'K12': {'ellbogenL': (152, 4), 'ellbogenR': (152, 4)}, 'K36': {'ellbogenL': (149, 4), 'ellbogenR': (149, 4)}})
+
+
+# ---------- #3281 Frontheben am Kabelzug ----------
+# Stand wie #3249 (Rücken 40 cm vor dem Turm, Blick nach −x, Füße 35 cm). Nur der rechte Arm: Einhandgriff im Obergriff
+# vor dem Schritt (Griff 88 cm), das Seil läuft zwischen den Beinen; Arm fast gestreckt (Ellbogen 10°) im Viertelkreis
+# bis auf Schulterhöhe (141 cm). Der linke Arm hängt.
+FCR_X = (0.0, 0.09)                              # Griff rechts der Mitte, unten und oben: das Seil läuft frei am Oberschenkel vorbei
+
+
+def fcr_pose(e):
+    from lib import tilt
+    p = CX['stand'](0.0, {'L': (0.175, 0.0), 'R': (-0.175, 0.0)}, 5.0)
+    s = joint(p, 'upperarmR')
+    x = -(FCR_X[0] + (FCR_X[1] - FCR_X[0]) * e)
+    w = math.radians(CFR_W[0] + (CFR_W[1] - CFR_W[0]) * e)
+    r = math.sqrt(CFR_R ** 2 - (s[0] - x) ** 2)
+    p = CA['arm_exact'](p, 'R', [x, s[1] - r * math.sin(w), s[2] - r * math.cos(w)], [-0.8, math.cos(w), -math.sin(w)])
+    p = srh_arm(p, 'L', adr_dir(1, 'seite', 0.03), [-1.0, 0.0, 0.0])
+    return tilt(p, gz=-90.0)
+
+
+def fcr_props():
+    from ablauf_carry import _grip
+    return G.mit_seil(G.kabelturm(CFR_ROLLE, 'links', 'handR', last=2),
+                      round(math.dist(CFR_ROLLE, _grip(fcr_pose(0.0), 'R')), 4)) + [CX['d_griff']('R')]
+
+
+# Obergriff rechts: unten zum Körper (+x), oben nach unten; linker Arm hängt mit der Handfläche zum Oberschenkel
+griffseite.FLAECHE['front-cable-raise'] = lambda h, sg, t: [-h[2], 0.0, h[0]] if sg > 0 else [0.0, 1.0, 0.0]
+_FCR, _FCR_KEYS = _updown(fcr_pose, 24, 7, 51)
+mv('ex-front-cable-raise', _FCR,
+   ('Stand mit dem Rücken 40 cm vor dem Kabelturm (Rolle tief), Füße 35 cm auseinander, Knie locker, Rumpf aufrecht; '
+    'das Seil läuft zwischen den Beinen nach vorn; rechte Hand hält den Einhandgriff im Obergriff vor dem Becken '
+    '(88 cm), linker Arm hängt.',
+    {'O': 'Heben: rechter Arm fast gestreckt vor dem Körper bis auf Schulterhöhe (Griff 141 cm); kurz halten.',
+     'D72': 'Langsam senken, bis der Griff wieder vor dem Becken ist.'},
+    'Rumpf, linker Arm.',
+    'Zurücklehnen.'),
+   seq_of(_FCR_KEYS),
+   {'cam': [-0.05, 3.7, 1.30], 'target': [0.12, 0.0, 1.00], 'lens': 32},
+   props=fcr_props(),
+   soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3)},
+         'O': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 141), 'tol': 3}}})
