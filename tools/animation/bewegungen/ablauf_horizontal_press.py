@@ -1857,6 +1857,25 @@ def dbb_grip(p, side, want=(1.0, 0.0, 0.0), palm=(0.0, -1.0, 0.0)):
     return CA['twist_arms'](p, best, side)
 
 
+
+def hand_frame(p, side):
+    """Griffachse (Spalte 0 der Handmatrix, Zeigefinger ↔ kleiner Finger) und Richtung der Handfläche (Gegenrichtung
+    der Spalte 2; in Ruhe nach vorn) in Weltrichtung, wie haende.py die Hand sieht."""
+    from lib import _matrix, _mul, _skeleton
+    sk = _skeleton()['hand' + side]
+    R = _mul(_matrix('hand' + side, p.get('hand' + side, 0.0)), [row[:3] for row in sk['m'][:3]])
+    return [R[i][0] for i in range(3)], [-R[i][2] for i in range(3)]
+
+
+def hand_grip(p, side, want, palm):
+    """Unterarm drehen, bis die Griffachse in Richtung want liegt (Vorzeichen egal) und die Handfläche nach palm zeigt."""
+    def score(deg):
+        a, n = hand_frame(CA['twist_arms'](p, deg, side), side)
+        return (1 - abs(sum(a[i] * want[i] for i in range(3)))) - 0.5 * sum(n[i] * palm[i] for i in range(3))
+    best = min((score(d), d) for d in range(-180, 180, 6))[1]
+    best = min((score(best + d / 2), best + d / 2) for d in range(-6, 7))[1]
+    return CA['twist_arms'](p, best, side)
+
 def dbb_hand(ends, sd, e):
     """Griffmitte auf der Bahn, e = 0 oben … 1 unten: nach außen unten, y wandert früh (wie die J-Bahn)."""
     t, b, _ = ends[sd]
@@ -5824,17 +5843,8 @@ def svp_grip(p, sd):
 
 def svp_palm(p, sd):
     """Unterarm drehen, bis die Handfläche zur Mitte zeigt (Knöchelachse senkrecht, Daumen oben)."""
-    from ablauf_lib import carried
-    from lib import _skeleton
-    sk = _skeleton()['hand' + sd]
-    h = [sk['m'][i][3] for i in range(3)]
-    a = [h[i] + 0.1 * sk['m'][i][2] for i in range(3)]
-
-    def up(q):
-        A, B = carried(q, 'hand' + sd, h), carried(q, 'hand' + sd, a)
-        return abs(B[2] - A[2]) / 0.1
-    best = max(range(-90, 91, 5), key=lambda d: up(CA['twist_arms'](p, d, sd)))
-    return CA['twist_arms'](p, best, sd)
+    sx = 1 if sd == 'L' else -1
+    return hand_grip(p, sd, (0.0, 0.0, 1.0), (-sx, 0.0, 0.0))
 
 
 _SVP, _SVP_KEYS = _updown(svp_pose, 24, 10, 38)

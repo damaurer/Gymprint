@@ -817,19 +817,10 @@ def cdr_y(p, th):
 
 def cdr_palm(p, sd, th):
     """Unterarm drehen, bis die Knöchelachse tangential zum Scheibenrand liegt (Handfläche zur Scheibenmitte)."""
-    from ablauf_lib import carried
-    from lib import _skeleton
-    sk = _skeleton()['hand' + sd]
-    h = [sk['m'][i][3] for i in range(3)]
-    a = [h[i] + 0.1 * sk['m'][i][2] for i in range(3)]
     t = math.radians(th)
-    tan = [math.sin(t), 0.0, math.cos(t)]
-
-    def fit(q):
-        A, B = carried(q, 'hand' + sd, h), carried(q, 'hand' + sd, a)
-        return abs(sum((B[i] - A[i]) * tan[i] for i in range(3))) / 0.1
-    best = max(range(-120, 121, 5), key=lambda d: fit(CA['twist_arms'](p, d, sd)))
-    return CA['twist_arms'](p, best, sd)
+    sx = 1 if sd == 'L' else -1
+    tan = (math.sin(t), 0.0, math.cos(t))
+    return HPR['hand_grip'](p, sd, tan, (-sx * math.cos(t), 0.0, sx * math.sin(t)))
 
 
 def cdr_pose(th):
@@ -2685,7 +2676,7 @@ def llj_arms(p, E):
     g = llj_grip(E)
     for sd, sx in (('L', 1), ('R', -1)):
         p = CA['arm_exact'](p, sd, [g[0] + sx * LLJ_HALF, g[1], g[2]], [sx * 0.35, 0.10, -1.0])
-        p = HPR['dbb_grip'](p, sd, want=tuple(u), palm=(-sx, 0.0, 0.0))
+        p = HPR['hand_grip'](p, sd, tuple(u), (-sx, 0.0, 0.0))            # Neutralgriff, Handflächen zueinander
     p = HP['lm_points'](p, E, LLJ_P)
     for nm, r in (('LJF', LLJ_EYE - 0.12), ('LJE', LLJ_EYE)):
         p.update({nm + ax: LLJ_P[i] + r * u[i] for i, ax in enumerate('xyz')})
@@ -2753,7 +2744,7 @@ def llj_props():
         sk = _skeleton()['hand' + sd]
         h = [sk['m'][i][3] for i in range(3)]
         g = [h[i] + 0.45 * (sk['tail'][i] - h[i]) for i in range(3)]
-        ax = [sk['m'][i][2] for i in range(3)]
+        ax = [sk['m'][i][0] for i in range(3)]                              # Griffachse der Hand
         a = on('hand' + sd, [g[i] - LLJ_SIGN[sd] * LLJ_HALF * ax[i] for i in range(3)])   # Ende zum Drehpunkt
         b = on('hand' + sd, [g[i] + LLJ_SIGN[sd] * LLJ_HALF * ax[i] for i in range(3)])
         out += [G.rohr(a, b, 0.016, '#2A2E37'), G.rohr(a, 'p:LJF', 0.010, G.METALL, 0.8),
@@ -2764,7 +2755,7 @@ def llj_props():
 def llj_sign(p):
     """+1, wenn die Achse Zeigefinger → kleiner Finger vom Drehpunkt weg zeigt."""
     u = llj_frame([p['LJE' + a] for a in 'xyz'], LLJ_P)[0]
-    return {sd: 1 if sum(a * b for a, b in zip(HPR['dbb_axis'](p, sd), u)) > 0 else -1 for sd in 'LR'}
+    return {sd: 1 if sum(a * b for a, b in zip(HPR['hand_frame'](p, sd)[0], u)) > 0 else -1 for sd in 'LR'}
 
 
 _LLJ, _LLJ_KEYS = llj_poses()
