@@ -294,3 +294,34 @@ wst_mv('ex-standing-gastrocnemius-calf-stretch', 'Ferse hebt; Fuß dreht aus.')
 
 # ---------- #3215 Gestützte Wadendehnung ----------
 wst_mv('ex-supported-calf-stretch', 'Ferse hebt ab.')
+
+
+# ---------- Schollenmuskel an der Wand: gemeinsame Haltung ----------
+def wsl_bein(y, z, lean, kopf=4.0):
+    """Hüftgelenke y hinter dem linken Sprunggelenk, rechter Fuß 40 cm dahinter, beide Sohlen flach."""
+    p = CX['body']((0.0, y, z), lean, head=kopf)
+    for sd, fy in (('L', 0.0), ('R', 0.40)):
+        p = aok_bein(p, sd, [joint(p, 'thigh' + sd)[0], fy, 0.088], (0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, SOHLE)
+    return p
+
+
+def wsl_pose(e, y0, y1, knie, wand, z=1.40):
+    """Hüfte von y0 nach y1, rechtes Knie von 2 auf knie Grad."""
+    e = round(e, 4)
+    y, lean = y0 + (y1 - y0) * e, 7.0 + 2.0 * e
+    k = 2.0 + (knie - 2.0) * e
+    h = _bis(lambda x: k - mb_knie(wsl_bein(y, x, lean)), 0.70, 0.9365)
+    return wst_haende(wsl_bein(y, h, lean), wand, z)
+
+
+# ---------- #3211 Schollenmuskel- und Achillessehnendehnung ----------
+_SOA, _SOA_KEYS = mob_halten(lambda e: wsl_pose(e, 0.15, 0.12, 25.0, 0.42))
+mb_mv('ex-standing-soleus-and-achilles-stretch', _SOA,
+      ('Schrittstellung vor der Wand, linkes Sprunggelenk 42 cm davor, rechter Fuß 40 cm dahinter, beide Sohlen flach, rechtes '
+       'Bein gestreckt; Hände flach auf Schulterhöhe an der Wand.',
+       {'O': 'Das rechte Knie beugt 25° und schiebt nach vorn, die Ferse bleibt am Boden; halten, Dehnung tief in der Wade.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Rechte Ferse am Boden, Hände.', 'Ferse hebt.'),
+      seq_of(_SOA_KEYS), mb_profil(0.70, 0.05, 0.85), props=MO['wdw_wand'](0.42),
+      soll={'A': {'knieR': (2, 3)}, 'O': {'knieR': (25, 3)}, 'Weg': {'knieR': ('A', 'O', (0, 10, None))}})
