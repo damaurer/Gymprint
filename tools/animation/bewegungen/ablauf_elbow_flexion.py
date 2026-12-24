@@ -11,6 +11,7 @@ import math
 
 import geraete as G
 from ablauf_lib import ROOT0, dir_to, joint, turn_about
+from bildausschnitt import bildausschnitt
 
 
 def _load(module):
@@ -766,7 +767,7 @@ mv('ex-bizeps-curls-trifecta', _TF,
 # senkrecht zum Körper; die Stange liegt damit über der Brust und die Körperneigung folgt aus der Stangenhöhe.
 # Beim Beugen dreht der Körper starr um die Fersen; die Hände bleiben an der Stange.
 BW_BAR_Z = 1.00
-BW_ANK_Z = 0.07
+BW_ANK_Z = 0.06                                # Ferse des Modells auf dem Boden
 BW_HALF = 0.24
 BW_HEEL_Y = -0.70                              # Drehpunkt so, dass der Körper mittig im Bühnenlicht liegt
 
@@ -807,7 +808,7 @@ def bw_start():
     return (lo + hi) / 2, bar((lo + hi) / 2)[0]
 
 
-BW_THETA0, BW_BAR_Y = 14.695, 0.4621           # bw_start(), fest eingetragen
+BW_THETA0, BW_BAR_Y = 15.189, 0.4541           # bw_start(), fest eingetragen
 
 
 def bw_pose(flex):
@@ -859,6 +860,7 @@ mv('ex-bodyweight-biceps-curl', _BW,
    seq_of(_BW_SEQ), {'cam': [-3.0, -1.8, 1.10], 'target': [0.0, 0.10, 0.60], 'lens': 30}, props=bw_props(),
    soll={'A': {'ellbogenR': (0, 3), 'schulterR': (None, None, 42), 'becken': (None, None, 29)},
          'O': {'ellbogenR': 120, 'ellbogenL': 120, 'schulterR': (None, None, 71), 'kopf': (None, None, 85)}})
+M['a-bodyweight-biceps-curl']['knoechel'] = (BW_ANK_Z - 0.005, 0.045)
 
 
 # ---------- Kabelturm vor der Figur ----------
@@ -1971,9 +1973,9 @@ mv('ex-lying-bicep-curl', _LB,
 # ---------- #2852 Curl liegend am Kabelzug ----------
 # Rückenlage auf der Matte, Kopf hinten, Füße 45 cm vor der Hüfte und 40 cm vor dem Turm (Rolle 10 cm). Oberarme am
 # Boden neben dem Rumpf (nach vorn zu den Füßen). Gestreckt läge die Stange in Becken und Oberschenkeln: sie beginnt bei
-# Ellbogen 30° knapp über den Oberschenkeln (25 cm) und wandert im Bogen um die Ellbogen bis über die Schultern
-# (Ellbogen 160°, 20 cm).
-LC_BASE = CX['lying'](0, (0.0, 0.0), feet_y=0.45)
+# Ellbogen 30° knapp über den Oberschenkeln (31 cm) und wandert im Bogen um die Ellbogen bis über die Schultern
+# (Ellbogen 160°, 25 cm).
+LC_BASE = CX['lying'](3.0, (0.0, 0.03), feet_y=0.45)   # Rücken des Modells auf dem Boden, nicht darin
 LC_FLEX0, LC_FLEX, LC_HALF = 30.0, 160.0, 0.22
 LC_ROLLE = [0.0, -0.85, 0.10]
 
@@ -2002,16 +2004,16 @@ _LCC, _LCC_SEQ = track(lc_pose, ('A', 0.0), [('O', 24, 1.0), ('O2', 7, 1.0), ('A
 mv('ex-lying-cable-curl', _LCC,
    ('Kabelturm am Fußende, Rolle tief (10 cm), gerade Stange. Rückenlage auf dem Boden, Füße flach 40 cm vor dem Turm, '
     'Knie gebeugt; Oberarme am Boden neben dem Rumpf; Untergriff, Handmitten 44 cm; Ellbogen 30° gebeugt, Stange knapp '
-    'über Becken und Oberschenkeln (25 cm); das Seil läuft schräg zwischen den Knien zur Rolle.',
-    {'O': 'Unterarme kippen nach oben hinten, die Stange steigt im Bogen über die Brust (höchster Punkt 39 cm) bis über '
-          'die Schultern (Ellbogen 160°, 20 cm); kurz halten.',
+    'über Becken und Oberschenkeln (31 cm); das Seil läuft schräg zwischen den Knien zur Rolle.',
+    {'O': 'Unterarme kippen nach oben hinten, die Stange steigt im Bogen über die Brust (höchster Punkt 47 cm) bis über '
+          'die Schultern (Ellbogen 160°, 25 cm); kurz halten.',
      'A': 'Langsam zurück bis über die Oberschenkel.'},
     'Oberarme am Boden, Rumpf, Beine.', 'Kopf, Rücken und Füße am Boden.'),
    seq_of(_LCC_SEQ), {'cam': [-1.5, -1.3, 1.3], 'target': [0.0, 0.05, 0.20], 'lens': 35}, ground='none',
    props=turm_vorn(LC_ROLLE, 'p:BB', round(math.dist(LC_ROLLE, [_LCC['A']['BB' + k] for k in 'xyz']), 4), last=2)
    + kabel_stange(),
-   soll={'A': {'ellbogenR': LC_FLEX0, 'griffR': {'xyz': (None, None, 25), 'tol': 3}},
-         'O': {'ellbogenR': LC_FLEX, 'griffR': {'xyz': (None, None, 20), 'tol': 3}}})
+   soll={'A': {'ellbogenR': LC_FLEX0, 'griffR': {'xyz': (None, None, 31), 'tol': 3}},
+         'O': {'ellbogenR': LC_FLEX, 'griffR': {'xyz': (None, None, 24), 'tol': 3}}})
 
 
 # ---------- #2853 Enger Stangencurl liegend am oberen Kabelzug ----------
@@ -3747,3 +3749,14 @@ mv('ex-zottman-preacher-curl', _ZP,
    props=scott_bank(PR_TOP, PR_SEAT) + dumbbell('R', 10),
    soll={'A': {'ellbogenR': (15, 3), 'griffR': {'xyz': (None, None, 88), 'tol': 3}},
          'O': {'ellbogenR': (125, 3), 'griffR': {'xyz': (None, None, 131), 'tol': 3}}})
+
+
+# ---------- Sohle ----------
+# Die Abläufe setzen das Sprunggelenk 8,8 cm über die Sohle, am Modell sind es 4,5 cm: Ohne Ausgleich schwebt die Figur.
+for _m in M.values():
+    _m['sole'] = 0.043
+
+
+# ---------- Bildausschnitt ----------
+for _m in M.values():
+    bildausschnitt(_m)
