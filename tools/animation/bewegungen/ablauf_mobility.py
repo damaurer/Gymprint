@@ -1982,3 +1982,41 @@ mv('ex-chin-tuck', _CHT,
      'D111': 'Lösen, Kopf wieder neutral.'},
     'Blick geradeaus, Rumpf und Schultern.', 'Kopf nickt.'),
    seq_of(_CHT_KEYS), dict(CTC_CAM), soll={'A': {'rumpf': (0, 4)}, 'O': {'rumpf': (0, 4)}})
+
+
+# ---------- Halskreise: #3071 im, #3074 gegen den Uhrzeigersinn ----------
+# Stand hüftbreit. Der Kopf neigt aus der Mitte zur Seite, kreist mit 30° Neigung einmal ganz herum (von oben gesehen im
+# Uhrzeigersinn: rechte Schulter, hinten, linke Schulter, Brust) und kommt zur Mitte zurück. Hals 12°, Kopf 30°; Blick
+# geradeaus, der Kopf dreht sich nicht um die Hochachse.
+NCK_HALS, NCK_KOPF = 12.0, 30.0
+NCK_EIN = 26                                     # Bilder zum Neigen und zum Aufrichten
+
+
+def nck_pose(f, richtung):
+    from ablauf_lib import turn_about
+    p = SR['srh_stand']()
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = SR['srh_arm'](p, sd, (sx * 0.13, 0.0, -1.0), (-sx, 0.0, 0.0))
+    k = min(1.0, f / NCK_EIN, (144 - f) / NCK_EIN)
+    k = 0.5 - 0.5 * math.cos(math.pi * k)
+    w = math.radians(-50.0 + 360.0 * f / 144)     # 0 rechts, 90 hinten, 180 links, 270 vorn
+    achse = [-math.sin(w), -richtung * math.cos(w), 0.0]     # z × Richtung der Neigung
+    p = turn_about(p, ['neck'], achse, k * NCK_HALS)
+    return turn_about(p, ['head'], achse, k * NCK_KOPF)
+
+
+def nck_mv(slug, richtung, erst, dann, sinn):
+    poses, seq = timed([(f, 'A' if f == 0 else 'K%d' % f, nck_pose(f, richtung)) for f in range(0, 144, 6)], 144)
+    mv(slug, poses,
+       ('Stand hüftbreit, Knie locker, Rumpf aufrecht, Blick geradeaus; Arme hängen, Schultern locker und tief.',
+        {'K30': f'Kopf neigt sich 30° zur {erst} Schulter und kreist langsam {sinn}.',
+         'K54': 'Über hinten weiter.',
+         'K90': f'Zur {dann} Schulter.',
+         'K126': 'Kinn zur Brust, dann zurück zur Mitte.'},
+        'Schultern, Rumpf.', 'Schnell kreisen; Schultern ziehen hoch.'),
+       seq_of(seq), {'cam': [0.0, -3.2, 1.60], 'target': [0.0, 0.0, 1.45], 'lens': 60},
+       soll={'A': {'rumpf': (0, 3)}, 'K54': {'rumpf': (0, 3)}})
+    M['a-' + slug[3:]].update(cam=[0.0, -3.2, 1.60], target=[0.0, 0.0, 1.42], lens=95)  # nah an Kopf und Schultern
+
+
+nck_mv('ex-clockwise-neck-circles', 1, 'rechten', 'linken', 'im Uhrzeigersinn')

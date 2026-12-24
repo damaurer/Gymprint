@@ -895,7 +895,7 @@
   "motion": "a-clock-push-up"
  },
  "ex-clockwise-neck-circles": {
-  "motion": "m-neck-circles-cw"
+  "motion": "a-clockwise-neck-circles"
  },
  "ex-close-grip-dumbbell-press": {
   "motion": "m-tri-press-across"
@@ -922,7 +922,7 @@
   "motion": "m-curl-stand"
  },
  "ex-cobra-stretch": {
-  "motion": "m-cobra"
+  "motion": "a-cobra-stretch"
  },
  "ex-cocoons": {
   "motion": "a-cocoons"
@@ -949,10 +949,10 @@
   "motion": "a-cossack-squat"
  },
  "ex-couch-stretch": {
-  "motion": "m-couch"
+  "motion": "a-couch-stretch"
  },
  "ex-counterclockwise-neck-circles": {
-  "motion": "m-neck-circles-ccw"
+  "motion": "a-counterclockwise-neck-circles"
  },
  "ex-cross-bench-dumbbell-pullovers": {
   "motion": "m-pullover-db"
@@ -971,7 +971,7 @@
   "motion": "a-cross-over-with-bands"
  },
  "ex-crossbody-hamstring-stretch": {
-  "motion": "m-ham-cross-reach"
+  "motion": "a-crossbody-hamstring-stretch"
  },
  "ex-crossbody-leg-swings": {
   "motion": "m-leg-swing-cross"
