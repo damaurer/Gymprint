@@ -627,3 +627,47 @@ mb_mv('ex-sleeper-stretch', _SLP,
       seq_of(_SLP_KEYS), {'cam': [-0.2, -2.7, 0.95], 'target': [-0.2, 0.0, 0.25], 'lens': 34}, ground='floor',
       props=[G.matte((-0.25, -0.12))],
       soll={'A': {'ellbogenL': (90, 4)}, 'O': {'ellbogenL': (90, 4)}, 'Weg': {'ellbogenL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3199 Sphinx ----------
+# Bauchlage auf den Unterarmen. Die Handgelenke bleiben am Platz; hebt sich die Brust, gleiten die Ellbogen von schräg außen am
+# Boden unter die Schultern (|Schulter–Ellbogen| und |Ellbogen–Handgelenk| fest).
+SPX_Z, SPX_W = 0.050, 0.045
+
+
+def spx_hoch(k):
+    return joint(MO['cob_rumpf'](k), 'upperarmR')[2] - SPX_Z - CX['_blen']('upperarmR')
+
+
+SPX_K = _bis(lambda k: -spx_hoch(k), 0.0, 1.2)
+SPX_Y = joint(MO['cob_rumpf'](SPX_K), 'upperarmR')[1]
+
+
+def spx_pose(e):
+    import numpy as np
+    p = MO['cob_rumpf'](SPX_K * round(e, 4))
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, a, b = np.array(joint(p, 'upperarm' + sd)), CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd)
+        W = np.array([joint(p, 'upperarm' + sd)[0], SPX_Y - math.sqrt(b * b - (SPX_Z - SPX_W) ** 2), SPX_W])
+        r = math.sqrt(max(0.0, a * a - (S[2] - SPX_Z) ** 2))
+        q = W[:2] - S[:2]                             # Kreisschnitt am Boden, Ellbogen außen
+        d, b2 = float(np.linalg.norm(q)), b * b - (SPX_Z - SPX_W) ** 2
+        t = (r * r - b2 + d * d) / (2 * d)
+        h = math.sqrt(max(0.0, r * r - t * t))
+        quer = np.array([q[1], -q[0]]) / d
+        quer = quer if quer[0] * sx > 0 else -quer
+        E = np.array([*(S[:2] + t * q / d + h * quer), SPX_Z])
+        p = mb_ellbogen(p, sd, E, W - E, [0.0, 0.0, -1.0])
+        p = dict(p, **{'hand' + sd: MO['mob_hand'](p, sd, W, [0, 0, 1], [0.0, -1.0, -0.05], [0.0, 0.0, -1.0])['hand' + sd]})
+    return p
+
+
+_SPX, _SPX_KEYS = mob_halten(spx_pose)
+mb_mv('ex-sphinx', _SPX,
+      ('Bauchlage auf der Matte, Beine lang; Unterarme neben dem Kopf am Boden, Handflächen unten, Blick zum Boden.',
+       {'U21': 'Die Unterarme drücken, die Brust hebt sich, die Ellbogen gleiten unter die Schultern.',
+        'O': 'Oberarme senkrecht, Brust gehoben, Blick nach vorn; halten, sanfte Streckung im Rücken.',
+        'D132': 'Langsam ablegen.'},
+       'Becken und Beine am Boden, Hände.', 'Schultern sinken ein.'),
+      seq_of(_SPX_KEYS), {'cam': [-3.1, 0.0, 0.50], 'target': [0.0, 0.0, 0.25], 'lens': 34}, ground='floor',
+      props=[G.matte((0.0, 0.20), 'y')], soll={'O': {'ellbogenR': (90, 6), 'ellbogenL': (90, 6)}})
