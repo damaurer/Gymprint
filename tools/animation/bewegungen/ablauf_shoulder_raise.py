@@ -3188,3 +3188,31 @@ mv('ex-lying-one-arm-lateral-raise', _LLR,
    props=G.flachbank(0.14, 0.02, laengs='x') + srh_db('R', 0.25, 0.06, 0.045),
    soll={'A': {'ellbogenR': (0, 3), 'knieR': (40, 2), 'griffR': {'xyz': (None, None, 60), 'tol': 2}},
          'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 142), 'tol': 3}}})
+
+
+# ---------- #3301 Heben für die hintere Schulter liegend ----------
+# Wie #3265, aber beidarmig: Bauchlage auf der auf 60 cm erhöhten Flachbank, Kopf ragt über das Polsterende, zwei
+# 4-kg-Kurzhanteln, Ellbogen 15°. Viertelkreis seitlich um die Schultern, Griffe 11 → 67 cm. 3,4 s: 1,0 hoch, 0,4 halten,
+# 2,0 senken.
+def lrd_body():
+    p = dict(lyb_body())
+    p.pop('faustL', None)
+    return p
+
+
+_LRD, _LRD_KEYS = _updown(lambda e: srh_vorgebeugt(lrd_body(), 5.0, 88.0, e), 24, 10, 48)
+griffseite.FLAECHE['lying-rear-delt-raise'] = srh_seitlich
+mv('ex-lying-rear-delt-raise', _LRD,
+   ('Bauchlage auf der erhöhten Flachbank (60 cm), Kopf ragt über das Polsterende; Arme hängen mit leicht gebeugten '
+    'Ellbogen, zwei 4-kg-Kurzhanteln 5 cm über dem Boden, Handflächen zueinander.',
+    {'O': 'Heben: beide Arme seitlich im Viertelkreis bis auf Schulterhöhe (67 cm), Schulterblätter zusammen, Handflächen '
+          'nach unten; kurz halten.',
+     'D72': 'Langsam senken, bis die Arme wieder hängen.'},
+    'Brust auf der Bank, Ellbogenwinkel.',
+    'Brust hebt.'),
+   seq_of(_LRD_KEYS),
+   {'cam': [-0.9, -3.2, 0.90], 'target': [0.0, -0.20, 0.45], 'lens': 32},
+   props=G.flachbank(0.0, HP['LCR_BENCH_Y'], oben=LYB_TOP) + srh_db('L', 0.25, 0.06, 0.045) + srh_db('R', 0.25, 0.06, 0.045),
+   soll={'A': {'ellbogenR': (15, 2), 'ellbogenL': (15, 2), 'griffR': {'xyz': (None, None, 11), 'tol': 1.5}},
+         'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 67), 'tol': 2},
+               'griffL': {'xyz': (None, None, 67), 'tol': 2}}})

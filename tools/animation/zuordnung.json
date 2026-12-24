@@ -2496,7 +2496,7 @@
   "motion": "m-quad-prone-partner"
  },
  "ex-lying-rear-delt-raise": {
-  "motion": "m-rear-raise-prone"
+  "motion": "a-lying-rear-delt-raise"
  },
  "ex-lying-rotator-cuff-exercise": {
   "motion": "m-ir-side-floor"
