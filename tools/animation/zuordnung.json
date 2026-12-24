@@ -838,7 +838,7 @@
   "motion": "m-chest-ball"
  },
  "ex-chest-supported-rear-delt-raise": {
-  "motion": "m-reverse-fly-incline"
+  "motion": "a-chest-supported-rear-delt-raise"
  },
  "ex-chest-supported-row-machine": {
   "motion": "a-chest-supported-row-machine"

@@ -1419,3 +1419,42 @@ mv('ex-calf-machine-shoulder-shrug', _CMS,
    seq_of(_CMS_KEYS), {'cam': [-3.4, -0.5, 1.40], 'target': [0.0, 0.1, 1.05], 'lens': 32},
    props=cms_props(cms_pose(0.0)),
    soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}, 'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})
+
+
+# ---------- #3258 Heben für die hintere Schulter brustgestützt ----------
+# Bäuchlings auf der Schrägbank 30° (Lage wie Kurzhantelrudern, ics_body: Schultergelenke 94 cm), zwei 5-kg-Kurzhanteln im
+# Neutralgriff. Die gestreckten Arme heben von senkrecht hängend (Griffe 32 cm) im Bogen nach vorn außen in ein Y: 30° nach außen
+# und in Rumpflinie. 3,4 s: 1,0 heben, 0,4 halten, 2,0 senken.
+CSD_OUT = 30.0
+
+
+def csd_flaeche(h, sg, t=0.0):
+    """Handflächen zueinander, Daumen vorn und oben."""
+    return [sg, 0.0, 0.0]
+
+
+def csd_pose(e):
+    import numpy as np
+    p = HP['retract'](HP['ics_body'](30.0), 6.0 * e)
+    w, a = math.radians(CSD_OUT), math.radians(30.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        x, y = math.sin(math.radians(3.0)), math.cos(math.radians(3.0))
+        u, o = np.array([sx * x, 0.0, -y]), np.array([sx * math.sin(w), -math.cos(w) * math.cos(a), math.cos(w) * math.sin(a)])
+        b = math.acos(float(u @ o))
+        d = (math.sin((1 - e) * b) * u + math.sin(e * b) * o) / math.sin(b)
+        f = np.array(csd_flaeche(d, -sx))
+        p = srh_arm(p, sd, d, f - (f @ d) * d)
+    return p
+
+
+griffseite.FLAECHE['chest-supported-rear-delt-raise'] = csd_flaeche
+_CSD, _CSD_KEYS = _updown(csd_pose, 24, 10, 48)
+mv('ex-chest-supported-rear-delt-raise', _CSD,
+   ('Bäuchlings auf der Schrägbank 30°, Brust auf der Lehne, Füße breit am Boden hinter der Bank, Knie 20°; zwei leichte '
+    'Kurzhanteln im Neutralgriff, Arme hängen gestreckt, Daumen vorn.',
+    {'O': 'Heben: Arme gestreckt nach vorn oben und 30° nach außen bis in Rumpflinie (Y), Daumen oben; kurz halten.',
+     'D72': 'Langsam senken, bis die Arme wieder senkrecht hängen.'},
+    'Brust auf der Lehne, Kopf, Ellbogen gestreckt.', 'Kopf hebt.'),
+   seq_of(_CSD_KEYS), {'cam': [-3.5, -0.35, 1.00], 'target': [0.0, -0.25, 0.70], 'lens': 32},
+   props=HP['ics_props'](30)[:-1] + srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (60, 4)}, 'O': {'ellbogenR': (0, 3), 'rumpf': (60, 4)}})
