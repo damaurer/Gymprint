@@ -2878,7 +2878,7 @@
   "motion": "a-pin-bench-press-barbell"
  },
  "ex-pin-overhead-press": {
-  "motion": "m-ohp-pins"
+  "motion": "a-pin-overhead-press"
  },
  "ex-pin-presses": {
   "motion": "m-tri-close-press"

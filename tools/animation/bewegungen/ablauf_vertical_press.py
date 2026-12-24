@@ -3552,3 +3552,38 @@ mv('ex-pike-push-ups', _PKP,
    props=[G.matte((0.0, -0.55), laengs='y')],
    soll={'A': {'ellbogenR': (2, 4), 'becken': {'xyz': (None, None, 84), 'tol': 2}},
          'O': {'ellbogenR': (100, 6), 'becken': {'xyz': (None, None, 71), 'tol': 2}}})
+
+
+# ---------- #3400 Pin-Überkopfdrücken ----------
+# Wie #3393 (ohp2_pose, Fersen 30 cm, Obergriff Handmitten 55 cm), aber im Power Rack: die Stange liegt still auf den
+# Sicherheitsablagen in Kinnhöhe (Stangenmitte 158 cm, Ablagen POP_PIN), Kopf schon etwas zurück, Ellbogen vor der
+# Stange. Drücken von den Ablagen bis Arme gestreckt, oben halten, absetzen auf die Ablagen, kurz liegen lassen
+# (Hände bleiben an der Stange). Rack vorn 70 cm vor den Sprunggelenken, Stange 10 cm vor ihnen.
+POP_Z0 = 1.58
+POP_U0 = (POP_Z0 - OHP2_Z0) / (OHP2_TOP - OHP2_Z0)
+POP_PIN = POP_Z0 - 0.014 - 0.02                 # Rohr der Ablage Ø 4 cm unter der Griffstange Ø 28 mm
+
+
+def pop_pose(v):
+    """v = 0 Stange auf den Ablagen (158 cm) … 1 Arme gestreckt über dem Kopf."""
+    return ohp2_pose(POP_U0 + (1.0 - POP_U0) * v)
+
+
+_POP, _POP_KEYS = _updown(pop_pose, 19, 7, 26)
+_POP['P'] = pop_pose(0.0)
+_POP_KEYS = _POP_KEYS + [('P', 20)]
+mv('ex-pin-overhead-press', _POP,
+   ('Stand im Power Rack, Fersen 30 cm, Knie fast gestreckt; Langhantel liegt still auf den Sicherheitsablagen in '
+    'Kinnhöhe (158 cm), Obergriff Handmitten 55 cm, Ellbogen vor und unter der Stange, Kopf leicht zurück.',
+    {'O': 'Drücken aus dem Stillstand: die Stange steigt senkrecht vor dem Gesicht vorbei; über dem Kopf schiebt sich '
+          'der Kopf nach vorn unter die Stange, Arme gestreckt (%d cm).' % round(OHP2_TOP * 100),
+     'O2': 'Oben kurz halten.',
+     'D31': 'Absenken: senkrecht zurück, bis die Stange ruhig auf den Ablagen liegt.',
+     'P': 'Stange liegt auf den Ablagen, Hände bleiben dran.'},
+    'Beine, Becken.',
+    'Abprallen von den Ablagen; Zurücklehnen.'),
+   seq_of(_POP_KEYS),
+   {'cam': [-1.55, -2.6, 1.50], 'target': [0.0, -0.05, 1.35], 'lens': 32},
+   props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')) + G.rack(0.0, -0.70, ablage=POP_PIN),
+   soll={'A': {'griffR': {'xyz': (None, None, 158), 'tol': 2}, 'knieR': (3, 3)},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
