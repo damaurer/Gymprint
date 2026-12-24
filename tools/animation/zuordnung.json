@@ -1760,7 +1760,7 @@
   "motion": "m-cable-lateral-hip"
  },
  "ex-high-incline-smith-machine-press": {
-  "motion": "m-smith-press-incline"
+  "motion": "a-high-incline-smith-machine-press"
  },
  "ex-high-knee-jumps": {
   "motion": "a-high-knee-jumps"

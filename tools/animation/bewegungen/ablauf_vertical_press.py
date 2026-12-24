@@ -1714,3 +1714,54 @@ mv('ex-handstand', _HST,
    soll={'H': {'ellbogenR': (3, 3), 'ellbogenL': (3, 3), 'knieR': (0, 4), 'huefteR': (0, 5),
                'schulterR': {'xyz': (None, None, 58), 'tol': 3}},
          'P': {'knieR': (51, 6)}})
+
+
+# ---------- #3376 Steiles Schrägbankdrücken an der Multipresse ----------
+# Wie #2981/#3024 (ism_*, ssi_* in ablauf_horizontal_press), Lehne 55°, Sitz 15°, Obergriff 65 cm. Die Führung hält die
+# Stange senkrecht über der oberen Brust unter dem Schlüsselbein (6 cm von den Schultergelenken zur Hüfte, 13 cm vor der
+# Rumpfachse); oben so hoch, wie beide Arme gestreckt reichen; unten Ellbogen unter den Händen.
+HIS_DEG = 55
+HIS_GX = 0.325
+
+
+def his_ends():
+    p = CX['lying'](HIS_DEG, HPR['IBP2_PIVOT'], feet_x=0.25)
+    H, S, u, n = HP['trunk_axes'](p)
+    n = [0.0, -u[2], u[1]]
+    low = [0.0] + [S[i] - HPR['IBP2_DOWN'] * u[i] + HPR['IBP2_FRONT'] * n[i] for i in (1, 2)]
+    reach = HPR['bp_reach']
+    lo, hi = -0.03, 0.03
+    for _ in range(30):
+        dx = (lo + hi) / 2
+        d = reach(p, 'L', dx + HIS_GX, low[1]) - reach(p, 'R', dx - HIS_GX, low[1])
+        lo, hi = (dx, hi) if d > 0 else (lo, dx)
+    top = [dx, low[1], min(reach(p, 'L', dx + HIS_GX, low[1]), reach(p, 'R', dx - HIS_GX, low[1]))]
+    return p, top, low
+
+
+_HIS_P, HIS_TOP, HIS_LOW = his_ends()
+
+
+def his_pose(e):
+    e = round(e, 4)
+    bar = [HIS_TOP[0] * (1 - e), HIS_LOW[1], HIS_TOP[2] + (HIS_LOW[2] - HIS_TOP[2]) * e]
+    return HPR['bp_arms'](_HIS_P, bar, HIS_GX, HIS_LOW[1], low=HIS_LOW[2])
+
+
+_HIS, _HIS_KEYS = _updown(his_pose, 34, 5, 24)
+_HIS['P'] = his_pose(0.0)
+_HIS_KEYS = _HIS_KEYS + [('P', 9)]
+mv('ex-high-incline-smith-machine-press', _HIS,
+   ('Hantelbank Lehne 55°, Sitz 15° in der Multipresse: Gesäß in der Ecke, Rücken an der Lehne, Füße flach; Obergriff '
+    '65 cm, Stange aus den Haken gedreht senkrecht über der oberen Brust, Arme gestreckt (154 cm).',
+    {'O': 'Senken: Stange senkrecht in der Führung auf die obere Brust unter dem Schlüsselbein (99 cm), Ellbogen unter '
+          'den Händen.',
+     'O2': 'Unten kurz.',
+     'D44': 'Drücken: senkrecht nach oben, bis die Arme gestreckt sind; oben kurz halten.'},
+    'Rücken an der Lehne.',
+    'Abprallen; Gesäß hebt.'),
+   seq_of(_HIS_KEYS),
+   {'cam': [-2.4, -1.6, 1.5], 'target': [0.0, 0.25, 1.0], 'lens': 30},
+   props=G.multipresse(round(HIS_LOW[1], 4), 'BB', scheiben=1) + G.hantelbank(HIS_DEG, 15, HPR['IBP2_PIVOT']),
+   soll={'A': {'ellbogenR': (2, 4), 'griffR': {'xyz': (None, None, 154), 'tol': 3}},
+         'O': {'griffR': {'xyz': (None, None, 99), 'tol': 3}}})

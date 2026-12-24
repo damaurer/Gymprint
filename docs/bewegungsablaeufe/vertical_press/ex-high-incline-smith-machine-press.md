@@ -9,32 +9,34 @@ oberen Brust senken und nach oben drücken.
 
 ## Gerät und Aufbau
 
-[Multipresse](../geraete/multipresse.md); [Schrägbank](../geraete/schraegbank.md) 55°.
+[Multipresse](../geraete/multipresse.md); [Schrägbank](../geraete/schraegbank.md): Lehne 55°, Sitz 15°, mittig unter der Stange; Langhantelstange der Multipresse mit je einer Scheibe.
 
 ## Ausgangsposition
 
-Rücken an der Lehne, Stange senkrecht über der oberen Brust; Obergriff 65 cm; Arme gestreckt, Stange 160 cm.
+Gesäß in der Ecke, Rücken an der Lehne, Füße flach am Boden (Knie 79°); Schultergelenke 96 cm. Obergriff 65 cm; Stange aus den Haken gedreht, senkrecht über der oberen Brust unter dem Schlüsselbein (14 cm vor den Schultergelenken), Arme gestreckt, Stange 154 cm (höher reichen die gestreckten Arme nicht).
 
 ## Ablauf (eine Wiederholung 3,0 s)
 
-1. **Senken (0,0–1,4 s):** Stange 160 → 112 cm an die obere Brust.
-2. **Drücken (1,4–2,6 s).**
+1. **Senken (0,0–1,4 s):** Stange senkrecht in der Führung 154 → 99 cm an die obere Brust; Ellbogen unter den Händen, 139° gebeugt (69 cm hoch).
+2. **Drücken (1,4–2,6 s):** senkrecht nach oben, bis die Arme gestreckt sind.
 3. **Oben (2,6–3,0 s).**
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stange | 160 cm | 112 cm | senkrecht |
+| Stange | 154 cm | 99 cm | senkrecht |
+| Ellbogen | 124 cm, gestreckt | 69 cm, 139° | unter den Händen |
 
 ## Bleibt ruhig
 
-Rücken an der Lehne.
+Rücken und Gesäß an der Lehne, Füße am Boden.
+
 
 ## Nicht zeigen
 
-Abprallen.
+Abprallen; Gesäß hebt.
 
 ## Kamera
 
-Profil von rechts, Höhe 120 cm.
+Vorn rechts schräg, Höhe 150 cm (im Profil verdecken Führungsstangen und Scheiben die Arme).
