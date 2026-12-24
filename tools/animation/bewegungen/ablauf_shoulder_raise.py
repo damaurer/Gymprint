@@ -273,3 +273,58 @@ mv('ex-axe-hold', _AXH,
    props=srh_db('L', 0.27, 0.07, 0.052) + srh_db('R', 0.27, 0.07, 0.052),
    soll={'O': {'griffR': {'xyz': (-77, None, 141), 'tol': 3}, 'griffL': {'xyz': (77, None, 141), 'tol': 3},
                'ellbogenR': (2, 3)}})
+
+
+# ---------- #3234 Reverse Flys mit Widerstandsband ----------
+# Stand hüftbreit, Arme gestreckt waagrecht vor der Brust, Hände 40 cm auseinander im Obergriff, ein leichtes Band
+# dazwischen. Beide Arme schwenken waagrecht nach außen, bis das Band dicht vor der Brust steht (Hände 154 cm
+# auseinander, Arme 7° vor der Schulterlinie). Das Band verlässt die Fäuste an der Daumenseite und läuft vor den Armen.
+BFB_IN, BFB_OUT = 3.5, 83.0               # Winkel des Arms aus der Vorwärtsrichtung nach außen
+BFB_BAND = '#C8323C'
+
+
+def bfb_flaeche(h, sg, t=0.0):
+    import numpy as np
+    return np.array([0, 0, -1.0])
+
+
+def bfb_pose(p, e):
+    a, k = math.radians(BFB_IN + (BFB_OUT - BFB_IN) * e), math.sin(math.radians(87.0))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = srh_arm(p, sd, [sx * k * math.sin(a), -k * math.cos(a), -math.cos(math.radians(87.0))], [0, 0, -1.0])
+    return p
+
+
+def bfb_props():
+    from lib import _skeleton
+    ende, out = {}, []
+    for sd in 'LR':
+        h0, u, q = griffseite._griffachse(sd)
+        g = h0 + 0.45 * (_skeleton()['hand' + sd]['tail'] - h0)
+        q = q if q[1] < 0 else -q                          # Daumenseite (Ruhelage: vorn)
+        ende[sd] = on('hand' + sd, [float(v) for v in g + 0.05 * q])
+        out.append(G.rohr(ende[sd], on('hand' + sd, [float(v) for v in g - 0.08 * q]), 0.010, BFB_BAND))
+    return out + [dict(G.rohr(ende['L'], ende['R'], 0.010, BFB_BAND), frei=True)]
+
+
+def bfb_keys():
+    b = srh_stand()
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, bfb_pose(b, 0.5 - 0.5 * math.cos(math.pi * f / 24))) for f in range(0, 24, 3)]
+    keys += [(24, 'O', bfb_pose(b, 1.0)), (34, 'H', bfb_pose(b, 1.0))]
+    keys += [(34 + f, 'D%d' % f, bfb_pose(b, 0.5 + 0.5 * math.cos(math.pi * f / 38))) for f in range(4, 36, 4)]
+    return timed(keys, 72)
+
+
+_BFB, _BFB_KEYS = bfb_keys()
+griffseite.FLAECHE['back-flyes-with-bands'] = bfb_flaeche
+mv('ex-back-flyes-with-bands', _BFB,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Band schulterbreit im Obergriff gefasst, '
+    'Arme gestreckt waagrecht vor der Brust.',
+    {'O': 'Arme gestreckt waagrecht zur Seite auseinandergezogen (T), Schulterblätter zusammen, Band dicht vor der Brust.',
+     'H': 'Kurz halten, dann kontrolliert zurück vor die Brust.'},
+    'Rumpf und Beine ruhig, Arme auf Schulterhöhe.', 'Ellbogen beugen; Schultern zu den Ohren.'),
+   seq_of(_BFB_KEYS), {'cam': [0.0, -3.7, 1.40], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=bfb_props(),
+   soll={'A': {'griffL': {'xyz': (20, 60, 142), 'tol': 3}, 'ellbogenR': (2, 3)},
+         'O': {'griffL': {'xyz': (77, 7, 142), 'tol': 3}, 'griffR': {'xyz': (-77, 7, 142), 'tol': 3},
+               'ellbogenR': (2, 3)}})

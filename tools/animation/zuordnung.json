@@ -179,7 +179,7 @@
   "motion": "a-back-extension-machine"
  },
  "ex-back-flyes-with-bands": {
-  "motion": "m-band-reverse-fly"
+  "motion": "a-back-flyes-with-bands"
  },
  "ex-back-lever": {
   "motion": "m-back-lever"
