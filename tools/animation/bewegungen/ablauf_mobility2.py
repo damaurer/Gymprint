@@ -970,3 +970,15 @@ mb_mv('ex-tricep-side-stretch', _TSS,
        'Becken, Beine.', 'Hohlkreuz.'),
       seq_of(_TSS_KEYS), {'cam': [0.0, -3.4, 1.50], 'target': [0.0, 0.0, 1.10], 'lens': 34},
       soll={'A': {'rumpf': (0, 3)}, 'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3223 Trizepsdehnung ----------
+_TZS, _TZS_KEYS = tzd_keys(tzd_pose)
+mb_mv('ex-triceps-stretch', _TZS,
+      ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Arme hängen.',
+       {'H': 'Rechter Ellbogen zeigt nach oben, rechte Hand zwischen den Schulterblättern, linke Hand am Ellbogen.',
+        'O': 'Die linke Hand zieht den Ellbogen 5 cm weiter nach hinten; halten, Dehnung im rechten Trizeps.',
+        'K127': 'Langsam lösen, Arme senken.'},
+       'Rumpf und Beine.', 'Hohlkreuz.'),
+      seq_of(_TZS_KEYS), {'cam': [-2.2, 2.4, 1.60], 'target': [0.0, 0.0, 1.20], 'lens': 38},
+      soll={'A': {'rumpf': (0, 3)}, 'O': {'rumpf': (0, 3)}, 'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
