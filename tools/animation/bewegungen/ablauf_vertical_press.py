@@ -1038,3 +1038,36 @@ mv('ex-circus-bell', _CIB,
    {'cam': [-1.6, -2.8, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 30},
    props=cib_props(),
    soll={'F': {'knieR': (108, 3)}, 'D': {'knieR': (35, 3)}, 'O': {'ellbogenR': (0, 4), 'griffR': (None, None, 204)}})
+
+
+# ---------- #3367 Klatschen über dem Kopf ----------
+# Stand, Fersen 35 cm, Knie 3°. Gestreckte Arme seitlich in der Körperebene von 6° bis über den Kopf; die
+# Schultergelenke liegen 16,5 cm neben der Mitte, deshalb treffen sich die Hände erst bei 193° (Arme über der Senkrechten
+# leicht nach innen), Griffpunkte 3 cm neben der Mitte auf 204 cm. Unterwegs drehen die Unterarme 180° nach außen,
+# damit oben die Handflächen zueinander zeigen.
+CY = _load('ablauf_cardio')
+COH_FEET = {'L': (0.175, 0.0), 'R': (-0.175, 0.0)}
+COH_LOW, COH_TOP = 6.0, 193.0
+
+
+def coh_body():
+    return CX['stand'](0.0, COH_FEET, 3.0)
+
+
+def coh_pose(e):
+    p = CY['jj_arms'](coh_body(), COH_LOW + (COH_TOP - COH_LOW) * e)
+    return CA['twist_arms'](p, 180.0 * e)
+
+
+_COH = _updown(coh_pose, 17, 2, 19)
+mv('ex-claps-over-the-head', _COH[0],
+   ('Stand, Fersen 35 cm, Knie fast gestreckt; Arme hängen gestreckt seitlich, Handflächen zum Körper.',
+    {'O': 'Gestreckte Arme seitlich in der Körperebene im Halbkreis nach oben, Unterarme drehen nach außen; über dem '
+          'Kopf treffen sich die Handflächen (Griffmitten 204 cm).',
+     'O2': 'Klatsch.',
+     'D23': 'Auf demselben Halbkreis seitlich zurück nach unten.'},
+    'Rumpf, Beine.',
+    'Ellbogen beugen.'),
+   seq_of(_COH[1]),
+   {'cam': [0.0, -3.2, 1.40], 'target': [0.0, 0.0, 1.20], 'lens': 30},
+   soll={'O': {'ellbogenR': (0, 3), 'griffR': {'xyz': (None, None, 204), 'tol': 3}}})

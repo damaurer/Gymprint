@@ -12,11 +12,11 @@ Ohne Gerät.
 
 ## Ausgangsposition
 
-Stand, Fersen 35 cm; Arme hängen seitlich.
+Stand, Fersen 35 cm, Knie 3°; Arme hängen gestreckt seitlich, Handflächen zum Körper (Griffmitten 84 cm, 23 cm neben der Mitte).
 
 ## Ablauf (eine Wiederholung 1,6 s)
 
-1. **Hoch (0,0–0,7 s):** gestreckte Arme seitlich in der Körperebene nach oben, Hände treffen sich über dem Kopf (200 cm).
+1. **Hoch (0,0–0,7 s):** gestreckte Arme seitlich in der Körperebene im Halbkreis um die Schultergelenke (144 cm) nach oben, die Unterarme drehen dabei 180° nach außen; über dem Kopf treffen sich die Handflächen (Griffmitten 204 cm). Weil die Schultergelenke 16,5 cm neben der Mitte liegen, gehen die Arme dafür 13° über die Senkrechte nach innen.
 2. **Klatsch (0,7–0,8 s).**
 3. **Ab (0,8–1,6 s).**
 
@@ -24,7 +24,7 @@ Stand, Fersen 35 cm; Arme hängen seitlich.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 75 cm, neben der Hüfte | 200 cm, über dem Kopf | Halbkreis seitlich |
+| Hände | 84 cm, neben der Hüfte | 204 cm, über dem Kopf, Handflächen aneinander | Halbkreis seitlich um die Schultergelenke |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Ellbogen beugen.
 
 ## Kamera
 
-Von vorn, Höhe 140 cm.
+Von vorn, Höhe 140 cm (Bild auf die Figur herangeholt).
