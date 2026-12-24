@@ -1926,7 +1926,7 @@
   "motion": "m-curl-incline"
  },
  "ex-incline-overhead-press-dumbbell": {
-  "motion": "m-incline-db-45"
+  "motion": "a-incline-overhead-press-dumbbell"
  },
  "ex-incline-plank-with-alternate-floor-touch": {
   "motion": "a-incline-plank-with-alternate-floor-touch"

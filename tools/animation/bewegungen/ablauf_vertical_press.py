@@ -1835,3 +1835,65 @@ mv('ex-hspu', _HPU2,
    props=[G.quader(-1.2, 1.2, HPU2_WALL - 0.15, HPU2_WALL, 0.0, 2.6, '#5A6070'),
           G.quader(-0.20, 0.20, -0.82, -0.47, 0.0, 0.05, '#3C4250')],
    soll={'A': {'ellbogenR': (2, 4)}, 'O': {'ellbogenR': (68, 5)}})
+
+
+# ---------- #3378 Schräges Überkopfdrücken mit Kurzhanteln ----------
+# Hantelbank Lehne 45°, Sitz 15° (Schultergelenke 91 cm), zwei 12-kg-Kurzhanteln. Wie #3368, nur im Bezug der Lehne:
+# unten neben den Schultern (Griffmitten 70 cm auseinander, 12 cm vor und 14 cm kopfwärts der Schultergelenke),
+# Hantelachsen quer, Handflächen von der Lehne weg; senkrecht zur Lehne drücken bis zum gestreckten Arm.
+IOP_INC = 45
+IOP_LEN, IOP_HEAD, IOP_RHEAD = 0.32, 0.10, 0.065
+IOP_LOW_X, IOP_TOP_X = 0.35, 0.23
+IOP_LOW_N, IOP_LOW_U = 0.12, 0.14
+_IOP_P = CX['lying'](IOP_INC, (0.0, 0.44), feet_x=0.25)
+_IOP_U = [0.0, math.cos(math.radians(IOP_INC)), math.sin(math.radians(IOP_INC))]      # Lehne hinauf
+_IOP_N = [0.0, -math.sin(math.radians(IOP_INC)), math.cos(math.radians(IOP_INC))]     # senkrecht zur Lehne
+
+
+def iop_ends(sd):
+    sx = 1 if sd == 'L' else -1
+    S = joint(_IOP_P, 'upperarm' + sd)
+    L = CA['_arm_len'](sd) - 1e-4
+    lo = [sx * IOP_LOW_X] + [S[i] + IOP_LOW_N * _IOP_N[i] + IOP_LOW_U * _IOP_U[i] for i in (1, 2)]
+    dx = sx * IOP_TOP_X - S[0]
+    r = math.sqrt(L * L - dx * dx)
+    hi = [sx * IOP_TOP_X] + [S[i] + r * _IOP_N[i] for i in (1, 2)]
+    return lo, hi
+
+
+IOP_ENDS = {sd: iop_ends(sd) for sd in 'LR'}
+
+
+def iop_pose(e):
+    e = round(e, 4)
+    p = _IOP_P
+    for sd, sx in (('L', 1), ('R', -1)):
+        lo, hi = IOP_ENDS[sd]
+        g = [lo[i] + (hi[i] - lo[i]) * e for i in range(3)]
+        pole = [sx] + [0.55 * _IOP_N[i] - 0.5 * _IOP_U[i] for i in (1, 2)]
+        p = CA['arm_exact'](p, sd, g, pole)
+        p = HPR['dbb_grip'](p, sd, (1.0, 0.0, 0.0), tuple(_IOP_N))
+    return p
+
+
+def iop_props():
+    out = G.hantelbank(IOP_INC, 15, (0.0, 0.44))
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=IOP_LEN, head=IOP_HEAD, r_head=IOP_RHEAD)
+    return out
+
+
+_IOP, _IOP_KEYS = _updown(iop_pose, 24, 7, 41)
+mv('ex-incline-overhead-press-dumbbell', _IOP,
+   ('An die Hantelbank gelehnt (Lehne 45°, Sitz 15°), Rücken an der Lehne, Füße flach; Schultergelenke 91 cm. Zwei '
+    '12-kg-Kurzhanteln neben den Schultern, Griffmitten 109 cm hoch und 70 cm auseinander, Hantelachsen quer, '
+    'Handflächen von der Lehne weg; Ellbogen etwa 45° vom Körper, 130° gebeugt.',
+    {'O': 'Drücken senkrecht zur Lehne: die Hanteln steigen 109 → 134 cm, bis die Arme gestreckt sind (43 cm vor den '
+          'Schultergelenken, 46 cm auseinander).',
+     'O2': 'Oben kurz halten, Hanteln berühren sich nicht.',
+     'D39': 'Absenken auf derselben Bahn zurück neben die Schultern.'},
+    'Rücken an der Lehne, Füße.', 'Hohlkreuz; Hanteln schlagen oben zusammen.'),
+   seq_of(_IOP_KEYS), {'cam': [-3.0, -0.7, 1.20], 'target': [0.0, 0.05, 1.00], 'lens': 34},
+   props=iop_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 109), 'tol': 3}},
+         'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3), 'griffR': {'xyz': (None, None, 133), 'tol': 3}}})
