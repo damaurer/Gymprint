@@ -3556,3 +3556,38 @@ mv('ex-rear-delt-machine-fly', _RDM,
    props=brv_maschine(),
    soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffL': {'xyz': (7.5, None, 105), 'tol': 2}},
          'O': {'ellbogenR': (10, 6), 'rumpf': (0, 3), 'griffL': {'xyz': (77, None, 105), 'tol': 2}}})
+
+
+# ---------- #3311 Heben für die hintere Schulter ----------
+# Sitz am Bankende (44 cm) wie #3245, aber der Rumpf nur 45° vor (Schultergelenke 86 cm), Füße zusammen, 8 cm vor den Knien. Zwei
+# 6-kg-Kurzhanteln im Neutralgriff hängen neben den Unterschenkeln (Griffe 27 cm), Ellbogen 15°; Viertelkreis seitlich um die
+# Schultern bis auf Schulterhöhe. 4,4 s: 1,0 heben, 2,0 halten, 1,4 senken.
+def rdr_body():
+    p = CX['body']((0.0, 0.0, 0.53), 44.5, head=25.0)
+    lt, ls, vor = CX['_blen']('thighL'), CX['_blen']('shinL'), 0.08
+    zk = 0.088 + math.sqrt(ls * ls - vor ** 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        dz = zk - joint(p, 'thigh' + sd)[2]
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.sqrt(lt * lt - dz * dz), dz])
+        p['shin' + sd] = dir_to('shin' + sd, [-sx * 0.01, -vor, 0.088 - zk])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    return p
+
+
+_RDR, _RDR_KEYS = _updown(lambda e: srh_vorgebeugt(rdr_body(), 7.0, 88.0, e), 24, 48, 34)
+griffseite.FLAECHE['rear-delt-raises'] = srh_seitlich
+mv('ex-rear-delt-raises', _RDR,
+   ('Sitz am Ende der Flachbank, Füße zusammen; Oberkörper 45° vor, Rücken gerade; zwei 6-kg-Kurzhanteln im Neutralgriff '
+    'hängen neben den Unterschenkeln (27 cm), Ellbogen 15°.',
+    {'O': 'Heben: Arme seitlich im Viertelkreis bis auf Schulterhöhe (86 cm), Schulterblätter zusammen, Handflächen nach '
+          'unten.',
+     'O2': '2 s halten.',
+     'D99': 'Langsam senken, bis die Arme wieder hängen.'},
+    'Rumpf.',
+    'Schwung.'),
+   seq_of(_RDR_KEYS),
+   {'cam': [-1.0, -3.2, 0.90], 'target': [0.0, -0.20, 0.62], 'lens': 32},
+   props=G.flachbank(0.0, 0.46) + srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
+   soll={'A': {'rumpf': (45, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 27), 'tol': 2}},
+         'O': {'rumpf': (45, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 86), 'tol': 3},
+               'griffL': {'xyz': (None, None, 86), 'tol': 3}}})

@@ -3097,7 +3097,7 @@
   "motion": "a-rear-delt-machine-fly"
  },
  "ex-rear-delt-raises": {
-  "motion": "m-rear-raise-seat45"
+  "motion": "a-rear-delt-raises"
  },
  "ex-rear-leg-raises": {
   "motion": "m-rear-leg-raise"
