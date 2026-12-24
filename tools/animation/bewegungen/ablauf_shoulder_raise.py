@@ -4114,3 +4114,23 @@ mv('ex-shrugs-on-multipress', _SHM,
    props=G.multipresse(SHB_Y, 'BB', scheiben=1),
    soll={'A': {'ellbogenR': (0, 4), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3)},
          'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})
+
+
+# ---------- #3328 Seitheben hinter dem Körper (Kabelzug) ----------
+# Dieselbe Bewegung wie #3242: linke Seite 30 cm neben dem Turm, Rolle tief und 32 cm hinter den Sprunggelenken, Seil
+# schräg hinter den Oberschenkeln zur rechten Hand; Arm seitlich bis auf Schulterhöhe (Griff 86 → 138 cm).
+griffseite.FLAECHE['side-lateral-raise-back-cable'] = griffseite.FLAECHE['behind-the-back-cable-lateral-raise']
+_SLB, _SLB_KEYS = _updown(bcl_pose, 24, 7, 51)
+mv('ex-side-lateral-raise-back-cable', _SLB,
+   ('Stand hüftbreit, linke Seite 30 cm neben dem Kabelturm, Rolle tief hinter der Figur; Seil läuft frei hinter den '
+    'Oberschenkeln zum Einhandgriff in der rechten Hand neben der rechten Hüfte (86 cm), Arm leicht gebeugt.',
+    {'O': 'Heben: rechter Arm seitlich im Viertelkreis bis auf Schulterhöhe (Griff 138 cm), Handfläche nach unten; '
+          'kurz halten.',
+     'D72': 'Langsam senken, bis der Griff wieder neben der Hüfte ist.'},
+    'Rumpf, linker Arm.',
+    'Seitneigung.'),
+   seq_of(_SLB_KEYS),
+   {'cam': [1.7, 2.95, 1.30], 'target': [-0.05, 0.05, 0.95], 'lens': 32},
+   props=bcl_props(),
+   soll={'A': {'rumpf': (0, 3), 'ellbogenR': (10, 6), 'griffR': {'tol': 3, 'xyz': (None, None, 86)}},
+         'O': {'rumpf': (0, 3), 'griffR': {'tol': 3, 'xyz': (None, None, 138)}}})
