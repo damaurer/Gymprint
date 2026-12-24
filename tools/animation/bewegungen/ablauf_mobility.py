@@ -1278,3 +1278,61 @@ aok_mv('ex-bretzel-stretch', _BRZ,
        seq_of(_BRZ_KEYS),
        {'cam': [0.0, -0.75, 2.90], 'target': [0.0, -0.05, 0.10], 'lens': 40, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, -0.10), 'x')], soll={'A': {'knieL': (90, 6)}, 'O': {'knieL': (90, 6)}})
+
+
+# ---------- #3055 Butcher's-Block-Dehnung ----------
+# Kniestand vor der quer stehenden Flachbank, Ellbogen fest auf dem Polster. Die Hüfte schiebt nach hinten, die Brust
+# sinkt vor der Bank, der Kopf taucht zwischen die Arme; die Unterarme klappen über die Ellbogen nach hinten.
+BCB_ELL, BCB_KANTE = (0.17, -0.62, 0.485), -0.612
+BCB_LEAN = (62.0, 97.0)
+BCB_KOPF, BCB_BLATT = (62.0, 86.0), -28.0        # Nacken und Kopf zur Brust, Schulterblätter mit den Armen
+
+
+def bcb_pose(e):
+    import numpy as np
+    import armdrehung as A
+    e = round(e, 4)
+    lean = BCB_LEAN[0] + (BCB_LEAN[1] - BCB_LEAN[0]) * e
+
+    def rumpf(hy):
+        from ablauf_lib import turn
+        q = CX['body']((0.0, hy, 0.055 + math.sqrt(0.449 ** 2 - hy * hy)), lean, head=lean)
+        k = min(1.0, e / 0.35)                    # der Kopf neigt sich zuerst, damit er vor der Bankkante vorbeigeht
+        k = 0.5 - 0.5 * math.cos(math.pi * k)
+        for sd in 'LR':                           # Schultern gehen mit den Armen nach vorn oben
+            q['clav' + sd] = turn(q, ['clav' + sd], -BCB_BLATT * e, 'x')['clav' + sd]
+        b = math.sin(math.pi * e) ** 2             # an der Kante am stärksten
+        return turn(turn(q, ['neck'], BCB_KOPF[0] * k + 10.0 * b, 'x'), ['head'], -8.0 + (BCB_KOPF[1] + 8.0) * k + 16.0 * b, 'x')
+    E = {'L': np.array(BCB_ELL), 'R': np.array(BCB_ELL) * [-1, 1, 1]}
+    hy = _bis(lambda y: np.linalg.norm(np.array(joint(rumpf(y), 'upperarmL')) - E['L']) - CX['_blen']('upperarmL'), -0.10, 0.35)
+    p = rumpf(hy)
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.09 - H[0], -H[1], 0.055 - H[2]])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 1.0, 0.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, 1.0, -0.12])
+        S = np.array(joint(p, 'upperarm' + sd))
+        u = A._norm(E[sd] - S)
+        w = math.radians(-42.0 + 92.0 * e)
+        l2, quer = CX['_blen']('forearm' + sd), 0.17 - 0.011
+        lang = math.sqrt(l2 ** 2 - quer ** 2)
+        s_ = np.array([0.0, math.sin(w), math.cos(w)])
+        v = A._norm(np.array([-sx * quer, 0, 0]) + lang * s_)
+        p['upperarm' + sd] = A._lage('upperarm' + sd, u, A._norm(v - (v @ u) * u))
+        p['forearm' + sd] = A._lage('forearm' + sd, v, A._norm(-u + (u @ v) * v))
+        p['hand' + sd] = A._lage('hand' + sd, s_, np.array([-sx, 0.0, 0.0]))
+    return p
+
+
+_BCB, _BCB_KEYS = mob_halten(bcb_pose)
+aok_mv('ex-butchers-block-stretch', _BCB,
+       ('Kniestand vor der quer stehenden Flachbank, Ellbogen schulterbreit auf dem Polster, Handflächen vor dem Gesicht '
+        'zusammen.',
+        {'U21': 'Die Hüfte schiebt nach hinten, die Brust sinkt; Ellbogen beugen.',
+         'O': 'Brust tief, Kopf zwischen den Armen, Hände hinter dem Kopf; halten, Dehnung in Trizeps und Latissimus.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Ellbogen auf der Bank, Rücken gerade.', 'Hohlkreuz.'),
+       seq_of(_BCB_KEYS),
+       {'cam': [-2.9, -0.5, 0.60], 'target': [0.0, -0.15, 0.42], 'lens': 36, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.15), 'y')] + G.flachbank(0.0, BCB_KANTE - 0.145, laengs='x'),
+       soll={'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
