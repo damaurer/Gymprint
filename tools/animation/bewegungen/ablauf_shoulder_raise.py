@@ -2369,3 +2369,7 @@ def fcp_mv(slug):
 
 
 fcp_mv('ex-facepull-2')
+
+
+# ---------- #3279 Face Pulls (wie #3278) ----------
+fcp_mv('ex-facepull')
