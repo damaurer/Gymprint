@@ -3501,7 +3501,7 @@
   "motion": "m-ir-stand-cable"
  },
  "ex-shoulder-press-on-machine": {
-  "motion": "m-machine-press-seat"
+  "motion": "a-shoulder-press-on-machine"
  },
  "ex-shoulder-press-on-multi-press": {
   "motion": "m-smith-press-seat"

@@ -4007,3 +4007,24 @@ mv('ex-see-saw-press-alternating-side-press', _SSP,
    props=ssp_props(),
    soll={'A': {'griffR': {'xyz': (None, None, 145), 'tol': 3}, 'griffL': {'xyz': (None, None, 145), 'tol': 3}},
          'L': {'ellbogenL': (0, 5)}, 'R': {'ellbogenR': (0, 5)}})
+
+
+# ---------- #3407 Schultermaschine ----------
+# Gleiche Maschine und Bahn wie #3392 (G.brustpresse, Lager hinter dem Kopf): Sitz 40 cm, Lehne 80°, Obergriff an den
+# waagerechten Griffen 117 cm, 60 cm auseinander; drücken bis die Arme fast gestreckt sind (Ellbogen 10°).
+_SPM, _SPM_KEYS = _updown(mop_pose, 24, 7, 41)
+mv('ex-shoulder-press-on-machine', _SPM,
+   ('Schultermaschine (Stapel): Sitz 40 cm, Füße flach, Rücken an der Lehne (80°); Obergriff an den waagerechten '
+    'Griffen auf Schulterhöhe (117 cm), 60 cm auseinander, 6 cm vor den Schultergelenken.',
+    {'O': 'Drücken: Griffe fast senkrecht nach oben bis %d cm, Arme fast gestreckt (Ellbogen 10°).'
+          % round(MOP_Z1 * 100),
+     'O2': 'Oben kurz halten.',
+     'D39': 'Kontrolliert zurück bis 117 cm.'},
+    'Rücken an der Lehne.',
+    'Hohlkreuz.'),
+   seq_of(_SPM_KEYS),
+   {'cam': [-1.45, -2.4, 1.30], 'target': [0.0, 0.05, 1.10], 'lens': 32},
+   props=G.brustpresse(0.0, HPR['CPM_SEAT'], HPR['cpm_back'](), 10.0,
+                       {'L': mop_bearing(1), 'R': mop_bearing(-1)}),
+   soll={'A': {'griffR': {'xyz': (None, None, 117), 'tol': 2}},
+         'O': {'ellbogenR': (10, 3), 'ellbogenL': (10, 3)}})
