@@ -598,3 +598,63 @@ aok_mv('ex-ankle-roll', _AKR,
         'Unterschenkel, Knie, Rumpf.', 'Kreisen aus dem Knie.'),
        seq_of(_AKR_SEQ), {'cam': [0.95, -2.4, 0.95], 'target': [0.0, -0.1, 0.78], 'lens': 47},
        props=G.stuhl_vorn((0.0, 0.17)), soll={'A': {'knieL': (90, 4), 'rumpf': (4, 4)}})
+
+
+# ---------- #3043 Schienbeinmuskel auf der Faszienrolle ----------
+# Vierfüßlerstand auf den Händen, Rolle (Ø 14 cm, 33 cm lang) quer unter der Außenseite des rechten Schienbeins, das linke
+# Bein liegt darüber gekreuzt. Der Körper schiebt sich 50 cm nach hinten, die Rolle rollt dabei halb so weit mit: Sie
+# wandert am Schienbein 25 cm vom Knöchel bis unter das Knie. Die Hände bleiben stehen, die Arme schwenken gestreckt.
+ATS_R = 0.07
+ATS_KZ = 2 * ATS_R + 0.050                # Kniegelenk über dem Boden: Rolle und Schienbein
+
+
+def ats_pose(u):
+    import numpy as np
+    from ablauf_lib import body, turn_about
+    from lib import _blen
+    y = 0.50 * u
+    knie = np.array([-0.10, y, ATS_KZ])
+    v = math.radians(8.0)
+    hip = (0.0, y - 0.449 * math.sin(v), ATS_KZ + 0.449 * math.cos(v))
+    haende = {sd: np.array([sx * 0.19, -0.30, 0.033]) for sd, sx in (('L', 1), ('R', -1))}
+    arm = _blen('upperarmR') + _blen('forearmR') - 2e-4
+
+    def rumpf(lean):
+        return body(hip, lean, head=lean - 8.0)
+
+    def lang(lean):
+        return float(np.linalg.norm(np.array(joint(rumpf(lean), 'upperarmR')) - haende['R'])) - arm
+    p = rumpf(_bis(lang, 118.0, 80.0))
+    hr, hl = np.array(joint(p, 'thighR')), np.array(joint(p, 'thighL'))
+    s_ = np.array([0.055, 0.397, 0.0])
+    p = aok_bein(p, 'R', knie + s_, knie - hr, 62.0)
+    achse = [float(x) for x in s_]
+    p = turn_about(p, ['shinR', 'footR'], achse, ATS_DREH)              # Außenseite zur Rolle
+    kl = np.array([0.085, y + 0.01, ATS_KZ + 0.035])
+    p = aok_bein(p, 'L', kl + np.array([-0.125, 0.365, 0.095]), kl - hl, 55.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, haende[sd], (0.0, -1.0, -0.12), (0.0, 0.0, -1.0), (sx * 0.4, 1.0, 0.0), bis=0.0)
+    return dict(p, ROx=-0.075, ROy=round(y / 2 + 0.33, 4), ROz=ATS_R)
+
+
+ATS_DREH = 25.0
+
+
+def ats_poses():
+    keys = [(f, 'A' if f == 0 else 'U%d' % f if f < 48 else 'O' if f == 48 else 'D%d' % f,
+             ats_pose(0.5 - 0.5 * math.cos(math.pi * f / 48.0))) for f in range(0, 96, 6)]
+    return timed(keys, 96)
+
+
+_ATS, _ATS_SEQ = ats_poses()
+aok_mv('ex-anterior-tibialis-smr', _ATS,
+       ('Vierfüßlerstand auf den Händen, Knie frei; Faszienrolle quer unter der Außenseite des rechten Schienbeins knapp '
+        'über dem Knöchel, linkes Bein darüber gekreuzt.',
+        {'U24': 'Körper schiebt sich nach hinten, die Rolle wandert am Schienbein zum Knie.',
+         'O': 'Rolle unter dem Knie.',
+         'D72': 'Zurück, bis die Rolle wieder über dem Knöchel liegt.'},
+        'Rumpf fest, Arme gestreckt, Hände am Platz.', 'Rollen über Gelenke oder Knochen.'),
+       seq_of(_ATS_SEQ), {'cam': [-2.7, -0.75, 0.75], 'target': [0.0, 0.0, 0.40], 'lens': 40},
+       ground='clamp', props=[dict(G.rohr({'at': 'p:RO', 'off': [-0.165, 0, 0]}, {'at': 'p:RO', 'off': [0.165, 0, 0]}, ATS_R, '#1B1D22'))],
+       soll={'A': {'ellbogenR': (2, 4)}, 'O': {'ellbogenR': (2, 4)},
+             'Weg': {'knieR': ('A', 'O', (0, -50, 0))}})
