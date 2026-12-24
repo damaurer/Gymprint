@@ -2788,7 +2788,7 @@
   "motion": "m-seated-overhead-partner"
  },
  "ex-overhead-press": {
-  "motion": "m-ohp-stand"
+  "motion": "a-overhead-press"
  },
  "ex-overhead-slam": {
   "motion": "a-overhead-slam"

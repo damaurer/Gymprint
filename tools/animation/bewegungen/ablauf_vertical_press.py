@@ -3391,3 +3391,51 @@ mv('ex-one-arm-kettlebell-push-press', _KPU,
    soll={'R': {'griffR': {'xyz': (None, None, 141), 'tol': 3}, 'knieR': (4, 3)},
          'D': {'knieR': (25, 3)},
          'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 205), 'tol': 3}}})
+
+
+# ---------- #3397 Überkopfdrücken ----------
+# Wie #3393 (ohp2_*), nur Fersen schulterbreit 35 cm; Langhantel vorn auf den Schultern (147 cm), Kopf weicht zurück,
+# Stange senkrecht knapp vor dem Helm vorbei, oben schiebt sich der Kopf unter die Stange, Arme gestreckt.
+def ovp_body(u):
+    head = OHP2_HEAD[0] * _ohp2_s(u, 0.0, 0.3) + (OHP2_HEAD[1] - OHP2_HEAD[0]) * _ohp2_s(u, 0.62, 1.0)
+    p = OL['lb_body'](3.0, 0.0, OHP2_HY * _ohp2_s(u, 0.55, 1.0), x=0.175, head=head)
+    return OL['shrug'](p, 0.03 * _ohp2_s(u, 0.6, 1.0))
+
+
+OVP_TOP = OL['lb_over'](ovp_body(1.0), bar_y=OHP2_Y, gx=OHP2_GX)['BBz']
+
+
+def ovp_pose(u):
+    """u = 0 Stange auf den Schultern … 1 Arme gestreckt über dem Kopf."""
+    u = round(u, 4)
+    p = ovp_body(u)
+    if u >= 1.0:
+        return OL['lb_over'](p, bar_y=OHP2_Y, gx=OHP2_GX)
+    z = OHP2_Z0 + (OVP_TOP - OHP2_Z0) * u
+    y = OHP2_Y - 0.02 * math.sin(math.pi * min(1.0, u / 0.6))
+    w = _ohp2_s(u, 0.0, 0.6)
+
+    def pole(sx):
+        a, b = [sx * 0.25, -1.0, -0.4], [sx * 0.35, 0.05, -1.0]
+        return [a[i] + (b[i] - a[i]) * w for i in range(3)]
+    return OL['lb_set'](p, [0.0, y, z], OHP2_GX, pole=pole)
+
+
+_OVP, _OVP_KEYS = _updown(ovp_pose, 22, 7, 34)
+_OVP['P'] = ovp_pose(0.0)
+_OVP_KEYS = _OVP_KEYS + [('P', 5)]
+mv('ex-overhead-press', _OVP,
+   ('Stand, Fersen schulterbreit (35 cm), Knie fast gestreckt; Langhantel im Obergriff knapp weiter als schulterbreit '
+    'vorn auf den Schultern (147 cm), über dem Mittelfuß.',
+    {'O': 'Drücken: Kopf geht leicht zurück, die Stange steigt senkrecht vor dem Gesicht vorbei; dann schiebt sich der '
+          'Kopf unter die Stange, Arme gestreckt (%d cm).' % round(OVP_TOP * 100),
+     'O2': 'Oben kurz halten.',
+     'D36': 'Absenken: senkrecht zurück auf die Schultern.',
+     'P': 'Unten kurz halten.'},
+    'Beine, Becken.',
+    'Zurücklehnen.'),
+   seq_of(_OVP_KEYS),
+   {'cam': [-1.55, -2.6, 1.50], 'target': [0.0, -0.05, 1.30], 'lens': 32},
+   props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')),
+   soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
