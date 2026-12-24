@@ -178,12 +178,12 @@
       "webm": "clip-1c70aebd-9d87940c.webm"
     },
     "ex-alternate-leg-diagonal-bound": {
-      "bytes": 88061,
-      "durationMs": 5375,
-      "poster": "clip-6c2ab70b-28bbfbd6.webp",
+      "bytes": 83945,
+      "durationMs": 4750,
+      "poster": "clip-1193525c-44fee56c.webp",
       "size": 480,
-      "video": "clip-6c2ab70b-88b0a722.mp4",
-      "webm": "clip-6c2ab70b-60ecbfd3.webm"
+      "video": "clip-1193525c-0fcb2474.mp4",
+      "webm": "clip-1193525c-a670d6dd.webm"
     },
     "ex-alternating-bicep-curls": {
       "bytes": 26524,
@@ -226,12 +226,12 @@
       "webm": "clip-48b4e159-4b9991ea.webm"
     },
     "ex-alternating-hang-clean": {
-      "bytes": 51971,
-      "durationMs": 2792,
-      "poster": "clip-e7c2dd72-f67152de.webp",
+      "bytes": 50701,
+      "durationMs": 2417,
+      "poster": "clip-d5c57aaf-985d2f49.webp",
       "size": 480,
-      "video": "clip-e7c2dd72-5682d022.mp4",
-      "webm": "clip-e7c2dd72-8014d886.webm"
+      "video": "clip-d5c57aaf-6ad204bc.mp4",
+      "webm": "clip-d5c57aaf-aa1fb700.webm"
     },
     "ex-alternating-high-cable-row": {
       "bytes": 26845,
@@ -994,12 +994,12 @@
       "webm": "clip-8b019a7d-bcad53a1.webm"
     },
     "ex-bench-jump": {
-      "bytes": 92282,
-      "durationMs": 4875,
-      "poster": "clip-15d81ee8-b6a26f85.webp",
+      "bytes": 87904,
+      "durationMs": 4000,
+      "poster": "clip-9a3e8601-ebf83836.webp",
       "size": 480,
-      "video": "clip-15d81ee8-e77a48e0.mp4",
-      "webm": "clip-15d81ee8-095d6386.webm"
+      "video": "clip-9a3e8601-3f662fac.mp4",
+      "webm": "clip-9a3e8601-41be2741.webm"
     },
     "ex-bench-press": {
       "bytes": 27234,
@@ -1338,28 +1338,28 @@
       "webm": "clip-3deef341-e05e2814.webm"
     },
     "ex-bottoms-up-clean-from-the-hang-position": {
-      "bytes": 84692,
-      "durationMs": 5000,
-      "poster": "clip-78e64f76-80d3d800.webp",
+      "bytes": 42424,
+      "durationMs": 3000,
+      "poster": "clip-148620e5-6980fd6b.webp",
       "size": 480,
-      "video": "clip-78e64f76-4b749a27.mp4",
-      "webm": "clip-78e64f76-a5a0155d.webm"
+      "video": "clip-148620e5-406d05ee.mp4",
+      "webm": "clip-148620e5-838231e4.webm"
     },
     "ex-box-jump-multiple-response": {
-      "bytes": 95419,
-      "durationMs": 5417,
-      "poster": "clip-5d3a1129-5da1d3c5.webp",
+      "bytes": 75966,
+      "durationMs": 3167,
+      "poster": "clip-aa9f924d-2a92bc5e.webp",
       "size": 480,
-      "video": "clip-5d3a1129-65f073b6.mp4",
-      "webm": "clip-5d3a1129-f26b6569.webm"
+      "video": "clip-aa9f924d-35744985.mp4",
+      "webm": "clip-aa9f924d-5846ba45.webm"
     },
     "ex-box-skip": {
-      "bytes": 94742,
-      "durationMs": 5250,
-      "poster": "clip-676348b5-d6acd5a4.webp",
+      "bytes": 34211,
+      "durationMs": 4000,
+      "poster": "clip-c8d8127d-c9a37863.webp",
       "size": 480,
-      "video": "clip-676348b5-b59dae54.mp4",
-      "webm": "clip-676348b5-d6d74c51.webm"
+      "video": "clip-c8d8127d-df207361.mp4",
+      "webm": "clip-c8d8127d-d326683f.webm"
     },
     "ex-box-squat": {
       "bytes": 98042,
@@ -1394,12 +1394,12 @@
       "webm": "clip-ef4b3da4-208af0e6.webm"
     },
     "ex-boxjump": {
-      "bytes": 94796,
-      "durationMs": 5417,
-      "poster": "clip-b0b3e413-f979a0af.webp",
+      "bytes": 66756,
+      "durationMs": 4000,
+      "poster": "clip-a478ca1f-62549cca.webp",
       "size": 480,
-      "video": "clip-b0b3e413-e56882be.mp4",
-      "webm": "clip-b0b3e413-8cb48f47.webm"
+      "video": "clip-a478ca1f-efda1c1a.mp4",
+      "webm": "clip-a478ca1f-fafd28c7.webm"
     },
     "ex-braced-squat": {
       "bytes": 71853,
@@ -1466,12 +1466,12 @@
       "webm": "clip-03ba1942-5e9adf71.webm"
     },
     "ex-burpee-box-jump-over": {
-      "bytes": 59879,
-      "durationMs": 2750,
-      "poster": "clip-6554294e-be11e884.webp",
+      "bytes": 64151,
+      "durationMs": 4500,
+      "poster": "clip-8a54fee9-cd2bf564.webp",
       "size": 480,
-      "video": "clip-6554294e-76710234.mp4",
-      "webm": "clip-6554294e-74c00002.webm"
+      "video": "clip-8a54fee9-42628457.mp4",
+      "webm": "clip-8a54fee9-445c9119.webm"
     },
     "ex-burpees": {
       "bytes": 111567,
@@ -2066,12 +2066,12 @@
       "webm": "clip-80abad9a-2d8b615c.webm"
     },
     "ex-carioca-quick-step": {
-      "bytes": 104040,
-      "durationMs": 5250,
-      "poster": "clip-27fe6e36-f37ec6a2.webp",
+      "bytes": 65125,
+      "durationMs": 4750,
+      "poster": "clip-a621c40e-ed250a68.webp",
       "size": 480,
-      "video": "clip-27fe6e36-ae43c451.mp4",
-      "webm": "clip-27fe6e36-8d0d9ac9.webm"
+      "video": "clip-a621c40e-62c57900.mp4",
+      "webm": "clip-a621c40e-376d01c7.webm"
     },
     "ex-cat-plank": {
       "bytes": 57312,
@@ -2186,28 +2186,28 @@
       "webm": "clip-b3f3b5d8-7176b513.webm"
     },
     "ex-chest-push-from-3-point-stance": {
-      "bytes": 88245,
-      "durationMs": 5500,
-      "poster": "clip-e275b2ec-52b4eb00.webp",
+      "bytes": 43289,
+      "durationMs": 2000,
+      "poster": "clip-cc2d51dc-ba074ca8.webp",
       "size": 480,
-      "video": "clip-e275b2ec-c2451963.mp4",
-      "webm": "clip-e275b2ec-b8158c61.webm"
+      "video": "clip-cc2d51dc-18526a64.mp4",
+      "webm": "clip-cc2d51dc-4dfc28df.webm"
     },
     "ex-chest-push-multiple-response": {
-      "bytes": 89619,
-      "durationMs": 5250,
-      "poster": "clip-ade40793-7b89c056.webp",
+      "bytes": 52668,
+      "durationMs": 2417,
+      "poster": "clip-fdb95b76-b41bec16.webp",
       "size": 480,
-      "video": "clip-ade40793-f67d0d9a.mp4",
-      "webm": "clip-ade40793-d05dbb9a.webm"
+      "video": "clip-fdb95b76-4d0d2eef.mp4",
+      "webm": "clip-fdb95b76-48ddbc38.webm"
     },
     "ex-chest-push-single-response": {
-      "bytes": 89619,
-      "durationMs": 5250,
-      "poster": "clip-ade40793-7b89c056.webp",
+      "bytes": 63100,
+      "durationMs": 2000,
+      "poster": "clip-48c54499-a03b9e1f.webp",
       "size": 480,
-      "video": "clip-ade40793-f67d0d9a.mp4",
-      "webm": "clip-ade40793-d05dbb9a.webm"
+      "video": "clip-48c54499-a8a41f26.mp4",
+      "webm": "clip-48c54499-46c64383.webm"
     },
     "ex-chest-push-with-run-release": {
       "bytes": 79558,
@@ -2314,60 +2314,60 @@
       "webm": "clip-ed88e710-6c092785.webm"
     },
     "ex-clean": {
-      "bytes": 67898,
-      "durationMs": 3333,
-      "poster": "clip-4d3afa7f-a44aaee5.webp",
+      "bytes": 79253,
+      "durationMs": 5000,
+      "poster": "clip-e72e88f9-94fd63d8.webp",
       "size": 480,
-      "video": "clip-4d3afa7f-5e5a081d.mp4",
-      "webm": "clip-4d3afa7f-901a8f5a.webm"
+      "video": "clip-e72e88f9-ada4b587.mp4",
+      "webm": "clip-e72e88f9-3e9c01c9.webm"
     },
     "ex-clean-and-press": {
-      "bytes": 75796,
-      "durationMs": 3875,
-      "poster": "clip-1e89acf4-f718c9f6.webp",
+      "bytes": 87727,
+      "durationMs": 6000,
+      "poster": "clip-0e5f4c21-80d72492.webp",
       "size": 480,
-      "video": "clip-1e89acf4-fca975fd.mp4",
-      "webm": "clip-1e89acf4-b36c306a.webm"
+      "video": "clip-0e5f4c21-a3e393bf.mp4",
+      "webm": "clip-0e5f4c21-e277bf6e.webm"
     },
     "ex-clean-deadlift": {
-      "bytes": 48147,
-      "durationMs": 2833,
-      "poster": "clip-575dbaf8-5af4a40c.webp",
+      "bytes": 56768,
+      "durationMs": 4000,
+      "poster": "clip-d721a9a1-b050f5d3.webp",
       "size": 480,
-      "video": "clip-575dbaf8-21cc5bf7.mp4",
-      "webm": "clip-575dbaf8-5c973f87.webm"
+      "video": "clip-d721a9a1-be1b22ea.mp4",
+      "webm": "clip-d721a9a1-f4384c86.webm"
     },
     "ex-clean-from-blocks": {
-      "bytes": 56863,
-      "durationMs": 2833,
-      "poster": "clip-11893d19-0d665ddd.webp",
+      "bytes": 61868,
+      "durationMs": 4500,
+      "poster": "clip-1c687189-0e364a6c.webp",
       "size": 480,
-      "video": "clip-11893d19-289f038a.mp4",
-      "webm": "clip-11893d19-b32c50be.webm"
+      "video": "clip-1c687189-0c0d1e5b.mp4",
+      "webm": "clip-1c687189-264d4b86.webm"
     },
     "ex-clean-pull": {
-      "bytes": 89596,
-      "durationMs": 4917,
-      "poster": "clip-267b5d80-4b094c5e.webp",
+      "bytes": 54872,
+      "durationMs": 3500,
+      "poster": "clip-4fb9a9b8-3d4dd1b8.webp",
       "size": 480,
-      "video": "clip-267b5d80-fba38ec5.mp4",
-      "webm": "clip-267b5d80-3ba9fd64.webm"
+      "video": "clip-4fb9a9b8-281ff48d.mp4",
+      "webm": "clip-4fb9a9b8-2440217c.webm"
     },
     "ex-clean-shrug": {
-      "bytes": 31771,
-      "durationMs": 4667,
-      "poster": "clip-e6e0c058-1c0fe262.webp",
+      "bytes": 24450,
+      "durationMs": 2167,
+      "poster": "clip-a9fa4ef1-a09d5910.webp",
       "size": 480,
-      "video": "clip-e6e0c058-592e3750.mp4",
-      "webm": "clip-e6e0c058-6bed4210.webm"
+      "video": "clip-a9fa4ef1-2369e6f2.mp4",
+      "webm": "clip-a9fa4ef1-a6598700.webm"
     },
     "ex-cleanjerk": {
-      "bytes": 87507,
-      "durationMs": 4292,
-      "poster": "clip-22c2762c-61dcc712.webp",
+      "bytes": 96666,
+      "durationMs": 6000,
+      "poster": "clip-daaec5f7-01d80cb9.webp",
       "size": 480,
-      "video": "clip-22c2762c-3673e659.mp4",
-      "webm": "clip-22c2762c-ca360cd1.webm"
+      "video": "clip-daaec5f7-22861ca0.mp4",
+      "webm": "clip-daaec5f7-45bd0dde.webm"
     },
     "ex-clock-push-up": {
       "bytes": 64494,
@@ -2938,20 +2938,20 @@
       "webm": "clip-a4225f2f-d4675c60.webm"
     },
     "ex-depth-jump-leap": {
-      "bytes": 56101,
-      "durationMs": 3750,
-      "poster": "clip-6cac0e6f-c66b3fc0.webp",
+      "bytes": 48460,
+      "durationMs": 2000,
+      "poster": "clip-c9028711-2138caed.webp",
       "size": 480,
-      "video": "clip-6cac0e6f-855d39b1.mp4",
-      "webm": "clip-6cac0e6f-4a1c2a82.webm"
+      "video": "clip-c9028711-1c5697f6.mp4",
+      "webm": "clip-c9028711-93575f25.webm"
     },
     "ex-devil-press": {
-      "bytes": 123489,
-      "durationMs": 5833,
-      "poster": "clip-e47a02d4-4c30acc6.webp",
+      "bytes": 123300,
+      "durationMs": 5500,
+      "poster": "clip-779bfdc4-b922aeec.webp",
       "size": 480,
-      "video": "clip-e47a02d4-a7e02c84.mp4",
-      "webm": "clip-e47a02d4-89629044.webm"
+      "video": "clip-779bfdc4-0f63021d.mp4",
+      "webm": "clip-779bfdc4-c9063166.webm"
     },
     "ex-diagonal-shoulder-press": {
       "bytes": 24337,
@@ -3034,28 +3034,28 @@
       "webm": "clip-6e66d612-6d22472f.webm"
     },
     "ex-double-kettlebell-alternating-hang-clean": {
-      "bytes": 51603,
-      "durationMs": 2792,
-      "poster": "clip-c418edcf-85584848.webp",
+      "bytes": 54182,
+      "durationMs": 2417,
+      "poster": "clip-4e4196b8-d6407b24.webp",
       "size": 480,
-      "video": "clip-c418edcf-7a7fc9bd.mp4",
-      "webm": "clip-c418edcf-282688fa.webm"
+      "video": "clip-4e4196b8-3a0fbad7.mp4",
+      "webm": "clip-4e4196b8-861aef6e.webm"
     },
     "ex-double-kettlebell-clean-and-press": {
-      "bytes": 51799,
-      "durationMs": 3208,
-      "poster": "clip-34eef205-55a5f823.webp",
+      "bytes": 90355,
+      "durationMs": 4500,
+      "poster": "clip-a3ecbabd-2bca9c62.webp",
       "size": 480,
-      "video": "clip-34eef205-7ef5af82.mp4",
-      "webm": "clip-34eef205-e68b412b.webm"
+      "video": "clip-a3ecbabd-1269e1e1.mp4",
+      "webm": "clip-a3ecbabd-3e1fff56.webm"
     },
     "ex-double-kettlebell-jerk": {
-      "bytes": 61716,
-      "durationMs": 4000,
-      "poster": "clip-03cf28d8-42a28f91.webp",
+      "bytes": 49953,
+      "durationMs": 3000,
+      "poster": "clip-1e08d1ab-750d3e45.webp",
       "size": 480,
-      "video": "clip-03cf28d8-8c2a25db.mp4",
-      "webm": "clip-03cf28d8-941d6087.webm"
+      "video": "clip-1e08d1ab-3ac27773.mp4",
+      "webm": "clip-1e08d1ab-39994bf5.webm"
     },
     "ex-double-kettlebell-push-press": {
       "bytes": 34050,
@@ -3066,12 +3066,12 @@
       "webm": "clip-7a530183-80b9f76e.webm"
     },
     "ex-double-kettlebell-snatch": {
-      "bytes": 66120,
-      "durationMs": 3208,
-      "poster": "clip-d508b793-297e8a15.webp",
+      "bytes": 75505,
+      "durationMs": 3500,
+      "poster": "clip-71407193-ea1ff675.webp",
       "size": 480,
-      "video": "clip-d508b793-3a145ba7.mp4",
-      "webm": "clip-d508b793-44c47da8.webm"
+      "video": "clip-71407193-b3e4cddd.mp4",
+      "webm": "clip-71407193-d03dbae2.webm"
     },
     "ex-double-kettlebell-windmill": {
       "bytes": 112570,
@@ -3090,12 +3090,12 @@
       "webm": "clip-0e220ae0-e6f56a54.webm"
     },
     "ex-double-leg-butt-kick": {
-      "bytes": 105429,
-      "durationMs": 4750,
-      "poster": "clip-71c99ad8-e6a73b19.webp",
+      "bytes": 23575,
+      "durationMs": 1000,
+      "poster": "clip-f6c4af2a-3fafcdee.webp",
       "size": 480,
-      "video": "clip-71c99ad8-51aade2f.mp4",
-      "webm": "clip-71c99ad8-1113991b.webm"
+      "video": "clip-f6c4af2a-df0a2138.mp4",
+      "webm": "clip-f6c4af2a-8706e3ee.webm"
     },
     "ex-double-leg-calf-raise": {
       "bytes": 30366,
@@ -3106,12 +3106,12 @@
       "webm": "clip-36f9c6c0-f9db5334.webm"
     },
     "ex-double-unders": {
-      "bytes": 93445,
-      "durationMs": 5000,
-      "poster": "clip-4e0643ba-0583b20d.webp",
+      "bytes": 127654,
+      "durationMs": 5833,
+      "poster": "clip-c1725233-f5755620.webp",
       "size": 480,
-      "video": "clip-4e0643ba-cf5d3d69.mp4",
-      "webm": "clip-4e0643ba-779655b9.webm"
+      "video": "clip-c1725233-2a69d72a.mp4",
+      "webm": "clip-c1725233-6407e059.webm"
     },
     "ex-downward-dog": {
       "bytes": 41246,
@@ -3170,12 +3170,12 @@
       "webm": "clip-df0beea9-8fbd96b1.webm"
     },
     "ex-drop-push": {
-      "bytes": 83265,
-      "durationMs": 5000,
-      "poster": "clip-2585f93c-1107aecb.webp",
+      "bytes": 45544,
+      "durationMs": 2000,
+      "poster": "clip-b322fd4e-add78d81.webp",
       "size": 480,
-      "video": "clip-2585f93c-edf84553.mp4",
-      "webm": "clip-2585f93c-83c1b222.webm"
+      "video": "clip-b322fd4e-4090171f.mp4",
+      "webm": "clip-b322fd4e-d8dac4c6.webm"
     },
     "ex-dumbbell-alternate-bicep-curl": {
       "bytes": 26988,
@@ -3226,12 +3226,12 @@
       "webm": "clip-34ca1535-a4e0d333.webm"
     },
     "ex-dumbbell-clean": {
-      "bytes": 92599,
-      "durationMs": 5000,
-      "poster": "clip-a102c933-a3ac8a00.webp",
+      "bytes": 75646,
+      "durationMs": 3500,
+      "poster": "clip-78cca9dc-7f098087.webp",
       "size": 480,
-      "video": "clip-a102c933-10628a36.mp4",
-      "webm": "clip-a102c933-422cbfaf.webm"
+      "video": "clip-78cca9dc-ee025671.mp4",
+      "webm": "clip-78cca9dc-69318ab7.webm"
     },
     "ex-dumbbell-close-grip-bench-press": {
       "bytes": 21485,
@@ -3298,12 +3298,12 @@
       "webm": "clip-4271e82c-b2657a55.webm"
     },
     "ex-dumbbell-hang-power-cleans": {
-      "bytes": 62494,
-      "durationMs": 4000,
-      "poster": "clip-05992556-fe5a8caa.webp",
+      "bytes": 53272,
+      "durationMs": 3000,
+      "poster": "clip-bc088e9d-15a4e92c.webp",
       "size": 480,
-      "video": "clip-05992556-45cee9f1.mp4",
-      "webm": "clip-05992556-4ddd6817.webm"
+      "video": "clip-bc088e9d-bc4843ce.mp4",
+      "webm": "clip-bc088e9d-0f796f2e.webm"
     },
     "ex-dumbbell-hex-press": {
       "bytes": 21267,
@@ -3466,12 +3466,12 @@
       "webm": "clip-d8a389db-397ed8d3.webm"
     },
     "ex-dumbbell-seated-box-jump": {
-      "bytes": 81565,
-      "durationMs": 5333,
-      "poster": "clip-44391026-f5c15e5d.webp",
+      "bytes": 72476,
+      "durationMs": 3500,
+      "poster": "clip-868c70c3-a936ef12.webp",
       "size": 480,
-      "video": "clip-44391026-3847c856.mp4",
-      "webm": "clip-44391026-a9c1682d.webm"
+      "video": "clip-868c70c3-9d6ab33d.mp4",
+      "webm": "clip-868c70c3-d1b02f52.webm"
     },
     "ex-dumbbell-seated-one-leg-calf-raise": {
       "bytes": 35362,
@@ -4074,20 +4074,20 @@
       "webm": "clip-cf752de2-84083a18.webm"
     },
     "ex-freehand-jump-squat": {
-      "bytes": 99653,
-      "durationMs": 4417,
-      "poster": "clip-4e51e3d9-6486ffd7.webp",
+      "bytes": 65954,
+      "durationMs": 3000,
+      "poster": "clip-c330de9b-ff049adb.webp",
       "size": 480,
-      "video": "clip-4e51e3d9-7da46b8e.mp4",
-      "webm": "clip-4e51e3d9-2748bc33.webm"
+      "video": "clip-c330de9b-c4775af3.mp4",
+      "webm": "clip-c330de9b-242393c5.webm"
     },
     "ex-frog-hops": {
-      "bytes": 32693,
-      "durationMs": 2000,
-      "poster": "clip-7ffb4cef-5eecf202.webp",
+      "bytes": 51777,
+      "durationMs": 2750,
+      "poster": "clip-95179240-e0812ae1.webp",
       "size": 480,
-      "video": "clip-7ffb4cef-2b73a5da.mp4",
-      "webm": "clip-7ffb4cef-631cde26.webm"
+      "video": "clip-95179240-b7b58d7a.mp4",
+      "webm": "clip-95179240-7d4657d0.webm"
     },
     "ex-frog-sit-ups": {
       "bytes": 46005,
@@ -4122,12 +4122,12 @@
       "webm": "clip-9dc6f42c-753abb6e.webm"
     },
     "ex-front-box-jump": {
-      "bytes": 95419,
-      "durationMs": 5417,
-      "poster": "clip-5d3a1129-5da1d3c5.webp",
+      "bytes": 72718,
+      "durationMs": 4000,
+      "poster": "clip-b6499ab1-63e3b141.webp",
       "size": 480,
-      "video": "clip-5d3a1129-65f073b6.mp4",
-      "webm": "clip-5d3a1129-f26b6569.webm"
+      "video": "clip-b6499ab1-65ea30ec.mp4",
+      "webm": "clip-b6499ab1-e8122afe.webm"
     },
     "ex-front-cable-raise": {
       "bytes": 25006,
@@ -4522,36 +4522,36 @@
       "webm": "clip-0933e8ae-f9d009d7.webm"
     },
     "ex-hang-clean-below-the-knees": {
-      "bytes": 96375,
-      "durationMs": 4417,
-      "poster": "clip-4202eafc-c2edfb87.webp",
+      "bytes": 69017,
+      "durationMs": 4000,
+      "poster": "clip-47a0b043-6d9d26f2.webp",
       "size": 480,
-      "video": "clip-4202eafc-cc4cf7b6.mp4",
-      "webm": "clip-4202eafc-c08b38fa.webm"
+      "video": "clip-47a0b043-99c85a5a.mp4",
+      "webm": "clip-47a0b043-9585d147.webm"
     },
     "ex-hang-snatch": {
-      "bytes": 94279,
-      "durationMs": 4583,
-      "poster": "clip-55031cdf-ada0b22f.webp",
+      "bytes": 59285,
+      "durationMs": 4000,
+      "poster": "clip-946bb292-7b966ff5.webp",
       "size": 480,
-      "video": "clip-55031cdf-10623c30.mp4",
-      "webm": "clip-55031cdf-c67dd547.webm"
+      "video": "clip-946bb292-3d0e5be6.mp4",
+      "webm": "clip-946bb292-7c85678a.webm"
     },
     "ex-hang-snatch-below-knees": {
-      "bytes": 107348,
-      "durationMs": 5167,
-      "poster": "clip-69f9ecc3-a927c73c.webp",
+      "bytes": 69929,
+      "durationMs": 4500,
+      "poster": "clip-a4e9d1d0-0aff0548.webp",
       "size": 480,
-      "video": "clip-69f9ecc3-ae7aaa87.mp4",
-      "webm": "clip-69f9ecc3-3d480714.webm"
+      "video": "clip-a4e9d1d0-d33289f2.mp4",
+      "webm": "clip-a4e9d1d0-21333d45.webm"
     },
     "ex-hangclean": {
-      "bytes": 77405,
-      "durationMs": 4083,
-      "poster": "clip-d0c59e55-0d42fc7f.webp",
+      "bytes": 48553,
+      "durationMs": 3000,
+      "poster": "clip-2a187938-3f30898d.webp",
       "size": 480,
-      "video": "clip-d0c59e55-80b1b492.mp4",
-      "webm": "clip-d0c59e55-7d132662.webm"
+      "video": "clip-2a187938-fde4409c.mp4",
+      "webm": "clip-2a187938-d4533024.webm"
     },
     "ex-hanging-bar-good-morning": {
       "bytes": 68867,
@@ -4602,12 +4602,12 @@
       "webm": "clip-0c4e6767-949ed9d2.webm"
     },
     "ex-heaving-snatch-balance": {
-      "bytes": 44695,
-      "durationMs": 2792,
-      "poster": "clip-f4fb3efa-0d8020b8.webp",
+      "bytes": 55156,
+      "durationMs": 4500,
+      "poster": "clip-57930eb0-9d81ef30.webp",
       "size": 480,
-      "video": "clip-f4fb3efa-b7cfc3ec.mp4",
-      "webm": "clip-f4fb3efa-b7b80401.webm"
+      "video": "clip-57930eb0-6e9ed53a.mp4",
+      "webm": "clip-57930eb0-b50a41ad.webm"
     },
     "ex-heavy-bag-thrust": {
       "bytes": 53781,
@@ -4706,12 +4706,12 @@
       "webm": "clip-4b66dc2f-67d2099d.webm"
     },
     "ex-high-pull": {
-      "bytes": 41334,
-      "durationMs": 1833,
-      "poster": "clip-2dd01972-8bb61364.webp",
+      "bytes": 56151,
+      "durationMs": 3000,
+      "poster": "clip-7debb5fe-5b5345cf.webp",
       "size": 480,
-      "video": "clip-2dd01972-2e19ee04.mp4",
-      "webm": "clip-2dd01972-368db3ec.webm"
+      "video": "clip-7debb5fe-44d5f7ef.mp4",
+      "webm": "clip-7debb5fe-501f1b9e.webm"
     },
     "ex-high-row": {
       "bytes": 20960,
@@ -5130,12 +5130,12 @@
       "webm": "clip-d5370d97-c85214fe.webm"
     },
     "ex-incline-push-up-depth-jump": {
-      "bytes": 82681,
-      "durationMs": 3500,
-      "poster": "clip-e004f2dd-fdaceb2e.webp",
+      "bytes": 42112,
+      "durationMs": 1500,
+      "poster": "clip-b701ac27-77a11151.webp",
       "size": 480,
-      "video": "clip-e004f2dd-9d194628.mp4",
-      "webm": "clip-e004f2dd-22e1b043.webm"
+      "video": "clip-b701ac27-2a92f123.mp4",
+      "webm": "clip-b701ac27-bb9f55f9.webm"
     },
     "ex-incline-push-up-medium": {
       "bytes": 41040,
@@ -5346,28 +5346,28 @@
       "webm": "clip-710b12b4-6db2fdb4.webm"
     },
     "ex-jerk": {
-      "bytes": 41248,
-      "durationMs": 2500,
-      "poster": "clip-1e5177c7-5ed272f1.webp",
+      "bytes": 53331,
+      "durationMs": 4000,
+      "poster": "clip-cab66913-aae4075a.webp",
       "size": 480,
-      "video": "clip-1e5177c7-5387c3f2.mp4",
-      "webm": "clip-1e5177c7-01f55293.webm"
+      "video": "clip-cab66913-c6ba329d.mp4",
+      "webm": "clip-cab66913-9e738780.webm"
     },
     "ex-jerk-balance": {
-      "bytes": 67397,
-      "durationMs": 3750,
-      "poster": "clip-7278110c-8868b185.webp",
+      "bytes": 41737,
+      "durationMs": 3500,
+      "poster": "clip-b5c59e3e-8d955212.webp",
       "size": 480,
-      "video": "clip-7278110c-3c293474.mp4",
-      "webm": "clip-7278110c-7dcc0efc.webm"
+      "video": "clip-b5c59e3e-c1afdd66.mp4",
+      "webm": "clip-b5c59e3e-40a73294.webm"
     },
     "ex-jerk-dip-squat": {
-      "bytes": 48282,
-      "durationMs": 4167,
-      "poster": "clip-8189f012-6a4b48ca.webp",
+      "bytes": 16396,
+      "durationMs": 2000,
+      "poster": "clip-fbf7b478-5a9a146f.webp",
       "size": 480,
-      "video": "clip-8189f012-69034b56.mp4",
-      "webm": "clip-8189f012-bc5ed767.webm"
+      "video": "clip-fbf7b478-f48b63d0.mp4",
+      "webm": "clip-fbf7b478-dd27cddb.webm"
     },
     "ex-jm-press": {
       "bytes": 31027,
@@ -5418,20 +5418,20 @@
       "webm": "clip-a8787364-d3128ec5.webm"
     },
     "ex-jumpsquat": {
-      "bytes": 109723,
-      "durationMs": 4417,
-      "poster": "clip-e023a6c4-6ca6da78.webp",
+      "bytes": 61087,
+      "durationMs": 2917,
+      "poster": "clip-60276171-60a2544e.webp",
       "size": 480,
-      "video": "clip-e023a6c4-b3c5c825.mp4",
-      "webm": "clip-e023a6c4-027e8b7b.webm"
+      "video": "clip-60276171-62537506.mp4",
+      "webm": "clip-60276171-cb6075de.webm"
     },
     "ex-kb-clean": {
-      "bytes": 59797,
-      "durationMs": 3250,
-      "poster": "clip-c0e44820-071be045.webp",
+      "bytes": 53141,
+      "durationMs": 2500,
+      "poster": "clip-752c76a2-789ba3e0.webp",
       "size": 480,
-      "video": "clip-c0e44820-96a1ef80.mp4",
-      "webm": "clip-c0e44820-0ef6080a.webm"
+      "video": "clip-752c76a2-bdfb9df0.mp4",
+      "webm": "clip-752c76a2-e8abb3fe.webm"
     },
     "ex-kb-goblet": {
       "bytes": 68268,
@@ -5482,20 +5482,20 @@
       "webm": "clip-27426133-8451703d.webm"
     },
     "ex-kettlebell-clean-and-press": {
-      "bytes": 48925,
-      "durationMs": 3208,
-      "poster": "clip-f8b017c4-d8440913.webp",
+      "bytes": 68336,
+      "durationMs": 4000,
+      "poster": "clip-24a35063-349c61ce.webp",
       "size": 480,
-      "video": "clip-f8b017c4-22eff94f.mp4",
-      "webm": "clip-f8b017c4-5a86c3ef.webm"
+      "video": "clip-24a35063-a0b6525d.mp4",
+      "webm": "clip-24a35063-0f9d7f72.webm"
     },
     "ex-kettlebell-dead-clean": {
-      "bytes": 68709,
-      "durationMs": 4000,
-      "poster": "clip-25b0318d-06da58ba.webp",
+      "bytes": 54603,
+      "durationMs": 3000,
+      "poster": "clip-75eedd44-8485224d.webp",
       "size": 480,
-      "video": "clip-25b0318d-4873c245.mp4",
-      "webm": "clip-25b0318d-7ab63277.webm"
+      "video": "clip-75eedd44-ed1c3c47.mp4",
+      "webm": "clip-75eedd44-5a86cb64.webm"
     },
     "ex-kettlebell-deadlifts": {
       "bytes": 41442,
@@ -5706,12 +5706,12 @@
       "webm": "clip-273b715c-66ed28bd.webm"
     },
     "ex-knee-tuck-jump": {
-      "bytes": 82768,
-      "durationMs": 4750,
-      "poster": "clip-37e5ddf5-08dbe4e9.webp",
+      "bytes": 22710,
+      "durationMs": 1000,
+      "poster": "clip-c1ace5de-0be6a96c.webp",
       "size": 480,
-      "video": "clip-37e5ddf5-9d956cab.mp4",
-      "webm": "clip-37e5ddf5-addc65af.webm"
+      "video": "clip-c1ace5de-5ef0335b.mp4",
+      "webm": "clip-c1ace5de-176430c4.webm"
     },
     "ex-kneeling-arm-drill": {
       "bytes": 98406,
@@ -5762,12 +5762,12 @@
       "webm": "clip-a3f34bc5-ecfdc101.webm"
     },
     "ex-kneeling-jump-squat": {
-      "bytes": 81110,
-      "durationMs": 4083,
-      "poster": "clip-6610efae-21d80986.webp",
+      "bytes": 73385,
+      "durationMs": 3000,
+      "poster": "clip-f6b04678-f2eec159.webp",
       "size": 480,
-      "video": "clip-6610efae-a1d76946.mp4",
-      "webm": "clip-6610efae-760169e7.webm"
+      "video": "clip-f6b04678-283f85aa.mp4",
+      "webm": "clip-f6b04678-160ad9dd.webm"
     },
     "ex-kneeling-kickbacks": {
       "bytes": 18589,
@@ -5938,20 +5938,20 @@
       "webm": "clip-0e2104fb-3c7e0c73.webm"
     },
     "ex-lateral-bound": {
-      "bytes": 124032,
-      "durationMs": 4750,
-      "poster": "clip-6031b87b-ecb7f36b.webp",
+      "bytes": 41121,
+      "durationMs": 2000,
+      "poster": "clip-277e5ec8-ec66b5bd.webp",
       "size": 480,
-      "video": "clip-6031b87b-053ec36d.mp4",
-      "webm": "clip-6031b87b-4cb05696.webm"
+      "video": "clip-277e5ec8-74fedcbd.mp4",
+      "webm": "clip-277e5ec8-d40d0f1b.webm"
     },
     "ex-lateral-box-jump": {
-      "bytes": 110425,
-      "durationMs": 5500,
-      "poster": "clip-d8661c04-f5075e5d.webp",
+      "bytes": 33881,
+      "durationMs": 1417,
+      "poster": "clip-cae973c3-1e0cf00e.webp",
       "size": 480,
-      "video": "clip-d8661c04-0e71fe70.mp4",
-      "webm": "clip-d8661c04-a14432dc.webm"
+      "video": "clip-cae973c3-a7dcbca8.mp4",
+      "webm": "clip-cae973c3-c4ad5f2f.webm"
     },
     "ex-lateral-cone-hops": {
       "bytes": 142109,
@@ -5970,12 +5970,12 @@
       "webm": "clip-397e062c-724eed6d.webm"
     },
     "ex-lateral-push-off": {
-      "bytes": 45755,
-      "durationMs": 2833,
-      "poster": "clip-bd97802d-25ab9854.webp",
+      "bytes": 58100,
+      "durationMs": 3000,
+      "poster": "clip-634b24c0-9dc3c2a5.webp",
       "size": 480,
-      "video": "clip-bd97802d-7558c967.mp4",
-      "webm": "clip-bd97802d-5a31e809.webm"
+      "video": "clip-634b24c0-26d145df.mp4",
+      "webm": "clip-634b24c0-c0f004e7.webm"
     },
     "ex-lateral-raise-machine": {
       "bytes": 22241,
@@ -6282,20 +6282,20 @@
       "webm": "clip-e7bc767b-e7c3fc5b.webm"
     },
     "ex-linear-acceleration-wall-drill": {
-      "bytes": 36348,
-      "durationMs": 5500,
-      "poster": "clip-d2a3ae37-b13f46b6.webp",
+      "bytes": 52155,
+      "durationMs": 4500,
+      "poster": "clip-3b84be12-b2a21c81.webp",
       "size": 480,
-      "video": "clip-d2a3ae37-90883597.mp4",
-      "webm": "clip-d2a3ae37-7c084c95.webm"
+      "video": "clip-3b84be12-1113cae2.mp4",
+      "webm": "clip-3b84be12-fcb95347.webm"
     },
     "ex-linear-depth-jump": {
-      "bytes": 56142,
-      "durationMs": 3750,
-      "poster": "clip-66fd07e2-6af4d2ed.webp",
+      "bytes": 53272,
+      "durationMs": 2000,
+      "poster": "clip-44312601-f943b9ab.webp",
       "size": 480,
-      "video": "clip-66fd07e2-f395661d.mp4",
-      "webm": "clip-66fd07e2-1e36971d.webm"
+      "video": "clip-44312601-66b31de7.mp4",
+      "webm": "clip-44312601-ed8778e3.webm"
     },
     "ex-log-lift": {
       "bytes": 52753,
@@ -6746,12 +6746,12 @@
       "webm": "clip-ed5930e1-942697e6.webm"
     },
     "ex-man-maker": {
-      "bytes": 64449,
-      "durationMs": 3375,
-      "poster": "clip-6020e8b1-804d2e1b.webp",
+      "bytes": 131152,
+      "durationMs": 6000,
+      "poster": "clip-cd28e4c5-63865208.webp",
       "size": 480,
-      "video": "clip-6020e8b1-da92020a.mp4",
-      "webm": "clip-6020e8b1-58e5519e.webm"
+      "video": "clip-cd28e4c5-3f715ae2.mp4",
+      "webm": "clip-cd28e4c5-af82fef5.webm"
     },
     "ex-march-or-jog-in-place": {
       "bytes": 113994,
@@ -7114,12 +7114,12 @@
       "webm": "clip-ddad881f-b7c5e19b.webm"
     },
     "ex-one-arm-kettlebell-clean-and-jerk": {
-      "bytes": 63846,
-      "durationMs": 3542,
-      "poster": "clip-18abeeb3-e3840fc3.webp",
+      "bytes": 76596,
+      "durationMs": 4500,
+      "poster": "clip-c52debd9-915ff754.webp",
       "size": 480,
-      "video": "clip-18abeeb3-ab01855a.mp4",
-      "webm": "clip-18abeeb3-5837f449.webm"
+      "video": "clip-c52debd9-99658ca8.mp4",
+      "webm": "clip-c52debd9-44db2373.webm"
     },
     "ex-one-arm-kettlebell-floor-press": {
       "bytes": 16940,
@@ -7338,12 +7338,12 @@
       "webm": "clip-ba3e6dc6-04b2aaa5.webm"
     },
     "ex-open-palm-kettlebell-clean": {
-      "bytes": 65712,
-      "durationMs": 3792,
-      "poster": "clip-f07e2b90-218dbf60.webp",
+      "bytes": 55448,
+      "durationMs": 3000,
+      "poster": "clip-1907f6d5-1190519e.webp",
       "size": 480,
-      "video": "clip-f07e2b90-ecfd4506.mp4",
-      "webm": "clip-f07e2b90-08584a72.webm"
+      "video": "clip-1907f6d5-8ce8c4e1.mp4",
+      "webm": "clip-1907f6d5-8ae014c6.webm"
     },
     "ex-otis-up": {
       "bytes": 83345,
@@ -7778,20 +7778,20 @@
       "webm": "clip-b5ff97ce-8e47e8c4.webm"
     },
     "ex-plyo-kettlebell-pushups": {
-      "bytes": 98908,
-      "durationMs": 4333,
-      "poster": "clip-4b100ca0-6ccb699e.webp",
+      "bytes": 71926,
+      "durationMs": 3167,
+      "poster": "clip-2d606995-e2cef859.webp",
       "size": 480,
-      "video": "clip-4b100ca0-36eb34b8.mp4",
-      "webm": "clip-4b100ca0-be8b5593.webm"
+      "video": "clip-2d606995-b5a0e2bb.mp4",
+      "webm": "clip-2d606995-bb8a438f.webm"
     },
     "ex-plyo-push-up": {
-      "bytes": 87763,
-      "durationMs": 4000,
-      "poster": "clip-2cb9f9bb-83b640b1.webp",
+      "bytes": 31239,
+      "durationMs": 1417,
+      "poster": "clip-445312d1-c1f2f9dd.webp",
       "size": 480,
-      "video": "clip-2cb9f9bb-ab5d53bf.mp4",
-      "webm": "clip-2cb9f9bb-a904c3b1.webm"
+      "video": "clip-445312d1-ec5a8c4f.mp4",
+      "webm": "clip-445312d1-5b0c82fa.webm"
     },
     "ex-posterior-tibialis-stretch": {
       "bytes": 25541,
@@ -7802,20 +7802,20 @@
       "webm": "clip-e762a9bd-63c8ebc4.webm"
     },
     "ex-powclean": {
-      "bytes": 61297,
-      "durationMs": 3167,
-      "poster": "clip-f5eb52f4-ac3e76c9.webp",
+      "bytes": 69606,
+      "durationMs": 4000,
+      "poster": "clip-501831db-c36641a2.webp",
       "size": 480,
-      "video": "clip-f5eb52f4-5953225c.mp4",
-      "webm": "clip-f5eb52f4-a5e0fa59.webm"
+      "video": "clip-501831db-2384ec5a.mp4",
+      "webm": "clip-501831db-90868c3b.webm"
     },
     "ex-power-clean-from-blocks": {
-      "bytes": 54415,
-      "durationMs": 2833,
-      "poster": "clip-8e34c611-db313437.webp",
+      "bytes": 55804,
+      "durationMs": 4000,
+      "poster": "clip-63e602ed-50b363ca.webp",
       "size": 480,
-      "video": "clip-8e34c611-ac985273.mp4",
-      "webm": "clip-8e34c611-ef4026f7.webm"
+      "video": "clip-63e602ed-0517bc63.mp4",
+      "webm": "clip-63e602ed-302c5c7b.webm"
     },
     "ex-power-jerk": {
       "bytes": 40636,
@@ -7834,12 +7834,12 @@
       "webm": "clip-0e2104fb-3c7e0c73.webm"
     },
     "ex-power-snatch-from-blocks": {
-      "bytes": 55819,
-      "durationMs": 2958,
-      "poster": "clip-861c268c-6fb90423.webp",
+      "bytes": 53813,
+      "durationMs": 4000,
+      "poster": "clip-2f7a5857-0cafb9d7.webp",
       "size": 480,
-      "video": "clip-861c268c-21758f83.mp4",
-      "webm": "clip-861c268c-3cac4503.webm"
+      "video": "clip-2f7a5857-b0bfee66.mp4",
+      "webm": "clip-2f7a5857-e70ec670.webm"
     },
     "ex-power-stairs": {
       "bytes": 72940,
@@ -7850,12 +7850,12 @@
       "webm": "clip-9ff27706-8ca5f837.webm"
     },
     "ex-powersnatch": {
-      "bytes": 62450,
-      "durationMs": 3250,
-      "poster": "clip-c3120bef-9db9ab2b.webp",
+      "bytes": 67897,
+      "durationMs": 4500,
+      "poster": "clip-e788037d-c9c887f4.webp",
       "size": 480,
-      "video": "clip-c3120bef-2b9c79f5.mp4",
-      "webm": "clip-c3120bef-a4e5641f.webm"
+      "video": "clip-e788037d-da4b30b3.mp4",
+      "webm": "clip-e788037d-c37e7dde.webm"
     },
     "ex-preacher-curl-externally-rotated": {
       "bytes": 18282,
@@ -8266,12 +8266,12 @@
       "webm": "clip-3fff9a1e-cd39c068.webm"
     },
     "ex-return-push-from-stance": {
-      "bytes": 51053,
-      "durationMs": 5250,
-      "poster": "clip-667ef6bf-c2b9650b.webp",
+      "bytes": 39206,
+      "durationMs": 3000,
+      "poster": "clip-deb96b15-b90d8d7b.webp",
       "size": 480,
-      "video": "clip-667ef6bf-ac621e71.mp4",
-      "webm": "clip-667ef6bf-52b17309.webm"
+      "video": "clip-deb96b15-7bcd5b87.mp4",
+      "webm": "clip-deb96b15-a2be7ac7.webm"
     },
     "ex-reverse-band-bench-press": {
       "bytes": 37840,
@@ -9546,12 +9546,12 @@
       "webm": "clip-bbfc73ab-fedb5347.webm"
     },
     "ex-side-standing-long-jump": {
-      "bytes": 71044,
-      "durationMs": 3417,
-      "poster": "clip-08cb3812-5a966a69.webp",
+      "bytes": 61943,
+      "durationMs": 3583,
+      "poster": "clip-4897a923-2f9a7823.webp",
       "size": 480,
-      "video": "clip-08cb3812-7a7b307f.mp4",
-      "webm": "clip-08cb3812-d188f0c1.webm"
+      "video": "clip-4897a923-f6315c7f.mp4",
+      "webm": "clip-4897a923-aedaf518.webm"
     },
     "ex-side-straight-arm-pulldown-cable": {
       "bytes": 29807,
@@ -9714,20 +9714,20 @@
       "webm": "clip-3ea63430-d4cdb47c.webm"
     },
     "ex-single-leg-hop-progression": {
-      "bytes": 88224,
-      "durationMs": 4583,
-      "poster": "clip-632195ec-e90fa416.webp",
+      "bytes": 107299,
+      "durationMs": 5917,
+      "poster": "clip-1cea2441-79983ecb.webp",
       "size": 480,
-      "video": "clip-632195ec-0dd4fe34.mp4",
-      "webm": "clip-632195ec-07ed1b54.webm"
+      "video": "clip-1cea2441-d9aea594.mp4",
+      "webm": "clip-1cea2441-34e82e8a.webm"
     },
     "ex-single-leg-lateral-hop": {
-      "bytes": 147625,
-      "durationMs": 5833,
-      "poster": "clip-190087d2-5cbf99f9.webp",
+      "bytes": 28623,
+      "durationMs": 1000,
+      "poster": "clip-953ebbf4-a02a2c07.webp",
       "size": 480,
-      "video": "clip-190087d2-5cb03361.mp4",
-      "webm": "clip-190087d2-ef9a3143.webm"
+      "video": "clip-953ebbf4-32ddd4c6.mp4",
+      "webm": "clip-953ebbf4-d6fe3eb9.webm"
     },
     "ex-single-leg-leg-extension": {
       "bytes": 48539,
@@ -9754,12 +9754,12 @@
       "webm": "clip-da6c3cae-2ee36a71.webm"
     },
     "ex-single-leg-push-off": {
-      "bytes": 91768,
-      "durationMs": 5417,
-      "poster": "clip-9bedb020-3d424be6.webp",
+      "bytes": 29573,
+      "durationMs": 1000,
+      "poster": "clip-a7f5edf8-5eaa332f.webp",
       "size": 480,
-      "video": "clip-9bedb020-0a23cf16.mp4",
-      "webm": "clip-9bedb020-d6fd79c4.webm"
+      "video": "clip-a7f5edf8-7eb22163.mp4",
+      "webm": "clip-a7f5edf8-7dede003.webm"
     },
     "ex-single-leg-side-glute-press": {
       "bytes": 50803,
@@ -9770,12 +9770,12 @@
       "webm": "clip-2dbf1cfd-3f1d794e.webm"
     },
     "ex-single-leg-stride-jump": {
-      "bytes": 98275,
-      "durationMs": 5417,
-      "poster": "clip-3eb2386e-9e3d7717.webp",
+      "bytes": 27311,
+      "durationMs": 1208,
+      "poster": "clip-bf841800-6a502a04.webp",
       "size": 480,
-      "video": "clip-3eb2386e-20e3fbcf.mp4",
-      "webm": "clip-3eb2386e-7a2fd608.webm"
+      "video": "clip-bf841800-bd92319c.mp4",
+      "webm": "clip-bf841800-0ac9672b.webm"
     },
     "ex-sissy-squat": {
       "bytes": 70181,
@@ -10154,36 +10154,36 @@
       "webm": "clip-8c8df0a2-532ddc1e.webm"
     },
     "ex-snatch": {
-      "bytes": 68550,
-      "durationMs": 3417,
-      "poster": "clip-46018f7e-9db9ab2b.webp",
+      "bytes": 77712,
+      "durationMs": 5000,
+      "poster": "clip-66144d70-b2af9456.webp",
       "size": 480,
-      "video": "clip-46018f7e-948a3b0c.mp4",
-      "webm": "clip-46018f7e-67bd5837.webm"
+      "video": "clip-66144d70-2909713d.mp4",
+      "webm": "clip-66144d70-66621dbf.webm"
     },
     "ex-snatch-balance": {
-      "bytes": 45444,
-      "durationMs": 2792,
-      "poster": "clip-bc2b1f2f-2c110dd3.webp",
+      "bytes": 58197,
+      "durationMs": 4500,
+      "poster": "clip-7cc50aca-420b4511.webp",
       "size": 480,
-      "video": "clip-bc2b1f2f-638cf20c.mp4",
-      "webm": "clip-bc2b1f2f-85a2d14b.webm"
+      "video": "clip-7cc50aca-07dbc5ae.mp4",
+      "webm": "clip-7cc50aca-d916133c.webm"
     },
     "ex-snatch-deadlift": {
-      "bytes": 49041,
-      "durationMs": 2833,
-      "poster": "clip-c635e9bb-8679590f.webp",
+      "bytes": 56749,
+      "durationMs": 4000,
+      "poster": "clip-03321ea2-d46f1b1c.webp",
       "size": 480,
-      "video": "clip-c635e9bb-8ff7d21a.mp4",
-      "webm": "clip-c635e9bb-f2c40032.webm"
+      "video": "clip-03321ea2-58e0bc56.mp4",
+      "webm": "clip-03321ea2-1cf4b9f8.webm"
     },
     "ex-snatch-from-blocks": {
-      "bytes": 59617,
-      "durationMs": 2958,
-      "poster": "clip-d70047ed-6fb90423.webp",
+      "bytes": 62921,
+      "durationMs": 4500,
+      "poster": "clip-fe8c7343-8f670163.webp",
       "size": 480,
-      "video": "clip-d70047ed-2350d7e9.mp4",
-      "webm": "clip-d70047ed-7f05da61.webm"
+      "video": "clip-fe8c7343-58d4daff.mp4",
+      "webm": "clip-fe8c7343-1c05469a.webm"
     },
     "ex-snatch-pull": {
       "bytes": 92147,
@@ -10298,36 +10298,36 @@
       "webm": "clip-afef315c-62d63e49.webm"
     },
     "ex-split-clean": {
-      "bytes": 63470,
-      "durationMs": 3250,
-      "poster": "clip-7bfb0610-06bc5f97.webp",
+      "bytes": 76729,
+      "durationMs": 4500,
+      "poster": "clip-d6282642-19d438c8.webp",
       "size": 480,
-      "video": "clip-7bfb0610-8a823375.mp4",
-      "webm": "clip-7bfb0610-18c54c5d.webm"
+      "video": "clip-d6282642-88ffe2dc.mp4",
+      "webm": "clip-d6282642-90e8e25f.webm"
     },
     "ex-split-jerk": {
-      "bytes": 42177,
-      "durationMs": 2500,
-      "poster": "clip-e10b2537-0b9a263b.webp",
+      "bytes": 51560,
+      "durationMs": 4000,
+      "poster": "clip-b73df7d5-9c2e667b.webp",
       "size": 480,
-      "video": "clip-e10b2537-2ebb3344.mp4",
-      "webm": "clip-e10b2537-68097ac1.webm"
+      "video": "clip-b73df7d5-93abc3c4.mp4",
+      "webm": "clip-b73df7d5-2dd46bb3.webm"
     },
     "ex-split-jump": {
-      "bytes": 100884,
-      "durationMs": 4667,
-      "poster": "clip-27189b2b-392ec203.webp",
+      "bytes": 35629,
+      "durationMs": 1208,
+      "poster": "clip-5b52e87d-0c90ac4a.webp",
       "size": 480,
-      "video": "clip-27189b2b-717b2264.mp4",
-      "webm": "clip-27189b2b-a6364791.webm"
+      "video": "clip-5b52e87d-0c25c4d5.mp4",
+      "webm": "clip-5b52e87d-72d4072d.webm"
     },
     "ex-split-snatch": {
-      "bytes": 68041,
-      "durationMs": 3333,
-      "poster": "clip-186e0271-e21357dc.webp",
+      "bytes": 78777,
+      "durationMs": 4500,
+      "poster": "clip-0e79eff2-d72a8ea3.webp",
       "size": 480,
-      "video": "clip-186e0271-46ce055e.mp4",
-      "webm": "clip-186e0271-6735f00f.webm"
+      "video": "clip-0e79eff2-b98d9461.mp4",
+      "webm": "clip-0e79eff2-15450b62.webm"
     },
     "ex-split-squat-with-dumbbells": {
       "bytes": 27109,
@@ -10338,12 +10338,12 @@
       "webm": "clip-503cbaaf-90d18620.webm"
     },
     "ex-split-squats": {
-      "bytes": 103945,
-      "durationMs": 4667,
-      "poster": "clip-1e0cce06-a2620219.webp",
+      "bytes": 43404,
+      "durationMs": 1417,
+      "poster": "clip-0f0c8e61-a6fcd97c.webp",
       "size": 480,
-      "video": "clip-1e0cce06-93bfb021.mp4",
-      "webm": "clip-1e0cce06-e17fe44e.webm"
+      "video": "clip-0f0c8e61-317e282d.mp4",
+      "webm": "clip-0f0c8e61-a7837070.webm"
     },
     "ex-sprint": {
       "bytes": 119489,
@@ -10362,12 +10362,12 @@
       "webm": "clip-9b4ac155-3c097516.webm"
     },
     "ex-squat-jerk": {
-      "bytes": 45548,
-      "durationMs": 2500,
-      "poster": "clip-9467247e-f54ea202.webp",
+      "bytes": 62049,
+      "durationMs": 4500,
+      "poster": "clip-6d316c9e-841fbc05.webp",
       "size": 480,
-      "video": "clip-9467247e-31c6d49d.mp4",
-      "webm": "clip-9467247e-987e001c.webm"
+      "video": "clip-6d316c9e-36d1eafa.mp4",
+      "webm": "clip-6d316c9e-e0969eb9.webm"
     },
     "ex-squat-thrust": {
       "bytes": 118830,
@@ -10698,12 +10698,12 @@
       "webm": "clip-5e7dd52a-c252f45a.webm"
     },
     "ex-standing-long-jump": {
-      "bytes": 61522,
-      "durationMs": 3750,
-      "poster": "clip-a0146632-40f85358.webp",
+      "bytes": 58550,
+      "durationMs": 4000,
+      "poster": "clip-190a88de-1e15966e.webp",
       "size": 480,
-      "video": "clip-a0146632-943085fd.mp4",
-      "webm": "clip-a0146632-71754c70.webm"
+      "video": "clip-190a88de-3bc8415d.mp4",
+      "webm": "clip-190a88de-749a5903.webm"
     },
     "ex-standing-low-pulley-deltoid-raise": {
       "bytes": 24136,
@@ -11018,12 +11018,12 @@
       "webm": "clip-d94e9068-415e3ce3.webm"
     },
     "ex-stride-jump-crossover": {
-      "bytes": 109051,
-      "durationMs": 5333,
-      "poster": "clip-e5b075c1-a37086ef.webp",
+      "bytes": 47524,
+      "durationMs": 2167,
+      "poster": "clip-f457e6cf-ffdc8daf.webp",
       "size": 480,
-      "video": "clip-e5b075c1-41229495.mp4",
-      "webm": "clip-e5b075c1-6e6d6a97.webm"
+      "video": "clip-f457e6cf-ad1495f5.mp4",
+      "webm": "clip-f457e6cf-adc24e78.webm"
     },
     "ex-suitcase-carry": {
       "bytes": 84794,
@@ -11586,20 +11586,20 @@
       "webm": "clip-bddd535e-50e8bcec.webm"
     },
     "ex-two-arm-kettlebell-clean": {
-      "bytes": 60521,
-      "durationMs": 3250,
-      "poster": "clip-66f269a2-1896f3bb.webp",
+      "bytes": 59284,
+      "durationMs": 2500,
+      "poster": "clip-4c574089-f86b981b.webp",
       "size": 480,
-      "video": "clip-66f269a2-bde2d065.mp4",
-      "webm": "clip-66f269a2-45117729.webm"
+      "video": "clip-4c574089-5b7abd7f.mp4",
+      "webm": "clip-4c574089-e0690dfd.webm"
     },
     "ex-two-arm-kettlebell-jerk": {
-      "bytes": 61716,
-      "durationMs": 4000,
-      "poster": "clip-03cf28d8-42a28f91.webp",
+      "bytes": 48983,
+      "durationMs": 3000,
+      "poster": "clip-95e750bc-41cb2c6f.webp",
       "size": 480,
-      "video": "clip-03cf28d8-8c2a25db.mp4",
-      "webm": "clip-03cf28d8-941d6087.webm"
+      "video": "clip-95e750bc-680657d6.mp4",
+      "webm": "clip-95e750bc-26e3f579.webm"
     },
     "ex-two-arm-kettlebell-military-press": {
       "bytes": 29778,
@@ -11906,12 +11906,12 @@
       "webm": "clip-8d9e04ca-fbb3cb81.webm"
     },
     "ex-weighted-jump-squat": {
-      "bytes": 106370,
-      "durationMs": 5250,
-      "poster": "clip-8a0da1a9-1422caf2.webp",
+      "bytes": 24339,
+      "durationMs": 1583,
+      "poster": "clip-bc45ae8f-4e287488.webp",
       "size": 480,
-      "video": "clip-8a0da1a9-b102d571.mp4",
-      "webm": "clip-8a0da1a9-21ae8f98.webm"
+      "video": "clip-bc45ae8f-d38933db.mp4",
+      "webm": "clip-bc45ae8f-840f1566.webm"
     },
     "ex-weighted-pull-ups": {
       "bytes": 37984,
