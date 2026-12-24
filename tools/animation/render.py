@@ -2,7 +2,8 @@
 # RIG, EX (JSON-Datei der Übung), OUTDIR, FRAMES (z. B. "all" oder "0,20"), RES, SAMPLES
 # Mehrere Übungen mit gleichem Ablauf, die sich nur in den Muskeln unterscheiden (Stapellauf, ADR 0118): EXES mit
 # durch ":" getrennten JSON-Dateien statt EX; jede Pose wird einmal gestellt und je Übung nach OUTDIR/<id>/ gerendert.
-import bpy, os, sys, json, math, shutil
+import bpy, os, sys, hashlib, json, math, shutil
+import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 bpy.ops.wm.open_mainfile(filepath=os.environ['RIG'])
@@ -392,9 +393,23 @@ if FLOW: timeline = [x[:3] for x in FLOW]
 HAENDE.plane({k: pose(P[k], EX.get('anchor')) for k in sorted({k for a, b, _ in timeline for k in (a, b)})},
              EX.get('fang', haende.FANG), EX.get('auflage'))  # fang: Reichweite des Griffs, auflage: Griffbrett
 os.makedirs(OUT, exist_ok=True)
+def szene():
+    """Prüfsumme der gestellten Szene (Knochen und Requisiten, auf 0,1 mm): gleiche Szene ergibt das gleiche Bild."""
+    h = hashlib.sha256()
+    def werte(a): h.update((np.round(np.asarray(a, np.float64), 4) + 0.0).tobytes())
+    for o in sc.objects:
+        h.update(f'{o.name}{o.hide_render}'.encode()); werte(o.matrix_world)
+        if o.type == 'ARMATURE':
+            for b in o.pose.bones: werte(b.matrix)
+        elif o.type == 'MESH' and o is not body:
+            co = np.empty(3 * len(o.data.vertices), np.float32); o.data.vertices.foreach_get('co', co); werte(co)
+        elif o.type == 'CURVE':
+            for sp in o.data.splines: werte([list(q.co) for q in (*sp.points, *sp.bezier_points)])
+    return h.hexdigest()
 fr = os.environ.get('FRAMES', 'all')
 idx = range(len(timeline)) if fr == 'all' else [int(x) for x in fr.split(',')]
 last = None  # gleiche Pose wie das vorige Bild (Halten): kopieren statt rendern
+seen = {}  # Szene → Bildnummer: wiederholte Bilder (Schritte, Wiederholungen) ebenso kopieren
 for i in idx:
     a, b, t = timeline[i]
     phi = FLOW[i][3] if FLOW else lerpd(P[a], P[b], t)
@@ -407,12 +422,13 @@ for i in idx:
             q = {k: [round(x, 3) for x in pos] for k, pos in POINTS.items()}
             print('points', i, json.dumps(q), flush=True)
         continue
+    first = prev if key == last else seen.setdefault(szene(), i)
     for v in VARIANTS or [EX]:
         out = f'{OUT}/{v["id"]}' if VARIANTS else OUT
         os.makedirs(out, exist_ok=True)
         target = f'{out}/f{i:03d}.png'
-        if key == last:
-            shutil.copyfile(f'{out}/f{prev:03d}.png', target)
+        if first != i:
+            shutil.copyfile(f'{out}/f{first:03d}.png', target)
             continue
         if VARIANTS:
             paint(v)
