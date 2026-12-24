@@ -3952,3 +3952,71 @@ aok_mv('ex-intermediate-groin-stretch', _H3114,
         'Rechte Ferse am Boden, Hände.', 'Rundrücken.'),
        seq_of(_H3114_KEYS), {'cam': [0.0, -3.4, 0.80], 'target': [0.0, 0.0, 0.50], 'lens': 32, 'knoechel': (0.08, 0.04)}, ground='clamp',
        soll={'A': {'knieL': (0, 4), 'knieR': (0, 5)}, 'O': {'knieL': (0, 4), 'becken': (None, None, 35)}})
+
+
+# ---------- #3115 Hüftbeuger- und Quadrizepsdehnung für Fortgeschrittene ----------
+# Halbkniestand, das rechte Knie bleibt auf der Matte. Die rechte Hand hält den Fußrücken schon am Anfang, der Unterschenkel ist
+# dafür angehoben; die Schulter zieht nach hinten. Die Hüfte schiebt 8 cm vor, die Ferse kommt näher ans Gesäß.
+H3115_KNIE, H3115_HY, H3115_W = (-0.09, 0.0, 0.055), (0.0, -0.08), (54.0, 58.0)
+
+
+def h3115_pose(e):
+    import numpy as np
+    from ablauf_lib import turn_about
+    e = round(e, 4)
+    hy = H3115_HY[0] + (H3115_HY[1] - H3115_HY[0]) * e
+    hz = H3115_KNIE[2] + math.sqrt(CX['_blen']('thighR') ** 2 - hy * hy)
+
+    def rumpf(d):
+        q = turn_about(CX['body']((0.0, hy, hz), 0.0, head=0.0), ['chest', 'upperchest'] + ['clav' + s for s in 'LR'], [0, 0, 1.0], -d)
+        q = turn_about(q, ['spine'], [0, 0, 1.0], -0.5 * d)
+        return turn_about(q, ['clavR'], [0, 0, 1.0], -0.7 * d)
+
+    def bein(q):
+        w = math.radians(H3115_W[0] + (H3115_W[1] - H3115_W[0]) * e)
+        s_ = np.array([0.0, math.cos(w), math.sin(w)])
+        K = np.array(joint(dict(q, thighR=dir_to('thighR', np.array(H3115_KNIE) - joint(q, 'thighR'))), 'shinR'))
+        q = aok_bein(q, 'R', K + CX['_blen']('shinR') * s_, np.array([0.0, -1.0, -0.6]))
+        rist = np.array([0.0, math.sin(w), -math.cos(w)])                 # Vorderseite des Unterschenkels: hinten unten
+        f = s_ + 0.12 * rist
+        return mob_fuss(q, 'R', f, -rist), s_, rist
+
+    def griff(q):
+        q, s_, rist = bein(q)
+        A_ = np.array(joint(q, 'footR'))
+        return q, A_ + 0.075 * s_ + 0.058 * rist, s_, rist
+    arm = CX['_blen']('upperarmR') + CX['_blen']('forearmR')
+
+    def weit(d):
+        q, g, s_, rist = griff(rumpf(d))
+        h = h3115_hand(s_)
+        return math.dist(joint(q, 'upperarmR'), g - 0.45 * CX['_blen']('handR') * h) - (arm - 0.006 - 0.012 * e)
+    d = _bis(lambda x: -weit(x), 0.0, 45.0)
+    p, g, s_, rist = griff(rumpf(d))
+    p = dict(aok_arm(p, 'R', g, h3115_hand(s_), -rist, (-0.5, 0.8, 0.1)), faustR=0.6)
+    p = aok_bein(p, 'L', [0.10, -0.52, 0.088], (0.0, -1.0, 0.4))
+    p['footL'] = dir_to('footL', [0.0, -0.989, -0.148])
+    K, H = np.array(joint(p, 'shinL')), np.array(joint(p, 'thighL'))
+    t = (K - H) / np.linalg.norm(K - H)
+    oben = np.cross([1.0, 0, 0], t)
+    oben = oben if oben[2] > 0 else -oben
+    return aok_arm(p, 'L', K - 0.10 * t + 0.078 * oben, t - 0.25 * oben + np.array([-0.2, 0, 0]), -oben, (1.0, 0.5, -0.2))
+
+
+def h3115_hand(s_):
+    """Finger quer über den Fußrücken nach innen, leicht nach unten."""
+    import numpy as np
+    h = np.array([0.75, 0.0, 0.0]) - 0.65 * s_
+    return h / np.linalg.norm(h)
+
+
+_H3115, _H3115_KEYS = mob_halten(h3115_pose)
+aok_mv('ex-intermediate-hip-flexor-and-quad-stretch', _H3115,
+       ('Halbkniestand auf der Matte: rechtes Knie am Boden, linker Fuß flach davor, Rumpf aufrecht, linke Hand auf dem linken '
+        'Oberschenkel; die rechte Hand hält den rechten Fußrücken, der Unterschenkel ist angehoben.',
+        {'U21': 'Die Hüfte schiebt nach vorn, die Hand zieht die Ferse zum Gesäß.',
+         'O': 'Hüfte 8 cm weiter vorn, Knie eng gebeugt; halten, Dehnung vorn am rechten Oberschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Oberkörper aufrecht.', 'Hohlkreuz.'),
+       seq_of(_H3115_KEYS), {'cam': [-3.1, 0.35, 0.85], 'target': [0.0, -0.05, 0.62], 'lens': 34, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.15), 'y')], soll={'O': {'rumpf': (0, 6)}, 'Weg': {'hueftR': ('A', 'O', (None, 8, None))}})
