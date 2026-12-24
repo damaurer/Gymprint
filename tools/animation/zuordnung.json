@@ -3474,7 +3474,7 @@
   "motion": "m-curl-incline-w"
  },
  "ex-see-saw-press-alternating-side-press": {
-  "motion": "m-seesaw-side-press"
+  "motion": "a-see-saw-press-alternating-side-press"
  },
  "ex-shinbox-ir-stretch": {
   "motion": "m-shinbox"

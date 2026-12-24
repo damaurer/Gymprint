@@ -3930,3 +3930,80 @@ mv('ex-seated-dumbbell-press', _SDP,
    props=dop_props(),
    soll={'A': {'griffR': {'xyz': (None, None, 118), 'tol': 3}, 'knieR': (90, 3)},
          'O': {'ellbogenR': (2, 3), 'ellbogenL': (2, 3)}})
+
+
+# ---------- #3406 Seesaw Press (seitliches Drücken im Wechsel) ----------
+# Stand wie #3380 (st_body, hüftbreit, Knie 4°), zwei 10-kg-Kurzhanteln vor den Schultern, Hantelachsen von vorn nach
+# hinten, Handflächen zueinander (zum Gesicht). Gegengleich: ein Arm drückt bis zum gestreckten Arm über der Schulter
+# und dreht die Handfläche nach vorn, der andere senkt sich zur Schulter; der Rumpf neigt sich dabei um das Becken
+# 15° zur Seite des unteren Arms. 0 Mitte, 1,0 s links oben, 2,0 s rechts oben, 3,0 s links oben, 4,0 s zurück.
+SSP_LEAN = 15.0
+SSP_LEN, SSP_HEAD, SSP_RHEAD = 0.30, 0.09, 0.06
+SSP_LOW_Z, SSP_LOW_DY, SSP_LOW_DX = 1.45, 0.11, 0.03     # Griff vor der Schulter, etwas innen
+SSP_TOP_DIR = (0.10, -0.03, 1.0)                          # gestreckter Arm, oben leicht nach innen
+SSP_TORSO = ['spine', 'chest', 'upperchest', 'neck', 'head']
+_SSP_B0 = OL['st_body'](AKP_KNEE, 0.0, AKP_X, AKP_OUT)
+
+
+def ssp_body(lean):
+    from ablauf_lib import turn
+    return turn(_SSP_B0, SSP_TORSO, lean, 'y')
+
+
+def ssp_pose(eL, eR):
+    eL, eR = round(eL, 4), round(eR, 4)
+    p = ssp_body(-SSP_LEAN * (eL - eR))          # negativ = nach rechts (Gegenseite von kms_body)
+    for sd, sx, e in (('L', 1, eL), ('R', -1, eR)):
+        S = joint(p, 'upperarm' + sd)
+        S0 = joint(_SSP_B0, 'upperarm' + sd)
+        L = CA['_arm_len'](sd) - 1e-4
+        lo = [-sx * SSP_LOW_DX, -SSP_LOW_DY, SSP_LOW_Z - S0[2]]
+        d = [sx * SSP_TOP_DIR[0], SSP_TOP_DIR[1], SSP_TOP_DIR[2]]
+        n = math.sqrt(sum(c * c for c in d))
+        hi = [L * c / n for c in d]
+        g = [S[i] + lo[i] + (hi[i] - lo[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, g, [sx * 0.6, -1.0, -0.8])
+        f = min(1.0, e / 0.7)
+        want = (f, 1.0 - f, 0.0)
+        palm = (-sx * (1.0 - f), -f, 0.0)
+        p = HPR['dbb_grip'](p, sd, want, palm)
+    return p
+
+
+def ssp_keys():
+    pts = [(0, 0.0, 0.0), (24, 1.0, 0.0), (48, 0.0, 1.0), (72, 1.0, 0.0), (96, 0.0, 0.0)]
+    names = ['A', 'L', 'R', 'L2', 'E']
+    keys = []
+    for k in range(4):
+        (f0, a0, b0), (f1, a1, b1) = pts[k], pts[k + 1]
+        for j in range(0, f1 - f0, 3):
+            w = 0.5 - 0.5 * math.cos(math.pi * j / (f1 - f0))
+            nm = names[k] if j == 0 else 'S%d' % (f0 + j)
+            keys.append((f0 + j, nm, ssp_pose(a0 + (a1 - a0) * w, b0 + (b1 - b0) * w)))
+    return timed(keys, 96)
+
+
+def ssp_props():
+    out = []
+    for sd in 'LR':
+        out += CA['db_in_hand'](sd, total=SSP_LEN, head=SSP_HEAD, r_head=SSP_RHEAD)
+    return out
+
+
+_SSP, _SSP_KEYS = ssp_keys()
+mv('ex-see-saw-press-alternating-side-press', _SSP,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; zwei 10-kg-Kurzhanteln vor '
+    'den Schultern, Griffmitten 145 cm hoch, 11 cm vor den Schultergelenken, Hantelachsen von vorn nach hinten, '
+    'Handflächen zum Gesicht; Ellbogen vorn unten.',
+    {'L': 'Links hoch: der linke Arm drückt bis zum gestreckten Arm über der Schulter und dreht die Handfläche nach '
+          'vorn; der Rumpf neigt sich 15° nach rechts.',
+     'R': 'Wechsel: links ab zur Schulter, rechts hoch; die Neigung pendelt 15° nach links.',
+     'L2': 'Wieder gegengleich: links hoch, rechts ab, Neigung nach rechts.',
+     'S84': 'Links zurück zur Schulter, Rumpf aufrecht.'},
+    'Becken, Beine.',
+    'Beide Arme gleichzeitig oben; Becken schiebt zur Seite.'),
+   seq_of(_SSP_KEYS),
+   {'cam': [0.0, -3.6, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 32},
+   props=ssp_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 145), 'tol': 3}, 'griffL': {'xyz': (None, None, 145), 'tol': 3}},
+         'L': {'ellbogenL': (0, 5)}, 'R': {'ellbogenR': (0, 5)}})
