@@ -1762,3 +1762,51 @@ mv('ex-dumbbell-incline-shoulder-raise', _DIS,
    seq_of(_DIS_KEYS), {'cam': [-2.7, -1.6, 1.30], 'target': [0.0, 0.1, 0.9], 'lens': 40},
    props=G.hantelbank(30, 15, HPR['IBP2_PIVOT']) + srh_db_quer('DBL', 0.34, 0.095, 0.06) + srh_db_quer('DBR', 0.34, 0.095, 0.06),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': (-22, -43, 140)}, 'O': {'ellbogenR': (0, 3), 'griffR': (-22, -43, 147)}})
+
+
+# ---------- #3265 Einarmiges Seitheben liegend für die hintere Schulter ----------
+# Bauchlage auf der auf 60 cm erhöhten Flachbank (bei 44 cm läge die Hantel am Boden auf), Kopf ragt über das Polsterende,
+# linke Hand am vorderen Bankbein. Rechter Arm mit 15° gebeugtem Ellbogen: Viertelkreis seitlich um die Schulter.
+LYB_TOP = 0.60
+LYB_BACK = 0.04                                # Schultergelenke so weit hinter dem Polsterende: der Helm bleibt davor
+
+
+def lyb_body(top=LYB_TOP):
+    """Bauchlage längs auf der Flachbank (Oberkante top), linke Hand am vorderen Bankbein."""
+    p = HP['lcr_body']()
+    p = dict(p, dy=p['dy'] + LYB_BACK + 0.08, dz=p['dz'] + top - HP['LCR_TOP'])
+    from lib import _two_bone
+    S, W = joint(p, 'upperarmL'), [0.055, HP['LCR_BENCH_Y'] - 0.435, top - 0.22]
+    E, W = _two_bone(S, W, CX['_blen']('upperarmL'), CX['_blen']('forearmL'), [0.5, 1.0, 0.0])
+    p = dict(p, upperarmL=dir_to('upperarmL', [E[i] - S[i] for i in range(3)]),
+             forearmL=dir_to('forearmL', [W[i] - E[i] for i in range(3)]), handL=dir_to('handL', [-0.08, -1.0, -0.15]))
+    return dict(srh_hand(p, 'L', lyb_flaeche), faustL=0.45)
+
+
+def lyb_flaeche(h, sg, t=0.0):
+    """Links: Handfläche außen am Bankbein (zur Mitte), Finger vorn herum; rechts wie beim Seitheben."""
+    return srh_seitlich(h, sg) if sg > 0 else [-1.0, 0.0, 0.0]
+
+
+def lor_pose(e):
+    e = round(e, 4)
+    p = lyb_body()
+    if e:
+        p = dict(p, clavR=HP['retract'](p, 8.0 * e)['clavR'])
+    return srh_beuge(p, 'R', 5.0 + 83.0 * e)
+
+
+griffseite.FLAECHE['dumbbell-lying-one-arm-rear-lateral-raise'] = lyb_flaeche
+_LOR, _LOR_KEYS = _updown(lor_pose, 24, 10, 48)
+mv('ex-dumbbell-lying-one-arm-rear-lateral-raise', _LOR,
+   ('Bauchlage auf der erhöhten Flachbank (60 cm), Kopf ragt über das Polsterende, linke Hand am vorderen Bankbein; '
+    'rechter Arm hängt mit leicht gebeugtem Ellbogen, Kurzhantel 5 cm über dem Boden, Handfläche zur Bank.',
+    {'O': 'Heben: rechter Arm seitlich im Viertelkreis bis auf Schulterhöhe (67 cm), Handfläche nach unten; kurz halten.',
+     'D72': 'Langsam senken, bis der Arm wieder hängt.'},
+    'Rumpf, linke Hand, Ellbogenwinkel.',
+    'Rumpf dreht.'),
+   seq_of(_LOR_KEYS),
+   {'cam': [-0.9, -3.2, 0.90], 'target': [-0.10, -0.20, 0.45], 'lens': 32},
+   props=G.flachbank(0.0, HP['LCR_BENCH_Y'], oben=LYB_TOP) + srh_db('R'),
+   soll={'A': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 11), 'tol': 1.5}},
+         'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 67), 'tol': 2}}})
