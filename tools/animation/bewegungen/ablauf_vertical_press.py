@@ -791,7 +791,9 @@ mv('ex-cable-shoulder-press', _CSP[0],
 # nach oben) und 90° nach rechts. Gedreht liegen die Hände weiter von den Schultern entfernt: mit gestreckten Armen kommt
 # die Scheibe dafür näher an die Brust (Abstand je Winkel so, dass die fernere Hand gerade noch reicht).
 CDR_FEET = {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}
-CDR_R = 0.235                                  # Griffmitte vom Scheibenmittelpunkt
+CDR_R = 0.2075                                 # Griffmitte vom Scheibenmittelpunkt: Mitte des Randes (Scheibe Ø 45 cm,
+                                               # Rand 3,5 cm dick), die Faust liegt um den Rand wie um ein Lenkrad
+CDR_PLATE_R, CDR_RIM = 0.225, 0.0175           # Halbmesser der Scheibe, halbe Randdicke
 CDR_Z = 1.445                                  # Scheibenmitte auf Höhe der Schultergelenke (beide Arme gleich weit)
 CDR_SHORT = 0.003                              # Griff so viel näher als die gestreckte Armlänge (Ellbogen ~10°)
 
@@ -823,6 +825,32 @@ def cdr_palm(p, sd, th):
     return HPR['hand_grip'](p, sd, tan, (-sx * math.cos(t), 0.0, sx * math.sin(t)))
 
 
+CDR_ARC = 0.3                                  # Griffstück des Randes je Hand: ±0,3 rad (±6 cm) um die Griffmitte
+
+
+def cdr_rim_points(p, th, cy):
+    """Mitte der Scheibe (CP) und je Hand 8 Punkte auf der Mittellinie des Randes (C<Seite><k>) als Pose-Werte."""
+    t = math.radians(th)
+    p['CPx'], p['CPy'], p['CPz'] = 0.0, cy, CDR_Z
+    for sd, sx in (('R', -1), ('L', 1)):
+        for k in range(8):
+            f = t + (k / 7 - 0.5) * 2 * CDR_ARC
+            p['C%s%dx' % (sd, k)] = sx * CDR_R * math.cos(f)
+            p['C%s%dy' % (sd, k)] = cy
+            p['C%s%dz' % (sd, k)] = CDR_Z - sx * CDR_R * math.sin(f)
+    return p
+
+
+def cdr_rim_props():
+    """Scheibe um CP und je Hand ein Stück ihres Randes (Querschnitt wie der Rand) als Griff für haende.py: die Faust
+    schließt sich um den Rand wie um ein Lenkrad, die Finger liegen vorn auf der Scheibe."""
+    out = [{'t': 'plate', 'r': CDR_PLATE_R, 'w': 0.035, 'pt': 'CP'}]
+    for sd in 'LR':
+        for k in range(7):
+            out.append(G.rohr('p:C%s%d' % (sd, k), 'p:C%s%d' % (sd, k + 1), CDR_RIM, '#1A1F2B'))
+    return out
+
+
 def cdr_pose(th):
     th = round(th, 3)
     p = cdr_body()
@@ -830,7 +858,7 @@ def cdr_pose(th):
     for sd, sx in (('R', -1), ('L', 1)):   # Hand in Verlängerung des Unterarms: das Drehen verschiebt den Griff nicht
         p = CA['arm_exact'](p, sd, gs[sd], [sx * 0.6, 0.3, -0.8])
         p = cdr_palm(p, sd, th)
-    return p
+    return cdr_rim_points(p, th, gs['R'][1])
 
 
 def _cdr_keys():
@@ -852,7 +880,7 @@ def _cdr_keys():
 _CDR, _CDR_KEYS = _cdr_keys()
 mv('ex-car-drivers', _CDR,
    ('Stand, Füße hüftbreit (Fersen 25 cm), Knie locker; 10-kg-Scheibe (Ø 45 cm) senkrecht vor der Brust, Mitte '
-    '145 cm, 59 cm vor den Schultern, Hände am Rand bei 3 und 9 Uhr, Arme fast gestreckt waagrecht nach vorn.',
+    '145 cm, 60 cm vor den Schultern, Fäuste um den Rand bei 3 und 9 Uhr, Arme fast gestreckt waagrecht nach vorn.',
     {'O': 'Wie ein Lenkrad 90° nach links drehen: rechte Hand oben, linke unten; die Scheibe kommt etwas näher.',
      'B': 'In einem Zug 180° zurück, bis die linke Hand oben ist.',
      'M84': 'Zurück in die Mitte, Hände wieder bei 3 und 9 Uhr.'},
@@ -860,7 +888,7 @@ mv('ex-car-drivers', _CDR,
     'Arme sinken; Rumpf dreht mit.'),
    seq_of(_CDR_KEYS),
    {'cam': [-1.6, -2.8, 1.40], 'target': [0.0, -0.30, 1.20], 'lens': 40},
-   props=[{'t': 'plate', 'r': 0.225, 'w': 0.035}])
+   props=cdr_rim_props())
 
 
 # ---------- #3365 Stuhl-Dips ----------
@@ -2717,9 +2745,12 @@ def llj_poses():
         a, b = (LLJ_START[0], LLJ_START[1], hy0, 0.0), (LLJ_DIP if t == 'd' else LLJ_TOPB)
         return tuple(a[i] + (b[i] - a[i]) * e for i in range(4))
 
-    def drive(e):              # vom Dip nach oben: Beine zuerst, Arme strecken am Ende
-        b = tuple(LLJ_DIP[i] + (LLJ_TOPB[i] - LLJ_DIP[i]) * min(1.0, 1.25 * e) for i in range(4))
-        return llj_at(b, zd + (LLJ_TOPZ - zd) * e ** 1.4)
+    def smooth(x):
+        return x * x * (3 - 2 * x)
+
+    def drive(e):              # vom Dip nach oben: Beine zuerst, Arme strecken am Ende; beide sanft an und aus (ohne Ruck)
+        b = tuple(LLJ_DIP[i] + (LLJ_TOPB[i] - LLJ_DIP[i]) * smooth(min(1.0, 1.25 * e)) for i in range(4))
+        return llj_at(b, zd + (LLJ_TOPZ - zd) * smooth(e))
 
     keys = [(0, 'A', llj_at(mix('d', 0.0), z0))]
     for f in (4, 8):
