@@ -5501,3 +5501,48 @@ aok_mv('ex-on-your-side-quad-stretch', _H3146,
         'Seitlage, Kopf auf dem Arm.', 'Knie wandert nach vorn.'),
        seq_of(_H3146_KEYS), {'cam': [-0.2, 1.2, 2.75], 'target': [0.0, 0.0, 0.10], 'lens': 34, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, 0.0), 'x')], soll={'O': {'knieR': (146, 4)}})
+
+
+# ---------- #3147 Lat-Dehnung mit einem Arm an der Wand ----------
+# Pfosten 70 cm vor den Füßen, die rechte Hand hält ihn auf 100 cm. Die Hüfte schiebt nach hinten und 4 cm nach rechts, der
+# Rumpf sinkt auf 80°; der Arm bleibt gestreckt (die Hüftstellung folgt aus der Armlänge), die Knie auch.
+H3147_POST, H3147_LEAN = (-0.17, -0.70), (28.5, 76.5)
+H3147_R = 0.035
+
+
+def h3147_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    lean = H3147_LEAN[0] + (H3147_LEAN[1] - H3147_LEAN[0]) * e
+    hand = [H3147_POST[0] - H3147_R - 0.012, H3147_POST[1], 1.00]
+    lang = CX['_blen']('upperarmR') + CX['_blen']('forearmR') + 0.45 * CX['_blen']('handR') - 2e-4
+
+    def rumpf(hy):
+        z = 0.088 + math.sqrt((WDW_BEIN - 0.002) ** 2 - hy * hy)
+        p = CX['body']((-0.04 * e, hy, z), lean, head=0.55 * lean)
+        return p
+    hy = _bis(lambda y: math.dist(joint(rumpf(y), 'upperarmR'), hand) - lang, 0.0, 0.62)
+    p = rumpf(hy)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, [sx * 0.10, 0.0, 0.088], (0.0, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    S = np.array(joint(p, 'upperarmR'))
+    v = np.array(hand) - S
+    p = aok_arm(p, 'R', hand, v / np.linalg.norm(v), (1.0, 0.0, 0.0), (-0.3, 0.0, -1.0))
+    p['faustR'] = 0.6
+    S = joint(p, 'upperarmL')
+    return aok_arm(p, 'L', [S[0] + 0.03, S[1] - 0.02, S[2] - 0.62], (0.0, -0.05, -1.0), (-1.0, 0.0, 0.0), (0.3, 0.8, 0.0))
+
+
+_H3147, _H3147_KEYS = mob_halten(h3147_pose)
+aok_mv('ex-one-arm-against-wall', _H3147,
+       ('Stand 70 cm vor dem Pfosten, Füße hüftbreit, Oberkörper 28° vorgeneigt; die rechte Hand hält den Pfosten auf 100 cm, '
+        'Arm gestreckt, Daumen oben; der linke Arm hängt.',
+        {'U18': 'Die Hüfte schiebt nach hinten und etwas nach rechts, der Oberkörper sinkt.',
+         'O': 'Oberkörper fast waagrecht, rechter Arm lang; halten, Dehnung rechts am Rücken.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Hand am Pfosten, Arm gestreckt, Füße am Platz.', 'Arm beugen.'),
+       seq_of(_H3147_KEYS), {'cam': [-3.1, -1.0, 1.25], 'target': [0.0, -0.15, 0.75], 'lens': 32},
+       props=[G.rohr([*H3147_POST, 0.0], [*H3147_POST, 1.90], H3147_R, G.SCHWARZ),
+              G.quader(H3147_POST[0] - 0.20, H3147_POST[0] + 0.20, H3147_POST[1] - 0.20, H3147_POST[1] + 0.20, 0.0, 0.02, G.SCHWARZ)],
+       soll={'A': {'ellbogenR': (0, 5), 'rumpf': (28, 3)}, 'O': {'ellbogenR': (0, 5), 'rumpf': (80, 3), 'knieR': (0, 5)}})

@@ -12,11 +12,11 @@ Pfosten oder Türrahmen.
 
 ## Ausgangsposition
 
-Stand 70 cm vor dem Pfosten; rechte Hand greift ihn auf 100 cm.
+Stand 70 cm vor dem Pfosten; Oberkörper 28° vorgeneigt; rechte Hand greift ihn seitlich auf 100 cm (Daumen oben), Arm gestreckt; der linke Arm hängt.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** Hüfte schiebt 30 cm nach hinten und etwas nach rechts, Arm gestreckt, Oberkörper sinkt fast waagrecht.
+1. **Einnehmen (0,0–1,5 s):** Hüfte schiebt 34 cm nach hinten und 4 cm nach rechts, Arm gestreckt, Oberkörper sinkt auf 80°.
 2. **Halten (1,5–5,0 s):** Dehnung rechts am Rücken.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,11 +24,11 @@ Stand 70 cm vor dem Pfosten; rechte Hand greift ihn auf 100 cm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hüfte | über den Füßen | 30 cm hinter den Füßen | waagrecht nach hinten |
+| Hüfte | über den Füßen | 35 cm hinter den Füßen | nach hinten, dabei 7 cm tiefer (Beine gestreckt) |
 
 ## Bleibt ruhig
 
-Hand am Pfosten.
+Hand am Pfosten, Füße am Platz.
 
 ## Nicht zeigen
 
@@ -36,4 +36,4 @@ Arm beugen.
 
 ## Kamera
 
-Von der Seite rechts, Höhe 100 cm.
+Von rechts schräg vorn, Höhe 125 cm.
