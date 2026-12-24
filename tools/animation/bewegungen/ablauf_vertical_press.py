@@ -4424,3 +4424,59 @@ mv('ex-standing-alternating-dumbbell-press', _SAD,
    soll={'A': {'griffR': {'xyz': (None, None, 148), 'tol': 3}, 'griffL': {'xyz': (None, None, 148), 'tol': 3}},
          'R': {'ellbogenR': (0, 5), 'griffR': {'xyz': (None, None, 205), 'tol': 3}},
          'L': {'ellbogenL': (0, 5)}})
+
+
+# ---------- #3413 Nackendrücken stehend mit Langhantel ----------
+# Wie #3401 (ppn_*), aber ohne Dip und Beinschwung: Langhantel 30 kg hinten auf dem oberen Trapez (147 cm), Obergriff
+# 80 cm, Füße hüftbreit, Knie 4°, Rumpf aufrecht; der Kopf neigt sich etwas vor, die Arme drücken die Stange auf dem
+# Bogen hinter dem Helm vorbei bis zu gestreckten Armen über dem Hinterkopf; langsam zurück auf den Nacken.
+SBN_GX = 0.40
+SBN_RACK = OL['lb_back'](ppn_body(), SBN_GX)
+SBN_TOP = OL['lb_over'](ppn_body(head=0.0), bar_y=PPN_TOP_Y, gx=SBN_GX)
+
+
+def sbn_bar(u):
+    """Stange u = 0 auf dem Nacken … 1 oben, Bogen hinter dem Helm vorbei (Stützpunkte wie #3401)."""
+    p0, (c1, c2) = (SBN_RACK['BBy'], SBN_RACK['BBz']), PPN_CTRL
+    p3 = (SBN_TOP['BBy'], SBN_TOP['BBz'])
+    v = 1 - u
+    return [v ** 3 * p0[i] + 3 * u * v * v * c1[i] + 3 * u * u * v * c2[i] + u ** 3 * p3[i] for i in range(2)]
+
+
+def sbn_pose(u):
+    u = round(u, 4)
+    if u <= 0.0:
+        return SBN_RACK
+    if u >= 1.0:
+        return SBN_TOP
+    y, z = sbn_bar(u)
+    return OL['lb_bar'](ppn_body(head=ppn_head(u)), [SBN_RACK['BBx'], y, z], SBN_GX, 'out')
+
+
+def sbn_poses():
+    keys = [(0, 'A', SBN_RACK)]
+    for f in range(3, 24, 3):                                    # Drücken 1,0 s
+        keys.append((f, 'U%d' % f, sbn_pose(ppn_s(f / 24, 0.0, 1.0))))
+    keys += [(24, 'O', SBN_TOP), (31, 'O2', SBN_TOP)]
+    for f in range(36, 72, 5):                                   # Absenken 1,7 s
+        keys.append((f, 'D%d' % f, sbn_pose(1 - ppn_s((f - 31) / 41, 0.0, 1.0))))
+    keys.append((72, 'P', SBN_RACK))
+    return timed(keys, 72)
+
+
+_SBN, _SBN_KEYS = sbn_poses()
+mv('ex-standing-barbell-press-behind-neck', _SBN,
+   ('Stand, Füße hüftbreit (Sprunggelenke 25 cm auseinander, Fußspitzen 10° außen), Knie 4°; leichte Langhantel 30 kg '
+    'hinten auf dem oberen Trapez (147 cm) über dem Mittelfuß, Obergriff 80 cm, Ellbogen unten hinten; Rumpf aufrecht, '
+    'Kopf leicht vor.',
+    {'U12': 'Drücken ohne Schwung aus den Beinen: der Kopf neigt sich etwas vor, die Stange steigt auf einem Bogen '
+            'hinter dem Helm vorbei.',
+     'O': 'Arme gestreckt, Stange über dem Hinterkopf (%d cm).' % round(SBN_TOP['BBz'] * 100),
+     'D41': 'Langsam hinter dem Kopf zurück auf den Nacken.'},
+    'Beine, Rumpf.',
+    'Stange schlägt in den Nacken; Schwung aus den Knien.'),
+   seq_of(_SBN_KEYS),
+   {'cam': [-1.25, 2.20, 1.50], 'target': [0.0, -0.05, 1.30], 'lens': 32},
+   props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')),
+   soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (4, 3)},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7), 'knieR': (4, 3)}})
