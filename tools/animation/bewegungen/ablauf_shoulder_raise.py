@@ -4001,3 +4001,31 @@ mv('ex-shoulder-raise-side-and-front-dumbbell', _SFD,
          'B': {'ellbogenR': (10, 2), 'griffR': {'xyz': (None, None, 85), 'tol': 2}},
          'OV': {'ellbogenR': (10, 3), 'griffR': {'xyz': (-19, None, 141), 'tol': 3},
                 'griffL': {'xyz': (19, None, 141), 'tol': 3}}})
+
+
+# ---------- #3324 Schulterzucken ohne Gewicht ----------
+# Stand hüftbreit, ohne Gerät, Arme hängen gestreckt neben den Oberschenkeln, Handflächen innen, Hände locker offen. Der
+# Schultergürtel hebt sich senkrecht 10 cm. 2,4 s: 0,8 hoch, 0,4 halten, 1,2 senken.
+SHS_X = 0.225
+
+
+def shs_pose(e):
+    p = heben(srh_stand(), [0.0, 0.0, 0.10 * e])
+    for sd, sx in (('L', 1), ('R', -1)):
+        s = (sx * SHS_X - joint(p, 'upperarm' + sd)[0]) / CA['_arm_len'](sd)
+        d = [s, 0.0, -math.sqrt(1.0 - s * s)]
+        p = srh_arm(p, sd, d, srh_seitlich(d, -sx))
+    return p
+
+
+griffseite.FLAECHE['shoulder-shrug'] = srh_seitlich
+_SHS, _SHS_KEYS = _updown(shs_pose, 19, 10, 29)
+mv('ex-shoulder-shrug', _SHS,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern tief; Arme hängen gestreckt neben dem Körper, '
+    'Handflächen innen, ohne Gewicht.',
+    {'O': 'Hochziehen: Schultern steigen senkrecht zu den Ohren um 10 cm, Arme hängen gestreckt mit; kurz halten.',
+     'D53': 'Senken, bis die Schultern tief hängen.'},
+    'Arme gestreckt.', 'Ellbogen beugen.'),
+   seq_of(_SHS_KEYS), {'cam': [0.0, -3.7, 1.40], 'target': [0.0, 0.0, 0.98], 'lens': 32},
+   soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 3), 'rumpf': (0, 3)},
+         'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})

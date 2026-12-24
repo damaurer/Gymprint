@@ -3516,7 +3516,7 @@
   "motion": "a-shoulder-raise-side-and-front-dumbbell"
  },
  "ex-shoulder-shrug": {
-  "motion": "m-shrug-mob"
+  "motion": "a-shoulder-shrug"
  },
  "ex-shoulder-stretch": {
   "motion": "m-cross-body"
