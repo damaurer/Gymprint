@@ -2169,7 +2169,7 @@
   "motion": "a-kneeling-high-pulley-row"
  },
  "ex-kneeling-hip-flexor": {
-  "motion": "m-kneel-hip-flexor"
+  "motion": "a-kneeling-hip-flexor"
  },
  "ex-kneeling-jump-squat": {
   "motion": "a-kneeling-jump-squat"
@@ -2271,7 +2271,7 @@
   "motion": "a-lateral-walk"
  },
  "ex-latissimus-dorsi-smr": {
-  "motion": "m-roll-lat"
+  "motion": "a-latissimus-dorsi-smr"
  },
  "ex-latpull": {
   "motion": "m-pulldown-wide"
@@ -2319,7 +2319,7 @@
   "motion": "a-leg-raises-standing"
  },
  "ex-leg-up-hamstring-stretch": {
-  "motion": "m-leg-up-hands"
+  "motion": "a-leg-up-hamstring-stretch"
  },
  "ex-leg-wheel": {
   "motion": "a-leg-wheel"
@@ -2334,7 +2334,7 @@
   "motion": "a-legpress"
  },
  "ex-levator-scapulae-stretch": {
-  "motion": "m-levator"
+  "motion": "a-levator-scapulae-stretch"
  },
  "ex-leverage-chest-press": {
   "motion": "a-leverage-chest-press"
@@ -2385,7 +2385,7 @@
   "motion": "a-long-pulley-narrow"
  },
  "ex-looking-at-ceiling": {
-  "motion": "m-looking-ceiling"
+  "motion": "a-looking-at-ceiling"
  },
  "ex-low-box-squat-wide-stance": {
   "motion": "a-low-box-squat-wide-stance"
@@ -2403,7 +2403,7 @@
   "motion": "a-low-pulley-row-to-neck"
  },
  "ex-lower-back-curl": {
-  "motion": "m-lower-back-curl"
+  "motion": "a-lower-back-curl"
  },
  "ex-lower-back-extensions": {
   "motion": "a-lower-back-extensions"

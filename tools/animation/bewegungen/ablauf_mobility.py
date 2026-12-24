@@ -4413,3 +4413,35 @@ aok_mv('ex-kneeling-forearm-stretch', _H3122,
        seq_of(_H3122_KEYS), dict(KBK_CAM), ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
        soll={'A': {'ellbogenR': (3, 6), 'ellbogenL': (3, 6)}, 'O': {'ellbogenR': (3, 6), 'ellbogenL': (3, 6)},
              'Weg': {'hueftR': ('A', 'O', (None, -15, None)), 'schulterR': ('A', 'O', (None, -15, None))}})
+
+
+# ---------- #3123 Hüftbeugerdehnung im Knien ----------
+# Halbkniestand wie #3107, der rechte Arm steht gestreckt über dem Kopf. Beim Vorschieben neigt sich der Oberkörper ab der
+# Lende 10° nach links, der rechte Arm geht als Verlängerung der Flanke mit.
+H3123_OBEN = ['spine', 'chest', 'upperchest', 'neck', 'head', 'clavL', 'clavR']
+
+
+def h3123_pose(e):
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = h3107_pose(e)
+    for i, b in enumerate(H3123_OBEN[:3]):                           # Bogen über Lende, Brust und obere Brust, zusammen 10° am Rumpf
+        p = turn(p, H3123_OBEN[i:], (5.0, 5.0, 3.0)[i] * e, 'y')
+    p = turn(turn(p, ['neck', 'head'], 8.0 * e, 'y'), ['clavR'], 6.0, 'y')      # der Kopf macht dem Arm Platz
+    p = LU['hands_on_hips'](p)
+    a = math.radians(8.0 - 16.0 * e)
+    return SR['srh_arm'](p, 'R', [-math.sin(a), 0.0, math.cos(a)], [1.0, 0.0, 0.0])
+
+
+_H3123, _H3123_KEYS = mob_halten(h3123_pose)
+aok_mv('ex-kneeling-hip-flexor', _H3123,
+       ('Halbkniestand: rechtes Knie auf der Matte unter der Hüfte, linker Fuß flach davor (Sprunggelenk 45 cm), linkes Knie '
+        '90°; Oberkörper aufrecht, rechter Arm gestreckt über dem Kopf, linke Hand an der Hüfte.',
+        {'U21': 'Das Becken rollt ein und schiebt nach vorn, der Oberkörper neigt sich nach links.',
+         'O': 'Hüfte 10 cm vor dem rechten Knie, Oberkörper 10° nach links; halten, Dehnung vorn rechts bis in die Flanke.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Becken eingerollt, linker Fuß flach.', 'Hohlkreuz.'),
+       seq_of(_H3123_KEYS), {'cam': [-2.5, -2.5, 0.80], 'target': [0.0, -0.1, 0.85], 'lens': 34, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': {'knieL': (90, 4), 'becken': (None, 0, 50), 'ellbogenR': (0, 3)}, 'O': {'knieL': (105, 4), 'ellbogenR': (0, 3)},
+             'Weg': {'hueftR': ('A', 'O', (0, 10, -1)), 'knieR': ('A', 'O', (0, 0, 0))}})
