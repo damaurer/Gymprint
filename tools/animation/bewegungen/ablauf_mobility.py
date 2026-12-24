@@ -7450,3 +7450,16 @@ aok_mv('ex-shoulder-raise', _H3185,
              'Weg': {'schulterR': ('A', 'O', (None, None, 8)), 'schulterL': ('A', 'O', (None, None, 8)),
                      'kopf': ('A', 'O', (0, 0, 0))}})
 M['a-shoulder-raise'].update(cam=[0.0, -3.0, 1.50], target=[0.0, 0.0, 1.36], lens=58)     # nah, die 8 cm sollen auffallen
+
+
+# ---------- #3186 Schulterdehnung ----------
+# Dieselbe Bewegung wie #3080: linker Arm quer vor die Brust, die rechte Hand zieht ihn am Oberarm heran.
+_H3186, _H3186_KEYS = mob_halten(dls_pose)
+aok_mv('ex-shoulder-stretch', _H3186,
+       ('Stand hüftbreit, Knie locker, Rumpf aufrecht; linker Arm gestreckt auf Schulterhöhe zur Seite, rechter Arm hängt.',
+        {'U24': 'Der linke Arm ist quer vor der Brust, die rechte Hand fasst ihn von vorn über dem Ellbogen.',
+         'O': 'Die rechte Hand zieht den gestreckten linken Arm heran; halten, Dehnung hinten an der linken Schulter.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Rumpf, Schultern unten.', 'Rumpf dreht.'),
+       seq_of(_H3186_KEYS), {'cam': [0.0, -3.2, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 40},
+       soll={'A': {'ellbogenL': (0, 3)}, 'O': {'ellbogenL': (0, 3), 'rumpf': (0, 3)}})
