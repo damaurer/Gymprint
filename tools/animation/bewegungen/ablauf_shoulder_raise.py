@@ -4580,3 +4580,41 @@ mv('ex-standing-low-pulley-deltoid-raise', _SLP,
    props=cla_props(),
    soll={'A': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (7, 18, 92), 'tol': 3}},
          'O': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 2}}})
+
+
+# ---------- #3343 Frontheben am Kabelzug mit gerader Stange ----------
+# Aufbau und Bahn wie #3249, die gerade Stange ist 50 cm lang: Obergriff 38 cm, damit beide Fäuste ganz auf der Stange liegen.
+SCF_GX = 0.19
+
+
+def scf_pose(e):
+    from ablauf_carry import _grip
+    from lib import tilt
+    p = CX['stand'](0.0, {'L': (0.175, 0.0), 'R': (-0.175, 0.0)}, 5.0)
+    p = tilt(srv_arme(p, CFR_W[0] + (CFR_W[1] - CFR_W[0]) * round(e, 4), SCF_GX, r=CFR_R, aussen=0.8), gz=-90.0)
+    a, b = _grip(p, 'L'), _grip(p, 'R')
+    return dict(p, **{'BAR' + c: round((a[i] + b[i]) / 2, 4) for i, c in enumerate('xyz')})
+
+
+def scf_props():
+    a = scf_pose(0.0)
+    n = len(G.mit_seil(G.kabelturm(CFR_ROLLE, 'links', 'p:BAR', last=3), 1.0))
+    return G.mit_seil(G.kabelturm(CFR_ROLLE, 'links', 'p:BAR', last=3),
+                      round(math.dist(CFR_ROLLE, [a['BAR' + c] for c in 'xyz']), 4)) + cfr_props()[n:]
+
+
+griffseite.FLAECHE['straight-bar-cable-front-raise'] = griffseite.FLAECHE['cable-front-raise-with-a-small-bar']
+_SCF, _SCF_KEYS = _updown(scf_pose, 24, 7, 50)
+mv('ex-straight-bar-cable-front-raise', _SCF,
+   ('Stand mit dem Rücken 40 cm vor dem Kabelturm (Rolle tief), Füße 35 cm auseinander, Knie locker, Rumpf aufrecht; '
+    'das Seil läuft zwischen den Beinen nach vorn; gerade Stange im Obergriff (Hände 38 cm auseinander) vor den '
+    'Oberschenkeln (86 cm).',
+    {'O': 'Heben: Arme fast gestreckt vor dem Körper bis auf Schulterhöhe (Stange 141 cm); kurz halten.',
+     'D71': 'Langsam senken, bis die Stange wieder vor den Oberschenkeln ist.'},
+    'Rumpf.',
+    'Zurücklehnen.'),
+   seq_of(_SCF_KEYS),
+   {'cam': [-0.05, 3.7, 1.30], 'target': [0.12, 0.0, 1.00], 'lens': 32},
+   props=scf_props(),
+   soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 86), 'tol': 3}},
+         'O': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 141), 'tol': 3}}})

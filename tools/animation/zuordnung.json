@@ -4142,7 +4142,7 @@
   "motion": "m-curl-stand"
  },
  "ex-straight-bar-cable-front-raise": {
-  "motion": "m-cable-front-raise"
+  "motion": "a-straight-bar-cable-front-raise"
  },
  "ex-straight-raises-on-incline-bench": {
   "motion": "m-front-raise-incline-prone"
