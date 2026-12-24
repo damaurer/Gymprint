@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Kniestand, Knie hüftbreit, Fußrücken am Boden.
+Kniestand, Knie hüftbreit, Fußrücken am Boden, Rumpf aufrecht, Arme hängen.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,11 +24,11 @@ Kniestand, Knie hüftbreit, Fußrücken am Boden.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Kopf | Kniestand 135 cm | Stirn auf der Matte, 45 cm vor den Knien | Bogen nach vorn unten |
+| Kopf | Kniestand, Scheitel 140 cm | Stirn auf der Matte, 30 cm vor den Knien | Bogen nach vorn unten |
 
 ## Bleibt ruhig
 
-Gesäß auf den Fersen.
+Knie und Fußrücken am Boden; beim Halten Gesäß auf den Fersen.
 
 ## Nicht zeigen
 

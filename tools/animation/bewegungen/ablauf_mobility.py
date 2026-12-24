@@ -1893,3 +1893,48 @@ aok_mv('ex-chest-stretch-on-stability-ball', _CSB,
        props=[G.matte((0.12, 0.05), 'y'), {'t': 'ball', 'r': CSB_R, 'loc': [CSB_BALL[0], CSB_BALL[1], CSB_R], 'color': '#7C8494'}],
        ground='clamp',
        soll={'A': {'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (0, 4)}, 'Weg': {'schulterR': ('A', 'O', (None, None, -20))}})
+
+
+# ---------- #3068 Kinderpose ----------
+# Aus dem Kniestand kippen die Oberschenkel nach hinten, bis das Gesäß auf den Fersen sitzt; der Rumpf rollt nach vorn auf die
+# Oberschenkel, die Stirn legt sich auf die Matte, die gestreckten Arme schwenken vor den Kopf.
+CPO_OBER = 69.0                                  # Oberschenkel hinter der Senkrechten
+CPO_RUMPF = (66.0, 76.0, 97.0, 106.0, 108.0, 112.0)            # Becken, Lende, Brust, obere Brust, Hals, Kopf
+
+
+def cpo_pose(e):
+    import numpy as np
+    from lib import torso
+    e = round(e, 4)
+    a = [x * e for x in CPO_RUMPF]
+    t = dict(torso(a[0], spine=a[1], chest=a[2], head=a[5]), upperchest=a[3], neck=a[4], dx=0.0, dy=0.0, dz=0.0)
+    m = [(joint(t, 'thighL')[i] + joint(t, 'thighR')[i]) / 2 for i in range(3)]
+    w = math.radians(CPO_OBER * e)
+    p = dict(t, dx=-m[0], dy=0.449 * math.sin(w) - m[1], dz=0.05 + 0.449 * math.cos(w) - m[2])
+    for sd, sx in (('L', 1), ('R', -1)):
+        H = joint(p, 'thigh' + sd)
+        p['thigh' + sd] = dir_to('thigh' + sd, [sx * 0.11 - H[0], -H[1], 0.05 - H[2]])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 1.0, 0.0])
+        p = mob_fuss(p, sd, [0.0, 1.0, -0.12], [0.0, 0.0, 1.0])
+        S = np.array(joint(p, 'upperarm' + sd))
+        lang = CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) - 1e-4
+        ende = math.degrees(math.acos(max(-1.0, min(1.0, (S[2] - 0.033) / lang)))) if e == 1.0 else 72.0
+        v = math.radians(4.0 + (ende - 4.0) * e)
+        d = np.array([sx * (0.10 * (1 - e) + 0.09 * e), -math.sin(v), -math.cos(v)])
+        d /= np.linalg.norm(d)
+        hand = np.array([d[0], d[1], d[2] * (1 - e) - 0.10 * e])
+        p = aok_arm(p, sd, S + lang * d, hand, [-sx * (1 - e), -0.2 * (1 - e), -1.2 * e], (sx * 0.6, 0.6, 0.5), bis=0.0)
+    return p
+
+
+_CPO, _CPO_KEYS = mob_halten(cpo_pose)
+aok_mv('ex-childs-pose', _CPO,
+       ('Kniestand auf der Matte, Knie hüftbreit, Fußrücken am Boden, Rumpf aufrecht, Arme hängen.',
+        {'U21': 'Das Gesäß sinkt auf die Fersen, der Oberkörper rollt nach vorn.',
+         'O': 'Oberkörper auf den Oberschenkeln, Stirn auf der Matte, Arme gestreckt vor dem Kopf; halten.',
+         'D132': 'Langsam zurück in den Kniestand.'},
+        'Knie und Fußrücken am Boden.', 'Gesäß hebt von den Fersen.'),
+       seq_of(_CPO_KEYS),
+       {'cam': [-3.2, 0.0, 0.50], 'target': [0.0, 0.0, 0.45], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.15), 'y')], ground='clamp',
+       soll={'A': {'knieR': (90, 5), 'rumpf': (0, 4)}, 'O': {'ellbogenR': (0, 5)}})
