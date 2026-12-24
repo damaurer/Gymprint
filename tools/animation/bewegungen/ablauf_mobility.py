@@ -2796,3 +2796,48 @@ aok_mv('ex-external-rotation-stretch', _ERS,
        seq_of(_ERS_KEYS), {'cam': [-2.75, -1.55, 0.95], 'target': [0.0, -0.15, 0.42], 'lens': 38, 'knoechel': (0.07, 0.03)},
        props=[G.matte((0.0, -0.15), 'y')] + SR['srh_db']('R', 0.20, 0.05, 0.035),
        soll={'A': {'ellbogenR': (90, 2)}, 'O': {'ellbogenR': (90, 2)}, 'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3089 Intensive Lat-Dehnung ----------
+# Hang im Obergriff (50 cm), Arme gestreckt. Die Schultergelenke bleiben durch die gestreckten Arme auf ihrer Höhe; vom
+# aktiven zum passiven Hang lassen die Schulterblätter los und der Körper sinkt darunter um 4 cm.
+ELS_GX, ELS_AKTIV = 0.25, 0.04
+
+
+def els_pose(e):
+    e = round(e, 4)
+    arm = CA['_arm_len']('R') - 2e-5
+
+    def rumpf(hz):
+        p = CX['body']((0.0, 0.0, hz), 0.0, head=0.0)
+        p = SR['heben'](p, [0.0, 0.0, -ELS_AKTIV * (1.0 - e)])
+        for sd in 'LR':
+            p['thigh' + sd] = dir_to('thigh' + sd, [0.0, 0.02, -1.0])
+            p['shin' + sd] = dir_to('shin' + sd, [0.0, 0.05, -1.0])
+            p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.75, -0.65])
+        return p
+
+    def weit(hz):
+        S = joint(rumpf(hz), 'upperarmR')
+        return arm - math.dist(S, [-ELS_GX, 0.0, CF['GC_BAR']])
+    p = rumpf(_bis(weit, 0.95, 1.30))
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = joint(p, 'upperarm' + sd)
+        dz = CF['GC_BAR'] - S[2]                     # der linke Arm ist im Modell 4 mm länger: Hand etwas weiter außen
+        g = [S[0] + sx * math.sqrt(max(0.0, (CA['_arm_len'](sd) - 2e-5) ** 2 - dz * dz - S[1] ** 2)), 0.0, CF['GC_BAR']]
+        p = aok_arm(p, sd, g, [g[i] - S[i] for i in range(3)], (0.0, -1.0, 0.0), (sx * 1.0, 0.2, 0.0))
+    return p
+
+
+_ELS, _ELS_KEYS = mob_halten(els_pose)
+aok_mv('ex-extreme-lat-stretch', _ELS,
+       ('Aktiver Hang an der Klimmzugstange, Obergriff schulterbreit, Arme gestreckt, Schulterblätter nach unten gezogen, '
+        'Beine lang.',
+        {'U21': 'Die Schulterblätter lassen los, der Körper sinkt 4 cm.',
+         'O': 'Passiver Hang, Schultern an den Ohren; halten, Dehnung seitlich am Rücken.',
+         'D132': 'Schulterblätter wieder nach unten ziehen.'},
+        'Beine ruhig, Arme gestreckt.', 'Schwingen.'),
+       seq_of(_ELS_KEYS), {'cam': [0.0, -4.2, 1.50], 'target': [0.0, 0.0, 1.25], 'lens': 34},
+       props=G.klimmzugstange(0.0),
+       soll={'A': {'ellbogenR': (0, 4), 'ellbogenL': (0, 5)}, 'O': {'ellbogenR': (0, 4), 'ellbogenL': (0, 5)},
+             'Weg': {'hueftR': ('A', 'O', (0, 0, -4))}})
