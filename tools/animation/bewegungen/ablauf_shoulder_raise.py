@@ -771,3 +771,40 @@ mv('ex-bent-over-dumbbell-rear-delt-raise-with-head-on-bench', _BHB,
    props=G.hantelbank(30, 15, bhb_pivot()) + srh_db('L') + srh_db('R'),
    soll={'A': {'knieR': (10, 2), 'rumpf': (80, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 36), 'tol': 2}},
          'O': {'rumpf': (80, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 96), 'tol': 2}}})
+
+
+# ---------- #3245 Vorgebeugtes Seitheben im Sitz ----------
+# Sitz am Bankende (44 cm, Hüftgelenke 53 cm), Füße zusammen und 20 cm vor den Knien, Rumpf 70° vor: die Brust liegt dicht über
+# den Oberschenkeln, Schultergelenke 70 cm. Die Arme hängen neben den Knien hinter den Waden, Griffe 9 cm über
+# dem Boden; Viertelkreis seitlich bis auf Schulterhöhe.
+BLR_LEAN, BLR_VOR = 67.5, 0.20
+
+
+def blr_body():
+    p = CX['body']((0.0, 0.0, 0.53), BLR_LEAN, head=45.0)
+    lt, ls = CX['_blen']('thighL'), CX['_blen']('shinL')
+    zk = 0.088 + math.sqrt(ls * ls - BLR_VOR ** 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = joint(p, 'thigh' + sd)
+        dz = zk - h[2]
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.sqrt(lt * lt - dz * dz), dz])
+        p['shin' + sd] = dir_to('shin' + sd, [-sx * 0.01, -BLR_VOR, 0.088 - zk])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+    return p
+
+
+_BLR, _BLR_KEYS = _updown(lambda e: srh_vorgebeugt(blr_body(), 5.0, 88.0, e), 24, 10, 48)
+griffseite.FLAECHE['bent-over-lateral-raises'] = srh_seitlich
+mv('ex-bent-over-lateral-raises', _BLR,
+   ('Sitz am Ende der Flachbank, Füße zusammen; Oberkörper 70° vor, Brust dicht über den Oberschenkeln; zwei 6-kg-Kurzhanteln '
+    'im Neutralgriff, Arme hängen hinter den Waden (Griffe 9 cm über dem Boden), Ellbogen 15°.',
+    {'O': 'Heben: Arme seitlich im Viertelkreis bis waagrecht auf Schulterhöhe, Schulterblätter zusammen, Handflächen '
+          'nach unten; kurz halten.',
+     'D72': 'Langsam senken, bis die Arme wieder hängen.'},
+    'Rumpf auf den Oberschenkeln, Ellbogenwinkel.',
+    'Aufrichten; Rudern.'),
+   seq_of(_BLR_KEYS),
+   {'cam': [-1.0, -3.0, 0.95], 'target': [0.0, -0.25, 0.48], 'lens': 34},
+   props=G.flachbank(0.0, 0.46) + srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
+   soll={'A': {'rumpf': (70, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 9), 'tol': 2}},
+         'O': {'rumpf': (70, 3), 'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 70), 'tol': 3}}})
