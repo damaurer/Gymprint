@@ -233,7 +233,7 @@
   "motion": "m-band-pull-apart"
  },
  "ex-band-pull-apart-with-external-rotation": {
-  "motion": "m-band-er-both"
+  "motion": "a-band-pull-apart-with-external-rotation"
  },
  "ex-band-skull-crusher": {
   "motion": "m-tri-skull"

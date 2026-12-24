@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Hände | 30 cm auseinander | 80 cm auseinander | waagrechte Viertelkreise |
+| Hände | 30 cm auseinander | 80 cm auseinander | waagrechte Kreisbögen um die Ellbogen (je 53°) |
 
 ## Bleibt ruhig
 

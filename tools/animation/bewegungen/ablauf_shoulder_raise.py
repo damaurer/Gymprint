@@ -386,3 +386,50 @@ mv('ex-backward-shoulder-rotation', _BSC,
     'Rumpf schwingt.'),
    seq_of(_BSC_KEYS), {'cam': [-3.2, -0.4, 1.40], 'target': [0.0, -0.05, 1.15], 'lens': 40},
    soll={'K12': {'ellbogenL': (149, 4), 'ellbogenR': (149, 4)}, 'K36': {'ellbogenL': (152, 4), 'ellbogenR': (152, 4)}})
+
+
+# ---------- Bandziehen im Stand: #3236 mit Außenrotation, #3237 gestreckt ----------
+def bpa_arm(p, sd, az, tief=None, ab=0.10, handfl=1.0):
+    """Arm im Stand, az = Schwenk nach außen (0 = geradeaus vorn). tief=None: Oberarm hängt (ab nach außen), Unterarm
+    waagrecht (90°). Sonst gestreckter Arm, Griff tief Meter unter dem Schultergelenk. handfl: Handfläche +1 oben,
+    -1 unten."""
+    import armdrehung as AD
+    import numpy as np
+    sx = 1 if sd == 'L' else -1
+    a = math.radians(az)
+    if tief is None:
+        n = math.hypot(1.0, ab)
+        oa, ua = [sx * ab / n, 0.0, -1.0 / n], [sx * math.sin(a), -math.cos(a), 0.0]
+    else:
+        s = tief / CA['_arm_len'](sd)
+        w = math.sqrt(1.0 - s * s)
+        oa = ua = [sx * math.sin(a) * w, -math.cos(a) * w, -s]
+    return dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, oa), 'forearm' + sd: dir_to('forearm' + sd, ua),
+                      'hand' + sd: AD._lage('hand' + sd, np.array(ua), np.array([0.0, 0.0, handfl])),
+                      'faust' + sd: 1.0})
+
+
+def bpa_pose(t, az, zurueck, **kw):
+    """t = 0 vorn, 1 auseinander; az = (Schwenk vorn, auseinander), zurueck = Schulterblätter in Grad."""
+    p = CX['stand'](0.0, {'L': (0.125, 0.0), 'R': (-0.125, 0.0)}, 5.0)
+    p = HP['retract'](p, (1 - t) * zurueck[0] + t * zurueck[1])
+    for sd in 'LR':
+        p = bpa_arm(p, sd, (1 - t) * az[0] + t * az[1], **kw)
+    return p
+
+
+BPA_BAND = [{'t': 'line', 'from': 'handL', 'to': 'handR', 'r': 0.006, 'band': True}]
+
+# ---------- #3236 Band Pull-Apart mit Außenrotation ----------
+# Oberarme hängen an den Rippen, Ellbogen 90°, Handflächen oben; die Unterarme schwenken waagrecht nach außen, Hände von
+# 30 auf 80 cm, das Band bleibt gerade und gespannt. 3,0 s: 1,0 auseinander, 0,4 halten, 1,6 zurück.
+BPE_AZ, BPE_BACK = (-8.0, 45.0), (0.0, 12.0)
+_BPE, _BPE_KEYS = _updown(lambda t: bpa_pose(t, BPE_AZ, BPE_BACK), 24, 10, 38)
+mv('ex-band-pull-apart-with-external-rotation', _BPE,
+   ('Stand, Füße hüftbreit, Knie locker; Ellbogen 90° an den Rippen, Hände vor dem Bauch 30 cm auseinander, Handflächen '
+    'oben, Band gespannt.',
+    {'O': 'Beide Unterarme sind nach außen geschwenkt, Hände 80 cm auseinander, Schulterblätter zusammen; kurz halten.'},
+    'Ellbogen an den Rippen, Rumpf.',
+    'Ellbogen lösen sich.'),
+   seq_of(_BPE_KEYS), {'cam': [-1.6, -2.4, 1.80], 'target': [0.0, -0.1, 1.05], 'lens': 40}, props=BPA_BAND,
+   soll={'A': {'griffL': (15, 30, 115.5), 'ellbogenR': 90}, 'O': {'griffL': (40, 18, 115.5), 'ellbogenR': 90}})
