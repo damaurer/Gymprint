@@ -3796,3 +3796,117 @@ aok_mv('ex-iliotibial-tract-smr', _H3112,
        seq_of(_H3112_KEYS), {'cam': [0.0, -3.1, 0.75], 'target': [0.0, 0.0, 0.32], 'lens': 34}, ground='clamp',
        props=[G.matte((0.0, 0.0), 'x')] + blr_props(),
        soll={'A': {'knieR': (0, 3)}, 'O': {'knieR': (0, 3)}, 'Weg': {'hueftR': ('A', 'O', (-46, 0, None)), 'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3113 Raupengang ----------
+# Vorbeugen, Hände 30 cm vor die Füße; Handschritte bis 140 cm (Liegestütz), dann Fußschritte zu den Händen, aufrichten. Die
+# Ansicht fährt die 110 cm mit, damit Anfang und Ende gleich sind (wie beim Gehen, walk4).
+H3113_BEIN = CX['_blen']('thighR') + CX['_blen']('shinR') - 4e-4
+H3113_D, H3113_ALPHA = (0.30, 1.40), (-6.0, 73.0)
+H3113_FUSS = [0.0, -0.989, -0.148]
+
+
+def h3113_pose(hr, hl, fr, fl, lift=None):
+    """Handgelenke hr/hl und Sprunggelenke fr/fl als Strecke nach vorn; lift = (Glied, Höhe) hebt eines davon an."""
+    import numpy as np
+    d = min(max((hr + hl) / 2 - (fr + fl) / 2, 0.0), H3113_D[1])
+    alpha = H3113_ALPHA[0] + (H3113_ALPHA[1] - H3113_ALPHA[0]) * (d - H3113_D[0]) / (H3113_D[1] - H3113_D[0])
+    s = max(0.0, min(1.0, (alpha - 30.0) / 40.0))
+    a, m = math.radians(alpha), -(fr + fl) / 2
+    g = math.radians(50.0 * s)                          # Ferse hebt sich, die Zehenspitzen bleiben am Platz
+    f0 = CX['_blen']('footR') * 0.989 + 0.055
+    fy, fz = f0 * math.cos(g) - 0.088 * math.sin(g) - f0, f0 * math.sin(g) + 0.088 * math.cos(g)
+    fuss = {sd: [sx * 0.125, -f + fy, fz + (lift[1] if lift and lift[0] == 'f' + sd else 0.0)]
+            for sd, sx, f in (('L', 1, fl), ('R', -1, fr))}
+    r = np.array([0.0, -math.sin(a), math.cos(a)])
+
+    def huefte(x):
+        return np.array([0.0, m + fy, fz]) + x * r
+    beinx = _bis(lambda x: max(math.dist(huefte(x) + np.array([sx * 0.09, 0, 0]), fuss[sd]) for sd, sx in (('L', 1), ('R', -1)))
+                 - H3113_BEIN, 0.6, 0.87)
+    hand = {sd: [sx * 0.17, -h, 0.033 + (lift[1] if lift and lift[0] == 'h' + sd else 0.0)] for sd, sx, h in (('L', 1, hl), ('R', -1, hr))}
+    arm = CX['_blen']('upperarmR') + CX['_blen']('forearmR') - 1e-3
+
+    def rumpf(lean):
+        return CX['body'](tuple(huefte(beinx)), lean, head=min(lean + 8.0, 78.0 + 0.45 * max(0.0, lean - 78.0)))
+    p = rumpf(_bis(lambda x: arm - max(math.dist(joint(rumpf(x), 'upperarm' + sd), hand[sd]) for sd in 'LR'), 60.0, 150.0))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, fuss[sd], (0.0, -1.0, 0.1))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(g + 0.1484), -math.sin(g + 0.1484)])
+        p = aok_arm(p, sd, hand[sd], (sx * 0.05, -1.0, -0.12), (0.0, 0.0, -1.0), (sx * 0.5, 0.9, 0.2), bis=0.0)
+    return p
+
+
+def h3113_beuge(e, unten, vor):
+    """e = 0 Stand, 1 Vorbeuge mit den Händen am Boden (unten); vor = Strecke der Füße nach vorn."""
+    import numpy as np
+    e = round(e, 4)
+    if e == 1.0:
+        return unten
+    lean1 = math.degrees(math.atan2(joint(unten, 'thighR')[1] - joint(unten, 'upperarmR')[1],
+                                    joint(unten, 'upperarmR')[2] - joint(unten, 'thighR')[2]))
+    lean, a = lean1 * e, math.radians(H3113_ALPHA[0] * math.sin(math.pi / 2 * e))
+    knie = 0.0012 * (1 - e)
+    H = (0.0, -vor - (H3113_BEIN - knie) * math.sin(a),
+         0.088 + (H3113_BEIN - knie) * math.cos(a) - 0.0008)
+    p = CX['body'](H, lean, head=min(lean + 8.0 * e, 78.0 + 0.45 * max(0.0, lean - 78.0)))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, [sx * 0.125, -vor, 0.088], (0.0, -1.0, 0.1))
+        p['foot' + sd] = dir_to('foot' + sd, H3113_FUSS)
+        S, S1, W1 = (np.array(joint(q, n + sd)) for q, n in ((p, 'upperarm'), (unten, 'upperarm'), (unten, 'hand')))
+        d1 = (W1 - S1) / np.linalg.norm(W1 - S1)
+        d0 = np.array([sx * 0.10, -0.03, -1.0])
+        d = (1 - e) * d0 + e * d1
+        d /= np.linalg.norm(d)
+        g = min(1.0, max(0.0, (e - 0.5) / 0.4))
+        h = (1 - g) * d + g * np.array([sx * 0.05, -1.0, -0.12])
+        f = (1 - e) * np.array([-sx * 1.0, 0.1, 0.0]) + e * ((1 - g) * np.array([0, 1.0, 0.0]) + g * np.array([0, 0, -1.0]))
+        p = aok_arm(p, sd, S + (np.linalg.norm(W1 - S1) - 0.004 * (1 - e)) * d, h, f, (sx * 0.5, 0.9, 0.2), bis=0.0)
+    return p
+
+
+def h3113_keys():
+    a, b = H3113_D
+    v = b - a
+    hr = hl = a
+    fr = fl = 0.0
+    unten0, unten1 = h3113_pose(a, a, 0.0, 0.0), h3113_pose(b, b, v, v)
+
+    def k(x):
+        return 0.5 - 0.5 * math.cos(math.pi * x)
+    keys = [(f, 'A' if f == 0 else 'V%d' % f, h3113_beuge(k(f / 24), unten0, 0.0)) for f in range(0, 24, 4)] + [(24, 'F', unten0)]
+    f = 24
+    for i, (sd, ziel) in enumerate((('R', a + v / 4), ('L', a + v / 2), ('R', a + 3 * v / 4), ('L', b), ('R', b))):
+        n0 = hr if sd == 'R' else hl
+        for t, h in ((3, 0.03), (6, 0.03), (9, 0.0)):
+            x = n0 + (ziel - n0) * t / 9
+            hr, hl = (x, hl) if sd == 'R' else (hr, x)
+            keys.append((f + t, 'O' if (i, t) == (4, 9) else 'H%d_%d' % (i, t), h3113_pose(hr, hl, fr, fl, ('h' + sd, h))))
+        f += 9
+    for i, (sd, ziel) in enumerate((('R', v / 5), ('L', 2 * v / 5), ('R', 3 * v / 5), ('L', 4 * v / 5), ('R', v), ('L', v))):
+        n0 = fr if sd == 'R' else fl
+        for t, h in ((3, 0.025), (5, 0.025), (8, 0.0)):
+            x = n0 + (ziel - n0) * t / 8
+            fr, fl = (x, fl) if sd == 'R' else (fr, x)
+            keys.append((f + t, 'G' if (i, t) == (5, 8) else 'N%d_%d' % (i, t), h3113_pose(hr, hl, fr, fl, ('f' + sd, h))))
+        f += 8
+    keys += [(f + t, 'D%d' % (f + t), h3113_beuge(1 - k(t / 24), unten1, v)) for t in range(4, 24, 4)]
+
+    def fahrt(x):
+        x = max(0.0, min(1.0, (x - 20.0) / 101.0))
+        return v * x * x * (3 - 2 * x)
+    keys = [(x, n, dict(q, dy=q['dy'] + fahrt(x))) for x, n, q in keys]
+    keys.append((f + 24, 'E', dict(keys[0][2])))
+    return timed(keys, 144)
+
+
+_H3113, _H3113_KEYS = h3113_keys()
+aok_mv('ex-inchworm', _H3113,
+       ('Stand, Fersen 25 cm, Knie locker, Rumpf aufrecht, Arme hängen.',
+        {'F': 'Vorbeugen mit gestreckten Knien, bis die Hände 30 cm vor den Füßen flach aufliegen.',
+         'O': 'In Handschritten von je 27 cm vor bis zum Liegestütz: Hände 140 cm vor den Füßen, Körper gerade.',
+         'G': 'Mit gestreckten Beinen in kleinen Schritten zu den Händen gehen.',
+         'D133': 'Aufrichten.'},
+        'Knie möglichst gestreckt.', 'Hüfte hängt im Liegestütz.'),
+       seq_of(_H3113_KEYS), {'cam': [-3.6, -0.2, 0.75], 'target': [0.0, -0.2, 0.75], 'lens': 32, 'knoechel': (0.08, 0.03)}, ground='clamp',
+       soll={'F': {'knieR': (0, 6)}, 'O': {'knieR': (0, 6), 'ellbogenR': (0, 15)}, 'G': {'knieR': (0, 6)}})
