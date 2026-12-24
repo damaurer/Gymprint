@@ -351,3 +351,50 @@ mb_mv('ex-standing-hip-circles', _SHC,
       seq_of(_SHC_KEYS), {'cam': [-2.5, -2.5, 1.00], 'target': [0.0, 0.0, 0.90], 'lens': 34},
       soll={'A': {'knieR': (10, 4), 'fussabstand': 40, 'rumpf': (0, 2)}, 'M': {'becken': (0, 0, None)},
             'Weg': {'hueftR': ('R18', 'R36', (0, 16, 0)), 'schulterR': ('R18', 'R36', (0, 0, 0))}})
+
+
+# ---------- #3209 Seitliche Dehnung im Stehen ----------
+# Hände über dem Kopf verschränkt, Handflächen oben. Der Rumpf neigt sich ab der Lende im Bogen: 1,5 s nach rechts, 1 s halten,
+# 1,5 s nach links, 1 s halten, 1 s zurück. Das Becken bleibt stehen.
+SLT_ANTEIL = (('spine', 0.40), ('chest', 0.75), ('upperchest', 1.0), ('neck', 1.0), ('head', 1.0), ('clavL', 1.0), ('clavR', 1.0))
+
+
+def slt_pose(w):
+    """w: Neigung der Schultern gegen das Becken in Grad, + nach rechts."""
+    import numpy as np
+    from ablauf_lib import turn
+    p = SR['srh_stand']()
+    for n, k in SLT_ANTEIL:
+        p = turn(p, [n], -w * k, 'y')
+    m = (np.array(joint(p, 'upperarmL')) + np.array(joint(p, 'upperarmR'))) / 2
+    a = math.radians(w)
+    d = np.array([-math.sin(a), -0.02, math.cos(a)])
+    for sd, (g, h) in mb_gefaltet(p, m + d, 0.35 * d, d, versatz=0.016 * d).items():
+        sx = 1 if sd == 'L' else -1
+        p = aok_arm(p, sd, g, h, d, (sx * 1.0, 0.0, 0.2))
+        p['faust' + sd] = 0.35
+    return p
+
+
+def slt_keys():
+    def w(f):
+        if f <= 60:
+            return 25.0 * mb_weich(f / 36)
+        if f <= 120:
+            return 25.0 - 50.0 * mb_weich((f - 60) / 36)
+        return -25.0 * (1 - mb_weich((f - 120) / 24))
+    namen = {0: 'A', 36: 'R', 60: 'R2', 96: 'L', 120: 'L2'}
+    b = [0, 6, 12, 18, 24, 30, 36, 60, 65, 70, 75, 81, 86, 91, 96, 120, 125, 130, 135, 140]
+    return timed([(f, namen.get(f, 'K%d' % f), slt_pose(w(f))) for f in b], 144)
+
+
+_SLT, _SLT_KEYS = slt_keys()
+mb_mv('ex-standing-lateral-stretch', _SLT,
+      ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht; Finger über dem Kopf verschränkt, Arme gestreckt.',
+       {'R': 'Oberkörper 25° nach rechts geneigt; halten, Dehnung an der linken Rumpfseite.',
+        'L': 'Dann 25° nach links geneigt; halten, Dehnung an der rechten Rumpfseite.',
+        'K130': 'Zurück zur Mitte.'},
+       'Becken, Beine.', 'Vorbeugen.'),
+      seq_of(_SLT_KEYS), {'cam': [0.0, -3.6, 1.40], 'target': [0.0, 0.0, 1.05], 'lens': 32},
+      soll={'A': {'ellbogenR': (20, 14), 'ellbogenL': (20, 14)}, 'R': {'ellbogenR': (20, 14)},
+            'Weg': {'hueftR': ('A', 'R', (0, 0, 0))}})
