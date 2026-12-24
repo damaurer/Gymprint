@@ -1659,3 +1659,68 @@ mv('ex-db-shrug', _DSH,
    props=srh_db('L', 0.35, 0.105, 0.07) + srh_db('R', 0.35, 0.105, 0.07),
    soll={'A': {'ellbogenR': (0, 3), 'rumpf': (0, 3)}, 'O': {'ellbogenR': (0, 3), 'rumpf': (0, 3)},
          'Weg': {'schulterR': ('A', 'O', (None, None, 10))}})
+
+
+# ---------- #3263 Vorgebeugter Face Pull mit Kurzhanteln ----------
+# Zwei 5-kg-Kurzhanteln im Obergriff. Stand hüftbreit, Knie 20°, Rumpf 70° vor (Schultergelenke 104 cm): Arme hängen,
+# Hanteln quer (43 cm). Die Oberarme gehen seitlich bis auf Schulterhöhe, die Unterarme klappen dabei nach vorn oben:
+# Hanteln neben den Schläfen. 3,2 s: 1,0 hoch, 0,3 halten, 1,9 senken.
+DBF_X = 0.34                                   # Griffe so weit neben der Mitte: der Hantelkopf bleibt neben dem Helm
+
+
+def dbf_body():
+    return OL['lb_body'](20.0, 67.5, 0.25, x=0.125, out=5.0, head=50.0)
+
+
+def dbf_dirs(p, sd):
+    """Richtungen von Ober- und Unterarm, wenn die Hantel neben der Schläfe steht."""
+    sx = 1 if sd == 'L' else -1
+    a, b = fk(p, ROOT0)['head']
+    q = CA['arm_exact'](p, sd, [sx * DBF_X, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [sx, 0.15, 0.25])
+    f = fk(q, ROOT0)
+    out = []
+    for n in ('upperarm', 'forearm'):
+        a, b = f[n + sd]
+        n = math.dist(a, b)
+        out.append([(b[i] - a[i]) / n for i in range(3)])
+    return out
+
+
+def dreh_weg(a, b, t):
+    """Einheitsvektor auf dem kürzesten Bogen von a nach b."""
+    w = math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b)))))
+    return [(math.sin((1 - t) * w) * x + math.sin(t * w) * y) / math.sin(w) for x, y in zip(a, b)]
+
+
+def dbf_pose(e):
+    e = round(e, 4)
+    p = HP['retract'](dbf_body(), 6.0 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        u1, f1 = dbf_dirs(HP['retract'](dbf_body(), 6.0), sd)
+        a = math.radians(3.0)
+        down = [sx * math.sin(a), 0.0, -math.cos(a)]
+        u = dreh_weg(down, u1, e)
+        # Der Unterarm hängt zuerst und klappt über vorn nach oben, je höher der Ellbogen steht
+        v = [0.0, -1.0, 0.0]
+        f = dreh_weg(down, v, 2 * e ** 1.4) if e ** 1.4 <= 0.5 else dreh_weg(v, f1, 2 * e ** 1.4 - 1)
+        p = dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, u), 'forearm' + sd: dir_to('forearm' + sd, f),
+                       'hand' + sd: dir_to('hand' + sd, f)})
+        g = CA['_grip'](p, sd)
+        p = dict(p, **{'DB%s%s' % (sd, c): round(x, 4) for c, x in zip('xyz', g)})
+    return p
+
+
+_DBF, _DBF_KEYS = _updown(dbf_pose, 24, 7, 46)
+mv('ex-dumbbell-bent-over-face-pull', _DBF,
+   ('Zwei Kurzhanteln 5 kg im Obergriff; Stand hüftbreit, Knie 20°, Oberkörper 70° vor, Rücken gerade; Arme hängen '
+    'gestreckt senkrecht (Hanteln 43 cm).',
+    {'O': 'Ziehen: Ellbogen seitlich bis auf Schulterhöhe, Unterarme klappen nach vorn oben, Hanteln neben den '
+          'Schläfen; kurz halten.',
+     'D68': 'Senken, bis die Arme wieder gestreckt hängen.'},
+    'Rumpf.',
+    'Aufrichten.'),
+   seq_of(_DBF_KEYS),
+   {'cam': [-2.2, -2.3, 1.00], 'target': [0.0, -0.02, 0.72], 'lens': 32},
+   props=srh_db_quer('DBL', 0.27, 0.07, 0.048) + srh_db_quer('DBR', 0.27, 0.07, 0.048),
+   soll={'A': {'knieR': (20, 2), 'rumpf': (70, 3), 'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 43), 'tol': 2}},
+         'O': {'rumpf': (70, 3), 'griffR': (-34, 39, 122)}})

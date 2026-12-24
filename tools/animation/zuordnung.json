@@ -1204,7 +1204,7 @@
   "motion": "a-dumbbell-bench-press-with-neutral-grip"
  },
  "ex-dumbbell-bent-over-face-pull": {
-  "motion": "m-bent-face-pull"
+  "motion": "a-dumbbell-bent-over-face-pull"
  },
  "ex-dumbbell-bicep-curl-to-press": {
   "motion": "m-curl-to-press"
