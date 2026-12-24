@@ -24,7 +24,7 @@ Stand, Füße hüftbreit (Fersen 25 cm), Knie locker, Rumpf aufrecht, Schultern 
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Ellbogen | seitlich | über dem Kopf, 10 cm links | Bogen |
+| Rechter Ellbogen | hängt neben dem Körper | neben dem Kopf, 174 cm, 14 cm nach links gezogen | Bogen |
 
 ## Bleibt ruhig
 

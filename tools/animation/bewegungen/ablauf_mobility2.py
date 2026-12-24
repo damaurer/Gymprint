@@ -927,3 +927,46 @@ mb_mv('ex-torso-rotation-stretch', _TRS,
        'Becken und Füße.', 'Becken dreht mit.'),
       seq_of(_TRS_KEYS), {'cam': [-0.9, -2.7, 2.35], 'target': [0.0, 0.0, 0.95], 'lens': 32},
       soll={'A': {'fussabstand': (45, 2), 'rumpf': (0, 2)}, 'Weg': {'hueftR': ('L', 'R', (0, 0, 0))}})
+
+
+# ---------- Trizepsdehnung über Kopf: gemeinsame Haltung (#3222, #3223) ----------
+# Der Oberarm steht neben dem Helm (Ø 34 cm) und leicht dahinter, der Unterarm hängt hinter dem Kopf herab, die Hand liegt oben
+# zwischen den Schulterblättern. Die linke Hand greift hinter dem Kopf herum an den rechten Ellbogen.
+def tzd_pose(e, zug):
+    """e: Arme heben, zug: Ellbogen nach hinten gezogen (beide 0–1)."""
+    import numpy as np
+    from ablauf_lib import turn
+    p = SR['srh_stand']()
+    p = turn(turn(p, ['neck'], 16.0 * e, 'x'), ['head'], 8.0 * e, 'x')
+    S = np.array(joint(p, 'upperarmR'))
+    u = np.array([-0.24, 0.30 + 0.16 * zug, 0.90])
+    u = u / np.linalg.norm(u)
+    E = S + CX['_blen']('upperarmR') * u
+    p = mb_bogen(p, 'R', e, u, np.array([-0.03, 0.215, 1.38]) - E, [0.0, -1.0, 0.0])
+    q = aok_arm(p, 'L', E + np.array([0.045, 0.055, 0.005]), [-1.0, 0.0, 0.10], [0.0, -1.0, 0.0], (0.1, 0.7, 0.9))
+    a, b, c = (np.array(joint(q, n)) for n in ('upperarmL', 'forearmL', 'handL'))
+    p = mb_bogen(p, 'L', e, b - a, c - b, [0.0, -1.0, 0.0])
+    return dict(p, handL=q['handL'] if e > 0.999 else p['handL'], faustL=round(0.45 * mb_weich((e - 0.7) / 0.3), 3))
+
+
+def tzd_keys(at):
+    """Arme heben 1,5 s, ziehen 0,5 s, halten, lösen 1,5 s."""
+    def bei(f):
+        if f <= 48:
+            return at(mb_weich(f / 38), mb_weich((f - 36) / 12))
+        return at(1 - mb_weich((f - 108) / 36), 1 - mb_weich((f - 102) / 12))
+    namen = {0: 'A', 38: 'H', 48: 'O', 102: 'O2'}
+    b = list(range(0, 36, 4)) + [38, 43, 48, 102, 107] + list(range(111, 144, 4))
+    return timed([(f, namen.get(f, 'K%d' % f), bei(f)) for f in b], 144)
+
+
+# ---------- #3222 Seitliche Trizepsdehnung ----------
+_TSS, _TSS_KEYS = tzd_keys(lambda e, z: mb_neigen(tzd_pose(e, z), 15.0 * z))
+mb_mv('ex-tricep-side-stretch', _TSS,
+      ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Arme hängen.',
+       {'H': 'Rechter Ellbogen über dem Kopf, rechte Hand zwischen den Schulterblättern, linke Hand am rechten Ellbogen.',
+        'O': 'Die linke Hand zieht, der Oberkörper neigt sich 15° nach links; halten, Dehnung im rechten Trizeps und an der Flanke.',
+        'K127': 'Langsam aufrichten, Arme senken.'},
+       'Becken, Beine.', 'Hohlkreuz.'),
+      seq_of(_TSS_KEYS), {'cam': [0.0, -3.4, 1.50], 'target': [0.0, 0.0, 1.10], 'lens': 34},
+      soll={'A': {'rumpf': (0, 3)}, 'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
