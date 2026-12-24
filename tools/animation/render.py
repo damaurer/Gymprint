@@ -166,6 +166,23 @@ cam_d = bpy.data.cameras.new('cam'); cam_d.lens = EX.get('lens', 50)
 cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
 cp = Vector(EX.get('cam', (2.6, -3.2, 1.15))); tgt = Vector(EX.get('target', (0, 0, .82)))
 cam.location = cp; cam.rotation_euler = (tgt - cp).to_track_quat('-Z', 'Y').to_euler()
+def floor_glare(name):
+    """Ist im Bild die Kante zu sehen, an der die Lichtebene einer Flächenleuchte den Boden schneidet, und wie stark
+    spiegelt der Boden sie dort (0–1)? Bis zu dieser Kante erscheint der Boden als harte weiße Fläche."""
+    o = bpy.data.objects[name]; pos = o.location; n = Vector((0, 0, .9)) - pos  # Leuchten zielen auf (0, 0, 0,9), s. light
+    flat = Vector((n.x, n.y, 0)); foot = Vector((pos.x, pos.y, 0)) + flat * (n.z * pos.z / flat.length_squared)
+    along = Vector((-n.y, n.x, 0)).normalized()
+    view = (tgt - cp).normalized(); right = view.cross(Vector((0, 0, 1))).normalized(); up = right.cross(view)
+    half = cam_d.sensor_width / 2 / cam_d.lens; best = 0
+    for i in range(-600, 601):
+        q = foot + along * (i * .025); v = q - cp; depth = v.dot(view)
+        if depth > .1 and abs(v.dot(right)) < half * depth and abs(v.dot(up)) < half * depth:
+            best = max(best, ((cp - q).normalized() + (pos - q).normalized()).normalized().z)
+    return best
+if floor_glare('fill') > .5:  # Kamera hinter der Figur: das Aufhelllicht lässt den Boden aus, die Figur bleibt beleuchtet
+    dark = bpy.data.collections.new('fill_aus'); dark.objects.link(fl)
+    dark.collection_objects[0].light_linking.link_state = 'EXCLUDE'
+    bpy.data.objects['fill'].light_linking.receiver_collection = dark
 
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
 sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4
