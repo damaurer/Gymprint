@@ -4249,3 +4249,71 @@ mv('ex-single-arm-linear-jammer', _SJL,
    props=G.landmine(tuple(SJL_P), scheibe=LMP_PLATE),
    soll={'A': {'griffR': {'xyz': (None, None, 140), 'tol': 3}},
          'O': {'griffR': {'xyz': (None, None, 177), 'tol': 3}, 'ellbogenR': (5, 6)}})
+
+
+# ---------- #3411 Schulterdrücken an der Multipresse ----------
+# Hantelbank Lehne 80°, Sitz 15° (bsp_body, Knie 90°) in der Multipresse; Obergriff 60 cm. Die Stange läuft senkrecht
+# in der Führung 15 cm vor den Schultergelenken (knapp vor dem Visier); oben Arme gestreckt (Ellbogen 2°), unten
+# 122 cm vor dem Kinn. Der Kopf neigt sich unten zurück, damit die Stange frei am Helm vorbeigeht (wie #3408).
+SMO_GX = 0.30
+SMO_DY = -0.15
+SMO_LOW = 1.22
+SMO_HEAD = 20.0
+SMO_BEND = 0.0
+_SMO_P = bsp_body()
+_SMO_S = [joint(_SMO_P, 'upperarm' + sd) for sd in 'LR']
+SMO_Y = round((_SMO_S[0][1] + _SMO_S[1][1]) / 2 + SMO_DY, 4)
+
+
+def _smo_reach(x0, sd):
+    sx, S = (1, _SMO_S[0]) if sd == 'L' else (-1, _SMO_S[1])
+    l1 = CX['_blen']('upperarm' + sd)
+    l2 = CA['_arm_len'](sd) - l1
+    L = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(SMO_BEND)))
+    dx = x0 + sx * SMO_GX - S[0]
+    return S[2] + math.sqrt(L * L - dx * dx - (SMO_Y - S[1]) ** 2)
+
+
+def _smo_top():
+    lo, hi = -0.05, 0.05
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if _smo_reach(m, 'L') > _smo_reach(m, 'R') else (lo, m)
+    m = (lo + hi) / 2
+    return m, min(_smo_reach(m, 'L'), _smo_reach(m, 'R')) - 0.0005
+
+
+SMO_X0, SMO_TOP = _smo_top()
+
+
+def smo_pose(e):
+    """e = 0 oben (Arme gestreckt) … 1 unten (122 cm vor dem Kinn)."""
+    e = round(e, 4)
+    z = SMO_TOP + (SMO_LOW - SMO_TOP) * e
+    x0 = SMO_X0 * (1 - e)
+    t = min(1.0, max(0.0, (1.40 - z) / 0.12))
+    a = math.radians(SMO_HEAD * (3 * t * t - 2 * t ** 3))
+    p = dict(_SMO_P, head=dir_to('head', [0.0, math.sin(a), math.cos(a)]))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [x0 + sx * SMO_GX, SMO_Y, z], [sx * 1.0, -0.45, -0.5])
+    return dict(p, BBx=x0, BBy=SMO_Y, BBz=z)
+
+
+_SMO, _SMO_KEYS = _updown(smo_pose, 34, 5, 29)
+_SMO['P'] = smo_pose(0.0)
+_SMO_KEYS = _SMO_KEYS + [('P', 10)]
+mv('ex-smith-machine-overhead-shoulder-press', _SMO,
+   ('Hantelbank Lehne 80°, Sitz 15° in der Multipresse, Rücken an der Lehne, Füße flach, Knie 90°; Obergriff 60 cm, '
+    'Stange senkrecht in der Führung knapp vor dem Gesicht, oben %d cm mit gestreckten Armen.' % round(SMO_TOP * 100),
+    {'U7': 'Senken: Stange senkrecht in der Führung vor dem Gesicht nach unten, Kopf leicht zurück.',
+     'O': 'Unten: Stange auf 122 cm vor dem Kinn, Ellbogen unter der Stange.',
+     'O2': 'Unten kurz.',
+     'D45': 'Drücken: senkrecht nach oben bis zu gestreckten Armen; Kopf wieder gerade.',
+     'P': 'Oben kurz halten.'},
+    'Rücken an der Lehne.',
+    'Stange stößt ans Kinn; Hohlkreuz.'),
+   seq_of(_SMO_KEYS),
+   {'cam': [-2.4, -1.6, 1.40], 'target': [0.0, 0.0, 1.20], 'lens': 30},
+   props=(G.multipresse(SMO_Y, 'BB', scheiben=1) + G.hantelbank(80, 15, (0.0, 0.44))),
+   soll={'A': {'ellbogenR': (4, 3), 'ellbogenL': (4, 3), 'knieR': (90, 3)},
+         'O': {'griffR': {'xyz': (None, None, 122), 'tol': 2}}})

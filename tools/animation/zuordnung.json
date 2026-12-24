@@ -3796,7 +3796,7 @@
   "motion": "m-upright-row-smith-one"
  },
  "ex-smith-machine-overhead-shoulder-press": {
-  "motion": "m-smith-press-seat"
+  "motion": "a-smith-machine-overhead-shoulder-press"
  },
  "ex-smith-machine-pistol-squat": {
   "motion": "a-smith-machine-pistol-squat"
