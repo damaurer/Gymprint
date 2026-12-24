@@ -3702,7 +3702,7 @@
   "motion": "a-sitting-calf-raises"
  },
  "ex-sitting-calf-stretch-dorsiflexion": {
-  "motion": "m-seated-calf"
+  "motion": "a-sitting-calf-stretch-dorsiflexion"
  },
  "ex-skating": {
   "motion": "a-skating"
@@ -3723,7 +3723,7 @@
   "motion": "m-tri-skull"
  },
  "ex-skydiver-with-arms-in-t-position": {
-  "motion": "m-skydiver-t"
+  "motion": "a-skydiver-with-arms-in-t-position"
  },
  "ex-sled": {
   "motion": "a-sled"
@@ -3751,7 +3751,7 @@
   "motion": "a-sledgehammer-swings"
  },
  "ex-sleeper-stretch": {
-  "motion": "m-sleeper"
+  "motion": "a-sleeper-stretch"
  },
  "ex-sliding-lateral-lunge": {
   "motion": "a-sliding-lateral-lunge"
@@ -3844,7 +3844,7 @@
   "motion": "a-snatch-shrug"
  },
  "ex-solo-hip-flexor-stretch": {
-  "motion": "m-hip-flexor-reach"
+  "motion": "a-solo-hip-flexor-stretch"
  },
  "ex-spanish-squat": {
   "motion": "a-spanish-squat"
@@ -3865,7 +3865,7 @@
   "motion": "a-spell-caster"
  },
  "ex-sphinx": {
-  "motion": "m-sphinx"
+  "motion": "a-sphinx"
  },
  "ex-spider-crawl": {
   "motion": "a-spider-crawl"
@@ -3874,7 +3874,7 @@
   "motion": "m-curl-prone-incline"
  },
  "ex-spinal-stretch": {
-  "motion": "m-chair-spinal"
+  "motion": "a-spinal-stretch"
  },
  "ex-splinter-sit-ups": {
   "motion": "a-splinter-sit-ups"
@@ -3955,7 +3955,7 @@
   "motion": "m-curl-stand"
  },
  "ex-standing-biceps-stretch": {
-  "motion": "m-biceps-behind"
+  "motion": "a-standing-biceps-stretch"
  },
  "ex-standing-bradford-press": {
   "motion": "a-standing-bradford-press"
@@ -3973,7 +3973,7 @@
   "motion": "a-standing-calf-raise-machine"
  },
  "ex-standing-calf-stretch": {
-  "motion": "m-calf-wall-straight"
+  "motion": "a-standing-calf-stretch"
  },
  "ex-standing-concentration-curl": {
   "motion": "m-curl-concentration-stand"
@@ -3997,31 +3997,31 @@
   "motion": "a-standing-dumbbell-upright-row"
  },
  "ex-standing-elevated-quad-stretch": {
-  "motion": "m-quad-elevated"
+  "motion": "a-standing-elevated-quad-stretch"
  },
  "ex-standing-front-barbell-raise-over-head": {
   "motion": "a-standing-front-barbell-raise-over-head"
  },
  "ex-standing-gastrocnemius-calf-stretch": {
-  "motion": "m-gastro-step-toe"
+  "motion": "a-standing-gastrocnemius-calf-stretch"
  },
  "ex-standing-hamstring-and-calf-stretch": {
-  "motion": "m-ham-calf-belt-stand"
+  "motion": "a-standing-hamstring-and-calf-stretch"
  },
  "ex-standing-hip-circles": {
-  "motion": "m-hip-circle-stand"
+  "motion": "a-standing-hip-circles"
  },
  "ex-standing-hip-flexors": {
-  "motion": "m-hip-flexor-stand"
+  "motion": "a-standing-hip-flexors"
  },
  "ex-standing-inner-biceps-curl": {
   "motion": "m-curl-stand"
  },
  "ex-standing-it-band-stretch": {
-  "motion": "m-it-band-stand"
+  "motion": "a-standing-it-band-stretch"
  },
  "ex-standing-lateral-stretch": {
-  "motion": "m-side-bend-head"
+  "motion": "a-standing-lateral-stretch"
  },
  "ex-standing-leg-curl": {
   "motion": "a-standing-leg-curl"
@@ -4070,7 +4070,7 @@
   "motion": "a-standing-pancake-good-morning"
  },
  "ex-standing-pelvic-tilt": {
-  "motion": "m-pelvic-tilt-stand"
+  "motion": "a-standing-pelvic-tilt"
  },
  "ex-standing-rope-crunch": {
   "motion": "a-standing-rope-crunch"
@@ -4082,13 +4082,13 @@
   "motion": "a-standing-side-crunches"
  },
  "ex-standing-soleus-and-achilles-stretch": {
-  "motion": "m-soleus-free"
+  "motion": "a-standing-soleus-and-achilles-stretch"
  },
  "ex-standing-soleus-stretch": {
-  "motion": "m-calf-wall-bent"
+  "motion": "a-standing-soleus-stretch"
  },
  "ex-standing-toe-touches": {
-  "motion": "m-toe-touch-hang"
+  "motion": "a-standing-toe-touches"
  },
  "ex-standing-towel-triceps-extension": {
   "motion": "m-tri-overhead"
@@ -4190,7 +4190,7 @@
   "motion": "a-supine-two-arm-overhead-throw"
  },
  "ex-supported-calf-stretch": {
-  "motion": "m-calf-wall-straight"
+  "motion": "a-supported-calf-stretch"
  },
  "ex-suspended-fallout": {
   "motion": "a-suspended-fallout"
