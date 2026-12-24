@@ -493,3 +493,40 @@ mv('ex-barbell-incline-shoulder-raise', _BIS,
    seq_of(_BIS_KEYS), {'cam': [-3.2, -0.6, 1.20], 'target': [0.0, 0.1, 0.9], 'lens': 40},
    props=G.hantelbank(30, 15, HPR['IBP2_PIVOT']) + G.langhantel('BB'),
    soll={'A': {'ellbogenR': (0, 3), 'griffR': (-25, -43, 140)}, 'O': {'ellbogenR': (0, 3), 'griffR': (-25, -43, 147)}})
+
+
+# ---------- #3239 Langhantelrudern für die hintere Schulter ----------
+# Langhantel 30 kg (2 × 5 kg, Ø 23 cm). Stand hüftbreit, Knie 20°, Rumpf 80° vor (Schultergelenke 93 cm, senkrecht über
+# der Stange), Obergriff 80 cm, Arme hängen: Stange 36 cm. Die Ellbogen gehen seitlich hoch (Oberarme 90° zum Rumpf),
+# die Schulterblätter zusammen; die Stange steigt senkrecht bis 5 cm unter die obere Brust (75 cm).
+BRD_GX = 0.40
+BRD_TOP = 0.75
+
+
+def brd_body():
+    return OL['lb_body'](20.0, 77.0, 0.33, x=0.125, out=5.0)
+
+
+def brd_pose(e):
+    b = brd_body()
+    y = (joint(b, 'upperarmL')[1] + joint(b, 'upperarmR')[1]) / 2
+    p = HP['retract'](b, 8.0 * e)
+    h = OL['lb_hang_clear'](p, bar_y=y, gx=BRD_GX)
+    if e <= 0:
+        return h
+    return OL['lb_set'](p, [0.0, y, h['BBz'] + (BRD_TOP - h['BBz']) * e], BRD_GX, pole=lambda sx: [sx, 0.0, 0.6])
+
+
+_BRD, _BRD_KEYS = _updown(brd_pose, 24, 7, 46)
+mv('ex-barbell-rear-delt-row', _BRD,
+   ('Langhantel 30 kg; Stand hüftbreit, Knie 20°, Oberkörper 80° vor, Obergriff 80 cm, Arme gestreckt: Stange hängt '
+    'senkrecht unter den Schultergelenken (36 cm).',
+    {'O': 'Ziehen: Ellbogen weit seitlich (90° zum Rumpf), Schulterblätter zusammen; Stange senkrecht bis 5 cm unter '
+          'die obere Brust (75 cm); kurz halten.',
+     'D68': 'Senken, bis die Arme wieder gestreckt sind.'},
+    'Rumpf.',
+    'Aufrichten.'),
+   seq_of(_BRD_KEYS),
+   {'cam': [-3.4, 0.0, 0.90], 'target': [0.0, 0.05, 0.62], 'lens': 32},
+   props=G.langhantel('BB'),
+   soll={'A': {'knieR': (20, 2), 'rumpf': (80, 3), 'ellbogenR': (0, 4)}, 'O': {'rumpf': (80, 3)}})
