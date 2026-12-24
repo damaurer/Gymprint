@@ -5863,3 +5863,75 @@ aok_mv('ex-overhead-stretch', _H3153,
          'D132': 'Hände lösen sich, die Arme gehen im Bogen zurück.'},
         'Rumpf.', 'Hohlkreuz.'),
        seq_of(_H3153_KEYS), {'cam': [-3.7, -1.2, 1.5], 'target': [0.0, 0.0, 1.05], 'lens': 40})
+
+
+# ---------- #3154 Trizepsdehnung über Kopf ----------
+# Stand. Der rechte Oberarm schwenkt seitlich nach oben, der Unterarm klappt dabei nach hinten unten, bis die Hand am oberen
+# Rücken liegt; die linke Hand fasst über den Kopf den Ellbogen und zieht ihn 5 cm nach hinten.
+def h3154_rahmen(u, zug, beta, innen):
+    """Rahmen des rechten Arms (Zeilen): Richtung des Oberarms, Beugerichtung des Unterarms, Beugeachse. u = 0 hängt,
+    u = 1 zeigt nach oben (innen Grad über die Senkrechte), der Ellbogen steht zug Meter weiter hinten. Der Oberarm dreht
+    dabei nach außen: Beugerichtung zuerst nach vorn, auf halber Höhe nach oben, am Ende nach hinten innen (beta)."""
+    import numpy as np
+    a, b = math.radians(6.0 + (174.0 + innen) * u), math.radians(-90.0 + (beta + 90.0) * u * u * (3 - 2 * u))
+    o = np.array([-math.sin(a), math.tan(math.asin(zug / CX['_blen']('upperarmR'))), -math.cos(a)])
+    o /= np.linalg.norm(o)
+    m = math.cos(b) * np.array([-math.cos(a), 0.0, math.sin(a)]) + math.sin(b) * np.array([0.0, 1.0, 0.0])
+    m -= (m @ o) * o
+    m /= np.linalg.norm(m)
+    return np.array([o, m, np.cross(o, m)])
+
+
+def h3154_hand(rahmen, finger, flaeche):
+    """Handlage im Rahmen des Arms (Spalten: Finger, Handfläche, quer)."""
+    import armdrehung as A
+    import numpy as np
+    h = A._norm(np.array(finger, float))
+    f = A._norm(np.array(flaeche, float) - (np.array(flaeche, float) @ h) * h)
+    return rahmen @ np.array([h, f, np.cross(h, f)]).T
+
+
+def h3154_rechts(p, u, zug, beta=60.0, beuge=146.0, innen=-10.0, finger=(0.25, -0.4, -1.0)):
+    """Rechter Arm vom Hängen (u = 0) bis zur Hand am oberen Rücken (u = 1); die Hand dreht gleichmäßig mit."""
+    import armdrehung as A
+    import numpy as np
+    from ablauf_lib import turn
+    p = turn(p, ['clavR'], 10.0 * u, 'y')
+    S = np.array(joint(p, 'upperarmR'))
+    F = h3154_rahmen(u, zug, beta, innen)
+    v = max(0.0, (u - 0.25) / 0.75)
+    s = v * v * (3 - 2 * v)
+    f = math.radians(4.0 + (beuge - 4.0) * s)
+    E = S + CX['_blen']('upperarmR') * F[0]
+    W = E + CX['_blen']('forearmR') * (math.cos(f) * F[0] + math.sin(f) * F[1])
+    q0 = h3154_hand(h3154_rahmen(0.0, 0.0, beta, innen), (-0.1, 0.0, -1.0), (1.0, 0.2, 0.0))
+    q1 = h3154_hand(h3154_rahmen(1.0, 0.0, beta, innen), finger, (0.0, -1.0, 0.0))
+    R = q1 @ q0.T                                                    # eine Drehung um eine feste Achse
+    w = math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(R) - 1) / 2))))
+    achse = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]])
+    H = F.T @ np.array([A._um(achse / np.linalg.norm(achse), w * s, q0[:, i]) for i in range(3)]).T
+    pol = E - S - ((E - S) @ (W - S)) / ((W - S) @ (W - S)) * (W - S)
+    return aok_arm(p, 'R', W, H[:, 0], H[:, 1], pol, bis=0.0)
+
+
+def h3154_pose(e, beta=60.0, beuge=146.0, innen=-10.0, legen=(0.015, 0.01, 0.027), kopf=14.0):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+    p = turn(SR['srh_stand'](), ['neck', 'head'], kopf * e, 'x')
+    u, y = min(1.0, e / 0.8), 0.05 * max(0.0, (e - 0.8) / 0.2)
+    p = h3154_rechts(p, u, 0.08 * u + y, beta, beuge, innen)
+    E = np.array(joint(h3154_rechts(p, 1.0, 0.08 + y, beta, beuge, innen), 'forearmR'))
+    p = h3152_arm(p, 'L', e, E + np.array(legen), (-0.92, 0.0, -0.4), (-0.4, 0.0, -0.92), (1.0, 0.8, 0.3), heben=12.0)
+    p['faustL'] = 0.45 * max(0.0, 2 * e - 1)
+    return p
+
+
+_H3154, _H3154_KEYS = mob_halten(h3154_pose)
+aok_mv('ex-overhead-triceps', _H3154,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Arme neben dem Körper.',
+        {'U21': 'Der rechte Ellbogen geht seitlich nach oben, der Unterarm klappt hinter den Rücken; die linke Hand kommt an den Ellbogen.',
+         'O': 'Rechter Ellbogen oben, rechte Hand am oberen Rücken, linke Hand zieht den Ellbogen 5 cm nach hinten; halten, Dehnung im Trizeps.',
+         'D132': 'Linke Hand lässt los, beide Arme gehen zurück.'},
+        'Rumpf und Becken.', 'Hohlkreuz.'),
+       seq_of(_H3154_KEYS), {'cam': [-2.65, 2.65, 1.5], 'target': [0.0, 0.0, 1.05], 'lens': 40})
