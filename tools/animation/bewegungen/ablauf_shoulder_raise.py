@@ -4753,3 +4753,62 @@ mv('ex-upper-back', _UPB,
    {'cam': [-2.6, -1.3, 0.75], 'target': [0.0, 0.0, 0.15], 'lens': 32},
    props=[G.matte((0.0, 0.0), laengs='y')], ground='floor',
    soll={'A': {'ellbogenR': (90, 4)}, 'O': {'ellbogenR': (90, 4)}})
+
+
+# ---------- Aufrechtes Rudern (#3347 bis #3350) ----------
+# Stand hüftbreit, Rumpf aufrecht. Gestreckte Arme halten die Last dicht vor den Oberschenkeln (84 cm); sie gleitet senkrecht 3 cm
+# vor dem Körper bis vor die obere Brust (125 cm wie #2650). Höher ginge es nur mit den Händen über den Ellbogen.
+def aur_pose(e, gx):
+    """e = 0 Arme gestreckt, 1 Last vor der oberen Brust; Handmitten ±gx."""
+    e, p = round(e, 4), HP['upr_body']()
+    y = HP['UPR_Y']
+    S = joint(p, 'upperarmR')
+    z0 = S[2] - math.sqrt((CA['_arm_len']('R') - 1e-4) ** 2 - (y - S[1]) ** 2 - (gx - abs(S[0])) ** 2)
+    return OL['lb_set'](p, [0.0, y, z0 + (HP['UPR_TOP'] - z0) * e], gx,
+                        pole=lambda sx: [sx, 0.25 - 0.15 * e, 0.3 + 0.9 * e])
+
+
+def aur_soll(gx):
+    return {'A': {'ellbogenR': (0, 6), 'rumpf': (2, 3), 'griffR': {'xyz': (-100 * gx, None, 84), 'tol': 2}},
+            'O': {'rumpf': (2, 3), 'griffR': {'xyz': (-100 * gx, None, 125), 'tol': 1}}}
+
+
+# ---------- #3347 Aufrechtes Rudern am Kabelzug ----------
+# Wie #3255 mit Blick zum Kabelturm (nach +x gedreht), Fußspitzen 20 cm davor, Rolle tief; gerade Stange 50 cm im Obergriff,
+# Handmitten 30 cm.
+UCB_GX = 0.15
+
+
+def ucb_pose(e):
+    from ablauf_carry import _grip
+    from lib import tilt
+    p = tilt(aur_pose(e, UCB_GX), gz=90.0)
+    p.update({'dx': p.get('dx', 0.0) - joint(p, 'footR')[0], 'dy': p.get('dy', 0.0) - (joint(p, 'footL')[1] + joint(p, 'footR')[1]) / 2})
+    a, c = _grip(p, 'L'), _grip(p, 'R')
+    p.update({'BB' + k: round((a[i] + c[i]) / 2, 4) for i, k in enumerate('xyz')})
+    return p
+
+
+def ucb_props():
+    p = ucb_pose(0.0)
+
+    def rel(a, x=0.0, z=0.0):
+        return {'at': 'p:BB', 'off': [x, a, z]}
+    return (G.mit_seil(G.kabelturm(CSH_ROLLE, 'links', rel(0.0, 0.02, -0.05), last=4),
+                       round(math.dist(CSH_ROLLE, [p['BBx'] + 0.02, 0.0, p['BBz'] - 0.05]), 4)) +
+            [G.rohr(rel(-0.25), rel(0.25), 0.014, G.METALL, 0.9), G.rohr(rel(-0.02), rel(0.02), 0.022, '#2A2E37'),
+             G.rohr(rel(0.0), rel(0.0, 0.02, -0.05), 0.008, '#2A2E37')])
+
+
+_UCB, _UCB_KEYS = _updown(ucb_pose, 24, 7, 46)
+mv('ex-upright-cable-row', _UCB,
+   ('Stand hüftbreit mit Blick zum Kabelturm, Fußspitzen 20 cm davor, Rolle tief; Knie locker, Rumpf aufrecht; gerade '
+    'Stange im Obergriff (Handmitten 30 cm) vor den Oberschenkeln, Arme gestreckt.',
+    {'O': 'Ziehen: Ellbogen führen nach außen oben bis etwa auf Schulterhöhe, die Stange gleitet dicht am Körper bis vor '
+          'die obere Brust (125 cm); Handgelenke unter den Ellbogen, Schultern unten; kurz halten.',
+     'D68': 'Auf demselben Weg langsam senken, bis die Arme gestreckt sind.'},
+    'Rumpf.', 'Zurücklehnen.'),
+   seq_of(_UCB_KEYS), {'cam': [-1.3, -3.1, 1.60], 'target': [0.25, 0.0, 1.00], 'lens': 32},
+   props=ucb_props(),
+   soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 6), 'griffR': {'xyz': (None, None, 84), 'tol': 2}},
+         'O': {'griffR': {'xyz': (None, None, 125), 'tol': 1}, 'griffL': {'xyz': (None, None, 125), 'tol': 1}}})

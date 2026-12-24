@@ -4407,16 +4407,16 @@
   "motion": "a-upper-external-oblique"
  },
  "ex-upright-cable-row": {
-  "motion": "m-upright-row-cable"
+  "motion": "a-upright-cable-row"
  },
  "ex-upright-row-ez-bar": {
-  "motion": "m-upright-row"
+  "motion": "a-upright-row-ez-bar"
  },
  "ex-upright-row-on-multi-press": {
-  "motion": "m-upright-row-smith"
+  "motion": "a-upright-row-on-multi-press"
  },
  "ex-upright-row-with-bands": {
-  "motion": "m-upright-row-band"
+  "motion": "a-upright-row-with-bands"
  },
  "ex-uprightrow": {
   "motion": "a-uprightrow"
@@ -4446,7 +4446,7 @@
   "motion": "a-walking-treadmill"
  },
  "ex-wall-angels": {
-  "motion": "m-wall-slides"
+  "motion": "a-wall-angels"
  },
  "ex-wall-balls": {
   "motion": "a-wall-balls"
@@ -4563,10 +4563,10 @@
   "motion": "a-yoke-walk"
  },
  "ex-ytw": {
-  "motion": "m-ytw"
+  "motion": "a-ytw"
  },
  "ex-ytwl-exercise": {
-  "motion": "m-ytwl"
+  "motion": "a-ytwl-exercise"
  },
  "ex-zercher-squats": {
   "motion": "a-zercher-squats"
