@@ -41,6 +41,11 @@
   gap: var(--gp-space-2);
 }
 
+.coach {
+  width: var(--gp-touch-training);
+  height: var(--gp-touch-training);
+}
+
 .plan {
   overflow: hidden;
   font: var(--gp-text-title-m);
@@ -277,7 +282,6 @@
 }
 
 .active-title {
-  margin: 0;
   color: var(--gp-color-text-secondary);
   font: var(--gp-text-body-s);
   font-weight: 600;
@@ -403,7 +407,6 @@
 }
 
 .current-name {
-  margin: 0;
   font: var(--gp-text-title-l);
 }
 
@@ -427,7 +430,6 @@
 }
 
 .card-title {
-  margin: 0;
   color: var(--gp-color-text-muted);
   font: var(--gp-text-label);
   letter-spacing: var(--gp-tracking-label);
@@ -437,7 +439,6 @@
 .plain {
   display: grid;
   gap: var(--gp-space-1);
-  margin: 0;
   padding: 0;
   list-style: none;
 
@@ -450,7 +451,6 @@
 }
 
 .description {
-  margin: 0;
   color: var(--gp-color-text-secondary);
   font: var(--gp-text-body-s);
 }
@@ -476,7 +476,6 @@
 }
 
 .ask-text {
-  margin: 0;
   color: var(--gp-color-text-secondary);
 }
 

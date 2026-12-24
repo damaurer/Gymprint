@@ -586,7 +586,10 @@ test.describe('Aktives Training', () => {
       .getByRole('link', { name: `${plan} starten` })
       .click();
     await completeButton(page).click();
-    await page.getByRole('button', { name: 'KI-Trainer öffnen' }).click();
+    const open = page.getByRole('button', { name: 'KI-Trainer öffnen' });
+    // Trefferfläche im aktiven Training mindestens 56 × 56 px
+    expect((await open.boundingBox())?.height).toBeGreaterThanOrEqual(56);
+    await open.click();
     const sheet = page.getByRole('dialog', { name: 'KI-Trainer' });
     await expect(sheet.getByRole('textbox', { name: 'Nachricht an den Trainer' })).toBeVisible();
     await expectAccessible(page);
