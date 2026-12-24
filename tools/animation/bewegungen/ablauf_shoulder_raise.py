@@ -2612,3 +2612,40 @@ ftd_mv('ex-front-two-dumbbell-raise', 'Schwung.')
 # ---------- #3287 Vorwärtsheben ----------
 # Ablauf und Haltung wie #3286 (beide Arme zugleich).
 ftd_mv('ex-frontrise', 'Schwung; Arme über Kopfhöhe.')
+
+
+# ---------- #3288 Herkules-Säulen ----------
+# Mittig im Doppelkabelzug auf der Rollenlinie, Rollen auf 120 cm, Einhandgriffe. Die gestreckten Arme halten 45° seitlich
+# (Griffe 100 cm) gegen den Zug nach außen. 1,0 s Spannung aufbauen: Die Seile ziehen die Arme um 3° nach außen, die Figur
+# holt sie auf 45° und die Schultern nach unten; danach bis 4,5 s ruhig halten, am Ende lässt die Spannung wieder nach.
+HCP_W = (48.0, 45.0)
+
+
+def hcp_pose(e):
+    p = heben(srh_stand(), [0.0, 0.0, 0.012 * (1.0 - e)])
+    w = math.radians(HCP_W[0] + (HCP_W[1] - HCP_W[0]) * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        d = [sx * math.sin(w), 0.0, -math.cos(w)]
+        p = srh_arm(p, sd, d, srh_seitlich(d, -sx))
+    return p
+
+
+def hcp_keys():
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, hcp_pose(0.5 - 0.5 * math.cos(math.pi * f / 24))) for f in range(0, 24, 4)]
+    keys += [(24, 'O', hcp_pose(1.0)), (108, 'H', hcp_pose(1.0))]
+    keys += [(108 + f, 'D%d' % f, hcp_pose(0.5 + 0.5 * math.cos(math.pi * f / 12))) for f in (3, 6, 9)]
+    return timed(keys, 120)
+
+
+_HCP, _HCP_KEYS = hcp_keys()
+griffseite.FLAECHE['hercules-pillars'] = srh_seitlich
+mv('ex-hercules-pillars', _HCP,
+   ('Stand mittig zwischen zwei Kabeltürmen (Rollen 120 cm), Füße hüftbreit, Knie locker, Rumpf aufrecht; Einhandgriffe, '
+    'Arme gestreckt 45° seitlich abgespreizt, Handflächen zum Körper, Seile nach außen gespannt.',
+    {'O': 'Spannung aufbauen: Schultern nach unten, Arme gestreckt gegen den Zug nach außen halten.',
+     'H': 'Position halten und gleichmäßig weiteratmen, die Arme bleiben im selben Winkel.'},
+    'Alles: Rumpf, Beine und Arme.', 'Arme geben nach.'),
+   seq_of(_HCP_KEYS), {'cam': [0.0, -3.7, 1.30], 'target': [0.0, 0.0, 1.00], 'lens': 32},
+   props=CX['cable_props'](hcp_pose(0.0), 1.20, 0.0, last=2),
+   soll={'O': {'ellbogenR': (0, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, 0, 100), 'tol': 3},
+               'griffL': {'xyz': (None, 0, 100), 'tol': 3}}})

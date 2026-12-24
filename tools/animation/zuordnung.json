@@ -1748,7 +1748,7 @@
   "motion": "a-helms-row"
  },
  "ex-hercules-pillars": {
-  "motion": "m-hercules-hold"
+  "motion": "a-hercules-pillars"
  },
  "ex-high-cable-cross-tricep-extention": {
   "motion": "m-tri-high-cross"
@@ -1757,7 +1757,7 @@
   "motion": "m-curl-high-cable"
  },
  "ex-high-cable-lateral-raise": {
-  "motion": "m-cable-lateral-hip"
+  "motion": "a-high-cable-lateral-raise"
  },
  "ex-high-incline-smith-machine-press": {
   "motion": "a-high-incline-smith-machine-press"
@@ -1883,7 +1883,7 @@
   "motion": "a-incline-bench-pull"
  },
  "ex-incline-bench-reverse-fly": {
-  "motion": "m-reverse-fly-incline"
+  "motion": "a-incline-bench-reverse-fly"
  },
  "ex-incline-cable-chest-press": {
   "motion": "a-incline-cable-chest-press"
@@ -1916,7 +1916,7 @@
   "motion": "a-incline-dumbbell-flyes-with-a-twist"
  },
  "ex-incline-dumbbell-y-raise": {
-  "motion": "m-y-raise-incline"
+  "motion": "a-incline-dumbbell-y-raise"
  },
  "ex-incline-hammer-curls": {
   "axis": "y",
@@ -1971,7 +1971,7 @@
   "motion": "m-quad-prone-belt"
  },
  "ex-internal-rotation-with-band": {
-  "motion": "m-ir-stand-band"
+  "motion": "a-internal-rotation-with-band"
  },
  "ex-inverted-lat-pull-down": {
   "motion": "m-pulldown-underhand"
