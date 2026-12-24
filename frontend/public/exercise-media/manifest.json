@@ -5962,12 +5962,12 @@
       "webm": "clip-66b4d3a0-4ff4c312.webm"
     },
     "ex-lateral-lunge": {
-      "bytes": 45235,
-      "durationMs": 2167,
-      "poster": "clip-397e062c-7b293ef4.webp",
+      "bytes": 111088,
+      "durationMs": 5000,
+      "poster": "clip-ca787c4e-94419b14.webp",
       "size": 480,
-      "video": "clip-397e062c-300c32be.mp4",
-      "webm": "clip-397e062c-724eed6d.webm"
+      "video": "clip-ca787c4e-ce7ad5e0.mp4",
+      "webm": "clip-ca787c4e-9e6f05b2.webm"
     },
     "ex-lateral-push-off": {
       "bytes": 58100,
@@ -6410,20 +6410,20 @@
       "webm": "clip-e45b60f9-e8a854ee.webm"
     },
     "ex-lunge": {
-      "bytes": 59614,
-      "durationMs": 3833,
-      "poster": "clip-daacae7a-a1d169d2.webp",
+      "bytes": 89719,
+      "durationMs": 6000,
+      "poster": "clip-9a3e8fb2-cb9bcb20.webp",
       "size": 480,
-      "video": "clip-daacae7a-1846533d.mp4",
-      "webm": "clip-daacae7a-4f76f6f6.webm"
+      "video": "clip-9a3e8fb2-55797f58.mp4",
+      "webm": "clip-9a3e8fb2-cbd7129b.webm"
     },
     "ex-lunge-pass-through": {
-      "bytes": 34682,
-      "durationMs": 2250,
-      "poster": "clip-0d290ab5-b064829a.webp",
+      "bytes": 144700,
+      "durationMs": 6000,
+      "poster": "clip-f3c49b07-1dc78516.webp",
       "size": 480,
-      "video": "clip-0d290ab5-fb2bfb26.mp4",
-      "webm": "clip-0d290ab5-bebaded3.webm"
+      "video": "clip-f3c49b07-e7edb34a.mp4",
+      "webm": "clip-f3c49b07-38cbead3.webm"
     },
     "ex-lunge-sprint": {
       "bytes": 62746,
@@ -6442,12 +6442,12 @@
       "webm": "clip-e96862bf-eb0a27d9.webm"
     },
     "ex-lunges": {
-      "bytes": 55556,
-      "durationMs": 3833,
-      "poster": "clip-7fcea147-e95b6949.webp",
+      "bytes": 107241,
+      "durationMs": 5000,
+      "poster": "clip-1269784a-f15e1cbd.webp",
       "size": 480,
-      "video": "clip-7fcea147-c3a46279.mp4",
-      "webm": "clip-7fcea147-71ed02db.webm"
+      "video": "clip-1269784a-106ef9b3.mp4",
+      "webm": "clip-1269784a-74547af1.webm"
     },
     "ex-lying-bent-leg-groin": {
       "bytes": 30743,
@@ -8402,12 +8402,12 @@
       "webm": "clip-8fc6c0ff-1d9abfb5.webm"
     },
     "ex-reverse-lunge": {
-      "bytes": 52757,
-      "durationMs": 3833,
-      "poster": "clip-00728cef-637b3934.webp",
+      "bytes": 110071,
+      "durationMs": 5000,
+      "poster": "clip-9127339b-0d1b68f9.webp",
       "size": 480,
-      "video": "clip-00728cef-8cb3c8d6.mp4",
-      "webm": "clip-00728cef-69030969.webm"
+      "video": "clip-9127339b-5104473c.mp4",
+      "webm": "clip-9127339b-7ece7c21.webm"
     },
     "ex-reverse-machine-flyes": {
       "bytes": 24277,
