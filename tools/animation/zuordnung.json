@@ -3513,7 +3513,7 @@
   "motion": "m-shrug-mob"
  },
  "ex-shoulder-raise-side-and-front-dumbbell": {
-  "motion": "m-front-side-raise"
+  "motion": "a-shoulder-raise-side-and-front-dumbbell"
  },
  "ex-shoulder-shrug": {
   "motion": "m-shrug-mob"

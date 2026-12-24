@@ -3924,3 +3924,80 @@ mv('ex-shoulder-internal-rotation-cable', _SIC,
    props=cir_props(),
    soll={'A': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 115), 'tol': 2}},
          'O': {'ellbogenR': (90, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (6, None, 115), 'tol': 3}}})
+
+
+# ---------- #3323 Seit- und Frontheben mit Kurzhanteln ----------
+# Stand hüftbreit, zwei 6-kg-Kurzhanteln neben den Oberschenkeln, Ellbogen 10°. Ein Durchgang 6,0 s: seitlich bis auf
+# Schulterhöhe (Griffe 141 cm) und zurück neben die Oberschenkel, dann nach vorn bis 141 cm und zurück, je 1,0 s hoch,
+# 0,25 s halten, 1,75 s senken. Die Handflächen zeigen unten zum Körper, auf Schulterhöhe nach unten.
+SFD_VORN = (86.7, 88.0)                                    # Endlage vorn: Winkel aus der Senkrechten, Schwenk
+
+
+def _sfd_richtung(w, az):
+    a, b = math.radians(w), math.radians(az)
+    return [math.sin(a) * math.cos(b), -math.sin(a) * math.sin(b), -math.cos(a)]
+
+
+def sfd_flaeche(h, sg, t=0.0):
+    """Unten zum Körper, bis 60° Armhebung in den Obergriff gedreht (seitlich und vorn)."""
+    import numpy as np
+    h = np.array(h, float)
+    k = min(1.0, max(0.0, (math.degrees(math.acos(max(-1.0, min(1.0, -h[2])))) - 10.0) / 50.0))
+    k = k * k * (3 - 2 * k)
+    innen = np.array([sg, 0.0, 0.0]) - sg * h[0] * h
+    unten = np.array(lfr_flaeche(h, sg), float)
+    v = (1 - k) * innen / np.linalg.norm(innen) + k * unten
+    return v / np.linalg.norm(v)
+
+
+def sfd_pose(e, vorn):
+    """Hebung e = 0 … 1 seitlich oder nach vorn, beide Wege aus derselben Ausgangslage."""
+    if not vorn:
+        p = lfr_pose(LFR_SEITE[0] + (LFR_OBEN - LFR_SEITE[0]) * e, LFR_SEITE[1], 0.0)
+    else:
+        p, a, b = srh_stand(), _sfd_richtung(*LFR_SEITE), _sfd_richtung(*SFD_VORN)
+        w = math.acos(sum(a[i] * b[i] for i in range(3)))
+        d = [(math.sin((1 - e) * w) * a[i] + math.sin(e * w) * b[i]) / math.sin(w) for i in range(3)]
+        c = math.radians(LFR_SEITE[0])
+        seite = [math.cos(c) * math.cos(math.radians(LFR_SEITE[1])), -math.cos(c) * math.sin(math.radians(LFR_SEITE[1])),
+                 math.sin(c)]                              # Ellbogenrichtung der Ausgangslage
+        front = [0.8, -d[2], -d[1] * 0.3]
+        for sd, sx in (('L', 1), ('R', -1)):
+            S = joint(p, 'upperarm' + sd)
+            pol = [seite[i] + (front[i] - seite[i]) * e for i in range(3)]
+            p = CA['arm_exact'](p, sd, [S[0] + FPS_R * sx * d[0], S[1] + FPS_R * d[1], S[2] + FPS_R * d[2]],
+                                [sx * pol[0], pol[1], pol[2]])
+    for sd in 'LR':
+        p = srh_hand(p, sd, sfd_flaeche)
+    return p
+
+
+def sfd_keys():
+    keys = []
+    for k, (t0, vorn) in enumerate(((0, False), (72, True))):
+        oben = 'V' if vorn else 'S'
+        for f in (0, 4, 8, 12, 16, 20, 24, 30, 36, 42, 48, 54, 60, 66):
+            e = 0.5 - 0.5 * math.cos(math.pi * f / 24) if f <= 24 else (
+                1.0 if f == 30 else 0.5 + 0.5 * math.cos(math.pi * (f - 30) / 42))
+            name = {0: 'B' if vorn else 'A', 24: 'O' + oben}.get(f, oben + str(f))
+            keys.append((t0 + f, name, sfd_pose(round(e, 4), vorn)))
+    return timed(keys, 144)
+
+
+griffseite.FLAECHE['shoulder-raise-side-and-front-dumbbell'] = sfd_flaeche
+_SFD, _SFD_KEYS = sfd_keys()
+mv('ex-shoulder-raise-side-and-front-dumbbell', _SFD,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 6-kg-Kurzhanteln neben den Oberschenkeln, '
+    'Ellbogen leicht gebeugt, Handflächen zum Körper.',
+    {'OS': 'Seitlich heben bis auf Schulterhöhe (141 cm), Handflächen nach unten.',
+     'B': 'Seitlich senken bis neben die Oberschenkel.',
+     'OV': 'Nach vorn heben bis auf Schulterhöhe (141 cm), Handflächen nach unten.',
+     'V66': 'Vorn senken, bis die Hanteln wieder neben den Oberschenkeln sind.'},
+    'Rumpf.', 'Schwung.'),
+   seq_of(_SFD_KEYS), {'cam': [-2.62, -2.62, 1.30], 'target': [0.0, -0.10, 0.98], 'lens': 32},
+   props=srh_db('L', 0.27, 0.07, 0.05) + srh_db('R', 0.27, 0.07, 0.05),
+   soll={'A': {'ellbogenR': (10, 2), 'griffR': {'xyz': (None, None, 85), 'tol': 2}},
+         'OS': {'griffR': {'xyz': (-76, None, 141), 'tol': 2}, 'griffL': {'xyz': (76, None, 141), 'tol': 2}},
+         'B': {'ellbogenR': (10, 2), 'griffR': {'xyz': (None, None, 85), 'tol': 2}},
+         'OV': {'ellbogenR': (10, 3), 'griffR': {'xyz': (-19, None, 141), 'tol': 3},
+                'griffL': {'xyz': (19, None, 141), 'tol': 3}}})
