@@ -667,7 +667,7 @@
   "motion": "m-curl-preacher"
  },
  "ex-cable-press-around": {
-  "motion": "m-cable-press-around"
+  "motion": "a-cable-press-around"
  },
  "ex-cable-pullthrough": {
   "motion": "a-cable-pullthrough"

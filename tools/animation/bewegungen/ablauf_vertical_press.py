@@ -688,3 +688,76 @@ mv('ex-bradford-rocky-presses', _BRP,
    {'cam': [-1.9, -2.5, 1.75], 'target': [0.0, 0.0, 1.10], 'lens': 32},
    props=G.hantelbank(85, 15, (0.0, 0.44)) + G.rack(0.0, -0.45, haken=1.40, ablage=0.80) + G.langhantel('BB'),
    soll={'A': {'knieR': (90, 3), 'ellbogenR': (90, 4)}, 'B': {'ellbogenR': (90, 4)}})
+
+
+# ---------- #3362 Cable Press-Around ----------
+# Kabelturm rechts, Rolle 125 cm; Schrittstellung (links vorn), Knie 10°; die ganze Figur 45° vom Turm nach links
+# weggedreht (lib.tilt gz 45). Rechte Hand neben der rechten Brust auf 125 cm, Ellbogen gebeugt hinten am Rumpf; der Arm
+# streckt und schwenkt waagrecht im Bogen um das Schultergelenk quer vor den Körper bis vor die linke Schulter (Ellbogen
+# 10°). Linke Hand auf dem linken Oberschenkel. Bahn im gedrehten Rumpf gerechnet, danach die Haltung gedreht.
+CPA_TURN = 45.0
+CPA_Z = 1.25                                   # Griffhöhe, gleich der Rolle
+CPA_FEET = {'L': (0.12, -0.20), 'R': (-0.12, 0.20)}
+CPA_START = (0.02, -0.12)                      # Griff zum rechten Schultergelenk: außen, vorn (in der Figur)
+CPA_END_X = 0.17                               # Griff am Ende vor der linken Schulter (x in der Figur)
+CPA_REACH = 0.997                              # Ellbogen ~10°
+
+
+def cpa_body():
+    return CX['stand'](0.0, CPA_FEET, 10.0, knee_leg='L')
+
+
+def cpa_ends(p):
+    S = joint(p, 'upperarmR')
+    st = [S[0] + CPA_START[0], S[1] + CPA_START[1], CPA_Z]
+    L = CA['_arm_len']('R') * CPA_REACH
+    dx, dz = CPA_END_X - S[0], CPA_Z - S[2]
+    en = [CPA_END_X, S[1] - math.sqrt(L * L - dx * dx - dz * dz), CPA_Z]
+    return S, st, en
+
+
+def cpa_local(e):
+    """Haltung in der Figur (vorn = −y), e = 0 an der Brust, 1 vorn vor der linken Schulter."""
+    p = cpa_body()
+    S, st, en = cpa_ends(p)
+    a0, a1 = math.atan2(st[1] - S[1], st[0] - S[0]), math.atan2(en[1] - S[1], en[0] - S[0])
+    r0, r1 = math.hypot(st[0] - S[0], st[1] - S[1]), math.hypot(en[0] - S[0], en[1] - S[1])
+    a, r = a0 + (a1 - a0) * e, r0 + (r1 - r0) * e
+    t = [S[0] + r * math.cos(a), S[1] + r * math.sin(a), CPA_Z]
+    pole = [-0.3 - 0.2 * e, 1.0 - 1.2 * e, -0.6 - 0.4 * e]
+    p = CA['arm_exact'](p, 'R', t, pole)
+    th = joint(p, 'thighL'), joint(p, 'shinL')
+    k = [th[0][i] + 0.6 * (th[1][i] - th[0][i]) for i in range(3)]
+    p = CA['arm_exact'](p, 'L', [k[0] + 0.03, k[1] - 0.09, k[2] + 0.02], [1.0, 0.3, -0.2])
+    return p
+
+
+def cpa_pose(e):
+    from lib import tilt
+    return tilt(cpa_local(e), gz=CPA_TURN)
+
+
+def cpa_props():
+    from ablauf_carry import _grip
+    a = cpa_pose(0.0)
+    g = _grip(a, 'R')
+    r = (-0.95, -0.30, CPA_Z)                   # Seil läuft vor der rechten Schulter vorbei
+    return G.mit_seil(G.kabelturm(r, 'rechts', 'handR', last=2), round(math.dist(r, g), 4)) + [
+        {'t': 'handle', 'hand': 'R', 'len': 0.13}]
+
+
+_CPA, _CPA_KEYS = _updown(cpa_pose, 24, 7, 41)
+mv('ex-cable-press-around', _CPA,
+   ('Kabelturm rechts, Rolle 125 cm, Einhandgriff; Schrittstellung, linker Fuß vorn, Knie 10°; ganze Figur 45° vom '
+    'Turm nach links weggedreht; rechte Hand neben der rechten Brust (125 cm), Ellbogen gebeugt am Rumpf; linke Hand '
+    'auf dem linken Oberschenkel.',
+    {'O': 'Rechten Arm strecken und waagrecht im Bogen quer vor den Körper schwenken, Hand vor der linken Schulter '
+          '(125 cm).',
+     'O2': 'Kurz halten.',
+     'D39': 'Langsam im selben Bogen zurück an die Brust.'},
+    'Drehung 45°, Becken, Beine, linke Hand.',
+    'Rumpf dreht zurück; Hand steigt oder sinkt.'),
+   seq_of(_CPA_KEYS),
+   {'cam': [1.3, -2.6, 2.00], 'target': [0.0, -0.10, 1.10], 'lens': 30},
+   props=cpa_props(),
+   soll={'O': {'griffR': {'xyz': (None, None, 125), 'tol': 3}}, 'A': {'griffR': {'xyz': (None, None, 125), 'tol': 3}}})
