@@ -3062,3 +3062,48 @@ mv('ex-forward-arm-circles', _FAC,
    seq_of(_FAC_KEYS), {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 32},
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'rumpf': (0, 3)},
          'K120': {'griffR': {'xyz': (-73, None, 166), 'tol': 5}}, 'K132': {'ellbogenR': (0, 3)}})
+
+
+# ---------- #3096 Frosch-Dehnung ----------
+# Unterarmstütz, Knie 84 cm auseinander, Unterschenkel parallel nach hinten, Füße auswärts. Das Gesäß schiebt 15 cm nach
+# hinten; die Oberschenkel schwenken um die festen Knie, die Hüftgelenke sinken von 34 auf 29 cm. Ellbogen bleiben am Platz.
+FRG_KNIE, FRG_Z, FRG_ELL = 0.42, 0.055, (0.18, -0.47, 0.050)
+
+
+def frg_pose(e):
+    e = round(e, 4)
+    y = 0.15 * e
+
+    def rumpf(lean):
+        q = CX['body']((0.0, y, 0.5), lean, head=lean - 25.0)
+        H = joint(q, 'thighL')
+        return dict(q, dz=q['dz'] - H[2] + FRG_Z + math.sqrt(CX['_blen']('thighL') ** 2 - (FRG_KNIE - H[0]) ** 2 - y * y))
+
+    def weit(lean):
+        q = rumpf(lean)
+        return sum(math.dist(joint(q, 'upperarm' + sd), [sx * FRG_ELL[0], *FRG_ELL[1:]]) - CX['_blen']('upperarm' + sd)
+                   for sd, sx in (('L', 1), ('R', -1)))
+    p = rumpf(_bis(lambda a: -weit(a), 60.0, 100.0))
+    for sd, sx in (('L', 1), ('R', -1)):
+        K = [sx * FRG_KNIE, 0.0, FRG_Z]
+        p = aok_bein(p, sd, [K[0], K[1] + CX['_blen']('shin' + sd), 0.050],
+                     [a - b for a, b in zip(K, joint(p, 'thigh' + sd))])
+        p = mob_fuss(p, sd, [sx * 1.0, 0.15, -0.05], [0.0, 1.0, 0.0])
+        l = CX['_blen']('forearm' + sd)
+        p = aok_arm(p, sd, [sx * FRG_ELL[0] * 0.92, FRG_ELL[1] - l + 0.001, 0.034], (0.0, -1.0, -0.08), (0.0, 0.0, -1.0),
+                    (sx * 0.2, 1.0, -1.0), bis=0.0)
+    return p
+
+
+_FRG, _FRG_KEYS = mob_halten(frg_pose)
+aok_mv('ex-frog-stretch', _FRG,
+       ('Unterarmstütz auf der Matte, Ellbogen unter den Schultern; Knie 84 cm auseinander, Knie 90°, Unterschenkel parallel '
+        'nach hinten, Füße auswärts gedreht, Rücken gerade.',
+        {'U21': 'Das Gesäß schiebt nach hinten und sinkt.',
+         'O': 'Gesäß 15 cm weiter hinten, Dehnung innen an den Oberschenkeln; halten.',
+         'D132': 'Langsam wieder vor in die Ausgangsposition.'},
+        'Unterarme, Knie.', 'Hohlkreuz.'),
+       seq_of(_FRG_KEYS), {'cam': [-1.7, 2.5, 1.35], 'target': [0.0, -0.10, 0.20], 'lens': 36, 'knoechel': (0.045, 0.02)},
+       props=[G.matte((-0.30, -0.10), 'y'), G.matte((0.30, -0.10), 'y')], ground='clamp',
+       soll={'A': {'knieR': (90, 4), 'knieabstand': (84, 2)}, 'O': {'knieabstand': (84, 2)},
+             'Weg': {'hueftR': ('A', 'O', (0, -15, None)), 'ellbogenR': ('A', 'O', (0, 0, 0))}})
