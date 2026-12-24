@@ -3592,3 +3592,49 @@ aok_mv('ex-hipflex', _H3107,
          'D132': 'Langsam zurück in die Ausgangsposition.'},
         'Oberkörper aufrecht.', 'Hohlkreuz.'),
        seq_of(_H3107_KEYS), H3107_CAM, props=[G.matte((0.0, 0.0), 'y')], soll=H3107_SOLL)
+
+
+# ---------- #3109 Dehnung in horizontaler Schulterflexion ----------
+# Stand mit der linken Seite zur Wand, linker Arm gestreckt auf Schulterhöhe nach hinten außen, Hand flach an der Wand. Der
+# Oberkörper dreht 30° nach rechts (die Lende 12°, das Becken bleibt); die Hand bleibt am Platz, die Schulter geht auf dem Kreis um sie.
+H3109_HAND, H3109_VOR = [0.0, 0.0, 1.45], 20.0       # Handmitte (x gelöst); Arm am Anfang hinter der Körperebene
+H3109_BRUST = ['chest', 'upperchest', 'neck', 'head', 'clavL', 'clavR', 'upperarmR', 'forearmR', 'handR']
+
+
+def h3109_pose(e):
+    import numpy as np
+    from ablauf_lib import turn
+    e = round(e, 4)
+
+    def rumpf(dx, dy):
+        p = CX['body']((dx, dy, 0.936), 0.0, head=0.0)
+        S = joint(p, 'upperarmR')
+        p = aok_arm(p, 'R', [S[0] - 0.05, S[1] - 0.03, S[2] - 0.60], (0.0, -0.05, -1.0), (1.0, 0.0, 0.0), (-0.4, 0.8, 0.0))
+        return turn(turn(p, ['spine'], -12.0 * e, 'z'), H3109_BRUST, -30.0 * e, 'z')
+    lang = CX['_blen']('upperarmL') + CX['_blen']('forearmL') - 1e-4
+    if H3109_HAND[0] == 0.0:                       # Handgelenk am Anfang: Arm gestreckt 20° hinter der Körperebene
+        S, a = joint(rumpf(0.0, 0.0), 'upperarmL'), math.radians(H3109_VOR)
+        dz = H3109_HAND[2] - S[2]
+        w = math.sqrt(lang * lang - dz * dz)
+        H3109_HAND[:2] = [S[0] + w * math.cos(a), S[1] + w * math.sin(a)]
+    W = np.array(H3109_HAND)
+    p = rumpf(_bis(lambda x: lang - math.dist(joint(rumpf(-x, 0.0), 'upperarmL'), W), -0.15, 0.15) * -1.0 if e else 0.0, 0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, [sx * 0.125, 0.0, 0.088], (sx * 0.05, -1.0, 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+    return aok_arm(p, 'L', W, (0.10, 0.75, 0.62), (1.0, 0.0, 0.0), (0.0, 0.3, -1.0), bis=0.0)
+
+
+_H3109, _H3109_KEYS = mob_halten(h3109_pose)
+H3109_WAND = H3109_HAND[0] + 0.030
+aok_mv('ex-horizontal-shoulder-flexion-stretch', _H3109,
+       ('Aufrechter Stand mit der linken Seite zur Wand, Füße hüftbreit; linker Arm gestreckt auf Schulterhöhe seitlich nach '
+        'hinten, Hand flach an der Wand (145 cm); rechter Arm hängt.',
+        {'U21': 'Der Oberkörper dreht langsam nach rechts von der Wand weg.',
+         'O': '30° gedreht; halten, Dehnung vorn in linker Brust und Schulter.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Hand an der Wand, linker Arm gestreckt, Schultern tief.', 'Schulter zieht hoch.'),
+       seq_of(_H3109_KEYS), {'cam': [-2.1, -2.5, 2.00], 'target': [0.1, 0.0, 1.0], 'lens': 32},
+       props=[G.quader(H3109_WAND, H3109_WAND + 0.10, -0.8, 1.2, 0.0, 2.2, '#5A6070')],
+       soll={'A': {'ellbogenL': (0, 3), 'rumpf': (0, 2)}, 'O': {'ellbogenL': (0, 3), 'rumpf': (0, 3)},
+             'Weg': {'handgelenkL': ('A', 'O', (0, 0, 0)), 'knoechelL': ('A', 'O', (0, 0, 0))}})
