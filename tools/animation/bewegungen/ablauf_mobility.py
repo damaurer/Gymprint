@@ -4267,3 +4267,27 @@ aok_mv('ex-it-band-and-glute-stretch', _H3119,
        ground='clamp', props=[G.matte((0.0, 0.0), 'y')] + h3119_props(),
        soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (70, 5)}, 'O': {'knieR': (0, 3), 'knieL': (0, 3)}})
 
+
+# ---------- #3120 Knie über den Körper ----------
+# Wie #3078, aber das Becken dreht 80° und beide Arme bleiben in T am Boden.
+def h3120_pose(e):
+    global DNS_ROLL
+    alt, DNS_ROLL = DNS_ROLL, 80.0
+    try:
+        p = dns_pose(e)
+    finally:
+        DNS_ROLL = alt
+    S = joint(p, 'upperarmL')
+    return aok_arm(p, 'L', (S[0] + 0.575, S[1], 0.035), (1.0, 0.0, -0.02), (0.0, 0.0, 1.0), (0.2, 0.5, -0.1))
+
+
+_H3120, _H3120_KEYS = mob_halten(h3120_pose)
+aok_mv('ex-knee-across-the-body', _H3120,
+       ('Rückenlage auf der Matte, linkes Bein gestreckt, rechtes Knie 90° über der Hüfte, Arme seitlich in T.',
+        {'U21': 'Das rechte Knie sinkt quer über den Körper nach links, das Becken dreht mit, der Kopf dreht nach rechts.',
+         'O': 'Rechtes Knie links auf der Matte, beide Schultern liegen; halten, Dehnung im Gesäß und unteren Rücken.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Schultern am Boden.', 'Schulter hebt.'),
+       seq_of(_H3120_KEYS), {'cam': [0.0, -1.1, 2.90], 'target': [0.0, -0.45, 0.10], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')], soll={'A': {'knieR': (90, 3), 'knieL': (0, 3)}, 'O': {'knieR': (90, 5), 'knieL': (0, 3)}})
+

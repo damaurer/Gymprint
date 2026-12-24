@@ -12,7 +12,7 @@ Matte aus [Kleingeräte](../geraete/kleingeraete.md).
 
 ## Ausgangsposition
 
-Rückenlage, Arme seitlich in T; rechtes Knie 90° hochgezogen.
+Rückenlage, Arme seitlich in T; rechter Oberschenkel senkrecht, Knie 90°; linkes Bein gestreckt.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
@@ -24,7 +24,7 @@ Rückenlage, Arme seitlich in T; rechtes Knie 90° hochgezogen.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechtes Knie | 45 cm, über der Hüfte | Matte, links neben der Hüfte | Viertelkreis |
+| Rechtes Knie | 54 cm, über der Hüfte | Matte, 38 cm links der Mitte | Viertelkreis |
 
 ## Bleibt ruhig
 
@@ -36,4 +36,4 @@ Schulter hebt.
 
 ## Kamera
 
-Von oben, Höhe 200 cm.
+Von oben, Höhe 290 cm.
