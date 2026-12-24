@@ -1491,7 +1491,10 @@ mv('ex-dumbbell-single-leg-hip-thrust', _HTS,
 
 # ---------- #2514 Sumo-Kreuzheben mit Kurzhantel ----------
 # Fersen 75 cm, Fußspitzen 40° außen; Knie 2 → 100° über den Fußspitzen, Rumpf 0 → 30° vor, Becken 10 cm zurück. Arme
-# gestreckt nach unten, beide Hände am Griff unter dem oberen Kopf; die Hantel hängt senkrecht.
+# gestreckt nach unten, beide Hände am Griff unter dem oberen Kopf; die Hantel hängt senkrecht, im Stand vor dem Becken.
+SD_VOR = 0.16
+
+
 def sd_pose(e):
     from ablauf_carry import _arm_len, arm_exact
     e = round(e, 4)
@@ -1500,8 +1503,8 @@ def sd_pose(e):
     m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
     L = _arm_len('R') - 1e-4
     for sd, sx in (('L', 1), ('R', -1)):
-        dx = abs(S[0][0] - m[0]) - 0.03
-        p = arm_exact(p, sd, [m[0] + sx * 0.03, m[1], m[2] - math.sqrt(L * L - dx * dx)], [sx * 0.6, 0.3, 0.0])
+        dx, vor = abs(S[0][0] - m[0]) - 0.03, SD_VOR * (1.0 - 0.7 * e)
+        p = arm_exact(p, sd, [m[0] + sx * 0.03, m[1] - vor, m[2] - math.sqrt(L * L - dx * dx - vor * vor)], [sx * 0.6, 0.3, 0.0])
     return p
 
 
@@ -4704,25 +4707,26 @@ def wb_body(alpha, lean):
 
 
 WB_D = (0.20, 1.10)                             # Hände vor den Füßen: aufgesetzt, Liegestütz
-WB_ALPHA = (5.0, 66.0)                          # Beinkippung dazu (66°: Körper im Stütz gerade)
+WB_ALPHA = (5.0, 72.0)                          # Beinkippung dazu (72°: Körper im Stütz gerade)
 
 
 def wb_pose(dr, dl, lift=None):
-    """Hände dr/dl vor den Füßen; lift = ('R'|'L', Höhe) hebt eine Hand zum Schritt. Neigung so, dass der Arm zur
-    mittleren Handstelle gestreckt ist."""
-    from ablauf_carry import _arm_len
+    """Hände dr/dl vor den Füßen; lift = ('R'|'L', Höhe) hebt eine Hand zum Schritt. Neigung so, dass der Arm zum
+    weiter entfernten Handgelenk gestreckt ist."""
     from ablauf_lib import hand_to
+    from lib import _blen
     D = (dr + dl) / 2
     alpha = WB_ALPHA[0] + (WB_ALPHA[1] - WB_ALPHA[0]) * (D - WB_D[0]) / (WB_D[1] - WB_D[0])
-    L = _arm_len('R') - 1e-4
+    L = _blen('upperarmR') + _blen('forearmR') - 1e-3
+    g = 0.45 * _blen('handR')                   # Handgelenk hinter der Griffmitte, die Hand liegt flach
 
     def gap(lean):
         S = joint(wb_body(alpha, lean), 'upperarmR')
-        return math.dist(S, [-0.17, -D, 0.072]) - L
+        return max(math.dist(S, [-0.17, g - d, 0.051]) for d in (dr, dl)) - L
     lean = _bis(gap, 20.0, 170.0)
     p = wb_body(alpha, round(lean, 3))
     for sd, sx, d in (('L', 1, dl), ('R', -1, dr)):
-        z = 0.072 + (lift[1] if lift and lift[0] == sd else 0.0)
+        z = 0.049 + (lift[1] if lift and lift[0] == sd else 0.0)
         p = hand_to(p, sd, [sx * 0.17, -d, z], (sx * 0.5, 0.6, 0.2), hand=[sx * 0.05, -1.0, -0.03])
     return p
 

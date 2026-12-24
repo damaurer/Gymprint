@@ -598,7 +598,10 @@ def roll_legs(base, lift, hip=None, knee=0.0, world=None, foot=-60.0):
     r = _bis(lambda r: joint(legs(45.0, r), 'thighR')[2] - (z0 + lift), 0.0, -60.0) if lift else 0.0
     if world is not None:
         return legs(world + r, r)
-    hw = _bis(lambda h: messung.winkel(legs(h, r), ROOT0)[0]['huefteR'] - hip, -20.0, 170.0)
+    def beugung(h):
+        return messung.winkel(legs(h, r), ROOT0)[0]['huefteR']
+    gerade = min(range(-40, 41, 2), key=beugung)              # der gemessene Winkel hat kein Vorzeichen
+    hw = _bis(lambda h: beugung(h) - hip, float(gerade), 170.0)
     return legs(hw, r)
 
 
@@ -1732,7 +1735,7 @@ mv('ex-dynamic-planche', _DPL,
 # ---------- #2428 Ellbogen zum Knie (Bein überkreuzt) ----------
 # Rückenlage, linkes Bein aufgestellt (cf_base), das rechte Sprunggelenk liegt auf dem linken Knie, das rechte Knie
 # zeigt nach außen. Hände hinter dem Kopf; Brust rollt 40° ein und dreht 35° nach rechts, der linke Ellbogen schwenkt
-# um die Linie Schulter–Hand zum rechten Knie (elbow_toward mit Ziel).
+# vor den Kopf und mit der Brust zum rechten Knie.
 def behind_head(p):
     from ablauf_carry import arm_exact
     from lib import chest_frame, fk
@@ -1756,18 +1759,17 @@ def figure_four(p, base):
 
 def ek_pose(base, f, swing=True):
     from ablauf_carry import arm_exact
-    from lib import fk
+    from lib import chest_frame, fk
     p = cf_curl(base, 0.0, 40.0 * f)
     p = twist(p, -35.0 * f)
     p = figure_four(p, base)
     p = behind_head(p)
     if f and swing:
         fr = fk(p, ROOT0)
-        S, W = fr['upperarmL'][0], fr['handL'][0]
+        W, (_, u, n, x) = fr['handL'][0], chest_frame(p, ROOT0)
         g = [W[i] + (fr['handL'][1][i] - W[i]) * 0.45 for i in range(3)]
-        kn = fr['shinR'][0]
-        to = [kn[i] - S[i] for i in range(3)]
-        pole = [(1 - f) * (1.0 if i == 0 else 0.0) + f * 3.0 * to[i] for i in range(3)]
+        # Der Ellbogen schwenkt vor den Kopf und mit der Brust nach rechts, nicht durch den Hals
+        pole = [x[i] + 0.3 * u[i] + (0.3 + 1.2 * f) * n[i] for i in range(3)]
         p = arm_exact(p, 'L', g, pole)
     return p
 
@@ -2065,7 +2067,11 @@ def hang_legs(p, hip, knee, roll, foot=20.0, grip=None, bar=GC_BAR):
             q['shin' + sd] = dir_to('shin' + sd, [sx * 0.02, -math.sin(br), -math.cos(br)])
             q['foot' + sd] = dir_to('foot' + sd, [0.0, -math.sin(cr), -math.cos(cr)])
         return turn(q, RC_LOWER, -roll, 'x') if roll else q
-    a = _bis(lambda a: messung.winkel(legs(a), ROOT0)[0]['huefteR'] - hip, -30.0, 230.0) if hip > 1 else 0.0
+    # Der gemessene Winkel hat kein Vorzeichen: Suche erst ab der Streckung, sonst landen kleine Winkel hinter dem Körper
+    def beugung(a):
+        return messung.winkel(legs(a), ROOT0)[0]['huefteR']
+    gerade = min(range(-30, 31, 2), key=beugung) if hip > 1 else 0.0
+    a = _bis(lambda a: beugung(a) - hip, float(gerade), 230.0) if hip > 1 else 0.0
     q = legs(a)
     g = [(joint(q, 'handL')[i] + joint(q, 'handR')[i]) / 2 for i in range(3)]
     for i, k in enumerate(('dx', 'dy', 'dz')):

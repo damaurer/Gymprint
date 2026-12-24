@@ -792,10 +792,10 @@ def _crouch(hz, lean, wide=0.20, rear=0.0):
 
 def bronco():
     P, seq = {}, []
-    y = 10.50                                  # Hüfte beim ersten Aufsetzen (außerhalb des Bildes)
+    y = 5.50                                   # Hüfte beim ersten Aufsetzen (außerhalb des Bildes)
     names = []
     side = 'L'
-    for i in range(7):                          # Lauf 0,0–2,0 s: sieben Schritte zu 1,25 m (Landen, Abdruck)
+    for i in range(3):                          # Lauf 0,0–0,9 s: drei Schritte zu 1,25 m (Landen, Abdruck)
         P['RL%d' % i] = _place(_local_run('land', side, BRO_HZ, 12.0), y)
         P['RT%d' % i] = _place(_local_run('toe', side, BRO_HZ, 12.0), y - 0.42)
         names += [('RL%d' % i, 3), ('RT%d' % i, 4)]
@@ -807,12 +807,12 @@ def bronco():
         names.append(('B%d' % i, 5))
         y -= 0.50
         side = 'R' if side == 'L' else 'L'
-    # Wende 2,8–3,4 s: rechter Fuß tippt neben dem Hütchen, Drehung über links (zwei kurze Schritte)
+    # Wende 1,7–2,3 s: rechter Fuß tippt neben dem Hütchen, Drehung über links (zwei kurze Schritte)
     P['W0'] = _place(_crouch(0.75, 5.0, 0.20, 0.05), y + 0.30, 70.0)
     P['W1'] = _place(_crouch(0.76, 10.0, 0.20, -0.05), y + 0.35, 140.0)
     P['W2'] = _place(_crouch(0.78, 20.0, 0.18, 0.15), y + 0.35, 180.0)
     names += [('W0', 5), ('W1', 5), ('W2', 5)]
-    # Antritt 3,4–6,0 s nach +y: drei kurze Schritte (60, 80, 100 cm), dann Lauf
+    # Antritt 2,3–3,7 s nach +y: drei kurze Schritte (60, 80, 100 cm), dann Lauf
     y += 0.35
     side = 'L'
     for i, (st, lean) in enumerate(((0.60, 35.0), (0.80, 28.0), (1.00, 20.0))):
@@ -820,7 +820,7 @@ def bronco():
         P['A%d' % i] = _place(_local_run('toe', side, 0.90 + 0.02 * i, lean, back=0.30), y, 180.0)
         names.append(('A%d' % i, 6))
         side = 'R' if side == 'L' else 'L'
-    for i in range(6):
+    for i in range(2):
         y += 0.42
         P['RB%d' % i] = _place(_local_run('land', side, BRO_HZ, 12.0), y, 180.0)
         y += 0.83
@@ -845,7 +845,7 @@ mv('ex-bronco', _BRO,
     'Kopf.',
     'Füße am Boden in den Bremsschritten und der Wende; beim Laufen Flugphasen.'),
    _BRO_SEQ,
-   {'cam': [-7.5, 0.6, 1.20], 'target': [0.0, 0.6, 0.85], 'lens': 45},
+   {'cam': [-7.5, 0.6, 1.20], 'target': [0.0, 0.6, 0.85], 'lens': 36},
    props=__import__('geraete').huetchen(BR_CONE[0], BR_CONE[1]),
    soll={'B3': {'becken': (None, None, 75), 'rumpf': (-10, 2)},
          'RL0': {'becken': (None, None, 95)}})
@@ -2448,8 +2448,7 @@ def tb_squat(hy, hz, lean):
         p['foot' + sd] = dir_to('foot' + sd, _fdir(-sx * 10.0, 8.5))
     S = [(joint(p, 'upperarmL')[i] + joint(p, 'upperarmR')[i]) / 2 for i in range(3)]
     for sd, sx in (('L', 1), ('R', -1)):
-        Sh = joint(p, 'upperarm' + sd)
-        p = arm_exact(p, sd, [S[0] + sx * 0.05, S[1] - 0.24, S[2] - 0.14], [Sh[0] + sx * 0.4, Sh[1] + 0.1, Sh[2] - 0.6])
+        p = arm_exact(p, sd, [S[0] + sx * 0.05, S[1] - 0.24, S[2] - 0.14], [sx * 0.4, 0.1, -0.6])
     return p
 
 
