@@ -2188,3 +2188,41 @@ aok_mv('ex-crossbody-hamstring-stretch', _CHS,
         'Knie gestreckt, Füße.', 'Ruck.'),
        seq_of(_CHS_SEQ), {'cam': [-3.0, -1.1, 0.90], 'target': [0.0, 0.0, 0.70], 'lens': 32},
        soll={'A': {'knieL': (2, 4), 'knieR': (2, 6)}, 'O': {'knieL': (2, 5), 'knieR': (2, 6)}})
+
+
+# ---------- #3076 Beinschwünge über Kreuz ----------
+# Blick zur Wand, Hände auf Schulterhöhe daran, Rumpf 12° vorgeneigt. Das gestreckte rechte Bein pendelt 100 cm breit: links
+# läuft es 27° nach vorn versetzt vor dem Standbein vorbei, rechts außen in der Körperebene.
+CBS_WAND, CBS_LEAN, CBS_Z = 0.70, 12.0, 1.36
+CBS_BEIN_L = CX['_blen']('thighL') + CX['_blen']('shinL') - 2e-4
+CBS_X = (0.41, -0.59)                            # Sprunggelenk rechts: Umkehrpunkt links, Umkehrpunkt außen
+
+
+def cbs_pose(e):
+    """e = 0 links über Kreuz, 1 rechts außen."""
+    e = round(e, 4)
+    hz = 0.088 + math.sqrt(CBS_BEIN_L ** 2 - 0.017 ** 2)
+    p = CX['body']((-0.01, 0.0, hz), CBS_LEAN, head=2.0)
+    p = aok_bein(p, 'L', [0.045, 0.0, 0.088], (0.0, -1.0, 0.0))
+    p['footL'] = dir_to('footL', [0.06, -0.989, -0.148])
+    H, x = joint(p, 'thighR'), CBS_X[0] + (CBS_X[1] - CBS_X[0]) * e
+    y = -0.38 * (1.0 - e) ** 0.8 - 0.03 * e
+    v = [x - H[0], y, 0.0]
+    v[2] = -math.sqrt(WDW_BEIN ** 2 - v[0] ** 2 - v[1] ** 2)
+    p = aok_bein(p, 'R', [H[i] + v[i] for i in range(3)], (0.0, -1.0, 0.0), 25.0)
+    for sd, sx in (('L', 1), ('R', -1)):            # Handfläche an der Wand, Finger nach oben
+        p = aok_arm(p, sd, (sx * 0.27, -CBS_WAND + 0.020, CBS_Z), (sx * 0.08, -0.13, 1.0), (0.0, -1.0, 0.0),
+                    (sx * 0.45, 0.2, -1.0))
+    return p
+
+
+_CBS, _CBS_KEYS = _updown(cbs_pose, 19, 0, 19)
+aok_mv('ex-crossbody-leg-swings', _CBS,
+       ('Stand mit Blick zur Wand, Fuß 70 cm davor, beide Hände auf Schulterhöhe an der Wand; das gestreckte rechte Bein ist '
+        'links vor dem Standbein.',
+        {'O': 'Das rechte Bein ist nach rechts außen geschwungen, Knöchel 26 cm hoch.',
+         'D34': 'Zurück vor dem linken Bein vorbei nach links.'},
+        'Oberkörper, Standbein.', 'Rumpf dreht mit.'),
+       seq_of(_CBS_KEYS), {'cam': [0.0, 3.4, 0.80], 'target': [-0.05, 0.0, 0.85], 'lens': 32}, props=wdw_wand(CBS_WAND),
+       soll={'A': {'knieR': (0, 3), 'knieL': (0, 6)}, 'O': {'knieR': (0, 3)},
+             'Weg': {'knoechelR': ('A', 'O', (-100, None, None))}})

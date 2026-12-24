@@ -974,10 +974,10 @@
   "motion": "a-crossbody-hamstring-stretch"
  },
  "ex-crossbody-leg-swings": {
-  "motion": "m-leg-swing-cross"
+  "motion": "a-crossbody-leg-swings"
  },
  "ex-crossover-reverse-lunge": {
-  "motion": "m-reverse-lunge-twist"
+  "motion": "a-crossover-reverse-lunge"
  },
  "ex-crucifix": {
   "motion": "a-crucifix"
@@ -1013,7 +1013,7 @@
   "motion": "a-cycling"
  },
  "ex-dancers-stretch": {
-  "motion": "m-dancer-twist"
+  "motion": "a-dancers-stretch"
  },
  "ex-db-bench": {
   "motion": "a-db-bench"
@@ -1094,7 +1094,7 @@
   "motion": "a-decline-smith-press"
  },
  "ex-deep-squat-hold": {
-  "motion": "m-deep-squat"
+  "motion": "a-deep-squat-hold"
  },
  "ex-deficit-deadlift": {
   "motion": "a-deficit-deadlift"
@@ -1103,7 +1103,7 @@
   "motion": "a-deficit-push-ups"
  },
  "ex-delt-stretch": {
-  "motion": "m-cross-body"
+  "motion": "a-delt-stretch"
  },
  "ex-depth-jump-leap": {
   "motion": "a-depth-jump-leap"
