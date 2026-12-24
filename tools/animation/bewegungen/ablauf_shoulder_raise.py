@@ -4154,3 +4154,26 @@ mv('ex-side-lateral-raise-front-cable', _SLF,
    props=cla_props(),
    soll={'A': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (7, 18, 92), 'tol': 3}},
          'O': {'ellbogenR': (15, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 138), 'tol': 2}}})
+
+
+# ---------- #3330 Seitheben in Frontheben ----------
+# Dieselbe Bewegung wie #3297: seitlich hoch auf Schulterhöhe (141 cm), waagrecht nach vorn schwenken (Hände 30 cm
+# auseinander), vorn senken, dann derselbe Weg zurück; sechs Wege zu je 1,0 s.
+griffseite.FLAECHE['side-laterals-to-front-raise'] = lfr_flaeche
+_SLT, _SLT_KEYS = lfr_keys()
+mv('ex-side-laterals-to-front-raise', _SLT,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 5-kg-Kurzhanteln neben den Oberschenkeln, '
+    'Ellbogen leicht gebeugt, Handflächen zum Körper.',
+    {'OS': 'Seitlich hoch: Arme zur Seite bis auf Schulterhöhe (141 cm), Handflächen nach unten.',
+     'OV': 'Auf gleicher Höhe nach vorn schwenken, bis die Hände 30 cm auseinander vor den Schultern stehen.',
+     'B': 'Vorn senken bis vor die Oberschenkel.',
+     'PV': 'Vorn wieder hoch bis auf Schulterhöhe.',
+     'PS': 'Auf gleicher Höhe zur Seite schwenken, dann seitlich senken.'},
+    'Rumpf.',
+    'Arme sinken beim Schwenken.'),
+   seq_of(_SLT_KEYS), {'cam': [-2.62, -2.62, 1.30], 'target': [0.0, -0.10, 0.98], 'lens': 32},
+   props=srh_db('L', 0.26, 0.065, 0.045) + srh_db('R', 0.26, 0.065, 0.045),
+   soll={'A': {'ellbogenR': (10, 2), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 85), 'tol': 2}},
+         'OS': {'griffR': {'xyz': (-76, None, 141), 'tol': 2}, 'griffL': {'xyz': (76, None, 141), 'tol': 2}},
+         'OV': {'griffR': {'xyz': (-15, None, 141), 'tol': 2}, 'griffL': {'xyz': (15, None, 141), 'tol': 2}},
+         'B': {'griffR': {'xyz': (-18.5, None, 87), 'tol': 2}, 'ellbogenR': (10, 2)}})
