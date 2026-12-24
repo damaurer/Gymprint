@@ -5594,3 +5594,67 @@ aok_mv('ex-one-half-locust', _H3148,
        seq_of(_H3148_KEYS), {'cam': [-3.0, 0.9, 0.75], 'target': [0.0, 0.1, 0.15], 'lens': 32, 'knoechel': (0.045, 0.02)}, ground='floor',
        props=[G.matte((0.0, 0.1), 'y')],
        soll={'O': {'knieR': (0, 4)}, 'Weg': {'knoechelR': ('A', 'O', (None, None, 25)), 'knoechelL': ('A', 'P', (None, None, 25))}})
+
+
+# ---------- #3149 Einarmiges Hängen ----------
+# Hang im Obergriff; die linke Hand löst sich (1 s) und bleibt 20 cm vor der Stange bereit. Der Körper hängt dann senkrecht unter
+# der rechten Hand, dreht sich langsam 20° um sie und zurück; zum Schluss greift die linke Hand wieder zu.
+H3149_GX, H3149_ROLL = 0.20, 11.0
+
+
+def h3149_pose(s_, dreh):
+    """s_ = 0 beide Hände, 1 nur rechts; dreh = Grad um die Hochachse durch die rechte Hand."""
+    import numpy as np
+    from ablauf_lib import turn
+    from lib import BONES
+    g = np.array([-H3149_GX, 0.0, CF['GC_BAR']])
+    lang = CA['_arm_len']('R') - 2e-5
+    ganz = list(BONES)
+
+    def rumpf(x, z):
+        p = SR['heben'](CX['body']((0.0, 0.0, 1.0), 0.0, head=0.0), [0.0, 0.0, -0.02])
+        for sd in 'LR':
+            p['thigh' + sd] = dir_to('thigh' + sd, [0.0, 0.02, -1.0])
+            p['shin' + sd] = dir_to('shin' + sd, [0.0, 0.05, -1.0])
+            p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.75, -0.65])
+        p = turn(turn(p, ganz, H3149_ROLL * s_, 'y'), ganz, dreh, 'z')
+        S = joint(p, 'upperarmR')
+        return dict(p, dx=p.get('dx', 0.0) + x - S[0], dy=p.get('dy', 0.0) - S[1], dz=p.get('dz', 0.0) + z - S[2])
+    x = -0.172 + (-H3149_GX - 0.015 + 0.172) * s_
+    p = rumpf(x, g[2] - math.sqrt(lang ** 2 - (x - g[0]) ** 2))
+    S = np.array(joint(p, 'upperarmR'))
+    p = aok_arm(p, 'R', g, g - S, (0.0, -1.0, 0.0), (-1.0, 0.2, 0.0))
+    S = np.array(joint(p, 'upperarmL'))
+    stange = np.array([H3149_GX + 0.01, 0.0, CF['GC_BAR']])
+    frei = np.array([H3149_GX - 0.02, -0.20, CF['GC_BAR'] - 0.10])
+    w = 0.5 - 0.5 * math.cos(math.pi * s_)
+    ziel = (1 - w) * stange + w * frei + np.array([0.0, -0.03, 0.05]) * math.sin(math.pi * s_)
+    d = ziel - S
+    if np.linalg.norm(d) > CA['_arm_len']('L') - 2e-4:
+        ziel = S + d / np.linalg.norm(d) * (CA['_arm_len']('L') - 2e-4)
+    p = aok_arm(p, 'L', ziel, (1 - w) * (ziel - S) / np.linalg.norm(ziel - S) + w * np.array([-0.1, 0.1, 1.0]), (0.0, -1.0, 0.0),
+                (1.0, -0.3, -0.3))
+    p['faustL'] = 0.0 if s_ > 0.0 else 1.0
+    return p
+
+
+def h3149_keys():
+    def k(f, n):
+        return 0.5 - 0.5 * math.cos(math.pi * f / n)
+    keys = [(f, 'A' if f == 0 else 'U%d' % f, h3149_pose(k(f, 24), 0.0)) for f in range(0, 24, 4)]
+    keys += [(f, {24: 'H', 72: 'O', 120: 'H2'}.get(f, 'T%d' % f), h3149_pose(1.0, 20.0 * k(f - 24, 48))) for f in range(24, 121, 8)]
+    keys += [(120 + f, 'D%d' % (120 + f), h3149_pose(1.0 - k(f, 24), 0.0)) for f in range(4, 24, 4)]
+    return timed(keys, 144)
+
+
+_H3149, _H3149_KEYS = h3149_keys()
+aok_mv('ex-one-handed-hang', _H3149,
+       ('Hang an der Klimmzugstange im Obergriff schulterbreit, Arme gestreckt, Beine zusammen.',
+        {'H': 'Die linke Hand hat sich gelöst und bleibt 20 cm vor der Stange bereit; der Körper hängt unter der rechten Hand.',
+         'O': 'Hang rechts mit gestrecktem Arm, Schulter leicht nach unten gezogen; der Körper hat sich 20° um die Hand gedreht.',
+         'H2': 'Körper wieder gerade.',
+         'D132': 'Die linke Hand greift nach.'},
+        'Beine zusammen, rechter Arm gestreckt.', 'Schwingen.'),
+       seq_of(_H3149_KEYS), {'cam': [0.0, -4.2, 1.50], 'target': [0.0, 0.0, 1.25], 'lens': 34},
+       props=G.klimmzugstange(0.0),
+       soll={'A': {'ellbogenR': (0, 4)}, 'H': {'ellbogenR': (0, 4)}, 'O': {'ellbogenR': (0, 4)}})
