@@ -4221,3 +4221,31 @@ mv('ex-side-lying-external-rotation', _SLE,
    soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
          'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 48), 'tol': 2}},
          'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3333 Heben mit einer Kurzhantel ----------
+# Eine 10-kg-Kurzhantel quer, beide Hände eng nebeneinander am Griff (Obergriff, Mitten 8 cm auseinander). Arme fast gestreckt
+# (10°) im Viertelkreis von 17° vor der Senkrechten (Hantel frei vor den Oberschenkeln) bis auf Schulterhöhe.
+SDB_GX, SDB_W = 0.042, (17.0, 89.0)
+
+
+def sdb_pose(e):
+    from ablauf_carry import _grip
+    p = srv_arme(srh_stand(), SDB_W[0] + (SDB_W[1] - SDB_W[0]) * round(e, 4), SDB_GX, aussen=0.8)
+    a, b = _grip(p, 'L'), _grip(p, 'R')
+    return dict(p, **{'DB' + c: round((a[i] + b[i]) / 2, 4) for i, c in enumerate('xyz')})
+
+
+griffseite.FLAECHE['single-dumbbell-raise'] = srv_flaeche
+_SDB, _SDB_KEYS = _updown(sdb_pose, 24, 7, 51)
+mv('ex-single-dumbbell-raise', _SDB,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; beide Hände eng nebeneinander im Obergriff am '
+    'Griff einer 10-kg-Kurzhantel, die quer vor den Oberschenkeln hängt; Arme fast gestreckt.',
+    {'O': 'Heben: Arme fast gestreckt vor dem Körper bis auf Schulterhöhe (144 cm); kurz halten.',
+     'D71': 'Langsam senken, bis die Hantel wieder vor den Oberschenkeln ist.'},
+    'Rumpf.',
+    'Schwung.'),
+   seq_of(_SDB_KEYS), {'cam': [-3.35, -1.81, 1.30], 'target': [0.0, -0.25, 1.00], 'lens': 32},
+   props=srh_db_quer('DB', 0.37, 0.09, 0.055),
+   soll={'A': {'ellbogenR': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-4, None, 87), 'tol': 3}},
+         'O': {'ellbogenR': (10, 4), 'ellbogenL': (10, 4), 'rumpf': (0, 3), 'griffR': {'xyz': (-4, None, 144), 'tol': 3}}})

@@ -3642,7 +3642,7 @@
   "motion": "a-single-cone-sprint-drill"
  },
  "ex-single-dumbbell-raise": {
-  "motion": "m-front-raise-one-db"
+  "motion": "a-single-dumbbell-raise"
  },
  "ex-single-glutebridge": {
   "motion": "a-single-glutebridge"
@@ -3741,7 +3741,7 @@
   "motion": "a-sled-pull"
  },
  "ex-sled-reverse-flye": {
-  "motion": "m-sled-reverse-fly"
+  "motion": "a-sled-reverse-flye"
  },
  "ex-sled-row": {
   "motion": "a-sled-row"
@@ -3760,10 +3760,10 @@
   "motion": "m-dead-hang"
  },
  "ex-smith-incline-shoulder-raise": {
-  "motion": "m-smith-incline-protraction"
+  "motion": "a-smith-incline-shoulder-raise"
  },
  "ex-smith-machine-behind-the-back-shrug": {
-  "motion": "m-shrug-smith-behind"
+  "motion": "a-smith-machine-behind-the-back-shrug"
  },
  "ex-smith-machine-bench-press": {
   "motion": "a-smith-machine-bench-press"
@@ -3793,7 +3793,7 @@
   "motion": "a-smith-machine-leg-press"
  },
  "ex-smith-machine-one-arm-upright-row": {
-  "motion": "m-upright-row-smith-one"
+  "motion": "a-smith-machine-one-arm-upright-row"
  },
  "ex-smith-machine-overhead-shoulder-press": {
   "motion": "a-smith-machine-overhead-shoulder-press"
@@ -3817,7 +3817,7 @@
   "motion": "a-smith-machine-stiff-legged-deadlift"
  },
  "ex-smith-machine-upright-row": {
-  "motion": "m-upright-row-smith"
+  "motion": "a-smith-machine-upright-row"
  },
  "ex-smith-single-leg-split-squat": {
   "motion": "a-smith-single-leg-split-squat"
@@ -3988,7 +3988,7 @@
   "motion": "m-curl-stand"
  },
  "ex-standing-dumbbell-straight-arm-front-delt-raise-above-head": {
-  "motion": "m-front-raise-overhead"
+  "motion": "a-standing-dumbbell-straight-arm-front-delt-raise-above-head"
  },
  "ex-standing-dumbbell-triceps-extension": {
   "motion": "m-tri-overhead"
