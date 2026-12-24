@@ -1393,3 +1393,35 @@ mb_mv('ex-toe-touchers', _TTC,
       props=[G.matte((0.0, -0.10), 'y')],
       soll={'A': {'knieR': (2, 4), 'ellbogenR': (0, 8)}, 'O': {'knieR': (2, 4), 'ellbogenR': (0, 8)},
             'Weg': {'hueftR': ('A', 'O', (0, 0, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3221 Rumpfdrehung auf dem Gymnastikball ----------
+# Ball Ø 65 cm, vom Gewicht auf 60 cm Höhe gedrückt (als Kugel Ø 60 cm gezeichnet).
+TRB_R, TRB_H = 0.30, 0.645
+
+
+def trb_pose(w):
+    import numpy as np
+    p = CX['body']((0.0, 0.0, TRB_H), 0.0, head=0.0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.25, -0.37, 0.088), (sx * 0.2, -1.0, 0.6))
+        p['foot' + sd] = dir_to('foot' + sd, [sx * 0.12, -0.98, -0.148])
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        W = [sx * 0.030, S[1] - math.sqrt((mb_lang(sd) - 0.001) ** 2 - (S[0] - sx * 0.030) ** 2 - 0.03 ** 2), S[2] - 0.03]
+        p = aok_arm(p, sd, W, (-sx * 0.03, -1.0, 0.0), (-sx, 0.0, 0.0), (sx * 0.4, 0.0, -1.0), bis=0.0)
+    from ablauf_lib import turn
+    return turn(turn(turn(p, ['spine'], 0.33 * w, 'z'), ['chest'], 0.7 * w, 'z'), [b for b in MO['CF']['UPPER'] if b != 'chest'], w, 'z')
+
+
+_TRB, _TRB_KEYS = timed([(f, {0: 'A', 24: 'L', 48: 'M', 72: 'R'}.get(f, 'K%d' % f), trb_pose(60.0 * math.sin(2 * math.pi * f / 96)))
+                         for f in range(0, 96, 4)], 96)
+mb_mv('ex-torso-rotation', _TRB,
+      ('Aufrechter Sitz auf dem Gymnastikball, Füße 50 cm auseinander; Arme gestreckt vor der Brust, Hände zusammen.',
+       {'L': 'Oberkörper und Arme 60° nach links gedreht.',
+        'M': 'Zurück durch die Mitte.',
+        'R': 'Oberkörper und Arme 60° nach rechts gedreht.'},
+       'Becken auf dem Ball, Füße, Ball.', 'Ball rollt.'),
+      seq_of(_TRB_KEYS), {'cam': [-0.9, -2.7, 2.05], 'target': [0.0, -0.05, 0.68], 'lens': 32},
+      props=[{'t': 'ball', 'r': TRB_R, 'loc': [0.0, 0.03, TRB_R], 'color': '#3B4A6B'}],
+      soll={'A': {'rumpf': (0, 3), 'ellbogenR': (5, 8)}, 'Weg': {'hueftR': ('L', 'R', (0, 0, 0))}})
