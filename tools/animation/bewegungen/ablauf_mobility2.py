@@ -497,3 +497,57 @@ mb_mv('ex-standing-toe-touches', _STT,
        'Knie gestreckt, Füße.', 'Ruck.'),
       seq_of(_STT_KEYS), mb_profil(0.90, 0.0, 0.85),
       soll={'A': {'knieR': (4, 6), 'rumpf': (0, 3)}, 'O': {'knieR': (4, 6), 'knieL': (4, 6), 'ellbogenR': (0, 8)}})
+
+
+# ---------- Gemeinsame Helfer: Sitz, Bauch- und Seitenlage ----------
+def mb_ellbogen(p, sd, E, v, flaeche):
+    """Oberarm in Richtung E, Unterarm von dort in Richtung v (Hand in Verlängerung), Handfläche nach flaeche."""
+    import armdrehung as A
+    import numpy as np
+    S = np.array(joint(p, 'upperarm' + sd))
+    u, v = A._norm(np.array(E, float) - S), A._norm(np.array(v, float))
+    ziel = S + CX['_blen']('upperarm' + sd) * u + CX['_blen']('forearm' + sd) * v
+    return aok_arm(p, sd, ziel, v, flaeche, u, bis=0.0)
+
+
+def mb_bein_lang(p, sd, d, pole, luft=3e-4, fuss=0.0):
+    """Gestrecktes Bein in Richtung d, Kniescheibe nach pole."""
+    import armdrehung as A
+    import numpy as np
+    L = CX['_blen']('thigh' + sd) + CX['_blen']('shin' + sd) - luft
+    return aok_bein(p, sd, np.array(joint(p, 'thigh' + sd)) + L * A._norm(np.array(d, float)), pole, fuss)
+
+
+def mb_sitzbein(p, sd, x, fuss=0.0, z=0.075):
+    """Bein lang am Boden nach vorn, Sprunggelenk bei x."""
+    H = joint(p, 'thigh' + sd)
+    L = CX['_blen']('thigh' + sd) + CX['_blen']('shin' + sd) - 3e-4
+    return aok_bein(p, sd, [x, H[1] - math.sqrt(L * L - (x - H[0]) ** 2 - (H[2] - z) ** 2), z], (0.0, 0.0, 1.0), fuss)
+
+
+# ---------- #3195 Wadendehnung im Sitzen durch Anziehen der Zehen ----------
+SCD_LEAN = -32.0
+
+
+def scd_pose(e):
+    e = round(e, 4)
+    p = CX['body']((0.0, 0.0, 0.10), SCD_LEAN, head=4.0)
+    p = mb_sitzbein(p, 'R', -0.10, 10.0 - 30.0 * e)
+    p = aok_bein(p, 'L', (0.12, -0.50, 0.088), (0.0, -0.3, 1.0))
+    p['footL'] = dir_to('footL', SOHLE)
+    for sd, sx in (('L', 1), ('R', -1)):          # Hände flach hinter dem Gesäß, Ellbogen fast gestreckt
+        S = joint(p, 'upperarm' + sd)
+        y = S[1] + math.sqrt((mb_lang(sd) - 0.004) ** 2 - (S[2] - 0.045) ** 2 - 0.05 ** 2)
+        p = aok_arm(p, sd, (S[0] + sx * 0.05, y, 0.045), (sx * 0.75, 0.65, -0.12), (0.0, 0.0, -1.0), (sx * 0.4, 1.0, 0.0), bis=0.0)
+    return p
+
+
+_SCD, _SCD_KEYS = mob_halten(scd_pose)
+mb_mv('ex-sitting-calf-stretch-dorsiflexion', _SCD,
+      ('Sitz auf der Matte, linkes Knie aufgestellt, rechtes Bein gestreckt, Fuß locker; Hände hinter dem Gesäß aufgestützt.',
+       {'O': 'Die rechten Zehen ziehen aktiv zum Körper; halten, leichte Dehnung in der Wade.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Rechtes Knie gestreckt am Boden, Rumpf.', 'Knie beugt.'),
+      seq_of(_SCD_KEYS), {'cam': [-2.9, -0.35, 0.55], 'target': [0.0, -0.35, 0.36], 'lens': 34, 'knoechel': (0.07, 0.03)},
+      props=[G.matte((0.0, -0.40), 'y')],
+      soll={'A': {'knieR': (2, 4), 'ellbogenR': (20, 8)}, 'O': {'knieR': (2, 4)}, 'Weg': {'knieR': ('A', 'O', (0, 0, 0))}})
