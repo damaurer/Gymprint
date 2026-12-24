@@ -1220,3 +1220,61 @@ aok_mv('ex-brachialis-smr', _BRS,
        props=[G.matte((0.0, -0.15), 'y')] + blr_props(),
        soll={'A': {'ellbogenR': (90, 12)}, 'O': {'ellbogenR': (90, 12)},
              'Weg': {'schulterR': ('A', 'O', (30, None, 0)), 'knieR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3054 Brezel-Dehnung ----------
+# Rechte Seitlage. Linkes Knie vor dem Körper auf Hüfthöhe am Boden, die rechte Hand hält es; rechtes Knie gebeugt, der
+# Fuß hinter dem Gesäß in der linken Hand. Der Oberkörper dreht nach links hinten, bis die Brust fast zur Decke zeigt.
+BRZ_DREH = (0.0, 72.0)
+BRZ_BOGEN = ['spine', 'chest', 'upperchest', 'neck', 'head'] + [b + sd for sd in 'LR' for b in ('clav', 'upperarm', 'forearm', 'hand')]
+
+
+def brz_pose(e):
+    import numpy as np
+    from ablauf_lib import turn, turn_about
+    from lib import tilt
+    e = round(e, 4)
+    p = dict(tilt(CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0), gy=-90.0), dx=0.0, dy=0.0, dz=0.0)
+    w = BRZ_DREH[0] + (BRZ_DREH[1] - BRZ_DREH[0]) * e
+    p = turn_about(p, ['root'], [-1.0, 0, 0], 14.0 * e)
+    for i, b in enumerate(['spine', 'chest']):
+        p = turn_about(p, [b], [-1.0, 0, 0], 14.0 * e + (w - 14.0 * e) * (i + 1) / 3)
+    p = turn_about(p, CF['UPPER'][1:], [-1.0, 0, 0], w)
+    p = turn_about(p, ['neck'], [-1.0, 0, 0], 4.0 * e)
+    p = turn_about(p, ['head'], [-1.0, 0, 0], 8.0 * e)
+    p['dz'] = 0.115 - joint(p, 'thighR')[2]
+
+    def neig(a):
+        return turn(p, BRZ_BOGEN, a, 'y')
+    a = _bis(lambda a: min(joint(neig(a), 'upperarm' + sd)[2] for sd in 'LR') - 0.115, -35.0, 35.0)
+    p = neig(a)
+    p = turn(p, ['neck', 'head'], -12.0 * (1 - e) - a * e, 'y')
+    H = np.array(joint(p, 'thighL'))
+    p = aok_bein(p, 'L', H + np.array([0.40, -0.405, 0.075 - H[2]]), (-1.0, -1.0, -0.4))
+    H = np.array(joint(p, 'thighR'))
+    a = math.radians(24.0)
+    K = H + 0.449 * np.array([math.cos(a), math.sin(a), -0.10])
+    b = math.radians(172.0)
+    F = K + 0.401 * np.array([math.cos(b) * 0.96, math.sin(b), 0.24 - 0.06 * e])
+    p = aok_bein(p, 'R', F, K - H, 60.0)
+    f0, f1 = (np.array(x) for x in fk(p, ROOT0)['footR'])
+    f = (f1 - f0) / np.linalg.norm(f1 - f0)
+    g = f0 + 0.35 * (f1 - f0) + np.array([0.0, 0.045, 0.0])
+    p = aok_arm(p, 'L', g, (0.35, -0.2, -1.0), (0.2, -1.0, 0.0), (0.2, 1.0, 0.3))
+    p['faustL'] = 0.6
+    K, F = np.array(joint(p, 'shinL')), np.array(joint(p, 'footL'))
+    p = aok_arm(p, 'R', K + np.array([0.01, 0.0, 0.085]), (0.75, -0.65, -0.1), (0.0, 0.0, -1.0), (-0.3, -0.6, 0.6), bis=0.45)
+    return p
+
+
+_BRZ, _BRZ_KEYS = mob_halten(brz_pose)
+aok_mv('ex-bretzel-stretch', _BRZ,
+       ('Rechte Seitlage auf der Matte; linkes Knie 90° vor dem Körper auf Hüfthöhe am Boden, rechte Hand darauf; rechtes '
+        'Knie gebeugt, Fuß hinter dem Gesäß in der linken Hand.',
+        {'U21': 'Der Oberkörper dreht nach links hinten auf, der Kopf folgt.',
+         'O': 'Oberkörper fast offen zur Decke, linke Schulter 22 cm über dem Boden; halten, Dehnung im Brustkorb und vorn am rechten Oberschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Linkes Knie am Boden.', 'Linkes Knie hebt ab.'),
+       seq_of(_BRZ_KEYS),
+       {'cam': [0.0, -0.75, 2.90], 'target': [0.0, -0.05, 0.10], 'lens': 40, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.10), 'x')], soll={'A': {'knieL': (90, 6)}, 'O': {'knieL': (90, 6)}})
