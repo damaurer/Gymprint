@@ -13,11 +13,11 @@ Seite drücken, Rumpf neigt sich etwas zur Gegenseite.
 
 ## Ausgangsposition
 
-Stand; rechte Kettlebell im Rack, Handfläche nach innen; Blick nach rechts oben.
+Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; rechte Kettlebell 16 kg im Rack (Griff 141 cm), Handfläche nach innen; linke Hand locker; Kopf 30° nach rechts gedreht, Blick nach rechts oben.
 
 ## Ablauf (eine Wiederholung je Seite 3,2 s)
 
-1. **Drücken (0,0–1,2 s):** Faust nach oben und 30° zur Seite bis 200 cm, 50 cm rechts; Rumpf neigt 10° nach links.
+1. **Drücken (0,0–1,2 s):** Faust nach oben und 30° zur Seite, bis der Arm gestreckt 30° von der Senkrechten steht: 197 cm, 41 cm rechts der Mitte (mit Schultergelenk 144 cm und Armlänge 61 cm geht es nicht höher); Oberkörper neigt sich um das Becken 10° nach links.
 2. **Oben (1,2–1,5 s).**
 3. **Zurück (1,5–3,2 s).**
 
@@ -25,7 +25,7 @@ Stand; rechte Kettlebell im Rack, Handfläche nach innen; Blick nach rechts oben
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Faust | 140 cm | 200 cm, 50 cm rechts | schräg nach außen oben |
+| Faust | 141 cm | 197 cm, 41 cm rechts | schräg nach außen oben |
 
 ## Bleibt ruhig
 

@@ -3252,3 +3252,50 @@ mv('ex-ohp', _OHP2,
    props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')),
    soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
+
+
+# ---------- #3394 Einarmiges Kettlebell-Drücken zur Seite ----------
+# Stand wie #3380 (kbp_rack): rechte Kettlebell 16 kg im Rack, linke Hand hängt. Kopf 30° nach rechts gedreht und 15°
+# gehoben (Blick zur Kettlebell). Drücken wie kbp (Kugel dreht außen um den Unterarm nach hinten), aber der Griff geht
+# schräg nach außen: oben Arm gestreckt 30° von der Senkrechten zur Seite. Gleichzeitig neigt sich der Oberkörper um
+# das Becken 10° nach links (Becken bleibt ruhig). 1,2 s hoch, 0,3 s oben, 1,7 s zurück.
+KMS_TILT, KMS_OUT = 10.0, 0.30
+KMS_TORSO = ['spine', 'chest', 'upperchest', 'neck', 'head']
+
+
+def kms_body(f):
+    from ablauf_lib import turn
+    p = turn(OL['st_body'](AKP_KNEE, 0.0, AKP_X, AKP_OUT), KMS_TORSO, KMS_TILT * f, 'y')
+    return turn(turn(p, ['head'], -30.0, 'z'), ['head'], -15.0, 'x')
+
+
+def kms_up(f, u):
+    return OL['kb_up_arm'](OL['kb_rack_arm'](kms_body(f), 'R'), 'R', u, out=0.03 + (KMS_OUT - 0.03) * f)
+
+
+def kms_keys():
+    R = OL['kb_rack_arm'](kms_body(0.0), 'R')
+    M1, M2, O = kms_up(0.2, 0.15), kms_up(0.5, 0.35), kms_up(1.0, 0.70)
+    X = OL['lerp_pose'](R, M1, 0.5)
+    X['KBRx'] -= OL['KP_SWING']
+    return [(0, 'R', R), (7, 'X', X), (14, 'M', M1), (21, 'N', M2), (29, 'O', O), (36, 'O2', O),
+            (50, 'P', M2), (62, 'Q', M1), (70, 'Y', X)]
+
+
+_KMS, _KMS_KEYS = timed(kms_keys(), 77)
+mv('ex-one-arm-kettlebell-military-press-to-the-side', _KMS,
+   ('Stand hüftbreit (Sprunggelenke 30 cm auseinander, Fußspitzen 15° außen), Knie 4°; rechte Kettlebell 16 kg im '
+    'Rack: Griff 141 cm vor dem Schlüsselbein, Handfläche nach innen, Kugel außen auf dem Unterarm; linke Hand locker; '
+    'Kopf 30° nach rechts gedreht, Blick schräg nach oben.',
+    {'X': 'Der Ellbogen löst sich von den Rippen und schwenkt nach außen, die Kugel dreht außen um den Unterarm.',
+     'N': 'Die Faust steigt schräg nach außen oben, der Oberkörper beginnt sich nach links zu neigen.',
+     'O': 'Arm gestreckt 30° von der Senkrechten zur Seite: Griff 197 cm, 41 cm rechts der Mitte; Oberkörper 10° '
+          'nach links geneigt, Becken ruhig.',
+     'P': 'Langsam denselben Weg zurück ins Rack (1,7 s), der Oberkörper richtet sich auf.'},
+    'Becken, Beine, linke Hand, Blickrichtung.',
+    'Ellbogen bleibt oben gebeugt; Becken schiebt zur Seite.'),
+   seq_of(_KMS_KEYS),
+   {'cam': [-0.3, -3.6, 1.50], 'target': [-0.12, 0.0, 1.25], 'lens': 32},
+   props=OL['kb_rack_props']('R', OL['KB_YELLOW']),
+   soll={'R': {'griffR': {'xyz': (None, None, 141), 'tol': 3}},
+         'O': {'ellbogenR': (0, 4), 'griffR': {'xyz': (None, None, 197), 'tol': 3}}})
