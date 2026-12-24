@@ -7537,3 +7537,45 @@ aok_mv('ex-side-lying-floor-stretch', _H3188,
        props=[G.matte((0.0, 0.0), 'x')],
        soll={'A': {'knieR': (0, 5), 'knieL': (0, 5)}, 'O': {'knieR': (0, 5), 'knieL': (0, 5), 'ellbogenR': (15, 12)},
              'Weg': {'hueftL': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3189 Leistendehnung in Seitlage ----------
+# Linke Seitlage, der Kopf liegt auf dem gestreckten linken Arm. Das rechte Bein hebt sich gestreckt vom linken bis 90°; die
+# rechte Hand gleitet dabei außen am Bein vom Oberschenkel bis unter das Knie. Weiter hinauf an die Wade reicht der Arm in
+# Seitlage erst ab diesem Winkel.
+H3189_HAND = (0.16, 0.50)                         # Hand am Bein ab der Hüfte (m)
+
+
+def h3189_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = SR['dls_body']()
+    H = np.array(joint(p, 'thighL'))
+    p = aok_bein(p, 'L', H + np.array([-math.sqrt(CBS_BEIN_L ** 2 - 0.05 ** 2 - (H[2] - 0.075) ** 2), -0.05, 0.075 - H[2]]),
+                 (0.0, -1.0, 0.0), 35.0)
+    H = np.array(joint(p, 'thighR'))
+    w = math.radians(-5.5 + 95.5 * e)
+    d = np.array([-math.cos(w), -0.05, math.sin(w)])
+    d /= np.linalg.norm(d)
+    p = aok_bein(p, 'R', H + WDW_BEIN * d, (0.8 * e, -1.0 + 0.4 * e, 0.0), 35.0 - 15.0 * e)
+    n = np.array([math.sin(w), 0.0, math.cos(w)])                       # Außenseite des Beins
+    r = H3189_HAND[0] + (H3189_HAND[1] - H3189_HAND[0]) * e
+    seite = np.array([0.0, -1.0, 0.0])
+    nn = n + 0.6 * e * seite
+    nn /= np.linalg.norm(nn)
+    p = aok_arm(p, 'R', H + r * d + (0.095 - 0.030 * e) * nn, d + 0.5 * e * np.array([0.0, 1.0, 0.0]), -nn, (0.2, 0.5 - 1.2 * e, 1.0 - 1.4 * e))
+    p['faustR'] = round(0.15 + 0.35 * e, 3)
+    return p
+
+
+_H3189, _H3189_KEYS = mob_halten(h3189_pose)
+aok_mv('ex-side-lying-groin-stretch', _H3189,
+       ('Linke Seitlage auf der Matte, der Kopf liegt auf dem gestreckten linken Arm; beide Beine lang aufeinander, rechte Hand '
+        'auf dem Oberschenkel.',
+        {'U18': 'Das rechte Bein hebt sich gestreckt zur Seite, die rechte Hand gleitet am Bein entlang.',
+         'O': 'Das Bein steht senkrecht, die Hand hält es unter dem Knie; halten, Dehnung innen am rechten Oberschenkel.',
+         'D132': 'Bein langsam senken.'},
+        'Rumpf, Kopf auf dem Arm.', 'Rumpf rollt.'),
+       seq_of(_H3189_KEYS), {'cam': [-0.3, -3.3, 0.60], 'target': [0.0, 0.0, 0.50], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, 0.0), 'x')],
+       soll={'A': {'knieR': (0, 4)}, 'O': {'knieR': (0, 4)}, 'Weg': {'schulterR': ('A', 'O', (0, 0, 0))}})

@@ -4,7 +4,7 @@ Slug `ex-side-lying-groin-stretch` · Side Lying Groin Stretch · Muster `mobili
 
 ## Kurzbild
 
-Leistendehnung in Seitlage: Seitlage, oberes Bein gestreckt hoch, Hand hält es an der Wade.
+Leistendehnung in Seitlage: Seitlage, oberes Bein gestreckt hoch, Hand hält es knapp unter dem Knie.
 
 ## Gerät und Aufbau
 
@@ -16,7 +16,7 @@ Seitlage links, Kopf auf dem Arm.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 
-1. **Einnehmen (0,0–1,5 s):** rechtes Bein gestreckt seitlich hoch bis 70°, rechte Hand an der Wade.
+1. **Einnehmen (0,0–1,5 s):** rechtes Bein gestreckt seitlich hoch, bis es senkrecht steht (90°); die rechte Hand gleitet am Bein mit und hält es knapp unter dem Knie. Bei 70° reicht der Arm in Seitlage nicht so weit.
 2. **Halten (1,5–5,0 s):** Dehnung innen rechts.
 3. **Lösen (5,0–6,0 s):** langsam zurück in die Ausgangsposition.
 
@@ -24,7 +24,7 @@ Seitlage links, Kopf auf dem Arm.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Rechter Fuß | auf dem linken | 90 cm über der Matte | Viertelkreis |
+| Rechtes Sprunggelenk | auf dem linken | 110 cm über der Matte | Viertelkreis |
 
 ## Bleibt ruhig
 
