@@ -7239,3 +7239,23 @@ aok_mv('ex-seated-overhead-stretch', _H3179,
        seq_of(_H3179_KEYS), {'cam': [-3.2, -1.2, 1.20], 'target': [0.0, -0.10, 0.80], 'lens': 38},
        props=G.stuhl_vorn((0.0, 0.17)),
        soll={'A': {'rumpf': (2, 3)}, 'O': {'rumpf': (2, 3), 'schultern_quer': (0, 2)}})
+
+
+# ---------- #3180 Schulterstreckungs-Dehnung im Sitzen ----------
+# Wie #3170, aber die Hände liegen schulterbreit 30 cm hinter dem Gesäß und die Hüfte rutscht 20 statt 15 cm vor.
+def h3180_pose(e):
+    return h3170_pose(e * 0.20 / 0.15, hinten=0.40, breit=0.0, brust=6.0)
+
+
+_H3180, _H3180_KEYS = mob_halten(h3180_pose)
+aok_mv('ex-seated-shoulder-extension-stretch', _H3180,
+       ('Sitz auf der Matte, Knie gebeugt, Füße flach; Hände 30 cm hinter dem Gesäß schulterbreit am Boden, Finger nach '
+        'hinten, Arme gestreckt.',
+        {'U21': 'Die Hüfte rutscht nach vorn, die Schultern sinken nach hinten unten.',
+         'O': 'Hüfte 20 cm weiter vorn, Arme gestreckt weit hinter dem Körper; halten, Dehnung vorn an den Schultern.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Hände am Boden, Arme gestreckt, Füße.', 'Ellbogen beugen.'),
+       seq_of(_H3180_KEYS), {'cam': [-2.9, 0.0, 0.50], 'target': [0.0, -0.10, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.10), 'y')],
+       soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)}, 'O': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)},
+             'Weg': {'hueftR': ('A', 'O', (0, 20, 0)), 'knoechelR': ('A', 'O', (0, 0, 0)), 'griffR': ('A', 'O', (0, 0, 0))}})
