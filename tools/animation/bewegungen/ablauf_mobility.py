@@ -4180,3 +4180,90 @@ aok_mv('ex-isometric-neck-exercise-sides', _H3118,
        soll={'A': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}, 'O': {'rumpf': (0, 3), 'schultern_quer': (0, 2)}})
 M['a-isometric-neck-exercise-sides'].update(cam=[0.0, -3.2, 1.60], target=[0.0, 0.0, 1.36], lens=78)
 
+
+# ---------- #3119 Dehnung von Tractus und Gesäß ----------
+# Rückenlage, linkes Bein gestreckt. Das rechte Bein kippt gestreckt quer nach links, bis der Fuß 40 cm links der Mitte steht. Der
+# Gurt liegt um die rechte Sohle, beide Enden in der linken Hand; er bleibt gleich lang, die Hand zieht nach außen.
+def h3119_koerper(e):
+    p = KF['supine'](0.0)
+    lang = {sd: CX['_blen']('thigh' + sd) + CX['_blen']('shin' + sd) - 1e-4 for sd in 'LR'}
+    H = joint(p, 'thighL')
+    p = aok_bein(p, 'L', [H[0], H[1] - math.sqrt(lang['L'] ** 2 - (H[2] - 0.09) ** 2), 0.09], (0.0, 0.0, 1.0), 8.0)
+    H = joint(p, 'thighR')
+    w = math.asin((0.40 - H[0]) / lang['R']) * e
+    a = math.radians(70.0)
+    d = (math.sin(w), -math.cos(w) * math.cos(a), math.cos(w) * math.sin(a))
+    k = (-math.sin(w) * math.sin(a) * 0.0, math.sin(a), math.cos(a))
+    p = aok_bein(p, 'R', [H[i] + lang['R'] * d[i] for i in range(3)], k, 2.0)
+    S = joint(p, 'upperarmR')
+    return aok_arm(p, 'R', (S[0] - 0.57, S[1] - 0.02, 0.035), (-1.0, 0.0, -0.02), (0.0, 0.0, 1.0), (-0.2, 0.5, -0.1))
+
+
+def h3119_hand(w):
+    """Weg der linken Hand: 0 über der Brust links, 1 außen neben der Schulter tief."""
+    return [0.20 + 0.42 * w, H3119_Y - 0.12 + 0.10 * w, 0.42 - 0.26 * w]
+
+
+H3119_Y = joint(KF['supine'](0.0), 'upperarmL')[1]
+
+
+def h3119_gurt(p, sd):
+    from ablauf_lib import carried
+    return carried(p, 'footR', H3102_SOHLE[sd])
+
+
+H3119_L = math.dist(h3119_gurt(h3119_koerper(0.0), 'L'), h3119_hand(0.0))
+
+
+def h3119_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = h3119_koerper(e)
+    g = h3119_gurt(p, 'L')
+    w = 0.0 if e == 0 else min((k / 400 for k in range(0, 521)), key=lambda k: abs(math.dist(g, h3119_hand(k)) - H3119_L))
+    z = np.array(h3119_hand(w))
+    d = np.array(g) - z
+    d /= np.linalg.norm(d)
+
+    # Faust erst in Zugrichtung, am Umkehrpunkt in Verlängerung des Unterarms mit der Handfläche zum Zug des Gurts
+    h = (1 - e) * np.array([-0.35, -0.10, 0.93]) + e * np.array([0.95, -0.25, 0.10])
+    f = (1 - e) * np.array([-0.93, -0.35, -0.35]) + e * d
+
+    def arm(tief):
+        return aok_arm(p, 'L', z, h, f, (1.0, 0.3, tief))
+    tief = -0.5
+    while joint(arm(tief), 'forearmL')[2] < 0.075 and tief < 2.0:             # Ellbogen nie in den Boden
+        tief += 0.05
+    p = arm(tief)
+    p['faustL'] = 1.0
+    for sd in 'LR':
+        for i, c in enumerate('xyz'):
+            p['S' + sd + c] = round(float(h3119_gurt(p, sd)[i]), 4)
+    return p
+
+
+def h3119_props():
+    h0, u, q = griffseite._griffachse('L')
+    from lib import _skeleton
+    m = h0 + 0.45 * (_skeleton()['handL']['tail'] - h0)
+
+    def hand(x):
+        return on('handL', [float(v) for v in m + x * q])
+    return [G.rohr(hand(-0.048), hand(0.048), 0.013, '#C2410C'),
+            dict(G.rohr(hand(-0.012), 'p:SL', 0.008, '#C2410C'), frei=True),
+            dict(G.rohr(hand(0.012), 'p:SR', 0.008, '#C2410C'), frei=True),
+            dict(G.rohr('p:SL', 'p:SR', 0.008, '#C2410C'), frei=True)]
+
+
+_H3119, _H3119_KEYS = aok_halten(h3119_pose)
+aok_mv('ex-it-band-and-glute-stretch', _H3119,
+       ('Rückenlage auf der Matte, linkes Bein gestreckt; rechtes Bein gestreckt auf 70°, Gurt um die Sohle, beide Enden in der '
+        'linken Hand, rechter Arm seitlich am Boden.',
+        {'U18': 'Die linke Hand zieht den Gurt nach außen, das rechte Bein kippt gestreckt quer über den Körper.',
+         'O': 'Rechter Fuß 40 cm links der Mitte; halten, Dehnung außen an Hüfte und Oberschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Schultern und linkes Bein am Boden.', 'Rechte Schulter hebt.'),
+       seq_of(_H3119_KEYS), {'cam': [-0.35, -1.75, 2.65], 'target': [0.10, -0.30, 0.20], 'lens': 32},
+       ground='clamp', props=[G.matte((0.0, 0.0), 'y')] + h3119_props(),
+       soll={'A': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (70, 5)}, 'O': {'knieR': (0, 3), 'knieL': (0, 3)}})
+
