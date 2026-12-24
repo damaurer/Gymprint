@@ -3322,3 +3322,89 @@ aok_mv('ex-hamstring-smr', _H3101,
        props=[G.matte((0.0, -0.20), laengs='y')] + csm_rolle(), ground='clamp',
        soll={'A': {'ellbogenR': (0, 4), 'knieR': (0, 4)}, 'O': {'ellbogenR': (0, 4), 'knieR': (0, 4)},
              'Weg': {'hueftR': ('A', 'O', (0, -50, None))}})
+
+
+# ---------- #3102 Dehnung der Oberschenkelrückseite ----------
+# Rückenlage, Gurt um den rechten Fußballen, je ein Ende um eine Hand gewickelt. Das gestreckte rechte Bein steigt vom Boden auf 80°;
+# der Gurt bleibt gleich lang und gespannt, dafür ziehen die Hände von der Hüfte zur Brust, die Ellbogen gehen zum Boden.
+H3102_SOHLE = {'L': (-0.045, -0.115, -0.004), 'R': (-0.135, -0.115, -0.004)}     # Gurt am Fußballen, Ruhepose
+
+
+def h3102_koerper(e):
+    p = KF['supine'](0.0)
+    lang = {sd: CX['_blen']('thigh' + sd) + CX['_blen']('shin' + sd) - 1e-4 for sd in 'LR'}
+    H = joint(p, 'thighL')
+    p = aok_bein(p, 'L', [H[0], H[1] - math.sqrt(lang['L'] ** 2 - (H[2] - 0.09) ** 2), 0.09], (0.0, 0.0, 1.0), 8.0)
+    H = joint(p, 'thighR')
+    a0 = math.asin((0.09 - H[2]) / lang['R'])
+    a = a0 + (math.radians(80.0) - a0) * e
+    return aok_bein(p, 'R', [H[0], H[1] - lang['R'] * math.cos(a), H[2] + lang['R'] * math.sin(a)],
+                    (0.0, math.sin(a), math.cos(a)), 2.0)
+
+
+def h3102_gurt(p, sd):
+    from ablauf_lib import carried
+    return carried(p, 'footR', H3102_SOHLE[sd])
+
+
+def h3102_hand(w, sx):
+    """Weg der Hand: 0 neben der Hüfte, 1 neben der Brust tief."""
+    b = math.sin(math.pi * w)
+    return [sx * (0.16 + 0.14 * w), -0.50 + 0.42 * w, 0.27 - 0.08 * w + 0.06 * b]
+
+
+H3102_L = {sd: math.dist(h3102_gurt(h3102_koerper(0.0), sd), h3102_hand(0.0, sx)) for sd, sx in (('L', 1), ('R', -1))}
+
+
+def h3102_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    p = h3102_koerper(e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        g = h3102_gurt(p, sd)
+
+        def frei(w):
+            return math.dist(g, h3102_hand(w, sx)) - H3102_L[sd]
+        w = 0.0 if e == 0 else min((k / 200 for k in range(0, 261)), key=lambda k: abs(frei(k)))
+        z = np.array(h3102_hand(w, sx))
+        S = np.array(joint(p, 'upperarm' + sd))
+        d = np.array(g) - z
+        d /= np.linalg.norm(d)
+        # Handrücken-Verlauf: Finger zum Zug hin, quer dazu die Faust mit dem aufgewickelten Ende
+        def arm(tief):                             # Ellbogen nach außen unten, aber nie in den Boden
+            return aok_arm(p, sd, z, d + np.array([0.0, 0.0, 0.10]), [-sx * (1.0 - 0.5 * w), 0.45 * w, -0.6 * (1.0 - w)],
+                           (sx * 1.0, 0.0, tief))
+        if joint(arm(-1.2), 'forearm' + sd)[2] > 0.06:
+            p = arm(-1.2)
+        else:
+            p = arm(_bis(lambda x: joint(arm(x), 'forearm' + sd)[2] - 0.06, -1.2, 2.0))
+        p['faust' + sd] = 1.0
+        for i, c in enumerate('xyz'):
+            p['S' + sd + c] = round(float(g[i]), 4)
+    return p
+
+
+def h3102_props():
+    out = []
+    for sd in 'LR':
+        h0, u, q = griffseite._griffachse(sd)
+        from lib import _skeleton
+        m = h0 + 0.45 * (_skeleton()['hand' + sd]['tail'] - h0)
+        out.append(G.rohr(on('hand' + sd, [float(v) for v in m - 0.048 * q]), on('hand' + sd, [float(v) for v in m + 0.048 * q]),
+                          0.013, '#C2410C'))
+        out.append(dict(G.rohr(on('hand' + sd, [float(v) for v in m]), 'p:S' + sd, 0.008, '#C2410C'), frei=True))
+    out.append(dict(G.rohr('p:SL', 'p:SR', 0.008, '#C2410C'), frei=True))
+    return out
+
+
+_H3102, _H3102_KEYS = aok_halten(h3102_pose)
+aok_mv('ex-hamstring-stretch', _H3102,
+       ('Rückenlage auf der Matte, beide Beine gestreckt; Gurt um den rechten Fußballen, die Enden um beide Hände gewickelt, '
+        'Hände neben der Hüfte.',
+        {'U18': 'Die Hände ziehen den Gurt zur Brust, das rechte Bein steigt gestreckt.',
+         'O': 'Rechtes Bein gestreckt auf 80°; halten, Dehnung hinten im Oberschenkel.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Linkes Bein und Becken am Boden.', 'Knie beugt; Kopf hebt.'),
+       seq_of(_H3102_KEYS), {'cam': [-3.3, -0.5, 0.60], 'target': [0.0, -0.05, 0.42], 'lens': 32},
+       ground='clamp', props=[G.matte((0.0, 0.0), 'y')] + h3102_props(),
+       soll={'A': {'knieR': (0, 3), 'knieL': (0, 3)}, 'O': {'knieR': (0, 3), 'knieL': (0, 3), 'huefteR': (80, 5)}})
