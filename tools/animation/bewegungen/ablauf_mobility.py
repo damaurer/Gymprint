@@ -780,3 +780,91 @@ mv('ex-backward-arm-circles', _BAC,
    seq_of(_BAC_KEYS), {'cam': [-2.5, -2.5, 1.40], 'target': [0.0, 0.0, 1.10], 'lens': 32},
    soll={'A': {'ellbogenR': (0, 3), 'ellbogenL': (0, 3), 'rumpf': (0, 3)},
          'K120': {'griffR': {'xyz': (-73, None, 166), 'tol': 5}}, 'K132': {'ellbogenR': (0, 3)}})
+
+
+# ---------- #3047 Balance-Board ----------
+# Rundes Brett Ø 40 cm, 2 cm dick, auf einer Halbkugel Ø 15 cm, 6 cm hoch (baelle-rollen.md). Füße 22 cm, Knie 15°.
+# Anfang: die linke Kante liegt auf; aufrichten, 4,5 s ausgleichen (bis 5° nach links und rechts), wieder ablegen. Die
+# Halbkugel rollt, ohne zu rutschen.
+BBO_R = (0.075 ** 2 + 0.06 ** 2) / 0.12          # Kugelhalbmesser der 6 cm hohen Kappe Ø 15 cm
+BBO_RAND, BBO_X, BBO_Y = 0.20, 0.11, 0.055       # Brettrand, Füße links und rechts, Sprunggelenk hinter der Brettmitte
+BBO_N = 12                                       # Scheiben, aus denen die Halbkugel besteht
+
+
+def bbo_kante():
+    """Kippwinkel, bei dem die Unterkante des Bretts den Boden berührt."""
+    lo, hi = 5.0, 30.0
+    for _ in range(40):
+        a = math.radians((lo + hi) / 2)
+        if BBO_R + (0.06 - BBO_R) * math.cos(a) - BBO_RAND * math.sin(a) > 0.0:
+            lo = math.degrees(a)
+        else:
+            hi = math.degrees(a)
+    return lo
+
+
+BBO_AUF = bbo_kante()
+
+
+def bbo_punkt(a, x, h):
+    """Punkt des Bretts (x nach links, h über dem tiefsten Punkt der Kugel) beim Kippwinkel a (links tiefer positiv)."""
+    r = math.radians(a)
+    return [BBO_R * r + x * math.cos(r) + (h - BBO_R) * math.sin(r), BBO_R + (h - BBO_R) * math.cos(r) - x * math.sin(r)]
+
+
+def bbo_pose(a):
+    import messung
+    from ablauf_lib import ankle_to, body, turn
+    tief = 'L' if a >= 0 else 'R'
+    knie = max(4.0, 15.0 - 1.3 * abs(a))
+    lo, hi = 0.75, 1.10
+    for _ in range(40):
+        z = (lo + hi) / 2
+        p = body((BBO_R * math.radians(a), 0.0, z), 0.0, head=0.0)
+        for sd, sx in (('L', 1), ('R', -1)):
+            x, h = bbo_punkt(a, sx * BBO_X, 0.08 + 0.088)
+            p = ankle_to(p, sd, [x, BBO_Y, h], pole=(0.0, -1.0, 0.0))
+            p['foot' + sd] = dir_to('foot' + sd, [0.0, -math.cos(math.radians(8.5)), -math.sin(math.radians(8.5))])
+            p = turn(p, ['foot' + sd], a, 'y')
+        if messung.winkel(p, ROOT0)[0]['knie' + tief] > knie:
+            lo = z
+        else:
+            hi = z
+    for sd, sx in (('L', 1), ('R', -1)):          # Arme leicht seitlich, auf der steigenden Seite etwas tiefer
+        w = math.radians(30.0 + sx * 0.9 * max(-10.0, min(10.0, a)))
+        p = SR['srh_arm'](p, sd, [sx * math.sin(w), -0.12, -math.cos(w)], [-sx * math.cos(w), 0.0, -math.sin(w)])
+    for i in range(BBO_N + 1):
+        x, h = bbo_punkt(a, 0.0, 0.06 * i / BBO_N)
+        p.update({'BB%dx' % i: x, 'BB%dy' % i: 0.0, 'BB%dz' % i: h})
+    x, h = bbo_punkt(a, 0.0, 0.08)
+    return dict(p, BBTx=x, BBTy=0.0, BBTz=h)
+
+
+BBO_WEG = ((0, BBO_AUF), (24, -5.0), (41, 4.0), (58, -4.5), (74, 3.0), (90, -5.0), (106, 4.0), (120, -4.0), (144, BBO_AUF))
+
+
+def bbo_winkel(f):
+    for (f0, a0), (f1, a1) in zip(BBO_WEG, BBO_WEG[1:]):
+        if f <= f1:
+            return a0 + (a1 - a0) * (0.5 - 0.5 * math.cos(math.pi * (f - f0) / (f1 - f0)))
+
+
+def bbo_props():
+    out = [dict(G.rohr('p:BB%d' % BBO_N, 'p:BBT', BBO_RAND, G.HOLZ), frei=True)]
+    for i in range(BBO_N):
+        h = 0.06 * (i + 0.5) / BBO_N
+        out.append(dict(G.rohr('p:BB%d' % i, 'p:BB%d' % (i + 1), math.sqrt(BBO_R ** 2 - (BBO_R - h) ** 2), G.NEUTRAL),
+                        frei=True))
+    return out
+
+
+_BBO, _BBO_KEYS = timed([(f, 'A' if f == 0 else 'K%d' % f, bbo_pose(bbo_winkel(f))) for f in range(0, 144, 4)], 144)
+mv('ex-balance-board', _BBO,
+   ('Stand auf dem runden Balance-Board (Ø 40 cm), Füße 22 cm auseinander, Knie 15°; die linke Kante liegt am Boden, '
+    'Arme leicht seitlich.',
+    {'K24': 'Aufrichten: Das Brett kommt in die Waage, die Kante löst sich vom Boden.',
+     'K92': 'Ausgleichen: Das Brett kippt bis 5° nach links und rechts, Sprunggelenke und Knie gleichen aus.'},
+    'Oberkörper aufrecht, Blick nach vorn.',
+    'Kante setzt dauerhaft auf.'),
+   seq_of(_BBO_KEYS), {'cam': [0.0, -3.6, 0.80], 'target': [0.0, 0.0, 0.85], 'lens': 32}, props=bbo_props(),
+   soll={'A': {'rumpf': (0, 3)}, 'K92': {'rumpf': (0, 3), 'fussabstand': (22, 2)}})
