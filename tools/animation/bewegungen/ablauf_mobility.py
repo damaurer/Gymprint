@@ -2020,3 +2020,52 @@ def nck_mv(slug, richtung, erst, dann, sinn):
 
 
 nck_mv('ex-clockwise-neck-circles', 1, 'rechten', 'linken', 'im Uhrzeigersinn')
+
+
+# ---------- #3072 Kobra-Dehnung ----------
+# Bauchlage, Hände flach neben den Schultern, bleiben am Platz. Die Arme strecken bis 15° Ellbogen; die Wirbelsäule biegt
+# sich so weit nach hinten, dass die Schultergelenke genau um die Armlänge über den Händen liegen. Becken bleibt liegen.
+COB_BIEGE = (8.0, 38.0, 61.0, 66.0, 58.0, 62.0)            # Becken, Lende, Brust, obere Brust, Hals, Kopf bei k = 1
+COB_HAND = (0.235, 0.033)
+
+
+def cob_rumpf(k):
+    p = SR['upb_body'](0.0)
+    for b, w in zip(('root', 'spine', 'chest', 'upperchest', 'neck', 'head'), COB_BIEGE):
+        from ablauf_lib import turn
+        p[b] = turn(p, [b], -w * k, 'x')[b]
+    for sd in 'LR':
+        from ablauf_lib import turn
+        p['clav' + sd] = turn(p, ['clav' + sd], -COB_BIEGE[3] * k, 'x')['clav' + sd]
+    return dict(p, dz=p['dz'] + 0.138 - joint(p, 'thighR')[2])
+
+
+def cob_weit(k, hy):
+    p = cob_rumpf(k)
+    S = joint(p, 'upperarmR')
+    return math.dist(S, [-COB_HAND[0], hy, COB_HAND[1]])
+
+
+COB_Y = [joint(cob_rumpf(0.0), 'upperarmR')[1]]
+_l1, _l2 = CX['_blen']('upperarmR'), CX['_blen']('forearmR')
+COB_ARM = math.sqrt(_l1 ** 2 + _l2 ** 2 + 2 * _l1 * _l2 * math.cos(math.radians(15.0)))
+COB_K = _bis(lambda k: COB_ARM - cob_weit(k, COB_Y[0]), 0.3, 1.6)
+
+
+def cob_pose(e):
+    p = cob_rumpf(COB_K * round(e, 4))
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, (sx * COB_HAND[0], COB_Y[0], COB_HAND[1]), (sx * 0.06, -1.0, -0.12), (0.0, 0.0, -1.0),
+                    (sx * 0.45, 1.0, 0.5), bis=0.0)
+    return p
+
+
+_COB, _COB_SEQ = aok_halten(cob_pose)
+aok_mv('ex-cobra-stretch', _COB,
+       ('Bauchlage auf der Matte, Beine lang, Fußrücken am Boden; Hände flach neben den Schultern, Ellbogen am Körper.',
+        {'U18': 'Die Arme drücken den Oberkörper hoch, Wirbel für Wirbel.',
+         'O': 'Ellbogen 15° gebeugt, Dehnung im Bauch; halten, Schultern tief.',
+         'D132': 'Langsam ablegen.'},
+        'Becken und Beine am Boden, Hände.', 'Schultern zu den Ohren.'),
+       seq_of(_COB_SEQ), {'cam': [-3.3, 0.0, 0.45], 'target': [0.0, 0.0, 0.30], 'lens': 32}, ground='floor',
+       props=[G.matte((0.0, 0.32), 'y')], soll={'O': {'ellbogenR': (15, 3), 'ellbogenL': (15, 6)}})
