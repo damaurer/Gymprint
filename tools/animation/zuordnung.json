@@ -2493,7 +2493,7 @@
   "motion": "a-lying-one-arm-lateral-raise"
  },
  "ex-lying-prone-quadriceps": {
-  "motion": "m-quad-prone-partner"
+  "motion": "a-lying-prone-quadriceps"
  },
  "ex-lying-rear-delt-raise": {
   "motion": "a-lying-rear-delt-raise"
@@ -2568,7 +2568,7 @@
   "motion": "a-middle-back-shrug"
  },
  "ex-middle-back-stretch": {
-  "motion": "m-twist-hips"
+  "motion": "a-middle-back-stretch"
  },
  "ex-mixed-grip-chin": {
   "motion": "m-pullup-mixed"
@@ -2607,16 +2607,16 @@
   "motion": "m-tri-overhead-cable-one"
  },
  "ex-neck-half-circles": {
-  "motion": "m-neck-half-circles"
+  "motion": "a-neck-half-circles"
  },
  "ex-neck-press": {
   "motion": "a-neck-press"
  },
  "ex-neck-smr": {
-  "motion": "m-neck-stick"
+  "motion": "a-neck-smr"
  },
  "ex-neck-stretch": {
-  "motion": "m-neck-side-tilt"
+  "motion": "a-neck-stretch"
  },
  "ex-negative-crunches": {
   "motion": "a-negative-crunches"
