@@ -50,12 +50,12 @@
       "webm": "clip-2f29b6c7-33c66df3.webm"
     },
     "ex-ab-crunch-machine": {
-      "bytes": 48810,
+      "bytes": 50390,
       "durationMs": 3208,
-      "poster": "clip-2cee11e7-8ab718f1.webp",
+      "poster": "clip-a6e871da-e45547d6.webp",
       "size": 480,
-      "video": "clip-2cee11e7-5ae3d664.mp4",
-      "webm": "clip-2cee11e7-acc2250d.webm"
+      "video": "clip-a6e871da-75f2d3a3.mp4",
+      "webm": "clip-a6e871da-03549991.webm"
     },
     "ex-abdominal-draw-in": {
       "bytes": 32933,
@@ -66,12 +66,12 @@
       "webm": "clip-30c97416-ef7c29a6.webm"
     },
     "ex-abdominal-stabilization": {
-      "bytes": 16797,
-      "durationMs": 5000,
-      "poster": "clip-732a0d1d-59e98b6f.webp",
+      "bytes": 48236,
+      "durationMs": 6000,
+      "poster": "clip-2f861967-02862fbd.webp",
       "size": 480,
-      "video": "clip-732a0d1d-175413ec.mp4",
-      "webm": "clip-732a0d1d-85fb58a9.webm"
+      "video": "clip-2f861967-be351de7.mp4",
+      "webm": "clip-2f861967-df0634d8.webm"
     },
     "ex-abduction-while-standing": {
       "bytes": 25682,
