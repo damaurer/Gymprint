@@ -6752,3 +6752,56 @@ aok_mv('ex-runners-stretch', _H3169,
        seq_of(_H3169_KEYS), {'cam': [2.9, -1.7, 0.80], 'target': [0.0, 0.10, 0.32], 'lens': 40, 'knoechel': (0.05, 0.03)},
        ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
        soll={'A': {'knieL': (122, 5), 'knieR': (0, 6)}, 'O': {'knieL': (0, 5), 'ellbogenR': (0, 9), 'knieR': (120, 5)}})
+
+
+# ---------- #3170 Bizepsdehnung im Sitzen ----------
+# Sitz, Hände flach hinter dem Gesäß, Finger nach hinten, Füße flach. Das Gesäß rutscht 15 cm vor; die Rumpfneigung ergibt
+# sich daraus, dass die Arme gestreckt bleiben und die Hände liegen.
+H3170_FUSS = -0.62
+
+
+def h3170_lang(sd):
+    return CX['_blen']('upperarm' + sd) + CX['_blen']('forearm' + sd) - 0.0004
+
+
+def h3170_rumpf(e, lean, brust):
+    """brust: Grad, um die sich der Brustkorb gegen das Becken aufrichtet (Brust heben)."""
+    p = CX['body']((0.0, -0.15 * e, 0.10), lean, head=lean * 0.35)
+    if brust:
+        p.update(chest=lean - 0.4 * brust, upperchest=lean - brust)
+        p = HP['retract'](p, 0.8 * brust)
+        p['head'] = lean * 0.35 - 0.3 * brust
+    return p
+
+
+def h3170_pose(e, hinten=0.35, breit=0.05, brust=0.0):
+    """hinten: Handgelenke hinter den Hüftgelenken der Ausgangsposition (Gesäßkante 10 cm hinter dem Hüftgelenk)."""
+    e = round(e, 4)
+
+    def ziel(p, sd):
+        sx = 1 if sd == 'L' else -1
+        return [joint(h3170_rumpf(0.0, -20.0, 0.0), 'upperarm' + sd)[0] + sx * breit, hinten, 0.050]
+
+    def weit(lean):
+        p = h3170_rumpf(e, -lean, brust * e)
+        return sum(math.dist(joint(p, 'upperarm' + sd), ziel(p, sd)) - h3170_lang(sd) for sd in 'LR')
+    p = h3170_rumpf(e, -_bis(lambda a: -weit(a), 0.0, 65.0), brust * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_bein(p, sd, (sx * 0.12, H3170_FUSS, 0.088), (0.0, -0.3, 1.0))
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.989, -0.148])
+        p = aok_arm(p, sd, ziel(p, sd), (sx * 0.08, 1.0, -0.12), (0.0, 0.0, -1.0), (sx * 0.5, 1.0, 0.0), bis=0.0)
+    return p
+
+
+_H3170, _H3170_KEYS = mob_halten(h3170_pose)
+aok_mv('ex-seated-biceps', _H3170,
+       ('Sitz auf der Matte, Knie gebeugt, Füße flach; Hände 25 cm hinter dem Gesäß flach am Boden, Finger nach hinten, Arme '
+        'gestreckt.',
+        {'U21': 'Das Gesäß rutscht nach vorn, die Hände bleiben liegen.',
+         'O': 'Gesäß 15 cm weiter vorn, Arme gestreckt weit hinter dem Körper; halten, Dehnung vorn in Oberarm und Schulter.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Hände am Boden, Arme gestreckt, Füße.', 'Ellbogen beugen.'),
+       seq_of(_H3170_KEYS), {'cam': [-2.9, 0.0, 0.50], 'target': [0.0, -0.10, 0.36], 'lens': 40, 'knoechel': (0.07, 0.03)},
+       props=[G.matte((0.0, -0.10), 'y')],
+       soll={'A': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)}, 'O': {'ellbogenR': (0, 6), 'ellbogenL': (0, 8)},
+             'Weg': {'hueftR': ('A', 'O', (0, 15, 0)), 'knoechelR': ('A', 'O', (0, 0, 0))}})
