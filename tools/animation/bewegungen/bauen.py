@@ -50,7 +50,7 @@ def motions(only=None):
                 raise SystemExit(f'{mid} doppelt')
             if mid not in spec:
                 raise SystemExit(f'{mid}: Spezifikation fehlt')
-            if name in griffseite.MODULE:
+            if name in griffseite.MODULE and mid[2:] not in griffseite.EIGEN:
                 m, _ = griffseite.richten(mid, m)
             if m.get('ground') == 'none':  # ohne Bodenkorrektur: Füße und Hände nie unter den Boden
                 # "knoechel": kleinste Höhe von Sprung- und Zehengelenk, wenn nicht die Sohle, sondern die Ferse aufliegt
