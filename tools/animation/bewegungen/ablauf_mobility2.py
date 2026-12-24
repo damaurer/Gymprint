@@ -551,3 +551,40 @@ mb_mv('ex-sitting-calf-stretch-dorsiflexion', _SCD,
       seq_of(_SCD_KEYS), {'cam': [-2.9, -0.35, 0.55], 'target': [0.0, -0.35, 0.36], 'lens': 34, 'knoechel': (0.07, 0.03)},
       props=[G.matte((0.0, -0.40), 'y')],
       soll={'A': {'knieR': (2, 4), 'ellbogenR': (20, 8)}, 'O': {'knieR': (2, 4)}, 'Weg': {'knieR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3196 Skydiver mit Armen in T-Haltung ----------
+# Bauchlage: Brust, gestreckte Arme (Daumen oben) und Beine heben sich 10 cm, dann öffnen und schließen die Beine zweimal.
+def sky_pose(e, auf):
+    e = round(e, 4)
+    p = SR['upb_body'](0.95 * e)
+    for sd, sx in (('L', 1), ('R', -1)):
+        hoch = math.radians(-3.0 + 9.0 * e)
+        q = math.asin((0.04 + 0.26 * auf - sx * joint(p, 'thigh' + sd)[0]) / 0.849)
+        p = mb_bein_lang(p, sd, [sx * math.sin(q), math.cos(q) * math.cos(hoch), math.cos(q) * math.sin(hoch)], (0.0, 0.0, -1.0), fuss=55.0)
+        S = joint(p, 'upperarm' + sd)
+        z = 0.080 + 0.09 * e
+        w = math.asin((z - S[2]) / mb_lang(sd))
+        p = mb_arm(p, sd, [sx * math.cos(w), 0.0, math.sin(w)], [0.0, -1.0, 0.0], pole=(0.0, 1.0, 0.0))
+    return p
+
+
+def sky_keys():
+    def bei(f):
+        e = mb_weich(f / 24) if f < 72 else 1 - mb_weich((f - 120) / 24)
+        return sky_pose(e, 0.5 - 0.5 * math.cos(2 * math.pi * min(1.0, max(0.0, (f - 24) / 96)) * 2))
+    namen = {0: 'A', 24: 'O', 48: 'W', 72: 'O2', 96: 'W2', 120: 'O3'}
+    return timed([(f, namen.get(f, 'K%d' % f), bei(f)) for f in range(0, 144, 6)], 144)
+
+
+_SKY, _SKY_KEYS = sky_keys()
+mb_mv('ex-skydiver-with-arms-in-t-position', _SKY,
+      ('Bauchlage auf der Matte, Arme seitlich gestreckt, Daumen oben, Beine gestreckt zusammen, Blick zum Boden.',
+       {'O': 'Brust, Arme und Füße etwa 10 cm vom Boden gelöst.',
+        'W': 'Gestreckte Beine öffnen auf 60 cm und schließen wieder, zweimal.',
+        'K132': 'Langsam ablegen.'},
+       'Arme, Kopf, Rumpf.', 'Kopf in den Nacken.'),
+      seq_of(_SKY_KEYS), {'cam': [-1.7, 2.5, 1.75], 'target': [0.0, 0.05, 0.12], 'lens': 32}, ground='floor',
+      props=[G.matte((0.0, 0.10), 'y')],
+      soll={'O': {'knieR': (0, 4), 'ellbogenR': (0, 8)}, 'W': {'fussabstand': (60, 3), 'knieR': (0, 4)},
+            'Weg': {'schulterR': ('O', 'W', (0, 0, 0))}})
