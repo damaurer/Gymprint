@@ -1183,3 +1183,46 @@ mv('ex-cable-rear-delt-fly-single-arm', _CRF,
    props=crf_props(),
    soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (17, 49, 141), 'tol': 3}},
          'O': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-77, None, 141), 'tol': 2}}})
+
+
+# ---------- #3253 Reverse Flys am Kabelzug ----------
+# Mittig im Doppelkabelzug, Rollen auf Schulterhöhe 50 cm vor der Schulterlinie, damit die gekreuzten Seile vor Brust und
+# Hals frei laufen: linke Hand am rechten Seil, rechte am linken (Einhandgriffe, Daumen oben). Die Arme sind vor der Brust
+# gekreuzt (linker oben) und schwenken waagrecht in ein T; Ellbogen 10°.
+CRF_ROLLE_Y, CRF_ELB, CRF_OUT, CRF_X, CRF_EPS = -0.50, 10.0, 4.0, 0.10, {'L': 4.5, 'R': -4.5}
+
+
+def kreuz_props(pa, rolle_z, rolle_y, last=2):
+    """Doppelkabelzug mit gekreuzten Seilen (linker Turm zur rechten Hand und umgekehrt), Einhandgriffe in den Händen."""
+    from ablauf_carry import _grip
+    zs = rolle_z if isinstance(rolle_z, (tuple, list)) else (rolle_z, rolle_z)
+    l0 = [round(math.dist(_grip(pa, sd), [sx * 1.475, rolle_y, z]), 4) for sd, sx, z in (('R', 1, zs[0]), ('L', -1, zs[1]))]
+    return G.doppelkabelzug(rolle_z, rolle_y, ('handR', 'handL'), l0, last=last) + [CX['d_griff']('L'), CX['d_griff']('R')]
+
+
+def crf_base(e):
+    return HP['retract'](srh_stand(), -4.0 + 12.0 * e)
+
+
+CRF_IN = {sd: CX['solve_phi'](crf_base(0.0), sd, CRF_EPS[sd] - 3.0, CRF_ELB, -sx * CRF_X) for sd, sx in (('L', 1), ('R', -1))}
+
+
+def crf_pose(e):
+    arms = {sd: (CRF_IN[sd] + (CRF_OUT - CRF_IN[sd]) * e, CRF_EPS[sd] * (1.0 - e) - 3.0) for sd in 'LR'}
+    return CX['set_arms'](crf_base(e), arms, CRF_ELB)
+
+
+# Daumen oben: Handflächen vorn zueinander, im T nach vorn
+griffseite.FLAECHE['cable-rear-delt-fly'] = lambda h, sg, t: [-sg * h[1], sg * h[0], 0.0]
+_CRF, _CRF_KEYS = _updown(crf_pose, 24, 10, 48)
+mv('ex-cable-rear-delt-fly', _CRF,
+   ('Stand mittig zwischen zwei Kabeltürmen, Füße hüftbreit, Knie locker, Rumpf aufrecht; Rollen auf Schulterhöhe (141 cm), '
+    '50 cm vor der Schulterlinie. Linke Hand am rechten Seil, rechte am linken, Einhandgriffe, Daumen oben; Arme '
+    'waagrecht vor der Brust gekreuzt, Ellbogen 10°.',
+    {'O': 'Öffnen: Arme waagrecht nach außen in ein T, Schulterblätter zusammen; kurz halten.',
+     'D74': 'Langsam zurück, bis die Hände wieder gekreuzt sind.'},
+    'Rumpf, Ellbogen 10°.', 'Zurücklehnen.'),
+   seq_of(_CRF_KEYS), {'cam': [-1.9, 2.3, 2.20], 'target': [0.0, -0.10, 1.10], 'lens': 30},
+   props=kreuz_props(crf_pose(0.0), (1.42, 1.40), CRF_ROLLE_Y),
+   soll={'A': {'ellbogenR': (10, 2), 'ellbogenL': (10, 2), 'rumpf': (0, 3)},
+         'O': {'ellbogenR': (10, 2), 'griffR': {'xyz': (None, None, 141), 'tol': 3}, 'griffL': {'xyz': (None, None, 141), 'tol': 3}}})

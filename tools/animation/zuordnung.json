@@ -673,7 +673,7 @@
   "motion": "a-cable-pullthrough"
  },
  "ex-cable-rear-delt-fly": {
-  "motion": "m-cable-rear-fly"
+  "motion": "a-cable-rear-delt-fly"
  },
  "ex-cable-rear-delt-fly-single-arm": {
   "motion": "a-cable-rear-delt-fly-single-arm"
