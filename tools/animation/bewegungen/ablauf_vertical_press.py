@@ -1603,3 +1603,114 @@ mv('ex-handstand-hold', _HSH,
    {'cam': [-4.0, -0.40, 1.10], 'target': [0.0, -0.40, 0.95], 'lens': 30},
    props=[G.matte((0.0, -0.40), 'y')],
    soll={'Z': {'ellbogenR': (2, 4)}})
+
+
+# ---------- #3375 Handstand ----------
+# Aus dem Stand (rechter Fuß vorn) die Hände 80 cm vor dem rechten Sprunggelenk flach aufsetzen (Finger nach vorn, −y),
+# links gestreckt hochschwingen, rechts folgt; im Handstand stehen Schultergelenke, Hüftgelenke und Sprunggelenke
+# senkrecht über den Griffmitten (Rumpfneigung 168: dort liegt die Linie Schulter–Hüfte senkrecht, Hüfte 0°).
+# hst_hands stellt den Rumpf so, dass die Schultermitte um beta Grad Richtung +y über den Händen liegt und beide Arme
+# gestreckt (Ellbogen 3°) die Griffpunkte erreichen.
+HST_HY = -0.80
+HST_HOLD = 168.0
+
+
+def hst_dir(t):
+    a = math.radians(t)
+    return [0.0, -math.sin(a), math.cos(a)]
+
+
+def hst_leg(p, sd, d, t):
+    """Bein gestreckt in Weltrichtung d, Fuß gestreckt (30° aus der Beinlinie zur Bauchseite)."""
+    m = math.sqrt(sum(c * c for c in d))
+    d = [c / m for c in d]
+    a = math.radians(t)
+    n = [0.0, -math.cos(a), -math.sin(a)]
+    f = [d[i] + 0.55 * n[i] for i in range(3)]
+    p = dict(p)
+    for b in ('thigh', 'shin'):
+        p[b + sd] = dir_to(b + sd, d)
+    p['foot' + sd] = dir_to('foot' + sd, f)
+    return p
+
+
+def hst_legs(p, legs, t):
+    from ablauf_lib import ankle_to
+    for sd, d in legs.items():
+        p = ankle_to(p, sd, list(d[1]), pole=(0.0, -1.0, 0.0)) if isinstance(d, tuple) else hst_leg(p, sd, d, t)
+    return p
+
+
+def hst_hands(t, beta, legs):
+    import messung
+    from ablauf_lib import body, hand_to
+    p0 = body((0.0, 0.0, 0.0), t)
+    S = [(joint(p0, 'upperarmL')[i] + joint(p0, 'upperarmR')[i]) / 2 for i in range(3)]
+    b = math.radians(beta)
+
+    def make(L):
+        q = dict(p0)
+        tgt = [0.0, HST_HY + L * math.sin(b), 0.05 + L * math.cos(b)]
+        for i, c in enumerate(('dx', 'dy', 'dz')):
+            q[c] = p0[c] + tgt[i] - S[i]
+        for sd, sx in (('L', 1), ('R', -1)):
+            q = hand_to(q, sd, [joint(q, 'upperarm' + sd)[0], HST_HY, 0.05], [sx * 0.3, 1.0, 0.0],
+                        hand=[0.0, -1.0, -0.02])
+        return hst_legs(q, legs, t)
+    lo, hi = 0.40, 0.75
+    for _ in range(26):
+        m = (lo + hi) / 2
+        w = messung.winkel(make(m), ROOT0)[0]
+        lo, hi = (m, hi) if max(w['ellbogenL'], w['ellbogenR']) > 3.0 else (lo, m)
+    return make((lo + hi) / 2)
+
+
+def hst_stand(t, hip, legs):
+    """Ohne Handkontakt: Rumpf t Grad geneigt, Arme gestreckt in Rumpfrichtung über dem Kopf."""
+    from ablauf_lib import body
+    p = body(hip, t)
+    d = hst_dir(t)
+    for sd in 'LR':
+        for b in ('upperarm', 'forearm', 'hand'):
+            p[b + sd] = dir_to(b + sd, d)
+    return hst_legs(p, legs, t)
+
+
+HST_FR = ('a', (-0.09, 0.0, 0.088))      # rechtes Sprunggelenk am Boden (Standfuß)
+HST_FL = ('a', (0.09, 0.40, 0.088))      # linkes Sprunggelenk 40 cm dahinter
+
+
+def _hst_keys():
+    up = [0.0, 0.0, 1.0]
+    S = hst_stand(0.0, (0.0, 0.20, 0.895), {'L': HST_FL, 'R': HST_FR})
+    S1 = hst_stand(70.0, (0.0, 0.08, 0.80), {'L': HST_FL, 'R': HST_FR})
+    P = hst_hands(125.0, 35.0, {'L': hst_dir(125.0 + 192.0), 'R': HST_FR})
+    K0 = hst_hands(145.0, 22.0, {'L': [0.0, 0.45, 0.9], 'R': [0.0, 0.5, -0.85]})
+    K = hst_hands(160.0, 10.0, {'L': [0.0, 0.2, 1.0], 'R': [0.0, 0.9, 0.3]})
+    K2 = hst_hands(165.0, 4.0, {'L': [0.0, 0.05, 1.0], 'R': [0.0, 0.45, 0.9]})
+    H = hst_hands(HST_HOLD, 0.0, {'L': up, 'R': up})
+    Ha = hst_hands(HST_HOLD, 1.5, {'L': up, 'R': up})
+    Hb = hst_hands(HST_HOLD, -1.5, {'L': up, 'R': up})
+    keys = [(0, 'A', S), (10, 'S1', S1), (19, 'P', P), (24, 'K0', K0), (29, 'K', K), (34, 'K2', K2), (38, 'H', H),
+            (64, 'Ha', Ha), (90, 'Hb', Hb), (115, 'H2', H), (119, 'R2', K2), (124, 'R1', K), (128, 'R0', K0),
+            (132, 'Z', P), (138, 'Z1', S1)]
+    return timed(keys, 144)
+
+
+_HST, _HST_KEYS = _hst_keys()
+mv('ex-handstand', _HST,
+   ('Stand auf der Matte, rechter Fuß 40 cm vor dem linken, Arme gestreckt über dem Kopf.',
+    {'P': 'Aufsetzen: Rumpf kippt nach vorn, rechtes Knie beugt (51°), die Hände setzen flach 80 cm vor dem rechten '
+          'Fuß auf, Finger nach vorn; das linke Bein hebt sich gestreckt in Linie mit dem Rumpf.',
+     'K': 'Schwung: das linke Bein schwingt gestreckt nach oben, das rechte drückt ab und folgt.',
+     'H': 'Halten: Beine geschlossen, Körper eine Linie senkrecht über den Händen, Schultergelenke 58 cm, '
+          'Hüftgelenke 107 cm, Sprunggelenke 192 cm.',
+     'Ha': 'Finger korrigieren: die Schultern pendeln 1–2 cm über den Händen.',
+     'R2': 'Zurück: das rechte Bein senkt sich zuerst, dann das linke, zurück in den Stand.'},
+    'Arme gestreckt, Hände.',
+    'Hohlkreuz (Bananenhaltung); Ellbogen beugen.'),
+   seq_of(_HST_KEYS), {'cam': [-4.0, -0.40, 1.10], 'target': [0.0, -0.40, 0.95], 'lens': 40},
+   props=[G.matte((0.0, -0.40), 'y')],
+   soll={'H': {'ellbogenR': (3, 3), 'ellbogenL': (3, 3), 'knieR': (0, 4), 'huefteR': (0, 5),
+               'schulterR': {'xyz': (None, None, 58), 'tol': 3}},
+         'P': {'knieR': (51, 6)}})

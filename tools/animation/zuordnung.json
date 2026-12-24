@@ -1700,7 +1700,7 @@
   "motion": "m-grip-squeeze"
  },
  "ex-handstand": {
-  "motion": "m-handstand"
+  "motion": "a-handstand"
  },
  "ex-handstand-hold": {
   "motion": "a-handstand-hold"
