@@ -2286,3 +2286,89 @@ mv('ex-kettlebell-halo', _KLH,
    props=klh_props(),
    soll={'A': {'griffL': {'xyz': (None, None, 139), 'tol': 3}, 'griffR': {'xyz': (None, None, 139), 'tol': 3}},
          'B': {'griffL': {'xyz': (None, None, 166), 'tol': 3}, 'griffR': {'xyz': (None, None, 166), 'tol': 3}}})
+
+
+# ---------- #3384 Kettlebell Pirate Ships ----------
+# Breiter Stand (Fersen 70 cm, Fußspitzen 20° außen, Knie 10°), beide Hände am Henkel (Griffmitten 9 cm auseinander),
+# Arme gestreckt. Die Arme schwingen in der Richtung des gedrehten Oberkörpers phi° vor der Senkrechten; der Oberkörper
+# (Becken bis Kopf) dreht yaw° um die Senkrechte, die Füße bleiben stehen, die Ferse des hinteren Fußes dreht mit. Die
+# Kugel liegt in Verlängerung der Arme (Schwung). Mitte: phi KPS_LOW, Seite: yaw 45°, phi KPS_HIGH.
+KH = _load('ablauf_hinge')
+KPS_X, KPS_OUT, KPS_KNEE = 0.35, 20.0, 10.0
+KPS_LOW, KPS_YAW = 10.0, 45.0
+KPS_HIGH = 112.0
+
+
+def kps_body():
+    return OL['st_body'](KPS_KNEE, 3.0, KPS_X, KPS_OUT, 0.0)
+
+
+def kps_pose(yaw, phi, heel_turn=0.0):
+    """yaw > 0 dreht nach links (Blick zur linken Seite), < 0 nach rechts."""
+    from ablauf_lib import ankle_to, turn_about
+    from lib import BONES
+    from ablauf_carry import _arm_len, arm_exact
+    p = kps_body()
+    ank = {sd: joint(p, 'foot' + sd) for sd in 'LR'}
+    up = [b for b in BONES if not b.startswith(('thigh', 'shin', 'foot'))]
+    p = turn_about(p, up, [0.0, 0.0, 1.0], yaw)
+    for sd, sx in (('L', 1), ('R', -1)):
+        fy = sx * KPS_OUT + (heel_turn if (yaw < 0) == (sd == 'L') else 0.0) * (1 if yaw > 0 else -1)
+        a = math.radians(fy)
+        p = ankle_to(p, sd, ank[sd], pole=(math.sin(a), -math.cos(a), 0.0))
+        p['foot' + sd] = dir_to('foot' + sd, [math.sin(a), -math.cos(a), -0.15])
+    y, f = math.radians(yaw), math.radians(phi)
+    d = [math.sin(y) * math.sin(f), -math.cos(y) * math.sin(f), -math.cos(f)]   # vorn = (sin y, -cos y)
+    side = [math.cos(y), math.sin(y), 0.0]                                       # nach links
+    SL, SR = joint(p, 'upperarmL'), joint(p, 'upperarmR')
+    S = [(SL[i] + SR[i]) / 2 for i in range(3)]
+    for sd, sx, Sj in (('L', 1, SL), ('R', -1, SR)):
+        b = [S[i] + sx * KH['KS_GX'] * side[i] for i in range(3)]               # Griffpunkt auf Höhe der Schulter
+        off = [b[i] - Sj[i] for i in range(3)]
+        L = _arm_len(sd) - 1e-4
+        k = sum(off[i] * d[i] for i in range(3))
+        m = sum(c * c for c in off)
+        t = -k + math.sqrt(max(k * k - m + L * L, 0.0))
+        g = [b[i] + t * d[i] for i in range(3)]
+        p = arm_exact(p, sd, g, [sx * side[0] * 0.6 - d[0] * 0.2, sx * side[1] * 0.6 - d[1] * 0.2, 0.3])
+    gl, gr = KH['ks_grips'](p)
+    g = [(gl[i] + gr[i]) / 2 for i in range(3)]
+    return KH['ks_set'](p, [g[i] + KH['KS_DROP'] * d[i] for i in range(3)], g)
+
+
+def kps_at(s):
+    """s von -1 (links oben) über 0 (Mitte unten) bis 1 (rechts oben)."""
+    a = abs(s)
+    return kps_pose(-math.copysign(KPS_YAW * a, s) if a else 0.0, KPS_LOW + (KPS_HIGH - KPS_LOW) * a, 15.0 * a)
+
+
+def kps_poses():
+    c = lambda t: 0.5 - 0.5 * math.cos(math.pi * t)
+    keys = [(0, 'M', kps_at(0.0))]
+    keys += [(f, 'R%d' % f, kps_at(math.sin(0.5 * math.pi * f / 19))) for f in (5, 10, 14)]
+    keys.append((19, 'R', kps_at(1.0)))
+    keys += [(f, 'F%d' % f, kps_at(math.cos(0.5 * math.pi * (f - 19) / 17))) for f in (24, 29, 33)]
+    keys.append((36, 'M2', kps_at(0.0)))
+    keys += [(f, 'L%d' % f, kps_at(-math.sin(0.5 * math.pi * (f - 36) / 19))) for f in (41, 46, 50)]
+    keys.append((55, 'L', kps_at(-1.0)))
+    keys += [(f, 'G%d' % f, kps_at(-math.cos(0.5 * math.pi * (f - 55) / 17))) for f in (60, 65, 69)]
+    return timed(keys, 72)
+
+
+_KPS, _KPS_KEYS = kps_poses()
+mv('ex-kettlebell-pirate-ships', _KPS,
+   ('Breiter Stand: Fersen 70 cm, Fußspitzen 20° außen, Knie 10°; Kettlebell 12 kg mit beiden Händen am Henkel '
+    '(Griffmitten 9 cm auseinander), Arme gestreckt, hängt vor dem Becken: Henkel 81 cm, Kugel 60 cm.',
+    {'R10': 'Rechts hoch: Oberkörper dreht 45° nach rechts, die linke Ferse dreht mit; die gestreckten Arme schwingen '
+            'die Kettlebell im Bogen nach rechts oben bis auf Kopfhöhe (Kugel 170 cm).',
+     'F29': 'Fallen: im Bogen zurück durch die Mitte nach unten.',
+     'L46': 'Links hoch: dasselbe zur linken Seite.',
+     'G65': 'Fallen zurück in die Mitte.'},
+    'Arme gestreckt, Füße am Boden, Rücken gerade.',
+    'Ellbogen beugen; Kettlebell mit den Armen hochziehen statt schwingen.'),
+   seq_of(_KPS_KEYS),
+   {'cam': [0.0, -4.0, 1.30], 'target': [0.0, -0.20, 1.10], 'lens': 30},
+   props=KH['ks_props'](OL['KB_YELLOW']),
+   soll={'M': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4)},
+         'R': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4)},
+         'L': {'ellbogenR': (2, 4), 'ellbogenL': (2, 4)}})
