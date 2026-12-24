@@ -9,7 +9,7 @@ ist, langsam ab.
 
 ## Gerät und Aufbau
 
-[Klimmzugleiste (Fingerboard)](../geraete/klimmzugstange.md), Kante 220 cm hoch.
+[Klimmzugleiste (Fingerboard)](../geraete/klimmzugstange.md), Kante 223 cm hoch.
 
 ## Ausgangsposition
 

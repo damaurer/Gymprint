@@ -635,7 +635,7 @@ def schlingentrainer(anker, seiten='LR', stange=1.2):
         sk = _skeleton()['hand' + side]
         h = [sk['m'][i][3] for i in range(3)]
         g = [h[i] + 0.45 * (sk['tail'][i] - h[i]) for i in range(3)]
-        a = [sk['m'][i][2] for i in range(3)]
+        a = [sk['m'][i][0] for i in range(3)]
         end = lambda d: {'at': 'hand' + side, 'rest': [round(g[i] + d * a[i], 4) for i in range(3)]}
         out.append(rohr([ax_, ay, az - 0.05], end(0.0), 0.012, SCHWARZ))
         out.append(rohr(end(-0.065), end(0.065), 0.016, '#1C1F26'))
@@ -657,7 +657,7 @@ def turnringe(anker, seiten='LR', r_innen=0.09, quer=0.014, n=64):
         ln = math.sqrt(sum(c * c for c in lv))
         lu = [c / ln for c in lv]
         g = [h[i] + 0.45 * lv[i] for i in range(3)]
-        a = [sk['m'][i][2] for i in range(3)]
+        a = [sk['m'][i][0] for i in range(3)]
         c = [g[i] - r * lu[i] for i in range(3)]
         at = lambda q: {'at': 'hand' + side, 'rest': [round(v, 4) for v in q]}
         pts = [[c[i] + r * (math.sin(2 * math.pi * k / n) * a[i] + math.cos(2 * math.pi * k / n) * lu[i])
@@ -665,7 +665,7 @@ def turnringe(anker, seiten='LR', r_innen=0.09, quer=0.014, n=64):
         for k in range(n):
             out.append(rohr(at(pts[k]), at(pts[k + 1]), quer, HOLZ))
         top = [c[i] - r * lu[i] for i in range(3)]
-        out.append(rohr(list(anker[side]), at(top), 0.012, SCHWARZ))
+        out.append(dict(rohr(list(anker[side]), at(top), 0.012, SCHWARZ), frei=True))
     return out
 
 
@@ -1429,8 +1429,8 @@ def hebel_hochrudern(hip_y, sitz, rolle, achse, griffe=('GL', 'GR'), hoerner=('H
     """Hohes Rudern an der Hebelmaschine (hebelmaschine.md, #1895), Blick nach vorn (−y): Sitz 40 × 38 cm (Mitte unter
     den Hüftgelenken, hip_y, Höhe sitz) auf einer Säule, Knierollen (Ø 12 cm, 2 × 20 cm quer) mit Unterkante rolle =
     (y, z); Rahmen vorn: zwei Säulen bis zur Achse (y, z) = achse oben vorn, Lager bei x ±(breit + 0,08); je Seite ein
-    Hebelarm von der Achse schräg nach hinten unten zum waagerechten Griff (Pose-Punkte griffe, Ø 32 mm, 14 cm quer,
-    innen bei x ±breit) und ein Scheibenhorn (Pose-Punkt hoerner, 25 cm nach außen) mit einer 20-kg-Scheibe (Ø 45 cm)."""
+    Hebelarm von der Achse schräg nach hinten unten zum waagerechten Griff (Pose-Punkte griffe, Ø 32 mm, 20 cm quer,
+    Hand bei x ±breit) und ein Scheibenhorn (Pose-Punkt hoerner, 25 cm nach außen) mit einer 20-kg-Scheibe (Ø 45 cm)."""
     ay, az = achse
     ry, rz = rolle
     out = [quader(-0.20, 0.20, hip_y - 0.19, hip_y + 0.19, sitz - 0.07, sitz, POLSTER),
@@ -1447,7 +1447,8 @@ def hebel_hochrudern(hip_y, sitz, rolle, achse, griffe=('GL', 'GR'), hoerner=('H
         out.append(rohr([sx * (lx - 0.03), ay, az], [sx * (lx + 0.07), ay, az], 0.05, METALL, 0.8))
     out.append(rohr([-(lx + 0.04), ay, az + 0.05], [lx + 0.04, ay, az + 0.05], 0.03))       # Querrohr oben
     for sx, g, h in ((1, griffe[0], hoerner[0]), (-1, griffe[1], hoerner[1])):
-        out.append(rohr('p:' + g, {'at': 'p:' + g, 'off': [sx * 0.14, 0.0, 0.0]}, 0.016, '#2A2E37'))  # Griff quer
+        out.append(rohr({'at': 'p:' + g, 'off': [-sx * 0.06, 0.0, 0.0]}, {'at': 'p:' + g, 'off': [sx * 0.14, 0.0, 0.0]},
+                        0.016, '#2A2E37'))                                                      # Griff quer
         out.append(rohr({'at': 'p:' + g, 'off': [sx * 0.14, 0.0, 0.0]}, [sx * lx, ay, az], 0.03))     # Hebelarm
         out.append(rohr('p:' + h, {'at': 'p:' + h, 'off': [sx * 0.25, 0.0, 0.0]}, 0.025, METALL, 0.8))
         out.append({'t': 'line', 'from': {'at': 'p:' + h, 'off': [sx * 0.03, 0.0, 0.0]},
@@ -1482,7 +1483,8 @@ def ueberzug_maschine(sitz, achse, lehne_y=0.14, polster=('PL', 'PR'), griffe=('
                     'r': 0.05, 'color': POLSTER})
         h = griffe[0] if sx > 0 else griffe[1]
         out.append(rohr({'at': 'p:' + pt, 'off': [-sx * 0.06, 0.0, 0.0]}, h, 0.012, METALL, 0.8))
-    out.append(rohr(griffe[0], griffe[1], 0.016, '#2A2E37'))                                  # Querstange
+    out.append(rohr({'at': griffe[0], 'off': [0.06, 0.0, 0.0]}, {'at': griffe[1], 'off': [-0.06, 0.0, 0.0]}, 0.016,
+                    '#2A2E37'))                                                               # Querstange
     sy = lehne_y + 0.55                                                                       # Turm mit Stapel
     out.append(quader(-0.20, 0.20, sy - 0.10, sy + 0.15, 0.05, 1.80, '#16181E'))
     for i in range(14):

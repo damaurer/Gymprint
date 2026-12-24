@@ -9,7 +9,7 @@ gestreckt, Schultern aktiv; 10 s halten, absteigen.
 
 ## Gerät und Aufbau
 
-[Klimmzugleiste (Fingerboard)](../geraete/klimmzugstange.md) über einer Tür bzw. an der Wand, Kante 220 cm hoch,
+[Klimmzugleiste (Fingerboard)](../geraete/klimmzugstange.md) über einer Tür bzw. an der Wand, Kante 223 cm hoch,
 2 cm tief; darunter ein Tritt (Stufe) 20 cm hoch.
 
 ## Ausgangsposition

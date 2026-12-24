@@ -9,7 +9,7 @@ Oberschenkel.
 
 ## Gerät und Aufbau
 
-[Kabelzug](../geraete/kabelzug.md), Rolle hoch, [gerade Stange](../geraete/kabelzug.md).
+[Kabelzug](../geraete/kabelzug.md), Rolle hoch, [gerade Stange](../geraete/kabelzug.md), hier 60 cm lang.
 
 ## Ausgangsposition
 

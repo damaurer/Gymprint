@@ -593,7 +593,10 @@ BAP_PSI1 = po_psi_at(BAP_BASE, PO_PAD, BAP_EL, BAP_GX)
 
 
 def bap_pose(e):
-    p, g = po_arms(BAP_BASE, BAP_PSI0 + (BAP_PSI1 - BAP_PSI0) * round(e, 4), BAP_EL, BAP_GX)
+    psi = BAP_PSI0 + (BAP_PSI1 - BAP_PSI0) * round(e, 4)
+    p, g = po_arms(BAP_BASE, psi, BAP_EL, BAP_GX)
+    a = math.radians(psi)
+    p = palms(p, (0.0, -math.cos(a), math.sin(a)))             # Obergriff: Handfläche fußwärts, schwenkt mit
     return dict(p, BBx=0.0, BBy=g[1], BBz=g[2])
 
 
@@ -1031,7 +1034,7 @@ mv('ex-deadhang', _DH,
 
 
 # ---------- #2668 Fingerboard, 20-mm-Leiste ----------
-# Leiste an der Wand vor der Figur, Oberkante 220 cm, 2 cm tief; die Hand greift die Kante (Griffpunkt 2 cm unter der
+# Leiste an der Wand vor der Figur, Oberkante 223 cm (die Finger liegen darauf, FB_EDGE ist die Höhe der Griffe), 2 cm tief; die Hand greift die Kante (Griffpunkt 2 cm unter der
 # Oberkante, 1 cm vor der Leiste), Handmitten 45 cm. Stand flach auf einem 20 cm hohen Tritt (Schultergelenke 161 cm,
 # Ellbogen leicht gebeugt), dann Knie 90° nach hinten beugen, Körper sinkt in den Hang mit gestreckten Armen.
 FB_EDGE = 2.20
@@ -1072,7 +1075,7 @@ def fb_poses():
 
 _FB, _FB_KEYS = fb_poses()
 mv('ex-fingerboard-20-mm-edge', _FB,
-   ('Fingerboard an der Wand, Leiste 2 cm tief, Oberkante 220 cm; Stand auf einem 20 cm hohen Tritt, Finger auf der '
+   ('Fingerboard an der Wand, Leiste 2 cm tief, Oberkante 223 cm; Stand auf einem 20 cm hohen Tritt, Finger auf der '
     'Kante, Hände 45 cm auseinander, Ellbogen 51° gebeugt, Schultergelenke 165 cm.',
     {'M': 'Knie beugen nach hinten, die Füße lösen sich vom Tritt.',
      'H': 'Körper sinkt 7 cm, bis die gestreckten Arme das Gewicht tragen (Schultergelenke 158 cm, Hüftgelenke 107 cm, '
@@ -1084,7 +1087,7 @@ mv('ex-fingerboard-20-mm-edge', _FB,
    seq_of(_FB_KEYS),
    {'cam': [-1.9, 2.4, 2.00], 'target': [0.0, 0.0, 1.75], 'lens': 32},
    props=[G.quader(-1.20, 1.20, FB_WALL - 0.05, FB_WALL, 0.0, 2.70, '#1D2027'),
-          G.quader(-0.35, 0.35, FB_WALL, -0.01, FB_EDGE - 0.10, FB_EDGE, G.HOLZ),
+          G.quader(-0.35, 0.35, FB_WALL, -0.01, FB_EDGE - 0.07, FB_EDGE + 0.03, G.HOLZ),
           G.quader(-0.40, 0.40, FB_WALL, 0.33, 0.0, DH_STEP, G.SCHWARZ)],
    soll={'A': {'ellbogenR': (51, 4), 'schulterR': (None, None, 165)},
          'H': {'ellbogenR': (2, 3), 'knieR': (90, 3), 'schulterR': (None, None, 158), 'hueftR': (None, None, 107)}})
@@ -1961,7 +1964,7 @@ LB_BALL = lb_ball(lb_stand())
 
 
 def lb_pose(phi, up='R'):
-    from lib import tilt
+    from lib import fk, tilt
     p = tilt(lb_stand(), gx=-phi)
     b = lb_ball(p)
     p = dict(p, dx=p['dx'] + LB_BALL[0] - b[0], dy=p['dy'] + LB_BALL[1] - b[1], dz=p['dz'] + LB_BALL[2] - b[2])
@@ -1975,15 +1978,19 @@ def lb_pose(phi, up='R'):
     d = [c / n for c in d]
     for sd, sx in (('L', 1), ('R', -1)):
         L = CA['_arm_len'](sd) - 1e-4
-        r = L - (0.0 if sd == up else 0.10)
+        r = L - (0.04 if sd == up else 0.14)            # Ellbogen leicht gebeugt, sonst liegt das Seil längs der Hand
         if phi < 20:                                   # im Stand: Hände am senkrechten Seil
             r = min(r, abs(d0[1]) / max(1e-6, abs(d[1])) - (0.0 if sd == up else -0.0))
         t = [sx * 0.03, S[1] + r * d[1], S[2] + r * d[2] + (0.0 if sd == up else -0.10 * (1 - s))]
         p = CA['arm_exact'](p, sd, t, [sx * 1.0, 0.3, -0.5])
-    p = palms(p, (-0.6, -0.8, 0.0), (0.6, -0.8, 0.0))
+    f = fk(p, ROOT0)                                             # Daumen zum Träger
+    for sd, sx in (('L', 1), ('R', -1)):
+        h = [f['hand' + sd][1][i] - f['hand' + sd][0][i] for i in range(3)]
+        p = palm(p, sd, [sx * (h[1] * d[2] - h[2] * d[1]), sx * (h[2] * d[0] - h[0] * d[2]),
+                         sx * (h[0] * d[1] - h[1] * d[0])])
     from ablauf_carry import _grip
-    g = _grip(p, up)
-    return dict(p, BBx=0.0, BBy=0.0, BBz=LB_Z, RPx=g[0], RPy=g[1], RPz=g[2])
+    g = _grip(p, 'L' if up == 'R' else 'R')                 # beide Hände am gespannten Seil, darunter hängt es
+    return dict(p, BBx=0.0, BBy=0.0, BBz=LB_Z, RPx=0.0, RPy=g[1], RPz=g[2] - 0.05)
 
 
 def lb_poses():
@@ -2188,7 +2195,7 @@ mv('ex-neutral-grip-lat-pulldown', _NGL,
 # ---------- #2692 Einarmiger Klimmzug mit Handtuch ----------
 # Rechte Hand Untergriff an der Stange (OAC_RX), Handtuch über der Stange bei OAC_TX, linke Hand 40 cm darunter (fest);
 # Oberkörper 30° zurück, Knie 60°. Die rechte Schulter steigt unter der rechten Hand.
-OAC_RX, OAC_TX = -0.08, 0.30
+OAC_RX, OAC_TX = -0.08, 0.45
 OAC_TOWEL = (OAC_TX, 0.0, BAR - 0.40)
 
 
@@ -2198,8 +2205,8 @@ def oac_pose(z, y=0.0):
     S = joint(p, 'upperarmR')
     p = dict(p, dx=p['dx'] + OAC_RX - S[0], dy=p['dy'] + y - S[1], dz=p['dz'] + z - S[2])
     p = CA['arm_exact'](p, 'R', [OAC_RX, 0.0, BAR], [-1.0, -0.6, -0.4])
-    p = CA['arm_exact'](p, 'L', list(OAC_TOWEL), [1.0, -0.2, -1.0])
-    return palms(p, GRIP_WANT['unter']['R'], GRIP_WANT['neutral']['L'])
+    p = CA['arm_exact'](p, 'L', list(OAC_TOWEL), [0.4, 1.0, -0.3])
+    return palms(p, GRIP_WANT['neutral']['L'], GRIP_WANT['unter']['R'])
 
 
 OAC_Z0 = 1.6250
@@ -2210,11 +2217,9 @@ def _OAC_at(e):
 
 
 def oac_towel_props():
-    """Handtuch über der Stange: 10 cm breites Band, hinten 50 cm hängend, vorn bis in die linke Hand."""
+    """Handtuch über der Stange, beide Bahnen zusammengerafft: Strang von 5 cm Dicke, unten 10 cm unter der linken Hand."""
     c = '#D8D2C4'
-    x0, x1 = OAC_TX - 0.05, OAC_TX + 0.05
-    return [G.quader(x0, x1, -0.02, 0.02, BAR - 0.50, BAR + 0.02, c),
-            G.quader(x0, x1, -0.035, -0.015, BAR - 0.40, BAR, c)]
+    return [{'t': 'line', 'from': [OAC_TX, 0.0, BAR + 0.03], 'to': [OAC_TX, 0.0, BAR - 0.50], 'r': 0.025, 'color': c}]
 
 
 _OAC, _OAC_KEYS = _updown(_OAC_at, 43, 10, 53)
@@ -2436,6 +2441,7 @@ PM_LEHNE = 0.14
 
 
 def pm_pose(phi):
+    from lib import fk
     p = PM_BODY
     pts = {}
     for sd, sx in (('L', 1), ('R', -1)):
@@ -2454,7 +2460,9 @@ def pm_pose(phi):
         e = joint(p, 'forearm' + sd)
         pts.update({'P%sx' % sd: e[0] + sx * 0.06, 'P%sy' % sd: e[1] - 0.05 * u[1] - 0.05 * n[1],
                     'P%sz' % sd: e[2] - 0.05 * n[2]})
-    p = palms(p, (0.0, -0.5, -1.0))
+    f = fk(p, ROOT0)                                             # Obergriff an der Querstange, schwenkt mit
+    for sd in 'LR':
+        p = palm(p, sd, [0.0, f['hand' + sd][0][2] - f['hand' + sd][1][2], f['hand' + sd][1][1] - f['hand' + sd][0][1]])
     hub = 0.18 * math.radians(160.0 - phi)
     return dict(p, STKx=0.0, STKy=PM_LEHNE + 0.55 - 0.13, STKz=0.60 + hub, **pts)
 
@@ -2509,13 +2517,13 @@ mv('ex-pullover', _PVO,
 
 
 # ---------- #2700 Klimmzug am Fingerboard ----------
-# Fingerboard wie #2668 (Kante 220 cm, Hände 45 cm); Hang mit Knie 90° (FB_Z0), Zug senkrecht bis Schultergelenke
+# Fingerboard wie #2668 (Kante 223 cm, Hände 45 cm); Hang mit Knie 90° (FB_Z0), Zug senkrecht bis Schultergelenke
 # 206 cm, 20 cm hinter der Wand.
 _FBP_at, FBP_Z0 = pu_moves(FB_GRIPS, {'L': [1.0, 0.3, -0.4], 'R': [-1.0, 0.3, -0.4]}, legs=fb_legs(90), top=2.06,
                            back=FB_WALL + 0.20, back0=FB_SHY)
 _FBP, _FBP_KEYS = _updown(_FBP_at, 31, 7, 48)
 mv('ex-pullup-on-fingerboard', _FBP,
-   ('Fingerboard an der Wand, Kante 220 cm; Hang an der großen Henkelleiste, Hände 45 cm, Arme gestreckt; Knie 90°, '
+   ('Fingerboard an der Wand, Kante 223 cm; Hang an der großen Henkelleiste, Hände 45 cm, Arme gestreckt; Knie 90°, '
     'Füße hinten; Schultergelenke 158 cm.',
     {'O': 'Zug: Ellbogen nach unten vorn; Schultergelenke 158 → 206 cm, 20 cm vor der Wand; Kinn auf Höhe der Leiste.',
      'O2': 'Oben kurz.',
@@ -2525,7 +2533,7 @@ mv('ex-pullup-on-fingerboard', _FBP,
    seq_of(_FBP_KEYS),
    {'cam': [-1.9, 2.4, 1.90], 'target': [0.0, 0.0, 1.70], 'lens': 32},
    props=[G.quader(-1.20, 1.20, FB_WALL - 0.05, FB_WALL, 0.0, 2.70, '#1D2027'),
-          G.quader(-0.35, 0.35, FB_WALL, -0.01, FB_EDGE - 0.10, FB_EDGE, G.HOLZ)],
+          G.quader(-0.35, 0.35, FB_WALL, -0.01, FB_EDGE - 0.07, FB_EDGE + 0.03, G.HOLZ)],
    soll={'A': {'ellbogenR': (2, 3), 'knieR': (90, 3), 'schulterR': (None, None, 158)},
          'O': {'schulterR': (None, -13, 206)}})
 
@@ -3145,7 +3153,7 @@ def sta_pose(a, hx, rope=True):
     if rope:
         p = palms(p, GRIP_WANT['neutral']['L'], GRIP_WANT['neutral']['R'])
         return HP['rope_at'](p, STA_ROLLE)
-    return palms(p, GRIP_WANT['ober']['L'], GRIP_WANT['ober']['R'])
+    return palms(p, (0.0, math.cos(t), -math.sin(t)))          # Obergriff: Handfläche in Zugrichtung
 
 
 def sta_at(a0, a1, h0, h1, rope=True):
@@ -3163,7 +3171,7 @@ def sta_at(a0, a1, h0, h1, rope=True):
 def sta_bar_props(a):
     l0 = round(math.dist(STA_ROLLE, [a['CBx'], a['CBy'], a['CBz']]), 4)
     return G.drehen_z90(G.mit_seil(G.kabelturm(STA_ROLLE, 'rechts', 'p:CB', last=3), l0),
-                        (STA_ROLLE[0], STA_ROLLE[1])) + G.gerade_stange('CB')
+                        (STA_ROLLE[0], STA_ROLLE[1])) + G.gerade_stange('CB', 0.60)
 
 
 STA_INTRO = ('Stand 80 cm vor dem Kabelturm (Rolle oben, 210 cm), Fersen 30 cm, Knie 15°, Oberkörper 30° vor; ')
@@ -3385,7 +3393,8 @@ mv('ex-unilateral-cross-body-cable-pull-down', _UXB,
 
 # ---------- #2720 Latziehen mit V-Griff ----------
 # Oberkörper 30° zurück; V-Griff (Neutralgriffe 15 cm) an der oberen Rolle; Zug nah am Körper bis 5 cm vor das
-# Brustbein. Pose-Punkt LB = Öse des V-Griffs, 13 cm von der Griffmitte Richtung Rolle.
+# Brustbein. Pose-Punkt LB = Öse des V-Griffs, 13 cm von der Griffmitte Richtung Rolle. Die Griffe liegen quer zum Seil,
+# vorn 20° tiefer.
 _VBP_base, VBP_TOP, VBP_S = lz_moves(-30.0, 0.075, (0.16, 0.95), lambda sx: [sx * 0.2, 0.6, -1.0], 'neutral')
 
 
@@ -3394,6 +3403,19 @@ def _VBP_at(e):
     m = [p['LBx'], p['LBy'], p['LBz']]
     d = _unit([0.0 - m[0], LZ_VORN - m[1], 2.25 - m[2]])
     return dict(p, LBx=m[0] + 0.13 * d[0], LBy=m[1] + 0.13 * d[1], LBz=m[2] + 0.13 * d[2])
+
+
+def vbp_griff():
+    y, z = 0.07 * math.cos(math.radians(20.0)), 0.07 * math.sin(math.radians(20.0))
+    out = [{'t': 'ball', 'r': 0.02, 'pt': 'LB', 'color': '#8C93A0'}]
+    for h in ('handL', 'handR'):
+        vorn, hinten = {'at': h, 'off': [0.0, -y, -z]}, {'at': h, 'off': [0.0, y, z]}
+        out.append({'t': 'line', 'from': vorn, 'to': hinten, 'r': 0.016, 'color': '#2A2E37'})
+        out += [{'t': 'line', 'from': e, 'to': 'p:LB', 'r': 0.008, 'color': '#8C93A0', 'metal': 0.8}
+                for e in (vorn, hinten)]
+    return out
+
+
 _VBP, _VBP_KEYS = _updown(_VBP_at, 31, 24, 41)
 mv('ex-v-bar-pulldown', _VBP,
    ('Latzugstation, Sitz 48 cm, Oberschenkel unter den Rollen; Oberkörper 30° zurück; beide Hände am V-Griff '
@@ -3405,7 +3427,7 @@ mv('ex-v-bar-pulldown', _VBP,
     'Mit dem Oberkörper wippen.'),
    seq_of(_VBP_KEYS),
    {'cam': [-3.2, -0.30, 1.40], 'target': [0.0, -0.10, 1.20], 'lens': 32},
-   props=lz_props(_VBP['A'], aufsatz=HP['vgrip_props']('LB'), saeule=0.80),
+   props=lz_props(_VBP['A'], aufsatz=vbp_griff(), saeule=0.80),
    soll={'A': {'ellbogenR': (2, 3), 'rumpf': (-30, 3), 'griffR': (None, None, 162)},
          'O': {'griffR': (None, None, 95)}})
 
@@ -3725,6 +3747,22 @@ mv('ex-wide-grip-rear-pull-up', _RPU,
    props=G.klimmzugstange(0.0),
    soll={'A': {'schulterR': (None, None, 167)},
          'O': {'schulterR': (None, 11, 212)}})
+
+
+# ---------- Hände (haende.py) ----------
+for _m in M.values():                                # Trizepsseil: die Enden stehen 6 cm unter der Faust hervor
+    for _q in _m['props']:
+        if _q.get('from') == 'p:RC' and _q.get('to') in ('handL', 'handR'):
+            _q['ueber'] = 0.06
+M['a-london-bridges']['fang'] = 0.12                 # Hand über Hand am schwingenden Seil
+for _k in ('fingerboard-20-mm-edge', 'pullup-on-fingerboard'):
+    M['a-' + _k]['auflage'] = {'y': -0.01, 'z': FB_EDGE + 0.03}
+M['a-sloper-hanging']['auflage'] = {'r': 0.08, 'neigung': 40.0}
+
+
+# ---------- Fluss ----------
+for _m in M.values():
+    _m['fluss'] = True                            # ohne Halt durch die Zwischenposen (render.py)
 
 
 # ---------- Sohle ----------
