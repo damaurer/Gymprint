@@ -3297,3 +3297,9 @@ mv('ex-lying-rotator-cuff-exercise', _RCL,
    soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
          'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 38), 'tol': 3}},
          'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3303 Seitheben an der Maschine (Machine Side Lateral Raises) ----------
+# Dieselbe Maschine und Bahn wie #3294 (Ellbogen 76 → 105 cm), oben länger gehalten. 3,6 s: 1,0 hoch, 0,6 halten,
+# 2,0 senken.
+lrm_mv('ex-machine-side-lateral-raises', 24, 14, 48, 'Rumpf.', 'Schwung.')

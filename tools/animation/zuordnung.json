@@ -2535,7 +2535,7 @@
   "motion": "a-machine-row"
  },
  "ex-machine-side-lateral-raises": {
-  "motion": "m-machine-lateral"
+  "motion": "a-machine-side-lateral-raises"
  },
  "ex-machine-triceps-extension": {
   "motion": "m-tri-ext-machine"
