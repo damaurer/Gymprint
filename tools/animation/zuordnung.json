@@ -73,7 +73,7 @@
   "motion": "m-curl-alternate"
  },
  "ex-alternating-cable-shoulder-press": {
-  "motion": "m-cable-press-alt-stand"
+  "motion": "a-alternating-cable-shoulder-press"
  },
  "ex-alternating-deltoid-raise": {
   "motion": "m-front-side-raise"

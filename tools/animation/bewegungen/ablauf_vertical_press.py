@@ -77,3 +77,70 @@ def _finish(m):
     HPR['legs_untwisted'](m)
     m['sole'] = 0.043
     HPR['bildausschnitt'](m)
+
+
+# ---------- #3354 Schulterdrücken am Kabelzug im Wechsel ----------
+# Doppelkabelzug, Rollen tief (10 cm), Stand mittig auf der Rollenlinie, Füße hüftbreit, Knie 5°. Unten Oberarme 45°
+# unter der Waagerechten seitlich, Unterarme senkrecht, Griffe 156 cm (Ellbogen unter den Händen); oben Arm gestreckt,
+# Griff 205 cm, 12,5 cm neben der Mitte (Hände 25 cm auseinander wie beim beidarmigen Drücken). Erst rechts, dann links.
+ACS_FEET = {'L': (0.12, 0.0), 'R': (-0.12, 0.0)}
+ACS_DOWN = 20.0                                  # Oberarm unten unter der Waagerechten
+ACS_TOP_X, ACS_REACH = 0.125, 0.995          # oben 99,5 % der Armlänge (Ellbogen ~10°)
+ACS_FWD = 0.03                                   # Griffe 3 cm vor den Schultergelenken
+
+
+def acs_body():
+    return CX['stand'](0.0, ACS_FEET, 5.0)
+
+
+def acs_ends(p, sd):
+    sx = 1 if sd == 'L' else -1
+    S = joint(p, 'upperarm' + sd)
+    l1 = CX['_blen']('upperarm' + sd)
+    l2 = CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+    a = math.radians(ACS_DOWN)
+    E = [S[0] + sx * l1 * math.cos(a), S[1] - ACS_FWD, S[2] - l1 * math.sin(a)]
+    E[0] = S[0] + sx * math.sqrt(l1 * l1 - ACS_FWD ** 2) * math.cos(a)
+    low = [E[0], E[1], E[2] + l2 - 1e-4]
+    L = CA['_arm_len'](sd) * ACS_REACH
+    dx = sx * ACS_TOP_X - S[0]
+    top = [sx * ACS_TOP_X, S[1] - ACS_FWD, S[2] + math.sqrt(L * L - dx * dx - ACS_FWD ** 2)]
+    return low, top
+
+
+def acs_pose(eL, eR):
+    p = acs_body()
+    for sd, sx, e in (('L', 1, eL), ('R', -1, eR)):
+        low, top = acs_ends(p, sd)
+        t = [low[i] + (top[i] - low[i]) * e for i in range(3)]
+        p = CA['arm_exact'](p, sd, t, [sx * 1.0, -0.15, -0.6])
+    return p
+
+
+def _acs_keys():
+    keys, c = [(0, 'A', acs_pose(0, 0))], lambda f, n: 0.5 - 0.5 * math.cos(math.pi * f / n)
+    for t0, name, sd in ((0, 'R', 'R'), (60, 'L', 'L')):
+        for f in range(5, 24, 5):
+            e = c(f, 24)
+            keys.append((t0 + f, 'U%s%d' % (name, f), acs_pose(e if sd == 'L' else 0, e if sd == 'R' else 0)))
+        keys.append((t0 + 24, name, acs_pose(1 if sd == 'L' else 0, 1 if sd == 'R' else 0)))
+        for f in range(6, 36, 6):
+            e = 1 - c(f, 36)
+            keys.append((t0 + 24 + f, 'D%s%d' % (name, f), acs_pose(e if sd == 'L' else 0, e if sd == 'R' else 0)))
+        if t0 == 0:
+            keys.append((60, 'B', acs_pose(0, 0)))
+    return timed(keys, 120)
+
+
+_ACS, _ACS_KEYS = _acs_keys()
+mv('ex-alternating-cable-shoulder-press', _ACS,
+   ('Doppelkabelzug, Rollen tief (10 cm), Einhandgriffe; Stand mittig zwischen den Türmen, Füße hüftbreit, Knie 5°; '
+    'Griffe neben den Schultern (166 cm), Oberarme 20° unter der Waagerechten seitlich, Ellbogen unter den Händen.',
+    {'R': 'Rechts: Griff schräg nach innen oben bis 205 cm, Arm gestreckt; links bleibt an der Schulter.',
+     'B': 'Rechts zurück an die Schulter.',
+     'L': 'Links: Griff nach innen oben bis 205 cm, rechts bleibt an der Schulter.'},
+    'Rumpf, der andere Griff.',
+    'Seitneigen.'),
+   seq_of(_ACS_KEYS),
+   {'cam': [0.9, -3.2, 1.50], 'target': [0.0, 0.0, 1.30], 'lens': 30},
+   props=CX['cable_props'](acs_pose(0, 0), 0.10, 0.0))
