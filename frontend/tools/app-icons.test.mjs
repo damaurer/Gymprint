@@ -114,4 +114,24 @@ describe('App-Icons', () => {
     const sizes = Array.from({ length: count }, (_, i) => ico[6 + 16 * i]);
     assert.deepEqual(sizes, [16, 32, 48]);
   });
+
+  it('Icon der iOS-App ist 1024 px, deckend und ohne Alphakanal (App Store)', () => {
+    const file = '../../mobile/ios/Gymprint/Assets.xcassets/AppIcon.appiconset/AppIcon.png';
+    const data = readFileSync(new URL(file, PUBLIC));
+    assert.equal(data[25], 2, 'Farbtyp RGB ohne Alpha');
+    const { width, height, pixel } = readPng(file);
+    assert.deepEqual([width, height], [1024, 1024]);
+    assert.ok(isMark(pixel(512, 420)) || isMark(pixel(512, 600)) || isMark(pixel(512, 700)), 'Marke nicht gefunden');
+  });
+
+  it('Android-Vektoren zeichnen dieselbe Marke wie die Web-Icons', () => {
+    for (const file of ['ic_launcher_foreground.xml', 'ic_notification.xml', 'splash.xml']) {
+      const xml = readFileSync(
+        new URL(`../../mobile/android/app/src/main/res/drawable/${file}`, PUBLIC),
+        'utf8',
+      );
+      assert.equal((xml.match(/<path /g) ?? []).length, 4, file);
+      assert.match(xml, /android:pathData="M3,12a12,12,0,0,1,22,0"/, file);
+    }
+  });
 });
