@@ -1388,3 +1388,67 @@ mv('ex-dumbbell-one-arm-shoulder-press', _OAS,
    props=G.hantelbank(85, 15, (0.0, 0.44)) + CA['db_in_hand']('R', total=DOP_LEN, head=DOP_HEAD, r_head=DOP_RHEAD),
    soll={'A': {'griffR': {'xyz': (None, None, 118), 'tol': 3}, 'knieR': (90, 3)},
          'O': {'ellbogenR': (2, 3)}})
+
+
+# ---------- #3373 Frog Stand ----------
+# Hände flach (Handmitten 50 cm auseinander, Griffmitte 36 cm vor den Sprunggelenken), Rumpf 96° geneigt (Schultern unter
+# der Hüfte). frs_pose(hy, hz, lean, ank, foot): Hüftmitte (0, hy, hz), Sprunggelenk (±x, y, z); das Knie zeigt auf die
+# Rückseite des Oberarms 20–35 % über dem Ellbogen und 7 cm außen, so dass die Knieinnenseite am Oberarm liegt
+# (Abstand Kniegelenk–Oberarmachse 9–10 cm). A Hocke auf den Ballen, Arme fast gestreckt, B Ellbogen 62° gebeugt und
+# Knie auf den Oberarmen (Schultern über den Händen), C vorgelehnt: Schultern 12 cm vor den Händen, Füße 10 cm hoch.
+FRS_HX, FRS_HY = 0.25, 0.30
+FRS_BALL = [0.0, -0.87, -0.49]                 # Fuß auf dem Ballen (Zehengelenk am Boden bei Sprunggelenk 13 cm)
+FRS_A = (0.12, 0.40, 68.0, (0.15, 0.10, 0.13), FRS_BALL, 0.15)
+FRS_B = (0.16, 0.575, 96.0, (0.15, 0.10, 0.13), FRS_BALL, 0.07)
+FRS_C = (0.06, 0.55, 96.0, (0.12, 0.10, 0.23), FRS_BALL, 0.07)
+
+
+def frs_pose(hy, hz, lean, ank, foot, kout, head=None):
+    from ablauf_carry import palm
+    from ablauf_lib import ankle_to, body
+    from lib import fk
+    p = body((0.0, hy, hz), lean, head=lean - 36 if head is None else head)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = palm(p, sd, sx * FRS_HX, FRS_HY)
+    f = fk(p, ROOT0)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S, E = f['upperarm' + sd][0], f['forearm' + sd][0]
+        K = [E[i] + 0.25 * (S[i] - E[i]) for i in range(3)]
+        K[0] += sx * kout
+        K[2] += 0.03
+        A = [sx * ank[0], ank[1], ank[2]]
+        H = joint(p, 'thigh' + sd)
+        p = ankle_to(p, sd, A, pole=[K[i] - (H[i] + A[i]) / 2 for i in range(3)], foot=foot)
+    return p
+
+
+def frs_at(a, b, t):
+    """Zwischenstand der Parameter a → b (Kosinus)."""
+    t = 0.5 - 0.5 * math.cos(math.pi * t)
+    mix = lambda u, v: u + (v - u) * t
+    return frs_pose(mix(a[0], b[0]), mix(a[1], b[1]), mix(a[2], b[2]),
+                    [mix(a[3][i], b[3][i]) for i in range(3)], a[4], mix(a[5], b[5]))
+
+
+def _frs_keys():
+    keys = []
+    for f0, n, a, b, d in ((0, 'A', FRS_A, FRS_B, 24), (24, 'B', FRS_B, FRS_C, 24)):
+        keys += [(f0 + k, n if k == 0 else '%s%d' % (n, f0 + k), frs_at(a, b, k / d)) for k in range(0, d, 6)]
+    keys += [(48, 'O', frs_pose(*FRS_C)), (120, 'O2', frs_pose(*FRS_C))]
+    keys += [(120 + k, 'R%d' % (120 + k), frs_at(FRS_C, FRS_A, k / 24)) for k in range(6, 24, 6)]
+    return timed(keys, 144)
+
+
+_FRS, _FRS_KEYS = _frs_keys()
+mv('ex-frog-stand', _FRS,
+   ('Auf der Matte tiefe Hocke auf den Ballen, Knie weit (Hüftgelenke 41 cm); Hände flach, Finger gespreizt nach vorn, '
+    'Handmitten 50 cm auseinander, 36 cm vor den Sprunggelenken; Arme fast gestreckt (Ellbogen 20°), Knie außen neben den Oberarmen.',
+    {'B': 'Auflegen: Ellbogen beugen 62°, die Ellbogen zeigen nach hinten, die Knieinnenseiten legen sich hinten an die '
+          'Oberarme knapp über den Ellbogen; Schultern über den Händen, Füße noch am Boden.',
+     'O': 'Vorlehnen: Schultern wandern 12 cm vor die Hände, die Füße heben 10 cm ab (Fersen zum Gesäß).',
+     'O2': 'Halten: Gewicht auf den Händen, Blick nach vorn, Füße in der Luft.',
+     'R126': 'Ab: Füße zurück auf den Boden, Arme strecken, Hocke.'},
+    'Hände, Knie am Oberarm.', 'Nach vorn kippen; Kopf auf den Boden; Knie rutschen vom Arm.'),
+   seq_of(_FRS_KEYS), {'cam': [-2.6, -0.15, 0.50], 'target': [0.0, -0.10, 0.35], 'lens': 32},
+   props=[G.matte((0.0, -0.10), laengs='y')],
+   soll={'B': {'ellbogenR': (62, 4)}, 'O': {'ellbogenR': (59, 4)}})
