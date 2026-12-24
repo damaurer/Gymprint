@@ -13,20 +13,21 @@ Armen frei schwebt; halten.
 
 ## Ausgangsposition
 
-Stand zwischen den Holmen, Hände auf den Holmen neben der Hüfte.
+Stand zwischen den Holmen, Hände auf den Holmen neben dem Rumpf (Griffe 123 cm, 22 cm unter den Schultergelenken auf
+145 cm), Ellbogen nach hinten gebeugt.
 
 ## Ablauf (Clip 6,0 s)
 
-1. **Hochdrücken (0,0–0,8 s):** Arme strecken, Füße lösen sich, Knie 90° nach hinten gebeugt; Schultergelenke 180 cm,
+1. **Hochdrücken (0,0–0,8 s):** Arme strecken, Füße lösen sich, Knie 90° nach hinten gebeugt; Schultergelenke 183 cm (gestreckte Arme über den Holmen),
    Schultern nach unten gedrückt.
 2. **Halten (0,8–5,2 s):** Körper senkrecht ruhig.
-3. **Absteigen (5,2–6,0 s).**
+3. **Absteigen (5,2–6,0 s):** denselben Weg zurück in den Stand.
 
 ## Wege
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Schultergelenke | 141 cm | 180 cm | senkrecht |
+| Schultergelenke | 145 cm | 183 cm | senkrecht |
 
 ## Bleibt ruhig
 

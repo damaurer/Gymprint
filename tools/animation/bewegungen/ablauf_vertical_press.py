@@ -3439,3 +3439,56 @@ mv('ex-overhead-press', _OVP,
    props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')),
    soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})
+
+
+# ---------- #3398 Stützhalten am Barren ----------
+# Dip-Barren wie #2950 (dip_*, G.dip_barren), Holme 125 cm, Mitten 50 cm auseinander (PBH_GX). Start im Stand (Sprung-
+# gelenke 8,8 cm) zwischen den Holmen, Hände auf den Holmen, Ellbogen nach hinten gebeugt. Hochdrücken: der Rumpf steigt
+# senkrecht, bis die Arme gestreckt sind (Schultergelenke auf der Höhe von HPR dip_ends oben); dabei beugen sich die
+# Knie auf 90° nach hinten (Oberschenkel senkrecht, Unterschenkel waagrecht), die Füße lösen sich vom Boden. Halten,
+# dann denselben Weg zurück in den Stand.
+PBH_GX = 0.25
+
+
+def pbh_pose(e):
+    """e = 0 Stand mit Händen auf den Holmen, 1 Stütz mit gestreckten Armen, Knie 90°."""
+    from ablauf_lib import body
+    from lib import fk
+    e = round(e, 4)
+    base = body((0.0, 0.0, 0.90), 0.0)
+    base = dict(base, dz=base['dz'] + 0.088 - min(fk(base, ROOT0)['shin' + sd][1][2] for sd in 'LR'))
+    S0 = [(joint(base, 'upperarmL')[i] + joint(base, 'upperarmR')[i]) / 2 for i in range(3)]
+    top = HPR['dip_ends'](PBH_GX)[0]
+    p = dict(base, dz=base['dz'] + (top[2] - S0[2]) * e)
+    r = fk(base, ROOT0)
+    k = math.radians(87.0 * e)
+    for sd in 'LR':
+        for b in ('thigh', 'shin', 'foot'):
+            h, t = r[b + sd]
+            x, y, z = t[0] - h[0], t[1] - h[1], t[2] - h[2]
+            if b != 'thigh':                    # Unterschenkel und Fuß um die Querachse nach hinten drehen
+                y, z = y * math.cos(k) - z * math.sin(k), y * math.sin(k) + z * math.cos(k)
+            p[b + sd] = dir_to(b + sd, [x, y, z])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * PBH_GX, 0.0, HPR['DIP_GZ']], [sx * 0.15, 1.0, 0.0])
+    return p
+
+
+_PBH, _PBH_KEYS = timed([(0, 'A', pbh_pose(0.0)), (7, 'U7', pbh_pose(0.5)), (19, 'O', pbh_pose(1.0)),
+                         (125, 'O2', pbh_pose(1.0)), (137, 'D137', pbh_pose(0.5))], 144)
+mv('ex-parallel-bar-hold', _PBH,
+   ('Dip-Barren, Holme 125 cm hoch, Mitten 50 cm auseinander; Stand zwischen den Holmen, Hände auf den Holmen neben '
+    'der Brust, Ellbogen nach hinten gebeugt.',
+    {'U7': 'Kräftig nach unten drücken: die Arme strecken sich, der Körper steigt senkrecht, die Knie beugen sich '
+           'nach hinten und die Füße lösen sich vom Boden.',
+     'O': 'Stütz: Arme gestreckt, Schultern tief (Schultergelenke 183 cm), Körper senkrecht, Knie 90° nach hinten.',
+     'O2': 'Ruhig halten.',
+     'D137': 'Langsam absteigen in den Stand.'},
+    'Rumpf und Beine, kein Pendeln.',
+    'Schultern zu den Ohren.'),
+   seq_of(_PBH_KEYS),
+   {'cam': [-1.6, -2.8, 1.40], 'target': [0.0, 0.0, 1.15], 'lens': 32},
+   props=G.dip_barren(PBH_GX, 0.0),
+   soll={'O': {'ellbogenL': (0, 8), 'ellbogenR': (0, 8), 'knieR': (90, 5), 'rumpf': (0, 3),
+               'schulterR': {'xyz': (None, None, 183), 'tol': 2}},
+         'A': {'knieR': (0, 8), 'griffR': {'xyz': (None, None, 123), 'tol': 2}}})

@@ -2827,7 +2827,7 @@
   "motion": "a-parallel-bar-dip"
  },
  "ex-parallel-bar-hold": {
-  "motion": "m-parallel-bar-hold"
+  "motion": "a-parallel-bar-hold"
  },
  "ex-pause-bench": {
   "motion": "a-pause-bench"
