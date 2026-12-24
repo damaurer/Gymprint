@@ -6689,3 +6689,66 @@ aok_mv('ex-runners-lunge-stretch', _H3168,
        soll={'A': {'knieR': (0, 6), 'knieL': (0, 8), 'ellbogenR': (0, 9), 'huefteR': (0, 6)},
              'O': {'knieL': (122, 5), 'knieR': (0, 6), 'ellbogenR': (0, 9), 'hueftR': (None, None, 40)},
              'Weg': {'handgelenkR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3169 Läuferdehnung ----------
+# Aus dem tiefen Ausfallschritt (#3168) schiebt die Hüfte nach hinten über das rechte Knie, das sich dabei auf die Matte legt;
+# rechter Fußballen und linke Ferse bleiben am Platz, das linke Bein streckt, die Zehen kommen hoch. Die Hände wandern flach
+# mit zurück unter die Schultern, sonst reichen die Arme nicht. Der Rücken bleibt gerade.
+H3169_HAND = (H3100_HAND, -0.13)                  # Handgelenke (y) am Anfang und am Umkehrpunkt
+
+
+def h3169_hueft():
+    """Hüfte (y, z) am Umkehrpunkt: eine Oberschenkellänge über dem rechten Knie am Boden, linkes Bein gestreckt."""
+    a = h3168_pose(1.0)
+    xr, L = joint(a, 'thighR')[0], joint(a, 'thighL')
+    dy, dz = L[1] - joint(a, 'thighR')[1], L[2] - joint(a, 'thighR')[2]
+    ky = H3100_Y0 - math.sqrt(CX['_blen']('shinR') ** 2 - (H3100_KZ - 0.052) ** 2 - 0.01 ** 2)
+    t = math.sqrt((CX['_blen']('thighR') - 3e-4) ** 2 - (xr + 0.08) ** 2)
+
+    def hueft(w):
+        return ky - t * math.sin(w), 0.052 + t * math.cos(w)
+
+    def weit(w):
+        y, z = hueft(w)
+        return WDW_BEIN + 2.0e-3 - math.dist((L[0], y + dy, z + dz), (H3168_FUSS[0], H3168_FUSS[1] + 0.012, 0.084))
+    return hueft(_bis(weit, -0.6, 0.6))
+
+
+H3169_ENDE = h3169_hueft()
+
+
+def h3169_pose(e):
+    e = round(e, 4)
+    H0, b = joint(h3168_pose(1.0), 'thighR'), math.sin(math.pi * e)
+    hy, hz = H0[1] + (H3169_ENDE[0] - H0[1]) * e, H0[2] + (H3169_ENDE[1] - H0[2]) * e + 0.03 * b
+    gy, gz = H3169_HAND[0] + (H3169_HAND[1] - H3169_HAND[0]) * e, 0.033 + 0.04 * b
+
+    def rumpf(lean):
+        p = CX['body']((0.0, 0.0, hz), lean, head=lean - 14.0 + 10.0 * e)
+        return dict(p, dy=p['dy'] + hy - joint(p, 'thighR')[1], dz=p['dz'] + hz - joint(p, 'thighR')[2])
+
+    def frei(lean):
+        return math.dist(joint(rumpf(lean), 'upperarmR'), (-H3168_X, gy, gz)) - DWD_ARM
+    p = rumpf(_bis(frei, 50.0, 105.0))
+    p = aok_bein(p, 'R', [-0.09, H3100_Y0, H3100_KZ], (0.0, -0.5, -1.0))
+    p['footR'] = dir_to('footR', [0.0, -math.cos(math.radians(H3100_W)), -math.sin(math.radians(H3100_W))])
+    p = aok_bein(p, 'L', (H3168_FUSS[0], H3168_FUSS[1] + 0.012 * e, 0.090 - 0.006 * e), (0.44 * (1 - e) ** 2, -0.4, 1.0))
+    w, a = math.radians(-8.5 + 76.0 * e), math.radians(6.0)
+    p['footL'] = dir_to('footL', [math.sin(a) * math.cos(w), -math.cos(a) * math.cos(w), math.sin(w)])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, (sx * H3168_X, gy, gz), (sx * 0.05, -1.0, -0.12), (0.0, 0.0, -1.0), (sx * 0.5, 1.0, 0.0), bis=0.0)
+    return p
+
+
+_H3169, _H3169_KEYS = mob_halten(h3169_pose)
+aok_mv('ex-runners-stretch', _H3169,
+       ('Tiefer Ausfallschritt: linker Fuß flach zwischen den Händen, rechtes Bein gestreckt auf dem Ballen, Hände am Boden.',
+        {'U21': 'Die Hüfte schiebt nach hinten, das rechte Knie senkt sich, die Hände wandern mit zurück.',
+         'O': 'Hüfte über dem rechten Knie am Boden, linkes Bein gestreckt auf der Ferse, Zehen hoch, Rücken gerade; halten, '
+              'Dehnung hinten im linken Oberschenkel.',
+         'D132': 'Langsam wieder nach vorn in den Ausfallschritt.'},
+        'Rechter Fußballen, linke Ferse, gerader Rücken.', 'Rundrücken.'),
+       seq_of(_H3169_KEYS), {'cam': [2.9, -1.7, 0.80], 'target': [0.0, 0.10, 0.32], 'lens': 40, 'knoechel': (0.05, 0.03)},
+       ground='clamp', props=[G.matte((0.0, 0.0), 'y')],
+       soll={'A': {'knieL': (122, 5), 'knieR': (0, 6)}, 'O': {'knieL': (0, 5), 'ellbogenR': (0, 9), 'knieR': (120, 5)}})
