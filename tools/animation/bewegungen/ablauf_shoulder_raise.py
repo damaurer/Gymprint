@@ -1863,3 +1863,80 @@ mv('ex-dumbbell-lying-rear-lateral-raise', _DLR,
    props=[HP['_spiegel'](o) for o in G.hantelbank(30, 0.0, (-HP['ICS_PIVOT_Y'], 0.44))] + srh_db('L') + srh_db('R'),
    soll={'A': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 33), 'tol': 2}},
          'O': {'ellbogenR': (15, 2), 'griffR': {'xyz': (None, None, 92), 'tol': 2}}})
+
+
+# ---------- #3268 Außenrotation in Seitlage mit Kurzhantel ----------
+# Linke Seitlage auf der Matte, Kopf auf dem gestreckten linken Arm, Hüften und Knie 45°. Rechter Oberarm liegt auf der
+# Seite (zusammengerolltes Handtuch darunter), Ellbogen 90°, 3-kg-Kurzhantel im Neutralgriff (Achse längs zum Rumpf). Der
+# Oberarm dreht 80° nach außen: Der Unterarm läuft als Bogen um den Ellbogen von vor dem Bauch (Hantel 8 cm hoch) bis
+# 35° über die Waagrechte (48 cm).
+DLS_OBEN = 80.0
+
+
+def dls_body():
+    from lib import point, tilt
+    p = CX['body']((0.0, 0.0, 0.9), 0.0, head=0.0)
+    a = math.radians(45.0)
+    for sd in 'LR':
+        p['thigh' + sd] = dir_to('thigh' + sd, [0.0, -math.sin(a), -math.cos(a)])
+        p['shin' + sd] = dir_to('shin' + sd, [0.0, 0.0, -1.0])
+        p['foot' + sd] = dir_to('foot' + sd, [0.0, -0.75, -0.66])
+    for b in ('upperarmL', 'forearmL', 'handL'):                       # unterer Arm über Kopf, der Kopf liegt darauf
+        p[b] = point(b, [-0.06, -math.sin(math.radians(10)), math.cos(math.radians(10))])
+    p = dict(tilt(p, gy=90), dx=0.0, dy=0.0, dz=0.0)
+    return dict(p, dz=round(0.11 - joint(p, 'thighL')[2], 4))
+
+
+def dls_ellbogen(p):
+    """Ellbogen an der Seite: Oberarm in Richtung der Füße, etwas nach vorn und unten auf die Rippen, damit der Unterarm vor dem Bauch frei bleibt."""
+    S, l1 = joint(p, 'upperarmR'), CX['_blen']('upperarmR')
+    d = [-0.95, -0.26, -0.165]
+    n = math.sqrt(sum(x * x for x in d))
+    return [S[i] + l1 * d[i] / n for i in range(3)], [x / n for x in d]
+
+
+def dls_pose(e):
+    e, p = round(e, 4), dls_body()
+    E, u = dls_ellbogen(p)
+    l2 = CX['_blen']('forearmR') + 0.45 * CX['_blen']('handR')
+    vor = [u[0] * u[1], -(1.0 - u[1] ** 2), u[1] * u[2]]      # −y, quer zum Oberarm
+    n = math.sqrt(sum(x * x for x in vor))
+    vor = [x / n for x in vor]
+    hoch = [u[1] * vor[2] - u[2] * vor[1], u[2] * vor[0] - u[0] * vor[2], u[0] * vor[1] - u[1] * vor[0]]
+    hoch = hoch if hoch[2] > 0 else [-x for x in hoch]
+    w0 = math.asin((0.08 - E[2]) / (l2 * math.hypot(vor[2], hoch[2]))) - math.atan2(vor[2], hoch[2])
+    w = w0 + math.radians(DLS_OBEN) * e
+    f = [math.cos(w) * vor[i] + math.sin(w) * hoch[i] for i in range(3)]
+    p['upperarmR'], p['forearmR'], p['handR'] = dir_to('upperarmR', u), dir_to('forearmR', f), dir_to('handR', f)
+    return p
+
+
+# Daumen zum Kopf (+x): Die Handfläche zeigt unten zum Bauch, oben nach unten vorn; links liegt sie flach nach oben
+griffseite.FLAECHE['dumbbell-lying-supination'] = (
+    lambda h, sg, t: [0.0, -h[2], h[1]] if sg > 0 else [0.0, 0.0, 1.0])
+
+
+def dls_tuch():
+    """Zusammengerolltes Handtuch zwischen Ellbogen und Rippen."""
+    E, _ = dls_ellbogen(dls_body())
+    return [dict(G.rohr([round(E[0] + x, 3), round(E[1], 3), round(E[2] - 0.075, 3)],
+                        [round(E[0] + x + 0.16, 3), round(E[1], 3), round(E[2] - 0.065, 3)], 0.028, '#D8DCE4'), frei=True)
+            for x in (-0.05,)]
+
+
+_DLS, _DLS_KEYS = _updown(dls_pose, 24, 10, 48)
+mv('ex-dumbbell-lying-supination', _DLS,
+   ('Linke Seitlage auf der Matte, Kopf auf dem gestreckten linken Arm, Knie 45° gebeugt, Beine übereinander; rechter '
+    'Oberarm liegt an der Seite (Handtuch zwischen Ellbogen und Rippen), Ellbogen 90°, Unterarm vor dem Bauch, '
+    '3-kg-Kurzhantel 8 cm über der Matte.',
+    {'O': 'Heben: Oberarm dreht 80° nach außen, die Hantel läuft im Bogen um den Ellbogen nach vorn oben, bis der '
+          'Unterarm 35° über der Waagrechten steht (48 cm); kurz halten.',
+     'D72': 'Langsam senken, bis der Unterarm wieder vor dem Bauch ist.'},
+    'Ellbogen an der Seite, Rumpf rollt nicht nach hinten.',
+    'Rumpf dreht auf; Ellbogen hebt ab.'),
+   seq_of(_DLS_KEYS),
+   {'cam': [1.0, -2.6, 1.15], 'target': [0.0, -0.10, 0.22], 'lens': 32},
+   props=[G.matte((-0.1, -0.12))] + dls_tuch() + srh_db('R', 0.24, 0.055, 0.042),
+   soll={'A': {'knieR': (45, 2), 'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 8), 'tol': 1}},
+         'O': {'ellbogenR': (90, 2), 'griffR': {'xyz': (None, None, 48), 'tol': 2}},
+         'Weg': {'ellbogenR': ('A', 'O', (0, 0, 0))}})
