@@ -4812,3 +4812,70 @@ aok_mv('ex-lying-bent-leg-groin', _H3131,
         'Becken gerade.', 'Becken dreht.'),
        seq_of(_H3131_KEYS), {'cam': [-0.12, -1.35, 2.90], 'target': [-0.08, -0.47, 0.10], 'lens': 32, 'knoechel': (0.05, 0.03)},
        props=[G.matte((0.0, -0.45), 'y')], soll={'A': {'knieR': (0, 5), 'knieL': (0, 4)}, 'O': {'knieL': (0, 4)}, 'Weg': {'knieR': ('A', 'O', (None, None, 6))}})
+
+
+# ---------- #3132 Überkreuz-Dehnung liegend ----------
+# Rückenlage, Arme in T. Das rechte Bein hebt gestreckt bis fast senkrecht und sinkt nach links über den Körper, bis der Fuß neben
+# der Hüfte auf der Matte liegt; das Becken rollt 60° mit, die Schultern bleiben liegen.
+def h3132_rumpf(e):
+    from ablauf_lib import turn, turn_about
+    p = KF['supine'](0.0)
+    sz = joint(p, 'upperarmR')[2]
+    b0 = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    r = DNS_ROLL * e
+    for n, k in (('root', 1.0), ('spine', 0.66), ('chest', 0.33), ('upperchest', 0.08)):
+        p = turn_about(p, [n], [0.0, 1.0, 0.0], r * k)
+    b1 = [(joint(p, 'thighL')[i] + joint(p, 'thighR')[i]) / 2 for i in range(3)]
+    z = b0[2] + 0.055 * math.sin(math.radians(r))
+    p['dy'] += b0[1] - b1[1]
+
+    def neig(a):
+        q = turn(p, ['root', 'spine', 'chest', 'upperchest'], a, 'x')
+        return dict(q, dz=q['dz'] + z - (joint(q, 'thighL')[2] + joint(q, 'thighR')[2]) / 2)
+
+    def hoch(a):
+        q = neig(a)
+        return (joint(q, 'upperarmL')[2] + joint(q, 'upperarmR')[2]) / 2 - sz
+    return neig(_bis(hoch, -25.0, 25.0))
+
+
+def h3132_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    k = min(1.0, max(0.0, (e - 0.30) / 0.70))                    # Bein über den Körper
+    k = k * k * (3 - 2 * k)
+    hub = min(1.0, e / 0.62)
+    hub = hub * hub * (3 - 2 * hub)
+    p = h3132_rumpf(k)
+    H = np.array(joint(p, 'thighL'))
+    v = np.array([0.03 + 0.02 * k, 0.0, 0.085 - H[2]])
+    v[1] = -math.sqrt(CBS_BEIN_L ** 2 - v[0] ** 2 - v[2] ** 2)
+    p = aok_bein(p, 'L', H + v, (0.7 * k, 0.0, 1.0))
+    p = mob_fuss(p, 'L', [0.10 + 0.55 * k, -0.35, 0.90 - 0.3 * k], [0.0, -1.0, -0.3])
+    H = np.array(joint(p, 'thighR'))
+    L = WDW_BEIN
+    a0 = math.asin((0.085 - H[2]) / L)
+    vor = a0 + (math.radians(H3132_VOR) - a0) * hub              # Winkel über der Waagrechten in der Körperlängsebene
+    ende = math.pi / 2 + math.asin((H[2] - 0.075) / (L * math.sin(math.radians(H3132_VOR))))
+    q = ende * k                                                 # Schwenk nach links um die Längsachse
+    d = np.array([math.sin(vor) * math.sin(q) - 0.03 * (1 - hub), -math.cos(vor), math.sin(vor) * math.cos(q)])
+    d /= np.linalg.norm(d)
+    n = np.array([math.cos(vor) * math.sin(q), math.sin(vor), math.cos(vor) * math.cos(q)])       # Streckseite des Beins
+    p = aok_bein(p, 'R', H + L * d, n)
+    p = mob_fuss(p, 'R', n + 0.35 * d, d - 0.3 * n)
+    for sd, sx in (('L', 1), ('R', -1)):
+        S = np.array(joint(p, 'upperarm' + sd))
+        p = aok_arm(p, sd, [S[0] + sx * 0.575, S[1], 0.035], (sx * 1.0, 0.0, -0.02), (0, 0, 1.0), (sx * 0.2, 0.5, -0.1))
+    return p
+
+
+H3132_VOR = 80.0
+_H3132, _H3132_KEYS = aok_halten(h3132_pose)
+aok_mv('ex-lying-crossover', _H3132,
+       ('Rückenlage auf der Matte, Arme in T, Beine gestreckt.',
+        {'U18': 'Das rechte Bein hebt sich gestreckt und schwenkt über den Körper nach links, das Becken dreht mit.',
+         'O': 'Rechter Fuß liegt links neben der Hüfte auf dem Boden, beide Schultern liegen; halten.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Schultern.', 'Schulter hebt.'),
+       seq_of(_H3132_KEYS), {'cam': [0.10, -1.35, 2.95], 'target': [0.10, -0.45, 0.10], 'lens': 32, 'knoechel': (0.05, 0.03)},
+       props=[G.matte((0.0, -0.45), 'y')], soll={'A': {'knieR': (0, 4), 'knieL': (0, 4)}, 'O': {'knieR': (0, 4), 'knieL': (0, 4)}})
