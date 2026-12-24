@@ -4480,3 +4480,95 @@ mv('ex-standing-barbell-press-behind-neck', _SBN,
    props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')),
    soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (4, 3)},
          'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7), 'knieR': (4, 3)}})
+
+
+# ---------- #3414 Bradford Press stehend ----------
+# Stand wie #3393 (Fersen 30 cm, Knie 3°), Langhantel 40 kg im Obergriff 60 cm. Die Stange läuft in einem flachen Bogen
+# um den Helm (Halbmesser 17 cm): vorn von den Schultern (147 cm) knapp vor dem Gesicht hoch, der Kopf weicht dabei
+# zurück; über dem Kopf (195 cm) Arme nicht ganz gestreckt; hinten hinab auf den Nacken (oberes Trapez), der Kopf neigt
+# sich dabei etwas vor. Rumpf und Beine bleiben ruhig.
+SBF_GX = 0.30
+SBF_C = (0.0, 1.66)                              # Bezugspunkt der Bahn (Helm-Mitte bei geradem Kopf, y, z)
+SBF_TOP_Z = 1.95
+
+
+def sbf_body(head=0.0):
+    return OL['lb_body'](3.0, 0.0, 0.0, x=0.15, head=head)
+
+
+def _sbf_ends():
+    p = sbf_body()
+    S = [joint(p, 'upperarm' + sd) for sd in 'LR']
+    m = [(S[0][i] + S[1][i]) / 2 for i in range(3)]
+    return (OHP2_Y, OHP2_Z0), (m[1] + 0.05, m[2] + 0.04)          # vorn wie #3393, hinten wie lb_back
+
+
+SBF_FRONT, SBF_BACK = _sbf_ends()
+
+
+def _sbf_polar(pt):
+    dy, dz = pt[0] - SBF_C[0], pt[1] - SBF_C[1]
+    return math.degrees(math.atan2(dz, dy)) % 360.0, math.hypot(dy, dz)
+
+
+SBF_A = (_sbf_polar(SBF_FRONT), (180.0, 0.215), (90.0, SBF_TOP_Z - SBF_C[1]), (0.0, 0.215),
+         (_sbf_polar(SBF_BACK)[0] - 360.0, _sbf_polar(SBF_BACK)[1]))
+
+
+def sbf_bar(u):
+    """u = 0 vorn auf den Schultern … 2 oben … 4 hinten auf dem Nacken; Winkel und Abstand stückweise weich."""
+    k = min(3, int(u))
+    t = 0.5 - 0.5 * math.cos(math.pi * (u - k))
+    (a0, r0), (a1, r1) = SBF_A[k], SBF_A[k + 1]
+    a, r = math.radians(a0 + (a1 - a0) * t), r0 + (r1 - r0) * t
+    return [0.0, SBF_C[0] + r * math.cos(a), SBF_C[1] + r * math.sin(a)]
+
+
+def sbf_head(u):
+    """Vorn: Kopf 22° zurück, solange die Stange vor dem Gesicht ist; hinten 15° vor."""
+    return -22.0 * (_ohp2_s(u, 0.0, 0.6) - _ohp2_s(u, 1.2, 1.9)) + 15.0 * (_ohp2_s(u, 2.1, 2.8) - _ohp2_s(u, 3.6, 4.0))
+
+
+def sbf_pose(u):
+    u = round(u, 4)
+    w = min(1.0, u / 2.0)
+    v = max(0.0, (u - 2.0) / 2.0)
+
+    def pole(sx):
+        a, b, c = [sx * 0.25, -1.0, -0.4], [sx * 1.0, 0.05, -0.6], [sx * 0.5, 0.6, -1.0]
+        return [a[i] + (b[i] - a[i]) * w + (c[i] - b[i]) * v for i in range(3)]
+    return OL['lb_set'](sbf_body(sbf_head(u)), sbf_bar(u), SBF_GX, pole=pole)
+
+
+def _sbf_keys():
+    """Vorn → oben (0,7 s) → hinten (0,7 s) → oben (1,0 s) → vorn (1,6 s); 96 Bilder."""
+    segs = [(0, 17, 0.0, 2.0, 'U'), (17, 34, 2.0, 4.0, 'H'), (34, 58, 4.0, 2.0, 'R'), (58, 96, 2.0, 0.0, 'V')]
+    keys = [(0, 'A', sbf_pose(0.0))]
+    for f0, f1, u0, u1, nm in segs:
+        n = f1 - f0
+        for i in range(1, n + 1):
+            f = f0 + i
+            if f == 96:
+                break
+            t = 0.5 - 0.5 * math.cos(math.pi * i / n)
+            name = {17: 'O', 34: 'B', 58: 'O2'}.get(f, '%s%d' % (nm, f))
+            keys.append((f, name, sbf_pose(u0 + (u1 - u0) * t)))
+    return timed(keys, 96)
+
+
+_SBF, _SBF_KEYS = _sbf_keys()
+mv('ex-standing-bradford-press', _SBF,
+   ('Stand, Fersen 30 cm, Knie fast gestreckt, Rumpf aufrecht; Langhantel 40 kg im Obergriff 60 cm vorn auf den '
+    'Schultern (%d cm), über dem Mittelfuß.' % round(SBF_FRONT[1] * 100),
+    {'O': 'Im flachen Bogen knapp über den Kopf drücken (%d cm), der Kopf weicht vorn kurz zurück; Ellbogen '
+          'etwa 60° gebeugt.' % round(SBF_TOP_Z * 100),
+     'B': 'Hinter dem Kopf auf den Nacken senken (%d cm), der Kopf neigt sich etwas vor.' % round(SBF_BACK[1] * 100),
+     'O2': 'Wieder knapp über den Kopf.',
+     'V62': 'Nach vorn vor die Schultern senken.'},
+    'Rumpf, Beine.',
+    'Arme ganz durchstrecken; Stange berührt den Kopf; Zurücklehnen.'),
+   seq_of(_SBF_KEYS),
+   {'cam': [-1.55, -2.6, 1.50], 'target': [0.0, -0.02, 1.35], 'lens': 32},
+   props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')),
+   soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
+         'O': {'griffR': {'xyz': (None, None, 195), 'tol': 2}, 'ellbogenR': (61, 5)}})
