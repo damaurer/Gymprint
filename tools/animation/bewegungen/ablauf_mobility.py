@@ -5195,3 +5195,64 @@ aok_mv('ex-lying-prone-quadriceps', _H3140,
        seq_of(_H3140_KEYS), {'cam': [-3.3, 0.15, 0.55], 'target': [0.0, 0.12, 0.25], 'lens': 34}, ground='floor',
        props=[G.matte((0.0, 0.15), 'y')],
        soll={'A': {'knieR': (90, 4)}, 'O': {'knieR': (149, 4)}, 'Weg': {'hueftR': ('A', 'O', (0, 0, 0))}})
+
+
+# ---------- #3141 Dehnung des mittleren Rückens ----------
+# Stand. Die Hände sind vor der Brust verschränkt; beim Strecken drehen die Handflächen über unten nach vorn, das Becken
+# kippt nach hinten, der obere Rücken rundet, die Schulterblätter gehen auseinander und der Kopf sinkt.
+H3141_RUND = (('root', -8.0), ('spine', -2.0), ('chest', 12.0), ('upperchest', 24.0), ('neck', 36.0), ('head', 48.0))
+H3141_AN = (-0.235, 1.33)
+
+
+def h3141_koerper(e):
+    from ablauf_lib import turn
+    p = SR['srh_stand']()
+    F = joint(p, 'footR')
+    for b, w in H3141_RUND:
+        p = turn(p, [b], w * e, 'x')
+    p = HP['retract'](turn(p, ['clavL', 'clavR'], 24.0 * e, 'x'), -16.0 * e)
+    G_ = joint(p, 'footR')
+    return dict(p, dy=p.get('dy', 0.0) + F[1] - G_[1], dz=p.get('dz', 0.0) + F[2] - G_[2])
+
+
+def h3141_arme(p, y, z, w):
+    import numpy as np
+    for sd, sx in (('L', 1), ('R', -1)):
+        f = np.array([0.0, math.cos(w), -math.sin(w)])
+        p = aok_arm(p, sd, np.array([sx * 0.032, y, z]) + sx * 0.011 * f, (-sx * 1.0, 0.0, 0.0), f, (sx * 1.0, 0.15, -0.55))
+        p['faust' + sd] = 0.3
+    return p
+
+
+def h3141_weit():
+    """Weiteste Lage der Hände: Ellbogen am Umkehrpunkt 5° gebeugt."""
+    p = h3141_koerper(1.0)
+    z = joint(p, 'upperarmR')[2] - 0.02
+    l1, l2 = CX['_blen']('upperarmR'), CX['_blen']('forearmR')
+    lang = math.sqrt(l1 ** 2 + l2 ** 2 + 2 * l1 * l2 * math.cos(math.radians(5.0)))
+
+    def rest(y):
+        return math.dist(joint(p, 'upperarmR'), joint(h3141_arme(p, y, z, math.pi), 'handR')) - lang
+    ziel = min((-0.40 - 0.002 * i for i in range(200)), key=lambda y: abs(rest(y)))
+    return ziel, z
+
+
+H3141_ZU = h3141_weit()
+
+
+def h3141_pose(e):
+    e = round(e, 4)
+    y, z = (a + (b - a) * e for a, b in zip(H3141_AN, H3141_ZU))
+    return h3141_arme(h3141_koerper(e), y, z, math.pi * e)
+
+
+_H3141, _H3141_KEYS = mob_halten(h3141_pose)
+aok_mv('ex-middle-back-stretch', _H3141,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; Hände vor der Brust verschränkt, Handflächen zum '
+        'Körper.',
+        {'U21': 'Die Arme strecken nach vorn, die Handflächen drehen nach außen.',
+         'O': 'Arme gestreckt, oberer Rücken rund, Schulterblätter auseinander, Kopf gesenkt; halten.',
+         'D132': 'Langsam zurück in die Ausgangsposition.'},
+        'Beine.', 'Hohlkreuz.'),
+       seq_of(_H3141_KEYS), {'cam': [-3.4, -0.35, 1.20], 'target': [0.0, -0.20, 1.00], 'lens': 34},
+       soll={'O': {'ellbogenR': (5, 4)}})
