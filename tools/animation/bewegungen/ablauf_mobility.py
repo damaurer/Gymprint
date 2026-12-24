@@ -3910,3 +3910,45 @@ aok_mv('ex-inchworm', _H3113,
         'Knie möglichst gestreckt.', 'Hüfte hängt im Liegestütz.'),
        seq_of(_H3113_KEYS), {'cam': [-3.6, -0.2, 0.75], 'target': [0.0, -0.2, 0.75], 'lens': 32, 'knoechel': (0.08, 0.03)}, ground='clamp',
        soll={'F': {'knieR': (0, 6)}, 'O': {'knieR': (0, 6), 'ellbogenR': (0, 15)}, 'G': {'knieR': (0, 6)}})
+
+
+# ---------- #3114 Leistendehnung für Fortgeschrittene ----------
+# Grätschstand 110 cm, Hände vor dem Körper am Boden. Das rechte Knie beugt tief, die Hüftgelenke sinken auf 35 cm und wandern
+# mit dem gestreckten linken Bein nach rechts; der linke Fuß dreht auf der Ferse, bis die Zehen nach oben zeigen.
+H3114_W, H3114_HY, H3114_HAND = 0.55, 0.12, (-0.16, -0.42, 0.033)
+
+
+def h3114_pose(e):
+    import numpy as np
+    e = round(e, 4)
+    lang = CX['_blen']('thighL') + CX['_blen']('shinL') - 4e-4
+    q = CX['body']((0.0, 0.0, 0.9), 0.0)
+    b = joint(q, 'thighL')[0]
+    za = 0.088 - 0.006 * e
+    z0 = 0.088 + math.sqrt(lang ** 2 - (H3114_W - b) ** 2 - H3114_HY ** 2)
+    z = z0 + (0.35 - z0) * e
+    x = H3114_W - math.sqrt(lang ** 2 - (z - za) ** 2 - H3114_HY ** 2) - b
+    hand = {sd: np.array([H3114_HAND[0] + sx * 0.14, *H3114_HAND[1:]]) for sd, sx in (('L', 1), ('R', -1))}
+    arm = CX['_blen']('upperarmR') + CX['_blen']('forearmR') - 0.004
+
+    def rumpf(lean):
+        return CX['body']((x, H3114_HY, z), lean, head=lean - 25.0)
+    p = rumpf(_bis(lambda a: arm - max(math.dist(joint(rumpf(a), 'upperarm' + sd), hand[sd]) for sd in 'LR'), 25.0, 160.0))
+    p = aok_bein(p, 'L', (H3114_W, 0.0, za), (0.0, -1.0 + 0.7 * e, 0.2 + 0.8 * e))
+    p = mob_fuss(p, 'L', [0.40 * (1 - e) + 0.10 * e, -0.92 * (1 - e) - 0.25 * e, -0.14 * (1 - e) + 1.0 * e], [1.0 * e, 0.0, -1.0 + 0.7 * e])
+    p = aok_bein(p, 'R', (-H3114_W, 0.0, 0.088), (-0.65, -1.0, 0.15))
+    p['footR'] = dir_to('footR', [-0.50, -0.853, -0.148])
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = aok_arm(p, sd, hand[sd], (sx * 0.08, -1.0, -0.12), (0.0, 0.0, -1.0), (sx * 0.6, 0.9, 0.2), bis=0.0)
+    return p
+
+
+_H3114, _H3114_KEYS = mob_halten(h3114_pose)
+aok_mv('ex-intermediate-groin-stretch', _H3114,
+       ('Grätschstand, Sprunggelenke 110 cm auseinander, Zehen leicht außen; Rumpf vorgebeugt, Hände vor dem Körper am Boden.',
+        {'U21': 'Das rechte Knie beugt sich, die Hüfte sinkt nach rechts; das linke Bein bleibt gestreckt.',
+         'O': 'Hüftgelenke 35 cm hoch, linke Zehen nach oben; halten, Dehnung innen am linken Oberschenkel.',
+         'D132': 'Langsam zurück in den Grätschstand.'},
+        'Rechte Ferse am Boden, Hände.', 'Rundrücken.'),
+       seq_of(_H3114_KEYS), {'cam': [0.0, -3.4, 0.80], 'target': [0.0, 0.0, 0.50], 'lens': 32, 'knoechel': (0.08, 0.04)}, ground='clamp',
+       soll={'A': {'knieL': (0, 4), 'knieR': (0, 5)}, 'O': {'knieL': (0, 4), 'becken': (None, None, 35)}})
