@@ -12,7 +12,7 @@ IT-Band-Dehnung im Stehen: seitlich am Stuhl, rechtes Bein hinter das linke kreu
 
 ## Ausgangsposition
 
-Stand, rechte Hand an der Stuhllehne; rechter Fuß hinter dem linken gekreuzt, 20 cm links.
+Stand, rechte Hand an der Stuhllehne; rechter Fuß hinter dem linken gekreuzt, 20 cm links, auf dem Ballen; linke Hand an der Hüfte.
 
 ## Ablauf (ein Halten 30 s; im Clip 6 s)
 

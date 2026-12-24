@@ -780,3 +780,41 @@ mb_mv('ex-standing-hamstring-and-calf-stretch', _SHM,
       seq_of(_SHM_KEYS), mb_profil(1.0, -0.15, 0.80),
       soll={'A': {'knieR': (2, 4), 'knieL': (20, 4), 'rumpf': (20, 3)}, 'O': {'knieR': (2, 4), 'rumpf': (45, 3)},
             'Weg': {'hueftR': ('A', 'O', (0, -11.5, None))}})
+
+
+# ---------- #3208 Tractus-Dehnung im Stehen ----------
+# Rechter Fuß hinter dem linken gekreuzt, 20 cm weiter links als im Stand, auf dem Ballen. Das Becken schiebt 12 cm nach rechts, der
+# Rumpf neigt sich 10° nach links; die rechte Hand hält sich an der Stuhllehne.
+SIT_FUSS, SIT_H = (0.10, 0.16), (-0.50, -0.04, 0.925)
+
+
+def sit_pose(e, w=None):
+    from ablauf_lib import turn
+    e = round(e, 4)
+
+    def stand(z):
+        q = CX['body']((-0.12 * e, 0.02, z), 0.0, head=0.0)
+        q = aok_bein(q, 'L', (0.02, 0.0, 0.088), (0.0, -1.0, 0.0))
+        return dict(q, footL=dir_to('footL', SOHLE))
+    p = stand(_bis(lambda z: 6.0 - mb_knie(stand(z), 'L'), 0.70, 0.96))
+    for n, k in (('spine', 0.5), ('chest', 0.8), ('upperchest', 1.0), ('neck', 0.8), ('head', 0.6), ('clavL', 1.0), ('clavR', 1.0)):
+        p = turn(p, [n], 14.0 * e * k, 'y')
+    w = SIT_W if w is None else w
+    dy, z = mb_ballen(w)
+    p = aok_bein(p, 'R', (SIT_FUSS[0], SIT_FUSS[1] + dy, z), (-0.1, -1.0, 0.0))
+    p['footR'] = dir_to('footR', [0.0, -math.cos(math.radians(w)), -math.sin(math.radians(w))])
+    p = LU['hands_on_hips'](p)
+    return aok_arm(p, 'R', SIT_H, (-0.25, -0.95, -0.15), (0.0, 0.0, -1.0), (-0.3, 1.0, -0.2))
+
+
+SIT_W = _bis(lambda w: mb_knie(sit_pose(1.0, w), 'R') - 6.0, 8.5, 70.0)
+_SIT, _SIT_KEYS = mob_halten(sit_pose)
+mb_mv('ex-standing-it-band-stretch', _SIT,
+      ('Stand neben dem Stuhl, rechte Hand auf der Lehne, linke Hand an der Hüfte; rechter Fuß hinter dem linken gekreuzt, auf dem '
+       'Ballen.',
+       {'O': 'Becken 12 cm nach rechts geschoben, Oberkörper leicht nach links geneigt; halten, Dehnung außen an der rechten Hüfte.',
+        'D132': 'Langsam zurück in die Ausgangsposition.'},
+       'Füße, rechte Hand.', 'Vorbeugen.'),
+      seq_of(_SIT_KEYS), {'cam': [0.0, -3.5, 1.00], 'target': [-0.12, 0.0, 0.88], 'lens': 32},
+      props=G.stuhl((SIT_H[0], SIT_H[1]), 'rechts'),
+      soll={'A': {'knieL': (6, 3)}, 'O': {'knieL': (6, 3), 'knieR': (6, 4)}, 'Weg': {'hueftR': ('A', 'O', (-12, 0, None)), 'griffR': ('A', 'O', (0, 0, 0))}})
