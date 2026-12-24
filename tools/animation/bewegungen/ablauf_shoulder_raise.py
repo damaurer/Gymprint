@@ -1001,3 +1001,53 @@ mv('ex-butterfly-reverse', _BRV,
    props=brv_maschine(),
    soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffL': {'xyz': (7.5, None, 105), 'tol': 2}},
          'O': {'ellbogenR': (10, 6), 'rumpf': (0, 3), 'griffL': {'xyz': (77, None, 105), 'tol': 2}}})
+
+
+# ---------- #3249 Frontheben am Kabelzug mit kurzer Stange ----------
+# Rücken zum Kabelturm (40 cm), Blick nach −x, Füße 35 cm; das Seil läuft von der tiefen Rolle zwischen den Beinen zur
+# Öse der kurzen Stange (50 cm). Obergriff 30 cm, Arme fast gestreckt (Ellbogen 10°): Viertelkreis um die Schultern von
+# knapp vor den Oberschenkeln (Stange 86 cm) bis Schulterhöhe (141 cm).
+CFR_ROLLE = [0.50, 0.0, 0.17]
+CFR_GX, CFR_R, CFR_W = 0.15, 0.6067, (15.0, 88.0)
+
+
+def cfr_pose(e):
+    from ablauf_carry import _grip
+    from lib import tilt
+    p = CX['stand'](0.0, {'L': (0.175, 0.0), 'R': (-0.175, 0.0)}, 5.0)
+    s = joint(p, 'upperarmL')
+    w = math.radians(CFR_W[0] + (CFR_W[1] - CFR_W[0]) * e)
+    r = math.sqrt(CFR_R ** 2 - (abs(s[0]) - CFR_GX) ** 2)
+    for sd, sx in (('L', 1), ('R', -1)):
+        p = CA['arm_exact'](p, sd, [sx * CFR_GX, s[1] - r * math.sin(w), s[2] - r * math.cos(w)],
+                            [sx * 0.8, math.cos(w), -math.sin(w)])
+    p = tilt(p, gz=-90.0)
+    a, b = _grip(p, 'L'), _grip(p, 'R')
+    return dict(p, **{'BAR' + c: round((a[i] + b[i]) / 2, 4) for i, c in enumerate('xyz')})
+
+
+def cfr_props():
+    def rel(y, x=0.0):
+        return {'at': 'p:BAR', 'off': [x, y, 0.0]}
+    a = cfr_pose(0.0)
+    return G.mit_seil(G.kabelturm(CFR_ROLLE, 'links', 'p:BAR', last=3),
+                      round(math.dist(CFR_ROLLE, [a['BAR' + c] for c in 'xyz']), 4)) + [
+        G.rohr(rel(-0.25), rel(0.25), 0.014, G.METALL, 0.9), G.rohr(rel(-0.018), rel(0.018), 0.022, '#2A2E37'),
+        G.rohr(rel(-0.25), rel(-0.24), 0.018, '#2A2E37'), G.rohr(rel(0.24), rel(0.25), 0.018, '#2A2E37')]
+
+
+# Obergriff: unten zeigen die Handflächen zum Körper (+x), oben nach unten
+griffseite.FLAECHE['cable-front-raise-with-a-small-bar'] = lambda h, sg, t: [-h[2], 0.0, h[0]]
+_CFR, _CFR_KEYS = _updown(cfr_pose, 24, 12, 50)
+mv('ex-cable-front-raise-with-a-small-bar', _CFR,
+   ('Stand mit dem Rücken 40 cm vor dem Kabelturm (Rolle tief), Füße 35 cm auseinander, Knie locker, Rumpf aufrecht; '
+    'das Seil läuft zwischen den Beinen nach vorn; kurze Stange im Obergriff (Hände 30 cm auseinander) vor den Oberschenkeln (86 cm).',
+    {'O': 'Heben: Arme fast gestreckt vor dem Körper bis auf Schulterhöhe (Stange 141 cm); kurz halten.',
+     'D76': 'Langsam senken, bis die Stange wieder vor den Oberschenkeln ist.'},
+    'Rumpf.',
+    'Zurücklehnen.'),
+   seq_of(_CFR_KEYS),
+   {'cam': [-0.05, 3.7, 1.30], 'target': [0.12, 0.0, 1.00], 'lens': 32},
+   props=cfr_props(),
+   soll={'A': {'ellbogenR': (10, 5), 'rumpf': (0, 3)},
+         'O': {'ellbogenR': (10, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (None, None, 141), 'tol': 3}}})

@@ -624,7 +624,7 @@
   "motion": "a-cable-fly-upper-chest"
  },
  "ex-cable-front-raise-with-a-small-bar": {
-  "motion": "m-cable-front-raise"
+  "motion": "a-cable-front-raise-with-a-small-bar"
  },
  "ex-cable-glute-kickback": {
   "motion": "a-cable-glute-kickback"
