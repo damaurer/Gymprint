@@ -1973,3 +1973,52 @@ mv('ex-dumbbell-one-arm-upright-row', _DOU,
    props=srh_db_quer('DBR', 0.34, 0.10, 0.052),
    soll={'A': {'ellbogenR': (0, 6), 'griffR': {'xyz': (-17, None, 85), 'tol': 2}, 'ellbogenL': (2, 3)},
          'O': {'griffR': {'xyz': (-17, None, 125), 'tol': 1}, 'rumpf': (2, 3)}})
+
+
+# ---------- #3270 Kurzhantel-Heben ----------
+# Seitheben mit zwei 8-kg-Kurzhanteln: Stand hüftbreit, Ellbogen 15°, Arme 15° vor der Körperebene; Viertelkreis bis die
+# Griffe 138 cm hoch sind, die Ellbogen auf Schulterhöhe und etwas über den Händen. 3,0 s: 1,0 hoch, 0,2 halten,
+# 1,8 senken.
+DRA_VOR = 15.0
+
+
+def srh_schraeg(p, sd, w, vor, ell=15.0):
+    """Wie srh_beuge, aber in einer Ebene vor Grad vor der Körperebene."""
+    sx, a, b = 1 if sd == 'L' else -1, math.radians(w), math.radians(vor)
+    S, aus = joint(p, 'upperarm' + sd), [sx * math.cos(b), -math.sin(b)]
+    l1, l2 = CX['_blen']('upperarm' + sd), CX['_blen']('forearm' + sd) + 0.45 * CX['_blen']('hand' + sd)
+    r = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(math.radians(ell)))
+    return CA['arm_exact'](p, sd, [S[0] + r * math.sin(a) * aus[0], S[1] + r * math.sin(a) * aus[1],
+                                   S[2] - r * math.cos(a)],
+                           [math.cos(a) * aus[0], math.cos(a) * aus[1], math.sin(a)])
+
+
+def schraeg_flaeche(vor):
+    """Handfläche in der Hebeebene: unten zum Körper, auf Schulterhöhe nach unten."""
+    import numpy as np
+    b = math.radians(vor)
+    return lambda h, sg, t=0.0: sg * np.cross(h, [-sg * math.sin(b), math.cos(b), 0.0])
+
+
+def dra_pose(e):
+    p, w = srh_stand(), 8.0 + 75.0 * round(e, 4)
+    for sd in 'LR':
+        p = srh_hand(srh_schraeg(p, sd, w, DRA_VOR), sd, schraeg_flaeche(DRA_VOR))
+    return p
+
+
+_DRA, _DRA_KEYS = _updown(dra_pose, 24, 5, 43)
+griffseite.FLAECHE['dumbbell-raise'] = schraeg_flaeche(DRA_VOR)
+mv('ex-dumbbell-raise', _DRA,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 8-kg-Kurzhanteln neben den Oberschenkeln, '
+    'Ellbogen 15° gebeugt, Handflächen zum Körper.',
+    {'O': 'Heben: beide Arme gleichzeitig seitlich, 15° vor der Körperebene, bis auf Schulterhöhe (Hanteln 138 cm), '
+          'Ellbogen etwas über den Händen; kurz halten.',
+     'D67': 'Kontrolliert senken, bis die Hanteln wieder neben den Oberschenkeln hängen.'},
+    'Rumpf.',
+    'Schwung.'),
+   seq_of(_DRA_KEYS), {'cam': [0.0, -3.7, 1.30], 'target': [0.0, 0.0, 0.98], 'lens': 32},
+   props=srh_db('L', 0.30, 0.08, 0.05) + srh_db('R', 0.30, 0.08, 0.05),
+   soll={'A': {'griffR': {'xyz': (None, None, 85), 'tol': 2}, 'ellbogenR': (15, 2)},
+         'O': {'griffR': {'xyz': (-76, None, 138), 'tol': 2}, 'griffL': {'xyz': (76, None, 138), 'tol': 2},
+               'ellbogenR': (15, 2)}})
