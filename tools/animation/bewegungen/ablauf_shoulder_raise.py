@@ -4459,3 +4459,39 @@ mv('ex-smith-machine-upright-row', _UMB,
    + [G.rohr({'at': 'p:BB', 'off': [s * 0.78, 0, 0]}, {'at': 'p:BB', 'off': [s * 0.81, 0, 0]}, 0.165, '#24272F') for s in (-1, 1)],
    soll={'A': {'ellbogenR': (0, 6), 'griffR': {'xyz': (-17.5, None, 85), 'tol': 2}},
          'O': {'griffR': {'xyz': (-17.5, None, 125), 'tol': 1}, 'rumpf': (2, 3)}})
+
+
+# ---------- #3339 Frontheben stehend mit gestreckten Armen über Kopf ----------
+# Zwei 5-kg-Kurzhanteln im Neutralgriff, Arme gestreckt im Bogen vor dem Körper von 25° (die hinteren Hantelköpfe bleiben frei
+# vor den Oberschenkeln) bis 170° über den Kopf (204 cm).
+FKO_GX, FKO_W = 0.20, (25.0, 170.0)
+
+
+def fko_flaeche(h, sg, t=0.0):
+    """Neutralgriff: Handflächen zueinander."""
+    return [sg, 0.0, 0.0]
+
+
+def fko_pose(e):
+    p, w = srh_stand(), FKO_W[0] + (FKO_W[1] - FKO_W[0]) * round(e, 4)
+    links = srv_arme(p, w, FKO_GX, r=CA['_arm_len']('L') - 5e-4, aussen=0.6)
+    p = srv_arme(p, w, FKO_GX, r=CA['_arm_len']('R') - 5e-4, aussen=0.6)
+    p.update({k: v for k, v in links.items() if k in ('upperarmL', 'forearmL', 'handL')})
+    for sd in 'LR':
+        p = srh_hand(p, sd, fko_flaeche)
+    return p
+
+
+griffseite.FLAECHE['standing-dumbbell-straight-arm-front-delt-raise-above-head'] = fko_flaeche
+_FKO, _FKO_KEYS = _updown(fko_pose, 34, 5, 47)
+mv('ex-standing-dumbbell-straight-arm-front-delt-raise-above-head', _FKO,
+   ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Schultern unten; zwei 5-kg-Kurzhanteln im Neutralgriff vor den '
+    'Oberschenkeln, Arme gestreckt.',
+    {'O': 'Heben: Arme gestreckt vor dem Körper im Bogen bis über den Kopf (204 cm); kurz halten.',
+     'D75': 'Auf demselben Weg langsam senken, bis die Hanteln wieder vor den Oberschenkeln sind.'},
+    'Rumpf, kein Hohlkreuz.',
+    'Arme beugen.'),
+   seq_of(_FKO_KEYS), {'cam': [-3.45, -1.61, 1.40], 'target': [0.0, -0.20, 1.10], 'lens': 30},
+   props=srh_db('L', 0.24, 0.06, 0.045) + srh_db('R', 0.24, 0.06, 0.045),
+   soll={'A': {'ellbogenR': (0, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-20, None, 89), 'tol': 3}},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 5), 'rumpf': (0, 3), 'griffR': {'xyz': (-20, None, 204), 'tol': 3}}})
