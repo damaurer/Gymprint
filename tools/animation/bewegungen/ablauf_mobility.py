@@ -86,3 +86,75 @@ def _finish(m):
     m['sole'] = 0.043
     HPR['bildausschnitt'](m)
     m['fluss'] = True                             # ohne Halt durch die Zwischenposen (render.py)
+
+
+KF = _load('ablauf_knee_flexion')
+
+
+# ---------- Gemeinsame Helfer: Dehnen ----------
+def mob_hand(p, sd, griff, pol, finger, flaeche):
+    """Hand mit Griffmitte bei griff, Fingern nach finger und Handfläche nach flaeche (Welt); Ellbogen Richtung pol."""
+    import armdrehung as A
+    import numpy as np
+    from lib import _two_bone
+    h = A._norm(np.array(finger, float))
+    S, bl = joint(p, 'upperarm' + sd), CX['_blen']
+    W = [float(griff[i] - 0.45 * bl('hand' + sd) * h[i]) for i in range(3)]
+    E, W = _two_bone(S, W, bl('upperarm' + sd), bl('forearm' + sd), list(pol))
+    return dict(p, **{'upperarm' + sd: dir_to('upperarm' + sd, [E[i] - S[i] for i in range(3)]),
+                      'forearm' + sd: dir_to('forearm' + sd, [W[i] - E[i] for i in range(3)]),
+                      'hand' + sd: A._lage('hand' + sd, h, np.array(flaeche, float))})
+
+
+def mob_fuss(p, sd, zehen, sohle):
+    """Fuß mit Zehen nach zehen und Sohle nach sohle (Welt)."""
+    import armdrehung as A
+    import numpy as np
+    from lib import _angles
+
+    def rahmen(u, v):
+        v = A._norm(v - (v @ u) * u)
+        return np.stack([u, v, np.cross(u, v)], 1)
+    n, z, so = 'foot' + sd, A._norm(np.array(zehen, float)), np.array(sohle, float)
+    return dict(p, **{n: _angles(n, (rahmen(z, so) @ rahmen(A._ruhe(n), np.array([0, 0, -1.0])).T).tolist())})
+
+
+def mob_halten(at, ein=36, halt=84, los=24):
+    """Dehnung: einnehmen 1,5 s, halten 3,5 s, lösen 1,0 s (6 s)."""
+    return _updown(at, ein, halt, los)
+
+
+# ---------- #3036 90/90-Dehnung der Oberschenkelrückseite ----------
+# Rückenlage, linkes Bein gestreckt am Boden, rechter Oberschenkel senkrecht. Das rechte Knie streckt von 90 auf 20°;
+# beide Hände liegen verschränkt hinter dem Oberschenkel.
+def hs90_pose(e):
+    e = round(e, 4)
+    p = KF['supine'](0.0)
+    H = joint(p, 'thighL')
+    v = [0.02, -math.sqrt(0.85 ** 2 - (H[2] - 0.09) ** 2), 0.09 - H[2]]
+    p.update(thighL=dir_to('thighL', v), shinL=dir_to('shinL', v), footL=dir_to('footL', [0.12, -0.25, 0.97]))
+    knie = math.radians(90.0 - 70.0 * e)
+    p['thighR'] = dir_to('thighR', [0.0, 0.0, 1.0])
+    p['shinR'] = dir_to('shinR', [0.0, -math.sin(knie), math.cos(knie)])
+    f = knie - math.radians(80.0 + 8.0 * e)
+    p['footR'] = dir_to('footR', [0.0, -math.sin(f), math.cos(f)])
+    H = joint(p, 'thighR')
+    for sd, sx, dz in (('L', 1, 0.0), ('R', -1, 0.035)):
+        p = mob_hand(p, sd, [H[0] + sx * 0.035, H[1] - 0.095 - (0.012 if sd == 'R' else 0.0), H[2] + 0.20 + dz],
+                     [sx * 1.0, 0.2, -0.1], [-sx * 0.95, -0.12, 0.25], [0.0, 1.0, 0.0])
+    return p
+
+
+_HS90, _HS90_KEYS = mob_halten(hs90_pose)
+mv('ex-90-90-hamstring', _HS90,
+   ('Rückenlage auf der Matte, linkes Bein gestreckt am Boden; rechter Oberschenkel senkrecht, Knie 90°, Unterschenkel '
+    'waagrecht; beide Hände verschränkt hinter dem Oberschenkel.',
+    {'U21': 'Das rechte Knie streckt sich langsam, die Ferse steigt.',
+     'O': 'Knie fast gestreckt (20°), Zug hinten im Oberschenkel; halten, Zehen locker zum Gesicht.',
+     'D132': 'Langsam zurück in die Ausgangsposition.'},
+    'Oberschenkel senkrecht, Becken und linkes Bein am Boden.',
+    'Becken rollt ein; Kopf hebt.'),
+   seq_of(_HS90_KEYS),
+   {'cam': [-3.3, -0.25, 0.50], 'target': [0.0, 0.0, 0.42], 'lens': 32}, props=[G.matte((0.0, 0.0), 'y')],
+   soll={'A': {'knieR': (90, 2), 'huefteR': (90, 5), 'knieL': (0, 3)}, 'O': {'knieR': (20, 2), 'huefteR': (90, 5)},
+         'O2': {'knieR': (20, 2)}})
