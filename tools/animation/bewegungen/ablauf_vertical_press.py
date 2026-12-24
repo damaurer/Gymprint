@@ -4572,3 +4572,75 @@ mv('ex-standing-bradford-press', _SBF,
    props=G.langhantel('BB', scheibe=(0.155, 0.03, '#24272F')),
    soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
          'O': {'griffR': {'xyz': (None, None, 195), 'tol': 2}, 'ellbogenR': (61, 5)}})
+
+
+# ---------- #3415 Schulterdrücken stehend mit Stab ----------
+# Stand wie #3414 (Fersen 30 cm, Knie 3°), Holzstab 150 cm (Ø 25 mm) im Obergriff 60 cm (schulterbreit). Der Stab läuft
+# auf einem Bogen um den Helm (Halbmesser 17 cm): vorn von den Schultern (147 cm) knapp vor dem Gesicht hoch, der Kopf
+# weicht dabei zurück; oben Arme gestreckt über den Schultergelenken; hinten hinab auf den Nacken (oberes Trapez), der
+# Kopf neigt sich dabei etwas vor; wieder hoch und vorn ab. Rumpf und Beine bleiben ruhig.
+SDW_GX = SBF_GX
+SDW_TOP = OL['lb_over'](sbf_body(), bar_y=0.0, gx=SDW_GX)
+SDW_A = (SBF_A[0], SBF_A[1], (90.0, SDW_TOP['BBz'] - SBF_C[1]), SBF_A[3], SBF_A[4])
+
+
+def sdw_bar(u):
+    """u = 0 vorn auf den Schultern … 2 oben (Arme gestreckt) … 4 hinten auf dem Nacken."""
+    k = min(3, int(u))
+    t = 0.5 - 0.5 * math.cos(math.pi * (u - k))
+    (a0, r0), (a1, r1) = SDW_A[k], SDW_A[k + 1]
+    a, r = math.radians(a0 + (a1 - a0) * t), r0 + (r1 - r0) * t
+    return [0.0, SBF_C[0] + r * math.cos(a), SBF_C[1] + r * math.sin(a)]
+
+
+def sdw_pose(u):
+    u = round(u, 4)
+    if abs(u - 2.0) < 1e-6:
+        return SDW_TOP
+    w = min(1.0, u / 2.0)
+    v = max(0.0, (u - 2.0) / 2.0)
+
+    def pole(sx):
+        a, b, c = [sx * 0.25, -1.0, -0.4], [sx * 1.0, 0.05, -0.6], [sx * 0.5, 0.6, -1.0]
+        return [a[i] + (b[i] - a[i]) * w + (c[i] - b[i]) * v for i in range(3)]
+    return OL['lb_set'](sbf_body(sbf_head(u)), sdw_bar(u), SDW_GX, pole=pole)
+
+
+def _sdw_keys():
+    """Hoch (0,8 s) → hinten ab (1,0 s) → hoch (1,0 s) → vorn ab (1,2 s); 96 Bilder."""
+    segs = [(0, 19, 0.0, 2.0, 'U'), (19, 43, 2.0, 4.0, 'H'), (43, 67, 4.0, 2.0, 'R'), (67, 96, 2.0, 0.0, 'V')]
+    keys = [(0, 'A', sdw_pose(0.0))]
+    for f0, f1, u0, u1, nm in segs:
+        n = f1 - f0
+        for i in range(1, n + 1):
+            f = f0 + i
+            if f == 96:
+                break
+            t = 0.5 - 0.5 * math.cos(math.pi * i / n)
+            name = {19: 'O', 43: 'B', 67: 'O2'}.get(f, '%s%d' % (nm, f))
+            keys.append((f, name, sdw_pose(u0 + (u1 - u0) * t)))
+    return timed(keys, 96)
+
+
+def sdw_props():
+    """Holzstab 150 cm, Ø 25 mm, Mitte am Pose-Punkt BB, quer (x)."""
+    return [G.rohr({'at': 'p:BB', 'off': [-0.75, 0.0, 0.0]}, {'at': 'p:BB', 'off': [0.75, 0.0, 0.0]}, 0.0125, G.HOLZ)]
+
+
+_SDW, _SDW_KEYS = _sdw_keys()
+mv('ex-standing-dowel-shoulder-press', _SDW,
+   ('Stand, Fersen 30 cm, Knie fast gestreckt, Rumpf aufrecht; Holzstab 150 cm im Obergriff schulterbreit (60 cm) vorn '
+    'auf den Schultern (%d cm), über dem Mittelfuß.' % int(SBF_FRONT[1] * 100),
+    {'O': 'Knapp vor dem Gesicht vorbei über den Kopf drücken, der Kopf weicht kurz zurück; Arme gestreckt, Stab über '
+          'den Schultergelenken (%d cm).' % round(SDW_TOP['BBz'] * 100),
+     'B': 'Hinter dem Kopf auf den Nacken senken (%d cm), der Kopf neigt sich etwas vor.' % round(SBF_BACK[1] * 100),
+     'O2': 'Wieder hoch, Arme gestreckt.',
+     'V81': 'Vorn vor die Schultern senken.'},
+    'Rumpf, Beine.',
+    'Hohlkreuz; Stab berührt den Kopf.'),
+   seq_of(_SDW_KEYS),
+   {'cam': [-2.63, -1.23, 1.50], 'target': [0.0, -0.02, 1.35], 'lens': 32},
+   props=sdw_props(),
+   soll={'A': {'griffR': {'xyz': (None, None, 147), 'tol': 2}, 'knieR': (3, 3)},
+         'O': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)},
+         'O2': {'ellbogenR': (0, 5), 'ellbogenL': (0, 7)}})

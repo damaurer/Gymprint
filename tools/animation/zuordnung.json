@@ -3979,7 +3979,7 @@
   "motion": "m-curl-concentration-stand"
  },
  "ex-standing-dowel-shoulder-press": {
-  "motion": "m-dowel-press"
+  "motion": "a-standing-dowel-shoulder-press"
  },
  "ex-standing-dumbbell-press": {
   "motion": "m-db-press-stand"

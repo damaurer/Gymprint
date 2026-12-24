@@ -9,16 +9,16 @@ hoch und vorn ab.
 
 ## Gerät und Aufbau
 
-Holzstab 150 cm.
+Holzstab 150 cm, Ø 25 mm.
 
 ## Ausgangsposition
 
-Stand; Stab vor den Schultern (145 cm), Hände schulterbreit.
+Stand, Fersen 30 cm, Knie 3°, Rumpf aufrecht; Stab im Obergriff vorn auf den Schultern (147 cm), über dem Mittelfuß, Hände schulterbreit (60 cm).
 
 ## Ablauf (eine Wiederholung 4,0 s)
 
-1. **Hoch (0,0–0,8 s):** bis 207 cm.
-2. **Hinten ab (0,8–1,8 s):** auf den Nacken (147 cm).
+1. **Hoch (0,0–0,8 s):** knapp vor dem Gesicht vorbei, der Kopf weicht kurz 22° zurück; oben Arme gestreckt, Stab über den Schultergelenken (204 cm; höher reichen gestreckte Arme bei 60 cm Griff nicht).
+2. **Hinten ab (0,8–1,8 s):** hinter dem Helm vorbei auf den Nacken (oberes Trapez, 148 cm), der Kopf neigt sich dabei 15° vor.
 3. **Hoch (1,8–2,8 s).**
 4. **Vorn ab (2,8–4,0 s).**
 
@@ -26,7 +26,8 @@ Stand; Stab vor den Schultern (145 cm), Hände schulterbreit.
 
 | Punkt | Anfang | Umkehrpunkt | Bahn |
 |---|---|---|---|
-| Stab | 145 cm, vorn | 207 cm, dann 147 cm hinten | Bogen |
+| Stab | 147 cm, vorn | 204 cm, dann 148 cm hinten | Bogen um den Helm, mindestens 20 cm von der Helm-Mitte |
+| Kopf | gerade | vorn 22° zurück, hinten 15° vor | |
 
 ## Bleibt ruhig
 
@@ -38,4 +39,4 @@ Hohlkreuz.
 
 ## Kamera
 
-Profil von rechts, Höhe 150 cm.
+Von rechts, 25° von vorn (im reinen Profil zeigt der Stab genau zur Kamera und ist kaum zu sehen), Höhe 150 cm.
