@@ -5840,3 +5840,26 @@ aok_mv('ex-overhead-lat', _H3152,
          'D132': 'Oberkörper richtet sich auf, beide Arme gehen im Bogen zurück.'},
         'Becken gerade.', 'Vorbeugen.'),
        seq_of(_H3152_KEYS), {'cam': [0.0, -3.9, 1.4], 'target': [0.0, 0.0, 1.08], 'lens': 40})
+
+
+# ---------- #3153 Überkopf-Dehnung ----------
+# Stand. Beide Arme gehen seitlich über den Kopf, die Finger liegen ineinander, Handflächen zur Decke; die Hände stehen etwas
+# hinter dem Kopf. Der Helm hält die Ellbogen auseinander.
+def h3153_pose(e, w=(0.115, 0.10, 0.46)):
+    import numpy as np
+    e = round(e, 4)
+    p = SR['srh_stand']()
+    y0, z0 = joint(p, 'upperarmL')[1:]
+    for sd, sx in (('L', 1), ('R', -1)):
+        W = np.array([sx * w[0], y0 + w[1] + (0.012 if sd == 'L' else 0.0), z0 + w[2]])
+        p = h3152_arm(p, sd, e, W, (-sx * 0.95, 0.0, 0.25), (0.0, 0.0, 1.0), (sx * 1.0, 0.25, 0.1), bis=0.0, heben=14.0)
+    return p
+
+_H3153, _H3153_KEYS = mob_halten(h3153_pose)
+aok_mv('ex-overhead-stretch', _H3153,
+       ('Stand, Füße hüftbreit, Knie locker, Rumpf aufrecht, Arme neben dem Körper.',
+        {'U21': 'Beide Arme gehen seitlich im Bogen über den Kopf, die Finger greifen ineinander.',
+         'O': 'Hände verschränkt über und etwas hinter dem Kopf, Handflächen zur Decke; halten, Dehnung in Schultern und Brust.',
+         'D132': 'Hände lösen sich, die Arme gehen im Bogen zurück.'},
+        'Rumpf.', 'Hohlkreuz.'),
+       seq_of(_H3153_KEYS), {'cam': [-3.7, -1.2, 1.5], 'target': [0.0, 0.0, 1.05], 'lens': 40})
