@@ -54,7 +54,7 @@ Dependabot (`.github/dependabot.yml`) für `npm` (`/frontend`), `maven`, `github
 
 ### Prüfung
 
-`frontend/tools/check-pnpm-hardening.sh` belegt die Akzeptanzkriterien mit vier Negativtests in temporären Verzeichnissen: geänderte `package.json` ohne Lockdatei, Testpaket mit `postinstall`, Nightly-Version von TypeScript (jünger als 7 Tage), `minimist@1.2.5` mit kritischer Lücke im Audit. Das Skript braucht Netzzugriff und läuft deshalb nicht in `./mvnw verify`, sondern von Hand und ab #29 in der CI.
+`frontend/tools/check-pnpm-hardening.sh` belegt die Akzeptanzkriterien mit vier Negativtests in temporären Verzeichnissen: geänderte `package.json` ohne Lockdatei, Testpaket mit `postinstall`, 6 Tage altes Paket aus einer lokalen Test-Registry (jünger als 7 Tage, mit Gegenprobe an einer 30 Tage alten Version), `minimist@1.2.5` mit kritischer Lücke im Audit. Das Skript braucht Netzzugriff und läuft deshalb nicht in `./mvnw verify`, sondern von Hand und ab #29 in der CI.
 
 ## Folgen
 
