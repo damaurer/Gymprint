@@ -1,7 +1,9 @@
 import { signal } from '@angular/core';
+import { DeferBlockState } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 
+import { ExerciseLibraryService } from '../../../core/exercises/exercise-library.service';
 import type { GymEquipment } from '../../../core/gyms/equipment';
 import {
   EquipmentUpkeepService,
@@ -110,6 +112,12 @@ const RESULT: SessionResult = {
   equipmentSkips: [],
 };
 
+/** Muskelgruppen der Übungen aus der Bibliothek (erste = Hauptmuskel). */
+const MUSCLES: Record<string, string[]> = {
+  pull: ['lats', 'biceps'],
+  lunge: ['quads', 'glutes'],
+};
+
 const DEVICE: GymEquipment = {
   id: 'e1',
   gymId: 'g1',
@@ -139,6 +147,13 @@ async function setup(
       { provide: WorkoutResults, useValue: { result: () => state, rate, saveNote } },
       { provide: ToastService, useValue: { show } },
       { provide: EquipmentUpkeepService, useValue: upkeep },
+      {
+        provide: ExerciseLibraryService,
+        useValue: {
+          find: (id: string) =>
+            Promise.resolve(MUSCLES[id] ? { id, muscleGroups: MUSCLES[id] } : undefined),
+        },
+      },
       {
         provide: ActivatedRoute,
         useValue: { snapshot: { paramMap: convertToParamMap({ id: 's1' }) } },
@@ -176,6 +191,36 @@ describe('Result', () => {
     expect(screen.queryByTestId('result-local')).toBeNull();
     expect(screen.getByRole('button', { name: 'Fertig' })).toBeTruthy();
     await expectNoA11yViolations(container);
+  });
+
+  it('zeigt die trainierten Muskeln als Körperkarte und Liste (ADR 0121)', async () => {
+    const { container, fixture } = await setup();
+    const card = await screen.findByTestId('result-muscles');
+    expect(within(card).getByRole('heading', { name: 'Trainierte Muskeln' })).toBeTruthy();
+    // Die Karte lädt erst, wenn sie sichtbar wird
+    for (const block of await fixture.getDeferBlocks())
+      await block.render(DeferBlockState.Complete);
+    await within(card).findByTestId('body-map');
+    const main = within(within(card).getByTestId('trained-muscles-primary'));
+    expect(main.getByRole('heading', { name: 'Hauptsächlich trainiert' })).toBeTruthy();
+    expect(
+      main
+        .getAllByTestId('trained-muscle')
+        .map((row) => row.textContent?.replace(/\s+/g, ' ').trim()),
+    ).toEqual(['Latissimus 2 Sätze', 'Oberschenkel vorne 2 Sätze']);
+    const also = within(within(card).getByTestId('trained-muscles-secondary'));
+    expect(
+      also
+        .getAllByTestId('trained-muscle')
+        .map((row) => row.textContent?.replace(/\s+/g, ' ').trim()),
+    ).toEqual(['Bizeps 2 Sätze', 'Gesäß 2 Sätze']);
+    await expectNoA11yViolations(container);
+  });
+
+  it('zeigt keine Muskelkarte, wenn keine Übung Muskelgruppen hat', async () => {
+    await setup({ ...RESULT, exercises: [] });
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(screen.queryByTestId('result-muscles')).toBeNull();
   });
 
   it('speichert Bewertung und Notiz an der Einheit (FA-RES-03) und geht mit „Fertig“ zur Startseite', async () => {

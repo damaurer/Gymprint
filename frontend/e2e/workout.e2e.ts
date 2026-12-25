@@ -158,6 +158,48 @@ function pendingChanges(page: Page): Promise<number> {
   });
 }
 
+/** Wischt die Pausen-Schublade am Griff um `dy` Pixel (positiv nach unten), auf Touch-Geräten mit dem Finger. */
+async function swipeRest(page: Page, dy: number): Promise<void> {
+  // Erst wenn das Ausfahren vorbei ist, steht der Griff still
+  await page
+    .getByTestId('rest')
+    .evaluate((rest) =>
+      Promise.all(
+        rest
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished.catch(() => undefined)),
+      ),
+    );
+  const box = (await page.getByTestId('rest-toggle').boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const steps = [0.25, 0.5, 0.75, 1].map((share) => y + dy * share);
+  if (test.info().project.use.hasTouch) {
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: string, at?: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: at === undefined ? [] : [{ x, y: at }],
+      });
+    await touch('touchStart', y);
+    for (const at of steps) await touch('touchMove', at);
+    await touch('touchEnd');
+    await cdp.detach();
+    return;
+  }
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (const at of steps) await page.mouse.move(x, at);
+  await page.mouse.up();
+}
+
+/** Schiebt die laufende Pause zur Leiste zu, damit die Übungen darüber frei liegen. */
+async function collapseRest(page: Page): Promise<void> {
+  await expect(page.getByTestId('rest-countdown')).toBeVisible();
+  await page.getByTestId('rest-toggle').click();
+  await expect(page.getByTestId('rest-bar')).toBeVisible();
+}
+
 function completeButton(page: Page) {
   return page.getByTestId('complete-set');
 }
@@ -256,6 +298,7 @@ test.describe('Aktives Training', () => {
       await expect(page.locator('[data-exercise="0"]')).toContainText('3 von 3 Sätzen');
 
       // Mitten im Satz geänderter Wert übersteht das Neuladen (auch offline)
+      await collapseRest(page);
       await active.getByRole('button', { name: '+1 Wdh.' }).click();
       await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('11');
       // Erst neu laden, wenn der Wert in IndexedDB steht (die Transaktion braucht unter Drosselung etwas)
@@ -274,6 +317,7 @@ test.describe('Aktives Training', () => {
       );
 
       // Korrektur eines erledigten Satzes der ersten Übung (FA-LOG-03)
+      await collapseRest(page);
       await page.locator('[data-exercise="0"]').getByRole('button', { expanded: false }).click();
       await page.getByRole('button', { name: /^Satz 1: .*korrigieren$/ }).click();
       const edit = page.getByRole('dialog', { name: 'Satz 1 korrigieren' });
@@ -481,11 +525,33 @@ test.describe('Aktives Training', () => {
     await page.getByTestId('rest-extend').click();
     await expect(countdown).toHaveText(/^(2:00|1:5\d)$/);
 
+    // Die Pause fährt von unten aus; nach unten wischen lässt nur die Zeit in einer Leiste stehen, nach oben öffnet sie
+    // Trefferfläche im Training mindestens 56 px (docs/04)
+    expect((await page.getByTestId('rest-toggle').boundingBox())!.height).toBeGreaterThanOrEqual(
+      56,
+    );
+    // Auch auf einem niedrigen Bildschirm bleibt der Griff erreichbar
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: 360, height: 568 });
+    await expect(page.getByTestId('rest-toggle')).toBeInViewport({ ratio: 1 });
+    await expect(completeButton(page)).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize(size);
+    // Die Prüfungen auf Barrierefreiheit laufen in echter Zeit mit (in der CI rund 15 s). Ohne die Verlängerung stünde
+    // die Pause hier schon unter 1:30
+    const extended = /^(2:00|1:[345]\d)$/;
+    await swipeRest(page, 120);
+    await expect(countdown).toBeHidden();
+    await expect(page.getByTestId('rest-bar-countdown')).toHaveText(extended);
+    await expect(completeButton(page)).toBeVisible();
+    await expectAccessible(page);
+    await swipeRest(page, -120);
+    await expect(countdown).toBeVisible();
+
     // Neuladen: Die Restzeit kommt aus dem gespeicherten Endzeitpunkt
     await page.reload();
-    await expect(countdown).toHaveText(/^(2:00|1:5\d)$/);
+    await expect(countdown).toHaveText(extended);
     await page.clock.fastForward('01:00');
-    await expect(countdown).toHaveText(/^(1:00|0:5\d)$/);
+    await expect(countdown).toHaveText(/^(1:00|0:[345]\d)$/);
     await page.clock.fastForward('01:01');
     await expect(page.getByTestId('rest')).toBeHidden();
     await expect(page.getByTestId('rest-status')).toHaveText('Pause vorbei');
@@ -574,6 +640,29 @@ test.describe('Aktives Training', () => {
       '2 von 3 Sätzen',
     );
     await other.close();
+  });
+
+  test('öffnet den KI-Trainer im Training als Sheet, das Training läuft weiter (ADR 0124)', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Bankdrücken']);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await completeButton(page).click();
+    const open = page.getByRole('button', { name: 'KI-Trainer öffnen' });
+    // Trefferfläche im aktiven Training mindestens 56 × 56 px
+    expect((await open.boundingBox())?.height).toBeGreaterThanOrEqual(56);
+    await open.click();
+    const sheet = page.getByRole('dialog', { name: 'KI-Trainer' });
+    await expect(sheet.getByRole('textbox', { name: 'Nachricht an den Trainer' })).toBeVisible();
+    await expectAccessible(page);
+    await sheet.getByRole('button', { name: 'Chat schließen' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/workout$/);
+    await expect(page.getByTestId('workout-end')).toBeVisible();
   });
 
   test('bricht mit zweiter Bestätigung ab, ohne eine Einheit zu speichern (FR-02)', async ({
@@ -670,6 +759,12 @@ test.describe('Ergebnis (#67)', () => {
     await expect(page.getByTestId('result-sets')).toHaveText('1');
     await expect(page.getByTestId('result-first')).toBeVisible();
     await expect(page.getByTestId('result-record')).toHaveCount(0);
+    // Trainierte Muskeln auf der Körperkarte (ADR 0121), erst sichtbar geladen
+    const muscles = page.getByTestId('result-muscles');
+    await muscles.scrollIntoViewIfNeeded();
+    await expect(muscles.getByTestId('body-map')).toBeVisible();
+    // Bankdrücken: Brust bzw. Trizeps hauptsächlich, je nach erstem Suchtreffer
+    await expect(muscles.getByTestId('trained-muscles-primary')).toContainText(/Brust|Trizeps/);
     const ratings = page.getByRole('group', { name: 'Wie war das Training?' });
     await ratings.getByRole('button', { name: 'Gut', exact: true }).click();
     await page.getByRole('textbox', { name: 'Notiz' }).fill('Schulter frei');
@@ -741,12 +836,14 @@ test.describe('Erfassungsarten I (#68)', () => {
     );
 
     // Unterstützung: Unterstützungsgewicht statt Zusatzgewicht
+    await collapseRest(page);
     await page.getByRole('button', { name: /Klimmzug mit Unterstützung.* von / }).click();
     await expect(active.getByRole('spinbutton', { name: 'Unterstützung' })).toBeVisible();
     await completeButton(page).click();
     await expect(page.getByTestId('confirm-band')).toContainText('Satz 1');
 
     // Einseitig: „Seite abschließen“ wechselt zur rechten Seite, erst dann ist der Satz fertig
+    await collapseRest(page);
     await page.getByRole('button', { name: /Einseitige Ausfallschritte.* von / }).click();
     await expect(active.getByTestId('sides')).toBeVisible();
     await expect(active.locator('[data-side="left"]')).toHaveAttribute('aria-current', 'step');
@@ -823,6 +920,7 @@ test.describe('Erfassungsarten II (#69)', () => {
     await expect(page.getByTestId('rest')).toBeVisible();
 
     // Intervall: Phasen mit Text, Wechsel angesagt; nach dem Neuladen an der richtigen Stelle
+    await collapseRest(page);
     await page.getByRole('button', { name: /Rudergerät-Intervalle.* von / }).click();
     await expect(active.getByTestId('interval-plan')).toHaveText(
       /Arbeit 0:20 · Pause 0:10 · 8 Runden/,
@@ -1130,6 +1228,67 @@ test.describe('Neuladen direkt nach Eingaben', () => {
     await expect(
       page.getByTestId('active-set').getByRole('spinbutton', { name: 'Wiederholungen' }),
     ).toHaveValue(String(before + 8));
+  });
+});
+
+test.describe('Schmale Displays (zugeklapptes Foldable)', () => {
+  /** Waagerechter Überlauf der Seite und große Zahlen, die unter Minus oder Plus laufen. */
+  async function overflow(page: Page): Promise<string[]> {
+    return page.evaluate(() => {
+      const found: string[] = [];
+      const width = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth > width) found.push('Seite');
+      for (const row of document.querySelectorAll('[data-testid="active-set"] .row.training')) {
+        const [minus, plus] = [...row.querySelectorAll('.step')].map((step) =>
+          step.getBoundingClientRect(),
+        );
+        const value = row.querySelector('.value')!;
+        const field = row.querySelector('.mirror')!.getBoundingClientRect();
+        const unit = row.querySelector('.unit')!.getBoundingClientRect();
+        const text = value.textContent!.trim();
+        const sideBySide = minus.top === plus.top && Math.abs(minus.top - field.top) < minus.height;
+        if (unit.right > width || field.right > width) found.push(`${text}: über den Rand`);
+        if (sideBySide && (field.left < minus.right || unit.right > plus.left))
+          found.push(`${text}: unter Minus oder Plus`);
+        if (field.right > unit.left + 1) found.push(`${text}: über der Einheit`);
+      }
+      return found;
+    });
+  }
+
+  test('passt lange Werte und die Ausführung bei 280 bis 390 px ein', async ({ browser }, info) => {
+    test.skip(!info.project.name.startsWith('phone'), 'nur Smartphone');
+    test.slow();
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Bankdrücken', 'Joggen auf dem Laufband']);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+    await expect(page.getByTestId('how-to')).toBeVisible();
+    const active = page.getByTestId('active-set');
+    const weight = active.getByRole('spinbutton', { name: 'Gewicht' });
+    await weight.fill('102,5');
+    await weight.blur();
+    await expect(weight).toHaveValue('102,5');
+    for (const width of [280, 344, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await overflow(page), `Bankdrücken bei ${width} px`).toEqual([]);
+      // Ausführung ansehen: ab üblicher Smartphone-Breite neben dem Clip, auf dem Foldable darunter
+      const clip = (await page.getByTestId('how-to').getByTestId('exercise-media').boundingBox())!;
+      const button = (await page.getByTestId('how-to-open').boundingBox())!;
+      expect(button.x >= clip.x + clip.width, `neben dem Clip bei ${width} px`).toBe(width >= 360);
+    }
+    // Ausdauer mit Zielzeit 20:00 (vier Ziffern und Doppelpunkt)
+    await page.locator('[data-exercise="1"]').getByRole('button', { expanded: false }).click();
+    await expect(
+      active.locator('[data-field="durationSeconds"]').getByRole('spinbutton'),
+    ).toHaveValue(/^\d+:\d{2}$/);
+    for (const width of [280, 344, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await overflow(page), `Laufband bei ${width} px`).toEqual([]);
+    }
   });
 });
 

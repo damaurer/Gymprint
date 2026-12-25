@@ -11,7 +11,7 @@ import app.gymprint.exercise.domain.WireValue;
 public enum AiUsageKind implements WireValue {
     /** Trainer, Erstgespräch, Übungssuche und -beschreibung. */
     CHAT,
-    /** Plan- und Programmerzeugung auf Wunsch der Person. */
+    /** Plan- und Programmerzeugung auf Wunsch der Person, auch Pläne vom Foto. */
     PLAN,
     /** Befehlsauswertung der Sprachsteuerung. */
     VOICE,
@@ -34,9 +34,9 @@ public enum AiUsageKind implements WireValue {
         }
         return switch (task) {
             case CHAT, ONBOARDING, EXERCISE_SEARCH, EXERCISE_DESCRIPTION -> CHAT;
-            case PLAN_GENERATION -> PLAN;
+            case PLAN_GENERATION, PLAN_PHOTO -> PLAN;
             case VOICE_COMMAND -> VOICE;
-            case EQUIPMENT_PHOTO -> EQUIPMENT_PHOTO;
+            case EQUIPMENT_PHOTO, EQUIPMENT_SURVEY -> EQUIPMENT_PHOTO;
             case LIBRARY_DESCRIPTION, CONNECTION_TEST -> ADMIN;
         };
     }

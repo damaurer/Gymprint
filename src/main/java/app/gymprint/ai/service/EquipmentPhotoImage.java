@@ -32,7 +32,7 @@ final class EquipmentPhotoImage {
     /** Größte angenommene Datei (der Client schickt etwa 150 bis 400 KB). */
     static final int MAX_BYTES = 3 * 1024 * 1024;
     /** Lange Kante des gesendeten Bildes. */
-    static final int MAX_EDGE = 1024;
+    static final int MAX_EDGE = 1568;
     /** Größte angenommene Abmessung und Pixelzahl vor dem Dekodieren (Schutz vor Dekompressionsbomben). */
     static final int MAX_SOURCE_EDGE = 8192;
     static final long MAX_SOURCE_PIXELS = 40_000_000L;
@@ -51,13 +51,21 @@ final class EquipmentPhotoImage {
 
     /** Neu kodiertes JPEG ohne Metadaten, lange Kante höchstens {@link #MAX_EDGE}. */
     static byte[] sanitize(byte[] input) {
+        return sanitize(input, MAX_EDGE);
+    }
+
+    /**
+     * Wie {@link #sanitize(byte[])} mit eigener langer Kante: Fotos eines Trainingsplans (ADR 0122) brauchen mehr
+     * Pixel, damit kleine Schrift lesbar bleibt.
+     */
+    static byte[] sanitize(byte[] input, int maxEdge) {
         if (input == null || input.length == 0 || input.length > MAX_BYTES) {
             throw new InvalidPhotoException();
         }
         BufferedImage source = decode(input);
         int width = source.getWidth();
         int height = source.getHeight();
-        double scale = Math.min(1.0, (double) MAX_EDGE / Math.max(width, height));
+        double scale = Math.min(1.0, (double) maxEdge / Math.max(width, height));
         int targetWidth = Math.max(1, (int) Math.round(width * scale));
         int targetHeight = Math.max(1, (int) Math.round(height * scale));
         BufferedImage target = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);

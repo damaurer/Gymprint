@@ -377,3 +377,8 @@
 .upkeep-done {
   margin: 0;
 }
+
+// Platz der Körperkarte, bis sie sichtbar wird (ADR 0121)
+.muscles-placeholder {
+  min-height: 16rem;
+}

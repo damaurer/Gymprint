@@ -1,0 +1,22 @@
+{
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Read the workout plan on this photo.",
+      "image": "640x480",
+      "text": "{\"observation\": \"Printed table, two training days\", \"weightUnit\": \"kg\", \"plans\": [{\"name\": \"Tag A\", \"exercises\": [{\"text\": \"Bankdrücken LH\", \"nameDe\": \"Bankdrücken mit der Langhantel\", \"nameEn\": \"Bench Press\", \"sets\": [{\"reps\": 10, \"weight\": 60, \"durationSeconds\": null, \"distanceMeters\": null}, {\"reps\": 8, \"weight\": 62.54, \"durationSeconds\": null, \"distanceMeters\": null}, {\"reps\": 6, \"weight\": 70, \"durationSeconds\": null, \"distanceMeters\": null}], \"restSeconds\": 120}, {\"text\": \"Plank\", \"nameDe\": \"Unterarmstütz\", \"nameEn\": \"Plank\", \"sets\": [{\"reps\": null, \"weight\": null, \"durationSeconds\": 45, \"distanceMeters\": null}, {\"reps\": null, \"weight\": null, \"durationSeconds\": 45, \"distanceMeters\": null}], \"restSeconds\": 60}, {\"text\": \"Zzyzx-Wackelübung\", \"nameDe\": \"Zzyzx-Wackelübung\", \"nameEn\": \"Zzyzx wobble\", \"sets\": [], \"restSeconds\": null}]}, {\"name\": \"Tag B\", \"exercises\": [{\"text\": \"Goblet-Kniebeugen\", \"nameDe\": \"Goblet-Kniebeugen\", \"nameEn\": null, \"sets\": [{\"reps\": 12, \"weight\": 9999, \"durationSeconds\": null, \"distanceMeters\": null}, {\"reps\": 0, \"weight\": 20, \"durationSeconds\": null, \"distanceMeters\": null}], \"restSeconds\": 99999}, {\"text\": \"\", \"nameDe\": null, \"nameEn\": null, \"sets\": [{\"reps\": 10, \"weight\": null, \"durationSeconds\": null, \"distanceMeters\": null}], \"restSeconds\": null}]}, {\"name\": \"Leer\", \"exercises\": []}]}"
+    },
+    {
+      "role": "user",
+      "contains": "Read the workout plan on this photo.",
+      "image": "1568x1176",
+      "text": "{\"observation\": \"Handwritten, pounds\", \"weightUnit\": \"lb\", \"plans\": [{\"name\": null, \"exercises\": [{\"text\": \"Bench\", \"nameDe\": null, \"nameEn\": \"Bench Press\", \"sets\": [{\"reps\": 5, \"weight\": 135, \"durationSeconds\": null, \"distanceMeters\": null}], \"restSeconds\": null}]}]}"
+    },
+    {
+      "role": "user",
+      "contains": "Read the workout plan on this photo.",
+      "image": "300x300",
+      "text": "Das ist kein JSON."
+    }
+  ]
+}

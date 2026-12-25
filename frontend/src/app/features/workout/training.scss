@@ -4,17 +4,14 @@
 :host {
   display: grid;
   grid-template-rows: auto auto 1fr auto;
+  /* Kein Inhalt macht die Spalte breiter als das Display (zugeklapptes Foldable ab 280 px) */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gp-space-3);
   width: 100%;
   max-width: 640px;
   min-height: 100dvh;
   margin-inline: auto;
   padding: calc(env(safe-area-inset-top) + var(--gp-space-3)) var(--gp-page-margin) 0;
-}
-
-/* Pause oben im Inhalt (#66) */
-:host(.resting) {
-  grid-template-rows: auto auto auto 1fr auto;
 }
 
 /* Tablet: Übungsliste, aktiver Satz, Verlauf und Beschreibung (Artboard `TabletTraining`) */
@@ -35,9 +32,19 @@
   min-width: 0;
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+}
+
+.coach {
+  width: var(--gp-touch-training);
+  height: var(--gp-touch-training);
+}
+
 .plan {
   overflow: hidden;
-  margin: 0;
   font: var(--gp-text-title-m);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -47,7 +54,6 @@
   display: flex;
   align-items: center;
   gap: var(--gp-space-1);
-  margin: 0;
   color: var(--gp-color-text-muted);
   font: var(--gp-text-body-s);
   --gp-icon-size: 16px;
@@ -58,7 +64,6 @@
 }
 
 .clock {
-  margin: 0;
   color: var(--gp-color-text-strong);
   font: var(--gp-text-metric-m);
 }
@@ -83,7 +88,6 @@
   display: grid;
   align-content: start;
   gap: var(--gp-space-2);
-  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -99,7 +103,6 @@
 }
 
 .exercise-head {
-  margin: 0;
   font: inherit;
 }
 
@@ -149,7 +152,6 @@
 .sets {
   display: grid;
   gap: var(--gp-space-1);
-  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -277,7 +279,6 @@
 }
 
 .active-title {
-  margin: 0;
   color: var(--gp-color-text-secondary);
   font: var(--gp-text-body-s);
   font-weight: 600;
@@ -403,7 +404,6 @@
 }
 
 .current-name {
-  margin: 0;
   font: var(--gp-text-title-l);
 }
 
@@ -427,7 +427,6 @@
 }
 
 .card-title {
-  margin: 0;
   color: var(--gp-color-text-muted);
   font: var(--gp-text-label);
   letter-spacing: var(--gp-tracking-label);
@@ -437,7 +436,6 @@
 .plain {
   display: grid;
   gap: var(--gp-space-1);
-  margin: 0;
   padding: 0;
   list-style: none;
 
@@ -450,7 +448,6 @@
 }
 
 .description {
-  margin: 0;
   color: var(--gp-color-text-secondary);
   font: var(--gp-text-body-s);
 }
@@ -461,13 +458,9 @@
   }
 }
 
-/* Pause in der Daumenzone (#66, Artboard `Pause`) */
+/* Pause als Schublade in der Daumenzone über Band und Hauptaktion (#66, Artboard `Pause`) */
 .rest {
-  display: grid;
-  gap: var(--gp-space-3);
-  padding: var(--gp-space-3);
-  border-radius: var(--gp-radius-l);
-  background: var(--gp-color-surface);
+  display: block;
 }
 
 .ask {
@@ -476,7 +469,6 @@
 }
 
 .ask-text {
-  margin: 0;
   color: var(--gp-color-text-secondary);
 }
 

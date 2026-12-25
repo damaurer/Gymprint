@@ -56,6 +56,12 @@
   --gp-chart-3: #b65cff;
   --gp-chart-muted: #2a3142;
 
+  /* Körperkarte (ADR 0121): flache Figur auf dunkler Bühne (in beiden Designs wie die Clips); Körper, Muskeln,
+     Fugen, Hauptmuskel und mitbeteiligte Muskeln; zusätzlich immer Legende und Liste */
+  --gp-body-stage: #0b0e16;
+  --gp-body-primary: #22e6ff;
+  --gp-body-secondary: #1784a0;
+
   /* Licht statt Schatten */
   --gp-glow-action: 0 0 26px rgba(34, 230, 255, 0.5);
   --gp-glow-action-soft: 0 0 0 1px rgba(34, 230, 255, 0.3), 0 0 18px rgba(34, 230, 255, 0.18);
@@ -139,7 +145,8 @@
   --gp-text-metric-xl: 700 clamp(64px, 20vw, 104px) / 1 var(--gp-font-display); /* aktiver Satz, Countdown */
   --gp-text-metric-l: 700 clamp(44px, 12vw, 64px) / 1 var(--gp-font-display); /* Hero-Kennzahl */
   /* Gewicht und Wiederholungen des aktiven Satzes: mindestens 48 px (docs/04 §7), zwei Zahlen untereinander */
-  --gp-text-metric-training: 700 clamp(48px, 16vw, 80px) / 1 var(--gp-font-display);
+  --gp-size-metric-training: clamp(48px, 16vw, 80px);
+  --gp-text-metric-training: 700 var(--gp-size-metric-training) / 1 var(--gp-font-display);
   --gp-text-metric-m: 700 28px / 1.1 var(--gp-font-display);
   --gp-text-title-l: 700 26px / 1.15 var(--gp-font-display);
   --gp-text-title-m: 700 20px / 1.2 var(--gp-font-display);

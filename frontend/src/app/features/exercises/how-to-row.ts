@@ -25,11 +25,19 @@ import { ExerciseMediaView } from './exercise-media';
     </button>
   `,
   styles: `
+    /* Zugeklapptes Foldable (unter etwa 350 px): Schaltfläche unter den Clip statt über den Rand */
     :host {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--gp-space-3);
       margin-bottom: var(--gp-space-2);
+    }
+
+    /* Umbruch erst, wenn das längste Wort nicht mehr neben den Clip passt; vorher bricht der Text in der Schaltfläche um */
+    button {
+      flex: 1 1 8.5rem;
+      max-width: max-content;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

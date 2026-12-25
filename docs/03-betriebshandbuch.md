@@ -281,7 +281,7 @@ Der Trainer stellt keine medizinischen Diagnosen und erfindet keine Daten. Er ve
 
 ### A9.3 Hintergrundverarbeitung
 
-Die Antwort entsteht auf dem Server. Man kann den Chat verlassen oder die App schließen. Ist die Antwort fertig, erscheint in der App ein Hinweis „KI hat geantwortet" bzw. eine Push-Benachrichtigung. Der Verlauf ist auf allen Geräten sichtbar. „Chat leeren" löscht die Konversation.
+Die Antwort entsteht auf dem Server. Man kann den Chat verlassen oder die App schließen. Ist die Antwort fertig, erscheint in der App ein Hinweis „KI hat geantwortet" bzw. eine Push-Benachrichtigung. Der Verlauf ist auf allen Geräten sichtbar. Beim Öffnen der App beginnt ein neuer Chat, frühere stehen im „Chat-Verlauf“ (ADR 0124); dort löscht man einzelne Chats oder den gesamten Verlauf.
 
 ### A9.4 Grenzen
 
@@ -784,7 +784,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 
   | Regel | Daten | Frist | Takt | Einstellung |
   |---|---|---|---|---|
-  | `ai-runs` | Agentenläufe samt Debug-Spur und Werkzeugaufrufe (die Konversation bleibt bis „Chat leeren“) | 90 Tage | täglich | `gymprint.ai.runs.retention` |
+  | `ai-runs` | Agentenläufe samt Debug-Spur und Werkzeugaufrufe (die Konversation bleibt, bis die Person sie im Chat-Verlauf löscht) | 90 Tage | täglich | `gymprint.ai.runs.retention` |
   | `ai-usage-days` | Tagesverbrauch des KI-Kontingents je Person | 90 Tage | täglich | `gymprint.ai.runs.retention` |
   | `ai-usage-costs` | KI-Kosten je Person, Tag, Art und Modell (#254) | 25 Monate (760 Tage) | täglich | `gymprint.ai.costs-retention` |
   | `billing-records` | Meldungen des Tagesverbrauchs an Stripe (außer offenen) und Rechnungen mit Gebühren (#255) | 25 Monate (760 Tage) | täglich | `gymprint.billing.records-retention` |

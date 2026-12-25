@@ -16,11 +16,11 @@ RUN set -eux; \
     pip install --no-cache-dir "bpy==${BPY_VERSION}"; \
     useradd --uid 10002 --no-create-home --shell /usr/sbin/nologin renderer
 
-COPY render.py exfile.py variante.py zuordnung.py zuordnung.json app-manifest.json /opt/animation/
+COPY render.py haende.py exfile.py variante.py zuordnung.py zuordnung.json app-manifest.json /opt/animation/
 COPY bewegungen/lib.py /opt/animation/bewegungen/
 COPY uebungen/ /opt/animation/uebungen/
 COPY service/renderer.py /opt/animation/service/
-COPY rig_oa.blend /opt/animation/rig_oa.blend
+COPY rig_oa.blend rig_oa_info.json /opt/animation/
 
 # Wurzeldateisystem schreibgeschützt: Blender schreibt Einstellungen und Zwischenbilder nur nach /tmp (tmpfs)
 ENV HOME=/tmp PYTHONDONTWRITEBYTECODE=1 RIG=/opt/animation/rig_oa.blend QUEUE=/srv/queue MEDIA=/srv/exercise-media

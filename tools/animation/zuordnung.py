@@ -1568,6 +1568,13 @@ FEST.update({slug: (m, None) for slug, m in NEUBAU.items()})
 # ex-plank (Charge Rumpf).
 ALT = set()
 
+# Neubau nach den Bewegungsabläufen (Epic #1861): eine Übung mit eigener Bewegung a-<slug> (bewegungen/ablauf_*.py)
+# bekommt diese, vor allen Regeln und Ausnahmen.
+for _name in sorted(os.listdir(os.path.join(HERE, 'uebungen'))):
+    if _name.startswith('a-') and _name.endswith('.json'):
+        with open(os.path.join(HERE, 'uebungen', _name)) as _f:
+            FEST[json.load(_f)['slug']] = (_name[:-5], None)
+
 ONE_ARM = re.compile(r'one[- ]arm|single[- ]arm|one-handed', re.I)
 
 
