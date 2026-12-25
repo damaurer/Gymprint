@@ -1139,6 +1139,65 @@ test.describe('Neuladen direkt nach Eingaben', () => {
   });
 });
 
+test.describe('Schmale Displays (zugeklapptes Foldable)', () => {
+  /** Waagerechter Überlauf der Seite und große Zahlen, die unter Minus oder Plus laufen. */
+  async function overflow(page: Page): Promise<string[]> {
+    return page.evaluate(() => {
+      const found: string[] = [];
+      const width = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth > width) found.push('Seite');
+      for (const row of document.querySelectorAll('[data-testid="active-set"] .row.training')) {
+        const [minus, plus] = [...row.querySelectorAll('.step')].map((step) =>
+          step.getBoundingClientRect(),
+        );
+        const value = row.querySelector('.value')!;
+        const field = row.querySelector('.mirror')!.getBoundingClientRect();
+        const unit = row.querySelector('.unit')!.getBoundingClientRect();
+        const text = value.textContent!.trim();
+        const sideBySide = minus.top === plus.top && Math.abs(minus.top - field.top) < minus.height;
+        if (unit.right > width || field.right > width) found.push(`${text}: über den Rand`);
+        if (sideBySide && (field.left < minus.right || unit.right > plus.left))
+          found.push(`${text}: unter Minus oder Plus`);
+        if (field.right > unit.left + 1) found.push(`${text}: über der Einheit`);
+      }
+      return found;
+    });
+  }
+
+  test('passt lange Werte und die Ausführung bei 280, 344 und 390 px ein', async ({
+    browser,
+  }, info) => {
+    test.skip(!info.project.name.startsWith('phone'), 'nur Smartphone');
+    test.slow();
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Bankdrücken', 'Joggen auf dem Laufband']);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+    await expect(page.getByTestId('how-to')).toBeVisible();
+    const active = page.getByTestId('active-set');
+    const weight = active.getByRole('spinbutton', { name: 'Gewicht' });
+    await weight.fill('102,5');
+    await weight.blur();
+    await expect(weight).toHaveValue('102,5');
+    for (const width of [280, 344, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await overflow(page), `Bankdrücken bei ${width} px`).toEqual([]);
+    }
+    // Ausdauer mit Zielzeit 20:00 (vier Ziffern und Doppelpunkt)
+    await page.locator('[data-exercise="1"]').getByRole('button', { expanded: false }).click();
+    await expect(
+      active.locator('[data-field="durationSeconds"]').getByRole('spinbutton'),
+    ).toHaveValue(/^\d+:\d{2}$/);
+    for (const width of [280, 344, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await overflow(page), `Laufband bei ${width} px`).toEqual([]);
+    }
+  });
+});
+
 test.describe('Training anpassen und Gerät wechseln (#72)', () => {
   function progress(page: Page) {
     return page.getByRole('progressbar', { name: 'Fortschritt' });

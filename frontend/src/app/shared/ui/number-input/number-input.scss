@@ -124,10 +124,64 @@
   }
 }
 
-/* Aktiver Satz im Training: sehr große Zahl, Plus und Minus bleiben 64 px */
+/*
+ * Aktiver Satz im Training: sehr große Zahl, Plus und Minus bleiben 64 px. Die Zahl wird nur so groß, wie Wert und
+ * Einheit zwischen Minus und Plus passen (lange Werte wie „102,5 kg“ oder „20:00 min“ auf schmalen Displays, etwa einem
+ * zugeklappten Foldable), statt unter die Schaltflächen und über den Rand zu laufen. Unter 270 px Breite stehen Minus
+ * und Plus unter dem Wert, damit die Zahl groß bleibt.
+ */
+/* Breite einer Ziffer der Anzeigeschrift (Space Grotesk, Tabellenziffern) in em, Feld mit einem Zeichen in em, Breite
+   eines Zeichens der Einheit (16 px, fett, Großbuchstaben); gemessen, leicht aufgerundet */
+$digit-em: 0.68;
+$field-min-em: 2.2;
+$unit-char: 11.5px;
+
+:host(.training) {
+  container-type: inline-size;
+}
+
 .row.training {
+  --gp-number-center: calc(100cqi - 2 * var(--gp-stepper-size) - 2 * var(--gp-space-2));
+
   .mirror,
   .field {
     font: var(--gp-text-metric-training);
+    font-size: min(
+      var(--gp-size-metric-training),
+      calc(
+        (
+            var(--gp-number-center) - var(--gp-number-unit-chars, 4) *
+              #{$unit-char} - var(--gp-space-2)
+          ) /
+          max(var(--gp-number-chars, 3) * #{$digit-em}, #{$field-min-em})
+      )
+    );
+  }
+}
+
+@container (max-width: 269px) {
+  .row.training {
+    --gp-number-center: 100cqi;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'value value'
+      'minus plus';
+
+    > .step {
+      width: 100%;
+      height: var(--gp-touch-training);
+    }
+
+    > .step:first-child {
+      grid-area: minus;
+    }
+
+    > .step:last-child {
+      grid-area: plus;
+    }
+
+    > .value {
+      grid-area: value;
+    }
   }
 }
