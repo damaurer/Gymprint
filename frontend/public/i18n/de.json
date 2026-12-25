@@ -1509,10 +1509,10 @@
       "reason": "Tageskontingent"
     },
     "clear": {
-      "action": "Chat leeren",
-      "title": "Chat leeren?",
-      "message": "Der Verlauf wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
-      "confirm": "Leeren"
+      "action": "Gesamten Verlauf löschen",
+      "title": "Gesamten Verlauf löschen?",
+      "message": "Alle Chats werden auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Alle löschen"
     },
     "toast": {
       "answered": "KI hat geantwortet",
@@ -1579,7 +1579,30 @@
     },
     "billing": {
       "reason": "Abrechnung"
-    }
+    },
+    "newChat": "Neuer Chat",
+    "historySheet": {
+      "title": "Chat-Verlauf",
+      "empty": "Noch keine früheren Chats. Beim nächsten Öffnen der App beginnt ein neuer Chat, dieser hier steht dann im Verlauf.",
+      "offline": "Ohne Verbindung kannst du frühere Chats lesen, aber nicht löschen.",
+      "messages": "{{count}} Nachrichten",
+      "untitled": "Chat ohne Titel",
+      "delete": "„{{title}}“ löschen",
+      "deleteTitle": "Chat löschen?",
+      "deleteMessage": "„{{title}}“ wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
+      "deleteConfirm": "Löschen"
+    },
+    "deleteChat": {
+      "action": "Diesen Chat löschen",
+      "title": "Chat löschen?",
+      "message": "Dieser Chat wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Löschen"
+    },
+    "sheet": {
+      "close": "Chat schließen",
+      "label": "KI-Trainer"
+    },
+    "openInWorkout": "KI-Trainer öffnen"
   },
   "plan": {
     "field": {

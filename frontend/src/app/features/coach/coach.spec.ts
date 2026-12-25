@@ -5,6 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/angular';
 
 import {
   CoachService,
+  type CoachConversation,
   type CoachMessage,
   type CoachNotice,
   type LiveRun,
@@ -29,6 +30,8 @@ function fakeCoach(messages: CoachMessage[] = []) {
     active: signal(false),
     status: signal<'ready' | 'writing' | 'queued'>('ready'),
     canSend: signal(true),
+    history: signal<CoachConversation[]>([]),
+    conversationId: signal('c1'),
   };
   const coach = {
     ...state,
@@ -37,6 +40,9 @@ function fakeCoach(messages: CoachMessage[] = []) {
     cancel: vi.fn(async () => undefined),
     retry: vi.fn(async () => true),
     clear: vi.fn(async () => true),
+    newConversation: vi.fn(),
+    openConversation: vi.fn(),
+    deleteConversation: vi.fn(async () => true),
     dismissNotice: vi.fn(),
     attachView: vi.fn(() => () => undefined),
   };
@@ -278,16 +284,48 @@ describe('Coach', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('clears the chat after confirming in the sheet', async () => {
+  it('deletes the open chat after confirming', async () => {
     const { coach } = await setup([QUESTION, ANSWER]);
     const confirm = vi.spyOn(TestBed.inject(ConfirmService), 'confirm').mockResolvedValue(true);
     fireEvent.click(screen.getByRole('button', { name: 'Chat-Menü' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Chat leeren' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Diesen Chat löschen' }));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(confirm).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Chat leeren?', danger: true }),
+      expect.objectContaining({ title: 'Chat löschen?', danger: true }),
     );
-    expect(coach.clear).toHaveBeenCalled();
+    expect(coach.deleteConversation).toHaveBeenCalledWith('c1');
+  });
+
+  it('starts a new chat and offers the history (ADR 0124)', async () => {
+    const { coach } = await setup([QUESTION, ANSWER]);
+    expect(screen.getByRole('button', { name: 'Chat-Verlauf' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Neuer Chat' }));
+    expect(coach.newConversation).toHaveBeenCalled();
+  });
+
+  it('drops the device photos of the old chat when a new one starts (ADR 0123, 0124)', async () => {
+    const { coach, fixture } = await setup();
+    const input = screen.getByTestId('coach-device-file');
+    fireEvent.change(input, {
+      target: { files: [new File(['x'], 'geraet.jpg', { type: 'image/jpeg' })] },
+    });
+    fixture.detectChanges();
+    expect(document.querySelectorAll('gp-equipment-photo-answer')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Neuer Chat' }));
+    fixture.detectChanges();
+    expect(coach.newConversation).toHaveBeenCalled();
+    expect(document.querySelectorAll('gp-equipment-photo-answer')).toHaveLength(0);
+  });
+
+  it('shows the history button on an empty chat only when there are earlier chats', async () => {
+    const { coach, fixture } = await setup();
+    expect(screen.queryByRole('button', { name: 'Chat-Verlauf' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Neuer Chat' })).toBeNull();
+    coach.history.set([
+      { id: 'c0', title: 'Rücken', lastActivityAt: '2026-11-26T08:00:00Z', messageCount: 2 },
+    ]);
+    fixture.detectChanges();
+    expect(screen.getByRole('button', { name: 'Chat-Verlauf' })).toBeTruthy();
   });
 
   describe('exercise proposals (#102)', () => {
@@ -403,7 +441,7 @@ describe('Coach', () => {
     it('offers no debug menu item without role or release', async () => {
       await setup([QUESTION, ANSWER]);
       fireEvent.click(screen.getByRole('button', { name: 'Chat-Menü' }));
-      expect(await screen.findByRole('menuitem', { name: 'Chat leeren' })).toBeTruthy();
+      expect(await screen.findByRole('menuitem', { name: 'Diesen Chat löschen' })).toBeTruthy();
       expect(screen.queryByRole('menuitem', { name: 'Debug anzeigen' })).toBeNull();
       expect(screen.queryByTestId('coach-debug')).toBeNull();
     });
