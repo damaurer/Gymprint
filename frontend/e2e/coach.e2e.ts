@@ -170,6 +170,38 @@ test.describe('KI-Trainer', () => {
     await expect(page.locator('gp-markdown').getByText('Fertig.')).toBeVisible();
   });
 
+  test('beginnt nach dem Öffnen der App mit einem leeren Chat und bietet den Verlauf an (ADR 0124)', async ({
+    page,
+  }) => {
+    await fakeCoach(page, [
+      [
+        [1, 'token', { text: 'Drei Sätze reichen.' }],
+        [2, 'done', { status: 'done' }],
+      ],
+    ]);
+    await page.goto('/coach');
+    const field = page.getByRole('textbox', { name: 'Nachricht an den Trainer' });
+    const before = await field.boundingBox();
+    await field.fill('Wie viele Sätze?');
+    await field.press('Enter');
+    await expect(page.locator('gp-markdown').getByText('Drei Sätze reichen.')).toBeVisible();
+    // Die Eingabe bleibt am unteren Rand und springt nicht mit der Antwort
+    expect((await field.boundingBox())?.y).toBe(before?.y);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+
+    // Verlauf als Sheet, daraus ein neuer Chat
+    await page.getByRole('button', { name: 'Chat-Verlauf' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Chat-Verlauf' });
+    await expect(sheet.getByRole('heading', { name: 'Chat-Verlauf' })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Neuer Chat' }).click();
+    await expect(page.getByTestId('coach-empty')).toBeVisible();
+
+    // Neu geöffnet: leerer Chat
+    await page.reload();
+    await expect(page.getByTestId('coach-empty')).toBeVisible();
+    await expect(page.getByText('Wie viele Sätze?')).toBeHidden();
+  });
+
   test('sperrt die Eingabe offline', async ({ page, context }) => {
     await page.goto('/coach');
     await expect(page.getByRole('textbox', { name: 'Nachricht an den Trainer' })).toBeVisible();

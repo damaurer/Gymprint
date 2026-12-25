@@ -1,13 +1,36 @@
 <div class="head">
   <span class="orb" [class]="'orb state-' + aiState()" aria-hidden="true"><span></span></span>
   <div class="who">
-    @if (variant() === 'panel') {
+    @if (variant() !== 'page') {
       <h2 class="name">{{ 'shell.ai.name' | translate }}</h2>
     }
     <p class="status" data-testid="coach-status" [class.locked-status]="locked()">
       {{ statusText() | translate: { position: position() } }}
     </p>
   </div>
+  @if (coach.history().length > 0 || messages().length > 0) {
+    <button
+      gpButton="icon"
+      type="button"
+      data-testid="coach-history-open"
+      [attr.aria-label]="'coach.historySheet.title' | translate"
+      (click)="openHistory()"
+    >
+      <gp-icon name="history" />
+    </button>
+  }
+  @if (messages().length > 0 || photoCards().length > 0) {
+    <button
+      gpButton="icon"
+      type="button"
+      data-testid="coach-new-chat"
+      [disabled]="coach.active()"
+      [attr.aria-label]="'coach.newChat' | translate"
+      (click)="newChat()"
+    >
+      <gp-icon name="new-chat" />
+    </button>
+  }
   @if ((messages().length > 0 || readAloud.supported) && !locked()) {
     <button
       gpButton="icon"
@@ -18,11 +41,13 @@
       <gp-icon name="more-vertical" />
     </button>
   }
-  @if (variant() === 'panel') {
+  @if (variant() !== 'page') {
     <button
       gpButton="icon"
       type="button"
-      [attr.aria-label]="'coach.panel.close' | translate"
+      [attr.aria-label]="
+        (variant() === 'sheet' ? 'coach.sheet.close' : 'coach.panel.close') | translate
+      "
       (click)="closePanel.emit()"
     >
       <gp-icon name="close" />
@@ -47,8 +72,13 @@
       </button>
     }
     @if (messages().length > 0) {
-      <button gpMenuItem type="button" (triggered)="clear()">
-        {{ 'coach.clear.action' | translate }}
+      <button
+        gpMenuItem
+        type="button"
+        data-testid="coach-delete-chat"
+        (triggered)="deleteCurrent()"
+      >
+        {{ 'coach.deleteChat.action' | translate }}
       </button>
     }
     @if (debug.available()) {
@@ -64,128 +94,152 @@
   </div>
 </ng-template>
 
-<div class="body">
-  @if (empty()) {
-    @if (locked() === 'disabled') {
-      <gp-empty-state
-        icon="ai"
-        data-testid="coach-disabled"
-        [title]="'coach.disabled.title' | translate"
-        [text]="'coach.disabled.text' | translate"
-      >
-        <a gpEmptyAction gpButton routerLink="/settings">{{
-          'coach.disabled.action' | translate
-        }}</a>
-      </gp-empty-state>
-    } @else {
-      <div class="welcome" data-testid="coach-empty">
-        <h2 class="greeting">{{ 'coach.empty.title' | translate }}</h2>
-        <p class="intro">{{ 'coach.empty.text' | translate }}</p>
-        @if (!locked()) {
-          <ul class="tiles" role="list">
-            @for (action of quickActions; track action) {
-              <li>
-                <button
-                  type="button"
-                  class="tile"
-                  [disabled]="!coach.canSend()"
-                  (click)="quick(action)"
-                >
-                  <gp-icon name="sparkle" class="tile-icon" />
-                  <span class="tile-title">{{
-                    'coach.quick.' + action + '.title' | translate
-                  }}</span>
-                  <span class="tile-text">{{ 'coach.quick.' + action + '.text' | translate }}</span>
-                </button>
-              </li>
-            }
-            @if (planPhoto.enabled()) {
-              <li>
-                <button
-                  type="button"
-                  class="tile"
-                  data-testid="coach-plan-photo-tile"
-                  [disabled]="!online()"
-                  (click)="planFromPhoto()"
-                >
-                  <gp-icon name="camera" class="tile-icon" />
-                  <span class="tile-title">{{ 'planPhoto.tile.title' | translate }}</span>
-                  <span class="tile-text">{{ 'planPhoto.tile.text' | translate }}</span>
-                </button>
-              </li>
-            }
-          </ul>
-        }
-      </div>
-    }
-  } @else {
-    <h2 class="gp-sr-only">{{ 'coach.history' | translate }}</h2>
-    <ol class="messages" role="list">
-      @for (message of messages(); track message.id) {
-        <li class="message" [class.mine]="message.role === 'user'">
-          <span class="gp-sr-only">{{
-            (message.role === 'user' ? 'coach.from.me' : 'coach.from.coach') | translate
-          }}</span>
-          @if (message.role === 'user') {
-            <p class="bubble">{{ message.content }}</p>
-          } @else {
-            @if (message.content) {
-              <gp-markdown
-                class="answer"
-                links="coach"
-                [source]="message.content"
-                [headingLevel]="3"
-              />
-            } @else if (message.status === 'streaming') {
-              <span class="typing" aria-hidden="true"><span></span><span></span><span></span></span>
-            }
-            @if (message.actions.length > 0) {
-              <ul class="actions" role="list" [attr.aria-label]="'coach.actions' | translate">
-                @for (action of message.actions; track $index) {
-                  <li>
-                    @if (actionTarget(action); as target) {
-                      <a class="action" [class]="'action ' + action.state" [routerLink]="target">
-                        <gp-icon [name]="actionIcon(action)" />
-                        {{ actionLabel(action) }}
-                        <gp-icon name="chevron-right" class="open" />
-                      </a>
-                    } @else {
-                      <span class="action" [class]="'action ' + action.state">
-                        <gp-icon [name]="actionIcon(action)" />
-                        {{ actionLabel(action) }}
-                        @if (action.state === 'error') {
-                          · {{ 'coach.action.failed' | translate }}
-                        } @else if (action.state === 'running') {
-                          <span class="gp-sr-only">, {{ 'coach.action.running' | translate }}</span>
-                        }
-                      </span>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-            @for (proposal of proposalsOf(message.id); track proposal.id) {
-              <gp-exercise-proposal-card class="proposal" [proposal]="proposal" />
-            }
-            @if (debug.shown() && message.status !== 'streaming') {
-              <gp-coach-debug class="debug" [messageId]="message.id" />
-            }
-            @if (message.status === 'error') {
-              <div class="failure" data-testid="coach-failure">
-                <gp-icon name="alert" />
-                <p>{{ errorText(message.errorKey) | translate }}</p>
-                @if (message.id === lastId() && coach.canSend()) {
-                  <button gpButton="secondary" type="button" (click)="retry(message)">
-                    {{ 'coach.failure.retry' | translate }}
+<div #body class="body">
+  <div class="feed">
+    @if (empty()) {
+      @if (locked() === 'disabled') {
+        <gp-empty-state
+          icon="ai"
+          data-testid="coach-disabled"
+          [title]="'coach.disabled.title' | translate"
+          [text]="'coach.disabled.text' | translate"
+        >
+          <a gpEmptyAction gpButton routerLink="/settings">{{
+            'coach.disabled.action' | translate
+          }}</a>
+        </gp-empty-state>
+      } @else {
+        <div class="welcome" data-testid="coach-empty">
+          <h2 class="greeting">{{ 'coach.empty.title' | translate }}</h2>
+          <p class="intro">{{ 'coach.empty.text' | translate }}</p>
+          @if (!locked()) {
+            <ul class="tiles" role="list">
+              @for (action of quickActions; track action) {
+                <li>
+                  <button
+                    type="button"
+                    class="tile"
+                    [disabled]="!coach.canSend()"
+                    (click)="quick(action)"
+                  >
+                    <gp-icon name="sparkle" class="tile-icon" />
+                    <span class="tile-title">{{
+                      'coach.quick.' + action + '.title' | translate
+                    }}</span>
+                    <span class="tile-text">{{
+                      'coach.quick.' + action + '.text' | translate
+                    }}</span>
                   </button>
-                }
-              </div>
-            }
+                </li>
+              }
+              @if (planPhoto.enabled()) {
+                <li>
+                  <button
+                    type="button"
+                    class="tile"
+                    data-testid="coach-device-photo-tile"
+                    [disabled]="!online()"
+                    (click)="deviceTile()"
+                  >
+                    <gp-icon name="camera" class="tile-icon" />
+                    <span class="tile-title">{{ 'equipmentChat.tile.title' | translate }}</span>
+                    <span class="tile-text">{{ 'equipmentChat.tile.text' | translate }}</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="tile"
+                    data-testid="coach-plan-photo-tile"
+                    [disabled]="!online()"
+                    (click)="planFromPhoto()"
+                  >
+                    <gp-icon name="camera" class="tile-icon" />
+                    <span class="tile-title">{{ 'planPhoto.tile.title' | translate }}</span>
+                    <span class="tile-text">{{ 'planPhoto.tile.text' | translate }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
           }
-        </li>
+        </div>
       }
-    </ol>
-  }
+    } @else {
+      <h2 class="gp-sr-only">{{ 'coach.history' | translate }}</h2>
+      <ol class="messages" role="list">
+        @for (message of messages(); track message.id) {
+          <li class="message" [class.mine]="message.role === 'user'">
+            <span class="gp-sr-only">{{
+              (message.role === 'user' ? 'coach.from.me' : 'coach.from.coach') | translate
+            }}</span>
+            @if (message.role === 'user') {
+              <p class="bubble">{{ message.content }}</p>
+            } @else {
+              @if (message.content) {
+                <gp-markdown
+                  class="answer"
+                  links="coach"
+                  [source]="message.content"
+                  [headingLevel]="3"
+                />
+              } @else if (message.status === 'streaming') {
+                <span class="typing" aria-hidden="true"
+                  ><span></span><span></span><span></span
+                ></span>
+              }
+              @if (message.actions.length > 0) {
+                <ul class="actions" role="list" [attr.aria-label]="'coach.actions' | translate">
+                  @for (action of message.actions; track $index) {
+                    <li>
+                      @if (actionTarget(action); as target) {
+                        <a class="action" [class]="'action ' + action.state" [routerLink]="target">
+                          <gp-icon [name]="actionIcon(action)" />
+                          {{ actionLabel(action) }}
+                          <gp-icon name="chevron-right" class="open" />
+                        </a>
+                      } @else {
+                        <span class="action" [class]="'action ' + action.state">
+                          <gp-icon [name]="actionIcon(action)" />
+                          {{ actionLabel(action) }}
+                          @if (action.state === 'error') {
+                            · {{ 'coach.action.failed' | translate }}
+                          } @else if (action.state === 'running') {
+                            <span class="gp-sr-only"
+                              >, {{ 'coach.action.running' | translate }}</span
+                            >
+                          }
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+              @for (proposal of proposalsOf(message.id); track proposal.id) {
+                <gp-exercise-proposal-card class="proposal" [proposal]="proposal" />
+              }
+              @if (debug.shown() && message.status !== 'streaming') {
+                <gp-coach-debug class="debug" [messageId]="message.id" />
+              }
+              @if (message.status === 'error') {
+                <div class="failure" data-testid="coach-failure">
+                  <gp-icon name="alert" />
+                  <p>{{ errorText(message.errorKey) | translate }}</p>
+                  @if (message.id === lastId() && coach.canSend()) {
+                    <button gpButton="secondary" type="button" (click)="retry(message)">
+                      {{ 'coach.failure.retry' | translate }}
+                    </button>
+                  }
+                </div>
+              }
+            }
+          </li>
+        }
+      </ol>
+    }
+    @for (card of photoCards(); track card.id) {
+      <gp-equipment-photo-answer class="photo-answer" [photo]="card.photo" />
+    }
+  </div>
   <span #end class="end"></span>
 </div>
 
@@ -254,13 +308,63 @@
           gpButton="icon"
           type="button"
           class="photo"
-          data-testid="coach-plan-photo"
+          data-testid="coach-photo"
           [disabled]="!online()"
-          [attr.aria-label]="'planPhoto.action' | translate"
-          (click)="planFromPhoto()"
+          [gpMenuTriggerFor]="photoMenu"
+          [attr.aria-label]="'equipmentChat.menu' | translate"
         >
           <gp-icon name="camera" />
         </button>
+        <input
+          #deviceCamera
+          class="file"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          tabindex="-1"
+          aria-hidden="true"
+          data-testid="coach-device-camera-input"
+          (change)="devicePhotos($event)"
+        />
+        <input
+          #deviceGallery
+          class="file"
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+          tabindex="-1"
+          aria-hidden="true"
+          data-testid="coach-device-file"
+          (change)="devicePhotos($event)"
+        />
+        <ng-template #photoMenu>
+          <div gpMenu>
+            <button
+              gpMenuItem
+              type="button"
+              data-testid="coach-device-photo"
+              (triggered)="deviceCamera.click()"
+            >
+              {{ 'equipmentChat.camera' | translate }}
+            </button>
+            <button
+              gpMenuItem
+              type="button"
+              data-testid="coach-device-gallery"
+              (triggered)="deviceGallery.click()"
+            >
+              {{ 'equipmentChat.gallery' | translate }}
+            </button>
+            <button
+              gpMenuItem
+              type="button"
+              data-testid="coach-plan-photo"
+              (triggered)="planFromPhoto()"
+            >
+              {{ 'planPhoto.action' | translate }}
+            </button>
+          </div>
+        </ng-template>
       }
       <gp-voice-input
         #mic="gpVoiceInput"

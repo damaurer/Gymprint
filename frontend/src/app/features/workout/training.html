@@ -9,13 +9,28 @@
   <p class="clock gp-num" role="timer" [attr.aria-label]="'workout.elapsed' | translate">
     {{ elapsed() }}
   </p>
-  @if (voiceShown()) {
-    <gp-voice-indicator />
-  }
+  <div class="top-actions">
+    @if (voiceShown()) {
+      <gp-voice-indicator />
+    }
+    @if (!readOnly()) {
+      <!-- KI-Trainer im Training (ADR 0124): Chat als Sheet, das Training läuft dahinter weiter -->
+      <button
+        gpButton="icon"
+        type="button"
+        class="coach"
+        data-testid="workout-coach"
+        [attr.aria-label]="'coach.openInWorkout' | translate"
+        (click)="openCoach()"
+      >
+        <gp-icon name="ai" />
+      </button>
+      <button gpButton="secondary" type="button" data-testid="workout-end" (click)="end()">
+        {{ 'workout.end' | translate }}
+      </button>
+    }
+  </div>
   @if (!readOnly()) {
-    <button gpButton="secondary" type="button" data-testid="workout-end" (click)="end()">
-      {{ 'workout.end' | translate }}
-    </button>
     <!-- Gym des Trainings und Hinweis vor dem ersten Satz (#86, TrainingHinweis) -->
     <gp-training-gym
       [name]="gymName()"
@@ -316,43 +331,47 @@
 
 <ng-template #restBlock>
   @if (!readOnly() && resting() && restReady() && state().rest; as rest) {
+    <!-- Pause als Schublade von unten: wischen schiebt sie zur Leiste mit der Restzeit und wieder auf -->
     <section class="rest" data-testid="rest" [attr.aria-label]="'workout.rest.title' | translate">
-      <gp-rest-timer
-        [rest]="rest"
-        [remaining]="restLeft()"
-        [next]="nextSet()"
-        (skip)="skipRest()"
-        (extend)="extendRest()"
-      />
-      @if (askNotifications()) {
-        <div class="ask" data-testid="notification-ask">
-          <p class="ask-text">{{ 'workout.notification.ask' | translate }}</p>
-          <div class="ask-actions">
-            <button
-              gpButton
-              type="button"
-              data-testid="notification-allow"
-              (click)="allowNotifications()"
-            >
-              {{ 'workout.notification.allow' | translate }}
-            </button>
-            <button
-              gpButton="text"
-              type="button"
-              data-testid="notification-decline"
-              (click)="notifications.decline()"
-            >
-              {{ 'workout.notification.notNow' | translate }}
-            </button>
+      <gp-rest-drawer [startedAt]="rest.startedAt" [remaining]="restLeft()">
+        <gp-rest-timer
+          [rest]="rest"
+          [remaining]="restLeft()"
+          [next]="nextSet()"
+          (skip)="skipRest()"
+          (extend)="extendRest()"
+        />
+        @if (askNotifications()) {
+          <div class="ask" data-testid="notification-ask">
+            <p class="ask-text">{{ 'workout.notification.ask' | translate }}</p>
+            <div class="ask-actions">
+              <button
+                gpButton
+                type="button"
+                data-testid="notification-allow"
+                (click)="allowNotifications()"
+              >
+                {{ 'workout.notification.allow' | translate }}
+              </button>
+              <button
+                gpButton="text"
+                type="button"
+                data-testid="notification-decline"
+                (click)="notifications.decline()"
+              >
+                {{ 'workout.notification.notNow' | translate }}
+              </button>
+            </div>
           </div>
-        </div>
-      }
+        }
+      </gp-rest-drawer>
     </section>
   }
 </ng-template>
 
 <ng-template #thumb>
   <div class="thumb">
+    <ng-container [ngTemplateOutlet]="restBlock" />
     <p class="gp-sr-only" aria-live="polite" data-testid="rest-status">{{ restStatus() }}</p>
     <div class="band-region" role="status">
       @if (band(); as band) {
@@ -661,7 +680,6 @@
           <p class="all-done">{{ 'workout.allDone' | translate }}</p>
         }
       }
-      <ng-container [ngTemplateOutlet]="restBlock" />
       <ng-container [ngTemplateOutlet]="thumb" />
     </section>
 
@@ -709,8 +727,6 @@
     </aside>
   </div>
 } @else {
-  <!-- Pause oben im Inhalt wie im Artboard `Pause`; die Daumenzone bleibt klein -->
-  <ng-container [ngTemplateOutlet]="restBlock" />
   <ol class="exercises" role="list">
     @for (exercise of state().exercises; track exercise.id; let i = $index) {
       <li

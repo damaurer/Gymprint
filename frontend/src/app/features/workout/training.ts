@@ -197,6 +197,7 @@ import {
   type RoundTask,
 } from './group-panel';
 import { RecordText } from './record-text';
+import { RestDrawer } from './rest-drawer';
 import { RestTimer } from './rest-timer';
 import { SetEditSheet, type SetEditResult, type SetEditSheetData } from './set-edit-sheet';
 import { SetText } from './set-text';
@@ -297,6 +298,7 @@ interface Band {
     HowToRow,
     Icon,
     NgTemplateOutlet,
+    RestDrawer,
     RestTimer,
     RoundPanel,
     TrainingGym,
@@ -307,7 +309,7 @@ interface Band {
   templateUrl: './training.html',
   styleUrl: './training.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.columns]': 'columns()', '[class.resting]': 'resting() && !columns()' },
+  host: { '[class.columns]': 'columns()' },
 })
 export class Training {
   private readonly workouts = inject(WorkoutService);
@@ -1343,6 +1345,12 @@ export class Training {
       data: null,
       label: this.t('workout.voice.commands.title'),
     });
+  }
+
+  /** KI-Trainer aus dem Training (ADR 0124): der Chat als Sheet, erst beim Öffnen geladen. */
+  protected async openCoach(): Promise<void> {
+    const { CoachSheet } = await import('../coach/coach-sheet');
+    this.sheets.open(CoachSheet, { label: this.t('coach.sheet.label') });
   }
 
   protected select(index: number): void {

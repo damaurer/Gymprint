@@ -825,6 +825,8 @@
       "skip": "Überspringen",
       "extend": "+{{seconds}} s",
       "extendLabel": "+{{seconds}} s: Pause verlängern",
+      "expand": "aufklappen",
+      "collapse": "Pause zur Leiste zuklappen",
       "started": "Pause gestartet: {{duration}}",
       "skipped": "Pause übersprungen",
       "over": "Pause vorbei"
@@ -1507,10 +1509,10 @@
       "reason": "Tageskontingent"
     },
     "clear": {
-      "action": "Chat leeren",
-      "title": "Chat leeren?",
-      "message": "Der Verlauf wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
-      "confirm": "Leeren"
+      "action": "Gesamten Verlauf löschen",
+      "title": "Gesamten Verlauf löschen?",
+      "message": "Alle Chats werden auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Alle löschen"
     },
     "toast": {
       "answered": "KI hat geantwortet",
@@ -1577,7 +1579,30 @@
     },
     "billing": {
       "reason": "Abrechnung"
-    }
+    },
+    "newChat": "Neuer Chat",
+    "historySheet": {
+      "title": "Chat-Verlauf",
+      "empty": "Noch keine früheren Chats. Beim nächsten Öffnen der App beginnt ein neuer Chat, dieser hier steht dann im Verlauf.",
+      "offline": "Ohne Verbindung kannst du frühere Chats lesen, aber nicht löschen.",
+      "messages": "{{count}} Nachrichten",
+      "untitled": "Chat ohne Titel",
+      "delete": "„{{title}}“ löschen",
+      "deleteTitle": "Chat löschen?",
+      "deleteMessage": "„{{title}}“ wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
+      "deleteConfirm": "Löschen"
+    },
+    "deleteChat": {
+      "action": "Diesen Chat löschen",
+      "title": "Chat löschen?",
+      "message": "Dieser Chat wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Löschen"
+    },
+    "sheet": {
+      "close": "Chat schließen",
+      "label": "KI-Trainer"
+    },
+    "openInWorkout": "KI-Trainer öffnen"
   },
   "plan": {
     "field": {
@@ -1948,7 +1973,60 @@
     "partial": "{{count}} Fotos ließen sich nicht auswerten.",
     "partialOne": "1 Foto ließ sich nicht auswerten.",
     "savedMany": "{{count}} Geräte hinzugefügt",
-    "queuedMany": "{{count}} Geräte gespeichert, sie werden übertragen, sobald eine Verbindung besteht."
+    "queuedMany": "{{count}} Geräte gespeichert, sie werden übertragen, sobald eine Verbindung besteht.",
+    "inGym": "Schon im Gym: {{count}} Geräte",
+    "inGymOne": "Schon im Gym: 1 Gerät",
+    "againQuestion": "Dieses Gerät ist im Gym schon hinterlegt ({{count}} Geräte). Soll eines dazukommen?",
+    "againQuestionOne": "Dieses Gerät ist im Gym schon hinterlegt (1 Gerät). Soll eines dazukommen?",
+    "againAdd": "Ja, eines hinzufügen (dann {{count}})",
+    "againKeep": "Nein, nichts hinzufügen",
+    "addedMore": "{{name}}: jetzt {{count}} im Gym",
+    "surveyHint": "Ganzes Studio erfassen: Sammle bis zu {{count}} Fotos, auch von mehreren Seiten, und werte sie zusammen aus. Jedes Gerät erscheint nur einmal. Gewichte und Abstufungen werden übernommen, wenn sie auf dem Foto lesbar sind.",
+    "collected": "{{count}} von {{max}} Fotos gesammelt",
+    "collectedList": "Gesammelte Fotos",
+    "remove": "Foto {{number}} entfernen",
+    "collectHint": "Fotografiere weitere Bereiche oder werte die Fotos jetzt aus. Für Gewichte nah an Steckgewicht oder Hantelablage fotografieren.",
+    "evaluate": "{{count}} Fotos auswerten",
+    "evaluateOne": "Foto auswerten",
+    "discard": "Fotos verwerfen",
+    "workingSurvey": "{{count}} Fotos werden zusammen ausgewertet …",
+    "photoNumbers": "Fotos {{numbers}}",
+    "count": "{{count}} Stück",
+    "weightRange": "{{min}}–{{max}} kg",
+    "weightFrom": "ab {{min}} kg",
+    "weightTo": "bis {{max}} kg",
+    "weightStep": "Schritt {{step}} kg",
+    "weightsRead": "abgelesen: {{weights}}",
+    "unreadable": "Foto {{number}} ließ sich nicht lesen. Entferne es und werte die übrigen aus.",
+    "incomplete": "Es waren mehr Geräte auf den Fotos, als auf einmal Platz haben. Werte die fehlenden Bereiche mit weniger Fotos noch einmal aus."
+  },
+  "equipmentChat": {
+    "menu": "Foto senden",
+    "camera": "Gerät fotografieren",
+    "gallery": "Gerätefoto aus der Galerie",
+    "photoAlt": "Dein Foto",
+    "working": "Ich sehe mir das Gerät an …",
+    "none": "Auf dem Foto erkenne ich kein Trainingsgerät. Versuch es mit einem Foto, auf dem das ganze Gerät zu sehen ist.",
+    "found": "Ich erkenne {{count}} Geräte auf dem Foto.",
+    "others": "Oder ist es:",
+    "exercises": "Übungen daran: {{names}}",
+    "exercisesMore": "Übungen daran: {{names}} und {{count}} weitere",
+    "noGym": "Wähle dein aktives Gym, dann kann ich das Gerät dort hinzufügen.",
+    "chooseGym": "Gym wählen",
+    "readOnly": "„{{gym}}“ kannst du nur ansehen, deshalb kann ich das Gerät dort nicht hinzufügen.",
+    "question": "Soll ich es zu „{{gym}}“ hinzufügen?",
+    "againQuestion": "In „{{gym}}“ ist dieses Gerät schon hinterlegt ({{count}} Geräte). Soll eines dazukommen?",
+    "againQuestionOne": "In „{{gym}}“ ist dieses Gerät schon hinterlegt (1 Gerät). Soll eines dazukommen?",
+    "yes": "Ja, hinzufügen",
+    "yesMore": "Ja, eines mehr (dann {{count}})",
+    "no": "Nein",
+    "added": "Zu „{{gym}}“ hinzugefügt, jetzt {{count}} im Gym.",
+    "open": "Gerät öffnen",
+    "declined": "Okay, ich habe nichts hinzugefügt.",
+    "tile": {
+      "title": "Gerät erklären lassen",
+      "text": "Foto von einem Gerät: was es ist, wie es geht, und auf Wunsch ins Gym"
+    }
   },
   "bodyMap": {
     "front": "Vorne",

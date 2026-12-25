@@ -152,9 +152,93 @@ async function createEquipment(page: Page, name: string): Promise<string[]> {
   return names;
 }
 
+/** Kandidat der Fotoerkennung mit dem Typmodell aus dem Katalog (`TypeModels.modelId`). */
+function photoCandidate(deviceTypeId: string, typeModelId: string, features: string[]) {
+  return {
+    deviceTypeId,
+    typeModelId,
+    confidence: 0.9,
+    manufacturer: null,
+    model: null,
+    features,
+    catalogModel: null,
+  };
+}
+
 test.describe('Gym einrichten und Geräte pflegen', () => {
   // Je Test neue Personen: die Projekte laufen parallel, das Tageslimit gilt je Person
   test.describe.configure({ timeout: 120_000 });
+  test('erfasst ein Studio aus mehreren Fotos in einer Anfrage mit Gewichten', async ({
+    browser,
+  }, testInfo) => {
+    const { page } = await person(browser, testInfo);
+    // Kein Anbieter in der Testumgebung: die Antwort des Servers ist nachgestellt
+    const requests: string[] = [];
+    await page.route('/api/ai/equipment-photo*', async (route) => {
+      requests.push(new URL(route.request().url()).pathname);
+      await route.fulfill({
+        json: {
+          incomplete: false,
+          devices: [
+            {
+              position: 'links',
+              explanation: null,
+              count: 1,
+              photos: [1, 3],
+              weights: { min: 7, max: 98, step: 7 },
+              candidates: [
+                photoCandidate('eq-lat-pulldown', 'd908a53c-3f72-394e-9db3-5e68bae12d7b', [
+                  'Steckgewicht',
+                ]),
+              ],
+            },
+            {
+              position: 'hinten',
+              explanation: null,
+              count: 2,
+              photos: [2],
+              weights: { min: 2, max: 40, step: 2 },
+              candidates: [
+                photoCandidate('eq-dumbbells', '067a0e1d-d09d-3f8a-bb6e-4652c57da013', [
+                  'Hantelablage',
+                ]),
+              ],
+            },
+          ],
+        },
+      });
+    });
+    const token = `${Date.now().toString(36)}${testInfo.project.name.slice(0, 3)}`;
+    await createGym(page, `Fotohalle ${token}`, `Fulda ${token}`);
+    await page.getByTestId('equipment-add').click();
+    const sheet = page.getByRole('dialog');
+    await sheet.getByTestId('equipment-photo-start').click();
+    await sheet
+      .getByTestId('photo-file')
+      .setInputFiles(
+        ['icon-512.png', 'icon-192.png', 'icon-maskable-512.png'].map(
+          (name) => `public/icons/${name}`,
+        ),
+      );
+    await expect(sheet.getByTestId('photo-pending')).toHaveCount(3);
+    await expectAccessible(page);
+    await testInfo.attach('sammeln', { body: await page.screenshot(), contentType: 'image/png' });
+    await sheet.getByRole('button', { name: '3 Fotos auswerten' }).click();
+
+    await expect(sheet.getByTestId('photo-device')).toHaveCount(2);
+    expect(requests).toEqual(['/api/ai/equipment-photos']);
+    await expect(sheet.getByTestId('photo-found').first()).toContainText('7–98 kg · Schritt 7 kg');
+    await expectAccessible(page);
+    await testInfo.attach('ergebnis', { body: await page.screenshot(), contentType: 'image/png' });
+    await sheet.getByRole('button', { name: '2 Geräte übernehmen' }).click();
+
+    // Der Server hat Anzahl und abgelesene Gewichte übernommen
+    await expect(sheet).toBeHidden();
+    const setup = page.getByTestId('gym-setup');
+    await expect(setup).toContainText('7–98 kg');
+    await expect(setup).toContainText('2–40 kg');
+  });
+
   test('Abnahmekriterium 27: B übernimmt das Gerät von A in drei Eingaben ohne Neuerfassung', async ({
     browser,
   }, testInfo) => {

@@ -4,12 +4,12 @@
       "role": "user",
       "contains": "Which device types are in this photo?",
       "image": "640x480",
-      "text": "{\"devices\": [{\"observation\": \"Seated machine, sled at 45 degrees, plates on loading pins\", \"position\": \"vorne\", \"candidates\": [{\"deviceTypeId\": \"eq-leg-press-45\", \"confidence\": 0.82, \"manufacturer\": null, \"model\": null, \"features\": [\"Schlitten im 45°-Winkel\", \"Plattenhalter\"]}, {\"deviceTypeId\": \"eq-hack-squat\", \"confidence\": 0.11, \"manufacturer\": null, \"model\": null, \"features\": []}]}, {\"observation\": \"Rack with dumbbells\", \"position\": \"hinten links\", \"candidates\": [{\"deviceTypeId\": \"eq-dumbbells\", \"confidence\": 0.55, \"manufacturer\": null, \"model\": null, \"features\": [\"Hantelablage\"]}]}, {\"observation\": \"Unknown thing\", \"position\": \"rechts\", \"candidates\": [{\"deviceTypeId\": \"eq-unknown-machine\", \"confidence\": 0.9, \"manufacturer\": null, \"model\": null, \"features\": []}]}]}"
+      "text": "{\"devices\": [{\"observation\": \"Seated machine, sled at 45 degrees, plates on loading pins\", \"position\": \"vorne\", \"explanation\": \"Beinpresse im 45°-Winkel: Du sitzt mit dem Rücken am Polster und drückst den Schlitten mit den Füßen nach oben. Sie trainiert vor allem Oberschenkel und Gesäß.\", \"candidates\": [{\"deviceTypeId\": \"eq-leg-press-45\", \"confidence\": 0.82, \"manufacturer\": null, \"model\": null, \"features\": [\"Schlitten im 45°-Winkel\", \"Plattenhalter\"]}, {\"deviceTypeId\": \"eq-hack-squat\", \"confidence\": 0.11, \"manufacturer\": null, \"model\": null, \"features\": []}]}, {\"observation\": \"Rack with dumbbells\", \"position\": \"hinten links\", \"candidates\": [{\"deviceTypeId\": \"eq-dumbbells\", \"confidence\": 0.55, \"manufacturer\": null, \"model\": null, \"features\": [\"Hantelablage\"]}]}, {\"observation\": \"Unknown thing\", \"position\": \"rechts\", \"candidates\": [{\"deviceTypeId\": \"eq-unknown-machine\", \"confidence\": 0.9, \"manufacturer\": null, \"model\": null, \"features\": []}]}]}"
     },
     {
       "role": "user",
       "contains": "Which device types are in this photo?",
-      "image": "1024x768",
+      "image": "1568x1176",
       "text": "{\"devices\": [{\"observation\": \"Lat pulldown with weight stack\", \"position\": \"Mitte\", \"candidates\": [{\"deviceTypeId\": \"eq-unknown-machine\", \"confidence\": 0.9, \"manufacturer\": null, \"model\": null, \"features\": [\"erfunden\"]}, {\"deviceTypeId\": \"eq-lat-pulldown\", \"confidence\": 0.7, \"manufacturer\": \"Fotomarke\", \"model\": \"LP 200\", \"features\": [\"Steckgewicht\", \"Latzugstange\"]}, {\"deviceTypeId\": \"eq-lat-pulldown\", \"confidence\": 0.6, \"manufacturer\": null, \"model\": null, \"features\": []}, {\"deviceTypeId\": \"eq-seated-row\", \"confidence\": 1.7, \"manufacturer\": null, \"model\": null, \"features\": []}]}]}"
     },
     {
@@ -17,6 +17,16 @@
       "contains": "Which device types are in this photo?",
       "image": "300x300",
       "text": "Das ist kein JSON."
+    },
+    {
+      "role": "user",
+      "contains": "Here are 2 photos of one gym.",
+      "image": "800x600",
+      "text": "{\"devices\": [{\"observation\": \"Lat pulldown, weight stack 10 to 200 lb\", \"photos\": [2, 1], \"position\": \"hinten links\", \"count\": 1, \"weightUnit\": \"lb\", \"weightMin\": 10, \"weightMax\": 200, \"weightStep\": 10, \"candidates\": [{\"deviceTypeId\": \"eq-lat-pulldown\", \"confidence\": 0.85, \"manufacturer\": null, \"model\": null, \"features\": [\"Steckgewicht\"]}]}, {\"observation\": \"Dumbbell rack 2 to 40 kg\", \"photos\": [1], \"position\": \"vorne\", \"count\": 1, \"weightUnit\": \"kg\", \"weightMin\": 2, \"weightMax\": 40, \"weightStep\": 2, \"candidates\": [{\"deviceTypeId\": \"eq-dumbbells\", \"confidence\": 0.9, \"manufacturer\": null, \"model\": null, \"features\": [\"Hantelablage\"]}]}, {\"observation\": \"Three treadmills\", \"photos\": [2, 7], \"position\": \"rechts\", \"count\": 3, \"weightUnit\": null, \"weightMin\": null, \"weightMax\": null, \"weightStep\": null, \"candidates\": [{\"deviceTypeId\": \"eq-invented\", \"confidence\": 0.9, \"manufacturer\": null, \"model\": null, \"features\": []}, {\"deviceTypeId\": \"eq-leg-press-45\", \"confidence\": 0.4, \"manufacturer\": null, \"model\": null, \"features\": []}]}]}",
+      "usage": {
+        "input": 2400,
+        "output": 420
+      }
     }
   ]
 }

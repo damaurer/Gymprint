@@ -34,6 +34,12 @@ const LARGE_STEP_FACTOR = 5;
   templateUrl: './number-input.html',
   styleUrl: './number-input.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.training]': 'training()',
+    // Zeichen von Wert und Einheit: Die große Zahl im Training passt ihre Größe daran an (number-input.scss)
+    '[style.--gp-number-chars]': 'display().length || 1',
+    '[style.--gp-number-unit-chars]': 'unit().length',
+  },
 })
 export class NumberInput {
   readonly label = input.required<string>();

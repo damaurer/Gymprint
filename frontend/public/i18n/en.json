@@ -825,6 +825,8 @@
       "skip": "Skip",
       "extend": "+{{seconds}} s",
       "extendLabel": "+{{seconds}} s: extend rest",
+      "expand": "expand",
+      "collapse": "Collapse rest timer to a bar",
       "started": "Rest started: {{duration}}",
       "skipped": "Rest skipped",
       "over": "Rest is over"
@@ -1507,10 +1509,10 @@
       "reason": "Daily allowance"
     },
     "clear": {
-      "action": "Clear chat",
-      "title": "Clear chat?",
-      "message": "The history is deleted on all your devices. This cannot be undone.",
-      "confirm": "Clear"
+      "action": "Delete entire history",
+      "title": "Delete entire history?",
+      "message": "All chats will be deleted on all your devices. This cannot be undone.",
+      "confirm": "Delete all"
     },
     "toast": {
       "answered": "AI coach replied",
@@ -1577,7 +1579,30 @@
     },
     "billing": {
       "reason": "Billing"
-    }
+    },
+    "newChat": "New chat",
+    "historySheet": {
+      "title": "Chat history",
+      "empty": "No earlier chats yet. The next time you open the app, a new chat starts and this one moves to the history.",
+      "offline": "Offline you can read earlier chats but not delete them.",
+      "messages": "{{count}} messages",
+      "untitled": "Untitled chat",
+      "delete": "Delete “{{title}}”",
+      "deleteTitle": "Delete chat?",
+      "deleteMessage": "“{{title}}” will be deleted on all your devices. This cannot be undone.",
+      "deleteConfirm": "Delete"
+    },
+    "deleteChat": {
+      "action": "Delete this chat",
+      "title": "Delete chat?",
+      "message": "This chat will be deleted on all your devices. This cannot be undone.",
+      "confirm": "Delete"
+    },
+    "sheet": {
+      "close": "Close chat",
+      "label": "AI coach"
+    },
+    "openInWorkout": "Open AI coach"
   },
   "plan": {
     "field": {
@@ -1948,7 +1973,60 @@
     "partial": "{{count}} photos could not be analyzed.",
     "partialOne": "1 photo could not be analyzed.",
     "savedMany": "{{count}} machines added",
-    "queuedMany": "{{count}} machines saved; they will be uploaded once you are online."
+    "queuedMany": "{{count}} machines saved; they will be uploaded once you are online.",
+    "inGym": "Already in the gym: {{count}} devices",
+    "inGymOne": "Already in the gym: 1 device",
+    "againQuestion": "This device is already listed in the gym ({{count}} devices). Add another one?",
+    "againQuestionOne": "This device is already listed in the gym (1 device). Add another one?",
+    "againAdd": "Yes, add one (then {{count}})",
+    "againKeep": "No, don't add anything",
+    "addedMore": "{{name}}: now {{count}} in the gym",
+    "surveyHint": "Capture a whole gym: collect up to {{count}} photos, also from several sides, and evaluate them together. Each device appears only once. Weights and increments are taken over when they are readable in the photo.",
+    "collected": "{{count}} of {{max}} photos collected",
+    "collectedList": "Collected photos",
+    "remove": "Remove photo {{number}}",
+    "collectHint": "Take photos of more areas or evaluate the photos now. For weights, take a close photo of the weight stack or dumbbell rack.",
+    "evaluate": "Evaluate {{count}} photos",
+    "evaluateOne": "Evaluate photo",
+    "discard": "Discard photos",
+    "workingSurvey": "Evaluating {{count}} photos together …",
+    "photoNumbers": "Photos {{numbers}}",
+    "count": "{{count}} units",
+    "weightRange": "{{min}}–{{max}} kg",
+    "weightFrom": "from {{min}} kg",
+    "weightTo": "up to {{max}} kg",
+    "weightStep": "step {{step}} kg",
+    "weightsRead": "read: {{weights}}",
+    "unreadable": "Photo {{number}} could not be read. Remove it and evaluate the others.",
+    "incomplete": "The photos show more devices than fit at once. Evaluate the missing areas again with fewer photos."
+  },
+  "equipmentChat": {
+    "menu": "Send a photo",
+    "camera": "Take a photo of a device",
+    "gallery": "Device photo from gallery",
+    "photoAlt": "Your photo",
+    "working": "Taking a look at the device …",
+    "none": "I can't see any gym equipment in this photo. Try a photo that shows the whole device.",
+    "found": "I can see {{count}} devices in the photo.",
+    "others": "Or is it:",
+    "exercises": "Exercises on it: {{names}}",
+    "exercisesMore": "Exercises on it: {{names}} and {{count}} more",
+    "noGym": "Choose your active gym, then I can add the device there.",
+    "chooseGym": "Choose gym",
+    "readOnly": "You can only view “{{gym}}”, so I can't add the device there.",
+    "question": "Shall I add it to “{{gym}}”?",
+    "againQuestion": "This device is already listed in “{{gym}}” ({{count}} devices). Add one more?",
+    "againQuestionOne": "This device is already listed in “{{gym}}” (1 device). Add one more?",
+    "yes": "Yes, add it",
+    "yesMore": "Yes, one more (then {{count}})",
+    "no": "No",
+    "added": "Added to “{{gym}}”, now {{count}} in the gym.",
+    "open": "Open device",
+    "declined": "Okay, I didn't add anything.",
+    "tile": {
+      "title": "Explain a device",
+      "text": "Photo of a device: what it is, how to use it, and add it to your gym if you like"
+    }
   },
   "bodyMap": {
     "front": "Front",

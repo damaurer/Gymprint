@@ -32,7 +32,7 @@ final class EquipmentPhotoImage {
     /** Größte angenommene Datei (der Client schickt etwa 150 bis 400 KB). */
     static final int MAX_BYTES = 3 * 1024 * 1024;
     /** Lange Kante des gesendeten Bildes. */
-    static final int MAX_EDGE = 1024;
+    static final int MAX_EDGE = 1568;
     /** Größte angenommene Abmessung und Pixelzahl vor dem Dekodieren (Schutz vor Dekompressionsbomben). */
     static final int MAX_SOURCE_EDGE = 8192;
     static final long MAX_SOURCE_PIXELS = 40_000_000L;

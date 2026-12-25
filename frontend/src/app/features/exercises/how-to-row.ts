@@ -25,8 +25,10 @@ import { ExerciseMediaView } from './exercise-media';
     </button>
   `,
   styles: `
+    /* Zugeklapptes Foldable und andere schmale Displays (unter etwa 340 px): Schaltfläche unter den Clip statt über den Rand */
     :host {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--gp-space-3);
       margin-bottom: var(--gp-space-2);
