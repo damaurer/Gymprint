@@ -160,7 +160,7 @@ gymprint:
     # z. B. file:/srv/gymprint/voice/; leer = keine Sprachbefehle
     model-location: ${GYMPRINT_VOICE_MODEL_LOCATION:}
   mobile:
-    # Apps für Android und iOS (native Apps): Kennungen für /.well-known/assetlinks.json und
+    # Apps für Android und iOS (ADR 0126): Kennungen für /.well-known/assetlinks.json und
     # /.well-known/apple-app-site-association; leer = Datei abgeschaltet (404)
     android:
       package-name: ${GYMPRINT_MOBILE_ANDROID_PACKAGE:app.gymprint}

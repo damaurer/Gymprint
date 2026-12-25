@@ -13,16 +13,25 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Verbindung zwischen Domain und Apps (native Apps): Android prüft über {@code assetlinks.json} App Links und gespeicherte
- * Zugangsdaten; iOS prüft über
- * {@code apple-app-site-association} Universal Links und gespeicherte Zugangsdaten. Ohne Anmeldung, ohne
+ * Verbindung zwischen Domain und Apps (ADR 0126): Android prüft über {@code assetlinks.json}, iOS über
+ * {@code apple-app-site-association} die Verknüpfungen und gespeicherten Zugangsdaten. Ohne Anmeldung, ohne
  * Einwilligung, ohne Personenbezug.
  */
 @RestController
 public class WellKnownResource {
 
-    /** Pfade, die nie die App öffnen: Anmeldung, Schnittstellen, Betrieb. */
-    static final List<String> EXCLUDED_FROM_APP = List.of("/api/*", "/oauth2/*", "/login/*", "/login", "/logout", "/management/*", "/.well-known/*");
+    /** Pfade, die nie die App öffnen: Anmeldung, Schnittstellen, Betrieb und Administration (nur in der PWA). */
+    static final List<String> EXCLUDED_FROM_APP = List.of(
+        "/api/*",
+        "/oauth2/*",
+        "/login/*",
+        "/login",
+        "/logout",
+        "/management/*",
+        "/admin",
+        "/admin/*",
+        "/.well-known/*"
+    );
 
     private static final CacheControl CACHE = CacheControl.maxAge(Duration.ofHours(1)).cachePublic();
 

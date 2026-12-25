@@ -11,7 +11,7 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
-/** Dateien unter /.well-known für die Apps (native Apps): ohne Anmeldung, als JSON, nicht die Seite der App. */
+/** Dateien unter /.well-known für die Apps (ADR 0126): ohne Anmeldung, als JSON, nicht die Seite der App. */
 class WellKnownIT extends AbstractRepositoryIT {
 
     @Test
@@ -36,6 +36,7 @@ class WellKnownIT extends AbstractRepositoryIT {
             .andExpect(jsonPath("$.applinks.details[0].appIDs[0]").value("ABCDE12345.app.gymprint"))
             .andExpect(jsonPath("$.applinks.details[0].components[?(@['/'] == '/oauth2/*')].exclude").value(Matchers.contains(true)))
             .andExpect(jsonPath("$.applinks.details[0].components[?(@['/'] == '/api/*')].exclude").value(Matchers.contains(true)))
+            .andExpect(jsonPath("$.applinks.details[0].components[?(@['/'] == '/admin/*')].exclude").value(Matchers.contains(true)))
             .andExpect(jsonPath("$.applinks.details[0].components[-1]['/']").value("/*"))
             .andExpect(jsonPath("$.webcredentials.apps[0]").value("ABCDE12345.app.gymprint"));
     }

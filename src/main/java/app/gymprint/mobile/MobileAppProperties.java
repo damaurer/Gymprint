@@ -4,8 +4,8 @@ import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Kennungen der Apps für Android und iOS (native Apps). Leere Werte schalten die jeweilige
- * Datei unter {@code /.well-known/} ab (404), damit eine Umgebung ohne veröffentlichte App keine fremde App bestätigt.
+ * Kennungen der Apps für Android und iOS (ADR 0126). Leere Werte schalten die jeweilige Datei unter
+ * {@code /.well-known/} ab (404), damit eine Umgebung ohne veröffentlichte App keine fremde App bestätigt.
  *
  * @param android Android-App
  * @param ios iOS-App

@@ -8,7 +8,7 @@ import app.gymprint.web.rest.errors.NotFoundException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Ohne veröffentlichte App bestätigt die Domain keine App (native Apps). */
+/** Ohne veröffentlichte App bestätigt die Domain keine App (ADR 0126). */
 class WellKnownResourceTest {
 
     @Test
