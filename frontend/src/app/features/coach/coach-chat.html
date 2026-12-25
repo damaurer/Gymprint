@@ -104,6 +104,19 @@
                 <button
                   type="button"
                   class="tile"
+                  data-testid="coach-device-photo-tile"
+                  [disabled]="!online()"
+                  (click)="deviceTile()"
+                >
+                  <gp-icon name="camera" class="tile-icon" />
+                  <span class="tile-title">{{ 'equipmentChat.tile.title' | translate }}</span>
+                  <span class="tile-text">{{ 'equipmentChat.tile.text' | translate }}</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="tile"
                   data-testid="coach-plan-photo-tile"
                   [disabled]="!online()"
                   (click)="planFromPhoto()"
@@ -186,6 +199,9 @@
       }
     </ol>
   }
+  @for (card of photoCards(); track card.id) {
+    <gp-equipment-photo-answer class="photo-answer" [photo]="card.photo" />
+  }
   <span #end class="end"></span>
 </div>
 
@@ -254,13 +270,63 @@
           gpButton="icon"
           type="button"
           class="photo"
-          data-testid="coach-plan-photo"
+          data-testid="coach-photo"
           [disabled]="!online()"
-          [attr.aria-label]="'planPhoto.action' | translate"
-          (click)="planFromPhoto()"
+          [gpMenuTriggerFor]="photoMenu"
+          [attr.aria-label]="'equipmentChat.menu' | translate"
         >
           <gp-icon name="camera" />
         </button>
+        <input
+          #deviceCamera
+          class="file"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          tabindex="-1"
+          aria-hidden="true"
+          data-testid="coach-device-camera-input"
+          (change)="devicePhotos($event)"
+        />
+        <input
+          #deviceGallery
+          class="file"
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+          tabindex="-1"
+          aria-hidden="true"
+          data-testid="coach-device-file"
+          (change)="devicePhotos($event)"
+        />
+        <ng-template #photoMenu>
+          <div gpMenu>
+            <button
+              gpMenuItem
+              type="button"
+              data-testid="coach-device-photo"
+              (triggered)="deviceCamera.click()"
+            >
+              {{ 'equipmentChat.camera' | translate }}
+            </button>
+            <button
+              gpMenuItem
+              type="button"
+              data-testid="coach-device-gallery"
+              (triggered)="deviceGallery.click()"
+            >
+              {{ 'equipmentChat.gallery' | translate }}
+            </button>
+            <button
+              gpMenuItem
+              type="button"
+              data-testid="coach-plan-photo"
+              (triggered)="planFromPhoto()"
+            >
+              {{ 'planPhoto.action' | translate }}
+            </button>
+          </div>
+        </ng-template>
       }
       <gp-voice-input
         #mic="gpVoiceInput"

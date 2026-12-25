@@ -89,6 +89,8 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
         assertThat(devices).hasSize(2);
         assertThat(result.toString()).doesNotContain("observation").doesNotContain("Seated machine");
         assertThat(devices.get(0).path("position").asString()).isEqualTo("vorne");
+        assertThat(devices.get(0).path("explanation").asString()).startsWith("Beinpresse im 45°-Winkel");
+        assertThat(devices.get(1).path("explanation").isNull()).isTrue();
         assertThat(devices.get(1).path("position").asString()).isEqualTo("hinten links");
         assertThat(devices.get(1).path("candidates").get(0).path("deviceTypeId").asString()).isEqualTo("eq-dumbbells");
         JsonNode candidates = devices.get(0).path("candidates");

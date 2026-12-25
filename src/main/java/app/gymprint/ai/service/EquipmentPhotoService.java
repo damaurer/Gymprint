@@ -48,8 +48,11 @@ public class EquipmentPhotoService {
      */
     public record Candidate(String deviceTypeId, UUID typeModelId, double confidence, String manufacturer, String model, List<String> features, PhotoMatchDto catalogModel) {}
 
-    /** Ein Gerät im Bild: Lage als kurzer Text (darf fehlen) und seine Kandidaten, der wahrscheinlichste zuerst. */
-    public record Device(String position, List<Candidate> candidates) {}
+    /**
+     * Ein Gerät im Bild: Lage als kurzer Text und Erklärung für den KI-Chat (beide dürfen fehlen) und seine Kandidaten,
+     * der wahrscheinlichste zuerst.
+     */
+    public record Device(String position, String explanation, List<Candidate> candidates) {}
 
     public record Result(List<Device> devices) {}
 
@@ -111,7 +114,7 @@ public class EquipmentPhotoService {
                 }
                 List<Device> devices = EquipmentPhotoPrompt.parse(output, allowed, json)
                     .stream()
-                    .map(device -> new Device(device.position(), device.candidates().stream().map(this::candidate).toList()))
+                    .map(device -> new Device(device.position(), device.explanation(), device.candidates().stream().map(this::candidate).toList()))
                     .toList();
                 outcome = devices.isEmpty() ? "none" : "ok";
                 count(devices.size());

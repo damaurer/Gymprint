@@ -1957,6 +1957,34 @@
     "againKeep": "Nein, nichts hinzufügen",
     "addedMore": "{{name}}: jetzt {{count}} im Gym"
   },
+  "equipmentChat": {
+    "menu": "Foto senden",
+    "camera": "Gerät fotografieren",
+    "gallery": "Gerätefoto aus der Galerie",
+    "photoAlt": "Dein Foto",
+    "working": "Ich sehe mir das Gerät an …",
+    "none": "Auf dem Foto erkenne ich kein Trainingsgerät. Versuch es mit einem Foto, auf dem das ganze Gerät zu sehen ist.",
+    "found": "Ich erkenne {{count}} Geräte auf dem Foto.",
+    "others": "Oder ist es:",
+    "exercises": "Übungen daran: {{names}}",
+    "exercisesMore": "Übungen daran: {{names}} und {{count}} weitere",
+    "noGym": "Wähle dein aktives Gym, dann kann ich das Gerät dort hinzufügen.",
+    "chooseGym": "Gym wählen",
+    "readOnly": "„{{gym}}“ kannst du nur ansehen, deshalb kann ich das Gerät dort nicht hinzufügen.",
+    "question": "Soll ich es zu „{{gym}}“ hinzufügen?",
+    "againQuestion": "In „{{gym}}“ ist dieses Gerät schon hinterlegt ({{count}} Geräte). Soll eines dazukommen?",
+    "againQuestionOne": "In „{{gym}}“ ist dieses Gerät schon hinterlegt (1 Gerät). Soll eines dazukommen?",
+    "yes": "Ja, hinzufügen",
+    "yesMore": "Ja, eines mehr (dann {{count}})",
+    "no": "Nein",
+    "added": "Zu „{{gym}}“ hinzugefügt, jetzt {{count}} im Gym.",
+    "open": "Gerät öffnen",
+    "declined": "Okay, ich habe nichts hinzugefügt.",
+    "tile": {
+      "title": "Gerät erklären lassen",
+      "text": "Foto von einem Gerät: was es ist, wie es geht, und auf Wunsch ins Gym"
+    }
+  },
   "bodyMap": {
     "front": "Vorne",
     "back": "Hinten"

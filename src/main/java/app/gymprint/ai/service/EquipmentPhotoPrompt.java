@@ -16,7 +16,8 @@ import tools.jackson.databind.json.JsonMapper;
  * und sichtbaren Merkmalen. Gültig sind nur IDs aus der Liste: unbekannte und doppelte fallen weg, nichts wird geraten
  * (Muster wie {@code ProgramDesign}, docs/02 §3.7.12). Vor den Kandidaten beschreibt das Modell jedes Gerät in
  * {@code observation} (Arbeitsnotiz, verworfen, nie gespeichert oder protokolliert); bei erkennbarem Gerät nennt es
- * immer den nächstliegenden Typ, notfalls mit geringer Sicherheit.
+ * immer den nächstliegenden Typ, notfalls mit geringer Sicherheit. Für den KI-Chat erklärt es jedes Gerät in
+ * {@code explanation} kurz in der Sprache der Person (was es ist, wie man es benutzt, welche Muskeln es trainiert).
  */
 final class EquipmentPhotoPrompt {
 
@@ -27,6 +28,7 @@ final class EquipmentPhotoPrompt {
     static final int MAX_NAME = 60;
     static final int MAX_POSITION = 40;
     static final int MAX_OBSERVATION = 400;
+    static final int MAX_EXPLANATION = 500;
 
     /** Gerätetyp für die Liste im Prompt. */
     record Type(String id, String nameEn, List<String> synonyms) {}
@@ -34,8 +36,10 @@ final class EquipmentPhotoPrompt {
     /** Gültiger Kandidat nach der Prüfung. */
     record Candidate(String deviceTypeId, double confidence, String manufacturer, String model, List<String> features) {}
 
-    /** Ein Gerät im Bild mit Lage (Text in der Sprache der Person, darf fehlen) und seinen Kandidaten. */
-    record Device(String position, List<Candidate> candidates) {}
+    /**
+     * Ein Gerät im Bild mit Lage und Erklärung (Texte in der Sprache der Person, dürfen fehlen) und seinen Kandidaten.
+     */
+    record Device(String position, String explanation, List<Candidate> candidates) {}
 
     private EquipmentPhotoPrompt() {}
 
@@ -59,7 +63,11 @@ final class EquipmentPhotoPrompt {
                working note; it is not shown to anyone.
             2. "position": where the device is in the photo, 1 to 4 words (e.g. "front", "back left"), in the language
                given by the user message.
-            3. "candidates": the device types from the list below that best match this device, best first, at most 3.
+            3. "explanation": two or three short sentences for a gym member, in the language given by the user
+               message: what this device is, how it is used (starting position and movement) and which muscles it
+               mainly trains. Plain text without markdown, no brand names unless readable on the device, nothing about
+               people in the photo.
+            4. "candidates": the device types from the list below that best match this device, best first, at most 3.
 
             Rules:
             - Use only ids from the list. Never invent ids.
@@ -92,11 +100,11 @@ final class EquipmentPhotoPrompt {
 
     /** Begleittext zum Bild; nur die Sprache der Texte, keine Angaben zu Person, Gym oder Ort. */
     static String user(String language) {
-        return "Which device types are in this photo? Write position and features in " + ("en".equals(language) ? "English" : "German") + ".";
+        return "Which device types are in this photo? Write position, explanation and features in " + ("en".equals(language) ? "English" : "German") + ".";
     }
 
     static String format() {
-        return "Answer ONLY with JSON: {\"devices\": [{\"observation\": \"Seated machine, sled at 45°, plates on loading pins\", \"position\": \"vorne\", \"candidates\": [{\"deviceTypeId\": \"eq-leg-press-45\", \"confidence\": 0.8, \"manufacturer\": null, \"model\": null, \"features\": [\"45° sled\"]}]}]}";
+        return "Answer ONLY with JSON: {\"devices\": [{\"observation\": \"Seated machine, sled at 45°, plates on loading pins\", \"position\": \"vorne\", \"explanation\": \"Beinpresse im 45°-Winkel: Du sitzt mit dem Rücken am Polster und drückst den Schlitten mit den Füßen nach oben. Sie trainiert vor allem Oberschenkel und Gesäß.\", \"candidates\": [{\"deviceTypeId\": \"eq-leg-press-45\", \"confidence\": 0.8, \"manufacturer\": null, \"model\": null, \"features\": [\"45° sled\"]}]}]}";
     }
 
     /** JSON-Schema der Antwort; Typ-IDs als Aufzählung der erlaubten Liste. */
@@ -113,6 +121,7 @@ final class EquipmentPhotoPrompt {
         Map<String, Object> device = object(
             "observation", Map.of("type", "string", "maxLength", MAX_OBSERVATION),
             "position", Map.of("type", "string", "maxLength", MAX_POSITION),
+            "explanation", Map.of("type", "string", "maxLength", MAX_EXPLANATION),
             "candidates", Map.of("type", "array", "maxItems", MAX_CANDIDATES, "items", candidate)
         );
         Map<String, Object> schema = object("devices", Map.of("type", "array", "maxItems", MAX_DEVICES, "items", device));
@@ -158,7 +167,7 @@ final class EquipmentPhotoPrompt {
         for (JsonNode node : root.path("devices")) {
             List<Candidate> candidates = candidates(node.path("candidates"), allowed);
             if (!candidates.isEmpty() && devices.size() < MAX_DEVICES) {
-                devices.add(new Device(clean(text(node, "position"), MAX_POSITION), candidates));
+                devices.add(new Device(clean(text(node, "position"), MAX_POSITION), clean(text(node, "explanation"), MAX_EXPLANATION), candidates));
             }
         }
         return List.copyOf(devices);

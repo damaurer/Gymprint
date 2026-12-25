@@ -35,9 +35,13 @@ export interface PhotoCandidate {
   readonly catalogModel: PhotoCatalogModel | null;
 }
 
-/** Ein Gerät im Foto wie `EquipmentPhotoService.Device`: Lage im Bild (Text, darf fehlen) und Kandidaten. */
+/**
+ * Ein Gerät im Foto wie `EquipmentPhotoService.Device`: Lage im Bild und Erklärung für den KI-Chat (Texte, dürfen
+ * fehlen; ältere Antworten haben keine Erklärung) und Kandidaten.
+ */
 export interface PhotoDevice {
   readonly position: string | null;
+  readonly explanation?: string | null;
   readonly candidates: readonly PhotoCandidate[];
 }
 
@@ -63,6 +67,7 @@ export interface PhotoDeviceView {
   readonly key: string;
   readonly photo: number;
   readonly position: string | null;
+  readonly explanation: string | null;
   readonly candidates: readonly PhotoCandidateView[];
 }
 
@@ -130,6 +135,7 @@ export function photoDevices(
           key: `${photo}-${index}`,
           photo: photo + 1,
           position: device.position,
+          explanation: device.explanation ?? null,
           candidates,
         });
     }),
@@ -188,4 +194,33 @@ export function photoExisting(
     item: matches.find((item) => item.modelId === exact) ?? matches[0],
     count: matches.reduce((sum, item) => sum + Math.max(1, item.quantity), 0),
   };
+}
+
+/** Gym, zu dem ein Gerät aus dem Chat dazukommen kann (aktuelles Gym, ADR 0059). */
+export interface PhotoGym {
+  readonly id: string;
+  readonly name: string;
+  /** Darf die Person die Geräte pflegen (`canMaintainGym`)? */
+  readonly maintain: boolean;
+}
+
+/**
+ * Frage nach dem erkannten Gerät im KI-Chat: ohne aktives Gym erst ein Gym wählen, in einem Homegym nur zum Ansehen
+ * keine Frage, sonst „hinzufügen?“ bzw. bei einem schon hinterlegten Gerät „eines mehr?“ mit der Zahl im Gym.
+ */
+export type PhotoGymOffer =
+  | { readonly kind: 'noGym' }
+  | { readonly kind: 'readOnly'; readonly gym: PhotoGym }
+  | { readonly kind: 'add'; readonly gym: PhotoGym }
+  | { readonly kind: 'more'; readonly gym: PhotoGym; readonly existing: PhotoExisting };
+
+export function photoGymOffer(
+  candidate: PhotoCandidate,
+  gym: PhotoGym | null,
+  inventory: readonly GymEquipment[],
+): PhotoGymOffer {
+  if (!gym) return { kind: 'noGym' };
+  if (!gym.maintain) return { kind: 'readOnly', gym };
+  const existing = photoExisting(candidate, inventory);
+  return existing ? { kind: 'more', gym, existing } : { kind: 'add', gym };
 }

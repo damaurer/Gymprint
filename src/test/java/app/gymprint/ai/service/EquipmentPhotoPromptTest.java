@@ -21,8 +21,8 @@ class EquipmentPhotoPromptTest {
 
         assertThat(schema.path("required").valueStream().map(JsonNode::asString).toList()).containsExactly("devices");
         JsonNode device = schema.at("/properties/devices/items");
-        assertThat(device.path("properties").propertyNames()).containsExactly("observation", "position", "candidates");
-        assertThat(device.path("required").valueStream().map(JsonNode::asString).toList()).containsExactly("observation", "position", "candidates");
+        assertThat(device.path("properties").propertyNames()).containsExactly("observation", "position", "explanation", "candidates");
+        assertThat(device.path("required").valueStream().map(JsonNode::asString).toList()).containsExactly("observation", "position", "explanation", "candidates");
         assertThat(schema.at("/properties/devices/maxItems").asInt()).isEqualTo(EquipmentPhotoPrompt.MAX_DEVICES);
         assertThat(device.at("/properties/candidates/items/properties/deviceTypeId/enum").valueStream().map(JsonNode::asString).toList())
             .containsExactly("eq-pec-deck", "eq-pec-deck-rear-delt");
@@ -33,7 +33,7 @@ class EquipmentPhotoPromptTest {
         JsonNode schema = json.readTree(AnthropicSchemas.normalize(EquipmentPhotoPrompt.schema(List.of("eq-pec-deck"), json)));
 
         JsonNode device = schema.at("/properties/devices/items");
-        assertThat(device.path("properties").propertyNames()).containsExactly("observation", "position", "candidates");
+        assertThat(device.path("properties").propertyNames()).containsExactly("observation", "position", "explanation", "candidates");
         assertThat(device.path("additionalProperties").asBoolean(true)).isFalse();
         assertThat(device.at("/properties/observation/maxLength").isMissingNode()).isTrue();
         assertThat(schema.at("/properties/devices/maxItems").isMissingNode()).isTrue();
@@ -58,7 +58,7 @@ class EquipmentPhotoPromptTest {
         String output =
             """
             {"devices": [
-              {"observation": "Seated machine with swivelling arms, weight stack, Matrix logo", "position": "vorne",
+              {"observation": "Seated machine with swivelling arms, weight stack, Matrix logo", "position": "vorne", "explanation": "Butterfly-Maschine:\\n Arme vor der Brust\\u0000 schließen.",
                "candidates": [
                  {"deviceTypeId": "eq-pec-deck", "confidence": 0.3, "manufacturer": null, "model": null, "features": []},
                  {"deviceTypeId": "eq-pec-deck-rear-delt", "confidence": 0.85, "manufacturer": "Matrix", "model": null,
@@ -74,6 +74,8 @@ class EquipmentPhotoPromptTest {
         List<EquipmentPhotoPrompt.Device> devices = EquipmentPhotoPrompt.parse(output, ALLOWED, json);
 
         assertThat(devices).extracting(EquipmentPhotoPrompt.Device::position).containsExactly("vorne", "hinten links");
+        // Erklärung ohne Steuerzeichen; fehlt sie, bleibt sie leer
+        assertThat(devices).extracting(EquipmentPhotoPrompt.Device::explanation).containsExactly("Butterfly-Maschine: Arme vor der Brust schließen.", null);
         List<EquipmentPhotoPrompt.Candidate> first = devices.getFirst().candidates();
         assertThat(first).extracting(EquipmentPhotoPrompt.Candidate::deviceTypeId).containsExactly("eq-pec-deck-rear-delt", "eq-pec-deck");
         assertThat(first.getFirst().manufacturer()).isEqualTo("Matrix");

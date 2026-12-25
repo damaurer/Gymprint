@@ -122,15 +122,30 @@ describe('Coach', () => {
       'Trainingstipp',
       'Regeneration',
       'Neuer Plan',
+      'Gerät erklären lassen',
       'Plan vom Foto',
     ]);
-    // Plan vom Foto (ADR 0122) öffnet ein Sheet statt eine Nachricht zu senden; im Eingabefeld gibt es denselben Weg
-    expect(screen.getByRole('button', { name: 'Trainingsplan vom Foto übernehmen' })).toBeTruthy();
+    // Gerät (ADR 0123) und Plan vom Foto (ADR 0122) senden keine Nachricht; im Eingabefeld führt „Foto senden“ zu
+    // beiden Wegen
+    expect(screen.getByRole('button', { name: 'Foto senden' })).toBeTruthy();
     fireEvent.click(tiles[3]);
     expect(coach.send).toHaveBeenCalledWith(
       'Erstelle mir einen neuen Trainingsplan, passend zu meinem Ziel und den Geräten in meinem Gym.',
     );
     await expectNoA11yViolations(container);
+  });
+
+  it('puts a device photo into the chat as its own card instead of sending a message (ADR 0123)', async () => {
+    URL.createObjectURL = vi.fn().mockReturnValue('blob:preview');
+    URL.revokeObjectURL = vi.fn();
+    const { container, coach } = await setup();
+    const input = container.querySelector<HTMLInputElement>('[data-testid="coach-device-file"]')!;
+    const file = new File([new Uint8Array([0xff, 0xd8])], 'geraet.jpg', { type: 'image/jpeg' });
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    fireEvent.change(input);
+    expect(await screen.findByTestId('equipment-chat-answer')).toBeTruthy();
+    expect(screen.queryByTestId('coach-empty')).toBeNull();
+    expect(coach.send).not.toHaveBeenCalled();
   });
 
   it('renders answers as safe markdown with chips; the plan chip opens the plan (KiTrainer)', async () => {
