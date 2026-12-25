@@ -16,7 +16,11 @@ import {
   blankToNull,
 } from '../../core/gyms/equipment';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
-import type { PhotoCandidateView, PhotoChoice } from '../../core/gyms/equipment-photo';
+import {
+  type PhotoCandidateView,
+  type PhotoChoice,
+  photoValues,
+} from '../../core/gyms/equipment-photo';
 import { EquipmentPhotoService } from '../../core/gyms/equipment-photo.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
@@ -360,22 +364,22 @@ export class EquipmentAddSheet {
   /**
    * Geräte aus dem Foto: je Gerät das Herstellermodell aus dem Katalog, wenn es eindeutig passt, sonst das Typmodell
    * des Gerätetyps. Ein Gerät geht wie bei der Suche in den Schritt Anzahl und Bereich, erst „Speichern“ legt es an.
-   * Mehrere Geräte übernimmt das Blatt in einem Schritt mit Anzahl 1 und dem vorbelegten Bereich (`adoptAll`, offline
-   * über die Warteschlange) bzw. gibt sie in der Abhakliste zurück; Anzahl und Bereich lassen sich danach am Gerät
-   * ändern. Geräte, die es im Gym schon gibt, bekommen auf Wunsch eines mehr (Anzahl + 1 am vorhandenen Gerät, gilt als
+   * Mehrere Geräte übernimmt das Blatt in einem Schritt mit der erkannten Anzahl, dem vorbelegten Bereich und den
+   * vom Foto abgelesenen Gewichten, sonst denen des Datensatzes (`photoValues`, ADR 0125; `adoptAll`, offline über
+   * die Warteschlange) bzw. gibt sie in der Abhakliste zurück; alles lässt sich danach am Gerät ändern. Geräte, die es im Gym schon gibt, bekommen auf Wunsch eines mehr (Anzahl + 1 am vorhandenen Gerät, gilt als
    * Bestätigung) statt eines zweiten Eintrags.
    */
   protected async fromPhoto(choices: readonly PhotoChoice[]): Promise<void> {
     const more = new Map<string, { item: GymEquipment; add: number }>();
-    const models: EquipmentModel[] = [];
-    for (const { view, existing } of choices) {
+    const models: { model: EquipmentModel; device: PhotoChoice['device'] }[] = [];
+    for (const { view, existing, device } of choices) {
       if (existing) {
         const entry = more.get(existing.item.id) ?? { item: existing.item, add: 0 };
         more.set(existing.item.id, { ...entry, add: entry.add + 1 });
         continue;
       }
       const model = await this.photoModel(view);
-      if (model) models.push(model);
+      if (model) models.push({ model, device });
     }
     if (more.size > 0) {
       await this.addMore([...more.values()], models);
@@ -383,20 +387,17 @@ export class EquipmentAddSheet {
     }
     if (models.length === 0) return;
     if (models.length === 1) {
+      const [{ model, device }] = models;
+      const values = photoValues(model, device ?? null, EQUIPMENT_LIMITS.quantity);
       this.photo.set(false);
-      this.choose(models[0]);
+      this.choose(model);
+      this.quantity.set(values.quantity ?? 1);
+      this.weightMin.set(values.weightMin ?? null);
+      this.weightMax.set(values.weightMax ?? null);
+      this.weightStep.set(values.weightStep ?? null);
       return;
     }
-    const items = models.map((model) => ({
-      model,
-      values: {
-        quantity: 1,
-        area: blankToNull(this.area()),
-        weightMin: model.weightMin,
-        weightMax: model.weightMax,
-        weightStep: model.weightStep,
-      },
-    }));
+    const items = this.photoItems(models);
     if (this.data.mode === 'pick') {
       this.ref.close({ kind: 'picked', items });
       return;
@@ -419,9 +420,19 @@ export class EquipmentAddSheet {
   }
 
   /** „Eines mehr“ an vorhandenen Geräten, neue Geräte aus demselben Durchgang direkt dazu. */
+  private photoItems(
+    models: readonly { model: EquipmentModel; device: PhotoChoice['device'] }[],
+  ): { model: EquipmentModel; values: EquipmentValues }[] {
+    const area = blankToNull(this.area());
+    return models.map(({ model, device }) => ({
+      model,
+      values: photoValues(model, device ?? null, EQUIPMENT_LIMITS.quantity, area),
+    }));
+  }
+
   private async addMore(
     more: readonly { item: GymEquipment; add: number }[],
-    models: readonly EquipmentModel[],
+    models: readonly { model: EquipmentModel; device: PhotoChoice['device'] }[],
   ): Promise<void> {
     this.busy.set(true);
     try {
@@ -433,19 +444,7 @@ export class EquipmentAddSheet {
       }
       let queued = false;
       if (models.length > 0) {
-        const result = await this.store.adoptAll(
-          this.data.gymId,
-          models.map((model) => ({
-            model,
-            values: {
-              quantity: 1,
-              area: blankToNull(this.area()),
-              weightMin: model.weightMin,
-              weightMax: model.weightMax,
-              weightStep: model.weightStep,
-            },
-          })),
-        );
+        const result = await this.store.adoptAll(this.data.gymId, this.photoItems(models));
         queued = result.kind === 'queued';
         count += result.adopted;
       }

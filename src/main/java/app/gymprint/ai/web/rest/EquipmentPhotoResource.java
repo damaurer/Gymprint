@@ -9,15 +9,25 @@ import app.gymprint.web.rest.errors.ProblemTypes;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Geräteerkennung per Foto (#253, ADR 0109): der Körper ist das Bild selbst ({@code image/jpeg} oder
  * {@code image/png}), höchstens 3 MB; ohne Dateinamen, ohne weitere Angaben. Kein Agentenlauf, nichts wird gespeichert;
  * 503 ohne KI oder Modell. Eigene Ratenbegrenzung je Person ({@code equipment-photo}), zählt nicht zum Tageskontingent.
+ *
+ * <p>Ein ganzes Studio (ADR 0125): {@code POST /api/ai/equipment-photos} als {@code multipart/form-data} mit 1 bis
+ * {@link EquipmentPhotoService#MAX_SURVEY_PHOTOS} Teilen {@code photo} (je JPEG oder PNG, höchstens 3 MB), ein
+ * Modellaufruf für alle Fotos, eigene Ratenbegrenzung {@code equipment-survey}. Die Teile bleiben im Speicher
+ * ({@code spring.servlet.multipart.file-size-threshold} über der Größe eines Fotos), nichts wird auf die Platte
+ * geschrieben.
  */
 @RestController
 public class EquipmentPhotoResource {
@@ -47,6 +57,23 @@ public class EquipmentPhotoResource {
             throw invalid();
         }
         return service.recognize(currentUser.ownerId(), photo);
+    }
+
+    @RateLimited(name = "equipment-survey", key = RateLimitKey.USER)
+    @PostMapping(path = "/api/ai/equipment-photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public EquipmentPhotoService.Result survey(@RequestPart(name = "photo", required = false) List<MultipartFile> parts) throws IOException {
+        if (parts == null || parts.isEmpty() || parts.size() > EquipmentPhotoService.MAX_SURVEY_PHOTOS) {
+            throw invalid();
+        }
+        List<byte[]> photos = new ArrayList<>();
+        for (MultipartFile part : parts) {
+            String type = part.getContentType();
+            if (part.getSize() > MAX_BYTES || type == null || !(type.startsWith(MediaType.IMAGE_JPEG_VALUE) || type.startsWith(MediaType.IMAGE_PNG_VALUE))) {
+                throw invalid();
+            }
+            photos.add(part.getBytes());
+        }
+        return service.survey(currentUser.ownerId(), photos);
     }
 
     private static GymprintException invalid() {

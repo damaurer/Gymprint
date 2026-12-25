@@ -438,6 +438,23 @@ class AnonymizationIT extends AbstractRepositoryIT {
         assertThat(sent.getFirst()).contains("data:image/jpeg;base64,");
         assertThat(AiCanary.leaks(sent, today())).isEmpty();
 
+        // Studio erfassen (ADR 0125): bis zu 20 angemeldete Bilder in einem Aufruf, das 21. nicht
+        try (AiGateway.Client client = gateway.client(owner, AiTask.EQUIPMENT_SURVEY)) {
+            org.springframework.ai.content.Media[] images = new org.springframework.ai.content.Media[app.gymprint.ai.anonymization.AiRun.MAX_SURVEY_IMAGES];
+            for (int i = 0; i < images.length; i++) {
+                images[i] = client.run().image(jpeg.clone());
+            }
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.run().image(jpeg.clone())).as("höchstens 20 Bilder je Lauf").isInstanceOf(IllegalStateException.class);
+            org.springframework.ai.content.Media foreign = org.springframework.ai.content.Media.builder().mimeType(org.springframework.util.MimeTypeUtils.IMAGE_JPEG).data(jpeg.clone()).build();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.prompt().user(user -> user.text("Welche Geräte?").media(images[0], foreign)).call().content())
+                .isInstanceOf(app.gymprint.ai.service.AiUnavailableException.class);
+            client.prompt().system(profile(client.run())).user(user -> user.text(AiCanary.prompt(client.run())).media(images)).call().content();
+        }
+        List<String> surveySent = sentWith(model);
+        assertThat(surveySent).hasSize(2);
+        assertThat(surveySent.get(1).split("data:image/jpeg;base64,", -1)).hasSize(app.gymprint.ai.anonymization.AiRun.MAX_SURVEY_IMAGES + 1);
+        assertThat(AiCanary.leaks(surveySent, today())).isEmpty();
+
         // Andere Aufgaben dürfen gar keine Bilder anmelden
         AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model + "-chat"));
         try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {

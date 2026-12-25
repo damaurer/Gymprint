@@ -10,9 +10,12 @@ import { EquipmentCatalogService } from './equipment-catalog.service';
 import {
   PHOTO_MAX_EDGE,
   PHOTO_QUALITY,
+  PHOTO_SURVEY_MAX_FILES,
   type PhotoCandidateView,
+  type PhotoDeviceView,
   type PhotoExisting,
   type PhotoResult,
+  photoValues,
   scaledSize,
 } from './equipment-photo';
 import { EquipmentStore } from './equipment.service';
@@ -22,7 +25,11 @@ import { typeModel } from './gym-stock';
 export type PhotoFailure = 'invalid' | 'limit' | 'unavailable' | 'offline';
 
 export class PhotoRecognitionError extends Error {
-  constructor(readonly reason: PhotoFailure) {
+  constructor(
+    readonly reason: PhotoFailure,
+    /** Nummer des Fotos (ab 1), das sich nicht lesen ließ, wenn mehrere ausgewertet werden. */
+    readonly photo: number | null = null,
+  ) {
     super(reason);
   }
 }
@@ -49,11 +56,40 @@ export class EquipmentPhotoService {
   async recognize(file: Blob): Promise<PhotoResult> {
     const photo = await this.prepare(file);
     try {
-      return await firstValueFrom(
+      const result = await firstValueFrom(
         this.http.post<PhotoResult>('/api/ai/equipment-photo', photo, {
           headers: new HttpHeaders({ 'Content-Type': 'image/jpeg' }),
         }),
       );
+      return { ...result, photoCount: 1 };
+    } catch (error) {
+      throw new PhotoRecognitionError(this.failure(error));
+    }
+  }
+
+  /**
+   * Ein ganzes Studio erfassen (ADR 0125): alle Fotos (höchstens {@link PHOTO_SURVEY_MAX_FILES}) einzeln verkleinert
+   * und neu kodiert, dann in einer Anfrage (`multipart/form-data`, Teile `photo` mit neutralem Dateinamen) an
+   * `POST /api/ai/equipment-photos`; ein Modellaufruf, jedes Gerät nur einmal mit den Nummern seiner Fotos.
+   */
+  async survey(files: readonly Blob[]): Promise<PhotoResult> {
+    if (files.length === 0 || files.length > PHOTO_SURVEY_MAX_FILES)
+      throw new PhotoRecognitionError('invalid');
+    const form = new FormData();
+    for (const [index, file] of files.entries()) {
+      let photo: Blob;
+      try {
+        photo = await this.prepare(file);
+      } catch {
+        throw new PhotoRecognitionError('invalid', index + 1);
+      }
+      form.append('photo', photo, `foto-${index + 1}.jpg`);
+    }
+    try {
+      const result = await firstValueFrom(
+        this.http.post<PhotoResult>('/api/ai/equipment-photos', form),
+      );
+      return { ...result, photoCount: files.length };
     } catch (error) {
       throw new PhotoRecognitionError(this.failure(error));
     }
@@ -105,13 +141,15 @@ export class EquipmentPhotoService {
 
   /**
    * Übernimmt ein erkanntes Gerät aus dem KI-Chat ins Gym über die bestehenden Wege: schon hinterlegt eines mehr
-   * (Anzahl + 1 am vorhandenen Gerät), sonst ein neues Gerät mit Anzahl 1 und den Gewichten des Datensatzes. Liefert
-   * die ID des Geräts und die Zahl danach; `null`, wenn der Gerätetyp nicht mehr bekannt ist.
+   * (Anzahl + 1 am vorhandenen Gerät), sonst ein neues Gerät mit der erkannten Anzahl und den abgelesenen Gewichten,
+   * sonst denen des Datensatzes (`photoValues`, ADR 0125). Liefert die ID des Geräts und die Zahl danach; `null`, wenn
+   * der Gerätetyp nicht mehr bekannt ist.
    */
   async addToGym(
     gymId: string,
     view: PhotoCandidateView,
     existing: PhotoExisting | null,
+    device: Pick<PhotoDeviceView, 'count' | 'weights'> | null = null,
   ): Promise<{ id: string; count: number } | null> {
     const equipment = this.injector.get(EquipmentStore);
     if (existing) {
@@ -121,13 +159,9 @@ export class EquipmentPhotoService {
     }
     const model = await this.modelFor(view);
     if (!model) return null;
-    const id = await equipment.adopt(gymId, model, {
-      quantity: 1,
-      weightMin: model.weightMin,
-      weightMax: model.weightMax,
-      weightStep: model.weightStep,
-    });
-    return { id, count: 1 };
+    const values = photoValues(model, device, EQUIPMENT_LIMITS.quantity);
+    const id = await equipment.adopt(gymId, model, values);
+    return { id, count: values.quantity ?? 1 };
   }
 
   private failure(error: unknown): PhotoFailure {

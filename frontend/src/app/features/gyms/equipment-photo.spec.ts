@@ -153,6 +153,12 @@ async function photo(...names: string[]): Promise<void> {
   fireEvent.change(input);
 }
 
+/** Fotos wählen und im Blatt „Gerät hinzufügen“ auswerten (dort werden Fotos erst gesammelt, ADR 0125). */
+async function photoAndEvaluate(...names: string[]): Promise<void> {
+  await photo(...names);
+  fireEvent.click(await vi.waitFor(() => screen.getByTestId('photo-evaluate')));
+}
+
 async function openPhoto(
   data: EquipmentAddData,
   store = fakeStore(),
@@ -199,6 +205,13 @@ describe('EquipmentAddSheet with photo', () => {
     await expectNoA11yViolations(container);
 
     await photo();
+    // Erst gesammelt, ausgewertet wird nach „Foto auswerten“
+    expect((await vi.waitFor(() => screen.getByTestId('photo-collect'))).textContent).toContain(
+      '1 von 20 Fotos gesammelt',
+    );
+    expect(prepare).not.toHaveBeenCalled();
+    await expectNoA11yViolations(container);
+    fireEvent.click(screen.getByRole('button', { name: 'Foto auswerten' }));
     await vi.waitFor(() => expect(prepare).toHaveBeenCalled());
     const request = await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'));
     expect(request.request.method).toBe('POST');
@@ -253,7 +266,7 @@ describe('EquipmentAddSheet with photo', () => {
     });
     vi.spyOn(TestBed.inject(EquipmentPhotoService), 'prepare').mockImplementation(prepare);
     fireEvent.click(screen.getByRole('button', { name: 'Per Foto erkennen' }));
-    await photo();
+    await photoAndEvaluate();
     const request = await vi.waitFor(() =>
       TestBed.inject(HttpTestingController).expectOne('/api/ai/equipment-photo'),
     );
@@ -264,66 +277,101 @@ describe('EquipmentAddSheet with photo', () => {
     expect(screen.queryByTestId('photo-none')).toBeNull();
   });
 
-  it('recognizes several devices on several photos with a scan animation and adopts them at once', async () => {
+  it('evaluates all collected photos of a gym in one request with counts and read weights', async () => {
     const { store, close, http } = await openPhoto({ gymId: 'g1', area: 'Kraft' });
 
+    // Galerie und Kamera sammeln; ein Foto lässt sich wieder entfernen
     await photo('a.jpg', 'b.jpg');
-    const first = await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'));
-    // Animation: die Fotos als Vorschau, das aktuelle mit Lichtstreifen, dazu der Fortschritt
+    await photo('c.jpg');
+    await vi.waitFor(() => expect(screen.getAllByTestId('photo-pending')).toHaveLength(3));
+    fireEvent.click(screen.getByRole('button', { name: 'Foto 3 entfernen' }));
+    expect(screen.getAllByTestId('photo-pending')).toHaveLength(2);
+    expect(http.match('/api/ai/equipment-photo')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: '2 Fotos auswerten' }));
+
+    const request = await vi.waitFor(() => http.expectOne('/api/ai/equipment-photos'));
+    // Animation: alle Fotos mit Lichtstreifen, ein Aufruf für alle
     const working = screen.getByTestId('photo-working');
-    expect(working.textContent).toContain('Foto 1 von 2 wird ausgewertet');
-    expect(working.querySelectorAll('.thumb')).toHaveLength(2);
-    expect(working.querySelectorAll('.thumb')[0].classList).toContain('gp-scan');
-    first.flush(TWO_DEVICES);
-    const second = await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'));
-    expect(screen.getByTestId('photo-working').textContent).toContain('Foto 2 von 2');
-    expect(screen.getByTestId('photo-working').querySelectorAll('.thumb')[1].classList).toContain(
-      'gp-scan',
+    expect(working.textContent).toContain('2 Fotos werden zusammen ausgewertet');
+    expect(working.querySelectorAll('.thumb.gp-scan')).toHaveLength(2);
+    const form = request.request.body as FormData;
+    expect(form).toBeInstanceOf(FormData);
+    expect(form.getAll('photo')).toHaveLength(2);
+    expect((form.getAll('photo')[0] as File).name).toBe('foto-1.jpg');
+    request.flush({
+      devices: [
+        {
+          position: 'vorne',
+          photos: [1, 2],
+          count: 2,
+          weights: { min: 5, max: 100, step: 2.5 },
+          candidates: [candidate('eq-hack-squat', 0.9)],
+        },
+        {
+          position: 'hinten',
+          photos: [2],
+          count: 1,
+          candidates: [candidate('eq-leg-press-45', 0.8)],
+        },
+      ],
+    } satisfies PhotoResult);
+
+    await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(2));
+    expect(screen.getByRole('group', { name: 'Fotos 1, 2 · Gerät 1 · vorne' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Foto 2 · Gerät 2 · hinten' })).toBeTruthy();
+    expect(screen.getAllByTestId('photo-found')[0].textContent).toContain(
+      '2 Stück · abgelesen: 5–100 kg · Schritt 2,5 kg',
     );
-    second.flush(RESULT);
+    await expectNoA11yViolations(document.body);
+    fireEvent.click(screen.getByRole('button', { name: '2 Geräte übernehmen' }));
 
-    await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(3));
-    expect(screen.getByText(/3 Geräte erkannt/)).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Foto 1 · Gerät 1 · vorne' })).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Foto 1 · Gerät 2 · hinten' })).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Foto 2 · Gerät 3 · vorne' })).toBeTruthy();
-    // Unsichere Geräte sind nicht vorausgewählt
-    expect(screen.getByRole('button', { name: '2 Geräte übernehmen' })).toBeTruthy();
-    const hinten = screen.getByRole('group', { name: 'Foto 1 · Gerät 2 · hinten' });
-    fireEvent.click(hinten.querySelector('input[type="radio"]') as HTMLInputElement);
-    fireEvent.click(screen.getByRole('button', { name: '3 Geräte übernehmen' }));
-
-    await vi.waitFor(() => expect(close).toHaveBeenCalledWith({ kind: 'adoptedMany', count: 3 }));
-    expect(store.adopt).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(close).toHaveBeenCalledWith({ kind: 'adoptedMany', count: 2 }));
     const entries = store.adoptAll.mock.calls[0][1] as {
       model: { deviceTypeId: string };
-      values: { quantity: number; area: string };
+      values: Record<string, unknown>;
     }[];
-    expect(entries.map((entry) => entry.model.deviceTypeId)).toEqual([
-      'eq-leg-press-45',
-      'eq-hack-squat',
-      'eq-leg-press-45',
-    ]);
-    expect(
-      entries.every((entry) => entry.values.quantity === 1 && entry.values.area === 'Kraft'),
-    ).toBe(true);
+    // Abgelesene Gewichte und Anzahl; die Beinpresse ohne lesbare Gewichte behält die des Typs
+    expect(entries[0].model.deviceTypeId).toBe('eq-hack-squat');
+    expect(entries[0].values).toEqual({
+      quantity: 2,
+      area: 'Kraft',
+      weightMin: 5,
+      weightMax: 100,
+      weightStep: 2.5,
+    });
+    expect(entries[1].values).toEqual({
+      quantity: 1,
+      area: 'Kraft',
+      weightMin: 0,
+      weightMax: 400,
+      weightStep: 1.25,
+    });
     http.verify();
   });
 
-  it('returns several devices to the checklist and keeps the results of other photos', async () => {
+  it('returns several devices to the checklist and keeps earlier results when more photos fail', async () => {
     const { store, close, http } = await openPhoto({ gymId: 'g1', mode: 'pick' });
 
-    await photo('a.jpg', 'b.jpg');
-    (await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'))).flush(TWO_DEVICES);
+    await photoAndEvaluate('a.jpg', 'b.jpg');
+    (await vi.waitFor(() => http.expectOne('/api/ai/equipment-photos'))).flush({
+      ...TWO_DEVICES,
+      devices: TWO_DEVICES.devices.map((device) => ({ ...device, photos: [1] })),
+    });
+    await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(2));
+    // Weitere Fotos anhängen: fällt die Auswertung aus, bleibt das bisherige Ergebnis
+    await photoAndEvaluate('c.jpg');
     (await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'))).flush(
       { reason: 'provider_failing' },
       { status: 503, statusText: 'Unavailable' },
     );
-    await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(2));
-    expect(screen.getByTestId('photo-notes').textContent).toContain(
-      '1 Foto ließ sich nicht auswerten',
+    // Das Foto bleibt gesammelt, der Grund steht darüber
+    await vi.waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('steht gerade nicht zur Verfügung'),
     );
-    const hinten = screen.getByRole('group', { name: 'Gerät 2 · hinten' });
+    expect(screen.getAllByTestId('photo-pending')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Fotos verwerfen' }));
+    await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(2));
+    const hinten = screen.getByRole('group', { name: 'Foto 1 · Gerät 2 · hinten' });
     fireEvent.click(hinten.querySelector('input[type="radio"]') as HTMLInputElement);
     fireEvent.click(screen.getByRole('button', { name: '2 Geräte übernehmen' }));
 
@@ -357,7 +405,7 @@ describe('EquipmentAddSheet with photo', () => {
     const store = fakeStore([legPress]);
     const close = vi.fn();
     const { http } = await openPhoto({ gymId: 'g1' }, store, close);
-    await photo();
+    await photoAndEvaluate();
     (await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'))).flush(RESULT);
     await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(1));
 
@@ -383,7 +431,7 @@ describe('EquipmentAddSheet with photo', () => {
 
   it('lets a device be left out', async () => {
     const { http } = await openPhoto({ gymId: 'g1' });
-    await photo();
+    await photoAndEvaluate();
     (await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'))).flush(RESULT);
     await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(1));
     fireEvent.click(screen.getByRole('radio', { name: 'Nicht übernehmen' }));
@@ -404,7 +452,7 @@ describe('EquipmentAddSheet with photo', () => {
     });
     vi.spyOn(TestBed.inject(EquipmentPhotoService), 'prepare').mockImplementation(prepare);
     fireEvent.click(screen.getByRole('button', { name: 'Per Foto erkennen' }));
-    await photo();
+    await photoAndEvaluate();
     const request = await vi.waitFor(() =>
       TestBed.inject(HttpTestingController).expectOne('/api/ai/equipment-photo'),
     );
