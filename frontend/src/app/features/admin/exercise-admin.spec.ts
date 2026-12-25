@@ -83,7 +83,8 @@ function admin(e: LibraryExercise, version = 3) {
     exercise: e,
     version,
     curated: false,
-    proposedAt: '2026-11-25T10:00:00Z',
+    // Relativ zu heute: der Altersfilter der Prüfliste rechnet mit der echten Uhr
+    proposedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
     memberOwned: true,
     uses: 4,
   };
