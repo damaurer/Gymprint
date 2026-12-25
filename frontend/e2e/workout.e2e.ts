@@ -639,6 +639,29 @@ test.describe('Aktives Training', () => {
     await other.close();
   });
 
+  test('öffnet den KI-Trainer im Training als Sheet, das Training läuft weiter (ADR 0124)', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Bankdrücken']);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await completeButton(page).click();
+    const open = page.getByRole('button', { name: 'KI-Trainer öffnen' });
+    // Trefferfläche im aktiven Training mindestens 56 × 56 px
+    expect((await open.boundingBox())?.height).toBeGreaterThanOrEqual(56);
+    await open.click();
+    const sheet = page.getByRole('dialog', { name: 'KI-Trainer' });
+    await expect(sheet.getByRole('textbox', { name: 'Nachricht an den Trainer' })).toBeVisible();
+    await expectAccessible(page);
+    await sheet.getByRole('button', { name: 'Chat schließen' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/workout$/);
+    await expect(page.getByTestId('workout-end')).toBeVisible();
+  });
+
   test('bricht mit zweiter Bestätigung ab, ohne eine Einheit zu speichern (FR-02)', async ({
     browser,
   }, info) => {

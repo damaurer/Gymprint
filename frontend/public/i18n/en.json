@@ -1509,10 +1509,10 @@
       "reason": "Daily allowance"
     },
     "clear": {
-      "action": "Clear chat",
-      "title": "Clear chat?",
-      "message": "The history is deleted on all your devices. This cannot be undone.",
-      "confirm": "Clear"
+      "action": "Delete entire history",
+      "title": "Delete entire history?",
+      "message": "All chats will be deleted on all your devices. This cannot be undone.",
+      "confirm": "Delete all"
     },
     "toast": {
       "answered": "AI coach replied",
@@ -1579,7 +1579,30 @@
     },
     "billing": {
       "reason": "Billing"
-    }
+    },
+    "newChat": "New chat",
+    "historySheet": {
+      "title": "Chat history",
+      "empty": "No earlier chats yet. The next time you open the app, a new chat starts and this one moves to the history.",
+      "offline": "Offline you can read earlier chats but not delete them.",
+      "messages": "{{count}} messages",
+      "untitled": "Untitled chat",
+      "delete": "Delete “{{title}}”",
+      "deleteTitle": "Delete chat?",
+      "deleteMessage": "“{{title}}” will be deleted on all your devices. This cannot be undone.",
+      "deleteConfirm": "Delete"
+    },
+    "deleteChat": {
+      "action": "Delete this chat",
+      "title": "Delete chat?",
+      "message": "This chat will be deleted on all your devices. This cannot be undone.",
+      "confirm": "Delete"
+    },
+    "sheet": {
+      "close": "Close chat",
+      "label": "AI coach"
+    },
+    "openInWorkout": "Open AI coach"
   },
   "plan": {
     "field": {

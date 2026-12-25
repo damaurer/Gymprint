@@ -235,7 +235,7 @@ Diagramme sind auf dem Smartphone **eine Karte pro Diagramm**, untereinander, je
 
 ### 5.11 KI-Trainer
 
-- **Smartphone:** Kopfzeile mit „KI-Trainer", Statustext („Bereit", „Schreibt…", „Wartet, Position 2") und Menü (Chat leeren). Der Verlauf füllt den Bildschirm; eigene Nachrichten rechtsbündig, Antworten des Trainers linksbündig über die volle Breite, damit Pläne gut lesbar sind. Ausgeführte Aktionen erscheinen als kleine Chips unter der Antwort; ein Chip „Trainingsplan erstellt" ist antippbar und öffnet den Plan.
+- **Smartphone:** Kopfzeile mit „KI-Trainer", Statustext („Bereit", „Schreibt…", „Wartet, Position 2") Schaltflächen „Chat-Verlauf“ und „Neuer Chat“ sowie Menü („Diesen Chat löschen“). Beim Öffnen der App beginnt ein leerer Chat; der Chat-Verlauf (Sheet) listet frühere Chats zum Öffnen, Weiterführen und Löschen (ADR 0124). Der Verlauf füllt den Bildschirm; eigene Nachrichten rechtsbündig, Antworten des Trainers linksbündig über die volle Breite, damit Pläne gut lesbar sind. Ausgeführte Aktionen erscheinen als kleine Chips unter der Antwort; ein Chip „Trainingsplan erstellt" ist antippbar und öffnet den Plan.
   - Bei leerem Verlauf: kurzer Willkommenstext und die vier Schnellaktionen als große Kacheln im Zwei-mal-zwei-Raster.
   - Eingabebereich fest am unteren Rand über der Tastatur: mehrzeiliges Textfeld, Mikrofon-Knopf, Senden-Knopf. Der Bereich bleibt beim Öffnen der Tastatur sichtbar (Berücksichtigung der sichtbaren Fensterhöhe).
   - Offline oder deaktiviert: Der Eingabebereich wird durch einen Hinweis mit passender Aktion ersetzt („Keine Verbindung" bzw. „In den Einstellungen aktivieren").

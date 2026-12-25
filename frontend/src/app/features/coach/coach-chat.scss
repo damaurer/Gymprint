@@ -1,40 +1,46 @@
 @use 'breakpoints' as bp;
 
 // Chat des KI-Trainers (docs/04 §5.11): Verlauf über die volle Breite, Eingabe fest am unteren Rand über der
-// Tastatur. Abstand nach unten: Navigation oder Tastatur (--gp-keyboard-inset aus visualViewport), je nachdem,
-// was höher ist.
+// Tastatur. Der Chat ist genau so hoch wie der sichtbare Platz und scrollt nur den Verlauf; die Eingabe springt
+// nicht mit, wenn Antworten wachsen (ADR 0124). Oben: Lage des Chats im Dokument (--coach-top, gemessen), unten:
+// Navigation samt Abstand des Inhalts oder Tastatur (--gp-keyboard-inset aus visualViewport), was höher ist.
 
 :host {
-  --coach-bottom: max(
-    calc(var(--gp-nav-height) + env(safe-area-inset-bottom)),
-    var(--gp-keyboard-inset, 0px)
-  );
-
   display: flex;
   flex-direction: column;
   gap: var(--gp-space-4);
-  min-height: calc(100dvh - var(--gp-header-height) - var(--gp-nav-height) - var(--gp-space-8));
+  min-height: 0;
 }
 
-:host(.variant-panel) {
-  --coach-bottom: 0px;
+:host(.variant-page) {
+  --coach-bottom: max(
+    calc(var(--gp-nav-height) + env(safe-area-inset-bottom) + var(--gp-space-8)),
+    calc(var(--gp-keyboard-inset, 0px) + var(--gp-space-2))
+  );
 
+  height: calc(100dvh - var(--coach-top, 0px) - var(--coach-bottom));
+  min-height: 16rem;
+}
+
+:host(.variant-panel),
+:host(.variant-sheet) {
   height: 100%;
-  min-height: 0;
   padding: var(--gp-space-4);
   gap: var(--gp-space-3);
+}
 
-  .body {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
+:host(.variant-sheet) {
+  padding: 0;
+}
+
+.body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 @include bp.from(bp.$large) {
   :host(.variant-page) {
-    --coach-bottom: var(--gp-keyboard-inset, 0px);
-
-    min-height: calc(100dvh - var(--gp-header-height) - var(--gp-space-8));
+    --coach-bottom: max(var(--gp-space-8), calc(var(--gp-keyboard-inset, 0px) + var(--gp-space-2)));
   }
 }
 
@@ -103,6 +109,12 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+}
+
+.feed {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
 }
 
 .end {
@@ -304,10 +316,9 @@ a.action {
   }
 }
 
-/* Unten: Hinweise und Eingabe, fest über Navigation bzw. Tastatur */
+/* Unten: Hinweise und Eingabe, immer am unteren Rand des Chats */
 .bottom {
-  position: sticky;
-  bottom: calc(var(--coach-bottom) + var(--gp-space-2));
+  flex: none;
   z-index: 5;
   display: grid;
   gap: var(--gp-space-2);
@@ -372,6 +383,7 @@ a.action {
 .field {
   flex: 1;
   min-width: 0;
+  min-height: var(--gp-touch-min);
   max-height: 160px;
   resize: none;
 }

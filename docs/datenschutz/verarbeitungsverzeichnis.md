@@ -56,7 +56,7 @@ Fristen nach docs/03 B8; „Konto“ heißt: bis zur Kontolöschung, danach sofo
 - **Daten:** Konversationen und Nachrichten, Agentenläufe mit Werkzeugaufrufen, Tagesverbrauch, Vorschläge; an den Anbieter nur anonymisiert (Platzhalter statt IDs, vergröberte Daten, Maskierung freier Texte, docs/02 §3.7.16); Fotos von Geräten nur neu kodiert ohne Metadaten, nur für die Dauer der Anfrage im Speicher, nie gespeichert (ADR 0109).
 - **Empfänger:** KI-Anbieter [Anthropic PBC, USA] (anonymisierte Daten; Commercial Terms mit DPA [ja/nein], Drittlandübermittlung [Grundlage], ADR 0108); Suchmaschine [Anbieter] nur mit dem Übungsnamen.
 - **Drittland:** nein (bei Anbieterwechsel neu prüfen, neue Fassung der Hinweise).
-- **Fristen:** Agentenläufe und Tagesverbrauch 90 Tage; Konversation bis „Chat leeren“ oder Konto; offene Übungsvorschläge bis Ablauf.
+- **Fristen:** Agentenläufe und Tagesverbrauch 90 Tage; Konversation bis zum Löschen im Chat-Verlauf oder Konto; offene Übungsvorschläge bis Ablauf.
 
 ### V5a Umlage der KI-Kosten über Stripe (#255, ADR 0112)
 

@@ -32,9 +32,19 @@
   min-width: 0;
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+}
+
+.coach {
+  width: var(--gp-touch-training);
+  height: var(--gp-touch-training);
+}
+
 .plan {
   overflow: hidden;
-  margin: 0;
   font: var(--gp-text-title-m);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -44,7 +54,6 @@
   display: flex;
   align-items: center;
   gap: var(--gp-space-1);
-  margin: 0;
   color: var(--gp-color-text-muted);
   font: var(--gp-text-body-s);
   --gp-icon-size: 16px;
@@ -55,7 +64,6 @@
 }
 
 .clock {
-  margin: 0;
   color: var(--gp-color-text-strong);
   font: var(--gp-text-metric-m);
 }
@@ -80,7 +88,6 @@
   display: grid;
   align-content: start;
   gap: var(--gp-space-2);
-  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -96,7 +103,6 @@
 }
 
 .exercise-head {
-  margin: 0;
   font: inherit;
 }
 
@@ -146,7 +152,6 @@
 .sets {
   display: grid;
   gap: var(--gp-space-1);
-  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -274,7 +279,6 @@
 }
 
 .active-title {
-  margin: 0;
   color: var(--gp-color-text-secondary);
   font: var(--gp-text-body-s);
   font-weight: 600;
@@ -400,7 +404,6 @@
 }
 
 .current-name {
-  margin: 0;
   font: var(--gp-text-title-l);
 }
 
@@ -424,7 +427,6 @@
 }
 
 .card-title {
-  margin: 0;
   color: var(--gp-color-text-muted);
   font: var(--gp-text-label);
   letter-spacing: var(--gp-tracking-label);
@@ -434,7 +436,6 @@
 .plain {
   display: grid;
   gap: var(--gp-space-1);
-  margin: 0;
   padding: 0;
   list-style: none;
 
@@ -447,7 +448,6 @@
 }
 
 .description {
-  margin: 0;
   color: var(--gp-color-text-secondary);
   font: var(--gp-text-body-s);
 }
@@ -469,7 +469,6 @@
 }
 
 .ask-text {
-  margin: 0;
   color: var(--gp-color-text-secondary);
 }
 
