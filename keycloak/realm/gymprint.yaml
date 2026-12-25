@@ -33,6 +33,13 @@ quickLoginCheckMilliSeconds: 1000
 rememberMe: true
 ssoSessionIdleTimeoutRememberMe: 2592000
 ssoSessionMaxLifespanRememberMe: 2592000
+# Refresh-Tokens gelten einmal (#3442, ADR 0127): Jede Erneuerung entwertet das vorige Token. Keycloak kennt das nur für den
+# ganzen Realm; gymprint-web fängt gleichzeitige Erneuerungen selbst ab (SingleUseRefreshTokenClient). Eine Wiederholung ist
+# erlaubt, falls die Antwort unterwegs verloren ging, aber nur, solange das neue Token noch nicht benutzt wurde.
+revokeRefreshToken: true
+refreshTokenMaxReuse: 1
+# Apps bleiben mit dem Scope offline_access angemeldet, bis sie 30 Tage nicht benutzt wurden
+offlineSessionIdleTimeout: 2592000
 # Links aus Einladungen und Admin-Aktionen gelten 7 Tage (E-42)
 actionTokenGeneratedByAdminLifespan: 604800
 
@@ -111,6 +118,56 @@ clients:
           access.token.claim: 'true'
           userinfo.token.claim: 'true'
 
+  # Native Apps für iOS und Android (#3442, ADR 0127): öffentlicher Client ohne Geheimnis, Anmeldung im System-Browser mit
+  # Authorization Code und PKCE. Tokens gelten nur für die Fach-API (Zielgruppe gymprint-api), nie für die Administration.
+  - clientId: gymprint-mobile
+    name: Gymprint App
+    description: Native Apps für iOS und Android, Authorization Code mit PKCE
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    frontchannelLogout: false
+    # Eigenes Schema der App je Umgebung (Kennung der App, RFC 8252 §7.1); keine Platzhalter
+    redirectUris:
+      - $(env:GYMPRINT_KC_MOBILE_SCHEME:-app.gymprint):/oauth2/callback
+    webOrigins: []
+    # Rollen nur über scopeMappings unten; „Full scope allowed“ ist in Keycloak abgekündigt
+    fullScopeAllowed: false
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: $(env:GYMPRINT_KC_MOBILE_SCHEME:-app.gymprint):/signed-out
+      # Kurz, weil Gymprint Zugriffstokens nur an Signatur und Ablauf prüft und ein Abmelden erst danach wirkt
+      access.token.lifespan: '300'
+      use.refresh.tokens: 'true'
+      oauth2.device.authorization.grant.enabled: 'false'
+      oidc.ciba.grant.enabled: 'false'
+    # Ohne den Scope `roles`: Er brächte die Zielgruppe `account` mit, also Zugriff auf die Kontoseite
+    defaultClientScopes: [acr, profile, basic, email]
+    optionalClientScopes: [offline_access]
+    protocolMappers:
+      - name: realm roles
+        protocol: openid-connect
+        protocolMapper: oidc-usermodel-realm-role-mapper
+        config:
+          multivalued: 'true'
+          claim.name: roles
+          jsonType.label: String
+          id.token.claim: 'true'
+          access.token.claim: 'true'
+          userinfo.token.claim: 'false'
+      # Nur im Access-Token: So nimmt die Fach-API weder ID-Tokens noch Tokens anderer Clients an
+      - name: gymprint api audience
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        config:
+          included.custom.audience: gymprint-api
+          id.token.claim: 'false'
+          access.token.claim: 'true'
+
   # Nur für den Server: Einladungen (#46) und Kontolöschung (#52). Rechte siehe Service-Account unten.
   - clientId: gymprint-admin-client
     name: Gymprint Verwaltung
@@ -128,6 +185,15 @@ clients:
     # Ab Keycloak 26.8 nimmt die Admin-API nur Tokens mit Scope und Zielgruppe aus `kc-admin-api` an (sonst 401).
     # Die übrigen Einträge sind die Standard-Scopes des Realms; die Liste ersetzt sie vollständig.
     defaultClientScopes: [web-origins, acr, roles, profile, basic, email, kc-admin-api]
+
+# Rollen, die Tokens der Apps tragen dürfen. ROLE_ADMIN nur für Anzeigen wie im Browser (KI-Debug des eigenen Chats); die
+# Administration lehnt Tokens der Apps immer ab (AppApiSecurityConfiguration).
+scopeMappings:
+  - client: gymprint-mobile
+    roles: [ROLE_USER, ROLE_ADMIN]
+  # Vorgabe von Keycloak; steht hier, weil die Liste sonst als vollständig gilt
+  - clientScope: offline_access
+    roles: [offline_access]
 
 users:
   # Service-Account: Benutzer anlegen, lesen, suchen, Aktions-E-Mails auslösen und löschen; keine Realm-Einstellungen

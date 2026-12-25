@@ -9,6 +9,8 @@ Der Realm `gymprint` liegt als Code im Repository (`keycloak/realm/gymprint.yaml
 | Realm | Selbstregistrierung aus, E-Mail-Verifizierung an, Anmeldung auch per E-Mail, Brute-Force-Schutz (5 Fehlversuche, Wartezeit wachsend bis 15 Minuten), Passwortrichtlinie (mindestens 12 Zeichen, nicht gleich Benutzername oder E-Mail), „Angemeldet bleiben“ mit 30 Tagen, Admin-Aktionslinks 7 Tage gültig, Deutsch (Standard) und Englisch, SMTP aus Variablen |
 | Rollen | `ROLE_USER` (Standardrolle neuer Konten), `ROLE_ADMIN` |
 | Client `gymprint-web` | Vertraulich, Authorization Code mit PKCE S256, kein Direct Access Grant, kein Implicit Flow, Redirect nur auf `<Adresse>/login/oauth2/code/keycloak`, Back-Channel-Logout auf Gymprint, Front-Channel-Logout aus, Mapper `roles` (Realm-Rollen) in ID- und Access-Token |
+| Client `gymprint-mobile` | Native Apps (ADR 0127): öffentlich, nur Authorization Code mit PKCE S256, Rückkehr nur auf `<Schema>:/oauth2/callback`, Zugriffstoken 5 Minuten mit Zielgruppe `gymprint-api`, angemeldet bleiben über `offline_access` (30 Tage ohne Nutzung) |
+| Refresh-Tokens | Gelten im ganzen Realm nur einmal, eine Wiederholung ist erlaubt, solange das neue Token noch nicht benutzt wurde. Ein überholtes Token beendet die Anmeldung dieses Clients |
 | Client `gymprint-admin-client` | Nur Service-Account, keine Anmeldung; Rollen `manage-users`, `view-users`, `query-users` aus `realm-management`, Scope `kc-admin-api` (Keycloak ab 26.8). Damit kann Gymprint Benutzer anlegen, lesen, suchen, Aktions-E-Mails (Einladung) auslösen und löschen, aber keine Realm-Einstellungen oder Clients lesen oder ändern |
 | Anmeldeablauf | `gymprint-browser`: Benutzername oder E-Mail und Passwort oder Passkey; für `ROLE_ADMIN` nach einer Anmeldung mit Passwort zusätzlich TOTP. Wer noch keinen zweiten Faktor hat, muss ihn bei der nächsten Anmeldung mit Passwort einrichten |
 | Passkeys | WebAuthn ohne Passwort (ADR 0120): Passkeys an, Prüfung der Person am Gerät Pflicht, auffindbarer Schlüssel, ES256 und RS256. RP-ID ist der Hostname des Keycloak: Ein Umzug auf einen anderen Hostnamen macht alle Passkeys ungültig. Einrichten aus der App (Aktion `webauthn-register-passwordless`), Entfernen auf der Kontoseite oder in der Konsole unter Benutzer → Anmeldedaten |
@@ -52,6 +54,7 @@ Werte stehen in der Datei als `$(env:NAME)` oder mit Vorgabe als `$(env:NAME:-We
 | `GYMPRINT_BACKCHANNEL_URL` | nein | Adresse, unter der Keycloak Gymprint intern erreicht; Vorgabe `GYMPRINT_BASE_URL`. Keycloak meldet dort beendete Sitzungen (Back-Channel-Logout, #42, ADR 0017); lokal `http://host.docker.internal:8080` |
 | `GYMPRINT_OIDC_CLIENT_SECRET` | ja | Secret von `gymprint-web`; derselbe Wert geht an Gymprint |
 | `GYMPRINT_KC_ADMIN_CLIENT_SECRET` | ja | Secret von `gymprint-admin-client`; derselbe Wert geht an Gymprint für Einladungen (#46, ADR 0021) |
+| `GYMPRINT_KC_MOBILE_SCHEME` | nein | Schema der Rückkehradresse der Apps, gleich der Kennung der App; Vorgabe `app.gymprint`. Eine eigene App für die Testumgebung braucht ein eigenes Schema |
 | `GYMPRINT_SMTP_HOST`, `GYMPRINT_SMTP_FROM` | ja | Mailserver und Absender |
 | `GYMPRINT_SMTP_PORT`, `…_AUTH`, `…_USER`, `…_PASSWORD`, `…_SSL`, `…_STARTTLS` | nein | Vorgaben 587, Anmeldung an, STARTTLS an |
 | `GYMPRINT_KC_SSL_REQUIRED` | nein | Vorgabe `external` |
@@ -59,6 +62,14 @@ Werte stehen in der Datei als `$(env:NAME)` oder mit Vorgabe als `$(env:NAME:-We
 | `GYMPRINT_IDP_GOOGLE_CLIENT_ID`, `…_SECRET` | nein | Nur, wenn der Anbieter eingeschaltet wird |
 
 Geheimnisse kommen nur aus dem Geheimnisspeicher, z. B. als `--env-file` außerhalb des Repositories. Erzeugen etwa mit `openssl rand -base64 32`.
+
+### Reihenfolge beim Ausrollen der App-Anmeldung
+
+Erst Gymprint mit #3442 ausrollen, dann den Realm anwenden. Der Realm entwertet Refresh-Tokens nach Gebrauch; ein älteres Gymprint würde Personen in der PWA dann bei gleichzeitigen Anfragen abmelden. Beim Rücksprung auf eine ältere Version `revokeRefreshToken` im Realm wieder ausschalten.
+
+### App einer Person abmelden
+
+Ein verlorenes Telefon meldet die Person auf der Kontoseite unter „Anwendungen“ ab (Gymprint App, Zugriff entfernen), die Administration in der Konsole unter Benutzer → Zustimmungen bzw. Sitzungen. Das Zugriffstoken gilt danach noch höchstens 5 Minuten.
 
 ### Einladungen
 

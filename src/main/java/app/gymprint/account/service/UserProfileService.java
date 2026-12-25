@@ -57,6 +57,11 @@ public class UserProfileService {
         return profiles.findIdByKeycloakSubject(user.getSubject()).orElseGet(() -> syncFromIdToken(user).getId());
     }
 
+    /** Ob es zu diesem Keycloak-Subject schon ein Profil gibt (legt keines an). */
+    public boolean exists(String keycloakSubject) {
+        return profiles.findIdByKeycloakSubject(keycloakSubject).isPresent();
+    }
+
     /** Zeitzone des Profils; {@code null}, solange kein Gerät eine gemeldet hat. */
     public ZoneId timeZone(UUID ownerId) {
         return profiles

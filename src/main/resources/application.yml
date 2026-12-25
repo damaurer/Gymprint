@@ -143,6 +143,8 @@ gymprint:
     issuer-uri: ${GYMPRINT_OIDC_ISSUER_URI:http://localhost:9080/realms/gymprint}
     client-id: ${GYMPRINT_OIDC_CLIENT_ID:gymprint-web}
     client-secret: ${GYMPRINT_OIDC_CLIENT_SECRET:}
+    # Zielgruppe der Zugriffstokens der nativen Apps (#3442, ADR 0127); setzt der Mapper am Client gymprint-mobile
+    app-audience: gymprint-api
   admin:
     # Benutzerverwaltung bleibt in Keycloak (FA-ADM-06); die Konsole soll nicht öffentlich erreichbar sein (docs/03 B9)
     keycloak-console-url: ${GYMPRINT_KEYCLOAK_CONSOLE_URL:http://localhost:9080/admin/gymprint/console/}
