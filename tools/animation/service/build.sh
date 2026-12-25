@@ -8,7 +8,7 @@ work=${2:-$(mktemp -d)}
 [ -f "$work/rig_oa.blend" ] || "$here/bin/rig.sh" "$work"
 context=$(mktemp -d)
 trap 'rm -rf "$context"' EXIT
-cp "$here/render.py" "$here/exfile.py" "$here/variante.py" "$here/zuordnung.py" "$here/zuordnung.json" "$work/rig_oa.blend" "$context/"
+cp "$here/render.py" "$here/haende.py" "$here/exfile.py" "$here/variante.py" "$here/zuordnung.py" "$here/zuordnung.json" "$work/rig_oa.blend" "$work/rig_oa_info.json" "$context/"
 mkdir "$context/bewegungen" && cp "$here/bewegungen/lib.py" "$context/bewegungen/"
 # Clips, die die App schon mitbringt (Stapellauf), rendert der Dienst nicht noch einmal
 cp "$here/../../frontend/public/exercise-media/manifest.json" "$context/app-manifest.json"
