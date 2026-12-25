@@ -536,9 +536,12 @@ test.describe('Aktives Training', () => {
     await expect(page.getByTestId('rest-toggle')).toBeInViewport({ ratio: 1 });
     await expect(completeButton(page)).toBeInViewport({ ratio: 1 });
     await page.setViewportSize(size);
+    // Die Prüfungen auf Barrierefreiheit laufen in echter Zeit mit (in der CI rund 15 s). Ohne die Verlängerung stünde
+    // die Pause hier schon unter 1:30
+    const extended = /^(2:00|1:[345]\d)$/;
     await swipeRest(page, 120);
     await expect(countdown).toBeHidden();
-    await expect(page.getByTestId('rest-bar-countdown')).toHaveText(/^(2:00|1:5\d)$/);
+    await expect(page.getByTestId('rest-bar-countdown')).toHaveText(extended);
     await expect(completeButton(page)).toBeVisible();
     await expectAccessible(page);
     await swipeRest(page, -120);
@@ -546,9 +549,9 @@ test.describe('Aktives Training', () => {
 
     // Neuladen: Die Restzeit kommt aus dem gespeicherten Endzeitpunkt
     await page.reload();
-    await expect(countdown).toHaveText(/^(2:00|1:5\d)$/);
+    await expect(countdown).toHaveText(extended);
     await page.clock.fastForward('01:00');
-    await expect(countdown).toHaveText(/^(1:00|0:5\d)$/);
+    await expect(countdown).toHaveText(/^(1:00|0:[345]\d)$/);
     await page.clock.fastForward('01:01');
     await expect(page.getByTestId('rest')).toBeHidden();
     await expect(page.getByTestId('rest-status')).toHaveText('Pause vorbei');

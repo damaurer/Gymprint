@@ -195,7 +195,7 @@ test.describe('Spracheingabe (#114)', () => {
     expect(sent).toEqual([]);
 
     // M außerhalb des Textfelds startet wieder, noch einmal M beendet ohne Text
-    await page.getByRole('button', { name: 'Senden' }).focus();
+    await page.getByRole('button', { name: 'Senden', exact: true }).focus();
     await page.keyboard.press('m');
     await expect(page.getByRole('button', { name: 'Aufnahme beenden' })).toBeVisible();
     await page.keyboard.press('m');
