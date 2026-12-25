@@ -13,8 +13,8 @@ Umweg; üblich ist die Anmeldung im System-Browser mit Zugriffstoken (RFC 8252).
 ## Entscheidung
 
 1. **Client `gymprint-mobile`:** öffentlich, nur Authorization Code mit PKCE S256, feste Rückkehradresse
-   `app.gymprint:/oauth2/callback`. Zugriffstokens gelten 5 Minuten und tragen die Zielgruppe `gymprint-api`, die sonst kein
-   Client und kein ID-Token bekommt. Ohne den Scope `roles`, damit das Token nicht auch für die Kontoseite gilt.
+   `https://<Gymprint>/login/app/callback` (Punkt 9). Zugriffstokens gelten 5 Minuten und tragen die Zielgruppe
+   `gymprint-api`, die sonst kein Client und kein ID-Token bekommt. Ohne den Scope `roles`, damit das Token nicht auch für die Kontoseite gilt.
 2. **Eigene Filterkette:** Anfragen an `/api/**` mit `Authorization: Bearer` prüft `AppApiSecurityConfiguration` an Signatur
    (RS256), Ablauf (30 Sekunden Uhrabweichung), Aussteller und Zielgruppe, ohne Sitzung und CSRF. Ein mitgeschicktes
    Sitzungscookie zählt dort nicht und wird nicht verändert. Alles andere läuft wie bisher.
@@ -32,17 +32,28 @@ Umweg; üblich ist die Anmeldung im System-Browser mit Zugriffstoken (RFC 8252).
 8. **Folge für die PWA:** Keycloak kennt die Rotation nur je Realm. Die PWA schickt oft mehrere Anfragen gleichzeitig, die
    alle dasselbe Refresh-Token der Sitzung sehen. `SingleUseRefreshTokenClient` löst es nur einmal ein und gibt allen
    dieselbe Antwort.
+9. **Rückkehr über https (Maurer, 25.12.2026):** Ein eigenes Schema wie `app.gymprint:` kann jede App auf dem Gerät
+   anmelden. Die https-Adresse gibt das System nur an die App, die die Domain unter `/.well-known/` bestätigt (ADR 0126).
+   iOS kennt das bei der Anmeldung ab 17.4, deshalb ist das die Mindestversion; jedes Gerät mit iOS 17 kann darauf
+   aktualisieren. Kommt der Browser selbst auf der Adresse an, führt der Server auf die Startseite und verwirft den Code
+   (`AppSignInReturnResource`). Nur der lokale Realm erlaubt zusätzlich `app.gymprint.dev:` (`GYMPRINT_KC_MOBILE_DEV_URL`),
+   weil localhost kein https hat.
 
 ## Vorgaben für die Apps (#3447)
 
 - Scopes `openid offline_access`: Ohne `openid` geht die erste Anmeldung nicht (UserInfo), ohne `offline_access` endet sie mit
   der Browser-Sitzung. Mit ihm bleibt die App angemeldet, bis sie 30 Tage nicht benutzt wurde.
+- iOS: `ASWebAuthenticationSession` mit `Callback.https(host:path:)` und Associated Domain `webcredentials:<Domain>`.
+- Android: Auth Tab mit `redirectHost` und `redirectPath` (Chrome ab 137, der Browser prüft die Zugehörigkeit). Sonst Custom
+  Tab mit bestätigtem App-Link (`autoVerify`) genau auf die beiden Adressen unter `/login/app/`. Nie eine WebView.
+- `state` und PKCE je Anmeldung neu, eine Rückkehr mit fremdem `state` verwerfen.
 - Erneuerungen in der App nacheinander, das neue Refresh-Token vor der ersten Benutzung speichern.
 - Abmelden: Refresh-Token am Revocation-Endpunkt widerrufen, dann die Browser-Sitzung über den Logout-Endpunkt mit
-  `app.gymprint:/signed-out` beenden.
+  `https://<Gymprint>/login/app/signed-out` beenden.
 
 ## Verworfen
 
+- **Eigenes Schema als Rückkehradresse:** ginge ab iOS 17.0 und ohne bestätigte Domain, aber jede App kann es anmelden.
 - **Sitzungscookie auch für die Apps:** kein Token auf dem Gerät, aber Cookies und CSRF in nativen Clients und in Widgets oder
   Hintergrundaufgaben unpraktisch.
 - **Token bei jeder Anfrage in Keycloak prüfen (Introspection):** Abmelden wirkte sofort, aber jede Anfrage hinge an Keycloak.
@@ -54,7 +65,11 @@ Umweg; üblich ist die Anmeldung im System-Browser mit Zugriffstoken (RFC 8252).
 ## Folgen
 
 - Eine Abmeldung in Keycloak wirkt in den Apps nach höchstens 5 Minuten, im Browser weiter sofort.
-- Eine fremde App auf demselben Gerät könnte das Schema `app.gymprint` ebenfalls anmelden. Einen abgefangenen Code schützt
-  PKCE; eine App, die sich als Gymprint ausgibt, schützt es nicht. Abhilfe wäre eine bestätigte https-Adresse, die iOS bei der
-  Anmeldung aber erst ab 17.4 kennt (Mindestversion ist 17.0). Vor der öffentlichen Freigabe neu bewerten.
+- Eine fremde App bekommt die Rückkehr der Anmeldung nicht mehr, solange die Domain bestätigt ist. Auf Android 9 bis 11 kann
+  ohne Auth Tab und bei fehlgeschlagener Bestätigung ein Auswahldialog mit anderen Apps erscheinen; einen dort abgefangenen
+  Code schützt PKCE.
+- Eine gefälschte App mit nachgemachter Anmeldeseite verhindert das nicht. Dagegen helfen Passkeys, sie sind an die Domain
+  von Keycloak gebunden (ADR 0120).
+- Vor der ersten Testversion müssen App-ID und Fingerabdrücke je Umgebung gesetzt sein (`GYMPRINT_MOBILE_IOS_APP_IDS`,
+  `GYMPRINT_MOBILE_ANDROID_CERT_FINGERPRINTS`), sonst kehrt die Anmeldung nicht in die App zurück.
 - Beim Ausrollen erst Gymprint, dann den Realm (docs/betrieb/keycloak.md).

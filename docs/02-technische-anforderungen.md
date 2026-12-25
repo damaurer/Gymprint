@@ -234,7 +234,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 |---|---|
 | Realm | `gymprint` |
 | Client | `gymprint-web`, vertraulich, Standard Flow mit PKCE, Redirect-URIs nur auf die eigene Domain |
-| Client der Apps | `gymprint-mobile`, öffentlich, nur Authorization Code mit PKCE S256 im System-Browser, Rückkehr nur auf `app.gymprint:/oauth2/callback`. Die Apps senden ihr Zugriffstoken als `Authorization: Bearer` an `/api/**`; der Server prüft Signatur, Ablauf, Aussteller und Zielgruppe `gymprint-api`, ohne Sitzung und CSRF. `/api/admin/**` und `/management/**` nehmen diese Tokens nie an (ADR 0127). |
+| Client der Apps | `gymprint-mobile`, öffentlich, nur Authorization Code mit PKCE S256 im System-Browser, Rückkehr nur auf `https://<Gymprint>/login/app/callback`, die das System nur der App dieser Domain gibt (iOS ab 17.4). Die Apps senden ihr Zugriffstoken als `Authorization: Bearer` an `/api/**`; der Server prüft Signatur, Ablauf, Aussteller und Zielgruppe `gymprint-api`, ohne Sitzung und CSRF. `/api/admin/**` und `/management/**` nehmen diese Tokens nie an (ADR 0127). |
 | Rollen | Realm-Rollen `ROLE_USER` (Standard für neue Konten) und `ROLE_ADMIN`. Eine eigene Rolle für die Gym-Pflege gibt es nicht; jede angemeldete Person darf Gyms pflegen, solange kein Ausschluss besteht. Abbildung über einen Mapper in den Claim `roles`, den der Monolith ausliest. |
 | Sitzung | Server-Sitzung mit HttpOnly-, Secure- und SameSite=Lax-Cookie. Lebensdauer an die Keycloak-SSO-Sitzung gekoppelt, Refresh-Token serverseitig. Für Studio-Nutzung lange Sitzungen (z. B. 30 Tage „Angemeldet bleiben"). |
 | CSRF | CSRF-Token per Cookie `XSRF-TOKEN`, Angular sendet es als Header `X-XSRF-TOKEN` mit. |

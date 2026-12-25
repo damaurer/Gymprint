@@ -73,6 +73,8 @@ services:
       IMPORT_FILES_LOCATIONS: file:/config/realm/*.yaml,file:/config/local/*.yaml
       GYMPRINT_BASE_URL: http://localhost:8080
       GYMPRINT_DEV_URL: http://localhost:4200
+      # Rückkehr der Apps lokal über ein eigenes Schema, weil localhost kein https hat (ADR 0127)
+      GYMPRINT_KC_MOBILE_DEV_URL: "app.gymprint.dev:"
       # Keycloak meldet beendete Sitzungen an die App auf dem Rechner, nicht an localhost im Container
       GYMPRINT_BACKCHANNEL_URL: http://host.docker.internal:8080
       # Nur lokal gültige Geheimnisse; im Betrieb aus dem Secret-Speicher (docs/betrieb/keycloak.md)

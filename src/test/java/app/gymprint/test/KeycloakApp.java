@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 public final class KeycloakApp {
 
     public static final String CLIENT_ID = "gymprint-mobile";
-    public static final String REDIRECT = "app.gymprint:/oauth2/callback";
+    public static final String REDIRECT = "http://localhost:8080/login/app/callback";
     public static final String SCOPES = "openid offline_access";
 
     private static final String VERIFIER = "gymprint-app-it-verifier-0123456789-abcdefghijklmnopqr";

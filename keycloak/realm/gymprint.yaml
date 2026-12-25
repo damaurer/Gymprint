@@ -131,15 +131,17 @@ clients:
     directAccessGrantsEnabled: false
     serviceAccountsEnabled: false
     frontchannelLogout: false
-    # Eigenes Schema der App je Umgebung (Kennung der App, RFC 8252 §7.1); keine Platzhalter
+    # https-Adresse von Gymprint, die das System nur der App dieser Domain gibt (/.well-known/, RFC 8252 §7.2); keine
+    # Platzhalter. GYMPRINT_KC_MOBILE_DEV_URL nur lokal, weil localhost kein https hat, sonst gleich GYMPRINT_BASE_URL
     redirectUris:
-      - $(env:GYMPRINT_KC_MOBILE_SCHEME:-app.gymprint):/oauth2/callback
+      - $(env:GYMPRINT_BASE_URL)/login/app/callback
+      - $(env:GYMPRINT_KC_MOBILE_DEV_URL:-$(env:GYMPRINT_BASE_URL))/login/app/callback
     webOrigins: []
     # Rollen nur über scopeMappings unten; „Full scope allowed“ ist in Keycloak abgekündigt
     fullScopeAllowed: false
     attributes:
       pkce.code.challenge.method: S256
-      post.logout.redirect.uris: $(env:GYMPRINT_KC_MOBILE_SCHEME:-app.gymprint):/signed-out
+      post.logout.redirect.uris: $(env:GYMPRINT_BASE_URL)/login/app/signed-out##$(env:GYMPRINT_KC_MOBILE_DEV_URL:-$(env:GYMPRINT_BASE_URL))/login/app/signed-out
       # Kurz, weil Gymprint Zugriffstokens nur an Signatur und Ablauf prüft und ein Abmelden erst danach wirkt
       access.token.lifespan: '300'
       use.refresh.tokens: 'true'

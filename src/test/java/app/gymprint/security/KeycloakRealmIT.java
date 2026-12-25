@@ -94,7 +94,6 @@ class KeycloakRealmIT {
         staging.put("GYMPRINT_KC_DISPLAY_NAME", "Gymprint Test");
         staging.put("GYMPRINT_BASE_URL", "https://staging.gymprint.example.org");
         staging.put("GYMPRINT_DEV_URL", "https://staging.gymprint.example.org");
-        staging.put("GYMPRINT_KC_MOBILE_SCHEME", "app.gymprint.staging");
         staging.put("GYMPRINT_OIDC_CLIENT_SECRET", "staging-web-secret");
         staging.put("GYMPRINT_KC_ADMIN_CLIENT_SECRET", "staging-admin-secret");
         KeycloakRealmConfig.apply(KEYCLOAK, false, staging);
@@ -105,7 +104,9 @@ class KeycloakRealmIT {
         var web = realm.clients().findByClientId("gymprint-web").getFirst();
         assertThat(web.getRedirectUris()).contains("https://staging.gymprint.example.org/login/oauth2/code/keycloak");
         var mobile = realm.clients().findByClientId("gymprint-mobile").getFirst();
-        assertThat(mobile.getRedirectUris()).containsExactly("app.gymprint.staging:/oauth2/callback");
+        assertThat(mobile.getRedirectUris()).containsExactly("https://staging.gymprint.example.org/login/app/callback");
+        // Eigene Schemas könnte jede App anmelden, sie gibt es nur lokal (ADR 0127)
+        assertThat(mobile.getAttributes().get("post.logout.redirect.uris").split("##")).containsOnly("https://staging.gymprint.example.org/login/app/signed-out");
         assertThat(web.getRedirectUris()).noneMatch(uri -> uri.startsWith("http://localhost"));
         assertThat(realm.clients().get(web.getId()).getSecret().getValue()).isEqualTo("staging-web-secret");
         // Ohne Testkonten: Konten der Testumgebung kommen nur über Einladungen
@@ -265,10 +266,16 @@ class KeycloakRealmIT {
     void mobileClientAllowsOnlyCodeWithPkceAndItsOwnRedirect() throws Exception {
         KeycloakApp app = new KeycloakApp(KEYCLOAK.getAuthServerUrl());
         assertThat(app.authorize(KeycloakApp.REDIRECT, true).statusCode()).isEqualTo(200);
+        assertThat(app.authorize("app.gymprint.dev:/login/app/callback", true).statusCode()).as("nur lokal").isEqualTo(200);
         assertThat(app.authorize(KeycloakApp.REDIRECT, false).headers().firstValue("Location").orElse(""))
             .startsWith(KeycloakApp.REDIRECT)
             .contains("error=invalid_request");
-        for (String redirect : List.of("app.gymprint:/anders", "app.gymprint.boese:/oauth2/callback", "https://example.org/")) {
+        for (String redirect : List.of(
+            KeycloakApp.REDIRECT + "/anders",
+            "http://localhost:8080/login/oauth2/code/keycloak",
+            "app.gymprint:/login/app/callback",
+            "https://example.org/login/app/callback"
+        )) {
             assertThat(app.authorize(redirect, true).statusCode()).as(redirect).isEqualTo(400);
         }
         HttpResponse<String> password = app.token("grant_type=password&username=sportler1&password=sportler1");
