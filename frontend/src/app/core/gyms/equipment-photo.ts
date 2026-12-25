@@ -1,4 +1,5 @@
 import { type DeviceType, type EquipmentCatalog, deviceTypeName } from './equipment-catalog';
+import type { GymEquipment } from './equipment';
 
 /**
  * Regeln der Geräteerkennung per Foto (#253, ADR 0109): Größe des gesendeten Bildes, Zahl der Fotos je Erkennung,
@@ -152,4 +153,39 @@ export function photoTypeIds(results: readonly PhotoResult[]): Set<string> {
 export function preselect(device: PhotoDeviceView): string | null {
   const best = device.candidates[0];
   return best && best.level !== 'low' ? best.type.id : null;
+}
+
+/** Gerät, das es im Gym schon gibt: das Gerät, das „eines mehr“ bekommt, und die Zahl aller passenden Geräte. */
+export interface PhotoExisting {
+  readonly item: GymEquipment;
+  readonly count: number;
+}
+
+/** Gewählter Kandidat eines Geräts; mit `existing` heißt übernehmen „eines mehr“ am vorhandenen Gerät. */
+export interface PhotoChoice {
+  readonly view: PhotoCandidateView;
+  readonly existing: PhotoExisting | null;
+}
+
+/**
+ * Ist der erkannte Kandidat schon im Gym hinterlegt? Mit Herstellermodell aus dem Katalog passen Geräte dieses Modells
+ * und das Typmodell des Gerätetyps, sonst alle Geräte des Gerätetyps. Gezählt wird die Anzahl aller passenden Geräte;
+ * „eines mehr“ bekommt das Gerät mit genau diesem Modell, sonst das erste.
+ */
+export function photoExisting(
+  candidate: PhotoCandidate,
+  inventory: readonly GymEquipment[],
+): PhotoExisting | null {
+  const modelId = candidate.catalogModel?.id ?? null;
+  const matches = inventory.filter((item) =>
+    modelId
+      ? item.modelId === modelId || item.modelId === candidate.typeModelId
+      : item.modelId === candidate.typeModelId || item.deviceTypeId === candidate.deviceTypeId,
+  );
+  if (matches.length === 0) return null;
+  const exact = modelId ?? candidate.typeModelId;
+  return {
+    item: matches.find((item) => item.modelId === exact) ?? matches[0],
+    count: matches.reduce((sum, item) => sum + Math.max(1, item.quantity), 0),
+  };
 }

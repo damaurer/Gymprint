@@ -1948,7 +1948,14 @@
     "partial": "{{count}} Fotos ließen sich nicht auswerten.",
     "partialOne": "1 Foto ließ sich nicht auswerten.",
     "savedMany": "{{count}} Geräte hinzugefügt",
-    "queuedMany": "{{count}} Geräte gespeichert, sie werden übertragen, sobald eine Verbindung besteht."
+    "queuedMany": "{{count}} Geräte gespeichert, sie werden übertragen, sobald eine Verbindung besteht.",
+    "inGym": "Schon im Gym: {{count}} Geräte",
+    "inGymOne": "Schon im Gym: 1 Gerät",
+    "againQuestion": "Dieses Gerät ist im Gym schon hinterlegt ({{count}} Geräte). Soll eines dazukommen?",
+    "againQuestionOne": "Dieses Gerät ist im Gym schon hinterlegt (1 Gerät). Soll eines dazukommen?",
+    "againAdd": "Ja, eines hinzufügen (dann {{count}})",
+    "againKeep": "Nein, nichts hinzufügen",
+    "addedMore": "{{name}}: jetzt {{count}} im Gym"
   },
   "bodyMap": {
     "front": "Vorne",

@@ -13,12 +13,16 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
+import type { GymEquipment } from '../../core/gyms/equipment';
 import {
   PHOTO_MAX_FILES,
   type PhotoCandidateView,
+  type PhotoChoice,
   type PhotoDeviceView,
+  type PhotoExisting,
   type PhotoResult,
   photoDevices,
+  photoExisting,
   photoTypeIds,
   preselect,
 } from '../../core/gyms/equipment-photo';
@@ -51,9 +55,11 @@ interface PhotoProgress {
  * Erkennung laufen die Fotos als Vorschau mit Lichtstreifen (`gp-scan`, ohne Bewegung nur der Rahmen) und dem
  * Fortschritt durch; jedes Foto ist eine eigene Anfrage, die Vorschau bleibt auf dem Gerät. Danach je erkanntem Gerät
  * (mehrere je Foto) die Kandidaten mit Sicherheit, sichtbaren Merkmalen und den Übungen ihres Gerätetyps; weitere
- * Fotos lassen sich anhängen. Gespeichert wird hier nichts: `devicesChosen` meldet je übernommenem Gerät den gewählten
- * Kandidaten (der Aufrufer übernimmt über die bestehenden Wege), `exerciseChosen` eine Übung daraus (Übung ersetzen im
- * Training). „Von Hand suchen“ führt jederzeit zurück.
+ * Fotos lassen sich anhängen. Gibt es den gewählten Kandidaten im Gym schon (`inventory`), steht die Zahl der Geräte
+ * dabei und die Frage, ob eines dazukommen soll (ohne Antwort nicht). Gespeichert wird hier nichts: `devicesChosen`
+ * meldet je übernommenem Gerät den gewählten Kandidaten, bei vorhandenen mit dem Gerät, das eines mehr bekommt (der
+ * Aufrufer übernimmt über die bestehenden Wege), `exerciseChosen` eine Übung daraus (Übung ersetzen im Training).
+ * „Von Hand suchen“ führt jederzeit zurück.
  */
 @Component({
   selector: 'gp-equipment-photo',
@@ -202,6 +208,16 @@ interface PhotoProgress {
                           />
                           <ng-container *ngTemplateOutlet="summary; context: { $implicit: view }" />
                         </label>
+                        @if (existing(view); as known) {
+                          <p class="sub in-gym" data-testid="photo-in-gym">
+                            {{
+                              (known.count === 1
+                                ? 'equipmentPhoto.inGymOne'
+                                : 'equipmentPhoto.inGym'
+                              ) | translate: { count: known.count }
+                            }}
+                          </p>
+                        }
                         <details class="details">
                           <summary>
                             {{
@@ -229,6 +245,43 @@ interface PhotoProgress {
                       </label>
                     </li>
                   </ul>
+                  @if (chosenExisting(device); as known) {
+                    <div
+                      class="again"
+                      role="group"
+                      data-testid="photo-again"
+                      [attr.aria-labelledby]="'photo-again-' + device.key"
+                    >
+                      <p class="question" [id]="'photo-again-' + device.key">
+                        {{
+                          (known.count === 1
+                            ? 'equipmentPhoto.againQuestionOne'
+                            : 'equipmentPhoto.againQuestion'
+                          ) | translate: { count: known.count }
+                        }}
+                      </p>
+                      <label class="pick">
+                        <input
+                          type="radio"
+                          [name]="'photo-again-' + device.key"
+                          [checked]="again()[device.key] === true"
+                          (change)="answer(device.key, true)"
+                        />
+                        <span>
+                          {{ 'equipmentPhoto.againAdd' | translate: { count: known.count + 1 } }}
+                        </span>
+                      </label>
+                      <label class="pick">
+                        <input
+                          type="radio"
+                          [name]="'photo-again-' + device.key"
+                          [checked]="again()[device.key] !== true"
+                          (change)="answer(device.key, false)"
+                        />
+                        <span>{{ 'equipmentPhoto.againKeep' | translate }}</span>
+                      </label>
+                    </div>
+                  }
                 </fieldset>
               }
             }
@@ -479,6 +532,23 @@ interface PhotoProgress {
       accent-color: var(--gp-color-action);
     }
 
+    .again {
+      display: grid;
+      gap: var(--gp-space-1);
+      padding: var(--gp-space-3) var(--gp-space-4);
+      border-radius: var(--gp-radius-m);
+      background: var(--gp-color-surface-alt);
+    }
+
+    .question {
+      margin: 0;
+      font: var(--gp-text-body-m);
+    }
+
+    .in-gym {
+      font: var(--gp-text-label);
+    }
+
     .skip .pick {
       align-items: center;
     }
@@ -563,9 +633,11 @@ export class EquipmentPhoto {
   readonly mode = input<'equipment' | 'exercise'>('equipment');
   /** Übungen, die nicht zur Wahl stehen (schon im Training). */
   readonly exclude = input<readonly string[]>([]);
+  /** Geräte, die es im Gym schon gibt (leer = nicht prüfen, z. B. in der Abhakliste). */
+  readonly inventory = input<readonly GymEquipment[]>([]);
 
   /** Je übernommenem Gerät der gewählte Kandidat, in der Reihenfolge der Geräte. */
-  readonly devicesChosen = output<readonly PhotoCandidateView[]>();
+  readonly devicesChosen = output<readonly PhotoChoice[]>();
   readonly exerciseChosen = output<string>();
   readonly cancelled = output<void>();
 
@@ -586,6 +658,8 @@ export class EquipmentPhoto {
   );
   /** Gewählter Gerätetyp je Gerät (`null` = nicht übernehmen). */
   protected readonly selection = signal<Readonly<Record<string, string | null>>>({});
+  /** Antwort auf „Soll eines dazukommen?“ je Gerät, dessen Kandidat es im Gym schon gibt (fehlt = nein). */
+  protected readonly again = signal<Readonly<Record<string, boolean>>>({});
   private readonly results = signal<readonly PhotoResult[]>([]);
   private readonly expanded = signal<ReadonlySet<string>>(new Set());
 
@@ -619,12 +693,16 @@ export class EquipmentPhoto {
     }));
   });
 
-  /** Gewählte Kandidaten aller Geräte, die übernommen werden. */
-  protected readonly chosen = computed(() => {
+  /** Gewählte Kandidaten aller Geräte, die übernommen werden; vorhandene nur, wenn eines dazukommen soll. */
+  protected readonly chosen = computed((): PhotoChoice[] => {
     const selection = this.selection();
+    const again = this.again();
     return this.devices().flatMap((device) => {
       const view = device.candidates.find((c) => c.type.id === selection[device.key]);
-      return view ? [view] : [];
+      if (!view) return [];
+      const existing = this.existing(view);
+      if (existing && again[device.key] !== true) return [];
+      return [{ view, existing }];
     });
   });
 
@@ -645,6 +723,21 @@ export class EquipmentPhoto {
     this.selection.update((selection) => ({ ...selection, [key]: typeId }));
   }
 
+  protected answer(key: string, add: boolean): void {
+    this.again.update((again) => ({ ...again, [key]: add }));
+  }
+
+  /** Geräte dieses Kandidaten, die es im Gym schon gibt. */
+  protected existing(view: PhotoCandidateView): PhotoExisting | null {
+    return photoExisting(view.candidate, this.inventory());
+  }
+
+  /** Vorhandene Geräte zum gewählten Kandidaten eines Geräts (dann steht die Frage „Soll eines dazukommen?“). */
+  protected chosenExisting(device: PhotoDeviceView): PhotoExisting | null {
+    const view = device.candidates.find((c) => c.type.id === this.selection()[device.key]);
+    return view ? this.existing(view) : null;
+  }
+
   protected shown(view: PhotoCandidateView): readonly string[] {
     return this.expanded().has(view.type.id)
       ? view.exerciseIds
@@ -662,6 +755,7 @@ export class EquipmentPhoto {
   protected restart(): void {
     this.results.set([]);
     this.selection.set({});
+    this.again.set({});
     this.notes.set([]);
     this.state.set('start');
   }

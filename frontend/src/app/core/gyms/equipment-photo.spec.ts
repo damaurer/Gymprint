@@ -1,9 +1,11 @@
+import { toGymEquipment } from './equipment';
 import type { EquipmentCatalog } from './equipment-catalog';
 import {
   type PhotoCandidate,
   confidenceLevel,
   photoCandidates,
   photoDevices,
+  photoExisting,
   photoTypeIds,
   preselect,
   scaledSize,
@@ -99,5 +101,32 @@ describe('equipment photo rules', () => {
     // „Möglich“ und besser sind vorausgewählt, „unsicher“ nicht
     expect(preselect(views[0])).toBe('eq-leg-press-45');
     expect(preselect(views[1])).toBeNull();
+  });
+
+  it('finds devices of the recognized type already in the gym and counts them', () => {
+    const item = (id: string, modelId: string, deviceTypeId: string | null, quantity = 1) =>
+      toGymEquipment({ id, gymId: 'g1', modelId, deviceTypeId, quantity, name: id });
+    const inventory = [
+      item('a', 'cat-1', 'eq-leg-press-45', 2),
+      item('b', 'model-eq-leg-press-45', 'eq-leg-press-45'),
+      item('c', 'cat-2', 'eq-leg-press-45'),
+      item('d', 'model-eq-hack-squat', 'eq-hack-squat', 3),
+    ];
+    // Ohne Herstellermodell zählen alle Geräte des Typs; „eines mehr“ bekommt das Typmodell
+    const byType = photoExisting(candidate('eq-leg-press-45', 0.8), inventory);
+    expect(byType?.count).toBe(4);
+    expect(byType?.item.id).toBe('b');
+    // Mit Herstellermodell nur dieses Modell und das Typmodell, andere Modelle desselben Typs nicht
+    const byModel = photoExisting(
+      {
+        ...candidate('eq-leg-press-45', 0.8),
+        catalogModel: { id: 'cat-1', name: 'Leg Press', manufacturer: 'Acme' },
+      },
+      inventory,
+    );
+    expect(byModel?.count).toBe(3);
+    expect(byModel?.item.id).toBe('a');
+    expect(photoExisting(candidate('eq-cable', 0.8), inventory)).toBeNull();
+    expect(photoExisting(candidate('eq-leg-press-45', 0.8), [])).toBeNull();
   });
 });

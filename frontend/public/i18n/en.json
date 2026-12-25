@@ -1948,7 +1948,14 @@
     "partial": "{{count}} photos could not be analyzed.",
     "partialOne": "1 photo could not be analyzed.",
     "savedMany": "{{count}} machines added",
-    "queuedMany": "{{count}} machines saved; they will be uploaded once you are online."
+    "queuedMany": "{{count}} machines saved; they will be uploaded once you are online.",
+    "inGym": "Already in the gym: {{count}} devices",
+    "inGymOne": "Already in the gym: 1 device",
+    "againQuestion": "This device is already listed in the gym ({{count}} devices). Add another one?",
+    "againQuestionOne": "This device is already listed in the gym (1 device). Add another one?",
+    "againAdd": "Yes, add one (then {{count}})",
+    "againKeep": "No, don't add anything",
+    "addedMore": "{{name}}: now {{count}} in the gym"
   },
   "bodyMap": {
     "front": "Front",
