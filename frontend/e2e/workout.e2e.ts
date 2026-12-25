@@ -1230,9 +1230,7 @@ test.describe('Schmale Displays (zugeklapptes Foldable)', () => {
     });
   }
 
-  test('passt lange Werte und die Ausführung bei 280, 344 und 390 px ein', async ({
-    browser,
-  }, info) => {
+  test('passt lange Werte und die Ausführung bei 280 bis 390 px ein', async ({ browser }, info) => {
     test.skip(!info.project.name.startsWith('phone'), 'nur Smartphone');
     test.slow();
     const { page } = await person(browser, info);
@@ -1248,16 +1246,20 @@ test.describe('Schmale Displays (zugeklapptes Foldable)', () => {
     await weight.fill('102,5');
     await weight.blur();
     await expect(weight).toHaveValue('102,5');
-    for (const width of [280, 344, 390]) {
+    for (const width of [280, 344, 360, 390]) {
       await page.setViewportSize({ width, height: 800 });
       expect(await overflow(page), `Bankdrücken bei ${width} px`).toEqual([]);
+      // Ausführung ansehen: ab üblicher Smartphone-Breite neben dem Clip, auf dem Foldable darunter
+      const clip = (await page.getByTestId('how-to').getByTestId('exercise-media').boundingBox())!;
+      const button = (await page.getByTestId('how-to-open').boundingBox())!;
+      expect(button.x >= clip.x + clip.width, `neben dem Clip bei ${width} px`).toBe(width >= 360);
     }
     // Ausdauer mit Zielzeit 20:00 (vier Ziffern und Doppelpunkt)
     await page.locator('[data-exercise="1"]').getByRole('button', { expanded: false }).click();
     await expect(
       active.locator('[data-field="durationSeconds"]').getByRole('spinbutton'),
     ).toHaveValue(/^\d+:\d{2}$/);
-    for (const width of [280, 344, 390]) {
+    for (const width of [280, 344, 360, 390]) {
       await page.setViewportSize({ width, height: 800 });
       expect(await overflow(page), `Laufband bei ${width} px`).toEqual([]);
     }
