@@ -3,6 +3,7 @@
 - Status: Angenommen
 - Beteiligte: Maurer, Claude
 - Bezug: #42, docs/02 §3.1, FA-AUTH-09, ADR 0006 (Fehler, CSP), ADR 0015 (Realm)
+- Ergänzt durch: ADR 0127 (native Apps mit Zugriffstoken, Refresh-Tokens gelten einmal)
 
 ## Kontext
 

@@ -186,6 +186,27 @@ class KeycloakSessionIT {
         assertThat(browser.get("/api/account").statusCode()).isEqualTo(401);
     }
 
+    /**
+     * Refresh-Tokens gelten im Realm nur einmal (#3442, ADR 0127). Die PWA schickt viele Anfragen gleichzeitig; alle
+     * erneuern dasselbe Token, und keine darf die Person abmelden.
+     */
+    @Test
+    void parallelRequestsSurviveRefreshTokenRotation() throws Exception {
+        assertThat(realm().toRepresentation().getRevokeRefreshToken()).isTrue();
+        updateClient(Map.of("access.token.lifespan", "60", "backchannel.logout.url", ""));
+        browser.signIn("sportler1", "sportler1");
+        for (int round = 0; round < 4; round++) {
+            try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+                var responses = java.util.stream.IntStream.range(0, 8).mapToObj(i -> pool.submit(() -> browser.get("/api/account").statusCode())).toList();
+                for (var response : responses) {
+                    assertThat(response.get()).as("Runde %d", round).isEqualTo(200);
+                }
+            }
+            // Ausstellungszeiten in Keycloak haben Sekunden; erst danach zählt ein altes Token als überholt
+            Thread.sleep(1100);
+        }
+    }
+
     /** Lädt die Sitzung wie zu Beginn einer Anfrage; das Ergebnis speichert sie wie an deren Ende. */
     private static <S extends Session> Runnable staleRequest(SessionRepository<S> repository, String id) {
         S session = repository.findById(id);

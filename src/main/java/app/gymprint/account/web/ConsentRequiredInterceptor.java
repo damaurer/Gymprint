@@ -4,10 +4,13 @@ import app.gymprint.account.service.ConsentRequiredException;
 import app.gymprint.account.service.ConsentService;
 import app.gymprint.account.service.CurrentUserService;
 import app.gymprint.account.service.PrivacyNoticeService;
+import app.gymprint.security.AppTokenAuthentication;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.util.Objects;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
@@ -39,7 +42,7 @@ public class ConsentRequiredInterceptor implements HandlerInterceptor {
             // Noch keine Fassung aktiviert: nichts zu bestätigen
             return true;
         }
-        HttpSession session = request.getSession(false);
+        HttpSession session = signedInSession(request);
         if (session != null && Objects.equals(session.getAttribute(SESSION_ATTRIBUTE), current)) {
             return true;
         }
@@ -52,9 +55,18 @@ public class ConsentRequiredInterceptor implements HandlerInterceptor {
 
     /** Merkt sich die bestätigte Fassung in der Sitzung, z. B. direkt nach der Bestätigung. */
     public static void remember(HttpServletRequest request, Integer acceptedVersion) {
-        HttpSession session = request.getSession(false);
+        HttpSession session = signedInSession(request);
         if (session != null && acceptedVersion != null) {
             session.setAttribute(SESSION_ATTRIBUTE, acceptedVersion);
         }
+    }
+
+    /**
+     * Sitzung der angemeldeten Person. Anfragen der Apps mit Zugriffstoken (ADR 0127) haben keine: Ein mitgeschicktes
+     * Sitzungscookie könnte einer anderen Person gehören und darf deren Bestätigung nicht übertragen.
+     */
+    private static HttpSession signedInSession(HttpServletRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication instanceof AppTokenAuthentication ? null : request.getSession(false);
     }
 }

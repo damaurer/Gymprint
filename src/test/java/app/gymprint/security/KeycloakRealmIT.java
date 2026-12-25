@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import app.gymprint.config.KeycloakRealmConfig;
 import app.gymprint.config.KeycloakTestcontainer;
 import app.gymprint.test.InsecureLocalCookies;
+import app.gymprint.test.KeycloakApp;
 import dasniko.testcontainers.keycloak.KeycloakContainer;
 import java.io.IOException;
 import java.net.URI;
@@ -102,6 +103,10 @@ class KeycloakRealmIT {
         assertThat(realm.toRepresentation().isRegistrationAllowed()).isFalse();
         var web = realm.clients().findByClientId("gymprint-web").getFirst();
         assertThat(web.getRedirectUris()).contains("https://staging.gymprint.example.org/login/oauth2/code/keycloak");
+        var mobile = realm.clients().findByClientId("gymprint-mobile").getFirst();
+        assertThat(mobile.getRedirectUris()).containsExactly("https://staging.gymprint.example.org/login/app/callback");
+        // Eigene Schemas könnte jede App anmelden, sie gibt es nur lokal (ADR 0127)
+        assertThat(mobile.getAttributes().get("post.logout.redirect.uris").split("##")).containsOnly("https://staging.gymprint.example.org/login/app/signed-out");
         assertThat(web.getRedirectUris()).noneMatch(uri -> uri.startsWith("http://localhost"));
         assertThat(realm.clients().get(web.getId()).getSecret().getValue()).isEqualTo("staging-web-secret");
         // Ohne Testkonten: Konten der Testumgebung kommen nur über Einladungen
@@ -254,6 +259,66 @@ class KeycloakRealmIT {
             realmUrl() + "/protocol/openid-connect/auth?client_id=gymprint-web&response_type=token&scope=openid&redirect_uri=" + encode(REDIRECT)
         );
         assertThat(implicit.headers().firstValue("Location").orElse("")).contains("error=unauthorized_client");
+    }
+
+    /** #3442, ADR 0127: öffentlicher Client der Apps, nur Code mit PKCE und nur mit der festen Rückkehradresse. */
+    @Test
+    void mobileClientAllowsOnlyCodeWithPkceAndItsOwnRedirect() throws Exception {
+        KeycloakApp app = new KeycloakApp(KEYCLOAK.getAuthServerUrl());
+        assertThat(app.authorize(KeycloakApp.REDIRECT, true).statusCode()).isEqualTo(200);
+        assertThat(app.authorize("app.gymprint.dev:/login/app/callback", true).statusCode()).as("nur lokal").isEqualTo(200);
+        assertThat(app.authorize(KeycloakApp.REDIRECT, false).headers().firstValue("Location").orElse(""))
+            .startsWith(KeycloakApp.REDIRECT)
+            .contains("error=invalid_request");
+        for (String redirect : List.of(
+            KeycloakApp.REDIRECT + "/anders",
+            "http://localhost:8080/login/oauth2/code/keycloak",
+            "app.gymprint:/login/app/callback",
+            "https://example.org/login/app/callback"
+        )) {
+            assertThat(app.authorize(redirect, true).statusCode()).as(redirect).isEqualTo(400);
+        }
+        HttpResponse<String> password = app.token("grant_type=password&username=sportler1&password=sportler1");
+        assertThat(password.statusCode()).isIn(400, 401);
+        assertThat(password.body()).contains("unauthorized_client");
+    }
+
+    @Test
+    void accessTokenOfTheAppIsMeantOnlyForTheApi() throws Exception {
+        KeycloakApp.Tokens tokens = new KeycloakApp(KEYCLOAK.getAuthServerUrl()).signIn("sportler1", "sportler1");
+        Map<String, Object> access = claims(tokens.access());
+        assertThat(access).containsEntry("aud", "gymprint-api").containsEntry("azp", "gymprint-mobile").containsKeys("sub", "jti", "email", "name");
+        assertThat((List<Object>) access.get("roles")).contains("ROLE_USER").doesNotContain("ROLE_ADMIN");
+        assertThat(((Number) access.get("exp")).longValue() - ((Number) access.get("iat")).longValue()).isEqualTo(300);
+        assertThat(claims(tokens.id())).containsEntry("aud", "gymprint-mobile");
+        assertThat(claims(tokens.refresh())).containsEntry("typ", "Offline");
+        // Rollen je Client stehen im Teilexport, sonst meldete gymprint-realm-drift eine Abweichung
+        assertThat(KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).partialExport(true, true).getScopeMappings())
+            .anySatisfy(mapping -> {
+                assertThat(mapping.getClient()).isEqualTo("gymprint-mobile");
+                assertThat(mapping.getRoles()).containsExactlyInAnyOrder("ROLE_USER", "ROLE_ADMIN");
+            })
+            .anySatisfy(mapping -> assertThat(mapping.getClientScope()).isEqualTo("offline_access"));
+    }
+
+    /** Jede Erneuerung entwertet das vorige Token; wiederholen geht nur, solange das neue noch nicht benutzt ist. */
+    @Test
+    void refreshTokensOfTheAppRotate() throws Exception {
+        KeycloakApp app = new KeycloakApp(KEYCLOAK.getAuthServerUrl());
+        String first = app.signIn("sportler2", "sportler2").refresh();
+        app.refresh(first);
+        // Antwort verloren: dieselbe Erneuerung noch einmal
+        String second = app.refresh(first).refresh();
+        // Ausstellungszeiten haben Sekunden; erst danach zählt ein altes Token als überholt
+        Thread.sleep(1100);
+        String third = app.refresh(second).refresh();
+        Thread.sleep(1100);
+
+        HttpResponse<String> stale = app.tryRefresh(first);
+        assertThat(stale.statusCode()).isEqualTo(400);
+        assertThat(stale.body()).contains("invalid_grant");
+        // Ein überholtes Token deutet auf Diebstahl: Keycloak beendet die ganze Anmeldung dieser App
+        assertThat(app.tryRefresh(third).statusCode()).isEqualTo(400);
     }
 
     @Test

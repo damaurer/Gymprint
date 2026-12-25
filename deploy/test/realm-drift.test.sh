@@ -26,12 +26,14 @@ json.dump(export, open(f"{sys.argv[2]}/same.json", "w"))
 changed = copy.deepcopy(export)
 changed["registrationAllowed"] = True
 changed["clients"] = [client for client in changed["clients"] if client["clientId"] != "gymprint-admin-client"]
+next(mapping for mapping in changed["scopeMappings"] if mapping.get("client") == "gymprint-mobile")["roles"].append("ROLE_NEU")
 json.dump(changed, open(f"{sys.argv[2]}/changed.json", "w"))
 PY
 
 check "gleicher Stand ohne Abweichung" "'$SCRIPT' --expected '$EXPECTED' --export '$WORK/same.json' > '$WORK/out'"
 check "verstellte Einstellung erkannt" "! '$SCRIPT' --expected '$EXPECTED' --export '$WORK/changed.json' > '$WORK/out' && grep -q 'Abweichung: /registrationAllowed' '$WORK/out'"
 check "fehlender Client erkannt" "grep -q 'clientId=gymprint-admin-client\] fehlt' '$WORK/out'"
+check "zusätzliche Rolle in Tokens der Apps erkannt" "grep -q 'scopeMappings\\[client=gymprint-mobile\\]/roles' '$WORK/out'"
 check "keine Werte in der Ausgabe" "! grep -qi 'true' '$WORK/out'"
 rc=0
 "$SCRIPT" --expected "$EXPECTED" --export "$WORK/fehlt.json" > "$WORK/out" 2>&1 || rc=$?

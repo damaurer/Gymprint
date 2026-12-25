@@ -150,6 +150,8 @@ gymprint:
     issuer-uri: ${GYMPRINT_OIDC_ISSUER_URI:http://localhost:9080/realms/gymprint}
     client-id: ${GYMPRINT_OIDC_CLIENT_ID:gymprint-web}
     client-secret: ${GYMPRINT_OIDC_CLIENT_SECRET:}
+    # Zielgruppe der Zugriffstokens der nativen Apps (#3442, ADR 0127); setzt der Mapper am Client gymprint-mobile
+    app-audience: gymprint-api
   admin:
     # Benutzerverwaltung bleibt in Keycloak (FA-ADM-06); die Konsole soll nicht öffentlich erreichbar sein (docs/03 B9)
     keycloak-console-url: ${GYMPRINT_KEYCLOAK_CONSOLE_URL:http://localhost:9080/admin/gymprint/console/}
@@ -166,6 +168,16 @@ gymprint:
     # Sprachmodell für Sprachbefehle (#73, docs/03 B4): Ordner aus `node frontend/tools/voice-model.mjs fetch <ordner>`,
     # z. B. file:/srv/gymprint/voice/; leer = keine Sprachbefehle
     model-location: ${GYMPRINT_VOICE_MODEL_LOCATION:}
+  mobile:
+    # Apps für Android und iOS (ADR 0126): Kennungen für /.well-known/assetlinks.json und
+    # /.well-known/apple-app-site-association; leer = Datei abgeschaltet (404)
+    android:
+      package-name: ${GYMPRINT_MOBILE_ANDROID_PACKAGE:app.gymprint}
+      # SHA-256 der Signaturschlüssel (Play-App-Signatur und Upload-Schlüssel), durch Komma getrennt
+      cert-fingerprints: ${GYMPRINT_MOBILE_ANDROID_CERT_FINGERPRINTS:}
+    ios:
+      # Team-ID.Bundle-ID, z. B. ABCDE12345.app.gymprint
+      app-ids: ${GYMPRINT_MOBILE_IOS_APP_IDS:}
   help:
     # Feedback und Fehlermeldungen (FA-SET-10); leer blendet den Link in den Einstellungen aus
     feedback-url: ${GYMPRINT_FEEDBACK_URL:https://github.com/damaurer/Gymprint/issues}

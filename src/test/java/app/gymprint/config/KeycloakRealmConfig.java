@@ -45,6 +45,10 @@ public final class KeycloakRealmConfig {
         env.put("IMPORT_FILES_LOCATIONS", testAccounts ? "file:/config/realm/*.yaml,file:/config/local/*.yaml" : "file:/config/realm/*.yaml");
         env.put("GYMPRINT_BASE_URL", "http://localhost:8080");
         env.put("GYMPRINT_DEV_URL", "http://localhost:4200");
+        if (testAccounts) {
+            // Nur lokal wie in compose.yaml; auf dem zentralen Keycloak gilt die Vorgabe (ADR 0127)
+            env.put("GYMPRINT_KC_MOBILE_DEV_URL", "app.gymprint.dev:");
+        }
         env.put("GYMPRINT_OIDC_CLIENT_SECRET", WEB_CLIENT_SECRET);
         env.put("GYMPRINT_KC_ADMIN_CLIENT_SECRET", ADMIN_CLIENT_SECRET);
         env.put("GYMPRINT_SMTP_HOST", "localhost");
