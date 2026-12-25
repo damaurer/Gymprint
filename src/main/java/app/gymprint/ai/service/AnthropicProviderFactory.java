@@ -87,6 +87,9 @@ class AnthropicProviderFactory implements AiProviderFactory {
             .model(config.getModel())
             .maxTokens(Math.max(anthropic.maxTokens(), thinking ? anthropic.minMaxTokens() : 0))
             .effort(effort(config.getPurpose() == AiPurpose.CHAT ? anthropic.chatEffort() : anthropic.voiceEffort()));
+        // Die Agentenschleife führt je Antwort genau einen Werkzeugaufruf aus; weitere fielen weg und veränderten den
+        // Verlauf, an den Claude spätere Denkblöcke bindet
+        options.disableParallelToolUse(true);
         if (thinking) {
             options.thinkingAdaptive();
         } else {

@@ -405,7 +405,8 @@ public class AgentRunService {
                 // Prüfung, Ausfallschutz oder Anonymisierung haben abgelehnt; ging im Lauf noch nichts hinaus, zählt er nicht
                 return new Outcome(AgentRunStatus.ERROR, unavailable.reason().wire(), firstTokenMs[0], nothingSent ? 0 : iterations, 0, 0, debugHolder[0], nothingSent);
             }
-            LOG.warn("Agentenlauf {}: Anbieter fehlgeschlagen ({})", channel.runId(), e.getClass().getSimpleName());
+            // Mit Status (nie mit dem Antworttext), damit sich eine Ablehnung von einem Ausfall unterscheiden lässt
+            LOG.warn("Agentenlauf {}: Anbieter fehlgeschlagen ({}, Status {})", channel.runId(), e.getClass().getSimpleName(), AiHttpErrors.rejectedStatus(e));
             return new Outcome(AgentRunStatus.ERROR, PROVIDER_ERROR, firstTokenMs[0], iterations, 0, 0, debugHolder[0], false);
         }
     }
