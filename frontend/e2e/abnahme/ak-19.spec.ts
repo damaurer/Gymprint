@@ -1,4 +1,12 @@
-import { bibliothekLaden, expect, nachweis, neuePerson, test, trainingStarten } from './abnahme';
+import {
+  bibliothekLaden,
+  expect,
+  nachweis,
+  neuePerson,
+  pauseZuschieben,
+  test,
+  trainingStarten,
+} from './abnahme';
 
 /**
  * Abnahmekriterium 19: Im Training ändert die Person beim Rudergerät die Intervalle von 40/20 auf 30/30 und stellt an
@@ -43,6 +51,8 @@ test('AK 19: Intervalle und Sitzhöhe beim nächsten Training vorbelegt', async 
   await sheet.getByTestId('equipment-save').click();
   await expect(geraet).toContainText('Sitz 5');
   await page.getByTestId('complete-set').click();
+  await expect(page.getByTestId('rest-countdown')).toBeVisible();
+  await pauseZuschieben(page);
   await page.getByRole('button', { name: /Rudergerät-Intervalle.* von / }).click();
   await expect(aktiv.getByTestId('interval-plan')).toHaveText(/Arbeit 0:40 · Pause 0:20/);
   for (const name of ['Arbeitszeit', 'Pausenzeit']) {

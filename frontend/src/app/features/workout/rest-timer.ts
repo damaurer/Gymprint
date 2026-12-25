@@ -107,7 +107,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
       position: relative;
       display: grid;
       place-items: center;
-      width: min(220px, 60vw);
+      width: min(220px, 60vw, 28dvh);
       aspect-ratio: 1;
     }
 

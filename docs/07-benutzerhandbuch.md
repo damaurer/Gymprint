@@ -418,7 +418,8 @@ Das Training läuft im **Vollbild ohne Navigation**. Der Bildschirm bleibt einge
 - **„Nächster Satz“** in einer Karte, z. B. „Satz 4 · 62,5 kg × 8–10“. So kannst du in der Pause schon das Gewicht stecken.
 - **Countdown** in sehr großer Schrift mit Fortschrittsring („1:12 von 2:00“).
 - **„Überspringen“** beendet die Pause sofort, **„+30 s“** verlängert sie. Sprachbefehle: „Pause überspringen“, „Dreißig Sekunden mehr“.
-- Das **Bestätigungsband** des gerade erfassten Satzes mit „Rückgängig“ steht weiter unten.
+- **Auf- und zuschieben:** Die Pause fährt nach dem Satz von unten aus. Wische sie nach unten, dann bleibt nur eine schmale Leiste mit der Restzeit stehen und du siehst wieder deine Übungen. Wische die Leiste nach oben oder tippe darauf, um die Pause wieder zu öffnen. Jede neue Pause beginnt offen.
+- Das **Bestätigungsband** des gerade erfassten Satzes mit „Rückgängig“ steht darunter.
 - Die Mikrofonfläche bleibt aktiv.
 - Zum Pausenende vibriert das Gerät (wenn Vibration eingeschaltet ist), auf Wunsch ertönt ein Ton und eine Ansage („Noch 10 Sekunden“, „Los geht's“, nächster Satz; 10.1).
 

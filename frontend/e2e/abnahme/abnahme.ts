@@ -143,6 +143,12 @@ export async function trainingStarten(page: Page, plan: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: plan })).toBeVisible();
 }
 
+/** Schiebt eine offene Pause zur Leiste zu, damit die Übungen darüber frei liegen. */
+export async function pauseZuschieben(page: Page): Promise<void> {
+  if (await page.getByTestId('rest-countdown').isVisible())
+    await page.getByTestId('rest-toggle').click();
+}
+
 /** Erfasst alle Sätze planmäßig mit je einem Tippen; liefert die Zahl der Sätze. */
 export async function alleSaetzeErfassen(page: Page): Promise<number> {
   const fortschritt = page.getByRole('progressbar', { name: 'Fortschritt' });
@@ -160,6 +166,7 @@ export async function alleSaetzeErfassen(page: Page): Promise<number> {
         .then(() => true)
         .catch(() => false))
     ) {
+      await pauseZuschieben(page);
       if (await weiter.isVisible()) await weiter.click();
       else await naechsteOffeneUebung(page).click();
     }

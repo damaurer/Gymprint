@@ -825,6 +825,8 @@
       "skip": "Überspringen",
       "extend": "+{{seconds}} s",
       "extendLabel": "+{{seconds}} s: Pause verlängern",
+      "expand": "aufklappen",
+      "collapse": "Pause zur Leiste zuklappen",
       "started": "Pause gestartet: {{duration}}",
       "skipped": "Pause übersprungen",
       "over": "Pause vorbei"

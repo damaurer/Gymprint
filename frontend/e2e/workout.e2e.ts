@@ -158,6 +158,48 @@ function pendingChanges(page: Page): Promise<number> {
   });
 }
 
+/** Wischt die Pausen-Schublade am Griff um `dy` Pixel (positiv nach unten), auf Touch-Geräten mit dem Finger. */
+async function swipeRest(page: Page, dy: number): Promise<void> {
+  // Erst wenn das Ausfahren vorbei ist, steht der Griff still
+  await page
+    .getByTestId('rest')
+    .evaluate((rest) =>
+      Promise.all(
+        rest
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished.catch(() => undefined)),
+      ),
+    );
+  const box = (await page.getByTestId('rest-toggle').boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const steps = [0.25, 0.5, 0.75, 1].map((share) => y + dy * share);
+  if (test.info().project.use.hasTouch) {
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: string, at?: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: at === undefined ? [] : [{ x, y: at }],
+      });
+    await touch('touchStart', y);
+    for (const at of steps) await touch('touchMove', at);
+    await touch('touchEnd');
+    await cdp.detach();
+    return;
+  }
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (const at of steps) await page.mouse.move(x, at);
+  await page.mouse.up();
+}
+
+/** Schiebt die laufende Pause zur Leiste zu, damit die Übungen darüber frei liegen. */
+async function collapseRest(page: Page): Promise<void> {
+  await expect(page.getByTestId('rest-countdown')).toBeVisible();
+  await page.getByTestId('rest-toggle').click();
+  await expect(page.getByTestId('rest-bar')).toBeVisible();
+}
+
 function completeButton(page: Page) {
   return page.getByTestId('complete-set');
 }
@@ -256,6 +298,7 @@ test.describe('Aktives Training', () => {
       await expect(page.locator('[data-exercise="0"]')).toContainText('3 von 3 Sätzen');
 
       // Mitten im Satz geänderter Wert übersteht das Neuladen (auch offline)
+      await collapseRest(page);
       await active.getByRole('button', { name: '+1 Wdh.' }).click();
       await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('11');
       // Erst neu laden, wenn der Wert in IndexedDB steht (die Transaktion braucht unter Drosselung etwas)
@@ -274,6 +317,7 @@ test.describe('Aktives Training', () => {
       );
 
       // Korrektur eines erledigten Satzes der ersten Übung (FA-LOG-03)
+      await collapseRest(page);
       await page.locator('[data-exercise="0"]').getByRole('button', { expanded: false }).click();
       await page.getByRole('button', { name: /^Satz 1: .*korrigieren$/ }).click();
       const edit = page.getByRole('dialog', { name: 'Satz 1 korrigieren' });
@@ -480,6 +524,25 @@ test.describe('Aktives Training', () => {
     await expectAccessible(page);
     await page.getByTestId('rest-extend').click();
     await expect(countdown).toHaveText(/^(2:00|1:5\d)$/);
+
+    // Die Pause fährt von unten aus; nach unten wischen lässt nur die Zeit in einer Leiste stehen, nach oben öffnet sie
+    // Trefferfläche im Training mindestens 56 px (docs/04)
+    expect((await page.getByTestId('rest-toggle').boundingBox())!.height).toBeGreaterThanOrEqual(
+      56,
+    );
+    // Auch auf einem niedrigen Bildschirm bleibt der Griff erreichbar
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: 360, height: 568 });
+    await expect(page.getByTestId('rest-toggle')).toBeInViewport({ ratio: 1 });
+    await expect(completeButton(page)).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize(size);
+    await swipeRest(page, 120);
+    await expect(countdown).toBeHidden();
+    await expect(page.getByTestId('rest-bar-countdown')).toHaveText(/^(2:00|1:5\d)$/);
+    await expect(completeButton(page)).toBeVisible();
+    await expectAccessible(page);
+    await swipeRest(page, -120);
+    await expect(countdown).toBeVisible();
 
     // Neuladen: Die Restzeit kommt aus dem gespeicherten Endzeitpunkt
     await page.reload();
@@ -747,12 +810,14 @@ test.describe('Erfassungsarten I (#68)', () => {
     );
 
     // Unterstützung: Unterstützungsgewicht statt Zusatzgewicht
+    await collapseRest(page);
     await page.getByRole('button', { name: /Klimmzug mit Unterstützung.* von / }).click();
     await expect(active.getByRole('spinbutton', { name: 'Unterstützung' })).toBeVisible();
     await completeButton(page).click();
     await expect(page.getByTestId('confirm-band')).toContainText('Satz 1');
 
     // Einseitig: „Seite abschließen“ wechselt zur rechten Seite, erst dann ist der Satz fertig
+    await collapseRest(page);
     await page.getByRole('button', { name: /Einseitige Ausfallschritte.* von / }).click();
     await expect(active.getByTestId('sides')).toBeVisible();
     await expect(active.locator('[data-side="left"]')).toHaveAttribute('aria-current', 'step');
@@ -829,6 +894,7 @@ test.describe('Erfassungsarten II (#69)', () => {
     await expect(page.getByTestId('rest')).toBeVisible();
 
     // Intervall: Phasen mit Text, Wechsel angesagt; nach dem Neuladen an der richtigen Stelle
+    await collapseRest(page);
     await page.getByRole('button', { name: /Rudergerät-Intervalle.* von / }).click();
     await expect(active.getByTestId('interval-plan')).toHaveText(
       /Arbeit 0:20 · Pause 0:10 · 8 Runden/,
