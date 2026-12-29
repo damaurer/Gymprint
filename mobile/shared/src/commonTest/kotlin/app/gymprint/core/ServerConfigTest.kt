@@ -6,9 +6,6 @@ import kotlin.test.assertFailsWith
 
 class ServerConfigTest {
     @Test
-    fun probe() { kotlin.test.assertEquals(1, 2) }
-
-    @Test
     fun onlyTheLocalVariantIsUnencrypted() {
         assertEquals("http://localhost:8080", ServerConfig.of("local", "localhost:8080").baseUrl)
         assertEquals("https://staging.example.org", ServerConfig.of("staging", "staging.example.org").baseUrl)
