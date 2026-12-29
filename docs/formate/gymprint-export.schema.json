@@ -640,7 +640,7 @@
       "additionalProperties": false,
       "properties": {
         "date": { "type": "string", "format": "date" },
-        "kind": { "enum": ["chat", "plan", "voice", "equipment_photo", "web_search", "background", "admin"] },
+        "kind": { "enum": ["chat", "plan", "voice", "equipment_photo", "food_photo", "web_search", "background", "admin"] },
         "model": { "type": "string" },
         "calls": { "type": "integer", "minimum": 0 },
         "inputTokens": { "type": "integer", "minimum": 0 },

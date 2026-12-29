@@ -14,6 +14,11 @@ gymprint:
   push:
     # Lokal ohne Geheimnisspeicher: Schlüssel je Start (die Geräte abonnieren nach einem Neustart neu, ADR 0064)
     generate-keys: true
+  nutrition:
+    references:
+      usda:
+        # Öffentlicher Probeschlüssel der USDA (30 Abfragen je Stunde, 50 am Tag), reicht zum Ausprobieren (ADR 0128)
+        api-key: ${GYMPRINT_FOOD_USDA_API_KEY:DEMO_KEY}
   rate-limits:
     # Jeder neue Browser lädt einmal den vollständigen Stand (#50). Beim Entwickeln und in den E2E-Tests startet
     # fast jeder Test mit leerem IndexedDB; die Grenze aus application.yml (10 je Stunde) wäre sofort erreicht.

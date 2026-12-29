@@ -308,11 +308,15 @@ export class CoachChat {
         });
         update();
       }
-      // Seite: Oberkante des Chats im Dokument, damit er genau den Platz bis unten füllt (Kopfzeile, Statusleiste)
+      // Seite: Oberkante des Chats im Inhalt des Rahmens, damit er genau den Platz bis unten füllt (Kopfzeile, Statusleiste)
       if (this.variant() === 'page' && view) {
         const host = this.host.nativeElement;
         const measure = () => {
-          const top = host.getBoundingClientRect().top + view.scrollY;
+          const scroller = host.closest('[data-gp-scroller]');
+          const top =
+            host.getBoundingClientRect().top -
+            (scroller?.getBoundingClientRect().top ?? 0) +
+            (scroller?.scrollTop ?? view.scrollY);
           host.style.setProperty('--coach-top', `${Math.max(0, Math.round(top))}px`);
         };
         view.addEventListener('resize', measure);

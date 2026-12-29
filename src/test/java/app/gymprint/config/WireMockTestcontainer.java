@@ -36,6 +36,10 @@ public class WireMockTestcontainer {
             registry.add("gymprint.ai.regions.anthropic.test", WireMockTestcontainer::url);
             // Und die Websuche des Trainers (#102, SearXNG-Format); Antworten legt ExerciseWebSearchIT an
             registry.add("gymprint.ai.web-search.url", () -> url() + "/websearch");
+            // Referenzwerte für „Essen per Foto“ (ADR 0128); Antworten legt FoodPhotoIT an
+            registry.add("gymprint.nutrition.references.usda.url", () -> url() + "/usda");
+            registry.add("gymprint.nutrition.references.usda.api-key", () -> "test-key");
+            registry.add("gymprint.nutrition.references.open-food-facts.url", () -> url() + "/off");
         };
     }
 

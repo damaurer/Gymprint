@@ -142,6 +142,10 @@ public class EquipmentPhotoService {
                         .content();
                 } catch (AiUnavailableException e) {
                     throw e;
+                } catch (AiHttpErrors.ProviderRejected e) {
+                    // Nur der Status, nie der Antworttext: 400 heißt meist, dass der Anbieter die Form der Anfrage ablehnt
+                    LOG.warn("Geräteerkennung vom Anbieter abgelehnt (Status {})", e.status());
+                    throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);
                 } catch (RuntimeException e) {
                     LOG.warn("Geräteerkennung fehlgeschlagen ({})", e.getClass().getSimpleName());
                     throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);

@@ -25,7 +25,7 @@
   --gp-space-5: 20px;
   --gp-space-6: 24px;
   --gp-space-8: 32px;
-  --gp-page-margin: 16px;
+  --gp-page-margin: max( 16px, env(safe-area-inset-left), env(safe-area-inset-right) );
   --gp-content-max: 1440px;
   --gp-touch-min: 48px;
   --gp-touch-training: 56px;

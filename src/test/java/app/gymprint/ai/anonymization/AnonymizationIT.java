@@ -477,6 +477,19 @@ class AnonymizationIT extends AbstractRepositoryIT {
         assertThat(planSent).hasSize(1);
         assertThat(planSent.getFirst()).contains("data:image/jpeg;base64,");
         assertThat(AiCanary.leaks(planSent, today())).isEmpty();
+
+        // Essen per Foto (ADR 0128): dieselben Regeln
+        try (AiGateway.Client client = gateway.client(owner, AiTask.FOOD_PHOTO)) {
+            org.springframework.ai.content.Media foreign = org.springframework.ai.content.Media.builder().mimeType(org.springframework.util.MimeTypeUtils.IMAGE_JPEG).data(jpeg.clone()).build();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.prompt().user(user -> user.text("Welches Essen?").media(foreign)).call().content())
+                .isInstanceOf(app.gymprint.ai.service.AiUnavailableException.class);
+            org.springframework.ai.content.Media image = client.run().image(jpeg);
+            client.prompt().system(profile(client.run())).user(user -> user.text(AiCanary.prompt(client.run())).media(image)).call().content();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.run().image(jpeg)).as("höchstens ein Bild je Lauf").isInstanceOf(IllegalStateException.class);
+        }
+        List<String> foodSent = sentWith(model + "-chat");
+        assertThat(foodSent).hasSize(2);
+        assertThat(AiCanary.leaks(foodSent, today())).isEmpty();
     }
 
     /** {@code stream()} durchläuft nur Stream-Advisor: auch dort darf keine Markierung hinaus. */

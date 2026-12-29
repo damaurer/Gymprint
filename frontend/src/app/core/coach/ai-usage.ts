@@ -20,13 +20,21 @@ export interface AiUsageMonth {
 
 /** Art des Verbrauchs wie `AiUsageKind` auf dem Server. */
 export type AiUsageKind =
-  'chat' | 'plan' | 'voice' | 'equipment_photo' | 'web_search' | 'background' | 'admin';
+  | 'chat'
+  | 'plan'
+  | 'voice'
+  | 'equipment_photo'
+  | 'food_photo'
+  | 'web_search'
+  | 'background'
+  | 'admin';
 
 export const AI_USAGE_KINDS: readonly AiUsageKind[] = [
   'chat',
   'plan',
   'voice',
   'equipment_photo',
+  'food_photo',
   'web_search',
   'background',
   'admin',

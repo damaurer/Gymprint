@@ -40,6 +40,7 @@ import { Button } from '../shared/ui/button/button';
 import { Skeleton } from '../shared/ui/skeleton/skeleton';
 import { ToastService } from '../shared/ui/toast/toast.service';
 import { MainNav, NavMode } from './main-nav';
+import { keepPageScroll } from './page-scroll';
 import { pageOf } from './page';
 import { ShellStateService } from './shell-state.service';
 import { StatusBar } from './status-bar';
@@ -120,11 +121,13 @@ export class Shell {
   protected readonly loading = signal(false);
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly column = viewChild<ElementRef<HTMLElement>>('column');
 
   protected readonly account = inject(AccountService);
 
   constructor() {
     preloadWorkout();
+    keepPageScroll(() => (this.mode() === 'bar' ? this.column()?.nativeElement : undefined));
     // Hintergrundaufgaben (aktuelles Gym, KI-Store, Kontrahenten, Vorschläge) erst nach der ersten Seite (#278)
     startBackgroundAfterFirstRender(this.injector);
     // Neue Zeitzone vom Gerät übernommen (Reise, #92): kurzer Hinweis

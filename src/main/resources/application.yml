@@ -463,6 +463,19 @@ gymprint:
     # Vorschauen recherchierter Übungen laufen nach 7 Tagen ab; stündlich nachhalten (UTC), "-" schaltet den Lauf ab
     exercise-proposals:
       expiry-cron: ${GYMPRINT_AI_EXERCISE_PROPOSALS_EXPIRY_CRON:0 5 * * * *}
+  # Nährwerte je 100 g aus dem Internet für „Essen per Foto“ (ADR 0128). Hinaus geht nur der Suchbegriff
+  nutrition:
+    references:
+      timeout: 5s
+      # Grundlebensmittel und Gerichte; kostenloser Schlüssel aus dem Geheimnisspeicher, leer = Quelle aus
+      usda:
+        url: https://api.nal.usda.gov
+        api-key: ${GYMPRINT_FOOD_USDA_API_KEY:}
+      # Verpackte Produkte; ohne Schlüssel, höchstens 10 Suchen je Minute und Serveradresse erlaubt
+      open-food-facts:
+        url: https://world.openfoodfacts.org
+        user-agent: ${GYMPRINT_FOOD_USER_AGENT:Gymprint}
+        per-minute: 8
   # Abrechnung der KI-Kosten über Stripe (#255, ADR 0112, docs/03 A13a). Aus, bis der Betreiber Stripe eingerichtet hat
   # (Schlüssel, Webhook, Meter und Preis); dann sperrt der KI-Trainer für Mitglieder ohne Zahlungsmittel.
   billing:
@@ -610,6 +623,10 @@ gymprint:
     # Trainingsplan vom Foto (ADR 0122): 20 Fotos am Tag je Person, zählt nicht zum Chat-Kontingent
     plan-photo:
       capacity: 20
+      period: 1d
+    # Essen per Foto (ADR 0128): 40 Fotos am Tag je Person, zählt nicht zum Chat-Kontingent
+    food-photo:
+      capacity: 40
       period: 1d
     # Programmvorschlag anfordern (#107); fachlich zusätzlich höchstens 10 je Tag (FR-32)
     program-proposal:
