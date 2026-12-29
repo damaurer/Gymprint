@@ -92,6 +92,38 @@ test.describe('KI-Trainer', () => {
     await expect(page.getByTestId('coach-status')).toHaveText('Bereit');
   });
 
+  test('zeigt eine auf einmal gelieferte Antwort Wort für Wort und bleibt am Ende des Verlaufs', async ({
+    page,
+  }) => {
+    const answer = Array.from({ length: 120 }, (_, index) => `Wort${index + 1}`).join(' ');
+    await fakeCoach(page, [
+      [
+        [1, 'snapshot', { content: '', status: 'running' }],
+        [2, 'token', { text: `${answer}\n\nEnde der Antwort.` }],
+        [3, 'done', { status: 'done' }],
+      ],
+    ]);
+    await page.goto('/coach');
+    const field = page.getByRole('textbox', { name: 'Nachricht an den Trainer' });
+    await field.fill('Erkläre mir die Pausen.');
+    // Jeden gezeigten Stand der Antwort mitschreiben
+    await page.evaluate(() => {
+      const lengths: number[] = [];
+      Object.assign(window, { revealed: lengths });
+      new MutationObserver(() => {
+        const length = document.querySelector('gp-coach-text')?.textContent?.trim().length ?? 0;
+        if (length > (lengths.at(-1) ?? 0)) lengths.push(length);
+      }).observe(document.body, { childList: true, characterData: true, subtree: true });
+    });
+    await field.press('Enter');
+    await expect(page.locator('gp-coach-text').getByText('Ende der Antwort.')).toBeInViewport();
+    const lengths = await page.evaluate(
+      () => (window as unknown as { revealed: number[] }).revealed,
+    );
+    expect(lengths[0]).toBeLessThan(40);
+    expect(lengths.length).toBeGreaterThan(20);
+  });
+
   test('zeigt nach dem Neuladen während der Antwort die vollständige Antwort (Abnahmekriterium 4)', async ({
     page,
   }) => {

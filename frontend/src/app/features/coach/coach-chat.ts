@@ -32,7 +32,6 @@ import { SettingsService } from '../../core/settings/settings.service';
 import { ShellStateService } from '../../layout/shell-state.service';
 import { Icon } from '../../shared/icon/icon';
 import { IconName } from '../../shared/icon/icon-names';
-import { MarkdownView } from '../../shared/markdown/markdown-view';
 import { Button } from '../../shared/ui/button/button';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { Input } from '../../shared/ui/form/field';
@@ -48,6 +47,7 @@ import { ReadAloudService } from '../../core/voice/read-aloud.service';
 import { VoiceLanguage } from '../../core/voice/voice-protocol';
 import { CoachDebugService } from '../../core/coach/coach-debug.service';
 import { CoachDebugView } from './coach-debug';
+import { CoachText } from './coach-text';
 import { PlanPhotoService } from '../../core/coach/plan-photo.service';
 import { BackStackService } from '../../core/navigation/back-stack.service';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
@@ -100,12 +100,12 @@ const FAILURE_ALIASES: Readonly<Record<string, string>> = {
   imports: [
     Button,
     CoachDebugView,
+    CoachText,
     EmptyState,
     EquipmentPhotoAnswer,
     ExerciseProposalCard,
     Icon,
     Input,
-    MarkdownView,
     Menu,
     MenuItem,
     MenuItemCheckbox,

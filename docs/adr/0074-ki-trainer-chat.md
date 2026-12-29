@@ -44,3 +44,12 @@ Chips nur aus dem Ereignisstrom gingen beim Neuladen und auf anderen Geräten ve
 - Ein Screenshot-Vergleich der drei Screens fehlt: Das Projekt hat noch keine Referenzbilder, und Schriftglättung unterscheidet sich je Plattform. Abgleich mit den Artboards bisher von Hand.
 - Der E2E-Test spielt Lauf und Strom vor; den echten Lauf mit `ReplayChatModel` und Verzögerung prüfen `AgentRunIT` (Strom über HTTP, Wiederaufnahme) und `AgentLoopIT`. Ein E2E gegen den echten Lauf braucht eine aktivierte KI-Konfiguration in der Testumgebung.
 - Spracheingabe (`M`/Strg+M, #114) und Bestätigungen von Vorschlägen (#102, #108) setzen auf `gp-coach-chat` und `requireAction` auf.
+
+## Nachtrag 29.12.2026: Antwort erscheint Wort für Wort
+
+Der Server reicht jedes Teilstück des Anbieters sofort weiter (`AnthropicStreamingTest`). Claude liefert aber große, ungleich verteilte Teilstücke; kurze Antworten kamen damit fast auf einmal. Deshalb gibt der Chat den vorhandenen Text in `gp-coach-text` schrittweise aus (Regeln in `features/coach/answer-reveal.ts`):
+
+- Grundtempo 20 Wörter je Sekunde; bei Rückstand schneller, damit lange Antworten nicht warten. Das Ende des Laufs ändert daran nichts, der Rest läuft aus.
+- Links und Tabellenzeilen erscheinen als Ganzes, offenes `**` und `` ` `` wird bis zum Schließen ergänzt.
+- Was beim Öffnen schon da ist (Verlauf, Neuladen), steht sofort ganz. Mit „Bewegung reduzieren“ erscheint jeder Teil sofort.
+- Live-Bereich und Vorlesen nutzen weiter die fertige Antwort. Die Antwortkarte im Training und das Erstgespräch sind unverändert.
