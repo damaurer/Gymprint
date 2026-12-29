@@ -12,6 +12,9 @@ import tools.jackson.databind.node.ObjectNode;
  * {@code additionalProperties: false}, ohne Zahlen-, Text- und Längengrenzen (die Anthropic nicht unterstützt). Die
  * Grenzen prüft Gymprint nach der Antwort ohnehin selbst ({@code ProgramDesign}, {@code PlanGenerator},
  * {@code VoiceCommandPrompt}); der Anbieter bekommt nur die Form.
+ *
+ * <p>Eine Auswahl, die auch {@code null} erlaubt ({@code "type": ["string", "null"]} neben {@code enum}), lehnt Claude
+ * mit 400 ab; sie wird zu {@code anyOf} aus der Auswahl ohne {@code null} und {@code {"type": "null"}}.
  */
 final class AnthropicSchemas {
 
@@ -46,6 +49,7 @@ final class AnthropicSchemas {
 
     private static void normalize(ObjectNode node) {
         UNSUPPORTED.forEach(node::remove);
+        splitNullableEnum(node);
         JsonNode minItems = node.get("minItems");
         if (minItems != null && (!minItems.isIntegralNumber() || minItems.asInt() > 1)) {
             node.remove("minItems");
@@ -76,6 +80,34 @@ final class AnthropicSchemas {
                 }
             }
         }
+    }
+
+    /** {@code enum} neben einer Typliste mit {@code null} als {@code anyOf}; Beschreibungen bleiben am Feld. */
+    private static void splitNullableEnum(ObjectNode node) {
+        if (!(node.get("type") instanceof ArrayNode types) || !(node.get("enum") instanceof ArrayNode values)) {
+            return;
+        }
+        ArrayNode otherTypes = JSON.createArrayNode();
+        types.forEach(type -> {
+            if (!"null".equals(type.asString())) {
+                otherTypes.add(type);
+            }
+        });
+        if (otherTypes.isEmpty() || otherTypes.size() == types.size()) {
+            return;
+        }
+        ArrayNode otherValues = JSON.createArrayNode();
+        values.forEach(value -> {
+            if (!value.isNull()) {
+                otherValues.add(value);
+            }
+        });
+        node.remove(List.of("type", "enum"));
+        ArrayNode choices = node.putArray("anyOf");
+        ObjectNode choice = choices.addObject();
+        choice.set("type", otherTypes.size() == 1 ? otherTypes.get(0) : otherTypes);
+        choice.set("enum", otherValues);
+        choices.addObject().put("type", "null");
     }
 
     private static boolean isObject(ObjectNode node) {
