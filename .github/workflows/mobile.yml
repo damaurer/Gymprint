@@ -1,0 +1,153 @@
+# Prüfungen der nativen Apps unter mobile/ (#3444, ADR 0130): Kern und Android auf Linux, iOS auf macOS.
+# Läuft nur für Pull Requests mit Änderungen unter mobile/ oder von Hand. Braucht keine Geheimnisse; die Serveradressen
+# sind die Platzhalter aus mobile/config/servers.xcconfig.
+# Härtung wie ci.yml (ADR 0004): Actions per Commit-SHA, Standardrechte nur lesen, Zeitlimit je Job.
+name: Native Apps
+
+on:
+  pull_request:
+    branches: [Native, develop, qs, main]
+    paths: ['mobile/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  android:
+    name: Kern und Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Der Wrapper ist ein ausführbares JAR im Repository: Er muss der von Gradle veröffentlichte sein
+      - name: Gradle-Wrapper prüfen
+        run: |
+          version=$(sed -nE 's/^distributionUrl=.*gradle-([0-9.]+)-bin\.zip$/\1/p' gradle/wrapper/gradle-wrapper.properties)
+          expected=$(curl -fsSL --retry 3 "https://services.gradle.org/distributions/gradle-$version-wrapper.jar.sha256")
+          echo "$expected  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('mobile/gradle/verification-metadata.xml', 'mobile/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - name: Android-SDK
+        run: |
+          minor=$(sed -nE 's/^androidCompileSdkMinor = "(.*)"$/\1/p' gradle/libs.versions.toml)
+          major=$(sed -nE 's/^androidCompileSdk = "(.*)"$/\1/p' gradle/libs.versions.toml)
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-$major.$minor" "build-tools;36.0.0" platform-tools emulator "$EMULATOR_IMAGE" > /dev/null
+        env:
+          EMULATOR_IMAGE: system-images;android-36;aosp_atd;x86_64
+      # Der Kern wird auch für iOS übersetzt; so fallen die meisten iOS-Fehler schon hier auf
+      - name: Kern bauen und testen
+        run: ./gradlew :shared:allTests :shared:compileKotlinIosArm64 :shared:compileTestKotlinIosSimulatorArm64
+      # Ohne die Release-Fassungen fiele erst bei der Auslieferung auf, was das Verkleinern (R8) kaputt macht
+      - name: Android bauen, testen und Lint
+        run: |
+          ./gradlew :android:test :android:lint :android:assembleRelease \
+            :android:assembleLocalDebug :android:assembleLocalDebugAndroidTest
+      - name: Abhängigkeiten auf Schwachstellen prüfen
+        run: |
+          ./gradlew writeShippedDependencies
+          cd ..
+          image=$(sed -nE 's/.*<trivy\.image>(.*)<\/trivy\.image>.*/\1/p' pom.xml)
+          docker run --rm -v "$PWD:/src:ro" -w /src "$image" fs --config trivy.yaml mobile
+      - name: App auf dem Emulator starten und testen
+        timeout-minutes: 12
+        run: |
+          ./gradlew --stop > /dev/null
+          tools/android-emulator-test.sh "system-images;android-36;aosp_atd;x86_64"
+      - name: Berichte ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-berichte
+          path: |
+            mobile/shared/build/reports/
+            mobile/android/app/build/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  ios:
+    name: iOS
+    # Minuten auf macOS zählen in privaten Repositories zehnfach. Solange das Repository öffentlich ist, kosten sie nichts,
+    # und iOS läuft überall mit; sonst nur zwischen den Hauptzweigen oder von Hand (ADR 0130)
+    if: >-
+      ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch'
+      || contains(fromJSON('["Native", "develop", "qs"]'), github.head_ref) }}
+    runs-on: xcode-27
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile/ios
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('mobile/gradle/verification-metadata.xml', 'mobile/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - name: Xcode-Projekt erzeugen
+        env:
+          XCODEGEN_VERSION: 2.49.1
+          XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+        run: |
+          zip="$RUNNER_TEMP/xcodegen.zip"
+          curl -fsSL --retry 3 -o "$zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $zip" | shasum -a 256 --check
+          unzip -q "$zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+      # Erst alles bauen und Gradle beenden, dann den Simulator starten: Gleichzeitig reicht der Speicher nicht (ADR 0129)
+      - name: App und Tests bauen
+        run: |
+          xcodebuild build-for-testing -quiet -project Gymprint.xcodeproj -scheme "Gymprint Local" \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO
+          cd ..
+          ./gradlew :shared:linkDebugTestIosSimulatorArm64
+          ./gradlew --stop
+      - name: Simulator starten
+        timeout-minutes: 8
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          phones = [d["udid"] for name, devices in runtimes.items() if ".iOS-" in name
+                    for d in devices if d["name"].startswith("iPhone")]
+          print(phones[0])')
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+      # Das Testprogramm direkt starten statt über Gradle, das neben dem Simulator zu viel Speicher bräuchte
+      - name: Tests des Kerns
+        timeout-minutes: 5
+        run: xcrun simctl spawn "$SIMULATOR" "$PWD/../shared/build/bin/iosSimulatorArm64/debugTest/test.kexe"
+      - name: Tests der App
+        if: ${{ !cancelled() && env.SIMULATOR != '' }}
+        timeout-minutes: 10
+        run: |
+          xcodebuild test-without-building -project Gymprint.xcodeproj -scheme "Gymprint Local" \
+            -destination "id=$SIMULATOR" -derivedDataPath DerivedData

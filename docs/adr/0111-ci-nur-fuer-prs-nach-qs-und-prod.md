@@ -6,6 +6,7 @@
 - Bezug: ADR 0004 (CI/CD) · ADR 0028 (Testumgebung) · ADR 0096 (Produktion) · docs/02 §6
 - Ersetzt teilweise: ADR 0004 (Auslöser, Check Abhängigkeitsprüfung, Branchschutz), ADR 0028 (staging aus `develop`), ADR 0096 (Release-Tags auf `main`)
 - Hinweis: zuerst als zweite „ADR 0098“ angelegt (PR #251); die Nummer war schon an Datensicherung und Aufbewahrung (#125) vergeben, deshalb jetzt 0111.
+- Ergänzt durch: ADR 0130 (eigener Workflow der nativen Apps, nur bei Änderungen unter `mobile/`)
 
 ## Kontext
 

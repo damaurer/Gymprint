@@ -38,6 +38,12 @@ open Gymprint.xcodeproj                     # Schema „Gymprint Local“, „Gy
 
 Für ein echtes iPhone die Team-ID in `ios/Config/Local.xcconfig` eintragen (`DEVELOPMENT_TEAM = …`, nicht im Repository).
 
+## Automatische Prüfungen
+
+[`mobile.yml`](../.github/workflows/mobile.yml) baut und testet beide Apps in jedem Pull Request nach `Native`, `develop`, `qs`
+und `main`, der etwas unter `mobile/` ändert ([ADR 0130](../docs/adr/0130-ci-der-nativen-apps.md)). Dazu gehört die
+Schwachstellenprüfung dessen, was in den Apps steckt; die Liste schreibt `./gradlew writeShippedDependencies`.
+
 ## Umgebungen
 
 `local`, `staging` und `production` lassen sich nebeneinander installieren. Für staging und Produktion stehen im Repository nur
