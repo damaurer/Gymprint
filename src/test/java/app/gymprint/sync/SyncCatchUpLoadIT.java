@@ -104,12 +104,15 @@ class SyncCatchUpLoadIT extends AbstractRepositoryIT {
         assertThat(medianMillis(user, 500)).as("Seite mit 500 Einheiten").isLessThan(BUDGET_MS);
     }
 
-    private long queriesFor(TestUser user, int limit) throws Exception {
-        read(user, limit);
+    /**
+     * Gezählt wird am Dienst, nicht über HTTP: Die Prüfungen vor dem Endpunkt lesen zwischengespeicherte Werte (z. B. die
+     * Fassung der Datenschutzhinweise, 30 Sekunden). Läuft ein solcher Zwischenspeicher während der Messung ab, zählte
+     * sonst eine Abfrage mehr, die nichts mit der Seite zu tun hat.
+     */
+    private long queriesFor(TestUser user, int limit) {
         Statistics statistics = statistics();
         statistics.clear();
-        JsonNode page = read(user, limit);
-        assertThat(page.get("changes")).hasSize(limit);
+        assertThat(feed.changes(user.ownerId(), 0, limit).changes()).hasSize(limit);
         return statistics.getPrepareStatementCount();
     }
 
