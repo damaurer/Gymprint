@@ -19,6 +19,11 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: "build(deps)"
+    ignore:
+      # jsdom ab 31.1 wertet @media mit fester Breite von 1024 px aus; die Komponententests erwarten die
+      # Smartphone-Ansicht. 31.3.0 geprüft am 29.12.2026, Umstieg von Hand
+      - dependency-name: "jsdom"
+        versions: [">= 31.1.0"]
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
