@@ -9,6 +9,9 @@ image=${1:?Aufruf: android-emulator-test.sh <Systemabbild>, z. B. "system-images
 apks=android/app/build/outputs/apk
 adb="$ANDROID_HOME/platform-tools/adb"
 log=$(mktemp)
+# avdmanager und Emulator suchen sonst je nach XDG_CONFIG_HOME in verschiedenen Ordnern
+ANDROID_AVD_HOME=$(mktemp -d)
+export ANDROID_AVD_HOME
 
 # Auf den GitHub-Maschinen gehört /dev/kvm nur root
 [ -w /dev/kvm ] || sudo chmod 666 /dev/kvm
@@ -18,7 +21,10 @@ echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force
 emulator=$!
 trap 'status=$?; [ "$status" -eq 0 ] || tail -50 "$log"; "$adb" emu kill > /dev/null 2>&1 || kill "$emulator" 2> /dev/null || true; exit "$status"' EXIT
 
-timeout 300 "$adb" wait-for-device
+until "$adb" get-state > /dev/null 2>&1; do
+  kill -0 "$emulator" 2> /dev/null || { echo "Emulator startet nicht"; exit 1; }
+  sleep 1
+done
 timeout 300 "$adb" shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
 
 "$adb" install -r "$apks/local/debug/android-local-debug.apk"
