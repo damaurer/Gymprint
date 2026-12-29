@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
@@ -21,13 +22,15 @@ public class KeycloakAuthoritiesMapper implements GrantedAuthoritiesMapper {
         Set<GrantedAuthority> mapped = new HashSet<>();
         for (GrantedAuthority authority : authorities) {
             if (authority instanceof OidcUserAuthority oidc) {
-                rolesFrom(oidc.getAttributes()).stream()
-                    .filter(role -> role.startsWith("ROLE_"))
-                    .map(SimpleGrantedAuthority::new)
-                    .forEach(mapped::add);
+                mapped.addAll(authoritiesFrom(oidc.getAttributes()));
             }
         }
         return mapped;
+    }
+
+    /** Rollen mit Präfix {@code ROLE_} aus den Claims eines Tokens, auch für Zugriffstokens der Apps (ADR 0127). */
+    public static Set<GrantedAuthority> authoritiesFrom(Map<String, Object> claims) {
+        return rolesFrom(claims).stream().filter(role -> role.startsWith("ROLE_")).map(SimpleGrantedAuthority::new).collect(Collectors.toUnmodifiableSet());
     }
 
     static List<String> rolesFrom(Map<String, Object> claims) {

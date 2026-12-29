@@ -13,7 +13,8 @@ import org.springframework.core.serializer.support.DeserializingConverter;
 import org.springframework.core.serializer.support.SerializingConverter;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder;
-import org.springframework.security.oauth2.client.endpoint.RestClientRefreshTokenTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.OAuth2RefreshTokenGrantRequest;
 import org.springframework.security.oauth2.client.oidc.session.OidcSessionRegistry;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizedClientManager;
@@ -48,7 +49,7 @@ public class SessionConfiguration implements BeanClassLoaderAware {
     OAuth2AuthorizedClientManager authorizedClientManager(
         ClientRegistrationRepository registrations,
         OAuth2AuthorizedClientRepository clients,
-        RestClientRefreshTokenTokenResponseClient refreshTokens
+        OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest> refreshTokens
     ) {
         var provider = OAuth2AuthorizedClientProviderBuilder.builder()
             .authorizationCode()

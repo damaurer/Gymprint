@@ -35,6 +35,11 @@ public class ProblemResponseWriter {
         write(response, Problems.of(HttpStatus.FORBIDDEN, ProblemTypes.FORBIDDEN, "error.forbidden"));
     }
 
+    /** Keycloak nicht erreichbar, ein Zugriffstoken lässt sich gerade nicht prüfen (ADR 0127). */
+    public void keycloakUnavailable(HttpServletResponse response) throws IOException {
+        write(response, Problems.of(HttpStatus.SERVICE_UNAVAILABLE, ProblemTypes.type("keycloak-unavailable"), "error.invitation.keycloakUnavailable"));
+    }
+
     private void write(HttpServletResponse response, ProblemDetail problem) throws IOException {
         Map<String, Object> body = new LinkedHashMap<>();
         URI type = problem.getType();

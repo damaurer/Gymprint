@@ -37,6 +37,7 @@ import org.springframework.session.Session;
 /**
  * Anmeldung als Backend-for-Frontend: Der Server führt den OAuth-2.0-Code-Flow mit Keycloak aus und hält
  * die Tokens in der Sitzung; der Browser bekommt nur ein Sitzungscookie und ein CSRF-Cookie (docs/02 §3.5).
+ * Native Apps mit Zugriffstoken nehmen {@link AppApiSecurityConfiguration} (ADR 0127).
  * Sicherheitsheader siehe ADR 0006; Sitzungsdauer und Token-Erneuerung folgen in #42.
  */
 @Configuration(proxyBeanMethods = false)

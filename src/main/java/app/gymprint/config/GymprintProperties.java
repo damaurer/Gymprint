@@ -21,8 +21,9 @@ public record GymprintProperties(Oidc oidc, Admin admin, Help help) {
      * @param issuerUri Realm-Adresse, z. B. {@code https://sso.example.de/realms/gymprint}
      * @param clientId Client-ID der Gymprint-Webanwendung
      * @param clientSecret Client-Geheimnis; kommt aus der Umgebung, nie aus dem Repository
+     * @param appAudience Zielgruppe ({@code aud}), die Zugriffstokens der nativen Apps tragen müssen (ADR 0127)
      */
-    public record Oidc(@NotBlank String issuerUri, @NotBlank String clientId, String clientSecret) {}
+    public record Oidc(@NotBlank String issuerUri, @NotBlank String clientId, String clientSecret, @NotBlank String appAudience) {}
 
     /**
      * Administrationsbereich.

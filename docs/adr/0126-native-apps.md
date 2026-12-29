@@ -20,7 +20,8 @@ mit allen Empfehlungen freigegeben.
    Health Connect schreiben, lesen nur Körpergewicht, jeweils freiwillig und mit Einwilligung.
 4. **Sprache (N-4):** Erkennung des Betriebssystems, nur auf dem Gerät. Android bietet das erst ab Version 12; auf
    älteren Geräten bleibt die Sprachfunktion aus, statt auf eine Erkennung im Netz auszuweichen.
-5. **Mindestversionen (N-5):** iOS 17 und Android 9 (API 28).
+5. **Mindestversionen (N-5):** iOS 17.4 und Android 9 (API 28). iOS 17.4 statt 17.0 wegen der Rückkehr der
+   Anmeldung über https (ADR 0127).
 6. **Verteilung (N-6):** zuerst TestFlight und geschlossener Test bei Google Play, öffentlich nach Stufe 5.
 7. **PWA (N-7):** bleibt gleichwertig; Server, Daten und Regeln sind dieselben. Der Kern wird gegen dieselben Dateien
    `docs/formate/*-fixtures.json` getestet wie Server und PWA.

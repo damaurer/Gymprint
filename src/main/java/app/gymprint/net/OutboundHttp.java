@@ -7,6 +7,8 @@ import java.util.List;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestOperations;
+import org.springframework.web.client.RestTemplate;
 
 /**
  * Einziger Weg zu HTTP-Clients (#123, ADR 0096). In der Produktion hat Gymprint keinen direkten Weg ins Internet,
@@ -40,5 +42,10 @@ public final class OutboundHttp {
         JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(external().connectTimeout(connectTimeout).build());
         requests.setReadTimeout(readTimeout);
         return requests;
+    }
+
+    /** Wie {@link #externalRequests}, für Bibliotheken, die {@link RestOperations} verlangen (JWT-Schlüssel, #3442). */
+    public static RestOperations externalOperations(Duration connectTimeout, Duration readTimeout) {
+        return new RestTemplate(externalRequests(connectTimeout, readTimeout));
     }
 }

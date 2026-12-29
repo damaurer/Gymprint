@@ -70,6 +70,11 @@
             <artifactId>spring-boot-starter-oauth2-client</artifactId>
         </dependency>
         <dependency>
+            <!-- Bearer-Tokens der nativen Apps prüfen (#3442, ADR 0127); Version über die Spring-Boot-BOM -->
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
             <!-- Sitzungen in PostgreSQL: überleben Neustarts, Abmeldung über Keycloak (#42, ADR 0017) -->
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-session-jdbc</artifactId>

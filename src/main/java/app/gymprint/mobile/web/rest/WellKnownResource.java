@@ -63,6 +63,9 @@ public class WellKnownResource {
         }
         List<String> appIds = properties.ios().appIds();
         List<Map<String, Object>> components = new ArrayList<>();
+        // Vor den Ausnahmen, denn iOS nimmt den ersten Treffer: Rückkehr nach dem Anmelden (ADR 0127)
+        components.add(Map.of("/", AppSignInReturnResource.CALLBACK));
+        components.add(Map.of("/", AppSignInReturnResource.SIGNED_OUT));
         EXCLUDED_FROM_APP.forEach(path -> components.add(Map.of("/", path, "exclude", true)));
         components.add(Map.of("/", "/*"));
         Map<String, Object> body = Map.of(
