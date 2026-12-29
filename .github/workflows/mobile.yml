@@ -92,11 +92,7 @@ jobs:
       ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch'
       || contains(fromJSON('["Native", "develop", "qs"]'), github.head_ref) }}
     runs-on: xcode-27
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        probe: [1, 2, 3]
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: mobile/ios
@@ -148,20 +144,14 @@ jobs:
           print(phones[0]["udid"])')
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl spawn --standalone "$id" "$PWD/../shared/build/bin/iosSimulatorArm64/debugTest/test.kexe"
-      # Ohne chronod rendert der Simulator keine Widgets. Nach dem ersten Start wären es Dutzende auf einmal, und die
-      # Maschine stünde minutenlang still
+      # Nach dem ersten Start rendert der Simulator Widgets und lastet die Maschine minutenlang aus; daher die Zeitlimits
       - name: Simulator starten
-        if: ${{ !cancelled() && env.SIMULATOR != '' }}
         timeout-minutes: 8
         run: |
-          xcrun simctl boot "$SIMULATOR" --disabledJob=com.apple.chronod
+          xcrun simctl boot "$SIMULATOR"
           xcrun simctl bootstatus "$SIMULATOR"
-          sysctl vm.loadavg; ps -Amo rss,comm | head -12
       - name: Tests der App
-        if: ${{ !cancelled() && env.SIMULATOR != '' }}
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           xcodebuild test-without-building -project Gymprint.xcodeproj -scheme "Gymprint Local" \
             -destination "id=$SIMULATOR" -derivedDataPath DerivedData -parallel-testing-enabled NO
-      - if: always()
-        run: sysctl vm.loadavg; ps -Amo rss,comm | head -12

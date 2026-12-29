@@ -32,8 +32,9 @@ auf dem Sammelbranch `Native`; dort lief bisher keine Prüfung. iOS lässt sich 
   dafür 6 Funde ab HIGH (Guava, jose4j, Bouncy Castle, jdom2), alle fest vom Android-Gradle-Plugin vorgegeben und nicht in der App.
   Für Maven gilt dieselbe Grenze: Plug-ins prüfen wir auch dort nicht.
 - **Gradle Dependency Locking:** eine zweite Datei neben den Prüfsummen, die jede Änderung mitziehen müsste, ohne mehr Schutz.
-- **Tests des Kerns auf iOS über Gradle:** Gradle und Simulator zusammen brauchen mehr als die 7 GB der Maschine. Das
-  Testprogramm startet direkt im Simulator.
+- **Tests des Kerns im gestarteten Simulator:** Der Simulator braucht nach dem Start fast den ganzen Speicher der Maschine (7 GB);
+  Läufe hingen dabei. Das Testprogramm läuft deshalb vorher mit `simctl spawn --standalone`, ohne gestarteten Simulator und in
+  Sekunden. Vor dem Start des Simulators enden Gradle und alle Java-Prozesse. So waren 6 von 6 Probeläufen grün.
 
 ## Folgen
 
