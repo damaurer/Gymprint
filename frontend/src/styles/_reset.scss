@@ -15,6 +15,12 @@ html {
   text-size-adjust: 100%;
 }
 
+// Kein Nachfedern der ganzen Seite (iPhone): Es nimmt sonst fest stehende Leisten mit
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
 body {
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;

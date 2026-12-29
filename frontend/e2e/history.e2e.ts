@@ -156,6 +156,9 @@ test.describe('Trainingshistorie (#75)', () => {
         let worst = 0;
         for (let round = 0; round < 5; round++) {
           const before = performance.now();
+          // Mit Bottom-Navigation scrollt die Spalte im Rahmen, sonst das Dokument
+          const column = document.querySelector('[data-gp-scroller]');
+          column?.scrollTo(0, column.scrollHeight);
           window.scrollTo(0, document.body.scrollHeight);
           await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 200)));
           worst = Math.max(worst, performance.now() - before - 200);

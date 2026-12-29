@@ -40,7 +40,10 @@
 
 @include bp.from(bp.$large) {
   :host(.variant-page) {
-    --coach-bottom: max(var(--gp-space-8), calc(var(--gp-keyboard-inset, 0px) + var(--gp-space-2)));
+    --coach-bottom: max(
+      calc(var(--gp-space-8) + env(safe-area-inset-bottom)),
+      calc(var(--gp-keyboard-inset, 0px) + var(--gp-space-2))
+    );
   }
 }
 

@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   width: 100vw;
-  max-height: calc(100dvh - var(--gp-space-8));
+  max-height: calc(100dvh - var(--gp-space-8) - env(safe-area-inset-top));
   padding: 0 var(--gp-page-margin) calc(var(--gp-space-6) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--gp-color-outline);
   border-radius: var(--gp-radius-xl) var(--gp-radius-xl) 0 0;
