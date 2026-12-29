@@ -39,6 +39,8 @@ import { Button } from '../../shared/ui/button/button';
       min-height: 100dvh;
       margin: 0 auto;
       padding: var(--gp-page-margin);
+      padding-top: calc(var(--gp-page-margin) + env(safe-area-inset-top));
+      padding-bottom: calc(var(--gp-page-margin) + env(safe-area-inset-bottom));
     }
 
     .logo {

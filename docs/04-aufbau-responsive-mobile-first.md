@@ -83,7 +83,7 @@ Von oben nach unten:
 2. **Statuszeile** (nur bei Bedarf, direkt unter der Kopfzeile): Offline-Hinweis („Offline – alles außer KI verfügbar“), Anzahl nicht übertragener Änderungen, offene Konflikte, Update-Hinweis. Schmal, in gedämpfter Farbe, antippbar für Details.
 3. **Inhaltsbereich**: eine Spalte, scrollt vertikal. Unten genügend Abstand, damit nichts unter der Navigation verschwindet.
 4. **Schwebende Aktionsleiste** (nur auf Bildschirmen mit primärer Aktion, z. B. „Plan speichern", „Eintrag hinzufügen"): pillenförmig, glasartig, 20 Pixel über der Navigation.
-5. **Bottom-Navigation**: fünf Ziele. Home, Pläne, **KI-Trainer in der Mitte** als hervorgehobene runde Schaltfläche, Ernährung, Einstellungen. Glasartig, mit Symbol und kurzer Beschriftung. Das aktive Ziel ist in der Akzentfarbe markiert.
+5. **Bottom-Navigation**: fünf Ziele. Home, Pläne, **KI-Trainer in der Mitte** als hervorgehobene runde Schaltfläche, Ernährung, Einstellungen. Glasartig, mit Symbol und kurzer Beschriftung. Das aktive Ziel ist in der Akzentfarbe markiert. Sie steht fest am unteren Rand: Es scrollt nur der Inhalt, nie die ganze Seite.
 
 Die KI-Schaltfläche zeigt ihren Zustand durch ein Leuchten: blau beim Arbeiten, rot bei Fehler, gelb bei nötiger Aktion. Ein langes Drücken startet die Spracheingabe direkt.
 

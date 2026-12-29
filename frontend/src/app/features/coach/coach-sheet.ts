@@ -14,7 +14,12 @@ import { CoachChat } from './coach-chat';
   styles: `
     :host {
       display: block;
-      height: calc(100dvh - 2 * var(--gp-space-8) - var(--gp-space-6));
+      height: calc(
+        100dvh - 2 *
+          var(--gp-space-8) - var(--gp-space-6) - env(safe-area-inset-top) - env(
+            safe-area-inset-bottom
+          )
+      );
     }
 
     gp-coach-chat {
