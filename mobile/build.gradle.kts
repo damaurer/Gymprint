@@ -1,3 +1,8 @@
+import org.gradle.api.artifacts.component.ComponentIdentifier
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.serialization) apply false
@@ -32,4 +37,35 @@ tasks.register("resolveHostTools") {
     val files = files(hostTools)
     inputs.files(files)
     doLast { files.forEach { logger.lifecycle(it.name) } }
+}
+
+// Alles, was in den ausgelieferten Apps steckt, als gradle.lockfile unter build/: Dieses Format liest Trivy (ADR 0130).
+// Bauwerkzeuge und Testbibliotheken stehen nicht darin.
+val shippedConfigurations = mapOf("android" to "productionReleaseRuntimeClasspath", "shared" to "iosArm64CompileKlibraries")
+subprojects {
+    val shipped = shippedConfigurations.getValue(name)
+    tasks.register("writeShippedDependencies") {
+        description = "Schreibt die Abhängigkeiten der ausgelieferten App für die Schwachstellenprüfung."
+        val root = configurations.named(shipped).flatMap { it.incoming.resolutionResult.rootComponent }
+        val lockfile = layout.buildDirectory.file("dependencies/gradle.lockfile")
+        inputs.property("dependencies", root.map(::moduleCoordinates))
+        outputs.file(lockfile)
+        doLast {
+            val modules = inputs.properties.getValue("dependencies") as Collection<*>
+            check(modules.isNotEmpty()) { "Keine Abhängigkeiten in $shipped gefunden" }
+            lockfile.get().asFile.writeText(modules.joinToString("") { "$it=$shipped\n" })
+        }
+    }
+}
+
+fun moduleCoordinates(root: ResolvedComponentResult): List<String> {
+    val seen = mutableSetOf<ComponentIdentifier>()
+    val queue = ArrayDeque(listOf(root))
+    while (queue.isNotEmpty()) {
+        val component = queue.removeFirst()
+        if (seen.add(component.id)) {
+            component.dependencies.filterIsInstance<ResolvedDependencyResult>().mapTo(queue) { it.selected }
+        }
+    }
+    return seen.filterIsInstance<ModuleComponentIdentifier>().map { "${it.group}:${it.module}:${it.version}" }.sorted()
 }

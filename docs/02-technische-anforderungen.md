@@ -716,7 +716,7 @@ Nachweis (#126, ADR 0099): Lastprofil, Lasttest-Suite (`tools/loadtest/`) und Er
 ## 6. Entwicklungs- und Lieferprozess
 
 - Branch-Modell: Entwicklung auf `develop`, Abnahme auf `qs` (Testumgebung), Releases auf `main`; Übergänge per Pull Request `develop` → `qs` → `main` (ADR 0111).
-- CI prüft nur diese beiden Pull Requests (`develop` → `qs`, `qs` → `main`) oder von Hand, nicht jeden Pull Request und keine Pushes; nach dem Merge nach `qs` folgt nur die Auslieferung auf staging (ADR 0111).
+- CI prüft nur diese beiden Pull Requests (`develop` → `qs`, `qs` → `main`) oder von Hand, nicht jeden Pull Request und keine Pushes; nach dem Merge nach `qs` folgt nur die Auslieferung auf staging (ADR 0111). Ausnahme: Die nativen Apps prüft ein eigener Workflow in jedem Pull Request, der `mobile/` ändert (ADR 0130).
 - CI (GitHub Actions): Build, Backend-Tests mit Testcontainers, Frontend-Tests, Lint, End-to-End-Tests, Abhängigkeits- und Containerprüfung, Container-Image bauen und in eine Registry übertragen.
 - Lokale Entwicklung: Docker Compose (`compose.yaml`) für PostgreSQL und einen lokalen Keycloak, der den zentralen ersetzt. Für den Agenten wird in Tests ein Platzhalter-Modell verwendet (aufgezeichnete Antworten); echte Anbieteraufrufe nur in gesonderten Integrationstests mit eigenem Schlüssel.
 - Lieferkette: Paketinstallation nur mit gesperrter Lockdatei, Abhängigkeits- und Containerprüfung, SBOM je Release, signierte Container-Images.
