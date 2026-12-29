@@ -34,6 +34,16 @@ final class AiHttpErrors implements ResponseErrorHandler {
         throw new ProviderRejected(message, status.value());
     }
 
+    /** Status einer Ablehnung ({@link ProviderRejected}) in der Ursachenkette, sonst 0. */
+    static int rejectedStatus(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause() == cause ? null : cause.getCause()) {
+            if (cause instanceof ProviderRejected rejected) {
+                return rejected.status();
+            }
+        }
+        return 0;
+    }
+
     /** 4xx außer 429, z. B. 401 bei falschem Schlüssel; mit Status für den Verbindungstest. */
     static final class ProviderRejected extends NonTransientAiException {
 

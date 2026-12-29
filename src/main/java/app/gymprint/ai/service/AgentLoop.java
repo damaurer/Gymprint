@@ -94,6 +94,11 @@ class AgentLoop {
      */
     static final String PROVIDER_STATE = "anthropicThinkingContents";
 
+    /** Metadaten des Teilstücks, mit dem {@code spring-ai-anthropic} einen Denkblock abschließt (Signatur bzw. geschwärzt). */
+    static final String THINKING_SIGNATURE = "signature";
+
+    static final String THINKING_REDACTED = "data";
+
     private final ToolRegistry registry;
     private final ToolInvocationRepository invocations;
     private final AgentRunProperties properties;
@@ -210,6 +215,12 @@ class AgentLoop {
          * das Modell die Fortsetzung ab oder denkt ohne seinen Gedankengang weiter.
          */
         Object providerState;
+
+        /**
+         * Je Denkblock der letzten Antwort die Zahl der Zeichen Text davor. Claude bindet jeden Block an alles, was vor ihm
+         * steht; ohne die Reihenfolge lehnt es die Fortsetzung mit 400 ab ({@link AgentLoop#assistantTurn}).
+         */
+        List<Integer> thinkingOffsets = List.of();
 
         final String userMessage;
 
@@ -479,11 +490,31 @@ class AgentLoop {
         return usage;
     }
 
+    /**
+     * Ein Modellaufruf. Weist der Anbieter die zurückgegebenen Denkblöcke ab (400), folgt genau ein zweiter Versuch ohne
+     * sie: das Modell verliert nur seinen Gedankengang, der Lauf nicht die Antwort.
+     */
     private Step step(State state, int iteration) {
+        try {
+            return attempt(state, iteration);
+        } catch (RuntimeException e) {
+            if (state.wrote || state.channel.cancelled() || AiHttpErrors.rejectedStatus(e) != 400 || !dropProviderState(state)) {
+                throw e;
+            }
+            LOG.warn("Agentenlauf {}: Anbieter lehnt die Denkblöcke ab (400), neuer Versuch ohne sie", state.channel.runId());
+            state.trace("provider_state", "Thinking blocks rejected", "The provider rejected the request (400); retrying without earlier thinking blocks.");
+            state.iterations--;
+            return attempt(state, iteration);
+        }
+    }
+
+    private Step attempt(State state, int iteration) {
         long began = System.nanoTime();
         state.iterations++;
         state.wrote = false;
         state.providerState = null;
+        List<Integer> thinkingOffsets = new ArrayList<>();
+        state.thinkingOffsets = thinkingOffsets;
         Duration remaining = Duration.between(state.clock.instant(), state.deadline);
         Mono<Void> timeout = Mono.delay(remaining.isNegative() ? Duration.ZERO : remaining).doOnNext(tick -> state.timedOut.set(true)).then();
         var request = state.client.prompt().messages(state.messages).advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false));
@@ -516,6 +547,9 @@ class AgentLoop {
                 Object providerState = output.getMetadata().get(PROVIDER_STATE);
                 if (providerState != null) {
                     state.providerState = providerState;
+                }
+                if (output.getMetadata().containsKey(THINKING_SIGNATURE) || output.getMetadata().containsKey(THINKING_REDACTED)) {
+                    thinkingOffsets.add(generated.length());
                 }
                 if (output.getText() != null) {
                     generated.append(output.getText());
@@ -575,7 +609,7 @@ class AgentLoop {
                 state.mode = ToolMode.TEXT;
                 state.messages.set(0, new SystemMessage(CoachPrompt.system(state.run.language(), registry.tools(), ToolMode.TEXT)));
                 // Neuer Systemprompt: frühere Denkblöcke gehören zu einem anderen Verlauf und würden abgelehnt (#252)
-                state.messages.replaceAll(AgentLoop::withoutProviderState);
+                dropProviderState(state);
                 state.providerState = null;
                 state.trace("tool_mode", "Tool mode", "No valid native tool call; falling back to the <tool_call> text protocol.");
             }
@@ -724,14 +758,76 @@ class AgentLoop {
             return;
         }
         String id = step.id() == null || step.id().isBlank() ? "call" + iteration : step.id();
-        state.messages.add(
-            AssistantMessage.builder()
-                .content(step.text() == null ? "" : step.text())
-                .properties(state.providerState == null ? Map.of() : Map.of(PROVIDER_STATE, state.providerState))
-                .toolCalls(List.of(new AssistantMessage.ToolCall(id, "function", step.name(), step.arguments())))
-                .build()
-        );
+        AssistantMessage.ToolCall call = new AssistantMessage.ToolCall(id, "function", step.name(), step.arguments());
+        state.messages.addAll(assistantTurn(step.text() == null ? "" : step.text(), state.providerState, state.thinkingOffsets, call));
         state.messages.add(ToolResponseMessage.builder().responses(List.of(new ToolResponseMessage.ToolResponse(id, step.name(), result))).build());
+    }
+
+    /**
+     * Antwort des Modells mit Werkzeugaufruf, Text und Denkblöcke in der ursprünglichen Reihenfolge. {@code
+     * spring-ai-anthropic} sendet je Nachricht erst den Text, dann alle Denkblöcke, dann die Aufrufe; Claude schreibt aber
+     * meist erst den Denkblock und dann einen Satz („Ich schaue mir zuerst …“). Ein vertauschter Text gilt als geänderter
+     * Verlauf und wird mit 400 abgelehnt. Deshalb beginnt vor jedem Text nach einem Denkblock eine neue Nachricht;
+     * aufeinanderfolgende Nachrichten des Assistenten fasst die Messages-API zu einer zusammen.
+     *
+     * @param offsets je Denkblock die Zahl der Zeichen Text davor; passt die Anzahl nicht, stehen alle Blöcke vorn
+     */
+    static List<Message> assistantTurn(String text, Object providerState, List<Integer> offsets, AssistantMessage.ToolCall call) {
+        List<Message> turn = new ArrayList<>();
+        List<?> blocks = providerState instanceof List<?> list ? list : List.of();
+        boolean known = offsets.size() == blocks.size();
+        String segment = "";
+        List<Object> thinking = new ArrayList<>();
+        int from = 0;
+        for (int i = 0; i < blocks.size(); i++) {
+            int offset = known ? Math.clamp(offsets.get(i), from, text.length()) : 0;
+            String before = text.substring(from, offset);
+            if (!before.isBlank()) {
+                if (!thinking.isEmpty()) {
+                    turn.add(assistant(segment, thinking, List.of()));
+                    thinking = new ArrayList<>();
+                }
+                segment = before;
+                from = offset;
+            }
+            thinking.add(blocks.get(i));
+        }
+        String rest = text.substring(from);
+        if (!thinking.isEmpty() && !rest.isBlank()) {
+            turn.add(assistant(segment, thinking, List.of()));
+            thinking = List.of();
+            segment = rest;
+        } else if (thinking.isEmpty()) {
+            segment = rest;
+        }
+        turn.add(assistant(segment, thinking, List.of(call)));
+        return turn;
+    }
+
+    private static AssistantMessage assistant(String text, List<?> thinking, List<AssistantMessage.ToolCall> calls) {
+        return AssistantMessage.builder()
+            .content(text)
+            .properties(thinking.isEmpty() ? Map.of() : Map.of(PROVIDER_STATE, List.copyOf(thinking)))
+            .toolCalls(calls)
+            .build();
+    }
+
+    /** Entfernt alle Denkblöcke aus dem Verlauf des Laufs; {@code false}, wenn keine darin standen. */
+    private static boolean dropProviderState(State state) {
+        boolean changed = state.messages.stream().anyMatch(message -> message.getMetadata().containsKey(PROVIDER_STATE));
+        List<Message> without = withoutProviderState(state.messages);
+        state.messages.clear();
+        state.messages.addAll(without);
+        return changed;
+    }
+
+    /** Verlauf ohne Denkblöcke des Anbieters und ohne Nachrichten, die nur aus ihnen bestanden. */
+    static List<Message> withoutProviderState(List<Message> messages) {
+        return messages
+            .stream()
+            .map(AgentLoop::withoutProviderState)
+            .filter(message -> !(message instanceof AssistantMessage assistant) || assistant.hasToolCalls() || !(assistant.getText() == null || assistant.getText().isBlank()))
+            .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
 
     /** Nachricht ohne Denkblöcke des Anbieters. */
