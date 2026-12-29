@@ -141,9 +141,10 @@ jobs:
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id"
-      # Das Testprogramm direkt starten statt über Gradle, das neben dem Simulator zu viel Speicher bräuchte
+      # Das Testprogramm direkt starten statt über Gradle, das neben dem Simulator zu viel Speicher bräuchte.
+      # Der frisch gestartete Simulator braucht dafür einige Minuten, die Tests selbst nur Sekunden
       - name: Tests des Kerns
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: xcrun simctl spawn "$SIMULATOR" "$PWD/../shared/build/bin/iosSimulatorArm64/debugTest/test.kexe"
       - name: Tests der App
         if: ${{ !cancelled() && env.SIMULATOR != '' }}
