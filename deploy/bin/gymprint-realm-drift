@@ -27,7 +27,7 @@ import urllib.request
 import yaml
 
 REALM = "gymprint"
-IDENTITIES = ("clientId", "alias", "name", "username", "client", "clientScope")
+IDENTITIES = ("clientId", "alias", "name", "username")
 
 
 def compare(expected, actual, path, differences):
