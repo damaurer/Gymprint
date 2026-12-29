@@ -1,14 +1,11 @@
 package app.gymprint.config;
 
 import app.gymprint.net.OutboundHttp;
-import app.gymprint.security.SingleUseRefreshTokenClient;
 import java.time.Duration;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.FormHttpMessageConverter;
-import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
-import org.springframework.security.oauth2.client.endpoint.OAuth2RefreshTokenGrantRequest;
 import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.RestClientRefreshTokenTokenResponseClient;
 import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
@@ -47,12 +44,11 @@ public class OidcClientConfiguration {
         return client;
     }
 
-    /** Mit {@link SingleUseRefreshTokenClient}, weil Keycloak Refresh-Tokens nach Gebrauch entwertet (ADR 0127). */
     @Bean
-    OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest> refreshTokenClient() {
+    RestClientRefreshTokenTokenResponseClient refreshTokenClient() {
         var client = new RestClientRefreshTokenTokenResponseClient();
         client.setRestClient(tokenRestClient());
-        return new SingleUseRefreshTokenClient(client);
+        return client;
     }
 
     /** Wie die Vorgabe von Spring Security, nur mit dem Client aus {@link OutboundHttp}. */
