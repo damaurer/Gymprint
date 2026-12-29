@@ -95,4 +95,49 @@ test.describe('Kontrahenten-Reaktionen (#119)', () => {
 
     await Promise.all([alex, sam].map((page) => page.context().close()));
   });
+
+  test('schließt das Blatt aus Dashboard oder Benachrichtigung endgültig', async ({
+    browser,
+  }, info) => {
+    test.slow();
+    test.setTimeout(240_000);
+    const alex = (await person(browser, info)).page;
+    const sam = (await person(browser, info)).page;
+    await connectRivals(alex, sam);
+    const plan = await benchPlan(alex);
+    await synced(alex);
+    await alex.goto('/plans');
+    await alex
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(alex).toHaveURL(/\/workout$/);
+    await synced(alex);
+    await feedShows(sam, `hat ein Training gestartet: ${plan}`);
+
+    const sheet = sam.getByRole('dialog', { name: 'Reaktion wählen' });
+    const staysClosed = async () => {
+      await expect(sam).toHaveURL(/\/rivals$/);
+      // Der Fehler öffnete das Blatt kurz nach dem Schließen neu
+      await sam.waitForTimeout(1_500);
+      await expect(sheet).toBeHidden();
+      await expect(sam).toHaveURL(/\/rivals$/);
+    };
+
+    // Benachrichtigung antippen führt zur gleichen Adresse wie „Reagieren“ im Dashboard
+    await sam.goto('/');
+    await sam.getByTestId('home-rival-react').click();
+    await expect(sheet.getByTestId('rival-reaction-option')).toHaveCount(4);
+    const target = new URL(sam.url());
+    expect(target.searchParams.has('event')).toBe(true);
+    await sheet.getByRole('button', { name: 'Schließen' }).click();
+    await staysClosed();
+
+    await sam.goto(target.pathname + target.search);
+    await sheet.getByRole('button', { name: /Viel Erfolg!/ }).click();
+    await staysClosed();
+    await expect(sam.getByTestId('rival-history-reactions')).toContainText('Du: 🍀 Viel Erfolg!');
+
+    await Promise.all([alex, sam].map((page) => page.context().close()));
+  });
 });

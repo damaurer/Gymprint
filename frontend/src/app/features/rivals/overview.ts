@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { LocaleService } from '../../core/i18n/locale.service';
+import { BackStackService } from '../../core/navigation/back-stack.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { SyncService } from '../../core/offline/sync.service';
 import {
@@ -356,6 +357,7 @@ export class RivalOverview {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly sheets = inject(SheetService);
+  private readonly backStack = inject(BackStackService);
   private readonly translate = inject(TranslateService);
   private readonly sync = inject(SyncService);
   private readonly overview = inject(RivalOverviewService);
@@ -433,8 +435,11 @@ export class RivalOverview {
     });
     // Danach abgleichen und neu laden, damit Zurücknehmen und Ändern auch im Verlauf stehen
     void handle.result.then(async () => {
-      if (this.route.snapshot.queryParamMap.has('event')) {
-        void this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      // Erst das history.back() des Blatts abwarten: Sonst holt es die Adresse mit `event` zurück und das Blatt geht
+      // sofort wieder auf
+      await this.backStack.beforeNavigation();
+      if (this.route.snapshot.queryParamMap.get('event') === eventId) {
+        await this.router.navigate([], { queryParams: {}, replaceUrl: true });
       }
       if (!this.connectivity.online()) return;
       await this.sync.sync().catch(() => undefined);
