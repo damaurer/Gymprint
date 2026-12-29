@@ -17,6 +17,7 @@ import { FormatService } from '../../core/format/format.service';
 import {
   type FoodEntry,
   type FrequentFood,
+  type FoodInput,
   WATER_STEPS,
   byMeal,
   frequentFoods,
@@ -28,6 +29,7 @@ import {
 } from '../../core/nutrition/nutrition';
 import { NutritionService } from '../../core/nutrition/nutrition.service';
 import { LOCAL_NOW } from '../../core/offline/local-store.service';
+import { SettingsService } from '../../core/settings/settings.service';
 import { HeaderAction } from '../../layout/header-action';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
@@ -36,6 +38,7 @@ import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { type EntrySheetData, type EntrySheetResult, NutritionEntrySheet } from './entry-sheet';
+import type { FoodPhotoSheetData } from './food-photo-sheet';
 import { NutritionGoalsSheet } from './goals-sheet';
 
 /** Wie weit ein waagerechtes Wischen gehen muss, damit der Tag wechselt (px); senkrecht darf es kaum abweichen. */
@@ -77,6 +80,9 @@ export class Nutrition {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly now = inject(LOCAL_NOW);
+
+  /** „Foto“ nur mit „KI-Trainer verwenden“ (ADR 0128). */
+  protected readonly photoEnabled = inject(SettingsService).aiEnabled;
 
   private readonly lang = toSignal(
     this.translate.onLangChange.pipe(
@@ -270,6 +276,24 @@ export class Nutrition {
     this.refreshToday();
     await this.nutrition.add(this.date(), result.input);
     this.toasts.show(this.text('nutrition.entry.added', { name: result.input.name.trim() }));
+  }
+
+  /** Essen per Foto (ADR 0128): je bestätigtem Lebensmittel ein Eintrag am gezeigten Tag. */
+  protected async addFromPhoto(): Promise<void> {
+    const { FoodPhotoSheet } = await import('./food-photo-sheet');
+    const inputs = await this.sheets.open<FoodInput[], FoodPhotoSheetData>(FoodPhotoSheet, {
+      label: this.text('nutrition.photo.title'),
+      data: { meal: mealForTime(this.now()) },
+    }).result;
+    if (!inputs?.length) return;
+    this.refreshToday();
+    const date = this.date();
+    for (const input of inputs) await this.nutrition.add(date, input);
+    this.toasts.show(
+      inputs.length === 1
+        ? this.text('nutrition.entry.added', { name: inputs[0]!.name })
+        : this.text('nutrition.photo.added', { count: inputs.length }),
+    );
   }
 
   protected async edit(entry: FoodEntry): Promise<void> {

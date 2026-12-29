@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, expectAccessible, test } from './fixtures';
 import { person, synced } from './sessions';
 
 /**
@@ -63,6 +63,63 @@ test.describe('Ernährung (#93)', () => {
     await expect(page.getByTestId('nutrition-empty')).toBeVisible();
     await page.getByRole('button', { name: 'Nächster Tag' }).click();
     await expect(page.getByTestId('nutrition-day')).toContainText('Heute');
+    await page.context().close();
+  });
+
+  test('trägt Essen per Foto mit Referenzwerten ein', async ({ browser }, info) => {
+    const { page } = await person(browser, info);
+    // Kein Anbieter in der Testumgebung: die Antwort des Servers ist nachgestellt
+    const values = (source: string, kcal: number, name: string | null, url: string | null) => ({
+      source,
+      name,
+      url,
+      kcal,
+      proteinG: 2.7,
+      carbsG: 27.5,
+      fatG: 0.3,
+    });
+    await page.route('/api/ai/food-photo', (route) =>
+      route.fulfill({
+        json: {
+          foods: [
+            {
+              name: 'Reis',
+              grams: 180,
+              per100: [
+                values(
+                  'usda',
+                  129,
+                  'Rice, white, cooked',
+                  'https://fdc.nal.usda.gov/food-details/12/nutrients',
+                ),
+                values('estimate', 130, null, null),
+              ],
+            },
+            { name: 'Currysoße', grams: 80, per100: [values('estimate', 110, null, null)] },
+          ],
+        },
+      }),
+    );
+    await page.goto('/nutrition');
+    await page.getByTestId('nutrition-photo').click();
+    const sheet = page.getByRole('dialog', { name: 'Essen per Foto eintragen' });
+    await expectAccessible(page);
+    await sheet.getByTestId('food-photo-file').setInputFiles('public/icons/icon-512.png');
+    await expect(sheet.getByTestId('food-photo-row')).toHaveCount(2);
+    await expect(sheet.getByRole('link', { name: 'USDA FoodData Central' })).toBeVisible();
+    await expectAccessible(page);
+    await info.attach('essen-per-foto', {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
+    await sheet.getByTestId('food-photo-grams').first().fill('200');
+    await expect(sheet.getByTestId('food-photo-sum')).toContainText('346');
+    await sheet.getByTestId('food-photo-confirm').click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByTestId('nutrition-entry')).toHaveCount(2);
+    await expect(page.getByTestId('nutrition-eaten')).toHaveText('346');
+    await expect(page.getByText('Reis (200 g)')).toBeVisible();
+    await synced(page);
     await page.context().close();
   });
 

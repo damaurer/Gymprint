@@ -7,6 +7,7 @@ import com.anthropic.core.http.Headers;
 import com.anthropic.errors.AnthropicIoException;
 import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.retry.TransientAiException;
 import org.springframework.web.client.ResourceAccessException;
@@ -48,6 +49,44 @@ class AnthropicSchemasTest {
     void minItemsOfOneStays() {
         JsonNode result = JSON.readTree(AnthropicSchemas.normalize("{\"type\": \"array\", \"minItems\": 1, \"items\": {\"type\": \"string\"}}"));
         assertThat(result.path("minItems").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void aChoiceThatAllowsNullBecomesAnyOf() {
+        JsonNode result = JSON.readTree(
+            AnthropicSchemas.normalize(
+                """
+                {"type": "object", "properties": {
+                  "unit": {"type": ["string", "null"], "enum": ["kg", "lb", null], "description": "Einheit"},
+                  "kind": {"type": "string", "enum": ["a", "b"]},
+                  "weight": {"type": ["number", "null"]}
+                }}
+                """
+            )
+        );
+
+        assertThat(result.at("/properties/unit")).isEqualTo(
+            JSON.readTree("{\"description\": \"Einheit\", \"anyOf\": [{\"type\": \"string\", \"enum\": [\"kg\", \"lb\"]}, {\"type\": \"null\"}]}")
+        );
+        assertThat(result.at("/properties/kind")).isEqualTo(JSON.readTree("{\"type\": \"string\", \"enum\": [\"a\", \"b\"]}"));
+        assertThat(result.at("/properties/weight")).isEqualTo(JSON.readTree("{\"type\": [\"number\", \"null\"]}"));
+    }
+
+    /** Jedes Schema der App in Claude-Form: nirgends eine Auswahl neben einer Typliste (400 beim Anbieter). */
+    @Test
+    void noSchemaCombinesAChoiceWithATypeList() {
+        for (String schema : List.of(
+            EquipmentPhotoPrompt.schema(List.of("eq-pec-deck"), JSON),
+            EquipmentPhotoPrompt.schema(List.of("eq-pec-deck"), JSON, EquipmentPhotoPrompt.Mode.SURVEY, 20),
+            VoiceCommandPrompt.schema(JSON),
+            OnboardingExtraction.schema(JSON),
+            PlanPhotoPrompt.schema(JSON),
+            FoodPhotoPrompt.schema(JSON)
+        )) {
+            assertThat(JSON.readTree(AnthropicSchemas.normalize(schema)).findParents("enum")).allSatisfy(node ->
+                assertThat(node.path("type").isString()).as(node.toString()).isTrue()
+            );
+        }
     }
 
     @Test

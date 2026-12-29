@@ -24,6 +24,14 @@
 - `ShellStateService` hält, was Fachbereiche später füllen: KI-Zustand (#101), Kontrahenten-Modus und ungelesene Mitteilungen (#115 ff.), Offline, ausstehende Änderungen, Konflikte (#50) und Update (#38).
 - Abmelden verweist bis #42 auf `/logout` von Spring Security.
 
+### Nur der Inhalt scrollt (29.12.2026)
+
+Auf dem iPhone verschob das Scrollen des Dokuments die Bottom-Navigation: Die Leiste von Safari fährt ein und aus, und am Seitenende federt die ganze Seite nach. Deshalb steht der Rahmen mit Bottom-Navigation (S, M) fest im Fenster, und nur seine Spalte (`[data-gp-scroller]`) scrollt. Ab Stufe L scrollt weiter das Dokument.
+
+- Den Scrollstand je Seite führt `keepPageScroll` (`layout/page-scroll.ts`): neue Seite oben, Zurück und Vor wie vorher. Wer den Scrollstand braucht, nimmt `[data-gp-scroller]`, nicht `window`.
+- `viewport-fit=cover` in `index.html`: Erst damit reicht die Leiste bis an den unteren Rand und `env(safe-area-inset-…)` liefert auf dem iPhone Werte. Jede Seite ohne Rahmen hält ihren Abstand selbst ein, seitlich über `--gp-page-margin`.
+- Folge: Das Neuladen durch Ziehen nach unten im Browser entfällt auf diesen Stufen.
+
 ### KI-Schaltfläche
 
 `gp-ai-button` ist ein Link zu `/coach` mit vier Zuständen: bereit (kreisender Verlauf der KI-Farben), arbeitet (blau), Aktion nötig (gelb), Fehler (rot). Der zugängliche Name nennt immer den Zustand („KI-Trainer, Aktion nötig: Planvorschlag“), in der Seitenleiste steht er zusätzlich sichtbar. Bei „Bewegung reduzieren“ steht der Ring still (Token `--gp-motion-ring`). Langes Drücken (500 ms) meldet `longPress` und navigiert nicht. Bis zur Spracheingabe (#114) öffnet es den Chat.

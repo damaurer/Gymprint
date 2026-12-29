@@ -26,7 +26,7 @@ public enum AiTask implements WireValue {
     VOICE_COMMAND(AiPurpose.VOICE),
     /**
      * Trainingsgerät auf einem Foto erkennen (#253, ADR 0109): ein Aufruf mit genau einem vom Server neu kodierten Bild
-     * ohne Metadaten; neben {@link #EQUIPMENT_SURVEY} und {@link #PLAN_PHOTO} die einzigen Aufgaben, die Bilder senden dürfen.
+     * ohne Metadaten; neben {@link #EQUIPMENT_SURVEY}, {@link #PLAN_PHOTO} und {@link #FOOD_PHOTO} die einzigen Aufgaben, die Bilder senden dürfen.
      */
     EQUIPMENT_PHOTO(AiPurpose.EQUIPMENT_PHOTO),
     /**
@@ -39,6 +39,11 @@ public enum AiTask implements WireValue {
      * Metadaten über das Modell des Chats (Tabellen und Handschrift brauchen das stärkere Modell).
      */
     PLAN_PHOTO(AiPurpose.CHAT),
+    /**
+     * Essen auf einem Foto erkennen (ADR 0128): ein Aufruf mit genau einem vom Server neu kodierten Bild ohne Metadaten
+     * über das Modell des Chats (Mengen schätzen braucht das stärkere Modell).
+     */
+    FOOD_PHOTO(AiPurpose.CHAT),
     /** „Verbindung testen“ in der Administration, ohne Person. */
     CONNECTION_TEST(AiPurpose.CHAT);
 

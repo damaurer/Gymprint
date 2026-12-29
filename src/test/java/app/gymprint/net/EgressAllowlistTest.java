@@ -41,6 +41,14 @@ class EgressAllowlistTest {
         assertThat(hosts).isNotEmpty().allSatisfy(host -> assertThat(allowed(host)).as("KI-Anbieter %s in %s", host, ALLOWLIST).isTrue());
     }
 
+    @Test
+    void foodReferenceSourcesAreAllowed() throws IOException {
+        for (String source : List.of("usda", "open-food-facts")) {
+            String host = URI.create(application().getProperty("gymprint.nutrition.references." + source + ".url")).getHost();
+            assertThat(allowed(host)).as("Quelle für Nährwerte %s in %s", host, ALLOWLIST).isTrue();
+        }
+    }
+
     /** Datenfeeds der Hersteller (#133, ADR 0105) gibt nur jede Umgebung selbst frei: kein festes Ziel ohne Eintrag hier. */
     @Test
     void manufacturerFeedHostsHaveNoFixedDefault() throws IOException {

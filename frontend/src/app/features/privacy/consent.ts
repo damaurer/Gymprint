@@ -110,6 +110,7 @@ const POINTS: readonly Point[] = [
       min-height: 100dvh;
       margin: 0 auto;
       padding: var(--gp-page-margin);
+      padding-top: calc(var(--gp-page-margin) + env(safe-area-inset-top));
       padding-bottom: 0;
     }
 
@@ -198,7 +199,7 @@ const POINTS: readonly Point[] = [
       flex-wrap: wrap;
       gap: var(--gp-space-3);
       justify-content: end;
-      padding: var(--gp-space-3) 0 var(--gp-page-margin);
+      padding: var(--gp-space-3) 0 calc(var(--gp-page-margin) + env(safe-area-inset-bottom));
       background: var(--gp-color-ground);
     }
   `,

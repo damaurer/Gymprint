@@ -6,8 +6,32 @@
   min-height: 100dvh;
 }
 
+/*
+ * Mit Bottom-Navigation scrollt nur die Spalte, nicht das Dokument (ADR 0011): Auf dem iPhone verschieben sonst die
+ * ein- und ausfahrende Safari-Leiste und das Nachfedern am Seitenende die Navigation.
+ */
+:host(.mode-bar) {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+
+  .column {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Der Inhalt behält seine Höhe; sonst drückt ihn die feste Höhe der Spalte zusammen */
+  .header,
+  .status,
+  .main {
+    flex-shrink: 0;
+  }
+}
+
 :host(.mode-rail) {
-  grid-template-columns: var(--gp-rail-width) minmax(0, 1fr);
+  grid-template-columns: calc(var(--gp-rail-width) + env(safe-area-inset-left)) minmax(0, 1fr);
 }
 
 :host(.mode-sidebar) {
@@ -16,8 +40,9 @@
 
 .skip {
   position: fixed;
-  top: var(--gp-space-2);
-  left: var(--gp-space-2);
+  top: calc(env(safe-area-inset-top) + var(--gp-space-1));
+  /* Deckt den Zurück-Pfeil ganz ab: Ein schmaler Rest davon wäre als Ziel zu klein (WCAG 2.5.8) */
+  left: calc(env(safe-area-inset-left) + var(--gp-space-1));
   z-index: 100;
   padding: var(--gp-space-3) var(--gp-space-4);
   border-radius: var(--gp-radius-m);
@@ -25,7 +50,7 @@
   color: var(--gp-color-on-action);
   font-weight: 700;
   text-decoration: none;
-  transform: translateY(-200%);
+  transform: translateY(calc(-200% - env(safe-area-inset-top)));
 
   &:focus {
     transform: none;
@@ -120,7 +145,7 @@
   .header {
     position: static;
     min-height: 0;
-    padding: var(--gp-space-6) var(--gp-page-margin) 0;
+    padding: calc(var(--gp-space-6) + env(safe-area-inset-top)) var(--gp-page-margin) 0;
     background: none;
     backdrop-filter: none;
     max-width: var(--gp-content-max);
@@ -140,7 +165,7 @@
   }
 
   .main {
-    padding-bottom: var(--gp-space-8);
+    padding-bottom: calc(var(--gp-space-8) + env(safe-area-inset-bottom));
   }
 }
 

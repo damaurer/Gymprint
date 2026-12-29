@@ -25,6 +25,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.AdvisorParams;
+import org.springframework.ai.chat.client.ChatClientAttributes;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.retry.TransientAiException;
@@ -154,6 +155,30 @@ class AnthropicProviderIT extends AbstractRepositoryIT {
         assertThat(schema.path("type").asString()).isEqualTo("object");
         assertThat(schema.path("additionalProperties").asBoolean(true)).isFalse();
         assertThat(body.path("output_config").path("effort").asString()).as("Denktiefe bleibt neben dem Schema").isEqualTo("medium");
+    }
+
+    /** Die Geräteerkennung geht mit einer Auswahl hinaus, die {@code null} erlaubt: Claude nimmt sie nur als {@code anyOf}. */
+    @Test
+    void theEquipmentPhotoSchemaReachesClaudeWithoutANullableChoice() throws Exception {
+        String model = "claude-schema-" + UUID.randomUUID();
+        AiTestSupport.activate(tx, entityManager, configs, AiPurpose.CHAT, AiTestSupport.claude(model));
+
+        try (AiGateway.Client client = gateway.client(newOwner(), AiTask.CHAT)) {
+            client
+                .prompt()
+                .user("Welche Geräte?")
+                .advisors(advisor ->
+                    advisor
+                        .param(ChatClientAttributes.STRUCTURED_OUTPUT_SCHEMA.getKey(), EquipmentPhotoPrompt.schema(List.of("eq-pec-deck"), JSON))
+                        .param(ChatClientAttributes.STRUCTURED_OUTPUT_NATIVE.getKey(), true)
+                        .param(ChatClientAttributes.OUTPUT_FORMAT.getKey(), EquipmentPhotoPrompt.format())
+                )
+                .call()
+                .content();
+        }
+
+        JsonNode unit = JSON.readTree(only(model).path("body").asString()).at("/output_config/format/schema/properties/devices/items/properties/weightUnit");
+        assertThat(unit).isEqualTo(JSON.readTree("{\"anyOf\": [{\"type\": \"string\", \"enum\": [\"kg\", \"lb\"]}, {\"type\": \"null\"}]}"));
     }
 
     @Test
