@@ -50,7 +50,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 
 ## Arbeitsregeln
 
-- Umsetzung nach Fahrplan #2: die offene Aufgabe mit der kleinsten Nummer ist dran (Schritt n = Issue #(23+n)). Ein Issue ist ein Pull Request gegen `develop`, der PR schließt das Issue mit `Closes #…`.
+- Umsetzung nach Fahrplan #2: die offene Aufgabe mit der kleinsten Nummer ist dran (Schritt n = Issue #(23+n)). Ein Issue ist ein Pull Request gegen `develop`, der PR schließt das Issue mit `Closes #…`. Ausnahme native Apps (Epic #3440): Pull Requests gegen den Sammelbranch `Native`, nach `develop` erst nach Freigabe durch Maurer.
 - Conventional Commits mit Issue-Nummer, z. B. `feat(#54): …`.
 - Definition of Done siehe #2 (Tests grün, i18n, Barrierefreiheit, Offline-Verhalten, Eigentümerprinzip, keine Inhalte in Logs, ADR bei Abweichungen).
 - Sprachen: Dokumentation, Issues und Commit-Texte Deutsch; Code und Bezeichner Englisch; Oberflächentexte nur über Übersetzungsdateien (de, en).
