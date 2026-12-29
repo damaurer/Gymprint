@@ -83,7 +83,7 @@ Von oben nach unten:
 2. **Statuszeile** (nur bei Bedarf, direkt unter der Kopfzeile): Offline-Hinweis („Offline – alles außer KI verfügbar“), Anzahl nicht übertragener Änderungen, offene Konflikte, Update-Hinweis. Schmal, in gedämpfter Farbe, antippbar für Details.
 3. **Inhaltsbereich**: eine Spalte, scrollt vertikal. Unten genügend Abstand, damit nichts unter der Navigation verschwindet.
 4. **Schwebende Aktionsleiste** (nur auf Bildschirmen mit primärer Aktion, z. B. „Plan speichern", „Eintrag hinzufügen"): pillenförmig, glasartig, 20 Pixel über der Navigation.
-5. **Bottom-Navigation**: fünf Ziele. Home, Pläne, **KI-Trainer in der Mitte** als hervorgehobene runde Schaltfläche, Ernährung, Einstellungen. Glasartig, mit Symbol und kurzer Beschriftung. Das aktive Ziel ist in der Akzentfarbe markiert.
+5. **Bottom-Navigation**: fünf Ziele. Home, Pläne, **KI-Trainer in der Mitte** als hervorgehobene runde Schaltfläche, Ernährung, Einstellungen. Glasartig, mit Symbol und kurzer Beschriftung. Das aktive Ziel ist in der Akzentfarbe markiert. Sie steht fest am unteren Rand: Es scrollt nur der Inhalt, nie die ganze Seite.
 
 Die KI-Schaltfläche zeigt ihren Zustand durch ein Leuchten: blau beim Arbeiten, rot bei Fehler, gelb bei nötiger Aktion. Ein langes Drücken startet die Spracheingabe direkt.
 
@@ -229,7 +229,7 @@ Diagramme sind auf dem Smartphone **eine Karte pro Diagramm**, untereinander, je
 
 ### 5.10 Ernährung
 
-- **Smartphone:** Datumswahl oben mit Pfeilen für vorherigen und nächsten Tag. Darunter die **Hero-Kennzahl** „verbleibende Kalorien" groß, mit „Ziel", „Gegessen" und „Übrig" klein darunter. Danach drei Fortschrittsbalken für Protein, Kohlenhydrate und Fett, dann eine Wasser-Karte mit Schnelltasten. Darunter die Tages-Timeline gegliedert nach Mahlzeiten. Schwebend „Eintrag hinzufügen", das ein Bottom Sheet mit Formular öffnet; das Feld für Kalorien öffnet die Zifferntastatur.
+- **Smartphone:** Datumswahl oben mit Pfeilen für vorherigen und nächsten Tag. Darunter die **Hero-Kennzahl** „verbleibende Kalorien" groß, mit „Ziel", „Gegessen" und „Übrig" klein darunter. Danach drei Fortschrittsbalken für Protein, Kohlenhydrate und Fett, dann eine Wasser-Karte mit Schnelltasten. Darunter die Tages-Timeline gegliedert nach Mahlzeiten. Schwebend „Foto" (Essen per Foto, ADR 0128) und „Eintrag hinzufügen", das ein Bottom Sheet mit Formular öffnet; das Feld für Kalorien öffnet die Zifferntastatur.
 - **Tablet:** Links Kennzahlen und Wasser, rechts Timeline.
 - **Desktop:** Zusätzlich eine Spalte mit dem Verlauf der letzten Tage als Liste.
 

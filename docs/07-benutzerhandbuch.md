@@ -739,12 +739,13 @@ Der Trainer stellt keine Diagnosen, erfindet keine Daten und nutzt nur Übungen 
 - **„Tag“:** die Einträge nach Mahlzeiten (Frühstück, Mittag, Abend, Snack) mit Bezeichnung und Kalorien. **Antippen** bearbeitet einen Eintrag.
 - **„Häufig“:** deine häufigsten Einträge zum erneuten Eintragen mit einem Tippen.
 - **„Eintrag hinzufügen“** öffnet ein Blatt (`ErnaehrungEintrag`): Mahlzeit, „Was?“ (z. B. „Hähnchenbrust“), „Kalorien (kcal)“, „Protein (g)“, „Kohlenhydrate (g)“, „Fett (g)“, dann **„Hinzufügen“**. Beim Bearbeiten **„Speichern“** oder **„Löschen“**.
+- **„Foto“** öffnet „Essen per Foto eintragen“: Mit „Foto aufnehmen“ oder „Aus Galerie wählen“ erkennt Gymprint die Lebensmittel, schätzt die Mengen und sucht die Nährwerte im Internet. Prüfe Name und **„Menge (g)“** und wähle bei Bedarf andere **„Nährwerte je 100 g“**; darunter steht die Quelle, ohne Treffer „Geschätzt, ohne Quelle“. Haken weg heißt nicht eintragen. **„Eintragen“** legt je Lebensmittel einen Eintrag an. Die Schaltfläche siehst du nur mit „KI-Trainer verwenden“.
 - **„Tagesziele“** für Kalorien, Protein, Kohlenhydrate, Fett und Wasser. Neue Ziele gelten ab heute; vergangene Tage behalten ihre Ziele.
 - **Leerzustand:** „Noch nichts eingetragen. Füge deine erste Mahlzeit hinzu.“
 
 **Tablet und Desktop:** Kennzahlen und Wasser links, die Einträge rechts; auf dem Desktop zusätzlich „Letzte Tage“ zum direkten Anklicken.
 
-**Ohne Internet:** Alles funktioniert offline. Wasser aus zwei Geräten wird addiert, nicht überschrieben.
+**Ohne Internet:** Alles funktioniert offline, nur das Erkennen per Foto braucht eine Verbindung. Wasser aus zwei Geräten wird addiert, nicht überschrieben.
 
 ---
 

@@ -70,7 +70,10 @@ export const REST_DRAWER_SWIPE_PX = 40;
       display: flex;
       flex-direction: column;
       /* Griff, Band und Hauptaktion bleiben auch auf niedrigen Bildschirmen sichtbar; der Inhalt rollt dann */
-      max-height: max(200px, calc(100dvh - 224px));
+      max-height: max(
+        200px,
+        calc(100dvh - 224px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+      );
       padding: 0 var(--gp-space-3) var(--gp-space-3);
       border-radius: var(--gp-radius-l);
       background: var(--gp-color-surface);

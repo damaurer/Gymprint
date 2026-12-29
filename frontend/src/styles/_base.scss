@@ -3,7 +3,8 @@
 
 // Fokus nicht verdeckt (WCAG 2.4.11, #127): Beim Fokussieren per Tab scrollt der Browser das Element über
 // haftende Kopfzeile, Bottom-Navigation und schwebende Aktionsknöpfe hinaus.
-html {
+html,
+[data-gp-scroller] {
   scroll-padding-block: calc(var(--gp-header-height) + env(safe-area-inset-top) + var(--gp-space-2))
     calc(
       var(--gp-nav-height) + env(safe-area-inset-bottom) + var(--gp-touch-min) + var(--gp-space-6)
