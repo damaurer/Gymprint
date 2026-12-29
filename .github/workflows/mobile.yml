@@ -148,19 +148,20 @@ jobs:
           print(phones[0]["udid"])')
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl spawn --standalone "$id" "$PWD/../shared/build/bin/iosSimulatorArm64/debugTest/test.kexe"
+      # Ohne chronod rendert der Simulator keine Widgets. Nach dem ersten Start wären es Dutzende auf einmal, und die
+      # Maschine stünde minutenlang still
       - name: Simulator starten
         if: ${{ !cancelled() && env.SIMULATOR != '' }}
         timeout-minutes: 8
         run: |
-          xcrun simctl list devices available | head -60
-          sysctl vm.swapusage vm.loadavg; ps -Amo rss,comm | head -15
-          xcrun simctl boot "$SIMULATOR"
+          xcrun simctl boot "$SIMULATOR" --disabledJob=com.apple.chronod
           xcrun simctl bootstatus "$SIMULATOR"
-          for i in $(seq 12); do date; sysctl vm.swapusage vm.loadavg; sleep 10; done
-          ps -Amo rss,comm | head -15
+          sysctl vm.loadavg; ps -Amo rss,comm | head -12
       - name: Tests der App
         if: ${{ !cancelled() && env.SIMULATOR != '' }}
         timeout-minutes: 8
         run: |
           xcodebuild test-without-building -project Gymprint.xcodeproj -scheme "Gymprint Local" \
             -destination "id=$SIMULATOR" -derivedDataPath DerivedData -parallel-testing-enabled NO
+      - if: always()
+        run: sysctl vm.loadavg; ps -Amo rss,comm | head -12
