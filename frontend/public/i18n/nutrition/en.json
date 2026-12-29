@@ -87,6 +87,41 @@
       "fatG": "g",
       "waterMl": "ml"
     },
-    "undo": "Undo"
+    "undo": "Undo",
+    "photo": {
+      "title": "Log food from a photo",
+      "open": "Photo",
+      "intro": "Take a photo of your food, ideally at an angle from above with cutlery or a glass in view. For packages, the nutrition table helps. You check everything before anything is logged.",
+      "privacy": "The picture goes to the language model without location or metadata and is not stored. Gymprint then looks up the nutrition values at USDA FoodData Central and Open Food Facts, using only the name of the food.",
+      "offline": "Recognition needs a connection.",
+      "camera": "Take photo",
+      "gallery": "Choose from gallery",
+      "working": "Recognising food, looking up nutrition values …",
+      "failure": {
+        "invalid": "The photo could not be read. Try another picture.",
+        "limit": "No photos left for today. Log your food by hand or try again tomorrow.",
+        "unavailable": "Recognition is not available right now. Log your food by hand or try again later.",
+        "offline": "No connection. Try again later."
+      },
+      "retry": "Another photo",
+      "close": "Close",
+      "none": "No food was recognised in the photo. Make sure the light is good and try again.",
+      "check": "Check the amounts in particular, they are estimated.",
+      "include": "Log {{name}}",
+      "grams": "Amount (g)",
+      "gramsError": "Please enter a number above 0 and up to 3,000.",
+      "values": "Nutrition values per 100 g",
+      "choice": "{{name}} · {{kcal}}",
+      "source": {
+        "label": "Nutrition table on the photo",
+        "open_food_facts": "Open Food Facts (ODbL)",
+        "usda": "USDA FoodData Central",
+        "estimate": "Estimated, no source"
+      },
+      "sum": "Total {{kcal}}",
+      "accuracy": "These values are a guide. Preparation and recipe may differ.",
+      "confirm": "Log food",
+      "added": "{{count}} foods logged"
+    }
   }
 }

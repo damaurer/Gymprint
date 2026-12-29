@@ -229,7 +229,7 @@ Diagramme sind auf dem Smartphone **eine Karte pro Diagramm**, untereinander, je
 
 ### 5.10 Ernährung
 
-- **Smartphone:** Datumswahl oben mit Pfeilen für vorherigen und nächsten Tag. Darunter die **Hero-Kennzahl** „verbleibende Kalorien" groß, mit „Ziel", „Gegessen" und „Übrig" klein darunter. Danach drei Fortschrittsbalken für Protein, Kohlenhydrate und Fett, dann eine Wasser-Karte mit Schnelltasten. Darunter die Tages-Timeline gegliedert nach Mahlzeiten. Schwebend „Eintrag hinzufügen", das ein Bottom Sheet mit Formular öffnet; das Feld für Kalorien öffnet die Zifferntastatur.
+- **Smartphone:** Datumswahl oben mit Pfeilen für vorherigen und nächsten Tag. Darunter die **Hero-Kennzahl** „verbleibende Kalorien" groß, mit „Ziel", „Gegessen" und „Übrig" klein darunter. Danach drei Fortschrittsbalken für Protein, Kohlenhydrate und Fett, dann eine Wasser-Karte mit Schnelltasten. Darunter die Tages-Timeline gegliedert nach Mahlzeiten. Schwebend „Foto" (Essen per Foto, ADR 0128) und „Eintrag hinzufügen", das ein Bottom Sheet mit Formular öffnet; das Feld für Kalorien öffnet die Zifferntastatur.
 - **Tablet:** Links Kennzahlen und Wasser, rechts Timeline.
 - **Desktop:** Zusätzlich eine Spalte mit dem Verlauf der letzten Tage als Liste.
 

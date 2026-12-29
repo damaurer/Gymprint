@@ -46,10 +46,10 @@ Fristen nach docs/03 B8; „Konto“ heißt: bis zur Kontolöschung, danach sofo
 - **Zweck:** Ernährungstagebuch und Statistik.
 - **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO.
 - **Daten:** Tage, Einträge, Wasser, Ziele.
-- **Empfänger:** keine.
+- **Empfänger:** keine; beim Essen per Foto KI-Anbieter (Foto ohne Metadaten, V5) sowie USDA FoodData Central (USA) und Open Food Facts (Frankreich) nur mit dem Namen des Lebensmittels, vom Server gesendet, ohne Bezug zur Person (ADR 0128).
 - **Fristen:** Konto.
 
-### V5 KI-Trainer (Chat, Erstgespräch, Vorschläge, Sprachbefehle, Übungsbeschreibungen, Geräteerkennung per Foto)
+### V5 KI-Trainer (Chat, Erstgespräch, Vorschläge, Sprachbefehle, Übungsbeschreibungen, Geräteerkennung und Essen per Foto)
 
 - **Zweck:** Beratung, Plan- und Programmvorschläge, Auswertung von Sprachbefehlen, Websuche nach Übungen, Erkennung von Geräten auf Fotos.
 - **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO (Funktion abschaltbar über „KI-Trainer verwenden“); Gesundheitsangaben Art. 9 Abs. 2 lit. a.

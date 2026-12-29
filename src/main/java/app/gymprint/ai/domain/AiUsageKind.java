@@ -17,6 +17,8 @@ public enum AiUsageKind implements WireValue {
     VOICE,
     /** Geräteerkennung per Foto. */
     EQUIPMENT_PHOTO,
+    /** Essen per Foto in der Ernährung. */
+    FOOD_PHOTO,
     /** Auswertung einer Websuche nach Übungen. */
     WEB_SEARCH,
     /** Hintergrundaufgaben ohne Anstoß der Person (automatische Programmvorschläge). */
@@ -37,6 +39,7 @@ public enum AiUsageKind implements WireValue {
             case PLAN_GENERATION, PLAN_PHOTO -> PLAN;
             case VOICE_COMMAND -> VOICE;
             case EQUIPMENT_PHOTO, EQUIPMENT_SURVEY -> EQUIPMENT_PHOTO;
+            case FOOD_PHOTO -> FOOD_PHOTO;
             case LIBRARY_DESCRIPTION, CONNECTION_TEST -> ADMIN;
         };
     }

@@ -70,10 +70,10 @@ public final class AiRun implements AutoCloseable {
     public static final int MAX_SURVEY_IMAGES = 20;
 
     /**
-     * Aufgaben, die Bilder senden dürfen: Geräteerkennung (#253), Studio erfassen (ADR 0125) und Trainingsplan vom Foto
-     * (ADR 0122).
+     * Aufgaben, die Bilder senden dürfen: Geräteerkennung (#253), Studio erfassen (ADR 0125), Trainingsplan vom Foto
+     * (ADR 0122) und Essen per Foto (ADR 0128).
      */
-    static final java.util.Set<AiTask> IMAGE_TASKS = java.util.EnumSet.of(AiTask.EQUIPMENT_PHOTO, AiTask.EQUIPMENT_SURVEY, AiTask.PLAN_PHOTO);
+    static final java.util.Set<AiTask> IMAGE_TASKS = java.util.EnumSet.of(AiTask.EQUIPMENT_PHOTO, AiTask.EQUIPMENT_SURVEY, AiTask.PLAN_PHOTO, AiTask.FOOD_PHOTO);
 
     /** So viele gesendete Fassungen behält ein Lauf für die Debug-Ansicht (#103). */
     static final int MAX_SENT = 50;

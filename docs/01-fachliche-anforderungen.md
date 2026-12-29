@@ -328,6 +328,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-NUTR-05 | Tagesziele für Kalorien, Protein, Kohlenhydrate, Fett und Wasser anpassen. | M | Ü |
 | FA-NUTR-06 | Verlauf vergangener Tage einsehen und zwischen Tagen wechseln. | M | Ü |
 | FA-NUTR-07 | Häufig genutzte Einträge als Favoriten erneut eintragen. | K | N |
+| FA-NUTR-08 | **Essen per Foto:** Die Person fotografiert ihr Essen oder wählt ein Bild. Das Sprachmodell erkennt die Lebensmittel und schätzt die Mengen, die App holt die Nährwerte je 100 g aus Datenbanken im Internet (USDA FoodData Central, Open Food Facts) oder von der Nährwerttabelle auf dem Foto und nennt die Quelle; ohne Treffer gilt eine gekennzeichnete Schätzung. Die Person prüft Name, Menge und Quelle, erst „Eintragen“ speichert. Nur mit „KI-Trainer verwenden“ und Verbindung; das Bild wird nicht gespeichert. (ADR 0128) | S | N |
 
 ### 4.9 KI-Trainer (serverseitiger Agent)
 

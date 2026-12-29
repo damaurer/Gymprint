@@ -87,6 +87,41 @@
       "fatG": "g",
       "waterMl": "ml"
     },
-    "undo": "Rückgängig"
+    "undo": "Rückgängig",
+    "photo": {
+      "title": "Essen per Foto eintragen",
+      "open": "Foto",
+      "intro": "Fotografiere dein Essen, am besten schräg von oben mit Besteck oder Glas im Bild. Bei Packungen hilft die Nährwerttabelle. Du prüfst alles, bevor etwas eingetragen wird.",
+      "privacy": "Das Bild geht ohne Standort und Metadaten an das Sprachmodell und wird nicht gespeichert. Die Nährwerte sucht Gymprint danach nur mit dem Namen des Lebensmittels bei USDA FoodData Central und Open Food Facts.",
+      "offline": "Die Erkennung braucht eine Verbindung.",
+      "camera": "Foto aufnehmen",
+      "gallery": "Aus Galerie wählen",
+      "working": "Essen wird erkannt, Nährwerte werden gesucht …",
+      "failure": {
+        "invalid": "Das Foto ließ sich nicht lesen. Versuche ein anderes Bild.",
+        "limit": "Für heute sind keine Fotos mehr frei. Trage dein Essen von Hand ein oder versuche es morgen wieder.",
+        "unavailable": "Die Erkennung steht gerade nicht zur Verfügung. Trage dein Essen von Hand ein oder versuche es später.",
+        "offline": "Keine Verbindung. Versuche es später noch einmal."
+      },
+      "retry": "Anderes Foto",
+      "close": "Schließen",
+      "none": "Auf dem Foto wurde kein Essen erkannt. Achte auf gutes Licht und versuche es noch einmal.",
+      "check": "Prüfe vor allem die Mengen, sie sind geschätzt.",
+      "include": "{{name}} eintragen",
+      "grams": "Menge (g)",
+      "gramsError": "Bitte eine Zahl über 0 bis 3.000 eingeben.",
+      "values": "Nährwerte je 100 g",
+      "choice": "{{name}} · {{kcal}}",
+      "source": {
+        "label": "Nährwerttabelle auf dem Foto",
+        "open_food_facts": "Open Food Facts (ODbL)",
+        "usda": "USDA FoodData Central",
+        "estimate": "Geschätzt, ohne Quelle"
+      },
+      "sum": "Zusammen {{kcal}}",
+      "accuracy": "Die Werte sind Richtwerte. Zubereitung und Rezept können abweichen.",
+      "confirm": "Eintragen",
+      "added": "{{count}} Lebensmittel eingetragen"
+    }
   }
 }

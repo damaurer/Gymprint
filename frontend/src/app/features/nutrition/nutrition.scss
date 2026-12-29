@@ -314,8 +314,12 @@
   height: 160px;
 }
 
-/* Schwebend „Eintrag hinzufügen“, über der Navigation */
+/* Schwebend „Foto“ und „Eintrag hinzufügen“, über der Navigation */
 .fab {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--gp-space-2);
   position: sticky;
   bottom: var(--gp-space-4);
   justify-self: end;
