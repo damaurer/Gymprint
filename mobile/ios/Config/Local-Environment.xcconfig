@@ -1,0 +1,7 @@
+#include "../../config/servers.xcconfig"
+#include? "Local.xcconfig"
+
+GYMPRINT_ENVIRONMENT = local
+GYMPRINT_SERVER_HOST = $(GYMPRINT_LOCAL_HOST)
+GYMPRINT_ID_SUFFIX = .local
+GYMPRINT_DISPLAY_NAME = Gymprint lokal

@@ -1,4 +1,4 @@
-# Update-Vorschläge für alle vier Ökosysteme (E-09, TNFA-04, Issue #26, ADR 0002).
+# Update-Vorschläge für alle Ökosysteme (E-09, TNFA-04, Issue #26, ADR 0002).
 # - cooldown: neue Versionen erst nach 7 Tagen vorschlagen (wie minimumReleaseAge in
 #   frontend/pnpm-workspace.yaml); Sicherheitsupdates sind davon ausgenommen.
 # - Minor- und Patch-Updates je Ökosystem in einem PR, Major-Updates einzeln.
@@ -45,6 +45,26 @@ updates:
         versions: [">= 2.1.0"]
     groups:
       maven-minor-patch:
+        update-types: [minor, patch]
+
+  # Native Apps (ADR 0129). Prüfsummen in mobile/gradle/verification-metadata.xml schreibt danach
+  # mobile/tools/update-verification.sh; Kotlin und Android-Gradle-Plugin nur gemeinsam von Hand anheben
+  # (Kompatibilitätstabelle von Kotlin Multiplatform).
+  - package-ecosystem: gradle
+    directory: /mobile
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build(deps)"
+    ignore:
+      - dependency-name: "org.jetbrains.kotlin*"
+      - dependency-name: "com.android*"
+      - dependency-name: "gradle-wrapper"
+    groups:
+      gradle-minor-patch:
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions

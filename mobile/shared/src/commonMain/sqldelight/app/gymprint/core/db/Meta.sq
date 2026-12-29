@@ -1,0 +1,11 @@
+-- Angaben zum Gerät, wie die Tabelle `meta` der PWA (ADR 0024). Die Fachtabellen kommen mit #3448.
+CREATE TABLE meta (
+  key TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+valueOf:
+SELECT value FROM meta WHERE key = ?;
+
+put:
+INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?);

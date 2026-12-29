@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <issue id="UnusedResources">
+        <!-- Aus frontend/tools/app-icons.mjs erzeugt, gebraucht ab den Benachrichtigungen (#3473) -->
+        <ignore path="src/main/res/drawable/ic_notification.xml" />
+    </issue>
+</lint>
