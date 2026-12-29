@@ -292,7 +292,20 @@
     </div>
   }
 
-  <button gpButton type="button" class="fab" data-testid="nutrition-add" (click)="add()">
-    <gp-icon name="plus" />{{ 'nutrition.entry.addTitle' | translate }}
-  </button>
+  <div class="fab">
+    @if (photoEnabled()) {
+      <button
+        gpButton="secondary"
+        type="button"
+        data-testid="nutrition-photo"
+        [attr.aria-label]="'nutrition.photo.title' | translate"
+        (click)="addFromPhoto()"
+      >
+        <gp-icon name="camera" />{{ 'nutrition.photo.open' | translate }}
+      </button>
+    }
+    <button gpButton type="button" data-testid="nutrition-add" (click)="add()">
+      <gp-icon name="plus" />{{ 'nutrition.entry.addTitle' | translate }}
+    </button>
+  </div>
 </div>

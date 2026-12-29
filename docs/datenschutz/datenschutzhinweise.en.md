@@ -66,6 +66,9 @@ If you let Gymprint recognise a machine from a photo, only the photo goes to the
 without location, capture time or camera data and without any details about you or your gym. The photo is not stored
 and is discarded after the answer. Please photograph only the machine, not other people.
 
+The same applies to photos of food. Our server then looks up the nutrition values at USDA FoodData Central (USA) and Open
+Food Facts (France); only the name of the food goes there, not the photo and nothing about you.
+
 If the coach searches the web for an exercise, only the exercise name goes to a search engine [search provider], never
 data about you.
 

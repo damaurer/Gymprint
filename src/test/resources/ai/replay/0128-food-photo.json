@@ -1,0 +1,22 @@
+{
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "List the food on this photo.",
+      "image": "640x480",
+      "text": "{\"observation\": \"Plate with rice and chicken, fork for scale\", \"foods\": [{\"name\": \"Reis\", \"searchEn\": \"rice, white, cooked\", \"product\": null, \"grams\": 180, \"label\": null, \"estimate\": {\"kcal\": 130, \"protein\": 2.7, \"carbs\": 28, \"fat\": 0.3}}, {\"name\": \"Zzyzx-Soße\", \"searchEn\": \"zzyzx sauce\", \"product\": null, \"grams\": 99999, \"label\": null, \"estimate\": {\"kcal\": 150, \"protein\": 1, \"carbs\": 5, \"fat\": 14}}, {\"name\": \" \", \"searchEn\": \"nothing\", \"product\": null, \"grams\": 10, \"label\": null, \"estimate\": {\"kcal\": 1, \"protein\": 0, \"carbs\": 0, \"fat\": 0}}, {\"name\": \"Unmöglich\", \"searchEn\": \"zzyzx stone\", \"product\": null, \"grams\": 10, \"label\": null, \"estimate\": {\"kcal\": 5000, \"protein\": 0, \"carbs\": 0, \"fat\": 0}}]}"
+    },
+    {
+      "role": "user",
+      "contains": "List the food on this photo.",
+      "image": "1568x1176",
+      "text": "{\"observation\": \"Package with nutrition table\", \"foods\": [{\"name\": \"Skyr\", \"searchEn\": \"skyr, plain\", \"product\": \"Musterhof Skyr Natur\", \"grams\": 450, \"label\": {\"kcal\": 62, \"protein\": 10.8, \"carbs\": 4, \"fat\": 0.2}, \"estimate\": {\"kcal\": 63, \"protein\": 11, \"carbs\": 4, \"fat\": 0.2}}]}"
+    },
+    {
+      "role": "user",
+      "contains": "List the food on this photo.",
+      "image": "300x300",
+      "text": "Das ist kein JSON."
+    }
+  ]
+}

@@ -13,3 +13,6 @@ api.mistral.ai
 # Abrechnung der KI-Kosten (#255, ADR 0112): Stripe-API und Referenzkurse der EZB
 api.stripe.com
 www.ecb.europa.eu
+# Nährwerte für „Essen per Foto“ (ADR 0128): USDA FoodData Central und Open Food Facts
+api.nal.usda.gov
+world.openfoodfacts.org
