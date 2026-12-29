@@ -132,6 +132,10 @@ public class FoodPhotoService {
                 .content();
         } catch (AiUnavailableException e) {
             throw e;
+        } catch (AiHttpErrors.ProviderRejected e) {
+            // Nur der Status, nie der Antworttext
+            LOG.warn("Essen per Foto vom Anbieter abgelehnt (Status {})", e.status());
+            throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);
         } catch (RuntimeException e) {
             LOG.warn("Essen per Foto fehlgeschlagen ({})", e.getClass().getSimpleName());
             throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);

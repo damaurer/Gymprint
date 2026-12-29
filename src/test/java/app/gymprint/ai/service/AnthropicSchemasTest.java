@@ -80,7 +80,8 @@ class AnthropicSchemasTest {
             EquipmentPhotoPrompt.schema(List.of("eq-pec-deck"), JSON, EquipmentPhotoPrompt.Mode.SURVEY, 20),
             VoiceCommandPrompt.schema(JSON),
             OnboardingExtraction.schema(JSON),
-            PlanPhotoPrompt.schema(JSON)
+            PlanPhotoPrompt.schema(JSON),
+            FoodPhotoPrompt.schema(JSON)
         )) {
             assertThat(JSON.readTree(AnthropicSchemas.normalize(schema)).findParents("enum")).allSatisfy(node ->
                 assertThat(node.path("type").isString()).as(node.toString()).isTrue()
