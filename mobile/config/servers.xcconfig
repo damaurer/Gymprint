@@ -1,0 +1,13 @@
+// Serveradressen je Variante, gemeinsam für Android (android/app/build.gradle.kts) und iOS (ios/Config).
+// Nur Host und Port: xcconfig liest "//" als Kommentar, das Schema ergänzt der Kern (ServerConfig: http nur lokal).
+//
+// Das Repository ist öffentlich und die Domain gehört zum Betrieb. Deshalb stehen hier für staging und production
+// Platzhalter unter .invalid (RFC 2606, nie auflösbar). Echte Werte je Rechner in config/servers.local.xcconfig
+// (nicht im Repository), in der CI über ORG_GRADLE_PROJECT_<NAME> bzw. als Argument <NAME>=… an xcodebuild.
+//
+// Lokal: der Android-Emulator erreicht den Rechner über `adb reverse tcp:8080 tcp:8080` (Keycloak: tcp:9080).
+GYMPRINT_LOCAL_HOST = localhost:8080
+GYMPRINT_STAGING_HOST = staging.gymprint.invalid
+GYMPRINT_PRODUCTION_HOST = gymprint.invalid
+
+#include? "servers.local.xcconfig"

@@ -1,14 +1,16 @@
-# Android (Gradle, Android Studio)
-android/.gradle/
-android/build/
-android/app/build/
-android/local.properties
-android/.kotlin/
+# Gradle (Kern und Android)
+.gradle/
+.kotlin/
+build/
+local.properties
 *.keystore
 *.jks
+# Eigene Serveradressen, Vorlage config/servers.xcconfig
+config/servers.local.xcconfig
 # iOS (Xcode-Projekt erzeugt XcodeGen aus ios/project.yml)
 ios/*.xcodeproj/
-ios/build/
 ios/DerivedData/
 xcuserdata/
+# Lokale Signatur (Team-ID)
 ios/Config/Local.xcconfig
+ios/Gymprint/Info.plist

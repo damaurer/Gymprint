@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur für Startbild und Fenster; alle weiteren Farben erzeugt #3445 aus tokens.scss -->
+<resources>
+    <color name="ground">#06070C</color>
+</resources>
