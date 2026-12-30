@@ -319,7 +319,8 @@ class CoachToolsIT extends AbstractRepositoryIT {
 
         healthConsents.grant(user.ownerId(), app.gymprint.profile.domain.HealthDataConsent.CURRENT_VERSION);
         pushOperation(user, "fitness-profile", user.ownerId(), "UPDATE", Map.of("birthYear", birthYear, "heightCm", 181, "sex", "female"));
-        java.time.LocalDate today = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin"));
+        // Das Testkonto hat keine Zeitzone, sein Tag läuft deshalb in UTC
+        java.time.LocalDate today = java.time.LocalDate.now(java.time.ZoneOffset.UTC);
         UUID measurement = app.gymprint.profile.service.ProfileIds.bodyMeasurement(user.ownerId(), today.minusDays(2));
         assertThat(pushOperation(user, "body-measurement", measurement, "CREATE", Map.of("date", today.minusDays(2).toString(), "weightKg", 81.6, "bodyFatPct", 17.4)).get("status").asString()).isEqualTo("APPLIED");
         Map<String, Object> limitation = new LinkedHashMap<>();
