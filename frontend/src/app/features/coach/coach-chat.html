@@ -94,7 +94,14 @@
   </div>
 </ng-template>
 
-<div #body class="body">
+<!-- Bildlauf langer Antworten auch per Tastatur (axe scrollable-region-focusable) -->
+<div
+  #body
+  class="body"
+  [attr.tabindex]="empty() ? null : 0"
+  [attr.role]="empty() ? null : 'region'"
+  [attr.aria-label]="empty() ? null : ('coach.history' | translate)"
+>
   <div class="feed">
     @if (empty()) {
       @if (locked() === 'disabled') {
@@ -175,14 +182,11 @@
             @if (message.role === 'user') {
               <p class="bubble">{{ message.content }}</p>
             } @else {
-              @if (message.content) {
-                <gp-markdown
-                  class="answer"
-                  links="coach"
-                  [source]="message.content"
-                  [headingLevel]="3"
-                />
-              } @else if (message.status === 'streaming') {
+              @if (message.content || message.status === 'streaming') {
+                <!-- Schon vor dem ersten Text da, damit auch der erste Teil Wort für Wort erscheint -->
+                <gp-coach-text class="answer" [source]="message.content" />
+              }
+              @if (!message.content && message.status === 'streaming') {
                 <span class="typing" aria-hidden="true"
                   ><span></span><span></span><span></span
                 ></span>
