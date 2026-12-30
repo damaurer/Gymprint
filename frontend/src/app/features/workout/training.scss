@@ -111,6 +111,7 @@
 
 .toggle {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--gp-space-2);
   width: 100%;
@@ -124,9 +125,11 @@
   cursor: pointer;
 
   .name {
-    flex: 1;
+    /* Zu schmal neben Zähler und Status: Diese rücken unter den Namen; ein zu langes Wort wird getrennt */
+    flex: 1 1 8rem;
     min-width: 0;
     overflow-wrap: anywhere;
+    hyphens: auto;
     font: var(--gp-text-body);
     font-weight: 600;
   }
@@ -156,6 +159,7 @@
 /* Satzliste: erledigte gedämpft mit Häkchen und antippbar, der aktive hervorgehoben, offene gedämpft */
 .sets {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gp-space-1);
   padding: 0;
   list-style: none;
@@ -177,8 +181,16 @@
   text-align: start;
 }
 
+/* Zugeklapptes Foldable: Was neben „Bestleistung“ nicht passt, rückt in die nächste Zeile */
 .set:has(.set-record) {
-  grid-template-columns: auto 1fr auto auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 0;
+
+  .set-state {
+    margin-inline-start: auto;
+  }
 }
 
 .set.logged {
@@ -301,6 +313,7 @@
 
 .band {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--gp-space-3);
   padding: var(--gp-space-2) var(--gp-space-2) var(--gp-space-2) var(--gp-space-4);
@@ -312,7 +325,7 @@
 
 .band-text {
   display: grid;
-  flex: 1;
+  flex: 1 1 7rem;
   gap: var(--gp-space-1);
   min-width: 0;
   color: var(--gp-color-text-strong);
@@ -454,7 +467,9 @@
   }
 }
 
-.description {
+.description,
+.skipped-note,
+.elsewhere-text {
   color: var(--gp-color-text-secondary);
   font: var(--gp-text-body-s);
 }
@@ -463,11 +478,6 @@
   .band-text {
     font: var(--gp-text-title-l);
   }
-}
-
-/* Pause als Schublade in der Daumenzone über Band und Hauptaktion (#66, Artboard `Pause`) */
-.rest {
-  display: block;
 }
 
 .ask {
@@ -503,9 +513,6 @@
 
 .skipped-note {
   flex: 1;
-  margin: 0;
-  color: var(--gp-color-text-secondary);
-  font: var(--gp-text-body-s);
 }
 
 .add-exercise {
@@ -528,12 +535,5 @@
 }
 
 .elsewhere-title {
-  margin: 0;
   font: var(--gp-text-title-m);
-}
-
-.elsewhere-text {
-  margin: 0;
-  color: var(--gp-color-text-secondary);
-  font: var(--gp-text-body-s);
 }

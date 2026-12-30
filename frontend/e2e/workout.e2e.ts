@@ -1340,6 +1340,66 @@ test.describe('Zoom und Breite im Training', () => {
     });
     expect(rule).toEqual({ zoom: 'pan-x pan-y', browser: 'auto' });
   });
+
+  test('passt Sätze mit Bestleistung auf ein zugeklapptes Foldable, auch während der Pause', async ({
+    browser,
+  }, info) => {
+    test.skip(!info.project.name.startsWith('phone'), 'nur Smartphone');
+    test.slow();
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Bankdrücken', 'Kniebeuge an Hackenschmidtmaschine']);
+    // Galaxy Z Fold zugeklappt
+    await page.setViewportSize({ width: 344, height: 882 });
+    const start = async () => {
+      await page.goto('/plans');
+      await page
+        .getByTestId('plan-list')
+        .getByRole('link', { name: `${plan} starten` })
+        .click();
+      await expect(page.getByTestId('active-set')).toBeVisible();
+    };
+    const weight = page.getByTestId('active-set').getByRole('spinbutton', { name: 'Gewicht' });
+    await start();
+    await completeButton(page).click();
+    await page.getByTestId('workout-end').click();
+    await page
+      .getByRole('dialog', { name: 'Training beenden?' })
+      .getByRole('button', { name: 'Training speichern' })
+      .click();
+    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
+
+    await start();
+    await weight.fill('102,5');
+    await weight.blur();
+    await completeButton(page).click();
+    await expect(page.getByTestId('set-record')).toBeVisible();
+    await expect(page.getByTestId('rest')).toBeVisible();
+    const check = async (state: string) => {
+      for (const width of [280, 344, 390]) {
+        await page.setViewportSize({ width, height: 882 });
+        // Nichts ragt über seine Karte; die Karten sind so breit wie die Daumenzone
+        const found = await page.evaluate(() => {
+          const thumb = document.querySelector('.thumb')!.getBoundingClientRect().right;
+          const outside: string[] = [];
+          for (const card of document.querySelectorAll('.exercise, [data-testid="rest"]')) {
+            if (card.getBoundingClientRect().right > thumb + 1) outside.push('Karte');
+            for (const element of card.querySelectorAll('*:not(.gp-sr-only)')) {
+              if (element.getBoundingClientRect().right > thumb + 1)
+                outside.push(`${element.className} ${element.textContent?.trim().slice(0, 30)}`);
+            }
+          }
+          return [...new Set(outside)];
+        });
+        expect(found, `${state} bei ${width} px`).toEqual([]);
+        expect(await page.evaluate(() => window.innerWidth)).toBe(width);
+      }
+    };
+    await check('Pause');
+    // Langes Wort im Namen der aktuellen Übung
+    await collapseRest(page);
+    await page.locator('[data-exercise="1"] .toggle').click();
+    await check('Langer Name');
+  });
 });
 
 test.describe('Training anpassen und Gerät wechseln (#72)', () => {
