@@ -12,6 +12,8 @@
   min-height: 100dvh;
   margin-inline: auto;
   padding: calc(env(safe-area-inset-top) + var(--gp-space-3)) var(--gp-page-margin) 0;
+  /* Rückhalt: Ragt doch etwas hinaus, wird die Seite trotzdem nicht breiter (sonst lässt sie sich herauszoomen) */
+  overflow-x: clip;
 }
 
 /* Tablet: Übungsliste, aktiver Satz, Verlauf und Beschreibung (Artboard `TabletTraining`) */
@@ -86,6 +88,7 @@
 /* Akkordeon der Übungen (FA-WORK-02) */
 .exercises {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--gp-space-2);
   padding: 0;
@@ -122,6 +125,8 @@
 
   .name {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     font: var(--gp-text-body);
     font-weight: 600;
   }
@@ -309,8 +314,10 @@
   display: grid;
   flex: 1;
   gap: var(--gp-space-1);
+  min-width: 0;
   color: var(--gp-color-text-strong);
   font: var(--gp-text-title-m);
+  overflow-wrap: anywhere;
 }
 
 /* Neue Bestleistung beim Satzabschluss (FA-RES-04, #67) */
