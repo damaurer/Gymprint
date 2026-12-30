@@ -29,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -54,7 +55,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class BillingIT extends AbstractRepositoryIT {
 
     static final String WEBHOOK_SECRET = "whsec_test_billing";
-    static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
+    /** Die Testkonten haben keine Zeitzone, ihr Tag läuft deshalb in UTC. */
+    static final ZoneId ZONE = ZoneOffset.UTC;
     private static final FakeStripe STRIPE = start();
 
     private static FakeStripe start() {
@@ -108,7 +110,7 @@ class BillingIT extends AbstractRepositoryIT {
     void setUp() {
         STRIPE.reset();
         // Kurs der EZB für die letzten Tage (USD je Euro)
-        LocalDate today = LocalDate.now(BERLIN);
+        LocalDate today = LocalDate.now(ZONE);
         for (int i = 0; i <= 40; i++) {
             jdbc.update(
                 "insert into exchange_rate (rate_date, currency, rate) values (?, 'USD', 1.25) on conflict (rate_date, currency) do nothing",
@@ -184,7 +186,7 @@ class BillingIT extends AbstractRepositoryIT {
     @Test
     void theUsageOfADayReachesStripeExactlyOnceInEuroCentsWithTheRateStored(CapturedOutput output) throws Exception {
         TestUser user = subscribedUser();
-        LocalDate today = LocalDate.now(BERLIN);
+        LocalDate today = LocalDate.now(ZONE);
         // 2,50 USD vorgestern, 1,000 001 USD gestern (Rest unter einem Cent geht weiter), heute zählt noch nicht
         cost(user, today.minusDays(2), "chat", 2_500_000);
         cost(user, today.minusDays(1), "chat", 1_000_001);
@@ -339,7 +341,7 @@ class BillingIT extends AbstractRepositoryIT {
 
         // Mit Abo: ab heute ausgesetzt, Verbrauch bis gestern wird noch abgerechnet, ab heute nicht mehr
         subscribe(member);
-        LocalDate today = LocalDate.now(BERLIN);
+        LocalDate today = LocalDate.now(ZONE);
         jdbc.update("update billing_account set subscribed_on = ? where owner_id = ?", java.sql.Date.valueOf(today.minusDays(5)), member.ownerId());
         cost(member, today.minusDays(1), "chat", 1_250_000);
         mockMvc
@@ -383,7 +385,7 @@ class BillingIT extends AbstractRepositoryIT {
         TestUser user = subscribedUser();
         String customer = customerOf(user);
         String subscription = jdbc.queryForObject("select stripe_subscription_id from billing_account where owner_id = ?", String.class, user.ownerId());
-        LocalDate today = LocalDate.now(BERLIN);
+        LocalDate today = LocalDate.now(ZONE);
         cost(user, today, "chat", 2_500_000);
 
         tx.executeWithoutResult(status -> registry.deleteAll(user.ownerId()));
@@ -408,7 +410,7 @@ class BillingIT extends AbstractRepositoryIT {
     private TestUser subscribedUser() throws Exception {
         TestUser user = newUser();
         subscribe(user);
-        LocalDate today = LocalDate.now(BERLIN);
+        LocalDate today = LocalDate.now(ZONE);
         jdbc.update("update billing_account set subscribed_on = ? where owner_id = ?", java.sql.Date.valueOf(today.minusDays(10)), user.ownerId());
         STRIPE.reset();
         return user;
