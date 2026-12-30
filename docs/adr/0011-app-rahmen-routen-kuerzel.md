@@ -32,6 +32,14 @@ Auf dem iPhone verschob das Scrollen des Dokuments die Bottom-Navigation: Die Le
 - `viewport-fit=cover` in `index.html`: Erst damit reicht die Leiste bis an den unteren Rand und `env(safe-area-inset-…)` liefert auf dem iPhone Werte. Jede Seite ohne Rahmen hält ihren Abstand selbst ein, seitlich über `--gp-page-margin`.
 - Folge: Das Neuladen durch Ziehen nach unten im Browser entfällt auf diesen Stufen.
 
+### Zoom in der PWA (30.12.2026)
+
+Lange Namen von Gym oder aktueller Übung und Sätze mit Bestleistung machten den Trainingsbildschirm breiter als das Display, vor allem auf einem zugeklappten Foldable (344 px). Der Browser lässt eine zu breite Seite herauszoomen, Timer, Karten und Daumenzone passten dann nicht mehr zueinander.
+
+- `minimum-scale=1` in `index.html`: Keine Seite wird kleiner als das Display. Vergrößern bleibt möglich (WCAG 1.4.4), also kein `maximum-scale` und kein `user-scalable=no`.
+- Im Training der installierten App (`display-mode: standalone`) ist das Zoomen mit zwei Fingern ganz aus (`touch-action` in `_reset.scss`), weil es dort nur versehentlich passiert. Wer vergrößern will, nutzt den Zoom des Systems oder öffnet das Training im Browser.
+- Namen aus Daten (Gym, Übung) kürzen oder umbrechen, nie die Seite verbreitern; das Training beschneidet zusätzlich waagerecht (`overflow-x: clip`).
+
 ### KI-Schaltfläche
 
 `gp-ai-button` ist ein Link zu `/coach` mit vier Zuständen: bereit (kreisender Verlauf der KI-Farben), arbeitet (blau), Aktion nötig (gelb), Fehler (rot). Der zugängliche Name nennt immer den Zustand („KI-Trainer, Aktion nötig: Planvorschlag“), in der Seitenleiste steht er zusätzlich sichtbar. Bei „Bewegung reduzieren“ steht der Ring still (Token `--gp-motion-ring`). Langes Drücken (500 ms) meldet `longPress` und navigiert nicht. Bis zur Spracheingabe (#114) öffnet es den Chat.

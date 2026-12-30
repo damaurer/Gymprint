@@ -135,7 +135,7 @@ export const REST_DRAWER_SWIPE_PX = 40;
 
     .bar-time {
       color: var(--gp-color-text-strong);
-      font: var(--gp-text-title-l);
+      font: var(--gp-text-metric-m);
     }
 
     .content {

@@ -21,6 +21,14 @@ body {
   overscroll-behavior-y: none;
 }
 
+// Installierte App im Training: Eine zweite Fingerspitze auf dem Display zoomt nicht, sonst passen Timer und Karten nicht
+// mehr zueinander. Im Browser und auf allen anderen Seiten bleibt das Vergrößern möglich (WCAG 1.4.4).
+@media (display-mode: standalone) {
+  html:has(gp-training) {
+    touch-action: pan-x pan-y;
+  }
+}
+
 body {
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;

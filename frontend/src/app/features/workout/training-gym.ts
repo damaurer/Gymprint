@@ -78,6 +78,7 @@ import { GymChip } from '../gym-choice/gym-chip';
     :host {
       grid-column: 1 / -1;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       justify-items: start;
       gap: var(--gp-space-2);
       min-width: 0;
