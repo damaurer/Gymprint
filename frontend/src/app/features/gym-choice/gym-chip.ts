@@ -27,6 +27,13 @@ import { Icon } from '../../shared/icon/icon';
     </button>
   `,
   styles: `
+    /* Ein langer Name wird gekürzt und macht die Seite nie breiter als das Display */
+    :host {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .chip {
       display: inline-flex;
       align-items: center;
@@ -40,6 +47,10 @@ import { Icon } from '../../shared/icon/icon';
       color: var(--gp-color-text);
       font: var(--gp-text-body-s);
       cursor: pointer;
+    }
+
+    gp-icon {
+      flex: none;
     }
 
     .name {
